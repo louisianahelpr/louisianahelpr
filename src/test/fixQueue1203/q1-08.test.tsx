@@ -186,7 +186,7 @@ describe("fix queue 12-03 Q1-08", () => {
     fireEvent.change(screen.getByLabelText("About"), { target: { value: "Kolaches and boudin balls." } });
     fireEvent.click(screen.getByRole("button", { name: "Save my shop" }));
     await waitFor(() => expect(api.saveMyShop).toHaveBeenCalled());
-    expect(api.saveMyShop.mock.calls[0][0]).toMatchObject({ pinLat: 30.15, pinLng: -91.96, areaLabel: "Broussard" });
+    expect((api.saveMyShop.mock.calls[0] as unknown[])[0]).toMatchObject({ pinLat: 30.15, pinLng: -91.96, areaLabel: "Broussard" });
     expect(look.lookUpAddress).not.toHaveBeenCalled();
     expect(geo.geocodeAddress).not.toHaveBeenCalled();
   });
@@ -218,7 +218,7 @@ describe("fix queue 12-03 Q1-08", () => {
     fireEvent.change(town, { target: { value: "Youngsville" } });
     fireEvent.click(screen.getByRole("button", { name: "Save my shop" }));
     await waitFor(() => expect(api.saveMyShop).toHaveBeenCalled());
-    expect(api.saveMyShop.mock.calls[0][0]).toMatchObject({ pinLat: 30.2, pinLng: -92.0, areaLabel: "Youngsville" });
+    expect((api.saveMyShop.mock.calls[0] as unknown[])[0]).toMatchObject({ pinLat: 30.2, pinLng: -92.0, areaLabel: "Youngsville" });
   });
 
   it("SHO-038 the owner's setup card asks for the pickup address first, links to it, and goes once every step is done", async () => {

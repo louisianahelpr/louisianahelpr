@@ -125,8 +125,10 @@ describe("Q4-29: Homes while it is closed to the member", () => {
       ["src/pages/rentals/MaintenanceRequestPage.tsx", '<RentalsGate title="Repair request" '],
       ["src/pages/rentals/ListingEditPage.tsx", '<RentalsGate title={id ? "Edit listing" : "List a home for rent"} '],
     ] as const) expect(blankComments(read(file)), file).toContain(prop);
-    // Both languages carry the invite words.
-    expect(read("src/lib/i18n/esDeclutter.ts")).toContain('"homes.gate.inviteTitle": "Únase a su alquiler"');
+    // Both languages carry the invite words (the English moved to enRentalsGate.ts for Home's first screen, the
+    // Spanish with it to es.ts).
+    expect(read("src/lib/i18n/enRentalsGate.ts")).toContain('"homes.gate.inviteTitle": "Join your rental"');
+    expect(read("src/lib/i18n/es.ts")).toContain('"homes.gate.inviteTitle": "Únase a su alquiler"');
   });
 
   it("V-482: the phone Homes page draws the same Browse | Renting | Owning tabs row as desktop (rendered in rentalsScreens.test.tsx 'phone: opens on Browse with the same ... tabs row')", () => {

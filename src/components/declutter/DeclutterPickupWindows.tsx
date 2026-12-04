@@ -82,7 +82,7 @@ export function PickupSlotPicker({ orderId, taskId, value, onPick, fallback, ena
   // the buyer's deadline gets no free date-and-time box (any hour, no deadline, no OK from the buyer). The line says
   // the deadline and the two ways to a time: add pickup times, or agree one with the buyer in the chat.
   if (days.length === 0 && own && !taskId) {
-    const by = q.data.latestPickupAt;
+    const by = q.data?.latestPickupAt ?? null;
     return (
       <div className="space-y-2">
         <p className="text-sm text-muted-foreground" data-testid="declutter-no-own-slots">{helpr

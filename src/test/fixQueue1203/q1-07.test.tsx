@@ -193,7 +193,7 @@ describe("fix queue 12-03 Q1-07", () => {
       Promise.resolve(name === "helpr_task_view"
         ? { data: { task_id: "t1", status: "picked_up", problem_open: false, stuck_stage: null }, error: null }
         : name === "helpr_my_delivery_strikes" ? { data: 1, error: null } : { data: null, error: null })) as unknown as typeof supabase.rpc;
-    vi.mocked(supabase.rpc).mockImplementation(fakeRpc);
+    (supabase.rpc as unknown as ReturnType<typeof vi.fn>).mockImplementation(fakeRpc);
     setLang("es");
     await ensureLangLoaded();
     wrap(<HelprCantFinish taskId="t1" userId="u1" />);

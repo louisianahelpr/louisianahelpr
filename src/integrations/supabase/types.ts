@@ -23814,7 +23814,6 @@ export type Database = {
         Returns: number
       }
       shop_link_normalize: { Args: { p_kind: string; p_raw: string }; Returns: string }
-      shop_takes_custom: { Args: { p_shop_id: string }; Returns: boolean }
       shop_link_visible: { Args: { p_shop_id: string }; Returns: boolean }
       shop_local_today: { Args: never; Returns: string }
       shop_lock_open_charged_order: {

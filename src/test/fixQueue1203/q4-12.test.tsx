@@ -27,6 +27,8 @@ vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ gate: (_: string, fn
 // FTU-0398: the posted card's strip is captured, not drawn (it reads the network); the visit dates likewise.
 const stripProps = vi.hoisted(() => ({ last: null as null | { paidByHand?: boolean } }));
 vi.mock("@/pages/posts/SeriesStrip", () => ({ SeriesStrip: (p: { paidByHand?: boolean }) => { stripProps.last = p; return null; } }));
+/** The strip's last props, read through a call so TypeScript does not narrow it to the null set just before render. */
+const lastStrip = () => stripProps.last;
 vi.mock("@/components/series/JobSeriesCardControls", () => ({ SeriesDatesForJob: () => null }));
 
 import { seriesMoneySentence, seriesVisitPaidByHand, seriesVisitTotal } from "@/lib/seriesMoneyCopy";
@@ -92,13 +94,13 @@ describe("Q4-12: crew jobs and repeating jobs", () => {
     const said = document.querySelector("[data-series-money]")?.textContent ?? "";
     expect(said).toContain("tap Pay");
     expect(said).not.toContain("charged to your saved card");
-    expect(stripProps.last?.paidByHand).toBe(true);
+    expect(lastStrip()?.paidByHand).toBe(true);
     unmount();
     // The same budget with a small stamped total keeps the saved-card words, and the strip its "next funds".
     stripProps.last = null;
     const small = render(<PostedJobSeriesControls job={{ ...job, customer_fee_amount: 8.42, sales_tax_amount: 0 }} userId="p1" />);
     expect(document.querySelector("[data-series-money]")?.textContent ?? "").toContain("charged to your saved card");
-    expect(stripProps.last?.paidByHand).toBe(false);
+    expect(lastStrip()?.paidByHand).toBe(false);
     small.unmount();
     // No stamp on the row: the cron's own fee rule (card cost on budget + tax; flat model 0).
     expect(seriesVisitTotal({ budget: 295 })).toBe((29500 + posterCardCostFeeCents(29500, 0)) / 100);

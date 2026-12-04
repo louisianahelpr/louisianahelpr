@@ -63,6 +63,7 @@ const { default: HeroSection } = await import("@/components/landing/HeroSection"
 const { default: FreshDeclutterStrip } = await import("@/components/landing/FreshDeclutterStrip");
 const { FRESH_GRID } = await import("@/components/landing/FreshDeclutterSection");
 const { PROOF_RECORDED_AT } = await import("@/components/landing/LandingProof");
+// @ts-expect-error — plain .mjs module, no types
 const { checkLandingProof, readLandingProofDate, LANDING_PROOF_FILE, LANDING_PROOF_MAX_DAYS, LANDING_PROOF_WARN_DAYS } = await import("../../../scripts/check-staleness.mjs");
 
 const ROOT = process.cwd();

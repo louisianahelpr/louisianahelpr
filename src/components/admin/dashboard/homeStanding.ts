@@ -40,6 +40,7 @@ const QUEUE_NAME: Record<(typeof ADMIN_QUEUE_IDS)[number], string> = {
   reports: "Reports",
   support: "Support",
   declutter: "Declutter",
+  shops: "Shops",
 };
 
 /**

@@ -455,7 +455,7 @@ describe("Q4-62: Helpr delivery and seller delivers (part 2)", () => {
     fireEvent.change(await screen.findByLabelText(/Pickup time \(inside/), { target: { value: "2099-10-20T10:00" } });
     fireEvent.click(screen.getByRole("button", { name: "Accept delivery" }));
     await waitFor(() => expect(toast.success).toHaveBeenCalled());
-    const opts = vi.mocked(toast.success).mock.calls[0][1] as { action: { onClick: () => void } };
+    const opts = vi.mocked(toast.success).mock.calls[0][1] as unknown as { action: { onClick: () => void } };
     const route = document.createElement("section");
     route.setAttribute("aria-label", "Your route");
     const scrolled = vi.fn();

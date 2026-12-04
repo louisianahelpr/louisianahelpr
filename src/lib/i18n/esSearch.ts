@@ -6,7 +6,6 @@ export const esSearch: Record<keyof typeof enSearch, string> = {
   "srch.pageTitle": "Buscar — Helpr",
   "srch.formAria": "Buscar en Helpr",
   "srch.field": "Buscar trabajos, artículos y tiendas",
-  "srch.fieldJI": "Buscar trabajos y artículos",
   "srch.fieldJS": "Buscar trabajos y tiendas",
   "srch.fieldJ": "Buscar trabajos",
   "srch.clear": "Borrar la búsqueda",

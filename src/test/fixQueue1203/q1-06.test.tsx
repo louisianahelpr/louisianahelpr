@@ -308,7 +308,7 @@ describe("fix queue 12-03 Q1-06", () => {
     wrap(<ProblemCaseView problemId="p1" d={{ ...d, missed_set_out_photo_path: null }} />);
     expect(await screen.findAllByText("No photo.")).toHaveLength(2);
     // Nit: the new storage-path column is checked after a restore (DR-004) and typed.
-    expect(STORAGE_REFERENCE_COLUMNS.some((c: { table: string; column: string; bucket: string }) =>
+    expect(STORAGE_REFERENCE_COLUMNS.some((c: { table: string; column: string; bucket: string | null }) =>
       c.table === "declutter_handovers" && c.column === "missed_set_out_photo_path" && c.bucket === "declutter-handover")).toBe(true);
     expect(src("src/integrations/supabase/types.ts")).toContain("missed_set_out_photo_path: string | null porch_quiet_alerted_at: string | null");
   });

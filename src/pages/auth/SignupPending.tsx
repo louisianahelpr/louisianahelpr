@@ -292,6 +292,9 @@ const SignupPending = () => {
     );
   }
   if (confirmLink.kind !== "none") {
+    // FTU-1572: an app sign-up confirmed in a browser says go back to the app instead. Typed optional, so the spread
+    // below reads as "may replace onConfirmed" (it does only when sendBackToApp()).
+    const backToAppProps: { onConfirmed?: () => void } = sendBackToApp() ? { onConfirmed: () => { clearPendingSignup(); setBackToApp(true); } } : {};
     return (
       <AuthShell hideHeader hideBack centerColumn maxWidth="sm" noWebChrome>
         <div className="liquid-glass auth-card p-card space-y-section">
@@ -302,7 +305,7 @@ const SignupPending = () => {
             setEmail={setPrefillEmail}
             onConfirmed={() => { clearPendingSignup(); navigate(postAuthDestination("/home", confirmLinkJob(location.search), confirmLinkItem(location.search)), { replace: true }); }}
             // FTU-1572: an app sign-up confirmed in a browser says go back to the app instead (this later prop wins).
-            {...(sendBackToApp() ? { onConfirmed: () => { clearPendingSignup(); setBackToApp(true); } } : {})}
+            {...backToAppProps}
             onResend={handleResend}
             resending={resending}
             resendCooldown={resendCooldown}

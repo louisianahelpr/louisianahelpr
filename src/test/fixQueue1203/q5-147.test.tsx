@@ -255,11 +255,11 @@ describe("Q5-147 review round 2", () => {
       );
     renderAt();
     fireEvent.click(screen.getByRole("button", { name: "Create free account" }));
-    expect(seen.at(-1)).toBe(`/signup?redirect=${encodeURIComponent("/jobs/abc?tab=map")}`);
+    expect(seen[seen.length - 1]).toBe(`/signup?redirect=${encodeURIComponent("/jobs/abc?tab=map")}`);
     cleanup();
     renderAt();
     fireEvent.click(screen.getByRole("button", { name: "I already have an account" }));
-    expect(seen.at(-1)).toBe(`/login?redirect=${encodeURIComponent("/jobs/abc?tab=map")}`);
+    expect(seen[seen.length - 1]).toBe(`/login?redirect=${encodeURIComponent("/jobs/abc?tab=map")}`);
   });
 
   it("FTU-1142: docs/OPEN.md lists the dead illustrations and unreachable branches", () => {

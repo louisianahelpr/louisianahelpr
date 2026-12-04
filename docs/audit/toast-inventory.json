@@ -5797,7 +5797,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHomeView.tsx",
-      "line": 181,
+      "line": 182,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -5824,7 +5824,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHomeView.tsx",
-      "line": 184,
+      "line": 185,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -7020,7 +7020,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterShareCard.tsx",
-      "line": 108,
+      "line": 109,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -7670,7 +7670,7 @@
     },
     {
       "file": "src/components/declutter/DeliverOpenTaskRow.tsx",
-      "line": 57,
+      "line": 58,
       "kind": "toast.success",
       "title": {
         "form": "literal",
@@ -7680,7 +7680,7 @@
     },
     {
       "file": "src/components/declutter/DeliverOpenTaskRow.tsx",
-      "line": 73,
+      "line": 76,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -7690,7 +7690,7 @@
     },
     {
       "file": "src/components/declutter/DeliverOpenTaskRow.tsx",
-      "line": 192,
+      "line": 195,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -7817,15 +7817,15 @@
     },
     {
       "file": "src/components/declutter/GoOnlineCard.tsx",
-      "line": 50,
+      "line": 51,
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "on ? \"You're online. New deliveries near you are sent to you.\" : \"You're offline.\"",
+        "text": "on ? \"You're online. New deliveries near you are sent to you as a notification.\" : \"You're offline.\"",
         "branches": [
           {
             "form": "literal",
-            "text": "You're online. New deliveries near you are sent to you."
+            "text": "You're online. New deliveries near you are sent to you as a notification."
           },
           {
             "form": "literal",
@@ -7837,7 +7837,7 @@
     },
     {
       "file": "src/components/declutter/GoOnlineCard.tsx",
-      "line": 56,
+      "line": 59,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -8385,7 +8385,7 @@
     },
     {
       "file": "src/components/declutter/RouteSuggestions.tsx",
-      "line": 34,
+      "line": 35,
       "kind": "toast",
       "title": {
         "form": "template",
@@ -8395,7 +8395,7 @@
     },
     {
       "file": "src/components/declutter/RouteSuggestions.tsx",
-      "line": 40,
+      "line": 43,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -9212,7 +9212,7 @@
     },
     {
       "file": "src/components/declutter/declutterLightActions.ts",
-      "line": 16,
+      "line": 19,
       "kind": "toast",
       "title": {
         "form": "dynamic",

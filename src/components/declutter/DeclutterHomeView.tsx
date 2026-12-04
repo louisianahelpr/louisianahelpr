@@ -21,7 +21,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useFeatureStatus } from "@/hooks/useFeature";
 import { useNeedsYouCounts } from "@/lib/needsYouStore";
 import { ListedWhatNext } from "./ListedWhatNext";
-import { fetchListedForMe, LISTED_FOR_ME_KEY } from "@/lib/declutter/listForSeller";
+import { ListedForYouCard } from "./ListedForYouCardGate";
 import { YourPageLink } from "@/components/profile/YourPageLink";
 import { ManagerWaitingForOkGate } from "./ManagerWaitingForOkGate";
 import { ManagerPanelGate } from "./ManagerPanelGate";
@@ -96,15 +96,6 @@ const WantedView = lazy(() => import("./DeclutterWantedViews").then((m) => ({ de
 // Opened from a listing's Manage button (or a price-drop notice), never part of the first screen.
 const ManageListingSheet = lazy(() => import("./DeclutterManageListing").then((m) => ({ default: m.ManageListingSheet })));
 const FreeView = lazy(() => import("./DeclutterFreeView").then((m) => ({ default: m.FreeView })));
-// Q178 (12-03 train): the approval card's code (its pickup times, the Select, the sell-form and list-for-seller words)
-// loads only when a Helpr-written listing waits for this seller. Static, it put ~23 KB gz on every Selling and Buying
-// first load. Same query key as the card, so the card reads the rows this already fetched.
-const ListedForYouCardBody = lazy(() => import("./ListedForYouCard").then((m) => ({ default: m.ListedForYouCard })));
-function ListedForYouCard({ userId }: { userId: string }) {
-  const { data: rows = [] } = useQuery({ queryKey: LISTED_FOR_ME_KEY, queryFn: fetchListedForMe });
-  if (rows.length === 0) return null;
-  return <Suspense fallback={null}><ListedForYouCardBody userId={userId} /></Suspense>;
-}
 /** Exported for the admin Declutter stage preview (Q2585), which draws Selling on sample data. */
 export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: { userId: string; haulOn: boolean; search?: string; onClearSearch?: () => void }) {
   const qc = useQueryClient();

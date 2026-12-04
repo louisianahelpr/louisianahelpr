@@ -267,7 +267,7 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   preorder_ready: "The shop already marked this order ready, so it can't be cancelled.",
   use_preorder_cancel: "This is a preorder. Cancel it with Cancel preorder on the order.",
   // Digital downloads (20261108182917 + 20261108185110).
-  already_bought: "You already bought this. It is in Shops > My orders.",
+  already_bought: "You already bought this. It is in Shops > Orders.",
   digital_not_cancellable: "A download can't be cancelled. If the file is broken or not as described, report a problem on the order.",
   digital_no_pickup: "A download has no pickup to confirm.",
   digital_no_stock: "A download has no stock count and no wait.",

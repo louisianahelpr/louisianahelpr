@@ -2,7 +2,7 @@
  * Buy a digital download from a shop's page (owner 11-08; migrations 20261108182917 + 20261108185110).
  *
  * Website: Buy asks for the buyer's billing address (a download's sales tax is figured where the buyer lives) and
- * opens the Stripe page (shop-checkout 'buy_digital'). After paying, the download is in Shops > My orders.
+ * opens the Stripe page (shop-checkout 'buy_digital'). After paying, the download is in Shops > Orders.
  *
  * iPhone app: Buy opens this same page on louisianahelpr.com, where the buyer pays by card. No Apple in-app purchase.
  * This is the one place the app branches on the platform, because the App Store rule is platform-specific: App Review
@@ -85,14 +85,15 @@ export default function ShopDigitalBuy({ shopId }: { shopId: string }) {
   };
 
   return (
-    <section className="space-y-3" aria-labelledby={headId} data-testid="shop-digital-buy">
-      <h2 id={headId} className="text-ds-13 font-semibold">Downloads</h2>
+    // SHO-381: the same card as the Items and Order cards around it.
+    <section className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-sm" aria-labelledby={headId} data-testid="shop-digital-buy">
+      <h2 id={headId} className="text-base font-bold">Downloads</h2>
       <ul className="space-y-2">
         {downloads.map((d) => (
           <li key={d.id} className="flex flex-wrap items-center gap-2 rounded-2xl border border-border p-3">
             <FileDown className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-ds-13 font-medium">{d.title}</p>
+              <p className="line-clamp-2 text-ds-13 font-medium [overflow-wrap:anywhere]">{d.title}</p>
               <p className="text-ds-11 text-muted-foreground">Digital download · yours to keep</p>
             </div>
             <Button type="button" className="btn-grad-primary" onClick={() => tapBuy(d)} disabled={opening}>
@@ -103,10 +104,12 @@ export default function ShopDigitalBuy({ shopId }: { shopId: string }) {
       </ul>
       {picked && !isNativePlatform && (
         <div className="space-y-3 rounded-2xl border border-border p-4" data-testid="shop-digital-billing">
-          <p className="text-ds-13 font-medium">{picked.title}</p>
+          {/* SHO-380: a real heading for the step. */}
+          <h3 className="text-base font-bold [overflow-wrap:anywhere]">Buy “{picked.title}”</h3>
           <p className="text-ds-13">
-            {`You pay ${formatCents(picked.price_cents + buyerFeeCents(picked.price_cents) + setupFeeCents)}${setupFeeCents > 0 ? `, including a one-time ${formatCents(setupFeeCents)} account setup fee,` : ""} plus sales tax where you live${setupFeeKnown ? "" : " and any one-time account setup fee"}. ${SHOP_SERVICE_FEE_INCLUDED}`} You can download it in Shops &gt; My orders as soon as you pay.
+            {`You pay ${formatCents(picked.price_cents + buyerFeeCents(picked.price_cents) + setupFeeCents)}${setupFeeCents > 0 ? `, including a one-time ${formatCents(setupFeeCents)} account setup fee,` : ""} plus sales tax where you live${setupFeeKnown ? "" : " and any one-time account setup fee"}. ${SHOP_SERVICE_FEE_INCLUDED}`} Your download is in Shops &gt; Orders as soon as you pay.
           </p>
+          <p className="text-ds-13 font-medium">Your card's billing address (for sales tax)</p>
           <div className="space-y-1.5">
             <Label htmlFor="dl-line1">Billing street address</Label>
             <Input id="dl-line1" autoComplete="billing address-line1" value={addr.line1} onChange={(e) => setAddr((a) => ({ ...a, line1: e.target.value }))} />

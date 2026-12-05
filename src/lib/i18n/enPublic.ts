@@ -266,7 +266,7 @@ export const enPublic = {
   "pub.helprs.townPh": "e.g. Lafayette",
   "pub.helprs.search": "Search",
   "pub.helprs.new": "New",
-  "pub.helprs.moreSkills": "+{n} more",
+  "pub.helprs.moreSkillsN": "+{n} more",
   "pub.loadingJobs": "Loading jobs…",
   // FTU-0159: the guest job page's report link.
   "pub.job.report": "Report this job",

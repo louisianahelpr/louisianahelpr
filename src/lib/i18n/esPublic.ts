@@ -242,7 +242,7 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.helprs.townPh": "p. ej. Lafayette",
   "pub.helprs.search": "Buscar",
   "pub.helprs.new": "Nuevo",
-  "pub.helprs.moreSkills": "+{n} más",
+  "pub.helprs.moreSkillsN": "+{n} más",
   "pub.loadingJobs": "Cargando trabajos…",
   "pub.job.report": "Reportar este trabajo",
   "pub.helprs.offerJob": "Ofrecer un trabajo",

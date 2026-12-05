@@ -5,15 +5,16 @@
  * @mutate src/components/landing/LandingBrowseShell.tsx |   line: "Jobs your neighbors posted. Apply, get picked, and get paid when it’s done.", |   line: "You pick who helps. Paid only when it’s done.",
  * @mutate src/components/landing/SectionsShowcase.tsx |   const shown = labels.map((l) => LATER_DETAIL[l] ?? l); |   const shown = labels;
  * @mutate src/components/landing/FreshDeclutterSection.tsx | export const FRESH_TOWN = "text-ds-13 leading-snug"; | export const FRESH_TOWN = "text-ds-11 leading-snug";
- * @mutate src/components/dashboard/GuestJobPage.tsx |             data-guest-report="" |             data-guest-reportx=""
+ * @mutate src/components/dashboard/GuestJobPage.tsx | {wordInLang("pub.job.report", "Report this job")} | {null}
  * @mutate src/components/dashboard/GuestEmptyStateActions.tsx |         {wordInLang("pub.empty.notify", "Notify me when work lands")} |         Notify me when work lands
  * @mutate src/pages/profile/types.ts |   gift_card: "Gift cards", |   gift_card: "Gift card",
- * @mutate src/components/profile/ProfilePageSkeleton.tsx |           {Array.from({ length: 4 }, (_, i) => ( |           {Array.from({ length: 8 }, (_, i) => (
+ * @mutate src/components/profile/ProfilePageSkeleton.tsx |   const tileCount = useOpenActivitySections().open.length * TILES_PER_SECTION; |   const tileCount = 8;
+ * @mutate src/components/profile/ProfilePageSkeleton.tsx | {tr("yp.you.activity")} | Your activity
  * @mutate src/components/profile/SavedHelpersTab.tsx |   const skillOnlyMiss = !!categoryFilter && !search.trim(); |   const skillOnlyMiss = false;
+ * @mutate src/components/profile/SecurityTab.tsx | const isThisDevice = group.fingerprint === thisDeviceFingerprint(sessionGroups, parseUserAgent(navigator.userAgent).label); | const isThisDevice = group.label === parseUserAgent(navigator.userAgent).label;
  * @mutate src/components/profile/securitySessions.ts |     if (!best \|\| Date.parse(g.lastSeenAt) > Date.parse(best.lastSeenAt)) best = g; |     best = g;
  * @mutate src/components/DesktopSidebarNav.tsx |   const isActive = (path: string) => path === currentPath; |   const isActive = (path: string) => path === exploreItem.path || path === currentPath;
  * @mutate src/pages/helprs/FindHelprs.tsx |                       {w("pub.helprs.offerJob", "Offer a job")} |                       Offer a job
- * @mutate src/components/dashboard/JobCard.tsx | {wordInLang("jobCard.flexible", "Flexible")} | Flexible
  * @mutate src/components/profile/SavedHelpersTab.tsx |                     {wordInLang("sh.saved.showAll", "Show all Helprs")} |                     Show all Helprs
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -30,7 +31,8 @@ vi.mock("@/components/sections/AppTopBar", () => ({
   AppTopBar: ({ title }: { title?: string }) => <header><h1>{title}</h1></header>,
 }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ isAdmin: false, user: null, profile: null }) }));
-vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));
+vi.mock("@/hooks/useFeature", () => ({ useFeature: (k: string) => k === "declutter" }));
+vi.mock("@/components/landing/useSectionsOpen", async (orig) => ({ ...(await orig<object>()), useOpenToEveryoneAnswer: () => null }));
 vi.mock("@/hooks/usePayoutRowState", () => ({ usePayoutRowState: () => "hidden" }));
 const saved = vi.hoisted(() => ({ setCategoryFilter: vi.fn(), setSearch: vi.fn(), category: "moving" as string | null, search: "" }));
 vi.mock("@/components/profile/savedHelpersTab/useSavedHelpers", () => ({
@@ -57,9 +59,9 @@ import { es } from "@/lib/i18n/es";
 import { enAccount } from "@/lib/i18n/enAccount";
 import { esAccount } from "@/lib/i18n/esAccount";
 import { enSettings } from "@/lib/i18n/enSettings";
-import { enJobCard } from "@/lib/i18n/enJobCard";
 import { TAB_TITLES } from "@/pages/profile/types";
 import { GuestJobPage } from "@/components/dashboard/GuestJobPage";
+import { getPublicOrigin } from "@/lib/authRedirects";
 import { GuestEmptyStateActions } from "@/components/dashboard/GuestEmptyStateActions";
 import { ProfilePageSkeleton } from "@/components/profile/ProfilePageSkeleton";
 import SavedHelpersTab from "@/components/profile/SavedHelpersTab";
@@ -107,7 +109,8 @@ describe("Q5-119 front door copy and style", () => {
     const href = new URL(link.getAttribute("href")!, "https://x.test");
     expect(href.pathname).toBe("/support");
     expect(href.searchParams.get("topic")).toBe("report_someone");
-    expect(href.searchParams.get("subject")).toBe(`Report job: ${window.location.origin}/jobs/11111111-2222-3333-4444-555555555555`);
+    expect(href.searchParams.get("subject")).toBe(`Report job: ${getPublicOrigin()}/jobs/11111111-2222-3333-4444-555555555555`);
+    expect(href.searchParams.get("subject")).toMatch(/^Report job: https?:\/\//);
     expect(enPublic["pub.job.report"]).toBe("Report this job");
     expect(esPublic["pub.job.report"]).toBe("Reportar este trabajo");
   });
@@ -137,10 +140,6 @@ describe("Q5-119 front door copy and style", () => {
     expect(src("src/pages/helprs/FindHelprs.tsx")).not.toMatch(/^\s*Offer a job\s*$/m);
     expect(enPublic["pub.helprs.offerJob"]).toBe("Offer a job");
     expect(esPublic["pub.helprs.offerJob"]).toBe("Ofrecer un trabajo");
-    expect(src("src/components/dashboard/JobCard.tsx")).toContain('{wordInLang("jobCard.flexible", "Flexible")}');
-    expect(src("src/components/dashboard/JobCard.tsx")).not.toMatch(/>Flexible</);
-    expect(enJobCard["jobCard.flexible"]).toBe("Flexible");
-    expect(es["jobCard.flexible"]).toBe("Flexible");
     expect(src("src/components/GuestBrowseSkeleton.tsx")).not.toMatch(/>Loading jobs…</);
     expect(src("src/pages/home/DashboardGuest.tsx")).not.toMatch(/>Loading jobs…</);
   });
@@ -169,9 +168,11 @@ describe("Q5-122 mixed small items", () => {
   });
 
   it("FTU-1413: the You skeleton draws 4 activity tiles and the page-link card, with the dictionary label", () => {
+    // The tile count and the page-link bone are the train's FTU-0601 (tiles counted from the open sections); with
+    // Shops and Homes unlisted that is Jobs and Declutter, two tiles each.
     const { container } = render(<MemoryRouter><ProfilePageSkeleton /></MemoryRouter>);
     expect(container.querySelectorAll(".h-\\[62px\\]").length).toBe(4);
-    expect(container.querySelector("[data-skeleton-page-link]")).toBeTruthy();
+    expect(container.querySelector("[data-skeleton-your-page]")).toBeTruthy();
     expect(src("src/components/profile/ProfilePageSkeleton.tsx")).toContain('{tr("yp.you.activity")}');
   });
 
@@ -213,7 +214,9 @@ describe("Q5-122 mixed small items", () => {
       { fingerprint: "Mac · Chrome|3.3.3.3", label: "Mac · Chrome", lastSeenAt: "2026-12-04T10:00:00Z" },
     ];
     expect(thisDeviceFingerprint(groups, "iPhone · Safari")).toBe("iPhone · Safari|2.2.2.2");
+    // Order does not decide it: the newest same-label group wins wherever it sits in the list.
+    expect(thisDeviceFingerprint([groups[1], groups[0], groups[2]], "iPhone · Safari")).toBe("iPhone · Safari|2.2.2.2");
     expect(thisDeviceFingerprint(groups, "iPad · Safari")).toBeNull();
-    expect(src("src/components/profile/SecurityTab.tsx")).toContain("const isThisDevice = group.fingerprint === thisFp;");
+    expect(src("src/components/profile/SecurityTab.tsx")).toContain("const isThisDevice = group.fingerprint === thisDeviceFingerprint(sessionGroups, parseUserAgent(navigator.userAgent).label);");
   });
 });

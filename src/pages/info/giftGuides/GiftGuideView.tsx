@@ -44,11 +44,12 @@ import { guideItemCountLabel } from "./guideItemCount";
 import { isThemeGuide } from "@/content/giftGuideLive.mjs";
 import { isOur25DaysPage } from "@/lib/our25DaysPage.mjs";
 import { PickLink } from "./PickLink";
-import { dismissHint, seen } from "./GiftHint";
-import { report } from "@/lib/errorLogger";
-import { loadModule } from "@/lib/loadModule";
+import { amazonCartTapped } from "./amazonCartHint";
+import { sectionsOf, sectionNav } from "./guideSections";
 import { settleScroll } from "./settleScroll";
 import { notMonsterJam } from "./notMonsterJam";
+
+export { sectionNav };
 
 /**
  * One guide's body, /gift-guides/<slug> (owner's final design 2026-11-18; the back link and the gingham band sit
@@ -216,47 +217,7 @@ export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: Ca
   );
 }
 
-/**
- * FTU-1519: the first tap on an Amazon cart icon says once that it opens Amazon's cart in a new tab (the icon alone can
- * read as our own cart). The toast code loads only on that tap, never on the page's first paint.
- */
-const AMAZON_CART_HINT = "amazon-cart";
-const amazonCartTapped = () => {
-  if (seen(AMAZON_CART_HINT)) return;
-  dismissHint(AMAZON_CART_HINT);
-  void loadModule(() => import("@/lib/toast")).then(
-    (m) => m?.successToast(G.amazonCartHint),
-    (e) => report(e as Error, { tags: { source: "GiftGuideView.amazonCartHint" } }),
-  );
-};
-
 /** A guide's items: the numbered list, or (holding nothing) related guides, then its full-guide links. */
-/**
- * A list split at each change of its picks' section (store-amazon's "Louisiana Helpr Picks", "By person"...; design
- * audit 11-18 #3). A list with no sections is one untitled run; a pick with none joins the run before it.
- */
-const sectionsOf = (picks: CatalogPick[]) => {
-  const runs: { title?: string; id?: string; picks: { start: number; rows: CatalogPick[] } }[] = [];
-  picks.forEach((p, i) => {
-    const last = runs[runs.length - 1];
-    if (last && (!p.section || p.section === last.title)) last.picks.rows.push(p);
-    else runs.push({ title: p.section, id: p.sectionId, picks: { start: i + 1, rows: [p] } });
-  });
-  return runs;
-};
-
-/** A merged guide's sections (1120), in order: [id, title, the pick count up to and including it]. */
-export const sectionNav = (picks: CatalogPick[]) => {
-  const out: { id: string; title: string; end: number }[] = [];
-  picks.forEach((p, i) => {
-    if (!p.sectionId || !p.section) return;
-    const last = out[out.length - 1];
-    if (last && last.id === p.sectionId) last.end = i + 1;
-    else out.push({ id: p.sectionId, title: p.section, end: i + 1 });
-  });
-  return out;
-};
-
 /**
  * The price sections of the owner-list guides (owner 2026-11-21: "they all need to be sorted in sections by price"):
  * Stocking stuffers under $10 (always first, owner 11-23), Under $25, $25-$50, $50-$75, $75-$100, $100 and up (owner 11-21: "sections that go by price 25 50 75 100+"), by the price the row SHOWS (rounded to the dollar, as "~$25" reads), and

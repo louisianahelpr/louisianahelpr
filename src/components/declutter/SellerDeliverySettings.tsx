@@ -33,7 +33,6 @@ import {
   type MySellerDelivery,
 } from "@/lib/declutter/sellerDelivery";
 import { sellerDeliveryErrorMessage } from "@/lib/declutter/sellerDeliveryErrors";
-import { sellerPayoutRule } from "@/lib/declutter/sellerPayoutRule";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { dayOffAllowed, dayOffBounds, dayOffLabel } from "@/lib/declutter/daysOff";

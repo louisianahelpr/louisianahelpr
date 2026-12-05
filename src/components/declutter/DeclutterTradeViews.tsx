@@ -228,8 +228,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
   // refuses an order with tax_cents != 0.
   const listedCents = netItemsCents + (delivering && liveQuote ? liveQuote.delivery_cents : 0) + (sdRate ?? 0) + (shipRate ?? 0);
   const sdReady = sellerDelivering && sdState === "pick" && !!slot && !!handoff && sdChecked !== null;
-  // BUY-8 (audit 10-30): Pay was grey with nothing saying why, and at 375 the choice it waited on was far above it,
-  // past the bill. The first thing it waits on, in the buyer's words, right above it.
+  // BUY-8 (audit 10-30): Pay was grey with no reason given; name the first thing it waits on, right above it.
   const payOver = usePayOver(payUntil);
   const payWaitsOn = payOver ? t("dbuy.co.payTimeOver")
     : tradeFirst ? t("dbuy.co.waitTrade", { title: tradeFirst })
@@ -240,8 +239,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
           : !meetupReady ? t("dbuy.co.waitSpot")
             : !pickupTimeReady ? (meetingUp ? t("dbuy.co.waitMeetTime") : t("dbuy.co.waitPickupTime"))
               : null;
-  // DEC-218 (review): a pinned Pay bar marks the page, so the floating Online chip stays off it (DeliveryOnlinePill).
-  useOwnBottomBar(!payWaitsOn);
+  useOwnBottomBar(!payWaitsOn); // DEC-218: a pinned Pay bar keeps the floating Online chip off (DeliveryOnlinePill).
   const addressId = `dcl-dropoff-${sellerId}`;
   // Q2106 S5: the buyer's own gift card pays first (DeclutterGiftPicker); the split is from the total Pay carries,
   // and only once that total is whole (priced delivery or postage).

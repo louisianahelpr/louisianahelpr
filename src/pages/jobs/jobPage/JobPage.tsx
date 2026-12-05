@@ -30,8 +30,7 @@ import { FactRow, whenLine } from "./jobFacts";
 import { jobEyebrow } from "./jobEyebrow";
 import { useJobPage, useMyInstantBooking, useOfferedToMe, useOwesReview } from "./useJobPage";
 import { seriesSummary } from "@/lib/format";
-import { JobPetCareSheet } from "@/pages/jobs/JobPetCareSheet";
-import { JobTracker, PosterPrice, PosterMoneyNotes, HelprPrice, HelprMoneyNotes, PostedBy, HiredHelpr, RevisionAsk } from "./JobPageParts";
+import { JobTracker, PosterPrice, PosterMoneyNotes, HelprPrice, HelprMoneyNotes, PostedBy, HiredHelpr, RevisionAsk, HiredPetCare } from "./JobPageParts";
 import { OnTheWayNow, showsNow } from "./OnTheWayNow";
 import { JobPageActionRow, type RowAction } from "./JobPageActionRow";
 import { useHelprSos } from "./useHelprSos";
@@ -481,10 +480,8 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
 
         <div data-job-main="" className="flex min-w-0 flex-col gap-4 empty:hidden lg:col-start-1">
           {(isPoster || isHired) && <RevisionAsk job={job} side={isPoster ? "poster" : "helpr"} posterFirst={posterFirst} />}
-          {/* JOB-258: the hired sitter keeps the pet's care sheet on the job page while the job is live (self-hides with no pets). */}
-          {isHired && job.helper_id === userId && job.category === "pet_care" && (job.status === "accepted" || job.status === "in_progress") && <JobPetCareSheet jobId={job.id} />}
-          {/* The Helpr's photos, as soon as they're submitted: the job's two parties only, off the party read. Big, in
-              the main column (mockup 4). */}
+          {isHired && <HiredPetCare job={job} userId={userId} />}
+          {/* The Helpr's photos, as soon as they're submitted: the job's two parties only, off the party read. Big, in the main column (mockup 4). */}
           {party && (isPoster || isHired) && ((job.proof_before_urls ?? []).some(Boolean) || (job.proof_after_urls ?? []).some(Boolean)) && (
             <section aria-label={t("jobPage.photos")} className={`${CARD} p-4 lg:p-5`}>
               <JobProofPhotos beforeUrls={job.proof_before_urls} afterUrls={job.proof_after_urls} />

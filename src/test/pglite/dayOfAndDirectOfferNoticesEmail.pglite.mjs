@@ -61,7 +61,9 @@ await db.exec(newestTrigger("trg_email_jobs_notice", MIG));
 
 const before = async (type, title) => (await db.query(`SELECT public.jobs_notice_email_type($1, $2) AS t`, [type, title])).rows[0].t;
 const KEPT = [["financial_alerts", "Job funded"], ["work_status", "Start time passed"], ["job_updates", "New date or time requested"],
-  ["warning", "A dispute was opened"], ["job_updates", "Your Helpr can't come back"]];
+  ["warning", "A dispute was opened"], ["job_updates", "Your Helpr can't come back"],
+  // 20261203183925 (JOB-371, landed on the train first): review-nag-cron's reminders stay emailed under Reviews.
+  ["review", "How was your experience?"], ["review", "Last reminder — how was your experience?"]];
 const keptBefore = [];
 for (const [ty, ti] of KEPT) keptBefore.push(await before(ty, ti));
 

@@ -120,16 +120,29 @@ export interface PublicProfile {
    *  `price_cents` (public_profile_by_handle builds it from declutter_items.current_price_cents) and
    *  fetchPublicProfile renames it, so the page reads one unambiguous name. */
   listings: PublicListing[];
-  jobs: { id: string; title: string; category: string; town: string | null; budget: number; date_needed: string }[];
+  /** FTU-0199 (20261205181600): plus what Search prices a job from; customer_id only on the poster's own page. */
+  jobs: {
+    id: string; title: string; category: string; town: string | null; budget: number; date_needed: string;
+    pricing_mode?: string | null; urgent_fee?: number | null; is_group_job?: boolean | null; helpers_needed?: number | null;
+    customer_id?: string | null; helper_fee_flat_cents?: number | null; helper_fee_percent?: number | null;
+  }[];
   helpr: {
     jobs_done: number;
     categories: string[];
     /** Every review under the list's own rules (20261105165059; one person's own accounts left out, L4). The list holds the newest 100. */
     review_total?: number;
-    reviews: { rating: number; feedback: string | null; created_at: string; reviewer_name: string; job_category: string | null; response_text: string | null; response_at: string | null }[];
+    reviews: PublicProfileReview[];
   };
+  /** FTU-0198 (20261205181600): reviews the member got as a job's poster, apart from their Helpr work. */
+  poster?: { reviews: PublicProfileReview[]; review_total?: number; avg_rating?: number | null };
+  /** FTU-0208: true only when the viewer blocked this member; blocked_user_id (their id) only then, for Unblock. */
+  blocked_by_me?: boolean;
+  blocked_user_id?: string | null;
   wanted: { id: string; what: string; category: string; max_price_cents: number; created_at: string }[];
 }
+
+/** One review; side says whether the member got it as the Helpr or as the job's poster (FTU-0198). */
+type PublicProfileReview = { rating: number; feedback: string | null; created_at: string; reviewer_name: string; job_category: string | null; response_text: string | null; response_at: string | null; side?: "helpr" | "poster" };
 
 type PublicListing = { id: string; title: string; current_price_cents: number; area_label: string | null; photo_id: string | null; live_at: string };
 /** One listing as public_profile_by_handle sends it: `price_cents` IS the item's current price (i.current_price_cents). */

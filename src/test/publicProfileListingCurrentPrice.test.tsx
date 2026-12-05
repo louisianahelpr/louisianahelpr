@@ -10,7 +10,7 @@
  * (src/test/declutterOnePriceFeeIncluded.test.tsx, which keys on `.current_price_cents`) sees this row too.
  *
  * @mutate src/lib/profileLink/api.ts | ({ ...l, current_price_cents: price_cents }) | ({ ...l, current_price_cents: 0, price_cents })
- * @mutate src/pages/u/PublicProfilePage.tsx | {buyerPriceLabel(l.current_price_cents)}</span><span className="max-lg:hidden"> | {formatPrice(l.current_price_cents)}</span><span className="max-lg:hidden">
+ * @mutate src/pages/u/PublicProfilePage.tsx | >{buyerPriceLabel(l.current_price_cents)}</span> | >{formatPrice(l.current_price_cents)}</span>
  */
 import { describe, expect, it, vi } from "vitest";
 import { resolve } from "node:path";
@@ -81,7 +81,7 @@ describe("the public profile's listing rows show the current price, with the inc
     const total = `$${(buyNowTotalCents(500) / 100).toFixed(2)}`;
     expect(total).toBe("$5.95");
     expect(rows[0].querySelector("[data-pp-list-price]")?.textContent).toBe(total);
-    expect(rows[0].textContent).toContain(`${total} · Mid City`);
+    expect(rows[0].textContent).toContain(`${total} · Pickup: Mid City`);
     expect(rows[0].textContent).not.toContain("$8");
     expect(rows[0].textContent).not.toMatch(/incl\. fee/);
     expect(rows[1].textContent).toContain("Free");

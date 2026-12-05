@@ -9,7 +9,7 @@
  * @mutate src/components/declutter/DeclutterPaySettling.tsx | the order moves to Buying once | the order moves to Purchases once
  * @mutate src/components/declutter/DeclutterBookingPanel.tsx | {booked && timeLine(meet ? t("dbk.meeting") : t("dbk.pickup"))} | {booked && timeLine(t("dbk.pickup"))}
  * BUY-18: a free item has no payment, and a porch claim picks a day.
- * @mutate src/components/declutter/DeclutterBundleRow.tsx | {b.free ? "Get them together: one pickup." : b.pickup ? | {b.pickup ?
+ * @mutate src/components/declutter/DeclutterBundleRow.tsx | {t(b.free ? "dof.bl.rowFree" : b.pickup ? | {t(b.pickup ?
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | {confirm.isPending ? t("free.confirming") : t("free.confirmPick")} | {confirm.isPending ? t("free.confirming") : chosen === "porch" ? "Confirm and pick a day" : t("free.confirmPick")}
  * BUY-19: Make an offer opens the box ready to type.
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx |   useEffect(() => { if (open) offerBox.current?.focus(); }, [open]);\n |
@@ -58,7 +58,9 @@ describe("the buying audit's small findings", () => {
 
   // LEAD-PLACE-TIMES (owner 2026-10-31): a porch claim now picks a time inside the place's hours, as a door claim does.
   it("BUY-18: a free item is never told about a payment, and every claim picks a time", () => {
-    expect(code(`${D}DeclutterBundleRow.tsx`)).toContain('{b.free ? "Get them together: one pickup."');
+    // DEC-090: the row's words are enDeclOffers' (dof.bl.row*), for Spanish.
+    expect(code(`${D}DeclutterBundleRow.tsx`)).toContain('{t(b.free ? "dof.bl.rowFree"');
+    expect(en["dof.bl.rowFree"]).toBe("Get them together: one pickup.");
     // F260q: the words are enFree.ts's (free.confirmPick); one label for every way.
     expect(code(`${D}DeclutterFreeClaim.tsx`)).toContain('{confirm.isPending ? t("free.confirming") : t("free.confirmPick")}');
     expect(en["free.confirmPick"]).toBe("Confirm and pick a time");

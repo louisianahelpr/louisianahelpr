@@ -527,6 +527,23 @@ export const enDeclSell = {
   // Fix queue 1203 FTU-1325: a profile's I have this on a post that is closed or out of reach.
   "dsl.wh.answerGone": "That post has closed, or it's too far from you to answer.",
   "dsl.wh.alreadyAnswered": "You already answered this post.",
+  // DEC-429: an open Wanted near its end can be kept up from its card.
+  "dsl.wanted.keepUp": "Keep it up 30 more days",
+  "dsl.wanted.keptUntil": "Kept up until {date}.",
+  // DEC-090: the "Turn on trades" card and each trade's closing line.
+  "dsl.tp.on1": "Trades are on for 1 listing and for new ones.",
+  "dsl.tp.onN": "Trades are on for {n} listings and for new ones.",
+  "dsl.tp.head": "Turn on trades for all your listings?",
+  "dsl.tp.body": "Buyers can offer one of their listings instead of cash. You choose yes or no on each offer.",
+  "dsl.tp.turnOn": "Turn on",
+  "dsl.ts.accepted": "Accepted. Each of you picks up the other's item, free.",
+  "dsl.ts.completed": "Done. You both have your items.",
+  "dsl.ts.declined": "Declined. Nothing changed hands.",
+  "dsl.ts.expiredBuyer": "The seller didn't answer in 48 hours.",
+  "dsl.ts.expiredSeller": "You didn't answer in 48 hours.",
+  "dsl.ts.withdrawn": "Taken back.",
+  "dsl.ts.voided": "Closed: one of the items is no longer available.",
+  "dsl.ts.lapsed": "Ended: the trade didn't finish, so it closed. Nothing was charged.",
 } as const;
 
 addEnglish(enDeclSell);

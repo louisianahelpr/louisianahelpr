@@ -9,6 +9,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { rpcErrorMessage } from "./bundleErrors";
+// DEC-090: wordInLang, not t() + enDeclOffers, so Browse (fetchBundleSellers) does not pull the offer dictionary in.
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /** The percents a seller can pick (the server takes any whole 5-50; the screen offers these). */
 export const BUNDLE_PERCENTS = [5, 10, 15, 20, 25, 30, 40, 50] as const;
@@ -73,7 +75,7 @@ export async function fetchBundlePreview(sellerId: string): Promise<number> {
   return typeof v === "number" && v > 0 ? v : 0;
 }
 
-/** "Buy 2+, get 10% off". */
+/** "Buy 2+, get 10% off" (DEC-090: in Spanish too). */
 export function bundleLabel(percent: number): string {
-  return `Buy 2+, get ${percent}% off`;
+  return wordInLang("dof.bl.label", `Buy 2+, get ${percent}% off`, { percent });
 }

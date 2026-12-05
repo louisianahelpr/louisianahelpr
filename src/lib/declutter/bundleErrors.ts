@@ -6,7 +6,7 @@
  * src/test/rpcErrorCopyCoverage.test.ts (each bundle RPC's codes, read at the call site through this file's
  * `rpcErrorMessage("<rpc>", e)`).
  */
-import { DECLUTTER_ERROR_COPY as DC, declutterErrorMessage } from "./errors";
+import { DECLUTTER_ERROR_COPY as DC, declutterErrorMessage, designedWords } from "./errors";
 
 /** Server codes only the bundle RPCs raise. */
 export const BUNDLE_ERROR_COPY: Record<string, string> = {
@@ -110,8 +110,10 @@ export function rpcErrorMessage(rpc: BundleRpc, error: unknown): string | null {
 
 /** Plain words for any error a bundle step threw: its own words first, then the Declutter ones. */
 export function bundleErrorMessage(err: unknown): string {
-  const e = err as { message?: unknown; userMessage?: unknown } | null;
-  if (typeof e?.userMessage === "string" && e.userMessage) return e.userMessage;
+  const e = err as { message?: unknown; userMessage?: unknown; designedCode?: unknown } | null;
+  // DEC-090: rpcData's words in the reader's language, by the refusal's code.
+  const designed = designedWords(e);
+  if (designed) return designed;
   const message = typeof e?.message === "string" ? e.message.trim() : "";
   if (message && Object.prototype.hasOwnProperty.call(BUNDLE_ERROR_COPY, message)) return BUNDLE_ERROR_COPY[message];
   return declutterErrorMessage(err);

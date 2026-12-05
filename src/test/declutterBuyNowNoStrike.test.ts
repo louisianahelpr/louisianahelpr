@@ -80,7 +80,8 @@ describe("Buy now gives no strike for not paying (DB-5)", () => {
     const files: [string, string][] = [
       // Area 05 #1 (11-18): the cart hold's words moved to the dictionary (dbuy.heldUntil) for Spanish.
       ["src/lib/i18n/enDeclBuy.ts", "Not ready? Remove it anytime, no strike.\","],
-      ["src/components/declutter/DeclutterYourOffer.tsx", "If you don't, it goes back up for sale. No strike.`"],
+      // DEC-090: the item page's hold words moved to enDeclOffers (dof.yo.payBy), for Spanish.
+      ["src/lib/i18n/enDeclOffers.ts", "If you don't, it goes back up for sale. No strike.\","],
     ];
     expect(files.length).toBeGreaterThan(1);
     for (const [f, words] of files) {
@@ -88,6 +89,7 @@ describe("Buy now gives no strike for not paying (DB-5)", () => {
       expect(src, f).toContain(words);
       expect(src, f).not.toMatch(/\bbuy\b[^\n]*you get a strike/);
     }
+    expect(blankComments(readFileSync("src/components/declutter/DeclutterYourOffer.tsx", "utf8"))).toContain('holdHasNoStrike([line]) ? "dof.yo.payBy"');
     // Buy now opens the checkout itself: the reserve sheet (with its strike warning) is gone.
     const panel = blankComments(readFileSync("src/components/declutter/DeclutterOfferPanel.tsx", "utf8"));
     expect(panel).not.toMatch(/ReserveSheet|setReserve/);

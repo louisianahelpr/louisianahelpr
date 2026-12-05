@@ -249,6 +249,18 @@ export const enPublic = {
   "pub.pp.listItem": "list an item",
   "pub.pp.or": ", or ",
   "pub.pp.addSkills": "add your skills",
+  "pub.pp.reviewFrom": "Review from {name}", // V-182
+  "pub.pp.pickup": "Pickup: {area}", // V-179
+  // FTU-0208: /u for someone you blocked, the same card as /user (Q367).
+  "pub.pp.blockedTitle": "You blocked this person",
+  "pub.pp.blockedBody": "Their profile is hidden, and they can’t message you or apply to your jobs. Unblock them to see it again.",
+  "pub.pp.unblock": "Unblock",
+  "pub.pp.unblocking": "Unblocking…",
+  // FTU-0198: reviews a member got as a poster, kept apart from their Helpr work.
+  "pub.pp.posterReviews1": "As a poster · 1 review",
+  "pub.pp.posterReviewsN": "As a poster · {n} reviews",
+  "pub.pp.trust1": "{avg} (1 review as a Helpr)",
+  "pub.pp.trustN": "{avg} ({n} reviews as a Helpr)",
 } as const;
 
 addEnglish(enPublic);

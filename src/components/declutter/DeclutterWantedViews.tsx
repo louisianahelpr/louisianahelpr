@@ -36,6 +36,7 @@ import { NextStep, type NextStepValue } from "@/components/ui/NextStep";
 import { checkoutAmounts } from "@/lib/declutter/money";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { t, useLanguage } from "@/lib/i18n/language";
+import { useWantedKeepUp } from "./useWantedKeepUp";
 import "@/lib/i18n/enDeclSell";
 import { photoPublicUrl } from "@/lib/declutter/api";
 import { WANTED_CATEGORY_PARAM, WANTED_POST_PARAM, WANTED_WHAT_PARAM } from "@/lib/declutter/sellChooser";
@@ -408,6 +409,7 @@ function WantedRow({ post, userId, onEdit }: { post: WantedPost; userId: string 
     onSuccess: () => { toast("Posted again for another 30 days."); refresh(); },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
+  const { keepUp, endsSoon } = useWantedKeepUp(post, refresh); // DEC-429
   const remove = useMutation({
     mutationFn: () => removeWanted(post.id),
     onSuccess: () => { toast("Removed."); setConfirmRemove(false); refresh(); },
@@ -487,6 +489,11 @@ function WantedRow({ post, userId, onEdit }: { post: WantedPost; userId: string 
       {post.status === "open" ? (
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={() => onEdit(post)}>Edit</Button>
+          {endsSoon && (
+            <Button type="button" variant="outline" size="sm" className="rounded-full" disabled={keepUp.isPending} onClick={() => keepUp.mutate()} data-wanted-keep-up="">
+              {t("dsl.wanted.keepUp")}
+            </Button>
+          )}
           <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={() => setConfirmStop(true)}>
             Stop looking
           </Button>

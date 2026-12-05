@@ -51,6 +51,8 @@ import { HIRE_PARAM, hireGuestHref, hireOfferPath, hireTargetByHandle } from "@/
 import { isHelprTeam } from "@/lib/helprTeam";
 import { quickListHref, wantedAnswerHref } from "@/lib/declutter/wantedLinks";
 import { PublicProfileReviews, reviewTotal } from "@/components/profile/publicProfile/PublicProfileReviews";
+import { PublicProfileBlocked } from "@/components/profile/publicProfile/PublicProfileBlocked";
+import { useProfileJobPrice } from "@/components/profile/publicProfile/useProfileJobPrice";
 import { PublicProfileOwnerSteps } from "@/components/profile/publicProfile/PublicProfileOwnerSteps";
 import { PublicProfileSkeleton } from "@/components/profile/publicProfile/PublicProfileSkeleton";
 import { PublicProfileMemberActions } from "@/components/profile/publicProfile/PublicProfileMemberActions";
@@ -65,11 +67,13 @@ const ROBOTS = "noindex, follow";
 /** L7 (owner 11-05): search engines index a page only when its member turned "Show my profile in search engines" on. */
 const ROBOTS_SHOWN = "index, follow";
 
-/** "4.8 (12 reviews) · 8 jobs done", or "" when there is nothing to say yet. */
+/** "4.8 (12 reviews as a Helpr) · 8 jobs done", or "" when there is nothing to say yet. FTU-0198: the stats are the
+ *  Helpr side only (20261205181600), and the line says so. */
 function profileTrustLine(p: Pick<PublicProfile, "stats" | "helpr">): string {
   const parts: string[] = [];
   const n = p.stats.review_count ?? 0;
-  if (n > 0 && p.stats.avg_rating != null) parts.push(`${Number(p.stats.avg_rating).toFixed(1)} (${n} review${n === 1 ? "" : "s"})`);
+  const avg = Number(p.stats.avg_rating).toFixed(1);
+  if (n > 0 && p.stats.avg_rating != null) parts.push(n === 1 ? wordInLang("pub.pp.trust1", `${avg} (1 review as a Helpr)`, { avg }) : wordInLang("pub.pp.trustN", `${avg} (${n} reviews as a Helpr)`, { avg, n }));
   const done = p.helpr.jobs_done ?? 0;
   if (done > 0) parts.push(`${done} job${done === 1 ? "" : "s"} done`);
   return parts.join(" · ");
@@ -207,7 +211,10 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
   const trust = profileTrustLine(p);
   const team = isHelprTeam(p.handle);
   const since = memberSinceLabel(p.member_since);
-  const nothing = p.listings.length + p.jobs.length + p.wanted.length + p.helpr.reviews.length + (p.helpr.jobs_done ?? 0) + work.length + skills.length + (p.bio ? 1 : 0) === 0;
+  const posterReviews = p.poster?.reviews ?? [];
+  const posterTotal = Math.max(p.poster?.review_total ?? 0, posterReviews.length);
+  const jobPrice = useProfileJobPrice();
+  const nothing = p.listings.length + p.jobs.length + p.wanted.length + p.helpr.reviews.length + posterReviews.length + (p.helpr.jobs_done ?? 0) + work.length + skills.length + (p.bio ? 1 : 0) === 0;
   const tabs = profileTabs(p, { isMe: ctaReady && isMe, skillCount: skills.length });
   const [chosen, setChosen] = useState<ProfileTabKey | null>(null);
   const active = activeTab(tabs, chosen);
@@ -224,7 +231,9 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
         <div className="max-lg:flex max-lg:items-center max-lg:gap-3">
           <UserAvatar userId={p.handle} src={p.photo_url} name={p.name} pixelSize={96} className="mx-auto h-24 w-24 max-lg:mx-0 max-lg:h-16 max-lg:w-16 max-lg:shrink-0" />
           <div className="max-lg:flex max-lg:min-w-0 max-lg:flex-1 max-lg:flex-wrap max-lg:items-center max-lg:gap-x-2 max-lg:gap-y-0.5 max-lg:text-ds-13">
-            <p className="hidden truncate text-ds-18 font-semibold leading-tight text-foreground max-sm:order-first max-sm:block max-sm:w-full" aria-hidden="true" data-testid="pp-name-phone">{p.name}</p>
+            {/* V-177: the name is painted here at every width (from lg in bold right under the photo, inside the card), and the
+                title row keeps the h1 for screen readers only (hidesTitle below), so it shows once, beside the face. */}
+            <p className="block truncate text-ds-18 font-semibold leading-tight text-foreground max-lg:order-first max-lg:w-full lg:mt-3 lg:text-ds-22 lg:font-bold" aria-hidden="true" data-testid="pp-name-phone">{p.name}</p>
             {p.business_name && <p className="text-ds-14 font-medium text-foreground max-lg:-order-3 max-lg:w-full max-lg:truncate max-lg:text-ds-13" data-testid="pp-business">{p.business_name}</p>}
             <div className="mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-muted-foreground max-lg:contents">
               {p.town && (
@@ -358,7 +367,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
                       <p className="line-clamp-2 break-words text-ds-14 font-semibold text-foreground max-lg:sr-only" title={l.title}>{l.title}</p>
                       {/* Owner 11-27 (polish audit #2, "One price, fee included"): ONE price, the buyer's total with the fee in it. */}
                       <p className="text-ds-13 text-muted-foreground max-lg:leading-tight">
-                        <span data-pp-list-price="" className="text-ds-14 font-bold tabular-nums text-foreground max-lg:text-white">{buyerPriceLabel(l.current_price_cents)}</span><span className="max-lg:hidden">{l.area_label ? ` · ${l.area_label}` : ""}</span>
+                        <span data-pp-list-price="" className="text-ds-14 font-bold tabular-nums text-foreground max-lg:text-white">{buyerPriceLabel(l.current_price_cents)}</span>{/* V-179: the item's place is where it is picked up, which can differ from the member's town above. */}<span className="max-lg:hidden" data-pp-list-area="">{l.area_label ? ` · ${wordInLang("pub.pp.pickup", `Pickup: ${l.area_label}`, { area: l.area_label })}` : ""}</span>
                       </p>
                     </div>
                   </Link>
@@ -385,7 +394,8 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2 text-ds-15 font-semibold text-foreground">{j.title}</p>
                     <p className="text-ds-13 text-muted-foreground">
-                      {[jobCategoryLabel(j.category), j.town, `$${Math.round(Number(j.budget))}`].filter(Boolean).join(" · ")}
+                      {/* FTU-0199: the same price Search and Browse show for this job (searchJobPrice), never the raw budget. */}
+                      {[jobCategoryLabel(j.category), j.town, jobPrice(j)].filter(Boolean).join(" · ")}
                     </p>
                   </div>
                   <Button asChild size="sm" className="rounded-full shrink-0">
@@ -414,6 +424,16 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
             {/* M2 (audit 11-05): count, kind of work, month, the reply, and See all. */}
             <PublicProfileReviews reviews={p.helpr.reviews} total={reviewTotal(p)} first={first} />
           </Section>
+        </Pane>
+      )}
+
+      {/* FTU-0198: reviews the member got as a job's poster, kept out of Helpr work and its count. */}
+      {posterReviews.length > 0 && (
+        <Pane hidden={hide("work")}>
+          <section className={`rounded-2xl border border-border bg-card p-4 pt-1 shadow-sm ${PHONE_PLAIN}`} data-testid="pp-poster-reviews" data-pp-plain="">
+            <PublicProfileReviews reviews={posterReviews} total={posterTotal} first={first}
+              title={posterTotal === 1 ? wordInLang("pub.pp.posterReviews1", "As a poster · 1 review") : wordInLang("pub.pp.posterReviewsN", `As a poster · ${posterTotal} reviews`, { n: posterTotal })} />
+          </section>
         </Pane>
       )}
 
@@ -508,10 +528,12 @@ export default function PublicProfilePage() {
   const isMe = !!me?.handle && !!q.data && me.handle === q.data.handle;
   const ctaReady = !user || !meLoading;
   // H5 (audit 11-05): a member on someone else's page gets /user's Save, Report and Block (never a guest, never you).
-  const memberActions = user && q.data && ctaReady && !isMe
+  const memberActions = user && q.data && ctaReady && !isMe && !q.data.blocked_by_me
     ? <PublicProfileMemberActions handle={q.data.handle} name={q.data.name} currentUserId={user.id} />
     : null;
   const title = q.data?.name ?? "Profile";
+  // V-177: once the card paints the name under the photo (every width now), the title row paints none of its own.
+  const desktopHidesTitle = !!q.data;
   const body = (
     <>
       {/* The canonical names the current handle, never an old one the link still carries. */}
@@ -524,6 +546,9 @@ export default function PublicProfilePage() {
         <ErrorState variant="inline" title="We couldn't load this profile." onRetry={() => void q.refetch()} />
       ) : !q.data ? (
         unavailable
+      ) : q.data.blocked_by_me ? (
+        // FTU-0208: someone you blocked: hidden, with Unblock, as on /user (Q367).
+        <PublicProfileBlocked handle={q.data.handle} blockedUserId={q.data.blocked_user_id ?? null} currentUserId={user?.id ?? null} />
       ) : (
         <ProfileBody p={q.data} signedIn={!!user} isMe={isMe} ctaReady={ctaReady} viewerId={user?.id ?? null} guestShell={guestShell} />
       )}
@@ -532,7 +557,7 @@ export default function PublicProfilePage() {
   // Owner 11-14 (Depop review item 10): on a phone the name is painted beside the photo in the header (pp-name-phone),
   // so the title row keeps the h1 for screen readers only (phoneHidesTitle), once there is a profile to name.
   return guestShell ? (
-    <PublicHeaderPage title={title} backTo="/" titleActions={memberActions} phoneHidesTitle={!!q.data} bottomPaddingClassName="pb-12 md:pb-16">
+    <PublicHeaderPage title={title} backTo="/" titleActions={memberActions} phoneHidesTitle={!!q.data} hidesTitle={desktopHidesTitle} bottomPaddingClassName="pb-12 md:pb-16">
       {/* F253 (whole-app audit 11-10, measured B3g 11-12): /u/nobody shifted 0.405 when the skeleton gave way to the
           shorter "isn't available" card and the site footer slid up into the first screen. The body holds at least a
           screen's height in every state, so the footer starts below the fold and never moves into view on load
@@ -540,7 +565,7 @@ export default function PublicProfilePage() {
       <div className="min-h-[100dvh]" data-testid="pp-body">{body}</div>
     </PublicHeaderPage>
   ) : (
-    <AppPage title={title} backTo={user ? "/home" : "/"} titleActions={memberActions} phoneHidesTitle={!!q.data}>
+    <AppPage title={title} backTo={user ? "/home" : "/"} titleActions={memberActions} phoneHidesTitle={!!q.data} hidesTitle={desktopHidesTitle}>
       {body}
     </AppPage>
   );

@@ -170,7 +170,7 @@ describe("the item page knows the buyer's own hold (#3)", () => {
   });
 
   // DB-5 (owner 2026-10-30): a Buy now hold is no strike; an accepted offer's hold still is.
-  // @mutate src/components/declutter/DeclutterYourOffer.tsx |           : holdHasNoStrike([line]) ? `Pay by ${by}. |           : false ? `Pay by ${by}.
+  // @mutate src/components/declutter/DeclutterYourOffer.tsx | holdHasNoStrike([line]) ? "dof.yo.payBy" | false ? "dof.yo.payBy"
   // @mutate src/components/declutter/DeclutterYourOffer.tsx | <Link to={free ? CHECKOUT_LINK : checkoutLinkFor(line.seller_id)}> | <Link to={CHECKOUT_LINK}>
   it("DB-5: a Buy now hold says No strike; an accepted offer's still warns", async () => {
     state.cart = [{ ...LINE, source: "buy" }];
@@ -402,7 +402,7 @@ describe("the item page knows the buyer's own open offer (#4)", () => {
     // @mutate src/components/declutter/DeclutterYourOffer.tsx | {oneItemTotalDollars(offer.amount_cents)}</p> | {`$${offer.amount_cents / 100}`}</p>
     expect(screen.getByText("$26.95")).toBeInTheDocument();
     // The shared next-step line (owner 11-01): who it waits on, with the time left.
-    // @mutate src/components/declutter/DeclutterYourOffer.tsx |           : { who: "them", text: "Waiting on the seller to answer", by: timeLeft(offer.respond_by) }} |           : { who: "them", text: "Waiting on the seller to answer" }}
+    // @mutate src/components/declutter/DeclutterYourOffer.tsx |           : { who: "them", text: t("dof.yo.waitingSeller"), by: timeLeft(offer.respond_by) }} |           : { who: "them", text: t("dof.yo.waitingSeller") }}
     expect(document.querySelector("[data-your-offer] [data-next-step]")?.textContent).toBe("Waiting on the seller to answer · 39 hours left");
     expect(screen.queryByRole("button", { name: "Make offer" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Change my offer" }));

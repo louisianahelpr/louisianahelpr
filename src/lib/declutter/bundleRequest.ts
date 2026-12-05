@@ -13,7 +13,7 @@ import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { rpcData } from "@/lib/declutter/api";
 import { rpcErrorMessage } from "@/lib/declutter/bundleErrors";
 import { checkoutAmounts } from "@/lib/declutter/money";
-import { t } from "@/lib/i18n/language";
+import { getLang, t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclOffers";
 
 type BundleRequestStatus = "open" | "answered" | "declined" | "expired" | "withdrawn";
@@ -132,14 +132,14 @@ export function bundleCheckoutTotalCents(pricesCents: number[]): number {
 /** DEC-097: the small word beside an item on the buyer's card, from its outcome and its cart line. */
 export function bundleItemChip(i: BundleRequestItem): string | null {
   if (!i.outcome) return null;
-  if (i.outcome === "unavailable") return "Sold meanwhile";
-  if (i.outcome === "not_picked") return "Not picked";
+  if (i.outcome === "unavailable") return t("dof.bq.chipSold");
+  if (i.outcome === "not_picked") return t("dof.bq.chipNotPicked");
   if (i.line_status === "paid") return t("dof.br.chipPaid");
   if (i.line_status === "missed") return t("dof.br.chipBack");
   // The seller backed out (their strike, not the buyer's), so the chip never reads like the buyer missed paying.
   if (i.line_status === "cancelled_by_seller") return t("dof.br.chipSellerCanceled");
   if (i.line_status === "removed") return t("dof.br.chipRemoved");
-  return "In your cart";
+  return t("dof.bq.chipInCart");
 }
 
 /** The buyer's status line for one request (both sides read the same facts; only the buyer reads closed ones). */
@@ -150,8 +150,8 @@ export function buyerStatusWords(r: BundleRequest): string {
   switch (r.status) {
     case "open":
       return new Date(r.respond_by).getTime() <= Date.now()
-        ? "The seller didn't answer in 48 hours. Nothing was charged."
-        : `Waiting for the seller. They have until ${whenWords(r.respond_by)} to answer.`;
+        ? t("dof.bq.noAnswer")
+        : t("dof.bq.waiting", { when: whenWords(r.respond_by) });
     case "answered": {
       // DEC-097: the line follows the cart lines, so it never says "pay within 24 hours" after paying or lapsing.
       const lines = r.items.filter((i) => i.outcome === "accepted");
@@ -168,16 +168,16 @@ export function buyerStatusWords(r: BundleRequest): string {
     }
     case "declined":
       return gone > 0 && accepted === 0 && r.items.every((i) => i.outcome !== "not_picked")
-        ? "These items are no longer available. Nothing was charged."
-        : "The seller said no this time. Nothing was charged.";
+        ? t("dof.bq.gone")
+        : t("dof.bq.saidNo");
     case "expired":
-      return "The seller didn't answer in 48 hours. Nothing was charged.";
+      return t("dof.bq.noAnswer");
     case "withdrawn":
-      return "You took this request back.";
+      return t("dof.bq.withdrawn");
   }
 }
 
-/** "Thu 3:15 PM", Louisiana time. */
+/** "Thu 3:15 PM", Louisiana time ("jue, 3:15 p.m." in Spanish, DEC-090). */
 export function whenWords(iso: string): string {
-  return new Date(iso).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" });
+  return new Date(iso).toLocaleString(getLang() === "es" ? "es-US" : "en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" });
 }

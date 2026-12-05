@@ -4,7 +4,7 @@
  * QueryCache/MutationCache hooks as a defect. An error with no words (a real failure) still is.
  *
  * @mutate src/lib/queryClient.ts |   if ((error as { designedRefusal?: unknown } \| null)?.designedRefusal === true) return; |   void 0;
- * @mutate src/lib/declutter/api.ts | Object.assign(e, { userMessage: msg, designedRefusal: true }); | Object.assign(e, { userMessage: msg });
+ * @mutate src/lib/declutter/api.ts | Object.assign(e, { userMessage: msg, designedRefusal: true,  | Object.assign(e, { userMessage: msg, 
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

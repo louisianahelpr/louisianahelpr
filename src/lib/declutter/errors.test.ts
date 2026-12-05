@@ -6,7 +6,7 @@
  * nobody wrote words for, and that the copy tables hold no empty or repeated
  * sentence.
  *
- * @mutate src/lib/declutter/errors.ts |   if (typeof e.userMessage === "string" && e.userMessage) return e.userMessage; |   if (false) return e.userMessage;
+ * @mutate src/lib/declutter/errors.ts |   if (designed) return designed; |   if (false) return designed;
  * @mutate src/lib/declutter/errors.ts |     return inLang(message, DECLUTTER_CLIENT_ERROR_COPY[message]); |     return GENERIC;
  * @mutate src/lib/declutter/errors.ts |   if (e.code === "23514") return inLang("check", "Check the details |   if (e.code === "23514x") return inLang("check", "Check the details
  * @mutate src/lib/declutter/errors.ts |   if (message && Object.prototype.hasOwnProperty.call(DECLUTTER_ERROR_COPY, message)) { |   if (message && message in DECLUTTER_ERROR_COPY) {

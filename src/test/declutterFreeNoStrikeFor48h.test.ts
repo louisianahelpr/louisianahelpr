@@ -10,7 +10,7 @@
  * @mutate supabase/migrations/20261112010100_declutter_names_hidden_across_block_or_ban.sql |     IF r.price_cents = 0 THEN\n      -- DA-12: a free item has no strike to threaten.\n      PERFORM public.declutter_notify_strict(r.buyer_id, 'declutter_sales', '2 hours left to choose a pickup', |     IF false THEN\n      -- DA-12: a free item has no strike to threaten.\n      PERFORM public.declutter_notify_strict(r.buyer_id, 'payment', '2 hours left to choose a pickup',
  * @mutate supabase/migrations/20261203173255_declutter_checkout_offer_fixes.sql | Choose how you''ll pick it up within 48 hours or it goes back up. %s', | Choose how you''ll pick it up within 48 hours or you get a strike and it goes back up. %s',
  * @mutate src/lib/i18n/enDeclBuy.ts | If you don't, it goes back up. No strike.", | If you don't, you get a strike and it goes back up.",
- * @mutate src/components/declutter/DeclutterYourOffer.tsx | If you don't, it goes back up. No strike.` | If you don't, you get a strike and it goes back up.`
+ * @mutate src/lib/i18n/enDeclOffers.ts | If you don't, it goes back up. No strike.", | If you don't, you get a strike and it goes back up.",
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -51,7 +51,8 @@ describe("free items give no strike for the 48 hours (DA-12)", () => {
     // Area 05 #1 (11-18): the cart hold's words are the dictionary's (dbuy.confirmBy / dbuy.checkOutBy), for Spanish.
     const files: [string, string, RegExp][] = [
       ["src/lib/i18n/enDeclBuy.ts", "If you don't, it goes back up. No strike.\",", /Check out by \{by\}\. If you don't, you get a strike/],
-      ["src/components/declutter/DeclutterYourOffer.tsx", "If you don't, it goes back up. No strike.`", /Check out by \$\{by\}\. If you don't, you get a strike/],
+      // DEC-090: the item page's hold words moved to enDeclOffers (dof.yo.freeBy / dof.yo.checkoutBy), for Spanish.
+      ["src/lib/i18n/enDeclOffers.ts", "If you don't, it goes back up. No strike.\",", /Check out by \{when\}\. If you don't, you get a strike/],
     ];
     expect(files.length).toBeGreaterThan(1);
     for (const [f, free, paid] of files) {
@@ -59,6 +60,7 @@ describe("free items give no strike for the 48 hours (DA-12)", () => {
       expect(src, f).toContain(free);
       expect(src, f).toMatch(paid);
     }
+    expect(blankComments(readFileSync("src/components/declutter/DeclutterYourOffer.tsx", "utf8"))).toContain('free ? "dof.yo.freeBy"');
     const sheet = blankComments(readFileSync("src/components/declutter/DeclutterReserveSheet.tsx", "utf8"));
     expect(sheet).toContain('t("dbuy.confirmBy", { by })');
     expect(sheet).toContain('t("dbuy.checkOutBy", { by })');

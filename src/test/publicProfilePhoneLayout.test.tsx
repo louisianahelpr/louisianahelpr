@@ -18,7 +18,7 @@
  * @mutate src/components/profile/publicProfile/PublicProfileBio.tsx | {open ? "" : " max-lg:line-clamp-2"} | {""}
  * @mutate src/pages/u/PublicProfilePage.tsx | <div className="max-lg:mt-3 max-lg:flex max-lg:flex-wrap | <div className="max-lg:mt-3 max-lg:flex-wrap
  * @mutate src/index.css |   html:root [data-pp-plain] { |   html:root [data-pp-plain-off] {
- * @mutate src/pages/u/PublicProfilePage.tsx | titleActions={memberActions} phoneHidesTitle={!!q.data}> | titleActions={memberActions}>
+ * @mutate src/pages/u/PublicProfilePage.tsx | titleActions={memberActions} phoneHidesTitle={!!q.data} hidesTitle={desktopHidesTitle}> | titleActions={memberActions} hidesTitle={desktopHidesTitle}>
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";

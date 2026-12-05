@@ -61,7 +61,10 @@ export function rpcData<T>(result: { data: T; error: { message: string } | null;
     }
     // A code with copy is a designed refusal (rate limit, open limit, ...): the member reads the words, and
     // queryClient's cache hooks do not log it as a defect (Q1882). An unmapped error keeps being reported.
-    if (msg && Object.isExtensible(e)) Object.assign(e, { userMessage: msg, designedRefusal: true });
+    // DEC-090: the code itself rides along too (the server raises it as the message), so a Spanish reader gets the
+    // refusal in Spanish (declutterErrorMessage -> de.<code>) and not the English copy picked here.
+    const code = typeof e.message === "string" ? e.message.trim() : "";
+    if (msg && Object.isExtensible(e)) Object.assign(e, { userMessage: msg, designedRefusal: true, ...(/^[a-z][a-z0-9_]*$/.test(code) ? { designedCode: code } : {}) });
     throw e;
   }
   return result.data;

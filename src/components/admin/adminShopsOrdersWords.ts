@@ -1,0 +1,77 @@
+/**
+ * Words for Admin > Shops orders (AdminShopsOrders.tsx), kept here so the screen stays under the component size line.
+ * SHO-464: every reason, status and wait reads as words, never the database key or an id fragment.
+ */
+import type { AdminRefundReason } from "@/lib/shops/orders";
+
+export const REFUND_REASONS: { value: AdminRefundReason; label: string; detail: string }[] = [
+  { value: "problem_shop_fault", label: "The shop's fault", detail: "Full refund. The shop pays the card fee and gets a Shops strike." },
+  // SHO-471: says who keeps what. "Shop removed" is not offered on one order: hiding a shop applies it on its own.
+  { value: "problem_no_fault", label: "Nobody's fault", detail: "The buyer gets the price and its tax back. The card-processing cost isn't refunded. No strike." },
+  { value: "problem_our_mistake", label: "Our mistake", detail: "Full refund. Louisiana Helpr carries the card fee." },
+];
+
+/** SHO-464: refund reasons, payout and refund statuses and strike reasons in words, never the database key. */
+export const REFUND_REASON_WORDS: Record<string, string> = {
+  problem_shop_fault: "Shop's fault", problem_no_fault: "Nobody's fault", problem_our_mistake: "Our mistake",
+  shop_removed: "Shop removed", shop_cancelled: "Shop cancelled",
+};
+export const STATUS_WORDS: Record<string, string> = {
+  pending: "Waiting for Stripe", failed: "Failed, trying again", held_for_review: "Held for review",
+};
+export const STRIKE_REASON_WORDS: Record<string, string> = {
+  buyer_cancelled_late: "Cancelled too late", buyer_no_show: "Didn't pick up", no_ready_photo: "Left out with no photo",
+  problem_shop_fault: "Refunded as the shop's fault", shop_cancelled: "Shop cancelled an accepted order", admin_strike: "Given by an admin",
+};
+export const words = (map: Record<string, string>, key: string) => map[key] ?? key.replace(/_/g, " ");
+/** " (2 tries)", or nothing before the first try. */
+export const tries = (n: number) => (n > 0 ? ` (${n === 1 ? "1 try" : `${n} tries`})` : "");
+export const dollars = (cents: number) => `$${Math.floor(cents / 100).toLocaleString("en-US")}`;
+
+/**
+ * SHO-464: why a shop payout waits on the owner's Stripe setup (payout_payee_waits.category, shops_admin_queue since
+ * 20261205191413). Categories the owner can fix say "Waiting"; the rest say "Stuck".
+ */
+const WAIT_WORDS: Record<string, string> = {
+  no_account: "Waiting: the owner hasn't set up payouts",
+  setup_unfinished: "Waiting: payout setup not finished",
+  under_review: "Waiting: Stripe is checking their account",
+  identity: "Waiting: Stripe needs their ID",
+  transient: "Waiting: Stripe had a hiccup, trying again",
+  rejected: "Stuck: Stripe turned their account down",
+  unusable: "Stuck: their payout account can't take money",
+  payee_deleted: "Stuck: the owner deleted their account",
+  banned: "Stuck: the owner is banned",
+  suspended: "Stuck: the owner is suspended",
+};
+
+/** " · Waiting: payout setup not finished (since Dec 1)", or nothing when the payout is not waiting. */
+export function payoutWait(category: string | null | undefined, since: string | null | undefined): string {
+  if (!category) return "";
+  const d = since ? new Date(since) : null;
+  const when = d && !Number.isNaN(d.getTime()) ? ` (since ${d.toLocaleDateString("en-US", { month: "short", day: "numeric" })})` : "";
+  return ` · ${WAIT_WORDS[category] ?? `Waiting: ${category.replace(/_/g, " ")}`}${when}`;
+}
+
+/** SHO-464: "Cajun Sweets (shop)" or "Tom Hebert (buyer)"; a member with no name left reads "A deleted member". */
+export function strikeWho(s: { offender_side: "buyer" | "shop"; member_name?: string | null; shop_name?: string | null }): string {
+  const name = s.offender_side === "shop" ? s.shop_name || s.member_name : s.member_name;
+  return `${name?.trim() || "A deleted member"} (${s.offender_side === "shop" ? "shop" : "buyer"})`;
+}
+
+/** "Fri, Dec 5" for a ready_date ("2026-12-05"), read as a calendar day. */
+export function readyDay(date: string): string {
+  const d = new Date(`${date}T12:00:00`);
+  return Number.isNaN(d.getTime()) ? date : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+}
+
+export const HAND_OUTCOME: Record<string, string> = {
+  closed_refunded: "Recorded. The order is closed as refunded and the shop is not paid for it.",
+  closed_partially_refunded: "Recorded. The order is closed as partly refunded; any shop payout is held for review.",
+  recorded_refund_held: "Recorded. The order's own refund is held (never sent on top): settle or release it in Payout batches > Held for review.",
+  recorded_other_order: "That refund is already recorded on a different order. Nothing changed.",
+  recorded_not_charged: "Recorded. The order was never recorded as charged, so it is held: check it.",
+  recorded_row_already_settled: "Recorded. The app's own refund had already gone out: the buyer may have been refunded twice.",
+  recorded_after_payout: "Recorded. The shop had already been paid: recover it from the shop by hand.",
+  already: "This refund was already recorded.",
+};

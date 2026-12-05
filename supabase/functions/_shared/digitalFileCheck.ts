@@ -155,6 +155,28 @@ export function zipProgramEntry(cd: Uint8Array, expectedEntries: number): string
   return Array.isArray(r) ? null : r.bad;
 }
 
+/** The words when no entry name can be shown (the same as src/lib/shops/errors.ts zip_has_program). */
+const ZIP_REFUSED_PLAIN =
+  "That ZIP has a file we can't sell as a download inside: a program, web page, SVG or another ZIP. Take it out and upload the ZIP again.";
+/** The longest file name the hint shows, the ellipsis included. */
+const HINT_NAME_MAX = 60;
+
+/**
+ * SHO-373: the seller's words for a refused ZIP entry, naming the file to take out (its last path part, without
+ * control or direction-changing characters, cut to HINT_NAME_MAX with its extension kept) and the kinds a ZIP can't
+ * hold. With no name left to show, the plain words.
+ */
+export function zipRefusedEntryHint(entryName: string): string {
+  const leaf = (entryName.split(/[/\\]/).pop() ?? "").replace(/[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "").trim();
+  if (!leaf) return ZIP_REFUSED_PLAIN;
+  let shown = leaf;
+  if (leaf.length > HINT_NAME_MAX) {
+    const ext = /\.[A-Za-z0-9]{1,10}$/.exec(leaf)?.[0] ?? "";
+    shown = `${leaf.slice(0, HINT_NAME_MAX - 1 - ext.length)}…${ext}`;
+  }
+  return `That ZIP has "${shown}" inside. Downloads can't hold programs, web pages, SVG files or other ZIP files. Take it out and upload the ZIP again.`;
+}
+
 /**
  * SHO-373: one entry's LOCAL header, read at the offset the central directory gives (`header` = its first
  * 30 + name-length bytes). Many unzip tools name the extracted file from the local header, so a ZIP whose local header

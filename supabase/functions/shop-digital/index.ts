@@ -34,6 +34,7 @@ import {
   ZIP_DIRECTORY_MAX_BYTES,
   zipCentralEntries,
   zipLocalHeadersProblem,
+  zipRefusedEntryHint,
   type DigitalExt,
 } from "../_shared/digitalFileCheck.ts";
 
@@ -94,28 +95,33 @@ async function readRange(admin: SupabaseClient, path: string, range: string): Pr
   return buf;
 }
 
-/** Why a stored file is refused, or null when it is fine. */
-async function refusalFor(admin: SupabaseClient, path: string, ext: DigitalExt, size: number): Promise<string | null> {
+/** Why a stored file is refused (with the refused entry's name for zip_has_program), or null when it is fine. */
+interface Refusal {
+  code: string;
+  entry?: string;
+}
+
+async function refusalFor(admin: SupabaseClient, path: string, ext: DigitalExt, size: number): Promise<Refusal | null> {
   const head = await readRange(admin, path, `bytes=0-${SNIFF_BYTES - 1}`);
-  if (!head) return "file_unreadable";
-  if (!bytesMatchExt(ext, head.subarray(0, SNIFF_BYTES))) return "file_does_not_match_type";
+  if (!head) return { code: "file_unreadable" };
+  if (!bytesMatchExt(ext, head.subarray(0, SNIFF_BYTES))) return { code: "file_does_not_match_type" };
   if (ext !== "zip") return null;
   const tailLen = Math.min(size, ZIP_TAIL_BYTES);
   const tail = await readRange(admin, path, `bytes=${size - tailLen}-${size - 1}`);
-  if (!tail || tail.length !== tailLen) return "file_unreadable";
+  if (!tail || tail.length !== tailLen) return { code: "file_unreadable" };
   const dir = findZipDirectory(tail, size);
-  if (!dir || dir.cdSize > ZIP_DIRECTORY_MAX_BYTES) return "zip_unreadable";
-  if (dir.entries === 0) return "zip_empty";
+  if (!dir || dir.cdSize > ZIP_DIRECTORY_MAX_BYTES) return { code: "zip_unreadable" };
+  if (dir.entries === 0) return { code: "zip_empty" };
   const cd = await readRange(admin, path, `bytes=${dir.cdOffset}-${dir.cdOffset + dir.cdSize - 1}`);
-  if (!cd || cd.length !== dir.cdSize) return "zip_unreadable";
+  if (!cd || cd.length !== dir.cdSize) return { code: "zip_unreadable" };
   const entries = zipCentralEntries(cd, dir.entries);
-  if (entries === "unreadable") return "zip_unreadable";
-  if (!Array.isArray(entries)) return "zip_has_program";
+  if (entries === "unreadable") return { code: "zip_unreadable" };
+  if (!Array.isArray(entries)) return { code: "zip_has_program", entry: entries.bad };
   // SHO-373: each entry's local header must name the same file as the central directory (unzip tools name the file
   // from either). One streamed read of the archive; only the header bytes are kept.
   const local = await localHeadersProblem(admin, path, entries, dir.cdOffset);
-  if (local === "unreadable") return "zip_unreadable";
-  if (local) return "zip_has_program";
+  if (local === "unreadable") return { code: "zip_unreadable" };
+  if (local) return { code: "zip_has_program", entry: local };
   return null;
 }
 
@@ -145,7 +151,7 @@ const REFUSAL_HINT: Record<string, string> = {
   file_does_not_match_type: "That file is not really the type its name says. Upload a real PDF, ZIP, PNG or JPG.",
   zip_unreadable: "We could not read that ZIP file. Please make it again and upload it.",
   zip_empty: "That ZIP file is empty.",
-  zip_has_program: "That ZIP file has a program or script inside. Shops downloads can't include programs.",
+  // zip_has_program: zipRefusedEntryHint names the file to take out.
   file_too_big: "Each file can be up to 100 MB.",
 };
 
@@ -164,15 +170,18 @@ async function confirm(body: Record<string, unknown>, userId: string, admin: Sup
   const obj = (listed.data ?? []).find((o) => o.name === leaf);
   if (!obj) return json({ error: "upload_missing", hint: "The upload did not finish. Please try again." }, 409);
   const size = Number((obj.metadata as { size?: number } | null)?.size);
-  let refusal: string | null = null;
-  if (!Number.isInteger(size) || size < 1 || size > DIGITAL_MAX_BYTES) refusal = "file_too_big";
+  let refusal: Refusal | null = null;
+  if (!Number.isInteger(size) || size < 1 || size > DIGITAL_MAX_BYTES) refusal = { code: "file_too_big" };
   else refusal = await refusalFor(admin, row.storage_path, row.ext as DigitalExt, size);
   if (refusal) {
     const removed = await admin.rpc("shop_digital_file_remove", { p_file_id: fileId, p_owner: userId });
     if (removed.error) console.error("[shop-digital] refused file row not removed:", removed.error.message);
     const gone = await admin.storage.from(BUCKET).remove([row.storage_path]);
     if (gone.error) console.error("[shop-digital] refused file object not removed:", gone.error.message);
-    return json({ error: refusal, hint: REFUSAL_HINT[refusal] ?? null }, 400);
+    if (refusal.code === "zip_has_program") {
+      return json({ error: refusal.code, hint: zipRefusedEntryHint(refusal.entry ?? "") }, 400);
+    }
+    return json({ error: refusal.code, hint: REFUSAL_HINT[refusal.code] ?? null }, 400);
   }
   const checked = await admin.rpc("shop_digital_file_checked", { p_file_id: fileId, p_owner: userId, p_byte_size: size });
   if (checked.error) return rpcRefusal(checked.error);

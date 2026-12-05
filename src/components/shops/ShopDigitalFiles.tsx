@@ -60,7 +60,8 @@ export default function ShopDigitalFiles({ itemId }: { itemId: string }) {
     <section className="space-y-2" aria-labelledby="item-digital-files" data-testid="shop-digital-files">
       <h4 id="item-digital-files" className="text-ds-13 font-medium">Files buyers download (1 to {DIGITAL_MAX_FILES})</h4>
       <p className="text-ds-11 text-muted-foreground">
-        PDF, ZIP, PNG or JPG, up to 100 MB each. Buyers can download them as soon as they pay, for as long as they have
+        PDF, ZIP, PNG or JPG, up to 100 MB each. A ZIP can't hold programs, web pages, SVG files or other ZIP files.
+        Buyers can download them as soon as they pay, for as long as they have
         an account. Your photos above are the preview; the files stay private. You're paid 72 hours after each sale,
         unless the buyer reports a problem with the file.
       </p>

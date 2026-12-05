@@ -10,9 +10,12 @@
  * @mutate src/pages/info/giftGuides/GiftGuideShare.tsx |     if (!navigator.clipboard) return setManual(true); |     if (!navigator.clipboard) return;
  * @mutate src/pages/info/giftGuides/DupeLink.tsx |           setFailed(true); |           setFailed(false);
  * @mutate src/pages/info/giftGuides/GiftGuidesPhoneSheet.tsx | to={`/signup?redirect=${encodeURIComponent(location.pathname + location.search)}`} | to="/signup"
+ * @mutate src/pages/info/giftGuides/amazonCartHint.ts |   if (seen(AMAZON_CART_HINT)) return;\n |
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | className="gg-cart" title={G.amazonCartTitle} onOpen={amazonCartTapped} | className="gg-cart"
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |           {notMonsterJam(guide, pick.name) && | {false &&
  * @mutate src/pages/info/giftGuides/notMonsterJam.ts | !/monster jam/i.test(name) | /^Hot Wheels /.test(name)
+ * @mutate src/lib/guideQa.mjs | `Tap any card. It opens that sponsor's own website | `Of the ${rows.length} gifts, ${own} open the sponsor's own website
+ * @mutate src/pages/info/giftGuides/GiftGuidesPhoneNav.tsx |           setFailed(true); |           setFailed(false);
  * @mutate src/components/sponsor/ClaimSection.tsx |         <StarRule className="lh25-title-rule" /> |         <StarRule />
  * @mutate src/content/sponsorPage.ts |     primaryCta: "Become a sponsor 🎁", |     primaryCta: "Join the Giveaways 🎁",
  * @mutate src/pages/sponsor/sponsor.css |   .lh25-grid-gets > .lh25-card { flex: 0 1 calc((100% - 48px) / 4); } |   .lh25-grid-gets > .lh25-card { flex: 0 1 calc((100% - 32px) / 3); }
@@ -40,6 +43,8 @@ import { sponsorPage as C } from "@/content/sponsorPage";
 import { NOINDEX_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import type { SponsorPublicState } from "@/lib/sponsor/types";
 import { blankComments } from "../helpers/blankNonCode";
+import { catalogGuideQa, toQaPick } from "@/lib/guideQa.mjs";
+import sponsorsGuide from "@/content/giftGuidePicks/25-days-sponsors.json";
 
 const ROOT = path.resolve(__dirname, "../../..");
 const read = (f: string) => blankComments(fs.readFileSync(path.join(ROOT, f), "utf8"));
@@ -110,8 +115,10 @@ describe("Q5-130: gift guides", () => {
   it("FTU-1519: the Amazon cart icon has a title and says once that it opens Amazon's cart", () => {
     const src = read("src/pages/info/giftGuides/GiftGuideView.tsx");
     expect(src).toContain('<GiftOut href={cart} className="gg-cart" title={G.amazonCartTitle} onOpen={amazonCartTapped}>');
-    expect(src).toMatch(/if \(seen\(AMAZON_CART_HINT\)\) return;\s*dismissHint\(AMAZON_CART_HINT\);/);
-    expect(src).toContain('loadModule(() => import("@/lib/toast"))');
+    expect(src).toContain('import { amazonCartTapped } from "./amazonCartHint";');
+    const hint = read("src/pages/info/giftGuides/amazonCartHint.ts");
+    expect(hint).toMatch(/if \(seen\(AMAZON_CART_HINT\)\) return;\s*dismissHint\(AMAZON_CART_HINT\);/);
+    expect(hint).toContain('loadModule(() => import("@/lib/toast"))');
     expect(read("src/pages/info/giftGuides/GiftOut.tsx")).toMatch(/title=\{title\}/);
     expect(G.amazonCartTitle).toBe("Add to your Amazon cart");
     expect(G.amazonCartHint).toBe("Opens your Amazon cart in a new tab.");
@@ -149,6 +156,22 @@ describe("Q5-130: gift guides", () => {
     expect(src).toContain('{failed && <small className="gg-price-note gg-dupe-failed" role="alert" data-gift-dupe-failed="">{G.dupeFailed}</small>}');
     expect(G.dupeFailed).toBe("Couldn't load. Tap to try again.");
     expect(giftGuidesEs.dupeFailed).toBeTruthy();
+    // The phone's three-line menu: a failed load closes it again and shows a "didn't load" line (FTU-0911 on the train).
+    const nav = read("src/pages/info/giftGuides/GiftGuidesPhoneNav.tsx");
+    expect(nav).toMatch(/setSheet\(false\);\s*setFailed\(true\);/);
+    expect(nav).toContain('{failed && typeof document !== "undefined" && createPortal(');
+    expect(G.menuFailed).toBeTruthy();
+  });
+
+  it("V-550: 'Where can I shop the sponsors?' says what a tap does, with no link counts that don't add up", () => {
+    const picks = (sponsorsGuide as { picks: { name: string; href: string; brand?: string }[] }).picks;
+    expect(picks.length).toBeGreaterThan(50);
+    const qa = catalogGuideQa("25-days-sponsors", picks.map((p) => toQaPick(p)), "2026-12-05");
+    const a = qa.find((x) => x.q === "Where can I shop the sponsors?")!.a;
+    expect(a).toMatch(/^Tap any card\. It opens that sponsor's own website or its Facebook or Instagram page, where you can shop or get in touch\./);
+    expect(a).not.toMatch(/\b\d+ (link|sponsor gift)/);
+    expect(a).toContain("A few with no page of their own yet open our 25 Days of Louisiana Giveaways page.");
+    expect(a).not.toMatch(/—/);
   });
 
   it("FTU-0913: Join / Log in in the guides menu comes back to the guide", () => {

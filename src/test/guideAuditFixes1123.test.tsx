@@ -119,7 +119,9 @@ describe("2. 25 Days sponsors Q&A says only what the cards show (content #2, #3,
     expect(social).toBeGreaterThan(0);
     expect(shop).not.toMatch(/^Each sponsor/);
     const own = rows.filter((p) => !/(^|\.)(facebook|instagram|louisianahelpr)\.com$/.test(new URL(p.href).hostname)).length;
-    expect(shop).toBe(`Of the ${rows.length} sponsor gifts on this page, ${own} link to the sponsor's own shop or website and ${social} to its Facebook or Instagram page.`);
+    expect(own).toBeLessThan(rows.length);
+    // V-550 (fix queue 1203): what a tap does, in plain words, naming Facebook and Instagram because some cards go there.
+    expect(shop).toBe("Tap any card. It opens that sponsor's own website or its Facebook or Instagram page, where you can shop or get in touch. A few with no page of their own yet open our 25 Days of Louisiana Giveaways page.");
   });
 
   it("the under-$25 sponsor answer names no $25 gift (Dupuy's ~$25)", () => {

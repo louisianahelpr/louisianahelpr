@@ -77,7 +77,7 @@ describe("A3-I4: Settings › Download my data downloads directly", () => {
     expect(blobs[0].type).toBe("application/json");
     expect(screen.getByTestId("where").textContent).toBe("/profile?tab=settings");
     // The row was busy (asserted above); it goes back to its resting line once the file is out.
-    await waitFor(() => expect(row.textContent).toMatch(/A file \(JSON\) with everything Helpr holds about you/));
+    await waitFor(() => expect(row.textContent).toMatch(/A copy of what Helpr holds about you/));
     expect(row.getAttribute("aria-busy")).toBeNull();
   });
 

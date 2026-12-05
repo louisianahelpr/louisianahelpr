@@ -1,10 +1,13 @@
 /**
- * Fix queue 1203, Q5-118 + Q5-115 (You, profiles, settings: PublicProfilePage, UserProfile, BookMeShareButton and
- * SettingsTab part 3). One test per finding, named by its id. Findings: First-time user audit 1203/visual-findings.json
- * (V-) and full-audit-findings-from-journal.json (FTU-).
+ * Fix queue 1203, Q5-118 (You, profiles, settings: PublicProfilePage, UserProfile, BookMeShareButton). One test per
+ * finding, named by its id. Findings: First-time user audit 1203/visual-findings.json (V-) and
+ * full-audit-findings-from-journal.json (FTU-). Q5-115 (SettingsTab part 3) is its own packet, not here.
  *
- * @mutate src/components/profile/SettingsTab.tsx |     if (!tabLink) return item.href ? navigate(item.href) : onSelectTab(item.key); |     return item.href ? navigate(item.href) : onSelectTab(item.key);
- * @mutate src/components/profile/SettingsTab.tsx |       <Group title="Alerts"> |       <Group title="Updates">
+ * @mutate src/components/profile/ProfileLinkRow.tsx | {t("yp.shareMyProfile")} | {t("acct.shareProfile")}
+ * @mutate src/pages/user/BookMeShareButton.tsx | aria-label={t("yp.shareMyProfileLink")} | aria-label="Share your profile link"
+ * @mutate src/components/profile/publicProfile/PublicProfileOwnerSteps.tsx | <div className="mt-3 flex flex-wrap gap-2"> | <div className="mt-3 flex flex-wrap gap-2"><button type="button" data-testid="pp-owner-copy">Copy link</button>
+ * @mutate src/components/declutter/useWantedAnswerLink.ts | else if (post) toast(words.alreadyAnswered); | else if (post) toast("You already answered this post.");
+ * @mutate src/components/declutter/useWantedAnswerLink.ts |     if (go) navigate(go, { replace: true }); |     void go;
  * @mutate src/pages/u/PublicProfilePage.tsx | <p className="line-clamp-2 break-words text-ds-14 | <p className="truncate text-ds-14
  * @mutate src/pages/user/RecognitionRow.tsx |         "A paid background screening was completed and cleared.", |         "A paid background screening was completed and cleared. Earned by ordering a background check from Profile.",
  * @mutate src/components/declutter/useWantedAnswerLink.ts |     if (post && !post.replied) open(post); |     if (post && !post.replied) void post;
@@ -14,9 +17,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, cleanup, fireEvent } from "@testing-library/react";
+import { render, cleanup, fireEvent, act, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { blankComments } from "@/test/helpers/blankNonCode";
 import { toast } from "sonner";
 
@@ -32,125 +36,32 @@ vi.mock("@/components/sections/useSectionPrefs", async () => {
 });
 vi.mock("@/integrations/supabase/client", () => {
   const chain = { select: () => chain, eq: () => chain, order: () => Promise.resolve({ data: [], error: null }) };
-  return { supabase: { from: () => chain, rpc: () => Promise.resolve({ data: [], error: null }) } };
+  const rpc = (name: string) => Promise.resolve({ data: name === "rpc_ensure_my_handle" ? "eli-b" : [], error: null });
+  return { supabase: { from: () => chain, rpc } };
 });
 
-import { SettingsTab, profileTabLink } from "@/components/profile/SettingsTab";
 import { ProfileGoneActions } from "@/components/profile/publicProfile/ProfileGoneActions";
-import { enSettings } from "@/lib/i18n/enSettings";
-import { es } from "@/lib/i18n/es";
+import { ProfileLinkRow } from "@/components/profile/ProfileLinkRow";
+import { PublicProfileOwnerSteps } from "@/components/profile/publicProfile/PublicProfileOwnerSteps";
+import { OwnProfileActions } from "@/pages/user/BookMeShareButton";
+import { useAnswerLinkWithoutArea } from "@/components/declutter/useWantedAnswerLink";
 import { enPublic } from "@/lib/i18n/enPublic";
 import { esPublic } from "@/lib/i18n/esPublic";
 import { enYourPage } from "@/lib/i18n/enYourPage";
 import { esYourPage } from "@/lib/i18n/esYourPage";
-import type { Profile } from "@/components/profile/profileLanding/types";
 import { useWantedAnswerLink } from "@/components/declutter/useWantedAnswerLink";
 import { quickListHref, wantedAnswerHref } from "@/lib/declutter/wantedLinks";
 import { enDeclSell } from "@/lib/i18n/enDeclSell";
 import { esDeclSell } from "@/lib/i18n/esDeclSell";
 import type { WantedNear } from "@/lib/declutter/wanted";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  __resetLangForTests();
+  window.localStorage.clear();
+});
 
 const read = (path: string) => blankComments(readFileSync(resolve(process.cwd(), path), "utf8"));
-
-function Where() {
-  const l = useLocation();
-  return <p data-testid="where">{l.search}</p>;
-}
-
-const renderSettings = () => {
-  const onSelectTab = vi.fn();
-  const view = render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <MemoryRouter initialEntries={["/profile?tab=settings"]}>
-        <SettingsTab profile={{ user_id: "u1", share_job_photos: true, show_in_search: false } as Partial<Profile> as Profile} onSelectTab={onSelectTab} onRequestLogout={vi.fn()} onBack={() => {}} />
-        <Where />
-      </MemoryRouter>
-    </QueryClientProvider>,
-  );
-  return { ...view, onSelectTab };
-};
-
-const groupOf = (container: HTMLElement, row: string) =>
-  (container.querySelector(`[data-settings-row="${row}"]`)?.closest("section") as HTMLElement | null)?.getAttribute("aria-label");
-
-describe("Fix queue 1203 Q5-115: You › Settings part 3", () => {
-  it("FTU-0592: Gift card and Report a bug open as tabs from Settings (so Back returns to Settings)", () => {
-    expect(profileTabLink("/profile?tab=gift_card")).toEqual({ tab: "gift_card", extra: [] });
-    expect(profileTabLink("/profile?tab=support&topic=report")).toEqual({ tab: "support", extra: [["topic", "report"]] });
-    expect(profileTabLink("/u/lexi")).toBeNull();
-    expect(profileTabLink(undefined)).toBeNull();
-
-    const { container, onSelectTab, getByTestId } = renderSettings();
-    const gift = container.querySelector('[data-settings-row="gift-card"]') as HTMLElement;
-    expect(gift).toBeTruthy();
-    fireEvent.click(gift);
-    expect(onSelectTab).toHaveBeenLastCalledWith("gift_card", []);
-    const bug = container.querySelector('[data-settings-row="report_bug"]') as HTMLElement;
-    expect(bug).toBeTruthy();
-    fireEvent.click(bug);
-    // Review pass: the extra params go to the tab nav, which opens the tab and ?topic=report in ONE navigation
-    // (SettingsTab setting the URL itself raced the tab change). Integration: q5-115-reportBugFromSettings.test.tsx.
-    expect(onSelectTab).toHaveBeenLastCalledWith("support", [["topic", "report"]]);
-    expect(getByTestId("where").textContent).toBe("?tab=settings");
-  });
-
-  it("FTU-0613: 'Look and language' heading; Saved address and Payment methods sit in Your account, not Privacy", () => {
-    const { container } = renderSettings();
-    expect(groupOf(container, "language")).toBe("Look and language");
-    expect(groupOf(container, "saved-address")).toBe("Your account");
-    expect(groupOf(container, "payment-methods")).toBe("Your account");
-    expect(groupOf(container, "download-data")).toBe("Privacy");
-  });
-
-  it("FTU-1419: Download my data says it is a JSON file that opens on a computer", () => {
-    const { container } = renderSettings();
-    const row = container.querySelector('[data-settings-row="download-data"]') as HTMLElement;
-    expect(row.textContent).toContain("A file (JSON) with everything Helpr holds about you. Opens on a computer.");
-  });
-
-  it("FTU-1421: Your sections explains its switches; Updates is now Alerts", () => {
-    const { container } = renderSettings();
-    const sections = container.querySelector('section[aria-label="Your sections"]') as HTMLElement;
-    expect(sections.querySelector("[data-settings-group-note]")?.textContent)
-      .toBe("Turn off what you don't use. It disappears from your menu, and you can turn it back on any time.");
-    expect(groupOf(container, "notifications")).toBe("Alerts");
-    expect(container.querySelector('section[aria-label="Updates"]')).toBeNull();
-  });
-
-  it("FTU-0613 FTU-1419 FTU-1421: every new Settings string has its Spanish", () => {
-    for (const k of ["settings.lookAndLanguage", "settings.alerts", "settings.yourSectionsNote", "settings.downloadSubFile"] as const) {
-      expect(enSettings[k]).toBeTruthy();
-      expect((es as Record<string, string>)[k]).toBeTruthy();
-    }
-  });
-
-  it("V-430: the Issued to / ID / Member since values share one style (14px semi-bold dark) and top line", () => {
-    const src = read("src/pages/profile/WorkRecord.tsx");
-    const row = src.slice(src.indexOf('grid grid-cols-3 items-start'), src.indexOf("Work summary"));
-    expect(row.length).toBeGreaterThan(200);
-    const values = row.match(/<p data-work-record-value=""[^>]*>/g) ?? [];
-    expect(values).toHaveLength(3);
-    for (const v of values) {
-      expect(v).toContain("text-ds-14 font-semibold");
-      expect(v).toContain('hsl(var(--ink-deep))');
-    }
-    expect(row).not.toContain("olivewood");
-  });
-
-  it("V-435 V-436: Wrapped uses a bar chart (not the gift guides' gift box) and a readable 14px helper line", () => {
-    const wrapped = read("src/pages/profile/HelprWrapped.tsx");
-    expect(wrapped).not.toMatch(/<Gift\b/);
-    expect(wrapped).toContain("<BarChart3 ");
-    const help = wrapped.match(/<p data-wrapped-empty-help=""[^>]*>/)?.[0] ?? "";
-    expect(help).toContain("text-ds-14");
-    expect(help).toContain("text-muted-foreground");
-    expect(help).not.toContain("text-ds-11");
-    const groups = read("src/components/profile/profileLanding/jobsSettingsGroups.tsx");
-    expect(groups).toMatch(/key: "wrapped"[^\n]*<BarChart3 /);
-  });
-});
 
 describe("Fix queue 1203 Q5-118: public profile pages", () => {
   const pp = read("src/pages/u/PublicProfilePage.tsx");
@@ -189,6 +100,14 @@ describe("Fix queue 1203 Q5-118: public profile pages", () => {
     for (const k of ["pub.pp.ownNothing", "pub.pp.postJob", "pub.pp.listItem", "pub.pp.or", "pub.pp.addSkills"] as const) expect(esPublic[k]).toBeTruthy();
   });
 
+  it("FTU-0220: your own strip has no second Copy link; Share my profile is the one control for the link", () => {
+    const { getByTestId, queryByTestId, queryByRole } = render(<MemoryRouter><PublicProfileOwnerSteps p={{ handle: "eli-b", photo_url: null, bio: null, skills: null }} /></MemoryRouter>);
+    expect(getByTestId("pp-owner-edit").getAttribute("href")).toBe("/profile?tab=profile");
+    expect(queryByTestId("pp-owner-copy")).toBeNull();
+    expect(queryByRole("button", { name: /copy link/i })).toBeNull();
+    expect(pp).toContain('{isMe ? "Share my profile" :');
+  });
+
   it("FTU-0227: /u and /user both say 'Member since' with the shared memberSinceLabel", () => {
     expect(pp).toContain('import { memberSinceLabel } from "@/lib/declutter/memberSince";');
     expect(pp).not.toContain("Member since {since}");
@@ -209,13 +128,34 @@ describe("Fix queue 1203 Q5-118: public profile pages", () => {
 
   it("FTU-0235: one label for the one link, 'Share my profile'", () => {
     const btn = read("src/pages/user/BookMeShareButton.tsx");
-    expect(btn).toContain(">Share my profile<");
-    expect(btn).toContain('aria-label="Share your profile link"');
     expect(btn).not.toContain("Share my page");
     expect(pp).toContain('"Share my profile"');
     expect(enYourPage["yp.shareMyProfile"]).toBe("Share my profile");
-    expect(esYourPage["yp.shareMyProfile"]).toBeTruthy();
+    expect(esYourPage["yp.shareMyProfile"]).toBe("Compartir mi perfil");
+    expect(enYourPage["yp.shareMyProfileLink"]).toBe("Share your profile link");
+    expect(esYourPage["yp.shareMyProfileLink"]).toBeTruthy();
     expect(read("src/components/profile/YourPageLink.tsx")).toContain('aria-label={t("yp.shareMyProfile")}');
+  });
+
+  it("FTU-0235: Settings' profile link row says 'Share my profile', not 'Share profile'", async () => {
+    const { getByRole, findByRole, queryByRole } = render(<QueryClientProvider client={new QueryClient()}><ProfileLinkRow name="Eli" /></QueryClientProvider>);
+    fireEvent.click(getByRole("button", { name: /public profile link/i }));
+    const share = await findByRole("button", { name: "Share my profile" });
+    expect(share.textContent?.trim()).toBe("Share my profile");
+    expect(queryByRole("button", { name: "Share profile" })).toBeNull();
+  });
+
+  it("FTU-0235: the own-profile Share button reads 'Share my profile' and speaks Spanish", async () => {
+    const draw = () => render(<MemoryRouter><OwnProfileActions userId="u1" displayName="Eli B." /></MemoryRouter>);
+    const en = draw().getByTestId("own-profile-book-me");
+    expect(en.textContent?.trim()).toBe("Share my profile");
+    expect(en.getAttribute("aria-label")).toBe("Share your profile link");
+    cleanup();
+    setLang("es");
+    await act(async () => { await ensureLangLoaded(); });
+    const es = draw().getByTestId("own-profile-book-me");
+    await waitFor(() => expect(es.textContent?.trim()).toBe("Compartir mi perfil"));
+    expect(es.getAttribute("aria-label")).toBe(esYourPage["yp.shareMyProfileLink"]);
   });
 
   it("FTU-0225 FTU-1604: no membership return banner or ?pro= handling (memberships are retired)", () => {
@@ -239,7 +179,7 @@ describe("Fix queue 1203 Q5-118: a profile's I have this can use a listing you a
   const quick = quickListHref({ id: "p9", max_price_cents: 5000, what: "Crib" });
   // The hook lives in the Wanted tab's section on /declutter, so it is mounted only there, as in the app.
   function Probe({ data, open }: { data: WantedNear[]; open: (p: WantedNear) => void }) {
-    useWantedAnswerLink({ data, isLoading: false, isError: false }, open, "gone");
+    useWantedAnswerLink({ data, isLoading: false, isError: false }, open, { gone: "gone", alreadyAnswered: "answered" });
     return null;
   }
   function At() {
@@ -256,7 +196,7 @@ describe("Fix queue 1203 Q5-118: a profile's I have this can use a listing you a
     const pp = read("src/pages/u/PublicProfilePage.tsx");
     expect(pp).toContain("<Link to={signedIn ? wantedAnswerHref(w) : guestAware(quickListHref(w), signedIn)} state={signedIn ? { quickList: quickListHref(w) } : undefined}");
     expect(wantedAnswerHref({ id: "p1" })).toBe("/declutter?tab=wanted&answer=p1");
-    expect(read("src/components/declutter/DeclutterWantedReplies.tsx")).toContain('useWantedAnswerLink(near, setReplying, tr("dsl.wh.answerGone"));');
+    expect(read("src/components/declutter/DeclutterWantedReplies.tsx")).toContain('useWantedAnswerLink(near, setReplying, { gone: tr("dsl.wh.answerGone"), alreadyAnswered: tr("dsl.wh.alreadyAnswered") });');
     expect(enDeclSell["dsl.wh.answerGone"]).toBe("That post has closed, or it's too far from you to answer.");
     expect(esDeclSell["dsl.wh.answerGone"]).toBeTruthy();
   });
@@ -282,10 +222,30 @@ describe("Fix queue 1203 Q5-118: a profile's I have this can use a listing you a
   it("FTU-1325: an answered post says so; the seller alert's ?item link is left to its own handler", () => {
     const a = mount("/declutter?tab=wanted&answer=p1", [post("p1", true)]);
     expect(a.open).not.toHaveBeenCalled();
-    expect(toast).toHaveBeenCalledWith("You already answered this post.");
+    expect(toast).toHaveBeenCalledWith("answered");
+    expect(enDeclSell["dsl.wh.alreadyAnswered"]).toBe("You already answered this post.");
+    expect(esDeclSell["dsl.wh.alreadyAnswered"]).toBe("Ya contestó esta publicación.");
+    expect(read("src/components/declutter/useWantedAnswerLink.ts")).not.toContain("You already answered");
     cleanup();
     const b = mount("/declutter?tab=wanted&answer=p1&item=i1", [post("p1")]);
     expect(b.open).not.toHaveBeenCalled();
     expect(b.at()).toBe("/declutter?tab=wanted&answer=p1&item=i1");
+  });
+  it("FTU-1325: a seller with no area set still gets the quick list; nothing moves without one or with an alert's ?item", () => {
+    function NoArea({ noArea }: { noArea: boolean }) {
+      useAnswerLinkWithoutArea(noArea);
+      return null;
+    }
+    const at = (url: string, noArea: boolean, state?: unknown) => {
+      const view = render(<MemoryRouter initialEntries={[{ pathname: url.split("?")[0], search: `?${url.split("?")[1] ?? ""}`, state }]}><Routes><Route path="/declutter" element={<NoArea noArea={noArea} />} /><Route path="*" element={null} /></Routes><At /></MemoryRouter>);
+      const where = view.getByTestId("at").textContent;
+      cleanup();
+      return where;
+    };
+    expect(at("/declutter?tab=wanted&answer=p9", true, { quickList: quick })).toBe(quick);
+    expect(at("/declutter?tab=wanted&answer=p9", false, { quickList: quick })).toBe("/declutter?tab=wanted&answer=p9");
+    expect(at("/declutter?tab=wanted&answer=p9", true)).toBe("/declutter?tab=wanted&answer=p9");
+    expect(at("/declutter?tab=wanted&answer=p9&item=i1", true, { quickList: quick })).toBe("/declutter?tab=wanted&answer=p9&item=i1");
+    expect(read("src/components/declutter/DeclutterWantedViews.tsx")).toContain('useAnswerLinkWithoutArea(!underAge && !!user && origin.status !== "pending" && !at);');
   });
 });

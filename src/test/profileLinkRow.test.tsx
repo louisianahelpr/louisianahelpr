@@ -1,7 +1,7 @@
 /**
  * LEAD-PROFILE-LINK (owner 2026-10-31): Settings › "Your profile link".
  *  - opening Settings never writes: the handle RPC runs only when the row is opened;
- *  - opened, it shows louisianahelpr.com/u/<handle> and the "Share profile" button, which shares
+ *  - opened, it shows louisianahelpr.com/u/<handle> and the "Share my profile" button, which shares
  *    https://www.louisianahelpr.com/u/<handle>;
  *  - closing and reopening the row never asks the server twice;
  *  - "Change link (you can do this once)" calls rpc_set_my_handle and then goes away; a refusal shows its words.
@@ -45,7 +45,7 @@ describe("Settings › Your profile link", () => {
     fireEvent.click(screen.getByRole("button", { name: /public profile link/i }));
     await waitFor(() => expect(screen.getByText("louisianahelpr.com/u/eli-b")).toBeTruthy());
     expect(rpc).toHaveBeenCalledWith("rpc_ensure_my_handle");
-    fireEvent.click(screen.getByRole("button", { name: /share profile/i }));
+    fireEvent.click(screen.getByRole("button", { name: /share my profile/i }));
     await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
     expect(share.mock.calls[0][0]).toMatchObject({ url: "https://www.louisianahelpr.com/u/eli-b" });
   });
@@ -55,10 +55,10 @@ describe("Settings › Your profile link", () => {
     render(<ProfileLinkRow name="Eli" />);
     const row = screen.getByRole("button", { name: /public profile link/i });
     fireEvent.click(row);
-    await screen.findByRole("button", { name: /share profile/i });
+    await screen.findByRole("button", { name: /share my profile/i });
     fireEvent.click(row);
     fireEvent.click(row);
-    await screen.findByRole("button", { name: /share profile/i });
+    await screen.findByRole("button", { name: /share my profile/i });
     expect(rpc).toHaveBeenCalledTimes(1);
   });
 
@@ -78,7 +78,7 @@ describe("Settings › Your profile link", () => {
     rpc.mockResolvedValueOnce({ data: "eli-fixes", error: null });
     render(<ProfileLinkRow name="Eli" changedOnce />);
     fireEvent.click(screen.getByRole("button", { name: /public profile link/i }));
-    await screen.findByRole("button", { name: /share profile/i });
+    await screen.findByRole("button", { name: /share my profile/i });
     expect(screen.queryByRole("button", { name: /change link/i })).toBeNull();
   });
 

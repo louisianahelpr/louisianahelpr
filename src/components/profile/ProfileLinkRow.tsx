@@ -13,6 +13,7 @@ import {
   shareMyProfile,
 } from "@/lib/profileLink/api";
 import "@/lib/i18n/enAccount";
+import "@/lib/i18n/enYourPage";
 import { t, useLanguage } from "@/lib/i18n/language";
 
 /**
@@ -110,10 +111,10 @@ export function ProfileLinkRow({ name, changedOnce }: {
               <p className="text-ds-13 text-muted-foreground">
                 {t("acct.linkWho")}
               </p>
-              {/* Design audit area 09 L20 + M3: stacked full-width buttons; "Share profile", and an outline (not ghost)
+              {/* Design audit area 09 L20 + M3: stacked full-width buttons; "Share my profile" (fix queue 1203 FTU-0235: one name for the one link), and an outline (not ghost)
                   Change link that says it is once. */}
               <Button type="button" data-share-my-profile onClick={() => void shareMyProfile(handle, name)} className="w-full gap-2">
-                <Share2 className="w-4 h-4" aria-hidden /> {t("acct.shareProfile")}
+                <Share2 className="w-4 h-4" aria-hidden /> {t("yp.shareMyProfile")}
               </Button>
               {!changed && (
                 <Button type="button" variant="outline" data-change-link="" className="w-full" onClick={() => { setDraft(handle); setError(null); setEditing(true); }}>

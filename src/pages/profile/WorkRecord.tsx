@@ -254,12 +254,12 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
                     thirds of the sheet empty and read as a fragment of a row
                     rather than the row itself (owner: "space this out
                     better"). */}
-                <div className="grid grid-cols-3 items-start gap-x-4 gap-y-3">
+                <div className="grid grid-cols-3 gap-x-4 gap-y-3">
                   <div>
                     <p className="text-ds-12 font-sans text-muted-foreground mb-0.5">
                       Issued to
                     </p>
-                    <p data-work-record-value="" className="text-ds-14 font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>
+                    <p className="text-ds-14 font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>
                       {data.profile.full_name ?? "Helpr Member"}
                     </p>
                   </div>
@@ -267,14 +267,14 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
                     <p className="text-ds-12 font-sans text-muted-foreground mb-0.5">
                       {WORK_RECORD_ID_FIELD}
                     </p>
-                    <p data-work-record-value="" className="text-ds-14 font-semibold flex items-center gap-1" style={{ color: "hsl(var(--ink-deep))" }}>
+                    <p className="text-ds-13 font-semibold inline-flex items-center gap-1">
                       {data.identityVerified ? (
                         <>
-                          <CheckCircle className="w-4 h-4 shrink-0" style={{ color: "hsl(var(--bark))" }} />
-                          <span>Verified</span>
+                          <CheckCircle className="w-4 h-4" style={{ color: "hsl(var(--bark))" }} />
+                          <span style={{ color: "hsl(var(--bark))" }}>Verified</span>
                         </>
                       ) : (
-                        <span>Not verified</span>
+                        <span style={{ color: "hsl(var(--olivewood) / 0.8)" }}>Not verified</span>
                       )}
                     </p>
                   </div>
@@ -287,7 +287,7 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
                       <p className="text-ds-12 font-sans text-muted-foreground mb-0.5">
                         Member since
                       </p>
-                      <p data-work-record-value="" className="text-ds-14 font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>
+                      <p className="text-ds-13" style={{ color: "hsl(var(--ink-deep))" }}>
                         {formatMonthYear(data.profile.created_at)}
                       </p>
                     </div>

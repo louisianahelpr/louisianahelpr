@@ -526,6 +526,7 @@ export const enDeclSell = {
   "ddv.stop.awayQShop": "Report that the shop wasn't there?",
   // Fix queue 1203 FTU-1325: a profile's I have this on a post that is closed or out of reach.
   "dsl.wh.answerGone": "That post has closed, or it's too far from you to answer.",
+  "dsl.wh.alreadyAnswered": "You already answered this post.",
 } as const;
 
 addEnglish(enDeclSell);

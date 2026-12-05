@@ -183,13 +183,13 @@ export function GroupSection({
         {links && links.length > 0 ? (
           <span data-group-links="" className="flex items-baseline gap-4">
             {links.map((l) => (
-              <InlineTextButton key={l.label} onClick={l.onClick} className="tap-44 text-ds-13 font-semibold text-primary">
+              <InlineTextButton data-fab-clear="" key={l.label} onClick={l.onClick} className="tap-44 text-ds-13 font-semibold text-primary">
                 {l.label}
               </InlineTextButton>
             ))}
           </span>
         ) : onSeeAll && (
-          <InlineTextButton onClick={onSeeAll} className="tap-44 text-ds-13 font-semibold text-primary">
+          <InlineTextButton data-fab-clear="" onClick={onSeeAll} className="tap-44 text-ds-13 font-semibold text-primary">
             {seeAllLabel}
           </InlineTextButton>
         )}

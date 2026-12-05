@@ -83,6 +83,11 @@ function scrollerUnderPill(pill: Element | null): Element | null {
  * the hearts land depends on the phone's height and on what is above the grid.
  */
 export const HEART_GAP_PX = 8;
+/**
+ * FTU-1725 (fix queue 12-03): at 375 the resting "+ Create" sat on Home's "For sale near you · See all" link. A section
+ * link marked data-fab-clear is cleared the same way as a save heart.
+ */
+export const FAB_CLEAR_SELECTOR = "[data-card-heart], [data-fab-clear]";
 const HEART_SETTLE_MS = 160;
 type Box = Pick<DOMRect, "left" | "right" | "top" | "bottom">;
 /** How far (px) the resting button moves up so no heart is under it or within HEART_GAP_PX of it; 0 when none is. */
@@ -117,7 +122,7 @@ function useFoldsWhileScrollingDown(on: boolean, pill: () => Element | null): { 
       if (!el) return;
       const r = el.getBoundingClientRect();
       const rest = { left: r.left, right: r.right, top: r.top + lifted, bottom: r.bottom + lifted };
-      lifted = liftOverHearts(rest, Array.from(document.querySelectorAll("[data-card-heart]"), (h) => h.getBoundingClientRect()));
+      lifted = liftOverHearts(rest, Array.from(document.querySelectorAll(FAB_CLEAR_SELECTOR), (h) => h.getBoundingClientRect()));
       setLift(lifted);
     };
     const onScroll = (e: Event) => {

@@ -20,6 +20,7 @@ import { useAgeGate } from "@/hooks/useAgeGate";
 import { SELL_START_PATH } from "@/lib/declutter/sellChooser";
 import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAvatarShowsPhoto } from "@/lib/avatarVerdicts";
 import { ListRow } from "@/components/ui/ListRow";
 import { ICON_STROKE_PX } from "@/lib/iconWeight";
 import { useStartPicks, type StartPick } from "@/components/tour/startPicks";
@@ -115,7 +116,7 @@ function useFirstJobReadFailed(userId: string | undefined): boolean {
   );
 }
 
-export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, hasSkills = false, alertsOff, noTown = false }: {
+export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoSrc, hasSkills = false, alertsOff, noTown = false }: {
   userId: string | undefined;
   /** FTU-0074: the profile lists what they can do (profiles.skills is not empty). */
   hasSkills?: boolean;
@@ -123,6 +124,8 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, hasSki
   fresh: boolean;
   declutterOpen: boolean;
   hasPhoto: boolean;
+  /** V-087: the profile's avatar_url; the photo step ticks only while an avatar shows it as a real photo. */
+  photoSrc?: string | null;
   /** Job alerts are off on both channels (useFirstJobState); null while that read is out. */
   alertsOff: boolean | null;
   /** FTU-1692: the profile is read and has no town and no ZIP. */
@@ -150,6 +153,7 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, hasSki
   // cache, never observed: a disabled observer would put a forever-pending query there, and Home's top waits on that
   // key (homeTopSettled useQuerySettled) for its 4 s cap.
   const firstJobFailed = useFirstJobReadFailed(userId);
+  const photoShows = useAvatarShowsPhoto(photoSrc);
   const alertsKnown = alertsOff !== null || firstJobFailed;
   const keys = useMemo(() => guideSteps(picks, declutterOpen, alertsOff, noTown), [picks, declutterOpen, alertsOff, noTown]);
   // FTU-0095 (fix queue 12-03): an accidental Hide can be taken back on the spot.
@@ -178,7 +182,7 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, hasSki
   }
   // A failed count read draws the checklist anyway, that step not done yet (FTU-0078): never a blank box with no words.
   const read = facts.data ?? { applied: false, posted: false, listed: false, saved: false };
-  const f: GuideFacts = { ...read, photo: hasPhoto, town: !noTown, alertsOn: alertsOff !== true, skills: hasSkills };
+  const f: GuideFacts = { ...read, photo: hasPhoto && (photoSrc === undefined || photoShows), town: !noTown, alertsOn: alertsOff !== true, skills: hasSkills };
   const go: Record<GuideStepKey, () => void> = {
     apply: () => navigate("/jobs"),
     skills: () => navigate(SKILLS_FOCUS_PATH),

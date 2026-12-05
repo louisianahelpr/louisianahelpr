@@ -365,7 +365,8 @@ describe("fix queue 1203 Q4-17: Declutter item page", () => {
     expect(screen.queryByRole("link", { name: "Log in to ask" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Report this listing" })).toBeNull();
     expect(st.questionProps).toMatchObject({ canAsk: true });
-    expect(st.questionProps?.guest).toBe(false);
+    // open() re-renders and the mock sets questionProps again; the cast undoes TS narrowing it to the null set above.
+    expect((st.questionProps as Record<string, unknown> | null)?.guest).toBe(false);
     expect(st.pickupProps).toMatchObject({ guest: false, readTimes: true });
     expect(esGuest["g.askBody"]).toBe("Inicie sesión para hacerle una pregunta al vendedor.");
     expect(esGuest["g.reportLogin"]).toBe("Reportar este anuncio");

@@ -216,7 +216,7 @@ describe("Q5-117: You, profiles, settings", () => {
     const wrapper = ({ children }: { children: ReactNode }) => (
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{children}</QueryClientProvider>
     );
-    renderHook(() => useHelperAnalytics("u1", 30, false), { wrapper });
+    renderHook(() => useHelperAnalytics("u1", 90, false), { wrapper });
     expect(state.rpc).not.toHaveBeenCalled();
     const src = code("src/pages/profile/HelperAnalytics.tsx");
     expect(src).toContain("useHelperAnalytics(user?.id, range, membershipsOn)");

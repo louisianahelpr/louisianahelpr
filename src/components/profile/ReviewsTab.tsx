@@ -27,6 +27,9 @@ import {
 } from "@/components/profile/reviewsTab/reviewsAboutYou";
 
 interface Review {
+  /** JOB-375: Report and Reply need the review's id; the reply shows when there is one. */
+  id?: string;
+  responseText?: string | null;
   rating: number;
   feedback: string | null;
   created_at: string;

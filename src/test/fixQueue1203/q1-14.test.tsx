@@ -180,7 +180,7 @@ describe("JOB-047: a draft keeps every answer", () => {
     const { result } = renderHook(() => useJobFormEffects(params));
     act(() => result.current.saveDraftNow());
     expect(spies.saveDraft).toHaveBeenCalled();
-    expect(spies.saveDraft.mock.calls.at(-1)?.[0]).toMatchObject({
+    expect(spies.saveDraft.mock.calls[spies.saveDraft.mock.calls.length - 1]?.[0]).toMatchObject({
       taxKind: "clothing_alterations", selectedPetIds: ["pet-1"], requirePhotoProof: false, photoProofTouched: true,
       recurrenceDays: [1, 4], recurrenceWeeks: 8, seriesSplitOk: true, offerResponseHours: 4,
     });

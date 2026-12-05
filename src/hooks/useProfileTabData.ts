@@ -185,7 +185,7 @@ export function useProfileReviews(userId: string | undefined, enabled: boolean) 
           () =>
             supabase
               .from("reviews")
-              .select("id, rating, feedback, tags, created_at, reviewer_id, job_id, jobs!inner(status)")
+              .select("id, rating, feedback, tags, created_at, reviewer_id, job_id, response_text, jobs!inner(status)")
               .eq("reviewee_id", id)
               .lte("feedback_visible_at", visibleBy)
               .neq("jobs.status", "cancelled")

@@ -13,7 +13,7 @@
  *
  * @mutate src/components/reviewPanel/types.ts | "Fair price", | "Fair price", "Shows up early",
  * @mutate src/components/reviewPanel/ReviewForm.tsx | insertReviewWithTags(feedback, (fields) => | ((fields) =>
- * @mutate src/hooks/useProfileTabData.ts | .select("id, rating, feedback, tags, created_at, reviewer_id, job_id, jobs!inner(status)") | .select("id, rating, feedback, created_at, reviewer_id, job_id, jobs!inner(status)")
+ * @mutate src/hooks/useProfileTabData.ts | .select("id, rating, feedback, tags, created_at, reviewer_id, job_id, response_text, jobs!inner(status)") | .select("id, rating, feedback, created_at, reviewer_id, job_id, response_text, jobs!inner(status)")
  * @mutate src/hooks/useProfileTabData.ts | feedback: reviewText(r.feedback, r.tags), | feedback: r.feedback,
  * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql | public.review_text(rv.feedback, rv.tags) AS feedback | rv.feedback
  */

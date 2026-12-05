@@ -194,6 +194,10 @@
     "supabase/functions/_shared/threeDSecure.ts",
     "supabase/functions/_shared/arrivalRule.ts",
     "supabase/functions/_shared/arrivalNudge.ts",
+    // FTU-1649: the one "account open again" notice; admin's AutoRestrictedRail sends it, and
+    // src/test/fixQueue1203/q5-156-notices.test.ts checks it with the ban-review copy that uses it.
+    "supabase/functions/_shared/accountReopenedNotice.ts",
+    "supabase/functions/admin-user-actions/banReviewCopy.ts",
     // The stalled-completion rule (d738344c1). The POSTER'S CARD reads it —
     // `postedJobCard/steps/posterStepContract.ts` draws its disabled box from
     // `completionStalled`, the same predicate the sweep runs on — so the app

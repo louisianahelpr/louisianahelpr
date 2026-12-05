@@ -95,7 +95,7 @@ describe("Q5-133", () => {
   });
 
   it("FTU-0368: the busy-areas key and the filter note share one top-left column, the note first", () => {
-    const { container } = render(<BusyAreasMapKey />);
+    const { container } = render(<BusyAreasMapKey busy clusters={false} />);
     expect(container.querySelector('[data-testid="browse-map-busy-key"]')!.className).not.toMatch(/\babsolute\b/);
     const map = read("src/components/BrowseMap.tsx");
     const col = map.slice(map.indexOf('data-testid="browse-map-top-left"'));

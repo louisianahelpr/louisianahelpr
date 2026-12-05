@@ -355,9 +355,9 @@ describe("Q4-22", () => {
     const at = (search: string, el: ReactNode) => <MemoryRouter initialEntries={[`/jobs${search}`]}>{el}</MemoryRouter>;
     const { rerender } = render(at("?tab=posted", <Harness openId={null} />));
     rerender(at("?tab=posted", <Harness openId="j2" />));
-    expect(seen.at(-1)).toBe("?tab=posted&panel=j2");
+    expect(seen[seen.length - 1]).toBe("?tab=posted&panel=j2");
     rerender(at("?tab=posted", <Harness openId={null} />));
-    expect(seen.at(-1)).toBe("?tab=posted");
+    expect(seen[seen.length - 1]).toBe("?tab=posted");
     cleanup();
     // The page that mounts on Back (URL still has ?panel=j1) reopens that job's panel, and the param stays until it opens.
     seen.length = 0;
@@ -368,7 +368,7 @@ describe("Q4-22", () => {
       return <Where />;
     };
     const back = render(at("?tab=posted&panel=j1", <Back jobs={[]} />));
-    expect(seen.at(-1)).toBe("?tab=posted&panel=j1");
+    expect(seen[seen.length - 1]).toBe("?tab=posted&panel=j1");
     back.rerender(at("?tab=posted&panel=j1", <Back jobs={[{ id: "j1" }]} />));
     expect(open).toHaveBeenCalledWith({ id: "j1" });
     expect(code("src/pages/posts/PostedJobsTab.tsx")).toContain("useApplicantsPanelInUrl(selectedJob?.id ?? null);");

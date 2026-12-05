@@ -10,7 +10,9 @@
 --     order, the task's title for a Helpr task; a shop payout names no item).
 --   * DEC-290: payout_payee_wait_seen's reminder sent people to "your profile's Earnings tab" (it is You > Money
 --     now), told a payee with no account at all to "Finish payout setup", and promised "right away" for a payout the
---     run defers by an hour. no_account gets its own words; the rest name You > Money and "within about an hour".
+--     run defers by an hour. no_account gets its own words; the rest name You > Money and "within about an hour"
+--     (the identity body too). A payee whose old account stripe-connect cleared as unusable (a server 'stale-clear'
+--     row in error_logs) is told it stopped working, not only "Add your bank".
 --
 -- Each body is restated from its newest definition with only these changes:
 --   helpr_task_send_message      from 20261106203016_shops_helpr_delivery_reads.sql
@@ -336,6 +338,7 @@ DECLARE
   v_quiet boolean;
   v_bound interval;
   v_amount text := to_char(COALESCE(p_amount_cents, 0) / 100.0, 'FM999999990.00');
+  v_cleared boolean := false;
 BEGIN
   IF p_kind IS NULL OR p_kind NOT IN ('declutter', 'helpr_task', 'shop', 'declutter_refund', 'delivery_refund', 'declutter_manager') OR p_payout_id IS NULL
      OR p_category IS NULL OR p_category NOT IN ('no_account', 'setup_unfinished', 'under_review', 'rejected', 'unusable',
@@ -360,17 +363,24 @@ BEGIN
     INSERT INTO public.payout_payee_reminders (payee_id, last_reminded_at) VALUES (p_payee, now())
     ON CONFLICT (payee_id) DO UPDATE SET last_reminded_at = now();
     UPDATE public.payout_payee_waits SET last_reminded_at = now() WHERE payout_kind = p_kind AND payout_id = p_payout_id;
+    -- DEC-290: no account because stripe-connect cleared the old one as unusable (its server-written 'stale-clear'
+    -- row; tags.origin is stamped 'server' only for non-client roles), so the payee hears why, not only "Add your bank".
+    v_cleared := p_category = 'no_account' AND EXISTS (SELECT 1 FROM public.error_logs el
+      WHERE el.user_id = p_payee AND el.tags ->> 'kind' = 'stale-clear' AND el.tags ->> 'source' = 'stripe-connect'
+        AND el.tags ->> 'origin' = 'server');
     PERFORM public.declutter_notify(p_payee, 'payment',
-      CASE p_category
+      CASE WHEN v_cleared THEN 'Set up payouts again to get paid' ELSE CASE p_category
         WHEN 'identity' THEN 'Verify your ID to get paid'
         WHEN 'under_review' THEN 'Stripe is reviewing your payout account'
         WHEN 'rejected' THEN 'Your payout account needs help'
         WHEN 'unusable' THEN 'Set up payouts again to get paid'
         -- DEC-290: a payee who never started is told to add a bank, not to "finish".
         WHEN 'no_account' THEN format('Add your bank to get your $%s', v_amount)
-        ELSE 'Finish payout setup to get paid' END,
-      CASE p_category
-        WHEN 'identity' THEN format('$%s is waiting for you. Verify your ID once with Stripe and we send it right away.', v_amount)
+        ELSE 'Finish payout setup to get paid' END END,
+      CASE WHEN v_cleared THEN format('Your old payout account stopped working. Set up payouts again in You › Money and we send your $%s within about an hour.', v_amount)
+      ELSE CASE p_category
+        -- DEC-290: the deferred run waits up to about an hour after the check too, so never "right away".
+        WHEN 'identity' THEN format('$%s is waiting for you. Verify your ID once with Stripe and we send it within about an hour.', v_amount)
         WHEN 'under_review' THEN format('$%s is waiting for you. Stripe is reviewing your payout account; we send it as soon as they finish. Nothing to do unless Stripe asks you for something.', v_amount)
         WHEN 'rejected' THEN format('$%s is waiting for you, but Stripe would not approve your payout account. Contact Louisiana Helpr support and we will help you sort it out.', v_amount)
         -- DEC-290: the tab is You > Money now (no Earnings tab), and a deferred payout goes out on the next run after
@@ -380,7 +390,7 @@ BEGIN
         WHEN 'no_account' THEN CASE WHEN p_kind IN ('declutter', 'shop')
           THEN format('$%s from your sale is waiting for you. Add your bank with Stripe in You › Money (about 5 minutes) and we send it within about an hour.', v_amount)
           ELSE format('$%s is waiting for you. Add your bank with Stripe in You › Money (about 5 minutes) and we send it within about an hour.', v_amount) END
-        ELSE format('$%s is waiting for you. Finish the last Stripe step in You › Money and we send it within about an hour.', v_amount) END,
+        ELSE format('$%s is waiting for you. Finish the last Stripe step in You › Money and we send it within about an hour.', v_amount) END END,
       CASE p_category WHEN 'identity' THEN '/home?verify_id=1' ELSE '/profile?tab=earnings' END);
   END IF;
   -- Ops: ONCE per payout when its bound is reached; again only when the reason changed to

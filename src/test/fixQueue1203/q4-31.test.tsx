@@ -15,10 +15,13 @@
  * @mutate src/components/declutter/declutterSaleMoney.ts |   return { total: ready + later, ready, later }; |   return { total: waitingCents, ready, later };
  * @mutate src/components/declutter/SellerPayoutPrompt.tsx |         {laterCents > 0 && ( |         {false && (
  * @mutate src/components/profile/earningsTab/salesComing.ts |   if (cents <= 0) return money; |   return money;
- * @mutate src/components/profile/EarningsTab.tsx |   const hasSales = (salePayouts ?? []).length > 0 || !!salesBeforeHandover; |   const hasSales = (salePayouts ?? []).length > 0;
+ * @mutate src/components/profile/EarningsTab.tsx |   const hasSales = (salePayouts ?? []).length > 0 \|\| !!salesBeforeHandover; |   const hasSales = (salePayouts ?? []).length > 0;
  * @mutate src/components/profile/earningsTab/salesComing.ts |   const laterCents = before && before.cents > 0 ? before.cents : 0; |   const laterCents = 0;
  * @mutate src/components/profile/earningsTab/EarningsSummaryCard.tsx |   const sellerOnly = hasSales && jobCount === 0 && tipCount === 0; |   const sellerOnly = false;
  * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx |   if (!c.hasPayoutAccount) return t("mt.addPayout"); |   if (!c.hasPayoutAccount) return "Add your payout account to get it";
+ * @mutate src/components/declutter/DeclutterPorchHandover.tsx |   const debt = Math.min(byOrder.get(orderId) ?? 0, grossCents - share); |   const debt = Math.min(debtOpen, grossCents - share);
+ * @mutate src/components/declutter/declutterSaleMoney.ts |       const delivery = l.handover === "seller_delivery" ? Math.max(0, l.delivery_cents ?? 0) : 0; |       const delivery = 0;
+ * @mutate src/components/declutter/DeclutterHandoverViews.tsx |       {!cancelled && order.side === "seller" && items > 0 && <ManagerSaleShareGate | {done && order.side === "seller" && items > 0 && <ManagerSaleShareGate
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -31,7 +34,7 @@ import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
 import { blankComments, blankSqlComments } from "../helpers/blankNonCode";
 
 const st = vi.hoisted(() => ({
-  handoverFails: false, shares: [] as unknown[], grants: [] as unknown[], owed: [] as unknown[], cart: [] as unknown[], payouts: [] as unknown[], checking: false, checkingAsked: [] as boolean[], start: vi.fn(async () => {}),
+  handoverFails: false, shares: [] as unknown[], grants: [] as unknown[], owed: [] as unknown[], cart: [] as unknown[], payouts: [] as unknown[], booking: null as unknown, checking: false, checkingAsked: [] as boolean[], start: vi.fn(async () => {}),
 }));
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: vi.fn(), from: vi.fn(), functions: { invoke: vi.fn() } } }));
@@ -51,6 +54,7 @@ vi.mock("@/lib/declutter/handover", async (orig) => ({
   ...(await orig<Record<string, unknown>>()),
   fetchMyHandover: async () => { if (st.handoverFails) throw new Error("network down"); return null; },
 }));
+vi.mock("@/lib/declutter/sellerDelivery", async (orig) => ({ ...(await orig<Record<string, unknown>>()), fetchSellerDeliveryBooking: async () => st.booking }));
 vi.mock("@/lib/declutter/orderPickupTimes", async (orig) => ({ ...(await orig<Record<string, unknown>>()), fetchOrderPickupTimes: async () => [] }));
 vi.mock("@/components/declutter/useOrderOtherPerson", () => ({ useOrderOtherPerson: () => ({ first: null }) }));
 vi.mock("@/lib/declutter/managerMode", async (orig) => ({
@@ -61,10 +65,10 @@ vi.mock("@/lib/declutter/managerMode", async (orig) => ({
 vi.mock("@/components/money/payoutProblems", async (orig) => ({ ...(await orig<Record<string, unknown>>()), useFeesOwed: () => ({ data: st.owed }) }));
 vi.mock("@/components/declutter/useMyPaidCents", () => ({ useMyPaidCents: () => null }));
 
-import { PickupStatus, SellerDeliveryMoney } from "@/components/declutter/DeclutterPorchHandover";
+import { PickupStatus, SellerDeliveryMoney, SellerDeliveryStatus } from "@/components/declutter/DeclutterPorchHandover";
 import { PaidOrdersSection } from "@/components/declutter/DeclutterHandoverViews";
 import type { CartLine } from "@/lib/declutter/api";
-import { SellerPayoutPrompt, declutterMoneyWaiting } from "@/components/declutter/SellerPayoutPrompt";
+import { SellerPayoutPrompt, declutterMoneyWaiting, declutterSalesBeforeHandover } from "@/components/declutter/SellerPayoutPrompt";
 import { payoutLine } from "@/components/declutter/declutterPayoutWords";
 import { payoutCheckingOf } from "@/hooks/usePayoutChecking";
 import { enDeclPayout } from "@/lib/i18n/enDeclPayout";
@@ -104,6 +108,7 @@ beforeEach(() => {
   st.owed = [];
   st.cart = [];
   st.payouts = [];
+  st.booking = null;
   st.checking = false;
   st.checkingAsked = [];
   st.start.mockClear();
@@ -216,6 +221,11 @@ describe("fix queue 12-03 Q4-31", () => {
     // DEC-290 review: only a seller's payout is "from your sale"; a delivery Helpr's pay or a manager's share is not.
     expect(f).toContain("WHEN 'no_account' THEN CASE WHEN p_kind IN ('declutter', 'shop') THEN format('$%s from your sale is waiting for you.");
     expect(f).toContain("ELSE format('$%s is waiting for you. Add your bank with Stripe in You › Money (about 5 minutes) and we send it within about an hour.', v_amount) END");
+    // DEC-290 review: the identity body never says "right away" either, and a cleared account is told why.
+    expect(f).not.toContain("right away");
+    expect(f).toContain("Verify your ID once with Stripe and we send it within about an hour.");
+    expect(f).toContain("el.tags ->> 'kind' = 'stale-clear'");
+    expect(f).toContain("Your old payout account stopped working. Set up payouts again in You › Money and we send your $%s within about an hour.");
   });
 
   it("FTU-0105: Home's Coming tile states the plain fact instead of a second payout ask", () => {
@@ -232,12 +242,14 @@ describe("fix queue 12-03 Q4-31", () => {
     a.unmount();
     st.shares = [];
     st.owed = [{ id: "d1", kind: "seller", cents: 150 }, { id: "f1", kind: "fault", cents: 999 }];
+    st.cart = [SOLD];
     const b = wrap(<PickupStatus orderId="o1" handover="porch" side="seller" slot={null} itemsCents={4000} />);
-    expect((await screen.findByText(/after the handover/)).closest("[data-money-note]")?.textContent)
+    expect((await screen.findByText(/you owe from an earlier refund/)).closest("[data-money-note]")?.textContent)
       .toBe("You get $38.50 ($40 minus $1.50 you owe from an earlier refund) after the handover. Details");
     b.unmount();
     // Nothing to take off: the old line, word for word.
     st.owed = [];
+    st.cart = [];
     const c = wrap(<PickupStatus orderId="o1" handover="porch" side="seller" slot={null} itemsCents={4000} />);
     expect((await screen.findByText(/after the handover/)).closest("[data-money-note]")?.textContent).toBe("You get $40 after the handover. Details");
     c.unmount();
@@ -247,6 +259,61 @@ describe("fix queue 12-03 Q4-31", () => {
     wrap(<SellerPayoutPrompt />);
     expect(await screen.findByText("You sold Oak chair. Add your bank to get your $32.")).toBeInTheDocument();
     for (const k of ["dsl.minusShare", "dsl.minusOwed", "dsl.minusShareOwed", "dsl.yourManager"] as const) expect(esDeclSell[k], k).toBeTruthy();
+  });
+
+  it("DEC-289 review: two sales waiting on a handover and one debt: only the oldest card takes it off, and the cards add up to the prompt", async () => {
+    const newer = { ...SOLD, line_id: "l2", item_id: "i2", item_title: "Lamp", order_id: "o2", price_cents: 2500, checkout_by: "2026-10-29" };
+    // The cart read lists the newer sale first: the oldest is picked by its checkout_by, not by the list's order.
+    st.cart = [newer, SOLD];
+    st.owed = [{ id: "d1", kind: "seller", cents: 150 }];
+    const cards = wrap(<><PickupStatus orderId="o1" handover="porch" side="seller" slot={null} itemsCents={4000} /><PickupStatus orderId="o2" handover="porch" side="seller" slot={null} itemsCents={2500} /></>);
+    await screen.findByText(/minus \$1\.50 you owe/);
+    const notes = [...document.querySelectorAll("[data-money-note]")].map((n) => n.textContent ?? "");
+    expect(notes).toEqual([
+      "You get $38.50 ($40 minus $1.50 you owe from an earlier refund) after the handover. Details",
+      "You get $25 after the handover. Details",
+    ]);
+    expect(notes.filter((n) => /you owe/.test(n))).toHaveLength(1);
+    const sum = [...document.querySelectorAll("[data-money-note] strong")].reduce((n, el) => n + Math.round(Number((el.textContent ?? "").replace("$", "")) * 100), 0);
+    cards.unmount();
+    wrap(<SellerPayoutPrompt />);
+    expect(await screen.findByText("You sold Lamp and Oak chair. Add your bank to get your $63.50.")).toBeInTheDocument();
+    expect(sum).toBe(6350);
+  });
+
+  it("DEC-289 review: a sale the seller delivers says the same 'You get' (items + delivery) on the card, in the prompt and on You › Money", async () => {
+    const delivered = { ...SOLD, handover: "seller_delivery", delivery_cents: 1000, price_cents: 4500 };
+    st.cart = [delivered];
+    st.booking = { order_id: "o1", side: "seller", order_status: "paid", status: "booked", slot_start: "2026-12-10T15:00:00Z", slot_end: "2026-12-10T16:00:00Z",
+      delivery_cents: 1000, dropoff_area: "Lafayette", handoff: "door", dropoff_address: null, proposed_start: null, proposed_by: null, proposals_left: 2,
+      delivered_at: null, delivered_photo_path: null, confirmed_at: null, not_delivered_from: null };
+    const card = wrap(<SellerDeliveryStatus orderId="o1" side="seller" itemsCents={4500} />);
+    expect((await screen.findByText(/after the handover/)).closest("[data-money-note]")?.textContent)
+      .toBe("You get $55 ($45 + $10 delivery) after the handover. Details");
+    card.unmount();
+    const prompt = wrap(<SellerPayoutPrompt />);
+    expect(await screen.findByText("You sold Oak chair. Add your bank to get your $55.")).toBeInTheDocument();
+    prompt.unmount();
+    // You › Money's figure: the same sums (salesBeforeHandoverNet over the cart read).
+    const none: HomeMoney = { coming: null, held: null, pending: false, failed: false };
+    function MoneyTop() {
+      const before = useSalesBeforeHandover("u1", []);
+      return <HomeMoneyTiles money={withSalesComing(none, [], true, before)} placement="money" />;
+    }
+    wrap(<MoneyTop />);
+    expect(await screen.findByText("$55.00")).toBeInTheDocument();
+    // A Helpr-delivered sale (pickup_home with a Helpr fee) pays the seller the items only.
+    expect(declutterSalesBeforeHandover([{ ...delivered, handover: "pickup_home" }] as never, [])).toEqual([{ orderId: "o1", cents: 4500, itemsCents: 4500, count: 1 }]);
+    // Two lines of one delivered order count the delivery once.
+    expect(declutterSalesBeforeHandover([delivered, { ...delivered, line_id: "l2", price_cents: 500 }] as never, [])).toEqual([{ orderId: "o1", cents: 6000, itemsCents: 5000, count: 2 }]);
+  });
+
+  it("DEC-289 review: the manager's sale split shows from paid, not only after the handover", () => {
+    const views = src("src/components/declutter/DeclutterHandoverViews.tsx");
+    // Shown on every seller sale with money that is not cancelled, done or not.
+    const gate = views.indexOf("{!cancelled && order.side === \"seller\" && items > 0 && <ManagerSaleShareGate orderId={order.orderId} itemsCents={items} itemCount={order.lines.length} />}");
+    expect(gate).toBeGreaterThan(0);
+    expect(gate).toBeLessThan(views.indexOf("{done ? ("));
   });
 
   it("FTU-1772: the prompt's total splits into what the Money page lists now and what comes after the handovers", async () => {

@@ -141,6 +141,10 @@ describe("Q4-02 Declutter delivery", () => {
     expect(note).toMatch(/if you don't answer within 24 hours they get everything back\./);
     expect(note.endsWith(sellerPayoutRule("seller_delivery"))).toBe(true);
     expect(note).not.toMatch(/You're paid with the item/);
+    // The Spanish note says the BUYER gets everything back (review 12-05: "se le devuelve todo" read as the seller).
+    const esNote = esListingParts["lp.sd.note"];
+    expect(esNote).toMatch(/si usted no responde en 24 horas, el comprador recibe todo de vuelta\./);
+    expect(esNote).not.toMatch(/se le devuelve todo/);
     h.feature = true;
     wrap(<SellerDeliveryCard />);
     fireEvent.click(await screen.findByRole("button", { name: /I can deliver/ }));

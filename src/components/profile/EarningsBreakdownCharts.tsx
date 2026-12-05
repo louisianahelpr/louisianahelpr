@@ -26,6 +26,7 @@ import {
 import type { ReadableJobRow } from "@/lib/jobColumns";
 import { isEarnedJob } from "@/components/profile/earningsTab/earningsTabHelpers";
 import { CHART_TICK_PX, CHART_TOOLTIP_PX } from "@/lib/chartText";
+import { salesEarnedIn, type SalePayout } from "@/lib/declutter/salePayouts";
 
 // jobs.offered_to_helper_id is not client-selectable (20260915045110).
 type Job = ReadableJobRow;
@@ -40,7 +41,13 @@ interface EarningsBreakdownChartsProps {
    *  the same inputs as the Earned card, so the categories add up to it. */
   firstPayoutFee: number;
   ledger: Parameters<typeof earnedByJob>[3];
+  /** FTU-0673: the member's Declutter sale payouts. Sent ones count, by the day they were sent, exactly as the
+   *  Earned card counts them (salesEarnedIn), so the list and the running total add up to that card. */
+  salePayouts?: SalePayout[];
 }
+
+/** FTU-0673: the one bucket every paid Declutter sale goes in. */
+const SALES_BUCKET = "Declutter sales";
 
 /** A design token resolved to a colour string. Recharts writes `stroke` as an
  *  SVG presentation ATTRIBUTE, where `var()` does not resolve, so the token is
@@ -66,7 +73,7 @@ const completionTime = (job: Job): number => {
   return new Date(job.created_at).getTime();
 };
 
-export function EarningsBreakdownCharts({ earningsJobs, feeFallbackPercent, firstPayoutFee, ledger }: EarningsBreakdownChartsProps) {
+export function EarningsBreakdownCharts({ earningsJobs, feeFallbackPercent, firstPayoutFee, ledger, salePayouts = [] }: EarningsBreakdownChartsProps) {
   // Same definition as the Earned card these charts sit under — `isEarnedJob`,
   // not `status === "completed"`. Two money figures on one screen totalling
   // different sets of jobs is the defect this screen keeps producing; a
@@ -85,6 +92,13 @@ export function EarningsBreakdownCharts({ earningsJobs, feeFallbackPercent, firs
     [completed, feeFallbackPercent, firstPayoutFee, ledger],
   );
   const jobDollars = (j: Job) => byJob.get(j.id) ?? 0;
+  // FTU-0673: each sent sale payout as [when sent, dollars]; salesEarnedIn decides what counts and for how much.
+  const sales = useMemo(
+    () => salePayouts
+      .map((r) => ({ t: r.executed_at ? Date.parse(r.executed_at) : NaN, dollars: salesEarnedIn([r], null).cents / 100 }))
+      .filter((x) => x.dollars > 0 && !Number.isNaN(x.t)),
+    [salePayouts],
+  );
 
   // ── Category data: every earned dollar, top five and the rest as "Everything else" ──
   const { pieData, categoriesTotal } = useMemo(() => {
@@ -93,6 +107,8 @@ export function EarningsBreakdownCharts({ earningsJobs, feeFallbackPercent, firs
       const key = bucketFor(j.category);
       totals.set(key, (totals.get(key) ?? 0) + jobDollars(j));
     });
+    const salesTotal = sales.reduce((sum, x) => sum + x.dollars, 0);
+    if (salesTotal > 0) totals.set(SALES_BUCKET, (totals.get(SALES_BUCKET) ?? 0) + salesTotal);
     const sorted = Array.from(totals.entries())
       .map(([name, value]) => ({ name, value: Math.round(value * 100) / 100 }))
       .filter((d) => d.value > 0)
@@ -103,7 +119,7 @@ export function EarningsBreakdownCharts({ earningsJobs, feeFallbackPercent, firs
       pieData: restValue > 0 ? [...shown, { name: "Everything else", value: Math.round(restValue * 100) / 100 }] : shown,
       categoriesTotal: sorted.reduce((s, d) => s + d.value, 0),
     };
-  }, [completed, byJob]);
+  }, [completed, byJob, sales]);
 
   // ── YTD vs prior YTD — cumulative dollars by month index ────────
   // 12-element arrays; entry [i] is the cumulative running total
@@ -117,6 +133,10 @@ export function EarningsBreakdownCharts({ earningsJobs, feeFallbackPercent, firs
         const d = new Date(t);
         if (d.getFullYear() !== year) return;
         monthly[d.getMonth()] += jobDollars(j);
+      });
+      sales.forEach((x) => {
+        const d = new Date(x.t);
+        if (d.getFullYear() === year) monthly[d.getMonth()] += x.dollars;
       });
       const result: number[] = [];
       let running = 0;
@@ -139,7 +159,7 @@ export function EarningsBreakdownCharts({ earningsJobs, feeFallbackPercent, firs
       ytd: i <= currentMonth ? ytd[i] : null,
       prior: prior[i],
     }));
-  }, [completed, ytdYear, priorYtdYear, now, byJob]);
+  }, [completed, ytdYear, priorYtdYear, now, byJob, sales]);
 
   const ytdTotal = trendData[now.getMonth()]?.ytd ?? 0;
   const priorAtSameMonth = trendData[now.getMonth()]?.prior ?? 0;

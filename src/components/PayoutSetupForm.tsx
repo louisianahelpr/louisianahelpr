@@ -32,6 +32,7 @@ import { requireBiometric } from "@/lib/biometricGate";
 import { userFacingError } from "@/lib/userFacingError";
 import { usePayoutSetupBlock, usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
 import { PayoutSetupPausedNotice } from "@/components/payouts/PayoutSetupPausedNotice";
+import { useOpenPayoutFailures } from "@/components/money/payoutProblems";
 import { PAYOUT_START_POINTS, usePayoutSourcesLine } from "@/components/payouts/payoutSourcesLine";
 
 export function PayoutSetupForm({ onSettled }: {
@@ -236,6 +237,8 @@ export function PayoutSetupForm({ onSettled }: {
   };
 
   const isFullyOnboarded = status?.connected && status?.details_submitted && status?.payouts_enabled;
+  // FTU-0671: an open bank payout failure (the same read as Home's "Your payout didn't go through" card).
+  const openPayoutFailure = (useOpenPayoutFailures().data?.length ?? 0) > 0;
   const needsMoreInfo = status?.connected && (!status?.details_submitted || (status?.requirements?.length ?? 0) > 0);
   // Board 87's four states. CHECKING: everything is in and Stripe has not turned payouts on yet (nothing
   // to do but wait). DIDN'T CONNECT: details were sent and Stripe came back wanting more (a bank it
@@ -555,7 +558,9 @@ export function PayoutSetupForm({ onSettled }: {
       {isFullyOnboarded && (
         <>
           <Button variant="outline" onClick={handleManageDashboard} className="w-full">
-            <ExternalLink className="w-4 h-4 mr-2" /> {wordInLang("mny.ps.manage", "Manage payouts on Stripe")}
+            <ExternalLink className="w-4 h-4 mr-2" />{" "}
+            {/* FTU-0671: while a bank payout failure is open, the button says what it is for. */}
+            {openPayoutFailure ? wordInLang("mny.ps.fixBank", "Fix your bank on Stripe") : wordInLang("mny.ps.manage", "Manage payouts on Stripe")}
           </Button>
           <div
             className="rounded-ds-md p-3"

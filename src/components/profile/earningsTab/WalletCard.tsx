@@ -59,6 +59,8 @@ interface WalletCardProps {
   onRefresh: () => void;
   onCashOut: () => void;
   onUpgrade: () => void;
+  /** FTU-0672: scrolls to the payout account so the not-enabled line can be acted on. */
+  onFinishSetup?: () => void;
 }
 
 export function WalletCard({
@@ -71,6 +73,7 @@ export function WalletCard({
   onRefresh,
   onCashOut,
   onUpgrade,
+  onFinishSetup,
 }: WalletCardProps) {
   // The instant tile below draws only with memberships on and an instant balance; the Available line says what
   // happens without it (A3-89).
@@ -226,9 +229,18 @@ export function WalletCard({
         );
       })()}
 
+      {/* FTU-0672: the payout card's words ("One more step"), and a way to do it from here. */}
       {!stripeData.payouts_enabled && (
-        <p className="mt-2 text-ds-11 text-[hsl(var(--destructive-ink))]">
-          {t("mny.w.notEnabled")}
+        <p className="mt-2 text-ds-11 text-[hsl(var(--destructive-ink))]" data-wallet-not-enabled="">
+          {t("mny.w.notEnabledStep")}
+          {onFinishSetup && (
+            <>
+              {" "}
+              <button type="button" className="link-standard tap-44 font-semibold underline underline-offset-2" onClick={onFinishSetup} data-wallet-finish-setup="">
+                {t("mny.w.finishSetup")} ›
+              </button>
+            </>
+          )}
         </p>
       )}
     </div>

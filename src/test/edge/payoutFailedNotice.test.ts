@@ -7,6 +7,7 @@
  *
  * @mutate supabase/migrations/20261103082037_payout_failure_notified_at.sql | CREATE UNIQUE INDEX IF NOT EXISTS profiles_stripe_account_id_unique | CREATE INDEX IF NOT EXISTS profiles_stripe_account_id_unique
  * @mutate supabase/migrations/20261103082037_payout_failure_notified_at.sql |     ALTER TABLE public.payout_failures ADD COLUMN notified_at timestamptz; |     NULL;
+ * @mutate supabase/functions/stripe-webhook/handlers/payoutFailed.ts |     link: "/profile?tab=earnings&focus=bank", |     link: "/profile?tab=earnings",
  * @mutate supabase/functions/stripe-webhook/index.ts |   "payout.failed": handlePayoutFailed, |   "payout.failed_disabled": handlePayoutFailed,
  * @mutate supabase/functions/stripe-webhook/handlers/payoutFailed.ts |     if (!existing \|\| existing.notified_at) { |     if (!existing) {
  * @mutate supabase/functions/stripe-webhook/handlers/payoutFailed.ts |     if (!existing \|\| existing.notified_at) { |     if (true) {
@@ -126,6 +127,17 @@ describe("payout.failed: recorded and the member is told (board 143a)", () => {
     expect((slackAlerts as Array<{ title: string }>).some((a) => a.title === "A bank returned an instant payout: its fee is owed back")).toBe(false);
   });
 
+  // FTU-0671: the notice opens Money at the payout account (focus=bank), not the top of Money.
+  it("FTU-0671: the payout-failed notice links to the payout account on Money", async () => {
+    const fn = await load();
+    event("evt_f0671", "payout.failed", payout());
+    scenario.reads.profiles = { rows: [{ user_id: "member-1" }] };
+    expect((await post(fn)).status).toBe(200);
+    const told = notices();
+    expect(told).toHaveLength(1);
+    expect(told[0].link).toBe("/profile?tab=earnings&focus=bank");
+  });
+
   it("records the failure and sends one notice with the real amount", async () => {
     const fn = await load();
     event("evt_f1", "payout.failed", payout());
@@ -136,7 +148,7 @@ describe("payout.failed: recorded and the member is told (board 143a)", () => {
     expect(rec[0]).toMatchObject({ user_id: "member-1", stripe_payout_id: "po_1", stripe_event_id: "evt_f1", amount_cents: 8480, failure_code: "account_closed" });
     const told = notices();
     expect(told).toHaveLength(1);
-    expect(told[0]).toMatchObject({ user_id: "member-1", title: "Your payout didn't go through", link: "/profile?tab=earnings" });
+    expect(told[0]).toMatchObject({ user_id: "member-1", title: "Your payout didn't go through", link: "/profile?tab=earnings&focus=bank" });
     expect(told[0].message).toBe("Your payout of $84.80 didn't go through. Update your bank or card in You → Money.");
     // Q2276 (b): the row is stamped told.
     const stamps = writes("payout_failures", "update").map((w) => w.payload as Record<string, unknown>);

@@ -37,8 +37,9 @@ export function PayoutFailedCard() {
         <span className="font-bold tabular-nums" style={{ color: "hsl(var(--accent-ink))" }}>{formatUsd(latest.amount_cents)}</span>{" "}
         {t("mt.pf.cameBack")}{more > 0 ? t(more === 1 ? "mt.pf.moreOne" : "mt.pf.moreMany", { n: more }) : ""}. {words ? `${words} ` : ""}{t("mt.pf.back")}
       </p>
+      {/* FTU-0671: straight to the payout account on Money (EarningsTab scrolls there on focus=bank), not its top. */}
       <Link
-        to="/profile?tab=earnings"
+        to="/profile?tab=earnings&focus=bank"
         className="btn-grad-primary mt-3 inline-flex items-center justify-center h-11 px-5 rounded-full text-ds-13 font-bold"
       >
         {t("mt.pf.update")}

@@ -221,8 +221,10 @@ describe("every pop-up title is sentence case", () => {
     // 248 (fix queue Q5-156, FTU-1667, 12-3): -1, the admin rail's own "Log out?" is the shared LogOutConfirmDialog now.
     // 250 (fast train 12-3): the train already read 251 before Q5-156 (two titles landed without a count bump), so
     // 251 - 1 = 250.
-    // 251 (fix queue 12-3 Q4-09, FTU-0593): +1 "Save before you preview?" (ProfileEditForm, Preview with unsaved edits).
-    expect(all.length).toBe(251);
+    // 250 (fix queue 12-3 Q4-09, FTU-0593): +1 "Save before you preview?" (ProfileEditForm, Preview with unsaved edits).
+    // Measured 12-5 on the rebased branch: with train/ftux-1203's own ProfileEditForm the parser reads 249 (the train
+    // said 250 and was red), so 249 + 1 = 250.
+    expect(all.length).toBe(250);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

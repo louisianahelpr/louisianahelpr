@@ -9,7 +9,6 @@ import { toast } from "sonner";
 import { useReferralData } from "@/hooks/useReferralData";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { queryKeys } from "@/lib/queryKeys";
-import { ReferralExtras } from "@/components/profile/ReferralExtras";
 import { EnterReferralCodeCard } from "@/components/referral/EnterReferralCodeCard";
 import { getPublicSiteUrl } from "@/lib/authRedirects";
 import { requireBiometric } from "@/lib/biometricGate";
@@ -356,15 +355,16 @@ const ReferralSection = ({ userId }: { userId: string }) => {
         </div>
       )}
 
-      {/* Tier ladder — a tactile sense of "next milestone, how far to go".
-          Self-contained so we don't churn the parent on credit refreshes. */}
-      <ReferralExtras
-        referralCount={referralCount}
-        earnedFromReferrals={earnings.fromReferring}
-      />
-
+      {/* V-385 (fix queue 12-3 Q4-09): the "Referral rewards" card (ReferralExtras) is gone. It said the $5 rule a
+          third time and the same $0 twice more ("$0 from referrals", "$0 of $25 earned") under the tiles that already
+          show Earned and To cash out; the $25 ceiling is in the headline above the code. Credit that is not from
+          referring someone is still listed in the breakdown card (VN-45). */}
       {/* How it works */}
       <div className="rounded-[20px] liquid-glass p-card">
+        {/* V-385: the steps say what they are. h2: the page h1 is the tab title (ProfileTabHeader). */}
+        <h2 data-referral-how="" className="font-sans font-bold leading-tight text-ds-16 text-foreground mb-3">
+          {wordInLang("ref.howItWorks", "How it works")}
+        </h2>
         <div className="space-y-3">
           {[
             wordInLang("ref.step1", "Share your code with friends"),

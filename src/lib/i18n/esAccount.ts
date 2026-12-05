@@ -412,4 +412,6 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "pef.trustCredsChecking": "En revisión",
   "pef.trustCredsAdd": "Agregar",
   "pef.trustCredsAddAria": "Agregar una licencia o un seguro",
+  // Fix queue 12-3 Q4-09 V-385: the heading over the Referrals steps.
+  "ref.howItWorks": "Cómo funciona",
 };

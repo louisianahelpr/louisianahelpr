@@ -575,8 +575,10 @@ BEGIN
       FROM public.jobs j WHERE j.id = r.job_id FOR SHARE;
     -- JOB-240: "the job stays at its original time" is only true of a job still booked with the person who asked.
     -- A cancelled or reposted job, or an asker who is no longer on it, already got the notice that says so.
+    -- A request lapses at the job's start (expires_at = starts_at), and auto_start_due_jobs (:00/:15/:30/:45) has
+    -- usually moved a booked job to in_progress before this sweep (:06/:16/...) sees it, so in_progress still counts.
     CONTINUE WHEN NOT (
-      v_status = 'accepted' OR (v_crew AND v_status = 'open')
+      v_status IN ('accepted', 'in_progress') OR (v_crew AND v_status IN ('open', 'in_progress'))
     );
     CONTINUE WHEN NOT (
       r.requested_by = v_customer OR r.requested_by = v_helper

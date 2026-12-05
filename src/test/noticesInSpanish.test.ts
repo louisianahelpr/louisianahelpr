@@ -127,8 +127,12 @@ describe("F260q: server-written notices in Spanish", () => {
     expect(es('Open "Rake leaves" and tap Confirm by Fri 7:00 AM, or the job is reposted to other Helprs.'))
       .toBe('Abra "Rake leaves" y toque Confirmar antes del vie a las 7:00 AM, o el trabajo se vuelve a ofrecer a otros Helprs.');
     expect(es("Job reposted")).toBe("Trabajo ofrecido de nuevo");
+    // JOB-612 (review): the body that ships (20261205180016) ends "This isn't a strike."; the old "No strike." shape
+    // was dead and its Spanish ("Sin falta" = "without fail") said the opposite, so it is gone.
+    expect(es('You didn\'t confirm "Rake leaves" by Fri 7:00 AM, so it was reposted to other Helprs. Don\'t go. This isn\'t a strike.'))
+      .toBe('No confirmó "Rake leaves" antes del vie a las 7:00 AM, así que se volvió a ofrecer a otros Helprs. No vaya. Esto no cuenta como una falta.');
     expect(es('You didn\'t confirm "Rake leaves" by Fri 7:00 AM, so it was reposted to other Helprs. Don\'t go. No strike.'))
-      .toBe('No confirmó "Rake leaves" antes del vie a las 7:00 AM, así que se volvió a ofrecer a otros Helprs. No vaya. Sin falta.');
+      .not.toMatch(/Sin falta/);
     // JOB-239: the poster's bell row at the repost, named and with the Your Helpr fallback.
     expect(es("Your Helpr didn't confirm")).toBe("Su Helpr no confirmó");
     expect(es('Lexi didn\'t confirm "Rake leaves", so we reposted it to other Helprs. Your payment stays held for whoever you hire next. If nobody is hired before the start, it comes back to you.'))

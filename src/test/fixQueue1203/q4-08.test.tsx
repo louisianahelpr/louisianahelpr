@@ -257,7 +257,9 @@ describe("Q4-08", () => {
     const withTrigger = files.filter((f) => /CREATE TRIGGER trg_jobs_close_pending_schedule_changes/.test(blankSqlComments(readFileSync(join(MIG, f), "utf8"))));
     expect(withTrigger.length).toBeGreaterThan(0);
     expect(fn("close_pending_schedule_changes_on_job_change")).toMatch(/SET status = 'expired', decided_at = now\(\)\s+WHERE job_id = NEW\.id AND status = 'pending'/);
-    expect(fn("expire_unanswered_schedule_changes")).toMatch(/CONTINUE WHEN NOT \(\s+v_status = 'accepted'/);
+    // JOB-240 (review): the request lapses at the start, by when auto_start_due_jobs has usually moved the booked job to
+    // in_progress, so in_progress still counts as booked (PGlite: confirmRemindersSayTheDeadline, auto-started case).
+    expect(fn("expire_unanswered_schedule_changes")).toMatch(/CONTINUE WHEN NOT \(\s+v_status IN \('accepted', 'in_progress'\) OR \(v_crew AND v_status IN \('open', 'in_progress'\)\)\s+\);/);
   });
 
   it("JOB-240 (3): lapsed date/time requests close every 10 minutes on their own cron job, not only in the hourly edge run", () => {

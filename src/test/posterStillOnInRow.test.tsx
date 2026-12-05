@@ -130,12 +130,17 @@ describe("Posts, booked job: I'm still on is the row's primary beside More", () 
     expect(screen.queryByText(/turns on once/)).toBeNull();
   });
 
-  it("more than a day out: no greyed I'm still on; the line says when confirming opens", () => {
+  // JOB-615: the row no longer carries its own "confirm the day before. Opens ..." note; the card's CountdownRows
+  // clock row already says when confirming opens, so that line was the 3rd or 4th copy of the rule.
+  it("more than a day out: no greyed I'm still on, no before-window note; Message Lexi is the primary", () => {
     const far = jobClock(72);
     wrap(<ScheduledStep {...ctx(makeJob({ date_needed: far.date, start_time: far.time, helper_dayof_confirmed_at: null }))} />);
     expect(screen.queryByRole("button", { name: /Confirm it's still on/ })).toBeNull();
-    expect(row().contains(screen.getByRole("button", { name: /^Message /i }))).toBe(true);
-    expect(screen.getByText(/confirm the day before\. Opens /)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /I'm still on/i })).toBeNull();
+    const msg = screen.getByRole("button", { name: /^Message Lexi/i });
+    expect(row().contains(msg)).toBe(true);
+    expect(screen.queryByText(/confirm the day before\. Opens /i)).toBeNull();
+    expect(screen.queryByText(/Confirm opens /i)).toBeNull();
   });
 });
 

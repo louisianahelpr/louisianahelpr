@@ -180,6 +180,19 @@ async function measure(db) {
   await db.query(`insert into public.job_schedule_change_requests (job_id, requested_by, responder_id, expires_at) values ($1, $2, $3, now() - interval '1 minute')`, [booked, P, A]);
   await db.query(`select public.expire_unanswered_schedule_changes()`);
   m.bookedNotice = (await rows(db, P, booked)).filter((r) => r.title === "Your new time wasn't answered");
+  // JOB-240 (review): the request lapses at the start, and auto_start_due_jobs (:00/:15/...) has usually moved the
+  // booked job to in_progress before the sweep (:06/:16/...) runs. The asker must still hear it stayed put.
+  const started = await job(db, "3 days", { title: "Started", extra: `update public.jobs set status = 'in_progress' where id = '$ID'` });
+  await db.query(`insert into public.job_schedule_change_requests (job_id, requested_by, responder_id, expires_at) values ($1, $2, $3, now() - interval '1 minute')`, [started, P, A]);
+  await db.query(`select public.expire_unanswered_schedule_changes()`);
+  m.startedNotice = (await rows(db, P, started)).filter((r) => r.title === "Your new time wasn't answered");
+  // A reposted job (open again, no Helpr): the Helpr who asked already got "Job reposted"; no second notice.
+  const reposted = await job(db, "3 days", { title: "Reposted" });
+  await db.query(`insert into public.job_schedule_change_requests (job_id, requested_by, responder_id, expires_at) values ($1, $2, $3, now() + interval '3 days')`, [reposted, A, P]);
+  await db.query(`update public.jobs set status = 'open', helper_id = null where id = $1`, [reposted]);
+  await db.query(`update public.job_schedule_change_requests set status = 'pending', expires_at = now() - interval '1 minute' where job_id = $1`, [reposted]);
+  await db.query(`select public.expire_unanswered_schedule_changes()`);
+  m.repostedNotice = (await rows(db, A, reposted)).filter((r) => r.title === "Your new time wasn't answered");
 
   // JOB-612 (3) + JOB-614: the nudge, each way.
   await reset(db);
@@ -257,6 +270,8 @@ check("A JOB-612 (5) 'Job reposted' names the time and says it isn't a strike (Q
 check("A JOB-240 cancelling the job closes its pending date request", after.pendingAfterCancel === "expired");
 check("A JOB-240 no 'stays at its original time' notice on a cancelled job", after.staleNotice.length === 0, JSON.stringify(after.staleNotice));
 check("A JOB-240 a job still booked still tells the asker", after.bookedNotice.length === 1);
+check("A JOB-240 (review) an auto-started (in_progress) job whose request lapsed still tells the asker", after.startedNotice.length === 1, JSON.stringify(after.startedNotice));
+check("A JOB-240 no 'stays at its original time' notice on a reposted job", after.repostedNotice.length === 0, JSON.stringify(after.repostedNotice));
 check("A JOB-612 (3) the nudge to the Helpr names the deadline", after.nudgeHelpr.length === 1 && /Confirm by \w{3} \d{1,2}:\d{2} [AP]M, or the job is reposted/.test(after.nudgeHelpr[0].message), JSON.stringify(after.nudgeHelpr));
 check("A JOB-614 the nudge to the poster says the next step", after.nudgePoster.length === 1 && /Next: tap Confirm so Lexi knows to come\.$/.test(after.nudgePoster[0].message), JSON.stringify(after.nudgePoster));
 check("A Q4-08 review: a job with no date still gets the nudge, with the rule in words",

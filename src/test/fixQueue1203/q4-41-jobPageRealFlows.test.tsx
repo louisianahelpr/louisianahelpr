@@ -9,12 +9,12 @@
  * JOB-475 (render proof): the poster's job page draws the Posted card's own controls
  * (usePosterPageFlows' panel) and portals their actions into More options. The card's "Ask for a refund" reads the
  * refund_requests switch from RefundsSwitchProvider's context, so the panel must sit inside that provider on the page
- * too, or the chip never shows there. This renders the real JobPage with the real usePosterPageFlows, PostedJobActions
+ * too (usePosterPageFlows wraps its panel in it), or the chip never shows there. This renders the real JobPage with the real usePosterPageFlows, PostedJobActions
  * and InProgressStep (only the reads are stubbed): switch on, an in_progress escrow job, and "Ask for a refund" is on
  * the page's action row (the card's only action, so beside Message rather than inside More options); switch off, it
  * is not.
  *
- * @mutate src/pages/jobs/jobPage/JobPage.tsx |             {isPoster && <RefundsSwitchProvider>{posterActions.panel}</RefundsSwitchProvider>} |             {isPoster && posterActions.panel}
+ * @mutate src/pages/jobs/jobPage/usePosterPageFlows.tsx | import { RefundsSwitchProvider } from "@/components/refund/RefundsSwitch"; | import { Fragment as RefundsSwitchProvider } from "react";
  * @mutate src/pages/jobs/jobPage/NoApplicantsYet.tsx |     onBoost && { key: "boost", title: t("jobPage.boost"), detail: t("jobPage.boostWhy"), go: onBoost }, |     false,
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | onBoost={posterFlows.canBoost && !jobIsUnfundedDraft(job) ? posterFlows.boost : null} | onBoost={posterFlows.boost}
  */

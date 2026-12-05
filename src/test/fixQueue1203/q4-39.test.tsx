@@ -310,6 +310,21 @@ describe("Q4-39: Holiday Hub", () => {
     expect(HOLIDAY_WORDS.undatedNote).toMatch(/^We don't have 2026 dates for these yet\./);
     expect(HOLIDAY_WORDS.checkFirst).not.toContain("Dates TBA");
   });
+
+  it("V-556: the named cards with no link now carry the organizer page checked on Dec 5", () => {
+    const url = (id: string) => HOLIDAY_EVENTS.find((i) => i.id === id)?.url;
+    expect(url("E003")).toBe("https://www.shopacadianamall.com/event/santa-photos-at-acadiana-mall");
+    expect(url("E132")).toMatch(/^https:\/\/www\.shrevearts\.org\/events-2-1\/2026\/11\/21\/happy-holidays-wrap-it-up/);
+    expect(url("E167")).toBe("https://www.nsula.edu/press-room/campus-events-and-activities-for-nov-29-dec-5/");
+    // E012 (A Cajun Night Before Christmas) has no organizer page we could find; it and the other dated cards
+    // with no link are tracked in docs/OPEN.md under V-556 until each has a checked link.
+    const open = readFileSync(resolve(__dirname, "../../..", "docs/OPEN.md"), "utf8");
+    const item = open.slice(open.indexOf("**V-556 "));
+    expect(item.startsWith("**V-556 ")).toBe(true);
+    const missing = [...HOLIDAY_EVENTS, ...HOLIDAY_LIGHTS].filter((i) => i.start && !i.url).map((i) => i.id);
+    expect(missing).toContain("E012");
+    for (const id of missing) expect(item.split("done-when:")[0], id).toContain(id);
+  });
 });
 
 describe("Q4-39: gift guides, open on Dec 5", () => {

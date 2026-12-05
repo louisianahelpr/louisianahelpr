@@ -365,7 +365,7 @@ const DashboardGuest = () => {
           // GUEST_FEED_RESERVE_CLASS for the measured reason.
           className={`${FEED_GRID_CLASS} ${feedBottomClass} ${GUEST_FEED_RESERVE_CLASS}`}
         >
-          <span className="sr-only">{wordInLang("pub.loadingJobs", "Loading jobs…")}</span>
+          <span className="sr-only">Loading jobs…</span>
           {/* Six, GuestBrowseSkeleton's count: the chunk-load frame's picture. */}
           {Array.from({ length: 6 }).map((_, i) => (
             <JobCardSkeleton key={i} />

@@ -289,7 +289,7 @@ export function DeclutterGuestSeller({ itemId, free = false }: { itemId: string;
       </span>
       <span className="min-w-0 flex-1">
         {/* F049 (UI audit 11-09): a giveaway is given, not sold. */}
-        <span className="block text-xs text-muted-foreground">{free ? wordInLang("pub.seller.givenBy", "Given by") : wordInLang("pub.seller.soldBy", "Sold by")}</span>
+        <span className="block text-xs text-muted-foreground">{free ? "Given by" : "Sold by"}</span>
         <span className="block truncate font-semibold">{c.name}</span>
         {c.avg !== null && c.count > 0 && (
           <span data-guest-seller-rating="" className="flex items-center gap-1 text-xs text-foreground">
@@ -297,7 +297,7 @@ export function DeclutterGuestSeller({ itemId, free = false }: { itemId: string;
             <span className="font-semibold">{c.avg.toFixed(1)}</span>
             <span className="text-muted-foreground">
               <span className="sr-only"> stars from </span>
-              <span aria-hidden>·</span> {c.count === 1 ? wordInLang("pub.seller.review1", "1 review") : wordInLang("pub.seller.reviewN", `${c.count} reviews`, { n: c.count })}
+              <span aria-hidden>·</span> {c.count} review{c.count === 1 ? "" : "s"}
             </span>
           </span>
         )}

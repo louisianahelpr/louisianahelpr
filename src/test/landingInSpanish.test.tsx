@@ -83,7 +83,7 @@ describe("F260q: the landing under the hero speaks the visitor's language", () =
     expect(text).toContain(esLanding["landing.step3Title"]);
     expect(text).toMatch(/Si no ha respondido en \d+ horas/);
     // Shops and Homes, still on the way, are named in Spanish.
-    expect(text).toContain("Tiendas (de artesanos de Luisiana) y Casas (alquileres de dueños locales) llegan pronto.");
+    expect(text).toContain("Tiendas y Casas llegan pronto.");
   });
 });
 

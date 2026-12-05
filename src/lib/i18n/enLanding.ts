@@ -7,7 +7,7 @@
 import { addEnglish } from "./enRegistry";
 
 export const enLanding = {
-  "landing.sectionsHeading": "What you can do on Helpr today",
+  "landing.sectionsHeading": "Hire, work, buy and sell. One account.",
   "landing.idOnce": "Verify your ID once and it counts everywhere on Helpr.",
   "landing.sectionsLabel": "Sections",
   "landing.name.jobs": "Jobs",
@@ -61,9 +61,9 @@ export const enLanding = {
   // The browse block under the hero (LandingBrowseShell.tsx, LiveJobsSection.tsx, LandingProof.tsx), looked up by
   // the English those files draw.
   "landing.shell.jobsTitle": "Open jobs in Louisiana",
-  "landing.shell.jobsLine": "Jobs your neighbors posted. Apply, get picked, and get paid when it’s done.",
-  "landing.shell.jobsLineId": "Photo ID checked before anyone hires or heads out. Helprs get paid when it’s done.",
-  "landing.shell.declutterTitle": "Finds on Declutter",
+  "landing.shell.jobsLine": "You pick who helps. Paid only when it’s done.",
+  "landing.shell.jobsLineId": "Photo ID checked before anyone hires or heads out. Paid only when it’s done.",
+  "landing.shell.declutterTitle": "Popular on Declutter",
   "landing.shell.declutterLine": "Pick it up, meet up, or have a Helpr deliver it.",
   "landing.shell.noJobsTitle": "New on Declutter near you",
   "landing.shell.noJobsLine": "Every job is taken right now. Here’s what neighbors are selling.",
@@ -81,8 +81,6 @@ export const enLanding = {
   "landing.giftGuides.title": "Holiday gift guides",
   "landing.giftGuides.body": "Gift ideas for her, for him and for the kids.",
   "landing.giftGuides.cta": "See the gift guides",
-  "landing.nameLong.shops": "Shops (from Louisiana makers)",
-  "landing.nameLong.homes": "Homes (rentals from local owners)",
 } as const;
 
 addEnglish(enLanding);

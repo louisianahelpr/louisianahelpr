@@ -104,7 +104,7 @@ const HeroSection = () => {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={searchLabel}
-                  className="w-full min-w-0 h-full self-stretch bg-transparent outline-none text-ds-16 lg:text-ds-17 placeholder:text-[color:var(--lp-muted)]"
+                  className="w-full min-w-0 h-full self-stretch bg-transparent outline-none text-ds-16 lg:text-ds-17 placeholder:text-[color:var(--lp-muted)] placeholder:opacity-70"
                   style={{ color: "var(--lp-ink)" }}
                 />
               </label>

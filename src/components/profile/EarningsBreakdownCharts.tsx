@@ -27,6 +27,8 @@ import type { ReadableJobRow } from "@/lib/jobColumns";
 import { isEarnedJob } from "@/components/profile/earningsTab/earningsTabHelpers";
 import { CHART_TICK_PX, CHART_TOOLTIP_PX } from "@/lib/chartText";
 import { salesEarnedIn, type SalePayout } from "@/lib/declutter/salePayouts";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
 
 // jobs.offered_to_helper_id is not client-selectable (20260915045110).
 type Job = ReadableJobRow;
@@ -46,8 +48,9 @@ interface EarningsBreakdownChartsProps {
   salePayouts?: SalePayout[];
 }
 
-/** FTU-0673: the one bucket every paid Declutter sale goes in. */
+/** FTU-0673: the one bucket every paid Declutter sale goes in. The key stays fixed; only the shown name is translated. */
 const SALES_BUCKET = "Declutter sales";
+const bucketLabel = (name: string): string => (name === SALES_BUCKET ? wordInLang("mny.ins.sales", SALES_BUCKET) : name);
 
 /** A design token resolved to a colour string. Recharts writes `stroke` as an
  *  SVG presentation ATTRIBUTE, where `var()` does not resolve, so the token is
@@ -74,6 +77,8 @@ const completionTime = (job: Job): number => {
 };
 
 export function EarningsBreakdownCharts({ earningsJobs, feeFallbackPercent, firstPayoutFee, ledger, salePayouts = [] }: EarningsBreakdownChartsProps) {
+  // Re-renders (and re-names the sales bucket) when the reader switches language.
+  const { lang } = useLanguage();
   // Same definition as the Earned card these charts sit under — `isEarnedJob`,
   // not `status === "completed"`. Two money figures on one screen totalling
   // different sets of jobs is the defect this screen keeps producing; a
@@ -110,7 +115,7 @@ export function EarningsBreakdownCharts({ earningsJobs, feeFallbackPercent, firs
     const salesTotal = sales.reduce((sum, x) => sum + x.dollars, 0);
     if (salesTotal > 0) totals.set(SALES_BUCKET, (totals.get(SALES_BUCKET) ?? 0) + salesTotal);
     const sorted = Array.from(totals.entries())
-      .map(([name, value]) => ({ name, value: Math.round(value * 100) / 100 }))
+      .map(([name, value]) => ({ name: bucketLabel(name), value: Math.round(value * 100) / 100 }))
       .filter((d) => d.value > 0)
       .sort((a, b) => b.value - a.value);
     const shown = sorted.length > 6 ? sorted.slice(0, 5) : sorted;
@@ -119,7 +124,7 @@ export function EarningsBreakdownCharts({ earningsJobs, feeFallbackPercent, firs
       pieData: restValue > 0 ? [...shown, { name: "Everything else", value: Math.round(restValue * 100) / 100 }] : shown,
       categoriesTotal: sorted.reduce((s, d) => s + d.value, 0),
     };
-  }, [completed, byJob, sales]);
+  }, [completed, byJob, sales, lang]);
 
   // ── YTD vs prior YTD — cumulative dollars by month index ────────
   // 12-element arrays; entry [i] is the cumulative running total

@@ -67,6 +67,13 @@ vi.mock("@/hooks/useAuthReady", () => ({
   useAuthReady: () => ({ user: { id: "helper-1" }, ready: true, session: null }),
 }));
 
+// FTU-0671: open payout failures drive the Stripe button's words. Empty unless a case sets one.
+let openFailures: { id: string }[] = [];
+vi.mock("@/components/money/payoutProblems", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/components/money/payoutProblems")>()),
+  useOpenPayoutFailures: () => ({ data: openFailures }),
+}));
+
 const openExternalUrlMock = vi.fn();
 vi.mock("@/lib/openExternalUrl", () => ({
   openExternalUrl: (...args: unknown[]) => openExternalUrlMock(...args),
@@ -234,6 +241,18 @@ describe("PayoutSetupForm — the gate on the Stripe dashboard login link", () =
     fireEvent.click(await screen.findByRole("button", { name: /Manage payouts on Stripe/ }));
     await waitFor(() => expect(writeCalls("dashboard")).toHaveLength(1));
     await waitFor(() => expect(openExternalUrlMock).toHaveBeenCalledTimes(1));
+  });
+
+  it("FTU-0671: with an open payout failure the button reads Fix your bank on Stripe and still opens the dashboard", async () => {
+    openFailures = [{ id: "f1" }];
+    try {
+      renderForm();
+      fireEvent.click(await screen.findByRole("button", { name: /Fix your bank on Stripe/ }));
+      expect(screen.queryByRole("button", { name: /Manage payouts on Stripe/ })).toBeNull();
+      await waitFor(() => expect(writeCalls("dashboard")).toHaveLength(1));
+    } finally {
+      openFailures = [];
+    }
   });
 
   it("a refused prompt issues NO Express login link", async () => {

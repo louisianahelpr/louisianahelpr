@@ -372,13 +372,13 @@ describe("Q4-41: You, profile, settings", () => {
     fireEvent.change(screen.getByLabelText(/\*/), { target: { value: "My payout is late" } });
     fireEvent.submit(document.querySelector("form")!);
     expect(await screen.findByText("Message sent")).toBeTruthy();
-    expect(screen.getByText(/We'll reply in your Inbox here \(from Louisiana Helpr Team\) and by email/)).toBeTruthy();
+    expect(screen.getByText(/answer in Messages \(Louisiana Helpr Team\) and by email/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Back to You" }));
     expect(back).toHaveBeenCalledTimes(1);
     // ProfileTabHeader's own back button sits above the card.
     expect(screen.getAllByRole("button").length).toBeGreaterThan(2);
-    expect(enAccount["acct.help.sentWhere"]).not.toMatch(AI_TELLS);
-    expect(esAccount["acct.help.sentWhere"]).toBeTruthy();
+    expect(enAccount["acct.help.backToYou"]).not.toMatch(AI_TELLS);
+    expect(esAccount["acct.help.backToYou"]).toBeTruthy();
   });
 
   it("FTU-1416: 'Report someone' says call 911 first and links to blocking", () => {

@@ -248,7 +248,7 @@ function ProblemItem({ row }: { row: ProblemRow }) {
           declutter_problems.admin_note only: no decision notice carries it and declutter_order_problem leaves it out (kept
           internal on purpose, guarded by declutterProblemDecisionNotices.test.ts and declutterOrderProblemDecision.test.ts).
           So the label says it isn't sent to them. It was a bare <input> that preflight drew with no border; now the shared Textarea. */}
-      <label htmlFor={id("note")} className="block text-xs font-medium">Note for our records (it isn't sent to the buyer or seller)</label>
+      <label htmlFor={id("note")} className="block text-xs font-medium">Note for our records. We don't send it to the buyer or seller, but it's in their data download if they ask for one.</label>
       <Textarea id={id("note")} data-admin-note="" rows={3} maxLength={1000} className="min-h-[72px]"
         value={note} onChange={(e) => setNote(e.target.value)} />
       <div data-admin-decide="" className="flex flex-wrap gap-2">

@@ -15,7 +15,7 @@
  * @mutate src/components/declutter/problemReasons.ts | ["damaged", "It's damaged"], ["safety", "I felt unsafe"], ["other", "Something else"]],\n  },\n  seller | ["damaged", "It's damaged"], ["other", "Something else"]],\n  },\n  seller
  * @mutate src/components/declutter/ItemPickupBlock.tsx |   const noWays = ticked !== null && ticked.length === 0 && free; |   const noWays = ticked !== null && ticked.length === 0;
  * @mutate src/components/declutter/DeclutterItemView.tsx |       {!isSeller && (\n        <div id="declutter-more-from-seller" |       {!isSeller && afterPaint && (\n        <div id="declutter-more-from-seller"
- * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | Note for our records (it isn't sent to the buyer or seller) | Note (both sides see it)
+ * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | but it's in their data download if they ask for one. | and it stays with us.
  */
 import { describe, expect, it, vi } from "vitest";
 import { resolve } from "node:path";
@@ -176,10 +176,22 @@ describe("Q1-16: Declutter item page", () => {
     expect(await screen.findByText("The seller hasn't said how buyers can get it yet.")).toBeInTheDocument();
   });
 
-  it("DEC-229: the admin's decision note says it isn't sent to either side (true), and is a real (bordered) field", () => {
+  it("DEC-229: the admin's decision note says what really happens to it (not sent, but in both sides' data download), and is a real (bordered) field", () => {
     const card = readFileSync(resolve(__dirname, "../../components/admin/settings/DeclutterProblemsCard.tsx"), "utf8");
     expect(card).not.toContain("both sides see it");
-    expect(card).toMatch(/<label htmlFor=\{id\("note"\)\}[^>]*>Note for our records \(it isn't sent to the buyer or seller\)<\/label>\s*<Textarea id=\{id\("note"\)\}/);
+    expect(card).not.toContain("it isn't sent to the buyer or seller)");
+    expect(card).toMatch(/<label htmlFor=\{id\("note"\)\}[^>]*>Note for our records\. We don't send it to the buyer or seller, but it's in their data download if they ask for one\.<\/label>\s*<Textarea id=\{id\("note"\)\}/);
+    // The label's "in their data download" is true only while the newest export_my_data keeps admin_note
+    // in both declutter_problems copies. If a later migration strips it (like category_suggestions does),
+    // this fails and the label must change with it.
+    const exp = fnBody("export_my_data");
+    const reported = exp.match(/'declutter_problems', \(SELECT coalesce\(jsonb_agg\((.*?)\), '\[\]'::jsonb\)/)?.[1];
+    const aboutMe = exp.match(/'declutter_problems_about_me', \(SELECT coalesce\(jsonb_agg\((.*?)\), '\[\]'::jsonb\)/)?.[1];
+    expect(reported).toMatch(/^to_jsonb\(t\) - 'decided_by'$/);
+    expect(aboutMe).toMatch(/^to_jsonb\(t\) - 'decided_by' - 'reporter_id' - 'photo_paths'$/);
+    expect(reported).not.toContain("admin_note");
+    expect(aboutMe).not.toContain("admin_note");
+    expect(exp).toMatch(/'category_suggestions', \(SELECT coalesce\(jsonb_agg\(to_jsonb\(t\) - 'reviewed_by' - 'admin_note'\)/);
     // The note stays internal: no decide function puts it in a member notice, and the member read never returns it.
     expect(fnBody("declutter_order_problem")).not.toContain("admin_note");
   });

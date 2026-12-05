@@ -440,7 +440,7 @@ describe("BrowseMap busy-area key (NIGHT-JOBSMA5-4)", () => {
     const calls = map.addAnnotations.mock.calls;
     const pins = calls[calls.length - 1]?.[0] as Array<{ coordinate: unknown; options?: { data?: unknown } }>;
     const cluster = map.annotationForCluster!({ coordinate: pins[0].coordinate, memberAnnotations: pins.map((a) => ({ coordinate: a.coordinate, data: a.options?.data })) });
-    // 2 jobs: a 36 px bubble plus its 10 px tail, so the tail tip lands on the point.
+    // A cluster of two jobs: a 36 px bubble plus its 10 px tail, so the tail tip lands on the point.
     expect(cluster.options?.anchorOffset?.y).toBe(-28);
     const bubble = cluster.factory();
     act(() => { map.element.appendChild(bubble); });

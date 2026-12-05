@@ -53,10 +53,27 @@ export function payoutWait(category: string | null | undefined, since: string | 
   return ` · ${WAIT_WORDS[category] ?? `Waiting: ${category.replace(/_/g, " ")}`}${when}`;
 }
 
-/** SHO-464: "Cajun Sweets (shop)" or "Tom Hebert (buyer)"; a member with no name left reads "A deleted member". */
+/**
+ * SHO-464: "Cajun Sweets (shop)" or "Tom Hebert (buyer)". shop_strikes.user_id cascades on account delete
+ * (20261018164444), so a strike with no name is a live member who never filled in their name, not a deleted one.
+ */
 export function strikeWho(s: { offender_side: "buyer" | "shop"; member_name?: string | null; shop_name?: string | null }): string {
   const name = s.offender_side === "shop" ? s.shop_name || s.member_name : s.member_name;
-  return `${name?.trim() || "A deleted member"} (${s.offender_side === "shop" ? "shop" : "buyer"})`;
+  return `${name?.trim() || "A member with no name"} (${s.offender_side === "shop" ? "shop" : "buyer"})`;
+}
+
+/** SHO-464: the keys shop payouts are held for review under (review_reason is "key: detail"), in words. */
+const REVIEW_WORDS: Record<string, string> = {
+  refunded_by_hand: "Refunded by hand in Stripe",
+  gave_up: "Stopped after 12 failed tries",
+  two_charges: "The order was paid twice",
+};
+
+/** "Refunded by hand in Stripe (re_abc)" for "refunded_by_hand: re_abc"; a reason with no known key shows as written. */
+export function reviewWhy(reason: string): string {
+  const m = /^([a-z_]+):\s*([\s\S]*)$/.exec(reason.trim());
+  if (m && REVIEW_WORDS[m[1]]) return m[2] ? `${REVIEW_WORDS[m[1]]} (${m[2]})` : REVIEW_WORDS[m[1]];
+  return REVIEW_WORDS[reason.trim()] ?? reason;
 }
 
 /** "Fri, Dec 5" for a ready_date ("2026-12-05"), read as a calendar day. */

@@ -371,3 +371,42 @@ export function startEnRouteWatch({ onPosition, onMode }: EnRouteWatchOptions): 
     },
   };
 }
+
+/**
+ * JOB-256 (12-03): call `onReturn` each time the Helpr comes back to the app. Used while Location is denied, so a
+ * Helpr who turns it on in the phone's settings and comes back gets the location watch started again without having
+ * to find "Try again". iOS never asks a second time once Location is denied, so the settings app is the only way out.
+ * Native: @capacitor/app's "resume". Web: the tab becoming visible again. Returns the stop function.
+ */
+export function whenAppReturns(onReturn: () => void): () => void {
+  let stopped = false;
+  if (isNativePlatform) {
+    let remove: (() => void) | null = null;
+    void (async () => {
+      try {
+        // Loaded alone, then called (dynamicImportThenDoesNoWork).
+        const { App } = await import("@capacitor/app");
+        const handle = await App.addListener("resume", () => {
+          if (!stopped) onReturn();
+        });
+        if (stopped) void handle.remove();
+        else remove = () => void handle.remove();
+      } catch (err) {
+        report(err, { severity: "warning", tags: { source: "enRouteLocation.whenAppReturns" } });
+      }
+    })();
+    return () => {
+      stopped = true;
+      remove?.();
+    };
+  }
+  if (typeof document === "undefined") return () => {};
+  const onVisible = () => {
+    if (!stopped && document.visibilityState === "visible") onReturn();
+  };
+  document.addEventListener("visibilitychange", onVisible);
+  return () => {
+    stopped = true;
+    document.removeEventListener("visibilitychange", onVisible);
+  };
+}

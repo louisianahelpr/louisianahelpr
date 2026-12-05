@@ -69,7 +69,8 @@ await db.exec(`
     ('${id(2)}', '${SELLER}', 'live', ARRAY['seller_delivery'],         false, now()),
     ('${id(3)}', '${BARE}',   'live', ARRAY['seller_delivery'],         false, now()),
     ('${id(4)}', '${BARE}',   'live', ARRAY['seller_delivery'],         true,  now()),
-    ('${id(5)}', '${BARE}',   'live', ARRAY['meetup','seller_delivery'], false, now());
+    ('${id(5)}', '${BARE}',   'live', ARRAY['meetup','seller_delivery'], false, now()),
+    ('${id(6)}', '${SELLER}', 'live', ARRAY['seller_delivery'],         true,  now());
   ${before.sql}
 `);
 console.log(`guard: ${guard.file}; before: ${before.file}`);
@@ -81,9 +82,10 @@ const def = async (m) => (await db.query(`SELECT handovers FROM public.declutter
 
 await db.exec(`SET test.uid = '${SELLER}'`);
 const n1 = (await db.query("SELECT public.declutter_stop_my_seller_delivery() AS n")).rows[0].n;
-check(n1 === 2, `[keep] it changes the caller's 2 live listings with I'll deliver (got ${n1})`);
+check(n1 === 3, `[keep] it changes the caller's 3 live listings with I'll deliver (got ${n1})`);
 check(await ways(1) === "porch", "[keep] porch + I'll deliver keeps porch only");
-check(await ways(2) === "porch", `[fix] only-I'll-deliver listing of a seller with a saved pickup place becomes porch pickup, never Helpr-only (got ${await ways(2)})`);
+check(await ways(2) === "pickup_home", `[fix] only-I'll-deliver listing with porch switched off, seller has a saved pickup place: pickup at home, not porch (checkout refuses it: porch_unavailable) and never Helpr-only (got ${await ways(2)})`);
+check(await ways(6) === "porch", `[fix] only-I'll-deliver listing with porch on, seller has a saved pickup place: porch pickup (got ${await ways(6)})`);
 check(await def(SELLER) === "porch", `[keep] that seller's saved default becomes porch (got ${await def(SELLER)})`);
 
 await db.exec(`SET test.uid = '${BARE}'`);

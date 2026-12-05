@@ -6,8 +6,10 @@
 -- can't check out at all (declutter_handover_refused allows 'delivery' only when every line is paid). The 'delivery'
 -- fallback was a lane's choice (20261031180550 header), not an owner decision.
 --
--- The fix: ONE fallback for both, the seller's own pickup way, never 'delivery': 'porch' when the listing has porch
--- pickup switched on (porch_ok) or the seller has a saved pickup place (declutter_porch_places), else 'pickup_home'.
+-- The fix: ONE fallback for both, the seller's own pickup way, never 'delivery'. A listing gets 'porch' only when
+-- its porch pickup is switched on (porch_ok, default true), else 'pickup_home': declutter_start_checkout refuses porch
+-- on any line with porch_ok = false (porch_unavailable), so a saved pickup place alone must not pick porch there.
+-- Porch with no saved place still checks out (the place check runs only when the seller has a place).
 -- For the saved default (no listing), 'porch' when the seller has a saved pickup place, else 'pickup_home'.
 -- Everything else is restated exactly from 20261031183416 (same signature, return, grants).
 --
@@ -39,7 +41,7 @@ BEGIN
   LOOP
     v_ways := array_remove(r.handovers, 'seller_delivery');
     IF cardinality(v_ways) < 1 THEN
-      v_ways := CASE WHEN COALESCE(r.porch_ok, false) OR v_has_place THEN ARRAY['porch'] ELSE ARRAY['pickup_home'] END::text[];
+      v_ways := CASE WHEN COALESCE(r.porch_ok, true) THEN ARRAY['porch'] ELSE ARRAY['pickup_home'] END::text[];
     END IF;
     PERFORM set_config('declutter.editing_listing', r.id::text, true);
     UPDATE public.declutter_items SET handovers = v_ways, updated_at = now() WHERE id = r.id AND seller_id = v_uid;

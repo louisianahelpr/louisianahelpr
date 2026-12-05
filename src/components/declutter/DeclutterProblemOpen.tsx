@@ -70,10 +70,11 @@ export function ProblemOpenNote({ problem, side, answered = false, delivery = fa
   const PROBLEM_NEXT = t("dpr.next");
   // FTU-0820 (audit 12-03): when we usually decide (decide_by, 48 h after it opened, display only), so both sides know
   // how long the money waits and by when to add their side. Once that time has passed it says so instead of a date.
-  // A no-show report nobody has answered runs on the 24-hour answer rule (dpr.noShow.*, and the buyer gets it all back
-  // if no answer comes), not the 2-day one, so the 2-day line waits until it is answered.
+  // A buyer's no-show report nobody has answered runs on the 24-hour answer rule (dpr.noShow.*, and the buyer gets it
+  // all back if no answer comes), not the 2-day one, so the 2-day line waits until it is answered. A Helpr's "the seller
+  // wasn't there" report has no answer rule (an admin decides it), so it keeps the line.
   const decideAt = problem.decide_by ? Date.parse(problem.decide_by) : NaN;
-  const noShowWaiting = problem.reason === "no_show" && !answered;
+  const noShowWaiting = noShowByBuyer && !answered;
   const decideLine = !Number.isFinite(decideAt) || noShowWaiting ? null
     : decideAt < Date.now() ? t("dpr.decideLate")
     // FTU-0820 review: "Add your side before then" only while this side still owes it; the date in the reader's language.

@@ -5,11 +5,12 @@
  * @mutate src/components/declutter/DeliverOpenTaskRow.tsx | <HiredPayoutSetupDialog open kind="delivery" onOpenChange | <HiredPayoutSetupDialog open onOpenChange
  * @mutate src/components/declutter/RouteSuggestions.tsx | <HiredPayoutSetupDialog open kind="delivery" onOpenChange | <HiredPayoutSetupDialog open onOpenChange
  * @mutate src/components/declutter/DeliveryOnlinePill.tsx |   if (q.has("checkout")) return true; |   if (q.has("checkoutX")) return true;
- * @mutate supabase/migrations/20261203190109_declutter_deliver_off_falls_back_to_pickup.sql |       v_ways := CASE WHEN COALESCE(r.porch_ok, false) OR v_has_place THEN ARRAY['porch'] ELSE ARRAY['pickup_home'] END::text[]; |       v_ways := ARRAY['delivery']::text[];
- * Behaviour: src/test/pglite/declutterDeliverOffFallsBackToPickup.pglite.mjs (3x; NEW_MIGRATION=skip turns its [fix] checks red, measured 2026-12-03).
+ * @mutate supabase/migrations/20261203190109_declutter_deliver_off_falls_back_to_pickup.sql |       v_ways := CASE WHEN COALESCE(r.porch_ok, true) THEN ARRAY['porch'] ELSE ARRAY['pickup_home'] END::text[]; |       v_ways := ARRAY['delivery']::text[];
+ * Behaviour: src/test/pglite/declutterDeliverOffFallsBackToPickup.pglite.mjs (3x; NEW_MIGRATION=skip turns its [fix] checks red, measured 2026-12-03; DEC-208 review case porch_ok=false + saved place measured red before the porch_ok-only fallback, 2026-12-05).
  * @mutate src/components/declutter/DeclutterProblemOpen.tsx |       {decideLine && <p className="text-muted-foreground" data-problem-decide-by="">{decideLine}</p>} |
  * @mutate src/lib/declutter/handover.ts | reporter_side, reason, buyer_wants, decide_by") | reporter_side, reason, buyer_wants")
- * @mutate src/components/declutter/DeclutterProblemOpen.tsx |   const noShowWaiting = problem.reason === "no_show" && !answered; |   const noShowWaiting = false;
+ * @mutate src/components/declutter/DeclutterProblemOpen.tsx |   const noShowWaiting = noShowByBuyer && !answered; |   const noShowWaiting = false;
+ * @mutate src/components/declutter/DeclutterProblemOpen.tsx |   const noShowWaiting = noShowByBuyer && !answered; |   const noShowWaiting = problem.reason === "no_show" && !answered;
  * Behaviour (FTU-0820): src/test/pglite/declutterProblemDecideByEveryProblem.pglite.mjs (3x; NEW_MIGRATION=skip turns its [fix] check red, measured 2026-12-03).
  * @mutate src/lib/declutter/decideBy.ts |   const locale = lang === "es" ? "es-US" : "en-US"; |   const locale = "en-US";
  * @mutate src/components/declutter/DeclutterProblemOpen.tsx | problem.reporter_side === side \|\| otherSideAdded ? "dpr.decideBy" | problem.reporter_side === side ? "dpr.decideBy"
@@ -338,6 +339,18 @@ describe("Q4-02 Declutter delivery", () => {
     // Once the seller answered, the 2-day line comes back for both sides.
     const answered = render(<ProblemOpenNote problem={noShow} side="seller" answered />);
     expect(answered.container.querySelector("[data-problem-decide-by]")!.textContent).toMatch(/^We usually decide within 2 days/);
+  });
+
+  it("FTU-0820 third review: a Helpr's no-show report (seller wasn't there) still shows when we decide to both sides", () => {
+    // declutter_delivery_on_task_event pickup_no_show inserts reporter_side 'helpr', reason 'no_show' and never sets the
+    // handover's no_show_reported_at, so no 24-hour answer rule runs: an admin decides it, and both sides see by when.
+    const soon = new Date(Date.now() + 24 * 3600_000).toISOString();
+    const helprNoShow = { id: "p3", order_id: "o3", reporter_side: "helpr" as const, reason: "no_show" as const, decide_by: soon };
+    const seller = render(<ProblemOpenNote problem={helprNoShow} side="seller" />);
+    expect(seller.container.querySelector("[data-problem-decide-by]")!.textContent).toMatch(/^We usually decide within 2 days, by .+ Add your side before then so we can read it\.$/);
+    cleanup();
+    const buyer = render(<ProblemOpenNote problem={helprNoShow} side="buyer" />);
+    expect(buyer.container.querySelector("[data-problem-decide-by]")!.textContent).toMatch(/^We usually decide within 2 days, by .+ Add your side before then so we can read it\.$/);
   });
 
   it("FTU-1164: the 'Your delivery fell through' notice names the delivery refund and the item refund, less the card cost", () => {

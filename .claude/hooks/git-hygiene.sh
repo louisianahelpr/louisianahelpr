@@ -81,7 +81,8 @@ fi
 #      morning routine) are never read, so git ignores them and they are
 #      deleted (owner, 2026-10-04);
 #   4. lead logs in ~/.lh-tools/logs older than 14 days are deleted, and
-#      screenshots in ~/.lh-shots untouched for a day (they are temporary).
+#      screenshot images in ~/.lh-shots untouched for a day (they are temporary;
+#      only image files, never the prompts, notes and queues kept there).
 (
   cd "$dir" || exit 0
   git fetch -q origin main 2>/dev/null
@@ -103,8 +104,11 @@ fi
   find "$HOME/.lh-tools/logs" -type f -mtime +14 -delete 2>/dev/null
   # Screenshots are temporary (owner, 2026-10-04: "I never review screenshots
   # ever"): the lead looks, records the review, sends the owner the few that
-  # matter in chat. Anything in ~/.lh-shots untouched for a day goes.
-  find "$HOME/.lh-shots" -type f -mtime +0 -delete 2>/dev/null
+  # matter in chat. Screenshot IMAGES in ~/.lh-shots untouched for a day go.
+  # Only images: ~/.lh-shots also holds browser-lane prompts, sign-in notes,
+  # decision logs and work queues that jobs read every day (2026-12-05 this line
+  # deleted all of them because it matched every file type).
+  find "$HOME/.lh-shots" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.gif' \) -mtime +0 -delete 2>/dev/null
   find "$HOME/.lh-shots" -mindepth 1 -type d -empty -delete 2>/dev/null
 ) >>"$HOME/.lh-hygiene/hygiene.log" 2>&1 </dev/null &
 # Weekly: nothing old piles up (owner, 2026-10-04: "never happen again, all this

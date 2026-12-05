@@ -13,7 +13,8 @@ import { AUTH_RATE_LIMIT_MESSAGE, authConnectionTrouble, isAuthNetworkFailure, r
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { NOINDEX_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { getSignupConfirmRedirect, isPhoneBrowser } from "@/lib/authRedirects";
-import { peekJobIntent, peekSignupRedirectItem, peekSignupResume, postAuthDestination } from "@/lib/jobIntent";
+import { peekJobIntent, peekSignupRedirectItem, postAuthDestination } from "@/lib/jobIntent";
+import { peekSignupResume } from "@/lib/signupResume";
 import { report } from "@/lib/errorLogger";
 import { PENDING_SIGNUP_EMAIL_SESSION_KEY, clearPendingSignup, forgetPendingAddress } from "@/lib/pendingSignup";
 import "@/lib/i18n/enVerify";

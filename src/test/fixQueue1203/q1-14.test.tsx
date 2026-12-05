@@ -21,7 +21,7 @@
  * @mutate src/components/job-card/useTipReturn.ts |     const mine = !!job && isJobPoster(job.customer_id, viewerId); |     const mine = !!job;
  * @mutate src/lib/tipActivityCache.ts | [jobId]: { ...meta, tipped: true, crewTips } | [jobId]: { ...meta, crewTips }
  * @mutate src/pages/post-job/checkoutCancelReturn.ts |     if (answer.paid === true) return "paid"; |
- * @mutate src/lib/jobIntent.ts |   if (safe === CONFIRM_LINK_RESUME_PATHS.post) return "post"; |
+ * @mutate src/lib/signupResume.ts |   if (safe === CONFIRM_LINK_RESUME_PATHS.post) return "post"; |
  * @mutate src/pages/post-job/useJobEntry.ts | if (name && namingOffer.current === offerId) setOfferToHelperName(name); | if (name) setOfferToHelperName(name);
  * @mutate supabase/functions/_shared/confirmLink.ts |     return url.pathname === CONFIRM_LINK_PATH ? asResume(url.searchParams.get("resume")) : null; |     return null;
  */
@@ -71,7 +71,8 @@ import { useTipReturn } from "@/components/job-card/useTipReturn";
 import { queryClient } from "@/lib/queryClient";
 import { queryKeys } from "@/lib/queryKeys";
 import { expireCancelledCheckout, readCheckoutCancelReturn } from "@/pages/post-job/checkoutCancelReturn";
-import { peekSignupResume, rememberSignupRedirect } from "@/lib/jobIntent";
+import { rememberSignupRedirect } from "@/lib/jobIntent";
+import { peekSignupResume } from "@/lib/signupResume";
 import { getSignupConfirmRedirect } from "@/lib/authRedirects";
 import { safeStorage } from "@/lib/safeStorage";
 import type { JobDraft } from "@/hooks/useDraftJob";

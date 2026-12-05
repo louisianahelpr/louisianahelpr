@@ -17,7 +17,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { cleanListingPhoto, LISTING_PHOTO_UPLOAD_TYPES } from "@/lib/declutter/photos";
 import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
-import { rpcErrorMessage } from "./errorCopy";
+import { isDeliverIdRefusal, rpcErrorMessage } from "./errorCopy";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import type { SellerWindow } from "@/lib/declutter/pickupSlots";
 import { assertLivePhoto } from "@/lib/declutter/livePhoto";
@@ -305,9 +305,8 @@ export async function acceptTask(taskId: string, pickupSlotStartIso: string): Pr
   try {
     data(await supabase.rpc("helpr_task_accept", { p_task_id: taskId, p_pickup_slot_start: pickupSlotStartIso }), (e) => {
       // A delivery Helpr verifies when taking a delivery (owner 2026-10-30): the one ID sheet, and the job stays open.
-      // FTU-0975: helpr_task_accept raises helper_identity_unverified (20261104175521), the same ID moment.
-      const code = (e as { message?: unknown } | null)?.message;
-      if (identityRefusal(e) === "deliver" || (typeof code === "string" && code.trim() === "helper_identity_unverified")) {
+      // FTU-0975: helpr_task_accept's own ID refusal (isDeliverIdRefusal, ./errorCopy.ts) is the same ID moment.
+      if (identityRefusal(e) === "deliver" || isDeliverIdRefusal(e)) {
         opened = openIdentityCheck("deliver");
       }
       return rpcErrorMessage("helpr_task_accept", e);

@@ -123,9 +123,9 @@ describe("audit 11-20 night quick Lows", () => {
   });
   it("6 (order card): the paid-order card's own words read the dictionary", () => {
     const views = readSource("src/components/declutter/DeclutterHandoverViews.tsx") ?? "";
-    // The porch "out all day / out until" row moved, unchanged, to DeclutterPorchOutTime.tsx (2026-12-03, component size
-    // ratchet), so the card's words are read across both files.
+    // The porch "out all day / out until" row moved to DeclutterPorchOutTime.tsx (size ratchet, 12-03): the card is both.
     const outTime = readSource("src/components/declutter/DeclutterPorchOutTime.tsx") ?? "";
+    expect(views).toContain('import { PorchOutTime } from "./DeclutterPorchOutTime";');
     const card = `${views}\n${outTime}`;
     expect(views).toContain('import "@/lib/i18n/enDeclSell";');
     expect(outTime).toContain('import "@/lib/i18n/enDeclSell";');

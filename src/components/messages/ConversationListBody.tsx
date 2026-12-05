@@ -10,6 +10,7 @@ import PullToRefreshWrapper from "@/components/PullToRefreshWrapper";
 import { EmptyState, MAIN_TAB_EMPTY_BODY_LINES } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { BarkPillButton } from "@/components/ui/BarkPillButton";
+import { useAgeGate } from "@/hooks/useAgeGate";
 import { Button } from "@/components/ui/button";
 // Card-matching skeleton — mirrors the actual ConversationRow shape (avatar + name/job/last-msg lines +
 // timestamp + unread dot) so the loading→loaded swap doesn't shift the row. See task #121.
@@ -89,6 +90,8 @@ export function ConversationListBody({
   maxSelect: MAX_SELECT,
   convoLimit: CONVO_LIMIT,
 }: ConversationListBodyProps) {
+  // Q1586(c): the empty inbox's Post a job (JOB-546) is greyed out under 18, as every other way into /post-job is.
+  const { gate, gatedProps } = useAgeGate();
   // F420: the order chats that sit in THIS view (inboxItems.ts), under the same tab and search as the threads.
   const orderTalkRows = visibleOrderTalks(orderTalks, { selectMode, isSpecialFilterView, inboxTab, searchQuery });
   /* The order-chat answer is still out: hold the empty state rather than flash "No messages yet" at someone whose
@@ -145,7 +148,7 @@ export function ConversationListBody({
                 action={
                   // JOB-546: post a job first, browse jobs beside it (never one role only).
                   <div className="flex flex-wrap items-center justify-center gap-2">
-                    <BarkPillButton onClick={() => navigate("/post-job")}>
+                    <BarkPillButton onClick={gate("post", () => navigate("/post-job"))} {...gatedProps("post")}>
                       {t("chat.postJob")}
                     </BarkPillButton>
                     <BarkPillButton variant="outline" onClick={() => navigate("/jobs")}>

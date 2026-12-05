@@ -410,6 +410,15 @@ export const HELPR_TASK_RPC_ERROR_COPY = {
   },
 } as const;
 
+/**
+ * FTU-0975: helpr_task_accept's own ID refusal (helper_identity_unverified, 20261104175521): the delivery Helpr's ID
+ * moment, the same one identity_required_to_deliver names. acceptTask (./api.ts) opens the ID sheet on either.
+ */
+export function isDeliverIdRefusal(error: unknown): boolean {
+  const code = (error as { message?: unknown } | null)?.message;
+  return typeof code === "string" && code.trim() === "helper_identity_unverified";
+}
+
 export type HelprTaskRpc = keyof typeof HELPR_TASK_RPC_ERROR_COPY;
 
 /**

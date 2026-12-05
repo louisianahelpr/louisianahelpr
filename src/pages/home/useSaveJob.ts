@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import type { User as SupaUser } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { errorToast, successToast } from "@/lib/toast";
-import "@/lib/i18n/enHome";
+import "@/lib/i18n/enJobs";
 import { t } from "@/lib/i18n/language";
 import { queryKeys } from "@/lib/queryKeys";
 import { hapticLight } from "@/lib/haptics";

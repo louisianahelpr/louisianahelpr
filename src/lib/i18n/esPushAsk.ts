@@ -16,7 +16,7 @@ export const esPushAsk: Record<keyof typeof enPushAsk, string> = {
   "pushAsk.app.line": "En iPhone, los avisos llegan por la app gratis de Louisiana Helpr. Entre con la misma cuenta.",
   "pushAsk.app.cta": "Descargar la app",
   "pushAsk.online.title": "¿Quiere un aviso cuando publiquen una entrega cerca de usted?",
-  "pushAsk.online.body": "Le avisaremos en cuanto llegue una mientras esté en línea. Puede cambiarlo cuando quiera en Ajustes.",
+  "pushAsk.online.body": "Le avisaremos en cuanto llegue una mientras esté en línea. También le enviaremos algunos recordatorios de sorteos locales. Puede apagar cualquiera en Ajustes.",
   "pushAsk.delivery.title": "¿Quiere un aviso sobre esta entrega?",
-  "pushAsk.delivery.body": "Le avisaremos si cambia la hora de recogida o si el vendedor le escribe. Puede cambiarlo cuando quiera en Ajustes.",
+  "pushAsk.delivery.body": "Le avisaremos si cambia la hora de recogida o si el vendedor le escribe. También le enviaremos algunos recordatorios de sorteos locales. Puede apagar cualquiera en Ajustes.",
 };

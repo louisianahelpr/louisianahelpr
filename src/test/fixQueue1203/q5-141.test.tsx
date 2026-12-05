@@ -84,11 +84,11 @@ describe("Q5-138 Search and Find a Helpr", () => {
 
   it("V-169 V-170 V-171: More skills is a chip in the row, the phone row fades at the edge, the label asks in plain words", () => {
     const s = code("src/pages/helprs/FindHelprs.tsx");
-    // The shared Button since 2026-12-03 (noNewHandMadeControls): its size="sm" is the chips' 44px (h-11), never a hand-set min-h.
-    const at = s.indexOf('data-more-skills=""');
-    const more = s.slice(s.lastIndexOf("<Button", at), at);
+    const more = s.slice(s.lastIndexOf("<Button", s.indexOf('data-more-skills=""')), s.indexOf('data-more-skills=""'));
     expect(more).toContain("rounded-full border-[1.5px] border-foreground/70");
+    // 44px tall like the chips beside it: the shared Button's sm rung (h-11), never a hand-set height.
     expect(more).toContain('size="sm"');
+    expect(more).not.toMatch(/\b(?:min-)?h-(?:\d|\[)/);
     expect(s).toContain("[mask-image:linear-gradient(to_right,#000_85%,transparent)] lg:[mask-image:none]");
     expect(en["pub.helprs.skill"]).toBe("What do you need help with?");
     expect(es["pub.helprs.skill"]).toBe("¿Con qué necesita ayuda?");

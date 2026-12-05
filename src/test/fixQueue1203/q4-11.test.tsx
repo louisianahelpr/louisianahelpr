@@ -3,7 +3,7 @@
  * test per finding, each named by its id (merged repeats share their finding's test).
  *
  * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |       if (idSheetOpened(err)) { |       if (false) {
- * @mutate src/lib/helprTasks/api.ts | (typeof code === "string" && code.trim() === "helper_identity_unverified") | false
+ * @mutate src/lib/helprTasks/errorCopy.ts |   return typeof code === "string" && code.trim() === "helper_identity_unverified"; |   return false;
  * @mutate src/components/declutter/RouteSuggestions.tsx |     return withTaskId ? <p className="text-ds-13 text-muted-foreground" role="status" data-route-suggestions-none=""> |     return false ? <p className="text-ds-13 text-muted-foreground" role="status" data-route-suggestions-none="">
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |     case "held_for_review":\n      return tl("ddv.q4.payHeld"); |     case "held_for_review":\n      return "Delivered. Your pay is on its way.";
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       : tl("ddv.q4.sellerFinding", { when: when(v.open_until) }); |       : "Finding a Helpr. You'll be told the pickup time.";
@@ -13,7 +13,7 @@
  * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |   const [picking, setPicking] = useState(restored !== null); |   const [picking, setPicking] = useState(true);
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | (vehicle.isSuccess \|\| vehicle.isError)) setVehicleFirst(vehicle.isError ? true : !vehicle.data?.has_car); | vehicle.isSuccess) setVehicleFirst(!vehicle.data?.has_car);
  * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |   const verified = !!me && identityView(me.idv_status) === "verified"; |   const verified = true;
- * @mutate src/components/declutter/DeclutterDeliverExplainer.tsx | {t(idCheckOn ? "ddv.q4.howBodyId" : "ddv.howBody")} | {t("ddv.howBody")}
+ * @mutate src/lib/helprTasks/deliverIdStep.ts |   return useIdentityCheckOnStore() ? "ddv.q4.howBodyId" : "ddv.howBody"; |   return "ddv.howBody";
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {!inCard && <p className="text-sm">{line}</p>} |       {<p className="text-sm">{line}</p>}
  * @mutate src/lib/declutter/deliveryHeadStep.ts |   if (task.status === "open" && task.open_until) return | if (false) return
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   return t.payout_status != null && typeof t.amount_cents === "number" ? t.amount_cents : t.take_home_cents; |   return t.take_home_cents;
@@ -99,6 +99,8 @@ import type { TaskView } from "@/lib/helprTasks/api";
 import { RouteSuggestions } from "@/components/declutter/RouteSuggestions";
 import { enDeclSell } from "@/lib/i18n/enDeclSell";
 import { esDeclSell } from "@/lib/i18n/esDeclSell";
+import { enDeliverId } from "@/lib/i18n/enDeliverId";
+import { esDeliverId } from "@/lib/i18n/esDeliverId";
 import { enIdentity } from "@/lib/i18n/enIdentity";
 import { esIdentity } from "@/lib/i18n/esIdentity";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
@@ -210,11 +212,11 @@ describe("Q4-11: Helpr delivery and seller delivers", () => {
   });
 
   it("FTU-0754: 'How deliveries work' says a delivery Helpr shows a photo ID once, while the ID check is on", () => {
-    expect(enDeclSell["ddv.q4.howBodyId"]).toContain("and a photo ID: Stripe checks it once, with a selfie, when you take your first delivery.");
-    expect(esDeclSell["ddv.q4.howBodyId"]).toContain("identificación con foto");
+    expect(enDeliverId["ddv.q4.howBodyId"]).toContain("and a photo ID: Stripe checks it once, with a selfie, when you take your first delivery.");
+    expect(esDeliverId["ddv.q4.howBodyId"]).toContain("identificación con foto");
     setIdentityCheckOn(true);
     const on = show(<DeliverExplainer />);
-    expect(document.querySelector("[data-deliver-how-body]")?.textContent).toBe(enDeclSell["ddv.q4.howBodyId"]);
+    expect(document.querySelector("[data-deliver-how-body]")?.textContent).toBe(enDeliverId["ddv.q4.howBodyId"]);
     on.unmount();
     // Switch off (no ID check anywhere): the old words, with no ID promised.
     setIdentityCheckOn(false);
@@ -453,7 +455,7 @@ describe("Q4-62: Helpr delivery and seller delivers (part 2)", () => {
     fireEvent.change(await screen.findByLabelText(/Pickup time \(inside/), { target: { value: "2099-10-20T10:00" } });
     fireEvent.click(screen.getByRole("button", { name: "Accept delivery" }));
     await waitFor(() => expect(toast.success).toHaveBeenCalled());
-    const opts = vi.mocked(toast.success).mock.calls[0][1] as { action: { onClick: () => void } };
+    const opts = vi.mocked(toast.success).mock.calls[0][1] as unknown as { action: { onClick: () => void } };
     const route = document.createElement("section");
     route.setAttribute("aria-label", "Your route");
     const scrolled = vi.fn();

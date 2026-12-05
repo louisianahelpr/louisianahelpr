@@ -90,6 +90,8 @@ const ALLOWED: Record<string, string> = {
   // A3-112 follow-up (20261102033426): sums the refunds on the CALLER's own orders (buyer_id = auth.uid()) for Money >
   // Spent and Receipts; a member's own money, not a stat over members.
   declutter_my_refunded_cents: MONEY,
+  // Q1-07 (20261203193644): the caller's own delivery strikes (user_id = auth.uid()), the same rows the strike step counts.
+  helpr_my_delivery_strikes: "counts only the caller's own delivery strikes (user_id = auth.uid()) to show their own strike count, never a cross-member stat",
   declutter_my_refund_todos: "counts one order's own cart lines for the caller's own refund step, not a stat over members",
   rpc_set_instant_book_floor: LIMIT, // CMP-4: at most 3 floors per Helpr
   block_user_and_settle: SPOTS,

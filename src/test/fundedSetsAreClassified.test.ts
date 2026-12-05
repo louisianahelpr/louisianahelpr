@@ -71,6 +71,9 @@ const LISTED = [
   // Q2011 (20261103075222): an AFTER UPDATE trigger tells the offered Helpr "Offer closed" when a cancel withdraws a
   // pending offer, only on a listed job (its job_payment_is_listed, a held card included); no money moves.
   "jobs_cancel_tells_offered_helpr",
+  // JOB-054 (20261203200000): an open job's edit also tells the Helpr holding a pending direct offer, on a listed job
+  // (its job_payment_is_listed, a held card included: an offer runs on a held card as on a funded one); no money moves.
+  "jobs_open_edit_tells_applicants",
   // the predicates themselves
   "job_payment_is_listed",
 ] as const;

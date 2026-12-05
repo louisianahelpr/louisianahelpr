@@ -143,7 +143,8 @@ describe("the Declutter Free section", () => {
     expect(itemPriceLabel(4050)).toBe("$40.50");
     const view = read("src/components/declutter/DeclutterItemView.tsx");
     expect(view).toContain("(free ? <FreeClaimPanel item={it} /> : <OfferPanel item={it} userId={user.id} askSignal={offerAsk} footer={deliveredLine} />)");
-    expect(view).toContain("{!free && user && <PriceHint");
+    // DEC-057 (Q4-17): the buyer looking at the item they bought sees no price hint either.
+    expect(view).toContain("{!free && user && !boughtByMe && <PriceHint");
     const cart = read("src/components/declutter/DeclutterTradeViews.tsx");
     expect(cart).toContain("const allFree = lines.every((l) => l.price_cents === 0);");
     expect(cart).toContain("{allFree ? ( <FreeCheckoutForSeller");

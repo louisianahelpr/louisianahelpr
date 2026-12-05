@@ -19,6 +19,7 @@ const GUARDED_OTHERWISE: Record<string, string> = {
   "src/pages/messages/Messages.tsx": "closeThread pops only an entry it pushed itself (isThreadOpenEntry(location.state))",
   "src/pages/home/useGuestJobSheet.ts": "closeDetailJob pops only the ?job= entry openDetailJob pushed itself (isSheetEntry(location.state)), else drops the param in place (F260u)",
   "src/pages/post-job/usePostStepHistory.ts": "pops only entries the post flow pushed on the same page (postStepFromHistory(location.state) === depth); a forward POP returns to the entry it was pushed from",
+  "src/pages/profile/useProfileTabNav.ts": "backTo pops only when the entry right under the current one is a tab this visit pushed itself (entries ref: e[e.length - 2] === target, FTU-0591); otherwise it sets the tab; backFromTab's own navigate(-1) asks hasInAppHistory()",
 };
 
 describe("L005: back never walks out of the app", () => {

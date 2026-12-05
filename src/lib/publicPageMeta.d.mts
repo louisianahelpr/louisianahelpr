@@ -28,7 +28,8 @@ export type NoindexPath =
   | "/account-banned"
   | "/unsubscribe"
   | "/sponsor"
-  | "/gift-guides/printables";
+  | "/gift-guides/printables"
+  | "/rentals";
 export interface NoindexPageMeta extends PublicPageMeta {
   robots: string;
 }

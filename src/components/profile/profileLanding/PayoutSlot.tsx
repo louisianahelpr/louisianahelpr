@@ -40,9 +40,10 @@ export function PayoutSlot({ onSetUp }: { onSetUp: () => void }) {
         prompt={prompt}
         onSetUp={onSetUp}
         onRetry={refetchStatus}
-        // Always false here (hidden returned above); passed so the row's own
-        // paused rule stays wired (payoutSetupPausedEntryPoints guard).
-        setupPaused={row === "hidden"}
+        // Always false here (a paused or not-yet-hired row returned above as
+        // "hidden"); passed so the row's own paused rule stays wired
+        // (payoutSetupPausedEntryPoints guard).
+        setupPaused={false}
       />
     </div>
   );

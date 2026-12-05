@@ -18,7 +18,7 @@ vi.mock("sonner", () => ({ toast: Object.assign((msg: string, opts?: never) => {
 const items: Record<string, Record<string, unknown>> = {};
 vi.mock("@/lib/declutter/api", () => ({
   fetchItem: async (id: string) => items[id] ?? null,
-  fetchItemDropState: async () => ({ sale_mode: "fixed", last_price_drop_on: null }),
+  fetchItemDropState: async () => ({ sale_mode: "auction", last_price_drop_on: null }),
   fetchPhotos: async (ids: string[]) => ids.map((id, i) => ({ item_id: id, storage_path: `p/${id}.jpg`, position: 0, id: `ph${i}` })),
   fetchWatching: async () => ["w1"],
   fetchWatchedItems: async () => [{ id: "w1", title: "Brass lamp", status: "live", current_price_cents: 2000, category: "home_decor" }],

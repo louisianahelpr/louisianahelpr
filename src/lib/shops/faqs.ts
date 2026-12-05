@@ -9,10 +9,11 @@ import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { rpcErrorMessage } from "./rpcErrorCopy";
 import { cancelPolicyText, ORDER_HOLD_TEXT, type CancelPolicy, type ReadyTapCancel } from "./orders";
 
-export interface ShopFaq {
+/** A type, not an interface: saveMyShopFaqs hands a ShopFaq[] to the RPC as Json, which needs the implicit index signature. */
+export type ShopFaq = {
   question: string;
   answer: string;
-}
+};
 
 export const FAQ_MAX = 10;
 export const FAQ_QUESTION_MAX = 140;

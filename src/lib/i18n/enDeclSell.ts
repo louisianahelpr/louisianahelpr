@@ -485,7 +485,6 @@ export const enDeclSell = {
   "ddv.q4.pickFirst": "Pick a pickup time above.",
   "ddv.q4.verifiedTap": "You're verified. Tap Accept delivery to take it.",
   "ddv.q4.handHint": "Hand it to {who} at the pickup, then tap Handed over.",
-  "ddv.q4.howBodyId": "When a neighbor buys an item and picks Helpr delivery, a nearby driver brings it. You pick it up at the seller's, take a photo there, and leave it at the buyer's door with a photo. You need a car (a truck for large items) and a photo ID: Stripe checks it once, with a selfie, when you take your first delivery. Each delivery shows your pay before you take it.",
   "ddv.q4.ruleDelivery": "You're paid 24 hours after the buyer taps \"I got it\", unless they ask for a refund. If the Helpr leaves it and the buyer says nothing, you're paid about 48 hours after the drop-off.",
   "dset.jumpTo": "Jump to:",
   "ddv.stop.opensAt": "You can mark it picked up from {when}, or once the seller taps Handed over.",

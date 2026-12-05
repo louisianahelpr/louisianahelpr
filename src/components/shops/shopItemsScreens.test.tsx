@@ -295,7 +295,7 @@ describe("ShopItemsReviewCard (admin)", () => {
     item_id: "it1", shop_id: "s1", shop_name: "Bayou Bakes", owner_id: "u2", kind: "made", subtype: "candles",
     title: "Fig candle", description: "Soy wax.", price_cents: 1800, submitted_at: "2026-10-17 10:00:00.123456+00",
     ai_checked_at: null, ai_flag_reason: null, text_flag_reason: null, approved_items: 0, photo_paths: [],
-    owner_last_rejected_at: null, owner_last_rejection_note: null, is_seed: false,
+    owner_last_rejected_at: null, owner_last_rejection_note: null, is_seed: false, hold_reason: null,
   };
 
   it("an item held by the 30-day hold shows the owner's last rejection and its reason", async () => {

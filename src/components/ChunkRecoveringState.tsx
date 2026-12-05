@@ -25,7 +25,7 @@ export const ChunkRecoveringState = ({ compact = false }: { compact?: boolean })
   }, []);
   const reloadNow = (
     // The shared text button (OWN-SHARED; dependency-free, so the statically imported boundaries stay light). Its
-    // .link-standard overlay is the 44px tap target; decoration-current keeps the underline showing at rest.
+    // own overlay is the 44px tap target; decoration-current keeps the underline showing at rest.
     <InlineTextButton
       onClick={() => void hardReloadBypassCache()}
       className="px-2 font-sans text-ds-14 font-semibold decoration-current underline-offset-2"

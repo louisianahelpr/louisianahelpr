@@ -456,6 +456,9 @@ export function previewSample(stage: PreviewStage, viewer: PreviewViewer, now: n
       get_job_pets: [],
       // Audit 1102e: a read some sheets make ("this would run declutter_my_refund_todos" showed as if an action).
       declutter_my_refund_todos: [],
+      // JOB-008 (12-03): the job page counts a view as it opens (useRecordJobPageView). Answered here and never sent,
+      // so the preview counts no view on any job; the page ignores the answer (fire-and-forget).
+      record_job_view: null,
     },
     tables: {
       job_guarantee_claims: [],

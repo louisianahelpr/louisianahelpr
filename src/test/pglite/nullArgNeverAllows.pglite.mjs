@@ -229,7 +229,9 @@ CREATE TABLE public.declutter_order_manager_shares (order_id uuid PRIMARY KEY, s
 -- 20261031204932: the newest declutter_payout_unsent also reads an admin's manual release from the audit log.
 CREATE TABLE IF NOT EXISTS public.admin_audit_log (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), admin_id uuid, action text,
   target_id text, target_type text, details jsonb, created_at timestamptz NOT NULL DEFAULT now());
-CREATE TABLE public.declutter_handovers (order_id uuid PRIMARY KEY, confirmed_by text, set_out_photo_path text, picked_up_photo_path text);
+CREATE TABLE public.declutter_handovers (order_id uuid PRIMARY KEY, confirmed_by text, set_out_photo_path text, picked_up_photo_path text,
+  -- Q1-06 (DEC-155, 20261203175522): a missed pickup's porch photo, kept as evidence (storage_object_orphaned reads it).
+  missed_set_out_photo_path text);
 -- F389 (20261112060000): declutter_handover_photo_unattached also skips an order-chat photo a message holds.
 CREATE TABLE public.declutter_order_talk_messages (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), photo_path text);
 CREATE TABLE public.declutter_refund_requests (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), order_id uuid UNIQUE, status text,
@@ -413,7 +415,9 @@ const ALLOW = ["can_message_in_job", "can_review_job", "can_send_message_in_job"
   // SHO-002 (20261203154420, NULL viewer refused 20261203181624): the shop chat RPCs' shop-state check (after the stubs).
   "shop_state_ok_for",
   // SHO-322 (20261203154755): can this shop take a custom order (switch, pickup address, open day).
-  "shop_takes_custom"];
+  "shop_takes_custom",
+  // SHO-038 (20261204072422): does this shop have a pickup address (the order trigger's rule; shops_get_shop's takes_orders).
+  "shop_takes_orders"];
 // Loaded after the stubs below: their SQL bodies call seed_jobs_hidden_publicly(), a stubbed noarg
 // (shop_visible_to calls shop_publicly_visible, which calls shop_state_ok, as does shop_link_visible:
 // each comes after its callee).

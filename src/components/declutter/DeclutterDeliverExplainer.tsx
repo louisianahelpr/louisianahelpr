@@ -11,7 +11,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { deliveryPriceCents, helprTakeHomeCents } from "@/lib/declutter/delivery";
 import { formatPrice } from "@/lib/declutter/distance";
 import { useLanguage } from "@/lib/i18n/language";
-import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
+import { useDeliverHowBodyKey } from "@/lib/helprTasks/deliverIdStep";
 import "@/lib/i18n/enDeclSell";
 
 /** The example trip the card prices: 5 road miles. */
@@ -23,7 +23,7 @@ export const EXAMPLE_MILES = 5;
 export function DeliverExplainer({ collapsed = false }: { collapsed?: boolean }) {
   // Audit 11-30 #41: in the member's language (enDeclSell ddv.*).
   const { t } = useLanguage();
-  const idCheckOn = useIdentityCheckOnStore();
+  const howBodyKey = useDeliverHowBodyKey();
   const [opened, setOpened] = useState<boolean | null>(null);
   const open = opened ?? !collapsed;
   const title = t("ddv.title");
@@ -59,7 +59,7 @@ export function DeliverExplainer({ collapsed = false }: { collapsed?: boolean })
         </summary>
         <div className="space-y-2 pb-1">
           {/* FTU-0754: while the ID check is on, the steps also say a delivery Helpr shows a photo ID once (Stripe). */}
-          <p className="text-sm text-muted-foreground" data-deliver-how-body="">{t(idCheckOn ? "ddv.q4.howBodyId" : "ddv.howBody")}</p>
+          <p className="text-sm text-muted-foreground" data-deliver-how-body="">{t(howBodyKey)}</p>
           {/* BUY-45: the rules helpr_task_accept and helpr_task_sweep apply (20261031102758, 20261031014011). */}
           <p className="text-sm text-muted-foreground" data-deliver-rules="">{t("ddv.rules")}</p>
         </div>

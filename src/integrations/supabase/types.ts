@@ -18184,6 +18184,10 @@ export type Database = {
         Args: { p_order_id: string; p_task: string }
         Returns: Json
       }
+      declutter_door_place_line: {
+        Args: { p_order_id: string; p_to: string }
+        Returns: string
+      }
       declutter_handover_refused: {
         Args: { p_handover: string; p_lines: string[] }
         Returns: boolean
@@ -23871,7 +23875,6 @@ export type Database = {
         Returns: number
       }
       shop_link_normalize: { Args: { p_kind: string; p_raw: string }; Returns: string }
-      shop_takes_custom: { Args: { p_shop_id: string }; Returns: boolean }
       shop_link_visible: { Args: { p_shop_id: string }; Returns: boolean }
       shop_local_today: { Args: never; Returns: string }
       shop_lock_open_charged_order: {
@@ -24003,6 +24006,7 @@ export type Database = {
         Returns: boolean
       }
       shop_takes_custom: { Args: { p_shop_id: string }; Returns: boolean }
+      shop_takes_orders: { Args: { p_shop_id: string }; Returns: boolean }
       shop_talk_side: { Args: { p_talk_id: string; p_uid: string }; Returns: string }
       shop_text_clean: { Args: { p_text: string }; Returns: string }
       shop_visible_to: {

@@ -39,7 +39,7 @@ function wrap(ui: ReactNode) {
 const bar = () => document.querySelector("[data-order-steps]")?.textContent ?? "";
 
 describe("FTU-0829 FTU-1170: a booked door pickup's next-step line uses the checkout name", () => {
-  const facts = { handover: "pickup_home" as const, side: "buyer" as const, booked: true };
+  const facts = { handover: "pickup_home" as const, side: "buyer" as const, booked: true, done: false };
   it("says seller's home, never at the door", () => {
     const v = buyerNextStep(facts, "Sat 10 AM", null, null, null, { chosen: "Sat 10 AM", by: null });
     expect(v.text).toBe("Pickup Sat 10 AM · seller's home");

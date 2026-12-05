@@ -27,6 +27,8 @@ vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ gate: (_: string, fn
 // FTU-0398: the posted card's strip is captured, not drawn (it reads the network); the visit dates likewise.
 const stripProps = vi.hoisted(() => ({ last: null as null | { paidByHand?: boolean } }));
 vi.mock("@/pages/posts/SeriesStrip", () => ({ SeriesStrip: (p: { paidByHand?: boolean }) => { stripProps.last = p; return null; } }));
+/** The strip's last props, read through a call so TypeScript does not narrow it to the null set just before render. */
+const lastStrip = () => stripProps.last;
 vi.mock("@/components/series/JobSeriesCardControls", () => ({ SeriesDatesForJob: () => null }));
 
 import { seriesMoneySentence, seriesVisitPaidByHand, seriesVisitTotal } from "@/lib/seriesMoneyCopy";
@@ -54,7 +56,7 @@ const ROOT = resolve(__dirname, "../../..");
 const read = (f: string) => blankComments(readFileSync(resolve(ROOT, f), "utf8"));
 
 describe("Q4-12: crew jobs and repeating jobs", () => {
-  beforeAll(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-03T15:00:00Z")); });
+  beforeAll(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2037-12-03T15:00:00Z")); });
   afterAll(() => { vi.useRealTimers(); });
 
   it("JOB-506 / FTU-0398: a $300+ visit says it is paid by hand, a smaller one keeps the saved-card words", () => {
@@ -84,7 +86,7 @@ describe("Q4-12: crew jobs and repeating jobs", () => {
     // A $280 budget whose stamped fee and tax take the visit past $300: the cron parks it, so the card says tap Pay.
     const job = {
       id: "s1", title: "Clean the house", status: "open", parent_job_id: null, recurrence_days: [1], recurrence_weeks: 4,
-      date_needed: "2026-12-07", series_ended_on: null, budget: 280, customer_fee_amount: 9.06, sales_tax_amount: 26.6,
+      date_needed: "2037-12-07", series_ended_on: null, budget: 280, customer_fee_amount: 9.06, sales_tax_amount: 26.6,
       recurring_helper_id: "h1", category: "cleaning",
     };
     stripProps.last = null;
@@ -92,13 +94,13 @@ describe("Q4-12: crew jobs and repeating jobs", () => {
     const said = document.querySelector("[data-series-money]")?.textContent ?? "";
     expect(said).toContain("tap Pay");
     expect(said).not.toContain("charged to your saved card");
-    expect(stripProps.last?.paidByHand).toBe(true);
+    expect(lastStrip()?.paidByHand).toBe(true);
     unmount();
     // The same budget with a small stamped total keeps the saved-card words, and the strip its "next funds".
     stripProps.last = null;
     const small = render(<PostedJobSeriesControls job={{ ...job, customer_fee_amount: 8.42, sales_tax_amount: 0 }} userId="p1" />);
     expect(document.querySelector("[data-series-money]")?.textContent ?? "").toContain("charged to your saved card");
-    expect(stripProps.last?.paidByHand).toBe(false);
+    expect(lastStrip()?.paidByHand).toBe(false);
     small.unmount();
     // No stamp on the row: the cron's own fee rule (card cost on budget + tax; flat model 0).
     expect(seriesVisitTotal({ budget: 295 })).toBe((29500 + posterCardCostFeeCents(29500, 0)) / 100);
@@ -111,13 +113,13 @@ describe("Q4-12: crew jobs and repeating jobs", () => {
   });
 
   it("JOB-517: a Mon/Wed/Fri series names its days, not \"Weekly\", and the post stops writing the interval word", () => {
-    // Mon Dec 7 2026 start, Mon/Wed/Fri for 4 weeks.
-    expect(seriesSummary({ date_needed: "2026-12-07", recurrence_interval: "weekly", recurrence_days: [1, 3, 5], recurrence_weeks: 4 }))
-      .toBe("Mon, Wed, Fri · 12 visits until Jan 1, 2027");
+    // Mon Dec 7 2037 start, Mon/Wed/Fri for 4 weeks.
+    expect(seriesSummary({ date_needed: "2037-12-07", recurrence_interval: "weekly", recurrence_days: [1, 3, 5], recurrence_weeks: 4 }))
+      .toBe("Mon, Wed, Fri · 12 visits until Jan 1, 2038");
     expect(read("src/components/series/JobSeriesCardControls.tsx")).toMatch(/\{seriesSummary\(job\) \?\?/);
     const base: BuildJobInsertPayloadInput = {
       userId: "u1", businessId: null, title: "Clean", description: "x", category: "cleaning", streetAddress: "1 Main St",
-      city: "Baton Rouge", addrState: "LA", zipCode: "70801", parish: "East Baton Rouge", dateNeeded: "2026-12-07",
+      city: "Baton Rouge", addrState: "LA", zipCode: "70801", parish: "East Baton Rouge", dateNeeded: "2037-12-07",
       startTime: "09:00", isFlexibleSchedule: false, estimatedHours: "2", budget: "100", materialsNote: null,
       isRecurring: true, recurrenceInterval: "weekly", recurrenceEndDate: "", recurrenceDays: [1, 3, 5], recurrenceWeeks: 4,
       isGroupJob: false, helpersNeeded: "2", isUrgent: false, urgentFee: "5", salesTaxRate: 0, offerToHelperId: null,
@@ -126,9 +128,9 @@ describe("Q4-12: crew jobs and repeating jobs", () => {
   });
 
   it("JOB-265: SOS is offered from \"I'm on my way\", and Talk to Helpr names the job", () => {
-    expect(sosOffered({ helper_on_the_way_at: "2026-12-03T14:00:00Z" })).toBe(true);
-    expect(sosOffered({ helper_arrived_at: "2026-12-03T14:00:00Z" })).toBe(true);
-    expect(sosOffered({ helper_on_the_way_at: "2026-12-03T14:00:00Z", helper_completed_at: "2026-12-03T15:00:00Z" })).toBe(false);
+    expect(sosOffered({ helper_on_the_way_at: "2037-12-03T14:00:00Z" })).toBe(true);
+    expect(sosOffered({ helper_arrived_at: "2037-12-03T14:00:00Z" })).toBe(true);
+    expect(sosOffered({ helper_on_the_way_at: "2037-12-03T14:00:00Z", helper_completed_at: "2037-12-03T15:00:00Z" })).toBe(false);
     expect(sosOffered({})).toBe(false);
     const url = new URL(sosSupportPath("1a2b3c4d-0000-0000-0000-000000000000"), "https://x.test");
     expect(url.searchParams.get("topic")).toBe("message");
@@ -187,16 +189,16 @@ describe("Q4-12: crew jobs and repeating jobs", () => {
 
   it("JOB-523: a running series parent stays under Scheduled after visit 1, keeps its money line, and the poster's page can end it", () => {
     const parent = {
-      status: "completed", parent_job_id: null, date_needed: "2026-11-30", recurrence_days: [1], recurrence_weeks: 4,
-      series_ended_on: null, helper_id: "h1", helper_completed_at: "2026-11-30T18:00:00Z", poster_completed_at: "2026-11-30T19:00:00Z",
+      status: "completed", parent_job_id: null, date_needed: "2037-11-30", recurrence_days: [1], recurrence_weeks: 4,
+      series_ended_on: null, helper_id: "h1", helper_completed_at: "2037-11-30T18:00:00Z", poster_completed_at: "2037-11-30T19:00:00Z",
     };
-    const now = new Date("2026-12-03T15:00:00Z");
+    const now = new Date("2037-12-03T15:00:00Z");
     expect(seriesHasFutureVisit(parent, now)).toBe(true);
     expect(postedActivityBucket(parent, 0, now)).toBe("scheduled");
-    expect(postedActivityBucket({ ...parent, series_ended_on: "2026-12-01" }, 0, now)).toBe("done");
+    expect(postedActivityBucket({ ...parent, series_ended_on: "2037-12-01" }, 0, now)).toBe("done");
     expect(postedActivityBucket({ ...parent, recurrence_days: null }, 0, now)).toBe("done");
     // Past the last visit (Dec 21), it is done.
-    expect(postedActivityBucket(parent, 0, new Date("2026-12-22T15:00:00Z"))).toBe("done");
+    expect(postedActivityBucket(parent, 0, new Date("2037-12-22T15:00:00Z"))).toBe("done");
     expect(read("src/pages/posts/PostedJobSeriesControls.tsx")).toMatch(/const running = !job\.series_ended_on && job\.status !== "cancelled" && seriesHasFutureVisit\(job\);/);
     const page = read("src/pages/jobs/jobPage/HiredSeriesSection.tsx");
     expect(page).toMatch(/<EndSeriesControl[^>]*mode="end"/);
@@ -206,7 +208,7 @@ describe("Q4-12: crew jobs and repeating jobs", () => {
     const running = posterStatusLine(row, 0, now);
     expect(running.eyebrow).toBe("First visit done");
     expect(running.detail).toMatch(/^Done/);
-    expect(posterStatusLine({ ...row, series_ended_on: "2026-12-01" } as Job, 0, now).eyebrow).toBe("Done");
+    expect(posterStatusLine({ ...row, series_ended_on: "2037-12-01" } as Job, 0, now).eyebrow).toBe("Done");
     expect(enCardLines["cl.firstVisitDone"]).toBe("First visit done");
     expect(esCardLines["cl.firstVisitDone"]).toBeTruthy();
   });

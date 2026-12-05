@@ -70,7 +70,9 @@ describe("Selling tab: how many items are for sale, to-dos as a dot", () => {
     // Design audit 11-17 #24: Buying's to-dos are the same dot (one count style in the row).
     expect(home).toContain('const tabDefs = lists.map((l) => l.value === "selling" || l.value === "buying" ? { ...l, countAsDot: true } : l);');
     expect(home.match(/tabs=\{tabDefs\}/g)?.length, "desktop and (F153) phone rows").toBe(2);
-    expect(home).toContain("count: l.count, quiet: l.quiet }))");
+    // The phone sheet's rows are built by declutterMineItems (FTU-1058 added Saved under Buying), from the same lists.
+    expect(home).toContain("items: declutterMineItems(lists.map((l) => ({ ...l, label: tr(l.labelKey) })), savedCount,");
+    expect(code("src/components/declutter/declutterMineItems.ts")).toContain("to: `/declutter?tab=${l.value}`, count: l.count, quiet: l.quiet };");
     expect(home).toMatch(/const forSale = mineForCount\.data \? liveListingCount\(mineForCount\.data\) : undefined;/);
     expect(code("src/pages/home/homeDashboard/useHomeSummary.ts")).toContain("selling: liveListingCount(items),");
   });

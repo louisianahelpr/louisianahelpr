@@ -219,7 +219,12 @@ describe("fix queue 12-03 Q1-06", () => {
     expect(esPorchPlaces["ppk.doorPlace"]).toBe("El comprador viene a:");
     // The 1-hour reminder names it too, from the place frozen at checkout.
     const sweep = body("declutter_pickup_reminder_sweep");
-    expect(sweep).toContain("FROM public.declutter_order_porch_places pp WHERE pp.order_id = r.order_id");
+    // Land #5144 (placeLabelsSellerOnly): built by one helper that writes the line for the order's seller only.
+    expect(sweep).toContain("v_place := public.declutter_door_place_line(r.order_id, r.seller_id);");
+    const line = body("declutter_door_place_line");
+    expect(line).toContain("FROM public.declutter_order_porch_places pp WHERE pp.order_id = p_order_id;");
+    expect(line).toContain("IF v_side IS DISTINCT FROM 'seller' THEN RETURN NULL; END IF;");
+    expect(line).toContain("CASE WHEN v_side = 'seller' THEN pp.label END");
     expect(sweep).toContain("'The buyer comes for %s at %s %s, at %s. Have it ready at the door.'");
     expect(noticeInSpanish("The buyer comes for Lamp at 3:00 PM today, at Office (412 Jefferson St). Have it ready at the door."))
       .toBe("El comprador viene por Lamp a las 3:00 PM hoy, a Office (412 Jefferson St). Téngalo listo en la puerta.");
@@ -308,7 +313,7 @@ describe("fix queue 12-03 Q1-06", () => {
     wrap(<ProblemCaseView problemId="p1" d={{ ...d, missed_set_out_photo_path: null }} />);
     expect(await screen.findAllByText("No photo.")).toHaveLength(2);
     // Nit: the new storage-path column is checked after a restore (DR-004) and typed.
-    expect(STORAGE_REFERENCE_COLUMNS.some((c: { table: string; column: string; bucket: string }) =>
+    expect(STORAGE_REFERENCE_COLUMNS.some((c: { table: string; column: string; bucket: string | null }) =>
       c.table === "declutter_handovers" && c.column === "missed_set_out_photo_path" && c.bucket === "declutter-handover")).toBe(true);
     expect(src("src/integrations/supabase/types.ts")).toContain("missed_set_out_photo_path: string | null porch_quiet_alerted_at: string | null");
   });
@@ -344,7 +349,7 @@ describe("fix queue 12-03 Q1-06", () => {
   it("DEC-159 review: the seller's \"Pickup booked\" notice names the door place", () => {
     const fn = body("declutter_book_pickup");
     expect(fn).toContain("IF v_side = 'buyer' AND o.handover = 'pickup_home' THEN");
-    expect(fn).toContain("FROM public.declutter_order_porch_places pp WHERE pp.order_id = o.id;");
+    expect(fn).toContain("v_place := public.declutter_door_place_line(o.id, o.seller_id);");
     expect(fn).toContain("CASE WHEN v_place IS NULL THEN '' ELSE ', at ' || v_place END");
     expect(noticeInSpanish("Lamp: Pickup is Thu Dec 3 at 3:00 PM, at Office (412 Jefferson St)."))
       .toBe("Lamp: la recogida es el jue 3 dic a las 3:00 PM, en Office (412 Jefferson St).");

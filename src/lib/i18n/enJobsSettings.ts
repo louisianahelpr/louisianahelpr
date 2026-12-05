@@ -5,7 +5,6 @@
  * jobsSettingsGroups.tsx word for word (jobsSettingsInSpanish1201.test.tsx checks it).
  */
 import { addEnglish } from "./enRegistry";
-import { TAB_TITLES } from "@/pages/profile/types";
 
 export const enJobsSettings = {
   "jset.pageTitle": "Jobs settings — Helpr",
@@ -33,8 +32,11 @@ export const enJobsSettings = {
   "jset.work-record.desc": "A record of what you've earned here, to show a landlord or lender",
   "jset.job-reminders.label": "Notifications",
   "jset.job-reminders.desc": "Choose which job reminders you get",
-  // FTU-0629: the Wrapped row; its title is the screen's own (it names the year), so it is read, not typed.
-  "jset.wrapped.label": TAB_TITLES.wrapped,
+  // FTU-0629: the Wrapped row; its title is the screen's own, "Your 2026 Wrapped" in December and "Your 2026 so far"
+  // the rest of the year (TAB_TITLES.wrapped, wrappedSeasonLabel()). Plain words with {year} (designAuditR2):
+  // JobsSettings.tsx picks the season's line and fills the year.
+  "jset.wrapped.label": "Your {year} Wrapped",
+  "jset.wrapped.labelSoFar": "Your {year} so far",
   "jset.wrapped.desc": "Your year on Helpr: jobs, earnings and reviews",
   // FTU-1434: the first group, holding Schedule (it covers posted and helping jobs).
   "jset.group.both": "All your jobs",

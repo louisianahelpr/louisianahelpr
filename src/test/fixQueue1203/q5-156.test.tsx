@@ -3,7 +3,8 @@
  * admin sign-out, guest support reply). One test per finding, each named with its id.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
+import { readdirSync } from "../helpers/trackedFiles";
 import { join } from "node:path";
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
@@ -134,12 +135,12 @@ describe("Q5-156", () => {
   it("FTU-1140: the failed-lookup card a member can see has Spanish for its title, body and Home button", () => {
     const en = read("src/lib/i18n/enPublic.ts");
     const es = read("src/lib/i18n/esPublic.ts");
-    for (const key of ["adm.gate.title", "adm.gate.body", "adm.gate.retry", "adm.gate.retrying", "adm.gate.home"]) {
+    for (const key of ["adm.gate.loadFail", "adm.gate.body", "adm.gate.retry", "adm.gate.retrying", "adm.gate.home"]) {
       expect(en, key).toContain(`"${key}":`);
       expect(es, key).toContain(`"${key}":`);
     }
     const route = read("src/components/AdminRoute.tsx");
-    expect(route).toContain('w("adm.gate.title", "We couldn’t open this page.")');
+    expect(route).toContain('w("adm.gate.loadFail", "We couldn’t open this page.")');
     expect(route).toContain('w("adm.gate.body", "Check your connection and try again.")');
     expect(route).toContain('w("adm.gate.home", "Go to Home")');
     expect(route).not.toMatch(/<Navigate to="\/home"/);

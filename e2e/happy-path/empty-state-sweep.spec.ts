@@ -429,7 +429,7 @@ async function auditEmptyScreen(
       );
     }
 
-    // FTU-1140 (fix queue 2026-12-03): AdminRoute no longer bounces a confirmed non-admin to /home; it shows the 404 page
+    // FTU-1140 (fix queue 12-03): AdminRoute no longer bounces a confirmed non-admin to /home; it shows the Not found page
     // in place, so a broken admin gate keeps the URL and ROUTE_BOUNCE cannot see it. No admin row ever 404s.
     if (requestedPath.startsWith("/admin") && layout.h1Texts.some((t) => /page not found/i.test(t))) {
       f.push(`ADMIN_404: requested ${meta.url} but the 404 page rendered: the admin gate turned this admin away.`);
@@ -571,7 +571,7 @@ sweepDescribe("empty-state sweep (every collection returns [])", () => {
 // file, because the destination is a perfectly good screen: /home has one
 // <h1>, a document title, plenty of <main> text and no axe violations. So the
 // sweep would score 25 admin rows green while rendering /home 25 times.
-// Only ROUTE_BOUNCE notices. Since FTU-1140 (2026-12-03) the gate shows the 404 page in place
+// Only ROUTE_BOUNCE notices. Since FTU-1140 the gate shows the Not found page in place
 // instead of a redirect, so ADMIN_404 is the check that notices now.
 //
 // AdminRoute is the right lever because it is LIVE in this harness — the admin

@@ -420,4 +420,10 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "acct.help.blockedLink": "Ver a quién ha bloqueado",
   "profile.photo.addCaption": "Agregue una foto para que los vecinos sepan con quién tratan.",
   "profile.recentWork.onlyIfWork": "Solo si quiere hacer trabajos.",
+  // Read only through wordInLang (moved with their English from enCore to enAccount, land #5144 bundle sizes).
+  "nps.title": "¿Qué tan probable es que le recomiende Louisiana Helpr a un amigo?",
+  "nps.scaleAria": "1 es poco probable, 5 es muy probable",
+  "core.waitingForConnection": "Esperando conexión…",
+  "core.routeErr.title": "No pudimos cargar esta página.",
+  "core.routeErr.body": "Ya lo registramos. Intente de nuevo o vaya al inicio.",
 };

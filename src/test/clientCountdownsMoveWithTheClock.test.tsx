@@ -181,6 +181,8 @@ const NOT_PROVEN: Record<string, string> = {
     "HelprPickup: the shop's \"The Helpr didn't come\" button shows 15 minutes after the booked pickup slot (one timer to that instant, no tick); the server is the gate: shop_report_helpr_no_show refuses before pickup_slot_start + 15 minutes (too_early, 20261106211136), so an early or late timer only moves when the button shows, and an early press is refused with words",
   "src/components/sponsor/Sections.tsx":
     "the 25 Days hero countdown to December 1 (a 1 s tick, re-read from Date.now() on every tick, so it never drifts); display only: it gates nothing (sign-ups never close, owner 2026-11-18)",
+  "src/components/declutter/payWindow.ts":
+    "DEC-122: usePayOver turns the cart's Pay off at a line's pay_until and useTickAt re-reads the cart at the soonest line time (one timer to that instant, no tick); the moving-clock proof is declutterTradeViews.test.tsx (a line whose pay time ends leaves its seller's checkout); the server is the gate: declutter_start_checkout starts no new page past a line's hold + 10 min (new_page_too_late, 20261203181503), so a late timer only keeps Pay on a little longer",
   "src/components/declutter/DeliveryOnlinePill.tsx":
     "the Online for deliveries pill hides at the auto-off (online_until, a 60 s tick); display only: the offers trigger reads online_until > now() on the server, so a late tick only shows the pill up to a minute longer",
 };

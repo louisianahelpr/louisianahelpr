@@ -117,6 +117,9 @@ const NOT_PROCESSORS = [
   // A law citation in comments only: posterFees.ts (both runtimes) and its guard cite La. R.S. 51:1423 on the
   // Legislature's site (gift card $1 handling-fee cap, 2026-11-23); never called, no data is sent.
   "legis.la.gov",
+  // Links only: a shop's TikTok page (Shops social pages, 20261203192627; src/lib/shops/links.ts builds and checks the
+  // https://www.tiktok.com/@<handle> link the owner saves, and the shop page shows it as a plain link). Never called.
+  "www.tiktok.com",
 ];
 
 // The gift guides' catalog (owner 2026-11-16..18, 25 Days sponsors and picks): every store, sponsor and image host in

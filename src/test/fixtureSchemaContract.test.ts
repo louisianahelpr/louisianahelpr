@@ -110,6 +110,18 @@ const ACKNOWLEDGED: Record<string, string> = {
     "Not a declutter_items row: the F359f fixture is a fetchMyTrades() trade row (id, status, respond_by, my_side, " +
     "item, offered, my_line_status, talk_order_id), and 'open' is a live declutter_trades status. The shape match " +
     "picks declutter_items because the trade row has no table of its own in the generated types (lead, 2026-11-10).",
+  "src/test/fixQueue1203/q4-13.test.tsx: saved_searches.section":
+    "Not a saved_searches row: V-547 reads a gift-guide pick from src/content/giftGuidePicks/25-days-sponsors.json " +
+    "({ name, section, sectionId }), whose section is the page heading 'National Brands'. The shape match picks " +
+    "saved_searches because `section` is its only distinctive column (land-a-r2, land #5144, 2026-12-04).",
+  "src/test/fixQueue1203/q4-15-review.test.tsx: declutter_route_miles.miles":
+    "Not a declutter_route_miles row: the literal is the fetchMyRoute() answer ({ stops, miles, drive_minutes, " +
+    "finish_at }), the Helpr's route summary, and an empty route really is 0 miles. declutter_route_miles is the " +
+    "geocoded leg cache (o_lat, d_lat, ...), which this literal carries none of (land-a-r2, land #5144, 2026-12-04).",
+  "src/test/fixQueue1203/q4-27.edge.test.ts: facilitator_threshold_alerts.year":
+    "Not a facilitator_threshold_alerts row: the literal is Stripe Identity's verified_outputs.dob ({ year, month, " +
+    "day }), the verified person's birth date, so 1990 is a real value. The shape match picks the alerts table " +
+    "because `year` is distinctive there (land-a-r2, land #5144, 2026-12-04).",
   "src/test/edge/create-payment.test.ts: jobs.budget":
     "The '$0 refund' scenario models a capture consumed entirely by the service " +
     "fee, seeded as budget 0 + customer_fee_amount 2. `jobs_budget_range` has " +

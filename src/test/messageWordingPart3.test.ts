@@ -7,8 +7,8 @@
  * can do, and call the people who settle problems "our team". Proof of unchanged behaviour:
  * src/test/pglite/revisionNoticeWording.pglite.mjs.
  *
- * @mutate supabase/migrations/20261109193417_revision_notices_plain_words.sql |         'Several changes asked on this job', |         '⚠️ Scope creep detected',
- * @mutate supabase/migrations/20261109193417_revision_notices_plain_words.sql | Our team can see this and will step in if needed. | Admins have been notified.
+ * @mutate supabase/migrations/20261203200339_second_fix_request_resets_the_round.sql |         'Several changes asked on this job', |         '⚠️ Scope creep detected',
+ * @mutate supabase/migrations/20261203200339_second_fix_request_resets_the_round.sql | Our team can see this and will step in if needed. | Admins have been notified.
  *
  * F194: the role is "Helpr" in every member notice the edge functions send (it read "the helpr" in five), and the
  * expiring-job push drops "visibility" and "!".

@@ -174,7 +174,7 @@ export default function FindHelprs() {
             })}
             {/* V-169: "More skills" is the row's last chip, the same shape and edge as the chips beside it (it sat alone,
                 indented, as plain text). The shared Button (size sm = the chips' 44px), flat ghost, with ChoicePill's edge. */}
-            <Button type="button" variant="ghost" size="sm" className="hidden lg:inline-flex shrink-0 gap-1 rounded-full border-[1.5px] border-foreground/70 bg-card px-4 font-sans text-ds-13 font-semibold text-foreground" onClick={() => setAllSkills((v) => !v)} aria-expanded={allSkills} data-more-skills="">
+            <Button type="button" variant="ghost" size="sm" className="hidden lg:inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border-[1.5px] border-foreground/70 bg-card px-4 font-sans text-ds-13 font-semibold text-foreground" onClick={() => setAllSkills((v) => !v)} aria-expanded={allSkills} data-more-skills="">
               {allSkills ? w("pub.helprs.fewerSkills", "Fewer skills") : w("pub.helprs.moreSkills", "More skills")}
               <ChevronDown className={`h-4 w-4${allSkills ? " rotate-180" : ""}`} aria-hidden />
             </Button>

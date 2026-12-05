@@ -198,7 +198,7 @@ describe("the bottom nav", () => {
   it("is Home, Jobs (with its to-do share as a badge), Declutter, Shops, Homes", () => {
     wrap(<MobileNav />);
     // A tab with a badge is named with its visible count first (WCAG 2.5.3, axe label-content-name-mismatch, Q1816).
-    // FTU-0182 (2026-12-03): the to-do count says so in the name ("3 Jobs to do"), never reading as 3 new jobs.
+    // FTU-0182: the to-do count says so in the name ("3 Jobs to do"), never reading as a number of new jobs.
     expect(dockLabels()).toEqual(["Home", "3 Jobs to do", "Declutter", "Shops", "Homes"]);
     const jobs = screen.getByRole("button", { name: "3 Jobs to do" });
     // The badge's count, then the name under the icon (F147).

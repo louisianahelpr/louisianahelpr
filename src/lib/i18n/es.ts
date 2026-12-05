@@ -25,6 +25,7 @@ import { esChatEvents } from "./esChatEvents";
 import { esSellForm } from "./esSellForm";
 import { esDeclOffers } from "./esDeclOffers";
 import { esDeclSell } from "./esDeclSell";
+import { esDeliverId } from "./esDeliverId";
 import { esDeclPayout } from "./esDeclPayout";
 import { esDeclTop5 } from "./esDeclTop5";
 import { esTodos } from "./esTodos";
@@ -89,6 +90,7 @@ export const es: Record<MsgKey, string> = {
   ...esSellForm,
   ...esDeclOffers,
   ...esDeclSell,
+  ...esDeliverId,
   ...esDeclPayout,
   ...esDeclTop5,
   ...esTodos,
@@ -854,11 +856,6 @@ export const es: Record<MsgKey, string> = {
   "chat.emptyBodyDeclutter": "Publique un trabajo y escríbales a los Helprs que se postulen, o postúlese a un trabajo y quien lo publicó le puede escribir. Sus chats aparecen aquí. Los chats sobre artículos de Declutter también aparecen aquí.",
   "chat.postJob": "Publicar un trabajo",
   "nav.toDo": "por hacer",
-  "nps.title": "¿Qué tan probable es que le recomiende Louisiana Helpr a un amigo?",
-  "nps.scaleAria": "1 es poco probable, 5 es muy probable",
-  "core.waitingForConnection": "Esperando conexión…",
-  "core.routeErr.title": "No pudimos cargar esta página.",
-  "core.routeErr.body": "Ya lo registramos. Intente de nuevo o vaya al inicio.",
   "postJob.repostLine": "Copiamos el título, los detalles, la dirección y el precio de su último trabajo. Elija un nuevo día y hora, y vuelva a agregar sus fotos.",
   "postJob.rep.pickStart": "Elija la fecha de inicio arriba en este paso, y le mostramos cada visita.",
   "postJob.rep.starts": "Empieza el {date}.",
@@ -884,4 +881,11 @@ export const es: Record<MsgKey, string> = {
   "postJob.resumeNotHere": "No encontramos su publicación guardada en este navegador. Está guardada donde la empezó (por ejemplo, dentro de Facebook). Ábrala allí o empiece de nuevo aquí.",
   "jobPage.boost": "Destacar",
   "jobPage.boostWhy": "Ponga su trabajo arriba en la lista por un tiempo",
+  // Moved with their English for bundle size (land #5144): home.saved* to enJobs, homes.gate.* to enRentalsGate.
+  // Spanish for those files lives here (srch.fieldJI's Spanish is in esDeclutter, with the rest of enSections).
+  "home.saved": "Guardado",
+  "home.savedWhere": "Lo encuentra en Filtros › Solo trabajos guardados.",
+  "home.seeSaved": "Ver guardados",
+  "homes.gate.inviteTitle": "Únase a su alquiler",
+  "homes.gate.inviteBody": "Su arrendador lo invitó a Casas, que todavía no está abierto en su cuenta. Cuando abra, pídale a su arrendador un enlace nuevo. Mientras tanto, contrate ayuda en Trabajos o compre y venda en Declutter.",
 };

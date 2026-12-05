@@ -75,7 +75,7 @@ const OPEN = {
   miles_to_pickup: 2, take_home_cents: 1600, latest_pickup_at: "2099-11-06T15:00:00Z", open_until: "2099-11-01T15:00:00Z",
 };
 const SUGGESTION = {
-  task_id: "t2", title: "Oak chair", size: "medium", pickup_area: "Mid-City", dropoff_area: "Zachary", trip_miles: 6,
+  task_id: "t2", title: "Oak chair", size: "large", pickup_area: "Mid-City", dropoff_area: "Zachary", trip_miles: 6,
   take_home_cents: 1800, extra_minutes: 9, extra_miles: 3, pickup_slot_start: "2099-11-06T15:00:00Z", latest_pickup_at: "2099-11-06T18:00:00Z",
 };
 
@@ -125,7 +125,7 @@ describe("FTU-1270: taking a delivery asks for notifications", () => {
   it("FTU-1270: the 'delivery' ask has its own words in English and Spanish", () => {
     expect(pushAskWords("delivery")).toEqual({
       title: "Want a ping about this delivery?",
-      body: "We'll let you know if the pickup time changes or the seller messages you. Change it any time in Settings.",
+      body: "We'll let you know if the pickup time changes or the seller messages you. We'll also send a few reminders about local giveaways. Turn any of it off in Settings.",
     });
     expect(esPushAsk["pushAsk.delivery.title"]).toMatch(/^¿Quiere un aviso/);
     expect(esPushAsk["pushAsk.delivery.body"]).toContain("Ajustes");

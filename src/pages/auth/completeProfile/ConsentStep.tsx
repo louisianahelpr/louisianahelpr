@@ -20,6 +20,7 @@ import { LanguageToggle } from "@/components/LanguageToggle";
 import { supabase } from "@/integrations/supabase/client";
 import { LATEST_PRIVACY_VERSION, LATEST_TERMS_VERSION } from "@/lib/consent";
 import { report } from "@/lib/errorLogger";
+import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { clearPendingReferral, readPendingReferral } from "@/lib/pendingReferral";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
 import { mutationErrorMessage, unwrapMutationRow } from "@/lib/mutationResult";
@@ -86,7 +87,15 @@ export async function claimPendingReferral(t: T): Promise<void> {
   if (!code) return;
   try {
     const { data, error } = await supabase.rpc("claim_my_referral_code", { p_code: code });
-    if (error) throw error;
+    if (error) {
+      // A refusal with its own words (a restricted account) is said; the code stays saved for the Referrals card.
+      const copy = rpcErrorMessage("claim_my_referral_code", error);
+      if (copy) {
+        toast(copy);
+        return;
+      }
+      throw error;
+    }
     if (data === "recorded") {
       clearPendingReferral();
       // The bare toast(): toast.success renders nothing (src/lib/toastPolicy.ts), and this is the only word the code was taken.

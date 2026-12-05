@@ -148,7 +148,6 @@ describe("the ID-check sheet that cannot load is said, never a dead press", () =
     // sheet itself, or for the after-confirm offer (no press waits on it). Exact both ways.
     const BARE_OK: Record<string, string> = {
       "src/lib/crewLifecycle.ts": "throws CrewActionError with the refusal's words right after (x2)",
-      "src/lib/helprTasks/api.ts": "returns rpcErrorMessage for the refusal right after",
       "src/components/identity/IdentityCheckSheet.tsx": "the sheet itself: it is loaded",
       "src/lib/identityCheck.ts": "offerIdentityCheckAfterConfirm: an offer after sign-up confirm, no press waits on it",
     };
@@ -162,7 +161,8 @@ describe("the ID-check sheet that cannot load is said, never a dead press", () =
       }
     }
     const got = [...new Set(bare)].sort();
-    expect(got.length).toBeGreaterThan(3);
+    // 3 since FTU-0754 (fix queue 12-03): helprTasks/api.ts's acceptTask now branches on the answer (idSheetOpened).
+    expect(got.length).toBeGreaterThan(2);
     expect(got).toEqual(Object.keys(BARE_OK).sort());
   });
 });

@@ -245,7 +245,7 @@ export function AdminBanEvasionReview() {
             {rows.map((r) => (
               <li key={r.review_id} className="rounded-lg border border-border p-3 space-y-2" data-testid="ban-settlement-review">
                 <div className="flex flex-wrap items-center gap-2">
-                  <a href={`/admin?view=people&user=${encodeURIComponent(r.user_id)}`} className="font-medium text-ds-13 underline-offset-2 hover:underline">{r.full_name || r.email || r.user_id}</a>
+                  <a href={`/admin?view=people&user=${encodeURIComponent(r.user_id)}`} className="link-standard font-medium text-ds-13">{r.full_name || r.email || r.user_id}</a>
                   {r.full_name && r.email && <span className="text-ds-11 text-muted-foreground">{r.email}</span>}
                   <Badge className={toneBadgeClasses.danger}>{matchLabel(r.matched_on)}</Badge>
                   <span className="text-ds-11 text-muted-foreground">
@@ -334,7 +334,7 @@ export function AdminBanEvasionReview() {
               <li key={m.id} className="flex flex-wrap items-start justify-between gap-2 rounded-lg border border-border p-3" data-testid="ban-evasion-name-match">
                 <div className="space-y-1">
                   <p className="text-ds-12 font-medium">
-                    <a href={`/admin?view=people&user=${encodeURIComponent(m.user_id)}`} className="underline-offset-2 hover:underline">
+                    <a href={`/admin?view=people&user=${encodeURIComponent(m.user_id)}`} className="link-standard">
                       {nameProfiles.data?.get(m.user_id)?.full_name || nameProfiles.data?.get(m.user_id)?.email || `Account ${m.user_id.slice(0, 8)}`}
                     </a>
                     {nameProfiles.data?.get(m.user_id)?.full_name && nameProfiles.data?.get(m.user_id)?.email && (

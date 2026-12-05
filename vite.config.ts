@@ -241,6 +241,13 @@ const dockSet = staticReach(process.cwd(), [path.join(process.cwd(), "src/compon
 const bootOrHome = (f: string) => bootSet.has(f) || homeSet.has(f);
 const homeOnly = (f: string) => homeSet.has(f) && !bootSet.has(f);
 const norm = (id: string) => id.split("?")[0].replace(/\\/g, "/");
+// Q178 12-03 (icons-boot): what boot runs besides its icons that lazy screens share: boot's components, the toast
+// facade, Button's packages and lucide's runtime (every icon module imports it).
+const bootDrawn = (id: string) =>
+  (/[\\/]src[\\/]components[\\/]/.test(id) && bootSet.has(norm(id))) ||
+  /[\\/]src[\\/]lib[\\/]sonnerFacade\.ts$/.test(id) ||
+  /[\\/]node_modules[\\/](@radix-ui[\\/](react-slot|react-compose-refs)|class-variance-authority)[\\/]/.test(id) ||
+  /lucide-react[\\/]dist[\\/]esm[\\/](?!icons[\\/]|lucide-react)/.test(id);
 // Q2705 (Builder 4, 11-09): every src module whose static closure reaches the Supabase client (useFeature, authSignOut,
 // socialAuth, the client itself...). See the home-shared-db and shared-late-db groups.
 const reachesClient = clientReachers(process.cwd());
@@ -974,11 +981,22 @@ export default defineConfig(({ mode, command }) => ({
             // The merged "icons" groups below decided the boot chunk by import-set sizes, so an unrelated change to
             // which chunk imports one icon (Home's derivations going lazy) merged a 100-icon category set into the
             // chunk every page boots with (+5 KB gz on every route). Pinned here, the boot icons are what boot draws.
+            // Q178 12-03: the one chunk for everything boot draws that lazy screens import too: the boot icons and
+            // lucide's runtime (named, no longer taken in as dependencies), boot's own shared components (Button,
+            // ChunkRecoveringState, InlineTextButton, BarkPillButton, RouteSuspenseFallback, desktopTitleSlot,
+            // homeShell...), Button's three packages (Radix Slot, compose-refs, class-variance-authority) and the
+            // toast facade (B56; the toast-facade chunk until today). Each of those was its own file on the boot path,
+            // though all of them are on every page's boot anyway, so the split only added requests and per-file
+            // overhead: 10 boot files 6.5 KB gz became one 5.8 KB file; /posts, /home and the KPI trend lines had gone
+            // over budget on boot growth. The modules alone, and only boot's (a component no boot module imports never
+            // rides here). The name stays icons-boot: the pin above every other icon group still holds.
             {
               name: "icons-boot",
-              test: (id: string) => /lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/]/.test(id) && bootIcons.has(id.split("?")[0].replace(/^.*[\\/]/, "").replace(/\.mjs$/, "")),
+              test: (id: string) => bootDrawn(id) || (/lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/]/.test(id) && bootIcons.has(id.split("?")[0].replace(/^.*[\\/]/, "").replace(/\.mjs$/, ""))),
               priority: 92,
+              minShareCount: 2,
               minSize: 0,
+              includeDependenciesRecursively: false /* the modules alone */,
             },
             {
               name: "icons-home",
@@ -1353,14 +1371,8 @@ export default defineConfig(({ mode, command }) => ({
             // Home and the job lists do fetch first (check-deferred-vendors). Its
             // importers are lazy screens: same shape as rentals.
             // B56 speed: the build's "sonner" (src/lib/sonnerFacade.ts) is imported from boot and from every
-            // screen; on its own it was captured by signed-in-deep, which then rode onto the boot path.
-            {
-              name: "toast-facade",
-              test: /[\\/]src[\\/]lib[\\/]sonnerFacade\.ts$/,
-              priority: 30,
-              minSize: 0,
-              includeDependenciesRecursively: false /* the facade alone */,
-            },
+            // screen; on its own it was captured by signed-in-deep, which then rode onto the boot path. It rides in
+            // the boot chunk now (icons-boot, Q178 12-03), whose priority is above signed-in-deep's too.
             // The arrival rule's client words and the card-hold capture wrapper (B75, 11-01). Signed-in
             // screens only (job cards, the tracker, crew lifecycle); no signed-out cold load imports them.
             // bootReach puts them in signed-in-shared / signed-in-pages, but once the import loaders

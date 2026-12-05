@@ -58,6 +58,7 @@ import { SavedOnlyState } from "@/components/dashboard/SavedOnlyState";
 import { welcomeJobsNear, WELCOME_COPY } from "../../../supabase/functions/_shared/welcomeEmail";
 import { enHome } from "@/lib/i18n/enHome";
 import { esHome } from "@/lib/i18n/esHome";
+import { es } from "@/lib/i18n/es";
 import { enHomeMore } from "@/lib/i18n/enHomeMore";
 import { enNewMember } from "@/lib/i18n/enNewMember";
 import { esNewMember } from "@/lib/i18n/esNewMember";
@@ -248,7 +249,8 @@ describe("Q4-21: Home, the first-job Home and saving a job", () => {
     const { container } = render(wrap(<SavedOnlyState savedRead={{ failed: false, onRetry: () => undefined, retrying: false, total: 0 }} />));
     expect(container.textContent).toContain("Open a job and tap the bookmark at the top to keep it here.");
     expect(src("src/pages/home/Dashboard.tsx")).toContain("useSaveJob({ user, savedJobIds, setSavedJobIds, onShowSaved: showSaved })");
-    expect(esHome["home.seeSaved"]).toBe("Ver guardados");
+    // The Save toast's words moved with their English to enJobs (land #5144 bundle sizes); their Spanish is in es.ts.
+    expect(es["home.seeSaved"]).toBe("Ver guardados");
   });
 
   it("FTU-0074: Get started has a Pick what you can do step right after Apply to your first job", () => {

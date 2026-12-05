@@ -470,6 +470,11 @@ describe("review-turnaround promises come from reviewSla", () => {
         "and this one is binding copy in a legal document",
       "src/components/profile/credentialsTab/CredentialsNotices.tsx":
         "credential re-upload — 'within one business day'; a third, different number",
+      // Fix queue 12-03 Q1-07 (DEC-199): the Deliver rules line now also says the third strike "puts your whole
+      // account under review", so the line matches SURFACE. Its 'within 2 hours' is NOT a review turnaround.
+      "src/lib/i18n/enDeclSell.ts":
+        "the Helpr delivery missed-pickup window, 'within 2 hours of the pickup time', delivered by public.helpr_task_sweep " +
+        "(accepted AND pickup_slot_start + interval '2 hours' <= now() records the delivery strike); not an admin review turnaround",
       // src/pages/info/helpCenter/helpCenterContent.ts was the fourth entry. Its
       // "reviews all reports within 24 hours" is GONE, not renumbered, so the
       // file correctly dropped out of `hits` and the `stale` assertion below

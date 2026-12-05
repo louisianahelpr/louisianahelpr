@@ -8,6 +8,7 @@ import { Link } from "react-router-dom";
 import { KeyRound } from "lucide-react";
 import AppPage from "@/components/AppPage";
 import "@/lib/i18n/enSections";
+import "@/lib/i18n/enRentalsGate";
 import { Button } from "@/components/ui/button";
 import { BrowseEmptyState } from "@/components/ui/BrowseEmptyState";
 import { SectionScreen } from "@/components/sections/SectionScreen";

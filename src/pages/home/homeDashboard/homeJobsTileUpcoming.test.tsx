@@ -34,6 +34,12 @@ vi.mock("@/components/job-card/activityFilters", async (importOriginal) => ({
   appliedActivityBucket: (a: { bucket: string }) => a.bucket,
 }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false, useFeatureStatus: () => ({ on: false, settled: true, lastAnswer: false }) }));
+// Home reads the member's shop orders whatever the shops switch says (useHomeSummary): answered here, never fetched.
+vi.mock("@/lib/shops/orders", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/shops/orders")>()),
+  fetchMyOrders: async () => [],
+  fetchShopOrders: async () => [],
+}));
 // badge = To-do (design-a2, 2026-10-20): the "need you" count is the shared to-do list; one job to-do here.
 // B51: the hook lives in useNeedsYouTodos.ts beside the lazily loaded derivations (none needed for the tile counts).
 vi.mock("./useNeedsYouTodos", () => ({ useNeedsYouTodos: () => ({ todos: [{ id: "p-n1", section: "jobs" }], onOldCall: () => false }), useHomeDerive: () => null }));

@@ -322,12 +322,17 @@ BEGIN
   INSERT INTO public.admin_audit_log (admin_id, action, target_type, target_id, details)
   VALUES (v_uid, 'shop_links_removed', 'shop', v_s.id::text,
           jsonb_build_object('reason', v_reason, 'kind', p_kind, 'removed', to_jsonb(v_removed)));
-  PERFORM public.declutter_notify(v_s.owner_id, 'shops_updates',
-    CASE WHEN cardinality(v_removed) = 1 THEN 'We took a link off your shop' ELSE 'We took links off your shop' END,
-    v_reason || CASE WHEN v_reason ~ '[.!?]$' THEN '' ELSE '.' END
-      || CASE WHEN cardinality(v_removed) = 1 THEN ' You can add a different one in Edit shop.'
-              ELSE ' You can add different ones in Edit shop.' END,
-    '/shops/mine', NULL);
+  -- One literal title per branch, so the notice's kind never rests on a title built at run time (AUD31-22,
+  -- declutterNoticesNameTheItemSweepRemindTask).
+  IF cardinality(v_removed) = 1 THEN
+    PERFORM public.declutter_notify(v_s.owner_id, 'shops_updates', 'We took a link off your shop',
+      v_reason || CASE WHEN v_reason ~ '[.!?]$' THEN '' ELSE '.' END || ' You can add a different one in Edit shop.',
+      '/shops/mine', NULL);
+  ELSE
+    PERFORM public.declutter_notify(v_s.owner_id, 'shops_updates', 'We took links off your shop',
+      v_reason || CASE WHEN v_reason ~ '[.!?]$' THEN '' ELSE '.' END || ' You can add different ones in Edit shop.',
+      '/shops/mine', NULL);
+  END IF;
   RETURN cardinality(v_removed);
 END;
 $fn$;

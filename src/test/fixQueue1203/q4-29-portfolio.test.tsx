@@ -26,7 +26,7 @@ vi.mock("@/lib/portfolioStorage", () => ({
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: { from: () => ({ update: () => ({ eq: async () => ({ error: null }) }) }) },
 }));
-vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }) }));
+vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 
 import { usePortfolio } from "@/components/profile/profileEditForm/usePortfolio";
 import { RecentWorkSection } from "@/components/profile/profileEditForm/RecentWorkSection";

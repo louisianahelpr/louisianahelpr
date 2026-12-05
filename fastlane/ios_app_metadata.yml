@@ -54,9 +54,9 @@ app_store:
 # Values must be double-quoted single-line strings so the sync script can
 # parse them. Keys are synced in alphabetical order; add new ones here first.
 permission_strings:
-  NSCameraUsageDescription: "Helpr needs camera access so you can take before and after job photos and upload verification documents."
+  NSCameraUsageDescription: "Louisiana Helpr uses your camera to take photos for your listings, your profile and your jobs."
   NSFaceIDUsageDescription: "Helpr uses Face ID to confirm it's you when you unlock the app and before sensitive actions like cashing out."
-  NSLocationWhenInUseUsageDescription: "Helpr uses your location to show nearby jobs, and to share your position with the poster while you are on your way to a job — including when your screen is off — until you mark yourself arrived. Tracking stops there."
+  NSLocationWhenInUseUsageDescription: "Louisiana Helpr uses your location to show jobs and items near you. If you take a job, it shares your position with the poster only while you're on your way, even with the screen off, and stops when you arrive."
   # Present for TWO reasons, neither of which is that the app requests Always.
   # 1. App Store Connect rejected build 7101 (v1.0.4) with ITMS-90683 for its
   #    absence: Apple's static analysis reads the BINARY, and
@@ -71,4 +71,4 @@ permission_strings:
   NSMicrophoneUsageDescription: "Louisiana Helpr uses the microphone when you record a voice note or dictate a message in chat."
   NSSpeechRecognitionUsageDescription: "Helpr transcribes your voice so you can dictate chat messages instead of typing."
   NSPhotoLibraryAddUsageDescription: "Helpr can save downloaded receipts and shared images to your photo library."
-  NSPhotoLibraryUsageDescription: "Helpr needs photo library access so you can upload job details, progress photos, and verification documents."
+  NSPhotoLibraryUsageDescription: "Louisiana Helpr uses your photos when you pick them for a listing, your profile, a job or a message."

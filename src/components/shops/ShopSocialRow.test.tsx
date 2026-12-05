@@ -10,6 +10,7 @@
  * @mutate src/components/shops/ShopProfile.tsx |   if (!about && !anyLink) return null; |   if (!about) return null;
  */
 import { afterEach, describe, expect, it } from "vitest";
+import { blankComments } from "@/test/helpers/blankNonCode";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -86,7 +87,7 @@ describe("ShopSocialRow", () => {
     for (const f of ["ShopSocialRow.tsx", "ShopSocialPagesFields.tsx", "socialIcons.tsx"]) {
       const src = readFileSync(join(process.cwd(), "src/components/shops", f), "utf8");
       // rel="nofollow" is the search-engine hint on a member's link, not the word on screen.
-      expect(src.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ""), f).not.toMatch(/(?<!no)follow/i);
+      expect(blankComments(src), f).not.toMatch(/(?<!no)follow/i);
     }
   });
 });

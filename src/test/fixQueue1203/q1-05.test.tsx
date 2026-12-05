@@ -151,7 +151,7 @@ describe("FTU-0767 / FTU-1760: offer, saver and watch notices to a buyer say the
     for (const n of ["declutter_send_saver_offer", "declutter_auto_offer_new_saver"]) {
       const f = def(n);
       const notice = f.slice(f.indexOf("'Offer on an item you saved'"), f.indexOf("'/declutter?tab=buying'"));
-      expect(notice.match(new RegExp(`\\(${fee("v_amount").replace(/[().+]/g, "\\$&")}\\) / 100\\.0`, "g"))?.length, n).toBe(2);
+      expect(notice.match(new RegExp(`\\(${fee("v_amount").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\) / 100\\.0`, "g"))?.length, n).toBe(2);
       expect(notice.match(/declutter_buyer_fee_cents\(v_item\.current_price_cents\)/g)?.length, n).toBe(2);
       expect(notice, n).not.toContain("to_char(v_amount / 100.0");
     }

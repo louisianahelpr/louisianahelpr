@@ -215,10 +215,11 @@ const KNOWN_NETWORK_POLLERS: Record<string, { ms: number; why: string }> = {
   "components/declutter/DeclutterHandoverTalk.tsx refetchInterval": { ms: 15_000, why: "the Declutter handover chat (#3730): re-reads the open chat so the other side's message shows; on only while the chat sheet is open (?talk=<id>), at the floor, never in the background" },
   "components/declutter/DeliveryTalk.tsx refetchInterval": { ms: 15_000, why: "the delivery chat (BUY-36, 20261031231948): re-reads the open chat so another side's message shows; on only while the chat sheet is open, and the sheet unmounts when it closes" },
   "components/declutter/DeclutterOrderTalk.tsx refetchInterval": { ms: 15_000, why: "the paid-order chat (D2-1, 20261030004216): re-reads the open chat so the other side's message shows; on only while the chat sheet is open (?order_talk=<order id>), at the floor, never in the background" },
+  "pages/profile/giftCards/useGiftClaimAndReturn.ts setInterval": { ms: 2_000, why: "back from Stripe with a paid gift card (?gift=success, FTU-1382): re-reads the member's own sent list until its newest row reads paid (the webhook mints it); on only after that return, SENT_POLL_TRIES (10) ends it, so at most 10 reads over 20 s, then a 'still processing' toast" },
   "components/declutter/DeclutterOfferPanel.tsx refetchInterval": { ms: 1_500, why: "back from saving a card for Buy now / Make an offer: re-reads the saved card until Stripe's webhook files it; on only while resuming, and CARD_WAIT_MS (10 s) ends it, so at most ~7 reads" },
 };
 // @two-way src/test/hotQueryLoad.test.ts:stale below-floor entry
-const BELOW_FLOOR_ALLOWED = new Set(["pages/auth/SignupPending.tsx setInterval", "pages/auth/CompleteProfile.tsx setInterval", "components/declutter/DeclutterOfferPanel.tsx refetchInterval", "components/declutter/DeclutterPaySettling.tsx refetchInterval", "components/notificationPreferences/SmsAlertsCard.tsx refetchInterval"]);
+const BELOW_FLOOR_ALLOWED = new Set(["pages/auth/SignupPending.tsx setInterval", "pages/auth/CompleteProfile.tsx setInterval", "components/declutter/DeclutterOfferPanel.tsx refetchInterval", "components/declutter/DeclutterPaySettling.tsx refetchInterval", "components/notificationPreferences/SmsAlertsCard.tsx refetchInterval", "pages/profile/giftCards/useGiftClaimAndReturn.ts setInterval"]);
 
 describe("hot-query load (Q53)", () => {
   it("scans a real source tree", () => {

@@ -298,17 +298,17 @@ function GenericOfferedActions({ app, job, onHelperResponse, respondingHelperApp
       )}
       {/* JOB-551: a direct offer is pending by construction, and can_message_in_job lets the offered Helpr write to the
           poster while it is. So they can ask "Is there parking?" before saying yes. */}
-      {direct && !isExpired && job.customer_id && (
+      {direct && !isExpired && job.customer_id ? (
         <Button asChild variant="ghost" size="sm" className="w-full" data-offer-message="">
           <Link
-            to={`/messages?jobId=${encodeURIComponent(job.id)}&userId=${encodeURIComponent(job.customer_id)}`}
+            to={`/messages?jobId=${encodeURIComponent(job.id)}&userId=${job.customer_id}`}
             onClick={(e) => e.stopPropagation()}
           >
             <MessageCircle className="w-4 h-4" aria-hidden />
             {posterFirst ? t("msg.offer.askNamed", { name: posterFirst }) : t("msg.offer.ask")}
           </Link>
         </Button>
-      )}
+      ) : null}
       {isExpired ? null : (() => {
         const pair = (
           <>

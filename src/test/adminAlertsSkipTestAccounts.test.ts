@@ -54,6 +54,7 @@ const ADMIN_NOTIFIERS: Record<string, Kind> = {
   auto_restrict_repeat_violators: "link",
   block_user_and_settle: "link",
   declutter_answer_no_show: "caller", // 20261031004529: the seller answering a buyer's no-show report
+  declutter_alert_held_listing: "explicit", // 20261203191654 (fix queue 12-03 Q1-05, DEC-568): a listing held for an admin; NOT is_seed and NOT is_test_subject(i.seller_id) before any notice
   declutter_alert_overdue_checks: "explicit", // 20261101042045: listings on sale 45+ min with no check; NOT is_test_subject(i.seller_id) and NOT is_seed in the select
   declutter_ship_problem_scan: "explicit", // 20261103204805: a carrier scan opens a problem; NOT (is_seed OR is_test_subject(buyer) OR is_test_subject(seller)) before the admin notice
   declutter_handover_sweep: "explicit", // 20261031004529: the 60-day held sale

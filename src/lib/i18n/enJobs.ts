@@ -59,6 +59,11 @@ export const enJobs = {
   "jobPage.boost": "Boost",
   // JOB-209: the Boost row on the no-applicants card (NoApplicantsYet).
   "jobPage.boostWhy": "Put your job at the top of the feed for a while",
+  // The Save toast (useSaveJob.ts, Jobs Browse and the Dashboard's cards). Here, not enHome: Home's first screen never
+  // saves a job, and these rode its dictionary onto /home (Q178 critical path, 12-03).
+  "home.saved": "Saved",
+  "home.savedWhere": "Find it in Filters › Saved jobs only.",
+  "home.seeSaved": "See saved",
 } as const;
 
 addEnglish(enJobs);

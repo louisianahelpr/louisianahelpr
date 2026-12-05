@@ -126,8 +126,6 @@ export function Hero({ greetingBrand }: { greetingBrand: string | null }) {
         </div>
         {/* V-583 (audit 12-3): the cost, right under the buttons. */}
         <p className="lh25-free" data-testid="sponsor-free">{C.hero.free}</p>
-        {/* FTU-1111 (audit 12-3): a visitor here to enter is pointed to the Facebook post. */}
-        <p className="lh25-free" data-testid="sponsor-enter-line"><a href={C.links.facebookPage} target="_blank" rel="noopener noreferrer">{C.hero.enterLine}</a></p>
         <Countdown />
         {/* FTU-1093 (audit 12-3): no "late sponsors welcome" once every December day is done. */}
         {giveawaysOver(Date.now()) ? null : <p className="lh25-deadline">{C.hero.deadline}</p>}
@@ -570,8 +568,7 @@ export function Footer() {
   return (
     <footer className="lh25-footer">
       <p className="lh25-footer-brand">
-        {/* V-595 (audit 12-3): the bars are their own spans, so a phone stacks the three and never ends a line on "|". */}
-        <strong>{C.footer.brand}</strong><span className="lh25-footer-sep" aria-hidden="true"> | </span><a href={C.links.website}>{C.links.websiteLabel}</a><span className="lh25-footer-sep" aria-hidden="true"> | </span><a href={`mailto:${C.links.email}`}>{C.links.email}</a>
+        <strong>{C.footer.brand}</strong> | <a href={C.links.website}>{C.links.websiteLabel}</a> | <a href={`mailto:${C.links.email}`}>{C.links.email}</a>
       </p>
       <p>{C.footer.based}</p>
       <p className="lh25-footer-links">

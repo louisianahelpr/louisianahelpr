@@ -354,11 +354,6 @@ a.lh25-lineup-brand::after { content: "↗" / ""; margin-left: .35em; font-weigh
 .lh25-footer { text-align: center; padding: 32px 16px 40px; color: var(--muted); font-size: 14.5px; }
 .lh25-footer p { margin: 0 0 8px; }
 .lh25-footer-brand { overflow-wrap: anywhere; }
-/* V-595 (audit 12-3): on a phone the name, website and email stack, with no stray "|" at a line end. */
-@media (max-width: 639px) {
-  .lh25-footer-brand { display: flex; flex-direction: column; align-items: center; }
-  .lh25-footer-sep { display: none; }
-}
 /* #79 (12-02): the website and email links were as small as the text line; 44px tall like .lh25-footer-links a. */
 .lh25-footer-brand a { display: inline-flex; align-items: center; min-height: 44px; }
 .lh25-footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; }
@@ -399,8 +394,7 @@ a.lh25-lineup-brand::after { content: "↗" / ""; margin-left: .35em; font-weigh
   .lh25-lineup { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   /* Flex so a short last row (a card hidden until its placeholder is filled) stays centred. */
   .lh25-grid-gets { display: flex; flex-wrap: wrap; justify-content: center; }
-  /* V-589 (audit 12-3): the four cards sit in one row of four (the fourth sat alone on a second row). */
-  .lh25-grid-gets > .lh25-card { flex: 0 1 calc((100% - 48px) / 4); }
+  .lh25-grid-gets > .lh25-card { flex: 0 1 calc((100% - 32px) / 3); }
   .lh25-founder-card { flex-direction: row; align-items: center; padding: 40px 48px; gap: 36px; }
   .lh25-ask { flex-direction: row; text-align: left; padding: 36px 44px; gap: 28px; }
   .lh25-section { padding-top: 68px; }

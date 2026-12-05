@@ -64,8 +64,7 @@ describe("Q4-04: /25days", () => {
   });
 
   it("V-570: the live day is a plain status line, not a box that looks like a button", () => {
-    // V-591 (Q5-130): no-break spaces keep "Day 3 of 25" on one line.
-    expect(C.hero.countdownLive).toBe("Live now · Day\u00a0{day}\u00a0of\u00a025");
+    expect(C.hero.countdownLive).toBe("Live now · Day {day} of 25");
     const rule = /\.lh25-countdown-live \{([^}]*)\}/.exec(CSS)?.[1] ?? "";
     expect(rule).toContain("font:");
     expect(rule).not.toMatch(/border|padding/);
@@ -114,8 +113,7 @@ describe("Q4-04: /sponsor", () => {
   it("FTU-1473: no promise that each brand's prize gets its own winner or that days have 2-3 brands", () => {
     const words = JSON.stringify(C);
     expect(words).not.toMatch(/its own winner|two or three brands/);
-    // FTU-1110 (Q5-130): step 1 no longer names past days.
-    expect(C.howItWorks.steps[0].body).toBe("Choose any day still to come (or several!). Several brands share each day, and every brand is featured and tagged in that day's post.");
+    expect(C.howItWorks.steps[0].body).toBe("Choose any day (or days!) from December 1–25. Several brands share each day, and every brand is featured and tagged in that day's post.");
     expect(C.faq.items.find((i) => i.q === "Can more than one brand be on the same day?")?.a).toBe("Yes. Most days feature several brands, and every brand is featured and tagged in that day's post. We'll let you know who won your prize.");
   });
 

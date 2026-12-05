@@ -1,6 +1,6 @@
 {
   "note": "written by scripts/open-sync-trackers.mjs; read by src/test/openFeedsMirrored.test.ts",
-  "measured_at": "2026-12-05T01:53Z",
+  "measured_at": "2026-12-05T09:16Z",
   "issues": {
     "readable": true,
     "open": [
@@ -99,7 +99,7 @@
         "number": 5134,
         "title": "nightly-red: main: Sensitive review record",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47423245218",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47465326102",
         "runTruncated": false
       }
     ]
@@ -145,14 +145,6 @@
         "source": "slack-ops-alert:custom",
         "status": "open",
         "title": "# cron http failure(s) in the last hour",
-        "issue": null
-      },
-      {
-        "fingerprint": "e49f68d9cbd6a2ac70d216dee53051a5",
-        "source_kind": "error_logs",
-        "source": "push-tokens-empty",
-        "status": "open",
-        "title": "no device can receive a push",
         "issue": null
       },
       {

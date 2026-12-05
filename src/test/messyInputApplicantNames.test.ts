@@ -84,9 +84,11 @@ describe("the applicant sweeps' names match what the app renders", () => {
   });
 
   it("an open job's primary is Applicants", () => {
-    // label={`Applicants${count > 0 ? ` (${count})` : ""}`}: the word leads, a count may follow.
-    expect(open, "OpenStep's Applicants primary label moved").toMatch(/label=\{`Applicants\$\{/);
-    for (const name of ["Applicants", "Applicants (1)"]) expect(name).toMatch(APPLICANTS_PRIMARY);
+    // FTU-0254: "Review {n} applicant(s)" while someone waits (the face's words), else "Applicants ({count})".
+    expect(open, "OpenStep's Applicants primary label moved").toMatch(/label=\{applicantsPrimaryLabel\(applicantsPrimary\)\}/);
+    expect(open).toContain("return `Applicants (${a.count})`;");
+    expect(open).toContain("if (n > 0) return `Review ${n} applicant${n === 1 ? \"\" : \"s\"}`;");
+    for (const name of ["Applicants (0)", "Applicants (2)", "Review 1 applicant", "Review 3 applicants"]) expect(name).toMatch(APPLICANTS_PRIMARY);
   });
 
   it("the private-note and decline buttons match", () => {

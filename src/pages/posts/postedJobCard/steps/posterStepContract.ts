@@ -34,7 +34,8 @@ export interface PosterStepCtx {
   helperWorking?: boolean;
   /** An open job's Applicants button, drawn as the ONE row's primary beside
    *  More (owner, 2026-10-08: "More (left) + one primary"). */
-  applicantsPrimary?: { count: number; onOpen: () => void } | null;
+  /** FTU-0254: `pending` is the applicants still waiting on an answer, the face's "Review {n}" count. */
+  applicantsPrimary?: { count: number; pending?: number; onOpen: () => void } | null;
   /** The poster's own auto-release setting; changes what the wait is called. */
   instantReleaseOn: boolean;
   navigate: (to: string) => void;

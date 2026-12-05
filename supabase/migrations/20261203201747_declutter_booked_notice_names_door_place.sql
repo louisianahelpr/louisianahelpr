@@ -13,6 +13,39 @@
 -- Every rule, error and grant is unchanged. Replay-safe: CREATE OR REPLACE.
 -- Proof: src/test/pglite/declutterBookedNoticeNamesDoorPlace.pglite.mjs (3x replay; NEW_MIGRATION=skip is red).
 
+-- The door place line, for the order's SELLER only (land #5144, placeLabelsSellerOnly): the seller's own label with its
+-- address ("Office (412 Jefferson St)"), the address alone when there is no label, NULL when there is no frozen place.
+-- p_to is the person the line is written for (the notice's recipient); anyone but the order's seller gets NULL, so a
+-- buyer's notice can never carry the label or the address. Internal: callable only from the definer functions here.
+-- Restated identically in 20261203201745 and 20261203201747 so each migration (and its PGlite proof) stands alone.
+CREATE OR REPLACE FUNCTION public.declutter_door_place_line(p_order_id uuid, p_to uuid)
+RETURNS text
+LANGUAGE plpgsql
+STABLE
+SET search_path TO 'public', 'pg_temp'
+AS $fn$
+DECLARE
+  -- The side of the person the line is for (the recipient), not the caller.
+  v_side text;
+  v_label text;
+  v_address text;
+BEGIN
+  SELECT CASE WHEN p_to IS NULL THEN NULL WHEN o.buyer_id = p_to THEN 'buyer' WHEN o.seller_id = p_to THEN 'seller' END INTO v_side
+    FROM public.declutter_orders o WHERE o.id = p_order_id;
+  IF v_side IS DISTINCT FROM 'seller' THEN
+    RETURN NULL;
+  END IF;
+  SELECT NULLIF(btrim(CASE WHEN v_side = 'seller' THEN pp.label END), ''), NULLIF(btrim(pp.address), '')
+    INTO v_label, v_address
+    FROM public.declutter_order_porch_places pp WHERE pp.order_id = p_order_id;
+  RETURN NULLIF(btrim(concat_ws(' ', v_label, CASE WHEN v_address IS NULL THEN NULL
+                                                   WHEN v_label IS NULL THEN v_address
+                                                   ELSE '(' || v_address || ')' END)), '');
+END;
+$fn$;
+REVOKE ALL ON FUNCTION public.declutter_door_place_line(uuid, uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.declutter_door_place_line(uuid, uuid) TO service_role;
+
 CREATE OR REPLACE FUNCTION public.declutter_book_pickup(p_order_id uuid, p_slot_start timestamptz)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -106,12 +139,7 @@ BEGIN
   -- (declutter_order_porch_places), built as the 1-hour reminder builds it (20261203175523): the seller's label with its
   -- address, the address alone when there is no label. No frozen place, or the buyer's own notice: reads as before.
   IF v_side = 'buyer' AND o.handover = 'pickup_home' THEN
-    SELECT NULLIF(btrim(concat_ws(' ', NULLIF(btrim(pp.label), ''),
-                                  CASE WHEN NULLIF(btrim(pp.address), '') IS NULL THEN NULL
-                                       WHEN NULLIF(btrim(pp.label), '') IS NULL THEN btrim(pp.address)
-                                       ELSE '(' || btrim(pp.address) || ')' END)), '')
-      INTO v_place
-      FROM public.declutter_order_porch_places pp WHERE pp.order_id = o.id;
+    v_place := public.declutter_door_place_line(o.id, o.seller_id);
   END IF;
   PERFORM public.declutter_notify(CASE WHEN v_side = 'buyer' THEN o.seller_id ELSE o.buyer_id END, 'payment',
     CASE v_kind WHEN 'booked' THEN 'Pickup booked' ELSE 'Pickup time changed' END,

@@ -441,12 +441,27 @@ function deviceOffline(): boolean {
   return isConfirmedOffline();
 }
 
+/** DEC-090 (Q4-30 review): English words a Declutter add-on's table uses -> their Spanish key (dbe.*, dte.*). */
+const DESIGNED_KEYS = new Map<string, string>();
+
+/** An add-on's error table (bundleErrors.ts, tradeErrors.ts) names the key for each of its English refusals. */
+export function addDesignedKeys(pairs: ReadonlyArray<readonly [english: string, key: string]>): void {
+  for (const [english, key] of pairs) DESIGNED_KEYS.set(english, key);
+}
+
 /**
  * DEC-090: the words rpcData put on an error (userMessage) in the reader's language. rpcData keeps the refusal's code
  * as designedCode; a Spanish reader gets de.<code> when it exists, everyone else the call site's English words.
  */
 export function designedWords(e: { userMessage?: unknown; designedCode?: unknown } | null | undefined): string | null {
   if (typeof e?.userMessage !== "string" || !e.userMessage) return null;
+  // DEC-090 (Q4-30 review): words a call site's own table picked (bundles, trades) have their own Spanish key, found by
+  // the exact English, so a refusal reworded for one RPC (the seller's "The buyer has no card saved") keeps its meaning.
+  const own = getLang() === "es" ? DESIGNED_KEYS.get(e.userMessage) : undefined;
+  if (own) {
+    const w = t(own as MsgKey);
+    if (w !== own) return w;
+  }
   return typeof e.designedCode === "string" && e.designedCode ? inLang(e.designedCode, e.userMessage) : e.userMessage;
 }
 

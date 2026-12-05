@@ -8,6 +8,8 @@
  * q4-30-wanted.test.tsx.
  *
  * @mutate src/lib/declutter/errors.ts |   return typeof e.designedCode === "string" && e.designedCode ? inLang(e.designedCode, e.userMessage) : e.userMessage; |   return e.userMessage;
+ * @mutate src/lib/declutter/errors.ts |   const own = getLang() === "es" ? DESIGNED_KEYS.get(e.userMessage) : undefined; |   const own = undefined as string \| undefined;
+ * @mutate src/lib/declutter/bundleErrors.ts | return wordInLang(`dbe.${message}`, BUNDLE_ERROR_COPY[message]); | return BUNDLE_ERROR_COPY[message];
  * @mutate src/pages/u/PublicProfilePage.tsx |   const desktopHidesTitle = !!q.data; |   const desktopHidesTitle = false;
  * @mutate src/components/profile/publicProfile/PublicProfileReviews.tsx | {wordInLang("pub.pp.reviewFrom", `Review from ${r.reviewer_name}`, { name: r.reviewer_name })} | {r.reviewer_name}
  */
@@ -72,6 +74,70 @@ describe("Q4-30 DEC-090: a Declutter server refusal reaches a Spanish reader in 
     expect(bundleErrorMessage(refused("card_required", "Save a card first."))).toBe(es["de.card_required" as keyof typeof es]);
     // A refusal with no Spanish yet keeps its English words, never a raw key.
     expect(declutterErrorMessage(refused("no_such_code_here", "Plain words."))).toBe("Plain words.");
+  });
+
+  it("DEC-090 every bundle and trade refusal, built through rpcData at its real call site, reads in Spanish", async () => {
+    const { BUNDLE_ERROR_COPY, BUNDLE_RPC_ERROR_COPY, rpcErrorMessage: bundleWords } = await import("@/lib/declutter/bundleErrors");
+    const { TRADE_RPC_ERROR_COPY, rpcErrorMessage: tradeWords } = await import("@/lib/declutter/tradeErrors");
+    const bundleCase = (rpc: keyof typeof BUNDLE_RPC_ERROR_COPY, code: string) => {
+      try {
+        rpcData({ data: null, error: { message: code } }, (err) => bundleWords(rpc, err));
+      } catch (e) {
+        return e;
+      }
+      throw new Error("rpcData did not throw");
+    };
+    const tradeCase = (rpc: keyof typeof TRADE_RPC_ERROR_COPY, code: string) => {
+      try {
+        rpcData({ data: null, error: { message: code } }, (err) => tradeWords(rpc, err));
+      } catch (e) {
+        return e;
+      }
+      throw new Error("rpcData did not throw");
+    };
+    const cases: Array<{ e: unknown; english: string }> = [];
+    for (const [rpc, table] of Object.entries(BUNDLE_RPC_ERROR_COPY) as Array<[keyof typeof BUNDLE_RPC_ERROR_COPY, Record<string, string>]>) {
+      for (const [code, english] of Object.entries(table)) cases.push({ e: bundleCase(rpc, code), english });
+    }
+    for (const [rpc, table] of Object.entries(TRADE_RPC_ERROR_COPY) as Array<[keyof typeof TRADE_RPC_ERROR_COPY, Record<string, string>]>) {
+      for (const [code, english] of Object.entries(table)) cases.push({ e: tradeCase(rpc, code), english });
+    }
+    expect(cases.length).toBeGreaterThan(60);
+    // English readers read each table's words, unchanged.
+    for (const { e, english } of cases) {
+      expect(declutterErrorMessage(e)).toBe(english);
+      expect(bundleErrorMessage(e)).toBe(english);
+    }
+    setLang("es");
+    await ensureLangLoaded();
+    const spanishValues = new Set(Object.values(es));
+    for (const { e, english } of cases) {
+      const words = declutterErrorMessage(e);
+      expect(words, english).not.toBe(english);
+      expect(spanishValues.has(words), `${english} -> ${words}`).toBe(true);
+      expect(bundleErrorMessage(e)).toBe(words);
+    }
+    // A refusal one RPC rewords keeps its own meaning: the seller reads about the BUYER's card, not "Save a card".
+    const sellerCard = declutterErrorMessage(bundleCase("declutter_answer_bundle", "card_required"));
+    expect(sellerCard).toBe(es["dbe.card_required_seller" as keyof typeof es]);
+    expect(sellerCard).not.toBe(es["de.card_required" as keyof typeof es]);
+    expect(declutterErrorMessage(tradeCase("declutter_offer_swap", "trades_off"))).toBe(es["dte.trades_off" as keyof typeof es]);
+    // bundleErrorMessage's own table branch (a bare code, not from rpcData) reads in Spanish too.
+    for (const code of Object.keys(BUNDLE_ERROR_COPY)) {
+      expect(bundleErrorMessage({ message: code })).toBe(es[`dbe.${code}` as keyof typeof es]);
+    }
+  });
+
+  it("DEC-090 every dbe./dte. key's English is its table's words, and its Spanish is written", async () => {
+    const { BUNDLE_ERROR_COPY } = await import("@/lib/declutter/bundleErrors");
+    const keys = Object.keys(en).filter((k) => k.startsWith("dbe.") || k.startsWith("dte."));
+    expect(keys.length).toBeGreaterThan(24);
+    for (const code of Object.keys(BUNDLE_ERROR_COPY)) expect(en[`dbe.${code}` as keyof typeof en]).toBe(BUNDLE_ERROR_COPY[code]);
+    for (const k of keys) {
+      const sp = es[k as keyof typeof es];
+      expect(sp, k).toBeTruthy();
+      expect(sp, k).not.toBe(en[k as keyof typeof en]);
+    }
   });
 });
 

@@ -114,7 +114,7 @@ describe("Q4-30 FTU-0199: a job's price on a profile is the one Search shows", (
 describe("Q4-30 FTU-0198: reviews a member got as a poster stay out of Helpr work", () => {
   it("FTU-0198 Helpr work counts only Helpr reviews, the poster reviews get their own list, and the trust line says as a Helpr", async () => {
     show({ ...base, poster: { reviews: [review("Paid fast", "poster"), review("Clear job notes", "poster", 3)], review_total: 2, avg_rating: 4 } });
-    const helprWork = (await screen.findByRole("heading", { name: "Helpr work" })).closest("section")!;
+    const helprWork = (await screen.findByRole("heading", { name: "Jobs done" })).closest("section")!;
     expect(helprWork.querySelector("[data-testid='pp-reviews-title']")?.textContent).toBe("Reviews · 1");
     expect(helprWork.textContent).toContain("Good yard work");
     expect(helprWork.textContent).not.toContain("Paid fast");
@@ -132,7 +132,7 @@ describe("Q4-30 FTU-0198: reviews a member got as a poster stay out of Helpr wor
       poster: { reviews: [review("Paid fast", "poster")], review_total: 1, avg_rating: 5 },
     });
     expect((await screen.findByTestId("pp-poster-reviews")).querySelector("[data-testid='pp-reviews-title']")?.textContent).toBe("As a poster · 1 review");
-    expect(screen.queryByRole("heading", { name: "Helpr work" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Jobs done" })).toBeNull();
     expect(screen.queryByTestId("pp-trust")).toBeNull();
   });
 

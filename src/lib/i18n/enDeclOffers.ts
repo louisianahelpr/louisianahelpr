@@ -187,6 +187,19 @@ export const enDeclOffers = {
   "dof.bl.rowPay": "Check out together: one payment.",
   "dof.bs.head": "Bundle and save",
   "dof.bs.see": "See {name}'s items",
+  // DEC-090 (fix queue Q4-30 review): every bundle refusal in the reader's language (bundleErrors.ts).
+  "dbe.invalid_bundle_percent": "Pick from 5% to 50% off.",
+  "dbe.invalid_request": "Ask about at most 200 items at a time.",
+  "dbe.invalid_request_sellers": "Ask about at most 200 sellers at a time.",
+  "dbe.bundle_size": "Pick 2 to 20 items from one seller.",
+  "dbe.bundle_one_seller": "A bundle request is for one seller's items.",
+  "dbe.bundle_free_item": "Free items are claimed on their own, not in a bundle request.",
+  "dbe.bundle_already_open": "You already asked this seller. Wait for their answer or take it back.",
+  "dbe.bundle_rate_limited": "You can ask one seller 3 times a day. Try again tomorrow.",
+  "dbe.bundle_not_found": "That bundle request isn't available anymore.",
+  "dbe.bundle_not_open": "This bundle request is already closed.",
+  "dbe.bundle_item_not_in_request": "Pick only items from this request.",
+  "dbe.card_required_seller": "The buyer has no card saved right now, so this can't go ahead yet. Try again later, or decline.",
 } as const;
 
 addEnglish(enDeclOffers);

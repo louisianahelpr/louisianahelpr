@@ -544,6 +544,20 @@ export const enDeclSell = {
   "dsl.ts.withdrawn": "Taken back.",
   "dsl.ts.voided": "Closed: one of the items is no longer available.",
   "dsl.ts.lapsed": "Ended: the trade didn't finish, so it closed. Nothing was charged.",
+  // DEC-090 (fix queue Q4-30 review): every trade refusal in the reader's language (tradeErrors.ts).
+  "dte.invalid_trade_rules": "Choose on or off.",
+  "dte.free_item_no_trades": "Free items are claimed, not traded.",
+  "dte.invalid_trade": "Pick one of your listings to offer.",
+  "dte.offered_item_not_yours": "Pick one of your own listings to offer.",
+  "dte.offered_item_not_available": "The item you offered isn't up for sale right now. Pick another one.",
+  "dte.trades_off": "This seller isn't taking trades on this item.",
+  "dte.trade_already_open": "You already offered a trade for this item. Wait for the answer or take it back.",
+  "dte.offered_item_in_trade": "That item is already offered in another trade. Take that offer back first, or pick another item.",
+  "dte.trade_rate_limited": "You can offer 10 trades a day. Try again tomorrow.",
+  "dte.trade_not_found": "That trade offer isn't available anymore.",
+  "dte.trade_not_open": "This trade offer is already closed.",
+  "dte.trade_expired": "This trade offer ran out of time.",
+  "dte.trade_needs_pickup": "Trades are picked up from the porch or at home. One of these items isn't set up for pickup.",
 } as const;
 
 addEnglish(enDeclSell);

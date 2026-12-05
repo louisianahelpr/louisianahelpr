@@ -6,7 +6,8 @@
  * src/test/rpcErrorCopyCoverage.test.ts (each bundle RPC's codes, read at the call site through this file's
  * `rpcErrorMessage("<rpc>", e)`).
  */
-import { DECLUTTER_ERROR_COPY as DC, declutterErrorMessage, designedWords } from "./errors";
+import { DECLUTTER_ERROR_COPY as DC, addDesignedKeys, declutterErrorMessage, designedWords } from "./errors";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /** Server codes only the bundle RPCs raise. */
 export const BUNDLE_ERROR_COPY: Record<string, string> = {
@@ -22,6 +23,17 @@ export const BUNDLE_ERROR_COPY: Record<string, string> = {
   bundle_not_open: "This bundle request is already closed.",
   bundle_item_not_in_request: "Pick only items from this request.",
 };
+
+// The seller-side and per-seller words below, kept once so the Spanish lookup matches them exactly.
+const SELLERS_INVALID_REQUEST = "Ask about at most 200 sellers at a time.";
+const SELLER_CARD_REQUIRED = "The buyer has no card saved right now, so this can't go ahead yet. Try again later, or decline.";
+
+// DEC-090 (Q4-30 review): each bundle refusal reads in Spanish to a Spanish reader (dbe.* in en/esDeclOffers).
+addDesignedKeys([
+  ...Object.entries(BUNDLE_ERROR_COPY).map(([code, words]) => [words, `dbe.${code}`] as const),
+  [SELLERS_INVALID_REQUEST, "dbe.invalid_request_sellers"],
+  [SELLER_CARD_REQUIRED, "dbe.card_required_seller"],
+]);
 
 /** Each bundle RPC's codes and their words (the rpcErrorCopyCoverage rule). */
 export const BUNDLE_RPC_ERROR_COPY = {
@@ -48,7 +60,7 @@ export const BUNDLE_RPC_ERROR_COPY = {
   // D-NEW12 (20261030135334): which sellers on a Browse page have a bundle discount ("Bundle deal" chip).
   declutter_bundle_sellers: {
     feature_disabled: DC.feature_disabled,
-    invalid_request: "Ask about at most 200 sellers at a time.",
+    invalid_request: SELLERS_INVALID_REQUEST,
     not_authenticated: DC.not_authenticated,
   },
   // Q2268 (20261104103528): ask one seller for several items; the seller answers Accept all / Pick some / Decline.
@@ -76,7 +88,7 @@ export const BUNDLE_RPC_ERROR_COPY = {
     bundle_not_open: BUNDLE_ERROR_COPY.bundle_not_open,
     // The buyer's checks again at the answer (declutter_lock_buyable_item / declutter_take_item). The SELLER reads
     // these, so a buyer-side refusal is said about the buyer, never "Save a card first".
-    card_required: "The buyer has no card saved right now, so this can't go ahead yet. Try again later, or decline.",
+    card_required: SELLER_CARD_REQUIRED,
     declutter_strikes_blocked: DC.declutter_strikes_blocked,
     item_not_available: DC.item_not_available,
     item_not_found: DC.item_not_found,
@@ -115,6 +127,6 @@ export function bundleErrorMessage(err: unknown): string {
   const designed = designedWords(e);
   if (designed) return designed;
   const message = typeof e?.message === "string" ? e.message.trim() : "";
-  if (message && Object.prototype.hasOwnProperty.call(BUNDLE_ERROR_COPY, message)) return BUNDLE_ERROR_COPY[message];
+  if (message && Object.prototype.hasOwnProperty.call(BUNDLE_ERROR_COPY, message)) return wordInLang(`dbe.${message}`, BUNDLE_ERROR_COPY[message]);
   return declutterErrorMessage(err);
 }

@@ -70,12 +70,15 @@ export const sponsorPage = {
     headlineLead: "You're invited!",
     headline: "25 Days of Louisiana Giveaways",
     subhead:
-      "Join the giveaways this December and get your brand in front of Louisiana families shopping for the holidays.",
-    primaryCta: "Join the Giveaways 🎁",
+      "Become a sponsor this December and get your brand in front of Louisiana families shopping for the holidays.",
+    // FTU-1111 (audit 12-3): "Join the giveaways" read like entering; the page says "sponsor" everywhere. Never "sponsor a
+    // day" (owner 2026-11-15: no copy promises a brand its own day; src/test/sponsorLineup.test.tsx).
+    primaryCta: "Become a sponsor 🎁",
     secondaryCta: "How It Works",
     countdownLabel: "Giveaways start in",
     // V-570 (audit 12-3): a plain status line, not a boxed one that looks like a button.
-    countdownLive: "Live now · Day {day} of 25",
+    // V-591 (audit 12-3): no-break spaces keep "Day 3 of 25" on one line on a phone.
+    countdownLive: "Live now · Day\u00a0{day}\u00a0of\u00a025",
     /**
      * Under the countdown (short: the hero has little room). Owner 2026-11-18: sign-ups never close. The Nov 22 ask
      * ended once the giveaways went live (audit 12-1 #11), so it now only welcomes late brands.
@@ -84,6 +87,8 @@ export const sponsorPage = {
     countdownUnits: { days: "days", hours: "hours", minutes: "min", seconds: "sec" },
     /** V-583 (audit 12-3): the cost, said right under the hero buttons. */
     free: "Free for businesses. You just donate the prize.",
+    /** FTU-1111 (audit 12-3): for an entrant who lands here; links to links.facebookPage. */
+    enterLine: "Here to enter? How to enter is on our Facebook post.",
     /** FTU-1099 (audit 12-3): a real number under the subhead; {n} is publicPartners().length. */
     partnerCount: "{n} businesses and brands are giving away prizes this December.",
   },
@@ -103,14 +108,15 @@ export const sponsorPage = {
      * the database, sponsor_settings.entry_url (20261119200128), and changes with no app build. Until it is set, the
      * button opens links.facebookPage.
      */
-    subhead: "Every day from December 1 to 25, Louisiana businesses are giving away gifts to Louisiana neighbors.",
+    // FTU-1103, FTU-1488 (audit 12-3): about a third of the sponsors are national brands.
+    subhead: "Every day from December 1 to 25, Louisiana businesses and brands are giving away gifts to Louisiana neighbors.",
     enterCta: "Entry details on our Facebook page",
     sponsorsCta: "See the sponsors",
     /** The one line about entering (owner 2026-11-21): the entry method is on the Facebook post only. No rules (12-01). */
     enterOnFacebook: "How to enter is on our Facebook post.",
     /** Owner 2026-12-01: the only line kept from the old rules, word for word. */
     notFacebook: "This giveaway isn't sponsored or run by Facebook.",
-    businessAsk: "Are you a Louisiana business?",
+    businessAsk: "Have a business or brand?",
     businessLink: "Become a sponsor →",
   },
 
@@ -123,10 +129,10 @@ export const sponsorPage = {
   about: {
     title: "What is Louisiana Helpr?",
     body:
-      "Louisiana Helpr is a homegrown community website and app built for the people of Louisiana. It's one place where neighbors can find local jobs and help, and buy and sell with Declutter. Along with louisianahelpr.com, we run the Louisiana Helpr Facebook page, where Louisiana families connect, share and support each other every day.",
+      "Louisiana Helpr is a homegrown community website and app built for the people of Louisiana. It's one place where neighbors can find local jobs and help, and buy and sell used things with their neighbors. Along with louisianahelpr.com, we run the Louisiana Helpr Facebook page, where Louisiana families connect, share and support each other every day.",
     /** FTU-1478 (audit 12-3): used in place of `body` only once links.facebookGroup is a real URL. */
     bodyWithGroup:
-      "Louisiana Helpr is a homegrown community website and app built for the people of Louisiana. It's one place where neighbors can find local jobs and help, and buy and sell with Declutter. Along with louisianahelpr.com, we run the Louisiana Helpr Facebook page and the Louisiana Helpr Community Facebook group, where Louisiana families connect, share and support each other every day.",
+      "Louisiana Helpr is a homegrown community website and app built for the people of Louisiana. It's one place where neighbors can find local jobs and help, and buy and sell used things with their neighbors. Along with louisianahelpr.com, we run the Louisiana Helpr Facebook page and the Louisiana Helpr Community Facebook group, where Louisiana families connect, share and support each other every day.",
     /**
      * `href` is set only for a section that is open to everyone today. A card
      * with `href: null` shows `soonLabel` instead of a link (Homes & Rentals
@@ -164,7 +170,7 @@ export const sponsorPage = {
   howItWorks: {
     title: "How it works",
     steps: [
-      { icon: "calendar", title: "Pick a day", body: "Choose any day (or days!) from December 1–25. Several brands share each day, and every brand is featured and tagged in that day's post." },
+      { icon: "calendar", title: "Pick a day", body: "Choose any day still to come (or several!). Several brands share each day, and every brand is featured and tagged in that day's post." },
       { icon: "gift", title: "Tell us your prize", body: "Donate anything you'd like: a product, a gift card, a service or a bundle." },
       { icon: "sparkle", title: "We do the work", body: "We design the graphics, write and publish the posts, tag and link your brand, run the entries and pick the winners." },
       { icon: "chart", title: "Your brand shines", body: "A Louisiana neighbor wins your prize, and local families see your brand." },
@@ -177,7 +183,7 @@ export const sponsorPage = {
       { icon: "star", title: "Featured on our socials", body: "Your brand and prize featured in the giveaway post on your day, alongside any other brands that share it." },
       { icon: "link", title: "Tags & links everywhere", body: "Your brand tagged and linked on our Facebook page and our website.", bodyWithGroup: "Your brand tagged and linked on our Facebook page, our group and our website." },
       { icon: "heart", title: "Real local engagement", body: "Louisiana families commenting, sharing and following, right in the middle of holiday shopping." },
-      { icon: "wall", title: "Featured on our sponsor wall", body: "Your logo on the 25 Days page all month, linked to your site." },
+      { icon: "wall", title: "Featured on our sponsor wall", body: "Your name and prize on the 25 Days page all month, linked to your site." },
     ],
   },
 
@@ -214,7 +220,8 @@ export const sponsorPage = {
   },
 
   sponsorWall: {
-    title: "Brands already joining the fun!",
+    // FTU-1103 (audit 12-3): entrants see this too, so it thanks the sponsors instead of pitching to brands.
+    title: "Thank you to our sponsors",
   },
 
   /**
@@ -311,6 +318,22 @@ export const sponsorPage = {
       "World Ballet Company: The Nutcracker": "https://www.facebook.com/WorldBalletCompany",
       "Written on the River": "https://www.facebook.com/writtenontheriver",
       "Zydeco Chop Chop": "https://www.facebook.com/ZydecoChopChop",
+      // FTU-1102, FTU-1489 (audit 12-3): business pages from the tracker's socials (fb, else ig), read 12-3. Still no page in
+      // the tracker: TABASCO, Breads and Sweets by Babs, Bake & Brush, Summar T. Photography, Haylie Rudisill, Bayou Grace
+      // Outfitters, Barclell Photography, Victoria Nicole Fine Art Portraits (the intro says only names with ↗ open a page).
+      "Teleflora": "https://www.facebook.com/teleflora",
+      "Texas Beard Company": "https://www.facebook.com/texasbeardcompany",
+      "Birdwell's": "https://www.facebook.com/shopbirdwells",
+      "CHIC by dmo": "https://www.facebook.com/chicbydmo",
+      "Restore Hyper Wellness Mandeville": "https://www.facebook.com/rhwmandeville/",
+      "Tree Frogs Adventure Park": "https://www.facebook.com/TreeFrogsPark/",
+      "GoodWolf Power Yoga": "https://www.facebook.com/GoodWolfPowerYoga",
+      "BIME Beauty": "https://www.facebook.com/BimeBeauty/",
+      "Jaboom Baits": "https://www.facebook.com/JaBoomBaitCo/",
+      "Adage Pilates Centre": "https://www.facebook.com/profile.php?id=61590524367202",
+      "Cajun Fiya": "https://www.instagram.com/cajunfiya/",
+      "Accesorios Para Niñas": "https://www.instagram.com/accesorios_by_chabe/",
+      "HOTWORX Kenner (Chateau Blvd)": "https://www.instagram.com/hotworxkennerchateaublvd/",
       // Holiday audit C4 (11-20): the names that had no link get the website they gave on the sign-up form
       // (sponsor_signups.website), else the Facebook or Instagram page from the form or the tracker's h.fb / h.ig.
       // Still none (no business page found yet): Breads and Sweets by Babs, Bake & Brush, Summar T. Photography,
@@ -462,7 +485,7 @@ export const sponsorPage = {
           { brand: "Mind the Skin Labs", prize: "1 pack Signal (pre-flare patch) + 1 pack Surge (active-flare patch)" },
           { brand: "Faith & Fire BBQ", prize: "Bible + seasoning" },
           { brand: "IOKA Skin+Science", prize: "$50 gift card" },
-          { brand: "Mind the Skin Labs", prize: "1 pack Signal + 1 pack Surge" },
+          { brand: "Mind the Skin Labs", prize: "1 pack Signal (pre-flare patch) + 1 pack Surge (active-flare patch)" },
           { brand: "Cajun Fiya", prize: "1 Cajun Fiya seasoning per winner" },
           { brand: "TABASCO", prize: "1 TABASCO hot sauce per winner" },
         ],
@@ -702,7 +725,7 @@ export const sponsorPage = {
         partners: [
           { brand: "Proof & Pour Wax Co.", prize: "8 oz candle + wax melt (one set each day)" },
           { brand: "Bashi", prize: "Gift card for their new products launching in January" },
-          { brand: "Mind the Skin Labs", prize: "1 pack Signal + 1 pack Surge" },
+          { brand: "Mind the Skin Labs", prize: "1 pack Signal (pre-flare patch) + 1 pack Surge (active-flare patch)" },
           { brand: "HOTWORX Denham Springs", prize: "1-month Sweat Basic membership + free equipment rental" },
           { brand: "Grand Kyiv Ballet: Swan Lake (Symphony of Lights)", prize: "Family four-pack: 4 tickets, The Strand Theatre Shreveport, Fri Jan 22 2027, 7 PM" },
           { brand: "Adagio Teas", prize: "Frosty's Faves Sampler Set (six holiday loose-leaf blends in collectible tins)" },
@@ -718,8 +741,10 @@ export const sponsorPage = {
   },
 
   claim: {
-    title: "Join the giveaways",
-    intro: "Pick one day or as many as you like. Brands share days, and every partner is featured and tagged on our socials.",
+    title: "Become a sponsor",
+    // FTU-1110 (audit 12-3): the ask to pick a day is said once, in `deadline` under this line (owner 11-18: the sign-up
+    // asks in full), not here too. FTU-1111: "sponsor", not "partner".
+    intro: "Brands share days, and every sponsor is featured and tagged on our socials.",
     dayCount: { one: "{n} brand joined", many: "{n} brands joined", none: "Open" },
     full: "Full",
     /** A day that is today or already past (audit 12-1 #12): its giveaway is announced, so it can't be picked. */
@@ -775,7 +800,8 @@ export const sponsorPage = {
       agree: "Please check this box to continue.",
       logoType: "Logos can be PNG, JPG or SVG.",
       logoSize: "That logo is over 5 MB. Try a smaller file.",
-      url: "Enter a full web address that starts with https://",
+      // FTU-1106 (audit 12-3): https:// is added for them; this only fires for an address with no dot.
+      url: "Enter your full web address, like yourbrand.com",
       full: "Sorry, {days} just filled up. Pick another day?",
       rateLimited: "Too many tries in a short time. Please wait a few minutes and try again.",
       generic: "Something went wrong and your sign-up wasn't saved. Please try again, or email admin@louisianahelpr.com.",
@@ -822,7 +848,7 @@ export const sponsorPage = {
 
   finalCta: {
     title: "Let's make this Louisiana's merriest December yet. 🎄⚜️",
-    button: "Join the Giveaways",
+    button: "Become a sponsor",
   },
 
   footer: {

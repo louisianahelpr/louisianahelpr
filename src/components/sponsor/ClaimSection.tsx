@@ -363,7 +363,7 @@ export function ClaimSection({
             <Input id={ID.ig} name="instagram" value={form.instagram} onChange={(e) => set("instagram", e.target.value)} placeholder="@yourbrand" />
           </Field>
           <Field id={ID.fb} label={F.facebook} error={err("facebook")}>
-            <Input id={ID.fb} name="facebook" value={form.facebook} onChange={(e) => set("facebook", e.target.value)} placeholder="your Facebook page" />
+            <Input id={ID.fb} name="facebook" value={form.facebook} onChange={(e) => set("facebook", e.target.value)} placeholder={F.facebookPlaceholder} />
           </Field>
           <Field id={ID.tt} label={F.tiktok} error={err("tiktok")}>
             <Input id={ID.tt} name="tiktok" value={form.tiktok} onChange={(e) => set("tiktok", e.target.value)} placeholder="@yourbrand" />

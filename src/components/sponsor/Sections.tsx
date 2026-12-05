@@ -218,7 +218,10 @@ export function About() {
         {group ? <ExternalButton href={group} icon="facebook" variant="solid">{C.about.groupButton}</ExternalButton> : null}
         {!group && preview ? <span className="lh25-btn lh25-btn-outline"><mark className="lh25-ph">{C.about.groupButton} {C.links.facebookGroup}</mark></span> : null}
         <ExternalButton href={C.links.facebookPage} icon="facebook">{C.about.pageButton}</ExternalButton>
-        <ExternalButton href={C.links.website} icon="globe">{C.about.websiteButton}</ExternalButton>
+        {/* FTU-0064 / FTU-1112 / FTU-1486 (audit 12-3): our own site opens in the same tab (and stays in the app). */}
+        <Link className="lh25-btn lh25-btn-outline" to="/" data-testid="about-explore">
+          <Icon name="globe" size={18} /> <span>{C.about.websiteButton}</span>
+        </Link>
       </div>
     </section>
   );

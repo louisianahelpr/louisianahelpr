@@ -135,9 +135,9 @@ export const sponsorPage = {
     features: [
       // /browse, not /jobs: /jobs asks a guest to sign in first (design audit area 01 #3, 2026-11-18).
       { icon: "briefcase", title: "Jobs", body: "Hire local help or find work near you.", href: "/browse", soonLabel: null },
-      // The section is called Homes everywhere in the app (owner 2026-10-18; src/test/homesNotRentalsInCopy.test.ts).
-      { icon: "home", title: "Homes", body: "Local homes and rentals, from your neighbors.", href: null, soonLabel: "Coming soon" },
-      { icon: "bag", title: "Shop & Declutter Local", body: "Buy and sell used things with Louisiana neighbors.", href: "/declutter", soonLabel: null },
+      // FTU-1112 / FTU-1487 (audit 12-3): no "Homes · Coming soon" card for brands, and the Declutter card is called
+      // Declutter, as it is everywhere else (Shops is not open to everyone yet).
+      { icon: "bag", title: "Declutter", body: "Buy and sell used things with Louisiana neighbors.", href: "/declutter", soonLabel: null },
     ],
     groupButton: "Visit our Facebook Group",
     pageButton: "Visit our Facebook Page",
@@ -740,11 +740,14 @@ export const sponsorPage = {
       email: "Email",
       phone: "Phone (optional)",
       website: "Website (optional)",
-      instagram: "Instagram (optional)",
-      facebook: "Facebook (optional)",
+      // FTU-1118 (audit 12-3): say why we ask (the owner tags every sponsor's Page in the day's post).
+      instagram: "Instagram (optional, so we can tag you)",
+      facebook: "Facebook page link (optional, so we can tag you)",
+      facebookPlaceholder: "facebook.com/yourbrand",
       tiktok: "TikTok (optional)",
       prizeDescription: "Prize description",
-      prizeDescriptionHint: "e.g. a candle gift set, a $50 gift card, a holiday bundle",
+      // FTU-1483 (audit 12-3): no suggested gifts (owner 11-17), and the prize is free for the winner (owner 11-20).
+      prizeDescriptionHint: "Anything you'd like to give: a product, a gift card, a service or an experience. It should be free for the winner (not a discount).",
       logo: "Logo (optional)",
       logoHint: "PNG, JPG or SVG, up to 5 MB",
       // Owner 11-17: four ways to get the prize to the winner; shipping to us stays the first, easiest choice.

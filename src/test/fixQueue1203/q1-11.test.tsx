@@ -180,7 +180,7 @@ describe("fix queue 12-03 Q1-11", () => {
     expect(prompts).toMatch(/const offerTip = !isHelper && !alreadyTipped && tipState\?\.state === "ask";/);
     expect(prompts).toMatch(/tipState\?\.state === "auto"[\s\S]{0,400}t\("jw\.autoTip\.amount"/);
     expect(prompts).toMatch(/<Dialog open=\{step === "tip" && tipDecided && offerTip && takesTips !== false\}/);
-    expect(src("src/components/reviewPanel/ReviewForm.tsx")).toMatch(/if \(rating === 5 && canTip && takesTips !== false && posterTip\?\.state === "ask"\) \{/);
+    expect(src("src/components/reviewPanel/ReviewForm.tsx")).toMatch(/if \(offerTipAfterReview\(rating\) && canTip && takesTips !== false && posterTip\?\.state === "ask"\) \{/); // Q4-03 (FTU-0422): 4 or 5 stars
     expect(enJobWorking["jw.autoTip.amount"]).toBe("Your automatic tip of {amount} goes to {name} within the hour.");
     expect(esJobWorking["jw.autoTip.amount"]).toMatch(/\{amount\}.*\{name\}/);
   });

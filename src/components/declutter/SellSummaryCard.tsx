@@ -105,10 +105,12 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
   const toggle = (f: SummaryField) => setOpen((o) => (o === f ? null : f));
   const row = (field: SummaryField) => ({ field, open: open === field, onToggle: () => toggle(field), busy, problem: problems?.[field] });
   const draft = ai.state.status === "done" ? ai.state.draft : null;
+  // One heading for both the folded card and the open one (only one renders), so the id is written once.
+  const heading = <h2 id="sell-summary-head" className="font-display font-moment text-ds-24 font-semibold leading-tight text-foreground">{t("sell.yourListing")}</h2>;
   if (fold) {
     return (
       <section className="space-y-2" aria-labelledby="sell-summary-head" data-sell-summary-folded="">
-        <h2 id="sell-summary-head" className="font-display font-moment text-ds-24 font-semibold leading-tight text-foreground">{t("sell.yourListing")}</h2>
+        {heading}
         <p className="text-ds-14 text-muted-foreground">{t("sf.fillIn")}</p>
         <Button type="button" variant="link" size="wrapSm" className="justify-start px-0 text-left font-semibold text-[hsl(var(--sage-ink))]" data-sell-fill-myself="" onClick={fold.onOpen}>
           {t("sf.fillMyself")}
@@ -118,7 +120,7 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
   }
   return (
     <section className="space-y-2" aria-labelledby="sell-summary-head">
-      <h2 id="sell-summary-head" className="font-display font-moment text-ds-24 font-semibold leading-tight text-foreground">{t("sell.yourListing")}</h2>
+      {heading}
       <p className="text-ds-14 text-muted-foreground">
         {/* Owner 11-21: a guest's photos are never sent, so nothing is written for them until they have an account. */}
         {s.isGuest ? t("sf.gu.aiNote") : t(busy ? "sell.writing" : draft ? "sell.wrote" : "sell.addPhotos")}

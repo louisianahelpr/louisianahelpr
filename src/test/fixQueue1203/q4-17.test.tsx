@@ -3,7 +3,7 @@
  * The item page renders for real; its reads and the heavy child panels are stubbed, so each test checks what one state
  * draws. V-214's guest and member seller cards render for real with their reads stubbed.
  *
- * @mutate src/components/declutter/DeclutterItemView.tsx | offers={!!user && it.accepts_offers !== false && it.status === "live"} listingDown | offers={!!user && it.accepts_offers !== false} listingDown
+ * @mutate src/components/declutter/DeclutterItemView.tsx | offers={!!user && it.accepts_offers !== false && it.status === "live"} guest={!user} listingDown | offers={!!user && it.accepts_offers !== false} guest={!user} listingDown
  * @mutate src/components/declutter/DeclutterItemView.tsx |       {forSale && !(isSeller && it.status === "live") && ( |       {!(isSeller && it.status === "live") && (
  * @mutate src/components/declutter/DeclutterItemView.tsx |             {photos.isError ? ( |             {false ? (
  * @mutate src/components/declutter/DeclutterItemView.tsx |     : it.status === "draft" ? { to: `/declutter/sell?item=${it.id}`, label: "ip.finishListing" } |     : it.status === "draft" ? null

@@ -25,7 +25,7 @@
 // @mutate src/components/profile/EarningsTab.tsx | const rangeTips = sumHelperTipDollars(rangeTipRows); | const rangeTips = 0;
 // @mutate src/components/profile/EarningsTab.tsx | const pageReady = useArrivalGate(!loading, streakState.settled && !ledgerPending); | const pageReady = useArrivalGate(!loading && !stripeLoading, streakState.settled && !ledgerPending);
 // @mutate src/components/profile/EarningsTab.tsx | ) : stripeBones ? <EarningsWalletBones /> : null} | ) : null}
-// @mutate src/components/profile/EarningsTab.tsx | useState<MoneyView>(() => moneyViewFromSearch(searchParams)) | useState<MoneyView>("earned")
+// @mutate src/components/profile/earningsTab/useMoneyOpenView.ts | useState<MoneyView>(() => moneyViewFromSearch(searchParams)) | useState<MoneyView>("earned")
 // @mutate src/components/profile/EarningsTab.tsx |       {view === "spent" && <SpentSection />} |       {false && <SpentSection />}
 // @mutate src/components/profile/EarningsTab.tsx |           {feeDue > 0 && ( |           {false && (
 // @mutate src/pages/profile/types.ts |   earnings: "Money", |   earnings: "Earnings & Payouts",

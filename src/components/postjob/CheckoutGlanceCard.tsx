@@ -40,7 +40,7 @@ export function CheckoutGlanceCard({
         data-glance-edit={screen}
         aria-label={tr("postJob.f.editRow", { row: label })}
         onClick={() => onEdit(screen)}
-        className={`${className} -my-3 inline-flex min-h-11 items-center gap-1 text-left font-semibold text-[hsl(var(--bark))] link-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm`}
+        className={`${className} -my-3 inline-flex min-h-11 items-center gap-1 text-left font-semibold text-[hsl(var(--bark))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm`}
       >
         {icon}{label}
       </InlineTextButton>

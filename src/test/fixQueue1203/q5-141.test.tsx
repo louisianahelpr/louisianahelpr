@@ -12,7 +12,7 @@
  * @mutate src/components/declutter/DeliveryRouteMap.tsx |     if (isNativePlatform) { |     if (false) {
  * @mutate src/components/sections/ExploreSearchEntry.tsx |   const label = t("srch.fieldJI"); |   const label = "Search all sections";
  * @mutate src/components/declutter/GoOnlineCard.tsx |   const pickHours = (h: number) => { setHours(h); if (online) flip.mutate({ on: true, h, r: radius }); }; |   const pickHours = (h: number) => { setHours(h); };
- * @mutate src/components/declutter/GoOnlineCard.tsx | { action: { label: tl("ddv.online.addZip"), onClick: () => go("/profile?tab=profile") } } | {}
+ * @mutate src/components/declutter/GoOnlineCard.tsx | { action: { label: tl("ddv.online.addZip"), onClick: openProfile } } | {}
  * @mutate src/lib/declutter/autoFree.ts |   if (days === null) return ""; |   if (days === null) return t("lp.afNever");
  * @mutate src/lib/i18n/enListingParts.ts |   "lp.ld.tradesOff": "Let buyers offer one of their listings as a swap instead of cash.", |   "lp.ld.tradesOff": "Buyers can't offer a trade.",
  * @mutate src/pages/helprs/FindHelprs.tsx |         {q.data && q.data.helprs.length >= HELPRS_MAX && shownHelprs >= q.data.helprs.length && ( |         {false && (
@@ -205,7 +205,8 @@ describe("Q5-141 Declutter", () => {
     expect(sw).toBeGreaterThan(choices);
     expect(src).toContain("if (online) flip.mutate({ on: true, h, r: radius })");
     expect(src).toContain("if (online) flip.mutate({ on: true, h: hours, r: m })");
-    expect(src).toContain('go("/profile?tab=profile")');
+    expect(src).toContain('const PROFILE_AREA = "/profile?tab=profile";');
+    expect(src).toContain('onClick: openProfile }');
     expect(en["ddv.online.addZip"]).toBe("Add ZIP code");
     expect(es["ddv.online.addZip"]).toBe("Agregar código postal");
   });

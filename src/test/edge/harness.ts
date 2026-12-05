@@ -178,6 +178,13 @@ function rewriteExternalImports(src: string): string {
     `import {$1} from "../../../supabase/functions/_shared/strikeRule.ts";`,
   );
 
+  // FTU-1649: `_shared/accountReopenedNotice.ts` has ZERO imports (the one "account open again" notice's words), so
+  // point at the REAL module.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/accountReopenedNotice\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/accountReopenedNotice.ts";`,
+  );
+
   // Q1918 + Q2148 (2): `_shared/salesTaxAdjustment.ts` imports only
   // `./caughtMessage.ts` (the caller passes its ops-alert poster), so the REAL
   // ledger writer runs against the mocked client.

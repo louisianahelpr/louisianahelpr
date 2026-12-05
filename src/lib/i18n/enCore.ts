@@ -58,7 +58,7 @@ export const enCore = {
   // Owner 11-21: a guest who filled a Declutter listing (src/lib/guestSellDraft.ts).
   "signup.sellSubtitle": "Your listing is saved on this device. Sign up and verify your email, and we'll bring you right back to post it.",
   "signup.saveItemSubtitle": "Sign up and we'll save it for you. We'll take you straight back to where you were.",
-  "zip.unknown": "We don't recognize that as a Louisiana ZIP code. Double-check it. It decides what's shown near you.",
+  "zip.unknown": "We don't recognize that as a Louisiana ZIP code. What shows near you goes by parish, so double-check it, or nearby posts won't reach you.",
   // Jobs browse (the section tabs)
   "tabs.browse": "Browse",
   "tabs.nToDo": "{n} to do",

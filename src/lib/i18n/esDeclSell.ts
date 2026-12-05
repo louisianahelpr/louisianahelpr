@@ -498,7 +498,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "ddv.q415.started": "La hora de recogida ya empezó. Escríbale a {who} para cambiarla.",
   "up.q415.hire": "Contratar a {name}",
   "up.q415.invite": "Invitar a un trabajo",
-  "up.q415.hireNote": "Publique un trabajo y ofrézcaselo primero a {name}. Si no lo acepta, queda abierto para todos.",
+  "up.q415.hireNote": "Publique un trabajo y ofrézcaselo a {name} antes que a nadie. Si no lo acepta, queda abierto para todos.",
   "up.q415.inviteNote": "Publique un trabajo y ofrézcaselo primero. Si no lo acepta, queda abierto para todos.",
   "ho.porchPhotoAlt": "Dónde se dejó el artículo",
   "ho.porchPhotoOpen": "Abrir la foto de dónde se dejó el artículo",

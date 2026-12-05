@@ -16,7 +16,7 @@ export const esFreeAsk: Record<keyof typeof enFreeAsk, string> = {
   "fask.or": " o ",
   "fask.loadFailed": "No pudimos cargar los horarios de recogida.",
   "fask.loading": "Cargando los horarios de recogida…",
-  "fask.noTimes": "{name} no tiene horarios de recogida la próxima semana. Guárdelo y vuelva a revisar, o hágale una pregunta a {name}.",
+  "fask.noTimes": "{name} no tiene horarios de recogida la próxima semana. Guárdelo y vuelva a revisar, o hágale a {name} una pregunta.",
   "fask.dayAria": "Día de recogida",
   "fask.timeAria": "Hora de recogida el {day}",
   "fask.noteLead": "Gratis, no se cobra nada. {name} elige quién se lo lleva. Si es usted, ",

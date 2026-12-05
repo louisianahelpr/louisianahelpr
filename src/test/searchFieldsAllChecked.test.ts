@@ -72,6 +72,9 @@ const NO_X: Record<string, string> = {
   // 2026-11-02 it got a "Clear search" ✕ and joined the press spec.
   // Owner 2026-11-18: the gift guides' menu search (public /gift-guides pages, signed out like the hero, so the
   // signed-in press specs never reach it). A native type="search" box: the browser's own clear control empties it.
+  // Fix queue Q4-05 (FTU-1617, 2026-12-03): the 404 page carries the landing's search box (the same heroSearchTargets
+  // submit), so it follows the hero's ruling.
+  "src/pages/info/NotFound.tsx": "the 404's copy of the landing hero search (FTU-1617, Q4-05): a submit box that navigates to /search, not a live filter; no ✕ by the hero's decision (Q2242)",
   "src/pages/info/giftGuides/GiftGuideShare.tsx": "gift guides search (the slim tool row under every title since the 11-18 PM redesign; was the menu search in GiftGuidesSidebar): public signed-out pages the signed-in press specs never open; native type=search clear (owner 2026-11-18)",
   "src/pages/info/giftGuides/fun/GuidePicksPicker.tsx": "the Gift planner's From our guides picker (owner 2026-11-21): a search in a dialog on a public signed-out page the signed-in press specs never open; native type=search clear, like the gift guides search above",
 };
@@ -256,7 +259,8 @@ describe("every search field is driven in a real browser (inventory minus checke
     // and opened from its magnifier, with a "Close search" ✕. Every icon-first field's ✕ became "Close search".
     // 2026-11-21 (owner, holiday fixes 1121d): +1, the Holiday Hub's "Search lights and events" (HolidayHub), opened from
     // its plain magnifier, with a "Close search" ✕.
-    expect(SEARCH_FIELD_FILES.length, SEARCH_FIELD_FILES.join("\n")).toBe(22);
+    // 2026-12-03 (fix queue Q4-05, FTU-1617): +1, the 404 page's copy of the landing hero search (NotFound, on NO_X).
+    expect(SEARCH_FIELD_FILES.length, SEARCH_FIELD_FILES.join("\n")).toBe(23);
     expect(X_FILES, "files rendering a search ✕").toEqual([
       "src/components/admin/AdminCommandPalette.tsx",
       "src/components/admin/AdminNotificationLogs.tsx",

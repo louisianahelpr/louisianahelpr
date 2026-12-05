@@ -171,14 +171,15 @@ export function NotificationPanelView({
         )}
         {withMessages && (
           // Messages, one tap from the bell (owner 11-08: the Declutter bar keeps only the bell and the photo).
+          // FTU-0090 (fix queue 12-03): named Inbox, the name the rail, the page title and Home use for /messages.
           <ListRow
             data-testid="bell-messages-row"
             onClick={() => { setOpen(false); navigate("/messages"); }}
-            aria-label={messagesUnread > 0 ? t("notif.messagesUnread", { n: formatUnreadBadge(messagesUnread) }) : t("nav.messages")}
+            aria-label={messagesUnread > 0 ? t("notif.inboxUnread", { n: formatUnreadBadge(messagesUnread) }) : t("inbox.title")}
             className="mx-4 my-2 w-auto shrink-0 gap-3 rounded-2xl border border-border bg-card px-4 py-3"
           >
             <MessageSquare className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
-            <span className="min-w-0 flex-1 text-ds-15 font-semibold text-foreground">{t("nav.messages")}</span>
+            <span className="min-w-0 flex-1 text-ds-15 font-semibold text-foreground">{t("inbox.title")}</span>
             {messagesUnread > 0 && (
               <span aria-hidden className="min-w-[20px] h-5 rounded-full px-1.5 text-ds-11 font-bold leading-5 text-center" style={{ background: "hsl(var(--alert))", color: "#fff" }}>
                 {formatUnreadBadge(messagesUnread)}

@@ -30,6 +30,8 @@ export const enNotifications = {
   "notif.view": "View",
   "notif.postAgain": "Post again",
   "notif.settings": "Notification settings",
+  // FTU-0090: the bell's row to /messages uses the Inbox name, like the rail and Home.
+  "notif.inboxUnread": "Inbox, {n} unread",
 } as const;
 
 addEnglish(enNotifications);

@@ -143,13 +143,13 @@ export default function FindHelprs() {
           onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null) && !townDraft && !town) setTownOpen(false); }}>
           <div className="min-w-0 flex-1 space-y-1.5">
             <Label htmlFor="helpr-town">{townLabel}</Label>
-            <Input ref={townInputRef} id="helpr-town" type="search" enterKeyHint="search" value={townDraft} maxLength={60} onChange={(e) => setTownDraft(e.target.value)} placeholder={w("pub.helprs.townPh", "e.g. Lafayette")} autoComplete="address-level2"
+            <Input ref={townInputRef} id="helpr-town" type="search" enterKeyHint="search" value={townDraft} maxLength={60} onChange={(e) => setTownDraft(e.target.value)} placeholder="e.g. Lafayette" autoComplete="address-level2"
               onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); closeTown(); } }} />
           </div>
           {/* Design audit 11-17 #31: md (48px), the input's own height; the default 56px stood taller than the field. */}
           <Button type="submit" variant="outline" size="md">
             <Search className="h-4 w-4" aria-hidden />
-            {w("pub.helprs.search", "Search")}
+            Search
           </Button>
           {/* md (48px) like the field and Search beside it, square (size icon is 56px: it stood 8px taller, its centre 4px off the
               field's; the press spec measures the centre). */}
@@ -239,7 +239,7 @@ export default function FindHelprs() {
                         )}
                         {/* Design audit 11-17 #31: "☆ New" with an empty star read like a zero rating; New is a chip. */}
                         {f.rating === "New" ? (
-                          <span className="rounded-full bg-muted px-2 py-0.5 text-ds-12 font-semibold text-foreground" data-helpr-new="">{w("pub.helprs.new", "New")}</span>
+                          <span className="rounded-full bg-muted px-2 py-0.5 text-ds-12 font-semibold text-foreground" data-helpr-new="">New</span>
                         ) : (
                           <span className="inline-flex items-center gap-1">
                             <Star className="h-3.5 w-3.5" aria-hidden />
@@ -253,7 +253,7 @@ export default function FindHelprs() {
                           {f.skills.map((s) => (
                             <li key={s} className="rounded-full border border-border/70 px-2.5 py-0.5 text-ds-12 text-foreground">{s}</li>
                           ))}
-                          {f.moreSkills > 0 && <li className="px-1 py-0.5 text-ds-12 text-muted-foreground">{w("pub.helprs.moreSkillsN", `+${f.moreSkills} more`, { n: f.moreSkills })}</li>}
+                          {f.moreSkills > 0 && <li className="px-1 py-0.5 text-ds-12 text-muted-foreground">+{f.moreSkills} more</li>}
                         </ul>
                       )}
                     </div>
@@ -269,7 +269,7 @@ export default function FindHelprs() {
                       {...ageGatedProps("post")}
                     >
                       <Send className="h-3.5 w-3.5" aria-hidden />
-                      {w("pub.helprs.offerJob", "Offer a job")}
+                      Offer a job
                     </Button>
                   </div>
                 </li>

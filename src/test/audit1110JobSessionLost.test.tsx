@@ -2,7 +2,7 @@
  * F260o (audit 11-10): a member whose session ended while on /jobs/<id> (Apply gave 401s) saw "This job isn't
  * available. It may have been filled, expired, or removed." The job was fine; the page had fallen through to the guest
  * branch and the public view did not list it. Now the page remembers it had a user and, when that user goes away
- * without the app's own Sign out, says "You’ve been signed out." with Log in back to this job.
+ * without the app's own Sign out, says "You've been signed out." with Log in back to this job.
  *
  * @mutate src/pages/jobs/JobDetail.tsx | if (user) hadUser.current = true; | if (user) hadUser.current = false;
  * @mutate src/pages/jobs/JobDetail.tsx | hadUser.current && !signedOutOnPurposeRecently(); | hadUser.current;
@@ -61,7 +61,7 @@ describe("F260o: the job page after the session ends", () => {
     expect(await screen.findByText("MEMBER JOB PAGE")).toBeTruthy();
     state.auth = { user: null, profile: null, isLoading: false };
     again();
-    expect(await screen.findByText("You’ve been signed out.")).toBeTruthy();
+    expect(await screen.findByText("You've been signed out.")).toBeTruthy();
     expect(screen.queryByText("This job isn't available")).toBeNull();
     const login = screen.getByRole("link", { name: "Log in" });
     expect(login.getAttribute("href")).toBe(`/login?redirect=${encodeURIComponent(`/jobs/${JOB_ID}`)}&signed_out=session-lost`);
@@ -74,13 +74,13 @@ describe("F260o: the job page after the session ends", () => {
     state.auth = { user: null, profile: null, isLoading: false };
     again();
     expect(await screen.findByText("This job isn't open anymore")).toBeTruthy();
-    expect(screen.queryByText("You’ve been signed out.")).toBeNull();
+    expect(screen.queryByText("You've been signed out.")).toBeNull();
   });
 
   it("a visitor who never had a session sees the guest page", async () => {
     state.auth = { user: null, profile: null, isLoading: false };
     open();
     expect(await screen.findByText("This job isn't open anymore")).toBeTruthy();
-    expect(screen.queryByText("You’ve been signed out.")).toBeNull();
+    expect(screen.queryByText("You've been signed out.")).toBeNull();
   });
 });

@@ -516,4 +516,6 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "ddv.shop.handedOver": "La tienda dice que lo entregó.",
   "ddv.stop.awayLabelShop": "La tienda no estaba: una foto de la puerta, tomada en la dirección de recogida",
   "ddv.stop.awayQShop": "¿Reportar que la tienda no estaba?",
+  // Fix queue 1203 FTU-1325: a profile's I have this on a post that is closed or out of reach.
+  "dsl.wh.answerGone": "Esa publicación ya cerró, o está demasiado lejos para contestarla.",
 };

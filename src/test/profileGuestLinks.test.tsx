@@ -6,7 +6,7 @@
  *     "I have this": the Wanted quick-list that answers THAT post (quickListHref), through sign-up for a guest;
  *     never on your own page.
  *
- * @mutate src/pages/u/PublicProfilePage.tsx | <Link to={guestAware(quickListHref(w), signedIn)} data-testid="pp-wanted-reply"> | <Link to={guestAware("/declutter", signedIn)} data-testid="pp-wanted-reply">
+ * @mutate src/pages/u/PublicProfilePage.tsx | <Link to={signedIn ? wantedAnswerHref(w) : guestAware(quickListHref(w), signedIn)} | <Link to={guestAware("/declutter", signedIn)}
  * @mutate src/pages/u/PublicProfilePage.tsx |                   {!isMe && (\n                    <Button asChild variant="outline" size="sm" className="shrink-0 rounded-full"> |                   {(\n                    <Button asChild variant="outline" size="sm" className="shrink-0 rounded-full">
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -101,7 +101,9 @@ describe("the share profile brings a guest back where they were going (audit L3,
     signedIn = { id: "u1" };
     const { unmount } = show();
     const [first] = await screen.findAllByTestId("pp-wanted-reply");
-    expect(first.getAttribute("href")!.startsWith("/declutter/sell?answer=")).toBe(true);
+    // Fix queue 1203 FTU-1325: a member answers THAT post on the Wanted tab, where I have this can offer a listing
+    // they already have (no duplicate listing); the quick list is the fallback when the post is out of reach.
+    expect(first.getAttribute("href")).toBe(`/declutter?tab=wanted&answer=${POST.id}`);
     unmount();
     myHandle = "eli-b";
     show();

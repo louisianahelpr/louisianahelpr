@@ -474,7 +474,6 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
         >
           {/* Header band */}
           <div className="px-6 pt-8 pb-4 text-center">
-            {/* Fix queue 1203 V-435: a small bar chart, not the gift box the Holiday gift guides use. */}
             <BarChart3 className="w-10 h-10 mx-auto mb-3" style={{ color: "hsl(var(--bark))" }} />
             {/* The ProfileTabHeader above already names the year — it
                 renders the page's <h1> ("Your {SEASON.title}"). This card used
@@ -518,7 +517,6 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
                 <p className="text-ds-15 font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>
                   No activity yet in {YEAR}
                 </p>
-                {/* Fix queue 1203 V-436: the one instruction here, at a readable size and full-contrast muted ink. */}
                 <p data-wrapped-empty-help="" className="text-ds-14 font-sans text-muted-foreground">
                   Post a job or help a neighbor to start building your story.
                 </p>

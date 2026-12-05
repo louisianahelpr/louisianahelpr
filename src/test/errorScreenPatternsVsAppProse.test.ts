@@ -47,6 +47,8 @@ const HEALTHY_PROSE = [
 const REAL_ERROR_COPY: { text: string; expect: string }[] = [
   { text: "We couldn’t load this page. Try again.", expect: "route crash (RouteErrorBoundary)" },
   { text: "Something went sideways. We have logged it.", expect: "app crash (ErrorBoundary)" },
+  { text: "Something went wrong.\nReload Helpr to keep going. We've logged it.", expect: "app crash (ErrorBoundary)" },
+  { text: "Algo salió mal.\nToque Intentar de nuevo. Ya lo anotamos.", expect: "app crash (ErrorBoundary)" },
   { text: "Something went wrong. Please try again.", expect: "generic failure copy" },
   { text: "Your payout is on the way. Something went wrong. Please try again.", expect: "generic failure copy" },
   { text: "Update ready", expect: "retired 'Update ready' screen" },

@@ -119,7 +119,7 @@ export default function SponsorPage() {
 
   if (!backend || stateQ.isPending) {
     return (
-      <div className="lh25 min-h-screen bg-premium-page">
+      <div className="lh25 min-h-screen bg-premium-page pb-safe-nav">
         <SponsorChrome />
         <div className="lh25-loading" role="status" aria-live="polite"><span className="lh25-spinner" aria-hidden="true" /> {wordInLang("acct.sponsorLoading", "Loading…")}</div>
       </div>
@@ -127,7 +127,7 @@ export default function SponsorPage() {
   }
   if (stateQ.isError) {
     return (
-      <div className="lh25 min-h-screen bg-premium-page">
+      <div className="lh25 min-h-screen bg-premium-page pb-safe-nav">
         <SponsorChrome />
         <div className="lh25-loading" role="alert">
           <ReportErrorScreen source="SponsorPage" title="We couldn't load this page" />
@@ -145,7 +145,7 @@ export default function SponsorPage() {
     return (
       <>
         <HeadSponsor />
-        <div className="lh25 min-h-screen bg-premium-page" data-testid="sponsor-ended">
+        <div className="lh25 min-h-screen bg-premium-page pb-safe-nav" data-testid="sponsor-ended">
           <SponsorChrome />
           <div className="lh25-loading">
             <h1 className="text-ds-24">{C.ended.title}</h1>
@@ -165,7 +165,7 @@ export default function SponsorPage() {
     return (
       <>
         <Head25days />
-        <div className="lh25 min-h-screen bg-premium-page">
+        <div className="lh25 min-h-screen bg-premium-page pb-safe-nav">
           <SponsorChrome />
           <EntrantHero enterUrl={enterUrl} />
           <div className="lh25-main">
@@ -182,7 +182,7 @@ export default function SponsorPage() {
   return (
     <PlaceholderPreview.Provider value={preview}>
       <HeadSponsor />
-      <div className="lh25 min-h-screen bg-premium-page">
+      <div className="lh25 min-h-screen bg-premium-page pb-safe-nav">
         <SponsorChrome />
         <Hero greetingBrand={state.greetingBrand} />
         <TrustStrip />

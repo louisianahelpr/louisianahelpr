@@ -22,10 +22,11 @@
 // @mutate src/components/ErrorBoundary.tsx | return { hasError: true, error, recovering: isRecoveryReloadInFlight() }; | return { hasError: true, error };
 // @mutate src/pages/admin/preview/previewParts.tsx |     if (this.state.recovering) return <ChunkRecoveringState compact />; |     if (false) return <ChunkRecoveringState compact />;
 // @mutate src/pages/admin/preview/previewParts.tsx | return { error, recovering: isRecoveryReloadInFlight() }; | return { error };
+// @mutate src/components/QuietBoundary.tsx | if (isChunkLoadError(error) && recoverFromChunkError()) return; | if (false) return;
 // @mutate src/lib/chunkReload.ts | /undefined is not an object \(evaluating '[^']*\.default'\)/i.test(msg) \|\| | /never-matches-webkit/i.test(msg) \|\|
 // @mutate src/lib/chunkReload.ts | /Cannot read propert(y\|ies) of undefined \(reading 'default'\)/i.test(msg) \|\| | /never-matches-v8/i.test(msg) \|\|
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { readFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
@@ -44,6 +45,7 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 import SectionBoundary from "@/components/SectionBoundary";
 import RouteErrorBoundary from "@/components/RouteErrorBoundary";
 import { PreviewErrorBoundary } from "@/pages/admin/preview/previewParts";
+import { QuietBoundary, resetQuietBoundaryReportsForTests } from "@/components/QuietBoundary";
 import {
   __resetChunkReloadForTests,
   cancelPendingChunkRetry,
@@ -61,11 +63,14 @@ const PreventedPreloadLazy = (): never => {
 
 /** `reports: false`: the boundary shows its card but never reports (the admin previews: a report is a backend call the
  *  inert preview must never make; errorSurfacesReport PREVIEW_BOUNDARIES lists it with that reason). */
-type Boundary = { file: string; card: RegExp; wrap: (child: ReactNode) => ReactElement; reports?: false };
+/** `drawsNothing`: the boundary renders null in place of the crashed piece (QuietBoundary, one piece of app chrome,
+ *  FTU-1605). It has no card and no quiet state to show, so "quiet" means it drew nothing and did not report, and the
+ *  offline control checks that it still drew nothing and reported once. */
+type Boundary = { file: string; card: RegExp; wrap: (child: ReactNode) => ReactElement; reports?: false; drawsNothing?: true };
 const BOUNDARIES: Boundary[] = [
   {
     file: "src/components/ErrorBoundary.tsx",
-    card: /Something went sideways|You're offline/,
+    card: /Something went wrong\.|You're offline/,
     wrap: (c) => <ErrorBoundary>{c}</ErrorBoundary>,
   },
   {
@@ -90,13 +95,34 @@ const BOUNDARIES: Boundary[] = [
     wrap: (c) => <PreviewErrorBoundary resetKey="t">{c}</PreviewErrorBoundary>,
     reports: false,
   },
+  {
+    file: "src/components/QuietBoundary.tsx",
+    card: /(?!)/, // draws nothing, so no card text can ever match
+    wrap: (c) => (
+      <MemoryRouter initialEntries={["/browse"]}>
+        <div data-testid="quiet-host"><QuietBoundary source="test-chrome">{c}</QuietBoundary></div>
+      </MemoryRouter>
+    ),
+    drawsNothing: true,
+  },
 ];
+
+/** The boundary's quiet state while recovery runs: "Loading…" for the boundaries with a card, nothing at all for one
+ *  that draws nothing. */
+function expectQuiet(b: Boundary) {
+  if (b.drawsNothing) {
+    expect(screen.getByTestId("quiet-host").innerHTML, "the crashed piece drew nothing").toBe("");
+    return;
+  }
+  expect(screen.getByRole("status").textContent).toMatch(/Loading/);
+}
 
 const originalLocation = window.location;
 beforeEach(() => {
   report.mockReset();
   sessionStorage.clear();
   __resetChunkReloadForTests();
+  resetQuietBoundaryReportsForTests();
   vi.spyOn(console, "error").mockImplementation(() => {});
   Object.defineProperty(window, "location", {
     value: { ...originalLocation, href: "http://localhost/browse", pathname: "/browse", replace: vi.fn() },
@@ -114,8 +140,9 @@ describe.each(BOUNDARIES)("$file during stale-chunk recovery", (b) => {
   it("a chunk error that starts recovery: quiet state, no card, no report", () => {
     render(b.wrap(<ChunkFail />));
     expect(screen.queryByText(b.card)).toBeNull();
-    expect(screen.getByRole("status").textContent).toMatch(/Loading/);
+    expectQuiet(b);
     expect(report).not.toHaveBeenCalled();
+    expect(isRecoveryReloadInFlight(), "recovery started").toBe(true);
   });
 
   it("any error while a recovery reload is already in flight: quiet on the FIRST render", async () => {
@@ -132,7 +159,7 @@ describe.each(BOUNDARIES)("$file during stale-chunk recovery", (b) => {
     mo.disconnect();
     expect(committed.filter((t) => b.card.test(t)), "the error card was committed").toEqual([]);
     expect(screen.queryByText(b.card)).toBeNull();
-    expect(screen.getByRole("status").textContent).toMatch(/Loading/);
+    expectQuiet(b);
     expect(report).not.toHaveBeenCalled();
   });
 
@@ -145,7 +172,9 @@ describe.each(BOUNDARIES)("$file during stale-chunk recovery", (b) => {
   it("a lazy poisoned by a prevented preload, no recovery in flight: recovers like a chunk error", async () => {
     const Poisoned = lazy(() => Promise.resolve(undefined as unknown as { default: ComponentType }));
     render(b.wrap(<Suspense fallback={null}><Poisoned /></Suspense>));
-    expect((await screen.findByRole("status")).textContent).toMatch(/Loading/);
+    if (b.drawsNothing) await waitFor(() => expect(isRecoveryReloadInFlight(), "recovery started").toBe(true));
+    else expect((await screen.findByRole("status")).textContent).toMatch(/Loading/);
+    expectQuiet(b);
     expect(screen.queryByText(b.card)).toBeNull();
     expect(report).not.toHaveBeenCalled();
     expect(isRecoveryReloadInFlight()).toBe(true); // the reload has started
@@ -161,7 +190,9 @@ describe.each(BOUNDARIES)("$file during stale-chunk recovery", (b) => {
     expect(isRecoveryReloadInFlight()).toBe(false);
     const Poisoned = lazy(() => Promise.resolve(undefined as unknown as { default: ComponentType }));
     render(b.wrap(<Suspense fallback={null}><Poisoned /></Suspense>));
-    expect((await screen.findByRole("status")).textContent).toMatch(/Loading/);
+    if (b.drawsNothing) await waitFor(() => expect(isRecoveryReloadInFlight(), "recovery started").toBe(true));
+    else expect((await screen.findByRole("status")).textContent).toMatch(/Loading/);
+    expectQuiet(b);
     expect(screen.queryByText(b.card)).toBeNull();
     expect(report).not.toHaveBeenCalled();
   });
@@ -169,7 +200,8 @@ describe.each(BOUNDARIES)("$file during stale-chunk recovery", (b) => {
   it("control: offline, recovery declines — the honest card and a report (none from a boundary that never reports)", () => {
     vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
     render(b.wrap(<ChunkFail />));
-    expect(screen.getByText(b.card)).toBeTruthy();
+    if (b.drawsNothing) expect(screen.getByTestId("quiet-host").innerHTML).toBe("");
+    else expect(screen.getByText(b.card)).toBeTruthy();
     expect(screen.queryByTestId("chunk-recovering")).toBeNull();
     expect(report).toHaveBeenCalledTimes(b.reports === false ? 0 : 1);
   });

@@ -7,6 +7,8 @@
  * Supabase as it always did; an item answer of null means the row policies returned no row (the page's "not found").
  */
 
+import type { QueryClient, QueryKey } from "@tanstack/react-query";
+
 /** Same string as DECLUTTER_ITEM_PREFETCH_KEY in the boot module (the test pins it). */
 const KEY = "__lhDeclutterItemPrefetch";
 /** An answer older than this is not handed out: the page asks afresh. */
@@ -40,4 +42,27 @@ export async function takeItemPrefetch(itemId: string, member: Member, now: numb
 /** The item's photo rows (in position order), once; undefined when there is nothing to hand over. */
 export async function takeItemPhotosPrefetch(itemId: string, member: Member, now: number = Date.now()): Promise<unknown[] | undefined> {
   return take("photos", itemId, member, now);
+}
+
+/**
+ * FTU-1762 (audit 12-03): once this page has asked the server for the item (or a refetch skipped the hand-over), the
+ * boot answer is older than what the page has, so it is never handed out after. Without this a giver's Pick refetched
+ * the item 4 s after a cold load and was handed the boot answer, still "live": "Your free item is up" stayed.
+ */
+export function spendItemPrefetch(itemId: string, part: Part): void {
+  const s = (window as unknown as Record<string, Slot | undefined>)[KEY];
+  if (!s || s.itemId !== itemId) return;
+  (s.taken ??= new Set()).add(part);
+}
+
+/** Whether a read may take the boot hand-over (FTU-1762): only a query's first read, never a refetch. */
+export type BootRead = { handOver?: boolean };
+
+/**
+ * FTU-1762 (audit 12-03): the boot answer is for a query's FIRST read. A refetch (after a Pick, an edit, or over a copy
+ * restored from the last visit) must reach the server, so a queryFn passes this to fetchItem / fetchPhotos: no
+ * hand-over once the query has data.
+ */
+export function bootRead({ client, queryKey }: { client: QueryClient; queryKey: QueryKey }): BootRead {
+  return { handOver: client.getQueryData(queryKey) === undefined };
 }

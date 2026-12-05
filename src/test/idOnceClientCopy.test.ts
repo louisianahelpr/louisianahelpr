@@ -11,7 +11,7 @@
  *
  * @mutate src/lib/awardGate.ts |   return `${who} verifies their ID when they accept.`; |   return `${who} can't be hired until they verify their ID.`;
  * @mutate src/lib/seriesDates.ts |   if (r.missing.length === 0) return null; |   if (r.missing.length >= 0) return null;
- * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantIdNote.tsx |       {APPLICANTS_ID_NOTE} |       {null}
+ * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantIdNote.tsx | : wordInLang("jp.idNoteHelprs", APPLICANTS_ID_NOTE)} | : null}
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { setIdentityCheckOn } from "@/lib/identityCheckSwitch";
@@ -51,7 +51,9 @@ describe("poster: an unverified applicant is named, never refused", () => {
     expect(table).not.toMatch(/applicantIdNote|data-applicant-id-note/);
     const note = blankComments(readFileSync(resolve(__dirname, "../pages/posts/postedJobs/applicantsPanel/ApplicantIdNote.tsx"), "utf8"));
     expect(note).toMatch(/if \(!idOn \|\| !anyUnverified\) return null;/);
-    expect(note).toContain("{APPLICANTS_ID_NOTE}");
+    // FTU-1701: the Helprs' line, or the same line plus the poster's own first-offer check.
+    expect(note).toContain(': wordInLang("jp.idNoteHelprs", APPLICANTS_ID_NOTE)}');
+    expect(note).toContain('wordInLang("jp.idNoteWithPoster", APPLICANTS_ID_NOTE_WITH_POSTER)');
     expect(APPLICANTS_ID_NOTE).not.toMatch(PRONOUNS);
     expect(APPLICANTS_ID_NOTE).not.toMatch(/can't|cannot|not be hired|hire yet/i);
   });

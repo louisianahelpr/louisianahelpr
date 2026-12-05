@@ -11,7 +11,7 @@ import { formatName } from "@/lib/utils";
 import { queryKeys } from "@/lib/queryKeys";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { declineTimeLeft, declineUntilClock, INSTANT_BOOK_DECLINE_HOURS, INSTANT_BOOK_GENERIC_ERROR } from "@/lib/instantBook";
-import { isPosterIdRefusal, openPosterIdCheckFor, posterIdAtOfferCopy } from "@/lib/posterIdAtOffer";
+import { isPosterIdRefusal, openPosterIdCheckFor, posterIdAtOfferCopy, posterIdFirstLine, usePosterIdComesFirst } from "@/lib/posterIdAtOffer";
 
 export type InstantCandidate = {
   helper_id: string;
@@ -87,6 +87,8 @@ export function InstantBookPanel({ jobId, now }: { jobId: string; now?: number }
     },
   });
   const [confirm, setConfirm] = useState<InstantCandidate | null>(null);
+  // FTU-1436 (audit 12-03): an unverified poster reads about their ID check in the confirm, before the booking is refused.
+  const posterIdFirst = usePosterIdComesFirst(!!confirm);
   const [error, setError] = useState<string | null>(null);
   const book = useMutation({
     mutationFn: async (helperId: string) => {
@@ -171,7 +173,7 @@ export function InstantBookPanel({ jobId, now }: { jobId: string; now?: number }
         open={!!confirm}
         onOpenChange={(o) => { if (!o) setConfirm(null); }}
         title={confirm ? `Book ${formatName(confirm.display_name, "this Helpr")} now?` : "Book now?"}
-        description={`Your card is held, not charged. They have ${INSTANT_BOOK_DECLINE_HOURS} hours to decline. If they don't, your card is charged and they're hired.`}
+        description={`Your card is held, not charged. They have ${INSTANT_BOOK_DECLINE_HOURS} hours to decline. If they don't, your card is charged and they're hired.${posterIdFirst ? ` ${posterIdFirstLine()}` : ""}`}
         primaryLabel={book.isPending ? "Booking…" : "Book now"}
         primaryDisabled={book.isPending}
         onPrimary={(e) => { e.preventDefault(); if (confirm) book.mutate(confirm.helper_id); }}

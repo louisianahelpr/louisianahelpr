@@ -94,6 +94,35 @@ export function closeIdentityCheck(): void {
   emit();
 }
 
+/**
+ * FTU-1701: run `cb` once the ID sheet is closed (at once when it already is). The Posted list waits for it before
+ * reopening a refused offer's Hire sheet, so the two never stack. Returns the unsubscribe.
+ */
+export function whenIdentitySheetClosed(cb: () => void): () => void {
+  if (!state.open) {
+    cb();
+    return () => {};
+  }
+  const l = () => {
+    if (state.open) return;
+    listeners.delete(l);
+    cb();
+  };
+  listeners.add(l);
+  return () => listeners.delete(l);
+}
+
+/** FTU-1701: `cb` on every close of the ID sheet (open -> closed), until the returned unsubscribe. */
+export function onIdentitySheetClosed(cb: () => void): () => void {
+  let wasOpen = state.open;
+  const l = () => {
+    if (wasOpen && !state.open) cb();
+    wasOpen = state.open;
+  };
+  listeners.add(l);
+  return () => listeners.delete(l);
+}
+
 export function useIdentityCheckSheet(): SheetState {
   return useSyncExternalStore(
     (l) => {

@@ -323,11 +323,12 @@ describe("fix queue 12-03 Q4-31", () => {
     expect(await screen.findByText("You sold Blue mug and Oak chair. Add your bank to get your $80.")).toBeInTheDocument();
     expect(document.querySelector("[data-payout-split]")?.textContent).toBe("$40 of it is ready to send. The other $40 comes after the handovers.");
     a.unmount();
-    // Only sales not handed over yet: the Money page has none of it yet, so say when it shows there.
+    // Only sales not handed over yet: say the money comes after the handovers (You › Money already lists it, DEC-293).
+    // FTU-1772 review: the old line sent the seller to Money "once the handover is done".
     st.payouts = [];
     const b = wrap(<SellerPayoutPrompt />);
     await screen.findByText("You sold Oak chair. Add your bank to get your $40.");
-    expect(document.querySelector("[data-payout-split]")?.textContent).toBe("It shows in You › Money once the handover is done.");
+    expect(document.querySelector("[data-payout-split]")?.textContent).toBe("All of it comes after the handovers.");
     b.unmount();
     // Only payout rows: the total is what the Money page lists, no extra line.
     st.cart = [];
@@ -336,7 +337,7 @@ describe("fix queue 12-03 Q4-31", () => {
     await screen.findByText("You sold Blue mug. Add your bank to get your $40.");
     expect(document.querySelector("[data-payout-split]")).toBeNull();
     expect(esDeclPayout["dpo.splitNowLater"]).toContain("{later}");
-    expect(esDeclPayout["dpo.allAfterHandover"]).toBeTruthy();
+    expect(esDeclPayout["dpo.allAfterHandover"]).toBe("Todo llega después de las entregas.");
   });
 
   it("DEC-293: You › Money's top tile counts a seller's waiting sale, and the Earned card drops '0 jobs' and the empty tips column", () => {

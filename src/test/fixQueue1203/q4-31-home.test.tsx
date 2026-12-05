@@ -4,6 +4,7 @@
  *
  * @mutate src/pages/home/homeDashboard/homeMoney.ts |   if (opts.withSales && profile && sales && sales.cents > 0 && !salesQ.isError) { |   if (false) {
  * @mutate src/pages/home/HomeDashboard.tsx |   const money = useHomeMoney(user, { withSales: true }); |   const money = useHomeMoney(user);
+ * @mutate src/pages/home/homeDashboard/homeMoney.ts | (!!opts.withSales && salesQ.data === undefined && !salesQ.isError) | false
  * @mutate src/lib/declutter/payoutWords.ts |   return (r.status === "pending" \|\| r.status === "failed") && r.amount_cents > 0 && (r.attempts ?? 0) < PAYOUT_TRIES; |   return r.amount_cents > 0;
  */
 import { readFileSync } from "node:fs";
@@ -21,6 +22,9 @@ const st = vi.hoisted(() => ({
     { order_id: "o2", amount_cents: 2500, status: "succeeded", attempts: 1, executed_at: "2026-11-30T12:00:00Z", title: "Lamp" },
     { order_id: "o3", amount_cents: 900, status: "failed", attempts: 12, executed_at: null, title: "Blue mug" },
   ] as unknown[],
+  spend: undefined as unknown,
+  salesHang: false,
+  salesFail: false,
 }));
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: vi.fn(), from: vi.fn(), functions: { invoke: vi.fn() } } }));
@@ -28,8 +32,12 @@ vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: { stripe_account_id: null, subscription_tier: "free" }, isLoading: false }) }));
 vi.mock("@/hooks/useProfileTabData", () => ({ useProfileEarnings: () => ({ data: { jobs: [] }, isError: false }) }));
 vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 0, useFirstPayoutFeeKnown: () => true }));
-vi.mock("@/components/profile/earningsTab/usePosterSpendData", () => ({ usePosterSpendData: () => ({ data: undefined, isError: false }) }));
-vi.mock("@/lib/declutter/salePayouts", () => ({ fetchMySalePayouts: async () => st.payouts, salePayoutsKey: (u: string) => ["declutter", "sale-payouts", u] }));
+vi.mock("@/components/profile/earningsTab/usePosterSpendData", () => ({ usePosterSpendData: () => ({ data: st.spend, isError: false }) }));
+vi.mock("@/lib/declutter/salePayouts", () => ({ fetchMySalePayouts: async () => {
+  if (st.salesHang) return new Promise(() => {});
+  if (st.salesFail) throw new Error("read failed");
+  return st.payouts;
+}, salePayoutsKey: (u: string) => ["declutter", "sale-payouts", u] }));
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupBlock: () => null, usePayoutSetupPaused: () => false }));
 
 import { useHomeMoney } from "@/pages/home/homeDashboard/homeMoney";
@@ -65,5 +73,29 @@ describe("fix queue 12-03 Q4-31 (Home)", () => {
     const { result } = renderHook(() => useHomeMoney(USER), { wrapper });
     await new Promise((r) => setTimeout(r, 20));
     expect(result.current.coming).toBeNull();
+  });
+
+  it("FTU-0082: Home stays pending until the sales read answers, so the strip and Next up do not pop in late; a failed sales read does not hold it", async () => {
+    st.spend = { jobs: [], refunds: [], gifts: [], tips: [], blockFees: [] };
+    try {
+      st.salesHang = true;
+      const a = renderHook(() => useHomeMoney(USER, { withSales: true }), { wrapper });
+      await new Promise((r) => setTimeout(r, 20));
+      expect(a.result.current.pending).toBe(true);
+      a.unmount();
+      // Without withSales the sales read never runs and never holds Home.
+      const b = renderHook(() => useHomeMoney(USER), { wrapper });
+      await waitFor(() => expect(b.result.current.pending).toBe(false));
+      b.unmount();
+      st.salesHang = false;
+      st.salesFail = true;
+      const c = renderHook(() => useHomeMoney(USER, { withSales: true }), { wrapper });
+      await waitFor(() => expect(c.result.current.pending).toBe(false));
+      expect(c.result.current.coming).toBeNull();
+    } finally {
+      st.spend = undefined;
+      st.salesHang = false;
+      st.salesFail = false;
+    }
   });
 });

@@ -122,7 +122,8 @@ export function useHomeMoney(user: SupaUser | null, opts: { withSales?: boolean 
     },
   });
   if (held && onlyJob?.title) held = { ...held, only: { title: onlyJob.title, helper: helperName.data ?? null } };
-  const pending = !!uid && ((spend.data === undefined && !spend.isError) || (earnings.data === undefined && !earnings.isError));
+  // Home waits on pending (Q2705/Q2706), so the sales read counts too: the strip and Next up paint once, not twice.
+  const pending = !!uid && ((spend.data === undefined && !spend.isError) || (earnings.data === undefined && !earnings.isError) || (!!opts.withSales && salesQ.data === undefined && !salesQ.isError));
   // A failed read is never shown as $0.00 (You > Money's empty tile only stands for reads that answered).
   const failed = !!uid && (spend.isError || earnings.isError);
   return { coming, held, ...(stack ? { stack } : {}), pending, failed };

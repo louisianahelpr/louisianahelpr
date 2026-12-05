@@ -53,12 +53,7 @@ describe("custom requests, each side", () => {
     expect(cards).toHaveLength(1);
     expect(cards[0].textContent).toContain("Bayou Bakes");
     expect(cards[0].textContent).toContain("$45.00");
-    // SHO-346 (fix queue 12-03): the status is the order cards' pill and the deadline is its own line.
-    expect(within(cards[0]).getByTestId("shop-order-status").textContent).toBe("The shop sent a price");
-    const day = new Date(2026, 10, 13).toLocaleDateString(undefined, { month: "long", day: "numeric" });
-    const until = within(cards[0]).getByText(`Good until ${day}`);
-    expect(until.tagName).toBe("P");
-    expect(until.getAttribute("data-testid")).not.toBe("shop-order-status");
+    expect(cards[0].textContent).toContain("The shop sent a price, good until");
     expect(cards[0].textContent).toContain("Shop's note: Two tiers");
     expect(screen.queryByText("Someone else's ask")).toBeNull();
   });

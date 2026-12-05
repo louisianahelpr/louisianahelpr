@@ -161,12 +161,7 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
     },
   });
 
-  // SHO-347 (fix queue 12-03): the custom requests sit above the orders, so the first paint waits for them too
-  // (they could pop in after the orders and push the whole list down). Only until their first answer: once the read
-  // has failed, the list below (same query key) refetches when it mounts, and waiting on that again would swap the
-  // page back to the placeholder in a loop. The list shows its own error.
-  const requestsFirstLoad = requests.isLoading && requests.errorUpdateCount === 0;
-  if (myId.isLoading || (!!myId.data && (orders.isLoading || requestsFirstLoad || !payoutSettled))) {
+  if (myId.isLoading || (!!myId.data && (orders.isLoading || !payoutSettled))) {
     return (
       <Frame title={t("shb.tab.shop")} backTo="/shops">
         {/* Q2558: the placeholder IS the "You don't have a shop yet." card (the shorter case), invisible under one

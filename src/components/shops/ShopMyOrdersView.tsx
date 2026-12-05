@@ -24,7 +24,6 @@ import { StatusBoxes, useStatusFilter } from "@/components/sections/StatusBoxes"
 import { OrderGroup } from "./shopsUi";
 import { BuyerCancelOrder, BuyerCancelPreorder } from "./ShopOrderCancel";
 import ShopCustomRequestsList from "./ShopCustomRequestsList";
-import { fetchMyCustomRequests } from "@/lib/shops/customRequests";
 import { ensureLangLoaded, useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enShopsBrowse";
@@ -90,9 +89,6 @@ export default function ShopMyOrdersView({ embedded = false }: { embedded?: bool
     queryFn: () => fetchMyOrders(user!.id),
     enabled: !!user?.id,
   });
-  // SHO-347 (fix queue 12-03): the custom requests sit above the orders; the same query as ShopCustomRequestsList (one
-  // fetch), read here so the first paint waits for both and the orders never shift down when requests arrive.
-  const requests = useQuery({ queryKey: ["shops", "custom-requests"], queryFn: fetchMyCustomRequests, enabled: !paused });
 
   useEffect(() => {
     const said = checkoutReturnToast(params);
@@ -142,7 +138,7 @@ export default function ShopMyOrdersView({ embedded = false }: { embedded?: bool
       {!paused && <ShopCustomRequestsList side="buyer" />}
       {orders.isError ? (
         <ErrorState variant="inline" title={t("shb.ord.loadFailed")} body={shopsErrorMessage(orders.error)} onRetry={() => void orders.refetch()} />
-      ) : orders.isLoading || requests.isLoading || !user ? (
+      ) : orders.isLoading || !user ? (
         // Q2558: the placeholder is the "No orders yet." card itself, hidden under one bone, so it is exactly
         // that card's height at every width and theme (two 144px order bones once collapsed 202px into it;
         // a fixed 98px went stale with the card's words). A list of orders grows below.

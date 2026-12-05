@@ -34,6 +34,9 @@ const dayLong = (isoDate: string) => {
   return new Date(y, (m ?? 1) - 1, d ?? 1).toLocaleDateString(undefined, { month: "long", day: "numeric" });
 };
 
+/** Today's Chicago calendar day ("2026-12-05"), to compare with shows_on. */
+const todayChicago = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
+
 /** "Leave a review" on a handed-over order's card, for either side. Nothing before the handover. */
 export function ShopOrderReview({ orderId, handedOver }: { orderId: string; handedOver: boolean }) {
   const { t } = useLanguage();
@@ -60,7 +63,10 @@ export function ShopOrderReview({ orderId, handedOver }: { orderId: string; hand
   // SHO-436 (fix queue 12-03): the sent line says what the member gave and whether it shows yet (it read "Review
   // sent..." forever). Before 20261204071406 is deployed there is no public/shows_on, so the old line stays.
   if (mine) {
-    if (mine.public === undefined) return <p className="w-full text-ds-13 text-muted-foreground" data-shop-review-sent="">{t("shb.rev.sent")}</p>;
+    // Review 12-05: a hidden review with no day, or a day already gone (a removed or hidden test review), keeps the
+    // plain line rather than naming a past date.
+    const noDay = !mine.public && (!mine.shows_on || mine.shows_on.slice(0, 10) < todayChicago());
+    if (mine.public === undefined || noDay) return <p className="w-full text-ds-13 text-muted-foreground" data-shop-review-sent="">{t("shb.rev.sent")}</p>;
     const after = mine.public
       ? state.data.side === "buyer" ? t("shb.rev.sentPublicBuyer") : t("shb.rev.sentPublicShop")
       : t("shb.rev.sentWaiting", { day: mine.shows_on ? dayLong(mine.shows_on) : "" });

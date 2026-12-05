@@ -224,11 +224,7 @@ describe("every pop-up title is sentence case", () => {
     // 250 (fix queue 12-3 Q4-09, FTU-0593): +1 "Save before you preview?" (ProfileEditForm, Preview with unsaved edits).
     // Measured 12-5 on the rebased branch: with train/ftux-1203's own ProfileEditForm the parser reads 249 (the train
     // said 250 and was red), so 249 + 1 = 250.
-    // 251 (fix queue Q5-103 SHO-338, 12-4, measured): ShopCustomRequestsList's confirm title now branches on a priced
-    // request, adding "Turn down this price?" (shb.req.turnDownTitle) and "Take back your price?" (shb.req.takeBackTitle);
-    // origin/train/ftux-1203 itself read 249 at this branch's cut (measured), so 249 + 2 = 251.
-    // 252 (rebase onto train 12-5): the train's 250 plus Q5-103 SHO-338's two titles = 252.
-    expect(all.length).toBe(252);
+    expect(all.length).toBe(250);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

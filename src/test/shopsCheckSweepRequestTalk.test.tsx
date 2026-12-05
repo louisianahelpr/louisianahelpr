@@ -8,7 +8,7 @@
  *           the plain line.
  *   S2-018: either side of an open custom request can message the other (the one shop chat, shops_open_request_talk).
  *
- * @mutate src/components/shops/ShopCustomRequestsList.tsx |           <ShopOrderMessageButton requestId={r.id} side={side} /> |           {null}
+ * @mutate src/components/shops/ShopCustomRequestsList.tsx |       {OPEN.has(r.status) && openId !== r.id && <ShopOrderMessageButton requestId={r.id} side={side} />} |       {null}
  * @mutate src/components/shops/ShopTalk.tsx |     mutationFn: () => (requestId ? openShopRequestTalk(requestId) : openShopOrderTalk(orderId ?? "")), |     mutationFn: () => openShopOrderTalk(orderId ?? ""),
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";

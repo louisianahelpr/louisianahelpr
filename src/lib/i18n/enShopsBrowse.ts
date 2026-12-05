@@ -180,7 +180,7 @@ export const enShopsBrowse = {
   "shb.set.cancelLabel": "Cancel rule",
   "shb.set.cancelLoadFailed": "We couldn't load your cancel rule.",
   "shb.set.customTitle": "Custom orders",
-  "shb.set.customSub": "Let buyers ask you for something made to order. Requests show under Needs you; answer each within 7 days with a price or a no.",
+  "shb.set.customSub": "Let buyers ask you for something made to order. You send a price; they order it like any other order.",
   "shb.set.customHalfClosed": "Half up front isn't open yet, so your custom orders are paid in full for now.",
   "shb.prod.title": "Products",
   "shb.prod.add": "Add an item",
@@ -268,21 +268,12 @@ export const enShopsBrowse = {
   "shb.social.err.hub": "Link pages like Linktree can't be used. Paste your own profile link.",
   "shb.social.err.contact": "Links can't have phone numbers or emails in them.",
   "shb.social.err.tooLong": "Keep links under 200 characters.",
-  // Fix queue 12-03 Q5-106 / Q5-103 (SHO-334, SHO-338, SHO-350, SHO-430, SHO-436, SHO-349).
-  "shb.req.named": "{name}'s request",
-  "shb.req.reopened": "Your last order for this price didn't go through, and nothing was charged. You can order it again for another day.",
-  "shb.req.turnDown": "Turn down price",
-  "shb.req.turnDownTitle": "Turn down this price?",
-  "shb.req.turnDownBody": "You won't be able to order this price. The shop is told. To get a new one, send the shop a new request. This can't be undone.",
-  "shb.req.takeBack": "Take back price",
-  "shb.req.takeBackTitle": "Take back your price?",
-  "shb.req.takeBackBody": "The buyer is told they can't order it. This can't be undone.",
+  // Fix queue 12-03 Q5-106 (SHO-430, SHO-436, SHO-428).
   "shb.rev.yours": "Your review",
   "shb.rev.gave": "You gave",
   "shb.rev.sentPublicBuyer": "It's on the shop's page.",
   "shb.rev.sentPublicShop": "It counts in the buyer's rating.",
   "shb.rev.sentWaiting": "It shows once they review too, or on {day}.",
-  "shb.edit.customHint": "Buyers ask from your shop page, and you answer with a price from your Shop tab.",
   "shb.err.reviewWindowClosed": "Reviews for this order are closed. They close 30 days after the handover, and while a problem with the order is open.",
 } as const;
 

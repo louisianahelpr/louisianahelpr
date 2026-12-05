@@ -707,7 +707,7 @@ describe("the dashboard entries", () => {
  * @mutate src/components/shops/ShopDashboardView.tsx |             emptyLine={false} |             emptyLine
  * @mutate src/components/shops/ShopDashboardView.tsx |       if (orderMovedOn(err)) { |       if (false) {
  * @mutate src/components/shops/ShopDashboardView.tsx |       if (status === "answer" && !othersWaiting) toggleStatus("answer"); |       void othersWaiting;
- * @mutate src/components/shops/ShopDashboardView.tsx | (orders.isLoading \|\| !payoutSettled \|\| strikesFirstRead \|\| (orderIds.length > 0 && buyerNames.isLoading)) | (orders.isLoading \|\| !payoutSettled \|\| strikesFirstRead)
+ * @mutate src/components/shops/ShopDashboardView.tsx | (orders.isLoading \|\| !payoutSettled \|\| requestsFirstRead \|\| strikesFirstRead \|\| (orderIds.length > 0 && buyerNames.isLoading)) | (orders.isLoading \|\| !payoutSettled \|\| requestsFirstRead \|\| strikesFirstRead)
  * @mutate src/components/shops/ShopHandoverActions.tsx |           {porch && restNotYet && !h?.ready_at ? ( |           {false ? (
  * @mutate src/components/shops/ShopMyOrdersView.tsx |       if (orderMovedOn(err)) setWithdrawing(null); |       void orderMovedOn;
  */

@@ -234,7 +234,10 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
   // down). Only the first: a failed read refetches on ShopMyStrikes' mount and goes back to pending (no data), which
   // must not put the gate back up (it would loop).
   const strikesFirstRead = strikes.isLoading && strikes.errorUpdateCount === 0;
-  if (myId.isLoading || (!!myId.data && (orders.isLoading || !payoutSettled || strikesFirstRead || (orderIds.length > 0 && buyerNames.isLoading)))) {
+  // SHO-347: the custom requests sit above the orders too, so their first answer joins the gate the same way (they
+  // could pop in after the orders and push the list down); a failed read shows its own error in the list.
+  const requestsFirstRead = requests.isLoading && requests.errorUpdateCount === 0;
+  if (myId.isLoading || (!!myId.data && (orders.isLoading || !payoutSettled || requestsFirstRead || strikesFirstRead || (orderIds.length > 0 && buyerNames.isLoading)))) {
     return (
       <Frame title={t("shb.dash.pageTitle")} backTo="/shops">
         {/* Q2558: the placeholder IS the "You don't have a shop yet." card (the shorter case), invisible under one

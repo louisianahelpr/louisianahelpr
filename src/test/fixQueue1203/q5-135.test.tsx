@@ -14,6 +14,10 @@
  * @mutate src/pages/info/giftGuides/giftWishStyles.ts | bottom:calc(16px + env(safe-area-inset-bottom) + var(--bottom-nav-h, 96px));transform | bottom:calc(16px + env(safe-area-inset-bottom));transform
  * @mutate src/pages/info/giftGuides/SaveForSomeone.tsx | return setErr(WISH.editBadBudget); | return setErr("Type an amount like 25 or 25.50.");
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |     setJustHid(true); |     void 0;
+ * @mutate src/pages/home/homeDashboard/getStartedState.ts |   writeState(userId, { startedAt: s?.startedAt ?? Date.now() }); |   void s;
+ * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |     window.addEventListener(GET_STARTED_EVENT, sync); |     void sync;
+ * @mutate src/components/sections/CustomizeSheet.tsx |           {open && <ShowGetStartedRow userId={userId} className={row} />} |           {null}
+ * @mutate src/components/NotificationPanelView.tsx | text-foreground">{t("inbox.title")}</span> | text-foreground">{t("nav.messages")}</span>
  * @mutate src/components/UserAvatar.tsx |     recordAvatarVerdict(src, rejection); |     void 0;
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx | photo: hasPhoto && (photoSrc === undefined \|\| photoShows), town | photo: hasPhoto, town
  * @mutate src/components/sections/SectionCreateFab.tsx | document.querySelectorAll(FAB_CLEAR_SELECTOR) | document.querySelectorAll("[data-card-heart]")
@@ -40,6 +44,9 @@ import UserAvatar from "@/components/UserAvatar";
 import { avatarShowsPhoto, recordAvatarVerdict } from "@/lib/avatarVerdicts";
 import { FAB_CLEAR_SELECTOR, liftOverHearts } from "@/components/sections/SectionCreateFab";
 import { esNewMember } from "@/lib/i18n/esNewMember";
+import { CustomizeSheet } from "@/components/sections/CustomizeSheet";
+import { en } from "@/lib/i18n/en";
+import { es } from "@/lib/i18n/es";
 
 const navigate = vi.hoisted(() => vi.fn());
 vi.mock("react-router-dom", async (orig) => ({ ...(await orig<typeof import("react-router-dom")>()), useNavigate: () => navigate }));
@@ -89,6 +96,19 @@ describe("Q5-135 Home dashboard", () => {
     expect(esHomeMore["home.more.messages"]).toContain("Buzón");
   });
 
+  it("FTU-0090: the bell panel's row to /messages says Inbox / Buzón too, like Home's row", () => {
+    expect(enHomeMore["home.more.messages"]).toContain(en["inbox.title"]);
+    expect(esHomeMore["home.more.messages"]).toContain(es["inbox.title"]);
+    const panel = code("src/components/NotificationPanelView.tsx");
+    expect(panel).toContain('text-foreground">{t("inbox.title")}</span>');
+    expect(panel).toContain('t("notif.inboxUnread", { n: formatUnreadBadge(messagesUnread) }) : t("inbox.title")');
+    expect(panel).not.toContain('t("nav.messages")');
+    expect(en["inbox.title"]).toBe("Inbox");
+    expect(es["inbox.title"]).toBe("Buzón");
+    expect((en as Record<string, string>)["notif.inboxUnread"]).toBe("Inbox, {n} unread");
+    expect((es as Record<string, string>)["notif.inboxUnread"]).toBe("Buzón, {n} sin leer");
+  });
+
   it("FTU-0086: the quiet-day Jobs near you leaves out jobs the member applied to", () => {
     expect(code("src/pages/home/homeDashboard/NewMemberHome.tsx")).toContain(".filter((j) => !appliedJobIds.includes(j.id))");
     expect(code("src/pages/home/HomeDashboard.tsx")).toContain("appliedJobIds={summary.appliedJobIds}");
@@ -126,6 +146,50 @@ describe("Q5-135 Home dashboard", () => {
     expect(JSON.parse(localStorage.getItem(getStartedKey("u-gs"))!).dismissed).toBeUndefined();
     expect(esNewMember["home.gs.hidden"]).toBeTruthy();
     expect(esNewMember["home.gs.undo"]).toBeTruthy();
+  });
+
+  it("FTU-0095: the hidden line says where it comes back, and Customize's Show row brings it back after a remount", async () => {
+    expect(enNewMember["home.gs.hidden"]).toBe("Get started is hidden. You can bring it back in Customize.");
+    expect(esNewMember["home.gs.hidden"]).toContain("Personalizar");
+    localStorage.removeItem(getStartedKey("u-gs2"));
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    const guide = () => <QueryClientProvider client={client}><MemoryRouter><GetStartedGuide userId="u-gs2" fresh={false} declutterOpen hasPhoto={false} alertsOff={false} /></MemoryRouter></QueryClientProvider>;
+    // Started earlier (fresh), then hidden; a fresh mount (a reload, another page) no longer has the Undo.
+    localStorage.setItem(getStartedKey("u-gs2"), JSON.stringify({ startedAt: Date.now() - 86_400_000, dismissed: true }));
+    const first = render(guide());
+    expect(screen.queryByTestId("get-started")).toBeNull();
+    expect(screen.queryByText(enNewMember["home.gs.undo"])).toBeNull();
+    first.unmount();
+    // Customize lists the hidden guide with a Show button.
+    const sheet = render(<QueryClientProvider client={client}><MemoryRouter><CustomizeSheet open onOpenChange={() => {}} userId="u-gs2" /></MemoryRouter></QueryClientProvider>);
+    fireEvent.click(await screen.findByRole("button", { name: enNewMember["home.gs.showAria"] }));
+    expect(JSON.parse(localStorage.getItem(getStartedKey("u-gs2"))!).dismissed).toBeUndefined();
+    expect(screen.queryByRole("button", { name: enNewMember["home.gs.showAria"] })).toBeNull();
+    sheet.unmount();
+    render(guide());
+    expect(await screen.findByTestId("get-started")).toBeTruthy();
+    expect(esNewMember["home.gs.show"]).toBeTruthy();
+    expect(esNewMember["home.gs.hiddenRow"]).toBeTruthy();
+  });
+
+  it("FTU-0095: a guide already on Home comes back when Customize shows it (same render, no reload)", async () => {
+    localStorage.setItem(getStartedKey("u-gs3"), JSON.stringify({ startedAt: Date.now() - 86_400_000, dismissed: true }));
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    render(<QueryClientProvider client={client}><MemoryRouter>
+      <GetStartedGuide userId="u-gs3" fresh={false} declutterOpen hasPhoto={false} alertsOff={false} />
+      <CustomizeSheet open onOpenChange={() => {}} userId="u-gs3" />
+    </MemoryRouter></QueryClientProvider>);
+    expect(screen.queryByTestId("get-started")).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: enNewMember["home.gs.showAria"] }));
+    expect(await screen.findByTestId("get-started")).toBeTruthy();
+  });
+
+  it("FTU-0095: Customize shows no Get started row while the guide is not hidden", async () => {
+    localStorage.setItem(getStartedKey("u-gs4"), JSON.stringify({ startedAt: Date.now() }));
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    render(<QueryClientProvider client={client}><MemoryRouter><CustomizeSheet open onOpenChange={() => {}} userId="u-gs4" /></MemoryRouter></QueryClientProvider>);
+    await screen.findByTestId("customize-sheet");
+    expect(screen.queryByRole("button", { name: enNewMember["home.gs.showAria"] })).toBeNull();
   });
 
   it("FTU-0186 FTU-1752: the desktop top bar draws no + Post a job on Jobs > Working", () => {

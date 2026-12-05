@@ -4,7 +4,7 @@
  * the old first run's picks (components/tour/startPicks.ts; none picked = every starting step), each step a row that goes straight where
  * it is done. Steps tick themselves from the member's REAL rows (an application, a posted job, a listed item, a saved
  * item, a profile photo, job alerts), never from a tap. One checklist pattern: FirstJobHome's ChecklistProgress, every
- * step shown. "Hide" puts it away for good on this device; it goes when every step is done.
+ * step shown. "Hide" puts it away on this device until the member shows it again from Customize; it goes when every step is done.
  *
  * Who sees it: a new member on Home's new-member block (`fresh`), and, from then on, for 30 days on that device while
  * steps are left (so ticking the first step does not make the guide vanish with the rest of the welcome).
@@ -15,7 +15,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
-import { safeStorage } from "@/lib/safeStorage";
+import { GET_STARTED_EVENT, GUIDE_DAYS, readState, writeState, type GuideState } from "./getStartedState";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { SELL_START_PATH } from "@/lib/declutter/sellChooser";
 import { ChevronRight } from "lucide-react";
@@ -29,26 +29,8 @@ import "@/lib/i18n/enHome";
 import "@/lib/i18n/enNewMember";
 import { useLanguage } from "@/lib/i18n/language";
 
-const GUIDE_DAYS = 30;
-export const getStartedKey = (userId: string) => `helpr_get_started_${userId}`;
-type GuideState = { startedAt: number; dismissed?: boolean };
-
-function readState(userId: string): GuideState | null {
-  try {
-    const raw = safeStorage.getItem(getStartedKey(userId));
-    const v: unknown = raw ? JSON.parse(raw) : null;
-    return v && typeof (v as GuideState).startedAt === "number" ? (v as GuideState) : null;
-  } catch {
-    return null; // blocked or malformed storage: treated as never started
-  }
-}
-function writeState(userId: string, s: GuideState) {
-  try {
-    safeStorage.setItem(getStartedKey(userId), JSON.stringify(s));
-  } catch {
-    /* best-effort: without it the guide shows only while Home's new-member block does */
-  }
-}
+// FTU-0095: the saved state lives in getStartedState.ts so Customize can bring a hidden guide back.
+export { getStartedKey } from "./getStartedState";
 
 type GuideStepKey = "apply" | "skills" | "post" | "list" | "save" | "photo" | "town" | "alerts";
 interface GuideFacts { applied: boolean; posted: boolean; listed: boolean; saved: boolean; photo: boolean; town: boolean; alertsOn: boolean; skills: boolean }
@@ -145,6 +127,13 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoS
       setState(started);
     } else setState(s);
   }, [userId, fresh]);
+  // FTU-0095: Customize's "Show" row rewrites the state; a guide already mounted picks it up.
+  useEffect(() => {
+    if (!userId) return;
+    const sync = () => setState(readState(userId));
+    window.addEventListener(GET_STARTED_EVENT, sync);
+    return () => window.removeEventListener(GET_STARTED_EVENT, sync);
+  }, [userId]);
   const recent = !!state && Date.now() - state.startedAt < GUIDE_DAYS * 86_400_000;
   const shown = !!userId && !state?.dismissed && (fresh || recent);
   const facts = useGuideFacts(userId, shown);

@@ -581,7 +581,7 @@ function HomeDashboardScreen() {
         </div>}
 
       </div>
-      {customizeMounted && <Suspense fallback={null}><CustomizeSheet open={customize} onOpenChange={setCustomize} /></Suspense>}
+      {customizeMounted && <Suspense fallback={null}><CustomizeSheet open={customize} onOpenChange={setCustomize} userId={user?.id} /></Suspense>}
       {/* Help's "Take the tour again" (owner 2026-10-20). Never opens by itself: the first-run picker
           is gone (owner 2026-11-24, C11), so a new account just lands on Home. */}
       <TourReplayHost userId={user?.id} onActiveChange={setTourActive} />

@@ -1,7 +1,7 @@
 {
  "appliedMigrations": {
-  "count": 2068,
-  "latest": "20261130033223",
+  "count": 2070,
+  "latest": "20261202015407",
   "versions": [
    "20260311000404",
    "20260311001514",
@@ -2070,7 +2070,9 @@
    "20261130030041",
    "20261130030445",
    "20261130031004",
-   "20261130033223"
+   "20261130033223",
+   "20261201083040",
+   "20261202015407"
   ]
  },
  "functions": {
@@ -19651,11 +19653,12 @@
     "anon": false,
     "args": [
      "p_opt_in",
-     "p_phone"
+     "p_phone",
+     "p_lang"
     ],
     "authenticated": true,
-    "nargdefaults": 0,
-    "nargs": 2
+    "nargdefaults": 1,
+    "nargs": 3
    }
   ],
   "set_sms_job_match_texts": [
@@ -59714,6 +59717,13 @@
      "hasDefault": false,
      "notNull": false,
      "type": "timestamp with time zone"
+    },
+    "pending_consent_version": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "text"
     },
     "pending_phone": {
      "enum": null,

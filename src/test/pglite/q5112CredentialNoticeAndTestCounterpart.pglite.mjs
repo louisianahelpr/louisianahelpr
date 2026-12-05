@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261204084644_credential_rejection_reason_and_test_counterpart_guard.sql (fix queue 1203,
+ * PGlite proof for 20261205191740_credential_rejection_reason_and_test_counterpart_guard.sql (fix queue 1203,
  * Q5-112 FTU-1662 / FTU-0660 and Q5-109 SHO-501, SHO-491). The two functions are cut from the new migration itself;
  * is_test_subject is the real one (20261030143141); the helpers around them are stubs.
  *
@@ -13,7 +13,7 @@ import os from "node:os";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const url = (p) => new URL(`../../../supabase/migrations/${p}`, import.meta.url).pathname;
-const NEW = "20261204084644_credential_rejection_reason_and_test_counterpart_guard.sql";
+const NEW = "20261205191740_credential_rejection_reason_and_test_counterpart_guard.sql";
 const MIGRATION = readFileSync(url(NEW), "utf8");
 
 /** The newest CREATE OR REPLACE of `name` in `file`, whatever its dollar-quote tag. */

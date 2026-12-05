@@ -14,10 +14,10 @@
  *
  * Behaviour: src/test/pglite/shopsHandoverRule.pglite.mjs (27/27 both applied 3x; --before 21 FAIL; --before-notes 3 FAIL).
  *
- * @mutate supabase/migrations/20261112073633_shops_audit_highs.sql |              AND h.shop_confirmed_at + interval '48 hours' <= now()) |              AND h.shop_confirmed_at + interval '1 hour' <= now())
- * @mutate supabase/migrations/20261112073633_shops_audit_highs.sql |       AND ((o.handover_mode = 'in_person' AND h.shop_confirmed_at IS NOT NULL | AND ((o.handover_mode = 'in_person'
- * @mutate supabase/migrations/20261112073633_shops_audit_highs.sql |        AND o.is_seed IS NOT TRUE\n |
- * @mutate supabase/migrations/20261112073633_shops_audit_highs.sql |               problem_at = COALESCE(problem_at, now()), | problem_at = problem_at,
+ * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |              AND h.shop_confirmed_at + interval '48 hours' <= now()) |              AND h.shop_confirmed_at + interval '1 hour' <= now())
+ * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |       AND ((o.handover_mode = 'in_person' AND h.shop_confirmed_at IS NOT NULL | AND ((o.handover_mode = 'in_person'
+ * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |        AND o.is_seed IS NOT TRUE\n |
+ * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |               problem_at = COALESCE(problem_at, now()), | problem_at = problem_at,
  * @mutate supabase/migrations/20261112081213_shops_notice_words_s011_s017.sql |tap "I didn''t get it" by %s; after that the shop is paid.', | %s',
  * @mutate supabase/migrations/20261112081213_shops_notice_words_s011_s017.sql |                  to_char((greatest(now(), (o.ready_date::timestamp AT TIME ZONE 'America/Chicago')) + interval '48 hours') | to_char((now() + interval '48 hours')
  * @mutate src/components/shops/ShopHandoverActions.tsx |               {!byHelpr && due && !h?.shop_confirmed_at && ( |               {false && (

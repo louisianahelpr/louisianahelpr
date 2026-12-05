@@ -10,7 +10,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import AppPage from "@/components/AppPage";
 import { useFeature } from "@/hooks/useFeature";
 import { useAuthReady } from "@/hooks/useAuthReady";
@@ -19,6 +19,7 @@ import { BrowseEmptyState } from "@/components/ui/BrowseEmptyState";
 import { SectionScreen } from "@/components/sections/SectionScreen";
 import { fetchShopCategories, type ShopBadges, type ShopCategory } from "@/lib/shops/api";
 import { SHOPS_ERROR_COPY } from "@/lib/shops/errors";
+import { fetchHasOpenShopOrder } from "@/lib/shops/orders";
 
 export const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -117,13 +118,31 @@ export function ShopsNotice({ title, children, tone = "info" }: { title: string;
  * the shared Browse empty state (Q2005: an old or shared link never lands on
  * a bare 404). Never the protection: every RPC refuses too.
  */
-export function ShopsGate({ children, title, backTo, skeleton }: { children: ReactNode; title: string; backTo?: string; skeleton?: ReactNode }) {
+export function ShopsGate({ children, title, backTo, skeleton, allowOpenOrders = false }: {
+  children: ReactNode; title: string; backTo?: string; skeleton?: ReactNode;
+  /**
+   * SHO-004 (L91: accepted orders finish when Shops is switched off): a member with an open order (held or accepted,
+   * as buyer or shop) still gets the screen, under "Shops is paused for now". The order RPCs it uses need no switch.
+   */
+  allowOpenOrders?: boolean;
+}) {
   const enabled = useFeature("shops");
   const { user, isReady } = useAuthReady();
   const qc = useQueryClient();
+  const settled = !enabled && isReady && (!user || featureSwitchSettled(qc, "shops", user.id));
+  const uid = user?.id ?? null;
+  const openOrder = useQuery({
+    queryKey: ["shops", "has-open-order", uid],
+    queryFn: () => fetchHasOpenShopOrder(uid!),
+    enabled: allowOpenOrders && settled && !!uid,
+  });
   if (enabled) return <>{children}</>;
-  const settled = isReady && (!user || featureSwitchSettled(qc, "shops", user.id));
-  if (settled) return <ShopsOpensSoon title={title} backTo={backTo} sectionRoot={!!skeleton} />;
+  if (settled && allowOpenOrders && uid && openOrder.data === true) {
+    return <ShopsPausedContext.Provider value>{children}</ShopsPausedContext.Provider>;
+  }
+  // A failed read is "no open order": the member sees Coming soon, as before (fails closed).
+  const checking = settled && allowOpenOrders && !!uid && openOrder.isPending && openOrder.fetchStatus !== "idle";
+  if (settled && !checking) return <ShopsOpensSoon title={title} backTo={backTo} sectionRoot={!!skeleton} />;
   // A section's own root (/shops) passes its section frame: a sub-screen's AppPage draws a back arrow there.
   if (skeleton) return <>{skeleton}</>;
   return (
@@ -131,6 +150,22 @@ export function ShopsGate({ children, title, backTo, skeleton }: { children: Rea
       <p className="sr-only" role="status">Loading</p>
     </AppPage>
   );
+}
+
+/** SHO-004: true under a ShopsGate that let an open order through while the switch is off. */
+const ShopsPausedContext = createContext(false);
+
+/** SHO-004: true when ShopsGate let an open order through with Shops switched off (the screen shows orders only). */
+export function useShopsPaused(): boolean {
+  return useContext(ShopsPausedContext);
+}
+
+/** SHO-004: "Shops is paused for now", shown on an order list only while ShopsGate let it through switched off. */
+export function ShopsPausedNotice() {
+  const paused = useShopsPaused();
+  const { t: tt } = useLanguage();
+  if (!paused) return null;
+  return <ShopsNotice title={tt("shb.paused.title")}>{tt("shb.paused.body")}</ShopsNotice>;
 }
 
 /** The words a member sees while Shops has not opened to them (Q2005). */

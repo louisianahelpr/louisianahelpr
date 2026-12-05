@@ -27,7 +27,7 @@ describe("Home's glass tiles are the shared GlassTileButton, class for class the
   // The section tiles became a chip row (design audit A D4, owner approved 11-08): no glass tile on HomeDashboard now.
   it("Dashboard's sections are chips, not glass tiles, and keep no hand-made one", () => {
     const home = readFileSync("src/pages/home/HomeDashboard.tsx", "utf8");
-    expect(home).toContain('<div data-section-chips="" className="grid grid-cols-2 gap-2">');
+    expect(home).toContain('<div data-section-chips="" className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-1">');
     expect(home).not.toMatch(/<button[^>]*>?[^<]*liquid-glass/);
   });
 

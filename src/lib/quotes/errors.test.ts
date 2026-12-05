@@ -25,7 +25,7 @@ import { quoteErrorMessage } from "./errors";
  * @mutate src/lib/quotes/errors.ts |   { match: /maximum of 5 open jobs at a time/, | { match: /maximum of 6 open jobs at a time/,
  * @mutate src/lib/quotes/errors.ts |   { match: /^Minimum budget is \$/, | { match: /^Minimum price is \$/,
  * An UPDATE-only refusal stays out of reach only while its INSERT branch returns first.
- * @mutate supabase/migrations/20261021111723_open_job_edit_tells_applicants.sql |   IF TG_OP = 'INSERT' THEN | IF TG_OP = 'NEVER' THEN
+ * @mutate supabase/migrations/20261203200000_passed_notice_and_offered_helpr_hears_edits.sql |   IF TG_OP = 'INSERT' THEN | IF TG_OP = 'NEVER' THEN
  */
 
 const MIGRATIONS = resolve(__dirname, "../../../supabase/migrations");

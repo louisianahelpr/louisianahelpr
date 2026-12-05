@@ -1,13 +1,27 @@
 /**
  * Selling's small parts (split out of DeclutterHomeView.tsx for componentSizeRatchet, owner train 2026-11-13): a listing
- * row's price, the in-place search over the seller's own rows (owner 11-13), and the one row to the seller's settings.
+ * row's price, the in-place search over the seller's own rows (owner 11-13), the one row to the seller's settings, and
+ * the gate that loads the "Listed for you" approval card only when one waits.
  */
+import { lazy, Suspense } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { ChevronRight, Settings } from "lucide-react";
 import type { DeclutterItem } from "@/lib/declutter/api";
 import { itemPriceLabel } from "@/lib/declutter/distance";
+import { fetchListedForMe, LISTED_FOR_ME_KEY } from "@/lib/declutter/listForSeller";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclutter";
+
+// Q178 (12-03 train): the approval card's code (its pickup times, the Select, the sell-form and list-for-seller words)
+// loads only when a Helpr-written listing waits for this seller. Static, it put ~23 KB gz on every Selling and Buying
+// first load. Same query key as the card, so the card reads the rows this already fetched.
+const ListedForYouCardBody = lazy(() => import("./ListedForYouCard").then((m) => ({ default: m.ListedForYouCard })));
+export function ListedForYouCard({ userId }: { userId: string }) {
+  const { data: rows = [] } = useQuery({ queryKey: LISTED_FOR_ME_KEY, queryFn: fetchListedForMe });
+  if (rows.length === 0) return null;
+  return <Suspense fallback={null}><ListedForYouCardBody userId={userId} /></Suspense>;
+}
 
 export const SOLD = new Set<DeclutterItem["status"]>(["sold", "completed"]);
 

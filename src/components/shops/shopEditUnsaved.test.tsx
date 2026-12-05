@@ -22,6 +22,8 @@ vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => account }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/lib/toastPolicy", () => ({ confirmConsequential: vi.fn() }));
 vi.mock("@/lib/geocode", () => ({ geocodeAddress: async () => ({ latitude: 30.15, longitude: -91.96 }) }));
+// SHO-040: the shop pin comes from lookUpAddress (only when the town or storefront changed).
+vi.mock("@/lib/addressLookup", () => ({ lookUpAddress: async () => ({ status: "approximate", lat: 30.15, lng: -91.96, precision: "town" }) }));
 vi.mock("@/components/AppPage", () => ({
   default: ({ title, onBack, children }: { title: string; onBack?: () => void; children: ReactNode }) => (
     <main><button type="button" onClick={onBack}>Go back</button><h1>{title}</h1>{children}</main>

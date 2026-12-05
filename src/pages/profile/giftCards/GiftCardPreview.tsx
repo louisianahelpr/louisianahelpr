@@ -88,11 +88,14 @@ export function GiftCardPreview({
         >
           {/* ── Who it's from + why ─────────────────────────────────────── */}
           <div className="min-w-0 flex items-start justify-between gap-2">
+            {/* V-351: the H mark and the app's full name, so a stranger who gets the card knows who it's from. */}
             <span
-              className={`shrink-0 font-sans font-bold leading-none ${compact ? "text-ds-13" : "text-ds-16"}`}
+              className={`shrink-0 inline-flex items-center gap-1 font-sans font-bold leading-none ${compact ? "text-ds-12" : "text-ds-14"}`}
               style={{ color: design.ink, letterSpacing: "-0.02em" }}
+              data-gift-brand=""
             >
-              Helpr
+              <img src="/helpr-logo-transparent-192.png" alt="" aria-hidden width={compact ? 14 : 18} height={compact ? 14 : 18} className="shrink-0" />
+              Louisiana Helpr
             </span>
             <div className="flex items-center gap-1.5 min-w-0">
               {occasionLabel && (
@@ -147,7 +150,7 @@ export function GiftCardPreview({
                 className={`font-sans leading-snug ${compact ? "text-ds-9" : "text-ds-10"}`}
                 style={{ color: design.ink, opacity: 0.7 }}
               >
-                {wordInLang("gc.goodToward", "Good toward any job on Helpr.")}
+                {wordInLang("gc.goodToward", "Good toward a job or a Declutter buy on Louisiana Helpr.")}
               </p>
             )}
             {senderName && (

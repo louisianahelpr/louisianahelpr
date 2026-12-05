@@ -178,7 +178,7 @@ export function EntryChoice({ form }: EntryChoiceProps) {
   // Rebuilding the query string from scratch silently dropped all of it, so
   // choosing "Repost" spent no gift and charged full price. Preserve what's
   // there and only ADD the new intent.
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   // Repost + template lists are collapsed by default so "Start fresh" reads
   // as the primary action — the user opens a section only when they want it.
@@ -426,7 +426,21 @@ export function EntryChoice({ form }: EntryChoiceProps) {
       {startHeader}
       {/* Q2003 (owner 2026-11-03): one notice at a time. At the 5-open-job cap the gift hint waits (nothing can be
           posted, so "ready to spend on your next job" is not true yet); it comes back once a job closes. */}
-      {showGiftBanner && !atOpenJobLimit && giftCards.userId && <GiftCardTeaser userId={giftCards.userId} ids={giftCards.ids} />}
+      {showGiftBanner && !atOpenJobLimit && giftCards.userId && (
+        <GiftCardTeaser
+          userId={giftCards.userId}
+          ids={giftCards.ids}
+          // JOB-090 (audit 12-03): one claimed gift goes straight onto this post, the same URL "Use This Gift" builds.
+          useHereId={giftCards.cards.length === 1 && giftCards.cards[0].claimed ? giftCards.cards[0].id : null}
+          onUseHere={(id) => {
+            const next = new URLSearchParams(searchParams);
+            next.set("gift_card", id);
+            const gift = giftCards.cards.find((c) => c.id === id);
+            if (gift && !next.has("budget")) next.set("budget", String(gift.amountCents / 100));
+            setSearchParams(next, { replace: true });
+          }}
+        />
+      )}
 
       {/* AT THE DOOR, not at the end of the wizard: the 5-open-job cap, before any work is done. */}
       {atOpenJobLimit && <OpenJobLimitNotice count={form.openJobCount ?? 5} />}

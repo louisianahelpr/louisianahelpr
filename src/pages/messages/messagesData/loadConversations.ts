@@ -384,7 +384,7 @@ export async function fetchConversations(
     // Q262: the deleted-account thread says so plainly.
     otherUserName: otherDeleted ? FORMER_MEMBER_LABEL : other?.name || UNRESOLVED_PERSON,
     otherUserAvatarUrl: other?.avatarUrl ?? null,
-    jobTitle: jobMap.get(v.jobId)?.title || threadTitles.get(v.jobId) || "a job",
+    jobTitle: jobMap.get(v.jobId)?.title || threadTitles.get(v.jobId) || "Untitled job",
     jobPhotoUrl: jobMap.get(v.jobId)?.photo ?? null,
     jobId: v.jobId,
     jobStatus: jobMap.get(v.jobId)?.status ?? null,
@@ -405,6 +405,8 @@ export async function fetchConversations(
       (jobMap.get(v.jobId)?.helper_id === uid ||
         offerTargets.get(v.jobId) === uid ||
         hiredUnseen.has(v.jobId)),
+    viewerIsOfferedHelper:
+      !!uid && offerTargets.get(v.jobId) === uid && jobMap.get(v.jobId)?.helper_id !== uid && jobMap.get(v.jobId)?.status === "open",
     lastMessage: last.content,
     lastAt: last.created_at,
     unread: threadUnread(v.messages, uid),
@@ -515,7 +517,7 @@ export async function buildDeepLinkPlaceholder(
       ? FORMER_MEMBER_LABEL
       : resolved?.name || UNRESOLVED_PERSON,
     otherUserAvatarUrl: resolved?.avatarUrl ?? null,
-    jobTitle: jobRes.data?.title || threadTitles.get(deepLinkJobId) || "a job",
+    jobTitle: jobRes.data?.title || threadTitles.get(deepLinkJobId) || "Untitled job",
     jobId: deepLinkJobId,
     jobStatus: jobRes.data?.status ?? null,
     jobExpired: jobRes.data ? jobIsExpiredListing(jobRes.data) : false,
@@ -528,6 +530,8 @@ export async function buildDeepLinkPlaceholder(
       (jobRes.data?.helper_id === uid ||
         offerTargets.get(deepLinkJobId) === uid ||
         hiredUnseen.has(deepLinkJobId)),
+    viewerIsOfferedHelper:
+      !!uid && offerTargets.get(deepLinkJobId) === uid && jobRes.data?.helper_id !== uid && jobRes.data?.status === "open",
     lastMessage: "",
     lastAt: new Date().toISOString(),
     unread: 0,

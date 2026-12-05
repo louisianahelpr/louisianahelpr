@@ -45,6 +45,9 @@ export function AuthModeTabs({
         onChange={go}
         ariaLabel={t("authTabs.label")}
         semantics="tab"
+        // V-061 / V-066: the chosen side is a white segment with olive ink, so the only solid olive pill on the card is
+        // the real Log in / Create account button below.
+        tone="quiet"
         labelSize="md"
         className="w-full"
       />

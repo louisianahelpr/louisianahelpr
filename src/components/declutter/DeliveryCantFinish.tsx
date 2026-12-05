@@ -16,6 +16,7 @@ import { geocodeAddress } from "@/lib/geocode";
 import {
   buyerChooseAfterCantFinish,
   buyerFixDelivery,
+  fetchMyDeliveryStrikes,
   fetchTaskView,
   markReturned,
   reportCantFinish,
@@ -28,54 +29,51 @@ import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { NextStep } from "@/components/ui/NextStep";
 import { invalidateTasks } from "./useTaskSteps";
 import { Textarea } from "@/components/ui/textarea";
+import { cantFinishLine, stuckReasonLine } from "@/lib/declutter/cantFinishWords";
 import { NativeRadio } from "@/components/ui/NativeRadio";
+import { t, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclSell";
 
 const input = "w-full rounded-2xl border border-input glass-field px-3 py-2 text-ds-15";
 const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
-/** What the buyer gets back when nobody is at fault (owner 10-30: the buyer bears the card fee, and the screen says so). */
-const NOBODYS_FAULT_REFUND =
-  "You'd get back what you paid, less what the delivery cost, which pays the Helpr for the trip, and less the small part the card network kept for the payment, which it doesn't give back.";
-
-const REASONS: { value: CantFinishReason; label: string; then: string }[] = [
-  { value: "wrong_address", label: "The address or pin is wrong", then: "The buyer gets 24 hours to fix it, then you try once more. No strike." },
-  { value: "cant_get_in", label: "I can't get in", then: "The buyer gets 24 hours to fix it, then you try once more. No strike." },
-  { value: "nobody_there", label: "Nobody's there and it can't be left", then: "The buyer gets 24 hours to fix it, then you try once more. No strike." },
-  { value: "wont_fit", label: "It won't fit or isn't safe to leave", then: "The buyer gets 24 hours to fix it, then you try once more. No strike." },
-  { value: "cant_finish", label: "My vehicle, or I can't finish", then: "You take it back to the seller within 48 hours. You aren't paid, and it's a delivery strike." },
-  { value: "damaged", label: "It got damaged", then: "Louisiana Helpr looks at it and decides. The money stays held until then." },
-  { value: "other", label: "Something else", then: "Louisiana Helpr looks at it and decides. The money stays held until then." },
+/**
+ * The reasons and what each leads to, in the member's language (FTU-1262 / DEC-199, fix queue 12-03 Q1-07: the sheet was
+ * English with one translated sentence after it). Words in enDeclSell/esDeclSell ddv.cf.l.* and ddv.cf.then.*.
+ */
+type ThenKey = "ddv.cf.then.fix" | "ddv.cf.then.cant_finish" | "ddv.cf.then.admin";
+const REASONS: { value: CantFinishReason; then: ThenKey }[] = [
+  { value: "wrong_address", then: "ddv.cf.then.fix" },
+  { value: "cant_get_in", then: "ddv.cf.then.fix" },
+  { value: "nobody_there", then: "ddv.cf.then.fix" },
+  { value: "wont_fit", then: "ddv.cf.then.fix" },
+  { value: "cant_finish", then: "ddv.cf.then.cant_finish" },
+  { value: "damaged", then: "ddv.cf.then.admin" },
+  { value: "other", then: "ddv.cf.then.admin" },
 ];
 
-/** The buyer's and the seller's line on the delivery card, while it is reported. */
-export function cantFinishLine(v: TaskView, side: "buyer" | "seller", who: string): string | null {
-  const by = (iso?: string | null) => (iso ? when(iso) : "soon");
-  switch (v.stuck_stage) {
-    case "waiting_fix":
-      return side === "buyer"
-        ? `${who} can't finish this delivery yet. Fix it by ${by(v.stuck_fix_by)} and they try once more. If it isn't fixed, it goes back to the seller and the sale is cancelled. ${NOBODYS_FAULT_REFUND}`
-        : `${who} can't finish this delivery yet. The buyer has until ${by(v.stuck_fix_by)} to fix it.`;
-    case "retrying":
-      return `${who} is trying the delivery once more.`;
-    case "returning":
-      if (v.stuck_fault === "helpr") {
-        return side === "buyer"
-          ? `${who} can't finish this delivery and has to take it back to the seller by ${by(v.stuck_return_by)}.`
-          : `${who} can't finish this delivery and has to bring it back to you by ${by(v.stuck_return_by)}.`;
-      }
-      return side === "buyer"
-        ? `This delivery couldn't be finished, so it goes back to the seller and the sale is cancelled. ${NOBODYS_FAULT_REFUND}`
-        : `${who} couldn't leave it, and brings it back to you by ${by(v.stuck_return_by)}.`;
-    case "returned":
-      return side === "buyer" ? `${who} says it's back with the seller. We're waiting for the seller to confirm.` : null;
-    case "awaiting_choice":
-      return side === "buyer" ? `It's back with the seller. Choose what happens by ${by(v.stuck_choice_by)}, or Louisiana Helpr decides.` : "It's back with you. We're waiting for the buyer to choose.";
-    case "collecting":
-      return side === "buyer" ? `You're collecting it from ${who}: "${v.stuck_collect_note ?? ""}". Tap "I got it" once you have it.` : "The buyer is collecting it from the Helpr.";
-    default:
-      return null;
-  }
+/**
+ * FTU-1262 / DEC-199 (fix queue 12-03 Q1-07): which delivery strike the next one would be, from the Helpr's own count
+ * (helpr_my_delivery_strikes). Shared by the Back out sheet and "My vehicle, or I can't finish".
+ */
+export function nextStrikeLine(current: number): string {
+  const next = current + 1;
+  if (next === 1) return t("ddv.strikeNext1");
+  if (next === 2) return t("ddv.strikeNext2");
+  return t("ddv.strikeNextN", { n: next });
 }
+
+/** The Helpr's own strike count, as the Deliver tab says it. */
+export function strikeCountLine(n: number): string {
+  if (n <= 0) return t("ddv.strikes0");
+  if (n === 1) return t("ddv.strikes1");
+  if (n === 2) return t("ddv.strikes2");
+  return t("ddv.strikesN", { n });
+}
+
+/** The buyer's and the seller's line on the delivery card, while it is reported (FTU-1163:
+ * words only, in a lib so the order card's head can say it without loading this panel). */
+export { cantFinishLine };
 
 /** The buyer can only say "I got it" while the item can still reach them. */
 export function buyerMayConfirm(v: TaskView): boolean {
@@ -89,6 +87,7 @@ function useDone() {
 
 /** The Helpr's side: "I can't deliver this", and what to do next. On the delivery card and at the route's drop-off stop. */
 export function HelprCantFinish({ taskId, userId }: { taskId: string; userId: string }) {
+  useLanguage();
   const id = useId();
   const view = useQuery({ queryKey: ["helpr-tasks", "view", taskId], queryFn: () => fetchTaskView(taskId), meta: { persist: false } });
   const done = useDone();
@@ -112,6 +111,8 @@ export function HelprCantFinish({ taskId, userId }: { taskId: string; userId: st
     onSuccess: () => { setPhoto(null); done(); },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
+  // FTU-1262: which strike "My vehicle, or I can't finish" would be (a failed read only leaves the count out).
+  const strikes = useQuery({ queryKey: ["helpr-tasks", "strikes", userId], queryFn: fetchMyDeliveryStrikes, enabled: !!userId });
   const v = view.data;
   if (!v || v.status !== "picked_up" || v.problem_open) return null;
   const stage = v.stuck_stage ?? null;
@@ -156,22 +157,30 @@ export function HelprCantFinish({ taskId, userId }: { taskId: string; userId: st
       {stage === "retrying" && (
         <p className="text-sm" role="status">The buyer fixed it. Try once more{v.stuck_fix_note ? <>: <span className="font-medium">"{v.stuck_fix_note}"</span></> : ""}.</p>
       )}
-      <Button type="button" variant="outline" size="sm" onClick={() => setAsking(true)}>I can't deliver this</Button>
-      <ConfirmSheet open={asking} title="What's stopping you?" confirmLabel="Send" pending={report.isPending} confirmDisabled={!reason || (needsWords && !note.trim())}
+      <Button type="button" variant="outline" size="sm" onClick={() => setAsking(true)}>{t("ddv.cf.cantDeliver")}</Button>
+      <ConfirmSheet open={asking} title={t("ddv.cf.askTitle")} confirmLabel={t("ddv.cf.send")} pending={report.isPending} confirmDisabled={!reason || (needsWords && !note.trim())}
         onConfirm={() => report.mutate()} onClose={() => setAsking(false)} testId="delivery-cant-finish">
         <div className="space-y-2 text-left">
           <fieldset className="space-y-1">
-            <legend className="sr-only">What's stopping you?</legend>
+            <legend className="sr-only">{t("ddv.cf.askTitle")}</legend>
             {REASONS.map((r) => (
               <label key={r.value} className="flex min-h-11 items-center gap-2 text-sm">
                 <NativeRadio
                   name={`${id}-reason`} checked={reason === r.value} onChange={() => setReason(r.value)} />
-                {r.label}
+                {t(`ddv.cf.l.${r.value}`)}
               </label>
             ))}
           </fieldset>
-          {picked && <p className="text-ds-13 text-muted-foreground" data-cant-finish-then="">{picked.then}{stage === "retrying" && picked.value !== "cant_finish" && !needsWords ? " This was your one more try, so it goes back to the seller and you're paid for the trip." : ""}</p>}
-          <label htmlFor={`${id}-note`} className="block text-xs font-medium">{needsWords ? "What happened?" : "Anything to add? (optional)"}</label>
+          {picked && (
+            <p className="text-ds-13 text-muted-foreground" data-cant-finish-then="">
+              {[t(picked.then),
+                picked.value === "cant_finish" && strikes.isSuccess ? nextStrikeLine(strikes.data) : null,
+                picked.value === "cant_finish" ? t("ddv.strikeLadder") : null,
+                stage === "retrying" && picked.value !== "cant_finish" && !needsWords ? t("ddv.cf.lastTry") : null,
+              ].filter(Boolean).join(" ")}
+            </p>
+          )}
+          <label htmlFor={`${id}-note`} className="block text-xs font-medium">{needsWords ? t("ddv.cf.whatHappened") : t("ddv.cf.anythingToAdd")}</label>
           <Textarea id={`${id}-note`} rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} className={input} />
         </div>
       </ConfirmSheet>
@@ -181,6 +190,7 @@ export function HelprCantFinish({ taskId, userId }: { taskId: string; userId: st
 
 /** The buyer's side: the one fix, or what happens to an item the Helpr can't finish. */
 export function BuyerCantFinishPanel({ taskId, view: v, who }: { taskId: string; view: TaskView; who: string }) {
+  useLanguage();
   const id = useId();
   const done = useDone();
   const [note, setNote] = useState("");
@@ -212,6 +222,9 @@ export function BuyerCantFinishPanel({ taskId, view: v, who }: { taskId: string;
   if (v.stuck_stage === "waiting_fix") {
     return (
       <div className="space-y-2 rounded-xl border border-border p-3" data-cant-finish-fix="">
+        {/* FTU-0973: the buyer is told what is wrong before being asked to fix it. */}
+        {stuckReasonLine(v, who) && <p className="text-sm" data-cant-finish-reason="">{stuckReasonLine(v, who)}</p>}
+        {v.stuck_note?.trim() && <p className="text-sm text-muted-foreground" data-cant-finish-note="">{t("ddv.cf.note", { note: v.stuck_note.trim() })}</p>}
         <NextStep value={{ who: "you", text: `Tell ${who} how to finish the delivery`, by: v.stuck_fix_by ? `by ${when(v.stuck_fix_by)}` : null }} className="!text-ds-15" />
         <label htmlFor={`${id}-address`} className="block text-xs font-medium">The right address, if it changed</label>
         <AddressAutocomplete id={`${id}-address`} value={address} onChange={setAddress} onPick={(p) => setAddress([p.street, p.city, p.state, p.zipCode].filter(Boolean).join(", "))} className={input} ariaLabel="The right address" plainWithoutMapKit keepListInView />
@@ -262,6 +275,7 @@ export function BuyerCantFinishPanel({ taskId, view: v, who }: { taskId: string;
 
 /** The seller's side: the Helpr says it's back. */
 export function SellerReturnPanel({ taskId, view: v, who }: { taskId: string; view: TaskView; who: string }) {
+  useLanguage();
   const id = useId();
   const done = useDone();
   const [notBack, setNotBack] = useState(false);
@@ -290,8 +304,19 @@ export function SellerReturnPanel({ taskId, view: v, who }: { taskId: string; vi
       )}
       {failed && <p role="alert" className="text-sm text-destructive-ink">{failed}</p>}
       <ConfirmSheet open={asking} title="You have it back?" confirmLabel="I have it back" pending={answer.isPending} onConfirm={() => answer.mutate(true)} onClose={() => setAsking(false)} testId="delivery-return-back">
-        The sale is cancelled and there's no payout for it.
+        {sellerBackOutcome(v)}
       </ConfirmSheet>
     </div>
   );
+}
+
+/**
+ * DEC-202 (fix queue 12-03 Q1-07): what "I have it back" does, as declutter_delivery_return_finish decides it. Nobody's
+ * fault or the buyer's refund cancels the sale; the buyer's "another Helpr" keeps it going; no choice yet means the
+ * buyer still chooses. helpr_task_view gives the seller stuck_choice from 20261203175650.
+ */
+export function sellerBackOutcome(v: Pick<TaskView, "stuck_fault" | "stuck_choice">): string {
+  if (v.stuck_fault === "none" || v.stuck_choice === "refund") return t("ddv.cf.backCancelled");
+  if (v.stuck_choice === "repost") return t("ddv.cf.backReposted");
+  return t("ddv.cf.backBuyerChooses");
 }

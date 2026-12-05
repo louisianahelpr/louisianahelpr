@@ -19,11 +19,15 @@ import { definitelyGuest } from "@/lib/persistedAuthToken";
  *
  * /post-job (owner 11-20, ease batch): a guest can start a job post before signing up (src/lib/guestPostDraft.ts).
  *
+ * /rentals (FTU-0903, fix queue 12-03): a guest on an old or shared Homes link sees the public "Coming soon" screen
+ * (RentalsGuestGate -> HomesOpensSoon, a SectionScreen), so it wears the frame like /declutter. Exact: the pages under
+ * /rentals stay member-only (ProtectedRoute).
+ *
  * Exact paths match only themselves; an entry ending in "/" matches the pages under it. /declutter/sell,
  * /declutter/move and the other member-only pages under /declutter are not here: a guest is sent to log in there.
  * Guard: src/test/guestPagesWearPublicFrame.test.tsx.
  */
-export const GUEST_PUBLIC_FRAME_ROUTES = ["/declutter", "/declutter/item/", "/hire/", "/helprs", "/search", "/jobs/", "/shops/", "/book/", "/post-job"] as const;
+export const GUEST_PUBLIC_FRAME_ROUTES = ["/declutter", "/declutter/item/", "/hire/", "/helprs", "/search", "/jobs/", "/shops/", "/book/", "/post-job", "/rentals"] as const;
 /** Member-only pages under a prefix above (a guest is sent to log in there). */
 const NOT_GUEST_PAGES = ["/jobs/settings", "/shops/mine", "/shops/orders", "/shops/dashboard"];
 

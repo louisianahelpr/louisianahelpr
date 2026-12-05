@@ -111,6 +111,8 @@ const NOT_AN_ENTRY_POINT: Readonly<Record<string, string>> = {
   // Audit 11-30 High #8: two dictionaries whose payout words moved out of components that already read the switch.
   "src/lib/i18n/enMoneyPages.ts": "Money pages' words; mny.setUpPayouts / mny.saleWaits / mny.ph.notSetUp are drawn only by DeclutterSalesEarned.tsx (reads usePayoutSetupBlock()) and PayoutHistory.tsx (reads usePayoutSetupPaused(); its Set up payouts button is in the not-paused branch)",
   "src/lib/i18n/enYourPage.ts": "You page words; yp.payout.* are drawn only by PayoutStatusRow.tsx, which takes setupPaused from its caller and draws nothing for setup while paused",
+  // Fix queue 12-03 Q1-11 (JOB-286): the job card's dictionary carries the job page's Set up payouts button label.
+  "src/lib/i18n/enJobWorking.ts": "the job card's words; jw.payout.setUpBtn is drawn only by JobPageParts' HelprBankSetup, which reads usePayoutSetupPaused() and shows the paused notice instead of the button",
   "src/lib/payoutSetupPaused.ts": "the notices' own words (\"You'll set up payouts when you're hired\"): they replace setup, they send nobody to it",
 };
 

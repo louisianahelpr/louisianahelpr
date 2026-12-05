@@ -79,7 +79,8 @@ describe("ShopFaqsEditor (/shops/mine)", () => {
     fireEvent.change(screen.getByLabelText("Answer"), { target: { value: "Pickup only." } });
     fireEvent.click(screen.getByRole("button", { name: "Save questions" }));
     await waitFor(() => expect(api.saveMyShopFaqs).toHaveBeenCalledWith([{ question: "Do you deliver?", answer: "Pickup only." }]));
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Questions saved."));
+    // SHO-039: toast.success never shows (toastPolicy), so the section says it under its button.
+    expect((await screen.findByTestId("shop-faqs-saved")).textContent).toBe("Questions saved.");
   });
 
   it("stops offering Add at 10, and Remove takes one out", async () => {

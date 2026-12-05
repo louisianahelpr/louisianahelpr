@@ -5,7 +5,7 @@
  *
  * @mutate src/components/profile/SupportInline.tsx | <span className="font-sans font-semibold">{topicWords(c, "label")}</span> | <span className="font-sans font-semibold">{c.label}</span>
  * @mutate src/components/profile/SupportInline.tsx |             {wordInLang("fd.sup.about", "What’s this about?")} |             What&apos;s this about?
- * @mutate src/components/profile/SupportInline.tsx | data-support-reply-time="">{wordInLang("acct.help.replyPromise", SUPPORT_REPLY_PROMISE)}</p> | data-support-reply-time="">{SUPPORT_REPLY_PROMISE}</p>
+ * @mutate src/components/profile/SupportInline.tsx | data-support-reply-time="">{wordInLang("acct.help.replyWhere", "A real person will reply in your Inbox here and by email, usually within a few hours.")}</p> | data-support-reply-time="">{SUPPORT_REPLY_PROMISE}</p>
  * @mutate src/components/profile/SupportInline.tsx | toast.error(wordInLang("acct.help.shotTooBig", "Screenshot must be under 5 MB.")); | toast.error("Screenshot must be under 5 MB.");
  */
 import { afterEach, describe, expect, it } from "vitest";

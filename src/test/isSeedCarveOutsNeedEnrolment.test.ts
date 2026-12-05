@@ -80,6 +80,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   admin_activity_on_job: "alerts", // admin bell (20261112061000): a seed row never rings the admins
   admin_activity_on_shop_order: "alerts", // admin bell (20261112061000): a seed row never rings the admins
   shop_items_tell_followers: "alerts", // L92 follow alerts (20261112070000): a seed item or seed shop never tells a follower
+  admin_list_category_suggestions: "tags", // SHO-451 (20261203210504): returns is_seed = is_test_subject(suggester) so the owner's card drops test rows; admin-only, gates no money
   admin_booking_sources: "hides", // B66 Book me (20261030013347): a test Helpr or test poster never counts in the admin tally
   declutter_item_sold_visible: "hides", // F061 (20261109194234): a test item's sold card is never shown publicly (seed_hidden_in_discovery)
   get_helprs_near_me: "hides", // Q2008 (20261104062747): a test member is never shown in Helprs near you (seed_hidden_in_discovery)
@@ -111,6 +112,8 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   complete_pending_accepts_on_setup: "alerts",
   create_quote_request: "tags",
   // Admin review card leaves out test sellers' listings (owner rule, 2026-10-28).
+  declutter_admin_waiting_orders: "hides", // Q1-05 quiet porch (20261203201745): the admin's waiting-orders read drops a test order (is_seed or a test buyer/seller) unless the admin asks for test data; admin-only, gates no money
+  declutter_alert_held_listing: "alerts", // Q1-05 held listings (20261203191654): a test listing never raises the held-listing admin alert
   declutter_alert_overdue_checks: "alerts", // check-sweep follow-up (20261101042045): a test listing never raises the overdue-check admin alert
   declutter_decline_listed_for_me: "alerts", // list-for-seller (20261101034159): a test seller's decline never notifies a real Helpr
   declutter_check_sweep_claim: "hides", // LEAD-CHECK-SWEEP (20261101031241): test data is never claimed for a sweep check
@@ -181,6 +184,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   sweep_needs_you_reminders: "alerts", // A3-85 (20261102002011): a test offer or refund request never gets a deadline reminder
   declutter_answer_no_show: "alerts", // 20261031004529: a test sale's answer reaches no admin; the answer itself still works
   declutter_helpr_answer_no_show: "alerts", // 20261031134217 (soldstates-5): a test sale's or test Helpr's answer reaches no admin; the answer itself still works
+  declutter_pickup_reminder_sweep: "alerts", // fix queue 12-03 Q1-06 (20261203175523, DEC-160): a seed order or a test member's order never raises the quiet-porch staff alert
   declutter_handover_sweep: "alerts", // 20261031004529: a test sale gets no nudge and no 60-day problem; 20261117041858: no step reads a seed order, so it logs no defect about one
   helpr_task_sweep: "alerts", // 20261031014011: a test task or member never gets the still-not-delivered nudge
   helpr_task_cant_finish: "alerts", // 20261031231150 (BUY-36): a test task's or member's report reaches no admin; the report itself still works
@@ -286,6 +290,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   purge_old_seed_data: "cleanup",
   quote_job_funded_hires_quoter: "alerts",
   refuse_short_notice_job: "safety-skip",
+  refuse_short_notice_job_move: "safety-skip", // JOB-053 (20261203212205): a job posted by an is_seed test account is not judged on a move, as on insert
   rentals_public_listing_visible: "hides",
   report_continue_day_missed: "alerts", // owner #4 (20261108214605): a seed job or seed/test party never alerts the admins
   report_stale_dispute_settlement_claim: "alerts",
@@ -323,6 +328,8 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   shop_handover_sweep: "alerts", // 20261105182903 (Shops H5): a test order gets no held-money nudge and no 60-day admin alert; no money moves in that loop
   shop_rows_seed_from_owner: "tags",
   shop_state_ok: "hides",
+  admin_activity_on_shop_item_held: "alerts", // SHO-443 (20261203155011): a test item or a test shop's item never rings the admin bell; no money moves
+  shop_state_ok_for: "hides", // SHO-002 (20261203154420): shop_state_ok for the chat RPCs; a test shop stays hidden unless seed_hidden_for(viewer) is false (an enrolled test account); gates no money
   shops_admin_queue: "tags",
   shops_admin_paperwork: "tags", // 20261110195956 (Q1952): each permit / registration row says is_seed; the admin card drops them
   shops_submit_permit: "tags", // 20261110195956 (Q1952): the permit copies its shop's is_seed

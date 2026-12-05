@@ -42,7 +42,7 @@ import { JobPrice } from "@/components/dashboard/JobPrice";
 
 // A guest has no profile, so the one-time setup fee they would lose is 0 on the card and in the preview alike
 // (useFirstPayoutFeeCents returns 0 with no profile); both read this one hook.
-vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 0, useFirstPayoutFeeCents: () => 0 }));
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0, useFirstPayoutFeeCents: () => 0 }));
 import { TIER_PERKS } from "@/lib/subscriptionTiers";
 import { jobLocalDateISO } from "./helpers/jobLocalDate";
 import { formatJobDate } from "@/lib/dateUtils";

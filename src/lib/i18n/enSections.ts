@@ -20,6 +20,9 @@ export const enSections = {
   // Jobs Browse's category chips row (JobCategoryChips): the first chip and F107's Saved chip.
   "section.chipAll": "All",
   "section.chipSaved": "Saved",
+  // Explore's search entry (ExploreSearchEntry.tsx, on Home and Declutter's first screens) and /search's own field:
+  // here, not enSearch, so those first screens do not load all of /search's words for it (Q178, 12-03).
+  "srch.fieldJI": "Search jobs and items",
 } as const;
 
 addEnglish(enSections);

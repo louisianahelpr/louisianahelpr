@@ -79,7 +79,7 @@ describe("Go online: the location it needs is said first and asked for on the pr
     await waitFor(() => expect(state.calls).toHaveLength(1));
     expect(state.asked).toBe(1);
     expect(state.calls[0]).toEqual(["helpr_go_online", { p_on: true, p_hours: 4, p_lat: 30.4512, p_lng: -91.1512, p_radius_miles: 15 }]);
-    await waitFor(() => expect(state.toasts.success).toContain("You're online. New deliveries near you are sent to you."));
+    await waitFor(() => expect(state.toasts.success).toContain("You're online. New deliveries near you are sent to you as a notification."));
   });
 
   // @mutate src/components/declutter/GoOnlineCard.tsx |   const hasArea = profile?.latitude != null && profile?.longitude != null; |   const hasArea = false;

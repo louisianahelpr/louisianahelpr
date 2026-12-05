@@ -273,7 +273,6 @@ const OPACITY_STATE_LEGACY = [
   "src/components/admin/adminJobs/JobListItem.tsx",
   "src/components/admin/adminPayoutBatches/LedgerList.tsx",
   "src/components/admin/adminusers/AdminUserRow.tsx",
-  "src/components/dashboard/DashboardInProgressBadge.tsx",
   "src/components/dashboard/JobCard.tsx",
   "src/components/dashboard/PhotoLightbox.tsx",
   "src/components/messages/MessageBubble.tsx",

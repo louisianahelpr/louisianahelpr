@@ -19,7 +19,7 @@ import type { HelperStepProps } from "./stepContract";
  * chips sit beside it. With four buttons at 375 the shell drops the chips to
  * icon-only; this step does not decide that.
  */
-export function EnRouteStep({ job, tracker, messageChip, exitChip, reportChip, abortedNotice }: HelperStepProps) {
+export function EnRouteStep({ job, tracker, messageChip, exitChip, reportChip, sosChip, abortedNotice }: HelperStepProps) {
   const showDirections = !!job.location?.trim();
   return (
     <JobStepCard
@@ -33,8 +33,10 @@ export function EnRouteStep({ job, tracker, messageChip, exitChip, reportChip, a
            Report a Problem · …middle… · Before/After photo · [green primary]
          The ends are also what the overflow control may never take — see
          `allocateJobStepRow`. */
+      // JOB-265: SOS from "I'm on my way" (sosOffered); it lives in More beside Report a problem.
       actions={[
         reportChip,
+        sosChip,
         showDirections ? <DirectionsButton key="directions" location={job.location} /> : null,
         messageChip,
         exitChip,

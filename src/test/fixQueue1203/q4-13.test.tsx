@@ -1,0 +1,290 @@
+/**
+ * Fix queue 2026-12-03, Q4-13 (gift guides, 25 Days sponsors, wish lists). One test per finding, named with its id.
+ *
+ * @mutate src/pages/info/giftGuides/GiftGuideMyList.tsx | save={saveWishList} signedIn={!!user} snapshot={!user} /> | save={saveWishList} signedIn={!!user} />
+ * @mutate src/pages/info/giftGuides/KeepItLinks.tsx |       <Link to={`/login?redirect=${r}`} |       <Link to="/login"
+ * @mutate src/pages/info/giftGuides/GiftGuideMyList.tsx | <>{G.keep.deviceSaved} <KeepItLinks back="/gift-guides/my-list" tail={G.keep.allDevices} /></> | WISH.deviceNote
+ * @mutate src/pages/info/giftGuides/GiftGuideMyList.tsx |       {others.length > 0 && ( |       {false && (
+ * @mutate src/pages/info/giftGuides/ManageList.tsx |   if (!href \|\| isOur25DaysPage(href)) return <>{children}</>; |   return <>{children}</>;
+ * @mutate src/pages/info/giftGuides/GiftGuidesPhoneNav.tsx |           setSheet(false);\n |           \n
+ * @mutate src/pages/info/giftGuides/DupeLink.tsx |           if (live) setOpen(false); |           void live;
+ * @mutate src/pages/info/GiftGuides.tsx |   if (mod === "failed") { |   if (mod === "never") {
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |   if (ini) { |   if (false) {
+ */
+import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+// The page now loads a signed-in person's gift planner (FTU-1500): no unit test reaches Supabase for it.
+vi.mock("@/lib/giftGuideFunApi", async (orig) => ({ ...(await orig<typeof import("@/lib/giftGuideFunApi")>()), loadAccountPlan: vi.fn(async () => null), saveAccountPlan: vi.fn(async () => undefined) }));
+vi.mock("@/lib/giftWishListOwnApi", async (orig) => ({ ...(await orig<typeof import("@/lib/giftWishListOwnApi")>()), claimShare: vi.fn(async () => undefined) }));
+vi.mock("@/components/marketing/PublicHeaderPage", () => ({
+  PublicHeaderPage: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
+}));
+vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
+vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
+const auth = vi.hoisted(() => ({ user: null as null | { id: string } }));
+vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: auth.user, isReady: true }) }));
+vi.mock("@/lib/giftWishListApi", async (orig) => ({
+  ...(await orig<typeof import("@/lib/giftWishListApi")>()),
+  saveWishList: vi.fn(async () => "abc123defghi"),
+  getMyWishList: vi.fn(async () => null),
+}));
+// A chunk whose import names `fail.match` fails `fail.n` times (a flaky connection), then loads for real.
+const fail = vi.hoisted(() => ({ match: "", n: 0, calls: 0 }));
+vi.mock("@/lib/loadModule", async (orig) => {
+  const real = await orig<typeof import("@/lib/loadModule")>();
+  return {
+    ...real,
+    loadModule: <T,>(load: () => Promise<T>): Promise<T | null> => {
+      if (fail.match && String(load).includes(fail.match)) {
+        fail.calls += 1;
+        if (fail.n > 0) {
+          fail.n -= 1;
+          return Promise.reject(new Error("chunk failed"));
+        }
+      }
+      return real.loadModule(load);
+    },
+  };
+});
+
+import { GiftGuideMyList } from "@/pages/info/giftGuides/GiftGuideMyList";
+import { MyWishList, PersonList } from "@/pages/info/giftGuides/ManageList";
+import { GuidesMenuButton, openGuidesMenu } from "@/pages/info/giftGuides/GiftGuidesPhoneNav";
+import { DupeLink } from "@/pages/info/giftGuides/DupeLink";
+import { PickThumb, letterInitials } from "@/pages/info/giftGuides/GiftGuideView";
+import { GIFT_GUIDES_CSS } from "@/pages/info/giftGuides/giftGuidesStyles";
+import { addToWishList, resetGiftListForTests } from "@/pages/info/giftGuides/giftList";
+import { resetHintsForTests } from "@/pages/info/giftGuides/GiftHint";
+import { planActions, resetPlanStoreForTests, setPlanViewer } from "@/pages/info/giftGuides/fun/plannerStore";
+import { giftGuides as G } from "@/content/giftGuides";
+import { giftGuidesEs } from "@/content/giftGuidesEs";
+import { guideBySlug, loadAllGuidePicks, type CatalogPick } from "@/content/giftGuideCatalog";
+import GiftGuides from "@/pages/info/GiftGuides";
+import { blankComments } from "../helpers/blankNonCode";
+import { PLANNER_KEY } from "@/lib/giftPlannerDevice";
+
+const ROOT = resolve(__dirname, "../../..");
+const read = (f: string) => readFileSync(resolve(ROOT, f), "utf8");
+const AMAZON = "https://www.amazon.com/dp/B000000009?tag=louisianahelpr-20";
+
+beforeEach(() => {
+  window.localStorage.clear();
+  resetGiftListForTests();
+  resetHintsForTests();
+  resetPlanStoreForTests();
+  setPlanViewer(null);
+  auth.user = null;
+  fail.match = "";
+  fail.n = 0;
+  fail.calls = 0;
+});
+afterEach(() => cleanup());
+
+const mine = () => render(<MemoryRouter><GiftGuideMyList /></MemoryRouter>);
+
+describe("Q4-13: wish lists say where they are kept, with a way to sign up or sign in", () => {
+  it("FTU-1018 FTU-1502: signed out, a shared link says it is today's list and lasts 90 days, with sign-up and sign-in links back to the list", async () => {
+    await loadAllGuidePicks();
+    const her = guideBySlug("her")!.picks[0];
+    addToWishList({ href: her.href, name: her.name, guide: "her" });
+    const view = mine();
+    fireEvent.click(view.container.querySelector("[data-gift-wish-share-btn]")!);
+    const note = await waitFor(() => {
+      const n = view.container.querySelector<HTMLElement>("[data-gift-wish-snapshot-note]");
+      expect(n).not.toBeNull();
+      return n!;
+    });
+    expect(note.textContent).toBe("This link shows your list as it is now and works for 90 days. Added more gifts? Share again for a new link. Create a free account or sign in to keep one link that updates.");
+    expect(note.querySelector("[data-gift-keep-signup]")!.getAttribute("href")).toBe("/signup?redirect=%2Fgift-guides%2Fmy-list");
+    expect(note.querySelector("[data-gift-keep-login]")!.getAttribute("href")).toBe("/login?redirect=%2Fgift-guides%2Fmy-list");
+    cleanup();
+    // Signed in, the list keeps one link that updates: no such note.
+    auth.user = { id: "u1" };
+    const signedIn = mine();
+    fireEvent.click(signedIn.container.querySelector("[data-gift-wish-share-btn]")!);
+    await waitFor(() => expect(signedIn.container.querySelector("[data-gift-wish-share-menu]")).not.toBeNull());
+    expect(signedIn.container.querySelector("[data-gift-wish-snapshot-note]")).toBeNull();
+  });
+
+  it("FTU-1019: My Wish List's device note and the planner's line link to sign-up and sign-in, and both come back to the page", () => {
+    addToWishList({ href: AMAZON, name: "Cozy Throw" });
+    const where = mine().container.querySelector<HTMLElement>("[data-gift-wish-where]")!;
+    expect(where.textContent).toBe("Saved on this device. Create a free account or sign in to keep it on all your devices.");
+    expect(where.querySelector("[data-gift-keep-signup]")!.getAttribute("href")).toBe("/signup?redirect=%2Fgift-guides%2Fmy-list");
+    expect(where.querySelector("[data-gift-keep-login]")!.getAttribute("href")).toBe("/login?redirect=%2Fgift-guides%2Fmy-list");
+    // The planner draws the same words, coming back to the planner (rendered in src/test/plannerPolish1122.test.tsx).
+    const planner = blankComments(read("src/pages/info/giftGuides/fun/GiftPlanner.tsx"));
+    expect(planner).toContain('<KeepItLinks back="/gift-guides/planner" tail={G.keep.allDevices} />');
+    expect(planner).not.toMatch(/<Link to="\/login"/);
+    // Spanish twins.
+    expect(giftGuidesEs.keep?.account).toBe("Cree una cuenta gratis");
+    expect(giftGuidesEs.keep?.shareSnapshot).toMatch(/90 días/);
+  });
+
+  it("FTU-1500: opened straight, with no guide page first, My Wish List reads the saved person lists and shows the line", async () => {
+    // A fresh store (no setPlanViewer call): only the page itself can tell the planner who is looking.
+    resetPlanStoreForTests();
+    const idea = { id: "i1", name: "Robe", price: 30, bought: false };
+    window.localStorage.setItem(PLANNER_KEY, JSON.stringify({ ownerId: null, plan: { people: [{ id: "p1", name: "Mom", ideas: [idea] }], updatedAt: 1 } }));
+    const view = mine();
+    const line = await waitFor(() => {
+      const l = view.container.querySelector<HTMLElement>("[data-gift-wish-others]");
+      expect(l).not.toBeNull();
+      return l!;
+    });
+    expect(line.textContent).toBe("You also saved gifts for Mom. See all my lists ›");
+  });
+
+  it("FTU-1500: My Wish List says when gifts are saved for other people, and links to those lists", () => {
+    const mom = planActions.addPerson("Mom")!;
+    planActions.addIdea(mom, { name: "Robe", price: 30 });
+    const dad = planActions.addPerson("Dad")!;
+    planActions.addIdea(dad, { name: "Cap", price: 20 });
+    planActions.addPerson("Nobody yet");
+    const line = mine().container.querySelector<HTMLElement>("[data-gift-wish-others]")!;
+    expect(line.textContent).toBe("You also saved gifts for Mom, Dad. See all my lists ›");
+    expect(line.querySelector("a")!.getAttribute("href")).toBe("/gift-guides/planner");
+    expect(G.alsoSaved("Mom")).toBe("You also saved gifts for Mom.");
+  });
+
+  it("FTU-1500: no person list with gifts, no line", () => {
+    planActions.addPerson("Mom");
+    expect(mine().container.querySelector("[data-gift-wish-others]")).toBeNull();
+  });
+});
+
+describe("Q4-13: the My lists sheet", () => {
+  it("FTU-1029: a gift's photo and name open its store in a new tab; remove stays outside the link; a typed idea stays plain", () => {
+    addToWishList({ href: AMAZON, name: "Cozy Throw" });
+    const me = render(<MemoryRouter><MyWishList onLeave={() => undefined} /></MemoryRouter>).container;
+    const row = me.querySelector<HTMLElement>("[data-mylists-me-item]")!;
+    const out = row.querySelector<HTMLAnchorElement>("a[data-mylists-out]")!;
+    expect(out.getAttribute("href")).toBe(AMAZON);
+    expect(out.getAttribute("target")).toBe("_blank");
+    expect(out.textContent).toContain("Cozy Throw");
+    expect(out.querySelector("[data-mylists-me-remove]")).toBeNull();
+    expect(row.querySelector("[data-mylists-me-remove]")).not.toBeNull();
+    cleanup();
+    const p = { id: "p1", name: "Mom", ideas: [
+      { id: "a", name: "Robe", bought: false, price: 30, href: AMAZON },
+      { id: "b", name: "Something she said", bought: false },
+    ] };
+    const list = render(<MemoryRouter><PersonList p={p} ready /></MemoryRouter>).container;
+    const linked = list.querySelector<HTMLElement>('[data-mylists-item="a"]')!;
+    expect(linked.querySelector("a[data-mylists-out]")!.getAttribute("href")).toBe(AMAZON);
+    expect(linked.querySelector("a[data-mylists-out] [data-mylists-remove]")).toBeNull();
+    expect(list.querySelector('[data-mylists-item="b"] a[data-mylists-out]')).toBeNull();
+  });
+});
+
+describe("Q4-13: a failed load never leaves a control dead", () => {
+  it("FTU-0911: the phone menu says it didn't load, and the next tap loads it again", async () => {
+    fail.match = "GiftGuidesPhoneSheet";
+    fail.n = 1;
+    const view = render(<MemoryRouter><GuidesMenuButton active={null} /></MemoryRouter>);
+    const btn = view.container.querySelector<HTMLElement>("[data-gift-head-menu]")!;
+    fireEvent.click(btn);
+    const alert = await waitFor(() => {
+      const a = document.querySelector<HTMLElement>("[data-gift-menu-failed]");
+      expect(a).not.toBeNull();
+      return a!;
+    });
+    expect(alert.getAttribute("role")).toBe("alert");
+    expect(alert.textContent).toBe("The menu didn't load. Check your connection and tap the menu again.");
+    expect(btn.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(btn);
+    expect(document.querySelector("[data-gift-menu-failed]")).toBeNull();
+    await waitFor(() => expect(fail.calls).toBe(2));
+    await waitFor(() => expect(document.querySelector('[role="dialog"]')).not.toBeNull(), { timeout: 5000 });
+  });
+
+  it("FTU-0911: the menu tip clears the 'menu didn't load' notice at once, as a tap does", async () => {
+    fail.match = "GiftGuidesPhoneSheet";
+    fail.n = 1;
+    const view = render(<MemoryRouter><GuidesMenuButton active={null} /></MemoryRouter>);
+    fireEvent.click(view.container.querySelector<HTMLElement>("[data-gift-head-menu]")!);
+    await waitFor(() => expect(document.querySelector("[data-gift-menu-failed]")).not.toBeNull());
+    act(() => { openGuidesMenu(); });
+    expect(document.querySelector("[data-gift-menu-failed]")).toBeNull();
+  });
+
+  it("FTU-0911: 'shop similar' closes again after a failed load, so the next tap tries again", async () => {
+    fail.match = "DupePanel";
+    fail.n = 1;
+    const view = render(<MemoryRouter><DupeLink dupes={[{ name: "Twin", href: AMAZON }] as never} of="Cozy Throw" /></MemoryRouter>);
+    const word = view.container.querySelector<HTMLElement>("[data-gift-dupe]")!;
+    fireEvent.click(word);
+    await waitFor(() => expect(word.getAttribute("aria-expanded")).toBe("false"));
+    expect(fail.calls).toBe(1);
+    fireEvent.click(word);
+    expect(word.getAttribute("aria-expanded")).toBe("true");
+    await waitFor(() => expect(fail.calls).toBe(2));
+  });
+
+  it("FTU-0911: the Kids theme covers that fail to load leave a line that opens the menu, not an invisible gap", async () => {
+    await loadAllGuidePicks();
+    fail.match = "GiftGuideThemeRow";
+    fail.n = 5;
+    const opened = vi.fn();
+    window.addEventListener("lh-gg-open-menu", opened);
+    const view = render(
+      <MemoryRouter initialEntries={["/gift-guides/kids"]}>
+        <Routes><Route path="/gift-guides/:slug" element={<GiftGuides />} /></Routes>
+      </MemoryRouter>,
+    );
+    const line = await waitFor(() => {
+      const l = view.container.querySelector<HTMLElement>("[data-gift-theme-row-failed]");
+      expect(l).not.toBeNull();
+      return l!;
+    }, { timeout: 4000 });
+    expect(view.container.querySelector("[data-gift-theme-row-wait]")).toBeNull();
+    expect(line.textContent).toBe("See the themed kids guides ›");
+    act(() => { fireEvent.click(line.querySelector("[data-gift-theme-row-menu]")!); });
+    expect(opened).toHaveBeenCalledTimes(1);
+    window.removeEventListener("lh-gg-open-menu", opened);
+  });
+});
+
+describe("Q4-13: 25 Days sponsors page", () => {
+  const sponsor = (brand: string): CatalogPick => ({ name: brand, brand, href: "https://example.com/", store: "sponsor" });
+
+  it("V-546: a shop with no photo shows its initials on a phone, never a name broken mid-word", () => {
+    const tile = render(<PickThumb pick={sponsor("Summar T. Photography")} />).container.querySelector<HTMLElement>("[data-gift-letter]")!;
+    expect(tile.querySelector("[data-gift-letter-ini]")!.getAttribute("data-ini")).toBe("ST");
+    expect(tile.querySelector(".gg-letter-full")!.textContent).toBe("Summar T. Photography");
+    // Review V-546: the tile's text stays the shop's full name (the guide tests read it); CSS draws the initials.
+    expect(tile.textContent).toBe("Summar T. Photography");
+    expect(letterInitials("Victoria Nicole Fine Art Portraits")).toBe("VN");
+    expect(letterInitials("Bake & Brush")).toBe("BB");
+    expect(letterInitials("TABASCO")).toBe("");
+    cleanup();
+    // A one-word shop and a big store keep their plain name tile.
+    const plain = render(<PickThumb pick={sponsor("TABASCO")} />).container.querySelector<HTMLElement>("[data-gift-letter]")!;
+    expect(plain.textContent).toBe("TABASCO");
+    expect(plain.querySelector("[data-gift-letter-ini]")).toBeNull();
+    const css = blankComments(GIFT_GUIDES_CSS);
+    expect(css).toContain(".gg-letter-ini{display:none}");
+    expect(css).toContain(".gg-letter-ini::before{content:attr(data-ini)}");
+    expect(css).toContain("@media (max-width:767px){.gg-letter .gg-letter-full{display:none}.gg-letter .gg-letter-ini{display:block;");
+  });
+
+  it("V-547: Proof & Pour Wax Co. (poured in Berea, KY) sits under National Brands, not Louisiana Shops & Makers", () => {
+    const page = JSON.parse(read("src/content/giftGuidePicks/25-days-sponsors.json")) as { picks: { name: string; section?: string; sectionId?: string }[] };
+    const pp = page.picks.find((p) => p.name === "Proof & Pour Wax Co.")!;
+    expect(pp).toMatchObject({ section: "National Brands", sectionId: "national-brands" });
+    // It sits inside the National Brands run (the page draws a section per run of picks).
+    const i = page.picks.indexOf(pp);
+    expect(page.picks[i - 1].sectionId).toBe("national-brands");
+    const logos = JSON.parse(read("src/content/giftGuideSponsorLogos.json")) as { name: string; group: string }[];
+    expect(logos.find((l) => l.name === "Proof & Pour Wax Co.")!.group).toBe("us");
+    // The source lists that rebuild those files say the same.
+    const spec = JSON.parse(read("scripts/gift-guide-holiday-b-1120.json")) as { sponsorGroups: Record<string, { brands: string[] }> };
+    expect(spec.sponsorGroups["National Brands"].brands).toContain("Proof & Pour");
+    const order = JSON.parse(read("scripts/gift-guide-sponsor-order-1121.json")) as { national: string[] };
+    expect(order.national).toContain("Proof & Pour Wax Co.");
+  });
+});

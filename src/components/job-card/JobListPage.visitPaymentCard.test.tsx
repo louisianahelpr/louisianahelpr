@@ -78,7 +78,7 @@ describe("Q1465: a visit waiting on payment shows on an empty Posts bucket", () 
   it("the Pay card renders above the empty state", async () => {
     visitRows.value = [{ id: "vp-1", visit_date: "2099-10-08", amount_cents: 33600, parent_job_id: "p-1", jobs: { title: "Weekly yard care" } }];
     renderPosts();
-    expect(await screen.findByText("Confirm your next visit")).toBeInTheDocument();
+    expect(await screen.findByText(/^Pay for your .+ visit$/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Pay \$336\.00/ })).toBeInTheDocument();
     expect(screen.queryByTestId("posted-tab")).toBeNull();
   });
@@ -87,6 +87,6 @@ describe("Q1465: a visit waiting on payment shows on an empty Posts bucket", () 
     visitRows.value = [];
     renderPosts();
     await new Promise((r) => setTimeout(r, 50));
-    expect(screen.queryByText("Confirm your next visit")).toBeNull();
+    expect(screen.queryByText(/^Pay for your .+ visit$/)).toBeNull();
   });
 });

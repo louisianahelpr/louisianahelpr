@@ -8,7 +8,7 @@
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   if (v.status === "picked_up" \|\| v.status === "delivered" \|\| v.status === "confirmed") return true; |   if (v.status === "delivered" \|\| v.status === "confirmed") return true;
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | stage="delivery" trigger={deliveryProblemTimeCame(v)} /> | stage="delivery" />
  * (The panel itself, with its task read, has its own tests: declutterDeliveryViews.test.tsx.)
- * @mutate src/components/declutter/DeclutterHandoverViews.tsx | askGot={askGot} problemForm={!problem} /></Suspense> | askGot={askGot} /></Suspense>
+ * @mutate src/components/declutter/DeclutterHandoverViews.tsx | askGot={askGot} problemForm={!problem} inCard={!!view} /></Suspense> | askGot={askGot} inCard={!!view} /></Suspense>
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -38,7 +38,8 @@ describe("BUY-22 / D2-9: a Helpr delivery's Report a problem waits like a pickup
 
   it("the delivery panel's own button waits for deliveryProblemTimeCame (the panel reads the task)", () => {
     const src = blankComments(readFileSync("src/components/declutter/DeclutterDeliveryViews.tsx", "utf8"));
-    const forms = src.match(/\{problemForm && <ProblemForm orderId=\{orderId\} side=\{side\} stage="delivery" trigger=\{deliveryProblemTimeCame\(v\)\} \/>\}/g) ?? [];
+    const forms = src.match(/problemForm && <ProblemForm orderId=\{orderId\} side=\{side\} stage="delivery" trigger=\{deliveryProblemTimeCame\(v\)\}( quiet)? \/>/g) ?? [];
+    expect(src).not.toMatch(/<ProblemForm [^>]*stage="delivery"(?![^>]*trigger=)[^>]*\/>/);
     expect(forms.length).toBeGreaterThan(0);
   });
 

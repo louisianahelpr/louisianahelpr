@@ -93,7 +93,7 @@ describe("'Confirm the job below' shows only while the confirm button is there",
   it("after the day, the line says what the Helpr can do, with the poster's name", () => {
     at("2032-10-15T15:00:00Z");
     renderBoth();
-    expect(document.body.textContent ?? "").toMatch(/The day passed without a confirm\. Message Erin or cancel the job\./);
+    expect(document.body.textContent ?? "").toMatch(/The day passed without a confirm\. Message Erin to sort out what happens next\./);
   });
 
   it("every Helpr confirm window reads the one shared rule, never a hand-copied hour count", () => {

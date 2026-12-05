@@ -6,8 +6,8 @@
  * Reads the EFFECTIVE definition (newest CREATE, any dollar tag, comments blanked). Behaviour (real Postgres):
  * src/test/pglite/payoutNoticeSaysTheAmount.pglite.mjs (8 PASS; 4 FAIL with NEW_MIGRATION=skip).
  *
- * @mutate supabase/migrations/20261111200206_payout_notice_says_the_amount.sql |                               WHERE t.job_id = NEW.id AND t.helper_id = NEW.helper_id AND t.status IN ('pending', 'paid') |                               WHERE t.job_id = NEW.id AND t.helper_id = NEW.helper_id
- * @mutate supabase/migrations/20261111200206_payout_notice_says_the_amount.sql |                                 WHERE t.job_id = NEW.id AND t.helper_id = v_member AND t.status IN ('pending', 'paid') |                                 WHERE t.job_id = NEW.id AND t.status IN ('pending', 'paid')
+ * @mutate supabase/migrations/20261203210000_q5_154_notice_wording.sql |                               WHERE t.job_id = NEW.id AND t.helper_id = NEW.helper_id AND t.status IN ('pending', 'paid') |                               WHERE t.job_id = NEW.id AND t.helper_id = NEW.helper_id
+ * @mutate supabase/migrations/20261203210000_q5_154_notice_wording.sql |                                 WHERE t.job_id = NEW.id AND t.helper_id = v_member AND t.status IN ('pending', 'paid') |                                 WHERE t.job_id = NEW.id AND t.status IN ('pending', 'paid')
  */
 import { describe, expect, it } from "vitest";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";

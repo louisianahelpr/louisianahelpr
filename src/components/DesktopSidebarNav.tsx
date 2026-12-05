@@ -259,6 +259,9 @@ const DesktopSidebarRail = () => {
               // address on hover); a "Coming soon" row only explains, so it stays a button.
               const rowProps = {
                 "aria-current": active ? ("page" as const) : undefined,
+                // FTU-0182: a to-do count says so to a screen reader ("Jobs 3 to do"), never "3 new jobs". The name
+                // starts with the row's visible words, the label then the count (WCAG 2.5.3).
+                "aria-label": count > 0 && badgeKey?.startsWith("todo") ? `${shown} ${formatUnreadBadge(count)} ${tr("nav.toDo")}` : undefined,
                 "data-sidebar-item": path,
                 className: `min-h-11 group relative flex w-full items-center gap-3 rounded-full ${item.nested ? "pl-9 pr-3 py-2" : "px-3 py-2.5"} text-left transition-colors${soon ? " cursor-not-allowed" : ""}`,
                 style: {
@@ -286,6 +289,10 @@ const DesktopSidebarRail = () => {
                   {/* A2-L17: a tester's open section says "Coming soon" too (olive), as the phone's chips do. */}
                   {preview && <PreviewPill variant="rail" />}
                 </span>
+                {/* The space keeps the label and the count two words ("Jobs 5"), so the visible text sits inside the
+                    "Jobs 5 to do" name for axe's label-content-name-mismatch (WCAG 2.5.3, as Q1816 above). A flex row
+                    draws no whitespace-only text, so nothing moves. */}
+                {count > 0 && " "}
                 {count > 0 && (
                   <span
                     data-sidebar-badge
@@ -357,26 +364,28 @@ const AdminNavGroup = () => {
         onClick={toggleAdminOpen}
         aria-expanded={adminOpen}
         aria-controls="side-panel-admin-sections"
-        className="min-h-11 group relative flex w-full items-center gap-3 rounded-ds-md px-3 py-2.5 text-left transition-colors"
+        // FTU-0185: same row shape and tint as the member rows above it.
+        className="min-h-11 group relative flex w-full items-center gap-3 rounded-full px-3 py-2.5 text-left transition-colors"
         style={{
-          background: adminActive ? "hsl(var(--bark) / 0.08)" : "transparent",
+          background: adminActive ? "hsl(var(--bark) / 0.10)" : "transparent",
           color: adminActive ? "hsl(var(--bark))" : "hsl(var(--ink-deep))",
         }}
       >
         <span className="relative inline-flex">
           <ShieldAlert className="h-5 w-5" />
-          {adminTotal > 0 && (
-            <span
-              data-admin-total-badge={adminTotal}
-              aria-hidden="true"
-              className="absolute -top-1.5 -right-2 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-ds-10 font-bold"
-              style={{ background: "hsl(var(--alert))", color: "#fff" }}
-            >
-              {adminTotal > 9 ? "9+" : adminTotal}
-            </span>
-          )}
         </span>
-        <span className="flex-1 text-ds-14 font-semibold">Admin</span>
+        <span className="flex-1 font-sans text-ds-15" style={{ fontWeight: adminActive ? 700 : 500 }}>Admin</span>
+        {/* FTU-0185 / FTU-1664: the total sits at the row end with the shared 99+ cap, like the member rows. */}
+        {adminTotal > 0 && (
+          <span
+            data-admin-total-badge={adminTotal}
+            aria-hidden="true"
+            className="ml-auto flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full px-1.5 text-ds-12 font-bold"
+            style={{ background: "hsl(var(--alert))", color: "#fff" }}
+          >
+            {formatUnreadBadge(adminTotal)}
+          </span>
+        )}
         {adminTotal > 0 && <span className="sr-only">{`${adminTotal} waiting`}</span>}
         <ChevronDown
           className={`h-4 w-4 shrink-0 transition-transform duration-200 ${adminOpen ? "rotate-180" : ""}`}
@@ -425,17 +434,21 @@ const AdminNavGroup = () => {
                         {(() => {
                           const n = adminRowBadge(id);
                           if (!n) return null;
+                          // FTU-1664: work waiting on a person is red; a "new since you looked" count keeps the
+                          // quieter primary, as the phone rail does (Admin.tsx getBadgeColor).
+                          const queue = (ADMIN_QUEUE_IDS as readonly string[]).includes(id);
                           return (
                             <>
                               <span
                                 data-admin-badge={id}
-                                className="ml-auto flex h-4 min-w-[16px] shrink-0 items-center justify-center rounded-full px-1 text-ds-10 font-bold"
-                                style={{ background: "hsl(var(--alert))", color: "#fff" }}
+                                data-admin-badge-tone={queue ? "alert" : "primary"}
+                                className={`ml-auto flex h-4 min-w-[16px] shrink-0 items-center justify-center rounded-full px-1 text-ds-10 font-bold${queue ? "" : " bg-primary text-primary-foreground"}`}
+                                style={queue ? { background: "hsl(var(--alert))", color: "#fff" } : undefined}
                                 aria-hidden="true"
                               >
-                                {n > 99 ? "99+" : n}
+                                {formatUnreadBadge(n)}
                               </span>
-                              <span className="sr-only">{`${n} ${(ADMIN_QUEUE_IDS as readonly string[]).includes(id) ? "waiting" : "new"}`}</span>
+                              <span className="sr-only">{`${n} ${queue ? "waiting" : "new"}`}</span>
                             </>
                           );
                         })()}

@@ -27,6 +27,19 @@ export interface HelprJobListing {
   sent_at: string | null;
 }
 
+/**
+ * DEC-522 second review (20261203175350): a listing the seller took over to edit herself ("Edit before approving")
+ * and has not posted. It is her private draft, so the server sends none of its fields, only that she took it over.
+ */
+export interface HelprTakenOverListing {
+  item_id: string;
+  title: null;
+  status: "taken_over";
+  sent_at: string | null;
+}
+
+export type HelprJobListingRow = HelprJobListing | HelprTakenOverListing;
+
 interface HelprListingFields {
   title: string;
   description: string;
@@ -38,7 +51,7 @@ interface HelprListingFields {
 }
 
 /** A listing waiting for the seller's OK. */
-interface ListedForMe {
+export interface ListedForMe {
   item_id: string;
   job_id: string;
   title: string;
@@ -47,6 +60,16 @@ interface ListedForMe {
   floor_price_cents: number | null;
   helpr_first_name: string;
   sent_at: string | null;
+  // DEC-522 (20261203154627): what the seller sees before her OK. Absent before that migration deploys.
+  description?: string | null;
+  category?: string | null;
+  condition_stars?: number | null;
+  delivery_size?: string | null;
+  area_label?: string | null;
+  cover_path?: string | null;
+  photo_count?: number | null;
+  /** The price drops each evening, down to the lowest price. */
+  drops_on?: boolean | null;
 }
 
 /** One row of an approval: live / pending_review, or why it stays waiting. */
@@ -56,10 +79,10 @@ export interface ApprovalResult {
   error?: string;
 }
 
-export async function fetchHelprJobListings(jobId: string): Promise<HelprJobListing[]> {
+export async function fetchHelprJobListings(jobId: string): Promise<HelprJobListingRow[]> {
   const rows = rpcData(await supabase.rpc("declutter_helpr_job_listings", { p_job_id: jobId }),
     (e) => rpcErrorMessage("declutter_helpr_job_listings", e));
-  return (rows ?? []) as HelprJobListing[];
+  return (rows ?? []) as unknown as HelprJobListingRow[];
 }
 
 export async function helprCreateListing(jobId: string, f: HelprListingFields, areaLabel: string): Promise<string> {
@@ -133,6 +156,9 @@ export async function helprSendListings(jobId: string): Promise<number> {
     (e) => rpcErrorMessage("declutter_helpr_send_listings", e)) as number;
 }
 
+/** The seller's waiting Helpr-written listings (Selling's approval card and its gate in DeclutterHomeView share it). */
+export const LISTED_FOR_ME_KEY = ["declutter", "listed-for-me"] as const;
+
 export async function fetchListedForMe(): Promise<ListedForMe[]> {
   const rows = rpcData(await supabase.rpc("declutter_listed_for_me"), (e) => rpcErrorMessage("declutter_listed_for_me", e));
   return (rows ?? []) as ListedForMe[];
@@ -151,6 +177,15 @@ export async function approveListedForMe(itemIds: string[]): Promise<ApprovalRes
     p_keeps_item_until_handover: true,
   }), (e) => rpcErrorMessage("declutter_approve_listed_for_me", e));
   return (Array.isArray(out) ? out : []) as unknown as ApprovalResult[];
+}
+
+/**
+ * DEC-522 review: the seller takes one waiting listing as her own draft, to change anything before it goes up
+ * (20261203171626). The app then opens her sell form on it; posting it runs the normal publish path.
+ */
+export async function editListedForMe(itemId: string): Promise<void> {
+  rpcData(await supabase.rpc("declutter_edit_listed_for_me", { p_item_id: itemId }),
+    (e) => rpcErrorMessage("declutter_edit_listed_for_me", e));
 }
 
 export async function declineListedForMe(itemId: string): Promise<void> {

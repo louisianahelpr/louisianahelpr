@@ -2,41 +2,94 @@
  * LEAD-LIST-FOR-SELLER (owner 10-31 ~10:30 PM): listings a hired Helpr wrote on the seller's account wait here, on
  * Selling, for the seller's OK. Approve one, or all at once; only then does a listing go live, through the normal
  * publish path (declutter_approve_listed_for_me runs declutter_publish_item as the seller) and the photo check after
- * it. "Not this one" keeps it off sale. Nothing shows when nothing is waiting.
+ * it. "Not this one" keeps it off sale. "Edit before approving" (DEC-522 review) makes it her own draft and opens her
+ * sell form on it, so a wrong price, title, description or photo is fixed before it goes up. Nothing shows when
+ * nothing is waiting.
  */
 import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/declutter/distance";
-import { requestAiCheckWithRetry } from "@/lib/declutter/api";
-import { approveListedForMe, declineListedForMe, fetchListedForMe, type ApprovalResult } from "@/lib/declutter/listForSeller";
+import { photoPublicUrl, requestAiCheckWithRetry } from "@/lib/declutter/api";
+import { squarePhotoUrl } from "@/lib/declutter/photoSizes";
+import { approveListedForMe, declineListedForMe, editListedForMe, fetchListedForMe, LISTED_FOR_ME_KEY, type ApprovalResult, type ListedForMe } from "@/lib/declutter/listForSeller";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
-import { TaxStatementsCheck } from "./declutterUi";
+import { CATEGORY_LABEL, CONDITION_LABEL, TaxStatementsCheck } from "./declutterUi";
+import { FallbackImg } from "./FallbackImg";
+import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
+import { categoryIcon } from "@/lib/declutter/categoryIcons";
+import { ApprovePickupTimesRow, useApprovePickupTimes } from "./ApprovePickupTimes";
+import { declutterErrorMessage } from "@/lib/declutter/errors";
+import "@/lib/i18n/enDeclutter";
+import "@/lib/i18n/enListForSeller";
+import { t } from "@/lib/i18n/language";
+import type { MsgKey } from "@/lib/i18n/en";
 
-const KEY = ["declutter", "listed-for-me"] as const;
+const KEY = LISTED_FOR_ME_KEY;
 
 /** Why one approval stayed waiting, in the words publishing already uses. */
 function waitingWhy(r: ApprovalResult): string {
   return rpcErrorMessage("declutter_publish_item", { message: r.error ?? "" }) ?? "It couldn't go up yet. Open it to finish it.";
 }
 
-export function ListedForYouCard() {
+/** "$40 · drops each evening, never below $25" or "$40 · price stays the same" (DEC-522: "Lowest $25" said neither). */
+export function listedPriceLine(r: Pick<ListedForMe, "price_cents" | "floor_price_cents" | "drops_on">): string {
+  if (r.price_cents === 0) return t("lfs.ap.free");
+  const price = formatPrice(r.price_cents);
+  const drops = r.drops_on ?? (r.floor_price_cents != null && r.floor_price_cents > 0 && r.floor_price_cents < r.price_cents);
+  return drops && r.floor_price_cents != null
+    ? t("lfs.ap.drops", { price, floor: formatPrice(r.floor_price_cents) })
+    : t("lfs.ap.steady", { price });
+}
+
+/** Category · condition · size-free town line, from what the Helpr typed. Empty parts are left out. */
+function listedFacts(r: ListedForMe): string {
+  const parts: string[] = [];
+  if (r.category) parts.push(CATEGORY_LABEL[r.category] ? t(`decl.cat.${r.category}` as MsgKey) : t("decl.cat.other"));
+  if (r.condition_stars && CONDITION_LABEL[r.condition_stars]) parts.push(t(`decl.cond.${r.condition_stars}` as MsgKey));
+  if (r.area_label) parts.push(r.area_label);
+  if (r.photo_count != null) parts.push(r.photo_count === 1 ? t("lfs.ap.photo1") : t("lfs.ap.photos", { n: r.photo_count }));
+  return parts.join(" · ");
+}
+
+export function ListedForYouCard({ userId }: { userId?: string }) {
   const qc = useQueryClient();
   const [ticked, setTicked] = useState(false);
+  // DEC-519: every reason a listing stayed waiting, on its own row (was: only the first, as a toast).
+  const [why, setWhy] = useState<Record<string, string>>({});
   const { data: rows = [] } = useQuery({ queryKey: KEY, queryFn: fetchListedForMe });
+  const times = useApprovePickupTimes(userId);
 
   const approve = useMutation({
-    mutationFn: (ids: string[]) => approveListedForMe(ids),
+    mutationFn: async (ids: string[]) => {
+      // DEC-519: a seller with no pickup times saved can't publish (pickup_windows_required). The times shown on the
+      // card are saved first, the same way the one Sell screen does it.
+      await times.saveIfNeeded();
+      return approveListedForMe(ids);
+    },
     onSuccess: (out) => {
       const up = out.filter((r) => r.status);
       for (const r of up) void requestAiCheckWithRetry(r.item_id);
       const stuck = out.filter((r) => r.error);
       if (up.length) toast(up.length === 1 ? "Approved. It's on sale now." : `Approved. ${up.length} listings are on sale now.`);
-      if (stuck.length) toast(waitingWhy(stuck[0]));
+      setWhy(Object.fromEntries(stuck.map((r) => [r.item_id, waitingWhy(r)])));
+      if (stuck.length) toast(stuck.length === 1 ? waitingWhy(stuck[0]) : t("lfs.ap.someWaiting", { n: stuck.length }));
       void qc.invalidateQueries({ queryKey: ["declutter"] });
     },
-    onError: (e: Error & { userMessage?: string }) => toast(e.userMessage ?? "We couldn't approve that. Try again."),
+    onError: (e: Error & { userMessage?: string }) => toast(e.userMessage ?? declutterErrorMessage(e)),
+  });
+  // DEC-522 review: "Edit before approving" makes the listing her own draft and opens her sell form on it.
+  const navigate = useNavigate();
+  const edit = useMutation({
+    mutationFn: (id: string) => editListedForMe(id).then(() => id),
+    onSuccess: (id) => {
+      toast(t("lfs.ap.editing"));
+      void qc.invalidateQueries({ queryKey: ["declutter"] });
+      navigate(`/declutter/sell?item=${id}`);
+    },
+    onError: (e: Error & { userMessage?: string }) => toast(e.userMessage ?? t("lfs.ap.editFailed")),
   });
   const decline = useMutation({
     mutationFn: (id: string) => declineListedForMe(id),
@@ -46,7 +99,8 @@ export function ListedForYouCard() {
 
   if (rows.length === 0) return null;
   const who = rows[0].helpr_first_name || "Your Helpr";
-  const busy = approve.isPending || decline.isPending;
+  const busy = approve.isPending || decline.isPending || edit.isPending;
+  const canApprove = ticked && times.ready && !times.problem;
 
   return (
     <section aria-labelledby="listed-for-you-title" data-listed-for-you="" className="rounded-[20px] border border-border bg-card p-4">
@@ -56,32 +110,47 @@ export function ListedForYouCard() {
       </p>
       <ul className="mt-3 divide-y divide-border">
         {rows.map((r) => (
-          <li key={r.item_id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
-            {/* At least 12rem for the title, so on a phone the two buttons wrap under it instead of crushing it. */}
-            <div className="min-w-[12rem] flex-1">
-              <p className="truncate text-ds-15 font-medium">{r.title}</p>
-              <p className="text-ds-13 text-muted-foreground">
-                {r.price_cents === 0 ? "Free" : formatPrice(r.price_cents)}
-                {/* The lowest price the Helpr set, so the seller sees it before approving. */}
-                {r.floor_price_cents != null && r.floor_price_cents > 0 && r.floor_price_cents < r.price_cents && (
-                  <span data-listed-floor=""> · Lowest {formatPrice(r.floor_price_cents)}</span>
-                )}
-              </p>
+          <li key={r.item_id} className="py-3" data-listed-row={r.item_id}>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              {/* DEC-522: the cover photo and what the Helpr wrote, and a way to open it, before it goes up under her name. */}
+              <Link to={`/declutter/item/${r.item_id}?preview=buyer`} className="flex min-w-[12rem] flex-1 items-start gap-3 rounded-xl" data-listed-open="">
+                <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-photo-empty" aria-hidden>
+                  {/* DA-15: the one missing-photo look, the category icon, under the photo as on every card. */}
+                  <PhotoPlaceholder icon={categoryIcon(r.category)} seed={r.category} className="absolute inset-0 h-full w-full" iconClassName="h-6 w-6" />
+                  {r.cover_path && (
+                    <FallbackImg src={squarePhotoUrl(photoPublicUrl(r.cover_path), 112) ?? photoPublicUrl(r.cover_path)} retrySrc={photoPublicUrl(r.cover_path)}
+                      alt="" loading="lazy" decoding="async" className="relative h-14 w-14 object-cover" data-listed-thumb="" />
+                  )}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-ds-15 font-medium text-foreground" title={r.title}>{r.title}</span>
+                  <span className="block text-ds-13 text-muted-foreground" data-listed-price="">{listedPriceLine(r)}</span>
+                  {listedFacts(r) && <span className="block truncate text-ds-13 text-muted-foreground" title={listedFacts(r)} data-listed-facts="">{listedFacts(r)}</span>}
+                  {r.description && <span className="mt-0.5 line-clamp-2 block text-ds-13 text-foreground" title={r.description} data-listed-description="">{r.description}</span>}
+                  <span className="mt-0.5 block text-ds-13 font-semibold text-[hsl(var(--sage-ink))] underline underline-offset-2">{t("lfs.ap.see")}</span>
+                </span>
+              </Link>
+              <Button variant="outline" className="rounded-full" disabled={busy} onClick={() => decline.mutate(r.item_id)}>
+                Not this one
+              </Button>
+              <Button variant="outline" className="rounded-full" disabled={busy} aria-label={t("lfs.ap.editAria", { title: r.title })}
+                onClick={() => edit.mutate(r.item_id)} data-listed-edit="">
+                {t("lfs.ap.edit")}
+              </Button>
+              <Button className="rounded-full" disabled={busy || !canApprove} onClick={() => approve.mutate([r.item_id])}>
+                Approve
+              </Button>
             </div>
-            <Button variant="outline" className="rounded-full" disabled={busy} onClick={() => decline.mutate(r.item_id)}>
-              Not this one
-            </Button>
-            <Button className="rounded-full" disabled={busy || !ticked} onClick={() => approve.mutate([r.item_id])}>
-              Approve
-            </Button>
+            {why[r.item_id] && <p role="alert" className="mt-2 text-ds-13 font-medium text-destructive-ink" data-listed-why="">{why[r.item_id]}</p>}
           </li>
         ))}
       </ul>
+      <ApprovePickupTimesRow p={times} id="listed-for-you" />
       <div className="mt-3 rounded-2xl bg-muted/50 p-3">
         <TaxStatementsCheck id="listed-for-you-tax" checked={ticked} onChange={setTicked} />
       </div>
       {rows.length > 1 && (
-        <Button className="mt-3 w-full rounded-full" disabled={busy || !ticked} onClick={() => approve.mutate(rows.map((r) => r.item_id))}>
+        <Button className="mt-3 w-full rounded-full" disabled={busy || !canApprove} onClick={() => approve.mutate(rows.map((r) => r.item_id))}>
           Approve all {rows.length}
         </Button>
       )}

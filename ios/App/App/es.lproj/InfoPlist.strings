@@ -1,0 +1,4 @@
+/* FTU-0121 (fix queue 12-03): the iOS permission prompts in Spanish. The English lines live in Info.plist and en.lproj. */
+"NSCameraUsageDescription" = "Louisiana Helpr usa su cámara para tomar fotos de sus artículos, su perfil y sus trabajos.";
+"NSPhotoLibraryUsageDescription" = "Louisiana Helpr usa sus fotos cuando las elige para un artículo, su perfil, un trabajo o un mensaje.";
+"NSLocationWhenInUseUsageDescription" = "Louisiana Helpr usa su ubicación para mostrar trabajos y artículos cerca de usted. Si toma un trabajo, comparte su ubicación con quien lo publicó solo mientras va en camino, aunque la pantalla esté apagada, y deja de compartirla cuando llega.";

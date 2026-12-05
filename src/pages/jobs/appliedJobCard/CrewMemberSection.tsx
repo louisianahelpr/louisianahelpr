@@ -3,6 +3,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import { useQueryClient } from "@tanstack/react-query";
 import { CalendarX2, CheckCircle2, MapPin, MessageSquare, Truck } from "lucide-react";
 import { toast } from "sonner";
+import { confirmConsequential } from "@/lib/toastPolicy";
 import { supabase } from "@/integrations/supabase/client";
 import { queryKeys } from "@/lib/queryKeys";
 import { report } from "@/lib/errorLogger";
@@ -148,13 +149,19 @@ export function CrewMemberSection({
     return fix;
   };
 
-  const run = async (source: string, fallback: string, action: () => Promise<string | null>) => {
+  // JOB-507 (audit 12-03): toast.success is silenced app-wide (applyToastPolicy), so the arrival verdict (the only
+  // place a "turn Location on" note can show) and the Done result ("Waiting on 2 more") never appeared. Those two
+  // go through confirmConsequential; the accept and on-the-way results stay quiet, since the card itself changes.
+  const run = async (source: string, fallback: string, action: () => Promise<string | null>, shows = false) => {
     if (busy) return;
     setBusy(true);
     try {
       const message = await action();
       hapticSuccess();
-      if (message) toast.success(message);
+      if (message) {
+        if (shows) confirmConsequential(message);
+        else toast.success(message);
+      }
       await refresh();
     } catch (err) {
       hapticError();
@@ -190,7 +197,7 @@ export function CrewMemberSection({
     run("arrival", "We couldn't check you in. Please try again.", async () => {
       const verdict = await crewMemberMarkArrival(app.job_id, await readFix());
       return arrivalVerdictMessage(verdict);
-    });
+    }, true);
   const onDone = () =>
     run("markDone", "We couldn't mark your part done. Please try again.", async () => {
       const res = await crewMemberMarkDone(app.job_id);
@@ -198,7 +205,7 @@ export function CrewMemberSection({
       return res.crewRemaining && res.crewRemaining > 0
         ? `Your part is done. Waiting on ${res.crewRemaining} more crew member${res.crewRemaining === 1 ? "" : "s"}.`
         : "Your part is done.";
-    });
+    }, true);
 
   // helper_cancel_booking has a crew branch: it takes only this member off and
   // reopens the spot; a strike only for a member who had confirmed (Q706).
@@ -240,7 +247,8 @@ export function CrewMemberSection({
   useEffect(() => {
     if (!isExpanded || busy) return;
     const taken = takeCrewFaceRequest(app.job_id, slot, job);
-    if (taken === "crew_on_the_way") void onSetOut();
+    if (taken === "crew_confirm") void onConfirm();
+    else if (taken === "crew_on_the_way") void onSetOut();
     else if (taken === "crew_arrived") void onArrive();
     else if (taken === "crew_done") void onDone();
     // The handlers are rebuilt each draw; the request is one-shot, so the slot and the expand are what matter.
@@ -302,7 +310,7 @@ export function CrewMemberSection({
     <JobActionChip
       key="cancel"
       icon={CalendarX2}
-      label={step === "confirm" ? "Can't make it" : "Cancel job"}
+      label={step === "confirm" ? "Can't make it" : wordInLang("jw.crewLeave", "Leave crew")}
       ariaLabel="Leave this crew? See what happens if you leave now"
       tone="danger"
       onClick={() => setCancelOpen(true)}
@@ -377,6 +385,9 @@ export function CrewMemberSection({
         notice={
           step === "set_out" || step === "waiting_for_crew" || step === "confirm" ? (
             <JobCountdown dateNeeded={job.date_needed} startTime={job.start_time} label="Job starts in" />
+          ) : step === "awaiting_poster" || (step === "finish" && !proofOk) ? (
+            // FTU-0537: the owed photo is the row's primary ("Take before photo" / "Take after photo"), not a chip in More.
+            <HelperPhotoAsk jobId={app.job_id} job={job} step={step === "finish" ? "working" : "on_site"} mode="primary" />
           ) : step === "finish" && proofOk && minutesLeft > 0 ? (
             <JobStepRowSlot slot="note">
               <p className="font-sans text-center text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>

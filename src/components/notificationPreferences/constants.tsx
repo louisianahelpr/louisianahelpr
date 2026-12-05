@@ -107,6 +107,7 @@ export const trimTime = (v: string | null | undefined): string | null => {
 // F103 (owner UI audit 11-09): 35+ rows ran with no grouping until Job reminders. The rows sit under headers now
 // (Messages, Jobs, Money, Account), each group contiguous; NotificationPreferences draws a header where the group
 // changes. Keys, columns and switches are unchanged; only the order moved Messages to the top.
+// FTU-0507 (audit 12-3): Promotions and Giveaway reminders are news, not account settings, so they sit under "News".
 export const rows: Row[] = [
   { key: "messages", emailKey: "email_messages", label: "New messages", description: "New messages, plus a reminder at 15\u00a0min and 2\u00a0h if a job message is still unread. Texts follow Text alerts.", icon: <MessageSquare className="w-3.5 h-3.5" />, group: "Messages" },
   { key: "new_offers", emailKey: "email_new_offers", label: "Job offers", icon: <Briefcase className="w-3.5 h-3.5" />, group: "Jobs" },
@@ -126,10 +127,10 @@ export const rows: Row[] = [
   { key: "financial_alerts", emailKey: "email_financial_alerts", label: "Payouts and tips", description: "Money held for a job, payout setup, payouts and tips.", icon: <DollarSign className="w-3.5 h-3.5" />, group: "Money" },
   { key: "reviews", emailKey: "email_reviews", label: "Reviews", icon: <Star className="w-3.5 h-3.5" />, group: "Account" },
   { key: "system_alerts", emailKey: "email_system_alerts", label: "Account and safety alerts", icon: <ShieldAlert className="w-3.5 h-3.5" />, group: "Account" },
-  { key: "promotions", emailKey: "email_promotions", label: "Promotions", icon: <Megaphone className="w-3.5 h-3.5" />, group: "Account" },
+  { key: "promotions", emailKey: "email_promotions", label: "Promotions", icon: <Megaphone className="w-3.5 h-3.5" />, group: "News" },
   // 25 Days of Louisiana Giveaways (owner 11-19, 20261119200128): a few reminders, Nov 30 to Dec 23. On for everyone;
   // push and the bell only. Shown once its columns are deployed (giveawayColumnsPresent).
-  { key: "giveaway_reminders", emailKey: "email_giveaway_reminders", label: "Giveaway reminders", icon: <Gift className="w-3.5 h-3.5" />, group: "Account", noEmailSwitch: "In the app only, no email for this" },
+  { key: "giveaway_reminders", emailKey: "email_giveaway_reminders", label: "Giveaway reminders", icon: <Gift className="w-3.5 h-3.5" />, group: "News", noEmailSwitch: "In the app only, no email for this" },
 ];
 
 // ── The "Declutter" group (owner 2026-10-28, via the lead: "Yes, build them") ──
@@ -163,7 +164,7 @@ export const declutterRows: Row[] = [
 // The admin bell's notice for every real member activity (listings, offers, sales, jobs, Shops orders). Always in the
 // bell; push and email are OFF until the admin turns them on (they would be one push or email per activity).
 export const adminActivityRows: Row[] = [
-  { key: "admin_activity", emailKey: "email_admin_activity", label: "Member activity", description: "Listings, offers, sales, jobs and Shops orders by members. Always in the bell; push and email are off unless you turn them on.", icon: <Info className="w-3.5 h-3.5" /> },
+  { key: "admin_activity", emailKey: "email_admin_activity", label: "Member activity", description: "Listings, offers, sales, jobs and Shops orders by members. Always in your Inbox; push and email are off unless you turn them on.", icon: <Info className="w-3.5 h-3.5" /> },
 ];
 
 // ── The "Shops" group (shops audit 11-08 #6, 20261108201153) ──

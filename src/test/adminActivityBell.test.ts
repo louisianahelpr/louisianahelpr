@@ -43,6 +43,7 @@ const ACTIVITY: Record<string, string> = {
   jobs: "admin_activity_on_job", // posted, hired, done, cancelled
   applications: "admin_activity_on_application",
   shop_orders: "admin_activity_on_shop_order",
+  shop_items: "admin_activity_on_shop_item_held", // SHO-443 (20261203155011): an item held for a check (pending_review)
   reports: "admin_activity_on_report",
 };
 /** Tables with no is_seed column: their seed rule is the helper's is_test_subject on the people. */

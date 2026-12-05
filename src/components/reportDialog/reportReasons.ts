@@ -116,6 +116,8 @@ export const REASONS: Record<ReportedType, readonly Reason[]> = {
     { label: "Sells something not allowed" },
     { label: "Offensive" },
     { label: "Shares contact info" },
+    // Social pages (owner 12-03): a shop's Instagram, Facebook or TikTok link that is fake, unsafe or not theirs.
+    { label: "Bad or unsafe link" },
     { label: "Something else" },
   ],
   shop_item: [

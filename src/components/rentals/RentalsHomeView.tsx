@@ -15,7 +15,6 @@ import { SectionScreen } from "@/components/sections/SectionScreen";
 import { SectionTabs, useSectionTab } from "@/components/sections/SectionTabs";
 import { SectionSearchBar } from "@/components/sections/SectionSearchBar";
 import { SectionCreateFab } from "@/components/sections/SectionCreateFab";
-import { SectionListBack } from "@/components/sections/SectionListBack";
 import { HideSectionCreateFab } from "@/components/sections/createFabHidden";
 import { HOMES_TABS, HOMES_TAB_VALUES, myHomes, OWN_GROUPS, RENT_GROUPS, requestGroup } from "./homesTabs";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
@@ -403,12 +402,10 @@ export default function RentalsHomeView() {
 
   // The page's own loading state is the gate's frame (RentalsSkeletons.tsx), so nothing moves between them.
   // PHONE (owner 11-08, the Vinted header): Browse's "City or ZIP" row draws itself in the bar (searchSlot) beside the
-  // bell and the photo; Renting and Owning live in "My Homes" under the photo, a list names itself with the way back
-  // to Browse, and "+ Add a property" floats. DESKTOP keeps its tabs row.
-  const listLabel = HOMES_TABS.find((t) => t.value === tab)?.label;
-  const tabs = desktop
-    ? <SectionTabs label="Homes" tabs={HOMES_TABS} value={tab} onChange={setTab} />
-    : listLabel ? <SectionListBack label={listLabel} onBack={() => setTab("browse")} /> : undefined;
+  // bell and the photo, Renting and Owning are in "My Homes" under the photo too, and "+ Add a property" floats.
+  // V-482 (first-time user audit 12-03): the phone shows the same Browse | Renting | Owning tabs row as desktop, under
+  // the bar, as Jobs (F152) and Declutter (F153) do since the owner's audit 11-09. It scrolls sideways if it must.
+  const tabs = <SectionTabs label="Homes" tabs={HOMES_TABS} value={tab} onChange={setTab} />;
   const phone = desktop ? {} : {
     search: tab === "browse" ? undefined : <SectionSearchBar noun="homes" home="/rentals" />,
     searchSlot: tab === "browse",

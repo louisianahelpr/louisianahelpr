@@ -26,6 +26,8 @@ import {
   helprUpdateListing,
   helprUploadListingPhoto,
   type HelprJobListing,
+  type HelprJobListingRow,
+  type HelprTakenOverListing,
 } from "@/lib/declutter/listForSeller";
 import { NativeSelect } from "@/components/ui/select";
 import type { MsgKey } from "@/lib/i18n/en";
@@ -34,6 +36,8 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enListForSeller";
 
 const statusWord = (s: HelprJobListing["status"]) => t(`lfs.st.${s}` as MsgKey);
+/** DEC-522 second review: a listing the seller took over to edit herself (20261203175350 sends none of its fields). */
+const isTakenOver = (r: HelprJobListingRow): r is HelprTakenOverListing => r.status === "taken_over";
 
 const dollars = (s: string) => Math.round(Number(s.replace(/[^0-9.]/g, "")) * 100);
 const cents = (n: number) => (n % 100 === 0 ? String(n / 100) : (n / 100).toFixed(2));
@@ -170,8 +174,10 @@ export default function ListForSellerPanelOpen({ jobId, posterName }: PanelProps
   });
   if (!user) return null;
   const seller = posterFirstName(posterName) || t("lfs.theSeller");
-  const drafts = rows.filter((r) => r.status === "draft").length;
-  const editing = rows.find((r) => r.item_id === editingId && r.status === "draft");
+  // DEC-522 second review: a listing the seller took over is hers; the Helpr sees only that she has it.
+  const own = rows.filter((r): r is HelprJobListing => !isTakenOver(r));
+  const drafts = own.filter((r) => r.status === "draft").length;
+  const editing = own.find((r) => r.item_id === editingId && r.status === "draft");
   const close = () => { setAdding(false); setEditingId(null); refresh(); };
 
   return (
@@ -195,7 +201,12 @@ export default function ListForSellerPanelOpen({ jobId, posterName }: PanelProps
         )}
       {rows.length > 0 && (
         <ul className="divide-y divide-border rounded-2xl border border-border">
-          {rows.map((r) => (
+          {rows.map((r) => isTakenOver(r) ? (
+            <li key={r.item_id} className="py-2 pl-3 pr-1" data-list-for-seller-taken-over={r.item_id}>
+              <p className="truncate text-ds-15 font-medium">{t("lfs.takenOverTitle")}</p>
+              <p className="text-ds-13 text-muted-foreground">{t("lfs.st.taken_over", { name: seller })}</p>
+            </li>
+          ) : (
             <li key={r.item_id} className="flex items-center gap-0.5 py-2 pl-3 pr-1">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-ds-15 font-medium">{r.title}</p>

@@ -1,10 +1,10 @@
 /**
- * F441 (audit 11-10, Messages thread header): the grey dot beside the other person's name was "unexplained". It is the
- * offline mark (online draws nothing), and it is named Offline both for hover (`title`) and for screen readers / touch
- * (role img + aria-label); online renders no dot at all.
+ * F441 (audit 11-10, Messages thread header): the presence dot was "unexplained". FTU-0482 (audit 12-3) flipped it to
+ * the usual convention: a green dot named "Online now" (role img + aria-label, plus the hover `title`) while the other
+ * member is here, and no dot at all when they are away.
  * @mutate src/components/ChatPresence.tsx |       role="img" |
- * @mutate src/components/ChatPresence.tsx |       aria-label="Offline" |
- * @mutate src/components/ChatPresence.tsx |   if (isOnline) return null; |   if (false) return null;
+ * @mutate src/components/ChatPresence.tsx |       aria-label={label} |
+ * @mutate src/components/ChatPresence.tsx |   if (!isOnline) return null; |   if (false) return null;
  */
 import { describe, it, expect, afterEach } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
@@ -12,14 +12,14 @@ import { OnlineIndicator } from "@/components/ChatPresence";
 
 afterEach(cleanup);
 
-describe("F441: the presence dot is named Offline", () => {
-  it("offline: one dot with the accessible name Offline and the hover title", () => {
-    render(<OnlineIndicator isOnline={false} />);
-    const dot = screen.getByRole("img", { name: "Offline" });
-    expect(dot.getAttribute("title")).toBe("Offline");
+describe("F441 / FTU-0482: the presence dot is named and only shows when online", () => {
+  it("online: one dot with the accessible name Online now and the hover title", () => {
+    render(<OnlineIndicator isOnline />);
+    const dot = screen.getByRole("img", { name: "Online now" });
+    expect(dot.getAttribute("title")).toBe("Online now");
   });
-  it("online: no dot", () => {
-    const { container } = render(<OnlineIndicator isOnline />);
+  it("offline: no dot", () => {
+    const { container } = render(<OnlineIndicator isOnline={false} />);
     expect(container.innerHTML).toBe("");
   });
 });

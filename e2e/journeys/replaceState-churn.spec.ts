@@ -34,7 +34,7 @@
  *
  * Both tests assert the actual regression contract: no matter how hard the
  * screen is churned, the route must never crash to
- * "This page hit a problem" and `window.onerror`/`pageerror` must stay
+ * "We couldn’t load this page" and `window.onerror`/`pageerror` must stay
  * clean — the breaker degrades (URL lags state for a moment), it does not
  * unmount the screen.
  *
@@ -50,7 +50,7 @@ import type { BrowserContext, Page, Request } from "@playwright/test";
 import { test, expect, getSession, isUserWrite, newUserContext, sessionsAvailable } from "./fixtures";
 import { filteredOut, rotationFor, scenarioTitle, type Rotation } from "./scenarios";
 
-const ERROR_BOUNDARY_TEXT = /This page hit a problem/i;
+const ERROR_BOUNDARY_TEXT = /We couldn’t load this page/i;
 
 /**
  * The Jobs section is up (/explore opens it). Since F148 (owner audit 2026-11-09) a phone's top bar is the visible

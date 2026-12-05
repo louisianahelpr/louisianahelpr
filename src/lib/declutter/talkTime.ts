@@ -1,4 +1,4 @@
-import { t } from "@/lib/i18n/language";
+import { getLang, t } from "@/lib/i18n/language";
 import "@/lib/i18n/enChatParts";
 /**
  * When a Declutter chat line was sent, or until when a chat is open (order chat, handover chat). AUD31-12 (audit
@@ -10,14 +10,16 @@ import "@/lib/i18n/enChatParts";
 const SIX_DAYS_MS = 6 * 24 * 60 * 60 * 1000;
 
 export function talkTime(iso: string, now: Date = new Date()): string {
+  // FTU-0821: the weekday and month in the app language too ("vie." not "Fri" for a Spanish member).
+  const loc: string[] = getLang() === "es" ? ["es-US"] : [];
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
   if (Math.abs(now.getTime() - d.getTime()) <= SIX_DAYS_MS) {
     const day = dayWord(d, now);
-    if (day) return `${day} ${d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
-    return d.toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
+    if (day) return `${day} ${d.toLocaleTimeString(loc, { hour: "numeric", minute: "2-digit" })}`;
+    return d.toLocaleString(loc, { weekday: "short", hour: "numeric", minute: "2-digit" });
   }
-  return d.toLocaleString([], {
+  return d.toLocaleString(loc, {
     month: "short",
     day: "numeric",
     ...(d.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }),

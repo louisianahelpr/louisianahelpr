@@ -27,6 +27,8 @@ vi.mock("@/components/payouts/useHiredPayoutPrompt", () => ({
   useHiredPayoutPrompt: () => ({ open: false, offer: async (id: string) => { state.offered.push(id); return true; }, close: () => {} }),
 }));
 vi.mock("@/lib/helprTasks/api", () => ({
+  // FTU-1262 (fix queue 12-03 Q1-07): the Helpr's own delivery strike count (helpr_my_delivery_strikes).
+  fetchMyDeliveryStrikes: async () => 0,
   fetchRouteSuggestions: async (...a: unknown[]) => { state.calls.push(["suggest", ...a]); if (state.fail) throw new Error("boom"); return state.answer; },
   acceptTask: async (...a: unknown[]) => { state.calls.push(["accept", ...a]); },
 }));

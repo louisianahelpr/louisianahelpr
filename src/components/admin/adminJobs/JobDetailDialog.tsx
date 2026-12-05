@@ -234,8 +234,12 @@ export const JobDetailDialog = ({
                 </Button>
                 {/* Refund only relevant when money has actually changed
                     hands. payment_status='escrow' = captured but held.
-                    payment_status='released' = transferred to helper. */}
-                {(detailJob.payment_status === "escrow" || detailJob.payment_status === "released") && (
+                    payment_status='released' = transferred to helper.
+                    JOB-565 (audit 12-03): 'payout_pending' = approved, waiting on the 3-day payout; the server's
+                    full refund takes it (and cancels the payout), so the button shows for it too. Never on a
+                    disputed job: that money is decided in the dispute. */}
+                {(detailJob.payment_status === "escrow" || detailJob.payment_status === "released" ||
+                  (detailJob.payment_status === "payout_pending" && detailJob.status !== "disputed")) && (
                   <Button
                     variant="outline"
                     size="sm"

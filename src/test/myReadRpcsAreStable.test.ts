@@ -41,6 +41,7 @@ const MY_WRITERS = [
   "shops_save_my_pickup_address",
   "shops_save_my_shop",
   "shops_set_my_faqs",
+  "shops_set_my_links",
 ];
 
 describe("my-read RPCs are STABLE", () => {

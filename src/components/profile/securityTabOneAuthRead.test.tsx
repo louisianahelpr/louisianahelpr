@@ -132,7 +132,7 @@ describe("the Security tab costs one auth /user round trip (Q1648)", () => {
     await waitFor(() => expect(container.querySelectorAll(".animate-pulse, [data-skeleton]").length).toBe(0));
     // Inventory floor: the real tab, every card painted (not a placeholder).
     const headings = screen.getAllByRole("heading").map((h) => h.textContent);
-    expect(headings).toEqual(expect.arrayContaining(["Email address", "Sign-in methods", "Active sessions"]));
+    expect(headings).toEqual(expect.arrayContaining(["Email address", "Sign-in methods", "Where you're logged in"]));
     expect(headings.length).toBeGreaterThan(4);
     // Two-step reads the verified factor from the same User (an "On" state, not "Turn on").
     expect(screen.getByRole("button", { name: /turn off/i })).toBeTruthy();

@@ -62,6 +62,7 @@ import {
   welcomeLang,
   welcomePriceLabel,
   welcomeTemplateName,
+  welcomeJobsNear,
 } from "../_shared/welcomeEmail.ts";
 import { type WelcomeListing, WelcomeEmail } from "../_shared/email-templates/welcome.tsx";
 import { renderEmail } from "../_shared/email-templates/render.ts";
@@ -96,6 +97,9 @@ const BAND_ES: Record<string, string> = {
   "5-15 mi": "A 5-15 mi",
   "15-30 mi": "A 15-30 mi",
   "30+ mi": "A más de 30 mi",
+  // FTU-1740 (20261203214603): the two far bands.
+  "50+ mi": "A más de 50 mi",
+  "100+ mi": "A más de 100 mi",
 };
 
 /** Straight-line miles (Declutter's own formula, src/lib/declutter/distance.ts milesBetween). */
@@ -310,6 +314,11 @@ serve(async (req) => {
               lang,
               fullName: m.full_name,
               jobs: jobRows(jobs, lang, appUrl),
+              // FTU-1740: "Jobs near you" only when a listed job is within 30 miles of the member's saved place.
+              jobsNear: welcomeJobsNear(
+                jobs.filter((j) => !!j.id && !!j.title && !maskedForGuest(j.title)).slice(0, SHOWN).map((j) => j.distance_band),
+                m.latitude != null && m.longitude != null,
+              ),
               items: itemsNear(items.filter((i) => !blockedWith.has(i.seller_id)), m, lang, appUrl),
               appUrl: `${appUrl}/home`,
               unsubscribeUrl,

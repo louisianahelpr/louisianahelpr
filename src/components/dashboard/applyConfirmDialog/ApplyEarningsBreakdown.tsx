@@ -30,9 +30,15 @@ import { setupFeeWords } from "@/lib/takeHomeFeeWords";
 export function ApplyEarningsBreakdown({
   confirmApplyJob,
   platformFee,
+  earningsHeadline = true,
 }: {
   confirmApplyJob: EnrichedJob;
   platformFee: number;
+  /**
+   * JOB-142 (12-03): false on the Browse job sheet, whose title row already shows the figure.
+   * The setup-fee line and the payout timing still show, so every apply path says the same two lines.
+   */
+  earningsHeadline?: boolean;
 }) {
   // Owner 2026-10-25: members never see the Helpr fee or its maths, only what they take home.
   // The one fee a member may see is the one-time $2 setup fee, on the job whose payout it comes out of.
@@ -47,16 +53,18 @@ export function ApplyEarningsBreakdown({
           because they have to add up. */}
       {/* Owner 2026-10-30: the giveaway shows its $50 with no words. Owner 2026-11-22 ("One number, small
           label"): the figure, then the small grey "after fees" note, as on every other Helpr screen. */}
-      <p
-        className="font-sans font-bold tabular-nums leading-none text-ds-24"
-        style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.02em" }}
-      >
-        ${formatPriceFloor(takeHome)}
-      </p>
+      {earningsHeadline && (
+        <p
+          className="font-sans font-bold tabular-nums leading-none text-ds-24"
+          style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.02em" }}
+        >
+          ${formatPriceFloor(takeHome)}
+        </p>
+      )}
       {/* Owner 2026-11-27 (polish audit #1): the price stands alone, no "after fees". Guard: src/test/noAfterFeesAnywhere1127.test.ts. */}
 
       {firstPayoutFee > 0 && (
-        <p className="mt-1.5 font-sans text-ds-11 leading-snug" style={{ color: "hsl(var(--olivewood) / 0.85)" }} data-testid="apply-setup-fee-line">
+        <p className={`${earningsHeadline ? "mt-1.5 " : ""}font-sans text-ds-11 leading-snug`} style={{ color: "hsl(var(--olivewood) / 0.85)" }} data-testid="apply-setup-fee-line">
           {/* Audit 11-30 #4 (money part): the reader's language; English byte for byte as before. */}
           {wordInLang("jh.ap.setupFee", setupFeeWords(firstPayoutFee), { fee: formatPriceExact(firstPayoutFee) })}
         </p>

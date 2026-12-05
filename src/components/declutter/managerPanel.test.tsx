@@ -8,7 +8,7 @@
  * @mutate src/components/declutter/ManagerPanel.tsx |   const shareValue = type === "percent" ? Math.round(num) : Math.round(num * 100); |   const shareValue = Math.round(num);
  * @mutate src/components/declutter/ManagerPanel.tsx | disabled={!picked \|\| !anyPart \|\| !valueOk \|\| send.isPending} | disabled={!picked \|\| !valueOk \|\| send.isPending}
  * @mutate src/components/declutter/ManagerPanel.tsx | onClick={() => answer.mutate(true)}>Accept | onClick={() => answer.mutate(false)}>Accept
- * @mutate src/components/declutter/ManagerPanel.tsx |   if (payoutPrompt.kind !== "setup") return null;\n  if (paused) return <PayoutSetupPausedNotice />;\n  return (\n    <div className="mt-3 | if (paused) return <PayoutSetupPausedNotice />;\n  return (\n    <div className="mt-3
+ * @mutate src/components/declutter/ManagerPanel.tsx |   if (payoutPrompt.kind !== "setup") return null;\n  if (block === "paused") return <PayoutSetupPausedNotice />; |   if (block === "paused") return <PayoutSetupPausedNotice />;
  * @mutate src/components/declutter/ManagerPanel.tsx |       {setup && !mineAsSeller && <GrantSetup />} |       {setup && <GrantSetup />}
  * @mutate src/components/declutter/DeclutterHomeView.tsx |       <ManagerPanelGate only="status" />\n |
  * @mutate src/lib/declutter/managerMode.ts |   if (s.paid_cents != null) return s.paid_cents;\n |
@@ -24,7 +24,7 @@
  * @mutate src/components/declutter/ManagerPanel.tsx | <Button variant="outline" size="sm" className="rounded-full" data-manager-ask="" | <Button className="rounded-full" data-manager-ask=""
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { readFileSync } from "node:fs";
@@ -112,6 +112,10 @@ describe("the seller's grant setup", () => {
     const buttons = screen.getAllByRole("button").map((b) => b.textContent);
     expect(buttons.indexOf("Send offer")).toBeGreaterThan(buttons.indexOf("Cancel"));
     fireEvent.click(screen.getByRole("button", { name: "Send offer" }));
+    // DEC-524 (fix queue 12-03): one more look, with the photo, before the offer goes.
+    expect(st.offered).toEqual([]);
+    const sheet = await screen.findByRole("dialog");
+    fireEvent.click(within(sheet).getByRole("button", { name: "Send offer" }));
     await waitFor(() => expect(st.offered).toEqual([["d1", "flat", 500, { list: true, prices: false, offers: false, messages: true, pickups: false }]]));
   });
 
@@ -121,7 +125,8 @@ describe("the seller's grant setup", () => {
     fireEvent.change(screen.getByRole("searchbox", { name: "Search by name" }), { target: { value: "Da" } });
     fireEvent.click(await screen.findByRole("button", { name: "Dana R." }));
     const boxes = screen.getAllByRole("checkbox");
-    expect(boxes.length).toBe(5);
+    // FTU-1179 (fix queue 12-03): only the three parts with a manager screen are offered.
+    expect(boxes.length).toBe(3);
     for (const b of boxes) if (b.getAttribute("aria-checked") === "true") fireEvent.click(b);
     expect((screen.getByRole("button", { name: "Send offer" }) as HTMLButtonElement).disabled).toBe(true);
   });
@@ -133,7 +138,7 @@ describe("the seller's Managed by card", () => {
     mount();
     expect(screen.getByText("Managed by Dana")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Ask someone" })).toBeNull();
-    expect(screen.getByText(/20% of each sale · Listing \(create, edit, post\), Messages/)).toBeTruthy();
+    expect(screen.getByText(/20% of each sale · Send your drafts to you for an OK, Messages/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Change parts" }));
     fireEvent.click(screen.getByLabelText("Offers"));
     fireEvent.click(screen.getByRole("button", { name: "Save" }));

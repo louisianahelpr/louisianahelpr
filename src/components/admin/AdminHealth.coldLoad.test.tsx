@@ -79,7 +79,7 @@ describe("AdminHealth on a cold load (Q1287)", () => {
   it("before any read answers: placeholders, and none of the fallback's zeros or alarms", async () => {
     const { container } = renderIt();
     // Wait for the lazy-free first commit to settle the hooks' first render.
-    await waitFor(() => expect(screen.getByText("Platform Status")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("Platform status")).toBeTruthy());
     const text = container.textContent ?? "";
     for (const claim of ZERO_SHELL_CLAIMS) expect(text, claim).not.toContain(claim);
     // Job Activity's four counts and the push token counts are bones, not 0s.

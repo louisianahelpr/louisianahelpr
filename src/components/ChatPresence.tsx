@@ -1,21 +1,24 @@
 import { useState } from "react";
 import { ReceiptToggleButton } from "@/components/ui/ReceiptToggleButton";
 import { avatarInitials } from "@/lib/avatarImage";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enMessages";
 
 /**
- * Presence dot. Online is the assumed default, so we render nothing when the
- * other user is online — a dot only appears (muted) when they're offline.
- * F441 (audit 11-10): the grey dot was "unexplained"; `title` never fires on touch and is not an accessible name,
- * so it is also named Offline (role img) for screen readers.
+ * Presence dot. FTU-0482 (audit 12-3): the old grey "Offline" dot sat beside nearly every name and meant nothing to a
+ * newcomer, with no positive cue at all. Now it is the usual convention: a small green dot named "Online now" while the
+ * other member is here, and nothing when they are away.
  */
 export const OnlineIndicator = ({ isOnline }: { isOnline: boolean }) => {
-  if (isOnline) return null;
+  if (!isOnline) return null;
+  const label = t("msg.onlineNow");
   return (
     <span
       role="img"
-      aria-label="Offline"
-      className="inline-block w-2 h-2 rounded-full bg-muted-foreground/30"
-      title="Offline"
+      aria-label={label}
+      className="inline-block w-2 h-2 rounded-full shrink-0"
+      style={{ background: "hsl(var(--success))" }}
+      title={label}
     />
   );
 };

@@ -324,6 +324,8 @@
     "public.wish_link_requests.wish_link_requests_created_idx",
     "public.wish_link_requests.wish_link_requests_page_due_idx",
     "public.declutter_auto_liker_offers.declutter_auto_liker_offers_seller_idx",
-    "public.declutter_offers.declutter_offers_auto_liker_idx"
+    "public.declutter_offers.declutter_offers_auto_liker_idx",
+    "public.shop_link_removals.shop_link_removals_shop_idx",
+    "public.shop_link_removals.shop_link_removals_removed_by_idx"
   ]
 }

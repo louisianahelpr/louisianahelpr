@@ -7,7 +7,7 @@ export const esIdentity: Record<keyof typeof enIdentity, string> = {
   "idv.lead.accept": "Antes de que se reserve su primer trabajo, Stripe revisa una identificación con foto y una selfie.",
   "idv.lead.shop_buy": "Antes de su primer pedido a una tienda, Stripe revisa una identificación con foto y una selfie.",
   "idv.lead.shop_list": "Antes de que se publique su primer artículo de tienda, Stripe revisa una identificación con foto y una selfie.",
-  "idv.lead.deliver": "Antes de hacer una entrega, Stripe revisa una identificación con foto y una selfie.",
+  "idv.lead.deliver": "Antes de hacer una entrega, Stripe, nuestro socio de pagos, revisa una identificación con foto y una selfie, para que los vendedores y compradores sepan quién llega a su puerta.",
   "idv.lead.general": "Stripe revisa una identificación con foto y una selfie una sola vez: antes de enviar una oferta, salir a un trabajo o hacer su primera entrega.",
   "idv.startTitle": "Verifique su identidad",
   "idv.startTail": "Toma unos 2 minutos y solo se hace una vez.",
@@ -38,4 +38,5 @@ export const esIdentity: Record<keyof typeof enIdentity, string> = {
   "idv.btn.retry": "Intentar de nuevo con Stripe",
   "idv.err.start": "No pudimos empezar la verificación de identidad. Intente de nuevo en un momento.",
   "idv.err.startShort": "No pudimos empezar la verificación de identidad",
+  "idv.verified.bodyOffer": "Su verificación de identidad está lista. Envíe su oferta otra vez.",
 };

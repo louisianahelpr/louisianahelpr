@@ -34,13 +34,14 @@ import { CategoryIcon } from "@/components/job/CategoryIcon";
 import { jobCategoryTint } from "@/lib/jobCategoryTint.mjs";
 import { getCity } from "@/lib/locationUtils";
 import { SaveSearchButton } from "@/components/savedSearches/SaveSearchButton";
-import { likePattern, type SearchSection } from "./searchQuery";
+import { jobSearchOr, type SearchSection } from "./searchQuery";
 import { SearchStart } from "./SearchStart";
 import { pushRecentSearch } from "@/lib/searchHistory";
 import { searchJobPrice, type PricedJobHit } from "./searchJobPrice";
-import { useFirstPayoutFeeDollars } from "@/hooks/useFirstPayoutFee";
+import { useJobTakeHomeFeeDollars } from "@/hooks/useFirstPayoutFee";
 import { tierFeePercent } from "@/lib/subscriptionTiers";
 import "@/lib/i18n/enSearch";
+import "@/lib/i18n/enSections";
 import { t, useLanguage } from "@/lib/i18n/language";
 
 /** Design audit area 02 #5: the box searches as you type, this long after the last key. */
@@ -85,16 +86,21 @@ function useJobHits(q: string, userId: string | null) {
       // getBlockedUserIds throws on a failed read: the error state, never
       // jobs from someone blocked.
       const blocked = userId ? [...(await getBlockedUserIds(userId))] : [];
+      // JOB-006 / FTU-0195 (fix queue 12-03): Browse's own rule (title, description or the category's name), so a
+      // search finds what Browse lists. Your own posts are left out, as Browse leaves them out
+      // (useDashboardJobsCount), so "See all N jobs" opens a list of the same size.
+      const browseQuery = (columns: string) => {
+        let query = supabase.from("open_jobs_browse").select(columns, { count: "exact" }).or(jobSearchOr(q));
+        if (userId) query = query.neq("customer_id", userId);
+        if (blocked.length) query = query.not("customer_id", "in", `(${blocked.join(",")})`);
+        return query.order("created_at", { ascending: false }).limit(MAX_ROWS);
+      };
       // Q2408: + date_window_end, so a window job reads "Any day Nov 4-10" (jobDayLabel); through readJobsAheadOfDb,
       // which asks once more without it on a database that does not have it yet.
       const res = await readJobsAheadOfDb(
         // Audit 11-21 (P15): + location, so a row names the town as the Browse card does ("New Iberia", not the parish).
         "id,title,category,budget,pricing_mode,parish,location,date_needed,date_window_end,urgent_fee,is_group_job,helpers_needed,customer_id,helper_fee_flat_cents,helper_fee_percent",
-        (columns) => {
-          let query = supabase.from("open_jobs_browse").select(columns, { count: "exact" }).ilike("title", likePattern(q));
-          if (blocked.length) query = query.not("customer_id", "in", `(${blocked.join(",")})`);
-          return query.order("created_at", { ascending: false }).limit(MAX_ROWS);
-        },
+        browseQuery,
         { browseView: true },
       );
       return { rows: (unwrap(res) ?? []) as unknown as JobHit[], count: res.count ?? 0 };
@@ -305,7 +311,7 @@ export default function SearchPage() {
   // Job hits are priced like the Jobs browse card (Q2642): the viewer's tier
   // rate (as useDashboardData) and the one-time setup fee still owed.
   const viewerFee = tierFeePercent(profile?.subscription_tier, profile?.subscription_expires_at ?? null);
-  const firstPayoutFee = useFirstPayoutFeeDollars();
+  const firstPayoutFee = useJobTakeHomeFeeDollars();
   // A switch reads false until its answer arrives; "Coming soon" waits for
   // the settled answer so a slow read never says a section is closed.
   // L001 (landing audit 11-09, High): useFeatureStatus is false for every switch when signed out, so a guest read

@@ -3,11 +3,11 @@
  * services and rentals are kinds that sell. Reads the EFFECTIVE (newest) definitions and the app's lists; behaviour on
  * a real database is src/test/pglite/shopsEveryCategorySells.pglite.mjs (3x, 12 planted defects each RED).
  *
- * @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |   IF p_kind IS NULL OR p_kind NOT IN ('made', 'home_food', 'farm', 'service', 'rental', 'digital') THEN |   IF p_kind IS NULL OR p_kind NOT IN ('made', 'home_food', 'farm', 'digital') THEN
+ * @mutate supabase/migrations/20261203154500_shops_service_has_no_stock.sql |   IF p_kind IS NULL OR p_kind NOT IN ('made', 'home_food', 'farm', 'service', 'rental', 'digital') THEN |   IF p_kind IS NULL OR p_kind NOT IN ('made', 'home_food', 'farm', 'digital') THEN
  * @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |   IF v_item.kind NOT IN ('made', 'home_food', 'farm', 'service', 'rental', 'digital') THEN\n    RAISE EXCEPTION 'invalid_kind' |   IF v_item.kind NOT IN ('made', 'home_food', 'farm', 'digital') THEN\n    RAISE EXCEPTION 'invalid_kind'
  * @mutate supabase/migrations/20261118055433_shops_same_day_after_closing.sql |     IF v_item.kind NOT IN ('made', 'home_food', 'farm', 'service', 'rental') THEN\n      RAISE EXCEPTION 'item_unavailable' |     IF v_item.kind NOT IN ('made', 'home_food', 'farm') THEN\n      RAISE EXCEPTION 'item_unavailable'
  * @mutate supabase/migrations/20261105235833_shops_every_category_sells.sql | CREATE TRIGGER shop_order_lines_snapshot_tax_kind BEFORE INSERT ON public.shop_order_lines | CREATE TRIGGER shop_order_lines_snapshot_tax_kind AFTER INSERT ON public.shop_order_lines
- * @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |   IF p_price_cents IS NULL OR p_price_cents NOT BETWEEN 100 AND 500000 THEN |   IF p_price_cents IS NULL OR p_price_cents NOT BETWEEN 100 AND 100000 THEN
+ * @mutate supabase/migrations/20261203154500_shops_service_has_no_stock.sql |   IF p_price_cents IS NULL OR p_price_cents NOT BETWEEN 100 AND 500000 THEN |   IF p_price_cents IS NULL OR p_price_cents NOT BETWEEN 100 AND 100000 THEN
  * @mutate supabase/functions/declutter-ai-draft/shopItemSanitize.ts |   rental: ["equipment_rental", "party_rental"],\n |
  * @mutate src/lib/shops/items.ts | ["item_repair", "fabric_cleaning", "clothes_cleaning", "clothing_alterations"]; | ["item_repair", "fabric_cleaning", "clothes_cleaning", "clothing_alterations", "home_service"];
  * @mutate src/lib/shops/items.ts |   return kind === "service" && !SHOP_TAXED_SERVICE_TYPES.includes(subtype) ? SERVICE_TYPE_HINT : null; |   return !SHOP_TAXED_SERVICE_TYPES.includes(subtype) ? SERVICE_TYPE_HINT : null;

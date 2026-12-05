@@ -22,6 +22,29 @@ export const enNewMember = {
   "home.ns.forSale": "For sale near you",
   "home.ns.free": "Free",
   "home.ns.seeAll": "See all",
+  // Fix queue 12-03 Q4-21 (FTU-0074).
+  "home.gs.skills": "Pick what you can do",
+  "home.gs.skillsSub": "So people posting jobs can find you and offer you work.",
+  // FTU-1575 / FTU-0115 (first-time user audit 12-03): the short tour's coach marks (ShortTour.tsx), EN + ES.
+  "home.tour.label": "Quick tour",
+  "home.tour.step": "Step {n} of {total}",
+  "home.tour.skip": "Skip",
+  "home.tour.next": "Next",
+  "home.tour.done": "Done",
+  "home.tour.home": "Home shows what needs you, and what's new near you",
+  "home.tour.jobsBoth": "Find work near you, or follow the jobs you post, in Jobs",
+  "home.tour.jobsEarn": "Find jobs near you and apply here",
+  "home.tour.jobsHire": "The jobs you post and the Helprs who apply live in Jobs",
+  "home.tour.declBoth": "Sell what you don't need and find deals here",
+  "home.tour.declSell": "Sell what you don't need here",
+  "home.tour.declDeal": "Find deals from your neighbors here",
+  "home.tour.declAny": "Buy and sell with your neighbors here",
+  "home.tour.createPostSell": "Post a job or sell an item",
+  "home.tour.createPost": "Post a job",
+  "home.tour.createHandSell": "Need a hand, or selling something? Start here",
+  "home.tour.createHand": "Need a hand yourself? Post a job here",
+  "home.tour.messagesDesktop": "Chats live here. Money and settings are under You",
+  "home.tour.messagesPhone": "Chats live up here. Money and settings are under You (tap your photo)",
 } as const;
 
 addEnglish(enNewMember);

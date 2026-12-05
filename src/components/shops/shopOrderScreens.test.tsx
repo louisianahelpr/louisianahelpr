@@ -21,13 +21,13 @@
  *  5. The entries: Shops home and the Profile row link the dashboard once the
  *     member has a shop.
  *
- * @mutate src/components/shops/ShopView.tsx |         {s.offers_selling && !s.mine && !s.paused && <ShopOrderSheet shopId={s.id} hours={s.hours} />} |         {s.offers_selling && !s.paused && <ShopOrderSheet shopId={s.id} hours={s.hours} />}
+ * @mutate src/components/shops/ShopView.tsx |   const canOrder = !s.mine && !s.paused && !ordersOff; |   const canOrder = !s.paused && !ordersOff;
  * H8 (b) (lead 11-05): an at-home carpet or furniture cleaning asks where, is ordered on its own, and the shop sees the
  * address only once it accepted:
  * @mutate src/components/shops/ShopOrderSheet.tsx |     && (!atHome \|\| (svcOk && !atHomeMixed)) && (!helpring |     && (!helpring
  * @mutate src/components/shops/ShopOrderSheet.tsx |         ...(atHome ? { serviceAddress: | ...(false ? { serviceAddress:
  * @mutate src/components/shops/ShopOrderCard.tsx | const SERVICE_VISIBLE_TO_SHOP = new Set(["accepted", "handed_over"]); | const SERVICE_VISIBLE_TO_SHOP = new Set(["accepted", "handed_over", "held"]);
- * @mutate src/components/shops/ShopView.tsx |         {s.offers_selling && !s.mine && !s.paused && <ShopOrderSheet shopId={s.id} hours={s.hours} />} |         {s.offers_selling && !s.mine && <ShopOrderSheet shopId={s.id} hours={s.hours} />}
+ * @mutate src/components/shops/ShopView.tsx |   const canOrder = !s.mine && !s.paused && !ordersOff; |   const canOrder = !s.mine && !ordersOff;
  * @mutate src/components/shops/shopCart.tsx | i.kind !== "digital" && (i.stock_count == null \|\| i.stock_count > 0) | i.kind !== "digital"
  * @mutate src/components/shops/ShopOrderSheet.tsx |   const leadDays = chosen.reduce((m, l) => Math.max(m, l.item.lead_time_days), 0); |   const leadDays = 0;
  * @mutate src/components/shops/ShopOrderSheet.tsx |   const feeCents = itemsCents > 0 ? buyerFeeCents(itemsCents) : 0; |   const feeCents = 0;
@@ -360,7 +360,7 @@ describe("/shops/orders", () => {
     orders.cancelOrderRequest.mockResolvedValue(undefined);
     renderAt("/shops/orders?sent=1", "/shops/orders", <ShopOrdersPage />);
     expect(await screen.findAllByTestId("shop-order-card")).toHaveLength(2);
-    expect(toast.success).toHaveBeenCalledWith("Order sent. The shop has 24 hours to answer; your card is held, not charged.");
+    expect(toast.success).toHaveBeenCalledWith("Order sent. The shop has 24 hours to answer, or until your ready date ends if that's sooner. Your card is held, not charged.");
     const withdraw = screen.getAllByRole("button", { name: "Withdraw order" });
     expect(withdraw).toHaveLength(1);
     fireEvent.click(withdraw[0]);
@@ -392,7 +392,7 @@ describe("/shops/orders: the Stripe return toast in Spanish (polish 12-02)", () 
   // @mutate src/lib/i18n/esShopsBrowse.ts |   "shb.ord.paidToast": "El resto de su pedido personalizado está pagado.", |   "shb.ord.paidToast": "The rest of your custom order is paid.",
   afterEach(() => __resetLangForTests());
   for (const [url, words] of [
-    ["/shops/orders?sent=1", "Pedido enviado. La tienda tiene 24 horas para responder; su tarjeta queda retenida, no cobrada."],
+    ["/shops/orders?sent=1", "Pedido enviado. La tienda tiene 24 horas para responder, o hasta que termine su fecha de entrega si eso llega antes. Su tarjeta queda retenida, no cobrada."],
     ["/shops/orders?paid=1", "El resto de su pedido personalizado está pagado."],
   ] as const) {
     it(`${url} speaks Spanish to a Spanish-speaking buyer`, async () => {

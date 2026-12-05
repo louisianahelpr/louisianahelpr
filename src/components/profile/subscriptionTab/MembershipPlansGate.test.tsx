@@ -66,7 +66,8 @@ describe("the Membership tab shows no plan prices while memberships are off", ()
   it("switch off: no prices, the plain sentence instead", () => {
     renderGate(FREE);
     expect(screen.queryByTestId("plans")).toBeNull();
-    expect(screen.getByTestId("memberships-unavailable").textContent).toBe("Memberships aren't available right now.");
+    // Fix queue 1203 V-412: the plain sentence now says no membership is needed and nothing here charges.
+    expect(screen.getByTestId("memberships-unavailable").textContent).toBe("You don't need a membership to use Louisiana Helpr. Nothing on this page will charge you.");
   });
 
   it("answer not in yet: neither the table nor the 'not available' line", () => {

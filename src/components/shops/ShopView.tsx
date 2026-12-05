@@ -32,7 +32,7 @@ import { shareShop } from "@/lib/shops/publicShop";
 import { saveShopFlyer } from "@/lib/shops/shopFlyer";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { categoryLabel, ShopsNotice, ShopUnavailable, useShopCategories } from "./shopsUi";
-import { ShopCard, ShopGallery, ShopHero, ShopHoursCard } from "./ShopProfile";
+import { ShopAboutCard, ShopCard, ShopGallery, ShopHero, ShopHoursCard } from "./ShopProfile";
 import ShopFaqs from "./ShopFaqs";
 import ShopPolicies from "./ShopPolicies";
 import ShopItemsList from "./ShopItemsList";
@@ -44,6 +44,7 @@ import ShopReviewOrderBar from "./ShopReviewOrderBar";
 import { ShopCartProvider } from "./shopCart";
 import ShopDigitalBuy from "./ShopDigitalBuy";
 import ShopCustomRequestSheet from "./ShopCustomRequestSheet";
+import ShopSetupCard from "./ShopSetupCard";
 import { fetchCustomOrders } from "@/lib/shops/orders";
 
 function ShopSkeleton() {
@@ -113,11 +114,17 @@ export default function ShopView() {
   const shareable = { id: s.id, name: s.name, category_label: catLabel, area_label: s.area_label };
   // S030 (Shops audit 11-12; lead 11-06: quotes ARE the custom-order request sheet): "gives quotes" shows only while
   // the shop takes custom orders, and then points at that sheet. The old "Quotes open here soon." promise is gone.
-  // S2-034 (Shops audit 2): the custom-order picker is the one switch (the server's request check reads only it).
-  const takesCustom = !!customOrders.data && customOrders.data !== "off";
+  // S2-034 (Shops audit 2): the custom-order picker is the one switch. SHO-153 (12-03): the server's request check
+  // reads it whether or not the shop also sells. SHO-322: and it needs a pickup address and an open day
+  // (takes_custom), so the page never invites a request the shop could not be paid for.
+  const takesCustom = !!customOrders.data && customOrders.data !== "off" && s.takes_custom !== false;
   const offersLine = s.offers_selling && takesCustom ? t("shv.sellsAndCustom")
     : s.offers_selling ? t("shv.sells") : takesCustom ? t("shv.custom") : null;
   const ownerEmpty = s.mine && s.offers_selling && ownItems.isSuccess && !ownItems.data.some((i) => i.status === "live");
+  // SHO-038 (deep audit 12-03): with no pickup address the server refuses every order (pickup_address_missing), so a
+  // buyer is told before building a cart, not at Pay. Missing from an older server: read as taking orders.
+  const ordersOff = s.takes_orders === false;
+  const canOrder = !s.mine && !s.paused && !ordersOff;
   const ownerButtons = (size: "sm" | "default", round: string) => (
     <>
       <Button type="button" size={size} variant="outline" className={`whitespace-nowrap${round}`} onClick={() => navigate("/shops/dashboard")}>
@@ -165,6 +172,13 @@ export default function ShopView() {
         {s.paused && (
           <ShopsNotice title={s.mine ? t("shv.pausedToast") : t("shv.pausedVisitor")}>
             {s.mine && <p>{t("shv.pausedBody")}</p>}
+          </ShopsNotice>
+        )}
+        {/* SHO-038: the owner's setup steps (pickup address first) sit at the top until each is done. */}
+        {s.mine && <ShopSetupCard shopId={s.id} />}
+        {!s.mine && !s.paused && ordersOff && s.offers_selling && (
+          <ShopsNotice title={t("shb.setup.notTakingOrders")}>
+            <p>{t("shb.setup.notTakingOrdersBody")}</p>
           </ShopsNotice>
         )}
         <ShopHero
@@ -225,19 +239,16 @@ export default function ShopView() {
         </div>
         {s.mine && <ShopTalksCard />}
         <ShopTalkFromLink />
-        {s.about && (
-          <ShopCard id="shop-about" title={t("shv.about")}>
-            <p className="text-ds-13 whitespace-pre-line break-words">{s.about}</p>
-          </ShopCard>
-        )}
-        {s.offers_selling && !ownerEmpty && <ShopItemsList shopId={s.id} reportable={!s.mine} orderable={!s.mine && !s.paused} />}
-        {s.offers_selling && !s.mine && !s.paused && <ShopDigitalBuy shopId={s.id} />}
-        {s.offers_selling && !s.mine && !s.paused && <ShopOrderSheet shopId={s.id} hours={s.hours} />}
-        {s.offers_selling && !s.mine && !s.paused && <ShopReviewOrderBar shopId={s.id} />}
+        <ShopAboutCard title={t("shv.about")} about={s.about} links={s.links} />
+        {s.offers_selling && !ownerEmpty && <ShopItemsList shopId={s.id} reportable={!s.mine} orderable={canOrder} />}
+        {s.offers_selling && canOrder && <ShopDigitalBuy shopId={s.id} />}
+        {s.offers_selling && canOrder && <ShopOrderSheet shopId={s.id} hours={s.hours} />}
+        {s.offers_selling && canOrder && <ShopReviewOrderBar shopId={s.id} />}
         {/* Custom orders: shown only while the shop takes them (its own setting, read by the sheet). */}
-        {!s.mine && !s.paused && <ShopCustomRequestSheet shopId={s.id} />}
+        {takesCustom && !s.mine && !s.paused && <ShopCustomRequestSheet shopId={s.id} />}
         {/* Shops H9: the buyers' reviews and the shop's own rating (shown at 3 or more). */}
-        {s.offers_selling && <ShopReviewsCard shopId={s.id} />}
+        {/* SHO-153: a custom-only shop shows its reviews and cancel rule too. */}
+        {(s.offers_selling || takesCustom) && <ShopReviewsCard shopId={s.id} />}
         <ShopHoursCard hours={s.hours} />
         {s.parishes_served.length > 0 && (
           <ShopCard id="shop-parishes" title={t("shv.parishes")}>
@@ -249,7 +260,7 @@ export default function ShopView() {
           </ShopCard>
         )}
         <ShopGallery photos={s.photos} />
-        {s.offers_selling && <ShopPolicies shopId={s.id} />}
+        {(s.offers_selling || takesCustom) && <ShopPolicies shopId={s.id} />}
         <ShopFaqs shopId={s.id} />
         {!s.mine && <ShopReportShop shopId={s.id} />}
         {s.mine && (

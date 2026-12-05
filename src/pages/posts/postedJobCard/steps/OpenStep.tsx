@@ -41,6 +41,13 @@ export function OpenStep({ job, onBoost, onEdit, onCancel, crewBooked, applicant
   // A pending direct offer runs on a clock; the collapsed line shows it, so
   // the expanded step does too (owner, 2026-10-01: every tracker deadline).
   const offerClock = job.direct_offer_status === "pending" ? posterDeadline("offer_out", job) : null;
+  // FTU-0251 / JOB-150 (12-03): the town and the crew fields travel with the share, so its text names the town and
+  // one Helpr's take-home (jobShareContent), never "Louisiana" and the poster's budget.
+  const shareJob = {
+    id: job.id, title: job.title, budget: job.budget, helper_fee_flat_cents: job.helper_fee_flat_cents,
+    helper_fee_percent: job.helper_fee_percent, category: job.category, location: job.location,
+    is_group_job: job.is_group_job, helpers_needed: job.helpers_needed, urgent_fee: job.urgent_fee,
+  };
 
   return (
     <JobStepCard
@@ -97,7 +104,7 @@ export function OpenStep({ job, onBoost, onEdit, onCancel, crewBooked, applicant
         <JobActionChip key="cancel" icon={XCircle} label="Cancel" ariaLabel="Cancel job" tone="danger" onClick={() => onCancel(job)} />,
         ...(startPassed ? [] : [<ShareJobButton
           key="share"
-          job={{ id: job.id, title: job.title, budget: job.budget, helper_fee_flat_cents: job.helper_fee_flat_cents, helper_fee_percent: job.helper_fee_percent, category: job.category }}
+          job={shareJob}
           layout="stack"
           className={JOB_ACTION_CHIP_CLASS}
           style={jobActionChipStyle("share")}

@@ -6,7 +6,7 @@
  *
  * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx |   const next = steps.find((s) => !s.done); |   const next = steps[0];
  * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx |   const doneCount = steps.filter((s) => s.done).length; |   const doneCount = steps.length;
- * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx |       <details aria-label={tr("home.fj.howPaid")} data-how-paid="" className="group px-1"> |       <details open aria-label={tr("home.fj.howPaid")} data-how-paid="" className="group px-1">
+ * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx |         <details className="group"> |         <details open className="group">
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -52,9 +52,11 @@ describe("Dashboard: Needs you first, the checklist as one line (design audit A 
     expect(home.indexOf("<FirstJobHome ")).toBeGreaterThan(home.lastIndexOf('title="Coming up"'));
   });
 
-  it("How you get paid is one closed row with Read more", () => {
+  // V-085 (fix queue 12-03): now a card ("How paying works") whose one line opens the full words on "Read more".
+  it("How paying works is one closed row with Read more", () => {
     const src = read("src/pages/home/homeDashboard/FirstJobHome.tsx");
-    expect(src).toContain('<details aria-label={tr("home.fj.howPaid")} data-how-paid="" className="group px-1">');
+    expect(src).toContain('<section aria-label={tr("home.fj.howPays")} data-how-paid="" className="liquid-glass p-card flex flex-col gap-1">');
+    expect(src).toContain('        <details className="group">');
     expect(src).toContain(">{tr(\"home.fj.readMore\")}</span>");
   });
 });

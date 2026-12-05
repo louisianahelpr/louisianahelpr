@@ -7,27 +7,26 @@
  * src/test/pglite/publicProfileByHandle.pglite.mjs (--before red 9/9; 13 planted defects each red). This file pins
  * the newest definition's load-bearing clauses, so a later restatement that drops one is red here.
  *
- * @mutate supabase/migrations/20261115073802_public_profile_hides_items_and_wanted_across_block.sql |      OR public.is_test_member(v_p.user_id) THEN | THEN
- * @mutate supabase/migrations/20261115073802_public_profile_hides_items_and_wanted_across_block.sql |      OR COALESCE(public.member_under_18(v_p.user_id), true) | 
- * @mutate supabase/migrations/20261115073802_public_profile_hides_items_and_wanted_across_block.sql |      OR public.declutter_member_out(v_p.user_id) | 
- * @mutate supabase/migrations/20261115073802_public_profile_hides_items_and_wanted_across_block.sql | AND p.ban_status IS DISTINCT FROM 'temp_banned' | 
- * @mutate supabase/migrations/20261115073802_public_profile_hides_items_and_wanted_across_block.sql | SET search_path TO 'public', 'pg_temp' | SET search_path TO 'public'
+ * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql |      OR public.is_test_member(v_p.user_id) THEN | THEN
+ * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql |      OR COALESCE(public.member_under_18(v_p.user_id), true) | 
+ * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql | FROM 'banned'\n                    AND p.ban_status IS DISTINCT FROM 'temp_banned' | FROM 'banned'
+ * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql | SET search_path TO 'public', 'pg_temp'\nSET "TimeZone" TO 'America/Chicago' | SET search_path TO 'public'\nSET "TimeZone" TO 'America/Chicago'
  * @mutate supabase/migrations/20261101034834_profile_handle.sql |     IF public.profile_handle_problem(v_try) IS NULL THEN | IF true THEN
  * @mutate supabase/migrations/20261101034834_profile_handle.sql |       RAISE EXCEPTION 'handle_retired' USING ERRCODE = '23505'; | NULL;
- * @mutate supabase/migrations/20261115073802_public_profile_hides_items_and_wanted_across_block.sql | 'town', public.mask_job_location(j.location), | 'town', j.location,
- * @mutate supabase/migrations/20261115073802_public_profile_hides_items_and_wanted_across_block.sql | AND public.job_offer_cutoff(COALESCE(j.date_window_end, j.date_needed), j.start_time) > now()\n         AND (j.expires_at IS NULL | AND public.job_offer_cutoff(j.date_needed, j.start_time) > now()\n         AND (j.expires_at IS NULL
- * @mutate supabase/migrations/20261115073802_public_profile_hides_items_and_wanted_across_block.sql |          AND w.public | 
- * @mutate supabase/migrations/20261115073802_public_profile_hides_items_and_wanted_across_block.sql |          AND j.status = 'open' | 
- * @mutate supabase/migrations/20261115073802_public_profile_hides_items_and_wanted_across_block.sql | 'reviewer_name', public.member_display_name(r.reviewer_full_name), | 'reviewer_name', r.reviewer_full_name,
- * @mutate supabase/migrations/20261115073802_public_profile_hides_items_and_wanted_across_block.sql |                  AND NOT COALESCE(public.member_under_18(rp.user_id), true) | 
- * @mutate supabase/migrations/20261115073802_public_profile_hides_items_and_wanted_across_block.sql |                  AND rp.anonymized_at IS NULL | 
- * @mutate supabase/migrations/20261115073802_public_profile_hides_items_and_wanted_across_block.sql |          AND NOT public.is_test_member(rv.reviewer_id) | 
- * @mutate supabase/migrations/20261115073802_public_profile_hides_items_and_wanted_across_block.sql |          AND j.is_seed IS NOT TRUE\n         AND NOT public.is_test_member(rv.reviewer_id) |          AND NOT public.is_test_member(rv.reviewer_id)
- * @mutate supabase/migrations/20261115073802_public_profile_hides_items_and_wanted_across_block.sql | 'id', i.id, | 'id', i.id, 'pickup_address', i.pickup_address,
+ * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql | 'town', public.mask_job_location(j.location), | 'town', j.location,
+ * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql | AND public.job_offer_cutoff(COALESCE(j.date_window_end, j.date_needed), j.start_time) > now()\n         AND (j.expires_at IS NULL | AND public.job_offer_cutoff(j.date_needed, j.start_time) > now()\n         AND (j.expires_at IS NULL
+ * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql |          AND w.public | 
+ * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql |          AND j.status = 'open' | 
+ * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql | 'reviewer_name', public.member_display_name(r.reviewer_full_name), | 'reviewer_name', r.reviewer_full_name,
+ * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql |                  AND NOT COALESCE(public.member_under_18(rp.user_id), true) | 
+ * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql |                  AND rp.anonymized_at IS NULL | 
+ * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql |          AND NOT public.is_test_member(rv.reviewer_id) | 
+ * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql |          AND j.is_seed IS NOT TRUE\n         AND NOT public.is_test_member(rv.reviewer_id) |          AND NOT public.is_test_member(rv.reviewer_id)
+ * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql | 'id', i.id, | 'id', i.id, 'pickup_address', i.pickup_address,
  * @mutate supabase/migrations/20261101034834_profile_handle.sql | VALUES (OLD.handle, CASE WHEN TG_OP = 'DELETE' THEN NULL ELSE OLD.user_id END) | VALUES (OLD.handle, OLD.user_id)
  * @mutate supabase/migrations/20261101034834_profile_handle.sql | r.user_id IS DISTINCT FROM NEW.user_id | r.user_id <> NEW.user_id
  * @mutate supabase/migrations/20261101034834_profile_handle.sql | user_id uuid REFERENCES auth.users(id) ON DELETE SET NULL, | user_id uuid NOT NULL,
- * @mutate supabase/migrations/20261115073802_public_profile_hides_items_and_wanted_across_block.sql | WHERE r.handle = v_handle AND r.user_id IS NOT NULL)) | WHERE r.handle = v_handle))
+ * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql | WHERE r.handle = v_handle AND r.user_id IS NOT NULL)) | WHERE r.handle = v_handle))
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -54,7 +53,8 @@ describe("the newest public_profile_by_handle keeps every rule", () => {
   it.each([
     ["no page for a test member", "OR public.is_test_member(v_p.user_id) THEN RETURN NULL;"],
     ["no page for a banned (any form), unverified or deleted member", "AND p.email_verified AND p.ban_status IS DISTINCT FROM 'banned' AND p.ban_status IS DISTINCT FROM 'temp_banned' AND p.ban_status IS DISTINCT FROM 'permanently_banned' AND p.is_seed IS NOT TRUE AND p.anonymized_at IS NULL"],
-    ["no page for a member out of Declutter (review 2026-11-01)", "OR public.declutter_member_out(v_p.user_id)"],
+    // DEC-494 (fix queue 12-03 Q1-07, 20261203175650): Declutter strikes no longer hide the page; the opposite rule is
+    // pinned in src/test/fixQueue1203/q1-07.test.tsx.
     ["no page for a member under 18 (lead 2026-11-01)", "OR COALESCE(public.member_under_18(v_p.user_id), true)"],
     ["an old handle opens only its owner's page", "p.user_id = (SELECT r.user_id FROM public.profile_handles_retired r WHERE r.handle = v_handle AND r.user_id IS NOT NULL))"],
     ["the job's town, never its address", "'town', public.mask_job_location(j.location),"],

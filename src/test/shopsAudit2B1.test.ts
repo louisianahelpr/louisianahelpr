@@ -9,7 +9,7 @@
  *   S2-041 each Edit my shop part that saves on its own reports unsaved edits (render guard: shopEditUnsaved.test.tsx).
  *   S2-044 an accepted order whose cancel window already closed no longer promises a free cancel.
  *
- * @mutate supabase/migrations/20261112210500_shops_public_items_from_price.sql | 'has_options', cardinality(i.option_names) > 0, | 'has_options', true,
+ * @mutate supabase/migrations/20261203192627_shops_social_pages.sql | 'has_options', cardinality(i.option_names) > 0, | 'has_options', true,
  */
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";
@@ -54,7 +54,8 @@ describe("Shops audit 2 (Builder 1)", () => {
   it("S2-034: one switch for custom orders", async () => {
     const { readFileSync } = await import("node:fs");
     const view = readFileSync("src/components/shops/ShopView.tsx", "utf8");
-    expect(view).toContain('const takesCustom = !!customOrders.data && customOrders.data !== "off";');
+    // SHO-322 (12-03): the switch, and the server's takes_custom (a pickup address and an open day).
+    expect(view).toContain('const takesCustom = !!customOrders.data && customOrders.data !== "off" && s.takes_custom !== false;');
     expect(view).not.toMatch(/takesCustom = s\.offers_quotes/);
     const edit = readFileSync("src/components/shops/ShopEditView.tsx", "utf8");
     expect(edit).not.toContain("Quotes for work");

@@ -110,8 +110,9 @@ const CLASSIFIED: Record<string, string> = {
   "pages/info/giftGuides/fun/SwipeGifts.tsx::card.href": "GiftOut's prop (a swipe card is a guide pick, our content file); GiftOut forces the https:// scheme",
   "pages/info/giftGuides/fun/SecretSantaReveal.tsx::i.href": "GiftOut's prop (a gift idea saved on this device for a Secret Santa match, from a swipe card = a guide pick); santaIdeasOnDevice keeps only https:// links on every read, and GiftOut forces the https:// scheme",
   "pages/info/giftGuides/fun/GiftPlanner.tsx::i.href": "a planner idea's link, copied from a wish-list gift; cleanPlan (src/content/giftGuideFun1120.ts) keeps an idea's href only when it starts with https://, on every read from storage or the account",
-  "pages/info/giftGuides/ManageList.tsx::i.href": "a list gift's link, only looked up against the guides' own picks to find its photo (never navigated to here); cleanPlan keeps an idea's href only when it starts with https://",
-  "pages/info/giftGuides/ManageList.tsx::s.href": "a My Wish List gift's link, only looked up against the guides' own picks to find its photo and price (never navigated to here); the wish list keeps only https guide links",
+  "pages/info/giftGuides/ManageList.tsx::i.href": "a list gift's link: looked up against the guides' own picks to find its photo, and (FTU-1029) ItemOut's prop, drawn only through GiftOut, which forces the https:// scheme; cleanPlan keeps an idea's href only when it starts with https://",
+  "pages/info/giftGuides/ManageList.tsx::s.href": "a My Wish List gift's link: looked up against the guides' own picks to find its photo and price, and (FTU-1029) ItemOut's prop, drawn only through GiftOut, which forces the https:// scheme; the wish list keeps only https guide links",
+  "pages/info/giftGuides/ManageList.tsx::href": "ItemOut (FTU-1029): its href goes only to GiftOut, which forces the https:// scheme; an empty link or our own /25days page draws no link",
   "components/admin/AdminWishLinks.tsx::pasted": "the link a shopper pasted, shown to an admin only; openableDocumentUrl (src/lib/storagePath.ts) returns it only when it is a safe http(s) or data: url, and the server stored it only when https to a public host (wish_link_url_ok)",
   "pages/info/giftGuides/GiftOut.tsx::url": "GiftOut itself: url is built as `https://` + href with any leading https:// removed, so the scheme is always https",
   "pages/info/giftGuides/GiftGuideView.tsx::cart": "GiftOut's prop: amazonCartUrl([pick.href]) (src/lib/retailerCart.ts) returns the fixed Amazon cart https:// origin plus URLSearchParams of the ASIN read from our content file's Amazon link, or null (no link drawn); GiftOut forces the https:// scheme",
@@ -211,6 +212,12 @@ const CLASSIFIED: Record<string, string> = {
   // encodeURIComponent-ed). The download links are shop-digital's signed shop-digital storage URLs (10 minutes).
   "components/shops/ShopDigitalBuy.tsx::url": STRIPE_EDGE_URL,
   "components/shops/ShopDigitalBuy.tsx::digitalBuyUrl(shopId, item.id)": "the fixed https://www.louisianahelpr.com/shops/<id>?buy=<id> page (lib/shops/digitalFiles.ts digitalBuyUrl, both ids encodeURIComponent-ed): the App Store US-storefront link-out to pay on the website",
+  // SHO-154 (12-03): an item card's "Buy" in the iPhone app opens the same page.
+  "components/shops/ShopItemsList.tsx::digitalBuyUrl(shopId, itemId)": "the fixed https://www.louisianahelpr.com/shops/<id>?buy=<id> page (lib/shops/digitalFiles.ts digitalBuyUrl, both ids encodeURIComponent-ed): the App Store US-storefront link-out to pay on the website",
+  // Social pages (12-03, L2): a shop's Instagram, Facebook or TikTok link, member-written but stored only through
+  // shop_link_normalize (canonical https://www.instagram.com/, www.facebook.com/ or www.tiktok.com/@ links; the column
+  // CHECKs hold the prefixes), and bound only after safeShopLinkHref re-checks that exact shape (lib/shops/links.ts).
+  "components/shops/ShopSocialRow.tsx::href": "a shop link that passed safeShopLinkHref (lib/shops/links.ts): only the exact canonical https://www.instagram.com/<handle>, https://www.facebook.com/<name | profile.php?id= | people/> or https://www.tiktok.com/@<handle> shape, else null and no link renders",
   "components/shops/ShopDigitalFiles.tsx::url": "a signed URL into the private shop-digital bucket, minted by shop-digital (download) for the file's own seller (supabase createSignedUrl, 600 s)",
   "components/shops/ShopDigitalOrder.tsx::url": "a signed URL into the private shop-digital bucket, minted by shop-digital (download) only after shop_digital_download_path allowed this buyer (supabase createSignedUrl, 600 s)",
   // Custom orders (20261106205852): the buyer orders the shop's price; the same shop-checkout Stripe page.

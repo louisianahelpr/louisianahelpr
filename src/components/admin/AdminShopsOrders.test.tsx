@@ -3,7 +3,7 @@
  * the admin page's own view switch entry:
  *
  *  1. The view is a real admin view (Admin.tsx case "shops", the rail's
- *     Revenue group) and renders shops_admin_queue's four sections, test rows
+ *     Queues group since SHO-459) and renders shops_admin_queue's four sections, test rows
  *     tagged.
  *  2. Pay the shop -> shops_admin_pay_shop with the note (a note is required).
  *  3. Refund -> shop-checkout admin_refund with the chosen reason and the note
@@ -30,7 +30,7 @@
  * @mutate src/components/admin/AdminShopsOrders.tsx |     await adminRefundOrder(a.orderId, reason, note); |     await adminRefundOrder(a.orderId, "problem_our_mistake", note);
  * @mutate src/components/admin/AdminShopsOrders.tsx |         primaryDisabled={act.isPending \|\| !note.trim() \|\| note.length > 500 \|\| (needsReason && !reason)} |         primaryDisabled={act.isPending}
  * @mutate src/components/admin/AdminShopsOrders.tsx |     const { error } = await supabase.rpc("shops_admin_give_strike", { p_order_id: a.orderId, p_side: a.side, p_note: note }); |     const { error } = await supabase.rpc("shops_admin_give_strike", { p_order_id: a.orderId, p_side: "shop", p_note: note });
- * @mutate src/components/admin/AdminShopsOrders.tsx |                     <HelprPhoto path={p.problem_photo_path} alt="The Helpr's photo with their answer" /> |
+ * @mutate src/components/admin/AdminShopsOrders.tsx |             <ShopHandoverPhoto helpr path={helprPhoto} alt="The Helpr's photo with their answer" failText="The Helpr's photo couldn't load." onOpen={single.show} /> |
  * @mutate src/pages/admin/Admin.tsx |       case "shops": return <AdminShopsOrders />; |
  */
 import { readFileSync } from "node:fs";
@@ -38,6 +38,7 @@ import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter } from "react-router-dom";
 import type { ReactNode } from "react";
 
 const rpc = vi.hoisted(() => vi.fn());
@@ -89,7 +90,8 @@ const QUEUE = {
 
 function renderView() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(<QueryClientProvider client={qc}><AdminShopsOrders /></QueryClientProvider>);
+  // SHO-456: the held-for-review row links to Payout batches, so the view needs a router.
+  return render(<MemoryRouter><QueryClientProvider client={qc}><AdminShopsOrders /></QueryClientProvider></MemoryRouter>);
 }
 const rpcCall = (name: string) => rpc.mock.calls.find((c) => c[0] === name);
 
@@ -106,7 +108,7 @@ describe("Admin > Shops Orders (M4)", () => {
   it("is a real admin view in the rail and the view switch", () => {
     const admin = readFileSync(join(process.cwd(), "src/pages/admin/Admin.tsx"), "utf8");
     expect(admin).toMatch(/case "shops": return <AdminShopsOrders \/>;/);
-    expect(adminNavGroups.find((g) => g.title === "Revenue")?.items.map((i) => i.id)).toContain("shops");
+    expect(adminNavGroups.find((g) => g.title === "Queues")?.items.map((i) => i.id)).toContain("shops");
   });
 
   it("renders the four sections, and test rows never show (owner 2026-10-27)", async () => {
@@ -114,7 +116,9 @@ describe("Admin > Shops Orders (M4)", () => {
     expect(await screen.findByText(/"Nobody was there"/)).toBeTruthy();
     expect(screen.getAllByTestId("admin-shops-problem")).toHaveLength(1);
     expect(screen.getAllByTestId("admin-shops-refund")[0].textContent).toMatch(/\$23\.70 · shop_cancelled · failed \(2 tries\)/);
-    expect(screen.getAllByTestId("admin-shops-payout")).toHaveLength(3);
+    // SHO-456: the on-hold and held-for-review payouts need a person; the pending one is a count line.
+    expect(screen.getAllByTestId("admin-shops-payout")).toHaveLength(2);
+    expect(screen.getByTestId("admin-shops-payouts-on-their-way").textContent).toBe("1 payout on its way (nothing to do).");
     expect(screen.getByText(/Held for review: refunded_by_hand: re_abc/)).toBeTruthy();
     expect(screen.getByText(/ON HOLD: Fraud check/)).toBeTruthy();
     expect(screen.getAllByTestId("admin-shops-strike")[0].textContent).toMatch(/shop u9abcdef · shop_cancelled · 1 of 3/);

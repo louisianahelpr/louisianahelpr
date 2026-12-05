@@ -80,6 +80,7 @@ export const esReport: Record<keyof typeof enReport, string> = {
   "rep.title.home_talk_message": "Reportar mensaje",
   "rep.q.home_talk_message": "¿Cuál es el problema con este mensaje?",
   "rep.noun.home_talk_message": "el mensaje",
+  "rep.r.bad_or_unsafe_link": "Enlace malo o inseguro",
   "rep.r.copyright_problem": "Problema de derechos de autor",
   "rep.r.discriminates_fair_housing": "Discrimina (vivienda justa)",
   "rep.r.fake_or_dishonest_review": "Reseña falsa o deshonesta",

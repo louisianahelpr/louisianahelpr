@@ -5,7 +5,7 @@ export const esYourPage: Record<keyof typeof enYourPage, string> = {
   "yp.hidden": "Su perfil público está oculto ahora",
   "yp.hiddenEmail": "Los vecinos no pueden abrirlo hasta que confirme su correo. Toque el enlace del correo que le enviamos.",
   "yp.hiddenEmailAction": "Cuenta y seguridad",
-  "yp.hiddenOther": "Los vecinos no pueden abrirlo mientras revisamos su cuenta. Una cuenta de prueba nunca tiene perfil público.",
+  "yp.hiddenOther": "Los vecinos no pueden abrirlo ahora mismo. Pregúntenos y lo resolvemos.",
   "yp.askWhy": "Pregúntenos por qué",
   "yp.goToProfile": "Ir a su perfil",
   "yp.copied": "Enlace copiado",
@@ -64,4 +64,7 @@ export const esYourPage: Record<keyof typeof enYourPage, string> = {
   "yp.payout.retry": "Reintentar",
   "yp.giftGuides": "Guías de regalos navideños",
   "yp.giftGuidesLine": "Regalos, ofertas y códigos",
+  "yp.giveawayStrip": "25 días de regalos en Luisiana",
+  "yp.giveawayStripLine": "Mira el regalo de hoy",
+  "yp.you.adminWaiting": "{count} pendientes",
 };

@@ -17,8 +17,8 @@
  * @mutate src/components/shops/ShopOrderCard.tsx |   const atBuyer = order.shop_order_lines.some((l) => l.at_buyer); |   const atBuyer = false;
  * @mutate src/components/shops/ShopPickupAddressSection.tsx |     if (!isLouisianaZip5(zip.trim())) { |     if (false) {
  * @mutate src/lib/shops/pickupAddress.ts |   return /^[0-9]{5}$/.test(zip) && isLouisianaZip(zip); |   return /^7[01][0-9]{3}$/.test(zip);
- * @mutate src/components/shops/ShopPickupAddressSection.tsx |     mutationFn: () => saveMyPickupAddress({ line1, line2, city, postal_code: zip.trim() }), |     mutationFn: async () => undefined,
- * @mutate src/components/shops/ShopEditView.tsx |       {myId.data && <div className={`pb-6 ${SHOP_FORM_MEASURE}`}><ShopPickupAddressSection /></div>} |
+ * @mutate src/components/shops/ShopPickupAddressSection.tsx |       await saveMyPickupAddress(sent); |       void sent;
+ * @mutate src/components/shops/ShopEditView.tsx |       {myId.data && <div id="pickup" className={`scroll-mt-20 pb-6 ${SHOP_FORM_MEASURE}`}><ShopPickupAddressSection /></div>} |
  * Q2146: a pickup address Stripe refused for tax says so (20261110205854, shops_my_pickup_address_problem).
  * @mutate src/components/shops/ShopPickupAddressSection.tsx |           {current.data && refused.data && ( |           {false && (
  */
@@ -160,7 +160,8 @@ describe("the owner's pickup address form", () => {
     fill("705 W University Ave", "Lafayette", " 70506 ");
     fireEvent.click(screen.getByRole("button", { name: "Add pickup address" }));
     await waitFor(() => expect(api.saveMyPickupAddress).toHaveBeenCalledWith({ line1: "705 W University Ave", line2: "", city: "Lafayette", postal_code: "70506" }));
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Pickup address saved."));
+    // SHO-039: toast.success never shows (toastPolicy), so the section says it under its button.
+    expect((await screen.findByTestId("shop-pickup-saved")).textContent).toBe("Pickup address saved.");
   });
 
   it("a refusal shows the server's words", async () => {
@@ -196,6 +197,6 @@ describe("ShopEditView mounts the form for an existing shop", () => {
   it("renders ShopPickupAddressSection behind myId.data", () => {
     const src = blankComments(readFileSync(join(process.cwd(), "src/components/shops/ShopEditView.tsx"), "utf8"));
     expect(src.length).toBeGreaterThan(2000); // the real file (measured ~2026-10-18), never an empty read
-    expect(src).toContain("{myId.data && <div className={`pb-6 ${SHOP_FORM_MEASURE}`}><ShopPickupAddressSection /></div>}");
+    expect(src).toContain("{myId.data && <div id=\"pickup\" className={`scroll-mt-20 pb-6 ${SHOP_FORM_MEASURE}`}><ShopPickupAddressSection /></div>}");
   });
 });

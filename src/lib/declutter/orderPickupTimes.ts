@@ -54,6 +54,11 @@ export function pickupWhenWords(startIso: string, endIso: string | null, porch: 
     : `${day(a)}, ${clock(a)} ${ampm(a)}–${clock(b)} ${ampm(b)}`;
 }
 
+/** DEC-178: the clock part alone ("3–5 PM", "4:30 PM"), in Louisiana time, for a line that already says the day ("Today, 3–5 PM"). */
+export function clockOnlyWords(startIso: string, endIso: string | null = null): string {
+  return pickupWhenWords(startIso, endIso, !!endIso).replace(/^[^,]*, /, "");
+}
+
 /** "by Sun 11/8, 5:07 PM". */
 export function bookByWords(iso: string): string {
   const d = new Date(iso);

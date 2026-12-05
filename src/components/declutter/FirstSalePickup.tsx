@@ -15,10 +15,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
-import { fetchMyPickupWindows, type PickupWindow } from "@/lib/declutter/api";
+import { fetchMyPickupWindows } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { AddressNeedsExactSpot } from "./AddressNeedsExactSpot";
-import { PickupTimesEditor, pickupWindowsProblem } from "./DeclutterPickupTimes";
+import { FIRST_SALE_WINDOWS, PickupTimesEditor, pickupWindowsProblem } from "./DeclutterPickupTimes";
 import { SellerAddressField } from "./SellerAddressField";
 import { SELL_INPUT } from "./SellFormParts";
 import { anyNeeded, saveSellerSetup, setupNeeds, type SetupNeeds } from "@/lib/declutter/sellerSetupSave";
@@ -28,8 +28,8 @@ import type { SellFlow } from "./useSellFlowState";
 import "@/lib/i18n/enSellForm";
 import { t as tr } from "@/lib/i18n/language";
 
-/** Every day, 5:00-8:00 PM: after work, before dark most of the year. Seven windows (the server takes 1-21). */
-export const FIRST_SALE_WINDOWS: PickupWindow[] = [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, starts: "17:00", ends: "20:00" }));
+// Lives in DeclutterPickupTimes so the approval cards (ApprovePickupTimes) don't pull the whole sell form in.
+export { FIRST_SALE_WINDOWS };
 
 export interface FirstSale {
   /** Every read is back (or there is no member). Post waits for it, so a saved setup is never overwritten. */

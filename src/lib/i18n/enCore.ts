@@ -57,7 +57,7 @@ export const enCore = {
   "signup.postSubtitle": "Your job post is saved on this device. Sign up and verify your email, and we'll bring you right back to post it.",
   // Owner 11-21: a guest who filled a Declutter listing (src/lib/guestSellDraft.ts).
   "signup.sellSubtitle": "Your listing is saved on this device. Sign up and verify your email, and we'll bring you right back to post it.",
-  "signup.saveItemSubtitle": "Sign up to save items. We'll take you straight back to where you were.",
+  "signup.saveItemSubtitle": "Sign up and we'll save it for you. We'll take you straight back to where you were.",
   "zip.unknown": "We don't recognise that as a Louisiana ZIP code. Jobs are matched by parish, so double-check it — otherwise nearby work won't reach you.",
   // Jobs browse (the section tabs)
   "tabs.browse": "Browse",
@@ -83,4 +83,24 @@ export const enCore = {
   "home.stuckBody": "Tap Try again. If it sticks, our end is having a hiccup, not yours.",
   "core.tryAgain": "Try again",
   "core.skipToContent": "Skip to content", // audit 11-30 High #1: App.tsx's keyboard skip link
+  // App lock and update-required covers (FTU-1582, FTU-1139, FTU-1583): boot words, both covers can be React's first screen.
+  "lock.title": "Louisiana Helpr is locked",
+  "lock.explainerNamed": "You're still signed in. {method} opens your account without a password.",
+  "lock.explainer": "You're still signed in. Unlocking opens your account without a password.",
+  "lock.signedInAs": "Signed in as",
+  "lock.unlockWith": "Unlock with {method}",
+  "lock.unlock": "Unlock",
+  "lock.unlocking": "Unlocking…",
+  "lock.failedNamed": "Didn't unlock. Tap Unlock with {method} to try again, or use your iPhone passcode.",
+  "lock.failed": "Didn't unlock. Tap Unlock to try again, or use your iPhone passcode.",
+  "update.title": "Update Louisiana Helpr to continue",
+  "update.body": "This version of Louisiana Helpr is no longer supported. Install the latest update from the App Store and you’ll pick up right where you left off.",
+  "update.cta": "Update on the App Store",
+  "update.cantUpdate": "Can’t update?",
+  "update.diagnosis": "Build {build} · a newer version is needed",
+  "update.unknownBuild": "unknown",
+  // Stale-chunk reload state after 8 s (FTU-1626).
+  "chunk.stillLoading": "Still loading.",
+  "chunk.reloadNow": "Reload now",
+  "nav.toDo": "to do", // FTU-0182: a dock or rail to-do badge's name, "3 Jobs to do"
 } as const;

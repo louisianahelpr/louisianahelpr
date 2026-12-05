@@ -164,7 +164,7 @@ describe("design audit r2 #6: unselected choices keep an edge in dark mode", () 
  * #19, #20, #23, #29 (25 Days, presentation only): a prize no longer repeats its brand ("GentleStyle Brush" under
  * GentleStyle reads "Brush"; a prize equal to the brand is not shown twice); the calendar count is 12px; the date's
  * dot is upright with room each side; lineup cards align to the top of their row.
- * @mutate src/components/sponsor/Sections.tsx |   if (p.toLowerCase() === b.toLowerCase()) return ""; |   if (p.toLowerCase() === "") return "";
+ * @mutate src/lib/sponsor/prizeText.ts |   if (p.toLowerCase() === b.toLowerCase()) return ""; |   if (p.toLowerCase() === "") return "";
  */
 describe("design audit r2: 25 Days lineup presentation", () => {
   it("strips a leading brand from the prize and hides a prize that is only the brand", async () => {
@@ -186,7 +186,8 @@ describe("design audit r2: 25 Days lineup presentation", () => {
     const css = readFileSync("src/pages/sponsor/sponsor.css", "utf8");
     expect(css).toMatch(/\.lh25-tile-count \{ font-size: 12px;/);
     expect(css).toMatch(/\.lh25-lineup-dot \{ font-style: normal; margin: 0 \.3em; \}/);
-    expect(css).toMatch(/\.lh25-lineup \{[^}]*align-items: start;/);
+    // V-571 (audit 12-3): one brand per card now, so the cards in a row are the same height (was align-items: start).
+    expect(css).toMatch(/\.lh25-lineup \{[^}]*align-items: stretch;/);
   });
 });
 
@@ -488,7 +489,7 @@ describe("design audit r2 #33: Spanish job categories and dates", () => {
 /**
  * #37 (rest): Home's count lines ("15 need you", "241 items near you"), the post-step-1 gift-card banner, Settings'
  * "Your profile link" and "Password", and the guest's "Log in / Join free / Sign up to buy..." were English in Spanish.
- * @mutate src/pages/home/homeDashboard/useHomeSummary.ts |       : wordInLang("home.c.itemsNear", `${near.declutter} items near you`, { n: near.declutter! }) |       : `${near.declutter} items near you`
+ * @mutate src/pages/home/homeDashboard/useHomeSummary.ts |       : wordInLang("home.c.itemsNear", `${near.declutter} for sale`, { n: near.declutter! }) |       : `${near.declutter} for sale`
  * @mutate src/components/declutter/DeclutterGuest.tsx | <span className="text-muted-foreground">{gw("g.newHere")}</span> | <span className="text-muted-foreground">New here? <Link to="/signup">Sign up</Link></span>
  */
 describe("design audit r2 #37: the stragglers follow the reader's language", () => {
@@ -499,12 +500,12 @@ describe("design audit r2 #37: the stragglers follow the reader's language", () 
     try {
       setLang("es");
       await ensureLangLoaded();
-      expect(sectionCardLines({ jobs: null, declutter: null }, 0, { jobs: 3, declutter: 241 })).toEqual({ jobs: "3 abiertos cerca de usted", declutter: "241 artículos cerca de usted" });
+      expect(sectionCardLines({ jobs: null, declutter: null }, 0, { jobs: 3, declutter: 241 })).toEqual({ jobs: "3 cerca de usted", declutter: "241 en venta" });
       expect(accountLines("a@b.co", [{ provider: "email" }])).toEqual(["a@b.co", "Contraseña"]);
     } finally {
       setLang("en");
     }
-    expect(sectionCardLines({ jobs: null, declutter: null }, 0, { jobs: 3, declutter: 241 })).toEqual({ jobs: "3 open near you", declutter: "241 items near you" });
+    expect(sectionCardLines({ jobs: null, declutter: null }, 0, { jobs: 3, declutter: 241 })).toEqual({ jobs: "3 near you", declutter: "241 for sale" });
     const guest = blankComments(readFileSync("src/components/declutter/DeclutterGuest.tsx", "utf8"));
     expect(guest).not.toMatch(/>(Log in|Sign up|Make offer)</);
     expect(guest).not.toMatch(/"Log in to see your/);

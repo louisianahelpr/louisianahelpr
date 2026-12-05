@@ -6,8 +6,9 @@
  * Secretary of State number (L56), opening hours, logo, cover and photos;
  * then the private pickup address (M1b part 2, ShopPickupAddressSection) and
  * the shop's items and daily order limit (slice 2, ShopItemsSection).
- * No phone, email or website field (L49); the server also rejects them typed
- * into the text.
+ * Social pages (owner 12-03, L49 narrowed): Instagram, Facebook and TikTok
+ * link boxes below About (ShopSocialPagesFields), saved by the same Save; the
+ * server still refuses phones, emails and links typed into the text.
  *
  * Who may save is decided on the server (18+, not banned, fewer than 3
  * Shops strikes (per section, owner 2026-10-18): L82); this screen shows the
@@ -31,7 +32,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { geocodeAddress } from "@/lib/geocode";
 import { PARISHES, parishByName, parishForCity } from "@/lib/parishes";
 import {
   addShopPhoto,
@@ -41,7 +41,6 @@ import {
   removeShopPhoto,
   saveMyShop,
   setShopHours,
-  shopPhotoUrl,
   type ShopHour,
   type ShopPhotoKind,
 } from "@/lib/shops/api";
@@ -52,11 +51,16 @@ import { ShopCategoryQuickPick } from "./ShopCategoryQuickPick";
 import ShopItemsSection from "./ShopItemsSection";
 import ShopPickupAddressSection from "./ShopPickupAddressSection";
 import ShopFaqsEditor from "./ShopFaqsEditor";
-import { UnsavedSectionsProvider } from "./unsavedSections";
+import { UnsavedSectionsProvider, useWarnBeforeUnload } from "./unsavedSections";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
 import ShopPermitSection from "./ShopPermitSection";
 import ShopOpenIntro from "./ShopOpenIntro";
+import ShopEditPhotos from "./ShopEditPhotos";
 import { SuggestCategory } from "@/components/SuggestCategory";
 import { EMPTY, EMPTY_HOURS, FIELD_ORDER, FieldError, type FieldErrors, type FieldKey, fieldOfError, focusField, type Form, invalidProps, validate } from "./shopEditForm";
+import { linkBoxesFromShop, linkErrorOf, linksOnlyChange, saveLinksIfChanged, withSavedLinks } from "./shopEditForm";
+import { ShopSocialPagesFields } from "./ShopSocialPagesFields";
 
 /**
  * Builder 1 Shops pass (11-10): at 1440 every field on /shops/mine ran the full ~1600px column (a one-word town in a
@@ -65,6 +69,9 @@ import { EMPTY, EMPTY_HOURS, FIELD_ORDER, FieldError, type FieldErrors, type Fie
  * Guard: src/test/shopEditFormMeasure.test.ts.
  */
 const SHOP_FORM_MEASURE = "max-w-[40rem]";
+
+/** SHO-038: the parts of Edit my shop a link can open at (ShopSetupCard). */
+const SECTION_HASHES = new Set(["#pickup", "#photos", "#questions"]);
 
 /**
  * Q2558: the placeholder IS the "Open a shop" form (the shorter of the two shapes), rendered invisible under one
@@ -82,30 +89,9 @@ function ShopEditSkeleton({ children }: { children: ReactNode }) {
   );
 }
 
-function PhotoPicker({ label, kind, onPick, busy }: { label: string; kind: ShopPhotoKind; onPick: (k: ShopPhotoKind, f: File) => void; busy: boolean }) {
-  return (
-    <label className="inline-flex">
-      <span className="sr-only">{label}</span>
-      <input
-        type="file"
-        accept="image/*"
-        className="sr-only"
-        disabled={busy}
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          e.target.value = "";
-          if (f) onPick(kind, f);
-        }}
-      />
-      <span className="inline-flex h-9 items-center rounded-md border border-input bg-background px-3 text-ds-13 cursor-pointer" aria-hidden>
-        {label}
-      </span>
-    </label>
-  );
-}
-
 export default function ShopEditView() {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   // The shop page's "Add an item" (an owner's empty shop) opens the item editor here.
   const location = useLocation();
   const startAdding = location.hash === "#add-item";
@@ -138,12 +124,7 @@ export default function ShopEditView() {
   const leave = () => (hasInAppHistory(location.key) ? navigate(-1) : navigate("/shops"));
   const mainDirty = loaded && loadedForm.current !== null && JSON.stringify(form) !== loadedForm.current;
   const anyUnsaved = mainDirty || dirtySections.length > 0;
-  useEffect(() => {
-    if (!anyUnsaved) return;
-    const warnNow = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
-    window.addEventListener("beforeunload", warnNow);
-    return () => window.removeEventListener("beforeunload", warnNow);
-  }, [anyUnsaved]);
+  useWarnBeforeUnload(anyUnsaved);
   const [confirmClose, setConfirmClose] = useState(false);
   // Shops audit 11-10 F4: "Add an item" is its own screen; the item section names it ("Add an item", then "Edit item").
   const [itemTitle, setItemTitle] = useState("Add an item");
@@ -180,16 +161,25 @@ export default function ShopEditView() {
       offersQuotes: customMode.data ? customMode.data !== "off" : s.offers_quotes,
       sosNumber: s.sos_number ?? "",
       hours,
+      ...linkBoxesFromShop(s.links),
     };
     loadedForm.current = JSON.stringify(next);
     setForm(next);
     setLoaded(true);
   }, [shop.data, customMode.data, customMode.isLoading, loaded]);
 
+  // SHO-038: the setup card's links (/shops/mine#pickup, #photos, #questions) land on their part of the page once
+  // it has loaded. #add-item is its own screen (below).
+  const pageReady = loaded && !!myId.data;
+  useEffect(() => {
+    if (!pageReady || !SECTION_HASHES.has(location.hash)) return;
+    document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" });
+  }, [pageReady, location.hash]);
+
   const groups = useMemo(() => categoryGroups(categories.data), [categories.data]);
   const FIELD_OF_FORM_KEY: Partial<Record<keyof Form, FieldKey>> = {
     name: "name", category: "category", about: "about", areaLabel: "area", offersSelling: "offers", offersQuotes: "offers",
-    parishes: "parishes", hours: "hours", sosNumber: "sos",
+    parishes: "parishes", hours: "hours", sosNumber: "sos", instagram: "instagram", facebook: "facebook", tiktok: "tiktok",
   };
   const set = <K extends keyof Form>(k: K, v: Form[K]) => {
     setForm((f) => ({ ...f, [k]: v }));
@@ -199,11 +189,36 @@ export default function ShopEditView() {
     setFormError(null);
   };
 
+  /**
+   * The pin comes from the area (L50): the server rounds a home maker's to ~1 km.
+   * SHO-040 (deep audit 12-03): every save used to ask OpenStreetMap from the browser, and any miss (rate limit,
+   * outage, a neighborhood it didn't know) blocked the save and said the town was wrong. Now a save that changes
+   * nothing that moves the pin keeps the saved one, and a lookup uses lookUpAddress (Apple Maps on the server, then
+   * OpenStreetMap), which tells "no such place" from "the lookup couldn't answer".
+   */
+  const shopPin = async (): Promise<{ lat: number; lng: number }> => {
+    const area = form.areaLabel.trim();
+    const saved = myId.data ? shop.data : undefined;
+    if (saved && area === saved.area_label.trim() && form.storefront === saved.storefront
+      && Number.isFinite(saved.pin_lat) && Number.isFinite(saved.pin_lng)) {
+      return { lat: saved.pin_lat, lng: saved.pin_lng };
+    }
+    const { lookUpAddress } = await import("@/lib/addressLookup");
+    const found = await lookUpAddress(`${area}, LA`);
+    if (found.status === "unavailable") {
+      throw Object.assign(new Error("area_lookup_unavailable"), { userMessage: t("shb.edit.areaLookupUnavailable") });
+    }
+    if (found.status === "not_found") {
+      throw Object.assign(new Error("invalid_location"), { userMessage: t("shb.edit.areaNotFound", { area }) });
+    }
+    // A shop's pin is a town-level point on purpose (never the street), so an approximate match is the right answer
+    // here, unlike a pickup address, where only a house-level point is kept.
+    return { lat: found.lat, lng: found.lng };
+  };
+
   const save = useMutation({
     mutationFn: async () => {
-      // The pin comes from the area (L50): the server rounds a home maker's to ~1 km.
-      const place = await geocodeAddress(`${form.areaLabel.trim()}, Louisiana`);
-      if (!place) throw new Error("invalid_location");
+      const pin = await shopPin();
       const id = await saveMyShop({
         name: form.name,
         about: form.about,
@@ -211,8 +226,8 @@ export default function ShopEditView() {
         parishesServed: form.parishes,
         areaLabel: form.areaLabel,
         storefront: form.storefront,
-        pinLat: place.latitude,
-        pinLng: place.longitude,
+        pinLat: pin.lat,
+        pinLng: pin.lng,
         offersSelling: form.offersSelling,
         offersQuotes: form.offersQuotes,
         sosNumber: form.sosNumber,
@@ -225,13 +240,15 @@ export default function ShopEditView() {
       // A new shop has no switch yet (off); an existing one whose read failed is left as it is.
       const known = myId.data ? customMode.data : "off";
       if (known && form.offersQuotes !== (known !== "off")) await setCustomOrders(form.offersQuotes ? "full_hold" : "off");
+      // Social pages (L2): after the shop is saved, so a refused link never loses the other fields.
+      await saveLinksIfChanged(form, myId.data ? shop.data?.links : null);
       return id;
     },
     onSuccess: (id) => {
       // Opening a shop puts it in front of every member, so it is confirmed through the one
       // channel the toast policy lets render (audit 2026-10-28 P5-9: toast.success is a no-op
       // at boot, so "Your shop is open." never showed). A later save stays silent: the form is the answer.
-      if (myId.data) toast.success("Your shop is saved.");
+      if (myId.data) toast.success(linksOnlyChange(form, loadedForm.current) ? t("shb.social.saved") : "Your shop is saved.");
       else confirmConsequential("Your shop is open.");
       void qc.invalidateQueries({ queryKey: ["shops"] });
       // S2-041: other sections still hold unsaved edits: stay, and name them, instead of leaving and losing them.
@@ -243,6 +260,17 @@ export default function ShopEditView() {
       navigate(`/shops/${id}`);
     },
     onError: (err) => {
+      // Social pages: the shop itself saved; only a link box was refused, so its words show under that box.
+      const linkErr = linkErrorOf(err);
+      if (linkErr) {
+        if (myId.data && loadedForm.current !== null) {
+          loadedForm.current = withSavedLinks(form, loadedForm.current);
+          void qc.invalidateQueries({ queryKey: ["shops"] });
+        }
+        setErrors({ [linkErr.field]: linkErr.message });
+        focusField(linkErr.field);
+        return;
+      }
       // F2: beside the field it is about, or under the button; never a toast that stacks over the form.
       const field = fieldOfError(err);
       const msg = shopsErrorMessage(err);
@@ -315,6 +343,7 @@ export default function ShopEditView() {
       <FieldError field="about" errors={errors} />
       <p className="text-ds-11 text-muted-foreground">No phone numbers, emails or websites: Shops does not allow contact details.</p>
     </div>
+    <ShopSocialPagesFields values={form} errors={errors} onChange={set} />
     <div className="space-y-1.5">
       <Label htmlFor="shop-area">Town or neighborhood</Label>
       <Input id="shop-area" value={form.areaLabel} maxLength={80} placeholder="e.g. Broussard"
@@ -341,6 +370,10 @@ export default function ShopEditView() {
           <span className="text-ds-11 text-muted-foreground">Buyers can ask you for something made just for them. How they pay is on your dashboard.</span>
         </Label>
       </div>
+      {/* SHO-322 (12-03): on, but buyers can't ask until the shop has a pickup address and an open day. */}
+      {form.offersQuotes && shop.data?.takes_custom === false && (
+        <p className="text-ds-13 text-destructive-ink" role="note" data-testid="custom-orders-need-setup">{t("shb.set.customNeedsSetup")}</p>
+      )}
       <FieldError field="offers" errors={errors} />
     </fieldset>
     <fieldset id="shop-parishes" tabIndex={-1} className="space-y-2" {...invalidProps("parishes", errors)}>
@@ -456,36 +489,7 @@ export default function ShopEditView() {
       </Button>
     )}
     {myId.data && (
-      <section className="space-y-2" aria-labelledby="shop-edit-photos">
-        <h2 id="shop-edit-photos" className="text-ds-13 font-medium">Logo, cover and photos</h2>
-        <div className="flex flex-wrap gap-2">
-          <PhotoPicker label="Choose logo" kind="logo" busy={busy} onPick={(kind, file) => photo.mutate({ kind, file })} />
-          <PhotoPicker label="Choose cover" kind="cover" busy={busy} onPick={(kind, file) => photo.mutate({ kind, file })} />
-          <PhotoPicker label="Add a photo" kind="gallery" busy={busy} onPick={(kind, file) => photo.mutate({ kind, file })} />
-        </div>
-        {photos.length > 0 && (
-          <ul className="grid grid-cols-3 gap-2">
-            {photos.map((p) => (
-              <li key={p.id} className="relative aspect-square overflow-hidden rounded-xl bg-muted">
-                <img src={shopPhotoUrl(p.storage_path)} alt="" className="h-full w-full object-cover" />
-                <span className="absolute left-1 top-1 rounded bg-background/90 px-1.5 text-ds-11">
-                  {p.kind === "logo" ? "Logo" : p.kind === "cover" ? "Cover" : "Photo"}
-                </span>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  className="absolute bottom-1 right-1 px-2 text-ds-11"
-                  disabled={busy}
-                  onClick={() => unphoto.mutate(p.id)}
-                >
-                  Remove
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <ShopEditPhotos photos={photos} busy={busy} onAdd={(kind, file) => photo.mutate({ kind, file })} onRemove={(id) => unphoto.mutate(id)} />
     )}
     <Button type="submit" className="btn-grad-primary w-full" disabled={save.isPending}>
       {save.isPending ? "Saving…" : myId.data ? "Save my shop" : "Open my shop"}
@@ -552,11 +556,11 @@ export default function ShopEditView() {
       <UnsavedSectionsProvider onChange={onSectionsChange}>
       {formEl}
       {/* The private pickup address (M1b part 2): saves on its own, needed before orders. */}
-      {myId.data && <div className={`pb-6 ${SHOP_FORM_MEASURE}`}><ShopPickupAddressSection /></div>}
+      {myId.data && <div id="pickup" className={`scroll-mt-20 pb-6 ${SHOP_FORM_MEASURE}`}><ShopPickupAddressSection /></div>}
       {/* Permit on file (Q1952): optional, saves on its own; an admin checks it. */}
       {myId.data && user?.id && <div className={`pb-6 ${SHOP_FORM_MEASURE}`}><ShopPermitSection userId={user.id} /></div>}
       {/* FAQs (SH12): save on their own, like the pickup address. */}
-      {myId.data && <div className={`pb-6 ${SHOP_FORM_MEASURE}`}><ShopFaqsEditor shopId={myId.data} /></div>}
+      {myId.data && <div id="questions" className={`scroll-mt-20 pb-6 ${SHOP_FORM_MEASURE}`}><ShopFaqsEditor shopId={myId.data} /></div>}
       {/* Items (slice 2): outside the shop form, each item saves on its own. */}
       {myId.data && user?.id && <ShopItemsSection shopId={myId.data} ownerId={user.id} />}
       </UnsavedSectionsProvider>

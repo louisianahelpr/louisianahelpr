@@ -5,10 +5,10 @@
  * real database is src/test/pglite/shopsTalkInbox.pglite.mjs (3x, 10 planted defects each RED).
  *
  * @mutate supabase/migrations/20261112094500_shops_review_report.sql |       IF v_stm_side = stm.sender_side THEN | IF false THEN
- * @mutate supabase/migrations/20261105225245_shops_talk_inbox_and_reports.sql |   IF NOT public.shop_state_ok(s.id) THEN\n    RAISE EXCEPTION 'talk_closed' |   IF s.hidden_at IS NOT NULL THEN\n    RAISE EXCEPTION 'talk_closed'
- * @mutate supabase/migrations/20261105225245_shops_talk_inbox_and_reports.sql |      OR (v_uid IS DISTINCT FROM o.buyer_id AND v_uid IS DISTINCT FROM v_owner) THEN |      THEN
- * @mutate supabase/migrations/20261105225245_shops_talk_inbox_and_reports.sql | REVOKE ALL ON FUNCTION public.shops_open_order_talk(uuid) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.shops_open_order_talk(uuid) FROM PUBLIC;
- * @mutate supabase/migrations/20261105225245_shops_talk_inbox_and_reports.sql |   IF NOT public.shop_state_ok(o.shop_id) THEN | IF false THEN
+ * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql |   IF NOT public.shop_state_ok_for(s.id, v_uid) THEN\n    RAISE EXCEPTION 'talk_closed' |   IF s.hidden_at IS NOT NULL THEN\n    RAISE EXCEPTION 'talk_closed'
+ * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql |      OR (v_uid IS DISTINCT FROM o.buyer_id AND v_uid IS DISTINCT FROM v_owner) THEN |      THEN
+ * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql | REVOKE ALL ON FUNCTION public.shops_open_order_talk(uuid) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.shops_open_order_talk(uuid) FROM PUBLIC;
+ * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql |   IF NOT public.shop_state_ok_for(o.shop_id, v_uid) THEN | IF false THEN
  * @mutate src/pages/messages/useMessageSections.tsx |     if (section === "shops" && shopsOn) empty.Lead = ShopTalkLead;\n |
  * @mutate src/components/shops/ShopOrderCard.tsx |       {order.buyer_id && <ShopOrderMessageButton orderId={order.id} side={side} />}\n |
  * @mutate src/components/shops/ShopTalk.tsx | reportedType="shop_talk_message" | reportedType="message"
@@ -45,8 +45,8 @@ describe("Q1947: shop chats in Messages, from an order, and reportable", () => {
   });
 
   it("the chat follows the whole shop-state rule, not only hidden_at", () => {
-    expect(flat("shops_send_talk_message")).toContain("IF NOT public.shop_state_ok(s.id) THEN RAISE EXCEPTION 'talk_closed'");
-    expect(flat("shops_talk_view")).toContain("'open', public.shop_state_ok(s.id) AND NOT public.are_users_blocked(t.buyer_id, s.owner_id)");
+    expect(flat("shops_send_talk_message")).toContain("IF NOT public.shop_state_ok_for(s.id, v_uid) THEN RAISE EXCEPTION 'talk_closed'");
+    expect(flat("shops_talk_view")).toContain("'open', public.shop_state_ok_for(s.id, v_uid) AND NOT public.are_users_blocked(t.buyer_id, s.owner_id)");
   });
 
   it("an order's chat: either side of the order only, behind the switch, never across a block, never anon", () => {
@@ -54,7 +54,7 @@ describe("Q1947: shop chats in Messages, from an order, and reportable", () => {
     expect(fn).toContain("PERFORM public.require_feature('shops')");
     expect(fn).toContain("OR (v_uid IS DISTINCT FROM o.buyer_id AND v_uid IS DISTINCT FROM v_owner) THEN RAISE EXCEPTION 'order_not_found'");
     expect(fn).toContain("IF public.are_users_blocked(o.buyer_id, v_owner) THEN RAISE EXCEPTION 'talk_blocked'");
-    expect(fn).toContain("IF NOT public.shop_state_ok(o.shop_id) THEN RAISE EXCEPTION 'talk_closed'");
+    expect(fn).toContain("IF NOT public.shop_state_ok_for(o.shop_id, v_uid) THEN RAISE EXCEPTION 'talk_closed'");
     const file = blankSqlComments(readFileSync(resolve(ROOT, "supabase/migrations", DEFS.get("shops_open_order_talk")?.file ?? ""), "utf8")).replace(/\s+/g, " ");
     expect(file).toContain("REVOKE ALL ON FUNCTION public.shops_open_order_talk(uuid) FROM PUBLIC, anon;");
   });

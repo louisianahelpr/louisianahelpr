@@ -16,7 +16,7 @@
  * F103 (owner UI audit 11-09): the rows sit under group headers (Messages, Jobs, Money, Account), each group together,
  * and the screen says "app notifications" / "your notifications" (never "pushes", "phone notifications", "bell icon").
  * @mutate src/components/NotificationPreferences.tsx |         const header = item.group && item.group !== rows[i - 1]?.group ? | const header = false ?
- * @mutate src/lib/i18n/enNotifPrefs.ts | Hold app notifications overnight. | Hold pushes overnight.
+ * @mutate src/lib/i18n/enNotifPrefs.ts | App notifications are skipped during these hours, | App notifications and pushes overnight are skipped,
  */
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
@@ -58,7 +58,7 @@ describe("F103: grouped rows and one word for the app's notifications", () => {
     expect(rows.length).toBeGreaterThan(10);
     expect(rows.filter((r) => !r.group).map((r) => r.key)).toEqual([]);
     const order = rows.map((r) => r.group).filter((g, i, a) => g !== a[i - 1]);
-    expect(order).toEqual(["Messages", "Jobs", "Money", "Account"]);
+    expect(order).toEqual(["Messages", "Jobs", "Money", "Account", "News"]);
   });
   it("the screen draws a header where the group changes", () => {
     const src = read("src/components/NotificationPreferences.tsx");

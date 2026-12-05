@@ -364,7 +364,7 @@ describe("stripe-webhook: Declutter order paid", () => {
     await deliver({ result: "paid" }, { orderRow: { buyer_id: BUYER, seller_id: SELLER, items_cents: 4500, delivery_cents: 1000, handover: "delivery" }, sellerEmail: "seller@test.dev" });
     expect(renderedEmail('You sold "Lamp"')?.props.message).toMatch(/^You sold "Lamp" for \$45\.00\. The buyer has paid\./);
   });
-  // @mutate supabase/functions/stripe-webhook/handlers/declutterCheckout.ts |       title: subject, message: body, path: "/declutter?tab=buying", actionLabel: "Open Buying", |       title: subject, message: body, path: "/declutter", actionLabel: "Open Buying",
+  // @mutate supabase/functions/stripe-webhook/handlers/declutterCheckout.ts |       title: say(subject), message: say(body), path: "/declutter?tab=buying", actionLabel: | title: say(subject), message: say(body), path: "/declutter", actionLabel:
   it("the buyer's receipt is the branded notice email and opens Buying (AUD31-35)", async () => {
     await deliver({ result: "paid" });
     const r = renderedEmail("Your Declutter receipt");
@@ -376,7 +376,7 @@ describe("stripe-webhook: Declutter order paid", () => {
   // pickup time, from the order's recorded figures, display only; none when they do not add up to what was paid.
   // @mutate supabase/functions/_shared/declutterSellerEmail.ts |     ["Service fee", dollars(fee)], |     ["Service fee", dollars(fee + 1)],
   // @mutate supabase/functions/_shared/declutterSellerEmail.ts |   if (itemsCents + fee + delivery + shipping + setupFeeCents !== paidCents) return null; |   void paidCents;
-  // @mutate supabase/functions/stripe-webhook/handlers/declutterCheckout.ts |           : "Next: pick up your items at the time you chose."}`, receipt); |           : "Next: pick up your items at the time you chose."}`);
+  // @mutate supabase/functions/stripe-webhook/handlers/declutterCheckout.ts |       }. ${whenPaid.es} El siguiente paso está en Comprando.`,\n    }, receipt); |       }. ${whenPaid.es} El siguiente paso está en Comprando.`,\n    });
   describe("F179: the receipt's breakdown", () => {
     type Receipt = { lines: Array<[string, string]>; total: [string, string]; note?: string };
     const receiptOf = (title: string) => (emailRenders as Array<{ props: { title: string; receipt?: Receipt } }>)

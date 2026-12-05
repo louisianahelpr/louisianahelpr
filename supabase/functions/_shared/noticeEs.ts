@@ -9,6 +9,7 @@
  * Which shapes: read-only prod SQL (11-11), the 60 days' notices grouped by title and by message, most-seen first.
  * Tokens: {name} {name2} a person's name; {q} {q2} a quoted title (inside "…"); {amount} {amount2} "$12.34";
  * {date} "Fri, Nov 6" / "Mon Nov 9"; {time} "10:00 PM"; {place} a place or address; {n} a number; {cat} a job type.
+ * {ref} an order's short id (the first 8 hex digits of its uuid, for admin notices).
  * Guard: src/test/noticesInSpanish.test.ts.
  */
 
@@ -44,7 +45,14 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Card saved", "Tarjeta guardada"],
   ["Your listing is waiting for a check", "Su anuncio está esperando una revisión"],
   ["Still on for tomorrow?", "¿Sigue en pie para mañana?"],
+  // JOB-605: the crew's day-before heads-up (20261203154839).
+  ["Your crew job is tomorrow", "Su trabajo en equipo es mañana"],
+  ["Your crew comes tomorrow", "Su equipo viene mañana"],
+  // FTU-1574: the 25 Days giveaway reminder push and bell title (20261203231300).
+  ["Today's giveaway", "El sorteo de hoy"],
   ["New message about your order", "Nuevo mensaje sobre su pedido"],
+  ["New message from a shop", "Nuevo mensaje de una tienda"],
+  ["New message from {name}", "Nuevo mensaje de {name}"],
   ["Offer expired", "La oferta venció"],
   ["Offer expired — job reopened", "La oferta venció: el trabajo se abrió de nuevo"],
   ["New job offer", "Nueva oferta de trabajo"],
@@ -56,6 +64,7 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Did you finish this job?", "¿Terminó este trabajo?"],
   ["Verification Successful", "Verificación exitosa"],
   ["You received a Helpr credit!", "¡Recibió un crédito de Helpr!"],
+  ["You received a Louisiana Helpr gift card", "Recibió una tarjeta de regalo de Louisiana Helpr"],
   ["You're booked for two jobs at the same time", "Tiene dos trabajos a la misma hora"],
   ["{name} confirmed the job", "{name} confirmó el trabajo"],
   ["Job auto-cancelled", "Trabajo cancelado automáticamente"],
@@ -112,6 +121,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Work has started", "El trabajo empezó"],
   ["Payment received", "Pago recibido"],
   ["Verification under review", "Verificación en revisión"],
+  ["Your ID check is with our team", "Su verificación de identidad está con nuestro equipo"],
+  ["ID check done", "Verificación de identidad lista"],
   ["Delivery coming up", "La entrega se acerca"],
   ["Your Helpr needs another day", "Su Helpr necesita otro día"],
   ["Job continues another day", "El trabajo sigue otro día"],
@@ -191,6 +202,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Your identity has been verified! You're cleared to start using Helpr.", "¡Su identidad fue verificada! Ya puede empezar a usar Helpr."],
   ['"{q}" was cancelled by the person who posted it.', 'La persona que publicó "{q}" lo canceló.'],
   ["{name} sent you a {amount} credit to use toward any job. Tap to redeem it.", "{name} le envió un crédito de {amount} para usar en cualquier trabajo. Toque para usarlo."],
+  ["Stripe needs a few more details before your pay can be sent. Open Money to finish. It takes a few minutes.", "Stripe necesita unos datos más antes de poder enviarle su pago. Abra Dinero para terminar. Toma unos minutos."],
+  ["{name} sent you a {amount} gift card to use on any job. Tap to claim it.", "{name} le envió una tarjeta de regalo de {amount} para usar en cualquier trabajo. Toque para reclamarla."],
   ["{n} new jobs posted in the last 24 hours — {amount} to {amount2}. Tap to browse.", "{n} trabajos nuevos en las últimas 24 horas: de {amount} a {amount2}. Toque para verlos."],
   ["1 new job posted in the last 24 hours — {amount}. Tap to browse.", "1 trabajo nuevo en las últimas 24 horas: {amount}. Toque para verlo."],
   ['Payment for "{q}" is held.', 'El pago por "{q}" está retenido.'],
@@ -204,12 +217,25 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['"{q}" starts soon — tap to confirm you\'re still on so your Helpr knows it\'s a go.', '"{q}" empieza pronto: toque para confirmar que sigue en pie y su Helpr sepa que va.'],
   ['"{q}" starts soon — tap to confirm you\'re still on. One tap keeps your spot.', '"{q}" empieza pronto: toque para confirmar que sigue en pie. Un toque guarda su lugar.'],
   ['"{q}" starts {date} — tap to confirm you\'re still on. One tap keeps your spot.', '"{q}" empieza el {date}: toque para confirmar que sigue en pie. Un toque guarda su lugar.'],
+  ['"{q}" starts {date} at {time}. Nothing to confirm. Just tap I\'m on my way when you leave.', '"{q}" empieza el {date} a las {time}. No hay nada que confirmar. Solo toque Voy en camino cuando salga.'],
+  ['"{q}" starts {date}. Nothing to confirm. Just tap I\'m on my way when you leave.', '"{q}" empieza el {date}. No hay nada que confirmar. Solo toque Voy en camino cuando salga.'],
+  ['"{q}" starts {date} at {time}. You\'ll see each Helpr on the job as they head out and arrive.', '"{q}" empieza el {date} a las {time}. Verá a cada Helpr en el trabajo cuando salga y cuando llegue.'],
+  ['"{q}" starts {date}. You\'ll see each Helpr on the job as they head out and arrive.', '"{q}" empieza el {date}. Verá a cada Helpr en el trabajo cuando salga y cuando llegue.'],
   ['The seller sent you a message about "{q}".', 'El vendedor le envió un mensaje sobre "{q}".'],
   ['The buyer sent you a message about "{q}".', 'El comprador le envió un mensaje sobre "{q}".'],
   ['{name} confirmed "{q}". Next: confirm your side before {date}.', '{name} confirmó "{q}". Siguiente: confirme de su lado antes del {date}.'],
   ['{name} confirmed you\'ve arrived for "{q}". Next: start the work, and mark it done when you finish.', '{name} confirmó que usted llegó para "{q}". Siguiente: empiece el trabajo y márquelo como terminado al acabar.'],
   ["The seller is waiting on your reply about your order. Next: open the message and reply.", "El vendedor espera su respuesta sobre su pedido. Siguiente: abra el mensaje y responda."],
   ["The seller is still waiting on your reply about your order. Next: open the message and reply.", "El vendedor todavía espera su respuesta sobre su pedido. Siguiente: abra el mensaje y responda."],
+  // JOB-545: the job message alert, its email, the unread-reminder rungs (with and without a job title), the preview-off
+  // line and the attachment-only preview.
+  ["{name} sent you a message on Louisiana Helpr. Open the conversation to read it and reply.", "{name} le envió un mensaje en Louisiana Helpr. Abra la conversación para leerlo y responder."],
+  ['{name} is waiting on your reply about "{q}". Next: open the message and reply.', '{name} espera su respuesta sobre "{q}". Siguiente: abra el mensaje y responda.'],
+  ['{name} is still waiting on your reply about "{q}". Next: open the message and reply.', '{name} todavía espera su respuesta sobre "{q}". Siguiente: abra el mensaje y responda.'],
+  ["{name} is waiting on your reply. Next: open the message and reply.", "{name} espera su respuesta. Siguiente: abra el mensaje y responda."],
+  ["{name} is still waiting on your reply. Next: open the message and reply.", "{name} todavía espera su respuesta. Siguiente: abra el mensaje y responda."],
+  ["Sent you a message.", "Le envió un mensaje."],
+  ["📎 Attachment", "📎 Archivo adjunto"],
   ['{name} started work on "{q}". Next: check it and confirm it\'s done once they mark it done.', '{name} empezó a trabajar en "{q}". Siguiente: revíselo y confirme que está terminado cuando lo marquen.'],
   ['{name} started working on "{q}".', '{name} empezó a trabajar en "{q}".'],
   ['The helpr has fixed the revision for "{q}". You have 72 hours to approve it or open a dispute. If we don\'t hear from you by then, Helpr support will reach out. Your payment stays held until it\'s approved.', 'El Helpr hizo la corrección de "{q}". Tiene 72 horas para aprobarla o abrir una disputa. Si no sabemos de usted para entonces, el equipo de ayuda de Helpr se comunicará. Su pago sigue retenido hasta que lo apruebe.'],
@@ -246,6 +272,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['You have a job today at {time}: "{q}".', 'Tiene un trabajo hoy a las {time}: "{q}".'],
   ['You didn\'t pay for "{q}" in time, so it went back up for sale. You were not charged and you get no strike.', 'No pagó "{q}" a tiempo, así que volvió a estar a la venta. No se le cobró y no recibe una falta.'],
   ['We\'re checking "{q}" before buyers see it. We\'ll tell you when it\'s live.', 'Estamos revisando "{q}" antes de que lo vean los compradores. Le avisaremos cuando esté publicado.'],
+  ["Stripe couldn't confirm it on its own, so a person on our team is checking it, usually within 24 hours. You can also try again with Stripe.", "Stripe no pudo confirmarla por su cuenta, así que una persona de nuestro equipo la está revisando, por lo general en menos de 24 horas. También puede intentarlo de nuevo con Stripe."],
+  ["Your ID check is done. Open your posts to send your offer again.", "Su verificación de identidad está lista. Abra sus publicaciones para enviar su oferta de nuevo."],
+  ["Your ID check is done. You won't be asked again.", "Su verificación de identidad está lista. No se la volveremos a pedir."],
   ["We couldn't auto-verify your ID. Our team will review it within 24 hours.", "No pudimos verificar su identidad automáticamente. Nuestro equipo la revisará en menos de 24 horas."],
   ['The person who posted this job confirmed you\'ve arrived for "{q}".', 'La persona que publicó este trabajo confirmó que usted llegó para "{q}".'],
   ['The handover of "{q}" is done. If something is wrong with it, you can ask the seller for a refund within 24 hours. Leave the seller a review.', 'La entrega de "{q}" está hecha. Si algo está mal, puede pedirle un reembolso al vendedor en menos de 24 horas. Déjele una reseña al vendedor.'],
@@ -306,6 +335,52 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['The handover of "{q}" is done. {amount} is on its way to your payout account.', 'La entrega de "{q}" está hecha. {amount} va en camino a su cuenta de pagos.'],
   ['The handover of "{q}" is done. {amount} sale · {amount2} to {name} ({n}%) · {amount3} to you. We send your {amount4} once the sale is final, 24 hours after the handover, unless the buyer asks for a refund.', 'La entrega de "{q}" está hecha. Venta de {amount} · {amount2} para {name} ({n} %) · {amount3} para usted. Le enviamos sus {amount4} cuando la venta sea definitiva, 24 horas después de la entrega, a menos que el comprador pida un reembolso.'],
   ['The handover of "{q}" is done. {amount} sale · {amount2} to {name} · {amount3} to you. We send your {amount4} once the sale is final, 24 hours after the handover, unless the buyer asks for a refund.', 'La entrega de "{q}" está hecha. Venta de {amount} · {amount2} para {name} · {amount3} para usted. Le enviamos sus {amount4} cuando la venta sea definitiva, 24 horas después de la entrega, a menos que el comprador pida un reembolso.'],
+  // ── Shops orders (SHO-191, 12-03 review; 20261203155133 shop_mark_order_held + shop_order_sweep). {day} is
+  // to_char(ready_date, 'FMMonth FMDD'), "December 10". The literal "The shop" shapes come before their {name} twin. ──
+  ["Order could not go through", "El pedido no se pudo hacer"],
+  ["Order not answered", "Pedido sin respuesta"],
+  ["Order dropped", "El pedido venció"],
+  ["Your ready date passed before the shop could answer, so nothing was charged and the hold on your card is released.", "Su fecha de entrega pasó antes de que la tienda pudiera responder, así que no se le cobró nada y se liberó la retención de su tarjeta."],
+  ["A new order for {day} is waiting. Accept or decline it by the end of {day}, or it drops.", "Tiene un pedido nuevo para el {day}. Acéptelo o rechácelo antes de que termine el {day}, o vence."],
+  ["A new order for {day} is waiting. Accept or decline it within 24 hours, or it drops.", "Tiene un pedido nuevo para el {day}. Acéptelo o rechácelo en menos de 24 horas, o vence."],
+  ["Your card is held, not charged. The shop has until the end of {day} to accept; you are charged only if they do.", "Su tarjeta queda retenida, no cobrada. La tienda tiene hasta que termine el {day} para aceptar; solo se le cobra si acepta."],
+  ["Your card is held, not charged. {name} has until the end of {day} to accept; you are charged only if they do.", "Su tarjeta queda retenida, no cobrada. {name} tiene hasta que termine el {day} para aceptar; solo se le cobra si acepta."],
+  ["Your card is held, not charged. The shop has 24 hours to accept; you are charged only if they do.", "Su tarjeta queda retenida, no cobrada. La tienda tiene 24 horas para aceptar; solo se le cobra si acepta."],
+  ["Your card is held, not charged. {name} has 24 hours to accept; you are charged only if they do.", "Su tarjeta queda retenida, no cobrada. {name} tiene 24 horas para aceptar; solo se le cobra si acepta."],
+  ["The shop did not answer in time, so the order dropped. Nothing was charged, and the hold on your card is released.", "La tienda no respondió a tiempo, así que el pedido venció. No se le cobró nada y se liberó la retención de su tarjeta."],
+  ["You did not answer the order for {day} in time, so it dropped.", "Usted no respondió a tiempo al pedido para el {day}, así que venció."],
+  // ── Q5-154 (12-03, 20261203210000_q5_154_notice_wording): plain-word confirm, delivery and payout notices. ──
+  ["New delivery near you", "Nueva entrega cerca de usted"],
+  ['Open "{q}" and tap Confirm. If you haven\'t confirmed 2 hours before it starts, it\'s reposted to other Helprs.', 'Abra "{q}" y toque Confirmar. Si no confirma 2 horas antes de que empiece, se vuelve a ofrecer a otros Helprs.'],
+  ['You didn\'t confirm "{q}" 2 hours before it started, so it was reposted to other Helprs. Don\'t go. This isn\'t a strike.', 'No confirmó "{q}" 2 horas antes de que empezara, así que se volvió a ofrecer a otros Helprs. No vaya. Esto no cuenta como una falta.'],
+  ["{amount} for a {any}-mile trip · pickup in {place}", "{amount} por un viaje de {any} millas · recogida en {place}"],
+  ['Your {amount} pay for "{q}" is on its way to your bank. It lands on your usual payout schedule.', 'Su pago de {amount} por "{q}" va en camino a su banco. Llega según su calendario de pagos de siempre.'],
+  ['Your pay for "{q}" is on its way to your bank. It lands on your usual payout schedule.', 'Su pago por "{q}" va en camino a su banco. Llega según su calendario de pagos de siempre.'],
+  ['The person who posted this job paid for "{q}". We hold the money safely and pay you after the job is approved.', 'La persona que publicó este trabajo pagó por "{q}". Guardamos el dinero de forma segura y le pagamos cuando se apruebe el trabajo.'],
+  ['The person who posted this job paid for "{q}". We hold the money safely and pay you after the job is approved. Next: confirm you\'ll be there by {date} at {time}.', 'La persona que publicó este trabajo pagó por "{q}". Guardamos el dinero de forma segura y le pagamos cuando se apruebe el trabajo. Siguiente: confirme que va a ir antes del {date} a las {time}.'],
+  // Fix queue 12-03 Q1-06 (20261203175522, 20261203175523): a missed free pickup, the door place, the quiet porch alert.
+  ["You missed your free pickup", "No vino a recoger su artículo gratis"],
+  ["Porch pickup with no photo", "Recogida en el porche sin foto"],
+  // Fix queue 12-03 Q1-06 (20261203191532, DEC-158): an unbooked order whose seller had no pickup time open.
+  ["No pickup time was open", "No había ninguna hora de recogida abierta"],
+  ["None of the seller's pickup times were open before your pickup deadline, so the order is cancelled. You get no strike.", "Ninguna de las horas de recogida del vendedor estaba abierta antes de su fecha límite de recogida, así que el pedido se canceló. No recibe una falta."],
+  ["None of your pickup times were open before the buyer's pickup deadline, so the order is cancelled. Add more pickup times in your selling settings.", "Ninguna de sus horas de recogida estaba abierta antes de la fecha límite de recogida del comprador, así que el pedido se canceló. Agregue más horas de recogida en sus ajustes de venta."],
+  ['The giver says you didn\'t come for "{q}". You can pick one new time. Miss again and it goes back up, you get a strike, and you can\'t ask for free items for 30 days.', 'Quien lo regala dice que usted no vino por "{q}". Puede elegir una hora nueva. Si falta otra vez, vuelve a estar disponible, recibe una falta y no puede pedir artículos gratis por 30 días.'],
+  ['"{q}": you didn\'t come at your pickup time, so it went back up for others. You can ask for free items again on {day}.', '"{q}": no vino a su hora de recogida, así que volvió a estar disponible para otros. Puede pedir artículos gratis otra vez el {day}.'],
+  ["The buyer comes for {any} at {time} today, at {place}. Have it ready at the door.", "El comprador viene por {any} a las {time} hoy, a {place}. Téngalo listo en la puerta."],
+  ["The buyer comes for {any} at {time} tomorrow, at {place}. Have it ready at the door.", "El comprador viene por {any} a las {time} mañana, a {place}. Téngalo listo en la puerta."],
+  ['A paid porch pickup is 72 hours past its time with no porch photo and no "I got it". The money is held. Check the order.', 'Una recogida pagada en el porche lleva 72 horas pasada su hora sin foto del porche y sin "Lo recibí". El dinero sigue retenido. Revise el pedido.'],
+  // Fix queue 12-03 Q1-06 review (20261203201745 DEC-160, 20261203201747 DEC-159): the staff alert names the order; a
+  // door pickup's booked notice names the place.
+  ['The porch pickup of {any} (order {ref}) is 72 hours past its time with no porch photo and no "I got it". The money is held. See Waiting orders in Admin, Declutter.', 'La recogida en el porche de {any} (pedido {ref}) lleva 72 horas pasada su hora sin foto del porche y sin "Lo recibí". El dinero sigue retenido. Véala en Pedidos en espera, en Admin, Declutter.'],
+  ["Pickup is {date} at {time}, at {place}.", "La recogida es el {date} a las {time}, en {place}."],
+  ["{any}: Pickup is {date} at {time}, at {place}.", "{any}: la recogida es el {date} a las {time}, en {place}."],
+  // ── Shops social pages (12-03; 20261203192627 shops_admin_clear_links). {any} is the admin's reason, carried over
+  // as written. Wording from the build spec's EN / ES copy. ──
+  ["We took a link off your shop", "Quitamos un enlace de tu tienda"],
+  ["We took links off your shop", "Quitamos enlaces de tu tienda"],
+  ["{any} You can add a different one in Edit shop.", "{any} Puedes agregar otro en Editar tienda."],
+  ["{any} You can add different ones in Edit shop.", "{any} Puedes agregar otros en Editar tienda."],
 ];
 
 const MONTHS: Record<string, string> = {
@@ -314,18 +389,34 @@ const MONTHS: Record<string, string> = {
 };
 const DAYS: Record<string, string> = { Mon: "lun", Tue: "mar", Wed: "mié", Thu: "jue", Fri: "vie", Sat: "sáb", Sun: "dom" };
 const DATE_RE = "(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),? (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \\d{1,2}";
+// SHO-191 (12-03): a Shops ready date as Postgres writes it, to_char(d, 'FMMonth FMDD'): "December 10" -> "10 de diciembre".
+const FULL_MONTHS: Record<string, string> = {
+  January: "enero", February: "febrero", March: "marzo", April: "abril", May: "mayo", June: "junio",
+  July: "julio", August: "agosto", September: "septiembre", October: "octubre", November: "noviembre", December: "diciembre",
+};
+// Written out, not Object.keys(FULL_MONTHS).join("|"): a call at module scope is a side effect to the bundler, and the
+// app's Spanish bundle (src/lib/i18n/es.ts re-exports noticeInSpanish) then had to fetch signed-in-deep and its whole
+// closure first, +1.4 KB gz on every route (Q178, 12-03 train).
+const DAY_RE = "(?:January|February|March|April|May|June|July|August|September|October|November|December) \\d{1,2}";
 
 const TOKEN_RE: Record<string, string> = {
   name: "(.+?)", name2: "(.+?)", q: "(.+)", q2: "(.+)", place: "(.+?)", any: "(.+?)", cat: "([a-z_]+)",
   amount: "(\\$[\\d,]+(?:\\.\\d{2})?)", amount2: "(\\$[\\d,]+(?:\\.\\d{2})?)",
   amount3: "(\\$[\\d,]+(?:\\.\\d{2})?)", amount4: "(\\$[\\d,]+(?:\\.\\d{2})?)",
-  date: `(${DATE_RE})`, time: "(\\d{1,2}:\\d{2} [AP]M)", n: "(\\d+)",
+  date: `(${DATE_RE})`, day: `(${DAY_RE})`, time: "(\\d{1,2}:\\d{2} [AP]M)", n: "(\\d+)",
+  ref: "([0-9a-f]{8})",
 };
 
 /** "Fri, Nov 6" / "Mon Nov 9" -> "vie 6 nov". */
 export function dateInSpanish(d: string): string {
   const m = d.match(/^(\w{3}),? (\w{3}) (\d{1,2})$/);
   return m ? `${DAYS[m[1]] ?? m[1]} ${m[3]} ${MONTHS[m[2]] ?? m[2]}` : d;
+}
+
+/** "December 10" -> "10 de diciembre". */
+function dayInSpanish(d: string): string {
+  const m = d.match(/^(\w+) (\d{1,2})$/);
+  return m && FULL_MONTHS[m[1]] ? `${m[2]} de ${FULL_MONTHS[m[1]]}` : d;
 }
 
 /** The words the server writes in a person's place when it has no name to show (b1d's seller notices, scrubbed members). */
@@ -368,6 +459,7 @@ export function noticeInSpanish(text: string): string {
     const vals: Record<string, string> = {};
     tokens.forEach((tok, i) => {
       vals[tok] = tok === "date" ? dateInSpanish(m[i + 1]) : m[i + 1];
+      if (tok === "day") vals[tok] = dayInSpanish(m[i + 1]);
     });
     const out = spanish.replace(/\{([a-z0-9]+)\}/g, (all, tok: string, at: number) => {
       const v = vals[tok];

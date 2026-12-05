@@ -57,7 +57,7 @@ export const esDeclOffers: Record<keyof typeof enDeclOffers, string> = {
   "dof.sellFor": "¿Venderlo por {price}?",
   "dof.buyFor": "¿Comprarlo por {price}?",
   "dof.aboveNow": "Su oferta de {offer} es mayor que su precio actual, así que se vende por {price}. ",
-  "dof.sellBody": "\"{title}\": se cierran todas las demás ofertas y el comprador tiene 24 horas para pagar.",
+  "dof.sellBody": "\"{title}\": se cierran todas las demás ofertas y el comprador tiene 24 horas para pagar. Si no paga, vuelve a ponerse a la venta automáticamente.",
   "dof.buyA": "\"{title}\": usted paga como máximo ",
   "dof.buyB": " {phrase}. Tendrá 24 horas para pagar, o recibe una falta. No se cobra nada hasta entonces.",
   "dof.wdTitle": "¿Retirar su oferta?",

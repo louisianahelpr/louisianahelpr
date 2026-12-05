@@ -37,6 +37,7 @@ import { jobTaxAddress, JOB_TAX_ADDRESS_SOURCE } from "../_shared/jobTaxAddress.
  */
 const TAX_BEHAVIOR = "exclusive" as const;
 
+
 serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -85,7 +86,7 @@ serve(async (req: Request) => {
     const key = Deno.env.get("STRIPE_SECRET_KEY");
     if (!key) return errorResponse("Stripe is not configured", 503, corsHeaders);
 
-    const { budget, category, zip, taxKind: rawTaxKind } = await req.json();
+    const { budget, category, zip, taxKind: rawTaxKind, urgent, serviceFee } = await req.json();
     // The poster's taxed-kind answer on Post a Job (Q2083, owner Option 1);
     // anything but a known kind reads as none.
     const taxKind = typeof rawTaxKind === "string" && TAXED_KINDS.has(rawTaxKind) ? rawTaxKind : null;
@@ -103,9 +104,17 @@ serve(async (req: Request) => {
       return jsonResponse({ taxCents: null, reason: "no_address" }, 200, corsHeaders);
     }
 
-    // Only the LABOR line can carry tax — the service fee, urgent tip and
-    // setup fee all ship as txcd_00000000 in create-payment. Sending them here
-    // would quote tax on lines that are never taxed.
+    // JOB-094 (audit 12-03): the SAME lines create-payment's figureJobSiteTax
+    // prices, each with the labor's code: the labor, the urgent bonus (Q1843,
+    // owner 10-21: taxed like labor) and a poster-fee job's service fee. Each is
+    // its own line so Stripe rounds the preview exactly as it rounds the charge.
+    // The setup fee is never taxed and is never sent.
+    const lineCents = (v: unknown) => {
+      const c = Math.round(Number(v || 0) * 100);
+      return Number.isFinite(c) && c > 0 ? c : 0;
+    };
+    const urgentCents = lineCents(urgent);
+    const serviceFeeCents = lineCents(serviceFee);
     if (!isLaborTaxable(category, taxKind)) {
       return jsonResponse({ taxCents: 0, exempt: true }, 200, corsHeaders);
     }
@@ -114,6 +123,7 @@ serve(async (req: Request) => {
 
     const calculation = await stripe.tax.calculations.create({
       currency: "usd",
+      // JOB-094: figureJobSiteTax's lines, in its order, with its references.
       line_items: [
         {
           amount: budgetCents,
@@ -123,6 +133,8 @@ serve(async (req: Request) => {
           // the charge are computed from identical inputs.
           tax_code: laborTaxCode(category, taxKind),
         },
+        ...(urgentCents > 0 ? [{ amount: urgentCents, reference: "urgent_bonus", tax_behavior: TAX_BEHAVIOR, tax_code: laborTaxCode(category, taxKind) }] : []),
+        ...(serviceFeeCents > 0 ? [{ amount: serviceFeeCents, reference: "service_fee", tax_behavior: TAX_BEHAVIOR, tax_code: laborTaxCode(category, taxKind) }] : []),
       ],
       customer_details: { address: taxAddress, address_source: JOB_TAX_ADDRESS_SOURCE },
       // Required for the `jurisdiction` field below to exist at all — see the

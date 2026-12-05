@@ -15,7 +15,7 @@
  * @mutate src/components/MobileNav.tsx | listed: t ? t.listed : true | listed: t ? t.on \|\| t.listed : true
  * @mutate src/components/MobileNav.tsx |     const badgeCount = isGuest \|\| closed ? 0 : dockBadgeCount(badgeKey, unreadCount, todo); |     const badgeCount = isGuest ? 0 : dockBadgeCount(badgeKey, unreadCount, todo);
  * @mutate src/components/sections/AppTopBar.tsx |       {user && !isWebDesktop && <TopBarInbox />} |
- * @mutate src/components/inbox/InboxButton.tsx |       {total > 0 && ( |       {false && (
+ * @mutate src/components/inbox/InboxButton.tsx |       {badge > 0 && ( |       {false && (
  * @mutate src/components/sections/SectionSearchBar.tsx | full.length <= 22 ? "max-[429px]:hidden" | full.length <= 22 ? "max-[409px]:hidden"
  * @mutate src/components/messages/MessagesSearchRow.tsx | <span className="max-[459px]:hidden"> | <span className="max-[439px]:hidden">
  */
@@ -206,13 +206,16 @@ describe("Messages on the top row, inside the Inbox icon (owner 11-14, merged wi
     expect(inbox.getAttribute("aria-label")).toBe("Inbox");
   });
 
-  // Area 08 M7: the Inbox page's own tabs carry the counts, so the top bar's icon and badge are not drawn there.
-  // @mutate src/components/inbox/InboxButton.tsx |   if (here) return null;\n | \n
-  it("is not drawn on the Inbox itself (/messages)", async () => {
+  // Area 08 M7: the Inbox page's own tabs carry the counts, so the top bar's badge is not drawn there. FTU-0192: the
+  // icon stays, lit, as the "you are here" mark.
+  // @mutate src/components/inbox/InboxButton.tsx |   const badge = here ? 0 : total; |   const badge = total;
+  it("on the Inbox itself (/messages) it is the lit you-are-here mark, with no badge", async () => {
     unread.n = 12;
     renderPhone("/messages");
-    await screen.findByTestId("app-top-bar");
-    expect(screen.queryByTestId("top-bar-inbox")).toBeNull();
+    const inbox = await screen.findByTestId("top-bar-inbox");
+    expect(inbox.getAttribute("aria-current")).toBe("page");
+    expect(inbox.querySelector("[data-top-bar-badge]")).toBeNull();
+    expect(inbox.getAttribute("aria-label")).toBe("Inbox");
   });
 
   it("You's title row (no search) has it too", async () => {

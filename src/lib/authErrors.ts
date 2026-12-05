@@ -92,7 +92,7 @@ export function recognizedAuthError(raw: string | undefined | null): string | nu
     return authConnectionTrouble();
   }
   if (msg.includes("user already registered") || msg.includes("already registered")) {
-    return wl("fd.auth.exists", "An account already uses that email. Try signing in instead.");
+    return wl("fd.auth.exists", "An account already uses that email. Try logging in instead.");
   }
 
   return null;
@@ -108,8 +108,15 @@ export function isInvalidCredentials(err: { code?: string; message?: string } | 
   return err.code === "invalid_credentials" || (err.message ?? "").toLowerCase().includes("invalid login credentials");
 }
 
+/** FTU-0007: GoTrue's "Email not confirmed" refusal (code email_not_confirmed). Not a wrong password, so Login never
+ *  counts it toward the lockout. */
+export function isEmailNotConfirmedError(err: { code?: string; message?: string } | null | undefined): boolean {
+  if (!err) return false;
+  return err.code === "email_not_confirmed" || (err.message ?? "").toLowerCase().includes("email not confirmed");
+}
+
 export function friendlyAuthError(raw: string | undefined | null): string {
-  return recognizedAuthError(raw) ?? wl("fd.auth.signInFailed", "Couldn’t sign you in. Give it another try.");
+  return recognizedAuthError(raw) ?? wl("fd.auth.signInFailed", "Couldn’t log you in. Give it another try.");
 }
 
 /**

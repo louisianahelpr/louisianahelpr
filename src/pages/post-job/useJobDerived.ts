@@ -140,14 +140,18 @@ export function useJobDerived(params: UseJobDerivedParams) {
         helper `budget + netUrgentFeeDollars(urgent_fee)`, so a gift that
         stopped at the budget left the platform funding the bonus (F-GIFT-2).
      2. `create-payment` (action=escrow) short-circuits into the gift card branch
-        BEFORE the tier/fee/tax pricing, so a gift-funded post carries NO
-        poster service fee (the donor already paid the processing floor at
-        donate time), NO one-time account-setup fee, and NO sales tax — the
-        settled branch never touches Stripe at all, and the shortfall session
-        prices its single line `txcd_00000000` (non-taxable).
+        BEFORE the tier/fee pricing, so a gift-funded post carries NO one-time
+        account-setup fee. Sales tax is NOT skipped any more (Q1728, owner
+        11-03 "charge the tax on the card"; JOB-093): on a taxable job
+        create-payment figures the job-site tax on the full taxable price and
+        puts it on a card, as a tax-only checkout when the gift covers the job
+        (redeem_gift_card 'tax_due') or as its own "Sales tax" line beside the
+        shortfall ('needs_payment'). An untaxed job's tax is a known 0, so its
+        gift checkout still settles with no card when the gift covers it.
 
-     So the poster's real cost is `budget + urgent fee − gift`, floored at
-     zero, and nothing else. `jobs.urgent_fee` is written as
+     So `totalCharge` below is `budget + urgent fee (+ poster fee) − gift`,
+     floored at zero, and CheckoutStep adds the sales tax on top for a
+     taxable job. `jobs.urgent_fee` is written as
      `isUrgent ? parseFloat(urgentFee) || 0 : 0` (jobSubmitHelpers), which is
      `urgentFeeNum` — the same number, so the two sides cannot disagree. */
   // Jobs poster fee (owner 2026-10-18, behind the jobs_poster_fee switch): the
@@ -188,9 +192,10 @@ export function useJobDerived(params: UseJobDerivedParams) {
   // categories it is $0, because create-payment marks every line but assembly
   // labor `txcd_00000000`. See `src/lib/salesTax.ts`.
   //
-  // On the gift path this IS the final number (the shortfall, which includes
-  // any poster fee the gift did not cover): no other fee and no tax follow it,
-  // so CheckoutStep must not add tax on top (see `hasGift` there).
+  // On the gift path this is the shortfall (which includes any poster fee the
+  // gift did not cover); no other fee follows it. A taxable gift job still pays
+  // the job-site sales tax by card (Q1728, JOB-093), and CheckoutStep adds it
+  // (see `totalWithTax` and `giftCoversEverything` there).
   const totalCharge = hasGift
     ? giftDueCents / 100
     : budgetNum + customerFeeAmount + urgentFeeNum + urgentCardFeeAmount + onboardingFeeAmount;

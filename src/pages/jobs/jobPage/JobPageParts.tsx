@@ -9,6 +9,13 @@ import { Link } from "react-router-dom";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobPoster";
 import "@/lib/i18n/enJobs";
+import "@/lib/i18n/enJobWorking";
+import { BadgeDollarSign, Loader2 } from "lucide-react";
+import { JobStepPrimaryButton } from "@/components/job-card/JobActionRow";
+import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
+import { useStartPayoutSetup } from "@/hooks/useStartPayoutSetup";
+import { PayoutSetupPausedNotice } from "@/components/payouts/PayoutSetupPausedNotice";
+import { payoutAccountReady } from "@/lib/payoutAccountReady";
 import { formatPrice, formatPriceExact, formatPriceFloor } from "@/lib/format";
 import { useHelprPaidOut } from "@/hooks/useHelprPaidOut";
 import { setupFeeWords } from "@/lib/takeHomeFeeWords";
@@ -288,13 +295,34 @@ function PaidOutLine({ jobId, fallback }: { jobId: string; fallback: string }) {
   return <p data-helpr-paid="" className="text-ds-14 font-semibold text-foreground">{words}</p>;
 }
 
+/** JOB-286: the one button that starts payout setup (or, while setup is not offered, the paused notice). */
+function HelprBankSetup() {
+  const { t } = useLanguage();
+  const setupPaused = usePayoutSetupPaused();
+  const { start, loading } = useStartPayoutSetup("job_page");
+  if (setupPaused) return <PayoutSetupPausedNotice compact />;
+  return (
+    <div data-helpr-payout-setup="" className="pt-1">
+      <JobStepPrimaryButton
+        icon={loading ? Loader2 : BadgeDollarSign}
+        iconClassName={loading ? "animate-spin" : undefined}
+        label={t("jw.payout.setUpBtn")}
+        onClick={() => void start()}
+        disabled={loading}
+      />
+    </div>
+  );
+}
+
 /**
  * Under the header: a crew share and the one-time setup fee; and for the hired Helpr of a finished, approved job, that
  * it is paid and when the pay goes out (JA-22, Jobs audit 11-01: the poster's page said it, the Helpr's did not).
  * A job that pays them nothing says why (JA-24) and nothing else; a held one never says it is paid.
  */
 export function HelprMoneyNotes({ job, hired, noShow = false }: { job: JobPageRow; hired: boolean; noShow?: boolean }) {
-  const { lines, noPay, disputed } = useHelprMoney(job, noShow);
+  const { net, lines, noPay, disputed } = useHelprMoney(job, noShow);
+  const { t } = useLanguage();
+  const { profile } = useCurrentUser();
   if (noPay) {
     return (
       <div data-helpr-money-notes="" className="space-y-1.5">
@@ -304,7 +332,11 @@ export function HelprMoneyNotes({ job, hired, noShow = false }: { job: JobPageRo
   }
   const approved = hired && !disputed && RELEASED.has(job.payment_status ?? "");
   const at = approved && job.payout_scheduled_at && new Date(job.payout_scheduled_at).getTime() > Date.now() ? job.payout_scheduled_at : null;
+  // JOB-286 (audit 12-03): approved, but no payout account is ready, so nothing goes out on the scheduled day. Say what
+  // to do (the Money page's and the Working card's rule), with the one button that starts payout setup.
+  const waitsOnBank = approved && job.payment_status === "payout_pending" && !!profile && !payoutAccountReady(profile);
   const paid = !approved ? null
+    : waitsOnBank ? t("jw.payout.addBank", { amount: `$${formatPriceFloor(net)}` })
     : job.payment_status === "released" ? "Approved and paid out to you."
     : at ? `Approved. Your pay goes out ${payoutDay(at)}.` : "Approved. Your pay goes out with the next payout.";
   if (!paid && lines.length === 0) return null;
@@ -312,6 +344,7 @@ export function HelprMoneyNotes({ job, hired, noShow = false }: { job: JobPageRo
     <div data-helpr-money-notes="" className="space-y-1.5">
       {paid && job.payment_status === "released" ? <PaidOutLine jobId={job.id} fallback={paid} />
         : paid && <p data-helpr-paid="" className="text-ds-14 font-semibold text-foreground">{paid}</p>}
+      {waitsOnBank && <HelprBankSetup />}
       {lines.length > 0 && <p className="text-ds-13 text-muted-foreground">{lines.join(" ")}</p>}
     </div>
   );

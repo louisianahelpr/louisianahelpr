@@ -114,7 +114,10 @@ describe("Declutter overlays: Back closes the overlay, the page stays (C2)", () 
     const startLen = window.history.length;
     fireEvent.click(screen.getByRole("button", { name: "Open photo 1 of 2 full screen" }));
     const viewer = await screen.findByRole("dialog", { name: "Photo viewer" });
-    expect(marked()).toBe(true);
+    // The viewer is React.lazy, so this first open commits when its chunk resolves, outside act: the dialog can be in
+    // the DOM a task before useCloseOnBack's passive effect pushes the entry (CI shard 7 caught it between the two).
+    // Same assertion, waited for; the second open below is already loaded and checks it synchronously.
+    await waitFor(() => expect(marked()).toBe(true));
     expect(window.history.length).toBe(startLen + 1);
     await back();
     if (viewer.isConnected) await waitForElementToBeRemoved(viewer);

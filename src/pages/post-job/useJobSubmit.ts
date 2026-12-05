@@ -32,6 +32,7 @@ import {
   formatDollarsWhole,
 } from "@/lib/moneyLimits";
 import { openExternalUrl } from "@/lib/openExternalUrl";
+import { usePageRestored } from "@/hooks/usePageRestored";
 import { requestEscrowCheckout } from "@/lib/escrowCheckout";
 import { buildFeeQuote } from "@/lib/jobCheckout";
 import { removeJobPhotos } from "@/lib/storageCleanup";
@@ -378,6 +379,8 @@ export interface UseJobSubmitParams {
   uploadAndAttachScopeVideo: (jobId: string) => Promise<void>;
   /** jobs_poster_fee is on for this poster (owner 2026-10-18); absent = off. */
   posterFeeOn?: boolean;
+  /** JOB-096 follow-up: the checkout sheet closed on a job that is paid; show its payment-success page. */
+  goToPaidJob?: (jobId: string) => void;
 }
 
 export function useJobSubmit(params: UseJobSubmitParams) {
@@ -528,6 +531,37 @@ export function useJobSubmit(params: UseJobSubmitParams) {
   };
 
   const submittingRef = useRef(false);
+  // JOB-096 (audit 12-03): "Taking you to secure checkout" stayed over Post a Job when the poster backed out of
+  // Stripe: in the app the sheet closes on this same mounted page (Done, or the cancel link's helpr:// bounce, which
+  // reuses the route), and on the web Back can restore the page from the back-forward cache with the overlay up.
+  // Either way the hand-off is over, so the form is usable again (Declutter's M2 fix, usePageRestored).
+  const backFromCheckout = () => {
+    setRedirecting(false);
+    setSaving(false);
+    submittingRef.current = false;
+    // JOB-096 review: the hand-off is over but its job is still this attempt's. Put it back, so the next press pays
+    // for THAT job (create-payment retires the old Checkout Session, and refuses a job that got paid meanwhile)
+    // instead of posting job #2 behind a second card checkout.
+    if (handedOffRef.current) attemptRef.current = handedOffRef.current;
+  };
+  usePageRestored(backFromCheckout);
+  /** Sends the poster to a paid job's payment-success page (the in-app route create-payment's gift answer opens too). */
+  const goToPaidJob = (jobId: string) => {
+    if (params.goToPaidJob) params.goToPaidJob(jobId);
+    else window.location.assign(`/payment-success?job_id=${encodeURIComponent(jobId)}`);
+  };
+  // The app's checkout sheet closed (JOB-096): a fresh tick of the box before paying again, as after a failed hand-off.
+  // openExternalUrl's onReturn is a refetch, not "cancelled": a poster who paid and tapped Done before the helpr://
+  // bounce came back here with the job looking unpaid. So the job this sheet was paying for is read, and a paid (or
+  // held) one goes to its payment-success page instead. Read unpaid (the webhook may still be on its way), the attempt
+  // stays put and the press-time read below catches it.
+  const onCheckoutSheetClosed = (jobId: string) => {
+    backFromCheckout();
+    setConfirmed(false);
+    void jobIsFunded(jobId).then((funded) => {
+      if (funded === true) goToPaidJob(jobId);
+    });
+  };
   /**
    * Q267 — ONE post attempt, however many times the poster presses.
    *
@@ -542,6 +576,8 @@ export function useJobSubmit(params: UseJobSubmitParams) {
    * landed, is cleaned up rather than left behind.
    */
   const attemptRef = useRef<{ key: string; sig: string; jobId: string | null } | null>(null);
+  /** JOB-096 review: the attempt last handed to checkout, put back in attemptRef when the poster comes back from it. */
+  const handedOffRef = useRef<{ key: string; sig: string; jobId: string | null } | null>(null);
   const COOLDOWN_KEY = "helpr_last_job_submit";
   const COOLDOWN_MS = 30_000; // 30 second cooldown
 
@@ -678,6 +714,17 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     // posted: editing them between attempts is an edit.
     const sig = JSON.stringify({ ...sigFields, accessNotes });
     const prior = attemptRef.current;
+    // JOB-096 review: back from a checkout. Its job may have been paid since the sheet closed (the webhook can land
+    // after the poster taps Done): read it again now, and a paid one goes to its payment-success page, never to a
+    // second checkout or a second job.
+    if (prior?.jobId && prior === handedOffRef.current && (await jobIsFunded(prior.jobId)) === true) {
+      attemptRef.current = null;
+      handedOffRef.current = null;
+      setSaving(false);
+      submittingRef.current = false;
+      goToPaidJob(prior.jobId);
+      return;
+    }
     if (prior && prior.sig !== sig) {
       // Edited since an attempt whose outcome we never heard. If that attempt's
       // job exists, it holds the OLD details: remove it (best-effort; a job
@@ -686,6 +733,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
       const staleId = prior.jobId ?? (await findJobByKey(user.id, prior.key));
       if (staleId) await cleanupOrphanJob(staleId);
       attemptRef.current = null;
+      handedOffRef.current = null;
     }
     if (!attemptRef.current) {
       // F25 (audit 2026-10-28, lead decision): a poster who backed out of checkout and picked the
@@ -731,6 +779,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
             const undo = await haulAwayLibOrNull();
             if (undo) notBack = await undo.undoHaulAwayForJob(haulAwayItemIds, attempt.jobId);
             attemptRef.current = null;
+            handedOffRef.current = null;
             safeStorage.removeItem(COOLDOWN_KEY);
           }
           hapticError();
@@ -915,6 +964,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
         const haul = await haulAwayLibOrNull();
         const notBack = haul ? await haul.undoHaulAwayForJob(haulAwayItemIds, jobData.id) : 0;
         attemptRef.current = null;
+        handedOffRef.current = null;
         safeStorage.removeItem(COOLDOWN_KEY);
         hapticError();
         toast.error(`Couldn't book the haul-away: ${haul ? haul.haulAwayErrorMessage(linkErr) : CONNECTION_TROUBLE_COPY}${stillOffSaleMessage(notBack)}`);
@@ -939,6 +989,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
       // and stop before payment, like a refused haul-away link.
       await cleanupOrphanJob(jobData.id);
       attemptRef.current = null;
+      handedOffRef.current = null;
       safeStorage.removeItem(COOLDOWN_KEY);
       hapticError();
       // "may": a stop also follows a re-check that could not be read.
@@ -1098,6 +1149,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
           } catch { /* best-effort — coords are non-critical */ }
           setRedirecting(true);
           attemptRef.current = null;
+          handedOffRef.current = null;
           // In-app route (the page create-payment's gift-settled answer opens).
           window.location.assign(`/payment-success?job_id=${encodeURIComponent(jobId)}`);
           return;
@@ -1110,6 +1162,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
           // so a retry pays for it and never posts a second one.
           if (await cleanupOrphanJob(jobId)) {
             attemptRef.current = null;
+            handedOffRef.current = null;
             // A haul-away took its items off sale for this job: put them back.
             if (haulAwayItemIds && haulAwayItemIds.length > 0) notBack = (await (await haulAwayLibOrNull())?.undoHaulAwayForJob(haulAwayItemIds, jobId)) ?? 0;
           }
@@ -1181,14 +1234,25 @@ export function useJobSubmit(params: UseJobSubmitParams) {
       // Show the blocking overlay before the redirect so the user can't
       // re-tap submit during the navigation delay on slow networks.
       setRedirecting(true);
-      await openExternalUrl(paymentUrl);
-      // Handed off: the next press is a new post, not a retry of this one.
-      // Cleared only AFTER the redirect opened: if openExternalUrl throws, the
-      // catch below keeps this attempt, so the retry pays for the same job
-      // rather than posting a second one.
-      attemptRef.current = null;
+      // Kept aside before the sheet opens, so a sheet that closes at once still has it to put back.
+      handedOffRef.current = attemptRef.current;
+      let sheetClosed = false;
+      await openExternalUrl(paymentUrl, () => {
+        sheetClosed = true;
+        onCheckoutSheetClosed(jobId);
+      });
+      // Handed off. Cleared only AFTER the redirect opened: if openExternalUrl
+      // throws, the catch below keeps this attempt, so the retry pays for the
+      // same job rather than posting a second one. It is kept aside, not
+      // dropped (JOB-096 review): coming back from checkout (the app's sheet
+      // closing, or the web's back-forward cache) puts it back, so the next
+      // press pays for this same job. A sheet that already closed has put it
+      // back already.
+      if (!sheetClosed) attemptRef.current = null;
     } catch (err) {
       report(err, { tags: { source: "PostJob.paymentInvoke" }, context: { job_id: jobId } });
+      // Never handed off: attemptRef still names this attempt, and there is no checkout to come back from.
+      handedOffRef.current = null;
       // A throw is not a server refusal, so whether a Checkout Session now
       // exists is unknown — same as the on-the-wire case above (Q267). The job
       // is kept for the retry rather than deleted and posted again; if the

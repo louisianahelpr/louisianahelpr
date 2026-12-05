@@ -610,10 +610,14 @@ serve(async (req) => {
     failed += 1
     result.web = { error: 'push_subscriptions_read_failed' }
   } else if (webSubs.length > 0 && vapid) {
+    // FTU-0571 (audit 12-03): a browser replaces a notification that shares its tag, so the old per-type tag
+    // (thread_id = NEW.type) kept only the last applicant or message. The link names the thread or job, so each
+    // conversation or job keeps its own. APNs still groups by thread-id = type.
+    const webTag = payload.link ?? crypto.randomUUID()
     const webResults = await mapWithConcurrency(webSubs, SEND_CONCURRENCY, async (sub) => {
       const r = await sendWebPush(
         sub,
-        { title: devicePayload.title, message: devicePayload.body, link: payload.link ?? null, tag: payload.thread_id ?? null },
+        { title: devicePayload.title, message: devicePayload.body, link: payload.link ?? null, tag: webTag },
         vapid,
       )
       if (!r.ok) {

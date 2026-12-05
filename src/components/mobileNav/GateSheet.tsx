@@ -1,4 +1,5 @@
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { signupUrlFor } from "@/lib/jobIntent";
 import {
   Sheet,
   SheetContent,
@@ -13,11 +14,15 @@ interface GateSheetProps {
 
 /**
  * Guest "tease & convert" sheet — opens when a signed-out user taps a
- * locked tab or the Post FAB. Extracted verbatim from MobileNav; copy,
- * classNames, and navigation targets are unchanged.
+ * locked tab or the Post FAB. Extracted from MobileNav.
+ *
+ * FTU-0163: both buttons carry the page the guest is on, so signing up or
+ * logging in brings them back to it instead of dropping them on Home.
  */
 export const GateSheet = ({ open, onOpenChange }: GateSheetProps) => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const here = location.pathname + location.search;
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       {/* Hug the content: the sheet has no fixed height, so it already sizes
@@ -40,7 +45,7 @@ export const GateSheet = ({ open, onOpenChange }: GateSheetProps) => {
             className="w-full"
             onClick={() => {
               onOpenChange(false);
-              navigate("/signup");
+              navigate(signupUrlFor(here));
             }}
           >
             Create free account
@@ -51,7 +56,7 @@ export const GateSheet = ({ open, onOpenChange }: GateSheetProps) => {
             className="w-full"
             onClick={() => {
               onOpenChange(false);
-              navigate("/login");
+              navigate(`/login?redirect=${encodeURIComponent(here)}`);
             }}
           >
             I already have an account

@@ -74,7 +74,7 @@ export const UnsettledSettlements = () => {
   // top of the screen with an empty alarm.
   if (!isError && rows.length === 0) {
     return (
-      <AdminCard title="Unsettled Settlements">
+      <AdminCard title="Unsettled settlements">
         <EmptyState
           surfaceStyle={NESTED_EMPTY_SURFACE}
           variant="inline"
@@ -90,7 +90,7 @@ export const UnsettledSettlements = () => {
 
   return (
     <AdminCard
-      title="Unsettled Settlements"
+      title="Unsettled settlements"
       subtitle="A decision was recorded and both parties were told — but the escrow has not moved. Retry each one from the Disputes queue, or close it there if the job has no payment on file."
       action={
         rows.length > 0 ? (

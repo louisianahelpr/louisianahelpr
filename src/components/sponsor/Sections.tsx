@@ -9,7 +9,9 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { Link } from "react-router-dom";
 import { sponsorPage as C } from "@/content/sponsorPage";
 import { countdown } from "@/lib/sponsor/dates";
+import { giveawaysOver } from "../../../supabase/functions/_shared/sponsorSignup";
 import { filledUrl, hasPlaceholder, placeholderRuns, statNumber } from "@/lib/sponsor/placeholders";
+import { prizeWithoutBrand, withAlcoholNote } from "@/lib/sponsor/prizeText";
 import type { SponsorPublicState, SponsorStatKey } from "@/lib/sponsor/types";
 import { prefersReducedMotion } from "./confetti";
 import { FleurDeLis, Icon, Sparkle, StarRule } from "./Decor";
@@ -116,12 +118,17 @@ export function Hero({ greetingBrand }: { greetingBrand: string | null }) {
         </h1>
         <p className="lh25-eyebrow">{C.hero.eyebrow}</p>
         <p className="lh25-subhead">{C.hero.subhead}</p>
+        {/* FTU-1099 (audit 12-3): a real number from the lineup, not a claim with nothing behind it. */}
+        <p className="lh25-partner-count" data-testid="sponsor-partner-count">{C.hero.partnerCount.replace("{n}", String(publicPartners().length))}</p>
         <div className="lh25-hero-ctas">
           <Button type="button" variant="ghost" className="lh25-btn lh25-btn-primary" onClick={() => scrollToId("claim")}>{C.hero.primaryCta}</Button>
           <Button type="button" variant="ghost" className="lh25-btn lh25-btn-outline" onClick={() => scrollToId("how")}>{C.hero.secondaryCta}</Button>
         </div>
+        {/* V-583 (audit 12-3): the cost, right under the buttons. */}
+        <p className="lh25-free" data-testid="sponsor-free">{C.hero.free}</p>
         <Countdown />
-        <p className="lh25-deadline">{C.hero.deadline}</p>
+        {/* FTU-1093 (audit 12-3): no "late sponsors welcome" once every December day is done. */}
+        {giveawaysOver(Date.now()) ? null : <p className="lh25-deadline">{C.hero.deadline}</p>}
       </div>
     </header>
   );
@@ -145,7 +152,7 @@ export function EntrantHero({ enterUrl }: { enterUrl: string }) {
           <StarRule className="lh25-h1-rule" />
           <HeadlineMain text={C.hero.headline} />
         </h1>
-        <p className="lh25-eyebrow">{C.hero.eyebrow}</p>
+        <p className="lh25-eyebrow">{E.eyebrow}</p>
         <p className="lh25-subhead">{E.subhead}</p>
         <p className="lh25-rules-note" data-testid="enter-on-facebook">{E.enterOnFacebook}</p>
         <div className="lh25-hero-ctas">
@@ -188,7 +195,8 @@ export function About() {
   return (
     <section className="lh25-section" aria-labelledby="lh25-about">
       <SectionTitle><span id="lh25-about">{C.about.title}</span></SectionTitle>
-      <p className="lh25-lede">{C.about.body}</p>
+      {/* FTU-1478 (audit 12-3): the group is named only once its link is real. */}
+      <p className="lh25-lede">{group ? C.about.bodyWithGroup : C.about.body}</p>
       <div className="lh25-grid3">
         {C.about.features.map((f) => {
           const inner = (
@@ -267,7 +275,11 @@ export function HowItWorks() {
 
 export function BrandGets() {
   const preview = useContext(PlaceholderPreview);
-  const items = C.brandGets.items.filter((i) => preview || (!hasPlaceholder(i.title) && !hasPlaceholder(i.body)));
+  // FTU-1478 (audit 12-3): "our group" is promised only once the group's link is real.
+  const group = filledUrl(C.links.facebookGroup);
+  const items = C.brandGets.items
+    .map((i) => ({ ...i, body: group && "bodyWithGroup" in i ? i.bodyWithGroup : i.body }))
+    .filter((i) => preview || (!hasPlaceholder(i.title) && !hasPlaceholder(i.body)));
   return (
     <section className="lh25-section lh25-gingham-bg" aria-labelledby="lh25-gets">
       <SectionTitle><span id="lh25-gets">{C.brandGets.title}</span></SectionTitle>
@@ -394,36 +406,9 @@ export function lineupCount(day: number): number {
   return new Set(partners.map((p) => p.brand)).size;
 }
 
-/**
- * Design audit r2 #19 (presentation only; the lineup data is the owner's, src/content/sponsorPage.ts): a prize that
- * starts with its brand's name ("GentleStyle Brush" under GentleStyle) drops the repeated brand, and a prize that is
- * only the brand's name is not shown twice.
- */
-export function prizeWithoutBrand(brand: string, prize: string): string {
-  const b = brand.trim();
-  const p = prize.trim();
-  if (p.toLowerCase() === b.toLowerCase()) return "";
-  if (p.toLowerCase().startsWith(`${b.toLowerCase()} `)) {
-    const rest = p.slice(b.length).replace(/^[\s:–—-]+/, "");
-    return rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : "";
-  }
-  return p;
-}
-
-/**
- * Holiday audit D H1 (11-20, salvaged 11-23): a prize with alcohol in it says so where it is listed. Louisiana law
- * (La. R.S. 14:93.12, 26:90) forbids giving alcohol to anyone under 21; owner 2026-11-17: an alcohol prize goes to a
- * winner 21+ with ID at pickup, and the Facebook captions say the same. The rules themselves live only on Facebook
- * (owner 2026-11-21), so this note on the prize line is the site's one mention. Derived from the prize text (the
- * tracker carries no alcohol flag), added here, not in lineup.days, so the lineup stays exactly the owner's tracker
- * (check-25days-lineup.mjs). A flavour or accessory ("bourbon honey", "wine tumbler", "rum cake") is not alcohol.
- */
-const ALCOHOL_WORDS =
-  /\b(cocktails?|wines?|beers?|bourbon|whiske?y|vodka|rum|tequila|gin|liquor|liqueur|champagne|prosecco|mimosas?|margaritas?|sangria|moonshine|sake|lager|ipa|hard seltzer|hard cider|alcohol(ic)?)\b(?!\s+(honey|vanilla|sauce|glaze|cakes?|balls|pecans?|pralines?|fudge|candles?|scent|soap|salt|sugar|syrup|glass(es)?|tumblers?|opener|rack|tote|bag|stopper|charms?|napkins?|dress|ring|shaker|cups?|koozies?|flavou?red))/i;
-const ALCOHOL_NOTE = "(alcohol 21+ with ID)";
-export function withAlcoholNote(prize: string): string {
-  return ALCOHOL_WORDS.test(prize) && !/\b21\+/.test(prize) ? `${prize} ${ALCOHOL_NOTE}` : prize;
-}
+// prizeWithoutBrand and withAlcoholNote live in src/lib/sponsor/prizeText.ts (pure text, moved out of this god
+// component 12-03); re-exported here for the lineup's existing readers.
+export { prizeWithoutBrand, withAlcoholNote };
 
 export type PublicPartner = { brand: string; prizes: string[]; page: string | null };
 
@@ -448,21 +433,28 @@ export function publicPartners(days: typeof C.lineup.days = C.lineup.days): Publ
     .sort((a, b) => a.brand.localeCompare(b.brand, "en", { sensitivity: "base" }));
 }
 
-/** On a phone this many partners show before the "Show all" button. */
+/** This many partners show before the "Show all" button (V-572, V-582: on every screen, not just a phone). */
 const PHONE_FIRST = 12;
 
 /**
  * The lineup (owner 2026-11-19): an undated A-Z grid of the partners and their prizes, each name linking to the
- * business's Facebook Page when we know it. On a phone (under 640px) only the first 12 show until "Show all" is
- * tapped; wider screens show every card and no button (CSS only: sponsor.css .lh25-lineup-later / .lh25-lineup-more-row).
+ * business's Facebook Page when we know it. Only the first 12 show until "Show all" is tapped, at every width
+ * (V-572, V-582, audit 12-3: desktop was a 6,000px wall; sponsor.css .lh25-lineup-later). A linked name carries a
+ * small ↗ (V-571, V-585) drawn by CSS, so every card has the same name style and spacing.
  */
-export function Lineup() {
+export function Lineup({ shopLink = false }: { shopLink?: boolean } = {}) {
   const partners = publicPartners();
   const [all, setAll] = useState(false);
   return (
     <section className="lh25-section" id="lineup" aria-labelledby="lh25-lineup">
-      <SectionTitle><span id="lh25-lineup">{C.lineup.title}</span></SectionTitle>
+      <SectionTitle><span id="lh25-lineup">{C.lineup.title.replace("{n}", String(partners.length))}</span></SectionTitle>
       <p className="lh25-lede lh25-center">{C.lineup.intro}</p>
+      {/* FTU-1091 (audit 12-3): /25days links the sponsors' gift guide. */}
+      {shopLink ? (
+        <p className="lh25-center lh25-shop-guide">
+          <Link className="lh25-btn lh25-btn-outline" to={C.links.sponsorsGuide} data-testid="lineup-shop-guide">{C.lineup.shopGuide}</Link>
+        </p>
+      ) : null}
       <ul className="lh25-lineup">
         {partners.map((p, i) => (
           <li key={p.brand} className={`lh25-lineup-day${all || i < PHONE_FIRST ? "" : " lh25-lineup-later"}`} data-testid="lineup-partner">
@@ -583,6 +575,8 @@ export function Footer() {
         <a href={C.links.facebookPage} target="_blank" rel="noopener noreferrer">{C.footer.pageLink}</a>
         {group ? <a href={group} target="_blank" rel="noopener noreferrer">{C.footer.groupLink}</a> : show ? <mark className="lh25-ph">{C.footer.groupLink} {C.links.facebookGroup}</mark> : null}
         <Link to={C.links.privacy}>{C.footer.privacyLink}</Link>
+        {/* FTU-1091 (audit 12-3): the guides are public again, so the footer links them. */}
+        <Link to={C.links.giftGuides}>{C.footer.giftGuidesLink}</Link>
       </p>
     </footer>
   );

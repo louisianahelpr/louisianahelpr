@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { goSignedInOr } from "./goSignedInOr";
-import { heroSearchTargets } from "./heroSearch";
+import { SEARCH_PARAM, heroSearchTargets } from "./heroSearch";
 import { useHeroWords } from "./useHeroWords";
 import { removeLandingShellOncePainted } from "./landingShell";
 
@@ -42,6 +42,11 @@ const HeroSection = () => {
   // Search: the words open /search (jobs and Declutter together) for a guest or a member (heroSearch.ts).
   const search = (e: React.FormEvent) => {
     e.preventDefault();
+    // FTU-0058: an empty box opened the jobs only, though it says jobs and Declutter. Nothing typed: stay and focus it.
+    if (!query.trim()) {
+      document.getElementById(inputId)?.focus();
+      return;
+    }
     const t = heroSearchTargets(query);
     void goSignedInOr(navigate, t.signedIn, t.signedOut);
   };
@@ -73,8 +78,12 @@ const HeroSection = () => {
               {es ? es.subhead : "Hire help, find work, or buy and sell. One account, real neighbors."}
             </p>
 
+            {/* FTU-0042: action/method/name let the HTML-drawn copy of this form (index.html #lh-landing-shell) search
+                before the app loads: a plain submit opens /search?q=. React's onSubmit still prevents it. */}
             <form
               onSubmit={search}
+              action="/search"
+              method="get"
               role="search"
               aria-label="Search Helpr"
               className="landing-search mt-8 lg:mt-10 w-full max-w-xl lg:max-w-[640px] text-left flex items-center gap-1.5 p-1.5"
@@ -87,6 +96,7 @@ const HeroSection = () => {
                 <Search className="hidden sm:block w-[18px] h-[18px] lg:w-5 lg:h-5 shrink-0" aria-hidden style={{ color: "var(--lp-muted)" }} />
                 <input
                   id={inputId}
+                  name={SEARCH_PARAM}
                   type="search"
                   enterKeyHint="search"
                   autoComplete="off"

@@ -70,6 +70,11 @@ export const ADMIN_RPC_ERROR_COPY = {
     order_not_open: "This order is already closed. Refresh the list.",
     problem_open: "A problem is open on this order.",
     refunded_in_stripe: "This order was refunded in Stripe. Decide its held refund or payout in Payouts held for review.",
+    // SHO-251 (20261203155644): paying the shop on a Helpr delivery also settles the Helpr's task.
+    delivery_not_done: "The Helpr hasn't picked this order up yet, so it can't be paid this way. Refresh the list.",
+    invalid_status: "The Helpr's delivery changed just now. Refresh the list.",
+    delivery_made: "The Helpr already picked this order up, so the delivery price doesn't come back. Refresh the list.",
+    no_delivery_fee: "This order has no charged delivery price to give back. Refresh the list.",
   },
   // Shops H2 (20261105182210): the reports queue's read of reported shops and items, and taking a reported item down.
   shops_admin_reported: {
@@ -85,6 +90,16 @@ export const ADMIN_RPC_ERROR_COPY = {
     item_not_found: "This item is already down. Refresh the reports list.",
     own_item: "Another admin must act on your own item.",
     report_not_for_item: "That report is about something else. Refresh the reports list.",
+  },
+  // Social pages (20261203192627): the reports queue takes one or all of a shop's links off, with a reason.
+  shops_admin_clear_links: {
+    account_restricted: "Your account is restricted, so this can't be done right now.",
+    feature_disabled: "Shops isn't on for your account, so shop links can't be removed.",
+    not_admin: "Only an admin can do that.",
+    invalid_link_kind: "Choose which link to remove.",
+    link_reason_required: "Say why the link came off, so the owner knows what to fix.",
+    shop_not_found: "This shop is gone. Refresh the reports list.",
+    own_shop: "Another admin must act on your own shop.",
   },
   shops_admin_set_hidden: {
     account_restricted: "Your account is restricted, so this can't be done right now.",
@@ -138,7 +153,7 @@ export const ADMIN_RPC_ERROR_COPY = {
     invalid_side: "Pick the buyer or the shop.",
     member_gone: "That member's account is gone, so there is nobody to give a strike to.",
     order_not_found: "This order isn't available any more. Refresh the list.",
-    strike_exists: "That side already has an admin strike for this order.",
+    strike_exists: "That side already has a strike for this order.",
   },
   admin_deny_payout_hold: {
     admin_only: "Only admins can deny a payout.",
@@ -345,6 +360,8 @@ export const ADMIN_RPC_ERROR_COPY = {
   },
   // The admin problem card's one read (A2-13): DeclutterProblemsCard via src/lib/declutter/handover.ts.
   declutter_admin_open_problems: { not_admin: DC.not_admin },
+  // DEC-160 (fix queue 12-03 Q1-06 review): Admin > Declutter "Waiting orders" (DeclutterWaitingOrdersCard via src/lib/declutter/adminProblemCase.ts).
+  declutter_admin_waiting_orders: { not_admin: DC.not_admin },
   // AL-6 (owner 2026-10-28): the problem card's chat and questions (DeclutterProblemTalk via src/lib/declutter/adminProblemCase.ts).
   declutter_admin_problem_talk: { not_admin: DC.not_admin, problem_not_found: DC.problem_not_found },
   // AL-4 (owner 2026-10-28): the problem card's order steps and Helpr photos (DeclutterProblemCase).

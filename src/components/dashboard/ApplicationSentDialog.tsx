@@ -62,7 +62,7 @@ export function ApplicationSentDialog({
       steps={[
         { key: "applied", label: "You applied", detail: "Today", state: "done" },
         { key: "pick", label: `${who} picks a Helpr`, detail: "We'll let you know if you're picked", state: "now" },
-        { key: "picked", label: name ? `If ${name} picks you` : "If you're picked", detail: "You get the address and can message about the job", state: "later" },
+        { key: "picked", label: name ? `If ${name} picks you` : "If you're picked", detail: "You can message them, and you get the street address once you accept", state: "later" },
         {
           key: "do",
           label: doLabel(sent),

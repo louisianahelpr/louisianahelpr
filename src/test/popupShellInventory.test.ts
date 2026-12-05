@@ -364,6 +364,9 @@ describe("one footer convention", () => {
     // Audit 1122 #137: the Declutter order chat is a chat, not a form: the message box and its Send stay pinned at the
     // bottom (on screen at 375), like Messages' own thread.
     "src/components/declutter/DeclutterOrderTalk.tsx": "an order chat: the pinned message box with its Send is the action row; the sheet's X is the exit",
+    // FTU-0821 review (fix queue 12-03): the handover chat is now built like the order chat: its pinned message box and
+    // Send replace the old footer row.
+    "src/components/declutter/DeclutterHandoverTalk.tsx": "the handover chat: the pinned message box with its Send is the action row; the sheet's X is the exit",
     "src/components/declutter/DeclutterFreeClaim.tsx": "How free items work: words only, nothing to act on; the sheet's X is the exit (FreeAskSheet, the ask itself, has its footer)",
     "src/pages/jobs/jobPage/JobPageActionRow.tsx": "More options: a menu, each row acts and closes; the sheet's X is the exit",
     // Phase W (11-27): Stripe Embedded Checkout. Stripe's own Pay button inside its iframe is the action row (a footer of

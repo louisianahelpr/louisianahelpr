@@ -688,6 +688,27 @@ const giftGuidesEnglish = {
       ],
     },
   ] satisfies GiftSection[],
+  /**
+   * Fix queue 1203 Q4-13 (FTU-1018, FTU-1019, FTU-1502): where a list is kept, with a way to sign up or sign in that
+   * comes back to the same page. "Sign in" everywhere (never "Log in" here).
+   */
+  keep: {
+    deviceSaved: "Saved on this device.",
+    account: "Create a free account",
+    or: "or",
+    signIn: "sign in",
+    allDevices: "to keep it on all your devices.",
+    /** Signed out, under a shared link: the link is a copy of the list as it is now (deleted after 90 days). */
+    shareSnapshot: "This link shows your list as it is now and works for 90 days. Added more gifts? Share again for a new link.",
+    oneLink: "to keep one link that updates.",
+  },
+  /** FTU-0911: the phone menu's chunk did not load; the next tap tries again. */
+  menuFailed: "The menu didn't load. Check your connection and tap the menu again.",
+  /** FTU-0911: the Kids themed covers did not load; this opens the menu, which lists every theme guide. */
+  themeRowFailed: "See the themed kids guides",
+  /** FTU-1500: on My Wish List, when gifts are saved for other people too. */
+  alsoSaved: (names: string) => `You also saved gifts for ${names}.`,
+  alsoSavedLink: "See all my lists",
 };
 
 /** The words in English: the type the Spanish twin (giftGuidesEs.ts) mirrors. */

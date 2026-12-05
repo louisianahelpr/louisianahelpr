@@ -261,10 +261,10 @@ export const NOINDEX_PAGE_META = {
     robots: NOINDEX_ROBOTS,
   },
   "/signup": {
-    title: "Sign up — Helpr",
+    title: "Create account — Helpr",
     description: "Create your free Helpr account in under a minute.",
     canonical: `${SITE_ORIGIN}/signup`,
-    ogTitle: "Sign up — Helpr",
+    ogTitle: "Create account — Helpr",
     ogDescription: "Join Helpr in under a minute and start posting jobs or earning as a Helpr across Louisiana.",
     robots: NOINDEX_ROBOTS,
   },
@@ -331,6 +331,17 @@ export const NOINDEX_PAGE_META = {
     ogTitle: "You're invited: 25 Days of Louisiana Giveaways",
     ogDescription:
       "Join the giveaways this December and get your brand in front of Louisiana families shopping for the holidays. No fees, no contracts.",
+    robots: NOINDEX_ROBOTS,
+  },
+  // FTU-0903: Homes is closed behind the hidden 'rentals' switch; a signed-out visitor on an old or shared /rentals link
+  // sees Coming soon, so the page stays out of the sitemap and serves noindex with its own head. The title is the one
+  // the section screen sets ("Homes — Helpr", SectionScreen).
+  "/rentals": {
+    title: "Homes — Helpr",
+    description: "Homes on Louisiana Helpr is coming soon. Until then, hire help in Jobs or buy and sell in Declutter.",
+    canonical: `${SITE_ORIGIN}/rentals`,
+    ogTitle: "Homes on Louisiana Helpr",
+    ogDescription: "Homes on Louisiana Helpr is coming soon.",
     robots: NOINDEX_ROBOTS,
   },
 };

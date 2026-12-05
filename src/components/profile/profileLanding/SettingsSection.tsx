@@ -26,7 +26,8 @@ export function SettingsGroup({
           groups always HAD titles in the data; they were just never
           painted, so four look-alike cards ran together. Quiet gray
           sans, same recipe the filter sheet settled on. */}
-      <p className="px-1 pb-1.5 text-ds-10 font-semibold text-muted-foreground uppercase tracking-widest">
+      {/* V-148: on desktop the eyebrow, row titles and lines step up (12 / 16 / 14px, line text darker) for older readers. */}
+      <p className="px-1 pb-1.5 text-ds-10 lg:text-ds-12 font-semibold text-muted-foreground uppercase tracking-widest">
         {group.title}
       </p>
       <div className="rounded-ds-lg liquid-glass overflow-hidden">
@@ -37,7 +38,7 @@ export function SettingsGroup({
             onClick={onSelect ? () => onSelect(item) : undefined}
             disabled={!onSelect}
             tabIndex={onSelect ? undefined : -1}
-            className="glass-press group/row justify-between gap-4 pl-4 pr-3.5 py-3 transition-colors relative"
+            className="glass-press group/row justify-between gap-4 pl-4 pr-3.5 py-3 lg:py-4 transition-colors relative"
           >
             {idx > 0 && (
               <span
@@ -58,7 +59,7 @@ export function SettingsGroup({
                 </div>
               </div>
               <div className="min-w-0">
-                <p className="text-ds-13 font-semibold text-foreground leading-tight flex flex-wrap items-center gap-x-2 gap-y-1">
+                <p className="text-ds-13 lg:text-ds-16 font-semibold text-foreground leading-tight flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span>{item.label}</span>
                   {(item.needsAction || item.incompleteLabel) && (() => {
                     const blocking = !!item.needsAction;
@@ -89,7 +90,7 @@ export function SettingsGroup({
                     );
                   })()}
                 </p>
-                <p className="text-ds-11 text-muted-foreground mt-0.5 line-clamp-2">{item.desc}</p>
+                <p className="text-ds-11 lg:text-ds-14 text-muted-foreground lg:text-foreground/75 mt-0.5 line-clamp-2">{item.desc}</p>
               </div>
             </div>
             <span className="w-5 flex items-center justify-center shrink-0">

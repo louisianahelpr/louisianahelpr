@@ -828,8 +828,9 @@ async function settleCheckoutSession(
           if (recipientId) {
             await insertNotifications(supabase, {
               user_id: recipientId,
-              title: "You received a Helpr credit!",
-              message: `${donorName} sent you a ${exactDollars(amountCents)} credit to use toward any job. Tap to redeem it.`,
+              // FTU-1348 / FTU-0569: "gift card", the full brand name, no "!".
+              title: "You received a Louisiana Helpr gift card",
+              message: `${donorName} sent you a ${exactDollars(amountCents)} gift card to use on any job. Tap to claim it.`,
               type: "payment",
               // `&user=` names the SUBJECT, the donor (Q139): the Q137 seed
               // boundary reads it, so a seed donor never notifies a real
@@ -868,6 +869,9 @@ async function settleCheckoutSession(
               message: giftMessage,
               claimToken,
               expiresAt,
+              // FTU-1350: the card the sender picked shows in the email too.
+              occasion: giftOccasion,
+              designId: giftDesignId,
             });
             if (!emailed) logStep("WARNING: gift card email not sent", { recipientEmail, sessionId: session.id });
           }

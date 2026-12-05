@@ -31,7 +31,9 @@
 import { useId, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { SHOP_PAYOUT_MAX_TRIES } from "@/lib/shops/handover";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -39,6 +41,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { AdminCard, AdminViewShell } from "./AdminViewShell";
 import { withoutTestRows } from "./seedRows";
@@ -47,9 +50,23 @@ import { rpcErrorMessage } from "./adminRpcErrorCopy";
 import { usePayoutHolds } from "./adminPayoutBatches/usePayoutHolds";
 import { adminRecordHandRefund, adminRefundOrder, formatCents, type AdminRefundReason } from "@/lib/shops/orders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
-import { HelprPhoto } from "./settings/DeclutterProblemCase";
+import { taskPhotoUrl } from "@/lib/helprTasks/photoUrl";
 import { isShopProblemPhotoPath, readyPhotoUrl } from "@/lib/shops/handover";
 import ShopsPaperworkCard from "./ShopsPaperworkCard";
+import { ShopItemsReviewCard } from "./settings/ShopItemsReviewCard";
+import { useSinglePhotoViewer } from "@/components/useInAppPhotoViewer";
+import { HELD_FOR_REVIEW_ID } from "./adminPayoutBatches/heldReason";
+
+/** SHO-456: Payout batches' Held for review card, where held and stopped payouts and refunds are decided. */
+const HELD_FOR_REVIEW_LINK = `/admin?view=payouts#${HELD_FOR_REVIEW_ID}`;
+
+/**
+ * SHO-456: a payout a person has to act on: on hold, held for review, or failed 3 times or more. Anything else is
+ * pending or retrying on its own and pays on the next run.
+ */
+function payoutNeedsAdmin(p: Pick<PayoutRow, "status" | "attempts" | "on_hold">): boolean {
+  return p.on_hold || p.status === "held_for_review" || (p.status === "failed" && p.attempts >= 3);
+}
 
 interface Problem {
   order_id: string; seller_id: string | null; shop_name: string | null; ready_date: string; total_cents: number;
@@ -59,6 +76,18 @@ interface Problem {
    * or S018 (20261112090512) the buyer's own problem photo (shop-handover bucket, `<buyer>/shops/problem/<order>/<file>`).
    */
   problem_photo_path?: string | null;
+  /**
+   * SHO-442: the shop's own photo of the order left out or marked ready (shop-handover bucket), which shops_admin_queue
+   * has returned since 20261107035259. On a "Left out" order it is the shop's proof, so it sits beside the buyer's side.
+   */
+  ready_photo_path?: string | null;
+  /**
+   * SHO-442 (20261203170024): on a Helpr delivery (fulfillment 'helpr_delivers'), the Helpr task's pickup and drop-off
+   * photos (helpr-tasks bucket). NULL for every other order.
+   */
+  fulfillment?: string | null;
+  helpr_pickup_photo_path?: string | null;
+  helpr_dropoff_photo_path?: string | null;
 }
 interface RefundRow {
   refund_id: string; order_id: string; reason: string; refund_cents: number; status: string; attempts: number;
@@ -146,7 +175,7 @@ function parseDollarsToCents(text: string): number | null {
 const HAND_OUTCOME: Record<string, string> = {
   closed_refunded: "Recorded. The order is closed as refunded and the shop is not paid for it.",
   closed_partially_refunded: "Recorded. The order is closed as partly refunded; any shop payout is held for review.",
-  recorded_refund_held: "Recorded. The order's own refund is held (never sent on top): settle or release it in Payouts held for review.",
+  recorded_refund_held: "Recorded. The order's own refund is held (never sent on top): settle or release it in Payout batches > Held for review.",
   recorded_other_order: "That refund is already recorded on a different order. Nothing changed.",
   recorded_not_charged: "Recorded. The order was never recorded as charged, so it is held: check it.",
   recorded_row_already_settled: "Recorded. The app's own refund had already gone out: the buyer may have been refunded twice.",
@@ -202,7 +231,6 @@ function RecordHandRefund({ onDone }: { onDone: () => void }) {
 }
 
 const short = (id: string | null) => (id ? id.slice(0, 8) : "gone");
-const when = (iso: string) => new Date(iso).toLocaleString();
 
 export default function AdminShopsOrders() {
   const qc = useQueryClient();
@@ -245,6 +273,8 @@ export default function AdminShopsOrders() {
   }
   const q = queue.data;
   const needsReason = action?.kind === "refund";
+  const needsYou = q.payouts.filter(payoutNeedsAdmin);
+  const onTheirWay = q.payouts.filter((p) => !payoutNeedsAdmin(p));
   return (
     <AdminViewShell>
       {q.notDeployed && (
@@ -252,6 +282,11 @@ export default function AdminShopsOrders() {
           The Shops queue isn't on the server yet (it is still deploying). Check again in a few minutes.
         </p>
       )}
+      {/* SHO-459: one line saying what this screen is for, under its title. */}
+      <p className="text-sm text-muted-foreground" data-testid="admin-shops-intro">
+        Everything in Shops that waits on a person. Reports about shops, items and reviews are in Reports.
+      </p>
+
       <AdminCard title="Problems" subtitle="A buyer says they didn't get a paid order. The shop's payout waits for you.">
         {q.problems.length === 0 ? <p className="text-sm text-muted-foreground">No open problems.</p> : (
           <ul className="space-y-3">
@@ -259,15 +294,9 @@ export default function AdminShopsOrders() {
               <li key={p.order_id} className="space-y-1 rounded-xl border border-border p-3" data-testid="admin-shops-problem">
                 <p className="text-sm font-semibold">{p.shop_name ?? "A shop"} · {formatCents(p.total_cents)} · ready {p.ready_date}</p>
                 <p className="text-sm [overflow-wrap:anywhere]">"{p.problem_note}"</p>
-                {p.problem_photo_path && (
-                  <div data-testid="admin-shops-problem-photo">
-                    {isShopProblemPhotoPath(p.problem_photo_path)
-                      ? <BuyerProblemPhoto path={p.problem_photo_path} />
-                      : <HelprPhoto path={p.problem_photo_path} alt="The Helpr's photo with their answer" />}
-                  </div>
-                )}
+                <ProblemSides p={p} />
                 <p className="text-xs text-muted-foreground">
-                  Reported {when(p.problem_at)}. {p.handover_mode === "porch" ? "Left out" : "In person"}; {p.ready_at ? "the shop marked it ready" : "never marked ready"}.
+                  {p.handover_mode === "porch" ? "Left out" : "In person"}; {p.ready_at ? "the shop marked it ready" : "never marked ready"}.
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "pay", orderId: p.order_id })}>Pay the shop</Button>
@@ -281,7 +310,60 @@ export default function AdminShopsOrders() {
         )}
       </AdminCard>
 
-      <AdminCard title="Refunds not finished" subtitle="Written in the database; Stripe has not confirmed them yet. The money job retries every 10 minutes.">
+      {/* SHO-443 / SHO-459: items the photo or word check held, in the one Shops queue (spec L73), after Problems. */}
+      <ShopItemsReviewCard />
+
+      {/* Q1952: permits and Secretary of State numbers (the paperwork part of the one Shops queue, L73). */}
+      <ShopsPaperworkCard />
+
+      <AdminCard title="Payouts that need you" subtitle="On hold, held for review, or failed 3 times or more.">
+        {needsYou.length === 0 ? <p className="text-sm text-muted-foreground">Nothing needs you.</p> : (
+          <ul className="space-y-2">
+            {needsYou.map((p) => (
+              <li key={p.payout_id} className="flex flex-wrap items-center gap-2 text-sm" data-testid="admin-shops-payout">
+                <span>{p.shop_name ?? "A shop"} · {formatCents(p.amount_cents)} · {p.status} ({p.attempts} tries){p.on_hold ? ` · ON HOLD: ${p.hold_reason ?? ""}` : ""}</span>
+                {p.status === "failed" && p.attempts >= SHOP_PAYOUT_MAX_TRIES && (
+                  <span className="block w-full text-xs text-muted-foreground" data-testid="admin-shops-payout-gave-up">
+                    Stopped after 12 tries. Pay it in Stripe, then mark it settled in{" "}
+                    <Link to={HELD_FOR_REVIEW_LINK} className="underline">Payout batches &gt; Held for review</Link>.
+                  </span>
+                )}
+                {p.status === "held_for_review" && p.review_reason && (
+                  <span className="block w-full text-xs text-muted-foreground [overflow-wrap:anywhere]">
+                    Held for review: {p.review_reason}. Decide it in{" "}
+                    <Link to={HELD_FOR_REVIEW_LINK} className="underline">Payout batches &gt; Held for review</Link>.
+                  </span>
+                )}
+                {p.seller_id && (p.on_hold ? (
+                  <Button type="button" size="sm" variant="outline" onClick={() => void holds.releaseHold(p.seller_id!).then(() => qc.invalidateQueries({ queryKey: ["admin-shops-queue"] }))}>Release hold</Button>
+                ) : (
+                  <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "hold", sellerId: p.seller_id! })}>Hold payouts</Button>
+                ))}
+              </li>
+            ))}
+          </ul>
+        )}
+        {onTheirWay.length > 0 && (
+          <>
+            <p className="mt-3 text-sm text-muted-foreground" data-testid="admin-shops-payouts-on-their-way">
+              {onTheirWay.length === 1 ? "1 payout on its way (nothing to do)." : `${onTheirWay.length} payouts on their way (nothing to do).`}
+            </p>
+            {/* Still holdable (a fraud worry, say) before the next run pays it. */}
+            <ul className="mt-2 space-y-2">
+              {onTheirWay.map((p) => (
+                <li key={p.payout_id} className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground" data-testid="admin-shops-payout-on-way">
+                  <span>{p.shop_name ?? "A shop"} · {formatCents(p.amount_cents)}</span>
+                  {p.seller_id && (
+                    <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "hold", sellerId: p.seller_id! })}>Hold payouts</Button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </AdminCard>
+
+      <AdminCard title="Refunds not finished" subtitle="Refunds we started that Stripe hasn't finished. We try again every 10 minutes, so most clear on their own. Act only on one that keeps failing or is held for review. After 12 tries, settle it in Payout batches > Held for review.">
         {q.refunds.length === 0 ? <p className="text-sm text-muted-foreground">Every refund went through.</p> : (
           <ul className="space-y-2">
             {q.refunds.map((r) => (
@@ -293,37 +375,6 @@ export default function AdminShopsOrders() {
           </ul>
         )}
       </AdminCard>
-
-      <AdminCard title="Shop payouts waiting" subtitle="Pending, failed, on hold, or held for review.">
-        {q.payouts.length === 0 ? <p className="text-sm text-muted-foreground">No payouts waiting.</p> : (
-          <ul className="space-y-2">
-            {q.payouts.map((p) => (
-              <li key={p.payout_id} className="flex flex-wrap items-center gap-2 text-sm" data-testid="admin-shops-payout">
-                <span>{p.shop_name ?? "A shop"} · {formatCents(p.amount_cents)} · {p.status} ({p.attempts} tries){p.on_hold ? ` · ON HOLD: ${p.hold_reason ?? ""}` : ""}</span>
-                {p.status === "held_for_review" && p.review_reason && (
-                  <span className="block w-full text-xs text-muted-foreground [overflow-wrap:anywhere]">Held for review: {p.review_reason}. Decide it in Payouts held for review.</span>
-                )}
-                
-                {p.seller_id && (p.on_hold ? (
-                  <Button type="button" size="sm" variant="outline" onClick={() => void holds.releaseHold(p.seller_id!).then(() => qc.invalidateQueries({ queryKey: ["admin-shops-queue"] }))}>Release hold</Button>
-                ) : (
-                  <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "hold", sellerId: p.seller_id! })}>Hold payouts</Button>
-                ))}
-              </li>
-            ))}
-          </ul>
-        )}
-      </AdminCard>
-
-      <AdminCard
-        title="Record a refund made in Stripe"
-        subtitle="Refunded a Shops order by hand in the Stripe Dashboard? Record it here. No new refund is made; the order closes and the shop is not paid for it."
-      >
-        <RecordHandRefund onDone={() => { void qc.invalidateQueries({ queryKey: ["admin-shops-queue"] }); }} />
-      </AdminCard>
-
-      {/* Q1952: permits and Secretary of State numbers (the paperwork part of the one Shops queue, L73). */}
-      <ShopsPaperworkCard />
 
       <AdminCard title="Active Shops strikes" subtitle="Shops has its own count; 3 active strikes pause Shops for that member. Each ends after a year.">
         {q.strikes.length === 0 ? <p className="text-sm text-muted-foreground">No active strikes.</p> : (
@@ -339,11 +390,23 @@ export default function AdminShopsOrders() {
         )}
       </AdminCard>
 
+      <AdminCard
+        title="Record a refund made in Stripe"
+        subtitle="Refunded a Shops order by hand in the Stripe Dashboard? Record it here. No new refund is made; the order closes and the shop is not paid for it."
+      >
+        <RecordHandRefund onDone={() => { void qc.invalidateQueries({ queryKey: ["admin-shops-queue"] }); }} />
+      </AdminCard>
+
       <BrandConfirmDialog
         open={!!action}
         onOpenChange={(o) => { if (!o) setAction(null); }}
         title={action ? TITLES[action.kind] : ""}
-        description={action?.kind === "pay" ? "The order finishes and the shop is paid (minus any card-fee debt)." : "Other admins see your note in the audit log."}
+        description={action?.kind === "pay"
+          ? "The order finishes and the shop is paid (minus any card-fee debt)."
+          : action?.kind === "give_strike" && action.side === "shop"
+            // SHO-455: one order gives a member one strike (shop_give_strike, 20261203210504), so say which button gives it.
+            ? "Refunding as \"The shop's fault\" already gives this strike. Use this only if you're paying the shop. Other admins see your note in the audit log."
+            : "Other admins see your note in the audit log."}
         primaryLabel={act.isPending ? "Saving…" : "Confirm"}
         primaryDisabled={act.isPending || !note.trim() || note.length > 500 || (needsReason && !reason)}
         onPrimary={(e) => { e.preventDefault(); act.mutate(); }}
@@ -369,10 +432,88 @@ export default function AdminShopsOrders() {
   );
 }
 
-/** S018: the buyer's problem photo (private shop-handover bucket; an admin reads it with a 10-minute link). */
-function BuyerProblemPhoto({ path }: { path: string }) {
-  const url = useQuery({ queryKey: ["shops", "problem-photo", path], queryFn: () => readyPhotoUrl(path), staleTime: 5 * 60_000 });
-  if (url.isError || url.data === null) return <p className="text-xs" role="alert">The buyer's photo couldn't load.</p>;
-  if (!url.data) return null;
-  return <img loading="lazy" src={url.data} alt="The buyer's photo with their report" className="h-32 w-32 rounded-lg object-cover" />;
+/** "Tue, Dec 5, 4:10 PM": the moment each side's photo was taken, in the member's own locale. */
+const whenShort = (iso: string) =>
+  new Date(iso).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+
+/**
+ * A photo in the private shop-handover bucket (the shop's ready photo, S018 the buyer's problem photo; an admin reads it
+ * with a 10-minute link), or (helpr) one in the private helpr-tasks bucket (SHO-442: the Helpr's pickup, drop-off and
+ * answer photos). A tap opens it in the app's own viewer.
+ */
+function ShopHandoverPhoto({ path, alt, failText, onOpen, helpr = false }: {
+  path: string; alt: string; failText: string; onOpen: (src: string, alt: string) => void; helpr?: boolean;
+}) {
+  const url = useQuery({
+    queryKey: helpr ? ["helpr-tasks", "photo", path] : ["shops", "problem-photo", path],
+    queryFn: () => (helpr ? taskPhotoUrl(path) : readyPhotoUrl(path)),
+    staleTime: 5 * 60_000,
+  });
+  if (url.isError || url.data === null) return <p className="text-xs" role="alert">{failText}</p>;
+  if (!url.data) return <div className="aspect-square w-full max-w-40 rounded-lg bg-muted" aria-hidden />;
+  const src = url.data;
+  return (
+    <PhotoOpenButton className="block w-full max-w-40 rounded-lg" onClick={() => onOpen(src, alt)} aria-label={`Open ${alt.toLowerCase()}`}>
+      <img loading="lazy" src={src} alt={alt} className="aspect-square w-full rounded-lg object-cover" />
+    </PhotoOpenButton>
+  );
+}
+
+/**
+ * SHO-442: the two sides of an "I didn't get it", side by side as DeclutterProblemCase draws them. The shop's side is
+ * when it marked the order ready and its ready (or left-out) photo; the buyer's side is when they reported it and their
+ * photo. The Helpr's answer photo (20261107035259), when there is one, stays under the buyer's side. SHO-442: on a Helpr
+ * delivery, "Helpr picked it up" sits on the shop's side and "Helpr dropped it off" on the buyer's, as
+ * DeclutterProblemCase's sideShots does; every photo opens in the viewer.
+ */
+function ProblemSides({ p }: { p: Problem }) {
+  const single = useSinglePhotoViewer();
+  const buyerPhoto = p.problem_photo_path && isShopProblemPhotoPath(p.problem_photo_path) ? p.problem_photo_path : null;
+  const helprPhoto = p.problem_photo_path && !buyerPhoto ? p.problem_photo_path : null;
+  const helprDelivery = p.fulfillment === "helpr_delivers";
+  const helprPickup = helprDelivery ? p.helpr_pickup_photo_path ?? null : null;
+  const helprDropoff = helprDelivery ? p.helpr_dropoff_photo_path ?? null : null;
+  return (
+    <section className="grid max-w-md grid-cols-2 gap-3" aria-label="Both sides, side by side" data-testid="admin-shops-problem-sides">
+      <div className="min-w-0 space-y-1">
+        <h5 className="text-xs font-semibold">Shop's side</h5>
+        <p className="text-xs text-muted-foreground">{p.ready_at ? `Marked ready ${whenShort(p.ready_at)}` : "Never marked ready"}</p>
+        {p.ready_photo_path ? (
+          <div data-testid="admin-shops-ready-photo">
+            <ShopHandoverPhoto path={p.ready_photo_path} alt="The shop's photo of the order" failText="The shop's photo couldn't load." onOpen={single.show} />
+          </div>
+        ) : <p className="text-xs text-muted-foreground">No photo from the shop.</p>}
+        {helprPickup && (
+          <div data-testid="admin-shops-helpr-pickup-photo">
+            <p className="text-xs font-semibold">Helpr picked it up</p>
+            <ShopHandoverPhoto helpr path={helprPickup} alt="Helpr picked it up" failText="The Helpr's photo couldn't load." onOpen={single.show} />
+          </div>
+        )}
+        {helprDelivery && !helprPickup && <p className="text-xs text-muted-foreground">No pickup photo from the Helpr.</p>}
+      </div>
+      <div className="min-w-0 space-y-1">
+        <h5 className="text-xs font-semibold">Buyer's side</h5>
+        <p className="text-xs text-muted-foreground">Reported {whenShort(p.problem_at)}</p>
+        {buyerPhoto && (
+          <div data-testid="admin-shops-problem-photo">
+            <ShopHandoverPhoto path={buyerPhoto} alt="The buyer's photo with their report" failText="The buyer's photo couldn't load." onOpen={single.show} />
+          </div>
+        )}
+        {!buyerPhoto && !helprPhoto && <p className="text-xs text-muted-foreground">No photo from the buyer.</p>}
+        {helprPhoto && (
+          <div data-testid="admin-shops-problem-photo">
+            <ShopHandoverPhoto helpr path={helprPhoto} alt="The Helpr's photo with their answer" failText="The Helpr's photo couldn't load." onOpen={single.show} />
+          </div>
+        )}
+        {helprDropoff && (
+          <div data-testid="admin-shops-helpr-dropoff-photo">
+            <p className="text-xs font-semibold">Helpr dropped it off</p>
+            <ShopHandoverPhoto helpr path={helprDropoff} alt="Helpr dropped it off" failText="The Helpr's photo couldn't load." onOpen={single.show} />
+          </div>
+        )}
+        {helprDelivery && !helprDropoff && <p className="text-xs text-muted-foreground">No photo from the Helpr at drop-off.</p>}
+      </div>
+      {single.viewer}
+    </section>
+  );
 }

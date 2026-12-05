@@ -25,7 +25,10 @@ import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 // second — in the same box, one frame apart. Now there is one expression, in
 // TAB_TITLES, and this screen reads it.
 import { TAB_TITLES } from "./types";
-import { StatCard, type StatCardProps } from "./WrappedStatCard";
+import { StatCard, WrappedPreviewTiles, type StatCardProps } from "./WrappedStatCard";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { posterPaidDollars, type PosterChargedJob } from "@/lib/posterJobCost";
+import { readJobsAheadOfDb } from "@/lib/jobColumns";
 
 const YEAR = new Date().getFullYear();
 // "Wrapped" in December, "so far" the rest of the year (see LH-39).
@@ -56,6 +59,15 @@ interface WrappedStats {
   incomplete: boolean;
 }
 
+/** One posted job as Wrapped reads it: the activity fields plus every column the poster's charge is built from. */
+interface WrappedPostedJob extends PosterChargedJob {
+  id: string;
+  category: string | null;
+  helper_id: string | null;
+  status: string;
+  payment_status: string | null;
+}
+
 async function fetchWrappedStats(userId: string, firstPayoutFee = 0): Promise<WrappedStats> {
   // The year window is the PLATFORM's year, not UTC's. `${YEAR}-01-01T00:00Z`
   // is 6pm on Dec 31 of the previous year in Louisiana, so the UTC bounds
@@ -76,14 +88,21 @@ async function fetchWrappedStats(userId: string, firstPayoutFee = 0): Promise<Wr
     (error: unknown) => ({ ids: new Set<string>(), error }),
   );
   const [postedRes, completedRes, reviewsGivenRes, reviewsReceivedRaw, profileRes] = await Promise.all([
-    supabase
-      .from("jobs")
-      // `status` is selected so the MONEY figure below can be scoped to jobs
-      // that actually happened. The row count stays every posted job.
-      .select("id, budget, category, helper_id, status, payment_status")
-      .eq("customer_id", userId)
-      .gte("created_at", yearStart)
-      .lte("created_at", yearEnd),
+    // `status` is selected so the MONEY figure below can be scoped to jobs
+    // that actually happened. The row count stays every posted job.
+    // FTU-0645: the charge columns too, so "paid for help" is what the card was
+    // charged (posterPaidDollars), the same figure Home history shows per job.
+    // onboarding_fee_amount is ahead of the db on some deploys, hence readJobsAheadOfDb.
+    readJobsAheadOfDb(
+      "id, budget, category, helper_id, status, payment_status, customer_fee_amount, urgent_fee, sales_tax_amount, onboarding_fee_amount",
+      (columns) =>
+        supabase
+          .from("jobs")
+          .select(columns)
+          .eq("customer_id", userId)
+          .gte("created_at", yearStart)
+          .lte("created_at", yearEnd),
+    ),
     supabase
       .from("jobs")
       .select("id, budget, category, customer_id, helper_fee_percent, helper_fee_flat_cents, platform_fee_amount, urgent_fee, helpers_needed, is_group_job, payment_status, status")
@@ -167,12 +186,12 @@ async function fetchWrappedStats(userId: string, firstPayoutFee = 0): Promise<Wr
   // of that). A never-paid job is a draft, not a posted job: it leaves the
   // Posted list, its tab counts and Next up through `jobIsUnfundedDraft`, so
   // it leaves this year too.
-  const posted = (postedRes.data ?? []).filter((j) => !jobIsUnfundedDraft(j));
+  const posted = ((postedRes.data ?? []) as unknown as WrappedPostedJob[]).filter((j) => !jobIsUnfundedDraft(j));
   const completed = completedRes.data ?? [];
   const reviewsGiven = reviewsGivenRes.data ?? [];
   const reviewsReceived = reviewsReceivedRes.data ?? [];
 
-  // Total spent — COMPLETED posted jobs only. This renders as "spent on
+  // Total spent — COMPLETED posted jobs only. This renders as "paid for
   // help", which is a claim about money that moved, so it cannot be
   // summed over `open`, `cancelled`, `disputed` and `pending_approval` jobs
   // the way it used to be: a poster who listed four $200 jobs and cancelled
@@ -183,7 +202,7 @@ async function fetchWrappedStats(userId: string, firstPayoutFee = 0): Promise<Wr
   // is an activity count, not a money claim.
   const totalSpent = posted
     .filter((j) => j.status === "completed")
-    .reduce((acc, j) => acc + (j.budget ?? 0), 0);
+    .reduce((acc, j) => acc + posterPaidDollars(j), 0);
   // Total earned = take-home as on /work-record and Earnings: a job already paid out counts its transfer
   // (payout_transfers; Q1273: the one that bore the setup fee reads it lower), the rest resolve per job in
   // helperEarnings.ts (stamped fee, frozen %, tier rate; net urgent bonus; a group job's 1/N, hence helpers_needed).
@@ -380,7 +399,7 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
     if (stats.totalSpent > 0) {
       statCards.push({
         value: `$${formatPrice(stats.totalSpent)}`,
-        label: "spent on help",
+        label: wordInLang("acct.wrapped.paidForHelp", "paid for help"),
         money: true,
       });
     }
@@ -439,11 +458,14 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
           column), so this tab adds only the card's own centering. No
           `page-measure`/gutter wrapper here — that would be a second
           max-width inside Profile's. */}
-      <div className="pb-2 flex flex-col items-center">
+      {/* Fix queue 1203 V-434: the card starts at the title's left edge (a 420px card floated mid-page on desktop
+          with most of the screen blank). It follows the shared page width: owner rule 2026-10-21 "it should all be
+          wide" (onePageColumn guard), so no cap of its own. */}
+      <div className="pb-2 flex flex-col items-start">
         <div
           // Spec v2 rebuild (audit 2026-10-21): the one card; no rust/olive
           // gradient wash, no stacked shadows.
-          className="w-full max-w-[420px] rounded-[20px] border border-border bg-card overflow-hidden"
+          className="w-full rounded-[20px] border border-border bg-card overflow-hidden"
         >
           {/* Header band */}
           <div className="px-6 pt-8 pb-4 text-center">
@@ -493,6 +515,11 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
                 <p className="text-ds-11 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
                   Post a job or help a neighbor to start building your story.
                 </p>
+                {/* Fix queue 1203 V-434: a grayed preview of what this card will count, so an empty year still has shape.
+                    The zeros are true: there is no activity this year yet. */}
+                <div className="!mt-4 grid grid-cols-3 gap-2.5" data-wrapped-preview="">
+                  <WrappedPreviewTiles />
+                </div>
               </div>
             ) : (
               <div className="space-y-2.5">

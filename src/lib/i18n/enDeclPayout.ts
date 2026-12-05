@@ -30,7 +30,7 @@ export const enDeclPayout = {
   "dpo.onUnlessRefund": "{gets}, paid on {day} unless the buyer asks for a refund.",
   "dpo.st.pending": "We send it once the sale is final: 24 hours after the handover, unless the buyer asks for a refund.",
   "dpo.st.failed": "Your payout didn't go through yet. We'll try again on our own. If it still doesn't arrive, message Support.",
-  "dpo.st.succeeded": "Paid to your payout account. Banks usually show it in 2 business days.",
+  "dpo.st.succeeded": "Sent to your bank through Stripe. A first payout can take 7 to 14 days. After that, it usually shows in about 2 business days.",
   "dpo.st.nothing_due": "Nothing to pay out.",
   "dpo.st.held_for_review": "On hold while Louisiana Helpr checks this payout. If it doesn't arrive soon, message Support.",
   "dpo.st.settled_by_hand": "Paid to you by Louisiana Helpr.",

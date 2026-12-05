@@ -2,7 +2,7 @@
  * Manager mode (owner 11-01, 5:05 PM): a draft the manager sends waits on the seller's Selling page for her OK.
  * Approve needs her own tax statements and posts it as hers; Send back takes a note. Nothing shows when nothing waits.
  *
- * @mutate src/components/declutter/ManagerWaitingForOk.tsx | disabled={busy \|\| !ticked} onClick={() => approve.mutate(r.item_id)} | disabled={busy} onClick={() => approve.mutate(r.item_id)}
+ * @mutate src/components/declutter/ManagerWaitingForOk.tsx | disabled={busy \|\| !ticked \|\| !times.ready \|\| !!times.problem} onClick={() => approve.mutate(r.item_id)} | disabled={busy \|\| !times.ready \|\| !!times.problem} onClick={() => approve.mutate(r.item_id)}
  * @mutate src/components/declutter/ManagerWaitingForOk.tsx | sendBack.mutate({ id: r.item_id, note: note.trim() }) | sendBack.mutate({ id: r.item_id, note: "" })
  * @mutate src/components/declutter/ManagerWaitingForOk.tsx |   if (rows.length === 0) return null; |
  * @mutate src/components/declutter/ManagerWaitingForOk.tsx | approve to put {rows.length === 1 ? "it" : "each"} on sale | approve to put it on sale
@@ -29,6 +29,12 @@ vi.mock("@/lib/declutter/managerMode", () => ({
   approveManagerDraft: async (id: string, a: unknown) => { st.approved.push([id, a]); return null; },
   sendManagerDraftBack: async (id: string, note: string) => { st.sentBack.push([id, note]); return "sent_back"; },
 }));
+// She already has pickup times saved, so the DEC-519 pickup row stays hidden (src/test/fixQueue1203/q1-03.test.tsx covers
+// the seller with none).
+vi.mock("@/lib/declutter/api", async (orig) => ({
+  ...(await orig<typeof import("@/lib/declutter/api")>()),
+  fetchMyPickupWindows: async () => [{ weekday: 1, starts_local: "17:00", ends_local: "20:00" }],
+}));
 import ManagerWaitingForOk from "./ManagerWaitingForOk";
 
 function mount() {
@@ -43,11 +49,11 @@ beforeEach(() => {
 });
 
 describe("manager mode: Waiting for your OK", () => {
-  it("lists the draft with who wrote it and the next step; Approve waits for her tax statements, then posts as hers", async () => {
+  it("lists the draft with who sent it and the next step; Approve waits for her tax statements, then posts as hers", async () => {
     mount();
     expect(await screen.findByText("Oak rocking chair")).toBeTruthy();
     // Lead 11-01: the grey Approve is never a dead end; the line names the box first.
-    expect(screen.getByText(/Dana wrote this listing for you\. Next: tick the statements below, then approve to put it on sale, or send it back with a note\./)).toBeTruthy();
+    expect(screen.getByText(/Dana sent this listing for your OK\. Next: tick the statements below, then approve to put it on sale, or send it back with a note\./)).toBeTruthy();
     const approve = screen.getByRole("button", { name: "Approve" });
     expect((approve as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(approve);
@@ -55,7 +61,7 @@ describe("manager mode: Waiting for your OK", () => {
     expect(screen.getAllByRole("checkbox").length).toBeGreaterThan(0);
     for (const box of screen.getAllByRole("checkbox")) fireEvent.click(box);
     await waitFor(() => expect((screen.getByRole("button", { name: "Approve" }) as HTMLButtonElement).disabled).toBe(false));
-    expect(screen.getByText(/Dana wrote this listing for you\. Next: approve to put it on sale, or send it back with a note\./)).toBeTruthy();
+    expect(screen.getByText(/Dana sent this listing for your OK\. Next: approve to put it on sale, or send it back with a note\./)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Approve" }));
     await waitFor(() => expect(st.approved).toEqual([["i1", { personalUse: true, notBusiness: true, notFrequent: true, keepsItem: true }]]));
   });
@@ -71,7 +77,7 @@ describe("manager mode: Waiting for your OK", () => {
   it("two drafts: the plural next step; the buttons sit on the right, Approve last", async () => {
     st.rows = [...st.rows, { item_id: "i2", title: "Brass table lamp", price_cents: 1500, submitted_at: "2026-11-01T10:05:00Z" }];
     mount();
-    expect(await screen.findByText(/Dana wrote these 2 listings for you\. Next: tick the statements below, then approve to put each on sale, or send it back with a note\./)).toBeTruthy();
+    expect(await screen.findByText(/Dana sent these 2 listings for your OK\. Next: tick the statements below, then approve to put each on sale, or send it back with a note\./)).toBeTruthy();
     const row = document.querySelector('[data-waiting-draft="i1"] > div')!;
     expect(row.className.split(" ")).toContain("justify-end");
     const labels = [...row.querySelectorAll("button")].map((b) => b.textContent);

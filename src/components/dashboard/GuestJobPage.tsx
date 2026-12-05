@@ -13,7 +13,7 @@
  * src/test/pglite/guestsReadMaskedJobDescription.pglite.mjs (the server-side mask).
  */
 import { Button } from "@/components/ui/button";
-import { useFirstPayoutFeeDollars } from "@/hooks/useFirstPayoutFee";
+import { useJobTakeHomeFeeDollars } from "@/hooks/useFirstPayoutFee";
 import { guestFactLabel, guestJobFacts, type GuestJob } from "@/components/dashboard/GuestJobPreview";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { ShareJobButton } from "@/components/jobs/ShareJobButton";
@@ -29,7 +29,7 @@ export function GuestJobPage({ job, onSignUp, onBrowse }: {
   onBrowse: () => void;
 }) {
   // A guest has no profile, so this is 0 for them, exactly as on the card's chip.
-  const facts = guestJobFacts(job, useFirstPayoutFeeDollars());
+  const facts = guestJobFacts(job, useJobTakeHomeFeeDollars());
   const details = job.description?.trim() ?? "";
   return (
     <article data-guest-job-page="" className="space-y-5">
@@ -63,7 +63,7 @@ export function GuestJobPage({ job, onSignUp, onBrowse }: {
             button (the same link, ?ref=share, and native sheet / copy fallback members get). */}
         <div className="flex justify-center" data-guest-share="">
           <ShareJobButton
-            job={{ id: job.id, title: job.title?.trim() || "A job", budget: job.budget ?? undefined, category: job.category ?? undefined, city: getCity(job.location ?? "") || undefined, helper_fee_flat_cents: job.helper_fee_flat_cents }}
+            job={{ id: job.id, title: job.title?.trim() || "A job", budget: job.budget ?? undefined, category: job.category ?? undefined, city: getCity(job.location ?? "") || undefined, helper_fee_flat_cents: job.helper_fee_flat_cents, helper_fee_percent: job.helper_fee_percent, is_group_job: job.is_group_job, helpers_needed: job.helpers_needed, urgent_fee: job.urgent_fee }}
           />
         </div>
       </div>

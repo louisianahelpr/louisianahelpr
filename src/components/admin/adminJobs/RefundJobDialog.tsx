@@ -157,6 +157,12 @@ export const RefundJobDialog = ({
             onChange={(e) => onReasonChange(e.target.value)}
             rows={3}
           />
+          {/* JOB-565: approved, payout not sent yet. A full refund stops it. */}
+          {!paidOut && detailJob?.payment_status === "payout_pending" && (
+            <p className="rounded-ds-sm bg-secondary/30 p-3 text-ds-11 text-foreground" data-testid="refund-payout-pending">
+              Payout not sent yet. A full refund cancels it.
+            </p>
+          )}
           {paidOut && (
             <div className="rounded-ds-sm bg-destructive/5 border border-destructive/20 p-3">
               <p className="text-ds-11 text-[hsl(var(--destructive-ink))] font-medium mb-1">⚠️ Money already paid out</p>

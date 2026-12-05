@@ -24,7 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { categoryLabels } from "@/components/job-card/activityConstants";
 import { computeNet } from "@/components/dashboard/JobPrice";
-import { useFirstPayoutFeeDollars } from "@/hooks/useFirstPayoutFee";
+import { useJobTakeHomeFeeDollars } from "@/hooks/useFirstPayoutFee";
 import { formatCategory, formatPriceFloor } from "@/lib/format";
 import { isGiveawayFixedPayJob, type FlatFeeStamp } from "@/lib/helprFlatFee";
 import { TIER_PERKS } from "@/lib/subscriptionTiers";
@@ -142,7 +142,7 @@ export function GuestJobPreview({ job, onClose, onSignUp }: {
   onLogIn?: (jobId: string) => void;
 }) {
   // A guest has no profile, so this is 0 for them, exactly as on the card's chip.
-  const facts = guestJobFacts(job, useFirstPayoutFeeDollars());
+  const facts = guestJobFacts(job, useJobTakeHomeFeeDollars());
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogContent data-guest-job-preview="">

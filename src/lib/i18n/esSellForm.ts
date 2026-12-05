@@ -183,4 +183,5 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.sifm.quote": "Pedir un presupuesto",
   "sf.buyersSee": "Lo que ven los compradores",
   "sf.buyersSeeFree": "Gratis",
+  "sf.fp.addressFree": "Agregue la dirección de recogida. Solo la ve la persona a quien se lo regala.",
 };

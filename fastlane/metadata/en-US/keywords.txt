@@ -1,1 +1,1 @@
-jobs,hire,handyman,yard work,cleaning,moving,declutter,secondhand,used,sell,buy,yard sale,free
+jobs,helper,odd jobs,chores,handyman,yard work,cleaning,moving,garage sale,declutter,secondhand

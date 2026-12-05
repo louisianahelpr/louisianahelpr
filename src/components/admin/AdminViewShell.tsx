@@ -33,7 +33,10 @@ export function AdminCard({
   className,
   contentClassName,
   surface = "card",
+  id,
 }: {
+  /** SHO-456: an anchor a link elsewhere can jump to (e.g. /admin?view=payouts#held-for-review). */
+  id?: string;
   title?: ReactNode;
   subtitle?: ReactNode;
   action?: ReactNode;
@@ -51,6 +54,7 @@ export function AdminCard({
 }) {
   return (
     <section
+      id={id}
       className={cn(
         surface === "card" && "rounded-2xl border border-border/60 bg-card shadow-[var(--card-shadow)] p-4 sm:p-5",
         className,

@@ -4,6 +4,8 @@
  * Approve. Approve needs her own tax statements (she attests herself; the manager never does, lead 11-01 5:13 PM) and
  * posts the listing as hers (declutter_manager_approve). Nothing shows when nothing is waiting. Lazy-loaded behind
  * the declutter_manager switch (ManagerWaitingForOkGate in DeclutterHomeView).
+ * DEC-516 (fix queue 12-03): the manager can only send drafts that already exist (often her own), so the intro says
+ * the manager SENT them, never that the manager wrote them.
  */
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -14,6 +16,9 @@ import { formatPrice } from "@/lib/declutter/distance";
 import { userFacingError } from "@/lib/userFacingError";
 import { approveManagerDraft, fetchWaitingDrafts, sendManagerDraftBack, useMyManagerGrants } from "@/lib/declutter/managerMode";
 import { TaxStatementsCheck } from "./declutterUi";
+import { ApprovePickupTimesRow, useApprovePickupTimes } from "./ApprovePickupTimes";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclSell";
 
 const WAITING_DRAFTS_KEY = ["declutter", "manager-waiting"] as const;
 
@@ -27,8 +32,13 @@ export default function ManagerWaitingForOk({ userId }: { userId: string }) {
   const manager = (grants.data ?? []).find((g) => g.role === "seller" && g.status === "active")?.manager_first_name || "Your manager";
 
   const done = () => void qc.invalidateQueries({ queryKey: ["declutter"] });
+  // DEC-519: Approve publishes as her, and publishing refuses a seller with no pickup times; the card asks for them.
+  const times = useApprovePickupTimes(userId);
   const approve = useMutation({
-    mutationFn: (id: string) => approveManagerDraft(id, { personalUse: true, notBusiness: true, notFrequent: true, keepsItem: true }),
+    mutationFn: async (id: string) => {
+      await times.saveIfNeeded();
+      return approveManagerDraft(id, { personalUse: true, notBusiness: true, notFrequent: true, keepsItem: true });
+    },
     onSuccess: () => { toast("Approved. It's on sale now."); done(); },
     onError: (e: unknown) => toast(userFacingError(e, "We couldn't approve that. Try again.")),
   });
@@ -46,7 +56,7 @@ export default function ManagerWaitingForOk({ userId }: { userId: string }) {
       <h2 id="manager-waiting-title" className="text-base font-semibold">Waiting for your OK</h2>
       {/* NextStep: what the seller does now. */}
       <p className="mt-1 text-ds-13 text-muted-foreground" data-next-step="">
-        {manager} wrote {rows.length === 1 ? "this listing" : `these ${rows.length} listings`} for you. Next: {ticked ? "" : "tick the statements below, then "}approve to put {rows.length === 1 ? "it" : "each"} on sale, or send it back with a note.
+        {rows.length === 1 ? t("dsl.mgr.sentOne", { manager }) : t("dsl.mgr.sentMany", { manager, n: rows.length })} Next: {ticked ? "" : "tick the statements below, then "}approve to put {rows.length === 1 ? "it" : "each"} on sale, or send it back with a note.
       </p>
       <ul className="mt-3 divide-y divide-border">
         {rows.map((r) => (
@@ -60,7 +70,7 @@ export default function ManagerWaitingForOk({ userId }: { userId: string }) {
               <Button variant="outline" className="rounded-full" disabled={busy} onClick={() => { setNoteFor(noteFor === r.item_id ? null : r.item_id); setNote(""); }}>
                 Send back
               </Button>
-              <Button className="rounded-full" disabled={busy || !ticked} onClick={() => approve.mutate(r.item_id)}>
+              <Button className="rounded-full" disabled={busy || !ticked || !times.ready || !!times.problem} onClick={() => approve.mutate(r.item_id)}>
                 Approve
               </Button>
             </div>
@@ -78,6 +88,7 @@ export default function ManagerWaitingForOk({ userId }: { userId: string }) {
           </li>
         ))}
       </ul>
+      <ApprovePickupTimesRow p={times} id="manager-waiting" />
       <div className="mt-3 rounded-2xl bg-muted/50 p-3">
         <TaxStatementsCheck id="manager-waiting-tax" checked={ticked} onChange={setTicked} />
       </div>

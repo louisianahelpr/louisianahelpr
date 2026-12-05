@@ -27,3 +27,14 @@ export function useReportUnsaved(name: string, dirty: boolean): void {
   }, [report, name, dirty]);
   useEffect(() => () => report?.(name, false), [report, name]);
 }
+
+/** S2-041: while `unsaved`, closing or reloading the tab asks first (moved out of ShopEditView.tsx, god-component
+ *  ratchet, 2026-12-03). */
+export function useWarnBeforeUnload(unsaved: boolean): void {
+  useEffect(() => {
+    if (!unsaved) return;
+    const warnNow = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
+    window.addEventListener("beforeunload", warnNow);
+    return () => window.removeEventListener("beforeunload", warnNow);
+  }, [unsaved]);
+}

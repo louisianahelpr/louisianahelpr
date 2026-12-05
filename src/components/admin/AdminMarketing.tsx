@@ -14,6 +14,20 @@ import { userFacingError } from "@/lib/userFacingError";
 import { functionInvokeError } from "@/lib/supabaseResult";
 
 type Segment = "all" | "helpers" | "posters" | "by_parish";
+type BodyMode = "text" | "html";
+
+const escapeHtml = (t: string) =>
+  t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/** FTU-1672: plain words become paragraphs (a blank line starts a new one), so the owner never has to write markup. */
+function plainTextToHtml(text: string): string {
+  return text
+    .split(/\n\s*\n/)
+    .map((para) => para.trim())
+    .filter(Boolean)
+    .map((para) => `<p>${escapeHtml(para).replace(/\n/g, "<br>")}</p>`)
+    .join("\n");
+}
 
 const PARISHES = [
   "Orleans", "Jefferson", "East Baton Rouge", "Caddo", "St. Tammany",
@@ -27,6 +41,12 @@ const AdminMarketing = () => {
     // AUD31-46: the site is Louisiana Helpr (the composer said "on Helpr" and "The Helpr team").
     `<p>Hey {{name}},</p>\n<p>We've got something new for you on Louisiana Helpr…</p>\n<p>— The Louisiana Helpr team</p>`
   );
+  // FTU-1672: plain text by default, with HTML kept for anyone who wants it.
+  const [mode, setMode] = useState<BodyMode>("text");
+  const [plain, setPlain] = useState(
+    "Hey {{name}},\n\nWe've got something new for you on Louisiana Helpr.\n\nThe Louisiana Helpr team",
+  );
+  const bodyHtml = mode === "text" ? plainTextToHtml(plain) : html;
   const [segment, setSegment] = useState<Segment>("all");
   const [parish, setParish] = useState("");
   const [testEmail, setTestEmail] = useState("");
@@ -40,7 +60,7 @@ const AdminMarketing = () => {
   // Shared validation for both test and full sends. Returns false (with
   // a toast) when the form isn't ready.
   const validate = (asTest: boolean): boolean => {
-    if (!subject.trim() || !html.trim()) {
+    if (!subject.trim() || !bodyHtml.trim()) {
       toast.error("Subject and body are required.");
       return false;
     }
@@ -70,7 +90,7 @@ const AdminMarketing = () => {
       const { data, error } = await supabase.functions.invoke("send-marketing-blast", {
         body: {
           subject: subject.trim(),
-          html: html.trim(),
+          html: bodyHtml.trim(),
           segment,
           parish: segment === "by_parish" ? parish : undefined,
           test_email: asTest ? testEmail.trim() : undefined,
@@ -101,7 +121,7 @@ const AdminMarketing = () => {
           The stranded lead sentence becomes the first card's subtitle. */}
       <AdminCard
         title="Compose"
-        subtitle="One-off announcement email — keep the HTML body short and mobile-first."
+        subtitle="One-off announcement email. Keep it short; most people read it on a phone."
         contentClassName="space-y-4"
       >
           <div className="space-y-2">
@@ -114,7 +134,26 @@ const AdminMarketing = () => {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="html">HTML body</Label>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Label htmlFor={mode === "text" ? "plain" : "html"}>Message</Label>
+              <div className="flex gap-1" role="group" aria-label="How to write it">
+                <Button type="button" size="sm" variant={mode === "text" ? "default" : "outline"} aria-pressed={mode === "text"} onClick={() => setMode("text")}>
+                  Plain text
+                </Button>
+                <Button type="button" size="sm" variant={mode === "html" ? "default" : "outline"} aria-pressed={mode === "html"} onClick={() => setMode("html")}>
+                  HTML
+                </Button>
+              </div>
+            </div>
+            {mode === "text" ? (
+              <Textarea
+                id="plain"
+                value={plain}
+                onChange={(e) => setPlain(e.target.value)}
+                rows={10}
+                className="text-base sm:text-ds-13"
+              />
+            ) : (
             <Textarea
               id="html"
               value={html}
@@ -130,12 +169,24 @@ const AdminMarketing = () => {
                  phone, where there is no room for ten dense rows anyway. */
               className="font-mono text-base sm:text-ds-11"
             />
+            )}
+          </div>
+          <div className="space-y-2">
+            <p className="text-ds-12 font-medium">Preview</p>
+            {/* FTU-1672: a live look at the message, with {{name}} filled in. sandbox="" runs no script from the body. */}
+            <iframe
+              title="Email preview"
+              sandbox=""
+              srcDoc={bodyHtml.replace(/\{\{name\}\}/g, "Sam")}
+              className="w-full h-48 rounded-ds-sm border border-border bg-white"
+              data-testid="marketing-preview"
+            />
           </div>
       </AdminCard>
 
       <AdminCard
         title={<span className="flex items-center gap-2"><Users className="w-4 h-4 text-primary" /> Audience</span>}
-        subtitle="Only verified, approved users will receive emails."
+        subtitle="Goes to members who confirmed their email, said yes to promotional email and haven't turned it off."
         contentClassName="space-y-4"
       >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

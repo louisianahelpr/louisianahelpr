@@ -91,6 +91,7 @@ const JobDetailDialog = ({
     lightboxIndex, setLightboxIndex,
     gridOpenNonce, setGridOpenNonce,
     viewerAppPosition,
+    viewerApp,
     viewerUserId,
     repeatJobs,
     viewerTier,
@@ -179,7 +180,7 @@ const JobDetailDialog = ({
           // `?? ""` — a job whose poster deleted their account is anonymised,
           // not removed (20260901033011), so it has no address to name. getCity
           // answers "" and the share copy falls back to "Louisiana".
-          job={{ id: job.id, title: job.title, budget: job.budget, helper_fee_flat_cents: job.helper_fee_flat_cents, helper_fee_percent: job.helper_fee_percent, category: job.category, city: getCity(job.location ?? "").replace(/,\s*LA\s*$/i, "") }}
+          job={{ id: job.id, title: job.title, budget: job.budget, helper_fee_flat_cents: job.helper_fee_flat_cents, helper_fee_percent: job.helper_fee_percent, category: job.category, city: getCity(job.location ?? "").replace(/,\s*LA\s*$/i, ""), is_group_job: job.is_group_job, helpers_needed: job.helpers_needed, urgent_fee: job.urgent_fee }}
           ariaLabel="Share this job"
         />
       )}
@@ -556,6 +557,7 @@ const JobDetailDialog = ({
             navigate={navigate}
             viewerUserId={viewerUserId}
             viewerAppPosition={viewerAppPosition}
+            viewerApp={viewerApp}
             viewerTier={viewerTier}
             onAskQuestion={handleAskQuestion}
           />

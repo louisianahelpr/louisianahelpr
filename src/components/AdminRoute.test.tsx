@@ -51,6 +51,8 @@ vi.mock("@/hooks/useCurrentUser", () => ({
 // errorLogger posts to Supabase; the route-level report is a side effect, not
 // the contract under test.
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
+// The Not found page itself (PublicLayout, the marketing chrome) is not this component's contract; that AdminRoute shows it is.
+vi.mock("@/pages/info/NotFound", () => ({ default: () => <h1 data-testid="not-found-stub">Page not found</h1> }));
 
 const renderAt = () =>
   render(
@@ -81,17 +83,20 @@ describe("AdminRoute", () => {
     expect(screen.getByText("ADMIN CONSOLE")).toBeInTheDocument();
   });
 
-  it("still redirects a CONFIRMED non-admin — the redirect is correct for them", () => {
+  // FTU-1140 (fix queue 12-03): a CONFIRMED non-admin used to be bounced to /home with no word. They now get the
+  // app's Not found page in place, and still nothing of the console.
+  it("shows a CONFIRMED non-admin the 404 page, with no redirect to /home", async () => {
     hookState.adminStatus = "not_admin";
     renderAt();
-    expect(screen.getByText("DASHBOARD")).toBeInTheDocument();
+    expect(await screen.findByTestId("not-found-stub")).toBeInTheDocument();
+    expect(screen.queryByText("DASHBOARD")).not.toBeInTheDocument();
     expect(screen.queryByText("ADMIN CONSOLE")).not.toBeInTheDocument();
   });
 
   it("shows a retry card — NOT a redirect — when the role could not be determined", () => {
     hookState.adminStatus = "unknown";
     renderAt();
-    expect(screen.getByText(/couldn't verify your access/i)).toBeInTheDocument();
+    expect(screen.getByText(/couldn’t open this page/i)).toBeInTheDocument();
     // The whole point: the admin stays on /admin instead of being bounced.
     expect(screen.queryByText("DASHBOARD")).not.toBeInTheDocument();
   });
@@ -135,7 +140,7 @@ describe("AdminRoute", () => {
     hookState.isLoading = true;
     renderAt();
     expect(screen.queryByText("DASHBOARD")).not.toBeInTheDocument();
-    expect(screen.queryByText(/couldn't verify your access/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/couldn’t open this page/i)).not.toBeInTheDocument();
     expect(screen.queryByText("ADMIN CONSOLE")).not.toBeInTheDocument();
   });
 

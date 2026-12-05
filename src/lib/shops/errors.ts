@@ -12,6 +12,8 @@
  * fails on one with no line here, and on a line here no shops migration raises.
  */
 import { ListingPhotoError } from "@/lib/declutter/errors";
+import { t } from "@/lib/i18n/language";
+import type { MsgKey } from "@/lib/i18n/en";
 
 /**
  * The most a shop item may cost, in cents (owner 11-05, answer 5: raised for catering and big orders). The SQL holds
@@ -118,7 +120,10 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
     "This home kitchen has reached its yearly sales limit, so home-kitchen food can't be ordered or accepted this year.",
   order_not_found: "This order isn't available.",
   order_not_open: "This order isn't waiting for an answer any more.",
-  order_expired: "The 24 hours to accept this order have passed, so it dropped. Nothing was charged.",
+  order_expired: "The time to accept this order has passed, so it dropped. Nothing was charged.",
+  // SHO-191 (20261203155133): an order is never accepted, or called a no-show, for a day that is already over.
+  ready_date_passed: "This order's ready date has passed. Decline it so the buyer's hold is released.",
+  accepted_after_ready_date: "This order was accepted after its ready date, so it can't be a no-show. Cancel it so the buyer is refunded.",
   order_accepted: "The shop already accepted this order, so its cancel policy applies.",
   buyer_unavailable: "This order can't be accepted any more. Decline it so the buyer's card hold is released.",
   // Q345: a block between the two since the order was sent (never says who blocked).
@@ -130,6 +135,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   custom_orders_off: "This shop isn't taking custom orders right now.",
   // The same code met by the shop owner sending a price (shops_quote_custom_request).
   custom_orders_off_shop: "Turn custom orders on, and your shop back on if it is paused, before you send a price.",
+  // SHO-322 (20261203154755): a price the buyer could never pay is not sent.
+  custom_orders_need_setup: "Add your pickup address and the days you fill orders on Edit shop before you send a price.",
   invalid_description: "Describe what you'd like in 1 to 1,000 characters.",
   invalid_wanted_date: "Pick a date from tomorrow to 6 months out.",
   too_many_custom_requests: "You already have 3 open requests with this shop, or sent a lot of requests today. Wait for an answer, withdraw one, or try again tomorrow.",
@@ -215,7 +222,7 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   invalid_side: "Pick the buyer or the shop.",
   strike_not_found: "That strike was already removed or has ended. Refresh the list.",
   member_gone: "That member's account is gone, so there is nobody to give a strike to.",
-  strike_exists: "That side already has an admin strike for this order.",
+  strike_exists: "That side already has a strike for this order.",
   // A refund made by hand in Stripe, recorded by an admin (/code-review of shops-m3-v1 #1).
   invalid_stripe_ref: "Paste the Stripe refund id (it starts with re_).",
   invalid_amount: "Enter the amount refunded, at most what the buyer paid.",
@@ -262,6 +269,7 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   digital_not_cancellable: "A download can't be cancelled. If the file is broken or not as described, report a problem on the order.",
   digital_no_pickup: "A download has no pickup to confirm.",
   digital_no_stock: "A download has no stock count and no wait.",
+  service_no_stock: "A service is booked, not kept in stock, so it has no count to save.",
   files_required: "Add 1 to 5 files for buyers to download.",
   file_type_not_allowed: "Upload a PDF, ZIP, PNG or JPG file.",
   file_too_big: "Each file can be up to 100 MB.",
@@ -325,8 +333,67 @@ const SHOP_ITEM_AI_COPY: Record<string, string> = {
 
 const GENERIC = "Couldn't do that just now. Check your connection and try again.";
 
+/**
+ * SHO-191/192/322/108 (12-03 review, "every new string in English and Spanish"): the codes added or reworded in fix
+ * queue 12-03 have Spanish words (enShopsBrowse / esShopsBrowse, shb.err.*). The rest of the table is still English
+ * only. A message that is exactly one of these English lines is shown in the member's language; until the Spanish
+ * arrives (or with no English dictionary loaded) it stays as written. Guard: src/test/fixQueue1203/q1-02.test.tsx.
+ */
+export const SHOPS_ERROR_KEYS = {
+  order_expired: "shb.err.orderExpired",
+  ready_date_passed: "shb.err.readyDatePassed",
+  accepted_after_ready_date: "shb.err.acceptedAfterReadyDate",
+  custom_orders_need_setup: "shb.err.customOrdersNeedSetup",
+  service_no_stock: "shb.err.serviceNoStock",
+} as const satisfies Record<string, MsgKey>;
+
+/**
+ * SHO-192 (12-03): the order note's contact filter in the buyer's words and language (the SQL sentence reads
+ * "Off-platform payment intent detected in the note..."). Set as userMessage only on the buyer's order path
+ * (invokeShopCheckout in orders.ts); a shop's price note or a Helpr's answer keeps the SQL sentence. null when the
+ * Shops dictionary is not loaded (t() hands back the key): the caller then keeps the SQL sentence, never a raw key.
+ */
+export function noteContactRefusal(): string | null {
+  const key: MsgKey = "shb.ord.noteContactRefusal";
+  const words = t(key);
+  return words && words !== key ? words : null;
+}
+
+/**
+ * Social pages (20261203192627, 12-03): the shop text and FAQ refusals end in one of these English tails, after the
+ * server's reason ("Social media handle detected in the about."). The tail is shown in the member's language; the
+ * reason stays as the server wrote it. With no Shops dictionary loaded the whole sentence stays as written.
+ */
+const SOCIAL_PAGES_TAILS: ReadonlyArray<readonly [string, MsgKey]> = [
+  [" Keep phone numbers, emails, websites and social accounts out of your shop's text. Add your social pages under Social pages instead.", "shb.err.shopTextSocialPages"],
+  [" Keep phone numbers, emails, websites and social accounts off your questions and answers. Add your social pages under Social pages instead.", "shb.err.faqSocialPages"],
+];
+
+function socialPagesRefusal(message: string): string {
+  for (const [tail, key] of SOCIAL_PAGES_TAILS) {
+    if (!message.endsWith(tail)) continue;
+    // The dictionary's tail copy is whole sentences that end in "." (en and es), so it owns the toast's ending.
+    const copy = t(key);
+    return copy && copy !== key ? `${message.slice(0, -tail.length)} ${copy}` : message;
+  }
+  return message;
+}
+
+function inMemberLanguage(text: string): string {
+  for (const [code, key] of Object.entries(SHOPS_ERROR_KEYS)) {
+    if (SHOPS_ERROR_COPY[code] !== text) continue;
+    const words = t(key);
+    return words && words !== key ? words : text;
+  }
+  return text;
+}
+
 /** The plain-words message for any error a Shops call threw or returned. */
 export function shopsErrorMessage(err: unknown): string {
+  return inMemberLanguage(shopsErrorWords(err));
+}
+
+function shopsErrorWords(err: unknown): string {
   if (!err) return GENERIC;
   // Thrown by cleanListingPhoto (shop and item photos alike) in plain words
   // already, as declutterErrorMessage reads it (lh-silent-failure re-review).
@@ -341,6 +408,8 @@ export function shopsErrorMessage(err: unknown): string {
   // The contact-leak filters (check_violation; reject_contact_leak_in_shop and
   // _in_shop_item, 20261017061157) speak to the member already.
   if (e.code === "23514" && /does not allow contact details in Shops\.$/.test(message)) return message;
+  // Social pages (20261203192627, 12-03): the shop text and FAQ refusals now point at the Social pages box.
+  if (e.code === "23514" && / Add your social pages under Social pages instead\.$/.test(message)) return socialPagesRefusal(message);
   if (e.code === "23514") return "Check the details: each field must be filled in.";
   return GENERIC;
 }

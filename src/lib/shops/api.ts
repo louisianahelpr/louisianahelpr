@@ -13,6 +13,7 @@ import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
 import { removeShopObjects } from "./storageCleanup";
 import { checkShopPhotoBytes } from "./photoByteCheck";
 import { squareCropLogo } from "./logoCrop";
+import { SHOP_LINK_KINDS, type ShopLinkKind, type ShopLinks } from "./links";
 
 /** Shop photos live in job-photos under <owner uid>/shops/ (purged with the account). */
 const SHOP_PHOTO_BUCKET = "job-photos";
@@ -66,6 +67,12 @@ export interface ShopPage {
   pin_lng: number;
   offers_selling: boolean;
   offers_quotes: boolean;
+  /** SHO-322 (20261203154755): buyers can ask for a custom order (switch on, a pickup address and an open day).
+   * Missing from an older server: read as unknown. */
+  takes_custom?: boolean;
+  /** SHO-038 (12-03): the shop can take an order at all (it has a pickup address; the server refuses every order
+   * without one). Missing from an older server: read as unknown, so the page behaves as before. */
+  takes_orders?: boolean;
   paused: boolean;
   badges: ShopBadges;
   rating: number | null;
@@ -78,6 +85,9 @@ export interface ShopPage {
   hidden_reason: string | null;
   hours: ShopHour[];
   photos: ShopPhoto[];
+  /** Social pages (20261203192627): the shop's Instagram, Facebook and TikTok links. null for a paused or hidden shop
+   * a visitor reads (the owner always reads their own); missing from an older server. */
+  links?: ShopLinks | null;
   created_at: string;
 }
 
@@ -190,6 +200,16 @@ export async function fetchMyShopId(): Promise<string | null> {
   return (rpcData(await supabase.rpc("shops_my_shop_id"), (e) => rpcErrorMessage("shops_my_shop_id", e)) as string | null) ?? null;
 }
 
+/**
+ * SHO-004 (L91): the member's own shop id while Shops is switched off for them. shops_my_shop_id refuses then
+ * (require_feature), but the shops row's read policy always lets an owner read their own row, so the dashboard can
+ * still finish its open orders (ShopsGate allowOpenOrders, ShopDashboardView).
+ */
+export async function fetchOwnShopIdWhilePaused(userId: string): Promise<string | null> {
+  const row = unwrap(await supabase.from("shops").select("id").eq("owner_id", userId).maybeSingle());
+  return (row as { id?: string } | null)?.id ?? null;
+}
+
 export async function saveMyShop(f: ShopFields): Promise<string> {
   return rpcData(
     await supabase.rpc("shops_save_my_shop", {
@@ -207,6 +227,34 @@ export async function saveMyShop(f: ShopFields): Promise<string> {
     }),
     (e) => rpcErrorMessage("shops_save_my_shop", e),
   ) as string;
+}
+
+/**
+ * Social pages (20261203192627): save the shop's three links in one write (shops_set_my_links). The server checks each
+ * box again (shop_link_normalize) and stores the canonical https link, or null for an empty box. A refused box comes
+ * back with its code as the message and the box in DETAIL: the thrown error carries both as linkCode and linkKind,
+ * so the edit form shows the refusal under that box.
+ */
+export async function setMyShopLinks(links: Record<ShopLinkKind, string>): Promise<ShopLinks> {
+  const res = await supabase.rpc("shops_set_my_links", {
+    p_instagram: links.instagram,
+    p_facebook: links.facebook,
+    p_tiktok: links.tiktok,
+  });
+  if (res.error) {
+    const detail = (res.error as { details?: unknown }).details;
+    const kind = SHOP_LINK_KINDS.find((k) => k === detail);
+    const code = res.error.message.trim();
+    try {
+      rpcData(res, (e) => rpcErrorMessage("shops_set_my_links", e));
+    } catch (thrown) {
+      if (kind && /^link_[a-z_]+$/.test(code) && Object.isExtensible(thrown)) {
+        Object.assign(thrown as object, { linkKind: kind, linkCode: code });
+      }
+      throw thrown;
+    }
+  }
+  return res.data as unknown as ShopLinks;
 }
 
 export async function setShopHours(hours: ShopHour[]): Promise<number> {

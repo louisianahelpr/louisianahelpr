@@ -22,6 +22,7 @@ import { useAgeGate } from "@/hooks/useAgeGate";
 import { AgeGateNote } from "@/components/AgeGateNote";
 import type { ApplyConfirmDialogProps } from "./types";
 import { ApplyEarningsBreakdown } from "./ApplyEarningsBreakdown";
+import { suggestionProblem } from "./suggestionProblem";
 import { ApplyTimeQuestion, canSuggestATime } from "./ApplyTimeQuestion";
 import {
   MAX_PITCH_LENGTH,
@@ -72,6 +73,11 @@ type Props = ApplyConfirmDialogProps & {
    * elsewhere, so it keeps the card (this defaults to false).
    */
   hideEarnings?: boolean;
+  /**
+   * JOB-142 (12-03): false shows the earnings block without its big figure (the setup-fee line and
+   * when you get paid only). The Browse job sheet uses this, since its title row shows the figure.
+   */
+  earningsHeadline?: boolean;
 };
 
 /** One id, so the online effect can take down exactly the toast it put up. */
@@ -91,6 +97,7 @@ export function ApplyBody({
   applyLoading,
   handleApplyConfirm,
   hideEarnings = false,
+  earningsHeadline = true,
 }: Props) {
   const { online } = useOnlineStatus();
   // `helper_unknown` is excluded deliberately — see helperApplyBlockNotice.
@@ -113,6 +120,9 @@ export function ApplyBody({
   // refuses apply_to_job too).
   const { underAge } = useAgeGate();
   const draftKey = pitchDraftKey(userId, jobId);
+  // JOB-144 / JOB-135 (12-03): a suggestion the server would refuse (the job's own day and time, or under 2 hours
+  // away) keeps Apply off; ApplyTimeQuestion says why, right under the fields.
+  const timeBlocked = !!confirmApplyJob && suggestionProblem(confirmApplyJob, applyTimeSuggestion ?? null) !== null;
   const templateKey = pitchTemplateKey(userId);
   const [saveAsTemplate, setSaveAsTemplate] = useState(false);
   const [pendingViolations, setPendingViolations] = useState<DetectedViolation[] | null>(null);
@@ -206,10 +216,14 @@ export function ApplyBody({
 
   // Auto-save the in-progress pitch, so stepping back or dismissing the sheet
   // never loses what the helpr typed.
+  // JOB-144 (12-03): once Apply is tapped the host clears the field; that empty field must not wipe the draft, which
+  // stays until the apply lands (useApplyFlow's onSuccess), so a refused apply gives the note back on reopen.
+  const submittedRef = useRef(false);
+  useEffect(() => { submittedRef.current = false; }, [open, draftKey]);
   useEffect(() => {
     if (!open || !draftKey) return;
     if (applyMessage.length === 0) {
-      safeStorage.removeItem(draftKey);
+      if (!submittedRef.current) safeStorage.removeItem(draftKey);
       return;
     }
     const handle = setTimeout(() => safeStorage.setItem(draftKey, applyMessage), 200);
@@ -237,7 +251,7 @@ export function ApplyBody({
   const applyLabel = wordInLang("jh.s.applyNow", "Apply now");
 
   const handleConfirm = () => {
-    if (underAge) return;
+    if (underAge || timeBlocked) return;
     hapticMedium();
     // SAME CONTRACT AS MESSAGES. The server scans this note exactly as it scans
     // a chat message and, when it trips a rule, stores the application with
@@ -275,7 +289,9 @@ export function ApplyBody({
     }
     // Straight through: no photo, phone or birthday prompt first (owner,
     // 2026-10-14, "no later prompt"; src/test/applyAndPostAskNoProfileDetails.test.tsx).
-    if (draftKey) safeStorage.removeItem(draftKey);
+    // JOB-144 (12-03): the draft is NOT removed here; useApplyFlow removes it once the apply lands.
+    if (draftKey && applyMessage) safeStorage.setItem(draftKey, applyMessage);
+    submittedRef.current = true;
     if (saveAsTemplate && templateKey && applyMessage.trim()) {
       safeStorage.setItem(templateKey, applyMessage.trim());
     }
@@ -293,7 +309,7 @@ export function ApplyBody({
       )}
 
       {confirmApplyJob && !hideEarnings && (
-        <ApplyEarningsBreakdown confirmApplyJob={confirmApplyJob} platformFee={platformFee} />
+        <ApplyEarningsBreakdown confirmApplyJob={confirmApplyJob} platformFee={platformFee} earningsHeadline={earningsHeadline} />
       )}
 
       {confirmApplyJob && setApplyTimeSuggestion && canSuggestATime(confirmApplyJob) && (
@@ -512,6 +528,12 @@ export function ApplyBody({
           gets plain flow: no sticky, no negative margin, no shadow, and the
           row's own `pb` is the only thing under the button. */}
       {underAge && <AgeGateNote kind="apply" className="pt-2" />}
+      {/* JOB-141 (12-03): the street address comes after the Helpr accepts (owner 2026-11-20), said where they apply.
+          It sits ABOVE the button, so nothing is stranded under the CTA on a sheet that fits
+          (e2e/happy-path/apply-sticky-overlap.spec.ts: under it the gap measured 50.9px, over the 48px cap). */}
+      <p className="pt-2 font-sans text-ds-12 text-muted-foreground" data-apply-addr-when="">
+        {wordInLang("jh.ap.addrAfterAccept", "You'll get the street address after you accept the job.")}
+      </p>
       <div className="flex gap-1.5 pt-2">
         {/* Same primitive and surface as every other primary CTA in the app,
             JobDetailFooter's included — one button, one set of effects: the glossy
@@ -531,7 +553,7 @@ export function ApplyBody({
           size="lg"
           type="button"
           onClick={handleConfirm}
-          disabled={applyLoading || underAge}
+          disabled={applyLoading || underAge || timeBlocked}
           className="flex-1 min-w-0 h-14 px-4 group disabled:opacity-60"
         >
           <span>

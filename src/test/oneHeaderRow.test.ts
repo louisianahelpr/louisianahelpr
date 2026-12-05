@@ -39,6 +39,7 @@ const HEADER_H1: Record<string, string> = {
 const NOT_A_PAGE_HEADER: Record<string, string> = {
   "src/components/AppLockGate.tsx": "the app-lock screen (Face ID), shown before any page",
   "src/components/ForceUpdateGate.tsx": "the update-required screen, outside the router",
+  "src/components/RouteErrorBoundary.tsx": "the route crash card drawn in place of a page that threw; its h1 takes focus so a screen reader hears what happened (FTU-1621), not a title row",
   "src/components/JobsSectionSkeleton.tsx": "sr-only heading of a loading skeleton",
   "src/components/LoginRouteSkeleton.tsx": "the sign-in screen's loading skeleton (signed out)",
   "src/components/MessagesRouteSkeleton.tsx": "sr-only heading of a loading skeleton (Messages, only while the title is not in the desktop bar)",

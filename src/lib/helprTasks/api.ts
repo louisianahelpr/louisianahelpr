@@ -17,7 +17,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { cleanListingPhoto, LISTING_PHOTO_UPLOAD_TYPES } from "@/lib/declutter/photos";
 import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
-import { rpcErrorMessage } from "./errorCopy";
+import { isDeliverIdRefusal, rpcErrorMessage } from "./errorCopy";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import type { SellerWindow } from "@/lib/declutter/pickupSlots";
 import { assertLivePhoto } from "@/lib/declutter/livePhoto";
@@ -105,9 +105,13 @@ export interface MyTask {
   trip_miles: number;
   take_home_cents: number;
   pickup_slot_start: string | null;
-  payout_status: "pending" | "succeeded" | "failed" | "nothing_due" | null;
+  /** DEC-206: every value helpr_task_payouts.status's CHECK allows (held_for_review, settled_by_hand were missing). */
+  payout_status: "pending" | "succeeded" | "failed" | "nothing_due" | "held_for_review" | "settled_by_hand" | null;
   /** AUD31-27 (20261031202929): when a finished task ended; null while it is under way. Absent before that migration. */
   ended_at?: string | null;
+  /** DEC-206 (20261203200820): what the payout row really sends (after any fee debt and the one-time setup fee); null
+   *  until the payout row exists. Absent before that migration. */
+  amount_cents?: number | null;
 }
 
 export interface MyVehicle {
@@ -164,6 +168,14 @@ export async function fetchOpenCount(): Promise<OpenCountRow[] | null> {
 
 export async function fetchMyTasks(): Promise<MyTask[]> {
   return data<MyTask[] | null>(await supabase.rpc("helpr_my_tasks"), (e) => rpcErrorMessage("helpr_my_tasks", e)) ?? [];
+}
+
+/**
+ * FTU-1262 (fix queue 12-03 Q1-07): how many delivery strikes the signed-in Helpr has (helpr_my_delivery_strikes,
+ * 20261203193644): the same count helpr_task_give_job_strike reads to pick the rung. Their own count only.
+ */
+export async function fetchMyDeliveryStrikes(): Promise<number> {
+  return data<number | null>(await supabase.rpc("helpr_my_delivery_strikes"), (e) => rpcErrorMessage("helpr_my_delivery_strikes", e)) ?? 0;
 }
 
 /** One stop of the Helpr's route (helpr_my_route): exact address and point only where helpr_task_view shows them. */
@@ -277,13 +289,30 @@ export async function fetchSamePickupSlot(taskId: string): Promise<string | null
   return data<string | null>(res, (e) => rpcErrorMessage("helpr_task_same_pickup_slot", e));
 }
 
+/**
+ * FTU-0754 / FTU-0975: true when this accept's refusal opened the ID sheet, which explains it, so the caller shows no
+ * toast on top of it. False when the sheet could not open: the caller's toast is then the only answer.
+ */
+export function idSheetOpened(err: unknown): boolean {
+  return (err as { idSheetOpened?: unknown } | null)?.idSheetOpened === true;
+}
+
 /** Take a task with a 30-minute pickup time (inside the source's pickup times). */
 export async function acceptTask(taskId: string, pickupSlotStartIso: string): Promise<void> {
-  data(await supabase.rpc("helpr_task_accept", { p_task_id: taskId, p_pickup_slot_start: pickupSlotStartIso }), (e) => {
-    // A delivery Helpr verifies when taking a delivery (owner 2026-10-30): the one ID sheet, and the job stays open.
-    if (identityRefusal(e) === "deliver") openIdentityCheck("deliver");
-    return rpcErrorMessage("helpr_task_accept", e);
-  });
+  let opened = false;
+  try {
+    data(await supabase.rpc("helpr_task_accept", { p_task_id: taskId, p_pickup_slot_start: pickupSlotStartIso }), (e) => {
+      // A delivery Helpr verifies when taking a delivery (owner 2026-10-30): the one ID sheet, and the job stays open.
+      // FTU-0975: helpr_task_accept's own ID refusal (isDeliverIdRefusal, ./errorCopy.ts) is the same ID moment.
+      if (identityRefusal(e) === "deliver" || isDeliverIdRefusal(e)) {
+        opened = openIdentityCheck("deliver");
+      }
+      return rpcErrorMessage("helpr_task_accept", e);
+    });
+  } catch (e) {
+    if (opened && e && typeof e === "object" && Object.isExtensible(e)) Object.assign(e, { idSheetOpened: true });
+    throw e;
+  }
 }
 
 /** Back out before the pickup. Under 2 hours before the pickup time it costs a delivery strike, unless the seller moved the time. */

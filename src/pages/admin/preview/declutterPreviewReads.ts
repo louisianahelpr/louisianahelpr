@@ -9,7 +9,7 @@
 export const DECLUTTER_PREVIEW_READ_RPCS: ReadonlySet<string> = new Set([
   "declutter_admin_open_problems", "declutter_admin_pending_items", "declutter_admin_problem_case",
   "declutter_admin_problem_talk", "declutter_admin_reported_items", "declutter_admin_reported_questions",
-  "declutter_admin_reported_reviews", "declutter_admin_reported_wanted", "declutter_auto_free_days_state",
+  "declutter_admin_reported_reviews", "declutter_admin_reported_wanted", "declutter_admin_waiting_orders", "declutter_auto_free_days_state",
   "declutter_bundle_applies", "declutter_bundle_preview", "declutter_bundle_rule", "declutter_bundle_sellers",
   "declutter_checkout_porch_days", "declutter_chosen_meetup_hours", "declutter_delivery_open_times",
   "declutter_delivery_raise_status", "declutter_donation_partners_near", "declutter_dropped_into_budget",
@@ -19,7 +19,7 @@ export const DECLUTTER_PREVIEW_READ_RPCS: ReadonlySet<string> = new Set([
   "declutter_item_pickup_places", "declutter_item_pickup_windows", "declutter_item_questions",
   "declutter_keep_up_state", "declutter_listed_for_me", "declutter_listing_manage_state", "declutter_managed_overview",
   "declutter_manager_message_labels", "declutter_map_pins", "declutter_meetup_spot_suggestions",
-  "declutter_meetup_spots_near", "declutter_my_cart", "declutter_my_donations", "declutter_my_free_pause",
+  "declutter_meetup_spots_near", "declutter_my_cart", "declutter_my_donations", "declutter_my_ended_put_back", "declutter_my_free_pause",
   "declutter_my_handover", "declutter_my_item_review", "declutter_my_item_view_counts", "declutter_my_manager_grants", "declutter_my_meetup_spots",
   "declutter_my_move_out_date", "declutter_my_moving_sale", "declutter_my_offers", "declutter_my_order_cards", "declutter_my_order_talks",
   "declutter_my_paid_cents", "declutter_my_porch_days", "declutter_my_porch_places", "declutter_my_question_ids",
@@ -30,7 +30,7 @@ export const DECLUTTER_PREVIEW_READ_RPCS: ReadonlySet<string> = new Set([
   "declutter_seller_can_ship", "declutter_ship_options_state", "declutter_seller_delivery_booking", "declutter_seller_delivery_offer",
   "declutter_seller_item_private", "declutter_seller_moving_sale", "declutter_seller_on_time_handovers", "declutter_seller_pickup_count", "declutter_seller_porch_places", "declutter_seller_away_until", "declutter_selling_home",
   "declutter_seller_sold_count", "declutter_setup_helpr", "declutter_sold_item_card", "declutter_visible_reviews", "declutter_wanted_browse",
-  "get_public_profile_stats", "get_safe_profiles", "get_user_last_active", "helpr_my_route", "helpr_my_tasks", "helpr_route_suggestions",
+  "get_public_profile_stats", "get_safe_profiles", "get_user_last_active", "helpr_my_delivery_strikes", "helpr_my_route", "helpr_my_tasks", "helpr_route_suggestions",
   "helpr_task_no_show_report", "helpr_task_pickup_windows", "helpr_task_same_pickup_slot", "helpr_task_talk_view",
   "helpr_task_view", "helpr_tasks_open_count", "helpr_tasks_open_near",
 ]);

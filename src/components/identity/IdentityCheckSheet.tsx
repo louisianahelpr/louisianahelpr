@@ -47,6 +47,9 @@ const COPY: Record<Exclude<IdentityView, "start">, Words> = {
   verified: { title: "idv.verified.title", body: "idv.verified.body" },
 };
 
+/** FTU-0747: done, after a refused offer sent them here; the offer still has to go out. */
+const VERIFIED_OFFER: Words = { title: "idv.verified.title", body: "idv.verified.bodyOffer" };
+
 /** "With our team" for over 48 hours with no decision: lead with a fresh check. */
 const STALE_REVIEW: Words = { title: "idv.stale.title", body: "idv.stale.body" };
 
@@ -93,7 +96,9 @@ export function IdentityCheckHost() {
     if (!idSettled) return;
     const next = new URLSearchParams(params);
     // Owner 2026-11-20: the Declutter reasons (claim, get_paid) are gone; an older link still opens the sheet, in its general words.
-    const entryReason: IdentityCheckReason = "general";
+    // FTU-0747: a poster sent to Stripe by a refused offer comes back with verify_reason=post (start() below adds it to
+    // return_path), so the done view tells them to send the offer again instead of "You're all set".
+    const entryReason: IdentityCheckReason = params.get("verify_reason") === "post" ? "post" : "general";
     next.delete("verify_id");
     next.delete("verify_reason");
     next.delete("idv");
@@ -134,12 +139,18 @@ export function IdentityCheckHost() {
   const copy =
     view === "start" ? null
     : view === "with_team" ? (restartOff ? REVIEW_ONLY : staleReview ? STALE_REVIEW : COPY.with_team)
+    : view === "verified" && reason === "post" ? VERIFIED_OFFER
     : COPY[view];
 
   const start = async () => {
     setLoading(true);
     try {
-      const returnPath = `${window.location.pathname}${window.location.search}`;
+      // FTU-0747: carry the offer reason through Stripe so the return reopens on the offer's words.
+      const back = new URLSearchParams(window.location.search);
+      back.delete("verify_reason");
+      if (reason === "post") back.set("verify_reason", "post");
+      const query = back.toString();
+      const returnPath = `${window.location.pathname}${query ? `?${query}` : ""}`;
       const { data, error } = await supabase.functions.invoke("stripe-idv-start", {
         body: { native: isNativePlatform, return_path: returnPath },
       });
@@ -182,7 +193,7 @@ export function IdentityCheckHost() {
       // leaves; in the app Stripe opens over the sheet and we refetch on return.
       await openExternalUrl(data.url, () => {
         void refresh();
-        openIdentityCheck("general");
+        openIdentityCheck(reason === "post" ? "post" : "general");
       });
       if (isNativePlatform) closeIdentityCheck();
     } catch (e: unknown) {

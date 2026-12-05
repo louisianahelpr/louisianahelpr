@@ -208,10 +208,22 @@ const isAmazonUrl = (u: string) => {
   }
 };
 
-/** Where an item's email link goes: the shop for most, our guide page for an Amazon item. */
-export function emailLink(href: string, guide: string | null | undefined, appUrl: string): string {
+/**
+ * A gift row's #link on its guide page: a copy of src/content/giftGuidePickAnchor.ts pickAnchor (edge code can't
+ * import src/; src/test/fixQueue1203/q5-145.test.tsx keeps the two equal).
+ */
+export const pickAnchor = (name: string): string =>
+  `gift-${name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80)}`;
+
+/**
+ * Where an item's email link goes: the shop for most, our guide page for an Amazon item, opened ON that gift
+ * (FTU-1023: the guide's own #link for it, so the reader doesn't land at the top of 100+ gifts).
+ */
+export function emailLink(href: string, guide: string | null | undefined, appUrl: string, name?: string): string {
   if (!isAmazonUrl(href)) return href;
-  return `${appUrl}/gift-guides${guide && /^[a-z0-9-]{1,60}$/.test(guide) ? `/${guide}` : ""}`;
+  const okGuide = !!guide && /^[a-z0-9-]{1,60}$/.test(guide);
+  const anchor = okGuide && name?.trim() ? `#${pickAnchor(name)}` : "";
+  return `${appUrl}/gift-guides${okGuide ? `/${guide}` : ""}${anchor}`;
 }
 
 /** The photo an email may show (none for Amazon). */

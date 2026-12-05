@@ -1,6 +1,8 @@
-import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
+import { usePayoutRowState } from "@/hooks/usePayoutRowState";
 import { useStripeConnectStatus } from "@/hooks/useStripeConnectStatus";
 import { PayoutStatusRow } from "./PayoutStatusRow";
+
+const RESERVE = { kind: "reserve" } as const;
 
 /**
  * The Profile landing's getting-started slot: can we pay you.
@@ -18,12 +20,16 @@ export function PayoutSlot({ onSetUp }: { onSetUp: () => void }) {
   // re-opening Profile in the same session paints the payout state on the
   // first frame instead of re-asking Stripe every mount.
   const { payoutPrompt, refetchStatus } = useStripeConnectStatus();
-  // Owner ruling 2026-10-23: payout setup is paused; the row says so instead
-  // of offering "Set up".
-  const setupPaused = usePayoutSetupPaused();
+  // Owner ruling 2026-10-23 (paused) and 2026-10-25 (not hired yet).
+  const row = usePayoutRowState();
 
   // The row disappears completely once it has nothing to say.
-  if (payoutPrompt.kind === "none") return null;
+  // FTU-0600: setup not offered (paused or not hired yet) draws nothing at
+  // all, not the loading reserve and not the "couldn't check" row.
+  if (payoutPrompt.kind === "none" || row === "hidden") return null;
+  // FTU-1412: while the hire answer loads, hold the row's space with its
+  // reserve (it offers nothing), so the page below does not jump.
+  const prompt = row === "pending" ? RESERVE : payoutPrompt;
   return (
     /* NO CARD BEHIND THIS BANNER. Owner, 2026-09-11: remove the white card
        behind "Finish setting up". `PayoutStatusRow` draws its own bordered,
@@ -31,10 +37,13 @@ export function PayoutSlot({ onSetUp }: { onSetUp: () => void }) {
        inside a box. */
     <div className="space-y-2">
       <PayoutStatusRow
-        prompt={payoutPrompt}
+        prompt={prompt}
         onSetUp={onSetUp}
         onRetry={refetchStatus}
-        setupPaused={setupPaused}
+        // Always false here (a paused or not-yet-hired row returned above as
+        // "hidden"); passed so the row's own paused rule stays wired
+        // (payoutSetupPausedEntryPoints guard).
+        setupPaused={false}
       />
     </div>
   );

@@ -98,7 +98,7 @@ describe("You › Settings, board 52", () => {
       expect(screen.getByText(TAB_TITLES[key])).toBeTruthy();
     }
     expect([TAB_TITLES.profile, TAB_TITLES.security, TAB_TITLES.warnings, TAB_TITLES.support]).toEqual([
-      "Edit profile", "Account and security", "Warnings and strikes", "Help",
+      "Edit profile", "Account and security", "Account standing", "Help",
     ]);
   });
 

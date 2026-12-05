@@ -21,12 +21,12 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useFeatureStatus } from "@/hooks/useFeature";
 import { useNeedsYouCounts } from "@/lib/needsYouStore";
 import { ListedWhatNext } from "./ListedWhatNext";
-import { ListedForYouCard } from "./ListedForYouCard";
 import { YourPageLink } from "@/components/profile/YourPageLink";
 import { ManagerWaitingForOkGate } from "./ManagerWaitingForOkGate";
 import { ManagerPanelGate } from "./ManagerPanelGate";
 import { BoughtWhatNext } from "./BoughtWhatNext";
-import { fetchMyCart, fetchMySales, fetchOpenFreeRequestCounts, fetchPhotos, fetchDropStates, photoPublicUrl, withdrawItem } from "@/lib/declutter/api";
+import { fetchMyCart, fetchMySales, fetchOpenFreeRequestCounts, fetchPhotos, fetchDropStates, fetchWatching, photoPublicUrl, withdrawItem } from "@/lib/declutter/api";
+import { declutterMineItems } from "./declutterMineItems";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { fetchMyPayouts } from "@/lib/declutter/handover";
 import { listingNextStep, listingRowLine } from "./listingStatusLine";
@@ -62,6 +62,7 @@ import { SectionTabs, useSectionTab } from "@/components/sections/SectionTabs";
 import {
   OLD_DECLUTTER_VIEWS,
   oldDeclutterView,
+  tabFromOldTabLink,
   type DeclutterTab,
   type DeclutterTodo,
   type OldDeclutterView,
@@ -69,7 +70,6 @@ import {
 import { HaulAwayCard, HaulAwayItemActions, HaulAwayItemLine, HaulAwayTooSoonTip } from "./DeclutterHaulAway";
 import { DonationReceipts } from "./DeclutterDonate";
 import { DeclutterEmptyCard } from "./DeclutterEmptyCard";
-import { haulAwayPostJobPath } from "@/lib/declutter/haulAwayLink";
 // Types only: the predicates (oneTripGroup, haulJobToDelete) come with the lazily loaded haul-away code (Q178).
 import type { HaulAwayRow } from "@/lib/declutter/haulAwayParam";
 import { useArrivalGate } from "@/hooks/useArrivalGate";
@@ -77,14 +77,13 @@ import { DeclutterHomeSkeleton, DeclutterTabBones, ListingsSkeleton, TabSkeleton
 import { ListingThumb } from "./ListingThumb";
 import { isListingsRow, myItemsQuery, PAST_LISTING, useMyItemsFollowNotices } from "./myItemsQuery";
 import { useOpenProblems } from "./useOpenProblems";
-import { releaseHaulJob } from "./releaseHaulJob";
-import { loadModule, untilReload } from "@/lib/loadModule";
+import { haulLib, useHaulRowActions } from "./useHaulRowActions";
+import { PutBackOnSaleButton, useEndedPutBack } from "./DeclutterReopenListing";
+import { untilReload } from "@/lib/loadModule";
 import { t, useLanguage } from "@/lib/i18n/language";
-import { DECLUTTER_SETTINGS, ListingPrice, matchesListingSearch, SellingSettingsEntry, SOLD } from "./declutterSellingParts";
+import { DECLUTTER_SETTINGS, ListedForYouCard, ListingPrice, matchesListingSearch, SellingSettingsEntry, SOLD } from "./declutterSellingParts";
 import "@/lib/i18n/enDeclutter";
 
-/** The haul-away server calls load with My listings' first haul-away read, never on another route's path (Q178). */
-const haulLib = () => loadModule(() => import("@/lib/declutter/haulAway"));
 // The delivery screens load on their own (Q178, 2026-10-17): imported statically from two Declutter screens, the shared Helpr task module rode in signed-in-shared and put /posts over its budget.
 const DeliverView = lazy(() => import("./DeclutterDeliveryViews").then((m) => ({ default: m.DeliverView })));
 
@@ -154,23 +153,9 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
   });
   const haulById = useMemo(() => new Map<string, HaulAwayRow>((haul.data?.rows ?? []).map((r) => [r.item_id, r])), [haul.data]);
   const freeIds = useMemo(() => new Set((mine.data ?? []).filter((i) => i.current_price_cents === 0).map((i) => i.id)), [mine.data]);
-  const putBack = useMutation({
-    mutationFn: async (row: HaulAwayRow) => {
-      const lib = (await haulLib()) ?? (await untilReload());
-      await releaseHaulJob(row, lib);
-      return lib.cancelHaulAway(row.item_id);
-    },
-    onSuccess: (status) => {
-      toast(status === "live" ? t("decl.sl.backOnSale") : t("decl.sl.haulCancelled"));
-      void qc.invalidateQueries({ queryKey: ["declutter"] });
-    },
-    onError: (err) => toast.error(declutterErrorMessage(err)),
-  });
-  const finishBooking = useMutation({
-    mutationFn: async (row: HaulAwayRow) => releaseHaulJob(row, (await haulLib()) ?? (await untilReload())),
-    onSuccess: (_v, row) => navigate(haulAwayPostJobPath([row.item_id])),
-    onError: (err) => toast.error(declutterErrorMessage(err)),
-  });
+  // DEC-518 review: an ended listing no haul-away holds (the server decides which) gets "Put back on sale".
+  const endedPutBack = useEndedPutBack(userId, (mine.data ?? []).some((i) => i.status === "ended"));
+  const { putBack, finishBooking } = useHaulRowActions(); // a haul-away row's Put back on sale / Finish booking
   // An id, not a snapshot (money review 5): the sheet always shows the freshly read listing.
   const [managingId, setManagingId] = useState<string | null>(null);
   const managing = (mine.data ?? []).find((i) => i.id === managingId) ?? null;
@@ -319,6 +304,9 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
                     <ChevronRight aria-hidden className="h-5 w-5" />
                   </Button>
                 )}
+                {item.status === "ended" && !haulById.get(item.id) && endedPutBack.data?.has(item.id) && (
+                  <PutBackOnSaleButton itemId={item.id} quiet />
+                )}
                 {(item.status === "draft" || item.status === "pending_review") && (
                   <Button
                     type="button"
@@ -394,7 +382,7 @@ function SellingView({ userId, haulOn, movingOutOn, todo, search, onClearSearch 
       {!searching && <>
         <YourPageLink slim />
         <ListedWhatNext />
-        <ListedForYouCard />
+        <ListedForYouCard userId={userId} />
         <ManagerWaitingForOkGate userId={userId} />
         <ManagerPanelGate only="status" />
         <TabletSellRow />
@@ -474,6 +462,10 @@ function DeclutterMemberHome() {
   // cached read useUnansweredQuestions makes (and the tab row already waits for), so nothing new is fetched.
   const mineForCount = useQuery({ ...myItemsQuery(user?.id ?? ""), enabled: !!user?.id });
   const forSale = mineForCount.data ? liveListingCount(mineForCount.data) : undefined;
+  // FTU-1058: My Declutter names Saved, so a returning buyer finds it without scrolling to the end of Buying. The same
+  // cached read as the hearts and the Saved list (["declutter", "watching", id]).
+  const savedIds = useQuery({ queryKey: ["declutter", "watching", user?.id ?? ""], queryFn: () => fetchWatching(user?.id ?? ""), enabled: !!user?.id });
+  const savedCount = savedIds.data?.size ?? 0;
   const tabsReady = useArrivalGate(true, wanted.settled && haulAway.settled && movingOut.settled && todoSettled && questions.settled);
   const wantedOn = wanted.on;
   const [sectionTab] = useSectionTab<DeclutterTab>(wantedOn ? MINE_TABS_WITH_WANTED : MINE_TABS_FREE);
@@ -483,7 +475,9 @@ function DeclutterMemberHome() {
   // emails): mine|offers|cart open their tab; deliver and wanted stay sub-views
   // (Wanted only while its switch is on; its tab is hidden, owner 2026-10-19).
   const subView: "deliver" | "wanted" | null = asked === "deliver" ? "deliver" : asked === "wanted" && wantedOn ? "wanted" : null;
-  const fromView: DeclutterTab | null = legacy ? oldDeclutterView(legacy, todo) : asked === "buying" || asked === "selling" ? asked : null;
+  // DEC-517 (deep audit 12-03): the manager invite notice linked to ?tab=managing, a tab that never existed (Browse
+  // opened). Its Accept / Decline card is on Selling, so such a link opens Selling and is rewritten to it.
+  const fromView: DeclutterTab | null = legacy ? oldDeclutterView(legacy, todo) : asked === "buying" || asked === "selling" ? asked : tabFromOldTabLink(params.get("tab"));
   const view: DeclutterTab = subView ?? fromView ?? sectionTab;
   // An old ?view= link is rewritten to ?tab= once the badges' reads are in
   // (they decide which side an offers/cart link meant), keeping its other params and its router state
@@ -532,7 +526,8 @@ function DeclutterMemberHome() {
   // DESKTOP keeps its row: the tabs, then Browse's search, filters and map, and the gear last (Jobs, owner 2026-10-30).
   const mine: SectionMineMenu = {
     title: tr("decl.myDeclutter"),
-    items: lists.map((l) => ({ key: l.value, label: tr(l.labelKey), to: `/declutter?tab=${l.value}`, count: l.count, quiet: l.quiet })),
+    // FTU-1058: Saved sits under Buying (it is Buying's last list), only while something is saved.
+    items: declutterMineItems(lists.map((l) => ({ ...l, label: tr(l.labelKey) })), savedCount, (n) => tr("decl.mine.saved", { n })),
     settings: { label: DECLUTTER_SETTINGS.label, to: DECLUTTER_SETTINGS.path },
   };
   // The tab row's tabs, on desktop and (F153) on a phone: Selling's to-dos are a dot beside its for-sale count.

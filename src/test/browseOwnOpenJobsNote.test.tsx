@@ -31,7 +31,7 @@ vi.mock("@/integrations/supabase/client", () => {
   return { supabase: { from: (t: string) => (t === "jobs" ? chain : null) } };
 });
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
-vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 0, useFirstPayoutFeeCents: () => 0 }));
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0, useFirstPayoutFeeCents: () => 0 }));
 vi.mock("@/hooks/useProfile", () => ({ useProfile: () => ({ data: null }) }));
 vi.mock("@/hooks/useHelprActivity", () => ({ useHelprActivity: () => ({ activity: null }) }));
 vi.mock("@/hooks/useNotifyWhenWorkLands", () => ({ useNotifyWhenWorkLands: () => vi.fn() }));

@@ -937,6 +937,7 @@ export const RPC_ERROR_COPY = {
     refund_amount_unknown: DC.refund_amount_unknown,
     seller_set_out: DC.seller_set_out,
     too_early: DC.too_early,
+    porch_photo_first: DC.porch_photo_first,
   },
   declutter_report_problem: {
     account_restricted: DC.account_restricted,
@@ -1604,6 +1605,15 @@ export const RPC_ERROR_COPY = {
     not_authenticated: DC.not_authenticated,
     under_18: DC.under_18,
   },
+  // DEC-522 review (20261203171626): the seller takes a waiting listing as her own draft, to edit before it goes up.
+  declutter_edit_listed_for_me: {
+    account_restricted: DC.account_restricted,
+    declutter_strikes_blocked: DC.declutter_strikes_blocked,
+    feature_disabled: DC.feature_disabled,
+    item_not_found: DC.item_not_found,
+    not_authenticated: DC.not_authenticated,
+    under_18: DC.under_18,
+  },
   // LEAD-LIST-FOR-SELLER (20261101034159).
   declutter_decline_listed_for_me: {
     account_restricted: DC.account_restricted,
@@ -1711,6 +1721,8 @@ export const RPC_ERROR_COPY = {
     invalid_message: DC.invalid_message,
     invalid_method: DC.invalid_method,
     invalid_offer_amount: DC.invalid_offer_amount,
+    // DEC-078 / FTU-1191: raised by declutter_set_offer_rules (20261203173255), which the manager path calls.
+    floor_required: DC.floor_required,
     invalid_offer_rules: DC.invalid_offer_rules,
     invalid_payout: DC.invalid_payout,
     invalid_pickup_windows: DC.invalid_pickup_windows,
@@ -2047,6 +2059,8 @@ export const RPC_ERROR_COPY = {
     account_restricted: DC.account_restricted,
     declutter_strikes_blocked: DC.declutter_strikes_blocked,
     feature_disabled: DC.feature_disabled,
+    // DEC-078 / FTU-1191 (20261203173255): auto answers need a lowest price below the price.
+    floor_required: DC.floor_required,
     invalid_offer_rules: DC.invalid_offer_rules,
     item_not_editable: DC.item_not_editable,
     item_not_found: DC.item_not_found,

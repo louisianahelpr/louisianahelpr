@@ -35,7 +35,7 @@ import { isTestRecipient } from '../_shared/testRecipient.ts'
 import { renderEmail } from '../_shared/email-templates/render.ts'
 import { SponsorAdminEmail, SponsorConfirmationEmail, type SponsorEmailSignup } from '../_shared/email-templates/sponsor-25days.tsx'
 import { caughtMessage } from '../_shared/caughtMessage.ts'
-import { SPONSOR_LIMITS, closedGiveawayDays, sniffLogoType, validateSponsorSignup } from '../_shared/sponsorSignup.ts'
+import { SPONSOR_LIMITS, closedGiveawayDays, giveawaysOver, sniffLogoType, validateSponsorSignup, withNextYearNote } from '../_shared/sponsorSignup.ts'
 import { serve } from '../_shared/buildStamp.ts'
 import { writeAdminAudit } from '../_shared/adminAuditLog.ts'
 import { postSlackOpsAlert } from '../_shared/slack-alerts.ts'
@@ -259,6 +259,10 @@ async function handleSignup(req: Request): Promise<Response> {
     logNotCreated('days_closed', { closed_days: closed, brand: s.brandName })
     return json({ error: 'full', full_days: closed }, 409)
   }
+  // FTU-1093 (audit 12-3): after Dec 25 every day is closed, so the sign-up is any day for NEXT December (sign-ups never
+  // close, owner 11-18); the notes say so and the brand gets the next-year thank-you, not "confirm your day".
+  const nextYear = giveawaysOver(Date.now())
+  if (nextYear) s.notes = withNextYearNote(s.notes)
 
   const img = await readImage(form.get('logo'), true)
   if (typeof img === 'string') {
@@ -321,7 +325,7 @@ async function handleSignup(req: Request): Promise<Response> {
     brandName: s.brandName, contactName: s.contactName, email: s.email, phone: s.phone, website: s.website,
     instagram: s.instagram, facebook: s.facebook, tiktok: s.tiktok, prizeDescription: s.prizeDescription,
     prizeValue: s.prizeValue, shipTo: s.shipTo, notes: s.notes, daysLabel: daysLabel(s.days, s.anyDay),
-    showOnWall: s.showOnWall, ref: s.ref,
+    showOnWall: s.showOnWall, ref: s.ref, nextYear,
   }
   await sendEmails(admin, emailSignup, logoPath, honeypotFilled)
   // The saved row's id, for the edge log and any later client check (the page today reads ok only).
@@ -347,7 +351,7 @@ async function sendConfirmation(admin: SupabaseClient, key: string, s: SponsorEm
       return
     }
     const { html, text } = await renderEmail(React.createElement(SponsorConfirmationEmail, { s, adminEmail: SUPPORT_EMAIL }))
-    await sendWithResend(key, { to: s.email, from: FROM_DEFAULT, subject: "You're in! 25 Days of Louisiana Giveaways 🎄", html, text, replyTo: SUPPORT_EMAIL })
+    await sendWithResend(key, { to: s.email, from: FROM_DEFAULT, subject: s.nextYear ? "Thanks! 25 Days of Louisiana Giveaways 🎄" : "You're in! 25 Days of Louisiana Giveaways 🎄", html, text, replyTo: SUPPORT_EMAIL })
   } catch (e) {
     console.error('[sponsor-25days] confirmation email failed:', caughtMessage(e))
   }

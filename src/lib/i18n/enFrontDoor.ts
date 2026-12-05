@@ -262,8 +262,8 @@ export const enFrontDoor = {
   "fd.auth.mismatch": "That email or password doesn’t match. Give it another try.",
   "fd.auth.captcha": "The security check didn’t finish. Give it a second and try again.",
   "fd.auth.connection": "Connection trouble. Check your signal and try again.",
-  "fd.auth.exists": "An account already uses that email. Try signing in instead.",
-  "fd.auth.signInFailed": "Couldn’t sign you in. Give it another try.",
+  "fd.auth.exists": "An account already uses that email. Try logging in instead.",
+  "fd.auth.signInFailed": "Couldn’t log you in. Give it another try.",
   "fd.auth.resetFailed": "Couldn’t update your password. Give it another try.",
   "fd.auth.pwLength": "at least {n} characters",
   "fd.auth.pwMix": "an uppercase letter, a lowercase letter, a number and a symbol",
@@ -322,6 +322,10 @@ export const enFrontDoor = {
   "fd.oauth.linkingOff": "Connecting {withP} to an existing account isn’t switched on yet. Your account is unchanged; try again later.",
   "fd.oauth.multiple": "More than one Helpr account uses this email, so we couldn’t tell which one is yours. Contact Helpr support from the Help page and we’ll sort it out.",
   "fd.oauth.failed": "{p} sign-in didn’t work — give it another try?",
+  // FTU-1572: the confirm link of a sign-up made in the app, opened in Safari.
+  "fd.pend.appTitle": "You’re confirmed",
+  "fd.pend.appBody": "Go back to the Louisiana Helpr app to finish.",
+  "fd.pend.appOpen": "Open the app",
 } as const;
 
 addEnglish(enFrontDoor);

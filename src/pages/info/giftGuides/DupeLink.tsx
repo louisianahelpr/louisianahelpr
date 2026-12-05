@@ -26,7 +26,11 @@ export function DupeLink({ dupes, of, solo = false }: { dupes: GuideDupe[]; of: 
       .then((m) => m ?? untilReload())
       .then(
         (m) => { if (live) setPanel(() => m.DupePanel); },
-        (e) => report(e as Error, { tags: { source: "DupeLink.loadPanel" } }),
+        (e) => {
+          report(e as Error, { tags: { source: "DupeLink.loadPanel" } });
+          // FTU-0911: closed again, so the next tap tries the load again (it stayed "open" and dead before).
+          if (live) setOpen(false);
+        },
       );
     return () => {
       live = false;

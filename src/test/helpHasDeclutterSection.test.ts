@@ -23,6 +23,8 @@ describe("Help has a Declutter section (AUD31-23)", () => {
     expect(qs).toEqual([
       "How do I buy something on Declutter?",
       "How do I sell?",
+      // FTU-0862 (Q4-15): what may not be listed (src/lib/declutter/notAllowed.ts), answered beside How do I sell.
+      "What can't I sell?",
       "How do I get the item?",
       "What if something's wrong with my item?",
       "Can I deliver Declutter items?",

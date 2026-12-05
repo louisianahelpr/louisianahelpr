@@ -5,6 +5,7 @@ import { FLEXIBLE_TIME_LABEL, jobStartTimeLabel } from "@/lib/jobDate";
 import type { EnrichedJob } from "@/components/dashboard/types";
 import { jobDayLabel, hasDateWindow } from "@/lib/jobDateWindow";
 import { formatJobDate } from "@/lib/dateUtils";
+import { platformNowHHMM, platformToday, suggestionMinTime, suggestionProblem } from "./suggestionProblem";
 
 /**
  * "Does Sat, Oct 24 at 12:00 PM work for you?" (owner, 2026-10-23: every job asks; if not, the Helpr
@@ -20,16 +21,6 @@ export type ApplyTimeSuggestion = { jobId: string; date: string; time: string | 
 export function canSuggestATime(job: Pick<EnrichedJob, "date_needed" | "is_group_job" | "parent_job_id" | "is_recurring" | "pricing_mode"> | null | undefined): boolean {
   if (!job?.date_needed) return false;
   return !job.is_group_job && !job.parent_job_id && !job.is_recurring && job.pricing_mode !== "quotes";
-}
-
-/** Today in the platform zone, as YYYY-MM-DD (the server's own day rule). */
-function platformToday(at: Date = new Date()): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
-}
-
-/** Now in the platform zone, as HH:MM (24-hour). */
-function platformNowHHMM(at: Date = new Date()): string {
-  return new Intl.DateTimeFormat("en-GB", { timeZone: "America/Chicago", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(at);
 }
 
 /** Accept refuses a job whose start is 15 minutes away or less (job_starts_too_soon). */
@@ -80,6 +71,7 @@ export function ApplyTimeQuestion({
   // An answer given on another job's sheet is not this job's answer.
   const value = given && given.jobId === job.id ? given : null;
   const suggesting = value !== null;
+  const problem = suggestionProblem(job, value);
   const today = platformToday();
   // Q2408 (review): once a window's first day is gone (a past day, or today with its start 15 minutes away or less),
   // "Yes, that works" would book a day accept refuses (job_starts_too_soon). Then only the days still ahead in the
@@ -150,12 +142,20 @@ export function ApplyTimeQuestion({
             <input
               id={`${id}-t`}
               type="time"
+              min={suggestionMinTime(value.date) ?? undefined}
               value={value.time ?? ""}
               onChange={(e) => onChange({ ...value, time: e.target.value || null })}
               className="min-h-11 w-full min-w-0 rounded-xl border border-border bg-card px-3 text-ds-16"
               data-testid="apply-time-time"
             />
           </label>
+          {problem && (
+            <p className="col-span-2 text-ds-12 text-destructive-ink" role="alert" data-testid="apply-time-problem">
+              {problem === "same_as_job"
+                ? wordInLang("jh.ap.timeSameAsJob", "That's the job's own day and time. Pick a different one, or choose \"Yes, that works\".")
+                : wordInLang("jh.ap.timeTooSoon", "Pick a time at least 2 hours from now.")}
+            </p>
+          )}
           <p className="col-span-2 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
             {value.time
               ? wordInLang("jh.ap.movesDayTime", "If they hire you, the job moves to this day and time.")

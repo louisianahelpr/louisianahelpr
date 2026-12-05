@@ -9,13 +9,15 @@
  * things to buy), and so is a reserved item (someone is already buying it).
  *
  * Empty when nothing qualifies, when fewer than NEW_THIS_WEEK_MIN qualify (owner 11-21, "its listed twice": a one-card
- * row of the live lamp sat over the grid's own first card), and when the row would take the whole list. Browse hides
+ * row of the live lamp sat over the grid's own first card), and when the row would leave fewer than NEW_THIS_WEEK_GRID_MIN
+ * listings in the grid (FTU-1076: with 11 listings the grid under the row held 1, which read as "nothing here"). Browse hides
  * the row whenever this is empty, and when it shows, its listings leave the grid below (DeclutterBrowseView gridRows),
  * so no listing is on the page twice. Guard: src/test/declutterNewThisWeekNoDupe.test.tsx.
  */
 const NEW_THIS_WEEK_DAYS = 7;
 export const NEW_THIS_WEEK_MAX = 10;
 export const NEW_THIS_WEEK_MIN = 3;
+const NEW_THIS_WEEK_GRID_MIN = 6;
 
 export interface NewThisWeekCandidate {
   id: string;
@@ -38,5 +40,5 @@ export function newThisWeek<T extends NewThisWeekCandidate>(items: readonly T[],
     .sort((a, b) => when(b) - when(a))
     .slice(0, NEW_THIS_WEEK_MAX);
   const others = items.filter((i) => i.seller_id !== viewerId).length;
-  return fresh.length < NEW_THIS_WEEK_MIN || fresh.length >= others ? [] : fresh;
+  return fresh.length < NEW_THIS_WEEK_MIN || others - fresh.length < NEW_THIS_WEEK_GRID_MIN ? [] : fresh;
 }

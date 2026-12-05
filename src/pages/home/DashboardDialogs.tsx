@@ -119,7 +119,7 @@ export function DashboardDetailSheet({
               onClose={() => setConfirmApplyJobId(null)}
               confirmApplyJob={detailJob}
               {...applyFieldProps}
-              hideEarnings
+              earningsHeadline={false}
               handleApplyConfirm={async () => {
                 const accepted = await handleApplyRequest(detailJob.id);
                 if (accepted === false) return;

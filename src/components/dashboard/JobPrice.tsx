@@ -2,7 +2,7 @@ import { formatPrice, formatPriceFloor } from "@/lib/format";
 import { netUrgentFeeDollars } from "@/lib/stripeFees";
 import { netAfterFirstPayoutFee } from "@/lib/firstPayoutFee";
 import { type FlatFeeStamp, helprFlatFeeCents, isFlatFeeJob, isGiveawayFixedPayJob } from "@/lib/helprFlatFee";
-import { useFirstPayoutFeeDollars } from "@/hooks/useFirstPayoutFee";
+import { useJobTakeHomeFeeDollars } from "@/hooks/useFirstPayoutFee";
 import { MoneyAmount, MONEY_CHIP_SURFACE, MONEY_CHIP_SURFACE_LG } from "@/components/job/MoneyChip";
 
 export interface JobPriceProps {
@@ -115,7 +115,7 @@ export function JobPrice({
 }: JobPriceProps) {
   // Q753: a viewer who has not paid the one-time setup fee loses it from their
   // first payout, so the chip and the detail pill must not read higher.
-  const owedFee = useFirstPayoutFeeDollars();
+  const owedFee = useJobTakeHomeFeeDollars();
   const firstPayoutFee = jobStatus === "disputed" || isGiveawayFixedPayJob(feeStamp) ? 0 : owedFee;
   const { netEarnings } = computeNet(budget, effectiveFee, urgentFee, helpersNeeded, firstPayoutFee, feeStamp);
 

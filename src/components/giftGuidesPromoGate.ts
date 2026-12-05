@@ -26,3 +26,29 @@ export function giftPromoOver(now: Date): boolean {
 export function giftPromoShows(now = new Date()): boolean {
   return !giftPromoClosedBefore() && !giftPromoOver(now);
 }
+
+/**
+ * FTU-0083 (fix queue 1203): most members who joined in December came from the 25 Days giveaway, and Home's top slot
+ * said nothing about it. From Dec 1 to Dec 25, a member who joined in that window sees a "25 Days of Louisiana
+ * Giveaways" strip in the same slot (the gift guides strip right after it). Website only: the iOS app waits for the
+ * owner's OK (Apple 5.3.2). Closed once, it stays closed on this device.
+ */
+export const GIVEAWAY_PROMO_KEY = "lh-25days-promo-closed";
+const GIVEAWAY_FIRST_DAY = "2026-12-01";
+
+export function giveawayPromoClosedBefore(): boolean {
+  try {
+    return window.localStorage.getItem(GIVEAWAY_PROMO_KEY) === "1";
+  } catch {
+    return false; // storage blocked (private window): the strip shows; closing still hides it for this visit
+  }
+}
+
+export function giveawayStripShows(joinedAt: string | null | undefined, native: boolean, now = new Date()): boolean {
+  if (native || !joinedAt) return false;
+  const joined = new Date(joinedAt);
+  if (Number.isNaN(joined.getTime())) return false;
+  const today = todayIso(now);
+  if (today < GIVEAWAY_FIRST_DAY || giftPromoOver(now)) return false;
+  return todayIso(joined) >= GIVEAWAY_FIRST_DAY && !giveawayPromoClosedBefore();
+}

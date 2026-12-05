@@ -18,7 +18,7 @@ export const enAccount = {
   "acct.blockedTitle": "Blocked people",
   "acct.blockedLoadFailed": "We couldn't load the people you blocked.",
   "acct.blockedSome": "They can't message you or apply to your jobs, and you won't see their messages, applications or profile.",
-  "acct.blockedNone": "You haven't blocked anyone. You can block someone from the menu on their profile.",
+  "acct.blockedNone": "If someone makes you uncomfortable, open their profile, tap the three dots (⋮), then Block user. They can't message you, apply to your jobs or offer you a job, and we won't tell them.",
   "acct.unblock": "Unblock",
   "acct.unblocking": "Unblocking…",
   "acct.unblockName": "Unblock {name}",
@@ -30,7 +30,7 @@ export const enAccount = {
   "acct.matchPhone": "Match phone",
   "acct.dark": "Dark",
   // Warnings and strikes
-  "acct.warningsTitle": "Warnings and strikes",
+  "acct.warningsTitle": "Account standing",
   "acct.banned": "Account banned",
   "acct.bannedBody": "Permanently banned due to policy violations.",
   "acct.suspended": "Suspended",
@@ -215,7 +215,7 @@ export const enAccount = {
   "dl.where": "{file} is in your browser's downloads.",
   // Audit 12-1 #46 / #66 (rest): the Gift card tab's own words (wording only; amounts and checkout unchanged).
   "gc.title": "Gift card",
-  "gc.intro": "Send credit toward any job on Helpr. Find them by name or email, pick an amount, and we'll send a link to claim it.",
+  "gc.intro": "Send someone a gift card for a job or a Declutter buy on Louisiana Helpr. Find them by name or email, pick an amount, and we'll send them a link to claim it.",
   "gc.claimingBanner": "Claiming your gift card…",
   "gc.whoFor": "Who's this for?",
   "gc.occasion": "Occasion",
@@ -238,7 +238,7 @@ export const enAccount = {
   "gc.expiredOn": "Expired {date}",
   "gc.expiresOn": "Expires {date}",
   "gc.pickAmount": "Pick an amount",
-  "gc.goodToward": "Good toward any job on Helpr.",
+  "gc.goodToward": "Good toward a job or a Declutter buy on Louisiana Helpr.",
   "gc.rp.searchFailed": "Couldn't search right now. Try again, or type their email address instead.",
   "gc.rp.clear": "Clear selected recipient",
   "gc.rp.placeholder": "Name or email address…",
@@ -348,6 +348,67 @@ export const enAccount = {
   "ref.step2": "They enter it at sign-up, or within 7 days of joining",
   "ref.step3": "You each get $5 once you have both finished a job or a Declutter sale or purchase",
   "ref.step4": "Cash out directly to your Stripe account",
+  // Fix queue 1203 Q4-10 DEC-138: a gift works in Declutter too.
+  "gc.shopDeclutter": "Shop Declutter",
+  "gc.atCheckout": "At Declutter checkout, pick Use my gift card.",
+  // Fix queue 1203 Q4-07 / Q4-115.
+  "acct.help.replyWhere": "A real person will reply in your Inbox here and by email, usually within a few hours.",
+  "acct.help.orEmail": "Or email us:",
+  "acct.blockedEmptyTitle": "No one blocked",
+  "acct.blockedReport": "Report a safety problem",
+  "acct.str.emptyBody": "Connect your Airbnb or VRBO calendar. When a guest checks out, Helpr fills in a cleaning job for you to post, so you can line someone up before the next guest arrives.",
+  "acct.str.free": "Free to use. You only pay when you hire a cleaner.",
+  "acct.str.link": "You paste a calendar link from Airbnb or VRBO. We never ask for your Airbnb password.",
+  "acct.str.notPosted": "Nothing is posted until you post it yourself.",
+  "acct.mb.noneNeeded": "No membership needed",
+  "acct.mb.noneNeededBody": "You don't need a membership to use Louisiana Helpr. Nothing on this page will charge you.",
+  "acct.mb.backToAccount": "Back to my account",
+  "acct.wrapped.jobsDone": "jobs done",
+  "acct.wrapped.people": "people worked with",
+  "acct.wrapped.earned": "earned",
+  "sec.whereLoggedIn": "Where you're logged in",
+  "sec.whereLoggedInBody": "Don't recognize a device? Log out everywhere below, then change your password.",
+  "ref.cashedOut": "${amount} is on its way to your bank.",
+  "acct.wrapped.paidForHelp": "paid for help",
+  "acct.pets.whoSees": "Only the Helpr you hire for a job with this pet sees these details. Applicants and the public never do.",
+  "acct.pets.emptyBody": "Add your pet once. Pick them when you post a pet-care job. Only the Helpr you hire sees their vet and care notes.",
+  "sect.err.aloneBody": "Tap Try again to load it again.",
+  "sect.err.restStillWorks": "The rest of the page still works.", // FTU-1134
+  // Read through wordInLang with the English written at the call (RouteErrorBoundary, NpsPrompt), so only a Spanish
+  // reader needs the key: here, not enCore, which every page boots with (Q178 critical path, 12-03).
+  "nps.title": "How likely are you to recommend Louisiana Helpr to a friend?", // FTU-0094
+  "nps.scaleAria": "1 is not likely, 5 is very likely", // FTU-0094
+  "core.waitingForConnection": "Waiting for a connection…", // FTU-1620: the offline error card, under its disabled Try again
+  "core.routeErr.title": "We couldn’t load this page.", // FTU-1134: the route crash card, worded like ErrorState
+  "core.routeErr.body": "We’ve logged it. Try again, or go home.", // FTU-1134
+  "str.card.syncFailed": "Sync failed",
+  "str.card.fixLink": "Fix link",
+  "str.card.offBody": "No cleaning jobs from this calendar. Turn on “Draft a cleaning job” in Edit.",
+  "str.card.edit": "Edit",
+  "str.edit.title": "Edit calendar",
+  "str.edit.cancel": "Cancel",
+  "str.edit.save": "Save changes",
+  "str.edit.saving": "Saving…",
+  "str.edit.saved": "Calendar saved",
+  "str.edit.failed": "Couldn't save that calendar. Try again.",
+  "gc.pill.processing": "Processing",
+  "gc.leftOverFrom": "Left over from a gift card {who} sent. The rest paid for a job or purchase.",
+  "gc.usedLeft": "{used} used · {left} left",
+  "gc.rp.noAccount": "They don't need an account. If they're not on Louisiana Helpr yet, just type their email.",
+  "gc.rp.tapName": "Tap a name to choose them.",
+  "gc.processing": "Your gift is processing. It will show here shortly.",
+  "gc.pill.sentUnclaimed": "Not claimed yet", // FTU-0680
+  "gc.pill.sentClaimed": "Claimed", // FTU-0680
+  "gc.resend": "Send the email again",
+  "gc.resending": "Sending…",
+  "gc.resent": "Email sent again",
+  "gc.resentBody": "We sent the claim link to the same address.",
+  "gc.resendFailed": "Couldn't send the email",
+  "gc.resendFailedBody": "Couldn't send it right now. Please try again.",
+  "sec.sendAgain": "Send again",
+  "sect.err.aloneBodyNoTap": "Try again to load it.", // FTU-1134: no "Tap" (it reads wrong on a desktop)
+  // FTU-1408: Recent work photos are public (RecentWorkSection.tsx).
+  "profile.recentWork.public": "Anyone can see these. Leave out house numbers, faces and paperwork.",
 } as const;
 
 addEnglish(enAccount);

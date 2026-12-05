@@ -110,6 +110,9 @@ const supportCategories = SUPPORT_TOPICS.map((topic) => ({
 
 /** Inline field error — same shape as /support's FieldError (role="alert" +
  *  the id the control points at via aria-describedby). */
+/** Fix queue 1203 V-416: every field label is 15px semibold dark text (they were 11px, some light gray). */
+export const SUPPORT_LABEL_CLASS = "text-ds-15 font-semibold text-foreground";
+
 const FieldError = ({ id, message }: { id: string; message?: string }) =>
   message ? (
     <p
@@ -300,7 +303,9 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
       >
         {/* F235 (audit 11-10): say the reply time before the member writes, not only after. */}
         {/* Design audit area 09 L9: the title already says "Talk to a real person"; this line only adds the reply time. */}
-        <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.85)" }} data-support-reply-time="">{wordInLang("acct.help.replyPromise", SUPPORT_REPLY_PROMISE)}</p>
+        {/* Fix queue 1203 V-415: where the answer arrives (admin-support-reply posts it in the member's Inbox thread
+            and emails their account address). */}
+        <p className="font-sans text-ds-14" style={{ color: "hsl(var(--olivewood) / 0.85)" }} data-support-reply-time="">{wordInLang("acct.help.replyWhere", "A real person will reply in your Inbox here and by email, usually within a few hours.")}</p>
         {/* Reason — the click-to-change control. Same three options the
             public /support <Select> renders, from the one shared list. */}
         {topicCollapsed ? (
@@ -320,7 +325,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
               same pairing /support uses. It was a bare <p> + aria-labelledby
               because the control used to be a radiogroup, which has no
               labelable form element to point at. */}
-          <Label htmlFor="support-reason" className="text-ds-11">
+          <Label htmlFor="support-reason" className={SUPPORT_LABEL_CLASS}>
             {wordInLang("fd.sup.about", "What’s this about?")}
           </Label>
           {/* A DROPDOWN, not a chip row (owner, 2026-08-31: "just make it a
@@ -341,7 +346,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
               setCategory(value as SupportCategory);
             }}
           >
-            <SelectTrigger id="support-reason" className="mt-2">
+            <SelectTrigger id="support-reason" className="mt-2 text-ds-16 [&>span_.font-semibold]:font-normal">
               <SelectValue placeholder={wordInLang("pub.support.chooseTopic", "Choose a topic")} />
             </SelectTrigger>
             <SelectContent>
@@ -388,8 +393,8 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
           {/* The chosen reason's one-line explanation — the same copy the
               public form shows under its Select. */}
           <p
-            className="mt-2 font-sans text-ds-11 leading-snug"
-            style={{ color: "hsl(var(--olivewood) / 0.8)" }}
+            className="mt-2 font-sans text-ds-14 font-medium leading-snug text-muted-foreground"
+            data-support-topic-help=""
           >
             {topicWords(selected, "description")}
           </p>
@@ -397,7 +402,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
         )}
 
         <div className="space-y-1.5">
-          <Label htmlFor="support-subject" className="text-ds-11">
+          <Label htmlFor="support-subject" className={SUPPORT_LABEL_CLASS}>
             {wordInLang("fd.sup.subject", "Subject")} <span className="font-normal text-muted-foreground">{wordInLang("acct.help.optional", "(optional)")}</span>
           </Label>
           <Input
@@ -410,7 +415,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="support-message" className="text-ds-11">
+          <Label htmlFor="support-message" className={SUPPORT_LABEL_CLASS}>
             {/* Per-topic label ("Your idea", "What went wrong?"…) comes from
                 the shared topic config so /support shows the same wording. */}
             {topicWords(selected, "messageLabel")} *
@@ -432,7 +437,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
 
         {selected.key === "report" && (
           <div className="space-y-1.5">
-            <Label className="text-ds-11">{wordInLang("acct.help.screenshot", "Screenshot")} <span className="font-normal text-muted-foreground">{wordInLang("acct.help.optional", "(optional)")}</span></Label>
+            <Label className={SUPPORT_LABEL_CLASS}>{wordInLang("acct.help.screenshot", "Screenshot")} <span className="font-normal text-muted-foreground">{wordInLang("acct.help.optional", "(optional)")}</span></Label>
             <input
               ref={fileInputRef}
               type="file"
@@ -489,6 +494,13 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
           )}
         </Button>
       </form>
+      {/* Fix queue 1203 V-415: the other way to reach us, under the form. */}
+      <p className="font-sans text-ds-14 text-muted-foreground px-1" data-support-email-line="">
+        {wordInLang("acct.help.orEmail", "Or email us:")}{" "}
+        <a href="mailto:admin@louisianahelpr.com" className="font-semibold underline underline-offset-2" style={{ color: "hsl(var(--bark))" }}>
+          admin@louisianahelpr.com
+        </a>
+      </p>
 
       {/* Self-serve KB — parity with the web footer's Help Center link so app
           users can search the FAQ before opening a ticket (LH-46).

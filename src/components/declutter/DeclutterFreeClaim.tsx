@@ -211,11 +211,17 @@ export function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
   const qc = useQueryClient();
   const { t } = useLanguage();
   const asks = useQuery({ queryKey: ["declutter", "free-requests", item.id], queryFn: () => fetchFreeRequestsForItem(item.id) });
+  // DEC-382 (fix queue 12-03): Pick gives the item away and turns everyone else away for good, so it asks first.
+  const [picking, setPicking] = useState<{ request_id: string; display_name: string; pickup_at?: string | null } | null>(null);
   const pick = useMutation({
-    mutationFn: (requestId: string) => pickFreeRequest(requestId),
-    onSuccess: () => {
+    mutationFn: (r: { request_id: string; display_name: string; pickup_at?: string | null }) => pickFreeRequest(r.request_id),
+    onSuccess: (_data, r) => {
       // The server books their asked time when it can, else gives them 48 hours (20261101181129): say only what is sure.
-      toast(t("free.picked"));
+      const future = !!r.pickup_at && new Date(r.pickup_at).getTime() > Date.now();
+      toast(future
+        ? t("free.pickedAt", { name: r.display_name, time: pickedTimeLabel(r.pickup_at as string) })
+        : t("free.picked48", { name: r.display_name }));
+      setPicking(null);
       void qc.invalidateQueries({ queryKey: ["declutter"] });
     },
     onError: (err) => toast.error(declutterErrorMessage(err)),
@@ -258,7 +264,7 @@ export function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
                 {(r.pickup_count ?? 0) > 0 && <span data-free-ask-pickups="" className="block text-xs text-foreground">{pickupsLabel(r.pickup_count ?? 0)}</span>}
               </span>
               {passed ? null : (
-                <Button type="button" size="sm" className="shrink-0 rounded-full" disabled={pick.isPending} onClick={() => pick.mutate(r.request_id)}>
+                <Button type="button" size="sm" className="shrink-0 rounded-full" disabled={pick.isPending} onClick={() => setPicking(r)}>
                   {t("free.pick")}
                 </Button>
               )}
@@ -267,6 +273,13 @@ export function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
           })}
         </ul>
       )}
+      <ConfirmSheet open={!!picking} pending={pick.isPending} onConfirm={() => { if (picking) pick.mutate(picking); }} onClose={() => setPicking(null)}
+        title={t("free.giveTitle", { name: picking?.display_name ?? "" })}
+        confirmLabel={t("free.giveConfirm", { name: picking?.display_name ?? "" })} cancelLabel={t("free.giveNotYet")} testId="give-free">
+        {picking?.pickup_at
+          ? t("free.giveBodyAt", { name: picking.display_name, time: pickedTimeLabel(picking.pickup_at) })
+          : t("free.giveBody48", { name: picking?.display_name ?? "" })}
+      </ConfirmSheet>
     </section>
   );
 }

@@ -8,7 +8,7 @@
  * @mutate supabase/migrations/20261105230819_shops_reviews_and_rating.sql |        AND NOT (r.is_seed AND public.seed_jobs_hidden_publicly())\n |
  * @mutate supabase/migrations/20261105230819_shops_reviews_and_rating.sql | REVOKE ALL ON FUNCTION public.shops_leave_review(uuid, integer, text) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.shops_leave_review(uuid, integer, text) FROM PUBLIC;
  * @mutate src/components/shops/ShopOrderCard.tsx |       <ShopOrderReview orderId={order.id} handedOver={!!order.handed_over_at} />\n |
- * @mutate src/components/shops/ShopView.tsx |         {s.offers_selling && <ShopReviewsCard shopId={s.id} />}\n |
+ * @mutate src/components/shops/ShopView.tsx |         {(s.offers_selling \|\| takesCustom) && <ShopReviewsCard shopId={s.id} />}\n |
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -56,6 +56,6 @@ describe("Shops H9: shop reviews and the shop's own rating", () => {
 
   it("the screens mount it: Leave a review on the order card, the reviews card on the shop page", () => {
     expect(src("src/components/shops/ShopOrderCard.tsx")).toContain("<ShopOrderReview orderId={order.id} handedOver={!!order.handed_over_at} />");
-    expect(src("src/components/shops/ShopView.tsx")).toContain("{s.offers_selling && <ShopReviewsCard shopId={s.id} />}");
+    expect(src("src/components/shops/ShopView.tsx")).toContain("{(s.offers_selling || takesCustom) && <ShopReviewsCard shopId={s.id} />}");
   });
 });

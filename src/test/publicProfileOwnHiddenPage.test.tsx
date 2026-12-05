@@ -54,8 +54,9 @@ describe("the owner's own hidden /u page (F282a)", () => {
     expect(await screen.findByText("Your public profile is hidden right now")).toBeTruthy();
     // Audit 11-21 (P20): the reason is Home's card's own words (under review, or a test account), and the way back
     // reads "Go to your profile" (it read "Go to You").
-    expect(screen.getByText(/under review/i)).toBeTruthy();
-    expect(screen.getByText(/test account/i)).toBeTruthy();
+    // FTU-0222 (fix queue 1203 Q5-150): there is no account review, and a real member never reads about test accounts.
+    expect(screen.getByText(/Neighbors can't open it right now/)).toBeTruthy();
+    expect(screen.queryByText(/under review|test account/i)).toBeNull();
     expect(screen.queryByText(/good standing/i)).toBeNull();
     expect(screen.getByRole("link", { name: "Go to your profile" }).getAttribute("href")).toBe("/profile");
     expect(screen.queryByRole("link", { name: "Go to You" })).toBeNull();

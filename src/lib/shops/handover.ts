@@ -17,10 +17,14 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
+import { t } from "@/lib/i18n/language";
+// SHO-441: the by-hand payout lines are screen words (shb.payout.*, shb.pickupErr.*). Their dictionary rides with the
+// screen that draws them (ShopHandoverActions imports enShopsBrowse), not here: this module sits in signed-in-deep, and
+// a register-on-import there gave that chunk a side effect every importer had to fetch (Q178, 12-03 train).
 import { cleanListingPhoto, LISTING_PHOTO_UPLOAD_TYPES } from "@/lib/declutter/photos";
 import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
 import { isStorageObjectPath } from "@/lib/storagePath";
-import { rpcErrorMessage } from "./rpcErrorCopy";
+import { rpcErrorMessage, SHOPS_PICKUP_DELIVERY_COPY } from "./rpcErrorCopy";
 import { chargeOrderRest } from "./orders";
 
 export type HandoverMode = "porch" | "in_person";
@@ -58,7 +62,9 @@ export interface ShopPayout {
   /** H4: the one-time account setup fee taken from this payout (also inside debt_cents). 0 on almost every row. */
   setup_fee_cents?: number | null;
   amount_cents: number;
-  status: "pending" | "succeeded" | "failed" | "nothing_due";
+  status: "pending" | "succeeded" | "failed" | "nothing_due" | "held_for_review" | "settled_by_hand";
+  /** SHO-441: how many times sending it was tried; at 12 the money job stops and Louisiana Helpr sends it by hand. */
+  attempts?: number | null;
   created_at: string;
   executed_at: string | null;
 }
@@ -91,7 +97,7 @@ export async function fetchHandovers(orderIds: string[]): Promise<Map<string, Sh
 /** The shop's payouts, newest first (RLS: its own orders only). */
 export async function fetchMyShopPayouts(): Promise<ShopPayout[]> {
   const rows = unwrap(
-    await supabase.from("shop_payouts").select("id, order_id, items_cents, debt_cents, setup_fee_cents, amount_cents, status, created_at, executed_at")
+    await supabase.from("shop_payouts").select("id, order_id, items_cents, debt_cents, setup_fee_cents, amount_cents, status, attempts, created_at, executed_at")
       .order("created_at", { ascending: false }).limit(100),
   );
   return (rows ?? []) as unknown as ShopPayout[];
@@ -151,10 +157,20 @@ export async function markHandedOver(orderId: string): Promise<void> {
   rpcFail(error, rpcErrorMessage("shops_mark_handed_over", error));
 }
 
+/**
+ * SHO-251: a Helpr delivery's "I got it" refusals in the member's language. The table's English (SHOPS_PICKUP_DELIVERY_COPY)
+ * is also the English of each shb.pickupErr.* key; every other code keeps rpcErrorMessage's words.
+ */
+function pickupWords(words: string | null): string | null {
+  const code = (Object.keys(SHOPS_PICKUP_DELIVERY_COPY) as (keyof typeof SHOPS_PICKUP_DELIVERY_COPY)[])
+    .find((c) => SHOPS_PICKUP_DELIVERY_COPY[c] === words);
+  return code ? t(`shb.pickupErr.${code}`) : words;
+}
+
 /** The buyer: "I got it". The shop is owed right away. */
 export async function confirmPickup(orderId: string): Promise<void> {
   const { error } = await supabase.rpc("shops_confirm_pickup", { p_order_id: orderId });
-  if (error) rpcFail(error, rpcErrorMessage("shops_confirm_pickup", error));
+  if (error) rpcFail(error, pickupWords(rpcErrorMessage("shops_confirm_pickup", error)));
 }
 
 /**
@@ -198,8 +214,11 @@ export async function reportNotReceived(orderId: string, note: string, photo?: {
   }
 }
 
+/** SHO-441: shop_payouts_due takes attempts < 12; a payout tried this many times is sent by hand. */
+export const SHOP_PAYOUT_MAX_TRIES = 12;
+
 /** The payout line under a handed-over order, in the shop's words. */
-export function payoutText(p: Pick<ShopPayout, "status" | "amount_cents" | "debt_cents" | "setup_fee_cents">): string {
+export function payoutText(p: Pick<ShopPayout, "status" | "amount_cents" | "debt_cents" | "setup_fee_cents" | "attempts">): string | undefined {
   const dollars = (c: number) => `$${(c / 100).toFixed(2)}`;
   // H4: the one-time setup fee is counted inside debt_cents on the server; it is named apart from card fees.
   const setup = Math.max(0, Number(p.setup_fee_cents ?? 0));
@@ -213,7 +232,12 @@ export function payoutText(p: Pick<ShopPayout, "status" | "amount_cents" | "debt
     case "succeeded": return `${dollars(p.amount_cents)} sent to your payout account${debt}.`;
     case "nothing_due": return `This order paid off ${dollars(cardDebt)} of card processing costs you owed, so nothing was sent.`;
     // Not "on its way": a pending payout may still wait for payout setup, a payout hold or a review (money review 6).
-    case "failed": return `${dollars(p.amount_cents)} is owed to you${debt}. Sending it hasn't worked yet; we keep trying, and Louisiana Helpr steps in if it keeps failing.`;
+    // SHO-441: after 12 tries the money job stops (shop_payouts_due takes attempts < 12); an admin sends it by hand.
+    case "failed": if (Number(p.attempts ?? 0) >= SHOP_PAYOUT_MAX_TRIES) return t("shb.payout.byHand", { amount: dollars(p.amount_cents) });
+      return `${dollars(p.amount_cents)} is owed to you${debt}. Sending it hasn't worked yet; we keep trying, and Louisiana Helpr steps in if it keeps failing.`;
     case "pending": return `${dollars(p.amount_cents)} is owed to you${debt}. It's sent to your payout account once payouts are set up in Settings and nothing is on hold.`;
+    // SHO-441: what an admin's "Mark settled by hand" leaves.
+    case "settled_by_hand": return t("shb.payout.sentByHand", { amount: dollars(p.amount_cents) });
+    default: return undefined;
   }
 }

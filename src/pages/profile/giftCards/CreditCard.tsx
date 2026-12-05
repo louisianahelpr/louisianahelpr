@@ -3,20 +3,29 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import { StatusPill } from "./StatusPill";
 import { formatShortDate, formatPriceExact } from "@/lib/format";
 import type { GiftCardRow } from "./types";
+import { isSplitLeftover } from "./giftSplit";
 import { FORMER_MEMBER_LABEL } from "@/lib/deletedPerson";
 import { formatName } from "@/lib/utils";
+import { GiftCardPreview } from "./GiftCardPreview";
+import { storedGiftDesign } from "./giftCardDesigns";
 
 // ─── Credit card ──────────────────────────────────────────────────────────────
 export function CreditCard({
   credit,
   onRedeem,
+  onShop,
   onClaim,
   claiming = false,
   currentUserId,
   perspective = "received",
+  split,
+  onResend,
+  resending = false,
 }: {
   credit: GiftCardRow;
   onRedeem?: (id: string) => void;
+  /** DEC-138: a spendable gift also works at Declutter checkout. */
+  onShop?: () => void;
   /** Bind an emailed-but-unclaimed gift to this account. */
   onClaim?: (token: string) => void;
   claiming?: boolean;
@@ -24,6 +33,11 @@ export function CreditCard({
   currentUserId?: string | null;
   /** "received" shows who it's from; "sent" shows who it went to. */
   perspective?: "received" | "sent";
+  /** FTU-1383: on a partly used gift, what it spent and what its leftover rows still hold, in cents. */
+  split?: { usedCents: number; leftCents: number } | null;
+  /** FTU-0680: re-send the claim email of a gift nobody has claimed yet (sender's list only). */
+  onResend?: (id: string) => void;
+  resending?: boolean;
 }) {
   // AL-011: format the NAME, never the fallback ("A neighbor" split to "from A").
   // Q369: a NULL donor_id is a donor who deleted their account.
@@ -70,23 +84,42 @@ export function CreditCard({
   const needsClaim =
     perspective === "received" &&
     !isExpired && isFunded && spendableStatus && !credit.recipient_id && !!credit.claim_token;
+  // FTU-0680: on the sender's list, a live gift says whether it was claimed ("Used" stays "redeemed").
+  const sentLive = perspective === "sent" && !isExpired && isFunded && spendableStatus;
   const effectiveStatus = isExpired
     ? "expired"
-    : !isFunded && spendableStatus
+    : credit.payment_status === "pending" && spendableStatus
+      ? "processing"
+      : !isFunded && spendableStatus
       ? "refunded"
       : needsClaim
         ? "unclaimed"
-        : credit.status;
+        : sentLive
+          ? credit.recipient_id ? "sentClaimed" : "sentUnclaimed"
+          : credit.status;
   // All four conditions the server checks, in the same order. Anything less
   // offers a button that is going to be refused.
   const redeemable = !isExpired && isFunded && isMine && spendableStatus;
   // Moot once the money is spent, and never said of a card whose purchase was
   // refunded or never paid. No date = "Never expires", said on the card.
   const showExpiry = isFunded && credit.status !== "redeemed";
+  // FTU-1350: the card the sender picked reaches the recipient. Received cards show it on top.
+  const picked = perspective === "received" ? storedGiftDesign(credit.occasion, credit.design_id) : null;
   return (
     // Spec v2 rebuild (audit 2026-10-21): the one card (white, 20px, 1px
     // line border). The amount is money, so it is rust; no green box.
     <div className="rounded-[20px] border border-border bg-card p-4">
+      {picked && (
+        <div className="mb-3 max-w-[320px]">
+          <GiftCardPreview
+            compact
+            design={picked.design}
+            amount={Number(credit.amount)}
+            senderName={donorFirst}
+            occasionLabel={wordInLang(`gc.occ.${picked.occasion.id}`, picked.occasion.label)}
+          />
+        </div>
+      )}
       <div className="flex items-start justify-between gap-2 mb-2">
         <div>
           <p
@@ -101,6 +134,21 @@ export function CreditCard({
           >
             {subline}
           </p>
+          {/* FTU-1383: a partial use splits the gift in two; each half says how it links to the other. */}
+          {perspective === "received" && isSplitLeftover(credit) && (
+            <p className="font-sans mt-0.5 text-ds-12 text-muted-foreground" data-gift-leftover="">
+              {wordInLang("gc.leftOverFrom", `Left over from a gift card ${donorFirst} sent. The rest paid for a job or purchase.`, { who: donorFirst })}
+            </p>
+          )}
+          {perspective === "received" && !!split && split.leftCents > 0 && (
+            <p className="font-sans mt-0.5 text-ds-12 text-muted-foreground" data-gift-used-left="">
+              {(() => {
+                const used = `$${formatPriceExact(split.usedCents / 100)}`;
+                const left = `$${formatPriceExact(split.leftCents / 100)}`;
+                return wordInLang("gc.usedLeft", `${used} used · ${left} left`, { used, left });
+              })()}
+            </p>
+          )}
         </div>
         <StatusPill status={effectiveStatus} />
       </div>
@@ -133,6 +181,34 @@ export function CreditCard({
           className="w-full rounded-full font-sans font-semibold text-ds-13"
         >
           {wordInLang("gc.use", "Use this gift")}
+        </Button>
+      )}
+
+      {onShop && redeemable && (
+        <>
+          <Button
+            size="sm"
+            onClick={onShop}
+            variant="outline"
+            className="mt-2 w-full rounded-full font-sans font-semibold text-ds-13"
+          >
+            {wordInLang("gc.shopDeclutter", "Shop Declutter")}
+          </Button>
+          <p className="font-sans mt-2 text-ds-12 text-muted-foreground">
+            {wordInLang("gc.atCheckout", "At Declutter checkout, pick Use my gift card.")}
+          </p>
+        </>
+      )}
+
+      {onResend && effectiveStatus === "sentUnclaimed" && (
+        <Button
+          size="sm"
+          disabled={resending}
+          onClick={() => onResend(credit.id)}
+          variant="outline"
+          className="w-full rounded-full font-sans font-semibold text-ds-13"
+        >
+          {resending ? wordInLang("gc.resending", "Sending…") : wordInLang("gc.resend", "Send the email again")}
         </Button>
       )}
 

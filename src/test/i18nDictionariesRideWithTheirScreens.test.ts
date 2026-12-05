@@ -59,6 +59,7 @@ const RELY_ON_PARENT = [
   "src/pages/auth/completeProfile/StillNeededList.tsx enScreens",
   "src/pages/auth/completeProfile/saveCompletedProfile.ts enScreens",
   "src/pages/auth/loginForgotNudge.tsx enScreens",
+  "src/lib/shops/handover.ts enShopsBrowse", // payoutText: drawn only by ShopHandoverActions, which imports it (Q178, 12-03)
   "src/pages/messages/Messages.tsx enMessages",
 ];
 
@@ -85,7 +86,9 @@ describe("each screen's words ride with that screen (Spanish landing, Q178)", ()
     // be shared code again, and a catch-all group could put it on other routes.
     const panel = [...(config.match(/const I18N_PANEL_DICTS = new Set\(\[([^\]]*)\]\)/)?.[1] ?? "").matchAll(/"(\w+)"/g)].map((m) => m[1]);
     expect(panel.length).toBeGreaterThan(2);
-    const importers = (d: string) => srcFiles().filter((f) => new RegExp(`i18n/${d}"`).test(blankComments(readFileSync(f, "utf8"))));
+    // Read and blank every source file once (walking src/ again per dictionary ran past the 20 s timeout).
+    const sources = srcFiles().map((f) => [f, blankComments(readFileSync(f, "utf8"))] as const);
+    const importers = (d: string) => sources.filter(([, text]) => new RegExp(`i18n/${d}"`).test(text)).map(([f]) => f);
     for (const d of panel) expect(importers(d).map(rel), d).toHaveLength(1);
   });
 

@@ -9,12 +9,13 @@
  * Behaviour (22 checks, 3x replay, migration skipped = RED, server check
  * planted off = RED, measured 2026-10-16): src/test/pglite/declutterPorchDefault.pglite.mjs.
  *
- * @mutate supabase/migrations/20261120184430_declutter_no_id_no_setup_fee.sql | SELECT 1 FROM public.declutter_cart_items c\n         JOIN public.declutter_items i ON i.id = c.item_id\n        WHERE c.id = ANY (v_lines) AND NOT i.porch_ok) THEN | SELECT 1 FROM public.declutter_cart_items c\n         JOIN public.declutter_items i ON i.id = c.item_id\n        WHERE c.id = ANY (v_lines) AND NOT i.porch_ok AND false) THEN
+ * @mutate supabase/migrations/20261203181503_declutter_pay_window_and_buyer_price_notices.sql | SELECT 1 FROM public.declutter_cart_items c\n         JOIN public.declutter_items i ON i.id = c.item_id\n        WHERE c.id = ANY (v_lines) AND NOT i.porch_ok) THEN | SELECT 1 FROM public.declutter_cart_items c\n         JOIN public.declutter_items i ON i.id = c.item_id\n        WHERE c.id = ANY (v_lines) AND NOT i.porch_ok AND false) THEN
  * @mutate supabase/migrations/20261017055504_declutter_porch_default.sql | ALTER TABLE public.declutter_items ADD COLUMN IF NOT EXISTS porch_ok boolean NOT NULL DEFAULT true; | ALTER TABLE public.declutter_items ADD COLUMN IF NOT EXISTS porch_ok boolean NOT NULL DEFAULT false;
  * @mutate supabase/migrations/20261103044956_shop_settings_declutter_wanted_not_found_is_404.sql |   IF v_status <> 'draft' THEN\n    RAISE EXCEPTION 'item_not_editable' | IF false THEN\n    RAISE EXCEPTION 'item_not_editable'
  * @mutate supabase/migrations/20261103044956_shop_settings_declutter_wanted_not_found_is_404.sql |   UPDATE public.declutter_items SET porch_ok = p_porch_ok, updated_at = now() |   UPDATE public.declutter_items SET status = 'draft', porch_ok = p_porch_ok, updated_at = now()
  * @mutate supabase/migrations/20261031182255_declutter_handovers_guard_fails_closed.sql |   IF NEW.porch_ok IS DISTINCT FROM OLD.porch_ok AND OLD.status <> 'draft'\n     AND NOT (OLD.porch_ok IS FALSE AND NEW.porch_ok IS TRUE)\n     AND NOT (OLD.status = 'live' AND COALESCE(current_setting('declutter.editing_listing', true), '') = OLD.id::text) THEN |   IF false THEN
  * @mutate supabase/migrations/20261031182255_declutter_handovers_guard_fails_closed.sql | AND NOT (OLD.status = 'live' AND COALESCE(current_setting('declutter.editing_listing', true), '') = OLD.id::text) THEN\n    RAISE EXCEPTION 'item_not_editable' USING ERRCODE = '22023',\n      HINT = 'Porch | AND NOT (OLD.status = 'live' AND current_setting('declutter.editing_listing', true) = OLD.id::text) THEN\n    RAISE EXCEPTION 'item_not_editable' USING ERRCODE = '22023',\n      HINT = 'Porch
+ * @mutate supabase/migrations/20261203171627_ended_listing_put_back_on_sale.sql | IF EXISTS (SELECT 1 FROM public.declutter_haul_aways h WHERE h.item_id = p_item_id) | IF false
  * @mutate src/components/declutter/DeclutterTradeViews.tsx | const order: Handover[] = ([...(porchOk ? ["porch" as const] : []), "pickup_home", | const order: Handover[] = (["pickup_home", "porch",
  */
 import { describe, expect, it } from "vitest";
@@ -91,10 +92,26 @@ describe("Declutter porch default (row 101, 20261017055504)", () => {
   // transaction (declutter_approve_listed_for_me), so every listing rule runs as for any new listing. Allowed only
   // when the UPDATE's own WHERE pins status = 'pending_seller_approval'.
   const PENDING_APPROVAL = "20261101034159_declutter_list_for_seller.sql";
+  // DEC-522 review (20261203171626, fix queue 12-03): the seller takes a waiting Helpr-written listing as her own draft
+  // (declutter_edit_listed_for_me). Same rule: its WHERE pins status = 'pending_seller_approval' (never listed, never in
+  // a cart or order), and the sell form publishes it through declutter_publish_item.
+  const EDIT_BEFORE_APPROVING = "20261203171626_edit_listed_for_me_before_approving.sql";
+  // DEC-518 review (20261203171627, fix queue 12-03): declutter_relist_listing puts a 0-photo ENDED listing back in the
+  // seller's draft. Only her own row (locked), only 'ended', never one a haul-away holds or one the four-round sweep took
+  // down; an 'ended' item has no open order (the seller-out path expires it, 20261112010100). The draft is published
+  // through declutter_publish_item, which runs every listing rule again. Pinned to its one UPDATE and those checks.
+  const ENDED_PUT_BACK = "20261203171627_ended_listing_put_back_on_sale.sql";
+  it("putting an ended listing back in draft is the seller's own unheld ended row only", () => {
+    const sql = flat(blankSqlComments(readFileSync(join(MIG_DIR, ENDED_PUT_BACK), "utf8")));
+    expect(sql).toContain("SELECT * INTO v_item FROM public.declutter_items WHERE id = p_item_id AND seller_id = v_uid FOR UPDATE;");
+    expect(sql).toContain("IF v_item.status = 'ended' THEN IF EXISTS (SELECT 1 FROM public.declutter_haul_aways h WHERE h.item_id = p_item_id) OR (v_item.relist_count >= 3 AND v_item.listed_until IS NOT NULL AND v_item.listed_until <= now()) THEN RAISE EXCEPTION 'item_not_editable'");
+    expect(sql).toContain("IF v_photos = 0 THEN UPDATE public.declutter_items SET status = 'draft', updated_at = now() WHERE id = p_item_id; RETURN 'draft';");
+  });
   it("porch_ok is frozen once listed because no migration ever moves an item back to draft (lh-money-escrow review nit #4)", () => {
     let updates = 0;
     let fromPending = 0;
     let restatedReopen = 0;
+    let endedPutBack = 0;
     const back: string[] = [];
     for (const f of readdirSync(MIG_DIR).filter((x: string) => x.endsWith(".sql")).sort()) {
       const sql = blankSqlComments(readFileSync(join(MIG_DIR, f), "utf8"));
@@ -102,13 +119,15 @@ describe("Declutter porch default (row 101, 20261017055504)", () => {
         updates++;
         if (!/\bstatus\s*=\s*'draft'/i.test(m[1]) || f === REOPEN) continue;
         if (f === REOPEN_RESTATED && flat(m[0]).trim() === REOPEN_UPDATE) { restatedReopen++; continue; }
-        if (f === PENDING_APPROVAL && /\bstatus\s*=\s*'pending_seller_approval'/i.test(m[2] ?? "")) { fromPending++; continue; }
+        if ((f === PENDING_APPROVAL || f === EDIT_BEFORE_APPROVING) && /\bstatus\s*=\s*'pending_seller_approval'/i.test(m[2] ?? "")) { fromPending++; continue; }
+        if (f === ENDED_PUT_BACK && flat(m[0]).trim() === REOPEN_UPDATE) { endedPutBack++; continue; }
         back.push(`${f}: ${flat(m[0]).slice(0, 120)}`);
       }
     }
     expect(updates).toBeGreaterThan(20);
-    expect(fromPending).toBe(1); // exact: the one approval UPDATE (two-way: a removed or second one fails)
+    expect(fromPending).toBe(2); // exact: the approval UPDATE and the seller's take-over (two-way: a removed or third one fails)
     expect(restatedReopen).toBe(1); // exact: the restated reopen UPDATE
+    expect(endedPutBack).toBe(1); // exact: the 0-photo ended put-back
     expect(back).toEqual([]);
   });
 

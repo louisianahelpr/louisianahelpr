@@ -52,6 +52,9 @@ import { agreedRefundCents, handedOverSellerCents, preHandoverSellerCents } from
 import { t } from "@/lib/i18n/language";
 import { shareCentsOf, useMyManagerGrants, useOrderManagerShares } from "@/lib/declutter/managerMode";
 import { useFeesOwed } from "@/components/money/payoutProblems";
+import { fetchMyCart } from "@/lib/declutter/myReads";
+import { fetchMySalePayouts, salePayoutsKey } from "@/lib/declutter/salePayouts";
+import { declutterSalesBeforeHandover, preHandoverDebtByOrder, type SaleBeforeHandover } from "./declutterSaleMoney";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enDeclBuy";
@@ -361,7 +364,14 @@ function PreHandoverYouGet({ orderId, grossCents, itemsCents, itemCount, deliver
   const s = (shares.data ?? []).find((x) => x.order_id === orderId);
   const share = s ? Math.min(grossCents, Math.max(0, shareCentsOf(s, itemsCents, itemCount))) : 0;
   const debtOpen = (owed.data ?? []).filter((d) => d.kind === "seller").reduce((n, d) => n + d.cents, 0);
-  const debt = Math.min(Math.max(0, debtOpen), grossCents - share);
+  // DEC-289 review: the debt comes off once, at the first handover, so only the oldest sale waiting on one shows it
+  // (the rest of a bigger debt on the next): the Selling prompt's own cart and payout reads, split oldest first.
+  const before = useSalesBeforeHandoverList(debtOpen > 0);
+  const byOrder = preHandoverDebtByOrder(before, (b) => {
+    const x = (shares.data ?? []).find((y) => y.order_id === b.orderId);
+    return x ? shareCentsOf(x, b.itemsCents, b.count) : 0;
+  }, debtOpen);
+  const debt = Math.min(byOrder.get(orderId) ?? 0, grossCents - share);
   const net = grossCents - share - debt;
   const name = s ? ((grants.data ?? []).find((g) => g.manager_id === s.manager_id)?.manager_first_name || t("dsl.yourManager")) : "";
   const gross = formatPrice(grossCents);
@@ -371,6 +381,15 @@ function PreHandoverYouGet({ orderId, grossCents, itemsCents, itemCount, deliver
       : debt > 0 ? t("dsl.minusOwed", { gross, owed: formatPrice(debt) })
         : deliveryParts;
   return <>{strongAmount(t("dsl.youGetAfter", { amount: formatPrice(net), parts }), formatPrice(net))}</>;
+}
+
+/** DEC-289 review: the seller's paid sales not handed over yet, from the Selling prompt's reads and keys (no new request). */
+function useSalesBeforeHandoverList(on: boolean): SaleBeforeHandover[] {
+  const { user } = useCurrentUser();
+  const userId = user?.id ?? "";
+  const cart = useQuery({ queryKey: ["declutter", "my-cart"], queryFn: fetchMyCart, enabled: on && !!userId });
+  const payouts = useQuery({ queryKey: salePayoutsKey(userId), queryFn: () => fetchMySalePayouts(userId), enabled: on && !!userId });
+  return on && cart.data && payouts.data ? declutterSalesBeforeHandover(cart.data, payouts.data) : [];
 }
 
 /**

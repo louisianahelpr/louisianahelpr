@@ -22,7 +22,7 @@ export function salesBeforeHandoverNet(cart: CartLine[], payouts: MyPayout[], sh
   if (before.length === 0) return null;
   const shareCents = before.reduce((n, b) => {
     const s = shares.find((x) => x.order_id === b.orderId);
-    return n + (s ? shareCentsOf(s, b.cents, b.count) : 0);
+    return n + (s ? shareCentsOf(s, b.itemsCents, b.count) : 0);
   }, 0);
   const debtCents = owed.filter((d) => d.kind === "seller").reduce((n, d) => n + d.cents, 0);
   const { later } = declutterPromptAmounts(0, before, shareCents, debtCents);

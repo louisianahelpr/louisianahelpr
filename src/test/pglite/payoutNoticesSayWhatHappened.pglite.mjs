@@ -7,7 +7,9 @@
  *   DEC-294  admin_payout_settle_by_hand: a payout settled by hand tells its payee "Your payout was sent", naming the
  *            items of a Declutter order and linking to that sale; a refund settled by hand sends no payout notice.
  *   DEC-290  payout_payee_wait_seen: no_account is told to add a bank (never "Finish"); no reminder names an
- *            "Earnings tab" or promises "right away"; they name You › Money.
+ *            "Earnings tab" or promises "right away" (identity included); they name You › Money. A payee whose old
+ *            account stripe-connect cleared (a server 'stale-clear' error_logs row) is told it stopped working; a
+ *            client-written row with the same kind changes nothing.
  *
  *   node src/test/pglite/payoutNoticesSayWhatHappened.pglite.mjs                    # ALL OK (migration applied 3x)
  *   NEW_MIGRATION=skip node src/test/pglite/payoutNoticesSayWhatHappened.pglite.mjs # RED (the shipped bodies)
@@ -58,6 +60,8 @@ await db.exec(`
   CREATE FUNCTION public.are_users_blocked(a uuid, b uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
   CREATE TABLE public.profiles (user_id uuid PRIMARY KEY, stripe_account_id text, ban_status text, is_seed boolean DEFAULT false);
   CREATE TABLE public.payout_holds (helper_id uuid);
+  CREATE TABLE public.error_logs (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, message text,
+    tags jsonb NOT NULL DEFAULT '{}'::jsonb, created_at timestamptz NOT NULL DEFAULT now());
   CREATE TABLE public.payout_payee_reminders (payee_id uuid PRIMARY KEY, last_reminded_at timestamptz);
   CREATE TABLE public.payout_payee_waits (payout_kind text, payout_id uuid, payee_id uuid, category text, last_reason text,
     first_waiting_at timestamptz NOT NULL DEFAULT now(), last_checked_at timestamptz, last_reminded_at timestamptz,
@@ -177,6 +181,28 @@ ok(w4.length === 1 && !/sale/i.test(w4[0].message), `DEC-290: a manager's share 
 const all = [...w1, ...w2, ...w3, ...w4];
 ok(all.every((n) => !/Earnings tab/.test(n.message) && !/right away/.test(n.message) && n.message.includes("You › Money")),
   `DEC-290: the reminders name You › Money, never an Earnings tab or "right away" (${all.map((n) => n.message).join(" | ")})`);
+// DEC-290 review: the identity body promised "right away" too; the deferred run waits up to about an hour there as well.
+const VERIFIER = U(12);
+await db.query(`SELECT public.payout_payee_wait_seen('helpr_task', $1, $2, 3000, 'identity', 'id needed')`, [U(44), VERIFIER]);
+const w5 = await notices(VERIFIER);
+ok(w5.length === 1 && w5[0].title === "Verify your ID to get paid" && /within about an hour/.test(w5[0].message),
+  `DEC-290: the identity reminder says "within about an hour" (${JSON.stringify(w5)})`);
+const every = (await db.query(`SELECT message FROM public.notices`)).rows;
+ok(every.length >= 5 && every.every((n) => !/right away/.test(n.message)),
+  `DEC-290: no reminder body says "right away" (${every.map((n) => n.message).join(" | ")})`);
+// DEC-290 review: an account cleared as unusable (stale-clear) leaves no_account; the payee hears why.
+const CLEARED = U(13), FORGED = U(14);
+await db.query(`INSERT INTO public.error_logs (user_id, message, tags) VALUES
+  ($1, 'stripe-connect cleared unusable payout account acct_x', '{"source":"stripe-connect","kind":"stale-clear","origin":"server"}'),
+  ($2, 'forged', '{"source":"stripe-connect","kind":"stale-clear","origin":"client"}')`, [CLEARED, FORGED]);
+await db.query(`SELECT public.payout_payee_wait_seen('declutter', $1, $2, 4500, 'no_account', 'no account')`, [U(45), CLEARED]);
+const w6 = await notices(CLEARED);
+ok(w6.length === 1 && w6[0].title === "Set up payouts again to get paid"
+  && w6[0].message === "Your old payout account stopped working. Set up payouts again in You › Money and we send your $45.00 within about an hour.",
+  `DEC-290: a payee whose account was cleared is told it stopped working (${JSON.stringify(w6)})`);
+await db.query(`SELECT public.payout_payee_wait_seen('declutter', $1, $2, 4500, 'no_account', 'no account')`, [U(46), FORGED]);
+const w7 = await notices(FORGED);
+ok(w7.length === 1 && w7[0].title === "Add your bank to get your $45.00", `DEC-290: a client-written stale-clear row changes nothing (${JSON.stringify(w7)})`);
 
 if (failures > 0) { console.log(`\n${failures} FAILED`); process.exit(1); }
 console.log("\nALL OK");

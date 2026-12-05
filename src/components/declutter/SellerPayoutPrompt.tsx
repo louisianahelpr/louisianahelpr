@@ -106,7 +106,7 @@ function DeclutterMoneyPrompt() {
   const before = declutterSalesBeforeHandover(cart.data, payouts.data);
   const shareCents = before.reduce((n, b) => {
     const s = (shares.data ?? []).find((x) => x.order_id === b.orderId);
-    return n + (s ? shareCentsOf(s, b.cents, b.count) : 0);
+    return n + (s ? shareCentsOf(s, b.itemsCents, b.count) : 0);
   }, 0);
   const debtCents = (owed.data ?? []).filter((d) => d.kind === "seller").reduce((n, d) => n + d.cents, 0);
   const amounts = declutterPromptAmounts(waiting.cents, before, shareCents, debtCents);

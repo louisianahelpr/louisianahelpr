@@ -26,6 +26,8 @@ vi.mock("@/components/money/payoutProblems", async (importOriginal) => ({
   useOpenPayoutFailures: () => ({ data: failures }),
 }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));
+// Q4-31 (DEC-287): EarningsTab asks whether Stripe is checking a sale payout's bank; this test renders without a QueryClient.
+vi.mock("@/hooks/usePayoutChecking", () => ({ usePayoutChecking: () => false }));
 vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0 }));
 let money: HomeMoney = { coming: null, held: null, pending: false, failed: false };
 vi.mock("@/pages/home/homeDashboard/homeMoney", () => ({ useHomeMoney: () => money }));

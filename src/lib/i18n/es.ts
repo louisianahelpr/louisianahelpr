@@ -883,4 +883,5 @@ export const es: Record<MsgKey, string> = {
   "postJob.draftLeftCheckout": "Salió del pago antes de pagar. No se le cobró nada.",
   "postJob.resumeNotHere": "No encontramos su publicación guardada en este navegador. Está guardada donde la empezó (por ejemplo, dentro de Facebook). Ábrala allí o empiece de nuevo aquí.",
   "jobPage.boost": "Destacar",
+  "jobPage.boostWhy": "Ponga su trabajo arriba en la lista por un tiempo",
 };

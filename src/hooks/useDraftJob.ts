@@ -71,6 +71,15 @@ export interface JobDraft {
   materialsNote?: string;
   department?: string;
   offerToHelperId?: string | null;
+  /** JOB-047: answers a draft used to lose. Checked on read (readDraftExtras in src/pages/post-job/draftExtras.ts). */
+  taxKind?: string | null;
+  selectedPetIds?: string[];
+  requirePhotoProof?: boolean;
+  photoProofTouched?: boolean;
+  recurrenceDays?: number[];
+  recurrenceWeeks?: number;
+  seriesSplitOk?: boolean;
+  offerResponseHours?: number;
   savedAt: number;
 }
 

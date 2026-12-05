@@ -289,6 +289,11 @@ export const enPostJob = {
   "postJob.f.row.urgent": "Urgent",
   "postJob.f.urgentYes": "Yes",
   "postJob.f.editRow": "Change {row}",
+  // Fix queue 12-03 Q1-14 (JOB-049): back from Stripe's page without paying.
+  "postJob.leftCheckout": "You left the payment page. Nothing was charged, and your job isn't posted yet.",
+  "postJob.draftLeftCheckout": "You left checkout before paying. Nothing was charged.",
+  // Fix queue 12-03 Q1-14 (FTU-0141): a guest's post opened in a browser that doesn't have it.
+  "postJob.resumeNotHere": "We couldn't find your saved post in this browser. It's saved where you started it (for example inside Facebook). Open it there, or start again here.",
 } as const;
 
 addEnglish(enPostJob);

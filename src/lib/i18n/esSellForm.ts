@@ -191,4 +191,5 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.fillIn": "Agregue fotos y nosotros llenamos esto.",
   "sf.fillMyself": "Llenarlo yo mismo",
   "sf.fs.defaultsPorch": "La recogida es en su porche. Cambie sus ajustes de venta cuando quiera en los ajustes de Declutter.",
+  "sf.gu.notHere": "No encontramos su anuncio guardado en este navegador. Está guardado donde lo empezó (por ejemplo, dentro de Facebook). Ábralo allí o empiece de nuevo aquí.",
 };

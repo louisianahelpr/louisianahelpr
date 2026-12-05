@@ -125,3 +125,13 @@ export function usePostJobGiftCard(creditId: string | null): PostJobGiftCardStat
     unavailable: !usable,
   };
 }
+
+/**
+ * JOB-098: the gift id that goes to create-payment. Only a gift this hook found usable rides along; a gift it
+ * already knows it can't use (spent, someone else's, unfunded, expired) is a plain full-price post, which is
+ * what the checkout screen says ("The total below is the full price"). Sending the raw URL id made create-payment
+ * refuse every press, and in the app the poster can't take ?gift_card off the URL.
+ */
+export function giftCardIdToSend(giftCardId: string | null, giftCard: Pick<PostJobGiftCardState, "usable">): string | null {
+  return giftCardId && giftCard.usable ? giftCardId : null;
+}

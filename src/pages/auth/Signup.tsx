@@ -18,7 +18,7 @@ import AuthShell from "@/components/auth/AuthShell";
 import { TurnstileField } from "@/components/auth/TurnstileField";
 import { useCaptcha } from "@/hooks/useCaptcha";
 import { isCaptchaError } from "@/lib/turnstile";
-import { peekJobIntent, peekSignupRedirectItem, signupSubtitle } from "@/lib/jobIntent";
+import { peekJobIntent, peekSignupRedirectItem, peekSignupResume, signupSubtitle } from "@/lib/jobIntent";
 import { useSignupEntry } from "./signup/useSignupEntry";
 import { hapticMedium, hapticSuccess, hapticError } from "@/lib/haptics";
 import {
@@ -224,7 +224,7 @@ const Signup = () => {
       const signingUp = captcha.run((captchaToken) => supabase.auth.signUp({
         email: email.trim(),
         password,
-        options: { emailRedirectTo: getSignupConfirmRedirect(peekJobIntent(), peekSignupRedirectItem()), data: { full_name: fullName, lang: getLang() }, captchaToken },
+        options: { emailRedirectTo: getSignupConfirmRedirect(peekJobIntent(), peekSignupRedirectItem(), peekSignupResume()), data: { full_name: fullName, lang: getLang() }, captchaToken },
       }));
       // After signUp has TAKEN the ready token (runWithCaptcha asks synchronously), so the capture waits for the next
       // one instead of holding signUp on a fresh challenge. ONE "finish signing up" reminder (owner 2026-10-09); never

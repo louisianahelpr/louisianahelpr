@@ -54,6 +54,17 @@ export const enJobPoster = {
   "jp.notRight": "Something's not right",
   "jp.notRightAriaCrew": "Something's not right: ask your crew to fix it before you approve",
   "jp.notRightAriaHelpr": "Something's not right: ask your Helpr to fix it before you approve",
+  // Fix queue 12-03 Q1-14 (JOB-366): back from Stripe's tip page (useTipReturn).
+  "jp.tipReturnSent": "Your tip to {name} is on its way. They get all of it.",
+  "jp.tipReturnSentNoName": "Your tip is on its way. Your Helpr gets all of it.",
+  // Fix queue 12-03 Q1-14 review (JOB-366): create-payment answered recent:true (a tip for this Helpr went through in
+  // the last 10 minutes). Nothing was charged this time, so the sheet asks before a second tip (TipRecentAsk).
+  "jp.tipRecentAsk": "You tipped {name} a few minutes ago. Send another tip?",
+  "jp.tipRecentAskNoName": "You tipped your Helpr a few minutes ago. Send another tip?",
+  "jp.tipSendAnother": "Send another tip",
+  // JOB-564 (fix queue 12-03 Q1-14 review): Admin > Jobs and Admin > Disputes, in place of the decision buttons when
+  // the admin looking is the job's poster, its Helpr or on its crew (useViewerIsJobParty).
+  "jp.adminParty": "You're part of this job, so another admin has to do this.",
 } as const;
 
 addEnglish(enJobPoster);

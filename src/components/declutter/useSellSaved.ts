@@ -55,7 +55,7 @@ export function useSellSaved(
   const finished = useRef(false);
   const { form, coords, ways, windows, keepUpWanted, autoFreeWanted, createdId } = work;
   const hasWork = photos.length > 0 || !!createdId || !!form.title.trim() || !!form.description.trim() || !!form.price.trim();
-  const { note, flush, clearSaved, release } = useDeviceSaved<SellOneWork & { photos: BunchPhoto[] }, SavedSellOne>({
+  const { note, flush, clearSaved, release, nothingKept } = useDeviceSaved<SellOneWork & { photos: BunchPhoto[] }, SavedSellOne>({
     store,
     userId,
     snapshot: { ...work, photos },
@@ -107,5 +107,6 @@ export function useSellSaved(
   }, [clearSaved]);
 
   // `saveNow`: a guest's "Create your free account" waits for the listing to be on the device before leaving (guestSellDraft.ts).
-  return { note, restored, dismissRestored: () => setRestored(false), finish, saveNow: flush, release };
+  // `nothingKept`: the device was read for this member and held no listing (FTU-0141's "not in this browser" line).
+  return { note, restored, nothingKept, dismissRestored: () => setRestored(false), finish, saveNow: flush, release };
 }

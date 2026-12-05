@@ -16,6 +16,9 @@ import { BillHelprFaultButton } from "../helprFault/BillHelprFaultButton";
 import { CancelHeldJobButton } from "./CancelHeldJobButton";
 import { useInAppPhotoViewer } from "@/components/useInAppPhotoViewer";
 import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
+import { useViewerIsJobParty } from "../useViewerIsJobParty";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enJobPoster";
 
 interface JobDetailDialogProps {
   detailJob: Job | null;
@@ -56,6 +59,8 @@ export const JobDetailDialog = ({
   // ("Admins read access notes" policy), e.g. for a "couldn't get in" dispute.
   const { open: openJobPhoto, viewer: jobPhotoViewer } = useInAppPhotoViewer(detailJob?.photos ?? [], (detailJob?.photos ?? []).map((_, i) => `Job photo ${i + 1}`));
   const accessNote = useJobAccessNote(detailJob?.id, !!detailJob && !deleteOpen);
+  // JOB-564: an admin on this job (poster, Helpr, crew) can't remove, override or refund it; the server refuses her.
+  const viewerIsParty = useViewerIsJobParty(detailJob) === true;
   return (
     <Dialog open={!!detailJob && !deleteOpen} onOpenChange={onClose}>
       <DialogContent>
@@ -216,6 +221,10 @@ export const JobDetailDialog = ({
             {/* Admin actions */}
             {!(detailJob as { removal_reason?: string }).removal_reason && (
               <div className="pt-3 border-t border-border flex flex-wrap gap-2">
+                {viewerIsParty && (
+                  <p role="status" className="w-full text-ds-13 text-foreground" data-testid="admin-job-party">{t("jp.adminParty")}</p>
+                )}
+                {!viewerIsParty && (
                 <Button
                   variant="destructive"
                   size="sm"
@@ -224,6 +233,8 @@ export const JobDetailDialog = ({
                 >
                   <Trash2 className="w-3.5 h-3.5" /> Remove Job
                 </Button>
+                )}
+                {!viewerIsParty && (
                 <Button
                   variant="outline"
                   size="sm"
@@ -232,13 +243,14 @@ export const JobDetailDialog = ({
                 >
                   <HistoryIcon className="w-3.5 h-3.5" /> Manual Override
                 </Button>
+                )}
                 {/* Refund only relevant when money has actually changed
                     hands. payment_status='escrow' = captured but held.
                     payment_status='released' = transferred to helper.
                     JOB-565 (audit 12-03): 'payout_pending' = approved, waiting on the 3-day payout; the server's
                     full refund takes it (and cancels the payout), so the button shows for it too. Never on a
                     disputed job: that money is decided in the dispute. */}
-                {(detailJob.payment_status === "escrow" || detailJob.payment_status === "released" ||
+                {!viewerIsParty && (detailJob.payment_status === "escrow" || detailJob.payment_status === "released" ||
                   (detailJob.payment_status === "payout_pending" && detailJob.status !== "disputed")) && (
                   <Button
                     variant="outline"

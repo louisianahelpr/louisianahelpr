@@ -203,6 +203,8 @@ export const enSellForm = {
   "sf.fillIn": "Add photos and we'll fill this in.",
   "sf.fillMyself": "Fill it in myself",
   "sf.fs.defaultsPorch": "Pickup is from your porch. Change your selling settings any time in Declutter settings.",
+  // FTU-0141 / FTU-1678 (fix queue 12-03 Q1-14 review): the confirm link opened Sell in a browser with no kept listing.
+  "sf.gu.notHere": "We couldn't find your saved listing in this browser. It's saved where you started it (for example inside Facebook). Open it there, or start again here.",
 } as const;
 
 addEnglish(enSellForm);

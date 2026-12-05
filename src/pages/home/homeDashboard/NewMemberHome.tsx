@@ -41,7 +41,7 @@ export function NearYouBlock({ userId, sell, appliedJobIds = [] }: { userId: str
       <JobsNearYouList
         jobs={jobs}
         seeAll={
-          <InlineTextButton onClick={() => navigate("/jobs")} className="tap-44 text-ds-13 font-semibold text-primary">
+          <InlineTextButton data-fab-clear="" onClick={() => navigate("/jobs")} className="tap-44 text-ds-13 font-semibold text-primary">
             {t("home.ns.seeAll")}
           </InlineTextButton>
         }
@@ -61,7 +61,7 @@ export function NewMemberHome({ userId, sell, guide }: { userId: string | undefi
       <JobsNearYouList
         jobs={near.data ?? []}
         seeAll={
-          <InlineTextButton onClick={() => navigate("/jobs")} className="tap-44 text-ds-13 font-semibold text-primary">
+          <InlineTextButton data-fab-clear="" onClick={() => navigate("/jobs")} className="tap-44 text-ds-13 font-semibold text-primary">
             {t("home.ns.seeAll")}
           </InlineTextButton>
         }

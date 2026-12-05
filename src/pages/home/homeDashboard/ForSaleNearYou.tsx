@@ -103,7 +103,7 @@ export default function ForSaleNearYou({ userId, max = FOR_SALE_SHOWN }: { userI
     <section aria-label={t("home.ns.forSale")} data-home-for-sale="" className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground">{t("home.ns.forSale")}</h2>
-        <InlineTextButton onClick={() => navigate("/declutter")} className="tap-44 text-ds-13 font-semibold text-primary">{t("home.ns.seeAll")}</InlineTextButton>
+        <InlineTextButton data-fab-clear="" onClick={() => navigate("/declutter")} className="tap-44 text-ds-13 font-semibold text-primary">{t("home.ns.seeAll")}</InlineTextButton>
       </div>
       {/* V-081 (fix queue 12-03): on desktop the 4th card was sliced at the column edge with nothing saying the row
           scrolls. Four or fewer: whole cards in four even columns from lg. More: the row keeps scrolling, with a soft

@@ -9,6 +9,7 @@ import {
   type AvatarPhotoRejection,
 } from "@/lib/avatarImage";
 import { buildImageUrl } from "@/lib/imageUrl";
+import { recordAvatarVerdict } from "@/lib/avatarVerdicts";
 import { cn } from "@/lib/utils";
 
 /**
@@ -300,7 +301,9 @@ const UserAvatar = React.forwardRef<
   });
   React.useEffect(() => {
     onPhotoRejectedRef.current?.(rejection);
-  }, [rejection]);
+    // V-087: other screens (Get started's photo step) read the same verdict for this photo.
+    recordAvatarVerdict(src, rejection);
+  }, [rejection, src]);
 
   return (
     <Avatar ref={ref} className={className} {...rest}>

@@ -14,12 +14,16 @@
  * @mutate src/pages/info/giftGuides/giftWishStyles.ts | bottom:calc(16px + env(safe-area-inset-bottom) + var(--bottom-nav-h, 96px));transform | bottom:calc(16px + env(safe-area-inset-bottom));transform
  * @mutate src/pages/info/giftGuides/SaveForSomeone.tsx | return setErr(WISH.editBadBudget); | return setErr("Type an amount like 25 or 25.50.");
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |     setJustHid(true); |     void 0;
+ * @mutate src/components/UserAvatar.tsx |     recordAvatarVerdict(src, rejection); |     void 0;
+ * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx | photo: hasPhoto && (photoSrc === undefined \|\| photoShows), town | photo: hasPhoto, town
+ * @mutate src/components/sections/SectionCreateFab.tsx | document.querySelectorAll(FAB_CLEAR_SELECTOR) | document.querySelectorAll("[data-card-heart]")
+ * @mutate src/pages/home/homeDashboard/ForSaleNearYou.tsx | <InlineTextButton data-fab-clear="" onClick | <InlineTextButton onClick
  * @mutate src/pages/info/giftGuides/fun/SecretSantaReveal.tsx | {ideas.length > 0 && (\n            <div className="gg-fun-card" data-reveal-ideas=""> | {(ideas.length > 0 \|\| user) && (\n            <div className="gg-fun-card" data-reveal-ideas="">
  */
 import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { blankComments } from "@/test/helpers/blankNonCode";
 import { deriveComingUp } from "@/pages/home/homeDashboard/comingUp";
@@ -32,6 +36,9 @@ import { useGiftToastLift } from "@/pages/info/giftGuides/giftToastLift";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { GetStartedGuide, getStartedKey } from "@/pages/home/homeDashboard/GetStartedGuide";
 import { enNewMember } from "@/lib/i18n/enNewMember";
+import UserAvatar from "@/components/UserAvatar";
+import { avatarShowsPhoto, recordAvatarVerdict } from "@/lib/avatarVerdicts";
+import { FAB_CLEAR_SELECTOR, liftOverHearts } from "@/components/sections/SectionCreateFab";
 import { esNewMember } from "@/lib/i18n/esNewMember";
 
 const navigate = vi.hoisted(() => vi.fn());
@@ -203,5 +210,43 @@ describe("Q5-131 gift guide tools", () => {
     expect(src).not.toContain("{W.santaTitle} ›</Link>");
     expect(src).toContain("banner={G.pageBanners.reveal} unmarked>");
     expect(code("src/pages/info/giftGuides/fun/FunPage.tsx")).toContain("page: unmarked ? undefined : path");
+  });
+});
+
+describe("Q5-135 photo step and the Create button", () => {
+  it("V-087: an avatar that falls back to initials (load error) leaves Add a profile photo unticked", async () => {
+    const src = "https://example.test/storage/v1/object/public/avatars/u-v087/avatar.png";
+    expect(avatarShowsPhoto(src)).toBe(true);
+    const { container } = render(<UserAvatar userId="u-v087" src={src} name="Ada Woods" />);
+    const img = () => container.querySelector("img");
+    fireEvent.error(img()!); // the CORS try
+    fireEvent.error(img()!); // the plain retry: a real failure
+    expect(avatarShowsPhoto(src)).toBe(false);
+    expect(avatarShowsPhoto("https://api.dicebear.com/7.x/initials/svg?seed=AW")).toBe(false);
+
+    localStorage.removeItem(getStartedKey("u-v087"));
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    render(<QueryClientProvider client={client}><MemoryRouter><GetStartedGuide userId="u-v087" fresh declutterOpen hasPhoto photoSrc={src} alertsOff={false} /></MemoryRouter></QueryClientProvider>);
+    await screen.findByTestId("get-started");
+    const step = document.querySelector('[data-checklist-step="photo"]')!;
+    expect(step).toBeTruthy();
+    expect(step.hasAttribute("data-done")).toBe(false);
+
+    // Once a photo shows for that src, the step ticks.
+    act(() => recordAvatarVerdict(src, null));
+    expect(document.querySelector('[data-checklist-step="photo"]')!.hasAttribute("data-done")).toBe(true);
+  });
+
+  it("FTU-1725: the resting Create button moves up off Home's See all links", () => {
+    // Measured on the live 375 screenshot: the pill at x 247-358, y 653-697; For sale near you's See all at x 316-358, y 645-657.
+    expect(liftOverHearts({ left: 247, right: 358, top: 653, bottom: 697 }, [{ left: 316, right: 358, top: 645, bottom: 657 }])).toBeGreaterThan(0);
+    const fab = code("src/components/sections/SectionCreateFab.tsx");
+    expect(fab).toContain("document.querySelectorAll(FAB_CLEAR_SELECTOR)");
+    expect(FAB_CLEAR_SELECTOR).toContain("[data-fab-clear]");
+    expect(FAB_CLEAR_SELECTOR).toContain("[data-card-heart]");
+    expect(code("src/pages/home/homeDashboard/ForSaleNearYou.tsx")).toContain('<InlineTextButton data-fab-clear="" onClick={() => navigate("/declutter")}');
+    expect(code("src/pages/home/homeDashboard/NewMemberHome.tsx").match(/<InlineTextButton data-fab-clear="" onClick=\{\(\) => navigate\("\/jobs"\)\}/g)?.length).toBe(2);
+    expect(code("src/components/sections/StatusBoxes.tsx").match(/<InlineTextButton data-fab-clear=""/g)?.length).toBe(2);
+    expect(code("src/pages/home/homeDashboard/HelprsNearYou.tsx")).toContain('data-helprs-see-all="" data-fab-clear=""');
   });
 });

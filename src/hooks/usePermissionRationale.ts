@@ -16,8 +16,8 @@
 import { useState, useCallback } from "react";
 import { isNativePlatform } from "@/lib/nativeInit";
 import { useLanguage } from "@/lib/i18n/language";
-// FTU-0115 (12-03): the explainer's words in English and Spanish (registers perm.* with t(); this file is never on boot).
-import "@/lib/i18n/enPermission";
+// FTU-0115 (12-03): perm.* (the explainer's words, English and Spanish) is registered by PermissionRationaleDialog.tsx,
+// the lazy sheet that shows them, not here: this hook sits in Home's first-load chunk (browse-home-shared).
 
 export type PermissionKind =
   | "camera"

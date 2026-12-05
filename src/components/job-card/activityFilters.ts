@@ -6,7 +6,10 @@ import { useExpiryClock } from "@/lib/useExpiryClock";
 import { isDirectOffer, offerClock } from "@/components/job-card/offerClock";
 import type { Job, AppliedApp } from "@/components/job-card/activityConstants";
 import { cardPaymentProblem } from "@/lib/jobPaymentCardState";
-import { arrivalEstablished } from "@/lib/arrivalGate";
+// The rule itself, not src/lib/arrivalGate.ts: that module now registers its own copy (enTracker) on import, so
+// importing it runs its chunk (job-lifecycle), which carries the What next sheet and the whole dialog stack onto
+// Home's and Profile's first load (critical-path, #5149: /home 294 -> 319 KB gz). arrivalGate re-exports this.
+import { arrivalEstablished } from "../../../supabase/functions/_shared/arrivalRule";
 import { beforePhotoIsThePrimary } from "@/components/job-card/primaryPhotoAsk";
 import { NEVER_PAID_STATUSES } from "@/lib/neverPaidStatuses";
 import { isExpiredListing } from "@/lib/expiredListing";

@@ -237,7 +237,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 106,
+      "line": 107,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -257,7 +257,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 199,
+      "line": 206,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -267,7 +267,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 223,
+      "line": 230,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -277,7 +277,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 257,
+      "line": 264,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -287,7 +287,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 258,
+      "line": 265,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -297,7 +297,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 259,
+      "line": 266,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -307,7 +307,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 312,
+      "line": 319,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -317,7 +317,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 331,
+      "line": 338,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -327,7 +327,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 339,
+      "line": 346,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -7868,7 +7868,7 @@
     },
     {
       "file": "src/components/declutter/GoOnlineCard.tsx",
-      "line": 67,
+      "line": 68,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -7888,7 +7888,7 @@
     },
     {
       "file": "src/components/declutter/GoOnlineCard.tsx",
-      "line": 77,
+      "line": 78,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -7898,7 +7898,7 @@
     },
     {
       "file": "src/components/declutter/GoOnlineCard.tsx",
-      "line": 79,
+      "line": 80,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

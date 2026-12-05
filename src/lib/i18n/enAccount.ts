@@ -440,6 +440,8 @@ export const enAccount = {
   "pef.trustCredsChecking": "Checking",
   "pef.trustCredsAdd": "Add",
   "pef.trustCredsAddAria": "Add a license or insurance",
+  // Fix queue 12-3 Q4-09 V-385: the heading over the Referrals steps.
+  "ref.howItWorks": "How it works",
 } as const;
 
 addEnglish(enAccount);

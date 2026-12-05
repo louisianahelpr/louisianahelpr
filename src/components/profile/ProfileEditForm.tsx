@@ -28,6 +28,7 @@ import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { TAB_TITLES } from "@/pages/profile/types";
 import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
+import { useInAppLinkGuard } from "@/components/profile/profileEditForm/useInAppLinkGuard";
 
 export type { ProfileEditFormProps } from "@/components/profile/profileEditForm/types";
 
@@ -147,21 +148,15 @@ export function ProfileEditForm({
   // Discard puts the five fields back to the saved profile, so the edits do not wait in the form for the next visit.
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const backOrAsk = () => (dirty ? setConfirmDiscard(true) : onBack());
+  // FTU-0593: any other in-app link (the desktop rail, the dock) asks the same question; Discard then goes there.
+  // Closing or reloading the tab on the web asks the browser's own question.
+  const [leaveTo, setLeaveTo] = useState<string | null>(null);
+  useInAppLinkGuard(dirty, setLeaveTo);
   // FTU-0593 (fix queue 12-3 Q4-09): Preview went straight to the public profile, which unmounts Profile.tsx where
   // the field state lives, so typed edits were dropped with no word. With unsaved edits it asks first; "Save and
   // preview" saves, then opens the profile only once the save has landed (the saved profile matches the fields).
   const [confirmPreview, setConfirmPreview] = useState(false);
   const [previewAfterSave, setPreviewAfterSave] = useState(false);
-  // The web: closing or reloading the tab with unsaved edits asks the browser's own question.
-  useEffect(() => {
-    if (!dirty) return;
-    const onBeforeUnload = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = "";
-    };
-    window.addEventListener("beforeunload", onBeforeUnload);
-    return () => window.removeEventListener("beforeunload", onBeforeUnload);
-  }, [dirty]);
   const discard = () => {
     setConfirmDiscard(false);
     setPhone(profile?.phone ?? "");
@@ -169,7 +164,10 @@ export function ProfileEditForm({
     setZipCode(profile?.zip_code ?? "");
     setBio(profile?.bio ?? "");
     setSkills(profile?.skills ?? "");
-    onBack();
+    if (leaveTo) {
+      setLeaveTo(null);
+      navigate(leaveTo);
+    } else onBack();
   };
 
   // Resolve parish from ZIP to validate it (the check mark and the unknown-ZIP
@@ -424,7 +422,8 @@ export function ProfileEditForm({
           <div className="flex items-baseline justify-between gap-3">
             {/* Board 41: "I can help with" (the public profile reads it as "Helps with"). */}
             <div>
-              <Label htmlFor="skills" className="text-ds-11 block">I can help with</Label>
+              {/* V-377 (fix queue 12-3 Q4-09): the heading was 11px, smaller than the group names under it. */}
+              <Label htmlFor="skills" data-skills-heading="" className="text-ds-16 font-bold block">I can help with</Label>
               {/* F458 (audit 11-10): a poster saw 30 chips with nothing saying they are for Helprs. */}
               <p className="text-ds-11 text-muted-foreground" data-skills-hint="">Only if you want to work jobs.</p>
             </div>
@@ -569,8 +568,8 @@ export function ProfileEditForm({
         onSave={submit}
       />
       <BrandConfirmDialog
-        open={confirmDiscard}
-        onOpenChange={(open) => { if (!open) setConfirmDiscard(false); }}
+        open={confirmDiscard || leaveTo !== null}
+        onOpenChange={(open) => { if (!open) { setConfirmDiscard(false); setLeaveTo(null); } }}
         title="Discard your changes?"
         description="Your edits haven't been saved. Discarding keeps your profile as it was."
         primaryLabel="Discard"

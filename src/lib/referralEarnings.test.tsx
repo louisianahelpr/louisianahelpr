@@ -1,14 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { render, screen } from "@testing-library/react";
 import {
   FROM_BEING_REFERRED_REASONS,
   FROM_REFERRING_REASONS,
   referralEarningsBreakdown,
   sourceOfReason,
 } from "./referralEarnings";
-import { ReferralExtras } from "@/components/profile/ReferralExtras";
 import { blankComments } from "../test/helpers/blankNonCode";
 import { readdirSync } from "../test/helpers/trackedFiles";
 
@@ -78,14 +76,6 @@ describe("referralEarningsBreakdown (VN-45)", () => {
   });
 });
 
-describe("the rank ladder shows referral earnings, not every credit", () => {
-  it("renders the from-referrals amount with its label", () => {
-    render(<ReferralExtras referralCount={0} earnedFromReferrals={0} />);
-    expect(screen.getByText("$0")).toBeTruthy();
-    expect(screen.getByText("from referrals")).toBeTruthy();
-  });
-});
-
 describe("class guard: every credit the ledger can hold is classified, and the page reads one definition", () => {
   const MIGRATIONS = resolve(REPO, "supabase/migrations");
 
@@ -151,7 +141,8 @@ describe("class guard: every credit the ledger can hold is classified, and the p
   it("the Referrals page never reduces the credit list outside referralEarningsBreakdown", () => {
     // The original VN-45 shape: `credits.reduce(...)` for the tiles, handed
     // straight to the ladder as its "earned" figure.
-    for (const file of ["src/components/ReferralSection.tsx", "src/components/profile/ReferralExtras.tsx"]) {
+    // ReferralExtras.tsx (the rank ladder) was deleted in fix queue 12-3 Q4-09 V-385; the page is one file now.
+    for (const file of ["src/components/ReferralSection.tsx"]) {
       // Was a deleting comment-stripper. A regex cannot tell it is inside a string, so a
       // `/` + `*` in a URL or regex literal opens a comment that runs to the next `*` + `/`
       // anywhere later and takes the real code between. Measured 2026-09-21: 157 of 1,054
@@ -163,7 +154,6 @@ describe("class guard: every credit the ledger can hold is classified, and the p
     }
     const section = readFileSync(resolve(REPO, "src/components/ReferralSection.tsx"), "utf8");
     expect(section).toMatch(/referralEarningsBreakdown\(credits\)/);
-    expect(section).toMatch(/earnedFromReferrals=\{earnings\.fromReferring\}/);
   });
 });
 

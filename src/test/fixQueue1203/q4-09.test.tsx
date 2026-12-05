@@ -19,11 +19,15 @@
  * @mutate src/components/profile/profileEditForm/PhotoNameSection.tsx | <div data-photo-name-row="" className="flex flex-col items-center text-center gap-4 sm:flex-row sm:text-left"> | <div data-photo-name-row="" className="flex items-center gap-4">
  * @mutate src/components/profile/profileEditForm/RecentWorkSection.tsx | className="grid grid-cols-3 sm:grid-cols-[repeat(6,minmax(0,8.75rem))] gap-2" | className="grid grid-cols-3 gap-2"
  * @mutate src/components/ReferralSection.tsx | <p data-referral-rule="" className="font-sans leading-snug text-ds-16" | <p data-referral-rule="" className="font-sans leading-snug text-ds-12"
+ * @mutate src/components/profile/profileEditForm/useInAppLinkGuard.ts |       e.preventDefault();\n      e.stopPropagation();\n      onBlocked(to); |       onBlocked(to);
+ * @mutate src/components/profile/ProfileEditForm.tsx |     if (leaveTo) {\n      setLeaveTo(null);\n      navigate(leaveTo);\n    } else onBack(); |     onBack();
+ * @mutate src/components/ReferralSection.tsx |           {wordInLang("ref.howItWorks", "How it works")} |           {null}
+ * @mutate src/components/profile/ProfileEditForm.tsx | data-skills-heading="" className="text-ds-16 font-bold block" | data-skills-heading="" className="text-ds-11 block"
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { forwardRef, useState, type FormEvent } from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { Link, MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -59,6 +63,13 @@ vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => fal
 vi.mock("@/hooks/useParishForZip", () => ({ useParishForZip: () => ({ parish: null, unknownZip: false }), UNKNOWN_ZIP_MESSAGE: "x" }));
 vi.mock("@/components/auth/TurnstileField", () => ({ TurnstileField: forwardRef(() => null) }));
 vi.mock("@/hooks/useCaptcha", () => ({ useCaptcha: () => ({ ref: { current: null }, run: vi.fn() }) }));
+vi.mock("@/components/referral/EnterReferralCodeCard", () => ({ EnterReferralCodeCard: () => null }));
+vi.mock("@/hooks/useReferralData", () => ({
+  useReferralData: () => ({
+    data: { referralCode: "ABC123", credits: [], referralCount: 0, hasStripeAccount: false },
+    isLoading: false, isError: false, refetch: vi.fn(),
+  }),
+}));
 
 import { ProfileEditForm, bioCounterText } from "@/components/profile/ProfileEditForm";
 import type { Profile } from "@/components/profile/profileEditForm/types";
@@ -74,6 +85,7 @@ import { enAccount } from "@/lib/i18n/enAccount";
 import { esAccount } from "@/lib/i18n/esAccount";
 import { enJobsHelpr } from "@/lib/i18n/enJobsHelpr";
 import { esJobsHelpr } from "@/lib/i18n/esJobsHelpr";
+import ReferralSection from "@/components/ReferralSection";
 
 const ROOT = resolve(__dirname, "..", "..", "..");
 const code = (rel: string) => blankComments(readFileSync(resolve(ROOT, rel), "utf8"));
@@ -123,6 +135,18 @@ function renderEdit(props: Parameters<typeof EditHarness>[0] = {}) {
     <MemoryRouter initialEntries={["/profile?tab=profile"]}>
       <Routes>
         <Route path="/profile" element={<EditHarness {...props} />} />
+        <Route path="*" element={<PublicPage />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+function renderEditWithRail() {
+  return render(
+    <MemoryRouter initialEntries={["/profile?tab=profile"]}>
+      <nav><Link to="/jobs">Jobs</Link></nav>
+      <Routes>
+        <Route path="/profile" element={<EditHarness />} />
         <Route path="*" element={<PublicPage />} />
       </Routes>
     </MemoryRouter>,
@@ -192,6 +216,26 @@ describe("fix queue 12-3 Q4-09", () => {
     expect(ev.defaultPrevented).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "Preview" }));
     expect(screen.getByTestId("public")).toHaveTextContent("/user/u-1");
+  });
+
+  it("FTU-0593: a rail link with unsaved edits asks first; Keep editing stays, Discard goes there", () => {
+    renderEditWithRail();
+    fireEvent.change(bioBox(), { target: { value: "I mow lawns and trim hedges. Also gutters." } });
+    fireEvent.click(screen.getByRole("link", { name: "Jobs" }));
+    expect(screen.queryByTestId("public")).toBeNull();
+    expect(screen.getByText("Discard your changes?")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Keep editing" }));
+    expect(screen.queryByTestId("public")).toBeNull();
+    expect(bioBox().value).toContain("Also gutters.");
+    fireEvent.click(screen.getByRole("link", { name: "Jobs" }));
+    fireEvent.click(screen.getByRole("button", { name: "Discard" }));
+    expect(screen.getByTestId("public")).toHaveTextContent("/jobs");
+  });
+
+  it("FTU-0593: with nothing changed, a rail link goes straight there", () => {
+    renderEditWithRail();
+    fireEvent.click(screen.getByRole("link", { name: "Jobs" }));
+    expect(screen.getByTestId("public")).toHaveTextContent("/jobs");
   });
 
   it("V-376: the name and photo notes are 13px, and on a phone the avatar sits above them", () => {
@@ -385,6 +429,28 @@ describe("fix queue 12-3 Q4-09", () => {
       expect(esAccount[k]).toBeTruthy();
       expect(esAccount[k]).not.toBe(enAccount[k]);
     }
+  });
+
+  it("V-385: Referrals says the rule twice at most (headline and step 3), $0 only on the two tiles, steps under How it works", () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <ReferralSection userId="u-1" />
+      </QueryClientProvider>,
+    );
+    const text = document.body.textContent ?? "";
+    expect(text.split("once you have both finished a job or a Declutter sale or purchase").length - 1).toBe(2);
+    expect(text.match(/\$0(?![.\d])/g) ?? []).toHaveLength(2);
+    expect(text).not.toContain("Referral rewards");
+    expect(text).not.toContain("from referrals");
+    expect(screen.getByRole("heading", { level: 2, name: "How it works" })).toBeInTheDocument();
+    expect(esAccount["ref.howItWorks"]).toBe("Cómo funciona");
+  });
+
+  it("V-377 (heading part): I can help with is a 16px bold heading, bigger than the group names under it", () => {
+    renderEdit();
+    const h = document.querySelector("[data-skills-heading]")!;
+    expect(h.textContent).toBe("I can help with");
+    expect(h.className.split(" ")).toEqual(expect.arrayContaining(["text-ds-16", "font-bold"]));
   });
 
   it("V-386: the referral explainer is 16px ink with the $5 at 20px bold, no longer the smallest text on the page", () => {

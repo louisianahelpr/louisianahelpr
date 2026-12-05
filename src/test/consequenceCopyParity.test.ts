@@ -578,7 +578,7 @@ describe("money the UI names is the money the backend moves", () => {
 
     for (const file of [
       "src/components/ReferralSection.tsx",
-      "src/components/profile/ReferralExtras.tsx",
+      // ReferralExtras.tsx was deleted (fix queue 12-3 Q4-09 V-385).
     ]) {
       const src = stripComments(repoFile(file));
       const quoted = [...src.matchAll(/\$(\d+)/g)].map((m) => Number(m[1]));

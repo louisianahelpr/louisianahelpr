@@ -98,7 +98,7 @@ export function useHomeMoney(user: SupaUser | null, opts: { withSales?: boolean 
     const tile = { cents: sales.cents, titles: sales.titles };
     coming = coming
       ? { ...coming, cents: coming.cents + sales.cents, sales: tile }
-      : { cents: sales.cents, at: null, overdue: false, severalDates: false, hasPayoutAccount: !!profile.stripe_account_id, sales: tile };
+      : { cents: sales.cents, at: null, overdue: false, severalDates: false, hasPayoutAccount: !!profile?.stripe_account_id, sales: tile };
   }
 
   let held: HomeMoney["held"] = null;

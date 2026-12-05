@@ -286,6 +286,7 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Stripe couldn't confirm it on its own, so a person on our team is checking it, usually within 24 hours. You can also try again with Stripe.", "Stripe no pudo confirmarla por su cuenta, así que una persona de nuestro equipo la está revisando, por lo general en menos de 24 horas. También puede intentarlo de nuevo con Stripe."],
   ["Your ID check is done. Open your posts to send your offer again.", "Su verificación de identidad está lista. Abra sus publicaciones para enviar su oferta de nuevo."],
   ["Your ID check is done. You won't be asked again.", "Su verificación de identidad está lista. No se la volveremos a pedir."],
+  ["Your ID is verified. Go back and send your offer.", "Su identidad está verificada. Vuelva y envíe su oferta."],
   ["We couldn't auto-verify your ID. Our team will review it within 24 hours.", "No pudimos verificar su identidad automáticamente. Nuestro equipo la revisará en menos de 24 horas."],
   ['The person who posted this job confirmed you\'ve arrived for "{q}".', 'La persona que publicó este trabajo confirmó que usted llegó para "{q}".'],
   ['The handover of "{q}" is done. If something is wrong with it, you can ask the seller for a refund within 24 hours. Leave the seller a review.', 'La entrega de "{q}" está hecha. Si algo está mal, puede pedirle un reembolso al vendedor en menos de 24 horas. Déjele una reseña al vendedor.'],

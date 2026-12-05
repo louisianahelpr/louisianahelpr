@@ -22,5 +22,9 @@
   "liveSkipGuards": [
     "e2e/job-status-fixtures/accepted.spec.ts"
   ],
-  "mountWiring": []
+  "mountWiring": [
+    "src/pages/post-job/CheckoutStepView.tsx",
+    "src/pages/post-job/EntryChoice.tsx",
+    "src/pages/post-job/FormStep.tsx"
+  ]
 }

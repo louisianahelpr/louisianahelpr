@@ -46,6 +46,12 @@ vi.mock("@/integrations/supabase/client", () => ({
   },
 }));
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
+// V-483: the add-a-home page is rendered through its real route page (ListingEditPage -> RentalsGate -> ListingEditor),
+// with only the hidden 'rentals' switch answered on; every other switch reads as it does in the app.
+vi.mock("@/hooks/useFeature", async (orig) => {
+  const real = await orig<typeof import("@/hooks/useFeature")>();
+  return { ...real, useFeature: (k: Parameters<typeof real.useFeature>[0]) => (k === "rentals" ? true : real.useFeature(k)) };
+});
 vi.mock("@/lib/chunkReload", async (orig) => ({
   ...(await orig<typeof import("@/lib/chunkReload")>()),
   hardReloadBypassCache: h.reload,
@@ -86,7 +92,7 @@ import { isDesktopRailRoute } from "@/lib/desktopNavRoutes";
 import { EntrantHero, Footer, Hero } from "@/components/sponsor/Sections";
 import QueryCacheHydrator from "@/components/QueryCacheHydrator";
 import { FreeRequestsForGiver } from "@/components/declutter/DeclutterFreeClaim";
-import ListingEditor from "@/components/rentals/listings/ListingEditor";
+import ListingEditPage from "@/pages/rentals/ListingEditPage";
 import { ResponseDeadlineDialog } from "@/components/ResponseDeadlineDialog";
 import { posterIdComesFirst } from "@/lib/posterIdAtOffer";
 import { setIdentityCheckOn } from "@/lib/identityCheckSwitch";
@@ -247,7 +253,7 @@ describe("Q1-12", () => {
   it("V-483: /rentals/listings/new with no home named says to pick a home and leads back to Homes, not 'This listing isn't available'", () => {
     withQuery(
       <Routes>
-        <Route path="/rentals/listings/new" element={<ListingEditor />} />
+        <Route path="/rentals/listings/new" element={<ListingEditPage />} />
       </Routes>,
       "/rentals/listings/new",
     );
@@ -257,7 +263,10 @@ describe("Q1-12", () => {
     expect(screen.getByRole("link", { name: "Back to Homes" }).getAttribute("href")).toBe("/rentals");
     // Review 12-05: the on-screen button label is quoted, so a reader can tell where it starts, in both languages.
     expect(screen.getByText('Every listing starts from one of your homes. Go to Homes and tap "List this unit for rent".')).toBeTruthy();
-    expect((es as Record<string, string>)["rent.pickHomeBody"]).toBe('Cada anuncio empieza con una de sus casas. Vaya a Homes y toque "List this unit for rent".');
+    expect((es as Record<string, string>)["rent.pickHomeBody"]).toBe('Cada anuncio empieza con una de sus casas. Vaya a Casas y toque "List this unit for rent".');
+    // Spanish names the area "Casas" everywhere (nav.homes), so the empty state does too.
+    expect((es as Record<string, string>)["rent.backToHomes"]).toBe("Volver a Casas");
+    expect((es as Record<string, string>)["nav.homes"]).toBe("Casas");
     for (const k of ["rent.pickHomeTitle", "rent.pickHomeBody", "rent.backToHomes", "crash.rootBody", "crash.reload", "crash.routedBody", "crash.title", "crash.tryAgain", "crash.offlineTitle", "crash.offlineBody", "jp.idFirstOffer"]) {
       expect((en as Record<string, string>)[k], `en ${k}`).toBeTruthy();
       expect((es as Record<string, string>)[k], `es ${k}`).toBeTruthy();

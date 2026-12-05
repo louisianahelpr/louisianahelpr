@@ -211,6 +211,8 @@ export const enJobsHelpr = {
   // V-101 (fix queue 12-03 Q4-35, review): the whole map key line, one key per case.
   "jh.mapKeyShaded": "Shaded areas show where jobs are waiting.",
   "jh.mapKeyShadedClusters": "Shaded areas have jobs waiting. A number means a few jobs close together.",
+  // JOB-202 / FTU-0316: Working's foot row also holds expired, withdrawn and poster-cancelled jobs, so not just "Not picked".
+  "jh.w.g.closed": "Closed",
 } as const;
 
 addEnglish(enJobsHelpr);

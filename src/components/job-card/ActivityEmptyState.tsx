@@ -2,7 +2,6 @@ import { navIconFor } from "@/components/mobileNav/mobileNavHelpers";
 import { EmptyState, MAIN_TAB_EMPTY_BODY_LINES } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { BarkPillButton } from "@/components/ui/BarkPillButton";
-import { Button } from "@/components/ui/button";
 import type { Tab } from "@/components/job-card/activityConstants";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { HideSectionCreateFab } from "@/components/sections/createFabHidden";
@@ -103,9 +102,9 @@ export function ActivityEmptyState({
     );
   }
   const isTrulyEmpty = totalCount === 0;
-  // Q2609: "All" is empty and nothing narrows it, so there is nothing live to show, even if a bucket All leaves out
-  // (Not picked) holds a row. That is an empty tab, not a filtered one: "No jobs match the current view" read as if a
-  // filter hid the jobs, and the only button sent the Helpr to the jobs they lost.
+  // Q2609: "All" with nothing narrowing it is an empty tab, never a filtered one: "No jobs match the current view" read
+  // as if a filter hid the jobs. Since JOB-202 / FTU-0316 (12-03) All holds every row on both tabs, so an empty All
+  // means the tab is empty, and there is no left-out bucket to point at.
   // V-130 (audit 12-03): the Done link (/posts?filter=done) on an empty tab read "Nothing posted yet" and told a Helpr
   // to post a job. It names Done and says how jobs get there.
   const bucketEmpty = isTrulyEmpty && isPosted && !hasSearch && statusFilter === "done";
@@ -207,15 +206,6 @@ export function ActivityEmptyState({
         title={title}
         body={body}
         bodyLines={MAIN_TAB_EMPTY_BODY_LINES}
-        footnote={
-          /* Q2609: on an empty All, the bucket All leaves out (Not picked) is a quiet link under the
-             tab's own button, never the only way on. */
-          isLiveEmpty && !isTrulyEmpty && jumpTo && onSelectStatusFilter ? (
-            <Button type="button" variant="link" size="sm" data-empty-jump="" className="h-auto p-0 text-ds-14 underline underline-offset-2 text-muted-foreground" onClick={() => onSelectStatusFilter(jumpTo.key)}>
-              Show {jumpTo.label} ({statusCounts?.[jumpTo.key] ?? 0})
-            </Button>
-          ) : undefined
-        }
         action={
           /* WHEN WE KNOW WHERE THE ITEMS ARE, GO THERE.
              The body line has named them since this component was written

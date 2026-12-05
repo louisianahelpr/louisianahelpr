@@ -13,7 +13,7 @@ import "@/lib/i18n/enJobPoster";
 
 /** Posted's bucket words in the viewer's language (POSTED_GROUP_LABEL's English; esJobPoster.ts's Spanish). */
 /** Audit 11-30 High #4: Working's group headings in the reader's language (English as written). */
-const WORKING_GROUP_KEY: Record<ActivityBucket, string> = { needs_you: "jh.w.needs_you", waiting: "jh.w.g.waiting", scheduled: "jh.w.g.scheduled", done: "jh.w.completed", cancelled: "jh.w.g.cancelled" };
+const WORKING_GROUP_KEY: Record<ActivityBucket, string> = { needs_you: "jh.w.needs_you", waiting: "jh.w.g.waiting", scheduled: "jh.w.g.scheduled", done: "jh.w.completed", cancelled: "jh.w.g.closed" };
 export function workingGroupWords(): Record<ActivityBucket, string> {
   return Object.fromEntries((Object.keys(WORKING_GROUP_LABEL) as ActivityBucket[]).map((k) => [k, wordInLang(WORKING_GROUP_KEY[k], WORKING_GROUP_LABEL[k])])) as Record<ActivityBucket, string>;
 }

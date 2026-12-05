@@ -7,7 +7,7 @@
  *
  * Red before: each test was run against origin/train/ftux-1203 with this branch's source changes reverted.
  *
- * @mutate src/components/profile/ReferralExtras.tsx |       {earnedFromReferrals > 0 && ( |       {true && (
+ * @mutate src/components/ReferralSection.tsx | money: totalCredits > 0 }, | money: true },
  * @mutate src/components/notificationPanel/NotificationLeading.tsx |   const money = moneyKind \|\| isShopsMoneyNotice(n); |   const money = moneyKind;
  * @mutate supabase/functions/_shared/email-templates/notificationAction.ts |   "New order": "Answer the order", |
  * @mutate src/components/profile/DeleteAccountReauth.tsx |           {hasPasswordSignIn(user) && ( |           {true && (
@@ -18,7 +18,6 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { blankComments, blankSqlComments } from "../helpers/blankNonCode";
-import { ReferralExtras } from "@/components/profile/ReferralExtras";
 import { NotificationLeading } from "@/components/notificationPanel/NotificationLeading";
 import { ReverifyBanner } from "@/components/profile/credentialsTab/CredentialsNotices";
 import { REVIEW_SLA } from "@/lib/reviewSla";
@@ -69,21 +68,12 @@ describe("Q5-112 You, profiles, settings", () => {
     expect(src).toMatch(/onClick=\{copyCode\}[^>]*data-testid="referral-copy-code"/);
   });
 
-  it("V-389: the empty $0 progress bar is gone until some credit is earned", () => {
-    const { rerender } = render(<ReferralExtras referralCount={0} earnedFromReferrals={0} />);
-    expect(screen.queryByRole("progressbar")).toBeNull();
-    rerender(<ReferralExtras referralCount={1} earnedFromReferrals={5} />);
-    expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("5");
-  });
-
-  it("V-390: a $0 amount reads in ink, not rust", () => {
-    const { rerender } = render(<ReferralExtras referralCount={0} earnedFromReferrals={0} />);
-    expect((screen.getByText("$0") as HTMLElement).style.color).toBe("hsl(var(--ink-deep))");
-    rerender(<ReferralExtras referralCount={1} earnedFromReferrals={5} />);
-    expect((screen.getByText("$5") as HTMLElement).style.color).toBe("hsl(var(--accent-ink))");
+  it("V-390: a $0 Earned or To cash out tile reads in ink; the rust money colour comes only with money", () => {
+    // V-389 / the "$0 from referrals" line: the card that carried them (ReferralExtras) was deleted on the train (Q4-09 V-385).
     const src = code("src/components/ReferralSection.tsx");
     expect(src).toContain("money: totalCredits > 0 }");
     expect(src).toContain("money: unredeemedCredits > 0 }");
+    expect(src).not.toMatch(/value: `\$\$\{formatPriceExact\((totalCredits|unredeemedCredits)\)\}`, money: true/);
   });
 
   it("FTU-0624: Color and text uses the Settings row type (15 / 13) and no tinted tile", () => {
@@ -131,10 +121,10 @@ describe("Q5-112 You, profiles, settings", () => {
     expect(banner).not.toContain("clearer copy");
     expect(banner).toContain('wordInLang("cred.rejectedBody", "Send a new copy that fixes the reason below.")');
     expect(code("src/components/admin/AdminCredentialQueue.tsx")).toContain('placeholder="e.g. The photo is blurry"');
-    const mig = blankSqlComments(raw("supabase/migrations/20261204084644_credential_rejection_reason_and_test_counterpart_guard.sql"));
+    const mig = blankSqlComments(raw("supabase/migrations/20261205191740_credential_rejection_reason_and_test_counterpart_guard.sql"));
     expect(mig).not.toContain("Please re-upload a clearer document.");
     expect(mig).toContain("'. Open Licensed & Insured to send a new one.'");
-    expect(raw("src/test/pglite/q5112CredentialNoticeAndTestCounterpart.pglite.mjs")).toContain("20261204084644_credential_rejection_reason_and_test_counterpart_guard.sql");
+    expect(raw("src/test/pglite/q5112CredentialNoticeAndTestCounterpart.pglite.mjs")).toContain("20261205191740_credential_rejection_reason_and_test_counterpart_guard.sql");
   });
 
   it("FTU-0660 review: the rejection banner says when we look again, what it costs, and only points below when there is a reason", () => {
@@ -159,7 +149,8 @@ describe("Q5-112 You, profiles, settings", () => {
   it("FTU-1427: the delete dialog names listings and the shop, reviews stay on that person's profile, no password link without a password", () => {
     expect(code("src/components/profile/DeleteAccountDialog.tsx")).toContain('t("deleteAccount.erasedListings")');
     expect(enScreens["deleteAccount.erasedListings"]).toBe("Your Declutter listings, Wanted posts and shop come down");
-    expect(enScreens["deleteAccount.keptReviewsWritten"]).toBe("Reviews you wrote stay on that person's profile");
+    // The train's Q4-41 wording already names "the other person" instead of a Helpr; kept as is.
+    expect(enScreens["deleteAccount.keptReviewsWritten"]).not.toContain("Helpr");
     expect(es["deleteAccount.keptReviewsWritten"]).not.toContain("Helpr");
     expect(es["deleteAccount.erasedListings"]).toBe("Sus anuncios de Declutter, sus publicaciones de Busco y su tienda se quitan");
     expect(code("src/components/profile/DeleteAccountReauth.tsx")).toMatch(/\{hasPasswordSignIn\(user\) && \(\s*<button[\s\S]{0,120}switchTo\("password"\)/);
@@ -220,7 +211,7 @@ describe("Q5-109 Shops notices, settings and account", () => {
   });
 
   it("SHO-501: member notices refuse any test-subject counterpart (migration wired; PGlite proves it)", () => {
-    const mig = blankSqlComments(raw("supabase/migrations/20261204084644_credential_rejection_reason_and_test_counterpart_guard.sql"));
+    const mig = blankSqlComments(raw("supabase/migrations/20261205191740_credential_rejection_reason_and_test_counterpart_guard.sql"));
     expect(mig).toContain("IF p_other IS NOT NULL AND public.is_test_subject(p_other) AND NOT public.is_test_subject(p_user) THEN");
     expect(mig).toContain("REVOKE ALL ON FUNCTION public.declutter_notify_strict(uuid, text, text, text, text, uuid) FROM PUBLIC, anon, authenticated;");
   });

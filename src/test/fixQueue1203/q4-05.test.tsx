@@ -3,7 +3,7 @@
  * One test per finding, named by its id (First-time user audit 1203).
  *
  * @mutate src/pages/info/Support.tsx | ? wl("fd.sup.replyInApp", REPLY_LINE_MEMBER_EN) | ? wl("fd.sup.replyByEmail", REPLY_LINE_EN)
- * @mutate src/pages/info/Support.tsx | : wl("fd.sup.sentBodyGuest", `We'll reply to ${draft.email.trim()}. Wrong address? Tap Send another.`, { email: draft.email.trim() })} | : wl("fd.sup.sentBodyGuest", "We'll reply by email.")}
+ * @mutate src/pages/info/Support.tsx | : wl("fd.sup.sentBodyGuest", `We’ll reply to ${draft.email.trim()}. Wrong address? Tap Send another.`, { email: draft.email.trim() })} | : wl("fd.sup.sentBodyGuest", "We'll reply by email.")}
  * @mutate src/pages/info/Support.tsx | && !skipsAiCheck(draft.topic, initialSubject)) { | ) {
  * @mutate src/pages/info/SupportAi.tsx |     return await Promise.race([askSupportAi(subject, message), late]); |     return await askSupportAi(subject, message);
  * @mutate src/pages/info/Support.tsx | {wl("fd.sup.orEmail", "Or email us at")} | {""}
@@ -134,7 +134,7 @@ describe("Q4-05: Support", () => {
     fireEvent.change(screen.getByLabelText(/your email/i), { target: { value: "remy@cajunmail.com" } });
     expect(screen.getByText("We reply by email to remy@cajunmail.com. We usually answer within a few hours.")).toBeTruthy();
     fillAndSend();
-    expect(await screen.findByText("We'll reply to remy@cajunmail.com. Wrong address? Tap Send another.")).toBeTruthy();
+    expect(await screen.findByText("We’ll reply to remy@cajunmail.com. Wrong address? Tap Send another.")).toBeTruthy();
   });
 
   it("FTU-0948: a report about someone, a lockout or a prefilled subject skips the AI; a slow AI gives way after 6 s", async () => {
@@ -163,7 +163,7 @@ describe("Q4-05: Support", () => {
 
   it("V-646: the contact page links to quick answers and names the support inbox", () => {
     mountSupport();
-    const link = screen.getByRole("link", { name: "Find quick answers in the Help center" });
+    const link = screen.getByRole("link", { name: "Quick answers to common questions" });
     expect(link.getAttribute("href")).toBe("/help");
     expect(SUPPORT_EMAIL).toBe("admin@louisianahelpr.com");
     expect(screen.getByText(SUPPORT_EMAIL)).toBeTruthy();

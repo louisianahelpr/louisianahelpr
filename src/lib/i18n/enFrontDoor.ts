@@ -338,8 +338,8 @@ export const enFrontDoor = {
   "fd.sup.replyInApp": "We reply in Messages (Louisiana Helpr Team) and by email. We usually answer within a few hours.",
   "fd.sup.replyToEmail": "We reply by email to {email}. We usually answer within a few hours.",
   "fd.sup.sentBodyMember": "Our team will read it and answer in Messages (Louisiana Helpr Team) and by email. We usually answer within a few hours.",
-  "fd.sup.sentBodyGuest": "We'll reply to {email}. Wrong address? Tap Send another.",
-  "fd.sup.quickAnswers": "Find quick answers in the Help center",
+  "fd.sup.sentBodyGuest": "We’ll reply to {email}. Wrong address? Tap Send another.",
+  "fd.sup.quickAnswers": "Quick answers to common questions",
   "fd.sup.orEmail": "Or email us at",
 } as const;
 

@@ -20,7 +20,7 @@ import { STATUSES } from "@/components/job-card/trackerSteps";
 import { STATUS_IDX } from "@/lib/jobProgressIndex";
 import type { JobTrackingModel } from "./JobTracking";
 import { TrackingStatusLine } from "./TrackingStatusLine";
-import { Button } from "@/components/ui/button";
+import { EnRouteSharingNote } from "@/components/tracker/EnRouteSharingNote";
 import "@/lib/i18n/enTracker";
 import type { MsgKey } from "@/lib/i18n/en";
 import { t } from "@/lib/i18n/language";
@@ -159,25 +159,8 @@ export function JobTrackingView(m: JobTrackingModel) {
           </Suspense>
         )}
 
-
-      {/* JOB-256 (12-03): what the en-route watch actually got, so the Helpr knows whether the poster can see them,
-          and a way back when Location is off. Only while on the way; nothing is claimed before the watch reports. */}
-      {isHelper && tracking?.status === "on_the_way" && enRouteMode && (() => {
-        const name = posterName?.trim().split(/\s+/)[0] || t("trk.share.posterFallback");
-        const off = enRouteMode === "denied" || enRouteMode === "unavailable";
-        return (
-          <div data-en-route-sharing={enRouteMode} role={off ? "status" : undefined} className="space-y-1">
-            <p className="font-sans text-ds-13" style={{ color: off ? "hsl(var(--amber-ink))" : "hsl(var(--olivewood))" }}>
-              {t(`trk.share.${enRouteMode}` as MsgKey, { name })}
-            </p>
-            {enRouteMode === "denied" && (
-              <Button type="button" variant="link" size="sm" className="h-auto px-0 text-ds-13 font-semibold" onClick={retryEnRoute}>
-                {t("trk.share.retry")}
-              </Button>
-            )}
-          </div>
-        );
-      })()}
+      {/* JOB-256: whether the poster can see the Helpr on the way, and Try again when Location is off. */}
+      {isHelper && tracking?.status === "on_the_way" && <EnRouteSharingNote mode={enRouteMode} posterName={posterName} onRetry={retryEnRoute} />}
 
       {/* Helper controls — skip the job_confirmed step since that's handled by JobConfirmation */}
       {isHelper && (() => {

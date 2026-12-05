@@ -25,6 +25,8 @@
  * @mutate src/lib/activityBuckets.ts |   if (filter === "accepted" \|\| filter === "in_progress") return "active"; |
  * @mutate src/pages/jobs/jobPage/OnTheWayNow.tsx | {t("jl.nowNotSharing", { name })} | {null}
  * @mutate src/lib/arrivalGate.ts |       return `${t("trk.verdict.noPin")} ${t("trk.verdict.thenPoster")}`; |       return `You're checked in. This job's address has no map pin, so your location can't be matched to it. ${thenPoster}`;
+ * @mutate src/pages/jobs/jobPage/JobPageParts.tsx |   if (job.helper_id !== userId \|\| job.category !== "pet_care" \|\| (job.status !== "accepted" && job.status !== "in_progress")) return null; |   if (job.helper_id !== userId) return null;
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx |           {isHired && <HiredPetCare job={job} userId={userId} />}\n |
  * @mutate src/lib/enRouteLocation.ts |     if (!stopped && document.visibilityState === "visible") onReturn(); |     if (!stopped) onReturn();
  */
 import { readFileSync } from "node:fs";
@@ -72,6 +74,8 @@ import { OnSiteStep } from "@/pages/jobs/appliedJobCard/steps/OnSiteStep";
 import { WorkingStep } from "@/pages/jobs/appliedJobCard/steps/WorkingStep";
 import type { HelperStepProps } from "@/pages/jobs/appliedJobCard/steps/stepContract";
 import type { JobPageRow } from "@/pages/jobs/jobPage/useJobPage";
+import { HiredPetCare } from "@/pages/jobs/jobPage/JobPageParts";
+import { supabase } from "@/integrations/supabase/client";
 
 const withClient = (ui: ReactNode) =>
   render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>);
@@ -136,10 +140,21 @@ describe("Q1-13 Day of the job", () => {
       expect(es, k).toBeTruthy();
       expect(es, k).not.toBe((enJobLines as Record<string, string>)[k]);
     }
-    // The job page mounts it for the hired Helpr while the job is live.
-    const page = src("src/pages/jobs/jobPage/JobPage.tsx");
-    expect(page).toContain('import { JobPetCareSheet } from "@/pages/jobs/JobPetCareSheet";');
-    expect(page).toMatch(/isHired && job\.helper_id === userId && job\.category === "pet_care" && \(job\.status === "accepted" \|\| job\.status === "in_progress"\) && <JobPetCareSheet jobId=\{job\.id\} \/>/);
+    // The job page mounts it for the hired Helpr while the job is live (HiredPetCare), and only then.
+    expect(src("src/pages/jobs/jobPage/JobPage.tsx")).toContain("{isHired && <HiredPetCare job={job} userId={userId} />}");
+    mocks.pets = [PET];
+    const row = { id: "job-1", helper_id: "helper-1", category: "pet_care", status: "in_progress" } as unknown as JobPageRow;
+    withClient(<HiredPetCare job={row} userId="helper-1" />);
+    expect(await screen.findByText("Biscuit")).toBeTruthy();
+    cleanup();
+    for (const [over, uid] of [[{}, "someone-else"], [{ status: "completed" }, "helper-1"], [{ category: "cleaning" }, "helper-1"]] as const) {
+      vi.mocked(supabase.rpc).mockClear();
+      withClient(<HiredPetCare job={{ ...row, ...over } as JobPageRow} userId={uid} />);
+      await new Promise((r) => setTimeout(r, 30));
+      expect(screen.queryByText("Biscuit"), JSON.stringify(over) + uid).toBeNull();
+      expect(vi.mocked(supabase.rpc), JSON.stringify(over) + uid).not.toHaveBeenCalled();
+      cleanup();
+    }
   });
 
   it("JOB-253: a job with no map pin never counts as a GPS-verified arrival (solo and crew), and the Helpr is told the poster confirms", () => {
@@ -229,6 +244,8 @@ describe("Q1-13 Day of the job", () => {
     expect(defs.get("jobs_notice_email_type")?.file).toMatch(/^20261203220649_/);
     const m = body("jobs_notice_email_type");
     expect(m).toMatch(/WHEN p_type = 'new_offers' AND p_title IN \('You got a direct job offer!'\) THEN 'new_offers'/);
+    // Restated over 20261203183925 (JOB-371), so review-nag-cron's reminders stay on the list.
+    expect(m).toMatch(/WHEN p_type = 'review' AND p_title IN \('How was your experience\?', 'Last reminder — how was your experience\?'\) THEN 'review'/);
     // The title is the one the sender writes, with that type.
     const sender = body("notify_helper_on_direct_offer");
     expect(sender).toContain("'You got a direct job offer!'");

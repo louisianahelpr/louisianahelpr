@@ -17,7 +17,6 @@ import { applicantsLinkJobId, notOnPostedCopy, onPostedList, useFollowOpenCard, 
 import { useToastClearance } from "@/hooks/useToastClearance";
 import { RecurringVisitPayments } from "@/pages/posts/postedJobs/RecurringVisitPayments";
 import { PendingBankPayments } from "@/pages/posts/postedJobs/PendingBankPayments";
-import { jobAwaitsBankPayment } from "@/lib/pendingBankPayment";
 import { type Tab } from "@/components/job-card/activityConstants";
 
 import { PostedJobsTab, AppliedJobsTab, startTabChunk } from "@/components/job-card/activityTabChunks";
@@ -437,8 +436,7 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
               onClearSearch={() => setSearchQuery("")}
               noQuoteRequests={noQuoteRequests}
               workingDoneCount={appliedCounts.done ?? 0}
-              userId={user?.id}
-              pendingBankCount={tab === "posted" ? postedJobs.filter(jobAwaitsBankPayment).length : 0}
+              userId={user?.id} bankPendingJobs={tab === "posted" ? postedJobs : undefined}
             />
             </>
           ) : (

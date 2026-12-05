@@ -7,6 +7,8 @@ import { useAgeGate } from "@/hooks/useAgeGate";
 import { HideSectionCreateFab } from "@/components/sections/createFabHidden";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { EmptyJobsWaysOut } from "@/pages/jobs/EmptyJobsWaysOut";
+import { Button } from "@/components/ui/button";
+import { jobAwaitsBankPayment } from "@/lib/pendingBankPayment";
 
 
 /** Area 03 L13: each empty Posted bucket's own title (the chip's word). */
@@ -64,8 +66,9 @@ export interface ActivityEmptyStateProps {
   /** The signed-in member. On an empty Working tab it powers "Share your page" and "Notify me when one lands"
    *  (UX-4, owner approved 2026-10-29; JOB-217: they were only on a branch the page never drew). */
   userId?: string;
-  /** JOB-219: jobs whose bank payment is still on its way (not posts yet, so not in postedJobsCount). */
-  pendingBankCount?: number;
+  /** JOB-219: the Posted tab's jobs; the ones whose bank payment is still on its way are not posts yet (not in
+   *  postedJobsCount), so an empty tab says that job is almost posted. */
+  bankPendingJobs?: readonly Parameters<typeof jobAwaitsBankPayment>[0][];
 }
 
 export function ActivityEmptyState({
@@ -85,7 +88,7 @@ export function ActivityEmptyState({
   noQuoteRequests = false,
   workingDoneCount = 0,
   userId,
-  pendingBankCount = 0,
+  bankPendingJobs,
 }: ActivityEmptyStateProps) {
   // Q1586(c): the "Post a Job" pointer is greyed out under 18; a tap says why.
   const { gate: ageGate, gatedProps: ageGatedProps } = useAgeGate();
@@ -120,7 +123,7 @@ export function ActivityEmptyState({
   const quotesEmpty = isPosted && isTrulyEmpty && !hasSearch && noQuoteRequests;
   // JOB-219: a poster whose job waits on a bank payment was told "Nothing posted yet" right under that job and handed a
   // primary "Post a job" (a second payment). Say the job is on its way; posting another is the quiet option.
-  const bankPending = isPosted && isTrulyEmpty && !hasSearch && pendingBankCount > 0;
+  const bankPending = isPosted && isTrulyEmpty && !hasSearch && !!bankPendingJobs?.some(jobAwaitsBankPayment);
   const title = bankPending
     ? wordInLang("jw.bankPendingTitle", "Your job is almost posted")
     : quotesEmpty

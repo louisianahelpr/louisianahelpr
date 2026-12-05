@@ -81,12 +81,9 @@ import { crewMemberLine, withCrewSlotStamps } from "@/components/tracker/crewMem
 import { useCrewSlot } from "@/hooks/useCrewSlot";
 import { offerIsOut } from "./useWithdrawOffer";
 import { RefundsSwitchProvider } from "@/components/refund/RefundsSwitch";
-import { ArriveConfirm } from "@/pages/posts/postedJobCard/ArriveConfirm";
 import { RefundRequestPanel } from "@/components/refund/RefundRequestPanel";
 import { useRefundRequest } from "@/components/refund/refundParts";
 import { tierFeePercent } from "@/lib/subscriptionTiers";
-
-/** The hired Helpr's way to this job's card on the Jobs tab, one name everywhere (Q2598). */
 
 const DisputeTimelineDialog = lazy(() => import("@/components/DisputeTimelineDialog").then((m) => ({ default: m.DisputeTimelineDialog })));
 const ReviewForm = lazy(() => import("@/components/ReviewPanel").then((m) => ({ default: m.ReviewForm })));
@@ -151,16 +148,13 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   const [reviewOpen, setReviewOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [caseOpen, setCaseOpen] = useState(false);
-  // JOB-270: the page's "Confirm they've arrived" asks "Did Lexi arrive?" first, as the Posted card does (Area 03 M8).
-  const [arriveAsk, setArriveAsk] = useState(false);
   const [menuHost, setMenuHost] = useState<HTMLElement | null>(null); // the top bar's "..." slot (owner pick 11-08, JP2)
   const menuShare = useJobMenuShare(q.data?.job); // L23: share is a line in that menu when there is one (menuShare.tsx)
   const seriesState = useJobSeriesState(isPoster ? null : q.data?.job);
   const [leaveOpen, setLeaveOpen] = useState(false);
   const sos = useHelprSos(q.data?.job, !isPoster); // audit 12-1 #71: its action joins the hired Helpr's row only
-  // JOB-210: the hired Helpr's "Ask for a new date or time" and "Cancel job", the Working card's own flows, on this page.
   const helprExits = useHelprPageExits({ job: q.data?.job, userId, hired: !isPoster, onCancelled: () => navigate("/jobs") });
-  const arrival = usePageConfirmArrival(isPoster ? q.data?.job : null);
+  const arrival = usePageConfirmArrival(isPoster ? q.data?.job : null, helperFirst ?? "");
   // Q2668: the hired Helpr's "Mark it done" on a job sent back for a fix (the Working card's own resolve_revision).
   const fixDone = usePageMarkFixDone(isPoster ? null : id, posterFirst, () => void q.refetch());
   const apply = usePageApply(isPoster ? null : q.data?.job, posterCard.data);
@@ -274,7 +268,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   // Guard: src/test/area03JobsPoster.test.tsx.
   const noShowLead = !job.is_group_job && NO_ARRIVAL_WAITS.has(posterWait ?? "");
   const posterStep = posterWait === "confirm_arrival"
-    ? { label: arrival.confirming ? t("jp.confirming") : t("jp.confirmArrived"), go: () => setArriveAsk(true), disabled: arrival.confirming }
+    ? { label: arrival.confirming ? t("jp.confirming") : t("jp.confirmArrived"), go: arrival.ask, disabled: arrival.confirming }
     : noShowLead
     ? { label: t("jp.reportNoShow"), go: posterFlows.noShow, disabled: !posterFlows.ready, plain: true }
     : jobIsUnfundedDraft(job)
@@ -561,8 +555,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
               ...(continueDay.setDay ? [continueDay.setDay] : []),
             ], { noCardSteps: continueDay.doneAhead, menuHost })}
             {continueDay.sheet}{continueDay.missedSheet}{posterFinish.sheet}{hiredFace && helprExits.dialogs}
-            {/* JOB-475: the card's More options (InProgressStep's "Ask for a refund") read the refunds switch from this context. */}
-            {isPoster && <RefundsSwitchProvider>{posterActions.panel}</RefundsSwitchProvider>}
+            {isPoster && posterActions.panel}
             {hiredRow}
             {/* The one button (Apply, View application, Open in Jobs, Browse jobs) in the same sticky bar (JP2). */}
             {primary && <ViewerPrimaryBar primary={primary} />}
@@ -600,11 +593,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
             onClose={() => setCaseOpen(false)} onUpdated={() => void q.refetch()} />
         </Suspense>
       )}
-      {posterActions.dialogs}
-      {isPoster && (
-        <ArriveConfirm open={arriveAsk} first={helperFirst ?? ""} onClose={() => setArriveAsk(false)}
-          onPrimary={() => { setArriveAsk(false); void arrival.confirm(); }} />
-      )}
+      {posterActions.dialogs}{arrival.askDialog}
     </AppPage>
     </MenuShareProvider>
   );

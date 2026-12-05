@@ -4,7 +4,7 @@
  *
  * @mutate src/components/job-card/ActivityBucketGroups.tsx |               <PagedActivityList items={list} getKey={getKey} renderItem={renderItem} revealKey={revealKey} /> |               <>{list.map((it) => <div key={getKey(it)}>{renderItem(it)}</div>)}</>
  * @mutate src/components/job-card/ActivityEmptyState.tsx |   const ctaTo = isPosted ? "/post-job" : "/jobs"; |   const ctaTo = isPosted ? "/post-job" : "/home";
- * @mutate src/components/job-card/ActivityEmptyState.tsx |   const bankPending = isPosted && isTrulyEmpty && !hasSearch && pendingBankCount > 0; |   const bankPending = false;
+ * @mutate src/components/job-card/ActivityEmptyState.tsx |   const bankPending = isPosted && isTrulyEmpty && !hasSearch && !!bankPendingJobs?.some(jobAwaitsBankPayment); |   const bankPending = false;
  * @mutate src/components/profile/ScheduleTab.tsx |                       onClick={() => navigate("/jobs")} |                       onClick={() => navigate("/home")}
  * @mutate src/components/profile/ScheduleTab.tsx |       {loadError ? ( |       {false ? (
  * @mutate src/components/profile/ScheduleTab.tsx | className="min-w-0 order-first min-[1024px]:order-none" | className="min-w-0"
@@ -19,8 +19,9 @@
  * @mutate src/components/profile/SupportInline.tsx |         {selected.key === "report_someone" && ( |         {false && (
  * @mutate src/components/profile/profileEditForm/PhotoNameSection.tsx |         <label className="relative shrink-0 cursor-pointer" data-avatar-picker=""> |         <div className="relative shrink-0" data-avatar-picker="">
  * @mutate src/pages/jobs/JobsSection.tsx |   const tabs = JOBS_TABS.map((t) => ({ ...t, count: todoFor[t.value] })); |   const tabs = JOBS_TABS;
- * @mutate src/pages/jobs/jobPage/JobPage.tsx | go: () => setArriveAsk(true), disabled: arrival.confirming } | go: () => void arrival.confirm(), disabled: arrival.confirming }
- * @mutate src/pages/jobs/jobPage/JobPage.tsx |             {isPoster && <RefundsSwitchProvider>{posterActions.panel}</RefundsSwitchProvider>} |             {isPoster && posterActions.panel}
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | go: arrival.ask, disabled: arrival.confirming } | go: () => void arrival.confirm(), disabled: arrival.confirming }
+ * @mutate src/pages/jobs/jobPage/usePageConfirmArrival.ts | onPrimary: () => { setAsking(false); void confirm(); } | onPrimary: () => setAsking(false)
+ * @mutate src/pages/jobs/jobPage/usePosterPageFlows.tsx | import { RefundsSwitchProvider } from "@/components/refund/RefundsSwitch"; | import { Fragment as RefundsSwitchProvider } from "react";
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | ? null : work, ...helprExits.actions, sos.action].filter( | ? null : work, sos.action].filter(
  * @mutate src/pages/jobs/jobPage/useHelprPageExits.tsx |   const canCancel = !job.helper_on_the_way_at && !hasJobStarted(job.date_needed, job.start_time); |   const canCancel = !hasJobStarted(job.date_needed, job.start_time);
  * @mutate src/pages/jobs/jobPage/posterPageActions.tsx |     canBoost && { key: "boost", label: t("jobPage.boost"), go: flows.boost, disabled: !flows.ready }, |     false,
@@ -119,7 +120,7 @@ describe("Q4-69: Jobs lists and the job page", () => {
     const { unmount } = render(
       <MemoryRouter>
         <ActivityEmptyState tab="posted" loadError={false} postedJobsCount={0} appliedAppsCount={0} statusFilter="all"
-          hasSearch={false} onRetry={() => {}} onNavigate={go} pendingBankCount={1} />
+          hasSearch={false} onRetry={() => {}} onNavigate={go} bankPendingJobs={[{ payment_status: "unpaid", stripe_payment_intent_id: "pi_1", status: "draft" }]} />
       </MemoryRouter>,
     );
     expect(screen.getByText("Your job is almost posted")).toBeTruthy();
@@ -129,8 +130,8 @@ describe("Q4-69: Jobs lists and the job page", () => {
     fireEvent.click(another);
     expect(go).toHaveBeenCalledWith("/post-job");
     unmount();
-    // The page hands it the count of bank-pending jobs, and the pending card uses the type scale.
-    expect(read("src/components/job-card/JobListPage.tsx")).toMatch(/pendingBankCount=\{tab === "posted" \? postedJobs\.filter\(jobAwaitsBankPayment\)\.length : 0\}/);
+    // The page hands it the Posted tab's jobs (it picks the bank-pending ones), and the pending card uses the type scale.
+    expect(read("src/components/job-card/JobListPage.tsx")).toMatch(/bankPendingJobs=\{tab === "posted" \? postedJobs : undefined\}/);
     expect(read("src/pages/posts/postedJobs/PendingBankPayments.tsx")).not.toMatch(/\btext-sm\b/);
     for (const k of ["jw.bankPendingTitle", "jw.bankPendingBody", "jw.bankPendingPostAnother"] as const) {
       expect(esJobWorking[k]).toBeTruthy();
@@ -147,15 +148,17 @@ describe("Q4-69: Jobs lists and the job page", () => {
 
   it("JOB-270: the job page's 'Confirm they've arrived' asks 'Did they arrive?' before it writes", () => {
     const src = read("src/pages/jobs/jobPage/JobPage.tsx");
-    expect(src).toMatch(/label: arrival\.confirming \? t\("jp\.confirming"\) : t\("jp\.confirmArrived"\), go: \(\) => setArriveAsk\(true\)/);
-    expect(src).toMatch(/<ArriveConfirm open=\{arriveAsk\}[\s\S]*?onPrimary=\{\(\) => \{ setArriveAsk\(false\); void arrival\.confirm\(\); \}\}/);
+    expect(src).toMatch(/label: arrival\.confirming \? t\("jp\.confirming"\) : t\("jp\.confirmArrived"\), go: arrival\.ask,/);
+    expect(src).toContain("{posterActions.dialogs}{arrival.askDialog}");
+    const hook = read("src/pages/jobs/jobPage/usePageConfirmArrival.ts");
+    expect(hook).toMatch(/createElement\(ArriveConfirm, \{ open: asking, first, onClose: \(\) => setAsking\(false\), onPrimary: \(\) => \{ setAsking\(false\); void confirm\(\); \} \}\)/);
     expect(enJobPoster["jp.arriveBody"]).toBe("Only confirm if you know they're there, in person or on a call. This lets them start working.");
   });
 
   it("JOB-475: the poster's More options panel sits inside the refunds switch's provider", () => {
-    const src = read("src/pages/jobs/jobPage/JobPage.tsx");
-    expect(src).toContain("<RefundsSwitchProvider>{posterActions.panel}</RefundsSwitchProvider>");
-    expect(src).not.toMatch(/\{isPoster && posterActions\.panel\}/);
+    const flows = read("src/pages/jobs/jobPage/usePosterPageFlows.tsx");
+    expect(flows).toMatch(/const panel = \(\s*<Suspense fallback=\{null\}>\s*<RefundsSwitchProvider>\s*<JobStepMenuContext\.Provider value=\{menu\}>/);
+    expect(flows).toMatch(/<\/JobStepMenuContext\.Provider>\s*<\/RefundsSwitchProvider>\s*<\/Suspense>/);
   });
 
   it("JOB-209: an open job's page offers Boost under OpenStep's rule, through the card's own boost dialog", () => {

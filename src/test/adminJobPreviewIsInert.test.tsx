@@ -204,6 +204,8 @@ describe("admin job-page preview", () => {
     const confirm = await screen.findByRole("button", { name: "Confirm they've arrived" }, { timeout: 10000 });
     fireEvent.pointerDown(confirm);
     fireEvent.click(confirm);
+    // JOB-270: the page asks "Did they arrive?" first, as the Posted card does; the write is its "Yes, they're here".
+    fireEvent.click(await screen.findByRole("button", { name: "Yes, they're here" }));
     await waitFor(() => expect(toasts.some((t) => t.startsWith("Preview: this would ") && !t.startsWith("Preview: this would open"))).toBe(true));
     expect(leaked()).toEqual([]);
     expect(sent.filter((r) => r.method !== "GET")).toEqual([]);

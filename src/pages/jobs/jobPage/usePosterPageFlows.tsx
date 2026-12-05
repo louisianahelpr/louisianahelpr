@@ -35,6 +35,7 @@ import { hasJobStarted } from "@/lib/dateUtils";
 import { boostPurchasePausedHere } from "@/lib/storePurchasePause";
 import type { GroupJobHelpers } from "@/components/GroupJobHelpers";
 import { JobStepMenuContext } from "@/components/job-card/jobStepMenu";
+import { RefundsSwitchProvider } from "@/components/refund/RefundsSwitch";
 
 export interface PosterPageFlows {
   /** The Posted list's row for this job is read: the flows below can run. */
@@ -185,8 +186,10 @@ export function usePosterPageFlows({ jobId, enabled, trackingStatus, onChanged }
 
   // Its own Suspense: the card's steps lazy-load dialogs (the refund ask), and a suspend with no boundary of its own
   // would swap the whole job page for its loading fallback (the Posted list has one around its tab).
+  // JOB-475: the card's steps (InProgressStep's "Ask for a refund") read the refunds switch from this provider.
   const panel = (
     <Suspense fallback={null}>
+    <RefundsSwitchProvider>
     <JobStepMenuContext.Provider value={menu}>
     <div data-poster-more="" hidden>
       {/* JOBS-3 / JA-32: a crew's roster (per-member arrival, Confirm work, "Didn't show") is on the page itself
@@ -219,6 +222,7 @@ export function usePosterPageFlows({ jobId, enabled, trackingStatus, onChanged }
       />
     </div>
     </JobStepMenuContext.Provider>
+    </RefundsSwitchProvider>
     </Suspense>
   );
 

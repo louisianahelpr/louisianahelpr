@@ -56,6 +56,9 @@ import ShopsPaperworkCard from "./ShopsPaperworkCard";
 import { ShopItemsReviewCard } from "./settings/ShopItemsReviewCard";
 import { useSinglePhotoViewer } from "@/components/useInAppPhotoViewer";
 import { HELD_FOR_REVIEW_ID } from "./adminPayoutBatches/heldReason";
+import {
+  HAND_OUTCOME, REFUND_REASONS, REFUND_REASON_WORDS, STATUS_WORDS, STRIKE_REASON_WORDS, dollars, payoutWait, readyDay, strikeWho, tries, words,
+} from "./adminShopsOrdersWords";
 
 /** SHO-456: Payout batches' Held for review card, where held and stopped payouts and refunds are decided. */
 const HELD_FOR_REVIEW_LINK = `/admin?view=payouts#${HELD_FOR_REVIEW_ID}`;
@@ -96,10 +99,14 @@ interface RefundRow {
 interface PayoutRow {
   payout_id: string; order_id: string; seller_id: string | null; shop_name: string | null; amount_cents: number; status: string;
   attempts: number; last_error: string | null; review_reason?: string | null; on_hold: boolean; hold_reason: string | null; is_seed: boolean;
+  /** SHO-464 (20261205191413): payout_payee_waits.category and first_waiting_at; NULL when not waiting. */
+  wait_category?: string | null; waiting_since?: string | null;
 }
 interface StrikeRow {
   strike_id: string; user_id: string; offender_side: "buyer" | "shop"; reason: string; order_id: string | null;
   given_at: string; expires_at: string; active_count: number; is_seed: boolean;
+  /** SHO-464 (20261205191413): the member's name, and their shop's name on a shop-side strike. */
+  member_name?: string | null; shop_name?: string | null;
 }
 /** SHO-465: the year's Louisiana sales through Shops + Declutter (facilitated_la_sales_cents), as shops_admin_queue returns it. */
 interface Facilitator { year: number; ytd_cents: number; warn_cents: number; duty_cents: number }
@@ -108,30 +115,6 @@ interface Queue {
 }
 
 const NOT_DEPLOYED = "This isn't on the server yet (it is still deploying). Try again in a few minutes.";
-
-const REFUND_REASONS: { value: AdminRefundReason; label: string; detail: string }[] = [
-  { value: "problem_shop_fault", label: "The shop's fault", detail: "Full refund. The shop pays the card fee and gets a Shops strike." },
-  // SHO-471: says who keeps what. "Shop removed" is not offered on one order: hiding a shop applies it on its own.
-  { value: "problem_no_fault", label: "Nobody's fault", detail: "The buyer gets the price and its tax back. The card-processing cost isn't refunded. No strike." },
-  { value: "problem_our_mistake", label: "Our mistake", detail: "Full refund. Louisiana Helpr carries the card fee." },
-];
-
-/** SHO-464: refund reasons, payout and refund statuses and strike reasons in words, never the database key. */
-const REFUND_REASON_WORDS: Record<string, string> = {
-  problem_shop_fault: "Shop's fault", problem_no_fault: "Nobody's fault", problem_our_mistake: "Our mistake",
-  shop_removed: "Shop removed", shop_cancelled: "Shop cancelled",
-};
-const STATUS_WORDS: Record<string, string> = {
-  pending: "Waiting for Stripe", failed: "Failed, trying again", held_for_review: "Held for review",
-};
-const STRIKE_REASON_WORDS: Record<string, string> = {
-  buyer_cancelled_late: "Cancelled too late", buyer_no_show: "Didn't pick up", no_ready_photo: "Left out with no photo",
-  problem_shop_fault: "Refunded as the shop's fault", shop_cancelled: "Shop cancelled an accepted order", admin_strike: "Given by an admin",
-};
-const words = (map: Record<string, string>, key: string) => map[key] ?? key.replace(/_/g, " ");
-/** " (2 tries)", or nothing before the first try. */
-const tries = (n: number) => (n > 0 ? ` (${n === 1 ? "1 try" : `${n} tries`})` : "");
-const dollars = (cents: number) => `$${Math.floor(cents / 100).toLocaleString("en-US")}`;
 
 /** SHO-468: `about` restates what the dialog acts on ("Cajun Sweets · $24.00 · ready Fri, Dec 5"). */
 type Action =
@@ -218,12 +201,6 @@ function actionDescription(a: Action | null): string {
   return "Other admins see your note in the audit log.";
 }
 
-/** "Fri, Dec 5" for a ready_date ("2026-12-05"), read as a calendar day. */
-function readyDay(date: string): string {
-  const d = new Date(`${date}T12:00:00`);
-  return Number.isNaN(d.getTime()) ? date : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
-}
-
 /** "12.34" or "$12.34" -> 1234 cents; anything else -> null. */
 function parseDollarsToCents(text: string): number | null {
   const m = /^\$?\s*(\d{1,6})(?:\.(\d{1,2}))?$/.exec(text.trim());
@@ -231,20 +208,6 @@ function parseDollarsToCents(text: string): number | null {
   const cents = Number(m[1]) * 100 + Number((m[2] ?? "0").padEnd(2, "0"));
   return cents > 0 ? cents : null;
 }
-
-
-
-const HAND_OUTCOME: Record<string, string> = {
-  closed_refunded: "Recorded. The order is closed as refunded and the shop is not paid for it.",
-  closed_partially_refunded: "Recorded. The order is closed as partly refunded; any shop payout is held for review.",
-  recorded_refund_held: "Recorded. The order's own refund is held (never sent on top): settle or release it in Payout batches > Held for review.",
-  recorded_other_order: "That refund is already recorded on a different order. Nothing changed.",
-  recorded_not_charged: "Recorded. The order was never recorded as charged, so it is held: check it.",
-  recorded_row_already_settled: "Recorded. The app's own refund had already gone out: the buyer may have been refunded twice.",
-  recorded_after_payout: "Recorded. The shop had already been paid: recover it from the shop by hand.",
-  already: "This refund was already recorded.",
-};
-
 function RecordHandRefund({ onDone }: { onDone: () => void }) {
   const ids = useId();
   const [orderId, setOrderId] = useState("");
@@ -417,7 +380,7 @@ export default function AdminShopsOrders() {
           <ul className="space-y-2">
             {needsYou.map((p) => (
               <li key={p.payout_id} className="flex flex-wrap items-center gap-2 text-sm" data-testid="admin-shops-payout">
-                <span>{p.shop_name ?? "A shop"} · {formatCents(p.amount_cents)} · {words(STATUS_WORDS, p.status)}{tries(p.attempts)}{p.on_hold ? ` · ON HOLD: ${p.hold_reason ?? ""}` : ""}</span>
+                <span>{p.shop_name ?? "A shop"} · {formatCents(p.amount_cents)} · {words(STATUS_WORDS, p.status)}{tries(p.attempts)}{payoutWait(p.wait_category, p.waiting_since)}{p.on_hold ? ` · ON HOLD: ${p.hold_reason ?? ""}` : ""}</span>
                 {p.status === "failed" && p.attempts >= SHOP_PAYOUT_MAX_TRIES && (
                   <span className="block w-full text-xs text-muted-foreground" data-testid="admin-shops-payout-gave-up">
                     Stopped after 12 tries. Pay it in Stripe, then mark it settled in{" "}
@@ -448,7 +411,7 @@ export default function AdminShopsOrders() {
             <ul className="mt-2 space-y-2">
               {onTheirWay.map((p) => (
                 <li key={p.payout_id} className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground" data-testid="admin-shops-payout-on-way">
-                  <span>{p.shop_name ?? "A shop"} · {formatCents(p.amount_cents)}</span>
+                  <span>{p.shop_name ?? "A shop"} · {formatCents(p.amount_cents)}{payoutWait(p.wait_category, p.waiting_since)}</span>
                   {p.seller_id && (
                     <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "hold", sellerId: p.seller_id!, about: `${p.shop_name ?? "A shop"} · ${formatCents(p.amount_cents)}` })}>Hold payouts</Button>
                   )}
@@ -477,8 +440,8 @@ export default function AdminShopsOrders() {
           <ul className="space-y-2">
             {q.strikes.map((s) => (
               <li key={s.strike_id} className="flex flex-wrap items-center gap-2 text-sm" data-testid="admin-shops-strike">
-                <span>{s.offender_side === "shop" ? "Shop" : "Buyer"} {short(s.user_id)} · {words(STRIKE_REASON_WORDS, s.reason)} · {s.active_count} of 3 · ends {new Date(s.expires_at).toLocaleDateString()}</span>
-                <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "remove_strike", strikeId: s.strike_id, about: `${s.offender_side === "shop" ? "Shop" : "Buyer"} ${short(s.user_id)} · ${words(STRIKE_REASON_WORDS, s.reason)}` })}>Remove</Button>
+                <span>{strikeWho(s)} · {words(STRIKE_REASON_WORDS, s.reason)} · {s.active_count} of 3 · ends {new Date(s.expires_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
+                <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "remove_strike", strikeId: s.strike_id, about: `${strikeWho(s)} · ${words(STRIKE_REASON_WORDS, s.reason)}` })}>Remove</Button>
               </li>
             ))}
           </ul>

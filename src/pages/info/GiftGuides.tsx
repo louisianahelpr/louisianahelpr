@@ -132,7 +132,7 @@ function LazySaveForSomeone() {
   }, [start]);
   useEffect(() => {
     // Child effects run first, so a real picker has registered by now (and took the queued gift); otherwise it saves.
-    if (!mod) return;
+    if (mod === null) return;
     loaded.current = true;
     saveQueuedToWishList();
   }, [mod]);
@@ -237,7 +237,8 @@ function LazyThemeRow() {
   if (!mod) {
     return (
       <div className="gg-themes" aria-hidden="true" data-gift-theme-row-wait="">
-        <ul className="gg-row gg-themes-row invisible"><li><span className="gg-cover" /></li></ul>
+        <p className="gg-themes-head invisible">{G.themeRowHead}</p>
+        <ul className="gg-row gg-themes-row invisible"><li><span className="gg-cover" /><span className="gg-name" /></li></ul>
       </div>
     );
   }

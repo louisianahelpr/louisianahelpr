@@ -730,6 +730,8 @@ const giftGuidesEnglish = {
   /** FTU-1500: on My Wish List, when gifts are saved for other people too. */
   alsoSaved: (names: string) => `You also saved gifts for ${names}.`,
   alsoSavedLink: "See all my lists",
+  /** V-490: the heading over the Kids page's themed guide covers (their printed names are too small to read on a phone). */
+  themeRowHead: "Shop by favorite character",
 };
 
 /** The words in English: the type the Spanish twin (giftGuidesEs.ts) mirrors. */

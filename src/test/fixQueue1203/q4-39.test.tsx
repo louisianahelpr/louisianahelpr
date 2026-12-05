@@ -12,6 +12,10 @@
  * @mutate src/components/sponsor/ClaimSection.tsx |   return (days.length > 1 ? E.closedMany : E.closed) |   return (false ? E.closedMany : E.closed)
  * @mutate src/components/sponsor/ClaimSection.tsx | {soonPickedDays(form.days, nowMs).length > 0 ? | {false ?
  * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx |     while (day < 25 && nowMs >= giveawayDayClosesUtc(day)) day++; |     while (false) day++;
+ * @mutate src/pages/info/giftGuides/GiftGuideThemeRow.tsx | <GiftGuideTile key={g.slug} g={g} label={g.title} | <GiftGuideTile key={g.slug} g={g}
+ * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | .gg-themes-row .gg-name{height:2.6em;overflow:hidden} | .gg-themes-row .gg-name{}
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |  data-gift-theme={isThemeGuide(guide.slug) ? "" : undefined}> | >
+ * @mutate scripts/giftGuidePriceAgeRule.mjs |  || oldestAge >= OLDEST_MAX_DAYS || |  ||
  * @mutate src/pages/info/holidays/holidayParts.tsx | const ACTION_PILL = "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-border | const ACTION_PILL = "inline-flex min-h-11 shrink-0 items-center gap-1.5
  */
 import { readFileSync } from "node:fs";
@@ -36,6 +40,11 @@ import { HOLIDAY_WORDS } from "@/content/holidayHub/holidayHub.mjs";
 import type { SponsorBackend } from "@/lib/sponsor/api";
 import type { SponsorPublicState } from "@/lib/sponsor/types";
 import { ClaimSection, closedMessage, soonPickedDays } from "@/components/sponsor/ClaimSection";
+import { GiftGuideThemeRow } from "@/pages/info/giftGuides/GiftGuideThemeRow";
+import { GIFT_GUIDES_CSS } from "@/pages/info/giftGuides/giftGuidesStyles";
+import { KIDS_THEME_GUIDES_1124, isThemeGuide } from "@/content/giftGuideLive.mjs";
+import { guideBySlug } from "@/content/giftGuideCatalog";
+import { priceAgeStatus } from "../../../scripts/giftGuidePriceAgeRule.mjs";
 
 // The /25days on/off check never answers in these tests (pending for good), unless a test says otherwise.
 const stateGate = vi.hoisted(() => ({ resolve: null as null | ((v: unknown) => void) }));
@@ -86,7 +95,7 @@ describe("Q4-110 / Q4-39: the 25 Days clock", () => {
     // The calendar no longer freezes the closed days at its first render (a page left open past 7 PM).
     const claim = read("src/components/sponsor/ClaimSection.tsx");
     expect(claim).not.toMatch(/useMemo\(\(\) => new Set\(closedGiveawayDays/);
-    expect(claim).toContain("const closedDays = new Set(closedGiveawayDays(DAYS, nowMs));");
+    expect(claim).toContain("const closedDays = new Set([...closedGiveawayDays(DAYS, nowMs), ...extraClosed]);");
   });
 
   it("FTU-1474: a day whose post went up is answered as closed, and the page says it's no longer open, not 'just filled up'", () => {
@@ -300,5 +309,47 @@ describe("Q4-39: Holiday Hub", () => {
     expect(top).toBeLessThan(hub.indexOf("{searching ? ("));
     expect(HOLIDAY_WORDS.undatedNote).toMatch(/^We don't have 2026 dates for these yet\./);
     expect(HOLIDAY_WORDS.checkFirst).not.toContain("Dates TBA");
+  });
+});
+
+describe("Q4-39: gift guides, open on Dec 5", () => {
+  it("V-490: the Kids theme covers show each guide's name as 14px text under the cover, under a 'Shop by favorite character' heading", () => {
+    expect(G.themeRowHead).toBe("Shop by favorite character");
+    expect(giftGuidesEs.themeRowHead).toBe("Compre por su personaje favorito");
+    const { container } = render(<MemoryRouter><GiftGuideThemeRow /></MemoryRouter>);
+    const row = container.querySelector("[data-gift-theme-row]")!;
+    expect(row.querySelector("h2")?.textContent).toBe(G.themeRowHead);
+    const tiles = [...row.querySelectorAll("a[data-gift-tile]")];
+    expect(tiles).toHaveLength(KIDS_THEME_GUIDES_1124.length);
+    tiles.forEach((a, i) => {
+      const name = a.querySelector("[data-gift-tile-name]")!;
+      expect(name.textContent).toBe(guideBySlug(KIDS_THEME_GUIDES_1124[i])!.title);
+      // Visible, not the screen-reader-only kind.
+      expect(name.className).toBe("gg-name");
+    });
+    // 14px, and a fixed two-line height so the row and its stand-in keep one height (no jump when the chunk loads).
+    expect(GIFT_GUIDES_CSS).toMatch(/\.gg-name\{display:block;font-size:14px;/);
+    expect(GIFT_GUIDES_CSS).toContain(".gg-themes-row .gg-name{height:2.6em;overflow:hidden}");
+    const page = read("src/pages/info/GiftGuides.tsx");
+    expect(page).toContain('<p className="gg-themes-head invisible">{G.themeRowHead}</p>');
+    expect(page).toContain('<li><span className="gg-cover" /><span className="gg-name" /></li>');
+  });
+
+  it("V-493 (length part): a themed guide (Bluey's ~300 gifts) shows 4 across on a wide screen, like the deals page; Her, Him and Kids keep 3", () => {
+    expect(isThemeGuide("bluey")).toBe(true);
+    expect(isThemeGuide("her")).toBe(false);
+    expect(read("src/pages/info/giftGuides/GiftGuideView.tsx")).toContain('data-gift-guide={guide.slug} data-gift-theme={isThemeGuide(guide.slug) ? "" : undefined}>');
+    expect(GIFT_GUIDES_CSS).toContain("@media (min-width:1280px){[data-gift-theme] .gg-list:not(.gg-top10){grid-template-columns:repeat(4,minmax(0,1fr))}}");
+  });
+
+  it("FTU-0909 (warning part): the price sweep fails once a guide's OLDEST check is 25 days old, even with a fresh newest check", () => {
+    // Nov 21 checks hide on Dec 21; the sweep warns from Dec 16.
+    expect(priceAgeStatus(["2026-11-21", "2026-12-15"], 0, "2026-12-15").bad).toBe(false);
+    expect(priceAgeStatus(["2026-11-21", "2026-12-16"], 0, "2026-12-16").bad).toBe(true);
+    expect(priceAgeStatus(["2026-11-22", "2026-12-16"], 0, "2026-12-16").bad).toBe(false);
+    // The older rules still hold: a stale newest check, or a pick with no price.
+    expect(priceAgeStatus(["2026-12-10", "2026-12-14"], 0, "2026-12-16").bad).toBe(true);
+    expect(priceAgeStatus(["2026-12-16"], 1, "2026-12-16").bad).toBe(true);
+    expect(read("scripts/gift-guide-price-age.mjs")).toContain('import { priceAgeStatus } from "./giftGuidePriceAgeRule.mjs";');
   });
 });

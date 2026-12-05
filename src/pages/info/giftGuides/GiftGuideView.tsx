@@ -548,7 +548,7 @@ export function GiftGuideView({ guide, order = "top", hideCount = false, filter 
     );
   };
   return (
-    <article aria-labelledby="gift-guide-title" data-gift-guide={guide.slug}>
+    <article aria-labelledby="gift-guide-title" data-gift-guide={guide.slug} data-gift-theme={isThemeGuide(guide.slug) ? "" : undefined}>
       {/* Owner 2026-11-22, 11:40 PM: Her, Him and Kids open with the phone's one-line menu tip (Facebook lands on Her). */}
       {/* Kids shows the tip above its theme covers instead (GiftGuides.tsx, owner 11-24 8:23 PM). */}
       {/* V-505: every guide page opens with it on a phone, not only Her and Him (toddlers, grilling and the theme guides

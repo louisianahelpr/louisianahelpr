@@ -20,7 +20,7 @@ import { PendingBankPayments } from "@/pages/posts/postedJobs/PendingBankPayment
 import { type Tab } from "@/components/job-card/activityConstants";
 
 import { PostedJobsTab, AppliedJobsTab, startTabChunk } from "@/components/job-card/activityTabChunks";
-import { leanFirstCounts, PostedTitleBones, usePostedLeanFirst } from "@/components/job-card/postedLeanFirst"; // Q2705
+import { PostedTitleBones, useActiveCounts, usePostedLeanFirst } from "@/components/job-card/postedLeanFirst"; // Q2705
 
 import { JobReportDialog } from "@/components/job-card/JobReportDialog";
 import { useActivityActions } from "@/components/job-card/useActivityActions";
@@ -34,7 +34,6 @@ import { toast } from "sonner";
 import { recheckUnverifiedArrival } from "@/components/job-card/recheckUnverifiedArrival";
 import SectionBoundary from "@/components/SectionBoundary";
 import { PAGE_COLUMN } from "@/lib/pageColumn";
-import { usePostedCountsLessHidden } from "@/components/job-card/postedHiddenCounts";
 
 /** Jobs > Posted / Working (owner, 2026-10-19; embeddedActivity.tsx). `embeddedHeader` is the section's top bar +
  *  tabs; the status boxes sit under it. The old standalone My Posts / My Jobs headers (PostsHeader / JobsHeader,
@@ -325,8 +324,7 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
   // old filter labels ("Nothing under scheduled") while the status boxes above
   // it say Upcoming / Booked / Not picked. One name per bucket: the box's.
   const activeStatusFilters = boxLabelledFilters(tab, tab === "posted" ? POSTED_STATUS_FILTERS : APPLIED_STATUS_FILTERS);
-  const postedShownCounts = usePostedCountsLessHidden(postedCounts, postedJobs, pendingApplicantCounts); // FTU-0247: hidden posts leave the count
-  const activeCounts = tab === "posted" ? leanFirstCounts(postedShownCounts, partial) : appliedCounts; // Q2705
+  const activeCounts = useActiveCounts(tab, { counts: postedCounts, jobs: postedJobs, pending: pendingApplicantCounts, partial }, appliedCounts); // Q2705, FTU-0247
 
   /* No auto-switch on open. The old My Posts / My Jobs pages opened on the
      first bucket that held anything (owner, 2026-10-08); the Jobs section

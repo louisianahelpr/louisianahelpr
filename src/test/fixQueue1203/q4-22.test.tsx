@@ -20,7 +20,7 @@
  *
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   if (alertsOff === true && (picks.length === 0 \|\| picks.includes("earn"))) out.push("alerts"); |   if (picks.length === 0 \|\| picks.includes("earn")) out.push("alerts");
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   if (facts.isPending \|\| !alertsKnown) { |   if (!facts.data \|\| alertsOff === null) {
- * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   const alertsKnown = alertsOff !== null \|\| firstJobRead.isError; |   const alertsKnown = alertsOff !== null;
+ * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   const alertsKnown = alertsOff !== null \|\| firstJobFailed; |   const alertsKnown = alertsOff !== null;
  * @mutate supabase/functions/expiring-jobs-push/index.ts | yet, and it closes in less than 24 hours. Share the link so more Helprs see it.` | yet, and it closes in less than 24 hours. Boost it so more Helprs see it.`
  * @mutate supabase/functions/expiring-jobs-push/index.ts | message: `Nobody has applied to ${who} yet, and it closes | message: `${who} expires in less than 24 hours and nobody's been picked yet, and it closes
  * @mutate src/pages/jobs/jobPage/ReportJobControl.tsx |             note={hired && cardShowsReportProblem(job) ? { |             note={hired ? {
@@ -28,7 +28,7 @@
  * @mutate src/pages/posts/PostedJobsTab.tsx |       {!bulkDismiss.selectionMode && visibleJobs.some( |       {!groupByStatus && !bulkDismiss.selectionMode && visibleJobs.some(
  * @mutate src/components/job-card/postedHiddenCounts.ts |     if (bucket === "needs_you") continue; |
  * @mutate src/components/job-card/postedHiddenCounts.ts |     out.all = Math.max(0, (out.all ?? 0) - 1); |
- * @mutate src/components/job-card/JobListPage.tsx | leanFirstCounts(postedShownCounts, partial) | leanFirstCounts(postedCounts, partial)
+ * @mutate src/components/job-card/postedLeanFirst.tsx | leanFirstCounts(shown, posted.partial) | leanFirstCounts(posted.counts, posted.partial)
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   if (noTown) out.push("town"); |
  * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantsStates.tsx | ${onBoost ? "Share the link or boost it" : "Share the link"} | Share the link or boost it
  * @mutate src/pages/jobs/appliedJobCard/steps/EnRouteStep.tsx |         canSayLate ? <JobActionChip | false ? <JobActionChip
@@ -39,6 +39,9 @@
  * @mutate src/pages/posts/PostedJobCard.tsx | consequenceText={t("jp.fixCheckIt")} | consequenceText="Accept the fix, or dispute. If you haven't answered by then, Helpr support steps in."
  * @mutate src/pages/posts/PostedJobsTab.tsx |   return job.status === "cancelled" && postedActivityBucket | return (job.status === "cancelled" \|\| job.status === "disputed") && postedActivityBucket
  * @mutate src/pages/posts/useBulkDismiss.ts |     localStorage.setItem(key, | sessionStorage.setItem(key,
+ * @mutate src/pages/posts/postedJobCard/steps/OpenStep.tsx |   if (n > 0) return `Review ${n} applicant${n === 1 ? "" : "s"}`; |
+ * @mutate src/components/job-card/useManageDeepLink.ts |   const [target, setTarget] = useState(() => idFromUrl ?? params.get(APPLICANTS_PANEL_PARAM)); |   const [target, setTarget] = useState(() => idFromUrl);
+ * @mutate src/pages/posts/PostedJobsTab.tsx |   useApplicantsPanelInUrl(selectedJob?.id ?? null); |
  * @mutate src/pages/posts/BulkDismissBar.tsx |             {t("jp.bulkHide")} |             Dismiss
  */
 import { readFileSync } from "node:fs";
@@ -46,7 +49,7 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { blankComments } from "../helpers/blankNonCode";
 
 const db = vi.hoisted(() => ({ counts: {} as Record<string, number>, fail: new Set<string>() }));
@@ -126,9 +129,12 @@ describe("Q4-22", () => {
     expect((await screen.findByTestId("get-started")).textContent).toContain("0 of 5");
     cleanup();
     // While that read is still out, the placeholder holds the space (unchanged).
-    const { container: c3 } = render(wrap(<GetStartedGuide userId="e3" fresh declutterOpen hasPhoto={false} alertsOff={null} />));
+    const client3 = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+    const { container: c3 } = render(wrap(<GetStartedGuide userId="e3" fresh declutterOpen hasPhoto={false} alertsOff={null} />, client3));
     await new Promise((r) => setTimeout(r, 20));
     expect(c3.querySelector("[data-get-started-loading]")).not.toBeNull();
+    // It only reads that query's state: it never puts a pending first-job query in the cache, which Home's top waits on.
+    expect(client3.getQueryCache().find({ queryKey: ["home", "first-job-state", "e3"] })).toBeUndefined();
   });
 
   it("FTU-0244: the no-applicant expiring push and the quiet Applicants line never offer a Boost the iPhone app can't sell", () => {
@@ -261,7 +267,7 @@ describe("Q4-22", () => {
     const btn = tab.slice(tab.indexOf("data-bulk-hide-start") - 300, tab.indexOf("data-bulk-hide-start"));
     expect(btn).toContain("{!bulkDismiss.selectionMode && visibleJobs.some(canDismiss) && (");
     expect(btn).not.toMatch(/groupByStatus/);
-    expect(code("src/components/job-card/JobListPage.tsx")).toContain("leanFirstCounts(postedShownCounts, partial)");
+    expect(code("src/components/job-card/JobListPage.tsx")).toContain("useActiveCounts(tab, { counts: postedCounts, jobs: postedJobs, pending: pendingApplicantCounts, partial }, appliedCounts)");
 
     const { countsLessHidden, usePostedCountsLessHidden } = await import("@/components/job-card/postedHiddenCounts");
     type J = Parameters<typeof countsLessHidden>[1][number];
@@ -276,10 +282,16 @@ describe("Q4-22", () => {
     expect(countsLessHidden({ all: 1, needs_you: 1 }, backOut, new Set(["n1"]))).toEqual({ all: 1, needs_you: 1 });
 
     // The header's count and the list read ONE shared set: hiding in the list drops the count at once.
-    const hook = renderHook(() => ({ list: useBulkDismiss("posted"), counts: usePostedCountsLessHidden(counts, jobs) }));
+    const { useActiveCounts } = await import("@/components/job-card/postedLeanFirst");
+    const hook = renderHook(() => ({
+      list: useBulkDismiss("posted"),
+      counts: usePostedCountsLessHidden(counts, jobs),
+      boxes: useActiveCounts("posted", { counts, jobs, partial: false }, { all: 9 }),
+    }));
     expect(hook.result.current.counts.cancelled).toBe(3);
     act(() => hook.result.current.list.dismissIds(["c1", "c2"]));
     expect(hook.result.current.counts).toMatchObject({ all: 3, cancelled: 1 });
+    expect(hook.result.current.boxes).toMatchObject({ all: 3, cancelled: 1 }); // the status boxes JobListPage draws
     act(() => hook.result.current.list.undismissIds(["c1"]));
     expect(hook.result.current.counts).toMatchObject({ all: 4, cancelled: 2 });
     hook.unmount();
@@ -319,5 +331,46 @@ describe("Q4-22", () => {
     render(wrap(<GetStartedGuide userId="t2" fresh declutterOpen hasPhoto={false} alertsOff={false} />));
     expect((await screen.findByTestId("get-started")).querySelector('[data-checklist-step="town"]')).toBeNull();
     expect(code("src/pages/home/HomeDashboard.tsx")).toContain("noTown={!!profile && !hasTown} />");
+  });
+  it("FTU-0254: the open card's Applicants button uses the face's words and pending count, and says (0) when nobody applied", async () => {
+    const { applicantsPrimaryLabel } = await import("@/pages/posts/postedJobCard/steps/OpenStep");
+    expect(applicantsPrimaryLabel({ count: 3, pending: 2 })).toBe("Review 2 applicants");
+    expect(applicantsPrimaryLabel({ count: 1, pending: 1 })).toBe("Review 1 applicant");
+    expect(applicantsPrimaryLabel({ count: 0, pending: 0 })).toBe("Applicants (0)");
+    expect(applicantsPrimaryLabel({ count: 2, pending: 0 })).toBe("Applicants (2)");
+    expect(code("src/pages/posts/postedJobCard/steps/OpenStep.tsx")).toContain("label={applicantsPrimaryLabel(applicantsPrimary)}");
+    expect(code("src/pages/posts/PostedJobCard.tsx")).toContain("pending: pendingApplicantCounts?.[job.id] ?? 0, onOpen: () => onLoadApplications(job)");
+  });
+
+  it("FTU-1710: the open Applicants panel rides in the URL, so Back from a profile opens it again", async () => {
+    const { useApplicantsPanelInUrl, useReviewApplicantsDeepLink } = await import("@/components/job-card/useManageDeepLink");
+    const seen: string[] = [];
+    function Where() {
+      const loc = useLocation();
+      seen.push(loc.search);
+      return null;
+    }
+    // Opening and closing the panel writes and clears ?panel=.
+    const Harness = ({ openId }: { openId: string | null }) => { useApplicantsPanelInUrl(openId); return <Where />; };
+    const at = (search: string, el: ReactNode) => <MemoryRouter initialEntries={[`/jobs${search}`]}>{el}</MemoryRouter>;
+    const { rerender } = render(at("?tab=posted", <Harness openId={null} />));
+    rerender(at("?tab=posted", <Harness openId="j2" />));
+    expect(seen.at(-1)).toBe("?tab=posted&panel=j2");
+    rerender(at("?tab=posted", <Harness openId={null} />));
+    expect(seen.at(-1)).toBe("?tab=posted");
+    cleanup();
+    // The page that mounts on Back (URL still has ?panel=j1) reopens that job's panel, and the param stays until it opens.
+    seen.length = 0;
+    const open = vi.fn();
+    const Back = ({ jobs }: { jobs: { id: string }[] }) => {
+      useReviewApplicantsDeepLink(null, jobs, open as never, () => true);
+      useApplicantsPanelInUrl(null);
+      return <Where />;
+    };
+    const back = render(at("?tab=posted&panel=j1", <Back jobs={[]} />));
+    expect(seen.at(-1)).toBe("?tab=posted&panel=j1");
+    back.rerender(at("?tab=posted&panel=j1", <Back jobs={[{ id: "j1" }]} />));
+    expect(open).toHaveBeenCalledWith({ id: "j1" });
+    expect(code("src/pages/posts/PostedJobsTab.tsx")).toContain("useApplicantsPanelInUrl(selectedJob?.id ?? null);");
   });
 });

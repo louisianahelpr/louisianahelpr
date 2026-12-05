@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { Button } from "@/components/ui/button";
 import { SearchX } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { type Job, type EnrichedApplication } from "../../components/job-card/activityConstants";
@@ -17,6 +18,7 @@ import { ApplicantsPanel } from "./postedJobs/ApplicantsPanel";
 import { RecurringVisitPayments } from "./postedJobs/RecurringVisitPayments";
 import { useLanguage } from "@/lib/i18n/language";
 import { toast } from "sonner";
+import { useApplicantsPanelInUrl } from "@/components/job-card/useManageDeepLink";
 import "@/lib/i18n/enJobPoster";
 
 export interface PostedJobsTabProps {
@@ -141,6 +143,7 @@ export const PostedJobsTab = ({
     distanceBandMap,
     signalsPending,
   } = useApplicantSignals(applications, selectedJob);
+  useApplicantsPanelInUrl(selectedJob?.id ?? null); // FTU-1710: Back from a profile reopens the panel
 
   // Per-job analytics (view counts + conversion + bid range) for the
   // PostedJobCard mini-panel.

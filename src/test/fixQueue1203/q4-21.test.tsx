@@ -252,8 +252,9 @@ describe("Q4-21: Home, the first-job Home and saving a job", () => {
   });
 
   it("FTU-0074: Get started has a Pick what you can do step right after Apply to your first job", () => {
-    expect(guideSteps(["earn"], true)).toEqual(["apply", "skills", "photo", "alerts"]);
-    expect(guideSteps([], true)).toEqual(["apply", "skills", "list", "post", "photo", "alerts"]);
+    // Q4-22 FTU-0073: the alerts step is only for a member who turned alerts off (third argument).
+    expect(guideSteps(["earn"], true, true)).toEqual(["apply", "skills", "photo", "alerts"]);
+    expect(guideSteps([], true, true)).toEqual(["apply", "skills", "list", "post", "photo", "alerts"]);
     const g = src("src/pages/home/homeDashboard/GetStartedGuide.tsx");
     expect(g).toContain("skills: () => navigate(SKILLS_FOCUS_PATH),");
     expect(g).toContain("skills: (f) => f.skills,");

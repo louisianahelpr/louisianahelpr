@@ -1,5 +1,6 @@
 import { wordInLang } from "@/lib/i18n/inLang";
 import { useEffect, useRef, useState, useMemo } from "react";
+import { useSearchParams } from "react-router-dom";
 import { jobIsUnfundedDraft } from "./activityFilters";
 
 /** On Posted's list: everything but a never-paid draft (jobIsUnfundedDraft, Q1668). */
@@ -45,7 +46,10 @@ export function useReviewApplicantsDeepLink(
   open: (job: never) => unknown,
   isOnList: (job: { id: string; payment_status?: string | null }) => boolean,
 ): void {
-  const [target, setTarget] = useState(idFromUrl);
+  // FTU-1710: `?panel=<id>` is the open Applicants panel (useApplicantsPanelInUrl), so Back from an applicant's
+  // profile lands on the panel again, not on the bare list. Read once, when Posted mounts.
+  const [params] = useSearchParams();
+  const [target, setTarget] = useState(() => idFromUrl ?? params.get(APPLICANTS_PANEL_PARAM));
   const done = useRef<string | null>(null);
   useEffect(() => {
     if (!target || done.current === target) return;
@@ -55,6 +59,32 @@ export function useReviewApplicantsDeepLink(
     setTarget(null);
     if (isOnList(job)) void open(job as never);
   }, [target, postedJobs, open, isOnList]);
+}
+
+/** The URL param that holds the open Applicants panel's job id (FTU-1710). */
+export const APPLICANTS_PANEL_PARAM = "panel";
+
+/**
+ * FTU-1710 (audit 12-03): going back from an applicant's profile closed the Applicants panel, so comparing applicants
+ * meant opening it again each time. The open panel's job id rides in the URL (replace, no new history step); the
+ * page that mounts on Back reopens it through useReviewApplicantsDeepLink. Closing the panel takes it out.
+ */
+export function useApplicantsPanelInUrl(openJobId: string | null): void {
+  const [params, setParams] = useSearchParams();
+  const inUrl = params.get(APPLICANTS_PANEL_PARAM);
+  const seen = useRef(false);
+  useEffect(() => {
+    // The first run leaves a ?panel= link alone: the deep link above is still opening that panel.
+    if (!seen.current && !openJobId) { seen.current = !inUrl; return; }
+    seen.current = true;
+    if (inUrl === openJobId) return;
+    setParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (openJobId) next.set(APPLICANTS_PANEL_PARAM, openJobId);
+      else next.delete(APPLICANTS_PANEL_PARAM);
+      return next;
+    }, { replace: true });
+  }, [openJobId, inUrl, setParams]);
 }
 
 export function useManageDeepLink(

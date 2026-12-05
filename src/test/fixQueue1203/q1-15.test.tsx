@@ -100,11 +100,11 @@ function renderPosted(jobs: Array<Record<string, unknown>>) {
 }
 
 describe("JOB-201: a disputed job can't be long-pressed away from Posted", () => {
-  beforeEach(() => sessionStorage.clear());
+  beforeEach(() => { sessionStorage.clear(); localStorage.clear(); });
 
   it("JOB-201: a disputed job renders no BulkDismissibleWrapper and survives a dismissed set holding its id", () => {
-    // The dismissed set (useBulkDismiss's sessionStorage) already holds BOTH ids, as after a long-press + Dismiss.
-    sessionStorage.setItem("activity:dismissed:posted", JSON.stringify(["job-disputed", "job-cancelled", "job-backout"]));
+    // The dismissed set (useBulkDismiss's localStorage since Q4-22 FTU-0247) already holds the ids, as after a long-press + Hide.
+    localStorage.setItem("activity:dismissed:posted", JSON.stringify(["job-disputed", "job-cancelled", "job-backout"]));
     renderPosted([
       { id: "job-disputed", title: "Fix the fence", status: "disputed", customer_id: "poster-1" },
       { id: "job-cancelled", title: "Old post", status: "cancelled", customer_id: "poster-1" },

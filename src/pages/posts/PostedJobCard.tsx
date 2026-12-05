@@ -574,7 +574,7 @@ function PostedJobCardInner({
                 onConfirmWorking={onConfirmWorking}
                 confirmingWorkingJobId={confirmingWorkingJobId}
                 helperWorking={initialTracking?.status === "working" || initialTracking?.status === "done"}
-                applicantsPrimary={job.status === "open" && takesApplicants(job, initialGroupHelpers) ? { count: applicantCounts[job.id] || 0, onOpen: () => onLoadApplications(job) } : null}
+                applicantsPrimary={job.status === "open" && takesApplicants(job, initialGroupHelpers) ? { count: applicantCounts[job.id] || 0, pending: pendingApplicantCounts?.[job.id] ?? 0, onOpen: () => onLoadApplications(job) } : null}
                 onActionComplete={onActionComplete}
                 completionRequest={completionRequest} revisionRequest={revisionRequest}
               />

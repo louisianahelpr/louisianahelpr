@@ -10,8 +10,8 @@
  * steps are left (so ticking the first step does not make the guide vanish with the rest of the welcome).
  * Guard: src/test/newMemberHome1114.test.tsx.
  */
-import { useEffect, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
@@ -106,6 +106,15 @@ function useGuideFacts(userId: string | undefined, enabled: boolean) {
   });
 }
 
+/** FTU-0078: Home's first-job read (FirstJobHome useFirstJobState) answered with an error. Reads the cache only. */
+function useFirstJobReadFailed(userId: string | undefined): boolean {
+  const qc = useQueryClient();
+  return useSyncExternalStore(
+    (cb) => qc.getQueryCache().subscribe(cb),
+    () => qc.getQueryState(["home", "first-job-state", userId])?.status === "error",
+  );
+}
+
 export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, hasSkills = false, alertsOff, noTown = false }: {
   userId: string | undefined;
   /** FTU-0074: the profile lists what they can do (profiles.skills is not empty). */
@@ -137,9 +146,11 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, hasSki
   const shown = !!userId && !state?.dismissed && (fresh || recent);
   const facts = useGuideFacts(userId, shown);
   // FTU-0078 (audit 12-03): Home's first-job read (alertsOff) failing left it null for good, and the placeholder below
-  // with it. Its query's own state says when it has failed; then alerts count as on (their default).
-  const firstJobRead = useQuery({ queryKey: ["home", "first-job-state", userId], enabled: false });
-  const alertsKnown = alertsOff !== null || firstJobRead.isError;
+  // with it. Its query's own state says when it has failed; then alerts count as on (their default). Read from the
+  // cache, never observed: a disabled observer would put a forever-pending query there, and Home's top waits on that
+  // key (homeTopSettled useQuerySettled) for its 4 s cap.
+  const firstJobFailed = useFirstJobReadFailed(userId);
+  const alertsKnown = alertsOff !== null || firstJobFailed;
   const keys = useMemo(() => guideSteps(picks, declutterOpen, alertsOff, noTown), [picks, declutterOpen, alertsOff, noTown]);
 
   if (!shown) return null;

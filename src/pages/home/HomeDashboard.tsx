@@ -128,7 +128,7 @@ function HomeDashboardScreen() {
   const { user, profile } = useCurrentUser();
   const summary = useHomeSummary(user);
   const firstJob = useFirstJobState(user?.id);
-  const money = useHomeMoney(user);
+  const money = useHomeMoney(user, { withSales: true });
   // F081 (owner UI audit 11-09): money is waiting on a payout account, so Next up asks for it instead of saying
   // "all caught up" or naming only someone else's turn. Same rule as the money tile's caption (HomeMoneyTiles).
   const setupPaused = usePayoutSetupPaused();

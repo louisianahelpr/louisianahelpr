@@ -55,10 +55,28 @@ export interface HomeMoney {
  * A tile is null (hidden) while its read is loading, when it failed (a failed
  * read is not $0) and at $0 (spec §5.3: "Hide either number when it is $0").
  */
-export function useHomeMoney(user: SupaUser | null): HomeMoney {
+/**
+ * FTU-0082: Home's Declutter sale payouts still to send (the rows You › Money › Declutter sales lists as "Not sent
+ * yet"), read lazily so Home's first paint does not carry the Declutter payout modules. Its key sits under
+ * salePayoutsKey (["declutter", "sale-payouts", uid]), so whatever refreshes the sale payouts refreshes this too.
+ */
+async function fetchSalesToSend(uid: string): Promise<{ cents: number; titles: string[] }> {
+  const [{ fetchMySalePayouts }, { saleStillToSend }] = await Promise.all([import("@/lib/declutter/salePayouts"), import("@/lib/declutter/payoutWords")]);
+  const rows = (await fetchMySalePayouts(uid)).filter(saleStillToSend);
+  return { cents: rows.reduce((n, r) => n + r.amount_cents, 0), titles: rows.map((r) => r.title) };
+}
+
+export function useHomeMoney(user: SupaUser | null, opts: { withSales?: boolean } = {}): HomeMoney {
   const uid = user?.id;
   const { profile } = useCurrentUser();
   const earnings = useProfileEarnings(uid, !!uid);
+  // FTU-0082: Home only (You › Money adds its own, fuller sales count with withSalesComing).
+  const salesQ = useQuery({
+    queryKey: ["declutter", "sale-payouts", uid ?? "", "home-to-send"],
+    queryFn: () => fetchSalesToSend(uid!),
+    enabled: !!uid && !!opts.withSales,
+    staleTime: 60_000,
+  });
   const firstPayoutFee = useFirstPayoutFeeDollars();
   const feeKnown = useFirstPayoutFeeKnown();
   const spend = usePosterSpendData(uid);
@@ -72,6 +90,15 @@ export function useHomeMoney(user: SupaUser | null): HomeMoney {
     if (st.waitingCents > 0 || st.disputeCents > 0) stack = st;
     // No payout account: the cron leaves the money payout_pending and asks for one (process-scheduled-payouts).
     if (c.cents > 0) coming = { ...c, hasPayoutAccount: !!profile.stripe_account_id };
+  }
+  // FTU-0082: a Declutter seller's unsent sale payouts join Coming to you and so Home's payout ask, under the same
+  // account rule as the job pay above (the payout run waits for an account). A failed read adds nothing.
+  const sales = salesQ.data;
+  if (opts.withSales && profile && sales && sales.cents > 0 && !salesQ.isError) {
+    const tile = { cents: sales.cents, titles: sales.titles };
+    coming = coming
+      ? { ...coming, cents: coming.cents + sales.cents, sales: tile }
+      : { cents: sales.cents, at: null, overdue: false, severalDates: false, hasPayoutAccount: !!profile.stripe_account_id, sales: tile };
   }
 
   let held: HomeMoney["held"] = null;

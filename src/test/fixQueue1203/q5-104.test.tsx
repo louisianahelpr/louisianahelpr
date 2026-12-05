@@ -13,6 +13,8 @@
 // @mutate supabase/migrations/20261204084657_shops_orders_tab_name_in_notices.sql | It is in Shops > Orders.'; | It is in Shops > My orders.';
 // @mutate supabase/migrations/20261204084657_shops_orders_tab_name_in_notices.sql | Open Shops > Orders and tap Download. | Open Shops > My orders and tap Download.
 // @mutate src/components/shops/ShopDigitalBuy.tsx | account setup fee, charged once per account) | account setup fee)
+// @mutate supabase/functions/_shared/digitalFileCheck.ts | const leaf = (entryName.split(/[/\\]/).pop() ?? "") | const leaf = (entryName)
+// @mutate supabase/functions/_shared/digitalFileCheck.ts | \u202a-\u202e |
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -71,7 +73,7 @@ import ShopDigitalFiles from "@/components/shops/ShopDigitalFiles";
 import ShopItemOptionsEditor from "@/components/shops/ShopItemOptionsEditor";
 import ShopDigitalBuy from "@/components/shops/ShopDigitalBuy";
 import { shopsErrorMessage } from "@/lib/shops/errors";
-import { zipProgramEntry } from "../../../supabase/functions/_shared/digitalFileCheck";
+import { zipProgramEntry, zipRefusedEntryHint } from "../../../supabase/functions/_shared/digitalFileCheck";
 import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
 import { blankSqlComments } from "../helpers/blankNonCode";
 
@@ -141,6 +143,37 @@ describe("Q5-104", () => {
       expect(zipProgramEntry(centralDirectory(["readme.pdf", bad]), 2), bad).toBe(bad);
     }
     expect(zipProgramEntry(centralDirectory(["pages/one.pdf", "cover.png", "notes.txt"]), 3)).toBeNull();
+  });
+
+  it("SHO-373 the refusal names the file to take out and the kinds a ZIP can't hold", () => {
+    const want = (leaf: string) =>
+      `That ZIP has "${leaf}" inside. Downloads can't hold programs, web pages, SVG files or other ZIP files. Take it out and upload the ZIP again.`;
+    expect(zipRefusedEntryHint("cuts/flower.svg")).toBe(want("flower.svg"));
+    expect(zipRefusedEntryHint("inner\\more.zip")).toBe(want("more.zip"));
+    expect(zipRefusedEntryHint("setup.exe")).toBe(want("setup.exe"));
+    // Control characters are dropped and a very long name is cut, so the hint stays one readable line.
+    expect(zipRefusedEntryHint("bad\u0000\nname.svg")).toBe(want("badname.svg"));
+    // A right-to-left override can't make "photo\u202Egvs.png" read as a PNG.
+    expect(zipRefusedEntryHint("photo\u202Egvs.png.svg")).toBe(want("photogvs.png.svg"));
+    expect(zipRefusedEntryHint(`${"a".repeat(200)}.svg`)).toBe(want(`${"a".repeat(55)}….svg`));
+    // No name to show: the plain words still say what to take out.
+    expect(zipRefusedEntryHint("")).toBe(shopsErrorMessage(new Error("zip_has_program")));
+    expect(shopsErrorMessage(new Error("zip_has_program"))).toBe(
+      "That ZIP has a file we can't sell as a download inside: a program, web page, SVG or another ZIP. Take it out and upload the ZIP again.",
+    );
+    // The edge function sends the hint built from the refused entry (central directory or local header).
+    const edge = readFileSync(resolve(ROOT, "supabase/functions/shop-digital/index.ts"), "utf8");
+    expect(edge).toContain("hint: zipRefusedEntryHint(refusal.entry ?? \"\")");
+    expect(edge).toContain("return { code: \"zip_has_program\", entry: entries.bad }");
+    expect(edge).toContain("return { code: \"zip_has_program\", entry: local }");
+    expect(edge).not.toContain("a program or script inside");
+  });
+
+  it("SHO-373 the files helper says what a ZIP can't hold", async () => {
+    render(<QueryClientProvider client={qc()}><ShopDigitalFiles itemId="i1" /></QueryClientProvider>);
+    expect((await screen.findByTestId("shop-digital-files")).textContent).toContain(
+      "A ZIP can't hold programs, web pages, SVG files or other ZIP files.",
+    );
   });
 
   it("SHO-380 SHO-381 billing step heading, why the address, Shops > Orders, and the Downloads card", async () => {

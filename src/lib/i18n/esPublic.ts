@@ -226,4 +226,5 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.pp.listItem": "ponga algo a la venta",
   "pub.pp.or": " o ",
   "pub.pp.addSkills": "agregue lo que sabe hacer",
+  "footer.25days": "25 Días de sorteos",
 };

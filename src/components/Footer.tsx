@@ -9,6 +9,7 @@ import { APP_STORE_URL, APP_STORE_LISTING_LIVE } from "@/lib/appStore";
 import { ICON_STROKE_PX } from "@/lib/iconWeight";
 import { optionalLazy } from "@/lib/optionalLazy";
 import { useGuestSpanish } from "@/components/landing/useGuestSpanish";
+import { giveawayLinkShows } from "@/lib/giveawayFooterLink.mjs";
 
 // F260q (owner 11-11): the English / Español switch for signed-out visitors, in its own chunk so the landing's first
 // paint carries none of the i18n modules (the footer is below the fold).
@@ -216,6 +217,14 @@ const Footer = (_props: { landing?: boolean } = {}) => {
                 {w("footer.holidays", "Holiday Hub")}
               </Link>
             </li>
+            {/* FTU-0064 (audit 12-3): a way back to the giveaway page while it runs (through Dec 25, Louisiana time). */}
+            {giveawayLinkShows() && (
+              <li>
+                <Link to="/25days" className={FOOTER_LINK} data-footer-25days="">
+                  {w("footer.25days", "25 Days of Giveaways")}
+                </Link>
+              </li>
+            )}
             <li>
               <Link to="/help" className={FOOTER_LINK}>
                 {w("footer.help", "Help center")}

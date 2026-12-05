@@ -5,53 +5,19 @@
  * hidden (src/lib/sponsor/placeholders.ts), except in the local dev preview
  * with ?demo=1&placeholders=1, which shows it highlighted for the owner.
  */
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { sponsorPage as C } from "@/content/sponsorPage";
 import { countdown } from "@/lib/sponsor/dates";
 import { giveawaysOver } from "../../../supabase/functions/_shared/sponsorSignup";
-import { filledUrl, hasPlaceholder, placeholderRuns, statNumber } from "@/lib/sponsor/placeholders";
-import { prizeWithoutBrand, withAlcoholNote } from "@/lib/sponsor/prizeText";
+import { filledUrl, hasPlaceholder, statNumber } from "@/lib/sponsor/placeholders";
+import { GENERIC_PRIZE, prizeForEntrant, prizeWithoutBrand, withAlcoholNote, withoutShorterCopies } from "@/lib/sponsor/prizeText";
 import type { SponsorPublicState, SponsorStatKey } from "@/lib/sponsor/types";
 import { prefersReducedMotion } from "./confetti";
 import { FleurDeLis, Icon, Sparkle, StarRule } from "./Decor";
 import { Button } from "@/components/ui/button";
 import { safeDocumentUrl } from "@/lib/storagePath";
-
-/** Dev preview only: show [placeholders] highlighted instead of hiding them. */
-export const PlaceholderPreview = createContext(false);
-
-/** Renders text, or (preview only) text with its [placeholders] highlighted; null when hidden. */
-function useShow(text: string | null | undefined): boolean {
-  const preview = useContext(PlaceholderPreview);
-  return preview || !hasPlaceholder(text);
-}
-
-function Txt({ text }: { text: string }) {
-  const preview = useContext(PlaceholderPreview);
-  if (!preview || !hasPlaceholder(text)) return <>{text}</>;
-  return (
-    <>
-      {placeholderRuns(text).map((r, i) => (r.placeholder ? <mark key={i} className="lh25-ph">{r.text}</mark> : <span key={i}>{r.text}</span>))}
-    </>
-  );
-}
-
-function scrollToId(id: string) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
-}
-
-function SectionTitle({ children, kicker }: { children: ReactNode; kicker?: ReactNode }) {
-  return (
-    <div className="lh25-section-title">
-      {kicker ? <div className="lh25-kicker">{kicker}</div> : null}
-      <h2>{children}</h2>
-      <StarRule className="lh25-title-rule" />
-    </div>
-  );
-}
+import { PlaceholderPreview, scrollToId, SectionTitle, Txt, useShow } from "./sectionParts";
 
 function ExternalButton({ href, icon, children, variant = "outline" }: { href: string; icon: string; children: ReactNode; variant?: "outline" | "solid" }) {
   return (
@@ -143,6 +109,27 @@ export function Hero({ greetingBrand }: { greetingBrand: string | null }) {
  */
 export function EntrantHero({ enterUrl }: { enterUrl: string }) {
   const E = C.entrant;
+  // FTU-1485 (audit 12-3): once December 25 is over, no "Free to enter!" and no entry button; a thank-you and the winners.
+  if (countdown(Date.now()).phase === "over") {
+    return (
+      <header className="lh25-hero">
+        <div className="lh25-hero-inner">
+          <img className="lh25-logo" src="/helpr-logo-transparent-192.png" width={84} height={84} alt="Louisiana Helpr" />
+          <h1 className="lh25-h1">
+            <span className="lh25-h1-lead">{E.over.headlineLead}</span>
+            <StarRule className="lh25-h1-rule" />
+            <HeadlineMain text={C.hero.headline} />
+          </h1>
+          <p className="lh25-subhead" data-testid="giveaway-over">{E.over.subhead}</p>
+          <div className="lh25-hero-ctas">
+            <a className="lh25-btn lh25-btn-primary" href={C.links.facebookPage} target="_blank" rel="noopener noreferrer" data-testid="giveaway-winners">{E.over.winnersCta}</a>
+            <Button type="button" variant="ghost" className="lh25-btn lh25-btn-outline" onClick={() => scrollToId("lineup")}>{E.sponsorsCta}</Button>
+          </div>
+          <p className="lh25-fb-note" data-testid="not-facebook">{C.entrant.notFacebook}</p>
+        </div>
+      </header>
+    );
+  }
   return (
     <header className="lh25-hero">
       <div className="lh25-hero-inner">
@@ -218,7 +205,10 @@ export function About() {
         {group ? <ExternalButton href={group} icon="facebook" variant="solid">{C.about.groupButton}</ExternalButton> : null}
         {!group && preview ? <span className="lh25-btn lh25-btn-outline"><mark className="lh25-ph">{C.about.groupButton} {C.links.facebookGroup}</mark></span> : null}
         <ExternalButton href={C.links.facebookPage} icon="facebook">{C.about.pageButton}</ExternalButton>
-        <ExternalButton href={C.links.website} icon="globe">{C.about.websiteButton}</ExternalButton>
+        {/* FTU-0064 / FTU-1112 / FTU-1486 (audit 12-3): our own site opens in the same tab (and stays in the app). */}
+        <Link className="lh25-btn lh25-btn-outline" to="/" data-testid="about-explore">
+          <Icon name="globe" size={18} /> <span>{C.about.websiteButton}</span>
+        </Link>
       </div>
     </section>
   );
@@ -422,14 +412,17 @@ export function publicPartners(days: typeof C.lineup.days = C.lineup.days): Publ
   for (const d of days) {
     for (const p of d.partners) {
       const prizes = seen.get(p.brand) ?? new Set<string>();
-      const prize = withAlcoholNote(prizeWithoutBrand(p.brand, p.prize));
+      // FTU-1101 (audit 12-3): no tracker notes, and a generic "Gift set" keeps its brand ("Mary Kay gift set").
+      const clean = prizeForEntrant(p.prize);
+      const short = prizeWithoutBrand(p.brand, clean);
+      const prize = withAlcoholNote(GENERIC_PRIZE.test(short) ? clean : short);
       if (prize) prizes.add(prize);
       seen.set(p.brand, prizes);
     }
   }
   const links: Record<string, string> = C.lineup.links;
   return [...seen]
-    .map(([brand, prizes]) => ({ brand, prizes: [...prizes], page: safeDocumentUrl(links[brand]) }))
+    .map(([brand, prizes]) => ({ brand, prizes: withoutShorterCopies([...prizes]), page: safeDocumentUrl(links[brand]) }))
     .sort((a, b) => a.brand.localeCompare(b.brand, "en", { sensitivity: "base" }));
 }
 
@@ -525,6 +518,25 @@ export function Testimonials({ items }: { items: SponsorPublicState["testimonial
 
 /* ── M) FAQ ──────────────────────────────────────────────────────────── */
 
+/**
+ * FTU-1108 / FTU-1496 (audit 12-3): an answer that sends the brand somewhere links it. "our Facebook post" opens the
+ * Facebook Page and the email address is a mailto: link; the words stay exactly the same
+ * (src/test/twentyFiveDaysRulesOnFacebook.test.tsx reads them).
+ */
+function FaqAnswer({ text }: { text: string }) {
+  const parts = text.split(/(our Facebook post|admin@louisianahelpr\.com)/);
+  if (parts.length === 1) return <Txt text={text} />;
+  return (
+    <>
+      {parts.map((part, n) => part === "our Facebook post" ? (
+        <a key={n} href={C.links.facebookPage} target="_blank" rel="noopener noreferrer" data-testid="faq-facebook-link">{part}</a>
+      ) : part === C.links.email ? (
+        <a key={n} href={`mailto:${C.links.email}`} data-testid="faq-email-link">{part}</a>
+      ) : <span key={n}>{part}</span>)}
+    </>
+  );
+}
+
 export function Faq() {
   const preview = useContext(PlaceholderPreview);
   const items = C.faq.items.filter((i) => preview || (!hasPlaceholder(i.q) && !hasPlaceholder(i.a)));
@@ -539,7 +551,7 @@ export function Faq() {
               <Icon name="chevron" size={18} />
             </summary>
             <p>
-              <Txt text={i.a} />
+              <FaqAnswer text={i.a} />
             </p>
           </details>
         ))}
@@ -550,7 +562,9 @@ export function Faq() {
 
 /* ── N) FINAL CTA ────────────────────────────────────────────────────── */
 
-export function FinalCta() {
+export function FinalCta({ done = false }: { done?: boolean } = {}) {
+  // FTU-1484 (audit 12-3): a brand that just signed up is not asked to join again.
+  if (done) return null;
   return (
     <section className="lh25-final" aria-labelledby="lh25-final">
       <StarRule className="lh25-final-rule" />
@@ -568,7 +582,9 @@ export function Footer() {
   return (
     <footer className="lh25-footer">
       <p className="lh25-footer-brand">
-        <strong>{C.footer.brand}</strong> | <a href={C.links.website}>{C.links.websiteLabel}</a> | <a href={`mailto:${C.links.email}`}>{C.links.email}</a>
+        {/* V-580 (audit 12-3): on a phone the name, website and email stack on three lines with no pipes (sponsor.css).
+            FTU-1486: our own site is an in-app link. */}
+        <strong>{C.footer.brand}</strong><span className="lh25-footer-sep" aria-hidden="true"> | </span><Link to="/" data-testid="footer-website">{C.links.websiteLabel}</Link><span className="lh25-footer-sep" aria-hidden="true"> | </span><a href={`mailto:${C.links.email}`}>{C.links.email}</a>
       </p>
       <p>{C.footer.based}</p>
       <p className="lh25-footer-links">

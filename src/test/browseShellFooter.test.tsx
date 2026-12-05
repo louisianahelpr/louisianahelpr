@@ -30,7 +30,8 @@ vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: null, read
 import Footer from "@/components/Footer";
 import helprLogoSm from "@/assets/helpr-logo-96.webp";
 import helprLogoMd from "@/assets/helpr-logo-256.webp";
-import { browseShellHtml, SHELL_FOOTER_HTML, SHELL_LAYOUT_CLASS, shellFooterHtml } from "@/lib/browseShellCards.mjs";
+import { browseShellHtml, SHELL_FOOTER_25DAYS_HTML, SHELL_FOOTER_HTML, SHELL_LAYOUT_CLASS, shellFooterHtml } from "@/lib/browseShellCards.mjs";
+import { GIVEAWAY_LINK_UNTIL } from "@/lib/giveawayFooterLink.mjs";
 
 const EMBLEM = { src: "/assets/helpr-logo-256-abc.webp", srcset: "/assets/helpr-logo-96-abc.webp 96w, /assets/helpr-logo-256-abc.webp 256w" };
 const NOW = Date.parse("2026-11-01T12:00:00Z");
@@ -38,13 +39,19 @@ const ROW = { title: "Mow the front yard", category: "yard_work", budget: 85, lo
 
 describe("/browse's raw HTML draws the app's own Footer", () => {
   it("SHELL_FOOTER_HTML is the real signed-out Footer's render, byte for byte", () => {
-    // Inside App.tsx's LucideProvider, as the app draws it (Q2027: one icon weight).
+    // Inside App.tsx's LucideProvider, as the app draws it (Q2027: one icon weight). FTU-0064: drawn on a day the
+    // footer's dated "25 Days of Giveaways" row shows, so the slot below always has a row to stand for.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(NOW);
     const real = renderToStaticMarkup(<LucideProvider strokeWidth={ICON_STROKE_PX} nonScalingStroke><MemoryRouter><Footer /></MemoryRouter></LucideProvider>);
+    vi.useRealTimers();
+    expect(real.split(SHELL_FOOTER_25DAYS_HTML).length).toBe(2);
     const slotted = real
+      .replace(SHELL_FOOTER_25DAYS_HTML, "__25DAYS__")
       // The app's emblem names its files by density (emblemSourcesAreDensityDescribed.test.tsx); the drawn copy
       // is parsed straight into the page and carries the preload's own `w` list with sizes="40px". Same two files.
       .replace(`src="${helprLogoMd}" srcSet="${helprLogoSm} 1x, ${helprLogoSm} ${96 / 40}x, ${helprLogoMd} ${256 / 40}x"`, 'src="__EMBLEM_SRC__" srcset="__EMBLEM_SRCSET__" sizes="40px"')
-      .replace(`© ${new Date().getFullYear()} `, "© __YEAR__ ");
+      .replace(`© ${new Date(NOW).getFullYear()} `, "© __YEAR__ ");
     expect(slotted, "Footer.tsx changed: paste this string into SHELL_FOOTER_HTML").toBe(SHELL_FOOTER_HTML);
     expect(SHELL_FOOTER_HTML.length).toBeGreaterThan(3000);
     expect(SHELL_FOOTER_HTML).toContain('alt="Helpr" class="helpr-emblem h-10');
@@ -70,6 +77,10 @@ describe("/browse's raw HTML draws the app's own Footer", () => {
     expect(html).not.toContain("__");
     expect(html.startsWith('<footer aria-hidden="true" inert="" data-site-footer="" class="px-5')).toBe(true); // #18: the site footer's marker
     expect(shellFooterHtml(EMBLEM, Date.parse("2027-01-01T03:00:00Z"))).toContain("© <!-- -->2026<!-- --> "); // still Dec 31 in Louisiana
+    // FTU-0064: the 25 Days row is drawn exactly while the app's Footer shows it, and not after.
+    expect(html).toContain(SHELL_FOOTER_25DAYS_HTML);
+    expect(shellFooterHtml(EMBLEM, GIVEAWAY_LINK_UNTIL - 1)).toContain(SHELL_FOOTER_25DAYS_HTML);
+    expect(shellFooterHtml(EMBLEM, GIVEAWAY_LINK_UNTIL)).not.toContain("25days");
     // No emblem file known (no preload tag): neither the nav mark nor the footer is drawn.
     expect(browseShellHtml([ROW], NOW, null)).not.toContain("<footer");
   });

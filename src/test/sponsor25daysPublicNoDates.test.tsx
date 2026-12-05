@@ -10,7 +10,7 @@
  * @mutate src/components/sponsor/Sections.tsx |             {p.prizes.map((prize) => <span key={prize} className="lh25-lineup-prize">{prize}</span>)} |             <span className="lh25-lineup-date">Dec {lineupCount(1)}</span>{p.prizes.map((prize) => <span key={prize} className="lh25-lineup-prize">{prize}</span>)}
  * @mutate src/content/sponsorPage.ts | a Louisiana favorite. Thank you so much for making today possible! | a Louisiana favorite. To enter: share this post and tag 2 friends.
  * @mutate src/content/sponsorPage.ts |     enterOnFacebook: "How to enter is on our Facebook post.", |     enterOnFacebook: "Like the post. Limit one entry per person per day.",
- * @mutate src/components/sponsor/Sections.tsx |       const prize = withAlcoholNote(prizeWithoutBrand(p.brand, p.prize)); |       const prize = prizeWithoutBrand(p.brand, p.prize);
+ * @mutate src/components/sponsor/Sections.tsx |       const prize = withAlcoholNote(GENERIC_PRIZE.test(short) ? clean : short); |       const prize = GENERIC_PRIZE.test(short) ? clean : short;
  * @mutate src/lib/sponsor/prizeText.ts | (cocktails?\|wines?\| | (wines?\|
  * @mutate src/lib/sponsor/prizeText.ts | \b(?!\s+(honey\|vanilla\| | \b(?!\s+(vanilla\|
  * @mutate src/content/sponsorPage.ts |           { brand: "David Rabalais", prize: "The Fois t-shirt (winner size) + koozie + toy Magnalite pot + roux spoon + Roundhouse Ya Maw Maw seasoning" }, |           { brand: "Mary Kay · Crystal Fakier", prize: "The Fois t-shirt (winner size) + koozie + toy Magnalite pot + roux spoon + Roundhouse Ya Maw Maw seasoning" },

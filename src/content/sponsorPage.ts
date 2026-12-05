@@ -103,8 +103,10 @@ export const sponsorPage = {
      * the database, sponsor_settings.entry_url (20261119200128), and changes with no app build. Until it is set, the
      * button opens links.facebookPage.
      */
-    subhead: "Every day from December 1 to 25, Louisiana businesses are giving away gifts to Louisiana neighbors.",
-    enterCta: "Entry details on our Facebook page",
+    // V-578 (audit 12-3): some sponsors are brands from out of state, so the line says "businesses and brands".
+    subhead: "Every day from December 1 to 25, Louisiana businesses and brands are giving away gifts to Louisiana neighbors.",
+    // V-574 (audit 12-3): short and sentence case, so it sits on one line beside "See the sponsors".
+    enterCta: "Entry details on Facebook",
     sponsorsCta: "See the sponsors",
     /** The one line about entering (owner 2026-11-21): the entry method is on the Facebook post only. No rules (12-01). */
     enterOnFacebook: "How to enter is on our Facebook post.",
@@ -112,6 +114,12 @@ export const sponsorPage = {
     notFacebook: "This giveaway isn't sponsored or run by Facebook.",
     businessAsk: "Are you a Louisiana business?",
     businessLink: "Become a sponsor →",
+    /** FTU-1485 (audit 12-3): the hero once December 25 is over. */
+    over: {
+      headlineLead: "Thank you, Louisiana!",
+      subhead: "The 2026 giveaways are over. Thank you to every sponsor and everyone who entered.",
+      winnersCta: "See the winners on Facebook",
+    },
   },
 
   trustStrip: [
@@ -823,6 +831,12 @@ export const sponsorPage = {
   finalCta: {
     title: "Let's make this Louisiana's merriest December yet. 🎄⚜️",
     button: "Join the Giveaways",
+  },
+
+  /** FTU-1484 (audit 12-3): the thank-you card's next step after a sign-up. */
+  thankYouNext: {
+    line: "Thank you so much for giving to Louisiana families this Christmas!",
+    follow: "Follow along on Facebook",
   },
 
   footer: {

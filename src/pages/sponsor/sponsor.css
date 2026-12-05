@@ -406,3 +406,12 @@ a.lh25-lineup-brand::after { content: "↗" / ""; margin-left: .35em; font-weigh
   .lh25 *, .lh25 *::before, .lh25 *::after { animation: none !important; transition: none !important; }
 }
 
+
+/* V-574 (audit 12-3): the hero buttons in sentence case (all caps with wide tracking wrapped "Entry details" to two
+   lines beside a one-line "See the sponsors", and is harder to read). */
+.lh25 .lh25-hero-ctas .lh25-btn { text-transform: none; letter-spacing: .01em; font-size: 16px; }
+/* V-580 (audit 12-3): on a phone the footer's name, website and email stack on three short lines, no pipes. */
+@media (max-width: 639px) {
+  .lh25-footer-brand { display: flex; flex-direction: column; align-items: center; }
+  .lh25-footer-sep { display: none; }
+}

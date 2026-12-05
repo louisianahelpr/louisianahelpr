@@ -121,7 +121,7 @@ describe("25 Days giveaway reminders (owner 11-19)", () => {
   it("no reminder or button says HOW people enter (owner: don't say exactly what the plan is)", () => {
     const words = [...effectiveRows().map((x) => x.message), sponsorPage.entrant.enterCta].join(" ").toLowerCase();
     for (const how of ["share", "comment", "like ", "tag ", "follow"]) expect(words, how).not.toContain(how);
-    expect(sponsorPage.entrant.enterCta).toBe("Entry details on our Facebook page");
+    expect(sponsorPage.entrant.enterCta).toBe("Entry details on Facebook");
   });
 
   it("a cron runs the sweep every 15 minutes", () => {
@@ -165,7 +165,7 @@ describe("25 Days giveaway reminders (owner 11-19)", () => {
   it("the page's How to enter button opens the configured link, else the Facebook Page", () => {
     const { unmount } = render(<MemoryRouter><EntrantHero enterUrl="https://www.facebook.com/louisianahelpr/posts/1" /></MemoryRouter>);
     const a = screen.getByTestId("giveaway-enter");
-    expect(a.textContent).toBe("Entry details on our Facebook page");
+    expect(a.textContent).toBe("Entry details on Facebook");
     expect(a.getAttribute("href")).toBe("https://www.facebook.com/louisianahelpr/posts/1");
     expect(a.getAttribute("target")).toBe("_blank");
     unmount();

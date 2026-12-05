@@ -152,7 +152,7 @@ const CLASSIFIED: Record<string, string> = {
   "components/sponsor/Sections.tsx::group": "filledUrl(C.links.facebookGroup): our content file value, only when it matches ^https?:// with no placeholder",
   "components/sponsor/Sections.tsx::C.links.facebookPage": "a constant https:// URL in src/content/sponsorPage.ts",
   "pages/sponsor/SponsorPage.tsx::C.links.facebookPage": "FTU-1143 ended state: a constant https:// URL in src/content/sponsorPage.ts",
-  "components/sponsor/Sections.tsx::C.links.website": "a constant https:// URL in src/content/sponsorPage.ts",
+  "components/sponsor/ClaimSection.tsx::C.links.facebookPage": "a constant https:// URL in src/content/sponsorPage.ts (the thank-you's Follow along on Facebook, FTU-1484)",
   "components/sponsor/Sections.tsx::site": "filledUrl(sponsor website): a sponsor-entered value shown only after an admin confirms the sponsor, and only when it matches ^https?:// (no javascript:/data:); rel noopener noreferrer nofollow",
   // --- stored values, sanitized upstream of the sink ---
   // The document viewer's own Download / Open in new tab (owner 2026-11-15): url is the document it shows, which

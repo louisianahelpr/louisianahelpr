@@ -249,6 +249,7 @@ export const enPublic = {
   "pub.pp.listItem": "list an item",
   "pub.pp.or": ", or ",
   "pub.pp.addSkills": "add your skills",
+  "footer.25days": "25 Days of Giveaways",
 } as const;
 
 addEnglish(enPublic);

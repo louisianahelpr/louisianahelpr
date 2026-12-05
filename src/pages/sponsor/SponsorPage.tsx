@@ -28,8 +28,9 @@ import { ClaimSection } from "@/components/sponsor/ClaimSection";
 import { PlaidTrim } from "@/components/sponsor/Decor";
 import {
   About, BrandGets, BusinessAsk, EntrantHero, Faq, FinalCta, Footer, Founder, Hero, HowItWorks, Lineup,
-  PlaceholderPreview, PreviewCard, Reach, SponsorWall, Testimonials, TrustStrip, WhatWeAsk,
+  PreviewCard, Reach, SponsorWall, Testimonials, TrustStrip, WhatWeAsk,
 } from "@/components/sponsor/Sections";
+import { PlaceholderPreview } from "@/components/sponsor/sectionParts";
 import "./sponsor.css";
 import { Button } from "@/components/ui/button";
 import { wordInLang } from "@/lib/i18n/inLang";
@@ -86,6 +87,8 @@ export default function SponsorPage() {
   const refCode = normalizeRef(params.get("ref"));
   const preview = import.meta.env.DEV && params.has("demo") && params.has("placeholders");
   const backend = useBackend();
+  // FTU-1484 (audit 12-3): once the sign-up went through, the closing "Join the Giveaways" banner hides.
+  const [signedUp, setSignedUp] = useState(false);
 
 
   const stateQ = useQuery({
@@ -197,10 +200,10 @@ export default function SponsorPage() {
           <PreviewCard />
           <SponsorWall wall={state.wall} logoUrl={(id) => backend.logoUrl(id)} />
           <Testimonials items={state.testimonials} />
-          <ClaimSection state={state} greetingBrand={state.greetingBrand} refCode={refCode} onSubmit={(p, logo) => backend.submit(p, logo)} />
+          <ClaimSection state={state} greetingBrand={state.greetingBrand} refCode={refCode} onSubmit={(p, logo) => backend.submit(p, logo)} onDone={() => setSignedUp(true)} />
           <Faq />
         </div>
-        <FinalCta />
+        <FinalCta done={signedUp} />
         <Footer />
         <PlaidTrim />
       </div>

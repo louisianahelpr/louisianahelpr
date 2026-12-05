@@ -19,9 +19,6 @@ import { shopsErrorMessage } from "@/lib/shops/errors";
 import ShopCustomQuoteForm from "./ShopCustomQuoteForm";
 import ShopCustomOrderForm from "./ShopCustomOrderForm";
 import { ShopOrderMessageButton } from "./ShopTalk";
-import { OrderStatusPill } from "./ShopOrderCard";
-import { useLanguage } from "@/lib/i18n/language";
-import "@/lib/i18n/enShopsBrowse";
 
 const STATUS_WORDS: Record<CustomRequest["status"], { buyer: string; shop: string }> = {
   requested: { buyer: "Waiting for the shop's price", shop: "New request" },
@@ -48,26 +45,12 @@ export function answerByText(createdAt: string, side: "buyer" | "shop"): string 
   return side === "shop" ? `, answer by ${day}` : `, the shop has until ${day}`;
 }
 
-/**
- * SHO-346 (fix queue 12-03): the deadline sits on its own line under the status pill ("Answer by November 17",
- * "Good until November 20"), no longer joined to a grey status line by a comma.
- */
-function deadlineLine(r: CustomRequest, side: "buyer" | "shop"): string | null {
-  if (r.status === "quoted" && r.expires_at) return `Good until ${dayText(r.expires_at)}`;
-  if (r.status !== "requested") return null;
-  const words = answerByText(r.created_at, side).replace(/^, /, "");
-  return words.charAt(0).toUpperCase() + words.slice(1);
-}
-
 export default function ShopCustomRequestsList({ side }: { side: "buyer" | "shop" }) {
-  const { t } = useLanguage();
   const qc = useQueryClient();
   // The one request whose price form (shop) or order form (buyer) is open.
   const [openId, setOpenId] = useState<string | null>(null);
   // S2-023 (Shops audit 2): Decline and Withdraw can't be undone (and Decline tells the buyer), so each asks first.
-  // SHO-338 (fix queue 12-03): the whole request, so the dialog can word a priced request differently.
-  const [closing, setClosing] = useState<CustomRequest | null>(null);
-  const closingQuoted = closing?.status === "quoted";
+  const [closing, setClosing] = useState<string | null>(null);
   const list = useQuery({ queryKey: ["shops", "custom-requests"], queryFn: fetchMyCustomRequests });
   const close = useMutation({
     mutationFn: (id: string) => closeCustomRequest(id),
@@ -95,19 +78,14 @@ export default function ShopCustomRequestsList({ side }: { side: "buyer" | "shop
   const card = (r: CustomRequest) => (
     <li key={r.id} className="space-y-1 rounded-2xl border border-border bg-card p-4" data-testid="shop-custom-request">
       <div className="flex items-start justify-between gap-2">
-        {/* SHO-334 (fix queue 12-03): the shop sees whose request it is, as on order cards and in the chat. */}
-        <p className="min-w-0 font-semibold [overflow-wrap:anywhere]">
-          {side === "buyer" ? (r.shop_name ?? "A shop") : r.buyer_first_name ? t("shb.req.named", { name: r.buyer_first_name }) : "A buyer's request"}
-        </p>
+        <p className="min-w-0 font-semibold [overflow-wrap:anywhere]">{side === "buyer" ? (r.shop_name ?? "A shop") : "A buyer's request"}</p>
         {r.quote_cents !== null && <p className="shrink-0 text-ds-13 font-semibold">{formatCents(r.quote_cents)}</p>}
       </div>
-      {/* SHO-346: the status is the same pill as the order cards beside it; the deadline is its own line. */}
-      <OrderStatusPill text={STATUS_WORDS[r.status][side]} />
-      {deadlineLine(r, side) && <p className="text-ds-13">{deadlineLine(r, side)}</p>}
-      {/* SHO-350: a price that came back after an order that didn't go through says why. */}
-      {side === "buyer" && r.status === "quoted" && r.reopened && (
-        <p className="text-ds-13" data-testid="shop-custom-request-reopened">{t("shb.req.reopened")}</p>
-      )}
+      <p className="text-ds-11 text-muted-foreground">
+        {STATUS_WORDS[r.status][side]}
+        {r.status === "quoted" && r.expires_at ? `, good until ${dayText(r.expires_at)}` : ""}
+        {r.status === "requested" ? answerByText(r.created_at, side) : ""}
+      </p>
       <p className="text-ds-13 whitespace-pre-line [overflow-wrap:anywhere]">{r.description}</p>
       {r.wanted_date && <p className="text-ds-13">Wanted by {dayText(r.wanted_date)}</p>}
       {r.quote_note && <p className="text-ds-13 whitespace-pre-line [overflow-wrap:anywhere]">Shop's note: {r.quote_note}</p>}
@@ -120,21 +98,18 @@ export default function ShopCustomRequestsList({ side }: { side: "buyer" | "shop
       {OPEN.has(r.status) && openId !== r.id && (
         <div className="flex flex-wrap gap-2">
           {side === "shop" && r.status === "requested" && (
-            <Button type="button" size="sm" className="btn-grad-primary rounded-full" onClick={() => setOpenId(r.id)}>Send a price</Button>
+            <Button type="button" size="sm" className="btn-grad-primary" onClick={() => setOpenId(r.id)}>Send a price</Button>
           )}
           {side === "buyer" && r.status === "quoted" && (
-            <Button type="button" size="sm" className="btn-grad-primary rounded-full" onClick={() => setOpenId(r.id)}>Order at this price</Button>
+            <Button type="button" size="sm" className="btn-grad-primary" onClick={() => setOpenId(r.id)}>Order at this price</Button>
           )}
-          <Button type="button" size="sm" variant="outline" className="rounded-full" disabled={close.isPending} onClick={() => setClosing(r)}>
-            {r.status === "quoted"
-              ? side === "buyer" ? t("shb.req.turnDown") : t("shb.req.takeBack")
-              : side === "buyer" ? "Withdraw request" : "Decline"}
+          <Button type="button" size="sm" variant="outline" disabled={close.isPending} onClick={() => setClosing(r.id)}>
+            {side === "buyer" ? "Withdraw request" : "Decline"}
           </Button>
-          {/* S2-018 (Shops audit 2): either side can ask a question about an open request (the one shop chat).
-              SHO-346 / SHO-412: in the same row and the same pill shape as the actions beside it. */}
-          <ShopOrderMessageButton requestId={r.id} side={side} />
         </div>
       )}
+      {/* S2-018 (Shops audit 2): either side can ask a question about an open request (the one shop chat). */}
+      {OPEN.has(r.status) && openId !== r.id && <ShopOrderMessageButton requestId={r.id} side={side} />}
     </li>
   );
   return (
@@ -150,17 +125,11 @@ export default function ShopCustomRequestsList({ side }: { side: "buyer" | "shop
       <BrandConfirmDialog
         open={closing !== null}
         onOpenChange={(o) => { if (!o) setClosing(null); }}
-        title={closingQuoted
-          ? side === "buyer" ? t("shb.req.turnDownTitle") : t("shb.req.takeBackTitle")
-          : side === "buyer" ? "Withdraw this request?" : "Decline this request?"}
-        description={closingQuoted
-          ? side === "buyer" ? t("shb.req.turnDownBody") : t("shb.req.takeBackBody")
-          : side === "buyer" ? "The shop won't send a price for it. This can't be undone." : "The buyer is told. This can't be undone."}
-        primaryLabel={closingQuoted
-          ? side === "buyer" ? t("shb.req.turnDown") : t("shb.req.takeBack")
-          : side === "buyer" ? "Withdraw request" : "Decline request"}
+        title={side === "buyer" ? "Withdraw this request?" : "Decline this request?"}
+        description={side === "buyer" ? "The shop won't send a price for it. This can't be undone." : "The buyer is told. This can't be undone."}
+        primaryLabel={side === "buyer" ? "Withdraw request" : "Decline request"}
         primaryTone="sienna"
-        onPrimary={() => { if (closing) close.mutate(closing.id); setClosing(null); }}
+        onPrimary={() => { if (closing) close.mutate(closing); setClosing(null); }}
         secondaryLabel="Keep it"
       />
     </section>

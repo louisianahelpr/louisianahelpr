@@ -367,8 +367,7 @@ export default function ShopEditView() {
         <Checkbox id="shop-quotes" checked={form.offersQuotes} onCheckedChange={(v) => set("offersQuotes", v === true)} />
         <Label htmlFor="shop-quotes" className="flex min-h-11 flex-1 flex-col justify-center font-normal leading-snug">
           <span>Custom orders (made to order)</span>
-          {/* SHO-349 (fix queue 12-03): the hint names where requests come from and where the shop answers. */}
-          <span className="text-ds-11 text-muted-foreground">{t("shb.edit.customHint")}</span>
+          <span className="text-ds-11 text-muted-foreground">Buyers can ask you for something made just for them. How they pay is on your dashboard.</span>
         </Label>
       </div>
       {/* SHO-322 (12-03): on, but buyers can't ask until the shop has a pickup address and an open day. */}

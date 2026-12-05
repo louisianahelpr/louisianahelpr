@@ -57,7 +57,8 @@ import { ShopItemsReviewCard } from "./settings/ShopItemsReviewCard";
 import { useSinglePhotoViewer } from "@/components/useInAppPhotoViewer";
 import { HELD_FOR_REVIEW_ID } from "./adminPayoutBatches/heldReason";
 import {
-  HAND_OUTCOME, REFUND_REASONS, REFUND_REASON_WORDS, STATUS_WORDS, STRIKE_REASON_WORDS, dollars, payoutWait, readyDay, strikeWho, tries, words,
+  HAND_OUTCOME, REFUND_REASONS, REFUND_REASON_WORDS, STATUS_WORDS, STRIKE_REASON_WORDS, dollars, payoutWait, readyDay, reviewWhy, strikeWho, tries,
+  words,
 } from "./adminShopsOrdersWords";
 
 /** SHO-456: Payout batches' Held for review card, where held and stopped payouts and refunds are decided. */
@@ -255,7 +256,6 @@ function RecordHandRefund({ onDone }: { onDone: () => void }) {
   );
 }
 
-const short = (id: string | null) => (id ? id.slice(0, 8) : "gone");
 
 export default function AdminShopsOrders() {
   const qc = useQueryClient();
@@ -389,7 +389,7 @@ export default function AdminShopsOrders() {
                 )}
                 {p.status === "held_for_review" && p.review_reason && (
                   <span className="block w-full text-xs text-muted-foreground [overflow-wrap:anywhere]">
-                    Held for review: {p.review_reason}. Decide it in{" "}
+                    Held for review: {reviewWhy(p.review_reason)}. Decide it in{" "}
                     <Link to={HELD_FOR_REVIEW_LINK} className="underline">Payout batches &gt; Held for review</Link>.
                   </span>
                 )}
@@ -427,7 +427,7 @@ export default function AdminShopsOrders() {
           <ul className="space-y-2">
             {q.refunds.map((r) => (
               <li key={r.refund_id} className="text-sm" data-testid="admin-shops-refund">
-                {formatCents(r.refund_cents)} · {words(REFUND_REASON_WORDS, r.reason)} · {words(STATUS_WORDS, r.status)}{tries(r.attempts)} · order {short(r.order_id)}
+                {formatCents(r.refund_cents)} · {words(REFUND_REASON_WORDS, r.reason)} · {words(STATUS_WORDS, r.status)}{tries(r.attempts)}
                 {r.last_error && <span className="block text-xs text-muted-foreground [overflow-wrap:anywhere]">{r.last_error}</span>}
               </li>
             ))}

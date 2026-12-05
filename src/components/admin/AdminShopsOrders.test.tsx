@@ -83,7 +83,8 @@ const QUEUE = {
       last_error: null, review_reason: "refunded_by_hand: re_abc", on_hold: false, hold_reason: null, is_seed: false },
   ],
   strikes: [{ strike_id: "k1", user_id: "u9abcdef0", offender_side: "shop", reason: "shop_cancelled", order_id: "o9",
-    given_at: "2026-10-20T00:00:00Z", expires_at: "2027-10-20T00:00:00Z", active_count: 1, is_seed: false },
+    given_at: "2026-10-20T00:00:00Z", expires_at: "2027-10-20T00:00:00Z", active_count: 1, is_seed: false,
+    member_name: "Ruth Broussard", shop_name: "Cajun Sweets" },
     { strike_id: "k-seed", user_id: "useedseed0", offender_side: "buyer", reason: "seed", order_id: "o-seed",
       given_at: "2026-10-20T00:00:00Z", expires_at: "2027-10-20T00:00:00Z", active_count: 1, is_seed: true }],
 };
@@ -119,9 +120,9 @@ describe("Admin > Shops Orders (M4)", () => {
     // SHO-456: the on-hold and held-for-review payouts need a person; the pending one is a count line.
     expect(screen.getAllByTestId("admin-shops-payout")).toHaveLength(2);
     expect(screen.getByTestId("admin-shops-payouts-on-their-way").textContent).toBe("1 payout on its way (nothing to do).");
-    expect(screen.getByText(/Held for review: refunded_by_hand: re_abc/)).toBeTruthy();
+    expect(screen.getByText(/Held for review: Refunded by hand in Stripe \(re_abc\)/)).toBeTruthy();
     expect(screen.getByText(/ON HOLD: Fraud check/)).toBeTruthy();
-    expect(screen.getAllByTestId("admin-shops-strike")[0].textContent).toMatch(/Shop u9abcdef · Shop cancelled an accepted order · 1 of 3/);
+    expect(screen.getAllByTestId("admin-shops-strike")[0].textContent).toMatch(/Cajun Sweets \(shop\) · Shop cancelled an accepted order · 1 of 3/);
     expect(screen.getAllByTestId("admin-shops-strike")).toHaveLength(1);
     expect(screen.queryByText(/Seed problem|Seed Shop|useedsee/)).toBeNull();
     expect(screen.queryByText("Test")).toBeNull();

@@ -10,6 +10,7 @@
  *            only after a try, and a payout waiting on Stripe setup says why (shops_admin_queue, 20261205191413).
  *
  * @mutate src/components/admin/AdminShopsOrders.tsx | <span>{strikeWho(s)} · | <span>{s.user_id.slice(0, 8)} ·
+ * @mutate src/components/admin/AdminShopsOrders.tsx | Held for review: {reviewWhy(p.review_reason)}. | Held for review: {p.review_reason}.
  * @mutate src/components/admin/AdminShopsOrders.tsx | {tries(p.attempts)}{payoutWait(p.wait_category, p.waiting_since)}{p.on_hold | {tries(p.attempts)}{p.on_hold
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -147,7 +148,12 @@ describe("fix queue Q5-108: Admin > Shops orders", () => {
       ...QUEUE,
       payouts: [...QUEUE.payouts, { payout_id: "p3", order_id: "o4", seller_id: "s4", shop_name: "Cajun Sweets", amount_cents: 1200,
         status: "failed", attempts: 3, last_error: null, on_hold: false, hold_reason: null, is_seed: false,
-        wait_category: "setup_unfinished", waiting_since: "2026-12-01T15:00:00Z" }],
+        wait_category: "setup_unfinished", waiting_since: "2026-12-01T15:00:00Z" },
+      { payout_id: "p5", order_id: "o5", seller_id: null, shop_name: "Review Shop", amount_cents: 900, status: "held_for_review", attempts: 0,
+        last_error: null, review_reason: "refunded_by_hand: re_abc", on_hold: false, hold_reason: null, is_seed: false },
+      { payout_id: "p6", order_id: "o6", seller_id: null, shop_name: "Odd Shop", amount_cents: 700, status: "held_for_review", attempts: 0,
+        last_error: null, review_reason: "Checked by hand", on_hold: false, hold_reason: null, is_seed: false }],
+      refunds: [{ ...QUEUE.refunds[0], order_id: "7e6d5c4b-0000-4000-8000-000000000003" }],
       strikes: [
         { strike_id: "k1", user_id: "3f2a9c1b-0000-4000-8000-000000000001", offender_side: "shop", reason: "problem_shop_fault",
           order_id: "o1", given_at: "2026-12-03T15:00:00Z", expires_at: "2027-12-03T15:00:00Z", active_count: 1, is_seed: false,
@@ -160,11 +166,15 @@ describe("fix queue Q5-108: Admin > Shops orders", () => {
     renderView();
     const strikes = await screen.findAllByTestId("admin-shops-strike");
     expect(strikes[0].textContent).toContain("Cajun Sweets (shop) · Refunded as the shop's fault · 1 of 3 · ends Dec 3, 2027");
-    expect(strikes[1].textContent).toContain("A deleted member (buyer) · Didn't pick up · 2 of 3");
+    expect(strikes[1].textContent).toContain("A member with no name (buyer) · Didn't pick up · 2 of 3");
     for (const s of strikes) expect(s.textContent).not.toMatch(/3f2a9c1b|9a8b7c6d|_/);
     const refund = screen.getByTestId("admin-shops-refund");
-    expect(refund.textContent).toContain("Nobody's fault · Waiting for Stripe · order");
-    expect(refund.textContent).not.toMatch(/problem_no_fault|tries/);
+    expect(refund.textContent).toContain("$23.70 · Nobody's fault · Waiting for Stripe");
+    expect(refund.textContent).not.toMatch(/problem_no_fault|tries|order|7e6d5c4b/);
+    // A held payout's reason key reads as words; a reason with no known key shows as written.
+    expect(screen.getByText(/Held for review: Refunded by hand in Stripe \(re_abc\)\./)).toBeTruthy();
+    expect(screen.queryByText(/refunded_by_hand/)).toBeNull();
+    expect(screen.getByText(/Held for review: Checked by hand\./)).toBeTruthy();
     const waiting = screen.getAllByTestId("admin-shops-payout").find((li) => li.textContent?.includes("Cajun Sweets"))!;
     expect(waiting.textContent).toContain("Cajun Sweets · $12.00 · Failed, trying again (3 tries) · Waiting: payout setup not finished (since Dec 1)");
     expect(screen.getByTestId("admin-shops-payout-on-way").textContent).toBe("Teche Crafts · $20.00Hold payouts");

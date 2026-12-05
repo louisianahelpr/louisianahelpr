@@ -21,6 +21,9 @@ export const enTracker = {
   "trk.share.unavailable": "We can't get your location, so {name} can't see you on the map.",
   "trk.share.retry": "Try again",
   "trk.share.posterFallback": "the person who posted it",
+  // JOB-253 (12-03): the Helpr's toast when they tap Arrived on a job with no map pin (arrivalVerdictMessage).
+  "trk.verdict.noPin": "You're checked in. This job's address has no map pin, so your location can't be matched to it.",
+  "trk.verdict.thenPoster": "The person who posted this job now taps \"Confirm they've arrived\" so you can start working.",
 } as const;
 
 addEnglish(enTracker);

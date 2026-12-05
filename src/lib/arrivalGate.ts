@@ -45,6 +45,8 @@ import {
   arrivalGateMessage,
   type ArrivalEvidence,
 } from "../../supabase/functions/_shared/arrivalRule";
+import "@/lib/i18n/enTracker";
+import { t } from "@/lib/i18n/language";
 
 export { arrivalEstablished, arrivalGateMessage };
 export type { ArrivalEvidence };
@@ -236,7 +238,8 @@ export function arrivalVerdictMessage(v: ArrivalVerdict): string {
       return "You're checked in and your location is confirmed at the job. You can start working.";
     case "no_job_coordinates":
       // JOB-253: the job has no map pin, so nothing was checked and the poster confirms (20261203220648).
-      return `You're checked in. This job's address has no map pin, so your location can't be matched to it. ${thenPoster}`;
+      // Both halves through t() so a Spanish Helpr reads the whole toast in Spanish (enTracker/esTracker).
+      return `${t("trk.verdict.noPin")} ${t("trk.verdict.thenPoster")}`;
     case "near_miss":
       return v.distanceFt != null
         ? `You're checked in. Your location is about ${formatArrivalDistance(v.distanceFt)} from the job's map pin, which often just means the pin is off. ${thenPoster}`

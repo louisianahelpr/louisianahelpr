@@ -15,4 +15,6 @@ export const esTracker: Record<keyof typeof enTracker, string> = {
   "trk.share.unavailable": "No podemos obtener su ubicación, así que {name} no lo puede ver en el mapa.",
   "trk.share.retry": "Intentar otra vez",
   "trk.share.posterFallback": "la persona que lo publicó",
+  "trk.verdict.noPin": "Ya marcó su llegada. La dirección de este trabajo no tiene un punto en el mapa, así que no podemos comparar su ubicación con ella.",
+  "trk.verdict.thenPoster": "La persona que publicó este trabajo ahora toca \"Confirmar que llegó\" para que usted pueda empezar a trabajar.",
 };

@@ -10,7 +10,7 @@ import { usePermissionRationale } from "@/hooks/usePermissionRationale";
 import { arrivalEvidenceState, arrivalMapLabel, arrivalState, type ArrivalRefusal } from "@/lib/arrivalGate";
 import { railDisplayIdx } from "@/components/tracker/railDisplayIdx";
 import { report } from "@/lib/errorLogger";
-import { startEnRouteWatch, type EnRouteMode } from "@/lib/enRouteLocation";
+import { startEnRouteWatch, whenAppReturns, type EnRouteMode } from "@/lib/enRouteLocation";
 import type { CardFace } from "@/components/tracker/jobStepFromWait";
 import { useInJobStepRow } from "@/components/job-card/jobStepRow";
 import { JobTrackingView } from "./JobTrackingView";
@@ -416,6 +416,13 @@ function useJobTrackingModel({
       watch.stop();
     };
   }, [isHelper, tracking?.status, tracking?.id, enRouteRetry]);
+
+  // JOB-256: while Location is denied, coming back to the app (from the phone's settings, most likely) starts the
+  // watch again, the same as tapping "Try again".
+  useEffect(() => {
+    if (!isHelper || tracking?.status !== "on_the_way" || enRouteMode !== "denied") return;
+    return whenAppReturns(() => setEnRouteRetry((n) => n + 1));
+  }, [isHelper, tracking?.status, enRouteMode]);
 
   const { getLocation, getLocationOutcome, applyArrivalVerdict } = trackingLocation({ requestPermission, lastEnRouteFixRef, setJobStamps });
 

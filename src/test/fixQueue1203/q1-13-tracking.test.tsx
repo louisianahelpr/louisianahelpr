@@ -7,11 +7,12 @@
  *
  * @mutate src/components/JobTracking.tsx |   const [enRouteMode, setEnRouteMode] = useState<EnRouteMode \| null>(null); |   const [, setEnRouteMode] = useState<EnRouteMode \| null>(null); const enRouteMode = null as EnRouteMode \| null;
  * @mutate src/components/JobTracking.tsx |   }, [isHelper, tracking?.status, tracking?.id, enRouteRetry]); |   }, [isHelper, tracking?.status, tracking?.id]);
+ * @mutate src/components/JobTracking.tsx |     return whenAppReturns(() => setEnRouteRetry((n) => n + 1)); |     return undefined;
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 
-const w = vi.hoisted(() => ({ mode: "background" as string, starts: 0 }));
+const w = vi.hoisted(() => ({ mode: "background" as string, starts: 0, onReturn: null as (() => void) | null }));
 
 function chain() {
   const self: Record<string, unknown> = {};
@@ -31,6 +32,12 @@ vi.mock("@/lib/enRouteLocation", () => ({
     w.starts += 1;
     queueMicrotask(() => onMode(w.mode));
     return { stop: () => {}, mode: null };
+  },
+  whenAppReturns: (cb: () => void) => {
+    w.onReturn = cb;
+    return () => {
+      if (w.onReturn === cb) w.onReturn = null;
+    };
   },
 }));
 vi.mock("@/lib/nativeInit", () => ({ isNativePlatform: false }));
@@ -63,6 +70,7 @@ async function renderOnTheWay() {
 afterEach(() => {
   cleanup();
   w.starts = 0;
+  w.onReturn = null;
 });
 
 describe("Q1-13 JobTracking en-route sharing (JOB-256)", () => {
@@ -86,5 +94,29 @@ describe("Q1-13 JobTracking en-route sharing (JOB-256)", () => {
     await act(async () => { await Promise.resolve(); });
     expect(w.starts).toBe(before + 1);
     expect(await screen.findByText("Sharing your location with Sam until you tap I've arrived.")).toBeTruthy();
+  });
+
+  it("JOB-256: while Location is denied, coming back to the app (from the phone's settings) starts the watch again", async () => {
+    w.mode = "denied";
+    await renderOnTheWay();
+    expect(await screen.findByText(/Location is off, so Sam can't see you on the map/)).toBeTruthy();
+    expect(w.onReturn).toBeTypeOf("function");
+    const before = w.starts;
+    w.mode = "background";
+    await act(async () => {
+      w.onReturn?.();
+      await Promise.resolve();
+    });
+    expect(w.starts).toBe(before + 1);
+    expect(await screen.findByText("Sharing your location with Sam until you tap I've arrived.")).toBeTruthy();
+    // Sharing again: nothing listens for a return any more.
+    expect(w.onReturn).toBeNull();
+  });
+
+  it("JOB-256: nothing listens for a return while the location is shared", async () => {
+    w.mode = "background";
+    await renderOnTheWay();
+    expect(await screen.findByText("Sharing your location with Sam until you tap I've arrived.")).toBeTruthy();
+    expect(w.onReturn).toBeNull();
   });
 });

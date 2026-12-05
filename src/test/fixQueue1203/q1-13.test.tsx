@@ -24,6 +24,8 @@
  * @mutate src/lib/arrivalGate.ts |     case "gps_verified":\n    case "already_verified": |     case "gps_verified":\n    case "no_job_coordinates":\n    case "already_verified":
  * @mutate src/lib/activityBuckets.ts |   if (filter === "accepted" \|\| filter === "in_progress") return "active"; |
  * @mutate src/pages/jobs/jobPage/OnTheWayNow.tsx | {t("jl.nowNotSharing", { name })} | {null}
+ * @mutate src/lib/arrivalGate.ts |       return `${t("trk.verdict.noPin")} ${t("trk.verdict.thenPoster")}`; |       return `You're checked in. This job's address has no map pin, so your location can't be matched to it. ${thenPoster}`;
+ * @mutate src/lib/enRouteLocation.ts |     if (!stopped && document.visibilityState === "visible") onReturn(); |     if (!stopped) onReturn();
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -56,6 +58,10 @@ vi.mock("@/pages/jobs/appliedJobCard/DirectionsButton", () => ({ DirectionsButto
 
 import { JobPetCareSheet } from "@/pages/jobs/JobPetCareSheet";
 import { arrivalVerdictFromRpc, arrivalVerdictMessage } from "@/lib/arrivalGate";
+import { enTracker } from "@/lib/i18n/enTracker";
+import { esTracker } from "@/lib/i18n/esTracker";
+import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
+import { whenAppReturns } from "@/lib/enRouteLocation";
 import { workingChipForFilter, WORKING_CHIPS } from "@/lib/activityBuckets";
 import { OnTheWayNow } from "@/pages/jobs/jobPage/OnTheWayNow";
 import { noticeInSpanish } from "@/lib/i18n/noticeEs";
@@ -148,8 +154,45 @@ describe("Q1-13 Day of the job", () => {
     const copy = arrivalVerdictMessage(v);
     expect(copy).toContain("Confirm they've arrived");
     expect(copy).not.toMatch(/location is confirmed|You can start working/);
+    // Its words are the i18n keys, so Spanish has them too (review: no hardcoded English).
+    expect(copy).toBe(`${enTracker["trk.verdict.noPin"]} ${enTracker["trk.verdict.thenPoster"]}`);
+    expect(src("src/lib/arrivalGate.ts")).toContain('return `${t("trk.verdict.noPin")} ${t("trk.verdict.thenPoster")}`;');
     // The real verified case is unchanged (10-08 rule).
     expect(arrivalVerdictMessage({ ...v, basis: "gps_verified", verified: true })).toMatch(/You can start working/);
+  });
+
+  it("JOB-253: a Spanish Helpr reads the whole no-pin arrival toast in Spanish", async () => {
+    try {
+      setLang("es");
+      await ensureLangLoaded();
+      const v = arrivalVerdictFromRpc({ arrival_recorded: true, verified: false, basis: "no_job_coordinates", poster_confirmation_required: true })!;
+      const copy = arrivalVerdictMessage(v);
+      expect(copy).toBe(`${esTracker["trk.verdict.noPin"]} ${esTracker["trk.verdict.thenPoster"]}`);
+      expect(copy).toContain("no tiene un punto en el mapa");
+      expect(copy).toContain('"Confirmar que llegó"');
+      expect(copy).not.toMatch(/checked in|map pin|Confirm they've arrived/);
+    } finally {
+      __resetLangForTests();
+    }
+  });
+
+  it("JOB-256: whenAppReturns calls back when the page comes back into view, and stops when told", () => {
+    const back = vi.fn();
+    let state: DocumentVisibilityState = "hidden";
+    const spy = vi.spyOn(document, "visibilityState", "get").mockImplementation(() => state);
+    try {
+      const stop = whenAppReturns(back);
+      document.dispatchEvent(new Event("visibilitychange"));
+      expect(back).not.toHaveBeenCalled();
+      state = "visible";
+      document.dispatchEvent(new Event("visibilitychange"));
+      expect(back).toHaveBeenCalledTimes(1);
+      stop();
+      document.dispatchEvent(new Event("visibilitychange"));
+      expect(back).toHaveBeenCalledTimes(1);
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it("JOB-255: the poster's arrival notice says 'nothing for you to do' only when the location confirmed it, and asks for the tap otherwise", () => {

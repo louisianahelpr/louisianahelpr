@@ -378,7 +378,7 @@ const Support = () => {
                   >
                     {identified
                       ? wl("fd.sup.sentBodyMember", `Our team will read it and answer in Messages (Louisiana Helpr Team) and by email. ${SUPPORT_REPLY_PROMISE}`)
-                      : wl("fd.sup.sentBodyGuest", `We'll reply to ${draft.email.trim()}. Wrong address? Tap Send another.`, { email: draft.email.trim() })}
+                      : wl("fd.sup.sentBodyGuest", `We’ll reply to ${draft.email.trim()}. Wrong address? Tap Send another.`, { email: draft.email.trim() })}
                   </p>
                 </div>
                 <Button variant="outline" onClick={reset} className="mt-2">
@@ -401,7 +401,7 @@ const Support = () => {
                 {/* V-646: quick answers before writing in. */}
                 <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.85)" }} data-support-quick-answers="">
                   <Link to="/help" className="font-semibold underline underline-offset-2" style={{ color: "hsl(var(--ink-deep))" }}>
-                    {wl("fd.sup.quickAnswers", "Find quick answers in the Help center")}
+                    {wl("fd.sup.quickAnswers", "Quick answers to common questions")}
                   </Link>
                 </p>
                 {/* Identity — asked of guests, shown read-only to signed-in users. */}

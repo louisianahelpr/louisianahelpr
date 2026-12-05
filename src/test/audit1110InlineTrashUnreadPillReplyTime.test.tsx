@@ -9,7 +9,7 @@
  *
  * @mutate src/components/messages/ConversationRow.tsx | {hasUnreadFromOther && (\n                  <span\n                    aria-hidden="true"\n                    data-testid="row-unread-count" | {false && (\n                  <span\n                    aria-hidden="true"\n                    data-testid="row-unread-count"
  * @mutate src/components/messages/ConversationRow.tsx | {c.unread > 99 ? "99+" : c.unread} | {c.unread}
- * @mutate src/pages/info/Support.tsx |                     We reply by email. {SUPPORT_REPLY_PROMISE} |                     We reply by email.
+ * @mutate src/pages/info/Support.tsx | `We reply by email to ${draft.email.trim()}. ${SUPPORT_REPLY_PROMISE}` | `We reply by email to ${draft.email.trim()}.`
  * Area 08 L15 (design audit 11-18): on /support the promise is said ONCE in the form (under Send), not twice.
  * @mutate src/pages/info/Support.tsx |                   {wl("fd.sup.realPerson", "A real person reads every message.")}\n |                   {wl("fd.sup.realPerson", "A real person reads every message.")} {SUPPORT_REPLY_PROMISE}\n
  * Design audit area 09 L9: the in-app form says only the reply time.

@@ -574,7 +574,7 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.sd.removeDayAria": "Quitar {day}",
   "lp.sd.remove": "Quitar",
   "lp.sd.addDayOff": "Agregar día libre",
-  "lp.sd.note": "Ve la dirección del comprador después de que pague. Elige \"Déjelo en mi puerta\" (tome una foto al dejarlo) o \"Entréguemelo en mano\". Una entrega reservada no se puede cancelar, y cualquiera de los dos puede cambiarla una vez. Si no llega, el comprador puede decir que no se entregó, y si usted no responde en 24 horas, el comprador recibe todo de vuelta. Se le paga 24 horas después de que el comprador toque \"Lo recibí\", a menos que pida un reembolso. Si lo marca como entregado y el comprador no dice nada, se le paga unas 48 horas después.",
+  "lp.sd.note": "Ve la dirección del comprador después de que pague. El comprador elige \"Déjelo en mi puerta\" (usted toma una foto al dejarlo) o \"Entréguemelo en mano\". Una entrega reservada no se puede cancelar, y cualquiera de los dos puede cambiarla una vez. Si no llega, el comprador puede decir que no se entregó, y si usted no responde en 24 horas, el comprador recibe todo de vuelta. Se le paga 24 horas después de que el comprador toque \"Lo recibí\", a menos que pida un reembolso. Si lo marca como entregado y el comprador no dice nada, se le paga unas 48 horas después.",
   "lp.sd.offHint": "Enciéndalo para fijar su precio, hasta dónde va y cuándo puede entregar. Así los compradores cerca pueden elegir una hora al pagar.",
   "lp.sd.saving": "Guardando…",
   "lp.sd.save": "Guardar entrega",

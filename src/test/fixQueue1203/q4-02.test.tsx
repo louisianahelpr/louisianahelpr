@@ -145,6 +145,9 @@ describe("Q4-02 Declutter delivery", () => {
     const esNote = esListingParts["lp.sd.note"];
     expect(esNote).toMatch(/si usted no responde en 24 horas, el comprador recibe todo de vuelta\./);
     expect(esNote).not.toMatch(/se le devuelve todo/);
+    // The buyer picks the handoff, not the seller (usted "Elige" alone reads as "you choose").
+    expect(esNote).toContain("El comprador elige");
+    expect(esNote).not.toMatch(/\. Elige /);
     h.feature = true;
     wrap(<SellerDeliveryCard />);
     fireEvent.click(await screen.findByRole("button", { name: /I can deliver/ }));

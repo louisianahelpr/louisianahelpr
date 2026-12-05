@@ -128,7 +128,7 @@ export interface ProfileTabPanelsProps {
   seniorMode: boolean;
   onToggleSeniorMode?: (enabled: boolean) => void;
   /** You › Settings (board 52) opens other tabs and asks to log out. */
-  onSelectTab?: (key: string, extra?: [string, string][]) => void;
+  onSelectTab?: (key: string) => void;
   onRequestLogout?: () => void;
   /** Board 120: Settings' Delete account row opens the page's delete dialog. */
   onRequestDelete?: () => void;

@@ -27,6 +27,7 @@ import { useAgeGate } from "@/hooks/useAgeGate";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { WantedNearSection } from "./DeclutterWantedReplies";
+import { useAnswerLinkWithoutArea } from "./useWantedAnswerLink";
 import { DECLUTTER_OFFLINE_COPY, declutterErrorMessage } from "@/lib/declutter/errors";
 import { CONNECTION_TROUBLE_COPY } from "@/lib/networkFailure";
 import { formatPrice } from "@/lib/declutter/distance";
@@ -540,6 +541,7 @@ export function WantedView() {
   }, [params, setParams]);
   const [editing, setEditing] = useState<WantedPost | null>(null);
   const at = origin.status === "ready" ? { lat: origin.lat, lng: origin.lng } : null;
+  useAnswerLinkWithoutArea(!underAge && !!user && origin.status !== "pending" && !at); // FTU-1325: no area, use the quick list
 
   return (
     <div className="space-y-6" data-wanted-hub="">

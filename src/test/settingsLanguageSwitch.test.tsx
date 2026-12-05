@@ -46,7 +46,7 @@ function renderSettings() {
 describe("You › Settings › Language", () => {
   it("the Look group has a Language row with the shared English / Español switch", () => {
     renderSettings();
-    const look = screen.getByRole("region", { name: "Look and language" });
+    const look = screen.getByRole("region", { name: "Look" });
     const row = look.querySelector('[data-settings-row="language"]') as HTMLElement | null;
     expect(row, "Language row in Look").not.toBeNull();
     const toggle = within(row as HTMLElement).getByTestId("language-toggle");

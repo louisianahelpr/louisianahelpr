@@ -86,11 +86,6 @@ export const enSettings = {
   "settings.gettingPaidSub": "Where your earnings go. Bank account and payout history.",
   "settings.standingSub": "See any warnings on your account",
   "settings.sharePhotosWhere": "We may show them on our website, social media and ads to show off good work. We always hide faces, house numbers and street names.",
-  // Fix queue 1203 Q5-115 (FTU-0613, FTU-1419, FTU-1421).
-  "settings.lookAndLanguage": "Look and language",
-  "settings.alerts": "Alerts",
-  "settings.yourSectionsNote": "Turn off what you don't use. It disappears from your menu, and you can turn it back on any time.",
-  "settings.downloadSubFile": "A file (JSON) with everything Helpr holds about you. Opens on a computer.",
 } as const;
 
 addEnglish(enSettings);

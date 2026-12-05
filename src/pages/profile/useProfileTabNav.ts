@@ -33,23 +33,7 @@ export function useProfileTabNav() {
   useEffect(() => {
     if (tab === "landing") { cameFromLanding.current = true; returnTo.current = null; }
   }, [tab]);
-  /**
-   * Fix queue 1203 FTU-0592: a tab link with extra params (Report a bug is ?tab=support&topic=report) opens in ONE
-   * navigation. Setting the tab and the URL separately raced: the router applies URL changes in a transition, so the
-   * urgent setTab rendered Support first with no topic (the general form opened) and the tab effect pushed a second
-   * ?tab=support entry from the stale URL, so Back went nowhere. The URL -> state mirror below sets the tab.
-   */
-  const openFromSettings = useCallback((key: string, extra: [string, string][] = []) => {
-    returnTo.current = "settings";
-    if (extra.length) {
-      setSearchParams((prev) => {
-        const next = new URLSearchParams(prev);
-        next.set("tab", key);
-        for (const [k, v] of extra) next.set(k, v);
-        return next;
-      });
-    } else setTab(key as Tab);
-  }, [setSearchParams]);
+  const openFromSettings = useCallback((key: string) => { returnTo.current = "settings"; setTab(key as Tab); }, []);
   /**
    * FTU-0591: the history entries this visit made, oldest first; the last one is the screen showing now. In-app Back
    * used to SET the parent tab, which pushed it again (You > Settings > Security > Back left

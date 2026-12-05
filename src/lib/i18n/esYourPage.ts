@@ -69,4 +69,5 @@ export const esYourPage: Record<keyof typeof enYourPage, string> = {
   "yp.you.adminWaiting": "{count} pendientes",
   "yp.you.addBasics": "Agregue una foto y unas palabras",
   "yp.shareMyProfile": "Compartir mi perfil",
+  "yp.shareMyProfileLink": "Compartir el enlace de su perfil",
 };

@@ -254,6 +254,14 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (fails.length) {
       console.error(`\n✗ critical-path budget (Q178): ${fails.length} failure(s)`);
       for (const f of fails) console.error(`  - ${f}`);
+      // Name the chunks on each over-budget route's path (largest first), so the CI log alone says what moved it:
+      // a lander cannot build locally on the 8 GB Mac, and the budget line gives only the total.
+      for (const r of res.routes) {
+        if (!fails.some((f) => f.startsWith(`${r.path} `))) continue;
+        console.error(`\n  ${r.path} path (${r.chunks} files):`);
+        for (const [f, b] of Object.entries(r.files).sort((a, b) => b[1] - a[1]))
+          console.error(`    ${(b / 1024).toFixed(2).padStart(8)} KB  ${f}`);
+      }
       process.exit(1);
     }
     console.log("\n✓ critical path within budget (scripts/perf/critical-path-budget.json)");

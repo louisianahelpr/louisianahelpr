@@ -255,7 +255,7 @@ describe("Q1-13 Day of the job", () => {
   it("JOB-237: the confirm reminders, the Nudge, 'Job reposted', the T-12h alert and the start reminders are on the email list", () => {
     const m = body("jobs_notice_email_type");
     for (const title of ["Still on for tomorrow?", "Confirm you''ll be there", "Please confirm", "Job reposted", "Your Helpr hasn''t confirmed yet"]) {
-      expect(m, title).toMatch(new RegExp(`p_type IN \\('job_update', 'job_updates', 'warning'\\) AND p_title IN \\([^)]*'${title.replace(/\?/g, "\\?")}'[^)]*\\) THEN 'job_updates'`));
+      expect(m, title).toMatch(new RegExp(`p_type IN \\('job_update', 'job_updates', 'warning'\\) AND p_title IN \\([^)]*'${title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}'[^)]*\\) THEN 'job_updates'`));
     }
     for (const title of ["Starting soon", "Your job starts in 2 hours", "You have a job today", "Time to head out"]) {
       expect(m, title).toMatch(new RegExp(`p_type = 'job_update' AND p_title IN \\([^)]*'${title}'[^)]*\\) THEN 'work_status'`));

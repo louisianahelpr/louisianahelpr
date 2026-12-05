@@ -65,7 +65,7 @@ describe("Q5-156 notices", () => {
     // The expiry sweep (SQL): same title, tail and link as the constants.
     const sweep = newestSweep();
     expect(sweep).toContain(`'${ACCOUNT_REOPENED_TITLE}'`);
-    expect(sweep).toMatch(new RegExp(`'[^']*\\. ${ACCOUNT_REOPENED_TAIL.replace(/[.]/g, "\\.")}'`));
+    expect(sweep).toMatch(new RegExp(`'[^']*\\. ${ACCOUNT_REOPENED_TAIL.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}'`));
     expect(sweep).toContain(`'${ACCOUNT_REOPENED_LINK}'`);
     expect(sweep).not.toMatch(OLD_LIFTED);
 

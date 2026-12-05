@@ -482,7 +482,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
           {repost.inline}
         </section>
         )}
-        {noApplicantsCard && <NoApplicantsYet job={job} />}
+        {noApplicantsCard && <NoApplicantsYet job={job} onBoost={posterFlows.canBoost && !jobIsUnfundedDraft(job) ? posterFlows.boost : null} />}
 
         <div data-job-main="" className="flex min-w-0 flex-col gap-4 empty:hidden lg:col-start-1">
           {(isPoster || isHired) && <RevisionAsk job={job} side={isPoster ? "poster" : "helpr"} posterFirst={posterFirst} />}

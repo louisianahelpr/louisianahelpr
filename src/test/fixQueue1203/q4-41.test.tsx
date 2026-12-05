@@ -8,6 +8,7 @@
  * @mutate src/components/profile/ScheduleTab.tsx |                       onClick={() => navigate("/jobs")} |                       onClick={() => navigate("/home")}
  * @mutate src/components/profile/ScheduleTab.tsx |       {loadError ? ( |       {false ? (
  * @mutate src/components/profile/ScheduleTab.tsx | className="min-w-0 order-first min-[1024px]:order-none" | className="min-w-0"
+ * @mutate src/components/profile/ProfileTabFallback.tsx | className="min-w-0 space-y-3 order-first min-[1024px]:order-none" | className="min-w-0 space-y-3"
  * @mutate src/components/profile/ScheduleTab.tsx |     scrollToListAfterPick.current = !(window.matchMedia?.("(min-width: 1024px)").matches ?? false); |     scrollToListAfterPick.current = false;
  * @mutate src/components/profile/ScheduleTab.tsx | <div ref={listRef} data-testid="schedule-list" | <div data-testid="schedule-list"
  * @mutate src/components/profile/ScheduleTab.tsx | <ProfileTabBody bottomClearance="calc(var(--bottom-nav-h, 96px) + var(--section-fab-clearance, 0px))"> | <ProfileTabBody>
@@ -66,6 +67,7 @@ import { ActivityBucketGroups } from "@/components/job-card/ActivityBucketGroups
 import { ActivityEmptyState } from "@/components/job-card/ActivityEmptyState";
 import { ScheduleTab } from "@/components/profile/ScheduleTab";
 import { ProfilePageSkeleton } from "@/components/profile/ProfilePageSkeleton";
+import { ProfileTabBodyReserve } from "@/components/profile/ProfileTabFallback";
 import { SupportInline } from "@/components/profile/SupportInline";
 import { PhotoNameSection, avatarCaption } from "@/components/profile/profileEditForm/PhotoNameSection";
 import type { Profile } from "@/components/profile/profileEditForm/types";
@@ -283,6 +285,23 @@ describe("Q4-41: You, profile, settings", () => {
     const list = screen.getByTestId("schedule-list");
     expect(list.className.split(" ")).toEqual(expect.arrayContaining(["order-first", "min-[1024px]:order-none"]));
     expect(within(list).getByRole("button", { name: /Post a job/ })).toBeTruthy();
+  });
+
+  it("V-397: the Schedule loading frame stacks the same way: list bone first on a phone, calendar first at 1024px", () => {
+    const { container } = render(<ProfileTabBodyReserve tab="schedule" />);
+    const reserve = container.querySelector<HTMLElement>("[data-schedule-reserve]")!;
+    const [calendarBone, listBone] = Array.from(reserve.children) as HTMLElement[];
+    expect(reserve.children).toHaveLength(2);
+    expect(calendarBone.getAttribute("data-testid")).toBe("profile-tab-fallback");
+    expect(listBone.hasAttribute("data-schedule-reserve-list")).toBe(true);
+    // The real list's own order classes (schedule-list), so the loaded tab never swaps the two.
+    renderSchedule();
+    const real = screen.getByTestId("schedule-list").className.split(" ");
+    for (const c of ["order-first", "min-[1024px]:order-none"]) {
+      expect(listBone.className.split(" ")).toContain(c);
+      expect(real).toContain(c);
+    }
+    expect(calendarBone.className).not.toMatch(/\border-/);
   });
 
   describe("V-397 review: picking a day on a phone brings that day's list into view", () => {

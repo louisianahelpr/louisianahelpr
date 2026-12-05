@@ -22,8 +22,12 @@ import "@/lib/i18n/enJobs";
  * row here now does the thing it names; the price row is gone (a paid price cannot change).
  * Guard: JobPage.test.tsx. "Ask for quotes instead" is not offered: quotes are tester-only
  * (the 'quotes' switch).
+ *
+ * JOB-209: "Boost" is a row here too, when the page can boost (`onBoost`: the Posted card's own OpenStep rule from
+ * usePosterPageFlows: open, not boosted now, its start not passed, purchases not paused here; never a draft). It opens
+ * the card's own boost dialog (flows.boost). Guard: src/test/fixQueue1203/q4-41.test.tsx.
  */
-export function NoApplicantsYet({ job }: { job: JobPageRow }) {
+export function NoApplicantsYet({ job, onBoost = null }: { job: JobPageRow; onBoost?: (() => void) | null }) {
   const { t } = useLanguage();
   const city = job.location ? getCity(job.location) : null;
   // Board 184: the alerts already sent, a floor (sent rows only); 0 or unknown says nothing new.
@@ -32,6 +36,7 @@ export function NoApplicantsYet({ job }: { job: JobPageRow }) {
   const photos = useAddJobPhotos(job.id, job.photos);
   const rows = [
     !(job.photos ?? []).length && { key: "photo", title: t("jobPage.addPhoto"), detail: t("jobPage.addPhotoWhy"), go: () => photoInput.current?.click() },
+    onBoost && { key: "boost", title: t("jobPage.boost"), detail: t("jobPage.boostWhy"), go: onBoost },
   ].filter(Boolean) as { key: string; title: string; detail: React.ReactNode; go: () => void }[];
   return (
     // Design audit r3 #18: one card, left-aligned, a 17 px title (was a 28 px display headline floating outside any
@@ -51,12 +56,12 @@ export function NoApplicantsYet({ job }: { job: JobPageRow }) {
           <ul className="-mx-4 divide-y divide-border border-t border-border">
             {rows.map((r) => (
               <li key={r.key}>
-                <ListRow variant="flush" onClick={r.go} disabled={photos.busy} aria-busy={photos.busy || undefined} className="flex min-h-11 w-full items-center gap-3 px-4 py-3 text-left">
+                <ListRow variant="flush" onClick={r.go} disabled={r.key === "photo" && photos.busy} aria-busy={(r.key === "photo" && photos.busy) || undefined} data-no-applicants-row={r.key} className="flex min-h-11 w-full items-center gap-3 px-4 py-3 text-left">
                   <span className="min-w-0 flex-1">
                     <span className="block text-ds-15 font-semibold">{r.title}</span>
                     <span className="block text-ds-13 text-muted-foreground">{r.detail}</span>
                   </span>
-                  {photos.busy
+                  {r.key === "photo" && photos.busy
                     ? <Loader2 className="h-4 w-4 shrink-0 animate-spin text-muted-foreground" aria-hidden />
                     : <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}
                 </ListRow>

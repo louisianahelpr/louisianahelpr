@@ -24,7 +24,7 @@ export const enJobWorking = {
   "jw.withdrawAria": "Withdraw application",
   "jw.dayPassed": "The day passed without a confirm. Message {name} to sort out what happens next.",
   "jw.dayPassedNobody": "the person who posted this job",
-  "jw.confirmBelow": "Confirm the job below to unlock the next step",
+  "jw.confirmBelow": "Tap Confirm below. I'm on my way turns on after that.",
   "jw.jobDesc": "Job description",
   "jw.page.apply": "Apply",
   "jw.page.viewApp": "View application",
@@ -104,6 +104,15 @@ export const enJobWorking = {
   "jw.askNewTime": "Ask for a new date or time",
   "jw.askDifferentTime": "Ask for a different date or time",
   "jw.notPaid": "Not paid",
+  "jw.newTimeHourOut": "For today, pick a time at least an hour from now.",
+  "jw.askNewDateTimeTitle": "Ask for a new date or time",
+  "jw.currentDay": "Current",
+  "jw.helprWaitingNamed": "{name} hasn't confirmed yet. The job is still on unless they cancel",
+  "jw.helprWaitingPoster": "The person who posted it hasn't confirmed yet. The job is still on unless they cancel",
+  "jw.confirmBy": "Confirm by {when}, or it's reposted to other Helprs.",
+  "jw.confirmByLeft": "Confirm by {when} ({left} left), or it's reposted to other Helprs.",
+  "jw.confirmByNight": "Confirm by {when}, the night before, or it's reposted to other Helprs.",
+  "jw.confirmByNightLeft": "Confirm by {when}, the night before ({left} left), or it's reposted to other Helprs.",
 } as const;
 
 addEnglish(enJobWorking);

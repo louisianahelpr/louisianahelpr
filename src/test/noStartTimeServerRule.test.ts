@@ -55,7 +55,11 @@ const MIDNIGHT_READS_CLASSIFIED: Record<string, string> = {
   sweep_confirm_reminders_and_repost: "the day-before confirm (CONFIRM_DEADLINE_HOURS_BEFORE_START), the same instant the app's confirmDeadlineMs uses for a NULL start",
   jobs_schedule_move_clears_confirms: "a schedule move clears the day-of confirm when the new start is over 2h15m ahead",
   refund_come_back_pending: "a refund come-back is pending while the job's day is ahead",
-  notify_on_payment_escrowed: "the Job funded notice names the day-before confirm deadline (2 h before a midnight start, as the confirm sweep reads it; A3-38, 20261102084222); not a late / no-show reading",
+  // Q4-08 (20261203192005, JOB-612 / JOB-616): the confirm deadline as a clock time is start minus 2 h, a NULL start read
+  // as 00:00 (10 PM the night before), the same instant the repost sweep and confirmDeadlineMs use; not late / no-show.
+  nudge_confirm: "the Helpr's nudge names the day-before confirm deadline (2 h before a midnight start, as the confirm sweep reads it); not a late / no-show reading",
+  sweep_dayof_confirm_reminders: "the day-before ask and the T-12h poster alert name the confirm deadline, and the alert's 12-hour lead runs from the job day's 00:00 (JOB-616: 10 hours before its 10 PM repost); not a late / no-show reading",
+    notify_on_payment_escrowed: "the Job funded notice names the day-before confirm deadline (2 h before a midnight start, as the confirm sweep reads it; A3-38, 20261102084222); not a late / no-show reading",
 };
 
 describe("a job with no start time is never started, late or a no-show on its day (server)", () => {

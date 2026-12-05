@@ -137,7 +137,7 @@ export const esNotifPrefs: Record<keyof typeof enNotifPrefs, string> = {
   "np.jr.l.dayof_confirm": "¿Sigue en pie para mañana?",
   "np.jr.d.dayof_confirm": "El día antes, para que confirme que irá.",
   "np.jr.l.confirm_be_there": "Confirme que irá",
-  "np.jr.d.confirm_be_there": "Hasta que confirme. Un trabajo sin confirmar se vuelve a publicar 2 horas antes.",
+  "np.jr.d.confirm_be_there": "Cada 3 horas desde el día antes hasta que confirme. Si todavía no ha confirmado dos horas antes del inicio, el trabajo se vuelve a publicar para otros Helprs.",
   "np.jr.l.job_reposted": "Trabajo publicado de nuevo",
   "np.jr.d.job_reposted": "Cuando un trabajo que no confirmó pasa a otros Helprs.",
   "np.jr.l.job_cancelled": "Trabajo cancelado, no vaya",

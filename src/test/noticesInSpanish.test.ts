@@ -14,6 +14,8 @@
  * @mutate supabase/functions/_shared/noticeEs.ts |   ['{name} said no to your {amount} price on "{q}".', | ['{name} said NO to your {amount} price on "{q}".',
  * @mutate supabase/functions/_shared/noticeEs.ts |   "the seller": "el vendedor", |   "the sellers": "el vendedor",
  * @mutate supabase/functions/_shared/noticeEs.ts |   ['You accepted {name}\'s {amount} price for "{q}". | ['You accepted {name}\'s {amount} offer for "{q}".
+ * @mutate supabase/functions/_shared/noticeEs.ts |       if (tok === "wd") vals[tok] = DAYS[m[i + 1]] ?? m[i + 1]; |       if (tok === "wd") vals[tok] = m[i + 1];
+ * @mutate supabase/functions/_shared/noticeEs.ts |   "your helpr": "su Helpr", |   "your helprs": "su Helpr",
  * @mutate src/hooks/useRealtimePush.ts | showLocalNotification(noticeInSpanish(notification.title), noticeInSpanish(notification.message), notification.link) | showLocalNotification(notification.title, notification.message, notification.link)
  */
 import { readFileSync } from "node:fs";
@@ -26,6 +28,7 @@ const SAMPLE: Record<string, string> = {
   cat: "yard_work", amount: "$20.00", amount2: "$45", amount3: "$18.00", amount4: "$17.50", date: "Fri, Nov 6", time: "10:00 PM", n: "2",
   day: "December 10", // SHO-191: a Shops ready date, to_char(d, 'FMMonth FMDD')
   ref: "1a2b3c4d", // Q1-06 review (DEC-160): an order's short id in an admin notice
+  wd: "Thu", time2: "8:00 PM", // Q4-08 review: a deadline, to_char(.., 'FMDy FMHH12:MI AM')
 };
 const fill = (tpl: string, vals: Record<string, string>) => tpl.replace(/\{([a-z0-9]+)\}/g, (_, k: string) => vals[k]);
 
@@ -45,7 +48,7 @@ describe("F260q: server-written notices in Spanish", () => {
   it("every shape is reachable (no earlier shape swallows it) and leaves no token behind", () => {
     expect(NOTICE_SHAPES.length).toBeGreaterThan(150);
     for (const [english, spanish] of NOTICE_SHAPES) {
-      const want = fill(spanish, { ...SAMPLE, date: "vie 6 nov", day: "10 de diciembre" });
+      const want = fill(spanish, { ...SAMPLE, date: "vie 6 nov", day: "10 de diciembre", wd: "jue" });
       expect(noticeInSpanish(fill(english, SAMPLE)), english).toBe(want);
       expect(want, english).not.toMatch(/\{[a-z0-9]+\}/);
     }
@@ -87,6 +90,58 @@ describe("F260q: server-written notices in Spanish", () => {
     // The old wording stays a fallback.
     expect(noticeInSpanish('You got a $40.00 offer on "Oak lamp". Accept, decline or counter within 48 hours.'))
       .toBe('Recibió una oferta de $40.00 por "Oak lamp". Acepte, rechace o haga una contraoferta en menos de 48 horas.');
+  });
+
+  it("Q4-08 review (JOB-612/613/614/616, JOB-239): the confirm, repost and start notices as the server now writes them", () => {
+    const es = noticeInSpanish;
+    // JOB-612: Still on for tomorrow? to the Helpr, with and without a start time (sweep_dayof_confirm_reminders).
+    expect(es('"Rake leaves" starts Fri, Nov 6 at 9:00 AM. Tap to confirm you\'ll be there by Fri 7:00 AM, or the job is reposted to other Helprs.'))
+      .toBe('"Rake leaves" empieza el vie 6 nov a las 9:00 AM. Toque para confirmar que va a ir antes del vie a las 7:00 AM, o el trabajo se vuelve a ofrecer a otros Helprs.');
+    expect(es('"Rake leaves" starts Fri, Nov 6. Tap to confirm you\'ll be there by Thu 10:00 PM, or the job is reposted to other Helprs.'))
+      .toBe('"Rake leaves" empieza el vie 6 nov. Toque para confirmar que va a ir antes del jue a las 10:00 PM, o el trabajo se vuelve a ofrecer a otros Helprs.');
+    // JOB-613: Still on for tomorrow? to the poster; the no-name fallback reads su Helpr.
+    expect(es('"Rake leaves" starts Fri, Nov 6 at 9:00 AM. Tap to confirm it\'s still on so Lexi knows it\'s a go.'))
+      .toBe('"Rake leaves" empieza el vie 6 nov a las 9:00 AM. Toque para confirmar que sigue en pie y que Lexi sepa que va.');
+    expect(es('"Rake leaves" starts Fri, Nov 6. Tap to confirm it\'s still on so your Helpr knows it\'s a go.'))
+      .toBe('"Rake leaves" empieza el vie 6 nov. Toque para confirmar que sigue en pie y que su Helpr sepa que va.');
+    // JOB-613 + JOB-616: the poster's T-12h alert, with a start time and "any time".
+    expect(es('"Rake leaves" starts Fri, Nov 6 at 9:00 AM and Lexi hasn\'t confirmed yet. Message Lexi from the job. If Lexi doesn\'t confirm by Fri 7:00 AM, we\'ll repost your job so other Helprs can apply. No need to cancel.'))
+      .toBe('"Rake leaves" empieza el vie 6 nov a las 9:00 AM y Lexi todavía no ha confirmado. Escríbale a Lexi desde el trabajo. Si Lexi no confirma antes del vie a las 7:00 AM, volveremos a publicar su trabajo para que otros Helprs se postulen. No hace falta cancelar.');
+    expect(es('"Rake leaves" is tomorrow (any time) and your Helpr hasn\'t confirmed yet. Message your Helpr from the job. If your Helpr doesn\'t confirm by Thu 10:00 PM, we\'ll repost your job so other Helprs can apply. No need to cancel.'))
+      .toBe('"Rake leaves" es mañana (a cualquier hora) y su Helpr todavía no ha confirmado. Escríbale a su Helpr desde el trabajo. Si su Helpr no confirma antes del jue a las 10:00 PM, volveremos a publicar su trabajo para que otros Helprs se postulen. No hace falta cancelar.');
+    // JOB-612 (3) + JOB-614: nudge_confirm, to the Helpr and to the poster, named and "They".
+    expect(es('Sam asked you to confirm you\'ll be at "Rake leaves". Confirm by Fri 7:00 AM, or the job is reposted to other Helprs.'))
+      .toBe('Sam le pidió que confirme que va a ir a "Rake leaves". Confirme antes del vie a las 7:00 AM, o el trabajo se vuelve a ofrecer a otros Helprs.');
+    expect(es('They asked you to confirm you\'ll be at "Rake leaves". Confirm by Fri 7:00 AM, or the job is reposted to other Helprs.'))
+      .toBe('Le pidieron que confirme que va a ir a "Rake leaves". Confirme antes del vie a las 7:00 AM, o el trabajo se vuelve a ofrecer a otros Helprs.');
+    expect(es('Lexi asked you to confirm "Rake leaves" is still on. Next: tap Confirm so Lexi knows to come.'))
+      .toBe('Lexi le pidió que confirme que "Rake leaves" sigue en pie. Siguiente: toque Confirmar para que Lexi sepa que debe ir.');
+    expect(es('They asked you to confirm "Rake leaves" is still on. Next: tap Confirm so your Helpr knows to come.'))
+      .toBe('Le pidieron que confirme que "Rake leaves" sigue en pie. Siguiente: toque Confirmar para que su Helpr sepa que debe ir.');
+    // Q4-08 review: a job with no date has no deadline to name; the nudge says the rule in words.
+    expect(es('Sam asked you to confirm you\'ll be at "Rake leaves". If you don\'t confirm 2 hours before the start, it\'s reposted to other Helprs.'))
+      .toBe('Sam le pidió que confirme que va a ir a "Rake leaves". Si no confirma 2 horas antes de la hora de inicio, se vuelve a ofrecer a otros Helprs.');
+    expect(es('They asked you to confirm you\'ll be at "Rake leaves". If you don\'t confirm 2 hours before the start, it\'s reposted to other Helprs.'))
+      .toBe('Le pidieron que confirme que va a ir a "Rake leaves". Si no confirma 2 horas antes de la hora de inicio, se vuelve a ofrecer a otros Helprs.');
+    // JOB-612 (2)(5): the 3-hourly reminder and the repost, to the Helpr.
+    expect(es('Open "Rake leaves" and tap Confirm by Fri 7:00 AM, or the job is reposted to other Helprs.'))
+      .toBe('Abra "Rake leaves" y toque Confirmar antes del vie a las 7:00 AM, o el trabajo se vuelve a ofrecer a otros Helprs.');
+    expect(es("Job reposted")).toBe("Trabajo ofrecido de nuevo");
+    expect(es('You didn\'t confirm "Rake leaves" by Fri 7:00 AM, so it was reposted to other Helprs. Don\'t go. No strike.'))
+      .toBe('No confirmó "Rake leaves" antes del vie a las 7:00 AM, así que se volvió a ofrecer a otros Helprs. No vaya. Sin falta.');
+    // JOB-239: the poster's bell row at the repost, named and with the Your Helpr fallback.
+    expect(es("Your Helpr didn't confirm")).toBe("Su Helpr no confirmó");
+    expect(es('Lexi didn\'t confirm "Rake leaves", so we reposted it to other Helprs. Your payment stays held for whoever you hire next. If nobody is hired before the start, it comes back to you.'))
+      .toBe('Lexi no confirmó "Rake leaves", así que lo volvimos a ofrecer a otros Helprs. Su pago sigue retenido para la persona que contrate después. Si no contrata a nadie antes de la hora de inicio, se le devuelve.');
+    expect(es('Your Helpr didn\'t confirm "Rake leaves", so we reposted it to other Helprs. Your payment stays held for whoever you hire next. If nobody is hired before the start, it comes back to you.'))
+      .toBe('Su Helpr no confirmó "Rake leaves", así que lo volvimos a ofrecer a otros Helprs. Su pago sigue retenido para la persona que contrate después. Si no contrata a nadie antes de la hora de inicio, se le devuelve.');
+    // JOB-612 (4)(7): sweep_helpr_start_reminders.
+    expect(es('You have a job today at 9:00 AM: "Rake leaves". Confirm you\'ll be there by 7:00 AM, or the job is reposted to other Helprs.'))
+      .toBe('Tiene un trabajo hoy a las 9:00 AM: "Rake leaves". Confirme que va a ir antes de las 7:00 AM, o el trabajo se vuelve a ofrecer a otros Helprs.');
+    expect(es('You have a job today at 9:00 AM: "Rake leaves".')).toBe('Tiene un trabajo hoy a las 9:00 AM: "Rake leaves".');
+    expect(es("Time to head out")).toBe("Hora de salir");
+    expect(es('"Rake leaves" starts in about 45 minutes. Head out now and tap I\'m on my way.'))
+      .toBe('"Rake leaves" empieza en unos 45 minutos. Salga ahora y toque Voy en camino.');
   });
 
   it("an unknown notice, or one with extra words, stays as written", () => {

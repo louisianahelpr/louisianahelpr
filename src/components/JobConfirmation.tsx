@@ -14,8 +14,8 @@ import {
   DialogPrimaryAction,
 } from "@/components/ui/dialog";
 import { CheckCircle2, CalendarClock } from "lucide-react";
-import { CONFIRM_DEADLINE_HOURS_BEFORE_START, confirmDeadlineMs, confirmOpensMs, helprConfirmClosed, jobDayStart, jobStartTimeLabel, posterConfirmClosesMs } from "@/lib/jobDate";
-import { confirmScheduledFor, confirmUrgencyText } from "./jobConfirmationWords";
+import { confirmDeadlineMs, confirmOpensMs, helprConfirmClosed, jobDayStart, jobStartTimeLabel, posterConfirmClosesMs } from "@/lib/jobDate";
+import { confirmDeadlineSentence, confirmScheduledFor, confirmUrgencyText, helprWaitingLead } from "./jobConfirmationWords";
 import { slotLabel } from "@/components/tracker/jobProgressState";
 import { JOB_TIMEZONE } from "../../supabase/functions/_shared/cancellationFee";
 import { toast } from "sonner";
@@ -209,6 +209,9 @@ export function JobConfirmation({
     /* THE POSTER'S CARD NEVER SHOWS A DISABLED FUTURE STEP (owner, 2026-10-21: "the primary button must be
        the action that stage actually needs"). Before the window it says when it opens; the step's own
        primary ("Message Yusef") takes the slot. */
+    // JOB-615: a caller that hides the before-window note hides it for the poster too; the card's own clock row
+    // already says when confirming opens, so this line was the 3rd or 4th copy of the rule.
+    if (hideNotYetOpen) return null;
     if (variant === "inline" && isOwner) {
       return (
         <JobStepRowSlot slot="note">
@@ -221,14 +224,12 @@ export function JobConfirmation({
     }
     /* THE HELPR'S CARD NEVER SHOWS A GREYED CONFIRM EITHER (lead ruling 2026-10-21): the step's own primary
        ("Message Lexi") holds the slot; the tracker line says the moment it opens ("Confirm the day before.
-       Opens Wed 12:00 AM") and the card's clock counts down to it, so nothing is added here. */
-    if (hideNotYetOpen) return null;
+       Opens Wed 12:00 AM") and the card's clock counts down to it, so nothing is added here. (The return is above.) */
     // The shared helper, not midnight minus 24h: that is 23:00 or 01:00 on the two DST days. F270 (owner 11-11):
     // the day and time in words ("Confirm opens Thu at 12:00 AM."), never a running "1d 10h" clock.
     const opensWords = confirmOpensWords(opensMs, now);
     // The window AND the deadline, quoted together: a confirm is owed until 2 hours
-    // before the start, then the job is reposted (owner, 2026-10-08).
-    const confirmBy = new Date(deadlineMs);
+    // before the start, then the job is reposted (owner, 2026-10-08). confirmDeadlineSentence reads confirmDeadlineMs.
     /* A STRIP, not a card: the date is already on the card twice; what was
        missing is one clock and one sentence. */
     return (
@@ -247,19 +248,12 @@ export function JobConfirmation({
               {opensWords}
             </p>
             <p className="text-ds-10 mt-0.5">
-              The day before, we ask you both to confirm you're still on — that's
-              what unlocks the rest of the tracker.
+              The day before, we ask you both to confirm you're still on.
             </p>
             {!isOwner && (
-              <p className="text-ds-10 mt-0.5 font-semibold tabular-nums">
-                Confirm by{" "}
-                {confirmBy.toLocaleString("en-US", {
-                  timeZone: JOB_TIMEZONE,
-                  weekday: "short",
-                  hour: "numeric",
-                  minute: "2-digit",
-                })}
-                {" "}({CONFIRM_DEADLINE_HOURS_BEFORE_START} hours before it starts), or it's reposted to other Helprs.
+              <p className="text-ds-10 mt-0.5 font-semibold tabular-nums" data-confirm-by-line="">
+                {/* JOB-616: no start time means due the night before, never "2 hours before it starts". */}
+                {confirmDeadlineSentence(dateNeeded, startTime)}
               </p>
             )}
           </div>
@@ -432,13 +426,9 @@ export function JobConfirmation({
       className="text-ds-10 font-sans font-semibold tabular-nums mb-1.5"
       style={{ color: "hsl(var(--ink-deep))" }}
     >
+      {/* JOB-245: minutes under an hour ("6m left"), never a rounded-up "1h left". */}
       {deadlineMs > now.getTime()
-        ? `Confirm by ${new Date(deadlineMs).toLocaleString("en-US", {
-            timeZone: JOB_TIMEZONE,
-            weekday: "short",
-            hour: "numeric",
-            minute: "2-digit",
-          })} (${Math.max(1, Math.round((deadlineMs - now.getTime()) / 60_000 / 60))}h left) or it's reposted to other Helprs.`
+        ? confirmDeadlineSentence(dateNeeded, startTime, now.getTime())
         : "Confirmation is past due — this job is being reposted to other Helprs."}
     </p>
   );
@@ -487,7 +477,7 @@ export function JobConfirmation({
   ) : null;
   const nudgeLine = showConfirmation && otherUnconfirmed && jobStatus === "accepted" ? (
     // The poster's one status line carries the Nudge (owner, 2026-10-21): "Waiting on Yusef to confirm, by Sat 7 AM · Nudge".
-    <NudgeConfirmLink jobId={jobId} otherLabel={isOwner ? otherFirstName || "Your Helpr" : "The person who posted it"} lead={isOwner && myConfirmed ? waitingWords : undefined} />
+    <NudgeConfirmLink jobId={jobId} otherLabel={isOwner ? otherFirstName || "Your Helpr" : "The person who posted it"} lead={isOwner && myConfirmed ? waitingWords : isHelper && myConfirmed ? helprWaitingLead(otherFirstName) : undefined} />
   ) : null;
   // The poster has answered: say what happens next, never a greyed future button (owner, 2026-10-21).
   // While the Helpr still owes theirs, the Nudge line above IS the status line ("Waiting on Yusef … · Nudge").

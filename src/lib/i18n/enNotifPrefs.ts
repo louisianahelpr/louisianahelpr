@@ -143,7 +143,7 @@ export const enNotifPrefs = {
   "np.jr.l.dayof_confirm": "Still on for tomorrow?",
   "np.jr.d.dayof_confirm": "The day before, so you can confirm you'll be there.",
   "np.jr.l.confirm_be_there": "Confirm you'll be there",
-  "np.jr.d.confirm_be_there": "Until you confirm. An unconfirmed job is reposted 2 hours before.",
+  "np.jr.d.confirm_be_there": "Every 3 hours from the day before until you confirm. If you still haven't confirmed two hours before the start, the job is reposted to other Helprs.",
   "np.jr.l.job_reposted": "Job reposted",
   "np.jr.d.job_reposted": "When a job you didn't confirm goes to other Helprs.",
   "np.jr.l.job_cancelled": "Job cancelled, don't go",

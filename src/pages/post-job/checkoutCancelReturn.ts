@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { report } from "@/lib/errorLogger";
+import { functionInvokeError } from "@/lib/supabaseResult";
 
 /** JOB-049: Stripe's page sends a poster who backs out to /post-job?checkout=cancelled&left_job=<job> (create-payment). */
 export function readCheckoutCancelReturn(params: URLSearchParams): { jobId: string | null } | null {
@@ -15,7 +16,7 @@ export function readCheckoutCancelReturn(params: URLSearchParams): { jobId: stri
 export async function expireCancelledCheckout(jobId: string): Promise<"expired" | "paid" | "unknown"> {
   try {
     const { data, error } = await supabase.functions.invoke("create-payment", { body: { action: "expire_checkout", jobId } });
-    if (error) throw error;
+    if (error) throw await functionInvokeError(error);
     const answer = (data ?? {}) as { paid?: unknown; expired?: unknown };
     if (answer.paid === true) return "paid";
     if (answer.expired === true) return "expired";

@@ -55,8 +55,8 @@ export interface SavedSearch {
 }
 
 /** DEC-009: Browse's "How you get it" ways besides porch (browseFilters OTHER_WAYS; the saved_searches CHECK). */
-export const SAVED_WAYS = ["meetup", "seller_delivery", "delivery"] as const;
-export type SavedWay = (typeof SAVED_WAYS)[number];
+const SAVED_WAYS = ["meetup", "seller_delivery", "delivery"] as const;
+type SavedWay = (typeof SAVED_WAYS)[number];
 
 /** BUY-13: the Declutter filters beyond words, category, price and distance. All off = none. */
 export interface DeclutterExtras {

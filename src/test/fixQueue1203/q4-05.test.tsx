@@ -5,7 +5,7 @@
  * @mutate src/pages/info/Support.tsx | ? wl("fd.sup.replyInApp", REPLY_LINE_MEMBER_EN) | ? wl("fd.sup.replyByEmail", REPLY_LINE_EN)
  * @mutate src/pages/info/Support.tsx | : wl("fd.sup.sentBodyGuest", `We’ll reply to ${draft.email.trim()}. Wrong address? Tap Send another.`, { email: draft.email.trim() })} | : wl("fd.sup.sentBodyGuest", "We'll reply by email.")}
  * @mutate src/pages/info/Support.tsx | && !skipsAiCheck(draft.topic, initialSubject)) { | ) {
- * @mutate src/pages/info/SupportAi.tsx |     return await Promise.race([askSupportAi(subject, message), late]); |     return await askSupportAi(subject, message);
+ * @mutate src/pages/info/SupportAi.tsx |   return raceVisibleDeadline(askSupportAi(subject, message), ms, "support AI answer late").catch(() => null); |   return askSupportAi(subject, message);
  * @mutate src/pages/info/Support.tsx | {wl("fd.sup.orEmail", "Or email us at")} | {""}
  * @mutate src/pages/info/HelpCenter.tsx |       headerWrapperClassName={NARROW_HEADER_COLUMN}\n |
  * @mutate src/pages/info/Legal.tsx |           reserveBottomNav={!!user} |           reserveBottomNav={false}
@@ -158,7 +158,7 @@ describe("Q4-05: Support", () => {
     expect(await askSupportAiWithin("Payout", "When do I get paid?", 30)).toBeNull();
     expect(Date.now() - started).toBeLessThan(2000);
     expect(names()).toEqual(["support-ai-answer"]);
-    expect(code("src/pages/info/SupportAi.tsx")).toContain("export const SUPPORT_AI_WAIT_MS = 6000;");
+    expect(code("src/pages/info/SupportAi.tsx")).toContain("const SUPPORT_AI_WAIT_MS = 6000;");
   });
 
   it("V-646: the contact page links to quick answers and names the support inbox", () => {

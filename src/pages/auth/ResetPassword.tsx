@@ -306,7 +306,7 @@ const ResetPassword = () => {
         ) : (
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
             {/* FTU-0029 (3): password managers tie the new password to this account. */}
-            <input type="email" name="username" autoComplete="username" value={sessionEmail} readOnly hidden data-reset-username="" />
+            <Input type="email" name="username" autoComplete="username" value={sessionEmail} readOnly hidden className="hidden" data-reset-username="" />
             {/* noValidate (app audit A3-L3, 2026-10-29): the browser's own
                 "Please fill out this field" bubble answered an empty or short
                 password before handleSubmit ran, so this screen never showed

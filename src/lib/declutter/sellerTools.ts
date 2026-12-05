@@ -182,7 +182,7 @@ export async function endShopSale(): Promise<string> {
  */
 export const BULK_PERCENTS = [10, 15, 20, 25] as const;
 
-export async function bulkDiscount(itemIds: string[], percent: number): Promise<number> {
+async function bulkDiscount(itemIds: string[], percent: number): Promise<number> {
   const res = await supabase.rpc("declutter_bulk_discount", { p_item_ids: itemIds, p_percent_off: percent });
   if (res.error) throw Object.assign(new Error(res.error.message), { userMessage: rpcErrorMessage("declutter_bulk_discount", res.error) ?? declutterErrorMessage(res.error) });
   return res.data as number;

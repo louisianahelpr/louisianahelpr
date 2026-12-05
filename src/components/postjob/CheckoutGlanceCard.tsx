@@ -1,4 +1,5 @@
 import { MapPin, Calendar, BookOpen } from "lucide-react";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { jobStartTimeLabel } from "@/lib/jobDate";
 import { formatJobDate } from "@/lib/dateUtils";
 import { jobDayLabel } from "@/lib/jobDateWindow";
@@ -35,15 +36,14 @@ export function CheckoutGlanceCard({
   // FTU-0296: a row's label is a link to its form screen when Review can jump there; a plain label otherwise.
   const rowLabel = (screen: PostJobScreen, label: string, className: string, icon?: ReactNode) =>
     onEdit ? (
-      <button
-        type="button"
+      <InlineTextButton
         data-glance-edit={screen}
         aria-label={tr("postJob.f.editRow", { row: label })}
         onClick={() => onEdit(screen)}
         className={`${className} -my-3 inline-flex min-h-11 items-center gap-1 text-left font-semibold text-[hsl(var(--bark))] link-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm`}
       >
         {icon}{label}
-      </button>
+      </InlineTextButton>
     ) : (
       <span className={`${className} text-muted-foreground flex items-center gap-1`}>{icon}{label}</span>
     );

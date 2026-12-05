@@ -393,6 +393,8 @@ export const FORMS: FormSpec[] = [
   { name: "legal-search", url: "/legal", as: null, prepare: openSearch, covers: ["src/pages/info/Legal.tsx"] },
   // F034 (owner UI audit, 11-09): the Help center's permanent "Search help" field.
   { name: "help-search", url: "/help", as: null, covers: ["src/pages/info/HelpCenter.tsx"] },
+  // FTU-1617 (fix queue 12-03 Q4-05): the 404 page carries the landing's search box; any unknown path draws it.
+  { name: "not-found-search", url: "/no-such-page-messy-input", as: null, covers: ["src/pages/info/NotFound.tsx"] },
   {
     // SIGNED IN, not signed out. /reset-password renders its two password
     // fields on three conditions (ResetPassword.tsx): a `#type=recovery` hash,
@@ -651,6 +653,18 @@ export const FORMS: FormSpec[] = [
       await page.getByRole("textbox", { name: /write a public response/i }).waitFor({ timeout: 10_000 });
     },
     covers: ["src/pages/user/ReviewsSection.tsx"],
+  },
+  {
+    // Board 179 "Reviews about you" (Profile -> Reviews): a job review's Reply / Edit reply opens the public reply
+    // box (reviewsAboutYou.tsx JobReviewReply, respond_to_review). The helper holds job reviews on prod (above).
+    name: "profile-review-reply", url: "/profile?tab=reviews", as: "helper",
+    prepare: async (page) => {
+      const reply = page.getByRole("button", { name: /^(reply|edit reply)$/i }).filter({ visible: true }).first();
+      await reply.waitFor({ timeout: 20_000 });
+      await reply.click();
+      await page.getByRole("textbox", { name: /write a public reply/i }).waitFor({ timeout: 10_000 });
+    },
+    covers: ["src/components/profile/reviewsTab/reviewsAboutYou.tsx"],
   },
   {
     name: "saved-helper-note", url: "/profile?tab=saved_helpers", as: "poster",

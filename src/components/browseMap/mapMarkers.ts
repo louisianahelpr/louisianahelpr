@@ -99,7 +99,7 @@ export function clusterCannotSplit(coords: readonly { latitude: number; longitud
 }
 
 /** A cluster bubble's diameter for its count. */
-export function clusterSize(count: number): number {
+function clusterSize(count: number): number {
   return count >= 10 ? 44 : count >= 5 ? 40 : 36;
 }
 

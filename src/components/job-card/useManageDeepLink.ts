@@ -62,7 +62,7 @@ export function useReviewApplicantsDeepLink(
 }
 
 /** The URL param that holds the open Applicants panel's job id (FTU-1710). */
-export const APPLICANTS_PANEL_PARAM = "panel";
+const APPLICANTS_PANEL_PARAM = "panel";
 
 /**
  * FTU-1710 (audit 12-03): going back from an applicant's profile closed the Applicants panel, so comparing applicants

@@ -22,6 +22,9 @@ CREATE TABLE IF NOT EXISTS public.declutter_free_no_times_notes (
 ALTER TABLE public.declutter_free_no_times_notes ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.declutter_free_no_times_notes FROM PUBLIC, anon, authenticated;
 GRANT ALL ON public.declutter_free_no_times_notes TO service_role;
+-- Q807: the new table refuses a write from a session whose email is not confirmed (writes come only through
+-- declutter_free_no_times_seen).
+SELECT public.attach_unconfirmed_email_gate();
 
 CREATE OR REPLACE FUNCTION public.declutter_free_no_times_seen(p_item_id uuid)
 RETURNS void

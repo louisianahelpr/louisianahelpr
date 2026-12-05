@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { useSectionTabs } from "@/components/mobileNav/useSectionTabs";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { useStartPicks, type StartPick } from "./startPicks";
@@ -137,8 +138,7 @@ function CoachMarks({ steps, onDone, paused }: { steps: { target: Target; text: 
       {/* FTU-0127: a tap on the lit tab ends the tour and opens that tab, the coach-mark habit (the overlay used to
           swallow it). Pointer only: keyboard and screen reader users have Next and Skip. */}
       {rect && (
-        <button
-          type="button"
+        <InlineTextButton
           aria-hidden
           tabIndex={-1}
           data-coach-hit=""

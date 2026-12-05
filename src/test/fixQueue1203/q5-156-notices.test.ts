@@ -7,9 +7,10 @@
  * FTU-1668: those notices say "our team" and "Louisiana Helpr", never "an admin" / "administrator" / "from Admin".
  */
 import { describe, it, expect } from "vitest";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { blankComments } from "../helpers/blankNonCode";
+import { readdirSync } from "../helpers/trackedFiles";
 import {
   ACCOUNT_REOPENED_LINK,
   ACCOUNT_REOPENED_TAIL,

@@ -235,7 +235,7 @@ export const enPublic = {
   "ln.d.buy": "Log in to buy this item or make an offer.",
   "ln.d.buyOnly": "Log in to buy this item.",
   "ln.d.ask": "Log in to ask for this item.",
-  "pub.town.free": "Posting is free and you set the price. Any service fee is shown before you pay.",
+  "pub.town.free": "Posting is free and you set the price. You see the full total before you pay.",
   "pub.town.trust": "Payments go through Stripe, our payment company, and the Helpr is paid only after you approve the work. A real person answers if something goes wrong.",
   "pub.town.safetyLink": "How we keep it safe",
   "pub.sms.exampleTag": "Example",

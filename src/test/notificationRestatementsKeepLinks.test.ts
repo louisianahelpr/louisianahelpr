@@ -59,6 +59,10 @@ const INTENDED_LINK_CHANGES = new Set([
   // JOB-011 (fix queue 12-03 Q4-35): the daily "New jobs in <parish>" list said "Tap to browse" but linked '/home', the
   // Home dashboard (feedLinkTarget forwards only feed params). It links '/jobs?tab=browse' now.
   "20261204004751_job_alerts_take_home_and_map_description.sql::sweep_daily_job_digest",
+  // FTU-1649 (fix queue 12-03 Q5-156): an expired auto-ban writes the one shared "Your account is open again" notice
+  // (supabase/functions/_shared/accountReopenedNotice.ts), whose link is '/home' (ACCOUNT_REOPENED_LINK: the member can
+  // post, apply and message again), not '/profile'. Proof: src/test/pglite/accountReopenedNotice.pglite.mjs.
+  "20261204003000_account_reopened_one_notice.sql::sweep_expired_auto_bans",
   // JOB-054 (audit 12-03): the Helpr holding a funded direct offer gets the same edit notice the applicants get, a
   // second INSERT with the same '/jobs/<id>' link.
   "20261203200000_passed_notice_and_offered_helpr_hears_edits.sql::jobs_open_edit_tells_applicants",

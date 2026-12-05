@@ -325,14 +325,13 @@ export const NOINDEX_PAGE_META = {
     robots: NOINDEX_ROBOTS,
   },
   "/sponsor": {
-    // FTU-1111 (audit 12-3): "sponsor", as /25days says, and not "Join the giveaways" (which reads like entering).
-    title: "Become a sponsor of the 25 Days of Louisiana Giveaways — Helpr",
+    title: "Become a partner in the 25 Days of Louisiana Giveaways — Helpr",
     description:
-      "Become a sponsor this December and get your brand in front of Louisiana families shopping for the holidays. No fees, no contracts.",
+      "Join the giveaways this December and get your brand in front of Louisiana families shopping for the holidays. No fees, no contracts.",
     canonical: `${SITE_ORIGIN}/sponsor`,
     ogTitle: "You're invited: 25 Days of Louisiana Giveaways",
     ogDescription:
-      "Become a sponsor this December and get your brand in front of Louisiana families shopping for the holidays. No fees, no contracts.",
+      "Join the giveaways this December and get your brand in front of Louisiana families shopping for the holidays. No fees, no contracts.",
     robots: NOINDEX_ROBOTS,
   },
   // FTU-0903: Homes is closed behind the hidden 'rentals' switch; a signed-out visitor on an old or shared /rentals link

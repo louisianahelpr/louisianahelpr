@@ -29,7 +29,7 @@
  * @mutate src/App.tsx |       <Route path="/25days" element= |       <Route path="/25days/rules" element={<Navigate to="/25days" replace />} />\n      <Route path="/25days" element=
  * @mutate vercel.json |       "source": "/25days/rules",\n      "destination": "/25days", |       "source": "/25days/rulesx",\n      "destination": "/25days",
  * @mutate src/lib/publicPageMeta.mjs | Louisiana neighbors. How to enter is on our Facebook post." | Louisiana neighbors. One entry covers all 25 days."
- * @mutate src/content/sponsorPage.ts |     subhead: "Every day from December 1 to 25, Louisiana businesses and brands are giving away gifts to Louisiana neighbors.", |     subhead: "Every day from December 1 to 25, Louisiana businesses and brands are giving away gifts. Each person can win once.",
+ * @mutate src/content/sponsorPage.ts |     subhead: "Every day from December 1 to 25, Louisiana businesses are giving away gifts to Louisiana neighbors.", |     subhead: "Every day from December 1 to 25, Louisiana businesses are giving away gifts. Each person can win once.",
  * @mutate src/lib/seoBodies.mjs | It is free to enter. How to enter is on the Louisiana Helpr Facebook post. | It is free to enter, and one entry covers all 25 days. How to enter and the official rules are on the Louisiana Helpr Facebook post.
  * @mutate src/lib/seoBodies.mjs | Facebook post. This giveaway isn't sponsored or run by Facebook.", | Facebook post.",
  * @mutate src/content/sponsorPage.ts | shipping address within 24 hours of picking the winner. Please ship | shipping address within 24 hours of the drawing. Please ship

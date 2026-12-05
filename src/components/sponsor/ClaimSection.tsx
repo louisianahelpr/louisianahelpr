@@ -274,8 +274,7 @@ export function ClaimSection({
     <section className="lh25-section lh25-claim" id={CLAIM_ID} aria-labelledby="lh25-claim">
       <div className="lh25-section-title">
         <h2 id="lh25-claim">{over ? C.claim.nextYear.title : C.claim.title}</h2>
-        {/* V-594 (audit 12-3): the same gap above the divider as every other section title. */}
-        <StarRule className="lh25-title-rule" />
+        <StarRule />
       </div>
       <p className="lh25-lede lh25-center">{over ? C.claim.nextYear.intro : C.claim.intro}</p>
       {over ? null : (

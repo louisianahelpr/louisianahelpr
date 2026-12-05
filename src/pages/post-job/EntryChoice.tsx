@@ -436,6 +436,10 @@ export function EntryChoice({ form }: EntryChoiceProps) {
     // jobs follow as the same card (counted by the skeleton above, so the column lands once).
     <div className={ENTRY_COLUMN}>
       {startHeader}
+      {/* FTU-0141: back from a verified sign-up in a browser that doesn't have the guest's post. */}
+      {form.resumeMissing && (
+        <p className="font-sans text-ds-13 text-foreground" role="status" data-testid="post-resume-not-here">{t("postJob.resumeNotHere")}</p>
+      )}
       {/* Q2003 (owner 2026-11-03): one notice at a time. At the 5-open-job cap the gift hint waits (nothing can be
           posted, so "ready to spend on your next job" is not true yet); it comes back once a job closes. */}
       {showGiftBanner && !atOpenJobLimit && giftCards.userId && (
@@ -465,7 +469,10 @@ export function EntryChoice({ form }: EntryChoiceProps) {
           "draft",
           <FileText className="h-5 w-5" />,
           t("postJob.draftTitle"),
-          draftCheckout === "open"
+          // JOB-049: back from Stripe's page without paying, the page is closed (expire_checkout): say so plainly.
+          form.checkoutCancelled
+            ? t("postJob.draftLeftCheckout")
+            : draftCheckout === "open"
             ? "You started paying for this one. If you finished, it will show in Posts shortly, so check there before paying again."
             // Audit 11-21 (P25): a guest cannot add a video, so their draft line asks only for the photos again.
             : draftCardLine(form.draft, t(form.isGuest ? "postJob.draftBodyGuest" : "postJob.draftBody")),

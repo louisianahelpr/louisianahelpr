@@ -36,7 +36,6 @@ import { quickTagsFor } from "@/components/reviewPanel/types";
 import { insertReviewWithTags } from "@/lib/reviewTags";
 import { trackReviewLeft } from "@/lib/reviewLeftEvent";
 import { JobDoneSummary } from "@/components/jobDone/JobDoneSummary";
-import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { usePosterTipState } from "@/hooks/usePosterTipState";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobWorking";
@@ -56,6 +55,8 @@ export function moreJobsHeading(category: Database["public"]["Enums"]["job_categ
   const es = wordInLang(`jc.${category}`, label);
   return wordInLang("jdn.moreCatJobs", `More ${word} jobs`, { category: es === es.toUpperCase() ? es : es.toLowerCase() });
 }
+import { tipRecentAskLine } from "@/lib/tipRecentAsk";
+import "@/lib/i18n/enJobPoster";
 
 // NpsPrompt is mounted as the final step in the post-completion sequence —
 // after review/tip/share. It self-gates on eligibility (2nd qualifying job
@@ -140,6 +141,8 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
   const [saving, setSaving] = useState(false);
   const [, setAlreadyReviewed] = useState(false);
   const [customTip, setCustomTip] = useState<number | undefined>(undefined);
+  // JOB-366 (fix queue 12-03 Q1-14 review): a tip for this Helpr went through minutes ago; ask before a second one.
+  const [tipRecentAsk, setTipRecentAsk] = useState(false);
   // Board 180: the tip step's base price and the job title under the question.
   const tipJob = useTipJob(jobId);
   const tipValid = customTip !== undefined && Math.round(customTip * 100) >= TIP_MIN_CENTS && Math.round(customTip * 100) <= TIP_MAX_CENTS; // whole cents, as sent
@@ -289,7 +292,7 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
   const checkoutPage = useCheckoutPage();
   const tipAttemptIdRef = useRef<string>(crypto.randomUUID());
 
-  const sendTip = async (rawAmount: number) => {
+  const sendTip = async (rawAmount: number, confirmAnother = false) => {
     if (savingRef.current) return;
     savingRef.current = true;
     setSaving(true);
@@ -315,13 +318,15 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
     const askEmbedded = asksForEmbeddedCheckout(embeddedOn) ? { embedded: true } : {};
     try {
       const { data, error } = await supabase.functions.invoke("create-payment", {
-        body: { action: "tip", jobId, amount, tipAttemptId: tipAttemptIdRef.current, native: isNativePlatform, ...askEmbedded },
+        body: { action: "tip", jobId, amount, tipAttemptId: tipAttemptIdRef.current, native: isNativePlatform, ...askEmbedded, ...(confirmAnother ? { confirmAnother: true } : {}) },
       });
       // A non-2xx leaves `error` a FunctionsHttpError whose .message is
       // "Edge Function returned a non-2xx status code"; the function's own
       // sentence (a 409 guard, a 429) is in the body. See functionErrorMessage.
       if (error) throw new Error(await functionErrorMessage(error, "Couldn't send that tip — please try again"));
       if (data?.error) throw new Error(data.error);
+      // JOB-366: a tip for this Helpr went through minutes ago and nothing was charged now. Ask, never "went through".
+      if (data?.recent === true && !confirmAnother) { setTipRecentAsk(true); return; }
       // Phase W: a page of this same tip was paid while it was opened again elsewhere. Good news, not an error.
       if (data?.paid === true) { toast("Your tip went through."); setStep(afterTipStep); return; }
       const page = data && typeof data === "object" ? checkoutPageFrom(data as Record<string, unknown>) : null;
@@ -394,11 +399,14 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
             </p>
             <TipPicker jobPriceDollars={tipJob?.shareDollars ?? null} valueDollars={customTip} onChange={setCustomTip} />
             {tipValid && <TipCostBreakdown tipDollars={customTip!} receiverName={revieweeName} />}
+            {tipRecentAsk && (
+              <p role="status" className="font-sans text-ds-13 text-foreground" data-testid="tip-recent-ask">{tipRecentAskLine(revieweeName)}</p>
+            )}
           </div>
           <DialogFooter>
             <DialogSecondaryAction onClick={() => setStep(afterTipStep)}>No tip</DialogSecondaryAction>
-            <DialogPrimaryAction onClick={() => sendTip(customTip ?? 0)} disabled={saving || !tipValid}>
-              {saving ? "Opening checkout…" : tipPayLabel(customTip)}
+            <DialogPrimaryAction onClick={() => sendTip(customTip ?? 0, tipRecentAsk)} disabled={saving || !tipValid}>
+              {saving ? "Opening checkout…" : tipRecentAsk ? t("jp.tipSendAnother") : tipPayLabel(customTip)}
             </DialogPrimaryAction>
           </DialogFooter>
         </DialogContent>

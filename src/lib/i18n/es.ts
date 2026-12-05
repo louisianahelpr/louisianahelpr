@@ -878,4 +878,8 @@ export const es: Record<MsgKey, string> = {
   "postJob.f.urgentYes": "Sí",
   "postJob.f.editRow": "Cambiar {row}",
   "signup.helperSubtitle": "Regístrese para encontrar trabajo pagado cerca de usted.",
+  // Fix queue 12-03 Q1-14 (JOB-049, FTU-0141).
+  "postJob.leftCheckout": "Salió de la página de pago. No se le cobró nada y su trabajo todavía no está publicado.",
+  "postJob.draftLeftCheckout": "Salió del pago antes de pagar. No se le cobró nada.",
+  "postJob.resumeNotHere": "No encontramos su publicación guardada en este navegador. Está guardada donde la empezó (por ejemplo, dentro de Facebook). Ábrala allí o empiece de nuevo aquí.",
 };

@@ -19,6 +19,7 @@ import { NEVER_PAID_STATUSES } from "@/lib/neverPaidStatuses";
 import { recordBookingSourceFor } from "@/lib/bookMe";
 import { readMatchmakerLink } from "@/lib/matchmakerLink";
 import { loadModule, untilReload } from "@/lib/loadModule";
+import { rebookExtras, type DraftExtras, type PostTaxKind, type RebookRow } from "./draftExtras";
 
 // Loaded alone, then called: work chained straight onto import() runs inside Vite's preload wrapper, where a
 // failure reads as a broken chunk (dynamicImportThenDoesNoWork).
@@ -60,7 +61,7 @@ export interface UseJobFormEffectsParams {
     includeMaterials: boolean;
     materialsNote: string;
     offerToHelperId: string | null;
-  }) => void;
+  } & DraftExtras) => void;
   // Setters
   setOnboardingFeeCents: (v: number) => void;
   setOpenJobCount: (v: number | null) => void;
@@ -85,6 +86,18 @@ export interface UseJobFormEffectsParams {
   setParish: (v: string | null) => void;
   setOfferToHelperId: (v: string | null) => void;
   setOfferToHelperName: (v: string) => void;
+  /** JOB-046: a repost copies these too (optional: not every caller has them). */
+  setTaxKind?: (v: PostTaxKind | null) => void;
+  setCredentialTier?: (v: number) => void;
+  /** The poster's own photo-proof choice: marks it touched, so the category default does not move it back. */
+  setRequirePhotoProof?: (v: boolean) => void;
+  setIsGroupJob?: (v: boolean) => void;
+  setHelpersNeeded?: (v: string) => void;
+  setIsUrgent?: (v: boolean) => void;
+  setUrgentFee?: (v: string) => void;
+  setRecurrenceDays?: (v: number[]) => void;
+  setRecurrenceWeeks?: (v: number) => void;
+  setSeriesSplitOk?: (v: boolean) => void;
   /** Rentals S1: leave a `?maintenance=` request that cannot be posted from
    *  (already booked / paying -> its job; not approved or unreadable -> a plain
    *  Post a Job), so the submit never links or pays twice (lh-money-escrow #3). */
@@ -115,6 +128,15 @@ export interface UseJobFormEffectsParams {
   includeMaterials: boolean;
   materialsNote: string;
   offerToHelperId: string | null;
+  /** JOB-047: saved with the draft so a refresh, another device or a guest's sign-up keeps them. */
+  taxKind?: string | null;
+  selectedPetIds?: string[];
+  requirePhotoProof?: boolean;
+  photoProofTouched?: boolean;
+  recurrenceDays?: number[];
+  recurrenceWeeks?: number;
+  seriesSplitOk?: boolean;
+  offerResponseHours?: number;
 }
 
 export function useJobFormEffects(params: UseJobFormEffectsParams) {
@@ -144,6 +166,16 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
     setParish,
     setOfferToHelperId,
     setOfferToHelperName,
+    setTaxKind,
+    setCredentialTier,
+    setRequirePhotoProof,
+    setIsGroupJob,
+    setHelpersNeeded,
+    setIsUrgent,
+    setUrgentFee,
+    setRecurrenceDays,
+    setRecurrenceWeeks,
+    setSeriesSplitOk,
     onMaintenanceUnusable,
     title,
     description,
@@ -170,6 +202,14 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
     includeMaterials,
     materialsNote,
     offerToHelperId,
+    taxKind,
+    selectedPetIds,
+    requirePhotoProof,
+    photoProofTouched,
+    recurrenceDays,
+    recurrenceWeeks,
+    seriesSplitOk,
+    offerResponseHours,
   } = params;
 
   useEffect(() => {
@@ -260,7 +300,8 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
       // (20260915045110), and a rebook never copies an offer anyway.
       // Q1461: + the materials note, through readJobsAheadOfDb (42703 on a
       // database behind this build: asked again without it).
-      void readJobsAheadOfDb(`${JOB_READABLE_COLUMNS}, materials_note`, (columns) =>
+      // JOB-046: + tax_kind (ahead of the database too), so a taxed repost keeps its answer.
+      void readJobsAheadOfDb(`${JOB_READABLE_COLUMNS}, materials_note, tax_kind`, (columns) =>
         supabase.from("jobs").select(columns).eq("id", rebookId).single(),
       ).then(({ data: raw, error }) => {
         if (error || !raw) {
@@ -308,6 +349,19 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
         );
         setIsRecurring(data.is_recurring || false);
         setRecurrenceInterval(data.recurrence_interval || "weekly");
+        // JOB-046: "Licensed only", the taxed-work answer, photo proof, the crew, urgent and the repeat days. Set
+        // after setIsRecurring, whose own seeding reads a date the repost does not copy.
+        const extra = rebookExtras(data as unknown as RebookRow);
+        setTaxKind?.(extra.taxKind);
+        setCredentialTier?.(extra.credentialTier);
+        if (extra.requirePhotoProof !== null) setRequirePhotoProof?.(extra.requirePhotoProof);
+        setIsGroupJob?.(extra.isGroupJob);
+        if (extra.helpersNeeded) setHelpersNeeded?.(extra.helpersNeeded);
+        setIsUrgent?.(extra.isUrgent);
+        if (extra.urgentFee) setUrgentFee?.(extra.urgentFee);
+        if (data.is_recurring && extra.recurrenceDays) setRecurrenceDays?.(extra.recurrenceDays);
+        if (data.is_recurring && extra.recurrenceWeeks !== undefined) setRecurrenceWeeks?.(extra.recurrenceWeeks);
+        setSeriesSplitOk?.(extra.seriesSplitOk);
       });
       return;
     }
@@ -568,9 +622,10 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
   const autoSave = useCallback(() => {
     const location = composeLocationString({ streetAddress, city, addrState, zipCode });
     if (title || description || streetAddress || budget) {
-      saveDraft({ title, description, category, location, dateNeeded, startTime, estimatedHours, budget, specialRequirements, isRecurring, recurrenceInterval, recurrenceEndDate, isFlexibleSchedule, dateWindowEnd, isUrgent, urgentFee, isGroupJob, helpersNeeded, credentialTier, includeMaterials, materialsNote, offerToHelperId });
+      // JOB-047: + the tax answer, pets, photo proof, repeat days, split-OK and the offer window.
+      saveDraft({ title, description, category, location, dateNeeded, startTime, estimatedHours, budget, specialRequirements, isRecurring, recurrenceInterval, recurrenceEndDate, isFlexibleSchedule, dateWindowEnd, isUrgent, urgentFee, isGroupJob, helpersNeeded, credentialTier, includeMaterials, materialsNote, offerToHelperId, taxKind, selectedPetIds, requirePhotoProof, photoProofTouched, recurrenceDays, recurrenceWeeks, seriesSplitOk, offerResponseHours });
     }
-  }, [title, description, category, streetAddress, city, addrState, zipCode, dateNeeded, startTime, estimatedHours, budget, specialRequirements, isRecurring, recurrenceInterval, recurrenceEndDate, isFlexibleSchedule, dateWindowEnd, isUrgent, urgentFee, isGroupJob, helpersNeeded, credentialTier, includeMaterials, materialsNote, offerToHelperId, saveDraft]);
+  }, [title, description, category, streetAddress, city, addrState, zipCode, dateNeeded, startTime, estimatedHours, budget, specialRequirements, isRecurring, recurrenceInterval, recurrenceEndDate, isFlexibleSchedule, dateWindowEnd, isUrgent, urgentFee, isGroupJob, helpersNeeded, credentialTier, includeMaterials, materialsNote, offerToHelperId, taxKind, selectedPetIds, requirePhotoProof, photoProofTouched, recurrenceDays, recurrenceWeeks, seriesSplitOk, offerResponseHours, saveDraft]);
 
   useEffect(() => {
     const timer = setTimeout(autoSave, 2000);

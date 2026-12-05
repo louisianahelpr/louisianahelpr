@@ -12,7 +12,7 @@
  *   4. A replayed key's saved body ("open") is checked against the LIVE status: closed -> a new page keyed on it,
  *      paid -> { paid: true } and no ledger row; the ledger row names the page actually handed out.
  *
- * @mutate supabase/functions/create-payment/index.ts |         }, buildRedirectUrl(`/posts?tip=success`, false)), |         }, buildRedirectUrl(`/posts?tip=success`, true)),
+ * @mutate supabase/functions/create-payment/index.ts |         }, buildRedirectUrl(`/posts?tipped=${jobId}&tip_to=${helperId}`, false)), |         }, buildRedirectUrl(`/posts?tipped=${jobId}&tip_to=${helperId}`, true)),
  * @mutate supabase/functions/create-payment/index.ts | -${tipAttemptId}${surfaceKeySuffix(surface)}${keyExtra} | -${tipAttemptId}${keyExtra}
  * @mutate supabase/functions/create-payment/index.ts |       if (closedTipPages === "paid") return | if (closedTipPages === "nope") return
  * @mutate supabase/functions/create-payment/index.ts |       if (pendingTipsErr) { |       if (pendingTipsErr && false) {
@@ -95,7 +95,8 @@ describe("create-payment tip: phase W embedded page on the website", () => {
       const [params, opts] = created()[0];
       expect(params.ui_mode).toBeUndefined();
       expect(params.return_url).toBeUndefined();
-      expect(params.success_url).toContain("/posts?tip=success");
+      // JOB-366 (fix queue 12-03 Q1-14): the return names the job and the Helpr (useTipReturn reads them).
+      expect(params.success_url).toContain(`/posts?tipped=job-1&tip_to=${HELPER}`);
       expect(opts).toEqual({ idempotencyKey: HOSTED_KEY });
     }
   });
@@ -108,7 +109,7 @@ describe("create-payment tip: phase W embedded page on the website", () => {
     expect(res.body).toEqual({ client_secret: "cs_live_tip_secret_q", publishable_key: PK });
     const [params, opts] = created()[0];
     expect(params.ui_mode).toBe("embedded");
-    expect(params.return_url).toBe("https://www.louisianahelpr.com/posts?tip=success");
+    expect(params.return_url).toBe(`https://www.louisianahelpr.com/posts?tipped=job-1&tip_to=${HELPER}`);
     expect(params.success_url).toBeUndefined();
     expect(params.cancel_url).toBeUndefined();
     expect(opts).toEqual({ idempotencyKey: `${HOSTED_KEY}:embedded` });

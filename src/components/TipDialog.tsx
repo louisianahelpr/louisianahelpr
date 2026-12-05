@@ -22,6 +22,9 @@ import { currentScreen } from "@/lib/currentScreen";
 import { TipCostBreakdown, TipPicker, tipPayLabel, useTipJob } from "@/components/TipCostBreakdown";
 import { TIP_MAX_CENTS, TIP_MIN_CENTS } from "../../supabase/functions/_shared/tipFees";
 import { tipsNotReadyLine, useHelprTakesTips, useTipWaitsOnId } from "@/hooks/useHelprTakesTips";
+import { t } from "@/lib/i18n/language";
+import { tipRecentAskLine } from "@/lib/tipRecentAsk";
+import "@/lib/i18n/enJobPoster";
 
 interface TipDialogProps {
   jobId: string;
@@ -36,6 +39,8 @@ interface TipDialogProps {
 export function TipDialog({ jobId, helperName, helperId, open, onClose }: TipDialogProps) {
   const [amount, setAmount] = useState<number | undefined>(undefined);
   const [sending, setSending] = useState(false);
+  // JOB-366: the server said a tip for this Helpr went through minutes ago; ask before a second one.
+  const [recentAsk, setRecentAsk] = useState(false);
   const tipJob = useTipJob(jobId);
   // F29: a Helpr who can't receive a tip is told so here, not at the last tap.
   const takesTips = useHelprTakesTips(helperId ?? tipJob?.helperId, open);
@@ -49,10 +54,10 @@ export function TipDialog({ jobId, helperName, helperId, open, onClose }: TipDia
   const checkoutPage = useCheckoutPage();
   const tipAttemptIdRef = useRef<string>(crypto.randomUUID());
   useEffect(() => {
-    if (open) tipAttemptIdRef.current = crypto.randomUUID();
+    if (open) { tipAttemptIdRef.current = crypto.randomUUID(); setRecentAsk(false); }
   }, [open]);
 
-  const handleSend = async (rawTip: number) => {
+  const handleSend = async (rawTip: number, confirmAnother = false) => {
     if (isNaN(rawTip) || rawTip <= 0) {
       toast.error("Enter a valid amount.");
       return;
@@ -88,7 +93,7 @@ export function TipDialog({ jobId, helperName, helperId, open, onClose }: TipDia
     try {
       const { data, error } = await supabase.functions.invoke("create-payment", {
         // helperId: undefined on a single-helper job, dropped by JSON.
-        body: { action: "tip", jobId, amount: tipAmount, tipAttemptId: tipAttemptIdRef.current, native: isNativePlatform, helperId, ...askEmbedded },
+        body: { action: "tip", jobId, amount: tipAmount, tipAttemptId: tipAttemptIdRef.current, native: isNativePlatform, helperId, ...askEmbedded, ...(confirmAnother ? { confirmAnother: true } : {}) },
       });
       // A non-2xx makes the SDK throw a FunctionsHttpError whose message is the
       // useless "Edge Function returned a non-2xx status code" — while the real
@@ -97,6 +102,8 @@ export function TipDialog({ jobId, helperName, helperId, open, onClose }: TipDia
       // could never work reported a generic failure. Read the body first.
       if (error) throw new Error(await functionErrorMessage(error, "Couldn't send your tip — try again?"));
       if (data?.error) throw new Error(data.error);
+      // JOB-366: a tip for this Helpr went through minutes ago and nothing was charged now. Ask, never "went through".
+      if (data?.recent === true && !confirmAnother) { setRecentAsk(true); return; }
       // Phase W: a page of this same tip was paid while it was opened again elsewhere. Good news, not an error.
       if (data?.paid === true) { hapticSuccess(); toast("Your tip went through."); onClose(); return; }
       const page = data && typeof data === "object" ? checkoutPageFrom(data as Record<string, unknown>) : null;
@@ -138,11 +145,14 @@ export function TipDialog({ jobId, helperName, helperId, open, onClose }: TipDia
           </p>
           <TipPicker jobPriceDollars={tipJob?.shareDollars ?? null} valueDollars={amount} onChange={setAmount} />
           {tipValid && <TipCostBreakdown tipDollars={amount!} receiverName={helperName} feeSplit />}
+          {recentAsk && (
+            <p role="status" className="font-sans text-ds-13 text-foreground" data-testid="tip-recent-ask">{tipRecentAskLine(helperName)}</p>
+          )}
         </div>
         <DialogFooter>
           <DialogSecondaryAction onClick={onClose}>No tip</DialogSecondaryAction>
-          <DialogPrimaryAction onClick={() => handleSend(amount ?? 0)} disabled={sending || !tipValid}>
-            {sending ? "Opening checkout…" : tipPayLabel(amount)}
+          <DialogPrimaryAction onClick={() => handleSend(amount ?? 0, recentAsk)} disabled={sending || !tipValid}>
+            {sending ? "Opening checkout…" : recentAsk ? t("jp.tipSendAnother") : tipPayLabel(amount)}
           </DialogPrimaryAction>
         </DialogFooter>
         </>

@@ -17,7 +17,8 @@ import { useJobSubmit } from "./useJobSubmit";
 import { useJobEntry } from "./useJobEntry";
 import { useJobDerived } from "./useJobDerived";
 import { useJobFormEffects } from "./useJobFormEffects";
-import { usePostJobGiftCard } from "./usePostJobGiftCard";
+import { giftCardIdToSend, usePostJobGiftCard } from "./usePostJobGiftCard";
+import { expireCancelledCheckout, readCheckoutCancelReturn } from "./checkoutCancelReturn";
 import { useSavedJobAddress } from "./useSavedJobAddress";
 import { useHaulAwayPrefill } from "./useHaulAwayPrefill";
 import { postScreenDepth, usePostStepHistory } from "./usePostStepHistory";
@@ -353,6 +354,17 @@ export function usePostJobForm() {
     setParish,
     setOfferToHelperId,
     setOfferToHelperName,
+    // JOB-046: a repost keeps these.
+    setTaxKind,
+    setCredentialTier,
+    setRequirePhotoProof,
+    setIsGroupJob,
+    setHelpersNeeded,
+    setIsUrgent,
+    setUrgentFee,
+    setRecurrenceDays,
+    setRecurrenceWeeks,
+    setSeriesSplitOk,
     onMaintenanceUnusable: (linkedJobId: string | null) =>
       navigate(linkedJobId ? `/jobs/${linkedJobId}` : "/post-job", { replace: true }),
     title,
@@ -380,6 +392,15 @@ export function usePostJobForm() {
     includeMaterials,
     materialsNote,
     offerToHelperId,
+    // JOB-047: a draft keeps these.
+    taxKind,
+    selectedPetIds,
+    requirePhotoProof,
+    photoProofTouched,
+    recurrenceDays,
+    recurrenceWeeks,
+    seriesSplitOk,
+    offerResponseHours,
   });
 
   // Declutter haul-away: the seller's unsold listing(s) pre-fill a moving job.
@@ -448,6 +469,14 @@ export function usePostJobForm() {
       setPhotoProofTouched(false);
       setCustomUrgentFee(false);
     },
+    // JOB-047: a draft keeps these.
+    setTaxKind,
+    setSelectedPetIds,
+    setRequirePhotoProof,
+    setRecurrenceDays,
+    setRecurrenceWeeks,
+    setSeriesSplitOk,
+    setOfferResponseHours,
   });
 
   // Owner 11-20 (ease batch): a guest starts a post before signing up (src/lib/guestPostDraft.ts). The last step's
@@ -460,11 +489,43 @@ export function usePostJobForm() {
     track("post_job_guest_signup", { step: "asked" });
     navigate(guestPostSignupUrl());
   }, [saveDraftNow, navigate]);
+  // JOB-049: back from Stripe's page without paying (/post-job?checkout=cancelled&left_job=). Close that page first,
+  // then reopen Review from the kept draft with a line that nothing was charged, never the first screen.
+  const [checkoutCancelled, setCheckoutCancelled] = useState(false);
+  const cancelReturnDone = useRef(false);
+  useEffect(() => {
+    const ret = readCheckoutCancelReturn(searchParams);
+    if (cancelReturnDone.current || !ret || !user || !draftLoaded) return;
+    cancelReturnDone.current = true;
+    void (async () => {
+      const outcome = ret.jobId ? await expireCancelledCheckout(ret.jobId) : "unknown";
+      if (outcome === "paid" && ret.jobId) {
+        navigate(`/payment-success?job_id=${encodeURIComponent(ret.jobId)}`, { replace: true });
+        return;
+      }
+      setCheckoutCancelled(true);
+      if (hasDraft) {
+        if (loadDraftAndContinue()) setStep("checkout");
+        else setFormPage(1);
+      }
+      const next = new URLSearchParams(searchParams);
+      next.delete("checkout");
+      next.delete("left_job");
+      setSearchParams(next, { replace: true, state: location.state });
+    })();
+  }, [user, draftLoaded, hasDraft, searchParams, loadDraftAndContinue]);
+
   const resumeDone = useRef(false);
+  // FTU-0141: the verified sign-up came back to a browser that doesn't have the guest's post (the confirm email
+  // opened in Safari, the post was typed inside Facebook): the entry screen says where it is, never a blank start.
+  const [resumeMissing, setResumeMissing] = useState(false);
   useEffect(() => {
     if (resumeDone.current || !user || !draftLoaded || !wantsDraftResume(searchParams)) return;
     resumeDone.current = true;
-    if (!hasDraft) return;
+    if (!hasDraft) {
+      setResumeMissing(true);
+      return;
+    }
     track("post_job_guest_signup", { step: "resumed" });
     setFormPage(loadDraftAndContinue() ? 4 : 1);
   }, [user, draftLoaded, hasDraft, searchParams, loadDraftAndContinue]);
@@ -531,7 +592,7 @@ export function usePostJobForm() {
     includeMaterials,
     materialsNote,
     saveCardForFuture,
-    giftCardId,
+    giftCardId: giftCardIdToSend(giftCardId, giftCard),
     turnoverId: searchParams.get("turnover"),
     haulAwayItemIds,
     declutterOrderId,
@@ -687,6 +748,10 @@ export function usePostJobForm() {
       next.delete("offerTo");
       setSearchParams(next, { replace: true, state: location.state });
     },
+    resumeMissing,
+    // JOB-049: came back from Stripe's page without paying (Review and the draft card say nothing was charged).
+    // True from the first render of the return (the URL), so the draft card never flashes "You started paying".
+    checkoutCancelled: checkoutCancelled || readCheckoutCancelReturn(searchParams) !== null,
     // draft prompt
     draft, // F305: the draft card names the draft (title · price)
     hasDraft,

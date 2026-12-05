@@ -43,4 +43,10 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.notRight": "Algo no está bien",
   "jp.notRightAriaCrew": "Algo no está bien: pídale a su equipo que lo arregle antes de aprobar",
   "jp.notRightAriaHelpr": "Algo no está bien: pídale a su Helpr que lo arregle antes de aprobar",
+  "jp.tipReturnSent": "Su propina para {name} va en camino. Recibe todo el dinero.",
+  "jp.tipReturnSentNoName": "Su propina va en camino. Su Helpr recibe todo el dinero.",
+  "jp.tipRecentAsk": "Le dio una propina a {name} hace unos minutos. ¿Quiere enviar otra?",
+  "jp.tipRecentAskNoName": "Le dio una propina a su Helpr hace unos minutos. ¿Quiere enviar otra?",
+  "jp.tipSendAnother": "Enviar otra propina",
+  "jp.adminParty": "Usted es parte de este trabajo, así que otro administrador tiene que hacer esto.",
 };

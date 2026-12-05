@@ -16,6 +16,9 @@ import { ADMIN_DELETED_ACCOUNT_LABEL } from "@/lib/deletedPerson";
 import { EarlierDisputes } from "./EarlierDisputes";
 import { useInAppPhotoViewer } from "@/components/useInAppPhotoViewer";
 import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
+import { useViewerIsJobParty } from "../useViewerIsJobParty";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enJobPoster";
 
 /**
  * The split readout is ONE money column — net, gross and deduction stacked.
@@ -121,6 +124,8 @@ export const DisputeCard = ({
   // `evidence.trusted`, so the two zip. A legacy full URL still resolves.
   const evidenceSrcs = useProofPhotoUrls(evidence.trusted);
   const { open: openEvidence, viewer: evidenceViewer } = useInAppPhotoViewer(evidenceSrcs, evidenceSrcs.map((_, i) => `Evidence photo ${i + 1}`));
+  // JOB-564: the admin looking is this job's poster, Helpr or on its crew.
+  const viewerIsParty = useViewerIsJobParty(job) === true;
   // A decision on record whose money never moved. The card MUST say so: the
   // green DECIDED badge alone told an admin the case was closed while $180 of
   // a poster's escrow sat unmoved with no id, no reason and no retry anywhere
@@ -396,7 +401,13 @@ export const DisputeCard = ({
           that card is "Retry settlement" above — offering a Decide form with a
           fresh 50/50 slider beside a recorded 50/50 decision was three ways
           to earn an error toast (driven live 2026-09-07). */}
-      {filter === "open" && !isActivePanel && !unsettled && (
+      {/* JOB-564 (fix queue 12-03 Q1-14 review): an admin who is this job's poster, Helpr or on its crew can't decide
+          it (rpc_decide_dispute, create-payment and the status trigger all refuse her), so she gets the reason, not
+          the decision buttons. */}
+      {filter === "open" && !isActivePanel && !unsettled && viewerIsParty && (
+        <p role="status" className="pt-2 border-t border-border text-ds-13 text-foreground" data-testid="admin-dispute-party">{t("jp.adminParty")}</p>
+      )}
+      {filter === "open" && !isActivePanel && !unsettled && !viewerIsParty && (
         <div className="flex flex-col gap-2 pt-2 border-t border-border sm:flex-row sm:flex-wrap">
           <Button size="sm" className="w-full sm:w-auto" onClick={() => openDecisionPanel(job)}>
             <Scale className="w-4 h-4 mr-1" /> Decide Outcome…

@@ -1704,7 +1704,8 @@ describe("create-payment edge function", () => {
       it("without a returnPath a cancelled checkout returns to Post a job", async () => {
         seedQuoteJob(250, [{ price_cents: 25000 }]);
         await escrow();
-        expect(stripeMock.checkout.sessions.create.mock.calls[0][0].cancel_url).toMatch(/\/post-job$/);
+        // JOB-049 (fix queue 12-03 Q1-14): the back-out return names the job, so Post a job can close that page and reopen Review.
+        expect(stripeMock.checkout.sessions.create.mock.calls[0][0].cancel_url).toMatch(/\/post-job\?checkout=cancelled&left_job=[^&]+$/);
       });
 
       it.each([

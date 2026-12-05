@@ -28,6 +28,7 @@ import { POSTED_STATUS_FILTERS, APPLIED_STATUS_FILTERS, useActivityFilters, post
 import { workingChipForFilter } from "@/lib/activityBuckets";
 import { ActivityEmptyState } from "@/components/job-card/ActivityEmptyState";
 import { useActivityUrlMirror } from "./useActivityUrlMirror";
+import { useTipReturn } from "./useTipReturn";
 import { JobListQuotesSlot } from "@/components/quotes/JobListQuotesSlot";
 import { toast } from "sonner";
 import { recheckUnverifiedArrival } from "@/components/job-card/recheckUnverifiedArrival";
@@ -163,6 +164,8 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
     // is warmed on idle inside the hook, so switching still comes out of cache.
   } = useActivityData(user, tab, { leanFirst, holdWhole: !postedTabIn });
   const activitySettled = useActivitySettled(); // a ?job= link waits for it (Q1563, deepLinkWait.ts)
+  // JOB-366: back from Stripe's tip page (/posts?tipped=<job>&tip_to=<Helpr>): say it went through, mark the card.
+  useTipReturn({ searchParams, setSearchParams, ready: tab === "posted" && !loading && !partial, viewerId: user?.id, postedJobs, helperNames });
 
   // No "Get notified?" toast on the first applicant any more (Q2003, owner 2026-11-03): the notifications ask is
   // the in-app sheet right after the member's first post or application (useWebPush.ts).

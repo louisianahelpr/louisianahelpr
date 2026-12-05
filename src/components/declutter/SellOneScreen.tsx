@@ -271,6 +271,12 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
           onConfirm={() => { setAskStartOver(false); void s.keptWork.finish().then(onStartOver); }} onClose={() => setAskStartOver(false)} testId="sell-start-over">
           {tr("sf.startOverBody")}
         </ConfirmSheet>
+        {/* FTU-0141 / FTU-1678 (fix queue 12-03 Q1-14 review): back from a sign-up confirmed in another browser
+            (?resume=draft) with no listing kept here. It is still on the device where it was started; say so instead
+            of an empty form with no word. */}
+        {resuming && s.keptWork.nothingKept && !s.keptWork.restored && !s.freeChoice && (
+          <p role="status" className="rounded-[20px] border border-border bg-card p-4 text-ds-14 text-foreground" data-sell-resume-not-here="">{tr("sf.gu.notHere")}</p>
+        )}
         {s.keptWork.note && <p role="alert" className="text-ds-13 font-semibold text-destructive-ink" data-sell-not-kept="">{s.keptWork.note}</p>}
 
         <section className="space-y-4" aria-labelledby="sell-step" data-sell-row="photos">

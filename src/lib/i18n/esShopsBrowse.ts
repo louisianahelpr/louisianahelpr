@@ -173,7 +173,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.set.cancelLabel": "Regla de cancelación",
   "shb.set.cancelLoadFailed": "No pudimos cargar su regla de cancelación.",
   "shb.set.customTitle": "Pedidos personalizados",
-  "shb.set.customSub": "Deje que los compradores le pidan algo hecho a la medida. Usted manda un precio y lo piden como cualquier otro pedido.",
+  "shb.set.customSub": "Deje que los compradores le pidan algo hecho a la medida. Los pedidos salen en Le necesitan; conteste cada uno en 7 días con un precio o un no.",
   "shb.set.customHalfClosed": "La mitad por adelantado todavía no está abierta, así que por ahora sus pedidos personalizados se pagan completos.",
   "shb.prod.title": "Productos",
   "shb.prod.add": "Agregar un artículo",
@@ -539,7 +539,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.dash.welcomeCardFee": "Si cancela un pedido después de aceptarlo, el costo de la tarjeta sale de su próximo pago.",
   "shb.dash.welcomePaid": "Le mandamos su dinero al banco después de que el comprador recibe su pedido. Usted configura los pagos una sola vez en Ajustes.",
   "shb.dash.welcomePaidPaused": "Le mandamos su dinero al banco después de que el comprador recibe su pedido. La configuración de pagos está en pausa por ahora, y le avisaremos cuando vuelva.",
-  "shb.edit.quotesServicesHint": "El comprador le dice lo que necesita, como una limpieza de casa o un trabajo de jardín, y usted le manda un precio. Usted elige cómo pagan en su pestaña Tienda.",
+  "shb.edit.quotesServicesHint": "El comprador le dice lo que necesita, como una limpieza de casa o un trabajo de jardín, desde la página de su tienda. Usted responde con un precio desde su pestaña Tienda.",
   // Q3-47 (V-437, V-445, V-451, V-449, V-450).
   "shb.subtitle": "Haga su pedido a artesanos y pequeños negocios de Luisiana cerca de usted.",
   "shb.un.bodyGuest": "Puede que la tienda haya cerrado, o que el enlace esté mal.",
@@ -617,4 +617,13 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.end.title": "Las tiendas son nuevas. Cada semana se unen más artesanos de la zona.",
   "shb.end.open": "Abra su propia tienda (gratis)",
   "shb.end.declutter": "Vea Declutter para cosas de segunda mano",
+  // Fix queue 12-03 Q5-103 (SHO-334, SHO-338, SHO-350).
+  "shb.req.named": "Pedido de {name}",
+  "shb.req.reopened": "Su último pedido a este precio no se completó y no se cobró nada. Puede pedirlo otra vez para otro día.",
+  "shb.req.turnDown": "Rechazar precio",
+  "shb.req.turnDownTitle": "¿Rechazar este precio?",
+  "shb.req.turnDownBody": "Ya no podrá pedir a este precio. Se le avisa a la tienda. Para otro precio, mande a la tienda un pedido nuevo. Esto no se puede deshacer.",
+  "shb.req.takeBack": "Retirar precio",
+  "shb.req.takeBackTitle": "¿Retirar su precio?",
+  "shb.req.takeBackBody": "Se le avisa al comprador que ya no lo puede pedir. Esto no se puede deshacer.",
 };

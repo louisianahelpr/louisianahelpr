@@ -270,7 +270,9 @@ describe("every pop-up title is sentence case", () => {
     // reserved or paid for (DeclutterStopSale in DeclutterTakeDown.tsx).
     // 280 (DEC-492, train 12-15): +1 "Appeal this strike", the member's strike appeal sheet (DeclutterStrikeAppeal.tsx,
     // SheetHero t("dsl.strike.appealTitle")).
-    expect(all.length).toBe(280);
+    // 282 (fix queue Q5-103 SHO-338, ported 12-15): +2 ShopCustomRequestsList's priced-request confirm titles
+    // "Turn down this price?" (shb.req.turnDownTitle) and "Take back your price?" (shb.req.takeBackTitle).
+    expect(all.length).toBe(282);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

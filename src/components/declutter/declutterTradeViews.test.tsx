@@ -1189,7 +1189,7 @@ describe("Declutter slice 3 screens", () => {
   // the cart open, A leaves the checkout and Pay stays on for line B (declutter_start_checkout leaves A out); the cart
   // re-renders at that moment and is read again, instead of Pay going dead until a refocus.
   // @mutate src/components/declutter/payWindow.ts |   return open.length > 0 ? open : [...lines]; |   return [...lines];
-  // @mutate src/components/declutter/DeclutterTradeViews.tsx |   useTickAt(lineTimes, () => void cart.refetch()); |   useTickAt([], () => void cart.refetch());
+  // @mutate src/components/declutter/payWindow.ts |   useTickAt(lineTimes, onTick); |   useTickAt([], onTick);
   // @mutate src/components/declutter/payWindow.ts |       onTickRef.current?.(); |       void 0;
   it("DEC-122: a line whose pay time ends leaves its seller's checkout and Pay stays on for the line left", async () => {
     const line = { line_id: "l1", item_id: "i1", item_title: "Lamp", my_side: "buyer", seller_id: "s2", price_cents: 300, status: "in_cart",

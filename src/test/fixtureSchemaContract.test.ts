@@ -339,6 +339,9 @@ describe("every fixture literal could be inserted", () => {
     // non-row shapes became attributable to one table: a Certificial webhook payload (not a helper_credentials
     // row) and the charge-recurring-visits mock reads `{ rows, count }` (not an ops_alert_ledger row).
     { file: "src/test/edge/verification-webhook.test.ts", keys: ["certificate_id", "expiration_date"] },
+    // Fix queue Q4-45 (DEC-130): a declutter_my_cart answer line (CartLine), where a trade line is priced 0; not a
+    // declutter_bundle_request_items row.
+    { file: "src/test/fixQueue1203/q4-45.test.tsx", keys: ["line_id", "price_cents", "source"] },
     { file: "src/test/edge/charge-recurring-visits.test.ts", keys: ["rows", "count"] },
     // 20261025161801 put gift_cards_payment_status_check in the migrations, so the gift-ledger cases' gift rows with a
     // job beside them (`{ ...job, payment_status: "unpaid" }`) became gradable as gift rows; that is not one row.

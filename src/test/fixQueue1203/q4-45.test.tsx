@@ -78,17 +78,22 @@ describe("DEC-131: the checkout's time left counts down while the cart is open",
   it("DEC-131 CartView re-renders on a 30-second clock while lines are waiting, and clears it", () => {
     const src = read("src/components/declutter/DeclutterTradeViews.tsx");
     const cart = src.slice(src.indexOf("export function CartView"));
-    expect(cart).toMatch(/setInterval\(\(\) => setClock\(\(c\) => c \+ 1\), 30_000\)/);
-    expect(cart).toMatch(/return \(\) => clearInterval\(id\)/);
+    expect(cart).toMatch(/useCartClock\(cart\.data, \(\) => void cart\.refetch\(\)\);/);
     // Hooks run before the early returns (rules of hooks).
-    expect(cart.indexOf("setInterval")).toBeLessThan(cart.indexOf("if (cart.isError)"));
+    expect(cart.indexOf("useCartClock(")).toBeLessThan(cart.indexOf("if (cart.isError)"));
+    const pay = read("src/components/declutter/payWindow.ts");
+    const clock = pay.slice(pay.indexOf("export function useCartClock"));
+    expect(clock).toMatch(/useTickAt\(lineTimes, onTick\);/);
+    expect(clock).toMatch(/setInterval\(\(\) => setClock\(\(c\) => c \+ 1\), 30_000\)/);
+    expect(clock).toMatch(/return \(\) => clearInterval\(id\)/);
+    expect(clock).toMatch(/const counting = lineTimes\.length > 0;/);
   });
 });
 
 describe("DEC-132: a refused Pay reads the cart again", () => {
   it("DEC-132 the checkout-gone refusals call invalidateTrades in Pay's catch", () => {
     const src = read("src/components/declutter/DeclutterTradeViews.tsx");
-    const set = /const CHECKOUT_GONE = new Set\(\[([^\]]+)\]\)/.exec(src)?.[1] ?? "";
+    const set = /const CHECKOUT_GONE = new Set\(\[([^\]]+)\]\)/.exec(read("src/components/declutter/payWindow.ts"))?.[1] ?? "";
     for (const code of ["cart_empty", "order_not_payable", "item_not_found", "not_in_cart", "handover_not_offered", "porch_unavailable"]) {
       expect(set).toContain(`"${code}"`);
     }
@@ -101,7 +106,8 @@ describe("FTU-1156: with Declutter switched off, the finish-your-sales page", ()
     const views = read("src/components/declutter/DeclutterTradeViews.tsx");
     const finish = views.slice(views.indexOf("export function FinishSalesView"), views.indexOf("export function CartView"));
     expect(finish).toMatch(/<CartView hideEmpty \/>/);
-    expect(finish).toMatch(/<PaidOrders side="buyer" views=\{trk\.views\} \/>/);
+    expect(finish).toMatch(/<FinishBuyerOrders \/>/);
+    expect(read("src/components/declutter/FinishBuyerOrders.tsx")).toMatch(/<PaidOrders side="buyer" views=\{trk\.views\} \/>/);
     expect(views).toMatch(/if \(hideEmpty && waiting\.length === 0\) return <PaySettlingNotice s=\{settling\} \/>;/);
     const page = read("src/pages/declutter/DeclutterPage.tsx");
     const gate = page.slice(page.indexOf("<DeclutterGate"), page.indexOf("</DeclutterGate>"));

@@ -87,6 +87,11 @@ export interface PostedJobsTabProps {
    gesture that no longer exists, and it stacked with the "Get notified?"
    prompt (spec §3: one prompt at a time). */
 
+/** JOB-201: only a settled cancelled post can be long-pressed away; never a dispute or anything in Needs you. */
+function postedJobDismissible(job: Job, pendingApplicantCount: number): boolean {
+  return job.status === "cancelled" && postedActivityBucket(job, pendingApplicantCount) !== "needs_you";
+}
+
 /**
  * The end of the Posted list: a spacer that lets a short list sit at the top of
  * the panel. It used to carry "That's everything under this view. You also have
@@ -97,11 +102,6 @@ export interface PostedJobsTabProps {
  * "Scheduled", and it called the current filter "this view". Guard:
  * src/test/postedListNoDuplicateTail.test.tsx.
  */
-/** JOB-201: only a settled cancelled post can be long-pressed away; never a dispute or anything in Needs you. */
-function postedJobDismissible(job: Job, pendingApplicantCount: number): boolean {
-  return job.status === "cancelled" && postedActivityBucket(job, pendingApplicantCount) !== "needs_you";
-}
-
 function ListTail() {
   return <div aria-hidden className="mt-auto" />;
 }

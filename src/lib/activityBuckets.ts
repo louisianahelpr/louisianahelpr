@@ -171,5 +171,8 @@ export const WORKING_GROUP_LABEL: Record<ActivityBucket, string> = {
   waiting: "Waiting",
   scheduled: "Booked",
   done: "Done",
-  cancelled: "Not picked",
+  // JOB-202 / FTU-0316 (12-03): "Closed", not "Not picked". All now holds every row, so this foot row also has expired
+  // and withdrawn applications and a hire the poster cancelled, with its cancellation pay line. A Helpr being paid for
+  // a cancelled job read that pay under a header saying they were not picked.
+  cancelled: "Closed",
 };

@@ -732,6 +732,8 @@ const giftGuidesEnglish = {
   alsoSavedLink: "See all my lists",
   /** V-490: the heading over the Kids page's themed guide covers (their printed names are too small to read on a phone). */
   themeRowHead: "Shop by favorite character",
+  /** V-493 (audit 12-3): the themed guides' button back up a long page. */
+  backToTop: "Back to top",
 };
 
 /** The words in English: the type the Spanish twin (giftGuidesEs.ts) mirrors. */

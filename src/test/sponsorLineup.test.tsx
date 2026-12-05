@@ -9,7 +9,7 @@
 // @mutate src/components/sponsor/ClaimSection.tsx |   return Math.max(state.dayCounts[day] ?? 0, lineupCount(day)); |   return state.dayCounts[day] ?? 0;
 // @mutate src/content/sponsorPage.ts | Brands share days, and every partner is featured and tagged on our socials. | More than one brand can share a day, and every sponsor gets their own spotlight post.
 // @mutate src/components/sponsor/ClaimSection.tsx | {C.claim.daysNote} | {null}
-// @mutate src/pages/sponsor/SponsorPage.tsx | <Lineup />\n          <Faq /> | {null}\n          <Faq />
+// @mutate src/pages/sponsor/SponsorPage.tsx | <HowItWorks />\n          <Lineup /> | <HowItWorks />\n          {null}
 // @mutate src/pages/sponsor/SponsorPage.tsx | <div className="lh25-main">\n            <Lineup shopLink /> | <div className="lh25-main">\n            {null}
 // @mutate src/components/sponsor/Sections.tsx |   return new Set(partners.map((p) => p.brand)).size; |   return partners.length;
 /**
@@ -134,16 +134,15 @@ describe("the final lineup", () => {
     expect(screen.queryByText(/^\d+ winners$/)).toBeNull();
   });
 
-  it("both pages mount the lineup: the brand page after the sign-up (FTU-1100), the entrant page first in its main", () => {
+  it("both pages mount the lineup: the brand page after How it works, the entrant page first in its main", () => {
     // SponsorPage draws two pages (/sponsor and /25days) and each mounts <Lineup /> itself, so "the file has a
     // <Lineup />" stayed green with the brand page's mount removed (Vacuity survivor, 2026-12-01). Each mount is
     // pinned by its place, and the count says there is no third.
     const src = blankComments(fs.readFileSync(path.resolve(__dirname, "../pages/sponsor/SponsorPage.tsx"), "utf8"));
     // FTU-1091 (audit 12-3): the entrant page's mount adds the sponsors' gift guide link (shopLink).
     expect(src.match(/<Lineup( shopLink)? \/>/g) ?? []).toHaveLength(2);
-    // FTU-1100 (Q4-110, audit 12-3): the brand page's lineup sits after the sign-up form, before the FAQ.
-    expect(src).toMatch(/<ClaimSection [^\n]*\/>\s*(\{\s*\}\s*)?<Lineup \/>\s*<Faq \/>/);
-    expect(src).toMatch(/<div className="lh25-main">\s*<Lineup shopLink \/>\s*\{stateQ\.data \? <SponsorWall /);
+    expect(src).toMatch(/<HowItWorks \/>\s*<Lineup \/>\s*<BrandGets \/>/);
+    expect(src).toMatch(/<div className="lh25-main">\s*<Lineup shopLink \/>\s*<SponsorWall /);
   });
 
   it("carries brand names and prizes only: no email address or phone number", () => {

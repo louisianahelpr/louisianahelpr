@@ -28,18 +28,16 @@ export function sponsorDeliveryOf(s: { shipTo: 'winner' | 'helpr' | null; notes:
 const SPONSOR_SHIP_ADDRESS = 'Louisiana Helpr, 314 Lynn Street, Delcambre, LA 70528'
 
 /** The confirmation email's delivery row: label and the one line for the sponsor's choice. */
-// FTU-1097 (audit 12-3): each line asks what the form asked (ship within a week, a prize photo, pickup address and
-// hours, a gift card before the day).
 export function sponsorDeliveryLine(d: SponsorDelivery, adminEmail: string): { label: string; line: string } {
   switch (d) {
     case 'helpr':
       return { label: 'Ship your prize to', line: SPONSOR_SHIP_ADDRESS }
     case 'winner':
-      return { label: 'Prize delivery', line: 'You ship it to the winner. We send you their name and shipping address within 24 hours of picking the winner. Please ship within a week. Before your day, reply with a photo of the prize so we can show it in the post.' }
+      return { label: 'Prize delivery', line: 'You get it to the winner. We send you their name and shipping address within 24 hours of picking the winner.' }
     case 'digital':
-      return { label: 'Prize delivery', line: `You email a digital gift card, to us at ${adminEmail} or straight to the winner. We send you the winner's name and email within 24 hours of picking the winner. Please send it before your day.` }
+      return { label: 'Prize delivery', line: `You email a digital gift card, to us at ${adminEmail} or straight to the winner. We send you the winner's name and email within 24 hours of picking the winner.` }
     case 'pickup':
-      return { label: 'Prize delivery', line: 'The winner picks it up from you. We send you their name within 24 hours of picking the winner so you know who is coming. Reply with your pickup address and hours so we can tell the winner.' }
+      return { label: 'Prize delivery', line: 'The winner picks it up from you. We send you their name within 24 hours of picking the winner so you know who is coming.' }
   }
 }
 

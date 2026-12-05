@@ -55,7 +55,7 @@ const DeliveryRow = ({ s, adminEmail }: { s: SponsorEmailSignup; adminEmail: str
 
 export const SponsorConfirmationEmail = ({ s, adminEmail }: { s: SponsorEmailSignup; adminEmail: string }) => (
   <BaseLayout
-    preheader={s.nextYear ? "Thanks! We'll reach out before next December's giveaways" : `We got your 25 Days sign-up: ${s.daysLabel}. We'll confirm your day.`}
+    preheader={s.nextYear ? "Thanks! We'll reach out before next December's giveaways" : `You're in for the 25 Days of Louisiana Giveaways: ${s.daysLabel}`}
     footer={
       <TransactionalFooter>
         You're getting this because {s.brandName} signed up to sponsor a day of the 25 Days of Louisiana Giveaways
@@ -68,8 +68,7 @@ export const SponsorConfirmationEmail = ({ s, adminEmail }: { s: SponsorEmailSig
       Hi {s.contactName}, thank you for signing {s.brandName} up for the 25 Days of Louisiana Giveaways!
     </Text>
     <Section style={{ width: '100%', margin: '0 0 16px' }}>
-      {/* FTU-1096, FTU-1480 (audit 12-3): a day is a request until Lexi confirms it (owner 11-17). */}
-      {s.nextYear ? null : <Detail label="Day(s) you asked for">{s.daysLabel}</Detail>}
+      {s.nextYear ? null : <Detail label="Your day(s)">{s.daysLabel}</Detail>}
       <Detail label="Your prize">{s.prizeDescription}</Detail>
       <DeliveryRow s={s} adminEmail={adminEmail} />
     </Section>
@@ -77,9 +76,9 @@ export const SponsorConfirmationEmail = ({ s, adminEmail }: { s: SponsorEmailSig
     <Text className="e-text" style={textStyle}>
       {s.nextYear
         ? "1. We'll reach out before next December's giveaways to pick your day and go over the prize details."
-        : '1. Lexi will email you to confirm your day and the prize details.'}
+        : '1. Lexi will be in touch within 48 hours to confirm your day and the prize details.'}
       <br />
-      2. We design the graphics, write and publish that day's post, tag and link your brand, run the entries and pick the winners.
+      2. We design your graphics, write and publish your post, tag and link your brand, run the entries and pick the winners.
       <br />
       3. A Louisiana neighbor wins your prize, and local families see your brand.
     </Text>

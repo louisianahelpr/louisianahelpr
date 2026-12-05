@@ -117,30 +117,6 @@ export default function SponsorPage() {
 
   const photoUrl = useMemo(() => (stateQ.data?.hasFounderPhoto && backend ? backend.founderPhotoUrl() : null), [stateQ.data, backend]);
 
-  // Audit 12-1 #77: React Router matches /25Days and /25days/ too (case-insensitive, a trailing slash allowed); each must
-  // draw the entrant page, not the brand one.
-  const entrant = pathname.toLowerCase().replace(/\/+$/, "") === "/25days";
-  // FTU-1479, FTU-1116 (audit 12-3): the /25days hero and lineup come from the bundled content, so they draw at once
-  // while the on/off check is still out (pending reads as on); the wall joins when the check answers, and only on=false
-  // swaps in the not-found page.
-  if (entrant && backend && (stateQ.isPending || on)) {
-    return (
-      <>
-        <Head25days />
-        <div className="lh25 min-h-screen bg-premium-page" data-sponsor-pending={stateQ.isPending ? "" : undefined}>
-          <SponsorChrome />
-          <EntrantHero enterUrl={enterUrl} />
-          <div className="lh25-main">
-            <Lineup shopLink />
-            {stateQ.data ? <SponsorWall wall={stateQ.data.wall} logoUrl={(id) => backend.logoUrl(id)} /> : null}
-            <BusinessAsk />
-          </div>
-          <Footer />
-          <PlaidTrim />
-        </div>
-      </>
-    );
-  }
   if (!backend || stateQ.isPending) {
     return (
       <div className="lh25 min-h-screen bg-premium-page">
@@ -183,6 +159,26 @@ export default function SponsorPage() {
     );
   }
   const state = stateQ.data;
+  // Audit 12-1 #77: React Router matches /25Days and /25days/ too (case-insensitive, a trailing slash allowed); each must
+  // draw the entrant page, not the brand one.
+  if (pathname.toLowerCase().replace(/\/+$/, "") === "/25days") {
+    return (
+      <>
+        <Head25days />
+        <div className="lh25 min-h-screen bg-premium-page">
+          <SponsorChrome />
+          <EntrantHero enterUrl={enterUrl} />
+          <div className="lh25-main">
+            <Lineup shopLink />
+            <SponsorWall wall={state.wall} logoUrl={(id) => backend.logoUrl(id)} />
+            <BusinessAsk />
+          </div>
+          <Footer />
+          <PlaidTrim />
+        </div>
+      </>
+    );
+  }
   return (
     <PlaceholderPreview.Provider value={preview}>
       <HeadSponsor />
@@ -194,6 +190,7 @@ export default function SponsorPage() {
           <About />
           <Founder photoUrl={photoUrl} />
           <HowItWorks />
+          <Lineup />
           <BrandGets />
           <WhatWeAsk />
           <Reach stats={state.stats} />
@@ -201,8 +198,6 @@ export default function SponsorPage() {
           <SponsorWall wall={state.wall} logoUrl={(id) => backend.logoUrl(id)} />
           <Testimonials items={state.testimonials} />
           <ClaimSection state={state} greetingBrand={state.greetingBrand} refCode={refCode} onSubmit={(p, logo) => backend.submit(p, logo)} />
-          {/* FTU-1100 (audit 12-3): the lineup sits after the sign-up, so a brand reads what it gets and signs up first. */}
-          <Lineup />
           <Faq />
         </div>
         <FinalCta />

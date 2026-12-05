@@ -1,4 +1,4 @@
-// @mutate supabase/functions/_shared/sponsorSignup.ts | : giveawayDayClosesUtc(d - 1)) <= nowMs); | : giveawayDayClosesUtc(d - 1)) < nowMs - 86_400_000);
+// @mutate supabase/functions/_shared/sponsorSignup.ts |   return days.filter((d) => Date.UTC(SPONSOR_EVENT_YEAR, 11, d, 6, 0, 0) <= nowMs); |   return days.filter((d) => Date.UTC(SPONSOR_EVENT_YEAR, 11, d, 6, 0, 0) < nowMs - 86_400_000);
 // @mutate src/components/sponsor/ClaimSection.tsx |           const full = atCap \|\| fullDays.has(d) \|\| closed; |           const full = atCap \|\| fullDays.has(d);
 // @mutate src/components/sponsor/ClaimSection.tsx |           const shown = closed ? C.claim.done : full ? C.claim.full : label; |           const shown = full ? C.claim.full : label;
 // @mutate supabase/functions/sponsor-25days/index.ts |   if (closed.length > 0) { |   if (closed.length > 999) {
@@ -59,12 +59,12 @@ describe("audit 12-1 #12: past days and today are closed", () => {
     expect(ALL.length).toBeGreaterThan(24);
   });
 
-  it("sponsor-25days refuses a closed day before it saves anything (answered as closed, FTU-1474)", () => {
+  it("sponsor-25days refuses a closed day before it saves anything (answered as full)", () => {
     const fn = blankComments(fs.readFileSync(path.join(ROOT, "supabase/functions/sponsor-25days/index.ts"), "utf8"));
     const check = fn.indexOf("closedGiveawayDays(s.days, Date.now())");
     expect(check).toBeGreaterThan(0);
     expect(check).toBeLessThan(fn.indexOf("sponsor_create_signup"));
-    expect(fn.slice(check, check + 400)).toMatch(/if \(closed\.length > 0\) \{[\s\S]*error: 'day_closed', closed_days: closed/);
+    expect(fn.slice(check, check + 400)).toMatch(/if \(closed\.length > 0\) \{[\s\S]*error: 'full', full_days: closed/);
   });
 });
 

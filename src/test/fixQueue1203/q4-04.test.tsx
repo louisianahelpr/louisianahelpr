@@ -136,9 +136,8 @@ describe("Q4-04: /sponsor", () => {
   });
 
   it("FTU-1093: after Dec 25 the sign-up asks for next December, with no calendar, any-day box or late-sponsor line", async () => {
-    // FTU-1094 (Q4-110): the last day closes for sign-ups when its post goes up, 7 PM on Dec 24 (01:00 UTC Dec 25).
-    expect(giveawaysOver(Date.UTC(2026, 11, 25, 0, 59))).toBe(false);
-    expect(giveawaysOver(Date.UTC(2026, 11, 25, 1, 0))).toBe(true);
+    expect(giveawaysOver(Date.UTC(2026, 11, 25, 5, 59))).toBe(false);
+    expect(giveawaysOver(Date.UTC(2026, 11, 25, 6, 0))).toBe(true);
     expect(withNextYearNote(null)).toBe(NEXT_YEAR_NOTE);
     expect(withNextYearNote("Ring the bell")).toBe(`${NEXT_YEAR_NOTE}\nRing the bell`);
     expect(withNextYearNote(withNextYearNote("x"))).toBe(`${NEXT_YEAR_NOTE}\nx`);

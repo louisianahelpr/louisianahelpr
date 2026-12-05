@@ -236,4 +236,5 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   alsoSaved: (names: string) => `También guardó regalos para ${names}.`,
   alsoSavedLink: "Ver todas mis listas",
   themeRowHead: "Compre por su personaje favorito",
+  backToTop: "Volver arriba",
 };

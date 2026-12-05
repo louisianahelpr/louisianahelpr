@@ -48,8 +48,6 @@ export type SponsorSubmitResult =
   | { ok: true; days: number[]; anyDay: boolean }
   | { ok: false; kind: "invalid"; errors: Partial<Record<string, SponsorFieldError | "logoType" | "logoSize">> }
   | { ok: false; kind: "full"; fullDays: number[] }
-  // FTU-1474 (audit 12-3): the day's post is already up, so it can't be picked any more.
-  | { ok: false; kind: "closed"; closedDays: number[] }
   | { ok: false; kind: "rateLimited" }
   | { ok: false; kind: "error" };
 

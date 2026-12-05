@@ -725,11 +725,9 @@ export const sponsorPage = {
     /** A day that is today or already past (audit 12-1 #12): its giveaway is announced, so it can't be picked. */
     done: "Done",
     /** The sign-up section has room for the full ask (owner 2026-11-18: sign-ups never close). */
-    deadline: "Late sponsors are always welcome. Pick a day still open, or tick 'Any day is fine' and we'll fit you in.",
+    deadline: "Late sponsors are always welcome. Pick any day still to come.",
     daysNote: "Days may still change as the calendar fills up. We'll confirm your day by email before it goes live.",
     anyDay: "Any day is fine",
-    /** FTU-1094 (audit 12-3): advice under the calendar when a picked day is in the next 3 days (a shipped prize may be late). */
-    soonHint: "Picking a day in the next 3 days? A digital gift card or local pickup works best.",
     selectedNone: "Pick at least one day, or tick the any-day box.",
     /** FTU-1093 (audit 12-3): once every December day is done, the sign-up saves a spot for next year (sign-ups never close, owner 11-18). */
     nextYear: {
@@ -779,9 +777,6 @@ export const sponsorPage = {
       logoSize: "That logo is over 5 MB. Try a smaller file.",
       url: "Enter a full web address that starts with https://",
       full: "Sorry, {days} just filled up. Pick another day?",
-      closed: "Sorry, {days} is no longer open. That day's post is already up. Pick another day?",
-      /** FTU-1474: the same banner for two or more days. */
-      closedMany: "Sorry, {days} are no longer open. Their posts are already up. Pick another day?",
       rateLimited: "Too many tries in a short time. Please wait a few minutes and try again.",
       generic: "Something went wrong and your sign-up wasn't saved. Please try again, or email admin@louisianahelpr.com.",
       /** FTU-1104: a picked day whose giveaway started while the form was open (not full: over). */

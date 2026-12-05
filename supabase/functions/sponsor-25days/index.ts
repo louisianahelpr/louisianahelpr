@@ -252,13 +252,12 @@ async function handleSignup(req: Request): Promise<Response> {
   }
   const s = v.value
 
-  // audit 12-1 #12: today and earlier days are over (today's giveaway is already announced), so the page drops them and
-  // asks for another day. "Any day" is still welcome. FTU-1474 (audit 12-3): answered as 'day_closed' (that one day; sign-ups themselves never close, owner 11-18), not 'full', so the
-  // page gives the real reason ("no longer open"), not "just filled up".
+  // audit 12-1 #12: today and earlier days are over (today's giveaway is already announced); answered like a full day
+  // so the page drops them and asks for another day. "Any day" is still welcome.
   const closed = closedGiveawayDays(s.days, Date.now())
   if (closed.length > 0) {
     logNotCreated('days_closed', { closed_days: closed, brand: s.brandName })
-    return json({ error: 'day_closed', closed_days: closed }, 409)
+    return json({ error: 'full', full_days: closed }, 409)
   }
   // FTU-1093 (audit 12-3): after Dec 25 every day is closed, so the sign-up is any day for NEXT December (sign-ups never
   // close, owner 11-18); the notes say so and the brand gets the next-year thank-you, not "confirm your day".

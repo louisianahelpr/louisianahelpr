@@ -220,7 +220,7 @@ export function orderDateLine(order: Pick<ShopOrder, "status" | "ready_date" | "
 }
 
 /** Area 07 M3: the order's status as a small pill (one style on both sides' cards). */
-function OrderStatusPill({ text }: { text: string }) {
+export function OrderStatusPill({ text }: { text: string }) {
   return (
     <p className="inline-flex max-w-full rounded-full bg-muted px-2.5 py-0.5 text-ds-11 font-semibold text-foreground [overflow-wrap:anywhere]" data-testid="shop-order-status">
       {text}

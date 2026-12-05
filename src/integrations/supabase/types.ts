@@ -14031,6 +14031,7 @@ export type Database = {
           quote_cents: number | null
           quote_note: string | null
           quoted_at: string | null
+          reopened_at: string | null
           shop_id: string
           statements: string[] | null
           statements_at: string | null
@@ -14052,6 +14053,7 @@ export type Database = {
           quote_cents?: number | null
           quote_note?: string | null
           quoted_at?: string | null
+          reopened_at?: string | null
           shop_id: string
           statements?: string[] | null
           statements_at?: string | null
@@ -14073,6 +14075,7 @@ export type Database = {
           quote_cents?: number | null
           quote_note?: string | null
           quoted_at?: string | null
+          reopened_at?: string | null
           shop_id?: string
           statements?: string[] | null
           statements_at?: string | null

@@ -90,15 +90,15 @@ const lastMessage = async (user) =>
 // FTU-1662 / FTU-0660: the rejection notice carries the reason once, with no "clearer document" tail.
 await q(`SELECT public.review_credential('${HELPR}', 'license', 'rejected', 'Document is blurry, please re-upload a clearer photo.')`);
 const lic = await lastMessage(HELPR);
-ok(lic === "Your license wasn't approved: Document is blurry, please re-upload a clearer photo. Open Licensed & Insured to send a new one.",
+ok(lic === "Your license wasn't approved: Document is blurry, please re-upload a clearer photo. Open Licenses & insurance to send a new one.",
   `FTU-1662 the license notice says the reason once and where to send a new one (got: ${lic})`);
 await q(`SELECT public.review_credential('${HELPR}', 'insurance', 'rejected', 'The policy expired in May')`);
 const ins = await lastMessage(HELPR);
-ok(ins === "Your insurance document wasn't approved: The policy expired in May. Open Licensed & Insured to send a new one.",
+ok(ins === "Your insurance document wasn't approved: The policy expired in May. Open Licenses & insurance to send a new one.",
   `FTU-0660 an expired policy is not told to send a clearer copy (got: ${ins})`);
 await q(`SELECT public.review_credential('${HELPR}', 'license', 'rejected', NULL)`);
 const bare = await lastMessage(HELPR);
-ok(bare === "Your license wasn't approved. Open Licensed & Insured to send a new one.", `FTU-1662 no reason reads cleanly (got: ${bare})`);
+ok(bare === "Your license wasn't approved. Open Licenses & insurance to send a new one.", `FTU-1662 no reason reads cleanly (got: ${bare})`);
 await q(`SELECT public.review_credential('${HELPR}', 'license', 'verified', NULL, current_date + 30)`);
 ok(/^Your professional license has been verified\./.test(await lastMessage(HELPR)), "the verified notice is unchanged");
 

@@ -17,5 +17,11 @@
 /** Typical review turnaround, phrased to drop straight into a sentence. */
 export const REVIEW_SLA = "under 2 hours";
 
-/** REVIEW_SLA for a Spanish reader. Change both together (fix queue 1203 FTU-0660, the credential rejection banner). */
-export const REVIEW_SLA_ES = "menos de 2 horas";
+/**
+ * The credential (license and insurance) review window. Not REVIEW_SLA: that is the ACCOUNT review turnaround.
+ * The Licenses & insurance screen says this window twice, in the rejection banner and in the business-name
+ * confirm, so both read it from here and can never give two different times (fix queue 1203 FTU-0660).
+ * Phrased to follow "review it" / "usually". Change the English and Spanish together.
+ */
+export const CREDENTIAL_REVIEW_WINDOW = "within one business day";
+export const CREDENTIAL_REVIEW_WINDOW_ES = "en un día hábil";

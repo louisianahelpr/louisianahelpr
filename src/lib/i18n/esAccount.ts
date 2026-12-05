@@ -434,5 +434,5 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "cred.badgeBenefit": "Quienes contratan ven esta insignia en su perfil.",
   "ref.copyLinkFailed": "No se pudo copiar. Su enlace es {url}",
   "cred.rejectedNoReason": "Envíe una copia nueva.",
-  "cred.rejectedWhen": "Normalmente lo revisamos en {sla}. Hasta entonces, quienes contratan no ven su insignia verificada.",
+  "cred.rejectedWhen": "Normalmente lo revisamos {window}. Hasta entonces, quienes contratan no ven su insignia verificada.",
 };

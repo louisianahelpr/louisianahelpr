@@ -4,7 +4,7 @@
 --    20260907195145_review_credential_clears_boolean_and_queue_reads_helper_credentials.sql (the newest definition)
 --    except the rejection notice. It added "Please re-upload a clearer document." to every reason, so "Document is
 --    blurry, please re-upload a clearer photo." read twice, and an expired or wrong-name document was told to send a
---    clearer copy. Now: "Your license wasn't approved: <reason>. Open Licensed & Insured to send a new one."
+--    clearer copy. Now: "Your license wasn't approved: <reason>. Open Licenses & insurance to send a new one."
 -- 2. SHO-501: declutter_notify_strict RESTATED verbatim from
 --    20261102113853_declutter_notices_retire_when_their_subject_moves_on.sql plus one check: a test-subject
 --    counterpart (public.is_test_subject: is_seed, test_accounts, fixture or test-domain email) never notifies a real
@@ -115,7 +115,7 @@ BEGIN
       -- FTU-1662 / FTU-0660: the reason is the admin's, written to the member; no fixed "clearer document" tail
       -- (the reason may be an expired date or a name that does not match), and a reason's own full stop is not doubled.
       CASE WHEN _credential = 'license' THEN 'Your license wasn''t approved' ELSE 'Your insurance document wasn''t approved' END
-        || COALESCE(': ' || NULLIF(rtrim(btrim(_reason), '. '), ''), '') || '. Open Licensed & Insured to send a new one.'
+        || COALESCE(': ' || NULLIF(rtrim(btrim(_reason), '. '), ''), '') || '. Open Licenses & insurance to send a new one.'
     END,
     CASE WHEN _decision = 'verified' THEN 'success' ELSE 'warning' END,
     '/profile?tab=credentials'

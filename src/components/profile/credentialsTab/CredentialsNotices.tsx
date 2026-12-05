@@ -6,7 +6,7 @@
 import { ShieldCheck, RefreshCcw, Send } from "lucide-react";
 import CredentialBadge from "@/components/CredentialBadge";
 import { wordInLang } from "@/lib/i18n/inLang";
-import { REVIEW_SLA, REVIEW_SLA_ES } from "@/lib/reviewSla";
+import { CREDENTIAL_REVIEW_WINDOW, CREDENTIAL_REVIEW_WINDOW_ES } from "@/lib/reviewSla";
 import { getLang } from "@/lib/i18n/currentLang";
 import { Button } from "@/components/ui/button";
 import { KIND_NOUN, KIND_NOUN_TITLE, type Kind } from "@/components/profile/credentialsTab/credentialKinds";
@@ -43,11 +43,12 @@ export function ReverifyBanner({ kind, hasReason }: { kind: "both" | Kind; hasRe
         >
           {/* FTU-0660: the reason is not always image clarity (expired, wrong name), so point at the reason instead.
               An admin can reject with no reason; then there is nothing below to point at. The review window comes
-              from REVIEW_SLA so this screen never states its own number. */}
+              from CREDENTIAL_REVIEW_WINDOW (not REVIEW_SLA, the account turnaround), the same constant the
+              business-name confirm reads, so this screen never states two times. */}
           {hasReason
             ? wordInLang("cred.rejectedBody", "Send a new copy that fixes the reason below.")
             : wordInLang("cred.rejectedNoReason", "Send a new copy.")}{" "}
-          {wordInLang("cred.rejectedWhen", `We usually review it in ${REVIEW_SLA}. Until then, your verified badge isn't visible to people hiring.`, { sla: getLang() === "es" ? REVIEW_SLA_ES : REVIEW_SLA })}
+          {wordInLang("cred.rejectedWhen", `We usually review it ${CREDENTIAL_REVIEW_WINDOW}. Until then, your verified badge isn't visible to people hiring.`, { window: getLang() === "es" ? CREDENTIAL_REVIEW_WINDOW_ES : CREDENTIAL_REVIEW_WINDOW })}
         </p>
       </div>
     </div>

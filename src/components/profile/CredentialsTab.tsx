@@ -23,6 +23,7 @@ import { CredentialsLoadFailed, credentialsTitle } from "@/components/profile/cr
 import { userFacingError } from "@/lib/userFacingError";
 import { CredentialCard } from "@/components/profile/credentialsTab/CredentialCard";
 import { CredentialsSummaryCard, ReverifyBanner, SendForReviewBar } from "@/components/profile/credentialsTab/CredentialsNotices";
+import { CREDENTIAL_REVIEW_WINDOW } from "@/lib/reviewSla";
 import { KIND_NOUN, type CredState, type Draft, type Kind } from "@/components/profile/credentialsTab/credentialKinds";
 
 interface CredentialFields {
@@ -576,8 +577,8 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
         title="Send your badge back to review?"
         description={
           trimmedName === ""
-            ? "Your badge comes off your profile while we re-check your documents without a business name. It comes back once we've looked — usually within one business day."
-            : `Your badge comes off your profile while we check “${trimmedName}” against the documents you sent. It comes back once we've looked — usually within one business day.`
+            ? `Your badge comes off your profile while we re-check your documents without a business name. It comes back once we've looked, usually ${CREDENTIAL_REVIEW_WINDOW}.`
+            : `Your badge comes off your profile while we check “${trimmedName}” against the documents you sent. It comes back once we've looked, usually ${CREDENTIAL_REVIEW_WINDOW}.`
         }
         primaryLabel="Save it"
         primaryTone="sienna"

@@ -259,8 +259,18 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       for (const r of res.routes) {
         if (!fails.some((f) => f.startsWith(`${r.path} `))) continue;
         console.error(`\n  ${r.path} path (${r.chunks} files):`);
-        for (const [f, b] of Object.entries(r.files).sort((a, b) => b[1] - a[1]))
+        for (const [f, b] of Object.entries(r.files).sort((a, b) => b[1] - a[1])) {
           console.error(`    ${(b / 1024).toFixed(2).padStart(8)} KB  ${f}`);
+          // The modules inside it, from its hidden sourcemap (vite.config.ts build.sourcemap), largest first.
+          const map = join(DIST, "assets", `${f}.map`);
+          if (b < 1024 || !existsSync(map)) continue;
+          const { sources = [], sourcesContent = [] } = JSON.parse(readFileSync(map, "utf8"));
+          sources
+            .map((s, i) => [s.replace(/^(\.\.\/)+/, ""), (sourcesContent[i] || "").length])
+            .sort((x, y) => y[1] - x[1])
+            .slice(0, 12)
+            .forEach(([s, n]) => console.error(`              ${(n / 1024).toFixed(1).padStart(6)} KB raw  ${s}`));
+        }
       }
       process.exit(1);
     }

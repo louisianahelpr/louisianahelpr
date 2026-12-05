@@ -101,12 +101,12 @@ describe("Q5-135 Home dashboard", () => {
     expect(esHomeMore["home.more.messages"]).toContain(es["inbox.title"]);
     const panel = code("src/components/NotificationPanelView.tsx");
     expect(panel).toContain('text-foreground">{t("inbox.title")}</span>');
-    expect(panel).toContain('t("notif.inboxUnread", { n: formatUnreadBadge(messagesUnread) }) : t("inbox.title")');
+    expect(panel).toContain('t("notif.messagesUnread", { n: formatUnreadBadge(messagesUnread) }) : t("inbox.title")');
     expect(panel).not.toContain('t("nav.messages")');
     expect(en["inbox.title"]).toBe("Inbox");
     expect(es["inbox.title"]).toBe("Buzón");
-    expect((en as Record<string, string>)["notif.inboxUnread"]).toBe("Inbox, {n} unread");
-    expect((es as Record<string, string>)["notif.inboxUnread"]).toBe("Buzón, {n} sin leer");
+    expect(en["notif.messagesUnread"]).toBe("Inbox, {n} unread");
+    expect(es["notif.messagesUnread"]).toBe("Buzón, {n} sin leer");
   });
 
   it("FTU-0086: the quiet-day Jobs near you leaves out jobs the member applied to", () => {

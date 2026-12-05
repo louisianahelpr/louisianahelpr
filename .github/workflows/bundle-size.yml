@@ -94,6 +94,14 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_test_key_for_e2e_only
         run: npm run build
 
+      - name: Upload dist (scratch only)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: dist
+          path: dist
+          retention-days: 1
+
       - name: No deferred vendor on the critical path
         # A SIZE budget cannot express "this vendor must stay LAZY", and that
         # gap is not hypothetical: ForgotPassword.tsx's static `@/lib/sentry`

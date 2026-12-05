@@ -26,7 +26,7 @@ import { track, AhaEvent } from "@/lib/analytics";
 import { pickRequestedProfile, type SafeProfileIdRow } from "@/lib/safeProfiles";
 import { takeMinePrefetch, takeMineQuestions } from "@/lib/declutter/minePrefetchTake";
 import { readItems, type ItemRead } from "@/lib/declutter/myReads";
-import { takeItemPhotosPrefetch, takeItemPrefetch } from "@/lib/declutter/itemPrefetchTake";
+import { spendItemPrefetch, takeItemPhotosPrefetch, takeItemPrefetch, type BootRead } from "@/lib/declutter/itemPrefetchTake";
 import { takeFirstScreenDropStates, takeFirstScreenItems, takeFirstScreenPhotos, takeFirstScreenWatching } from "@/lib/declutter/bootPrefetch";
 import { takeGuestDropStates, takeGuestItems, takeGuestPhotos } from "@/lib/declutter/guestBootPrefetch";
 import { checkoutPageFrom, type CheckoutPage } from "@/lib/payments/checkoutPage";
@@ -337,10 +337,14 @@ export async function fetchMySales(userId: string): Promise<Map<string, MySale>>
 /** The signed-in member, asked only when a boot hand-over exists (itemPrefetchTake.ts). */
 const sessionUserId = async () => (await supabase.auth.getSession()).data.session?.user.id;
 
-export async function fetchItem(itemId: string): Promise<DeclutterItem | null> {
+export async function fetchItem(itemId: string, read: BootRead = {}): Promise<DeclutterItem | null> {
   // B100 (Q2708): a cold item page asked for this row at boot (src/boot/declutterItemPrefetch.ts); taken once.
-  const prefetched = await takeItemPrefetch(itemId, sessionUserId);
-  if (prefetched !== undefined) return prefetched as DeclutterItem | null;
+  if (read.handOver !== false) {
+    const prefetched = await takeItemPrefetch(itemId, sessionUserId);
+    if (prefetched !== undefined) return prefetched as DeclutterItem | null;
+  }
+  // FTU-1762: asking the server spends the boot answer, so no later read is handed that older copy.
+  spendItemPrefetch(itemId, "item");
   const row = await readItems((cols) => supabase.from("declutter_items").select(cols).eq("id", itemId).maybeSingle());
   return (row ?? null) as DeclutterItem | null;
 }
@@ -433,14 +437,16 @@ export async function fetchDroppedIntoBudget(since: string, maxDollars: number):
   return new Set((unwrap(res) ?? []) as string[]);
 }
 
-export async function fetchPhotos(itemIds: string[]): Promise<DeclutterPhoto[]> {
+export async function fetchPhotos(itemIds: string[], read: BootRead = {}): Promise<DeclutterPhoto[]> {
   if (itemIds.length === 0) return [];
   const prefetched = await takeFirstScreenPhotos(itemIds);
   if (prefetched) return prefetched as DeclutterPhoto[];
   const guest = await takeGuestPhotos(itemIds); // Q2705: the guest list's photo rows, asked from the entry
   if (guest) return guest as DeclutterPhoto[];
-  const bootItem = itemIds.length === 1 ? await takeItemPhotosPrefetch(itemIds[0], sessionUserId) : undefined;
+  const bootItem = itemIds.length === 1 && read.handOver !== false ? await takeItemPhotosPrefetch(itemIds[0], sessionUserId) : undefined;
   if (bootItem) return bootItem as DeclutterPhoto[];
+  // FTU-1762: as fetchItem, asking the server spends the boot photo rows.
+  if (itemIds.length === 1) spendItemPrefetch(itemIds[0], "photos");
   const rows = unwrap(
     await supabase
       .from("declutter_item_photos")

@@ -12,6 +12,7 @@ import type { UseActivityActionsArgs } from "./activityActions/types";
 import { useOptimisticJobCache } from "./activityActions/useOptimisticJobCache";
 import { useApplicantsState } from "./activityActions/useApplicantsState";
 import { createOfferHandlers } from "./activityActions/useOfferHandlers";
+import { useResumeOfferAfterId } from "./activityActions/useResumeOfferAfterId";
 import { createLifecycleHandlers } from "./activityActions/useLifecycleHandlers";
 import { useCardExpansion } from "./useCardExpansion";
 import type { PaymentHeldSide, PaymentHeldWho } from "./PaymentHeldDialog";
@@ -152,6 +153,9 @@ export function useActivityActions({
     respondingInFlight,
     promptPayoutAfterHire: hiredPayout.offer,
   });
+
+  // FTU-1701: a Hire refused for the poster's ID reopens for the same applicant once the poster is verified.
+  useResumeOfferAfterId({ postedJobs, selectedJob, applications, applicationsLoading, loadApplications, openHire: setDeadlineDialogApp });
 
   const {
     tryCancelJob,

@@ -8,7 +8,7 @@
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx |     : offered.length === 2 ? tr("free.howBoth") |     : offered.length === 2 ? " to pick it up at their home or from their porch"
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | {t((trade ? TRADE_HANDOVER : FREE_HANDOVER)[h].title)} | {(trade ? TRADE_HANDOVER : FREE_HANDOVER)[h].title}
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | {t("free.pick")} | Pick
- * @mutate src/components/declutter/DeclutterFreeClaim.tsx | >{t("free.requests", { n: rows.length })}</h2> | >Requests ({rows.length})</h2>
+ * @mutate src/components/declutter/DeclutterFreeClaim.tsx | >{rows.length > 0 ? t("free.whoAskedN", { n: rows.length }) : t("free.whoAsked")}</h2> | >Who asked ({rows.length})</h2>
  * @mutate src/lib/declutter/pickupSlots.ts | const dayNames = () => (getLang() === "es" ? DAY_ES : DAY_EN); | const dayNames = () => DAY_EN;
  * @mutate src/lib/declutter/pickupSlots.ts |   const everyDay = es ? "Todos los días" : "Every day"; |   const everyDay = "Every day";
  */
@@ -82,7 +82,7 @@ describe("free items follow the member's language (F260q)", () => {
   it("English: the giver's list and the free checkout keep their words", async () => {
     __resetLangForTests();
     show(<FreeRequestsForGiver item={ITEM} />);
-    expect(await screen.findByText("Requests (1)")).toBeTruthy();
+    expect(await screen.findByText("Who asked (1)")).toBeTruthy();
     expect(screen.getByText("4.5 stars, 2 reviews")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Pick" })).toBeTruthy();
     cleanup();
@@ -94,7 +94,7 @@ describe("free items follow the member's language (F260q)", () => {
   it("Spanish: the giver's list and the free checkout", async () => {
     await spanish();
     show(<FreeRequestsForGiver item={ITEM} />);
-    expect(await screen.findByText("Solicitudes (1)")).toBeTruthy();
+    expect(await screen.findByText("Quién lo pidió (1)")).toBeTruthy();
     expect(screen.getByText("4.5 estrellas, 2 reseñas")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Elegir" })).toBeTruthy();
     cleanup();

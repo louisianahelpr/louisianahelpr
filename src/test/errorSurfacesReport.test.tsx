@@ -134,7 +134,7 @@ describe("every error surface reports with a screen tag", () => {
   it("ErrorBoundary", () => {
     silence();
     render(<ErrorBoundary><Boom /></ErrorBoundary>);
-    expect(screen.getByText(/Something went sideways/)).toBeTruthy();
+    expect(screen.getByText(/Something went wrong\./)).toBeTruthy();
     const tags = reportedTags();
     expect(tags.source).toBe("ErrorBoundary");
     expect(tags.kind).toBe(USER_ERROR_SCREEN);
@@ -305,14 +305,14 @@ describe("error-surface inventory", () => {
 // ── Q39: every error screen in src reaches the ops alert ledger ───────────
 //
 // INVENTORY FROM SOURCE: every .tsx file that renders error-screen copy
-// ("couldn't load", "We couldn’t load this page", "Something went sideways",
+// ("couldn't load", "We couldn’t load this page", "Something went sideways", the crash title "Something went wrong.",
 // "We couldn't verify your access") outside comments / toasts / console /
 // report() lines. Each must report with kind "user-error-screen" — by
 // rendering <ErrorState> (which does), by rendering <ReportErrorScreen>, or by
 // its own report(..., { kind: USER_ERROR_SCREEN }). The only other way out is
 // EXCUSED_INLINE, for one-line rows that are not a screen, and that list is
 // two-way (an excused file that stops matching is stale).
-const ERROR_COPY = /(?:We\s+)?[Cc]ouldn(?:'|&apos;|\u2019)t load\b|We couldn’t load this page|This page hit a problem|Something went sideways|We couldn't verify your access|We couldn[’']t open this page/;
+const ERROR_COPY = /(?:We\s+)?[Cc]ouldn(?:'|&apos;|\u2019)t load\b|We couldn’t load this page|This page hit a problem|Something went sideways|"Something went wrong\."|We couldn't verify your access|We couldn[’']t open this page/;
 
 function errorCopyLines(src: string): number[] {
   const hits: number[] = [];

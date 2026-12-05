@@ -190,7 +190,7 @@ describe("full-page error screens say offline only when it is confirmed", () => 
     await tick();
     render(<ErrorBoundary><Boom /></ErrorBoundary>);
     expect(screen.queryByText("You're offline.")).toBeNull();
-    expect(screen.getByText("Something went sideways.")).toBeTruthy();
+    expect(screen.getByText("Something went wrong.")).toBeTruthy();
   });
 
   it("ErrorBoundary: offline confirmed -> 'You're offline.'", async () => {

@@ -10,7 +10,6 @@
  * lines; titles show in smart title case (displayTitle, display only).
  */
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
-
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ChevronDown, Clock, Heart, MapPin, MessageCircle, Share2, ShieldCheck } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -31,6 +30,7 @@ import {
   fetchWatching,
   photoPublicUrl,
 } from "@/lib/declutter/api";
+import { bootRead } from "@/lib/declutter/itemPrefetchTake";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice, milesBetween, milesLabel, itemPriceLabel } from "@/lib/declutter/distance";
 import { DeliveryPriceList } from "./DeliveryPriceList";
@@ -129,9 +129,9 @@ export default function ItemView({ itemId }: { itemId: string }) {
   const validId = isItemId(itemId);
   const qc = useQueryClient();
   // DEC-061: from a Browse card the page paints at once from the row Browse already holds; the fresh read replaces it.
-  const item = useQuery({ queryKey: ["declutter", "item", itemId], queryFn: () => fetchItem(itemId), enabled: validId,
+  const item = useQuery({ queryKey: ["declutter", "item", itemId], queryFn: (ctx) => fetchItem(itemId, bootRead(ctx)), enabled: validId,
     placeholderData: () => seedItemFromBrowse(qc, itemId) });
-  const photos = useQuery({ queryKey: ["declutter", "item-photos", itemId], queryFn: () => fetchPhotos([itemId]), enabled: validId,
+  const photos = useQuery({ queryKey: ["declutter", "item-photos", itemId], queryFn: (ctx) => fetchPhotos([itemId], bootRead(ctx)), enabled: validId,
     placeholderData: () => seedPhotosFromBrowse(qc, itemId) });
   const watching = useQuery({
     queryKey: ["declutter", "watching", user?.id],

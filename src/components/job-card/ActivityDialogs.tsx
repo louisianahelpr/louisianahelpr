@@ -242,6 +242,7 @@ export function ActivityDialogs(props: ActivityDialogsProps) {
             reviewCount: props.deadlineDialogApp.reviewCount ?? null,
           }}
           onClose={() => props.setDeadlineDialogApp(null)}
+          draftKey={props.deadlineDialogApp.id}
         />
       )}
 

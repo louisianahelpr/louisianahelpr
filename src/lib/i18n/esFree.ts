@@ -70,4 +70,6 @@ export const esFree: Record<keyof typeof enFree, string> = {
   "free.giveBody48": "{name} tiene 48 horas para elegir una hora de recogida. A los demás que lo pidieron les avisamos que fue para otra persona.",
   "free.pickedAt": "{name} ya sabe que es suyo. Pidió recogerlo: {time}. Téngalo listo para esa hora.",
   "free.picked48": "{name} tiene 48 horas para elegir una hora de recogida.",
+  "free.whoAsked": "Quién lo pidió",
+  "free.whoAskedN": "Quién lo pidió ({n})",
 };

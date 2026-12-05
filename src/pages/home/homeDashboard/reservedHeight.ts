@@ -53,7 +53,7 @@ export function readHomeWelcome(): boolean {
   try {
     return localStorage.getItem(WELCOME_KEY) === "1";
   } catch {
-    return false;
+    return false; // storage blocked (private window): the usual bones, as before this hint existed
   }
 }
 

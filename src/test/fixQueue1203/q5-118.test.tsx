@@ -7,18 +7,21 @@
  * @mutate src/components/profile/SettingsTab.tsx |       <Group title="Alerts"> |       <Group title="Updates">
  * @mutate src/pages/u/PublicProfilePage.tsx | <p className="line-clamp-2 break-words text-ds-14 | <p className="truncate text-ds-14
  * @mutate src/pages/user/RecognitionRow.tsx |         "A paid background screening was completed and cleared.", |         "A paid background screening was completed and cleared. Earned by ordering a background check from Profile.",
+ * @mutate src/components/declutter/useWantedAnswerLink.ts |     if (post && !post.replied) open(post); |     if (post && !post.replied) void post;
+ * @mutate src/pages/u/PublicProfilePage.tsx | <Link to={signedIn ? wantedAnswerHref(w) : guestAware(quickListHref(w), signedIn)} | <Link to={guestAware(quickListHref(w), signedIn)}
  * @mutate src/components/profile/publicProfile/ProfileGoneActions.tsx |         <Link to="/helprs"> |         <Link to="/jobs">
  */
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, cleanup, fireEvent } from "@testing-library/react";
-import { MemoryRouter, useLocation } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { blankComments } from "@/test/helpers/blankNonCode";
+import { toast } from "sonner";
 
 vi.mock("@/pages/post-job/useSavedJobAddress", () => ({ useSavedJobAddress: () => ({ savedAddress: null, otherSavedAddresses: [] }) }));
-vi.mock("sonner", () => ({ toast: vi.fn() }));
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn() }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1", email: "lexi@example.com", identities: [] }, profile: null, isAdmin: false, refresh: vi.fn() }) }));
 vi.mock("@/components/landing/useSectionsOpen", async (orig) => ({ ...(await orig<object>()), useOpenToEveryoneAnswer: () => null }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));
@@ -41,6 +44,11 @@ import { esPublic } from "@/lib/i18n/esPublic";
 import { enYourPage } from "@/lib/i18n/enYourPage";
 import { esYourPage } from "@/lib/i18n/esYourPage";
 import type { Profile } from "@/components/profile/profileLanding/types";
+import { useWantedAnswerLink } from "@/components/declutter/useWantedAnswerLink";
+import { quickListHref, wantedAnswerHref } from "@/lib/declutter/wantedLinks";
+import { enDeclSell } from "@/lib/i18n/enDeclSell";
+import { esDeclSell } from "@/lib/i18n/esDeclSell";
+import type { WantedNear } from "@/lib/declutter/wanted";
 
 afterEach(cleanup);
 
@@ -223,5 +231,61 @@ describe("Fix queue 1203 Q5-118: public profile pages", () => {
     const rr = read("src/pages/user/RecognitionRow.tsx");
     expect(rr).toContain('"A paid background screening was completed and cleared."');
     expect(rr).not.toContain("Earned by ordering a background check from Profile");
+  });
+});
+
+describe("Fix queue 1203 Q5-118: a profile's I have this can use a listing you already have", () => {
+  const post = (id: string, replied = false): WantedNear => ({ id, what: "Crib", category: "baby", max_price_cents: 5000, poster_name: "Ann B.", miles: 3, expires_at: "2027-01-01T00:00:00Z", replied });
+  const quick = quickListHref({ id: "p9", max_price_cents: 5000, what: "Crib" });
+  // The hook lives in the Wanted tab's section on /declutter, so it is mounted only there, as in the app.
+  function Probe({ data, open }: { data: WantedNear[]; open: (p: WantedNear) => void }) {
+    useWantedAnswerLink({ data, isLoading: false, isError: false }, open, "gone");
+    return null;
+  }
+  function At() {
+    const l = useLocation();
+    return <p data-testid="at">{l.pathname + l.search}</p>;
+  }
+  const mount = (url: string, data: WantedNear[], state?: unknown) => {
+    const open = vi.fn();
+    const view = render(<MemoryRouter initialEntries={[{ pathname: url.split("?")[0], search: `?${url.split("?")[1] ?? ""}`, state }]}><Routes><Route path="/declutter" element={<Probe data={data} open={open} />} /><Route path="*" element={null} /></Routes><At /></MemoryRouter>);
+    return { open, at: () => view.getByTestId("at").textContent };
+  };
+
+  it("FTU-1325: a member's I have this on a profile goes to the Wanted tab, with the quick list kept for later", () => {
+    const pp = read("src/pages/u/PublicProfilePage.tsx");
+    expect(pp).toContain("<Link to={signedIn ? wantedAnswerHref(w) : guestAware(quickListHref(w), signedIn)} state={signedIn ? { quickList: quickListHref(w) } : undefined}");
+    expect(wantedAnswerHref({ id: "p1" })).toBe("/declutter?tab=wanted&answer=p1");
+    expect(read("src/components/declutter/DeclutterWantedReplies.tsx")).toContain('useWantedAnswerLink(near, setReplying, tr("dsl.wh.answerGone"));');
+    expect(enDeclSell["dsl.wh.answerGone"]).toBe("That post has closed, or it's too far from you to answer.");
+    expect(esDeclSell["dsl.wh.answerGone"]).toBeTruthy();
+  });
+
+  it("FTU-1325: ?answer with no ?item opens I have this on that post with nothing picked, then clears the link", () => {
+    const { open, at } = mount("/declutter?tab=wanted&answer=p1", [post("p2"), post("p1")]);
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(open.mock.calls[0][0].id).toBe("p1");
+    expect(at()).toBe("/declutter?tab=wanted");
+  });
+
+  it("FTU-1325: a post out of reach falls back to the quick list; with none, it says why", () => {
+    const a = mount("/declutter?tab=wanted&answer=p9", [post("p1")], { quickList: quick });
+    expect(a.open).not.toHaveBeenCalled();
+    expect(a.at()).toBe(quick);
+    cleanup();
+    const b = mount("/declutter?tab=wanted&answer=p9", [post("p1")]);
+    expect(b.open).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith("gone");
+    expect(b.at()).toBe("/declutter?tab=wanted");
+  });
+
+  it("FTU-1325: an answered post says so; the seller alert's ?item link is left to its own handler", () => {
+    const a = mount("/declutter?tab=wanted&answer=p1", [post("p1", true)]);
+    expect(a.open).not.toHaveBeenCalled();
+    expect(toast).toHaveBeenCalledWith("You already answered this post.");
+    cleanup();
+    const b = mount("/declutter?tab=wanted&answer=p1&item=i1", [post("p1")]);
+    expect(b.open).not.toHaveBeenCalled();
+    expect(b.at()).toBe("/declutter?tab=wanted&answer=p1&item=i1");
   });
 });

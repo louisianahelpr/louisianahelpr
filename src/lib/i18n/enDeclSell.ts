@@ -524,6 +524,8 @@ export const enDeclSell = {
   "ddv.shop.handedOver": "The shop says they handed it over.",
   "ddv.stop.awayLabelShop": "The shop wasn't there: a photo of the door, taken at the pickup address",
   "ddv.stop.awayQShop": "Report that the shop wasn't there?",
+  // Fix queue 1203 FTU-1325: a profile's I have this on a post that is closed or out of reach.
+  "dsl.wh.answerGone": "That post has closed, or it's too far from you to answer.",
 } as const;
 
 addEnglish(enDeclSell);

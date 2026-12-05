@@ -49,7 +49,7 @@ import {
 } from "@/lib/profileLink/api";
 import { HIRE_PARAM, hireGuestHref, hireOfferPath, hireTargetByHandle } from "@/lib/hireMe";
 import { isHelprTeam } from "@/lib/helprTeam";
-import { quickListHref } from "@/lib/declutter/wantedLinks";
+import { quickListHref, wantedAnswerHref } from "@/lib/declutter/wantedLinks";
 import { PublicProfileReviews, reviewTotal } from "@/components/profile/publicProfile/PublicProfileReviews";
 import { PublicProfileOwnerSteps } from "@/components/profile/publicProfile/PublicProfileOwnerSteps";
 import { PublicProfileSkeleton } from "@/components/profile/publicProfile/PublicProfileSkeleton";
@@ -432,7 +432,9 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
                       comes back to it. Never on your own page. */}
                   {!isMe && (
                     <Button asChild variant="outline" size="sm" className="shrink-0 rounded-full">
-                      <Link to={guestAware(quickListHref(w), signedIn)} data-testid="pp-wanted-reply">I have this</Link>
+                      {/* Fix queue 1203 FTU-1325: a member answers on the Wanted tab, where a listing they already have can
+                          answer it; the quick list rides along for when the post is out of their reach. */}
+                      <Link to={signedIn ? wantedAnswerHref(w) : guestAware(quickListHref(w), signedIn)} state={signedIn ? { quickList: quickListHref(w) } : undefined} data-testid="pp-wanted-reply">I have this</Link>
                     </Button>
                   )}
                 </li>

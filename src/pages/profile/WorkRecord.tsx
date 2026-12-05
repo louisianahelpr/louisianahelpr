@@ -254,7 +254,6 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
                     thirds of the sheet empty and read as a fragment of a row
                     rather than the row itself (owner: "space this out
                     better"). */}
-                {/* Fix queue 1203 V-430: the three values share one style (semi-bold, dark, 14px) and one top line. */}
                 <div className="grid grid-cols-3 items-start gap-x-4 gap-y-3">
                   <div>
                     <p className="text-ds-12 font-sans text-muted-foreground mb-0.5">

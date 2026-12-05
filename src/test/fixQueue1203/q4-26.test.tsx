@@ -48,6 +48,7 @@ import { MonthlyGoalCard } from "@/components/profile/MonthlyGoalCard";
 import { EarningsForecastCard } from "@/components/profile/EarningsForecastCard";
 import { EarningsBreakdownCharts } from "@/components/profile/EarningsBreakdownCharts";
 import type { SalePayout } from "@/lib/declutter/salePayouts";
+import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import type { StripePayoutData } from "@/components/profile/earningsTab/types";
 
 function withQuery(children: ReactNode) {
@@ -156,5 +157,19 @@ describe("Q4-26", () => {
     // Only the sent payout counts ($40), never the one not sent yet.
     expect(list.textContent).toMatch(/Declutter sales\$40(\.00)?$/);
     expect(list.textContent).not.toContain("$55");
+  });
+
+  it("FTU-0673: a Spanish reader sees the sales bucket in Spanish", async () => {
+    const paid = { order_id: "o1", title: "Oak rocking chair", status: "succeeded", amount_cents: 4000, executed_at: new Date().toISOString(), settled_by_hand_cents: null } as unknown as SalePayout;
+    setLang("es");
+    await ensureLangLoaded();
+    try {
+      render(<EarningsBreakdownCharts earningsJobs={[]} feeFallbackPercent={10} firstPayoutFee={0} ledger={[]} salePayouts={[paid]} />);
+      const list = screen.getByRole("list", { name: "Take-home by job category" });
+      expect(list.textContent).toContain("Ventas de Declutter");
+      expect(list.textContent).not.toContain("Declutter sales");
+    } finally {
+      __resetLangForTests();
+    }
   });
 });

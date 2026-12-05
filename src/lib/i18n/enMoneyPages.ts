@@ -211,6 +211,8 @@ export const enMoneyPages = {
   "mny.w.finishSetup": "Finish payout setup",
   // FTU-0671: the payout account's Stripe button while a payout failure is open.
   "mny.ps.fixBank": "Fix your bank on Stripe",
+  // FTU-0673: More insights' bucket for paid Declutter sales.
+  "mny.ins.sales": "Declutter sales",
 } as const;
 
 addEnglish(enMoneyPages);

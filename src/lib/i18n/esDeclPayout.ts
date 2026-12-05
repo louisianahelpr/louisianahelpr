@@ -51,5 +51,5 @@ export const esDeclPayout: Record<keyof typeof enDeclPayout, string> = {
   "dpo.checkingBody": "Vendió {items}. Sus {amount} salen en cuanto Stripe termine. No tiene que hacer nada.",
   "dpo.checkingBodyNoItems": "Sus {amount} salen en cuanto Stripe termine. No tiene que hacer nada.",
   "dpo.splitNowLater": "{ready} ya está listo para enviar. Los otros {later} llegan después de las entregas.",
-  "dpo.allAfterHandover": "Aparece en Perfil › Dinero cuando se haga la entrega.",
+  "dpo.allAfterHandover": "Todo llega después de las entregas.",
 };

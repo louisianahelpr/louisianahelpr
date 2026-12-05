@@ -18159,6 +18159,10 @@ export type Database = {
         Args: { p_order_id: string; p_task: string }
         Returns: Json
       }
+      declutter_door_place_line: {
+        Args: { p_order_id: string; p_to: string }
+        Returns: string
+      }
       declutter_handover_refused: {
         Args: { p_handover: string; p_lines: string[] }
         Returns: boolean

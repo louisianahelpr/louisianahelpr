@@ -37,8 +37,8 @@ export const PROOF_RECORDED_AT = "2026-10-23";
 /** The Jobs section's one line under its heading: the two facts, ID first while the ID check is on. */
 export function proofLine(idOn: boolean): string {
   return idOn
-    ? "Photo ID checked before anyone hires or heads out. Paid only when it’s done."
-    : "You pick who helps. Paid only when it’s done.";
+    ? "Photo ID checked before anyone hires or heads out. Helprs get paid when it’s done."
+    : "Jobs your neighbors posted. Apply, get picked, and get paid when it’s done.";
 }
 
 export function useProofLine(): string {

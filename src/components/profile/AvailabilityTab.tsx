@@ -326,8 +326,8 @@ export function AvailabilityTab({ userId, onBack }: AvailabilityTabProps) {
               // device clock) read a different wall-clock expiry than the
               // poster reading the same signal on the applicant card.
               ? wordInLang("jh.a.until", `Until ${availableUntil!.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: ZONE })}`, { time: availableUntil!.toLocaleTimeString(lang === "es" ? "es-US" : "en-US", { hour: "numeric", minute: "2-digit", timeZone: ZONE }) })
-              // FTU-0655: say who sees the switch.
-              : `${offSubtitle()} ${wordInLang("jh.a.whoSees", "Posters see “Available now” on your applications.")}`}
+              // FTU-0655: say who sees the switch. Its own span, so the off line (FTU-1739's "Save your hours") stays whole.
+              : <><span>{offSubtitle()}</span> <span data-testid="availability-who-sees">{wordInLang("jh.a.whoSees", "Posters see “Available now” on your applications.")}</span></>}
           </p>
         </div>
         <Switch

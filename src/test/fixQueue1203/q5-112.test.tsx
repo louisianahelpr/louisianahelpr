@@ -13,7 +13,7 @@
  * @mutate src/components/profile/DeleteAccountReauth.tsx |           {hasPasswordSignIn(user) && ( |           {true && (
  * @mutate api/og-profile.ts | fontWeight: 600, whiteSpace: "nowrap" }, "Louisiana Helpr") | fontWeight: 600 }, "Louisiana Helpr")
  */
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -87,7 +87,7 @@ describe("Q5-112 You, profiles, settings", () => {
 
   it("FTU-0655: the off line says posters see Available now on your applications", () => {
     const src = code("src/components/profile/AvailabilityTab.tsx");
-    expect(src).toContain('`${offSubtitle()} ${wordInLang("jh.a.whoSees", "Posters see “Available now” on your applications.")}`');
+    expect(src).toContain(': <><span>{offSubtitle()}</span> <span data-testid="availability-who-sees">{wordInLang("jh.a.whoSees", "Posters see “Available now” on your applications.")}</span></>}');
   });
 
   it("FTU-1402: no double error, an inline Try again when the switches' read fails, and a reserve while loading", () => {

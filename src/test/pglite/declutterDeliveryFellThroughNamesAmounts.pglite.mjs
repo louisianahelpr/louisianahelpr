@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261203210500_declutter_delivery_fell_through_names_amounts.sql (FTU-1164, fix queue Q4-02): when no
+ * PGlite proof for 20261205150000_declutter_delivery_fell_through_names_amounts.sql (FTU-1164, fix queue Q4-02): when no
  * Helpr takes a delivery with under 48 h left of the 7 days, the buyer's "Your delivery fell through" notice names the
  * delivery refund and the item refund (the amount the close records), with "(less the card cost)" only when the card
  * cost is kept. Every other notice is unchanged.
@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG_DIR = fileURLToPath(new URL("../../../supabase/migrations/", import.meta.url));
-const THIS = "20261203210500_declutter_delivery_fell_through_names_amounts.sql";
+const THIS = "20261205150000_declutter_delivery_fell_through_names_amounts.sql";
 const MUTANT = process.env.MUTANT ?? "";
 const MUTANTS = {
   // The card-cost words show under every policy.

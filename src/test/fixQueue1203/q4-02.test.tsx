@@ -14,7 +14,7 @@
  * @mutate src/lib/declutter/decideBy.ts |   const locale = lang === "es" ? "es-US" : "en-US"; |   const locale = "en-US";
  * @mutate src/components/declutter/DeclutterProblemOpen.tsx | problem.reporter_side === side \|\| otherSideAdded ? "dpr.decideBy" | problem.reporter_side === side ? "dpr.decideBy"
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |   const otherSideAdded = !!problem && openProblemRow.data?.id === problem.id && !!(openProblemRow.data.other_side_at \|\| openProblemRow.data.other_side_note); |   const otherSideAdded = false;
- * @mutate supabase/migrations/20261203210500_declutter_delivery_fell_through_names_amounts.sql | $%s for delivery comes back in full, and $%s for the item%s. | What you paid for delivery comes back in full, and most of the rest of your payment.%s%s%s
+ * @mutate supabase/migrations/20261205150000_declutter_delivery_fell_through_names_amounts.sql | $%s for delivery comes back in full, and $%s for the item%s. | What you paid for delivery comes back in full, and most of the rest of your payment.%s%s%s
  * Behaviour (FTU-1164): src/test/pglite/declutterDeliveryFellThroughNamesAmounts.pglite.mjs (3x; NEW_MIGRATION=skip and MUTANT=always/order turn it red, measured 2026-12-03).
  * Behaviour (FTU-0820 joined refund): src/test/pglite/declutterProblemDecideByEveryProblem.pglite.mjs (NEW_MIGRATION=skip-join turns its joined-refund [fix] check red, measured 2026-12-03).
  * @mutate src/components/declutter/DeclutterNoHelpr.tsx |   const canMove = addHelpr && !!setup.data && setupKindsFor(setup.data.item_details, "pickup_home").includes("move"); |   const canMove = !!setup.data;
@@ -164,8 +164,9 @@ describe("Q4-02 Declutter delivery", () => {
     cleanup();
     const due = [{ id: "a" }, { id: "b" }] as DeclutterItem[];
     render(<PriceNudgeSummary due={due} onOpen={() => {}} />);
-    expect(screen.getByText(/2 publicaciones no se han vendido en 2 semanas\./)).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Bajar los precios" })).toBeTruthy();
+    // The nudge line itself was moved to the dictionary on the train (dt5.nudge.*, another packet); it reads Spanish here.
+    expect(screen.getByText(/2 anuncios no se han vendido en 2 semanas\./)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Bajar precios" })).toBeTruthy();
     // Every word the seller delivery card draws comes from t(): no English JSX text or quoted sentence is left.
     const sds = code("src/components/declutter/SellerDeliverySettings.tsx");
     expect(sds).not.toMatch(/>\s*(?:Free|A set price|Days off|Remove|Add day off|Cancel|or more)\s*</);
@@ -236,7 +237,7 @@ describe("Q4-02 Declutter delivery", () => {
     const src = code("src/components/declutter/DeliveryOnlinePill.tsx");
     expect(src).toMatch(/className="pointer-events-none fixed left-4 z-40 flex"/);
     expect(src).not.toMatch(/fixed inset-x-0 z-40 flex justify-center/);
-    expect(src).toMatch(/placement === "dock" && \(isWebDesktop \|\| ownBottomBar \|\| dockPillHiddenOn\(pathname, search\)\)/);
+    expect(src).toMatch(/placement === "dock" && \(isWebDesktop \|\| onDeliverTab \|\| ownBottomBar \|\| dockPillHiddenOn\(pathname, search\)\)/);
   });
 
   it("DEC-211 / FTU-1164: the no-Helpr card shows the refund on the button, says why it is less, no strike, and that booking ends the choice", async () => {
@@ -340,7 +341,7 @@ describe("Q4-02 Declutter delivery", () => {
   });
 
   it("FTU-1164: the 'Your delivery fell through' notice names the delivery refund and the item refund, less the card cost", () => {
-    const f = "supabase/migrations/20261203210500_declutter_delivery_fell_through_names_amounts.sql";
+    const f = "supabase/migrations/20261205150000_declutter_delivery_fell_through_names_amounts.sql";
     // It is the newest definition of the function that sends the notice.
     const newest = readdirSync(resolve(REPO, "supabase/migrations")).filter((x: string) => x.endsWith(".sql")).sort()
       .filter((x: string) => /FUNCTION public\.declutter_delivery_on_task_event\(/.test(readFileSync(resolve(REPO, "supabase/migrations", x), "utf8"))).pop();

@@ -240,8 +240,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
           : !meetupReady ? t("dbuy.co.waitSpot")
             : !pickupTimeReady ? (meetingUp ? t("dbuy.co.waitMeetTime") : t("dbuy.co.waitPickupTime"))
               : null;
-  // DEC-218 (review): while the Pay bar is pinned to the bottom (it sticks once Pay can be pressed), the page says so,
-  // and the floating "Online for deliveries" chip stays off it on any URL (DeliveryOnlinePill).
+  // DEC-218 (review): a pinned Pay bar marks the page, so the floating Online chip stays off it (DeliveryOnlinePill).
   useOwnBottomBar(!payWaitsOn);
   const addressId = `dcl-dropoff-${sellerId}`;
   // Q2106 S5: the buyer's own gift card pays first (DeclutterGiftPicker); the split is from the total Pay carries,

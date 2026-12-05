@@ -2,7 +2,7 @@
  * DEC-218 (fix queue Q4-02, review): checkout's sticky Pay bar also pins itself on plain /declutter?tab=buying (no
  * ?checkout=), so the route rule alone left the floating "Online for deliveries" chip over it. The bar marks the page
  * while pinned (src/lib/ownBottomBar.ts) and the dock chip hides whenever that mark is set.
- * @mutate src/components/declutter/DeliveryOnlinePill.tsx |   if (placement === "dock" && (isWebDesktop \|\| ownBottomBar \|\| dockPillHiddenOn(pathname, search))) return null; |   if (placement === "dock" && (isWebDesktop \|\| dockPillHiddenOn(pathname, search))) return null;
+ * @mutate src/components/declutter/DeliveryOnlinePill.tsx |   if (placement === "dock" && (isWebDesktop \|\| onDeliverTab \|\| ownBottomBar \|\| dockPillHiddenOn(pathname, search))) return null; |   if (placement === "dock" && (isWebDesktop \|\| onDeliverTab \|\| dockPillHiddenOn(pathname, search))) return null;
  * @mutate src/lib/ownBottomBar.ts | const read = () => pinned > 0; | const read = () => false;
  */
 import { afterEach, describe, expect, it, vi } from "vitest";

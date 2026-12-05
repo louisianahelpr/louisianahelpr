@@ -11,15 +11,15 @@
  * @mutate supabase/migrations/20261110205345_push_titles_fit_lock_screen.sql |           PERFORM public.helpr_task_give_job_strike(t.helpr_id, 'delivery_no_show', t.id,\n            'The seller said | PERFORM public.helpr_task_log(t.id, 'helpr_no_show', t.helpr_id,\n            'The seller said
  * @mutate supabase/migrations/20261103222939_q2390_helpr_answer_take_item_report_problem_answer_no_show_fault_report_copy_not_found_is_404.sql | VALUES (o.id, v_uid, 'helpr', 'no_show', btrim(p_note), | VALUES (o.id, v_uid, 'seller', 'no_show', btrim(p_note),
  * LEAD-BUY44 (20261031140431): the seller is told Delivered. Behaviour: src/test/pglite/helprDeliverySellerToldDelivered.pglite.mjs.
- * @mutate supabase/migrations/20261203215320_declutter_seller_picked_up_notice_payout_rule.sql |     PERFORM public.declutter_notify(o.seller_id, 'payment', 'Delivered', |     PERFORM public.declutter_notify(o.buyer_id, 'payment', 'Delivered',
+ * @mutate supabase/migrations/20261205150000_declutter_delivery_fell_through_names_amounts.sql |     PERFORM public.declutter_notify(o.seller_id, 'payment', 'Delivered', |     PERFORM public.declutter_notify(o.buyer_id, 'payment', 'Delivered',
  * LEAD-NOHELPR-NOTICE (20261031170803): the two no-Helpr notices name BUY-2's cancel. Behaviour:
  *   src/test/pglite/declutterNoHelprNoticeOffersRefund.pglite.mjs (3x; NEW_MIGRATION=skip red, 2 mutants red). No fee is
  *   named anywhere (membersSeeNoFeeWords): the Buying card shows the amount that comes back.
- * @mutate supabase/migrations/20261203215320_declutter_seller_picked_up_notice_payout_rule.sql |  or cancel the sale for a refund. Buying shows how much comes back before you choose.', | .',
+ * @mutate supabase/migrations/20261205150000_declutter_delivery_fell_through_names_amounts.sql |  or cancel the sale for a refund. Buying shows how much comes back before you choose.', | .',
  * AUD31-24 part: the Terms and the checkout's delivery line say the same.
  * @mutate src/pages/info/legal/TermsSection.tsx | , or cancel the sale for a refund. Buying shows how much comes back before you choose.</p> | .</p>
  * @mutate src/lib/i18n/enDeclBuy.ts | , or cancel for a refund. You can offer the Helpr more while you wait.", | . You can offer the Helpr more while you wait.",
- * @mutate supabase/migrations/20261203215320_declutter_seller_picked_up_notice_payout_rule.sql | The buyer can book a pickup at your home or cancel the sale. If they cancel, your item goes back on sale.' | The buyer will book a pickup at your home.'
+ * @mutate supabase/migrations/20261205150000_declutter_delivery_fell_through_names_amounts.sql | The buyer can book a pickup at your home or cancel the sale. If they cancel, your item goes back on sale.' | The buyer will book a pickup at your home.'
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -76,8 +76,9 @@ describe("soldstates-5: the seller's 'The Helpr didn't come'", () => {
 
 describe("LEAD-BUY44: the seller hears a Helpr delivery was delivered", () => {
   it("the 'delivered' step tells the seller, naming the item, opening Selling", () => {
-    // DEC-212 (20261203215320) restated it verbatim but the seller's 'Picked up' payout words.
-    expect(newestFunction("declutter_delivery_on_task_event").file).toContain("20261203215320");
+    // DEC-212 (20261203215320) restated it verbatim but the seller's 'Picked up' payout words; FTU-1164 (fix queue Q4-02,
+    // 20261205150000) restated that verbatim but the fell-through notice, which names its amounts.
+    expect(newestFunction("declutter_delivery_on_task_event").file).toContain("20261205150000");
     expect(flat("declutter_delivery_on_task_event")).toContain(
       "PERFORM public.declutter_notify(o.seller_id, 'payment', 'Delivered', format('The Helpr left %s at the buyer''s address.");
   });

@@ -8,9 +8,10 @@
 -- parenthetical shows only under the keep_card_fee policy (a seller_out close keeps nothing back). No fee name or
 -- number is shown (membersSeeNoFeeWords): "card cost" is the members' word, as the refund notices already say.
 --
--- Restated verbatim from the NEWEST CREATE of declutter_delivery_on_task_event, 20261031170803 (measured 2026-12-03
--- with git grep over the worktree, origin/main and origin/train/ftux-1203: none newer). The ONLY change is the marked
--- block. Words only: no status, money or strike changes.
+-- Restated verbatim from the NEWEST CREATE of declutter_delivery_on_task_event, 20261203215320 (DEC-212, Q4-11; its
+-- seller 'Picked up' payout words are kept), measured 2026-12-05 with grep over supabase/migrations on this branch
+-- rebased onto origin/train/ftux-1203: none newer. The ONLY change is the marked FTU-1164 block. Words only: no
+-- status, money or strike changes.
 -- REPLAY-SAFE: CREATE OR REPLACE; grants restated by role name.
 -- Proof: src/test/pglite/declutterDeliveryFellThroughNamesAmounts.pglite.mjs (3x; NEW_MIGRATION=skip is red).
 
@@ -52,7 +53,9 @@ BEGIN
              public.declutter_order_items_named(o.id)),
       '/declutter?tab=buying', t.helpr_id);
     PERFORM public.declutter_notify(o.seller_id, 'payment', 'Picked up',
-      format('The Helpr picked up %s. You''re paid when the buyer has it.', public.declutter_order_items_named(o.id)),
+      -- CHANGED (DEC-212, fix queue Q4-11): the seller's payout words are the rule for a Helpr delivery
+      -- (src/lib/declutter/sellerPayoutRule.ts, "delivery"), the same as the delivery card and the 'Delivered' notice.
+      format('The Helpr picked up %s. You''re paid 24 hours after the buyer taps "I got it", unless they ask for a refund. If the Helpr leaves it and the buyer says nothing, you''re paid about 48 hours after the drop-off.', public.declutter_order_items_named(o.id)),
       '/declutter?tab=selling', t.helpr_id);
   ELSIF p_event = 'delivered' THEN
     PERFORM public.declutter_notify(o.buyer_id, 'payment', 'Delivered',
@@ -141,6 +144,7 @@ BEGIN
   RETURN jsonb_build_object('result', p_event);
 END;
 $function$;
+
 
 REVOKE ALL ON FUNCTION public.declutter_delivery_on_task_event(uuid, uuid, text, text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.declutter_delivery_on_task_event(uuid, uuid, text, text) TO service_role;

@@ -55,8 +55,8 @@ import { fetchChosenMeetupHours, fetchMeetupSpotsNear } from "@/lib/declutter/me
 import { meetupErrorMessage } from "@/lib/declutter/meetupErrors";
 import { useBundleDiscount } from "./useBundleDiscount";
 import { CartHold } from "./DeclutterReserveSheet";
-import { useBuyingTracker } from "./BuyingOrders";
-import { linesStillPayable, payUntilOf, usePayOver, useTickAt } from "./payWindow";
+import { FinishBuyerOrders } from "./FinishBuyerOrders";
+import { CHECKOUT_GONE, linesStillPayable, payUntilOf, useCartClock, usePayOver } from "./payWindow";
 import type { PayForSellerProps } from "./payForSellerProps";
 import { timeLeft } from "@/lib/declutter/timeLeft";
 import { PaySettlingNotice, rememberPaying, usePaySettling } from "./DeclutterPaySettling";
@@ -458,8 +458,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
               // screen shows the new price before the buyer taps Pay again.
               if (delivering && (err as { message?: string } | null)?.message === "delivery_rate_changed") priceIt.mutate(undefined);
             }
-            // DEC-132: a checkout that is gone or changed (hold ended, seller called it off, a way no longer offered) is
-            // read again, so the cart redraws without it instead of leaving a Pay that repeats the same refusal.
+            // DEC-132: a checkout that is gone or changed is read again, so Pay never repeats the same refusal.
             if (CHECKOUT_GONE.has((err as { message?: string } | null)?.message ?? "")) invalidateTrades(qc);
             // porch_place_needed after a read that stalled, or a place saved since: show the picker it asks for.
             if (needsPlace) void porchPlaces.reread(err);
@@ -488,9 +487,6 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
   );
 }
 
-/** DEC-132: Pay refusals that mean the checkout on screen is gone or changed. */
-const CHECKOUT_GONE = new Set(["cart_empty", "order_not_payable", "item_not_found", "not_in_cart", "handover_not_offered", "porch_unavailable"]);
-
 /** Row 62 (B44): the switch is off for this member, but they agreed a sale: finish it here. */
 export function FinishSalesView() {
   const { t } = useLanguage();
@@ -508,12 +504,6 @@ export function FinishSalesView() {
   );
 }
 
-/** FTU-1156: the buyer's paid orders, with the Buying tab's card views (one action button, folded detail). */
-function FinishBuyerOrders() {
-  const trk = useBuyingTracker();
-  return <PaidOrders side="buyer" views={trk.views} />;
-}
-
 /** The buyer's cart (rows 13, 20-22, 24, 38, 59): one checkout per seller. */
 export function CartView({ hideEmpty = false }: { hideEmpty?: boolean } = {}) {
   const { t } = useLanguage();
@@ -525,19 +515,8 @@ export function CartView({ hideEmpty = false }: { hideEmpty?: boolean } = {}) {
     .map((l) => l.item_id as string))].sort(), [cart.data]);
   const photos = useQuery({ queryKey: ["declutter", "photos", lineItemIds.join(",")], queryFn: () => fetchPhotos(lineItemIds), enabled: lineItemIds.length > 0 });
   const cover = useMemo(() => firstPhotos(photos.data ?? []), [photos.data]);
-  // DEC-122 (Q1-05 review 3): when a line's hold or pay time ends with the cart open, it re-renders then (the line leaves
-  // its checkout, Pay follows the lines left) and reads the cart again.
-  const lineTimes = useMemo(() => (cart.data ?? []).filter((l) => l.my_side === "buyer" && l.status === "in_cart")
-    .flatMap((l) => [l.checkout_by, l.pay_until]), [cart.data]);
-  useTickAt(lineTimes, () => void cart.refetch());
-  // DEC-131: "29 minutes left" counts down while the cart is open (it was worked out only when something else re-rendered).
-  const [, setClock] = useState(0);
-  const counting = lineTimes.length > 0;
-  useEffect(() => {
-    if (!counting) return undefined;
-    const id = setInterval(() => setClock((c) => c + 1), 30_000);
-    return () => clearInterval(id);
-  }, [counting]);
+  // DEC-122 / DEC-131: re-renders when a line's time ends (and reads the cart again) and every 30 s while lines wait.
+  useCartClock(cart.data, () => void cart.refetch());
   if (cart.isError) {
     return <ErrorState variant="inline" title={t("dbuy.co.cartFailed")} body={declutterErrorMessage(cart.error)} onRetry={() => void cart.refetch()} />;
   }

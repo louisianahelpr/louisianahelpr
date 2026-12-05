@@ -20073,6 +20073,10 @@ export type Database = {
         }
         Returns: string
       }
+      declutter_release_order_gift: {
+        Args: { p_buyer: string; p_order_id: string }
+        Returns: boolean
+      }
       declutter_respond_offer: {
         Args: { p_action: string; p_amount_cents: number | null; p_offer_id: string }
         Returns: string

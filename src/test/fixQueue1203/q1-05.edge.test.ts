@@ -225,7 +225,9 @@ describe("Q1-05: Pay again after Back from Stripe", () => {
   it("DEC-123: a gift order's remainder page is never handed back to a Pay with no gift; a full-price page replaces it", async () => {
     const fn = await load();
     // The open order: a $25 gift set aside, the page charges the $12.45 left.
-    scenario.reads.declutter_orders = { rows: [{ id: ORDER, handover: "porch", stripe_checkout_session_id: "cs_live_rest", setup_fee_cents: 0, gift_cents: 2500 }] };
+    scenario.reads.declutter_orders = { rows: [{ id: ORDER, handover: "porch", stripe_checkout_session_id: "cs_live_rest", setup_fee_cents: 0, gift_cents: 2500 }],
+      // Q4-45 (DEC-125): the fresh order that replaces it holds no gift (the retire gave it back).
+      eqOverrides: [{ column: "id", value: ORDER2, result: { rows: [{ id: ORDER2, stripe_checkout_session_id: null, setup_fee_cents: 0, gift_cents: 0, gift_card_id: null }] } }] };
     scenario.reads.declutter_cart_items = { rows: [{ order_id: ORDER }] };
     stripeMock.checkout.sessions.retrieve.mockResolvedValue(page("cs_live_rest", "open", "https://x/rest"));
     let n = 0;
@@ -243,6 +245,7 @@ describe("Q1-05: Pay again after Back from Stripe", () => {
     const sum = params.line_items.reduce((s: number, l: any) => s + l.price_data.unit_amount * l.quantity, 0);
     expect(sum).toBe(3745);
     expect(params.metadata.gift_cents).toBeUndefined();
+    expect(rpcs("declutter_release_order_gift")).toHaveLength(0);
   });
 
   it("DEC-123: an order with no gift keeps its open page (the plain reuse is unchanged)", async () => {

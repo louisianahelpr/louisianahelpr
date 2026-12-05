@@ -9,7 +9,7 @@ export const esNotifications: Record<keyof typeof enNotifications, string> = {
   "notif.unreadN": "No leídas · {n}",
   "notif.all": "Todas",
   "notif.unreadDot": "Sin leer",
-  "notif.messagesUnread": "Mensajes, {n} sin leer",
+  "notif.messagesUnread": "Buzón, {n} sin leer",
   "notif.nothingUnread": "No hay nada sin leer.",
   "notif.nothingNew": "Todavía no hay nada nuevo.",
   "notif.switchToAll": "Cambie a Todas para verlo todo.",
@@ -25,5 +25,4 @@ export const esNotifications: Record<keyof typeof enNotifications, string> = {
   "notif.view": "Ver",
   "notif.postAgain": "Publicar de nuevo",
   "notif.settings": "Ajustes de notificaciones",
-  "notif.inboxUnread": "Buzón, {n} sin leer",
 };

@@ -5,6 +5,7 @@ import type { enDeclBrowse } from "./enDeclBrowse";
 
 export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSections | keyof typeof enDeclBrowse, string> = {
   "section.search": "Buscar",
+  "srch.fieldJI": "Buscar trabajos y artículos",
   "section.noun.jobs": "trabajos",
   "section.noun.jobsAndItems": "trabajos y artículos",
   "section.noun.postedJobs": "trabajos publicados",

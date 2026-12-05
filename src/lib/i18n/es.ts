@@ -411,8 +411,8 @@ export const es: Record<MsgKey, string> = {
   "deleteAccount.erasedCredit": "Cualquier crédito de referido que no haya usado",
   "deleteAccount.keptHeading": "Se guarda, sin su nombre",
   "deleteAccount.keptPayments": "Los registros de pago (la ley nos obliga a guardarlos)",
-  "deleteAccount.keptReviewsWritten": "Las reseñas que escribió (se quedan en el perfil de ese Helpr)",
-  "deleteAccount.keptPaidJobs": "Los trabajos que tuvieron un pago, sin su dirección",
+  "deleteAccount.keptReviewsWritten": "Las reseñas que escribió (se quedan en el perfil de ese Helpr o en la página de esa tienda)",
+  "deleteAccount.keptPaidJobs": "Los trabajos que tuvieron un pago, sin su dirección, y los pedidos pagados de Tiendas",
   "deleteAccount.deletedTitle": "Su cuenta está borrada.",
   "deleteAccount.deletedBody": "Su perfil, sus fotos y sus documentos de identidad se borraron. Los registros de pago que la ley nos obliga a guardar ya no llevan su nombre.",
   "deleteAccount.signedOut": "Estamos cerrando su sesión en este dispositivo. No tiene que hacer nada más.",
@@ -882,4 +882,5 @@ export const es: Record<MsgKey, string> = {
   "postJob.leftCheckout": "Salió de la página de pago. No se le cobró nada y su trabajo todavía no está publicado.",
   "postJob.draftLeftCheckout": "Salió del pago antes de pagar. No se le cobró nada.",
   "postJob.resumeNotHere": "No encontramos su publicación guardada en este navegador. Está guardada donde la empezó (por ejemplo, dentro de Facebook). Ábrala allí o empiece de nuevo aquí.",
+  "deleteAccount.erasedShop": "Su tienda: su página, artículos, fotos y seguidores",
 };

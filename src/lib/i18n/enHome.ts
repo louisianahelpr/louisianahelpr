@@ -119,6 +119,11 @@ export const enHome = {
   "home.near.seeAll": "See all",
   "home.near.neighbor": "A neighbor",
   "home.near.activeNow": "{name}, active now",
+  // SHO-483: Coming up rows for Shops orders that are not a pickup.
+  "home.cu.delivery": "Delivery: {what}",
+  "home.cu.appointment": "Appointment: {what}",
+  "home.cu.deliver": "Deliver {what}",
+  "home.cu.readyForHelpr": "Have {what} ready for the Helpr",
 } as const;
 
 addEnglish(enHome);

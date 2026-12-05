@@ -262,8 +262,8 @@ export const enScreens = {
   "deleteAccount.erasedCredit": "Any referral credit you haven't spent",
   "deleteAccount.keptHeading": "Kept, without your name",
   "deleteAccount.keptPayments": "Payment records — the law requires we keep them",
-  "deleteAccount.keptReviewsWritten": "Reviews you wrote — they stay on that Helpr's profile",
-  "deleteAccount.keptPaidJobs": "Jobs that took a payment, minus your address",
+  "deleteAccount.keptReviewsWritten": "Reviews you wrote. They stay on that Helpr's profile or that shop's page",
+  "deleteAccount.keptPaidJobs": "Jobs that took a payment, minus your address, and paid Shops orders",
   "deleteAccount.deletedTitle": "Your account is deleted.",
   "deleteAccount.deletedBody": "Your profile, photos and ID documents have been erased. The payment records the law requires us to keep no longer carry your name.",
   "deleteAccount.signedOut": "You’re being signed out on this device. Nothing else is needed.",
@@ -302,6 +302,7 @@ export const enScreens = {
   "chat.postJob": "Post a job",
   // FTU-0029 (audit 12-3): /signup?intent=helper, the helper install funnel (cppRouting).
   "signup.helperSubtitle": "Sign up to find paid work near you.",
+  "deleteAccount.erasedShop": "Your shop: its page, items, photos and followers", // SHO-486
 } as const;
 
 addEnglish(enScreens);

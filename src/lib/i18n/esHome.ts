@@ -111,4 +111,8 @@ export const esHome: Record<keyof typeof enHome, string> = {
   "home.near.seeAll": "Ver todos",
   "home.near.neighbor": "Un vecino",
   "home.near.activeNow": "{name}, activo ahora",
+  "home.cu.delivery": "Entrega: {what}",
+  "home.cu.appointment": "Cita: {what}",
+  "home.cu.deliver": "Entregar {what}",
+  "home.cu.readyForHelpr": "Tenga {what} listo para el Helpr",
 };

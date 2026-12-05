@@ -11,8 +11,11 @@
  *   6. the migration runs verbatim 3x (replay-safe).
  *   7. 20261106053703 ('delivery_online', the online pill's row): own row only ([row] or []), never the point,
  *      absent when not asked, null when it cannot be read (the pill then reads on its own); grants unchanged.
+ *   8. 20261204000512 (SHO-483): each shop order carries fulfillment, is_digital, helpr_unfilled_at and
+ *      delivery_cents, and each line carries at_buyer, so the shop's Coming up row reads the right verb.
  * Run: node src/test/pglite/myBadgeReads.pglite.mjs  (NEW_MIGRATION=skip runs without the migrations: expect FAILs;
- * NEW_MIGRATION=skip-online runs only the first one: expect the delivery_online FAILs)
+ * NEW_MIGRATION=skip-online runs only the first one: expect the delivery_online FAILs; NEW_MIGRATION=skip-fulfillment
+ * skips only 20261204000512: expect the shop order fulfillment FAILs)
  */
 import os from "node:os";
 import { readFileSync } from "node:fs";
@@ -21,8 +24,10 @@ const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG = new URL("../../../supabase/migrations/20261103111254_my_badge_reads.sql", import.meta.url).pathname;
 const MIG_ONLINE = new URL("../../../supabase/migrations/20261106053703_my_badge_reads_delivery_online.sql", import.meta.url).pathname;
+const MIG_FULFILLMENT = new URL("../../../supabase/migrations/20261204000512_my_badge_reads_shop_order_fulfillment.sql", import.meta.url).pathname;
 const skip = process.env.NEW_MIGRATION === "skip";
 const skipOnline = skip || process.env.NEW_MIGRATION === "skip-online";
+const skipFulfillment = skipOnline || process.env.NEW_MIGRATION === "skip-fulfillment";
 if (skip) console.log("NEW_MIGRATION=skip: running WITHOUT the new migration (expect FAILs)");
 
 let pass = 0;
@@ -59,10 +64,12 @@ CREATE TABLE public.backout_notices (id uuid, user_id uuid, job_id uuid, backout
 CREATE TABLE public.shop_orders (id uuid PRIMARY KEY, buyer_id uuid, seller_id uuid, shop_id uuid, status text, close_reason text, ready_date date,
   cancel_policy text, ready_tap_cancel boolean, note text, decline_reason text, items_cents int, premium_cents int, tax_cents int, total_cents int,
   created_at timestamptz, held_at timestamptz, accept_by timestamptz, accepted_at timestamptz, captured_at timestamptz, closed_at timestamptz,
-  handover_mode text, handed_over_at timestamptz);
+  handover_mode text, handed_over_at timestamptz, fulfillment text NOT NULL DEFAULT 'pickup', delivery_cents integer NOT NULL DEFAULT 0,
+  helpr_unfilled_at timestamptz, is_digital boolean NOT NULL DEFAULT false);
 CREATE TABLE public.helpr_delivery_online (user_id uuid PRIMARY KEY, online_until timestamptz, near_lat numeric, near_lng numeric,
   radius_miles integer NOT NULL DEFAULT 15, updated_at timestamptz NOT NULL DEFAULT now());
-CREATE TABLE public.shop_order_lines (id uuid, order_id uuid, item_id uuid, title text, kind text, unit_cents int, quantity int, line_cents int);
+CREATE TABLE public.shop_order_lines (id uuid, order_id uuid, item_id uuid, title text, kind text, unit_cents int, quantity int, line_cents int,
+  at_buyer boolean NOT NULL DEFAULT false);
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO authenticated;
 ALTER TABLE public.declutter_free_requests ENABLE ROW LEVEL SECURITY;
 CREATE POLICY own ON public.declutter_free_requests FOR SELECT TO authenticated USING (seller_id = auth.uid());
@@ -97,7 +104,9 @@ INSERT INTO public.shop_orders (id, buyer_id, seller_id, status, created_at) VAL
   ('22222222-0000-4000-8000-000000000002', '${B}', '${A}', 'superseded', now());
 INSERT INTO public.helpr_delivery_online (user_id, online_until, near_lat, near_lng, radius_miles) VALUES
   ('${A}', '2099-01-01T00:00:00Z', 30.45, -91.19, 10);
-INSERT INTO public.shop_order_lines VALUES (gen_random_uuid(), '22222222-0000-4000-8000-000000000001', NULL, 'Mug', 'item', 500, 2, 1000);
+INSERT INTO public.shop_order_lines VALUES (gen_random_uuid(), '22222222-0000-4000-8000-000000000001', NULL, 'Mug', 'item', 500, 2, 1000, true);
+UPDATE public.shop_orders SET fulfillment = 'helpr_delivers', delivery_cents = 799, helpr_unfilled_at = '2026-12-09T00:00:00Z', is_digital = true
+ WHERE id = '22222222-0000-4000-8000-000000000001';
 `);
 
 const sql = readFileSync(MIG, "utf8");
@@ -105,6 +114,8 @@ if (!skip) for (let i = 0; i < 3; i++) await db.exec(sql);
 ok(true, "migration applied 3x without error (replay-safe)");
 if (!skipOnline) for (let i = 0; i < 3; i++) await db.exec(readFileSync(MIG_ONLINE, "utf8"));
 ok(true, "20261106053703 applied 3x without error (replay-safe)");
+if (!skipFulfillment) for (let i = 0; i < 3; i++) await db.exec(readFileSync(MIG_FULFILLMENT, "utf8"));
+ok(true, "20261204000512 applied 3x without error (replay-safe)");
 
 const ALL = "ARRAY['cart','offers','refund_todos','free_asks','backout','shop_orders']";
 async function as(uid, keys = ALL) {
@@ -173,6 +184,16 @@ await db.exec(`RESET ROLE; SELECT set_config('request.jwt.claim.sub', '${B}', fa
 const seen = await db.query("SELECT count(*)::int AS n FROM public.helpr_delivery_online");
 await db.exec("RESET ROLE;");
 ok(seen.rows[0].n === 0, "fixture RLS: B sees 0 rows of the table directly", JSON.stringify(seen.rows));
+
+// 8. 20261204000512 (SHO-483): the shop's order rows say how the order reaches the buyer
+const so = a.j?.shop_orders?.[0] ?? {};
+ok(so.fulfillment === "helpr_delivers", "shop order carries fulfillment", JSON.stringify(so));
+ok(so.is_digital === true, "shop order carries is_digital", JSON.stringify(so));
+ok(so.helpr_unfilled_at != null && new Date(so.helpr_unfilled_at).toISOString() === "2026-12-09T00:00:00.000Z", "shop order carries helpr_unfilled_at", JSON.stringify(so));
+ok(so.delivery_cents === 799, "shop order carries delivery_cents", JSON.stringify(so));
+ok(so.shop_order_lines?.[0]?.at_buyer === true, "each order line carries at_buyer", JSON.stringify(so.shop_order_lines));
+ok(so.status === "held" && so.shop_order_lines?.[0]?.line_cents === 1000 && "handed_over_at" in so && "ready_date" in so,
+  "the earlier keys are all still there", JSON.stringify(so));
 
 // 6. grants as written
 const acl = await db.query(`SELECT proacl::text AS acl, prosecdef FROM pg_proc WHERE proname = 'my_badge_reads'`);

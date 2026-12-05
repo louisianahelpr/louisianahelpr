@@ -197,6 +197,9 @@ function RetentionSummary({ extraKeptItems }: { extraKeptItems?: string[] }) {
     // Referral credit is real spendable value and it does not survive the
     // account, so the person deciding deserves to know before they decide.
     t("deleteAccount.erasedCredit"),
+    // SHO-486: the shop, its items, photos and followers CASCADE away with the account (shops.owner_id,
+    // shop_follows.shop_id; purgeBuckets.ts erases the shops and shop-items photo folders).
+    t("deleteAccount.erasedShop"),
   ];
   const kept = [
     t("deleteAccount.keptPayments"),

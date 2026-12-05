@@ -20,7 +20,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { blankComments, blankSqlComments } from "../helpers/blankNonCode";
 import { NotificationLeading } from "@/components/notificationPanel/NotificationLeading";
 import { ReverifyBanner } from "@/components/profile/credentialsTab/CredentialsNotices";
-import { REVIEW_SLA } from "@/lib/reviewSla";
+import * as reviewSla from "@/lib/reviewSla";
+import { CREDENTIAL_REVIEW_WINDOW, CREDENTIAL_REVIEW_WINDOW_ES, REVIEW_SLA } from "@/lib/reviewSla";
 import { isShopsMoneyNotice, typeIcons } from "@/components/notificationPanel/notificationPanelHelpers";
 import type { Notification } from "@/components/notificationPanel/types";
 import { shopsRows } from "@/components/notificationPreferences/constants";
@@ -123,14 +124,18 @@ describe("Q5-112 You, profiles, settings", () => {
     expect(code("src/components/admin/AdminCredentialQueue.tsx")).toContain('placeholder="e.g. The photo is blurry"');
     const mig = blankSqlComments(raw("supabase/migrations/20261205191740_credential_rejection_reason_and_test_counterpart_guard.sql"));
     expect(mig).not.toContain("Please re-upload a clearer document.");
-    expect(mig).toContain("'. Open Licensed & Insured to send a new one.'");
+    // FTU-1662 review: the notice names the screen by its real title, "Licenses & insurance" (credentialsTitle()).
+    expect(mig).toContain("'. Open Licenses & insurance to send a new one.'");
+    expect(mig).not.toContain("Licensed & Insured");
     expect(raw("src/test/pglite/q5112CredentialNoticeAndTestCounterpart.pglite.mjs")).toContain("20261205191740_credential_rejection_reason_and_test_counterpart_guard.sql");
   });
 
   it("FTU-0660 review: the rejection banner says when we look again, what it costs, and only points below when there is a reason", () => {
     const { container, rerender } = render(<ReverifyBanner kind="license" hasReason />);
     expect(container.textContent).toContain("Send a new copy that fixes the reason below.");
-    expect(container.textContent).toContain(`We usually review it in ${REVIEW_SLA}.`);
+    // FTU-0660 review: the credential window, not REVIEW_SLA (the account turnaround), so the screen states one time.
+    expect(container.textContent).toContain("We usually review it within one business day.");
+    expect(container.textContent).not.toContain(REVIEW_SLA);
     expect(container.textContent).toContain("Until then, your verified badge isn't visible to people hiring.");
     rerender(<ReverifyBanner kind="license" hasReason={false} />);
     expect(container.textContent).not.toContain("reason below");
@@ -225,6 +230,24 @@ describe("Q5-109 Shops notices, settings and account", () => {
     expect(stop).toContain('t(shop ? "ddv.stop.awayLabelShop" : "ddv.stop.awayLabel")');
     expect(stop).toContain('shop={view.data?.source_kind === "shop_delivery"}');
     expect(enDeclSell["ddv.stop.awayQShop"]).toBe("Report that the shop wasn't there?");
+  });
+
+  it("FTU-0660 review: the banner and the business-name confirm read one credential window, in both languages", () => {
+    expect(CREDENTIAL_REVIEW_WINDOW).toBe("within one business day");
+    expect("REVIEW_SLA_ES" in reviewSla).toBe(false);
+    const fill = (tpl: string, w: string) => tpl.replace("{window}", w);
+    expect(fill(enAccount["cred.rejectedWhen"], CREDENTIAL_REVIEW_WINDOW)).toBe(
+      "We usually review it within one business day. Until then, your verified badge isn't visible to people hiring.",
+    );
+    expect(fill(esAccount["cred.rejectedWhen"], CREDENTIAL_REVIEW_WINDOW_ES)).toBe(
+      "Normalmente lo revisamos en un día hábil. Hasta entonces, quienes contratan no ven su insignia verificada.",
+    );
+    const banner = code("src/components/profile/credentialsTab/CredentialsNotices.tsx");
+    expect(banner).toContain("{ window: getLang() === \"es\" ? CREDENTIAL_REVIEW_WINDOW_ES : CREDENTIAL_REVIEW_WINDOW }");
+    expect(banner).not.toMatch(/REVIEW_SLA\b/);
+    const tab = code("src/components/profile/CredentialsTab.tsx");
+    expect(tab.match(/It comes back once we've looked, usually \$\{CREDENTIAL_REVIEW_WINDOW\}\./g)).toHaveLength(2);
+    expect(tab).not.toContain("within one business day");
   });
 });
 

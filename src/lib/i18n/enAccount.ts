@@ -463,7 +463,7 @@ export const enAccount = {
   "cred.badgeBenefit": "People hiring see this badge on your profile.",
   "ref.copyLinkFailed": "Couldn't copy. Your link is {url}",
   "cred.rejectedNoReason": "Send a new copy.",
-  "cred.rejectedWhen": "We usually review it in {sla}. Until then, your verified badge isn't visible to people hiring.",
+  "cred.rejectedWhen": "We usually review it {window}. Until then, your verified badge isn't visible to people hiring.",
 } as const;
 
 addEnglish(enAccount);

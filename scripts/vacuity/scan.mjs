@@ -271,12 +271,7 @@ function dynamicLocalImports(rel) {
   return out;
 }
 
-/**
- * The two graphs class (b) reads: `mountedBy` (module -> production parents) and
- * `renderedByTests` (module -> test files that render it). Exported so a test can
- * read the real tree once and ask findMountGaps more than one question of it.
- */
-export function mountGraph() {
+export function scanMountWiring() {
   const all = srcFiles();
   const tests = all.filter(isTest);
   const prod = all.filter((f) => !isTest(f));
@@ -330,11 +325,6 @@ export function mountGraph() {
     }
   }
 
-  return { mountedBy, renderedByTests };
-}
-
-export function scanMountWiring() {
-  const { mountedBy, renderedByTests } = mountGraph();
   return findMountGaps(mountedBy, renderedByTests);
 }
 
@@ -366,7 +356,9 @@ export const APP_ROOTS = new Set(["src/App.tsx"]);
  * test renders is a gap when nothing within MOUNT_DEPTH levels above it is
  * rendered by any test, unless an app root (APP_ROOTS) mounts it directly. An
  * app root that a test renders is never a gap itself: only the main.tsx entry
- * mounts it, on every app start.
+ * mounts it, on every app start. Nor does a rendered app root count as a
+ * tested ancestor: a test that renders <App /> mocks most of the tree, so it
+ * says nothing about the modules below it.
  */
 export function findMountGaps(mountedBy, renderedByTests, depth = MOUNT_DEPTH, roots = APP_ROOTS) {
   const findings = [];
@@ -383,7 +375,9 @@ export function findMountGaps(mountedBy, renderedByTests, depth = MOUNT_DEPTH, r
       for (const p of level) {
         if (seen.has(p)) continue;
         seen.add(p);
-        if (renderedByTests.has(p)) { covered = true; break; }
+        // A rendered app root covers nothing below it: a test that renders <App />
+        // with its children mocked reaches none of them.
+        if (renderedByTests.has(p) && !roots.has(p)) { covered = true; break; }
         for (const g of mountedBy.get(p) ?? []) next.add(g);
       }
       level = next;

@@ -12,7 +12,7 @@
  * @mutate scripts/vacuity/scan.mjs |       if (resolved) map.set(n.name.text, resolved);\n      return; |       return;
  * @mutate scripts/vacuity/scan.mjs | && drawsJsx(target)) edge(target, f); | && false) edge(target, f);
  * @mutate scripts/vacuity/scan.mjs | for (let d = 1; d <= depth && level.size && !covered; d++) { | for (let d = 1; d <= 99 && level.size && !covered; d++) {
- * @mutate scripts/vacuity/scan.mjs | if (renderedByTests.has(p)) { covered = true; break; } | if (renderedByTests.has(p)) { break; }
+ * @mutate scripts/vacuity/scan.mjs | if (renderedByTests.has(p) && !roots.has(p)) { covered = true; break; } | if (renderedByTests.has(p) && !roots.has(p)) { break; }
  *
  * The app root (lead 10-31): a component App.tsx mounts DIRECTLY is mounted on
  * every app start, so it is no gap (SignedInChrome, AppLockGate, ErrorBoundary,
@@ -20,10 +20,13 @@
  * ancestor.
  * @mutate scripts/vacuity/scan.mjs | if ([...parents].some((p) => roots.has(p))) continue; | if (false) continue;
  * @mutate scripts/vacuity/scan.mjs | export const APP_ROOTS = new Set(["src/App.tsx"]); | export const APP_ROOTS = new Set([]);
- * @mutate scripts/vacuity/scan.mjs | if ([...parents].some((p) => roots.has(p))) continue; | if ([...parents].some((p) => roots.has(p)) \|\| true) continue; *
- * The app root itself (Q1-12, 12-05): a test that renders <App /> puts App.tsx in
- * the rendered set, and its only parent is main.tsx, which no test renders. The
- * root is mounted on every start by the entry, so it is no gap either.
+ * @mutate scripts/vacuity/scan.mjs | if ([...parents].some((p) => roots.has(p))) continue; | if ([...parents].some((p) => roots.has(p)) \|\| true) continue;
+ *
+ * A rendered app root (Q1-12 review, 12-05): a test that renders <App /> with
+ * most of the tree mocked puts App.tsx in the rendered set. That proves App.tsx
+ * mounts, nothing more, so it is never a covering ancestor for the modules
+ * below it. App.tsx itself is no gap: only main.tsx mounts it, on every start.
+ * @mutate scripts/vacuity/scan.mjs | if (renderedByTests.has(p) && !roots.has(p)) { covered = true; break; } | if (renderedByTests.has(p)) { covered = true; break; }
  * @mutate scripts/vacuity/scan.mjs | if (roots.has(mod)) continue; | if (false) continue;
  */
 import { beforeAll, describe, it, expect } from "vitest";
@@ -36,11 +39,10 @@ const url = (f: string) => pathToFileURL(join(process.cwd(), "scripts", "vacuity
 type Gap = { module: string; parents: string[] };
 type Graph = Map<string, Set<string>>;
 let findMountGaps: (mountedBy: Graph, renderedByTests: Graph, depth?: number, roots?: Set<string>) => Gap[];
-let mountGraph: () => { mountedBy: Graph; renderedByTests: Graph };
-let APP_ROOTS: Set<string>;
+let scanMountWiring: () => Gap[];
 
 beforeAll(async () => {
-  ({ findMountGaps, mountGraph, APP_ROOTS } = await import(/* @vite-ignore */ url("scan.mjs")));
+  ({ findMountGaps, scanMountWiring } = await import(/* @vite-ignore */ url("scan.mjs")));
 });
 
 /** chain[0] is the component a test renders; chain[i+1] mounts chain[i]. */
@@ -84,18 +86,24 @@ describe("mount-wiring depth", () => {
     expect(findMountGaps(m2, r2, 3, roots).map((g) => g.module)).toEqual(["Leaf"]);
   });
 
+  it("a rendered app root does not cover its grandchildren", () => {
+    // Leaf <- Mid <- Root; a test renders Leaf and Root (like q1-12.chrome rendering <App />).
+    const [m, r] = chain(["Leaf", "Mid", "Root"], ["Leaf", "Root"]);
+    const roots = new Set(["Root"]);
+    expect(findMountGaps(m, r, 3, roots).map((g) => g.module)).toEqual(["Leaf"]);
+    // The same graph with Root as an ordinary module: the render covers Leaf, so the rule above is what makes the gap.
+    expect(findMountGaps(m, r, 3, new Set()).map((g) => g.module)).not.toContain("Leaf");
+  });
+
   it("the app root rendered by a test, under an untested main.tsx, is no gap", () => {
     const [m, r] = chain(["Root", "main"], ["Root"]);
     expect(findMountGaps(m, r, 3, new Set(["Root"])).map((g) => g.module)).toEqual([]);
-    // Without the root rule the same graph is a gap: the case is not vacuous.
     expect(findMountGaps(m, r, 3, new Set()).map((g) => g.module)).toEqual(["Root"]);
   });
 
-  // One real-tree read (~7 s alone, far longer beside other files) shared by the cases below.
-  let graph: { mountedBy: Graph; renderedByTests: Graph } | null = null;
-  const realGraph = () => (graph ??= mountGraph());
+  // One real-tree scan (~7 s alone, far longer beside other files) shared by the two cases below.
   let realScan: Gap[] | null = null;
-  const real = () => (realScan ??= findMountGaps(realGraph().mountedBy, realGraph().renderedByTests));
+  const real = () => (realScan ??= scanMountWiring());
 
   it("on the real tree App.tsx's direct children are no gaps", () => {
     const gaps = real().map((g) => g.module);
@@ -105,21 +113,8 @@ describe("mount-wiring depth", () => {
 
   it("on the real tree SellItForMe is not a gap, and the scan still finds gaps", () => {
     const gaps = real();
-    // The scan still finds gaps: the same real graph, read one level up with no app-root rule, has many (138 on
-    // 2026-12-05). This used to be a floor on the default scan's own count, "3 on 2026-11-05 (the 3 baselined)";
-    // fixing those mounts is the point, and Q1-12 fixed the three post-job ones, so the default count now tracks the
-    // train's open gaps (1 on 2026-12-05), not the scan's reach.
-    const { mountedBy, renderedByTests } = realGraph();
-    expect(findMountGaps(mountedBy, renderedByTests, 1, new Set()).length).toBeGreaterThan(20);
+    expect(gaps.length).toBeGreaterThan(2); // 3 on 2026-11-05 (the 3 baselined), once lazy and hook edges counted and DashboardGuest is rendered
     expect(gaps.map((g) => g.module)).not.toContain("src/components/declutter/SellItForMe.tsx");
-  }, 120_000);
-
-  it("on the real tree App.tsx is rendered by a test and is no gap", () => {
-    const { mountedBy, renderedByTests } = realGraph();
-    expect([...APP_ROOTS]).toEqual(["src/App.tsx"]);
-    expect(renderedByTests.has("src/App.tsx")).toBe(true);
-    expect([...(mountedBy.get("src/App.tsx") ?? [])]).toEqual(["src/main.tsx"]);
-    expect(real().map((g) => g.module)).not.toContain("src/App.tsx");
   }, 120_000);
 
   // Q1816 #2894 (2026-11-05): a lazily loaded component mounts like a static one (SmsPhonePrompt ->

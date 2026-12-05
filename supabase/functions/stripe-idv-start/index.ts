@@ -77,6 +77,13 @@ serve(async (req) => {
       ? rawReturn
       : "/home";
     const returnWithFlag = `${returnPath}${returnPath.includes("?") ? "&" : "?"}idv=complete`;
+    // FTU-1436 (c): the ID sheet adds verify_reason=post when a refused offer opened it. The session carries that
+    // reason and page, so the verified notice and email (stripe-idv-webhook) send the poster back to send the offer,
+    // even when they read the bell or the email on another device instead of coming back through Stripe.
+    const offerMeta: Record<string, string> =
+      new URLSearchParams(returnPath.split("?")[1] ?? "").get("verify_reason") === "post"
+        ? { reason: "post", return_path: returnPath }
+        : {};
     const supabaseClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       (Deno.env.get("PUBLISHABLE_KEY") ?? Deno.env.get("SUPABASE_ANON_KEY")) ?? ""
@@ -353,6 +360,7 @@ serve(async (req) => {
       metadata: {
         user_id: user.id,
         full_name: profile?.full_name ?? "",
+        ...offerMeta,
       },
       options: {
         document: {

@@ -2,7 +2,7 @@ import { serve } from "../_shared/buildStamp.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { postSlackOpsAlert } from "../_shared/slack-alerts.ts";
-import { idCheckDoneNext } from "../_shared/idCheckDoneNext.ts";
+import { idCheckDoneNext, idCheckDoneOffer } from "../_shared/idCheckDoneNext.ts";
 import {
   describeUnverifiedDelivery,
   signatureFailureAlert,
@@ -563,7 +563,10 @@ serve(async (req) => {
         // 1) In-app notification (auto-triggers browser push via useRealtimePush)
         // FTU-0747: a poster whose offer was refused for the check is sent back to their posts to send it again;
         // everyone else to their jobs. /home said nothing about what to do next.
-        const next = await idCheckDoneNext(supabase, userId);
+        // FTU-1436 (c): a check started from a refused offer (stripe-idv-start's metadata) goes back to that page:
+        // "Your ID is verified. Go back and send your offer." Never "You're all set", which read as if it was sent.
+        const offer = idCheckDoneOffer(session.metadata);
+        const next = offer ?? await idCheckDoneNext(supabase, userId);
         const { error: notifErr } = await supabase.from("notifications").insert({
           user_id: userId,
           // F202 (Part 3 audit 11-09): one title per event, sentence case, no "!".
@@ -579,7 +582,7 @@ serve(async (req) => {
         // 2) Branded "Verification Successful" email (server-to-server with service role)
         try {
           await supabase.functions.invoke("send-account-status-email", {
-            body: { userId, status: "verified" },
+            body: { userId, status: "verified", ...(offer ? { reason: "post", return_path: session.metadata?.return_path } : {}) },
             headers: {
               Authorization: `Bearer ${(Deno.env.get("SECRET_KEY") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"))!}`,
             },

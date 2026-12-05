@@ -4,7 +4,7 @@ import type { CartLine } from "@/lib/declutter/api";
 import type { MyPayout } from "@/lib/declutter/payoutReads";
 import type { OrderManagerShare } from "@/lib/declutter/managerMode";
 import type { FeeOwed } from "@/components/money/payoutProblems";
-import { PAYOUT_TRIES } from "@/lib/declutter/payoutWords";
+import { saleStillToSend } from "@/lib/declutter/payoutWords";
 import { declutterPromptAmounts, declutterSalesBeforeHandover } from "@/components/declutter/declutterSaleMoney";
 import { shareCentsOf } from "@/lib/declutter/managerMode";
 
@@ -41,7 +41,7 @@ export function salesBeforeHandoverNet(cart: CartLine[], payouts: MyPayout[], sh
  * on a handover, so the caption can say so.
  */
 export function withSalesComing(money: HomeMoney, rows: SalePayout[], payoutReady: boolean, before: SalesBeforeHandover | null = null): HomeMoney {
-  const toSend = rows.filter((r) => (r.status === "pending" || r.status === "failed") && r.amount_cents > 0 && (r.attempts ?? 0) < PAYOUT_TRIES);
+  const toSend = rows.filter(saleStillToSend);
   const laterCents = before && before.cents > 0 ? before.cents : 0;
   const cents = toSend.reduce((n, r) => n + r.amount_cents, 0) + laterCents;
   if (cents <= 0) return money;

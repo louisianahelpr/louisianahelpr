@@ -76,8 +76,6 @@ interface SecurityTabProps {
 export function SecurityTab({ email, onBack }: SecurityTabProps) {
   const { lang } = useLanguage();
   const { sessionGroups, sessionsLoading, sessionsFetchFailed, sessionsOffline } = useSecuritySessions();
-  // FTU-0617: one group is "This device", the newest with this browser's label (a second iPhone with Safari is not).
-  const thisFp = thisDeviceFingerprint(sessionGroups, parseUserAgent(navigator.userAgent).label);
   const { isLoading: factorLoading } = useVerifiedFactor();
   const securityReady = useArrivalGate(!sessionsLoading, !factorLoading);
 
@@ -520,7 +518,7 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
               const IconCmp =
                 group.icon === "phone" ? Smartphone :
                 group.icon === "tablet" ? Tablet : Monitor;
-              const isThisDevice = group.fingerprint === thisFp;
+              const isThisDevice = group.fingerprint === thisDeviceFingerprint(sessionGroups, parseUserAgent(navigator.userAgent).label); // FTU-0617: only the newest same-label group
               return (
                 <div
                   key={group.fingerprint}

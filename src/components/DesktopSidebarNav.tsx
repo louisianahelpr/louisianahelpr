@@ -202,7 +202,7 @@ const DesktopSidebarRail = () => {
   // selected). Find a Helpr (/helprs) is part of hiring, so Jobs is current there. A section page with no row of its own
   // (Shops or Homes not listed for this member) falls back to Explore, where the sections live, so the rail never shows
   // nothing selected.
-  const rowFor = (path: string) => inSection(path) || (path === "/jobs" && (location.pathname === "/helprs" || location.pathname.startsWith("/helprs/")));
+  const rowFor = (path: string) => inSection(path) || (path === "/jobs" && inSection("/helprs"));
   const currentPath =
     navItems.find((i) => !i.comingSoon && i.path !== exploreItem.path && rowFor(i.path))?.path ??
     (location.pathname === exploreItem.path || [...sectionItems.map((s) => s.path), "/helprs"].some(inSection) ? exploreItem.path : undefined);

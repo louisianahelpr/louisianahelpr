@@ -15,8 +15,6 @@ export const enJobCard = {
   // The swipe underlays (design audit r2 #33)
   "jobCard.swipeNo": "Not interested",
   "jobCard.swipeApply": "Apply",
-  // FTU-0162: a job with no day or time set.
-  "jobCard.flexible": "Flexible",
 } as const;
 
 addEnglish(enJobCard);

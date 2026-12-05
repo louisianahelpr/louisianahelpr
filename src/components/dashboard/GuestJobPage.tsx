@@ -19,6 +19,7 @@ import { guestFactLabel, guestJobFacts, type GuestJob } from "@/components/dashb
 import { wordInLang } from "@/lib/i18n/inLang";
 import { ShareJobButton } from "@/components/jobs/ShareJobButton";
 import { getCity } from "@/lib/locationUtils";
+import { getPublicOrigin } from "@/lib/authRedirects";
 
 export function GuestJobPage({ job, onSignUp, onBrowse }: {
   job: GuestJob;
@@ -68,10 +69,10 @@ export function GuestJobPage({ job, onSignUp, onBrowse }: {
           />
         </div>
         {/* FTU-0159: a guest who sees a scam or an offensive post can flag it without signing up (/support works signed
-            out and reads topic and subject). */}
+            out and reads topic and subject). The link names the public web address, never capacitor://localhost. */}
         <p className="text-center">
           <Link
-            to={`/support?topic=report_someone&subject=${encodeURIComponent(`Report job: ${window.location.origin}/jobs/${job.id}`)}`}
+            to={`/support?topic=report_someone&subject=${encodeURIComponent(`Report job: ${getPublicOrigin()}/jobs/${job.id}`)}`}
             data-guest-report=""
             className="inline-flex min-h-11 items-center px-1 text-ds-13 text-muted-foreground underline underline-offset-2 hover:text-foreground"
           >

@@ -253,7 +253,7 @@ export default function FindHelprs() {
                           {f.skills.map((s) => (
                             <li key={s} className="rounded-full border border-border/70 px-2.5 py-0.5 text-ds-12 text-foreground">{s}</li>
                           ))}
-                          {f.moreSkills > 0 && <li className="px-1 py-0.5 text-ds-12 text-muted-foreground">{w("pub.helprs.moreSkills", `+${f.moreSkills} more`, { n: f.moreSkills })}</li>}
+                          {f.moreSkills > 0 && <li className="px-1 py-0.5 text-ds-12 text-muted-foreground">{w("pub.helprs.moreSkillsN", `+${f.moreSkills} more`, { n: f.moreSkills })}</li>}
                         </ul>
                       )}
                     </div>

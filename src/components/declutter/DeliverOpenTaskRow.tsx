@@ -19,6 +19,8 @@ import { formatPrice } from "@/lib/declutter/distance";
 import { t as tl } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
 import { identityView, useMyIdentityProfile } from "@/lib/identityCheck";
+import { useFirstPayoutFeeCents, useFirstPayoutFeeKnown } from "@/hooks/useFirstPayoutFee";
+import { firstDeliveryPay } from "@/lib/declutter/firstDeliveryPay";
 import { acceptTask, idSheetOpened, type OpenTask, type TaskSize } from "@/lib/helprTasks/api";
 
 export const SIZE_WORDS: Record<TaskSize, string> = {
@@ -49,6 +51,10 @@ export function OpenTaskRow({ t }: { t: OpenTask }) {
   const [picking, setPicking] = useState(restored !== null);
   const [showWay, setShowWay] = useState(false);
   const [taken, setTaken] = useState(false);
+  // DEC-200: the first delivery payout loses the one-time setup fee; no figure until that is known (QuotePriceStepper).
+  const feeCents = useFirstPayoutFeeCents();
+  const feeKnown = useFirstPayoutFeeKnown();
+  const pay = firstDeliveryPay(t.take_home_cents, feeCents);
   const take = useMutation({
     mutationFn: (iso: string) => acceptTask(t.task_id, iso),
     onSuccess: () => {
@@ -112,8 +118,11 @@ export function OpenTaskRow({ t }: { t: OpenTask }) {
         {/* Owner 11-01 (lead): no "You take home" label, the figure alone; a screen reader hears "Your pay". */}
         <p className="flex items-baseline justify-end gap-3" data-delivery-take-home="">
           <span className="sr-only">Your pay</span>
-          <span className="text-ds-22 font-bold tabular-nums text-[hsl(var(--burnt-sienna))]">{formatPrice(t.take_home_cents)}</span>
+          {feeKnown && <span className="text-ds-22 font-bold tabular-nums text-[hsl(var(--burnt-sienna))]">{formatPrice(pay.cents)}</span>}
         </p>
+        {feeKnown && pay.feeTaken && (
+          <p className="text-ds-12 text-muted-foreground" data-delivery-setup-fee="">{tl("ddv.q118.feeOpen", { fee: formatPrice(feeCents) })}</p>
+        )}
         <p className="text-ds-12 text-muted-foreground">
           Paid when the buyer confirms it arrived, or 24 hours after you leave it. Take a photo at the pickup and at the drop-off.
         </p>

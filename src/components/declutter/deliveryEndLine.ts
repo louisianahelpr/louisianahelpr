@@ -1,0 +1,34 @@
+/**
+ * DEC-201 (fix queue 1203, Q1-18): the line under a Helpr's finished delivery. Four server paths close a task as
+ * 'failed', each with its own close_note, and helpr_my_tasks names which (end_reason); a no-fault return confirms the
+ * task with no drop-off ('returned_paid'). The card said "Decided as damaged in delivery" for all four.
+ */
+import { t as tl } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclSell";
+import type { MyTask } from "@/lib/helprTasks/api";
+
+const PAID_FOR_TRIP: ReadonlyArray<MyTask["payout_status"]> = [null, "pending", "succeeded", "settled_by_hand"];
+
+export function myTaskEndLine(
+  t: Pick<MyTask, "status" | "payout_status" | "end_reason">,
+  confirmedPayLine: (s: MyTask["payout_status"]) => string,
+): string {
+  if (t.status === "confirmed") {
+    return t.end_reason === "returned_paid" && PAID_FOR_TRIP.includes(t.payout_status ?? null)
+      ? tl("ddv.q118.endReturnedPaid")
+      : confirmedPayLine(t.payout_status);
+  }
+  if (t.status !== "failed") return "Closed.";
+  switch (t.end_reason) {
+    case "damaged":
+      return tl("ddv.q118.endDamaged");
+    case "helpr_fault":
+      return tl("ddv.q118.endHelprFault");
+    case "buyer_collected":
+      return tl("ddv.q118.endBuyerCollected");
+    case "back_with_seller":
+      return tl("ddv.q118.endBackWithSeller");
+    default:
+      return tl("ddv.q118.endClosedUnpaid");
+  }
+}

@@ -6655,6 +6655,7 @@ export type Database = {
           fee_cents: number
           handed_over_at: string | null
           handed_over_to: string | null
+          handover_nudged_for: string | null
           helpr_id: string | null
           id: string
           in_hand_nudged_at: string | null
@@ -6685,6 +6686,8 @@ export type Database = {
           pickup_lat: number
           pickup_lng: number
           pickup_photo_path: string | null
+          pickup_reminded_for: string | null
+          pickup_reminded_hours: number[]
           pickup_slot_start: string | null
           raised_cents: number
           releases: number
@@ -6721,6 +6724,7 @@ export type Database = {
           fee_cents: number
           handed_over_at?: string | null
           handed_over_to?: string | null
+          handover_nudged_for?: string | null
           helpr_id?: string | null
           id?: string
           in_hand_nudged_at?: string | null
@@ -6751,6 +6755,8 @@ export type Database = {
           pickup_lat: number
           pickup_lng: number
           pickup_photo_path?: string | null
+          pickup_reminded_for?: string | null
+          pickup_reminded_hours?: number[]
           pickup_slot_start?: string | null
           raised_cents?: number
           releases?: number
@@ -6787,6 +6793,7 @@ export type Database = {
           fee_cents?: number
           handed_over_at?: string | null
           handed_over_to?: string | null
+          handover_nudged_for?: string | null
           helpr_id?: string | null
           id?: string
           in_hand_nudged_at?: string | null
@@ -6817,6 +6824,8 @@ export type Database = {
           pickup_lat?: number
           pickup_lng?: number
           pickup_photo_path?: string | null
+          pickup_reminded_for?: string | null
+          pickup_reminded_hours?: number[]
           pickup_slot_start?: string | null
           raised_cents?: number
           releases?: number
@@ -21860,6 +21869,7 @@ export type Database = {
         Returns: {
           amount_cents: number | null
           dropoff_area: string
+          end_reason: string | null
           ended_at: string | null
           payout_status: string | null
           pickup_area: string

@@ -114,6 +114,9 @@ export interface MyTask {
   /** DEC-206 (20261203200820): what the payout row really sends (after any fee debt and the one-time setup fee); null
    *  until the payout row exists. Absent before that migration. */
   amount_cents?: number | null;
+  /** DEC-201 (Q1-18 migration): how a finished task ended, from its close_note; null when none of these. Absent before
+   *  that migration. */
+  end_reason?: "damaged" | "helpr_fault" | "buyer_collected" | "back_with_seller" | "returned_paid" | null;
 }
 
 export interface MyVehicle {

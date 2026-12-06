@@ -8,12 +8,14 @@
  *   auto-confirm      delivered_at + 24 h <= now: confirmed exactly 24 h after delivery
  *   still in hand     picked_up_at + 24 h <= now, then again only when in_hand_nudged_at + 7 days <= now
  *   can't finish      waiting_fix: stuck_fix_by <= now moves it to 'returning', due back 48 h from the clock
+ *   pickup reminder   DEC-203 (20261206151858): pickup_slot_start <= now + 24 h, then <= now + 1 h
  * none of them 1 ms early.
  *
  *   node src/test/pglite/helprTaskSweepClock.pglite.mjs
  *   TASK_NOSHOW_STRICT=1 ...     # RED: the 2 h no-show edge made strict (both reads)
  *   TASK_CONFIRM_STRICT=1 ...    # RED: the 24 h auto-confirm edge made strict (both reads)
  *   TASK_NUDGE_STRICT=1 ...      # RED: the weekly re-nudge edge made strict (both reads)
+ *   TASK_REMIND_STRICT=1 ...     # RED: the 24 h and 1 h reminder edges made strict
  *
  * The task helpers (lock, close, reopen, strike, source events, notices) have their own proofs and are stubbed to
  * record the call. pglite is loaded from ~/.lh-pglite (CLAUDE.md). Registered in src/test/clockFunctionsProven.test.ts.
@@ -45,9 +47,12 @@ CREATE TABLE public.helpr_tasks (
   seller_no_show_answer_by timestamptz, seller_no_show_answered_at timestamptz, seller_no_show_settled_at timestamptz,
   open_until timestamptz, pickup_slot_start timestamptz, delivered_at timestamptz, picked_up_at timestamptz,
   in_hand_nudged_at timestamptz, stuck_stage text, stuck_fix_by timestamptz, return_answer_by timestamptz,
-  stuck_return_by timestamptz, stuck_choice_by timestamptz, updated_at timestamptz);
+  stuck_return_by timestamptz, stuck_choice_by timestamptz, updated_at timestamptz,
+  handed_over_to uuid, handover_nudged_for uuid, accepted_at timestamptz, pickup_area text DEFAULT 'Broussard',
+  pickup_reminded_hours integer[] NOT NULL DEFAULT '{}', pickup_reminded_for text);
 CREATE TABLE public.declutter_problems (order_id uuid, status text, reporter_id uuid, reporter_side text, reason text, note text, photo_paths text[]);
 CREATE TABLE public.declutter_orders (id uuid PRIMARY KEY);
+CREATE TABLE public.shop_handovers (order_id uuid, problem_at timestamptz);
 CREATE TABLE public.test_accounts (user_id uuid);
 CREATE TABLE public.profiles (user_id uuid, is_seed boolean);
 CREATE TABLE public.user_roles (user_id uuid, role text);
@@ -60,6 +65,9 @@ CREATE FUNCTION public.helpr_task_close(t int, why text, words text) RETURNS voi
 CREATE FUNCTION public.helpr_task_source_event(t int, ev text, how text) RETURNS void LANGUAGE sql AS $$ INSERT INTO public.calls VALUES ('event:' || ev) $$;
 CREATE FUNCTION public.declutter_notify(p_user uuid, p_type text, p_title text, p_body text, p_link text, p_other uuid DEFAULT NULL) RETURNS void
   LANGUAGE sql AS $$ INSERT INTO public.calls VALUES ('notify:' || p_title) $$;
+CREATE FUNCTION public.declutter_notify_strict(p_user uuid, p_type text, p_title text, p_body text, p_link text, p_other uuid DEFAULT NULL) RETURNS void
+  LANGUAGE sql AS $$ INSERT INTO public.calls VALUES ('remind:' || p_title) $$;
+CREATE FUNCTION public.declutter_delivery_when(p timestamptz) RETURNS text LANGUAGE sql AS $$ SELECT p::text $$;
 CREATE FUNCTION public.declutter_delivery_return_finish(t int) RETURNS void LANGUAGE sql AS $$ INSERT INTO public.calls VALUES ('return_finish') $$;
 CREATE FUNCTION public.is_test_subject(u uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
 CREATE FUNCTION public.log_cron_defect(a text, b text, c text) RETURNS void LANGUAGE sql AS $$ INSERT INTO public.calls VALUES ('defect:' || c) $$;
@@ -72,6 +80,7 @@ const mutations = {
   TASK_NOSHOW_STRICT: ["pickup_slot_start + interval '2 hours' <= public._probe_now()", "pickup_slot_start + interval '2 hours' < public._probe_now()"],
   TASK_CONFIRM_STRICT: ["delivered_at + interval '24 hours' <= public._probe_now()", "delivered_at + interval '24 hours' < public._probe_now()"],
   TASK_NUDGE_STRICT: ["in_hand_nudged_at + interval '7 days' <= public._probe_now()", "in_hand_nudged_at + interval '7 days' < public._probe_now()"],
+  TASK_REMIND_STRICT: ["pickup_slot_start <= public._probe_now() + interval '1 hour' THEN 1 ELSE 24 END", "pickup_slot_start < public._probe_now() + interval '1 hour' THEN 1 ELSE 24 END"],
 };
 let mutated = false;
 for (const [env, [from, to]] of Object.entries(mutations)) {
@@ -124,6 +133,17 @@ await edge("still in hand, last nudged 7 days ago", { status: "picked_up", picke
   (a) => a.r.still_in_hand_nudged === 1);
 await edge("can't finish: the buyer's 24 h to fix ran out", { status: "picked_up", picked_up_at: N - 2 * D, in_hand_nudged_at: N, stuck_stage: "waiting_fix", stuck_fix_by: N }, N,
   (a) => a.t.stuck_stage === "returning" && a.t.rb === "2026-07-17 20:00:00+00" && a.r.stuck_steps === 1);
+
+// DEC-203: the reminders, 24 h and 1 h before the pickup time (booked days before). The 1 h edge runs on a task whose
+// 24 h reminder was already sent; under TASK_REMIND_STRICT the 1 h edge falls back to the 24 h one, which is marked sent.
+const slot = N + 24 * H;
+const key = (helpr) => `${helpr}@${Math.round(slot / 1000)}`;
+const [{ id: helpr }] = await q(`SELECT gen_random_uuid()::text AS id`);
+await edge("pickup reminder, 24 h ahead", { status: "accepted", helpr_id: helpr, accepted_at: N - 72 * H, pickup_slot_start: slot }, N,
+  (a) => a.r.pickup_reminders === 1 && a.calls.filter((c) => c.startsWith("remind:")).length === 2);
+await edge("pickup reminder, 1 h ahead", { status: "accepted", helpr_id: helpr, accepted_at: N - 72 * H, pickup_slot_start: slot,
+  pickup_reminded_hours: "{24}", pickup_reminded_for: key(helpr) }, slot - H,
+  (a) => a.r.pickup_reminders === 1 && a.calls.filter((c) => c.startsWith("remind:")).length === 2);
 
 console.log(failures ? `${failures} FAILED` : "ALL PASS");
 process.exit(failures ? 1 : 0);

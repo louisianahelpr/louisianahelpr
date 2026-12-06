@@ -49,6 +49,8 @@ const JOB = "b0000000-0000-4000-8000-000000000001";
 const scan = newestFunctionSql("scan_message_content");
 const objBefore = newestFunctionSql("objectionable_reason", VERSION);
 const conBefore = newestFunctionSql("apply_message_scan_consequence", VERSION);
+// The notice names the reader by the first word of member_display_name (Q2292), the real helper.
+const displayName = newestFunctionSql("member_display_name");
 
 const db = new PGlite();
 const q = async (sql, params) => (await db.query(sql, params)).rows;
@@ -58,6 +60,7 @@ await db.exec(`
   CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $f$ SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid $f$;
   CREATE TABLE public.profiles (user_id uuid PRIMARY KEY, full_name text);
   INSERT INTO public.profiles VALUES ('${POSTER}', 'Lexi Lombas'), ('${HELPR}', 'Hank Hebert');
+  ${displayName.sql}
   CREATE TABLE public.messages (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), job_id uuid, sender_id uuid, receiver_id uuid,
     content text, team_thread_user_id uuid, flagged_hidden boolean, flag_reason text, created_at timestamptz DEFAULT now());
   CREATE TABLE public.fraud_flags (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, flag_type text, details text, job_id uuid);
@@ -73,7 +76,7 @@ await db.exec(`
   CREATE TRIGGER messages_scan_content BEFORE INSERT OR UPDATE OF content ON public.messages FOR EACH ROW EXECUTE FUNCTION public.scan_message_content();
   CREATE TRIGGER messages_scan_consequence AFTER INSERT ON public.messages FOR EACH ROW WHEN (NEW.flagged_hidden) EXECUTE FUNCTION public.apply_message_scan_consequence();
 `);
-console.log(`real chain: scan_message_content from ${scan.file}; objectionable_reason from ${objBefore.file}; apply_message_scan_consequence from ${conBefore.file}`);
+console.log(`real chain: member_display_name from ${displayName.file}; scan_message_content from ${scan.file}; objectionable_reason from ${objBefore.file}; apply_message_scan_consequence from ${conBefore.file}`);
 if (MODE !== "skip") for (let i = 0; i < 3; i++) await db.exec(FIX);
 
 const send = async (content, from = POSTER, to = HELPR) => {

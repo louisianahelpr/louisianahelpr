@@ -229,6 +229,8 @@ const CLASSIFIED: Record<string, string> = {
   "pages/posts/postedJobs/RecurringVisitPayments.tsx::url": STRIPE_EDGE_URL,
   // startCardSave() returns declutter-card's Checkout (setup) session url (server-built).
   "components/declutter/DeclutterOfferPanel.tsx::url": STRIPE_EDGE_URL,
+  // FTU-0769: the bundle ask's card step calls the same startCardSave() (declutter-card's setup session url).
+  "components/declutter/BundleCardStep.tsx::url": STRIPE_EDGE_URL,
   // Phase W (11-27): the hosted half of useCheckoutPage, the page an edge function answered (checkoutPageFrom reads
   // data.url); Declutter's cart Pay (DeclutterTradeViews), the gift card checkout (pages/profile/GiftCard.tsx) and the
   // job tip (TipDialog, CompletionPrompts) open it through here now.

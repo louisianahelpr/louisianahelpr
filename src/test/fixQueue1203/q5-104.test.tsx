@@ -208,7 +208,7 @@ describe("Q5-104", () => {
       );
       const step = await screen.findByTestId("shop-digital-billing");
       // The total still counts the fee (S2-015); the brackets split it out.
-      const m = /You pay \$([\d.]+) \(\$([\d.]+) and a one-time \$2\.00 account setup fee, charged once per account\) plus sales tax where you live\./.exec(step.textContent ?? "");
+      const m = /You pay \$([\d.]+) \(\$([\d.]+) and a \$2\.00 account setup fee, charged once per account\) plus sales tax where you live\./.exec(step.textContent ?? "");
       expect(m, step.textContent ?? "").not.toBeNull();
       expect(Math.round(Number(m![1]) * 100) - Math.round(Number(m![2]) * 100)).toBe(200);
       expect(step.textContent).not.toContain("including a one-time");

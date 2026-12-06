@@ -259,25 +259,10 @@ export function useNeedsYouTodos(
   );
   const continueDays = useContinueDays(inProgressJobIds([...postedJobs, ...apps.map((a) => a.job)]));
   const derive = useHomeDerive();
-  // FTU-1753 / SHO-240: the list also changes with the clock alone (a done floor ends, an order's answer time passes).
-  // `clock` moves when the soonest such moment arrives (the timer below), which re-derives the list (and the badge).
-  const [clock, setClock] = useState(() => Date.now());
-  const { todos, nextChangeAt } = useMemo(() => {
-    if (!derive) return { todos: EMPTY_TODOS, nextChangeAt: null };
-    // Never older than the moment the timer fired: a re-derive for new data reads the time it runs at.
-    const now = Math.max(clock, Date.now());
-    return {
-      todos: derive.deriveNeedsYouTodos({ postedJobs, pendingApplicantCounts: pending, appliedApps: apps, shopOrders: orders, backout, declutterCart: cartLines, declutterOffers: offerRows, declutterRefunds: refundRows, declutterFreeAsks: freeAskRows, declutterProblems: problemRows, continueDays }, now),
-      nextChangeAt: derive.nextTodoChangeAt({ appliedApps: apps, shopOrders: orders, backout }, now),
-    };
-  }, [derive, clock, postedJobs, pending, apps, orders, backout, cartLines, offerRows, refundRows, freeAskRows, problemRows, continueDays]);
-  useEffect(() => {
-    if (nextChangeAt === null) return;
-    // A second past the moment, so the derive reads it as passed; capped at setTimeout's longest wait.
-    const wait = Math.min(Math.max(0, nextChangeAt - Date.now()) + 1_000, 2_147_483_647);
-    const timer = setTimeout(() => setClock(Date.now()), wait);
-    return () => clearTimeout(timer);
-  }, [nextChangeAt]);
+  const todos = useMemo(
+    () => (derive ? derive.deriveNeedsYouTodos({ postedJobs, pendingApplicantCounts: pending, appliedApps: apps, shopOrders: orders, backout, declutterCart: cartLines, declutterOffers: offerRows, declutterRefunds: refundRows, declutterFreeAsks: freeAskRows, declutterProblems: problemRows, continueDays }) : EMPTY_TODOS),
+    [derive, postedJobs, pending, apps, orders, backout, cartLines, offerRows, refundRows, freeAskRows, problemRows, continueDays],
+  );
   // onOldCall: whether a section is on its old single call right now. Home's own reads of the same keys
   // (useHomeSummary's cart and shop orders) wait on it too, so the badge's one read is not repeated on Home.
   // Loading until BOTH sides' reads have answered (data or error): with either one alone, Home said "You're all caught

@@ -24,6 +24,7 @@ import { STAR_ON_CLS } from "@/lib/starColor";
 import { Star } from "lucide-react";
 import { readCardHoldLine } from "@/lib/cardHoldRead";
 import { jobDayLabel } from "@/lib/jobDateWindow";
+import { clearOfferDraft, clearOfferResume, isPosterIdRefusalOrItsWords, noteOfferResume, posterIdFirstLine, readOfferDraft, saveOfferDraft, usePosterIdComesFirst } from "@/lib/posterIdAtOffer";
 
 type Props = {
   open: boolean;
@@ -56,6 +57,9 @@ type Props = {
   suggestedTime?: { date: string; time: string | null } | null;
   /** Board 29: who is being hired, as the applicant card already has it (no new read). */
   helper?: { userId?: string | null; avatarUrl?: string | null; idVerified?: boolean | null; avgRating?: number | null; reviewCount?: number | null } | null;
+  /** FTU-1701 (audit 12-03): the application being hired. A send that does not go out (the poster's ID check, a
+   *  dropped connection) keeps the message and window under it, and this sheet fills them back in next time. */
+  draftKey?: string | null;
 };
 
 const deadlineOptions = [
@@ -82,7 +86,8 @@ function deadlineChoices(hoursLeft: number, startLabel: string | null) {
   return [...fit, { value: String(OFFER_MAX_WINDOW_HOURS), label: `Until it starts, ${startLabel}` }];
 }
 
-export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, job: postedJob, helper, suggestedTime }: Props) => {
+export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, job: postedJob, helper, suggestedTime, draftKey }: Props) => {
+  const posterIdFirst = usePosterIdComesFirst(open);
   // Hiring someone who suggested another day/time agrees to it, so everything below (the
   // "when" line, the answer-by clamp to the start) reads the job as it will be once hired.
   const job = postedJob && suggestedTime
@@ -119,6 +124,14 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
   const [picked, setHours] = useState<string | null>(null);
   const hours = picked && options.some((o) => o.value === picked) ? picked : defaultHours;
   const [message, setMessage] = useState("");
+  // FTU-1701: back from the ID check (Stripe on the web leaves this page), the poster's words and window are still here.
+  useEffect(() => {
+    if (!open) return;
+    const draft = readOfferDraft(draftKey);
+    if (!draft) return;
+    if (draft.message) setMessage(draft.message);
+    if (draft.hours) setHours(draft.hours);
+  }, [open, draftKey]);
   const [submitting, setSubmitting] = useState(false);
   // The failure reason, rendered INSIDE the dialog. onConfirm throws on any
   // failure (server award gate, job no longer open, missing state) — a toast
@@ -171,7 +184,13 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
     setErrorMessage(null);
     try {
       await onConfirm(parseInt(hours), message.trim() || undefined);
+      clearOfferDraft(draftKey);
+      clearOfferResume();
     } catch (err) {
+      // FTU-1701: the offer did not go out; keep what was typed for the next try (the ID check may leave this page).
+      saveOfferDraft(draftKey, { message, hours });
+      // Refused for the poster's ID: once verified, the Posted list reopens this sheet for the same application.
+      if (draftKey && postedJob?.id && isPosterIdRefusalOrItsWords(err)) noteOfferResume({ jobId: postedJob.id, applicationId: draftKey });
       // Surface the thrown reason inline. The confirm callback throws
       // human-readable messages (award-gate refusals via
       // posterAwardBlockMessage, RPC guard copy); anything without one gets
@@ -338,6 +357,13 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
           <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-offer-no-strike="">
             {They} can turn this down or not answer, and it never counts against them.
           </p>
+          {/* FTU-1436 / FTU-1701 (audit 12-03): an unverified poster hears about their ID check here, before they tap
+              Hire, not from a refusal after it. Information only: the server still decides. */}
+          {posterIdFirst && (
+            <p className="font-sans text-ds-13 font-semibold text-foreground" data-offer-poster-id-first="">
+              {posterIdFirstLine()}
+            </p>
+          )}
           {/* Inline failure block in the destructive tokens (text on --destructive-ink), so a refusal
               reads in the dialog instead of a toast lost behind it. */}
           {errorMessage && (

@@ -262,7 +262,8 @@ export function MyWishList({ onLeave }: { onLeave: () => void }) {
     <section className="gg-mylists-person" aria-label={WISH.saveForMe} data-mylists-me="">
       <div className="gg-mylists-head"><b>{WISH.saveForMe}</b></div>
       <p className="gg-mylists-budget">{WISH.saveForMeSub(list.picks.length)}</p>
-      {list.picks.length === 0 ? <p className="gg-price-note">{WISH.listEmpty}</p> : (
+      {/* FTU-1515 (fix queue 12-03): your own list, not "for them". */}
+      {list.picks.length === 0 ? <p className="gg-price-note" data-my-wish-empty="">{WISH.empty}</p> : (
         <ul className="gg-mylists-items">
           {list.picks.map((s, k) => (
             <li key={pickId(s)} data-mylists-me-item={pickId(s)}>

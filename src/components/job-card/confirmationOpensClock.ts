@@ -1,6 +1,8 @@
-import { CONFIRM_DEADLINE_HOURS_BEFORE_START, confirmDeadlineMs, confirmOpensMs } from "@/lib/jobDate";
+import { confirmDeadlineMs, confirmOpensMs } from "@/lib/jobDate";
 import { JOB_TIMEZONE } from "../../../supabase/functions/_shared/cancellationFee";
 import type { CountdownClock } from "./CountdownRows";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { confirmByWhen } from "@/components/jobConfirmationWords";
 
 /** Beyond this the words name the date too ("Thu, Nov 12"): a bare weekday 8 days out reads as this week's. */
 const WEEKDAY_ONLY_MS = 6 * 86_400_000;
@@ -40,18 +42,18 @@ export function confirmationOpensClock(
   // Both from supabase/functions/_shared/confirmDeadline.ts (Q1647).
   const opensMs = confirmOpensMs(dateNeeded);
   if (now.getTime() >= opensMs) return null;
-  const confirmBy = new Date(confirmDeadlineMs(dateNeeded, startTime)).toLocaleString("en-US", {
-    timeZone: JOB_TIMEZONE,
-    weekday: "short",
-    hour: "numeric",
-    minute: "2-digit",
-  });
+  // The deadline in the reader's language (Q4-08 review): a Spanish note never reads "antes del Thu 7:00 AM".
+  const confirmBy = confirmByWhen(confirmDeadlineMs(dateNeeded, startTime));
   return {
     // Q2597 (Jobs audit 1102b row 11, JA-5 seen again): "until confirmation opens" was app jargon on a countdown.
     // F270 (owner 11-11): a plain row ("Confirm opens Thu at 12:00 AM."), never a d/h/m clock.
     clock: { id: "confirm-opens", at: new Date(opensMs), text: confirmOpensWords(opensMs, now), plain: true, expiredText: "You can confirm now" },
     note: isOwner
       ? "The day before, we ask you both to confirm you're still on."
-      : `The day before, we ask you both to confirm you're still on. Confirm by ${confirmBy} (${CONFIRM_DEADLINE_HOURS_BEFORE_START} hours before it starts), or it's reposted to other Helprs.`,
+      // JOB-615: the tracker line already says "the day before", so the Helpr's note is only the deadline.
+      // JOB-616: no start time means due the night before, never "2 hours before it starts".
+      : startTime
+        ? wordInLang("jw.confirmBy", `Confirm by ${confirmBy}, or it's reposted to other Helprs.`, { when: confirmBy })
+        : wordInLang("jw.confirmByNight", `Confirm by ${confirmBy}, the night before, or it's reposted to other Helprs.`, { when: confirmBy }),
   };
 }

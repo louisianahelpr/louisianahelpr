@@ -12,6 +12,7 @@ import "@/lib/i18n/enCreateSheets";
 import { useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import { sectionName } from "@/components/create/CreateSheet";
+import { ShowGetStartedRow } from "@/pages/home/homeDashboard/ShowGetStartedRow";
 
 /**
  * Customize sections = board 90 (2026-10-20; first built 2026-10-19). Home and
@@ -21,7 +22,7 @@ import { sectionName } from "@/components/create/CreateSheet";
  * drag). At least one section stays on. Opened from Home's "Your sections"
  * header and from You.
  */
-export function CustomizeSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+export function CustomizeSheet({ open, onOpenChange, userId }: { open: boolean; onOpenChange: (o: boolean) => void; /** FTU-0095: whose hidden Get started this sheet can bring back. */ userId?: string }) {
   const { prefs, setHidden, move } = useSectionPrefs();
   const live = useSectionTabs();
   const openKeys = useOpenSectionKeys();
@@ -83,6 +84,8 @@ export function CustomizeSheet({ open, onOpenChange }: { open: boolean; onOpenCh
               </li>
             );
           })}
+          {/* FTU-0095: a hidden Get started comes back from here. Mounted with the open sheet so it reads fresh state. */}
+          {open && <ShowGetStartedRow userId={userId} className={row} />}
         </ul>
 
         <SheetFooter className="mt-3">

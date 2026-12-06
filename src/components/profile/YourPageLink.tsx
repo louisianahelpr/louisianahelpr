@@ -96,7 +96,7 @@ export function YourPageLink({ name, className = "", forSale = 0, knownHandle, s
           <Copy className="h-3.5 w-3.5" aria-hidden /> {t("yp.copy")}
         </InlineTextButton>
         <span aria-hidden>·</span>
-        <InlineTextButton onClick={() => void shareMyProfile(handle, name)} data-your-page-share="" aria-label={t("yp.shareLabel")} className="inline-flex items-center gap-1 font-semibold text-foreground">
+        <InlineTextButton onClick={() => void shareMyProfile(handle, name)} data-your-page-share="" aria-label={t("yp.shareMyProfile")} className="inline-flex items-center gap-1 font-semibold text-foreground">
           <Share2 className="h-3.5 w-3.5" aria-hidden /> {t("yp.share")}
         </InlineTextButton>
       </p>

@@ -46,7 +46,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 const openExternal = vi.fn(async () => undefined);
 vi.mock("@/lib/openExternalUrl", () => ({ openExternalUrl: (...a: unknown[]) => openExternal(...(a as [])) }));
 vi.mock("@/lib/analytics", () => ({ track: vi.fn(), AhaEvent: { PayoutSetupStarted: "payout_setup_started" } }));
-vi.mock("@/lib/authRedirects", () => ({ getPublicReturnUrl: () => "https://louisianahelpr.com/jobs" }));
+vi.mock("@/lib/authRedirects", () => ({ getPublicReturnUrl: () => "https://louisianahelpr.com/jobs", getMoneyReturnUrl: () => "https://louisianahelpr.com/profile?tab=earnings" }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 
 import { HiredPayoutSetupDialog } from "@/components/payouts/HiredPayoutSetupDialog";

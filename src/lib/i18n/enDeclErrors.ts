@@ -58,7 +58,7 @@ export const enDeclErrors = {
   "de.own_listing": "Another admin has to review your own listing.",
   "de.seller_not_eligible": "This seller can't sell right now (account restricted, strikes, age or payouts). Reject it instead.",
   "de.ai_check_stale": "The listing changed while it was being checked. Try again.",
-  "de.card_required": "Save a card first. It is charged only when you buy, or automatically where you turned on automatic charges.",
+  "de.card_required": "Save a card first. It's only charged when you buy, or for automatic tips or repeating jobs if you turn those on.",
   "de.item_not_available": "Someone else got this item first.",
   "de.invalid_offer_amount": "Offer less than the price. To pay the price, tap Buy now.",
   "de.offer_too_low": "Offers must be at least half the current price.",
@@ -309,6 +309,17 @@ export const enDeclErrors = {
   "de.shipping_quote_stale": "That shipping price ran out. Get a new one for your address.",
   // DEC-123 (fix queue 1203 Q1-05 review 2): Pay by card only in a hold's last minutes, a gift set aside on the open page.
   "de.gift_set_aside_on_page": "Your gift card is set aside on the payment page you already opened, and there isn't time to open a new one. Choose your gift card and tap Pay to finish.",
+  "de.stripe_mode_mixed_parties": "This item belongs to a real member and you're on a test account, so it can't be bought. Nothing was charged.",
+  "de.stripe_mode_fixture_email": "To pay, use a regular email address on your account. Test inboxes like Mailinator can't be used for payments. Nothing was charged.",
+  "de.stripe_mode_counterparty_refused": "This payment can't go through right now because of the other account on it. Nothing was charged.",
+  "de.stripe_mode_test_account_live_only": "This isn't available on a test account. Nothing was charged.",
+  "de.stripe_mode_unenrolled_seed": "Payments aren't available for this account right now. Nothing was charged.",
+  "de.stripe_mode_lookup_failed": "Payments aren't available right now. Try again in a few minutes. Nothing was charged.",
+  "de.stripe_mode_test_key_missing": "Test payments aren't set up right now. Nothing was charged.",
+  "de.stripe_mode_test_key_not_test": "Test payments aren't working right now. Try again later. Nothing was charged.",
+  "de.declutter_rate_limited": "Too many tries in a row. Wait a minute, then try again. Nothing was charged.",
+  "de.shipping_test_only": "Shipping isn't open yet. Pick another way to get it. Nothing was charged.",
+  "de.card_page_unavailable": "The card page isn't available right now. Try again in a minute. Nothing was charged.",
 } as const;
 
 addEnglish(enDeclErrors);

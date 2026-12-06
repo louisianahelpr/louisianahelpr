@@ -74,6 +74,8 @@ vi.mock("@/lib/declutter/problemPhotos", () => ({
 }));
 
 vi.mock("@/hooks/useFeature", () => ({ useFeature: (key: string) => state.features.includes(key) }));
+// DEC-289 (fix queue 12-03): the pre-handover "You get" reads the seller's open fee debts; none here.
+vi.mock("@/components/money/payoutProblems", async (orig) => ({ ...(await orig<object>()), useFeesOwed: () => ({ data: [] }) }));
 // Board 141's refund panel has its own test; here a stub says whether the card offers it.
 // It renders the problem form the card hands it, so the card's choice to hand one (D2-2) is visible here.
 // NIGHT-SELL-soldstates-7: a handed-over card reads the refund request (refundedInFull) on both sides.
@@ -1595,7 +1597,7 @@ describe("D2-11 / D2-8: problem reasons fit the side and the stage", () => {
 // problem was open. The buyer was still asked to pick a day, offered "Book" and a second "Report a problem"; the
 // seller was still told "You get $12 once the sale is final" while the money was held.
 // (The buyer's card WITH its Buying view, `problem && view`, is proved in buyingOrders.test.tsx: this file renders no views.)
-// @mutate src/components/declutter/DeclutterHandoverViews.tsx |       {problem && !view && <ProblemOpenNote problem={problem} side={order.side} answered={!!handoverRow.data?.no_show_reported_at} delivery={order.handover === "seller_delivery"} />} |
+// @mutate src/components/declutter/DeclutterHandoverViews.tsx |       {problem && !view && <ProblemOpenNote problem={problem} side={order.side} answered={!!handoverRow.data?.no_show_reported_at} delivery={order.handover === "seller_delivery"} otherSideAdded={otherSideAdded} />} |
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {problem ? null : noShowWaiting ? <BookingPanel order={order} booking={booking} frozen /> : order.handover === "porch" |           {false ? null : noShowWaiting ? <BookingPanel order={order} booking={booking} frozen /> : order.handover === "porch"
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx | problemForm={problem ? null : <ProblemForm | problemForm={false ? null : <ProblemForm
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx | const report = !problem ? <ProblemForm | const report = true ? <ProblemForm
@@ -1911,7 +1913,7 @@ describe("DC-16: one sale card on the seller's side, every handover kind", () =>
 
   // AUD31-1: the seller who delivers is paid the items AND the delivery; the note says both, once.
   // @mutate src/components/declutter/declutterPayoutWords.ts |   return itemsCents + Math.max(0, deliveryCents); |   return itemsCents;
-  // @mutate src/components/declutter/DeclutterPorchHandover.tsx |         deliveryCents={b.data.delivery_cents ?? 0} /> |         />
+  // @mutate src/components/declutter/DeclutterPorchHandover.tsx |         deliveryCents={b.data.delivery_cents ?? 0} itemCount={itemCount} /> |         itemCount={itemCount} />
   it("AUD31-1: a seller-delivers sale's money note names the item price plus the delivery", async () => {
     state.sd = { order_id: "o1", side: "seller", order_status: "paid", status: "booked", slot_start: "2026-10-31T14:00:00Z", slot_end: "2026-10-31T15:00:00Z", delivered_at: null, delivery_cents: 1000 };
     show([line({ handover: "seller_delivery", my_side: "seller", price_cents: 4500, delivery_cents: 1000 })]);

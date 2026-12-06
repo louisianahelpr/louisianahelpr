@@ -325,6 +325,16 @@ export const enDeclutter = {
   "decl.card.onHold": "On hold",
   "decl.mv.sellerTools": "Seller tools",
   "decl.mv.sellerToolsSub": "Shop sale, away mode, trades, and a friend who sells for you",
+  "decl.cardReturn.saved": "Your card is saved. Open the item again to buy it or make an offer.",
+  "decl.cardReturn.cancelled": "No card was saved.",
+  // DEC-357 (audit 12-03): the item page's line under a rejected or taken-down listing.
+  "decl.reviewReason": "Reason: {note}",
+  // DEC-277: Selling's row for a payout held for review, and one the payout run stopped trying.
+  "decl.pay.onHold": "Payout on hold",
+  "decl.pay.stopped": "Payout stopped. Message Support",
+  // DEC-277: a waiting payout with no bank on file, and a sale the seller marked handed over that the buyer hasn't answered.
+  "decl.pay.needsBank": "Add your bank to get this payout",
+  "decl.pay.after48": "Paid in about 48 hours if the buyer says nothing",
 } as const;
 
 addEnglish(enDeclutter);

@@ -85,7 +85,7 @@ export const TAB_TITLES: Record<Exclude<Tab, "landing">, string> = {
   analytics: "Analytics",
   // Was the standalone route /gift-card until 2026-09-11 — the last Profile
   // sibling that was still a route of its own.
-  gift_card: "Gift card",
+  gift_card: "Gift cards",
   settings: "Settings",
   // Board 177: You → Money → Payout history (one payout opens in place, ?payout=po_…) and Receipts.
   payout_history: "Payout history",

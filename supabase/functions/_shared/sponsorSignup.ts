@@ -1,11 +1,13 @@
 // 25 Days of Louisiana Giveaways: the ONE validator for a sponsor sign-up.
 //
-// Pure TypeScript with no imports, so the page (src/components/sponsor/
+// Pure TypeScript, importing only the giveaway's clock (giveawayClock.ts, also pure), so the page (src/components/sponsor/
 // ClaimForm.tsx, for instant error messages) and the server
 // (supabase/functions/sponsor-25days, which is what actually decides) run the
 // exact same rules. The server never trusts the page's check: it re-runs this
 // on the raw request, and the database function sponsor_create_signup checks
 // the days, the cap and the lengths again.
+
+import { GIVEAWAY_FIRST_DAY, SPONSOR_EVENT_YEAR } from "./giveawayClock.ts";
 
 export const SPONSOR_LIMITS = {
   brandName: 120,
@@ -18,7 +20,7 @@ export const SPONSOR_LIMITS = {
   notes: 2000,
   prizeValueMax: 100_000,
   logoBytes: 5 * 1024 * 1024,
-  firstDay: 1,
+  firstDay: GIVEAWAY_FIRST_DAY,
   lastDay: 25,
 } as const;
 
@@ -138,8 +140,9 @@ export function cleanDays(input: unknown): number[] | null {
   return [...out].sort((a, b) => a - b);
 }
 
-/** The giveaway year (December 1-25); src/content/sponsorPage.ts event.year must match (sponsor25days test). */
-export const SPONSOR_EVENT_YEAR = 2026;
+// The giveaway's clock (year, close hours, giveawayDayClosesUtc) lives in giveawayClock.ts, so the gift guides read it
+// without this module (land #5157, Q178); re-exported here for the sponsor page, sponsor-25days and their tests.
+export { SPONSOR_EVENT_YEAR, giveawayDayClosesUtc } from "./giveawayClock.ts";
 
 /**
  * Days that can no longer be picked (audit 12-1 #12): today and every earlier day, in Louisiana time. December is

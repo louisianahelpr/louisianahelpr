@@ -25,6 +25,7 @@ import {
   pickupsLabel, withdrawFreeRequest, type DeclutterItem, type Handover, type MyFreeRequest,
 } from "@/lib/declutter/api";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ListingThumb } from "./ListingThumb";
 import { firstPhotos } from "./DeclutterItemCard";
 import { wayAllowed } from "@/lib/declutter/handovers";
@@ -229,11 +230,12 @@ export function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
   if (asks.isError) {
     return <ErrorState variant="inline" title={t("free.whoAskedFailed")} body={declutterErrorMessage(asks.error)} onRetry={() => void asks.refetch()} />;
   }
-  if (asks.isLoading) return null;
+  // FTU-1334 (audit 12-03): a box the panel's height holds the place while the asks load, so nothing below it jumps.
+  if (asks.isLoading) return <Skeleton className="h-[72px] w-full rounded-2xl" aria-hidden data-free-requests-loading="" />;
   const rows = asks.data ?? [];
   return (
     <section className="rounded-2xl border border-border bg-card p-4 space-y-3" aria-label={t("free.whoAskedAria")} data-free-requests="">
-      <h2 className="text-base font-semibold">{t("free.requests", { n: rows.length })}</h2>
+      <h2 className="text-base font-semibold">{rows.length > 0 ? t("free.whoAskedN", { n: rows.length }) : t("free.whoAsked")}</h2>
       {/* The shared next-step line (owner 11-01 12:02 PM): with asks in, picking one is the giver's move. */}
       {rows.length === 0 ? (
         <NextStep className="!text-sm" value={{ who: "info", text: t("free.nobodyYet") }} />

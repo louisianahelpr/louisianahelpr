@@ -249,7 +249,8 @@ describe("Q5-140", () => {
     const pill = src("components/declutter/DeliveryOnlinePill.tsx");
     expect(pill).toContain('<Link to="/declutter?tab=deliver"');
     expect(pill).not.toContain("?view=deliver\"");
-    expect(pill).toMatch(/placement === "dock" && \(isWebDesktop \|\| onDeliverTab\)/);
+    // Q4-02 (DEC-218) adds its own-bottom-bar rules after onDeliverTab in the same condition.
+    expect(pill).toMatch(/placement === "dock" && \(isWebDesktop \|\| onDeliverTab\b/);
     expect(pill).toContain('classList.add("has-online-pill")');
     expect(readFileSync(resolve(__dirname, "../../index.css"), "utf8")).toMatch(/html\.has-online-pill \{ --section-fab-clearance: 4\.5rem; \}/);
   });

@@ -66,6 +66,14 @@ const INTENDED_LINK_CHANGES = new Set([
   // JOB-054 (audit 12-03): the Helpr holding a funded direct offer gets the same edit notice the applicants get, a
   // second INSERT with the same '/jobs/<id>' link.
   "20261203200000_passed_notice_and_offered_helpr_hears_edits.sql::jobs_open_edit_tells_applicants",
+  // JOB-239 (Q4-08, 12-03): at the repost the poster gets a bell + push row at once, linking their job '/posts?job=<id>'
+  // (the back-out banner's own link); before, only the Helpr's '/jobs?job=' row was written.
+  "20261203192005_confirm_reminders_say_the_deadline.sql::sweep_confirm_reminders_and_repost",
+  // Q5-154 (20261203210000, train) restated the same sweep from the body BEFORE 20261203192005, so in version order it
+  // drops that poster row; 20261205180016 (Q4-08 reconcile, newest) restates the union and puts the poster's
+  // '/posts?job=<id>' row back. Net effect on the database: the 20261203192005 link stands.
+  "20261203210000_q5_154_notice_wording.sql::sweep_confirm_reminders_and_repost",
+  "20261205180016_confirm_repost_keeps_no_strike_line.sql::sweep_confirm_reminders_and_repost",
   // Jobs audit 11-08 #1 (lead money review): a poster's block on a started single job no longer settles it; the admins get
   // a new "Block on a started job" alert linking '/admin?view=jobs&job=<id>' (the crew branch already wrote that link).
   "20261108200000_poster_cancel_refused_once_work_started.sql::block_user_and_settle",

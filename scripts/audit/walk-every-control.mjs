@@ -351,7 +351,7 @@ for (const theme of THEMES) {
                 await dest.goto(BASE + blankInfo, { waitUntil: "domcontentloaded", timeout: 30_000 });
                 await dest.waitForTimeout(2500);
                 const text = (await dest.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").trim();
-                if (/This page hit a problem|Something went sideways|Couldn't load|Update ready/i.test(text)) {
+                if (/This page hit a problem|Something went sideways|Something went wrong\. (?:Reload Helpr|Tap Try again)|Algo salió mal\.|Couldn't load|Update ready/i.test(text)) {
                   reason = `error boundary: ${text.slice(0, 80)}`;
                 } else if (text.length < 40) {
                   reason = `blank (${text.length} chars)`;
@@ -432,7 +432,7 @@ for (const theme of THEMES) {
                   await popup.waitForLoadState("domcontentloaded", { timeout: 15_000 }).catch(() => {});
                   await popup.waitForTimeout(2500);
                   const text = (await popup.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").trim();
-                  if (/This page hit a problem|Something went sideways|Couldn't load|Update ready/i.test(text)) {
+                  if (/This page hit a problem|Something went sideways|Something went wrong\. (?:Reload Helpr|Tap Try again)|Algo salió mal\.|Couldn't load|Update ready/i.test(text)) {
                     reason = `error boundary: ${text.slice(0, 80)}`;
                   } else if (text.length < 40) {
                     reason = `blank (${text.length} chars)`;

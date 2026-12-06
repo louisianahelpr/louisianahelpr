@@ -8,12 +8,14 @@
 // to send the offer again; everyone else goes to their jobs.
 
 export interface IdCheckDoneNext {
-  /** App path, e.g. "/posts". */
-  path: "/posts" | "/jobs";
+  /** App path, e.g. "/posts", or the page a refused offer was on (idCheckDoneOffer). */
+  path: string;
   /** The email button's words. */
   cta: string;
   /** The in-app notice's message. */
   notice: string;
+  /** FTU-1436: the check was started from a refused offer, so the email says to go back and send it. */
+  offer?: true;
 }
 
 const ID_CHECK_DONE_POSTS: IdCheckDoneNext = {
@@ -52,4 +54,25 @@ export async function idCheckDoneNext(supabase: any, userId: string): Promise<Id
     console.error("[idCheckDoneNext] open-posts read threw, using /jobs:", err);
     return ID_CHECK_DONE_JOBS;
   }
+}
+
+// FTU-1436 (c): a poster who meets the ID check at their first offer starts it
+// from that page. stripe-idv-start puts reason "post" and that page's path in
+// the VerificationSession metadata; the verified notice and email then send the
+// poster back to that page with the words to send the offer. Same in-app rule
+// as stripe-idv-start's return_path: a leading "/", never "//" or "/\\", up to
+// 500 characters. Anything else falls back to idCheckDoneNext.
+const IN_APP_PATH = /^\/(?![\/\\])[A-Za-z0-9/_\-?=&.%+,:~]*$/;
+
+const ID_CHECK_DONE_OFFER_NOTICE = "Your ID is verified. Go back and send your offer.";
+
+export function idCheckDoneOffer(
+  meta: { reason?: unknown; return_path?: unknown } | null | undefined,
+): IdCheckDoneNext | null {
+  if (meta?.reason !== "post") return null;
+  const raw = meta.return_path;
+  if (typeof raw !== "string" || raw.length > 500 || !IN_APP_PATH.test(raw)) return null;
+  // idv=complete opens the ID sheet in its offer words, as Stripe's own return does.
+  const path = /(^|[?&])idv=complete(&|$)/.test(raw) ? raw : `${raw}${raw.includes("?") ? "&" : "?"}idv=complete`;
+  return { path, cta: "Send my offer", notice: ID_CHECK_DONE_OFFER_NOTICE, offer: true };
 }

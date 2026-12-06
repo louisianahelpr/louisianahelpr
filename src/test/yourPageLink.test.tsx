@@ -206,7 +206,7 @@ describe("Your page link (made at sign-up, easy to find)", () => {
     expect(container.querySelector("[data-your-page-slim]")?.textContent).toBe("Your public profile· Copy· Share");
     fireEvent.click(screen.getByRole("button", { name: "Copy your public profile link" }));
     await waitFor(() => expect(copy).toHaveBeenCalledWith("https://www.louisianahelpr.com/u/eli-b"));
-    fireEvent.click(screen.getByRole("button", { name: "Share profile" }));
+    fireEvent.click(screen.getByRole("button", { name: "Share my profile" }));
     await waitFor(() => expect(share).toHaveBeenCalled());
   });
 
@@ -227,7 +227,7 @@ describe("Your page link (made at sign-up, easy to find)", () => {
     expect(line.querySelector("a")?.getAttribute("href")).toBe("/u/eli-b");
     fireEvent.click(screen.getByRole("button", { name: "Copy your public profile link" }));
     await waitFor(() => expect(copy).toHaveBeenCalledWith("https://www.louisianahelpr.com/u/eli-b"));
-    fireEvent.click(screen.getByRole("button", { name: "Share profile" }));
+    fireEvent.click(screen.getByRole("button", { name: "Share my profile" }));
     await waitFor(() => expect(share).toHaveBeenCalled());
   });
 });

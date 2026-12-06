@@ -60,4 +60,7 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.bulkHideAria": "Ocultar {n} publicaciones de esta lista",
   "jp.bulkHidden": "Se ocultó de esta lista",
   "jp.bulkUndo": "Deshacer",
+  "jp.idFirstOffer": "Su primera oferta: Stripe revisa una identificación con foto y una selfie antes de enviarla. Toma unos 2 minutos, una sola vez.",
+  "jp.idNoteHelprs": "Los Helprs verifican su identificación cuando aceptan su oferta.",
+  "jp.idNoteWithPoster": "Los Helprs verifican su identificación cuando aceptan su oferta. Usted verifica la suya una vez, cuando envía su primera oferta.",
 };

@@ -85,6 +85,8 @@ export const SHOPS_RPC_ERROR_COPY = {
     not_handed_over: SC.not_handed_over,
     order_not_found: SC.order_not_found,
     review_contact_info: SC.review_contact_info,
+    // SHO-428 (20261204071406): reviews close 30 days after the handover and while a problem with the order is open.
+    review_window_closed: SC.review_window_closed,
   },
   shops_shop_reviews: {
     feature_disabled: SC.feature_disabled,

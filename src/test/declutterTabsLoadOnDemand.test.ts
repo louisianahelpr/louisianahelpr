@@ -119,7 +119,10 @@ describe("/declutter's first screen loads the order views on demand", () => {
     expect(lazyMod).toMatch(/return whenPageSettled\(\(\) => \{\s*warm\(loadBuyingViews\);\s*warm\(loadMineViews\);\s*\}\);/);
     expect(home).toContain('useWarmMineViews(view === "buying" || view === "selling" ? view : null);');
     const page = blankComments(readFileSync(resolve(SRC, "pages/declutter/DeclutterPage.tsx"), "utf8"));
-    expect(page).toContain('{params.get("talk") && <Suspense fallback={null}><HandoverTalkFromLink /></Suspense>}');
+    // FTU-1156: the handover chat sits outside the gate now, and still loads only from a ?talk= link.
+    // (blankComments leaves the JSX comment's empty braces between the two; no code may sit there.)
+    expect(page).toMatch(/<\/DeclutterGate>\s*(?:\{\s*\}\s*)?<HandoverTalkFromLink \/>/);
+    expect(page).toContain('if (!params.get("talk")) return null;');
     expect(page).toContain("agreedSales={<Suspense fallback={<DeclutterHomeSkeleton />}><FinishSalesView /></Suspense>}");
   });
 });

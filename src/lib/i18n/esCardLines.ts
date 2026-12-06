@@ -102,7 +102,7 @@ export const esCardLines: Record<keyof typeof enCardLines, string> = {
   "cl.pn.unconfirmed": "Oferta enviada: {name} aún no la acepta",
   "cl.pn.confirmedOnWay": "{name} confirmó · toca Voy en camino al salir",
   "cl.pn.confirmed": "{name} confirmó",
-  "cl.pn.acceptedDayBefore": "{name} aceptó · confirma el día antes",
+  "cl.pn.acceptedDayBefore": "{name} aceptó · los dos confirman el día antes",
   "cl.pn.startTimeNot": "Es la hora de inicio. {name} no ha confirmado",
   "cl.pn.waitConfirmBy": "Esperando a que {name} confirme antes del {when}",
   "cl.pn.waitConfirm": "Esperando a que {name} confirme",

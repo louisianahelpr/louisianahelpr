@@ -180,6 +180,7 @@ const CLASSIFIED: Record<string, string> = {
   "components/admin/AdminIDVReview.tsx::stripeSessionUrl(r.idv_session_id)": "fixed https://dashboard.stripe.com/... prefix + session id",
   "components/postjob/MaterialsPanel.tsx::amazonAffiliateUrl(item.searchUrl)": "src/lib/materialsGuide.ts static https://www.amazon.com/... literals with the Associates tag set (amazonAffiliateUrl keeps any non-amazon.com URL unchanged)",
   "pages/profile/strSettings/AddCalendarForm.tsx::helpUrl": "PLATFORM_HELP static literal map (pages/profile/strSettings/types)",
+  "pages/info/legal/LegalFullTextBody.tsx::`#${l.id}`": "V-625 (fix queue Q4-92): in-page #anchor to a section id read from the rendered legal text's own <section id> elements; always starts with #, never leaves the page",
   "pages/info/legal/PrivacySection.tsx::`#${DATA_EXPORT_ANCHOR}`": "in-page #anchor built from a constant",
   "hooks/usePageMeta.ts::meta.canonical": "<link rel=canonical> href set from page-level static meta, not a navigation",
   "lib/calendarExport.ts::objectUrl": OBJECT_URL,

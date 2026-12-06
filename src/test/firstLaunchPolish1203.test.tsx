@@ -297,7 +297,10 @@ describe("the header", () => {
   it("the guest H goes to / with backHome (phone web) and /browse in the app; the members' H is unchanged", () => {
     const bar = code("src/components/sections/AppTopBar.tsx");
     expect(bar).toMatch(/title && guestBar \? \([\s\S]*?<HelprMark size="sm" emblemOnly to=\{backHome \? "\/" : "\/browse"\} className=/);
-    expect(bar.match(/<HelprMark size="sm" emblemOnly to="\/home" \/>/g) ?? []).toHaveLength(2);
+    // Fix queue Q1-12: the members' H goes through logoTo, which is still /home for anyone signed in (or holding a
+    // stored session); only a signed-out visitor on the member bar goes to /.
+    expect(bar.match(/<HelprMark size="sm" emblemOnly to=\{logoTo\} \/>/g) ?? []).toHaveLength(2);
+    expect(bar).toContain('const logoTo = !user && !hasPersistedAuthToken() ? "/" : "/home";');
   });
 
   it("Join reads 13px from 360px; the gift and Join hide while search is open (words in it or focus)", () => {

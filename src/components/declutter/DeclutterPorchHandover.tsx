@@ -22,10 +22,13 @@ import { useState } from "react";
 import { checkWindowEnds, orderWhen, payoutDayAfterWindow } from "@/lib/declutter/timeLeft";
 import { payoutAccountReady } from "@/lib/payoutAccountReady";
 import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
+import { usePayoutChecking } from "@/hooks/usePayoutChecking";
 import { useQuery } from "@tanstack/react-query";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
 import { useInAppPhotoViewer } from "@/components/useInAppPhotoViewer";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { fetchMyHandover, handoverPhotoUrl } from "@/lib/declutter/handover";
 import { fetchSellerDeliveryBooking, slotLabel } from "@/lib/declutter/sellerDelivery";
 import { formatPrice } from "@/lib/declutter/distance";
@@ -47,6 +50,11 @@ import { useFeature } from "@/hooks/useFeature";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { agreedRefundCents, handedOverSellerCents, preHandoverSellerCents } from "./declutterPayoutWords";
 import { t } from "@/lib/i18n/language";
+import { shareCentsOf, useMyManagerGrants, useOrderManagerShares } from "@/lib/declutter/managerMode";
+import { useFeesOwed } from "@/components/money/payoutProblems";
+import { fetchMyCart } from "@/lib/declutter/myReads";
+import { fetchMySalePayouts, salePayoutsKey } from "@/lib/declutter/salePayouts";
+import { declutterSalesBeforeHandover, preHandoverDebtByOrder, type SaleBeforeHandover } from "./declutterSaleMoney";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enDeclBuy";
@@ -173,6 +181,7 @@ export function PickupStatus({
   refunded = false,
   part = "all",
   payoutShown = false,
+  itemCount = 1,
 }: {
   orderId: string;
   handover: Pickup;
@@ -192,6 +201,8 @@ export function PickupStatus({
   part?: "all" | "status" | "money";
   /** F394: the card already shows its "Your earnings" payout line (a payout row is in), so the money note does not repeat the payout day. */
   payoutShown?: boolean;
+  /** DEC-289: the sale's item count, for a flat per-item manager share. */
+  itemCount?: number;
 }) {
   const h = useMyHandover(orderId);
   const times = useQuery({ queryKey: orderPickupTimesKey([orderId]), queryFn: () => fetchOrderPickupTimes([orderId]) });
@@ -210,7 +221,10 @@ export function PickupStatus({
   const totalCents = useMyPaidCents([orderId], side === "buyer" && !free)?.get(orderId) ?? null;
   // FTU-0837: while the buyer's 24 hours to check it run (and the seller's payout waits), the bar says "Checking it".
   const checkUntil = useBuyerCheckWindow(orderId, h.data?.status === "handed_over");
-  if (h.isError) return null;
+  // DEC-184: a failed read used to return null and drop the tracker, the Next line and the money note with no word.
+  // Q4-31 review: a seller card renders part="status" and part="money" apart; only the status part says so (one error).
+  if (h.isError && part === "money") return null;
+  if (h.isError) return <ErrorState variant="inline" title={t("dho.statusErr")} body={declutterErrorMessage(h.error)} onRetry={() => void h.refetch()} />;
   // The one Declutter order tracker (OrderSteps), from the real rows: the booking, the porch photo, the pickup.
   const facts: OrderFacts = {
     handover, side, free, booked: !!slot,
@@ -225,7 +239,7 @@ export function PickupStatus({
   // Audit 11-10 F394: the seller's handed-over card said only "Picked up."; now it says when, and the money line
   // names the payout day (24 hours after the handover row's confirmed_at, the buyer's window: checkWindowEnds).
   const handedOverAt = done ? h.data?.confirmed_at ?? null : null;
-  const money = <MoneyNote orderId={orderId} side={side} kind={handover} free={free} done={done} problemOpen={problemOpen} refunded={refunded} itemsCents={itemsCents} totalCents={totalCents} after="pick it up" handedOverAt={payoutShown ? null : handedOverAt} />;
+  const money = <MoneyNote orderId={orderId} side={side} kind={handover} free={free} done={done} problemOpen={problemOpen} refunded={refunded} itemsCents={itemsCents} totalCents={totalCents} after="pick it up" handedOverAt={payoutShown ? null : handedOverAt} itemCount={itemCount} />;
   if (part === "money") return money;
   const stands = standing(handover, side, at, day, free, { ...orderTimeWords(times.data?.[0], handover, slot), buyer: side === "seller" ? other.first : null, photoDay: handover === "porch" ? porchPhotoDay({ pickup_day: day, slot_start: slot }) : null });
   const doneWhen0 = handedOverAt && stands.who === "info" && stands.text.endsWith(".") ? { ...stands, text: `${stands.text.slice(0, -1)} ${orderWhen(handedOverAt)}.` } : stands;
@@ -260,8 +274,10 @@ function strongAmount(line: string, amount: string) {
 }
 
 /** F394: the seller's handed-over line: the payout day while the buyer's 24 hours run, or that they are over. */
-function sellerPaidWhen(cents: number, handedOverAt: string | null, held: boolean, payoutReady: boolean, setupPaused: boolean, parts = "") {
+function sellerPaidWhen(cents: number, handedOverAt: string | null, held: boolean, payoutReady: boolean, setupPaused: boolean, parts = "", payoutChecking = false) {
   if (held || !handedOverAt) return null;
+  // DEC-287: the seller finished Stripe and Stripe is checking the bank: no "Set up payouts" link, nothing to do.
+  if (!payoutReady && payoutChecking) return <>{strongAmount(t("dsl.getOnceChecked", { amount: formatPrice(cents), parts }), formatPrice(cents))}</>;
   // F360b (lh-money-escrow review): with no ready payout account the run puts the payout off, so no day is promised.
   // While payout setup is not offered (usePayoutSetupPaused), the line never sends the seller to set it up.
   if (!payoutReady) return setupPaused
@@ -274,7 +290,7 @@ function sellerPaidWhen(cents: number, handedOverAt: string | null, held: boolea
 }
 
 /** The one money note on a sale card: what the buyer paid, or what the seller gets and when (DC-16: every kind). */
-function MoneyNote({ orderId, side, kind, free, done, problemOpen, refunded = false, itemsCents, totalCents, after, deliveryCents = 0, handedOverAt = null }: {
+function MoneyNote({ orderId, side, kind, free, done, problemOpen, refunded = false, itemsCents, totalCents, after, deliveryCents = 0, handedOverAt = null, itemCount = 1 }: {
   /** Deep audit 1122 #5: the order, so a handed-over seller line can take this order's part refund off. */
   orderId: string;
   side: "buyer" | "seller"; kind: SellerPayoutKind; free: boolean; done: boolean; problemOpen: boolean; refunded?: boolean; itemsCents: number; totalCents: number | null; after: string;
@@ -282,11 +298,14 @@ function MoneyNote({ orderId, side, kind, free, done, problemOpen, refunded = fa
   handedOverAt?: string | null;
   /** AUD31-1: a seller who delivers is paid this on top of the items (declutter_complete_handover's v_rate). */
   deliveryCents?: number;
+  /** DEC-289: the sale's item count, for a flat per-item manager share. */
+  itemCount?: number;
 }) {
   const [ruleOpen, setRuleOpen] = useState(false);
   const { profile } = useCurrentUser();
   const payoutReady = payoutAccountReady(profile);
   const setupPaused = usePayoutSetupPaused();
+  const payoutChecking = usePayoutChecking(!payoutReady && side === "seller" && done);
   // Owner 2026-11-20: no setup fee comes out of a Declutter payout, so "You get" is items + delivery.
   const sellerCents = preHandoverSellerCents(itemsCents, deliveryCents);
   // Deep audit 1122 #5: after a part refund the payout is items + delivery minus the refund (declutter_rebook_payout),
@@ -307,14 +326,15 @@ function MoneyNote({ orderId, side, kind, free, done, problemOpen, refunded = fa
       // decide.", so the money line no longer says the seller is paid after the pickup right above it.
       ? totalCents != null ? <>You paid <strong className="tabular-nums">{formatPrice(totalCents)}</strong>{done || problemOpen ? "." : `. The seller is paid after you ${after}.`}</> : null
       : done
-        ? sellerPaidWhen(paidCents, handedOverAt, refunded || problemOpen, payoutReady, setupPaused, refundParts)
+        ? sellerPaidWhen(paidCents, handedOverAt, refunded || problemOpen, payoutReady, setupPaused, refundParts, payoutChecking)
         : problemOpen
           ? <>{strongAmount(t("dsl.heldWhile", { amount: formatPrice(sellerCents) }), formatPrice(sellerCents))}</>
         // Deep audit #31: one payout rule, the live one. LEAD-DOOR-PAYLINE: said per handover kind from the owner's
         // 10-30 rule and the server it describes (sellerPayoutRule): "I got it" pays 24 hours later; the seller's own
         // step plus the buyer's silence about 48 hours; nobody speaks, the money stays held.
         // Q2634 (owner 11-02): one line; the 10-30 rule, word for word, opens under "Details".
-        : <>{strongAmount(t("dsl.youGetAfter", { amount: formatPrice(sellerCents), parts }), formatPrice(sellerCents))}{" "}
+        // DEC-289: less the manager's share and any amount owed, which the handover takes off (PreHandoverYouGet).
+        : <><PreHandoverYouGet orderId={orderId} grossCents={sellerCents} itemsCents={itemsCents} itemCount={itemCount} deliveryParts={parts} />{" "}
           <InlineTextButton className="font-semibold underline underline-offset-2" aria-expanded={ruleOpen} data-payout-details="" onClick={() => setRuleOpen((o) => !o)}>{ruleOpen ? t("dbuy.order.hideDetails") : t("dbuy.order.details")}</InlineTextButton>
           {ruleOpen && <span className="mt-1 block" data-payout-rule="">{sellerPayoutRule(kind)}</span>}</>;
   // The seller's "You get $X once the sale is final" is good news: the sage tint, not the rust one a held payout
@@ -332,6 +352,49 @@ function MoneyNote({ orderId, side, kind, free, done, problemOpen, refunded = fa
 }
 
 /**
+ * DEC-289: the seller's "You get $X after the handover." with what the handover will take off already taken off: the
+ * manager's share of this sale (declutter_complete_handover's v_share: shareCentsOf over the locked terms) and an open
+ * card-fee debt from an earlier refund (declutter_consume_fee_debt, capped at what is left). It said "You get $40"
+ * and then "You get $32" on the same card once the payout row came in.
+ */
+function PreHandoverYouGet({ orderId, grossCents, itemsCents, itemCount, deliveryParts }: {
+  orderId: string; grossCents: number; itemsCents: number; itemCount: number; deliveryParts: string;
+}) {
+  const shares = useOrderManagerShares();
+  const grants = useMyManagerGrants();
+  const owed = useFeesOwed();
+  const s = (shares.data ?? []).find((x) => x.order_id === orderId);
+  const share = s ? Math.min(grossCents, Math.max(0, shareCentsOf(s, itemsCents, itemCount))) : 0;
+  const debtOpen = (owed.data ?? []).filter((d) => d.kind === "seller").reduce((n, d) => n + d.cents, 0);
+  // DEC-289 review: the debt comes off once, at the first handover, so only the oldest sale waiting on one shows it
+  // (the rest of a bigger debt on the next): the Selling prompt's own cart and payout reads, split oldest first.
+  const before = useSalesBeforeHandoverList(debtOpen > 0);
+  const byOrder = preHandoverDebtByOrder(before, (b) => {
+    const x = (shares.data ?? []).find((y) => y.order_id === b.orderId);
+    return x ? shareCentsOf(x, b.itemsCents, b.count) : 0;
+  }, debtOpen);
+  const debt = Math.min(byOrder.get(orderId) ?? 0, grossCents - share);
+  const net = grossCents - share - debt;
+  const name = s ? ((grants.data ?? []).find((g) => g.manager_id === s.manager_id)?.manager_first_name || t("dsl.yourManager")) : "";
+  const gross = formatPrice(grossCents);
+  const parts = share > 0 && debt > 0
+    ? t("dsl.minusShareOwed", { gross, share: formatPrice(share), name, owed: formatPrice(debt) })
+    : share > 0 ? t("dsl.minusShare", { gross, share: formatPrice(share), name })
+      : debt > 0 ? t("dsl.minusOwed", { gross, owed: formatPrice(debt) })
+        : deliveryParts;
+  return <>{strongAmount(t("dsl.youGetAfter", { amount: formatPrice(net), parts }), formatPrice(net))}</>;
+}
+
+/** DEC-289 review: the seller's paid sales not handed over yet, from the Selling prompt's reads and keys (no new request). */
+function useSalesBeforeHandoverList(on: boolean): SaleBeforeHandover[] {
+  const { user } = useCurrentUser();
+  const userId = user?.id ?? "";
+  const cart = useQuery({ queryKey: ["declutter", "my-cart"], queryFn: fetchMyCart, enabled: on && !!userId });
+  const payouts = useQuery({ queryKey: salePayoutsKey(userId), queryFn: () => fetchMySalePayouts(userId), enabled: on && !!userId });
+  return on && cart.data && payouts.data ? declutterSalesBeforeHandover(cart.data, payouts.data) : [];
+}
+
+/**
  * A3-72: book_by of a seller-delivered order whose delivery lost its time (needs_time), read from the order row
  * (20261102031000), the same key the pickup cards read. NULL while there is a time, or before the column is deployed.
  */
@@ -345,8 +408,10 @@ export function useDeliveryBookBy(orderId: string, needsTime: boolean): string |
  * come from the delivery booking (the same row and query key SellerDeliveryOrderPanel reads): booked with a time,
  * delivered_at, and the order's handed_over.
  */
-export function SellerDeliveryStatus({ orderId, side, itemsCents, problemOpen = false, refunded = false }: {
+export function SellerDeliveryStatus({ orderId, side, itemsCents, problemOpen = false, refunded = false, itemCount = 1 }: {
   orderId: string; side: "buyer" | "seller"; itemsCents: number; problemOpen?: boolean; refunded?: boolean;
+  /** DEC-289: the sale's item count, for a flat per-item manager share. */
+  itemCount?: number;
 }) {
   const b = useQuery({ queryKey: ["declutter", "seller-delivery-booking", orderId], queryFn: () => fetchSellerDeliveryBooking(orderId) });
   const free = itemsCents === 0;
@@ -380,7 +445,7 @@ export function SellerDeliveryStatus({ orderId, side, itemsCents, problemOpen = 
       <OrderSteps facts={facts} />
       <NextStep className="!text-ds-14" value={refunded && done ? { who: "info", text: REFUNDED_IN_FULL[side] } : problemOpen && !done ? { who: "info", text: problemOnHold() } : moveAskedOfMe ? { who: "you", text: moveAskedOfMe } : deliveryStanding(side, at, free, late, reportedBy, bookBy)} />
       <MoneyNote orderId={orderId} side={side} kind="seller_delivery" free={free} done={done} problemOpen={problemOpen} itemsCents={itemsCents} totalCents={totalCents} after="have it"
-        deliveryCents={b.data.delivery_cents ?? 0} />
+        deliveryCents={b.data.delivery_cents ?? 0} itemCount={itemCount} />
     </div>
   );
 }
@@ -412,7 +477,8 @@ export function SellerDeliveryMoney({ itemsCents, problemOpen = false }: { items
     </p>
   ) : (
     <p className={GOOD_NEWS_NOTE} data-money-note="" data-tone="good">
-      You get <strong className="tabular-nums">{formatPrice(itemsCents)}</strong> once the buyer has it.
+      {/* FTU-0976: the same rule as the delivery line (sellerPayoutRule "delivery"), not "once the buyer has it". */}
+      {strongAmount(t("dsl.getAfterGotIt", { amount: formatPrice(itemsCents) }), formatPrice(itemsCents))}
     </p>
   );
 }

@@ -7,7 +7,7 @@
  * @mutate src/components/declutter/DeclutterBundleRequests.tsx | disabled={pickedItems.length < BUNDLE_MIN_ITEMS \|\| ask.isPending} | disabled={ask.isPending}
  * @mutate src/components/declutter/DeclutterBundleRequests.tsx | return it.status === "live" && it.current_price_cents >= 100; | return it.status === "live";
  * Q2731: when every picked item sold meanwhile the seller is told so, never "Accepted 0."
- * @mutate src/components/declutter/DeclutterBundleRequests.tsx |         : n === 0 ? "Those items are no longer available, so nothing was accepted. The buyer is told."\n |
+ * @mutate src/components/declutter/DeclutterBundleRequests.tsx |         : n === 0 ? t("dof.bq.noneLeft")\n |
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";

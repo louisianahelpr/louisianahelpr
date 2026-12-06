@@ -354,11 +354,16 @@ export const APP_ROOTS = new Set(["src/App.tsx"]);
  * Pure part of (b): `mountedBy` is module -> Set(production parents),
  * `renderedByTests` is module -> Set(test files that render it). A module a
  * test renders is a gap when nothing within MOUNT_DEPTH levels above it is
- * rendered by any test, unless an app root (APP_ROOTS) mounts it directly.
+ * rendered by any test, unless an app root (APP_ROOTS) mounts it directly. An
+ * app root that a test renders is never a gap itself: only the main.tsx entry
+ * mounts it, on every app start. Nor does a rendered app root count as a
+ * tested ancestor: a test that renders <App /> mocks most of the tree, so it
+ * says nothing about the modules below it.
  */
 export function findMountGaps(mountedBy, renderedByTests, depth = MOUNT_DEPTH, roots = APP_ROOTS) {
   const findings = [];
   for (const [mod, testSet] of renderedByTests) {
+    if (roots.has(mod)) continue; // the app root itself: only main.tsx mounts it, on every start (same proof as APP_ROOTS)
     const parents = mountedBy.get(mod);
     if (!parents || parents.size === 0) continue; // a root/route: nothing mounts it
     if ([...parents].some((p) => roots.has(p))) continue; // the app root mounts it directly
@@ -370,7 +375,9 @@ export function findMountGaps(mountedBy, renderedByTests, depth = MOUNT_DEPTH, r
       for (const p of level) {
         if (seen.has(p)) continue;
         seen.add(p);
-        if (renderedByTests.has(p)) { covered = true; break; }
+        // A rendered app root covers nothing below it: a test that renders <App />
+        // with its children mocked reaches none of them.
+        if (renderedByTests.has(p) && !roots.has(p)) { covered = true; break; }
         for (const g of mountedBy.get(p) ?? []) next.add(g);
       }
       level = next;

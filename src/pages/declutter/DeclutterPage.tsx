@@ -3,8 +3,10 @@ import { DeclutterHomeSkeleton } from "@/components/declutter/DeclutterSkeletons
 import DeclutterHome from "@/components/declutter/DeclutterHomeEntry";
 import { lazy, Suspense, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { toast } from "sonner";
 import { useFeatureStatus } from "@/hooks/useFeature";
 import { releaseDeclutterShell } from "@/components/declutter/declutterShell";
+import { t } from "@/lib/i18n/language";
 import { afterCardPath, afterCardReturnState, takeAfterCard } from "@/lib/declutter/afterCard";
 
 // B77 (2026-11-01, "Nothing slow for users"): what only some visits draw loads on its own. The agreed-sales view
@@ -48,22 +50,30 @@ export default function DeclutterPage() {
   // /declutter?card=saved or ?card=cancelled): a member who left an item to buy
   // or offer goes back to it; with a saved card it carries on with that action
   // (src/lib/declutter/afterCard.ts), cancelled just lands on the item again.
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const cardReturn = params.get("card");
   useEffect(() => {
     if (cardReturn !== "saved" && cardReturn !== "cancelled") return;
     const next = takeAfterCard();
-    if (!next) return;
+    if (!next) {
+      // FTU-0716: nothing remembered (private mode, another tab, over 30 minutes): say whether the card saved, and drop
+      // ?card so the address no longer carries it.
+      const words = t(cardReturn === "saved" ? "decl.cardReturn.saved" : "decl.cardReturn.cancelled");
+      toast(words); // the build's "sonner" is the queueing facade (sonnerFacade.ts): the toaster loads after first paint
+      setParams((p) => { const n = new URLSearchParams(p); n.delete("card"); return n; }, { replace: true });
+      return;
+    }
     navigate(afterCardPath(next.itemId), { replace: true, state: afterCardReturnState(cardReturn === "saved", next) });
-  }, [cardReturn, navigate]);
+  }, [cardReturn, navigate, setParams]);
   return (
     <>
       <DeclutterGate skeleton={<DeclutterHomeSkeleton />} agreedSales={<Suspense fallback={<DeclutterHomeSkeleton />}><FinishSalesView /></Suspense>}>
         <DeclutterHome />
-        {/* Q2462: the handover chat opens over the page from ?talk=<id> (its notices and the checkout link there). */}
-        {params.get("talk") && <Suspense fallback={null}><HandoverTalkFromLink /></Suspense>}
       </DeclutterGate>
+      {/* Q2462: the handover chat opens over the page from ?talk=<id> (its notices and the checkout link there).
+          FTU-1156: outside the gate too, like the order chat below, so the link works with Declutter switched off. */}
+      <HandoverTalkFromLink />
       {/* D2-1: the paid-order chat opens over the page from ?order_talk=<order id> (the button on each paid order, its
           notices). OUTSIDE the gate: a paid sale carries on with Declutter switched off (row 62), and the gate drew
           its children only while the switch was on, so a notice's link opened nothing. The server decides who may

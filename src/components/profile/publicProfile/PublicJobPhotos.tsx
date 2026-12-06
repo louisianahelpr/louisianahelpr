@@ -32,9 +32,10 @@ export function PublicJobPhotos({ handle }: { handle: string }) {
   const photos = q.data ?? [];
   if (photos.length === 0) return null;
   return (
-    <section className="rounded-2xl border border-border bg-card p-4 shadow-sm" aria-labelledby="pp-job-photos" data-testid="pp-job-photos">
-      <h2 id="pp-job-photos" className="flex items-center gap-2 text-ds-17 font-display font-semibold text-foreground">
-        <Camera className="h-5 w-5 text-primary" aria-hidden /> From jobs
+    // FTU-0226: below lg a plain panel like the page's other sections, with the same 16px heading and one name.
+    <section className="rounded-2xl border border-border bg-card p-4 shadow-sm max-lg:rounded-none max-lg:border-0 max-lg:p-0" aria-labelledby="pp-job-photos" data-testid="pp-job-photos" data-pp-plain="">
+      <h2 id="pp-job-photos" className="flex items-center gap-2 text-ds-16 font-semibold text-foreground">
+        <Camera className="h-4 w-4 text-muted-foreground" aria-hidden /> Photos from jobs
         <span className="text-ds-13 font-normal text-muted-foreground">{photos.length} {photos.length === 1 ? "photo" : "photos"}</span>
       </h2>
       <ul className="mt-3 grid grid-cols-3 gap-1 sm:grid-cols-4 lg:grid-cols-6">

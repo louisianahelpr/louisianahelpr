@@ -13,6 +13,7 @@ import { GiftGuideTile } from "./GiftGuideTile";
 import { PickThumb } from "./GiftGuideView";
 import { GiftOut } from "./GiftOut";
 import { GiftWishShare } from "./GiftWishShare";
+import { useGiftToastLift } from "./giftToastLift";
 import { KeepItLinks } from "./KeepItLinks";
 import { usePlan } from "./fun/plannerStore";
 import { useAccountSync } from "./fun/plannerSync";
@@ -103,6 +104,7 @@ export function GiftGuideMyList() {
   // A removal is read out (UX audit M3); the row stays (its heart now an outline), so focus stays on the heart.
   const [announce, setAnnounce] = useState("");
   const [toast, setToast] = useState<{ item: WishItem; pick: SavedPick; index: number } | null>(null);
+  useGiftToastLift(!!toast);
   useEffect(() => {
     if (!toast) return;
     const t = window.setTimeout(() => setToast(null), 6000);
@@ -111,6 +113,8 @@ export function GiftGuideMyList() {
   // The name as typed: kept on the list only while it has no link or phone number (verify audit L), so the list, the
   // account's copy and any share always hold the last good name.
   const [typed, setTyped] = useState<string | null>(null);
+  // FTU-1036: the delete empties the list, so its "deleted" line lives here, where it outlasts the emptied block.
+  const [deletedNote, setDeletedNote] = useState<string | null>(null);
   const nameBad = typed !== null && giftNameProblem(typed) !== null;
   const syncProblem = useSyncProblem();
   const onName = (v: string) => {
@@ -174,7 +178,6 @@ export function GiftGuideMyList() {
           {user && syncProblem
             ? <p className="gg-price-note" role="alert"><span data-gift-wish-sync-problem="">{syncProblem}</span> <Button type="button" variant="link" size="inline" className="gg-link" onClick={retryWishListSync} data-gift-wish-sync-retry="">{WISH.syncRetry}</Button></p>
             : <p className="gg-price-note" data-gift-wish-where="">{user ? WISH.syncedNote : <>{G.keep.deviceSaved} <KeepItLinks back="/gift-guides/my-list" tail={G.keep.allDevices} /></>}</p>}
-          {user && <DeleteMyList />}
           <div className="gg-rowhead"><h3>{WISH.giftsTitle(items.length)}</h3></div>
           {loading && items.length === 0 ? (
             <p className="gg-soon" role="status">{WISH.loading}</p>
@@ -207,6 +210,9 @@ export function GiftGuideMyList() {
           <ul className="gg-wrap">{guides.map((g) => <GiftGuideTile key={g.slug} g={g} />)}</ul>
         </>
       )}
+      {/* FTU-1036: the delete sits at the very end, away from "Share my list", below the gifts and the saved guides. */}
+      {user && (list.picks.length > 0 || gone.length > 0) && <DeleteMyList onDone={setDeletedNote} />}
+      {deletedNote && <p className="gg-price-note" role="status" data-gift-wish-deleted="">{deletedNote}</p>}
     </section>
   );
 }

@@ -132,7 +132,7 @@ describe("F360b: the seller card's one money line", () => {
 
   it("the card passes the handover time and the refund state; the open sale uses the same parts", () => {
     const views = code("src/components/declutter/DeclutterHandoverViews.tsx");
-    expect(views).toMatch(/payoutLine\(payout, !!problem, \{\s*handedOverAt: handoverRow\.data\?\.confirmed_at \?\? null, refundOpen: refundIsOpen\(refundStatus\), payoutReady, setupPaused,\s*declinedAt: refundStatus === "declined" \? refund\.data\?\.request\?\.declined_at \?\? null : null,\s*refundAgreed: refundStatus === "agreed" \? refund\.data\?\.request\?\.refund_status \?\? "unknown" : null, saleDecided, \}\)/);
+    expect(views).toMatch(/payoutLine\(payout, !!problem, \{\s*handedOverAt: handoverRow\.data\?\.confirmed_at \?\? null, refundOpen: refundIsOpen\(refundStatus\), payoutReady, setupPaused, payoutChecking,\s*declinedAt: refundStatus === "declined" \? refund\.data\?\.request\?\.declined_at \?\? null : null,\s*refundAgreed: refundStatus === "agreed" \? refund\.data\?\.request\?\.refund_status \?\? "unknown" : null, saleDecided, \}\)/);
     // A hold read not answered yet (open problems, the refund request): unsent rows show no line rather than a day the
     // server will not keep (lh-money-escrow re-review 11-11).
     expect(views).toContain("holdUnknown={!problemsSettled}");

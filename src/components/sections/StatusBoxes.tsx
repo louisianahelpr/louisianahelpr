@@ -162,12 +162,15 @@ export function GroupSection({
   count,
   onSeeAll,
   seeAllLabel = "See all",
+  links,
   children,
 }: {
   title: string;
   count?: number;
   onSeeAll?: () => void;
   seeAllLabel?: string;
+  /** FTU-0096 (fix queue 12-03): a list of two kinds names each kind's own list in place of one "See all". */
+  links?: readonly { label: string; onClick: () => void }[];
   children: ReactNode;
 }) {
   return (
@@ -177,8 +180,16 @@ export function GroupSection({
           {title}
           {count !== undefined && <span className="ml-1.5 text-foreground/70">{count}</span>}
         </h2>
-        {onSeeAll && (
-          <InlineTextButton onClick={onSeeAll} className="tap-44 text-ds-13 font-semibold text-primary">
+        {links && links.length > 0 ? (
+          <span data-group-links="" className="flex items-baseline gap-4">
+            {links.map((l) => (
+              <InlineTextButton data-fab-clear="" key={l.label} onClick={l.onClick} className="tap-44 text-ds-13 font-semibold text-primary">
+                {l.label}
+              </InlineTextButton>
+            ))}
+          </span>
+        ) : onSeeAll && (
+          <InlineTextButton data-fab-clear="" onClick={onSeeAll} className="tap-44 text-ds-13 font-semibold text-primary">
             {seeAllLabel}
           </InlineTextButton>
         )}

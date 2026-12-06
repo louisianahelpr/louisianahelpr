@@ -15,6 +15,7 @@ import DeferredToasters from "@/components/DeferredToasters";
 import { queryClient } from "@/lib/queryClient";
 
 import ErrorBoundary from "@/components/ErrorBoundary";
+import { QuietBoundary } from "@/components/QuietBoundary"; // FTU-1605: one piece of chrome crashes alone, draws nothing
 import RouteErrorBoundary from "@/components/RouteErrorBoundary";
 import RouteSuspenseFallback from "@/components/RouteSuspenseFallback";
 import { COLD_GUIDE_PAGE, COLD_HUB_PAGE, preloadColdPatternPage } from "@/boot/coldPatternPages";
@@ -535,20 +536,18 @@ const App = () => (
             via Profile → Security, and only ever locks a signed-in session. */}
         <AppLockGate>
         <OfflineBannerLayoutProvider>
-          <Suspense fallback={null}><ScrollToTop /></Suspense>
-          <SessionManager />
-          <NativeLaunchRouter />
+          <QuietBoundary source="ScrollToTop"><Suspense fallback={null}><ScrollToTop /></Suspense></QuietBoundary>
+          <QuietBoundary source="SessionManager"><SessionManager /></QuietBoundary>
+          <QuietBoundary source="NativeLaunchRouter"><NativeLaunchRouter /></QuietBoundary>
           {/* Writes the route NativeLaunchRouter reads back on a native
               resume. Order between the two does not matter: this records
               subsequent navigations, that one consumes the value once at
               mount. */}
-          <RouteMemory />
-          <StaleClientWatch />
-          <OfflineBanner />
+          <QuietBoundary source="RouteMemory"><RouteMemory /></QuietBoundary>
+          <QuietBoundary source="StaleClientWatch"><StaleClientWatch /></QuietBoundary>
+          <QuietBoundary source="OfflineBanner"><OfflineBanner /></QuietBoundary>
           <SignedInOnly>
-            <Suspense fallback={null}>
-              <StrikeBanner />
-            </Suspense>
+            <QuietBoundary source="StrikeBanner"><Suspense fallback={null}><StrikeBanner /></Suspense></QuietBoundary>
           </SignedInOnly>
           <SidePanelProvider>
           {/* F276a / F359p (audit 11-10): the desktop top bar (which holds the page's own Back, Share and menu,
@@ -558,8 +557,8 @@ const App = () => (
               Guard: src/test/desktopChromeBeforeMain.test.ts. */}
           <SignedInChrome>
             <WebDesktopOnly>
-              <Suspense fallback={<DesktopTopBarPending />}><DesktopTopNav /></Suspense>
-              <Suspense fallback={null}><DesktopSidebarNav /></Suspense>
+              <QuietBoundary source="DesktopTopNav"><Suspense fallback={<DesktopTopBarPending />}><DesktopTopNav /></Suspense></QuietBoundary>
+              <QuietBoundary source="DesktopSidebarNav"><Suspense fallback={null}><DesktopSidebarNav /></Suspense></QuietBoundary>
             </WebDesktopOnly>
           </SignedInChrome>
           <main
@@ -577,16 +576,17 @@ const App = () => (
               The Terms and ID mounts are small chunks that fetch their dialogs only
               when one has to show. Guard: chromeWaitsOnlyForItsOwnCode. */}
           <SignedInChrome>
-            <Suspense fallback={null}><MobileNav /></Suspense>
-            <Suspense fallback={null}><NeedsYouMount /></Suspense>
-            <Suspense fallback={null}><DeliveryOnlinePill /></Suspense>
+            <QuietBoundary source="MobileNav"><Suspense fallback={null}><MobileNav /></Suspense></QuietBoundary>
+            <QuietBoundary source="NeedsYouMount"><Suspense fallback={null}><NeedsYouMount /></Suspense></QuietBoundary>
+            <QuietBoundary source="DeliveryOnlinePill"><Suspense fallback={null}><DeliveryOnlinePill /></Suspense></QuietBoundary>
+            {/* Terms re-consent is a gate, so it stays under the app-wide boundary: drawing nothing on a crash would let a member past it. */}
             <Suspense fallback={null}><TermsReconsentMount /></Suspense>
-            <Suspense fallback={null}><IdentityCheckMount /></Suspense>
+            <QuietBoundary source="IdentityCheckMount"><Suspense fallback={null}><IdentityCheckMount /></Suspense></QuietBoundary>
           </SignedInChrome>
-          <Suspense fallback={null}><PermissionRationaleMount /></Suspense>
+          <QuietBoundary source="PermissionRationaleMount"><Suspense fallback={null}><PermissionRationaleMount /></Suspense></QuietBoundary>
           </SidePanelProvider>
-          <HomeShellLeaves />
-          <Suspense fallback={null}><VercelInsights /></Suspense>
+          <QuietBoundary source="HomeShellLeaves"><HomeShellLeaves /></QuietBoundary>
+          <QuietBoundary source="VercelInsights"><Suspense fallback={null}><VercelInsights /></Suspense></QuietBoundary>
         </OfflineBannerLayoutProvider>
         </AppLockGate>
       </BrowserRouter>

@@ -415,7 +415,7 @@ const AdminCredentialQueue = () => {
           />
           <Textarea
             aria-label="Credential rejection reason"
-            placeholder="e.g. Document is blurry, please re-upload a clearer photo"
+            placeholder="e.g. The photo is blurry"
             value={rejectReason}
             onChange={(e) => setRejectReason(e.target.value)}
             rows={3}

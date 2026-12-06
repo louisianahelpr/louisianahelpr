@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { requestSuggestedOffer } from "@/lib/declutter/aiReply";
 import { OFFER_CHIP_PERCENTS, offerChipCents } from "@/lib/declutter/money";
 import { oneItemTotalDollars } from "./BuyerPrice";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclOffers";
 
 /**
  * F118 (UI audit 11-09): a suggestion under the lowest quick chip (20% off) is not "a bit under the ask": the model's
@@ -16,7 +18,7 @@ import { oneItemTotalDollars } from "./BuyerPrice";
  */
 function suggestionReason(offerCents: number, priceCents: number, reason: string): string {
   const lowestChip = offerChipCents(priceCents, Math.max(...OFFER_CHIP_PERCENTS));
-  if (lowestChip !== null && offerCents < lowestChip) return `${oneItemTotalDollars(offerCents)} is a strong offer and may be declined.`;
+  if (lowestChip !== null && offerCents < lowestChip) return t("dof.sug.strong", { amount: oneItemTotalDollars(offerCents) });
   return reason;
 }
 
@@ -28,7 +30,7 @@ export function OfferSuggestion({ itemId, priceCents, onUse }: { itemId: string;
     retry: false,
   });
   if (suggestion.isPending) {
-    return <p role="status" className="text-xs text-muted-foreground" data-offer-suggestion-loading="">Finding a fair offer…</p>;
+    return <p role="status" className="text-xs text-muted-foreground" data-offer-suggestion-loading="">{t("dof.sug.finding")}</p>;
   }
   if (suggestion.isError || !suggestion.data) return null;
   const { offerCents } = suggestion.data;
@@ -43,7 +45,7 @@ export function OfferSuggestion({ itemId, priceCents, onUse }: { itemId: string;
         onClick={() => onUse(offerCents)}
       >
         {/* Audit 11-30 #6: the fee-included figure, as the box and its chips show it. */}
-        Suggested offer: {oneItemTotalDollars(offerCents)}
+        {t("dof.sug.offer", { amount: oneItemTotalDollars(offerCents) })}
       </Button>
       {reason && <span className="text-xs text-muted-foreground">{reason}</span>}
     </div>

@@ -41,6 +41,28 @@ export function useOpenPayoutFailures() {
   });
 }
 
+/** What is owed from the member's next payout (useFeesOwed; Home's lazy sales read, homeMoney.fetchSalesToSend). */
+export async function fetchFeesOwed(uid: string): Promise<FeeOwed[]> {
+  const fault = unwrap(
+    await supabase
+      .from("job_helpr_fault_rulings")
+      .select("id, card_fee_remaining_cents")
+      .eq("helper_id", uid)
+      .gt("card_fee_remaining_cents", 0),
+  ) as { id: string; card_fee_remaining_cents: number }[];
+  const seller = unwrap(
+    await supabase
+      .from("declutter_seller_fee_debts")
+      .select("id, remaining_cents")
+      .eq("seller_id", uid)
+      .gt("remaining_cents", 0),
+  ) as { id: string; remaining_cents: number }[];
+  return [
+    ...fault.map((r) => ({ id: r.id, kind: "fault" as const, cents: r.card_fee_remaining_cents })),
+    ...seller.map((r) => ({ id: r.id, kind: "seller" as const, cents: r.remaining_cents })),
+  ];
+}
+
 export function useFeesOwed() {
   const { user } = useCurrentUser();
   const uid = user?.id;
@@ -48,26 +70,7 @@ export function useFeesOwed() {
     queryKey: payoutProblemKeys.owed(uid),
     enabled: !!uid,
     staleTime: 60_000,
-    queryFn: async (): Promise<FeeOwed[]> => {
-      const fault = unwrap(
-        await supabase
-          .from("job_helpr_fault_rulings")
-          .select("id, card_fee_remaining_cents")
-          .eq("helper_id", uid!)
-          .gt("card_fee_remaining_cents", 0),
-      ) as { id: string; card_fee_remaining_cents: number }[];
-      const seller = unwrap(
-        await supabase
-          .from("declutter_seller_fee_debts")
-          .select("id, remaining_cents")
-          .eq("seller_id", uid!)
-          .gt("remaining_cents", 0),
-      ) as { id: string; remaining_cents: number }[];
-      return [
-        ...fault.map((r) => ({ id: r.id, kind: "fault" as const, cents: r.card_fee_remaining_cents })),
-        ...seller.map((r) => ({ id: r.id, kind: "seller" as const, cents: r.remaining_cents })),
-      ];
-    },
+    queryFn: () => fetchFeesOwed(uid!),
   });
 }
 

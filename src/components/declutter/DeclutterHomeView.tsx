@@ -27,7 +27,7 @@ import { ManagerPanelGate } from "./ManagerPanelGate";
 import { fetchMyCart, fetchMySales, fetchOpenFreeRequestCounts, fetchPhotos, fetchDropStates, fetchWatching, photoPublicUrl, withdrawItem } from "@/lib/declutter/api";
 import { declutterMineItems } from "./declutterMineItems";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
-import { fetchMyPayouts } from "@/lib/declutter/handover";
+import { useSoldPayouts } from "./useSoldPayouts";
 import { listingNextStep, listingRowLine } from "./listingStatusLine";
 import { ChevronRight, Eye, Search, Tags } from "lucide-react";
 import { SellChooserEntry } from "./SellChooserEntry";
@@ -124,12 +124,8 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
   const anyReserved = (mine.data ?? []).some((i) => i.status === "reserved");
   const cart = useQuery({ queryKey: ["declutter", "my-cart"], queryFn: fetchMyCart, enabled: anyReserved });
   const agreed = new Map((cart.data ?? []).filter((l) => l.my_side === "seller" && l.status === "in_cart" && l.item_id).map((l) => [l.item_id as string, l.price_cents]));
-  // #60: and where its payout stands (the same read and key as the sold cards' payout line).
-  const payouts = useQuery({ queryKey: ["declutter", "payouts", userId], queryFn: () => fetchMyPayouts(userId), enabled: anySold });
-  const payoutOf = (itemId: string) => {
-    const orderId = sales.data?.get(itemId)?.orderId;
-    return orderId ? (payouts.data ?? []).find((p) => p.order_id === orderId) ?? null : null;
-  };
+  // #60 + DEC-277: where its payout stands, and what it waits on (useSoldPayouts.ts).
+  const { payoutOf, waitOf } = useSoldPayouts(userId, mine.data ?? [], sales.data, anySold);
   // Audit 1b D2-2: a sold listing whose order has an open problem says the money is held.
   const problems = useOpenProblems([...(sales.data?.values() ?? [])].map((s) => s.orderId).filter((id): id is string => !!id), anySold);
   const problemOn = (itemId: string) => {
@@ -242,7 +238,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
         {list.map((item) => {
           const drop = dropsTonight.has(item.id);
           const thumb = myCover.get(item.id);
-          const next = listingNextStep(item, sales.data?.get(item.id)?.cents, payoutOf(item.id), problemOn(item.id), tradedFor.get(item.id) ?? null);
+          const next = listingNextStep(item, sales.data?.get(item.id)?.cents, payoutOf(item.id), problemOn(item.id), tradedFor.get(item.id) ?? null, waitOf(item.id));
           const statusLine = listingRowLine(next, drop);
           // Polish audit 11-27 #11: a live or paused row has one control (the Manage chevron), so it sits on the row's
           // right at every width; drafts and listings in review keep their labelled buttons under the row on a phone.

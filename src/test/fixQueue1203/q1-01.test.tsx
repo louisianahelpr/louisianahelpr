@@ -37,11 +37,12 @@
  * @mutate src/pages/post-job/useJobSubmit.ts |     if (prior?.jobId && prior === handedOffRef.current && (await jobIsFunded(prior.jobId)) === true) { |     if (false) {
  * @mutate src/pages/post-job/usePostJobForm.ts |       if (window.location.pathname.startsWith("/payment-success")) return; |
  * @mutate src/components/admin/adminJobs/JobDetailDialog.tsx |                   (detailJob.payment_status === "payout_pending" && detailJob.status !== "disputed")) && ( |                   false) && (
- * @mutate supabase/migrations/20261203154839_crew_dayof_heads_up.sql | format('"%s" starts %s. Nothing to confirm. Just tap I''m on my way when you leave.', rec.title, v_when), | format('"%s" starts %s — tap to confirm you''re still on. One tap keeps your spot on the crew.', rec.title, v_when),
+ * @mutate supabase/migrations/20261205202617_dayof_confirm_skips_a_fresh_ask.sql | format('"%s" starts %s. Nothing to confirm. Just tap I''m on my way when you leave.', rec.title, v_when), | format('"%s" starts %s — tap to confirm you''re still on. One tap keeps your spot on the crew.', rec.title, v_when),
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, renderHook, act } from "@testing-library/react";
 import { readFileSync } from "node:fs";
+import { readdirSync } from "../helpers/trackedFiles";
 import type { usePostJobForm } from "@/pages/post-job/usePostJobForm";
 import type { Job } from "@/components/admin/adminJobs/types";
 import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
@@ -403,7 +404,12 @@ describe("Q1-01: crew day-before reminders", () => {
   });
 
   it("JOB-605: both new titles are always-on job reminders, worded in English and Spanish", () => {
-    const mig = blankSqlComments(readFileSync("supabase/migrations/20261203154839_crew_dayof_heads_up.sql", "utf8"));
+    // The newest migration that registers the 'dayof_crew' title (20261203154839 today), found by content: that file's
+    // sweep_dayof_confirm_reminders was since restated (20261203192005), so it is not pinned by name.
+    const regFile = readdirSync("supabase/migrations").filter((f) => f.endsWith(".sql")).sort().reverse()
+      .find((f) => blankSqlComments(readFileSync(`supabase/migrations/${f}`, "utf8")).includes("('dayof_crew',"));
+    expect(regFile).toBeTruthy();
+    const mig = blankSqlComments(readFileSync(`supabase/migrations/${regFile}`, "utf8"));
     expect(mig).toMatch(/\('dayof_crew',\s+'Your crew job is tomorrow',[^)]*true, NULL, 'job_update', 'Your crew job is tomorrow'/);
     expect(mig).toMatch(/\('dayof_crew_poster',\s+'Your crew comes tomorrow',[^)]*true, NULL, 'job_update', 'Your crew comes tomorrow'/);
     const es = readFileSync("supabase/functions/_shared/noticeEs.ts", "utf8");

@@ -32,7 +32,7 @@
 //   An edge function that sends the caller's own words to someone else.
 // @mutate supabase/functions/cash-out-credits/index.ts | message: `Your $${formatExactDollars(totalAmount)} in referral credit is on its way to your bank.`, | message: body.note,
 //   A client-callable RPC that quotes caller text with its admin gate removed.
-// @mutate supabase/migrations/20260907195145_review_credential_clears_boolean_and_queue_reads_helper_credentials.sql | IF NOT has_role(auth.uid(), 'admin') THEN | IF false THEN
+// @mutate supabase/migrations/20261205191740_credential_rejection_reason_and_test_counterpart_guard.sql | IF NOT has_role(auth.uid(), 'admin') THEN | IF false THEN
 //   A notifications INSERT policy any signed-in user passes.
 // @mutate supabase/migrations/20260311134945_6c2ed9cc-1a8c-41e0-b63f-f26e7a726267.sql | ON public.notifications FOR INSERT\nTO authenticated\nWITH CHECK (has_role(auth.uid(), 'admin'::app_role)); | ON public.notifications FOR INSERT\nTO authenticated\nWITH CHECK (true);
 import { describe, it, expect } from "vitest";

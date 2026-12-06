@@ -1,6 +1,6 @@
 import { t, getLang } from "@/lib/i18n/language";
 import "@/lib/i18n/enChatParts";
-import { Check, CreditCard, Info, AlertTriangle, DollarSign, Users, Star, MessageCircle, Truck, Wrench, Sparkles, ShieldCheck, ShieldAlert, Megaphone, Tag, HandCoins, ShoppingBag, CalendarClock, Undo2, TrendingDown, Search, MessageCircleQuestion, Store, Activity, Gift } from "lucide-react";
+import { Check, CreditCard, Info, AlertTriangle, DollarSign, Users, Star, MessageCircle, Truck, Wrench, Sparkles, ShieldCheck, ShieldAlert, Megaphone, Tag, HandCoins, ShoppingBag, CalendarClock, Undo2, TrendingDown, Search, MessageCircleQuestion, Store, Activity, Gift, Heart } from "lucide-react";
 import type { Notification } from "./types";
 
 // Icons take their colour from the circle they sit in (board 28: olive, or the money tint for money kinds).
@@ -38,7 +38,8 @@ export const typeIcons: Record<string, React.ReactNode> = {
   shops_orders: <Store className="w-4 h-4" />,
   shops_messages: <MessageCircle className="w-4 h-4" />,
   shops_updates: <Info className="w-4 h-4" />,
-  shops_following: <Store className="w-4 h-4" />,
+  // SHO-499: following a shop is not an order; it wears the heart its settings row wears.
+  shops_following: <Heart className="w-4 h-4" />,
   giveaway_reminders: <Gift className="w-4 h-4" />,
   // Area 08 L9 (design audit 11-18): member activity wore the generic "i"; it gets its own glyph.
   admin_activity: <Activity className="w-4 h-4" />,
@@ -98,6 +99,24 @@ export const timeAgo = (date: string) => {
 // Declutter sales and refunds (payment received, buyer paid, refund on its way)
 // were typed 'payment' until 20261028162048 and keep the tint they had.
 export const MONEY_TYPES: ReadonlySet<string> = new Set(["payment", "financial_alerts", "declutter_sales", "declutter_refunds"]);
+
+/**
+ * SHO-495: Shops money notices were typed 'payment' (money tint) until 20261108201153 moved them to 'shops_orders'.
+ * shops_orders also carries plain order updates, so the tint follows these stored titles, not the whole kind.
+ */
+const SHOPS_MONEY_TITLES: ReadonlySet<string> = new Set([
+  "Payment sent",
+  "Order refunded",
+  "Order accepted",
+  "Order cancelled by the shop",
+  "Preorder refunded",
+  "No-show recorded",
+  "Order paid in full",
+  "Custom order paid in full",
+]);
+
+export const isShopsMoneyNotice = (n: Pick<Notification, "type" | "title">): boolean =>
+  n.type === "shops_orders" && SHOPS_MONEY_TITLES.has(n.title ?? "");
 
 /**
  * Q2037 (owner D9, 2026-10-17): notifications GROUPED BY JOB. Within one day

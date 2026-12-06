@@ -12,7 +12,7 @@
  * @mutate src/pages/info/giftGuides/fun/SantaWishList.tsx |       <AnyStoreAdd person={person} actions={actions} /> |       <AnyStoreAdd person={person} />
  * @mutate src/pages/info/giftGuides/fun/SantaWishList.tsx |   const fromSaved = saved.picks.filter((s) => !person.ideas.some((i) => i.href === s.href)); |   const fromSaved = saved.picks;
  * @mutate src/pages/info/giftGuides/fun/SantaWishList.tsx |   if (!list?.lists?.length) return null; |   if (!list) return null;
- * @mutate src/pages/info/giftGuides/fun/SecretSantaReveal.tsx | {state.r.matchWishList && <SantaTheirList listCode={state.r.matchWishList} />} | {null}
+ * @mutate src/pages/info/giftGuides/fun/SecretSantaReveal.tsx | {state.r.matchWishList && <SantaTheirList listCode={state.r.matchWishList} onDrawn={setTheirDrawn} />} | {null}
  * @mutate src/pages/info/giftGuides/fun/santaWishStore.ts |   if (next !== before) save({ ...cur, [code]: next }); |   save({ ...cur, [code]: next });
  * @mutate src/pages/info/giftGuides/fun/SantaWishList.tsx |   const key = santaKey(code, me); |   const key = code;
  * @mutate src/pages/info/giftGuides/fun/SantaWishList.tsx |       const listCode = made.current?.signature === signature ? made.current.listCode : await shareGiftLists([share]); |       const listCode = await shareGiftLists([share]);
@@ -194,7 +194,7 @@ describe("their Santa sees the list in place", () => {
     expect(api.get).toHaveBeenCalledWith("bbbbbbbbbbbb");
     expect(c.querySelector("[data-santa-their-list]")!.textContent).toContain("Fly rod");
     expect([...c.querySelectorAll<HTMLAnchorElement>("[data-santa-their-list] [data-gift-out]")].map((x) => x.href)).toContain(OURS);
-    expect(c.querySelector("[data-santa-their-list] [data-gift-shared-any-soon]")?.textContent).toBe("Link coming soon");
+    expect(c.querySelector("[data-santa-their-list] [data-gift-shared-any-soon]")?.textContent).toBe("No shop link yet. Find it at any store."); // FTU-1033 (Q5-130)
   });
 
   it("an older single wish list keeps only its link (nothing in place)", async () => {

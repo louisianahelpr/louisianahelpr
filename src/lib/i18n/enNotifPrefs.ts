@@ -53,9 +53,9 @@ export const enNotifPrefs = {
   "np.d.declutter_price_drops": "An item you watch got cheaper or free.",
   "np.d.declutter_wanted": "Your Wanted posts and saved Declutter searches.",
   "np.d.admin_activity": "Listings, offers, sales, jobs and Shops orders by members. Always in your Inbox; push and email are off unless you turn them on.",
-  "np.d.shops_orders": "New orders, accepts, ready and handovers, payments, refunds and custom orders.",
+  "np.d.shops_orders": "New orders, accepted and ready orders, handovers, payments, refunds and custom orders. Emails: new orders, accepted, ready, refunds and payouts.",
   "np.d.shops_messages": "New messages in a shop chat.",
-  "np.d.shops_updates": "Your shop's settings and Shops strikes.",
+  "np.d.shops_updates": "Item and permit checks, items taken down, and Shops strikes.",
   "np.d.shops_following": "New items from shops you follow, at most one notice per shop a day.",
   "np.d.giveaway_reminders": "A few reminders about our 25 Days of Louisiana Giveaways in December.",
   "np.h.app": "App",
@@ -143,7 +143,7 @@ export const enNotifPrefs = {
   "np.jr.l.dayof_confirm": "Still on for tomorrow?",
   "np.jr.d.dayof_confirm": "The day before, so you can confirm you'll be there.",
   "np.jr.l.confirm_be_there": "Confirm you'll be there",
-  "np.jr.d.confirm_be_there": "Until you confirm. An unconfirmed job is reposted 2 hours before.",
+  "np.jr.d.confirm_be_there": "Every 3 hours from the day before until you confirm. If you still haven't confirmed two hours before the start, the job is reposted to other Helprs.",
   "np.jr.l.job_reposted": "Job reposted",
   "np.jr.d.job_reposted": "When a job you didn't confirm goes to other Helprs.",
   "np.jr.l.job_cancelled": "Job cancelled, don't go",
@@ -174,6 +174,9 @@ export const enNotifPrefs = {
   "np.sms.turnOnHint": "Enter your number and tick the box to turn on.",
   // JOB-543: the push card's button on the website names the browser, not a phone.
   "np.push.ctaWeb": "Get alerts in this browser",
+  "np.shops.body": "Your shop and what you order from shops. Everything still lands in your Inbox.",
+  "np.shops.row": "Notifications",
+  "np.shops.rowHint": "Choose how you hear about orders, messages and shop updates.",
 } as const;
 
 addEnglish(enNotifPrefs);

@@ -332,6 +332,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   shop_helpr_answer_no_show: "alerts", // 20261106211136 (Shops Helpr delivery): a test order's answer reaches no admin; the problem row copies the order's is_seed
   shops_order_custom_quote: "tags", // 20261106205852 (Shops custom orders): the line is seed data with its order
   shop_custom_requests_seed_from_parties: "tags", // 20261106202917 (Shops custom orders): a request with a test account or test shop is seed data
+  shop_permit_expiry_reminders: "hides", // SHO-426 (20261204072233): a test shop's permit gets no expiry reminder (NOT p.is_seed); a notice only, no money
   shop_refund_sweep: "alerts",
   shop_handover_sweep: "alerts", // 20261105182903 (Shops H5): a test order gets no held-money nudge and no 60-day admin alert; no money moves in that loop
   shop_rows_seed_from_owner: "tags",

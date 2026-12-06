@@ -25,9 +25,9 @@
  *      hours into its copy.
  *
  * @mutate supabase/functions/_shared/confirmDeadline.ts | export const CONFIRM_DEADLINE_HOURS_BEFORE_START = 2; | export const CONFIRM_DEADLINE_HOURS_BEFORE_START = 12;
- * @mutate supabase/migrations/20261203210000_q5_154_notice_wording.sql |     IF r.starts_at <= now() + interval '2 hours' THEN |     IF r.starts_at <= now() + interval '3 hours' THEN
+ * @mutate supabase/migrations/20261205180016_confirm_repost_keeps_no_strike_line.sql |     IF r.starts_at <= now() + interval '2 hours' THEN |     IF r.starts_at <= now() + interval '3 hours' THEN
  * @mutate src/components/JobConfirmation.tsx |   const deadlineMs = confirmDeadlineMs(dateNeeded, startTime); |   const deadlineMs = jobDate.getTime() - 2 * 3_600_000;
- * @mutate src/components/job-card/confirmationOpensClock.ts | new Date(confirmDeadlineMs(dateNeeded, startTime)) | new Date(opensMs + 12 * 3_600_000)
+ * @mutate src/components/job-card/confirmationOpensClock.ts | confirmByWhen(confirmDeadlineMs(dateNeeded, startTime)) | confirmByWhen(opensMs + 12 * 3_600_000)
  * @mutate supabase/functions/auto-expire-jobs/index.ts | ${CONFIRM_DEADLINE_HOURS_BEFORE_START} hours before it started | 2 hours before it started
  */
 import { describe, it, expect } from "vitest";
@@ -112,6 +112,9 @@ describe("the day-before confirm: one window, one deadline (Q1647)", () => {
     const said: Array<[string, number]> = [];
     for (const fn of ["sweep_confirm_reminders_and_repost", "nudge_confirm"]) {
       for (const m of sqlBody(fn).matchAll(/(\d+)\s*hours?\s+before\s+(?:it\s+)?(?:the\s+)?start/gi)) said.push([fn, Number(m[1])]);
+      // JOB-612 (12-03): the copy names the deadline as a clock time ("by Thu 7:00 AM"), computed as the start minus
+      // this interval, so the interval IS the number the copy states.
+      for (const m of sqlBody(fn).matchAll(/v_by\s*:=\s*to_char\([\s\S]{0,160}?-\s*interval\s*'(\d+)\s*hours?'/gi)) said.push([fn, Number(m[1])]);
     }
     expect(said.length).toBeGreaterThan(1);
     for (const [fn, n] of said) expect(n, `${fn} says ${n} hours`).toBe(CONFIRM_DEADLINE_HOURS_BEFORE_START);

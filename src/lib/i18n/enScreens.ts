@@ -302,6 +302,20 @@ export const enScreens = {
   "chat.postJob": "Post a job",
   // FTU-0029 (audit 12-3): /signup?intent=helper, the helper install funnel (cppRouting).
   "signup.helperSubtitle": "Sign up to find paid work near you.",
+  "deleteAccount.erasedListings": "Your Declutter listings, Wanted posts and shop come down",
+  // FTU-1121 (audit 12-03): the app-wide crash screen (ErrorBoundary). Its button reloads, so it says Reload.
+  "crash.rootBody": "Reload Helpr to keep going. We've logged it.",
+  "crash.reload": "Reload",
+  "crash.routedBody": "Tap Try again. We've logged it.",
+  // V-483 (visual audit 12-03): /rentals/listings/new with no home named.
+  "rent.pickHomeTitle": "Pick a home first",
+  "rent.pickHomeBody": "Every listing starts from one of your homes. Go to Homes and tap \"List this unit for rent\".",
+  "rent.backToHomes": "Back to Homes",
+  // FTU-1121 (audit 12-03): the crash screens' title, routed button and offline words, so a Spanish reader sees no English.
+  "crash.title": "Something went wrong.",
+  "crash.tryAgain": "Try again",
+  "crash.offlineTitle": "You're offline.",
+  "crash.offlineBody": "Reconnect and try again.",
 } as const;
 
 addEnglish(enScreens);

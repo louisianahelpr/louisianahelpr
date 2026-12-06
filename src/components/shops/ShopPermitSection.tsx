@@ -27,8 +27,15 @@ function dateLabel(isoDate: string): string {
 
 function statusLine(p: MyPermit): string {
   if (p.status === "verified") return p.expired ? `Expired ${dateLabel(p.expires_on)}. Send the new one to keep the badge.` : `Checked. Your shop shows "Permit on file" until ${dateLabel(p.expires_on)}.`;
-  if (p.status === "rejected") return `We couldn't check it: ${p.review_note ?? "no reason given"} Send a new copy below.`;
+  // SHO-426 (fix queue 12-03): the admin's note ends in one period before the next sentence ("blurry photo. Send...").
+  if (p.status === "rejected") return `We couldn't check it: ${(p.review_note ?? "no reason given").trim().replace(/\.+$/, "")}. Send a new copy below.`;
   return "Sent. We check it within a few days.";
+}
+
+/** Today in the member's own calendar, as YYYY-MM-DD, the earliest expiry the date input offers (SHO-426). */
+function todayIso(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 export default function ShopPermitSection({ userId }: { userId: string }) {
@@ -101,7 +108,7 @@ export default function ShopPermitSection({ userId }: { userId: string }) {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor={ids.date}>Expires on</Label>
-              <Input id={ids.date} type="date" className="min-w-0" value={expires} onChange={(e) => setExpires(e.target.value)} />
+              <Input id={ids.date} type="date" className="min-w-0" min={todayIso()} value={expires} onChange={(e) => setExpires(e.target.value)} />
             </div>
             {problem && <p className="text-ds-13 text-destructive-ink" role="alert">{problem}</p>}
             <Button type="submit" className="w-full" variant="outline" disabled={send.isPending}>

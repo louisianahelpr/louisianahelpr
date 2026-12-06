@@ -214,7 +214,7 @@ export const enAccount = {
   "dl.title": "Downloaded",
   "dl.where": "{file} is in your browser's downloads.",
   // Audit 12-1 #46 / #66 (rest): the Gift card tab's own words (wording only; amounts and checkout unchanged).
-  "gc.title": "Gift card",
+  "gc.title": "Gift cards",
   "gc.intro": "Send someone a gift card for a job or a Declutter buy on Louisiana Helpr. Find them by name or email, pick an amount, and we'll send them a link to claim it.",
   "gc.claimingBanner": "Claiming your gift card…",
   "gc.whoFor": "Who's this for?",
@@ -455,6 +455,19 @@ export const enAccount = {
   "acct.help.blockedLink": "See who you've blocked",
   "profile.photo.addCaption": "Add a photo so neighbors know who they're dealing with.",
   "profile.recentWork.onlyIfWork": "Only if you want to work jobs.",
+  "ref.copyLink": "Copy link",
+  "ref.copyCode": "Copy code",
+  "cred.savedReview": "Saved. Your badge is back in review while we check the new name.",
+  "cred.privacy": "Only the Louisiana Helpr team sees your documents. They're never shown on your profile.",
+  "cred.rejectedBody": "Send a new copy that fixes the reason below.",
+  "cred.badgeBenefit": "People hiring see this badge on your profile.",
+  "ref.copyLinkFailed": "Couldn't copy. Your link is {url}",
+  "cred.rejectedNoReason": "Send a new copy.",
+  "cred.rejectedWhen": "We usually review it {window}. Until then, your verified badge isn't visible to people hiring.",
+  // FTU-0632: Saved Helprs filtered to a skill nobody saved has.
+  "sh.saved.noneForSkill": "No saved Helprs for {skill}",
+  "sh.saved.noneForSkillBody": "Try another skill, or show everyone you saved.",
+  "sh.saved.showAll": "Show all Helprs",
 } as const;
 
 addEnglish(enAccount);

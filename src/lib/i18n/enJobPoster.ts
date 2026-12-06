@@ -78,6 +78,11 @@ export const enJobPoster = {
   "jp.bulkHideAria": "Hide {n} posts from this list",
   "jp.bulkHidden": "Hidden from this list",
   "jp.bulkUndo": "Undo",
+  // FTU-1436 / FTU-1701 (audit 12-03): the Hire and Book now sheets, for a poster whose ID is not verified yet.
+  "jp.idFirstOffer": "Your first offer: Stripe checks a photo ID and a selfie before it goes out. It takes about 2 minutes, once.",
+  // FTU-1701 (audit 12-03): the applicants list's ID line (awardGate APPLICANTS_ID_NOTE / APPLICANTS_ID_NOTE_WITH_POSTER).
+  "jp.idNoteHelprs": "Helprs verify their ID when they accept your offer.",
+  "jp.idNoteWithPoster": "Helprs verify their ID when they accept your offer. You verify yours once, when you send your first offer.",
 } as const;
 
 addEnglish(enJobPoster);

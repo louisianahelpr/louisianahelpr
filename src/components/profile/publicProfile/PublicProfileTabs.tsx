@@ -23,7 +23,7 @@ export function profileTabs(p: PublicProfile, opts: { isMe: boolean; skillCount:
   const tabs: ProfileTab[] = [];
   if (p.listings.length > 0) tabs.push({ key: "sale", label: "For sale", count: Math.max(p.listing_count ?? 0, p.listings.length) });
   if (p.jobs.length > 0) tabs.push({ key: "jobs", label: "Jobs", count: Math.max(p.job_count ?? 0, p.jobs.length) });
-  const work = (p.portfolio_urls?.length ?? 0) + (p.helpr.jobs_done ?? 0) + p.helpr.reviews.length + opts.skillCount;
+  const work = (p.portfolio_urls?.length ?? 0) + (p.helpr.jobs_done ?? 0) + p.helpr.reviews.length + (p.poster?.reviews.length ?? 0) + opts.skillCount;
   if (work > 0 || opts.isMe) tabs.push({ key: "work", label: "Work" });
   if (p.wanted.length > 0) tabs.push({ key: "wanted", label: "Looking for", count: p.wanted.length });
   return tabs;

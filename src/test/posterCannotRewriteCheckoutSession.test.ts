@@ -15,7 +15,7 @@
  * red then green: src/test/pglite/posterCannotRewriteCheckoutSession.pglite.mjs
  * (applied 3x: ALL PASS; NEW_MIGRATION=skip: 3 FAILED).
  *
- * @mutate supabase/migrations/20261106155941_booked_job_tax_kind_locked.sql |     'stripe_session_id',\n |     'created_at_x',\n
+ * @mutate supabase/migrations/20261206043000_dayof_confirm_through_rpc.sql |     'stripe_session_id',\n |     'created_at_x',\n
  */
 import { describe, it, expect } from "vitest";
 import { join } from "node:path";

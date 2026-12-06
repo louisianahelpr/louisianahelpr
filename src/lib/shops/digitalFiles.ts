@@ -73,6 +73,21 @@ function digitalFileProblem(file: File): string | null {
   return null;
 }
 
+/** SHO-374: the type the shop-digital bucket allows for each extension. Never the browser's guess. */
+const MIME_BY_EXT = { pdf: "application/pdf", zip: "application/zip", png: "image/png", jpg: "image/jpeg" } as const;
+
+/** SHO-374: the same file, labelled with the type its extension calls for (a File body sends its own type). */
+function typedDigitalFile(file: File): File {
+  const ext = digitalExtFromName(file.name);
+  if (!ext || file.type === MIME_BY_EXT[ext]) return file;
+  return new File([file], file.name, { type: MIME_BY_EXT[ext] });
+}
+
+/** SHO-374: Storage refused the file's type (415 / invalid mime), not a cut-off upload. */
+function isMimeRefusal(err: { message?: string; statusCode?: string | number; status?: number }): boolean {
+  return String(err.statusCode ?? err.status ?? "") === "415" || /mime/i.test(err.message ?? "");
+}
+
 export async function uploadDigitalFile(itemId: string, file: File): Promise<void> {
   const problem = digitalFileProblem(file);
   if (problem) throw digitalError("file_not_allowed", problem);
@@ -81,13 +96,14 @@ export async function uploadDigitalFile(itemId: string, file: File): Promise<voi
   const path = String(begun.path ?? "");
   const token = String(begun.token ?? "");
   if (!fileId || !path || !token) throw digitalError("upload_missing");
-  const up = await supabase.storage.from(BUCKET).uploadToSignedUrl(path, token, file, { contentType: file.type || undefined });
+  const typed = typedDigitalFile(file);
+  const up = await supabase.storage.from(BUCKET).uploadToSignedUrl(path, token, typed, { contentType: typed.type });
   if (up.error) {
     // The waiting row would block publishing: take it back, then report the upload's own failure.
     await invokeShopDigital({ action: "remove", file_id: fileId }).catch((e: unknown) => {
       console.warn("[shops] waiting file row not removed after a failed upload", e);
     });
-    throw digitalError("upload_missing");
+    throw digitalError(isMimeRefusal(up.error as { message?: string; statusCode?: string | number; status?: number }) ? "file_type_not_allowed" : "upload_missing");
   }
   await invokeShopDigital({ action: "confirm", file_id: fileId });
 }

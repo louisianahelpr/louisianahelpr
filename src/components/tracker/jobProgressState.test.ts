@@ -23,7 +23,8 @@
 // @mutate src/lib/i18n/enJobLines.ts | "jl.confirmStillOn": "Confirm the job is still on", | "jl.confirmStillOn": "Tap I'm still on to confirm",
 // A3-9 (audit 11-01): both confirm lines say by when; the poster's closes at the start (posterConfirmClosesMs).
 // @mutate src/components/tracker/jobProgressState.ts | if (!posterIn) return atBy(3, mine, "Confirmed", t("jl.confirmStillOn"), t("jl.by", { when: posterBy }), held); | if (!posterIn) return at(3, mine, "Confirmed", t("jl.confirmStillOn"), held);
-// @mutate src/components/tracker/jobProgressState.ts |   return atBy(3, mine, "Confirmed", t("jl.waitConfirm", { name: otherLow }), t("jl.by", { when: posterBy }), held); |   return at(3, mine, "Confirmed", t("jl.waitConfirm", { name: otherLow }), held);
+// JOB-614 (12-03): a Helpr who confirmed reads the setting-out line, never "Waiting on <poster> to confirm".
+// @mutate src/components/tracker/jobProgressState.ts |       return at(3, false, "Confirmed", helprSetOutLine(job, status, now), held); |       return at(3, false, "Confirmed", t("jl.waitConfirm", { name: otherLow }), held);
 // @mutate src/components/tracker/jobProgressState.ts | const posterBy = when(posterConfirmClosesMs(job.date_needed, job.start_time)); | const posterBy = when(due);
 // @mutate src/pages/jobs/jobPage/useJobPage.ts | has_active_dispute, dispute_deadline, cancellation_reason, cancelled_by, | has_active_dispute, dispute_deadline,
 import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
@@ -94,9 +95,10 @@ describe("jobProgress (the one tracker)", () => {
     expect(poster({ ...j, poster_confirmed_at: "t", helper_dayof_confirmed_at: "t" })).toMatchObject({ stage: 4, waitingOnYou: false, next: "You're both confirmed. Jolie taps On my way when they leave" });
     // Both in, a day out: On the way is next; the face offers "I'm on my way" only from 3 hours before (owner 2026-10-23).
     expect(helpr({ ...j, helper_id: ME, poster_confirmed_at: "t", helper_dayof_confirmed_at: "t" })).toMatchObject({ stage: 4, waitingOnYou: false, next: "Tap I'm on my way when you leave" });
-    // Only the Helpr in: Confirmed lights on BOTH (the old rail's rule, kept), so it waits on the poster; the
-    // Helpr's early "I'm on my way" does not make Confirmed theirs.
-    expect(helpr({ ...j, helper_id: ME, helper_dayof_confirmed_at: "t" })).toMatchObject({ stage: 3, waitingOnYou: false, next: "Waiting on Jolie to confirm by Thu 9:00 AM" });
+    // Only the Helpr in: Confirmed lights on BOTH (the old rail's rule, kept), so the rail stays on Confirmed; the
+    // Helpr's early "I'm on my way" does not make Confirmed theirs. JOB-614 (12-03): the poster's confirm gates nothing,
+    // so the Helpr's line is the setting-out line, never "Waiting on Jolie to confirm".
+    expect(helpr({ ...j, helper_id: ME, helper_dayof_confirmed_at: "t" })).toMatchObject({ stage: 3, waitingOnYou: false, next: "Tap I'm on my way when you leave" });
   });
 
   it("moved by an accepted change: each side's line names the NEW slot until they confirm it (owner, 2026-10-21)", () => {
@@ -108,7 +110,8 @@ describe("jobProgress (the one tracker)", () => {
     expect(rh({ ...j, helper_id: ME })).toMatchObject({ stage: 3, waitingOnYou: true, next: "Confirm you'll be there Thu 9:00 AM" });
     // One side in: the other's line waits on the NEW slot.
     expect(rp({ ...j, poster_confirmed_at: "t" })).toMatchObject({ stage: 3, waitingOnYou: false, next: "Waiting for Yusef to confirm Thu 9:00 AM" });
-    expect(rh({ ...j, helper_id: ME, helper_dayof_confirmed_at: "t" })).toMatchObject({ stage: 3, waitingOnYou: false, next: "Waiting for Ben to confirm Thu 9:00 AM" });
+    // JOB-614 (12-03): the Helpr who confirmed the new time is not told to wait on the poster.
+    expect(rh({ ...j, helper_id: ME, helper_dayof_confirmed_at: "t" })).toMatchObject({ stage: 3, waitingOnYou: false, next: "Tap I'm on my way when you leave" });
     // Both in: the normal confirmed state.
     expect(rp({ ...j, poster_confirmed_at: "t", helper_dayof_confirmed_at: "t" })).toMatchObject({ next: "You're both confirmed. Yusef taps On my way when they leave" });
     // Moved to a day whose window has not opened: the new slot, then when confirming opens.

@@ -315,4 +315,6 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.sup.sentBodyGuest": "Le responderemos a {email}. ¿El correo está mal? Toque Enviar otro.",
   "fd.sup.quickAnswers": "Respuestas rápidas a preguntas comunes",
   "fd.sup.orEmail": "O escríbanos a",
+  "fd.legal.onThisPage": "En esta página",
+  "fd.legal.backToTop": "Volver arriba",
 };

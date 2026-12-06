@@ -23,6 +23,8 @@ export type GuideQaProps =
   | { kind: "small-biz"; page: string }
   | { kind: "holidays"; page: "holidays" };
 
+const QA_ABOUT = "About this guide";
+
 const QA_CSS = `
 .gqa{margin:32px 0 8px;max-width:46rem}
 .gqa h2{margin:0 0 4px;font-size:20px;line-height:1.25;font-weight:700;color:hsl(var(--foreground))}
@@ -68,6 +70,8 @@ export function GuideQa(props: GuideQaProps) {
   return (
     <section className="gqa" aria-labelledby="guide-qa-title" data-guide-qa={props.page}>
       <style>{QA_CSS}</style>
+      {/* FTU-1524 (fix queue 12-03): the intro under its own heading, so it reads as a section, not a stray paragraph. */}
+      {intro && <h2 data-guide-intro-title="">{QA_ABOUT}</h2>}
       {intro && <p className="gqa-intro" data-guide-intro="">{intro}</p>}
       <h2 id="guide-qa-title">{QA_TITLE}</h2>
       <dl>

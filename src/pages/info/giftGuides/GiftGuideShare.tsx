@@ -275,6 +275,8 @@ export function GiftGuideSort<T extends string = SortOrder>({ order, onChange, c
 function GiftGuideShare({ path, title, image, many = false }: { path: string; title: string; image?: string; many?: boolean }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  // FTU-0917: no clipboard (an old in-app browser, not a secure page) or a refused write shows the link to copy by hand.
+  const [manual, setManual] = useState(false);
   const wrap = useRef<HTMLSpanElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLSpanElement>(null);
@@ -311,10 +313,14 @@ function GiftGuideShare({ path, title, image, many = false }: { path: string; ti
     all[to]?.focus();
   };
   const copy = () => {
-    void navigator.clipboard?.writeText(url).then(
+    if (!navigator.clipboard) return setManual(true);
+    void navigator.clipboard.writeText(url).then(
       () => setCopied(true),
-      // Clipboard refused: Text and the phone's share sheet still work.
-      () => setCopied(false),
+      // Clipboard refused: the link shows, selected, to copy by hand (Text and the share sheet still work too).
+      () => {
+        setCopied(false);
+        setManual(true);
+      },
     );
   };
   const shareSheet = () => {
@@ -325,15 +331,21 @@ function GiftGuideShare({ path, title, image, many = false }: { path: string; ti
   return (
     <span ref={wrap} className="gg-share-wrap">
       <RoundIconButton ref={button} className="gg-icon" aria-label={G.shareLabel} aria-expanded={open} aria-haspopup="menu"
-        onClick={() => { setCopied(false); setOpen((o) => !o); }} data-gift-share="">
+        onClick={() => { setCopied(false); setManual(false); setOpen((o) => !o); }} data-gift-share="">
         <Icon d={SHARE} />
       </RoundIconButton>
       {open && (
         <span ref={menu} className="gg-share-menu" role="menu" aria-label={G.shareMenuLabel} onKeyDown={arrows} data-gift-share-menu="">
           <InlineTextButton role="menuitem" onClick={copy} data-gift-copy-link="">{copied ? G.linkCopied : G.copyLink}</InlineTextButton>
+          {manual && (
+            <span className="gg-share-manual" data-gift-copy-manual="">
+              <Input readOnly value={url} aria-label={G.copyLink} onFocus={(e) => e.currentTarget.select()} autoFocus data-gift-copy-manual-url="" />
+              <small className="gg-price-note">{G.pressToCopy}</small>
+            </span>
+          )}
           <a role="menuitem" href={smsHref(links.url, title, typeof navigator === "undefined" ? "" : navigator.userAgent)} data-gift-text="">{many ? G.textGuides : G.textGuide}</a>
-          <a role="menuitem" href={links.facebook} target="_blank" rel="noopener noreferrer">Facebook</a>
-          <a role="menuitem" href={links.pinterest} target="_blank" rel="noopener noreferrer" data-gift-pin="">Pinterest</a>
+          <a role="menuitem" href={links.facebook} target="_blank" rel="noopener noreferrer">Facebook<span className="sr-only"> ({G.newTab})</span></a>
+          <a role="menuitem" href={links.pinterest} target="_blank" rel="noopener noreferrer" data-gift-pin="">Pinterest<span className="sr-only"> ({G.newTab})</span></a>
           {/* Polish audit 1127 #149: the phone's own share sheet is last (it sat in the middle, between Text and Facebook). */}
           {native && <InlineTextButton role="menuitem" onClick={shareSheet} data-gift-share-native="">{G.moreShare}</InlineTextButton>}
         </span>
@@ -374,7 +386,11 @@ export function MyListIcon({ current = false }: { current?: boolean }) {
  * `heart` off (the Holiday Hub, owner 11-22 7:49 PM: "remove order by and the heart at the top ... i thought we didnt do
  * that for this section?"): no My list heart in the row.
  */
-export function GiftGuideTools({ path, title, image, many = false, myList = false, sort, filter, search = true, heart = true }: { path: string; title: string; image?: string; many?: boolean; myList?: boolean; sort?: { order: SortOrder; onChange: (o: SortOrder) => void }; filter?: ToolsFilter; search?: boolean; heart?: boolean }) {
+/**
+ * `share` off (FTU-1017, audit 12-3): My Wish List and a shared list, whose own "Share my list" sends the list; the
+ * row's Share would send the guides landing instead.
+ */
+export function GiftGuideTools({ path, title, image, many = false, myList = false, sort, filter, search = true, heart = true, share = true }: { path: string; title: string; image?: string; many?: boolean; myList?: boolean; sort?: { order: SortOrder; onChange: (o: SortOrder) => void }; filter?: ToolsFilter; search?: boolean; heart?: boolean; share?: boolean }) {
   const [query, setQuery] = useState("");
   // Owner 2026-11-21 ("make search an icon always"): at every width the search is a magnifier icon like the heart and
   // Share; tapping it opens the field (focused); Escape or its close button shuts it again, and it stays open while a
@@ -526,7 +542,7 @@ export function GiftGuideTools({ path, title, image, many = false, myList = fals
       {sort && <GiftGuideSort order={sort.order} onChange={sort.onChange} />}
       {filter && <GiftGuideFilter filter={filter} />}
       {heart && <MyListIcon current={myList} />}
-      <GiftGuideShare path={path} title={title} image={image} many={many} />
+      {share && <GiftGuideShare path={path} title={title} image={image} many={many} />}
     </div>
   );
 }

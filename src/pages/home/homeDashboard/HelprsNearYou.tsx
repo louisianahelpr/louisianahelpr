@@ -46,7 +46,7 @@ export function HelprsNearYou({ userId }: { userId: string | undefined }) {
         <h2 id="helprs-near-you-title" className="px-1 mb-2 text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground">
           {t("home.near.title")}
         </h2>
-        <Link to="/helprs" className="link-standard shrink-0 px-1 text-ds-13 font-semibold text-foreground" data-helprs-see-all="">
+        <Link to="/helprs" className="link-standard shrink-0 px-1 text-ds-13 font-semibold text-foreground" data-helprs-see-all="" data-fab-clear="">
           {t("home.near.seeAll")}
         </Link>
       </div>

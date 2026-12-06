@@ -4,6 +4,8 @@
  * the whole Save failed). Days off are local Louisiana dates from today up to a year out, and a day not in this year
  * shows its year. Pure, so the rule is tested apart from the screen.
  */
+import { getLang } from "@/lib/i18n/language";
+
 const TZ = "America/Chicago";
 const KEY = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
 
@@ -25,7 +27,8 @@ export function dayOffAllowed(day: string, now: Date = new Date()): boolean {
 /** "Thu, Nov 26", or "Wed, Jan 6, 2027" when the day is not in this year. */
 export function dayOffLabel(day: string, now: Date = new Date()): string {
   const sameYear = day.slice(0, 4) === dayOffBounds(now).min.slice(0, 4);
-  return new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", {
+  // DEC-357 (review): in the reader's language, as sellerDelivery.ts fmt() does ("jue, 26 nov" in Spanish).
+  return new Date(`${day}T12:00:00Z`).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", {
     timeZone: "UTC", weekday: "short", month: "short", day: "numeric", ...(sameYear ? {} : { year: "numeric" }),
   });
 }

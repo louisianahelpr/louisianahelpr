@@ -6,7 +6,7 @@
  * NEW_MIGRATION=skip, green with the migration applied 3x).
  * Edge (stripe-idv-start): runs the REAL function through the edge harness; Stripe is a double (nothing reaches it).
  *
- * @mutate supabase/migrations/20261203210000_q5_154_notice_wording.sql | 'Open "' \|\| COALESCE(r.title, 'the job') \|\| '" and tap Confirm. | 'Tap "Confirm You''ll Be at the Job" for "' \|\| COALESCE(r.title, 'the job') \|\| '".
+ * @mutate supabase/migrations/20261205180016_confirm_repost_keeps_no_strike_line.sql | 'Open "' \|\| COALESCE(r.title, 'the job') \|\| '" and tap Confirm by ' | 'Tap "Confirm You''ll Be at the Job" for "' \|\| COALESCE(r.title, 'the job') \|\| '" by '
  * @mutate supabase/functions/stripe-idv-start/index.ts | [A-Za-z0-9/_\-?=&.%+,:~]*$/.test(rawReturn) && rawReturn.length <= 500 | [A-Za-z0-9/_\-?=&.]*$/.test(rawReturn) && rawReturn.length <= 200
  */
 import { beforeEach, describe, expect, it } from "vitest";
@@ -28,7 +28,8 @@ describe("Q5-154 notice wording", () => {
     const b = body("sweep_confirm_reminders_and_repost");
     expect(b.length).toBeGreaterThan(1500);
     expect(b).not.toContain("Confirm You''ll Be at the Job");
-    expect(b).toContain(`'Open "' || COALESCE(r.title, 'the job') || '" and tap Confirm. If you haven''t confirmed 2 hours before it starts, it''s reposted to other Helprs.'`);
+    // Q4-08 (20261205180016, the newest body) keeps "tap Confirm" and adds the deadline as a clock time (JOB-612).
+    expect(b).toContain(`'Open "' || COALESCE(r.title, 'the job') || '" and tap Confirm by ' || v_by || ', or the job is reposted to other Helprs.'`);
     expect(b).toContain("so it was reposted to other Helprs. Don''t go. This isn''t a strike.'");
   });
 

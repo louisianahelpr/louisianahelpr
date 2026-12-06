@@ -8,7 +8,7 @@ import { addEnglish } from "./enRegistry";
 
 export const enIdentity = {
   "idv.lead.start": "Before you head out on a job, Stripe checks a photo ID and a selfie.",
-  "idv.lead.post": "Before you send an offer, Stripe checks a photo ID and a selfie.",
+  "idv.lead.post": "Your offer hasn't been sent yet. Before your first offer goes out, Stripe checks a photo ID and a selfie.",
   "idv.lead.accept": "Before your first job is booked, Stripe checks a photo ID and a selfie.",
   "idv.lead.shop_buy": "Before your first order from a shop, Stripe checks a photo ID and a selfie.",
   "idv.lead.shop_list": "Before your first shop item goes live, Stripe checks a photo ID and a selfie.",

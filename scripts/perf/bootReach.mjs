@@ -365,6 +365,10 @@ export const PROFILE_FIRST_SCREEN_ROOTS = [
 export const PROFILE_SHARING_PAGE_ROOTS = [
   "src/pages/declutter/DeclutterItemPage.tsx",
   "src/pages/declutter/DeclutterPage.tsx",
+  // Land #5157 (Q178): Declutter's tabs view, which DeclutterPage loads lazily (so its reach is not DeclutterPage's).
+  // Selling's sold rows now read payoutAccountReady (useSoldPayouts, DEC-277), and in `own` that put the whole
+  // profile-first-screen chunk and Money's words (~8.6 KB gz) on /declutter?tab=buying.
+  "src/components/declutter/DeclutterHomeView.tsx",
   "src/pages/jobs/JobsSection.tsx",
   "src/pages/messages/Messages.tsx",
   "src/pages/post-job/PostJob.tsx",

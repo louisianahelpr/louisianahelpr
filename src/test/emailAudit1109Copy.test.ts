@@ -106,7 +106,7 @@ describe("email copy, owner's message review 11-09", () => {
   // @mutate supabase/functions/_shared/email-templates/authEmailWords.ts | first time you post a job, take a job, list an item or buy one." | first time you post or accept a job."
   // @mutate supabase/functions/_shared/email-templates/authEmailWords.ts | Tap the button below to choose a new password.' | Click the button below to choose a new one.'
   // @mutate supabase/functions/_shared/email-templates/authEmailWords.ts |     heading: 'Your confirmation code', |     heading: 'Verify Your Identity',
-  // @mutate supabase/functions/_shared/email-templates/account-status.tsx | buy and sell on\n        Declutter. | help neighbors.
+  // @mutate supabase/functions/_shared/email-templates/account-status.tsx | buy and sell on\n          Declutter. | help neighbors.
   // @mutate supabase/functions/_shared/email-templates/authEmailWords.ts |     recovery: 'Reset your Louisiana Helpr password', |     recovery: 'Reset your Helpr password',
   it("F159-F166, F188: account emails in sentence case and plain words, with the brand's full name", () => {
     const has: Array<[string, string[], string[]]> = [
@@ -123,7 +123,7 @@ describe("email copy, owner's message review 11-09", () => {
       ["email-change.tsx", ["{w.heading}", "label={w.button}"], ["Confirm Email Change"]],
       ["magic-link.tsx", ["{w.heading}"], ["Your Helpr Code"]],
       ["email-changed.tsx", ["Someone from Louisiana Helpr changed the email on your account"], ["administrator", "authorise"]],
-      ["account-status.tsx", ["buy and sell on\n        Declutter.", "cta: 'Open Louisiana Helpr'"], ["fully approved", "Go to Dashboard", "copy.note"]],
+      ["account-status.tsx", ["buy and sell on\n          Declutter.", "cta: 'Open Louisiana Helpr'"], ["fully approved", "Go to Dashboard", "copy.note"]],
     ];
     for (const [file, yes, no] of has) {
       const src = T(file);

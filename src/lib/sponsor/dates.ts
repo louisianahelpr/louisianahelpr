@@ -4,6 +4,7 @@
  * Time (UTC-6), so midnight on Dec N is 06:00 UTC that day.
  */
 import { sponsorPage } from "@/content/sponsorPage";
+import { giveawayDayClosesUtc } from "../../../supabase/functions/_shared/sponsorSignup";
 
 const { year, firstDay, lastDay } = sponsorPage.event;
 
@@ -24,10 +25,12 @@ export interface CountdownState {
 
 export function countdown(nowMs: number): CountdownState {
   const start = dayStartUtc(firstDay);
-  const end = dayStartUtc(lastDay + 1);
-  if (nowMs >= end) return { phase: "over", days: 0, hours: 0, minutes: 0, seconds: 0, liveDay: null };
+  // FTU-1090, FTU-1471 (audit 12-3): a day's entries close at 7 PM Louisiana time and the next day's post goes up then,
+  // so the live day turns over at 7 PM, not midnight, and the giveaway is over at 7 PM on Dec 25.
+  if (nowMs >= giveawayDayClosesUtc(lastDay)) return { phase: "over", days: 0, hours: 0, minutes: 0, seconds: 0, liveDay: null };
   if (nowMs >= start) {
-    const liveDay = Math.min(lastDay, firstDay + Math.floor((nowMs - start) / 86_400_000));
+    let liveDay = firstDay;
+    while (liveDay < lastDay && nowMs >= giveawayDayClosesUtc(liveDay)) liveDay++;
     return { phase: "live", days: 0, hours: 0, minutes: 0, seconds: 0, liveDay };
   }
   let left = Math.floor((start - nowMs) / 1000);

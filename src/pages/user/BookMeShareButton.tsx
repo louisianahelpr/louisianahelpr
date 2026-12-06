@@ -2,6 +2,8 @@ import { Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { firstNameOf } from "@/lib/bookMe";
 import { shareMyPage } from "@/lib/profileLink/api";
+import "@/lib/i18n/enYourPage";
+import { useLanguage } from "@/lib/i18n/language";
 import { OwnProfileEditButton } from "./OwnProfileEditButton";
 
 /**
@@ -10,19 +12,21 @@ import { OwnProfileEditButton } from "./OwnProfileEditButton";
  * OwnProfileEditButton beside it: icon only on a phone, so the header stays whole at 375.
  */
 function BookMeShareButton({ displayName }: { displayName: string }) {
+  const { t } = useLanguage();
   return (
     <Button
       variant="ghost"
       size="sm"
       type="button"
       data-testid="own-profile-book-me"
-      aria-label="Share your page link"
+      aria-label={t("yp.shareMyProfileLink")}
       onClick={() => void shareMyPage(firstNameOf(displayName))}
       className="min-w-11 px-2 sm:px-3 shrink-0 gap-1.5 font-bold"
       style={{ color: "hsl(var(--bark))" }}
     >
       <Share2 className="w-4 h-4" aria-hidden />
-      <span className="max-sm:hidden">Share my page</span>
+      {/* Fix queue 1203 FTU-0235: one name for the one link, "Share my profile", as on /u and in Settings. */}
+      <span className="max-sm:hidden">{t("yp.shareMyProfile")}</span>
     </Button>
   );
 }

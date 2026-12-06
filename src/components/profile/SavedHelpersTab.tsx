@@ -27,6 +27,7 @@ import type { SavedHelpersTabProps } from "@/components/profile/savedHelpersTab/
 import { useSavedHelpers } from "@/components/profile/savedHelpersTab/useSavedHelpers";
 import { SavedHelperCard } from "@/components/profile/savedHelpersTab/SavedHelperCard";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { ProfileTabBodyReserve } from "@/components/profile/ProfileTabFallback";
 
 /** Polish audit 11-27 #133: Filter and Sort show from this many saved Helprs (the audit's "hide under 6"). */
@@ -68,6 +69,12 @@ export function SavedHelpersTab({ onBack }: SavedHelpersTabProps) {
     filtered,
     activeSortLabel,
   } = useSavedHelpers({ user });
+  const skillOnlyMiss = !!categoryFilter && !search.trim();
+  // FTU-0632: the skill-only empty title, in the reader's language (the skill too).
+  const noneForSkill = (cat: JobCategory) => {
+    const skill = wordInLang(`jc.${cat}`, JOB_CATEGORY_LABELS[cat]);
+    return wordInLang("sh.saved.noneForSkill", `No saved Helprs for ${skill}`, { skill });
+  };
 
   /* Declared after the hook that owns `setSearch`, so the dismiss reads in
      source order rather than relying on the closure to outrun the TDZ. */
@@ -392,20 +399,27 @@ export function SavedHelpersTab({ onBack }: SavedHelpersTabProps) {
             variant="inline"
             icon={Heart}
             // FTU-1142: the olive icon bubble every other empty state wears, and no period on the title.
-            title={helpers.length === 0 ? "No saved Helprs yet" : "Nothing matches that search."}
+            // FTU-0632: a skill filter with no matches (search empty) says so, and its button turns the filter off.
+            title={helpers.length === 0 ? "No saved Helprs yet" : categoryFilter && skillOnlyMiss ? noneForSkill(categoryFilter) : "Nothing matches that search."}
             body={
               helpers.length === 0
                 ? "After your next job, tap the heart on the Helpr's profile — they'll land here for one-tap rebooking."
-                : "Try a different search term — your saved list is intact."
+                : skillOnlyMiss ? wordInLang("sh.saved.noneForSkillBody", "Try another skill, or show everyone you saved.") : "Try a different search term — your saved list is intact."
             }
             // No action on the never-saved state (owner, 2026-09-24: "Remove
             // post a job from this"). The body already says how a Helpr gets
             // here; only a search that matches nothing offers a way back.
             action={
               helpers.length === 0 ? undefined : (
-                <BarkPillButton onClick={() => setSearch("")}>
-                  Clear search
-                </BarkPillButton>
+                skillOnlyMiss ? (
+                  <BarkPillButton onClick={() => { setCategoryFilter(null); setSearch(""); }}>
+                    {wordInLang("sh.saved.showAll", "Show all Helprs")}
+                  </BarkPillButton>
+                ) : (
+                  <BarkPillButton onClick={() => setSearch("")}>
+                    Clear search
+                  </BarkPillButton>
+                )
               )
             }
           />

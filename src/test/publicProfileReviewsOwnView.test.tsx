@@ -3,7 +3,7 @@
  *  M2 reviews were up to 10 bare rows: no count, no kind of work or date, the member's reply returned but never shown,
  *     no way past the first rows. Now "Reviews · N", category and month, "Reply from <first>", then "See all N reviews".
  *  M3 your own view had no "This is what others see", no Edit profile, and no prompt for what is still empty. Now an
- *     owner strip (Edit profile, Copy link, a step for each of photo / a line about you / skills that is empty).
+ *     owner strip (Edit profile, a step for each of photo / a line about you / skills that is empty).
  *  L6 loading was one text line, so the page jumped. Now hero-shaped skeleton bones.
  *
  * @mutate src/components/profile/publicProfile/PublicProfileReviews.tsx | const shown = all ? reviews : reviews.slice(0, REVIEWS_FIRST); | const shown = reviews;
@@ -102,14 +102,14 @@ describe("M2: reviews show their count, kind of work, month and reply, then See 
 });
 
 describe("M3: your own view has next steps", () => {
-  it("your page: what others see, Edit profile, Copy link, and a step for each empty part", async () => {
+  it("your page: what others see, Edit profile, and a step for each empty part (no second Copy link, FTU-0220)", async () => {
     signedIn = { id: "u1" };
     myHandle = "eli-b";
     show();
     const strip = await screen.findByTestId("pp-owner");
     expect(strip.textContent).toContain("This is what others see");
     expect(within(strip).getByTestId("pp-owner-edit").getAttribute("href")).toBe("/profile?tab=profile");
-    expect(within(strip).getByTestId("pp-owner-copy")).toBeTruthy();
+    expect(within(strip).queryByTestId("pp-owner-copy")).toBeNull();
     const steps = within(strip).getAllByRole("link").filter((a) => a.dataset.testid?.startsWith("pp-owner-step-"));
     expect(steps.map((a) => a.dataset.testid)).toEqual(["pp-owner-step-photo", "pp-owner-step-bio", "pp-owner-step-skills"]);
     expect(within(strip).getByTestId("pp-owner-step-skills").getAttribute("href")).toBe("/profile?tab=profile&focus=skills");

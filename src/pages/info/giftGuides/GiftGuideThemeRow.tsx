@@ -33,8 +33,9 @@ const EAGER_COVERS = 2;
  * go below like the items that are already there ... The new guides should be green under this red one"). One tile per
  * THEME_GUIDES_1124 entry, in menu order, so an imported theme appears here by itself; each opens /gift-guides/<slug>.
  * A phone swipes it (snap, the next cover peeking in); a desktop also gets round arrows once the row overflows. The
- * shared tile and cover (GiftGuideTile / GiftGuideCover): the cover prints the guide's name, so the name is for screen
- * readers only. Guard: src/test/giftGuideKidsThemeRow1124.test.tsx.
+ * shared tile and cover (GiftGuideTile / GiftGuideCover). V-490 (audit 12-3): the name the cover prints is too small to
+ * read on a phone, so each tile shows it as 14px text under the cover (two lines tall at most, a fixed height so the
+ * stand-in matches), under a "Shop by favorite character" heading. Guard: src/test/giftGuideKidsThemeRow1124.test.tsx.
  */
 export function GiftGuideThemeRow() {
   const desktop = useIsWebDesktop();
@@ -66,8 +67,10 @@ export function GiftGuideThemeRow() {
   return (
     <section className="gg-themes" aria-label={G.themeRowLabel} data-gift-theme-row="">
       <style>{THEME_ROW_CSS}</style>
+      <h2 className="gg-themes-head">{G.themeRowHead}</h2>
       <ul ref={row} className="gg-row gg-themes-row" onScroll={desktop ? measure : undefined}>
-        {guides.map((g, i) => <GiftGuideTile key={g.slug} g={g} priority={i < EAGER_COVERS} />)}
+        {/* V-490 (audit 12-3): the name printed on a cover is 5-8px on a phone, so each tile also shows it as text. */}
+        {guides.map((g, i) => <GiftGuideTile key={g.slug} g={g} label={g.title} priority={i < EAGER_COVERS} />)}
       </ul>
       {desktop && edges.left && (
         <div className="gg-themes-edge gg-themes-edge-left" data-gift-theme-edge="left">

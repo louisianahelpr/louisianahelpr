@@ -13,6 +13,7 @@ import {
 } from "@/lib/chunkReload";
 import { ChunkRecoveringState } from "@/components/ChunkRecoveringState";
 import { ICON_STROKE_PX } from "@/lib/iconWeight";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 // Inline SVGs instead of lucide-react so this class component (which must be
 // statically imported) doesn't pull the entire lucide chunk onto the critical
@@ -98,7 +99,10 @@ class ErrorBoundary extends React.Component<Props, State> {
   }
 
   handleReset = () => {
-    if (isChunkLoadError(this.state.error)) {
+    // FTU-1121 (audit 12-03): the app-root boundary (no resetKey, outside the router) wraps the dock, the bars and
+    // every page. Re-rendering that tree after a render crash throws the same error again, so the member was stuck on
+    // the card with no way out but a force-quit. At the root, the button reloads for every error, as for a stale chunk.
+    if (this.props.resetKey === undefined || isChunkLoadError(this.state.error)) {
       // Purge SW caches and reload with a cache-buster query param so
       // the browser definitely fetches the new HTML + chunks.
       void hardReloadBypassCache();
@@ -114,9 +118,24 @@ class ErrorBoundary extends React.Component<Props, State> {
 
       // Confirmed offline only: navigator.onLine=false alone is a hint (connectivity.ts).
       const offline = isConfirmedOffline();
+      // FTU-1121: the root boundary's card IS the whole screen (no nav above or below it), so it fills the screen,
+      // clears the notch and the home bar, and offers a way home besides Reload. A plain anchor, as no router sits
+      // above this boundary. A routed boundary (resetKey) keeps its card: the nav is still there around it.
+      const root = this.props.resetKey === undefined;
+
+      // One tree for both (land #5157, Q178: this boundary rides every page's boot, and two copies of the card grew it).
+      // The root screen is a <div>, not <main>: App.tsx owns the one <main> landmark (oneMainLandmark), and its h1
+      // wears the hero size because it is the whole screen (pageTitleOneSize).
+      const Title = root ? "h1" : "h3";
 
       return (
-        <div className="min-h-[300px] flex flex-col items-center justify-center gap-4 p-8 text-center bg-background rounded-2xl">
+        <div
+          className={root
+            ? "min-h-[100dvh] flex flex-col items-center justify-center gap-4 px-6 text-center bg-premium-page"
+            : "min-h-[300px] flex flex-col items-center justify-center gap-4 p-8 text-center bg-background rounded-2xl"}
+          style={root ? { paddingTop: "max(var(--safe-area-top, 0px), 2rem)", paddingBottom: "max(var(--safe-area-bottom, 0px), 2rem)" } : undefined}
+          data-root-error-screen={root ? "" : undefined}
+        >
           <div
             className="w-14 h-14 rounded-full flex items-center justify-center"
             style={{
@@ -129,24 +148,24 @@ class ErrorBoundary extends React.Component<Props, State> {
             <AlertTriangle className="h-6 w-6" />
           </div>
           <div className="space-y-1.5">
-            <h3
-              className="font-display font-bold leading-tight text-headline-section"
+            <Title
+              className={`font-display font-bold leading-tight ${root ? "text-headline-hero" : "text-headline-section"}`}
               style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.025em" }}
             >
-              {offline ? "You're offline." : "Something went sideways."}
-            </h3>
+              {offline ? wordInLang("crash.offlineTitle", "You're offline.") : wordInLang("crash.title", "Something went wrong.")}
+            </Title>
             <p
               className="font-sans leading-relaxed max-w-sm mx-auto text-ds-14"
               style={{ color: "hsl(var(--olivewood) / 0.80)" }}
             >
               {offline
-                ? "Reconnect and try again."
+                ? wordInLang("crash.offlineBody", "Reconnect and try again.")
                 : /* A render error's message is never copy — it is "Can't find
                      variable: x" or "undefined is not an object", and one was
                      shown to a person on /profile?tab=home_history on
                      2026-09-07. The raw error still reaches componentDidCatch
                      and Sentry; the person gets the sentence. */
-                  "Something caught us off guard — the button below should fix it."}
+                  root ? wordInLang("crash.rootBody", "Reload Helpr to keep going. We've logged it.") : wordInLang("crash.routedBody", "Tap Try again. We've logged it.")}
             </p>
           </div>
           <Button
@@ -154,8 +173,13 @@ class ErrorBoundary extends React.Component<Props, State> {
             onClick={this.handleReset}
           >
             <RefreshCw className="h-4 w-4 mr-2" />
-            Try again
+            {root ? wordInLang("crash.reload", "Reload") : <>{wordInLang("crash.tryAgain", "Try again")}</>}
           </Button>
+          {root && (
+            <a href="/" className="text-ds-14 font-semibold underline underline-offset-4" style={{ color: "hsl(var(--ink-deep))" }} data-root-error-home="">
+              {wordInLang("nav.goHome", "Go to Home")}
+            </a>
+          )}
         </div>
       );
     }

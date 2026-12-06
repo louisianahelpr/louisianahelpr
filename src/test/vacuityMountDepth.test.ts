@@ -12,7 +12,7 @@
  * @mutate scripts/vacuity/scan.mjs |       if (resolved) map.set(n.name.text, resolved);\n      return; |       return;
  * @mutate scripts/vacuity/scan.mjs | && drawsJsx(target)) edge(target, f); | && false) edge(target, f);
  * @mutate scripts/vacuity/scan.mjs | for (let d = 1; d <= depth && level.size && !covered; d++) { | for (let d = 1; d <= 99 && level.size && !covered; d++) {
- * @mutate scripts/vacuity/scan.mjs | if (renderedByTests.has(p)) { covered = true; break; } | if (renderedByTests.has(p)) { break; }
+ * @mutate scripts/vacuity/scan.mjs | if (renderedByTests.has(p) && !roots.has(p)) { covered = true; break; } | if (renderedByTests.has(p) && !roots.has(p)) { break; }
  *
  * The app root (lead 10-31): a component App.tsx mounts DIRECTLY is mounted on
  * every app start, so it is no gap (SignedInChrome, AppLockGate, ErrorBoundary,
@@ -21,6 +21,13 @@
  * @mutate scripts/vacuity/scan.mjs | if ([...parents].some((p) => roots.has(p))) continue; | if (false) continue;
  * @mutate scripts/vacuity/scan.mjs | export const APP_ROOTS = new Set(["src/App.tsx"]); | export const APP_ROOTS = new Set([]);
  * @mutate scripts/vacuity/scan.mjs | if ([...parents].some((p) => roots.has(p))) continue; | if ([...parents].some((p) => roots.has(p)) \|\| true) continue;
+ *
+ * A rendered app root (Q1-12 review, 12-05): a test that renders <App /> with
+ * most of the tree mocked puts App.tsx in the rendered set. That proves App.tsx
+ * mounts, nothing more, so it is never a covering ancestor for the modules
+ * below it. App.tsx itself is no gap: only main.tsx mounts it, on every start.
+ * @mutate scripts/vacuity/scan.mjs | if (renderedByTests.has(p) && !roots.has(p)) { covered = true; break; } | if (renderedByTests.has(p)) { covered = true; break; }
+ * @mutate scripts/vacuity/scan.mjs | if (roots.has(mod)) continue; | if (false) continue;
  */
 import { beforeAll, describe, it, expect } from "vitest";
 import { join } from "node:path";
@@ -77,6 +84,21 @@ describe("mount-wiring depth", () => {
     expect(findMountGaps(m, r, 3, new Set()).map((g) => g.module)).toEqual(["Mid"]);
     const [m2, r2] = chain(["Leaf", "Mid", "Root"], ["Leaf"]);
     expect(findMountGaps(m2, r2, 3, roots).map((g) => g.module)).toEqual(["Leaf"]);
+  });
+
+  it("a rendered app root does not cover its grandchildren", () => {
+    // Leaf <- Mid <- Root; a test renders Leaf and Root (like q1-12.chrome rendering <App />).
+    const [m, r] = chain(["Leaf", "Mid", "Root"], ["Leaf", "Root"]);
+    const roots = new Set(["Root"]);
+    expect(findMountGaps(m, r, 3, roots).map((g) => g.module)).toEqual(["Leaf"]);
+    // The same graph with Root as an ordinary module: the render covers Leaf, so the rule above is what makes the gap.
+    expect(findMountGaps(m, r, 3, new Set()).map((g) => g.module)).not.toContain("Leaf");
+  });
+
+  it("the app root rendered by a test, under an untested main.tsx, is no gap", () => {
+    const [m, r] = chain(["Root", "main"], ["Root"]);
+    expect(findMountGaps(m, r, 3, new Set(["Root"])).map((g) => g.module)).toEqual([]);
+    expect(findMountGaps(m, r, 3, new Set()).map((g) => g.module)).toEqual(["Root"]);
   });
 
   // One real-tree scan (~7 s alone, far longer beside other files) shared by the two cases below.

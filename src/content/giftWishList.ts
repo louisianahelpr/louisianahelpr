@@ -50,7 +50,7 @@ export const WISH = {
   sharedUnnamed: "A wish list for you",
   sharedMissingTitle: "List not found",
   sharedIntro: "Tap a gift to see it at the store. Prices and stock are on the store's site.",
-  sharedMissing: "This list isn't here anymore, or the link is incomplete.",
+  sharedMissing: "This list isn't here anymore (it may have been deleted or expired), or the link is incomplete. Ask for a new link.",
   retry: "Try again",
   sharedCta: "Make your own wish list",
   sharedEmpty: "This list is empty right now.",
@@ -105,6 +105,8 @@ export const WISH = {
   keepList: "Keep it",
   removedGift: (gift: string) => `Removed ${gift}`,
   savedFor: (names: string) => `Saved for ${names}`,
+  /** FTU-1515 (fix queue 12-03): your own list is saved TO, never "for My Wish List". */
+  savedToMine: (others: string) => (others ? `Saved to My Wish List and for ${others}` : "Saved to My Wish List"),
   openWishList: "Open My Wish List",
   myWishListName: "My Wish List",
   /** The picker's check: on the list (tap to take it off) or not. */
@@ -132,7 +134,7 @@ export const WISH = {
   anyAddedLink: (gift: string) => `Added ${gift}. We'll make our own link for it soon.`,
   anyAddedIdea: (gift: string) => `Added ${gift}. We'll look for a link for it.`,
   anyQueueFailed: "Added. We couldn't send it to look for our link just now.",
-  sharedAnySoon: "Link coming soon",
+  sharedAnySoon: "No shop link yet. Find it at any store.",
   anyBadLink: "Paste a link that starts with https://, or type an idea.",
   anyClosest: "Closest from our guides:",
   anyPick: (gift: string) => `Add ${gift}`,

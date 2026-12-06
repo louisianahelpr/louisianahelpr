@@ -7,7 +7,7 @@ import { isTestRecipient, TEST_RECIPIENT_REASON } from '../_shared/testRecipient
 import { AccountStatusEmail } from '../_shared/email-templates/account-status.tsx'
 import { renderEmail } from '../_shared/email-templates/render.ts'
 import { getAppUrl } from '../_shared/appUrl.ts'
-import { idCheckDoneNext, type IdCheckDoneNext } from '../_shared/idCheckDoneNext.ts'
+import { idCheckDoneNext, idCheckDoneOffer, type IdCheckDoneNext } from '../_shared/idCheckDoneNext.ts'
 import { serve } from "../_shared/buildStamp.ts";
 
 function getGreetingName(fullName?: string | null): string {
@@ -132,6 +132,7 @@ async function renderAccountStatusEmail(
       greetingName: getGreetingName(fullName),
       ctaUrl,
       ctaLabel: next.cta,
+      offer: next.offer === true,
       pixelUrl,
     }),
   )
@@ -211,7 +212,7 @@ serve(async (req) => {
       }
     }
 
-    const { userId, status } = await req.json()
+    const { userId, status, reason, return_path } = await req.json()
 
     if (!userId || status !== 'verified') {
       return new Response(JSON.stringify({ error: 'Invalid request' }), {
@@ -236,7 +237,8 @@ serve(async (req) => {
     // F166/F202 (owner's message review 11-09): the app's words, "ID check".
     // FTU-0747: no "welcome" to a member who signed up weeks ago and verified at their first offer or hire.
     const subject = 'Your ID check is done'
-    const next = await idCheckDoneNext(supabaseAdmin, userId)
+    // FTU-1436 (c): stripe-idv-webhook passes the offer's page when the check was started from a refused offer.
+    const next = idCheckDoneOffer({ reason, return_path }) ?? await idCheckDoneNext(supabaseAdmin, userId)
     const { html, text } = await renderAccountStatusEmail(
       'verified',
       profile.full_name || '',

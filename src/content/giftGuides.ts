@@ -405,10 +405,20 @@ const giftGuidesEnglish = {
   /** A deal's end date, "2026-11-22" -> "Ends Nov 22". */
   dealEnds: (ymd: string) => `Ends ${new Date(`${ymd}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}`,
   newTab: "opens in a new tab",
+  /** FTU-0917: under the link the share menu shows when the phone will not copy it. */
+  pressToCopy: "Press and hold to copy",
   /** A pick photo's alt (Google search setup 11-23, image search). The photo is aria-hidden: the link already reads the name. */
   photoAlt: (name: string) => `${name} gift idea`,
   // Amazon Buy Now on a card (owner 11-21): the cart icon's spoken label.
   addToAmazonCart: (name: string) => `Add ${name} to your Amazon cart (opens in a new tab)`,
+  /** FTU-1519: the cart icon's hover title, so it never reads as our own cart. */
+  amazonCartTitle: "Add to your Amazon cart",
+  /** FTU-1519: shown once, the first time the Amazon cart icon is tapped. */
+  amazonCartHint: "Opens your Amazon cart in a new tab.",
+  /** V-515: under a monster-truck gift on the Monster Jam guide that is not the Monster Jam brand. */
+  notMonsterJam: "Not Monster Jam brand",
+  /** FTU-1520: a "shop similar" panel that did not load. */
+  dupeFailed: "Couldn't load. Tap to try again.",
   onStore: (store: string) => `On ${store}`,
   /** A ShopMy collection link opens a page of many products, not this one (design audit r2 #3/#9): the row says so. */
   collectionOnShopMy: "Collection on ShopMy",
@@ -440,8 +450,10 @@ const giftGuidesEnglish = {
   },
   giveaways: {
     title: "25 Days of Louisiana Giveaways",
-    body: "A new Louisiana giveaway every day, December 1 to 25. Follow us on Facebook so you don't miss one.",
-    cta: "Follow on Facebook",
+    // FTU-0907 (audit 12-3): free to enter, where to enter, and the one Facebook line (sponsorPage.ts entrant words).
+    body: "Free to enter: a new Louisiana giveaway every day, December 1 to 25. How to enter is on our Facebook post.",
+    cta: "How to enter on Facebook",
+    notFacebook: "This giveaway isn't sponsored or run by Facebook.",
     /** Audit 11-30 #107: the card says when it starts, then which day it is (GiftGuideLanding giveawayDayLine). */
     startsTomorrow: "Starts tomorrow, Dec 1",
     startsOn: "Starts Dec 1",
@@ -522,7 +534,7 @@ const giftGuidesEnglish = {
   priceSection: {
     /** Owner 2026-11-23 (pop-up "Under 10"): the first section of Her, Him and Kids. */
     "stocking-stuffers": "Stocking stuffers under $10",
-    "under-25": "Under $25",
+    "under-25": "$10–$25",
     "25-to-50": "$25–$50",
     "50-to-75": "$50–$75",
     "75-to-100": "$75–$100",
@@ -718,6 +730,10 @@ const giftGuidesEnglish = {
   /** FTU-1500: on My Wish List, when gifts are saved for other people too. */
   alsoSaved: (names: string) => `You also saved gifts for ${names}.`,
   alsoSavedLink: "See all my lists",
+  /** V-490: the heading over the Kids page's themed guide covers (their printed names are too small to read on a phone). */
+  themeRowHead: "Shop by favorite character",
+  /** V-493 (audit 12-3): the themed guides' button back up a long page. */
+  backToTop: "Back to top",
 };
 
 /** The words in English: the type the Spanish twin (giftGuidesEs.ts) mirrors. */

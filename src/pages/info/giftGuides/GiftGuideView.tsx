@@ -37,14 +37,20 @@ import { PrintablesLink } from "./printables/PrintablesLink";
 import { GuidesMenuHint } from "./GiftGuideMenuHint";
 import { SHOP_SMALL_GUIDE } from "@/content/giftGuideSmallBiz.mjs";
 import { deadlineChip, louisianaToday } from "@/content/giftGuideExtras1120";
+import { LazyGuideBackToTop } from "./LazyGuideBackToTop";
 import { LazyGuideQa, QA_CATALOG_GUIDES } from "./LazyGuideQa";
 import { DupeLink } from "./DupeLink";
 import { guideItemCountLabel } from "./guideItemCount";
 import { isThemeGuide } from "@/content/giftGuideLive.mjs";
 import { isOur25DaysPage } from "@/lib/our25DaysPage.mjs";
 import { PickLink } from "./PickLink";
+import { amazonCartTapped } from "./amazonCartHint";
+import { sectionsOf, sectionNav } from "./guideSections";
 import { settleScroll } from "./settleScroll";
+import { notMonsterJam } from "./notMonsterJam";
 import { StoreDeals } from "./GiftGuideStoreDeals";
+
+export { sectionNav };
 
 /**
  * One guide's body, /gift-guides/<slug> (owner's final design 2026-11-18; the back link and the gingham band sit
@@ -181,6 +187,7 @@ export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: Ca
           {needsWhat && <small className="gg-nm-needs" data-gift-needs="">{G.needsLine(needsWhat)}</small>}
           {plays && <small className="gg-nm-needs" data-gift-plays="">{plays}</small>}
           {!toOurPage && <span className="sr-only">{isShopMyCollection(pick.href) ? ` (${G.collectionOnShopMy})` : storeLabel(pick) ? ` (${G.onStore(storeLabel(pick))})` : ""}</span>}
+          {notMonsterJam(guide, pick.name) && <small className="gg-nm-meta gg-nm-note" data-gift-not-brand="">{G.notMonsterJam}</small>}
           {giftType ? <small className="gg-nm-meta"><span className="gg-price" data-gift-type="">{giftType}</span></small> : <small className="gg-nm-meta"><PickPrice pick={pick} /></small>}
           {(badges || code || ship || back) && (
             <span className="gg-badges">
@@ -202,7 +209,7 @@ export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: Ca
           with no cart has it in the cart's place. Its tap opens the dupe panel; the dupe is never a card of its own. */}
       {similar && pick.dupes?.length ? <DupeLink dupes={pick.dupes} of={pick.name} solo={!cart} /> : null}
       {cart && (
-        <GiftOut href={cart} className="gg-cart">
+        <GiftOut href={cart} className="gg-cart" title={G.amazonCartTitle} onOpen={amazonCartTapped}>
           <ShoppingCart aria-hidden="true" />
           <span className="sr-only" data-gift-cart="">{G.addToAmazonCart(pick.name)}</span>
         </GiftOut>
@@ -212,32 +219,6 @@ export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: Ca
 }
 
 /** A guide's items: the numbered list, or (holding nothing) related guides, then its full-guide links. */
-/**
- * A list split at each change of its picks' section (store-amazon's "Louisiana Helpr Picks", "By person"...; design
- * audit 11-18 #3). A list with no sections is one untitled run; a pick with none joins the run before it.
- */
-const sectionsOf = (picks: CatalogPick[]) => {
-  const runs: { title?: string; id?: string; picks: { start: number; rows: CatalogPick[] } }[] = [];
-  picks.forEach((p, i) => {
-    const last = runs[runs.length - 1];
-    if (last && (!p.section || p.section === last.title)) last.picks.rows.push(p);
-    else runs.push({ title: p.section, id: p.sectionId, picks: { start: i + 1, rows: [p] } });
-  });
-  return runs;
-};
-
-/** A merged guide's sections (1120), in order: [id, title, the pick count up to and including it]. */
-export const sectionNav = (picks: CatalogPick[]) => {
-  const out: { id: string; title: string; end: number }[] = [];
-  picks.forEach((p, i) => {
-    if (!p.sectionId || !p.section) return;
-    const last = out[out.length - 1];
-    if (last && last.id === p.sectionId) last.end = i + 1;
-    else out.push({ id: p.sectionId, title: p.section, end: i + 1 });
-  });
-  return out;
-};
-
 /**
  * The price sections of the owner-list guides (owner 2026-11-21: "they all need to be sorted in sections by price"):
  * Stocking stuffers under $10 (always first, owner 11-23), Under $25, $25-$50, $50-$75, $75-$100, $100 and up (owner 11-21: "sections that go by price 25 50 75 100+"), by the price the row SHOWS (rounded to the dollar, as "~$25" reads), and
@@ -509,7 +490,7 @@ export function GiftGuideView({ guide, order = "top", hideCount = false, filter 
     );
   };
   return (
-    <article aria-labelledby="gift-guide-title" data-gift-guide={guide.slug}>
+    <article aria-labelledby="gift-guide-title" data-gift-guide={guide.slug} data-gift-theme={isThemeGuide(guide.slug) ? "" : undefined}>
       {/* Owner 2026-11-22, 11:40 PM: Her, Him and Kids open with the phone's one-line menu tip (Facebook lands on Her). */}
       {/* Kids shows the tip above its theme covers instead (GiftGuides.tsx, owner 11-24 8:23 PM). */}
       {/* V-505: every guide page opens with it on a phone, not only Her and Him (toddlers, grilling and the theme guides
@@ -546,6 +527,8 @@ export function GiftGuideView({ guide, order = "top", hideCount = false, filter 
         <LazyGuideQa key={`qa ${guide.slug}`} kind="catalog" page={guide.slug} picks={guide.picks} />
       )}
       {guide.slug !== GIFT_WRAP_GUIDE && <GiftGuideHelpr />}
+      {/* V-493 (audit 12-3): a themed guide is a long scroll; Back to top shows after about two screens (lazy). */}
+      {isThemeGuide(guide.slug) && <LazyGuideBackToTop />}
     </article>
   );
 }

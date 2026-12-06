@@ -91,7 +91,8 @@ describe("11. the date-change ask is a button left of Message", () => {
     expect(document.querySelector("[data-job-step-primary]")?.textContent ?? "").toMatch(/^Message /);
     fireEvent.click(screen.getByRole("button", { name: /Ask for a new date or time/ }));
     // Board 66: the ask opens the one Change sheet (new time by request, or cancel).
-    expect(await screen.findByText("Change this job")).toBeInTheDocument();
+    // FTU-0394: the sheet's title says what the chip said.
+    expect(await screen.findByRole("heading", { name: "Ask for a new date or time" })).toBeInTheDocument();
   });
 
   it("not on a crew or recurring job (the request covers one-time jobs only)", async () => {

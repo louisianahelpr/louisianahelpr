@@ -116,7 +116,7 @@ const TRY_AGAIN = "We couldn't open the payment page just now. Please try again.
  * (declutter_save_card, 20261108202546). Guard: src/test/declutterNoticesEmail.test.ts.
  */
 const CARD_SAVE_CONSENT =
-  "We'll save this card for your next Declutter buy. It's charged only when you press Pay, or automatically where you turned on automatic charges.";
+  "We'll save this card so your next Declutter buy is quicker. It's only charged when you tap Pay, or for automatic tips or repeating jobs if you turn those on.";
 
 type OrderRow = {
   order_id: string;
@@ -572,6 +572,22 @@ async function pay(body: Record<string, unknown>, user: { id: string; email?: st
     }
   }
   const order = row!;
+  if (!giftCardId && !order.checkout_session_id) {
+    // DEC-125 (deep audit 12-03): a gift set aside by an earlier Pay whose page never got made (Stripe threw after the
+    // redeem) is still on this order. A Pay without the gift charges the full amount, so the gift goes back first;
+    // otherwise declutter_mark_order_paid sees amount + gift_cents != total and refunds the charge (amount_mismatch).
+    const held = await orderGift(admin, order.order_id);
+    if (held === null) return json({ error: TRY_AGAIN }, 503);
+    if (held.cents > 0) {
+      const { data: released, error: releaseErr } = await admin.rpc("declutter_release_order_gift", {
+        p_order_id: order.order_id, p_buyer: user.id,
+      });
+      if (releaseErr || released !== true) {
+        console.error(`[declutter-checkout] order ${order.order_id} gift release failed: ${releaseErr?.message ?? "not released"}`);
+        return json({ error: TRY_AGAIN }, 503);
+      }
+    }
+  }
   if (expectedRate !== null && Number(order.delivery_cents ?? 0) !== expectedRate) {
     // The order is left open with no page (its hold lapses; the next checkout replaces it).
     return json({ error: "delivery_rate_changed", delivery_cents: Number(order.delivery_cents ?? 0) }, 409);

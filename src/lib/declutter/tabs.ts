@@ -83,9 +83,11 @@ function openPickupOrders(cart: readonly CartLine[], side: "buyer" | "seller", h
  */
 export function openCheckouts(cart: readonly CartLine[], now = Date.now()): Map<string, CartLine[]> {
   const checkouts = new Map<string, CartLine[]>();
-  for (const l of cart) {
-    if (l.my_side !== "buyer" || l.status !== "in_cart" || !(new Date(l.checkout_by).getTime() > now)) continue;
-    const k = l.seller_id ?? l.line_id;
+  const waiting = cart.filter((l) => l.my_side === "buyer" && l.status === "in_cart" && new Date(l.checkout_by).getTime() > now);
+  // DEC-130: keyed the way the cart draws its cards, so a seller with a trade and a priced line is 2 here as on screen.
+  const tradeSellers = new Set(waiting.filter((l) => l.source === "swap").map((l) => l.seller_id));
+  for (const l of waiting) {
+    const k = !l.seller_id ? l.line_id : tradeSellers.has(l.seller_id) ? `${l.seller_id}:${l.price_cents === 0 ? "trade" : "paid"}` : l.seller_id;
     checkouts.set(k, [...(checkouts.get(k) ?? []), l]);
   }
   return checkouts;

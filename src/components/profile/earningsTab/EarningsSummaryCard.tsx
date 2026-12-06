@@ -48,6 +48,9 @@ interface EarningsSummaryCardProps {
   jobCount: number;
   /** A3-56: Declutter sales whose payout was sent inside the range (counted in earnedDollars too). */
   saleCount?: number;
+  /** DEC-293: the member has Declutter sale payouts (sent or not). With no jobs and no tips in the range, the card
+   *  drops "· 0 jobs" and the empty tips column, so a seller does not read "$0.00 · 0 jobs" and "$0.00 in tips". */
+  hasSales?: boolean;
   /** Tips inside the selected range: the whole tip, which is what the Helpr receives (ME-006). */
   tipsDollars: number;
   tipCount: number;
@@ -62,6 +65,7 @@ export function EarningsSummaryCard({
   earnedDollars,
   jobCount,
   saleCount = 0,
+  hasSales = false,
   tipsDollars,
   tipCount,
   inProgressCount,
@@ -70,6 +74,7 @@ export function EarningsSummaryCard({
   // Audit 11-30 High #8: the range caption and counts in the member's language (earnedRangeLabel's English, en.ts).
   const rangeLabel = t(range === "lifetime" ? "mny.e.lifetime" : range === "week" ? "mny.e.week" : range === "month" ? "mny.e.month" : "mny.e.year");
   const jobs = (n: number) => (n === 1 ? t("mny.jobsOne") : t("mny.jobsN", { n }));
+  const sellerOnly = hasSales && jobCount === 0 && tipCount === 0;
   return (
     <div className="rounded-2xl liquid-glass p-card">
       {/* Design audit r3 #29: the Earned | Spent tab right above already says "Earned", so the card's own icon +
@@ -94,7 +99,7 @@ export function EarningsSummaryCard({
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-4">
+        <div className={sellerOnly ? "grid grid-cols-1 gap-4" : "grid grid-cols-2 gap-4"} data-earned-seller-only={sellerOnly ? "" : undefined}>
           <div>
             <div className="flex items-center gap-1.5 mb-1">
               {/* Sighted readers get the label from the caption under the
@@ -118,10 +123,10 @@ export function EarningsSummaryCard({
             </p>
             <p className="font-sans mt-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               {/* Area 06b M8 (design audit 11-18): "· 0 sales" told every non-seller about Declutter; the count shows once there is one. */}
-              {rangeLabel} · {jobs(jobCount)}{saleCount > 0 ? <> · {saleCount === 1 ? t("mny.salesOne") : t("mny.salesN", { n: saleCount })}</> : null}
+              {rangeLabel}{sellerOnly ? null : <> · {jobs(jobCount)}</>}{saleCount > 0 ? <> · {saleCount === 1 ? t("mny.salesOne") : t("mny.salesN", { n: saleCount })}</> : null}
             </p>
           </div>
-          <div className="border-l border-border/40 pl-4">
+          {!sellerOnly && <div className="border-l border-border/40 pl-4">
             {/* Design audit r3 #30: no lone gift icon here (the left column has none, so the two amounts sat at
                 different heights). Same empty eyebrow row as the left column. */}
             <div className="flex items-center gap-1.5 mb-1">
@@ -136,7 +141,7 @@ export function EarningsSummaryCard({
             <p className="font-sans mt-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               {tipCount === 1 ? t("mny.inTipsOne") : t("mny.inTipsN", { n: tipCount })}
             </p>
-          </div>
+          </div>}
         </div>
       )}
 

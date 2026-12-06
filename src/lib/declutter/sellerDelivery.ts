@@ -14,7 +14,7 @@ import { isNativePlatform } from "@/lib/nativeInit";
 import { rpcErrorMessage } from "./sellerDeliveryErrors";
 import { currentPosition } from "./position";
 import { discardRefusedHandoverPhoto } from "./handover";
-import { getLang } from "@/lib/i18n/language";
+import { getLang, t } from "@/lib/i18n/language";
 
 /** The numbers the owner confirmed on 2026-10-22 (see the SQL function of the same name). */
 export const SELLER_DELIVERY_RULES = {
@@ -168,6 +168,14 @@ const dollars = (cents: number) => `$${cents % 100 === 0 ? String(cents / 100) :
  * or "$10 delivery".
  */
 export function deliveryTermsLabel(rateCents: number, freeOverCents: number | null): string {
+  // DEC-357 (review): a Spanish seller saw these in English on the delivery card. Spanish reads the lp.sd.terms.* keys
+  // (es.ts holds every Spanish line once Spanish is on); English stays here, the same words as enListingParts' keys
+  // (q4-02.test.tsx holds them equal), so a screen that never loaded that pack (buyer checkout) still reads them.
+  if (getLang() === "es") {
+    if (rateCents <= 0) return t("lp.sd.terms.free");
+    if (freeOverCents !== null) return t("lp.sd.terms.freeOver", { over: dollars(freeOverCents), rate: dollars(rateCents) });
+    return t("lp.sd.terms.rate", { rate: dollars(rateCents) });
+  }
   if (rateCents <= 0) return "Free delivery";
   if (freeOverCents !== null) return `Free delivery on ${dollars(freeOverCents)}+, otherwise ${dollars(rateCents)}`;
   return `${dollars(rateCents)} delivery`;

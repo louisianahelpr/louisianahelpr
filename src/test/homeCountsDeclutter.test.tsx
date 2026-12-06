@@ -15,7 +15,7 @@
  * @mutate src/lib/declutter/declutterTodos.ts |         meta: w("dt.freeAsked", `Free · ${f.asked} asked`, { n: f.asked }), |         meta: "Free",
  * @mutate src/lib/declutter/declutterTodos.ts |     if (f.asked < 1) continue; |     continue;
  * @mutate src/lib/declutter/declutterTodos.ts |     if (o.status !== "open" \|\| o.awaiting !== o.my_side) continue; |     if (o.status !== "open") continue;
- * @mutate src/lib/declutter/tabs.ts |     if (l.my_side !== "buyer" \|\| l.status !== "in_cart" \|\| !(new Date(l.checkout_by).getTime() > now)) continue; |     if (l.my_side !== "buyer" \|\| l.status !== "in_cart") continue;
+ * @mutate src/lib/declutter/tabs.ts | (l) => l.my_side === "buyer" && l.status === "in_cart" && new Date(l.checkout_by).getTime() > now); | (l) => l.my_side === "buyer" && l.status === "in_cart");
  * @mutate src/components/NeedsYouBridge.tsx |   const declutter = todos.filter((t) => t.section === "declutter").length; |   const declutter = 0;
  * @mutate src/components/DesktopSidebarNav.tsx |     if (key === "todoDeclutter") return todo.declutter; |     if (key === "todoDeclutter") return 0;
  */

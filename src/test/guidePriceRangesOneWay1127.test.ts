@@ -33,6 +33,11 @@ describe("#145: every guide price range is written one way", () => {
   });
   it("the section bands and the quiz budgets use the same words", () => {
     const bands = Object.values(giftGuides.priceSection).filter((l) => !OWNER_NAMED.has(l));
-    expect(QUIZ_BUDGETS.map((b) => b.label)).toEqual(bands);
+    // V-488 (fix queue 12-03 Q5-130): on the guides the band after "Stocking stuffers under $10" reads "$10–$25".
+    // The quiz has no stocking-stuffer budget, so its first budget still holds everything under $25 (min 0, pinned in
+    // giftGuideFinder1122) and says "Under $25". Every other budget is word for word the guide band.
+    expect(bands[0]).toBe("$10–$25");
+    expect(QUIZ_BUDGETS.map((b) => b.label)).toEqual(["Under $25", ...bands.slice(1)]);
+    expect(QUIZ_BUDGETS[0].min).toBe(0);
   });
 });

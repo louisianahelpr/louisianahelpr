@@ -134,7 +134,7 @@ describe("every error surface reports with a screen tag", () => {
   it("ErrorBoundary", () => {
     silence();
     render(<ErrorBoundary><Boom /></ErrorBoundary>);
-    expect(screen.getByText(/Something went sideways/)).toBeTruthy();
+    expect(screen.getByText(/Something went wrong\./)).toBeTruthy();
     const tags = reportedTags();
     expect(tags.source).toBe("ErrorBoundary");
     expect(tags.kind).toBe(USER_ERROR_SCREEN);
@@ -305,14 +305,14 @@ describe("error-surface inventory", () => {
 // ── Q39: every error screen in src reaches the ops alert ledger ───────────
 //
 // INVENTORY FROM SOURCE: every .tsx file that renders error-screen copy
-// ("couldn't load", "We couldn’t load this page", "Something went sideways",
+// ("couldn't load", "We couldn’t load this page", "Something went sideways", the crash title "Something went wrong.",
 // "We couldn't verify your access") outside comments / toasts / console /
 // report() lines. Each must report with kind "user-error-screen" — by
 // rendering <ErrorState> (which does), by rendering <ReportErrorScreen>, or by
 // its own report(..., { kind: USER_ERROR_SCREEN }). The only other way out is
 // EXCUSED_INLINE, for one-line rows that are not a screen, and that list is
 // two-way (an excused file that stops matching is stale).
-const ERROR_COPY = /(?:We\s+)?[Cc]ouldn(?:'|&apos;|\u2019)t load\b|We couldn’t load this page|This page hit a problem|Something went sideways|We couldn't verify your access|We couldn[’']t open this page/;
+const ERROR_COPY = /(?:We\s+)?[Cc]ouldn(?:'|&apos;|\u2019)t load\b|We couldn’t load this page|This page hit a problem|Something went sideways|"Something went wrong\."|We couldn't verify your access|We couldn[’']t open this page/;
 
 function errorCopyLines(src: string): number[] {
   const hits: number[] = [];
@@ -354,6 +354,7 @@ const EXCUSED_INLINE: Record<string, string> = {
   "components/landing/FreshDeclutterStrip.tsx": "one line under the landing's jobs list when the Fresh on Declutter read fails (B115, owner 11-04); the landing loaded and the line keeps its See everything link to /declutter; not a screen",
   "components/MessageAttachment.tsx": "one label inside a chat bubble where a photo attachment did not load (the thread itself loaded); it was Title Case \"Load\" and so escaped this scan until the sentence-case sweep (2026-10-21)",
   "components/dashboard/applyConfirmDialog/ApplyBody.tsx": "one line at the top of the apply sheet when the job's details did not come with it (FTU-0377 / Q5-133, 12-03): the sheet, its message field and Apply all stay and the apply still goes through; not a screen",
+  "components/profile/AvailabilityTab.tsx": "one line with a Try again link above the day cards when the two switches' read fails (V-343 / Q5-112, 12-03; AvailabilityTab.loadStatus reports it); the tab, its header and the day cards stay; not a screen",
   "components/profile/ProfileSectionError.tsx": "a one-line row inside a Profile sub-section; the profile itself loaded",
   "components/profile/profileEditForm/PhotoNameSection.tsx": "a field hint under the avatar picker",
   "pages/home/QuickApplyHandler.tsx": "a toast (failWith), not a rendered screen",

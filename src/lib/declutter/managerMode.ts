@@ -12,7 +12,18 @@ import { supabase } from "@/integrations/supabase/client";
 import { useFeature } from "@/hooks/useFeature";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { unwrap } from "@/lib/supabaseResult";
-import { rpcData } from "./api";
+
+/**
+ * Q178 (land #5157): api.ts's rpcData, loaded only when an RPC refuses. You › Money reaches this module for the sale
+ * shares (useSalesBeforeHandover, salesComing), and a static import of api.ts (98 KB raw) put the whole Declutter api
+ * on /profile, /profile?tab=earnings and both Declutter tabs' first screen (the leaves chunk, 3.7 -> 26.9 KB gz).
+ * Same answer and the same throw as api.ts's (myReads.fetchMyCart does the same).
+ */
+async function rpcData<T>(result: { data: T; error: { message: string } | null; status?: number }, words: (e: unknown) => string | null): Promise<T> {
+  if (!result.error) return result.data;
+  const api = await import("./api");
+  return api.rpcData(result, words);
+}
 
 export type ManagerPart = "list" | "prices" | "offers" | "messages" | "pickups";
 export type ShareType = "percent" | "flat";
@@ -70,7 +81,7 @@ export function shareWords(g: Pick<ManagerGrant, "share_type" | "share_pct" | "s
 }
 
 async function fetchMyManagerGrants(): Promise<ManagerGrant[]> {
-  const rows = rpcData(await supabase.rpc("declutter_my_manager_grants"),
+  const rows = await rpcData(await supabase.rpc("declutter_my_manager_grants"),
     (e) => rpcErrorMessage("declutter_my_manager_grants", e));
   return (rows ?? []) as ManagerGrant[];
 }
@@ -87,7 +98,7 @@ export function useMyManagerGrants() {
 
 /** The seller's private offer. `shareValue` is a whole percent, or cents for a flat share. */
 export async function offerToManage(managerId: string, shareType: ShareType, shareValue: number, parts: ManagerParts): Promise<string> {
-  return rpcData(await supabase.rpc("declutter_manager_offer", {
+  return await rpcData(await supabase.rpc("declutter_manager_offer", {
     p_manager: managerId, p_share_type: shareType, p_share_value: shareValue,
     p_can_list: parts.list, p_can_prices: parts.prices, p_can_offers: parts.offers,
     p_can_messages: parts.messages, p_can_pickups: parts.pickups,
@@ -95,13 +106,13 @@ export async function offerToManage(managerId: string, shareType: ShareType, sha
 }
 
 export async function answerManageOffer(grantId: string, accept: boolean): Promise<"active" | "declined"> {
-  return rpcData(await supabase.rpc("declutter_manager_respond", { p_grant_id: grantId, p_accept: accept }),
+  return await rpcData(await supabase.rpc("declutter_manager_respond", { p_grant_id: grantId, p_accept: accept }),
     (e) => rpcErrorMessage("declutter_manager_respond", e)) as "active" | "declined";
 }
 
 /** The seller OKs a draft her manager sent: she attests here and it posts as hers (owner 11-01). */
 export async function approveManagerDraft(itemId: string, attest: { personalUse: boolean; notBusiness: boolean; notFrequent: boolean; keepsItem: boolean }): Promise<unknown> {
-  return rpcData(await supabase.rpc("declutter_manager_approve", {
+  return await rpcData(await supabase.rpc("declutter_manager_approve", {
     p_item_id: itemId, p_bought_for_personal_use: attest.personalUse, p_not_in_the_business: attest.notBusiness,
     p_not_a_frequent_seller: attest.notFrequent, p_keeps_item_until_handover: attest.keepsItem,
   }), (e) => rpcErrorMessage("declutter_manager_approve", e));
@@ -131,17 +142,17 @@ export async function fetchWaitingDrafts(sellerId: string): Promise<WaitingDraft
 
 /** The seller sends a draft back to her manager with a note. */
 export async function sendManagerDraftBack(itemId: string, note: string): Promise<string> {
-  return rpcData(await supabase.rpc("declutter_manager_send_back", { p_item_id: itemId, p_note: note }),
+  return await rpcData(await supabase.rpc("declutter_manager_send_back", { p_item_id: itemId, p_note: note }),
     (e) => rpcErrorMessage("declutter_manager_send_back", e)) as string;
 }
 
 export async function endManaging(grantId: string): Promise<string> {
-  return rpcData(await supabase.rpc("declutter_manager_end", { p_grant_id: grantId }),
+  return await rpcData(await supabase.rpc("declutter_manager_end", { p_grant_id: grantId }),
     (e) => rpcErrorMessage("declutter_manager_end", e)) as string;
 }
 
 export async function setManagerParts(grantId: string, parts: ManagerParts): Promise<void> {
-  rpcData(await supabase.rpc("declutter_manager_set_permissions", {
+  await rpcData(await supabase.rpc("declutter_manager_set_permissions", {
     p_grant_id: grantId, p_can_list: parts.list, p_can_prices: parts.prices, p_can_offers: parts.offers,
     p_can_messages: parts.messages, p_can_pickups: parts.pickups,
   }), (e) => rpcErrorMessage("declutter_manager_set_permissions", e));
@@ -158,7 +169,7 @@ type ManageAction =
 
 /** One action for the seller. Returns the seller RPC's own result. */
 export async function manageForSeller(sellerId: string, action: ManageAction, args: Record<string, unknown>): Promise<unknown> {
-  const out = rpcData(await supabase.rpc("declutter_manage", { p_seller: sellerId, p_action: action, p_args: args as Json }),
+  const out = await rpcData(await supabase.rpc("declutter_manage", { p_seller: sellerId, p_action: action, p_args: args as Json }),
     (e) => rpcErrorMessage("declutter_manage", e)) as { result?: unknown } | null;
   return out?.result ?? null;
 }
@@ -200,7 +211,7 @@ export interface ManagedOverview {
 }
 
 export async function fetchManagedOverview(sellerId: string): Promise<ManagedOverview> {
-  return rpcData(await supabase.rpc("declutter_managed_overview", { p_seller: sellerId }),
+  return await rpcData(await supabase.rpc("declutter_managed_overview", { p_seller: sellerId }),
     (e) => rpcErrorMessage("declutter_managed_overview", e)) as unknown as ManagedOverview;
 }
 
@@ -215,7 +226,7 @@ export interface MemberHit {
 export async function searchMembers(query: string): Promise<MemberHit[]> {
   const q = query.trim();
   if (q.length < 2) return [];
-  const rows = rpcData(await supabase.rpc("search_profiles_by_name", { query: q }),
+  const rows = await rpcData(await supabase.rpc("search_profiles_by_name", { query: q }),
     (e) => rpcErrorMessage("search_profiles_by_name", e));
   return (rows ?? []) as MemberHit[];
 }
@@ -251,7 +262,8 @@ export interface OrderManagerShare {
 }
 
 /** Every sale share the caller is a party to: the terms locked at paid, plus the manager payout once it exists. */
-async function fetchOrderManagerShares(): Promise<OrderManagerShare[]> {
+/** The caller's sale shares (useOrderManagerShares; Home's lazy sales read, homeMoney.fetchSalesToSend). */
+export async function fetchOrderManagerShares(): Promise<OrderManagerShare[]> {
   const shares = unwrap(await supabase.from("declutter_order_manager_shares")
     .select("order_id, seller_id, manager_id, share_type, share_pct, share_cents"));
   const pays = unwrap(await supabase.from("declutter_manager_payouts").select("order_id, amount_cents, status"));

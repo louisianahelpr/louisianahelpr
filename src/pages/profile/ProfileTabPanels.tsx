@@ -2,7 +2,8 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { MoneyHelp } from "@/components/money/MoneyHelp";
 import { useFeature } from "@/hooks/useFeature";
 import type { User } from "@supabase/supabase-js";
-import { useQueryClient, type UseQueryResult } from "@tanstack/react-query";
+import { useQueryClient, type QueryClient, type UseQueryResult } from "@tanstack/react-query";
+import { loadModule, untilReload } from "@/lib/loadModule";
 import { ProfileTabFallback } from "@/components/profile/ProfileTabFallback";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import { ProfileSectionError } from "@/components/profile/ProfileSectionError";
@@ -21,7 +22,18 @@ type ProfileTip = { amount: number; job_id: string; created_at: string };
 // Every other tab panel and the rarely-opened dialogs are code-split so the
 // Profile route chunk stays small — each is fetched the first time it shows.
 import { EarningsPageSkeleton } from "@/components/profile/earningsTab/EarningsPageSkeleton";
-import { prefetchEarningsReads } from "@/components/profile/earningsTab/useEarningsData";
+// Money's reads module loads on its own (land #5157, Q178): imported statically, useEarningsData put everything its
+// hook imports on /profile's first load, which DEC-293 grew by the Selling tab's cart read, the manager shares, the
+// card-fee debts and their sums (useSalesBeforeHandover; CI 47670977929 read /profile at 359 KB gz against a 357 cap),
+// though /profile never draws Money. The reads still start beside EarningsTab's chunk, which imports this module too.
+const earningsReads = () => loadModule(() => import("@/components/profile/earningsTab/useEarningsData"));
+function prefetchEarningsReads(qc: QueryClient, helperId: string): void {
+  void earningsReads()
+    .then((m) => (m ? m.prefetchEarningsReads(qc, helperId) : untilReload()))
+    .catch(() => {
+      /* a head start only: EarningsTab's hook makes the same reads (same keys) when it mounts */
+    });
+}
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { MembershipPlansGate } from "@/components/profile/subscriptionTab/MembershipPlansGate";

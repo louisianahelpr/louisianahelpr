@@ -30,16 +30,18 @@ const ForSaleNearYou = lazy(() => import("./ForSaleNearYou"));
  * reads and rows as the new-member block above (useJobsNearYou + JobsNearYouList, ForSaleNearYou), in this chunk,
  * asked only after the page has settled (HomeDashboard). An empty strip is not drawn.
  */
-export function NearYouBlock({ userId, sell }: { userId: string | undefined; sell: boolean }) {
+export function NearYouBlock({ userId, sell, appliedJobIds = [] }: { userId: string | undefined; sell: boolean; appliedJobIds?: readonly string[] }) {
   const navigate = useNavigate();
   const { t } = useLanguage();
   const near = useJobsNearYou();
+  // FTU-0086 (fix queue 12-03): a job I already applied to is not offered again as new (the chip count's rule).
+  const jobs = (near.data ?? []).filter((j) => !appliedJobIds.includes(j.id));
   return (
     <div data-testid="home-near-you" className="flex flex-col gap-section">
       <JobsNearYouList
-        jobs={near.data ?? []}
+        jobs={jobs}
         seeAll={
-          <InlineTextButton onClick={() => navigate("/jobs")} className="tap-44 text-ds-13 font-semibold text-primary">
+          <InlineTextButton data-fab-clear="" onClick={() => navigate("/jobs")} className="tap-44 text-ds-13 font-semibold text-primary">
             {t("home.ns.seeAll")}
           </InlineTextButton>
         }
@@ -59,7 +61,7 @@ export function NewMemberHome({ userId, sell, guide }: { userId: string | undefi
       <JobsNearYouList
         jobs={near.data ?? []}
         seeAll={
-          <InlineTextButton onClick={() => navigate("/jobs")} className="tap-44 text-ds-13 font-semibold text-primary">
+          <InlineTextButton data-fab-clear="" onClick={() => navigate("/jobs")} className="tap-44 text-ds-13 font-semibold text-primary">
             {t("home.ns.seeAll")}
           </InlineTextButton>
         }

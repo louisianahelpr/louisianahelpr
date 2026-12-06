@@ -31,6 +31,8 @@ export interface AccountStatusEmailProps {
   ctaUrl: string
   /** FTU-0747: the button's words for that destination ("Open my posts" / "Open my jobs"); the default otherwise. */
   ctaLabel?: string
+  /** FTU-1436: the check was started from a refused offer, so the body says to go back and send it. */
+  offer?: boolean
   /** Open-rate beacon URL. Rendered outside the card so it cannot take layout space. */
   pixelUrl: string
 }
@@ -58,6 +60,7 @@ export const AccountStatusEmail = ({
   greetingName,
   ctaUrl,
   ctaLabel,
+  offer,
   pixelUrl,
 }: AccountStatusEmailProps) => {
   const copy = COPY[status]
@@ -76,10 +79,16 @@ export const AccountStatusEmail = ({
         Hey {greetingName},
       </Text>
 
-      <Text className="e-text" style={textStyle}>
-        Your ID check is <Accent>done</Accent>, so you&apos;re all set to post jobs, take jobs, and buy and sell on
-        Declutter.
-      </Text>
+      {offer ? (
+        <Text className="e-text" style={textStyle}>
+          Your ID is <Accent>verified</Accent>. Go back and send your offer.
+        </Text>
+      ) : (
+        <Text className="e-text" style={textStyle}>
+          Your ID check is <Accent>done</Accent>, so you&apos;re all set to post jobs, take jobs, and buy and sell on
+          Declutter.
+        </Text>
+      )}
 
       <BrandButton href={ctaUrl} label={ctaLabel ?? copy.cta} widthPx={copy.ctaWidthPx} />
     </BaseLayout>

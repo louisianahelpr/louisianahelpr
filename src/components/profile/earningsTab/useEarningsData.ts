@@ -5,6 +5,7 @@ import { queryKeys } from "@/lib/queryKeys";
 import type { PayoutLedgerRow, StripePayoutData } from "./types";
 import { functionInvokeError, unwrap } from "@/lib/supabaseResult";
 import { fetchMySalePayouts, salePayoutsKey, type SalePayout } from "@/lib/declutter/salePayouts";
+import { useSalesBeforeHandover } from "./useSalesBeforeHandover";
 
 /**
  * One warning per read and failure (B77, 2026-11-01): ProfileTabPanels starts these reads before the tab's chunk
@@ -97,6 +98,8 @@ export function useEarningsData(helperId: string) {
 
   // A3-56: the member's Declutter sale payouts, which Earned counts beside the job payouts.
   const sales = useQuery<SalePayout[]>({ queryKey: salePayoutsKey(helperId), queryFn: () => fetchMySalePayouts(helperId), enabled: !!helperId, staleTime: 60_000 });
+  // DEC-293: and the paid sales not handed over yet (no payout row until the handover), for Money's top tile.
+  const salesBeforeHandover = useSalesBeforeHandover(helperId, sales.data);
 
   const refreshing = isFetching && !stripeLoading;
   const handleRefresh = () => {
@@ -113,5 +116,6 @@ export function useEarningsData(helperId: string) {
   return {
     stripeData, stripeLoading, stripeError, ledgerError, ledgerPending: !!helperId && ledgerPending, payoutLedger, refreshing, handleRefresh,
     salePayouts: sales.data, salesError: sales.isError, refetchSales: () => { void sales.refetch(); },
+    salesBeforeHandover,
   };
 }

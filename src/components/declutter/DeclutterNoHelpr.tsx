@@ -17,6 +17,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { PhotoPickButton } from "@/components/ui/PhotoPickButton";
 import { uploadTaskPhoto } from "@/lib/helprTasks/api";
+import { Link } from "react-router-dom";
+import { useAgeGate } from "@/hooks/useAgeGate";
+import { useFeature } from "@/hooks/useFeature";
+import { fetchSetupHelpr, setupKindsFor } from "@/lib/declutter/setupHelpr";
+import "@/lib/i18n/enDeclBuy";
+import { t } from "@/lib/i18n/language";
 
 const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
@@ -34,22 +40,36 @@ export function NoHelprChoice({ orderId }: { orderId: string }) {
     },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
+  // FTU-0985 (audit 12-03): a buyer who chose Helpr delivery often has no truck. The same rule as AddHelprPanel (its
+  // switch, and "move" among the item's set-up kinds for a home pickup) decides the "No truck?" link; same query key.
+  const addHelpr = useFeature("declutter_add_helpr");
+  const setup = useQuery({ queryKey: ["declutter", "setup-helpr", orderId], queryFn: () => fetchSetupHelpr(orderId), enabled: addHelpr && !!choice.data });
+  const canMove = addHelpr && !!setup.data && setupKindsFor(setup.data.item_details, "pickup_home").includes("move");
+  // Under 18 cannot post a job (Q1586(c)): the "No truck?" link to Post a job is greyed and a tap says why.
+  const { underAge, explain, gatedProps } = useAgeGate();
   const c = choice.data;
   if (!c) return null;
+  // DEC-211 / FTU-0985 / FTU-1164 (audit 12-03): the amount shows on the button, the sheet says why it is less than
+  // what was paid (the card cost, owner 10-31; no fee named or numbered), that there is no strike, and the body says
+  // booking a pickup time ends the choice (declutter_no_helpr_refusal: pickup_booked).
   return (
     <div className="space-y-2 rounded-xl border border-border px-3 py-2" data-no-helpr-choice="">
-      <p className="text-ds-14 font-semibold">No Helpr took your delivery.</p>
+      <p className="text-ds-14 font-semibold">{t("dnh.title")}</p>
       <p className="text-ds-13">
-        The {formatPrice(c.delivery_refunded_cents)} you paid for delivery is coming back to your card. Pick it up at the seller's home
-        by {when(c.pickup_by)}, or cancel the sale.
+        {t("dnh.body", { delivery: formatPrice(c.delivery_refunded_cents), date: when(c.pickup_by) })}
       </p>
+      {canMove && (
+        <Link to={`/post-job?declutterOrder=${encodeURIComponent(orderId)}&help=move`} className="link-standard text-sm font-semibold underline underline-offset-2" data-no-helpr-move=""
+          onClick={(e) => { if (underAge) { e.preventDefault(); explain("post"); } }} {...gatedProps("post")}>
+          {t("dnh.noTruck")}
+        </Link>
+      )}
       <Button type="button" variant="outline" size="sm" className="text-sm font-semibold" disabled={cancel.isPending} onClick={() => setAsking(true)}>
-        Cancel and get a refund
+        {t("dnh.cancelBtn", { refund: formatPrice(c.refund_cents) })}
       </Button>
-      <ConfirmSheet open={asking} title="Cancel this sale?" confirmLabel="Cancel the sale" cancelLabel="Keep it" pending={cancel.isPending}
+      <ConfirmSheet open={asking} title={t("dnh.sheetTitle")} confirmLabel={t("dnh.sheetConfirm")} cancelLabel={t("dnh.sheetKeep")} pending={cancel.isPending}
         onConfirm={() => cancel.mutate()} onClose={() => setAsking(false)} testId="no-helpr-cancel">
-        You get {formatPrice(c.refund_cents)} back.
-        {" "}The item goes back on sale.
+        {t("dnh.sheetBody", { refund: formatPrice(c.refund_cents), delivery: formatPrice(c.delivery_refunded_cents) })}
       </ConfirmSheet>
     </div>
   );

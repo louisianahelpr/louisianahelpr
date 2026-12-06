@@ -98,6 +98,7 @@ import { esDeclPanels } from "@/lib/i18n/esDeclPanels";
 import type { TaskView } from "@/lib/helprTasks/api";
 import { RouteSuggestions } from "@/components/declutter/RouteSuggestions";
 import { enDeclSell } from "@/lib/i18n/enDeclSell";
+import { enListingParts } from "@/lib/i18n/enListingParts";
 import { esDeclSell } from "@/lib/i18n/esDeclSell";
 import { enDeliverId } from "@/lib/i18n/enDeliverId";
 import { esDeliverId } from "@/lib/i18n/esDeliverId";
@@ -256,8 +257,12 @@ describe("Q4-11: Helpr delivery and seller delivers", () => {
     expect(await screen.findByText(/^Hallie picked it up\. You're paid 24 hours after the buyer taps "I got it", unless they ask for a refund\. If the Helpr leaves it and the buyer says nothing, you're paid about 48 hours after the drop-off\.$/)).toBeInTheDocument();
     expect(screen.queryByText(/You're paid when the buyer has it/)).toBeNull();
     const settings = src("src/components/declutter/SellerDeliverySettings.tsx");
-    expect(settings).toContain('"Hand it to me". {sellerPayoutRule("seller_delivery")}');
+    // Q4-02 (DEC-216 / DEC-357) moved the note into the dictionary (lp.sd.note, English and Spanish); its English
+    // still ends with the one rule, word for word.
+    expect(settings).toContain('{t("lp.sd.note")}');
+    expect(enListingParts["lp.sd.note"].endsWith(` "Hand it to me". A booked delivery can't be cancelled, and either of you can move it once. If you don't come, the buyer can say it wasn't delivered, and if you don't answer within 24 hours they get everything back. ${sellerPayoutRule("seller_delivery")}`)).toBe(true);
     expect(settings).not.toContain("You're paid with the item, when the buyer has it.");
+    expect(enListingParts["lp.sd.note"]).not.toContain("You're paid with the item, when the buyer has it.");
   });
 
   it("DEC-212 (review): a Spanish seller reads the picked-up line all in Spanish", async () => {

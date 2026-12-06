@@ -1,6 +1,7 @@
 // CheckoutStep's props, split out of CheckoutStep.tsx for the component size ratchet (land #5149). Types only.
 import type { HelprActivity } from "@/hooks/useHelprActivity";
 import type { PostJobScreen } from "./postJobScreens";
+import type { ReactNode } from "react";
 
 export interface CheckoutStepProps {
   title: string;
@@ -85,6 +86,8 @@ export interface CheckoutStepProps {
   onSubmit: () => void;
   /** A2-C32: Review opened from Get quotes: the glance rows only (no price yet), then "Ask for quotes". */
   quoteAsk?: { sending: boolean; onAsk: () => void };
+  /** FTU-1436 (audit 12-03): one line shown just above the confirm box and the button (the poster's first-offer ID line). */
+  beforeConfirm?: ReactNode;
   /** Preferred helper stub — shown as a "Send to [name] first?" shortcut
    *  when the poster has a trusted repeat helper set on their profile. */
   /** Whether the "send to preferred helper first" checkbox is checked. */

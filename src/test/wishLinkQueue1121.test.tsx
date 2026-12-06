@@ -190,7 +190,7 @@ describe("sharing a gift from any store", () => {
   it("the shared page shows our link as Shop, and Link coming soon (no link) until we make it; both count", async () => {
     const read = vi.fn(async () => ({ name: "Gift lists", items: [], lists: [{ name: "Mom", items: [], any: [{ id: R1, name: "Scarf", href: OURS }, { id: R2, name: "Locket", href: null }] }] }));
     const view = render(<MemoryRouter><GiftGuideSharedList code="cccccccccccc" read={read} /></MemoryRouter>);
-    await waitFor(() => expect(view.container.querySelector("[data-gift-shared-any-soon]")?.textContent).toBe("Link coming soon"));
+    await waitFor(() => expect(view.container.querySelector("[data-gift-shared-any-soon]")?.textContent).toBe("No shop link yet. Find it at any store.")); // FTU-1033 (Q5-130)
     const shops = [...view.container.querySelectorAll<HTMLAnchorElement>("[data-gift-out]")].map((a) => a.href);
     expect(shops).toContain(OURS);
     expect(view.container.querySelector(`[data-gift-shared-any="${R2}"] a`)).toBeNull();

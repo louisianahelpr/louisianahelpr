@@ -69,13 +69,13 @@ const src = (p: string) => blankComments(readFileSync(resolve(__dirname, "..", p
 
 describe("signed in, the Holiday gift guides are one tap away (owner 11-19)", () => {
   // Round 2 (12-01, audit 11-30 #8 rest): in Spanish the rail row and the desktop photo menu item read Spanish.
-  it("in Spanish the rail row reads Guías de regalos navideños, and the photo menu item goes through the dictionary", async () => {
+  it("in Spanish the rail row reads Guías de regalos (V-037: short, one line), and the photo menu item goes through the dictionary", async () => {
     setLang("es");
     await ensureLangLoaded();
     try {
       wrap(<DesktopSidebarNav />, "/home");
       const row = document.querySelector('[data-sidebar-item="/gift-guides"]') as HTMLAnchorElement;
-      expect(row).toHaveAccessibleName("Guías de regalos navideños");
+      expect(row).toHaveAccessibleName("Guías de regalos");
       expect(src("components/DesktopTopNav.tsx")).toContain('wordInLang("landing.giftGuides.title", "Holiday gift guides")');
       expect(src("components/DesktopTopNav.tsx")).not.toMatch(/aria-hidden \/> Holiday gift guides/);
     } finally {
@@ -90,7 +90,8 @@ describe("signed in, the Holiday gift guides are one tap away (owner 11-19)", ()
     expect(row).toBeTruthy();
     expect(row.tagName).toBe("A");
     expect(row.getAttribute("href")).toBe("/gift-guides");
-    expect(row).toHaveAccessibleName("Holiday gift guides");
+    // V-037 (fix queue 1203): the rail row reads "Gift guides" so it fits on one line.
+    expect(row).toHaveAccessibleName("Gift guides");
     expect(row.querySelector("svg.lucide-gift")).toBeTruthy();
     expect(row.getAttribute("aria-current")).toBe("page");
     // Owner 2026-11-21 night ("Side menu: move Gift Guides under Explore, right after Jobs and Declutter"): it is one of

@@ -45,5 +45,5 @@ describe("Q1245: a booked job's terms are locked against the poster", () => {
   });
 });
 
-// @mutate supabase/migrations/20261106155941_booked_job_tax_kind_locked.sql |     'requires_w9',\n |
-// @mutate supabase/migrations/20261106155941_booked_job_tax_kind_locked.sql |     'business_id',\n |     'location_x',\n
+// @mutate supabase/migrations/20261206043000_dayof_confirm_through_rpc.sql |     'requires_w9',\n |
+// @mutate supabase/migrations/20261206043000_dayof_confirm_through_rpc.sql |     'business_id',\n |     'location_x',\n

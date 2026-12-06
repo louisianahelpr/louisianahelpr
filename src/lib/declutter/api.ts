@@ -26,7 +26,7 @@ import { track, AhaEvent } from "@/lib/analytics";
 import { pickRequestedProfile, type SafeProfileIdRow } from "@/lib/safeProfiles";
 import { takeMinePrefetch, takeMineQuestions } from "@/lib/declutter/minePrefetchTake";
 import { readItems, type ItemRead } from "@/lib/declutter/myReads";
-import { takeItemPhotosPrefetch, takeItemPrefetch } from "@/lib/declutter/itemPrefetchTake";
+import { spendItemPrefetch, takeItemPhotosPrefetch, takeItemPrefetch, type BootRead } from "@/lib/declutter/itemPrefetchTake";
 import { takeFirstScreenDropStates, takeFirstScreenItems, takeFirstScreenPhotos, takeFirstScreenWatching } from "@/lib/declutter/bootPrefetch";
 import { takeGuestDropStates, takeGuestItems, takeGuestPhotos } from "@/lib/declutter/guestBootPrefetch";
 import { checkoutPageFrom, type CheckoutPage } from "@/lib/payments/checkoutPage";
@@ -61,7 +61,10 @@ export function rpcData<T>(result: { data: T; error: { message: string } | null;
     }
     // A code with copy is a designed refusal (rate limit, open limit, ...): the member reads the words, and
     // queryClient's cache hooks do not log it as a defect (Q1882). An unmapped error keeps being reported.
-    if (msg && Object.isExtensible(e)) Object.assign(e, { userMessage: msg, designedRefusal: true });
+    // DEC-090: the code itself rides along too (the server raises it as the message), so a Spanish reader gets the
+    // refusal in Spanish (declutterErrorMessage -> de.<code>) and not the English copy picked here.
+    const code = typeof e.message === "string" ? e.message.trim() : "";
+    if (msg && Object.isExtensible(e)) Object.assign(e, { userMessage: msg, designedRefusal: true, ...(/^[a-z][a-z0-9_]*$/.test(code) ? { designedCode: code } : {}) });
     throw e;
   }
   return result.data;
@@ -136,8 +139,8 @@ export interface DraftFields {
 /** Live (and reserved) listings the switch lets this member read; RLS decides. */
 export async function fetchLiveItems(): Promise<DeclutterItem[]> {
   // Started at boot on a cold /declutter (src/boot/declutterPrefetch.ts); taken once. Failed, old, not deployed yet, or
-  // a list longer than the answer: ask as before. It holds the member's own live listings too (owner 2026-11-16: Browse
-  // shows them, marked "Yours"; 20261116152258).
+  // a list longer than the answer: ask as before. DEC-013 (20261204083859): the first answer leaves out the member's own
+  // listings (owner 2026-11-25: they show under Selling), so a handed-over list has none; Browse and Free drop them anyway.
   const prefetched = await takeFirstScreenItems();
   if (prefetched) return prefetched as unknown as DeclutterItem[];
   // Q2705: a guest's cold /declutter asked this same read from the entry (src/boot/guestDeclutterPrefetch.ts).
@@ -334,10 +337,14 @@ export async function fetchMySales(userId: string): Promise<Map<string, MySale>>
 /** The signed-in member, asked only when a boot hand-over exists (itemPrefetchTake.ts). */
 const sessionUserId = async () => (await supabase.auth.getSession()).data.session?.user.id;
 
-export async function fetchItem(itemId: string): Promise<DeclutterItem | null> {
+export async function fetchItem(itemId: string, read: BootRead = {}): Promise<DeclutterItem | null> {
   // B100 (Q2708): a cold item page asked for this row at boot (src/boot/declutterItemPrefetch.ts); taken once.
-  const prefetched = await takeItemPrefetch(itemId, sessionUserId);
-  if (prefetched !== undefined) return prefetched as DeclutterItem | null;
+  if (read.handOver !== false) {
+    const prefetched = await takeItemPrefetch(itemId, sessionUserId);
+    if (prefetched !== undefined) return prefetched as DeclutterItem | null;
+  }
+  // FTU-1762: asking the server spends the boot answer, so no later read is handed that older copy.
+  spendItemPrefetch(itemId, "item");
   const row = await readItems((cols) => supabase.from("declutter_items").select(cols).eq("id", itemId).maybeSingle());
   return (row ?? null) as DeclutterItem | null;
 }
@@ -430,14 +437,16 @@ export async function fetchDroppedIntoBudget(since: string, maxDollars: number):
   return new Set((unwrap(res) ?? []) as string[]);
 }
 
-export async function fetchPhotos(itemIds: string[]): Promise<DeclutterPhoto[]> {
+export async function fetchPhotos(itemIds: string[], read: BootRead = {}): Promise<DeclutterPhoto[]> {
   if (itemIds.length === 0) return [];
   const prefetched = await takeFirstScreenPhotos(itemIds);
   if (prefetched) return prefetched as DeclutterPhoto[];
   const guest = await takeGuestPhotos(itemIds); // Q2705: the guest list's photo rows, asked from the entry
   if (guest) return guest as DeclutterPhoto[];
-  const bootItem = itemIds.length === 1 ? await takeItemPhotosPrefetch(itemIds[0], sessionUserId) : undefined;
+  const bootItem = itemIds.length === 1 && read.handOver !== false ? await takeItemPhotosPrefetch(itemIds[0], sessionUserId) : undefined;
   if (bootItem) return bootItem as DeclutterPhoto[];
+  // FTU-1762: as fetchItem, asking the server spends the boot photo rows.
+  if (itemIds.length === 1) spendItemPrefetch(itemIds[0], "photos");
   const rows = unwrap(
     await supabase
       .from("declutter_item_photos")
@@ -1688,14 +1697,21 @@ export async function invokeDeclutter(fn: "declutter-card" | "declutter-checkout
   const { data, error } = await supabase.functions.invoke(fn, { body: { ...body, native: isNativePlatform } });
   if (error) {
     const ctx = (error as { context?: Response }).context;
-    const parsed: { error?: unknown } | null = ctx && typeof ctx.json === "function"
+    const parsed: { error?: unknown; code?: unknown; reason?: unknown } | null = ctx && typeof ctx.json === "function"
       ? await ctx.clone().json().catch((parseErr: unknown) => {
           // A body that is not JSON carries no code: fall through to the generic message.
           console.warn(`[declutter] ${fn} error body was not JSON`, parseErr);
           return null;
         })
       : null;
+    // DEC-128: a Stripe mode refusal carries Jobs-worded sentences in `error`; its reason picks Declutter words.
+    if (parsed?.code === "stripe_mode_refused" && typeof parsed.reason === "string") throw new Error(`stripe_mode_${parsed.reason}`);
+    if (ctx?.status === 429) throw new Error("declutter_rate_limited");
     const code = typeof parsed?.error === "string" && parsed.error ? parsed.error : "payment_unavailable";
+    // DEC-128: the payment functions' own "Please try again." sentence is not a code: it reads as payment_unavailable
+    // (try again, nothing was charged). ship-rates keeps its sentence: ShipToMe shows it as is.
+    // declutter-card's sentence is about the card page, so it gets card-page words.
+    if (fn !== "ship-rates" && /\s/.test(code) && code.endsWith(".")) throw new Error(fn === "declutter-card" ? "card_page_unavailable" : "payment_unavailable");
     throw new Error(code);
   }
   return (data ?? {}) as Record<string, unknown>;

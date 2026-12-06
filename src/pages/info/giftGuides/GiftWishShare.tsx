@@ -151,10 +151,14 @@ export function GiftWishShare<R extends WishRef | ShareRef = WishRef>({ name, re
           <Input className="gg-wish-link" readOnly value={url} aria-label={WISH.copyLink} onFocus={(e) => e.currentTarget.select()} data-gift-wish-link="" />
           <span className="gg-chips">
             <Button type="button" variant="outline" size="sm" className="gg-chip" onClick={copy} data-gift-wish-copy="">{copied ? WISH.copied : WISH.copyLink}</Button>
+            {/* FTU-1037 (fix queue 12-03): sms: does nothing on a Windows or Linux desktop, so phones only; Messenger
+                rides the phone's own share sheet ("Send with...") and gets its own chip only where there is none. */}
+            {isMobileUa(ua) && (
             <Button asChild variant="outline" size="sm" className="gg-chip">
               <a href={smsHref(url, message, ua)} onClick={() => track("gift_wish_list_share", { via: "text" })} data-gift-wish-text="">{WISH.text}</a>
             </Button>
-            {isMobileUa(ua) && (
+            )}
+            {isMobileUa(ua) && !native && (
               <Button asChild variant="outline" size="sm" className="gg-chip">
                 <a href={messengerHref(url)} onClick={() => track("gift_wish_list_share", { via: "messenger" })} data-gift-wish-messenger="">{WISH.messenger}</a>
               </Button>

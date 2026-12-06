@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { useProReturn } from "./useProReturn";
+import { ProfileGoneActions } from "@/components/profile/publicProfile/ProfileGoneActions";
 import { formatName } from "@/lib/utils";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Ban, UserX } from "lucide-react";
@@ -43,7 +43,7 @@ const OWN_PROFILE_TITLE = "Public profile"; // design audit area 09 M3/M4 (was "
 const UserProfile = () => {
   const { userId } = useParams<{ userId: string }>();
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const { user: currentAuthUser } = useCurrentUser();
   const currentUserId = currentAuthUser?.id ?? null;
 
@@ -57,7 +57,7 @@ const UserProfile = () => {
   // F359i (owner 11-12): opened from a Declutter listing, the seller's Declutter sits above the masthead.
   const declutterFirst = searchParams.get(PROFILE_FROM_PARAM) === PROFILE_FROM_DECLUTTER;
 
-  const proReturn = useProReturn(searchParams, setSearchParams); // the Stripe subscription checkout return banner
+  // Fix queue 1203 FTU-0225 / FTU-1604: no ?pro= membership return banner (memberships are retired).
 
   const [showPostedJobs, setShowPostedJobs] = useState(false);
   const [showWorkedJobs, setShowWorkedJobs] = useState(false);
@@ -244,7 +244,7 @@ const UserProfile = () => {
           meta={headerMeta}
           titleActions={headerActionPlaceholder}
         />
-        <UserProfileLoadingBody proReturn={proReturn} />
+        <UserProfileLoadingBody />
       </>
     );
   }
@@ -278,9 +278,8 @@ const UserProfile = () => {
         icon={UserX}
         title="Profile not found"
         body="This profile may have been removed, or the link is no longer valid."
-        // The header's back arrow already goes back (audit #48: "Go back"
-        // duplicated it); the way ON is Jobs, where they came looking for a Helpr.
-        action={<BarkPillButton onClick={() => navigate("/jobs")}>Browse jobs</BarkPillButton>}
+        // Fix queue 1203 FTU-0232: /book's ways on (Find a Helpr, Declutter, home), not only Jobs.
+        action={<ProfileGoneActions signedIn={!!currentUserId} />}
       />,
     );
   }

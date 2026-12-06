@@ -46,7 +46,7 @@
  * @mutate src/components/declutter/DeclutterHomeView.tsx |                 <ListingPrice item={item} sold={sales.data?.get(item.id)?.cents} agreed= |                 <ListingPrice item={item} sold={item.current_price_cents} agreed=
  * @mutate src/components/declutter/declutterSellingParts.tsx |   if (cents === undefined) return null; |   if (cents === undefined) return <span data-listing-price="">{itemPriceLabel(item.current_price_cents)}</span>;
  * @mutate src/components/declutter/listingStatusLine.ts |   return paid ? `${base} · ${paid}` : base; |   return base;
- * @mutate src/components/declutter/DeclutterHomeView.tsx |     return orderId ? (payouts.data ?? []).find((p) => p.order_id === orderId) ?? null : null; |     return (payouts.data ?? [])[0] ?? null;
+ * @mutate src/components/declutter/useSoldPayouts.ts |     return orderId ? (payouts.data ?? []).find((p) => p.order_id === orderId) ?? null : null; |     return (payouts.data ?? [])[0] ?? null;
  * @mutate src/lib/declutter/soldPayout.ts |   if (saleCents === undefined \|\| saleCents === 0) return null; |   if (saleCents === undefined) return null;
  * @mutate src/lib/declutter/soldPayout.ts |       return payout.executed_at ? t("decl.pay.paidOn", { day: formatDay(payout.executed_at) }) : t("decl.pay.paid"); |       return t("decl.pay.paid");
  * @mutate src/components/declutter/DeclutterReopenListing.tsx |     mutationFn: (itemId: string) => reopenListing(itemId).then(() => itemId), |     mutationFn: async (itemId: string) => itemId,
@@ -77,6 +77,8 @@ const state = {
   problemRows: {} as Record<string, unknown>,
   /** F359b: the giver's free listings people asked for. */
   freeAsks: [] as Array<{ item_id: string; title: string; asked: number; first_at: string }>,
+  /** DEC-277: the seller's profile (payoutAccountReady reads it); no payout account unless a test sets one. */
+  profile: {} as Record<string, unknown>,
 };
 
 // Q2268: the bundle-request reads (no request here).
@@ -131,7 +133,7 @@ vi.mock("@/hooks/useFeature", () => ({
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: { id: "u1" }, isReady: true }) }));
 // The payout prompt is its own test (sellerPayoutPrompt.test.tsx); it reads prod-only hooks.
 vi.mock("@/components/declutter/SellerPayoutPrompt", () => ({ SellerPayoutPrompt: () => null }));
-vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: {}, isLoading: false }) }));
+vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: state.profile, isLoading: false }) }));
 vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeKnown: () => true }));
 vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ underAge: false, explain: () => {}, gatedProps: () => ({}) }) }));
 vi.mock("@/hooks/useUserLocation", () => ({
@@ -957,6 +959,7 @@ describe("Selling tab: a sold listing says where its payout stands", () => {
   beforeEach(() => {
     state.offers = [];
     state.cart = [];
+    state.profile = {};
   });
 
   const statusOf = (container: HTMLElement, title: string) => {
@@ -965,6 +968,8 @@ describe("Selling tab: a sold listing says where its payout stands", () => {
   };
 
   it("paid out (dated), payout pending, sold before the handover, a handed-over sale with no payout row yet, a free claim", async () => {
+    // DEC-277: a seller whose bank is ready; a waiting payout then waits on the sale, not on setup.
+    state.profile = { stripe_account_id: "acct_test", stripe_payouts_enabled: true };
     const PAID_AT = "2026-10-29T15:00:00Z";
     state.mine = tagged([
       { ...ITEM, id: "a1", status: "completed", title: "Blue enamel mug" },
@@ -1137,7 +1142,7 @@ describe("Selling tab: a sold listing says where its payout stands", () => {
   });
 
   // Audit 1b D2-2: the listing row said "Sold · Paid 24 hours after the handover" while a problem held the money.
-  // @mutate src/lib/declutter/soldPayout.ts |   if (problemOpen && payout?.status !== "succeeded") return | if (false) return
+  // @mutate src/lib/declutter/soldPayout.ts |   if (problemOpen && !(payout && payoutWentOut(payout.status))) return | if (false) return
   it("an open problem: the row says the money is held, until it was paid out (D2-2)", async () => {
     const { soldPayoutWords } = await import("@/lib/declutter/soldPayout");
     const day = () => "Oct 29";

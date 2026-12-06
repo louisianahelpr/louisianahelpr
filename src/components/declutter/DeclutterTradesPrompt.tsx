@@ -12,6 +12,7 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { answerTradesPrompt, fetchTradesPromptDue, tradesPromptKey } from "@/lib/declutter/tradesPrompt";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclutter";
+import "@/lib/i18n/enDeclSell";
 
 export function DeclutterTradesPrompt({ userId }: { userId: string }) {
   const qc = useQueryClient();
@@ -20,7 +21,7 @@ export function DeclutterTradesPrompt({ userId }: { userId: string }) {
     mutationFn: answerTradesPrompt,
     onSuccess: (n, on) => {
       qc.setQueryData(tradesPromptKey(userId), false);
-      if (on) toast(n === 1 ? "Trades are on for 1 listing and for new ones." : `Trades are on for ${n} listings and for new ones.`);
+      if (on) toast(n === 1 ? t("dsl.tp.on1") : t("dsl.tp.onN", { n }));
       void qc.invalidateQueries({ queryKey: ["declutter"] });
     },
     onError: (err) => toast.error(declutterErrorMessage(err)),
@@ -29,12 +30,12 @@ export function DeclutterTradesPrompt({ userId }: { userId: string }) {
   return (
     <section className="space-y-3 rounded-[20px] border border-border bg-card p-4" aria-labelledby="trades-prompt-head" data-trades-prompt="">
       <div className="space-y-1">
-        <h2 id="trades-prompt-head" className="text-base font-semibold">Turn on trades for all your listings?</h2>
-        <p className="text-ds-14 text-muted-foreground">Buyers can offer one of their listings instead of cash. You choose yes or no on each offer.</p>
+        <h2 id="trades-prompt-head" className="text-base font-semibold">{t("dsl.tp.head")}</h2>
+        <p className="text-ds-14 text-muted-foreground">{t("dsl.tp.body")}</p>
       </div>
       <div className="flex flex-wrap gap-2">
         <Button type="button" size="sm" variant="outline" className="rounded-full" disabled={answer.isPending} onClick={() => answer.mutate(false)}>{t("decl.tp.noThanks")}</Button>
-        <Button type="button" size="sm" className="rounded-full" disabled={answer.isPending} onClick={() => answer.mutate(true)}>Turn on</Button>
+        <Button type="button" size="sm" className="rounded-full" disabled={answer.isPending} onClick={() => answer.mutate(true)}>{t("dsl.tp.turnOn")}</Button>
       </div>
       <p className="text-ds-13 text-muted-foreground" data-trades-prompt-later="">{t("decl.tp.later")}</p>
     </section>

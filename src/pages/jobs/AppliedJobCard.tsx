@@ -286,6 +286,11 @@ function AppliedJobCardInner({
             // reads above the payout. What this Helpr takes home (board 21).
             // Owner 2026-11-27 (polish audit #1): the price stands alone, no "after fees". Guard: src/test/noAfterFeesAnywhere1127.test.ts.
             money={`$${formatPriceFloor(payout)}`}
+            // FTU-1750 (fix queue 12-03): a bold full price next to a cancellation read as money still owed. Struck
+            // through; "Not paid" unless this Helpr's cancellation fee applies. Same rule as CancellationFeePill's
+            // hasFee (fee above 0 AND a status) and its waived case ("No payment"), so the word drops only when that
+            // pill draws a line saying what is paid.
+            moneyVoid={isCancelled ? (job.helper_id === userId && (job.cancellation_fee ?? 0) > 0 && !!job.cancellation_fee_status && job.cancellation_fee_status !== "waived" ? "" : wordInLang("jw.notPaid", "Not paid")) : null}
             status={
               !isMinimalCard && !isExpanded ? (
                 <HelperCollapsedStrip variant="line" app={lineApp} job={lineJob} userId={userId} isCrewLive={isCrewLive} unsettledDisputeJobIds={unsettledDisputeJobIds} showStartClock={isConfirmed} hideStatus={isOffered} reviewed={isFullyDone} tracking={initialTracking} progress={faceProgress} otherFirst={posterFirst} />

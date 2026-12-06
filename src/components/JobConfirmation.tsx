@@ -14,14 +14,15 @@ import {
   DialogPrimaryAction,
 } from "@/components/ui/dialog";
 import { CheckCircle2, CalendarClock } from "lucide-react";
-import { CONFIRM_DEADLINE_HOURS_BEFORE_START, confirmDeadlineMs, confirmOpensMs, helprConfirmClosed, jobDayStart, jobStartTimeLabel, posterConfirmClosesMs } from "@/lib/jobDate";
-import { confirmScheduledFor, confirmUrgencyText } from "./jobConfirmationWords";
+import { confirmDeadlineMs, confirmOpensMs, helprConfirmClosed, jobDayStart, jobStartTimeLabel, posterConfirmClosesMs } from "@/lib/jobDate";
+import { confirmDeadlineSentence, confirmScheduledFor, confirmUrgencyText, helprWaitingLead } from "./jobConfirmationWords";
 import { slotLabel } from "@/components/tracker/jobProgressState";
 import { JOB_TIMEZONE } from "../../supabase/functions/_shared/cancellationFee";
 import { toast } from "sonner";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
-import { unwrapMutation, mutationErrorMessage, isWriteRejected } from "@/lib/mutationResult";
 import { report } from "@/lib/errorLogger";
+import { rpcErrorCode } from "@/lib/lifecycleErrors";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { recordConfirmInActivityCache } from "@/lib/confirmActivityCache";
 import { JobStepRowSlot } from "@/components/job-card/jobStepRow";
 import { confirmOpensWords } from "@/components/job-card/confirmationOpensClock";
@@ -209,6 +210,9 @@ export function JobConfirmation({
     /* THE POSTER'S CARD NEVER SHOWS A DISABLED FUTURE STEP (owner, 2026-10-21: "the primary button must be
        the action that stage actually needs"). Before the window it says when it opens; the step's own
        primary ("Message Yusef") takes the slot. */
+    // JOB-615: a caller that hides the before-window note hides it for the poster too; the card's own clock row
+    // already says when confirming opens, so this line was the 3rd or 4th copy of the rule.
+    if (hideNotYetOpen) return null;
     if (variant === "inline" && isOwner) {
       return (
         <JobStepRowSlot slot="note">
@@ -221,14 +225,12 @@ export function JobConfirmation({
     }
     /* THE HELPR'S CARD NEVER SHOWS A GREYED CONFIRM EITHER (lead ruling 2026-10-21): the step's own primary
        ("Message Lexi") holds the slot; the tracker line says the moment it opens ("Confirm the day before.
-       Opens Wed 12:00 AM") and the card's clock counts down to it, so nothing is added here. */
-    if (hideNotYetOpen) return null;
+       Opens Wed 12:00 AM") and the card's clock counts down to it, so nothing is added here. (The return is above.) */
     // The shared helper, not midnight minus 24h: that is 23:00 or 01:00 on the two DST days. F270 (owner 11-11):
     // the day and time in words ("Confirm opens Thu at 12:00 AM."), never a running "1d 10h" clock.
     const opensWords = confirmOpensWords(opensMs, now);
     // The window AND the deadline, quoted together: a confirm is owed until 2 hours
-    // before the start, then the job is reposted (owner, 2026-10-08).
-    const confirmBy = new Date(deadlineMs);
+    // before the start, then the job is reposted (owner, 2026-10-08). confirmDeadlineSentence reads confirmDeadlineMs.
     /* A STRIP, not a card: the date is already on the card twice; what was
        missing is one clock and one sentence. */
     return (
@@ -247,19 +249,12 @@ export function JobConfirmation({
               {opensWords}
             </p>
             <p className="text-ds-10 mt-0.5">
-              The day before, we ask you both to confirm you're still on — that's
-              what unlocks the rest of the tracker.
+              The day before, we ask you both to confirm you're still on.
             </p>
             {!isOwner && (
-              <p className="text-ds-10 mt-0.5 font-semibold tabular-nums">
-                Confirm by{" "}
-                {confirmBy.toLocaleString("en-US", {
-                  timeZone: JOB_TIMEZONE,
-                  weekday: "short",
-                  hour: "numeric",
-                  minute: "2-digit",
-                })}
-                {" "}({CONFIRM_DEADLINE_HOURS_BEFORE_START} hours before it starts), or it's reposted to other Helprs.
+              <p className="text-ds-10 mt-0.5 font-semibold tabular-nums" data-confirm-by-line="">
+                {/* JOB-616: no start time means due the night before, never "2 hours before it starts". */}
+                {confirmDeadlineSentence(dateNeeded, startTime)}
               </p>
             )}
           </div>
@@ -277,40 +272,38 @@ export function JobConfirmation({
     // days ago), so re-writing it here made this card a no-op for helpers and the "we ask you both" copy a
     // poster-only promise — the 2026-08-24 lifecycle review's first finding.
     const field = isOwner ? "poster_confirmed_at" : "helper_dayof_confirmed_at";
-    // Cast: Supabase generated types reject computed-key updates because the index signature widens to `[x: string]:
-    // never`. Runtime accepts any valid column name; the `field` variable is constrained above to one of two known
-    // column names.
-    //
-    // .select("id") + unwrapMutation, NOT a bare `const { error }`: this is the ONE write behind the step the card
-    // itself calls "what unlocks the rest of the tracker", and an UPDATE that matches zero rows (RLS, a job cancelled
-    // out from under the card, a stale id) returns `{ data: [], error: null }`. Without the row count this sailed
-    // down the success path — it set the local "confirmed ✓" state AND notified the other party that a confirmation
-    // had happened, while `poster_confirmed_at` / `helper_dayof_confirmed_at` stayed null and the tracker never
-    // advanced past Accepted. Both sides then believed a step had completed that had not. (CLAUDE.md: "a null error
-    // does NOT mean the write happened".)
+    // JOB-238: the stamp is written by confirm_job_still_on, never by a client UPDATE. The server checks the caller
+    // is this job's poster or booked Helpr, the job is booked and the window is open, and stamps its own clock: a
+    // direct PATCH let a Helpr stamp it days early (or with any time) and silence every reminder and the repost.
+    // The RPC raises when nothing was written (job_not_live, not_your_job, confirm_not_open, ...), so the old
+    // zero-row case (a job cancelled out from under the card) arrives here as an error, not as a quiet success.
     let confirmFailed = false;
-    const confirmedAt = new Date().toISOString();
+    let confirmedAt = new Date().toISOString();
     try {
-      unwrapMutation(
-        await supabase
-          .from("jobs")
-          .update({ [field]: confirmedAt } as never)
-          .eq("id", jobId)
-          .select("id"),
-        {
-          action: "confirm the job",
-          rejectedMessage:
-            "We couldn't record that confirmation — this job may have been cancelled. Refresh the page.",
-          context: { jobId, field },
-        },
-      );
+      const { data, error } = await supabase.rpc("confirm_job_still_on", { p_job_id: jobId });
+      if (error) throw error;
+      if (typeof data === "string" && data) confirmedAt = data;
     } catch (err) {
-      if (!isWriteRejected(err)) {
-        report(err, { tags: { source: "JobConfirmation.handleConfirm" } });
+      const code = await rpcErrorCode("confirm_job_still_on", err);
+      // Expected answers, not faults: none goes to Sentry. confirm_not_open is a phone clock running ahead of the
+      // server's (the card opened a little early); not_signed_in is a lapsed session.
+      const jobGone = code === "job_not_live" || code === "not_your_job" || code === "job_not_found" || code === "confirm_closed";
+      const notOpen = code === "confirm_not_open";
+      const signedOut = code === "not_signed_in";
+      if (!jobGone && !notOpen && !signedOut) {
+        report(err, { tags: { source: "JobConfirmation.handleConfirm" }, context: { jobId, field } });
       }
       confirmFailed = true;
       hapticError();
-      toast.error(mutationErrorMessage(err, "We couldn't confirm just now — please try again."));
+      toast.error(
+        jobGone
+          ? wordInLang("jw.confirmGone", "We couldn't save that. This job may have been cancelled. Refresh the page.")
+          : notOpen
+            ? wordInLang("jw.confirmNotOpen", "You can confirm starting at midnight the day before.")
+            : signedOut
+              ? wordInLang("jw.confirmSignedOut", "You're signed out. Sign in and try again.")
+              : wordInLang("jw.confirmTryAgain", "We couldn't confirm just now. Try again."),
+      );
     }
     if (!confirmFailed) {
       hapticSuccess();
@@ -319,20 +312,8 @@ export function JobConfirmation({
       recordConfirmInActivityCache(jobId, field, confirmedAt);
       onConfirm?.();
       if (!isOwner) void offerIdentityCheckAfterConfirm(); // confirm, THEN Stripe Identity, then On the way
-      // Notify the other party
-      const { data: job, error: jobFetchErr } = await supabase.from("jobs").select("title, customer_id, helper_id").eq("id", jobId).single();
-      if (jobFetchErr) {
-        console.error("[JobConfirmation] Failed to fetch job for notification:", jobFetchErr.message);
-      }
-      if (job) {
-        const recipientId = isOwner ? job.helper_id : job.customer_id;
-        if (recipientId) {
-          const { notifyJobParty } = await import("@/lib/notifications");
-          // Server-built copy (Q223); the server picks the poster/Helpr
-          // wording and the `?job=` link from which side the caller is on.
-          await notifyJobParty({ user_id: recipientId, job_id: jobId, template: "job_confirmed" });
-        }
-      }
+      // The other side's "confirmed" notice is sent by confirm_job_still_on itself, in the same transaction as the
+      // stamp (JOB-238 review): no second request here that a closed app or a dropped connection could lose.
     }
     setConfirming(false);
     setShowConfirmDialog(false);
@@ -432,13 +413,9 @@ export function JobConfirmation({
       className="text-ds-10 font-sans font-semibold tabular-nums mb-1.5"
       style={{ color: "hsl(var(--ink-deep))" }}
     >
+      {/* JOB-245: minutes under an hour ("6m left"), never a rounded-up "1h left". */}
       {deadlineMs > now.getTime()
-        ? `Confirm by ${new Date(deadlineMs).toLocaleString("en-US", {
-            timeZone: JOB_TIMEZONE,
-            weekday: "short",
-            hour: "numeric",
-            minute: "2-digit",
-          })} (${Math.max(1, Math.round((deadlineMs - now.getTime()) / 60_000 / 60))}h left) or it's reposted to other Helprs.`
+        ? confirmDeadlineSentence(dateNeeded, startTime, now.getTime())
         : "Confirmation is past due — this job is being reposted to other Helprs."}
     </p>
   );
@@ -487,7 +464,7 @@ export function JobConfirmation({
   ) : null;
   const nudgeLine = showConfirmation && otherUnconfirmed && jobStatus === "accepted" ? (
     // The poster's one status line carries the Nudge (owner, 2026-10-21): "Waiting on Yusef to confirm, by Sat 7 AM · Nudge".
-    <NudgeConfirmLink jobId={jobId} otherLabel={isOwner ? otherFirstName || "Your Helpr" : "The person who posted it"} lead={isOwner && myConfirmed ? waitingWords : undefined} />
+    <NudgeConfirmLink jobId={jobId} otherLabel={isOwner ? otherFirstName || "Your Helpr" : "The person who posted it"} lead={isOwner && myConfirmed ? waitingWords : isHelper && myConfirmed ? helprWaitingLead(otherFirstName) : undefined} />
   ) : null;
   // The poster has answered: say what happens next, never a greyed future button (owner, 2026-10-21).
   // While the Helpr still owes theirs, the Nudge line above IS the status line ("Waiting on Yusef … · Nudge").

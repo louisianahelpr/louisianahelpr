@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { CartLine } from "@/lib/declutter/api";
 
 /**
@@ -50,7 +50,7 @@ export function usePayOver(iso: string | null | undefined): boolean {
  * `times` passes. The cart uses it so a line whose hold or pay time ends with the screen open leaves its checkout then,
  * and the cart is read again, instead of waiting for a refocus or a remount.
  */
-export function useTickAt(times: readonly (string | null | undefined)[], onTick?: () => void): void {
+function useTickAt(times: readonly (string | null | undefined)[], onTick?: () => void): void {
   const [tick, setTick] = useState(0);
   const onTickRef = useRef(onTick);
   useEffect(() => {
@@ -70,4 +70,25 @@ export function useTickAt(times: readonly (string | null | undefined)[], onTick?
     }, Math.min(next - Date.now() + 25, MAX_WAIT_MS));
     return () => clearTimeout(id);
   }, [next, tick]);
+}
+
+/** DEC-132: Pay refusals that mean the checkout on screen is gone or changed (the cart is read again). */
+export const CHECKOUT_GONE = new Set(["cart_empty", "order_not_payable", "item_not_found", "not_in_cart", "handover_not_offered", "porch_unavailable"]);
+
+/**
+ * The cart's clock. DEC-122 (Q1-05 review 3): when a waiting line's hold or pay time ends with the cart open, it
+ * re-renders then (the line leaves its checkout, Pay follows the lines left) and onTick reads the cart again.
+ * DEC-131: it also re-renders every 30 s while any line waits, so "29 minutes left" counts down.
+ */
+export function useCartClock(lines: readonly CartLine[] | undefined, onTick: () => void): void {
+  const lineTimes = useMemo(() => (lines ?? []).filter((l) => l.my_side === "buyer" && l.status === "in_cart")
+    .flatMap((l) => [l.checkout_by, l.pay_until]), [lines]);
+  useTickAt(lineTimes, onTick);
+  const [, setClock] = useState(0);
+  const counting = lineTimes.length > 0;
+  useEffect(() => {
+    if (!counting) return undefined;
+    const id = setInterval(() => setClock((c) => c + 1), 30_000);
+    return () => clearInterval(id);
+  }, [counting]);
 }

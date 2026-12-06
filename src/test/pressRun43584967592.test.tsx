@@ -20,7 +20,7 @@
  *
  * @mutate scripts/audit/pressProdSafety.mjs |   "/rest/v1/rpc/shops_my_custom_requests": | "/rest/v1/rpc/shops_my_custom_requestz":
  * @mutate src/components/LanguageToggle.tsx |             data-account-setting\n |
- * @mutate src/components/profile/EarningsTab.tsx |         openKind={view === "spent" ? "held" : money.coming && !money.coming.hasPayoutAccount ? undefined : "coming"} |
+ * @mutate src/components/profile/EarningsTab.tsx |         openKind={view === "spent" ? "held" : moneyWithSales.coming && !moneyWithSales.coming.hasPayoutAccount ? undefined : "coming"} |
  * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx |       disabled={disabled}\n |
  * @mutate scripts/audit/press-every-control.mjs |             (after.prints ?? 0) > (before.prints ?? 0) ? "opened the print dialog" :\n |
  * @mutate scripts/audit/press-every-control.mjs |     prints: window.__lhPrints \|\| 0, |     prints: 0,
@@ -77,7 +77,7 @@ describe("press-every-control run 43584967592's reds (each class)", () => {
     const home = tiles("coming", false);
     expect([...home.querySelectorAll("[data-money-tile]")].every((b) => !(b as HTMLButtonElement).disabled)).toBe(true);
     const tab = blankComments(readFileSync("src/components/profile/EarningsTab.tsx", "utf8"));
-    expect(tab).toContain('openKind={view === "spent" ? "held" : money.coming && !money.coming.hasPayoutAccount ? undefined : "coming"}');
+    expect(tab).toContain('openKind={view === "spent" ? "held" : moneyWithSales.coming && !moneyWithSales.coming.hasPayoutAccount ? undefined : "coming"}');
   });
 
   it("4. a window.print() call is an outcome the sweep sees", () => {

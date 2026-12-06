@@ -133,6 +133,9 @@ export const authPages = ["/home", "/explore", "/posts", "/jobs", "/post-job", "
   "/fees", "/safety", // F255 (owner 2026-11-11): same PublicHeaderPage as /sms-opt-in
   "/gift-guides", // the Holiday gift guides (owner 2026-11-16), same PublicHeaderPage
   "/holidays", // the Louisiana Holiday Hub (owner-approved 2026-11-20) and its three pages, same PublicHeaderPage
+  // FTU-1088 / FTU-1468 (audit 12-03): the giveaway reminder push and bell notice link /25days; a member who tapped it
+  // had no dock, no rail and no back control. Same as their holiday siblings above. A guest still gets no dock.
+  "/25days", "/sponsor",
   // /auto-tip ("After a Job") was the ONE settings sub-page on that list of
   // siblings that never reached this one — measured 2026-08-31 at 320/375/768:
   // no bottom dock rendered at all, on a screen whose only other way out is the

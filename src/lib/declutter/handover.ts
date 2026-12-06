@@ -403,6 +403,8 @@ export interface OpenProblem {
   reason: ProblemReason;
   /** F360a (20261111204024): the reporting buyer's "Refund me" / "Swap / fix it"; absent before that is deployed. */
   buyer_wants?: ProblemWants | null;
+  /** FTU-0820 (20261203201500): when we usually decide, 48 h after it opened; display only. Null on older problems. */
+  decide_by?: string | null;
 }
 
 /**
@@ -411,13 +413,13 @@ export interface OpenProblem {
  */
 export async function fetchOpenProblems(orderIds: string[]): Promise<OpenProblem[]> {
   if (!orderIds.length) return [];
-  const res = await supabase.from("declutter_problems").select("id, order_id, reporter_side, reason, buyer_wants")
+  const res = await supabase.from("declutter_problems").select("id, order_id, reporter_side, reason, buyer_wants, decide_by")
     .in("order_id", orderIds).eq("status", "open");
   // F360a: until 20261111204024 is live the column does not exist (42703 / PGRST204 naming buyer_wants); the problems
   // are read as before, without the buyer's choice. Not silent: said here. Any other error is thrown as before.
   if (res.error && /42703|PGRST204/.test(String(res.error.code ?? "")) && /buyer_wants/.test(res.error.message ?? "")) {
     console.warn("[declutter] the buyer's refund-or-swap choice is not readable yet; reading problems without it", res.error);
-    const q = supabase.from("declutter_problems").select("id, order_id, reporter_side, reason");
+    const q = supabase.from("declutter_problems").select("id, order_id, reporter_side, reason, decide_by");
     return (unwrap(await q.in("order_id", orderIds).eq("status", "open")) ?? []) as OpenProblem[];
   }
   const rows = unwrap(res);

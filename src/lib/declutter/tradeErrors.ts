@@ -5,7 +5,7 @@
  * EXACT, both ways: src/test/rpcErrorCopyCoverage.test.ts (each trade RPC's codes, read at the call site through this
  * file's `rpcErrorMessage("<rpc>", e)`).
  */
-import { DECLUTTER_ERROR_COPY as DC } from "./errors";
+import { DECLUTTER_ERROR_COPY as DC, addDesignedKeys } from "./errors";
 
 /** Server codes only the trade RPCs raise. */
 const TRADE_ERROR_COPY: Record<string, string> = {
@@ -24,6 +24,9 @@ const TRADE_ERROR_COPY: Record<string, string> = {
   // Trades audit 11-08 #9 (20261108195151): a trade is only ever a free pickup.
   trade_needs_pickup: "Trades are picked up from the porch or at home. One of these items isn't set up for pickup.",
 };
+
+// DEC-090 (Q4-30 review): each trade refusal reads in Spanish to a Spanish reader (dte.* in en/esDeclSell).
+addDesignedKeys(Object.entries(TRADE_ERROR_COPY).map(([code, words]) => [words, `dte.${code}`] as const));
 
 const MEMBER = {
   account_restricted: DC.account_restricted,

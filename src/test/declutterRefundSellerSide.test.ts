@@ -8,6 +8,7 @@
  * @mutate supabase/migrations/20261102041000_declutter_refund_seller_side.sql |   NEW.decide_by := COALESCE(NEW.decide_by, now() + interval '48 hours'); |   NEW.decide_by := NEW.decide_by;
  * @mutate supabase/migrations/20261102041000_declutter_refund_seller_side.sql |   IF NEW.reporter_side = 'buyer' AND NEW.other_side_note IS NULL AND r.seller_side_at IS NOT NULL THEN |   IF NEW.reporter_side = 'buyer' AND r.seller_side_at IS NOT NULL THEN
  * @mutate supabase/migrations/20261102041000_declutter_refund_seller_side.sql | REVOKE ALL ON FUNCTION public.declutter_answer_refund(uuid, text, integer, text, text[]) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.declutter_answer_refund(uuid, text, integer, text, text[]) FROM PUBLIC;
+ * @mutate supabase/migrations/20261203211000_declutter_refund_joins_problem_decide_by_from_now.sql |      SET decide_by = GREATEST(COALESCE(p.decide_by, now()), now() + interval '48 hours'), |      SET decide_by = COALESCE(p.decide_by, now() + interval '48 hours'),
  * @mutate supabase/migrations/20261103061500_homes_declutter_helpr_reads_not_found_is_404.sql |       'decide_by', (SELECT x.decide_by | 'decide_by_gone', (SELECT x.decide_by
  */
 import { describe, expect, it } from "vitest";
@@ -51,7 +52,9 @@ describe("the seller's side of a refund reaches Louisiana Helpr, with a decide-b
     expect(ins).toContain("NEW.reporter_side = 'buyer' AND NEW.other_side_note IS NULL AND r.seller_side_at IS NOT NULL");
     const join = flat("declutter_refund_seller_side_to_problem");
     expect(join).toContain("p.other_side_note IS NULL AND NEW.seller_side_at IS NOT NULL");
-    expect(join).toContain("decide_by = COALESCE(p.decide_by, now() + interval '48 hours')");
+    // FTU-0820 review (20261203211000): every problem has decide_by now, so a joining refund gets reached + 48 h, never
+    // the problem's older (possibly past) time, and never a later time moved back.
+    expect(join).toContain("decide_by = GREATEST(COALESCE(p.decide_by, now()), now() + interval '48 hours')");
     expect(mig).toContain("BEFORE INSERT ON public.declutter_problems");
     expect(mig).toContain("AFTER UPDATE OF status, problem_id ON public.declutter_refund_requests");
     expect(mig).toContain("REVOKE ALL ON FUNCTION public.declutter_problem_refund_side() FROM PUBLIC, anon, authenticated;");

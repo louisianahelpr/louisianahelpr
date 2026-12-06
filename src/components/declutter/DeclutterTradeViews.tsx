@@ -25,6 +25,7 @@ import { toast } from "sonner";
 import AppPage from "@/components/AppPage";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useFeature } from "@/hooks/useFeature";
+import { useOwnBottomBar } from "@/lib/ownBottomBar";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { fetchItemsCanShip, fetchMyCart, fetchPhotos, startCheckoutPayment, type CartLine, type Handover, type ShipQuote } from "@/lib/declutter/api";
 import { buyerFeeCentsShip } from "@/lib/shipping/policy";
@@ -55,7 +56,8 @@ import { fetchChosenMeetupHours, fetchMeetupSpotsNear } from "@/lib/declutter/me
 import { meetupErrorMessage } from "@/lib/declutter/meetupErrors";
 import { useBundleDiscount } from "./useBundleDiscount";
 import { CartHold } from "./DeclutterReserveSheet";
-import { linesStillPayable, payUntilOf, usePayOver, useTickAt } from "./payWindow";
+import { FinishBuyerOrders } from "./FinishBuyerOrders";
+import { CHECKOUT_GONE, linesStillPayable, payUntilOf, useCartClock, usePayOver } from "./payWindow";
 import type { PayForSellerProps } from "./payForSellerProps";
 import { timeLeft } from "@/lib/declutter/timeLeft";
 import { PaySettlingNotice, rememberPaying, usePaySettling } from "./DeclutterPaySettling";
@@ -226,8 +228,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
   // refuses an order with tax_cents != 0.
   const listedCents = netItemsCents + (delivering && liveQuote ? liveQuote.delivery_cents : 0) + (sdRate ?? 0) + (shipRate ?? 0);
   const sdReady = sellerDelivering && sdState === "pick" && !!slot && !!handoff && sdChecked !== null;
-  // BUY-8 (audit 10-30): Pay was grey with nothing saying why, and at 375 the choice it waited on was far above it,
-  // past the bill. The first thing it waits on, in the buyer's words, right above it.
+  // BUY-8 (audit 10-30): Pay was grey with no reason given; name the first thing it waits on, right above it.
   const payOver = usePayOver(payUntil);
   const payWaitsOn = payOver ? t("dbuy.co.payTimeOver")
     : tradeFirst ? t("dbuy.co.waitTrade", { title: tradeFirst })
@@ -238,6 +239,7 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
           : !meetupReady ? t("dbuy.co.waitSpot")
             : !pickupTimeReady ? (meetingUp ? t("dbuy.co.waitMeetTime") : t("dbuy.co.waitPickupTime"))
               : null;
+  useOwnBottomBar(!payWaitsOn); // DEC-218: a pinned Pay bar keeps the floating Online chip off (DeliveryOnlinePill).
   const addressId = `dcl-dropoff-${sellerId}`;
   // Q2106 S5: the buyer's own gift card pays first (DeclutterGiftPicker); the split is from the total Pay carries,
   // and only once that total is whole (priced delivery or postage).
@@ -457,6 +459,8 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
               // screen shows the new price before the buyer taps Pay again.
               if (delivering && (err as { message?: string } | null)?.message === "delivery_rate_changed") priceIt.mutate(undefined);
             }
+            // DEC-132: a checkout that is gone or changed is read again, so Pay never repeats the same refusal.
+            if (CHECKOUT_GONE.has((err as { message?: string } | null)?.message ?? "")) invalidateTrades(qc);
             // porch_place_needed after a read that stalled, or a place saved since: show the picker it asks for.
             if (needsPlace) void porchPlaces.reread(err);
             // DEC-123: a Pay by card only in a hold's last minutes, with a gift set aside on the open page: the gift is
@@ -492,8 +496,9 @@ export function FinishSalesView() {
       <DeclutterNotice title={t("dbuy.co.closedTitle")}>
         {t("dbuy.co.closedBody")}
       </DeclutterNotice>
-      <CartView />
-      <PaidOrders side="buyer" />
+      {/* FTU-1156: no "your cart is empty, tap Buy" while nothing new can start; buyer cards look the same as on Buying. */}
+      <CartView hideEmpty />
+      <FinishBuyerOrders />
       <SalesWaiting />
       <PaidOrders side="seller" />
     </AppPage>
@@ -501,7 +506,7 @@ export function FinishSalesView() {
 }
 
 /** The buyer's cart (rows 13, 20-22, 24, 38, 59): one checkout per seller. */
-export function CartView() {
+export function CartView({ hideEmpty = false }: { hideEmpty?: boolean } = {}) {
   const { t } = useLanguage();
   const cart = useQuery({ queryKey: ["declutter", "my-cart"], queryFn: fetchMyCart });
   // B-1: back from the payment page, the cart is read again until the paid checkout leaves it; its Pay is off meanwhile.
@@ -511,11 +516,8 @@ export function CartView() {
     .map((l) => l.item_id as string))].sort(), [cart.data]);
   const photos = useQuery({ queryKey: ["declutter", "photos", lineItemIds.join(",")], queryFn: () => fetchPhotos(lineItemIds), enabled: lineItemIds.length > 0 });
   const cover = useMemo(() => firstPhotos(photos.data ?? []), [photos.data]);
-  // DEC-122 (Q1-05 review 3): when a line's hold or pay time ends with the cart open, it re-renders then (the line leaves
-  // its checkout, Pay follows the lines left) and reads the cart again.
-  const lineTimes = useMemo(() => (cart.data ?? []).filter((l) => l.my_side === "buyer" && l.status === "in_cart")
-    .flatMap((l) => [l.checkout_by, l.pay_until]), [cart.data]);
-  useTickAt(lineTimes, () => void cart.refetch());
+  // DEC-122 / DEC-131: re-renders when a line's time ends (and reads the cart again) and every 30 s while lines wait.
+  useCartClock(cart.data, () => void cart.refetch());
   if (cart.isError) {
     return <ErrorState variant="inline" title={t("dbuy.co.cartFailed")} body={declutterErrorMessage(cart.error)} onRetry={() => void cart.refetch()} />;
   }
@@ -538,9 +540,10 @@ export function CartView() {
   // while another is payable (declutter_start_checkout leaves it out), and stays only when all are past, so Pay says so.
   const groups = [...bySeller.entries()].map(([key, lines]) => [key, lines.every((l) => l.price_cents === 0) ? lines : linesStillPayable(lines, now)] as const);
   const shown = groups.flatMap(([, lines]) => lines);
+  if (hideEmpty && waiting.length === 0) return <PaySettlingNotice s={settling} />;
   return (
     <section className="space-y-3" aria-label={cartSectionWords(shown).title /* DA-4: "Claimed" when all free */}>
-      <SectionHeading title={cartSectionWords(shown).title} todo={shown.length} todoWords={cartSectionWords(shown).todoWords} />
+      <SectionHeading title={cartSectionWords(shown).title} todo={bySeller.size /* DEC-130: one per checkout card, like Home and the dock badge */} todoWords={cartSectionWords(shown).todoWords} />
       <PaySettlingNotice s={settling} />
       {waiting.length === 0 ? (
         <DeclutterNotice title={t("dbuy.co.cartEmpty")}>{t("dbuy.co.cartEmptyBody")}</DeclutterNotice>

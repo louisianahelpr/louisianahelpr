@@ -2,7 +2,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import { BIGGER_TEXT_LABEL, BIGGER_TEXT_SUB } from "@/components/profile/biggerTextWords";
 import { useDarkMode } from "@/hooks/useDarkMode";
 import type { Theme } from "@/hooks/useDarkMode";
-import { Sun, Moon, Monitor, Type } from "lucide-react";
+import { Sun, Moon, Monitor } from "lucide-react";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import { SegmentedControl, type SegmentedOption } from "@/components/ui/SegmentedControl";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
@@ -34,7 +34,7 @@ export function AccessibilityTab({ seniorMode, onToggleSeniorMode, onBack }: Acc
       <ProfileTabHeader title={t("acct.colorTextTitle")} onBack={onBack} />
 
       <div className="rounded-ds-lg liquid-glass overflow-hidden px-4 py-3 flex flex-col gap-2">
-        <p className="text-ds-12 font-semibold text-foreground leading-tight">{t("acct.colorMode")}</p>
+        <p className="text-ds-15 font-semibold text-foreground leading-tight">{t("acct.colorMode")}</p>
         {/* The app's shared segmented control. This was the outlier of four:
             a flat 12% bark tint at 0px radius, its type classes on an inner
             <span> so the button itself reported the browser default — three
@@ -60,23 +60,12 @@ export function AccessibilityTab({ seniorMode, onToggleSeniorMode, onBack }: Acc
             htmlFor="a11y-bigger-text"
             className="glass-press w-full flex cursor-pointer items-center justify-between gap-4 pl-4 pr-3.5 py-3 ctl-tint transition-colors text-left"
           >
-            <span className="flex items-center gap-3.5 min-w-0">
-              <span className="shrink-0">
-                <span
-                  className="w-10 h-10 rounded-ds-md flex items-center justify-center"
-                  style={{
-                    background: "hsl(var(--stormy-sky) / 0.12)",
-                    color: "hsl(var(--stormy-sky))",
-                  }}
-                >
-                  <Type className="w-5 h-5" />
-                </span>
-              </span>
-              <span className="block min-w-0">
-                {/* One name for the one setting (audit #34): Settings calls it the same. */}
-                <p className="text-ds-13 font-semibold text-foreground leading-tight">{wordInLang("acct.bigger", BIGGER_TEXT_LABEL)}</p>
-                <p className="text-ds-11 text-muted-foreground mt-0.5">{wordInLang("acct.biggerSub", BIGGER_TEXT_SUB)}</p>
-              </span>
+            {/* FTU-0624: the Settings row type (15 semibold over 13 muted), no tinted tile, so this screen matches the row
+                that opens it. */}
+            <span className="block min-w-0">
+              {/* One name for the one setting (audit #34): Settings calls it the same. */}
+              <p className="text-ds-15 font-semibold text-foreground leading-tight">{wordInLang("acct.bigger", BIGGER_TEXT_LABEL)}</p>
+              <p className="text-ds-13 text-muted-foreground mt-0.5">{wordInLang("acct.biggerSub", BIGGER_TEXT_SUB)}</p>
             </span>
             <Switch id="a11y-bigger-text" checked={seniorMode} onCheckedChange={onToggleSeniorMode} aria-label={wordInLang("acct.bigger", BIGGER_TEXT_LABEL)} />
           </label>

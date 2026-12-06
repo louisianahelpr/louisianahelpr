@@ -5,7 +5,7 @@ import { functionErrorMessage } from "@/lib/supabaseResult";
 import { hapticError } from "@/lib/haptics";
 import { openExternalUrl } from "@/lib/openExternalUrl";
 import { isNativePlatform } from "@/lib/nativeInit";
-import { getPublicReturnUrl } from "@/lib/authRedirects";
+import { getMoneyReturnUrl } from "@/lib/authRedirects";
 import { track, AhaEvent } from "@/lib/analytics";
 import { userFacingError } from "@/lib/userFacingError";
 import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
@@ -24,6 +24,9 @@ import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
  * Go first, close after (AwardGateDialog's lesson, owner 2026-10-08): on the
  * web the page leaves for Stripe; in the app Stripe opens over it and
  * `onOpened` runs once it is up.
+ *
+ * FTU-1447: Stripe sends the member back to You > Money (getMoneyReturnUrl), not the page they started on. Money is
+ * where the "back from Stripe" line lives (ConnectReturnBanner), and where the button it names is.
  */
 export function useStartPayoutSetup(source: string, onOpened?: () => void) {
   const setupPaused = usePayoutSetupPaused();
@@ -34,7 +37,7 @@ export function useStartPayoutSetup(source: string, onOpened?: () => void) {
     try {
       track(AhaEvent.PayoutSetupStarted, { action: source });
       const { data, error } = await supabase.functions.invoke("stripe-connect", {
-        body: { action: "onboard", return_url: getPublicReturnUrl(), collect: "eventually_due" },
+        body: { action: "onboard", return_url: getMoneyReturnUrl(), collect: "eventually_due" },
       });
       if (error) throw new Error(await functionErrorMessage(error, "Couldn't open Stripe"));
       if (data?.error) throw new Error(data.error);

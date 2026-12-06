@@ -23,11 +23,12 @@ export const HOLIDAY_REGIONS = [
   { slug: "acadiana", label: "Acadiana" },
   { slug: "baton-rouge", label: "Baton Rouge" },
   { slug: "new-orleans", label: "New Orleans & Northshore" },
-  { slug: "lake-charles", label: "Lake Charles & SWLA" },
+  // V-559 (audit 12-3): no unexplained SWLA / NELA.
+  { slug: "lake-charles", label: "Lake Charles & Southwest" },
   { slug: "houma-thibodaux", label: "Houma-Thibodaux" },
   { slug: "alexandria", label: "Alexandria & Central" },
   { slug: "shreveport", label: "Shreveport-Bossier" },
-  { slug: "monroe", label: "Monroe & NELA" },
+  { slug: "monroe", label: "Monroe & Northeast" },
   { slug: "natchitoches", label: "Natchitoches" },
 ];
 
@@ -60,7 +61,8 @@ export const HOLIDAY_EVENT_KIND = {
   santa: "Santa",
   "tree-lighting": "Tree lighting",
   bonfire: "Bonfire",
-  reveillon: "Réveillon dinner",
+  // V-559 (audit 12-3): says what a Réveillon is for someone from outside New Orleans.
+  reveillon: "Réveillon (Christmas dinner menu)",
   concert: "Concert",
   festival: "Festival",
   "fun-run": "Fun run",
@@ -438,4 +440,6 @@ export const HOLIDAY_WORDS = {
   // V-556 (audit 12-3): said at the top, under the count; {date} is the list's Updated day (guideUpdated.mjs). Not
   // "tap Website": some cards and many undated rows have no Website link (review 12-4).
   checkedTop: "Checked by Louisiana Helpr on {date}. Times can change, so check with the organizer before you go.",
+  // V-567 (audit 12-3): the count up top is the whole season, so the day's list says where the rest are.
+  dayMore: "Showing one day. Pick another day above to see the rest.",
 };

@@ -118,7 +118,7 @@ describe("Shop Small left the menu (owner 11-21)", () => {
     expect(c.querySelector("[data-gift-side-shop-small], [data-gift-sidebar] a[href='/shop-small']")).toBeNull();
     expect(c.querySelector("[data-gift-sidebar]")?.textContent).not.toMatch(/Shop Small/);
     // A row's name, without its item count on the right (owner 11-22: "Number on the right"; giftGuideRailCounts1122).
-    expect([...c.querySelectorAll("[data-gift-side-more] a")].map((a) => a.textContent!.replace(a.querySelector(".gg-side-n")?.textContent ?? "", ""))).toEqual(["Holiday Hub", "25 Days sponsors"]);
+    expect([...c.querySelectorAll("[data-gift-side-more] a")].map((a) => a.textContent!.replace(a.querySelector(".gg-side-n")?.textContent ?? "", ""))).toEqual(["Holiday Hub", "25 Days of Giveaways: sponsors"]);
   });
 });
 

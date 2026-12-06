@@ -379,7 +379,7 @@ const giftGuidesEnglish = {
    */
   phoneMenuLabel: "Guides menu",
   /** The left menu's entry for the 25 Days sponsors page (owner 11-21: "move 25 day sponsors to the left panel"). */
-  sideSponsorsLabel: "25 Days sponsors",
+  sideSponsorsLabel: "25 Days of Giveaways: sponsors",
   shopLabel: "Shop",
   /** Every item's visible Shop pill (holistic review 11-18 H4): "Shop at Amazon", or plain "Shop" with no store name. */
   /** The kids age rows (holistic review 11-18 H1): the landing's For kids section and the Niece, Nephew and Cousins pages. */

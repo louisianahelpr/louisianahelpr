@@ -2928,5 +2928,9 @@ export function pickAt1201(pick) {
   const w = Object.prototype.hasOwnProperty.call(SWAPS_1201, String(pick?.href)) ? SWAPS_1201[pick.href] : undefined;
   if (w !== undefined) return { ...pick, href: w.href, ...(pick.price === undefined ? {} : { price: w.price, priceAt: PRICES_AT_1201 }) };
   const p = price1201(pick?.href);
-  return p === undefined || pick.price === undefined ? pick : { ...pick, price: p, priceAt: PRICES_AT_1201 };
+  if (p === undefined || pick.price === undefined) return pick;
+  // FTU-1493 (audit 12-3): a new price moves the budget band with it (a $76.50 sale price kept the old over-$100 band,
+  // so "Under $100" hid it). Same bands as giftGuideBig1120.mjs budgetBand.
+  const band = pick.band === undefined ? {} : { band: p <= 25 ? 25 : p <= 50 ? 50 : p <= 100 ? 100 : 500 };
+  return { ...pick, price: p, priceAt: PRICES_AT_1201, ...band };
 }

@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { track } from "@/lib/analytics";
 import { mapsSearchUrl } from "@/lib/mapsLink";
 import { openableDocumentUrl } from "@/lib/storagePath";
-import { DATES_TBA, holidayDateLabel, holidayMapsQuery, holidayPriceLabel, holidayWhereLabel, type HolidayItem } from "@/content/holidayHub/holidayHub.mjs";
+import { DATES_TBA, holidayDateLabel, holidayMapsQuery, holidayPriceLabel, holidayWhereLabel, regionLabel, type HolidayItem } from "@/content/holidayHub/holidayHub.mjs";
 import { START_OPEN } from "@/pages/info/giftGuides/startOpen";
 import { GuideSectionHead } from "@/pages/info/giftGuides/GuideSectionHead";
 
@@ -58,11 +58,18 @@ export function holidayDatesDisplay(dates: string): string {
     .replace(new RegExp(`\\b(${MONTH}) (?=\\d)`, "g"), `$1${NB}`);
 }
 
-/** The card's place line: the area, then the address unless the address already names the town. */
-function placeLine(where: string, address: string | null | undefined, city: string | null | undefined): string {
-  if (!address) return where || "Open in Maps";
-  if (city && address.toLowerCase().includes(city.toLowerCase())) return address;
-  return [where, address].filter(Boolean).join(" · ");
+/**
+ * The card's place line, one format for every card (V-558, audit 12-3): "Venue or street, Town". The town is added
+ * only when the address doesn't already name it (or carry a ZIP / ", LA"). The region is never in this line; it is the
+ * card's own small line (data-holiday-region).
+ */
+export function placeLine(address: string | null | undefined, city: string | null | undefined): string {
+  const a = (address ?? "").trim();
+  const c = (city ?? "").trim();
+  if (!a) return c || "Open in Maps";
+  const named = c.split(" / ").some((t) => t && a.toLowerCase().includes(t.toLowerCase()));
+  if (!c || named || /\b\d{5}\b|, LA\b/.test(a)) return a;
+  return `${a}, ${c}`;
 }
 
 /**
@@ -75,8 +82,8 @@ function placeLine(where: string, address: string | null | undefined, city: stri
 export function HolidayCard({ item, kind, tag }: { item: HolidayItem; kind: "light" | "event"; tag?: string | null }) {
   const when = holidayDateLabel(item);
   const tba = when === DATES_TBA;
-  // Holiday audit 1121 area 5 #15 / #7: no "Lake Charles · Lake Charles & SWLA", and never a bare "$" for the price.
-  const where = holidayWhereLabel(item);
+  // V-558 (audit 12-3): the region is its own small line; the place line is only "Venue or street, Town".
+  const region = regionLabel(item.region);
   const price = holidayPriceLabel(item.price);
   const maps = mapsSearchUrl(holidayMapsQuery(item));
   const site = openableDocumentUrl(item.url);
@@ -91,6 +98,7 @@ export function HolidayCard({ item, kind, tag }: { item: HolidayItem; kind: "lig
       {/* Guide visual audit 1123b #5: the card's text was 11px (the kind) and 13px (place, date, hours, note, address) on
           a phone; the kind is 13px and the rest the guide rows' 16px now (the app's type scale has no 14px step). */}
       {tag && <p className="whitespace-nowrap text-ds-13 font-medium text-muted-foreground" data-holiday-tag="">{tag}</p>}
+      {region && <p className="text-ds-15 text-muted-foreground" data-holiday-region="">{region}</p>}
       {/* Polish audit 11-27 #14: one fact per line (the type above, then the dates, the hours and cost, the place). The
           dates no longer share a line with the region, so "Nov" / "27-Dec 20" never split and "2026" is gone. */}
       {!tba && (
@@ -110,14 +118,15 @@ export function HolidayCard({ item, kind, tag }: { item: HolidayItem; kind: "lig
       )}
       {/* Polish audit 1122 #17: the place on its own line (squeezed beside the links it was cut to "Cane ..."), then
           Website, Add to calendar and More details on the row below. */}
-      <div className="mt-auto min-w-0 pt-1">
+      {/* V-557 (audit 12-3): the place and links follow the note (no mt-auto), so a short card has no tall blank gap. */}
+      <div className="min-w-0 pt-1">
       {maps && (
         <a href={maps} target="_blank" rel="noopener noreferrer" data-holiday-maps={item.id}
           onClick={() => track("holiday_maps_click", { kind, id: item.id, region: item.region })}
           className="flex min-h-11 min-w-0 items-start gap-1.5 py-2.5 text-ds-15 text-muted-foreground link-standard" data-holiday-place="">
           {/* Polish audit 11-27 #136: the pin sits on the first line of a 2-3 line address, not centred on it. */}
           <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--olivewood))]" aria-hidden />
-          <span className="min-w-0" title={item.address || "Open in Maps"}>{placeLine(where, item.address, item.city)}</span>
+          <span className="min-w-0" title={item.address || "Open in Maps"}>{placeLine(item.address, item.city)}</span>
           <span className="sr-only"> (open in Maps, a new tab)</span>
         </a>
       )}
@@ -177,7 +186,7 @@ export function HolidaySection({ id, title, count, note, nested = false, rows = 
         <div id={`${id}-body`} className="mt-3 space-y-3">
           {note && <p className="text-ds-14 text-muted-foreground">{note}</p>}
           {nested ? <div className="space-y-section">{children}</div>
-            : rows ? <ul className="divide-y divide-border md:grid md:grid-cols-2 md:gap-x-8 md:divide-y-0" data-holiday-rows="">{children}</ul>
+            : rows ? <ul className="md:grid md:grid-cols-2 md:gap-x-8" data-holiday-rows="">{children}</ul>
               : <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{children}</ul>}
         </div>
       )}
@@ -197,15 +206,19 @@ export function HolidayUndatedRow({ item, kind }: { item: HolidayItem; kind: "li
   // Each part after the first starts with a separator that stays on the line before it (never a line that starts with
   // "·"); no array is built, so the line is the same parts every time, each present or not.
   const sep = "\u00a0· ";
+  // V-564 (audit 12-3): "· Map" and "· Website" never start a line on their own; the link stays with the word before it.
+  const linkSep = "\u00a0·\u00a0";
   return (
-    <li className="flex min-w-0 flex-col gap-0.5 py-3 font-sans md:border-b md:border-border" data-holiday-item={item.id} data-holiday-undated="">
+    // V-563 (audit 12-3): every row has its hairline, in one column or two (divide-y's sibling rule left only the first
+    // desktop row its border).
+    <li className="flex min-w-0 flex-col gap-0.5 border-b border-border py-3 font-sans" data-holiday-item={item.id} data-holiday-undated="">
       <h3 className="text-ds-15 font-semibold leading-snug text-foreground">{item.name}</h3>
       <p className="text-ds-14 text-muted-foreground">
         {where && <span>{where}</span>}
         {price && <span>{where ? sep : null}<span data-holiday-price="">{price}</span></span>}
         {maps && (
           <>
-            {where || price ? sep : null}
+            {where || price ? linkSep : null}
             {/* V-555 (audit 12-3): "Directions", styled as Website beside it (a plain grey "Map" did not look tappable). */}
             <a href={maps} target="_blank" rel="noopener noreferrer" data-holiday-maps={item.id} className="font-semibold text-[hsl(var(--olivewood))] link-standard"
               onClick={() => track("holiday_maps_click", { kind, id: item.id, region: item.region })}>
@@ -215,7 +228,7 @@ export function HolidayUndatedRow({ item, kind }: { item: HolidayItem; kind: "li
         )}
         {site && (
           <>
-            {where || price || maps ? sep : null}
+            {where || price || maps ? linkSep : null}
             <a href={site} target="_blank" rel="noopener noreferrer" data-holiday-site={item.id} className="font-semibold text-[hsl(var(--olivewood))] link-standard">
               Website<span className="sr-only"> for {item.name} (opens in a new tab)</span>
             </a>

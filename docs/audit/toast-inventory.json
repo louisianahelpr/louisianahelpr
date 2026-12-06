@@ -1,15 +1,15 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1306,
-    "files": 383,
-    "rendering": 1230,
+    "calls": 1307,
+    "files": 384,
+    "rendering": 1231,
     "suppressedByPolicy": 76,
     "byKind": {
       "confirmConsequential": 36,
       "errorToast": 15,
       "successToast": 9,
-      "toast": 278,
+      "toast": 279,
       "toast.error": 856,
       "toast.loading": 1,
       "toast.message": 1,
@@ -19,7 +19,7 @@
     "copyPiecesByForm": {
       "literal": 423,
       "template": 96,
-      "dynamic": 848,
+      "dynamic": 849,
       "jsx": 0
     }
   },
@@ -659,7 +659,7 @@
     },
     {
       "file": "src/components/JobConfirmation.tsx",
-      "line": 297,
+      "line": 298,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6478,7 +6478,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterNoHelpr.tsx",
-      "line": 37,
+      "line": 38,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -6488,7 +6488,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterNoHelpr.tsx",
-      "line": 40,
+      "line": 41,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6498,7 +6498,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterNoHelpr.tsx",
-      "line": 85,
+      "line": 89,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16656,6 +16656,16 @@
       "renders": true
     },
     {
+      "file": "src/pages/declutter/DeclutterPage.tsx",
+      "line": 63,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "words"
+      },
+      "renders": true
+    },
+    {
       "file": "src/pages/home/DashboardMapColumn.tsx",
       "line": 57,
       "kind": "toast.error",
@@ -19895,7 +19905,7 @@
     },
     {
       "file": "src/pages/u/PublicProfilePage.tsx",
-      "line": 138,
+      "line": 139,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

@@ -18,12 +18,13 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
+type AuthUser = null | { id: string; email: string; user_metadata: Record<string, unknown> };
 const auth = vi.hoisted(() => {
   const listeners = new Set<() => void>();
   const s = {
-    value: { user: null as null | { id: string; email: string; user_metadata: Record<string, unknown> }, isReady: true },
+    value: { user: null as AuthUser, isReady: true },
     token: false,
-    set(next: { user: typeof s.value.user; isReady: boolean }) { s.value = next; listeners.forEach((l) => l()); },
+    set(next: { user: AuthUser; isReady: boolean }) { s.value = next; listeners.forEach((l) => l()); },
     listeners,
   };
   return s;

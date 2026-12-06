@@ -121,7 +121,7 @@ vi.mock("./ProfileTabPanels", async () => {
           )}
           saving={p.saving}
           justSaved={p.justSaved}
-          onBack={p.onBackFromTab}
+          onDiscard={() => {}} // FTU-1410 renamed onBack: Discard puts the fields back; nothing here discards
           onSave={p.onSave}
         />
       </div>

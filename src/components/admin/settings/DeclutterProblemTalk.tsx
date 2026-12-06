@@ -25,17 +25,17 @@ export function ProblemTalk({ problemId }: { problemId: string }) {
   const orderChat = talk.data.filter((r) => r.kind === "order_chat");
   return (
     <section className="space-y-2" aria-label="Chat and questions" data-problem-talk="">
-      <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Chat and questions</h4>
+      <h4 className="text-ds-11 font-semibold uppercase tracking-wide text-muted-foreground">Chat and questions</h4>
       {chat.length === 0 && questions.length === 0 && orderChat.length === 0 ? (
-        <p className="text-xs text-muted-foreground">No chat and no questions on these items.</p>
+        <p className="text-ds-11 text-muted-foreground">No chat and no questions on these items.</p>
       ) : null}
       {orderChat.length > 0 && (
         <div className="space-y-1.5">
-          <h5 className="text-xs font-medium text-muted-foreground">Chat after payment</h5>
+          <h5 className="text-ds-11 font-medium text-muted-foreground">Chat after payment</h5>
           <ol className="space-y-1.5" aria-label="Chat after payment">
             {orderChat.map((o, i) => (
-              <li key={`o${i}`} className="rounded-lg border border-border px-2.5 py-1.5 text-sm">
-                <span className="block text-xs font-medium text-muted-foreground">{SIDE[o.side]} · {when(o.said_at)}</span>
+              <li key={`o${i}`} className="rounded-lg border border-border px-2.5 py-1.5 text-ds-13">
+                <span className="block text-ds-11 font-medium text-muted-foreground">{SIDE[o.side]} · {when(o.said_at)}</span>
                 <span className="whitespace-pre-line [overflow-wrap:anywhere]">{o.body}</span>
               </li>
             ))}
@@ -45,8 +45,8 @@ export function ProblemTalk({ problemId }: { problemId: string }) {
       {chat.length > 0 && (
         <ol className="space-y-1.5" aria-label="Handover chat">
           {chat.map((m, i) => (
-            <li key={`c${i}`} className="rounded-lg border border-border px-2.5 py-1.5 text-sm">
-              <span className="block text-xs font-medium text-muted-foreground">{SIDE[m.side]} · {when(m.said_at)}</span>
+            <li key={`c${i}`} className="rounded-lg border border-border px-2.5 py-1.5 text-ds-13">
+              <span className="block text-ds-11 font-medium text-muted-foreground">{SIDE[m.side]} · {when(m.said_at)}</span>
               <span className="whitespace-pre-line [overflow-wrap:anywhere]">{m.body}</span>
             </li>
           ))}
@@ -55,8 +55,8 @@ export function ProblemTalk({ problemId }: { problemId: string }) {
       {questions.length > 0 && (
         <ol className="space-y-1.5" aria-label="Questions on the items">
           {questions.map((q, i) => (
-            <li key={`q${i}`} className="rounded-lg border border-border px-2.5 py-1.5 text-sm">
-              <span className="block text-xs font-medium text-muted-foreground">
+            <li key={`q${i}`} className="rounded-lg border border-border px-2.5 py-1.5 text-ds-13">
+              <span className="block text-ds-11 font-medium text-muted-foreground">
                 Question from {SIDE[q.side].toLowerCase()} · {when(q.said_at)}{q.removed ? " · hidden in the app" : ""}
               </span>
               <span className="block whitespace-pre-line [overflow-wrap:anywhere]">{q.body}</span>
@@ -65,7 +65,7 @@ export function ProblemTalk({ problemId }: { problemId: string }) {
                   Seller's answer{q.answered_at ? ` · ${when(q.answered_at)}` : ""}: {q.answer}
                 </span>
               ) : (
-                <span className="mt-1 block text-xs text-muted-foreground">Not answered.</span>
+                <span className="mt-1 block text-ds-11 text-muted-foreground">Not answered.</span>
               )}
             </li>
           ))}

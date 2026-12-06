@@ -21,7 +21,7 @@ const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString() : nul
 /** A handover photo (private declutter-handover bucket, signed URL; admins may read it). */
 function HandoverPhoto({ path, alt }: { path: string; alt: string }) {
   const url = useQuery({ queryKey: ["declutter", "handover-photo", path], queryFn: () => handoverPhotoUrl(path), staleTime: 5 * 60_000 });
-  if (url.isError || url.data === null) return <p className="text-xs" role="alert">This photo couldn't load.</p>;
+  if (url.isError || url.data === null) return <p className="text-ds-11" role="alert">This photo couldn't load.</p>;
   if (!url.data) return <div className="aspect-square w-full rounded-lg bg-muted" aria-hidden />;
   return <img loading="lazy" src={url.data} alt={alt} className="aspect-square w-full rounded-lg object-cover" />;
 }
@@ -29,7 +29,7 @@ function HandoverPhoto({ path, alt }: { path: string; alt: string }) {
 /** A Helpr's task photo (private helpr-tasks bucket, signed URL; admins may read it). */
 export function HelprPhoto({ path, alt = "The Helpr's photo at the pickup address", square = false }: { path: string; alt?: string; square?: boolean }) {
   const url = useQuery({ queryKey: ["helpr-tasks", "photo", path], queryFn: () => taskPhotoUrl(path), staleTime: 5 * 60_000 });
-  if (url.isError) return <p className="text-xs" role="alert">The Helpr's photo couldn't load.</p>;
+  if (url.isError) return <p className="text-ds-11" role="alert">The Helpr's photo couldn't load.</p>;
   if (!url.data) return null;
   return <img loading="lazy" src={url.data} alt={alt} className={square ? "aspect-square w-full rounded-lg object-cover" : "h-32 w-32 rounded-lg object-cover"} />;
 }
@@ -66,11 +66,11 @@ function sideShots(d: AdminProblemDetail, c: ProblemCase | null): { seller: Shot
 function ShotColumn({ title, shots }: { title: string; shots: Shot[] }) {
   return (
     <div className="min-w-0 space-y-2">
-      <h5 className="text-xs font-semibold">{title}</h5>
-      {shots.length === 0 ? <p className="text-xs text-muted-foreground">No photo.</p> : shots.map((s) => (
+      <h5 className="text-ds-11 font-semibold">{title}</h5>
+      {shots.length === 0 ? <p className="text-ds-11 text-muted-foreground">No photo.</p> : shots.map((s) => (
         <figure key={s.key} className="space-y-1">
           {s.helpr ? <HelprPhoto path={s.path} alt={s.label} square /> : <HandoverPhoto path={s.path} alt={s.label} />}
-          <figcaption className="text-xs">
+          <figcaption className="text-ds-11">
             <span className="font-medium">{s.label}</span>
             {s.at ? <span className="block text-muted-foreground">{s.at}</span> : null}
             {s.place ? <span className="block text-muted-foreground">{s.place}</span> : null}

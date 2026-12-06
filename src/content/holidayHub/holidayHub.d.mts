@@ -88,6 +88,7 @@ export const HOLIDAY_WORDS: {
   lightsTbaNote: string;
   undated: string;
   undatedNote: string;
+  dayMore: string;
   checkFirst: string;
   checkedTop: string;
 };

@@ -97,7 +97,7 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   sideHeads: { guides: "Guías", deals: "Ofertas", free: "Imprimibles gratis", louisiana: "Luisiana" },
   sideHolidayHub: "Centro navideño",
   phoneMenuLabel: "Menú de guías",
-  sideSponsorsLabel: "Patrocinadores de 25 Días",
+  sideSponsorsLabel: "Patrocinadores de 25 Días de sorteos",
   shopLabel: "Comprar",
   agesTitle: "Niños por edad",
   byAgeLabel: "Por edad",

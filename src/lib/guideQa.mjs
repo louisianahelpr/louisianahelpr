@@ -361,6 +361,21 @@ export function smallBizQa(shops, categories) {
 const eventDates = (dates) => String(dates).replace(/, \d{4}\b/g, "").replace(/\s*\(([^)]*)\)/g, ", $1");
 
 /** The Holiday Hub (/holidays): lights not over, and events with a confirmed date still ahead or on. */
+/**
+ * V-565 (audit 12-3): the answers name places from different parts of the state, not the first few Lafayette spots: one
+ * per region in turn (the list's own order inside each region), up to `n`.
+ */
+function acrossRegions(items, n) {
+  const groups = new Map();
+  for (const i of items) groups.set(i.region ?? "", [...(groups.get(i.region ?? "") ?? []), i]);
+  const lists = [...groups.values()];
+  const out = [];
+  for (let k = 0; out.length < n && lists.some((l) => l.length > k); k++) {
+    for (const l of lists) if (l[k] && out.length < n) out.push(l[k]);
+  }
+  return out;
+}
+
 export function holidayHubQa(lights, events, today) {
   const ls = filterLights(Array.isArray(lights) ? lights : [], {}, today);
   const place = (i) => (i.city ? `${i.name} (${i.city})` : i.name);
@@ -368,12 +383,12 @@ export function holidayHubQa(lights, events, today) {
   if (ls.length) {
     qa.push({
       q: "Where can I see Christmas lights in Louisiana?",
-      a: `This page lists ${plural(ls.length, "light display", "light displays")} across Louisiana, including ${list(ls.slice(0, NAMED).map(place))}.`,
+      a: `This page lists ${plural(ls.length, "light display", "light displays")} across Louisiana, including ${list(acrossRegions(ls, NAMED).map(place))}.`,
     });
     const free = ls.filter((l) => l.cost === "free");
-    if (free.length) qa.push({ q: "Are there free Christmas lights in Louisiana?", a: `Yes, ${free.length} of them are free, including ${list(free.slice(0, 3).map(place))}.` });
+    if (free.length) qa.push({ q: "Are there free Christmas lights in Louisiana?", a: `Yes, ${free.length} of them are free, including ${list(acrossRegions(free, 3).map(place))}.` });
     const drive = ls.filter((l) => l.format === "drive-through" || l.format === "both");
-    if (drive.length) qa.push({ q: "Where are drive-through Christmas lights in Louisiana?", a: `${list(drive.slice(0, NAMED).map(place))}.` });
+    if (drive.length) qa.push({ q: "Where are drive-through Christmas lights in Louisiana?", a: `${list(acrossRegions(drive, NAMED).map(place))}.` });
   }
   const evs = filterEvents(Array.isArray(events) ? events : [], {}, today)
     .filter((e) => !e.tba && e.start && e.dates)

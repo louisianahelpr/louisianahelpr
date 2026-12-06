@@ -142,7 +142,7 @@ export const enDeclTop5 = {
   "dt5.nudge.many": "{n} listings haven't sold in 2 weeks.",
   "dt5.nudge.drop1": "Drop the price",
   "dt5.nudge.dropN": "Drop prices",
-  "dt5.sale.loadFailed": "We couldn't load your shop sale.",
+  "dt5.sale.loadFailed": "We couldn't load your sale.",
   "dt5.away.warnHandover1": "You still have 1 sale to hand over. Away mode doesn't pause a sale that's already made, so hand it over or message the buyer before you go.",
   "dt5.away.warnHandoverN": "You still have {n} sales to hand over. Away mode doesn't pause sales that are already made, so hand them over or message the buyers before you go.",
   "dt5.away.warnPaying1": "A buyer is still paying for 1 item. If they finish, you'll still need to hand it over.",

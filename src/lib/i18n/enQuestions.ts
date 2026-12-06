@@ -36,10 +36,9 @@ export const enQuestions = {
   "dq.makeOffer": "Make offer",
   "dq.wantDealPlain": " Want to make a deal? Make an offer.",
   "dq.previewNote": "Buyers ask here. You'll get a notice and answer from this page.",
-  "dq.ai.ask": "Your listing doesn't say. What's the answer?",
+  "dq.ai.ask": "Or tap the answer and we'll write it for you.",
   "dq.ai.yes": "Yes",
   "dq.ai.no": "No",
-  "dq.ai.own": "Write my own",
   "dq.ai.fromChoice": "Written from your answer. Check it before you send.",
 } as const;
 

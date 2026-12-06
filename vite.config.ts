@@ -1276,9 +1276,13 @@ export default defineConfig(({ mode, command }) => ({
             },
             // The Spanish notice shapes (supabase/functions/_shared/noticeEs.ts, ~31 KB): as a supabase/functions file,
             // shared-late (every route's boot) took it. Its own chunk: only es.ts and the lazy push paths reach it.
+            // With it, the app's re-export of it (src/lib/i18n/noticeEs.ts, land #5157, Q178): left to the groups, that
+            // empty facade landed in signed-in-deep, so es.ts's chunk imported signed-in-deep and every lazy import of es
+            // (language.ts on app-shared, the guest Spanish hooks on the landing and footer) carried an 80-chunk preload
+            // list (app-shared +2.6 KB raw, on every route's boot).
             {
               name: "i18n-notice-es",
-              test: /[\\/]supabase[\\/]functions[\\/]_shared[\\/]noticeEs\.ts$/,
+              test: /[\\/](supabase[\\/]functions[\\/]_shared|src[\\/]lib[\\/]i18n)[\\/]noticeEs\.ts$/,
               priority: 20,
               minSize: 0,
               includeDependenciesRecursively: false /* deps stay where they are, as in signed-in-shared */,
@@ -1728,6 +1732,17 @@ export default defineConfig(({ mode, command }) => ({
               name: "price-words",
               test: /[\\/]src[\\/]lib[\\/]declutter[\\/]formatPrice\.ts$/,
               priority: 19, // above every group that wanted it (signed-in-deep 16, declutter-first-screen)
+              minSize: 0,
+              includeDependenciesRecursively: false
+            },
+            // usePayoutChecking (DEC-287, land #5157, Q178): the "Stripe is checking your bank" hook You › Money's Earnings
+            // tab and Declutter's sale cards share. Only Declutter's first screens reach it statically, so bootReach files it
+            // under declutterOnly, and in declutter-first-screen (17) it put that chunk and its closure (decl-item-first,
+            // the Selling and Declutter words, ~45 KB gz) on /profile?tab=earnings. Above 17 for the reason payout-words gives.
+            {
+              name: "payout-checking",
+              test: /[\\/]src[\\/]hooks[\\/]usePayoutChecking\.ts$/,
+              priority: 19,
               minSize: 0,
               includeDependenciesRecursively: false
             },

@@ -54,7 +54,7 @@ export function GuideBackToTop() {
       onClick={toTop}
       data-gift-back-to-top=""
       className="fixed right-4 z-40 gap-1.5 rounded-full bg-card font-semibold text-[hsl(var(--olivewood))] shadow-md"
-      style={{ bottom: "calc(72px + env(safe-area-inset-bottom) + var(--bottom-nav-h, 96px))" }}
+      style={{ bottom: "calc(72px + var(--safe-area-bottom, 0px) + var(--bottom-nav-h, 96px))" }}
     >
       <ArrowUp className="h-4 w-4 shrink-0" aria-hidden />
       {G.backToTop}

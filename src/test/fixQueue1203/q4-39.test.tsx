@@ -153,8 +153,9 @@ describe("Q4-39: Holiday Hub", () => {
     // E012 (A Cajun Night Before Christmas) has no organizer page we could find; it and the other dated cards
     // with no link are tracked in docs/OPEN.md under V-556 until each has a checked link.
     const open = readFileSync(resolve(__dirname, "../../..", "docs/OPEN.md"), "utf8");
-    const item = open.slice(open.indexOf("**V-556 "));
-    expect(item.startsWith("**V-556 ")).toBe(true);
+    // The open line carries its queue number and tier first (openUnnumberedRatchet, openItemsHaveTier): Q2882 MEDIUM.
+    const item = open.slice(open.indexOf("**Q2882 MEDIUM V-556 "));
+    expect(item.startsWith("**Q2882 MEDIUM V-556 ")).toBe(true);
     const missing = [...HOLIDAY_EVENTS, ...HOLIDAY_LIGHTS].filter((i) => i.start && !i.url).map((i) => i.id);
     expect(missing).toContain("E012");
     for (const id of missing) expect(item.split("done-when:")[0], id).toContain(id);
@@ -230,7 +231,7 @@ describe("Q4-39: gift guides, open on Dec 5", () => {
   });
 
   it("FTU-0909 (warning part): the price sweep fails once a guide's OLDEST check is 25 days old, even with a fresh newest check", () => {
-    // Nov 21 checks hide on Dec 21; the sweep warns from Dec 16.
+    // Checks made on 2026-11-21 hide on 2026-12-21; the sweep warns from 2026-12-16.
     expect(priceAgeStatus(["2026-11-21", "2026-12-15"], 0, "2026-12-15").bad).toBe(false);
     expect(priceAgeStatus(["2026-11-21", "2026-12-16"], 0, "2026-12-16").bad).toBe(true);
     expect(priceAgeStatus(["2026-11-22", "2026-12-16"], 0, "2026-12-16").bad).toBe(false);

@@ -416,7 +416,7 @@ describe("fix queue 12-03 Q4-31", () => {
     expect(screen.getByText("$65.00")).toBeInTheDocument();
     expect(screen.getByText("From your jobs and Declutter sales")).toBeInTheDocument();
     c.unmount();
-    // The Earned card for a seller with no jobs and no tips: no "· 0 jobs", no "$0.00 in tips" column.
+    // The Earned card for a seller with no jobs and no tips (DEC-293, 2026-12-05): no "· 0 jobs", no "$0.00 in tips" column.
     const props = { loading: false, range: "lifetime" as const, onRangeChange: () => {}, earnedDollars: 0, jobCount: 0, saleCount: 0, tipsDollars: 0, tipCount: 0, inProgressCount: 0 };
     const d = wrap(<EarningsSummaryCard {...props} hasSales />);
     expect(d.container.textContent).not.toMatch(/0 jobs/);

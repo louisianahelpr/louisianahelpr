@@ -120,10 +120,10 @@ describe("Q4-30 FTU-0198: reviews a member got as a poster stay out of Helpr wor
     expect(helprWork.textContent).toContain("Good yard work");
     expect(helprWork.textContent).not.toContain("Paid fast");
     const poster = screen.getByTestId("pp-poster-reviews");
-    expect(poster.querySelector("[data-testid='pp-reviews-title']")?.textContent).toBe("As a poster · 2 reviews");
+    expect(poster.querySelector("[data-testid='pp-reviews-title']")?.textContent).toBe("From jobs posted · 2 reviews");
     expect(poster.textContent).toContain("Paid fast");
     expect(poster.textContent).toContain("Clear job notes");
-    expect(screen.getByTestId("pp-trust").textContent).toBe("4.0 (1 review as a Helpr) · 1 job done");
+    expect(screen.getByTestId("pp-trust").textContent).toBe("4.0 (1 review of their work) · 1 job done");
   });
 
   it("FTU-0198 a member reviewed only as a poster shows no Helpr work and no Helpr rating", async () => {
@@ -132,7 +132,7 @@ describe("Q4-30 FTU-0198: reviews a member got as a poster stay out of Helpr wor
       helpr: { jobs_done: 0, categories: [], review_total: 0, reviews: [] },
       poster: { reviews: [review("Paid fast", "poster")], review_total: 1, avg_rating: 5 },
     });
-    expect((await screen.findByTestId("pp-poster-reviews")).querySelector("[data-testid='pp-reviews-title']")?.textContent).toBe("As a poster · 1 review");
+    expect((await screen.findByTestId("pp-poster-reviews")).querySelector("[data-testid='pp-reviews-title']")?.textContent).toBe("From jobs posted · 1 review");
     expect(screen.queryByRole("heading", { name: "Jobs done" })).toBeNull();
     expect(screen.queryByTestId("pp-trust")).toBeNull();
   });

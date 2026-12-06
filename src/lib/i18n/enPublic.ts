@@ -257,10 +257,10 @@ export const enPublic = {
   "pub.pp.unblock": "Unblock",
   "pub.pp.unblocking": "Unblocking…",
   // FTU-0198: reviews a member got as a poster, kept apart from their Helpr work.
-  "pub.pp.posterReviews1": "As a poster · 1 review",
-  "pub.pp.posterReviewsN": "As a poster · {n} reviews",
-  "pub.pp.trust1": "{avg} (1 review as a Helpr)",
-  "pub.pp.trustN": "{avg} ({n} reviews as a Helpr)",
+  "pub.pp.posterReviews1": "From jobs posted · 1 review",
+  "pub.pp.posterReviewsN": "From jobs posted · {n} reviews",
+  "pub.pp.trust1": "{avg} (1 review of their work)",
+  "pub.pp.trustN": "{avg} ({n} reviews of their work)",
 } as const;
 
 addEnglish(enPublic);

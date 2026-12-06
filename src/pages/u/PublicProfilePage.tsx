@@ -68,13 +68,13 @@ const ROBOTS = "noindex, follow";
 /** L7 (owner 11-05): search engines index a page only when its member turned "Show my profile in search engines" on. */
 const ROBOTS_SHOWN = "index, follow";
 
-/** "4.8 (12 reviews as a Helpr) · 8 jobs done", or "" when there is nothing to say yet. FTU-0198: the stats are the
+/** "4.8 (12 reviews of their work) · 8 jobs done", or "" when there is nothing to say yet. FTU-0198: the stats are the
  *  Helpr side only (20261205181600), and the line says so. */
 function profileTrustLine(p: Pick<PublicProfile, "stats" | "helpr">): string {
   const parts: string[] = [];
   const n = p.stats.review_count ?? 0;
   const avg = Number(p.stats.avg_rating).toFixed(1);
-  if (n > 0 && p.stats.avg_rating != null) parts.push(n === 1 ? wordInLang("pub.pp.trust1", `${avg} (1 review as a Helpr)`, { avg }) : wordInLang("pub.pp.trustN", `${avg} (${n} reviews as a Helpr)`, { avg, n }));
+  if (n > 0 && p.stats.avg_rating != null) parts.push(n === 1 ? wordInLang("pub.pp.trust1", `${avg} (1 review of their work)`, { avg }) : wordInLang("pub.pp.trustN", `${avg} (${n} reviews of their work)`, { avg, n }));
   const done = p.helpr.jobs_done ?? 0;
   if (done > 0) parts.push(`${done} job${done === 1 ? "" : "s"} done`);
   return parts.join(" · ");
@@ -433,7 +433,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
         <Pane hidden={hide("work")}>
           <section className={`rounded-2xl border border-border bg-card p-4 pt-1 shadow-sm ${PHONE_PLAIN}`} data-testid="pp-poster-reviews" data-pp-plain="">
             <PublicProfileReviews reviews={posterReviews} total={posterTotal} first={first}
-              title={posterTotal === 1 ? wordInLang("pub.pp.posterReviews1", "As a poster · 1 review") : wordInLang("pub.pp.posterReviewsN", `As a poster · ${posterTotal} reviews`, { n: posterTotal })} />
+              title={posterTotal === 1 ? wordInLang("pub.pp.posterReviews1", "From jobs posted · 1 review") : wordInLang("pub.pp.posterReviewsN", `From jobs posted · ${posterTotal} reviews`, { n: posterTotal })} />
           </section>
         </Pane>
       )}

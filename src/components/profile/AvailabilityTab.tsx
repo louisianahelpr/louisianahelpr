@@ -328,7 +328,7 @@ export function AvailabilityTab({ userId, onBack }: AvailabilityTabProps) {
               // poster reading the same signal on the applicant card.
               ? wordInLang("jh.a.until", `Until ${availableUntil!.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: ZONE })}`, { time: availableUntil!.toLocaleTimeString(lang === "es" ? "es-US" : "en-US", { hour: "numeric", minute: "2-digit", timeZone: ZONE }) })
               // FTU-0655: say who sees the switch. Its own span, so the off line (FTU-1739's "Save your hours") stays whole.
-              : <><span>{offSubtitle()}</span> <span data-testid="availability-who-sees">{wordInLang("jh.a.whoSees", "Posters see “Available now” on your applications.")}</span></>}
+              : <><span>{offSubtitle()}</span> <span data-testid="availability-who-sees">{wordInLang("jh.a.whoSees", "People whose jobs you apply to see “Available now” on your application.")}</span></>}
           </p>
         </div>
         <Switch

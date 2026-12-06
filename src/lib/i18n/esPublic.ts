@@ -232,8 +232,8 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.pp.blockedBody": "Su perfil está oculto, y no le puede escribir ni postularse a sus trabajos. Desbloquéela para verlo otra vez.",
   "pub.pp.unblock": "Desbloquear",
   "pub.pp.unblocking": "Desbloqueando…",
-  "pub.pp.posterReviews1": "Como quien publica · 1 reseña",
-  "pub.pp.posterReviewsN": "Como quien publica · {n} reseñas",
-  "pub.pp.trust1": "{avg} (1 reseña como Helpr)",
-  "pub.pp.trustN": "{avg} ({n} reseñas como Helpr)",
+  "pub.pp.posterReviews1": "De trabajos publicados · 1 reseña",
+  "pub.pp.posterReviewsN": "De trabajos publicados · {n} reseñas",
+  "pub.pp.trust1": "{avg} (1 reseña de su trabajo)",
+  "pub.pp.trustN": "{avg} ({n} reseñas de su trabajo)",
 };

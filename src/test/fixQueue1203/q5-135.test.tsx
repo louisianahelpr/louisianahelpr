@@ -302,7 +302,7 @@ describe("Q5-135 photo step and the Create button", () => {
   });
 
   it("FTU-1725: the resting Create button moves up off Home's See all links", () => {
-    // Measured on the live 375 screenshot: the pill at x 247-358, y 653-697; For sale near you's See all at x 316-358, y 645-657.
+    // Measured on the live 375 screenshot (2026-12-04): the pill at x 247-358, y 653-697; For sale near you's See all at x 316-358, y 645-657.
     expect(liftOverHearts({ left: 247, right: 358, top: 653, bottom: 697 }, [{ left: 316, right: 358, top: 645, bottom: 657 }])).toBeGreaterThan(0);
     const fab = code("src/components/sections/SectionCreateFab.tsx");
     expect(fab).toContain("document.querySelectorAll(FAB_CLEAR_SELECTOR)");

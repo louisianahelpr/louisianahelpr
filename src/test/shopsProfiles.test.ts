@@ -183,7 +183,8 @@ describe("Shops slice 1: hidden, gated, no contact details (20261017061155)", ()
     raised.add("service_address_unusable");
     // H8: shop-checkout's own checks of the at-home address, before the order freezes.
     // Restack (l106 + delivery): an at-home order asks for no delivery (at_buyer_no_delivery), checked there too.
-    for (const code of ["service_address_needed", "invalid_service_address", "at_buyer_no_delivery"]) {
+    // SHO-355 (fix queue 12-03 Q1-24): a service with nothing to hand back takes no delivery (service_no_delivery).
+    for (const code of ["service_address_needed", "invalid_service_address", "at_buyer_no_delivery", "service_no_delivery"]) {
       expect(CHECKOUT).toContain(`error: "${code}"`);
       raised.add(code);
     }
@@ -207,6 +208,8 @@ describe("Shops slice 1: hidden, gated, no contact details (20261017061155)", ()
       "20261203154500_shops_service_has_no_stock.sql": ["service_no_stock"],
       "20261203154755_shops_custom_only_and_setup.sql": ["custom_orders_need_setup"],
       "20261203155133_shops_ready_date_bounds_the_answer.sql": ["ready_date_passed", "accepted_after_ready_date"],
+      // Fix queue 12-03 Q1-24: a download's problem is reported once (SHO-354).
+      "20261206165330_shops_digital_report_once.sql": ["already_reported"],
     };
     for (const [file, codes] of Object.entries(HELPR_FILES)) {
       const sql = blankSqlComments(readFileSync(join(MIG_DIR, file), "utf8"));

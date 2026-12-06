@@ -107,6 +107,17 @@ export const SHOP_ITEM_STATEMENTS: Record<string, string> = {
  * mistake: the editor shows SERVICE_TYPE_HINT under those (lead 11-05, after H8's money review).
  */
 export const SHOP_TAXED_SERVICE_TYPES: readonly string[] = ["item_repair", "fabric_cleaning", "clothes_cleaning", "clothing_alterations"];
+/**
+ * SHO-355 (fix queue 12-03 Q1-24): the service types that hand a thing back to the buyer (a repaired item, cleaned or
+ * altered clothes, a cleaned rug), so a delivery can carry it. Every other service (a haircut, a lesson, lawn care) has
+ * nothing to deliver, and neither does work done at the buyer's place. shop-checkout applies the same rule
+ * (service_no_delivery): on the frozen line a hand-back service is the one with a tax_kind.
+ */
+export const SHOP_HAND_BACK_SERVICE_TYPES: readonly string[] = ["item_repair", "clothes_cleaning", "clothing_alterations", "fabric_cleaning"];
+/** True when this item can't be delivered: work at the buyer's place, or a service with nothing to hand back. */
+export function hasNothingToDeliver(item: Pick<ShopItem, "kind" | "subtype" | "at_buyer">): boolean {
+  return item.at_buyer === true || (item.kind === "service" && !SHOP_HAND_BACK_SERVICE_TYPES.includes(item.subtype));
+}
 const SERVICE_TYPE_HINT = "Fixing an item someone brings you? Choose Repair of an item.";
 /** The hint under the Type picker, or null: only for a general (untaxed) service type. */
 export function serviceTypeHint(kind: ShopItemKind, subtype: string): string | null {

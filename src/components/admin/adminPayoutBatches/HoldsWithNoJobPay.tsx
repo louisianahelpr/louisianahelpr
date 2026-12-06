@@ -84,7 +84,7 @@ export function HoldsWithNoJobPay({
               <Button
                 size="sm"
                 variant="outline"
-                className="text-destructive-ink border-destructive/40 hover:bg-destructive/10"
+                className="ctl-tint-danger text-destructive-ink border-destructive/40"
                 onClick={() => onDeny(h.helper_id)}
               >
                 Deny

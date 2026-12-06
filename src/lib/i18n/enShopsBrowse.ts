@@ -335,6 +335,8 @@ export const enShopsBrowse = {
   "shb.dash.pauseConfirmBody": "Buyers can still see your shop, but they can't order. Orders you already have stay open.",
   "shb.dash.pauseKeepOpen": "Keep it open",
   "shb.dash.pausedRowBody": "Your shop is paused. Buyers can't order.",
+  // Q2-02 review 2 (SHO-198): after the phone payment page we can't know nothing was charged, so the words don't say so.
+  "shb.ord.leftPaymentUnsure": "Looks like you didn't finish paying, so nothing was sent. If you did pay, your order shows in My orders in a minute.",
 } as const;
 
 addEnglish(enShopsBrowse);

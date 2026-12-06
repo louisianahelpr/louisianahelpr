@@ -366,6 +366,10 @@ const TS_MONEY_TOUCHES: string[] = [
   // Q2170: the admin "Bill the Helpr" button READS whether the ruling is billed yet (no write; the bill is server-side).
   'src/components/admin/helprFault/BillHelprFaultButton.tsx: .select("card_fee_cents")',
   "src/components/admin/helprFault/BillHelprFaultButton.tsx: if (live) setUnbilled({ jobId, value: !error && !!data && data.card_fee_cents == null });",
+  // Q2-02 SHO-295: the Shops order card's refund line READS the recorded refund's fee policy and card fee to say the shop
+  // paid the card fee (shown, never written; the amounts are shop_refund_amounts').
+  'src/components/shops/ShopOrderRefundLine.tsx: words = r.fee_policy === "full_shop_pays_fee" && r.card_fee_cents > 0',
+  'src/components/shops/ShopOrderRefundLine.tsx: ? t("sho.refund.shopFee", { fee: formatCents(r.card_fee_cents) })',
   // Q1929: the buyer's raise panel row TYPE names each raise's card fee (shown, never written).
   "src/lib/declutter/deliveryRaise.ts: card_fee_cents: number;",
   // BUY-2: the buyer's no-Helpr choice row TYPE names the card fee declutter_no_helpr_choice reports (read only, never written;
@@ -379,6 +383,10 @@ const TS_MONEY_TOUCHES: string[] = [
   'src/lib/declutter/purchaseSpend.ts: .from("declutter_orders").select("id, status, total_cents, paid_at").eq("buyer_id", userId).not("paid_at", "is", null), ) ?? []) as PurchaseOrder[]',
   // Declutter reviews (Builder 3c s3): READS the order's two parties to name who is being reviewed; no money column, no write.
   'src/lib/declutter/reviews.ts: .from("declutter_orders").select("buyer_id, seller_id").eq("id", orderId).maybeSingle(), ) as { buyer_id: string | null',
+  // Q2-02 SHO-295: the Shops order row TYPE names the refund's recorded card fee, and ORDER_COLUMNS embeds the order's
+  // shop_refunds rows read-only (RLS: the order's two parties) so both sides see what was refunded; no write.
+  "src/lib/shops/orders.ts: card_fee_cents: number;",
+  'src/lib/shops/orders.ts: "shop_refunds (refund_cents, kept_cents, tax_kept_cents, status, executed_at, fee_policy, card_fee_cents)";',
   // Board 177 Receipts: READS the buyer's own paid orders (total and date) to list what left their card; no fee column, no write.
   // DB-13 (audit 2026-10-30): also the order's item, delivery, shipping and tax amounts for the receipt's lines; still no fee column.
   'src/pages/profile/Receipts.tsx: .from("declutter_orders") .select("id, status, total_cents, paid_at, items_cents, premium_cents, delivery_cents, shipping_cents, tax_cents") .eq("buyer_id", uid!) .not("paid_at", "is", null), ) ?? []) as PaidOrderRow[], })',
@@ -1158,7 +1166,11 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // 11-07 (20261107170121, money review owed): + the deposit's half of a shop-delivers order's delivery (LEAD 11-07); still
       // keep_card_fee with card fee 0 and nothing kept (the deposit's card fee is already kept).
       shop_lapse_tax_done: "20261107170121_shops_custom_balance_buyer_pays.sql b9b0df1cfc175a8c",
-      shop_refund_reversed: "20261019071055_shops_refunds_cancels_strikes.sql df880e58ddff9ccd",
+      // Q2-02 SHO-294 (20261206184543, money review 12-06: status, reversals, review_reason and review_held_at only, never
+      // refund_cents or any amount): a refund Stripe fails a second time, or on a card that can't take refunds, is held for a
+      // person instead of reopened forever. shop_refund_reversed (was 20261019071055 df880e58ddff9ccd) now only calls this
+      // one and touches no refund row itself, so it is no longer read here.
+      shop_refund_reopen_or_hold: "20261206184543_shops_no_show_after_handover_refund_reversal_cap.sql 0f7c279739e474df",
       // 20261030150104 (lead lh-authz-rls approve "refunds ... unchanged"): only the admin alert skips test accounts.
       // Preorders (20261108184654): only "AND so.preorder_item_id IS NULL" added to the scan; refunds unchanged.
       shop_refund_sweep: "20261112200351_shops_card_cost_words.sql 30e775fe81aa5518", // 11-12 S010 leftover (lh-money-escrow PASS-with-notes): only the shop notice words changed; refund via shop_write_refund unchanged

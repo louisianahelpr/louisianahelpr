@@ -320,4 +320,5 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.dash.pauseConfirmBody": "Los compradores todavía pueden ver su tienda, pero no pueden pedir. Los pedidos que ya tiene siguen abiertos.",
   "shb.dash.pauseKeepOpen": "Dejarla abierta",
   "shb.dash.pausedRowBody": "Su tienda está en pausa. Los compradores no pueden pedir.",
+  "shb.ord.leftPaymentUnsure": "Parece que no terminó de pagar, así que no se envió nada. Si sí pagó, su pedido aparece en Mis pedidos en un minuto.",
 };

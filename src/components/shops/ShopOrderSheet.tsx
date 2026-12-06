@@ -63,6 +63,9 @@ import { fetchItemPreorders, preorderLabel, requestPreorder } from "@/lib/shops/
 import { PreorderChargeBox } from "./ShopPreorderBits";
 
 const NOTE_MAX = 500;
+// SHO-198: after the phone payment page closes, read the order every 1.5 s for up to 15 s (11 reads).
+const AFTER_PAY_EVERY_MS = 1500;
+const AFTER_PAY_READS = 11;
 
 /**
  * SHO-192 (12-03 review): the hint a stock, closed-today or delivery-distance refusal carries, in the member's language.
@@ -216,16 +219,17 @@ function ShopOrderSheetBody({ shopId, hours }: { shopId: string; hours?: readonl
   };
 
   // SHO-198 (12-03): on the phone app, the payment page closing is not proof of payment (Done without paying closes it
-  // too). Read the order a few times (the webhook marks it held a moment after paying): paid goes to My orders with the
-  // "Order sent" words; still unpaid stays here with the cart and says nothing was charged. Unknown: My orders, as before.
+  // too). Read the order every 1.5 s for up to 15 s (the webhook marks it held after paying, and a cold start can take
+  // several seconds): paid goes to My orders with the "Order sent" words; still unpaid stays here with the cart. We
+  // can't know it wasn't paid, so the words never say "nothing was charged" (Q2-02 review). Unknown: My orders, as before.
   const afterPaymentPage = async (orderId: string | null, sentFlag: string) => {
     let status: string | null = null;
     if (orderId) {
       try {
-        for (let i = 0; i < 4; i++) {
+        for (let i = 0; i < AFTER_PAY_READS; i++) {
           status = await fetchMyOrderStatus(orderId);
-          if ((status && status !== "awaiting_hold") || i === 3) break;
-          await new Promise((r) => window.setTimeout(r, 1500));
+          if ((status && status !== "awaiting_hold") || i === AFTER_PAY_READS - 1) break;
+          await new Promise((r) => window.setTimeout(r, AFTER_PAY_EVERY_MS));
         }
       } catch (readErr) {
         console.warn("[shops] could not read the order after the payment page", readErr);
@@ -235,7 +239,7 @@ function ShopOrderSheetBody({ shopId, hours }: { shopId: string; hours?: readonl
     setOpening(false);
     void qc.invalidateQueries({ queryKey: ["shops", "my-orders"] });
     if (orderId && (status === "awaiting_hold" || status === "superseded")) {
-      toast(tr("shb.ord.leftPayment"));
+      toast(tr("shb.ord.leftPaymentUnsure"));
       return;
     }
     navigate(orderId && status ? `/shops/orders?sent=${sentFlag}` : "/shops/orders");

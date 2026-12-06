@@ -1,9 +1,7 @@
 import type { User as SupaUser } from "@supabase/supabase-js";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useFeature } from "@/hooks/useFeature";
-import type { OrderManagerShare } from "@/lib/declutter/managerMode";
 import type { CartLine } from "@/lib/declutter/api";
-import type { FeeOwed } from "@/components/money/payoutProblems";
 import { useProfileEarnings } from "@/hooks/useProfileTabData";
 import { useFirstPayoutFeeDollars, useFirstPayoutFeeKnown } from "@/hooks/useFirstPayoutFee";
 import { tierFeePercent } from "@/lib/subscriptionTiers";
@@ -76,37 +74,13 @@ export interface HomeMoney {
  * matter for a paid sale not handed over yet, so a member with no paid seller line in the cart skips both reads.
  */
 /** The cart holds a paid sale of the member's own (the only lines a pre-handover payout or a share can come from). */
-function hasPaidSale(cart: readonly Pick<CartLine, "my_side" | "status">[] | null | undefined): boolean {
+export function hasPaidSale(cart: readonly Pick<CartLine, "my_side" | "status">[] | null | undefined): boolean {
   return !!cart?.some((l) => l.my_side === "seller" && l.status === "paid");
 }
 // Each read is made on the loaded module, outside Vite's import().then wrapper (dynamicImportThenDoesNoWork).
-const managerModeApi = () => loadModule(() => import("@/lib/declutter/managerMode"));
 const myReadsApi = () => loadModule(() => import("@/lib/declutter/myReads"));
-type HomeSales = { cents: number; count: number; titles: string[]; afterHandoverCents?: number };
-async function fetchSalesToSend(uid: string, managerOn: boolean, cart: CartLine[] | null): Promise<HomeSales> {
-  const [{ fetchMySalePayouts }, { saleStillToSend }, { salesBeforeHandoverNet }, { fetchFeesOwed }] = await Promise.all([
-    import("@/lib/declutter/salePayouts"),
-    import("@/lib/declutter/payoutWords"),
-    import("@/components/profile/earningsTab/salesComing"),
-    import("@/components/money/payoutProblems"),
-  ]);
-  const sellerPaid = hasPaidSale(cart);
-  const shareRead: Promise<OrderManagerShare[]> = managerOn && sellerPaid ? managerModeApi().then((m) => (m ? m.fetchOrderManagerShares() : untilReload())) : Promise.resolve([]);
-  const [all, shares, owed] = await Promise.all([
-    fetchMySalePayouts(uid),
-    shareRead.catch((): OrderManagerShare[] => []),
-    sellerPaid ? fetchFeesOwed(uid).catch((): FeeOwed[] => []) : Promise.resolve([] as FeeOwed[]),
-  ]);
-  const rows = all.filter(saleStillToSend);
-  const before = cart ? salesBeforeHandoverNet(cart, all, shares, owed) : null;
-  const laterCents = before && before.cents > 0 ? before.cents : 0;
-  return {
-    cents: rows.reduce((n, r) => n + r.amount_cents, 0) + laterCents,
-    count: rows.length + (before && laterCents > 0 ? before.count : 0),
-    titles: [...rows.flatMap((r) => r.items ?? []), ...(before && laterCents > 0 ? before.titles : [])],
-    ...(laterCents > 0 ? { afterHandoverCents: laterCents } : {}),
-  };
-}
+// The sale reads themselves (fetchSalesToSend) load beside Home's first draw, not with it (land #5157, Q178).
+const homeSalesApi = () => loadModule(() => import("./homeSalesToSend"));
 
 export function useHomeMoney(user: SupaUser | null, opts: { withSales?: boolean } = {}): HomeMoney {
   const uid = user?.id;
@@ -126,7 +100,7 @@ export function useHomeMoney(user: SupaUser | null, opts: { withSales?: boolean 
   const cartKnown = cartQ.data !== undefined || cartQ.isError;
   const salesQ = useQuery({
     queryKey: ["declutter", "sale-payouts", uid ?? "", "home-to-send", managerOn],
-    queryFn: () => fetchSalesToSend(uid!, managerOn, cartQ.isError ? null : cartQ.data ?? null),
+    queryFn: () => homeSalesApi().then((m) => (m ? m.fetchSalesToSend(uid!, managerOn, cartQ.isError ? null : cartQ.data ?? null) : untilReload())),
     enabled: salesOn && cartKnown,
     staleTime: 60_000,
   });

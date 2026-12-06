@@ -74,7 +74,7 @@ describe("the notifications ask comes in context (owner 11-20)", () => {
   });
 
   it("never at sign-up or on first load: only a job action, a tap or a settings switch raises the OS prompt", () => {
-    for (const f of ["src/components/SessionManager.tsx", "src/pages/auth/Signup.tsx", "src/pages/auth/SignupPending.tsx", "src/pages/auth/CompleteProfile.tsx", "src/App.tsx", "src/main.tsx"]) {
+    for (const f of ["src/components/SessionManager.tsx", "src/components/WebPushHooks.tsx", "src/pages/auth/Signup.tsx", "src/pages/auth/SignupPending.tsx", "src/pages/auth/CompleteProfile.tsx", "src/App.tsx", "src/main.tsx"]) {
       const src = read(f);
       expect(src.length, f).toBeGreaterThan(500);
       expect(src, f).not.toMatch(/requestPushPermission|Notification\.requestPermission|PushNotifications\.requestPermissions/);

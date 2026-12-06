@@ -322,7 +322,8 @@ const Login = () => {
   };
 
   // V-065: signed in when this page opened: say so, with Go to Home and Log out, never the blank form.
-  const arrival = useSignedInOnArrival();
+  // A session still owing its 6-digit code reopens the code step, never the card.
+  const arrival = useSignedInOnArrival({ onNeedsCode: (factorId) => { setMfaCode(""); setMfaChallenge({ factorId }); } });
   if (arrival.checking || arrival.user) return <LoginAlreadySignedIn {...arrival} />;
   return (
     <AuthShell hideHeader hideBack centerColumn maxWidth="sm" noWebChrome>

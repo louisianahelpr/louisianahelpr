@@ -25,7 +25,7 @@ export const esNewMember: Record<keyof typeof enNewMember, string> = {
   "home.tour.next": "Siguiente",
   "home.tour.done": "Listo",
   "home.tour.home": "Inicio le muestra lo que necesita de usted y lo nuevo cerca de usted",
-  "home.tour.jobsBoth": "En Trabajos encuentra trabajo cerca de usted o sigue los trabajos que publica. Cualquiera puede publicar un trabajo o aplicar",
+  "home.tour.jobsBoth": "En Trabajos encuentra trabajo cerca de usted o sigue los trabajos que publica. Cualquiera puede publicar un trabajo o postularse",
   "home.tour.jobsEarn": "Encuentre trabajos cerca de usted y aplique aquí",
   "home.tour.jobsHire": "Los trabajos que publica y los Helprs que aplican están en Trabajos",
   "home.tour.declBoth": "Venda lo que no necesita y encuentre ofertas aquí",

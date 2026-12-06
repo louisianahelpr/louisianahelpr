@@ -236,6 +236,7 @@ const OUT_OF_SCOPE: Record<string, string> = {
   "scripts/test-signin-link.mjs::ALLOWED_EMAILS": "safety allowlist of test accounts a sign-in link may be minted for (app config)",
   "scripts/typecheck-edge.mjs::SKIP_DIRS": "directory-walk skip set",
   "src/components/ProtectedRoute.tsx::PROFILE_GATE_ALLOWED": "app routing config",
+  "src/components/declutter/BulkActions.tsx::SKIP_WORDS": "app copy map, not an exemption: the words (one / many) for each reason a bulk % off left a listing alone (DEC-356); it excuses no offender",
   "src/components/admin/AdminAuditLog.tsx::SKIP": "app display config (diff fields hidden in the audit log)",
   "scripts/lib/strandedContent.mjs::IGNORED_PATHS": "scope config, not an exemption: path PATTERNS whose lines are regenerated on every landing (generated inventories, the open-work list), so they can never match main line for line; excuses no stranded ref by name (Q1146)",
   "src/test/playwrightWebkitLinuxPin.test.ts::KNOWN_BAD": "denylist, not an exemption: Playwright releases whose Linux WebKit build stops painting, which the pin must never take; a published release never changes its WebKit build, so an entry cannot stop reproducing, and it excuses no offender (nightly-red #2962)",

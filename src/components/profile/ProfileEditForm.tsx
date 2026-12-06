@@ -418,11 +418,10 @@ export function ProfileEditForm({
             column would have meant touching all five. A plain text field with
             a live pill preview gives the chip affordance without changing what
             is persisted. */}
+        {/* Board 41: "I can help with" (public profile: "Helps with"). V-377 (Q4-09): 16px, was 11px. */}
         <div ref={skillsCardRef} data-skills-card className="rounded-2xl liquid-glass p-card space-y-3 scroll-mt-4">
           <div className="flex items-baseline justify-between gap-3">
-            {/* Board 41: "I can help with" (the public profile reads it as "Helps with"). */}
             <div>
-              {/* V-377 (fix queue 12-3 Q4-09): the heading was 11px, smaller than the group names under it. */}
               <Label htmlFor="skills" data-skills-heading="" className="text-ds-16 font-bold block">I can help with</Label>
               {/* F458 (audit 11-10): a poster saw 30 chips with nothing saying they are for Helprs. */}
               <p className="text-ds-11 text-muted-foreground" data-skills-hint="">Only if you want to work jobs.</p>

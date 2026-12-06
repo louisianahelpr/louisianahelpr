@@ -30,9 +30,10 @@ const ONLINE_QUERY_KEY = (userId: string) => ["helpr-tasks", "online", userId] a
 type CardProps = { userId: string; where: { lat: number; lng: number } | null };
 
 // Router-optional (as SosShareButton's TalkToHelprRow): harnesses with no router get a plain page load for the toast's link.
+// The page load spells PROFILE_AREA out, so it is provably not /login (src/test/involuntarySignOutConfirmsLoss.test.ts).
 const PROFILE_AREA = "/profile?tab=profile";
 export function GoOnlineCard(props: CardProps) {
-  return useInRouterContext() ? <RoutedCard {...props} /> : <Card {...props} openProfile={() => window.location.assign(PROFILE_AREA)} />;
+  return useInRouterContext() ? <RoutedCard {...props} /> : <Card {...props} openProfile={() => window.location.assign("/profile?tab=profile")} />;
 }
 
 function RoutedCard(props: CardProps) {

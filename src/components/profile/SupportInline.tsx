@@ -288,11 +288,11 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-2">
-          <Button variant="primary" onClick={onBack}>
-            {wordInLang("acct.help.backToYou", "Back to You")}
-          </Button>
           <Button variant="outline" onClick={reset}>
             {wordInLang("fd.sup.sendAnother", "Send another")}
+          </Button>
+          <Button variant="primary" onClick={onBack}>
+            {wordInLang("acct.help.backToYou", "Back to You")}
           </Button>
         </div>
       </div>

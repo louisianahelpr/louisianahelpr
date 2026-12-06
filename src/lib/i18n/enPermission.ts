@@ -7,10 +7,10 @@
 import { addEnglish } from "./enRegistry";
 
 export const enPermission = {
-  "perm.camera.title": "Camera Access",
-  "perm.camera.body": "Helpr uses your camera to take before/after photos of jobs. Photos stay private and are only shared with the other person on the job.",
+  "perm.camera.title": "Camera",
+  "perm.camera.body": "Take photos for your listings, your profile and your jobs. Listing and profile photos are public. Job photos are shared only with the other person on the job.",
   "perm.camera.cta": "Allow camera",
-  "perm.photos.title": "Photo Library",
+  "perm.photos.title": "Photo library",
   "perm.photos.body": "Pick existing photos from your library to show job details, completed work, or your portfolio. Helpr never reads photos you don't pick.",
   "perm.photos.cta": "Choose from library",
   "perm.location.title": "Location",

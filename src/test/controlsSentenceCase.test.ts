@@ -93,9 +93,11 @@ const TITLE_PROPS = /<(PageHeader|PublicHeaderPage|EmptyState|ProfileTabHeader|A
 // "Post a Wanted" (Sell chooser More ways, owner pick 5, 11-08): Wanted is the Declutter tab's name, as in "Your Wanted posts".
 // "Share your Book me link" (B99 UX-4): Book me is the profile button's name, written as on that button.
 // "Join / Log in" (walk 12-1: read once wl() labels are read): two labels on one button, each sentence case.
+// "You › Notifications" (V-659 / FTU-0577, audit 12-3, the unsubscribe page): a path of two tab names, You and
+// Notifications, each written as on its tab; like "Join / Log in", two labels in one link.
 // "Louisiana Helpr Team" (FTU-0484, fix queue Q5-153): the support thread's name (TEAM_THREAD_NAME, src/lib/teamThread.ts),
 // shown whole on the thread row's badge exactly as the thread is titled everywhere else.
-const NAMES = new Set(["Louisiana Helpr Team", "Join / Log in", "Licensed & Insured", "Licensed & Insured Only", "Top Rated", "Terms of Service", "Answer in Buying", "Your Wanted posts", "Share your Book me link", "Find something in Browse", "Post a Wanted", "See it in Buying"]);
+const NAMES = new Set(["Louisiana Helpr Team", "You › Notifications", "Join / Log in", "Licensed & Insured", "Licensed & Insured Only", "Top Rated", "Terms of Service", "Answer in Buying", "Your Wanted posts", "Share your Book me link", "Find something in Browse", "Post a Wanted", "See it in Buying"]);
 
 function findings(): string[] {
   const bad: string[] = [];

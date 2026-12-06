@@ -113,6 +113,8 @@ const NOT_AN_ENTRY_POINT: Readonly<Record<string, string>> = {
   "src/lib/i18n/enYourPage.ts": "You page words; yp.payout.* are drawn only by PayoutStatusRow.tsx, which takes setupPaused from its caller and draws nothing for setup while paused",
   // Fix queue 12-03 Q1-11 (JOB-286): the job card's dictionary carries the job page's Set up payouts button label.
   "src/lib/i18n/enJobWorking.ts": "the job card's words; jw.payout.setUpBtn is drawn only by JobPageParts' HelprBankSetup, which reads usePayoutSetupPaused() and shows the paused notice instead of the button",
+  // Fix queue 12-03 Q4-09: the account dictionary's one payout phrase is a privacy note on Edit profile's trust card.
+  "src/lib/i18n/enAccount.ts": "account words; its only payout words, pef.trustPrivate (\"Only the Louisiana Helpr team sees your phone and payout bank\"), say who can see the bank on TrustMarksCard; they send nobody to setup",
   "src/lib/payoutSetupPaused.ts": "the notices' own words (\"You'll set up payouts when you're hired\"): they replace setup, they send nobody to it",
 };
 

@@ -218,11 +218,11 @@ function JobReviewReply({ reviewId, initial }: { reviewId: string; initial: stri
             className="w-full text-ds-13 font-sans resize-none"
           />
           <div className="flex gap-2">
-            <Button type="button" size="sm" onClick={save} disabled={saving || draft.trim().length === 0}>
-              {saving ? wordInLang("jdn.saving", "Saving…") : wordInLang("jdn.save", "Save")}
-            </Button>
             <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(false)}>
               {wordInLang("jdn.cancel", "Cancel")}
+            </Button>
+            <Button type="button" size="sm" onClick={save} disabled={saving || draft.trim().length === 0}>
+              {saving ? wordInLang("jdn.saving", "Saving…") : wordInLang("jdn.save", "Save")}
             </Button>
           </div>
         </div>

@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { GUIDE_THUMB_SIZES, guideThumbSrc } from "./guideThumbSrc";
 import { Link, useLocation } from "react-router-dom";
-import { ShoppingCart } from "lucide-react";
+import { Gift, ShoppingCart } from "lucide-react";
 import { amazonCartUrl } from "@/lib/retailerCart";
 import { giftGuides as G } from "@/content/giftGuides";
 import { GUIDE_INDEX } from "@/content/giftGuideIndex";
@@ -105,9 +105,10 @@ export function PickThumb({ pick, size: sizeProp, eager }: { pick: CatalogPick; 
       </span>
     );
   }
-  // Lead 2026-11-18: a clean white tile with the store's name ("Amazon", "Walmart"), never a blank gap.
+  // Lead 2026-11-18: never a blank gap. A Louisiana shop or sponsor shows its name (initials on a phone, V-546).
   const label = storeLabel(pick);
-  const ini = (pick.store === "louisiana" || pick.store === "sponsor") ? letterInitials(label) : "";
+  const local = pick.store === "louisiana" || pick.store === "sponsor";
+  const ini = local ? letterInitials(label) : "";
   // V-546: a shop's long name broke mid-word in the phone's small tile ("Photograp / hy"); a phone shows its initials.
   if (ini) {
     return (
@@ -118,7 +119,15 @@ export function PickThumb({ pick, size: sizeProp, eager }: { pick: CatalogPick; 
       </span>
     );
   }
-  return <span className="gg-thumb gg-letter" aria-hidden="true" data-gift-letter="">{label}</span>;
+  if (local) return <span className="gg-thumb gg-letter" aria-hidden="true" data-gift-letter="">{label}</span>;
+  // V-009 (first-time audit 12-03): a store's name as big text ("Walmart", "Ulta Beauty") where the photo should be
+  // looked broken. A photo-less gift now shows a small gift icon on the white tile; the link still says the store
+  // to screen readers. A Louisiana shop or sponsor keeps its name or initials above (V-546): that is its logo stand-in.
+  return (
+    <span className="gg-thumb gg-letter gg-nophoto" aria-hidden="true" data-gift-letter="" data-gift-nophoto="">
+      <Gift />
+    </span>
+  );
 }
 
 /** V-546: "Summar T. Photography" -> "ST"; a one-word name ("TABASCO") gives "" and keeps its full name. */

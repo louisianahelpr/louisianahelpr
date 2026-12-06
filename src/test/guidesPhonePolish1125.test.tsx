@@ -144,7 +144,11 @@ describe("#7 a gift row is about 88px", () => {
     // The row's 8px top + the price's 20px line - 3px (a 44px box centres a 22px icon 11px down) = the icon 8px under it.
     expect(px(icons.top)).toBe(item[0] + 20 - 3);
     expect(icons.bottom).toBe("auto");
-    expect(rule(".gg .gg-list>:where([data-gift-pick])>.gg-dupe").top).toBe(icons.top);
+    // V-010 (first-time audit 12-03): "shop similar" (~85px) beside the cart ran into the name, so on a phone it has its
+    // own line at the row's foot (bottom-right), and the row keeps a 36px strip for it.
+    const dupe = rule(".gg .gg-list>:where([data-gift-pick])>.gg-dupe,.gg .gg-list>:where([data-gift-pick])>.gg-dupe-solo");
+    expect([dupe.top, dupe.bottom, dupe.right]).toEqual(["auto", "0", "0"]);
+    expect(rule(".gg .gg-list>li[data-gift-pick]:has(>.gg-dupe)")["padding-bottom"]).toBe("36px");
     // Bottom-of-row icons (the 11-22 phone rule) were what left the blank band: none of the block's rules pins them there.
     expect(block).not.toMatch(/gg-heart-pick[^{]*\{[^}]*bottom:0/);
   });

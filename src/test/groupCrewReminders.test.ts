@@ -46,7 +46,7 @@ import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 // @mutate supabase/migrations/20261005172453_crew_block_and_unanswered_spot.sql |     'proof_after_urls',\n    'response_deadline'\n  ]; |     'proof_after_urls'\n  ];
 // @mutate supabase/migrations/20261103025348_crew_seat_takes_helpr_schedule_lock.sql | v_crew_deadline := LEAST(GREATEST(LEAST(COALESCE(p_deadline, now() + interval '48 hours'), now() + interval '48 hours'), now() + interval '55 minutes'), v_cutoff); | v_crew_deadline := p_deadline;
 // @mutate supabase/migrations/20261206163412_helpr_block_waives_cancel_fee.sql |        WHERE r.role = 'admin'\n         AND v_new_block;\n      v_settled := v_settled \|\| jsonb_build_object('job_id', v_crew.id |        WHERE r.role = 'admin';\n      v_settled := v_settled \|\| jsonb_build_object('job_id', v_crew.id
-// @mutate supabase/migrations/20261203220648_arrival_without_job_pin_needs_poster.sql |   IF v_row.helper_confirmed_at IS NULL THEN\n    RAISE EXCEPTION 'helper_not_confirmed' USING ERRCODE = '23514',\n      HINT = 'Confirm the job before marking arrival.'; |   IF false THEN\n    RAISE EXCEPTION 'helper_not_confirmed' USING ERRCODE = '23514',\n      HINT = 'Confirm the job before marking arrival.';
+// @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |   IF v_row.helper_confirmed_at IS NULL THEN\n    RAISE EXCEPTION 'helper_not_confirmed' USING ERRCODE = '23514',\n      HINT = 'Confirm the job before marking arrival.'; |   IF false THEN\n    RAISE EXCEPTION 'helper_not_confirmed' USING ERRCODE = '23514',\n      HINT = 'Confirm the job before marking arrival.';
 // @mutate supabase/functions/auto-expire-jobs/index.ts |       .not("is_group_job", "is", true)\n      .lte("date_needed", tomorrow) |       .lte("date_needed", tomorrow)
 const root = resolve(__dirname, "../..");
 const MIGRATIONS = resolve(root, "supabase/migrations");
@@ -242,8 +242,9 @@ describe("a crew gets its reminders, auto-start and counts (Q728)", () => {
     expect(body("accept_group_application")).toMatch(/now\(\) \+ interval '48 hours'\), now\(\) \+ interval '55 minutes'\)/);
     expect(block).toMatch(/WHERE r\.role = 'admin'\s+AND v_new_block;/);
     expect(block).toMatch(/GET DIAGNOSTICS v_updated = ROW_COUNT;\s+v_new_block := v_updated > 0;/);
-    // Restated verbatim (no-pin branch only) by 20261203220648 (JOB-253); the unconfirmed-arrival refusal is unchanged.
-    expect(EFFECTIVE.get("rpc_group_member_mark_arrival")?.file).toBe("20261203220648_arrival_without_job_pin_needs_poster.sql");
+    // Restated verbatim (no-pin branch only) by 20261203220648 (JOB-253), then by 20261206175918 (JOB-494: the GPS verdict and the
+    // named notice); the unconfirmed-arrival refusal is unchanged.
+    expect(EFFECTIVE.get("rpc_group_member_mark_arrival")?.file).toBe("20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql");
     expect(body("rpc_group_member_mark_arrival")).toMatch(/IF v_row\.helper_confirmed_at IS NULL THEN\s+RAISE EXCEPTION 'helper_not_confirmed'/);
     expect(body("enforce_group_member_lifecycle_server_owned")).toMatch(/'response_deadline'\s+\];[\s\S]*NEW\.response_deadline\s+:= NULL;/);
     const proof = readFileSync(resolve(root, "src/test/pglite/crewBlockAndUnansweredSpot.pglite.mjs"), "utf8");

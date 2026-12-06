@@ -133,6 +133,10 @@ export const enJobWorking = {
   "jw.dispute.posterSaid": "The person who posted it said:",
   "jw.dispute.addSideAndPhotos": "Add your side and photos",
   "jw.dispute.addPhotos": "Add photos",
+  // Fix queue 12-03 Q1-29 (JOB-498): a crew member's "I'm on my way" is greyed until 2 hours before the start.
+  "jw.crewTurnsOnAt": "This button turns on at {time}",
+  "jw.crewTurnsOnAtDay": "This button turns on at {time} on {day}",
+  "jw.crewTurnsOnDay": "This button turns on {day}",
 } as const;
 
 addEnglish(enJobWorking);

@@ -23686,6 +23686,10 @@ export type Database = {
         Args: { _helper_id: string; _job_id: string }
         Returns: Json
       }
+      rpc_poster_remove_crew_member: {
+        Args: { _job_id: string; _slot_id: string }
+        Returns: Json
+      }
       rpc_poster_report_member_no_show: {
         Args: { _job_id: string; _member_id: string }
         Returns: Json

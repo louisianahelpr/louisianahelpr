@@ -125,4 +125,8 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.dispute.posterSaid": "La persona que publicó el trabajo dijo:",
   "jw.dispute.addSideAndPhotos": "Agregar su versión y fotos",
   "jw.dispute.addPhotos": "Agregar fotos",
+  // Fix queue 12-03 Q1-29 (JOB-498).
+  "jw.crewTurnsOnAt": "Este botón se activa a las {time}",
+  "jw.crewTurnsOnAtDay": "Este botón se activa a las {time} el {day}",
+  "jw.crewTurnsOnDay": "Este botón se activa el {day}",
 };

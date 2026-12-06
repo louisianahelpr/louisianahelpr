@@ -1,7 +1,8 @@
 /**
  * Q2331 (owner 2026-11-03, via the lead: "first name + last initial"): three notices named a known person by
  * role: "A Helpr you picked didn't answer in time" (expire_unanswered_offers), "A Helpr gave up <date>"
- * (series_release_dates) and "The person who posted this job ... has taken you off it" (GroupJobHelpers).
+ * (series_release_dates) and "The person who posted this job ... has taken you off it" (GroupJobHelpers; since JOB-495,
+ * 20261206175919, written server-side by rpc_poster_remove_crew_member, because the poster's browser cannot insert it).
  * Each now says who ("Bea T."), and the role words survive only as the fallback for a blank name: the SQL
  * passes them to member_display_name, the client to formatName. Reads the EFFECTIVE (newest) definitions,
  * comments blanked. Behaviour (names, blank names, a "%" in a name, 3x replay, grants):
@@ -10,7 +11,7 @@
  * @mutate supabase/migrations/20261109211412_notices_plain_back_office_words.sql | ELSE public.member_display_name((SELECT p.full_name FROM public.profiles p WHERE p.user_id = v_slot.helper_id), 'A Helpr you picked')\n                    \|\| ' didn''t answer | ELSE 'A Helpr you picked' \|\| ' didn''t answer
  * @mutate supabase/migrations/20261108202000_no_show_notice_server_side.sql | ELSE '%6$s gave up %1$s on | ELSE 'A Helpr gave up %1$s on
  * @mutate supabase/migrations/20261112025718_departed_member_scrub_one_word_names.sql | WHERE o.parent_job_id = n.job_id AND o.helper_id = OLD.user_id) | WHERE false AND o.parent_job_id = n.job_id AND o.helper_id = OLD.user_id)
- * @mutate src/components/GroupJobHelpers.tsx | message: `${formatName(myName, "The person who posted this job")} is still | message: `The person who posted this job is still
+ * @mutate supabase/migrations/20261206175919_poster_remove_crew_member_tells_them.sql | SELECT public.member_display_name(p.full_name, 'The person who posted this job') INTO v_name | SELECT 'The person who posted this job'::text INTO v_name
  */
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
@@ -40,10 +41,13 @@ describe("notices name the person, not the role", () => {
     expect(sql).not.toMatch(/'A Helpr gave up/);
   });
 
-  it("GroupJobHelpers: the removal notice names the poster", () => {
+  it("rpc_poster_remove_crew_member: the removal notice names the poster (JOB-495 moved it off the client)", () => {
+    const sql = body("rpc_poster_remove_crew_member");
+    expect(sql).toMatch(/member_display_name\(p\.full_name, 'The person who posted this job'\)/);
+    expect(sql).toMatch(/v_name \|\| ' is still putting the crew together/);
+    // The client no longer writes it (its insert was refused for every poster).
     const src = blankComments(fs.readFileSync("src/components/GroupJobHelpers.tsx", "utf8"));
-    expect(src).toContain('message: `${formatName(myName, "The person who posted this job")} is still putting this crew together and took you off this job.');
-    expect(src.split("The person who posted this job").length - 1).toBe(1);
+    expect(src).not.toContain("is still putting this crew together");
   });
 
   it("a deleted series Helpr's name leaves the gave-up notice: the scrub matches the series tables", () => {

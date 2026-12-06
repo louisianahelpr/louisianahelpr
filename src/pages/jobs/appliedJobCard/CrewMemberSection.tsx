@@ -34,6 +34,7 @@ import { JobActionChip, JobStepPrimaryButton } from "@/components/job-card/JobAc
 import { JobStepRowSlot } from "@/components/job-card/jobStepRow";
 import { JobCountdown } from "@/components/job-card/JobCountdown";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
+import { crewLeaveDescription } from "./crewLeaveCopy";
 import { CREW_ACCEPT_COPY } from "./crewAcceptCopy";
 import { AwardGateDialog } from "@/components/AwardGateDialog";
 import { reasonFromMissing, type AcceptMissing } from "@/lib/awardGate";
@@ -453,10 +454,7 @@ export function CrewMemberSection({
             open={cancelOpen}
             onOpenChange={setCancelOpen}
             title={step === "confirm" ? "Turn down this spot?" : "Leave this crew?"}
-            description={
-              `Your spot on "${job.title}" reopens for other Helprs right away, and the person who posted it is told now.` +
-              (step === "confirm" ? ` ${wordInLang("jw.crewDeclineNoStrike", "Turning it down isn't a strike.")}` : "")
-            }
+            description={crewLeaveDescription(job, step === "confirm")}
             callout={
               step === "confirm"
                 ? undefined

@@ -58,6 +58,8 @@ export const SHOPS_RPC_ERROR_COPY = {
   // Digital downloads (20261108185110): the buyer reports a broken or not-as-described file.
   shops_report_digital_problem: {
     account_restricted: SC.account_restricted,
+    // SHO-354 (20261206165330): one report per order.
+    already_reported: SC.already_reported,
     feature_disabled: SC.feature_disabled,
     invalid_note: "Say what is wrong with the file, in under 500 characters.",
     invalid_reason: "Choose what is wrong with the file.",

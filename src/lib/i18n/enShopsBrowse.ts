@@ -275,6 +275,9 @@ export const enShopsBrowse = {
   "shb.rev.sentPublicShop": "It counts in the buyer's rating.",
   "shb.rev.sentWaiting": "It shows once they review too, or on {day}.",
   "shb.err.reviewWindowClosed": "Reviews for this order are closed. They close 30 days after the handover, and while a problem with the order is open.",
+  // Fix queue 12-03 Q1-24 (SHO-355, SHO-354).
+  "shb.err.serviceNoDelivery": "A service has nothing to deliver. Choose pickup, or order it on its own.",
+  "shb.err.alreadyReported": "You already reported this. Louisiana Helpr is looking at it.",
 } as const;
 
 addEnglish(enShopsBrowse);

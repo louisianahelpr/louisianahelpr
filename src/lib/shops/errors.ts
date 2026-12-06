@@ -186,6 +186,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   delivery_too_far: "That address is farther than this shop delivers. Choose pickup or another address.",
   delivery_outside_louisiana: "Enter a Louisiana address. Shops deliver in Louisiana only.",
   at_buyer_no_delivery: "Work done at your place has nothing to deliver. Choose pickup.",
+  // SHO-355 (fix queue 12-03 Q1-24): a haircut, lesson or lawn job has nothing to deliver (shop-checkout).
+  service_no_delivery: "A service has nothing to deliver. Choose pickup, or order it on its own.",
   delivery_frozen: "This order's delivery can't change now. Start a new order to change it.",
   // Helpr delivery (20261106194913, 20261106223244): a Helpr delivers at Declutter's price for the road miles.
   shop_no_helpr_delivery: "This shop doesn't offer Helpr delivery. Choose pickup.",
@@ -243,6 +245,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   comment_too_long: "Keep the review to 1,000 characters.",
   review_contact_info: "Reviews can't include phone numbers, emails or links.",
   already_reviewed: "You already reviewed this order.",
+  // SHO-354 (fix queue 12-03 Q1-24): a second "Report a problem" on the same download (shops_report_digital_problem).
+  already_reported: "You already reported this. Louisiana Helpr is looking at it.",
   // SHO-428 (20261204071406): reviews close 30 days after the handover and while a problem with the order is open.
   review_window_closed: "Reviews for this order are closed. They close 30 days after the handover, and while a problem with the order is open.",
   // Preorders (20261108184654): the shop's settings.
@@ -349,6 +353,8 @@ export const SHOPS_ERROR_KEYS = {
   custom_orders_need_setup: "shb.err.customOrdersNeedSetup",
   service_no_stock: "shb.err.serviceNoStock",
   review_window_closed: "shb.err.reviewWindowClosed",
+  service_no_delivery: "shb.err.serviceNoDelivery",
+  already_reported: "shb.err.alreadyReported",
 } as const satisfies Record<string, MsgKey>;
 
 /**

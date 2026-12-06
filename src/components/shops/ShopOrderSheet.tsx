@@ -31,7 +31,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { DatePickerField } from "@/components/DatePickerField";
 import { openExternalUrl } from "@/lib/openExternalUrl";
-import { fetchShopItems, formatItemPrice } from "@/lib/shops/items";
+import { fetchShopItems, formatItemPrice, hasNothingToDeliver } from "@/lib/shops/items";
 import { fetchItemOptions } from "@/lib/shops/variants";
 import { deliveryAddressProblem, fetchDeliveryOffer, fetchHelprDeliveryQuote, type HelprQuote } from "@/lib/shops/delivery";
 import {
@@ -165,8 +165,10 @@ export default function ShopOrderSheet({ shopId, hours }: { shopId: string; /** 
   const atHomeMixed = atHome && chosen.length > 1;
   const svcOk = svc.line1.trim().length >= 3 && svc.city.trim().length >= 2 && /^[0-9]{5}$/.test(svc.postal_code.trim()) && isLouisianaZip(svc.postal_code);
   // Restack (l106 + delivery): work done at the buyer's place has nothing to deliver (the server refuses it too).
-  const delivers = offer.data?.delivers === true && !atHome && !preorderChosen;
-  const helprOffered = offer.data?.helpr_delivery === true && !atHome && !preorderChosen;
+  // SHO-355: neither does a haircut, a lesson or lawn care (any service that hands nothing back).
+  const noDelivery = chosen.some((l) => hasNothingToDeliver(l.item));
+  const delivers = offer.data?.delivers === true && !noDelivery && !preorderChosen;
+  const helprOffered = offer.data?.helpr_delivery === true && !noDelivery && !preorderChosen;
   const delivering = delivers && wantsDelivery;
   const helpring = helprOffered && wantsHelpr;
   const deliveryCents = delivering ? offer.data?.fee_cents ?? 0 : 0;

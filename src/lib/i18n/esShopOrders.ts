@@ -85,4 +85,8 @@ export const esShopOrders: Record<keyof typeof enShopOrders, string> = {
   "shv.parishes": "Parroquias que atiende",
   "shv.openAgain": "Abrir mi tienda otra vez",
   "shv.pause": "Pausar mi tienda (vacaciones)",
+  // Fix queue 12-03 Q1-24 (SHO-352, SHO-354): digital downloads.
+  "sho.dl.openFailed": "No pudimos abrir la descarga. Intente otra vez.",
+  "sho.dl.reportedBuyer": "Usted reportó un problema el {date}. Louisiana Helpr lo está revisando, y a la tienda no se le paga hasta entonces.",
+  "sho.dl.reportedShop": "El comprador reportó un problema con el archivo. Louisiana Helpr lo revisa antes de que se le pague.",
 };

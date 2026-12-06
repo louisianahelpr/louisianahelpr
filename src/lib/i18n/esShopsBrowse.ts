@@ -265,4 +265,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.rev.sentPublicShop": "Ya cuenta en la calificación del comprador.",
   "shb.rev.sentWaiting": "Se muestra cuando la otra persona también deje la suya, o el {day}.",
   "shb.err.reviewWindowClosed": "Las reseñas de este pedido están cerradas. Se cierran 30 días después de la entrega y mientras haya un problema abierto con el pedido.",
+  // Fix queue 12-03 Q1-24 (SHO-355, SHO-354).
+  "shb.err.serviceNoDelivery": "Un servicio no tiene nada que entregar. Elija recoger, o pídalo por separado.",
+  "shb.err.alreadyReported": "Usted ya reportó esto. Louisiana Helpr lo está revisando.",
 };

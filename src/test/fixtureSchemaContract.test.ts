@@ -122,6 +122,10 @@ const ACKNOWLEDGED: Record<string, string> = {
     "Not a facilitator_threshold_alerts row: the literal is Stripe Identity's verified_outputs.dob ({ year, month, " +
     "day }), the verified person's birth date, so 1990 is a real value. The shape match picks the alerts table " +
     "because `year` is distinctive there (land-a-r2, land #5144, 2026-12-04).",
+  "src/test/fixQueue1203/q1-12-idv.edge.test.ts: facilitator_threshold_alerts.year":
+    "Not a facilitator_threshold_alerts row: the literal is Stripe Identity's verified_outputs.dob ({ year, month, " +
+    "day }) in the stripe-idv-webhook mock (FTU-1436 (c)), the verified person's birth date, so 1990 is a real " +
+    "value. Same shape as the q4-27 entry above (fix queue Q1-12, 2026-12-06).",
   "src/test/edge/create-payment.test.ts: jobs.budget":
     "The '$0 refund' scenario models a capture consumed entirely by the service " +
     "fee, seeded as budget 0 + customer_fee_amount 2. `jobs_budget_range` has " +

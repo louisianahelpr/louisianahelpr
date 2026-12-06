@@ -84,7 +84,7 @@ export const enJobPoster = {
   "jp.idNoteHelprs": "Helprs verify their ID when they accept your offer.",
   "jp.idNoteWithPoster": "Helprs verify their ID when they accept your offer. You verify yours once, when you send your first offer.",
   // JOB-562 (deep audit 12-03): Admin > Jobs, Remove Job and Manual Override > Cancel go through admin_cancel_job.
-  "jp.adminRemoveRefund": "The poster gets back everything they paid. No cancellation fee.",
+  "jp.adminRemoveRefund": "The poster is refunded within the hour, with no cancellation fee. The service fee, card fee and any setup fee aren't refunded.",
   "jp.adminRemoveHold": "The hold on the poster's card is let go. They aren't charged.",
   "jp.adminNoCancelPaid": "This job's money has been paid or is about to be, so it can't be removed or cancelled here. Use Refund Poster.",
   "jp.adminCancelPaid": "This job's money has been paid or is about to be, so it can't be cancelled here. Use Refund Poster.",
@@ -95,8 +95,11 @@ export const enJobPoster = {
   "jp.adminCancelFailed": "Couldn't cancel that job. Try again.",
   // JOB-563 (deep audit 12-03): Manual Override no longer offers Mark complete (it never paid the Helpr).
   "jp.adminOverridePick": "Pick a status first.",
-  "jp.adminOverrideNoComplete": "To give the poster money back, use Refund Poster. To pay the Helpr, approve the job in the approval queue once they mark it done.",
+  "jp.adminOverrideNoComplete": "There's no Complete here because it never paid the Helpr. If the Helpr marked the job done, approve it in the approval queue.",
   "jp.adminCancelParty": "You're part of this job, so another admin has to cancel it. Nothing was changed.",
+  // JOB-562 review 2: Manual Override's money note (Cancel refunds through the hourly sweep), and a disputed job.
+  "jp.adminOverrideRefundNote": "Cancel refunds a paid poster within the hour, with no cancellation fee. Don't also use Refund Poster.",
+  "jp.adminCancelDispute": "This job is in a dispute. Decide it in Disputes.",
 } as const;
 
 addEnglish(enJobPoster);

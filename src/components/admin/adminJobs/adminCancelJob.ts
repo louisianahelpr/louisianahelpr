@@ -11,6 +11,7 @@ const REFUSALS: Record<string, MsgKey> = {
   job_not_found: "jp.adminCancelGone",
   reason_required: "jp.adminCancelReason",
   admin_is_party: "jp.adminCancelParty",
+  decide_in_disputes: "jp.adminCancelDispute",
 };
 
 /**
@@ -30,6 +31,9 @@ export async function adminCancelJob(args: { jobId: string; expectedStatus: stri
   throw new Error(t(code ? REFUSALS[code] : "jp.adminCancelFailed"));
 }
 
-/** JOB-562: Remove and Cancel are offered only while no money has been paid out or is about to be. */
+/**
+ * JOB-562: Remove and Cancel are offered only while no money has been paid out or is about to be, and never on a
+ * disputed job (its money is decided in Disputes; admin_cancel_job refuses it with decide_in_disputes).
+ */
 export const adminCanCancelJob = (job: { status: string; payment_status?: string | null }) =>
-  job.status !== "completed" && job.status !== "cancelled" && job.payment_status !== "payout_pending" && job.payment_status !== "released";
+  job.status !== "completed" && job.status !== "cancelled" && job.status !== "disputed" && job.payment_status !== "payout_pending" && job.payment_status !== "released";

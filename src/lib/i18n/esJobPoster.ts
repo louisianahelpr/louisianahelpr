@@ -63,7 +63,7 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.idFirstOffer": "Su primera oferta: Stripe revisa una identificación con foto y una selfie antes de enviarla. Toma unos 2 minutos, una sola vez.",
   "jp.idNoteHelprs": "Los Helprs verifican su identificación cuando aceptan su oferta.",
   "jp.idNoteWithPoster": "Los Helprs verifican su identificación cuando aceptan su oferta. Usted verifica la suya una vez, cuando envía su primera oferta.",
-  "jp.adminRemoveRefund": "El cliente recibe de vuelta todo lo que pagó. Sin cargo por cancelación.",
+  "jp.adminRemoveRefund": "Se le devuelve el dinero al cliente dentro de una hora, sin cargo por cancelación. No se devuelven la tarifa de servicio, la de la tarjeta ni la de configuración, si la hubo.",
   "jp.adminRemoveHold": "Se libera la retención en la tarjeta del cliente. No se le cobra.",
   "jp.adminNoCancelPaid": "El dinero de este trabajo ya se pagó o está por pagarse, así que no se puede quitar ni cancelar aquí. Use Refund Poster.",
   "jp.adminCancelPaid": "El dinero de este trabajo ya se pagó o está por pagarse, así que no se puede cancelar aquí. Use Refund Poster.",
@@ -73,6 +73,8 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.adminCancelReason": "Primero diga por qué. Se le envía al cliente.",
   "jp.adminCancelFailed": "No se pudo cancelar ese trabajo. Inténtelo de nuevo.",
   "jp.adminOverridePick": "Primero elija un estado.",
-  "jp.adminOverrideNoComplete": "Para devolverle el dinero al cliente, use Refund Poster. Para pagarle al Helpr, apruebe el trabajo en la cola de aprobación cuando lo marque como terminado.",
+  "jp.adminOverrideNoComplete": "Aquí no hay Completar porque nunca le pagaba al Helpr. Si el Helpr marcó el trabajo como terminado, apruébelo en la cola de aprobación.",
   "jp.adminCancelParty": "Usted es parte de este trabajo, así que otro admin tiene que cancelarlo. No se cambió nada.",
+  "jp.adminOverrideRefundNote": "Cancelar le devuelve el dinero a un cliente que ya pagó dentro de una hora, sin cargo por cancelación. No use también Refund Poster.",
+  "jp.adminCancelDispute": "Este trabajo está en disputa. Decídalo en Disputes.",
 };

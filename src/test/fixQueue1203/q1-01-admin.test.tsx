@@ -9,6 +9,12 @@
  * JOB-563 (override half): Manual Override's "Mark complete" left the money in escrow with the Helpr told "Job
  * completed!", and Re-open was pre-picked for a cancelled job.
  *
+ * JOB-562 review 2 (12-06): the Remove dialog promised "everything they paid" back (the sweep keeps the service fee, card
+ * fee and any setup fee), the override still said refunds are never automatic (an em dash, and false), crew members got
+ * no cancel notice (app.sanctioned_cancel silenced notify_on_job_update), a disputed job could be cancelled past the
+ * dispute decision, and Re-open left the admin_removed waiver behind. SQL behaviour of 20261206143054:
+ * src/test/pglite/adminCancelTellsTheCrew.pglite.mjs (GREEN 3x, RED with NEW_MIGRATION=skip and on 6 mutants).
+ *
  * Red before (origin/train/ftux-1203 283f98a9ae, measured by running this file against that tree): every test below
  * failed (no adminCancelJob module, Remove Job on a payout_pending job, Mark complete offered and Re-open pre-picked).
  *
@@ -16,8 +22,13 @@
  * @mutate src/components/admin/adminJobs/JobDetailDialog.tsx |                 {!viewerIsParty && adminCanCancelJob(detailJob) && ( |                 {!viewerIsParty && (
  * @mutate src/components/admin/adminJobs/StatusOverrideDialog.tsx |                 .filter((opt) => opt.id !== "cancelled" \|\| (detailJob ? adminCanCancelJob(detailJob) : false)) |                 .filter(() => true)
  * @mutate src/components/admin/adminJobs/adminCancelJob.ts |   admin_is_party: "jp.adminCancelParty", |   admin_is_party: "jp.adminCancelFailed",
- * @mutate supabase/migrations/20261206133653_admin_cancel_job_settles_no_fee.sql |     RAISE EXCEPTION 'admin_is_party' USING | RAISE NOTICE 'admin_is_party' USING
- * @mutate src/components/admin/adminJobs/adminCancelJob.ts |   job.status !== "completed" && job.status !== "cancelled" && job.payment_status !== "payout_pending" && job.payment_status !== "released"; |   job.status !== "cancelled";
+ * @mutate supabase/migrations/20261206143054_admin_cancel_tells_the_crew.sql |     RAISE EXCEPTION 'admin_is_party' USING | RAISE NOTICE 'admin_is_party' USING
+ * @mutate src/components/admin/adminJobs/adminCancelJob.ts |   job.status !== "completed" && job.status !== "cancelled" && job.status !== "disputed" && job.payment_status !== "payout_pending" && job.payment_status !== "released"; |   job.status !== "cancelled";
+ * @mutate src/components/admin/adminJobs/adminCancelJob.ts | job.status !== "cancelled" && job.status !== "disputed" && | job.status !== "cancelled" &&
+ * @mutate src/components/admin/adminJobs/adminCancelJob.ts |   decide_in_disputes: "jp.adminCancelDispute", |   decide_in_disputes: "jp.adminCancelFailed",
+ * @mutate src/components/admin/AdminJobs.tsx |       const parties = [detailJob.customer_id, cancelling ? null : detailJob.helper_id] |       const parties = [detailJob.customer_id, detailJob.helper_id]
+ * @mutate src/components/admin/adminJobs/StatusOverrideDialog.tsx | {t("jp.adminOverrideRefundNote")} | Refunds aren't issued automatically
+ * @mutate supabase/migrations/20261206143054_admin_cancel_tells_the_crew.sql |     RAISE EXCEPTION 'decide_in_disputes' USING | RAISE NOTICE 'decide_in_disputes' USING
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -121,7 +132,10 @@ describe("Q1-01: Remove Job and Override > Cancel settle the money", () => {
   it("JOB-562: Remove job says what happens to the money", () => {
     const props = { open: true, deleteReason: "", deleting: false, onOpenChange: vi.fn(), onReasonChange: vi.fn(), onCancel: vi.fn(), onConfirm: vi.fn() };
     const { unmount } = render(<RemoveJobDialog {...props} detailJob={job()} />);
-    expect(screen.getByText("The poster gets back everything they paid. No cancellation fee.")).toBeTruthy();
+    // JOB-562 review 2: true words. The admin_removed waiver zeroes the cancellation fee only; the sweep keeps the service
+    // fee, card fee and any setup fee (void-cancelled-payments, noFeeRecorded), so "everything they paid" was false.
+    expect(screen.getByText("The poster is refunded within the hour, with no cancellation fee. The service fee, card fee and any setup fee aren't refunded.")).toBeTruthy();
+    expect(screen.queryByText(/everything they paid/)).toBeNull();
     unmount();
     render(<RemoveJobDialog {...props} detailJob={job({ payment_status: "held", status: "open", helper_id: null } as Partial<Job>)} />);
     expect(screen.getByText("The hold on the poster's card is let go. They aren't charged.")).toBeTruthy();
@@ -157,10 +171,69 @@ describe("Q1-01: Manual Override", () => {
     const set = screen.getByRole("button", { name: "Pick a status first." }) as HTMLButtonElement;
     expect(set.disabled).toBe(true);
     // JOB-562 review: plain next steps, never a note about a button that is gone.
-    expect(screen.getByText("To give the poster money back, use Refund Poster. To pay the Helpr, approve the job in the approval queue once they mark it done.")).toBeTruthy();
+    expect(screen.getByText("There's no Complete here because it never paid the Helpr. If the Helpr marked the job done, approve it in the approval queue.")).toBeTruthy();
     expect(screen.queryByText(/Mark complete/)).toBeNull();
     const src = blankComments(readFileSync("src/components/admin/AdminJobs.tsx", "utf8"));
     expect(src).toContain('useState<"open" | "cancelled" | null>(null)');
     expect(src).not.toMatch(/setOverrideStatus\([^)]*"completed"/);
+  });
+});
+
+describe("Q1-01: JOB-562 review 2", () => {
+  it("JOB-562: the override says Cancel refunds within the hour and not to also use Refund Poster (the old em-dash line is gone)", () => {
+    render(<StatusOverrideDialog {...overrideProps(job())} />);
+    expect(screen.getByText("Cancel refunds a paid poster within the hour, with no cancellation fee. Don't also use Refund Poster.")).toBeTruthy();
+    expect(screen.queryByText(/aren't issued automatically/)).toBeNull();
+    const src = blankComments(readFileSync("src/components/admin/adminJobs/StatusOverrideDialog.tsx", "utf8"));
+    expect(src).not.toContain("Refunds aren't issued automatically \u2014");
+    expect(src).toContain('{t("jp.adminOverrideRefundNote")}');
+  });
+
+  it("JOB-562: a disputed job offers no Remove or Cancel and says to decide it in Disputes; the server refusal reads the same", async () => {
+    const disputed = job({ status: "disputed", payment_status: "escrow" } as Partial<Job>);
+    expect(adminCanCancelJob(disputed)).toBe(false);
+    const { unmount } = render(<JobDetailDialog {...detailProps(disputed)} />);
+    expect(screen.queryByRole("button", { name: /Remove Job/ })).toBeNull();
+    expect(screen.getByTestId("admin-job-no-cancel").textContent).toBe("This job is in a dispute. Decide it in Disputes.");
+    unmount();
+    render(<StatusOverrideDialog {...overrideProps(disputed)} />);
+    expect(screen.queryByRole("button", { name: "Cancel", pressed: false })).toBeNull();
+    rpcError = { message: "decide_in_disputes" };
+    await expect(adminCancelJob({ jobId: "job-1", expectedStatus: "disputed", reason: "x", removal: true }))
+      .rejects.toThrow("This job is in a dispute. Decide it in Disputes.");
+  });
+
+  it("JOB-562: the Helpr and crew are told by the trigger, so the admin screen tells only the poster on a cancel", () => {
+    const src = blankComments(readFileSync("src/components/admin/AdminJobs.tsx", "utf8"));
+    const del = src.slice(src.indexOf("const handleDelete"), src.indexOf("const handleRefund"));
+    const ovr = src.slice(src.indexOf("const handleStatusOverride"), src.indexOf("// Owner 2026-10-27"));
+    expect(del.length).toBeGreaterThan(500);
+    expect(del).toContain("user_id: detailJob.customer_id,");
+    expect(del, "Remove still sends its own Helpr notice (a single Helpr is told twice)").not.toContain("user_id: detailJob.helper_id");
+    expect(ovr).toContain("const parties = [detailJob.customer_id, cancelling ? null : detailJob.helper_id]");
+  });
+
+  it("JOB-562: the newest admin_cancel_job leaves the cancel notice on, refuses a dispute first, and Re-open drops the waiver", () => {
+    const files = readdirSync("supabase/migrations").filter((f) => f.endsWith(".sql")).sort().reverse();
+    const newest = (re: RegExp) => files.find((f) => re.test(blankSqlComments(readFileSync(`supabase/migrations/${f}`, "utf8"))));
+    const file = newest(/CREATE OR REPLACE FUNCTION public\.admin_cancel_job\(/);
+    expect(file).toBeTruthy();
+    const sql = blankSqlComments(readFileSync(`supabase/migrations/${file}`, "utf8"));
+    const fn = sql.slice(sql.indexOf("CREATE OR REPLACE FUNCTION public.admin_cancel_job("), sql.indexOf("$fn$;", sql.indexOf("CREATE OR REPLACE FUNCTION public.admin_cancel_job(")));
+    expect(fn.length).toBeGreaterThan(800);
+    expect(fn, "app.sanctioned_cancel silences notify_on_job_update's notice, the crew's only one").not.toContain("sanctioned_cancel");
+    expect(fn).toMatch(/IF v_job\.status = 'disputed' THEN\s+RAISE EXCEPTION 'decide_in_disputes'/);
+    expect(fn.indexOf("'decide_in_disputes'")).toBeLessThan(fn.indexOf("'use_refund_poster'"));
+    // The trigger that tells the crew still skips only a sanctioned cancel and words an admin's as "by our team."
+    const notifyFile = newest(/CREATE OR REPLACE FUNCTION public\.notify_on_job_update\(/);
+    const notify = blankSqlComments(readFileSync(`supabase/migrations/${notifyFile}`, "utf8"));
+    expect(notify).toContain("' by our team.'");
+    expect(notify).toMatch(/FROM public\.group_job_helpers g\s+WHERE g\.job_id = OLD\.id/);
+    // Re-open (cancelled -> open) deletes the admin_removed waiver, and only that reason.
+    const reopenFile = newest(/CREATE TRIGGER trg_jobs_reopen_drops_admin_waiver/);
+    expect(reopenFile).toBeTruthy();
+    const reopen = blankSqlComments(readFileSync(`supabase/migrations/${reopenFile}`, "utf8"));
+    expect(reopen).toMatch(/DELETE FROM public\.job_cancel_id_waivers w\s+WHERE w\.job_id = NEW\.id\s+AND w\.reason = 'admin_removed'/);
+    expect(reopen).toMatch(/WHEN \(OLD\.status::text = 'cancelled' AND NEW\.status::text = 'open'\)/);
   });
 });

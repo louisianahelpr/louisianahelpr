@@ -82,10 +82,9 @@ export const StatusOverrideDialog = ({
                 );
               })}
             </div>
-            <p className="text-ds-10 text-muted-foreground">
-              Refunds aren't issued automatically — use the Refund Poster
-              button if money also needs to move.
-            </p>
+            {/* JOB-562 review 2: Cancel goes through admin_cancel_job and the hourly sweep refunds a paid poster, so a
+                second Refund Poster would race it. */}
+            <p className="text-ds-10 text-muted-foreground">{t("jp.adminOverrideRefundNote")}</p>
             <p className="text-ds-10 text-muted-foreground">{t("jp.adminOverrideNoComplete")}</p>
           </div>
           <Textarea

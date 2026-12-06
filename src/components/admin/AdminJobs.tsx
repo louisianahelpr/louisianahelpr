@@ -198,22 +198,9 @@ const AdminJobs = () => {
         );
       }
 
-      // Also notify the helper if assigned. This used to land on /home
-      // (Browse), which never mentions the job they just lost.
-      if (detailJob.helper_id) {
-        await notifyJobParty(
-          {
-            user_id: detailJob.helper_id,
-            title: "Job removed by admin",
-            message: `The job "${detailJob.title}" you were assigned to was removed by an admin.`,
-            type: "warning",
-            link: activityLinkFor("helper", detailJob.id),
-            job_id: detailJob.id,
-          },
-          "the helpr",
-          { jobId: detailJob.id, adminAction: "remove_job" },
-        );
-      }
+      // JOB-562 review 2: no Helpr notice from here. admin_cancel_job no longer sets app.sanctioned_cancel, so
+      // notify_on_job_update tells the hired Helpr AND every crew member (a crew job has no helper_id) that the job
+      // "was cancelled by our team." A second notice from here would tell a single Helpr twice.
 
       // Update local state
       setJobs((prev) => prev.map((j) => j.id === detailJob.id ? { ...j, status: "cancelled", cancellation_reason: `[Admin removed] ${deleteReason}` } : j));
@@ -356,7 +343,9 @@ const AdminJobs = () => {
       // is in by the time it's read.
       // Type predicate rather than `as string[]`: an anonymised job (null
       // customer_id, 20260901033011) simply has one fewer party to notify.
-      const parties = [detailJob.customer_id, detailJob.helper_id]
+      // JOB-562 review 2: on a Cancel the Helpr and every crew member are told by notify_on_job_update ("cancelled by
+      // our team."), so only the poster is told from here.
+      const parties = [detailJob.customer_id, cancelling ? null : detailJob.helper_id]
         .filter((id): id is string => !!id);
       for (const uid of parties) {
         const isPoster = uid === detailJob.customer_id;

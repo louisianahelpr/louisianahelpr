@@ -227,7 +227,7 @@ export const JobDetailDialog = ({
                 )}
                 {/* JOB-562: no Remove once the money is paid or about to be (Refund Poster moves it); admin_cancel_job refuses it too. */}
                 {!viewerIsParty && !adminCanCancelJob(detailJob) && detailJob.status !== "cancelled" && (
-                  <p className="w-full text-ds-13 text-muted-foreground" data-testid="admin-job-no-cancel">{t("jp.adminNoCancelPaid")}</p>
+                  <p className="w-full text-ds-13 text-muted-foreground" data-testid="admin-job-no-cancel">{t(detailJob.status === "disputed" ? "jp.adminCancelDispute" : "jp.adminNoCancelPaid")}</p>
                 )}
                 {!viewerIsParty && adminCanCancelJob(detailJob) && (
                 <Button

@@ -429,7 +429,7 @@ export function CheckoutStep({
               {holdSave
                 ? tr("postJob.m.saveCardHold")
                 : isRecurring
-                ? tr("postJob.m.saveCardRepeat")
+                ? tr("postJob.m.saveCardRepeatPay")
                 : tr("postJob.m.saveCardStripePay")}
             </span>
           </span>

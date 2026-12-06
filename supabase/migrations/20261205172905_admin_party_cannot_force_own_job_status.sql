@@ -17,6 +17,8 @@
 -- Anything else raises "You're part of this job, so another admin has to do this. Nothing was changed." (42501), the
 -- same words create-payment's party refusal uses. A service call (auth.uid() NULL) and an admin who is not on the job
 -- are unchanged.
+-- The admin test is public.has_role(auth.uid(), 'admin') alone: has_role is already false for a NULL uid, and a gate
+-- of the form `auth.uid() IS NOT NULL AND ... THEN <guard>` is the shape scripts/ci/null-uid-trust.sql refuses.
 --
 -- Restated from its newest CREATE, 20260828020000_cancellation_requires_rpc (section 5; no later CREATE in the repo),
 -- with the party branch added before the admin bypass. The trigger (trg_enforce_job_status_transition, BEFORE UPDATE OF
@@ -35,7 +37,9 @@ BEGIN
     RETURN NEW;
   END IF;
 
-  IF auth.uid() IS NOT NULL AND public.has_role(auth.uid(), 'admin'::app_role) THEN
+  -- has_role is false for a NULL uid (20261012184600: `_user_id IS NOT NULL AND ...`), so a service call never takes
+  -- the admin bypass: it follows the member matrix below, as before.
+  IF public.has_role(auth.uid(), 'admin'::app_role) THEN
     -- JOB-564: an admin on this job is a member here. Only a member's move, never a dispute decision.
     IF (auth.uid() = OLD.customer_id OR auth.uid() = NEW.customer_id
         OR auth.uid() = OLD.helper_id OR auth.uid() = NEW.helper_id

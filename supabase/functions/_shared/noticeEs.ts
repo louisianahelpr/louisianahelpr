@@ -436,6 +436,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['{name} didn\'t confirm "{q}", so we reposted it to other Helprs. Your payment stays held for whoever you hire next. If nobody is hired before the start, it comes back to you.', '{name} no confirmó "{q}", así que lo volvimos a ofrecer a otros Helprs. Su pago sigue retenido para la persona que contrate después. Si no contrata a nadie antes de la hora de inicio, se le devuelve.'],
   ['You have a job today at {time}: "{q}". Confirm you\'ll be there by {time2}, or the job is reposted to other Helprs.', 'Tiene un trabajo hoy a las {time}: "{q}". Confirme que va a ir antes de las {time2}, o el trabajo se vuelve a ofrecer a otros Helprs.'],
   ['"{q}" starts in about {n} minutes. Head out now and tap I\'m on my way.', '"{q}" empieza en unos {n} minutos. Salga ahora y toque Voy en camino.'],
+  // DEC-285: stripe-connect's cleared-account notice (title and message).
+  ["Set up payouts again", "Vuelva a configurar sus pagos"],
+  ["Set up payouts again to get paid. Your earlier payout account can no longer be used.", "Vuelva a configurar sus pagos para cobrar. Su cuenta de pagos anterior ya no se puede usar."],
 ];
 
 const MONTHS: Record<string, string> = {

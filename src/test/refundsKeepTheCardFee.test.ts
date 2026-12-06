@@ -1184,7 +1184,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       shop_write_refund: "20261118060158_shops_refund_tax_on_taxed_base.sql 29b18b00589a5fd0",
       // S001 (20261112074135, lh-money-escrow PASS-with-notes): hiding a shop refunds every charged open order IN FULL as
       // 'shop_removed' (full_shop_pays_fee: the shop pays the card fee) through shop_write_refund; it decides no amount.
-      shops_admin_set_hidden: "20261112074135_shops_hide_refunds_open_orders.sql 761b532181ff736b",
+      shops_admin_set_hidden: "20261206204013_shops_hide_always_tells_owner.sql f79dce7bca8b92d7", // SHO-041 (fix queue 12-03 Q2-06, 20261206204013): restated byte for byte but the owner notice on every hide and on Show again (v_was_hidden); the refund lines are unchanged (PGlite shopsHideTellsOwner: the order step still refunds and declines)
       shops_admin_queue: "20261206203140_shops_admin_queue_problem_context.sql 20d06be5e7f78046", // SHO-445 (fix queue 12-03 Q2-05): only the problem's buyer name, lines and is_digital added to the read-only STABLE queue (before: SHO-464's names and waits); records no refund
       // SHO-298 (fix queue 12-03 Q2-05): a read-only STABLE admin preview of shop_refund_amounts' refund_cents for the three dialog reasons; records and sends no refund.
       shops_admin_refund_preview: "20261206202338_shops_admin_refund_preview.sql e84cb3b2c6c75829",

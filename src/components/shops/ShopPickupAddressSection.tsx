@@ -31,7 +31,7 @@ import { useSavedNote } from "./useSavedNote";
 const KEY = ["shops", "my-pickup-address"] as const;
 const PROBLEM_KEY = ["shops", "my-pickup-address-problem"] as const;
 
-export default function ShopPickupAddressSection() {
+export default function ShopPickupAddressSection({ lockedNote = null }: { lockedNote?: string | null }) {
   const qc = useQueryClient();
   const { t } = useLanguage();
   const current = useQuery({ queryKey: KEY, queryFn: fetchMyPickupAddress });
@@ -151,9 +151,10 @@ export default function ShopPickupAddressSection() {
           </div>
           <p className="text-ds-11 text-muted-foreground">State: Louisiana</p>
           {problem && <p className="text-ds-13 text-destructive-ink" role="alert">{problem}</p>}
-          <Button type="submit" className="w-full" variant="outline" disabled={save.isPending}>
+          <Button type="submit" className="w-full" variant="outline" disabled={save.isPending || !!lockedNote}>
             {save.isPending ? "Saving…" : current.data ? "Save pickup address" : "Add pickup address"}
           </Button>
+          {lockedNote && <p className="text-ds-11 text-muted-foreground" data-testid="shop-pickup-locked">{lockedNote}</p>}
           {savedNote && <p role="status" className="text-ds-13 text-muted-foreground" data-testid="shop-pickup-saved">{savedNote}</p>}
         </form>
       )}

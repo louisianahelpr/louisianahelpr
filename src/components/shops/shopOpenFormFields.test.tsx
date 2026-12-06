@@ -17,8 +17,8 @@
  * @mutate src/components/shops/ShopEditView.tsx | placeholder="e.g. Broussard" | placeholder="Broussard"
  *  S023 (Shops audit 11-12) at 375 each open day's "to" time wrapped under the checkbox and the clock icons were
  *      clipped by fixed w-32 fields. The day sits on its own line; its two times share ONE row and its width.
- * @mutate src/components/shops/ShopEditView.tsx |                   className="min-w-0 flex-1 sm:w-36 sm:flex-none"\n                  value={h.closes} |                   className="w-32 min-w-0"\n                  value={h.closes}
- * @mutate src/components/shops/ShopEditView.tsx |           <div key={day} className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2" data-testid="shop-hours-day"> |           <div key={day} className="flex flex-wrap items-center gap-2" data-testid="shop-hours-day">
+ * @mutate src/components/shops/ShopHoursFields.tsx |                   className="min-w-0 flex-1 sm:w-36 sm:flex-none"\n                  value={h.closes} |                   className="w-32 min-w-0"\n                  value={h.closes}
+ * @mutate src/components/shops/ShopHoursFields.tsx |           <div key={day} className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2" data-testid="shop-hours-day"> |           <div key={day} className="flex flex-wrap items-center gap-2" data-testid="shop-hours-day">
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -40,7 +40,7 @@ vi.mock("@/lib/toastPolicy", () => ({ confirmConsequential: vi.fn() }));
 vi.mock("@/lib/geocode", () => ({ geocodeAddress: async () => ({ latitude: 30.15, longitude: -91.96 }) }));
 // SHO-040: the shop pin comes from lookUpAddress (only when the town or storefront changed).
 vi.mock("@/lib/addressLookup", () => ({ lookUpAddress: async () => ({ status: "approximate", lat: 30.15, lng: -91.96, precision: "town" }) }));
-const api = vi.hoisted(() => ({ saveMyShop: vi.fn(async () => "s1"), setShopHours: vi.fn(async () => undefined) }));
+const api = vi.hoisted(() => ({ saveMyShopAll: vi.fn(async () => "s1"), setShopHours: vi.fn(async () => undefined) }));
 vi.mock("@/lib/shops/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/shops/api")>()),
   ...api,
@@ -85,7 +85,7 @@ describe("open-a-shop form (audit 11-10 F2, F6, F7, F8)", () => {
     expect(screen.getByLabelText("Town or neighborhood").getAttribute("aria-invalid")).toBe("true");
     expect(document.activeElement).toBe(name);
     await new Promise((r) => setTimeout(r, 30)); // the save is async (it geocodes first): give it time to be wrong
-    expect(api.saveMyShop).not.toHaveBeenCalled();
+    expect(api.saveMyShopAll).not.toHaveBeenCalled();
     expect(toast.error).not.toHaveBeenCalled();
     // Typing in the field clears its own message.
     fireEvent.change(name, { target: { value: "Bayou Bakes" } });
@@ -93,7 +93,7 @@ describe("open-a-shop form (audit 11-10 F2, F6, F7, F8)", () => {
   });
 
   it("F2: a server refusal lands under its field, never in a toast", async () => {
-    api.saveMyShop.mockRejectedValueOnce(Object.assign(new Error("area_looks_like_address"), { code: "22023" }));
+    api.saveMyShopAll.mockRejectedValueOnce(Object.assign(new Error("area_looks_like_address"), { code: "22023" }));
     renderForm();
     await screen.findByRole("button", { name: "Open my shop" });
     fireEvent.change(screen.getByLabelText("Shop or business name"), { target: { value: "Bayou Bakes" } });

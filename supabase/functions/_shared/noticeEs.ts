@@ -54,6 +54,11 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Today's giveaway", "El sorteo de hoy"],
   ["New message about your order", "Nuevo mensaje sobre su pedido"],
   ["New message from a shop", "Nuevo mensaje de una tienda"],
+  // SHO-041: shops_admin_set_hidden always tells the owner (20261206204013).
+  ["Your shop is hidden", "Su tienda está oculta"],
+  ["Your shop is showing again", "Su tienda se muestra de nuevo"],
+  ["Louisiana Helpr hid your shop. Why: {any}. You can still fix its details on My shop. Contact support if you think this is a mistake.", "Louisiana Helpr ocultó su tienda. Motivo: {any}. Todavía puede corregir sus datos en Mi tienda. Contacte a soporte si cree que es un error."],
+  ["Louisiana Helpr shows your shop again. Buyers can find it and order.", "Louisiana Helpr volvió a mostrar su tienda. Los compradores pueden encontrarla y hacer pedidos."],
   ["New message from {name}", "Nuevo mensaje de {name}"],
   ["Offer expired", "La oferta venció"],
   ["Offer expired — job reopened", "La oferta venció: el trabajo se abrió de nuevo"],

@@ -42,7 +42,7 @@ vi.mock("./ShopPickupAddressSection", () => ({ default: () => null }));
 vi.mock("./ShopPermitSection", () => ({ default: () => null }));
 vi.mock("./ShopItemsSection", () => ({ default: () => null }));
 
-const api = vi.hoisted(() => ({ fetchShop: vi.fn(), fetchMyShopId: vi.fn(async () => "s1"), saveMyShop: vi.fn(async () => "s1"), setShopHours: vi.fn(async () => undefined) }));
+const api = vi.hoisted(() => ({ fetchShop: vi.fn(), fetchMyShopId: vi.fn(async () => "s1"), saveMyShopAll: vi.fn(async () => "s1"), setShopHours: vi.fn(async () => undefined) }));
 vi.mock("@/lib/shops/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/shops/api")>()),
   ...api,
@@ -100,6 +100,8 @@ describe("S2-041: unsaved parts of Edit my shop", () => {
     await screen.findByText("FAQs");
     const save = screen.getByRole("button", { name: "Save my shop" });
     await waitFor(() => expect(beforeUnloadBlocked()).toBe(true));
+    // SHO-048: Save is off while the shop's own fields are unchanged, so change one first.
+    fireEvent.change(screen.getByLabelText("Shop or business name"), { target: { value: "Bayou Bakes Two" } });
     fireEvent.click(save);
     expect((await screen.findByTestId("shop-still-unsaved")).textContent).toContain("Questions buyers ask");
     expect(screen.queryByText("Shop page")).toBeNull();
@@ -145,10 +147,12 @@ describe("S2-034: the Custom orders box is the one switch", () => {
   it("shows the switch (not offers_quotes) and ticking it turns custom orders on", async () => {
     renderEdit();
     await screen.findByText("FAQs");
-    const box = screen.getByRole("checkbox", { name: /Custom orders \(made to order\)/ });
+    // SHO-045: the box is now "Ask you for something custom". SHO-048: the switch goes in the one save call.
+    const box = screen.getByRole("checkbox", { name: /Ask you for something custom/ });
     expect(box.getAttribute("aria-checked")).toBe("false");
     fireEvent.click(box);
     fireEvent.click(screen.getByRole("button", { name: "Save my shop" }));
-    await waitFor(() => expect(orders.setCustomOrders).toHaveBeenCalledWith("full_hold"));
+    await waitFor(() => expect(api.saveMyShopAll).toHaveBeenCalled());
+    expect((api.saveMyShopAll.mock.calls[0] as unknown[])[2]).toBe("full_hold");
   });
 });

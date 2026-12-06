@@ -27,7 +27,7 @@ describe("/shops/mine: the shop form has a line measure, the page column stays w
     const uses = view.match(/\$\{SHOP_FORM_MEASURE\}/g) ?? [];
     expect(uses.length).toBeGreaterThan(3);
     expect(view).toMatch(/<form className=\{`[^`]*\$\{SHOP_FORM_MEASURE\}`\}/);
-    for (const section of ["<ShopPickupAddressSection />", "<ShopPermitSection ", "<ShopFaqsEditor ", "<ShopItemsSection shopId={myId.data} ownerId={user.id} startAdding "]) {
+    for (const section of ["<ShopPickupAddressSection ", "<ShopPermitSection ", "<ShopFaqsEditor ", "<ShopItemsSection shopId={myId.data} ownerId={user.id} startAdding "]) {
       const at = view.indexOf(section);
       expect(at).toBeGreaterThan(0);
       const wrapper = view.slice(view.lastIndexOf("<div", at), at);

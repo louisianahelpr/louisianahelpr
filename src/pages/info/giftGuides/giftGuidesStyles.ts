@@ -58,6 +58,8 @@ color:var(--gg-ink)}
 .gg-themes-row{gap:12px;padding-bottom:6px}
 .gg-themes-row>li{width:calc((100% - 24px) / 2.35)}
 @media (min-width:768px){.gg-themes-row>li{width:184px}}
+.gg-themes-head{font-size:16px;font-weight:700;line-height:1.3;margin:0 0 8px}
+.gg-themes-row .gg-name{height:2.6em;overflow:hidden}
 .gg-wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 14px;list-style:none;margin:0;padding:0}
 .gg-tile{display:block;color:var(--gg-ink);text-decoration:none}
 .gg-cover{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
@@ -234,6 +236,8 @@ img.gg-thumb{background:transparent;border:0;mix-blend-mode:multiply}
 .gg-list .gg-letter{font-size:16px}
 .gg-list .gg-item{margin-bottom:6px}
 }
+/* V-493 (audit 12-3): a themed guide runs to ~300 gifts (Bluey ~39,000px at 3 across), so a wide screen shows 4 across, like the deals page. */
+@media (min-width:1280px){[data-gift-theme] .gg-list:not(.gg-top10){grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (min-width:768px) and (max-width:1023px){
 .gg-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px;align-items:stretch}
 .gg-list>li{position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-items:start;border-top:0}
@@ -388,6 +392,7 @@ img.gg-thumb{background:transparent;border:0;mix-blend-mode:multiply}
 .gg-helpr span{font-size:13px;color:#55554a}
 .gg-helpr .gg-helpr-when{display:block;margin-top:4px;font-weight:700;color:#2f3020}
 .gg-helpr .gg-helpr-link{display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:700;color:var(--gg-olive,#4b4f33);text-decoration:none}
+.gg-helpr .gg-helpr-note{display:block;font-size:12px;color:#55554a}
 .gg-cm-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:12px 0 0;padding:0 16px;border-radius:14px;background:#f3f4ea;border:1px solid #e3e6d2;color:#2f3020;font-size:15px;font-weight:700;text-decoration:none}
 .gg-cm-row:hover,.gg-cm-row:focus-visible{text-decoration:underline}
 .gg-helpr-btn{display:inline-flex;align-items:center;min-height:44px;background:hsl(var(--bark));color:#fff;font-weight:700;font-size:13px;padding:0 16px;border-radius:999px;white-space:nowrap;text-decoration:none}

@@ -89,4 +89,5 @@ export const HOLIDAY_WORDS: {
   undated: string;
   undatedNote: string;
   checkFirst: string;
+  checkedTop: string;
 };

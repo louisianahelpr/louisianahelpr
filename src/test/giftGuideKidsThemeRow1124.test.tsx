@@ -39,6 +39,7 @@ vi.mock("@/components/marketing/PublicHeaderPage", () => ({
 import GiftGuides from "@/pages/info/GiftGuides";
 import { KIDS_THEME_GUIDES_1124, THEME_GUIDES_1124, isEndedPage } from "@/content/giftGuideLive.mjs";
 import { guideBySlug, loadAllGuidePicks } from "@/content/giftGuideCatalog";
+import { GIFT_GUIDES_CSS } from "@/pages/info/giftGuides/giftGuidesStyles";
 import { KIDS_THEME_MOVES_1124 } from "../../scripts/giftGuideKidsThemeMoves1124.mjs";
 import { kidsThemeMovesLive1124, themeRows1124 } from "../../scripts/giftGuideThemes1124.mjs";
 import { kids1121Picks } from "../../scripts/giftGuideHimKids1121.mjs";
@@ -149,13 +150,16 @@ describe("the Kids page's themed guides row (owner 2026-11-24)", () => {
     const rule = (sel: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => m[1].trim() === sel).map((m) => m[2]).join(";");
     expect(rule(".gg-themes-row")).toMatch(/(^|;)overflow-y:hidden(;|$)/);
     expect(rule(".gg-themes-row .gg-name")).toMatch(/(^|;)top:0(;|$)/);
-    // Every tile's name is the screen-reader-only kind the rule above pins (a visible name or age line would add height).
+    // V-490 (audit 12-3): every tile shows its name under the cover (the printed one is too small on a phone). It is in
+    // the tile's flow (not positioned, so nothing pokes out of the row) and one fixed two-line height (the page CSS, which
+    // the stand-in has too), and it is the only thing under the cover (no age line).
     const tiles = [...c.querySelectorAll("[data-gift-theme-row] li")];
     expect(tiles.length).toBeGreaterThan(3);
     for (const li of tiles) {
       const extra = [...li.querySelectorAll("a > :not(img)")];
-      expect(extra.map((e) => e.className), li.textContent ?? "").toEqual(["gg-name sr-only"]);
+      expect(extra.map((e) => e.className), li.textContent ?? "").toEqual(["gg-name"]);
     }
+    expect(GIFT_GUIDES_CSS).toContain(".gg-themes-row .gg-name{height:2.6em;overflow:hidden}");
   });
 
   it("the stand-in's box is the row's box: same row classes, one cover-sized square, and no size rule only the row's chunk has", async () => {
@@ -164,7 +168,9 @@ describe("the Kids page's themed guides row (owner 2026-11-24)", () => {
     const wait = first.querySelector("[data-gift-theme-row-wait]");
     const waitUl = wait?.querySelector("ul");
     expect(waitUl?.className.replace(/\binvisible\b/, "").trim()).toBe("gg-row gg-themes-row");
-    expect([...waitUl!.querySelectorAll("li > *")].map((e) => e.className)).toEqual(["gg-cover"]);
+    // One cover-sized square and the name line under it (V-490), the same boxes as a tile; the heading over the row too.
+    expect([...waitUl!.querySelectorAll("li > *")].map((e) => e.className)).toEqual(["gg-cover", "gg-name"]);
+    expect(wait!.querySelector("p.gg-themes-head")).toBeTruthy();
     await waitFor(() => expect(c.querySelector("[data-gift-theme-row]")).toBeTruthy());
     expect(wait!.className).toBe(c.querySelector("[data-gift-theme-row]")!.className);
     expect(c.querySelector("[data-gift-theme-row] ul")!.className).toBe("gg-row gg-themes-row");

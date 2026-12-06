@@ -142,6 +142,22 @@ export function cleanDays(input: unknown): number[] | null {
 export const SPONSOR_EVENT_YEAR = 2026;
 
 /**
+ * FTU-1090 (audit 12-3): each day's entries close at 7:00 PM Louisiana time, and the next day's post goes up at about
+ * 7:05 PM. Owner 12-2: Day 1 ran until the 8 PM post on Dec 1 that opened Day 2.
+ */
+export const SPONSOR_DAY_CLOSES_AT_HOUR = 19;
+export const SPONSOR_FIRST_DAY_CLOSES_AT_HOUR = 20;
+
+/**
+ * When Day `day`'s entries close, in UTC ms. December is always Central Standard Time (UTC-6), so 7 PM on Dec N is
+ * 01:00 UTC on Dec N+1. The 25 Days live line (src/lib/sponsor/dates.ts countdown) reads it.
+ */
+export function giveawayDayClosesUtc(day: number): number {
+  const hour = day === SPONSOR_LIMITS.firstDay ? SPONSOR_FIRST_DAY_CLOSES_AT_HOUR : SPONSOR_DAY_CLOSES_AT_HOUR;
+  return Date.UTC(SPONSOR_EVENT_YEAR, 11, day, hour + 6, 0, 0);
+}
+
+/**
  * Days that can no longer be picked (audit 12-1 #12): today and every earlier day, in Louisiana time. December is
  * always Central Standard Time (UTC-6), so Dec N starts at 06:00 UTC. Today's giveaway is already announced, so a
  * brand that signs up now can only join a day still to come. The page and sponsor-25days both use this one rule.

@@ -394,7 +394,10 @@ describe("/holidays: lights and events in one list", () => {
     expect(cards.length).toBeGreaterThan(5);
     for (const c of cards.slice(0, 40)) {
       expect(c.querySelector("[data-holiday-tag]"), c.getAttribute("data-holiday-item")!).not.toBeNull();
-      for (const a of c.querySelectorAll("a")) expect(a.className, c.getAttribute("data-holiday-item")!).not.toMatch(/rounded-full|\bborder\b/);
+      // V-555 (audit 12-3) supersedes polish 11-27 #136 for the action pills only: Website is an outlined pill; every
+      // other link on the card (the address, the name) stays plain.
+      for (const a of c.querySelectorAll("a:not([data-holiday-site])")) expect(a.className, c.getAttribute("data-holiday-item")!).not.toMatch(/rounded-full|\bborder\b/);
+      for (const a of c.querySelectorAll("a[data-holiday-site]")) expect(a.className).toMatch(/\brounded-full\b.*\bborder\b|\bborder\b.*\brounded-full\b/);
     }
     expect(container.querySelector("ul.grid")!.className).toMatch(/xl:grid-cols-3/);
   });
@@ -481,7 +484,8 @@ describe("/holidays: lights and events in one list", () => {
     expect(track).toHaveBeenCalledWith("holiday_maps_click", { kind: "light", id: l.id, region: "acadiana" });
   });
 
-  // Polish audit 11-27 #136: Website and Add to calendar are two equal 14px/600 text buttons (no unlabelled icon).
+  // Polish audit 11-27 #136: Website and Add to calendar are two equal 14px/600 buttons, each labelled in words.
+  // V-555 (audit 12-3) supersedes #136's "no icon": each is an outlined pill with its icon beside the words.
   // @mutate src/pages/info/holidays/holidayParts.tsx |             Add to calendar<span className="sr-only"> for {item.name}</span> |             <span className="sr-only">Add {item.name} to your calendar</span>
   it("a dated card's actions read 'Website' and 'Add to calendar' in one text style", () => {
     const l = HOLIDAY_LIGHTS.find((x) => x.url && x.start && !x.tba)!;
@@ -491,7 +495,10 @@ describe("/holidays: lights and events in one list", () => {
     expect(ics.textContent).toMatch(/^Add to calendar/);
     expect(site.textContent).toMatch(/^Website/);
     for (const el of [site, ics]) expect(el.className).toMatch(/text-ds-14 font-semibold/);
-    expect(ics.querySelector("svg")).toBeNull();
+    for (const el of [site, ics]) {
+      expect(el.querySelector("svg"), el.textContent!).not.toBeNull();
+      expect(el.className).toMatch(/\brounded-full\b/);
+    }
   });
 
   it("/holidays/hire-a-helpr: Post a job and Find work, each holiday job opens Post a job filled in, and no ID prompt", () => {

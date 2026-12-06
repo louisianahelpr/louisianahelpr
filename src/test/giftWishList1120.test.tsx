@@ -82,7 +82,8 @@ import { GIFT_WISH_RPC_ERROR_COPY } from "@/lib/giftWishListApi";
 import { GIFT_WISH_CSS } from "@/pages/info/giftGuides/giftWishStyles";
 import { giftNameProblem } from "@/lib/giftNameClean";
 import { resetHintsForTests } from "@/pages/info/giftGuides/GiftHint";
-import { resetFirstHeartForTests } from "@/pages/info/giftGuides/GiftGuideHints";
+import { FirstHeartHint, resetFirstHeartForTests } from "@/pages/info/giftGuides/GiftGuideHints";
+import { SmallBizGrid } from "@/pages/info/giftGuides/GiftGuideSmallBiz";
 import { bizItemId } from "@/pages/info/giftGuides/wishListItems";
 import { dealName } from "@/content/giftGuideDeals.mjs";
 import { openPriceSections } from "./helpers/openPriceSections";
@@ -92,12 +93,16 @@ import { blankComments } from "./helpers/blankNonCode";
 
 /**
  * A guide card's heart now asks for whom (owner 2026-11-21, saveForPeople): tap it, then "Me" (My Wish List), then
- * Done. Where no picker is on the page the heart still saves straight to the wish list.
+ * Done. A heart tapped before the picker has loaded opens it once it loads (FTU-1016, review 12-4), never saving
+ * straight to the wish list, so the picker is waited for.
  */
-const tapHeart = (heart: Element) => {
+const tapHeart = async (heart: Element) => {
   fireEvent.click(heart);
-  const me = document.querySelector("[data-savefor-me]");
-  if (!me) return;
+  const me = await waitFor(() => {
+    const m = document.querySelector("[data-savefor-me]");
+    expect(m).not.toBeNull();
+    return m!;
+  }, { timeout: 10_000 });
   fireEvent.click(me);
   const done = document.querySelector("[data-savefor-done]");
   if (done) fireEvent.click(done);
@@ -116,6 +121,18 @@ const renderAt = (url: string) =>
       </Routes>
     </MemoryRouter>,
   );
+/**
+ * A heart that saves straight to My Wish List (Q4-39 review 12-5): the Small Business grid's (GiftGuideDeals; its Small
+ * Business Saturday page has ended, so the grid is drawn alone) beside the page's first-heart note, then its first heart.
+ */
+const renderBizHeart = async () => {
+  const view = render(<MemoryRouter><FirstHeartHint /><SmallBizGrid /></MemoryRouter>);
+  return waitFor(() => {
+    const h = view.container.querySelector<HTMLButtonElement>("[data-gift-sb] [data-gift-heart]");
+    expect(h).not.toBeNull();
+    return h!;
+  }, { timeout: 10_000 });
+};
 // My Wish List loads its own chunk (train 1121i), so wait for it before reading the page.
 const renderMine = async (url: string) => {
   const view = renderAt(url);
@@ -148,11 +165,11 @@ describe("hearts persist and one heart covers the gift everywhere", () => {
     expect(pickedGuides.length).toBeGreaterThan(2); // owner 11-21: Her, Him, Kids and the sponsors page (4)
   });
 
-  it("a pick heart writes a ref (guide + item id) to storage, and a fresh read (reload) still has it", () => {
+  it("a pick heart writes a ref (guide + item id) to storage, and a fresh read (reload) still has it", async () => {
     const g = pickedGuides[0];
     const view = renderAt(`/gift-guides/${g.slug}`);
     const heart = view.container.querySelector<HTMLButtonElement>("[data-gift-pick] [data-gift-heart]")!;
-    tapHeart(heart);
+    await tapHeart(heart);
     expect(heart.getAttribute("aria-pressed")).toBe("true");
     resetGiftListForTests(); // the in-memory copy forgotten: the next read is storage, as after a reload
     const refs = listRefs(giftListNow());
@@ -367,13 +384,16 @@ describe("how-to hints dismiss and stay dismissed", () => {
     expect(mine.container.querySelector("[data-gift-hint='share']")?.textContent).toContain(HINTS.share);
   });
 
-  it("the first heart that saves shows 'Saved to your wish list' once, with the way to the list", () => {
+  it("the first heart that saves shows 'Saved to your wish list' once, with the way to the list", async () => {
+    // A guide card's heart opens the Save for someone sheet (FTU-1016: even before it has loaded), whose rows stay
+    // quiet; the note comes from a heart that saves straight to the list, so a real Small Business card's heart is
+    // tapped (Q4-39 review 12-5: through the screen, not by calling heartTapped).
+    const heart = await renderBizHeart();
+    expect(document.body.querySelector("[data-gift-hint='first-heart']")).toBeNull();
     vi.useFakeTimers();
     try {
-      const g = pickedGuides[0];
-      const view = renderAt(`/gift-guides/${g.slug}`);
-      expect(document.body.querySelector("[data-gift-hint='first-heart']")).toBeNull();
-      tapHeart(view.container.querySelector<HTMLButtonElement>("[data-gift-pick] [data-gift-heart]")!);
+      fireEvent.click(heart);
+      expect(heart.getAttribute("aria-pressed")).toBe("true");
       const note = document.body.querySelector("[data-gift-hint='first-heart']");
       expect(note?.textContent).toContain(HINTS.firstHeart);
       expect(note?.querySelector("a")?.getAttribute("href")).toBe("/gift-guides/my-list");
@@ -442,11 +462,11 @@ describe("security review 2026-11-20 (findings 2, 3, 6) and the UX audit fixes",
     expect(giftListNow().name).toBe("🎁".repeat(60));
   });
 
-  it("M2: the 101st heart says the list is full", () => {
+  it("M2: the 101st heart says the list is full", async () => {
     for (let k = 0; k < 100; k++) addToWishList({ href: `https://www.amazon.com/dp/Y${k}?tag=louisianahelpr-20`, name: `y${k}`, guide: "her" });
     expect(togglePick(pick(0))).toBe("full");
     const view = renderAt(`/gift-guides/${g().slug}`);
-    tapHeart(view.container.querySelector<HTMLButtonElement>("[data-gift-pick] [data-gift-heart]")!);
+    await tapHeart(view.container.querySelector<HTMLButtonElement>("[data-gift-pick] [data-gift-heart]")!);
     expect(document.body.querySelector("[data-gift-hint='list-full']")?.textContent).toContain(WISH.listFull);
   });
 
@@ -509,20 +529,22 @@ describe("security review 2026-11-20 (findings 2, 3, 6) and the UX audit fixes",
     expect(GIFT_WISH_CSS).not.toMatch(/gg-heart-sb\{[^}]*background:#fff/);
   });
 
-  it("L7: a heart tap is counted (gift_wish_heart)", () => {
+  it("L7: a heart tap is counted (gift_wish_heart)", async () => {
     const view = renderAt(`/gift-guides/${g().slug}`);
-    tapHeart(view.container.querySelector<HTMLButtonElement>("[data-gift-pick] [data-gift-heart]")!);
+    await tapHeart(view.container.querySelector<HTMLButtonElement>("[data-gift-pick] [data-gift-heart]")!);
     expect(track).toHaveBeenCalledWith("gift_wish_heart", { result: "added" });
   });
 
-  it("verify H1: on a narrow screen (320) the note uses its short words, one line", () => {
+  it("verify H1: on a narrow screen (320) the note uses its short words, one line", async () => {
     // jsdom has no layout: the rule that applies at 320 is asserted, and both word sets are in the note.
     // Holiday audit 1121 (#12): the short words only at 340 and under (375 and desktop read the same).
     expect(GIFT_WISH_CSS).toMatch(/@media \(max-width:340px\)\{\.gg-toast \.gg-toast-long\{display:none\}\.gg-toast \.gg-toast-short\{display:inline\}\}/);
     expect(HINTS.seeList).toBe(HINTS.seeListShort);
     expect(GIFT_WISH_CSS).toMatch(/\.gg-toast-text,\.gg-toast-link\{white-space:nowrap\}/);
-    const view = renderAt(`/gift-guides/${g().slug}`);
-    tapHeart(view.container.querySelector<HTMLButtonElement>("[data-gift-pick] [data-gift-heart]")!);
+    // The note a straight-to-the-list heart shows: a Small Business card's (see the first-heart test above for why not a
+    // guide card's heart).
+    const heart = await renderBizHeart();
+    fireEvent.click(heart);
     const note = document.body.querySelector("[data-gift-hint='first-heart']")!;
     expect(note.querySelector(".gg-toast-short")?.textContent).toBe(HINTS.firstHeartShort);
     expect(note.querySelector(".gg-toast-link .gg-toast-short")?.textContent).toContain(HINTS.seeListShort);

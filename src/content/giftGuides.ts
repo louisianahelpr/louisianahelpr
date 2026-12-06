@@ -450,8 +450,10 @@ const giftGuidesEnglish = {
   },
   giveaways: {
     title: "25 Days of Louisiana Giveaways",
-    body: "A new Louisiana giveaway every day, December 1 to 25. Follow us on Facebook so you don't miss one.",
-    cta: "Follow on Facebook",
+    // FTU-0907 (audit 12-3): free to enter, where to enter, and the one Facebook line (sponsorPage.ts entrant words).
+    body: "Free to enter: a new Louisiana giveaway every day, December 1 to 25. How to enter is on our Facebook post.",
+    cta: "How to enter on Facebook",
+    notFacebook: "This giveaway isn't sponsored or run by Facebook.",
     /** Audit 11-30 #107: the card says when it starts, then which day it is (GiftGuideLanding giveawayDayLine). */
     startsTomorrow: "Starts tomorrow, Dec 1",
     startsOn: "Starts Dec 1",
@@ -728,6 +730,10 @@ const giftGuidesEnglish = {
   /** FTU-1500: on My Wish List, when gifts are saved for other people too. */
   alsoSaved: (names: string) => `You also saved gifts for ${names}.`,
   alsoSavedLink: "See all my lists",
+  /** V-490: the heading over the Kids page's themed guide covers (their printed names are too small to read on a phone). */
+  themeRowHead: "Shop by favorite character",
+  /** V-493 (audit 12-3): the themed guides' button back up a long page. */
+  backToTop: "Back to top",
 };
 
 /** The words in English: the type the Spanish twin (giftGuidesEs.ts) mirrors. */

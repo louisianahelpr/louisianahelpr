@@ -16,6 +16,8 @@
  * @mutate supabase/migrations/20261206043000_dayof_confirm_through_rpc.sql |      AND NEW.helper_dayof_confirmed_at IS NOT NULL | AND false
  * @mutate supabase/migrations/20261206043000_dayof_confirm_through_rpc.sql |      AND NEW.poster_confirmed_at IS NOT NULL | AND false
  * @mutate src/components/JobConfirmation.tsx | await supabase.rpc("confirm_job_still_on", { p_job_id: jobId }) | await supabase.from("jobs").update({ [field]: confirmedAt } as never).eq("id", jobId).select("id")
+ * @mutate supabase/migrations/20261206043000_dayof_confirm_through_rpc.sql |     INSERT INTO public.notifications (user_id, title, message, type, link, job_id) |     INSERT INTO public.notifications_off (user_id, title, message, type, link, job_id)
+ * @mutate src/components/JobConfirmation.tsx |       const notOpen = /confirm_not_open/.test(errText); |       const notOpen = false;
  * (JOB-238's SQL is proved by executing it: src/test/pglite/dayofConfirmThroughRpc.pglite.mjs, red before / green after.)
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
@@ -43,7 +45,22 @@ function builder(table: string) {
   });
   return proxy;
 }
-vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: (t: string) => builder(t) } }));
+// JOB-238 review: confirm_job_still_on's answer, per test; the notice and Sentry are watched, never sent.
+const rpcAnswer: { data: unknown; error: { message: string } | null } = { data: null, error: null };
+const rpcCalls: [string, unknown][] = [];
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: {
+    from: (t: string) => builder(t),
+    rpc: (name: string, args: unknown) => { rpcCalls.push([name, args]); return Promise.resolve(rpcAnswer); },
+  },
+}));
+const notifyJobParty = vi.fn();
+vi.mock("@/lib/notifications", () => ({ notifyJobParty: (...a: unknown[]) => notifyJobParty(...a) }));
+const reportSpy = vi.fn();
+vi.mock("@/lib/errorLogger", async (orig) => ({
+  ...(await orig<typeof import("@/lib/errorLogger")>()),
+  report: (...a: unknown[]) => reportSpy(...a),
+}));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), warning: vi.fn() }) }));
 vi.mock("@/components/TimePickerWheel", () => ({
   TimePickerWheel: ({ value, onChange }: { value: string; onChange: (v: string) => void }) => (
@@ -71,7 +88,10 @@ const fn = (name: string) => {
   return blankSqlComments(d.stmt);
 };
 
-beforeEach(() => { calls.length = 0; for (const k of Object.keys(tables)) delete tables[k]; });
+beforeEach(() => {
+  calls.length = 0; for (const k of Object.keys(tables)) delete tables[k];
+  rpcCalls.length = 0; rpcAnswer.data = null; rpcAnswer.error = null; notifyJobParty.mockReset(); reportSpy.mockReset();
+});
 afterEach(() => vi.useRealTimers());
 
 function sheet(today: Date, dateNeeded = "2026-10-24", startTime = "13:00:00") {
@@ -330,6 +350,100 @@ describe("Q4-08", () => {
     const card = blankSqlComments(readFileSync(join(process.cwd(), "src/components/JobConfirmation.tsx"), "utf8"));
     expect(card).toContain('supabase.rpc("confirm_job_still_on", { p_job_id: jobId })');
     expect(card).not.toMatch(/\.update\(\s*\{\s*\[field\]/);
+  });
+
+  // The other side's notice is written by the RPC, in the stamp's transaction, only on a real stamp.
+  it("JOB-238 review: confirm_job_still_on writes the other side's job_confirmed notice after its UPDATE; a repeat tap returns first", () => {
+    const rpc = fn("confirm_job_still_on");
+    const early = rpc.indexOf("RETURN v_job.helper_dayof_confirmed_at;");
+    const stamp = rpc.indexOf("SET helper_dayof_confirmed_at = v_now");
+    const insert = rpc.indexOf("INSERT INTO public.notifications (user_id, title, message, type, link, job_id)");
+    const email = rpc.indexOf("PERFORM public.send_notice_email(v_recipient, v_title, v_message, 'info', v_link, p_job_id)");
+    expect(early).toBeGreaterThan(0);
+    expect(stamp).toBeGreaterThan(early);
+    expect(insert).toBeGreaterThan(stamp);
+    expect(email).toBeGreaterThan(insert);
+    // The template's own words (notification-templates.ts job_confirmed), so noticeEs's Spanish shapes still match.
+    expect(rpc).toContain("v_who || ' confirmed the job'");
+    expect(rpc).toContain(`'". Next: confirm your side'`);
+    expect(rpc).toContain("'You''re both confirmed'");
+    // A row a BEFORE INSERT trigger dropped (seed boundary, exact duplicate) is not emailed.
+    expect(rpc).toMatch(/RETURNING id INTO v_notice_id;\s+IF v_notice_id IS NOT NULL THEN\s+PERFORM public\.send_notice_email/);
+    const card = blankSqlComments(readFileSync(join(process.cwd(), "src/components/JobConfirmation.tsx"), "utf8"));
+    expect(card).not.toMatch(/notifyJobParty/);
+    expect(card).not.toMatch(/\.from\("jobs"\)\.select\("title, customer_id, helper_id"\)/);
+  });
+
+  async function tapConfirm() {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2037-10-21T20:00:00Z")); // Wed 3 PM CT, the day before: window open
+    render(
+      <JobConfirmation jobId="j1" isOwner isHelper={false} posterConfirmedAt={null} helperConfirmedAt="t"
+        helperDayofConfirmedAt={null} dateNeeded="2037-10-22" startTime="09:00" jobStatus="accepted" helperOnTheWayAt={null} otherFirstName="Yusef" />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Confirm it's still on" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Yes, it's still on" }));
+    await waitFor(() => expect(rpcCalls).toHaveLength(1));
+  }
+
+  it("JOB-238 review: a confirm makes one request; the app sends no notice of its own", async () => {
+    rpcAnswer.data = "2037-10-21T20:00:00.000Z";
+    await tapConfirm();
+    const { toast } = await import("sonner");
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Yes, it's still on" })).toBeNull());
+    expect(rpcCalls).toEqual([["confirm_job_still_on", { p_job_id: "j1" }]]);
+    expect(notifyJobParty).not.toHaveBeenCalled();
+    expect(calls.filter((c) => c.table === "jobs")).toHaveLength(0);
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it("JOB-238 review: confirm_not_open gets its own plain toast and is not reported", async () => {
+    const { toast } = await import("sonner");
+    vi.mocked(toast.error).mockClear();
+    rpcAnswer.error = { message: "confirm_not_open" };
+    await tapConfirm();
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("You can confirm starting at midnight the day before."));
+    expect(reportSpy).not.toHaveBeenCalled();
+  });
+
+  it("JOB-238 review: a cancelled job and a real fault read as plain sentences (no em dash), only the fault is reported", async () => {
+    const { toast } = await import("sonner");
+    vi.mocked(toast.error).mockClear();
+    rpcAnswer.error = { message: "job_not_live" };
+    await tapConfirm();
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("We couldn't save that. This job may have been cancelled. Refresh the page."));
+    expect(reportSpy).not.toHaveBeenCalled();
+  });
+
+  it("JOB-238 review: an unknown error says try again and goes to Sentry; a lapsed session does not", async () => {
+    const { toast } = await import("sonner");
+    vi.mocked(toast.error).mockClear();
+    rpcAnswer.error = { message: "connection reset" };
+    await tapConfirm();
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("We couldn't confirm just now. Try again."));
+    expect(reportSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("JOB-238 review: not_signed_in says sign in again and is not reported", async () => {
+    const { toast } = await import("sonner");
+    vi.mocked(toast.error).mockClear();
+    rpcAnswer.error = { message: "not_signed_in" };
+    await tapConfirm();
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("You're signed out. Sign in and try again."));
+    expect(reportSpy).not.toHaveBeenCalled();
+  });
+
+  it("JOB-238 review: the four toasts are append-only en and es keys, plain sentences with no em dash", () => {
+    const keys = ["jw.confirmGone", "jw.confirmTryAgain", "jw.confirmNotOpen", "jw.confirmSignedOut"] as const;
+    for (const k of keys) {
+      expect(enJobWorking[k]).toBeTruthy();
+      expect(esJobWorking[k]).toBeTruthy();
+      expect(enJobWorking[k]).not.toMatch(/\u2014|please/i);
+      expect(esJobWorking[k]).not.toMatch(/\u2014/);
+    }
+    expect(esJobWorking["jw.confirmNotOpen"]).toBe("Puede confirmar a partir de la medianoche del día anterior.");
+    const card = blankSqlComments(readFileSync(join(process.cwd(), "src/components/JobConfirmation.tsx"), "utf8"));
+    for (const k of keys) expect(card).toContain(`wordInLang("${k}", "${enJobWorking[k]}")`);
   });
 
 });

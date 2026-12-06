@@ -21,6 +21,7 @@ import { JOB_TIMEZONE } from "../../supabase/functions/_shared/cancellationFee";
 import { toast } from "sonner";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
 import { report } from "@/lib/errorLogger";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { recordConfirmInActivityCache } from "@/lib/confirmActivityCache";
 import { JobStepRowSlot } from "@/components/job-card/jobStepRow";
 import { confirmOpensWords } from "@/components/job-card/confirmationOpensClock";
@@ -283,16 +284,24 @@ export function JobConfirmation({
       if (typeof data === "string" && data) confirmedAt = data;
     } catch (err) {
       const errText = err instanceof Error ? err.message : String((err as { message?: unknown } | null)?.message ?? err);
+      // Expected answers, not faults: none goes to Sentry. confirm_not_open is a phone clock running ahead of the
+      // server's (the card opened a little early); not_signed_in is a lapsed session.
       const jobGone = /job_not_live|not_your_job|job_not_found|confirm_closed/.test(errText);
-      if (!jobGone) {
+      const notOpen = /confirm_not_open/.test(errText);
+      const signedOut = /not_signed_in/.test(errText);
+      if (!jobGone && !notOpen && !signedOut) {
         report(err, { tags: { source: "JobConfirmation.handleConfirm" }, context: { jobId, field } });
       }
       confirmFailed = true;
       hapticError();
       toast.error(
         jobGone
-          ? "We couldn't record that confirmation — this job may have been cancelled. Refresh the page."
-          : "We couldn't confirm just now — please try again.",
+          ? wordInLang("jw.confirmGone", "We couldn't save that. This job may have been cancelled. Refresh the page.")
+          : notOpen
+            ? wordInLang("jw.confirmNotOpen", "You can confirm starting at midnight the day before.")
+            : signedOut
+              ? wordInLang("jw.confirmSignedOut", "You're signed out. Sign in and try again.")
+              : wordInLang("jw.confirmTryAgain", "We couldn't confirm just now. Try again."),
       );
     }
     if (!confirmFailed) {
@@ -302,20 +311,8 @@ export function JobConfirmation({
       recordConfirmInActivityCache(jobId, field, confirmedAt);
       onConfirm?.();
       if (!isOwner) void offerIdentityCheckAfterConfirm(); // confirm, THEN Stripe Identity, then On the way
-      // Notify the other party
-      const { data: job, error: jobFetchErr } = await supabase.from("jobs").select("title, customer_id, helper_id").eq("id", jobId).single();
-      if (jobFetchErr) {
-        console.error("[JobConfirmation] Failed to fetch job for notification:", jobFetchErr.message);
-      }
-      if (job) {
-        const recipientId = isOwner ? job.helper_id : job.customer_id;
-        if (recipientId) {
-          const { notifyJobParty } = await import("@/lib/notifications");
-          // Server-built copy (Q223); the server picks the poster/Helpr
-          // wording and the `?job=` link from which side the caller is on.
-          await notifyJobParty({ user_id: recipientId, job_id: jobId, template: "job_confirmed" });
-        }
-      }
+      // The other side's "confirmed" notice is sent by confirm_job_still_on itself, in the same transaction as the
+      // stamp (JOB-238 review): no second request here that a closed app or a dropped connection could lose.
     }
     setConfirming(false);
     setShowConfirmDialog(false);

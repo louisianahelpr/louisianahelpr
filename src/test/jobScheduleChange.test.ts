@@ -20,7 +20,7 @@
  * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql |           'New date or time not possible', |           NULL,
  * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql | FOR SHARE OF o; | ;
  * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql | AND ((o.helper_id = v_job.helper_id\n               AND o.status::text | AND ((false\n               AND o.status::text
- * @mutate supabase/migrations/20261007113957_booked_job_detail_change_request.sql |          AND current_setting('app.schedule_change_rpc', true) = '1' THEN |          AND true THEN
+ * @mutate supabase/migrations/20261206043000_dayof_confirm_through_rpc.sql |                          'start_reminder_sent_at')\n         AND current_setting('app.schedule_change_rpc', true) = '1' THEN |                          'start_reminder_sent_at')\n         AND true THEN
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

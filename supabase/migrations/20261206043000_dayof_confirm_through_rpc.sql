@@ -24,8 +24,9 @@
 -- supabase/migrations, supabase/functions, src): JobConfirmation (now the RPC); group_roster_departure's lead
 -- hand-off, which runs after helper_id was set NULL, so the whitelist does not read it as the Helpr's own write;
 -- 20261021074803's one-time backfill (a migration, server context). Server writes still pass (is_server_context).
--- The "confirmed" notice to the other side stays create-notification's job_confirmed template (email chain and
--- Spanish copy live there); that template only sends when the sender's server-written stamp is set.
+-- The "confirmed" notice to the other side is now written by confirm_job_still_on itself, in the same transaction as
+-- the stamp, with create-notification's job_confirmed words, type and link (so the Spanish shapes still match), and
+-- emailed through public.send_notice_email (pg_net). The app no longer sends it as a second request.
 -- MONEY: none. AUTHZ: tightened (two column stamps move behind an RPC). Replay-safe: CREATE OR REPLACE.
 -- Proof: src/test/pglite/dayofConfirmThroughRpc.pglite.mjs; guard src/test/fixQueue1203/q4-08.test.tsx.
 
@@ -464,6 +465,14 @@ DECLARE
   v_now timestamptz := now();
   v_opens timestamptz;
   v_closes timestamptz;
+  v_recipient uuid;
+  v_who text;
+  v_day text;
+  v_job_title text;
+  v_title text;
+  v_message text;
+  v_link text;
+  v_notice_id uuid;
 BEGIN
   IF p_job_id IS NULL THEN
     RAISE EXCEPTION 'job_not_found' USING ERRCODE = 'P0002';
@@ -472,7 +481,7 @@ BEGIN
     RAISE EXCEPTION 'not_signed_in' USING ERRCODE = '42501';
   END IF;
 
-  SELECT j.id, j.customer_id, j.helper_id, j.status, j.date_needed, j.start_time,
+  SELECT j.id, j.title, j.customer_id, j.helper_id, j.status, j.date_needed, j.start_time,
          j.helper_dayof_confirmed_at, j.poster_confirmed_at
     INTO v_job
     FROM public.jobs j
@@ -524,6 +533,45 @@ BEGIN
     UPDATE public.jobs SET helper_dayof_confirmed_at = v_now WHERE id = p_job_id;
   END IF;
   PERFORM set_config('app.confirm_rpc', '', true);
+
+  -- The other side's "confirmed" notice, in the same transaction as the stamp (JOB-238 review). The app used to send
+  -- it with a second request after this RPC returned (create-notification 'job_confirmed'), so a closed app or a
+  -- dropped connection in between stamped the confirm and told nobody. Only a real stamp gets here: the already-
+  -- confirmed return above sends nothing. The words, type and link are exactly that template's
+  -- (supabase/functions/_shared/notification-templates.ts job_confirmed), so the Spanish shapes in
+  -- _shared/noticeEs.ts still match and an older app build's second call is dropped by
+  -- suppress_exact_duplicate_notification (same user, type, title, message, link within 10 minutes). The sender's
+  -- name is the first word of their profile name, as create-notification reads it.
+  v_recipient := CASE WHEN v_poster THEN v_job.helper_id ELSE v_job.customer_id END;
+  IF v_recipient IS NOT NULL THEN
+    SELECT NULLIF((regexp_match(COALESCE(p.full_name, ''), '\S+'))[1], '')
+      INTO v_who
+      FROM public.profiles p
+     WHERE p.user_id = v_uid;
+    v_who := COALESCE(v_who, CASE WHEN v_poster THEN 'The person who posted this job' ELSE 'Your Helpr' END);
+    v_day := CASE WHEN v_job.date_needed IS NULL THEN '' ELSE to_char(v_job.date_needed, 'Dy, Mon FMDD') END;
+    v_job_title := COALESCE(NULLIF(btrim(v_job.title), ''), 'your job');
+    v_link := '/jobs/' || p_job_id::text;
+    IF (CASE WHEN v_poster THEN v_job.helper_dayof_confirmed_at ELSE v_job.poster_confirmed_at END) IS NOT NULL THEN
+      v_title := 'You''re both confirmed';
+      v_message := 'You''re both confirmed for "' || v_job_title || '"'
+        || CASE WHEN v_day <> '' THEN ' on ' || v_day ELSE '' END || '.';
+    ELSE
+      v_title := v_who || ' confirmed the job';
+      v_message := v_who || ' confirmed "' || v_job_title || '". Next: confirm your side'
+        || CASE WHEN v_day <> '' THEN ' before ' || v_day ELSE '' END || '.';
+    END IF;
+    -- A BEFORE INSERT trigger may drop the row (a seed subject never notifies a real member, an exact duplicate):
+    -- then there is no id and no email, as create-notification skips the email when its insert lands nothing.
+    INSERT INTO public.notifications (user_id, title, message, type, link, job_id)
+    VALUES (v_recipient, v_title, v_message, 'info', v_link, p_job_id)
+    RETURNING id INTO v_notice_id;
+    IF v_notice_id IS NOT NULL THEN
+      -- The email create-notification chained (send-notification-email, type 'info'), queued through pg_net by
+      -- the shared helper, which never rolls back the stamp when the email cannot be queued.
+      PERFORM public.send_notice_email(v_recipient, v_title, v_message, 'info', v_link, p_job_id);
+    END IF;
+  END IF;
 
   RETURN v_now;
 END;

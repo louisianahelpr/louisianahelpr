@@ -89,11 +89,39 @@ const subscribe = (l: () => void) => {
 };
 
 /**
- * A heart's tap: open the picker for this gift. False when no picker is on the page (the heart then keeps its old
- * job and saves to My Wish List).
+ * FTU-1016 (review 12-4): a page that will mount the picker but has not loaded it yet (GiftGuides' LazySaveForSomeone
+ * waits for whenPageSettled) registers a "hurry" here. A heart tapped before then queues its gift and hurries the load,
+ * and the picker opens on it once it mounts, instead of saving straight to My Wish List.
+ */
+const lazyHosts = new Set<() => void>();
+export function useLazySaveForHost(hurry: () => void) {
+  useEffect(() => {
+    lazyHosts.add(hurry);
+    return () => {
+      lazyHosts.delete(hurry);
+      if (hosts === 0 && lazyHosts.size === 0) request = null;
+    };
+  }, [hurry]);
+}
+/** The queued gift when no picker mounted after all (its chunk failed), cleared; the caller saves it the old way. */
+export function takeQueuedSaveFor(): SaveItem | null {
+  if (hosts > 0) return null;
+  const item = request;
+  request = null;
+  return item;
+}
+
+/**
+ * A heart's tap: open the picker for this gift. False when no picker is on the page or on its way (the heart then
+ * keeps its old job and saves to My Wish List).
  */
 export function requestSaveFor(item: SaveItem): boolean {
-  if (hosts === 0) return false;
+  if (hosts === 0) {
+    if (lazyHosts.size === 0) return false;
+    request = item;
+    lazyHosts.forEach((hurry) => hurry());
+    return true;
+  }
   request = item;
   notify();
   return true;

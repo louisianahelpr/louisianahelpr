@@ -38,6 +38,7 @@ import { PrintablesLink } from "./printables/PrintablesLink";
 import { GuidesMenuHint } from "./GiftGuideMenuHint";
 import { SHOP_SMALL_GUIDE } from "@/content/giftGuideSmallBiz.mjs";
 import { deadlineChip, louisianaToday } from "@/content/giftGuideExtras1120";
+import { LazyGuideBackToTop } from "./LazyGuideBackToTop";
 import { LazyGuideQa, QA_CATALOG_GUIDES } from "./LazyGuideQa";
 import { DupeLink } from "./DupeLink";
 import { guideItemCountLabel } from "./guideItemCount";
@@ -548,7 +549,7 @@ export function GiftGuideView({ guide, order = "top", hideCount = false, filter 
     );
   };
   return (
-    <article aria-labelledby="gift-guide-title" data-gift-guide={guide.slug}>
+    <article aria-labelledby="gift-guide-title" data-gift-guide={guide.slug} data-gift-theme={isThemeGuide(guide.slug) ? "" : undefined}>
       {/* Owner 2026-11-22, 11:40 PM: Her, Him and Kids open with the phone's one-line menu tip (Facebook lands on Her). */}
       {/* Kids shows the tip above its theme covers instead (GiftGuides.tsx, owner 11-24 8:23 PM). */}
       {/* V-505: every guide page opens with it on a phone, not only Her and Him (toddlers, grilling and the theme guides
@@ -585,6 +586,8 @@ export function GiftGuideView({ guide, order = "top", hideCount = false, filter 
         <LazyGuideQa key={`qa ${guide.slug}`} kind="catalog" page={guide.slug} picks={guide.picks} />
       )}
       {guide.slug !== GIFT_WRAP_GUIDE && <GiftGuideHelpr />}
+      {/* V-493 (audit 12-3): a themed guide is a long scroll; Back to top shows after about two screens (lazy). */}
+      {isThemeGuide(guide.slug) && <LazyGuideBackToTop />}
     </article>
   );
 }

@@ -214,6 +214,9 @@ describe("Shops slice 1: hidden, gated, no contact details (20261017061155)", ()
       "20261206172033_shops_reviews_block_and_one_per_buyer.sql": ["review_blocked"],
       // Fix queue 12-03 Q5-106 SHO-428: a review is refused once the order's 30-day window is shut or a problem is open.
       "20261204071406_shops_reviews_mine_window_and_sent_line.sql": ["review_window_closed"],
+      // Fix queue 12-03 Q1-25 SHO-386: blocking from a shop chat refuses while the two share a job (the job's own Block
+      // shows any fee first).
+      "20261206172128_shops_block_from_talk.sql": ["talk_block_shared_job"],
     };
     for (const [file, codes] of Object.entries(HELPR_FILES)) {
       const sql = blankSqlComments(readFileSync(join(MIG_DIR, file), "utf8"));

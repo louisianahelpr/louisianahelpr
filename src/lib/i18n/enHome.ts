@@ -120,6 +120,8 @@ export const enHome = {
   "home.fj.alertsOn": "Job alerts are on.",
   "home.fj.alertsFailed": "We couldn't turn on job alerts. Try again.",
   "home.fj.moreSettings": "More settings",
+  // SHO-228: a shop's "Answer an order" to-do shows what the shop gets, not the buyer's total.
+  "home.yourPrice": "{amount} your price",
 } as const;
 
 addEnglish(enHome);

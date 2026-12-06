@@ -45,6 +45,7 @@ import {
   readyDateProblem,
   withClosedForToday,
   requestOrder,
+  fetchMyOrderStatus,
   SHOP_SERVICE_FEE_INCLUDED,
 } from "@/lib/shops/orders";
 import { isLouisianaZip } from "@/lib/shipping/policy";
@@ -62,6 +63,9 @@ import { fetchItemPreorders, preorderLabel, requestPreorder } from "@/lib/shops/
 import { PreorderChargeBox } from "./ShopPreorderBits";
 
 const NOTE_MAX = 500;
+// SHO-198: after the phone payment page closes, read the order every 1.5 s for up to 15 s (11 reads).
+const AFTER_PAY_EVERY_MS = 1500;
+const AFTER_PAY_READS = 11;
 
 /**
  * SHO-192 (12-03 review): the hint a stock, closed-today or delivery-distance refusal carries, in the member's language.
@@ -81,7 +85,21 @@ function orderRefusalDetail(err: unknown): string | null {
   return null;
 }
 
-export default function ShopOrderSheet({ shopId, hours }: { shopId: string; /** The shop's hours (Q2793: today greys out after closing). */ hours?: readonly ShopHour[] }) {
+/**
+ * SHO-155 (deep audit 12-03): the anchor the Review order bar watches and scrolls to wraps EVERY state of the sheet
+ * (loading, error, no open days, ready). The id sat only on the ready <section>, so on a first visit (sheet still
+ * loading when the bar mounted) the bar's observer never attached and the bar covered the note box and hold terms
+ * again (S2-028), and in the error / no-open-days states its tap scrolled nowhere.
+ */
+export default function ShopOrderSheet(props: { shopId: string; /** The shop's hours (Q2793: today greys out after closing). */ hours?: readonly ShopHour[] }) {
+  return (
+    <div id="shop-order-sheet" className="scroll-mt-20 empty:hidden">
+      <ShopOrderSheetBody {...props} />
+    </div>
+  );
+}
+
+function ShopOrderSheetBody({ shopId, hours }: { shopId: string; hours?: readonly ShopHour[] }) {
   // The first-time account setup fee shop-checkout adds (20261105181603 B; Declutter's BuyerTotal reads the same hook).
   const setupFeeOwed = useFirstPayoutFeeCents();
   const setupFeeKnown = useFirstPayoutFeeKnown();
@@ -200,12 +218,41 @@ export default function ShopOrderSheet({ shopId, hours }: { shopId: string; /** 
     }
   };
 
+  // SHO-198 (12-03): on the phone app, the payment page closing is not proof of payment (Done without paying closes it
+  // too). Read the order every 1.5 s for up to 15 s (the webhook marks it held after paying, and a cold start can take
+  // several seconds): paid goes to My orders with the "Order sent" words; still unpaid stays here with the cart. We
+  // can't know it wasn't paid, so the words never say "nothing was charged" (Q2-02 review). Unknown: My orders, as before.
+  const afterPaymentPage = async (orderId: string | null, sentFlag: string) => {
+    let status: string | null = null;
+    if (orderId) {
+      try {
+        for (let i = 0; i < AFTER_PAY_READS; i++) {
+          status = await fetchMyOrderStatus(orderId);
+          if ((status && status !== "awaiting_hold") || i === AFTER_PAY_READS - 1) break;
+          await new Promise((r) => window.setTimeout(r, AFTER_PAY_EVERY_MS));
+        }
+      } catch (readErr) {
+        console.warn("[shops] could not read the order after the payment page", readErr);
+        status = null;
+      }
+    }
+    setOpening(false);
+    void qc.invalidateQueries({ queryKey: ["shops", "my-orders"] });
+    if (orderId && (status === "awaiting_hold" || status === "superseded")) {
+      toast(tr("shb.ord.leftPaymentUnsure"));
+      return;
+    }
+    navigate(orderId && status ? `/shops/orders?sent=${sentFlag}` : "/shops/orders");
+  };
+
   const send = async () => {
     setOpening(true);
+    let orderId: string | null = null;
     try {
       const url = preorder ? await requestPreorder({
         shopId, itemId: preorder.item_id, quantity: chosen[0].n, readyBy: preorder.ready_by, note,
         terms: { cancel_policy: t.cancel_policy, ready_tap_cancel: t.ready_tap_cancel },
+        onOrderId: (id) => { orderId = id; },
       }) : await requestOrder({
         shopId,
         lines: chosen.map((l) => (l.variantId ? { item_id: l.item.id, variant_id: l.variantId, quantity: l.n } : { item_id: l.item.id, quantity: l.n })),
@@ -218,11 +265,10 @@ export default function ShopOrderSheet({ shopId, hours }: { shopId: string; /** 
           ? { delivery: dropoff }
           : {}),
         ...(helpring && helprCents !== null ? { delivery: dropoff, helprCents } : {}),
+        onOrderId: (id) => { orderId = id; },
       });
       await openExternalUrl(url, () => {
-        setOpening(false);
-        void qc.invalidateQueries({ queryKey: ["shops", "my-orders"] });
-        navigate("/shops/orders");
+        void afterPaymentPage(orderId, preorder ? "preorder" : "1");
       });
     } catch (err) {
       // terms_changed included: the toast says so and the terms above reload before the buyer pays.
@@ -245,7 +291,7 @@ export default function ShopOrderSheet({ shopId, hours }: { shopId: string; /** 
   };
 
   return (
-    <section id="shop-order-sheet" className="scroll-mt-20 space-y-4 rounded-2xl border border-border bg-card p-4" aria-labelledby={headId}>
+    <section className="space-y-4 rounded-2xl border border-border bg-card p-4" aria-labelledby={headId}>
       <div className="space-y-1">
         <h2 id={headId} className="text-ds-13 font-semibold">Order</h2>
         {preorder ? <p className="text-ds-11 text-muted-foreground">This is a preorder: you pay in full now.</p> : (

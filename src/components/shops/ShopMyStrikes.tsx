@@ -5,11 +5,15 @@
  * Mounted on the shop dashboard (the shop side) and on a shop's order section (the buyer side).
  */
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 import { formatShortDate } from "@/lib/format";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
 import { fetchMyShopStrikes, SHOP_STRIKE_LIMIT, shopStrikeReasonWords } from "@/lib/shops/strikes";
 import { ShopsNotice } from "./shopsUi";
 
 export default function ShopMyStrikes() {
+  const { t } = useLanguage();
   const strikes = useQuery({ queryKey: ["shops", "my-strikes"], queryFn: fetchMyShopStrikes, staleTime: 60_000, retry: false });
   const rows = strikes.data ?? [];
   if (rows.length === 0) return null;
@@ -33,9 +37,17 @@ export default function ShopMyStrikes() {
           {rows.map((s) => (
             <li key={s.id}>
               {shopStrikeReasonWords(s.reason)}. Ends {formatShortDate(s.expires_at)}.
+              {/* SHO-418: an admin strike says why, in the admin's own note. */}
+              {s.member_note && <span className="block [overflow-wrap:anywhere]" data-testid="shop-strike-note">{t("shb.strike.note", { note: s.member_note })}</span>}
             </li>
           ))}
         </ul>
+        {/* SHO-418: the one appeal path, to a person. */}
+        <p className="mt-2">
+          <Link to={`/support?topic=message&subject=${encodeURIComponent(t("shb.strike.supportSubject"))}`} className="underline" data-testid="shop-strike-support">
+            {t("shb.strike.wrong")}
+          </Link>
+        </p>
       </ShopsNotice>
     </div>
   );

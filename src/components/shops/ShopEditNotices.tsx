@@ -3,10 +3,12 @@
  * the member fills anything in, instead of only under the button after every field was typed.
  *   * Shops strikes: the member's own strikes (ShopMyStrikes, the dashboard's card). At the limit Shops is paused for
  *     them (shops_assert_owner_eligible refuses shop_strikes_blocked), so "Open my shop" / "Save my shop", the photo
- *     pickers, "Save questions" and "Close my shop" are disabled and say why.
- *   * A hidden shop (an admin hid it, shops_admin_set_hidden): the reason and a Contact support link. Name, About, town
- *     and hours still save; photos, questions and closing are refused by the server (shop_hidden), so they are
- *     disabled here and say why.
+ *     pickers and every section's own save (pickup address, permit, questions, daily limit, items) are disabled and
+ *     say why. Removing a photo, taking an item down and closing the shop still work (the server allows them).
+ *   * A hidden shop (an admin hid it, shops_admin_set_hidden): the reason and a Contact support link. Name, About, town,
+ *     hours, the pickup address, permit and daily limit still save, and an item can be taken down. Photos, questions,
+ *     adding or editing items and closing are disabled and say why (the server refuses shop_hidden; it would still
+ *     let a photo be removed, which stays off with the rest of the photos).
  * The server stays the protection: every one of those RPCs refuses on its own.
  */
 import { Link } from "react-router-dom";

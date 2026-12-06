@@ -3,14 +3,15 @@ import { useInAppLinkGuard } from "@/components/profile/profileEditForm/useInApp
 import { setLeaveGuard } from "@/lib/leaveGuardRegistry";
 
 /**
- * SHO-046 (deep audit 12-03, fix queue Q2-06): a form with unsaved edits asks before ANY way out drops them, not only
+ * SHO-046 (deep audit 12-03, fix queue Q2-06): a form with unsaved edits asks before a way out drops them, not only
  * its own header back arrow. The app mounts <BrowserRouter> (no data router, so no useBlocker), so the ways out are
  * caught one by one while `active`:
  *   * Back, Android back and iOS swipe-back: one copy of the current history entry (same URL and router state, plus a
  *     marker) sits on top. Back pops it, React Router sees no navigation, and `onBlocked(null)` asks first.
  *   * In-app links (the desktop rail, links on the page): useInAppLinkGuard catches the click, `onBlocked(to)`.
- *   * The phone dock's tab buttons navigate in code, so they ask `leaveIsGuarded(to)` first (MobileNav,
- *     src/lib/leaveGuardRegistry.ts).
+ *   * The phone dock's tab buttons and quick menus (MobileNav) and the bell's rows and buttons (NotificationPanel)
+ *     navigate in code, so they ask `leaveIsGuarded(to)` first (src/lib/leaveGuardRegistry.ts). Any other button that
+ *     navigates in code has to ask too.
  *   * Closing or reloading the tab: the browser's own question (beforeunload, in useInAppLinkGuard).
  * The caller turns `active` off while its "Leave without saving?" dialog is open and once the member chose Leave, then
  * navigates itself (`null` = back). Pass a stable `onBlocked` (a state setter or a useCallback).

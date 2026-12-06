@@ -59,6 +59,11 @@ export const ADMIN_RPC_ERROR_COPY = {
   shops_admin_queue: {
     admin_only: "Only admins can see the Shops queue.",
   },
+  // SHO-298 (20261206202338): what each refund choice sends back, shown in the Refund dialog.
+  shops_admin_refund_preview: {
+    admin_only: "Only admins can see refund amounts.",
+    order_not_found: "This order isn't available any more. Refresh the list.",
+  },
   shops_admin_pay_shop: {
     admin_only: "Only admins can decide a Shops order.",
     invalid_note: "Add a note of up to 500 characters. Other admins see it.",

@@ -126,6 +126,8 @@ export default function ShopEditView() {
   const paused = useShopsPausedForMe();
   const hidden = !!(myId.data && shop.data?.hidden);
   const lockedNote = hidden ? t("shb.edit.lockedHidden") : paused ? t("shb.edit.lockedPaused") : null;
+  // The pickup address, permit and daily limit still save for a hidden shop; only 3 strikes locks them.
+  const pausedNote = paused ? t("shb.edit.lockedPaused") : null;
   const [form, setForm] = useState<Form>(EMPTY);
   const [loaded, setLoaded] = useState(false);
   // S2-041 (Shops audit 2): the sections that save on their own report unsaved edits here. The main save then stays
@@ -160,6 +162,12 @@ export default function ShopEditView() {
   useWarnBeforeUnload(anyUnsaved);
   const askToLeave = useCallback((to: string | null) => { setLeaveTo(to); setConfirmLeave(true); }, []);
   useLeaveGuard(anyUnsaved && !confirmLeave && !leaving, askToLeave);
+  // "Leave" to another part of this same page (#add-item) keeps the page, and the shop form, mounted: guard it again.
+  useEffect(() => { if (location.pathname === "/shops/mine") setLeaving(false); }, [location.key, location.pathname]);
+  // The sections that save on their own are off the screen here (their typed edits went with them), and their provider
+  // unmounts without a word, so what it last reported is stale.
+  const sectionsGone = startAdding || myId.isError || categories.isError || shop.isError;
+  useEffect(() => { if (sectionsGone) setDirtySections([]); }, [sectionsGone]);
   useEffect(() => {
     if (myId.data || myId.isLoading || parishesTouched) return;
     const fromTown = parishForCity(form.areaLabel)?.name ?? null;
@@ -430,7 +438,7 @@ export default function ShopEditView() {
       </Button>
     )}
     {myId.data && (
-      <ShopEditPhotos photos={photos} busy={busy} lockedNote={lockedNote} onAdd={(kind, file) => photo.mutate({ kind, file })} onRemove={(id) => unphoto.mutate(id)} />
+      <ShopEditPhotos photos={photos} busy={busy} lockedNote={lockedNote} removeLocked={hidden} onAdd={(kind, file) => photo.mutate({ kind, file })} onRemove={(id) => unphoto.mutate(id)} />
     )}
     {/* SHO-048: nothing changed since the last save, so there is nothing to send. SHO-041: Shops paused for the member. */}
     <Button type="submit" className="btn-grad-primary w-full" disabled={save.isPending || paused || (!!myId.data && !mainDirty)}>
@@ -458,6 +466,21 @@ export default function ShopEditView() {
   </form>
   );
 
+  // SHO-046: in every branch below that a form with unsaved edits can reach, or a guarded tap would go nowhere.
+  const leaveDialog = (
+    <BrandConfirmDialog
+      open={confirmLeave}
+      onOpenChange={setConfirmLeave}
+      title="Leave without saving?"
+      description={dirtySections.length > 0
+        ? `Your changes aren't saved yet${mainDirty ? "" : ` (${dirtySections.join(", ")})`}.`
+        : "Your changes aren't saved yet."}
+      primaryLabel="Leave"
+      onPrimary={() => { setLeaving(true); setConfirmLeave(false); if (leaveTo) navigate(leaveTo); else leave(); }}
+      secondaryLabel="Keep editing"
+    />
+  );
+
   if (myId.isLoading || categories.isLoading || (myId.data && (shop.isLoading || customMode.isLoading))) {
     // The page shell is returned here (not inside the skeleton) so the shell guard can see it.
     return (
@@ -479,6 +502,7 @@ export default function ShopEditView() {
             if (myId.data) { void shop.refetch(); void customMode.refetch(); }
           }}
         />
+        {leaveDialog}
       </AppPage>
     );
   }
@@ -489,8 +513,16 @@ export default function ShopEditView() {
       <AppPage title={itemTitle} backTo="/shops/mine">
         {/* The item editor's fields carry the shop form's line measure (Q1958 pass: ~1540px wide at 1440). */}
         <div className={`w-full ${SHOP_FORM_MEASURE}`}>
-          <ShopItemsSection shopId={myId.data} ownerId={user.id} startAdding onTitle={setItemTitle} onLeave={() => navigate("/shops/mine")} />
+          {!lockedNote ? (
+            <ShopItemsSection shopId={myId.data} ownerId={user.id} startAdding onTitle={setItemTitle} onLeave={() => navigate("/shops/mine")} />
+          ) : (
+            <div className="space-y-3 pb-8" data-testid="shop-add-item-locked">
+              <ShopEditNotices hidden={hidden} hiddenReason={shop.data?.hidden_reason ?? null} />
+              <p className="text-ds-13 text-muted-foreground">{lockedNote}</p>
+            </div>
+          )}
         </div>
+        {leaveDialog}
       </AppPage>
     );
   }
@@ -500,26 +532,18 @@ export default function ShopEditView() {
       <UnsavedSectionsProvider onChange={onSectionsChange}>
       {formEl}
       {/* The private pickup address (M1b part 2): saves on its own, needed before orders. */}
-      {myId.data && <div id="pickup" className={`scroll-mt-20 pb-6 ${SHOP_FORM_MEASURE}`}><ShopPickupAddressSection /></div>}
+      {myId.data && <div id="pickup" className={`scroll-mt-20 pb-6 ${SHOP_FORM_MEASURE}`}><ShopPickupAddressSection lockedNote={pausedNote} /></div>}
       {/* Permit on file (Q1952): optional, saves on its own; an admin checks it. */}
-      {myId.data && user?.id && <div className={`pb-6 ${SHOP_FORM_MEASURE}`}><ShopPermitSection userId={user.id} /></div>}
+      {myId.data && user?.id && <div className={`pb-6 ${SHOP_FORM_MEASURE}`}><ShopPermitSection userId={user.id} lockedNote={pausedNote} /></div>}
       {/* FAQs (SH12): save on their own, like the pickup address. */}
       {myId.data && <div id="questions" className={`scroll-mt-20 pb-6 ${SHOP_FORM_MEASURE}`}><ShopFaqsEditor shopId={myId.data} lockedNote={lockedNote} /></div>}
       {/* Items (slice 2): outside the shop form, each item saves on its own. */}
-      {myId.data && user?.id && <ShopItemsSection shopId={myId.data} ownerId={user.id} />}
+      {myId.data && user?.id && <ShopItemsSection shopId={myId.data} ownerId={user.id} lockedNote={lockedNote} capLockedNote={pausedNote}
+        // The shop form stays filled behind "Add an item"; the parts that save on their own do not, so those ask first.
+        onAdd={() => (dirtySections.length > 0 ? askToLeave("/shops/mine#add-item") : navigate("/shops/mine#add-item"))} />}
       {myId.data && <ShopNotificationsRow className={`pb-6 ${SHOP_FORM_MEASURE}`} /> /* SHO-498 */}
       </UnsavedSectionsProvider>
-      <BrandConfirmDialog
-        open={confirmLeave}
-        onOpenChange={setConfirmLeave}
-        title="Leave without saving?"
-        description={dirtySections.length > 0
-          ? `Your changes aren't saved yet${mainDirty ? "" : ` (${dirtySections.join(", ")})`}.`
-          : "Your changes aren't saved yet."}
-        primaryLabel="Leave"
-        onPrimary={() => { setLeaving(true); setConfirmLeave(false); if (leaveTo) navigate(leaveTo); else leave(); }}
-        secondaryLabel="Keep editing"
-      />
+      {leaveDialog}
       {/* The app's own confirm, never window.confirm (off-brand and
           unreliable inside the iOS WebView; SecurityTab). */}
       <BrandConfirmDialog

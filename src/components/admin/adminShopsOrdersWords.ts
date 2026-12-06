@@ -15,6 +15,11 @@ export const REFUND_REASONS: { value: AdminRefundReason; label: string; detail: 
 export const REFUND_REASON_WORDS: Record<string, string> = {
   problem_shop_fault: "Shop's fault", problem_no_fault: "Nobody's fault", problem_our_mistake: "Our mistake",
   shop_removed: "Shop removed", shop_cancelled: "Shop cancelled",
+  // SHO-298: every other reason shop_refunds takes (20261112220952), so no row shows a database key.
+  buyer_cancelled: "Buyer cancelled in time", no_ready_photo: "Left out with no photo",
+  unpaid_close_tax: "Tax back on an order the buyer closed", preorder_goal_missed: "Preorder didn't reach its goal",
+  preorder_shop_late: "Preorder not ready in time", preorder_date_moved: "Shop moved the preorder date",
+  preorder_buyer_cancelled: "Buyer cancelled a preorder",
 };
 export const STATUS_WORDS: Record<string, string> = {
   pending: "Waiting for Stripe", failed: "Failed, trying again", held_for_review: "Held for review",
@@ -92,3 +97,22 @@ export const HAND_OUTCOME: Record<string, string> = {
   recorded_after_payout: "Recorded. The shop had already been paid: recover it from the shop by hand.",
   already: "This refund was already recorded.",
 };
+
+/** SHO-445 (20261206203140): one line of a problem order, as shops_admin_queue returns it. */
+export interface ProblemLine { title: string; quantity: number; kind?: string | null; at_buyer?: boolean | null }
+
+/** SHO-445: how the order was handed over, in words (it said "Left out / In person" for every order). */
+export function problemHandoverWords(p: { fulfillment?: string | null; handover_mode: string; is_digital?: boolean | null; lines?: ProblemLine[] | null }): string {
+  if (p.is_digital) return "Download";
+  if ((p.lines ?? []).some((l) => l.kind === "service" || l.at_buyer)) return "Service";
+  if (p.fulfillment === "shop_delivers") return "Shop delivered it";
+  if (p.fulfillment === "helpr_delivers") return "Helpr delivered it";
+  return p.handover_mode === "porch" ? "Left out for pickup" : "Pickup in person";
+}
+
+/** SHO-445: "Bought by Tom Hebert: 2 × Pralines, King cake", or what is known of it. */
+export function problemWhoAndWhat(p: { buyer_name?: string | null; lines?: ProblemLine[] | null }): string {
+  const items = (p.lines ?? []).map((l) => (l.quantity > 1 ? `${l.quantity} × ${l.title}` : l.title)).join(", ");
+  const who = `Bought by ${p.buyer_name?.trim() || "a member with no name"}`;
+  return items ? `${who}: ${items}` : who;
+}

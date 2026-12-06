@@ -80,6 +80,8 @@ export async function pushPreorderDate(itemId: string, newReadyBy: string): Prom
 export async function requestPreorder(args: {
   shopId: string; itemId: string; quantity: number; readyBy: string; note: string;
   terms: Pick<OrderTerms, "cancel_policy" | "ready_tap_cancel">;
+  /** SHO-198 (12-03): told the new order's id, so the app can read it after the payment page closes. */
+  onOrderId?: (orderId: string) => void;
 }): Promise<string> {
   const data = await invokeShopCheckoutAction({
     action: "order", preorder: true, shop_id: args.shopId, lines: [{ item_id: args.itemId, quantity: args.quantity }],
@@ -87,6 +89,7 @@ export async function requestPreorder(args: {
     terms: { cancel_policy: args.terms.cancel_policy, ready_tap_cancel: args.terms.ready_tap_cancel ?? "from_day_before" },
   });
   if (typeof data.url !== "string" || !data.url) throw new Error("payment_unavailable");
+  if (typeof data.order_id === "string" && data.order_id) args.onOrderId?.(data.order_id);
   return data.url;
 }
 

@@ -15,6 +15,8 @@
  * @mutate src/components/shops/ShopEditView.tsx |   useLeaveGuard(anyUnsaved && !confirmLeave && !leaving, askToLeave); |   useLeaveGuard(false, askToLeave);
  * @mutate src/components/shops/ShopEditNotices.tsx |       <ShopMyStrikes /> |       {null}
  * @mutate src/components/shops/ShopOffersFields.tsx |   const sellingOff = savedSelling && !form.offersSelling && liveItems > 0; |   const sellingOff = false;
+ * @mutate src/components/shops/ShopEditView.tsx |         </div>\n        {leaveDialog}\n |         </div>\n
+ * @mutate src/components/shops/ShopEditView.tsx |         />\n        {leaveDialog}\n |         />\n
  * @mutate src/hooks/useLeaveGuard.ts |       if (!onTop \|\| markedOnTop()) return; |       return;
  * @mutate src/lib/shops/api.ts |   const res = await supabase.rpc("shops_save_my_shop_all", { |   const res = await supabase.rpc("shops_save_my_shop_allx", {
  */
@@ -22,7 +24,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { Link, MemoryRouter, Route, Routes } from "react-router-dom";
+import { Link, MemoryRouter, Route, Routes, useNavigate } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import type { ShopPage as ShopPageData } from "@/lib/shops/api";
@@ -88,13 +90,19 @@ const page = (over: Partial<ShopPageData> = {}): ShopPageData => ({
 });
 const strike = (n: number) => ({ id: `k${n}`, offender_side: "shop", reason: "shop_cancelled", given_at: "2026-11-01T12:00:00Z", expires_at: `2027-0${n}-04T12:00:00Z` });
 
+/** Goes to the add-item screen in code, as "Add an item" does (no link, so the link guard never sees it). */
+function GoAddItem() {
+  const navigate = useNavigate();
+  return <button type="button" onClick={() => navigate("/shops/mine#add-item")}>Go add</button>;
+}
+
 function renderEdit() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
+  render(
     <QueryClientProvider client={qc}>
       <MemoryRouter initialEntries={["/shops", "/shops/mine"]} initialIndex={1}>
         <Routes>
-          <Route path="/shops/mine" element={<><Link to="/messages">Messages link</Link><ShopEditPage /></>} />
+          <Route path="/shops/mine" element={<><Link to="/messages">Messages link</Link><GoAddItem /><ShopEditPage /></>} />
           <Route path="/shops/:id" element={<p>Shop page</p>} />
           <Route path="/shops" element={<p>Shops home</p>} />
           <Route path="/messages" element={<p>Messages page</p>} />
@@ -103,6 +111,7 @@ function renderEdit() {
       </MemoryRouter>
     </QueryClientProvider>,
   );
+  return qc;
 }
 
 beforeEach(() => {
@@ -250,6 +259,50 @@ describe("SHO-046: a filled form asks before any way out", () => {
     let guarded = false;
     act(() => { guarded = leaveIsGuarded("/messages"); });
     expect(guarded).toBe(true);
+    expect(await screen.findByText("Leave without saving?")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Leave" }));
+    expect(await screen.findByText("Messages page")).toBeTruthy();
+  });
+
+  it("SHO-046 the add-item screen keeps the question for the edits behind it: a link asks, Keep editing stays, Leave goes", async () => {
+    renderEdit();
+    await ready();
+    fireEvent.change(screen.getByLabelText("About"), { target: { value: "Kolaches and pies." } });
+    fireEvent.click(screen.getByRole("button", { name: "Go add" }));
+    expect(await screen.findByRole("heading", { name: "Add an item" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("link", { name: "Messages link" }));
+    expect(await screen.findByText("Leave without saving?")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Keep editing" }));
+    await waitFor(() => expect(screen.queryByText("Leave without saving?")).toBeNull());
+    expect(screen.getByRole("heading", { name: "Add an item" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("link", { name: "Messages link" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Leave" }));
+    expect(await screen.findByText("Messages page")).toBeTruthy();
+  });
+
+  it("SHO-046 the add-item screen asks on a dock tap too", async () => {
+    renderEdit();
+    await ready();
+    fireEvent.change(screen.getByLabelText("About"), { target: { value: "Kolaches and pies." } });
+    fireEvent.click(screen.getByRole("button", { name: "Go add" }));
+    await screen.findByRole("heading", { name: "Add an item" });
+    const tap = () => { let guarded = false; act(() => { guarded = leaveIsGuarded("/messages"); }); return guarded; };
+    expect(tap()).toBe(true);
+    fireEvent.click(await screen.findByRole("button", { name: "Keep editing" }));
+    await waitFor(() => expect(screen.queryByText("Leave without saving?")).toBeNull());
+    expect(tap()).toBe(true);
+    fireEvent.click(await screen.findByRole("button", { name: "Leave" }));
+    expect(await screen.findByText("Messages page")).toBeTruthy();
+  });
+
+  it("SHO-046 the couldn't-load screen asks too when a reload fails over unsaved edits", async () => {
+    const qc = renderEdit();
+    await ready();
+    fireEvent.change(screen.getByLabelText("About"), { target: { value: "Kolaches and pies." } });
+    api.fetchShop.mockRejectedValue(new Error("offline"));
+    await act(async () => { await qc.invalidateQueries({ queryKey: ["shops", "page"] }); });
+    expect(await screen.findByText("We couldn't load your shop.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("link", { name: "Messages link" }));
     expect(await screen.findByText("Leave without saving?")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Leave" }));
     expect(await screen.findByText("Messages page")).toBeTruthy();

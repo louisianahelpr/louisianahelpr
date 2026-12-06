@@ -96,6 +96,16 @@ export const enShopOrders = {
   "sho.adminPaidShop": "Louisiana Helpr looked at the buyer's report and paid you.",
   "sho.adminPaidBuyer": "Louisiana Helpr looked at your report and paid the shop. Questions? Contact support from the Help page.",
   "sho.closedByHelprShopPaid": "Closed by Louisiana Helpr (shop paid)",
+  // Fix queue 12-03 Q2-02 (SHO-295): what came back on a refunded or cancelled order, and whether it went through.
+  "sho.refund.sent": "Refunded {amount} on {date}. Card refunds usually show up in 5 to 10 business days.",
+  "sho.refund.sending": "Your {amount} refund is on its way to your card.",
+  "sho.refund.late": "Your {amount} refund is taking longer than usual. We're on it.",
+  "sho.refund.shopNotPaid": "Not paid out. The buyer got {amount} back.",
+  "sho.refund.shopFee": "Not paid out. The {fee} card cost comes out of your next payout.",
+  // SHO-296: under the shop's cancel reason, and the refusal kept in the dialog.
+  "sho.cancel.reasonHelp": "Keep phone numbers, emails and links out. The buyer can message you from the order.",
+  // Q2-02 review: the shop's line while the refund has not gone through yet.
+  "sho.refund.shopRefunding": "Not paid out. The buyer is refunded {amount}.",
 } as const;
 
 addEnglish(enShopOrders);

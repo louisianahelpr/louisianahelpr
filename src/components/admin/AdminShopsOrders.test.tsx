@@ -21,10 +21,10 @@
  *  7. PGRST202 (#8): the queue says "not on the server yet" instead of an
  *     error or an empty queue; an action says so in its toast.
  *
- * @mutate src/components/admin/AdminShopsOrders.tsx |     mutationFn: () => adminRecordHandRefund(orderId.trim(), refundId.trim(), cents ?? 0, note.trim()), |     mutationFn: () => adminRecordHandRefund(orderId.trim(), refundId.trim(), 0, note.trim()),
+ * @mutate src/components/admin/AdminShopsRefundTools.tsx |     mutationFn: () => adminRecordHandRefund(orderId.trim(), refundId.trim(), cents ?? 0, note.trim()), |     mutationFn: () => adminRecordHandRefund(orderId.trim(), refundId.trim(), 0, note.trim()),
  * @mutate src/components/admin/AdminShopsOrders.tsx |   if (error && isMissingRpcNamed(error, "shops_admin_queue")) return { problems: [], refunds: [], payouts: [], strikes: [], notDeployed: true }; |
  * @mutate src/components/admin/AdminShopsOrders.tsx |   throw Object.assign(new Error(error.message), error, { userMessage: (notDeployed ? NOT_DEPLOYED : userMessage) ?? undefined }); |   throw Object.assign(new Error(error.message), error, { userMessage: userMessage ?? undefined });
- * @mutate src/components/admin/AdminShopsOrders.tsx |   const cents = Number(m[1]) * 100 + Number((m[2] ?? "0").padEnd(2, "0")); |   const cents = Number(m[1]) * 100 + Number(m[2] ?? "0");
+ * @mutate src/components/admin/AdminShopsRefundTools.tsx |   const cents = Number(m[1]) * 100 + Number((m[2] ?? "0").padEnd(2, "0")); |   const cents = Number(m[1]) * 100 + Number(m[2] ?? "0");
  *
  * @mutate src/components/admin/AdminShopsOrders.tsx |     const { error } = await supabase.rpc("shops_admin_pay_shop", { p_order_id: a.orderId, p_note: note }); |     const { error } = await supabase.rpc("shops_admin_pay_shop", { p_order_id: a.orderId, p_note: "" });
  * @mutate src/components/admin/AdminShopsOrders.tsx |     return await adminRefundOrder(a.orderId, reason, note); |     return await adminRefundOrder(a.orderId, "problem_our_mistake", note);

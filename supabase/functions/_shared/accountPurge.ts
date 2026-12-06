@@ -149,6 +149,15 @@ const LIVE_STATUS_FILTER =
   // charge the deleted poster's card (lh-silent-failure review #13).
   "payment_status.in.(escrow,payout_pending,held)";
 
+export interface FindActiveWorkOptions {
+  /**
+   * FTU-0609: the read-only check when the delete dialog opens writes nothing, so the member's unpaid Shops payment
+   * pages are still open. The delete itself closes them first (closeUnpaidShopPages), so the check must not count
+   * them either, or it would refuse a delete that goes through. False only for that check.
+   */
+  countUnpaidShopPages?: boolean;
+}
+
 export interface ActiveWorkResult {
   /** False means we could not determine it — the caller must fail closed. */
   ok: boolean;
@@ -160,7 +169,13 @@ export interface ActiveWorkResult {
    * held on one). Its own copy, because what unblocks it is ending the series
    * (or leaving it), not finishing a job (owner decision Q407 (7)).
    */
-  reason?: "job" | "series" | "declutter" | "declutter_held" | "shops" | "money_owed" | "fee_owed";
+  reason?: "job" | "series" | "declutter" | "declutter_held" | "shops" | "shop_payout" | "money_owed" | "fee_owed";
+  /**
+   * SHO-478 / FTU-0609: the member's side of what blocks it, so the dialog opens the right screen. "shops" and
+   * "declutter_held": buyer or seller. "job" and "series": poster (they posted it) or worker (the Helpr, a group
+   * job's Helpr, or dates held on a series).
+   */
+  side?: "buyer" | "seller" | "poster" | "worker";
 }
 
 /** What the person is told when a running series blocks deleting their account. */
@@ -227,7 +242,7 @@ async function findRunningSeries(admin: PurgeCapableClient, userId: string): Pro
   for (const s of rows) {
     const dates = recurringVisitDates(s.date_needed ?? "", s.recurrence_days ?? [], Number(s.recurrence_weeks ?? 0));
     if (dates.some((d) => d >= today)) {
-      return { ok: true, active: true, detail: `series ${s.id}`, reason: "series" };
+      return { ok: true, active: true, detail: `series ${s.id}`, reason: "series", side: "poster" };
     }
   }
 
@@ -263,7 +278,7 @@ async function findRunningSeries(admin: PurgeCapableClient, userId: string): Pro
     return { ok: false, active: false, detail: live.error.message };
   }
   if (live.data && live.data.length > 0) {
-    return { ok: true, active: true, detail: `holds dates on series ${live.data[0].id}`, reason: "series" };
+    return { ok: true, active: true, detail: `holds dates on series ${live.data[0].id}`, reason: "series", side: "worker" };
   }
   return { ok: true, active: false };
 }
@@ -301,6 +316,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export async function findActiveWork(
   admin: PurgeCapableClient,
   userId: string,
+  opts: FindActiveWorkOptions = {},
 ): Promise<ActiveWorkResult> {
   if (!UUID_RE.test(userId)) {
     console.error("[accountPurge] findActiveWork called with a non-UUID id");
@@ -308,9 +324,9 @@ export async function findActiveWork(
   }
   // 1. Jobs where this user is the poster or the (lead) helper.
   //    `.or(...).or(...)` ANDs the two clauses: (I'm a party) AND (it's live).
-  const direct: PostgrestLike<{ id: string }[]> = await admin
+  const direct: PostgrestLike<{ id: string; customer_id?: string | null }[]> = await admin
     .from("jobs")
-    .select("id")
+    .select("id, customer_id")
     .or(`customer_id.eq.${userId},helper_id.eq.${userId}`)
     .or(LIVE_STATUS_FILTER)
     .limit(1);
@@ -320,7 +336,7 @@ export async function findActiveWork(
     return { ok: false, active: false, detail: direct.error.message };
   }
   if (direct.data && direct.data.length > 0) {
-    return { ok: true, active: true, detail: `job ${direct.data[0].id}`, reason: "job" };
+    return { ok: true, active: true, detail: `job ${direct.data[0].id}`, reason: "job", side: direct.data[0].customer_id === userId ? "poster" : "worker" };
   }
 
   // 1b. A running recurring series, posted or worked (Q407 (7)).
@@ -338,7 +354,7 @@ export async function findActiveWork(
   //     the shop: a Stripe page open, a card held, or an accepted order not
   //     yet handed over. The database refuses the deletion too
   //     (shop_orders_open_has_parties); this says why in plain words.
-  const shopOrder = await findShopOrderInFlight(admin, userId);
+  const shopOrder = await findShopOrderInFlight(admin, userId, opts.countUnpaidShopPages !== false);
   if (!shopOrder.ok || shopOrder.active) return shopOrder;
 
   // 1e. Money still owed TO this member that only their account can receive
@@ -405,7 +421,7 @@ export async function findActiveWork(
     return { ok: false, active: false, detail: grouped.error.message };
   }
   if (grouped.data && grouped.data.length > 0) {
-    return { ok: true, active: true, detail: `group job ${grouped.data[0].id}`, reason: "job" };
+    return { ok: true, active: true, detail: `group job ${grouped.data[0].id}`, reason: "job", side: "worker" };
   }
 
   return { ok: true, active: false };
@@ -418,6 +434,10 @@ export const SHOP_ORDER_OPEN_STATUSES = ["awaiting_hold", "held", "accepted"];
 /** Owner 10-30: a paid Declutter sale nobody has confirmed holds the account too, and the member is told what ends it. */
 export const DECLUTTER_HELD_BLOCKS_DELETION_MESSAGE =
   "You have a Declutter sale with money held, because the handover hasn't been confirmed yet. Ask the other person to confirm it, or report a problem on the order in Buying or Selling. You can delete your account once it's settled.";
+
+/** SHO-478: a shop still owed a payout for an order (shop_payouts pending, failed or held for review). */
+export const SHOP_PAYOUT_BLOCKS_DELETION_MESSAGE =
+  "Your shop is still owed a payout for an order. You can delete your account once it's paid.";
 
 export const SHOPS_BLOCKS_DELETION_MESSAGE =
   "You have a Shops order in progress: a card hold waiting for the shop's answer, or an accepted order. Withdraw an order you're waiting on (or, for your own shop, accept or decline it), and let accepted orders finish, before deleting your account.";
@@ -450,12 +470,12 @@ export async function closeUnpaidShopPages(admin: PurgeCapableClient, userId: st
 }
 
 /** A Shops order this member is a party to that is still in progress (fail closed on a read error). */
-async function findShopOrderInFlight(admin: PurgeCapableClient, userId: string): Promise<ActiveWorkResult> {
-  const rows: PostgrestLike<{ id: string }[]> = await admin
+async function findShopOrderInFlight(admin: PurgeCapableClient, userId: string, countUnpaidPages: boolean): Promise<ActiveWorkResult> {
+  const rows: PostgrestLike<{ id: string; seller_id?: string | null }[]> = await admin
     .from("shop_orders")
-    .select("id")
+    .select("id, seller_id")
     .or(`buyer_id.eq.${userId},seller_id.eq.${userId}`)
-    .in("status", SHOP_ORDER_OPEN_STATUSES)
+    .in("status", countUnpaidPages ? SHOP_ORDER_OPEN_STATUSES : SHOP_ORDER_OPEN_STATUSES.filter((st) => st !== "awaiting_hold"))
     .limit(1);
   if (rows.error) {
     // Before the Shops orders migration is live the table does not exist: no order can be in progress.
@@ -466,7 +486,7 @@ async function findShopOrderInFlight(admin: PurgeCapableClient, userId: string):
     return { ok: false, active: false, detail: rows.error.message };
   }
   if (rows.data && rows.data.length > 0) {
-    return { ok: true, active: true, detail: `shop order ${rows.data[0].id}`, reason: "shops" };
+    return { ok: true, active: true, detail: `shop order ${rows.data[0].id}`, reason: "shops", side: rows.data[0].seller_id === userId ? "seller" : "buyer" };
   }
   // Shops M2 (20261018211820; lh-money-escrow review of 819e55ce3 #3): a shop still
   // owed a payout ('pending', or 'failed' and retried) can only be paid to its own
@@ -487,7 +507,7 @@ async function findShopOrderInFlight(admin: PurgeCapableClient, userId: string):
     return { ok: false, active: false, detail: owed.error.message };
   }
   if (owed.data && owed.data.length > 0) {
-    return { ok: true, active: true, detail: `shop payout ${owed.data[0].id}`, reason: "shops" };
+    return { ok: true, active: true, detail: `shop payout ${owed.data[0].id}`, reason: "shop_payout" };
   }
   return { ok: true, active: false };
 }
@@ -776,13 +796,13 @@ async function findDeclutterInFlight(admin: PurgeCapableClient, userId: string):
   // only while its ORDER still holds the money (order status 'paid', before handover or refund). Counting every paid
   // line blocked a buyer or seller from ever deleting their account after their first sale (Q2307, 2026-10-21).
   // Once settled, the order and its lines outlive the account with the party SET NULL (20261021204947).
-  const checks: Array<{ label: string; build: () => PromiseLike<PostgrestLike<{ id: string }[]>> }> = [
+  const checks: Array<{ label: string; build: () => PromiseLike<PostgrestLike<{ id: string; buyer_id?: string | null }[]>> }> = [
     { label: "waiting for checkout", build: () => admin
       .from("declutter_cart_items").select("id")
       .or(`buyer_id.eq.${userId},seller_id.eq.${userId}`)
       .eq("status", "in_cart").limit(1) },
     { label: HELD_LABEL, build: () => admin
-      .from("declutter_cart_items").select("id, declutter_orders!inner(status)")
+      .from("declutter_cart_items").select("id, buyer_id, declutter_orders!inner(status)")
       .or(`buyer_id.eq.${userId},seller_id.eq.${userId}`)
       .eq("status", "paid").eq("declutter_orders.status", "paid").limit(1) },
     // The seller's own payout still to go: it can only be sent to their account (seller_id is SET NULL with it).
@@ -819,7 +839,11 @@ async function findDeclutterInFlight(admin: PurgeCapableClient, userId: string):
       return { ok: false, active: false, detail: lines.error.message };
     }
     if (lines.data && lines.data.length > 0) {
-      return { ok: true, active: true, detail: `declutter sale ${lines.data[0].id} (${c.label})`, reason: c.label === HELD_LABEL ? "declutter_held" : "declutter" };
+      if (c.label === HELD_LABEL) {
+        // FTU-0609: the buyer waits on Buying, the seller on Selling.
+        return { ok: true, active: true, detail: `declutter sale ${lines.data[0].id} (${c.label})`, reason: "declutter_held", side: lines.data[0].buyer_id === userId ? "buyer" : "seller" };
+      }
+      return { ok: true, active: true, detail: `declutter sale ${lines.data[0].id} (${c.label})`, reason: "declutter" };
     }
   }
   // Slice 5, Helpr delivery (20261017055505): a Helpr who has taken a delivery

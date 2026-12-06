@@ -268,6 +268,8 @@ describe("the order sheet", () => {
       shopId: "s1", lines: [{ item_id: "a", quantity: 2 }, { item_id: "b", quantity: 1 }], readyDate: "2026-10-21", note: "",
       // M3: the cancel terms the buyer read go with the order (shop-checkout refuses terms_changed).
       terms: { cancel_policy: "until_accept", ready_tap_cancel: undefined },
+      // SHO-198 (12-03): the sheet is told the order's id, to read it after the payment page.
+      onOrderId: expect.any(Function),
     });
     expect(ext.openExternalUrl.mock.calls[0][0]).toBe("https://checkout.stripe.com/c/pay/test");
   });
@@ -300,6 +302,7 @@ describe("the order sheet", () => {
     expect(pre.requestPreorder).toHaveBeenCalledWith({
       shopId: "s1", itemId: "p", quantity: 1, readyBy: "2026-12-15", note: "",
       terms: { cancel_policy: "until_accept", ready_tap_cancel: undefined },
+      onOrderId: expect.any(Function),
     });
     expect(orders.requestOrder).not.toHaveBeenCalled();
   });

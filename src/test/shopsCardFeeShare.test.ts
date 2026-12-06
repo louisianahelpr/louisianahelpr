@@ -4,10 +4,10 @@
  * Stripe's fee on Helpr's setup fee. Reads the EFFECTIVE (newest) shop_order_captured; behaviour on a real database is
  * src/test/pglite/shopsCardFeeShare.pglite.mjs (3x; skip red; 5 planted defects each RED).
  *
- * @mutate supabase/migrations/20261204084657_shops_orders_tab_name_in_notices.sql |            * v_paid / NULLIF(v_paid + v_fee, 0))::integer) |            * 1)::integer)
- * @mutate supabase/migrations/20261204084657_shops_orders_tab_name_in_notices.sql | NULLIF(v_paid + v_fee, 0) | NULLIF(v_paid, 0)
- * @mutate supabase/migrations/20261204084657_shops_orders_tab_name_in_notices.sql | card_fee_cents = least(v_paid, round( | card_fee_cents = least(v_paid, trunc(
- * @mutate supabase/migrations/20261204084657_shops_orders_tab_name_in_notices.sql | THEN o.total_cents - COALESCE(o.balance_cents, 0) ELSE | THEN o.total_cents ELSE
+ * @mutate supabase/migrations/20261206193851_shops_capture_falls_back_to_pickup.sql |            * v_paid / NULLIF(v_paid + v_fee, 0))::integer) |            * 1)::integer)
+ * @mutate supabase/migrations/20261206193851_shops_capture_falls_back_to_pickup.sql | NULLIF(v_paid + v_fee, 0) | NULLIF(v_paid, 0)
+ * @mutate supabase/migrations/20261206193851_shops_capture_falls_back_to_pickup.sql | card_fee_cents = least(v_paid, round( | card_fee_cents = least(v_paid, trunc(
+ * @mutate supabase/migrations/20261206193851_shops_capture_falls_back_to_pickup.sql | THEN o.total_cents - COALESCE(o.balance_cents, 0) ELSE | THEN o.total_cents ELSE
  */
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";

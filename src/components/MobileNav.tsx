@@ -427,7 +427,8 @@ const MobileNav = forwardRef<HTMLElement>((_props, ref) => {
               onSelect={() => {
                 closeQuickMenu();
                 hapticLight();
-                navigate(`/posts?filter=${f.key}`);
+                const to = `/posts?filter=${f.key}`;
+                if (!leaveIsGuarded(to)) navigate(to); // SHO-046
               }}
             />
           ))}
@@ -453,7 +454,8 @@ const MobileNav = forwardRef<HTMLElement>((_props, ref) => {
                   closeQuickMenu();
                   hapticLight();
                   // Q262 and team threads: see conversationLink.
-                  navigate(conversationLink(c));
+                  const to = conversationLink(c);
+                  if (!leaveIsGuarded(to)) navigate(to); // SHO-046
                 }}
               />
             ))

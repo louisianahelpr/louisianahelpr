@@ -310,6 +310,43 @@ export const enShopsBrowse = {
   "shb.held.reason.meat": "Home-kitchen food cannot contain meat or fish (needs a health permit).",
   "shb.held.reason.canned": "Home-canned vegetables or meat are not allowed (pickles and acidified foods are).",
   "shb.held.reason.inflatable": "Sounds like an inflatable (bounce houses need state inspection paperwork, coming later).",
+  // Fix queue 12-03 Q2-02 (SHO-260): a no-show after the shop said it handed the order over.
+  "shb.err.alreadyHandedOver": "You said you handed it over. If the buyer says they didn't get it, Louisiana Helpr decides.",
+  // SHO-198: back from the payment page before the order shows.
+  "shb.ord.finishingTitle": "Finishing your order...",
+  "shb.ord.finishingBody": "Your card hold is going through. Your order shows here in a few seconds.",
+  "shb.ord.slowTitle": "This is taking longer than usual.",
+  "shb.ord.slowBody": "You're only charged if the shop accepts. Check back in a minute or watch your notifications.",
+  "shb.ord.leftPayment": "You left the payment page. Nothing was charged. Your order is still here.",
+  // SHO-069: the shop owner's dashboard says the shop is paused.
+  "shb.dash.pausedTitle": "Your shop is paused. Buyers can't order.",
+  "shb.dash.pausedBody": "Open it again when you're ready to take orders.",
+  "shb.dash.openAgain": "Open my shop again",
+  "shb.dash.openedAgain": "Your shop is open again.",
+  "shb.dash.hoursLink": "Open days, hours and pickup address",
+  // Q2-02 review (SHO-198): a preorder or download is paid in full, so its wait never talks about a card hold.
+  "shb.ord.finishingPaidBody": "Your payment went through. Your order shows here in a few seconds.",
+  "shb.ord.slowPaidBody": "Check back in a minute or watch your notifications.",
+  // Q2-02 review (SHO-069): pause the shop from Shop settings.
+  "shb.dash.pauseRowTitle": "Take a break",
+  "shb.dash.pauseRowBody": "Going out of town or need a rest? Pause your shop and buyers can't order until you open it again.",
+  "shb.dash.pauseRowButton": "Pause my shop",
+  "shb.dash.pauseQ": "Pause your shop?",
+  "shb.dash.pauseConfirmBody": "Buyers can still see your shop, but they can't order. Orders you already have stay open.",
+  "shb.dash.pauseKeepOpen": "Keep it open",
+  "shb.dash.pausedRowBody": "Your shop is paused. Buyers can't order.",
+  // Q2-02 review 2 (SHO-198): after the phone payment page we can't know nothing was charged, so the words don't say so.
+  "shb.ord.leftPaymentUnsure": "Looks like you didn't finish paying, so nothing was sent. If you did pay, your order shows in My orders in a minute.",
+  // Fix queue 12-03 Q2-04 (SHO-006): the Shops switch read failed.
+  "shb.gate.failedTitle": "We couldn't check Shops right now",
+  "shb.gate.failedBody": "Tap Try again. If it keeps happening, check back in a few minutes.",
+  // SHO-258: a pending shop payout (true whether it waits on payout setup, an admin payout hold or a review), and one an admin is holding.
+  "shb.payout.pending": "{amount} is owed to you{debt}. We send it to your payout account once it's set up and nothing is holding it.",
+  "shb.payout.heldForReview": "{amount} is owed to you{debt}. Louisiana Helpr is checking this payout before it's sent. We'll tell you when it goes out.",
+  // SHO-418: an admin strike's note, and the way to ask a person about a strike.
+  "shb.strike.note": "Louisiana Helpr's note: {note}",
+  "shb.strike.wrong": "Think this is wrong? Contact support",
+  "shb.strike.supportSubject": "Shops strike",
   // Fix queue 12-03 Q2-06 (SHO-044, SHO-045): Edit my shop's storefront box and what buyers can do.
   "shb.edit.storefront": "I have a storefront people can walk into",
   "shb.edit.storefrontHint": "Your shop page says \"Storefront\" next to your town. Your street address stays private until you accept an order.",
@@ -323,7 +360,7 @@ export const enShopsBrowse = {
   // Fix queue 12-03 Q2-06 (SHO-041): a hidden shop, or Shops paused for the member, on Edit my shop.
   "shb.edit.hiddenTitle": "Louisiana Helpr has hidden your shop.",
   "shb.edit.hiddenReason": "Why: {reason}",
-  "shb.edit.hiddenBody": "Buyers can't see it right now. You can fix your name, About, town and hours here. Photos and questions stay locked until we show your shop again.",
+  "shb.edit.hiddenBody": "Buyers can't see it right now. You can fix your name, About, town and hours here. Photos, questions and items stay locked until we show your shop again.",
   "shb.edit.contactSupport": "Contact support",
   "shb.edit.lockedHidden": "Not available while your shop is hidden.",
   "shb.edit.lockedPaused": "Not available while Shops is paused for you.",

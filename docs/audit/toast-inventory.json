@@ -1,25 +1,25 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1313,
-    "files": 388,
-    "rendering": 1236,
-    "suppressedByPolicy": 77,
+    "calls": 1320,
+    "files": 391,
+    "rendering": 1240,
+    "suppressedByPolicy": 80,
     "byKind": {
       "confirmConsequential": 36,
       "errorToast": 15,
       "successToast": 9,
-      "toast": 279,
-      "toast.error": 860,
+      "toast": 280,
+      "toast.error": 863,
       "toast.loading": 1,
       "toast.message": 1,
-      "toast.success": 84,
+      "toast.success": 87,
       "toast.warning": 28
     },
     "copyPiecesByForm": {
-      "literal": 423,
+      "literal": 425,
       "template": 96,
-      "dynamic": 855,
+      "dynamic": 860,
       "jsx": 0
     }
   },
@@ -813,7 +813,7 @@
     },
     {
       "file": "src/components/NotificationPanel.tsx",
-      "line": 178,
+      "line": 185,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -823,7 +823,7 @@
     },
     {
       "file": "src/components/NotificationPanel.tsx",
-      "line": 256,
+      "line": 263,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -843,7 +843,7 @@
     },
     {
       "file": "src/components/NotificationPanel.tsx",
-      "line": 367,
+      "line": 374,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -2672,27 +2672,7 @@
     },
     {
       "file": "src/components/admin/AdminShopsOrders.tsx",
-      "line": 222,
-      "kind": "toast.success",
-      "title": {
-        "form": "dynamic",
-        "text": "HAND_OUTCOME[outcome] ?? \"Recorded.\""
-      },
-      "renders": false
-    },
-    {
-      "file": "src/components/admin/AdminShopsOrders.tsx",
-      "line": 226,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "shopsErrorMessage(err)"
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/admin/AdminShopsOrders.tsx",
-      "line": 281,
+      "line": 237,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -2728,7 +2708,7 @@
     },
     {
       "file": "src/components/admin/AdminShopsOrders.tsx",
-      "line": 284,
+      "line": 240,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2738,7 +2718,7 @@
     },
     {
       "file": "src/components/admin/AdminShopsOrders.tsx",
-      "line": 293,
+      "line": 249,
       "kind": "toast.success",
       "title": {
         "form": "literal",
@@ -2748,7 +2728,47 @@
     },
     {
       "file": "src/components/admin/AdminShopsOrders.tsx",
-      "line": 294,
+      "line": 250,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "shopsErrorMessage(err)"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/AdminShopsRefundTools.tsx",
+      "line": 28,
+      "kind": "toast.success",
+      "title": {
+        "form": "literal",
+        "text": "Order id copied."
+      },
+      "renders": false
+    },
+    {
+      "file": "src/components/admin/AdminShopsRefundTools.tsx",
+      "line": 29,
+      "kind": "toast.error",
+      "title": {
+        "form": "literal",
+        "text": "We couldn't copy it. Select the id and copy it by hand."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/AdminShopsRefundTools.tsx",
+      "line": 84,
+      "kind": "toast.success",
+      "title": {
+        "form": "dynamic",
+        "text": "HAND_OUTCOME[outcome] ?? \"Recorded.\""
+      },
+      "renders": false
+    },
+    {
+      "file": "src/components/admin/AdminShopsRefundTools.tsx",
+      "line": 88,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14283,7 +14303,7 @@
     },
     {
       "file": "src/components/shops/ShopDashboardView.tsx",
-      "line": 140,
+      "line": 147,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -14303,7 +14323,7 @@
     },
     {
       "file": "src/components/shops/ShopDashboardView.tsx",
-      "line": 145,
+      "line": 152,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14313,7 +14333,7 @@
     },
     {
       "file": "src/components/shops/ShopDashboardView.tsx",
-      "line": 153,
+      "line": 160,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -14323,7 +14343,7 @@
     },
     {
       "file": "src/components/shops/ShopDashboardView.tsx",
-      "line": 159,
+      "line": 166,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14473,7 +14493,7 @@
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 275,
+      "line": 283,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -14493,7 +14513,7 @@
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 276,
+      "line": 284,
       "kind": "confirmConsequential",
       "title": {
         "form": "literal",
@@ -14503,7 +14523,7 @@
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 313,
+      "line": 321,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14513,7 +14533,7 @@
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 318,
+      "line": 326,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14523,7 +14543,7 @@
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 324,
+      "line": 332,
       "kind": "toast.success",
       "title": {
         "form": "literal",
@@ -14533,7 +14553,7 @@
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 328,
+      "line": 336,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14913,7 +14933,7 @@
     },
     {
       "file": "src/components/shops/ShopItemsSection.tsx",
-      "line": 100,
+      "line": 106,
       "kind": "toast.success",
       "title": {
         "form": "literal",
@@ -14923,7 +14943,7 @@
     },
     {
       "file": "src/components/shops/ShopItemsSection.tsx",
-      "line": 103,
+      "line": 109,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14933,7 +14953,7 @@
     },
     {
       "file": "src/components/shops/ShopMyOrdersView.tsx",
-      "line": 98,
+      "line": 117,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -14943,7 +14963,7 @@
     },
     {
       "file": "src/components/shops/ShopMyOrdersView.tsx",
-      "line": 108,
+      "line": 131,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -14953,7 +14973,7 @@
     },
     {
       "file": "src/components/shops/ShopMyOrdersView.tsx",
-      "line": 113,
+      "line": 136,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14963,7 +14983,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderCancel.tsx",
-      "line": 109,
+      "line": 116,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -14983,7 +15003,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderCancel.tsx",
-      "line": 121,
+      "line": 128,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14993,7 +15013,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderCancel.tsx",
-      "line": 172,
+      "line": 179,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -15013,7 +15033,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderCancel.tsx",
-      "line": 179,
+      "line": 186,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15023,7 +15043,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderCancel.tsx",
-      "line": 221,
+      "line": 235,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -15043,7 +15063,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderCancel.tsx",
-      "line": 225,
+      "line": 246,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15053,7 +15073,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderCard.tsx",
-      "line": 153,
+      "line": 155,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15063,7 +15083,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderCard.tsx",
-      "line": 428,
+      "line": 432,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -15073,7 +15093,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderCard.tsx",
-      "line": 430,
+      "line": 434,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15083,7 +15103,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderSheet.tsx",
-      "line": 197,
+      "line": 215,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15093,7 +15113,34 @@
     },
     {
       "file": "src/components/shops/ShopOrderSheet.tsx",
-      "line": 236,
+      "line": 242,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "tr(\"shb.ord.leftPaymentUnsure\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/shops/ShopOrderSheet.tsx",
+      "line": 282,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15108,6 +15155,56 @@
             "text": "said"
           }
         ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/shops/ShopPauseRow.tsx",
+      "line": 26,
+      "kind": "toast.success",
+      "title": {
+        "form": "dynamic",
+        "text": "paused ? t(\"shv.pausedToast\") : t(\"shb.dash.openedAgain\")",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "t(\"shv.pausedToast\")"
+          },
+          {
+            "form": "dynamic",
+            "text": "t(\"shb.dash.openedAgain\")"
+          }
+        ]
+      },
+      "renders": false
+    },
+    {
+      "file": "src/components/shops/ShopPauseRow.tsx",
+      "line": 30,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "shopsErrorMessage(err)"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/shops/ShopPausedBanner.tsx",
+      "line": 24,
+      "kind": "toast.success",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"shb.dash.openedAgain\")"
+      },
+      "renders": false
+    },
+    {
+      "file": "src/components/shops/ShopPausedBanner.tsx",
+      "line": 27,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "shopsErrorMessage(err)"
       },
       "renders": true
     },
@@ -15797,7 +15894,7 @@
     },
     {
       "file": "src/hooks/useDeleteAccount.ts",
-      "line": 123,
+      "line": 156,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -15807,11 +15904,11 @@
     },
     {
       "file": "src/hooks/useDeleteAccount.ts",
-      "line": 140,
+      "line": 178,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "await functionErrorMessage(err, \"Couldn't delete your account — try again?\")"
+        "text": "message"
       },
       "renders": true
     },

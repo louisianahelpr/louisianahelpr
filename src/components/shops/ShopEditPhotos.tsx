@@ -1,8 +1,9 @@
 /**
  * Edit my shop's "Logo, cover and photos" section (split out of ShopEditView.tsx, a god component, on 2026-12-03).
  * SHO-038: id="photos" is where ShopSetupCard's /shops/mine#photos link lands.
- * SHO-041: `lockedNote` (a hidden shop, or Shops paused for the owner) disables adding and removing and says why; the
- * server refuses both then (shop_hidden / shop_strikes_blocked).
+ * SHO-041: `lockedNote` (a hidden shop, or Shops paused for the owner) disables adding and says why: the
+ * server refuses it (shop_hidden / shop_strikes_blocked). Remove is off only while the shop is hidden (`removeLocked`):
+ * shops_remove_photo checks no strikes, so an owner at 3 strikes can still take a picture down.
  */
 import { Button } from "@/components/ui/button";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
@@ -28,10 +29,11 @@ function PhotoPicker({ label, kind, onPick, busy }: { label: string; kind: ShopP
   );
 }
 
-export default function ShopEditPhotos({ photos, busy: working, lockedNote = null, onAdd, onRemove }: {
+export default function ShopEditPhotos({ photos, busy: working, lockedNote = null, removeLocked = false, onAdd, onRemove }: {
   photos: { id: string; kind: ShopPhotoKind; storage_path: string }[];
   busy: boolean;
   lockedNote?: string | null;
+  removeLocked?: boolean;
   onAdd: (kind: ShopPhotoKind, file: File) => void;
   onRemove: (photoId: string) => void;
 }) {
@@ -58,7 +60,7 @@ export default function ShopEditPhotos({ photos, busy: working, lockedNote = nul
                 size="sm"
                 variant="outline"
                 className="absolute bottom-1 right-1 px-2 text-ds-11"
-                disabled={busy}
+                disabled={working || removeLocked}
                 onClick={() => onRemove(p.id)}
               >
                 Remove

@@ -99,6 +99,18 @@ export function peekSignupRedirectItem(): string | null {
 }
 
 /**
+ * FTU-0140: the job this browser's pending `?redirect=` names (`/jobs/<uuid>`), NOT cleared. Every guest job sign-up
+ * goes to /signup?redirect=/jobs/<id> (never ?job=), so without this the confirm link carried no job and a link opened
+ * in another browser (Facebook's in-app browser to Safari) lost it. Null for any other redirect.
+ */
+export function peekSignupRedirectJob(): string | null {
+  const safe = safeInternalRedirect(safeStorage.getItem(REDIRECT_KEY));
+  if (!safe) return null;
+  const job = /^\/jobs\/([0-9a-f-]{36})$/i.exec(new URL(safe, "https://x.invalid").pathname)?.[1];
+  return job && ITEM_UUID.test(job) ? job.toLowerCase() : null; // a uuid only, as the email hook checks
+}
+
+/**
  * The same idea as the job intent above, one level more general: the exact
  * in-app path the visitor was trying to reach when the signup wall stopped
  * them (`/signup?redirect=/jobs/<id>`).

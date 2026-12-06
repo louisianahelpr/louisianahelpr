@@ -38,6 +38,7 @@ import { safeInternalRedirect } from "@/lib/authRedirects";
 import { useLanguage } from "@/lib/i18n/language";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { AuthModeTabs } from "@/components/auth/AuthModeTabs";
+import { LoginAlreadySignedIn, useSignedInOnArrival } from "@/components/auth/LoginAlreadySignedIn";
 import "@/lib/i18n/enScreens"; // registers the screen words t() reads here
 
 const Login = () => {
@@ -320,6 +321,9 @@ const Login = () => {
     await signOutWithPushCleanup();
   };
 
+  // V-065: signed in when this page opened: say so, with Go to Home and Log out, never the blank form.
+  const arrival = useSignedInOnArrival();
+  if (arrival.checking || arrival.user) return <LoginAlreadySignedIn {...arrival} />;
   return (
     <AuthShell hideHeader hideBack centerColumn maxWidth="sm" noWebChrome>
       {/* Board 37 (owner, 2026-10-20): no back arrow above the card. The

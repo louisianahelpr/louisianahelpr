@@ -316,6 +316,11 @@ export const enScreens = {
   "crash.tryAgain": "Try again",
   "crash.offlineTitle": "You're offline.",
   "crash.offlineBody": "Reconnect and try again.",
+  // V-065: /login for someone already signed in (LoginAlreadySignedIn).
+  "login.alreadyTitle": "You’re already logged in",
+  "login.alreadyAs": "Logged in as {name}",
+  "login.alreadyGoHome": "Go to Home",
+  "login.alreadyNotYou": "Not you? Log out",
 } as const;
 
 addEnglish(enScreens);

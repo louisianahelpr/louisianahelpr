@@ -18,7 +18,7 @@ import AuthShell from "@/components/auth/AuthShell";
 import { TurnstileField } from "@/components/auth/TurnstileField";
 import { useCaptcha } from "@/hooks/useCaptcha";
 import { isCaptchaError } from "@/lib/turnstile";
-import { peekJobIntent, peekSignupRedirectItem, signupSubtitle } from "@/lib/jobIntent";
+import { peekJobIntent, peekSignupRedirectItem, peekSignupRedirectJob, signupSubtitle } from "@/lib/jobIntent";
 import { peekSignupResume } from "@/lib/signupResume";
 import { useSignupEntry } from "./signup/useSignupEntry";
 import { hapticMedium, hapticSuccess, hapticError } from "@/lib/haptics";
@@ -33,7 +33,7 @@ import { SignupStep1 } from "./signup/SignupStep1";
 import { getSignupConfirmRedirect } from "@/lib/authRedirects";
 import { userFacingError } from "@/lib/userFacingError";
 import { isAuthNetworkFailure, isWeakPasswordError, recognizedAuthError, weakPasswordWords } from "@/lib/authErrors";
-import { completeSignupErrorCopy, isSignupAlreadyFinished, isSignupResumedOldAccount, SIGNUP_ALREADY_FINISHED_COPY, SIGNUP_RESUMED_OLD_ACCOUNT_COPY } from "./signup/completeSignupError";
+import { completeSignupErrorCopy, isSignupAlreadyFinished, isSignupResumedOldAccount, isSignupUnknownAccount, SIGNUP_ALREADY_FINISHED_COPY, SIGNUP_RESUMED_OLD_ACCOUNT_COPY } from "./signup/completeSignupError";
 import { getLang, useLanguage } from "@/lib/i18n/language";
 import { joinName } from "@/lib/splitName";
 import { LanguageToggle } from "@/components/LanguageToggle";
@@ -225,7 +225,7 @@ const Signup = () => {
       const signingUp = captcha.run((captchaToken) => supabase.auth.signUp({
         email: email.trim(),
         password,
-        options: { emailRedirectTo: getSignupConfirmRedirect(peekJobIntent(), peekSignupRedirectItem(), peekSignupResume()), data: { full_name: fullName, lang: getLang() }, captchaToken },
+        options: { emailRedirectTo: getSignupConfirmRedirect(peekJobIntent() ?? peekSignupRedirectJob(), peekSignupRedirectItem(), peekSignupResume()), data: { full_name: fullName, lang: getLang() }, captchaToken },
       }));
       // After signUp has TAKEN the ready token (runWithCaptcha asks synchronously), so the capture waits for the next
       // one instead of holding signUp on a fresh challenge. ONE "finish signing up" reminder (owner 2026-10-09); never
@@ -246,6 +246,16 @@ const Signup = () => {
         return;
       }
       if (authError) throw authError;
+      // FTU-1680: an email that already has a confirmed account comes back with no error and a made-up user with no
+      // identities (GoTrue's anti-enumeration answer). Nothing was made and no email went out, so it takes the same
+      // quiet path to Log in as "already registered", never "Check your email" (complete-signup would answer 401). A
+      // real new account always comes back with its email identity.
+      const identities = authData.user?.identities;
+      if (Array.isArray(identities) && identities.length === 0) {
+        noteSignupRedirect();
+        navigate("/login", { state: { email: email.trim() } });
+        return;
+      }
       const userId = authData.user?.id;
       if (!userId) throw new Error("Account creation failed");
       clearSignupDraft(); // F259c: the account exists, so the reload draft goes
@@ -264,6 +274,12 @@ const Signup = () => {
         const gaveUp = new AbortController(); // aborted when the 60 s wait gives up, so a pending second send never goes out after it (Q1810)
         result = await withTimeout(completeProfile(userId, gaveUp.signal), t("signup.finishingLabel")).finally(() => gaveUp.abort());
       } catch (completionErr) {
+        // FTU-1680: complete-signup found no such account (the anti-enumeration answer above, by another shape).
+        if (isSignupUnknownAccount(completionErr)) {
+          noteSignupRedirect();
+          navigate("/login", { state: { email: email.trim() } });
+          return;
+        }
         const finished = isSignupAlreadyFinished(completionErr); // a resubmit, not a failure (Q1643)
         const resumed = isSignupResumedOldAccount(completionErr); // a second sign-up on an older unconfirmed account (Q2514)
         if (!finished && !resumed) { hapticError(); report(completionErr, { tags: { source: "Signup.completeProfile" } }); }

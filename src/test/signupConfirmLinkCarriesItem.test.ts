@@ -12,7 +12,7 @@
  * @mutate src/lib/jobIntent.ts |   return linkItemId && ITEM_UUID.test(linkItemId) ? `/declutter/item/${linkItemId.toLowerCase()}` : fallback; |   return fallback;
  * @mutate src/lib/jobIntent.ts |   return m && ITEM_UUID.test(m[1]) ? m[1].toLowerCase() : null; |   return m ? m[1] : null;
  * @mutate src/lib/authRedirects.ts |   if (itemId) q.set("item", itemId); |
- * @mutate src/pages/auth/Signup.tsx | emailRedirectTo: getSignupConfirmRedirect(peekJobIntent(), peekSignupRedirectItem(), peekSignupResume()), | emailRedirectTo: getSignupConfirmRedirect(peekJobIntent()),
+ * @mutate src/pages/auth/Signup.tsx | emailRedirectTo: getSignupConfirmRedirect(peekJobIntent() ?? peekSignupRedirectJob(), peekSignupRedirectItem(), peekSignupResume()), | emailRedirectTo: getSignupConfirmRedirect(peekJobIntent()),
  * @mutate src/pages/auth/SignupPending.tsx | onConfirmed={() => { clearPendingSignup(); navigate(postAuthDestination(confirmedFallback(), confirmLinkJob(location.search), confirmLinkItem(location.search)), { replace: true }); }} | onConfirmed={() => { clearPendingSignup(); navigate(postAuthDestination(confirmedFallback(), confirmLinkJob(location.search)), { replace: true }); }}
  */
 import { readFileSync } from "node:fs";
@@ -94,9 +94,9 @@ describe("a sign-up finished in another browser keeps the shared Declutter item 
   });
 
   it("the sign-up, the resend, both confirm paths and the hook all pass the item along", () => {
-    expect(code("src/pages/auth/Signup.tsx")).toContain("emailRedirectTo: getSignupConfirmRedirect(peekJobIntent(), peekSignupRedirectItem(), peekSignupResume()),");
+    expect(code("src/pages/auth/Signup.tsx")).toContain("emailRedirectTo: getSignupConfirmRedirect(peekJobIntent() ?? peekSignupRedirectJob(), peekSignupRedirectItem(), peekSignupResume()),");
     const pending = code("src/pages/auth/SignupPending.tsx");
-    expect(pending).toMatch(/getSignupConfirmRedirect\(peekJobIntent\(\) \?\? confirmLinkJob\(location\.search\),\s*peekSignupRedirectItem\(\) \?\? confirmLinkItem\(location\.search\),/);
+    expect(pending).toMatch(/getSignupConfirmRedirect\(peekJobIntent\(\) \?\? peekSignupRedirectJob\(\) \?\? confirmLinkJob\(location\.search\),\s*peekSignupRedirectItem\(\) \?\? confirmLinkItem\(location\.search\),/);
     expect(pending.match(/postAuthDestination\(confirmedFallback\(\), confirmLinkJob\(location\.search\), confirmLinkItem\(location\.search\)\)/g)?.length).toBe(2);
     expect(code("supabase/functions/auth-email-hook/index.ts")).toMatch(
       /confirmLinkUrl\(getAppUrl\(\), emailData\.token_hash, 'signup', confirmLinkJobFromRedirect\(emailData\.redirect_to\),\s*confirmLinkItemFromRedirect\(emailData\.redirect_to\)\)/);

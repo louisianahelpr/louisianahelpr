@@ -17,7 +17,7 @@
  * @mutate supabase/migrations/20261206043000_dayof_confirm_through_rpc.sql |      AND NEW.poster_confirmed_at IS NOT NULL | AND false
  * @mutate src/components/JobConfirmation.tsx | await supabase.rpc("confirm_job_still_on", { p_job_id: jobId }) | await supabase.from("jobs").update({ [field]: confirmedAt } as never).eq("id", jobId).select("id")
  * @mutate supabase/migrations/20261206043000_dayof_confirm_through_rpc.sql |     INSERT INTO public.notifications (user_id, title, message, type, link, job_id) |     INSERT INTO public.notifications_off (user_id, title, message, type, link, job_id)
- * @mutate src/components/JobConfirmation.tsx |       const notOpen = /confirm_not_open/.test(errText); |       const notOpen = false;
+ * @mutate src/components/JobConfirmation.tsx |       const notOpen = code === "confirm_not_open"; |       const notOpen = false;
  * (JOB-238's SQL is proved by executing it: src/test/pglite/dayofConfirmThroughRpc.pglite.mjs, red before / green after.)
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";

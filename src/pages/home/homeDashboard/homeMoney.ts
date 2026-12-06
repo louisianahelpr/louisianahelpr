@@ -14,6 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { formatName } from "@/lib/utils";
 import { heldForYou, heldRows, spentRows } from "@/lib/posterSpend";
+import { loadModule, untilReload } from "@/lib/loadModule";
 
 export interface HomeMoney {
   /**
@@ -78,6 +79,9 @@ export interface HomeMoney {
 function hasPaidSale(cart: readonly Pick<CartLine, "my_side" | "status">[] | null | undefined): boolean {
   return !!cart?.some((l) => l.my_side === "seller" && l.status === "paid");
 }
+// Each read is made on the loaded module, outside Vite's import().then wrapper (dynamicImportThenDoesNoWork).
+const managerModeApi = () => loadModule(() => import("@/lib/declutter/managerMode"));
+const myReadsApi = () => loadModule(() => import("@/lib/declutter/myReads"));
 type HomeSales = { cents: number; count: number; titles: string[]; afterHandoverCents?: number };
 async function fetchSalesToSend(uid: string, managerOn: boolean, cart: CartLine[] | null): Promise<HomeSales> {
   const [{ fetchMySalePayouts }, { saleStillToSend }, { salesBeforeHandoverNet }, { fetchFeesOwed }] = await Promise.all([
@@ -87,7 +91,7 @@ async function fetchSalesToSend(uid: string, managerOn: boolean, cart: CartLine[
     import("@/components/money/payoutProblems"),
   ]);
   const sellerPaid = hasPaidSale(cart);
-  const shareRead: Promise<OrderManagerShare[]> = managerOn && sellerPaid ? import("@/lib/declutter/managerMode").then((m) => m.fetchOrderManagerShares()) : Promise.resolve([]);
+  const shareRead: Promise<OrderManagerShare[]> = managerOn && sellerPaid ? managerModeApi().then((m) => (m ? m.fetchOrderManagerShares() : untilReload())) : Promise.resolve([]);
   const [all, shares, owed] = await Promise.all([
     fetchMySalePayouts(uid),
     shareRead.catch((): OrderManagerShare[] => []),
@@ -116,7 +120,7 @@ export function useHomeMoney(user: SupaUser | null, opts: { withSales?: boolean 
   // itself when the badge read is on its old call, so Home never sends a second declutter_my_cart call for this.
   const cartQ = useQuery({
     queryKey: ["declutter", "my-cart"],
-    queryFn: () => import("@/lib/declutter/myReads").then((m) => m.fetchMyCart()),
+    queryFn: () => myReadsApi().then((m) => (m ? m.fetchMyCart() : untilReload())),
     enabled: false,
   });
   const cartKnown = cartQ.data !== undefined || cartQ.isError;

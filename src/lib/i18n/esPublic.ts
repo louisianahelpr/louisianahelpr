@@ -220,7 +220,7 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.sms.exampleBefore": "Ejemplo: la casilla antes de marcarla",
   "pub.sms.exampleAfter": "Ejemplo: después de marcar la casilla, ya se puede tocar el botón Activar alertas por texto",
   "pub.pp.canHelpWith": "Puede ayudar con:",
-  "pub.pp.applyHelp": "Le pagan por hacer estos trabajos. Para aplicar necesita una cuenta gratis. Después de registrarse vuelve directo a este trabajo.",
+  "pub.pp.applyHelp": "Le pagan por hacer estos trabajos. Para postularse necesita una cuenta gratis. Después de registrarse vuelve directo a este trabajo.",
   "pub.pp.ownNothing": "Todavía no ha publicado nada.",
   "pub.pp.postJob": "Publique un trabajo",
   "pub.pp.listItem": "ponga algo a la venta",

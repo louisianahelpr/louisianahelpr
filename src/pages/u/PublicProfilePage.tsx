@@ -18,6 +18,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { SELL_START_PATH } from "@/lib/declutter/sellChooser";
 import { toast } from "sonner";
 import { BadgeCheck, Briefcase, Handshake, ImageIcon, MapPin, MessageSquare, Share2, ShoppingBag, Star, UserX, Search } from "lucide-react";
 import { HelperWorkPhotos } from "@/components/profile/HelperWorkPhotos";
@@ -334,7 +335,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
         <p className="text-center text-ds-14 text-muted-foreground" data-pp-own-nothing="">
           {wordInLang("pub.pp.ownNothing", "You haven’t posted anything yet.")}{" "}
           <Link to="/post-job" className="font-semibold text-foreground underline">{wordInLang("pub.pp.postJob", "Post a job")}</Link>,{" "}
-          <Link to="/declutter/sell" className="font-semibold text-foreground underline">{wordInLang("pub.pp.listItem", "list an item")}</Link>
+          <Link to={SELL_START_PATH} className="font-semibold text-foreground underline">{wordInLang("pub.pp.listItem", "list an item")}</Link>
           {wordInLang("pub.pp.or", ", or ")}
           <Link to="/profile?tab=profile" className="font-semibold text-foreground underline">{wordInLang("pub.pp.addSkills", "add your skills")}</Link>.
         </p>

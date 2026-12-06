@@ -15,6 +15,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { blankSqlComments } from "../helpers/blankNonCode";
 import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
+import { jobLocalDateISO } from "../helpers/jobLocalDate";
 
 const rpc = vi.fn();
 const unblockUser = vi.fn(async () => true);
@@ -48,7 +49,7 @@ const review = (feedback: string, side: "helpr" | "poster", rating = 5) => ({
   response_text: null, response_at: null, side,
 });
 const JOB = {
-  id: "j1", title: "Clean the kitchen", category: "cleaning", town: "Lafayette", budget: 120, date_needed: "2026-12-20",
+  id: "j1", title: "Clean the kitchen", category: "cleaning", town: "Lafayette", budget: 120, date_needed: jobLocalDateISO(14),
   pricing_mode: "fixed", urgent_fee: null, is_group_job: false, helpers_needed: null, customer_id: null,
   helper_fee_flat_cents: null, helper_fee_percent: null,
 };

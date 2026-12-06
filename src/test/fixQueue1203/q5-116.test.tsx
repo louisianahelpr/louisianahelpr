@@ -12,15 +12,20 @@
  * @mutate src/components/declutter/MovingSaleBanner.tsx | memberProfilePath(sellerId, { from: PROFILE_FROM_DECLUTTER }) | memberProfilePath(sellerId)
  * @mutate src/components/help/HelpEntry.tsx |         {showLabel && <span data-top-bar-word="help" | {false && <span data-top-bar-word="help"
  * @mutate src/components/DesktopTopNav.tsx | <InboxButton showLabel /> | <InboxButton />
+ * @mutate src/components/sections/AppTopBar.tsx |       {isWebDesktop && <span data-top-bar-word="settings" |       {false && <span data-top-bar-word="settings"
+ * @mutate src/components/sections/AppTopBar.tsx |       {isWebDesktop && <span data-top-bar-word="settings" |       {true && <span data-top-bar-word="settings"
+ * @mutate src/components/profile/profileEditForm/SaveBar.tsx |         {wordInLang("pef.saveBar.discard", "Discard")} |         Discard
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { MemoryRouter } from "react-router-dom";
 import { blankComments } from "../helpers/blankNonCode";
 
-const state = vi.hoisted(() => ({ block: "needs_hire" as "paused" | "needs_hire" | null }));
+const state = vi.hoisted(() => ({ block: "needs_hire" as "paused" | "needs_hire" | null, webDesktop: false }));
+vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => state.webDesktop }));
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({
   usePayoutSetupPaused: () => state.block !== null,
   usePayoutSetupBlock: () => state.block,
@@ -34,6 +39,7 @@ const { TrustMarksCard } = await import("@/components/profile/profileEditForm/Tr
 const { RecentWorkSection } = await import("@/components/profile/profileEditForm/RecentWorkSection");
 const { activeTab, preferredProfileTab } = await import("@/components/profile/publicProfile/PublicProfileTabs");
 const { HelpEntry } = await import("@/components/help/HelpEntry");
+const { SectionSettingsButton } = await import("@/components/sections/AppTopBar");
 const { enYourPage } = await import("@/lib/i18n/enYourPage");
 const { esYourPage } = await import("@/lib/i18n/esYourPage");
 const { enAccount } = await import("@/lib/i18n/enAccount");
@@ -43,7 +49,11 @@ const { esPublic } = await import("@/lib/i18n/esPublic");
 
 const src = (rel: string) => blankComments(readFileSync(join(process.cwd(), rel), "utf8"));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  __resetLangForTests();
+  state.webDesktop = false;
+});
 
 describe("Q5-116: You, profiles, settings (WarningsTab, YourPageLink, SaveBar)", () => {
   it("FTU-0611 / FTU-1424: Shake to report is a translated row in Settings > More, not in Account and security", () => {
@@ -110,6 +120,18 @@ describe("Q5-116: You, profiles, settings (WarningsTab, YourPageLink, SaveBar)",
     expect(form).not.toMatch(/<SaveBar[\s\S]{0,300}onBack=/);
   });
 
+  it("FTU-1410: Discard is a translated word; a Spanish reader sees Descartar", async () => {
+    expect(enAccount["pef.saveBar.discard"]).toBe("Discard");
+    expect(esAccount["pef.saveBar.discard"]).toBe("Descartar");
+    setLang("es");
+    await act(async () => { await ensureLangLoaded(); });
+    const onDiscard = vi.fn();
+    render(<SaveBar dirty saving={false} justSaved={false} onDiscard={onDiscard} onSave={vi.fn()} />);
+    expect(screen.queryByRole("button", { name: "Discard" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Descartar" }));
+    expect(onDiscard).toHaveBeenCalledTimes(1);
+  });
+
   it("FTU-0619: an unfinished payout bank says when setup comes, not a bare Later", () => {
     const profile = { user_id: "u", idv_status: null, stripe_payouts_enabled: false } as never;
     state.block = "needs_hire";
@@ -153,7 +175,7 @@ describe("Q5-116: You, profiles, settings (WarningsTab, YourPageLink, SaveBar)",
     expect(activeTab(tabs, null, preferredProfileTab(worked, null))).toBe("work");
     expect(activeTab(tabs, null, preferredProfileTab(worked, "declutter"))).toBe("sale");
     expect(activeTab(tabs, null, preferredProfileTab(worked, null, true))).toBe("sale");
-    // Not known yet: no preference, so the first tab (no jump to Work and back).
+    // Not known yet: no preference, so the first tab shows until the moving-sale answer lands (one move to Work then).
     expect(preferredProfileTab(worked, null, null)).toBeNull();
     expect(activeTab(tabs, null, preferredProfileTab(fresh, null))).toBe("sale");
     // A tap still wins.
@@ -184,6 +206,22 @@ describe("Q5-116: You, profiles, settings (WarningsTab, YourPageLink, SaveBar)",
     const inbox = src("src/components/inbox/InboxButton.tsx");
     expect(inbox).toContain('{showLabel && <span data-top-bar-word="inbox" className="text-ds-14 font-semibold">{name}</span>}');
     expect(inbox).toContain("title={name}");
-    expect(src("src/components/sections/AppTopBar.tsx")).toMatch(/title=\{settings\.labelKey \? tr\(settings\.labelKey\) : settings\.label\}/);
+  });
+
+  it("V-034: the section gear says its name next to the icon at desktop web width, and stays a bare gear on phone", () => {
+    const settings = { label: "Jobs settings", path: "/jobs/settings" };
+    state.webDesktop = true;
+    render(<MemoryRouter><SectionSettingsButton settings={settings} /></MemoryRouter>);
+    const gear = screen.getByTestId("section-settings");
+    expect(gear.querySelector('[data-top-bar-word="settings"]')?.textContent).toBe("Jobs settings");
+    expect(gear.getAttribute("title")).toBe("Jobs settings");
+    expect(gear.className).toContain("!w-auto");
+    cleanup();
+    state.webDesktop = false;
+    render(<MemoryRouter><SectionSettingsButton settings={settings} /></MemoryRouter>);
+    const phoneGear = screen.getByRole("button", { name: "Jobs settings" });
+    expect(phoneGear.querySelector("[data-top-bar-word]")).toBeNull();
+    expect(phoneGear.getAttribute("title")).toBe("Jobs settings");
+    expect(phoneGear.className).not.toContain("!w-auto");
   });
 });

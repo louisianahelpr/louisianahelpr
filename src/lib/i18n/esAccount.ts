@@ -446,4 +446,5 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "profile.recentWork.removeYes": "Quitar foto",
   "profile.recentWork.removeKeep": "Dejarla",
   "acct.trust.bankAfterFirst": "Después del primer trabajo o venta",
+  "pef.saveBar.discard": "Descartar", // FTU-1410: SaveBar's button that puts the fields back as saved
 };

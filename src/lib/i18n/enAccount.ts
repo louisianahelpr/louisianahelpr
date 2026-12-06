@@ -478,6 +478,7 @@ export const enAccount = {
   "profile.recentWork.removeYes": "Remove photo",
   "profile.recentWork.removeKeep": "Keep it",
   "acct.trust.bankAfterFirst": "After first hire or sale", // FTU-0619: TrustMarksCard's payout bank row while setup waits on a first hire or sale
+  "pef.saveBar.discard": "Discard", // FTU-1410: SaveBar's button that puts the fields back as saved
 } as const;
 
 addEnglish(enAccount);

@@ -43,7 +43,7 @@ export const esDeclPayout: Record<keyof typeof enDeclPayout, string> = {
   "dpo.hiredDelivery.pausedTitle": "Entrega reservada.",
   "dpo.hiredDelivery.pausedBody": "Es suya. Su pago por esta entrega queda guardado de forma segura hasta que su cuenta de pagos esté lista.",
   "dpo.soldTitle": "Vendió {items}. Agregue su banco para recibir sus {amount}.",
-  "dpo.whatSetupAsks": "Guardamos el dinero de forma segura hasta entonces. Stripe, nuestro socio de pagos, le pide su nombre, fecha de nacimiento, dirección, los últimos 4 dígitos de su número de Seguro Social y su banco. Toma unos 5 minutos. Se lo enviamos cuando la venta sea definitiva.",
+  "dpo.whatSetupAsks": "Guardamos el dinero de forma segura hasta que agregue su banco. Stripe, nuestro socio de pagos, le pide su nombre, fecha de nacimiento, dirección, los últimos 4 dígitos de su número de Seguro Social y su banco. Toma unos 5 minutos. Se lo enviamos cuando la venta sea definitiva.",
   "dpo.addBank": "Agregar mi banco con Stripe",
   "dpo.opening": "Abriendo Stripe…",
   "dpo.onceChecked": "{gets} en cuanto Stripe termine de revisar su banco.",

@@ -251,7 +251,8 @@ export interface OrderManagerShare {
 }
 
 /** Every sale share the caller is a party to: the terms locked at paid, plus the manager payout once it exists. */
-async function fetchOrderManagerShares(): Promise<OrderManagerShare[]> {
+/** The caller's sale shares (useOrderManagerShares; Home's lazy sales read, homeMoney.fetchSalesToSend). */
+export async function fetchOrderManagerShares(): Promise<OrderManagerShare[]> {
   const shares = unwrap(await supabase.from("declutter_order_manager_shares")
     .select("order_id, seller_id, manager_id, share_type, share_pct, share_cents"));
   const pays = unwrap(await supabase.from("declutter_manager_payouts").select("order_id, amount_cents, status"));

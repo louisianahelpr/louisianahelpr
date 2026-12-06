@@ -1,0 +1,80 @@
+/**
+ * Fix queue 12-03, packet Q4-31 review (DEC-293): You › Money's "On its way" tile and Home use ONE account rule.
+ * EarningsTab built the sales tile with payoutAccountReady (payouts enabled), Home with "a Stripe account exists", so a
+ * seller whose new bank Stripe was still checking read "Kept for you until you add a payout account" on Money (and the
+ * tile opened the payout setup) while Home said "It goes out once the sale is final". Its own file: EarningsTab needs
+ * the page's own reads mocked.
+ *
+ * @mutate src/components/profile/EarningsTab.tsx | withSalesComing(money, salePayouts ?? [], !!profile?.stripe_account_id, salesBeforeHandover ?? null) | withSalesComing(money, salePayouts ?? [], payoutAccountReady(profile), salesBeforeHandover ?? null)
+ */
+import { describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { useEffect } from "react";
+import type { StripePayoutData } from "@/components/profile/earningsTab/types";
+
+let profileRow: Record<string, unknown> = {};
+vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "helper-1" }, profile: profileRow, loading: false }) }));
+vi.mock("@/components/money/FeesOwedLine", () => ({ FeesOwedLine: () => null }));
+vi.mock("@/components/money/PayoutFailedCard", () => ({ PayoutFailedCard: () => null }));
+vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0 }));
+// No job pay: the tile is built from the sales alone (withSalesComing's own account argument).
+vi.mock("@/pages/home/homeDashboard/homeMoney", () => ({ useHomeMoney: () => ({ coming: null, held: null }) }));
+vi.mock("@/hooks/useHelperMilestones", () => ({ useHelperMilestones: () => {} }));
+vi.mock("@/components/profile/HelperStreakBadge", () => ({
+  HelperStreakBadge: () => null,
+  useHelperStreak: () => ({ settled: true, streak: 0 }),
+  streakShows: () => false,
+}));
+vi.mock("@/components/EarningsExport", () => ({ EarningsExport: () => null }));
+vi.mock("@/components/InstantPayoutDialog", () => ({ default: () => null }));
+vi.mock("@/components/ProUpgradeSheet", () => ({ default: () => null }));
+vi.mock("@/components/wallet/PayoutCelebration", () => ({ PayoutCelebration: () => null }));
+vi.mock("@/components/profile/EarningsBreakdownCharts", () => ({ EarningsBreakdownCharts: () => null }));
+vi.mock("@/components/profile/earningsTab/SpentSection", () => ({ SpentSection: () => <p>spent section</p> }));
+vi.mock("@/components/profile/earningsTab/DeclutterSalesEarned", () => ({ DeclutterSalesEarned: () => null }));
+vi.mock("@/hooks/usePayoutSetupHireAllowed", () => ({ usePayoutSetupHireStatus: () => ({ allowed: true, settled: true }), usePayoutSetupHireAllowed: () => true }));
+vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupBlock: () => null, usePayoutSetupPaused: () => false }));
+vi.mock("@/hooks/usePayoutChecking", () => ({ usePayoutChecking: () => true }));
+vi.mock("@/components/PaymentTab", () => ({
+  PaymentTab: ({ onSettled }: { onSettled?: () => void }) => {
+    useEffect(() => { onSettled?.(); }, [onSettled]);
+    return <p>bank account section</p>;
+  },
+}));
+
+const stripeData: StripePayoutData = { connected: true, payouts_enabled: false, available: [], pending: [], payouts: [] };
+const PENDING_SALE = { order_id: "o1", items_cents: 4000, delivery_cents: 0, refunded_cents: 0, debt_cents: 0, amount_cents: 4000, status: "pending", executed_at: null, attempts: 0, title: "Oak chair", items: ["Oak chair"] };
+let earningsData: Record<string, unknown> = {};
+vi.mock("@/components/profile/earningsTab/useEarningsData", () => ({ useEarningsData: () => earningsData }));
+
+import { EarningsTab } from "@/components/profile/EarningsTab";
+
+function renderTab() {
+  return render(
+    <MemoryRouter initialEntries={["/profile?tab=earnings"]}>
+      <EarningsTab earningsJobs={[]} tips={[]} loading={false} onBack={() => {}} helperId="helper-1" helperName="Test Helpr" />
+    </MemoryRouter>,
+  );
+}
+
+describe("fix queue 12-03 Q4-31 review (You › Money)", () => {
+  it("DEC-293: a seller who finished Stripe while the bank is checked is not told on Money to add a payout account", async () => {
+    earningsData = {
+      stripeData, stripeLoading: false, stripeError: false, ledgerError: false, ledgerPending: false, payoutLedger: [], refreshing: false,
+      handleRefresh: () => {}, salePayouts: [PENDING_SALE], salesError: false, refetchSales: () => {}, salesBeforeHandover: null,
+    };
+    profileRow = { subscription_tier: "free", subscription_expires_at: null, stripe_account_id: "acct_1", stripe_payouts_enabled: false };
+    const a = renderTab();
+    // Home's caption for the same account (useHomeMoney: hasPayoutAccount = a Stripe account exists).
+    expect(await screen.findByText("From Oak chair. It goes out once the sale is final.")).toBeTruthy();
+    expect(screen.getByText("$40.00")).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/add a payout account/i);
+    a.unmount();
+    // No Stripe account at all: the tile still says the money is kept until there is one (unchanged).
+    profileRow = { subscription_tier: "free", subscription_expires_at: null, stripe_account_id: null, stripe_payouts_enabled: false };
+    renderTab();
+    expect(await screen.findByText("From Oak chair. Kept for you until you add a payout account.")).toBeTruthy();
+  });
+});

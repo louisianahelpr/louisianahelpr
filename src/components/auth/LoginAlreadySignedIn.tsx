@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { User } from "@supabase/supabase-js";
 import AuthShell from "@/components/auth/AuthShell";
 import { AuthCardHead } from "@/components/auth/AuthCardHead";
 import LoginRouteSkeleton from "@/components/LoginRouteSkeleton";
+import { supabase } from "@/integrations/supabase/client"; // Login already imports it, so /login's first paint does not grow
 import { Button } from "@/components/ui/button";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { hasPersistedSession, useAuthReady } from "@/hooks/useAuthReady";
@@ -15,6 +16,28 @@ import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enScreens"; // registers the screen words t() reads here
 
 /**
+ * V-065 review: two-step sign-in is held only on this page (handleLogin), so a session that reached the password but
+ * not the 6-digit code (AAL1 with a factor waiting) is NOT "already logged in". Before the card shows, the session's
+ * level is read; while that runs Login's loading frame shows. Code still owed: Login reopens its code step for that
+ * factor (onNeedsCode). Any error, or a level that wants a code with no factor to ask for: fail closed like
+ * handleLogin, sign out and show the form.
+ */
+type ArrivalOptions = { onNeedsCode?: (factorId: string) => void };
+
+async function twoStepState(): Promise<{ ok: true } | { ok: false; factorId: string | null }> {
+  try {
+    const { data: aal, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (error || !aal) return { ok: false, factorId: null };
+    if (aal.nextLevel !== "aal2" || aal.currentLevel === "aal2") return { ok: true };
+    const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors();
+    if (factorsError) return { ok: false, factorId: null };
+    return { ok: false, factorId: factors?.totp.find((f) => f.status === "verified")?.id ?? null };
+  } catch {
+    return { ok: false, factorId: null };
+  }
+}
+
+/**
  * V-065 (visual audit 12-3, High): a signed-in member who opened /login got the blank form and "Welcome back,
  * neighbor.", with nothing saying they were already in, so they typed their password again or made a second account.
  *
@@ -22,13 +45,29 @@ import "@/lib/i18n/enScreens"; // registers the screen words t() reads here
  * two-step code, Apple or Google) happens after that and keeps its own way into the app; Log out here forgets it.
  * While a stored session is still being read, Login's own loading frame shows, never the form.
  */
-export function useSignedInOnArrival() {
+export function useSignedInOnArrival({ onNeedsCode }: ArrivalOptions = {}) {
   const { user, isReady } = useAuthReady();
   const [arrival, setArrival] = useState<boolean | null>(() => (isReady ? !!user : null));
   const [tokenOnArrival] = useState(hasPersistedSession);
+  const [twoStepDone, setTwoStepDone] = useState(false);
+  const needsCode = useRef(onNeedsCode);
+  needsCode.current = onNeedsCode;
   if (arrival === null && isReady) setArrival(!!user);
-  const checking = !isReady && tokenOnArrival;
-  return { checking, user: arrival && user ? user : null, forget: () => setArrival(false) };
+  const signedIn = arrival === true && !!user;
+  useEffect(() => {
+    if (!signedIn || twoStepDone) return;
+    let live = true;
+    void twoStepState().then(async (state) => {
+      if (!live) return;
+      if (state.ok) { setTwoStepDone(true); return; }
+      setArrival(false);
+      if (state.factorId && needsCode.current) needsCode.current(state.factorId);
+      else await signOutWithPushCleanup();
+    });
+    return () => { live = false; };
+  }, [signedIn, twoStepDone]);
+  const checking = (!isReady && tokenOnArrival) || (signedIn && !twoStepDone);
+  return { checking, user: signedIn && twoStepDone ? user : null, forget: () => setArrival(false) };
 }
 
 /** "Emma H.", else the email: the name the account signed up with. */

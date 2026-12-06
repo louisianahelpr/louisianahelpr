@@ -13,7 +13,11 @@
  * @mutate supabase/migrations/20261206145639_declutter_question_emails.sql | 'declutter_refunds', 'declutter_questions') | 'declutter_refunds')
  * @mutate src/components/declutter/DeclutterBundleRequests.tsx | onClick={() => (card.none ? setNeedCard(true) : ask.mutate())} | onClick={() => ask.mutate()}
  * @mutate src/components/declutter/DeclutterBundleRequests.tsx |       {live && card.none && <BundleCardStep | {false && <BundleCardStep
- * @mutate src/lib/declutter/afterCard.ts |   if (next.action === "bundle") return { afterBundle: saved ? "saved" : "cancelled" }; |
+ * @mutate src/lib/declutter/afterCard.ts |     return { afterBundle: saved ? "saved" : "cancelled", ...(ids ? { afterBundleIds: ids } : {}) }; |     return null;
+ * @mutate src/components/declutter/DeclutterBundleRequests.tsx | q.state.data == null && Date.now() < pollUntil ? CARD_POLL_MS : false | CARD_POLL_MS
+ * @mutate src/components/declutter/DeclutterBundleRequests.tsx | new Set(backIds ?? [item.id]) | new Set([item.id])
+ * @mutate src/components/declutter/DeclutterBundleRequests.tsx |     if (back !== null) navigate( |     if (false) navigate(
+ * @mutate src/components/declutter/BundleCardStep.tsx | undefined, undefined, bundleIds) | undefined, undefined)
  * @mutate src/lib/jobIntent.ts |   if (reason === "work") return t("signup.workSubtitle"); |
  */
 import { readFileSync } from "node:fs";
@@ -33,6 +37,7 @@ const h = vi.hoisted(() => ({
   asked: [] as string[][],
   bundleRows: [] as BundleRequest[],
   startCardSave: 0,
+  cardReads: 0,
 }));
 
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
@@ -45,7 +50,7 @@ vi.mock("@/lib/savedSearches", async (orig) => ({
 }));
 vi.mock("@/lib/declutter/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/api")>()),
-  fetchMyCard: async () => h.card,
+  fetchMyCard: async () => { h.cardReads++; return h.card; },
   startCardSave: async () => { h.startCardSave++; return "https://checkout.stripe.test/card"; },
 }));
 vi.mock("@/lib/declutter/bundleRequest", async (orig) => ({
@@ -74,7 +79,7 @@ function wrap(ui: ReactNode, entries: Array<string | { pathname: string; state?:
 }
 
 beforeEach(() => {
-  h.card = null; h.asked = []; h.bundleRows = []; h.startCardSave = 0;
+  h.card = null; h.asked = []; h.bundleRows = []; h.startCardSave = 0; h.cardReads = 0;
 });
 
 describe("Q1-10", () => {
@@ -140,7 +145,8 @@ describe("Q1-10", () => {
     // The two Home entry points and the Jobs settings row deep-link to their spot.
     const { JOB_ALERTS_PATH } = await import("@/pages/home/homeDashboard/FirstJobHome");
     expect(JOB_ALERTS_PATH).toBe("/profile?tab=notifications&show=job-alerts");
-    expect(src("src/pages/home/homeDashboard/FirstJobHome.tsx")).toContain("onClick={() => navigate(JOB_ALERTS_PATH)}");
+    // FTU-0101: Home's card turns alerts on in place; its "More settings" opens the row.
+    expect(src("src/pages/home/homeDashboard/JobAlertsCard.tsx")).toContain("onClick={() => navigate(JOB_ALERTS_PATH)}");
     expect(src("src/pages/home/homeDashboard/GetStartedGuide.tsx")).toContain("alerts: () => navigate(JOB_ALERTS_PATH),");
     const { JOBS_SETTINGS_GROUPS } = await import("@/components/profile/profileLanding/jobsSettingsGroups");
     expect(JOBS_SETTINGS_GROUPS.flatMap((g) => g.items).find((i) => i.key === "job-reminders")?.href).toBe("/profile?tab=notifications&show=job-reminders");
@@ -174,7 +180,10 @@ describe("Q1-10", () => {
   it("FTU-0561: Declutter questions and answers are emailed (worded without the member's text), and the Questions row has a real Email switch", async () => {
     const mig = blankComments(readFileSync(resolve(ROOT, "supabase/migrations/20261206145639_declutter_question_emails.sql"), "utf8"));
     expect(mig).toMatch(/WHEN \(NEW\.type IN \('declutter_offers', 'declutter_sales', 'declutter_pickups', 'declutter_refunds', 'declutter_questions'\)/);
-    expect(mig).toContain("v_message := format('%s asked a question about \"%s\"', COALESCE(v_name, 'Someone'), v_title);");
+    // Q2278: the seller is never told who asked.
+    expect(mig).toContain("v_message := format('Someone asked a question about \"%s\"', v_title);");
+    expect(mig).not.toContain("member_display_name");
+    expect(mig).not.toContain("asker_id");
     expect(mig).toContain("v_message := format('The seller answered your question about \"%s\"', v_title);");
     expect(mig).toContain("PERFORM public.send_notice_email(NEW.user_id, NEW.title, v_message, NEW.type, NEW.link, NULL);");
     expect(mig).toContain("AND n.created_at > NEW.created_at - interval '15 minutes') THEN");
@@ -206,7 +215,8 @@ describe("Q1-10", () => {
       fireEvent.click(screen.getByRole("button", { name: "Add a card" }));
       await waitFor(() => expect(h.startCardSave).toBe(1));
       const { takeAfterCard } = await import("@/lib/declutter/afterCard");
-      expect(takeAfterCard()).toMatchObject({ itemId: "11111111-1111-4111-8111-111111111111", action: "bundle" });
+      // The ticked items ride along, so the ask comes back as the buyer left it.
+      expect(takeAfterCard()).toMatchObject({ itemId: "11111111-1111-4111-8111-111111111111", action: "bundle", bundleIds: ["11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222"] });
     });
 
     it("FTU-0769: with a card saved, the ask goes at once", async () => {
@@ -233,6 +243,51 @@ describe("Q1-10", () => {
       wrap(<BundleAsk item={item("i1", "Lamp", 2000)} others={[item("i2", "Rug", 1500)]} viewerId="b1" />, [{ pathname: "/declutter/item/i1", state: saved }]);
       expect(await screen.findByRole("button", { name: /Pick 2|Ask for these/ })).toBeTruthy();
     });
+
+    it("FTU-0769: the picked items are remembered with the ask and come back ticked; malformed ids are dropped", async () => {
+      const A = "11111111-1111-4111-8111-111111111111", B = "22222222-2222-4222-8222-222222222222";
+      const { rememberAfterCard, takeAfterCard, afterCardReturnState, bundleIdsFromState } = await import("@/lib/declutter/afterCard");
+      rememberAfterCard(A, "bundle", undefined, undefined, [A, B]);
+      const next = takeAfterCard();
+      expect(next).toMatchObject({ itemId: A, action: "bundle", bundleIds: [A, B] });
+      expect(afterCardReturnState(true, next!)).toEqual({ afterBundle: "saved", afterBundleIds: [A, B] });
+      expect(bundleIdsFromState({ afterBundleIds: [A, "<script>"] })).toBeNull();
+      rememberAfterCard(A, "bundle", undefined, undefined, [A, "not-a-uuid"]);
+      expect(takeAfterCard()).toEqual({ itemId: A, action: "bundle" });
+      // Buy and Offer never carry bundle ids.
+      rememberAfterCard(A, "buy", undefined, undefined, [A, B]);
+      expect(takeAfterCard()).toEqual({ itemId: A, action: "buy" });
+    });
+
+    it("FTU-0769: back from the card page the poll stops once the card is in, the picked items are ticked, and the state leaves history", async () => {
+      const A = "11111111-1111-4111-8111-111111111111", B = "22222222-2222-4222-8222-222222222222";
+      let seen: unknown = "unset";
+      function StateProbe() { seen = useLocation().state; return null; }
+      const { BundleAsk } = await import("@/components/declutter/DeclutterBundleRequests");
+      wrap(<><BundleAsk item={item(A, "Lamp", 2000)} others={[item(B, "Rug", 1500)]} viewerId="b1" /><StateProbe /></>,
+        [{ pathname: `/declutter/item/${A}`, state: { afterBundle: "saved", afterBundleIds: [A, B] } }]);
+      // Both items come back ticked.
+      expect(await screen.findByRole("button", { name: /Ask for these 2/ })).toBeTruthy();
+      expect(screen.getByRole("checkbox", { name: "Rug" }).getAttribute("data-state")).toBe("checked");
+      // The return is read once and dropped from history (a reload or Back never replays it).
+      await waitFor(() => expect(seen).toBeNull());
+      // No card yet: it looks again.
+      await waitFor(() => expect(h.cardReads).toBeGreaterThanOrEqual(2), { timeout: 4000 });
+      h.card = { brand: "visa", last4: "4242" };
+      const before = h.cardReads;
+      await waitFor(() => expect(h.cardReads).toBeGreaterThan(before), { timeout: 4000 });
+      const found = h.cardReads;
+      await act(async () => { await new Promise((r) => setTimeout(r, 3_500)); });
+      expect(h.cardReads).toBe(found);
+    }, 20_000);
+
+    it("FTU-0769: an item page opened normally never polls for a card", async () => {
+      const { BundleAsk } = await import("@/components/declutter/DeclutterBundleRequests");
+      wrap(<BundleAsk item={item("i1", "Lamp", 2000)} others={[item("i2", "Rug", 1500)]} viewerId="b1" />);
+      await screen.findByRole("button", { name: /Not ready to pay yet/ });
+      await act(async () => { await new Promise((r) => setTimeout(r, 3_500)); });
+      expect(h.cardReads).toBeLessThanOrEqual(1);
+    }, 20_000);
 
     it("FTU-0769: Buying's open ask with no card on file can save one there (the notice's link lands here)", async () => {
       const soon = new Date(Date.now() + 3600_000).toISOString();

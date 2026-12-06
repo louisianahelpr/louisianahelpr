@@ -14,7 +14,8 @@
  * declutter_notify_strict does once declutter_notice_type has mapped the two question titles to declutter_questions);
  * are_users_blocked (false); is_test_member (a fixed test id); get_supabase_url / get_service_role_key (fixed
  * strings); net.http_post (records each call: the real one queues send-notification-email); log_notification;
- * log_cron_defect; member_display_name (first word and last initial, as the real one does for "Bea Buyer").
+ * log_cron_defect; member_display_name (first word and last initial, as the real one does for "Bea Buyer"; only the
+ * named mutant calls it: Q2278 says the seller never learns who asked).
  */
 import { readdirSync } from "node:fs";
 import { PGlite, readMigration, newestFunctionSql, checker } from "./seriesWorld.mjs";
@@ -32,6 +33,9 @@ const MUTANTS = {
   nothrottle: ["                  AND n.created_at > NEW.created_at - interval '15 minutes') THEN", "                  AND false) THEN"],
   // a test account is emailed
   testmailed: ["  IF NEW.user_id IS NULL OR public.is_test_member(NEW.user_id) THEN", "  IF NEW.user_id IS NULL THEN"],
+  // the asker's name goes back into the seller's email (Q2278: never)
+  named: ["      v_message := format('Someone asked a question about \"%s\"', v_title);",
+    "      v_message := format('%s asked a question about \"%s\"', COALESCE((SELECT public.member_display_name(p.full_name, 'Someone') FROM public.declutter_questions q LEFT JOIN public.profiles p ON p.user_id = q.asker_id WHERE q.item_id = v_item_id AND q.created_at = now() ORDER BY q.id LIMIT 1), 'Someone'), v_title);"],
 };
 const MODE = process.env.NEW_MIGRATION ?? "";
 for (const m of (process.env.MUTANT ?? "").split(",").filter(Boolean)) {
@@ -104,13 +108,14 @@ if (MODE === "skip") {
 const calls = async () => q("select body from public.net_calls order by id");
 const count = async () => Number((await q("select count(*)::int n from public.net_calls"))[0].n);
 
-// 1. A buyer asks: the seller is emailed, named and with the item, never the question.
+// 1. A buyer asks: the seller is emailed with the item, never the question and never who asked (Q2278).
 let n0 = await count();
 await q(`insert into public.declutter_questions (item_id, asker_id, question) values ('${ITEM}', '${BUYER}', 'Is the filter new? Call me at the store')`);
 let mail = (await calls()).slice(n0);
 check("a question emails the seller once", mail.length === 1 && mail[0]?.body.user_id === SELLER, `${mail.length} call(s)`);
-check('the email names the asker and the item: Bea B. asked a question about "Brita bottle"',
-  mail[0]?.body.message === 'Bea B. asked a question about "Brita bottle"', mail[0]?.body.message);
+check('the email names the item, not the asker: Someone asked a question about "Brita bottle"',
+  mail[0]?.body.message === 'Someone asked a question about "Brita bottle"', mail[0]?.body.message);
+check("the seller's email does not carry the asker's name (Bea, Bea B., Buyer)", !/Bea|Buyer/.test(JSON.stringify(mail[0]?.body ?? {})));
 check("the email carries neither the question's words nor the bell's own text", !/filter|store/i.test(JSON.stringify(mail[0]?.body ?? {})));
 check("it goes under the notice's own kind and title, so the Questions email switch decides",
   mail[0]?.body.type === "declutter_questions" && mail[0]?.body.title === "New question" && mail[0]?.body.link === `/declutter/item/${ITEM}`,
@@ -128,7 +133,8 @@ check("…but it is still in the bell", Number((await q(`select count(*)::int n 
 n0 = await count();
 await q(`insert into public.declutter_questions (item_id, asker_id, question) values ('${ITEM2}', '${BUYER}', 'What wood is it?')`);
 mail = (await calls()).slice(n0);
-check("a question on a different item is emailed", mail.length === 1 && mail[0]?.body.message === 'Bea B. asked a question about "Oak chair"', mail[0]?.body.message);
+check("a question on a different item is emailed", mail.length === 1 && mail[0]?.body.message === 'Someone asked a question about "Oak chair"', mail[0]?.body.message);
+check("that email does not name the asker either", !/Bea|Buyer/.test(JSON.stringify(mail[0]?.body ?? {})));
 
 // 4. After 15 minutes the same item emails again.
 await q(`update public.notifications set created_at = created_at - interval '16 minutes' where user_id = '${SELLER}' and link = '/declutter/item/${ITEM}'`);

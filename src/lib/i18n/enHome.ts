@@ -116,6 +116,10 @@ export const enHome = {
   "home.near.seeAll": "See all",
   "home.near.neighbor": "A neighbor",
   "home.near.activeNow": "{name}, active now",
+  // FTU-0101: Home's job alerts card turns them on in place.
+  "home.fj.alertsOn": "Job alerts are on.",
+  "home.fj.alertsFailed": "We couldn't turn on job alerts. Try again.",
+  "home.fj.moreSettings": "More settings",
 } as const;
 
 addEnglish(enHome);

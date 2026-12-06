@@ -203,6 +203,11 @@ export const enDeclOffers = {
   // FTU-0769 (fix queue 1203): a bundle ask asks for a card first (BundleCardStep), on the item page and on Buying.
   "dof.ba.cardFirst": "To ask for these, add a card first. Nothing is charged now. You pay only for what the seller accepts, at checkout.",
   "dof.bq.cardToGet": "Save a card so the seller can accept this. It's charged only when you check out.",
+  // FTU-0769: the bundle card step's own words (enOffer stays the offer panel's alone: one importer per panel dictionary).
+  "dof.card.add": "Add a card",
+  "dof.card.opening": "Opening…",
+  "dof.card.notNow": "Not now",
+  "dof.card.notSaved": "No card was saved, so nothing happened yet.",
 } as const;
 
 addEnglish(enDeclOffers);

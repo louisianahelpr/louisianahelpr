@@ -326,8 +326,9 @@ export async function releaseTask(taskId: string): Promise<{ result: string; str
 }
 
 /** "Picked up": a photo taken at the pickup point (the server checks within 200 m). */
-export async function markPickedUp(taskId: string, photoPath: string, where: { lat: number; lng: number }): Promise<void> {
-  data(await supabase.rpc("helpr_task_picked_up", { p_task_id: taskId, p_photo_path: photoPath, p_lat: where.lat, p_lng: where.lng }), (e) => rpcErrorMessage("helpr_task_picked_up", e));
+/** `where` is null only for a pickup the seller handed over to this Helpr (DEC-196): the server takes it with no location. */
+export async function markPickedUp(taskId: string, photoPath: string, where: { lat: number; lng: number } | null): Promise<void> {
+  data(await supabase.rpc("helpr_task_picked_up", { p_task_id: taskId, p_photo_path: photoPath, p_lat: where?.lat ?? null, p_lng: where?.lng ?? null }), (e) => rpcErrorMessage("helpr_task_picked_up", e));
 }
 
 /**

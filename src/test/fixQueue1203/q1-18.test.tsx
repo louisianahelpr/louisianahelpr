@@ -10,6 +10,7 @@
  * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |           {feeKnown && <span className="text-ds-22 | {true && <span className="text-ds-22
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   const feeNote = useFirstPayoutFeeKnown() && active && | const feeNote = false && active &&
  * @mutate src/components/declutter/DeclutterDeliverExplainer.tsx |   const feeLine = useFirstPayoutFeeKnown() && firstDeliveryPay(small, feeCents).feeTaken; |   const feeLine = false;
+ * @mutate src/components/declutter/deliveryEndLine.ts |     if (t.payout_status === "failed") return tl("ddv.q118.endReturnedFailed"); |     if (t.payout_status === "failed") return confirmedPayLine(t.payout_status);
  * @mutate src/components/declutter/deliveryEndLine.ts |     case "buyer_collected":\n      return tl("ddv.q118.endBuyerCollected"); |     case "buyer_collected":\n      return tl("ddv.q118.endDamaged");
  * @mutate supabase/migrations/20261206151858_helpr_delivery_handover_reminders_end_reason.sql |          AND t.handed_over_to IS NOT NULL AND t.handed_over_to = t.helpr_id THEN |          AND false THEN
  * @mutate supabase/migrations/20261206151858_helpr_delivery_handover_reminders_end_reason.sql |   IF t.handed_over_to IS NOT DISTINCT FROM v_uid THEN\n    IF p_lat | IF false THEN\n    IF p_lat
@@ -168,11 +169,17 @@ describe("DEC-200 / FTU-0972 / FTU-1261: delivery pay says what the first payout
   it("DEC-200: the explainer's example says the first one pays the fee less", () => {
     state.feeCents = 200;
     const a = show(<DeliverExplainer />);
-    expect(document.querySelector("[data-deliver-pay-fee]")?.textContent).toBe("Your first one pays $2 less, for the one-time setup fee.");
+    expect(document.querySelector("[data-deliver-pay-fee]")?.textContent).toBe("Your first delivery pays $2 less, for the one-time setup fee.");
     a.unmount();
     state.feeCents = 0;
     show(<DeliverExplainer />);
     expect(document.querySelector("[data-deliver-pay-fee]")).toBeNull();
+  });
+
+  it("DEC-200: the example names the delivery, never reads as the first tip (Spanish agrees with entrega, not propinas)", () => {
+    expect(enDeclSell["ddv.q118.feeExample"]).toBe("Your first delivery pays {fee} less, for the one-time setup fee.");
+    expect(esDeclSell["ddv.q118.feeExample"]).toBe("Su primera entrega le paga {fee} menos, por la tarifa única de configuración.");
+    expect(esDeclSell["ddv.q118.feeExample"]).not.toMatch(/^La primera/);
   });
 
   it("DEC-200: every new line is in Spanish too", () => {
@@ -197,6 +204,19 @@ describe("DEC-201: a finished delivery says how it really ended", () => {
     expect(line({ status: "cancelled" })).toBe("Closed.");
     for (const k of ["endDamaged", "endHelprFault", "endBuyerCollected", "endBackWithSeller", "endReturnedPaid", "endClosedUnpaid"] as const) {
       expect(esDeclSell[`ddv.q118.${k}`]).toBeTruthy();
+    }
+  });
+
+  it("DEC-201: a paid return whose payout failed, covered a debt or is held never starts with \"Delivered.\"", () => {
+    const back = (payout_status: MyTask["payout_status"]) => line({ status: "confirmed", end_reason: "returned_paid", payout_status });
+    expect(back("failed")).toBe("Taken back to the seller. Your pay for the trip didn't go through yet. Check that your payout account is set up.");
+    expect(back("nothing_due")).toBe("Taken back to the seller. This pay covered what you owed, so nothing is sent.");
+    expect(back("held_for_review")).toBe("Taken back to the seller. Your pay is on hold while our team checks something.");
+    for (const st of ["failed", "nothing_due", "held_for_review", "pending", "succeeded", "settled_by_hand", null] as const) {
+      expect(back(st)).toMatch(/^Taken back to the seller\./);
+    }
+    for (const k of ["endReturnedFailed", "endReturnedNothingDue", "endReturnedHeld"] as const) {
+      expect(esDeclSell[`ddv.q118.${k}`]).toMatch(/^Se le devolvió al vendedor\./);
     }
   });
 

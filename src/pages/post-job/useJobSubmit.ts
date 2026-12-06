@@ -42,6 +42,7 @@ import { CONNECTION_TROUBLE_COPY, isNetworkFailure } from "@/lib/networkFailure"
 import { endSentence } from "@/lib/endSentence";
 import { NEVER_PAID_STATUSES } from "@/lib/neverPaidStatuses";
 import { DRAFT_CHECKOUT_JOB_KEY } from "@/hooks/useDraftJob";
+import { expireCancelledCheckout } from "./checkoutCancelReturn";
 import { LISTED_PAYMENT_STATUSES } from "../../../supabase/functions/_shared/listedPaymentStatus";
 
 /** Q1922: a haul-away's items some of which could not be put back on sale after a failed booking. */
@@ -743,9 +744,25 @@ export function useJobSubmit(params: UseJobSubmitParams) {
       // checkout (it may be paid at any moment, and the poster's DELETE policy refuses it too);
       // that one stays until its checkout expires, and an unpaid job is never shown in Posts.
       const priorDraftJob = safeStorage.getItem(DRAFT_CHECKOUT_JOB_KEY);
-      if (priorDraftJob && (await cleanupOrphanJob(priorDraftJob, { keptIsExpected: true }))) {
-        safeStorage.removeItem(DRAFT_CHECKOUT_JOB_KEY);
+      let priorGone = !!priorDraftJob && (await cleanupOrphanJob(priorDraftJob, { keptIsExpected: true }));
+      if (priorDraftJob && !priorGone) {
+        // FTU-1700 (audit 12-03): kept because its Checkout Session is still open (the poster used Back on Stripe's
+        // page, not its cancel link, so JOB-049's expire never ran). Posting fresh beside it left two live payment
+        // pages for one job, and the old unpaid row lingered. Close that page first (create-payment expire_checkout,
+        // which answers "paid" for a session that completed, never expiring it), then remove the unpaid row.
+        const closed = await expireCancelledCheckout(priorDraftJob);
+        if (closed === "paid") {
+          // The earlier checkout went through after all: that job is posted. Never a second job and a second charge.
+          attemptRef.current = null;
+          handedOffRef.current = null;
+          setSaving(false);
+          submittingRef.current = false;
+          goToPaidJob(priorDraftJob);
+          return;
+        }
+        if (closed === "expired") priorGone = await cleanupOrphanJob(priorDraftJob, { keptIsExpected: true });
       }
+      if (priorDraftJob && priorGone) safeStorage.removeItem(DRAFT_CHECKOUT_JOB_KEY);
       attemptRef.current = { key: crypto.randomUUID(), sig, jobId: null };
     }
     const attempt = attemptRef.current;

@@ -104,6 +104,7 @@ vi.mock("@/lib/storageCleanup", () => ({ removeJobPhotos: async () => {} }));
 import { CheckoutStepView } from "@/pages/post-job/CheckoutStepView";
 import { openExternalUrl } from "@/lib/openExternalUrl";
 import { safeStorage } from "@/lib/safeStorage";
+import { DRAFT_CHECKOUT_JOB_KEY } from "@/hooks/useDraftJob";
 import { useJobSubmit, type UseJobSubmitParams } from "@/pages/post-job/useJobSubmit";
 import { JobDetailDialog } from "@/components/admin/adminJobs/JobDetailDialog";
 import { RefundJobDialog } from "@/components/admin/adminJobs/RefundJobDialog";
@@ -249,6 +250,8 @@ describe("Q1-01: back from checkout", () => {
   beforeEach(() => {
     vi.mocked(openExternalUrl).mockClear();
     safeStorage.removeItem("helpr_last_job_submit");
+    // FTU-1700: an earlier test's draft job would be closed (expire_checkout) before this test's first post.
+    safeStorage.removeItem(DRAFT_CHECKOUT_JOB_KEY);
     jobInserts.length = 0;
     paidJobIds.length = 0;
     mockPaymentStatus = undefined;

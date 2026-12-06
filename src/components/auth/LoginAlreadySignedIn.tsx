@@ -3,17 +3,25 @@ import { useNavigate } from "react-router-dom";
 import type { User } from "@supabase/supabase-js";
 import AuthShell from "@/components/auth/AuthShell";
 import { AuthCardHead } from "@/components/auth/AuthCardHead";
-import LoginRouteSkeleton from "@/components/LoginRouteSkeleton";
 import { supabase } from "@/integrations/supabase/client"; // Login already imports it, so /login's first paint does not grow
 import { Button } from "@/components/ui/button";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { hasPersistedSession, useAuthReady } from "@/hooks/useAuthReady";
 import { signOutWithPushCleanup } from "@/lib/authSignOut";
+import { report } from "@/lib/errorLogger";
 import { postAuthDestination } from "@/lib/jobIntent";
 import { clearPendingSignup } from "@/lib/pendingSignup";
 import { splitName } from "@/lib/splitName";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enScreens"; // registers the screen words t() reads here
+import { skeletonOnDemand } from "@/lib/skeletonOnDemand";
+
+/**
+ * Login's loading frame, the same on-demand chunk App.tsx's /login route fallback loads (so it is usually here already).
+ * Imported statically (Login's chunk importing it too), ui/skeleton came out as a chunk of its own on /home's critical
+ * path (CI 47687940071, Q178, land #5160).
+ */
+const LoginRouteSkeleton = skeletonOnDemand(() => import("@/components/LoginRouteSkeleton"));
 
 /**
  * V-065 review: two-step sign-in is held only on this page (handleLogin), so a session that reached the password but
@@ -32,7 +40,8 @@ async function twoStepState(): Promise<{ ok: true } | { ok: false; factorId: str
     const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors();
     if (factorsError) return { ok: false, factorId: null };
     return { ok: false, factorId: factors?.totp.find((f) => f.status === "verified")?.id ?? null };
-  } catch {
+  } catch (err) {
+    report(err, { severity: "error", tags: { area: "auth", op: "loginTwoStepState" } });
     return { ok: false, factorId: null };
   }
 }

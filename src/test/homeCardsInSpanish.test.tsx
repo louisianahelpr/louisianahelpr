@@ -2,12 +2,13 @@
  * F260q (owner 11-11 "Spanish EVERYTHING now"): a new member's Home cards in their language (the welcome card went
  * on 2026-11-24, owner): the poster's first-job checklist steps and the shared checklist line ("1 of 3", "Next:"), from
  * enHome / esHome. English reads the old words. FirstJobHome's body too: its steps, Jobs near you, the alerts card and
- * How you get paid (its day counts from the shared payout constants).
+ * How you get paid (its day counts from the shared payout constants). The alerts card is its own chunk (jobAlertsOnDemand,
+ * Q178), so it is awaited.
  *
  * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx | {tr("home.ck.next")} <span | Next: <span
  * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx | · {tr("home.ck.count", { done: doneCount, total: steps.length })}</span> | · {doneCount} of {steps.length}</span>
  * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx | label: tr("home.fj.about"), | label: "Add a photo and a line about you",
- * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx | >{tr("home.fj.alertsTitle")}</span> | >Get told about new jobs nearby</span>
+ * @mutate src/pages/home/homeDashboard/JobAlertsCard.tsx | >{tr("home.fj.alertsTitle")}</span> | >Get told about new jobs nearby</span>
  * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx | text-muted-foreground">{tr("home.fj.howPays")}</h2> | text-muted-foreground">How paying works</h2>
  * @mutate src/pages/home/homeDashboard/PosterFirstJobCard.tsx | label: t("home.pf.approve"), | label: "Approve the work when it's done",
  */
@@ -57,11 +58,11 @@ describe("the first-job Home card follows the language (F260q)", () => {
   });
   const showFirst = () => render(<MemoryRouter><FirstJobHome profile={null} alertsOff /></MemoryRouter>);
 
-  it("English: the old words, and How you get paid reads the shared payout phrases", () => {
+  it("English: the old words, and How you get paid reads the shared payout phrases", async () => {
     showFirst();
     expect(screen.getByRole("heading", { name: "Get your first job" })).toBeTruthy();
     expect(screen.getByRole("button", { name: /^Next: Pick what you do/ })).toBeTruthy();
-    expect(screen.getByText("Get told about new jobs nearby")).toBeTruthy();
+    expect(await screen.findByText("Get told about new jobs nearby")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Turn on" })).toBeTruthy();
     expect(document.body.textContent).toContain("it reaches your wallet 3 days after the job is approved, and your bank within 2 business days after that.");
   });
@@ -72,7 +73,7 @@ describe("the first-job Home card follows the language (F260q)", () => {
     showFirst();
     expect(screen.getByRole("heading", { name: "Consiga su primer trabajo" })).toBeTruthy();
     expect(screen.getByRole("button", { name: /^Siguiente: Elija lo que hace/ })).toBeTruthy();
-    expect(screen.getByText("Entérese de trabajos nuevos cerca")).toBeTruthy();
+    expect(await screen.findByText("Entérese de trabajos nuevos cerca")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Activar" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Cómo funcionan los pagos" })).toBeTruthy();
     expect(document.body.textContent).toContain("llega a su billetera 3 días después de que se aprueba el trabajo, y a su banco en 2 días hábiles");

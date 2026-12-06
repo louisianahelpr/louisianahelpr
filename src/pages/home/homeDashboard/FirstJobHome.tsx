@@ -17,7 +17,7 @@ import { hasDateWindow, jobDayLabel } from "@/lib/jobDateWindow";
 import { JobMetaLine } from "@/components/job/JobMetaLine";
 import { getCity } from "@/lib/locationUtils";
 import { takeHomeFirstJobPrefetch } from "./homePrefetchTake";
-import { JobAlertsCard } from "./JobAlertsCard";
+import { JobAlertsCard } from "./jobAlertsOnDemand";
 import type { Profile } from "@/components/profile/profileLanding/types";
 import "@/lib/i18n/enHome";
 import { t as tr } from "@/lib/i18n/language";
@@ -35,7 +35,7 @@ const NEAR_CAP = 20;
 export const SKILLS_FOCUS_PATH = "/profile?tab=profile&focus=skills";
 /** FTU-0487: "Turn on job alerts" opens Notifications at the New job alerts row (useShowFollowScroll). FTU-0101: Home's
  *  card turns them on in place (JobAlertsCard); its "More settings" and Get started's step still open that row. */
-export { JOB_ALERTS_PATH } from "./JobAlertsCard";
+export { JOB_ALERTS_PATH } from "./jobAlertsOnDemand";
 
 interface FirstJobState {
   /** No job history at all (never applied, posted, or worked one): the "first job" Home shows. */

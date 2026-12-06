@@ -82,8 +82,10 @@ function draftsFrom(opts: ShopItemOptions | undefined): { lists: ListDraft[]; ro
   return { lists, rows };
 }
 
-export default function ShopItemOptionsEditor({ shopId, itemId, basePriceCents, onDirtyChange }: {
+export default function ShopItemOptionsEditor({ shopId, itemId, basePriceCents, onDirtyChange, noStock = false }: {
   shopId: string; itemId: string; basePriceCents: number;
+  /** SHO-110: a rental has no stock count, per combination too (20261206180247). */
+  noStock?: boolean;
   /** SHO-109 (12-03): true while typed options are not saved yet (the item editor holds Publish). */
   onDirtyChange?: (dirty: boolean) => void;
 }) {
@@ -105,21 +107,31 @@ export default function ShopItemOptionsEditor({ shopId, itemId, basePriceCents, 
       basePriceCents={basePriceCents}
       initial={options.data?.get(itemId)}
       onDirtyChange={onDirtyChange}
-      onSaved={() => {
-        void qc.invalidateQueries({ queryKey: ["shops", "item-options", shopId] });
+      noStock={noStock}
+      onSaved={async () => {
         void qc.invalidateQueries({ queryKey: ["shops", "items"] });
+        await qc.invalidateQueries({ queryKey: ["shops", "item-options", shopId] });
+        // SHO-111: the saved options as the server now holds them, so the form starts again from them.
+        return qc.getQueryData<Map<string, ShopItemOptions>>(["shops", "item-options", shopId])?.get(itemId);
       }}
     />
   );
 }
 
-function OptionsForm({ itemId, basePriceCents, initial, onSaved, onDirtyChange }: {
-  itemId: string; basePriceCents: number; initial: ShopItemOptions | undefined; onSaved: () => void;
-  onDirtyChange?: (dirty: boolean) => void;
+function OptionsForm({ itemId, basePriceCents, initial, onSaved, onDirtyChange, noStock }: {
+  itemId: string; basePriceCents: number; initial: ShopItemOptions | undefined;
+  onSaved: () => Promise<ShopItemOptions | undefined>;
+  onDirtyChange?: (dirty: boolean) => void; noStock: boolean;
 }) {
   const start = useMemo(() => draftsFrom(initial), [initial]);
   const [lists, setLists] = useState<ListDraft[]>(start.lists);
   const [rows, setRows] = useState<Record<string, RowDraft>>(start.rows);
+  // SHO-111: each combination's count as this form loaded it; the server keeps a count an order moved since.
+  const [loaded, setLoaded] = useState<Record<string, RowDraft>>(start.rows);
+  const expectedStock = (values: string[]) => {
+    const was = loaded[variantLabel(values)];
+    return was === undefined ? undefined : was.stock.trim() === "" ? null : Number(was.stock);
+  };
   const [confirmRemove, setConfirmRemove] = useState(false);
   const parsed = lists.map((l) => splitChoices(l.values));
   const combos = lists.length > 0 && parsed.every((p) => p.length > 0) ? combinations(parsed) : [];
@@ -152,8 +164,9 @@ function OptionsForm({ itemId, basePriceCents, initial, onSaved, onDirtyChange }
         return {
           values,
           price_cents: optionRowPriceCents(r, basePriceCents),
-          stock_count: r.stock.trim() === "" ? null : Number(r.stock),
+          stock_count: noStock || r.stock.trim() === "" ? null : Number(r.stock),
           active: r.active,
+          expected_stock: expectedStock(values),
         };
       }));
     },
@@ -163,7 +176,13 @@ function OptionsForm({ itemId, basePriceCents, initial, onSaved, onDirtyChange }
       // SHO-378: an ordinary save says so too, so the seller knows the press worked.
       else toast("Options saved.");
       if (clear) { setLists([]); setRows({}); }
-      onSaved();
+      void onSaved().then((fresh) => {
+        if (clear) return;
+        const next = draftsFrom(fresh);
+        setLists(next.lists);
+        setRows(next.rows);
+        setLoaded(next.rows);
+      });
     },
     onError: (err) => toast.error(shopsErrorMessage(err)),
   });
@@ -173,7 +192,9 @@ function OptionsForm({ itemId, basePriceCents, initial, onSaved, onDirtyChange }
       <div className="space-y-1">
         <h4 id="item-options-title" className="text-ds-13 font-semibold">Options (optional)</h4>
         <p className="text-ds-11 text-muted-foreground">
-          Like Size or Scent. Each combination gets its own price and stock, and buyers pick one when they order.
+          {noStock
+            ? "Like Size or Color. Each combination gets its own price, and buyers pick one when they book."
+            : "Like Size or Scent. Each combination gets its own price and stock, and buyers pick one when they order."}
         </p>
       </div>
 
@@ -212,9 +233,9 @@ function OptionsForm({ itemId, basePriceCents, initial, onSaved, onDirtyChange }
             const r = rowFor(values);
             const key = label.replace(/[^A-Za-z0-9]+/g, "-");
             const priceProblem = r.active ? optionPriceProblem(r.price) : null;
-            const stockProblem = optionStockProblem(r.stock);
+            const stockProblem = noStock ? null : optionStockProblem(r.stock);
             return (
-              <li key={label} className="grid grid-cols-[1fr_5rem_5rem] items-end gap-2">
+              <li key={label} className={`grid ${noStock ? "grid-cols-[1fr_5rem]" : "grid-cols-[1fr_5rem_5rem]"} items-end gap-2`}>
                 <div className="flex items-center gap-2 pb-3">
                   <Checkbox id={`combo-on-${key}`} checked={r.active} onCheckedChange={(v) => setRow(values, { active: v === true })} />
                   <Label htmlFor={`combo-on-${key}`} className="flex min-h-11 flex-1 items-center [overflow-wrap:anywhere]">{label}</Label>
@@ -225,13 +246,13 @@ function OptionsForm({ itemId, basePriceCents, initial, onSaved, onDirtyChange }
                     aria-invalid={priceProblem ? true : undefined} aria-describedby={priceProblem ? `combo-price-err-${key}` : undefined} />
                   {priceProblem && <p id={`combo-price-err-${key}`} className="text-ds-11 text-destructive-ink">{priceProblem}</p>}
                 </div>
-                <div className="space-y-1">
+                {!noStock && <div className="space-y-1">
                   <Label htmlFor={`combo-stock-${key}`} className="text-ds-11">Stock</Label>
                   <Input id={`combo-stock-${key}`} type="number" inputMode="numeric" min={0} max={9999} step={1} value={r.stock} placeholder="Made to order"
                     onChange={(e) => setRow(values, { stock: e.target.value })}
                     aria-invalid={stockProblem ? true : undefined} aria-describedby={stockProblem ? `combo-stock-err-${key}` : undefined} />
                   {stockProblem && <p id={`combo-stock-err-${key}`} className="text-ds-11 text-destructive-ink">{stockProblem}</p>}
-                </div>
+                </div>}
               </li>
             );
           })}
@@ -240,7 +261,7 @@ function OptionsForm({ itemId, basePriceCents, initial, onSaved, onDirtyChange }
 
       <div className="flex flex-wrap gap-2">
         {lists.length > 0 && (
-          <Button type="button" variant="outline" disabled={save.isPending || combos.length === 0 || tooMany || combos.some((v) => { const row = rowFor(v); return (row.active && optionPriceProblem(row.price) !== null) || optionStockProblem(row.stock) !== null; })} onClick={() => save.mutate(false)}>
+          <Button type="button" variant="outline" disabled={save.isPending || combos.length === 0 || tooMany || combos.some((v) => { const row = rowFor(v); return (row.active && optionPriceProblem(row.price) !== null) || (!noStock && optionStockProblem(row.stock) !== null); })} onClick={() => save.mutate(false)}>
             {save.isPending ? "Saving…" : "Save options"}
           </Button>
         )}
@@ -250,7 +271,7 @@ function OptionsForm({ itemId, basePriceCents, initial, onSaved, onDirtyChange }
           </Button>
         )}
       </div>
-      <p className="text-ds-11 text-muted-foreground">Leave stock blank if you make each one to order.</p>
+      {!noStock && <p className="text-ds-11 text-muted-foreground">Leave stock blank if you make each one to order.</p>}
       {/* S2-014 (Shops audit 2): removing every combination asks first. */}
       <BrandConfirmDialog
         open={confirmRemove}

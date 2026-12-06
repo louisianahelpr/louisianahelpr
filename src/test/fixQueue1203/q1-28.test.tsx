@@ -5,17 +5,20 @@
  *     closed or failed. Only "shared" or "copied" counts now.
  *   V-516: the phone banner split "Numberblocks" mid-word. A banner title breaks only between words, and its words shrink
  *     until the longest one fits the arch.
- *   V-009: a photo-less gift showed the store's name as big text ("Walmart"). It shows a small gift icon on the white tile;
- *     a Louisiana shop or sponsor keeps its name (V-546).
- *   V-010: on a phone "shop similar" ran into the gift's name. It sits on its own line at the row's foot.
+ *   V-009: good photos showed as the store's name ("Walmart", "Ulta Beauty") on desktop. Cause, measured on www 12-06:
+ *     many cutouts are narrower than their srcset labels (Touchland 241x400 under "384w"), so the browser's naturalWidth
+ *     read under the 50 px "too small" bar once the slot was 72 px (a page loaded wide, then narrowed, or a full-page
+ *     screenshot: 22 of KPop's photos). A cutout now fails only when it did not load. A gift with truly no photo shows a
+ *     small gift icon, never a store's or sponsor's name as big text (a two-word shop keeps its initials on a phone, V-546).
  *   FTU-1086 (+FTU-1466): the /25days button opened the Day 1 post (closed Dec 1). A migration clears that one stale
  *     link, so the button opens the Facebook Page. Full proof: src/test/pglite/giveawayReminders.pglite.mjs.
  *
  * @mutate src/pages/info/giftGuides/fun/SecretSanta.tsx |     if (r === "shared" \|\| r === "copied") markSent(i); |     void r; markSent(i);
  * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | overflow:visible;overflow-wrap:normal;word-break:normal;hyphens:manual} | overflow:visible;overflow-wrap:break-word}
  * @mutate src/pages/info/giftGuides/GiftGuideCover.tsx | ? 0.75 : 0.62), 0); | ? 0.6 : 0.5), 0);
- * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |       <Gift />\n | {storeLabel(pick)}\n
- * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | >.gg-dupe-solo{top:auto;bottom:0;right:0} | >.gg-dupe-solo{top:25px;bottom:auto}
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | img.srcset ? img.naturalWidth === 0 : tooSmall(img, box) | tooSmall(img, box)
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | <Gift className="gg-letter-icon" /> | {storeLabel(pick)}
+ * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | .gg-nophoto .gg-letter-full{display:none} | .gg-nophoto .gg-letter-full{display:block}
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
@@ -124,34 +127,73 @@ describe("V-516: a banner title never splits a word", () => {
   });
 });
 
-describe("V-009: a gift with no photo never shows a store name as big text", () => {
-  it("V-009: a big store's photo-less gift shows a small gift icon; a Louisiana shop keeps its name", () => {
-    const walmart = { name: "Hello Kitty tee", href: "https://www.walmart.com/ip/1", store: "walmart" } as Parameters<typeof PickThumb>[0]["pick"];
+const CUTOUT = "https://www.louisianahelpr.com/gift-guides/cutouts/touchland-power-mist-vanilla-blossom-986606.webp";
+const loadAt = (img: HTMLImageElement, naturalWidth: number) => {
+  Object.defineProperty(img, "complete", { configurable: true, get: () => true });
+  Object.defineProperty(img, "naturalWidth", { configurable: true, get: () => naturalWidth });
+  fireEvent.load(img);
+};
+type Pick = Parameters<typeof PickThumb>[0]["pick"];
+
+describe("V-009: a good photo stays a photo, and a gift with no photo never shows a name as big text", () => {
+  it("V-009: the failing cutouts are narrower than the 384w and 480w labels their srcset gives them (the cause)", () => {
+    // public/gift-guides/cutouts, read with the file's own header (VP8X canvas width, little-endian 24-bit, +1).
+    const width = (f: string) => {
+      const b = readFileSync(resolve(process.cwd(), "public/gift-guides/cutouts", f));
+      expect(b.toString("ascii", 12, 16), f).toBe("VP8X");
+      return 1 + b.readUIntLE(24, 3);
+    };
+    expect(width("touchland-power-mist-vanilla-blossom-986606.webp")).toBe(241);
+    expect(width("sb-mallard-can-cooler-b44a37.webp")).toBe(245);
+    expect(width("tonies-grinch-tonie-8be4e8.webp")).toBe(228);
+    expect(width("hello-kitty-toddler-patriotic-tee-12m-5t-walmart-2541ff.webp")).toBe(227);
+  });
+
+  it("V-009: a narrow cutout read at 45 px in a 72 px slot (241 x 72 / 384) keeps its sized photo", () => {
+    const touchland: Pick = { name: "Touchland Power Mist", href: "https://www.ulta.com/p/1", store: "ulta-beauty", image: CUTOUT };
+    const { container } = render(<PickThumb pick={touchland} />);
+    const img = container.querySelector<HTMLImageElement>("img.gg-thumb")!;
+    expect(img.getAttribute("srcset")).toContain("384w");
+    loadAt(img, Math.floor((241 * 72) / 384));
+    const still = container.querySelector<HTMLImageElement>("img.gg-thumb");
+    expect(still?.getAttribute("srcset")).toBeTruthy();
+    expect(container.querySelector("[data-gift-letter]")).toBeNull();
+  });
+
+  it("V-009: a cutout that did not load at all still falls back, and a store's blank pixel still counts as no photo", () => {
+    const pick: Pick = { name: "x", href: "https://www.walmart.com/ip/1", store: "walmart", image: CUTOUT };
+    const a = render(<PickThumb pick={pick} />).container;
+    loadAt(a.querySelector<HTMLImageElement>("img.gg-thumb")!, 0);
+    expect(a.querySelector("img.gg-thumb")?.getAttribute("srcset")).toBeNull(); // the original file is tried next
+    cleanup();
+    const b = render(<PickThumb pick={{ ...pick, image: "https://i5.walmartimages.com/seo/x.jpeg" }} />).container;
+    loadAt(b.querySelector<HTMLImageElement>("img.gg-thumb")!, 1);
+    expect(b.querySelector("[data-gift-nophoto]")).not.toBeNull();
+  });
+
+  it("V-009: every photo-less tile is a gift icon; a sponsor's name is never drawn, its initials only on a phone", () => {
+    const walmart: Pick = { name: "Hello Kitty tee", href: "https://www.walmart.com/ip/1", store: "walmart" };
     const tile = render(<PickThumb pick={walmart} />).container.querySelector<HTMLElement>("[data-gift-letter]")!;
     expect(tile.hasAttribute("data-gift-nophoto")).toBe(true);
     expect(tile.querySelector("svg")).not.toBeNull();
     expect(tile.textContent).toBe("");
     expect(tile.getAttribute("aria-hidden")).toBe("true");
+    expect(tile.classList.contains("gg-nophoto-solo")).toBe(true);
     cleanup();
-    const shop = { name: "Candle", href: "https://example.com/c", store: "louisiana", brand: "TABASCO" } as Parameters<typeof PickThumb>[0]["pick"];
-    const local = render(<PickThumb pick={shop} />).container.querySelector<HTMLElement>("[data-gift-letter]")!;
-    expect(local.textContent).toBe("TABASCO");
-    expect(local.hasAttribute("data-gift-nophoto")).toBe(false);
-    expect(CSS).toContain(".gg-nophoto{color:#9c8461}");
-  });
-});
-
-describe("V-010: on a phone 'shop similar' has its own line", () => {
-  it("V-010: the phone puts it at the row's foot, right side, with a strip kept for it; the name column stays 88px", () => {
-    const phone = CSS.lastIndexOf("@media (max-width:767px){\n");
-    expect(phone).toBeGreaterThan(0);
-    const foot = CSS.indexOf(".gg .gg-list>:where([data-gift-pick])>.gg-dupe,.gg .gg-list>:where([data-gift-pick])>.gg-dupe-solo{top:auto;bottom:0;right:0}");
-    const strip = CSS.indexOf(".gg .gg-list>li[data-gift-pick]:has(>.gg-dupe){padding-bottom:36px}");
-    expect(foot).toBeGreaterThan(phone);
-    expect(strip).toBeGreaterThan(phone);
-    // Nothing later moves it back beside the cart on a phone.
-    expect(CSS.slice(foot + 10)).not.toMatch(/\.gg-dupe(-solo)?\{top:25px/);
-    expect(CSS).not.toContain(":has(>.gg-dupe) .gg-nm{grid-template-columns:minmax(0,1fr) 132px}");
+    const one: Pick = { name: "Hot sauce", href: "https://example.com/c", store: "sponsor", brand: "TABASCO" };
+    const solo = render(<PickThumb pick={one} />).container.querySelector<HTMLElement>("[data-gift-letter]")!;
+    expect(solo.querySelector("svg")).not.toBeNull();
+    expect(solo.classList.contains("gg-nophoto-solo")).toBe(true);
+    cleanup();
+    const two: Pick = { name: "Session", href: "https://example.com/p", store: "louisiana", brand: "Summar T. Photography" };
+    const shop = render(<PickThumb pick={two} />).container.querySelector<HTMLElement>("[data-gift-letter]")!;
+    expect(shop.querySelector("svg")).not.toBeNull();
+    expect(shop.querySelector("[data-gift-letter-ini]")?.getAttribute("data-ini")).toBe("ST");
+    expect(shop.classList.contains("gg-nophoto-solo")).toBe(false);
+    // The name is never drawn at any width; on a phone a two-word shop's icon gives way to its initials.
+    expect(CSS).toContain(".gg-nophoto .gg-letter-full{display:none}");
+    expect(CSS).toContain("@media (max-width:767px){.gg-nophoto:not(.gg-nophoto-solo) svg{display:none}}");
+    expect(CSS).not.toMatch(/\.gg-letter-full\{display:(block|inline|flex)/);
   });
 });
 

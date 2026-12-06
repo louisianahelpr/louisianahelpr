@@ -252,9 +252,11 @@ img.gg-thumb{background:transparent;border:0;mix-blend-mode:multiply}
 .gg-letter-ini::before{content:attr(data-ini)}
 @media (max-width:767px){.gg-letter .gg-letter-full{display:none}.gg-letter .gg-letter-ini{display:block;font-size:22px;letter-spacing:.04em}}
 /* V-009 (first-time audit 12-03): a gift with no photo shows a small gift icon on the photo's white tile (owner 11-20: no
-   beige box behind a photo), never a store's name as big text. */
-.gg-nophoto{color:#9c8461}
-.gg-nophoto svg{width:34%;height:34%;min-width:18px;min-height:18px;max-width:40px;max-height:40px;stroke-width:1.5}
+   beige box behind a photo), never a store's or sponsor's name as big text, at any width. A Louisiana shop or sponsor
+   with a two-word name shows its initials on a phone instead of the icon (V-546, the rule above). */
+.gg-nophoto .gg-letter-full{display:none}
+.gg-nophoto svg{color:#9c8461;width:34%;height:34%;min-width:18px;min-height:18px;max-width:40px;max-height:40px;stroke-width:1.5}
+@media (max-width:767px){.gg-nophoto:not(.gg-nophoto-solo) svg{display:none}}
 .gg-nm{flex:1;min-width:0;overflow-wrap:anywhere}
 /* Owner 2026-11-21 ("Put the price in the top right corner where the heart is ..."): every card (the phone's list row,
    the tablet/desktop grid card, the Top 10 and the finder's results: one PickRow) has the name on the left with the
@@ -704,16 +706,12 @@ article[data-gift-guide]>.gg-menuhint+section>.gg-list{margin-top:0}article[data
 .gg .gg-list:not(.gg-top10) .gg-item{align-items:flex-start;gap:12px;padding:8px 0}
 .gg .gg-list:not(.gg-top10) .gg-thumb{width:72px;height:72px;padding:4px}
 .gg .gg-list:not(.gg-top10)>:where([data-gift-pick]) .gg-nm{grid-template-columns:minmax(0,1fr) 88px;padding-bottom:0}
+.gg .gg-list>:where([data-gift-pick]):has(>.gg-dupe) .gg-nm{grid-template-columns:minmax(0,1fr) 132px}
 .gg .gg-list:not(.gg-top10)>:where([data-gift-pick]) .gg-nm-name{font-size:15px;line-height:1.3;-webkit-line-clamp:2}
 .gg .gg-list:not(.gg-top10)>:where([data-gift-pick]) .gg-badges{grid-column:1}
 .gg .gg-list:not(.gg-top10)>:where([data-gift-pick])>:is(.gg-heart-pick,.gg-cart){top:25px;bottom:auto}
-/* V-010 (first-time audit 12-03): "shop similar" is about 85px wide, not the old word "dupe"'s 44px, so beside the cart
-   it ran into the gift's name. On a phone it now sits on its own line at the row's foot, under the price, cart and
-   heart, at the right; the row keeps a 36px strip for it, so it never covers the name or the photo. The computer keeps
-   it on the photo beside the cart (owner 11-22: "The computer stays the same"). The Top 10 never draws it (owner 11-24),
-   so its rules name no Top 10. */
-.gg .gg-list>:where([data-gift-pick])>.gg-dupe,.gg .gg-list>:where([data-gift-pick])>.gg-dupe-solo{top:auto;bottom:0;right:0}
-.gg .gg-list>li[data-gift-pick]:has(>.gg-dupe){padding-bottom:36px}
+/* "dupe" (beside the cart) on the same line; the Top 10 never draws it (owner 11-24), so its rules name no Top 10. */
+.gg .gg-list>:where([data-gift-pick])>.gg-dupe{top:25px;bottom:auto}
 /* #8: one top on every guide: banner, count row, tip box, theme covers (Kids), sections, 16px apart. */
 .gg>.gg-countrow,.gg>.gg-menuhint,.gg>[data-gift-theme-row],.gg article[data-gift-guide]>.gg-menuhint{margin:16px 0 0}
 .gg .gg-main{padding-top:0}

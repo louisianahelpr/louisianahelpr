@@ -163,7 +163,6 @@ describe("the card's plain 'dupe' word", () => {
       expect(body).not.toMatch(/(^|;)(border(-width|-style)?:(?!0(;|$))|border-radius:(?!0(;|$))|background(-color)?:(?!transparent)|box-shadow:(?!none))/);
     }
     // Phone: one 44px box left of the cart (cart right:44px, heart right:0); computer: beside the cart on the photo.
-    // V-010 (12-03): the later phone block moves it to its own line at the row's foot (guidesPhonePolish1125.test.tsx).
     expect(GIFT_GUIDES_CSS).toContain(".gg-list>:where([data-gift-pick])>.gg-dupe{bottom:0;right:88px}");
     expect(GIFT_GUIDES_CSS).toContain(".gg-list>:where([data-gift-pick])>.gg-dupe-solo{right:44px}");
     expect(GIFT_GUIDES_CSS).toContain(".gg-list .gg-dupe{top:46px;left:auto;right:46px;justify-content:center}");

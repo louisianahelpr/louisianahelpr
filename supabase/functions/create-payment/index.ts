@@ -146,7 +146,10 @@ const ADMIN_PARTY_MESSAGE = "You're part of this job, so another admin has to do
 const ADMIN_PARTY_ROSTER_UNREAD = "Could not check this job's Helpr roster, so nothing was changed. Try again in a minute.";
 /** The refusal to answer with (403 a party, 503 an unreadable roster), or null when the admin is not on the job. */
 async function refuseAdminParty(
-  db: ReturnType<typeof createClient>,
+  // Not ReturnType<typeof createClient>: that resolves createClient's LAST overload, whose schema generics are
+  // never, and deno check refused the real client (SupabaseClient<any, "public", ...>) at every call site.
+  // deno-lint-ignore no-explicit-any
+  db: any,
   job: { id: string; customer_id?: string | null; helper_id?: string | null; is_group_job?: boolean | null },
   userId: string,
 ): Promise<Response | null> {

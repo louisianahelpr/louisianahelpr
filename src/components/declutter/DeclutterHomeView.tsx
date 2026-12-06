@@ -20,11 +20,10 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useFeatureStatus } from "@/hooks/useFeature";
 import { useNeedsYouCounts } from "@/lib/needsYouStore";
-import { ListedWhatNext } from "./ListedWhatNext";
+import { BoughtWhatNext, ListedWhatNext } from "./whatNextOnDemand";
 import { YourPageLink } from "@/components/profile/YourPageLink";
 import { ManagerWaitingForOkGate } from "./ManagerWaitingForOkGate";
 import { ManagerPanelGate } from "./ManagerPanelGate";
-import { BoughtWhatNext } from "./BoughtWhatNext";
 import { fetchMyCart, fetchMySales, fetchOpenFreeRequestCounts, fetchPhotos, fetchDropStates, fetchWatching, photoPublicUrl, withdrawItem } from "@/lib/declutter/api";
 import { declutterMineItems } from "./declutterMineItems";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
@@ -35,7 +34,7 @@ import { SellChooserEntry } from "./SellChooserEntry";
 import { useTradedFor } from "./useMyTrades";
 import type { DeclutterItem } from "@/lib/declutter/api";
 import { firstPhotos } from "./DeclutterItemCard";
-import { PriceNudgeSummary, priceNudgeItems, usePriceNudgeFirst, usePriceNudgeLink } from "./DeclutterPriceNudge";
+import { PriceNudgeSummary, priceNudgeItems, usePriceNudgeLink, useSellingNudge } from "./DeclutterPriceNudge";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { useMyDropsTonight } from "./useMyDropsTonight";
 import { SectionHeading, StrikeCount, useDeclutterTodo } from "./DeclutterTabHeads";
@@ -159,12 +158,8 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
   const [suggestDrop, setSuggestDrop] = useState(false);
   const openNudge = (id: string) => { setSuggestDrop(true); setManagingId(id); };
   usePriceNudgeLink(mine.data, openNudge);
-  // FTU-0867 / FTU-1204: the To do "drops" row (manage=first) opens the first listing the nudge is for, once the
-  // listings and their drop plans are in.
-  usePriceNudgeFirst(mine.data && (mineIds.length === 0 || !myDrops.isPending) ? priceNudgeItems(mine.data, myDrops.data) : undefined, openNudge);
-  // FTU-0867 / FTU-1204: on Selling's whole tab (no status chip) the To do card carries the nudge, so the line hides.
-  const [nudgeParams] = useSearchParams();
-  const todoShowsNudge = !nudgeParams.get("status");
+  // FTU-0867 / FTU-1204: To do's "drops" row opens the first nudged listing; on the whole tab the To do card carries it.
+  const todoShowsNudge = useSellingNudge(mine.data, myDrops, mineIds.length, openNudge);
   // #18: "Take this item off sale?" asks in the app (ConfirmSheet), never window.confirm.
   const [asking, setAsking] = useState<DeclutterItem | null>(null);
   const takeDown = useMutation({

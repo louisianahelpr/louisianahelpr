@@ -842,6 +842,8 @@ export function usePostJobForm() {
     imageFiles,
     imagePreviews,
     handleImageSelect,
+    // FTU-0315: the AI draft's photo becomes the first photo (EntryChoice).
+    addPrefillImages,
     removeImage,
     reorderImages,
     uploadProgressByIndex,

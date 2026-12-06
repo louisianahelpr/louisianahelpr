@@ -30,16 +30,18 @@ const ONLINE_QUERY_KEY = (userId: string) => ["helpr-tasks", "online", userId] a
 type CardProps = { userId: string; where: { lat: number; lng: number } | null };
 
 // Router-optional (as SosShareButton's TalkToHelprRow): harnesses with no router get a plain page load for the toast's link.
+// The page load spells PROFILE_AREA out, so it is provably not /login (src/test/involuntarySignOutConfirmsLoss.test.ts).
+const PROFILE_AREA = "/profile?tab=profile";
 export function GoOnlineCard(props: CardProps) {
-  return useInRouterContext() ? <RoutedCard {...props} /> : <Card {...props} go={(path) => window.location.assign(path)} />;
+  return useInRouterContext() ? <RoutedCard {...props} /> : <Card {...props} openProfile={() => window.location.assign("/profile?tab=profile")} />;
 }
 
 function RoutedCard(props: CardProps) {
   const navigate = useNavigate();
-  return <Card {...props} go={navigate} />;
+  return <Card {...props} openProfile={() => navigate(PROFILE_AREA)} />;
 }
 
-function Card({ userId, where, go }: CardProps & { go: (path: string) => void }) {
+function Card({ userId, where, openProfile }: CardProps & { openProfile: () => void }) {
   const qc = useQueryClient();
   const status = useQuery({ queryKey: ONLINE_QUERY_KEY(userId), queryFn: () => fetchOnlineStatus(userId), meta: { persist: false } });
   const [hours, setHours] = useState<number>(4);
@@ -75,7 +77,7 @@ function Card({ userId, where, go }: CardProps & { go: (path: string) => void })
       (err as { message?: unknown })?.message === "location_required"
         // FTU-1284: the toast opens the profile edit panel (ProfileTabPanels' "profile" tab), where the ZIP is.
         ? toast.error("Turn on location, or add your ZIP code to your profile, to go online.",
-          { action: { label: tl("ddv.online.addZip"), onClick: () => go("/profile?tab=profile") } })
+          { action: { label: tl("ddv.online.addZip"), onClick: openProfile } })
         : toast.error(declutterErrorMessage(err)),
   });
   const pickHours = (h: number) => { setHours(h); if (online) flip.mutate({ on: true, h, r: radius }); };

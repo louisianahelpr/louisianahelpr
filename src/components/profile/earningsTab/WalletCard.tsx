@@ -1,5 +1,6 @@
 import { Wallet, RefreshCw, Clock, Banknote, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { formatCents } from "./earningsTabHelpers";
 import { TIER_PERKS } from "@/lib/subscriptionTiers";
 import {
@@ -236,9 +237,9 @@ export function WalletCard({
           {onFinishSetup && (
             <>
               {" "}
-              <button type="button" className="link-standard tap-44 font-semibold underline underline-offset-2" onClick={onFinishSetup} data-wallet-finish-setup="">
+              <InlineTextButton className="tap-44 font-semibold underline underline-offset-2" onClick={onFinishSetup} data-wallet-finish-setup="">
                 {t("mny.w.finishSetup")} ›
-              </button>
+              </InlineTextButton>
             </>
           )}
         </p>

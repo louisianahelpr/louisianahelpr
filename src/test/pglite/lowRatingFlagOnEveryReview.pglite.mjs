@@ -35,6 +35,13 @@ END $$;
 CREATE SCHEMA IF NOT EXISTS auth;
 CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$
   SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+CREATE FUNCTION auth.role() RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT NULLIF(current_setting('request.jwt.claim.role', true), '') $$;
+-- public.is_server_context() as defined in 20260915101102_null_uid_is_not_server.sql.
+CREATE FUNCTION public.is_server_context() RETURNS boolean LANGUAGE sql STABLE AS $$
+  SELECT auth.uid() IS NULL
+     AND coalesce(auth.role(), '') NOT IN ('anon', 'authenticated')
+     AND coalesce(current_setting('role', true), 'none') NOT IN ('anon', 'authenticated') $$;
 CREATE TABLE public.reviews (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), job_id uuid, reviewer_id uuid, reviewee_id uuid,
   rating int NOT NULL, created_at timestamptz DEFAULT now());
 CREATE TABLE public.user_violations (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, violation_type text,

@@ -172,6 +172,9 @@ function mapJob(over: Partial<MapJob> = {}): MapJob {
 const MIG = "supabase/migrations";
 const NEW_MIGRATION = "20261204004751_job_alerts_take_home_and_map_description.sql";
 const TAKE_HOME_MIGRATION = "20261204070812_saved_search_jobs_match_take_home.sql";
+// Q4-43 (DEC-006/009/458) restated saved_search_new_counts after JOB-016, keeping its Jobs branch as is; the take-home
+// checks below still run on that newest body.
+const COUNTS_MIGRATION = "20261204085617_declutter_saved_search_buyer_price_trades_ways.sql";
 const defs = effectiveDefs(MIG);
 function newest(fn: string): string {
   const d = defs.get(fn);
@@ -302,7 +305,7 @@ describe("Q4-35 Jobs Browse", () => {
     expect(trig).toMatch(new RegExp(`s\\.min_budget IS NULL OR ${TAKE_HOME.source} >= s\\.min_budget`));
     expect(trig).toMatch(new RegExp(`s\\.max_budget IS NULL OR ${TAKE_HOME.source} <= s\\.max_budget`));
     const counts = newest("saved_search_new_counts");
-    expect(defs.get("saved_search_new_counts")!.file).toBe(TAKE_HOME_MIGRATION);
+    expect(defs.get("saved_search_new_counts")!.file).toBe(COUNTS_MIGRATION);
     expect(counts).not.toMatch(/j\.budget\s*[<>]=\s*s\.(min|max)_budget/);
     expect(counts).toMatch(new RegExp(`s\\.min_budget IS NULL OR ${TAKE_HOME.source} >= s\\.min_budget`));
     expect(counts).toMatch(new RegExp(`s\\.max_budget IS NULL OR ${TAKE_HOME.source} <= s\\.max_budget`));

@@ -19,6 +19,8 @@ import {
   __markRationaleShown,
 } from "@/hooks/usePermissionRationale";
 import { useAuthReady } from "@/hooks/useAuthReady";
+// FTU-0115: registers perm.* with t() before this sheet first renders (usePermissionRationale.ts reads them).
+import "@/lib/i18n/enPermission";
 
 export function PermissionRationaleDialog() {
   const { state, subscribe, copy, notNow } = usePermissionRationaleState();

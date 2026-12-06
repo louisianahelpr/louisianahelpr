@@ -34,8 +34,8 @@
  * @mutate src/pages/jobs/appliedJobCard/steps/EnRouteStep.tsx |         canSayLate ? <JobActionChip | false ? <JobActionChip
  * @mutate src/components/job-card/RunningLateSheet.tsx | a message right away saying you're about {minutes} minutes late. | a message right away with your new arrival time.
  * @mutate src/pages/jobs/jobPage/ReportJobControl.tsx | ariaLabel={hired ? t("rep.listingAria") : "Report this job"} | ariaLabel="Report this job"
- * @mutate src/pages/jobs/jobPage/ReportJobControl.tsx |             note={hired ? { | note={false ? {
- * @mutate src/pages/jobs/jobPage/JobPage.tsx | posterFirst={posterFirst} hired={isHired} /> | posterFirst={posterFirst} />
+ * @mutate src/pages/jobs/jobPage/ReportJobControl.tsx | note={hired && cardShowsReportProblem(job) ? { | note={false ? {
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | posterFirst={posterFirst} hired={isHired} job={job} /> | posterFirst={posterFirst} job={job} />
  * @mutate src/pages/posts/PostedJobCard.tsx | consequenceText={t("jp.fixCheckIt")} | consequenceText="Accept the fix, or dispute. If you haven't answered by then, Helpr support steps in."
  * @mutate src/pages/posts/PostedJobsTab.tsx |   return job.status === "cancelled" && postedActivityBucket | return (job.status === "cancelled" \|\| job.status === "disputed") && postedActivityBucket
  * @mutate src/pages/posts/useBulkDismiss.ts |     localStorage.setItem(key, | sessionStorage.setItem(key,
@@ -355,9 +355,9 @@ describe("Q4-22", () => {
     const at = (search: string, el: ReactNode) => <MemoryRouter initialEntries={[`/jobs${search}`]}>{el}</MemoryRouter>;
     const { rerender } = render(at("?tab=posted", <Harness openId={null} />));
     rerender(at("?tab=posted", <Harness openId="j2" />));
-    expect(seen.at(-1)).toBe("?tab=posted&panel=j2");
+    expect(seen[seen.length - 1]).toBe("?tab=posted&panel=j2");
     rerender(at("?tab=posted", <Harness openId={null} />));
-    expect(seen.at(-1)).toBe("?tab=posted");
+    expect(seen[seen.length - 1]).toBe("?tab=posted");
     cleanup();
     // The page that mounts on Back (URL still has ?panel=j1) reopens that job's panel, and the param stays until it opens.
     seen.length = 0;
@@ -368,7 +368,7 @@ describe("Q4-22", () => {
       return <Where />;
     };
     const back = render(at("?tab=posted&panel=j1", <Back jobs={[]} />));
-    expect(seen.at(-1)).toBe("?tab=posted&panel=j1");
+    expect(seen[seen.length - 1]).toBe("?tab=posted&panel=j1");
     back.rerender(at("?tab=posted&panel=j1", <Back jobs={[{ id: "j1" }]} />));
     expect(open).toHaveBeenCalledWith({ id: "j1" });
     expect(code("src/pages/posts/PostedJobsTab.tsx")).toContain("useApplicantsPanelInUrl(selectedJob?.id ?? null);");

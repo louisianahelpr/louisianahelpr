@@ -151,7 +151,8 @@ describe("a budget is split by helpers_needed only on a group job", () => {
     // 18 since 2026-11-01: usePosterPageFlows.tsx crew roster under More options (b54 JOBS-3, gated on is_group_job).
     // 19 since 2026-11-02: searchJobPrice.ts helpers (Q2642: a Search job hit shows the browse card's take-home, gated on is_group_job).
     // 20 since 2026-12-03: jobShareContent.ts shareTakeHomeDollars (JOB-150: the share text prints one Helpr's take-home, gated on is_group_job).
-    expect(all.length).toBe(20);
+    // 21 since 2026-12-03: draftExtras.ts helpersNeeded (JOB-047: a repost/draft restores the crew size, gated on is_group_job; a form value, not a divisor).
+    expect(all.length).toBe(21);
   });
 
   // Every shape the reviewer of 37ba1c1d0 showed the first extractor missed

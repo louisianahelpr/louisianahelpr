@@ -195,7 +195,7 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.w.notEnabledStep": "Falta un paso para que los pagos puedan salir.",
   "mny.w.finishSetup": "Terminar la configuración de pagos",
   "mny.ps.fixBank": "Arregle su banco en Stripe",
-  "mny.ins.sales": "Ventas de Declutter",
+  "mny.ins.sales": "Lo vendido en Declutter",
   "mny.back.success": "Bienvenido de nuevo. Stripe está revisando su banco. El dinero que se le debe sale en cuanto esté listo.",
   "mny.back.refresh": "Stripe necesita un poco más. Toque Completar la verificación de Stripe abajo para terminar.",
   "mny.addMyBank": "Agregar mi banco",

@@ -18,6 +18,7 @@ import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { getLang } from "@/lib/i18n/language";
+import { endSentence } from "@/lib/utils";
 
 /**
  * F278 (audit 11-10): the poster's done job used to show a disabled "Reviewed"
@@ -43,7 +44,7 @@ type YourReview = {
  */
 export function notShownLine(name: string, visibleAt: string | null): string {
   const at = visibleAt ? new Date(visibleAt) : null;
-  if (!at || Number.isNaN(at.getTime())) return wordInLang("jp.review.notShownYet", `Not shown to ${name} yet.`, { name });
+  if (!at || Number.isNaN(at.getTime())) return endSentence(wordInLang("jp.review.notShownYet", `Not shown to ${name} yet.`, { name }));
   // The day in the member's language ("Thu, Dec 10" / "jue, 10 dic"), on Louisiana's clock.
   const day = at.toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/Chicago" });
   const who = name.charAt(0).toUpperCase() + name.slice(1);

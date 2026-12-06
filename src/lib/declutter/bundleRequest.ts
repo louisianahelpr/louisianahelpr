@@ -14,6 +14,7 @@ import { rpcData } from "@/lib/declutter/api";
 import { rpcErrorMessage } from "@/lib/declutter/bundleErrors";
 import { checkoutAmounts } from "@/lib/declutter/money";
 import { getLang, t } from "@/lib/i18n/language";
+import { assertNeverSafe } from "@/lib/assertNever";
 import "@/lib/i18n/enDeclOffers";
 
 type BundleRequestStatus = "open" | "answered" | "declined" | "expired" | "withdrawn";
@@ -174,6 +175,9 @@ export function buyerStatusWords(r: BundleRequest): string {
       return t("dof.bq.noAnswer");
     case "withdrawn":
       return t("dof.bq.withdrawn");
+    default:
+      // A new request status is a build error here; at runtime an unknown one shows no line, as before.
+      return assertNeverSafe(r.status, "", "buyerStatusWords bundle request status");
   }
 }
 

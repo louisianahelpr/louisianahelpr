@@ -18,7 +18,8 @@ vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => false }));
 vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ underAge: false, explain: () => {}, gate: (_k: string, f: () => void) => f, gatedProps: () => ({}) }) }));
 
 import DashboardRouteSkeleton from "@/components/DashboardRouteSkeleton";
-import { readHomeWelcome, saveHomeWelcome } from "@/pages/home/homeDashboard/reservedHeight";
+import { saveHomeWelcome } from "@/pages/home/homeDashboard/reservedHeight";
+import { readHomeWelcome } from "@/pages/home/homeDashboard/homeWelcome";
 import { JobDetailFooter } from "@/components/dashboard/jobDetailDialog/JobDetailFooter";
 import type { EnrichedJob } from "@/components/dashboard/types";
 import { MenuAction } from "@/components/job-card/jobStepMenu";
@@ -95,7 +96,7 @@ describe("Q5-133", () => {
   });
 
   it("FTU-0368: the busy-areas key and the filter note share one top-left column, the note first", () => {
-    const { container } = render(<BusyAreasMapKey />);
+    const { container } = render(<BusyAreasMapKey busy clusters={false} />);
     expect(container.querySelector('[data-testid="browse-map-busy-key"]')!.className).not.toMatch(/\babsolute\b/);
     const map = read("src/components/BrowseMap.tsx");
     const col = map.slice(map.indexOf('data-testid="browse-map-top-left"'));

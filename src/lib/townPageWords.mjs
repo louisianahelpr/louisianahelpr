@@ -5,8 +5,8 @@
  * Guard: src/test/fixQueue1203/q4-05.test.tsx.
  */
 
-/** FTU-0050: posting is free; the fee line is the Fees page's own ("fees.shownFirst"). */
-export const TOWN_FREE_LINE = "Posting is free and you set the price. Any service fee is shown before you pay.";
+/** FTU-0050: posting is free, and the total is shown before paying (members see no fee words: membersSeeNoFeeWords). */
+export const TOWN_FREE_LINE = "Posting is free and you set the price. You see the full total before you pay.";
 
 /** V-157: who holds the money ("Stripe, our payment company", Payment methods) and that a person answers. */
 export const TOWN_TRUST_LINE =

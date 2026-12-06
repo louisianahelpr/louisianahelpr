@@ -3,11 +3,11 @@
  * it BEFORE the new items are listed, so one sale keeps one date (the banner and reminders read max(move_out_on)).
  * The real BunchFlow, with the same mocks as src/components/declutter/declutterBunchReview1030.test.tsx.
  *
- * @mutate src/components/declutter/DeclutterBunchView.tsx |       if (moveDate && saleDate && moveDate !== saleDate) await setMoveOutDate(moveDate); |       void saleDate;
+ * @mutate src/components/declutter/bunchSaleSave.ts |   if (moveDate && saleDate && moveDate !== saleDate) await setMoveOutDate(moveDate); |   void saleDate;
  * @mutate src/components/declutter/DeclutterBunchView.tsx |       track("declutter_bunch_sorted", { photos: batch.length, items: res.items.length, moving }); |       void res;
  * @mutate src/components/declutter/DeclutterBunchView.tsx |       track("declutter_bunch_listed", { listed: | void ({ listed:
  * @mutate src/components/declutter/DeclutterBunchMovingSale.tsx |       {!current && myDate.isSuccess && first && ( |       {false && first && (
- * @mutate src/components/declutter/DeclutterBunchView.tsx |           const n = await setMovingSale(name, saleStart \|\| null); |           const n = 1 as number \| "not_deployed";
+ * @mutate src/components/declutter/bunchSaleSave.ts |     const n = await setMovingSale(name, saleStart \|\| null); |     const n = 1 as number \| "not_deployed";
  */
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";

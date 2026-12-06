@@ -56,6 +56,7 @@ export function moreJobsHeading(category: Database["public"]["Enums"]["job_categ
   return wordInLang("jdn.moreCatJobs", `More ${word} jobs`, { category: es === es.toUpperCase() ? es : es.toLowerCase() });
 }
 import { tipRecentAskLine } from "@/lib/tipRecentAsk";
+import { keepVisibleMoreJobs } from "@/components/completionPrompts/moreJobsExclusions";
 import "@/lib/i18n/enJobPoster";
 
 // NpsPrompt is mounted as the final step in the post-completion sequence —
@@ -120,18 +121,25 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
       if (!jobCategory) return [];
       const { data, error } = await supabase
         .from("open_jobs_browse")
-        .select("id, title, budget, category, urgent_fee, is_group_job, helpers_needed, helper_fee_percent, helper_fee_flat_cents, payment_status, status")
+        .select("id, customer_id, title, budget, category, urgent_fee, is_group_job, helpers_needed, helper_fee_percent, helper_fee_flat_cents, payment_status, status")
         .eq("status", "open")
         .eq("category", jobCategory)
         .neq("id", jobId)
         .neq("customer_id", userId)
         .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
-        .limit(3);
+        .limit(12);
       if (error) {
         report(error, { tags: { source: "CompletionPrompts.nearbyJobs" } });
         return [];
       }
-      return data ?? [];
+      // What Browse hides for this viewer stays hidden here too (applied, blocked, "Not interested"): moreJobsExclusions.
+      try {
+        // The view's columns are all nullable; a row without an id cannot be linked or filtered, so it never shows.
+        return await keepVisibleMoreJobs(userId, (data ?? []).filter((r): r is typeof r & { id: string } => r.id != null), 3);
+      } catch (err) {
+        report(err, { severity: "warning", tags: { source: "CompletionPrompts.nearbyJobs.exclusions" } });
+        return [];
+      }
     },
     staleTime: 60_000,
     enabled: isHelper && step === "share" && !!jobCategory,

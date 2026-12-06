@@ -3,7 +3,7 @@ import type { enPermission } from "./enPermission";
 
 export const esPermission: Record<keyof typeof enPermission, string> = {
   "perm.camera.title": "Cámara",
-  "perm.camera.body": "Helpr usa su cámara para tomar fotos de antes y después de los trabajos. Las fotos son privadas y solo las ve la otra persona del trabajo.",
+  "perm.camera.body": "Tome fotos para sus anuncios, su perfil y sus trabajos. Las fotos de anuncios y del perfil son públicas. Las fotos de un trabajo solo las ve la otra persona del trabajo.",
   "perm.camera.cta": "Permitir la cámara",
   "perm.photos.title": "Fotos",
   "perm.photos.body": "Escoja fotos de su galería para mostrar detalles del trabajo, trabajos terminados o su portafolio. Helpr nunca lee las fotos que usted no escoge.",

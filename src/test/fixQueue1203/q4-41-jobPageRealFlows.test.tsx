@@ -143,7 +143,7 @@ describe("JOB-475: the poster's job page offers Ask for a refund from the card's
 
   it("with a second card action (the job's day passed, the Helpr never arrived): 'Ask for a refund' is in More options", async () => {
     const realDate = JOB.date_needed;
-    JOB.date_needed = "2026-01-10";
+    JOB.date_needed = "2024-01-10";
     try {
       renderPage();
       const more = (await screen.findAllByRole("button", { name: "More options" }, { timeout: 4000 }))[0];
@@ -186,7 +186,7 @@ describe("JOB-209: the No applicants yet card offers Boost under OpenStep's rule
 
   for (const [why, over, paused] of [
     ["already boosted", { boost_expires_at: "2099-01-01T00:00:00Z" }, false],
-    ["its start has passed", { date_needed: "2026-01-10" }, false],
+    ["its start has passed", { date_needed: "2024-01-10" }, false],
     ["purchases paused here (the iPhone app)", {}, true],
   ] as const) {
     it(`${why}: no Boost row`, async () => {

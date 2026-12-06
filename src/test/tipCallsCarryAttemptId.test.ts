@@ -20,8 +20,12 @@ function walk(dir: string): string[] {
   });
 }
 
+// One level of nested braces inside the body (a spread such as `...(confirmAnother ? { confirmAnother: true } : {})`,
+// Q1-14): a flat [^{}]* stopped at the first one and the inventory read 0 (land #5149).
+const IN_BODY = String.raw`(?:[^{}]|\{[^{}]*\})*`;
+const TIP_BODY = new RegExp(String.raw`body:\s*\{${IN_BODY}action:\s*"tip"${IN_BODY}\}`, "g");
 const bodies = walk("src").flatMap((f) =>
-  [...readFileSync(f, "utf8").matchAll(/body:\s*\{[^{}]*action:\s*"tip"[^{}]*\}/g)].map((m) => ({ f, body: m[0] })),
+  [...readFileSync(f, "utf8").matchAll(TIP_BODY)].map((m) => ({ f, body: m[0] })),
 );
 
 describe("every tip request carries its attempt id (ME-007)", () => {

@@ -250,7 +250,9 @@ describe("Q4-03: the Job done prompt after a review (CompletionPrompts)", () => 
     expect(state.rpcs).not.toContain("apply_low_rating_flag");
     const mig = blankSqlComments(readFileSync("supabase/migrations/20261203184309_low_rating_flag_on_every_review.sql", "utf8"));
     expect(mig).toMatch(/CREATE TRIGGER trg_reviews_low_rating_flag\s+AFTER INSERT ON public\.reviews\s+FOR EACH ROW\s+WHEN \(NEW\.rating <= 2\)/);
-    expect(mig).toMatch(/IF auth\.uid\(\) IS NULL OR NEW\.reviewee_id IS NULL THEN\s+RETURN NULL;/);
+    // The skip is the trusted server write only, never a bare NULL uid (scripts/ci/null-uid-trust.sql; anon has one too).
+    expect(mig).toMatch(/IF public\.is_server_context\(\) OR NEW\.reviewee_id IS NULL THEN\s+RETURN NULL;/);
+    expect(mig).not.toMatch(/auth\.uid\(\)\s+IS\s+NULL/i);
     expect(mig).toContain("PERFORM public.apply_low_rating_flag(NEW.reviewee_id);");
   });
 });

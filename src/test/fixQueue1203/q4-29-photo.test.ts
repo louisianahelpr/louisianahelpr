@@ -27,6 +27,6 @@ describe("V-530: the Dream Pairs deal's picture is the deal's boot", () => {
     const src = JSON.parse(readFileSync(resolve(process.cwd(), "scripts/gift-guide-store-photos.json"), "utf8")) as { photos: Record<string, { file: string; product: string; page: string }> };
     expect(src.photos["Dream Pairs"].file).toBe("dream-pairs.webp");
     expect(src.photos["Dream Pairs"].product).toMatch(/Waterproof Kids Snow Boots/);
-    expect(src.photos["Dream Pairs"].page).toMatch(/dreampairs\.com\/products\/waterproof-kids-snow-boots/);
+    expect(src.photos["Dream Pairs"].page).toMatch(/^https:\/\/www\.dreampairs\.com\/products\/waterproof-kids-snow-boots/);
   });
 });

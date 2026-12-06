@@ -83,6 +83,8 @@ const EXPECTED_CALLERS = [
   // A3-8 / A2-18 (20261028210552): the tip line checks the order's buyer against the delivery's own Helpr
   // (helpr_tasks.helpr_id of the order's task), both parties to that delivery, as helpr_task_tip_start does.
   "declutter_delivery_tip_open",
+  // Q4-64 FTU-0714 (20261204073355): v_uid := auth.uid() (the asker, NULL returns first) and the free item's seller.
+  "declutter_free_no_times_seen",
   // The Free change (Q2487, 20261030064021): the caller (declutter_assert_member() / auth.uid()) and the seller or asker.
   "declutter_free_requests_for_item",
   // F389 (20261112060000): the storage helper's 'talk' write rule requires the caller to be the order's buyer or seller

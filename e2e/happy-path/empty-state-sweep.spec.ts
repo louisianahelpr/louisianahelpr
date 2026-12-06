@@ -570,7 +570,7 @@ sweepDescribe("empty-state sweep (every collection returns [])", () => {
 // A global redirect regression is invisible to every OTHER invariant in this
 // file, because the destination is a perfectly good screen: /home has one
 // <h1>, a document title, plenty of <main> text and no axe violations. So the
-// sweep would score 25 admin rows green while rendering /home 25 times.
+// sweep would score every admin row green while rendering /home once per row.
 // Only ROUTE_BOUNCE notices. Since FTU-1140 the gate shows the Not found page in place
 // instead of a redirect, so ADMIN_404 is the check that notices now.
 //

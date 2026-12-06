@@ -13,7 +13,8 @@
  */
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown, Wrench } from "lucide-react";
+import { Wrench } from "lucide-react";
+import { CardDisclosureHeader } from "@/components/ui/CardDisclosureHeader";
 import { fetchMyAway, fetchMyShopSale } from "@/lib/declutter/api";
 import { useSearchParams } from "react-router-dom";
 import { PRICE_NUDGE_FIRST } from "@/lib/declutter/priceNudge";
@@ -190,15 +191,9 @@ export function SellingDash({ todo, userId, listings, settings, promos, searchin
         <section className="space-y-3" aria-label={t("decl.mv.tools")} data-selling-tools="">
           <SectionHeading title={t("decl.mv.tools")} />
           {toolsFolded && (
-            <button type="button" aria-expanded={showTools} onClick={() => setToolsOpen((v) => !v)} data-seller-tools-toggle=""
-              className="flex w-full items-center gap-3 rounded-[20px] border border-border bg-card px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <Wrench className="h-5 w-5 shrink-0" aria-hidden />
-              <span className="min-w-0 flex-1">
-                <span className="block text-ds-14 font-semibold">{t("decl.mv.sellerTools")}</span>
-                <span className="block text-ds-13 text-muted-foreground">{t("decl.mv.sellerToolsSub")}</span>
-              </span>
-              <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${showTools ? "rotate-180" : ""}`} aria-hidden />
-            </button>
+            <div className="rounded-[20px] border border-border bg-card" data-seller-tools-toggle="">
+              <CardDisclosureHeader icon={Wrench} title={t("decl.mv.sellerTools")} summary={t("decl.mv.sellerToolsSub")} open={showTools} onToggle={() => setToolsOpen((v) => !v)} />
+            </div>
           )}
           {hasListings && showTools && (
             <div className={`grid gap-3 ${pricedLive ? "sm:grid-cols-2" : ""}`} data-shop-tools="">

@@ -394,7 +394,7 @@ export const es: Record<MsgKey, string> = {
   "signup.postSubtitle": "Su trabajo quedó guardado en este dispositivo. Regístrese y verifique su correo, y le traeremos de vuelta para publicarlo.",
   "signup.sellSubtitle": "Su anuncio quedó guardado en este dispositivo. Regístrese y verifique su correo, y le traeremos de vuelta para publicarlo.",
   "signup.saveItemSubtitle": "Regístrese y se lo guardamos. Le llevaremos directamente de vuelta a donde estaba.",
-  "zip.unknown": "No reconocemos ese código postal como de Louisiana. Revíselo. De él depende lo que ve cerca de usted.",
+  "zip.unknown": "No reconocemos ese código postal como de Louisiana. Lo que ve cerca de usted depende de la parroquia, así que revíselo; si no, lo publicado cerca no le llegará.",
 
   // Delete account dialog (Settings, Finish your profile, the suspended screen)
   "deleteAccount.whatOpenWork": "Primero se termina el trabajo pendiente. No puede borrar su cuenta mientras un trabajo esté reservado, en curso o en disputa, una venta o un pedido esté en marcha, el pago de un trabajo esté retenido o esperando a pagarse, o todavía le llegue dinero.",

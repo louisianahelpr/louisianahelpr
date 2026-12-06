@@ -7,9 +7,10 @@
  * FTU-1668: those notices say "our team" and "Louisiana Helpr", never "an admin" / "administrator" / "from Admin".
  */
 import { describe, it, expect } from "vitest";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { blankComments } from "../helpers/blankNonCode";
+import { readdirSync } from "../helpers/trackedFiles";
 import {
   ACCOUNT_REOPENED_LINK,
   ACCOUNT_REOPENED_TAIL,
@@ -65,7 +66,7 @@ describe("Q5-156 notices", () => {
     // The expiry sweep (SQL): same title, tail and link as the constants.
     const sweep = newestSweep();
     expect(sweep).toContain(`'${ACCOUNT_REOPENED_TITLE}'`);
-    expect(sweep).toMatch(new RegExp(`'[^']*\\. ${ACCOUNT_REOPENED_TAIL.replace(/[.]/g, "\\.")}'`));
+    expect(sweep).toMatch(new RegExp(`'[^']*\\. ${ACCOUNT_REOPENED_TAIL.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}'`));
     expect(sweep).toContain(`'${ACCOUNT_REOPENED_LINK}'`);
     expect(sweep).not.toMatch(OLD_LIFTED);
 

@@ -72,7 +72,7 @@ describe("FTU-1575: iPhone web visitors are pointed at the App Store app for not
       __resolveRationale(false);
       await p;
       const steps = tourSteps([], true, false);
-      expect(steps.at(-1)?.text).toBe("Aquí arriba llegan sus mensajes y avisos. El dinero y los ajustes están en Perfil (toque su foto)");
+      expect(steps[steps.length - 1]?.text).toBe("Aquí arriba llegan sus mensajes y avisos. El dinero y los ajustes están en Perfil (toque su foto)");
       expect(steps[0].text).toBe("Inicio le muestra lo que necesita de usted y lo nuevo cerca de usted");
       expect(steps.map((s) => s.text).join(" ")).not.toMatch(/\b(Chats live|Post a job|Home shows)\b/);
     } finally {

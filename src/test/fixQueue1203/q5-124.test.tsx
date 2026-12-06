@@ -102,7 +102,7 @@ describe("Q5-124 gift guides + 25 Days", () => {
     expect(GIFT_GUIDE_WORDS.top10Title).toBe("Top 10 gifts for her");
     expect(GIFT_GUIDE_WORDS_ES.top10Title).toBe("Los 10 mejores regalos para ella");
     expect(GIFT_GUIDE_WORDS.priceSection["price-soon"]).toBe("See price at store");
-    expect(GIFT_GUIDE_WORDS_ES.priceSection["price-soon"]).toBe("Ver precio en la tienda");
+    expect(GIFT_GUIDE_WORDS_ES.priceSection?.["price-soon"]).toBe("Ver precio en la tienda");
   });
 
   const ST: SponsorPublicState = { on: true, greetingBrand: null, dayCounts: {}, maxPerDay: null, wall: [], testimonials: [], stats: {}, hasFounderPhoto: false };

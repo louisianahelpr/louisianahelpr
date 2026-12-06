@@ -133,12 +133,14 @@ describe("Q4-23 / Q4-53", () => {
     const a = wrap(<AutoFreeRow itemId="i1" rowClassName="" as="div" listing={old} />);
     const pick = await screen.findByRole("combobox", { name: "If it doesn't sell, make it free after" });
     fireEvent.change(pick, { target: { value: "7" } });
-    expect(await screen.findByText('Make "Dresser" free tonight?')).toBeTruthy();
+    const ask = await screen.findByText('Make "Dresser" free tonight?');
     expect(screen.getByText(/It has been up 16 days, so it becomes free this evening/)).toBeTruthy();
     expect(screen.getByText(/Your \$60 price is gone\./)).toBeTruthy();
     expect(h.autoFreeSet).toEqual([]);
     fireEvent.click(screen.getByRole("button", { name: "Keep my price" }));
-    await waitFor(() => expect(screen.queryByText('Make "Dresser" free tonight?')).toBeNull());
+    // The question that was shown leaves (waiting on THAT node, so the wait cannot pass on a first paint).
+    await waitFor(() => expect(ask.isConnected).toBe(false));
+    expect(screen.queryByText('Make "Dresser" free tonight?')).toBeNull();
     expect(h.autoFreeSet).toEqual([]);
     fireEvent.change(pick, { target: { value: "7" } });
     fireEvent.click(await screen.findByRole("button", { name: "Make it free tonight" }));

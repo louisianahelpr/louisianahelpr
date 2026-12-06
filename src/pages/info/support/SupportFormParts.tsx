@@ -95,3 +95,38 @@ export function SupportSuggestions({ items }: { items: ReadonlyArray<{ q: string
     </div>
   );
 }
+
+/** A signed-in member's read-only "Sending as" card: the edge function reads their name and email from the profile,
+ *  so the form never asks for them (Support.tsx `identified`). App Store 4 (11-11): no name on file reads "Your account". */
+export function SupportSendingAs({ name, email }: { name?: string | null; email?: string | null }) {
+  return (
+    <div
+      className="rounded-2xl px-4 py-3"
+      style={{
+        background: "hsl(var(--bark) / 0.06)",
+        border: "1px solid hsl(var(--bark) / 0.16)",
+      }}
+    >
+      <p
+        className="font-sans text-ds-11 uppercase tracking-[0.14em]"
+        style={{ color: "hsl(var(--olivewood) / 0.8)" }}
+      >
+        {wordInLang("fd.sup.sendingAs", "Sending as")}
+      </p>
+      <p
+        className="font-sans font-semibold text-ds-13 mt-1 truncate"
+        style={{ color: "hsl(var(--ink-deep))" }}
+      >
+        {name?.trim() || wordInLang("fd.sup.yourAccount", "Your account")}
+      </p>
+      {email && (
+        <p
+          className="font-sans text-ds-11 mt-0.5 [overflow-wrap:anywhere]"
+          style={{ color: "hsl(var(--olivewood) / 0.8)" }}
+        >
+          {email}
+        </p>
+      )}
+    </div>
+  );
+}

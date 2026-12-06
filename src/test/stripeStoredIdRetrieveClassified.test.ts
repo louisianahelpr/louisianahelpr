@@ -287,6 +287,10 @@ const EXEMPT: Record<string, string> = {
   "create-payment/index.ts::stripe.checkout.sessions.retrieve(qJob.stripe_session_id)": READ_ONLY_QUOTE,
   "create-payment/index.ts::stripe.paymentIntents.retrieve(qPiId)": READ_ONLY_QUOTE,
   "create-payment/index.ts::stripe.checkout.sessions.retrieve(row.stripe_session_id)": ABSENT,
+  // JOB-049 expire_checkout (Q1-14): the poster's own job's stored session id; no local catch, so a test-mode id
+  // reaches the outer catch (OUTER). The #2 re-read is in the same request, after expire() raised (REREAD).
+  "create-payment/index.ts::stripe.checkout.sessions.retrieve(sessionId)": OUTER,
+  "create-payment/index.ts::stripe.checkout.sessions.retrieve(sessionId)#2": REREAD,
   "create-payment/index.ts::stripe.paymentIntents.retrieve(captureResult.paymentIntentId)": REREAD,
   "create-payment/index.ts::stripe.paymentIntents.retrieve(paymentIntentId)": OUTER,
   "create-payment/index.ts::stripe.paymentIntents.retrieve(paymentIntentId)#2": OUTER,

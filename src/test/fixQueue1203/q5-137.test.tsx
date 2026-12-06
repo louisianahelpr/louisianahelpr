@@ -170,7 +170,7 @@ describe("Q5-134", () => {
   });
 
   it("FTU-0396: the cancel toast says the exact amount the dialog showed", () => {
-    const base = { wasFunded: true, appliedFee: 12.5, keptFeeSentence: "" };
+    const base = { wasFunded: true, appliedFee: 12.5, flatModel: true, keptFeeSentence: "" };
     expect(cancelRefundToast({ ...base, backToYouCents: 4750 })).toBe("Job cancelled. $47.50 comes back to your card within the hour.");
     // Unknown amount: the old line stays.
     expect(cancelRefundToast({ ...base, backToYouCents: null })).toMatch(/most of the rest of your payment/);

@@ -1,6 +1,7 @@
 import { CheckCircle2, MessageSquare } from "lucide-react";
 import { CardSubPanel } from "@/components/ui/CardSubPanel";
-import { STANDARD_PAYOUT_PHRASE, payoutDayLabel } from "../../../../../supabase/functions/_shared/escrowTiming";
+import { APPROVAL_WINDOW_HOURS, STANDARD_PAYOUT_PHRASE, hoursToMs, payoutDayLabel } from "../../../../../supabase/functions/_shared/escrowTiming";
+import { CountdownRows } from "@/components/job-card/CountdownRows";
 import { JobStepCard } from "@/components/job-card/JobStepCard";
 import { JobStepPrimaryButton } from "@/components/job-card/JobActionRow";
 import { wordInLang } from "@/lib/i18n/inLang";
@@ -71,8 +72,23 @@ export function SubmittedStep({
           <li>Or <span className="text-foreground font-medium">request a revision</span></li>
         </ul>
         {/* FTU-1754: the card's top line already names the deadline ("has
-            until ... to check it"), so one sentence here, and no second
-            countdown saying it a third time. */}
+            until ... to check it"), so one sentence here and one live clock,
+            not a second countdown. The open card keeps its clock (owner
+            2026-10-01: every deadline shows, collapsed AND expanded, on both
+            tabs; src/test/statusLineCopyAndDeadlines.test.tsx): the collapsed
+            strip that carries it is not drawn while the card is open. No clock
+            when the poster releases instantly (owner 2026-08-24). */}
+        {job.helper_completed_at && !posterInstantRelease && (
+          <CountdownRows
+            variant="bare"
+            clocks={[{
+              id: "auto_complete",
+              at: new Date(new Date(job.helper_completed_at).getTime() + hoursToMs(APPROVAL_WINDOW_HOURS)),
+              text: "left for them to check it",
+              expiredText: "Their time to check it passed. Helpr support is stepping in.",
+            }]}
+          />
+        )}
         <p className="text-ds-10 text-muted-foreground pt-1">
           {posterInstantRelease
             ? `They approve instantly. Your payout is sent ${STANDARD_PAYOUT_PHRASE}.`

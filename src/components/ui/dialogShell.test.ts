@@ -455,6 +455,7 @@ describe("Popup grammar — footer", () => {
     "src/components/admin/BanDialog.tsx": "warning commits glossy, ban commits red — exactly one renders",
     "src/components/declutter/DeclutterManageListing.tsx": "board 158's confirm step: \"Mark sold\" (view sold) or \"Delete listing\" (view delete) — exactly one renders (view === \"sold\" ? primary : destructive)",
     "src/components/declutter/DeclutterConfirmSheet.tsx": "Area 06 M6 (11-18): a strike-costing or final action commits red, any other commits glossy: exactly one renders (destructive ? SheetDestructiveAction : SheetPrimaryAction)",
+    "src/components/declutter/FreeAskSheet.tsx": "DEC-394 / FTU-0714 (Q4-64): with no pickup time open this week the one commit is \"Save it\", otherwise \"Ask for <time>\" — exactly one renders (noTimes && !change && user ? save : ask)",
     "src/components/rentals/LeasePanel.tsx": "the lease editor's last step: \"Save and next\" until the landlord reads it, then \"Sign and send\" — exactly one renders (reviewing ? send : save)",
   };
 

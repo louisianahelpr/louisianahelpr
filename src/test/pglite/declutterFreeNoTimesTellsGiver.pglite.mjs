@@ -78,6 +78,8 @@ await db.exec(`
   create function public.declutter_notify(p_user uuid, p_type text, p_title text, p_message text, p_link text, p_other uuid default null)
     returns void language sql as $f$ insert into public.notes values (p_user, p_type, p_title, p_message, p_link) $f$;
   create function public.require_feature(k text) returns void language sql as $f$ select $f$;
+  -- Q807's gate (refuse_unconfirmed_email_write) is proven by unconfirmedEmailWritesRefused; a no-op stand-in here.
+  create function public.attach_unconfirmed_email_gate() returns void language sql as $f$ select $f$;
   create function public.are_users_blocked(x uuid, y uuid) returns boolean language sql as $f$
     select exists (select 1 from public.blocks where (a = x and b = y) or (a = y and b = x)) $f$;
   create function public.declutter_active_strike_count(u uuid) returns integer language sql as $f$

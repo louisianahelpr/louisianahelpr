@@ -34,7 +34,7 @@ import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { useArrivalGate } from "@/hooks/useArrivalGate";
 import { PageTitleBar } from "@/components/header/PageTitleBar";
 import { JobProgress } from "@/components/tracker/JobProgress";
-import { PayoutFailedCard } from "@/components/money/PayoutFailedCard";
+import { PayoutFailedCard } from "@/components/money/payoutFailedOnDemand";
 import { FirstJobHome, useFirstJobState } from "./homeDashboard/FirstJobHome";
 import { profileHasTown } from "./homeDashboard/profileHasTown";
 import { PosterFirstJobCard, usePosterFirstJob } from "./homeDashboard/PosterFirstJobCard";

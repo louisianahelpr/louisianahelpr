@@ -86,8 +86,11 @@ const RELATION: Record<AboutYouSide, string> = {
 /** "Kyle M. · hired you": the row's who line as text. */
 export const whoLine = (r: Pick<AboutYouRow, "name" | "relation">) => (r.relation ? `${r.name} · ${r.relation}` : r.name);
 
+/** A job review as the tab gets it: id and reply ride along when the read had them (JOB-375), never required. */
+export type JobReviewAboutYou = Omit<ProfileReview, "id" | "responseText"> & Partial<Pick<ProfileReview, "id" | "responseText">>;
+
 /** Job reviews and Declutter reviews as one list, newest first. */
-export function aboutYouRows(jobs: ProfileReview[], declutter: DeclutterReviewAboutYou[]): AboutYouRow[] {
+export function aboutYouRows(jobs: JobReviewAboutYou[], declutter: DeclutterReviewAboutYou[]): AboutYouRow[] {
   const rows: AboutYouRow[] = [
     ...jobs.map((r) => ({
       key: `job-${r.created_at}-${r.reviewerName}`,
@@ -215,11 +218,11 @@ function JobReviewReply({ reviewId, initial }: { reviewId: string; initial: stri
             className="w-full text-ds-13 font-sans resize-none"
           />
           <div className="flex gap-2">
-            <Button type="button" size="sm" onClick={save} disabled={saving || draft.trim().length === 0}>
-              {saving ? wordInLang("jdn.saving", "Saving…") : wordInLang("jdn.save", "Save")}
-            </Button>
             <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(false)}>
               {wordInLang("jdn.cancel", "Cancel")}
+            </Button>
+            <Button type="button" size="sm" onClick={save} disabled={saving || draft.trim().length === 0}>
+              {saving ? wordInLang("jdn.saving", "Saving…") : wordInLang("jdn.save", "Save")}
             </Button>
           </div>
         </div>

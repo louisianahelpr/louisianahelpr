@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { Check, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { UserAvatar } from "@/components/UserAvatar";
 import { hasIdBadge } from "@/lib/awardGate";
 import type { Profile } from "./types";
@@ -89,9 +90,9 @@ export function YouCard({
         </Heading>
         {facts && <p className="max-w-full text-ds-13 text-muted-foreground truncate mt-0.5" title={facts}>{facts}</p>}
         {needsBasics && (
-          <button type="button" data-testid="you-card-add-basics" onClick={openEdit} className="max-w-full text-left text-ds-13 font-medium underline underline-offset-2 mt-0.5" style={{ color: "hsl(var(--bark))" }}>
+          <InlineTextButton data-testid="you-card-add-basics" onClick={openEdit} className="max-w-full text-left text-ds-13 font-medium underline underline-offset-2 mt-0.5" style={{ color: "hsl(var(--bark))" }}>
             {t("yp.you.addBasics")}
-          </button>
+          </InlineTextButton>
         )}
         <Button type="button" variant="ghost" size="sm" onClick={open} disabled={!userId} className="-my-2 px-0 text-ds-13 tracking-normal disabled:opacity-100" style={{ color: "hsl(var(--bark))" }}>
           {t("yp.you.publicProfile")}

@@ -7,7 +7,7 @@
  * @mutate src/components/profile/earningsTab/WalletCard.tsx |           {onFinishSetup && ( |           {false && (
  * @mutate src/components/money/PayoutFailedCard.tsx |         to="/profile?tab=earnings&focus=bank" |         to="/profile?tab=earnings"
  * @mutate src/components/profile/MonthlyGoalCard.tsx |   if (thisMonthDollars !== undefined) monthlyMap[thisMonthKey] = thisMonthDollars; |
- * @mutate src/components/profile/EarningsForecastCard.tsx |   const earnedSoFar = earnedSoFarDollars ?? data.earnedSettled | const earnedSoFar = data.earnedSettled
+ * @mutate src/components/profile/EarningsForecastCard.tsx |   const earnedSoFar = earnedSoFarDollars ?? jobsEarned; |   const earnedSoFar = jobsEarned;
  * @mutate src/components/profile/EarningsForecastCard.tsx |     : earnedSoFarDollars + Math.max(0, jobsProjected - jobsEarned); |     : jobsProjected;
  * @mutate src/components/profile/EarningsBreakdownCharts.tsx |     if (salesTotal > 0) totals.set(SALES_BUCKET, (totals.get(SALES_BUCKET) ?? 0) + salesTotal); |
  */
@@ -166,7 +166,7 @@ describe("Q4-26", () => {
     try {
       render(<EarningsBreakdownCharts earningsJobs={[]} feeFallbackPercent={10} firstPayoutFee={0} ledger={[]} salePayouts={[paid]} />);
       const list = screen.getByRole("list", { name: "Take-home by job category" });
-      expect(list.textContent).toContain("Ventas de Declutter");
+      expect(list.textContent).toContain("Lo vendido en Declutter");
       expect(list.textContent).not.toContain("Declutter sales");
     } finally {
       __resetLangForTests();

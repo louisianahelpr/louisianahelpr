@@ -9,7 +9,7 @@
  * The map column's height is mapFillHeight(scroller): the visible height minus that padding, read from the live
  * styles, so a change to SectionScreen's padding cannot bring the scroll back.
  */
-// @mutate src/components/declutter/DeclutterBrowseView.tsx | setHeight(mapFillHeight(scroller)) | setHeight(Math.max(320, scroller.clientHeight - 24))
+// @mutate src/components/declutter/useMapFillHeight.ts | setHeight(mapFillHeight(scroller)) | setHeight(Math.max(320, scroller.clientHeight - 24))
 // @mutate src/lib/declutter/mapFillHeight.ts | px(inner, "paddingTop") + px(inner, "paddingBottom") | px(inner, "paddingTop")
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
@@ -53,9 +53,13 @@ describe("Declutter Browse map column height (DA-8)", () => {
   });
 
   it("is what Browse sizes its map column with", () => {
-    const src = blankComments(readFileSync("src/components/declutter/DeclutterBrowseView.tsx", "utf8"));
-    const uses = src.match(/setHeight\(mapFillHeight\(scroller\)\)/g) ?? [];
+    // Browse's column height hook moved to useMapFillHeight.ts for the component size ratchet (land #5149).
+    const browse = blankComments(readFileSync("src/components/declutter/DeclutterBrowseView.tsx", "utf8"));
+    const hook = blankComments(readFileSync("src/components/declutter/useMapFillHeight.ts", "utf8"));
+    expect(browse).toContain('import { useFillHeight } from "./useMapFillHeight";');
+    expect(browse).toMatch(/= useFillHeight\(\)/);
+    const uses = hook.match(/setHeight\(mapFillHeight\(scroller\)\)/g) ?? [];
     expect(uses.length).toBeGreaterThan(0);
-    expect(src).not.toMatch(/clientHeight\s*-\s*\d+/);
+    for (const src of [browse, hook]) expect(src).not.toMatch(/clientHeight\s*-\s*\d+/);
   });
 });

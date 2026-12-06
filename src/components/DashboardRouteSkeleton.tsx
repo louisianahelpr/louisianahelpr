@@ -7,7 +7,7 @@ import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { useEffect, useState } from "react";
 import { isDesktopRailRoute } from "@/lib/desktopNavRoutes";
 import { useLanguage } from "@/lib/i18n/language";
-import { readHomeWelcome } from "@/pages/home/homeDashboard/reservedHeight";
+import { readHomeWelcome } from "@/pages/home/homeDashboard/homeWelcome";
 
 /**
  * Design audit area 02 #1 (11-18): with Home's reads failing (forced errors on every table, live main c3efd4d67f) a

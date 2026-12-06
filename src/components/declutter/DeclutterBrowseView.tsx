@@ -11,7 +11,7 @@
  * Nearest first, a distance filter in the sheet, area + miles only (spec rows 5, 27). Any distance by default (owner,
  * 2026-10-19); a saved search (Q2275) opens Browse with its filters in the URL.
  */
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Search, Sofa } from "lucide-react";
@@ -52,7 +52,7 @@ import { SectionSearchBar } from "@/components/sections/SectionSearchBar";
 import { HideSectionCreateFab } from "@/components/sections/createFabHidden";
 import type { SectionMineMenu } from "@/components/sections/sectionMine";
 import { useDeclutterOrigin } from "./useDeclutterOrigin";
-import { mapFillHeight } from "@/lib/declutter/mapFillHeight";
+import { useFillHeight } from "./useMapFillHeight";
 import { DECLUTTER_GRID, DECLUTTER_GRID_FULL, DeclutterBrowseBones, declutterAboveFoldCount, declutterFirstRowCount } from "./DeclutterSkeletons";
 import { releaseDeclutterShellForCards } from "./declutterShell";
 import { fetchBundleSellers } from "@/lib/declutter/bundle";
@@ -104,27 +104,6 @@ async function readSaves(ids: string[], mine: Set<string>) {
 /** The next DISTANCE_CHOICES step above `miles`; null = "Any distance". */
 function widerMiles(miles: number): number | null {
   return DISTANCE_CHOICES.find((m): m is number => m !== null && m > miles) ?? null;
-}
-
-/**
- * The desktop map column's height: the scroll column's visible height, so the sticky map fills the screen beside
- * the list while the list scrolls under the steady header (the Jobs map column fills its panel the same way), less
- * the padding around the list (mapFillHeight), so a short list beside the map does not scroll (DA-8).
- */
-function useFillHeight() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [height, setHeight] = useState<number | null>(null);
-  useLayoutEffect(() => {
-    const scroller = ref.current?.closest<HTMLElement>("[data-app-page-scroll]");
-    if (!scroller) return;
-    const measure = () => setHeight(mapFillHeight(scroller));
-    measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(measure);
-    ro.observe(scroller);
-    return () => ro.disconnect();
-  }, []);
-  return { ref, height };
 }
 
 /**

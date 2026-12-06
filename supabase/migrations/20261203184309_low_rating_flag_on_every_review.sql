@@ -9,9 +9,11 @@
 --
 -- The fix. An AFTER INSERT trigger on reviews runs the same function for every review of 2 stars or less, whatever
 -- screen wrote it. It runs in the reviewer's own session, so apply_low_rating_flag's checks hold as written: auth.uid()
--- is the reviewer, and the row just inserted is their standing to report. A write with no member session (service
--- role, an admin script, a test harness) has no auth.uid() and is skipped, because apply_low_rating_flag raises
--- not_authenticated there and a review must never fail to save over its alert. A failure inside the flag is raised as
+-- is the reviewer, and the row just inserted is their standing to report. A trusted server write (service role, an
+-- admin script, a test harness: public.is_server_context(), 20260915101102) is skipped, because apply_low_rating_flag
+-- raises not_authenticated there and a review must never fail to save over its alert. The skip tests the server
+-- context, never a bare NULL auth.uid() (anon has a NULL uid too); any other uid-less writer falls through and
+-- apply_low_rating_flag refuses it, which the block below turns into a WARNING. A failure inside the flag is raised as
 -- a WARNING (Postgres log) and never rolls the review back. apply_low_rating_flag itself is unchanged; the client call
 -- in CompletionPrompts is removed in the same change (older app builds still calling it are deduped by the function's
 -- own 30-day rule).
@@ -25,7 +27,7 @@ SECURITY DEFINER
 SET search_path TO 'public'
 AS $fn$
 BEGIN
-  IF auth.uid() IS NULL OR NEW.reviewee_id IS NULL THEN
+  IF public.is_server_context() OR NEW.reviewee_id IS NULL THEN
     RETURN NULL;
   END IF;
   BEGIN

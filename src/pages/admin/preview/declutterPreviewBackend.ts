@@ -94,6 +94,9 @@ function tableRows(table: string, s: DeclutterPreviewSample): unknown[] | undefi
     case "gift_cards": return [];
     // Owner 11-08 trades card: no sample seller has saved listing defaults (or answered the card), so the app's defaults.
     case "declutter_seller_defaults": return [];
+    // FTU-1175 (12-03): an ended cart line reads the buyer's missed-checkout strikes; no sample buyer has one, so a
+    // line that ran out never says it counted as a strike.
+    case "declutter_strikes": return [];
     // Declutter top 5 #4: no sample seller has a shop sale set.
     case "declutter_shop_sales": return [];
     // Declutter top 5 #5: no sample seller is away.

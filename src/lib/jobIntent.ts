@@ -3,7 +3,6 @@ import { safeInternalRedirect } from "@/lib/authRedirects";
 import { enCore } from "@/lib/i18n/enCore";
 import { t } from "@/lib/i18n/language";
 import { SAVE_ITEM_REASON } from "@/lib/declutter/guestSave";
-import { CONFIRM_LINK_RESUME_PATHS, type ConfirmLinkResume } from "../../supabase/functions/_shared/confirmLink";
 
 /**
  * "The job I tapped before you asked me to sign up."
@@ -122,18 +121,16 @@ export function rememberSignupRedirect(raw: string | null | undefined): void {
   safeStorage.setItem(REDIRECT_KEY, safe);
 }
 
-/** Read, clear, and RE-validate the pending redirect. Destructive on purpose. */
 /**
- * FTU-0141: whether this browser's pending `?redirect=` is a guest's kept job post ("post") or Declutter listing
- * ("sell"), NOT cleared, so Signup and the resend put it in the confirm link and /signup-pending can say where it is.
+ * The pending redirect, RE-validated and NOT cleared (FTU-0141: src/lib/signupResume.ts reads it). The resume
+ * check lives there, not here: this module is on every page's boot (app-shared), and importing confirmLink here put
+ * that whole module on boot too (Q178 critical-path budget, land #5149).
  */
-export function peekSignupResume(): ConfirmLinkResume | null {
-  const safe = safeInternalRedirect(safeStorage.getItem(REDIRECT_KEY));
-  if (safe === CONFIRM_LINK_RESUME_PATHS.post) return "post";
-  if (safe === CONFIRM_LINK_RESUME_PATHS.sell) return "sell";
-  return null;
+export function peekSignupRedirect(): string | null {
+  return safeInternalRedirect(safeStorage.getItem(REDIRECT_KEY));
 }
 
+/** Read, clear, and RE-validate the pending redirect. Destructive on purpose. */
 export function takeSignupRedirect(): string | null {
   const raw = safeStorage.getItem(REDIRECT_KEY);
   if (raw !== null) safeStorage.removeItem(REDIRECT_KEY);

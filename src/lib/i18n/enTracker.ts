@@ -17,7 +17,7 @@ export const enTracker = {
   // JOB-256 (12-03): what the en-route location watch actually got, told to the Helpr while on the way.
   "trk.share.background": "Sharing your location with {name} until you tap I've arrived.",
   "trk.share.foreground": "Sharing your location with {name} while this screen is open. Keep it open until you tap I've arrived.",
-  "trk.share.denied": "Location is off, so {name} can't see you on the map. Turn on Location for Helpr in your phone's settings, then tap Try again.",
+  "trk.share.denied": "Location is off, so {name} can't see you on the map. Turn on Location for Helpr in your phone's Settings, then tap Try again.",
   "trk.share.unavailable": "We can't get your location, so {name} can't see you on the map.",
   "trk.share.retry": "Try again",
   "trk.share.posterFallback": "the person who posted it",

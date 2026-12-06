@@ -3,7 +3,7 @@
  * The item page renders for real; its reads and the heavy child panels are stubbed, so each test checks what one state
  * draws. V-214's guest and member seller cards render for real with their reads stubbed.
  *
- * @mutate src/components/declutter/DeclutterItemView.tsx | offers={!!user && it.accepts_offers !== false && it.status === "live"} listingDown | offers={!!user && it.accepts_offers !== false} listingDown
+ * @mutate src/components/declutter/DeclutterItemView.tsx | offers={!!user && it.accepts_offers !== false && it.status === "live"} guest={!user} listingDown | offers={!!user && it.accepts_offers !== false} guest={!user} listingDown
  * @mutate src/components/declutter/DeclutterItemView.tsx |       {forSale && !(isSeller && it.status === "live") && ( |       {!(isSeller && it.status === "live") && (
  * @mutate src/components/declutter/DeclutterItemView.tsx |             {photos.isError ? ( |             {false ? (
  * @mutate src/components/declutter/DeclutterItemView.tsx |     : it.status === "draft" ? { to: `/declutter/sell?item=${it.id}`, label: "ip.finishListing" } |     : it.status === "draft" ? null
@@ -365,7 +365,8 @@ describe("fix queue 1203 Q4-17: Declutter item page", () => {
     expect(screen.queryByRole("link", { name: "Log in to ask" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Report this listing" })).toBeNull();
     expect(st.questionProps).toMatchObject({ canAsk: true });
-    expect(st.questionProps?.guest).toBe(false);
+    // open() re-renders and the mock sets questionProps again; the cast undoes TS narrowing it to the null set above.
+    expect((st.questionProps as Record<string, unknown> | null)?.guest).toBe(false);
     expect(st.pickupProps).toMatchObject({ guest: false, readTimes: true });
     expect(esGuest["g.askBody"]).toBe("Inicie sesión para hacerle una pregunta al vendedor.");
     expect(esGuest["g.reportLogin"]).toBe("Reportar este anuncio");

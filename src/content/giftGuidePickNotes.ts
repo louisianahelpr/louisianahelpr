@@ -9,7 +9,7 @@ import type { GiftGuidesWords } from "./giftGuides";
 
 export type PickNote = { needs: keyof GiftGuidesWords["needsWhat"] } | { plays: keyof GiftGuidesWords["playsLine"]; guide: string };
 
-export const PICK_NOTES: Readonly<Record<string, PickNote>> = {
+const PICK_NOTES: Readonly<Record<string, PickNote>> = {
   "tonies Numberblocks Pocket Tonies": { needs: "toniebox" },
   "Yoto Sing with Numberblocks Audio Card": { needs: "yoto" },
   "Toniebox 2 Starter Set, My First Farm": { plays: "numberblocks-tonies", guide: "numberblocks" },

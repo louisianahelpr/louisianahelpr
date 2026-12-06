@@ -73,3 +73,20 @@ export function usePriceNudgeFirst(due: DeclutterItem[] | undefined, open: (item
     // `open` is a stable setter pair from the caller; the link and the list are the triggers.
   }, [first, due, firstId]);
 }
+
+/**
+ * FTU-0867 / FTU-1204, Selling's two nudge rules (moved out of DeclutterHomeView.tsx for the component size ratchet,
+ * land #5149): the To do "drops" row (manage=first) opens the first listing the nudge is for, once the listings and
+ * their drop plans are in; and on Selling's whole tab (no status chip) the To do card carries the nudge, so the
+ * summary line hides (true then).
+ */
+export function useSellingNudge(
+  items: DeclutterItem[] | undefined,
+  drops: { data?: Map<string, DropState>; isPending: boolean },
+  liveCount: number,
+  open: (itemId: string) => void,
+): boolean {
+  usePriceNudgeFirst(items && (liveCount === 0 || !drops.isPending) ? priceNudgeItems(items, drops.data) : undefined, open);
+  const [params] = useSearchParams();
+  return !params.get("status");
+}

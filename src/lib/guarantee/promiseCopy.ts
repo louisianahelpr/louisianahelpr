@@ -14,7 +14,7 @@
  * src/test/bookMeOnHelpr.test.ts ("the Helpr Guarantee promise matches the
  * terms") holds the two in step.
  */
-import { GUARANTEE_RULES } from "./rules";
+import { GUARANTEE_ROW_ANCHOR, GUARANTEE_RULES } from "./rules";
 
 export const GUARANTEE_PROMISE_TITLE = "Covered by the Helpr Guarantee";
 
@@ -25,8 +25,8 @@ export const GUARANTEE_PROMISE_BODY =
 /** Payment is held, not paid out, until the person who posted approves the work (owner 2026-10-23). */
 export const PAYMENT_HELD_LINE = "Your payment is held safely until you confirm the work is done.";
 
-/** The Helpr Guarantee row's anchor on the Terms tab (TermsSection.tsx); the row and its section open when it is named. */
-export const GUARANTEE_ROW_ANCHOR = "helpr-guarantee";
+/** The Helpr Guarantee row's anchor on the Terms tab (kept in rules.ts so the Terms page imports it with GUARANTEE_RULES). */
+export { GUARANTEE_ROW_ANCHOR };
 
 /** "How it works" lands on the Helpr Guarantee row itself, opened, not the top of the Terms (FTU-0312). */
 export const GUARANTEE_TERMS_HREF = `/legal?tab=terms#${GUARANTEE_ROW_ANCHOR}`;

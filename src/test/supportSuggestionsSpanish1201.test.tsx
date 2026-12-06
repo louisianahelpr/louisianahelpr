@@ -3,7 +3,7 @@
  * Support matched the subject against the English Help sections only. A Spanish reader now gets the Spanish questions,
  * and each link still opens the Help center's English-slug anchor.
  *
- * @mutate src/pages/info/Support.tsx | suggestHelp(draft.subject, esSections ?? FAQ_SECTIONS, 3) | suggestHelp(draft.subject, FAQ_SECTIONS, 3)
+ * @mutate src/pages/info/support/useSpanishHelpSections.ts | suggestHelp(subject, esSections ?? (shippingOn | suggestHelp(subject, (shippingOn
  */
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";

@@ -44,7 +44,7 @@ import {
 } from "./declutterUi";
 import { isFreeItem } from "./freeItem";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { DeclutterItem } from "@/lib/declutter/api";
+import type { DeclutterItem, DeclutterPhoto } from "@/lib/declutter/api";
 import { OfferPanel } from "./DeclutterOfferPanel";
 import PriceHint from "./DeclutterPriceHint";
 import { DeclutterGallery } from "./DeclutterGallery";
@@ -129,9 +129,10 @@ export default function ItemView({ itemId }: { itemId: string }) {
   const validId = isItemId(itemId);
   const qc = useQueryClient();
   // DEC-061: from a Browse card the page paints at once from the row Browse already holds; the fresh read replaces it.
-  const item = useQuery({ queryKey: ["declutter", "item", itemId], queryFn: (ctx) => fetchItem(itemId, bootRead(ctx)), enabled: validId,
+  // The answer types are named: inferred from placeholderData, the seed function itself became the data type.
+  const item = useQuery<DeclutterItem | null>({ queryKey: ["declutter", "item", itemId], queryFn: (ctx) => fetchItem(itemId, bootRead(ctx)), enabled: validId,
     placeholderData: () => seedItemFromBrowse(qc, itemId) });
-  const photos = useQuery({ queryKey: ["declutter", "item-photos", itemId], queryFn: (ctx) => fetchPhotos([itemId], bootRead(ctx)), enabled: validId,
+  const photos = useQuery<DeclutterPhoto[]>({ queryKey: ["declutter", "item-photos", itemId], queryFn: (ctx) => fetchPhotos([itemId], bootRead(ctx)), enabled: validId,
     placeholderData: () => seedPhotosFromBrowse(qc, itemId) });
   const watching = useQuery({
     queryKey: ["declutter", "watching", user?.id],

@@ -88,7 +88,7 @@ describe("Q5-122 mixed small items", () => {
     saved.search = "";
     saved.setCategoryFilter.mockClear();
     saved.setSearch.mockClear();
-    render(<MemoryRouter><SavedHelpersTab /></MemoryRouter>);
+    render(<MemoryRouter><SavedHelpersTab onBack={() => {}} /></MemoryRouter>);
     expect(screen.getByText(/^No saved Helprs for /)).toBeTruthy();
     expect(screen.queryByText("Nothing matches that search.")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Show all Helprs" }));
@@ -105,7 +105,7 @@ describe("Q5-122 mixed small items", () => {
     setLang("es");
     await ensureLangLoaded();
     try {
-      render(<MemoryRouter><SavedHelpersTab /></MemoryRouter>);
+      render(<MemoryRouter><SavedHelpersTab onBack={() => {}} /></MemoryRouter>);
       expect(screen.getByText(/^No tiene Helprs guardados para /)).toBeTruthy();
       expect(screen.getByText("Pruebe otra habilidad, o vea a todos los que guardó.")).toBeTruthy();
       expect(screen.getByRole("button", { name: "Ver todos los Helprs" })).toBeTruthy();

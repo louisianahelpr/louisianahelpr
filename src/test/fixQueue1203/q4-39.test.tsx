@@ -74,8 +74,8 @@ describe("Q4-39: gift guides", () => {
     expect(G.giveaways.body).toContain("How to enter is on our Facebook post.");
     expect(G.giveaways.cta).toBe("How to enter on Facebook");
     expect(G.giveaways.notFacebook).toBe(C.entrant.notFacebook);
-    expect(giftGuidesEs.giveaways.body).toMatch(/^Gratis para participar/);
-    expect(giftGuidesEs.giveaways.notFacebook).toMatch(/Facebook/);
+    expect(giftGuidesEs.giveaways!.body).toMatch(/^Gratis para participar/);
+    expect(giftGuidesEs.giveaways!.notFacebook).toMatch(/Facebook/);
     for (const s of [G.giveaways.body, G.giveaways.cta, G.giveaways.notFacebook]) expect(s).not.toMatch(/—|!/);
     expect(giveawayDayLine("2026-12-26")).toBeNull();
     // Q4-39 review: with the clock the card's day turns over at 7 PM like /25days, and it's gone after the Dec 25 close.

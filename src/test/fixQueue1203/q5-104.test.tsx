@@ -113,7 +113,7 @@ describe("Q5-104", () => {
   });
 
   it("SHO-378 an ordinary options save says Options saved.", async () => {
-    render(<QueryClientProvider client={qc()}><ShopItemOptionsEditor shopId="s1" itemId="i1" basePriceCents={1500} onSaved={() => {}} /></QueryClientProvider>);
+    render(<QueryClientProvider client={qc()}><ShopItemOptionsEditor shopId="s1" itemId="i1" basePriceCents={1500} /></QueryClientProvider>);
     const price = await screen.findByLabelText("Price ($)", { selector: "#combo-price-Small" });
     fireEvent.change(price, { target: { value: "13" } });
     fireEvent.click(screen.getByRole("button", { name: "Save options" }));

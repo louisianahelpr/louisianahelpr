@@ -51,7 +51,7 @@ const review = (feedback: string, side: "helpr" | "poster", rating = 5) => ({
 const JOB = {
   id: "j1", title: "Clean the kitchen", category: "cleaning", town: "Lafayette", budget: 120, date_needed: jobLocalDateISO(14),
   pricing_mode: "fixed", urgent_fee: null, is_group_job: false, helpers_needed: null, customer_id: null,
-  helper_fee_flat_cents: null, helper_fee_percent: null,
+  helper_fee_flat_cents: null as number | null, helper_fee_percent: null,
 };
 const base = {
   handle: "lexi-l", name: "Lexi L.", photo_url: null, member_since: "2025-03-01T12:00:00Z", town: "Delcambre",

@@ -393,7 +393,7 @@ export const FORMS: FormSpec[] = [
   { name: "legal-search", url: "/legal", as: null, prepare: openSearch, covers: ["src/pages/info/Legal.tsx"] },
   // F034 (owner UI audit, 11-09): the Help center's permanent "Search help" field.
   { name: "help-search", url: "/help", as: null, covers: ["src/pages/info/HelpCenter.tsx"] },
-  // FTU-1617 (fix queue 12-03 Q4-05): the 404 page carries the landing's search box; any unknown path draws it.
+  // FTU-1617 (fix queue 2026-12-03 Q4-05): the 404 page carries the landing's search box; any unknown path draws it.
   { name: "not-found-search", url: "/no-such-page-messy-input", as: null, covers: ["src/pages/info/NotFound.tsx"] },
   {
     // SIGNED IN, not signed out. /reset-password renders its two password

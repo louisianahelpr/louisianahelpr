@@ -285,4 +285,5 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.held.hold": "Como un artículo no fue aprobado hace poco, nuestro equipo revisa sus artículos nuevos hasta el {date}.",
   "shb.held.other": "Nuestro equipo lo revisará pronto y lo publicará o le dirá por qué no.",
   "shb.held.toast": "Enviado para una revisión rápida. {why}",
+  "shb.options.rentalHint": "Como Tamaño o Color. Cada combinación tiene su propio precio, y los clientes eligen una al reservar.",
 };

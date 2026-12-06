@@ -14,6 +14,8 @@ import { Label } from "@/components/ui/label";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { SHOP_ITEM_MAX_PRICE_CENTS, shopsErrorMessage } from "@/lib/shops/errors";
 import { priceBoxText } from "@/lib/shops/items";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
 import {
   combinations,
   fetchItemOptions,
@@ -123,6 +125,7 @@ function OptionsForm({ itemId, basePriceCents, initial, onSaved, onDirtyChange, 
   onSaved: () => Promise<ShopItemOptions | undefined>;
   onDirtyChange?: (dirty: boolean) => void; noStock: boolean;
 }) {
+  const { t: tr } = useLanguage();
   const start = useMemo(() => draftsFrom(initial), [initial]);
   const [lists, setLists] = useState<ListDraft[]>(start.lists);
   const [rows, setRows] = useState<Record<string, RowDraft>>(start.rows);
@@ -193,7 +196,7 @@ function OptionsForm({ itemId, basePriceCents, initial, onSaved, onDirtyChange, 
         <h4 id="item-options-title" className="text-ds-13 font-semibold">Options (optional)</h4>
         <p className="text-ds-11 text-muted-foreground">
           {noStock
-            ? "Like Size or Color. Each combination gets its own price, and buyers pick one when they book."
+            ? tr("shb.options.rentalHint")
             : "Like Size or Scent. Each combination gets its own price and stock, and buyers pick one when they order."}
         </p>
       </div>

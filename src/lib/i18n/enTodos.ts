@@ -27,8 +27,6 @@ export const enTodos = {
   "todo.left": "{task} · {time} left",
   "todo.by": "{task} · by {day}",
   // Owner 11-12 seller ID at first payout: needsYouTodos.ts's Home to-do reads these (lander joined them in train 1112-d).
-  // FTU-1753: Coming up's row while the 30-minute floor still holds Mark it done.
-  "todo.markDoneFrom": "Mark it done from {time} · {what}",
 } as const;
 
 addEnglish(enTodos);

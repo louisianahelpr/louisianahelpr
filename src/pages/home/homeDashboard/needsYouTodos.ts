@@ -11,9 +11,6 @@ import { jobStartTarget } from "@/components/job-card/CountdownRows";
 import { jobProgress } from "@/components/tracker/jobProgressState";
 import { jobNextStep } from "@/components/tracker/jobNextStep";
 import { continueDayNextStep, continueDayWords, type ContinueDay } from "@/lib/continueDayWords";
-import { doneFloorStart } from "@/lib/doneFloor";
-import { cardPaymentProblem } from "@/lib/jobPaymentCardState";
-import { comingUpDay, type ComingUpItem } from "./comingUp";
 import "@/lib/i18n/enTodos";
 import { t as tr, getLang } from "@/lib/i18n/language";
 
@@ -75,29 +72,6 @@ function helprSide(job: Job, lineId: string): string {
   return (job as { helper_arrived_at?: string | null }).helper_arrived_at ? tr("todo.working") : tr("todo.hired");
 }
 const HOUR = 3_600_000;
-/** The server's 30-minute done floor (useDoneFloor.ts, rpc_helper_mark_done). */
-const DONE_FLOOR_MS = 30 * 60_000;
-
-/** FTU-1753: the Helpr steps whose button is Mark it done (helperStatusLine without card progress, as Home reads it). */
-const DONE_STEP_LINES = new Set(["working", "overdue_unfinished"]);
-
-/**
- * FTU-1753: when Mark it done unlocks (ms) on the Helpr's working job whose ONLY to-do is that step, while the
- * 30-minute floor still holds it; null otherwise. The card greys the button ("Available in 28 min"), so Needs you
- * does not list a step the card refuses; Coming up says when it opens instead (doneLockedComingUp). Any other reason
- * the job needs the Helpr (a back-out notice, a card payment problem, a before photo) keeps it under Needs you.
- */
-export function doneLockedUntil(a: AppliedApp, now: number): number | null {
-  const job = a.job;
-  if (!job || job.status !== "in_progress" || job.helper_completed_at) return null;
-  // A card payment problem also changes the status line (problemWait), so the line check below would catch it too;
-  // it is named here so a later change to the line's order cannot hide a money to-do behind the floor.
-  if ((job as { backout_notice?: unknown }).backout_notice || cardPaymentProblem(job)) return null;
-  const start = doneFloorStart(job.poster_confirmed_working_at, job.helper_arrived_at);
-  const end = start !== null ? Date.parse(start) + DONE_FLOOR_MS : NaN;
-  if (!Number.isFinite(end) || end <= now) return null;
-  return DONE_STEP_LINES.has(helperStatusLine(a).id) ? end : null;
-}
 /** A3-83: the poster's step when the Helpr marked it done (or fixed what was asked): its Next up button is todo.reviewWork. */
 const POSTER_REVIEW_STEPS = new Set(["approve", "revision_fixed"]);
 
@@ -188,11 +162,10 @@ export function deriveNeedsYouTodos(i: NeedsYouInputs, now: number = Date.now())
   const contStep = (jobId: string, side: "poster" | "helpr", other: string | null) => continueDayNextStep(cd[jobId], { side, otherFirst: other });
   const helprOther = (a: AppliedApp) => (a.posterName ? a.posterName.trim().split(/\s+/)[0] || null : null);
   const postedNeeds = posted.filter((j) => (cd[j.id] ? contStep(j.id, "poster", null)?.who === "you" : postedActivityBucket(j, i.pendingApplicantCounts[j.id] ?? 0) === "needs_you"));
-  const appliedNeeds = applied.filter((a) => a.job && (cd[a.job.id] ? contStep(a.job.id, "helpr", helprOther(a))?.who === "you" : appliedActivityBucket(a) === "needs_you" && doneLockedUntil(a, now) === null));
+  const appliedNeeds = applied.filter((a) => a.job && (cd[a.job.id] ? contStep(a.job.id, "helpr", helprOther(a))?.who === "you" : appliedActivityBucket(a) === "needs_you"));
   // Orders waiting for MY SHOP's answer, soonest deadline first: each one lapses at accept_by.
   const shopWaiting = i.shopOrders
-    // SHO-240: an order past its answer time is closing (the dashboard greys Accept), not something to answer.
-    .filter((o) => o.status === "held" && !(o.accept_by && Date.parse(o.accept_by) <= now))
+    .filter((o) => o.status === "held")
     .slice()
     .sort((x, y) => new Date(x.accept_by ?? 0).getTime() - new Date(y.accept_by ?? 0).getTime());
   // Every side of every section in one list (never role-based), ranked by spec v2 §5.2 (rank above).
@@ -264,53 +237,6 @@ export function deriveNeedsYouTodos(i: NeedsYouInputs, now: number = Date.now())
   }
   // Array.prototype.sort is stable: equal ranks keep the order above.
   return ranked.sort((x, y) => x.tier - y.tier || x.at - y.at).map((r) => r.item);
-}
-
-/**
- * FTU-1753: the Coming up row for each working job whose Mark it done is still held by the 30-minute floor:
- * "Mark it done from 2:30 PM · Haul off an old couch", opening the job. It shares the to-do's id, so once the floor
- * ends and the to-do comes back, notInNeedsYou drops it (and the hook re-derives at that moment: nextTodoChangeAt).
- * A job with an open back-out notice is a to-do (same id), so Home, which reads no notices, needs none here either.
- */
-export function doneLockedComingUp(appliedApps: readonly AppliedApp[], now: number, backout: ReadonlyMap<string, BackoutNotice> = new Map()): ComingUpItem[] {
-  const rows: ComingUpItem[] = [];
-  for (const raw of appliedApps) {
-    if (!raw.job || raw.job.helper_id !== raw.helper_id) continue;
-    const a = { ...raw, job: withBackout(raw.job, backout) };
-    const end = doneLockedUntil(a, now);
-    if (end === null) continue;
-    const time = new Date(end).toLocaleTimeString(getLang() === "es" ? "es-US" : "en-US", { hour: "numeric", minute: "2-digit" });
-    rows.push({
-      id: `a-${a.id}`,
-      section: "jobs",
-      role: "working",
-      title: tr("todo.markDoneFrom", { time, what: a.job.title }),
-      at: end,
-      day: comingUpDay(new Date(end), now),
-      time: null,
-      to: `/jobs/${a.job.id}`,
-    });
-  }
-  return rows;
-}
-
-/**
- * FTU-1753 / SHO-240: the next moment the list changes with no new data: a done floor ending (the to-do comes back)
- * or a held shop order reaching its accept_by (the to-do leaves). useNeedsYouTodos re-derives then, so a member who
- * sits on Home sees it (and the dock badge) without waiting for some read to refetch. Null when nothing is pending.
- */
-export function nextTodoChangeAt(i: Pick<NeedsYouInputs, "appliedApps" | "shopOrders" | "backout">, now: number): number | null {
-  let next = Infinity;
-  for (const raw of i.appliedApps) {
-    if (!raw.job) continue;
-    const end = doneLockedUntil({ ...raw, job: withBackout(raw.job, i.backout) }, now);
-    if (end !== null) next = Math.min(next, end);
-  }
-  for (const o of i.shopOrders) {
-    const by = o.status === "held" && o.accept_by ? Date.parse(o.accept_by) : NaN;
-    if (Number.isFinite(by) && by > now) next = Math.min(next, by);
-  }
-  return Number.isFinite(next) ? next : null;
 }
 
 // The hook and todoTarget live in useNeedsYouTodos.ts, which Home imports statically; this file (the derivation and

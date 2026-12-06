@@ -160,12 +160,6 @@ export function useHomeSummary(user: SupaUser | null) {
       shopOrders: shopOrders.data ?? [],
       continueDays,
     }, now);
-    // FTU-1753: a working job whose Mark it done is still held by the 30-minute floor says when it opens, here.
-    if (derive) {
-      const ids = new Set(upcoming.map((c) => c.id));
-      upcoming.push(...derive.doneLockedComingUp(aa, now).filter((c) => !ids.has(c.id)));
-      upcoming.sort((x, y) => x.at - y.at);
-    }
     const thisWeek = upcoming.filter((c) => c.at < now + 7 * DAY).length;
     // A failed read is not "nothing booked" (spec v2 §1.5): Home says it could not load instead.
     const upcomingFailed = posted.loadError || applied.loadError || cart.isError || bookings.isError || orders.isError || shopOrders.isError;

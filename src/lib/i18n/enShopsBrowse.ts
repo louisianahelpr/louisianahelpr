@@ -340,6 +340,13 @@ export const enShopsBrowse = {
   // Fix queue 12-03 Q2-04 (SHO-006): the Shops switch read failed.
   "shb.gate.failedTitle": "We couldn't check Shops right now",
   "shb.gate.failedBody": "Tap Try again. If it keeps happening, check back in a few minutes.",
+  // SHO-258: a pending shop payout (true whether or not payouts are set up yet), and one an admin is holding.
+  "shb.payout.pending": "{amount} is owed to you{debt}. It goes to your payout account on the next payout run, as soon as your payout account is ready.",
+  "shb.payout.heldForReview": "{amount} is owed to you{debt}. Louisiana Helpr is checking this payout before it's sent. We'll tell you when it goes out.",
+  // SHO-418: an admin strike's note, and the way to ask a person about a strike.
+  "shb.strike.note": "Louisiana Helpr's note: {note}",
+  "shb.strike.wrong": "Think this is wrong? Contact support",
+  "shb.strike.supportSubject": "Shops strike",
 } as const;
 
 addEnglish(enShopsBrowse);

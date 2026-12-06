@@ -111,4 +111,5 @@ export const esHome: Record<keyof typeof enHome, string> = {
   "home.fj.alertsOn": "Las alertas de trabajos están activadas.",
   "home.fj.alertsFailed": "No pudimos activar las alertas de trabajos. Inténtelo de nuevo.",
   "home.fj.moreSettings": "Más ajustes",
+  "home.yourPrice": "{amount} su precio",
 };

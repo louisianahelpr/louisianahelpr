@@ -15618,6 +15618,7 @@ export type Database = {
           given_at: string
           id: string
           is_seed: boolean
+          member_note: string | null
           offender_side: string
           order_id: string | null
           reason: string
@@ -15631,6 +15632,7 @@ export type Database = {
           given_at?: string
           id?: string
           is_seed?: boolean
+          member_note?: string | null
           offender_side: string
           order_id?: string | null
           reason: string
@@ -15644,6 +15646,7 @@ export type Database = {
           given_at?: string
           id?: string
           is_seed?: boolean
+          member_note?: string | null
           offender_side?: string
           order_id?: string | null
           reason?: string
@@ -24243,6 +24246,7 @@ export type Database = {
       }
       shops_order_cancel_quote: { Args: { p_order_id: string }; Returns: Json }
       shops_admin_queue: { Args: never; Returns: Json }
+      shops_admin_refund_preview: { Args: { p_order_id: string }; Returns: Json }
       shops_admin_pay_shop: { Args: { p_note: string; p_order_id: string }; Returns: Json }
       shops_admin_remove_strike: { Args: { p_note: string; p_strike_id: string }; Returns: Json }
       shops_admin_give_strike: {
@@ -24331,7 +24335,7 @@ export type Database = {
       }
       shops_my_strikes: {
         Args: never
-        Returns: { expires_at: string; given_at: string; id: string; offender_side: string; reason: string }[]
+        Returns: { expires_at: string; given_at: string; id: string; member_note: string | null; offender_side: string; reason: string }[]
       }
       shops_my_order_buyer_names: {
         Args: { p_order_ids: string[] }

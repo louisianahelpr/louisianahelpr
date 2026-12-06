@@ -168,6 +168,10 @@ export function useNeedsYouTodos(
       const how = (sec: BadgeSection) => (old.has(sec) ? {} : { refetchType: "none" as const });
       queryClient.invalidateQueries({ queryKey: backoutNoticesKey(uid), ...how("backout") });
       queryClient.invalidateQueries({ queryKey: ["shops", "shop-orders", uid], ...how("shop_orders") });
+      // SHO-227: the open Shop dashboard reads its own key (shopDashboardOrdersKey) and the buyer's orders page its
+      // own; the line above only marks the dashboard stale. These refetch only when a screen has them mounted.
+      queryClient.invalidateQueries({ queryKey: ["shops", "shop-orders", uid, "full"] });
+      queryClient.invalidateQueries({ queryKey: ["shops", "my-orders", uid] });
       queryClient.invalidateQueries({ queryKey: ["declutter", "my-cart"], ...how("cart") });
       queryClient.invalidateQueries({ queryKey: ["declutter", "my-offers"], ...how("offers") });
       queryClient.invalidateQueries({ queryKey: ["declutter", "my-refund-todos"], ...how("refund_todos") });

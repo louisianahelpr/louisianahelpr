@@ -35,6 +35,7 @@ import {
   markHandedOver,
   markReady,
   payoutText,
+  shopPayoutLineShows,
   readyPhotoUrl,
   reportNotReceived,
   uploadReadyPhoto,
@@ -73,10 +74,12 @@ export function ShopHandoverActions({ order, side, userId }: { order: ShopOrder;
     queryFn: async () => (await fetchHandovers([order.id])).get(order.id) ?? null,
     enabled: open || order.status === "handed_over",
   });
+  // SHO-258: this card's own payout row (an older order was cut off by a newest-100 read), also on a late cancel or
+  // no-show the shop is paid for. The ["shops", "payouts"] prefix keeps every invalidation below working.
   const payouts = useQuery({
-    queryKey: ["shops", "payouts"],
-    queryFn: fetchMyShopPayouts,
-    enabled: side === "shop" && order.status === "handed_over",
+    queryKey: ["shops", "payouts", order.id],
+    queryFn: () => fetchMyShopPayouts([order.id]),
+    enabled: side === "shop" && shopPayoutLineShows(order),
   });
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: ["shops", "handover", order.id] });
@@ -211,6 +214,11 @@ export function ShopHandoverActions({ order, side, userId }: { order: ShopOrder;
         {payoutLine}
       </div>
     );
+  }
+  // SHO-258: a late cancel or no-show the shop is paid for shows its payout line too (it showed nothing).
+  if (side === "shop" && order.status === "cancelled" && shopPayoutLineShows(order)) {
+    const p = (payouts.data ?? []).find((x) => x.order_id === order.id);
+    return p ? <p className="text-ds-11 font-semibold" data-testid="shop-payout-line">{payoutText(p)}</p> : null;
   }
   // SHO-254: the buyer who reported a problem hears how it ended when Louisiana Helpr paid the shop.
   if (side === "buyer" && order.status === "handed_over" && h?.confirmed_how === "admin") {

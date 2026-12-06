@@ -15,6 +15,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { MapPin } from "lucide-react";
 import { parseLocalDate } from "@/lib/dateUtils";
 import { buyerPaidCents, formatCents, orderCancelLine, orderStatusLabel, payOrderRest, setupFeeChargedCents, SHOP_SERVICE_FEE_INCLUDED, type ShopOrder } from "@/lib/shops/orders";
+import { shopGetsCents } from "@/lib/shops/shopGets";
 import { openExternalUrl } from "@/lib/openExternalUrl";
 import { fetchOrderPickupAddress, fetchOrderServiceAddress } from "@/lib/shops/pickupAddress";
 import { fetchOrderDeliveryAddress, fetchOrderHelprTask, formatDeliveryAddress, reportHelprNoShow } from "@/lib/shops/delivery";
@@ -257,8 +258,8 @@ export function ShopOrderCard({
   // The shop is paid its items and its own delivery fee (shop_complete_handover, 20261106180902); a Helpr
   // delivery's price is the Helpr's, never the shop's.
   const deliveryCents = order.delivery_cents ?? 0;
-  const shopDeliveryCents = delivered ? deliveryCents : 0;
-  const shopGets = order.items_cents + shopDeliveryCents;
+  // SHO-228: one rule with Home's to-do (shopGetsCents).
+  const shopGets = shopGetsCents(order);
   const { t } = useLanguage();
   if (order.is_digital) return <DigitalOrderCard order={order} heading={heading} side={side} />;
   return (

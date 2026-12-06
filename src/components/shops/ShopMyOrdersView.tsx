@@ -24,6 +24,7 @@ import { StatusBoxes, useStatusFilter } from "@/components/sections/StatusBoxes"
 import { OrderGroup } from "./shopsUi";
 import { BuyerCancelOrder, BuyerCancelPreorder } from "./ShopOrderCancel";
 import ShopCustomRequestsList from "./ShopCustomRequestsList";
+import ShopMyStrikes from "./ShopMyStrikes";
 import { ensureLangLoaded, useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enShopsBrowse";
@@ -156,6 +157,8 @@ export default function ShopMyOrdersView({ embedded = false }: { embedded?: bool
           waiting to be ordered is not buried under the orders or "No orders yet.". */}
       {/* SHO-004: "Shops is paused for now" while the switch is off and this member still has an open order. */}
       <ShopsPausedNotice />
+      {/* SHO-418: a buyer's strikes (the strike notice links here); nothing shows without one. */}
+      <ShopMyStrikes />
       {/* Custom requests need Shops on (shops_my_custom_requests refuses while it is off), so a paused list skips them. */}
       {!paused && <ShopCustomRequestsList side="buyer" />}
       {orders.isError ? (

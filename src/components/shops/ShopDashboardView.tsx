@@ -48,6 +48,7 @@ import ShopDeliveryPicker from "./ShopDeliveryPicker";
 import CustomOrdersPicker from "./ShopCustomOrdersPicker";
 import ShopCustomRequestsList from "./ShopCustomRequestsList";
 import { ShopHandoverActions } from "./ShopHandoverActions";
+import { shopPayoutLineShows } from "@/lib/shops/handover";
 import { StatusBoxes, useStatusFilter } from "@/components/sections/StatusBoxes";
 import ShopDashboardProducts from "./ShopDashboardProducts";
 import { ShopSectionHead } from "./shopSettingsUi";
@@ -310,7 +311,7 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
             <ul className="space-y-3">
               {earlier.map((o) => (
                 <ShopOrderCard key={o.id} order={o} side="shop" heading={from(o)}>
-                  {user && o.status === "handed_over" && <ShopHandoverActions order={o} side="shop" userId={user.id} />}
+                  {user && shopPayoutLineShows(o) && <ShopHandoverActions order={o} side="shop" userId={user.id} />}
                 </ShopOrderCard>
               ))}
             </ul>

@@ -94,11 +94,15 @@ export async function fetchHandovers(orderIds: string[]): Promise<Map<string, Sh
   return new Map((rows ?? []).map((r) => [r.order_id, r]));
 }
 
-/** The shop's payouts, newest first (RLS: its own orders only). */
-export async function fetchMyShopPayouts(): Promise<ShopPayout[]> {
+/**
+ * The shop's payouts for the given orders, newest first (RLS: its own orders only). SHO-258: read by the card's own
+ * order ids, so an older order never loses its payout line behind a newest-100 cut.
+ */
+export async function fetchMyShopPayouts(orderIds: string[]): Promise<ShopPayout[]> {
+  if (orderIds.length === 0) return [];
   const rows = unwrap(
     await supabase.from("shop_payouts").select("id, order_id, items_cents, debt_cents, setup_fee_cents, amount_cents, status, attempts, created_at, executed_at")
-      .order("created_at", { ascending: false }).limit(100),
+      .in("order_id", orderIds).order("created_at", { ascending: false }),
   );
   return (rows ?? []) as unknown as ShopPayout[];
 }
@@ -217,8 +221,15 @@ export async function reportNotReceived(orderId: string, note: string, photo?: {
 /** SHO-441: shop_payouts_due takes attempts < 12; a payout tried this many times is sent by hand. */
 export const SHOP_PAYOUT_MAX_TRIES = 12;
 
-/** The payout line under a handed-over order, in the shop's words. */
-export function payoutText(p: Pick<ShopPayout, "status" | "amount_cents" | "debt_cents" | "setup_fee_cents" | "attempts">): string | undefined {
+/** SHO-258: a cancelled order the shop is still paid for (shop_owe_shop writes its payout row). */
+export const SHOP_PAID_CLOSE_REASONS: ReadonlySet<string> = new Set(["buyer_cancelled_late", "buyer_no_show"]);
+/** SHO-258: the orders whose card shows the shop's payout line: handed over, or a late cancel / no-show the shop is paid for. */
+export function shopPayoutLineShows(o: { status: string; close_reason?: string | null }): boolean {
+  return o.status === "handed_over" || (o.status === "cancelled" && SHOP_PAID_CLOSE_REASONS.has(o.close_reason ?? ""));
+}
+
+/** The payout line under a handed-over order, in the shop's words. SHO-258: every status has words (never blank). */
+export function payoutText(p: Pick<ShopPayout, "status" | "amount_cents" | "debt_cents" | "setup_fee_cents" | "attempts">): string {
   const dollars = (c: number) => `$${(c / 100).toFixed(2)}`;
   // H4: the one-time setup fee is counted inside debt_cents on the server; it is named apart from card fees.
   const setup = Math.max(0, Number(p.setup_fee_cents ?? 0));
@@ -235,9 +246,12 @@ export function payoutText(p: Pick<ShopPayout, "status" | "amount_cents" | "debt
     // SHO-441: after 12 tries the money job stops (shop_payouts_due takes attempts < 12); an admin sends it by hand.
     case "failed": if (Number(p.attempts ?? 0) >= SHOP_PAYOUT_MAX_TRIES) return t("shb.payout.byHand", { amount: dollars(p.amount_cents) });
       return `${dollars(p.amount_cents)} is owed to you${debt}. Sending it hasn't worked yet; we keep trying, and Louisiana Helpr steps in if it keeps failing.`;
-    case "pending": return `${dollars(p.amount_cents)} is owed to you${debt}. It's sent to your payout account once payouts are set up in Settings and nothing is on hold.`;
+    // SHO-258: true for a shop that is set up and one that is not (the old words read as if every shop still had a step).
+    case "pending": return t("shb.payout.pending", { amount: dollars(p.amount_cents), debt });
+    // SHO-258: an admin is holding this payout (a refund made in Stripe, a payee check): it was a blank line.
+    case "held_for_review": return t("shb.payout.heldForReview", { amount: dollars(p.amount_cents), debt });
     // SHO-441: what an admin's "Mark settled by hand" leaves.
     case "settled_by_hand": return t("shb.payout.sentByHand", { amount: dollars(p.amount_cents) });
-    default: return undefined;
+    default: return t("shb.payout.pending", { amount: dollars(p.amount_cents), debt });
   }
 }

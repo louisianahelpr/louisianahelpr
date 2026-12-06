@@ -5,11 +5,11 @@
  *
  * @mutate src/components/shops/ShopMyStrikes.tsx | ? `Shops is paused for you until ${formatShortDate(rows[opensWith].expires_at)}` | ? "Shops is paused for you"
  * @mutate src/components/shops/ShopMyStrikes.tsx |   const opensWith = rows.length - SHOP_STRIKE_LIMIT; |   const opensWith = 0;
- * @mutate supabase/migrations/20261203210504_shops_admin_review_words.sql |       CASE WHEN v_count < 3 |       CASE WHEN true
+ * @mutate supabase/migrations/20261206202741_shops_my_strikes_notes_and_strike_links.sql |       CASE WHEN v_count < 3 |       CASE WHEN true
  * S046 (Shops audit 11-12): at 4 or more strikes the day is when enough have ended; the notice never reads "4 of 3".
  * @mutate src/components/shops/ShopMyStrikes.tsx |               {shopStrikeReasonWords(s.reason)}. Ends {formatShortDate(s.expires_at)}. |               {shopStrikeReasonWords(s.reason)}.
- * @mutate supabase/migrations/20261111011855_shops_my_strikes.sql |      WHERE s.user_id = v_uid |      WHERE true
- * @mutate supabase/migrations/20261111011855_shops_my_strikes.sql |     SELECT s.id, s.offender_side, s.reason, s.given_at, s.expires_at |     SELECT s.id, s.offender_side, s.reason, s.given_at, s.removed_by
+ * @mutate supabase/migrations/20261206202741_shops_my_strikes_notes_and_strike_links.sql |      WHERE s.user_id = v_uid |      WHERE true
+ * @mutate supabase/migrations/20261206202741_shops_my_strikes_notes_and_strike_links.sql |     SELECT s.id, s.offender_side, s.reason, s.given_at, s.expires_at |     SELECT s.id, s.offender_side, s.reason, s.given_at, s.removed_by
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -24,11 +24,13 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: (...a: unkno
 
 import ShopMyStrikes from "./ShopMyStrikes";
 import { formatShortDate } from "@/lib/format";
+import { MemoryRouter } from "react-router-dom";
 
 const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString();
 const strike = (id: string, reason: string, ends: string) => ({ id, offender_side: "shop", reason, given_at: day(-1), expires_at: ends });
+// SHO-418: the list links to support, so it renders inside a router.
 const show = () => render(
-  <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><ShopMyStrikes /></QueryClientProvider>,
+  <MemoryRouter><QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><ShopMyStrikes /></QueryClientProvider></MemoryRouter>,
 );
 
 beforeEach(() => rpc.mockReset());
@@ -61,8 +63,9 @@ describe("a member's own Shops strikes (Q2110)", () => {
   it("S046: the strike notice never reads 4 of 3 (newest shop_give_strike)", () => {
     const defs = effectiveDefs(resolve(__dirname, "../../../supabase/migrations"));
     const body = blankSqlComments(defs.get("shop_give_strike")?.stmt ?? "").replace(/\s+/g, " ");
-    expect(body).toContain("CASE WHEN v_count < 3 THEN format('You got a Shops strike (%s of 3).");
-    expect(body).toContain("ELSE format('You got a Shops strike. You now have %s, so Shops is closed for you until you are back under 3.");
+    // SHO-418 (20261206202741): the notice also names the reason (": %s").
+    expect(body).toContain("CASE WHEN v_count < 3 THEN format('You got a Shops strike (%s of 3): %s.");
+    expect(body).toContain("ELSE format('You got a Shops strike: %s. You now have %s, so Shops is closed for you until you are back under 3.");
   });
 
   it("shows nothing with no strikes or when the read fails", async () => {

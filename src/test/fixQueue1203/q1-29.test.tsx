@@ -38,10 +38,22 @@
  * @mutate supabase/migrations/20261206175919_poster_remove_crew_member_tells_them.sql | DROP POLICY IF EXISTS "Job owner can remove group helpers while staffing" ON public.group_job_helpers; |
  * @mutate supabase/migrations/20261206175919_poster_remove_crew_member_tells_them.sql |   IF v_member IS NOT NULL THEN | IF false THEN
  * @mutate src/lib/crewLifecycle.ts |   if (!d \|\| d.removed !== true \|\| d.slot_id !== slotId) { |   if (!d) {
+ * @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql |         \|\| CASE WHEN v_job.status::text = 'accepted' AND v_remaining > 0 |         \|\| CASE WHEN v_job.status::text IN ('accepted', 'in_progress') AND v_remaining > 0
+ * @mutate supabase/migrations/20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql | THEN '". The rest of your crew is still on. If the spot stays empty, that spot''s share is refunded to you once the job is done.' | THEN '". The rest of your crew is still on. You can hire someone from your applicants for the open spot before it starts.'
+ * @mutate src/components/SosShareButton.tsx |   if (!(crewSlot !== undefined ? sosOfferedForSlot(crewSlot, job) : sosOffered(job))) return null; |   if (!sosOffered(job)) return null;
+ * @mutate src/components/messages/chatView/DealCard.tsx |   if (crewPair) return { ...job, crewSlot: crewSlot.data ?? null }; |
+ * @mutate src/components/messages/ChatHeader.tsx | <SafetyShieldButton job={safetyJob} crewSlot={safetyJob.crewSlot} /> | <SafetyShieldButton job={safetyJob} />
+ * @mutate src/lib/crewLifecycle.ts |   return convo.viewerIsPoster ? job.customer_id === uid : job.customer_id === convo.otherUserId; |   return false;
+ * @mutate src/lib/crewLifecycle.ts |   return step === "arrive" \|\| step === "awaiting_poster" \|\| step === "finish"; |   return false;
+ * @mutate src/pages/jobs/appliedJobCard/CrewMemberSection.tsx |     showCrewReport(step, slot, job) && onOpenDispute ? ( |     false && onOpenDispute ? (
+ * @mutate src/pages/jobs/AppliedJobCard.tsx |  navigate={navigate} onOpenDispute={() => onDispute(job)} /> |  navigate={navigate} />
+ * @mutate src/components/job-card/ActivityDialogs.tsx |  \|\| (props.disputeJob.is_group_job && props.disputeJob.customer_id !== props.user.id) ? "helper" | ? "helper"
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { render } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
 import { blankComments, blankSqlComments } from "../helpers/blankNonCode";
 
@@ -49,7 +61,7 @@ const mocks = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: mocks.rpc } }));
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 
-import { sosOffered, sosOfferedForCrew, sosOfferedForSlot } from "@/components/SosShareButton";
+import { SafetyShieldButton, sosOffered, sosOfferedForCrew, sosOfferedForSlot } from "@/components/SosShareButton";
 import {
   CrewActionError,
   crewArrivalEstablished,
@@ -58,7 +70,9 @@ import {
   crewOnTheWayLockNote,
   crewOnTheWayOpensAt,
   crewRosterPill,
+  isCrewPairThread,
   posterRemoveCrewMember,
+  showCrewReport,
 } from "@/lib/crewLifecycle";
 import { crewPosterStep } from "@/components/tracker/crewPosterStep";
 import { crewMemberFace } from "@/pages/jobs/jobPage/crewMemberFace";
@@ -138,6 +152,68 @@ describe("fix queue 12-03 Q1-29: crew jobs", () => {
     }
   });
 
+  it("FTU-0512: a crew member's chat shield reads their own row, and their card has Report a problem once they set out", () => {
+    // The chat header's shield: the job's stamps are null on a crew, so it must read the member's row when given one.
+    const crewJob = { id: "j1", helper_on_the_way_at: null, helper_arrived_at: null, helper_completed_at: null, poster_completed_at: null };
+    const shield = (slotRow: CrewSlot | null | undefined) => {
+      const { container, unmount } = render(<MemoryRouter><SafetyShieldButton job={crewJob} crewSlot={slotRow} /></MemoryRouter>);
+      const shown = !!container.querySelector("[data-sos-shield]");
+      unmount();
+      return shown;
+    };
+    expect(shield(undefined)).toBe(false);
+    expect(shield(null)).toBe(false);
+    expect(shield(slot())).toBe(false);
+    expect(shield(slot({ helper_on_the_way_at: "t" }))).toBe(true);
+    expect(shield(slot({ helper_arrived_at: "t", helper_completed_at: "t" }))).toBe(false);
+    // Single jobs are unchanged: no crewSlot, the job's own stamps.
+    const single = render(<MemoryRouter><SafetyShieldButton job={{ ...crewJob, helper_arrived_at: "t" }} /></MemoryRouter>);
+    expect(single.container.querySelector("[data-sos-shield]")).not.toBeNull();
+    single.unmount();
+
+    // Which threads are a crew pair: the crew's poster and someone else, from either side; never a single job.
+    const crew = { is_group_job: true, customer_id: "P" };
+    expect(isCrewPairThread(crew, { viewerIsPoster: false, otherUserId: "P" }, "M")).toBe(true);
+    expect(isCrewPairThread(crew, { viewerIsPoster: true, otherUserId: "M" }, "P")).toBe(true);
+    expect(isCrewPairThread(crew, { viewerIsPoster: false, otherUserId: "X" }, "M")).toBe(false);
+    expect(isCrewPairThread(crew, { viewerIsPoster: true, otherUserId: "M" }, "X")).toBe(false);
+    expect(isCrewPairThread({ is_group_job: false, customer_id: "P" }, { viewerIsPoster: false, otherUserId: "P" }, "M")).toBe(false);
+    expect(isCrewPairThread(crew, { viewerIsPoster: true, otherUserId: null }, "P")).toBe(false);
+    const deal = src("src/components/messages/chatView/DealCard.tsx");
+    expect(deal).toContain("const crewPair = !!job && isCrewPairThread(job, convo, uid);");
+    expect(deal).toContain("const memberId = convo.viewerIsPoster ? convo.otherUserId : uid;");
+    expect(deal).toContain("useCrewSlot(convo.jobId, memberId, crewPair)");
+    expect(deal).toContain("if (crewPair) return { ...job, crewSlot: crewSlot.data ?? null };");
+    expect(src("src/components/messages/ChatHeader.tsx")).toContain("<SafetyShieldButton job={safetyJob} crewSlot={safetyJob.crewSlot} />");
+
+    // Report a problem on the member's card: from their "I'm on my way" until their work is confirmed.
+    const live = { status: "in_progress", poster_completed_at: null, disputed_at: null };
+    expect(showCrewReport("confirm", {}, live)).toBe(false);
+    expect(showCrewReport("waiting_for_crew", {}, live)).toBe(false);
+    expect(showCrewReport("set_out", {}, live)).toBe(false);
+    expect(showCrewReport("arrive", {}, live)).toBe(true);
+    expect(showCrewReport("awaiting_poster", {}, live)).toBe(true);
+    expect(showCrewReport("finish", {}, live)).toBe(true);
+    expect(showCrewReport("done", {}, live)).toBe(true);
+    expect(showCrewReport("done", { poster_confirmed_completion_at: "t" }, live)).toBe(false);
+    expect(showCrewReport("finish", {}, { ...live, disputed_at: "t" })).toBe(false);
+    expect(showCrewReport("finish", {}, { ...live, status: "completed" })).toBe(false);
+    expect(showCrewReport("finish", {}, { ...live, poster_completed_at: "t" })).toBe(false);
+    const card = src("src/pages/jobs/appliedJobCard/CrewMemberSection.tsx");
+    expect(card).toMatch(/showCrewReport\(step, slot, job\) && onOpenDispute \? \(\s*<JobActionChip\s*key="report"/);
+    expect(card).toMatch(/hapticLight\(\);\s*onOpenDispute\(\);/);
+    expect(src("src/pages/jobs/AppliedJobCard.tsx")).toContain(
+      "<CrewMemberSection app={app} job={job} userId={userId} isExpanded={isExpanded} navigate={navigate} onOpenDispute={() => onDispute(job)} />",
+    );
+    // The dialog files a crew member as the Helpr side (they are not jobs.helper_id).
+    expect(src("src/components/job-card/ActivityDialogs.tsx")).toContain(
+      'side={props.disputeJob.helper_id === props.user.id || (props.disputeJob.is_group_job && props.disputeJob.customer_id !== props.user.id) ? "helper" : "poster"}',
+    );
+    expect(enJobWorking["jw.crewReport"]).toBe("Report a problem");
+    expect(esJobWorking["jw.crewReport"]).toBeTruthy();
+    expect(enJobWorking["jw.crewReportAria"]).not.toMatch(/—/);
+  });
+
   it("JOB-494: a GPS-verified crew arrival lets the member finish; the poster owes no tap", () => {
     const arrivedClaim = { helper_confirmed_at: "t", helper_on_the_way_at: "t", helper_arrived_at: "t", poster_confirmed_arrival_at: null, helper_completed_at: null };
     expect(crewMemberStep(arrivedClaim, "in_progress")).toBe("awaiting_poster");
@@ -192,6 +268,15 @@ describe("fix queue 12-03 Q1-29: crew jobs", () => {
     const cancel = body("helper_cancel_booking");
     expect(cancel).toMatch(/IF v_job\.status::text NOT IN \('open', 'accepted', 'in_progress'\) THEN/);
     expect(cancel).toMatch(/IF v_slot_on_the_way_at IS NOT NULL OR v_slot_arrived_at IS NOT NULL THEN\s*RAISE EXCEPTION 'not_cancellable'/);
+    // Q1-29 review: a member can now leave an in_progress crew, but accept_group_application admits only open and
+    // accepted jobs, so the poster's notice promises a hire only while the crew is still accepted.
+    expect(body("accept_group_application")).toMatch(/v_job_status NOT IN \('open', 'accepted'\) THEN\s*RAISE EXCEPTION 'job_not_open'/);
+    const accepted = cancel.match(/WHEN v_job\.status::text = 'accepted' AND v_remaining > 0\s*THEN '([^\n]*)'\n/);
+    const inProgress = cancel.match(/WHEN v_job\.status::text = 'in_progress' AND v_remaining > 0\s*THEN '([^\n]*)'\n/);
+    expect(accepted?.[1]).toMatch(/hire someone from your applicants/);
+    expect(inProgress?.[1], "an in_progress crew's leave notice").toBeTruthy();
+    expect(inProgress![1]).not.toMatch(/hire/i);
+    expect(inProgress![1]).toMatch(/share is refunded to you once the job is done/);
 
     // When it turns on: start minus 2 hours, Louisiana time (December is UTC-6).
     const job = { date_needed: "2026-12-10", start_time: "15:00:00" };

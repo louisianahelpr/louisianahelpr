@@ -406,3 +406,29 @@ export async function posterRemoveCrewMember(jobId: string, slotId: string): Pro
 // crewNobodyLeft lives in its own module so the first-screen card hooks (useLifecycleHandlers) can read it
 // without pulling this module into signed-in-shared (bootReach signedInSplit).
 export { crewNobodyLeft } from "@/lib/crewNobodyLeft";
+
+/**
+ * FTU-0512: when a crew member is offered "Report a problem", the single-Helpr rule read off their own row: from
+ * their "I'm on my way" (arrive, awaiting_poster, finish, and done until the poster confirms their work), never on a
+ * job already disputed, completed or approved.
+ */
+export function showCrewReport(
+  step: CrewMemberStep,
+  slot: { poster_confirmed_completion_at?: string | null },
+  job: { status?: string | null; poster_completed_at?: string | null; disputed_at?: string | null },
+): boolean {
+  if (job.disputed_at || job.status === "disputed" || job.status === "completed" || job.poster_completed_at) return false;
+  if (step === "done") return !slot.poster_confirmed_completion_at;
+  return step === "arrive" || step === "awaiting_poster" || step === "finish";
+}
+
+/** FTU-0512: true when a chat thread is between the poster of a crew job and someone else, read from the viewer's side
+ *  (useDealSafetyJob). Whether that someone is on the crew is their roster row's to say. */
+export function isCrewPairThread(
+  job: { is_group_job?: boolean | null; customer_id?: string | null },
+  convo: { viewerIsPoster?: boolean | null; otherUserId: string | null },
+  uid: string,
+): boolean {
+  if (!job.is_group_job || !job.customer_id || !uid || !convo.otherUserId) return false;
+  return convo.viewerIsPoster ? job.customer_id === uid : job.customer_id === convo.otherUserId;
+}

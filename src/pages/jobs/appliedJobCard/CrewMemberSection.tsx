@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { useQueryClient } from "@tanstack/react-query";
-import { CalendarX2, CheckCircle2, MapPin, MessageSquare, Truck } from "lucide-react";
+import { AlertTriangle, CalendarX2, CheckCircle2, MapPin, MessageSquare, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { confirmConsequential } from "@/lib/toastPolicy";
 import { supabase } from "@/integrations/supabase/client";
 import { queryKeys } from "@/lib/queryKeys";
 import { report } from "@/lib/errorLogger";
-import { hapticError, hapticSuccess } from "@/lib/haptics";
+import { hapticError, hapticLight, hapticSuccess } from "@/lib/haptics";
 import { isNativePlatform } from "@/lib/nativeInit";
 import { hasJobStarted } from "@/lib/dateUtils";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
@@ -25,6 +25,7 @@ import {
   crewMemberStep,
   crewMinutesUntilDone,
   crewOnTheWayLockNote,
+  showCrewReport,
   withCrewSlotStamps,
   type CrewMemberStep,
 } from "@/lib/crewLifecycle";
@@ -95,12 +96,15 @@ export function CrewMemberSection({
   userId,
   isExpanded,
   navigate,
+  onOpenDispute,
 }: {
   app: AppliedApp;
   job: Job;
   userId: string;
   isExpanded: boolean;
   navigate: (to: string) => void;
+  /** FTU-0512: the same dispute dialog the single-Helpr card's "Report a problem" opens (AppliedJobCard onDispute). */
+  onOpenDispute?: () => void;
 }) {
   const queryClient = useQueryClient();
   const { request: requestPermission } = usePermissionRationale();
@@ -369,6 +373,21 @@ export function CrewMemberSection({
     cancelChip,
     step === "awaiting_poster" || step === "finish" ? (
       <HelperPhotoAsk key="photo" jobId={app.job_id} job={job} step={step === "finish" ? "working" : "on_site"} />
+    ) : null,
+    // FTU-0512 (audit 12-03): the single-Helpr card's Report a problem (ActiveJobSection showReport), in More, from
+    // this member's "I'm on my way" until their work is confirmed. Never on a job already disputed or done.
+    showCrewReport(step, slot, job) && onOpenDispute ? (
+      <JobActionChip
+        key="report"
+        icon={AlertTriangle}
+        label={wordInLang("jw.crewReport", "Report a problem")}
+        ariaLabel={wordInLang("jw.crewReportAria", "Report a problem. Open a dispute about this job")}
+        tone="danger"
+        onClick={() => {
+          hapticLight();
+          onOpenDispute();
+        }}
+      />
     ) : null,
     // JOB-257: the same SOS as a single job's card, in More, read off this member's own row (the job's stamps
     // belong to nobody on a crew): on the way or on site, until their part or the job is done.

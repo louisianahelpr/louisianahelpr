@@ -129,4 +129,7 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.crewTurnsOnAt": "Este botón se activa a las {time}",
   "jw.crewTurnsOnAtDay": "Este botón se activa a las {time} el {day}",
   "jw.crewTurnsOnDay": "Este botón se activa el {day}",
+  // Fix queue 12-03 Q1-29 (FTU-0512).
+  "jw.crewReport": "Reportar un problema",
+  "jw.crewReportAria": "Reportar un problema. Abrir una disputa sobre este trabajo",
 };

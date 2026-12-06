@@ -6,7 +6,8 @@ let current: ((to: string) => void) | null = null;
 
 /** True when a form with unsaved edits asked first, so the caller stays put. */
 export function leaveIsGuarded(to: string): boolean {
-  if (!current) return false;
+  // A button to the page already open leaves nothing (as useInAppLinkGuard's links).
+  if (!current || to === window.location.pathname + window.location.search + window.location.hash) return false;
   current(to);
   return true;
 }

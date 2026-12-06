@@ -65,12 +65,16 @@ export const fromItem = (i: ShopItem | null): Draft => ({
 export function useLoadedStock(item: ShopItem | null, setD: Dispatch<SetStateAction<Draft>>) {
   const qc = useQueryClient();
   const [loaded, setLoaded] = useState<number | null>(item?.stock_count ?? null);
-  const reseed = () => {
+  // SHO-046: `sent` is the form a full save just sent. Unchanged since, it becomes the saved copy as the server keeps
+  // it ($5 back as 5.00), so a saved item never counts as unsaved.
+  const reseed = (sent?: Draft) => {
     const fresh = qc.getQueriesData<ShopItem[]>({ queryKey: ["shops", "items"] })
       .flatMap(([, list]) => list ?? []).find((i) => i.id === item?.id);
     if (!fresh) return;
     setLoaded(fresh.stock_count);
-    setD((x) => ({ ...x, readyNow: fresh.stock_count != null, stock: fresh.stock_count != null ? String(fresh.stock_count) : "" }));
+    setD((x) => (sent && JSON.stringify(x) === JSON.stringify(sent)
+      ? fromItem(fresh)
+      : { ...x, readyNow: fresh.stock_count != null, stock: fresh.stock_count != null ? String(fresh.stock_count) : "" }));
   };
   return { loaded, reseed };
 }

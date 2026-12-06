@@ -141,7 +141,7 @@ export default function ShopEditView() {
   // SHO-046: so does every other way out (useLeaveGuard): where it was going (null = back), and once Leave is chosen.
   const [leaveTo, setLeaveTo] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
-  const leave = () => (hasInAppHistory(location.key) ? navigate(-1) : navigate("/shops"));
+  const leave = () => (hasInAppHistory(location.key) ? navigate(-1) : navigate(startAdding ? "/shops/mine" : "/shops"));
   const [confirmClose, setConfirmClose] = useState(false);
   // Shops audit 11-10 F4: "Add an item" is its own screen; the item section names it ("Add an item", then "Edit item").
   const [itemTitle, setItemTitle] = useState("Add an item");
@@ -161,12 +161,15 @@ export default function ShopEditView() {
   const anyUnsaved = mainDirty || dirtySections.length > 0;
   useWarnBeforeUnload(anyUnsaved);
   const askToLeave = useCallback((to: string | null) => { setLeaveTo(to); setConfirmLeave(true); }, []);
-  useLeaveGuard(anyUnsaved && !confirmLeave && !leaving, askToLeave);
+  // On the add-item screen what dirtySections holds is the item being typed (ShopItemEditor), guarded on its own entry.
+  const itemUnsaved = startAdding && dirtySections.length > 0;
+  useLeaveGuard(anyUnsaved && !confirmLeave && !leaving, askToLeave, itemUnsaved);
   // "Leave" to another part of this same page (#add-item) keeps the page, and the shop form, mounted: guard it again.
   useEffect(() => { if (location.pathname === "/shops/mine") setLeaving(false); }, [location.key, location.pathname]);
   // The sections that save on their own are off the screen here (their typed edits went with them), and their provider
-  // unmounts without a word, so what it last reported is stale.
-  const sectionsGone = startAdding || myId.isError || categories.isError || shop.isError;
+  // unmounts without a word, so what it last reported is stale. (On the add-item screen a provider is still there: the
+  // sections clear themselves as they leave it, and the item editor reports its own edits.)
+  const sectionsGone = myId.isError || categories.isError || shop.isError;
   useEffect(() => { if (sectionsGone) setDirtySections([]); }, [sectionsGone]);
   useEffect(() => {
     if (myId.data || myId.isLoading || parishesTouched) return;
@@ -272,8 +275,9 @@ export default function ShopEditView() {
         offersQuotes: form.offersQuotes,
         sosNumber: form.sosNumber,
       }, hours, customOrders);
-      // Social pages (L2): after the shop is saved, so a refused link never loses the other fields.
-      await saveLinksIfChanged(form, myId.data ? shop.data?.links : null);
+      // Social pages (L2): after the shop is saved, so a refused link never loses the other fields. SHO-041: the server
+      // refuses a hidden shop's links, so its boxes are off and nothing is sent.
+      if (!hidden) await saveLinksIfChanged(form, myId.data ? shop.data?.links : null);
       return id;
     },
     onSuccess: (id) => {
@@ -376,7 +380,7 @@ export default function ShopEditView() {
       <FieldError field="about" errors={errors} />
       <p className="text-ds-11 text-muted-foreground">No phone numbers, emails or websites: Shops does not allow contact details.</p>
     </div>
-    <ShopSocialPagesFields values={form} errors={errors} onChange={set} />
+    <ShopSocialPagesFields values={form} errors={errors} onChange={set} lockedNote={hidden ? t("shb.edit.lockedHidden") : null} />
     <div className="space-y-1.5">
       <Label htmlFor="shop-area">Town or neighborhood</Label>
       <Input id="shop-area" value={form.areaLabel} maxLength={80} placeholder="e.g. Broussard"
@@ -510,11 +514,12 @@ export default function ShopEditView() {
 
   if (startAdding && myId.data && user?.id) {
     return (
-      <AppPage title={itemTitle} backTo="/shops/mine">
+      <AppPage title={itemTitle} backTo="/shops/mine" onBack={itemUnsaved ? () => askToLeave("/shops/mine") : undefined}>
+        <UnsavedSectionsProvider onChange={onSectionsChange}>
         {/* The item editor's fields carry the shop form's line measure (Q1958 pass: ~1540px wide at 1440). */}
         <div className={`w-full ${SHOP_FORM_MEASURE}`}>
           {!lockedNote ? (
-            <ShopItemsSection shopId={myId.data} ownerId={user.id} startAdding onTitle={setItemTitle} onLeave={() => navigate("/shops/mine")} />
+            <ShopItemsSection shopId={myId.data} ownerId={user.id} startAdding onTitle={setItemTitle} onLeave={() => navigate("/shops/mine", { replace: leaveGuardOnTop() })} />
           ) : (
             <div className="space-y-3 pb-8" data-testid="shop-add-item-locked">
               <ShopEditNotices hidden={hidden} hiddenReason={shop.data?.hidden_reason ?? null} />
@@ -522,6 +527,7 @@ export default function ShopEditView() {
             </div>
           )}
         </div>
+        </UnsavedSectionsProvider>
         {leaveDialog}
       </AppPage>
     );

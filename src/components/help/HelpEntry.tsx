@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import type HelpEntryPanel from "./HelpEntryPanel";
 import { loadModule, ModuleUnavailableError, untilReload } from "@/lib/loadModule";
+import { leaveIsGuarded } from "@/lib/leaveGuardRegistry";
 import { toast } from "sonner";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { useLanguage } from "@/lib/i18n/language";
@@ -53,6 +54,10 @@ export function HelpEntry({ triggerClassName = "h-11 w-11", showLabel = false }:
   // Design audit area 09 L9: no Help button on the Help screen itself.
   if (onHelpScreen(pathname, search)) return null;
 
+  // SHO-046: a form with unsaved edits asks first.
+  const goSupport = () => {
+    if (!leaveIsGuarded(SUPPORT_PATH)) navigate(SUPPORT_PATH);
+  };
   const onTap = () => {
     if (Panel) {
       setOpen(true);
@@ -68,7 +73,7 @@ export function HelpEntry({ triggerClassName = "h-11 w-11", showLabel = false }:
         (err: unknown) => {
           // The panel came back empty and no reload followed: say so, and the next tap tries again.
           if (err instanceof ModuleUnavailableError) toast.error("Help didn't open. Tap Help to try again.");
-          else navigate(SUPPORT_PATH);
+          else goSupport();
         },
       );
   };
@@ -97,7 +102,7 @@ export function HelpEntry({ triggerClassName = "h-11 w-11", showLabel = false }:
           onClose={() => setOpen(false)}
           onGetHelp={() => {
             setOpen(false);
-            navigate(SUPPORT_PATH);
+            goSupport();
           }}
         />
       )}

@@ -9,7 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { rpcErrorMessage } from "./rpcErrorCopy";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
-import { setCustomOrders, type CustomOrderMode } from "./orders";
+import type { CustomOrderMode } from "./orders";
 import { cleanListingPhoto, LISTING_PHOTO_UPLOAD_TYPES } from "@/lib/declutter/photos";
 import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
 import { removeShopObjects } from "./storageCleanup";
@@ -259,7 +259,10 @@ export async function saveMyShopAll(f: ShopFields, hours: ShopHour[], customOrde
   if (res.error && isMissingRpcNamed(res.error, "shops_save_my_shop_all")) {
     const id = await saveMyShop(f);
     await setShopHours(hours);
-    if (customOrders) await setCustomOrders(customOrders);
+    if (customOrders) {
+      const { setCustomOrders } = await import("./orders");
+      await setCustomOrders(customOrders);
+    }
     return id;
   }
   return rpcData(res, (e) => rpcErrorMessage("shops_save_my_shop_all", e)) as string;

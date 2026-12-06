@@ -360,12 +360,13 @@ export const enShopsBrowse = {
   // Fix queue 12-03 Q2-06 (SHO-041): a hidden shop, or Shops paused for the member, on Edit my shop.
   "shb.edit.hiddenTitle": "Louisiana Helpr has hidden your shop.",
   "shb.edit.hiddenReason": "Why: {reason}",
-  "shb.edit.hiddenBody": "Buyers can't see it right now. You can fix your name, About, town and hours here. Photos, questions and items stay locked until we show your shop again.",
+  "shb.edit.hiddenBody": "Buyers can't see it right now. You can fix your name, About, town and hours here. Photos, links, questions and items stay locked until we show your shop again.",
   "shb.edit.contactSupport": "Contact support",
   "shb.edit.lockedHidden": "Not available while your shop is hidden.",
   "shb.edit.lockedPaused": "Not available while Shops is paused for you.",
   "shb.edit.pausedOpen": "You can't open a shop while Shops is paused for you. The date it opens again is at the top.",
   "shb.edit.pausedSave": "You can't change your shop while Shops is paused for you. Orders you already have still need to be finished.",
+  "shb.unsaved.items": "Items",
 } as const;
 
 addEnglish(enShopsBrowse);

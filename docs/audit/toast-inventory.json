@@ -10347,7 +10347,7 @@
     },
     {
       "file": "src/components/help/HelpEntry.tsx",
-      "line": 70,
+      "line": 75,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -14493,7 +14493,7 @@
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 283,
+      "line": 287,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -14513,7 +14513,7 @@
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 284,
+      "line": 288,
       "kind": "confirmConsequential",
       "title": {
         "form": "literal",
@@ -14523,7 +14523,7 @@
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 321,
+      "line": 325,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14533,7 +14533,7 @@
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 326,
+      "line": 330,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14543,7 +14543,7 @@
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 332,
+      "line": 336,
       "kind": "toast.success",
       "title": {
         "form": "literal",
@@ -14553,7 +14553,7 @@
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 336,
+      "line": 340,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14643,7 +14643,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 156,
+      "line": 151,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14653,7 +14653,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 195,
+      "line": 190,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -14673,7 +14673,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 208,
+      "line": 203,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14693,7 +14693,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 224,
+      "line": 219,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -14713,7 +14713,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 236,
+      "line": 231,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14723,7 +14723,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 245,
+      "line": 240,
       "kind": "toast.warning",
       "title": {
         "form": "literal",
@@ -14733,7 +14733,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 256,
+      "line": 251,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14743,7 +14743,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 264,
+      "line": 259,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14753,7 +14753,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 276,
+      "line": 271,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -14783,6 +14783,16 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
+      "line": 281,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "shopsErrorMessage(err)"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/shops/ShopItemEditor.tsx",
       "line": 286,
       "kind": "toast.error",
       "title": {
@@ -14793,17 +14803,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 291,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "shopsErrorMessage(err)"
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 312,
+      "line": 307,
       "kind": "toast.success",
       "title": {
         "form": "literal",

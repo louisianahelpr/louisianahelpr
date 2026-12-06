@@ -72,7 +72,7 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   invalid_lead_time: "Set how many days you need, from 0 (same day) to 60.",
   invalid_stock: "Set how many you have ready, from 0 to 9,999, or leave it blank if you make each order.",
   item_not_found: "This item isn't available.",
-  shop_not_selling: "Turn on selling for your shop first (My shop, What your shop offers).",
+  shop_not_selling: "Turn on 'Buy from your price list' for your shop first (Edit my shop, What buyers can do).",
   too_many_items: "A shop can list up to 100 items. Take one down to add another.",
   item_not_editable: "This item can't be changed any more.",
   invalid_daily_cap: "Set the most orders you take a day, from 1 to 200, or leave it blank.",

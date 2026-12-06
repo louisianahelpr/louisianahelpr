@@ -10,6 +10,7 @@ import { sayComingSoon } from "@/components/mobileNav/useSectionTabs";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { useFeature } from "@/hooks/useFeature";
 import { SELL_START_PATH, SELL_FREE_PATH, WANTED_POST_PATH } from "@/lib/declutter/sellChooser";
+import { leaveIsGuarded } from "@/lib/leaveGuardRegistry";
 import { hapticLight } from "@/lib/haptics";
 import { SoonPill } from "@/components/sections/SoonPill";
 import { PreviewPill } from "@/components/sections/PreviewPill";
@@ -104,7 +105,7 @@ export function CreateSheet({ open, onOpenChange }: { open: boolean; onOpenChang
   const go = (path: string) => {
     hapticLight();
     onOpenChange(false);
-    navigate(path);
+    if (!leaveIsGuarded(path)) navigate(path); // SHO-046: a form with unsaved edits asks first
   };
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>

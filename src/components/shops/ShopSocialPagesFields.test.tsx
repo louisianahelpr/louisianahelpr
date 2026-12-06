@@ -8,7 +8,7 @@
  * @mutate src/components/shops/shopEditForm.tsx |     if (!r.ok) out[kind] = shopLinkErrorWords(r.code) ?? SHOP_LINK_ERROR_COPY[r.code]; |
  * @mutate src/lib/shops/api.ts |         Object.assign(thrown as object, { linkKind: kind, linkCode: code }); |
  * @mutate src/components/shops/shopEditForm.tsx |   link_hub: "shb.social.err.hub", |   link_hub: "shb.social.err.shortener",
- * @mutate src/components/shops/ShopEditView.tsx |       await saveLinksIfChanged(form, myId.data ? shop.data?.links : null); |
+ * @mutate src/components/shops/ShopEditView.tsx |       if (!hidden) await saveLinksIfChanged(form, myId.data ? shop.data?.links : null); |
  * @mutate src/components/shops/shopEditForm.tsx |     return !r.ok \|\| r.url !== (saved?.[k] ?? null); |     return false;
  * @mutate src/components/shops/PublicShopView.tsx | links={shop.links} |
  * @mutate src/components/shops/ShopView.tsx | links={s.links} |

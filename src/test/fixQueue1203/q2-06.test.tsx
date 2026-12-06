@@ -12,11 +12,13 @@
  * @mutate src/components/shops/ShopEditView.tsx |   const lockedNote = hidden ? t("shb.edit.lockedHidden") : paused ? t("shb.edit.lockedPaused") : null; |   const lockedNote = null as string \| null;
  * @mutate src/components/shops/ShopEditView.tsx | disabled={save.isPending \|\| paused \|\| (!!myId.data && !mainDirty)} | disabled={save.isPending}
  * @mutate src/components/shops/ShopEditView.tsx |   const mainDirty = newShopDirty \|\| (loaded | const mainDirty = (loaded
- * @mutate src/components/shops/ShopEditView.tsx |   useLeaveGuard(anyUnsaved && !confirmLeave && !leaving, askToLeave); |   useLeaveGuard(false, askToLeave);
+ * @mutate src/components/shops/ShopEditView.tsx |   useLeaveGuard(anyUnsaved && !confirmLeave && !leaving, askToLeave, itemUnsaved); |   useLeaveGuard(false, askToLeave, itemUnsaved);
  * @mutate src/components/shops/ShopEditNotices.tsx |       <ShopMyStrikes /> |       {null}
  * @mutate src/components/shops/ShopOffersFields.tsx |   const sellingOff = savedSelling && !form.offersSelling && liveItems > 0; |   const sellingOff = false;
- * @mutate src/components/shops/ShopEditView.tsx |         </div>\n        {leaveDialog}\n |         </div>\n
+ * @mutate src/components/shops/ShopEditView.tsx |         </UnsavedSectionsProvider>\n        {leaveDialog}\n |         </UnsavedSectionsProvider>\n
  * @mutate src/components/shops/ShopEditView.tsx |         />\n        {leaveDialog}\n |         />\n
+ * @mutate src/components/shops/ShopEditView.tsx |       if (!hidden) await saveLinksIfChanged( |       await saveLinksIfChanged(
+ * @mutate src/components/shops/ShopSocialPagesFields.tsx |             disabled={!!lockedNote}\n | \n
  * @mutate src/hooks/useLeaveGuard.ts |       if (!onTop \|\| markedOnTop()) return; |       return;
  * @mutate src/lib/shops/api.ts |   const res = await supabase.rpc("shops_save_my_shop_all", { |   const res = await supabase.rpc("shops_save_my_shop_allx", {
  */
@@ -59,6 +61,7 @@ const api = vi.hoisted(() => ({
   fetchMyShopId: vi.fn(async () => "s1" as string | null),
   saveMyShopAll: vi.fn(async () => "s1"),
   saveMyShop: vi.fn(async () => "s1"),
+  setMyShopLinks: vi.fn(async () => undefined),
   setShopHours: vi.fn(async () => 0),
 }));
 vi.mock("@/lib/shops/api", async (orig) => ({
@@ -147,6 +150,8 @@ describe("SHO-045: what buyers can do", () => {
     expect(screen.getByRole("checkbox", { name: /Ask you for something custom/ })).toBeTruthy();
     expect(screen.getByText(enShopsBrowse["shb.edit.quotesHint"]).textContent).toContain("on your Shop tab");
     const { SHOPS_ERROR_COPY } = await import("@/lib/shops/errors");
+    expect(Object.values(SHOPS_ERROR_COPY).filter((m) => m.includes("What your shop offers"))).toEqual([]);
+    expect(SHOPS_ERROR_COPY.shop_not_selling).toBe("Turn on 'Buy from your price list' for your shop first (Edit my shop, What buyers can do).");
     expect(SHOPS_ERROR_COPY.offers_required).toBe("Choose at least one: a price list, custom requests, or both.");
   });
 
@@ -199,6 +204,31 @@ describe("SHO-041: Shops strikes and a hidden shop", () => {
     // Name, About, town and hours still save (the server lets them).
     fireEvent.change(screen.getByLabelText("About"), { target: { value: "Kolaches and pies." } });
     await waitFor(() => expect((screen.getByRole("button", { name: "Save my shop" }) as HTMLButtonElement).disabled).toBe(false));
+  });
+
+  it("SHO-041 a hidden shop's link boxes are off and say why, and Save never sends them", async () => {
+    api.fetchShop.mockResolvedValue(page({ hidden: true, hidden_reason: "Selling alcohol." }));
+    renderEdit();
+    await ready();
+    expect(screen.getByTestId("shop-social-locked").textContent).toBe(enShopsBrowse["shb.edit.lockedHidden"]);
+    for (const k of ["instagram", "facebook", "tiktok"]) expect((document.getElementById(`shop-${k}`) as HTMLInputElement).disabled, k).toBe(true);
+    expect(screen.getByTestId("shop-hidden-notice").textContent).toContain("Photos, links, questions and items stay locked");
+  });
+
+  it("SHO-041 a hidden shop's Save saves the shop once and leaves the links alone", async () => {
+    // A link typed before the shop was hidden (the boxes are off now): the saved copy still has none.
+    const qc = renderEdit();
+    await ready();
+    expect(screen.queryByTestId("shop-social-locked")).toBeNull();
+    fireEvent.change(document.getElementById("shop-instagram") as HTMLInputElement, { target: { value: "@bayoubakes" } });
+    fireEvent.change(screen.getByLabelText("About"), { target: { value: "Kolaches and pies." } });
+    api.fetchShop.mockResolvedValue(page({ hidden: true, hidden_reason: "Selling alcohol." }));
+    await act(async () => { await qc.invalidateQueries({ queryKey: ["shops", "page"] }); });
+    await screen.findByTestId("shop-social-locked");
+    fireEvent.click(screen.getByRole("button", { name: "Save my shop" }));
+    expect(await screen.findByText("Shop page")).toBeTruthy();
+    expect(api.saveMyShopAll).toHaveBeenCalledTimes(1);
+    expect(api.setMyShopLinks).not.toHaveBeenCalled();
   });
 
   it("SHO-041 a showing shop with no strikes shows neither notice", async () => {

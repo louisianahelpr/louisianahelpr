@@ -431,7 +431,7 @@ describe("ShopItemEditor", () => {
     expect(screen.queryByLabelText("Days you need to make it")).toBeNull();
   });
 
-  // @mutate src/components/shops/ShopItemEditor.tsx |       void qc.invalidateQueries({ queryKey: ["shops", "items"] }).then(stockBase.reseed);\n    },\n    onError: errorUnderFieldOrToast, |       void qc.invalidateQueries({ queryKey: ["shops", "items"] }).then(stockBase.reseed);\n    },\n    onError: (err) => toast.error(shopsErrorMessage(err)),
+  // @mutate src/components/shops/ShopItemEditor.tsx |       void qc.invalidateQueries({ queryKey: ["shops", "items"] }).then(() => stockBase.reseed());\n    },\n    onError: errorUnderFieldOrToast, |       void qc.invalidateQueries({ queryKey: ["shops", "items"] }).then(() => stockBase.reseed());\n    },\n    onError: (err) => toast.error(shopsErrorMessage(err)),
   it("S041: a refused stock count from 'Save stock and ready time' shows under the stock box, not as a toast", async () => {
     renderWith(<ShopItemEditor ownerId="u1" item={item({ status: "live", stock_count: 3 })} onCreated={() => {}} onDone={() => {}} />);
     const stock = screen.getByLabelText("How many are ready");

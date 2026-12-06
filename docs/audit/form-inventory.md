@@ -594,7 +594,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/shops/ShopOffersFields.tsx` | checkbox/switch/radio×3 |  |  | shop-storefront · shop-selling · shop-selling-off-warning · shop-quotes · custom-orders-need-setup |
 | `src/components/shops/ShopPermitSection.tsx` | input×2, select×1, date/calendar×1 | file, date |  | shop-permit · shop-permit-heading · Loading your permits · shop-permit-row · shop-permit-locked |
 | `src/components/shops/ShopPickupAddressSection.tsx` | input×4 | text | 120, 60, 5 | shop-pickup-address · shop-pickup-heading · Loading your pickup address · pickup-address-refused · pickup-line1 · pickup-line2 · pickup-city · pickup-zip |
-| `src/components/shops/ShopSocialPagesFields.tsx` | input×1 | text | 200 | shop-social-pages |
+| `src/components/shops/ShopSocialPagesFields.tsx` | input×1 | text | 200 | shop-social-pages · shop-social-locked |
 
 ## /shops/orders, /shops/dashboard
 

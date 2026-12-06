@@ -340,10 +340,11 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.edit.sellingOffMany": "Sus {n} artículos publicados salen de su página hasta que vuelva a activar esto.",
   "shb.edit.hiddenTitle": "Louisiana Helpr ocultó su tienda.",
   "shb.edit.hiddenReason": "Motivo: {reason}",
-  "shb.edit.hiddenBody": "Los compradores no la ven por ahora. Aquí puede corregir el nombre, la descripción, el pueblo y el horario. Las fotos, las preguntas y los artículos quedan bloqueados hasta que volvamos a mostrar su tienda.",
+  "shb.edit.hiddenBody": "Los compradores no la ven por ahora. Aquí puede corregir el nombre, la descripción, el pueblo y el horario. Las fotos, los enlaces, las preguntas y los artículos quedan bloqueados hasta que volvamos a mostrar su tienda.",
   "shb.edit.contactSupport": "Contactar a soporte",
   "shb.edit.lockedHidden": "No disponible mientras su tienda está oculta.",
   "shb.edit.lockedPaused": "No disponible mientras Tiendas está en pausa para usted.",
   "shb.edit.pausedOpen": "No puede abrir una tienda mientras Tiendas está en pausa para usted. La fecha en que vuelve a abrir está arriba.",
   "shb.edit.pausedSave": "No puede cambiar su tienda mientras Tiendas está en pausa para usted. Los pedidos que ya tiene todavía hay que terminarlos.",
+  "shb.unsaved.items": "Artículos",
 };

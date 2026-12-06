@@ -12,7 +12,7 @@
  *  3. item_changed (lh-authz-rls re-review N1) has its words.
  *
  * @mutate src/lib/shops/errors.ts |   if (err instanceof ListingPhotoError && err.message) return err.message;\n | \n
- * @mutate src/lib/shops/errors.ts |   if (e.code === "23514" && /does not allow contact details in Shops\.$/.test(message)) return message; |   if (e.code === "23514" && /members reach you with the Message button/.test(message)) return message;
+ * @mutate src/lib/shops/errors.ts |   if (/does not allow contact details in Shops\.$/.test(message)) return message; |   if (/members reach you with the Message button/.test(message)) return message;
  * @mutate supabase/migrations/20261019072541_shops_faqs.sql | off your items; Louisiana Helpr does not allow contact details in Shops.'; | off your items; members reach you with the Message button.';
  * @mutate supabase/migrations/20261203192627_shops_social_pages.sql | v_where \|\| '. Keep phone numbers, emails, websites and social accounts out of your shop''s text. Add your social pages under Social pages instead.'; | v_where \|\| '. Keep phone numbers, emails, websites and social accounts off your shop; members reach you with the Message button.';
  *

@@ -29,7 +29,7 @@ const h = vi.hoisted(() => {
     const q = { table, ops: [] as [string, unknown[]][] };
     reads.push(q);
     const b: Record<string, (...a: unknown[]) => unknown> = {};
-    for (const m of ["select", "eq", "not", "order"]) b[m] = (...a: unknown[]) => (q.ops.push([m, a]), b);
+    for (const m of ["select", "eq", "not", "or", "order"]) b[m] = (...a: unknown[]) => (q.ops.push([m, a]), b);
     for (const m of ["limit", "maybeSingle"]) b[m] = (...a: unknown[]) => (q.ops.push([m, a]), Promise.resolve(next()));
     return b;
   };

@@ -80,14 +80,20 @@ export async function handleChargeRefundUpdated(
       chargeId: typeof refund.charge === "string" ? refund.charge : refund.charge?.id ?? null,
       refundId: refund.id, refundStatus: String(refund.status), amountCents: Number(refund.amount ?? 0), logStep,
     });
-    const { data: reopened, error: sErr } = await supabase.rpc("shop_refund_reversed", {
+    // SHO-294 (12-03): the row reopens for ONE fresh run of tries; a second failure, or a card Stripe says can never
+    // take a refund, holds it for a person (held_for_review) and tells the buyer (shop_refund_reopen_or_hold).
+    const { data: outcome, error: sErr } = await supabase.rpc("shop_refund_reopen_or_hold", {
       p_refund_id: meta.shop_refund_id, p_stripe_refund_id: refund.id,
+      p_why: `${refund.status}: ${refund.failure_reason ?? "no reason given"}`,
     });
-    if (sErr) throw new Error(`shop_refund_reversed failed for ${refund.status} refund ${refund.id}: ${sErr.message}`);
+    if (sErr) throw new Error(`shop_refund_reopen_or_hold failed for ${refund.status} refund ${refund.id}: ${sErr.message}`);
+    const held = outcome === "held";
     await postSlackOpsAlert({
-      kind: "stripe_webhook_error", severity: "warning", oncePerDayKey: `shop-refund-reversed-${refund.id}`,
-      title: `Shops refund ${refund.status}`,
-      message: reopened === true
+      kind: "stripe_webhook_error", severity: held ? "critical" : "warning", oncePerDayKey: `shop-refund-reversed-${refund.id}`,
+      title: held ? `Shops refund ${refund.status} again: HELD, refund it another way` : `Shops refund ${refund.status}`,
+      message: held
+        ? `Stripe moved Shops refund ${refund.id} ($${(Number(refund.amount ?? 0) / 100).toFixed(2)}) to ${refund.status} (${refund.failure_reason ?? "no reason given"}). The buyer has NOT been repaid and no more tries are sent: the row is Held for review. Settle it by hand from the admin held list; the buyer was told.`
+        : outcome === "reopened"
         ? "Stripe failed a Shops refund after it was recorded; the row is reopened and declutter-money sends a new one."
         : "Stripe failed a Shops refund that no row recorded as sent; check the order.",
       fields: { Refund: refund.id, ShopRefund: meta.shop_refund_id, Order: meta.order_id ?? "?" },

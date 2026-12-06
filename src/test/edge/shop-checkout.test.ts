@@ -1410,19 +1410,20 @@ describe("stripe-webhook: H6, a shop order's tax is recorded at CAPTURE and reve
       data: { object: { ...DELIVERY_REFUND, status: "failed", payment_intent: "pi_shop" } } });
     expect(res.status).toBe(200);
     expect(rpcs("shop_delivery_refund_reversed")).toHaveLength(1);
-    expect(rpcs("shop_refund_reversed")).toHaveLength(0);
+    expect(rpcs("shop_refund_reopen_or_hold")).toHaveLength(0);
     expect(stripeMock.tax.transactions.createReversal).not.toHaveBeenCalled();
   });
 
   it("a Shops refund that later FAILS undoes its own tax reversal before the row reopens", async () => {
     stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_shop", metadata: { ...TAXED, tax_transaction_id: "tax_txn_shop", tax_rev_re_shop: "taxrev_shop" } });
     stripeMock.tax.transactions.createReversal.mockResolvedValue({ id: "taxrev_undo" });
-    scenario.rpc.shop_refund_reversed = true;
+    // SHO-294 (12-03): the webhook now calls shop_refund_reopen_or_hold (reopen once, then hold).
+    scenario.rpc.shop_refund_reopen_or_hold = "reopened";
     const res = await deliver({ id: "evt_ref_fail", type: "charge.refund.updated",
       data: { object: { id: "re_shop", status: "failed", amount: 3000, payment_intent: "pi_shop", charge: "ch_shop", metadata: { kind: "shop_refund", shop_refund_id: "r1", order_id: ORDER } } } });
     expect(res.status).toBe(200);
     expect(stripeMock.tax.transactions.createReversal.mock.calls[0][0]).toMatchObject({ mode: "full", original_transaction: "taxrev_shop", reference: "refund-failed:re_shop" });
-    expect(rpcs("shop_refund_reversed")).toHaveLength(1);
+    expect(rpcs("shop_refund_reopen_or_hold")).toHaveLength(1);
   });
 });
 

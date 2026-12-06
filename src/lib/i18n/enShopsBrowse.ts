@@ -310,6 +310,20 @@ export const enShopsBrowse = {
   "shb.held.reason.meat": "Home-kitchen food cannot contain meat or fish (needs a health permit).",
   "shb.held.reason.canned": "Home-canned vegetables or meat are not allowed (pickles and acidified foods are).",
   "shb.held.reason.inflatable": "Sounds like an inflatable (bounce houses need state inspection paperwork, coming later).",
+  // Fix queue 12-03 Q2-02 (SHO-260): a no-show after the shop said it handed the order over.
+  "shb.err.alreadyHandedOver": "You said you handed it over. If the buyer says they didn't get it, Louisiana Helpr decides.",
+  // SHO-198: back from the payment page before the order shows.
+  "shb.ord.finishingTitle": "Finishing your order...",
+  "shb.ord.finishingBody": "Your card hold is going through. Your order shows here in a few seconds.",
+  "shb.ord.slowTitle": "This is taking longer than usual.",
+  "shb.ord.slowBody": "You're only charged if the shop accepts. Check back in a minute or watch your notifications.",
+  "shb.ord.leftPayment": "You left the payment page. Nothing was charged. Your order is still here.",
+  // SHO-069: the shop owner's dashboard says the shop is paused.
+  "shb.dash.pausedTitle": "Your shop is paused. Buyers can't order.",
+  "shb.dash.pausedBody": "Open it again when you're ready to take orders.",
+  "shb.dash.openAgain": "Open my shop again",
+  "shb.dash.openedAgain": "Your shop is open again.",
+  "shb.dash.hoursLink": "Open days, hours and pickup address",
 } as const;
 
 addEnglish(enShopsBrowse);

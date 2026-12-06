@@ -61,6 +61,8 @@ import { ShopCancelOrder } from "./ShopOrderCancel";
 import { t as tr } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 import ShopSetupCard from "./ShopSetupCard";
+import ShopPausedBanner from "./ShopPausedBanner";
+import ShopDailyCap from "./ShopDailyCap";
 
 /**
  * A seller's order card title (Area 07 M3): the buyer's first name and the first item, "Ann · 2 × Pecan pralines",
@@ -208,6 +210,8 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
         {/* SHO-004: "Shops is paused for now" while the switch is off and this shop still has an open order. */}
         <ShopsPausedNotice />
         {/* SHO-038 (deep audit 12-03): the owner's setup steps, pickup address first, until each is done. */}
+        {/* SHO-069 (12-03): the shop's own pause (not the Shops switch above) says so here, with Open again. */}
+        {!paused && <ShopPausedBanner shopId={myId.data} />}
         {!paused && <ShopSetupCard shopId={myId.data} />}
         {!paused && header?.(myId.data)}
         {/* Area 07 M5: the settings sat under every order with no way to them from the top; one link jumps there
@@ -330,6 +334,12 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
           )}
           <CancelPolicyPicker shopId={myId.data} />
           <CustomOrdersPicker shopId={myId.data} />
+          {/* SHO-069: the daily order limit lived only under the items list on Edit my shop; the hours and pickup
+              address are one link away. */}
+          <ShopDailyCap shopId={myId.data} />
+          <Button asChild variant="outline" size="sm" className="rounded-full">
+            <Link to="/shops/mine" data-testid="shop-settings-hours-link">{t("shb.dash.hoursLink")}</Link>
+          </Button>
           {footer}
         </section>
       </div>}

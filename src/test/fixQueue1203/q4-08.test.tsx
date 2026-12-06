@@ -13,6 +13,10 @@
  * @mutate src/components/schedule/ChangeJobSheet.tsx |         <SheetHero title={t("jw.askNewDateTimeTitle")} /> |         <SheetHero title="Change this job" />
  * @mutate src/components/schedule/ChangeJobSheet.tsx |                   {d === dateNeeded ? <span | {d === "never" ? <span
  * @mutate src/components/jobConfirmationWords.ts |     ? wordInLang("jw.helprWaitingNamed", | ? (() => "")("jw.helprWaitingNamed",
+ * @mutate supabase/migrations/20261206043000_dayof_confirm_through_rpc.sql |      AND NEW.helper_dayof_confirmed_at IS NOT NULL | AND false
+ * @mutate supabase/migrations/20261206043000_dayof_confirm_through_rpc.sql |      AND NEW.poster_confirmed_at IS NOT NULL | AND false
+ * @mutate src/components/JobConfirmation.tsx | await supabase.rpc("confirm_job_still_on", { p_job_id: jobId }) | await supabase.from("jobs").update({ [field]: confirmedAt } as never).eq("id", jobId).select("id")
+ * (JOB-238's SQL is proved by executing it: src/test/pglite/dayofConfirmThroughRpc.pglite.mjs, red before / green after.)
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
@@ -303,6 +307,29 @@ describe("Q4-08", () => {
     const body = fn("helper_mark_on_the_way");
     expect(body).toContain("HINT = 'Open the job and tap Confirm before heading out.'");
     expect(body).not.toMatch(/Confirm you''ll be at the job|Confirm You''ll Be at the Job/);
+  });
+
+  it("JOB-238: the day-before confirm stamps go through confirm_job_still_on; a direct client stamp is refused", () => {
+    const wl = fn("enforce_helper_jobs_column_whitelist");
+    // Clears still pass (helper_cancel_booking, helper_abort_job, ban settlements); a stamp needs the RPC's flag.
+    expect(wl).toMatch(/NEW\.helper_dayof_confirmed_at IS DISTINCT FROM OLD\.helper_dayof_confirmed_at\s+AND NEW\.helper_dayof_confirmed_at IS NOT NULL\s+AND current_setting\('app\.confirm_rpc', true\) IS DISTINCT FROM '1' THEN\s+RAISE EXCEPTION/);
+    const pl = fn("enforce_poster_jobs_money_lock");
+    expect(pl).toMatch(/NEW\.poster_confirmed_at IS DISTINCT FROM OLD\.poster_confirmed_at\s+AND NEW\.poster_confirmed_at IS NOT NULL\s+AND current_setting\('app\.confirm_rpc', true\) IS DISTINCT FROM '1' THEN\s+RAISE EXCEPTION/);
+    const rpc = fn("confirm_job_still_on");
+    expect(rpc).toMatch(/SECURITY DEFINER/);
+    expect(rpc).toMatch(/v_job\.status NOT IN \('accepted', 'in_progress'\)/);
+    expect(rpc).toMatch(/v_now < v_opens/);
+    expect(rpc).toMatch(/v_now >= v_closes/);
+    expect(rpc).toMatch(/SET poster_confirmed_at = v_now/);
+    expect(rpc).toMatch(/SET helper_dayof_confirmed_at = v_now/);
+    // The flag is set only around the one UPDATE and cleared right after.
+    expect(rpc).toMatch(/set_config\('app\.confirm_rpc', '', true\)/);
+    const mig = readFileSync(join(MIG, "20261206043000_dayof_confirm_through_rpc.sql"), "utf8");
+    expect(mig).toMatch(/REVOKE ALL ON FUNCTION public\.confirm_job_still_on\(uuid\) FROM PUBLIC, anon;/);
+    // The client never writes either stamp itself, and never sends its own clock.
+    const card = blankSqlComments(readFileSync(join(process.cwd(), "src/components/JobConfirmation.tsx"), "utf8"));
+    expect(card).toContain('supabase.rpc("confirm_job_still_on", { p_job_id: jobId })');
+    expect(card).not.toMatch(/\.update\(\s*\{\s*\[field\]/);
   });
 
 });

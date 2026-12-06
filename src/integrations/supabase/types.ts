@@ -23337,6 +23337,10 @@ export type Database = {
         Args: { p_continue_id: string }
         Returns: Json
       }
+      confirm_job_still_on: {
+        Args: { p_job_id: string }
+        Returns: string
+      }
       continue_day_clear_done: {
         Args: { p_job_id: string }
         Returns: string

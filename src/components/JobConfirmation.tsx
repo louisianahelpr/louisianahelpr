@@ -20,7 +20,6 @@ import { slotLabel } from "@/components/tracker/jobProgressState";
 import { JOB_TIMEZONE } from "../../supabase/functions/_shared/cancellationFee";
 import { toast } from "sonner";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
-import { unwrapMutation, mutationErrorMessage, isWriteRejected } from "@/lib/mutationResult";
 import { report } from "@/lib/errorLogger";
 import { recordConfirmInActivityCache } from "@/lib/confirmActivityCache";
 import { JobStepRowSlot } from "@/components/job-card/jobStepRow";
@@ -271,40 +270,30 @@ export function JobConfirmation({
     // days ago), so re-writing it here made this card a no-op for helpers and the "we ask you both" copy a
     // poster-only promise — the 2026-08-24 lifecycle review's first finding.
     const field = isOwner ? "poster_confirmed_at" : "helper_dayof_confirmed_at";
-    // Cast: Supabase generated types reject computed-key updates because the index signature widens to `[x: string]:
-    // never`. Runtime accepts any valid column name; the `field` variable is constrained above to one of two known
-    // column names.
-    //
-    // .select("id") + unwrapMutation, NOT a bare `const { error }`: this is the ONE write behind the step the card
-    // itself calls "what unlocks the rest of the tracker", and an UPDATE that matches zero rows (RLS, a job cancelled
-    // out from under the card, a stale id) returns `{ data: [], error: null }`. Without the row count this sailed
-    // down the success path — it set the local "confirmed ✓" state AND notified the other party that a confirmation
-    // had happened, while `poster_confirmed_at` / `helper_dayof_confirmed_at` stayed null and the tracker never
-    // advanced past Accepted. Both sides then believed a step had completed that had not. (CLAUDE.md: "a null error
-    // does NOT mean the write happened".)
+    // JOB-238: the stamp is written by confirm_job_still_on, never by a client UPDATE. The server checks the caller
+    // is this job's poster or booked Helpr, the job is booked and the window is open, and stamps its own clock: a
+    // direct PATCH let a Helpr stamp it days early (or with any time) and silence every reminder and the repost.
+    // The RPC raises when nothing was written (job_not_live, not_your_job, confirm_not_open, ...), so the old
+    // zero-row case (a job cancelled out from under the card) arrives here as an error, not as a quiet success.
     let confirmFailed = false;
-    const confirmedAt = new Date().toISOString();
+    let confirmedAt = new Date().toISOString();
     try {
-      unwrapMutation(
-        await supabase
-          .from("jobs")
-          .update({ [field]: confirmedAt } as never)
-          .eq("id", jobId)
-          .select("id"),
-        {
-          action: "confirm the job",
-          rejectedMessage:
-            "We couldn't record that confirmation — this job may have been cancelled. Refresh the page.",
-          context: { jobId, field },
-        },
-      );
+      const { data, error } = await supabase.rpc("confirm_job_still_on", { p_job_id: jobId });
+      if (error) throw error;
+      if (typeof data === "string" && data) confirmedAt = data;
     } catch (err) {
-      if (!isWriteRejected(err)) {
-        report(err, { tags: { source: "JobConfirmation.handleConfirm" } });
+      const errText = err instanceof Error ? err.message : String((err as { message?: unknown } | null)?.message ?? err);
+      const jobGone = /job_not_live|not_your_job|job_not_found|confirm_closed/.test(errText);
+      if (!jobGone) {
+        report(err, { tags: { source: "JobConfirmation.handleConfirm" }, context: { jobId, field } });
       }
       confirmFailed = true;
       hapticError();
-      toast.error(mutationErrorMessage(err, "We couldn't confirm just now — please try again."));
+      toast.error(
+        jobGone
+          ? "We couldn't record that confirmation — this job may have been cancelled. Refresh the page."
+          : "We couldn't confirm just now — please try again.",
+      );
     }
     if (!confirmFailed) {
       hapticSuccess();

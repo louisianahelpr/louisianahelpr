@@ -96,7 +96,11 @@ describe("every client confirm write updates the shared activity cache", () => {
   const writers = trackedFiles("src")
     .filter((f) => /\.(ts|tsx)$/.test(f) && !/\.test\.(ts|tsx)$/.test(f) && !f.startsWith("src/test/"))
     .map((f) => ({ f, src: blankComments(readFileSync(join(root, f), "utf8")) }))
-    .filter(({ src }) => /\.from\(\s*"jobs"\s*\)[\s\S]{0,200}?\.update\(/.test(src) && /"(poster_confirmed_at|helper_dayof_confirmed_at)"/.test(src));
+    // JOB-238 (Q4-08): the card's write is now the confirm_job_still_on RPC, which stamps either side's confirm; a
+    // direct jobs UPDATE of a stamp is refused by the server, but stays in the scan in case one comes back.
+    .filter(({ src }) =>
+      /\.rpc\(\s*"confirm_job_still_on"/.test(src) ||
+      (/\.from\(\s*"jobs"\s*\)[\s\S]{0,200}?\.update\(/.test(src) && /"(poster_confirmed_at|helper_dayof_confirmed_at)"/.test(src)));
 
   it("finds the confirm writers (inventory floor)", () => {
     expect(writers.length).toBeGreaterThan(0);

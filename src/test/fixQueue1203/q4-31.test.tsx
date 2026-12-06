@@ -322,7 +322,7 @@ describe("fix queue 12-03 Q4-31", () => {
     const delivered = { ...SOLD, handover: "seller_delivery", delivery_cents: 1000, price_cents: 4500 };
     st.cart = [delivered];
     st.booking = { order_id: "o1", side: "seller", order_status: "paid", status: "booked", slot_start: "2026-12-10T15:00:00Z", slot_end: "2026-12-10T16:00:00Z",
-      delivery_cents: 1000, dropoff_area: "Lafayette", handoff: "door", dropoff_address: null, proposed_start: null, proposed_by: null, proposals_left: 2,
+      delivery_cents: 1000, dropoff_area: "Lafayette", handoff: "leave", dropoff_address: null, proposed_start: null, proposed_by: null, proposals_left: 2,
       delivered_at: null, delivered_photo_path: null, confirmed_at: null, not_delivered_from: null };
     const card = wrap(<SellerDeliveryStatus orderId="o1" side="seller" itemsCents={4500} />);
     expect((await screen.findByText(/after the handover/)).closest("[data-money-note]")?.textContent)

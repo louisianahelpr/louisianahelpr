@@ -32,6 +32,7 @@
 // labelled two-hour signal, which is a choice the helper can see rather than a
 // default they cannot.
 
+import { Button } from "@/components/ui/button";
 import { useState, useEffect, useCallback } from "react";
 import { report } from "@/lib/errorLogger";
 import { HelperAvailability } from "@/components/HelperAvailability";
@@ -360,13 +361,15 @@ export function AvailabilityTab({ userId, onBack }: AvailabilityTabProps) {
       {statusFailed && (
         <div role="alert" data-testid="availability-status-failed" className="flex items-center justify-between gap-3 px-1">
           <p className="text-ds-13 text-foreground">{wordInLang("jh.a.statusFailed", "We couldn't load these two switches.")}</p>
-          <button
+          <Button
             type="button"
-            className="min-h-11 shrink-0 px-2 text-ds-13 font-semibold text-primary underline underline-offset-2"
+            variant="link"
+            size="inlineTap"
+            className="shrink-0 px-2 text-ds-13 font-semibold underline underline-offset-2"
             onClick={() => { setStatusFailed(false); setStatusTry((n) => n + 1); }}
           >
             {wordInLang("jh.a.tryAgain", "Try again")}
-          </button>
+          </Button>
         </div>
       )}
 

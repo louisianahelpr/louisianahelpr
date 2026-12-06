@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowUp } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { giftGuides as G } from "@/content/giftGuides";
 
 /** Every element that scrolls a guide page: the document on the web, the app shell's scroller in the app. */
@@ -46,16 +47,18 @@ export function GuideBackToTop() {
     });
   };
   return createPortal(
-    <button
+    <Button
       type="button"
+      variant="outline"
+      size="wrapSm"
       onClick={toTop}
       data-gift-back-to-top=""
-      className="fixed right-4 z-40 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-ds-14 font-semibold text-[hsl(var(--olivewood))] shadow-md hover:bg-muted"
+      className="fixed right-4 z-40 gap-1.5 rounded-full bg-card font-semibold text-[hsl(var(--olivewood))] shadow-md"
       style={{ bottom: "calc(72px + env(safe-area-inset-bottom) + var(--bottom-nav-h, 96px))" }}
     >
       <ArrowUp className="h-4 w-4 shrink-0" aria-hidden />
       {G.backToTop}
-    </button>,
+    </Button>,
     document.body,
   );
 }

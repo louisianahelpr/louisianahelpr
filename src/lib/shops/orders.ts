@@ -209,6 +209,19 @@ export interface ShopOrder {
   preorder_moved_at?: string | null;
   /** The shop's name (buyer list only); null once the shop is gone or hidden from the buyer. */
   shops?: { name: string } | null;
+  /** SHO-295 (12-03): the order's one app refund (shop_refunds, read by column grant), so the card says what came
+   * back and whether it went through. PostgREST hands a one-to-one embed back as an object; an array is read too. */
+  shop_refunds?: ShopOrderRefund | ShopOrderRefund[] | null;
+}
+
+export interface ShopOrderRefund {
+  refund_cents: number;
+  kept_cents: number;
+  tax_kept_cents: number;
+  status: "pending" | "succeeded" | "failed" | "held_for_review" | "settled_by_hand";
+  executed_at: string | null;
+  fee_policy: "keep_card_fee" | "full_shop_pays_fee" | "full_platform_absorbs";
+  card_fee_cents: number;
 }
 
 export interface OrderTerms {
@@ -232,13 +245,25 @@ const ORDER_COLUMNS =
   "id, buyer_id, seller_id, shop_id, status, close_reason, ready_date, cancel_policy, ready_tap_cancel, note, decline_reason, items_cents, " +
   "premium_cents, tax_cents, total_cents, created_at, held_at, accept_by, accepted_at, captured_at, closed_at, handover_mode, fulfillment, delivery_cents, helpr_unfilled_at, handed_over_at, " +
   "payment_plan, deposit_cents, balance_cents, balance_captured_at, balance_failed_at, preorder_item_id, preorder_moved_at, is_digital, setup_fee_cents, setup_fee_state, " +
-  "shop_order_lines (id, item_id, title, kind, unit_cents, quantity, line_cents, at_buyer)";
+  "shop_order_lines (id, item_id, title, kind, unit_cents, quantity, line_cents, at_buyer), " +
+  // SHO-295 (12-03): every column here is in shop_refunds' authenticated column grant (20261019071055).
+  "shop_refunds (refund_cents, kept_cents, tax_kept_cents, status, executed_at, fee_policy, card_fee_cents)";
+
+/**
+ * SHO-193 (12-03): an order that never reached the shop is not an order to show. Every refusal after the order froze
+ * closes it as 'cancelled' / buyer_cancelled, and an abandoned Stripe page is swept to expired / page_unpaid, both with
+ * no hold. The shop sees only orders that got a hold or were paid; the buyer also sees a hold that came back inside
+ * shop_mark_order_held before held_at was set (its notice links here, with the S031 words for it).
+ */
+export const SHOP_SIDE_REACHED = "held_at.not.is.null,accepted_at.not.is.null";
+export const BUYER_SIDE_REACHED = `${SHOP_SIDE_REACHED},close_reason.in.(day_full,amount_mismatch,order_closed)`;
 
 /** The member's orders as a buyer (newest first); a page that was never paid is not an order to show. */
 export async function fetchMyOrders(userId: string): Promise<ShopOrder[]> {
   const rows = unwrap(
     await supabase.from("shop_orders").select(`${ORDER_COLUMNS}, shops (name)`).eq("buyer_id", userId)
-      .not("status", "in", "(awaiting_hold,superseded)").order("created_at", { ascending: false }).limit(100),
+      .not("status", "in", "(awaiting_hold,superseded)").or(BUYER_SIDE_REACHED)
+      .order("created_at", { ascending: false }).limit(100),
   );
   return (rows ?? []) as unknown as ShopOrder[];
 }
@@ -269,7 +294,8 @@ export const shopDashboardOrdersKey = (uid: string | null) => ["shops", "shop-or
 export async function fetchShopOrders(userId: string): Promise<ShopOrder[]> {
   const rows = unwrap(
     await supabase.from("shop_orders").select(ORDER_COLUMNS).eq("seller_id", userId)
-      .not("status", "in", "(awaiting_hold,superseded)").order("created_at", { ascending: false }).limit(100),
+      .not("status", "in", "(awaiting_hold,superseded)").or(SHOP_SIDE_REACHED)
+      .order("created_at", { ascending: false }).limit(100),
   );
   return (rows ?? []) as unknown as ShopOrder[];
 }
@@ -416,6 +442,8 @@ export async function requestOrder(args: {
   delivery?: { line1: string; line2?: string; city: string; postal_code: string } | null;
   /** Helpr delivery (slice 2): a Helpr delivers, at the price the buyer was shown (refused if it moved). */
   helprCents?: number | null;
+  /** SHO-198 (12-03): told the new order's id (shop-checkout answers it), so the app can read it after the payment page. */
+  onOrderId?: (orderId: string) => void;
 }): Promise<string> {
   const data = await invokeShopCheckout({
     action: "order", shop_id: args.shopId, lines: args.lines, ready_date: args.readyDate, note: args.note,
@@ -425,7 +453,18 @@ export async function requestOrder(args: {
     ...(args.delivery && args.helprCents ? { delivery_by: "helpr", delivery_cents: args.helprCents } : {}),
   });
   if (typeof data.url !== "string" || !data.url) throw new Error("payment_unavailable");
+  if (typeof data.order_id === "string" && data.order_id) args.onOrderId?.(data.order_id);
   return data.url;
+}
+
+/**
+ * SHO-198 (12-03): one of the buyer's own orders' status (RLS: the member's own rows), or null when there is no such
+ * row. Read when the in-app payment page closes, to tell a paid order (held once the webhook lands) from a page the
+ * buyer left without paying (still awaiting_hold).
+ */
+export async function fetchMyOrderStatus(orderId: string): Promise<string | null> {
+  const row = unwrap(await supabase.from("shop_orders").select("status").eq("id", orderId).maybeSingle()) as { status?: string } | null;
+  return typeof row?.status === "string" ? row.status : null;
 }
 
 /**

@@ -92,4 +92,10 @@ export const esShopOrders: Record<keyof typeof enShopOrders, string> = {
   "sho.adminPaidShop": "Louisiana Helpr revisó el reporte del comprador y le pagó a usted.",
   "sho.adminPaidBuyer": "Louisiana Helpr revisó su reporte y le pagó a la tienda. ¿Preguntas? Comuníquese con soporte desde la página de Ayuda.",
   "sho.closedByHelprShopPaid": "Cerrado por Louisiana Helpr (se le pagó a la tienda)",
+  "sho.refund.sent": "Se devolvieron {amount} el {date}. Las devoluciones a la tarjeta suelen aparecer en 5 a 10 días hábiles.",
+  "sho.refund.sending": "Su devolución de {amount} va en camino a su tarjeta.",
+  "sho.refund.late": "Su devolución de {amount} está tardando más de lo normal. Estamos en eso.",
+  "sho.refund.shopNotPaid": "No se paga. Al comprador se le devolvieron {amount}.",
+  "sho.refund.shopFee": "No se paga. El costo de la tarjeta de {fee} sale de su próximo pago.",
+  "sho.cancel.reasonHelp": "No ponga números de teléfono, correos ni enlaces. El comprador le puede escribir desde el pedido.",
 };

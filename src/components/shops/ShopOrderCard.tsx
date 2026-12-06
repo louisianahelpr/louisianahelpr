@@ -25,6 +25,7 @@ import { shopsErrorMessage } from "@/lib/shops/errors";
 import { ShopOrderMessageButton } from "./ShopTalk";
 import { ShopOrderReview } from "./ShopReviews";
 import ShopDigitalOrder from "./ShopDigitalOrder";
+import ShopOrderRefundLine from "./ShopOrderRefundLine";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopOrders";
 import { ShopsNotice } from "./shopsUi";
@@ -322,6 +323,8 @@ export function ShopOrderCard({
                 : t("sho.price", { amount: formatCents(shopGets) })}
         </p>
       )}
+      {/* SHO-295: what came back and whether it went through (nothing for an order with no refund). */}
+      <ShopOrderRefundLine order={order} side={side} />
       {side === "shop" && byHelpr && order.status === "accepted" && !order.handed_over_at && <HelprPickup orderId={order.id} />}
       <DepositRest order={order} side={side} />
       {/* Q1947: the chat with the other side, from the order (an order whose buyer deleted their account has none). */}

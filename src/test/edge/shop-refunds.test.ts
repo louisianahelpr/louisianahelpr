@@ -326,10 +326,10 @@ describe("shop-checkout order: the terms the buyer read", () => {
 });
 
 describe("stripe-webhook: a Shops refund Stripe failed later is reopened", () => {
-  it("charge.refund.updated failed with our metadata reopens the row (shop_refund_reversed), nothing else", async () => {
+  it("charge.refund.updated failed with our metadata reopens the row (shop_refund_reopen_or_hold, SHO-294), nothing else", async () => {
     env();
     const fn = await loadEdgeFunction("stripe-webhook");
-    scenario.rpc.shop_refund_reversed = true;
+    scenario.rpc.shop_refund_reopen_or_hold = "reopened";
     const event = {
       id: "evt_shop_refund_failed", type: "charge.refund.updated", livemode: true,
       data: { object: { id: "re_new", object: "refund", status: "failed", payment_intent: "pi_shop",
@@ -338,7 +338,7 @@ describe("stripe-webhook: a Shops refund Stripe failed later is reopened", () =>
     stripeMock.webhooks.constructEventAsync.mockResolvedValue({ ...event, created: 1_760_000_000 });
     const res = await fn.fetch(fn.request({ rawBody: "{}", headers: { "stripe-signature": "t=1,v1=x" } }));
     expect(res.status).toBe(200);
-    expect(rpcs("shop_refund_reversed")[0]?.args).toEqual({ p_refund_id: REFUND, p_stripe_refund_id: "re_new" });
+    expect(rpcs("shop_refund_reopen_or_hold")[0]?.args).toEqual({ p_refund_id: REFUND, p_stripe_refund_id: "re_new", p_why: "failed: no reason given" });
   });
 });
 

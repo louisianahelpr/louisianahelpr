@@ -31,12 +31,12 @@
  * @mutate supabase/migrations/20261118060158_shops_refund_tax_on_taxed_base.sql | CASE WHEN so.setup_fee_state = 'claimed' THEN so.setup_fee_cents ELSE 0 END | so.setup_fee_cents
  * @mutate supabase/migrations/20261118060158_shops_refund_tax_on_taxed_base.sql |     UPDATE public.profiles SET onboarding_fee_paid = false, onboarding_fee_charged_at = NULL WHERE user_id = o.buyer_id; | 
  * @mutate src/components/shops/ShopDashboardView.tsx | formatCents(accepting.items_cents + (accepting.fulfillment === "shop_delivers" ? accepting.delivery_cents ?? 0 : 0)) | formatCents(accepting.items_cents)
- * @mutate supabase/migrations/20261203155133_shops_ready_date_bounds_the_answer.sql |   IF NOT public.shop_order_is_service(o.id)\n |   IF true\n
+ * @mutate supabase/migrations/20261206184543_shops_no_show_after_handover_refund_reversal_cap.sql |   IF NOT public.shop_order_is_service(o.id)\n |   IF true\n
  * @mutate src/components/shops/ShopMyOrdersView.tsx |   if (o.status === "accepted") return "accepted"; |   if (o.status === "accepted" \|\| o.status === "handed_over") return "accepted";
  * @mutate src/components/shops/ShopOrderCard.tsx |           {CANCEL_RULE_VISIBLE.has(order.status) && !order.handed_over_at | {true
  * @mutate src/components/shops/ShopHandoverActions.tsx |               {!byHelpr && due && !h?.shop_confirmed_at && ( |               {due && !h?.shop_confirmed_at && (
  * @mutate supabase/migrations/20261112081213_shops_notice_words_s011_s017.sql |   IF o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL THEN\n    RAISE EXCEPTION 'helpr_delivers_handover' |   IF false THEN\n    RAISE EXCEPTION 'helpr_delivers_handover'
- * @mutate supabase/migrations/20261203155133_shops_ready_date_bounds_the_answer.sql | The shop says you weren''t there for the delivery | The shop says you didn''t receive the delivery
+ * @mutate supabase/migrations/20261206184543_shops_no_show_after_handover_refund_reversal_cap.sql | The shop says you weren''t there for the delivery | The shop says you didn''t receive the delivery
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

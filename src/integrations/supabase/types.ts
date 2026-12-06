@@ -24026,6 +24026,10 @@ export type Database = {
         Args: { p_reason: string }
         Returns: string
       }
+      shop_refund_reopen_or_hold: {
+        Args: { p_refund_id: string; p_stripe_refund_id: string; p_why: string }
+        Returns: string
+      }
       shop_refund_reversed: {
         Args: { p_refund_id: string; p_stripe_refund_id: string }
         Returns: boolean

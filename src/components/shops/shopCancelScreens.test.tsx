@@ -18,7 +18,7 @@
  *     expect with a buyer cancel.
  *
  * @mutate src/components/shops/ShopOrderCancel.tsx |   const open = order.status === "accepted" && !!order.captured_at && !order.handed_over_at; |   const open = order.status === "accepted";
- * @mutate src/components/shops/ShopOrderCancel.tsx |   return { cancellable: open && !handover.data?.problem_at && !handover.isLoading, | return { cancellable: open && !handover.isLoading,
+ * @mutate src/components/shops/ShopOrderCancel.tsx |     cancellable: open && !handover.data?.problem_at && !handover.data?.shop_confirmed_at && !handover.isLoading, |     cancellable: open && !handover.isLoading,
  * @mutate src/components/shops/ShopOrderCancel.tsx |           if (q?.can_cancel) cancel.mutate(q.free ? "free" : "late"); |           if (q?.can_cancel) cancel.mutate("free");
  * @mutate src/components/shops/ShopOrderCancel.tsx |         setChanged(true);\n        void quote.refetch();\n        return; |         setChanged(true);
  * @mutate src/components/shops/ShopOrderCancel.tsx |   const noShowOpen = order.handover_mode === "in_person" && !helprDelivers && (markedReady \|\| isServiceOrder(order)) && louisianaToday() > order.ready_date; |   const noShowOpen = true;

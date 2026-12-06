@@ -124,6 +124,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   // SHO-191 (20261203155133): an order is never accepted, or called a no-show, for a day that is already over.
   ready_date_passed: "This order's ready date has passed. Decline it so the buyer's hold is released.",
   accepted_after_ready_date: "This order was accepted after its ready date, so it can't be a no-show. Cancel it so the buyer is refunded.",
+  // SHO-260 (12-03): shops_report_no_show refuses once the shop tapped "Handed over".
+  already_marked_handed_over: "You said you handed it over. If the buyer says they didn't get it, Louisiana Helpr decides.",
   order_accepted: "The shop already accepted this order, so its cancel policy applies.",
   buyer_unavailable: "This order can't be accepted any more. Decline it so the buyer's card hold is released.",
   // Q345: a block between the two since the order was sent (never says who blocked).
@@ -357,6 +359,7 @@ export const SHOPS_ERROR_KEYS = {
   order_expired: "shb.err.orderExpired",
   ready_date_passed: "shb.err.readyDatePassed",
   accepted_after_ready_date: "shb.err.acceptedAfterReadyDate",
+  already_marked_handed_over: "shb.err.alreadyHandedOver",
   custom_orders_need_setup: "shb.err.customOrdersNeedSetup",
   service_no_stock: "shb.err.serviceNoStock",
   rental_no_stock: "shb.err.rentalNoStock",
@@ -429,7 +432,9 @@ function shopsErrorWords(err: unknown): string {
   if (message && Object.prototype.hasOwnProperty.call(SHOP_CHECKOUT_COPY, message)) return SHOP_CHECKOUT_COPY[message];
   // The contact-leak filters (check_violation; reject_contact_leak_in_shop and
   // _in_shop_item, 20261017061157) speak to the member already.
-  if (e.code === "23514" && /does not allow contact details in Shops\.$/.test(message)) return message;
+  // SHO-296 (12-03): whatever code rides on it (a refusal from shop-checkout may carry none), the sentence is the
+  // member's own words, never "Check your connection".
+  if (/does not allow contact details in Shops\.$/.test(message)) return message;
   // Social pages (20261203192627, 12-03): the shop text and FAQ refusals now point at the Social pages box.
   if (e.code === "23514" && / Add your social pages under Social pages instead\.$/.test(message)) return socialPagesRefusal(message);
   if (e.code === "23514") return "Check the details: each field must be filled in.";

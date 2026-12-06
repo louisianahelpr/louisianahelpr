@@ -3,16 +3,16 @@
  * finding, named by its id; the copy-only findings FTU-0697 and FTU-1035 share one.
  *
  * Red before: each test was run against origin/train/ftux-1203 (0893cdc7d2) and failed there.
+ * FTU-0435 (Pay off under $3, the limit line) and FTU-1455 / FTU-1745 (Set up payouts as an outline chip) were fixed on
+ * the train by Q4-03 (JOB-387) and Q4-26 (FTU-0534), so they have no test here.
  *
  * @mutate src/components/TipCostBreakdown.tsx |   const dollarPresets = jobPriceDollars && jobPriceDollars > 0 && jobPriceDollars < 30 ? [3, 5, 10] : [5, 10, 20]; |   const dollarPresets = [5, 10, 20];
- * @mutate src/components/TipCostBreakdown.tsx |       {other && (\n        <p id="tip-other-range" | {false && (\n        <p id="tip-other-range"
- * @mutate src/components/CompletionPrompts.tsx | disabled={saving \|\| !tipValid}> | disabled={saving \|\| customTip === undefined \|\| customTip <= 0}>
  * @mutate src/components/job-card/PaymentProblemNotice.tsx |       {problem === "failed" && posterJobId ? ( |       {false ? (
  * @mutate src/components/money/MoneyHelp.tsx |       {tooShort && question.trim().length > 0 && ( |       {false && (
- * @mutate src/components/profile/earningsTab/EarningsSummaryCard.tsx |   const sellerOnly = saleCount > 0 && jobCount === 0; |   const sellerOnly = false;
+ * @mutate src/components/profile/earningsTab/EarningsSummaryCard.tsx |   const sellerOnly = hasSales && jobCount === 0 && tipCount === 0; |   const sellerOnly = false;
  * @mutate src/components/profile/earningsTab/WalletCard.tsx |         {pendingTotal > 0 && ( |         {true && (
  * @mutate src/components/profile/earningsTab/EarningsSummaryCard.tsx |         {range === "week" && weekProjectionShown && <p data-range-caption="week" | {range === "week" && <p data-range-caption="week"
- * @mutate src/components/profile/EarningsForecastCard.tsx |   const shown = enabled && !isError && !isLoading && !!data && weekFigures(data, firstPayoutFee).projectedTotal > 0; |   const shown = enabled;
+ * @mutate src/components/profile/EarningsForecastCard.tsx |   const shown = enabled && !isError && !isLoading && !!data && weekFigures(data, firstPayoutFee, earnedSoFarDollars).projectedTotal > 0; |   const shown = enabled;
  * @mutate src/components/profile/earningsTab/EarningsToolsMenu.tsx |         {hasExportable && (\n          <DropdownMenuItem onSelect={onExportPdf} | {true && (\n          <DropdownMenuItem onSelect={onExportPdf}
  * @mutate src/components/profile/earningsTab/EarningsToolsMenu.tsx |         {hasExportable && (\n          <DropdownMenuItem onSelect={onExportCsv} | {true && (\n          <DropdownMenuItem onSelect={onExportCsv}
  * @mutate supabase/functions/_shared/payDelayNotice.ts | Your pay is kept for you. Tap to fix your payout account.` | Your pay is kept for you. Profile → Payments shows what's needed.`
@@ -65,7 +65,7 @@ import { MoneyHelp } from "@/components/money/MoneyHelp";
 import { EarningsSummaryCard } from "@/components/profile/earningsTab/EarningsSummaryCard";
 import { WalletCard } from "@/components/profile/earningsTab/WalletCard";
 import type { StripePayoutData } from "@/components/profile/earningsTab/types";
-import { EarningsToolsMenu } from "@/components/profile/earningsTab/EarningsToolsMenu";
+import { EarningsToolsMenu, TaxDownloadLink } from "@/components/profile/earningsTab/EarningsToolsMenu";
 import { EarningsForecastCard } from "@/components/profile/EarningsForecastCard";
 import { esMoneyPages } from "@/lib/i18n/esMoneyPages";
 import { ensureLangLoaded, setLang } from "@/lib/i18n/language";
@@ -99,21 +99,6 @@ describe("Q5-144", () => {
     expect(WISH.clearMissing(3)).toBe("Remove them");
     expect(WISH.sharedMissingGifts(1)).toBe("1 gift on this list isn't available anymore.");
     expect(src("src/pages/info/giftGuides/GiftGuideSharedList.tsx")).not.toContain("WISH.missing(");
-  });
-
-  it("FTU-0435: Other shows the $3 to $1,000 range, and Pay stays off below $3", () => {
-    withQuery(<TipDialog jobId="job-1" open onClose={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "Other" }));
-    expect(document.querySelector("[data-tip-range]")?.textContent).toBe("From $3 to $1,000.");
-    fireEvent.change(screen.getByLabelText("Tip amount in dollars"), { target: { value: "2" } });
-    const pay = screen.getByRole("button", { name: /^Pay \$/ }) as HTMLButtonElement;
-    expect(pay.disabled).toBe(true);
-    fireEvent.click(pay);
-    expect(invoke).not.toHaveBeenCalled();
-    fireEvent.change(screen.getByLabelText("Tip amount in dollars"), { target: { value: "3" } });
-    expect((screen.getByRole("button", { name: /^Pay \$/ }) as HTMLButtonElement).disabled).toBe(false);
-    // The Job done screen's tip sheet uses the same rule.
-    expect(src("src/components/CompletionPrompts.tsx")).toContain("disabled={saving || !tipValid}>");
   });
 
   it("FTU-0436: a $15 job offers $3 / $5 / $10, never a preset bigger than the job; no price keeps $5 / $10 / $20", () => {
@@ -176,10 +161,9 @@ describe("Q5-144", () => {
   });
 
   it("FTU-0557: the failed-payout button opens the payout account, and the no-account notice says to tap", () => {
-    expect(src("src/components/money/PayoutFailedCard.tsx")).toContain('to="/profile?tab=earnings&focus=payout"');
-    const tab = src("src/components/profile/EarningsTab.tsx");
-    expect(tab).toContain('searchParams.get("focus") === "payout"');
-    expect(tab).toMatch(/focusedPayoutRef\.current = true;\s*scrollToPayoutAccount\(\);/);
+    // Part 1 landed on the train with Q4-26 (FTU-1347): the button opens Money on the payout account (focus=bank).
+    expect(src("src/components/money/PayoutFailedCard.tsx")).toContain('to="/profile?tab=earnings&focus=bank"');
+    expect(src("src/components/profile/earningsTab/useMoneyOpenView.ts")).toContain('searchParams.get("focus") === "bank"');
     const payouts = src("supabase/functions/process-scheduled-payouts/index.ts");
     expect(payouts).toContain("isn't set up yet. Tap to add your bank so we can send it.`");
     expect(payouts).not.toContain("Add it in Profile → Payments.");
@@ -252,35 +236,30 @@ describe("Q5-144", () => {
     expect(src("src/components/profile/EarningsTab.tsx")).toContain("onShownChange={setWeekProjectionShown}");
   });
 
-  it("FTU-1455: the hired card's Set up payouts is the outline pill, not a second solid primary", () => {
-    const notice = src("src/components/payouts/PayoutSetupJobNotice.tsx");
-    expect(notice).not.toContain("JobStepPrimaryButton");
-    expect(notice).toMatch(/<Button type="button" variant="outline" className="w-full" onClick=\{\(\) => void start\(\)\} disabled=\{loading\} data-payout-setup-button/);
-  });
-
   it("FTU-1374: the setup fee, forecast and goal amounts use two decimals (formatCents)", () => {
     expect(src("src/components/profile/EarningsTab.tsx")).toContain('t("mny.feeDue", { amount: formatCents(Math.round(feeDue * 100)) })');
     expect(src("src/components/profile/EarningsForecastCard.tsx")).toContain("const formatUsd = (n: number) => formatCents(");
     const goal = src("src/components/profile/MonthlyGoalCard.tsx");
-    expect(goal).toContain("{formatCents(Math.floor(thisMonthEarnings * 100 + 1e-6))}");
+    expect(goal).toContain("? <>{formatCents(Math.floor(thisMonthEarnings * 100 + 1e-6))}</> : earnedShown(thisMonthEarnings)");
+    expect(goal).toContain("`Goal reached! ${formatCents(Math.floor((thisMonthEarnings - goal) * 100 + 1e-6))} over`");
     expect(goal).toContain("`${formatCents(Math.round((goal - thisMonthEarnings) * 100))} to go`");
   });
 
   it("FTU-1378: a seller with no jobs sees no '0 jobs', no empty tips column, and no $0.00 clearing column", () => {
     const seller = rtlRender(
       <EarningsSummaryCard loading={false} range="lifetime" onRangeChange={() => {}} earnedDollars={40} jobCount={0} saleCount={1}
-        tipsDollars={0} tipCount={0} inProgressCount={0} />,
+        tipsDollars={0} tipCount={0} inProgressCount={0} hasSales />,
     );
     expect(seller.container.textContent).not.toMatch(/0 jobs/);
     expect(seller.container.textContent).toMatch(/1 sale/);
-    expect(seller.container.querySelector("[data-earned-tips]")).toBeNull();
+    expect(seller.container.textContent).not.toMatch(/in tips/);
     seller.unmount();
     const helpr = rtlRender(
       <EarningsSummaryCard loading={false} range="lifetime" onRangeChange={() => {}} earnedDollars={40} jobCount={2} saleCount={0}
         tipsDollars={0} tipCount={0} inProgressCount={0} />,
     );
     expect(helpr.container.textContent).toMatch(/2 jobs/);
-    expect(helpr.container.querySelector("[data-earned-tips]")).not.toBeNull();
+    expect(helpr.container.textContent).toMatch(/in tips/);
     helpr.unmount();
     const data: StripePayoutData = { connected: true, payouts_enabled: true, available: [], pending: [], instant_available: [], payouts: [] };
     const wallet = (pendingTotal: number) => rtlRender(
@@ -305,6 +284,7 @@ describe("Q5-144", () => {
   });
 
   it("FTU-1377: a member with nothing to download sees no download items; the tax note has its own download link", async () => {
+    const onTax = vi.fn();
     const open = async () => {
       await act(async () => { fireEvent.keyDown(screen.getByRole("button", { name: "Money tools" }), { key: "Enter" }); });
     };
@@ -323,7 +303,11 @@ describe("Q5-144", () => {
     expect(tab).toContain("hasExportable={hasExportable}");
     // Right under the tax note (after its closing </p>, so the note still ends on Learn more), only with something to download.
     const afterNote = tab.slice(tab.indexOf("</p>", tab.indexOf('{t("mny.learnMore")}')));
-    expect(afterNote).toMatch(/^<\/p>(?:\s|\{\s*\})*\{hasExportable && \(\s*<button\s+type="button"\s+onClick=\{\(\) => setExportDialogOpen\(true\)\}[^>]*>\s*\{t\("mny\.taxDownload"\)\}/);
+    expect(afterNote).toMatch(/^<\/p>(?:\s|\{\s*\})*\{hasExportable && <TaxDownloadLink onClick=\{\(\) => setExportDialogOpen\(true\)\} \/>\}/);
+    const link = rtlRender(<TaxDownloadLink onClick={onTax} />);
+    fireEvent.click(screen.getByRole("button", { name: "Download for taxes" }));
+    expect(onTax).toHaveBeenCalledTimes(1);
+    link.unmount();
     expect(enMoneyPages["mny.taxDownload"]).toBe("Download for taxes");
     expect(esMoneyPages["mny.taxDownload"]).toBe("Descargar para impuestos");
   });

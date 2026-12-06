@@ -134,7 +134,7 @@ export const esDeclTop5: Record<keyof typeof enDeclTop5, string> = {
   "dt5.nudge.many": "{n} anuncios no se han vendido en 2 semanas.",
   "dt5.nudge.drop1": "Bajar el precio",
   "dt5.nudge.dropN": "Bajar precios",
-  "dt5.sale.loadFailed": "No pudimos cargar su oferta de la tienda.",
+  "dt5.sale.loadFailed": "No pudimos cargar su oferta.",
   "dt5.away.warnHandover1": "Todavía tiene 1 venta por entregar. El modo ausente no pausa una venta ya hecha, así que entréguela o escríbale al comprador antes de irse.",
   "dt5.away.warnHandoverN": "Todavía tiene {n} ventas por entregar. El modo ausente no pausa las ventas ya hechas, así que entréguelas o escríbales a los compradores antes de irse.",
   "dt5.away.warnPaying1": "Un comprador todavía está pagando 1 artículo. Si termina, igual tendrá que entregarlo.",

@@ -10,6 +10,7 @@ import type { HaulAwayRow } from "@/lib/declutter/haulAway";
 import fs from "node:fs";
 import path from "node:path";
 import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
+import { readdirSync } from "@/test/helpers/trackedFiles";
 import { enDeclSell } from "@/lib/i18n/enDeclSell";
 import { esDeclSell } from "@/lib/i18n/esDeclSell";
 import { enDeclutter } from "@/lib/i18n/enDeclutter";
@@ -17,6 +18,9 @@ import { esDeclutter } from "@/lib/i18n/esDeclutter";
 import { enDeclTop5 } from "@/lib/i18n/enDeclTop5";
 import { esDeclTop5 } from "@/lib/i18n/esDeclTop5";
 import { enItemPage } from "@/lib/i18n/enItemPage";
+import { enDeclErrors } from "@/lib/i18n/enDeclErrors";
+import { esDeclErrors } from "@/lib/i18n/esDeclErrors";
+import { DECLUTTER_ERROR_COPY } from "@/lib/declutter/errors";
 import { esItemPage } from "@/lib/i18n/esItemPage";
 import { enQuestions } from "@/lib/i18n/enQuestions";
 import { esQuestions } from "@/lib/i18n/esQuestions";
@@ -25,6 +29,7 @@ import { MeetSpotsHiddenNote } from "@/pages/declutter/DeclutterSettingsPage";
 import { DeclutterSuggestedReply } from "@/components/declutter/DeclutterSuggestedReply";
 import { SELLER_DEFAULTS, type SellerDefaults } from "@/lib/declutter/sellerDefaults";
 import type { SuggestedReply } from "@/lib/declutter/aiReply";
+import { isYesNoQuestion } from "@/lib/declutter/yesNoQuestion";
 
 vi.mock("@/components/declutter/DeclutterDonate", () => ({ DonatePicker: () => null, DonationReceipts: () => null }));
 const mocks = vi.hoisted(() => ({
@@ -48,8 +53,8 @@ const code = (rel: string) => blankComments(fs.readFileSync(path.join(ROOT, rel)
 describe("Q5-143 Declutter seller copy", () => {
   // @mutate src/lib/i18n/enDeclSell.ts | "dsl.w.post": "Post my Wanted" | "dsl.w.post": "Post wanted"
   it("FTU-0729 FTU-0873 FTU-0878 FTU-0993 FTU-1010 FTU-1206 FTU-1219 FTU-1318 FTU-1319 FTU-1785: the new words, in English and Spanish", () => {
-    const en: Record<string, string> = { ...enDeclSell, ...enDeclutter, ...enDeclTop5, ...enItemPage };
-    const es: Record<string, string> = { ...esDeclSell, ...esDeclutter, ...esDeclTop5, ...esItemPage };
+    const en: Record<string, string> = { ...enDeclSell, ...enDeclutter, ...enDeclTop5, ...enItemPage, ...enDeclErrors };
+    const es: Record<string, string> = { ...esDeclSell, ...esDeclutter, ...esDeclTop5, ...esItemPage, ...esDeclErrors };
     const want: Record<string, string> = {
       "dsl.w.post": "Post my Wanted", // FTU-0729, FTU-1318
       "dsl.nothingSoldBody": "When a buyer pays, their pickup time and your payout show here.", // FTU-0873
@@ -63,6 +68,9 @@ describe("Q5-143 Declutter seller copy", () => {
       "dt5.away.confirm": "Pause my listings", // FTU-1785
       "dt5.away.paused": "Your listings are paused.", // FTU-1785
       "ip.sale": "Sale: {pct}% off until {when}", // FTU-1785: the buyer's line on the item
+      "decl.mv.sellerToolsSub": "Sale on all your listings, away mode, trades, and a friend who sells for you", // FTU-1785 (review)
+      "dt5.sale.loadFailed": "We couldn't load your sale.", // FTU-1785 (review)
+      "de.not_away": "Your listings aren't paused.", // FTU-1785 (review): the away-mode error
     };
     for (const [k, v] of Object.entries(want)) expect(en[k], k).toBe(v);
     expect(en["dsl.haul.whereOne"]).toMatch(/^The Helpr's pick of a donation center/); // FTU-0993
@@ -73,7 +81,8 @@ describe("Q5-143 Declutter seller copy", () => {
     expect(en["dsl.photos.labelWanted"]).toBe("Photos of what you want (optional, up to {n})");
     expect(en["dsl.w.posted"].split(/\s+/).length).toBeLessThan(16); // FTU-1319: readable before the toast goes
     // FTU-1785: no "shop" for Declutter listings in the seller tools.
-    for (const k of ["dt5.sale.title", "dt5.sale.none", "dt5.away.off", "dt5.away.sheetTitle", "dt5.away.confirm", "dt5.away.paused", "ip.sale"]) {
+    for (const k of ["dt5.sale.title", "dt5.sale.none", "dt5.away.off", "dt5.away.sheetTitle", "dt5.away.confirm", "dt5.away.paused", "ip.sale",
+      "decl.mv.sellerToolsSub", "dt5.sale.loadFailed", "de.not_away"]) {
       expect(en[k], k).not.toMatch(/\bshop\b/i);
       expect(es[k], k).not.toMatch(/tienda/i);
     }
@@ -90,6 +99,11 @@ describe("Q5-143 Declutter seller copy", () => {
     expect(es["dt5.away.confirm"]).toBe("Pausar mis anuncios");
     expect(es["dt5.away.paused"]).toBe("Sus anuncios están en pausa.");
     expect(es["ip.sale"]).toBe("Oferta: {pct}% menos hasta {when}");
+    expect(es["dt5.sale.loadFailed"]).toBe("No pudimos cargar su oferta.");
+    expect(es["de.not_away"]).toBe("Sus anuncios no están en pausa.");
+    expect(es["decl.mv.sellerToolsSub"]).toBe("Oferta en todos sus anuncios, modo ausente, intercambios y un amigo que vende por usted");
+    // The error the app actually shows reads from the code table, so it says the same.
+    expect(DECLUTTER_ERROR_COPY.not_away).toBe(en["de.not_away"]);
     expect(changed.length).toBeGreaterThan(15);
   });
 
@@ -157,6 +171,7 @@ describe("Q5-143 Declutter seller copy", () => {
   });
 
   // @mutate supabase/functions/declutter-card/index.ts | custom_text: { submit: | custom_text_off: { submit:
+  // @mutate supabase/functions/declutter-card/index.ts | tap Pay, or for automatic tips or repeating jobs if you turn those on. | tap Pay.
   it("FTU-0794 FTU-1066: Stripe's save-card page says why the card is saved and that nothing is charged now", () => {
     const src = code("supabase/functions/declutter-card/index.ts");
     const create = src.slice(src.indexOf("stripe.checkout.sessions.create("));
@@ -165,6 +180,11 @@ describe("Q5-143 Declutter seller copy", () => {
     expect(m).not.toBeNull();
     expect(m![1]).toContain("Nothing is charged now.");
     expect(m![1]).toContain("send offers");
+    // Review: the saved card becomes the wallet default that automatic tips and repeating jobs charge, so the page says so
+    // the same way the Declutter checkout's CARD_SAVE_CONSENT does, never "only if a seller says yes".
+    expect(m![1]).toContain("or for automatic tips or repeating jobs if you turn those on.");
+    expect(m![1]).not.toMatch(/only charged if a seller says yes/i);
+    expect(code("supabase/functions/declutter-checkout/index.ts")).toContain("or for automatic tips or repeating jobs if you turn those on.");
     expect(m![1].length).toBeLessThan(1200); // Stripe's limit
   });
 
@@ -206,23 +226,25 @@ describe("Q5-143 Declutter seller copy", () => {
     expect(code("supabase/functions/declutter-ai-reply/index.ts")).toMatch(/sanitizeReply\(claudeJson\(await response\.json\(\)\), sellerSays\)/);
   });
 
-  // @mutate src/components/declutter/DeclutterSuggestedReply.tsx | if (needsSeller && !sellerSays) { | if (false) {
-  it("FTU-1781: when the listing doesn't say, the seller taps Yes, No or Write my own, and the reply is written from the choice", async () => {
-    for (const k of ["dq.ai.ask", "dq.ai.yes", "dq.ai.own", "dq.ai.fromChoice"] as const) {
+  // @mutate src/components/declutter/DeclutterSuggestedReply.tsx | const askYesNo = needsSeller && !sellerSays && isYesNoQuestion(question); | const askYesNo = false;
+  it("FTU-1781: a yes-or-no question shows the blank draft with Edit, plus Yes and No that write the reply from the seller's answer", async () => {
+    for (const k of ["dq.ai.ask", "dq.ai.yes", "dq.ai.fromChoice"] as const) {
       expect(esQuestions[k], k).toBeTruthy();
       expect(esQuestions[k], k).not.toBe(enQuestions[k]);
-      expect(enQuestions[k], k).not.toContain("—");
+      expect(enQuestions[k], k).not.toContain("\u2014");
     }
     mocks.reply.mockReset();
     mocks.reply.mockImplementation(async (_id, says) =>
-      says === "yes" ? { reply: "Yes, it comes with a pack of filters.", needsSeller: false } : { reply: "It comes with ___.", needsSeller: true });
+      says === "yes" ? { reply: "Yes, it comes with a pack of filters.", needsSeller: false } : { reply: "It comes with ___ filters.", needsSeller: true });
     const onSend = vi.fn();
     const onEdit = vi.fn();
-    withQuery(<DeclutterSuggestedReply questionId="q1" sending={false} onSend={onSend} onEdit={onEdit} />);
-    expect(await screen.findByText("Your listing doesn't say. What's the answer?")).toBeTruthy();
-    // No draft is shown and nothing can be posted until the seller answers.
-    expect(screen.queryByText("It comes with ___.")).toBeNull();
+    withQuery(<DeclutterSuggestedReply questionId="q1" question="Does it come with filters?" sending={false} onSend={onSend} onEdit={onEdit} />);
+    // The blank draft stays on screen and can be edited; nothing with a blank can be posted.
+    expect(await screen.findByText("It comes with ___ filters.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Post this answer" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    expect(onEdit).toHaveBeenCalledWith("It comes with ___ filters.");
+    expect(screen.getByText("Or tap the answer and we'll write it for you.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "No" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Yes" }));
     expect(await screen.findByText("Yes, it comes with a pack of filters.")).toBeTruthy();
@@ -231,19 +253,38 @@ describe("Q5-143 Declutter seller copy", () => {
     fireEvent.click(screen.getByRole("button", { name: "Post this answer" }));
     expect(onSend).toHaveBeenCalledWith("Yes, it comes with a pack of filters.");
     cleanup();
+  });
 
-    withQuery(<DeclutterSuggestedReply questionId="q2" sending={false} onSend={onSend} onEdit={onEdit} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Write my own" }));
-    expect(onEdit).toHaveBeenCalledWith("");
-    expect(document.querySelector("[data-suggested-reply]")).toBeNull();
+  // @mutate src/lib/declutter/yesNoQuestion.ts | if (!question) return false; | return true;
+  it("FTU-1781: a measurement question keeps its blank draft to edit and never gets Yes or No", async () => {
+    mocks.reply.mockReset();
+    mocks.reply.mockResolvedValue({ reply: "It's ___ tall.", needsSeller: true });
+    const onEdit = vi.fn();
+    withQuery(<DeclutterSuggestedReply questionId="q3" question="How tall is it?" sending={false} onSend={vi.fn()} onEdit={onEdit} />);
+    expect(await screen.findByText("It's ___ tall.")).toBeTruthy();
+    expect(screen.getByText("Your listing doesn't say this. Fill in the blank before you post.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Yes" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "No" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Post this answer" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    expect(onEdit).toHaveBeenCalledWith("It's ___ tall.");
+    expect(mocks.reply).toHaveBeenCalledTimes(1);
+    expect(mocks.reply).toHaveBeenCalledWith("q3", undefined);
     cleanup();
+    // The rule itself, both ways.
+    const yesNo = ["Does it come with filters?", "Will it fit in an SUV?", "Is it smoke free?", "Can you deliver?", "\u00bfTiene control remoto?", "Any scratches?"];
+    const open = ["How tall is it?", "What size is it?", "Is it red or blue?", "When can I pick it up?", "\u00bfDe qu\u00e9 color es?", "", "Which model?"];
+    for (const q of yesNo) expect(isYesNoQuestion(q), q).toBe(true);
+    for (const q of open) expect(isYesNoQuestion(q), q).toBe(false);
+    expect(isYesNoQuestion(undefined)).toBe(false);
+    expect(yesNo.length + open.length).toBeGreaterThan(10);
   });
 
   // Behaviour runs verbatim in src/test/pglite/fixQueueQ5143.pglite.mjs (ALL PASS; 3 FAILED with NEW_MIGRATION=skip).
   // @mutate supabase/migrations/20261204001900_declutter_free_pick_fallback_notices.sql | IF auth.uid() IS NOT NULL AND auth.uid() = v_seller THEN | IF false THEN
   it("FTU-1335: the giver's own fallback pick sends the giver nothing and tells the asker why they choose again", () => {
     const dir = path.join(ROOT, "supabase/migrations");
-    const newest = fs.readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()
+    const newest = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()
       .filter((f) => /CREATE OR REPLACE FUNCTION public\.declutter_take_item\(/i.test(fs.readFileSync(path.join(dir, f), "utf8"))).pop()!;
     expect(newest).toMatch(/_declutter_free_pick_fallback_notices\.sql$/);
     const sql = blankSqlComments(fs.readFileSync(path.join(dir, newest), "utf8"));

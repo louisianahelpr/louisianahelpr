@@ -4,32 +4,35 @@
  * Post this answer posts it as their answer, Edit puts it in the answer box to change. It is never posted on its own. A reply
  * with a blank (the listing does not say what was asked) can only be edited, so a "___" is never posted.
  *
- * FTU-1781: when the listing doesn't say, the draft read like a stranger who doesn't know the item. Now no draft is
- * shown then: the seller taps Yes or No and the reply is written from that answer (one more model call), or taps
- * Write my own to use the box.
+ * FTU-1781: when the listing doesn't say, the draft is written as the owner with a blank ("It's ___ tall.") and the seller
+ * fills it in with Edit. For a yes-or-no question (isYesNoQuestion) they can also tap Yes or No and the reply is written
+ * from that answer (one more model call). "How tall is it?" never gets Yes or No.
  */
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { requestSuggestedReply, suggestedReplyErrorMessage } from "@/lib/declutter/aiReply";
+import { isYesNoQuestion } from "@/lib/declutter/yesNoQuestion";
 // enQuestions (dq.ai.*) is registered by DeclutterQuestions, the only screen this renders in (a panel dictionary has one importer).
 import { t } from "@/lib/i18n/language";
 
 export function DeclutterSuggestedReply({
   questionId,
+  question,
   sending,
   onSend,
   onEdit,
 }: {
   questionId: string;
+  /** The buyer's words: Yes and No are offered only when this reads as a yes-or-no question. */
+  question?: string;
   sending: boolean;
   onSend: (text: string) => void;
   onEdit: (text: string) => void;
 }) {
-  // FTU-1781: the seller's Yes or No when the listing doesn't say; null until they tap one. "own" hides this block.
-  const [choice, setChoice] = useState<"yes" | "no" | "own" | null>(null);
-  const sellerSays = choice === "yes" || choice === "no" ? choice : undefined;
+  // FTU-1781: the seller's Yes or No when the listing doesn't say; undefined until they tap one.
+  const [sellerSays, setSellerSays] = useState<"yes" | "no" | undefined>(undefined);
   const s = useQuery({
     queryKey: ["declutter", "suggested-reply", questionId, sellerSays ?? "draft"],
     queryFn: () => requestSuggestedReply(questionId, sellerSays),
@@ -39,7 +42,6 @@ export function DeclutterSuggestedReply({
     retry: false,
     refetchOnWindowFocus: false,
   });
-  if (choice === "own") return null;
   if (s.isPending) {
     return (
       <div className="rounded-xl border border-dashed p-3 text-ds-13 text-muted-foreground" data-suggested-reply="loading" role="status">
@@ -57,21 +59,7 @@ export function DeclutterSuggestedReply({
     );
   }
   const { reply, needsSeller } = s.data;
-  if (needsSeller && !sellerSays) {
-    return (
-      <div className="space-y-2 rounded-xl border bg-[hsl(var(--primary)/0.04)] p-3" data-suggested-reply="choose">
-        <p className="flex items-center gap-1.5 text-ds-13 font-semibold">
-          <Sparkles className="h-4 w-4" aria-hidden="true" />
-          {t("dq.ai.ask")}
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" size="sm" variant="outline" onClick={() => setChoice("yes")}>{t("dq.ai.yes")}</Button>
-          <Button type="button" size="sm" variant="outline" onClick={() => setChoice("no")}>{t("dq.ai.no")}</Button>
-          <Button type="button" size="sm" variant="outline" onClick={() => { setChoice("own"); onEdit(""); }}>{t("dq.ai.own")}</Button>
-        </div>
-      </div>
-    );
-  }
+  const askYesNo = needsSeller && !sellerSays && isYesNoQuestion(question);
   return (
     <div className="space-y-2 rounded-xl border bg-[hsl(var(--primary)/0.04)] p-3" data-suggested-reply="ready">
       <p className="flex items-center gap-1.5 text-ds-13 font-semibold">
@@ -93,6 +81,13 @@ export function DeclutterSuggestedReply({
           Edit
         </Button>
       </div>
+      {askYesNo && (
+        <div className="flex flex-wrap items-center gap-2" data-suggested-reply-yesno>
+          <p className="min-w-0 basis-full text-ds-13 text-muted-foreground">{t("dq.ai.ask")}</p>
+          <Button type="button" size="sm" variant="outline" onClick={() => setSellerSays("yes")}>{t("dq.ai.yes")}</Button>
+          <Button type="button" size="sm" variant="outline" onClick={() => setSellerSays("no")}>{t("dq.ai.no")}</Button>
+        </div>
+      )}
     </div>
   );
 }

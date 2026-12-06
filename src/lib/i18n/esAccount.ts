@@ -447,4 +447,8 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "profile.recentWork.removeKeep": "Dejarla",
   "acct.trust.bankAfterFirst": "Después del primer trabajo o venta",
   "pef.saveBar.discard": "Descartar", // FTU-1410: SaveBar's button that puts the fields back as saved
+  "ss.emptyTitle": "Aún no tiene búsquedas guardadas",
+  "ss.emptyBody": "Guarde una búsqueda y le avisaremos cuando aparezca algo nuevo que coincida.",
+  "ss.emptyJobs": "Buscar trabajos",
+  "ss.emptyDeclutter": "Buscar en Declutter",
 };

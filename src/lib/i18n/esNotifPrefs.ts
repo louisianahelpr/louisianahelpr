@@ -12,7 +12,7 @@ export const esNotifPrefs: Record<keyof typeof enNotifPrefs, string> = {
   "np.l.new_offers": "Ofertas de trabajo",
   "np.l.job_applications": "Postulaciones",
   "np.l.job_updates": "Cambios en mis trabajos",
-  "np.l.job_matches": "Trabajos para usted",
+  "np.l.job_matches": "Alertas de trabajos nuevos",
   "np.l.transit_updates": "Helpr en camino",
   "np.l.work_status": "Avance del Helpr",
   "np.l.payments": "Recibos y reembolsos",
@@ -170,4 +170,5 @@ export const esNotifPrefs: Record<keyof typeof enNotifPrefs, string> = {
   "np.shops.body": "Su tienda y lo que pide a las tiendas. Todo sigue llegando a su Buzón.",
   "np.shops.row": "Notificaciones",
   "np.shops.rowHint": "Elija cómo se entera de pedidos, mensajes y novedades de su tienda.",
+  "np.d.job_matches": "Cada trabajo nuevo que se publica en Luisiana, y sus búsquedas de trabajos guardadas. Apáguelo si no está buscando trabajo.",
 };

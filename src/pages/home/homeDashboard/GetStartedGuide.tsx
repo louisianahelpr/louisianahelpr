@@ -24,7 +24,7 @@ import { useAvatarShowsPhoto } from "@/lib/avatarVerdicts";
 import { ListRow } from "@/components/ui/ListRow";
 import { ICON_STROKE_PX } from "@/lib/iconWeight";
 import { useStartPicks, type StartPick } from "@/components/tour/startPicks";
-import { ChecklistProgress, SKILLS_FOCUS_PATH } from "./FirstJobHome";
+import { ChecklistProgress, JOB_ALERTS_PATH, SKILLS_FOCUS_PATH } from "./FirstJobHome";
 import "@/lib/i18n/enHome";
 import "@/lib/i18n/enNewMember";
 import { useLanguage } from "@/lib/i18n/language";
@@ -180,7 +180,7 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoS
     save: () => navigate("/declutter"),
     photo: () => navigate("/profile?tab=profile"),
     town: () => navigate("/profile?tab=profile"),
-    alerts: () => navigate("/profile?tab=notifications"),
+    alerts: () => navigate(JOB_ALERTS_PATH), // FTU-0487: opens at the New job alerts row
   };
   const steps = keys.map((k) => ({ key: k, label: t(`home.gs.${k}`), done: DONE[k](f), go: go[k] }));
   if (steps.every((s) => s.done)) return null;

@@ -479,6 +479,11 @@ export const enAccount = {
   "profile.recentWork.removeKeep": "Keep it",
   "acct.trust.bankAfterFirst": "After first hire or sale", // FTU-0619: TrustMarksCard's payout bank row while setup waits on a first hire or sale
   "pef.saveBar.discard": "Discard", // FTU-1410: SaveBar's button that puts the fields back as saved
+  // V-395 (fix queue 1203): Saved searches with nothing saved yet.
+  "ss.emptyTitle": "No saved searches yet",
+  "ss.emptyBody": "Save a search and we'll let you know when something new matches.",
+  "ss.emptyJobs": "Search Jobs",
+  "ss.emptyDeclutter": "Search Declutter",
 } as const;
 
 addEnglish(enAccount);

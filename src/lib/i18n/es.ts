@@ -899,4 +899,5 @@ export const es: Record<MsgKey, string> = {
   "crash.tryAgain": "Intentar de nuevo",
   "crash.offlineTitle": "Está sin conexión.",
   "crash.offlineBody": "Vuelva a conectarse e intente de nuevo.",
+  "signup.workSubtitle": "Regístrese para postularse a trabajos pagados en su zona. Después le mostraremos los trabajos abiertos cerca de usted.",
 };

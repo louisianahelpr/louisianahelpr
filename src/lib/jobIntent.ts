@@ -188,6 +188,8 @@ export function signupSubtitle(reason: string | null | undefined, redirect: stri
   if (reason === "post") return t("signup.postSubtitle");
   // Owner 11-21: a guest who filled a Declutter listing; it is kept on the device (src/lib/guestSellDraft.ts).
   if (reason === "sell") return t("signup.sellSubtitle");
+  // FTU-1530: /become-a-helpr and /become-a-helper (vercel.json) say why they are here; after sign-up, /browse.
+  if (reason === "work") return t("signup.workSubtitle");
   const safe = safeInternalRedirect(redirect);
   const path = safe ? new URL(safe, "https://x.invalid").pathname : "";
   if (path.startsWith("/declutter/item/")) return t("signup.itemSubtitle");

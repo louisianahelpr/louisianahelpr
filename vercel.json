@@ -252,23 +252,23 @@
     },
     {
       "source": "/become-a-helpr",
-      "destination": "/signup",
-      "permanent": true
+      "destination": "/signup?redirect=%2Fbrowse&reason=work",
+      "permanent": false
     },
     {
       "source": "/become-a-helper",
-      "destination": "/signup",
-      "permanent": true
+      "destination": "/signup?redirect=%2Fbrowse&reason=work",
+      "permanent": false
     },
     {
       "source": "/find-work",
-      "destination": "/signup",
-      "permanent": true
+      "destination": "/browse",
+      "permanent": false
     },
     {
       "source": "/work",
-      "destination": "/signup",
-      "permanent": true
+      "destination": "/browse",
+      "permanent": false
     },
     {
       "source": "/homes",

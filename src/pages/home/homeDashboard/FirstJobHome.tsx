@@ -26,6 +26,8 @@ const NEAR_SHOWN = 3;
 const NEAR_CAP = 20;
 /** "Pick what you do" lands on Edit profile's "I can help with" chips (app audit A3-C11). */
 export const SKILLS_FOCUS_PATH = "/profile?tab=profile&focus=skills";
+/** FTU-0487: "Turn on job alerts" opens Notifications at the New job alerts row (useShowFollowScroll). */
+export const JOB_ALERTS_PATH = "/profile?tab=notifications&show=job-alerts";
 
 interface FirstJobState {
   /** No job history at all (never applied, posted, or worked one): the "first job" Home shows. */
@@ -229,7 +231,7 @@ export function FirstJobHome({ profile, alertsOff, withGuide = false }: {
             <span className="block text-ds-15 font-semibold text-foreground">{tr("home.fj.alertsTitle")}</span>
             <span className="block text-ds-13 text-muted-foreground">{tr("home.fj.alertsBody")}</span>
           </span>
-          <Button type="button" variant="primary" size="sm" onClick={() => navigate("/profile?tab=notifications")} className="shrink-0 px-5 text-ds-15 font-semibold">
+          <Button type="button" variant="primary" size="sm" onClick={() => navigate(JOB_ALERTS_PATH)} className="shrink-0 px-5 text-ds-15 font-semibold">
             {tr("home.fj.turnOn")}
           </Button>
         </section>

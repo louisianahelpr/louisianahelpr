@@ -116,7 +116,8 @@ export const rows: Row[] = [
   // The Daily Match Digest row renders directly beneath this one (see
   // NotificationPreferences.tsx) — it is a delivery mode FOR this category,
   // and it greys out when this switch is off.
-  { key: "job_matches", emailKey: "email_job_matches", label: "New matches", icon: <Sparkles className="w-3.5 h-3.5" />, group: "Jobs" },
+  // FTU-0487: Home's "Turn on job alerts" opens this row; it is named and described in those words.
+  { key: "job_matches", emailKey: "email_job_matches", label: "New job alerts", description: "Every new job posted in Louisiana, plus your saved job searches. Turn off if you're not looking for work.", icon: <Sparkles className="w-3.5 h-3.5" />, group: "Jobs" },
   // Owner 11-08 (20261108160000): this row's switches pick push and email (both real now); the notice is always
   // kept in the notifications list.
   // Audit 11-10 F452: the email switch starts OFF for everyone (notification_preferences.email_transit_updates
@@ -138,8 +139,8 @@ export const rows: Row[] = [
 // Declutter is on for the member; Wanted matches too, as it also governs saved Declutter searches (Q2464).
 // Labels are one or two short words, inside the 375px budget described above.
 // H1 (Declutter buy audit 11-08, 20261108202546): Offers, Buying & selling, Pickups and Refunds notices are emailed
-// too (trg_email_declutter_notice), so those rows have a real Email switch. Listings and Questions send no notice
-// email, so they show a dash in the Email column rather than a switch that does nothing. (A Declutter refund's receipt email, declutter-money's
+// too (trg_email_declutter_notice), so those rows have a real Email switch; Questions too since FTU-0561. Listings sends no
+// notice email, so it shows a dash in the Email column rather than a switch that does nothing. (A Declutter refund's receipt email, declutter-money's
 // tellBuyerRefunded, is a receipt and always goes; the Refunds dash says so. So do the seller's
 // "You sold" and "Your payout is on its way", _shared/declutterSellerEmail.ts; the Sales dash says so,
 // NIGHT-SET-Declutterse-3.)
@@ -152,7 +153,8 @@ const NO_EMAIL = "In the app only, no email for this";
 export const declutterRows: Row[] = [
   { key: "declutter_listings", emailKey: "email_declutter_listings", label: "Listings", description: "When a listing waits for a check or is taken down.", icon: <Tag className="w-3.5 h-3.5" />, noEmailSwitch: NO_EMAIL },
   { key: "declutter_offers", emailKey: "email_declutter_offers", label: "Offers", description: "Offers and counteroffers, asks for your free items, and changes to items you offered on.", icon: <HandCoins className="w-3.5 h-3.5" /> },
-  { key: "declutter_questions", emailKey: "email_declutter_questions", label: "Questions", description: "Questions on your listings, and sellers' answers to yours.", icon: <MessageCircleQuestion className="w-3.5 h-3.5" />, noEmailSwitch: NO_EMAIL },
+  // FTU-0561 (20261206145639): questions and answers are emailed now (naming the item, never the words), so Email is real.
+  { key: "declutter_questions", emailKey: "email_declutter_questions", label: "Questions", description: "Questions on your listings, and sellers' answers to yours.", icon: <MessageCircleQuestion className="w-3.5 h-3.5" /> },
   { key: "declutter_sales", emailKey: "email_declutter_sales", label: "Buying & selling", description: "Both sides: checkout deadlines when you buy, items sold and order messages. Sale and payout receipts are always emailed.", icon: <ShoppingBag className="w-3.5 h-3.5" /> },
   { key: "declutter_pickups", emailKey: "email_declutter_pickups", label: "Pickups", description: "Pickup and delivery times, reminders and updates.", icon: <CalendarClock className="w-3.5 h-3.5" /> },
   { key: "declutter_refunds", emailKey: "email_declutter_refunds", label: "Refunds", description: "Refund requests, reported problems and strikes. Refund receipts are always emailed.", icon: <Undo2 className="w-3.5 h-3.5" /> },

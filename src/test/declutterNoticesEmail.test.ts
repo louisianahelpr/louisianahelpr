@@ -13,7 +13,7 @@
  *   - M3: the free-ask sweep closes an ask with no time;
  *   - M4: the "Card saved" notice and the payment page's consent line say the same thing.
  *
- * @mutate supabase/migrations/20261110205345_push_titles_fit_lock_screen.sql |   WHEN (NEW.type IN ('declutter_offers', 'declutter_sales', 'declutter_pickups', 'declutter_refunds') |   WHEN (NEW.type IN ('declutter_offers', 'declutter_sales', 'declutter_pickups')
+ * @mutate supabase/migrations/20261206145639_declutter_question_emails.sql |   WHEN (NEW.type IN ('declutter_offers', 'declutter_sales', 'declutter_pickups', 'declutter_refunds', 'declutter_questions') |   WHEN (NEW.type IN ('declutter_offers', 'declutter_sales', 'declutter_pickups', 'declutter_questions')
  * @mutate supabase/migrations/20261204001900_declutter_free_pick_fallback_notices.sql |     PERFORM public.declutter_notify(v_seller, 'declutter_sales', 'Someone''s buying your item',\n      -- CHANGED 20261112023602 |     PERFORM public.declutter_notify(v_seller, 'declutter_sales', 'Sold: waiting for the buyer to pay',\n      -- CHANGED 20261112023602
  * @mutate supabase/migrations/20261108202546_declutter_notices_email_and_honest_sold.sql |             OR (q.pickup_at IS NULL AND q.created_at <= p_now - interval '48 hours')) |             OR false)
  * @mutate supabase/functions/declutter-checkout/index.ts |   "We'll save this card so your next Declutter buy is quicker. It's only charged when you tap Pay | "We'll save this card. It's only charged when you tap Pay
@@ -39,7 +39,9 @@ const FIX = readdirSync(MIG_DIR).filter((f) => f.endsWith(".sql")).sort()
 const checkout = blankComments(readFileSync("supabase/functions/declutter-checkout/index.ts", "utf8"));
 
 /** The kinds the trigger emails. */
-const EMAILED = ["declutter_offers", "declutter_sales", "declutter_pickups", "declutter_refunds"];
+// FTU-0561 (20261206145639): declutter_questions too, worded without the asker's or seller's text
+// (src/test/pglite/declutterQuestionEmails.pglite.mjs).
+const EMAILED = ["declutter_offers", "declutter_sales", "declutter_pickups", "declutter_refunds", "declutter_questions"];
 /** Titles of those kinds it does NOT email, each with the reason. Exact, both ways. */
 // @two-way src/test/declutterNoticesEmail.test.ts:expect(titles.sort()).toEqual(Object.keys(SKIPPED).sort());
 const SKIPPED: Record<string, string> = {
@@ -64,7 +66,7 @@ function triggerWhen(): string {
 describe("H1: Declutter action notices are emailed", () => {
   const when = triggerWhen();
 
-  it("the trigger covers exactly the four action kinds", () => {
+  it("the trigger covers exactly the four action kinds and questions (FTU-0561)", () => {
     const kinds = /NEW\.type IN \(([^)]*)\)/.exec(when)?.[1] ?? "";
     expect([...kinds.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]).sort()).toEqual([...EMAILED].sort());
   });
@@ -86,7 +88,7 @@ describe("H1: Declutter action notices are emailed", () => {
   it("the Notifications screen has a real Email switch for each emailed kind (and a dash for the rest)", () => {
     const rows = new Map<string, (typeof declutterRows)[number]>(declutterRows.map((r) => [r.key, r]));
     for (const k of EMAILED) expect(rows.get(k)?.noEmailSwitch, k).toBeUndefined();
-    for (const k of ["declutter_listings", "declutter_questions"]) expect(rows.get(k)?.noEmailSwitch, k).toBeTruthy();
+    for (const k of ["declutter_listings"]) expect(rows.get(k)?.noEmailSwitch, k).toBeTruthy();
   });
 });
 

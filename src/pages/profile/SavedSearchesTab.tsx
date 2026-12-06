@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ListRow } from "@/components/ui/ListRow";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { MoreHorizontal } from "lucide-react";
+import { MoreHorizontal, Search } from "lucide-react";
 import { toast } from "sonner";
 import { ProfileTabHeader } from "@/components/profile/ProfileTabHeader";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
@@ -11,6 +11,8 @@ import { Sheet, SheetContent, SheetDestructiveAction, SheetFooter, SheetHero, Sh
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { BarkPillButton } from "@/components/ui/BarkPillButton";
 import { SAVED_SEARCHES_KEY } from "@/components/savedSearches/SaveSearchSheet";
 import { SavedSearchNewPill } from "@/components/savedSearches/SavedSearchNewPill";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -188,11 +190,25 @@ export default function SavedSearchesTab({ onBack }: { onBack: () => void }) {
         <ErrorState variant="inline" title={t("ss.loadFailed")} onRetry={() => void list.refetch()} />
       ) : (
         <>
-          <p className="font-sans text-ds-13 text-muted-foreground px-1">
-            {rows.length
-              ? t("ss.introSome")
-              : t("ss.introNone")}
-          </p>
+          {/* V-395 (fix queue 1203): with nothing saved the page was one grey line over empty white, which read as
+              broken. It gets the empty-state card Saved Helprs has, and a way to each place a search is saved. */}
+          {rows.length ? (
+            <p className="font-sans text-ds-13 text-muted-foreground px-1">{t("ss.introSome")}</p>
+          ) : (
+            <EmptyState
+              variant="inline"
+              icon={Search}
+              title={t("ss.emptyTitle")}
+              body={t("ss.emptyBody")}
+              action={
+                <div className="flex flex-wrap justify-center gap-2" data-testid="saved-searches-empty-actions">
+                  <BarkPillButton onClick={() => navigate("/jobs?tab=browse")}>{t("ss.emptyJobs")}</BarkPillButton>
+                  {/* The same pill, outlined (BarkPillButton passes variant through), so the two match in size. */}
+                  <BarkPillButton variant="outline" onClick={() => navigate("/declutter")}>{t("ss.emptyDeclutter")}</BarkPillButton>
+                </div>
+              }
+            />
+          )}
           {rows.length > 0 && (
             <ul className="rounded-2xl overflow-hidden" style={card}>
               {rows.map((s) => (

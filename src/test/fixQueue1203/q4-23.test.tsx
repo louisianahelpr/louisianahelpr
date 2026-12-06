@@ -20,6 +20,7 @@ import { resolve } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter } from "react-router-dom";
 import type { ReactNode } from "react";
 import { blankComments } from "@/test/helpers/blankNonCode";
 import type { BundleRequest } from "@/lib/declutter/bundleRequest";
@@ -41,6 +42,8 @@ vi.mock("@/lib/declutter/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/api")>()),
   fetchAutoFreeDays: async () => h.autoFree,
   setAutoFreeDays: async (_id: string, d: number | null) => { h.autoFreeSet.push(d); return d; },
+  // FTU-0769: BundleAsk reads the buyer's saved card; here the buyer has one, so the ask goes as before.
+  fetchMyCard: async () => ({ brand: "visa", last4: "4242" }),
 }));
 vi.mock("@/lib/declutter/bundleRequest", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/bundleRequest")>()),
@@ -78,7 +81,8 @@ const src = (rel: string) => blankComments(readFileSync(resolve(REPO, rel), "utf
 
 function wrap(ui: ReactNode) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(<QueryClientProvider client={qc}>{ui}</QueryClientProvider>);
+  // FTU-0769: BundleAsk reads the router state (back from the card page), so it renders inside a router.
+  return render(<QueryClientProvider client={qc}><MemoryRouter>{ui}</MemoryRouter></QueryClientProvider>);
 }
 
 const DAY = 86_400_000;

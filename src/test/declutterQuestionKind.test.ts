@@ -11,7 +11,7 @@
 // @mutate supabase/migrations/20261030170443_declutter_question_kind.sql | public.declutter_notify(NEW.asker_id, 'declutter_questions', 'The seller answered', | public.declutter_notify(NEW.asker_id, 'declutter_offers', 'The seller answered',
 // @mutate supabase/migrations/20261206124327_declutter_payout_sent_notice_kind.sql | WHEN p_title IN ('New question', 'The seller answered') | WHEN p_title IN ('The seller answered')
 // @mutate supabase/migrations/20261030170443_declutter_question_kind.sql | ('declutter_questions', 'declutter_questions', 'Declutter: | ('declutter_questions', 'declutter_offers', 'Declutter:
-// @mutate src/components/notificationPreferences/constants.tsx | { key: "declutter_questions", emailKey: "email_declutter_questions", label: "Questions", description: "Questions on your listings, and sellers' answers to yours.", icon: <MessageCircleQuestion className="w-3.5 h-3.5" />, noEmailSwitch: NO_EMAIL }, |
+// @mutate src/components/notificationPreferences/constants.tsx | { key: "declutter_questions", emailKey: "email_declutter_questions", label: "Questions", description: "Questions on your listings, and sellers' answers to yours.", icon: <MessageCircleQuestion className="w-3.5 h-3.5" /> }, |
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -52,10 +52,11 @@ describe("question notices have their own kind", () => {
     expect(sql).toContain("SET email_declutter_questions = email_declutter_offers WHERE email_declutter_offers IS FALSE");
   });
 
-  it("Settings shows the switch, with a dash for email because no question email is sent", () => {
+  // FTU-0561 (20261206145639): question emails go now, so the row has a real Email switch, not a dash.
+  it("Settings shows the switch, with a real Email switch now that question emails are sent", () => {
     const row = declutterRows.find((r) => r.key === "declutter_questions");
     expect(row?.label).toBe("Questions");
     expect(row?.emailKey).toBe("email_declutter_questions");
-    expect(row?.noEmailSwitch).toBeTruthy();
+    expect(row?.noEmailSwitch).toBeUndefined();
   });
 });

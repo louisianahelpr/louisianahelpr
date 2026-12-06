@@ -19,6 +19,12 @@
  * money; the server checks every buy and offer as before.
  */
 export type AfterCardAction = "buy" | "offer";
+/**
+ * FTU-0769 (fix queue 1203): a bundle ask ("Want several?") also asks for a card first, and comes back to the ask.
+ * It is remembered like Buy and Offer but rides back under its own state key (afterBundle / bundleCancelled), so the
+ * offer panel never sees it as one of its actions.
+ */
+export type RememberedAction = AfterCardAction | "bundle";
 
 const KEY = "declutter.afterCard";
 /** Long enough to fill in a card on Stripe's page; a stale intent is dropped. */
@@ -31,7 +37,7 @@ export function isAfterCardAction(v: unknown): v is AfterCardAction {
   return v === "buy" || v === "offer";
 }
 
-export function rememberAfterCard(itemId: string, action: AfterCardAction, now = Date.now(), offerAmount?: string): void {
+export function rememberAfterCard(itemId: string, action: RememberedAction, now = Date.now(), offerAmount?: string): void {
   try {
     sessionStorage.setItem(KEY, JSON.stringify({ itemId, action, at: now, ...(offerAmount ? { offerAmount } : {}) }));
   } catch {
@@ -44,7 +50,7 @@ function cleanOfferAmount(v: unknown): string | null {
 }
 
 /** The remembered item and action, once (it is cleared), or null when none, stale or malformed. */
-export function takeAfterCard(now = Date.now()): { itemId: string; action: AfterCardAction; offerAmount?: string } | null {
+export function takeAfterCard(now = Date.now()): { itemId: string; action: RememberedAction; offerAmount?: string } | null {
   let raw: string | null;
   try {
     raw = sessionStorage.getItem(KEY);
@@ -56,7 +62,7 @@ export function takeAfterCard(now = Date.now()): { itemId: string; action: After
   if (!raw) return null;
   try {
     const v = JSON.parse(raw) as { itemId?: unknown; action?: unknown; at?: unknown; offerAmount?: unknown };
-    if (typeof v.itemId !== "string" || !UUID.test(v.itemId) || !isAfterCardAction(v.action)) return null;
+    if (typeof v.itemId !== "string" || !UUID.test(v.itemId) || !(isAfterCardAction(v.action) || v.action === "bundle")) return null;
     if (typeof v.at !== "number" || now - v.at > AFTER_CARD_TTL_MS || now < v.at) return null;
     const offerAmount = cleanOfferAmount(v.offerAmount);
     return { itemId: v.itemId, action: v.action, ...(offerAmount ? { offerAmount } : {}) };
@@ -72,10 +78,12 @@ export function afterCardPath(itemId: string): string {
 }
 
 /** The router state that carries the action and the typed amount back to the item (read once by OfferPanel). */
-export type AfterCardState = { afterCard?: AfterCardAction; cardCancelled?: AfterCardAction; offerAmount?: string };
+export type AfterCardState = { afterCard?: AfterCardAction; cardCancelled?: AfterCardAction; offerAmount?: string; afterBundle?: "saved" | "cancelled" };
 
 /** Which state a return from Stripe's card page brings: the action only when the card was saved. */
-export function afterCardReturnState(saved: boolean, next: { action: AfterCardAction; offerAmount?: string }): AfterCardState | null {
+export function afterCardReturnState(saved: boolean, next: { action: RememberedAction; offerAmount?: string }): AfterCardState | null {
+  // FTU-0769: the bundle ask opens again on the item, saying whether the card saved.
+  if (next.action === "bundle") return { afterBundle: saved ? "saved" : "cancelled" };
   const amount = next.offerAmount ? { offerAmount: next.offerAmount } : {};
   if (saved) return { afterCard: next.action, ...amount };
   // NIGHT-BUYING0-7: cancelled, the item opens the card step again for the same action, saying no card was saved.
@@ -94,4 +102,10 @@ export function afterCardFromState(state: unknown): AfterCardAction | null {
 
 export function offerAmountFromState(state: unknown): string | null {
   return cleanOfferAmount(typeof state === "object" && state !== null ? (state as { offerAmount?: unknown }).offerAmount : null);
+}
+
+/** FTU-0769: back from Stripe's card page to a bundle ask: "saved", "cancelled", or null when this is no such return. */
+export function bundleReturnFromState(state: unknown): "saved" | "cancelled" | null {
+  const a = typeof state === "object" && state !== null ? (state as { afterBundle?: unknown }).afterBundle : null;
+  return a === "saved" || a === "cancelled" ? a : null;
 }

@@ -19,7 +19,8 @@ import { useInboxCounts } from "./useInboxCounts";
  * the Inbox on the tab the member last chose (inboxTab.ts). Once the browser is idle it holds the arrival chime the
  * mounted bell used to add (inboxArrivalAlerts.ts). Guard: src/test/inboxOneIconTwoTabs.test.tsx.
  */
-export default function InboxButton({ className }: { className?: string }) {
+/** V-034 (fix queue 1203): `showLabel` (the desktop bar) writes "Inbox" next to the tray; every width gets a tooltip. */
+export default function InboxButton({ className, showLabel = false }: { className?: string; showLabel?: boolean }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { user } = useCurrentUser();
@@ -60,6 +61,7 @@ export default function InboxButton({ className }: { className?: string }) {
       // WCAG 2.5.3: the badge's visible count is part of the name ("Inbox, 3 unread").
       aria-label={badge > 0 ? t("inbox.unread", { name, n: formatUnreadBadge(badge) }) : name}
       aria-current={here ? "page" : undefined}
+      title={name}
       data-testid="top-bar-inbox"
       {...prefetchOnIntent}
       onClick={() => navigate(inboxPath(lastInboxTab()))}
@@ -67,9 +69,11 @@ export default function InboxButton({ className }: { className?: string }) {
         "relative shrink-0 hover:text-foreground [&>svg]:w-[22px] [&>svg]:h-[22px]",
         here ? "text-[hsl(var(--bark))]" : "text-muted-foreground",
         className,
+        showLabel && "!w-auto gap-1.5 px-3",
       )}
     >
       <Inbox aria-hidden />
+      {showLabel && <span data-top-bar-word="inbox" className="text-ds-14 font-semibold">{name}</span>}
       {badge > 0 && (
         <span
           data-top-bar-badge="inbox"

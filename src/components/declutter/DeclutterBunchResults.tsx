@@ -11,7 +11,7 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import type { BunchOutcome } from "@/lib/declutter/bunch";
 import { shareNative } from "@/lib/nativeShare";
 import { NextStep, type NextStepValue } from "@/components/ui/NextStep";
-import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
+import { memberProfilePath, PROFILE_FROM_DECLUTTER } from "@/lib/profileLink/memberProfilePath";
 import "@/lib/i18n/enListingParts";
 import { t } from "@/lib/i18n/language";
 
@@ -100,13 +100,13 @@ export function BunchResults({ results, userId, inSale, onFix, onListMore }: {
         <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={onListMore}>{t("lp.rs.listMore")}</Button>
         {shareable && (
           <Button type="button" variant="outline" size="sm" className="rounded-full" data-bunch-share=""
-            onClick={() => void shareNative({ title: inSale ? t("lp.rs.mySale") : t("lp.rs.myListings"), text: inSale ? t("lp.rs.mySaleOn") : t("lp.rs.myListingsOn"), url: `${getPublicOrigin()}${memberProfilePath(userId)}` })}>
+            onClick={() => void shareNative({ title: inSale ? t("lp.rs.mySale") : t("lp.rs.myListings"), text: inSale ? t("lp.rs.mySaleOn") : t("lp.rs.myListingsOn"), url: `${getPublicOrigin()}${memberProfilePath(userId, { from: PROFILE_FROM_DECLUTTER })}` })}>
             {inSale ? t("lp.rs.shareSale") : t("lp.rs.shareListings")}
           </Button>
         )}
         {listed.length > 0 && (
           <Button asChild variant="primary" size="sm" className="rounded-full">
-            {inSale ? <Link to={memberProfilePath(userId)}>{t("lp.rs.seeSale")}</Link> : <Link to="/declutter?view=selling">{t("lp.rs.seeListings")}</Link>}
+            {inSale ? <Link to={memberProfilePath(userId, { from: PROFILE_FROM_DECLUTTER })}>{t("lp.rs.seeSale")}</Link> : <Link to="/declutter?view=selling">{t("lp.rs.seeListings")}</Link>}
           </Button>
         )}
       </div>

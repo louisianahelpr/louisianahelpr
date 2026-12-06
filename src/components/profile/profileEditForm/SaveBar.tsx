@@ -10,7 +10,8 @@ interface SaveBarProps {
   reason?: string | null;
   saving: boolean;
   justSaved: boolean;
-  onBack: () => void;
+  /** FTU-1410 (fix queue 1203): puts the fields back as saved and stays on the page (the back chevron leaves). */
+  onDiscard: () => void;
   onSave: (e: React.FormEvent) => void;
 }
 
@@ -22,7 +23,7 @@ interface SaveBarProps {
  * around it. Frosted glass surface so content behind softly blurs through.
  * It takes the dock's strip, so the dock yields while it shows (Q1646).
  */
-export function SaveBar({ dirty, blocked = false, reason = null, saving, justSaved, onBack, onSave }: SaveBarProps) {
+export function SaveBar({ dirty, blocked = false, reason = null, saving, justSaved, onDiscard, onSave }: SaveBarProps) {
   // Only while there is something to save, a save in flight, or the brief
   // "Saved" confirmation. Owner, 2026-09-14 (VN-40): "i don't like that bottom
   // cancel or up to date" — with nothing changed the bar showed a disabled
@@ -62,32 +63,26 @@ export function SaveBar({ dirty, blocked = false, reason = null, saving, justSav
         </p>
       )}
       <div className="flex items-center gap-2">
+      {/* FTU-1410: "Discard" undoes the edits here; it no longer leaves Edit profile. */}
       <Button
         type="button"
         variant="ghost"
         size="sm"
-        onClick={onBack}
+        onClick={onDiscard}
+        data-save-bar-discard=""
         className="flex-1 px-0 text-ds-13 font-semibold tracking-normal text-foreground hover:bg-secondary/40 active:scale-[0.98]"
       >
-        Cancel
+        Discard
       </Button>
+      {/* FTU-0621 / FTU-1410: the shared primary button (btn-grad-primary); its disabled state covers saving and blocked. */}
       <Button
         type="button"
-        variant="ghost"
+        variant="primary"
         size="sm"
         onClick={(e) => onSave(e as unknown as React.FormEvent)}
         disabled={saving || justSaved || blocked}
-        className="flex-[2] px-0 gap-2 text-ds-13 tracking-normal active:scale-[0.98] disabled:active:scale-100 disabled:opacity-100 [&_svg]:size-4"
-        style={{
-          background: saving || blocked ? "hsl(var(--muted))" : "hsl(var(--bark))",
-          color: saving || blocked ? "hsl(var(--muted-foreground))" : "hsl(var(--parchment))",
-          border: "1px solid hsl(var(--bark-border))",
-          boxShadow:
-            "inset 0 1px 0 0 rgba(255, 255, 255, 0.12), " +
-            "0 1px 2px hsl(var(--bark-border) / 0.18), " +
-            "0 6px 14px -4px hsl(var(--bark) / 0.4)",
-          cursor: saving || blocked ? "not-allowed" : "pointer",
-        }}
+        data-save-bar-save=""
+        className="flex-[2] px-0 gap-2 text-ds-13 tracking-normal [&_svg]:size-4"
       >
         {saving ? (<><Loader2 className="w-4 h-4 animate-spin" /> Saving…</>) : justSaved ? (<><Check className="w-4 h-4" /> Saved</>) : "Save changes"}
       </Button>

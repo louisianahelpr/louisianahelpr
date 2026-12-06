@@ -157,13 +157,14 @@ export function ProfileEditForm({
   // preview" saves, then opens the profile only once the save has landed (the saved profile matches the fields).
   const [confirmPreview, setConfirmPreview] = useState(false);
   const [previewAfterSave, setPreviewAfterSave] = useState(false);
+  // FTU-1410: the save bar's Discard puts the five fields back and stays on the page.
+  const revert = () => {
+    setPhone(profile?.phone ?? ""); setLocation(profile?.location ?? ""); setZipCode(profile?.zip_code ?? "");
+    setBio(profile?.bio ?? ""); setSkills(profile?.skills ?? "");
+  };
   const discard = () => {
     setConfirmDiscard(false);
-    setPhone(profile?.phone ?? "");
-    setLocation(profile?.location ?? "");
-    setZipCode(profile?.zip_code ?? "");
-    setBio(profile?.bio ?? "");
-    setSkills(profile?.skills ?? "");
+    revert();
     if (leaveTo) {
       setLeaveTo(null);
       navigate(leaveTo);
@@ -563,7 +564,7 @@ export function ProfileEditForm({
         reason={saveBlockedReason}
         saving={saving}
         justSaved={justSaved}
-        onBack={backOrAsk}
+        onDiscard={revert}
         onSave={submit}
       />
       <BrandConfirmDialog

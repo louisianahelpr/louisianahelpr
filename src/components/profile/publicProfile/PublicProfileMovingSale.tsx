@@ -10,6 +10,34 @@
 import { useQuery } from "@tanstack/react-query";
 import { MovingSaleBanner } from "@/components/declutter/MovingSaleBanner";
 import { hireTargetByHandle } from "@/lib/hireMe";
+import { useFeatureStatus } from "@/hooks/useFeature";
+import { fetchSellerMovingSale } from "@/lib/declutter/movingSale";
+
+/**
+ * FTU-0228 (fix queue 1203): does this member have a moving sale the viewer can see? true / false, or null while the
+ * answer is not in yet. The same reads the banner makes (same query keys, so no second request). A phone opens such a
+ * page on For sale, where the sale sits, even from an old share link without ?from=declutter.
+ */
+export function useMemberHasMovingSale(handle: string, currentUserId: string | null, isMe: boolean): boolean | null {
+  const declutter = useFeatureStatus("declutter");
+  const moving = useFeatureStatus("declutter_moving_out");
+  const id = useQuery({
+    queryKey: ["public-profile-member-id", handle, currentUserId],
+    queryFn: () => hireTargetByHandle(handle),
+    enabled: !isMe && !!currentUserId,
+    staleTime: 5 * 60_000,
+  });
+  const sellerId = isMe ? currentUserId : id.data?.id ?? null;
+  const on = declutter.on && moving.on;
+  const sale = useQuery({ queryKey: ["declutter", "moving-sale", sellerId], queryFn: () => fetchSellerMovingSale(sellerId!), enabled: on && !!sellerId });
+  if (!currentUserId) return false;
+  if (!declutter.settled || !moving.settled) return null;
+  if (!on) return false;
+  if (!isMe && id.isPending) return null;
+  if (!sellerId) return false;
+  if (sale.isPending) return null;
+  return !!sale.data;
+}
 
 export function PublicProfileMovingSale({ handle, currentUserId, isMe }: { handle: string; currentUserId: string | null; isMe: boolean }) {
   const q = useQuery({

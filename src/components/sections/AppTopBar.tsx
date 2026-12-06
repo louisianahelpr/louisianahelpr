@@ -309,6 +309,7 @@ export function SectionSettingsButton({ settings }: { settings: { label: string;
       variant="ghost"
       size="icon"
       aria-label={settings.labelKey ? tr(settings.labelKey) : settings.label}
+      title={settings.labelKey ? tr(settings.labelKey) : settings.label}
       data-testid="section-settings"
       onClick={() => navigate(settings.path, { replace: false })}
       className={TABS_ROW_ICON_CLASS}

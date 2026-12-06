@@ -1,6 +1,6 @@
 import { ListRow } from "@/components/ui/ListRow";
 import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
-import { useEffect, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Check, ChevronRight, Download, Loader2 } from "lucide-react";
@@ -32,6 +32,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import { enSettings } from "@/lib/i18n/enSettings";
 import type { MsgKey } from "@/lib/i18n/en";
 import { ProfileLinkRow } from "@/components/profile/ProfileLinkRow";
+import { ShakeToReportCard } from "@/components/profile/ShakeToReportCard";
 
 /** Both sides of each section, the spec v2 §11 wording. */
 export const SECTION_BLURB: Record<SectionKey, string> = {
@@ -297,8 +298,13 @@ export function SettingsTab({
       {more.length > 0 && (
         <Group title="More">
           {more.map((item) => (
-            <Row key={item.key} testId={item.key} label={sentenceCase(item.label)} sub={item.desc} onClick={() => open(item)} />
+            <Fragment key={item.key}>
+              <Row testId={item.key} label={sentenceCase(item.label)} sub={item.desc} onClick={() => open(item)} />
+              {/* FTU-0611 / FTU-1424 (fix queue 1203): Shake to report sits right after Report a bug (app only; nothing on the website). */}
+              {item.key === "report_bug" && <ShakeToReportCard />}
+            </Fragment>
           ))}
+          {!more.some((i) => i.key === "report_bug") && <ShakeToReportCard />}
         </Group>
       )}
 

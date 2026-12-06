@@ -25,12 +25,13 @@
  * @mutate supabase/migrations/20261204004751_job_alerts_take_home_and_map_description.sql | )\n          OR (b.blocker_id = j.customer_id AND b.blocked_id = (SELECT auth.uid()))\n    ) | )\n    )
  * @mutate supabase/migrations/20261204004751_job_alerts_take_home_and_map_description.sql | SELECT 1 FROM public.user_blocks b\n       WHERE | SELECT 1 FROM public.ban_settlement_queue b\n       WHERE false AND
  * @mutate supabase/migrations/20261115064940_teaser_profile_instant_match_hide_blocked.sql | OR (b.blocker_id = j.customer_id AND b.blocked_id = (SELECT auth.uid()))\n    )\n  ORDER BY | )\n  ORDER BY
- * @mutate supabase/migrations/20261205181600_public_profile_review_side_job_price_blocked.sql | OR (b.blocker_id = j.customer_id AND b.blocked_id = (SELECT auth.uid()))\n         )\n       ORDER BY j.date_needed | )\n       ORDER BY j.date_needed
+ * @mutate supabase/migrations/20261206142829_public_profile_declutter_reviews.sql | OR (b.blocker_id = j.customer_id AND b.blocked_id = (SELECT auth.uid()))\n         )\n       ORDER BY j.date_needed | )\n       ORDER BY j.date_needed
  *   Q2809 (20261115073802): the public page's items list, listing_count and Wanted list carry the same rule.
- * @mutate supabase/migrations/20261205181600_public_profile_review_side_job_price_blocked.sql | OR (b.blocker_id = i.seller_id AND b.blocked_id = (SELECT auth.uid()))\n         )\n       ORDER BY coalesce | )\n       ORDER BY coalesce
- * @mutate supabase/migrations/20261205181600_public_profile_review_side_job_price_blocked.sql | OR (b.blocker_id = i.seller_id AND b.blocked_id = (SELECT auth.uid()))\n     ); | );
- * @mutate supabase/migrations/20261205181600_public_profile_review_side_job_price_blocked.sql | OR (b.blocker_id = w.user_id AND b.blocked_id = (SELECT auth.uid()))\n         )\n       ORDER BY w.created_at | )\n       ORDER BY w.created_at
- * @mutate supabase/migrations/20261205181600_public_profile_review_side_job_price_blocked.sql | WHERE (b.blocker_id = (SELECT auth.uid()) AND b.blocked_id = w.user_id) | WHERE (false)
+ * @mutate supabase/migrations/20261206142829_public_profile_declutter_reviews.sql | OR (b.blocker_id = i.seller_id AND b.blocked_id = (SELECT auth.uid()))\n         )\n       ORDER BY coalesce | )\n       ORDER BY coalesce
+ * @mutate supabase/migrations/20261206142829_public_profile_declutter_reviews.sql | OR (b.blocker_id = i.seller_id AND b.blocked_id = (SELECT auth.uid()))\n     ); | );
+ * @mutate supabase/migrations/20261206142829_public_profile_declutter_reviews.sql | OR (b.blocker_id = w.user_id AND b.blocked_id = (SELECT auth.uid()))\n         )\n       ORDER BY w.created_at | )\n       ORDER BY w.created_at
+ * @mutate supabase/migrations/20261206142829_public_profile_declutter_reviews.sql | WHERE (b.blocker_id = (SELECT auth.uid()) AND b.blocked_id = w.user_id) | WHERE (false)
+ * @mutate supabase/migrations/20261206142829_public_profile_declutter_reviews.sql | OR (b.blocker_id = v_p.user_id AND b.blocked_id = (SELECT auth.uid())) | OR false
  * @mutate supabase/migrations/20261115064940_teaser_profile_instant_match_hide_blocked.sql | OR (b.blocker_id = v_uid AND b.blocked_id = v_job.customer_id) | OR false
  * @mutate supabase/migrations/20261115064940_teaser_profile_instant_match_hide_blocked.sql | CONTINUE WHEN EXISTS ( | CONTINUE WHEN false AND EXISTS (
  * @mutate supabase/functions/welcome-emails/index.ts |           .from("user_blocks") |           .from("user_profiles")
@@ -62,9 +63,11 @@ describe("the job-browse RPCs with no poster id hide jobs across a block, both d
   it("public_profile_by_handle: the items list, its count and the Wanted list use the jobs list's block rule", () => {
     const def = defs.get("public_profile_by_handle")!;
     const body = squash(blankSqlComments(def.stmt));
-    expect(blockClauses(body).length, def.file).toBe(4);
+    // DEC-493 (20261206142829): the fifth is the Declutter "N sold" count, 0 across a block like the items list.
+    expect(blockClauses(body).length, def.file).toBe(5);
     expect(twoWay(body, "i\\.seller_id"), `${def.file}: the items list and listing_count`).toBe(2);
     expect(twoWay(body, "w\\.user_id"), `${def.file}: the Wanted list`).toBe(1);
+    expect(twoWay(body, "v_p\\.user_id"), `${def.file}: the Declutter sold count`).toBe(1);
   });
 });
 

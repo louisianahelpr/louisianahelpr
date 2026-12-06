@@ -266,6 +266,20 @@ export const enPublic = {
   "pub.helprs.joinLink": "Add your skills",
   "pub.reportProfile": "Report this profile", // FTU-0233: a guest's way to flag a profile
   "pub.ownerStep.skills": "Add your skills so neighbors can find you in Find a Helpr", // FTU-0221: PublicProfileOwnerSteps
+  // DEC-493 (fix queue 1203 Q1-07): Declutter reviews on /u/<handle> (PublicProfileDeclutterReviews).
+  "pub.pp.dcTitle": "Declutter reviews · {n}",
+  "pub.pp.dcFromBuyers": "From buyers",
+  "pub.pp.dcFromSellers": "From sellers",
+  "pub.pp.dcCount1": "1 review",
+  "pub.pp.dcCountN": "{n} reviews",
+  "pub.pp.dcStars1": "1 star · {when}",
+  "pub.pp.dcStarsN": "{n} stars · {when}",
+  "pub.pp.dcSold": "{n} sold",
+  "pub.pp.dcMore": "Show more",
+  "pub.pp.dcReport": "Report",
+  "pub.pp.dcTrust1": "{avg} (1 Declutter review)",
+  "pub.pp.dcTrustN": "{avg} ({n} Declutter reviews)",
+  "pub.pp.tabReviews": "Reviews",
 } as const;
 
 addEnglish(enPublic);

@@ -4,14 +4,15 @@
  * and from lg every section shows, stacked, exactly as before (the desktop page is unchanged).
  *
  * A tab exists only for a section the page already shows (nothing new is made public): For sale (live listings),
- * Jobs (open jobs), Work (work photos, job photos, skills, jobs done and reviews; always on your own page, which
+ * Reviews (Declutter reviews, DEC-493), Jobs (open jobs), Work (work photos, job photos, skills, jobs done and reviews; always on your own page, which
  * offers "Add work photos"), Looking for (Wanted posts). A section with no tab of its own keeps showing.
  */
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import type { PublicProfile } from "@/lib/profileLink/api";
+import { wordInLang } from "@/lib/i18n/inLang";
 
-export type ProfileTabKey = "sale" | "jobs" | "work" | "wanted";
+export type ProfileTabKey = "sale" | "reviews" | "jobs" | "work" | "wanted";
 export interface ProfileTab {
   key: ProfileTabKey;
   label: string;
@@ -22,6 +23,9 @@ export interface ProfileTab {
 export function profileTabs(p: PublicProfile, opts: { isMe: boolean; skillCount: number }): ProfileTab[] {
   const tabs: ProfileTab[] = [];
   if (p.listings.length > 0) tabs.push({ key: "sale", label: "For sale", count: Math.max(p.listing_count ?? 0, p.listings.length) });
+  // DEC-493: the member's Declutter reviews, right after what they sell.
+  const dcReviews = p.declutter?.review_total ?? 0;
+  if (dcReviews > 0) tabs.push({ key: "reviews", label: wordInLang("pub.pp.tabReviews", "Reviews"), count: dcReviews });
   if (p.jobs.length > 0) tabs.push({ key: "jobs", label: "Jobs", count: Math.max(p.job_count ?? 0, p.jobs.length) });
   const work = (p.portfolio_urls?.length ?? 0) + (p.helpr.jobs_done ?? 0) + p.helpr.reviews.length + (p.poster?.reviews.length ?? 0) + opts.skillCount;
   if (work > 0 || opts.isMe) tabs.push({ key: "work", label: "Work" });

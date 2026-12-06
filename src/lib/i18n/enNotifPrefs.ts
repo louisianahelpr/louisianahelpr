@@ -17,7 +17,7 @@ export const enNotifPrefs = {
   "np.l.new_offers": "Job offers",
   "np.l.job_applications": "Applications",
   "np.l.job_updates": "Changes to my jobs",
-  "np.l.job_matches": "New matches",
+  "np.l.job_matches": "New job alerts", // FTU-0487: was "New matches"; Home's "Turn on job alerts" opens this row
   "np.l.transit_updates": "Helpr on the way",
   "np.l.work_status": "Helpr's progress",
   "np.l.payments": "Receipts and refunds",
@@ -177,6 +177,7 @@ export const enNotifPrefs = {
   "np.shops.body": "Your shop and what you order from shops. Everything still lands in your Inbox.",
   "np.shops.row": "Notifications",
   "np.shops.rowHint": "Choose how you hear about orders, messages and shop updates.",
+  "np.d.job_matches": "Every new job posted in Louisiana, plus your saved job searches. Turn off if you're not looking for work.", // FTU-0487
 } as const;
 
 addEnglish(enNotifPrefs);

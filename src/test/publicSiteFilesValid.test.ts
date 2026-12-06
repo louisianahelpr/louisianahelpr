@@ -94,10 +94,6 @@ describe("vercel.json redirects", () => {
 
   it.each([
     ["/contact", "/support"],
-    ["/become-a-helpr", "/signup"],
-    ["/become-a-helper", "/signup"],
-    ["/find-work", "/signup"],
-    ["/work", "/signup"],
     // prod error_logs 11-17: a sponsor typed /sponser (01:33 UTC) and her 25 Days sign-up never arrived; a truncated
     // gift-guides link landed on /gift- (12:14 UTC). Common misspellings and variants go to the real page.
     ["/sponser", "/sponsor"],
@@ -115,6 +111,19 @@ describe("vercel.json redirects", () => {
     const r = config.redirects.find((x) => x.source === source);
     expect(r?.destination).toBe(destination);
     expect(r?.permanent).toBe(true);
+  });
+
+  // FTU-1530 (fix queue 1203): someone who typed "find work" sees real jobs first (/browse, readable signed out), and
+  // /become-a-helpr says why sign-up is asking and lands on /browse after. Temporary (307), so browsers drop the old 308.
+  it.each([
+    ["/become-a-helpr", "/signup?redirect=%2Fbrowse&reason=work"],
+    ["/become-a-helper", "/signup?redirect=%2Fbrowse&reason=work"],
+    ["/find-work", "/browse"],
+    ["/work", "/browse"],
+  ])("FTU-1530: %s goes to %s (temporary)", (source, destination) => {
+    const r = config.redirects.find((x) => x.source === source);
+    expect(r?.destination).toBe(destination);
+    expect(r?.permanent).toBe(false);
   });
 
   // The gift aliases are exact paths. /gift-card stays a 404 on purpose (owner Q194, see the App.tsx comment), so no
@@ -154,7 +163,9 @@ describe("vercel.json redirects", () => {
     for (const r of doorways) {
       // A destination under a parameter route (/gift-guides/healthcare under /gift-guides/:slug) is served too.
       const parent = r.destination.replace(/\/[^/]+$/, "/:slug");
-      const served = app.includes(`path="${r.destination}"`) || (r.destination.startsWith("/gift-guides/") && app.includes(`path="${parent}"`));
+      // FTU-1530: /become-a-helpr carries ?redirect=&reason= to /signup; the route is the path before the query.
+      const path = r.destination.split("?")[0];
+      const served = app.includes(`path="${path}"`) || (r.destination.startsWith("/gift-guides/") && app.includes(`path="${parent}"`));
       expect(served, `${r.source} -> ${r.destination} has no App.tsx route`).toBe(true);
     }
   });

@@ -1,9 +1,8 @@
 import {
   CheckCircle2, Clock, ShieldAlert, ShieldCheck, KeyRound,
-  MessageSquareWarning, History, Trash2, Eye, UserMinus, MessageSquare,
+  MessageSquareWarning, History, Trash2, UserMinus, MessageSquare,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { TabsContent } from "@/components/ui/tabs";
 import AdminUserNotes from "../AdminUserNotes";
@@ -11,10 +10,8 @@ import UserVerificationHistory from "../UserVerificationHistory";
 import { UserAuditLog } from "./UserAuditLog";
 import { DeclutterAmountsOwed } from "./DeclutterAmountsOwed";
 import type { Profile } from "../adminUserHelpers";
-import { useImpersonation } from "@/hooks/useImpersonation";
 import { supabase } from "@/integrations/supabase/client";
-import { cn, formatName } from "@/lib/utils";
-import { logAdminAction } from "@/lib/adminAudit";
+import { cn } from "@/lib/utils";
 import { toneTextClasses } from "@/components/admin/tones";
 import { RestrictApplicationsDialog } from "../RestrictApplicationsDialog";
 import { AdminMessageUserDialog } from "../AdminMessageUserDialog";
@@ -47,8 +44,6 @@ export function ActionsTab({
   setWarningProfile,
   setResetPwProfile,
 }: ActionsTabProps) {
-  const navigate = useNavigate();
-  const { start: startImpersonation } = useImpersonation();
   // An admin banning their OWN account locks itself out of this console, and
   // there is no self-serve undo — the only way back is another admin, or SQL.
   // The server refuses it outright (trg_reject_self_issued_ban on user_bans),
@@ -65,17 +60,6 @@ export function ActionsTab({
   const [restrictProfile, setRestrictProfile] = useState<Profile | null>(null);
   const [messageProfile, setMessageProfile] = useState<Profile | null>(null);
   const showActivityChip = !["permanently_banned", "temp_banned"].includes(viewBanStatus);
-
-  const beginImpersonation = async () => {
-    const displayName = formatName(viewProfile.full_name, "User");
-    startImpersonation(viewProfile.user_id, displayName);
-    // Audit the impersonation start — required for compliance even
-    // though no mutation is performed.
-    await logAdminAction("impersonate_user_start", "user", viewProfile.user_id, {
-      mode: "read_only",
-    });
-    navigate("/home");
-  };
 
   // Stripe Identity (or an approved ID) only: payout setup is not an ID check,
   // so a payouts-only member can still be manually verified (owner 2026-10-21).
@@ -175,26 +159,9 @@ export function ActionsTab({
           <Button variant="outline" size="sm" className="h-11 justify-start" onClick={() => viewHistoryFor(viewProfile)}>
             <History className="w-4 h-4 mr-1.5" /> View history
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-11 justify-start"
-            onClick={beginImpersonation}
-            /* The old title said "read-only, all mutations blocked". It is not.
-               useImpersonation's own header states the flag "is NOT a security
-               boundary", and `assertWritable()` — the opt-in guard that refuses
-               a write while impersonating — is called at exactly SIX call sites
-               in the whole app (send message ×3, apply to job, post job). Every
-               other mutation surface — cancel or complete a job, leave a review,
-               edit the profile, change payout details, delete the account — is
-               unguarded and executes for real, authenticated as the ADMIN, while
-               the tooltip promised a sandbox. Telling an operator the truth is
-               the fix that belongs in this file; hardening the guard belongs in
-               useImpersonation.ts. */
-            title="Open the customer-facing app as this user. NOT a sandbox — only messaging, applying and posting are blocked while impersonating; any other action you take here is real and is attributed to you."
-          >
-            <Eye className={cn("w-4 h-4 mr-1.5", toneTextClasses.warning)} /> View as this member
-          </Button>
+          {/* FTU-1629 (fix queue 1203): "View as this member" is gone. It only set a flag on this device and opened the
+              admin's own Home (nothing of the member showed), had no banner or way out, and while the flag was set the
+              admin's own messages, applying and posting silently did nothing. useImpersonation.ts clears a stuck flag. */}
           {/* Applications restriction — the operating half of
               `helper_shadowbans`, whose table, RLS, is_helper_shadowbanned()
               and block_shadowbanned_applications() trigger have all been live

@@ -9,6 +9,7 @@
  * Before the migration is on the server every read is null and nothing shows.
  */
 import { useMemo, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Layers } from "lucide-react";
@@ -19,9 +20,12 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice } from "@/lib/declutter/distance";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclOffers";
+import "@/lib/i18n/enOffer";
 import { oneItemTotalDollars } from "./BuyerPrice";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
-import type { DeclutterItem } from "@/lib/declutter/api";
+import { fetchMyCard, type DeclutterItem } from "@/lib/declutter/api";
+import { bundleReturnFromState } from "@/lib/declutter/afterCard";
+import { BundleCardStep } from "./BundleCardStep";
 import { bundleErrorMessage } from "@/lib/declutter/bundleErrors";
 import { itemPriceLabel } from "@/lib/declutter/distance";
 import {
@@ -41,6 +45,21 @@ import {
 } from "@/lib/declutter/bundleRequest";
 
 const KEY = ["declutter", "bundle-requests"] as const;
+
+/**
+ * FTU-0769: the buyer's saved card (the same read and key as the offer panel). `none` only when the read answered
+ * with no card: while loading or on a failed read the ask goes as before (the server does not need a card to ask).
+ */
+function useNoCard(userId: string | null, polling: boolean): { none: boolean; refetch: () => void } {
+  const card = useQuery({
+    queryKey: ["declutter", "card", userId],
+    queryFn: () => fetchMyCard(userId as string),
+    enabled: !!userId,
+    // Back from Stripe's page: the webhook files the card a moment later, so look again until it is there.
+    refetchInterval: polling ? 1_500 : false,
+  });
+  return { none: card.isSuccess && card.data === null, refetch: () => void card.refetch() };
+}
 
 function useBundleRequests(side: "buyer" | "seller", userId: string | null) {
   return useQuery({
@@ -68,7 +87,11 @@ export function BundleAsk({ item, others, viewerId, saveBoxShown = false }: {
 }) {
   const qc = useQueryClient();
   const choices = useMemo(() => [item, ...others].filter(askable).slice(0, BUNDLE_MAX_ITEMS), [item, others]);
-  const [open, setOpen] = useState(false);
+  // FTU-0769: back from Stripe's card page (afterCard.ts "bundle"), the ask is open again.
+  const back = bundleReturnFromState(useLocation().state);
+  const [open, setOpen] = useState(back !== null);
+  const [needCard, setNeedCard] = useState(back === "cancelled");
+  const card = useNoCard(viewerId, back === "saved");
   const [picked, setPicked] = useState<Set<string>>(() => new Set([item.id]));
   const [missing, setMissing] = useState(false);
   const mine = useBundleRequests("buyer", viewerId);
@@ -135,6 +158,16 @@ export function BundleAsk({ item, others, viewerId, saveBoxShown = false }: {
           </li>
         ))}
       </ul>
+      {/* FTU-0769: no card saved, so the seller could never accept: ask for one first, then come back to this ask. */}
+      {needCard && card.none && (
+        <BundleCardStep
+          body={t("dof.ba.cardFirst")}
+          itemId={item.id}
+          note={back === "cancelled" ? t("offer.cardNotSaved") : undefined}
+          onReturned={card.refetch}
+          onCancel={() => setNeedCard(false)}
+        />
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <Button type="button" variant="outline" onClick={() => setOpen(false)}>{t("dof.bq.notNow")}</Button>
         <Button
@@ -142,7 +175,7 @@ export function BundleAsk({ item, others, viewerId, saveBoxShown = false }: {
           data-bundle-ask-send=""
           className="btn-grad-primary"
           disabled={pickedItems.length < BUNDLE_MIN_ITEMS || ask.isPending}
-          onClick={() => ask.mutate()}
+          onClick={() => (card.none ? setNeedCard(true) : ask.mutate())}
         >
           {pickedItems.length < BUNDLE_MIN_ITEMS ? t("dof.bq.pick2") : t("dof.bq.askFor", { n: pickedItems.length, total: formatPrice(bundleCheckoutTotalCents(pickedItems.map((p) => p.current_price_cents))) })}
         </Button>
@@ -233,9 +266,11 @@ function SellerRequest({ r }: { r: BundleRequest }) {
   );
 }
 
-function BuyerRequest({ r }: { r: BundleRequest }) {
+function BuyerRequest({ r, userId }: { r: BundleRequest; userId: string | null }) {
   const qc = useQueryClient();
   const live = r.status === "open" && new Date(r.respond_by).getTime() > Date.now();
+  // FTU-0769: the "Save a card to get your bundle" notice links here; an open ask with no card on file can save one.
+  const card = useNoCard(live ? userId : null, false);
   const back = useMutation({
     mutationFn: () => withdrawBundle(r.id),
     onSuccess: () => { toast(t("dof.bq.takenBack")); void qc.invalidateQueries({ queryKey: KEY }); },
@@ -245,6 +280,7 @@ function BuyerRequest({ r }: { r: BundleRequest }) {
     <li data-bundle-request-buyer={r.id} data-bundle-status={r.status} className="space-y-2 rounded-2xl border border-border bg-card p-4">
       <p className="text-sm"><span className="font-semibold">{t("dof.bq.askedFor", { n: r.items.length })}</span> {buyerStatusWords(r)}</p>
       <ItemLines r={r} />
+      {live && card.none && <BundleCardStep body={t("dof.bq.cardToGet")} onReturned={card.refetch} />}
       {live && (
         <Button type="button" variant="outline" data-bundle-withdraw="" disabled={back.isPending} onClick={() => back.mutate()}>
           {t("dof.bq.takeBack")}
@@ -267,7 +303,7 @@ export function BundleRequestsSection({ side, userId }: { side: "buyer" | "selle
     <section className="space-y-2" aria-label={t(side === "seller" ? "dof.bq.toAnswer" : "dof.bq.yours")} data-bundle-requests={side}>
       <h2 className="text-base font-semibold">{t(side === "seller" ? "dof.bq.toAnswer" : "dof.bq.yours")}</h2>
       <ul className="space-y-3">
-        {rows.map((r) => (side === "seller" ? <SellerRequest key={r.id} r={r} /> : <BuyerRequest key={r.id} r={r} />))}
+        {rows.map((r) => (side === "seller" ? <SellerRequest key={r.id} r={r} /> : <BuyerRequest key={r.id} r={r} userId={userId} />))}
       </ul>
     </section>
   );

@@ -481,6 +481,11 @@ export const enAccount = {
   "pef.saveBar.discard": "Discard", // FTU-1410: SaveBar's button that puts the fields back as saved
   // Review 12-06 (JOB-100): Settings > Payment methods, names the card a job keeps (a card hold saves it off-session; nothing detaches it).
   "acct.paymentMethodsBodyJob": "Stripe, our payment company, keeps the cards you pay with on file. That includes the card for a job you posted, even if you left \"Use this card next time\" off. We never see the full number. To remove a card, message us from Help.",
+  // V-395 (fix queue 1203): Saved searches with nothing saved yet.
+  "ss.emptyTitle": "No saved searches yet",
+  "ss.emptyBody": "Save a search and we'll let you know when something new matches.",
+  "ss.emptyJobs": "Search Jobs",
+  "ss.emptyDeclutter": "Search Declutter",
 } as const;
 
 addEnglish(enAccount);

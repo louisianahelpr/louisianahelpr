@@ -200,6 +200,9 @@ export const enDeclOffers = {
   "dbe.bundle_not_open": "This bundle request is already closed.",
   "dbe.bundle_item_not_in_request": "Pick only items from this request.",
   "dbe.card_required_seller": "The buyer has no card saved right now, so this can't go ahead yet. Try again later, or decline.",
+  // FTU-0769 (fix queue 1203): a bundle ask asks for a card first (BundleCardStep), on the item page and on Buying.
+  "dof.ba.cardFirst": "To ask for these, add a card first. Nothing is charged now. You pay only for what the seller accepts, at checkout.",
+  "dof.bq.cardToGet": "Save a card so the seller can accept this. It's charged only when you check out.",
 } as const;
 
 addEnglish(enDeclOffers);

@@ -95,12 +95,12 @@ describe("prefs screen renders a control for every row", () => {
   it("renders the Job Matches switch, push and email", async () => {
     PREFS_ROW = { user_id: "u1", push_enabled: true, quiet_start: null, quiet_end: null };
     render(<NotificationPreferences />);
-    await waitFor(() => expect(screen.getByLabelText("New matches push")).toBeTruthy());
-    expect(screen.getByLabelText("New matches email")).toBeTruthy();
+    await waitFor(() => expect(screen.getByLabelText("New job alerts push")).toBeTruthy());
+    expect(screen.getByLabelText("New job alerts email")).toBeTruthy();
     // Unset in the row means ON — an existing account must not silently lose
     // matches the moment the column ships.
-    expect((screen.getByLabelText("New matches push") as HTMLButtonElement).getAttribute("aria-checked")).toBe("true");
-    expect((screen.getByLabelText("New matches email") as HTMLButtonElement).getAttribute("aria-checked")).toBe("true");
+    expect((screen.getByLabelText("New job alerts push") as HTMLButtonElement).getAttribute("aria-checked")).toBe("true");
+    expect((screen.getByLabelText("New job alerts email") as HTMLButtonElement).getAttribute("aria-checked")).toBe("true");
   });
 
   // Q1585 (owner, 2026-10-12): no "Daily Match Digest" choice. Every member
@@ -109,7 +109,7 @@ describe("prefs screen renders a control for every row", () => {
   it("offers no daily-list choice for job matches, even with an old row that had it on", async () => {
     PREFS_ROW = { user_id: "u1", push_enabled: true, match_digest_mode: true, quiet_start: null, quiet_end: null };
     render(<NotificationPreferences />);
-    await waitFor(() => expect(screen.getByLabelText("New matches push")).toBeTruthy());
+    await waitFor(() => expect(screen.getByLabelText("New job alerts push")).toBeTruthy());
     expect(screen.queryByLabelText("Daily match digest")).toBeNull();
     expect(screen.queryByText("Daily Match Digest")).toBeNull();
   });
@@ -143,7 +143,8 @@ describe("the Declutter group", () => {
         expect(screen.getByLabelText(`${r.label} email`), `${r.key} email`).toBeTruthy();
       }
     }
-    expect(declutterRows.filter((r) => !r.noEmailSwitch).map((r) => r.key).sort()).toEqual(["declutter_offers", "declutter_pickups", "declutter_price_drops", "declutter_refunds", "declutter_sales", "declutter_wanted"]);
+    // FTU-0561 (20261206145639): Questions is emailed now too.
+    expect(declutterRows.filter((r) => !r.noEmailSwitch).map((r) => r.key).sort()).toEqual(["declutter_offers", "declutter_pickups", "declutter_price_drops", "declutter_questions", "declutter_refunds", "declutter_sales", "declutter_wanted"]);
   });
 
   // NIGHT-SET-Declutterse-3 (night audit 10-30, settings #3): the Sales row said "In the app only, no email for this",
@@ -259,7 +260,7 @@ describe("the Declutter group", () => {
 
 // Proof the group test can fail: the group renders nothing.
 // @mutate src/components/notificationPreferences/DeclutterNotificationGroup.tsx |   if (!declutterOn) return null; |   return null;
-// @mutate src/components/notificationPreferences/DeclutterNotificationGroup.tsx |     el.scrollIntoView?.({ block: "start", behavior: reduce ? "auto" : "smooth" }); |     void reduce;
+// @mutate src/components/notificationPreferences/useShowFollowScroll.ts |     el.scrollIntoView?.({ block: "start", behavior: reduce ? "auto" : "smooth" }); |     void reduce;
 // Q2566: the group is followed while the rows above it push it down, and the member's own scroll stops that.
-// @mutate src/components/notificationPreferences/DeclutterNotificationGroup.tsx |       if (Math.abs(now - last) > 2) el.scrollIntoView?.({ block: "start", behavior: "auto" }); |       void now;
-// @mutate src/components/notificationPreferences/DeclutterNotificationGroup.tsx |     const userMoved = () => stop(); |     const userMoved = () => {};
+// @mutate src/components/notificationPreferences/useShowFollowScroll.ts |       if (Math.abs(now - last) > 2) el.scrollIntoView?.({ block: "start", behavior: "auto" }); |       void now;
+// @mutate src/components/notificationPreferences/useShowFollowScroll.ts |     const userMoved = () => stop(); |     const userMoved = () => {};

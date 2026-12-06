@@ -48,6 +48,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dp.cancel": "Cancelar",
   "dp.sending": "Enviando…",
   "dp.sendTrade": "Enviar oferta de intercambio",
+  "dp.orOfferTrade": "O proponga un intercambio",
 
   "ho.title.porch": "Recoger en el porche",
   "ho.title.pickup_home": "Recoger en la casa del vendedor",
@@ -567,4 +568,6 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbuy.cancelled.nothing": "No hay nada que recoger.",
   "dbuy.step.Checking it": "Revisándolo",
   "dbuy.nx.doorChosenHome": "Recogida {chosen} · casa del vendedor",
+  "dbuy.end.struck": "Esto contó como una falta.",
+  "dp.dropRuleBuyer": "Cada tarde puede bajar cerca de un {pct}% hasta llegar a un precio que eligió el vendedor.",
 };

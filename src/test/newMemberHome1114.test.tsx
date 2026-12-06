@@ -144,9 +144,13 @@ describe("2. Get started guide (owner 11-14)", () => {
   it("is worded from the picks, the picked steps first, photo and alerts after", () => {
     expect(guideSteps(["hire"], true)).toEqual(["post", "photo"]);
     // FTU-0074 (fix queue 12-03): "Pick what you can do" right after "Apply to your first job".
-    expect(guideSteps(["earn"], true)).toEqual(["apply", "skills", "photo", "alerts"]);
+    // FTU-0073: alerts are on by default, so the alerts step is only for a member who turned them off.
+    expect(guideSteps(["earn"], true)).toEqual(["apply", "skills", "photo"]);
+    expect(guideSteps(["earn"], true, true)).toEqual(["apply", "skills", "photo", "alerts"]);
+    expect(guideSteps(["hire"], true, true)).toEqual(["post", "photo"]);
     expect(guideSteps(["sell", "deal"], true)).toEqual(["list", "save", "photo"]);
-    expect(guideSteps([], true)).toEqual(["apply", "skills", "list", "post", "photo", "alerts"]);
+    expect(guideSteps([], true)).toEqual(["apply", "skills", "list", "post", "photo"]);
+    expect(guideSteps([], true, true)).toEqual(["apply", "skills", "list", "post", "photo", "alerts"]);
     expect(guideSteps(["sell"], false)).toEqual(["apply", "skills", "post", "photo"]);
   });
 
@@ -155,7 +159,7 @@ describe("2. Get started guide (owner 11-14)", () => {
     render(wrap(<GetStartedGuide userId="u1" fresh declutterOpen hasPhoto={false} alertsOff={false} />));
     const card = await screen.findByTestId("get-started");
     expect(card.textContent).toContain("Get started");
-    expect(card.textContent).toContain("2 of 6"); // applied + alerts on (FTU-0074: the skills step is the sixth)
+    expect(card.textContent).toContain("1 of 5"); // applied; alerts on by default, so no alerts step (FTU-0073); skills is a step (FTU-0074)
     expect(card.querySelector('[data-checklist-step="apply"]')?.hasAttribute("data-done")).toBe(true);
     expect(card.querySelector('[data-checklist-step="list"]')?.hasAttribute("data-done")).toBe(false);
     // Reads only the member's own rows, a listed item never a draft.

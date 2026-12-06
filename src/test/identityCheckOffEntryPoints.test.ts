@@ -37,7 +37,7 @@
  * @mutate supabase/migrations/20261025162003_payout_after_hire.sql |             CASE WHEN public.feature_enabled_for_user('identity_check', p.user_id)\n                       AND NOT public.identity_is_verified | CASE WHEN NOT public.identity_is_verified
  * @mutate src/lib/identityCheck.ts |   if (!identityCheckOn()) return false;\n  // The sheet's code did not load on this page: false too, so the caller says something. |   // The sheet's code did not load on this page: false too, so the caller says something.
  * @mutate src/lib/awardGate.ts |   if (identityCheckOn() && !hasIdBadge(profile.idv_status)) missing.push("stripe_id"); |   if (!hasIdBadge(profile.idv_status)) missing.push("stripe_id");
- * @mutate src/pages/posts/PostedJobsTab.tsx | we'll match you with Louisiana Helprs nearby. | we'll match you with ID-verified Louisiana Helprs nearby.
+ * @mutate src/components/job-card/ActivityEmptyState.tsx | "Post a job and Helprs near you can apply." | "Post a job and ID-verified Helprs near you can apply."
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts | Other categories are open to any Helpr. | Other categories are open to any verified Helpr.
  * @mutate supabase/functions/stripe-idv-start/index.ts |       p_key: "identity_check",\n      p_user_id: user.id, |       p_key: "other_switch",\n      p_user_id: user.id,
  */

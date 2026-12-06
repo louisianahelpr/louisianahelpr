@@ -22,7 +22,7 @@ import { filteredOut, rotationFor, scenarioTitle } from "./scenarios";
  *   2. Earned holds its sections at once, in reading order.
  *   3. `?view=spent` opens on Spent; the old `?view=payouts` link opens Earned.
  */
-// @mutate src/components/profile/EarningsTab.tsx | useState<MoneyView>(() => moneyViewFromSearch(searchParams)) | useState<MoneyView>("earned")
+// @mutate src/components/profile/earningsTab/useMoneyOpenView.ts | useState<MoneyView>(() => moneyViewFromSearch(searchParams)) | useState<MoneyView>("earned")
 
 /** Text present whatever the account's figures are, in the order Earned reads. */
 const IN_ORDER: RegExp[] = [

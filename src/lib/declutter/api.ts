@@ -471,6 +471,17 @@ export async function fetchQuestions(itemId: string): Promise<DeclutterQuestion[
 }
 
 /**
+ * V-213: a guest's read-only questions and answers on an item a guest may open, through
+ * declutter_guest_item_questions (20261204054627, anon only): the same columns as declutter_item_questions, never the
+ * asker, never a removed question.
+ */
+export async function fetchGuestQuestions(itemId: string): Promise<DeclutterQuestion[]> {
+  const res = await supabase.rpc("declutter_guest_item_questions", { p_item_id: itemId });
+  // Raises nothing of its own (an item a guest may not open answers zero rows), so a failure is the transport's.
+  return (rpcData(res, () => null) ?? []) as DeclutterQuestion[];
+}
+
+/**
  * AUD31-15: which of this item's questions the caller asked, so the page can say "Your question" on them. Read through
  * declutter_my_question_ids (20261031183631, SECURITY DEFINER): it answers only the caller's own question ids, so who
  * asked any other question stays hidden (Q2278). Until that migration is on prod (PGRST202 naming it), none are marked.
@@ -1524,6 +1535,18 @@ export async function requestFree(itemId: string): Promise<string> {
  * Owner 11-01 (Mockup 3): ask for a free item WITH the pickup time picked from the giver's saved times
  * (declutter_request_free_at, 20261101174857). The server refuses a time outside the giver's hours or in the past.
  */
+/**
+ * DEC-394 step 2: the asker's "Ask for it" sheet found no open pickup time this week. The server re-checks that and tells
+ * the giver, at most once a day per item (20261204073355). Never blocks the sheet: a refusal or an older server is said
+ * in the console only, since the asker's own choices (Save it, Ask a question) don't depend on it.
+ */
+export async function noteFreeNoTimes(itemId: string): Promise<void> {
+  const { error } = await supabase.rpc("declutter_free_no_times_seen", { p_item_id: itemId });
+  if (error && !isMissingRpcNamed(error, "declutter_free_no_times_seen")) {
+    console.warn("[free ask] giver not told about no times:", error.message);
+  }
+}
+
 export async function requestFreeAt(itemId: string, pickupAt: string): Promise<string> {
   const id = rpcData(
     await supabase.rpc("declutter_request_free_at", { p_item_id: itemId, p_pickup_at: pickupAt }),

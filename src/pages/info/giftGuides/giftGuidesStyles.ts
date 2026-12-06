@@ -256,6 +256,10 @@ img.gg-thumb{background:transparent;border:0;mix-blend-mode:multiply}
 .gg-list .gg-nm .gg-nm-meta{grid-column:2;grid-row:1;margin-top:0;justify-content:flex-end;min-width:44px}
 /* A 25 Days sponsor logo card: its gift sits under the name, never in the narrow price column (owner 11-22). */
 .gg-list .gg-badges{grid-column:1/-1;grid-row:2}
+/* V-517: what a gift needs to work, on its own line under the name; badges then drop a row. */
+.gg-nm-needs{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:var(--gg-muted)}
+.gg-list .gg-nm-needs{grid-column:1/-1;grid-row:2}
+.gg-list .gg-nm-needs~.gg-badges{grid-row:3}
 /* Owner 2026-11-22 ("move the heart and shopping cart back to the top right of picture. maybe put the shopping cart
    below the heart instead of on the side"): on every card (Her/Him/Kids rows, the 25 Days sponsors page, the finder's
    results and the Top 10) the 44px heart sits on the photo's top-right corner and an Amazon pick's 44px cart right

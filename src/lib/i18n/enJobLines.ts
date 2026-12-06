@@ -100,6 +100,19 @@ export const enJobLines = {
   // Audit 11-21 (L28): a full sentence, with its full stop.
   "jl.approveLate": "You can still approve. Helpr support will check in, and your payment stays held.",
   "jl.approveLateShort": "you can still approve; Helpr support will check in",
+  // JOB-256 (12-03): on the way with no position on the tracking row, the poster is told why there is no map.
+  "jl.nowNotSharing": "{name} isn't sharing their location right now.",
+  // JOB-258 / FTU-0511 (12-03): the pet care sheet on the hired Helpr's card and job page.
+  "jl.petOne": "The pet",
+  "jl.petMany": "The pets · {n}",
+  "jl.petAgeOne": "{n} yr",
+  "jl.petAgeMany": "{n} yrs",
+  "jl.petMedical": "Medical",
+  "jl.petFeeding": "Feeding",
+  "jl.petBehavior": "Behavior",
+  "jl.petVet": "Vet",
+  "jl.petEmergency": "Emergency",
+  "jl.petCall": "Call {phone}",
 } as const;
 
 addEnglish(enJobLines);

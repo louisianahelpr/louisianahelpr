@@ -243,7 +243,7 @@ export function escapeShellText(value) {
 export const SHELL_CARD_CLASSES = {
   // Design audit A J2 (owner approved 11-08): the feed's cards are hairline ROWS (data-feed-row), the category on
   // the place line, at most one badge in its own line above the title (the shell draws none: an empty line is hidden).
-  root: "group relative h-full cursor-pointer border-b border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+  root: "group relative h-full cursor-pointer border-b border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors lg:hover:bg-muted/50",
   inner: "relative h-full",
   badgeLine: "flex pl-3 pt-2.5 -mb-1.5 empty:hidden",
   catLabel: "job-cat-label inline-flex items-center gap-1.5 min-w-0 text-ds-11 font-semibold text-muted-foreground shrink-0",
@@ -259,6 +259,8 @@ export const SHELL_CARD_CLASSES = {
   mediaPad: "py-2.5",
   media: "relative shrink-0 self-start w-10 h-10 overflow-hidden rounded-xl",
   textCol: "job-card-media-col min-w-0 flex-1",
+  // V-102: the muted chevron at the row's right edge (cardGeometry JOB_ROW_CHEVRON), so the shell row is the real one.
+  chevron: "flex items-center shrink-0 pl-1 pr-1.5 text-muted-foreground/70",
 };
 
 const YMD = /^\d{4}-\d{2}-\d{2}$/;
@@ -295,6 +297,9 @@ const shellIcon = (name, inner) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-${name} w-3 h-3 shrink-0" aria-hidden="true">${inner}</svg>`;
 const SHELL_PIN_SVG = shellIcon("map-pin", '<path vector-effect="non-scaling-stroke" d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle vector-effect="non-scaling-stroke" cx="12" cy="10" r="3"></circle>');
 const SHELL_CALENDAR_SVG = shellIcon("calendar", '<path vector-effect="non-scaling-stroke" d="M8 2v3"></path><path vector-effect="non-scaling-stroke" d="M16 2v3"></path><rect vector-effect="non-scaling-stroke" x="3" y="3" width="18" height="18" rx="2"></rect><path vector-effect="non-scaling-stroke" d="M3 9h18"></path>');
+/** V-102: lucide chevron-right at w-4 h-4, inside the row's chevron span (JobCard's ChevronRight). */
+const SHELL_CHEVRON_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right w-4 h-4" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="m9 18 6-6-6-6"></path></svg>';
 const SHELL_CLOCK_SVG = shellIcon("clock", '<circle vector-effect="non-scaling-stroke" cx="12" cy="12" r="10"></circle><path vector-effect="non-scaling-stroke" d="M12 6v6l4 2"></path>');
 
 /** jobStartTimeLabel (src/lib/jobDate.ts): "9:00 AM", "Flexible", "9:00 AM · Flexible", or null. */
@@ -358,7 +363,7 @@ function cardHtml(job) {
     // Owner 2026-11-27: the price stands alone, no "after fees" under it (as the app's chip).
     `<span class="${c.amount}" style="font-weight:800;color:hsl(var(--bark));letter-spacing:-0.02em"><span style="font-size:0.82em;vertical-align:0.02em;margin-right:0.5px">$</span>${net}</span></div>` +
     `</div><div class="${c.metaWrap}"><div class="${c.metaRow}"><span class="${c.catLabel}" style="color:${jobCategoryTint(job.category).color}"><span class="font-sans truncate">${label}</span></span><span class="flex items-center gap-1 min-w-[3.625rem] overflow-hidden shrink-[999]">${SHELL_PIN_SVG}<span class="truncate font-sans min-w-[2.75rem]">${town}</span></span>${shellWhenHtml(job)}</div></div>` +
-    `</div></div></div></div></div>`
+    `</div></div><span data-row-chevron="" aria-hidden="true" class="${c.chevron}">${SHELL_CHEVRON_SVG}</span></div></div></div>`
   );
 }
 

@@ -5,7 +5,7 @@
  * a new listing's one screen holds the choice until Post (useSellFlowState). Hidden until migration
  * 20261030030408 is on prod (PGRST202 -> "not_deployed").
  */
-import { useId } from "react";
+import { useId, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -13,6 +13,8 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { fetchAutoFreeDays, setAutoFreeDays } from "@/lib/declutter/api";
 import { AUTO_FREE_OPTIONS, autoFreeDaysFrom, autoFreeExplainer, autoFreeSaved, autoFreeValue } from "@/lib/declutter/autoFree";
 import { NativeSelect } from "@/components/ui/select";
+import { itemPriceLabel } from "@/lib/declutter/distance";
+import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import "@/lib/i18n/enListingParts";
 import { t } from "@/lib/i18n/language";
 
@@ -32,15 +34,31 @@ export function AutoFreeChoice({ days, onChange }: { days: number | null; onChan
           {AUTO_FREE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.value === "never" ? t("lp.afNeverOption") : t("lp.afDays", { n: o.value })}</option>)}
         </NativeSelect>
       </div>
-      <p className="text-ds-13 text-muted-foreground">{autoFreeExplainer(days)}</p>
+      {days === null ? null : <p className="text-ds-13 text-muted-foreground">{autoFreeExplainer(days)}</p>}
       {/* Audit 2 SE2-3: with drops stopped, say that the day count wins (declutter_auto_free_due clears the stop). */}
       {days !== null && <p className="text-ds-13 text-muted-foreground" data-auto-free-wins="">{t("lp.afWins", { n: days })}</p>}
     </div>
   );
 }
 
+const DAY_MS = 86_400_000;
+
+/**
+ * FTU-1192: whole days the listing has been up, counted from the same start declutter_auto_free_due uses
+ * (live_at, else submitted_at, else created_at), or null when it has no start yet.
+ */
+export function autoFreeAgeDays(startedAt: string | null | undefined, now: number = Date.now()): number | null {
+  if (!startedAt) return null;
+  const t0 = Date.parse(startedAt);
+  return Number.isFinite(t0) ? Math.floor((now - t0) / DAY_MS) : null;
+}
+
+/** The listing the row belongs to, so a pick it is already past can be confirmed first (FTU-1192). */
+export interface AutoFreeListing { title: string; startedAt: string | null; priceCents: number }
+
 /** The saved choice on a listing that exists (Manage listing, a saved draft's last step). */
-export function AutoFreeRow({ itemId, rowClassName, as = "li" }: { itemId: string; rowClassName: string; as?: "li" | "div" }) {
+export function AutoFreeRow({ itemId, rowClassName, as = "li", listing }: { itemId: string; rowClassName: string; as?: "li" | "div"; listing?: AutoFreeListing }) {
+  const [confirmDays, setConfirmDays] = useState<number | null>(null);
   const qc = useQueryClient();
   const key = ["declutter", "auto-free", itemId];
   const state = useQuery({ queryKey: key, queryFn: () => fetchAutoFreeDays(itemId) });
@@ -62,8 +80,29 @@ export function AutoFreeRow({ itemId, rowClassName, as = "li" }: { itemId: strin
   return (
     <Row className={rowClassName}>
       <div className="min-w-0 flex-1">
-        <AutoFreeChoice days={days} onChange={(d) => { if (!pick.isPending && d !== days) pick.mutate(d); }} />
+        <AutoFreeChoice days={days} onChange={(d) => {
+          if (pick.isPending || d === days) return;
+          // FTU-1192: a listing already up that many days becomes free tonight, so ask before saving.
+          const age = autoFreeAgeDays(listing?.startedAt);
+          if (d !== null && listing && listing.priceCents > 0 && age !== null && age >= d) { setConfirmDays(d); return; }
+          pick.mutate(d);
+        }} />
       </div>
+      {listing && (
+        <ConfirmSheet
+          open={confirmDays !== null}
+          title={t("lp.afNowTitle", { title: listing.title })}
+          confirmLabel={t("lp.afNowConfirm")}
+          cancelLabel={t("lp.afNowKeep")}
+          destructive
+          pair
+          testId="auto-free-now-confirm"
+          onClose={() => setConfirmDays(null)}
+          onConfirm={() => { const d = confirmDays; setConfirmDays(null); if (d !== null) pick.mutate(d); }}
+        >
+          {t("lp.afNowBody", { age: autoFreeAgeDays(listing.startedAt) ?? 0, price: itemPriceLabel(listing.priceCents) })}
+        </ConfirmSheet>
+      )}
     </Row>
   );
 }

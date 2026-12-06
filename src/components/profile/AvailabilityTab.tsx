@@ -107,6 +107,8 @@ type TodaysHours =
   | { kind: "grid"; hours: number; endLabel: string; startLabel?: string }
   | { kind: "off" }
   | { kind: "past"; endLabel: string }
+  // FTU-1739: no weekly hours saved yet (no helper_availability row). The grid shows suggested hours for them.
+  | { kind: "unsaved" }
   | { kind: "unknown" };
 
 export function AvailabilityTab({ userId, onBack }: AvailabilityTabProps) {
@@ -119,6 +121,8 @@ export function AvailabilityTab({ userId, onBack }: AvailabilityTabProps) {
   // than blocking the toggle — a helper must always be able to say they are
   // free, even when we could not read their hours.
   const [todaysHours, setTodaysHours] = useState<TodaysHours>({ kind: "unknown" });
+  // Bumped when the grid below saves, so today's line re-reads the hours just saved (FTU-1739).
+  const [hoursVersion, setHoursVersion] = useState(0);
   const { lang } = useLanguage();
   // Q2008 "Show me in Helprs near you": opt-in (profiles.show_near_you, default off). null until loaded.
   const [showNearYou, setShowNearYou] = useState<boolean | null>(null);
@@ -173,14 +177,15 @@ export function AvailabilityTab({ userId, onBack }: AvailabilityTabProps) {
           setTodaysHours({ kind: "off" });
           return;
         }
-        // NO ROW IS NOT "NOT AVAILABLE". A helper who has never saved their
-        // hours has no `helper_availability` rows at all, and the grid below
-        // renders `DEFAULT_*` for them — "available every day, 9–5" — as its
-        // starting shape. Reading a missing row as "off" here therefore
-        // reintroduced, in one step, the exact contradiction this whole change
-        // exists to remove: measured on the test helper, the row said "You're
-        // not scheduled today" directly above a grid showing Fri 9 AM – 5 PM.
-        // A missing row must resolve to whatever the grid DRAWS for it.
+        // FTU-1739 (fix queue 12-3 Q4-09): a Helpr who never saved has NO row (a save writes all seven days). The
+        // row used to read the grid's suggested 9-5 as if it were theirs ("Your hours today start at 9:00 AM") while
+        // the Jobs filter said no hours are set. It now says to save them; the grid labels its 9-5 as suggested.
+        if (!data) {
+          setTodaysHours({ kind: "unsaved" });
+          return;
+        }
+        // NO ROW IS NOT "NOT AVAILABLE" either: reading it as "off" said "You're not scheduled today" above a grid
+        // showing Fri 9 AM – 5 PM. The DEFAULT_* fallbacks below cover a saved row with a blank time.
         const endTime = (data?.end_time as string | undefined) || DEFAULT_END;
         const endMinutes = minutesOf(endTime);
         const endLabel = formatHHMM(endTime);
@@ -195,7 +200,7 @@ export function AvailabilityTab({ userId, onBack }: AvailabilityTabProps) {
         setTodaysHours({ kind: "grid", hours: (endMinutes - minutes) / 60, endLabel, startLabel });
       });
     return () => { cancelled = true; };
-  }, [userId]);
+  }, [userId, hoursVersion]);
 
   const isAvailable = availableUntil != null && availableUntil > new Date();
 
@@ -215,6 +220,8 @@ export function AvailabilityTab({ userId, onBack }: AvailabilityTabProps) {
       case "off":
         // design audit 11-17 #29: "Turn on for", not "· signal".
         return wordInLang("jh.a.notToday", `You're not scheduled today. Turn on for ${FALLBACK_HOURS} hours anyway.`, { n: FALLBACK_HOURS });
+      case "unsaved":
+        return wordInLang("jh.a.unsaved", `Save your hours below to show when you're available. Or turn on for ${FALLBACK_HOURS} hours now.`, { n: FALLBACK_HOURS });
       case "past":
         return wordInLang("jh.a.ended", `Your hours ended at ${todaysHours.endLabel}. Turn on for ${FALLBACK_HOURS} more hours.`, { time: todaysHours.endLabel, n: FALLBACK_HOURS });
       default:
@@ -350,7 +357,7 @@ export function AvailabilityTab({ userId, onBack }: AvailabilityTabProps) {
           a white bordered card inside a white bordered card, seven times
           (measured 7 nested pairs at 375 and 1440). The day cards are the
           cards; HelperAvailability supplies its own spacing. */}
-      <HelperAvailability userId={userId} />
+      <HelperAvailability userId={userId} onSaved={() => setHoursVersion((v) => v + 1)} />
     </ProfileTabBody>
   );
 }

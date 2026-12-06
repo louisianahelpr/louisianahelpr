@@ -7,7 +7,7 @@
  * @mutate src/components/declutter/SellAiDraft.tsx | {t("aid.notAllowed")}</a> | </a>
  * @mutate src/components/declutter/SellingSettingsRows.tsx | {t(starting ? "lp.sr.starting" : "lp.sr.from")} | {t("lp.sr.from")}
  * @mutate src/components/declutter/SellingSettingsRows.tsx |       {hidePickup ? ( |       {false ? (
- * @mutate src/components/declutter/SellOneScreen.tsx | hidePickup={!!(first.needs?.times && first.needs?.pickup)} | hidePickup={false}
+ * @mutate src/components/declutter/SellOneScreen.tsx | hidePickup={!!(first.needs?.pickup \|\| first.needs?.times)} | hidePickup={false}
  * @mutate src/components/SaveHelperButton.tsx |         <Heart className={`w-4 h-4 text-muted-foreground${variant === "full" ? " mr-1.5" : ""}`} aria-hidden /> |         <Loader2 className="w-4 h-4 animate-spin" />
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -179,7 +179,8 @@ describe("FTU-1229 FTU-1778: the sell form's settings rows for a first listing",
     rows({});
     expect(document.querySelector('[data-settings-row="pickup"]')).toBeTruthy();
     const sell = code("src/components/declutter/SellOneScreen.tsx");
-    expect(sell).toContain("hidePickup={!!(first.needs?.times && first.needs?.pickup)}");
+    // DEC-312 (fix queue 1203 Q4-33): either part missing is enough, since the Pickup box then shows that part.
+    expect(sell).toContain("hidePickup={!!(first.needs?.pickup || first.needs?.times)}");
     expect(sell).toContain('changeTo="/declutter/settings?from=sell"');
     const page = code("src/pages/declutter/DeclutterSettingsPage.tsx");
     expect(page).toContain('new URLSearchParams(location.search).get("from") === "sell" ? SELL_START_PATH : "/declutter?tab=selling"');

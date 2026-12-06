@@ -14,6 +14,8 @@ import {
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { SharedLayoutPill } from "@/components/ui/SharedLayoutPill";
 import { useLanguage } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { TAB_TITLES } from "@/pages/profile/types";
 import "@/lib/i18n/enPublic";
 
 // THIS TAB STATES NO POLICY OF ITS OWN. It composes the three policy
@@ -139,8 +141,9 @@ export function LegalTab({ onBack }: { onBack: () => void }) {
     // the horizontal gutter the owner reported on 2026-09-19. Asserted by
     // profileTabShell.test.ts.
     <ProfileTabBody bottomClearance="calc(var(--safe-area-bottom, 0px) + var(--bottom-nav-h, 96px))">
+      {/* FTU-1406 (fix queue 12-3 Q4-09): the TAB_TITLES title the loading header and Settings row use. */}
       <ProfileTabHeader
-        title="Legal &amp; policies"
+        title={wordInLang("settings.legal", TAB_TITLES.legal)}
         onBack={onBack}
       />
 

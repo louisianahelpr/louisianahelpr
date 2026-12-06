@@ -110,8 +110,17 @@ export async function fetchOrderPorchPlace(orderId: string): Promise<OrderPorchP
   return rows[0] ?? null;
 }
 
-/** The seller's places for an item page (label, area, days, hours; no address). Empty when the seller has none. */
-export async function fetchItemPickupPlaces(itemId: string): Promise<PickupPlaceHours[] | typeof PORCH_PLACES_NOT_DEPLOYED> {
+/**
+ * The seller's places for an item page (label, area, days, hours; no address). Empty when the seller has none.
+ * V-213: a guest reads declutter_guest_item_pickup_places (20261204054627, anon only; the city, never the label).
+ */
+export async function fetchItemPickupPlaces(itemId: string, guest = false): Promise<PickupPlaceHours[] | typeof PORCH_PLACES_NOT_DEPLOYED> {
+  if (guest) {
+    // Raises nothing of its own (an item a guest may not open answers zero rows), so a failure is the transport's.
+    const g = await supabase.rpc("declutter_guest_item_pickup_places", { p_item_id: itemId });
+    if (g.error && isMissingRpcNamed(g.error, "declutter_guest_item_pickup_places")) return PORCH_PLACES_NOT_DEPLOYED;
+    return (rpcData(g, () => null) ?? []) as PickupPlaceHours[];
+  }
   const r = await supabase.rpc("declutter_item_pickup_places", { p_item_id: itemId });
   if (r.error && isMissingRpcNamed(r.error, "declutter_item_pickup_places")) return PORCH_PLACES_NOT_DEPLOYED;
   return (rpcData(r, (e) => rpcErrorMessage("declutter_item_pickup_places", e)) ?? []) as PickupPlaceHours[];

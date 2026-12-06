@@ -37,3 +37,23 @@ export async function fetchMyActiveStrikeReasons(userId: string): Promise<{ reas
   );
   return (rows ?? []) as { reason: string; expires_at: string }[];
 }
+
+/**
+ * FTU-1175: which of these cart lines gave this member a missed-checkout strike (not removed), so an ended line can
+ * say the miss counted. Keyed by cart line, not item: the sweep strikes only an accepted-offer line, and a Buy now or
+ * free line on the same item also ends as 'missed' with no strike. declutter_give_strike saves the line in
+ * cart_line_id. Read only while an ended line ran out.
+ */
+export async function fetchMyMissedCheckoutStrikeItems(userId: string, lineIds: string[]): Promise<Set<string>> {
+  if (lineIds.length === 0) return new Set();
+  const rows = unwrap(
+    await supabase
+      .from("declutter_strikes")
+      .select("cart_line_id")
+      .eq("user_id", userId)
+      .eq("reason", "missed_checkout")
+      .is("removed_at", null)
+      .in("cart_line_id", lineIds),
+  ) as { cart_line_id: string | null }[] | null;
+  return new Set((rows ?? []).map((r) => r.cart_line_id).filter((id): id is string => !!id));
+}

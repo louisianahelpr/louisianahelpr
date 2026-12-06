@@ -141,12 +141,14 @@ const JobsSection = () => {
     items: JOBS_TABS.map((t) => ({ key: t.value, label: tr(t.labelKey), to: `/jobs?tab=${t.value}`, count: todoFor[t.value] })),
     settings: { label: tr(JOBS_SETTINGS.labelKey), to: JOBS_SETTINGS.path },
   };
+  // JOB-207: Posted and Working carry their to-do counts on the tabs themselves, like Declutter's Buying/Selling.
+  const tabs = JOBS_TABS.map((t) => ({ ...t, count: todoFor[t.value] }));
   const makeHeader = (browse?: { end?: ReactNode; count?: number; search?: ReactNode; chips?: ReactNode }) => (
     <div data-explore-header="" className="explore-header flex flex-col gap-1">
       {desktop ? (
         <>
           <AppTopBar title={tr(navKey(section.path, section.label) ?? "nav.jobs")} explore section="jobs" desktopGap={false} />
-          <SectionTabs label={tr("jobs.tabsLabel")} tabs={JOBS_TABS} value={tab} onChange={onTab} browseCount={browse?.count} end={<>{browse?.end}<SectionSettingsButton settings={JOBS_SETTINGS} /></>} />
+          <SectionTabs label={tr("jobs.tabsLabel")} tabs={tabs} value={tab} onChange={onTab} browseCount={browse?.count} end={<>{browse?.end}<SectionSettingsButton settings={JOBS_SETTINGS} /></>} />
         </>
       ) : (
         <>
@@ -156,7 +158,7 @@ const JobsSection = () => {
               scrolling"): the tabs stay under the top bar; only Browse's category chips (design audit A J1, owner
               11-08; JobCategoryChips) slide up while the feed scrolls down and come back on the way up (owner 11-14,
               Depop/Vinted item 5; ScrollAway.tsx, the feed draws the spacer). */}
-          <SectionTabs label={tr("jobs.tabsLabel")} tabs={JOBS_TABS} value={tab} onChange={onTab} browseCount={browse?.count} />
+          <SectionTabs label={tr("jobs.tabsLabel")} tabs={tabs} value={tab} onChange={onTab} browseCount={browse?.count} />
           <ScrollAwayRows>{tab === "browse" && browse?.chips}</ScrollAwayRows>
         </>
       )}

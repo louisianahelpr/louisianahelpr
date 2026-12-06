@@ -46,7 +46,17 @@ export interface SavedSearch {
   porch_only?: boolean;
   drops_only?: boolean;
   conditions?: number[];
+  /** DEC-009 (20261204085617): Open to trades and the "How you get it" ways besides porch. Absent before deploy. */
+  trades_only?: boolean;
+  ways?: string[];
+  /** DEC-010: where the radius measures from (BUY-49, 20261031023451). Absent on a row read without them. */
+  origin_lat?: number | null;
+  origin_lng?: number | null;
 }
+
+/** DEC-009: Browse's "How you get it" ways besides porch (browseFilters OTHER_WAYS; the saved_searches CHECK). */
+const SAVED_WAYS = ["meetup", "seller_delivery", "delivery"] as const;
+type SavedWay = (typeof SAVED_WAYS)[number];
 
 /** BUY-13: the Declutter filters beyond words, category, price and distance. All off = none. */
 export interface DeclutterExtras {
@@ -55,19 +65,25 @@ export interface DeclutterExtras {
   dropsOnly: boolean;
   /** Condition stars, 1 to 5; empty = any. */
   conditions: number[];
+  /** DEC-009: only listings Open to trades. Absent = off. */
+  tradesOnly?: boolean;
+  /** DEC-009: the ways besides porch picked under "How you get it". Absent = none. */
+  ways?: readonly string[];
 }
 
-const NO_EXTRAS: DeclutterExtras = { freeOnly: false, porchOnly: false, dropsOnly: false, conditions: [] };
+const NO_EXTRAS: DeclutterExtras = { freeOnly: false, porchOnly: false, dropsOnly: false, conditions: [], tradesOnly: false, ways: [] };
+
+const sortedWays = (w: readonly string[] | null | undefined): SavedWay[] => SAVED_WAYS.filter((x) => (w ?? []).includes(x));
 
 const sortedStars = (c: readonly number[] | null | undefined) => [...new Set(c ?? [])].filter((n) => Number.isInteger(n) && n >= 1 && n <= 5).sort((a, b) => a - b);
 
 /** A row's extras (a row from before 20261031222115 has none). */
-function rowExtras(s: Pick<SavedSearch, "free_only" | "porch_only" | "drops_only" | "conditions">): DeclutterExtras {
-  return { freeOnly: !!s.free_only, porchOnly: !!s.porch_only, dropsOnly: !!s.drops_only, conditions: sortedStars(s.conditions) };
+function rowExtras(s: Pick<SavedSearch, "free_only" | "porch_only" | "drops_only" | "conditions" | "trades_only" | "ways">): Required<DeclutterExtras> {
+  return { freeOnly: !!s.free_only, porchOnly: !!s.porch_only, dropsOnly: !!s.drops_only, conditions: sortedStars(s.conditions), tradesOnly: !!s.trades_only, ways: sortedWays(s.ways) };
 }
 
 export function hasExtras(e: DeclutterExtras | null | undefined): boolean {
-  return !!e && (e.freeOnly || e.porchOnly || e.dropsOnly || e.conditions.length > 0);
+  return !!e && (e.freeOnly || e.porchOnly || e.dropsOnly || e.conditions.length > 0 || !!e.tradesOnly || (e.ways?.length ?? 0) > 0);
 }
 
 /** What a "Save this search" sheet is asked to save. */
@@ -88,6 +104,8 @@ const COLUMNS =
   "id,name,section,query,category,min_budget,max_budget,radius_miles,parish,location_keyword,notify_enabled,notify_email,last_seen_at,created_at";
 /** BUY-13's columns (20261031222115). */
 const EXTRA_COLUMNS = ",free_only,porch_only,drops_only,conditions";
+/** DEC-009's columns (20261204085617) and the origin (20261031023451) for DEC-010's `near=`. */
+const NEWER_COLUMNS = ",trades_only,ways,origin_lat,origin_lng";
 
 function categoryWord(section: string, category: string): string {
   if (section === "declutter") return CATEGORY_LABEL[category] ?? category;
@@ -122,7 +140,7 @@ function starWords(c: number[]): string {
 }
 
 /** The filters in plain words: `Within 25 mi · under $100 · Furniture · free · porch pickup`. */
-export function filterWords(s: { section: string; category: string | null; min_budget: number | null; max_budget: number | null; radius_miles: number | null } & Partial<Pick<SavedSearch, "free_only" | "porch_only" | "drops_only" | "conditions">>, withCategory = true): string[] {
+export function filterWords(s: { section: string; category: string | null; min_budget: number | null; max_budget: number | null; radius_miles: number | null } & Partial<Pick<SavedSearch, "free_only" | "porch_only" | "drops_only" | "conditions" | "trades_only" | "ways">>, withCategory = true): string[] {
   const out: string[] = [];
   if (s.radius_miles) out.push(wordInLang("ss.within", `within ${s.radius_miles} mi`, { n: s.radius_miles }));
   if (s.min_budget && s.max_budget) out.push(wordInLang("ss.range", `$${s.min_budget} to $${s.max_budget}`, { min: s.min_budget, max: s.max_budget }));
@@ -135,27 +153,34 @@ export function filterWords(s: { section: string; category: string | null; min_b
   if (e.porchOnly) out.push(wordInLang("ss.porch", "porch pickup"));
   if (e.dropsOnly) out.push(wordInLang("ss.drops", "price drops"));
   if (e.conditions.length > 0) out.push(starWords(e.conditions));
+  // DEC-009: Open to trades and the ways it keeps.
+  if (e.tradesOnly) out.push(wordInLang("ss.trades", "open to trades"));
+  if (e.ways.includes("meetup")) out.push(wordInLang("ss.meetup", "meet at a safe spot"));
+  if (e.ways.includes("seller_delivery")) out.push(wordInLang("ss.sellerDelivery", "seller delivers"));
+  if (e.ways.includes("delivery")) out.push(wordInLang("ss.helprDelivery", "Helpr delivery"));
   return out;
 }
 
 /** A draft's extras as a row's columns (BUY-13), for filterWords and sameSearch. */
-export function extrasAsColumns(e: DeclutterExtras | null | undefined): Pick<SavedSearch, "free_only" | "porch_only" | "drops_only" | "conditions"> {
+export function extrasAsColumns(e: DeclutterExtras | null | undefined): Pick<SavedSearch, "free_only" | "porch_only" | "drops_only" | "conditions" | "trades_only" | "ways"> {
   const x = e ?? NO_EXTRAS;
-  return { free_only: x.freeOnly, porch_only: x.porchOnly, drops_only: x.dropsOnly, conditions: sortedStars(x.conditions) };
+  return { free_only: x.freeOnly, porch_only: x.porchOnly, drops_only: x.dropsOnly, conditions: sortedStars(x.conditions), trades_only: !!x.tradesOnly, ways: sortedWays(x.ways) };
 }
 
 /**
  * BUY-54: the same search saved twice sent every alert twice and used up the 10-search cap. Same section, words (any
  * case), category, price and distance = the same search (the origin is a rounded position; it does not make it new).
  */
-export function sameSearch(s: Pick<SavedSearch, "section" | "query" | "category" | "min_budget" | "max_budget" | "radius_miles"> & Partial<Pick<SavedSearch, "free_only" | "porch_only" | "drops_only" | "conditions">>, d: SearchDraft): boolean {
+export function sameSearch(s: Pick<SavedSearch, "section" | "query" | "category" | "min_budget" | "max_budget" | "radius_miles"> & Partial<Pick<SavedSearch, "free_only" | "porch_only" | "drops_only" | "conditions" | "trades_only" | "ways">>, d: SearchDraft): boolean {
   const words = (q: string | null | undefined) => (q ?? "").trim().toLowerCase();
   // BUY-13: Free, porch, drops and condition make it another search.
   const a = rowExtras(s), b = rowExtras(extrasAsColumns(d.extras));
   return s.section === d.section && words(s.query) === words(d.query) && (s.category ?? null) === (d.category ?? null)
     && (s.min_budget ?? null) === (d.minDollars ?? null) && (s.max_budget ?? null) === (d.maxDollars ?? null)
     && (s.radius_miles ?? null) === (d.radiusMiles ?? null)
-    && a.freeOnly === b.freeOnly && a.porchOnly === b.porchOnly && a.dropsOnly === b.dropsOnly && a.conditions.join(",") === b.conditions.join(",");
+    && a.freeOnly === b.freeOnly && a.porchOnly === b.porchOnly && a.dropsOnly === b.dropsOnly && a.conditions.join(",") === b.conditions.join(",")
+    // DEC-009: trades and the ways make it another search too.
+    && a.tradesOnly === b.tradesOnly && a.ways.join(",") === b.ways.join(",");
 }
 
 /** A saved row's line under its name: `Email · within 25 mi · under $100`. */
@@ -183,6 +208,11 @@ export function resultsPath(s: SavedSearch): string {
     if (e.porchOnly) p.set("porch", "1");
     if (e.dropsOnly) p.set("drops", "1");
     if (e.conditions.length > 0) p.set("cond", e.conditions.join(","));
+    // DEC-009: Browse's trades= and ways= (browseStateFromParams).
+    if (e.tradesOnly) p.set("trades", "1");
+    if (e.ways.length > 0) p.set("ways", e.ways.join(","));
+    // DEC-010: the radius measures from where the search was saved, as its count and alerts do (COALESCE(s.origin_lat, ...)).
+    if (s.radius_miles && typeof s.origin_lat === "number" && typeof s.origin_lng === "number") p.set("near", `${s.origin_lat},${s.origin_lng}`);
     // BUY-53: what "N new" counted (live_at after the last look, saved_search_new_counts), so Browse can mark them.
     const since = s.last_seen_at ?? s.created_at;
     if (since) p.set("new", since);
@@ -194,6 +224,15 @@ export function resultsPath(s: SavedSearch): string {
   if (s.radius_miles) p.set("loc", `nearby:${s.radius_miles}`);
   // Named, because /jobs?q= with no tab is an old My Jobs link and opens Working (resolveJobsTab, audit SS-1).
   return `/jobs?${new URLSearchParams([["tab", "browse"], ...p]).toString()}`;
+}
+
+/**
+ * BUY-13 + DEC-009: the extras as insert columns. trades_only and ways go only when one is on, so a search without them
+ * still saves before 20261204085617 is deployed; one with them on is never saved without them (it would alert on more).
+ */
+function savedExtraColumns(e: DeclutterExtras | null | undefined) {
+  const { trades_only, ways, ...rest } = extrasAsColumns(e);
+  return { ...rest, ...(trades_only ? { trades_only } : {}), ...(ways && ways.length > 0 ? { ways } : {}) };
 }
 
 /** The columns before 20261021042132, for the minutes between this bundle and db-deploy. */
@@ -209,7 +248,9 @@ export async function fetchSavedSearches(userId: string): Promise<SavedSearch[]>
       // enforce_saved_search_limit caps a member at 10; the bound is stated here too.
       .limit(50);
   // BUY-13: before its columns are deployed (42703), the rows read without them: no row has any yet.
-  let res = await read(COLUMNS + EXTRA_COLUMNS);
+  let res = await read(COLUMNS + EXTRA_COLUMNS + NEWER_COLUMNS);
+  // DEC-009: before trades_only and ways are deployed, the rows read with BUY-13's columns.
+  if (res.error?.code === "42703") res = await read(COLUMNS + EXTRA_COLUMNS);
   if (res.error?.code === "42703") res = await read(COLUMNS);
   if (res.error?.code === "42703") {
     // The new columns are not deployed yet: every row is still a Jobs search
@@ -257,7 +298,7 @@ export async function createSavedSearch(userId: string, d: SearchDraft, email: b
     notify_email: email,
     // BUY-13: only a Declutter search with one of them on sends the columns, so every other save works before they are
     // deployed. A search with one on is never saved without it (it would alert on more than was asked).
-    ...(d.section === "declutter" && hasExtras(d.extras) ? extrasAsColumns(d.extras) : {}),
+    ...(d.section === "declutter" && hasExtras(d.extras) ? savedExtraColumns(d.extras) : {}),
   };
   // Two decimals, about half a mile: enough to measure a radius, and no home address kept on the row.
   const origin = d.origin && d.radiusMiles ? { origin_lat: Math.round(d.origin.lat * 100) / 100, origin_lng: Math.round(d.origin.lng * 100) / 100 } : null;

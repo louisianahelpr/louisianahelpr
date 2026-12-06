@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { STREET_ADDRESS_RULE } from "@/lib/streetAddressRule";
 import type { AddFormState, Platform } from "./types";
 import { EMPTY_FORM, PLATFORM_HELP, PLATFORM_LABELS } from "./types";
 
@@ -177,8 +178,8 @@ export function AddCalendarForm({
         )}
       </div>
 
-      {/* Property name + address */}
-      <div className="grid grid-cols-2 gap-3">
+      {/* Property name; the address gets its own full-width row below (FTU-0637). */}
+      <div>
         <div>
           <Label htmlFor="str-property-name" className="text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
             Property name
@@ -191,18 +192,24 @@ export function AddCalendarForm({
             className="rounded-ds-md mt-1"
           />
         </div>
-        <div>
-          <Label htmlFor="str-property-address" className="text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            City / Address
-          </Label>
-          <Input
-            id="str-property-address"
-            placeholder="e.g. New Orleans, LA"
-            value={form.property_address}
-            onChange={(e) => set("property_address", e.target.value)}
-            className="rounded-ds-md mt-1"
-          />
-        </div>
+      </div>
+      {/* FTU-0637: this becomes the drafted job's location, so it asks for the street address, full width (the
+          half-width box cut its hint at 375), with Post a job's own rule about who sees it. */}
+      <div>
+        <Label htmlFor="str-property-address" className="text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+          {wordInLang("str.addr.label", "Property street address")}
+        </Label>
+        <Input
+          id="str-property-address"
+          placeholder={wordInLang("str.addr.placeholder", "123 Main St, Lafayette")}
+          value={form.property_address}
+          onChange={(e) => set("property_address", e.target.value)}
+          className="rounded-ds-md mt-1"
+          aria-describedby="str-property-address-help"
+        />
+        <p id="str-property-address-help" className="text-ds-12 text-muted-foreground mt-1" data-str-address-help="">
+          {wordInLang("str.addr.help", `Helprs see only the town. ${STREET_ADDRESS_RULE}`)}
+        </p>
       </div>
 
       {/* Auto-create toggle + budget */}

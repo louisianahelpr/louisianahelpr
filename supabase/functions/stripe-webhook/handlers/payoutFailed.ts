@@ -182,7 +182,8 @@ export async function handlePayoutFailed(event: Stripe.Event, { stripe, supabase
     title: PAYOUT_FAILED_TITLE,
     message: payoutFailedMessage(payout.amount ?? 0),
     type: "warning",
-    link: "/profile?tab=earnings",
+    // FTU-0671: open Money at the payout account (EarningsTab scrolls there on focus=bank), not its top.
+    link: "/profile?tab=earnings&focus=bank",
   });
   if (!sent) {
     // Q2276 (b): the row stays with notified_at NULL, so Stripe's redelivery

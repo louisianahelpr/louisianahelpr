@@ -5040,6 +5040,24 @@ export type Database = {
         }
         Relationships: []
       }
+      declutter_free_no_times_notes: {
+        Row: {
+          created_at: string
+          item_id: string
+          noted_on: string
+        }
+        Insert: {
+          created_at?: string
+          item_id: string
+          noted_on: string
+        }
+        Update: {
+          created_at?: string
+          item_id?: string
+          noted_on?: string
+        }
+        Relationships: []
+      }
       declutter_free_requests: {
         Row: {
           closed_at: string | null
@@ -13225,6 +13243,8 @@ export type Database = {
           drops_only: boolean
           free_only: boolean
           porch_only: boolean
+          trades_only: boolean
+          ways: string[]
           id: string
           last_emailed_at: string | null
           last_notified_at: string | null
@@ -13250,6 +13270,8 @@ export type Database = {
           drops_only?: boolean
           free_only?: boolean
           porch_only?: boolean
+          trades_only?: boolean
+          ways?: string[]
           id?: string
           last_emailed_at?: string | null
           last_notified_at?: string | null
@@ -13275,6 +13297,8 @@ export type Database = {
           drops_only?: boolean
           free_only?: boolean
           porch_only?: boolean
+          trades_only?: boolean
+          ways?: string[]
           id?: string
           last_emailed_at?: string | null
           last_notified_at?: string | null
@@ -18155,6 +18179,7 @@ export type Database = {
       }
       declutter_delivery_gave_up_check: { Args: never; Returns: number }
       declutter_free_hold_charge_words: { Args: { p_buyer: string }; Returns: string }
+      declutter_free_no_times_seen: { Args: { p_item_id: string }; Returns: undefined }
       declutter_delivery_still_in_hand: {
         Args: { p_order_id: string; p_task: string }
         Returns: Json
@@ -18736,6 +18761,7 @@ export type Database = {
       }
       declutter_buy_now_last_call_sweep: { Args: { p_now?: string }; Returns: number }
       declutter_buyer_fee_cents: { Args: { p_items_cents: number }; Returns: number }
+      declutter_buyer_total_cents: { Args: { p_price_cents: number }; Returns: number }
       declutter_buyer_cancel_delivery: { Args: { p_order_id: string }; Returns: Json }
       declutter_buyer_fee_cents_seller_delivery: { Args: { p_delivery_cents: number; p_items_cents: number }; Returns: number }
       declutter_buyer_fee_cents_ship: {
@@ -19217,6 +19243,25 @@ export type Database = {
       }
       declutter_guest_first_screen: { Args: never; Returns: Json }
       declutter_guest_preview: { Args: never; Returns: Json }
+      declutter_guest_item_pickup_places: {
+        Args: { p_item_id: string }
+        Returns: { area: string; label: string; weekdays: number[]; windows: Json }[]
+      }
+      declutter_guest_item_pickup_windows: {
+        Args: { p_item_id: string }
+        Returns: { ends: string; starts: string; weekday: number }[]
+      }
+      declutter_guest_item_questions: {
+        Args: { p_item_id: string }
+        Returns: {
+          answer: string
+          answered_at: string
+          created_at: string
+          id: string
+          item_id: string
+          question: string
+        }[]
+      }
       declutter_guest_seller_card: {
         Args: { p_item_id: string }
         Returns: {
@@ -21519,6 +21564,7 @@ export type Database = {
           category: string
           created_at: string
           date_needed: string
+          description: string
           expires_at: string
           helpers_needed: number
           id: string
@@ -22048,6 +22094,17 @@ export type Database = {
       job_posted_by_seed: {
         Args: { p_customer_id: string }
         Returns: boolean
+      }
+      job_take_home_whole_dollars: {
+        Args: {
+          p_budget: number
+          p_flat_cents: number
+          p_helpers_needed: number
+          p_is_group_job: boolean
+          p_percent: number
+          p_urgent_fee: number
+        }
+        Returns: number
       }
       jobs_private_select_columns: { Args: never; Returns: string[] }
       kick_payout_schedule_sync: {

@@ -93,7 +93,7 @@ export function BunchDraftsSection({ userId, exclude, busy, onBusy, attested, se
           </ul>
           {!listStepShown && <TaxStatementsCheck id="bunch-drafts-tax" checked={attested} onChange={setAttested} />}
           {problem && <p className="text-sm text-destructive-ink" role="alert">{problem}</p>}
-          <Button type="button" className="rounded-full" disabled={busy || going.length === 0} onClick={() => void listAll()}>
+          <Button type="button" variant="outline" className="rounded-full" disabled={busy || going.length === 0} onClick={() => void listAll()}>
             {progress ? t("lp.dr.listing", { at: Math.min(progress.done + 1, progress.total), n: progress.total }) : going.length === drafts.length ? t("lp.dr.listAll") : going.length === 1 ? t("lp.dr.list1") : t("lp.dr.listN", { n: going.length })}
           </Button>
         </>

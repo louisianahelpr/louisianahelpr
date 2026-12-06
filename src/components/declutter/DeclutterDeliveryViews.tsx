@@ -223,7 +223,7 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
           <SellerHandedOver taskId={taskId} orderId={orderId} who={who} handedOverAt={v.handed_over_at} pickupAt={v.pickup_slot_start} moveHere={false} />
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1" data-seller-delivery-actions="">
             {/* BUY-42: until it is handed over, the seller may move the Helpr's pickup once. */}
-            {!v.handed_over_at && <SellerMoveHelprPickup taskId={taskId} orderId={orderId} who={who} current={v.pickup_slot_start} quiet />}
+            {!v.handed_over_at && <SellerMoveHelprPickup taskId={taskId} orderId={orderId} who={who} current={v.pickup_slot_start} movedAlready={v.seller_moved_pickup} quiet />}
             <DeliveryTalkButton taskId={taskId} quiet />
             {/* soldstates-5 (owner 10-31): the seller's "The Helpr didn't come"; the Helpr has 24 hours to answer. */}
             {v.pickup_slot_start && !v.handed_over_at && <HelprNoShowReportButton orderId={orderId} taskId={taskId} slotStart={v.pickup_slot_start} who={who} quiet />}

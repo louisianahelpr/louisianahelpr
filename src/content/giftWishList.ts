@@ -9,7 +9,7 @@ export const WISH = {
   ...WISH_CORE,
   nameLabel: "List name",
   namePlaceholder: "My Wish List",
-  nameHelp: "Give it a name, like “Mom's Christmas List.”",
+  nameHelp: "Give it a name people will recognize, like “Sarah's Christmas wish list.”",
   empty: "Tap ♥ on any gift to save it here.",
   emptyCta: "Browse the gift guides",
   guidesTitle: "Saved guides",

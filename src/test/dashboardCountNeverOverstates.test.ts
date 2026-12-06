@@ -1,6 +1,6 @@
 /**
  * @mutate src/hooks/useDashboardFilters.ts | totalMatchingCount: clientOnlyNarrowing ? null : totalMatchingCount, | totalMatchingCount,
- * @mutate src/hooks/useDashboardFilters.ts |     nearbyApplied \|\| matchAvailability; |     matchAvailability;
+ * @mutate src/hooks/useDashboardFilters.ts |     nearbyApplied \|\| matchAvailability \|\| Boolean(minBudget \|\| maxBudget); |     matchAvailability \|\| Boolean(minBudget \|\| maxBudget);
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

@@ -32,8 +32,10 @@ import { ActivityDialogs, type TipDialogState, type TipTarget } from "@/componen
 import { PostedJobActions } from "@/pages/posts/postedJobCard/PostedJobActions";
 import { crewNobodyLeft } from "@/lib/crewLifecycle";
 import { hasJobStarted } from "@/lib/dateUtils";
+import { boostPurchasePausedHere } from "@/lib/storePurchasePause";
 import type { GroupJobHelpers } from "@/components/GroupJobHelpers";
 import { JobStepMenuContext } from "@/components/job-card/jobStepMenu";
+import { RefundsSwitchProvider } from "@/components/refund/RefundsSwitch";
 
 export interface PosterPageFlows {
   /** The Posted list's row for this job is read: the flows below can run. */
@@ -48,6 +50,10 @@ export interface PosterPageFlows {
   notRight: () => void;
   cancel: () => void;
   edit: () => void;
+  /** JOB-209: the card's Boost (ActivityDialogs' JobBoostDialog, the same boostJobId), on the page. */
+  boost: () => void;
+  /** JOB-209: OpenStep's Boost rule: an open job, not boosted now, its start not passed, purchases not paused here. */
+  canBoost: boolean;
   /** How many card actions the page offers beside Message (jobStepMenu.tsx): 0, 1 (drawn in `setSecondHost`), or a list. */
   moreCount: number;
   /** How many primaries the card holds (Review, Tip): the first leads the row when the page has no step. */
@@ -175,13 +181,15 @@ export function usePosterPageFlows({ jobId, enabled, trackingStatus, onChanged }
   });
 
   if (!enabled || !job) {
-    return { ready: false, completing: false, approve: () => {}, finish: () => {}, noShow: () => {}, notRight: () => {}, cancel: () => {}, edit: () => {}, moreCount: 0, leadCount: 0, loneSos: false, setLeadHost: () => {}, setAskHost: () => {}, setSecondHost: () => {}, setListHost: () => {}, crewNobodyLeft: false, panel: null, dialogs: null };
+    return { ready: false, completing: false, approve: () => {}, finish: () => {}, noShow: () => {}, notRight: () => {}, cancel: () => {}, edit: () => {}, boost: () => {}, canBoost: false, moreCount: 0, leadCount: 0, loneSos: false, setLeadHost: () => {}, setAskHost: () => {}, setSecondHost: () => {}, setListHost: () => {}, crewNobodyLeft: false, panel: null, dialogs: null };
   }
 
   // Its own Suspense: the card's steps lazy-load dialogs (the refund ask), and a suspend with no boundary of its own
   // would swap the whole job page for its loading fallback (the Posted list has one around its tab).
+  // JOB-475: the card's steps (InProgressStep's "Ask for a refund") read the refunds switch from this provider.
   const panel = (
     <Suspense fallback={null}>
+    <RefundsSwitchProvider>
     <JobStepMenuContext.Provider value={menu}>
     <div data-poster-more="" hidden>
       {/* JOBS-3 / JA-32: a crew's roster (per-member arrival, Confirm work, "Didn't show") is on the page itself
@@ -214,6 +222,7 @@ export function usePosterPageFlows({ jobId, enabled, trackingStatus, onChanged }
       />
     </div>
     </JobStepMenuContext.Provider>
+    </RefundsSwitchProvider>
     </Suspense>
   );
 
@@ -265,6 +274,9 @@ export function usePosterPageFlows({ jobId, enabled, trackingStatus, onChanged }
     notRight: () => setRevisionRequest((n) => n + 1),
     cancel: () => void handlers.tryCancelJob(job),
     edit: () => setEditJob(job),
+    boost: () => setBoostJobId(job.id),
+    canBoost: job.status === "open" && !(job.boost_expires_at && new Date(job.boost_expires_at) > new Date())
+      && !(!job.recurrence_days?.length && hasJobStarted(job.date_needed, job.start_time)) && !boostPurchasePausedHere(),
     moreCount,
     leadCount,
     loneSos,

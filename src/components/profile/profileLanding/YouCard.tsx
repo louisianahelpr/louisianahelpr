@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { Check, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { UserAvatar } from "@/components/UserAvatar";
 import { hasIdBadge } from "@/lib/awardGate";
 import type { Profile } from "./types";
@@ -60,6 +61,10 @@ export function YouCard({
   const facts = youCardFacts(verified, avgRating, reviewCount);
   const Heading = `h${PROFILE_NAME_HEADING_LEVEL}` as "h2";
   const open = () => userId && navigate(memberProfilePath(userId));
+  // FTU-1428: a new member's card said nothing about the empty profile. With no facts to show and no photo or no bio,
+  // the facts line becomes a link to Edit profile.
+  const openEdit = () => navigate(EDIT_PROFILE_PATH);
+  const needsBasics = !facts && !!profile && (!profile.avatar_url || !profile.bio?.trim());
   return (
     <div data-testid="you-card" className="liquid-glass shrink-0 w-full flex items-center gap-4 px-4 py-4 min-w-0">
       {/* The photo repeats the "View my public profile" button beside it, so it is out of the tab order and the
@@ -84,6 +89,11 @@ export function YouCard({
           {displayName || t("yp.you.yourProfile")}
         </Heading>
         {facts && <p className="max-w-full text-ds-13 text-muted-foreground truncate mt-0.5" title={facts}>{facts}</p>}
+        {needsBasics && (
+          <InlineTextButton data-testid="you-card-add-basics" onClick={openEdit} className="max-w-full text-left text-ds-13 font-medium underline underline-offset-2 mt-0.5" style={{ color: "hsl(var(--bark))" }}>
+            {t("yp.you.addBasics")}
+          </InlineTextButton>
+        )}
         <Button type="button" variant="ghost" size="sm" onClick={open} disabled={!userId} className="-my-2 px-0 text-ds-13 tracking-normal disabled:opacity-100" style={{ color: "hsl(var(--bark))" }}>
           {t("yp.you.publicProfile")}
         </Button>

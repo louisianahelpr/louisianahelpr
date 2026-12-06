@@ -9,6 +9,7 @@ import { haversineMiles, parseNearbyFilter } from "@/lib/geo";
 import { jobAreaPoint } from "@/lib/jobAreaPoint";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { sortJobsSmart, compareJobsBySortMode } from "@/lib/smartSort";
+import { displayedPayDollars } from "@/lib/jobDisplayPay";
 import { earlyAccessDelayMs, resolveEarlyAccessTier } from "@/lib/earlyAccess";
 import { useMembershipsOn } from "@/hooks/useMembershipsOn";
 import type { MapJobFilterInput } from "@/components/browseMap/mapFilter";
@@ -102,11 +103,15 @@ interface UseDashboardFiltersOptions {
    * (`savedShownCount`), not how many were ever saved.
    */
   savedJobIds?: ReadonlySet<string>;
+  /**
+   * FTU-0357: turns "Only saved jobs" off. It lives in the caller's state, so Clear all reaches it through this.
+   */
+  onClearSavedOnly?: () => void;
 }
 
 const EMPTY_ID_SET: ReadonlySet<string> = new Set();
 
-export function useDashboardFilters({ allJobs, userId, profile, helperAvailability, effectiveFee, appliedJobIds = EMPTY_ID_SET as Set<string>, blockedUserIds = EMPTY_ID_SET as Set<string>, dismissedJobIds = EMPTY_ID_SET, savedOnlyJobIds = null, savedJobIds = EMPTY_ID_SET }: UseDashboardFiltersOptions) {
+export function useDashboardFilters({ allJobs, userId, profile, helperAvailability, effectiveFee, appliedJobIds = EMPTY_ID_SET as Set<string>, blockedUserIds = EMPTY_ID_SET as Set<string>, dismissedJobIds = EMPTY_ID_SET, savedOnlyJobIds = null, savedJobIds = EMPTY_ID_SET, onClearSavedOnly }: UseDashboardFiltersOptions) {
   // The live viewer-exclusion object the list filters with — same fields, same
   // values the header count is keyed on and the map is handed.
   const viewerExclusions = useMemo<ViewerFeedExclusions>(
@@ -219,8 +224,9 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
    * Neither has a server-side equivalent in useDashboardJobsCount, so while
    * either is on, that count describes a different set from the rendered one.
    */
+  // JOB-016: the price filter compares the take-home the card prints, which the server count cannot, so it steps aside.
   const clientOnlyNarrowing =
-    nearbyApplied || matchAvailability;
+    nearbyApplied || matchAvailability || Boolean(minBudget || maxBudget);
 
   // Budget is ONE filter even though it occupies two state slots: the sheet's
   // budget bands ("$50 – $150") write min AND max together, so counting them
@@ -239,7 +245,9 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
   // control. The chip stays visibly selected inside the sheet, beside the
   // message saying why it is not applied; that is the one place the user can
   // still see what they picked.
-  const activeFilterCount = [selectedCategory, minBudget || maxBudget, nearbyUnavailable ? "" : locationFilter, expiresWithin, jobWhen, matchAvailability ? "on" : "", boostedOnly ? "on" : "", urgentOnly ? "on" : "", searchQuery ? "on" : ""].filter(Boolean).length;
+  const activeFilterCount = [selectedCategory, minBudget || maxBudget, nearbyUnavailable ? "" : locationFilter, expiresWithin, jobWhen, matchAvailability ? "on" : "", boostedOnly ? "on" : "", urgentOnly ? "on" : "", searchQuery ? "on" : "",
+    // FTU-0357: "Only saved jobs" narrows the list too, so it lights the badge and Clear all.
+    savedOnlyJobIds !== null ? "on" : ""].filter(Boolean).length;
   const hasFilters = activeFilterCount > 0;
 
   const clearFilters = () => {
@@ -253,6 +261,7 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
     setMatchAvailability(false);
     setBoostedOnly(false);
     setUrgentOnly(false);
+    onClearSavedOnly?.();
   };
 
   // Smart-sort proximity input — reuse the helper's coords ONLY when the
@@ -351,8 +360,13 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
       }
       // A group id (the filter sheet's 8 groups) or one legacy category value.
       if (!categoryFilterMatches(selectedCategory, job.category)) return false;
-      if (minBudget && job.budget < parseFloat(minBudget)) return false;
-      if (maxBudget && job.budget > parseFloat(maxBudget)) return false;
+      // JOB-016 / FTU-0354: "Filter by what the job pays." compares the whole-dollar take-home the card prints, the same
+      // figure "Highest pay" sorts by, never the posted price.
+      if (minBudget || maxBudget) {
+        const pay = Math.floor(displayedPayDollars(job, effectiveFee));
+        if (minBudget && pay < parseFloat(minBudget)) return false;
+        if (maxBudget && pay > parseFloat(maxBudget)) return false;
+      }
       // "Nearby" radius. Three distinct cases, kept apart deliberately —
       // collapsing the last two into one `else` is what made this filter a
       // silent no-op for every logged-out visitor (BD-001).
@@ -508,11 +522,13 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
       // there, just never wired up, and the map went on showing every pin
       // while the list narrowed.
       helperAvailability,
+      // JOB-016: the price filter compares the card's take-home, which depends on the viewer's rate.
+      effectiveFee,
     }),
     [
       selectedCategory, searchQuery, minBudget, maxBudget, urgentOnly, boostedOnly,
       expiresWithin, whenRange, matchAvailability, nearbyMiles, userLoc, earlyAccessTier,
-      helperAvailability,
+      helperAvailability, effectiveFee,
     ],
   );
 

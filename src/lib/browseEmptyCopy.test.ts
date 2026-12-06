@@ -108,7 +108,7 @@ describe("English stays word for word", () => {
   it("every branch, and the group title", () => {
     expect(browseFilteredEmptyCopy({ ...base, searchQuery: "", activeFilterCount: 1, nearbyActive: true, currentMiles: 10, nextMiles: 25 })).toEqual({
       title: "No jobs within 10 mi of you.",
-      body: "Try widening to 25 mi, or clear the radius to see all open work across your parish.",
+      body: "Try widening to 25 mi, or clear the distance to see every open job.",
       clearLabel: "Clear filters",
     });
     expect(browseFilteredEmptyCopy({ ...base, searchQuery: "", activeFilterCount: 1 }).body).toBe("Try a different category, a wider time window, or clearing a filter.");

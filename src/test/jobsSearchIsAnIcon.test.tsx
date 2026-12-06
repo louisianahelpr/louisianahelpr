@@ -18,13 +18,13 @@
  * padding, thumb and gaps stay within Browse's measures. Red on 25fc6a8ef9: JobsSection drew the "Search all
  * sections" field under the tabs, and MineJobFace was p-4 with a 56px thumb.
  *
- * @mutate src/components/job-card/embeddedActivity.tsx | <InlineListSearch value={search} onChange={onSearch} label={tab === "posted" ? "Search posted jobs" : "Search jobs you're working"} onOpenChange={setSearchOpen} fill /> | {null}
+ * @mutate src/components/job-card/embeddedActivity.tsx | <InlineListSearch value={search} onChange={onSearch} label={tab === "posted" ? "Search posted jobs" : "Search jobs you're working on"} onOpenChange={setSearchOpen} fill /> | {null}
  * @mutate src/components/sections/InlineListSearch.tsx |   const [open, setOpen] = useState(() => pinned \|\| value.trim().length > 0); |   const [open, setOpen] = useState(() => true);
  * @mutate src/pages/home/Dashboard.tsx |       filter={<BrowseFiltersButton filters={filters} filtersButtonRef={filtersButtonRef} />} /> | />\n      <BrowseFiltersButton filters={filters} filtersButtonRef={filtersButtonRef} />
  * @mutate src/pages/home/Dashboard.tsx | : { search: phoneBrowseSearch, chips: phoneBrowseChips }) | : undefined)
  * @mutate src/pages/home/Dashboard.tsx |     <SectionSearchBar noun="jobs" home="/jobs" value={filters.searchQuery} onChange={filters.setSearchQuery} |     <SectionSearchRow value={filters.searchQuery} onChange={filters.setSearchQuery} placeholder="Search jobs"
  * @mutate src/components/job-card/embeddedActivity.tsx | header(desktop ? { end: searchEnd } : { search: <SectionSearchBar | header(desktop ? {} : { search: <SectionSearchBar
- * @mutate src/components/job-card/embeddedActivity.tsx | : { search: <SectionSearchBar noun={tab === "posted" ? "posted jobs" : "jobs you're working"} home="/jobs" value={search} onChange={onSearch} /> }) | : { end: searchEnd })
+ * @mutate src/components/job-card/embeddedActivity.tsx | : { search: <SectionSearchBar noun={tab === "posted" ? "posted jobs" : "jobs you're working on"} home="/jobs" value={search} onChange={onSearch} /> }) | : { end: searchEnd })
  * @mutate src/pages/jobs/JobsSection.tsx | <JobListPage key={tab} defaultTab={list} embeddedHeader={makeHeader} /> | <JobListPage key={tab} defaultTab={list} embeddedHeader={makeHeader()} />
  * @mutate src/pages/jobs/JobsSection.tsx | <JobListPage key={tab} defaultTab={list} embeddedHeader={makeHeader} /> | <JobListPage key={tab} defaultTab={list} embeddedHeader={() => makeHeader()} />
  * @mutate src/components/sections/StatusBoxes.tsx |       {end}\n |
@@ -128,7 +128,7 @@ describe("Jobs: the search is an icon, never an expanded field", () => {
       const icons = [...container.querySelectorAll<HTMLElement>("[data-jobs-search]")];
       expect(icons, "one search icon").toHaveLength(1);
       const icon = icons[0];
-      expect(icon.getAttribute("aria-label")).toBe(tab === "posted" ? "Search posted jobs" : "Search jobs you're working");
+      expect(icon.getAttribute("aria-label")).toBe(tab === "posted" ? "Search posted jobs" : "Search jobs you're working on");
       expect(icon.getAttribute("aria-expanded")).toBe("false");
       expect((icon.textContent ?? "").trim(), "the icon shows no words").toBe("");
       expect(icon.querySelector("svg"), "a glyph").not.toBeNull();
@@ -159,7 +159,7 @@ describe("Jobs: the search is an icon, never an expanded field", () => {
       await waitFor(() => expect(container.querySelector("[data-jobs-toolbar]")).not.toBeNull());
       const row = within(container).getByTestId("app-top-bar-search");
       expect(within(container).getByTestId("app-top-bar").contains(row), "the top bar's own row").toBe(true);
-      const label = tab === "posted" ? "Search posted jobs" : "Search jobs you're working";
+      const label = tab === "posted" ? "Search posted jobs" : "Search jobs you're working on";
       expect(row.querySelector("[role=search]"), "closed until tapped").toBeNull();
       fireEvent.click(within(row).getByRole("button", { name: label }));
       const field = row.querySelector<HTMLElement>("[data-section-search-bar]");

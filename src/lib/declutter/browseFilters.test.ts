@@ -2,7 +2,7 @@
  * Declutter Browse filters (boards 25 + 39): every filter reads a real column,
  * and "may drop tonight" comes from the real nightly rule (priceDrop.ts).
  * @mutate src/lib/declutter/browseFilters.ts |   if (way === "porch") return item.porch_ok; |   if (way === "porch") return true;
- * @mutate src/lib/declutter/browseFilters.ts |     if (maxC !== null && item.current_price_cents > maxC) return false; |
+ * @mutate src/lib/declutter/browseFilters.ts |     if (maxC !== null && shown > maxC) return false; |
  * @mutate src/lib/declutter/browseFilters.ts |   return { planned: true, tonight: chicagoDay(next.at) === chicagoDay(now) }; |   return { planned: true, tonight: true };
  * @mutate src/lib/declutter/browseFilters.ts |   return priceRangeSwapped(f) ? [f.maxDollars, f.minDollars] : [f.minDollars, f.maxDollars]; |   return [f.minDollars, f.maxDollars];
  */
@@ -17,7 +17,7 @@ const rows = (items: ReturnType<typeof item>[]) => items.map((i) => ({ item: i, 
 
 describe("Declutter Browse filters", () => {
   it("price, condition, category, porch and search each narrow by their real column", () => {
-    const all = rows([item("a"), item("b", { current_price_cents: 900, porch_ok: false }), item("c", { condition_stars: 5, category: "kitchen" })]);
+    const all = rows([item("a"), item("b", { current_price_cents: 800, porch_ok: false }), item("c", { condition_stars: 5, category: "kitchen" })]);
     const ids = (f: typeof NO_FILTERS, q = "") => applyBrowseFilters(all, f, q, undefined).map((r) => r.item.id);
     expect(ids(NO_FILTERS)).toEqual(["a", "b", "c"]);
     expect(ids({ ...NO_FILTERS, maxDollars: 10 })).toEqual(["b"]);
@@ -28,7 +28,7 @@ describe("Declutter Browse filters", () => {
     expect(ids(NO_FILTERS, "item B")).toEqual(["b"]);
     expect(ids({ ...NO_FILTERS, sort: "price_low" })).toEqual(["b", "a", "c"]);
     // Audit 11-10 F315: Highest price is the reverse.
-    // @mutate src/lib/declutter/browseFilters.ts |   if (f.sort === "price_high") return [...kept].sort((a, b) => b.item.current_price_cents - a.item.current_price_cents); |
+    // @mutate src/lib/declutter/browseFilters.ts |   if (f.sort === "price_high") return heldLast([...kept].sort((a, b) => b.item.current_price_cents - a.item.current_price_cents)); |
     expect(ids({ ...NO_FILTERS, sort: "price_high" })).toEqual(["a", "c", "b"]);
     expect(activeFilterCount({ ...NO_FILTERS, porchOnly: true, minDollars: 1 }, 25)).toBe(3);
     expect(activeFilterCount(NO_FILTERS, null)).toBe(0);

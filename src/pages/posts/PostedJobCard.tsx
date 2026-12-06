@@ -17,7 +17,7 @@ import { useJobRescheduled } from "@/hooks/useJobRescheduled";
 import { GroupJobHelpers } from "@/components/GroupJobHelpers";
 import { JobCardShell } from "../../components/job-card/JobCardShell"; import { JobProofPhotos } from "@/components/jobs/JobProofPhotos";
 import { MineJobFace, MineOpenMeta } from "../../components/job-card/MineJobFace"; import { jobFaceRow } from "@/components/job/JobFaceMeta"; import { getCity } from "@/lib/locationUtils"; import { jobProgress } from "@/components/tracker/jobProgressState";
-import { usePosterFaceAction } from "./postedJobCard/posterFaceAction";
+import { usePosterFaceAction } from "./postedJobCard/posterFaceAction"; import { t } from "@/lib/i18n/language";
 import { useContinueDayOnCard } from "@/components/jobs/ContinueDayOnCard";
 import { JobCardLeadContext } from "@/components/job-card/jobCardLead";
 import { posterStatusLine, type PosterWait } from "@/components/job-card/jobStatusLine";
@@ -34,6 +34,7 @@ import { cardPaymentProblem } from "@/lib/jobPaymentCardState";
 import { useCardNotes } from "@/components/job-card/JobNotes";
 import { PostedCancelledBlock } from "./postedJobCard/PostedCancelledBlock";
 import { postedHelperTile } from "./postedJobCard/PostedHelperTile";
+import "@/lib/i18n/enJobPoster";
 
 /**
  * PostedJobCard — one card in the poster's "my posts" feed: the job
@@ -431,20 +432,17 @@ function PostedJobCardInner({
               {/* Revision notice */}
               {job.status === "revision_requested" && (
                 <div className="p-2 rounded-ds-sm border space-y-1.5" style={{ background: "hsl(var(--amber-tint) / 0.10)", borderColor: "hsl(var(--amber-tint) / 0.20)" }}>
-                  {/* Heading intentionally dropped: the card's status stripe
-                      already reads "Revision requested" a few rows above, so
-                      repeating it here labelled the same state twice. What this
-                      panel uniquely carries is the NOTE and the deadline, which
-                      is what it now leads with. */}
+                  {/* No heading: the status stripe already reads "Revision requested". This panel carries the NOTE and
+                      the deadline. FTU-0388 (audit 12-03): by name, naming only real buttons (Approve and release). */}
                   {job.revision_note && <p className="text-ds-11 text-muted-foreground">{job.revision_note}</p>}
                   {job.revision_completed_at && (
                     <div className="p-1.5 rounded border" style={{ background: "hsl(var(--success-tint))", borderColor: "hsl(var(--success-border))" }}>
-                      <p className="text-ds-11 font-medium inline-flex items-center gap-1" style={{ color: "hsl(var(--success-ink))" }}><Check className="w-3 h-3" /> Helpr marked revision as fixed</p>
+                      <p className="text-ds-11 font-medium inline-flex items-center gap-1" style={{ color: "hsl(var(--success-ink))" }}><Check className="w-3 h-3" /> {t("jp.fixSaysDone", { name: helperName.split(" ")[0] })}</p>
                       {job.revision_acceptance_deadline && (
                         <DeadlineCountdown
                           deadline={job.revision_acceptance_deadline}
-                          expiredText="Acceptance deadline passed — Helpr support will reach out. Your payment stays held."
-                          consequenceText="Accept the fix, or dispute. If you haven't answered by then, Helpr support steps in. Your payment stays held until the job is approved."
+                          expiredText={t("jp.fixAnswerPassed")}
+                          consequenceText={t("jp.fixCheckIt")}
                           variant="warning"
                         />
                       )}
@@ -453,8 +451,8 @@ function PostedJobCardInner({
                   {!job.revision_completed_at && job.revision_deadline && (
                     <DeadlineCountdown
                       deadline={job.revision_deadline}
-                      expiredText="Revision deadline passed — you can now dispute or complete"
-                      consequenceText="Helpr must fix the revision before this deadline. After that, you can dispute or mark complete."
+                      expiredText={t("jp.fixLate", { name: helperName.split(" ")[0] })}
+                      consequenceText={t("jp.fixWaiting", { name: helperName.split(" ")[0] })}
                       variant="warning"
                     />
                   )}
@@ -576,7 +574,7 @@ function PostedJobCardInner({
                 onConfirmWorking={onConfirmWorking}
                 confirmingWorkingJobId={confirmingWorkingJobId}
                 helperWorking={initialTracking?.status === "working" || initialTracking?.status === "done"}
-                applicantsPrimary={job.status === "open" && takesApplicants(job, initialGroupHelpers) ? { count: applicantCounts[job.id] || 0, onOpen: () => onLoadApplications(job) } : null}
+                applicantsPrimary={job.status === "open" && takesApplicants(job, initialGroupHelpers) ? { count: applicantCounts[job.id] || 0, pending: pendingApplicantCounts?.[job.id] ?? 0, onOpen: () => onLoadApplications(job) } : null}
                 onActionComplete={onActionComplete}
                 completionRequest={completionRequest} revisionRequest={revisionRequest}
               />

@@ -106,7 +106,7 @@ describe("admin-support-reply", () => {
 
     it("the mail carries the admin's words and a link back, and nothing the guest typed", async () => {
       await call({ reportId: TICKET, message: "We reset it." });
-      expect(queuedEmails[0].subject).toBe("A reply from Helpr support");
+      expect(queuedEmails[0].subject).toBe("A reply from the Louisiana Helpr team");
       const props = (emailRenders[0] as { props: { paragraphs: unknown[]; ctaUrl: string; greetingName: string } }).props;
       expect(JSON.stringify(props.paragraphs)).toContain("We reset it.");
       expect(JSON.stringify(props)).not.toContain("BUY NOW");

@@ -43,7 +43,7 @@ import {
 } from "./browseMap/config";
 import { useSelectedCrewSpots } from "./browseMap/useSelectedCrewSpots";
 import { useMapJobs } from "./browseMap/useMapJobs";
-import { pinElement, PIN_HEIGHT } from "./browseMap/mapMarkers";
+import { clusterAnchorOffsetY, pinElement, PIN_HEIGHT } from "./browseMap/mapMarkers";
 import { ClusterList, clusterBubble } from "./browseMap/ClusterList";
 import { IgnoredFiltersNote, MapEmptyState, MapUnavailable } from "./browseMap/MapOverlays";
 import { PinPreview } from "./browseMap/PinPreview";
@@ -61,7 +61,7 @@ import {
   type MKAnnotation,
   type MKMap,
 } from "./browseMap/mapkitRuntime";
-import { useBusyAreaShading, useFitPinsOnChange, useMapFollowsTheme, useMapSettled } from "./browseMap/useMapLayersSync";
+import { useBusyAreaShading, useClustersShown, useFitPinsOnChange, useMapFollowsTheme, useMapSettled } from "./browseMap/useMapLayersSync";
 import type { BrowseMapProps } from "./browseMap/browseMapProps";
 import { useHoveredPinHighlight, usePinFocusability } from "./browseMap/usePinFocusability";
 import { usePinPreviewPlacement } from "./browseMap/usePinPreviewPlacement";
@@ -192,7 +192,9 @@ export function BrowseMap({ onJobAction, currentUserId, emptyStateCta, filters, 
       // points coincide and no zoom can split them, list them (NIGHT-JOBSMA5-1, ClusterList.tsx).
       map.annotationForCluster = (cluster) => {
         const members = cluster.memberAnnotations ?? [];
-        return new mk.Annotation(cluster.coordinate, () => clusterBubble(mk, map, members, (ids) => { setSelectedJobId(null); setClusterJobIds(ids); }), { calloutEnabled: false });
+        // V-101: lifted above its point (tail tip on the point) so it no longer covers the city name drawn there.
+        const anchorOffset = typeof DOMPoint === "function" ? new DOMPoint(0, clusterAnchorOffsetY(members.length)) : undefined;
+        return new mk.Annotation(cluster.coordinate, () => clusterBubble(mk, map, members, (ids) => { setSelectedJobId(null); setClusterJobIds(ids); }), { calloutEnabled: false, anchorOffset });
       };
       mapRef.current = map;
       setMapReady(true);
@@ -217,6 +219,7 @@ export function BrowseMap({ onJobAction, currentUserId, emptyStateCta, filters, 
   // Owner 11-17: the circles wait for the tiles, so a loading map is never a grey grid with circles (useMapSettled).
   const tilesSettled = useMapSettled(mapRef, mapReady);
   const busyShown = useBusyAreaShading(mapRef, tilesSettled, visibleJobs); // Q2435; BusyAreasMapKey says what they are
+  const clustersShown = useClustersShown(mapRef, mapReady); // V-101: the key says what a number means, shading or not
 
   /** Remove every job annotation currently on the map. */
   const clearAnnotations = useCallback(() => {
@@ -439,7 +442,7 @@ export function BrowseMap({ onJobAction, currentUserId, emptyStateCta, filters, 
       >
         <ErrorState
           title="Can't load jobs right now."
-          body={online ? "The job pins didn't come back. Tap Try again." : "You're offline. The map will load when you're back online."}
+          body={online ? "The jobs didn't load. Try again." : "You're offline. The map will load when you're back online."}
           onRetry={retry}
         />
       </div>
@@ -454,7 +457,12 @@ export function BrowseMap({ onJobAction, currentUserId, emptyStateCta, filters, 
        corners. Top corners stay rounded so the panel still reads as a
        distinct surface above the dock. */
     <div ref={mapBoxRef} className={`relative h-full w-full overflow-hidden${shellClass}`}>
-      <IgnoredFiltersNote ignoredFilters={ignoredFilters} />
+      {/* FTU-0368: the filter note and the busy-areas key share one top-left column, the note first, so the key
+          never paints over it. */}
+      <div data-testid="browse-map-top-left" className="pointer-events-none absolute left-3 right-3 top-3 z-[420] flex flex-col items-start gap-2">
+        <IgnoredFiltersNote ignoredFilters={ignoredFilters} />
+        {!mapKitUnusable && tilesSettled && <BusyAreasMapKey busy={busyShown} clusters={clustersShown} />}
+      </div>
       {/* The floating "N Jobs"/"N Matches" pill that used to live here was
           removed (owner: redundant with the "N jobs" label already shown in
           the list-view toolbar header — the two counts said the same thing
@@ -535,7 +543,6 @@ export function BrowseMap({ onJobAction, currentUserId, emptyStateCta, filters, 
           The column itself is `pointer-events-none` so the map stays pannable
           through the empty space either side of the sheet; only the sheet and
           the button take pointer events back. */}
-      {!mapKitUnusable && tilesSettled && busyShown && <BusyAreasMapKey />}
       {!mapKitUnusable && mapReady && <MyLocationCorner onLocate={showMyLocation} busy={locating} />}
       {/* ── Pin preview — a POPOVER anchored to the tapped pin ────────────────
           Owner, 2026-09-15: the card sits AT the pin (near/under it), not in a

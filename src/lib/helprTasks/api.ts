@@ -91,6 +91,8 @@ export interface TaskView {
   returned_at?: string | null;
   return_photo_path?: string | null;
   return_answer_by?: string | null;
+  /** FTU-0982 (20261203235910): the seller already used their one move of this Helpr's pickup (seller only). */
+  seller_moved_pickup?: boolean | null;
 }
 
 export type CantFinishReason = "wrong_address" | "cant_get_in" | "nobody_there" | "wont_fit" | "cant_finish" | "damaged" | "other";

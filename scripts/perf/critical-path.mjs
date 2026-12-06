@@ -177,6 +177,20 @@ export function analyse(dist = DIST) {
       at = walk([chunk, ...deps, ...withChunks(r)], routeRound, boot);
     }
     const onPath = [...at.keys()];
+    // Why each file is on the path (--check prints it for an over-budget route): the chunk whose static import first
+    // reached it from the page chunk and its `with` chunks, "boot", or "preload list" (named only by a dynamic
+    // import's __vite__mapDeps, not by any static import from the page).
+    const via = {};
+    for (const f of onPath) if (boot.has(f)) via[f] = "boot";
+    const queue = [chunk, ...(r.with ? withChunks(r).filter((f) => r.with.some((p) => f.startsWith(`${p}-`))) : [])];
+    for (const f of queue) via[f] ??= "page";
+    for (let i = 0; i < queue.length; i++)
+      for (const d of staticDeps(queue[i]))
+        if (!(d in via)) {
+          via[d] = queue[i];
+          queue.push(d);
+        }
+    for (const f of onPath) via[f] ??= "preload list";
     return {
       path: r.path,
       chunk,
@@ -186,6 +200,7 @@ export function analyse(dist = DIST) {
       jsKB: Math.round(onPath.reduce((a, f) => a + (gz.get(f) || 0), 0) / 1024),
       // Each file on the path with its gzip bytes (--json), so a moved budget names the chunk that moved it.
       files: Object.fromEntries(onPath.map((f) => [f, gz.get(f) || 0])),
+      via,
     };
   });
   return {
@@ -254,6 +269,24 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (fails.length) {
       console.error(`\n✗ critical-path budget (Q178): ${fails.length} failure(s)`);
       for (const f of fails) console.error(`  - ${f}`);
+      // Name the chunks on each over-budget route's path (largest first), so the CI log alone says what moved it:
+      // a lander cannot build locally on the 8 GB Mac, and the budget line gives only the total.
+      for (const r of res.routes) {
+        if (!fails.some((f) => f.startsWith(`${r.path} `))) continue;
+        console.error(`\n  ${r.path} path (${r.chunks} files):`);
+        for (const [f, b] of Object.entries(r.files).sort((a, b) => b[1] - a[1])) {
+          console.error(`    ${(b / 1024).toFixed(2).padStart(8)} KB  ${f}  <- ${r.via[f]}`);
+          // The modules inside it, from its hidden sourcemap (vite.config.ts build.sourcemap), largest first.
+          const map = join(DIST, "assets", `${f}.map`);
+          if (b < 1024 || !existsSync(map)) continue;
+          const { sources = [], sourcesContent = [] } = JSON.parse(readFileSync(map, "utf8"));
+          sources
+            .map((s, i) => [s.replace(/^(\.\.\/)+/, ""), (sourcesContent[i] || "").length])
+            .sort((x, y) => y[1] - x[1])
+            .slice(0, 12)
+            .forEach(([s, n]) => console.error(`              ${(n / 1024).toFixed(1).padStart(6)} KB raw  ${s}`));
+        }
+      }
       process.exit(1);
     }
     console.log("\n✓ critical path within budget (scripts/perf/critical-path-budget.json)");

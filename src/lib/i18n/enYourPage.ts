@@ -74,6 +74,7 @@ export const enYourPage = {
   "yp.giveawayStrip": "25 Days of Louisiana Giveaways",
   "yp.giveawayStripLine": "See today's giveaway",
   "yp.you.adminWaiting": "{count} waiting", // FTU-1659: read aloud with the Admin row's red number
+  "yp.you.addBasics": "Add a photo and a few words", // FTU-1428: the You card's nudge for an empty profile
 } as const;
 
 addEnglish(enYourPage);

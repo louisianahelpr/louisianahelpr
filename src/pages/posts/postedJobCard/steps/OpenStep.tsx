@@ -30,6 +30,16 @@ import { hasJobStarted } from "@/lib/dateUtils";
  * The boost banner is a NOTICE (it states a fact and offers nothing), which is
  * why it is no longer a `mb-2` div hand-spaced above the row.
  */
+/**
+ * FTU-0254 (audit 12-03): the face says "Review 2 applicants" (pending only), so the open card's primary says the same.
+ * With nobody waiting it shows the full count, "Applicants (0)" when nobody applied, so the poster knows before tapping.
+ */
+export function applicantsPrimaryLabel(a: { count: number; pending?: number }): string {
+  const n = a.pending ?? 0;
+  if (n > 0) return `Review ${n} applicant${n === 1 ? "" : "s"}`;
+  return `Applicants (${a.count})`;
+}
+
 export function OpenStep({ job, onBoost, onEdit, onCancel, crewBooked, applicantsPrimary: applicants }: PosterStepCtx) {
   // JOBS-5: past the start nobody can be hired (job_starts_too_soon), which is where a no-show report leaves a job, and
   // auto-expire-jobs cancels it when the listing runs out. The two real moves are a new date (Edit) or cancelling. A
@@ -57,7 +67,7 @@ export function OpenStep({ job, onBoost, onEdit, onCancel, crewBooked, applicant
         applicantsPrimary ? (
           <JobStepPrimaryButton
             icon={Users}
-            label={`Applicants${applicantsPrimary.count > 0 ? ` (${applicantsPrimary.count})` : ""}`}
+            label={applicantsPrimaryLabel(applicantsPrimary)}
             onClick={() => applicantsPrimary.onOpen()}
           />
         ) : startPassed ? (

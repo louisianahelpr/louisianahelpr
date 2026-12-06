@@ -17,13 +17,13 @@ import { heartTapped } from "./GiftGuideHints";
 import { onAnyList, requestSaveFor, saveItemOf } from "./saveForPeople";
 import { usePlan } from "./fun/plannerStore";
 import { WISH_CORE as WISH } from "@/content/giftWishListCore";
-import { Button } from "@/components/ui/button";
 import { ToggleChip } from "@/components/ui/ToggleChip";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { filterKids, kidsSelectionCount, type KidTags, type KidsSelection } from "@/content/giftGuideKidsFilter";
 import { sortByPrice } from "@/content/giftGuidePriceSort";
 import { EARN_RANKS, earnFirstInGroups, type GuideOrder } from "@/content/giftGuideEarnOrder";
 import { ownerAddsFirst } from "@/content/giftGuideOwnerOrder";
+import { pickNote } from "@/content/giftGuidePickNotes";
 import { PickPrice, PricesAsOf, showsPrice } from "@/components/giftGuides/PickPrice";
 import { PRICE_SECTIONS, STOCKING_SECTION_ID, priceSectionId } from "@/lib/pickPriceShown.mjs";
 import { PICK_ANCHOR_PREFIX, pickAnchor } from "@/content/giftGuidePickAnchor";
@@ -34,7 +34,7 @@ import { PeopleChips } from "./GiftGuidePeopleChips";
 import { isOwnerList } from "@/content/giftGuidePeople.mjs";
 import { SmallBizLink } from "./GiftGuideSmallBiz";
 import { PrintablesLink } from "./printables/PrintablesLink";
-import { GuidesMenuHint, MENU_HINT_GUIDES } from "./GiftGuideMenuHint";
+import { GuidesMenuHint } from "./GiftGuideMenuHint";
 import { SHOP_SMALL_GUIDE } from "@/content/giftGuideSmallBiz.mjs";
 import { deadlineChip, louisianaToday } from "@/content/giftGuideExtras1120";
 import { LazyGuideQa, QA_CATALOG_GUIDES } from "./LazyGuideQa";
@@ -44,6 +44,7 @@ import { isThemeGuide } from "@/content/giftGuideLive.mjs";
 import { isOur25DaysPage } from "@/lib/our25DaysPage.mjs";
 import { PickLink } from "./PickLink";
 import { settleScroll } from "./settleScroll";
+import { StoreDeals } from "./GiftGuideStoreDeals";
 
 /**
  * One guide's body, /gift-guides/<slug> (owner's final design 2026-11-18; the back link and the gingham band sit
@@ -128,6 +129,13 @@ const SPONSORS_PAGE_HIDDEN_BADGES: readonly string[] = ["sponsor", "shop-louisia
 /** `rank` (the landing's Top 10, owner 11-21 evening "number the top 10 gifts"): a numeral badge on the photo's corner and "1." in the link's name. */
 /** `similar` false (the landing's Top 10 and Swipe's saved grid): no "shop similar" (owner 2026-11-24 10:36 AM: "Shop
  *  similar should only be in the guides not the top 10"). */
+
+/** V-517: a name that ends "(needs Toniebox 2)" splits into the name and what it needs; any other name gives null. */
+export function splitNeeds(name: string): { base: string; what: string } | null {
+  const m = /^(.*\S)\s*\(needs ([^)]+)\)\s*$/i.exec(name);
+  return m ? { base: m[1], what: m[2] } : null;
+}
+
 export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: CatalogPick; guide?: string; rank?: number; eager?: boolean; similar?: boolean }) {
   // Owner 11-21: filled when the gift is on My Wish List or on anyone's list (saveForPeople).
   const [wish, plan] = [useGiftList(), usePlan()];
@@ -148,6 +156,11 @@ export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: Ca
   // Owner 11-22 (consistency audit #9, "Show the gift type"): a sponsors-page row with no price shows its gift type
   // ("Gift card", "Experience"...) in the price slot, in the price's own style. No dollar amount is made up.
   const giftType = guide === SPONSORS_PAGE && !showsPrice(pick) ? pick.giftType : undefined;
+  const needs = splitNeeds(pick.name);
+  // V-517: a figure or card whose name does not say it needs a player (giftGuidePickNotes.ts), and a player's reason.
+  const note = pickNote(pick.name, guide);
+  const needsWhat = needs ? needs.what : note && "needs" in note ? G.needsWhat[note.needs] : undefined;
+  const plays = note && "plays" in note ? G.playsLine[note.plays] : undefined;
   // Walk 12-1 #170: a sponsor with no page of its own keeps its row, but the row is not a link (see PickLink).
   const toOurPage = isOur25DaysPage(pick.href);
   return (
@@ -163,7 +176,10 @@ export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: Ca
             that describes the item. just show the price and not 'on whatever site'"): the name (2 lines at most), then
             the price alone. No why-line and no "On <store>"; the store is still said to screen readers (sr-only). */}
         <span className="gg-nm">
-          <span className="gg-nm-name">{rank !== undefined && <span className="sr-only">{`${rank}. `}</span>}{pick.name}</span>
+          <span className="gg-nm-name">{rank !== undefined && <span className="sr-only">{`${rank}. `}</span>}{needs ? needs.base : pick.name}</span>
+          {/* V-517: what a gift needs to work ("needs Toniebox 2") was the part a 2-line name cut off; it gets its own line. */}
+          {needsWhat && <small className="gg-nm-needs" data-gift-needs="">{G.needsLine(needsWhat)}</small>}
+          {plays && <small className="gg-nm-needs" data-gift-plays="">{plays}</small>}
           {!toOurPage && <span className="sr-only">{isShopMyCollection(pick.href) ? ` (${G.collectionOnShopMy})` : storeLabel(pick) ? ` (${G.onStore(storeLabel(pick))})` : ""}</span>}
           {giftType ? <small className="gg-nm-meta"><span className="gg-price" data-gift-type="">{giftType}</span></small> : <small className="gg-nm-meta"><PickPrice pick={pick} /></small>}
           {(badges || code || ship || back) && (
@@ -467,65 +483,6 @@ function GiftGuideList({ guide, order = "top", failed, onRetry, filter }: { guid
   );
 }
 
-/** Today in Louisiana, as YYYY-MM-DD (a deal shows through its end date). */
-const todayInLouisiana = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date());
-
-/**
- * A store page's deals after ALL its picks (owner 2026-11-18: "add subsections for any store that has deals right now";
- * live audit r3 #1 High: Walmart's deals were ~3,500 px of photo-less rows and bare bold links BEFORE most picks). One
- * compact list in the Sales row style (the offer opening the deal, its end date on the same line): each deal page, then
- * the items a deal names that the picks above don't already hold (by link or name). The first few show, then
- * "See all deals (n)". A deal past its end date is hidden.
- */
-const liveDeals = (guide: CatalogGuide) => {
-  const today = todayInLouisiana();
-  return (guide.deals ?? []).filter((d) => !d.ends || d.ends >= today);
-};
-
-/** The deal rows a store page lists, each link once and none already a pick on the page. */
-const storeDealRows = (guide: CatalogGuide) => {
-  const norm = (n: string) => n.trim().toLowerCase().replace(/\s+/g, " ");
-  const seen = new Set<string>(guide.picks.flatMap((p) => [p.href, norm(p.name)]));
-  const rows: { title: string; href: string; ends?: string }[] = [];
-  const add = (title: string, href: string, ends?: string) => {
-    if (seen.has(href) || seen.has(norm(title))) return;
-    seen.add(href);
-    seen.add(norm(title));
-    rows.push({ title, href, ...(ends ? { ends } : {}) });
-  };
-  for (const d of liveDeals(guide)) {
-    add(d.title, d.href, d.ends);
-    for (const i of d.items ?? []) add(i.name, i.href, d.ends);
-  }
-  return rows;
-};
-
-/** Deal rows a store page shows before "See all deals". */
-const STORE_DEALS_FIRST = 6;
-
-function StoreDeals({ guide }: { guide: CatalogGuide }) {
-  // Owner 2026-11-22 ("make everything open expanded"): every deal row shows on arrival (START_OPEN).
-  const [all, setAll] = useState(START_OPEN);
-  const rows = storeDealRows(guide);
-  if (rows.length === 0) return null;
-  return (
-    <section aria-label={G.dealsTitle} className="gg-store-deals" data-gift-deals="">
-      <div className="gg-rowhead"><h2>{G.dealsTitle}</h2></div>
-      <ul>
-        {(all ? rows : rows.slice(0, STORE_DEALS_FIRST)).map((d) => (
-          <li key={d.href} data-gift-deal="">
-            <GiftOut href={d.href} className="gg-link">{d.title}</GiftOut>
-            {d.ends && <span className="gg-code-offer">{G.dealEnds(d.ends)}</span>}
-          </li>
-        ))}
-      </ul>
-      {!all && rows.length > STORE_DEALS_FIRST && (
-        <Button type="button" variant="link" size="inline" className="gg-link" onClick={() => setAll(true)} data-gift-all-deals="">{G.allDealsLabel(rows.length)}</Button>
-      )}
-    </section>
-  );
-}
-
 /** The guide where the Hire-a-Helpr box sits at the TOP (owner 2026-11-18). */
 const GIFT_WRAP_GUIDE = "gift-wrap-and-cards";
 
@@ -555,7 +512,9 @@ export function GiftGuideView({ guide, order = "top", hideCount = false, filter 
     <article aria-labelledby="gift-guide-title" data-gift-guide={guide.slug}>
       {/* Owner 2026-11-22, 11:40 PM: Her, Him and Kids open with the phone's one-line menu tip (Facebook lands on Her). */}
       {/* Kids shows the tip above its theme covers instead (GiftGuides.tsx, owner 11-24 8:23 PM). */}
-      {MENU_HINT_GUIDES.has(guide.slug) && guide.slug !== "kids" && <GuidesMenuHint />}
+      {/* V-505: every guide page opens with it on a phone, not only Her and Him (toddlers, grilling and the theme guides
+          had no word that the three-line menu holds the other guides, deals and printables). Closed once, it stays closed. */}
+      {guide.slug !== "kids" && guide.slug !== SPONSORS_PAGE && <GuidesMenuHint />}
       {guide.slug === GIFT_WRAP_GUIDE && <GiftGuideHelpr />}
       {/* Holistic review 11-18 H1: Niece, Nephew and Cousins open their kids age guides by age. */}
       <AgeChips slug={guide.slug} />

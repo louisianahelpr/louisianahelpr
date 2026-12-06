@@ -10,7 +10,7 @@
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       <DeliveryLiveMap taskId={taskId} side={side} status={v.status} who={who} /> |       {null}
  * @mutate src/components/declutter/DeliveryLiveMap.tsx |   const p = pos.data ?? last; |   const p = pos.data;
  * @mutate src/components/declutter/DeliveryLiveMap.tsx |   const paused = !pos.data; |   const paused = false;
- * @mutate src/components/declutter/DeliveryRouteMap.tsx |  they stop seeing you while you're in Apple Maps. |
+ * @mutate src/lib/i18n/enDeclSell.ts |  they stop seeing you while you're in another maps app. |
  * Paused (lead 11-01): "Message <Helpr>" opens the delivery's own chat.
  * @mutate src/components/declutter/DeliveryLiveMap.tsx |       {paused && <DeliveryTalkButton taskId={taskId} label={`Message ${who}`} />} |
  * @mutate src/components/declutter/DeliveryTalk.tsx | onClick={() => setOpen(true)}>{label}</Button> | onClick={() => setOpen(false)}>{label}</Button>
@@ -99,9 +99,11 @@ describe("the seller's and the buyer's live map", () => {
     expect(await screen.findByText("Yusef is on the way with your item, about 12 min away.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Message Yusef" })).toBeNull();
   });
-  it("A3-61: the Helpr is told viewers stop seeing them in Apple Maps", () => {
+  it("A3-61: the Helpr is told viewers stop seeing them in another maps app (FTU-0995: Open in Maps opens Google Maps)", () => {
+    // FTU-1276: the words live in enDeclSell (ddv.map.consent, with Spanish); the map renders that key.
     const src = readFileSync("src/components/declutter/DeliveryRouteMap.tsx", "utf8");
-    expect(src).toContain("they stop seeing you while you're in Apple Maps.");
+    expect(src).toContain('{tr("ddv.map.consent")}');
+    expect(readFileSync("src/lib/i18n/enDeclSell.ts", "utf8")).toContain("they stop seeing you while you're in another maps app.");
   });
   it("ETA words", () => {
     expect([etaWords(0), etaWords(1), etaWords(12), etaWords(60), etaWords(75)]).toEqual(
@@ -139,11 +141,11 @@ describe("the Helpr's route map shares only between Start and Stop", () => {
     render(<DeliveryRouteMap stops={[stop]} />);
     await new Promise((r) => setTimeout(r, 30));
     expect(state.shared).toEqual([]);
-    expect(screen.getByText(/the seller sees where you are until you pick it up, then the buyer until you deliver it/)).toBeTruthy();
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Start" })); });
+    expect(screen.getByText(/Each seller sees you until you pick up their item, and each buyer until you deliver theirs/)).toBeTruthy();
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Start driving" })); });
     await waitFor(() => expect(state.shared).toEqual([[30.05, -91.8]]));
     expect(state.stopped).toBe(0);
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Stop" })); });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Stop sharing" })); });
     await waitFor(() => expect(state.stopped).toBe(1));
     // Nothing is sent again after Stop (the last known position stays on screen, never re-sent).
     await new Promise((r) => setTimeout(r, 30));

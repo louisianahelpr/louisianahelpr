@@ -1,8 +1,12 @@
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, MessageSquare } from "lucide-react";
 import { CardSubPanel } from "@/components/ui/CardSubPanel";
-import DeadlineCountdown from "@/components/job-card/DeadlineCountdown";
 import { APPROVAL_WINDOW_HOURS, STANDARD_PAYOUT_PHRASE, hoursToMs, payoutDayLabel } from "../../../../../supabase/functions/_shared/escrowTiming";
+import { CountdownRows } from "@/components/job-card/CountdownRows";
 import { JobStepCard } from "@/components/job-card/JobStepCard";
+import { JobStepPrimaryButton } from "@/components/job-card/JobActionRow";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { posterFirstName } from "@/lib/deletedPerson";
+import { useNavigate } from "react-router-dom";
 import type { HelperStepProps } from "./stepContract";
 
 /**
@@ -20,6 +24,7 @@ import type { HelperStepProps } from "./stepContract";
  * escrowTiming, which the crons read too.
  */
 export function SubmittedStep({
+  app,
   job,
   tracker,
   messageChip,
@@ -28,6 +33,12 @@ export function SubmittedStep({
 }: HelperStepProps & { posterInstantRelease: boolean }) {
   const fullyComplete = !!job.poster_completed_at;
   const payDay = payoutDayLabel(job.payout_scheduled_at);
+  const navigate = useNavigate();
+  // FTU-0550: while the poster decides, messaging them is the useful move, so
+  // it is the row's primary (as ConfirmedSection does), not a chip inside More.
+  const posterFirst = posterFirstName(app.posterName) || null;
+  const messagePoster = () =>
+    navigate(job.customer_id ? `/messages?jobId=${app.job_id}&userId=${job.customer_id}` : "/messages");
 
   const notice = fullyComplete ? (
     <div className="rounded-ds-sm bg-primary/10 border border-primary/20 px-3 py-2">
@@ -60,23 +71,29 @@ export function SubmittedStep({
           <li><span className="text-foreground font-medium">Approve &amp; complete</span> the job</li>
           <li>Or <span className="text-foreground font-medium">request a revision</span></li>
         </ul>
+        {/* FTU-1754: the card's top line already names the deadline ("has
+            until ... to check it"), so one sentence here and one live clock,
+            not a second countdown. The open card keeps its clock (owner
+            2026-10-01: every deadline shows, collapsed AND expanded, on both
+            tabs; src/test/statusLineCopyAndDeadlines.test.tsx): the collapsed
+            strip that carries it is not drawn while the card is open. No clock
+            when the poster releases instantly (owner 2026-08-24). */}
+        {job.helper_completed_at && !posterInstantRelease && (
+          <CountdownRows
+            variant="bare"
+            clocks={[{
+              id: "auto_complete",
+              at: new Date(new Date(job.helper_completed_at).getTime() + hoursToMs(APPROVAL_WINDOW_HOURS)),
+              text: "left for them to check it",
+              expiredText: "Their time to check it passed. Helpr support is stepping in.",
+            }]}
+          />
+        )}
         <p className="text-ds-10 text-muted-foreground pt-1">
           {posterInstantRelease
             ? `They approve instantly. Your payout is sent ${STANDARD_PAYOUT_PHRASE}.`
-            : `If they haven't answered within ${APPROVAL_WINDOW_HOURS} hours, Helpr support steps in. Your payment stays held until the job is approved, and your payout is sent ${STANDARD_PAYOUT_PHRASE}.`}
+            : `If they don't answer by then, Helpr support steps in. Your payout is sent ${STANDARD_PAYOUT_PHRASE}.`}
         </p>
-        {/* No countdown when the poster releases instantly (owner,
-            2026-08-24): a 24h timer that ends within minutes is a lie. */}
-        {job.helper_completed_at && !posterInstantRelease && (
-          <div className="pt-1.5">
-            <DeadlineCountdown
-              deadline={new Date(new Date(job.helper_completed_at).getTime() + hoursToMs(APPROVAL_WINDOW_HOURS)).toISOString()}
-              expiredText={`${APPROVAL_WINDOW_HOURS} hours passed — Helpr support is stepping in. Your payment stays held.`}
-              consequenceText="for them to answer. After that, Helpr support steps in."
-              variant="warning"
-            />
-          </div>
-        )}
       </div>
     </CardSubPanel>
   );
@@ -94,6 +111,14 @@ export function SubmittedStep({
            Report a Problem · …middle… · Before/After photo · [green primary]
          The ends are also what the overflow control may never take — see
          `allocateJobStepRow`. */
+      primary={
+        <JobStepPrimaryButton
+          icon={MessageSquare}
+          label={posterFirst ? wordInLang("jw.messageName", `Message ${posterFirst}`, { name: posterFirst }) : wordInLang("jw.messagePoster", "Message the person who posted it")}
+          onClick={messagePoster}
+        />
+      }
+      primaryChipKey="message"
       actions={[reportChip, messageChip]}
     />
   );

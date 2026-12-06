@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { Button } from "@/components/ui/button";
 import {
   Stethoscope, AlertTriangle, Phone,
@@ -14,6 +14,9 @@ interface PetDetailProps {
   onSaved: () => void;
   onRequestDelete: (pet: PetProfile) => void;
   deletePending: boolean;
+  /** FTU-0641: the inline editor's state lives in PetProfiles, so the rail pencil can open it. */
+  editing: boolean;
+  onEditingChange: (editing: boolean) => void;
 }
 
 /**
@@ -28,15 +31,11 @@ export function PetDetail({
   onSaved,
   onRequestDelete,
   deletePending,
+  editing,
+  onEditingChange: setEditing,
 }: PetDetailProps) {
-  const [editing, setEditing] = useState(false);
-
-  // If the caller switches which pet is active, exit edit mode so the new
-  // pet isn't inadvertently shown inside a form primed with the previous
-  // one's values (PetForm keys on this via `key={pet.id}` from the parent).
-  useEffect(() => {
-    setEditing(false);
-  }, [pet.id]);
+  // Switching pets ends edit mode: PetProfiles clears the editing id when another pet is picked, and `editing` is
+  // true only for the pet whose id it holds.
 
   if (editing) {
     return (
@@ -171,8 +170,7 @@ export function PetDetail({
           !pet.emergency_contact &&
           !pet.microchip_id && (
             <p className="text-ds-12 text-muted-foreground">
-              No care details yet. Tap Edit to add feeding, medical notes,
-              and a vet — the more your Helpr knows, the better.
+              {wordInLang("acct.pets.noCareDetails", "No care details yet. Use the pencil next to {name} to add feeding, medical notes and a vet.", { name: pet.name })}
             </p>
           )}
 

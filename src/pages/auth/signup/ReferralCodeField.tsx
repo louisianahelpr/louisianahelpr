@@ -43,8 +43,8 @@ export function ReferralCodeField({
         <InlineTextButton
           data-testid="referral-code-toggle"
           onClick={() => setOpen(true)}
-          className="flex items-center gap-1 min-h-11 text-ds-12 underline"
-          style={{ color: "hsl(var(--olivewood) / 0.85)" }}
+          // V-070 (audit 12-3): 14px in the page's link colour, a 44px tap row (was 12px grey, the smallest words here).
+          className="flex items-center gap-1 min-h-11 text-ds-14 underline text-primary"
           aria-expanded={false}
         >
           {t("signup.referralAsk")}

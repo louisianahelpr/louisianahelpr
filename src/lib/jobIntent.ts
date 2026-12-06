@@ -121,6 +121,15 @@ export function rememberSignupRedirect(raw: string | null | undefined): void {
   safeStorage.setItem(REDIRECT_KEY, safe);
 }
 
+/**
+ * The pending redirect, RE-validated and NOT cleared (FTU-0141: src/lib/signupResume.ts reads it). The resume
+ * check lives there, not here: this module is on every page's boot (app-shared), and importing confirmLink here put
+ * that whole module on boot too (Q178 critical-path budget, land #5149).
+ */
+export function peekSignupRedirect(): string | null {
+  return safeInternalRedirect(safeStorage.getItem(REDIRECT_KEY));
+}
+
 /** Read, clear, and RE-validate the pending redirect. Destructive on purpose. */
 export function takeSignupRedirect(): string | null {
   const raw = safeStorage.getItem(REDIRECT_KEY);

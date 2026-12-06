@@ -1,13 +1,13 @@
 // arrival-confirm-reminder — nudges a poster to tap "Confirm they've arrived", then
 // escalates to admin (VN-33, owner 2026-09-14: "Nudge, then escalate").
 //
-// Since 20260919155016 (owner, 2026-09-19) the poster's confirmation is the ONLY
-// thing standing between a checked-in Helpr and their work — GPS-verified or
-// not. Nothing else asks the poster: the only "has arrived" notice obeys their
-// travel-update preference. So this runs off `helper_arrived_at`, the stamp the
-// arrival RPC now writes on EVERY check-in; anchoring it on the GPS stamp (as
-// it did until 2026-09-19) left exactly the Helprs who most need the tap — the
-// ones whose phone had no fix — with nobody ever nudged on their behalf.
+// The rule since 2026-10-08 (owner pop-up, "GPS skips it"): a GPS-verified
+// arrival unlocks Start working and Mark done on its own, so the poster's tap is
+// needed ONLY when the arrival is unverified (no fix, too far, a near miss, or a
+// job with no map pin). This runs off `helper_arrived_at`, the stamp the
+// arrival RPC writes on every check-in, and skips verified arrivals and jobs the
+// Helpr already marked done (JOB-255, 12-03). (The 09-19 rule, poster confirms
+// every arrival, is superseded.)
 //
 //   0h  push + email the poster        (ledger.first_sent_at)
 //   2h  push + email them again         (ledger.second_sent_at)
@@ -146,9 +146,14 @@ serve(async (req) => {
         // nudging and escalating them would page admins about seed data (4 such
         // rows on prod at ship time). Same scope as money-reconciliation.
         .eq("is_seed", false)
-        // EVERY recorded check-in, not just the GPS-backed ones (20260919155016).
+        // Every recorded check-in the poster still has to confirm (20260919155016)...
         .not("helper_arrived_at", "is", null)
         .is("poster_confirmed_arrival_at", null)
+        // ...but never a GPS-verified one (the 10-08 rule: GPS skips the poster's tap, so there is nothing to nudge
+        // and nothing to escalate), and never one the Helpr already marked done. JOB-255: both were nudged, paged to
+        // admins and Slack at 24h, and the Helpr was told "our team is reviewing it" on a healthy job.
+        .is("helper_arrival_verified_at", null)
+        .is("helper_completed_at", null)
         .not("customer_id", "is", null)
         .not("helper_id", "is", null),
     );

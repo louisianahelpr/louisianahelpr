@@ -42,7 +42,7 @@ export function browseFilteredEmptyCopy(i: BrowseEmptyInputs): BrowseEmptyCopy {
   if (i.nearbyActive && !q) {
     return {
       title: wordInLang("pub.browse.nearTitle", `No jobs within ${i.currentMiles} mi of you.`, { n: i.currentMiles }),
-      body: wordInLang("pub.browse.nearBody", `Try widening to ${i.nextMiles} mi, or clear the radius to see all open work across your parish.`, { next: i.nextMiles }),
+      body: wordInLang("pub.browse.nearBody", `Try widening to ${i.nextMiles} mi, or clear the distance to see every open job.`, { next: i.nextMiles }),
       clearLabel: wordInLang("pub.browse.clearFilters", "Clear filters"),
     };
   }

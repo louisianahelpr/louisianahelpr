@@ -178,6 +178,13 @@ function rewriteExternalImports(src: string): string {
     `import {$1} from "../../../supabase/functions/_shared/strikeRule.ts";`,
   );
 
+  // FTU-1649: `_shared/accountReopenedNotice.ts` has ZERO imports (the one "account open again" notice's words), so
+  // point at the REAL module.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/accountReopenedNotice\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/accountReopenedNotice.ts";`,
+  );
+
   // Q1918 + Q2148 (2): `_shared/salesTaxAdjustment.ts` imports only
   // `./caughtMessage.ts` (the caller passes its ops-alert poster), so the REAL
   // ledger writer runs against the mocked client.
@@ -1312,6 +1319,13 @@ function rewriteExternalImports(src: string): string {
   out = out.replace(
     /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/stalledCompletion\.ts["'];?/g,
     `import {$1} from "../../../supabase/functions/_shared/stalledCompletion.ts";`,
+  );
+
+  // Arrival nudge ladder (JOB-255, fix queue 1203 Q1-13): `_shared/arrivalNudge.ts` has ZERO imports, so the REAL
+  // module serves and arrival-confirm-reminder runs against its real stage rule.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/arrivalNudge\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/arrivalNudge.ts";`,
   );
 
   // Skill-to-category match (Q1832): `_shared/categorySkillMatch.ts` has ZERO

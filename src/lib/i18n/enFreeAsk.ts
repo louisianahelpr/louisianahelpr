@@ -20,7 +20,7 @@ export const enFreeAsk = {
   "fask.or": " or ",
   "fask.loadFailed": "We couldn't load the pickup times.",
   "fask.loading": "Loading the pickup times…",
-  "fask.noTimes": "{name} has no pickup times open in the next week, so this item can't be asked for right now.",
+  "fask.noTimes": "{name} has no pickup times in the next week. Save it and check back, or ask {name} a question.",
   "fask.dayAria": "Pickup day",
   "fask.timeAria": "Pickup time on {day}",
   "fask.noteLead": "Free, nothing is charged. {name} picks who gets it. If it's you, ",
@@ -31,6 +31,12 @@ export const enFreeAsk = {
   "fask.pickNew": "Pick a new time",
   "fask.pickToAsk": "Pick a time to ask",
   "fask.upTo3": "You can ask for up to 3 free items at a time.",
+  // Fix queue 1203 Q4-33 (DEC-394).
+  "fask.askQuestion": "Ask {name} a question",
+  "fask.askQuestionGiver": "Ask the giver a question",
+  // FTU-0714.
+  "fask.saveIt": "Save it",
+  "fask.savedIt": "Saved",
 } as const;
 
 addEnglish(enFreeAsk);

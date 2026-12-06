@@ -98,6 +98,24 @@ export function clusterCannotSplit(coords: readonly { latitude: number; longitud
   return Math.max(...lats) - Math.min(...lats) < CLUSTER_SPLIT_DEG && Math.max(...lngs) - Math.min(...lngs) < CLUSTER_SPLIT_DEG;
 }
 
+/** A cluster bubble's diameter for its count. */
+function clusterSize(count: number): number {
+  return count >= 10 ? 44 : count >= 5 ? 40 : 36;
+}
+
+/** Length of the bubble's tail, which points at the spot the jobs are near. */
+const CLUSTER_TAIL_PX = 10;
+
+/**
+ * V-101 (fix queue 12-03 Q4-35): a bubble centred on its point sat right on the city name drawn there ("n Rouge").
+ * The bubble now sits ABOVE its point, the way a pin does, with a short tail whose tip is on the point, so the city
+ * label under the point stays readable. MapKit centres the element on the coordinate, so this lifts it by half its
+ * size plus the tail (the pin's own `-PIN_HEIGHT / 2`).
+ */
+export function clusterAnchorOffsetY(count: number): number {
+  return -(clusterSize(count) / 2 + CLUSTER_TAIL_PX);
+}
+
 export function clusterElement(
   count: number,
   onActivate?: () => void,
@@ -105,7 +123,7 @@ export function clusterElement(
   /** The press lists the members rather than zooming (clusterCannotSplit). */
   lists = false,
 ): HTMLElement {
-  const size = count >= 10 ? 44 : count >= 5 ? 40 : 36;
+  const size = clusterSize(count);
   const bark = resolveToken("--bark", "#5E6544");
   const parchment = resolveToken("--parchment", "#FAF8F5");
   const el = document.createElement("div");
@@ -125,8 +143,26 @@ export function clusterElement(
     `border:2px solid ${parchment}`,
     "box-shadow:0 4px 12px -2px rgba(46,46,40,0.45)",
     "cursor:pointer",
+    "position:relative",
   ].join(";");
   el.textContent = String(count);
+  // The tail (V-101): bark, pointing down from the ring to the point the bubble now sits above.
+  const tail = document.createElement("span");
+  tail.setAttribute("aria-hidden", "true");
+  tail.dataset.clusterTail = "";
+  tail.style.cssText = [
+    "position:absolute",
+    "left:50%",
+    "top:100%",
+    "transform:translateX(-50%)",
+    "width:0",
+    "height:0",
+    "border-left:6px solid transparent",
+    "border-right:6px solid transparent",
+    `border-top:${CLUSTER_TAIL_PX}px solid ${bark}`,
+    "pointer-events:none",
+  ].join(";");
+  el.appendChild(tail);
   // The visible glyph is a bare number ("6"), which on its own tells a screen
   // reader nothing about what it is or what activating it does.
   wireButtonBehaviour(

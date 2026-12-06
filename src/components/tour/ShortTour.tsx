@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { useSectionTabs } from "@/components/mobileNav/useSectionTabs";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { useStartPicks, type StartPick } from "./startPicks";
@@ -133,6 +134,22 @@ function CoachMarks({ steps, onDone, paused }: { steps: { target: Target; text: 
         />
       ) : (
         <div aria-hidden className="fixed inset-0" style={{ background: "hsl(30 10% 10% / 0.55)" }} />
+      )}
+      {/* FTU-0127: a tap on the lit tab ends the tour and opens that tab, the coach-mark habit (the overlay used to
+          swallow it). Pointer only: keyboard and screen reader users have Next and Skip. */}
+      {rect && (
+        <InlineTextButton
+          aria-hidden
+          tabIndex={-1}
+          data-coach-hit=""
+          className="fixed rounded-full bg-transparent"
+          style={{ left: rect.left - 6, top: rect.top - 6, width: rect.width + 12, height: rect.height + 12 }}
+          onClick={() => {
+            const el = findTarget(step.target);
+            onDone();
+            el?.click();
+          }}
+        />
       )}
       <div className="fixed rounded-[20px] bg-card p-4 shadow-[0_4px_18px_rgba(32,30,26,0.06)]" style={pos} data-coach-card={step.target}>
         <p className="text-ds-16 font-bold text-foreground" aria-live="polite">{step.text}</p>

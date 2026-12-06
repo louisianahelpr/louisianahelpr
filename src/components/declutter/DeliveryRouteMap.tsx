@@ -19,6 +19,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMapKitJs } from "@/hooks/useMapKitJs";
 import { Button } from "@/components/ui/button";
+import { t as tr } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclSell";
 import { nextStep, routeVisits, type LatLng, type NavStep } from "@/lib/declutter/route";
 import { shareMyPosition, stopSharingPosition, type RouteStop } from "@/lib/helprTasks/api";
 import { isNativePlatform } from "@/lib/nativeInit";
@@ -178,7 +180,7 @@ export default function DeliveryRouteMap({ stops }: { stops: RouteStop[] }) {
     // hereKey (~100 m) rather than `here`, so a GPS jitter does not re-ask Directions.
   }, [ready, pinned, hereKey]);
 
-  // Live position, only while tracking (after "Start"); never stored or sent to our server.
+  // Live position, only while tracking (after "Start driving"); never stored or sent to our server.
   useEffect(() => {
     if (!tracking) return;
     // FTU-1011: inside the iOS app the web API could raise a second, web-style prompt naming "localhost". The app reads
@@ -209,7 +211,11 @@ export default function DeliveryRouteMap({ stops }: { stops: RouteStop[] }) {
     if (!("geolocation" in navigator)) { setLocError("This device can't share its location."); setTracking(false); return; }
     const id = navigator.geolocation.watchPosition(
       (p) => { setLocError(null); setHere({ lat: p.coords.latitude, lng: p.coords.longitude }); },
-      (e) => { setLocError(e.code === e.PERMISSION_DENIED ? "Location is off for Louisiana Helpr. Turn it on in Settings to see your next turn." : "We couldn't find your location."); },
+      (e) => {
+        // FTU-1276: a refusal stops sharing, so the button goes back to "Start driving" instead of staying "Stop sharing".
+        if (e.code === e.PERMISSION_DENIED) { setLocError(tr("ddv.map.locOff")); setTracking(false); }
+        else setLocError("We couldn't find your location.");
+      },
       { enableHighAccuracy: true, maximumAge: 5_000, timeout: 20_000 },
     );
     return () => navigator.geolocation.clearWatch(id);
@@ -269,19 +275,21 @@ export default function DeliveryRouteMap({ stops }: { stops: RouteStop[] }) {
       <div ref={el} className="h-64 w-full overflow-hidden rounded-2xl bg-muted lg:h-96" role="img"
         aria-label={`Map of your route: ${pinned.map((s) => `${s.seq}, ${s.kind === "pickup" ? "pick up" : "drop off"}`).join("; ")}`} />
       <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
+        {/* FTU-1276 / FTU-0995 / FTU-0996: say plainly that Start shares your location, with every seller and buyer on the
+            route, and name no one maps app (Open in Maps opens Google Maps). */}
+        <p className="text-ds-13">{tr("ddv.map.consent")}</p>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-ds-15 font-semibold" aria-live="polite">
-            {!tracking ? "Tap Start to see your next turn here."
+            {!tracking ? tr("ddv.map.tapStart")
               : nav?.line ? nav.line
               : here ? `Arriving at stop ${current.seq}.` : "Finding your location…"}
           </p>
           <Button type="button" variant="outline" size="sm" className="text-sm font-semibold"
             onClick={() => setTracking((t) => !t)} aria-pressed={tracking}>
-            {tracking ? "Stop" : "Start"}
+            {tracking ? tr("ddv.map.stop") : tr("ddv.map.start")}
           </Button>
         </div>
         {locError && <p className="text-ds-13" role="alert">{locError}</p>}
-        <p className="text-ds-12 text-muted-foreground">After Start, the seller sees where you are until you pick it up, then the buyer until you deliver it. Only while this screen is open: they stop seeing you while you're in Apple Maps. It's deleted when you tap Stop or deliver.</p>
         {current && (
           <div className="space-y-2 border-t border-border pt-3">
             {/* Audit 1c D3-9: the photo step showed here, on the stop card and on Your deliveries. It lives on the stop

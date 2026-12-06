@@ -180,6 +180,8 @@ export function JobDetailBadgeRow({ job, isRecommended, railIsCrowded, iconLaneR
           {job.isBoosted && (
             <span role="img"
               aria-label="Boosted"
+              // FTU-0375: say what the word means (same words as the filter's hint).
+              title="Promoted by the person who posted it"
               className="boosted-pulse inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-ds-12 font-semibold leading-none"
               style={{
                 color: "hsl(var(--boost-ink))",

@@ -103,7 +103,7 @@ function SettingRow({ id, title, children, extra, sellRow }: { id: string; title
  * `hidePickup` (FTU-1229): a first sale's Pickup box (FirstSalePickup) shows and edits the times, so they aren't said
  * twice with two different Change buttons. `changeTo`: where Change goes (Sell one adds ?from=sell so Back returns).
  */
-export function SellingSettingsRows({ pickup, drops, makeFree, dropsControl, problem, starting = false, hidePickup = false, changeTo = "/declutter/settings" }: {
+export function SellingSettingsRows({ pickup, drops, makeFree, dropsControl, problem, starting = false, hidePickup = false, hideHead = false, changeTo = "/declutter/settings", stays = null }: {
   pickup: string[];
   drops: string | null;
   makeFree: string | null;
@@ -111,16 +111,25 @@ export function SellingSettingsRows({ pickup, drops, makeFree, dropsControl, pro
   problem?: ReactNode;
   starting?: boolean;
   hidePickup?: boolean;
+  /**
+   * DEC-312: a first sale (FirstSalePickup asks the address or times) has nothing saved, so there is no "From your
+   * settings" head and no Change link that leaves mid-listing; Price drops and Make it free read as what they start as.
+   */
+  hideHead?: boolean;
   changeTo?: string;
+  /** DEC-315: how long the listing stays up (lp.lifeKeepUp / lp.life), after Pickup. Null: the row is left out. */
+  stays?: string | null;
 }) {
   return (
     <>
+      {!hideHead && (
       <li className="flex items-center gap-3 bg-muted/40 px-4 py-1" data-selling-settings={starting ? "starting" : ""}>
         <p className="min-w-0 flex-1 text-ds-14 font-semibold text-foreground">{t(starting ? "lp.sr.starting" : "lp.sr.from")}</p>
         <Button asChild variant="link" size="sm" className="shrink-0 px-2 text-ds-14 font-bold text-[hsl(var(--sage-ink))]">
           <Link to={changeTo} aria-label={t("lp.sr.changeAria")} data-settings-change="">{t("lp.sr.change")}</Link>
         </Button>
       </li>
+      )}
       {hidePickup ? (
         problem ? <li className="px-4 py-3.5" data-sell-row="settings">{problem}</li> : null
       ) : (
@@ -129,8 +138,9 @@ export function SellingSettingsRows({ pickup, drops, makeFree, dropsControl, pro
           {problem}
         </SettingRow>
       )}
-      {drops !== null && <SettingRow id="drops" title={t("lp.sr.drops")} extra={dropsControl}>{drops}</SettingRow>}
-      {makeFree !== null && <SettingRow id="free" title={t("lp.sr.free")}>{makeFree}</SettingRow>}
+      {stays !== null && <SettingRow id="stays" title={t("lp.sr.stays")}>{stays}</SettingRow>}
+      {drops !== null && <SettingRow id="drops" title={t(hideHead ? "lp.sr.dropsStartsAs" : "lp.sr.drops")} extra={dropsControl}>{drops}</SettingRow>}
+      {makeFree !== null && <SettingRow id="free" title={t(hideHead ? "lp.sr.freeStartsAs" : "lp.sr.free")}>{makeFree}</SettingRow>}
     </>
   );
 }

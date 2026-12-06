@@ -7,7 +7,7 @@
  *   - the writer's input: every "New offer" / "New counteroffer" call in the NEWEST declutter_make_offer and
  *     declutter_respond_offer is preceded by declutter_notice_ref(<offer id>), the setting the helper reads.
  *
- * @mutate src/components/declutter/DeclutterOffersSection.tsx | <OfferRow key={o.offer_id} o={o} linked={o.offer_id === linkedOffer} />)}</ul>\n      ) | <OfferRow key={o.offer_id} o={o} />)}</ul>\n      )
+ * @mutate src/components/declutter/DeclutterOffersSection.tsx | group.some((r) => r.offer_id === linkedOffer)) return <OfferRow key={o.offer_id} o={o} linked={o.offer_id === linkedOffer} />; | group.some((r) => r.offer_id === linkedOffer)) return <OfferRow key={o.offer_id} o={o} />;
  * @mutate src/components/declutter/DeclutterOffersSection.tsx |   const closedOpen = showClosed ?? (linkedOffer !== null && closed.some((o) => o.offer_id === linkedOffer)); |   const closedOpen = showClosed ?? false;
  * @mutate src/components/declutter/DeclutterOffersSection.tsx |   const closedOpen = showClosed ?? (linkedOffer !== null && closed.some((o) => o.offer_id === linkedOffer)); |   const closedOpen = !!showClosed \|\| (linkedOffer !== null && closed.some((o) => o.offer_id === linkedOffer));
  * @mutate supabase/migrations/20261102124421_declutter_offer_notices_open_the_offer.sql |       RETURN p_link \|\| '&offer=' \|\| v_offer; |       RETURN p_link;

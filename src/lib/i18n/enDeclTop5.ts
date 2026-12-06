@@ -137,6 +137,24 @@ export const enDeclTop5 = {
   "dt5.away.paused": "Your shop is paused.",
   "dt5.away.returned": "Welcome back. Your listings are up again.",
   "dt5.away.banner": "Away until {when}",
+  // FTU-0867 / FTU-1204: the price nudge line above Your listings (PriceNudgeSummary), when a status chip is picked.
+  "dt5.nudge.one": "1 listing hasn't sold in 2 weeks.",
+  "dt5.nudge.many": "{n} listings haven't sold in 2 weeks.",
+  "dt5.nudge.drop1": "Drop the price",
+  "dt5.nudge.dropN": "Drop prices",
+  "dt5.sale.loadFailed": "We couldn't load your shop sale.",
+  "dt5.away.warnHandover1": "You still have 1 sale to hand over. Away mode doesn't pause a sale that's already made, so hand it over or message the buyer before you go.",
+  "dt5.away.warnHandoverN": "You still have {n} sales to hand over. Away mode doesn't pause sales that are already made, so hand them over or message the buyers before you go.",
+  "dt5.away.warnPaying1": "A buyer is still paying for 1 item. If they finish, you'll still need to hand it over.",
+  "dt5.away.warnPayingN": "Buyers are still paying for {n} items. If they finish, you'll still need to hand them over.",
+  "dt5.away.warnLinkHandover": "See sales to hand over",
+  "dt5.away.warnLinkPaying": "See sales waiting for payment",
+  "dt5.bulk.skipFree1": "1 is free, so it has no price to cut.",
+  "dt5.bulk.skipFreeN": "{n} are free, so they have no price to cut.",
+  "dt5.bulk.skipUnder1": "1 is under $2, too low to cut.",
+  "dt5.bulk.skipUnderN": "{n} are under $2, too low to cut.",
+  "dt5.bulk.skipLowest1": "1 is already at its lowest price.",
+  "dt5.bulk.skipLowestN": "{n} are already at their lowest price.",
 } as const;
 
 addEnglish(enDeclTop5);

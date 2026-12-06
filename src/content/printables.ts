@@ -31,7 +31,8 @@ export interface Box {
 }
 
 /** Each design set's name in the picker. */
-export const DESIGN_SETS = { "vintage-scallop": "Vintage scallops (9 tags)" } as const;
+// V-538 (audit 12-3): "(9 tags)" read like a tag count; it is 9 looks that print in turn.
+export const DESIGN_SETS = { "vintage-scallop": "Vintage scallops (set of 9)" } as const;
 
 export interface OverlayDesign {
   id: string;
@@ -600,7 +601,9 @@ export const PRINTABLES_WORDS = {
   addRow: (unit: string) => `Add another ${unit}`,
   removeRow: (n: number) => `Remove ${n}`,
   rowLabel: (unit: string, n: number) => `${unit[0].toUpperCase()}${unit.slice(1)} ${n}`,
-  mixDesigns: "Mix the designs",
+  // V-538 (audit 12-3): say what the box does (sheetPages: each item on the page takes the next design of the same size).
+  mixDesigns: (unit: string) => (unit === "page" ? "Mix it up: each page gets a different design" : `Mix it up: each ${unit} on the page gets a different design`),
+  designSetHint: "A set prints its looks in turn, a different one on each tag.",
   layout: "How many per page",
   preview: "Preview",
   sheet: "Your page",

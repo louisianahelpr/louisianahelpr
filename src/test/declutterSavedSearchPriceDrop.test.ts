@@ -11,9 +11,9 @@
  *
  * @mutate supabase/migrations/20261031220326_saved_search_price_drop_alerts.sql |   WHEN (NEW.status = 'live' AND OLD.status = 'live' AND NEW.current_price_cents < OLD.current_price_cents) |   WHEN (NEW.status = 'live' AND OLD.status IS DISTINCT FROM 'live')
  * @mutate supabase/migrations/20261031224850_saved_search_price_drop_counts.sql |   INSERT INTO public.saved_search_item_queue (item_id) VALUES (NEW.id)\n  ON CONFLICT (item_id) DO UPDATE SET attempts = 0, retry_after = NULL, queued_at = now();\n  RETURN NULL;\nEND;\n$fn$;\nREVOKE ALL ON FUNCTION public.saved_search_on_item_price_drop() |   RETURN NULL;\nEND;\n$fn$;\nREVOKE ALL ON FUNCTION public.saved_search_on_item_price_drop()
- * @mutate supabase/migrations/20261102025235_declutter_saved_search_alerts_wanted_matches.sql | AND m.search_id = s.id AND NOT m.held)) | AND m.search_id = s.id AND m.held))
- * @mutate supabase/migrations/20261031224850_saved_search_price_drop_counts.sql |                 OR i.id IN (SELECT public.declutter_dropped_into_budget(COALESCE(s.last_seen_at, s.created_at), s.max_budget))) |                 OR false)
- * @mutate supabase/migrations/20261031224850_saved_search_price_drop_counts.sql |      AND d.from_cents > p_max_budget * 100 |      AND d.from_cents > 0
+ * @mutate supabase/migrations/20261204085617_declutter_saved_search_buyer_price_trades_ways.sql | AND m.search_id = s.id AND NOT m.held)) | AND m.search_id = s.id AND m.held))
+ * @mutate supabase/migrations/20261204085617_declutter_saved_search_buyer_price_trades_ways.sql |                 OR i.id IN (SELECT public.declutter_dropped_into_budget(COALESCE(s.last_seen_at, s.created_at), s.max_budget))) |                 OR false)
+ * @mutate supabase/migrations/20261204085617_declutter_saved_search_buyer_price_trades_ways.sql |      AND public.declutter_buyer_total_cents(d.from_cents) > p_max_budget * 100 |      AND public.declutter_buyer_total_cents(d.from_cents) > 0
  * @mutate supabase/migrations/20261031224850_saved_search_price_drop_counts.sql |   INSERT INTO public.declutter_item_price_drops (item_id, from_cents, to_cents)\n  VALUES (NEW.id, OLD.current_price_cents, NEW.current_price_cents);\n | 
  * @mutate src/lib/declutter/browseFilters.ts |   if (item.id !== undefined && dropped?.has(item.id)) return true; |   if (item.id !== undefined && dropped?.has(item.id)) return false;
  * @mutate src/lib/declutter/browseFilters.ts |   return Number.isFinite(Date.parse(since)) && maxDollars !== null ? { since, maxDollars } : null; |   return null;
@@ -63,8 +63,9 @@ describe("a price drop into a saved search's budget alerts it (BUY-52)", () => {
     expect(body("saved_search_new_counts").length).toBeGreaterThan(1500);
     expect(body("saved_search_new_counts")).toMatch(/AND \(i\.live_at > COALESCE\(s\.last_seen_at, s\.created_at\) OR i\.id IN \(SELECT public\.declutter_dropped_into_budget\(COALESCE\(s\.last_seen_at, s\.created_at\), s\.max_budget\)\)\)/);
     const helper = body("declutter_dropped_into_budget");
-    expect(helper).toMatch(/AND d\.from_cents > p_max_budget \* 100/);
-    expect(helper).toMatch(/AND i\.current_price_cents <= p_max_budget \* 100/);
+    // DEC-006 (20261204085617): over and within the top price as the card shows it (fee included).
+    expect(helper).toMatch(/AND public\.declutter_buyer_total_cents\(d\.from_cents\) > p_max_budget \* 100/);
+    expect(helper).toMatch(/AND public\.declutter_buyer_total_cents\(i\.current_price_cents\) <= p_max_budget \* 100/);
     expect(helper).toMatch(/WHERE p_max_budget IS NOT NULL/);
     expect(body("saved_search_on_item_price_drop")).toMatch(/INSERT INTO public\.declutter_item_price_drops \(item_id, from_cents, to_cents\) VALUES \(NEW\.id, OLD\.current_price_cents, NEW\.current_price_cents\)/);
     expect(counts).toMatch(/REVOKE ALL ON TABLE public\.declutter_item_price_drops FROM PUBLIC, anon, authenticated/);

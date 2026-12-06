@@ -62,6 +62,12 @@ function anyActivity(h: Home): boolean {
   return h.live_count > 0 || sum(h.week) + sum(h.last_week) > 0;
 }
 
+/** FTU-1185: a sale, a dollar, a view or a save in either week. */
+function anyNumbers(h: Home): boolean {
+  const sum = (w: WeekNumbers) => w.sales + w.views + w.saves + w.earnings_cents;
+  return sum(h.week) + sum(h.last_week) > 0;
+}
+
 function changeWords(now: number, last: number): string {
   const c = weekChange(now, last);
   if (c.dir === "up") return t("dt5.home.up", { pct: c.pct });
@@ -93,15 +99,19 @@ export function useSellingTopSettled(userId: string, on: boolean): boolean {
 }
 
 /** The to-do card at the top of Selling. Bones of a heading and two rows while its read is on the way. */
-export function SellingTodo({ todo, handOver, reports = 0, asks = NO_ASKS, onPick, userId }: { todo: DeclutterTodo | null; handOver: number | null; reports?: number; asks?: SellingAsks; onPick: (g: Group) => void; userId: string }) {
+export function SellingTodo({ todo, handOver, reports = 0, asks = NO_ASKS, onPick, onDrops, userId }: { todo: DeclutterTodo | null; handOver: number | null; reports?: number; asks?: SellingAsks; onPick: (g: Group) => void; onDrops?: () => void; userId: string }) {
   const home = useQuery(homeQuery);
   // The same read and key as the away card, so this adds no request.
   const away = useQuery(awayQuery(userId));
   // VERIFY 11-20: never the rows before the away state is known (they would drop while the seller is away).
   if (home.isPending || away.isPending) return <div className="h-[164px] animate-pulse rounded-[20px] bg-muted/60" data-selling-home-bones="" aria-hidden />;
-  const h = home.data;
-  if (!h || !anyActivity(h)) return null;
+  // DEC-346: the rows are built first. Only savers, drops and relist come from the Selling-home read; hand over,
+  // offers, reports, questions, trades, bundles and free asks come from other reads, so a failed home read (or a
+  // seller with nothing live and a quiet fortnight) still shows them. "Nothing waiting on you." only once that read
+  // has answered and shows activity.
+  const h = home.data ?? null;
   const rows = sellingTodoRows(todo, h, !!away.data, handOver, reports, asks);
+  if (rows.length === 0 && (!h || !anyActivity(h))) return null;
   return (
     // The rows run the card's full width (flush), so their 16px padding lines the text up under "To do" (11-20 #1:
     // they sat 16px in from it, inside the card's own padding).
@@ -115,7 +125,7 @@ export function SellingTodo({ todo, handOver, reports = 0, asks = NO_ASKS, onPic
           {rows.map((r) => (
             <li key={r.key}>
               {/* The shared ListRow: the label fills the row, the chevron sits at its right edge (ListRow's trailing). */}
-              <ListRow variant="flush" onClick={() => onPick(r.group)} data-selling-todo={r.key} className="text-ds-14 font-medium text-foreground"
+              <ListRow variant="flush" onClick={() => (r.key === "drops" && onDrops ? onDrops() : onPick(r.group))} data-selling-todo={r.key} className="text-ds-14 font-medium text-foreground"
                 trailing={<ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}>
                 <span className="min-w-0 flex-1" data-selling-todo-label="">{r.n === 1 ? t(r.one) : t(r.many, { n: r.n })}</span>
               </ListRow>
@@ -131,7 +141,8 @@ export function SellingTodo({ todo, handOver, reports = 0, asks = NO_ASKS, onPic
 export function SellingWeek() {
   const home = useQuery(homeQuery);
   const h = home.data;
-  if (!h || !anyActivity(h)) return null;
+  // FTU-1185: four tiles of zeros ("Same as last week" x4) told a new seller nothing; the card waits for a real number.
+  if (!h || !anyNumbers(h)) return null;
   const tiles: { label: MsgKey; now: number; last: number; money?: boolean }[] = [
     { label: "dt5.home.sales", now: h.week.sales, last: h.last_week.sales },
     { label: "dt5.home.earnings", now: h.week.earnings_cents, last: h.last_week.earnings_cents, money: true },

@@ -9,7 +9,8 @@ import { useKeyboardInset } from "@/hooks/useKeyboardInset";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Check, MapPin } from "lucide-react";
+import { Check, Lock, MapPin } from "lucide-react";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useParishForZip, UNKNOWN_ZIP_MESSAGE } from "@/hooks/useParishForZip";
 import { t } from "@/lib/i18n/language";
 import { SKILL_GROUPS } from "@/lib/jobCategoryGroups";
@@ -27,6 +28,7 @@ import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { TAB_TITLES } from "@/pages/profile/types";
 import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
+import { useInAppLinkGuard } from "@/components/profile/profileEditForm/useInAppLinkGuard";
 
 export type { ProfileEditFormProps } from "@/components/profile/profileEditForm/types";
 
@@ -44,16 +46,19 @@ export const SHORT_FIELD_MEASURE = "max-w-[22rem]";
 /** Area + ZIP side by side: a city name and five digits. */
 export const AREA_FIELD_MEASURE = "max-w-[36rem]";
 
-/**
- * Q2648: the About-you counter counts UP to the 20-character minimum. It names the minimum too ("At least 20
- * characters (2 to go)"): "2 more characters to go" alone never said what the target was (audit 11-10 W2 F261a).
- */
 /** Audit 11-10 F457: the words under a ZIP left with 1-4 digits. */
 const ZIP_FIELD_ERROR = "ZIP is 5 digits.";
 
-export function bioCharsToGo(bio: string): string {
-  const left = Math.max(0, 20 - bio.trim().length);
-  return `At least 20 characters (${left} to go)`;
+/**
+ * FTU-0594 / FTU-1409 (fix queue 12-3 Q4-09): the About-you counter. It said "At least 20 characters (20 to go)",
+ * a minimum nothing enforces (submit checks only phone and ZIP, profiles.bio has no CHECK), so a short bio saved
+ * anyway and the rule was false. Now a hint while the box is empty and a plain count once there is text; the
+ * "Looks good" tick past 20 stays.
+ */
+export function bioCounterText(bio: string): string {
+  const n = bio.trim().length;
+  if (n === 0) return wordInLang("pef.bioHint", "A sentence or two works best");
+  return wordInLang("pef.bioCount", `${n} characters`, { n });
 }
 
 export function ProfileEditForm({
@@ -95,7 +100,7 @@ export function ProfileEditForm({
   // ID-verification status locals removed with the manual-upload card —
   // Stripe Identity owns that status now (stripe-idv-start / -webhook).
   // Contact details in a bio never save (rejected server-side, 23514);
-  // show that inline while typing, same as the 20-char floor.
+  // show that inline while typing.
   const bioLeak = contactLeakFieldError(bio, "bio");
   const bioOk = bio.trim().length >= 20 && !bioLeak;
   // The server's own rule (guard_profile_phone): empty, or 10 digits (11 with
@@ -143,6 +148,15 @@ export function ProfileEditForm({
   // Discard puts the five fields back to the saved profile, so the edits do not wait in the form for the next visit.
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const backOrAsk = () => (dirty ? setConfirmDiscard(true) : onBack());
+  // FTU-0593: any other in-app link (the desktop rail, the dock) asks the same question; Discard then goes there.
+  // Closing or reloading the tab on the web asks the browser's own question.
+  const [leaveTo, setLeaveTo] = useState<string | null>(null);
+  useInAppLinkGuard(dirty, setLeaveTo);
+  // FTU-0593 (fix queue 12-3 Q4-09): Preview went straight to the public profile, which unmounts Profile.tsx where
+  // the field state lives, so typed edits were dropped with no word. With unsaved edits it asks first; "Save and
+  // preview" saves, then opens the profile only once the save has landed (the saved profile matches the fields).
+  const [confirmPreview, setConfirmPreview] = useState(false);
+  const [previewAfterSave, setPreviewAfterSave] = useState(false);
   const discard = () => {
     setConfirmDiscard(false);
     setPhone(profile?.phone ?? "");
@@ -150,7 +164,10 @@ export function ProfileEditForm({
     setZipCode(profile?.zip_code ?? "");
     setBio(profile?.bio ?? "");
     setSkills(profile?.skills ?? "");
-    onBack();
+    if (leaveTo) {
+      setLeaveTo(null);
+      navigate(leaveTo);
+    } else onBack();
   };
 
   // Resolve parish from ZIP to validate it (the check mark and the unknown-ZIP
@@ -211,6 +228,17 @@ export function ProfileEditForm({
     removePortfolioAt,
   } = usePortfolio({ profile, onPortfolioChange });
   const navigate = useNavigate();
+  const previewProfile = () => {
+    if (!profile?.user_id) return;
+    if (dirty) setConfirmPreview(true);
+    else navigate(memberProfilePath(profile.user_id));
+  };
+  // Waits out the save: a save that never started (bad phone or ZIP) or failed leaves the form dirty, so no preview.
+  useEffect(() => {
+    if (!previewAfterSave || saving) return;
+    setPreviewAfterSave(false);
+    if (!dirty && profile?.user_id) navigate(memberProfilePath(profile.user_id));
+  }, [previewAfterSave, saving, dirty, profile?.user_id, navigate]);
 
   return (
     // Bottom padding clears the sticky save bar (16+44+16 = 76px) plus a
@@ -230,7 +258,7 @@ export function ProfileEditForm({
             type="button"
             variant="ghost"
             size="sm"
-            onClick={() => navigate(memberProfilePath(profile.user_id))}
+            onClick={previewProfile}
             className="px-2 text-ds-13 font-semibold tracking-normal"
             style={{ color: "hsl(var(--ink-deep))" }}
           >
@@ -261,12 +289,18 @@ export function ProfileEditForm({
             <div className={SHORT_FIELD_MEASURE}>
               <Label htmlFor="phone" className="text-ds-11 mb-1.5 block">Phone</Label>
               <div className="relative">
-                <Input id="phone" type="tel" inputMode="tel" autoComplete="tel" enterKeyHint="next" value={displayUsPhone(phone)} onChange={(e) => setPhone(e.target.value)} onBlur={() => setPhoneLeft(true)} aria-invalid={phoneLeft && !!phoneError} aria-describedby={phoneLeft && phoneError ? "phone-error" : undefined} className={`h-12 ${phoneValid ? "pr-10" : ""}`} />
+                <Input id="phone" type="tel" inputMode="tel" autoComplete="tel" enterKeyHint="next" value={displayUsPhone(phone)} onChange={(e) => setPhone(e.target.value)} onBlur={() => setPhoneLeft(true)} aria-invalid={phoneLeft && !!phoneError} aria-describedby={phoneLeft && phoneError ? "phone-error phone-private" : "phone-private"} className={`h-12 ${phoneValid ? "pr-10" : ""}`} />
                 {phoneValid && (
                   <Check className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary pointer-events-none" aria-hidden />
                 )}
               </div>
               {phoneLeft && phoneError && <div className="mt-1"><FieldError id="phone-error">{phoneError}</FieldError></div>}
+              {/* FTU-0599 / FTU-1407 / V-374: Area says it is never an address; Phone said nothing about who sees it.
+                  The phone is never on the public profile (ProfileHeaderCard dropped it). */}
+              <p id="phone-private" data-phone-private="" className="mt-1.5 flex items-start gap-1.5 text-ds-13 leading-snug" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+                <Lock className="w-3.5 h-3.5 shrink-0 mt-[2px]" aria-hidden />
+                <span className="min-w-0">{wordInLang("pef.phonePrivate", "Never shown to neighbors. We use it to fill in text alerts and payout setup for you.")}</span>
+              </p>
             </div>
             {/* ZIP is a FIXED 6.25rem column, City takes the rest. ZIP now carries
                 the same valid ✓ as Phone and City (owner, 2026-09-12). A one-third
@@ -339,9 +373,8 @@ export function ProfileEditForm({
               the two can no longer say different things. */}
           <div className="flex items-baseline justify-between gap-3">
             <Label htmlFor="bio" className="text-ds-11 block">About you</Label>
-            {/* "20" is a MINIMUM, not a cap — showing "108/20" once the
-                user is past it reads like an over-limit error. So:
-                "X/20" while short of the minimum, a check once met. */}
+            {/* Past 20 characters a "Looks good" tick; below it a plain count (FTU-0594: never a minimum, none is
+                enforced). Never "108/20", which reads like an over-limit error. */}
             {/* F098 (owner UI audit 11-09; lead: no new cap): a running count. The bio has no length limit anywhere
                 (profiles.bio is text with no CHECK, no validator), so the count is plain, never "n / max". */}
             {bioOk ? (
@@ -351,8 +384,8 @@ export function ProfileEditForm({
             ) : bio.trim().length < 20 ? (
               <span className="text-ds-11 font-medium text-muted-foreground tabular-nums">
                 {/* The old counter ended in "min" and read as minutes (audit 2026-10-29 A3-C5): name the unit.
-                    "18 of 20 characters" then read like a limit almost reached (Q2648): say what is still needed. */}
-                {bioCharsToGo(bio)}
+                    FTU-0594: no minimum is claimed, because none is enforced. */}
+                {bioCounterText(bio)}
               </span>
             ) : null}
           </div>
@@ -385,11 +418,11 @@ export function ProfileEditForm({
             column would have meant touching all five. A plain text field with
             a live pill preview gives the chip affordance without changing what
             is persisted. */}
+        {/* Board 41: "I can help with" (public profile: "Helps with"). V-377 (Q4-09): 16px, was 11px. */}
         <div ref={skillsCardRef} data-skills-card className="rounded-2xl liquid-glass p-card space-y-3 scroll-mt-4">
           <div className="flex items-baseline justify-between gap-3">
-            {/* Board 41: "I can help with" (the public profile reads it as "Helps with"). */}
             <div>
-              <Label htmlFor="skills" className="text-ds-11 block">I can help with</Label>
+              <Label htmlFor="skills" data-skills-heading="" className="text-ds-16 font-bold block">I can help with</Label>
               {/* F458 (audit 11-10): a poster saw 30 chips with nothing saying they are for Helprs. */}
               <p className="text-ds-11 text-muted-foreground" data-skills-hint="">Only if you want to work jobs.</p>
             </div>
@@ -534,8 +567,8 @@ export function ProfileEditForm({
         onSave={submit}
       />
       <BrandConfirmDialog
-        open={confirmDiscard}
-        onOpenChange={(open) => { if (!open) setConfirmDiscard(false); }}
+        open={confirmDiscard || leaveTo !== null}
+        onOpenChange={(open) => { if (!open) { setConfirmDiscard(false); setLeaveTo(null); } }}
         title="Discard your changes?"
         description="Your edits haven't been saved. Discarding keeps your profile as it was."
         primaryLabel="Discard"
@@ -543,6 +576,19 @@ export function ProfileEditForm({
         primaryHaptic="warning"
         onPrimary={discard}
         secondaryLabel="Keep editing"
+      />
+      <BrandConfirmDialog
+        open={confirmPreview}
+        onOpenChange={(open) => { if (!open) setConfirmPreview(false); }}
+        title={wordInLang("pef.previewTitle", "Save before you preview?")}
+        description={wordInLang("pef.previewBody", "Preview shows your saved profile. Your new edits aren't saved yet.")}
+        primaryLabel={wordInLang("pef.saveAndPreview", "Save and preview")}
+        onPrimary={(e) => {
+          setConfirmPreview(false);
+          setPreviewAfterSave(true);
+          submit(e);
+        }}
+        secondaryLabel={wordInLang("pef.keepEditing", "Keep editing")}
       />
     </ProfileTabBody>
   );

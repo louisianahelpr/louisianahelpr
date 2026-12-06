@@ -7,9 +7,9 @@
  * src/test/pglite/declutterBlockClosesOpenOffers.pglite.mjs (13/13 with the migration 3x; 5 FAIL without it,
  * 1 FAIL with the reverse direction planted out).
  */
-// @mutate supabase/migrations/20261111195156_declutter_block_closes_open_offers.sql |     UPDATE public.declutter_offers\n       SET status = 'voided' |     UPDATE public.declutter_offers\n       SET status = 'open'
-// @mutate supabase/migrations/20261111195156_declutter_block_closes_open_offers.sql | , updated_at = now(), voided_by_line = NULL | , updated_at = now()
-// @mutate supabase/migrations/20261111195156_declutter_block_closes_open_offers.sql | CREATE TRIGGER trg_declutter_close_offers_across_block\n  AFTER INSERT ON public.user_blocks | CREATE TRIGGER trg_declutter_close_offers_across_block\n  AFTER DELETE ON public.user_blocks
+// @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql |     UPDATE public.declutter_offers\n       SET status = 'voided' |     UPDATE public.declutter_offers\n       SET status = 'open'
+// @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql | , updated_at = now(), voided_by_line = NULL | , updated_at = now()
+// @mutate supabase/migrations/20261204004921_declutter_free_items_porch_and_banned_askers.sql | CREATE TRIGGER trg_declutter_close_offers_across_block\n  AFTER INSERT ON public.user_blocks | CREATE TRIGGER trg_declutter_close_offers_across_block\n  AFTER DELETE ON public.user_blocks
 import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -23,7 +23,8 @@ const flat = blankSqlComments(def?.stmt ?? "").replace(/\s+/g, " ");
 describe("F359h: a block closes the open Declutter offers between the two members", () => {
   it("reads the newest definition (floor)", () => {
     expect(flat.length).toBeGreaterThan(500);
-    expect(def?.file).toMatch(/20261111195156_declutter_block_closes_open_offers\.sql$/);
+    // Restated in 20261204004921 (fix queue 1203 DEC-385: a block closes the open free asks too).
+    expect(def?.file).toMatch(/20261204004921_declutter_free_items_porch_and_banned_askers\.sql$/);
   });
 
   it("closes open offers and open trades in both directions, nothing else", () => {

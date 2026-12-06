@@ -179,6 +179,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['Your payment for "{q}" is safely held in escrow and will release after the job is completed.', 'Su pago por "{q}" está retenido de forma segura y se libera cuando se termine el trabajo.'],
   ['{name} accepted "{q}". You\'re all set.', '{name} aceptó "{q}". Todo listo.'],
   ['{name} has arrived for "{q}". Next: nothing for you to do; they mark it done when they finish.', '{name} llegó para "{q}". Siguiente: usted no tiene que hacer nada; lo marcan como terminado al acabar.'],
+  // JOB-255 (20261203233936): the poster's arrival notice by whether the location confirmed it.
+  ['{name} has arrived for "{q}". Their location confirmed they\'re there. Nothing for you to do; they mark it done when they finish.', '{name} llegó para "{q}". Su ubicación confirmó que está ahí. Usted no tiene que hacer nada; lo marcan como terminado al acabar.'],
+  ['{name} checked in for "{q}". Tap Confirm they\'ve arrived on the job so they can start.', '{name} marcó su llegada a "{q}". Toque Confirmar que llegó en el trabajo para que pueda empezar.'],
   ['{name} has arrived for "{q}"', '{name} llegó para "{q}"'],
   ["Your message was hidden from the other person because it looked like contact info or taking the job off-platform. This is a warning; a second one is a final warning.", "Su mensaje se ocultó a la otra persona porque parecía un dato de contacto o un intento de llevar el trabajo fuera de la app. Esta es una advertencia; la segunda es la advertencia final."],
   ['Take 30 seconds to rate the person who posted this job for "{q}". Reviews help the next person feel safe choosing.', 'Tome 30 segundos para calificar a la persona que publicó "{q}". Las reseñas ayudan a la próxima persona a elegir con confianza.'],
@@ -254,6 +257,12 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['"{q}" starts in under 12 hours and your Helpr hasn\'t confirmed they\'re still on. Message them — or line up a backup while there\'s time.', '"{q}" empieza en menos de 12 horas y su Helpr no ha confirmado que sigue en pie. Escríbale, o busque a otra persona mientras hay tiempo.'],
   ['"{q}" expired: the scheduled time passed with no Helpr hired. You can repost anytime. Your card was not charged.', '"{q}" venció: pasó la hora programada sin contratar a un Helpr. Puede volver a publicarlo cuando quiera. No se le cobró a su tarjeta.'],
   ['"{q}" expires in less than 24 hours with no helpr yet. Boost it to get more visibility!', '"{q}" vence en menos de 24 horas y todavía no tiene Helpr. ¡Destáquelo para que más gente lo vea!'],
+  // FTU-0244 (audit 12-03): expiring-jobs-push asks for a share, never a Boost the iPhone app can't sell.
+  ['"{q}" expires in less than 24 hours and nobody\'s been picked yet. Share the link so more Helprs see it.', '"{q}" vence en menos de 24 horas y todavía no ha elegido a nadie. Comparta el enlace para que más Helprs lo vean.'],
+  ["Your job expires in less than 24 hours and nobody's been picked yet. Share the link so more Helprs see it.", "Su trabajo vence en menos de 24 horas y todavía no ha elegido a nadie. Comparta el enlace para que más Helprs lo vean."],
+  // FTU-0568: no applicants yet, so the line says nobody applied (not "nobody's been picked").
+  ['Nobody has applied to "{q}" yet, and it closes in less than 24 hours. Share the link so more Helprs see it.', '"{q}" todavía no tiene solicitudes y vence en menos de 24 horas. Comparta el enlace para que más Helprs lo vean.'],
+  ["Nobody has applied to your job yet, and it closes in less than 24 hours. Share the link so more Helprs see it.", "Su trabajo todavía no tiene solicitudes y vence en menos de 24 horas. Comparta el enlace para que más Helprs lo vean."],
   ['The deadline passed on "{q}" when the job started, so it went back to everyone. No strike.', 'El plazo de "{q}" pasó cuando empezó el trabajo, así que volvió a estar abierto para todos. Sin falta.'],
   ['The deadline passed on "{q}" and it went back to everyone. No strike.', 'El plazo de "{q}" pasó y volvió a estar abierto para todos. Sin falta.'],
   ['The dispute on "{q}" was not settled within 72 hours, so Helpr support will decide it. The payment stays on hold until then.', 'La disputa sobre "{q}" no se resolvió en 72 horas, así que la decidirá el equipo de ayuda de Helpr. El pago sigue retenido hasta entonces.'],
@@ -381,6 +390,24 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["We took links off your shop", "Quitamos enlaces de tu tienda"],
   ["{any} You can add a different one in Edit shop.", "{any} Puedes agregar otro en Editar tienda."],
   ["{any} You can add different ones in Edit shop.", "{any} Puedes agregar otros en Editar tienda."],
+  // ── FTU-1649 / FTU-1668 (12-03): the one "account open again" notice (_shared/accountReopenedNotice.ts and
+  // 20261204003000_account_reopened_one_notice), and the admin message title in our team's words. ──
+  ["Your account is open again", "Su cuenta está abierta de nuevo"],
+  ["Your pause has ended. You can post, apply and message as usual.", "Su pausa terminó. Puede publicar, postularse y enviar mensajes como siempre."],
+  ["Our team took another look and lifted the pause on your account. You can post, apply and message as usual.", "Nuestro equipo revisó su cuenta otra vez y quitó la pausa. Puede publicar, postularse y enviar mensajes como siempre."],
+  ["Our team lifted the ban on your account. You can post, apply and message as usual.", "Nuestro equipo quitó la suspensión de su cuenta. Puede publicar, postularse y enviar mensajes como siempre."],
+  ["Message from our team", "Mensaje de nuestro equipo"],
+  // Fix queue 12-03 Q4-35 (20261204004751 JOB-010, instant-job-match): job alerts name no price.
+  ["{n} new jobs posted in the last 24 hours.", "{n} trabajos nuevos en las últimas 24 horas."],
+  ["1 new job posted in the last 24 hours.", "1 trabajo nuevo en las últimas 24 horas."],
+  ["{q2} in {place}. Open it to see the details and apply.", "{q2} en {place}. Ábralo para ver los detalles y postularse."],
+  // Fix queue 12-03 Q4-35 review (FTU-0210, 20261204004751 notify_saved_search_match): the saved-search alert. A
+  // default name ends " in Jobs" (savedSearches.ts defaultName); urgent before plain, so " · Urgent" is never kept.
+  ["New job matches your saved search", "Un trabajo nuevo coincide con su búsqueda guardada"],
+  ["A new job matches {any} in Jobs: {q} · Urgent", "Un trabajo nuevo coincide con {any} en Trabajos: {q} · Urgente"],
+  ["A new job matches {any} in Jobs: {q}", "Un trabajo nuevo coincide con {any} en Trabajos: {q}"],
+  ["A new job matches {any}: {q} · Urgent", "Un trabajo nuevo coincide con {any}: {q} · Urgente"],
+  ["A new job matches {any}: {q}", "Un trabajo nuevo coincide con {any}: {q}"],
 ];
 
 const MONTHS: Record<string, string> = {

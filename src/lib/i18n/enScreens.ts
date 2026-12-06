@@ -177,7 +177,7 @@ export const enScreens = {
   "profileGate.pageTitle": "Complete your profile — Helpr",
   "profileGate.alreadyComplete": "Your profile is already complete.",
   "profileGate.zipMismatch": "That ZIP usually maps to {zipParish} Parish, not where {city} is ({cityParish} Parish) — double check it.",
-  "profileGate.fileType": "{label} — that file type isn't supported.",
+  "profileGate.fileType": "{label}: that file type isn't supported. Try a JPG or PNG.",
   "profileGate.fileSize": "{label} is over 5 MB — try a smaller file.",
   "profileGate.photoLabel": "Profile picture",
   "profileGate.needName": "Full name",
@@ -195,7 +195,7 @@ export const enScreens = {
   "profileGate.photoChange": "Change profile picture",
   "profileGate.photoUpload": "Upload profile picture",
   "profileGate.photoTapChange": "Tap to change · JPG, PNG, WebP (5MB max)",
-  "profileGate.photoTapAdd": "Profile photo (optional) · tap to add",
+  "profileGate.photoTapAdd": "Profile photo (optional) · tap to add · JPG, PNG or WebP",
   "profileGate.photoPublic": "Public: shown on your profile to anyone on Helpr.", // walk 12-1 #98: no em dash (es "Pública: …")
   "profileGate.bioPlaceholder": "A short intro neighbors will see on your profile.",
   "profileGate.bioLater": "You can always add this later from your profile.",
@@ -262,7 +262,7 @@ export const enScreens = {
   "deleteAccount.erasedCredit": "Any referral credit you haven't spent",
   "deleteAccount.keptHeading": "Kept, without your name",
   "deleteAccount.keptPayments": "Payment records — the law requires we keep them",
-  "deleteAccount.keptReviewsWritten": "Reviews you wrote — they stay on that Helpr's profile",
+  "deleteAccount.keptReviewsWritten": "Reviews you wrote. They stay on the other person's profile",
   "deleteAccount.keptPaidJobs": "Jobs that took a payment, minus your address",
   "deleteAccount.deletedTitle": "Your account is deleted.",
   "deleteAccount.deletedBody": "Your profile, photos and ID documents have been erased. The payment records the law requires us to keep no longer carry your name.",
@@ -300,6 +300,8 @@ export const enScreens = {
   "chat.emptyBody": "Post a job and message the Helprs who apply, or apply to a job and the person who posted it can message you. Your chats show up here.",
   "chat.emptyBodyDeclutter": "Post a job and message the Helprs who apply, or apply to a job and the person who posted it can message you. Your chats show up here. Chats about Declutter items show up here too.",
   "chat.postJob": "Post a job",
+  // FTU-0029 (audit 12-3): /signup?intent=helper, the helper install funnel (cppRouting).
+  "signup.helperSubtitle": "Sign up to find paid work near you.",
 } as const;
 
 addEnglish(enScreens);

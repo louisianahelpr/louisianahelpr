@@ -69,8 +69,10 @@ const TAG_WORDS: Record<CardTag, MsgKey> = { drop: "decl.card.drop", delivery: "
  * delivery); trades. Owner 11-20 (site polish A2): porch pickup is the default way, so it wears no tag; a tag says
  * only what is different (Helpr delivery and the rest). Guard: src/test/declutterCardOnePhotoTag.test.tsx.
  */
-export function photoTagOf(item: Pick<DeclutterItem, "accepts_trades">, tag: CardTag | null | undefined, mine: boolean | undefined): "mine" | "rule" | "trades" | null {
+export function photoTagOf(item: Pick<DeclutterItem, "accepts_trades"> & { status?: string }, tag: CardTag | null | undefined, mine: boolean | undefined): "mine" | "reserved" | "rule" | "trades" | null {
   if (mine) return "mine";
+  // DEC-007: on hold for another buyer (someone is paying for it) says so before anything else.
+  if (item.status === "reserved") return "reserved";
   if (tag) return "rule";
   return item.accepts_trades === true ? "trades" : null;
 }
@@ -175,6 +177,7 @@ export function ItemCard({ item, photoPath, miles, approximate, save: saveProp, 
         {!noPhotoTags && photoTag && (
           <PhotoTagStack>
             {photoTag === "mine" && <PhotoTag data-card-mine="" tone="plain">{t("decl.card.yours")}</PhotoTag>}
+            {photoTag === "reserved" && <PhotoTag data-card-reserved="" tone="plain">{t("decl.card.onHold")}</PhotoTag>}
             {photoTag === "trades" && <PhotoTag data-card-trades="">{t("decl.card.trades")}</PhotoTag>}
             {photoTag === "rule" && tag && (
               <PhotoTag data-card-tag={tag} tone={tag === "delivery" ? "plain" : "deal"} title={tag === "new" ? t("decl.card.newTitle") : t(TAG_WORDS[tag])}>

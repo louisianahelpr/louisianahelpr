@@ -12,7 +12,7 @@
  * @mutate src/components/profile/ProfileTabFallback.tsx | title={profileTabTitle(tab, currentSearch())} | title={profileTabTitle(tab, "")}
  * @mutate src/pages/profile/types.ts | if (tab === "support" && new URLSearchParams(search).get("topic") === "report") return REPORT_BUG_TITLE; |
  * @mutate src/components/profile/ProfileOfflineGate.tsx | title={profileTabTitle(tab, currentSearch())} | title={TAB_TITLES[tab]}
- * @mutate src/components/profile/SupportInline.tsx | title={supportTabTitle(searchParams.toString())} | title="Help & Support"
+ * @mutate src/components/profile/SupportInline.tsx | <ProfileTabHeader title={supportTabTitle(searchParams.toString())} onBack | <ProfileTabHeader title="Help & Support" onBack
  */
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";

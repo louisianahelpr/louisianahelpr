@@ -39,6 +39,8 @@
  *   no_show             reported no-shows (20260831183302)
  */
 
+import { accountReopenedMessage } from '../_shared/accountReopenedNotice.ts'
+
 export type BanReviewCopy = {
   /**
    * What the admin actually reviewed, as a noun phrase that reads correctly
@@ -75,12 +77,12 @@ const BAN_REVIEW_COPY: Record<string, BanReviewCopy> = {
   off_platform: {
     evidence: 'your blocked messages',
     banReason: 'Repeated off-platform contact attempts in messages (admin-confirmed)',
-    dismissAdvice: "Keep chats and payments on Helpr and you're all set.",
+    dismissAdvice: "Keep chats and payments on Louisiana Helpr and you're all set.",
   },
   cancel_with_helper: {
     evidence: 'your cancellations on jobs with a committed Helpr',
     banReason: 'Repeated cancellations on jobs with a committed Helpr (admin-confirmed)',
-    dismissAdvice: "Only book what you can keep — cancelling on a committed Helpr is what opened this case.",
+    dismissAdvice: "Only book what you can keep. Cancelling on a committed Helpr is what opened this case.",
   },
   job_denial: {
     evidence: 'your reliability strikes',
@@ -113,10 +115,10 @@ export function banReviewCopy(violationTypes: readonly string[]): BanReviewCopy 
  * sentence for a future ladder to inherit wrongly.
  */
 export function banConfirmedMessage(copy: BanReviewCopy, supportEmail: string): string {
-  return `An admin reviewed ${copy.evidence} and permanently banned your account. Email ${supportEmail} if you believe this is a mistake.`;
+  return `Our team reviewed ${copy.evidence} and permanently banned your account. Email ${supportEmail} if you believe this is a mistake.`;
 }
 
 /** The notification body when a case is dismissed and the restriction lifted. */
 export function banDismissedMessage(copy: BanReviewCopy): string {
-  return `An admin reviewed ${copy.evidence} and lifted the restriction. ${copy.dismissAdvice}`;
+  return accountReopenedMessage(`Our team reviewed ${copy.evidence} and lifted the restriction`, copy.dismissAdvice);
 }

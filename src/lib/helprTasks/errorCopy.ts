@@ -11,6 +11,8 @@
  * line names a code it no longer raises.
  */
 import { DECLUTTER_ERROR_COPY as DC } from "@/lib/declutter/errors";
+import type { MsgKey } from "@/lib/i18n/en";
+import { getLang, t } from "@/lib/i18n/language";
 
 // Shops Helpr delivery: SHOPS_ERROR_COPY's words (src/lib/shops/errors.ts), copied so the delivery screens' chunk
 // does not load the Shops table.
@@ -90,7 +92,8 @@ export const HELPR_TASK_RPC_ERROR_COPY = {
     identity_required_to_deliver: "Verify your ID with Stripe to take this delivery. It takes about 2 minutes, and you only do it once.",
     invalid_method: DC.invalid_method,
     invalid_payout: DC.invalid_payout,
-    invalid_slot: DC.invalid_slot,
+    // FTU-0999: DC.invalid_slot is the buyer's words ("your 7-day pickup deadline"); this is the Helpr taking a delivery.
+    invalid_slot: "That pickup time isn't open any more. Pick another of the seller's pickup times.",
     invalid_status: DC.invalid_status,
     item_not_found: DC.item_not_found,
     no_delivery_fee: DC.no_delivery_fee,
@@ -419,6 +422,22 @@ export function isDeliverIdRefusal(error: unknown): boolean {
 export type HelprTaskRpc = keyof typeof HELPR_TASK_RPC_ERROR_COPY;
 
 /**
+ * FTU-0999: lines written for this table (not DC's) that have Spanish, by "<rpc>.<code>", keyed in enDeclSell /
+ * esDeclSell (es.ts carries them). A Spanish reader gets the Spanish; English readers, and a Spanish reader whose
+ * Spanish has not loaded yet, get the table's English.
+ */
+const SPANISH_KEY: Partial<Record<string, MsgKey>> = {
+  "helpr_task_accept.invalid_slot": "ddv.err.invalidSlot",
+};
+
+function inLang(rpc: HelprTaskRpc, code: string, english: string): string {
+  const key = getLang() === "es" ? SPANISH_KEY[`${rpc}.${code}`] : undefined;
+  if (!key) return english;
+  const w = t(key);
+  return w === key ? english : w;
+}
+
+/**
  * The helpr_* twin of lifecycleErrors' rpcErrorMessage, with the same name so
  * the coverage check's call-site rule (every .rpc("helpr_x") reads its copy
  * through rpcErrorMessage) holds unchanged: the first code of the RPC's table
@@ -430,7 +449,7 @@ export function rpcErrorMessage(rpc: HelprTaskRpc, error: unknown): string | nul
   if (!raw) return null;
   const table = HELPR_TASK_RPC_ERROR_COPY[rpc] as Record<string, string>;
   for (const code of Object.keys(table)) {
-    if (new RegExp(`(^|[^a-z0-9_])${code}($|[^a-z0-9_])`).test(raw)) return table[code];
+    if (new RegExp(`(^|[^a-z0-9_])${code}($|[^a-z0-9_])`).test(raw)) return inLang(rpc, code, table[code]);
   }
   return null;
 }

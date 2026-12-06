@@ -318,7 +318,7 @@ const giftGuidesEnglish = {
   // "..."; the owner wants it on one line), the same tip without "free"; 375px and wider keep her exact words.
   menuHint: { before: "Tap", icon: "the menu", after: "for deals, free printables & more", afterShort: "for deals, printables & more", close: "Close" },
   /** The landing's Top 10 row (owner 2026-11-21 ~5:05 PM, src/content/giftGuideTop10.ts). */
-  top10Title: "Top 10 gifts",
+  top10Title: "Top 10 gifts for her",
   /** The quiet line under a landing tile (lead 11-21): "36 gifts". */
   tileCount: (n: number) => `${n} ${n === 1 ? "gift" : "gifts"}`,
   moreTitle: "More guides",
@@ -346,7 +346,16 @@ const giftGuidesEnglish = {
    * the bounty-specific homepages listed in the Appendix are permitted". The link is that homepage with our tag; the
    * Amazon statement above covers it. One per guide page, under a list that shows an Amazon pick.
    */
-  primeTrial: { label: "Try Prime free for fast holiday shipping", href: "https://www.amazon.com/prime?tag=louisianahelpr-20" },
+  // V-498 / V-522: the line says why it is there (Amazon picks on the page) and that it is an affiliate link.
+  primeTrial: { lead: "Some of these gifts ship from Amazon.", label: "Try Prime free for faster holiday delivery", tag: "(affiliate link)", href: "https://www.amazon.com/prime?tag=louisianahelpr-20" },
+  /** V-495: the phone's list of the other kids' theme guides at the end of a theme guide (no sidebar there). */
+  moreKidsGuides: "More kids' guides",
+  /** V-517: the line under a gift that only works with something else. */
+  needsLine: (what: string) => `Needs ${what} (sold separately)`,
+  /** V-517: what a figure or card plays on (giftGuidePickNotes.ts), drawn in needsLine. */
+  needsWhat: { toniebox: "a Toniebox", yoto: "a Yoto player" },
+  /** V-517: the line under a player on a theme guide, saying why it is there (giftGuidePickNotes.ts). */
+  playsLine: { "numberblocks-tonies": "Plays the Numberblocks tonies", "numberblocks-yoto": "Plays the Numberblocks Yoto card" },
   allGuidesLabel: "All guides",
   sidebarLabel: "Holiday gift guides",
   /** The phone menu sheet's title: the phone header's own words (guide consistency audit 1122 #19). */
@@ -518,7 +527,7 @@ const giftGuidesEnglish = {
     "50-to-75": "$50–$75",
     "75-to-100": "$75–$100",
     "100-and-up": "$100+",
-    "price-soon": "Price coming soon",
+    "price-soon": "See price at store",
   },
   priceSectionCount: (n: number) => ` (${n})`,
   /** The price sort on Her, Him and Kids (owner 2026-11-21: "the guides should be able to be sorted by price"). One name

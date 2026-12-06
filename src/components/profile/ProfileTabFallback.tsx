@@ -452,8 +452,9 @@ const LegalReserve = () => {
 
 /**
  * Schedule (Q2013): from 1024px the real tab is a calendar column beside an Upcoming jobs column
- * (SCHEDULE_LAYOUT_CLASS, shared with ScheduleTab), not two full-width cards. Below 1024 the same grid stacks, so
- * the phone frame is unchanged: calendar card, then the list's title and card. One wrapper, one screenful.
+ * (SCHEDULE_LAYOUT_CLASS, shared with ScheduleTab), not two full-width cards. Below 1024 the same grid stacks, and
+ * (V-397) the phone frame is the list first, then the calendar: the list bone carries the same order-first the real
+ * list does (ScheduleTab's schedule-list), so the loaded tab never swaps the two. One wrapper, one screenful.
  */
 const ScheduleReserve = () => {
   const { ref, reserve } = useScreenfulBelow();
@@ -465,7 +466,7 @@ const ScheduleReserve = () => {
         <Skeleton className="h-4 w-2/3 rounded mx-auto" />
         <Skeleton className="h-4 w-1/2 rounded mx-auto" />
       </div>
-      <div className="min-w-0 space-y-3">
+      <div data-schedule-reserve-list="" className="min-w-0 space-y-3 order-first min-[1024px]:order-none">
         <Skeleton className="h-6 w-40 rounded" />
         <div className="rounded-2xl liquid-glass p-card space-y-3">
           <Skeleton className="h-4 w-1/3 rounded" />

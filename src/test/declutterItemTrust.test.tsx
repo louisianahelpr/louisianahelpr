@@ -15,7 +15,7 @@
 // @mutate src/lib/declutter/sellerBadges.ts |   if (ms < HOUR) { const n = Math.floor(ms / MIN); |   if (ms < HOUR) { const n = Math.floor(ms / HOUR);
 // @mutate src/components/declutter/SellerTrustBadges.tsx | queryFn: () => fetchOnTimeHandovers(sellerId), enabled: after, | queryFn: () => fetchOnTimeHandovers(sellerId), enabled: true,
 // @mutate src/components/declutter/DeclutterBundleRow.tsx |   if (!summary.offer) return null; |   if (false) return null;
-// @mutate src/components/declutter/DeclutterItemView.tsx |       {!isSeller && afterPaint && ( |       {!isSeller && (
+// @mutate src/components/declutter/DeclutterItemView.tsx |           {afterPaint ? ( |           {true ? (
 // @mutate src/components/declutter/DeclutterItemView.tsx | <DeclutterItemRows item={it} viewerId={user?.id ?? null} | <DeclutterItemRows item={it} viewerId={user!.id}
 // @mutate src/components/declutter/DeclutterItemView.tsx | {forSale && listedAgo(it.live_at) && (\n                <li data-item-listed="" | {false && listedAgo(it.live_at) && (\n                <li data-item-listed=""
 // @mutate src/components/declutter/DeclutterItemView.tsx | {it.porch_ok !== false && <span data-item-porch-free=""> | {false && <span data-item-porch-free="">
@@ -108,7 +108,8 @@ describe("Bundle and save", () => {
   it("shows when the seller's bundle discount applies, and points at the seller's items", () => {
     wrap(<BundleSaveBox summary={summary} />);
     expect(screen.getByRole("heading", { name: "Bundle and save" })).toBeTruthy();
-    expect(screen.getByText(/Buy 2\+, get 10% off from Marie\. 3 more items for sale, one pickup and one payment\./)).toBeTruthy();
+    // FTU-0778: the box says the one rule (Buy now on each joins one checkout) and how the ask differs.
+    expect(screen.getByText("Marie's deal: Buy 2+, get 10% off. Tap Buy now on each item you want: they go into one checkout, with one pickup and one payment.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "See Marie's items" })).toBeTruthy();
   });
   it("no box without a discount", () => {
@@ -121,7 +122,9 @@ describe("the item page wiring", () => {
   const src = blankComments(readFileSync("src/components/declutter/DeclutterItemView.tsx", "utf8"));
   it("reads below-the-fold only after the item and photos paint; guests see the rows", () => {
     expect(src).toMatch(/const afterPaint = useAfterPaint\(!!item\.data && !photos\.isLoading\);/);
-    expect(src).toMatch(/\{!isSeller && afterPaint && \(\s*<div className="mt-8">\s*<DeclutterItemRows item=\{it\} viewerId=\{user\?\.id \?\? null\}/);
+    // DEC-042 (fix queue Q1-16): the rows' mount (the bundle box's scroll target) is drawn from the first paint; the rows
+    // themselves still mount only after it.
+    expect(src).toMatch(/\{!isSeller && \(\s*<div id="declutter-more-from-seller"[^>]*>\s*\{afterPaint \? \(\s*<DeclutterItemRows item=\{it\} viewerId=\{user\?\.id \?\? null\}/);
     expect(src).toMatch(/<SellerTrustBadges sellerId=\{it\.seller_id\} itemId=\{it\.id\} after=\{afterPaint\} \/>/);
   });
   // Design audit 11-17 #17 put "Listed 1 week ago" in the grey where-line; owner 11-20 #5 made that ONE icon row under the

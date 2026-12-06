@@ -94,6 +94,9 @@ const UNREACHABLE: Allowlist = {
   // Sponsor giveaway page view counter (20261109162829, 2026-11-09): the page calls it only after sponsor_public_state said on=true for the
   // same visitor, it shows nothing, and a failure is dropped (src/pages/sponsor/SponsorPage.tsx): no words to show.
   sponsor_log_visit: { feature_disabled: { reason: "a page-view counter with no screen; called only after the page read on=true, and a refusal is dropped silently" } },
+  // Q4-64 FTU-0714 (20261204073355): noteFreeNoTimes (src/lib/declutter/api.ts) tells the giver in the background from
+  // FreeAskSheet, inside Declutter (its switch already on); the asker's Save it / Ask a question never depend on it.
+  declutter_free_no_times_seen: { feature_disabled: { reason: "a background notice to the giver with no screen of its own: noteFreeNoTimes only logs a refusal to the console, and the asker's choices do not depend on it" } },
   // Digital downloads (20261108185110): shop_complete_handover refuses a download's buyer finish and an early auto finish.
   // A download never has a Helpr delivery (shops_request_digital_order writes none), so no Helpr task reaches them.
   helpr_task_accept: { digital_no_pickup: { reason: DIGITAL_NO_HELPR }, too_soon: { reason: DIGITAL_NO_HELPR } },
@@ -323,9 +326,6 @@ const UNREACHABLE: Allowlist = {
     reason_required: {
       reason: "UserAuditLog refuses to submit unless reason.trim() is non-empty and sends the trimmed text.",
     },
-  },
-  apply_low_rating_flag: {
-    not_authenticated: { reason: `${ANON_REVOKED} The call is also fire-and-forget: CompletionPrompts only reports a failure.`, anonRevoked: true },
   },
   apply_message_violation_consequence: {
     not_authenticated: { reason: `${ANON_REVOKED} logViolation returns before calling without a user id.`, anonRevoked: true },

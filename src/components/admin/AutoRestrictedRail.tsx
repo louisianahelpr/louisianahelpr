@@ -33,6 +33,7 @@ import { formatName } from "@/lib/utils";
 import { logAdminAction } from "@/lib/adminAudit";
 import { createNotification } from "@/lib/notifications";
 import { hapticSuccess } from "@/lib/haptics";
+import { ACCOUNT_REOPENED_LINK, ACCOUNT_REOPENED_TITLE, accountReopenedMessage } from "../../../supabase/functions/_shared/accountReopenedNotice";
 
 interface AutoRestrictedUser {
   user_id: string;
@@ -122,12 +123,11 @@ export function AutoRestrictedRail({ onReview, onChange }: AutoRestrictedRailPro
     });
     await createNotification({
       user_id: userId,
-      title: "Restriction lifted",
-      message: "An admin reviewed your account and lifted the temporary restriction.",
+      // FTU-1649: the one shared "account open again" notice (title, body tail, link).
+      title: ACCOUNT_REOPENED_TITLE,
+      message: accountReopenedMessage("Our team took another look and lifted the pause on your account"),
       type: "success",
-      // "Restriction lifted" means they can work again — send them to the
-      // feed, the way admin-user-actions' own dismiss branch does.
-      link: "/home",
+      link: ACCOUNT_REOPENED_LINK,
     });
     hapticSuccess();
     setReversing(null);

@@ -1,4 +1,5 @@
 import { t } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { Button } from "@/components/ui/button";
 import "@/lib/i18n/enScreens";
 import "@/lib/i18n/enMessages";
@@ -284,6 +285,12 @@ export function ChatComposer({
             {offJobNotice(offJobState)}
           </p>
         </div>
+        {/* FTU-0483: a way forward for the one who is off the job. */}
+        {offJobState === "self" && (
+          <Link to="/jobs" className="mt-2 inline-block px-1 text-ds-13 font-medium text-primary underline underline-offset-2">
+            {wordInLang("msg.offJob.browse", "Browse jobs")}
+          </Link>
+        )}
         <UnsentDraft draft={draft} />
       </div>
     );

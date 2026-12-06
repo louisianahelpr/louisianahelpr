@@ -51,6 +51,14 @@ export function useHelprActivity(parish: string | null): {
 
     (async () => {
       try {
+        // FTU-1698: get_parish_activity is granted to signed-in members only, so a guest's Post a job logged a 401 on
+        // every visit for a line only Review shows (guests never reach it). No session: no request, no signal.
+        const { data: auth } = await supabase.auth.getSession();
+        if (cancelled) return;
+        if (!auth.session) {
+          setActivity(null);
+          return;
+        }
         // p_limit is generous — the RPC ranks parishes by activity, so
         // a quiet parish can sit well down the list; 64 covers every
         // Louisiana parish so the poster's own is never truncated out.

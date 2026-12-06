@@ -195,19 +195,8 @@ export function buildJobFilterSections(args: JobFilterSectionsArgs): FilterSheet
               ariaLabel={t("jh.f.savedAria")}
             />
           )}
-          <ToggleRow
-            icon={Rocket}
-            label={t("jh.f.boosted")}
-            hint={
-              <p className="text-ds-11 text-muted-foreground leading-snug">
-                {t("jh.f.boostedHint")}
-              </p>
-            }
-            checked={boostedOnly}
-            onChange={setBoostedOnly}
-            ariaLabel={t("jh.f.boostedAria")}
-          />
-          {/* Urgent is NOT a synonym for Boosted: Boosted is paid placement;
+          {/* FTU-0375: Urgent first (better pay for the Helpr), Boosted (paid placement) after it.
+              Urgent is NOT a synonym for Boosted: Boosted is paid placement;
               Urgent is `urgent_fee` on top of the budget, which the Helpr
               takes home, so it is the one switch that finds better-paying work. */}
           <ToggleRow
@@ -221,6 +210,18 @@ export function buildJobFilterSections(args: JobFilterSectionsArgs): FilterSheet
             checked={urgentOnly}
             onChange={setUrgentOnly}
             ariaLabel={t("jh.f.urgentAria")}
+          />
+          <ToggleRow
+            icon={Rocket}
+            label={t("jh.f.boosted")}
+            hint={
+              <p className="text-ds-11 text-muted-foreground leading-snug">
+                {t("jh.f.boostedHint")}
+              </p>
+            }
+            checked={boostedOnly}
+            onChange={setBoostedOnly}
+            ariaLabel={t("jh.f.boostedAria")}
           />
           {/* Polish audit 11-27 #5: a guest saw three bordered "Sign up to save…" rows here plus the header's Join /
               Log in. One grey line now; the header keeps the one sign-up action. */}

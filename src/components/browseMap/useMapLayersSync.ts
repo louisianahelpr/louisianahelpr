@@ -3,7 +3,7 @@ import { report } from "@/lib/errorLogger";
 import { busyAreaCircles, busyAreas, busyCirclesDimmed } from "@/lib/busyAreas";
 import { drawBusyAreas } from "@/components/busyAreas/busyAreaOverlays";
 import { colorSchemeFor, getMapKit, type MKMap } from "./mapkitRuntime";
-import { readIsDark, type MapJob } from "./config";
+import { MAP_EDGE_PAD_PX, readIsDark, type MapJob } from "./config";
 import { fitToPins } from "./MapLayers";
 
 /**
@@ -95,6 +95,26 @@ export function useBusyAreaShading(mapRef: RefObject<MKMap | null>, mapReady: bo
 }
 
 /**
+ * V-101 (fix queue 12-03 Q4-35): whether a numbered cluster bubble is on the map right now, so the key can say what
+ * the number means even when no area is shaded. MapKit builds a cluster's element (clusterElement, class
+ * `browse-map-cluster`) inside the map's own element only while that cluster is shown, so a childList observer on
+ * the map element sees each one come and go; pans that only move elements change no children and cost nothing.
+ */
+export function useClustersShown(mapRef: RefObject<MKMap | null>, mapReady: boolean): boolean {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const el = mapRef.current?.element;
+    if (!el || !mapReady || typeof MutationObserver === "undefined") return;
+    const check = () => setShown(el.querySelector(".browse-map-cluster") !== null);
+    check();
+    const obs = new MutationObserver(check);
+    obs.observe(el, { childList: true, subtree: true });
+    return () => obs.disconnect();
+  }, [mapReady, mapRef]);
+  return shown;
+}
+
+/**
  * Frame the pins whenever the visible set changes (FitToPins' old job), with
  * the dock band excluded so an auto-framed pin is never parked underneath it.
  * Lifted out of BrowseMap.tsx (componentSizeRatchet) when A2-L14 added the circles.
@@ -116,7 +136,8 @@ export function useFitPinsOnChange(
     if (!mk?.Padding || !map) return;
     const apply = () => {
       const band = clearanceProbeRef.current?.offsetHeight ?? 0;
-      map.padding = new mk.Padding!(0, 0, band, 0);
+      // V-101: 48 px on the other three sides too, so a framed pin and its city label clear the edge.
+      map.padding = new mk.Padding!(MAP_EDGE_PAD_PX, MAP_EDGE_PAD_PX, band, MAP_EDGE_PAD_PX);
       padded.current = true;
     };
     apply();

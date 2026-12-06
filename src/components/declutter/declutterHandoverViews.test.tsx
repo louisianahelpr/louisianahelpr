@@ -938,7 +938,7 @@ describe("Declutter slice 4: paid-order cards", () => {
   // Q2626 (audit 1102c R1): a porch pickup booked for a TIME tomorrow (no pickup_day) showed "Next: put it out and take
   // one photo" and the primary "Take the porch photo" the evening before; a seller who followed it left the item out
   // overnight. The server takes the photo from the slot's day (declutter_porch_photo, 20261030164712).
-  // @mutate src/components/declutter/DeclutterPorchDay.tsx |   return booking.slot_start ? todayKey(new Date(booking.slot_start)) : null; |   return null;
+  // @mutate src/components/declutter/DeclutterPorchDay.tsx |   return booking.slot_start ? louisianaDayKey(new Date(booking.slot_start)) : null; |   return null;
   // @mutate src/components/declutter/DeclutterPorchHandover.tsx | photoDay: handover === "porch" ? porchPhotoDay({ pickup_day: day, slot_start: slot }) : null | photoDay: null
   it("Q2626: a porch time booked for tomorrow: the day, and no photo button until then", async () => {
     const now = new Date();
@@ -1326,7 +1326,7 @@ describe("#6: a free claim never reads like a paid order", () => {
     show([line({ order_status: "handed_over", my_side: "seller" })]);
     expect(await screen.findByText("Refund panel")).toBeInTheDocument();
     // Awaited: the payout read and the refund panel's lazy chunk settle in either order.
-    expect(await screen.findByText(/^You get \$40 once you set up payouts in Settings\.$/)).toBeInTheDocument(); // the mock user has no payout account
+    expect(await screen.findByText(/^You get \$40 once you set up payouts\.$/)).toBeInTheDocument(); // the mock user has no payout account
     state.features = before;
   });
 });
@@ -2178,18 +2178,18 @@ describe("audit 11-10: cancelled orders and the buyer's 24 hours to check", () =
     state.mine = [{ id: "i1", status: "live" }];
     show([line({ order_status: "refunded", my_side: "seller" })]);
     expect(await screen.findByText(/no payout for it\. Your listing is back up for sale\./)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Relist" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "List again with new photos" })).toBeNull();
   });
 
   it("F393: a taken-down listing on the seller's cancelled card offers Relist, and the buyer's card never does", async () => {
     state.mine = [{ id: "i1", status: "withdrawn" }];
     const { unmount } = show([line({ order_status: "refunded", my_side: "seller" })]);
     expect(await screen.findByText(/Your listing is taken down; buyers can't see it\./)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Relist" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "List again with new photos" })).toBeInTheDocument();
     unmount();
     show([line({ order_status: "refunded", my_side: "buyer" })]);
     await screen.findByText(/^Nothing to pick up\.$/);
-    expect(screen.queryByRole("button", { name: "Relist" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "List again with new photos" })).toBeNull();
     expect(document.body.textContent).not.toMatch(/back up for sale|taken down/);
   });
 

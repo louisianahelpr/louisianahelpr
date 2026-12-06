@@ -43,6 +43,21 @@ export function MovingSaleDetails({ userId, moveOutOn, today }: { userId: string
   });
   return (
     <div className="space-y-3 border-t border-border pt-3" data-moving-sale-details="">
+      <SaleFields name={name} startsOn={startsOn} moveOutOn={moveOutOn} today={today}
+        setName={(v) => { setTouched(true); setName(v); }} setStartsOn={(v) => { setTouched(true); setStartsOn(v); }} />
+      <Button type="button" variant="outline" size="sm" disabled={save.isPending} onClick={() => save.mutate()}>
+        {save.isPending ? "Saving…" : "Save sale details"}
+      </Button>
+    </div>
+  );
+}
+
+/** The name and start fields, shared by a running sale (saved with its own button) and a first one (saved after List). */
+function SaleFields({ name, startsOn, moveOutOn, today, setName, setStartsOn }: {
+  name: string; startsOn: string; moveOutOn: string | null; today: string; setName: (v: string) => void; setStartsOn: (v: string) => void;
+}) {
+  return (
+    <>
       <div className="min-w-0 space-y-1">
         <label className="block text-sm font-medium" htmlFor="move-sale-name">
           Sale name <span className="font-normal text-muted-foreground">(optional)</span>
@@ -53,19 +68,30 @@ export function MovingSaleDetails({ userId, moveOutOn, today }: { userId: string
           maxLength={60}
           value={name}
           placeholder="Moving to Lafayette · everything goes"
-          onChange={(e) => { setTouched(true); setName(e.target.value); }}
+          onChange={(e) => setName(e.target.value)}
         />
       </div>
       <div className="min-w-0 space-y-1">
         <label className="block text-sm font-medium" htmlFor="move-sale-start">
           Sale starts <span className="font-normal text-muted-foreground">(optional, ends on your move-out date)</span>
         </label>
-        <DatePickerField id="move-sale-start" value={startsOn} min={monthBefore(today)} max={moveOutOn} onChange={(v) => { setTouched(true); setStartsOn(v); }} placeholder="Pick a date" />
+        <DatePickerField id="move-sale-start" value={startsOn} min={monthBefore(today)} max={moveOutOn ?? undefined} onChange={setStartsOn} placeholder="Pick a date" />
       </div>
       <p className="text-xs text-muted-foreground">Buyers see the name and dates on your moving sale. Keep phone numbers and links out.</p>
-      <Button type="button" variant="outline" size="sm" disabled={save.isPending} onClick={() => save.mutate()}>
-        {save.isPending ? "Saving…" : "Save sale details"}
-      </Button>
+    </>
+  );
+}
+
+/**
+ * DEC-327: a first-time mover names the sale before the first List. Nothing is saved here (there is no sale yet); the
+ * Sell a bunch page holds the values and saves them right after the first items are listed (saveFirstSaleDetails).
+ */
+export function FirstMovingSaleDetails({ name, startsOn, setName, setStartsOn, moveOutOn, today }: {
+  name: string; startsOn: string; setName: (v: string) => void; setStartsOn: (v: string) => void; moveOutOn: string | null; today: string;
+}) {
+  return (
+    <div className="space-y-3 border-t border-border pt-3" data-moving-sale-details="first">
+      <SaleFields name={name} startsOn={startsOn} moveOutOn={moveOutOn} today={today} setName={setName} setStartsOn={setStartsOn} />
     </div>
   );
 }

@@ -27,6 +27,9 @@ export function useDeviceSaved<S, M extends SavedPhotos>({ store, userId, snapsh
   notSaved: string;
 }) {
   const [note, setNote] = useState<string | null>(null);
+  // FTU-0141 (fix queue 12-03 Q1-14 review): the read for this member finished and found nothing kept on this device
+  // (a sign-up confirmed in another browser lands here with the listing still in the first one).
+  const [nothingKept, setNothingKept] = useState(false);
   const ready = useRef(false);
   // Deep audit 11-22 #52: while the caller asks what to bring back, nothing saves (an empty form's save cleared the kept work).
   const held = useRef(false);
@@ -91,9 +94,11 @@ export function useDeviceSaved<S, M extends SavedPhotos>({ store, userId, snapsh
   useEffect(() => {
     if (!userId) return;
     let stale = false;
+    setNothingKept(false);
     void (async () => {
       try {
         const found = await store.load(userId);
+        if (!stale && !found) setNothingKept(true);
         if (stale || !found) return;
         // All of them: a photo the caller leaves out is on disk, so the next save removes it.
         found.photos.forEach((p) => onDisk.current.add(p.key));
@@ -148,5 +153,5 @@ export function useDeviceSaved<S, M extends SavedPhotos>({ store, userId, snapsh
     held.current = false;
   }, []);
 
-  return { note, flush, latest, clearSaved, release };
+  return { note, flush, latest, clearSaved, release, nothingKept };
 }

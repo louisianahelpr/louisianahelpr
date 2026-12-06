@@ -19,7 +19,7 @@ const draw = (line: string) => render(<MemoryRouter><p><PayoutLineText line={lin
 
 describe("the seller's payout line links to payout setup when it waits on it", () => {
   it("links 'Set up payouts' to the payment tab", () => {
-    draw("You get $40 once you set up payouts in Settings.");
+    draw("You get $40 once you set up payouts.");
     expect(screen.getByRole("link", { name: "Set up payouts" }).getAttribute("href")).toBe("/profile?tab=payment");
     expect(screen.getByRole("link", { name: "Set up payouts" }).className).toContain("link-standard");
   });

@@ -95,7 +95,7 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.browse.searchBody": "Pruebe otra palabra, o borre la búsqueda para ver todo el trabajo disponible.",
   "pub.browse.clearSearch": "Borrar la búsqueda",
   "pub.browse.nearTitle": "No hay trabajos a menos de {n} millas de usted.",
-  "pub.browse.nearBody": "Pruebe ampliar a {next} millas, o quite el radio para ver todo el trabajo disponible en su parroquia.",
+  "pub.browse.nearBody": "Pruebe ampliar a {next} millas, o quite la distancia para ver todos los trabajos abiertos.",
   "pub.browse.clearFilters": "Quitar filtros",
   "pub.browse.searchFiltersTitle": "Ningún trabajo coincide con “{q}” y sus filtros.",
   "pub.browse.filtersTitle": "Ningún trabajo coincide con sus filtros.",
@@ -209,4 +209,14 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "adm.gate.retrying": "Intentando otra vez…",
   "adm.gate.home": "Ir al inicio",
   "pub.helprs.capped": "Mostrando 30. Agregue su pueblo o una habilidad para acotar la lista.",
+  // FTU-0161 (audit 12-3).
+  "ln.d.buy": "Inicie sesión para comprar este artículo o hacer una oferta.",
+  "ln.d.buyOnly": "Inicie sesión para comprar este artículo.",
+  "ln.d.ask": "Inicie sesión para pedir este artículo.",
+  "pub.town.free": "Publicar es gratis y usted pone el precio. Usted ve el total antes de pagar.",
+  "pub.town.trust": "Los pagos pasan por Stripe, nuestra compañía de pagos, y al Helpr se le paga solo después de que usted apruebe el trabajo. Una persona de verdad le contesta si algo sale mal.",
+  "pub.town.safetyLink": "Cómo cuidamos su seguridad",
+  "pub.sms.exampleTag": "Ejemplo",
+  "pub.sms.exampleBefore": "Ejemplo: la casilla antes de marcarla",
+  "pub.sms.exampleAfter": "Ejemplo: después de marcar la casilla, ya se puede tocar el botón Activar alertas por texto",
 };

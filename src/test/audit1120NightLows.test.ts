@@ -96,7 +96,7 @@ describe("audit 11-20 night quick Lows", () => {
     expect(down).not.toContain('"Sold elsewhere."');
     expect(readSource("src/components/declutter/DeclutterReopenListing.tsx")).toContain('t("dsl.hist.relist")');
     expect(readSource("src/components/declutter/DeclutterSalesWaiting.tsx")).not.toContain('" · Trade"');
-    expect(readSource("src/lib/i18n/esDeclutter.ts")).toContain('"dsl.hist.relist": "Volver a publicar"');
+    expect(readSource("src/lib/i18n/esDeclutter.ts")).toContain('"dsl.hist.relist": "Publicar de nuevo con fotos nuevas"');
     expect(readSource("src/components/declutter/DeclutterEndedSales.tsx")).not.toContain("Nothing was charged.");
     expect(readSource("src/components/declutter/SellerHandedOver.tsx")).not.toContain('confirmLabel="Handed over"');
     expect(readSource("src/components/declutter/SellerQuestionsToAnswer.tsx")).not.toContain('title="Questions to answer"');
@@ -117,7 +117,7 @@ describe("audit 11-20 night quick Lows", () => {
     expect(readSource("src/lib/declutter/timeLeft.ts")).not.toContain('toLocaleDateString("en-US"');
     const es = readSource("src/lib/i18n/esDeclPayout.ts");
     expect(es).toContain('"dpo.setUp": "Configurar pagos"');
-    expect(es).toContain('"dpo.onceSetup": "{gets} cuando configure los pagos en Ajustes."');
+    expect(es).toContain('"dpo.onceSetup": "{gets} cuando configure los pagos."');
     expect(readSource("src/lib/i18n/es.ts")).toContain("...esDeclPayout,");
     expect(readSource("src/lib/i18n/en.ts")).toContain("...enDeclPayout,");
   });

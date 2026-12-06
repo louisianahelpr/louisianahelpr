@@ -17,6 +17,7 @@ import {
   DialogBody,
 } from "@/components/ui/dialog";
 import { RadioCardList } from "@/components/ui/RadioCardList";
+import { Link } from "react-router-dom";
 import { Switch } from "@/components/ui/switch";
 import {
   Check,
@@ -86,6 +87,9 @@ export interface ReportDialogProps {
   /** Board 157: offer "Also block <name>" (user reports). When on, Done hands
    *  over to the caller's Block dialog; nothing is blocked from here. */
   alsoBlock?: { name: string; onBlock: () => void };
+  /** FTU-0528: a line above the reasons, with a link, for when this is the wrong form (the hired Helpr's pay or work
+   *  problem is a dispute, not a report). */
+  note?: { text: string; linkLabel: string; to: string };
 }
 
 /**
@@ -100,7 +104,7 @@ export interface ReportDialogProps {
  *
  * Shell: the shared `DialogContent` + `DialogHero` + a real `DialogFooter`.
  */
-const ReportDialog = ({ open, onClose, reportedType, reportedId, alsoBlock }: ReportDialogProps) => {
+const ReportDialog = ({ open, onClose, reportedType, reportedId, alsoBlock, note }: ReportDialogProps) => {
   const { t } = useLanguage();
   const [blockAfter, setBlockAfter] = useState(false);
   const [step, setStep] = useState<Step>("form");
@@ -241,6 +245,12 @@ const ReportDialog = ({ open, onClose, reportedType, reportedId, alsoBlock }: Re
                 (the same list Something's not right uses), the details box
                 sits under them, and the commit is one "Send report". Where the
                 report goes is said once, under the list. */}
+            {note && (
+              <p data-report-note="" className="text-ds-13 text-muted-foreground">
+                {note.text}{" "}
+                <Link to={note.to} onClick={handleClose} className="font-semibold text-foreground underline underline-offset-2">{note.linkLabel}</Link>
+              </p>
+            )}
             <RadioCardList
               required
               label={t(`rep.q.${reportedType}` as MsgKey)}

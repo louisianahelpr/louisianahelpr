@@ -10,7 +10,7 @@ import type { MsgKey } from "@/lib/i18n/en";
 import { wrappedSeasonLabel } from "@/lib/format";
 
 /** The group heads' keys, in JOBS_SETTINGS_GROUPS order. */
-const GROUP_KEYS: MsgKey[] = ["jset.group.post", "jset.group.work"];
+const GROUP_KEYS: MsgKey[] = ["jset.group.both", "jset.group.post", "jset.group.work"];
 
 /** /jobs/settings: the Jobs section's own settings (see jobsSettingsGroups.tsx). */
 export default function JobsSettings() {

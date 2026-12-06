@@ -833,7 +833,7 @@ export type HelperWait =
  */
 export const HELPER_WAIT: Record<HelperWait, WaitCopy> = {
   job_gone: { detail: "This job has closed" },
-  not_selected: { detail: "You weren't picked" },
+  not_selected: { detail: "Not picked this time" },
   /* They cancelled it themselves (closed_reason 'helper_cancelled', 20261031013445, JOBS-21): nobody passed on them. */
   helper_cancelled: { detail: "You cancelled this job" },
   /* Closed by the poster's no-show report (closed_reason 'no_show', 20261029180706): nobody passed on them. The

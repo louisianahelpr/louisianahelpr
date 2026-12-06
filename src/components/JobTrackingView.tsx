@@ -20,6 +20,7 @@ import { STATUSES } from "@/components/job-card/trackerSteps";
 import { STATUS_IDX } from "@/lib/jobProgressIndex";
 import type { JobTrackingModel } from "./JobTracking";
 import { TrackingStatusLine } from "./TrackingStatusLine";
+import { EnRouteSharingNote } from "@/components/tracker/EnRouteSharingNote";
 import "@/lib/i18n/enTracker";
 import type { MsgKey } from "@/lib/i18n/en";
 import { t } from "@/lib/i18n/language";
@@ -53,6 +54,8 @@ export function JobTrackingView(m: JobTrackingModel) {
     displaySteps,
     doneFloorActive,
     embedded,
+    enRouteMode,
+    retryEnRoute,
     helperConfirmedAt,
     helperDayofConfirmedAt,
     helperHasConfirmed,
@@ -156,6 +159,8 @@ export function JobTrackingView(m: JobTrackingModel) {
           </Suspense>
         )}
 
+      {/* JOB-256: whether the poster can see the Helpr on the way, and Try again when Location is off. */}
+      {isHelper && tracking?.status === "on_the_way" && <EnRouteSharingNote mode={enRouteMode} posterName={posterName} onRetry={retryEnRoute} />}
 
       {/* Helper controls — skip the job_confirmed step since that's handled by JobConfirmation */}
       {isHelper && (() => {
@@ -313,15 +318,17 @@ export function JobTrackingView(m: JobTrackingModel) {
         // ONE RULE, NOT A SECOND ONE: `arrivalEstablished` — the same predicate
         // the payout CTA, `completeJob`, create-payment and the DB triggers use.
         //
-        // AND IT IS THE POSTER'S TAP, IN EVERY CASE (owner, 2026-09-19 —
-        // supersedes VN-33's "verified AND confirmed"). A GPS-verified arrival
-        // does NOT open this door; a Location-off arrival does not close it.
-        // `helper_arrival_verified_at` is read nowhere in this gate on purpose.
-        // The job_tracking trigger (`enforce_job_tracking_arrival_gate`) refuses
-        // the Working step on the server under the same one-stamp rule, so this
-        // is the explanation, not the only lock. The poster's tap lands back
-        // here over the `jobs` realtime subscription above, so the button
-        // re-enables itself while the helper is looking at it.
+        // THE DOOR OPENS ON EITHER STAMP (owner, 2026-10-08, "GPS skips it";
+        // it replaced 09-19's poster-tap-in-every-case). A GPS-verified arrival
+        // (`helper_arrival_verified_at`, the server's own 500 ft check) opens it
+        // with no poster tap. Every other arrival (Location off, too far, or a
+        // job with no map pin, 20261203220648) waits on the poster's "Confirm
+        // they've arrived". The job_tracking trigger
+        // (`enforce_job_tracking_arrival_gate`) refuses the Working step on the
+        // server under the same rule, so this is the explanation, not the only
+        // lock. The poster's tap lands back here over the `jobs` realtime
+        // subscription above, so the button re-enables itself while the helper
+        // is looking at it.
         //
         // THIS LINE IS ALSO THE ANTI-CHEAT NOTICE. Owner: "they shoud be aware
         // of this so they dont try to cheat the system" — every branch of
@@ -539,7 +546,7 @@ export function JobTrackingView(m: JobTrackingModel) {
               <BrandConfirmDialog
                 open={confirmDoneOpen}
                 onOpenChange={(next) => { if (!updating) setConfirmDoneOpen(next); }}
-                title="Mark this job complete?"
+                title="Mark it done?"
                 description="This tells the person who posted this job the work is finished, so they can approve it."
                 primaryLabel="Mark it done"
                 primaryTone="bark"
@@ -552,7 +559,7 @@ export function JobTrackingView(m: JobTrackingModel) {
                 secondaryLabel="Cancel"
               >
                 <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood))" }}>
-                  The person who posted this job approves the work or asks for a change. If they haven’t answered in {APPROVAL_WINDOW_HOURS} hours, Helpr support steps in. Your payment stays held safely until the job is approved. You can’t take this back from here.
+                  The person who posted this job approves the work or asks for a change. If they haven’t answered in {APPROVAL_WINDOW_HOURS} hours, Helpr support steps in. Your pay stays held safely until the job is approved. You can’t take this back from here.
                 </p>
               </BrandConfirmDialog>
             )}

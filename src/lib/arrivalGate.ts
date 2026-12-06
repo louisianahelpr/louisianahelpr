@@ -13,9 +13,11 @@
  * encourgage to turn on gps. but even if gps does confirm they are there the
  * poster still needs ro cfnrm wither way"
  *
- * So: `poster_confirmed_arrival_at` ALONE establishes the arrival, and it is
- * required in EVERY case — a GPS-verified arrival included. GPS is evidence
- * and encouragement, never a gate. This SUPERSEDES VN-33 (owner, 2026-09-14,
+ * SINCE 2026-10-08 (owner, "GPS skips it") the last sentence of that is
+ * reversed: a GPS-verified arrival (`helper_arrival_verified_at`) establishes
+ * it on its own, and `poster_confirmed_arrival_at` is needed only for an
+ * arrival the location did not verify (no fix, too far, or a job with no map
+ * pin, 20261203220648). The 09-19 rule SUPERSEDED VN-33 (owner, 2026-09-14,
  * "both required … no fallback"), whose enforcement — `mark_helper_arrival`
  * refusing a far or fix-less arrival and writing NOTHING — is what deadlocked
  * the job: with `helper_arrived_at` NULL the poster's "Confirm they've arrived"
@@ -31,8 +33,8 @@
  * The display states below are about what the job row SAYS, not about whether
  * the gate is open:
  *
- *   confirmed — the poster tapped "Confirm they've arrived". THE GATE.
- *   verified  — the server verified the location; the poster has not yet.
+ *   confirmed — the poster tapped "Confirm they've arrived". Opens the gate.
+ *   verified  — the server verified the location. Also opens the gate (10-08).
  *   claimed   — `helper_arrived_at` with neither. Since 20260919155016 this is
  *               a first-class, expected state again: the RPC records a claim on
  *               every call, with or without a location fix.
@@ -43,6 +45,8 @@ import {
   arrivalGateMessage,
   type ArrivalEvidence,
 } from "../../supabase/functions/_shared/arrivalRule";
+import "@/lib/i18n/enTracker";
+import { t } from "@/lib/i18n/language";
 
 export { arrivalEstablished, arrivalGateMessage };
 export type { ArrivalEvidence };
@@ -146,7 +150,7 @@ export function arrivalMapLabel(state: ArrivalState): string | null {
 export type ArrivalBasis =
   /** Within 500 ft of the job. `helper_arrival_verified_at` was stamped. */
   | "gps_verified"
-  /** The job never geocoded, so there was nothing to measure against; the fix was accepted. */
+  /** The job never geocoded, so there was nothing to measure against. A claim: the poster confirms (JOB-253). */
   | "no_job_coordinates"
   /** >500 ft but within a mile — the map pin is the likely culprit. Near-miss columns recorded. */
   | "near_miss"
@@ -229,10 +233,13 @@ export function arrivalVerdictMessage(v: ArrivalVerdict): string {
     case "already_confirmed":
       return "You're checked in — the person who posted this job confirmed you arrived.";
     case "gps_verified":
-    case "no_job_coordinates":
     case "already_verified":
       // GPS SKIPS THE POSTER'S TAP (owner pop-up 2026-10-08).
       return "You're checked in and your location is confirmed at the job. You can start working.";
+    case "no_job_coordinates":
+      // JOB-253: the job has no map pin, so nothing was checked and the poster confirms (20261203220648).
+      // Both halves through t() so a Spanish Helpr reads the whole toast in Spanish (enTracker/esTracker).
+      return `${t("trk.verdict.noPin")} ${t("trk.verdict.thenPoster")}`;
     case "near_miss":
       return v.distanceFt != null
         ? `You're checked in. Your location is about ${formatArrivalDistance(v.distanceFt)} from the job's map pin, which often just means the pin is off. ${thenPoster}`

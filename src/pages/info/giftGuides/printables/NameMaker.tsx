@@ -372,6 +372,7 @@ export default function NameMaker({ product }: { product: OverlayProduct }) {
       <fieldset className="pr-set">
         <legend>{W.design}</legend>
         <p className="pr-hint">{W.designHint}</p>
+        {product.designs.some((d) => d.set) && <p className="pr-hint" data-printable-set-hint="">{W.designSetHint}</p>}
         <div className="pr-designs" data-printable-designs="">
           {pickerDesigns(product).map((d) => {
             // A set's tile is on whichever of its tags is chosen (holiday audit 1121 area 5 #19).
@@ -406,7 +407,7 @@ export default function NameMaker({ product }: { product: OverlayProduct }) {
         {product.designs.length > 1 && (
           <label className="pr-check min-h-11">
             <Checkbox checked={mixDesigns} onCheckedChange={(v) => setMixDesigns(v === true)} data-printable-mix-designs="" />
-            <span>{W.mixDesigns}</span>
+            <span>{W.mixDesigns(product.unit)}</span>
           </label>
         )}
       </fieldset>

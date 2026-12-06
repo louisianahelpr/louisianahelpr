@@ -30,7 +30,7 @@ import { FactRow, whenLine } from "./jobFacts";
 import { jobEyebrow } from "./jobEyebrow";
 import { useJobPage, useMyInstantBooking, useOfferedToMe, useOwesReview } from "./useJobPage";
 import { seriesSummary } from "@/lib/format";
-import { JobTracker, PosterPrice, PosterMoneyNotes, HelprPrice, HelprMoneyNotes, PostedBy, HiredHelpr, RevisionAsk } from "./JobPageParts";
+import { JobTracker, PosterPrice, PosterMoneyNotes, HelprPrice, HelprMoneyNotes, PostedBy, HiredHelpr, RevisionAsk, HiredPetCare } from "./JobPageParts";
 import { OnTheWayNow, showsNow } from "./OnTheWayNow";
 import { JobPageActionRow, type RowAction } from "./JobPageActionRow";
 import { useHelprSos } from "./useHelprSos";
@@ -63,6 +63,7 @@ import { usePosterPageFlows } from "./usePosterPageFlows";
 import { useContinueDayActions } from "./useContinueDayActions";
 import { continueDayHeader, jobOnContinueDay } from "@/lib/continueDay";
 import { usePosterFinish } from "./usePosterFinish";
+import { useHelprPageExits } from "./useHelprPageExits";
 import { MineFaceNote } from "@/components/job-card/MineJobFace";
 import { doneFloorStart, useDoneFloorMinutesLeft } from "@/components/job-card/useDoneFloor";
 import { PageApplySheet, usePageApply } from "./PageApplySheet";
@@ -83,8 +84,6 @@ import { RefundsSwitchProvider } from "@/components/refund/RefundsSwitch";
 import { RefundRequestPanel } from "@/components/refund/RefundRequestPanel";
 import { useRefundRequest } from "@/components/refund/refundParts";
 import { tierFeePercent } from "@/lib/subscriptionTiers";
-
-/** The hired Helpr's way to this job's card on the Jobs tab, one name everywhere (Q2598). */
 
 const DisputeTimelineDialog = lazy(() => import("@/components/DisputeTimelineDialog").then((m) => ({ default: m.DisputeTimelineDialog })));
 const ReviewForm = lazy(() => import("@/components/ReviewPanel").then((m) => ({ default: m.ReviewForm })));
@@ -154,7 +153,8 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   const seriesState = useJobSeriesState(isPoster ? null : q.data?.job);
   const [leaveOpen, setLeaveOpen] = useState(false);
   const sos = useHelprSos(q.data?.job, !isPoster); // audit 12-1 #71: its action joins the hired Helpr's row only
-  const arrival = usePageConfirmArrival(isPoster ? q.data?.job : null);
+  const helprExits = useHelprPageExits({ job: q.data?.job, userId, hired: !isPoster, onCancelled: () => navigate("/jobs") });
+  const arrival = usePageConfirmArrival(isPoster ? q.data?.job : null, helperFirst ?? "");
   // Q2668: the hired Helpr's "Mark it done" on a job sent back for a fix (the Working card's own resolve_revision).
   const fixDone = usePageMarkFixDone(isPoster ? null : id, posterFirst, () => void q.refetch());
   const apply = usePageApply(isPoster ? null : q.data?.job, posterCard.data);
@@ -268,7 +268,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   // Guard: src/test/area03JobsPoster.test.tsx.
   const noShowLead = !job.is_group_job && NO_ARRIVAL_WAITS.has(posterWait ?? "");
   const posterStep = posterWait === "confirm_arrival"
-    ? { label: arrival.confirming ? t("jp.confirming") : t("jp.confirmArrived"), go: () => void arrival.confirm(), disabled: arrival.confirming }
+    ? { label: arrival.confirming ? t("jp.confirming") : t("jp.confirmArrived"), go: arrival.ask, disabled: arrival.confirming }
     : noShowLead
     ? { label: t("jp.reportNoShow"), go: posterFlows.noShow, disabled: !posterFlows.ready, plain: true }
     : jobIsUnfundedDraft(job)
@@ -301,7 +301,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
       : { key: "step", label: hiredFace.label, go: hiredFace.onClick, disabled: !!hiredFace.disabled };
     // No Open in Jobs on a cancelled job (L27 JA-F2), a paid one (F287) or one awaiting approval (polish 11-27 #112).
     const waitingApproval = !!job.helper_completed_at && !job.poster_completed_at;
-    const extras = [faceIs === "step" ? seeCase : null, msg, job.status === "cancelled" || job.payment_status === "released" || waitingApproval ? null : work, sos.action].filter((a): a is RowAction => !!a && a.key !== lead.key);
+    const extras = [faceIs === "step" ? seeCase : null, msg, job.status === "cancelled" || job.payment_status === "released" || waitingApproval ? null : work, ...helprExits.actions, sos.action].filter((a): a is RowAction => !!a && a.key !== lead.key);
     // Continue another day: a set day the Helpr has not confirmed leads; "Not finished? Set a day" sits with the others.
     // A3-44: "Leave series" joins More options only when that makes 2+ items (owner 5:42 PM); else it stays a link.
     const leaveAction: RowAction = { key: "leave-series", label: "Leave series", go: () => setLeaveOpen(true), danger: true };
@@ -403,7 +403,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
     <AppPage
       title={job.title}
       backTo={isPoster ? "/posts" : "/jobs"}
-      titleActions={<>{share}{!isPoster && <ReportJobControl jobId={job.id} posterId={job.customer_id ?? null} posterFirst={posterFirst} />}<span ref={setMenuHost} data-job-menu-host="" className="contents" /></>}
+      titleActions={<>{share}{!isPoster && <ReportJobControl jobId={job.id} posterId={job.customer_id ?? null} posterFirst={posterFirst} hired={isHired} job={job} />}<span ref={setMenuHost} data-job-menu-host="" className="contents" /></>}
     >
       <div data-job-page="" data-layout="v2" className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-x-6 lg:gap-y-5">
         {/* Audit 11-21 (G14): two real columns from 1024 up, head / Details / tracker / main LEFT, the side card RIGHT from
@@ -476,12 +476,12 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
           {repost.inline}
         </section>
         )}
-        {noApplicantsCard && <NoApplicantsYet job={job} />}
+        {noApplicantsCard && <NoApplicantsYet job={job} onBoost={posterFlows.canBoost && !jobIsUnfundedDraft(job) ? posterFlows.boost : null} />}
 
         <div data-job-main="" className="flex min-w-0 flex-col gap-4 empty:hidden lg:col-start-1">
           {(isPoster || isHired) && <RevisionAsk job={job} side={isPoster ? "poster" : "helpr"} posterFirst={posterFirst} />}
-          {/* The Helpr's photos, as soon as they're submitted: the job's two parties only, off the party read. Big, in
-              the main column (mockup 4). */}
+          {isHired && <HiredPetCare job={job} userId={userId} />}
+          {/* The Helpr's photos, as soon as they're submitted: the job's two parties only, off the party read. Big, in the main column (mockup 4). */}
           {party && (isPoster || isHired) && ((job.proof_before_urls ?? []).some(Boolean) || (job.proof_after_urls ?? []).some(Boolean)) && (
             <section aria-label={t("jobPage.photos")} className={`${CARD} p-4 lg:p-5`}>
               <JobProofPhotos beforeUrls={job.proof_before_urls} afterUrls={job.proof_after_urls} />
@@ -554,7 +554,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
               ...(posterActions.notRight ? [{ key: "not-right", label: NOT_RIGHT_LABEL, go: posterActions.notRight, inMenu: true }] : []),
               ...(continueDay.setDay ? [continueDay.setDay] : []),
             ], { noCardSteps: continueDay.doneAhead, menuHost })}
-            {continueDay.sheet}{continueDay.missedSheet}{posterFinish.sheet}
+            {continueDay.sheet}{continueDay.missedSheet}{posterFinish.sheet}{hiredFace && helprExits.dialogs}
             {isPoster && posterActions.panel}
             {hiredRow}
             {/* The one button (Apply, View application, Open in Jobs, Browse jobs) in the same sticky bar (JP2). */}
@@ -584,7 +584,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
         <Suspense fallback={null}>
           {/* The Working card's own review of the poster (ActivityDialogs' helper mount). */}
           <ReviewForm revieweeRole="poster" open onClose={() => { setReviewOpen(false); owed.refetch(); }}
-            jobId={job.id} revieweeId={job.customer_id} revieweeName={posterCard.data?.name ?? "the person who posted this job"} />
+            jobId={job.id} revieweeId={job.customer_id} revieweeName={posterCard.data?.name ?? ""} />
         </Suspense>
       )}
       {caseOpen && (
@@ -593,7 +593,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
             onClose={() => setCaseOpen(false)} onUpdated={() => void q.refetch()} />
         </Suspense>
       )}
-      {posterActions.dialogs}
+      {posterActions.dialogs}{arrival.askDialog}
     </AppPage>
     </MenuShareProvider>
   );

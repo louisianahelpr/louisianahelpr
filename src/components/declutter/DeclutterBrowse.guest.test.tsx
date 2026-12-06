@@ -145,7 +145,7 @@ describe("BUY-16: guests browse Declutter", () => {
     const g = show(<DeclutterHome />);
     expect(await screen.findByText("Nothing for sale on Declutter yet.")).toBeInTheDocument();
     const empty = document.querySelector("[data-nothing-for-sale]") as HTMLElement;
-    expect(within(empty).getByRole("link", { name: "Sell something" })).toHaveAttribute("href", "/declutter/sell");
+    expect(within(empty).getByRole("link", { name: "Sell an item" })).toHaveAttribute("href", "/declutter/sell");
     // No Wanted for a guest, so no "Post what you're looking for" link under the pill.
     expect(screen.getByText("New items show up here as people list them.")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Post what you're looking for" })).toBeNull();
@@ -153,7 +153,7 @@ describe("BUY-16: guests browse Declutter", () => {
     g.unmount();
     show(<DeclutterBrowse userId="me" chrome={(h) => ({ tabs: <div>{h.end}{h.search}</div> })} />);
     expect(await screen.findByText("Nothing for sale on Declutter yet.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Sell something" })).toHaveAttribute("href", "/declutter/sell");
+    expect(screen.getByRole("link", { name: "Sell an item" })).toHaveAttribute("href", "/declutter/sell");
   });
 
   it("#11: a guest's Declutter has a Sell something button to the sell form at desktop and phone width", async () => {
@@ -164,7 +164,7 @@ describe("BUY-16: guests browse Declutter", () => {
       const sell = document.querySelectorAll("[data-guest-sell]");
       expect(sell.length, desktop ? "desktop" : "phone").toBe(1);
       expect(sell[0]).toHaveAttribute("href", "/declutter/sell");
-      expect(sell[0]).toHaveTextContent(desktop ? "Sell something" : /^Sell$/);
+      expect(sell[0]).toHaveTextContent(desktop ? "Sell an item" : /^Sell$/);
       r.unmount();
     }
   });

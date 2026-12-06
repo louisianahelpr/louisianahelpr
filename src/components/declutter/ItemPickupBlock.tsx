@@ -73,18 +73,20 @@ export function ItemPickupBlock({ itemId, sellerId, guest, porchOk, areaLabel, f
   itemId: string; sellerId: string; guest: boolean; porchOk: boolean; areaLabel: string; free: boolean; isSeller: boolean;
   /** DA-6: the member who already bought or claimed it gets no "after you pay" words. */
   showAddressNote: boolean;
-  /** Times and places are read only for a signed-in member while the item is for sale (the server answers nothing else). */
+  /** Times and places are read only while the item is for sale (the server answers nothing else); a guest too (V-213). */
   readTimes: boolean;
 }) {
   useLanguage();
   const ways = useQuery({ queryKey: ["declutter", "item-handovers", itemId], queryFn: () => fetchItemHandovers(itemId) });
   const giver = useGiverFirstName(itemId, sellerId, guest, free && !isSeller && showAddressNote);
-  const places = useQuery({ queryKey: ["declutter", "item-pickup-places", itemId], queryFn: () => fetchItemPickupPlaces(itemId), enabled: readTimes, retryOnMount: false });
+  // V-213: a guest reads the guest reads (anon only; city, days and hours), under their own key so a sign-in reads fresh.
+  const who = guest ? ["guest"] : [];
+  const places = useQuery({ queryKey: ["declutter", "item-pickup-places", itemId, ...who], queryFn: () => fetchItemPickupPlaces(itemId, guest), enabled: readTimes, retryOnMount: false });
   const hasPlaces = !readTimes ? false : places.isPending ? null : Array.isArray(places.data) && places.data.length > 0;
   const plan = itemTimesPlan(ways.data, hasPlaces);
   const usual = useQuery({
-    queryKey: ["declutter", "item-pickup-windows", itemId],
-    queryFn: () => fetchItemPickupWindows(itemId),
+    queryKey: ["declutter", "item-pickup-windows", itemId, ...who],
+    queryFn: () => fetchItemPickupWindows(itemId, guest),
     enabled: readTimes && !!plan.usual,
   });
   const way = noDeliveryWay(ways.data);
@@ -110,6 +112,10 @@ export function ItemPickupBlock({ itemId, sellerId, guest, porchOk, areaLabel, f
     rows.push({ way: "meetup", title: handoverTitle("meetup"), hours: [meetHours, t("pb.pickSpot")].filter(Boolean).join(" · ") });
   }
   for (const w of ["seller_delivery", "delivery"] as const) if (ticked?.includes(w)) rows.push({ way: w, title: handoverTitle(w), hours: "" });
+  // DEC-045 fold (deep audit 12-03): Helpr delivery is always allowed on a paid item (DC-4, 20261030045905) though the
+  // sell flow never saves it as a tick, so a paid item with no ticks lists it instead of "hasn't said how".
+  const noWays = ticked !== null && ticked.length === 0 && free;
+  if (!free && ticked !== null && ticked.length === 0) rows.push({ way: "delivery", title: handoverTitle("delivery"), hours: "" });
   // Said once, last, and only for a way that goes to the seller's place (never under delivery: A3-55).
   const note = showAddressNote && rows.some((r) => r.way === "porch" || r.way === "pickup_home") ? addressNote(free, isSeller, giver) : "";
   const cap = (s: string) => s.replace(/^./, (c) => c.toUpperCase());
@@ -117,7 +123,7 @@ export function ItemPickupBlock({ itemId, sellerId, guest, porchOk, areaLabel, f
   return (
     <section className="space-y-0.5" aria-labelledby="declutter-pickup" data-item-pickup-block="">
       <h2 id="declutter-pickup" className="text-base font-semibold">{heading}</h2>
-      {ticked !== null && ticked.length === 0 ? (
+      {noWays ? (
         <p className="text-sm" data-pickup-ways="">{t("pb.noWays")}</p>
       ) : (
         <ul className="space-y-1.5" data-pickup-ways="">

@@ -192,4 +192,8 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.rc.paidWithGift": "Pagado con tarjeta de regalo",
   "mny.rc.onYourCard": "En su tarjeta",
   "mny.ph.cancelledHelp": "Este pago se canceló. Le ayudamos a que se envíe.",
+  "mny.w.notEnabledStep": "Falta un paso para que los pagos puedan salir.",
+  "mny.w.finishSetup": "Terminar la configuración de pagos",
+  "mny.ps.fixBank": "Arregle su banco en Stripe",
+  "mny.ins.sales": "Lo vendido en Declutter",
 };

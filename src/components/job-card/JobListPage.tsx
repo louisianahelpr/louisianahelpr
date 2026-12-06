@@ -20,7 +20,7 @@ import { PendingBankPayments } from "@/pages/posts/postedJobs/PendingBankPayment
 import { type Tab } from "@/components/job-card/activityConstants";
 
 import { PostedJobsTab, AppliedJobsTab, startTabChunk } from "@/components/job-card/activityTabChunks";
-import { leanFirstCounts, PostedTitleBones, usePostedLeanFirst } from "@/components/job-card/postedLeanFirst"; // Q2705
+import { PostedTitleBones, useActiveCounts, usePostedLeanFirst } from "@/components/job-card/postedLeanFirst"; // Q2705
 
 import { JobReportDialog } from "@/components/job-card/JobReportDialog";
 import { useActivityActions } from "@/components/job-card/useActivityActions";
@@ -28,6 +28,7 @@ import { POSTED_STATUS_FILTERS, APPLIED_STATUS_FILTERS, useActivityFilters, post
 import { workingChipForFilter } from "@/lib/activityBuckets";
 import { ActivityEmptyState } from "@/components/job-card/ActivityEmptyState";
 import { useActivityUrlMirror } from "./useActivityUrlMirror";
+import { useTipReturn } from "./useTipReturn";
 import { JobListQuotesSlot } from "@/components/quotes/JobListQuotesSlot";
 import { toast } from "sonner";
 import { recheckUnverifiedArrival } from "@/components/job-card/recheckUnverifiedArrival";
@@ -51,10 +52,15 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
   // Filter + search seed from URL params (deep links, back/forward); local mirror for typing latency.
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get("q") ?? "");
   // F107: an old Working link's bucket (?filter=scheduled) opens the chip it lives under now.
-  const [statusFilter, setStatusFilter] = useState<string>(() => {
+  const [statusFilter, setStatusFilterRaw] = useState<string>(() => {
     const f = searchParams.get("filter") ?? defaultFilter;
     return tab === "applied" ? workingChipForFilter(f) : f;
   });
+  // FTU-0318: on Working, every filter set later (accept, a ?job= bucket, back/forward) also lands on a real chip.
+  const setStatusFilter = useCallback(
+    (f: string) => setStatusFilterRaw(tab === "applied" ? workingChipForFilter(f) : f),
+    [tab],
+  );
 
   // Deep-link highlight (/jobs?highlight=<applicationId>): read once, pulse the card, then strip it
   // from the URL (replace) so Back doesn't re-trigger the animation.
@@ -158,6 +164,8 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
     // is warmed on idle inside the hook, so switching still comes out of cache.
   } = useActivityData(user, tab, { leanFirst, holdWhole: !postedTabIn });
   const activitySettled = useActivitySettled(); // a ?job= link waits for it (Q1563, deepLinkWait.ts)
+  // JOB-366: back from Stripe's tip page (/posts?tipped=<job>&tip_to=<Helpr>): say it went through, mark the card.
+  useTipReturn({ searchParams, setSearchParams, ready: tab === "posted" && !loading && !partial, viewerId: user?.id, postedJobs, helperNames });
 
   // No "Get notified?" toast on the first applicant any more (Q2003, owner 2026-11-03): the notifications ask is
   // the in-app sheet right after the member's first post or application (useWebPush.ts).
@@ -316,7 +324,7 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
   // old filter labels ("Nothing under scheduled") while the status boxes above
   // it say Upcoming / Booked / Not picked. One name per bucket: the box's.
   const activeStatusFilters = boxLabelledFilters(tab, tab === "posted" ? POSTED_STATUS_FILTERS : APPLIED_STATUS_FILTERS);
-  const activeCounts = tab === "posted" ? leanFirstCounts(postedCounts, partial) : appliedCounts; // Q2705
+  const activeCounts = useActiveCounts(tab, { counts: postedCounts, jobs: postedJobs, pending: pendingApplicantCounts, partial }, appliedCounts); // Q2705, FTU-0247
 
   /* No auto-switch on open. The old My Posts / My Jobs pages opened on the
      first bucket that held anything (owner, 2026-10-08); the Jobs section
@@ -404,12 +412,12 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
           {showEmptyState ? (
             <>
             {/* Q1465: a $300+ recurring visit awaiting payment shows even on an empty bucket (it lived only in PostedJobsTab, which this branch replaces). */}
-            {tab === "posted" && user && <RecurringVisitPayments userId={user.id} className="mx-4 mt-3" />}
+            {tab === "posted" && user && <RecurringVisitPayments userId={user.id} className="mt-3" />}
             {/* A job whose bank payment is on its way is not a post (no bucket, no count); with nothing else posted its poster lands here (owner, 2026-10-17). */}
-            {tab === "posted" && <PendingBankPayments jobs={postedJobs} className="mx-4 mt-3" />}
+            {tab === "posted" && <PendingBankPayments jobs={postedJobs} className="mt-3" />}
             {/* F280a (audit 11-10, offline on Working): a failed tab read already shows the page's one ErrorState below; the
                 quotes block's own inline error stacked a second box above it saying the same thing. */}
-            {!loadError && <JobListQuotesSlot tab={tab} className="mx-4 mt-3" postedEmpty={tab === "posted" && postedCounts.all === 0} />}
+            {!loadError && <JobListQuotesSlot tab={tab} className="mt-3" postedEmpty={tab === "posted" && postedCounts.all === 0} />}
             {/* Empty state — a liquid-glass card that fills the panel and bleeds beneath the
                 dock (flat bottom, no hard edge), matching the Dashboard / Messages pattern. */}
             <ActivityEmptyState
@@ -428,6 +436,7 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
               onClearSearch={() => setSearchQuery("")}
               noQuoteRequests={noQuoteRequests}
               workingDoneCount={appliedCounts.done ?? 0}
+              userId={user?.id} bankPendingJobs={tab === "posted" ? postedJobs : undefined}
             />
             </>
           ) : (

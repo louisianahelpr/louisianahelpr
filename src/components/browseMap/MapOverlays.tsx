@@ -57,15 +57,15 @@ export function MapEmptyState({
             className="font-display font-bold leading-tight text-headline-card"
             style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}
           >
-            {filtersActive ? "No pins match." : "Empty map for now."}
+            {filtersActive ? "No jobs match." : "Nothing posted yet."}
           </p>
           <p
             className="font-sans text-ds-13"
             style={{ color: "hsl(var(--olivewood) / 0.8)" }}
           >
             {filtersActive
-              ? "Nothing on the board fits those filters. Widen them and the pins come back."
-              : "New posts land here the moment they go live across Louisiana."}
+              ? "Nothing on the board fits those filters. Widen them and the jobs come back."
+              : "New jobs show up here as people post them."}
           </p>
         </div>
         {filtersActive && onClearFilters && (
@@ -164,7 +164,8 @@ export function IgnoredFiltersNote({ ignoredFilters }: { ignoredFilters: string[
         the two surfaces disagree for no visible reason. */}
     {ignoredFilters.length > 0 && (
       <div
-        className="absolute top-3 left-3 z-[400] max-w-[60%] px-2.5 py-1.5 rounded-ds-md font-sans text-ds-11 leading-snug"
+        data-testid="browse-map-ignored-note"
+        className="max-w-[60%] px-2.5 py-1.5 rounded-ds-md font-sans text-ds-11 leading-snug"
         style={{
           // Tokened, not a literal white — see the same fix on
           // `MyLocationControl`: `--olivewood` inverts in dark mode, so a
@@ -178,7 +179,7 @@ export function IgnoredFiltersNote({ ignoredFilters }: { ignoredFilters: string[
         }}
       >
         {ignoredFilters.join(" and ")} {ignoredFilters.length === 1 ? "isn't" : "aren't"} applied on
-        the map — switch to the list for {ignoredFilters.length === 1 ? "it" : "those"}.
+        the map. Switch to the list for {ignoredFilters.length === 1 ? "it" : "those"}.
       </div>
     )}
     </>

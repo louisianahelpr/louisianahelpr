@@ -1,8 +1,8 @@
 import { memo, useCallback } from "react";
 import "@/lib/i18n/enJobCard";
 import { MapPin, Calendar, Clock, Timer, Repeat } from "lucide-react";
+import { JobRowChevron } from "./JobRowChevron";
 import { hapticLight } from "@/lib/haptics";
-
 import { JobHelprsChip } from "@/components/job-card/JobHelprsChip";
 import { JobCategoryTab } from "@/components/job/JobCategoryTab";
 import { listingChip, listingDeadline } from "@/lib/listingDeadline";
@@ -218,7 +218,8 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
         bare
           ? "group relative h-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           : row
-          ? JOB_CARD_ROW_FRAME
+          // V-102: a soft tint under the pointer on desktop, so a row reads as something to open.
+          ? `${JOB_CARD_ROW_FRAME} transition-colors lg:hover:bg-muted/50`
           : "group relative h-full rounded-2xl border border-border/60 bg-card cursor-pointer transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-0.5 active:scale-[0.99] shadow-[var(--card-shadow)] hover:shadow-[var(--card-hover-shadow)] hover:border-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       }
       {...interactiveProps}
@@ -573,6 +574,7 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
         </div>
         </div>
         </div>
+        {row && showMedia && <JobRowChevron />}
       </div>
 
       {/* Save lives in the job-detail view (open the card to save), so the

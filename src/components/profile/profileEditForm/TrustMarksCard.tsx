@@ -6,6 +6,7 @@ import { identityView } from "@/lib/identityCheck";
 import type { Profile } from "./types";
 import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
 import { PayoutSetupPausedNotice } from "@/components/payouts/PayoutSetupPausedNotice";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * Board 41, TRUST MARKS: the three things that make neighbors trust a profile,
@@ -30,7 +31,32 @@ export function TrustMarksCard({ profile, phone }: { profile: Profile | null; ph
   // ID check off (switch `identity_check`, owner 2026-10-23): a verified ID still
   // reads Done (true); otherwise the Photo ID row is not shown at all.
   const idOn = useIdentityCheckOnStore();
-  const allRows: { key: string; label: string; done: boolean; state: string; onClick?: () => void }[] = [
+  // FTU-1407 (fix queue 12-3 Q4-09): Licensed and Insured ARE public marks (CredentialBadge, the public profile),
+  // so the card names them too. Verified is the same test CredentialBadge uses (is_* AND status "verified").
+  const licVerified = !!profile?.is_licensed && profile.license_status === "verified";
+  const insVerified = !!profile?.is_insured && profile.insurance_status === "verified";
+  const credsPending = profile?.license_status === "pending" || profile?.insurance_status === "pending";
+  const credsLabel = wordInLang("pef.trustCreds", "Licensed / Insured");
+  const credsRow = licVerified || insVerified
+    ? {
+        key: "creds",
+        label: credsLabel,
+        done: true,
+        state: licVerified && insVerified
+          ? wordInLang("pef.trustCredsBoth", "Verified")
+          : licVerified ? wordInLang("pef.trustCredsLicensed", "Licensed") : wordInLang("pef.trustCredsInsured", "Insured"),
+      }
+    : credsPending
+      ? { key: "creds", label: credsLabel, done: false, state: wordInLang("pef.trustCredsChecking", "Checking") }
+      : {
+          key: "creds",
+          label: credsLabel,
+          done: false,
+          state: wordInLang("pef.trustCredsAdd", "Add"),
+          aria: wordInLang("pef.trustCredsAddAria", "Add a license or insurance"),
+          onClick: () => navigate("/profile?tab=credentials"),
+        };
+  const allRows: { key: string; label: string; done: boolean; state: string; aria?: string; onClick?: () => void }[] = [
     phone.trim()
       ? { key: "phone", label: "Phone", done: true, state: "Added" }
       : { key: "phone", label: "Phone", done: false, state: "Add", onClick: () => document.getElementById("phone")?.focus() },
@@ -44,6 +70,7 @@ export function TrustMarksCard({ profile, phone }: { profile: Profile | null; ph
       : bankPaused
         ? { key: "bank", label: "Payout bank", done: false, state: "Later" }
         : { key: "bank", label: "Payout bank", done: false, state: "Set up", onClick: () => navigate("/profile?tab=earnings") },
+    credsRow,
   ];
   // Never an ask (owner 2026-10-30: asked once, when hired or at the first payout):
   // the row shows a verified ID, or a check under way while the check is on.
@@ -54,12 +81,17 @@ export function TrustMarksCard({ profile, phone }: { profile: Profile | null; ph
       <p className="font-sans uppercase tracking-wider text-ds-11 font-semibold mb-1" style={{ color: "hsl(var(--olivewood) / 0.75)", letterSpacing: "0.14em" }}>
         Trust marks
       </p>
+      {/* FTU-1407 (fix queue 12-3 Q4-09): a new member read Phone and Payout bank as public badges. They aren't.
+          A checked photo ID IS shown publicly ("ID verified", PublicProfilePage), so the line names only these two. */}
+      <p data-trust-private="" className="text-ds-13 font-sans leading-snug mb-1" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+        {wordInLang("pef.trustPrivate", "Only the Louisiana Helpr team sees your phone and payout bank. They're never on your public profile.")}
+      </p>
       <ul className="divide-y" style={{ borderColor: "hsl(var(--border))" }}>
         {rows.map((r) => (
           <li key={r.key} className="flex items-center justify-between gap-3 min-h-11 py-1">
             <span className="text-ds-14 font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>{r.label}</span>
             {r.onClick ? (
-              <Button type="button" variant="ghost" size="sm" onClick={r.onClick} className="px-1 text-ds-13 font-semibold tracking-normal" style={{ color: "hsl(var(--ink-deep))" }}>
+              <Button type="button" variant="ghost" size="sm" onClick={r.onClick} aria-label={r.aria} className="px-1 text-ds-13 font-semibold tracking-normal" style={{ color: "hsl(var(--ink-deep))" }}>
                 {r.state}
               </Button>
             ) : (

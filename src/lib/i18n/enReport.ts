@@ -26,7 +26,7 @@ export const enReport = {
   "rep.pickReason": "Pick a reason first.",
   "rep.addDetail": "Add at least {n} characters of detail.",
   "rep.failed": "We couldn't send your report — please try again.",
-  "rep.signIn": "Sign in to continue.",
+  "rep.signIn": "Log in to continue.",
   "rep.copyFailed": "Couldn't copy — long-press the number to select it.",
   "rep.inQueue": "Your report is in the trust & safety queue. An admin reviews every report and decides what happens to the {noun} — and the other person is never told who reported them.",
   "rep.notice": "We'll send you a notice when we've looked into it. It quotes this case number.",
@@ -111,6 +111,10 @@ export const enReport = {
   "rep.r.unsafe_or_threatening_behavior": "Unsafe or threatening behavior",
   "rep.r.wrong_category_or_misleading": "Wrong category or misleading",
   "rep.r.wrong_or_misleading_details": "Wrong or misleading details",
+  // FTU-0528 (audit 12-03): the job page's flag, for the hired Helpr, reports the listing; pay or work goes to the card.
+  "rep.listingAria": "Report this listing",
+  "rep.hiredNote": "Problem with the work or pay? Use Report a problem on your job card in Jobs, Working.",
+  "rep.hiredGo": "Open my job",
 } as const;
 
 addEnglish(enReport);

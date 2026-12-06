@@ -21,6 +21,8 @@ import { es } from "@/lib/i18n/es";
 import { blankComments } from "../helpers/blankNonCode";
 
 vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
+// Q1-14 JOB-047: loadDraft names a draft's direct-offer Helpr (get_safe_profiles); no network in this unit test.
+vi.mock("@/pages/post-job/offerHelperName", () => ({ fetchOfferHelperName: async () => null }));
 
 const ROOT = resolve(__dirname, "../../..");
 const code = (p: string) => blankComments(readFileSync(resolve(ROOT, p), "utf8"));

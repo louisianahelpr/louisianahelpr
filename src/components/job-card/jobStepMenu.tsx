@@ -13,7 +13,7 @@
  *
  * Guards: src/pages/jobs/jobPage/posterPageFlows.test.tsx (the wiring), JobPage.test.tsx (the row).
  */
-import { createContext, Fragment, isValidElement, type ReactElement, type ReactNode } from "react";
+import { cloneElement, createContext, Fragment, isValidElement, type ReactElement, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { ShieldAlert } from "lucide-react";
 import { composeAccessibleName, JobActionChip, JobStepPrimaryButton } from "./JobActionRow";
@@ -75,6 +75,11 @@ export function MenuTextAction({ chip }: { chip: ReactElement }) {
  *  sheet offers; in the page's side-by-side pair the short word stays, the full words are its name. */
 const SOS_MENU_LABEL = "SOS — call 911 or share where you are";
 
+function isStackedShareChip(props: unknown): boolean {
+  const p = props as { job?: unknown; layout?: unknown } | null;
+  return Boolean(p && typeof p.job === "object" && p.job !== null && p.layout === "stack");
+}
+
 export function MenuAction({ chip, className = "", lead = false, pair = false }: { chip: ReactNode; className?: string; lead?: boolean; pair?: boolean }) {
   // Owner 11-01: a button in the page's side-by-side pair wears its SHORT label on one line (pairLabel.ts); the sheet's
   // list (a button alone on its row) keeps the full words. The accessible name keeps the full words either way.
@@ -112,6 +117,17 @@ export function MenuAction({ chip, className = "", lead = false, pair = false }:
         {pair ? "SOS" : SOS_MENU_LABEL}
       </Button>
     );
+  }
+  // FTU-1727: the card's Share / Copy link chip (icon stacked over small text on its tinted fill) is drawn here as the
+  // sheet's outlined row, icon inline to the left of the words, like Edit, Boost and Cancel beside it.
+  // Told apart by its props (ShareJobButton is the one chip with a job and a stacked layout), so this file does not
+  // pull the share chain into every card's chunk.
+  if (isValidElement(chip) && isStackedShareChip(chip.props)) {
+    return cloneElement(chip as ReactElement<{ layout?: "row" | "stack"; style?: React.CSSProperties; className?: string }>, {
+      layout: "row",
+      style: undefined,
+      className: `h-auto min-h-14 min-w-0 rounded-full py-2 whitespace-normal text-center ${pairCls} leading-tight ${className}`,
+    });
   }
   return <div className={`flex [&>*]:w-full ${className}`}>{chip}</div>;
 }

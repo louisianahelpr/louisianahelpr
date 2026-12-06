@@ -8,7 +8,7 @@
  * @mutate src/lib/declutter/timeLeft.ts |   return t("dp.byTime", { time: sameDay | return "by " + ({ time: sameDay
  * @mutate src/lib/declutter/priceDrop.ts |   if (day === tomorrow) return t("dp.dropTomorrow", { time }); |   if (day === tomorrow) return `tomorrow at ${time}`;
  * @mutate src/lib/declutter/priceHint.ts |     basis: t("dp.hintBasis", { n: h.sales }), |     basis: `Based on ${h.sales}+ Declutter sales.`,
- * @mutate src/components/declutter/DeclutterPriceDrop.tsx |           {t(mine ? "dp.dropRuleMine" : "dp.dropRule", { pct })} |           {`Each evening it can drop ${pct}%.`}
+ * @mutate src/components/declutter/DeclutterPriceDrop.tsx |           {t(mine ? "dp.dropRuleMine" : "dp.dropRuleBuyer", { pct })} |           {`Each evening it can drop ${pct}%.`}
  * @mutate src/components/declutter/handoverCopy.ts | export const handoverTitle = (h: Handover): string => t(`ho.title.${h}`); | export const handoverTitle = (h: Handover): string => HANDOVER_TITLE[h];
  * @mutate src/components/declutter/ItemPickupBlock.tsx |   return cities.some(same) ? ` · ${t("pb.also")} | return cities.some(same) ? ` · also
  * @mutate src/components/declutter/DeliveryPriceList.tsx |     { size: "xl", label: t("dp.sizeXl"), | { size: "xl", label: "Extra large",
@@ -90,8 +90,9 @@ describe("Declutter panels follow the member's language (F260q)", () => {
   it("Spanish: the price-drop banner and the delivery price list render in Spanish", async () => {
     await spanish();
     render(<PriceDropBanner lowestCents={4000} at={new Date(Date.now() + 2 * 86_400_000)} pct={10} />);
-    expect(screen.getByText(/^Próxima rebaja posible: \$40,/)).toBeTruthy();
-    expect(screen.getByText(/Cada tarde puede bajar un 10%/)).toBeTruthy();
+    // DEC-043: a buyer reads the drop fee included ($40 -> $42.70).
+    expect(screen.getByText(/^Próxima rebaja posible: \$42\.70,/)).toBeTruthy();
+    expect(screen.getByText(/Cada tarde puede bajar cerca de un 10%/)).toBeTruthy();
     cleanup();
     render(<DeliveryPriceList quote={null} size="xl" />);
     expect(screen.getByText("Muy grande")).toBeTruthy();

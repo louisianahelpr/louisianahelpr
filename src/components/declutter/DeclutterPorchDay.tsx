@@ -28,17 +28,25 @@ function todayKey(now = new Date()): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }
 
-/** "Today", "Tomorrow", else "Thu, Oct 30". */
+/** FTU-0832: today's date in Louisiana ("2026-10-29"), so "Today" on a porch day matches the card's Central times. */
+function louisianaDayKey(now: Date): string {
+  return now.toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
+}
+
+/** "Today", "Tomorrow", else "Thu, Oct 30". Today and tomorrow are Louisiana's, whatever the device's zone. */
 export function porchDayWords(day: string, now = new Date()): string {
-  if (day === todayKey(now)) return "Today";
-  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const today = louisianaDayKey(now);
+  if (day === today) return "Today";
+  const tomorrow = localDay(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
   if (day === todayKey(tomorrow)) return "Tomorrow";
   return localDay(day).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
 }
 
 /** True when the picked day is today or already past (the item, once out, is to be picked up now). */
 export function porchDayIsNow(day: string, now = new Date()): boolean {
-  return day <= todayKey(now);
+  // FTU-0832: Louisiana's today, as porchDayWords says it, whatever the device's zone.
+  return day <= louisianaDayKey(now);
 }
 
 /**
@@ -49,7 +57,8 @@ export function porchDayIsNow(day: string, now = new Date()): boolean {
  */
 export function porchPhotoDay(booking: { pickup_day?: string | null; slot_start?: string | null }): string | null {
   if (booking.pickup_day) return booking.pickup_day;
-  return booking.slot_start ? todayKey(new Date(booking.slot_start)) : null;
+  // FTU-0832: the Louisiana date of slot_start, as the server takes it, never the device's zone.
+  return booking.slot_start ? louisianaDayKey(new Date(booking.slot_start)) : null;
 }
 
 /**

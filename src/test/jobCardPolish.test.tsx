@@ -124,10 +124,10 @@ describe("job card polish (owner 2026-10-23)", () => {
     // More than 6 days out the date rides along ("Wed, Nov 11"); inside that the weekday alone.
     // @mutate src/components/job-card/confirmationOpensClock.ts |     clock: { id: "confirm-opens", at: new Date(opensMs), text: confirmOpensWords(opensMs, now), plain: true, | clock: { id: "confirm-opens", at: new Date(opensMs), text: "until you can confirm", plain: false,
     // @mutate src/components/job-card/confirmationOpensClock.ts |   const far = opensMs - now.getTime() > WEEKDAY_ONLY_MS; |   const far = false;
-    expect(far[0]).toMatchObject({ plain: true, text: "Confirm opens Wed, Nov 11 at 12:00 AM.", expiredText: "You can confirm now" });
+    expect(far[0]).toMatchObject({ plain: true, text: "Confirm opens at the start of Wed, Nov 11.", expiredText: "You can confirm now" });
     const near = collapsedClocks({ date_needed: "2037-10-24", start_time: "15:00:00", status: "accepted", helper_confirmed_at: T }, true);
-    expect(near[0]).toMatchObject({ id: "confirm-opens", plain: true, text: "Confirm opens Fri at 12:00 AM." });
-    for (const [clocks, words] of [[far, "Confirm opens Wed, Nov 11 at 12:00 AM."], [near, "Confirm opens Fri at 12:00 AM."]] as const) {
+    expect(near[0]).toMatchObject({ id: "confirm-opens", plain: true, text: "Confirm opens at the start of Fri." });
+    for (const [clocks, words] of [[far, "Confirm opens at the start of Wed, Nov 11."], [near, "Confirm opens at the start of Fri."]] as const) {
       for (const variant of ["bare", "box"] as const) {
         const r = render(<CountdownRows clocks={clocks} variant={variant} />);
         expect(r.container.textContent).toBe(words);

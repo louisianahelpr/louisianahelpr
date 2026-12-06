@@ -16,6 +16,9 @@ import { STAR_ON_CLS } from "@/lib/starColor";
 import { FORMER_MEMBER_LABEL } from "@/lib/deletedPerson";
 import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { getLang } from "@/lib/i18n/language";
+import { endSentence } from "@/lib/utils";
 
 /**
  * F278 (audit 11-10): the poster's done job used to show a disabled "Reviewed"
@@ -35,12 +38,26 @@ type YourReview = {
   feedback_visible_at: string | null;
 };
 
+/**
+ * FTU-0437: say WHEN the review shows, not only that it doesn't yet. The other person sees it once they review back,
+ * or on the reveal day (feedback_visible_at). No date known: the plain line.
+ */
+export function notShownLine(name: string, visibleAt: string | null): string {
+  const at = visibleAt ? new Date(visibleAt) : null;
+  if (!at || Number.isNaN(at.getTime())) return endSentence(wordInLang("jp.review.notShownYet", `Not shown to ${name} yet.`, { name }));
+  // The day in the member's language ("Thu, Dec 10" / "jue, 10 dic"), on Louisiana's clock.
+  const day = at.toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/Chicago" });
+  const who = name.charAt(0).toUpperCase() + name.slice(1);
+  return wordInLang("jp.review.notShownUntil", `${who} sees it once they review you, or on ${day}.`, { name: who, day });
+}
+
 export function YourReviewDialog({
   open,
   onOpenChange,
   jobId,
   userId,
   names,
+  fallbackName = wordInLang("jp.review.helprFallback", "your Helpr"),
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -48,6 +65,8 @@ export function YourReviewDialog({
   userId: string;
   /** Reviewee names by user id (helperNames); a missing name reads "your Helpr". */
   names: Record<string, string>;
+  /** FTU-0437: the side-aware word for a reviewee with no name ("the person who posted" on the Helpr's card). */
+  fallbackName?: string;
 }) {
   const { data, isLoading, isError, refetch } = useQuery<YourReview[]>({
     queryKey: queryKeys.yourReviews.forJob(userId, jobId),
@@ -92,7 +111,7 @@ export function YourReviewDialog({
           ) : (
             <ul className="space-y-4">
               {data.map((r) => {
-                const name = names[r.reviewee_id] || (r.reviewee_id ? "your Helpr" : FORMER_MEMBER_LABEL);
+                const name = names[r.reviewee_id] || (r.reviewee_id ? fallbackName : FORMER_MEMBER_LABEL);
                 const text = reviewText(r.feedback, r.tags);
                 const shown = r.feedback_visible_at !== null && Date.parse(r.feedback_visible_at) <= now;
                 return (
@@ -105,7 +124,7 @@ export function YourReviewDialog({
                     </p>
                     <p className="text-ds-14 text-foreground [overflow-wrap:anywhere]">{text ?? "You left stars only, no words."}</p>
                     {shown ? null : (
-                      <p className="text-ds-13 text-muted-foreground">Not shown to {name} yet.</p>
+                      <p className="text-ds-13 text-muted-foreground">{notShownLine(name, r.feedback_visible_at)}</p>
                     )}
                   </li>
                 );

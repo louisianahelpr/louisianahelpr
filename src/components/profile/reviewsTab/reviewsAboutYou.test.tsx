@@ -1,6 +1,6 @@
 /**
  * A3-75 (audit 11-01): You > Reviews about you. A Declutter review row has Report, which opens the shared ReportDialog
- * for that review ('declutter_review'); a job review row is unchanged here (Jobs reviews are reported from pages/user/ReviewsSection).
+ * for that review ('declutter_review'). JOB-375 (12-03): a job review row has Report too ('review', the same as pages/user/ReviewsSection).
  * Server rules: src/test/pglite/declutterReviewReport.pglite.mjs.
  *
  * @mutate src/components/profile/reviewsTab/reviewsAboutYou.tsx |         declutterReviewId: r.id, |         declutterReviewId: undefined,
@@ -18,7 +18,7 @@ vi.mock("@/components/ReportDialog", () => ({
 import { AboutYouRowCard, aboutYouRows } from "./reviewsAboutYou";
 
 const declutter = [{ id: "dr1", reviewer_side: "buyer", stars: 1, comment: "Rude seller", created_at: "2026-10-30T15:00:00Z", tags: [] }];
-const jobs = [{ rating: 5, feedback: "Great", created_at: "2026-10-29T15:00:00Z", reviewerName: "Kyle M.", side: "helpr", jobTitle: "Mow" }] as never;
+const jobs = [{ id: "jr1", responseText: null, rating: 5, feedback: "Great", created_at: "2026-10-29T15:00:00Z", reviewerName: "Kyle M.", side: "helpr", jobTitle: "Mow" }] as never;
 
 describe("Reviews about you: Report on a Declutter review (A3-75)", () => {
   it("a Declutter row has Report, which opens the report form for that review", async () => {
@@ -30,10 +30,14 @@ describe("Reviews about you: Report on a Declutter review (A3-75)", () => {
     expect(dialog).toHaveAttribute("data-id", "dr1");
   });
 
-  it("a job review row has no Report here", () => {
+  // JOB-375 (audit 12-03) reverses this file's old "job rows have no Report": a job row reports as 'review'.
+  it("a job review row has Report too, as a job review", async () => {
     const rows = aboutYouRows(jobs, []);
     expect(rows).toHaveLength(1);
     render(<AboutYouRowCard row={rows[0]} />);
-    expect(screen.queryByRole("button", { name: "Report" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Report" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toHaveAttribute("data-type", "review");
+    expect(dialog).toHaveAttribute("data-id", "jr1");
   });
 });

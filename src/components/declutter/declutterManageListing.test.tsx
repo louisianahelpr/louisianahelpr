@@ -15,7 +15,7 @@
  * @mutate src/lib/i18n/enListingParts.ts |   "lp.m.pauseBody": "Hide it without losing it. Open offers close.", |   "lp.m.pauseBody": "Hide it without losing it.",
  * OWN-FREE "make it free after __ days" (AutoFreeRow, replacing Q2430's "Free on day 12"; backend proof
  * src/test/pglite/declutterAutoFreeDays.pglite.mjs).
- * @mutate src/components/declutter/AutoFreeRow.tsx | onChange={(d) => { if (!pick.isPending && d !== days) pick.mutate(d); }} | onChange={(d) => { if (!pick.isPending && d !== days) pick.mutate(days); }}
+ * @mutate src/components/declutter/AutoFreeRow.tsx | setConfirmDays(d); return; }\n          pick.mutate(d); | setConfirmDays(d); return; }\n          pick.mutate(days);
  * @mutate src/components/declutter/AutoFreeRow.tsx |   if (state.data === "not_deployed") return null; |   if (false) return null;
  * "Keep it up until it sells" (owner 2026-10-29; KeepUpRow; backend proof src/test/pglite/declutterKeepUp.pglite.mjs).
  * @mutate src/components/declutter/KeepUpRow.tsx | onCheckedChange={(v) => flip.mutate(v)} | onCheckedChange={(v) => flip.mutate(!v)}
@@ -249,7 +249,16 @@ describe("Manage a listing (board 158)", () => {
     expect(row.firstElementChild!.tagName).toBe("LABEL");
     expect(row.lastElementChild).toBe(pick.parentElement); // the shared NativeSelect's box (Q2709)
     expect(row.parentElement!.querySelectorAll('[role="radio"]')).toHaveLength(0);
-    expect(row.nextElementSibling?.textContent).toBeTruthy(); // the explainer stays under it
+    // V-250 (12-3): under "Never make it free" no line repeats it; a day count gets its explainer under the row.
+    expect(row.nextElementSibling).toBeNull();
+  });
+
+  it("make it free after 14 days: the explainer sits under the row (V-250)", async () => {
+    autoFree = 14;
+    sheet();
+    const pick = await screen.findByRole("combobox", { name: "If it doesn't sell, make it free after" });
+    await waitFor(() => expect((pick as HTMLSelectElement).value).toBe("14"));
+    expect(pick.closest("[data-auto-free-row]")!.nextElementSibling?.textContent).toMatch(/day 14/);
   });
 
   it("make it free after __ days: Never by default, each choice sends the seller's choice; hidden before the migration is on prod (OWN-FREE)", async () => {
@@ -261,6 +270,9 @@ describe("Manage a listing (board 158)", () => {
     expect((pick as HTMLSelectElement).value).toBe("never");
     expect(screen.queryByText("Free on day 12")).toBeNull();
     fireEvent.change(pick, { target: { value: "21" } });
+    // FTU-1192: this listing has been up longer than 21 days, so it becomes free tonight: the seller confirms first.
+    expect(calls).not.toContainEqual(["auto_free", "i1", 21]);
+    fireEvent.click(await screen.findByRole("button", { name: "Make it free tonight" }));
     await waitFor(() => expect(calls).toContainEqual(["auto_free", "i1", 21]));
     a.unmount();
     autoFree = 7;

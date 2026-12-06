@@ -59,3 +59,6 @@ export const JOB_ROW_MEDIA_PAD = "py-2.5";
 export const JOB_ROW_MEDIA = "relative shrink-0 self-start w-10 h-10 overflow-hidden rounded-xl";
 export const JOB_ROW_BADGE_LINE = "flex pl-3 pt-2.5 -mb-1.5 empty:hidden";
 export const JOB_ROW_BODY = "w-full pl-3 pt-2.5 pb-2.5";
+/** V-102: the small muted chevron at a row's right edge, so a row at rest reads as something to open (touch too).
+ *  The pre-boot Browse shell (src/lib/browseShellCards.mjs SHELL_CARD_CLASSES.chevron) wears the same classes. */
+export const JOB_ROW_CHEVRON = "flex items-center shrink-0 pl-1 pr-1.5 text-muted-foreground/70";

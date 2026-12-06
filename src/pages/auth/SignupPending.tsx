@@ -14,6 +14,7 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { NOINDEX_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { getSignupConfirmRedirect, isPhoneBrowser } from "@/lib/authRedirects";
 import { peekJobIntent, peekSignupRedirectItem, postAuthDestination } from "@/lib/jobIntent";
+import { peekSignupResume } from "@/lib/signupResume";
 import { report } from "@/lib/errorLogger";
 import { PENDING_SIGNUP_EMAIL_SESSION_KEY, clearPendingSignup, forgetPendingAddress } from "@/lib/pendingSignup";
 import "@/lib/i18n/enVerify";
@@ -24,7 +25,7 @@ import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { Button } from "@/components/ui/button";
 import { ConfirmLinkPanel } from "./signupPending/ConfirmLinkPanel";
-import { confirmLinkFromApp, confirmLinkItem, confirmLinkJob, readConfirmLink } from "../../../supabase/functions/_shared/confirmLink";
+import { CONFIRM_LINK_RESUME_PATHS, confirmLinkFromApp, confirmLinkItem, confirmLinkJob, confirmLinkResume, readConfirmLink } from "../../../supabase/functions/_shared/confirmLink";
 
 // How long to disable the resend button after each send. Supabase's own
 // rate limit is at least this strict on the server; this just sets user
@@ -60,6 +61,14 @@ const SignupPending = () => {
   const [backToApp, setBackToApp] = useState(false);
   // Only on a phone's browser: on a computer the helpr:// link does nothing, so that sign-up goes on to /home as before.
   const sendBackToApp = () => confirmLinkFromApp(location.search) && isPhoneBrowser();
+  // FTU-0141: a confirm link that names a guest's kept post or listing (?resume=post|sell) opens its screen, which
+  // says where the post is when this browser doesn't have it. Otherwise Home, as before.
+  const confirmedFallback = () => {
+    const resume = confirmLinkResume(location.search);
+    return resume ? CONFIRM_LINK_RESUME_PATHS[resume] : "/home";
+  };
+  // FTU-0141: this browser holds a guest's kept post or listing: step 2 says to come back here.
+  const keptHere = peekSignupResume();
   // Q1586(c): Start a post opens /post-job (a pending member with a saved birthday under 18 gets the line instead).
   const { underAge: ageUnder, explain: explainAge, gatedProps: ageGatedProps } = useAgeGate();
   // The address arrives in router state (Signup does navigate(..., { state }))
@@ -139,7 +148,7 @@ const SignupPending = () => {
         // 11-07: GoTrue's own link (switch off) lands here with the sign-up's redirect_to query, so the job or the
         // Declutter item it carried is read here too.
         if (sendBackToApp()) { setBackToApp(true); return; }
-        navigate(postAuthDestination("/home", confirmLinkJob(location.search), confirmLinkItem(location.search)), { replace: true });
+        navigate(postAuthDestination(confirmedFallback(), confirmLinkJob(location.search), confirmLinkItem(location.search)), { replace: true });
         return;
       }
       // Signed in but unconfirmed: `email_confirmed_at` is baked into the
@@ -194,7 +203,7 @@ const SignupPending = () => {
       email: prefillEmail.trim(),
       options: {
         emailRedirectTo: getSignupConfirmRedirect(peekJobIntent() ?? confirmLinkJob(location.search),
-          peekSignupRedirectItem() ?? confirmLinkItem(location.search)),
+          peekSignupRedirectItem() ?? confirmLinkItem(location.search), peekSignupResume() ?? confirmLinkResume(location.search)),
         captchaToken,
       },
     }));
@@ -303,7 +312,7 @@ const SignupPending = () => {
             token={confirmLink.kind === "token" ? { tokenHash: confirmLink.tokenHash, type: confirmLink.type } : null}
             email={prefillEmail}
             setEmail={setPrefillEmail}
-            onConfirmed={() => { clearPendingSignup(); navigate(postAuthDestination("/home", confirmLinkJob(location.search), confirmLinkItem(location.search)), { replace: true }); }}
+            onConfirmed={() => { clearPendingSignup(); navigate(postAuthDestination(confirmedFallback(), confirmLinkJob(location.search), confirmLinkItem(location.search)), { replace: true }); }}
             // FTU-1572: an app sign-up confirmed in a browser says go back to the app instead (this later prop wins).
             {...backToAppProps}
             onResend={handleResend}
@@ -356,8 +365,17 @@ const SignupPending = () => {
             <div>
               <p className="text-ds-13 font-sans font-semibold" style={{ color: "hsl(var(--ink-deep))" }} data-pending-step="2">{wl("fd.pend.step2", "Tap the link. We’ll sign you in here.")}</p>
               <p className="text-ds-13 font-sans mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                {wl("fd.pend.step2Other", "Opened it on another device? Log in below.")}
+                {/* V-074 (audit 12-3): the way in sits right here, not in a small link at the bottom. */}
+                {wl("fd.pend.step2OtherLead", "Opened it on another device?")}{" "}
+                <Link to="/login" state={prefillEmail ? { email: prefillEmail.trim() } : undefined} className="tap-44 font-semibold underline" style={{ color: "hsl(var(--bark))" }} data-pending-step2-login="">
+                  {wl("fd.pend.step2OtherLink", "Log in here")}
+                </Link>
               </p>
+              {keptHere && (
+                <p className="text-ds-13 font-sans mt-1 font-semibold" style={{ color: "hsl(var(--ink-deep))" }} data-testid="pending-kept-here">
+                  {tv(keptHere === "sell" ? "verify.keptListingHere" : "verify.keptPostHere")}
+                </p>
+              )}
             </div>
           </div>
 
@@ -405,9 +423,12 @@ const SignupPending = () => {
             posting live, messaging and paying say "Check your email to finish" (PendingSignupCard on /signup). */}
         <nav aria-label={tv("verify.whileWait")} className="border-t pt-4 space-y-2" style={{ borderColor: "hsl(var(--olivewood) / 0.12)" }} data-testid="pending-while-you-wait">
           <p className="text-ds-13 font-sans font-semibold text-center" style={{ color: "hsl(var(--ink-deep))" }}>{tv("verify.whileWait")}</p>
-          <Button asChild variant="outline" className="w-full"><Link to="/browse">{tv("verify.browseJobs")}</Link></Button>
-          <Button asChild variant="outline" className="w-full"><Link to="/post-job" onClick={(e) => { if (ageUnder) { e.preventDefault(); explainAge("post"); } }} {...ageGatedProps("post")}>{tv("verify.startPost")}</Link></Button>
-          <Button asChild variant="outline" className="w-full"><Link to="/declutter">{tv("verify.browseDeclutter")}</Link></Button>
+          {/* V-073 (audit 12-3): small buttons in one row, so they don't outweigh the real step (open your email). */}
+          <div className="flex flex-wrap justify-center gap-2" data-pending-while-row="">
+            <Button asChild variant="outline" size="sm"><Link to="/browse">{tv("verify.browseJobs")}</Link></Button>
+            <Button asChild variant="outline" size="sm"><Link to="/post-job" onClick={(e) => { if (ageUnder) { e.preventDefault(); explainAge("post"); } }} {...ageGatedProps("post")}>{tv("verify.startPost")}</Link></Button>
+            <Button asChild variant="outline" size="sm"><Link to="/declutter">{tv("verify.browseDeclutter")}</Link></Button>
+          </div>
         </nav>
 
         {/* The escape hatches (resend, start over, log in), stacked and

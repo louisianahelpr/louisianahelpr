@@ -10,8 +10,8 @@
  * steps are left (so ticking the first step does not make the guide vanish with the rest of the welcome).
  * Guard: src/test/newMemberHome1114.test.tsx.
  */
-import { useEffect, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
@@ -49,11 +49,11 @@ function writeState(userId: string, s: GuideState) {
   }
 }
 
-type GuideStepKey = "apply" | "skills" | "post" | "list" | "save" | "photo" | "alerts";
-interface GuideFacts { applied: boolean; posted: boolean; listed: boolean; saved: boolean; photo: boolean; alertsOn: boolean; skills: boolean }
+type GuideStepKey = "apply" | "skills" | "post" | "list" | "save" | "photo" | "town" | "alerts";
+interface GuideFacts { applied: boolean; posted: boolean; listed: boolean; saved: boolean; photo: boolean; town: boolean; alertsOn: boolean; skills: boolean }
 
 /** The steps for these picks, in order: the picked ones first (in the picker's order), then photo and alerts. */
-export function guideSteps(picks: StartPick[], declutterOpen: boolean): GuideStepKey[] {
+export function guideSteps(picks: StartPick[], declutterOpen: boolean, alertsOff: boolean | null = null, noTown = false): GuideStepKey[] {
   const by: Record<StartPick, GuideStepKey> = { earn: "apply", hire: "post", sell: "list", deal: "save" };
   const chosen = (picks.length ? picks : (["earn", "sell", "hire"] as StartPick[]))
     .filter((p) => declutterOpen || (p !== "sell" && p !== "deal"))
@@ -65,8 +65,13 @@ export function guideSteps(picks: StartPick[], declutterOpen: boolean): GuideSte
   const apply = out.indexOf("apply");
   if (apply >= 0) out.splice(apply + 1, 0, "skills");
   out.push("photo");
+  // FTU-1692 (review 12-03): sign-up never asks for a town, so with no town or ZIP on the profile the job lists can't
+  // be "near you". Only for a member missing one, the same rule as alerts: never a step that is already done.
+  if (noTown) out.push("town");
   // Job alerts help whoever came to find work (or picked nothing): they tell them about new jobs near them.
-  if (picks.length === 0 || picks.includes("earn")) out.push("alerts");
+  // FTU-0073 (audit 12-03): alerts are on by default (20260911201653), so the step is only for a member who turned
+  // them off. Listing it for everyone opened the card on a struck-through chore the member never did ("1 of 5").
+  if (alertsOff === true && (picks.length === 0 || picks.includes("earn"))) out.push("alerts");
   return out;
 }
 
@@ -77,6 +82,7 @@ const DONE: Record<GuideStepKey, (f: GuideFacts) => boolean> = {
   list: (f) => f.listed,
   save: (f) => f.saved,
   photo: (f) => f.photo,
+  town: (f) => f.town,
   alerts: (f) => f.alertsOn,
 };
 
@@ -100,7 +106,16 @@ function useGuideFacts(userId: string | undefined, enabled: boolean) {
   });
 }
 
-export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, hasSkills = false, alertsOff }: {
+/** FTU-0078: Home's first-job read (FirstJobHome useFirstJobState) answered with an error. Reads the cache only. */
+function useFirstJobReadFailed(userId: string | undefined): boolean {
+  const qc = useQueryClient();
+  return useSyncExternalStore(
+    (cb) => qc.getQueryCache().subscribe(cb),
+    () => qc.getQueryState(["home", "first-job-state", userId])?.status === "error",
+  );
+}
+
+export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, hasSkills = false, alertsOff, noTown = false }: {
   userId: string | undefined;
   /** FTU-0074: the profile lists what they can do (profiles.skills is not empty). */
   hasSkills?: boolean;
@@ -110,6 +125,8 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, hasSki
   hasPhoto: boolean;
   /** Job alerts are off on both channels (useFirstJobState); null while that read is out. */
   alertsOff: boolean | null;
+  /** FTU-1692: the profile is read and has no town and no ZIP. */
+  noTown?: boolean;
 }) {
   const navigate = useNavigate();
   const gate = useAgeGate();
@@ -128,14 +145,22 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, hasSki
   const recent = !!state && Date.now() - state.startedAt < GUIDE_DAYS * 86_400_000;
   const shown = !!userId && !state?.dismissed && (fresh || recent);
   const facts = useGuideFacts(userId, shown);
-  const keys = useMemo(() => guideSteps(picks, declutterOpen), [picks, declutterOpen]);
+  // FTU-0078 (audit 12-03): Home's first-job read (alertsOff) failing left it null for good, and the placeholder below
+  // with it. Its query's own state says when it has failed; then alerts count as on (their default). Read from the
+  // cache, never observed: a disabled observer would put a forever-pending query there, and Home's top waits on that
+  // key (homeTopSettled useQuerySettled) for its 4 s cap.
+  const firstJobFailed = useFirstJobReadFailed(userId);
+  const alertsKnown = alertsOff !== null || firstJobFailed;
+  const keys = useMemo(() => guideSteps(picks, declutterOpen, alertsOff, noTown), [picks, declutterOpen, alertsOff, noTown]);
 
   if (!shown) return null;
-  if (!facts.data || alertsOff === null) {
+  if (facts.isPending || !alertsKnown) {
     // Hold the checklist's own height while its reads are out, so the strips below never move when it lands.
     return <div data-get-started-loading="" aria-hidden className="px-1" style={{ minHeight: 40 + 44 * keys.length }} />;
   }
-  const f: GuideFacts = { ...facts.data, photo: hasPhoto, alertsOn: !alertsOff, skills: hasSkills };
+  // A failed count read draws the checklist anyway, that step not done yet (FTU-0078): never a blank box with no words.
+  const read = facts.data ?? { applied: false, posted: false, listed: false, saved: false };
+  const f: GuideFacts = { ...read, photo: hasPhoto, town: !noTown, alertsOn: alertsOff !== true, skills: hasSkills };
   const go: Record<GuideStepKey, () => void> = {
     apply: () => navigate("/jobs"),
     skills: () => navigate(SKILLS_FOCUS_PATH),
@@ -143,6 +168,7 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, hasSki
     list: () => navigate(SELL_START_PATH),
     save: () => navigate("/declutter"),
     photo: () => navigate("/profile?tab=profile"),
+    town: () => navigate("/profile?tab=profile"),
     alerts: () => navigate("/profile?tab=notifications"),
   };
   const steps = keys.map((k) => ({ key: k, label: t(`home.gs.${k}`), done: DONE[k](f), go: go[k] }));

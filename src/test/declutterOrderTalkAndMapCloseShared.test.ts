@@ -11,8 +11,8 @@
  *
  * @mutate src/components/messages/DeclutterOrderTalkInbox.tsx | <ListRow className={`${CONVERSATION_ROW_FRAME} justify-start`} | <button type="button" className={`${CONVERSATION_ROW_FRAME} rounded-xl ctl-tint`}
  * @mutate src/components/messages/DeclutterOrderTalkInbox.tsx | <ListRow className={`${CONVERSATION_ROW_FRAME} justify-start`} | <ListRow className={`${CONVERSATION_ROW_FRAME}`}
- * @mutate src/components/declutter/DeclutterMap.tsx | <IconActionButton bare ariaLabel="Close preview" | <IconActionButton ariaLabel="Close preview"
- * @mutate src/components/declutter/DeclutterMap.tsx | <IconActionButton bare ariaLabel="Close preview" onClick={() => setSelectedId(null)} icon={<X className="h-4 w-4" aria-hidden />} /> | <button type="button" aria-label="Close preview" onClick={() => setSelectedId(null)}><X className="h-4 w-4" aria-hidden /></button>
+ * @mutate src/components/declutter/DeclutterMap.tsx | <IconActionButton bare ariaLabel={t("decl.map.closePreview")} | <IconActionButton ariaLabel={t("decl.map.closePreview")}
+ * @mutate src/components/declutter/DeclutterMap.tsx | <IconActionButton bare ariaLabel={t("decl.map.closePreview")} onClick={() => setSelectedId(null)} icon={<X className="h-4 w-4" aria-hidden />} /> | <button type="button" aria-label={t("decl.map.closePreview")} onClick={() => setSelectedId(null)}><X className="h-4 w-4" aria-hidden /></button>
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -34,7 +34,7 @@ describe("Declutter's order-chat row and map close X are shared controls (Q2709)
 
   it("the map preview's Close X is the bare IconActionButton, placed by its span", () => {
     const src = read("src/components/declutter/DeclutterMap.tsx");
-    const close = src.match(/<IconActionButton\b[^\n]*ariaLabel="Close preview"[^\n]*\/>/);
+    const close = src.match(/<IconActionButton\b[^\n]*ariaLabel=\{t\("decl\.map\.closePreview"\)\}[^\n]*\/>/); // FTU-0732: the label reads the dictionary
     expect(close, "Close preview is not the shared IconActionButton").not.toBeNull();
     expect(close![0]).toMatch(/\bbare\b/);
     expect(src).toMatch(/<span className="absolute right-1\.5 top-1\/2 -translate-y-1\/2"/);

@@ -46,7 +46,7 @@ export const enSellForm = {
   "sf.price": "Price",
   "sf.lower": "Lower the price by $1",
   "sf.raise": "Raise the price by $1",
-  "sf.freeNote": "Free items are claimed, not bought: no offers and no price drops. The person who claims it picks it up from your porch, and nothing is charged.",
+  "sf.freeNote": "People nearby ask for it and pick a pickup time from your times. You pick who gets it, and they pick it up from your porch. No offers, no price drops, nothing charged.",
   "sf.offersTitle": "Accept offers",
   "sf.offersOn": "Buyers can offer a lower price, and you say yes or no.",
   "sf.offersOff": "Buyers pay your price with Buy now; no offers.",
@@ -96,7 +96,7 @@ export const enSellForm = {
   "sf.ds.readyQ": "Ready to list?",
   "sf.ds.readySub": "This is your listing.",
   "sf.ds.howGet": "How buyers get it",
-  "sf.ds.freeBody": "Free: claimed, never bought. No offers or price drops.",
+  "sf.ds.freeBody": "Free: people ask, you pick who gets it. No offers or price drops.",
   "sf.ds.drops": "Price drops",
   "sf.ds.dropsOn": "{pct}% each evening at {time}, to a whole dollar, never below {floor}",
   "sf.ds.dropsOff": "Off: it stays at your price",
@@ -196,6 +196,15 @@ export const enSellForm = {
   "sf.buyersSeeFree": "Free",
   // FTU-1248: the address problem on a free listing (sellForm formProblemWords).
   "sf.fp.addressFree": "Add the pickup address. Only the person you give it to sees it.",
+  // Fix queue 1203 Q4-33.
+  "sf.startOverBody": "Your photos and words for this listing are removed from this device.",
+  "sf.keepMyListing": "Keep my listing",
+  "sf.gu.keepNote": "We'll keep your photos and details. Sign up takes about a minute, then you can post.",
+  "sf.fillIn": "Add photos and we'll fill this in.",
+  "sf.fillMyself": "Fill it in myself",
+  "sf.fs.defaultsPorch": "Pickup is from your porch. Change your selling settings any time in Declutter settings.",
+  // FTU-0141 / FTU-1678 (fix queue 12-03 Q1-14 review): the confirm link opened Sell in a browser with no kept listing.
+  "sf.gu.notHere": "We couldn't find your saved listing in this browser. It's saved where you started it (for example inside Facebook). Open it there, or start again here.",
 } as const;
 
 addEnglish(enSellForm);

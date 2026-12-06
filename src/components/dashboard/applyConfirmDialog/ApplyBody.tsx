@@ -98,6 +98,7 @@ export function ApplyBody({
   handleApplyConfirm,
   hideEarnings = false,
   earningsHeadline = true,
+  showJobTitle = false,
 }: Props) {
   const { online } = useOnlineStatus();
   // `helper_unknown` is excluded deliberately — see helperApplyBlockNotice.
@@ -186,33 +187,26 @@ export function ApplyBody({
   // which is the app telling someone how to win a job inside the box where they
   // are trying to write. The label already says "Add a note (optional)".
 
-  // Restore a saved draft for THIS job when the step (re)opens with an empty
-  // field — per-job scoping so switching jobs doesn't bleed text between
-  // unrelated pitches. One-time migration of the legacy single draft key so a
-  // pre-update in-flight pitch isn't lost on the upgrade.
+  // Restore a saved draft for THIS job when the step (re)opens — per-job
+  // scoping so switching jobs doesn't bleed text between unrelated pitches.
+  // When no draft was found, pre-fill from the saved pitch template so the
+  // helpr doesn't start from a blank field every time.
+  // JOB-130 (12-03): each job loads its OWN text, always. The field is one
+  // state for the whole feed, and both restores used to stop when it already
+  // held something, so a note typed to one poster opened in the next job's
+  // form (and autosaved under that job). The draft is autosaved per job, so
+  // replacing the field loses nothing.
   useEffect(() => {
     if (!open) return;
     // Pre-account keys: owner unknowable, so dropped, never adopted.
     for (const k of OLD_SHARED_PITCH_KEYS) safeStorage.removeItem(k);
-    if (applyMessage) return;
     if (!draftKey) return;
     const saved = safeStorage.getItem(draftKey);
-    if (saved) setApplyMessage(saved);
-    // Intentionally keyed on `open` + draftKey only — restore once per open.
+    const template = templateKey ? safeStorage.getItem(templateKey) : null;
+    setApplyMessage(saved || template || "");
+    // Keyed on `open` + the job's keys only: once per open, and again when the job changes.
 
-  }, [open, draftKey]);
-
-  // When no draft was found, pre-fill from the saved pitch template so the
-  // helpr doesn't start from a blank field every time.
-  useEffect(() => {
-    if (!open || !templateKey) return;
-    const template = safeStorage.getItem(templateKey);
-    if (template && !applyMessage) {
-      setApplyMessage(template);
-    }
-    // Fire once per open; applyMessage intentionally omitted so we don't loop.
-
-  }, [open, templateKey]);
+  }, [open, draftKey, templateKey]);
 
   // Auto-save the in-progress pitch, so stepping back or dismissing the sheet
   // never loses what the helpr typed.
@@ -304,7 +298,13 @@ export function ApplyBody({
       <ViolationDialog violations={pendingViolations} where="application" onOpenChange={(o) => { if (!o) setPendingViolations(null); }} />
       {!confirmApplyJob && (
         <p className="font-sans text-ds-13 leading-relaxed" style={{ color: "hsl(var(--olivewood) / 0.85)" }}>
-          Are you sure you want to proceed?
+          {wordInLang("jh.ap.noDetails", "We couldn't load this job's details. You can still apply.")}
+        </p>
+      )}
+      {/* FTU-0377: after a swipe the feed is behind this sheet, so it says which job, as text and not a card. */}
+      {showJobTitle && confirmApplyJob && (
+        <p data-apply-job-title="" className="font-sans text-ds-13 leading-snug truncate" style={{ color: "hsl(var(--olivewood) / 0.85)" }}>
+          {confirmApplyJob.title}
         </p>
       )}
 

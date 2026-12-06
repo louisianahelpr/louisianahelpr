@@ -10,7 +10,8 @@
  * @mutate src/pages/auth/CompleteProfile.tsx |             <CompleteProfileIntro />\n |             \n
  * A3-30 (audit 11-01): the page names the next step. Design audit area 11b M6: only after a first Finish (no nag
  * before any typing), and without "step 2 of 2" (the Terms step before it made that count wrong).
- * @mutate src/pages/auth/completeProfile/StillNeededList.tsx |       <ProfileNextStep checklist={checklist} t={t} />\n |
+ * (FTU-0125, audit 12-3: with one item left the list alone names it; the "Next:" line with two or more is guarded in
+ * src/test/fixQueue1203/q5-124.test.tsx.)
  * @mutate src/pages/auth/CompleteProfile.tsx |             {attempted && <StillNeededList checklist={checklist} allComplete={allComplete} t={t} />}\n |
  * @mutate src/pages/auth/CompleteProfile.tsx |             {attempted && <StillNeededList | {true && <StillNeededList
  * @mutate src/pages/auth/completeProfile/ProfileNextStep.tsx |   return { step: next.step, n: checklist.filter((c) => c.done).length + 1, total: checklist.length }; |   return { step: next.step, n: 1, total: checklist.length };
@@ -70,8 +71,10 @@ describe("Finish your profile mounts its intro", () => {
     expect(screen.queryByText("Still needed")).toBeNull();
     expect(finish).not.toBeDisabled();
     fireEvent.click(finish);
-    expect((await screen.findByText(/^Next: /)).textContent).toBe("Next: add your full name");
-    expect(screen.getByText("Still needed")).toBeInTheDocument();
+    // FTU-0125 (audit 12-3): only the full name is missing, so the box names it once: "Still needed" + "Full name".
+    expect(await screen.findByText("Still needed")).toBeInTheDocument();
+    expect(screen.getAllByText("Full name").some((e) => e.tagName === "LI")).toBe(true);
+    expect(screen.queryByText(/^Next: /)).toBeNull();
   });
 });
 

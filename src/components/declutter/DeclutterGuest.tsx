@@ -8,7 +8,7 @@
  */
 import { useRef, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, Star } from "lucide-react";
+import { ChevronRight, Flag, Star } from "lucide-react";
 import { fetchGuestSellerCard, pickupsLabel } from "@/lib/declutter/api";
 import { memberSinceLabel } from "@/lib/declutter/memberSince";
 import { Link, Navigate, useLocation } from "react-router-dom";
@@ -27,7 +27,7 @@ import { avatarInitials } from "@/lib/avatarImage";
 import { track, AhaEvent } from "@/lib/analytics";
 
 /** The way-in words that are boot words (enCore), so the public header needs no extra chunk. */
-const CORE_GUEST = { "g.logIn": "Log in", "g.signUp": "Sign up" } as const;
+const CORE_GUEST = { "g.logIn": "Log in", "g.signUp": "Join free" } as const;
 /** A guest word in the reader's language (design audit r2 #37), English from enGuest or enCore. */
 const gw = (k: keyof typeof enGuest | keyof typeof CORE_GUEST) =>
   wordInLang(k, k in CORE_GUEST ? CORE_GUEST[k as keyof typeof CORE_GUEST] : enGuest[k as keyof typeof enGuest]);
@@ -132,7 +132,7 @@ function DeclutterGuestTopBar() {
  * says joining is free, with a Log in link for members on another device.
  * AUD31-68: a listing that takes no offers (accepts_offers false, Buy now only) never mentions an offer.
  */
-export function DeclutterGuestJoin({ free, offers = true, trades = false }: { free: boolean; offers?: boolean; trades?: boolean }) {
+export function DeclutterGuestJoin({ free, offers = true, trades = false, footer = null }: { free: boolean; offers?: boolean; trades?: boolean; footer?: ReactNode }) {
   const location = useLocation();
   // AUD31-67 follow-up (lead 10-31): at desktop width the guest top bar already carries the logo, so the brand shows
   // only on a phone.
@@ -161,8 +161,9 @@ export function DeclutterGuestJoin({ free, offers = true, trades = false }: { fr
             an inline underlined word it measured 36x14px; it is a 44px (h-11) outline pill now, like the Browse card's. */}
         {!loginShown && (
           <div className="flex shrink-0 items-center gap-2" data-guest-login="">
+            {/* FTU-0161 (audit 12-3): the guest already sees the item; Log in names what they came to do. */}
             <Button asChild size="sm" variant="outline" className="rounded-full">
-              <Link to={`/login?redirect=${here(location)}`}>{gw("g.logIn")}</Link>
+              <Link to={`/login?redirect=${here(location)}&reason=${free ? "ask" : offers ? "buy" : "buy_only"}`}>{gw("g.logIn")}</Link>
             </Button>
             <GuestBrand />
           </div>
@@ -170,7 +171,37 @@ export function DeclutterGuestJoin({ free, offers = true, trades = false }: { fr
       </div>
       {/* Trades audit 11-08 #3: a trade is one of the member's own listings, so a guest needs both. */}
       {trades && <p data-guest-trades="" className="text-xs text-muted-foreground">{gw("g.trades")}</p>}
+      {/* V-213: a guest sees the delivery prices by size too (the members' line under the buy buttons). */}
+      {footer}
     </section>
+  );
+}
+
+/**
+ * V-213: where a member has the ask box and Report, a guest gets the way to both (each needs an account). It sits
+ * under the guest's read-only Questions list, so the "Questions" heading above covers the ask part; Report is its own
+ * small line below, where a member's "Report this listing" sits. Both log in and come back here.
+ */
+export function DeclutterGuestAskReport() {
+  const location = useLocation();
+  const login = `/login?redirect=${here(location)}`;
+  return (
+    <div className="space-y-2">
+      <section data-guest-ask-report="" aria-label={gw("g.askTitle")} className="space-y-1">
+        <p className="text-sm text-muted-foreground">{gw("g.askBody")}</p>
+        <Button asChild variant="outline" size="sm" className="rounded-full">
+          <Link to={login} data-guest-ask-login="">{gw("g.askLogin")}</Link>
+        </Button>
+      </section>
+      <div className="flex justify-center pt-2">
+        <Button asChild variant="ghost" size="sm" className="border border-border font-medium tracking-normal text-muted-foreground [&_svg]:size-4">
+          <Link to={login} data-guest-report-login="">
+            <Flag className="h-4 w-4" aria-hidden />
+            {gw("g.reportLogin")}
+          </Link>
+        </Button>
+      </div>
+    </div>
   );
 }
 

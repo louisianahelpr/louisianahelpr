@@ -52,12 +52,20 @@ describe("buildMapJobFilter", () => {
     expect(f(job({ title: "Walk my dog" }))).toBe(false);
   });
 
-  it("applies the budget band inclusively at both ends", () => {
+  // JOB-016: the band compares the whole-dollar take-home the card prints (free tier 12% off), not the posted price.
+  it("applies the pay band inclusively at both ends, on the card's take-home", () => {
     const f = buildMapJobFilter({ ...NONE, minBudget: "50", maxBudget: "150" });
-    expect(f(job({ budget: 50 }))).toBe(true);
-    expect(f(job({ budget: 150 }))).toBe(true);
-    expect(f(job({ budget: 49 }))).toBe(false);
-    expect(f(job({ budget: 151 }))).toBe(false);
+    expect(f(job({ budget: 57 }))).toBe(true); // $50.16 -> $50
+    expect(f(job({ budget: 171 }))).toBe(true); // $150.48 -> $150
+    expect(f(job({ budget: 56 }))).toBe(false); // $49.28 -> $49
+    expect(f(job({ budget: 172 }))).toBe(false); // $151.36 -> $151
+  });
+
+  // JOB-007: the map RPC returns the description, so a search that matches only the body text finds the pin too.
+  it("matches a search on the description alone, as the list does", () => {
+    const f = buildMapJobFilter({ ...NONE, searchQuery: "gutters" });
+    expect(f(job({ title: "Help around the house", description: "Clean the gutters on a one-story house" }))).toBe(true);
+    expect(f(job({ title: "Help around the house", description: "Wash two cars" }))).toBe(false);
   });
 
   it("filters to urgent only", () => {

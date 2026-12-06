@@ -10,7 +10,7 @@
  *
  * @mutate src/hooks/usePermissionRationale.ts | never see your exact location.",\n    cta: "Share location", | never see your exact location.",\n    cta: "Share Location",
  * @mutate src/hooks/usePermissionRationale.ts | cta: "Turn on notifications", | cta: "Turn On Notifications",
- * @mutate src/components/PermissionRationaleDialog.tsx | __resolveRationale(false)}>\n              Not now | __resolveRationale(false)}>\n              Not Now
+ * @mutate src/hooks/usePermissionRationale.ts |   const notNow = lang === "es" ? t("perm.notNow") : "Not now"; |   const notNow = lang === "es" ? t("perm.notNow") : "Not Now";
  * @mutate src/components/AwardGateDialog.tsx | pendingMissing ? "Later" : "Not now" | pendingMissing ? "Later" : "Not Now"
  */
 import { execFileSync } from "node:child_process";
@@ -27,8 +27,10 @@ describe("Q2575 permission sheets are sentence case; nothing shows 'Not Now'", (
     expect(ctas.length).toBeGreaterThan(5);
     expect(ctas).toContain("Share location");
 
+    // FTU-0115 (12-03): the dialog draws the hook's `notNow` (Spanish "Ahora no"); its English is the hook's literal.
     const dialog = read("src/components/PermissionRationaleDialog.tsx");
-    const dismiss = dialog.match(/>\s*([A-Za-z][^<>{}]*?)\s*<\/DialogSecondaryAction>/)?.[1];
+    expect(dialog).toMatch(/>\s*\{notNow\}\s*<\/DialogSecondaryAction>/);
+    const dismiss = read("src/hooks/usePermissionRationale.ts").match(/const notNow = [^;]*?"([^"]+)";/)?.[1];
     expect(dismiss).toBeTruthy();
 
     const bad = [...ctas, dismiss!].filter((t) => sentenceCaseProblems(t).length);

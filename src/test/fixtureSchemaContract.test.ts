@@ -399,6 +399,13 @@ describe("every fixture literal could be inserted", () => {
     // The Adagio Teas sponsor card on the 25 Days sponsors guide (`{ name, sponsor, store, section: "National Brands" }`,
     // owner answers 12-01), a gift guide pick, not a saved_searches row.
     { file: "src/test/guidesAuditOwnerAnswers1201.test.ts", keys: ["name", "sponsor", "store", "section"] },
+    // Fix queue 12-03 Q4-22 (land #5149, 2026-12-06): the supabase client mock's PostgREST answer (`{ data, count, error,
+    // status: 503 }` / `status: 200`), an HTTP status, not an ops_alert_ledger row (`count` is distinctive there).
+    { file: "src/test/fixQueue1203/q4-22.test.tsx", keys: ["data", "count", "error", "status"] },
+    // Fix queue 12-03 Q4-23 DEC-097: a buyer's bundle request as the client reads it (`{ status: "answered", items: [{
+    // ..., line_status, checkout_by }] }`); 'answered' is the declutter_bundle_requests status, and the cart line's own
+    // status is `line_status`. Not a declutter_cart_items row, though `checkout_by` is distinctive there.
+    { file: "src/test/fixQueue1203/q4-23.test.tsx", keys: ["status", "items", "line_status", "checkout_by"] },
   ];
   type Graded = { file: string; table: string; violations: Violation[] };
   const graded: Graded[] = [];

@@ -2,7 +2,8 @@
  * Q2609 / Q2610 (Jobs audit 1102b rows 23-24).
  * - Working, with only a not-picked application: All read "No jobs in this view / No jobs match the current view." as
  *   if a filter hid jobs, and the only button was "Show Not picked (1)". Now: "No jobs yet / Apply to jobs near you."
- *   with "Browse jobs", and Not picked as a quiet link.
+ *   with "Browse jobs". (The quiet "Show Not picked" link under it went with JOB-202 / FTU-0316, 12-03: All holds every
+ *   row now, so an empty All has no left-out bucket to point at.)
  * - Posted, empty: "Nothing posted yet" told a poster to go earn ("browse open jobs near you and apply") with only
  *   "Browse jobs"; no Post a job button on the Posted tab. Now "Post a job". Six filter chips stood over the empty list
  *   (cut off at 375); the chip row is gone while every bucket is empty.
@@ -10,7 +11,6 @@
  * @mutate src/components/job-card/ActivityEmptyState.tsx |   const isLiveEmpty = !bucketEmpty && (isTrulyEmpty \|\| (statusFilter === "all" && !hasSearch)); |   const isLiveEmpty = !bucketEmpty && isTrulyEmpty;
  * @mutate src/components/job-card/ActivityEmptyState.tsx |   const ctaLabel = isPosted ? "Post a job" : "Browse jobs"; |   const ctaLabel = isPosted ? "Browse jobs" : "Post a job";
  * @mutate src/components/job-card/ActivityEmptyState.tsx |         ? "Post a job and Helprs near you can apply." |         ? "While you wait for the right moment to post, you can earn by helping — browse open jobs near you and apply."
- * @mutate src/components/job-card/ActivityEmptyState.tsx |           isLiveEmpty && !isTrulyEmpty && jumpTo && onSelectStatusFilter ? ( |           false ? (
  * @mutate src/components/job-card/embeddedActivity.tsx |   const noRows = !search.trim() && Object.values(counts).every((n) => !n); |   const noRows = false;
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
@@ -29,7 +29,7 @@ const WORKING_LABELS = [
 ];
 
 describe("Q2609: an empty Working tab is empty, not filtered", () => {
-  it("only a not-picked application: No jobs yet, Browse jobs, Not picked as a quiet link", () => {
+  it("an empty All: No jobs yet and Browse jobs, with no jump to a left-out bucket (All leaves none out)", () => {
     const nav = vi.fn();
     const pick = vi.fn();
     render(
@@ -43,11 +43,10 @@ describe("Q2609: an empty Working tab is empty, not filtered", () => {
     expect(screen.getByText("Apply to jobs near you.")).toBeTruthy();
     expect(screen.queryByText(/No jobs match the current view/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Browse jobs" }));
-    expect(nav).toHaveBeenCalledWith("/home");
-    const quiet = document.querySelector("[data-empty-jump]");
-    expect(quiet?.textContent).toBe("Show Not picked (1)");
-    fireEvent.click(quiet!);
-    expect(pick).toHaveBeenCalledWith("not_picked");
+    expect(nav).toHaveBeenCalledWith("/jobs");
+    expect(document.querySelector("[data-empty-jump]")).toBeNull();
+    expect(screen.queryByText(/Show Not picked/)).toBeNull();
+    expect(pick).not.toHaveBeenCalled();
   });
 
   it("a specific bucket that is empty still points at where the jobs are", () => {

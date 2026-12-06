@@ -20,17 +20,17 @@ reports coverage against THIS file, not against the route list.
 | `?view=` variants | variant | 30 |
 | Overlay surfaces | **instance** | 261 |
 | — of which hand-rolled, no dialog primitive | instance | 12 (across 10 files) |
-| Toast messages | **call site** | 1295 (across 378 files; itemised with their copy in `docs/audit/toast-inventory.json`) |
+| Toast messages | **call site** | 1301 (across 382 files; itemised with their copy in `docs/audit/toast-inventory.json`) |
 | Multi-step flows — confirmed | flow | 59 |
 | Multi-step flows — probable | flow | 38 |
-| Back/next navigation only | flow | 73 |
-| Forms (submittable) | form | 148 |
-| Admin components (components/admin + pages/admin/Admin*) | **file** | 196 |
+| Back/next navigation only | flow | 74 |
+| Forms (submittable) | form | 151 |
+| Admin components (components/admin + pages/admin/Admin*) | **file** | 197 |
 | Email templates | **exported template** | 28 |
 | Notification types (defined in notification_type_pref_map) | type | 32 |
-| **Navigable surfaces** (places a person can stand) | mixed | **925** |
-| **Copy surfaces** (strings a person may read) | mixed | **1355** |
-| **Total auditable surface** | mixed | **2280** |
+| **Navigable surfaces** (places a person can stand) | mixed | **930** |
+| **Copy surfaces** (strings a person may read) | mixed | **1361** |
+| **Total auditable surface** | mixed | **2291** |
 
 **Two totals, because they are two different jobs.** A route, a dialog, a form
 step is somewhere a person can *be*, and auditing it means opening it and forcing
@@ -71,7 +71,7 @@ they differ, the reason is understood:
 | Redirect-only routes | 5 | 14 | agree |
 | Admin `?view=` | 30 | 24 | agree |
 | Overlay surfaces | 261 | 130 | agree within method (script counts every menu instance) |
-| Forms | 148 | ~38 | agree |
+| Forms | 151 | ~38 | agree |
 | Confirmed multi-step flows | 59 | 9 | agree; the agent excluded section routers this script still counts |
 | Toast messages | 517 | "21 files, not itemised" | **script wins** — the agent undercounted by ~6x |
 
@@ -373,7 +373,7 @@ dismissible, and correct in every state.
 | `src/components/profile/earningsTab/EarningsToolsMenu.tsx` | 1 | DropdownMenu |
 | `src/components/profile/HelperStreakBadge.tsx` | 1 | Popover |
 | `src/components/profile/HelperTierBadge.tsx` | 1 | Popover |
-| `src/components/profile/ProfileEditForm.tsx` | 1 | BrandConfirmDialog |
+| `src/components/profile/ProfileEditForm.tsx` | 2 | BrandConfirmDialog×2 |
 | `src/components/profile/ReviewsTab.tsx` | 2 | Popover×2 |
 | `src/components/profile/SavedHelpersTab.tsx` | 2 | Popover×2 |
 | `src/components/profile/ScheduleTab.tsx` | 1 | Popover |
@@ -390,7 +390,7 @@ dismissible, and correct in every state.
 | `src/components/rentals/listings/HomeTalk.tsx` | 1 | Sheet |
 | `src/components/ReportDialog.tsx` | 1 | Dialog |
 | `src/components/ResponseDeadlineDialog.tsx` | 1 | Dialog |
-| `src/components/reviewPanel/ReviewForm.tsx` | 2 | Dialog×2 |
+| `src/components/reviewPanel/ReviewForm.tsx` | 1 | Dialog |
 | `src/components/richMessageInput/AttachSourceSheet.tsx` | 1 | Popover |
 | `src/components/richMessageInput/ViolationDialog.tsx` | 1 | Dialog |
 | `src/components/SavedSearches.tsx` | 1 | Dialog |
@@ -431,9 +431,9 @@ dismissible, and correct in every state.
 | `src/pages/info/giftGuides/printables/NameMaker.tsx` | 1 | Dialog |
 | `src/pages/info/giftGuides/SaveForSomeone.tsx` | 2 | Dialog×2 |
 | `src/pages/jobs/appliedJobCard/ActiveJobSection.tsx` | 1 | BrandConfirmDialog |
-| `src/pages/jobs/appliedJobCard/ConfirmedSection.tsx` | 1 | BrandConfirmDialog |
 | `src/pages/jobs/appliedJobCard/CrewMemberSection.tsx` | 1 | BrandConfirmDialog |
 | `src/pages/jobs/appliedJobCard/DisputedSection.tsx` | 1 | BrandConfirmDialog |
+| `src/pages/jobs/appliedJobCard/HelperCancelBookingDialog.tsx` | 1 | BrandConfirmDialog |
 | `src/pages/jobs/appliedJobCard/OfferedActions.tsx` | 1 | BrandConfirmDialog |
 | `src/pages/jobs/AppliedJobsTab.tsx` | 1 | Sheet |
 | `src/pages/jobs/jobPage/JobPageActionRow.tsx` | 1 | Sheet |
@@ -606,6 +606,7 @@ Only an onBack/onNext-style handler matched. Most are plain back buttons, NOT fl
 | `src/components/profile/AccessibilityTab.tsx` | nav-handler |
 | `src/components/profile/AvailabilityTab.tsx` | nav-handler |
 | `src/components/profile/CredentialsTab.tsx` | nav-handler |
+| `src/components/profile/credentialsTab/CredentialsLoadFailed.tsx` | nav-handler |
 | `src/components/profile/EarningsTab.tsx` | nav-handler |
 | `src/components/profile/earningsTab/types.ts` | nav-handler |
 | `src/components/profile/LegalTab.tsx` | nav-handler |
@@ -687,6 +688,7 @@ testing, validation-message quality, and interrupted-submit behaviour.
 - [ ] `src/components/admin/AdminWishLinks.tsx` (form tag)
 - [ ] `src/components/admin/RestrictApplicationsDialog.tsx` (dialog/mutation)
 - [ ] `src/components/admin/settings/CategorySuggestionsCard.tsx` (dialog/mutation)
+- [ ] `src/components/admin/settings/DeclutterProblemsCard.tsx` (dialog/mutation)
 - [ ] `src/components/admin/settings/DeclutterReviewCard.tsx` (dialog/mutation)
 - [ ] `src/components/admin/settings/DeclutterShippingClaimsCard.tsx` (dialog/mutation)
 - [ ] `src/components/admin/settings/DonationPartnersCard.tsx` (dialog/mutation)
@@ -745,6 +747,7 @@ testing, validation-message quality, and interrupted-submit behaviour.
 - [ ] `src/components/profile/CredentialsTab.tsx` (dialog/mutation)
 - [ ] `src/components/profile/ProfileEditForm.tsx` (form tag)
 - [ ] `src/components/profile/ProfileLinkRow.tsx` (form tag)
+- [ ] `src/components/profile/reviewsTab/reviewsAboutYou.tsx` (dialog/mutation)
 - [ ] `src/components/profile/SettingsTab.tsx` (dialog/mutation)
 - [ ] `src/components/profile/ShowInSearchSwitch.tsx` (dialog/mutation)
 - [ ] `src/components/profile/SupportInline.tsx` (form tag)
@@ -800,6 +803,7 @@ testing, validation-message quality, and interrupted-submit behaviour.
 - [ ] `src/pages/info/giftGuides/ManageList.tsx` (form tag)
 - [ ] `src/pages/info/giftGuides/SaveForSomeone.tsx` (form tag)
 - [ ] `src/pages/info/giftGuides/SmallBizSubmitForm.tsx` (form tag)
+- [ ] `src/pages/info/NotFound.tsx` (form tag)
 - [ ] `src/pages/info/Support.tsx` (form tag)
 - [ ] `src/pages/jobs/appliedJobCard/ActiveJobSection.tsx` (dialog/mutation)
 - [ ] `src/pages/jobs/appliedJobCard/DisputedSection.tsx` (dialog/mutation)

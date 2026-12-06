@@ -7,13 +7,13 @@
  * Backend proof: src/test/pglite/savedSearchKeepsDeclutterFilters.pglite.mjs (3x replay; NEW_MIGRATION=skip RED; 4
  * MUTANTs fail). This guard reads the NEWEST function definitions (effectiveDefs).
  *
- * @mutate supabase/migrations/20261102025235_declutter_saved_search_alerts_wanted_matches.sql |       AND (NOT s.free_only OR v_item.current_price_cents = 0)\n |
- * @mutate supabase/migrations/20261031224850_saved_search_price_drop_counts.sql |            AND (NOT s.porch_only OR i.porch_ok)\n |
+ * @mutate supabase/migrations/20261204085617_declutter_saved_search_buyer_price_trades_ways.sql |       AND (NOT s.free_only OR v_item.current_price_cents = 0)\n |
+ * @mutate supabase/migrations/20261204085617_declutter_saved_search_buyer_price_trades_ways.sql |                 OR (s.porch_only AND i.porch_ok)\n |
  * @mutate supabase/migrations/20261031222115_saved_search_keeps_declutter_filters.sql |   AND (section = 'declutter' OR (NOT free_only | AND (true OR (NOT free_only
  * @mutate src/lib/savedSearches.ts |     if (e.freeOnly) p.set("free", "1"); |     if (e.freeOnly) p.set("free", "0");
  * @mutate src/lib/savedSearches.ts |     if (e.conditions.length > 0) p.set("cond", e.conditions.join(",")); |     if (e.conditions.length > 0) p.set("stars", e.conditions.join(","));
  * @mutate src/lib/savedSearches.ts |     && a.freeOnly === b.freeOnly && a.porchOnly | && a.porchOnly
- * @mutate src/lib/savedSearches.ts |     ...(d.section === "declutter" && hasExtras(d.extras) ? extrasAsColumns(d.extras) : {}), |     ...{},
+ * @mutate src/lib/savedSearches.ts |     ...(d.section === "declutter" && hasExtras(d.extras) ? savedExtraColumns(d.extras) : {}), |     ...{},
  * @mutate src/lib/savedSearches.ts |   if (res.error?.code === "42703") res = await read(COLUMNS); |   if (res.error?.code === "PGRST000") res = await read(COLUMNS);
  * @mutate src/lib/savedSearches.ts |   if (e.freeOnly) out.push(wordInLang("ss.free", "free")); |   if (e.freeOnly) out.push("");
  */
@@ -62,7 +62,8 @@ describe("a saved Declutter search keeps Free, porch, drops and condition (BUY-1
     expect(count.length).toBeGreaterThan(1500);
     for (const [fn, it] of [[deliver, "v_item"], [count, "i"]] as const) {
       expect(fn).toContain(`AND (NOT s.free_only OR ${it}.current_price_cents = 0)`);
-      expect(fn).toContain(`AND (NOT s.porch_only OR ${it}.porch_ok)`);
+      // DEC-009 (20261204085617): porch joins the "How you get it" ways as one group, as Browse does (failsWays).
+      expect(fn).toContain(`OR (s.porch_only AND ${it}.porch_ok)`);
       expect(fn).toContain(`AND (NOT s.drops_only OR (${it}.sale_mode = 'offers' AND NOT ${it}.drops_stopped AND COALESCE(${it}.drop_pct, 5) > 0))`);
       expect(fn).toContain(`AND (cardinality(s.conditions) = 0 OR ${it}.condition_stars = ANY (s.conditions))`);
     }
@@ -106,11 +107,14 @@ describe("a saved Declutter search keeps Free, porch, drops and condition (BUY-1
     expect(db.inserted[db.inserted.length - 1]).not.toHaveProperty("free_only");
 
     db.selects.length = 0;
-    db.selectAnswers.push({ data: null, error: { code: "42703", message: "column saved_searches.free_only does not exist" } }, { data: [{ ...DRAFT, id: "s9" }], error: null });
+    // DEC-009: the first read also asks for trades_only and ways (20261204085617); without them it reads BUY-13's.
+    db.selectAnswers.push({ data: null, error: { code: "42703", message: "column saved_searches.trades_only does not exist" } }, { data: null, error: { code: "42703", message: "column saved_searches.free_only does not exist" } }, { data: [{ ...DRAFT, id: "s9" }], error: null });
     const rows = await fetchSavedSearches("u1");
-    expect(db.selects[0]).toContain(",free_only,porch_only,drops_only,conditions");
-    expect(db.selects[1]).not.toContain("free_only");
-    expect(db.selects[1]).toContain("notify_email");
+    expect(db.selects[0]).toContain(",free_only,porch_only,drops_only,conditions,trades_only,ways");
+    expect(db.selects[1]).toContain(",free_only,porch_only,drops_only,conditions");
+    expect(db.selects[1]).not.toContain("trades_only");
+    expect(db.selects[2]).not.toContain("free_only");
+    expect(db.selects[2]).toContain("notify_email");
     // Read with the columns before BUY-13, not the oldest ones (which make every row a Jobs search).
     expect(rows.map((r) => [r.id, r.section])).toEqual([["s9", "declutter"]]);
   });

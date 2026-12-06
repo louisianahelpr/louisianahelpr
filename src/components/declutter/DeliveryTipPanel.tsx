@@ -9,7 +9,7 @@ import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ErrorState } from "@/components/ui/ErrorState";
-import { TipCostBreakdown, TipPicker, centsLabel } from "@/components/TipCostBreakdown";
+import { TipCostBreakdown, TipPicker, centsLabel, tipPayLabel } from "@/components/TipCostBreakdown";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { fetchMyPaidDeliveryTips, startDeliveryTip } from "@/lib/declutter/deliveryTip";
 import { useCheckoutPage } from "@/components/payments/useCheckoutPage";
@@ -93,7 +93,7 @@ export function DeliveryTipPanel({ taskId, helprFirstName }: { taskId: string; h
       {valid && <TipCostBreakdown tipDollars={dollars!} receiverName={helprFirstName ?? undefined} />}
       <Button type="button" size="sm" className="w-full"
         disabled={!valid || busy} onClick={() => send.mutate(cents)}>
-        {busy ? "Opening payment…" : valid ? `Tip ${centsLabel(cents)}` : "Tip"}
+        {busy ? "Opening checkout…" : valid ? tipPayLabel(dollars) : "Tip"}
       </Button>
       {checkoutPage.sheet}
     </section>

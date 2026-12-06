@@ -196,7 +196,7 @@ describe("the Helpr's offer card offers Accept to everyone (Q1399, owner 2026-10
     fireEvent.click(screen.getByRole("button", { name: /Accept job/ }));
     await waitFor(() => expect(rpcCalls.map((c) => c.name)).toContain("accept_job_offer"));
     expect(rpcCalls.find((c) => c.name === "accept_job_offer")?.args).toEqual({ p_job_id: "job-1" });
-    expect(await screen.findByText("Thanks for Accepting!")).toBeInTheDocument();
+    expect(await screen.findByText("Thanks for accepting")).toBeInTheDocument();
   });
 
   it("direct offer, no payout account: tapping Accept calls respond_to_direct_offer, and pending_setup opens the same pop-up", async () => {
@@ -205,7 +205,7 @@ describe("the Helpr's offer card offers Accept to everyone (Q1399, owner 2026-10
     fireEvent.click(screen.getByRole("button", { name: /Accept job/ }));
     await waitFor(() => expect(rpcCalls.map((c) => c.name)).toContain("respond_to_direct_offer"));
     expect(rpcCalls.find((c) => c.name === "respond_to_direct_offer")?.args).toEqual({ p_job_id: "job-1", p_accept: true });
-    expect(await screen.findByText("Thanks for Accepting!")).toBeInTheDocument();
+    expect(await screen.findByText("Thanks for accepting")).toBeInTheDocument();
   });
 
   it("after the accept, while it waits on Stripe: Finish accepting (it reopens the pop-up), and the card says it is not accepted yet", async () => {

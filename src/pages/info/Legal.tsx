@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, type ReactNode, type MouseEvent as ReactMouseEvent } from "react";
+import { useState, useEffect, useRef, type MouseEvent as ReactMouseEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { useSearchParams, useLocation } from "react-router-dom";
 import { KEEP_PAGE } from "@/lib/keepPage";
@@ -14,9 +14,6 @@ import { cn } from "@/lib/utils";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { resolveLegalTab } from "@/lib/publicPageMeta.mjs";
 import { useAuthReady } from "@/hooks/useAuthReady";
-import { TermsContent } from "./legal/TermsSection";
-import { CommunityContent } from "./legal/CommunitySection";
-import { PrivacyContent } from "./legal/PrivacySection";
 import {
   type TabKey,
   VALID_TABS,
@@ -27,6 +24,7 @@ import {
 } from "./legal/legalSections";
 import { LegalTabBar } from "./legal/LegalTabBar";
 import { LegalPanels } from "./legal/LegalPanels";
+import { TAB_CONTENT } from "./legal/legalTabContent";
 import { useTabSwitchKeepsBandPut } from "./legal/useTabSwitchKeepsBandPut";
 
 /* ─────────────────────────  PER-TAB TITLE  ───────────────────────── */
@@ -49,15 +47,8 @@ import { useTabSwitchKeepsBandPut } from "./legal/useTabSwitchKeepsBandPut";
 // these strings — the split map fed the native header only.
 //
 // Copy here is framing only; every clause of the legal text is preserved
-// verbatim inside TermsContent / CommunityContent / PrivacyContent.
-// Tab → content element, used by the cross-tab search view (which renders
-// all three at once). Outside of search, the panels render these inside
-// their respective Radix TabsContent instead.
-const TAB_CONTENT: Record<TabKey, ReactNode> = {
-  terms: <TermsContent />,
-  community: <CommunityContent />,
-  privacy: <PrivacyContent />,
-};
+// verbatim inside TermsContent / CommunityContent / PrivacyContent
+// (./legal/legalTabContent.tsx's TAB_CONTENT, the cross-tab search view's map).
 
 /* ─────────────────────────  PAGE  ───────────────────────── */
 const RETAP_GUARD_MS = 500; // a pointer re-press on the magnifier this soon after ✕ is the same gesture (Q912)
@@ -498,7 +489,8 @@ const Legal = () => {
         <AppShell
           ref={scrollRef}
           header={statusBarCap}
-          reserveBottomNav={false}
+          // FTU-0937: signed in, MobileNav draws the dock on /legal (authPages); reserve its space like PublicLayout.
+          reserveBottomNav={!!user}
           className="bg-premium-page"
           contentClassName="bg-premium-page"
         >

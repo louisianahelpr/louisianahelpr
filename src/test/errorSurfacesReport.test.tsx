@@ -353,6 +353,7 @@ const EXCUSED_INLINE: Record<string, string> = {
   "components/admin/settings/DeclutterProblemCase.tsx": "admin-only lines where a handover or Helpr evidence photo would be (moved from DeclutterProblemsCard, AL-4; the problem card itself loaded); each photo read is a signed URL, not a page load",
   "components/landing/FreshDeclutterStrip.tsx": "one line under the landing's jobs list when the Fresh on Declutter read fails (B115, owner 11-04); the landing loaded and the line keeps its See everything link to /declutter; not a screen",
   "components/MessageAttachment.tsx": "one label inside a chat bubble where a photo attachment did not load (the thread itself loaded); it was Title Case \"Load\" and so escaped this scan until the sentence-case sweep (2026-10-21)",
+  "components/dashboard/applyConfirmDialog/ApplyBody.tsx": "one line at the top of the apply sheet when the job's details did not come with it (FTU-0377 / Q5-133, 12-03): the sheet, its message field and Apply all stay and the apply still goes through; not a screen",
   "components/profile/ProfileSectionError.tsx": "a one-line row inside a Profile sub-section; the profile itself loaded",
   "components/profile/profileEditForm/PhotoNameSection.tsx": "a field hint under the avatar picker",
   "pages/home/QuickApplyHandler.tsx": "a toast (failWith), not a rendered screen",

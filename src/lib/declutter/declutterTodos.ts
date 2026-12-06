@@ -124,7 +124,10 @@ export function declutterTodos(
         // The amount is in the task itself, so no money line repeats it (Home prints money as "order total").
         title: seller
           ? w("dt.offer", `Answer a ${dollars(o.amount_cents)} offer`, { amount: dollars(o.amount_cents) })
-          : w("dt.counter", `Answer the seller's ${dollars(o.amount_cents)} counteroffer`, { amount: dollars(o.amount_cents) }),
+          : o.counter_count === 0 && o.from_wanted !== true
+            ? // DEC-095: the seller's offer to savers (isSaverOffer, sellerTools.ts): the saver made no offer to counter.
+              w("dt.saverOffer", `Answer the seller's ${dollars(o.amount_cents)} offer`, { amount: dollars(o.amount_cents) })
+            : w("dt.counter", `Answer the seller's ${dollars(o.amount_cents)} counteroffer`, { amount: dollars(o.amount_cents) }),
         meta: `${side(seller)} · ${o.item_title}${live ? ` · ${by(live)}` : ""}`,
         to: `/declutter?tab=${seller ? "selling" : "buying"}`,
         action: w("dt.answerOffer", "Answer offer"),

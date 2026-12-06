@@ -1,6 +1,8 @@
 import { lazy, Suspense, useState } from "react";
 import { Flag } from "lucide-react";
 import { IconActionButton } from "@/components/dashboard/IconActionButton";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enReport";
 
 const ReportDialog = lazy(() => import("@/components/ReportDialog"));
 const BlockUserDialog = lazy(() => import("@/components/BlockUserDialog").then((m) => ({ default: m.BlockUserDialog })));
@@ -11,13 +13,35 @@ const BlockUserDialog = lazy(() => import("@/components/BlockUserDialog").then((
  * "job"), with "Also block <name>" when the poster is still on the job; that hands over to the Block sheet.
  * Kept out of JobPage.tsx (near the 600-line cap).
  */
-export function ReportJobControl({ jobId, posterId, posterFirst }: { jobId: string; posterId: string | null; posterFirst: string | null }) {
+/** The job fields that decide whether the Helpr's job card shows Report a problem. */
+export type ReportProblemJobState = {
+  status: string | null;
+  helper_on_the_way_at?: string | null;
+  disputed_at?: string | null;
+  has_active_dispute?: boolean | null;
+  poster_completed_at?: string | null;
+};
+
+/**
+ * FTU-0528 (review 12-03): the job card's Report a problem chip only exists from On my way onward, and never on a
+ * disputed, completed or poster-approved job (ActiveJobSection `showReport`). The dialog points at that chip only
+ * when it is really there; otherwise it would send the Helpr to a button that isn't on the card.
+ */
+export function cardShowsReportProblem(job: ReportProblemJobState | null | undefined): boolean {
+  if (!job) return false;
+  return job.status === "in_progress" && !!job.helper_on_the_way_at && !job.disputed_at && !job.has_active_dispute && !job.poster_completed_at;
+}
+
+export function ReportJobControl({ jobId, posterId, posterFirst, hired = false, job }: { jobId: string; posterId: string | null; posterFirst: string | null; hired?: boolean; job?: ReportProblemJobState | null }) {
+  const { t } = useLanguage();
   const [reportOpen, setReportOpen] = useState(false);
   const [blockOpen, setBlockOpen] = useState(false);
   const name = posterFirst ?? "the person who posted it";
   return (
     <>
-      <IconActionButton ariaLabel="Report this job" onClick={() => setReportOpen(true)} bare icon={<Flag className="w-4 h-4" />} />
+      {/* FTU-0528 (audit 12-03): for the hired Helpr this flag reports the LISTING; a pay or work problem is the job
+          card's Report a problem (a dispute), and the dialog says so with a link to that card. */}
+      <IconActionButton ariaLabel={hired ? t("rep.listingAria") : "Report this job"} onClick={() => setReportOpen(true)} bare icon={<Flag className="w-4 h-4" />} />
       <Suspense fallback={null}>
         {reportOpen && (
           <ReportDialog
@@ -26,6 +50,7 @@ export function ReportJobControl({ jobId, posterId, posterFirst }: { jobId: stri
             reportedType="job"
             reportedId={jobId}
             alsoBlock={posterId ? { name, onBlock: () => setBlockOpen(true) } : undefined}
+            note={hired && cardShowsReportProblem(job) ? { text: t("rep.hiredNote"), linkLabel: t("rep.hiredGo"), to: `/jobs?tab=working&job=${jobId}&open=1` } : undefined}
           />
         )}
         {blockOpen && posterId && (

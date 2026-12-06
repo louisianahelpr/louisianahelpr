@@ -61,10 +61,17 @@ beforeEach(() => {
   state.embeddedOn = false;
 });
 
+// FTU-0984: the form opens from "No Helpr yet? Offer more pay" with an empty field; type the raise the test needs.
+async function openRaise(value?: string) {
+  fireEvent.click(await screen.findByRole("button", { name: "No Helpr yet? Offer more pay" }));
+  if (value !== undefined) fireEvent.change(await screen.findByLabelText("Add to the pay"), { target: { value } });
+}
+
 describe("DeliveryRaisePanel", () => {
   it("while no Helpr has it: the raise and what you pay now, never a fee line", async () => {
     show();
     expect(await screen.findByRole("heading", { name: "Raise the pay" })).toBeTruthy();
+    await openRaise("10");
     expect(screen.getByText("Added to the Helpr's pay").nextSibling?.textContent).toBe("$10");
     expect(screen.getByText("You pay now").nextSibling?.textContent).toBe("$10.61");
     expect(screen.queryByText(/fee/i)).toBeNull();
@@ -75,6 +82,7 @@ describe("DeliveryRaisePanel", () => {
   it("phase W: with the switch on, the raise asks for an embedded page and opens it in our own sheet, not Stripe's site", async () => {
     state.embeddedOn = true;
     show();
+    await openRaise("10");
     fireEvent.click(await screen.findByRole("button", { name: "Raise the pay" }));
     expect((await screen.findByTestId("embedded-sheet")).getAttribute("data-secret")).toBe("cs_test_r_secret_1");
     expect(state.started).toEqual([["o1", 1000, true]]);
@@ -83,6 +91,7 @@ describe("DeliveryRaisePanel", () => {
 
   it("sends exactly the raise typed, then opens the payment page", async () => {
     show();
+    await openRaise();
     const input = await screen.findByLabelText("Add to the pay");
     fireEvent.change(input, { target: { value: "25" } });
     expect(screen.getByText("You pay now").nextSibling?.textContent).toBe("$26.06");
@@ -94,6 +103,7 @@ describe("DeliveryRaisePanel", () => {
   it("under $5 or over what is left to raise cannot be sent", async () => {
     state.status = { ...STATUS, raised_cents: 14000, room_cents: 1000 };
     show();
+    await openRaise();
     const input = await screen.findByLabelText("Add to the pay");
     fireEvent.change(input, { target: { value: "4" } });
     expect((screen.getByRole("button", { name: "Raise the pay" }) as HTMLButtonElement).disabled).toBe(true);

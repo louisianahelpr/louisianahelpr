@@ -11,7 +11,7 @@
  * @mutate src/lib/declutter/newThisWeek.ts |   return fresh.length < NEW_THIS_WEEK_MIN \|\| others - fresh.length < NEW_THIS_WEEK_GRID_MIN ? [] : fresh; |   return others - fresh.length < NEW_THIS_WEEK_GRID_MIN ? [] : fresh;
  * @mutate src/components/declutter/DeclutterNewThisWeek.tsx |             {card(it, n)} |             <a data-item-card="" href={`/declutter/item/${it.id}`}>{it.title}</a>
  * @mutate src/components/declutter/DeclutterNewThisWeek.tsx |       <ul className={full ? DECLUTTER_ROW_FULL : DECLUTTER_ROW} data-new-this-week-scroller=""> |       <ul className="flex gap-3 overflow-x-auto" data-new-this-week-scroller="">
- * @mutate src/components/declutter/DeclutterBrowseView.tsx |         count: listLoading \|\| preview \|\| items.isError ? undefined : rows.length, |         count: listLoading \|\| preview \|\| items.isError ? undefined : gridRows.length,
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx |         count: listLoading \|\| preview \|\| items.isError ? undefined : forSaleCount(rows), |         count: listLoading \|\| preview \|\| items.isError ? undefined : forSaleCount(gridRows),
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";

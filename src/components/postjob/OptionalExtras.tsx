@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { CardDisclosureHeader } from "@/components/ui/CardDisclosureHeader";
 
@@ -18,6 +18,11 @@ export function OptionalExtras({ icon, title, summary, filled, children, testId 
   testId?: string;
 }) {
   const [open, setOpen] = useState(filled);
+  // JOB-046: a repost or a draft fills the form AFTER mount (every step is mounted at once), so the first value of
+  // `filled` was false and a reposted "Licensed only" stayed folded away. Opening when it turns true shows it.
+  useEffect(() => {
+    if (filled) setOpen(true);
+  }, [filled]);
   return (
     // Polish audit 11-27 #10: a flat group under a hairline, not a card inside the step. Guard: src/test/postJobNoCardsInCards1127.test.ts.
     <section className="border-t border-border [&>button]:px-0" data-flat-group="" data-testid={testId} data-open={open ? "" : undefined}>

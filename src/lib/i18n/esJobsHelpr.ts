@@ -192,4 +192,20 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.s.appliedView": "Ya aplicó · Ver la postulación",
   "jh.ap.timeSameAsJob": "Ese es el mismo día y hora del trabajo. Elija otro, o marque \"Sí, me funciona\".",
   "jh.ap.timeTooSoon": "Elija una hora con al menos 2 horas de anticipación.",
+  "jh.s.yourPostManage": "Esta es su publicación · Administrarla",
+  "jh.ap.noDetails": "No pudimos cargar los detalles de este trabajo. Aun así puede postularse.",
+  // V-102 (fix queue 12-03 Q4-35): the line above the Browse list.
+  "jh.browseHowTo": "Abra un trabajo para ver los detalles y postularse.",
+  // JOB-003 (fix queue 12-03 Q4-35): the line while Browse reads the next page for a match.
+  "jh.loadingMore": "Cargando más trabajos…",
+  // V-101 (fix queue 12-03 Q4-35): the map key says what a numbered circle is.
+  "jh.mapKeyClusters": "Un número quiere decir varios trabajos cerca uno del otro.",
+  // V-101 (fix queue 12-03 Q4-35, review): the whole map key line, one key per case.
+  "jh.mapKeyShaded": "Las áreas sombreadas muestran dónde hay trabajos esperando.",
+  "jh.mapKeyShadedClusters": "Las áreas sombreadas tienen trabajos esperando. Un número quiere decir varios trabajos cerca uno del otro.",
+  "jh.w.g.closed": "Cerrados",
+  // Fix queue 12-3 Q4-09 (FTU-1739).
+  "jh.a.unsaved": "Guarde su horario abajo para mostrar cuándo está disponible. O actívelo por {n} horas ahora.",
+  "jh.a.suggested": "Este es un horario sugerido. Toque Guardar disponibilidad para usarlo.",
+  "jh.a.save": "Guardar disponibilidad",
 };

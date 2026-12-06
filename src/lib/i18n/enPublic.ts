@@ -110,7 +110,7 @@ export const enPublic = {
   "pub.browse.searchBody": "Try another word, or clear the search to see all open work.",
   "pub.browse.clearSearch": "Clear search",
   "pub.browse.nearTitle": "No jobs within {n} mi of you.",
-  "pub.browse.nearBody": "Try widening to {next} mi, or clear the radius to see all open work across your parish.",
+  "pub.browse.nearBody": "Try widening to {next} mi, or clear the distance to see every open job.",
   "pub.browse.clearFilters": "Clear filters",
   "pub.browse.searchFiltersTitle": "No jobs match “{q}” with your filters.",
   "pub.browse.filtersTitle": "No jobs match your filters.",
@@ -121,7 +121,7 @@ export const enPublic = {
   "pub.guest.emptyBody": "New jobs post throughout the day — fresh work lands here as neighbors post it. Check back soon.",
   "pub.guest.offlineTitle": "You’re offline.",
   "pub.guest.offlineBody": "Open jobs will load here as soon as you’re back online.",
-  "pub.guest.notifyCta": "Get pinged when a job lands",
+  "pub.guest.notifyCta": "Notify me when work lands",
   // First launch 12-03: the signed-out app's intro lines (GuestIntro, drawn with these English words inline through
   // wordInLang), its "+ Post a job" short label, and the text "How it works" under the list (GuestHowItWorks).
   "pub.guest.intro.lead": "Hire help, find work, or buy and sell in Louisiana.",
@@ -231,6 +231,16 @@ export const enPublic = {
   "adm.gate.retrying": "Trying again…",
   "adm.gate.home": "Go to Home",
   "pub.helprs.capped": "Showing 30. Add your town or a skill to narrow it down.",
+  // FTU-0161 (audit 12-3): Log in from an open Declutter item's panel.
+  "ln.d.buy": "Log in to buy this item or make an offer.",
+  "ln.d.buyOnly": "Log in to buy this item.",
+  "ln.d.ask": "Log in to ask for this item.",
+  "pub.town.free": "Posting is free and you set the price. You see the full total before you pay.",
+  "pub.town.trust": "Payments go through Stripe, our payment company, and the Helpr is paid only after you approve the work. A real person answers if something goes wrong.",
+  "pub.town.safetyLink": "How we keep it safe",
+  "pub.sms.exampleTag": "Example",
+  "pub.sms.exampleBefore": "Example: the box before you tick it",
+  "pub.sms.exampleAfter": "Example: after you tick the box, the Turn on text alerts button can be tapped",
 } as const;
 
 addEnglish(enPublic);

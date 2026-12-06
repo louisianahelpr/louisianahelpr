@@ -131,8 +131,10 @@ export function ClaimSection({
   const [errors, setErrors] = useState<Partial<Record<FieldKey, string>>>({});
   const [banner, setBanner] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState<{ days: number[]; anyDay: boolean; brand: string; delivery: PrizeDelivery } | null>(null);
+  const [done, setDone] = useState<{ days: number[]; anyDay: boolean; brand: string; delivery: PrizeDelivery; email: string } | null>(null);
   const [extraFull, setExtraFull] = useState<number[]>([]);
+  // FTU-1104: days the server refused because their giveaway started while the form was open.
+  const [extraClosed, setExtraClosed] = useState<number[]>([]);
   const formRef = useRef<HTMLFormElement>(null);
   const doneRef = useRef<HTMLDivElement>(null);
 
@@ -149,7 +151,7 @@ export function ClaimSection({
   }, [state, extraFull]);
 
   // audit 12-1 #12: today and earlier days are over (read once per render of the page; sponsor-25days refuses them too).
-  const closedDays = useMemo(() => new Set(closedGiveawayDays(DAYS, Date.now())), []);
+  const closedDays = useMemo(() => new Set([...closedGiveawayDays(DAYS, Date.now()), ...extraClosed]), [extraClosed]);
   // FTU-1093 (audit 12-3): every December day is done: no calendar, no any-day box; the sign-up is for next December.
   const over = useMemo(() => giveawaysOver(Date.now()), []);
 
@@ -193,21 +195,34 @@ export function ClaimSection({
     try {
       const res = await onSubmit(payload, logo);
       if (res.ok) {
-        setDone({ days: res.days, anyDay: res.anyDay, brand: form.brandName.trim(), delivery });
+        setDone({ days: res.days, anyDay: res.anyDay, brand: form.brandName.trim(), delivery, email: form.email.trim() });
         requestAnimationFrame(() => doneRef.current?.focus());
         return;
       }
       if (res.kind === "full") {
-        setExtraFull((x) => [...new Set([...x, ...res.fullDays])]);
+        // FTU-1104: a day that started while the form was open is over, not full.
+        const started = closedGiveawayDays(res.fullDays, Date.now());
+        const filled = res.fullDays.filter((d) => !started.includes(d));
+        setExtraFull((x) => [...new Set([...x, ...filled])]);
+        setExtraClosed((x) => [...new Set([...x, ...started])]);
         setForm((f) => ({ ...f, days: f.days.filter((d) => !res.fullDays.includes(d)) }));
-        setBanner(E.full.replace("{days}", daysLabel(res.fullDays)));
+        setBanner([
+          filled.length ? E.full.replace("{days}", daysLabel(filled)) : null,
+          started.length ? E.started.replace("{days}", daysLabel(started)) : null,
+        ].filter(Boolean).join(" "));
       } else if (res.kind === "rateLimited") {
         setBanner(E.rateLimited);
       } else if (res.kind === "invalid") {
         const errs2: Partial<Record<FieldKey, string>> = {};
         for (const [k, code] of Object.entries(res.errors)) errs2[k as FieldKey] = errorMessage(code) ?? undefined;
         setErrors(errs2);
-        setBanner(E.generic);
+        // FTU-1105: say what to fix and take them to it, as the in-page check does.
+        setBanner(E.fixField);
+        const first2 = Object.keys(errs2).find((k) => errs2[k as FieldKey]);
+        if (first2) {
+          const target2 = first2 === "days" ? document.getElementById("lh25-days") : (formRef.current?.querySelector<HTMLElement>(`[name="${first2}"]:not([aria-hidden="true"])`) ?? document.getElementById(`lh25-${first2}`));
+          target2?.focus({ preventScroll: false });
+        }
       } else {
         // Not saved for a reason the page has no words for (network, server error): say so, keep the entries, log it.
         report(new Error("sponsor sign-up not saved"), { severity: "warning", tags: { source: "sponsor-signup", kind: res.kind } });
@@ -230,6 +245,7 @@ export function ClaimSection({
           <StarRule />
           <h2 id="lh25-thanks">{over ? C.thankYou.nextYearTitle : C.thankYou.title}</h2>
           <p className="lh25-thanks-body">{over ? C.thankYou.nextYearBody : C.thankYou.body}</p>
+          {done.email ? <p className="lh25-thanks-body" data-testid="sponsor-thanks-emailed">{C.thankYou.emailed.replace("{email}", done.email)}</p> : null}
           {over ? null : (
             <p className="lh25-thanks-days">
               <strong>{C.thankYou.yourDays}</strong> {done.anyDay ? C.thankYou.anyDay : daysLabel(done.days)}
@@ -237,7 +253,7 @@ export function ClaimSection({
           )}
           <p className="lh25-thanks-days" data-testid="sponsor-thanks-ship">
             {done.delivery === "helpr" ? (
-              <><strong>{C.thankYou.shipTo}</strong> {F.shipAddress}</>
+              <><strong>{C.thankYou.shipTo}</strong> {C.thankYou.shipInEmail}</>
             ) : (
               <><strong>{D.thankYou}</strong> {D.options.find((o) => o.value === done.delivery)?.label}</>
             )}

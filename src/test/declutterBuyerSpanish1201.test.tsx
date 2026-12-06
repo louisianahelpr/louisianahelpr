@@ -5,7 +5,7 @@
  * "one price, fee included"). These render each piece in Spanish and fail on the old English, and pin the prices.
  *
  * @mutate src/components/declutter/BuyingOrders.tsx | case "declined": return t("dbuy.rf.declined"); | case "declined": return "Handed over. The seller said no to your refund.";
- * @mutate src/components/declutter/BuyingOrders.tsx | return line.status === "missed" ? t("dbuy.end.ranOut") : t("dbuy.end.sellerCalledOff"); | return line.status === "missed" ? "The time to check out ran out. Nothing was charged." : t("dbuy.end.sellerCalledOff");
+ * @mutate src/components/declutter/BuyingOrders.tsx |     if (line.status === "missed") return struck ? `${t("dbuy.end.ranOut")} ${t("dbuy.end.struck")}` : t("dbuy.end.ranOut"); |     if (line.status === "missed") return struck ? `${t("dbuy.end.ranOut")} ${t("dbuy.end.struck")}` : "The time to check out ran out. Nothing was charged.";
  * @mutate src/components/declutter/BuyingOrders.tsx | {buyerPriceLabel(line.price_cents, t("dbuy.co.free"))}</span>} | {itemPriceLabel(line.price_cents)}</span>}
  * @mutate src/components/declutter/DeclutterCartWords.tsx | return lineCount === 1 ? buyerPriceLabel(l.price_cents, freeWord) : itemPriceLabel(l.price_cents); | return itemPriceLabel(l.price_cents);
  * @mutate src/components/declutter/DeclutterGiftPicker.tsx | { value: "", label: t("dbuy.gift.cardOnly") }, | { value: "", label: "Pay by card only" },

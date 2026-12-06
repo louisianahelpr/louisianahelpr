@@ -1,4 +1,5 @@
 import { useLayoutEffect, useState, type RefObject } from "react";
+import { HOME_WELCOME_KEY } from "@/lib/homeSkeleton";
 
 /**
  * Q2706 (B98, 11-04): the height a Home block had when it last finished loading on this device, at this width,
@@ -40,4 +41,19 @@ export function useReservedHeight(name: string | null, loading: boolean, measure
     saveReservedHeight(name, el ? el.offsetHeight : 0);
   });
   return reserve;
+}
+
+/**
+ * FTU-0092: Home remembers whether it last settled on the new-member block (Get started) on this device, so the route
+ * skeleton can draw a checklist-shaped bone on the next cold load (homeWelcome.ts reads it). Storage blocked: the
+ * next cold load draws the usual bones. The read lives in homeWelcome.ts, not here: the route skeleton importing this
+ * module split it out of Home's chunk into one more file on /home's critical path (Q178, land #5149).
+ */
+export function saveHomeWelcome(welcome: boolean): void {
+  try {
+    if (welcome) localStorage.setItem(HOME_WELCOME_KEY, "1");
+    else localStorage.removeItem(HOME_WELCOME_KEY);
+  } catch {
+    // storage blocked: the next cold load draws the usual bones
+  }
 }

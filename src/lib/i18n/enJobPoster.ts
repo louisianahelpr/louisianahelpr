@@ -37,7 +37,7 @@ export const enJobPoster = {
   // M8: the confirm before "Confirm" arrival on the Posted card.
   "jp.arriveTitle": "Did {name} arrive?",
   "jp.arriveTitleNoName": "Did your Helpr arrive?",
-  "jp.arriveBody": "Only confirm once they're at the job.",
+  "jp.arriveBody": "Only confirm if you know they're there, in person or on a call. This lets them start working.",
   "jp.arriveYes": "Yes, they're here",
   "jp.arriveNo": "Not yet",
   // M12: the applicants list with nobody in it yet.
@@ -46,6 +46,38 @@ export const enJobPoster = {
   "jp.shareJob": "Share job",
   "jp.copyJobLink": "Copy job link",
   "jp.idAtOffer": "Verify your ID with Stripe before you send an offer. It takes about 2 minutes, once. Then send it again.",
+  // FTU-0437: when the review you left shows to the other person.
+  "jp.review.notShownUntil": "{name} sees it once they review you, or on {day}.",
+  "jp.review.notShownYet": "Not shown to {name} yet.",
+  "jp.review.helprFallback": "your Helpr",
+  // FTU-0401: the fix form, from the open card's More.
+  "jp.notRight": "Something's not right",
+  "jp.notRightAriaCrew": "Something's not right: ask your crew to fix it before you approve",
+  "jp.notRightAriaHelpr": "Something's not right: ask your Helpr to fix it before you approve",
+  // Fix queue 12-03 Q1-14 (JOB-366): back from Stripe's tip page (useTipReturn).
+  "jp.tipReturnSent": "Your tip to {name} is on its way. They get all of it.",
+  "jp.tipReturnSentNoName": "Your tip is on its way. Your Helpr gets all of it.",
+  // Fix queue 12-03 Q1-14 review (JOB-366): create-payment answered recent:true (a tip for this Helpr went through in
+  // the last 10 minutes). Nothing was charged this time, so the sheet asks before a second tip (TipRecentAsk).
+  "jp.tipRecentAsk": "You tipped {name} a few minutes ago. Send another tip?",
+  "jp.tipRecentAskNoName": "You tipped your Helpr a few minutes ago. Send another tip?",
+  "jp.tipSendAnother": "Send another tip",
+  // JOB-564 (fix queue 12-03 Q1-14 review): Admin > Jobs and Admin > Disputes, in place of the decision buttons when
+  // the admin looking is the job's poster, its Helpr or on its crew (useViewerIsJobParty).
+  "jp.adminParty": "You're part of this job, so another admin has to do this.",
+  // FTU-0388 (audit 12-03): the fix-request notice on a Posted card, by name, naming only buttons that exist.
+  "jp.fixSaysDone": "{name} says it's fixed",
+  "jp.fixCheckIt": "Check it, then tap Approve and release. If you don't answer in time, Helpr support steps in. Your payment stays held.",
+  "jp.fixAnswerPassed": "The time to answer ran out. Helpr support will reach out. Your payment stays held.",
+  "jp.fixWaiting": "That's how long {name} has to fix it. After that you can open a dispute, or approve if you're happy.",
+  "jp.fixLate": "{name} didn't fix it in time. You can open a dispute or approve.",
+  // FTU-0247 (audit 12-03): hiding cancelled posts from the Posted list (this device only, never a delete).
+  "jp.bulkSelect": "Hide cancelled posts",
+  "jp.bulkHide": "Hide",
+  "jp.bulkHideAria1": "Hide 1 post from this list",
+  "jp.bulkHideAria": "Hide {n} posts from this list",
+  "jp.bulkHidden": "Hidden from this list",
+  "jp.bulkUndo": "Undo",
 } as const;
 
 addEnglish(enJobPoster);

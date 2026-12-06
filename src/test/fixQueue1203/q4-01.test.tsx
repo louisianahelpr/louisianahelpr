@@ -9,7 +9,7 @@
  * @mutate src/components/landing/LiveJobsSection.tsx |           const net = computeNet(budget, 0, Number(j.urgent_fee ?? 0), helpers, fee, j).netEarnings; |           const net = computeNet(budget, 0, Number(j.urgent_fee ?? 0), helpers, 0, j).netEarnings;
  * @mutate src/components/landing/HeroSection.tsx |                   name={SEARCH_PARAM} |
  * @mutate src/components/landing/FreshDeclutterStrip.tsx |             loading={firstRow ? "eager" : "lazy"} |             loading="lazy"
- * @mutate src/components/profile/profileLanding/SettingsSection.tsx | text-ds-13 lg:text-ds-16 font-semibold | text-ds-13 font-semibold
+ * @mutate src/components/profile/profileLanding/SettingsSection.tsx | text-ds-15 lg:text-ds-16 font-semibold | text-ds-15 font-semibold
  * @mutate src/components/landing/FreshDeclutterStrip.tsx | const FIRST_ROW = 2; | const FIRST_ROW = 6;
  * @mutate src/components/landing/LandingProof.tsx | export const PROOF_RECORDED_AT = "2026-10-23"; | export const PROOF_RECORDED_AT = "2026-08-01";
  * @mutate scripts/check-staleness.mjs |   if (days < LANDING_PROOF_MAX_DAYS - LANDING_PROOF_WARN_DAYS) return [];\n |

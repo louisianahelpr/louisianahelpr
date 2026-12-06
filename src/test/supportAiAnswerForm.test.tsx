@@ -4,7 +4,7 @@
  * "Still send to the team" (contact-support, as before). The ticket goes to the team unless they say it was
  * answered, and any AI failure, or the switch being off, sends it exactly as before.
  *
- * @mutate src/pages/info/Support.tsx |     if (aiOn && askedKey !== key) { |     if (false) {
+ * @mutate src/pages/info/Support.tsx |     if (aiOn && askedKey !== key && !skipsAiCheck(draft.topic, initialSubject)) { |     if (false) {
  * @mutate src/pages/info/Support.tsx |       if (answer) {\n        setSuggestion(answer);\n        return;\n      } |
  * @mutate src/pages/info/Support.tsx | onAnswered={() => setAnsweredByAi(true)} | onAnswered={sendTicket}
  */
@@ -51,10 +51,12 @@ import Support from "@/pages/info/Support";
 
 function mountAndFill() {
   render(
-    <MemoryRouter initialEntries={["/support?topic=other&subject=Payout%20timing"]}>
+    // FTU-0948: a subject a screen filled in skips the AI, so this test types its own.
+    <MemoryRouter initialEntries={["/support?topic=other"]}>
       <Support />
     </MemoryRouter>,
   );
+  fireEvent.change(screen.getByLabelText(/subject/i), { target: { value: "Payout timing" } });
   fireEvent.change(screen.getByLabelText(/message/i), { target: { value: "When do I get paid for a job I finished?" } });
   fireEvent.click(screen.getByRole("button", { name: /send/i }));
 }
@@ -100,8 +102,9 @@ describe("/support: Claude's answer before the ticket is sent", () => {
       state.invokes = [];
       state.aiResult = aiResult;
       const { unmount } = render(
-        <MemoryRouter initialEntries={["/support?topic=other&subject=Payout%20timing"]}><Support /></MemoryRouter>,
+        <MemoryRouter initialEntries={["/support?topic=other"]}><Support /></MemoryRouter>,
       );
+      fireEvent.change(screen.getByLabelText(/subject/i), { target: { value: "Payout timing" } });
       fireEvent.change(screen.getByLabelText(/message/i), { target: { value: "When do I get paid for a job I finished?" } });
       fireEvent.click(screen.getByRole("button", { name: /send/i }));
       await waitFor(() => expect(names()).toEqual(["support-ai-answer", "contact-support"]));

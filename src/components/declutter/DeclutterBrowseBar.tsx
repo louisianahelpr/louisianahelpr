@@ -24,6 +24,8 @@ export interface OriginAsk {
   zip?: string | null;
   /** A signed-out guest (BUY-16): no profile, so never "add your ZIP code in your profile" (AUD31-75). */
   guest?: boolean;
+  /** DEC-010: the miles come from where a saved search was saved (`near=`). */
+  fromSavedSearch?: boolean;
 }
 
 /** Whether to offer "Use my location" / "Try my location again": not while asking, not once the device gave a fix. */

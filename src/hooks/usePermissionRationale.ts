@@ -15,6 +15,9 @@
  */
 import { useState, useCallback } from "react";
 import { isNativePlatform } from "@/lib/nativeInit";
+import { useLanguage } from "@/lib/i18n/language";
+// FTU-0115 (12-03): perm.* (the explainer's words, English and Spanish) is registered by PermissionRationaleDialog.tsx,
+// the lazy sheet that shows them, not here: this hook sits in Home's first-load chunk (browse-home-shared).
 
 export type PermissionKind =
   | "camera"
@@ -38,13 +41,14 @@ interface RationaleCopy {
 const COPY: Record<PermissionKind, RationaleCopy> = {
   camera: {
     icon: "📷",
-    title: "Camera Access",
-    body: "Helpr uses your camera to take before/after photos of jobs. Photos stay private and are only shared with the other person on the job.",
+    title: "Camera",
+    // FTU-0129: listing and profile photos are public, so the sheet never promises every photo stays private.
+    body: "Take photos for your listings, your profile and your jobs. Listing and profile photos are public. Job photos are shared only with the other person on the job.",
     cta: "Allow camera",
   },
   photos: {
     icon: "🖼️",
-    title: "Photo Library",
+    title: "Photo library",
     body: "Pick existing photos from your library to show job details, completed work, or your portfolio. Helpr never reads photos you don't pick.",
     cta: "Choose from library",
   },
@@ -324,6 +328,19 @@ function explainThenRun(kind: PermissionKind, runNativeCall: () => Promise<void>
   });
 }
 
+/** FTU-0115: the kind's words from esPermission.ts (t() falls back to English until the Spanish chunk arrives). */
+function spanishCopy(kind: PermissionKind, tr: ReturnType<typeof useLanguage>["t"]): RationaleCopy {
+  const guest =
+    kind === "location" ? tr("perm.location.guestBody") : kind === "declutter_location" ? tr("perm.declutter_location.guestBody") : undefined;
+  return {
+    icon: COPY[kind].icon,
+    title: tr(`perm.${kind}.title`),
+    body: tr(`perm.${kind}.body`),
+    guestBody: guest,
+    cta: tr(`perm.${kind}.cta`),
+  };
+}
+
 /**
  * Subscriber for the global rationale dialog component.
  * Mounted once at the app root; reads state, renders the dialog.
@@ -336,14 +353,19 @@ export function usePermissionRationaleState() {
       listeners.delete(fn);
     };
   }, []);
+  // FTU-0115: re-render when the language (or the Spanish dictionary) changes.
+  const { lang, t } = useLanguage();
   // sync
   if (state !== externalState) setLocal(externalState);
+  // FTU-0115 (12-03): a Spanish member's sheet reads perm.* (esPermission.ts); English stays COPY's own words.
+  const kindCopy = state.kind ? (lang === "es" ? spanishCopy(state.kind, t) : COPY[state.kind]) : null;
   // Owner 11-20: an ask in context keeps the kind's icon and button, with its own question and line.
   // An ask in context brings its own line, so the kind's guest line (#46) does not replace it.
-  const base = state.kind ? (state.words ? { ...COPY[state.kind], ...state.words, guestBody: undefined } : COPY[state.kind]) : null;
+  const base = kindCopy ? (state.words ? { ...kindCopy, ...state.words, guestBody: undefined } : kindCopy) : null;
   // 5.1.1(iv): the one button says what it does next (the OS prompt follows), not "Turn on notifications".
-  const copy = base && state.continueOnly ? { ...base, cta: "Continue" } : base;
-  return { state, subscribe, copy, setState };
+  const copy = base && state.continueOnly ? { ...base, cta: lang === "es" ? t("perm.continue") : "Continue" } : base;
+  const notNow = lang === "es" ? t("perm.notNow") : "Not now";
+  return { state, subscribe, copy, notNow, setState };
 }
 
 export const __resolveRationale = (granted: boolean) => {

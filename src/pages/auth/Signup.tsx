@@ -19,6 +19,7 @@ import { TurnstileField } from "@/components/auth/TurnstileField";
 import { useCaptcha } from "@/hooks/useCaptcha";
 import { isCaptchaError } from "@/lib/turnstile";
 import { peekJobIntent, peekSignupRedirectItem, signupSubtitle } from "@/lib/jobIntent";
+import { peekSignupResume } from "@/lib/signupResume";
 import { useSignupEntry } from "./signup/useSignupEntry";
 import { hapticMedium, hapticSuccess, hapticError } from "@/lib/haptics";
 import {
@@ -224,7 +225,7 @@ const Signup = () => {
       const signingUp = captcha.run((captchaToken) => supabase.auth.signUp({
         email: email.trim(),
         password,
-        options: { emailRedirectTo: getSignupConfirmRedirect(peekJobIntent(), peekSignupRedirectItem()), data: { full_name: fullName, lang: getLang() }, captchaToken },
+        options: { emailRedirectTo: getSignupConfirmRedirect(peekJobIntent(), peekSignupRedirectItem(), peekSignupResume()), data: { full_name: fullName, lang: getLang() }, captchaToken },
       }));
       // After signUp has TAKEN the ready token (runWithCaptcha asks synchronously), so the capture waits for the next
       // one instead of holding signUp on a fresh challenge. ONE "finish signing up" reminder (owner 2026-10-09); never
@@ -240,7 +241,8 @@ const Signup = () => {
         // Privacy-first: never confess whether an email is registered (see
         // noteSignupRedirect for the enumeration reasoning).
         noteSignupRedirect();
-        navigate("/login");
+        // FTU-0029 (2): carry the typed email so Log in is filled in (Login reads location.state.email).
+        navigate("/login", { state: { email: email.trim() } });
         return;
       }
       if (authError) throw authError;
@@ -386,7 +388,9 @@ const Signup = () => {
 
   // Subtitles only where they carry information: a reason line (e.g. "Create an account to get alerts"), else the
   // card's default.
-  const subtitle = signupSubtitle(searchParams.get("reason"), searchParams.get("redirect"));
+  // FTU-0029 (1): the helper install funnel lands on /signup?intent=helper (cppRouting); say what they came for.
+  const subtitle = signupSubtitle(searchParams.get("reason"), searchParams.get("redirect"))
+    ?? (searchParams.get("intent") === "helper" ? t("signup.helperSubtitle") : undefined);
 
   // No `desktopBrandPanel`: the AuthBrandPane (deleted unused 2026-08-25) was only the H emblem, stacked ABOVE the form
   // at lg+ with the heading row's own emblem below: two marks, and the Google button pushed off a 922px-tall window.

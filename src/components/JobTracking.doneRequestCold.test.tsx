@@ -98,6 +98,6 @@ describe("AUD31-79: a done request from the job page opens the confirm on a cold
       />,
     );
     expect(await screen.findByRole("button", { name: /mark it done/i })).toBeTruthy();
-    expect(await screen.findByText("Mark this job complete?", {}, { timeout: 2000 })).toBeTruthy();
+    expect(await screen.findByText("Mark it done?", {}, { timeout: 2000 })).toBeTruthy();
   });
 });

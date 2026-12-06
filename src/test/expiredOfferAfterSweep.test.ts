@@ -71,7 +71,7 @@ describe("Q1207: the sweep's expiry close keeps saying the offer expired", () =>
     const a = afterSweep("offer_expired");
     expect(deriveHelperWait(a)).toBe("offer_expired");
     expect(helperStatusLine(a).detail).toBe("The offer expired");
-    expect(helperStatusLine(a).detail).not.toBe("You weren't picked");
+    expect(helperStatusLine(a).detail).not.toBe("Not picked this time");
   });
 
   it("a plain rejection still reads 'You weren't picked' (control)", () => {

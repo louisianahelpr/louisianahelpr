@@ -198,7 +198,7 @@ describe("BrowseMap pins", () => {
   // map markers instead of an empty-state.
   //
   // THIS TEST USED TO WAIT FOR NOTHING. It was
-  // `await waitFor(() => expect(screen.queryByText("Empty map for now."))
+  // `await waitFor(() => expect(screen.queryByText("Nothing posted yet."))
   // .not.toBeInTheDocument())` — and the map's FIRST paint, before the RPC has
   // resolved, has no empty-state card either (`loading` renders the surface,
   // not the card). So the callback passed on poll #1 and the assertion proved
@@ -220,7 +220,7 @@ describe("BrowseMap pins", () => {
     const calls = map.addAnnotations.mock.calls;
     const pinned = calls[calls.length - 1]?.[0] as unknown[];
     expect(pinned).toHaveLength(3);
-    expect(screen.queryByText("Empty map for now.")).not.toBeInTheDocument();
+    expect(screen.queryByText("Nothing posted yet.")).not.toBeInTheDocument();
   });
 });
 
@@ -304,7 +304,7 @@ describe("BrowseMap — viewer-local exclusions (B1/B3, and 2026-09-19)", () => 
     render(<BrowseMap exclusions={exclude({ appliedJobIds: new Set(["job-1", "job-2"]) })} />);
 
     await waitFor(() => {
-      expect(screen.getByText("Empty map for now.")).toBeInTheDocument();
+      expect(screen.getByText("Nothing posted yet.")).toBeInTheDocument();
     });
   });
 
@@ -317,7 +317,7 @@ describe("BrowseMap — viewer-local exclusions (B1/B3, and 2026-09-19)", () => 
     await waitFor(() => {
       expect(screen.getByTestId("browse-map-surface")).toBeInTheDocument();
     });
-    expect(screen.queryByText("Empty map for now.")).not.toBeInTheDocument();
+    expect(screen.queryByText("Nothing posted yet.")).not.toBeInTheDocument();
   });
 
   // Owner, 2026-09-19: "map shows 7 jobs. list shows 4." The three missing
@@ -329,7 +329,7 @@ describe("BrowseMap — viewer-local exclusions (B1/B3, and 2026-09-19)", () => 
     render(<BrowseMap exclusions={exclude({ dismissedJobIds: new Set(["job-1", "job-2"]) })} />);
 
     await waitFor(() => {
-      expect(screen.getByText("Empty map for now.")).toBeInTheDocument();
+      expect(screen.getByText("Nothing posted yet.")).toBeInTheDocument();
     });
   });
 
@@ -340,7 +340,7 @@ describe("BrowseMap — viewer-local exclusions (B1/B3, and 2026-09-19)", () => 
     render(<BrowseMap exclusions={exclude({ savedOnlyJobIds: new Set() })} />);
 
     await waitFor(() => {
-      expect(screen.getByText("Empty map for now.")).toBeInTheDocument();
+      expect(screen.getByText("Nothing posted yet.")).toBeInTheDocument();
     });
   });
 });
@@ -350,7 +350,7 @@ describe("BrowseMap — viewer-local exclusions (B1/B3, and 2026-09-19)", () => 
 // blank grey box.
 // NIGHT-JOBSMA5-4 (audit 10-30 night): the shaded "Busy right now" circles had no label on the map. A key says what
 // they are while a circle is drawn, and is absent when no pin has a parish to shade.
-// @mutate src/components/BrowseMap.tsx | {!mapKitUnusable && tilesSettled && busyShown && <BusyAreasMapKey />} | {null}
+// @mutate src/components/BrowseMap.tsx | {!mapKitUnusable && tilesSettled && <BusyAreasMapKey busy={busyShown} clusters={clustersShown} />} | {null}
 // @mutate src/components/browseMap/useMapLayersSync.ts |       setShown(overlaysRef.current.length > 0); |       setShown(true);
 // Owner 2026-11-17 (signed-in tweaks, item 2): while Apple's tiles load, a flat solid "Loading map…" veil, and no
 // circles on the grey grid; both lift at the map's first framing (region-change-end) or the fallback.
@@ -412,6 +412,48 @@ describe("BrowseMap busy-area key (NIGHT-JOBSMA5-4)", () => {
     map.region = { span: { latitudeDelta: 1.5, longitudeDelta: 1.5 } };
     act(() => regionEnd());
     await waitFor(() => expect(fill()).toBeCloseTo(full, 5));
+  });
+
+  // V-101 (fix queue 12-03 Q4-35): a numbered cluster is explained even when nothing is shaded, and the bubble sits
+  // above its point (tail tip on the point) so it no longer covers the city name drawn there.
+  // @mutate src/components/BrowseMap.tsx |   const clustersShown = useClustersShown(mapRef, mapReady); |   const clustersShown = false;
+  // @mutate src/components/browseMap/useMapLayersSync.ts |     const check = () => setShown(el.querySelector(".browse-map-cluster") !== null); |     const check = () => setShown(false);
+  // @mutate src/components/BrowseMap.tsx | { calloutEnabled: false, anchorOffset }); | { calloutEnabled: false });
+  it("V-101: a cluster on a map with no shading still gets the key, and the bubble is lifted off its point", async () => {
+    rpcResolver.value = [makeJob(1, { parish: null }), makeJob(2, { parish: null })];
+    // jsdom ships no DOMPoint; the cluster's anchor offset is the thing under test.
+    const g = globalThis as { DOMPoint?: unknown };
+    const hadDOMPoint = g.DOMPoint;
+    if (typeof g.DOMPoint !== "function") g.DOMPoint = class { constructor(public x: number, public y: number) {} };
+    try {
+    const { BrowseMap } = await import("./BrowseMap");
+    render(<BrowseMap />);
+    await screen.findByTestId("browse-map-surface");
+    await waitFor(() => expect(mapInstances.length).toBeGreaterThan(0));
+    const map = mapInstances[mapInstances.length - 1] as unknown as (typeof mapInstances)[number] & {
+      addEventListener: ReturnType<typeof vi.fn>; element: HTMLElement; annotationForCluster?: (c: unknown) => { factory: () => HTMLElement; options?: { anchorOffset?: { y: number } } };
+    };
+    await waitFor(() => expect(map.addAnnotations).toHaveBeenCalled());
+    // The map's first framing ends, so the tiles count as settled and a key could show.
+    act(() => map.addEventListener.mock.calls.filter((c) => c[0] === "region-change-end").forEach((c) => (c[1] as () => void)()));
+    expect(screen.queryByTestId("browse-map-busy-key")).toBeNull();
+    const calls = map.addAnnotations.mock.calls;
+    const pins = calls[calls.length - 1]?.[0] as Array<{ coordinate: unknown; options?: { data?: unknown } }>;
+    const cluster = map.annotationForCluster!({ coordinate: pins[0].coordinate, memberAnnotations: pins.map((a) => ({ coordinate: a.coordinate, data: a.options?.data })) });
+    // A cluster of two jobs: a 36 px bubble plus its 10 px tail, so the tail tip lands on the point.
+    expect(cluster.options?.anchorOffset?.y).toBe(-28);
+    const bubble = cluster.factory();
+    act(() => { map.element.appendChild(bubble); });
+    expect(await screen.findByTestId("browse-map-busy-key")).toHaveTextContent("A number means a few jobs close together.");
+    const key = screen.getByTestId("browse-map-busy-key");
+    expect(key).not.toHaveTextContent("Shaded");
+    act(() => { bubble.remove(); });
+    // The key that was drawn leaves (waiting on THAT node, so the wait cannot pass on a first paint).
+    await waitFor(() => expect(key.isConnected).toBe(false));
+    expect(screen.queryByTestId("browse-map-busy-key")).toBeNull();
+    } finally {
+      g.DOMPoint = hadDOMPoint;
+    }
   });
 
   it("shows no key when no pin has a parish (nothing is shaded)", async () => {
@@ -640,7 +682,7 @@ describe("BrowseMap pin popup — reuses JobCard via mapJobToEnrichedJob", () =>
 // padding lifts them (measured 10-31, B37: padding bottom 112 moved both up by exactly 112 CSS px; shots in
 // ~/.lh-shots/b37-1031/map/), and it frames every region inside the padded area, so the fit must not inset the band
 // a second time.
-// @mutate src/components/browseMap/useMapLayersSync.ts |       map.padding = new mk.Padding!(0, 0, band, 0); |       map.padding = new mk.Padding!(0, 0, 0, 0);
+// @mutate src/components/browseMap/useMapLayersSync.ts |       map.padding = new mk.Padding!(MAP_EDGE_PAD_PX, MAP_EDGE_PAD_PX, band, MAP_EDGE_PAD_PX); |       map.padding = new mk.Padding!(MAP_EDGE_PAD_PX, MAP_EDGE_PAD_PX, 0, MAP_EDGE_PAD_PX);
 // @mutate src/components/browseMap/useMapLayersSync.ts |     const band = padded.current ? 0 : clearanceProbeRef.current?.offsetHeight ?? 0; |     const band = clearanceProbeRef.current?.offsetHeight ?? 0;
 describe("BrowseMap keeps Apple's logo and Legal above the dock (NIGHT-JOBSMA5-3)", () => {
   it("pads the map by the dock band once, and the fit does not inset it again", async () => {
@@ -657,7 +699,7 @@ describe("BrowseMap keeps Apple's logo and Legal above the dock (NIGHT-JOBSMA5-3
       await waitFor(() => expect(mapInstances.length).toBeGreaterThan(0));
       const map = mapInstances[mapInstances.length - 1] as unknown as { padding?: Padding; setRegionAnimated: ReturnType<typeof vi.fn> };
       await waitFor(() => expect(map.padding).toBeInstanceOf(Padding));
-      expect([map.padding!.top, map.padding!.right, map.padding!.bottom, map.padding!.left]).toEqual([0, 0, 112, 0]);
+      expect([map.padding!.top, map.padding!.right, map.padding!.bottom, map.padding!.left]).toEqual([48, 48, 112, 48]); // V-101 (Q4-35) added the 48 px edge pad on the other three sides
 
       // The same two pins framed with no inset, and with the 112 px band inset by hand (the old way).
       const { fitToPins } = await import("./browseMap/MapLayers");

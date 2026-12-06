@@ -19,6 +19,8 @@ import { useCheckoutPage } from "@/components/payments/useCheckoutPage";
 import { asksForEmbeddedCheckout } from "@/lib/payments/checkoutPage";
 import { useFeature } from "@/hooks/useFeature";
 import { Button } from "@/components/ui/button";
+import { t as tr } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclSell";
 
 const money = "font-semibold tabular-nums text-[hsl(var(--accent-ink))]";
 const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
@@ -35,7 +37,10 @@ function raiseLine(r: DeliveryRaise): string {
 export function DeliveryRaisePanel({ orderId }: { orderId: string }) {
   const qc = useQueryClient();
   const status = useQuery(deliveryRaiseQuery(orderId));
-  const [dollars, setDollars] = useState("10");
+  // FTU-0984: the field starts empty and the form stays folded behind "No Helpr yet? Offer more pay", so a buyer who
+  // just paid is not met with a filled-in second payment.
+  const [dollars, setDollars] = useState("");
+  const [formOpen, setFormOpen] = useState(false);
   const [opening, setOpening] = useState(false);
   // Phase W (owner 11-27): on the website, Stripe's form opens inside our own sheet (embedded_checkout switch).
   const embeddedOn = useFeature("embedded_checkout");
@@ -80,7 +85,7 @@ export function DeliveryRaisePanel({ orderId }: { orderId: string }) {
         <h3 className="text-ds-15 font-semibold">{s.can_raise ? "Raise the pay" : "Delivery pay"}</h3>
         {s.can_raise && (
           <p className="text-ds-13 text-muted-foreground">
-            No Helpr has taken this yet. Offering more can help: Helprs see the new pay as soon as you pay.
+            {tr("ddv.raise.line")}
           </p>
         )}
       </div>
@@ -89,7 +94,12 @@ export function DeliveryRaisePanel({ orderId }: { orderId: string }) {
           {s.raises.map((r, i) => <li key={`${r.paid_at ?? ""}-${i}`}>{raiseLine(r)}</li>)}
         </ul>
       )}
-      {s.can_raise && (
+      {s.can_raise && !formOpen && (
+        <Button type="button" variant="outline" size="sm" onClick={() => setFormOpen(true)}>
+          {tr("ddv.raise.open")}
+        </Button>
+      )}
+      {s.can_raise && formOpen && (
         <form
           className="space-y-3"
           onSubmit={(e) => {

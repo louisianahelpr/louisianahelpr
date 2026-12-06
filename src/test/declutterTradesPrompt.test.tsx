@@ -13,7 +13,7 @@
  * @mutate src/components/declutter/SellTradesRow.tsx |   if (form.free) return null; |
  * @mutate src/lib/declutter/tradesPrompt.ts |   if (row?.trades_prompt_answered_at) return false; |
  * @mutate src/components/declutter/useSellerDefaultsPrefill.ts |     setTradesWanted?.(row?.acceptsTrades === true); |     setTradesWanted?.(true);
- * @mutate src/components/declutter/DeclutterMineViews.tsx |           <DeclutterTradesPrompt userId={userId} />\n |
+ * @mutate src/components/declutter/DeclutterMineViews.tsx |           {showTools && <DeclutterTradesPrompt userId={userId} />}\n |
  * @mutate src/components/declutter/SellSummaryCard.tsx |         <SellTradesRow s={s} />\n |
  */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -119,7 +119,7 @@ describe("Declutter trades prompt (owner 11-08)", () => {
     first.unmount();
     db.answered = null;
     renderCard();
-    fireEvent.click(await screen.findByRole("button", { name: "Not now" }));
+    fireEvent.click(await screen.findByRole("button", { name: "No thanks" }));
     await waitForElementToBeRemoved(() => screen.queryByText("Turn on trades for all your listings?")); // removed, not merely absent (waitForEmptyIsVacuous)
     expect(db.rpc[1]).toEqual(["declutter_trades_prompt_answer", { p_turn_on: false }]);
   });

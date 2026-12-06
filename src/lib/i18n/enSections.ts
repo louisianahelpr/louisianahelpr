@@ -10,7 +10,7 @@ export const enSections = {
   "section.noun.jobs": "jobs",
   "section.noun.jobsAndItems": "jobs and items",
   "section.noun.postedJobs": "posted jobs",
-  "section.noun.jobsWorking": "jobs you're working",
+  "section.noun.jobsWorking": "jobs you're working on",
   "section.noun.homes": "homes",
   "section.noun.shops": "shops",
   "section.noun.declutter": "Declutter",

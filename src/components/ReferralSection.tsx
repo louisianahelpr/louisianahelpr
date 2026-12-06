@@ -9,7 +9,6 @@ import { toast } from "sonner";
 import { useReferralData } from "@/hooks/useReferralData";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { queryKeys } from "@/lib/queryKeys";
-import { ReferralExtras } from "@/components/profile/ReferralExtras";
 import { EnterReferralCodeCard } from "@/components/referral/EnterReferralCodeCard";
 import { getPublicSiteUrl } from "@/lib/authRedirects";
 import { requireBiometric } from "@/lib/biometricGate";
@@ -199,8 +198,10 @@ const ReferralSection = ({ userId }: { userId: string }) => {
       {/* Spec v2 rebuild (audit 2026-10-21): the one card; no rust wash, no
           olive double border (olive is for actions, and the code is not one). */}
       <div className="rounded-[20px] liquid-glass p-6 space-y-4 text-center">
-        {/* Audit 11-10 W5 F466: the rule reads ABOVE the code ("Signed up 2" beside "Total earned $0" asked why). */}
-        <p className="font-sans leading-snug text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+        {/* Audit 11-10 W5 F466: the rule reads ABOVE the code ("Signed up 2" beside "Total earned $0" asked why).
+            V-386 (fix queue 12-3 Q4-09): it was 12px gray, the smallest text on the page, so people skipped the one
+            line that says what the page offers. Now 16px ink, with the $5 in bold at 20px. */}
+        <p data-referral-rule="" className="font-sans leading-snug text-ds-16" style={{ color: "hsl(var(--ink-deep))" }}>
           {/* "Up to 5 friends ($25 max)" was wrong for exactly the users this
               program creates. `enforce_referral_cap` counts a user's
               referrer_bonus AND first_job_bonus rows against one cap of 5, so
@@ -209,7 +210,7 @@ const ReferralSection = ({ userId }: { userId: string }) => {
               by running the live trigger in PGlite: the referrer topped out at
               $25 across 5 credits and the 6th was silently suppressed. The
               enforced ceiling is the dollar figure, so that is what we state. */}
-          {wordInLang("ref.ruleA", "When a friend joins with your code, ")}<span className="font-semibold not-italic" style={{ color: "hsl(var(--ink-deep))" }}>{wordInLang("ref.ruleB", "you each get $5")}</span>{wordInLang("ref.ruleC", " once you have both finished a job or a Declutter sale or purchase, up to $25 in referral credits.")}
+          {wordInLang("ref.ruleA", "When a friend joins with your code, ")}<span className="font-bold not-italic text-ds-20" style={{ color: "hsl(var(--ink-deep))" }}>{wordInLang("ref.ruleB", "you each get $5")}</span>{wordInLang("ref.ruleC", " once you have both finished a job or a Declutter sale or purchase, up to $25 in referral credits.")}
         </p>
         <p className="text-ds-13 font-sans text-muted-foreground">
           {wordInLang("ref.yourCode", "Your referral code")}
@@ -354,15 +355,16 @@ const ReferralSection = ({ userId }: { userId: string }) => {
         </div>
       )}
 
-      {/* Tier ladder — a tactile sense of "next milestone, how far to go".
-          Self-contained so we don't churn the parent on credit refreshes. */}
-      <ReferralExtras
-        referralCount={referralCount}
-        earnedFromReferrals={earnings.fromReferring}
-      />
-
+      {/* V-385 (fix queue 12-3 Q4-09): the "Referral rewards" card (ReferralExtras) is gone. It said the $5 rule a
+          third time and the same $0 twice more ("$0 from referrals", "$0 of $25 earned") under the tiles that already
+          show Earned and To cash out; the $25 ceiling is in the headline above the code. Credit that is not from
+          referring someone is still listed in the breakdown card (VN-45). */}
       {/* How it works */}
       <div className="rounded-[20px] liquid-glass p-card">
+        {/* V-385: the steps say what they are. h2: the page h1 is the tab title (ProfileTabHeader). */}
+        <h2 data-referral-how="" className="font-sans font-bold leading-tight text-ds-16 text-foreground mb-3">
+          {wordInLang("ref.howItWorks", "How it works")}
+        </h2>
         <div className="space-y-3">
           {[
             wordInLang("ref.step1", "Share your code with friends"),

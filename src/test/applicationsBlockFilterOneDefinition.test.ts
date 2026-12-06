@@ -100,8 +100,10 @@ describe("Q341: applicant list and counters share ONE blocked filter", () => {
       .sort();
     // Exact, both ways. useDashboardData reads user_blocks for the HELPER's job
     // feed (whose posters to hide), not to filter anyone's applicants — its
-    // applications read is the helper's own rows.
-    expect(dupes).toEqual(["src/hooks/useDashboardData.ts"]);
+    // applications read is the helper's own rows. moreJobsExclusions (JOB-302, the Job done prompt's "More jobs")
+    // is the same Browse exclusion: blocked POSTERS' jobs are hidden, and its applications read is the helper's own
+    // rows (.eq("helper_id", userId)), never anyone's applicants.
+    expect(dupes).toEqual(["src/components/completionPrompts/moreJobsExclusions.ts", "src/hooks/useDashboardData.ts"]);
   });
 
   it("the inventory of src/ files that read applications is exact", () => {
@@ -113,6 +115,8 @@ describe("Q341: applicant list and counters share ONE blocked filter", () => {
         "src/components/admin/adminReports/fetchReports.ts",
         "src/components/admin/adminHealth/useHealthData.ts",
         "src/components/admin/useAdminUserSummaries.ts",
+        // JOB-302 (the Job done prompt's "More jobs"): the helper's OWN applications (helper_id = self) among the candidates.
+        "src/components/completionPrompts/moreJobsExclusions.ts",
         // Admin Jobs → Active applicant counts (2026-10-09): admin-only policy, every row.
         "src/components/admin/adminJobs/useApplicantCounts.ts",
         "src/components/dashboard/jobDetailDialog/useJobDetailData.ts",

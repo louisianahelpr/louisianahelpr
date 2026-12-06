@@ -95,7 +95,7 @@ describe("Declutter trades, client (slice 2)", () => {
     // Trades audit 11-08 #22: no read of its own any more; the item read's accepts_trades decides at once.
     const { container } = renderButton();
     expect(container.querySelector("[data-offer-trade]")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Offer a trade" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Or offer a trade" })).toBeNull();
     expect(client.getQueryCache().getAll().filter((q) => q.state.fetchStatus !== "idle")).toEqual([]);
   });
 
@@ -105,7 +105,7 @@ describe("Declutter trades, client (slice 2)", () => {
       { id: "box", title: "Box", status: "live", current_price_cents: 0 },
     ];
     renderButton();
-    fireEvent.click(await screen.findByRole("button", { name: "Offer a trade" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Or offer a trade" }));
     const chair = await screen.findByRole("radio", { name: /Chair/ });
     expect(screen.queryByRole("radio", { name: /Box/ })).toBeNull();
     const send = screen.getByRole("button", { name: "Send trade offer" });
@@ -117,7 +117,7 @@ describe("Declutter trades, client (slice 2)", () => {
 
   it("F359g: under Offer a trade, one line says what a trade is (no money, each picks up the other's item)", async () => {
     const { container } = renderButton();
-    await screen.findByRole("button", { name: "Offer a trade" });
+    await screen.findByRole("button", { name: "Or offer a trade" });
     expect(container.querySelector("[data-offer-trade-what]")?.textContent?.trim())
       .toBe("Swap one of your listings for this. No money changes hands, and each of you picks up the other's item.");
   });
@@ -128,7 +128,7 @@ describe("Declutter trades, client (slice 2)", () => {
     state.trades = [trade("t-other", "elsewhere")];
     const first = renderButton();
     await waitFor(() => expect(client.getQueryCache().getAll().every((q) => q.state.fetchStatus === "idle")).toBe(true));
-    expect(screen.getByRole("button", { name: "Offer a trade" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Or offer a trade" })).toBeTruthy();
     first.unmount();
     state.trades = [trade("t-other", "elsewhere"), trade("t1", "want")];
     const { container } = renderButton();
@@ -140,12 +140,12 @@ describe("Declutter trades, client (slice 2)", () => {
     expect(box.textContent).toContain("You offered your Bluetooth speaker in trade");
     expect(box.textContent).toContain("Waiting on the seller.");
     expect(screen.getByRole("link", { name: "See it in Buying" }).getAttribute("href")).toBe("/declutter?tab=buying");
-    expect(screen.queryByRole("button", { name: "Offer a trade" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Or offer a trade" })).toBeNull();
   });
 
   it("a buyer with nothing to trade is told how to list one", async () => {
     renderButton();
-    fireEvent.click(await screen.findByRole("button", { name: "Offer a trade" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Or offer a trade" }));
     expect(await screen.findByText(/You have no listings up to trade/)).toBeTruthy();
   });
 
@@ -165,7 +165,7 @@ describe("Declutter trades, client (slice 2)", () => {
         </MemoryRouter>
       </QueryClientProvider>,
     );
-    fireEvent.click(await screen.findByRole("button", { name: "Offer a trade" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Or offer a trade" }));
     const empty = await waitFor(() => {
       const el = document.querySelector("[data-offer-trade-empty]");
       expect(el).not.toBeNull();
@@ -186,7 +186,7 @@ describe("Declutter trades, client (slice 2)", () => {
   it("DB3-2: with a listing to trade the sheet still ends in Send trade offer", async () => {
     state.mine = [{ id: "mine-1", title: "Table lamp", status: "live", current_price_cents: 1500 }];
     renderButton();
-    fireEvent.click(await screen.findByRole("button", { name: "Offer a trade" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Or offer a trade" }));
     expect(await screen.findByRole("button", { name: "Send trade offer" })).toBeDisabled();
     expect(screen.queryByRole("button", { name: "List an item" })).toBeNull();
   });

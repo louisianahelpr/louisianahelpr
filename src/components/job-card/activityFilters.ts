@@ -6,7 +6,10 @@ import { useExpiryClock } from "@/lib/useExpiryClock";
 import { isDirectOffer, offerClock } from "@/components/job-card/offerClock";
 import type { Job, AppliedApp } from "@/components/job-card/activityConstants";
 import { cardPaymentProblem } from "@/lib/jobPaymentCardState";
-import { arrivalEstablished } from "@/lib/arrivalGate";
+// The rule itself, not src/lib/arrivalGate.ts: that module now registers its own copy (enTracker) on import, so
+// importing it runs its chunk (job-lifecycle), which carries the What next sheet and the whole dialog stack onto
+// Home's and Profile's first load (critical-path, #5149: /home 294 -> 319 KB gz). arrivalGate re-exports this.
+import { arrivalEstablished } from "../../../supabase/functions/_shared/arrivalRule";
 import { beforePhotoIsThePrimary } from "@/components/job-card/primaryPhotoAsk";
 import { NEVER_PAID_STATUSES } from "@/lib/neverPaidStatuses";
 import { isExpiredListing } from "@/lib/expiredListing";
@@ -756,9 +759,11 @@ export function useActivityFilters({
       ) {
         statusMatch = appliedActivityBucket(a) === statusFilter;
       }
-      // F260 (audit 11-10: chip "Needs you · 30", All's NEEDS YOU header 13): the chip could count rows the All view
-      // dropped (e.g. a cancelled job with a back-out notice to acknowledge). What Needs you counts, All shows.
-      else if (statusFilter === "all") statusMatch = bucketAppliedApp(a) !== "cancelled" || appliedActivityBucket(a) === "needs_you";
+      // JOB-202 / FTU-0316 (12-03): All holds EVERY row, as Posted's does and as F107 meant ("Not picked shows under
+      // All only"): no chip holds a not-picked, expired, withdrawn or poster-cancelled row, so leaving them out of All
+      // too made them vanish, cancellation pay line and all. They sit in the collapsed Closed row at the foot.
+      // (F260: what Needs you counts, All shows; it still does.)
+      else if (statusFilter === "all") statusMatch = true;
       // F107: the Working chips (Applied / Active / Completed), one rule with their counts below.
       else if (statusFilter === "applied" || statusFilter === "active" || statusFilter === "completed") statusMatch = workingChip(a) === statusFilter;
       else if (statusFilter === "direct_offer") statusMatch = !!a.job?.offered_to_helper_id && a.job?.offered_to_helper_id === userId && a.job?.direct_offer_status === "pending";
@@ -804,15 +809,14 @@ export function useActivityFilters({
   const appliedCounts = useMemo(() => {
     const counts: Record<string, number> = { all: 0, active: 0, applied: 0, pending: 0, direct_offer: 0, offered: 0, accepted: 0, in_progress: 0, revision: 0, completed: 0, disputed: 0, not_selected: 0, needs_you: 0, waiting: 0, scheduled: 0, done: 0, cancelled: 0 };
     appliedApps.forEach((a) => {
-      const bucket = bucketAppliedApp(a);
       // The four tab counts. Tallied on their own line, never inside the
       // `else if` chain below — an app belongs to exactly one bucket AND to one
       // legacy status, and folding them together would let whichever branch
       // matched first swallow the row from the other tally.
       const box = appliedActivityBucket(a);
       counts[box]++;
-      // "all" excludes not-selected (rejected / cancelled), except what Needs you counts (F260) — mirrors filteredAppliedApps.
-      if (bucket !== "cancelled" || box === "needs_you") counts.all++;
+      // "all" counts every row (JOB-202), the same rule as filteredAppliedApps.
+      counts.all++;
       // F107: the Working chips, counted on their own line (they overlap the single-status counters below, so they
       // must not consume an `else if` branch and steal rows from them). Needs you is the bucket tally above.
       const chip = workingChip(a);

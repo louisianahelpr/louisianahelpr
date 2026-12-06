@@ -94,7 +94,7 @@ describe("instant-job-match edge function (Q392)", () => {
     expect(args.p_matches[0]).toEqual({
       user_id: "u-near",
       title: "Match for you",
-      message: "Clean gutters in New Orleans, LA · $80. Tap to review and apply.",
+      message: "Clean gutters in New Orleans, LA. Open it to see the details and apply.",
       link: `/home?quickApply=${JOB}`,
     });
     expect(args.p_matches[0].message).not.toContain("12 Canal St");

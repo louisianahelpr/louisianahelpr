@@ -33,7 +33,7 @@ describe("the Helpr's own cancel", () => {
   });
   it("a passed-over applicant keeps Not selected", () => {
     const page = jobPageViewerState({ isPoster: false, onCrew: false, userId: "me", posterFirst: "Rhonda", job: { status: "open", helper_id: null }, myApplication: { status: "rejected", closed_reason: null } } as never);
-    expect(page.status).toBe("Not selected this time");
+    expect(page.status).toBe("Not picked this time");
   });
   it("the newest constraint admits the reason", () => {
     const sql = readFileSync(resolve(__dirname, "../..", "supabase/migrations/20261031013445_helper_cancel_says_why.sql"), "utf8");

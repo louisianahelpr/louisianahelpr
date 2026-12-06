@@ -21,4 +21,8 @@ export const esGuest: Record<keyof typeof enGuest, string> = {
   "g.want.wantedPost": "Inicie sesión para publicar un Wanted",
   "g.openJobs": "{n} trabajos abiertos",
   "g.openJob": "1 trabajo abierto",
+  "g.askTitle": "Preguntas",
+  "g.askBody": "Inicie sesión para hacerle una pregunta al vendedor.",
+  "g.askLogin": "Iniciar sesión para preguntar",
+  "g.reportLogin": "Reportar este anuncio",
 };

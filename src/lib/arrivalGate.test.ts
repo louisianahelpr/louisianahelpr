@@ -284,8 +284,8 @@ describe("the arrival verdict from mark_helper_arrival", () => {
       expect(copy, basis).toBeTruthy();
       // Nothing may tell a Helpr the check-in failed — it never does now.
       expect(copy, basis).not.toMatch(/couldn't (mark|check) you|too far from the job — get closer|get within 500/i);
-      // Verified (or nothing to measure against): GPS skips the tap (2026-10-08).
-      if (!["already_confirmed", "gps_verified", "no_job_coordinates", "already_verified"].includes(basis)) {
+      // Verified: GPS skips the tap (2026-10-08). No job pin is NOT verified (JOB-253): the poster confirms.
+      if (!["already_confirmed", "gps_verified", "already_verified"].includes(basis)) {
         expect(copy, basis).toContain("Confirm they've arrived");
       }
     }

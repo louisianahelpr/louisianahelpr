@@ -5,3 +5,9 @@
  * that height. A tiny module of its own so Home's chunk does not pull in the route skeleton.
  */
 export const HOME_NEEDS_YOU_MIN_PX = 176;
+
+/**
+ * FTU-0092: the localStorage key for "Home last settled on Get started on this device" (reservedHeight.ts writes it,
+ * homeWelcome.ts reads it for the route skeleton). A constant here, so neither module imports the other.
+ */
+export const HOME_WELCOME_KEY = "lh:home-welcome";

@@ -409,6 +409,52 @@ export const enAccount = {
   "sect.err.aloneBodyNoTap": "Try again to load it.", // FTU-1134: no "Tap" (it reads wrong on a desktop)
   // FTU-1408: Recent work photos are public (RecentWorkSection.tsx).
   "profile.recentWork.public": "Anyone can see these. Leave out house numbers, faces and paperwork.",
+  // FTU-0642: removing a pet also takes its care sheet off any job it is attached to (job_pets cascade).
+  "acct.pets.removeBody": "This can't be undone. {name}'s care sheet is also removed from any job you attached it to.",
+  // FTU-0641: on desktop the way to edit is the pencil next to the pet's name.
+  "acct.pets.noCareDetails": "No care details yet. Use the pencil next to {name} to add feeding, medical notes and a vet.",
+  // FTU-0637: Host automation's address field (it becomes the drafted job's location).
+  "str.addr.label": "Property street address",
+  "str.addr.placeholder": "123 Main St, Lafayette",
+  "str.addr.help": "Helprs see only the town. Your street address goes only to the Helpr you offer the job to.", // = STREET_ADDRESS_RULE (dictionaries are plain literals)
+  // DEC-009: a saved Declutter search keeps Open to trades and the ways.
+  "ss.trades": "open to trades",
+  "ss.meetup": "meet at a safe spot",
+  "ss.sellerDelivery": "seller delivers",
+  "ss.helprDelivery": "Helpr delivery",
+  "acct.help.willReplyInApp": "Our team will read it and answer in Messages (Louisiana Helpr Team) and by email.",
+  // Fix queue 12-3 Q4-09: Edit profile, Licenses, Password for social-only members.
+  "pef.phonePrivate": "Never shown to neighbors. We use it to fill in text alerts and payout setup for you.",
+  "pef.bioHint": "A sentence or two works best",
+  "pef.bioCount": "{n} characters",
+  "pef.upToPhotos": "Up to {n} photos",
+  "pef.addPhoto": "Add photo",
+  "pef.previewTitle": "Save before you preview?",
+  "pef.previewBody": "Preview shows your saved profile. Your new edits aren't saved yet.",
+  "pef.saveAndPreview": "Save and preview",
+  "pef.keepEditing": "Keep editing",
+  "cred.loadFailedTitle": "We couldn't load your documents.",
+  "cred.loadFailedBody": "Anything you sent is still on file.",
+  "sec.pwBodySocial": "No password yet? We'll email a link to set or reset one.",
+  "sec.emailLink": "Email me a link",
+  "sec.emailLinkAria": "Email me a link to set or reset a password",
+  "sim.pwOnCard": "Set or reset it on the Password card",
+  "pef.trustPrivate": "Only the Louisiana Helpr team sees your phone and payout bank. They're never on your public profile.",
+  "pef.trustCreds": "Licensed / Insured",
+  "pef.trustCredsBoth": "Verified",
+  "pef.trustCredsLicensed": "Licensed",
+  "pef.trustCredsInsured": "Insured",
+  "pef.trustCredsChecking": "Checking",
+  "pef.trustCredsAdd": "Add",
+  "pef.trustCredsAddAria": "Add a license or insurance",
+  // Fix queue 12-3 Q4-09 V-385: the heading over the Referrals steps.
+  "ref.howItWorks": "How it works",
+  "acct.help.backToYou": "Back to You",
+  "acct.help.danger": "If you're in danger, call 911 first.",
+  "acct.help.blockHint": "You can also block this person from the menu on their profile.",
+  "acct.help.blockedLink": "See who you've blocked",
+  "profile.photo.addCaption": "Add a photo so neighbors know who they're dealing with.",
+  "profile.recentWork.onlyIfWork": "Only if you want to work jobs.",
 } as const;
 
 addEnglish(enAccount);

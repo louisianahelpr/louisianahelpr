@@ -29,6 +29,8 @@ vi.mock("@/hooks/useCurrentUser", () => ({
   useCurrentUser: () => ({ user: { id: "helper-1" }, profile: profileRow, loading: false }),
 }));
 vi.mock("@/components/money/FeesOwedLine", () => ({ FeesOwedLine: () => null }));
+// FTU-0671: Money also shows an open payout failure (its own query, tested in q4-26-money.test.tsx).
+vi.mock("@/components/money/PayoutFailedCard", () => ({ PayoutFailedCard: () => null }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));
 vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0 }));
 vi.mock("@/pages/home/homeDashboard/homeMoney", () => ({ useHomeMoney: () => ({ coming: null, held: null }) }));

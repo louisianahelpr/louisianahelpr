@@ -164,6 +164,7 @@ export default function SecretSanta() {
         <section aria-labelledby="santa-done" data-santa-done="">
           <h2 id="santa-done">{restored ? W.santaLastDraw(drawnOn(done.createdAt)) : W.santaDoneTitle}</h2>
           <p className="gg-fun-lead">{W.santaDoneLead}</p>
+          <p className="gg-fun-note" data-santa-playing-too="">{W.santaPlayingToo}</p>
           <p className="gg-fun-note" data-santa-kept="">{W.santaKept}</p>
           <p className="gg-fun-lead font-semibold" data-santa-no-peek="">{W.santaNoPeek}</p>
           <div className="gg-fun-card">
@@ -181,7 +182,7 @@ export default function SecretSanta() {
               </div>
             ))}
           </div>
-          <p className="gg-fun-note">{W.santaKeepNote}</p>
+          <p className="gg-fun-note" data-santa-keep-until="">{W.santaKeepUntil(drawnOn(done.expiresAt))}</p>
           {confirmReset ? (
             <div className="gg-fun-card" role="group" aria-labelledby="santa-reset-q" data-santa-reset-confirm="">
               <p id="santa-reset-q" className="m-0 font-semibold">{W.santaResetQ}</p>

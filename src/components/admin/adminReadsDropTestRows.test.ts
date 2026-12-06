@@ -81,6 +81,7 @@ const NO_TEST_ROWS: Record<string, string> = {
   [`${A}adminReports/HomeReportPanel.tsx`]: "takes down the one reported listing already on screen (rentals_admin_remove_listing)",
   [`${A}adminHealth/useCronHealth.ts`]: "scheduled-job runs and system errors; no member rows",
   [`${A}adminHealth/useOpenAlerts.ts`]: "the ops alert ledger; each detector declares its own test-data policy (alertingDetectorsDeclareSeedPolicy.test.ts)",
+  [`${A}useViewerIsJobParty.ts`]: "asks only whether the signed-in admin is on the crew of the one job already on screen (JOB-564); never rendered as a list",
 };
 
 function adminSourceFiles(): string[] {

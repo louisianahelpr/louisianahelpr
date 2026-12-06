@@ -10,6 +10,8 @@
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+// FTU-1232: the sell screen records its steps; never sent from a unit test.
+vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: () => {} }));
 import { render } from "@testing-library/react";
 import { StepHead } from "@/components/declutter/DeclutterSellSteps";
 import { blankComments } from "./helpers/blankNonCode";

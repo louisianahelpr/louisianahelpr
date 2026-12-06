@@ -4,7 +4,7 @@
  * (JobListQuotes, on for testers) drew its own inline ErrorState for the same failed connection. The empty branch now
  * mounts the quotes block only while the tab's read has not failed, so one box says it.
  *
- * @mutate src/components/job-card/JobListPage.tsx | {!loadError && <JobListQuotesSlot tab={tab} className="mx-4 mt-3" postedEmpty= | {<JobListQuotesSlot tab={tab} className="mx-4 mt-3" postedEmpty=
+ * @mutate src/components/job-card/JobListPage.tsx | {!loadError && <JobListQuotesSlot tab={tab} className="mt-3" postedEmpty= | {<JobListQuotesSlot tab={tab} className="mt-3" postedEmpty=
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

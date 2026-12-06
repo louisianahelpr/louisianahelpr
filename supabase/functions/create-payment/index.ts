@@ -123,11 +123,49 @@ const ACTION_MONEY_KIND: Record<string, MoneyKind> = {
   admin_refund_general: "refund",
   // Q2170: reads the fault refund on the job's own charge (moves no money), so the charge's mode.
   admin_bill_helpr_fault: "refund",
+  // JOB-049: closes the job's own unpaid Checkout Session (moves no money), so where that session sits.
+  expire_checkout: "refund",
   // Q2399: the hire captures a hold already placed, where it sits (the stored
   // checkout's mode), and pays a Helpr later, so every payee shares that mode.
   capture_hold: "payout",
 };
 const STRIPE_MODE_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * JOB-564 (deep audit 12-03): an admin who is on the job never moves its money.
+ *
+ * rpc_decide_dispute, rpc_admin_end_recurring_series and release `forPoster` already refuse an admin who is the
+ * job's poster or Helpr. The quick dispute buttons (admin_release_dispute, admin_refund_dispute), the general refund
+ * (admin_refund_general) and the Helpr-at-fault bill (admin_bill_helpr_fault) checked only has_role, so an admin who
+ * was the Helpr could pay themself a disputed escrow, and an admin who was the poster could take back their own
+ * payment (Q1696: the owner hired her own admin account). Each now asks this first, before any Stripe call.
+ * A crew has no lead (jobs.helper_id is NULL, 20260925154606), so a member is found on the roster. FAILS CLOSED: a
+ * roster that cannot be read refuses, as release forPoster does.
+ */
+const ADMIN_PARTY_MESSAGE = "You're part of this job, so another admin has to do this. Nothing was changed.";
+const ADMIN_PARTY_ROSTER_UNREAD = "Could not check this job's Helpr roster, so nothing was changed. Try again in a minute.";
+/** The refusal to answer with (403 a party, 503 an unreadable roster), or null when the admin is not on the job. */
+async function refuseAdminParty(
+  // Not ReturnType<typeof createClient>: that resolves createClient's LAST overload, whose schema generics are
+  // never, and deno check refused the real client (SupabaseClient<any, "public", ...>) at every call site.
+  // deno-lint-ignore no-explicit-any
+  db: any,
+  job: { id: string; customer_id?: string | null; helper_id?: string | null; is_group_job?: boolean | null },
+  userId: string,
+): Promise<Response | null> {
+  const refuse = (error: string, status: number) =>
+    new Response(JSON.stringify({ error }), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status });
+  if (job.customer_id === userId || job.helper_id === userId) return refuse(ADMIN_PARTY_MESSAGE, 403);
+  if (job.is_group_job !== true) return null;
+  const { data, error } = await db
+    .from("group_job_helpers").select("helper_id").eq("job_id", job.id).eq("helper_id", userId).limit(1);
+  if (error) {
+    console.error("[create-payment] admin party roster read failed:", (error as { message?: string }).message ?? error);
+    return refuse(ADMIN_PARTY_ROSTER_UNREAD, 503);
+  }
+  const rows = Array.isArray(data) ? (data as Array<{ helper_id?: string | null }>) : [];
+  return rows.some((r) => r.helper_id === userId) ? refuse(ADMIN_PARTY_MESSAGE, 403) : null;
+}
 
 /**
  * Which Stripe mode this request runs in (owner 2026-10-12; rules in
@@ -1208,7 +1246,8 @@ serve(async (req) => {
           // post-a-task form — and their next submit created a SECOND job at
           // FULL price while the gift sat 'reserved' against the abandoned
           // one, unusable on anything else until the session expired.
-          cancel_url: buildRedirectUrl(`/post-job?gift_card=${encodeURIComponent(giftCardId)}`, isNative),
+          // JOB-049: plus the cancelled-checkout return, as the plain escrow page has.
+          cancel_url: buildRedirectUrl(`/post-job?gift_card=${encodeURIComponent(giftCardId)}&checkout=cancelled&left_job=${encodeURIComponent(jobId)}`, isNative),
           expires_at: checkoutExpiresAt,
           metadata: { job_id: jobId, customer_id: user.id, gift_card_id: giftCardId, ...giftTaxMetadata,
             // wallet_save "1": stripe-webhook makes the saved card the wallet's
@@ -1490,8 +1529,10 @@ serve(async (req) => {
         ? { kind: "hold_now" as const }
         : plannedHold;
       const successUrl = buildRedirectUrl(`/payment-success?job_id=${jobId}`, isNative);
+      // JOB-049: the cancel return names the job, so Post a Job closes that page (expire_checkout) and reopens Review
+      // saying nothing was charged, never the first screen with "You started paying for this one".
       const cancelUrl = cancelQuoteRequestId === null
-        ? buildRedirectUrl(`/post-job`, isNative)
+        ? buildRedirectUrl(`/post-job?checkout=cancelled&left_job=${encodeURIComponent(jobId)}`, isNative)
         : buildRedirectUrl(`/quotes/request/${cancelQuoteRequestId}`, isNative);
       const escrowModelStamp = {
         platform_fee_percent: customerFeePercent,
@@ -2461,6 +2502,29 @@ serve(async (req) => {
         return new Response(JSON.stringify({ paid: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 });
       }
 
+      // JOB-366 (audit 12-03): a tip for this Helpr paid in the last 10 minutes. The Done card can still offer Tip
+      // (its cache is not revalidated on mount and tips are not realtime), and a new tap would open a second page and a
+      // possible second charge. Answered like a paid tip ({ paid: true }) unless the client sends confirmAnother: true.
+      // A read fault fails closed: no page.
+      if (body.confirmAnother !== true) {
+        const { data: recentTips, error: recentTipsErr } = await supabaseAdmin
+          .from("tips")
+          .select("id, created_at")
+          .eq("job_id", jobId)
+          .eq("helper_id", helperId)
+          .eq("tipper_id", user.id)
+          .eq("payment_status", "paid")
+          .gte("created_at", new Date(Date.now() - 10 * 60 * 1000).toISOString())
+          .limit(1);
+        if (recentTipsErr) {
+          console.error(JSON.stringify({ event: "tip_recent_tip_read_failed", job_id: jobId, detail: String(recentTipsErr.message ?? recentTipsErr).slice(0, 200) }));
+          return new Response(JSON.stringify({ error: TIP_TRY_AGAIN }), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 503 });
+        }
+        if ((recentTips ?? []).length > 0) {
+          return new Response(JSON.stringify({ paid: true, recent: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 });
+        }
+      }
+
       // Check if helper has a connected Stripe account for direct tip transfer.
       // A read ERROR must fail the request — treating it as "no Connect account"
       // would silently reroute the tip to the platform balance instead of the
@@ -2602,10 +2666,12 @@ serve(async (req) => {
           },
         },
         // Embedded (phase W): Stripe sends the tab to the same success page; closing our sheet is the way back.
+        // JOB-366: the return names the job and the Helpr, so the posted list can say the tip went through and stop
+        // offering Tip on that card (useTipReturn, which checks the viewer is the job's poster first).
         ...surfaceRedirects(surface, {
-          success_url: buildRedirectUrl(`/posts?tip=success`, isNative),
+          success_url: buildRedirectUrl(`/posts?tipped=${jobId}&tip_to=${helperId}`, isNative),
           cancel_url: buildRedirectUrl(`/posts`, isNative),
-        }, buildRedirectUrl(`/posts?tip=success`, false)),
+        }, buildRedirectUrl(`/posts?tipped=${jobId}&tip_to=${helperId}`, false)),
         metadata: { job_id: jobId, tipper_id: user.id, helper_id: helperId, type: "tip" },
       }, {
         // Dedupe client retries (double-tap, network retry) without blocking a
@@ -2887,6 +2953,52 @@ serve(async (req) => {
     // in the other Stripe mode, an unreadable input), back_to_you_cents is
     // null with the reason: the dialog then shows no number rather than one
     // the sweep did not compute.
+    // ─── JOB-049 (audit 12-03): the poster backed out of Stripe's page ───
+    // Post a Job's cancel return (/post-job?checkout=cancelled&left_job=) asks this first. The job's open Checkout
+    // Session is expired and its id cleared, so the old page can't be paid alongside a re-post, the kept draft no
+    // longer reads "You started paying for this one", and cleanupOrphanJob can remove the unpaid row. Poster only;
+    // anyone else is told nothing (no oracle). A session that completed is answered { paid: true }, never expired.
+    if (action === "expire_checkout") {
+      const jobId = typeof body?.jobId === "string" ? body.jobId : "";
+      if (!jobId) throw new PublicError("Missing jobId");
+      const xReply = (payload: Record<string, unknown>, status = 200) =>
+        new Response(JSON.stringify(payload), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status });
+      const { data: xJob, error: xJobErr } = await supabaseAdmin
+        .from("jobs").select("id, customer_id, payment_status, stripe_session_id").eq("id", jobId).maybeSingle();
+      if (xJobErr?.code === "22P02") return xReply({ error: "Job not found" }, 404);
+      if (xJobErr) {
+        console.error(`[create-payment] expire_checkout job read failed for ${jobId}: ${xJobErr.message}`);
+        return xReply({ error: "Couldn't check that payment page right now. Try again." }, 503);
+      }
+      if (!xJob || xJob.customer_id !== user.id) return xReply({ error: "Job not found" }, 404);
+      const neverPaid = xJob.payment_status === null || ["unpaid", "abandoned", "failed"].includes(String(xJob.payment_status));
+      if (!neverPaid) return xReply({ paid: true });
+      const sessionId: string | null = xJob.stripe_session_id ?? null;
+      if (!sessionId) return xReply({ expired: true });
+      const session = await stripe.checkout.sessions.retrieve(sessionId);
+      if (session.status === "complete" || session.payment_status === "paid") return xReply({ paid: true });
+      if (session.status === "open") {
+        // `expire` is not idempotent (a second call raises): re-read rather than trust the error, as escrow's re-mint does.
+        try {
+          await stripe.checkout.sessions.expire(sessionId);
+        } catch (expireErr) {
+          const recheck = await stripe.checkout.sessions.retrieve(sessionId);
+          if (recheck.status === "complete" || recheck.payment_status === "paid") return xReply({ paid: true });
+          if (recheck.status === "open") throw expireErr;
+        }
+      }
+      // Only while the row still names THIS session and is unpaid: a webhook or a new checkout that got there first wins.
+      const { error: clearErr } = await supabaseAdmin
+        .from("jobs").update({ stripe_session_id: null })
+        .eq("id", jobId).eq("stripe_session_id", sessionId).in("payment_status", ["unpaid", "abandoned", "failed"])
+        .select("id");
+      if (clearErr) {
+        // The session is expired either way, so nothing can be paid on it; only the draft card's note waits on this.
+        console.error(`[create-payment] expire_checkout could not clear the session id on ${jobId}: ${clearErr.message}`);
+      }
+      return xReply({ expired: true });
+    }
+
     if (action === "cancel_quote") {
       const jobId = typeof body?.jobId === "string" ? body.jobId : "";
       if (!jobId) throw new PublicError("Missing jobId");
@@ -3931,6 +4043,8 @@ serve(async (req) => {
       const { data: job, error: jobError } = await supabaseAdmin
         .from("jobs").select("*").eq("id", jobId).single();
       if (jobError || !job) throw new PublicError("Job not found");
+      // JOB-564: an admin who is on this job never releases its money to anyone, themself included.
+      { const party = await refuseAdminParty(supabaseAdmin, job, user.id); if (party) return party; }
 
       // Only a job that is actually under dispute may be resolved here. Without
       // this guard an admin call could release escrow on an already-completed,
@@ -4330,6 +4444,8 @@ serve(async (req) => {
       const { data: job, error: jobError } = await supabaseAdmin
         .from("jobs").select("*").eq("id", jobId).single();
       if (jobError || !job) throw new PublicError("Job not found");
+      // JOB-564: an admin who is on this job never refunds it.
+      { const party = await refuseAdminParty(supabaseAdmin, job, user.id); if (party) return party; }
 
       // Same guard as admin_release_dispute: only a genuinely disputed job may
       // be resolved via this path. Non-dispute refunds go through
@@ -4890,6 +5006,11 @@ serve(async (req) => {
       const reply = (payload: Record<string, unknown>, status: number) => new Response(JSON.stringify(payload), {
         headers: { ...corsHeaders, "Content-Type": "application/json" }, status,
       });
+      // JOB-564: an admin who is on this job never bills its Helpr. Read before the ruling and any Stripe call.
+      const { data: partyJob, error: partyJobErr } = await supabaseAdmin
+        .from("jobs").select("id, customer_id, helper_id, is_group_job").eq("id", jobId).maybeSingle();
+      if (partyJobErr || !partyJob) return reply({ error: "Couldn't read the job. Nothing was billed: try again." }, 503);
+      { const party = await refuseAdminParty(supabaseAdmin, partyJob, user.id); if (party) return party; }
 
       const { data: ruling, error: rulingErr } = await supabaseAdmin
         .from("job_helpr_fault_rulings").select("helper_id, card_fee_cents").eq("job_id", jobId).maybeSingle();
@@ -4993,6 +5114,8 @@ serve(async (req) => {
       const { data: job, error: jobError } = await supabaseAdmin
         .from("jobs").select("*").eq("id", jobId).single();
       if (jobError || !job) throw new PublicError("Job not found");
+      // JOB-564: an admin who is on this job never refunds it.
+      { const party = await refuseAdminParty(supabaseAdmin, job, user.id); if (party) return party; }
 
       // ── A card only HELD is not a refund (Q2399) ──────────────────────────
       // Nothing was charged: a refund of an uncaptured PaymentIntent is

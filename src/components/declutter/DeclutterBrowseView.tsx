@@ -11,7 +11,7 @@
  * Nearest first, a distance filter in the sheet, area + miles only (spec rows 5, 27). Any distance by default (owner,
  * 2026-10-19); a saved search (Q2275) opens Browse with its filters in the URL.
  */
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Search, Sofa } from "lucide-react";
@@ -24,13 +24,14 @@ import { Button } from "@/components/ui/button";
 import { useFeedPhase } from "@/hooks/useFeedPhase";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { useFeature } from "@/hooks/useFeature";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { safeStorage } from "@/lib/safeStorage";
 import { fetchDropStates, fetchDroppedIntoBudget, fetchItemWays, fetchLiveItems, fetchMapPins, fetchPhotos, fetchWatching, type DeclutterItem } from "@/lib/declutter/api";
 import { useWatchToggle } from "./useWatchToggle";
 import { fetchSaveCounts, shownSaves } from "@/lib/declutter/saveCounts";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { DISTANCE_CHOICES, nearestFirst } from "@/lib/declutter/distance";
-import { NO_FILTERS, activeFilterCount, applyBrowseFilters, browseStateFromParams, browseStateInParams, dropOutlook, droppedQueryFromParams, isNewSince, newSinceFromParams, type DeclutterFilters } from "@/lib/declutter/browseFilters";
+import { NO_FILTERS, activeFilterCount, applyBrowseFilters, browseStateFromParams, savedNearFromParams, forSaleCount, browseStateInParams, dropOutlook, droppedQueryFromParams, isNewSince, newSinceFromParams, type DeclutterFilters } from "@/lib/declutter/browseFilters";
 import { CATEGORY_LABEL } from "@/lib/declutter/categoryIcons";
 import { newThisWeek } from "@/lib/declutter/newThisWeek";
 import { closeSearch, searchWords } from "@/lib/declutter/searchMatch";
@@ -42,7 +43,7 @@ import { hasExtras } from "@/lib/savedSearches";
 import { FiltersIconButton } from "@/components/dashboard/browseTasksToolbar/FiltersIconButton";
 import { MapToggleButton } from "@/components/dashboard/browseTasksToolbar/MapToggleButton";
 import { ItemCard, firstPhotos } from "./DeclutterItemCard";
-import { DeclutterDeviceNote, DeclutterNearYou } from "./DeclutterMilesFrom";
+import { DeclutterDeviceNote, DeclutterNearYou, DeclutterSavedNear } from "./DeclutterMilesFrom";
 import { DeclutterActiveFilters } from "./DeclutterActiveFilters";
 import { declutterFilterSections, sortChoices } from "./DeclutterFilterPanel";
 import { DeclutterResultsBar, DeclutterResultsHead } from "./DeclutterResultsBar";
@@ -51,7 +52,7 @@ import { SectionSearchBar } from "@/components/sections/SectionSearchBar";
 import { HideSectionCreateFab } from "@/components/sections/createFabHidden";
 import type { SectionMineMenu } from "@/components/sections/sectionMine";
 import { useDeclutterOrigin } from "./useDeclutterOrigin";
-import { mapFillHeight } from "@/lib/declutter/mapFillHeight";
+import { useFillHeight } from "./useMapFillHeight";
 import { DECLUTTER_GRID, DECLUTTER_GRID_FULL, DeclutterBrowseBones, declutterAboveFoldCount, declutterFirstRowCount } from "./DeclutterSkeletons";
 import { releaseDeclutterShellForCards } from "./declutterShell";
 import { fetchBundleSellers } from "@/lib/declutter/bundle";
@@ -103,27 +104,6 @@ async function readSaves(ids: string[], mine: Set<string>) {
 /** The next DISTANCE_CHOICES step above `miles`; null = "Any distance". */
 function widerMiles(miles: number): number | null {
   return DISTANCE_CHOICES.find((m): m is number => m !== null && m > miles) ?? null;
-}
-
-/**
- * The desktop map column's height: the scroll column's visible height, so the sticky map fills the screen beside
- * the list while the list scrolls under the steady header (the Jobs map column fills its panel the same way), less
- * the padding around the list (mapFillHeight), so a short list beside the map does not scroll (DA-8).
- */
-function useFillHeight() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [height, setHeight] = useState<number | null>(null);
-  useLayoutEffect(() => {
-    const scroller = ref.current?.closest<HTMLElement>("[data-app-page-scroll]");
-    if (!scroller) return;
-    const measure = () => setHeight(mapFillHeight(scroller));
-    measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(measure);
-    ro.observe(scroller);
-    return () => ro.disconnect();
-  }, []);
-  return { ref, height };
 }
 
 /**
@@ -191,6 +171,9 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
   // F260q (owner 11-11): Browse's words come from the dictionary (enDeclutter.ts / esDeclutter.ts).
   const { t } = useLanguage();
   const member = userId !== null;
+  // FTU-0737: keep the server head's short description in the tab after load (publicPageMeta "/declutter"). This
+  // component is SectionScreen's parent, so its effect runs after SectionScreen's "Declutter — Helpr" and wins.
+  usePageTitle("Declutter: used things for sale near you — Helpr");
   const location = useLocation();
   // F052: a guest's heart opens sign-up and comes back to this exact Browse (filters and search kept).
   const guestSaveTo = member ? undefined : guestSaveHref(location.pathname + location.search);
@@ -206,8 +189,8 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
   // Checkout offers "Seller delivers" only while its switch is on (DeclutterTradeViews); the filter follows it.
   const sellerDeliveryOn = useFeature("declutter_seller_delivery");
   // BUY-13: what Save this search keeps beyond words, category, price and distance.
-  const saveExtras = useMemo(() => ({ freeOnly: filters.freeOnly, porchOnly: filters.porchOnly, dropsOnly: filters.dropsOnly, conditions: filters.conditions }),
-    [filters.freeOnly, filters.porchOnly, filters.dropsOnly, filters.conditions]);
+  const saveExtras = useMemo(() => ({ freeOnly: filters.freeOnly, porchOnly: filters.porchOnly, dropsOnly: filters.dropsOnly, conditions: filters.conditions, tradesOnly: filters.tradesOnly, ways: filters.ways }),
+    [filters.freeOnly, filters.porchOnly, filters.dropsOnly, filters.conditions, filters.tradesOnly, filters.ways]);
   // Audit item 4 / BUY-35: the search stays in the URL (no new history entry), so Back from an item finds it. A short
   // wait, so typing doesn't re-render everything that reads the route on every key.
   useEffect(() => {
@@ -247,7 +230,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
 
   // No location prompt on landing: miles come from what we already know, and the device is asked only from the
   // "Use my location" button (in the filters, and on the miles line above the cards, DA-10).
-  const { origin, askDevice, asked, asking, canAskAgain, deviceNote, zip } = useDeclutterOrigin();
+  const { origin, askDevice, asked, asking, canAskAgain, deviceNote, zip, fromSavedSearch } = useDeclutterOrigin(savedNearFromParams(params)); // DEC-010
   const from = origin.status === "ready" ? { lat: origin.lat, lng: origin.lng } : null;
   const droppedIn = useQuery({
     queryKey: ["declutter", "dropped-into-budget", droppedAsk?.since, droppedAsk?.maxDollars],
@@ -412,7 +395,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
   const itemsPhase = useFeedPhase(items);
   // Owner 11-14 (Depop/Vinted audit item 7): a phone search shows the query and a Filter | Sort bar over the grid.
   const phoneResults = !desktop && q !== "" && itemsPhase !== "offline-empty";
-  const ask = { origin, asked, asking, canAskAgain, deviceNote, askDevice, zip, guest: !member };
+  const ask = { origin, asked, asking, canAskAgain, deviceNote, askDevice, zip, fromSavedSearch, guest: !member };
 
   // OWNER 11-25 ("move the category chips into the filter bc they take up too much space here", signed in and out): no
   // category chip row on any width (desktop moved them 11-21). Category is the Filters sheet's FIRST section
@@ -420,7 +403,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
   // (DeclutterActiveFilters) and in the Filters icon's count. Guard: src/test/phoneCompactBrowse1125.test.tsx.
   const header: DeclutterBrowseHeader = desktop
     ? {
-        count: listLoading || preview || items.isError ? undefined : rows.length,
+        count: listLoading || preview || items.isError ? undefined : forSaleCount(rows), // DEC-007: on-hold items are not counted
         end: (
           // Owner 11-21 (header polish): a guest's row is centred (DeclutterGuestHome), so the strip adds no bottom
           // padding there (it lifted the controls 2px off the count's centre line, measured on www at 1440); a member's
@@ -450,7 +433,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
       anchorRef={filtersButtonRef}
       sections={declutterFilterSections({ filters, onChange: setFilters, maxMiles, onMaxMiles: setMaxMiles, ask, showDrops, sellerDelivery: sellerDeliveryOn })}
       filterCount={filterCount}
-      shown={rows.length}
+      shown={forSaleCount(rows)}
       onClearAll={clearAll}
       view={desktop || !member ? undefined : { value: phoneView, set: setPhoneView }}
     />
@@ -483,7 +466,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
       <div className="space-y-2">
         <div className="flex justify-end">
           <Button type="button" variant="outline" size="sm" className="rounded-full" data-map-back="" onClick={() => setPhoneView("list")}>
-            Show list
+            {t("decl.showList")}
           </Button>
         </div>
         {/* Deep audit 11-22 #8: the floating "+ Sell" covered the map's main cluster of pins; it steps aside on the map. */}
@@ -495,7 +478,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
     const list = (
       <div className={rows.length === 0 ? "flex min-h-0 min-w-0 flex-1 flex-col gap-4" : "min-w-0 space-y-4"}>
         {/* Owner 11-14 (Depop/Vinted audit item 7): a phone search shows the query and a Filter | Sort bar over the grid. */}
-        {phoneResults && <DeclutterResultsHead query={query} count={preview ? null : rows.length} />}
+        {phoneResults && <DeclutterResultsHead query={query} count={preview ? null : forSaleCount(rows)} />}
         {/* F055 (UI audit 11-09): what is filtered, each removable. */}
         <DeclutterActiveFilters filters={filters} maxMiles={from ? maxMiles : null} onChange={(next) => { setFilters(next.filters); setMaxMiles(next.maxMiles); }} />
         {/* The filters a saved search keeps: words, category, price, distance and (BUY-13) Free, porch pickup, price
@@ -508,7 +491,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
         )}
         {/* Owner 11-21: "Use my location" is in Filters at every width; here, what it did ("Near you") or, on a computer,
             why it could not (the device's note: denied, timed out). */}
-        {itemsPhase !== "offline-empty" && <DeclutterNearYou ask={ask} maxMiles={maxMiles} closest={sortNow === "closest"} onChange={() => setFiltersOpen(true)} />}
+        {itemsPhase !== "offline-empty" && <><DeclutterNearYou ask={ask} maxMiles={maxMiles} closest={sortNow === "closest"} onChange={() => setFiltersOpen(true)} /><DeclutterSavedNear ask={ask} maxMiles={maxMiles} /></>}
         {desktop && itemsPhase !== "offline-empty" && <DeclutterDeviceNote ask={ask} />}
         {/* Audit 1110 F311: an emoji alone is no search, so every item shows; say why instead of looking like a match. */}
         {wordlessSearch && rows.length > 0 && (

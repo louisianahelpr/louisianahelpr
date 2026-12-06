@@ -73,7 +73,12 @@ let jobUpdateResult: { data: unknown[] | null; error: { message: string } | null
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
-    auth: { getUser: async () => ({ data: { user: { id: "admin-1" } } }) },
+    // JOB-564 (useViewerIsJobParty): the admin reads her own session to hide decide buttons on her own jobs; she is
+    // neither party nor crew here.
+    auth: {
+      getUser: async () => ({ data: { user: { id: "admin-1" } } }),
+      getSession: async () => ({ data: { session: { user: { id: "admin-1" } } } }),
+    },
     rpc: async (fn: string, args: Record<string, unknown>) => {
       seedCalls.push({ fn, args });
       return seedAnswer[String(args.p_recipient)] ?? { data: false, error: null };
@@ -86,6 +91,9 @@ vi.mock("@/integrations/supabase/client", () => ({
             eq: () => ({ select: async () => jobUpdateResult }),
           }),
         };
+      }
+      if (table === "group_job_helpers") {
+        return { select: () => ({ eq: () => ({ eq: () => ({ limit: async () => ({ data: [], error: null }) }) }) }) };
       }
       // Admin → Jobs reads the open continue days beside the jobs (owner report 11-03); none here.
       if (table === "job_continue_days") {

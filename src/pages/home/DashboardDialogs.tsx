@@ -246,6 +246,7 @@ export function DashboardDialogs({
           confirmApplyJob={confirmApplyJob}
           {...applyFieldProps}
           handleApplyConfirm={handleApplyConfirm}
+          showJobTitle
         />
       </Suspense>
     )}

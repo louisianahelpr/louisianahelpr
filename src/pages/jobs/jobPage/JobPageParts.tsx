@@ -28,6 +28,7 @@ import { DeclutterSellerCard } from "@/components/declutter/DeclutterSellerCard"
 import { paidWaitsOnBankLine, useHelprPayoutWaitsOnBank } from "@/hooks/useHelprTakesTips";
 import type { JobPageRow } from "./useJobPage";
 import { JobProgress } from "@/components/tracker/JobProgress";
+import { JobPetCareSheet } from "@/pages/jobs/JobPetCareSheet";
 import { useJobRescheduled } from "@/hooks/useJobRescheduled";
 import { useJobRefundedCents } from "@/hooks/useJobRefundedCents";
 import { usePosterJobRefund } from "@/hooks/usePosterJobRefund";
@@ -379,6 +380,12 @@ export function RevisionAsk({ job, side, posterFirst }: { job: JobPageRow; side:
       {due && <p className="mt-1.5 text-ds-13 text-muted-foreground">{overdue ? `This was due ${stamp(dueMs, false)}.` : `${side === "poster" ? "The fix is due by" : "Fix it and mark it done by"} ${due}.`}</p>}
     </section>
   );
+}
+
+/** JOB-258: the hired sitter keeps the pet's care sheet on the job page while the job is live (the sheet hides itself with no pets). */
+export function HiredPetCare({ job, userId }: { job: JobPageRow; userId: string }) {
+  if (job.helper_id !== userId || job.category !== "pet_care" || (job.status !== "accepted" && job.status !== "in_progress")) return null;
+  return <JobPetCareSheet jobId={job.id} />;
 }
 
 export function PostedBy({ posterId }: { posterId: string }) {

@@ -95,7 +95,9 @@ vi.mock("@/lib/declutter/porchDays", () => ({ fetchMyPorchDays: async () => null
 vi.mock("@/lib/declutter/api", () => ({
   fetchItem: async () => null,
   fetchMyItemPrivate: async () => null,
-  fetchMyPickupWindows: async () => [],
+  // DEC-312 (fix queue 1203): usual times are saved, so these sellers are past their first sale's Pickup box (with either
+  // the address or the times missing, that box owns the Pickup row and there is no settings head; q4-33.test.tsx).
+  fetchMyPickupWindows: async () => [{ weekday: 6, starts_local: "09:00:00", ends_local: "12:00:00" }],
   fetchPhotos: async () => [],
   fetchHasAgreedSales: async () => false,
   photoPublicUrl: (p: string) => `https://cdn/${p}`, photoCardUrl: (p: string) => `https://cdn/${p}`, CARD_PHOTO_PX: 480,
@@ -171,9 +173,10 @@ describe("posting says what the settings will do, and asks nothing (owner 2026-1
     await waitFor(() => expect(settingsValue("pickup")).toBe("Porch · Home, Mid-City · Saturdays"));
     const card = document.querySelector("[data-sell-summary]") as HTMLElement;
     const rows = [...card.querySelectorAll("[data-summary-row],[data-settings-row]")].map((r) => r.getAttribute("data-summary-row") ?? r.getAttribute("data-settings-row"));
-    expect(rows.slice(-4)).toEqual(["description", "pickup", "drops", "free"]);
+    // DEC-315: how long it stays up is said after Pickup.
+    expect(rows.slice(-5)).toEqual(["description", "pickup", "stays", "drops", "free"]);
     const labels = [...card.querySelectorAll("[data-settings-row] > div > div > p:first-child")].map((p) => p.textContent);
-    expect(labels).toEqual(["Pickup", "Price drops", "Make it free"]);
+    expect(labels).toEqual(["Pickup", "Stays up", "Price drops", "Make it free"]);
     expect(settingsValue("drops")).toBe("5% each evening, lowest $23");
     expect(settingsValue("free")).toBe("Off"); // design audit 11-17 #21
     const change = within(card).getAllByRole("link");

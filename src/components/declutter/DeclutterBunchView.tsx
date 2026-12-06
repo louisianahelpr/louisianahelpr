@@ -22,7 +22,7 @@
  */
 import { SavedPlacesComeFirst, useHasPorchPlaces } from "./SellPorchPlaces";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import AppPage from "@/components/AppPage";
 import { Button } from "@/components/ui/button";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -31,14 +31,17 @@ import { useFeature } from "@/hooks/useFeature";
 import { useScreenAwake } from "@/hooks/useScreenAwake";
 import { useExactAddressPoint } from "./useExactAddressPoint";
 import { AddressNeedsExactSpot } from "./AddressNeedsExactSpot";
-import { fetchMyPickupWindows, requestAiDraftFromPhotos, setPickupWindows, type PickupWindow, type SellerHandover } from "@/lib/declutter/api";
+import { requestAiDraftFromPhotos, setPickupWindows, type PickupWindow, type SellerHandover } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { withRetries } from "@/lib/declutter/steadyRetry";
 import {
-  addPhotosToItem, addSorted, askGroup, BUNCH_MAX_PHOTOS, bulkEdit, bunchItemNeed, bunchItemProblem, bunchListable, bunchNeedsLine, draftsLeftBehind, dropItem, editBunchItem, GROUP_BATCH, groupPhotos, joinSorted, keepCleanablePhotos, listBunch, makeCover, mergeItems, mergePriceClash, movePhoto, movePhotoWithin, notSortedPile, photosInItems, removeBunchDraft, rewrittenPrice, splitItem, startBunchRun, takePhotoOff, unreadyFirst, unusablePhotosNote, watchBunchRun,
-  type BunchItem, type BunchOutcome, type BunchPhoto, type BunchRunWatcher, type PhotoProgress,
+  addPhotosToItem, addSorted, askGroup, BUNCH_MAX_PHOTOS, bulkEdit, bunchItemNeed, bunchItemProblem, bunchListable, bunchNeedsLine, draftsLeftBehind, dropItem, editBunchItem, GROUP_BATCH, groupPhotos, joinSorted, keepCleanablePhotos, listBunch, makeCover, mergeItems, mergePriceClash, movePhoto, movePhotoWithin, notSortedPile, photosInItems, removeBunchDraft, rewrittenPrice, splitItem, startBunchRun, takePhotoOff, unreadyFirst, unusablePhotosNote,
+  type BunchItem, type BunchOutcome, type BunchPhoto, type PhotoProgress,
 } from "@/lib/declutter/bunch";
 import { louisianaToday, moveDateProblem } from "@/lib/declutter/moves";
+import { moveRunningSale, saveFirstSale } from "./bunchSaleSave";
+import { useBunchRunWatcher, useSavedBunchWindows } from "./useBunchRun";
+import { track } from "@/lib/analytics";
 import { DeclutterNotice } from "./declutterUi";
 import { SellerAddressField } from "./SellerAddressField";
 import { AREA_ADDRESS_RE, NO_CITY_IN_ADDRESS } from "./sellForm";
@@ -86,6 +89,9 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
   const place = useExactAddressPoint();
   const coords = place.point;
   const [moveDate, setMoveDate] = useState("");
+  // DEC-327: a first-time mover's sale name and start, typed before the first List and saved right after it.
+  const [saleName, setSaleName] = useState("");
+  const [saleStart, setSaleStart] = useState("");
   const movingOpen = useFeature("declutter_moving_out");
   const today = louisianaToday();
   const [undo, setUndo] = useState<BunchUndo | null>(null);
@@ -137,31 +143,11 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
   const draftsOnTheList = useMemo(() => new Set(items.flatMap((it) => (it.draftId ? [it.draftId] : []))), [items]);
   const [pricedDraftsOffered, setPricedDraftsOffered] = useState(false);
 
-  // A run outlives this screen (the back link). Coming back during one shows it and takes it over; it never starts a second.
-  const runDone = useRef<BunchRunWatcher["onDone"]>(() => {});
-  const runStep = useRef(saved.applyStep);
-  runStep.current = saved.applyStep;
-  const watcher = useMemo<BunchRunWatcher>(() => ({
-    onProgress: (done, total) => setListing({ done, total }),
-    onStep: (key, patch) => runStep.current(key, patch),
-    onDone: (result) => runDone.current(result),
-    onPhoto: setPhotoProgress,
-  }), []);
-  useEffect(() => {
-    if (!user?.id) return;
-    const running = watchBunchRun(user.id, watcher);
-    if (running) setListing(running);
-  }, [user?.id, watcher]);
+  // A run outlives this screen (the back link): coming back during one shows it and takes it over (useBunchRun.ts).
+  const { watcher, runDone } = useBunchRunWatcher(user?.id, saved.applyStep, setListing, setPhotoProgress);
 
   const choices = useBunchChoices(user?.id, setWays);
-  const savedWindows = useQuery({ queryKey: ["declutter", "windows", user?.id], queryFn: () => fetchMyPickupWindows(user!.id), enabled: !!user });
-  const windowsLoaded = useRef(false);
-  useEffect(() => {
-    const saved = savedWindows.data ?? [];
-    if (windowsLoaded.current || !savedWindows.isSuccess) return;
-    windowsLoaded.current = true;
-    if (saved.length > 0) setWindows(saved.map((r) => ({ weekday: r.weekday, starts: r.starts_local.slice(0, 5), ends: r.ends_local.slice(0, 5) })));
-  }, [savedWindows.data, savedWindows.isSuccess]);
+  const savedWindows = useSavedBunchWindows(user?.id, setWindows);
 
   const savedSetup = useBunchStartingPlace(user?.id, setAreaLabel, setPickupAddress, place.setPoint);
   const whereFolded = useWhereFolded(savedSetup, pickupAddress, areaLabel, !!user && !underAge && !(results && items.length === 0)); // F342
@@ -239,6 +225,8 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
           if (copy) setCopyUrls((m) => new Map(m).set(key, URL.createObjectURL(copy)));
         },
       });
+      // FTU-1232: the bunch funnel's sort step (counts only).
+      track("declutter_bunch_sorted", { photos: batch.length, items: res.items.length, moving });
       // A photo that couldn't be read is kept, with why, in a pile the seller can Sort again (it is read again then).
       if (res.unusable.length > 0) {
         const n = res.unusable.length;
@@ -408,11 +396,15 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
       const c = await place.locate(pickupAddress);
       // Only a change is saved: the times on screen may be older than the seller's saved ones (another tab, Settings).
       if (!samePickupWindows(windows, savedWindows.data ?? [])) await setPickupWindows(windows);
-      return listBunch(
+      const saleDate = await moveRunningSale(qc, user!.id, moveDate); // DEC-327: one sale, one date
+      const out = await listBunch(
         user!.id, toList, files,
         { areaLabel: areaLabel.trim(), pickupAddress: pickupAddress.trim(), pickupLat: c.lat, pickupLng: c.lng },
         savedWays, onProgress, undefined, onStep, { ...choices.choices, moveOutOn: moveDate || null }, onPhoto, stager ?? undefined,
       );
+      // DEC-327: the first List made the sale; the name and start typed before it are saved on it now.
+      if (moveDate && !saleDate && out.some((o) => "status" in o)) await saveFirstSale(saleName, saleStart);
+      return out;
     });
     if (!started) {
       setListing(null);
@@ -423,6 +415,8 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
   runDone.current = (result) => {
     if ("out" in result) {
       setResults(result.out);
+      // FTU-1232: the bunch funnel's end (counts only).
+      track("declutter_bunch_listed", { listed: result.out.filter((o) => "status" in o).length, total: result.out.length, moving: !!moveDate });
       if (result.out.some((o) => "status" in o)) void choices.remember(savedWays);
       // Listed items and items refused at publish leave the list (that draft is finished under Selling);
       // an item that failed getting ready stays with its photos, to fix and try again.
@@ -457,13 +451,12 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
   const isRowOpen = (it: BunchItem) => openRows.get(it.key) ?? bunchRowStartsOpen(it);
 
   return (
-    <AppPage title={pageTitle} backTo="/declutter?view=selling">
+    <AppPage title={pageTitle} backTo="/declutter?view=selling" narrow>
       {/* A3-69: once all is listed the result is the page; List more (or a failed item) brings the intro back. */}
       {!allListed && (
       <p className="text-sm text-muted-foreground">{bunchIntro(moving)}</p>
       )}
       {results && <BunchResults results={results} userId={user.id} inSale={!!moveDate} onFix={jumpTo} onListMore={() => { setResults(null); focusBunchFilesNextPaint(); }} />}
-      <BunchDraftsSection userId={user.id} exclude={draftsOnTheList} busy={busy} onBusy={setListingDrafts} attested={attested} setAttested={setAttested} listStepShown={items.length > 0} onPricedOffered={setPricedDraftsOffered} />
 
       {saved.note && <p className="text-sm text-foreground" role="alert" data-bunch-not-saved="">{saved.note}</p>}
       {saved.restoredCount > 0 && items.length > 0 && (
@@ -476,7 +469,8 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
         {t("lp.bv.startOverBody")}
       </ConfirmSheet>
 
-      {showMove && <BunchMovingSale userId={user.id} date={moveDate} setDate={setMoveDate} today={today} />}
+      {showMove && <BunchMovingSale userId={user.id} date={moveDate} setDate={setMoveDate} today={today}
+        first={{ name: saleName, setName: setSaleName, startsOn: saleStart, setStartsOn: setSaleStart }} />}
 
       {whereFolded || allListed ? null : (
       <BunchSection id="bunch-where" title={t("lp.bv.whereHead")}>
@@ -503,7 +497,8 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
         {blocked ? (
           <Button type="button" variant="outline" size="sm" disabled>{t("lp.bv.addPhotos")}</Button>
         ) : (
-          <Button asChild variant="outline" size="sm" className="cursor-pointer">
+          // FTU-1246: before any photo, Add photos is the page's main action: full width and filled.
+          <Button asChild variant={photos.length > 0 ? "outline" : "default"} size={photos.length > 0 ? "sm" : "default"} className={photos.length > 0 ? "cursor-pointer" : "w-full cursor-pointer"}>
             <label htmlFor="bunch-files">{photos.length > 0 ? t("lp.bv.addMore") : t("lp.bv.addPhotos")}</label>
           </Button>
         )}
@@ -581,6 +576,9 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
           </fieldset>
         </BunchSection>
       )}
+
+      {/* FTU-0880: saved drafts after the photo and check steps, so Add photos is what opens the page. */}
+      <BunchDraftsSection userId={user.id} exclude={draftsOnTheList} busy={busy} onBusy={setListingDrafts} attested={attested} setAttested={setAttested} listStepShown={items.length > 0} onPricedOffered={setPricedDraftsOffered} />
 
       {items.length > 0 && (
         <BunchListStep

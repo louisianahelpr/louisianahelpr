@@ -14,6 +14,7 @@
  */
 
 import { TOWN_PAGE_SERVICES, TOWN_PAGE_TOWNS, townPagePath } from "./townPages.mjs";
+import { TOWN_FREE_LINE, TOWN_TRUST_LINE } from "./townPageWords.mjs";
 import { pickPriceShown, shownDollars } from "./pickPriceShown.mjs";
 import { isOur25DaysPage } from "./our25DaysPage.mjs";
 import { DEALS_WORDS, STEAL_CATEGORIES, STEAL_KIND, dealName, dealShows } from "../content/giftGuideDeals.mjs";
@@ -405,6 +406,13 @@ export function giftGuidesLandingLd(groups) {
  * Hire pages (/hire/<service>/<town>)
  * ------------------------------------------------------------------ */
 
+/** FTU-0050: the same three steps the app's town page draws (src/components/landing/hireSteps.ts). */
+export const HIRE_STEP_WORDS = [
+  ["Post what you need", "Describe the job and set your price."],
+  ["Pick your Helpr", "See who applied and chat before you hire."],
+  ["Pay when it’s done", "Your money is held safely until you approve the work."],
+];
+
 export function hireBody(service, town) {
   const label = service.pageLabel ?? service.label;
   const path = townPagePath(service, town);
@@ -418,9 +426,14 @@ export function hireBody(service, town) {
   return page(
     crumbs,
     `<h1>${escapeHtml(`${label} in ${town.name}, LA`)}</h1>` +
-      `<p>${escapeHtml(`Need ${service.phrase} in ${town.name}? Post the job on Louisiana Helpr and name your price. Local Helprs near ${town.name} apply, you pick the one you want, and your payment is held safely until the work is done.`)}</p>` +
-      `<h2>How it works</h2><ol><li>Post your job for free and set your price.</li><li>Local Helprs apply; read their reviews and pick one.</li><li>Your payment is held until the job is done, then released.</li></ol>` +
-      `<p><a href="/browse">See open jobs near you</a></p>` +
+      // FTU-0050: the app's own intro (pub.town.intro), so the words don't change once the app loads.
+      `<p>${escapeHtml(`Need ${service.phrase} in ${town.name}? Post the job on Louisiana Helpr and a local Helpr can take it.`)}</p>` +
+      // FTU-0050: the same free-posting and trust lines the app's town page draws (townPageWords.mjs).
+      `<p>${escapeHtml(TOWN_FREE_LINE)}</p>` +
+      // FTU-0050: the landing's three hiring steps, word for word (hireSteps.ts HIRE_STEPS; a test compares them).
+      `<h2>How it works</h2><ol>${HIRE_STEP_WORDS.map(([t, d]) => `<li><strong>${escapeHtml(t)}</strong> ${escapeHtml(d)}</li>`).join("")}</ol>` +
+      `<p>${escapeHtml(TOWN_TRUST_LINE)} <a href="/safety">How we keep it safe</a></p>` +
+      `<p><a href="/post-job">Post a job</a> · <a href="/helprs?town=${encodeURIComponent(town.name)}">${escapeHtml(`See Helprs in ${town.name}`)}</a></p>` +
       `<h2>${escapeHtml(`${label} in other Louisiana towns`)}</h2><ul>${otherTowns}</ul>` +
       `<h2>${escapeHtml(`More help in ${town.name}`)}</h2><ul>${otherServices}</ul>`,
   );

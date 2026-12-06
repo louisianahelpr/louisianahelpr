@@ -60,12 +60,12 @@ export function SellingSettingsEntry() {
     <Link
       to={DECLUTTER_SETTINGS.path}
       data-selling-settings=""
-      className="flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex items-center gap-3 rounded-[20px] border border-border bg-card px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <Settings className="h-5 w-5 shrink-0" aria-hidden />
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold">{t("decl.hv.settings")}</span>
-        <span className="block text-xs text-muted-foreground">{t("decl.hv.settingsSub")}</span>
+        <span className="block text-ds-14 font-semibold">{t("decl.hv.settings")}</span>
+        <span className="block text-ds-13 text-muted-foreground">{t("decl.hv.settingsSub")}</span>
       </span>
       <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
     </Link>

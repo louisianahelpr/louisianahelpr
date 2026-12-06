@@ -213,6 +213,9 @@ const SURFACE_CHAINS: Record<string, string[]> = {
   ],
   count: ["src/hooks/useDashboardJobsCount.ts"],
   map: ["src/components/BrowseMap.tsx", "src/components/browseMap/browseMapProps.ts", "src/components/browseMap/useMapJobs.ts", "src/components/browseMap/mapFilter.ts"],
+  // JOB-302 (fix queue 2026-12-03 Q4-03): the Job done prompt's "More jobs" (up to 3 open jobs in the same category) reads
+  // open_jobs_browse from a job card's activity dialog on /home; it filters through isJobExcludedForViewer.
+  moreJobs: ["src/components/CompletionPrompts.tsx", "src/components/completionPrompts/moreJobsExclusions.ts"],
 };
 
 /**

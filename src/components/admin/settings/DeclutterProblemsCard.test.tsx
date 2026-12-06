@@ -119,7 +119,7 @@ describe("DeclutterProblemsCard: the delivery decision", () => {
   it("a damaged item offers \"Damaged in delivery\", which sends the damage decision with the note", async () => {
     state.rows = [row("damaged")];
     show();
-    fireEvent.change(await screen.findByLabelText("Note (both sides see it)"), { target: { value: "Broken in the truck." } });
+    fireEvent.change(await screen.findByLabelText("Note for our records. We don't send it to the buyer or seller, but it's in their data download if they ask for one."), { target: { value: "Broken in the truck." } });
     fireEvent.click(screen.getByRole("button", { name: "Damaged in delivery" }));
     await waitFor(() => expect(state.calls).toEqual([["damage", "p1", "Broken in the truck."]]));
   });

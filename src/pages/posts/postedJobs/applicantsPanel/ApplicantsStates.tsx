@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
 import { ShareJobButton } from "@/components/jobs/ShareJobButton";
 import { formatPrice } from "@/lib/format";
+import { getCity } from "@/lib/locationUtils";
 import { daysPastDue, jobDateMs, todayMs } from "@/lib/jobDate";
 import { BOOST_DURATION_HOURS } from "@/lib/productPrices";
 import { boostPurchasePausedHere } from "@/lib/storePurchasePause";
@@ -231,8 +232,11 @@ export function ApplicantsEmptyState({
   const hours = hoursSincePosted(selectedJob);
   const until = daysUntilNeeded(selectedJob);
   const budget = typeof selectedJob.budget === "number" ? `$${formatPrice(selectedJob.budget)}` : null;
-  const where = selectedJob.location?.trim() || "you";
+  // FTU-0253: the town, never the poster's street address in a sentence; and plurals that read right at 1.
+  const where = getCity(selectedJob.location ?? "") || "you";
   const daysUp = Math.max(1, Math.round(hours / 24));
+  const upFor = daysUp === 1 ? "a day" : `${daysUp} days`;
+  const openedBy = (n: number) => (n === 1 ? "1 person has" : `${n} people have`);
 
   /**
    * ONE glossy pill per screen, and it is whichever lever this phase says is
@@ -338,8 +342,9 @@ export function ApplicantsEmptyState({
         // Area 03 M12 (design audit 11-18): plain words, no "the first problem to solve".
         // The honest read of "looked at and passed over". Stated as the two
         // things the poster can change, not as a verdict on the job.
-        ? `It has been up ${daysUp} days, and ${views} Helprs have opened it without applying.${budget ? ` When a post gets looked at and skipped, it is usually the ${budget} or a description that doesn't say enough to price the work.` : ""}`
-        : `It has been up ${daysUp} days and no Helpr has opened it yet. Share the link or boost it to reach more Helprs.`;
+        ? `It has been up ${upFor}, and ${openedBy(views)} opened it without applying.${budget ? ` When a post gets looked at and skipped, it is usually the ${budget} or a description that doesn't say enough to price the work.` : ""}`
+        // FTU-0244: "boost it" only where a Boost can be bought (onBoost is undefined in the iPhone app).
+        : `It has been up ${upFor} and no Helpr has opened it yet. ${onBoost ? "Share the link or boost it" : "Share the link"} to reach more Helprs.`;
       if (editLever) levers.push(editLever);
       if (boostLever) levers.push(boostLever);
       break;

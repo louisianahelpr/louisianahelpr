@@ -8,6 +8,8 @@
  * @mutate src/components/declutter/useBunchStager.ts | given.has(it.key) ? { ...it, appId: given.get(it.key) } : it | given.has(it.key) ? { ...it } : it
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+// FTU-1232: the sell screen records its steps; never sent from a unit test.
+vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: () => {} }));
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

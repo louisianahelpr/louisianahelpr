@@ -14,6 +14,16 @@ export const enTracker = {
   "trk.act.working": "Start working",
   "trk.act.done": "Mark it done",
   "trk.retryLocation": "Try my location again",
+  // JOB-256 (12-03): what the en-route location watch actually got, told to the Helpr while on the way.
+  "trk.share.background": "Sharing your location with {name} until you tap I've arrived.",
+  "trk.share.foreground": "Sharing your location with {name} while this screen is open. Keep it open until you tap I've arrived.",
+  "trk.share.denied": "Location is off, so {name} can't see you on the map. Turn on Location for Helpr in your phone's Settings, then tap Try again.",
+  "trk.share.unavailable": "We can't get your location, so {name} can't see you on the map.",
+  "trk.share.retry": "Try again",
+  "trk.share.posterFallback": "the person who posted it",
+  // JOB-253 (12-03): the Helpr's toast when they tap Arrived on a job with no map pin (arrivalVerdictMessage).
+  "trk.verdict.noPin": "You're checked in. This job's address has no map pin, so your location can't be matched to it.",
+  "trk.verdict.thenPoster": "The person who posted this job now taps \"Confirm they've arrived\" so you can start working.",
 } as const;
 
 addEnglish(enTracker);

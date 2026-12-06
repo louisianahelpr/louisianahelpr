@@ -70,7 +70,7 @@ describe("ConfirmedSection back-out is 'Cancel job' (VN-18)", () => {
     expect(screen.getByRole("heading", { name: "Cancel this job?" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Cancel job" })).toBeInTheDocument();
     // Area 04 #30 (11-18): the dismiss is "Keep job", never a second "Cancel" beside "Cancel job".
-    // @mutate src/pages/jobs/appliedJobCard/ConfirmedSection.tsx |         secondaryLabel="Keep job" |         secondaryLabel="Cancel"
+    // @mutate src/pages/jobs/appliedJobCard/HelperCancelBookingDialog.tsx |       secondaryLabel="Keep job" |       secondaryLabel="Cancel"
     expect(screen.getByRole("button", { name: "Keep job" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull();
     expect(screen.queryByText(/booking/i)).toBeNull();

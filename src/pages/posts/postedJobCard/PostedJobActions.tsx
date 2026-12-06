@@ -46,7 +46,7 @@ interface PostedJobActionsProps {
   /** The Helpr's tracker says Working (Q1571); see PosterStepCtx. */
   helperWorking?: boolean;
   /** An open job's Applicants, as the row's primary; see PosterStepCtx. */
-  applicantsPrimary?: { count: number; onOpen: () => void } | null;
+  applicantsPrimary?: { count: number; pending?: number; onOpen: () => void } | null;
   /** Bumped by the card face's "Approve and release" (board 14): opens the
    *  completion sheet, which stays the confirmation (never a one-tap release). */
   completionRequest?: number;
@@ -380,6 +380,8 @@ export function PostedJobActions({
     completionSheetOpen,
     setCompletionSheetOpen,
     completionStartMode,
+    // FTU-0401: the open card's More list keeps "Something's not right" (the fix form).
+    openRevisionSheet: () => { setCompletionStartMode("revision"); setSheetOpen(true); },
     disputeActing,
     resolveConfirmOpen,
     setResolveConfirmOpen,

@@ -63,7 +63,7 @@
  * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantSortControls.tsx |       ariaLabel="Sort applicants by"\n |       ariaLabel="Sort applicants by"\n      tone="quiet"\n
  *
  * L27 (poster): the private note had no label or placeholder and said nothing about being private.
- * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantPrivateNote.tsx | <label htmlFor={noteId} className="block text-ds-12 font-semibold text-foreground">Private note: only you see this</label> | <span />
+ * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantPrivateNote.tsx | <label htmlFor={noteId} className="block text-ds-12 font-semibold text-foreground">Private note: only you see this, on this device</label> | <span />
  *
  * L36 (poster): Saved Helprs used a star for "jobs together" and said "Last 3 hours ago".
  * @mutate src/components/profile/savedHelpersTab/lastJobLine.ts | return `Last job ${formatDistanceToNow( | return `Last ${formatDistanceToNow(
@@ -313,7 +313,7 @@ describe("L25 / L27 / L36: poster-side controls", () => {
   });
   it("the private note is labelled as private, with a placeholder, and saves with the shared Button", () => {
     render(<ApplicantPrivateNote editing note="" draft="" setDraft={() => {}} onSave={() => {}} onCancel={() => {}} onEdit={() => {}} />);
-    const box = screen.getByLabelText("Private note: only you see this");
+    const box = screen.getByLabelText("Private note: only you see this, on this device");
     expect(box.getAttribute("placeholder")).toMatch(/^e\.g\./);
     expect(screen.getByRole("button", { name: "Save" }).className).toMatch(/rounded/);
   });

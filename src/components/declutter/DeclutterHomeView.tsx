@@ -20,11 +20,10 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useFeatureStatus } from "@/hooks/useFeature";
 import { useNeedsYouCounts } from "@/lib/needsYouStore";
-import { ListedWhatNext } from "./ListedWhatNext";
+import { BoughtWhatNext, ListedWhatNext } from "./whatNextOnDemand";
 import { YourPageLink } from "@/components/profile/YourPageLink";
 import { ManagerWaitingForOkGate } from "./ManagerWaitingForOkGate";
 import { ManagerPanelGate } from "./ManagerPanelGate";
-import { BoughtWhatNext } from "./BoughtWhatNext";
 import { fetchMyCart, fetchMySales, fetchOpenFreeRequestCounts, fetchPhotos, fetchDropStates, fetchWatching, photoPublicUrl, withdrawItem } from "@/lib/declutter/api";
 import { declutterMineItems } from "./declutterMineItems";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
@@ -35,7 +34,7 @@ import { SellChooserEntry } from "./SellChooserEntry";
 import { useTradedFor } from "./useMyTrades";
 import type { DeclutterItem } from "@/lib/declutter/api";
 import { firstPhotos } from "./DeclutterItemCard";
-import { PriceNudgeSummary, priceNudgeItems, usePriceNudgeLink } from "./DeclutterPriceNudge";
+import { PriceNudgeSummary, priceNudgeItems, usePriceNudgeLink, useSellingNudge } from "./DeclutterPriceNudge";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { useMyDropsTonight } from "./useMyDropsTonight";
 import { SectionHeading, StrikeCount, useDeclutterTodo } from "./DeclutterTabHeads";
@@ -163,6 +162,8 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
   const [suggestDrop, setSuggestDrop] = useState(false);
   const openNudge = (id: string) => { setSuggestDrop(true); setManagingId(id); };
   usePriceNudgeLink(mine.data, openNudge);
+  // FTU-0867 / FTU-1204: To do's "drops" row opens the first nudged listing; on the whole tab the To do card carries it.
+  const todoShowsNudge = useSellingNudge(mine.data, myDrops, mineIds.length, openNudge);
   // #18: "Take this item off sale?" asks in the app (ConfirmSheet), never window.confirm.
   const [asking, setAsking] = useState<DeclutterItem | null>(null);
   const takeDown = useMutation({
@@ -234,7 +235,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
     )}
       {haulOn && !haul.isError && <HaulAwayTooSoonTip rows={haul.data?.rows ?? []} isFree={(id) => freeIds.has(id)} />}
       {/* Polish audit 11-27 #11: the "drop the price?" nudge once above the list, not on every row. */}
-      {!searching && <PriceNudgeSummary due={priceNudgeItems(list, myDrops.data)} onOpen={openNudge} />}
+      {!searching && <PriceNudgeSummary due={priceNudgeItems(list, myDrops.data)} onOpen={openNudge} hidden={todoShowsNudge} />}
       {/* Board 26: one card of rows; each row = thumb (the Browse card's photo or category icon), title, ONE status
           line, the price in money ink; the actions sit at the row's right end from sm up (owner 2026-10-28). */}
       <ul className="divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card" data-selling-list="">
@@ -405,13 +406,16 @@ function SellingView({ userId, haulOn, movingOutOn, todo, search, onClearSearch 
             </>}
           </div>
         }
-        settings={<>
-          {/* Audit 11-10 F399: "Let a friend sell for you" is a promo until used, so it waits under the to-dos. */}
+        promos={<>
+          {/* Audit 11-10 F399: "Let a friend sell for you" is a promo until used, so it waits under the to-dos. FTU-0844:
+              it and Deliver for pay wait for a first listing (SellingDash), so a newcomer sees Sell an item first. */}
           <ManagerPanelGate only="setup" />
+          <DeliverEntry />
+        </>}
+        settings={<>
           {/* Owner 2026-10-30: the seller's settings moved to /declutter/settings, behind the gear that ends the tabs row
               (Jobs' pattern). This one row keeps them findable from where they used to be, under the lists. */}
           <SellingSettingsEntry />
-          <DeliverEntry />
         </>}
       /></Suspense>
     </div>

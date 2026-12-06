@@ -37,7 +37,7 @@
  * "buyer's fee", "seller's fee", "delivery fee" and "5% + 70¢" (it only knew "% + $"), so most Declutter copy
  * never reached the allowlist. They are fee words now, in every quote form a source holds them in (', ’,
  * &apos; and SQL's ''), and Declutter has no allowlist entry left but three ops-ledger lines.
- * @mutate src/lib/i18n/enOffer.ts | If they accept, you have 24 hours to check out. Nothing is charged until you pay. | If they accept, you have 24 hours to check out. At checkout you pay the price plus a buyer's fee of 5% + 70¢.
+ * @mutate src/lib/i18n/enOffer.ts | or it goes back up and you get a strike. Nothing is charged until you pay. | or it goes back up and you get a strike. At checkout you pay the price plus a buyer's fee of 5% + 70¢.
  * @mutate src/lib/i18n/enDeclSell.ts | Every delivery shows your pay before you take it. | Every delivery shows your pay before you take it: the delivery fee minus 5% + 70¢.
  * @mutate supabase/functions/stripe-webhook/handlers/declutterCheckout.ts | the raise comes back with what you paid for delivery.` | the raise comes back with your delivery fee.`
  * @mutate supabase/migrations/20261027172503_declutter_notices_name_no_fee.sql | $q$'Amount owed'$q$ | $q$'Card fee owed'$q$
@@ -189,7 +189,6 @@ export const MEMBER_FEE_COPY_ALLOWED: Record<string, string> = {
   "src/components/TipCostBreakdown.tsx::Service fee": `${OWNER_1111_TIP_SHEET_FEE}: the tip sheet's "Service fee" row, tipChargeBreakdown's feeCents (the figure create-payment adds to the tip)`,
   "src/components/TipCostBreakdown.tsx::Includes a small Louisiana Helpr service fee.": "owner decision 2026-10-28 (#20, \"Words only\"; F30, lead): the tip's You pay total says it includes a service fee, with no name of a rate and no number",
   "src/lib/i18n/enPublic.ts::Any service fee is shown before you pay.": "owner 2026-11-11 morning pop-up (audit 11-10 F255), wording made exact 11-11 afternoon (moved into the dictionary with the Spanish /fees, F260q): the /fees page says, in words only, that any service fee is shown before you pay, with no rate and no number (rule #20, \"Words only\")",
-  "src/components/reviewPanel/ReviewForm.tsx::Your Helpr gets the whole tip. Includes a small Louisiana Helpr service fee. Most people tip 10–15% for great work.": "owner decision 2026-10-28 (#20, \"Words only\"; F30, lead): the tip prompt says a service fee is included, with no number (10–15% is a tip suggestion, not a fee)",
   "sql:admin_alert_manual_close::'cancellation fee transfer failed'": "staff text: an admin alert, admin tool reply, ledger reason or log line no member reads",
   "sql:bill_helpr_fault_card_fee::'job %s: the Helpr ruled at fault was deleted while its full refund ran, so the %s-cent card fee the refund returned could not be billed: recover it by hand'": "staff text: an admin alert, admin tool reply, ledger reason or log line no member reads",
   "sql:block_user_and_settle::'\"%s\": the person who posted it blocked a committed crew member %s hours before the start. That member is owed a $%s cancellation fee (%s%% of their $%s share). Nothing was charged or paid automatically; settle it by hand.'": "staff text: an admin alert, admin tool reply, ledger reason or log line no member reads",

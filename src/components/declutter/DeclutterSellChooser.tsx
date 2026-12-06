@@ -29,6 +29,10 @@ import { HelprListExplainSheet } from "./HelprListExplainSheet";
 import { focusSheetItself } from "./focusSheetItself";
 import { Sheet, SheetContent, SheetFooter, SheetHero, SheetSecondaryAction } from "@/components/ui/sheet";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
+import { track } from "@/lib/analytics";
+
+/** FTU-1232: which way a seller picked on the chooser (a funnel step; nothing about the item). */
+const picked = (choice: "one" | "bunch" | "free") => () => track("declutter_sell_chooser_pick", { choice });
 
 const ICON = "h-5 w-5";
 /** A "More ways" row (area 06b L8: they were 13px underlined links): a 48px list row at body size, never a card. */
@@ -90,9 +94,9 @@ export default function DeclutterSellChooser() {
               <ChoiceCard slim data-sell-choice="continue" to={continueTo.to} onClick={continueTo.to ? undefined : () => setChoosingKept(true)}
                 icon={<History className="h-4 w-4" />} title="Continue where you left off" />
             )}
-            <ChoiceCard data-sell-choice="one" to={SELL_ONE_PATH} icon={<Package className={ICON} />} title="One item" line="Photos first; we write the listing." />
-            <ChoiceCard data-sell-choice="bunch" to={SELL_BUNCH_PATH} icon={<Images className={ICON} />} title="Several at once" line="Photos of everything; we write each one." />
-            <ChoiceCard data-sell-choice="free" to={SELL_FREE_PATH} icon={<Gift className={ICON} />} title="Give away free" line="Someone nearby picks it up." />
+            <ChoiceCard data-sell-choice="one" onClick={picked("one")} to={SELL_ONE_PATH} icon={<Package className={ICON} />} title="One item" line="Photos first; we write the listing." />
+            <ChoiceCard data-sell-choice="bunch" onClick={picked("bunch")} to={SELL_BUNCH_PATH} icon={<Images className={ICON} />} title="Several at once" line="Photos of everything; we write each one." />
+            <ChoiceCard data-sell-choice="free" onClick={picked("free")} to={SELL_FREE_PATH} icon={<Gift className={ICON} />} title="Give away free" line="Neighbors ask, you pick who gets it." />
             <nav aria-label="More ways" data-sell-other="" className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card divide-y divide-border">
               {/* Area 06b L8: the label heads a short list of rows (was a row of 13px links). Polish audit 11-27 #64: a
                   heading, so no colon. */}

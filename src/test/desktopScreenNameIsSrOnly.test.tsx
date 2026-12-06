@@ -46,6 +46,8 @@ import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
+// JOB-217: the empty Working tab now offers "Share your page", which reads the profile for a first name. No network.
+vi.mock("@/hooks/useProfile", () => ({ useProfile: () => ({ data: null }) }));
 // No network (Q55a): ConversationList's mount-time pin/archive loads read
 // thread_pins / thread_archives from Supabase. See the helper.
 vi.mock("@/lib/pinnedConversations", async (io) =>

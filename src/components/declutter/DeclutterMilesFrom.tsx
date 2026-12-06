@@ -11,23 +11,24 @@
 import { MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { offerAsk, type OriginAsk } from "./DeclutterBrowseBar";
-import { useLanguage } from "@/lib/i18n/language";
+import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBrowse";
 
 /** Where the miles on the cards are counted from, in a few words (or why there are none). */
 function milesFromWords(ask: OriginAsk): string {
   const { origin } = ask;
   if (origin.status === "ready") {
-    if (origin.source === "device") return "Miles from where you are";
-    if (origin.source === "zip") return ask.zip ? `Miles from ${ask.zip}` : "Miles from your ZIP code's area";
-    if (origin.source === "profile") return "Miles from your saved location";
-    return "Miles from your parish's center";
+    if (origin.source === "device") return t("decl.mf.device");
+    if (origin.source === "zip") return ask.zip ? t("decl.mf.zip", { zip: ask.zip }) : t("decl.mf.zipArea");
+    if (origin.source === "profile") return t("decl.mf.profile");
+    return t("decl.mf.parish");
   }
-  if (origin.status === "none" && origin.zipOnFile) return "We couldn't place your ZIP code, so no miles yet";
-  return "Use your location to see how far items are";
+  if (origin.status === "none" && origin.zipOnFile) return t("decl.mf.noZip");
+  return t("decl.mf.useLoc");
 }
 
 export function DeclutterMilesFrom({ ask }: { ask: OriginAsk }) {
+  useLanguage(); // FTU-0732: redraws in the member's language
   if (ask.origin.status === "pending") return null;
   return (
     <div data-miles-from="" className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1">
@@ -36,12 +37,12 @@ export function DeclutterMilesFrom({ ask }: { ask: OriginAsk }) {
         <span>{milesFromWords(ask)}</span>
       </p>
       {ask.asking ? (
-        <p className="text-ds-13 text-muted-foreground" role="status">Finding you…</p>
+        <p className="text-ds-13 text-muted-foreground" role="status">{t("decl.mf.finding")}</p>
       ) : offerAsk(ask) ? (
         // BUY-21 (Declutter buying audit 10-30): a text button, not a big outlined one, so the line and the button share
         // one row at 375 instead of wrapping into two above the cards. Still 44 px tall to tap.
         <Button type="button" variant="link" size="sm" className="shrink-0 px-1 text-ds-13 font-semibold" onClick={ask.askDevice}>
-          {ask.asked ? "Try my location again" : "Use my location"}
+          {ask.asked ? t("decl.mf.tryAgain") : t("decl.mf.useMine")}
         </Button>
       ) : null}
       {ask.deviceNote && <p className="w-full text-ds-13 text-muted-foreground" role="status">{ask.deviceNote}</p>}
@@ -68,6 +69,31 @@ export function DeclutterNearYou({ ask, maxMiles, closest, onChange }: { ask: Or
       <Button type="button" variant="link" size="sm" data-near-you-change="" className="shrink-0 px-1 text-ds-13 font-semibold" onClick={onChange}>
         {t("decl.loc.change")}
       </Button>
+    </div>
+  );
+}
+
+/**
+ * DEC-010: a saved search opened from its row measures "within N mi" from where it was saved, so the page says so, with
+ * Use my location beside it. With a distance in the link and no position at all, the distance is not silently dropped:
+ * the line says what would turn it on. Nothing otherwise. Guard: src/test/fixQueue1203/q4-43.test.tsx.
+ */
+export function DeclutterSavedNear({ ask, maxMiles }: { ask: OriginAsk; maxMiles: number | null }) {
+  const { t } = useLanguage();
+  const { origin } = ask;
+  const saved = ask.fromSavedSearch === true && origin.status === "ready";
+  const lost = !saved && maxMiles !== null && origin.status === "none";
+  if (!saved && !lost) return null;
+  const words = saved ? t("decl.loc.savedNear") : ask.guest ? t("decl.loc.needPlaceGuest", { miles: maxMiles ?? "" }) : t("decl.loc.needPlace", { miles: maxMiles ?? "" });
+  return (
+    <div data-saved-near={saved ? "saved" : "none"} role="status" className="flex min-h-11 flex-wrap items-center gap-x-1.5 gap-y-1 text-ds-13 text-muted-foreground">
+      <MapPin className="h-4 w-4 shrink-0" aria-hidden />
+      <span>{words}</span>
+      {!ask.asking && offerAsk(ask) && (
+        <Button type="button" variant="link" size="sm" data-saved-near-ask="" className="shrink-0 px-1 text-ds-13 font-semibold" onClick={ask.askDevice}>
+          {ask.asked ? t("decl.mf.tryAgain") : t("decl.mf.useMine")}
+        </Button>
+      )}
     </div>
   );
 }

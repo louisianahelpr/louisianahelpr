@@ -6,7 +6,7 @@
  * F063: the 760px column and the chips.
  * @mutate src/pages/info/HireTownPage.tsx | const TOWN_COLUMN = NARROW_COLUMN; | const TOWN_COLUMN = "page-measure";
  * @mutate src/pages/info/HireTownPage.tsx | <li key={t.slug}><Button asChild variant="outline" size="sm" className="font-semibold tracking-normal"><Link to={townPagePath(service, t)}>{serviceIn(service, t.name)}</Link></Button></li> | <li key={t.slug}><Link className="link-standard text-ds-15" to={townPagePath(service, t)}>{serviceIn(service, t.name)}</Link></li>
- * @mutate src/pages/info/HireTownPage.tsx |   if (category) return <Navigate replace to={`/browse?cat=${category}`} />; |   if (category) return <NotFound />;
+ * @mutate src/pages/info/HireTownPage.tsx |   if (category) return <Navigate replace to={helprsFor(category, townSlug)} />; |   if (category) return <NotFound />;
  * @mutate src/pages/info/HireTownPage.tsx |   return (JOB_CATEGORY_VALUES as readonly string[]).includes(value) ? value : null; |   return value \|\| null;
  * @mutate src/pages/info/HireTownPage.tsx |   if (!page) return <NotFound />; |   if (!page) return <TownPage service={TOWN_PAGE_SERVICES[0]} town={TOWN_PAGE_TOWNS[0]} />;
  * @mutate src/pages/info/HireTownPage.tsx |   usePageMeta(townPageMeta(service, town)); |
@@ -62,8 +62,13 @@ function BrowseAt() {
   return <p>BROWSE {search}</p>;
 }
 
+function HelprsAt() {
+  const { search } = useLocation();
+  return <p>HELPRS {decodeURIComponent(search)}</p>;
+}
+
 function at(path: string) {
-  return render(<MemoryRouter initialEntries={[path]}><Routes><Route path="/hire/:service/:town" element={<HireTownPage />} /><Route path="/post-job" element={<p>THE FORM</p>} /><Route path="/browse" element={<BrowseAt />} /></Routes></MemoryRouter>);
+  return render(<MemoryRouter initialEntries={[path]}><Routes><Route path="/hire/:service/:town" element={<HireTownPage />} /><Route path="/post-job" element={<p>THE FORM</p>} /><Route path="/browse" element={<BrowseAt />} /><Route path="/helprs" element={<HelprsAt />} /></Routes></MemoryRouter>);
 }
 
 afterEach(() => { cleanup(); meta.length = 0; who.user = null; age.under = false; age.explained.length = 0; });
@@ -157,25 +162,26 @@ describe("OPS-4: town + service pages", () => {
     expect(src).toContain("headerWrapperClassName={TOWN_HEADER_COLUMN}");
   });
 
-  it("F065: a pair with no page, for a real job category, opens Browse filtered to it; anything else is the 404", () => {
+  it("F065: a pair with no page, for a real job category, opens the Helprs directory for it; anything else is the 404", () => {
     // Owner UI audit 11-09 F065, lead decision 11-09: /hire/plumbing/natchitoches went to the 404. Licensed trades
-    // still get no town page (first test); their URL lands on Browse with the category set.
+    // still get no town page (first test). FTU-0049 (12-3): their URL lands on the Helprs directory (someone searching
+    // to hire), by skill chip label and the Louisiana town when the slug names one, never on Browse (open jobs).
     at("/hire/plumbing/natchitoches");
-    expect(screen.getByText("BROWSE ?cat=plumbing")).toBeTruthy();
+    expect(screen.getByText("HELPRS ?skill=Plumbing&town=Natchitoches")).toBeTruthy();
     expect(meta).toEqual([]);
     cleanup();
     at("/hire/plumbing/lafayette");
-    expect(screen.getByText("BROWSE ?cat=plumbing")).toBeTruthy();
+    expect(screen.getByText("HELPRS ?skill=Plumbing&town=Lafayette")).toBeTruthy();
     cleanup();
     at("/hire/handyman/houston");
-    expect(screen.getByText("BROWSE ?cat=handyman")).toBeTruthy();
+    expect(screen.getByText("HELPRS ?skill=Handyman")).toBeTruthy();
     cleanup();
     at("/hire/auto-repair/abbeville");
-    expect(screen.getByText("BROWSE ?cat=auto_repair")).toBeTruthy();
+    expect(screen.getByText(`HELPRS ?skill=${JOB_CATEGORY_LABELS.auto_repair}&town=Abbeville`)).toBeTruthy();
     cleanup();
     at("/hire/space-travel/lafayette");
     expect(screen.getByText("NOT FOUND")).toBeTruthy();
-    expect(screen.queryByText(/BROWSE/)).toBeNull();
+    expect(screen.queryByText(/HELPRS|BROWSE/)).toBeNull();
   });
 
   it("App.tsx serves /hire/:service/:town to anyone (no ProtectedRoute)", () => {

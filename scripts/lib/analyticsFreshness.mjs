@@ -227,6 +227,20 @@ export const NOT_MONITORED = {
   declutter_post_started: "funnel step: a new Declutter listing's first draft save",
   declutter_post_submitted: "funnel step: Post pressed on a listing (before the server's answer)",
   declutter_post_live: "funnel step: a listing the server put live at once (the rest go to review)",
+  // FTU-1232 (fix queue 1203): the one-item sell screen's steps, read by hand to see where a first-time seller stops.
+  declutter_sell_opened: "funnel step: the one-item sell screen opened (entry one/free, guest, resumed)",
+  declutter_sell_photo_added: "funnel step: photos picked on the sell screen (count only)",
+  declutter_sell_ai_done: "funnel step: the AI wrote the listing from the photos",
+  declutter_sell_ai_error: "friction signal: the AI could not write the listing; zero is the good case",
+  declutter_sell_post_tapped: "funnel step: Post (or Sign up to post) tapped on the sell screen",
+  declutter_sell_post_blocked: "friction signal: Post tapped with something missing (the row key only)",
+  declutter_sell_setup_saved: "funnel step: a first sale's pickup address and times saved from the sell screen",
+  declutter_sell_guest_signup_shown: "funnel step: a guest's listing asked for sign-up",
+  declutter_sell_published: "funnel step: the end of the sell funnel, a listing posted from the one-item screen",
+  declutter_sell_guest_resumed: "funnel step: a guest's kept listing brought back after sign-up",
+  declutter_sell_chooser_pick: "funnel step: the way picked on the sell chooser (one, bunch, free)",
+  declutter_bunch_sorted: "funnel step: Sell a bunch sorted photos into items (counts only)",
+  declutter_bunch_listed: "funnel step: Sell a bunch listed its items (counts only)",
   // Ease batch (owner 2026-11-20): the guest post-a-job sign-up hand-off. A funnel count read by hand; the outcome is
   // the jobs a new member posts, which has its own key event. (Its first_run_intent twin went with the "What brings
   // you here?" picker, owner 2026-11-24.)

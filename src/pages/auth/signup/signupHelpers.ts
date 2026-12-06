@@ -8,6 +8,7 @@
 import { toast } from "sonner";
 import { t } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
+import { editDistance } from "@/lib/editDistance";
 import "@/lib/i18n/enScreens"; // registers the screen words t() reads here
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
@@ -94,22 +95,7 @@ const POPULAR_EMAIL_DOMAINS = [
   "att.net",
 ];
 
-// Levenshtein edit distance (insert / delete / substitute). Small and
-// dependency-free — only used on the short domain part of an email.
-function editDistance(a: string, b: string): number {
-  const m = a.length;
-  const n = b.length;
-  const dp: number[][] = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
-  for (let i = 0; i <= m; i++) dp[i][0] = i;
-  for (let j = 0; j <= n; j++) dp[0][j] = j;
-  for (let i = 1; i <= m; i++) {
-    for (let j = 1; j <= n; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
-    }
-  }
-  return dp[m][n];
-}
+// Levenshtein edit distance: src/lib/editDistance.ts (shared with the 404's "Did you mean", FTU-1123).
 
 /**
  * Real mail domains that sit within two edits of a popular provider and must

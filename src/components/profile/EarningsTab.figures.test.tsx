@@ -25,7 +25,7 @@
 // @mutate src/components/profile/EarningsTab.tsx | const rangeTips = sumHelperTipDollars(rangeTipRows); | const rangeTips = 0;
 // @mutate src/components/profile/EarningsTab.tsx | const pageReady = useArrivalGate(!loading, streakState.settled && !ledgerPending); | const pageReady = useArrivalGate(!loading && !stripeLoading, streakState.settled && !ledgerPending);
 // @mutate src/components/profile/EarningsTab.tsx | ) : stripeBones ? <EarningsWalletBones /> : null} | ) : null}
-// @mutate src/components/profile/EarningsTab.tsx | useState<MoneyView>(() => moneyViewFromSearch(searchParams)) | useState<MoneyView>("earned")
+// @mutate src/components/profile/earningsTab/useMoneyOpenView.ts | useState<MoneyView>(() => moneyViewFromSearch(searchParams)) | useState<MoneyView>("earned")
 // @mutate src/components/profile/EarningsTab.tsx |       {view === "spent" && <SpentSection />} |       {false && <SpentSection />}
 // @mutate src/components/profile/EarningsTab.tsx |           {feeDue > 0 && ( |           {false && (
 // @mutate src/pages/profile/types.ts |   earnings: "Money", |   earnings: "Earnings & Payouts",
@@ -45,6 +45,8 @@ vi.mock("@/hooks/useCurrentUser", () => ({
 // Memberships switch OFF, the shipped state (roadmap F4/F4a).
 // Board 143's fees-owed line has its own read and test (moneyAndSafetyMounts, payoutProblems).
 vi.mock("@/components/money/FeesOwedLine", () => ({ FeesOwedLine: () => null }));
+// FTU-0671: Money also shows an open payout failure (its own query, tested in q4-26-money.test.tsx).
+vi.mock("@/components/money/PayoutFailedCard", () => ({ PayoutFailedCard: () => null }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));
 vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 2, useJobTakeHomeFeeDollars: () => 2 }));
 // Board 51: "Coming to you" is the ONE place the approved-not-sent money shows (the Earned card's

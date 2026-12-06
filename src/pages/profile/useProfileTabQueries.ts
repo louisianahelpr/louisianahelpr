@@ -25,12 +25,11 @@ export function useProfileTabQueries(userId: string | undefined, tab: Tab) {
   // Reviews feed the reviews tab only — the landing's 2-review hero
   // preview was removed, so fetching on the landing bought nothing.
   const reviewsQuery = useProfileReviews(userId, tab === "reviews");
-  // Also enabled on the landing tab so the header earnings-sparkline
-  // teaser has its (cheap jobs+tips) data without a second query. The
-  // result is cached, so opening the Earnings tab next is instant.
+  // FTU-0616: the earnings and payment tabs only. The landing's header earnings-sparkline teaser is gone, so the read
+  // there was a request on every You visit for nothing.
   const earningsQuery = useProfileEarnings(
     userId,
-    tab === "earnings" || tab === "payment" || tab === "landing",
+    tab === "earnings" || tab === "payment",
   );
   // Schedule data drives the merged Schedule + Availability tab — gate
   // on either sub-view so the calendar grid is hot the moment the user

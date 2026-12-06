@@ -41,6 +41,8 @@ import { esJobCats } from "./esJobCats";
 import { esGuest } from "./esGuest";
 import { esVerify } from "./esVerify";
 import { esPushAsk } from "./esPushAsk";
+import { esPermission } from "./esPermission";
+import { esReferral } from "./esReferral";
 import { esFrontDoor } from "./esFrontDoor";
 import { esIdentity } from "./esIdentity";
 import { esJobsSettings } from "./esJobsSettings";
@@ -126,6 +128,8 @@ export const es: Record<MsgKey, string> = {
   ...esDeclTodos,
   ...esShopOrders,
   ...esShopsBrowse,
+  ...esPermission,
+  ...esReferral,
   "chat.back": "Volver a las conversaciones",
   "chat.options": "Opciones de la conversación",
   "chat.cancelReply": "Cancelar la respuesta",
@@ -318,7 +322,7 @@ export const es: Record<MsgKey, string> = {
   "profileGate.pageTitle": "Complete su perfil — Helpr",
   "profileGate.alreadyComplete": "Su perfil ya está completo.",
   "profileGate.zipMismatch": "Ese código postal suele corresponder a la parroquia {zipParish}, no a donde está {city} (parroquia {cityParish}). Revíselo, por favor.",
-  "profileGate.fileType": "{label}: ese tipo de archivo no se admite.",
+  "profileGate.fileType": "{label}: ese tipo de archivo no se admite. Pruebe con JPG o PNG.",
   "profileGate.fileSize": "{label} pesa más de 5 MB. Pruebe con un archivo más pequeño.",
   "profileGate.photoLabel": "Foto de perfil",
   "profileGate.needName": "Nombre completo",
@@ -336,7 +340,7 @@ export const es: Record<MsgKey, string> = {
   "profileGate.photoChange": "Cambiar la foto de perfil",
   "profileGate.photoUpload": "Subir foto de perfil",
   "profileGate.photoTapChange": "Toque para cambiarla · JPG, PNG, WebP (5 MB máx.)",
-  "profileGate.photoTapAdd": "Foto de perfil (opcional) · toque para agregarla",
+  "profileGate.photoTapAdd": "Foto de perfil (opcional) · toque para agregarla · JPG, PNG o WebP",
   "profileGate.photoPublic": "Pública: se muestra en su perfil a cualquier persona en Helpr.",
   "profileGate.bioPlaceholder": "Una breve presentación que los vecinos verán en su perfil.",
   "profileGate.bioLater": "Siempre puede agregarlo después desde su perfil.",
@@ -390,7 +394,7 @@ export const es: Record<MsgKey, string> = {
   "signup.postSubtitle": "Su trabajo quedó guardado en este dispositivo. Regístrese y verifique su correo, y le traeremos de vuelta para publicarlo.",
   "signup.sellSubtitle": "Su anuncio quedó guardado en este dispositivo. Regístrese y verifique su correo, y le traeremos de vuelta para publicarlo.",
   "signup.saveItemSubtitle": "Regístrese y se lo guardamos. Le llevaremos directamente de vuelta a donde estaba.",
-  "zip.unknown": "No reconocemos ese código postal como de Louisiana. Los trabajos se asignan por parroquia, así que revíselo; si no, el trabajo cercano no le llegará.",
+  "zip.unknown": "No reconocemos ese código postal como de Louisiana. Lo que ve cerca de usted depende de la parroquia, así que revíselo; si no, lo publicado cerca no le llegará.",
 
   // Delete account dialog (Settings, Finish your profile, the suspended screen)
   "deleteAccount.whatOpenWork": "Primero se termina el trabajo pendiente. No puede borrar su cuenta mientras un trabajo esté reservado, en curso o en disputa, una venta o un pedido esté en marcha, el pago de un trabajo esté retenido o esperando a pagarse, o todavía le llegue dinero.",
@@ -409,7 +413,7 @@ export const es: Record<MsgKey, string> = {
   "deleteAccount.erasedCredit": "Cualquier crédito de referido que no haya usado",
   "deleteAccount.keptHeading": "Se guarda, sin su nombre",
   "deleteAccount.keptPayments": "Los registros de pago (la ley nos obliga a guardarlos)",
-  "deleteAccount.keptReviewsWritten": "Las reseñas que escribió (se quedan en el perfil de ese Helpr)",
+  "deleteAccount.keptReviewsWritten": "Las reseñas que escribió (se quedan en el perfil de la otra persona)",
   "deleteAccount.keptPaidJobs": "Los trabajos que tuvieron un pago, sin su dirección",
   "deleteAccount.deletedTitle": "Su cuenta está borrada.",
   "deleteAccount.deletedBody": "Su perfil, sus fotos y sus documentos de identidad se borraron. Los registros de pago que la ley nos obliga a guardar ya no llevan su nombre.",
@@ -489,7 +493,7 @@ export const es: Record<MsgKey, string> = {
   "postJob.readyShort": "Listo",
   "postJob.extras.title": "Agregar fotos y más",
   "postJob.extras.sub": "Opcional",
-  "postJob.extras.titleTrade": "Fotos, y quién puede postularse",
+  "postJob.extras.titleTrade": "Agregar fotos, y quién puede postularse",
   "postJob.extras.subTrade": "Opcional. Pida Helprs con licencia o seguro, o agregue una foto.",
   "postJob.extras.onePhoto": "1 foto agregada",
   "postJob.extras.photos": "{n} fotos agregadas",
@@ -750,7 +754,7 @@ export const es: Record<MsgKey, string> = {
   "settings.jobs": "Trabajos",
   "settings.declutter": "Declutter",
   "g.logIn": "Iniciar sesión",
-  "g.signUp": "Registrarse",
+  "g.signUp": "Únase gratis",
   "g.joinFree": "Únase gratis",
   "g.joinOrLogIn": "Entrar",
   "settings.password": "Contraseña",
@@ -855,6 +859,28 @@ export const es: Record<MsgKey, string> = {
   "postJob.repostLine": "Copiamos el título, los detalles, la dirección y el precio de su último trabajo. Elija un nuevo día y hora, y vuelva a agregar sus fotos.",
   "postJob.rep.pickStart": "Elija la fecha de inicio arriba en este paso, y le mostramos cada visita.",
   "postJob.rep.starts": "Empieza el {date}.",
+  "postJob.photos.reorderHint": "Arrastre para cambiar el orden. La primera foto es la portada.",
+  "postJob.photos.cover": "Portada",
+  "postJob.f.row.whoApplies": "Quién puede postularse",
+  "postJob.f.whoLicensed": "Con licencia",
+  "postJob.f.whoLicensedInsured": "Con licencia y seguro",
+  "postJob.f.row.photoProof": "Fotos de prueba",
+  "postJob.f.photoProofRequired": "Se piden fotos de antes y después",
+  "postJob.f.row.crew": "Equipo",
+  "postJob.f.crewN": "Equipo de {n} Helprs",
+  "postJob.f.row.pets": "Mascotas",
+  "postJob.f.onePet": "1 mascota",
+  "postJob.f.petsN": "{n} mascotas",
+  "postJob.f.row.urgent": "Urgente",
+  "postJob.f.urgentYes": "Sí",
+  "postJob.f.editRow": "Cambiar {row}",
+  "signup.helperSubtitle": "Regístrese para encontrar trabajo pagado cerca de usted.",
+  // Fix queue 12-03 Q1-14 (JOB-049, FTU-0141).
+  "postJob.leftCheckout": "Salió de la página de pago. No se le cobró nada y su trabajo todavía no está publicado.",
+  "postJob.draftLeftCheckout": "Salió del pago antes de pagar. No se le cobró nada.",
+  "postJob.resumeNotHere": "No encontramos su publicación guardada en este navegador. Está guardada donde la empezó (por ejemplo, dentro de Facebook). Ábrala allí o empiece de nuevo aquí.",
+  "jobPage.boost": "Destacar",
+  "jobPage.boostWhy": "Ponga su trabajo arriba en la lista por un tiempo",
   // Moved with their English for bundle size (land #5144): home.saved* to enJobs, homes.gate.* to enRentalsGate.
   // Spanish for those files lives here (srch.fieldJI's Spanish is in esDeclutter, with the rest of enSections).
   "home.saved": "Guardado",

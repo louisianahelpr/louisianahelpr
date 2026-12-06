@@ -15,6 +15,7 @@
  * "Change price".
  */
 import { Button } from "@/components/ui/button";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -69,7 +70,9 @@ export function DeclutterEditListing({ item, onDone }: { item: DeclutterItem; on
   const [category, setCategory] = useState(item.category);
   const [condition, setCondition] = useState(item.condition_stars);
   const [size, setSize] = useState<DeliverySize>(item.delivery_size);
-  const [ways, setWays] = useState<SellerHandover[]>(item.porch_ok ? ["porch"] : []);
+  // DEC-352: start from the ways the listing already carries (fetchMyItems reads them), not just porch, so a Save
+  // before the ways read lands can never drop meetup or seller delivery from a live listing.
+  const [ways, setWays] = useState<SellerHandover[]>(item.handovers?.length ? item.handovers : item.porch_ok ? ["porch"] : []);
   const [attested, setAttested] = useState(false);
   const [asked, setAsked] = useState(false);
   // DC-8: photo changes wait on the device until Save.
@@ -119,7 +122,7 @@ export function DeclutterEditListing({ item, onDone }: { item: DeclutterItem; on
       }
     },
   });
-  const ready = attested && title.trim().length >= 3 && sentWays.length > 0 && photoTotal >= DECLUTTER_MIN_PHOTOS && !!user && !photos.isLoading && !save.isPending;
+  const ready = attested && title.trim().length >= 3 && sentWays.length > 0 && photoTotal >= DECLUTTER_MIN_PHOTOS && !!user && !photos.isLoading && !saved.isLoading && !saved.isError && !save.isPending;
   // Audit 11-20 night #2: Save was greyed out with no reason. It stays tappable and a tap says the first missing thing.
   const missing = photoTotal < DECLUTTER_MIN_PHOTOS ? (DECLUTTER_MIN_PHOTOS === 1 ? t("lp.ed.keepOne") : t("lp.ed.keepN", { n: DECLUTTER_MIN_PHOTOS }))
     : title.trim().length < 3 ? t("lp.ed.needTitle")
@@ -157,13 +160,16 @@ export function DeclutterEditListing({ item, onDone }: { item: DeclutterItem; on
       <SuggestCategory area="declutter" />
       <ChipGroup label={t("lp.ed.condition")} options={[5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: CONDITION_LABEL[n] ? t(`decl.cond.${n}` as MsgKey) : String(n) }))} value={String(condition)} onChange={(v) => setCondition(Number(v))} />
       <ChipGroup label={t("lp.ed.size")} options={(Object.keys(SIZE_LABEL) as DeliverySize[]).map((k) => ({ value: k, label: t(`decl.size.${k}` as MsgKey) }))} value={size} onChange={(v) => setSize(v as DeliverySize)} />
-      <SellHandoverChoices ways={ways} setWays={setWays} free={free} sellerDeliveryOpen={sellerDeliveryOpen} />
+      {/* DEC-352: a failed ways read says so, with a retry; Save waits until the ways are known. */}
+      {saved.isError
+        ? <ErrorState variant="inline" title={t("lp.ed.waysFailed")} body={declutterErrorMessage(saved.error)} onRetry={() => void saved.refetch()} />
+        : <SellHandoverChoices ways={ways} setWays={setWays} free={free} sellerDeliveryOpen={sellerDeliveryOpen} />}
       <p className="text-ds-13 text-muted-foreground" data-edit-review={big ? "yes" : "no"} aria-live="polite">
         {big ? t("lp.ed.rule.checked") : t("lp.ed.rule.instant")}
       </p>
       <TaxStatementsCheck id="edit-tax" checked={attested} onChange={setAttested} free={free} />
       {asked && missing && <p className="text-ds-13 font-semibold text-destructive-ink" role="alert" data-edit-missing="">{missing}</p>}
-      <Button type="submit" variant="primary" size="sm" className="w-full px-5 text-ds-15 font-semibold" disabled={!user || photos.isLoading || save.isPending}>
+      <Button type="submit" variant="primary" className="w-full rounded-full font-semibold" disabled={!user || photos.isLoading || saved.isLoading || saved.isError || save.isPending}>
         {save.isPending ? t("lp.ed.saving") : t("lp.ed.save")}
       </Button>
     </form>

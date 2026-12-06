@@ -1,6 +1,6 @@
 import { ListRow } from "@/components/ui/ListRow";
 import { useState, useMemo } from "react";
-import { Star, Info, ArrowDownAZ, ArrowUpAZ, CalendarClock } from "lucide-react";
+import { Star, Info, ArrowDownWideNarrow, ArrowUpNarrowWide, CalendarClock } from "lucide-react";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { useLanguage } from "@/lib/i18n/language";
@@ -27,6 +27,9 @@ import {
 } from "@/components/profile/reviewsTab/reviewsAboutYou";
 
 interface Review {
+  /** JOB-375: Report and Reply need the review's id; the reply shows when there is one. */
+  id?: string;
+  responseText?: string | null;
   rating: number;
   feedback: string | null;
   created_at: string;
@@ -50,8 +53,8 @@ type SortKey = "newest" | "highest" | "lowest";
 
 const sortOptions: { value: SortKey; label: string; icon: typeof Star }[] = [
   { value: "newest", label: "Newest", icon: CalendarClock },
-  { value: "highest", label: "Highest first", icon: ArrowDownAZ },
-  { value: "lowest", label: "Lowest first", icon: ArrowUpAZ },
+  { value: "highest", label: "Highest first", icon: ArrowDownWideNarrow },
+  { value: "lowest", label: "Lowest first", icon: ArrowUpNarrowWide },
 ];
 
 export function ReviewsTab({ reviews, loading: jobsLoading, avgRating, reviewCount, onBack, onLoadMore, hasMore, loadingMore }: ReviewsTabProps) {

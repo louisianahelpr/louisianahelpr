@@ -3,7 +3,7 @@
  * people have finished a job or a Declutter sale or purchase. Every screen
  * states that one rule; none says "your first job" alone.
  *
- * @mutate src/components/profile/ReferralExtras.tsx | You each get $5 once you have both finished a job or a Declutter sale or purchase. | you earn when their first job is done.
+ * @mutate src/components/ReferralSection.tsx | wordInLang("ref.step3", "You each get $5 once you have both finished a job or a Declutter sale or purchase") | wordInLang("ref.step3", "You each get $5 when their first job is done")
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
@@ -15,8 +15,9 @@ const ROOT = resolve(__dirname, "../..");
 const RULE = "once you have both finished a job or a Declutter sale or purchase";
 const FILES = [
   "src/components/ReferralSection.tsx",
-  "src/components/profile/ReferralExtras.tsx",
-  "src/components/referral/EnterReferralCodeCard.tsx",
+  // ReferralExtras.tsx was deleted (fix queue 12-3 Q4-09 V-385: its card repeated the rule and the $0 figures).
+  // FTU-0115 (12-03): the Referral code card's words moved to its dictionary (EN here, ES checked below).
+  "src/lib/i18n/enReferral.ts",
 ];
 
 describe("referral copy states the both-finished rule everywhere", () => {
@@ -28,5 +29,9 @@ describe("referral copy states the both-finished rule everywhere", () => {
   it("sign-up help says it in English and Spanish", () => {
     expect((en as Record<string, string>)["signup.referralHelp"]).toContain(RULE);
     expect((es as Record<string, string>)["signup.referralHelp"]).toContain("cuando los dos hayan terminado un trabajo o una venta o compra en Declutter");
+    for (const k of ["referral.lineOne", "referral.lineMany", "referral.recorded"]) {
+      expect((en as Record<string, string>)[k], k).toContain(RULE);
+      expect((es as Record<string, string>)[k], k).toContain("cuando los dos hayan terminado un trabajo o una venta o compra en Declutter");
+    }
   });
 });

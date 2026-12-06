@@ -6,6 +6,7 @@ import { readApplicationRows, readableApplicationRows } from "@/lib/applicationC
 import { fetchRatingStats } from "@/lib/reviewStats";
 import { toast } from "sonner";
 import { hapticError } from "@/lib/haptics";
+import { report } from "@/lib/errorLogger";
 import type { Job, EnrichedApplication } from "@/components/job-card/activityConstants";
 import { applicantSignalHelperIds, prefetchApplicantSignals } from "@/pages/posts/postedJobs/useApplicantSignals";
 
@@ -111,6 +112,16 @@ export function useApplicantsState(user: SupaUser | null) {
     return [];
   };
 
+  const markApplicationsViewed = (jobId: string) => {
+    // `supabase.rpc(...)` returns a Postgrest builder (a thenable), so it is wrapped before being left unawaited.
+    void Promise.resolve(supabase.rpc("mark_applications_viewed", { p_job_id: jobId })).then(
+      ({ error }) => {
+        if (error) report(error, { severity: "warning", tags: { area: "activity", op: "markApplicationsViewed" }, context: { jobId } });
+      },
+      (err: unknown) => report(err, { severity: "warning", tags: { area: "activity", op: "markApplicationsViewed" }, context: { jobId } }),
+    );
+  };
+
   const loadApplications = async (job: Job) => {
     setSelectedJob(job);
     setApplicationsLoading(true);
@@ -119,6 +130,10 @@ export function useApplicantsState(user: SupaUser | null) {
     try {
       const enriched = await fetchApplicants(job.id);
       setApplications(enriched);
+      // JOB-129 (12-03): the poster opening the list is what "seen" means. This was only in the inline loader,
+      // which nothing calls, so poster_viewed_at was never written: no "Seen" chip, no "your application was
+      // seen" notice. Not awaited: the list never waits on it, and a failure is reported, not dropped.
+      if (enriched.length > 0) markApplicationsViewed(job.id);
     } catch {
       // A failed fetch must not read as "no applicants" — tell the truth.
       setApplicationsError(true);

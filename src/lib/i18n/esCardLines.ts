@@ -46,7 +46,7 @@ export const esCardLines: Record<keyof typeof enCardLines, string> = {
   "cl.p.done_marked": "Hecho",
   "cl.p.cancelled": "Cancelado",
   "cl.h.job_gone": "Este trabajo se cerró",
-  "cl.h.not_selected": "No lo eligieron",
+  "cl.h.not_selected": "No lo eligieron esta vez",
   "cl.h.helper_cancelled": "Usted canceló este trabajo",
   "cl.h.reported_no_show": "Reportado por no presentarse",
   "cl.h.cancelled": "Cancelado",

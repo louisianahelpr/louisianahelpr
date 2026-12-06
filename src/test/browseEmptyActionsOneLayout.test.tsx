@@ -5,7 +5,7 @@
  *
  * THE RULE. A section's nothing-at-all Browse draws its two ways out through ONE layout, EmptyStateActions: one green
  * pill with a leading "+", then one quiet text link with a leading icon. Headlines and sublines are parallel:
- * "No jobs near you yet." / "Nothing for sale near you yet."; "New jobs show up here as people post them." / "New
+ * "No open jobs right now." / "Nothing for sale near you yet."; "New jobs show up here as people post them." / "New
  * items show up here as people list them."
  *
  * Inventory: every file that draws a launched section's empty Browse (BrowseEmptyState in Jobs and Declutter Browse),
@@ -35,7 +35,7 @@ const src = (f: string) => blankComments(readFileSync(resolve(ROOT, f), "utf8"))
 
 /** The launched sections' Browse files and the component that draws each one's nothing-at-all actions. */
 const SECTIONS: Record<string, { actions: string; file: string; title: string; body: string }> = {
-  jobs: { file: "src/components/dashboard/BrowseTasksFeed.tsx", actions: "src/components/dashboard/EmptyFeedActions.tsx", title: "No jobs near you yet.", body: "New jobs show up here as people post them." },
+  jobs: { file: "src/components/dashboard/BrowseTasksFeed.tsx", actions: "src/components/dashboard/EmptyFeedActions.tsx", title: "No open jobs right now.", body: "New jobs show up here as people post them." },
   declutter: { file: "src/components/declutter/DeclutterBrowseView.tsx", actions: "src/components/declutter/DeclutterBrowseView.tsx", title: "Nothing for sale near you yet.", body: "New items show up here as people list them." },
 };
 

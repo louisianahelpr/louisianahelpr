@@ -97,7 +97,7 @@ export function useProfileTabNav() {
     );
   }, [tab]);
 
-  useInstantBookTabRedirect(tab, setSearchParams); // Q2647: an old ?tab=instant_book link opens Settings
+  useInstantBookTabRedirect(tab); // Q2647 / FTU-1603: an old ?tab=instant_book link opens Jobs settings
 
   // Mirror URL → state when back/forward (or a deep link) changes the tab param.
   useEffect(() => {

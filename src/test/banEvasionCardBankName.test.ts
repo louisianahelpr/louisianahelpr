@@ -41,7 +41,7 @@
  * @mutate supabase/migrations/20261103230126_q2390_refund_answers_admin_decisions_payout_arrival_ban_not_found_is_404.sql |        SET ban_status           = 'banned',\n           auto_suspended_until = NULL |        SET ban_status           = v_row.ban_status,\n           auto_suspended_until = v_row.expires_at
  * @mutate supabase/migrations/20261103230441_ban_review_lift_settles_when_it_ends_banned.sql |   IF p_admin_id IS NULL OR NOT public.has_role(p_admin_id, 'admin'::public.app_role) THEN |   IF p_admin_id IS NULL THEN
  * @mutate supabase/migrations/20261012185742_ban_actions_atomic_and_remaining_strikes.sql |      AND COALESCE(current_setting('app.ban_review_lift', true), '') <> 'on' |      AND false
- * @mutate supabase/migrations/20261027185146_card_hold_at_post.sql |      OR EXISTS (SELECT 1 FROM public.ban_settlement_queue q WHERE q.user_id = v_job.customer_id AND q.review_state = 'open')\n     -- Q2275: Jobs Browse |      -- Q2275: Jobs Browse
+ * @mutate supabase/migrations/20261204004751_job_alerts_take_home_and_map_description.sql |      OR EXISTS (SELECT 1 FROM public.ban_settlement_queue q WHERE q.user_id = v_job.customer_id AND q.review_state = 'open')\n     -- Q2275: Jobs Browse |      -- Q2275: Jobs Browse
  * @mutate supabase/migrations/20261104084501_apply_and_notices_read_date_window.sql |   IF EXISTS (SELECT 1 FROM public.ban_settlement_queue q\n              WHERE q.user_id = v_job.customer_id AND q.review_state = 'open') THEN | IF false THEN
  * @mutate supabase/migrations/20261203191654_declutter_held_listings_reach_the_admin.sql |       ('ban settlement review',                     'ban-settlement-review') |       ('ban settlement reviewx',                    'ban-settlement-review')
  * @mutate supabase/migrations/20261015051417_phone_match_flags_not_bans.sql |           v_own_reason,\n           p_user_id, |           v_row.reason,\n           p_user_id,
@@ -392,7 +392,7 @@ describe("Q1324: a ban keeps every key, and each key does what the owner decided
 // the expiry sweep. Proven in banEvasionCardBankName.pglite.mjs; pinned here so
 // a later restatement cannot drop them.
 // @mutate supabase/migrations/20261015051417_phone_match_flags_not_bans.sql |     IF v_new_rank > v_cur_rank | IF true OR v_new_rank > v_cur_rank
-// @mutate supabase/migrations/20261006035830_ban_review_decides_standing.sql |       PERFORM set_config('app.ban_expiry_sweep', 'on', true); |       NULL;
+// @mutate supabase/migrations/20261204003000_account_reopened_one_notice.sql |       PERFORM set_config('app.ban_expiry_sweep', 'on', true); |       NULL;
 describe("the retained-ban path never softens a ban, and only the sweep finishes a caller-less unban", () => {
   it("enforce_retained_ban sets its flag before the profile write and applies only a stricter judgment", () => {
     const fn = body("enforce_retained_ban");

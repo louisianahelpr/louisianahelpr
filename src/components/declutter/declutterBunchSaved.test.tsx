@@ -40,6 +40,8 @@ const h = vi.hoisted(() => ({ refuseBlobs: false,
 }));
 
 // LEAD-BUNCH-34-SLOW: no early photo uploads here (they would reach prod storage); declutterBunchEarlyUpload.test.ts pins them.
+// FTU-1232: Sell a bunch records its sort and list steps; nothing is sent from a unit test.
+vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: () => {} }));
 vi.mock("@/lib/declutter/bunchStage", () => ({
   BunchStager: class {
     idFor() { return undefined; }
@@ -386,7 +388,7 @@ describe("Sell a bunch survives leaving", () => {
     for (const n of names) h.disk.set(`lh-bunch-v1-photo:${n}`, new File([n], `${n}.jpg`, { type: "image/jpeg" }));
     renderFlow();
     fireEvent.click(await screen.findByRole("button", { name: "These are one item" }));
-    expect(await screen.findByRole("button", { name: /^Write it for me/ })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: /^Write my listing/ })).toBeTruthy();
     expect(document.querySelectorAll("[data-bunch-item]")).toHaveLength(1);
     expect(document.querySelector("[data-bunch-not-sorted]")).toBeNull();
   });

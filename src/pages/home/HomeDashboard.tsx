@@ -26,7 +26,7 @@ import { useHomeMoney } from "./homeDashboard/homeMoney";
 import { HomeMoneyTiles } from "./homeDashboard/HomeMoneyTiles";
 import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
 import { formatCents } from "@/components/profile/earningsTab/earningsTabHelpers";
-import { readReservedHeight, useReservedHeight } from "./homeDashboard/reservedHeight";
+import { readReservedHeight, saveHomeWelcome, useReservedHeight } from "./homeDashboard/reservedHeight";
 import { useOnTabReselect } from "@/components/mobileNav/tabReselect";
 import { feedLinkTarget } from "./homeDashboard/feedLinkForward";
 import { SECTIONS } from "@/components/sections/sectionsConfig";
@@ -34,8 +34,9 @@ import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { useArrivalGate } from "@/hooks/useArrivalGate";
 import { PageTitleBar } from "@/components/header/PageTitleBar";
 import { JobProgress } from "@/components/tracker/JobProgress";
-import { PayoutFailedCard } from "@/components/money/PayoutFailedCard";
+import { PayoutFailedCard } from "@/components/money/payoutFailedOnDemand";
 import { FirstJobHome, useFirstJobState } from "./homeDashboard/FirstJobHome";
+import { profileHasTown } from "./homeDashboard/profileHasTown";
 import { PosterFirstJobCard, usePosterFirstJob } from "./homeDashboard/PosterFirstJobCard";
 import { HelprsNearYou } from "./homeDashboard/HelprsNearYou";
 import { useHomeTopSettled, useHoldWhileFirstVisitReads } from "./homeDashboard/homeTopSettled";
@@ -212,9 +213,16 @@ function HomeDashboardScreen() {
   // as the first-job checklist below. (Its welcome card went on 2026-11-24, owner.)
   const welcome = !!firstJob?.isNew && !summary.usesDeclutter && !summary.declutterPending && !next && !summary.todosLoading && !summary.waiting;
   const sellOpen = visible.filter(isLive).some((v) => v.key === "declutter");
+  // FTU-0092: once the reads behind `welcome` have answered, remember which Home this was for the route skeleton.
+  const welcomeSettled = firstJob !== null && !summary.todosLoading && !summary.declutterPending;
+  useEffect(() => {
+    if (welcomeSettled) saveHomeWelcome(welcome);
+  }, [welcomeSettled, welcome]);
+  // FTU-1692: a town or ZIP on the profile; until then Get started asks for it.
+  const hasTown = profileHasTown(profile);
   // Get started (owner 11-14): starts on the new-member block and stays, while steps are left, once the member acts.
   const guide = (fresh: boolean) => (
-    <GetStartedGuide userId={user?.id} fresh={fresh} declutterOpen={sellOpen} hasPhoto={!!profile?.avatar_url} hasSkills={!!(profile?.skills ?? "").trim()} alertsOff={firstJob ? firstJob.alertsOff : null} />
+    <GetStartedGuide userId={user?.id} fresh={fresh} declutterOpen={sellOpen} hasPhoto={!!profile?.avatar_url} hasSkills={!!(profile?.skills ?? "").trim()} alertsOff={firstJob ? firstJob.alertsOff : null} noTown={!!profile && !hasTown} />
   );
   const rest = Math.max(0, todoCount - Math.max(1, listed.length));
   // Owner 2026-11-17 (item 4): a quiet day (nothing needs you, nothing booked) showed "Near you" under Coming up, its

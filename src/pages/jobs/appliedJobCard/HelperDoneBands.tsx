@@ -1,4 +1,7 @@
-import { CheckCircle2, Star, Image } from "lucide-react";
+import { useState } from "react";
+import { Star, Image } from "lucide-react";
+import { YourReviewDialog } from "@/pages/posts/postedJobCard/steps/YourReviewDialog";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { PhotoProofDialog } from "@/components/PhotoProof";
 import { JobActionRow, JobActionChip, JobStepPrimaryButton } from "../../../components/job-card/JobActionRow";
 import { HelperSeriesRow } from "@/components/series/JobSeriesCardControls";
@@ -12,6 +15,8 @@ export function HelperDoneBands({
   job: Job; isCompleted: boolean; isFullyDone: boolean; isExpanded: boolean; isMinimalCard: boolean; hasActionSection: boolean;
   canLeaveReview: boolean; hasProof: boolean; posterId: string | null; photosOpen: boolean; setPhotosOpen: (open: boolean) => void;
 }) {
+  // FTU-0437: the Helpr reads the review they left, as the poster does (F278), not a disabled "Reviewed" chip.
+  const [reviewOpen, setReviewOpen] = useState(false);
   return (
     <>
           {/* Completed - not yet reviewed: the proof photos and the review, as
@@ -61,12 +66,11 @@ export function HelperDoneBands({
                 ) : null}
                 {!canLeaveReview ? null : helperReviewedJobIds.has(app.job_id) ? (
                   <JobActionChip
-                    icon={CheckCircle2}
-                    label="Reviewed"
-                    ariaLabel="Already reviewed the person who posted this job"
-                    tone="done"
-                    disabled
-                    onClick={() => {}}
+                    icon={Star}
+                    label={wordInLang("jw.seeYourReview", "See your review")}
+                    ariaLabel={wordInLang("jw.seeYourReviewAria", "See your review: read the review you left for the person who posted this job")}
+                    tone="neutral"
+                    onClick={() => setReviewOpen(true)}
                   />
                 ) : (
                   // The card's next move, so a PRIMARY on the right (owner, 2026-10-08).
@@ -74,7 +78,7 @@ export function HelperDoneBands({
                     icon={Star}
                     label="Leave a Review"
                     ariaLabel="Leave a review for the person who posted this job"
-                    onClick={() => onHelperReview(app.job_id, posterId!, app.posterName || "the person who posted this job")}
+                    onClick={() => onHelperReview(app.job_id, posterId!, app.posterName || "")}
                   />
                 )}
               </JobActionRow>
@@ -84,6 +88,16 @@ export function HelperDoneBands({
                 beforeUrls={job.proof_before_urls || []}
                 afterUrls={job.proof_after_urls || []}
               />
+              {reviewOpen && (
+                <YourReviewDialog
+                  open={reviewOpen}
+                  onOpenChange={setReviewOpen}
+                  jobId={app.job_id}
+                  userId={userId}
+                  names={posterId && app.posterName ? { [posterId]: app.posterName } : {}}
+                  fallbackName={wordInLang("jw.posterFallback", "the person who posted")}
+                />
+              )}
               {/* No dispute link on a completed job (owner, 2026-09-14,
                   VN-28: "they can't report a job once it's done") — this
                   replaced the issue-#113 7-day post-completion link. */}

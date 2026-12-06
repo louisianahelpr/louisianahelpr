@@ -8,8 +8,9 @@
  * The only raw fetches left are the two fire-and-forget kicks listed below,
  * whose daily/5-minute cron is the retry.
  *
- * @mutate supabase/functions/review-nag-cron/index.ts | await fetchFunction(`${supabaseUrl}/functions/v1/send-notification-email` | await fetch(`${supabaseUrl}/functions/v1/send-notification-email`
- * @mutate supabase/functions/review-nag-cron/index.ts | }, { deadlineAt: invocationDeadline(startedAt) }); | });
+ * JOB-371 (audit 12-03): review-nag-cron makes NO function call at all now; its reminders are emailed by the
+ * notifications trigger (pg_net, outside the trace). The last test pins that.
+ * @mutate supabase/functions/review-nag-cron/index.ts |         nags_sent++; |         nags_sent++; await fetch(`${supabaseUrl}/functions/v1/send-notification-email`);
  * @mutate supabase/functions/_shared/functionFetch.ts |       if (wait === null \|\| attempt >= maxRetries \|\| now() + wait + 250 > deadlineAt) throw err; |       throw err;
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -109,10 +110,18 @@ describe("edge-to-edge calls survive the per-trace rate limit", () => {
 
   it("every cron passes its invocation deadline, which ends inside the 150 s gateway timeout", () => {
     expect(invocationDeadline(0)).toBeLessThan(150_000);
-    for (const fn of ["review-nag-cron", "arrival-confirm-reminder", "stalled-completion-reminder"]) {
+    for (const fn of ["arrival-confirm-reminder", "stalled-completion-reminder"]) {
       const src = blankComments(readFileSync(`supabase/functions/${fn}/index.ts`, "utf8"));
       expect(src, fn).toMatch(/\{\s*deadlineAt:\s*invocationDeadline\(startedAt\)\s*\}/);
       expect(src, fn).toMatch(/const startedAt = Date\.now\(\);/);
     }
+  });
+
+  it("JOB-371: review-nag-cron calls no edge function (the notifications trigger emails each reminder)", () => {
+    const src = blankComments(readFileSync("supabase/functions/review-nag-cron/index.ts", "utf8"));
+    // Inventory floor: the cron still writes its in-app reminder rows (else this reads a gutted file).
+    expect(src).toMatch(/\.from\("notifications"\)\s*\.insert\(/);
+    expect(src).not.toMatch(/functions\/v1\//);
+    expect(src).not.toMatch(/\bfetchFunction\b|\bfetch\(/);
   });
 });

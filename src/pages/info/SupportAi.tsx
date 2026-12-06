@@ -2,6 +2,7 @@ import { Sparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { raceVisibleDeadline } from "@/lib/visibleDeadline";
 
 // /support's AI help (owner 2026-11-03, B70), out of Support.tsx so the page stays under the 600-line ratchet.
 
@@ -10,7 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
  * not answered, switched off, rate limited or any error. Never throws: a
  * failure here only means the ticket is sent as before.
  */
-export async function askSupportAi(subject: string, message: string): Promise<string | null> {
+async function askSupportAi(subject: string, message: string): Promise<string | null> {
   try {
     const { data, error } = await supabase.functions.invoke("support-ai-answer", {
       body: { mode: "ask", subject, message },
@@ -22,6 +23,24 @@ export async function askSupportAi(subject: string, message: string): Promise<st
     // Any failure: the ticket goes to the team exactly as without AI.
     return null;
   }
+}
+
+/** FTU-0948: the longest a sender waits on the AI before the ticket goes to the team anyway. */
+const SUPPORT_AI_WAIT_MS = 6000;
+
+/**
+ * FTU-0948: askSupportAi, but no answer within `ms` means none (the ticket is sent as without AI). The wait counts
+ * only visible time (raceVisibleDeadline, readDeadlinesCountVisibleTime): a phone put away mid-wait does not come
+ * back to a ticket sent without the answer already on its way. askSupportAi never throws, so the catch is the deadline.
+ */
+export async function askSupportAiWithin(subject: string, message: string, ms = SUPPORT_AI_WAIT_MS): Promise<string | null> {
+  return raceVisibleDeadline(askSupportAi(subject, message), ms, "support AI answer late").catch(() => null);
+}
+
+/** FTU-0948: topics only a person can handle, and a subject a screen filled in (Get help now, a suspension appeal). */
+const NO_AI_TOPICS: readonly string[] = ["report_someone", "login"];
+export function skipsAiCheck(topic: string, prefilledSubject: string): boolean {
+  return NO_AI_TOPICS.includes(topic) || prefilledSubject.trim().length > 0;
 }
 
 /**

@@ -301,6 +301,7 @@ export function FormStep({ form }: FormStepProps) {
             category={form.category}
             setCategory={form.setCategory}
             setTitle={form.setTitle}
+            title={form.title}
             group={form.categoryGroup}
             setGroup={form.setCategoryGroup}
             onPicked={() => {

@@ -293,11 +293,12 @@ export const NOINDEX_PAGE_META = {
     robots: NOINDEX_ROBOTS,
   },
   "/account-banned": {
-    title: "Account banned — Helpr",
-    description: "This Helpr account has been banned. Contact support if you think this is a mistake.",
+    // FTU-0023: most of these are suspensions, not bans, so the tab says "restricted" (the guest card's own word).
+    title: "Account restricted — Helpr",
+    description: "This Helpr account is restricted. Contact support if you think this is a mistake.",
     canonical: `${SITE_ORIGIN}/account-banned`,
-    ogTitle: "Account banned — Helpr",
-    ogDescription: "This Helpr account has been banned. Contact support if you think this is a mistake.",
+    ogTitle: "Account restricted — Helpr",
+    ogDescription: "This Helpr account is restricted. Contact support if you think this is a mistake.",
     robots: NOINDEX_ROBOTS,
   },
   // Q1655: the email footer's unsubscribe link lands here (email-unsubscribe

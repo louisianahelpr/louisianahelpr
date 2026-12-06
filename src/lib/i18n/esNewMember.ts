@@ -25,7 +25,7 @@ export const esNewMember: Record<keyof typeof enNewMember, string> = {
   "home.tour.next": "Siguiente",
   "home.tour.done": "Listo",
   "home.tour.home": "Inicio le muestra lo que necesita de usted y lo nuevo cerca de usted",
-  "home.tour.jobsBoth": "En Trabajos encuentra trabajo cerca de usted o sigue los trabajos que publica",
+  "home.tour.jobsBoth": "En Trabajos encuentra trabajo cerca de usted o sigue los trabajos que publica. Cualquiera puede publicar un trabajo o postularse",
   "home.tour.jobsEarn": "Encuentre trabajos cerca de usted y aplique aquí",
   "home.tour.jobsHire": "Los trabajos que publica y los Helprs que aplican están en Trabajos",
   "home.tour.declBoth": "Venda lo que no necesita y encuentre ofertas aquí",
@@ -36,6 +36,7 @@ export const esNewMember: Record<keyof typeof enNewMember, string> = {
   "home.tour.createPost": "Publique un trabajo",
   "home.tour.createHandSell": "¿Necesita ayuda o va a vender algo? Empiece aquí",
   "home.tour.createHand": "¿Usted necesita ayuda? Publique un trabajo aquí",
-  "home.tour.messagesDesktop": "Aquí están sus chats. El dinero y los ajustes están en Perfil",
-  "home.tour.messagesPhone": "Aquí arriba están sus chats. El dinero y los ajustes están en Perfil (toque su foto)",
+  "home.tour.messagesDesktop": "Aquí llegan sus mensajes y avisos. El dinero y los ajustes están en Perfil",
+  "home.tour.messagesPhone": "Aquí arriba llegan sus mensajes y avisos. El dinero y los ajustes están en Perfil (toque su foto)",
+  "home.gs.town": "Agregue su ciudad para que le mostremos lo que está cerca.",
 };

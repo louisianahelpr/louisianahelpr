@@ -1,4 +1,6 @@
 import { ListRow } from "@/components/ui/ListRow";
+import { compressImage } from "@/lib/imageCompression";
+import { report } from "@/lib/errorLogger";
 import { useState, type ReactNode } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -405,8 +407,18 @@ export function EntryChoice({ form }: EntryChoiceProps) {
             onOpenChange={(next) => form.setEntryPanel(next ? "ai" : null)}
             onBlankForm={() => form.setEntryPanel(null)}
             locationContext=""
-            onGenerated={(job) => {
+            onGenerated={(job, photo) => {
               form.applyAiJob(job);
+              // FTU-0315: the photo used for the AI call is the job's first photo too; no picking it twice. Through the
+              // picker's own compressImage (which strips EXIF: GPS, device), so it is cleaned like any picked photo.
+              if (photo) {
+                compressImage(photo, 1920, 0.8)
+                  .then((clean) => form.addPrefillImages([clean]))
+                  .catch((err: unknown) => {
+                    // Not added: the poster can still pick it on Details. Never an uncleaned upload.
+                    report(err, { severity: "warning", tags: { source: "EntryChoice.aiPhoto" } });
+                  });
+              }
               form.setEntryPanel(null);
               form.setStep("form");
               // The AI fills the details: it lands on Details (4 of 7).
@@ -424,6 +436,10 @@ export function EntryChoice({ form }: EntryChoiceProps) {
     // jobs follow as the same card (counted by the skeleton above, so the column lands once).
     <div className={ENTRY_COLUMN}>
       {startHeader}
+      {/* FTU-0141: back from a verified sign-up in a browser that doesn't have the guest's post. */}
+      {form.resumeMissing && (
+        <p className="font-sans text-ds-13 text-foreground" role="status" data-testid="post-resume-not-here">{t("postJob.resumeNotHere")}</p>
+      )}
       {/* Q2003 (owner 2026-11-03): one notice at a time. At the 5-open-job cap the gift hint waits (nothing can be
           posted, so "ready to spend on your next job" is not true yet); it comes back once a job closes. */}
       {showGiftBanner && !atOpenJobLimit && giftCards.userId && (
@@ -453,7 +469,10 @@ export function EntryChoice({ form }: EntryChoiceProps) {
           "draft",
           <FileText className="h-5 w-5" />,
           t("postJob.draftTitle"),
-          draftCheckout === "open"
+          // JOB-049: back from Stripe's page without paying, the page is closed (expire_checkout): say so plainly.
+          form.checkoutCancelled
+            ? t("postJob.draftLeftCheckout")
+            : draftCheckout === "open"
             ? "You started paying for this one. If you finished, it will show in Posts shortly, so check there before paying again."
             // Audit 11-21 (P25): a guest cannot add a video, so their draft line asks only for the photos again.
             : draftCardLine(form.draft, t(form.isGuest ? "postJob.draftBodyGuest" : "postJob.draftBody")),

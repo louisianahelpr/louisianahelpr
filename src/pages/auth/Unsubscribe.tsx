@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Mail, MailX, MailCheck, MailQuestionMark } from "lucide-react";
+import { Mail, MailX, MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import AuthShell from "@/components/auth/AuthShell";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -27,13 +27,14 @@ const COPY = {
   job_matches: {
     ask: "Turn off new-job emails?",
     askBody: (who: string) =>
-      `We’ll stop emailing ${who} each time a new job is posted. New jobs still show in the app, and you’ll still get email about your own jobs, messages and payments.`,
+      // FTU-0576 (audit 12-3): job-match mail is capped at one a day and also carries saved-search alerts.
+      `We’ll stop emailing ${who} about new jobs near you (at most one email a day), including jobs from your saved searches. New jobs still show in the app, and you’ll still get email about your own jobs, messages and payments.`,
     confirm: "Turn off new-job emails",
     done: "New-job emails are off",
     doneBody: (who: string) => `We won’t email ${who} about new jobs any more.`,
     undo: "Turn new-job emails back on",
     back: "New-job emails are back on",
-    backBody: (who: string) => `${who} will get an email again whenever a new job is posted.`,
+    backBody: (who: string) => `${who} will get new-job emails again, at most one a day.`,
   },
   // Saved-gift price alerts (owner 2026-11-21): only those emails; nothing about an account changes.
   gift_price_alerts: {
@@ -58,8 +59,9 @@ const COPY = {
     // Resubscribe undoes only what the unsubscribe turned off (owner, 2026-10-15,
     // Q2092): an address that never agreed to news and offers still does not get
     // them, so this never promises they will start again.
-    back: "Unsubscribe undone",
-    backBody: (who: string) => `${who} is back to the email settings it had before you unsubscribed.`,
+    // FTU-0577 (audit 12-3): plain words.
+    back: "You’re resubscribed",
+    backBody: (who: string) => `${who} will get the same emails it got before.`,
   },
 } as const;
 
@@ -125,7 +127,8 @@ const Unsubscribe = () => {
   // The icon says the state: a plain envelope while asking (a check mark
   // there read as "already done"), a crossed one once off, a checked one once
   // back on, a question for a link that isn't valid.
-  const Icon = !link ? MailQuestionMark : stage === "ask" ? Mail : stage === "unsubscribed" ? MailX : MailCheck;
+  // V-658 (audit 12-3): a plain envelope for a bad link (the tiny "?" could not be seen).
+  const Icon = !link ? Mail : stage === "ask" ? Mail : stage === "unsubscribed" ? MailX : MailCheck;
 
   return (
     <AuthShell hideBack hideHeader centerColumn maxWidth="md">
@@ -139,10 +142,10 @@ const Unsubscribe = () => {
         </div>
 
         <div className="space-y-2">
-          <h1 className="text-page-title leading-tight text-balance">{link ? heading : wl("fd.unsub.badTitle", "This link isn’t valid")}</h1>
+          <h1 className="text-page-title leading-tight text-balance">{link ? heading : wl("fd.unsub.badTitle", "Stop emails from Louisiana Helpr")}</h1>
           <p className="font-sans text-ds-13 [overflow-wrap:anywhere]" style={muted}>
             {/* F416 (audit 11-10): say what to do, not only what went wrong. */}
-            {link ? body : wl("fd.unsub.badBody", "It may have been changed, or it’s from an older email. Open the newest email from us and tap Unsubscribe again, or log in below.")}
+            {link ? body : wl("fd.unsub.badBody", "This unsubscribe link isn’t working. It may be from an older email. Open the newest email from us and tap Unsubscribe again, or log in below.")}
           </p>
         </div>
 
@@ -154,7 +157,8 @@ const Unsubscribe = () => {
 
         {link && (
           <div className="space-y-3">
-            {stage === "ask" && (
+            {/* FTU-0577: after Resubscribe the button comes back, so a mis-tap can be undone here. */}
+            {(stage === "ask" || stage === "resubscribed") && (
               <Button variant="primary" type="button" size="lg" className="w-full" disabled={busy} onClick={() => choose("unsubscribe")}>
                 {busy ? wl("fd.unsub.saving", "Saving…") : copy.confirm}
               </Button>
@@ -180,10 +184,11 @@ const Unsubscribe = () => {
           </div>
         )}
 
-        <p className="font-sans text-ds-11" style={muted}>
-          {wl("fd.unsub.manageLead", "Manage every kind of email under Notifications in your")}{" "}
+        {/* V-659 / FTU-0577 (audit 12-3): 14px, and worded for people with no account too (gift alerts, sign-up leads). */}
+        <p className="font-sans text-ds-14" style={muted}>
+          {wl("fd.unsub.manageLead", "Have an account? Pick which emails you get in")}{" "}
           <Link to="/profile?tab=notifications" className="tap-44 underline underline-offset-2" data-unsub-profile-link="">
-            {wl("fd.unsub.profile", "profile")}
+            {wl("fd.unsub.manageLink", "You › Notifications")}
           </Link>
           .
         </p>

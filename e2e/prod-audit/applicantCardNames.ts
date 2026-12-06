@@ -22,8 +22,8 @@ export const MORE_PANEL = /^more actions for this job$/i;
 export const EDIT_JOB_CHIP = /\bedit job$/i;
 /** OpenStep's Cancel chip: "Cancel job". */
 export const CANCEL_JOB_CHIP = /\bcancel job$/i;
-/** OpenStep's primary on an open job: "Applicants (1)". */
-export const APPLICANTS_PRIMARY = /^applicants\b/i;
+/** OpenStep's primary on an open job: "Review 1 applicant" while someone waits (the face's words, FTU-0254), else "Applicants (0)". */
+export const APPLICANTS_PRIMARY = /^(applicants\b|review \d+ applicants?$)/i;
 /** The applicant row's "..." menu (ApplicantMoreMenu, Jobs audit 11-21 G10): "More for <name>". */
 export const APPLICANT_MORE_BUTTON = /^more for /i;
 /** Its note row (a menuitem): "Add a private note" (or "Edit your private note"). */

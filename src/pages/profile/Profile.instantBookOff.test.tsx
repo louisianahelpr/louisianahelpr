@@ -6,12 +6,14 @@
  * /profile?tab=instant_book still resolved, so an old link or notice opened an empty page with no title
  * and no Back. Profile.tsx now swaps that entry for Settings once the switch answers off (replace, so
  * Back never walks into it again), and leaves the tab alone while the switch is on or still loading.
+ * FTU-1603 (12-03): the swap now goes to Jobs settings (/jobs/settings), where Instant book lived, not You › Settings.
  */
 // @mutate src/pages/profile/useInstantBookTabRedirect.ts |     if (tab !== "instant_book" \|\| !instantBookOff) return; |     if (tab !== "instant_book" \|\| !instantBookOff \|\| tab) return;
-// @mutate src/pages/profile/useInstantBookTabRedirect.ts | next.set("tab", "settings"); return next; }, { replace: true }); | next.set("tab", "settings"); return next; }, { replace: false });
+// @mutate src/pages/profile/useInstantBookTabRedirect.ts |     navigate("/jobs/settings", { replace: true }); |     navigate("/jobs/settings", { replace: false });
+// @mutate src/pages/profile/useInstantBookTabRedirect.ts |     navigate("/jobs/settings", { replace: true }); |     navigate("/profile?tab=settings", { replace: true });
 // @mutate src/pages/profile/useInstantBookTabRedirect.ts |   const instantBookOff = instantBookSwitch.settled && !instantBookSwitch.on; |   const instantBookOff = !instantBookSwitch.on;
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, act, waitFor } from "@testing-library/react";
+import { render, act, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useLocation, useNavigate, type NavigateFunction } from "react-router-dom";
@@ -131,17 +133,17 @@ afterEach(() => {
 });
 
 describe("?tab=instant_book while the switch is off (Q2647)", () => {
-  it("opens Settings once the switch answers off", async () => {
+  it("FTU-1603: opens Jobs settings once the switch answers off", async () => {
     renderAt(["/profile?tab=instant_book"]);
     await answer({ instant_book: false });
-    await waitFor(() => expect(new URLSearchParams(loc.search).get("tab")).toBe("settings"));
-    expect(screen.getByTestId("panel").textContent).toBe("settings");
+    await waitFor(() => expect(loc.pathname).toBe("/jobs/settings"));
+    expect(loc.search).toBe("");
   });
 
   it("replaces the entry, so one Back leaves Profile instead of reopening the blank tab", async () => {
     renderAt(["/home", "/profile?tab=instant_book"], 1);
     await answer({ instant_book: false });
-    await waitFor(() => expect(new URLSearchParams(loc.search).get("tab")).toBe("settings"));
+    await waitFor(() => expect(loc.pathname).toBe("/jobs/settings"));
     await act(async () => { nav?.(-1); await vi.advanceTimersByTimeAsync(100); });
     expect(loc.pathname).toBe("/home");
   });

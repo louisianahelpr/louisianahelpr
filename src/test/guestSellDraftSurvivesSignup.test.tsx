@@ -23,8 +23,15 @@
  * @mutate src/lib/guestSellDraft.ts | export const GUEST_SELL_RESUME_PATH = "/declutter/sell?resume=draft"; | export const GUEST_SELL_RESUME_PATH = "/declutter/sell";
  * @mutate src/pages/declutter/DeclutterSellPage.tsx | if (isReady && !user && !guestCanSell(params)) { | if (false) {
  * @mutate src/App.tsx | <ProtectedRoute fullProfile allowGuest><DeclutterSellPage /></ProtectedRoute> | <ProtectedRoute fullProfile><DeclutterSellPage /></ProtectedRoute>
+ *
+ * FTU-0141 / FTU-1678 (fix queue 12-03 Q1-14 review): the confirm link opened in ANOTHER browser lands on
+ * /declutter/sell?resume=draft with nothing kept there; the screen says where the listing is instead of an empty form.
+ * @mutate src/components/declutter/SellOneScreen.tsx |         {resuming && s.keptWork.nothingKept && !s.keptWork.restored && !s.freeChoice && ( |         {false && (
+ * @mutate src/components/declutter/useDeviceSaved.ts |         if (!stale && !found) setNothingKept(true); |
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+// FTU-1232: the sell screen records its steps; never sent from a unit test.
+vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: () => {} }));
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -211,6 +218,30 @@ describe("a guest's Declutter listing survives sign-up and email verification (o
     for (const write of ["createDraft", "publishItem", "attestItem", "updateDraft"]) expect(h.calls).not.toContain(write);
     // The next save writes their id over the guest's.
     await waitFor(() => expect(kept()?.userId).toBe("u-new"));
+  });
+
+  it("FTU-0141: back signed in, in a browser with no kept listing, the sell screen says where the listing is", async () => {
+    h.user = { id: "u-new" };
+    open(GUEST_SELL_RESUME_PATH);
+    const line = await screen.findByText(/We couldn't find your saved listing in this browser\./);
+    expect(line.getAttribute("role")).toBe("status");
+    expect(line.textContent).toBe("We couldn't find your saved listing in this browser. It's saved where you started it (for example inside Facebook). Open it there, or start again here.");
+    expect(screen.queryByText("Your listing is here, ready to post.")).toBeNull();
+    cleanup();
+    // Control: the same empty browser without ?resume=draft (an ordinary Sell) says nothing about a saved listing.
+    open("/declutter/sell");
+    await screen.findByRole("heading", { name: "Show it off" });
+    await waitFor(() => expect(document.querySelector("[data-sell-one-screen]")).not.toBeNull());
+    expect(document.querySelector("[data-sell-resume-not-here]")).toBeNull();
+  });
+
+  it("FTU-0141 control: back in the browser that kept it, the not-here line never shows", async () => {
+    await guestFillsAndAsksToPost();
+    cleanup();
+    h.user = { id: "u-new" };
+    open(GUEST_SELL_RESUME_PATH);
+    expect(await screen.findByText("Your listing is here, ready to post.")).toBeInTheDocument();
+    expect(document.querySelector("[data-sell-resume-not-here]")).toBeNull();
   });
 
   it("a guest tapping Post before the listing is ready is told what is missing, and never asked for an address", async () => {

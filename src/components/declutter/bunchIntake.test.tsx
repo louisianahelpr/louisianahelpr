@@ -22,7 +22,8 @@ describe("LEAD-BUNCH-34-SLOW: the photos being added show at once", () => {
 
   it("shows a square per photo, with its picture as soon as it has one", () => {
     render(<BunchIntake keys={["a", "b", "c"]} urls={new Map([["a", "blob:a"]])} ready={1} total={3} />);
-    expect(screen.getByRole("status").textContent).toBe("Adding 1 of 3 photos…");
+    // FTU-0879: the count is ReadingPhotos' to say, not a second line here.
+    expect(screen.queryByRole("status")).toBeNull();
     expect(document.querySelectorAll("[data-bunch-intake-photo]")).toHaveLength(3);
     expect(document.querySelectorAll("[data-bunch-intake-thumb]")).toHaveLength(1);
   });

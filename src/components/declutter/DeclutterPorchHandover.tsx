@@ -24,6 +24,8 @@ import { payoutAccountReady } from "@/lib/payoutAccountReady";
 import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
 import { useQuery } from "@tanstack/react-query";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
+import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
+import { useInAppPhotoViewer } from "@/components/useInAppPhotoViewer";
 import { fetchMyHandover, handoverPhotoUrl } from "@/lib/declutter/handover";
 import { fetchSellerDeliveryBooking, slotLabel } from "@/lib/declutter/sellerDelivery";
 import { formatPrice } from "@/lib/declutter/distance";
@@ -52,7 +54,8 @@ import "@/lib/i18n/enDeclSell";
 
 type Pickup = "porch" | "pickup_home" | "meetup";
 
-const time = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+// FTU-0832: Central (orderWhen), like the booked line on the same card.
+const time = orderWhen;
 
 export function useMyHandover(orderId: string) {
   return useQuery({ queryKey: ["declutter", "handover", orderId], queryFn: () => fetchMyHandover(orderId) });
@@ -429,6 +432,8 @@ export function PorchOutPhoto({ orderId, side, onProblem }: { orderId: string; s
     enabled: !!path,
     staleTime: 5 * 60_000,
   });
+  // FTU-1172: the photo is how the buyer finds the item, so a tap opens it full size in the app's own viewer.
+  const { open: openPhoto, viewer } = useInAppPhotoViewer([url.data], [t("ho.porchPhotoAlt")]);
   if (!h.data?.set_out_at || !path) return null;
   return (
     <figure className="space-y-1.5" data-porch-photo="">
@@ -436,8 +441,13 @@ export function PorchOutPhoto({ orderId, side, onProblem }: { orderId: string; s
         {side === "buyer" ? "It's out" : "You put it out"} · {time(h.data.set_out_at)}
       </p>
       <div className="aspect-[4/3] w-full max-w-[320px] overflow-hidden rounded-2xl bg-photo-empty">
-        {url.data && <img src={url.data} alt="Where the item was left" className="h-full w-full object-cover" />}
+        {url.data && (
+          <PhotoOpenButton onClick={() => openPhoto(0)} aria-label={t("ho.porchPhotoOpen")} className="block h-full w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" data-porch-photo-open="">
+            <img src={url.data} alt={t("ho.porchPhotoAlt")} className="h-full w-full object-cover" />
+          </PhotoOpenButton>
+        )}
       </div>
+      {viewer}
       {/* Q2266: the seller's "Where exactly?" note, under the photo for both sides. */}
       {h.data.set_out_note && <p className="text-ds-14 [overflow-wrap:anywhere]" data-porch-note="">"{h.data.set_out_note}"</p>}
       <figcaption className="text-ds-13 text-muted-foreground">

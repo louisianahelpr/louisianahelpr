@@ -517,8 +517,8 @@ describe("Posted / Working search — in flow, the slot held, one dismiss", () =
     setWebDesktop(true);
     await mount();
     expect(document.querySelector("[data-search-trigger-slot]")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Search jobs you're working" }));
-    const field = screen.getByRole("searchbox", { name: "Search jobs you're working" });
+    fireEvent.click(screen.getByRole("button", { name: "Search jobs you're working on" }));
+    const field = screen.getByRole("searchbox", { name: "Search jobs you're working on" });
     const form = field.closest("form") as HTMLElement;
     const slot = document.querySelector("[data-search-trigger-slot]");
     expect(slot, "the open field must hold the magnifier's box").toBeTruthy();
@@ -526,19 +526,19 @@ describe("Posted / Working search — in flow, the slot held, one dismiss", () =
     assertFieldStaysInFlow(field, form.parentElement as HTMLElement);
 
     fireEvent.click(screen.getByRole("button", { name: "Close search" }));
-    expect(screen.queryByRole("searchbox", { name: "Search jobs you're working" })).toBeNull();
+    expect(screen.queryByRole("searchbox", { name: "Search jobs you're working on" })).toBeNull();
     expect(document.querySelector("[data-search-trigger-slot]")).toBeNull();
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Search jobs you're working" }));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Search jobs you're working on" }));
   });
 
   it("phone: no chip-row magnifier expands; the tab's search is the bar's icon, which opens the bar's field in its place (owner 11-08, 11-21)", async () => {
     setWebDesktop(false);
     await mount();
     expect(document.querySelector("[data-jobs-search], [data-search-trigger-slot]")).toBeNull();
-    const icon = screen.getByRole("button", { name: "Search jobs you're working" });
+    const icon = screen.getByRole("button", { name: "Search jobs you're working on" });
     expect(icon.closest("[data-section-search-bar]")).not.toBeNull();
     fireEvent.click(icon);
-    expect(screen.getByRole("searchbox", { name: "Search jobs you're working" }).closest("[data-section-search-bar]")).not.toBeNull();
+    expect(screen.getByRole("searchbox", { name: "Search jobs you're working on" }).closest("[data-section-search-bar]")).not.toBeNull();
     expect(document.querySelector("[data-jobs-search], [data-search-trigger-slot]")).toBeNull();
   });
 });

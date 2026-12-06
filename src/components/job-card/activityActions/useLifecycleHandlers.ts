@@ -252,13 +252,15 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
             setCompletionPromptJob({
               job: doneJob,
               revieweeId: doneJob.customer_id,
-              revieweeName: app?.posterName || "the person who posted this job",
+              // FTU-0425: "" = unknown; the prompt says "them", never "the".
+              revieweeName: app?.posterName || "",
             });
           }
         } else {
           const postedJob = postedJobs.find((j) => j.id === jobId);
           if (postedJob?.helper_id) {
-            const helperName = helperNames[postedJob.helper_id] || "your Helpr";
+            // FTU-0425: "" = unknown; the prompt says "your Helpr", never "your".
+            const helperName = helperNames[postedJob.helper_id] || "";
             hapticLight();
             setCompletionPromptJob({
               job: postedJob,

@@ -206,6 +206,13 @@ export const enMoneyPages = {
   "mny.rc.paidWithGift": "Paid with gift card",
   "mny.rc.onYourCard": "On your card",
   "mny.ph.cancelledHelp": "This payout was cancelled. We'll help you get it sent.",
+  // FTU-0672: the Wallet's not-enabled line, in the payout card's own words, with its button.
+  "mny.w.notEnabledStep": "One more step before payouts can run.",
+  "mny.w.finishSetup": "Finish payout setup",
+  // FTU-0671: the payout account's Stripe button while a payout failure is open.
+  "mny.ps.fixBank": "Fix your bank on Stripe",
+  // FTU-0673: More insights' bucket for paid Declutter sales.
+  "mny.ins.sales": "Declutter sales",
 } as const;
 
 addEnglish(enMoneyPages);

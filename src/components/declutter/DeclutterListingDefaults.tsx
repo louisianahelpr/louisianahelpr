@@ -162,7 +162,7 @@ function ListingDefaultsForm({ userId, current, onUnsaved }: { userId: string; c
   useLeaveWarning(unsaved && !save.isPending);
   // Walk 3 DS3-16 (12-1): the page's Back asks before leaving while this card holds an unsaved change.
   useEffect(() => { onUnsaved?.(unsaved); return () => onUnsaved?.(false); }, [unsaved, onUnsaved]);
-  return (
+  return (<>
     <div className="space-y-5 rounded-[20px] border border-border bg-card p-4" data-listing-defaults="">
       <p className="text-ds-13 text-muted-foreground">
         {t("lp.ld.intro")}
@@ -174,8 +174,6 @@ function ListingDefaultsForm({ userId, current, onUnsaved }: { userId: string; c
       <div className="space-y-2" role="group" aria-labelledby="defaults-ways">
         <p id="defaults-ways" className="text-ds-14 font-semibold text-foreground">{t("lp.ld.waysHead")}</p>
         <SellWayTiles shown={shown} ways={draft.handovers} setWays={(w) => change({ handovers: w })} onSettingsPage />
-        {/* LEAD-DELIVER-TWICE: the delivery price and times open under the ticked "I'll deliver" (their own Save). */}
-        {sellerDeliveryOpen && draft.handovers.includes("seller_delivery") && <SellerDeliveryDetails />}
         {deliverOff && <p role="note" className="text-ds-13 text-foreground" data-deliver-off-all="">{t("lp.ld.deliverOff")}</p>}
       </div>
       {/* Area 06b M5 (design audit 11-18): Save sat about three screens below the first field. While there are unsaved
@@ -188,9 +186,12 @@ function ListingDefaultsForm({ userId, current, onUnsaved }: { userId: string; c
         {noWay && <p role="note" className="text-ds-13 font-semibold text-foreground" data-defaults-no-way="">{t("lp.ld.noWay")}</p>}
         {unsaved && !noWay && !save.isPending && <p role="note" className="text-ds-13 font-semibold text-foreground" data-defaults-unsaved="">{t("lp.ld.unsaved")}</p>}
       </div>
-      <OffersForAllListings userId={userId} />
     </div>
-  );
+    {/* FTU-0869: what acts at once sits outside the Save card. LEAD-DELIVER-TWICE: the delivery price and times (their
+        own Save) open under the card while "I'll deliver" is ticked; the offers switch for listings already up after. */}
+    {sellerDeliveryOpen && draft.handovers.includes("seller_delivery") && <SellerDeliveryDetails />}
+    <OffersForAllListings userId={userId} />
+  </>);
 }
 
 /**

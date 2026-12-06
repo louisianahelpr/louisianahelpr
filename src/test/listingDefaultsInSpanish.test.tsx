@@ -9,7 +9,7 @@
  *
  * @mutate src/components/declutter/DeclutterPickupTimes.tsx |   const names = uniq.map((d) => t(`lp.dayPl.${d}` as MsgKey)); |   const names = uniq.map((d) => `${["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d]}s`);
  * @mutate src/components/declutter/SellingSettingsRows.tsx | text-foreground">{t(starting ? "lp.sr.starting" : "lp.sr.from")}</p> | text-foreground">{starting ? "Starting choices (change any time)" : "From your settings"}</p>
- * @mutate src/components/declutter/SellingSettingsRows.tsx | title={t("lp.sr.drops")} | title="Price drops"
+ * @mutate src/components/declutter/SellingSettingsRows.tsx | title={t(hideHead ? "lp.sr.dropsStartsAs" : "lp.sr.drops")} | title="Price drops"
  * @mutate src/components/declutter/SellingSettingsRows.tsx | (w === "porch" ? t("lp.sr.porch") : wayTitle(w)) | (w === "porch" ? "Porch" : wayTitle(w))
  * @mutate src/components/declutter/BunchChoices.tsx | {drops ? t("lp.b.dropsOn", { pct: dropPct, floor: floorPct }) : t("lp.b.dropsOff")} | {drops ? t("lp.b.dropsOn", { pct: dropPct, floor: floorPct }) : "Each priced item stays at its price."}
  * @mutate src/components/declutter/BunchChoices.tsx | font-semibold">{t("lp.keepUpTitle")}</span> | font-semibold">Keep it up until it sells</span>
@@ -78,8 +78,8 @@ describe("listing settings rows, Sell a bunch and Listing defaults follow the me
     expect(enListingParts["lp.ld.offersOn"]).toBe("Buyers can offer a lower price, and you say yes or no.");
     expect(enListingParts["lp.ld.offersOff"]).toBe("Buyers pay your price with Buy now; no offers.");
     expect(enListingParts["lp.ld.tradesTitle"]).toBe("Open to trades");
-    expect(enListingParts["lp.ld.tradesOn"]).toBe("Buyers can offer one of their listings in trade. No money changes hands.");
-    expect(enListingParts["lp.ld.tradesOff"]).toBe("Buyers can't offer a trade.");
+    expect(enListingParts["lp.ld.tradesOn"]).toBe("Let buyers offer one of their listings as a swap instead of cash.");
+    expect(enListingParts["lp.ld.tradesOff"]).toBe("Let buyers offer one of their listings as a swap instead of cash.");
     expect(dayWords([6, 0])).toBe("Sundays and Saturdays");
     expect(dayWords([1, 3, 5])).toBe("Mondays, Wednesdays and Fridays");
     expect(makeFreeValue(null)).toBe("Off"); // design audit 11-17 #21

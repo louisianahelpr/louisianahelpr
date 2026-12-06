@@ -3,7 +3,7 @@
  * The item page renders for real; its reads and the heavy child panels are stubbed, so each test checks what one state
  * draws. V-214's guest and member seller cards render for real with their reads stubbed.
  *
- * @mutate src/components/declutter/DeclutterItemView.tsx | offers={it.accepts_offers !== false && it.status === "live"} listingDown | offers={it.accepts_offers !== false} listingDown
+ * @mutate src/components/declutter/DeclutterItemView.tsx | offers={!!user && it.accepts_offers !== false && it.status === "live"} guest={!user} listingDown | offers={!!user && it.accepts_offers !== false} guest={!user} listingDown
  * @mutate src/components/declutter/DeclutterItemView.tsx |       {forSale && !(isSeller && it.status === "live") && ( |       {!(isSeller && it.status === "live") && (
  * @mutate src/components/declutter/DeclutterItemView.tsx |             {photos.isError ? ( |             {false ? (
  * @mutate src/components/declutter/DeclutterItemView.tsx |     : it.status === "draft" ? { to: `/declutter/sell?item=${it.id}`, label: "ip.finishListing" } |     : it.status === "draft" ? null
@@ -17,6 +17,8 @@
  * @mutate src/components/declutter/DeclutterGuest.tsx |         {avatarInitials(c.name)} |         {c.name.charAt(0).toUpperCase()}
  * @mutate src/components/declutter/DeclutterSellerCard.tsx |             {noun === "seller" && reviews === 0 && !stats.isError && | {false && reviews === 0 && !stats.isError &&
  * @mutate src/components/declutter/DeclutterSellerCard.tsx | reviews === 0 && !stats.isError && !pickups.isLoading | reviews === 0 && !pickups.isLoading
+ * @mutate src/components/declutter/DeclutterItemView.tsx | trades={!free && it.accepts_trades === true} footer={deliveredLine} /> | trades={!free && it.accepts_trades === true} />
+ * @mutate src/components/declutter/DeclutterItemView.tsx |           {canAct && !user && !signedOutOwner && <DeclutterGuestAskReport />} |           {false && <DeclutterGuestAskReport />}
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react";
@@ -28,6 +30,7 @@ import { blankComments } from "@/test/helpers/blankNonCode";
 import { en } from "@/lib/i18n/en";
 import { esItemPage } from "@/lib/i18n/esItemPage";
 import { esDeclutter } from "@/lib/i18n/esDeclutter";
+import { esGuest } from "@/lib/i18n/esGuest";
 
 const st = vi.hoisted(() => ({
   user: { id: "buyer" } as { id: string } | null,
@@ -332,4 +335,42 @@ describe("fix queue 1203 Q4-17: Declutter item page", () => {
     expect(screen.queryByText("New seller")).toBeNull();
     expect(esItemPage["ip.newSeller"]).toBe("Vendedor nuevo");
   });
+
+  it("V-213: a guest sees the delivery prices, the pickup hours, the questions read-only, and separate ask and Report logins", async () => {
+    st.user = null;
+    open();
+    await title();
+    expect(screen.getByText("Or a local Helpr delivers it, priced by size:")).toBeTruthy();
+    // Pickup hours: the pickup block reads the places and times for a guest too (the guest reads, 20261204054627).
+    expect(st.pickupProps).toMatchObject({ guest: true, readTimes: true });
+    // The questions and answers, read-only: the guest read, no ask box, no offer line.
+    expect(st.questionProps).toMatchObject({ guest: true, canAsk: false, isSeller: false, offers: false, itemId: ID });
+    const back = `/login?redirect=${encodeURIComponent(`/declutter/item/${ID}`)}`;
+    const ask = screen.getByRole("link", { name: "Log in to ask" });
+    expect(ask.getAttribute("href")).toBe(back);
+    expect(screen.getByText("Log in to ask the seller a question.")).toBeTruthy();
+    // Report is its own visible link on its own line, not words inside the ask sentence.
+    const report = screen.getByRole("link", { name: "Report this listing" });
+    expect(report.getAttribute("href")).toBe(back);
+    expect(report.hasAttribute("data-guest-report-login")).toBe(true);
+    expect(report.closest("[data-guest-ask-report]")).toBeNull();
+    // No second "Questions" heading: the read-only list's heading sits above the ask part.
+    expect(screen.queryByRole("heading", { name: "Questions" })).toBeNull();
+    // A member still gets the real Questions box and Report, not the guest lines.
+    cleanup();
+    st.user = { id: "buyer" };
+    st.questionProps = null;
+    open();
+    await title();
+    expect(screen.queryByRole("link", { name: "Log in to ask" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Report this listing" })).toBeNull();
+    expect(st.questionProps).toMatchObject({ canAsk: true });
+    // open() re-renders and the mock sets questionProps again; the cast undoes TS narrowing it to the null set above.
+    expect((st.questionProps as Record<string, unknown> | null)?.guest).toBe(false);
+    expect(st.pickupProps).toMatchObject({ guest: false, readTimes: true });
+    expect(esGuest["g.askBody"]).toBe("Inicie sesión para hacerle una pregunta al vendedor.");
+    expect(esGuest["g.reportLogin"]).toBe("Reportar este anuncio");
+    expect(esGuest["g.askLogin"]).toBeTruthy();
+  });
+
 });

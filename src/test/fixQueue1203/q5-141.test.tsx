@@ -11,6 +11,10 @@
  * @mutate src/components/declutter/SellAiDraft.tsx | {!oneScreen && <p className="text-ds-13 | {true && <p className="text-ds-13
  * @mutate src/components/declutter/DeliveryRouteMap.tsx |     if (isNativePlatform) { |     if (false) {
  * @mutate src/components/sections/ExploreSearchEntry.tsx |   const label = t("srch.fieldJI"); |   const label = "Search all sections";
+ * @mutate src/components/declutter/GoOnlineCard.tsx |   const pickHours = (h: number) => { setHours(h); if (online) flip.mutate({ on: true, h, r: radius }); }; |   const pickHours = (h: number) => { setHours(h); };
+ * @mutate src/components/declutter/GoOnlineCard.tsx | { action: { label: tl("ddv.online.addZip"), onClick: openProfile } } | {}
+ * @mutate src/lib/declutter/autoFree.ts |   if (days === null) return ""; |   if (days === null) return t("lp.afNever");
+ * @mutate src/lib/i18n/enListingParts.ts |   "lp.ld.tradesOff": "Let buyers offer one of their listings as a swap instead of cash.", |   "lp.ld.tradesOff": "Buyers can't offer a trade.",
  * @mutate src/pages/helprs/FindHelprs.tsx |         {q.data && q.data.helprs.length >= HELPRS_MAX && shownHelprs >= q.data.helprs.length && ( |         {false && (
  */
 import { describe, expect, it, vi } from "vitest";
@@ -190,5 +194,34 @@ describe("Q5-141 Declutter", () => {
     expect(en["lp.ld.intro"]).toBe("These are filled in for you on each new item. You can change them any time. Items already posted won't change.");
     expect(s).toContain('<span className="block text-ds-15 font-semibold">{t("dset.notifRow")}</span>');
     expect(s).toContain('<span className="block text-ds-13 text-muted-foreground">{t("dset.notifHint")}</span>');
+  });
+
+  it("FTU-1284: the For and Within choices sit above the switch, stay up while online, and a tap re-sends them; the ZIP toast opens the profile", () => {
+    const src = code("src/components/declutter/GoOnlineCard.tsx");
+    expect(src).not.toMatch(/!online\s*&&\s*\(/);
+    const choices = src.indexOf("data-go-online-choices");
+    const sw = src.indexOf("<Switch");
+    expect(choices).toBeGreaterThan(0);
+    expect(sw).toBeGreaterThan(choices);
+    expect(src).toContain("if (online) flip.mutate({ on: true, h, r: radius })");
+    expect(src).toContain("if (online) flip.mutate({ on: true, h: hours, r: m })");
+    expect(src).toContain('const PROFILE_AREA = "/profile?tab=profile";');
+    expect(src).toContain('onClick: openProfile }');
+    expect(en["ddv.online.addZip"]).toBe("Add ZIP code");
+    expect(es["ddv.online.addZip"]).toBe("Agregar código postal");
+  });
+
+  it("V-250: each Declutter setting reads the same on or off, the keep-up line says who does the work, no repeat under Never", async () => {
+    const { autoFreeExplainer } = await import("@/lib/declutter/autoFree");
+    expect(en["lp.ld.tradesOff"]).toBe(en["lp.ld.tradesOn"]);
+    expect(es["lp.ld.tradesOff"]).toBe(es["lp.ld.tradesOn"]);
+    expect(en["lp.ld.tradesOn"]).toBe("Let buyers offer one of their listings as a swap instead of cash.");
+    for (const k of ["lp.keepUpOn", "lp.lifeKeepUp"] as const) {
+      expect(en[k]).not.toMatch(/no reminders/);
+      expect(en[k]).toMatch(/We put it back up every 30 days/);
+      expect(es[k]).not.toMatch(/sin recordatorios/);
+    }
+    expect(autoFreeExplainer(null)).toBe("");
+    expect(code("src/components/declutter/AutoFreeRow.tsx")).toContain("{days === null ? null : <p");
   });
 });

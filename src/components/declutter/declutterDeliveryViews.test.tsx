@@ -248,7 +248,8 @@ describe("OrderDeliveryPanel: a tip for the delivery Helpr (Q2453)", () => {
     // Owner rule #20 (2026-10-28, "Words only"; F30): the fee is named in words, never as a figure or a line.
     expect(screen.getByText("Includes a small Louisiana Helpr service fee.")).toBeInTheDocument();
     expect(screen.queryByText(/fee[^.]*\$|\$[^.]*fee/i)).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Tip $10.00" }));
+    // FTU-0430: the button names what the card is charged (tipPayLabel), not the tip alone.
+    fireEvent.click(screen.getByRole("button", { name: /^Pay \$10\.\d\d$/ }));
     await waitFor(() => expect(state.calls[0]?.slice(0, 3)).toEqual(["tip", "t1", 1000]));
     expect(String(state.calls[0]?.[3])).toMatch(/^[0-9a-f-]{36}$/);
     await waitFor(() => expect(state.calls[1]).toEqual(["open", "https://checkout.stripe.test/tip"]));
@@ -642,7 +643,7 @@ describe("DeliverView (the Helpr's screen)", () => {
     show(<HelprCantFinish taskId="t1" userId="u1" />);
     fireEvent.click(await screen.findByRole("button", { name: "I can't deliver this" }));
     const sheet = await waitFor(() => { const e = document.querySelector<HTMLElement>('[data-confirm-sheet="delivery-cant-finish"]'); expect(e).not.toBeNull(); return e as HTMLElement; });
-    fireEvent.click(within(sheet).getByRole("radio", { name: "My vehicle, or I can't finish" }));
+    fireEvent.click(within(sheet).getByRole("radio", { name: "My vehicle broke down, or I can't finish it myself" }));
     // B42 (screen check at 375): drawn at their own size, like every other Declutter radio list, inside a 44px row.
     for (const r of within(sheet).getAllByRole("radio")) {
       expect(r.className).toMatch(/(^|\s)min-h-0(\s|$)/);

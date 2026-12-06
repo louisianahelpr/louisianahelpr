@@ -54,7 +54,7 @@ import { DeclutterMovingSaleNote } from "./DeclutterMovingSaleNote";
 import { DeclutterItemRows, NewestItemsRow, SoldItemCard } from "./DeclutterItemRows";
 import { BundleLine, BundleSaveBox, useBundleSummary } from "./DeclutterBundleRow";
 import { DeclutterQuestions } from "./DeclutterQuestions";
-import { DeclutterGuestJoin, DeclutterGuestSeller, DeclutterSignedOutOwner, useSignedOutOwner } from "./DeclutterGuest";
+import { DeclutterGuestAskReport, DeclutterGuestJoin, DeclutterGuestSeller, DeclutterSignedOutOwner, useSignedOutOwner } from "./DeclutterGuest";
 import { ItemPickupBlock } from "./ItemPickupBlock";
 import { PriceDropBanner } from "./DeclutterPriceDrop";
 import { nextPriceDrop, sellerStateStopsDrops } from "@/lib/declutter/priceDrop";
@@ -259,7 +259,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
     {canAct && user && !free && it.status === "live" && <Suspense fallback={null}><OfferTradeButton item={it} userId={user.id} /></Suspense>}
     {/* BUY-16: a guest signs up (or logs in) to buy, offer or ask, and comes back here. */}
     {signedOutOwner && <DeclutterSignedOutOwner />}
-    {canAct && !user && !signedOutOwner && <DeclutterGuestJoin free={free} offers={it.accepts_offers !== false} trades={!free && it.accepts_trades === true} />}
+    {canAct && !user && !signedOutOwner && <DeclutterGuestJoin free={free} offers={it.accepts_offers !== false} trades={!free && it.accepts_trades === true} footer={deliveredLine} />}
   </>);
   const urls = (photos.data ?? []).map((p) => photoPublicUrl(p.storage_path));
   // B67 (DECL-ITEM-SPEED): the frame shows a resized WebP (462 -> 124 KB measured on a live photo), the viewer the original.
@@ -557,7 +557,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
             </dl>
           </section>
 
-          {!free && user && !boughtByMe && <PriceHint category={it.category} conditionStars={it.condition_stars} at={{ lat: Number(it.area_lat), lng: Number(it.area_lng) }} place="this_area" />}
+          {!free && user && !boughtByMe && <PriceHint category={it.category} conditionStars={it.condition_stars} at={{ lat: Number(it.area_lat), lng: Number(it.area_lng) }} place="this_area" buyer={!isSeller} />}
 
           {/* Owner mockup 11-01: ONE pickup block, the ways and cities once, identical hours once. */}
           <ItemPickupBlock
@@ -569,19 +569,30 @@ export default function ItemView({ itemId }: { itemId: string }) {
             free={free}
             isSeller={isSeller}
             showAddressNote={forSale && !boughtByMe}
-            readTimes={forSale && !!user}
+            readTimes={forSale}
           />
 
-          {user && <DeclutterQuestions itemId={itemId} sellerId={it.seller_id} isSeller={isSeller} canAsk={canAct && !preview} preview={preview} free={free} onMakeOffer={() => setOfferAsk((n) => n + 1)} offers={it.accepts_offers !== false && it.status === "live"} listingDown={it.status === "withdrawn"} />}
+          {/* V-213: a guest reads the questions and answers too (declutter_guest_item_questions, read-only), and asks after
+              logging in (DeclutterGuestAskReport below). */}
+          {(user || (canAct && !signedOutOwner)) && (
+            <DeclutterQuestions itemId={itemId} sellerId={it.seller_id} isSeller={isSeller} canAsk={!!user && canAct && !preview} preview={preview} free={free} onMakeOffer={() => setOfferAsk((n) => n + 1)} offers={!!user && it.accepts_offers !== false && it.status === "live"} guest={!user} listingDown={it.status === "withdrawn"} />
+          )}
 
           {/* Item B (owner 2026-10-29): listings go live when posted; a member's report is what reaches an admin. */}
           {!ownListing && user && <DeclutterReportListing itemId={itemId} />}
+          {canAct && !user && !signedOutOwner && <DeclutterGuestAskReport />}
         </div>
       </div>
       {/* Owner 11-07: the rows load after the item has painted, and guests see them too (they land here from Facebook). */}
-      {!isSeller && afterPaint && (
-        <div className="mt-8">
-          <DeclutterItemRows item={it} viewerId={user?.id ?? null} from={geo.status === "ready" ? { lat: geo.lat, lng: geo.lng, approximate: geo.approximate } : null} />
+      {/* DEC-042 (deep audit 12-03): "See <name>'s items" scrolls here, so the wrapper is drawn for every non-seller from
+          the first paint (before afterPaint too); scrolling to it brings the rows near, which loads them. */}
+      {!isSeller && (
+        <div id="declutter-more-from-seller" data-item-rows-mount="" className="mt-8 scroll-mt-20">
+          {afterPaint ? (
+            <DeclutterItemRows item={it} viewerId={user?.id ?? null} bundleSaveShown={!isSeller && !!user && !!bundle?.offer && canAct} from={geo.status === "ready" ? { lat: geo.lat, lng: geo.lng, approximate: geo.approximate } : null} />
+          ) : (
+            <div className="min-h-48" aria-hidden="true" />
+          )}
         </div>
       )}
     </AppPage>

@@ -1,5 +1,5 @@
 import { PopoverPillTrigger } from "@/components/ui/PopoverPillTrigger";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import { todayLocalISO } from "@/lib/dateUtils";
 import { tierFeePercent } from "@/lib/subscriptionTiers";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
+import { ProfileSectionError } from "@/components/profile/ProfileSectionError";
 
 import { ScheduleCard } from "@/components/profile/schedule/ScheduleCard";
 
@@ -33,6 +34,9 @@ interface ScheduleTabProps {
       surface doesn't render two stacked headers. Default false to
       preserve standalone behavior. */
   hideHeader?: boolean;
+  /** FTU-1394: the schedule read failed. The tab says so (with a retry) instead of "Calendar's clear". */
+  loadError?: boolean;
+  onRetry?: () => void;
 }
 
 type UpcomingFilter = "all" | "posted" | "applied";
@@ -72,7 +76,7 @@ const UPCOMING_FILTERS: { value: UpcomingFilter; label: string }[] = [
  */
 export { SCHEDULE_LAYOUT_CLASS }; // re-exported for the layout test; lives in ./scheduleLayout so the placeholder draws the same grid (Q2013)
 
-export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack, hideHeader = false }: ScheduleTabProps) {
+export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack, hideHeader = false, loadError = false, onRetry }: ScheduleTabProps) {
   // The viewer's own tier rate — the fallback used for assigned jobs whose
   // stamped fee isn't yet authoritative. Resolved once here rather than per
   // card. Same ladder the Money tab and Work Record use.
@@ -84,6 +88,22 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
   const navigate = useNavigate();
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  // V-397 review: under 1024px the list sits ABOVE the month grid, so the change a day tap makes (that day's jobs,
+  // or Upcoming jobs again) happens out of view and its new height shifts the grid under the finger. The tap asks
+  // for a scroll, and once the list has re-rendered it is brought to the top of the screen. From 1024px the list is
+  // the column beside the grid and already in view, so nothing moves.
+  const listRef = useRef<HTMLDivElement>(null);
+  const scrollToListAfterPick = useRef(false);
+  useEffect(() => {
+    if (!scrollToListAfterPick.current) return;
+    scrollToListAfterPick.current = false;
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    listRef.current?.scrollIntoView?.({ block: "start", behavior: reduceMotion ? "auto" : "smooth" });
+  }, [selectedDate]);
+  const pickDay = (next: string | null) => {
+    scrollToListAfterPick.current = !(window.matchMedia?.("(min-width: 1024px)").matches ?? false);
+    setSelectedDate(next);
+  };
   // Upcoming-list filter (item 27) — Posted/Applied/All toggle for the
   // "Upcoming jobs" list. "Applied" reuses the same meaning as elsewhere on
   // this tab: jobs assigned to the viewer (they applied and got picked),
@@ -159,7 +179,10 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
   const upcomingJobs = upcomingSource.filter((j) => j.date_needed >= today).sort((a, b) => a.date_needed.localeCompare(b.date_needed)).slice(0, 10);
 
   return (
-    <ProfileTabBody>
+    // V-397: room the height of the floating bottom bar (plus a floating pill, when one shows) under the last card, so
+    // no button can end under the dock: the same clearance LegalTab reserves. --bottom-nav-h is 0 on web desktop and
+    // with no dock (index.css), and --section-fab-clearance is set only while a pill floats, so wide screens add none.
+    <ProfileTabBody bottomClearance="calc(var(--bottom-nav-h, 96px) + var(--section-fab-clearance, 0px))">
       {!hideHeader && (
         <ProfileTabHeader
           title="Schedule"
@@ -167,7 +190,10 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
         />
       )}
 
-      {loading ? (
+      {loadError ? (
+        // FTU-1394: a failed read is not an empty calendar; a Helpr with a booked job was told they had none.
+        <ProfileSectionError section="your schedule" onRetry={() => onRetry?.()} />
+      ) : loading ? (
         // The SAME placeholder the tab's chunk load showed a moment earlier
         // (Q169): one skeleton, not two. The calendar-shaped one that stood
         // here drew 5 week rows of 36px bones against a taller real calendar
@@ -265,7 +291,7 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
                   <button
                     aria-pressed={isSelected}
                     key={day}
-                    onClick={() => setSelectedDate(isSelected ? null : dateStr)}
+                    onClick={() => pickDay(isSelected ? null : dateStr)}
                     title={blockedReason ?? undefined}
                     aria-label={blockedReason ? `${dateStr} — ${blockedReason.toLowerCase()}` : undefined}
                     className={`relative h-8 min-[1024px]:h-auto min-[1024px]:aspect-square flex flex-col items-center justify-center rounded-ds-sm text-ds-11 min-[1024px]:text-ds-14 transition-colors ${
@@ -307,7 +333,8 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
                     {/* ONE olive dot for a day with work (spec v2 rebuild, audit
                         2026-10-21: no per-category colours; sections and
                         categories are told apart by icon and name, never by a
-                        rainbow of dots). The day's jobs are listed below it. */}
+                        rainbow of dots). Tapping the day lists its jobs in the list column
+                        (above the grid on a phone, which scrolls up to it; beside it from 1024px). */}
                     {hasJobs && (
                       <span
                         aria-hidden
@@ -364,7 +391,10 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
               selected day's jobs, or Upcoming jobs — so it is ONE grid cell
               either way and the calendar never loses its left column when a
               day is picked. */}
-          <div data-testid="schedule-list" className="min-w-0">
+          {/* V-397: on a phone the list comes first (order-first), so Upcoming jobs and its buttons are on the first
+              screen instead of under the month grid and the bottom bar; from 1024px it is the right column again.
+              A day tap scrolls back up to it (pickDay). */}
+          <div ref={listRef} data-testid="schedule-list" className="min-w-0 order-first min-[1024px]:order-none">
           {selectedDate && (
             <div className="space-y-3">
               <div>
@@ -470,9 +500,9 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => navigate("/home")}
+                      onClick={() => navigate("/jobs")}
                     >
-                      <Search className="w-3.5 h-3.5 mr-1.5" /> Browse open Jobs
+                      <Search className="w-3.5 h-3.5 mr-1.5" /> Browse jobs
                     </Button>
                     <Button
                       variant="primary"

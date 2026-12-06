@@ -130,7 +130,7 @@ export function PetForm({
     }
   };
 
-  const saveLabel = saving ? "Saving…" : initialValues ? "Save changes" : "Add Pet";
+  const saveLabel = saving ? "Saving…" : initialValues ? "Save changes" : "Add pet";
 
   // ── The form itself ──────────────────────────────────────────────────────
   // ONE body, rendered into two shells (the popup on mobile, the desktop

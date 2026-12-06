@@ -10,7 +10,7 @@ import { usePermissionRationale } from "@/hooks/usePermissionRationale";
 import { arrivalEvidenceState, arrivalMapLabel, arrivalState, type ArrivalRefusal } from "@/lib/arrivalGate";
 import { railDisplayIdx } from "@/components/tracker/railDisplayIdx";
 import { report } from "@/lib/errorLogger";
-import { startEnRouteWatch, type EnRouteMode } from "@/lib/enRouteLocation";
+import { startEnRouteWatch, whenAppReturns, type EnRouteMode } from "@/lib/enRouteLocation";
 import type { CardFace } from "@/components/tracker/jobStepFromWait";
 import { useInJobStepRow } from "@/components/job-card/jobStepRow";
 import { JobTrackingView } from "./JobTrackingView";
@@ -187,7 +187,9 @@ function useJobTrackingModel({
   /** Which tier of en-route tracking the RUNTIME actually established — never
    *  what we hoped for. `null` means no watch is running. Drives both the
    *  helper's honesty banner and the poster's freshness stamp. */
-  const [, setEnRouteMode] = useState<EnRouteMode | null>(null);
+  const [enRouteMode, setEnRouteMode] = useState<EnRouteMode | null>(null);
+  /** JOB-256: "Try again" after Location was denied bumps this, which re-runs the watch (and its permission ask). */
+  const [enRouteRetry, setEnRouteRetry] = useState(0);
   // The tracker's final step requests the payout, so it asks first — see the
   // BrandConfirmDialog at the bottom of the helper controls.
   const [confirmDoneOpen, setConfirmDoneOpen] = useState(false);
@@ -413,7 +415,14 @@ function useJobTrackingModel({
       cancelled = true;
       watch.stop();
     };
-  }, [isHelper, tracking?.status, tracking?.id]);
+  }, [isHelper, tracking?.status, tracking?.id, enRouteRetry]);
+
+  // JOB-256: while Location is denied, coming back to the app (from the phone's settings, most likely) starts the
+  // watch again, the same as tapping "Try again".
+  useEffect(() => {
+    if (!isHelper || tracking?.status !== "on_the_way" || enRouteMode !== "denied") return;
+    return whenAppReturns(() => setEnRouteRetry((n) => n + 1));
+  }, [isHelper, tracking?.status, enRouteMode]);
 
   const { getLocation, getLocationOutcome, applyArrivalVerdict } = trackingLocation({ requestPermission, lastEnRouteFixRef, setJobStamps });
 
@@ -541,6 +550,9 @@ function useJobTrackingModel({
     displaySteps,
     doneFloorActive,
     embedded,
+    // JOB-256: the mode the en-route watch actually got, read by the view's sharing note, and its retry.
+    enRouteMode,
+    retryEnRoute: () => setEnRouteRetry((n) => n + 1),
     helperConfirmedAt,
     helperDayofConfirmedAt,
     helperHasConfirmed,

@@ -130,7 +130,10 @@ export function SignInMethodsCard() {
       {!unknown && (
       // Design audit r3 #39: the rows start under the title (32 px tile + 8 px gap), not 40 px left of it.
       <ul className="mt-3 space-y-2 pl-10" data-sign-in-rows="">
-        <MethodRow label={t("sim.emailPassword")} state={isLoading ? "loading" : hasEmail ? "on" : "off"} />
+        {/* FTU-0607 / FTU-1422 (fix queue 12-3 Q4-09): with no "email" identity we can't tell if this member set a
+            password (a recovery-link password may not add one), so the row never says "Not connected". It points
+            at the Password card, which is true either way. */}
+        <MethodRow label={t("sim.emailPassword")} state={isLoading ? "loading" : hasEmail ? "on" : "unsure"} />
         {CONNECTABLE_PROVIDERS.map((p) => {
           const identity = (identities ?? []).find((i) => i.provider === p);
           return (
@@ -189,7 +192,7 @@ export function SignInMethodsCard() {
   );
 }
 
-function MethodRow({ label, state, action = null }: { label: string; state: "loading" | "on" | "off"; action?: React.ReactNode }) {
+function MethodRow({ label, state, action = null }: { label: string; state: "loading" | "on" | "off" | "unsure"; action?: React.ReactNode }) {
   return (
     <li className="flex items-center gap-2 min-h-[44px]">
       <div className="min-w-0 flex-1">
@@ -199,8 +202,8 @@ function MethodRow({ label, state, action = null }: { label: string; state: "loa
         {state === "loading" ? (
           <Skeleton className="h-3 w-20 mt-1 rounded-full" />
         ) : (
-          <p className="text-ds-11 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            {state === "on" ? t("sim.on") : t("sim.off")}
+          <p className="text-ds-11 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-method-state={state}>
+            {state === "on" ? t("sim.on") : state === "unsure" ? t("sim.pwOnCard") : t("sim.off")}
           </p>
         )}
       </div>

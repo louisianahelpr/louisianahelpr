@@ -11,7 +11,10 @@ import { Button } from "@/components/ui/button";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import NotFound from "@/pages/info/NotFound";
-import { JOB_CATEGORY_VALUES } from "@/lib/jobCategories";
+import { JOB_CATEGORY_VALUES, skillChipLabel, type JobCategory } from "@/lib/jobCategories";
+import { LOUISIANA_CITIES } from "@/lib/louisianaCities";
+// FTU-0050: the free-posting and trust lines, shared with the pre-JS body (seoBodies.hireBody) so both renders say them.
+import { TOWN_FREE_LINE, TOWN_TRUST_LINE } from "@/lib/townPageWords.mjs";
 import { MATCHMAKER_PARAM } from "@/lib/matchmakerLink";
 import { HIRE_STEPS } from "@/components/landing/hireSteps";
 import { TOWN_PAGE_SERVICES, TOWN_PAGE_TOWNS, findTownPage, townPageMeta, townPagePath, type TownPageService, type TownPageTown } from "@/lib/townPages.mjs";
@@ -31,9 +34,18 @@ export default function HireTownPage() {
   // (/hire/plumbing/natchitoches), opens Browse filtered to that category instead of the 404. Licensed trades still
   // get no town page of their own. Anything else is still the 404.
   const category = page ? null : unknownComboCategory(serviceSlug);
-  if (category) return <Navigate replace to={`/browse?cat=${category}`} />;
+  // FTU-0049 (first-time audit 12-3): Browse is other people's open jobs; someone who searched to HIRE wants the
+  // Helprs directory, by its chip label (find_helprs matches the label, never the slug) and the town when we know it.
+  if (category) return <Navigate replace to={helprsFor(category, townSlug)} />;
   if (!page) return <NotFound />;
   return <TownPage service={page.service} town={page.town} />;
+}
+
+/** FTU-0049: the Helprs directory for a category, in the slug's Louisiana town when it names one. */
+function helprsFor(category: string, townSlug: string | undefined): string {
+  const slug = (townSlug ?? "").toLowerCase();
+  const town = LOUISIANA_CITIES.find((c) => c.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") === slug);
+  return `/helprs?skill=${encodeURIComponent(skillChipLabel(category as JobCategory))}${town ? `&town=${encodeURIComponent(town)}` : ""}`;
 }
 
 /** The job category a /hire/<service> slug names ("auto-repair" -> auto_repair), or null. */
@@ -81,6 +93,10 @@ function TownPage({ service, town }: { service: TownPageService; town: TownPageT
               town: town.name,
             })}
           </p>
+          {/* FTU-0050: the pre-JS page (seoBodies.hireBody) says posting is free; the app's page says it too now. */}
+          <p className="text-ds-15 text-muted-foreground" data-town-free="">
+            {wordInLang("pub.town.free", TOWN_FREE_LINE)}
+          </p>
           {/* Design audit 11-17 #13: the two calls were 48 px / 17 px and 40 px / 13 px. One row, one size now. */}
           {/* Audit 11-21 (P30): at 375 the outline filled row 1 and the primary sat alone on row 2. Phones stack both
               full width with the primary on top (column-reverse keeps it last in the DOM, right of the pair from sm up). */}
@@ -121,6 +137,11 @@ function TownPage({ service, town }: { service: TownPageService; town: TownPageT
               </li>
             ))}
           </ol>
+          {/* V-157: say who holds the money, and what keeps it safe. Words from the Safety page and Payment methods. */}
+          <p className="text-ds-15 text-muted-foreground" data-town-trust="">
+            {wordInLang("pub.town.trust", TOWN_TRUST_LINE)}{" "}
+            <Link to="/safety" className="font-semibold underline underline-offset-2" style={ink}>{wordInLang("pub.town.safetyLink", "How we keep it safe")}</Link>
+          </p>
         </section>
         <nav aria-labelledby="town-more" className="space-y-3">
           <h2 id="town-more" className="text-ds-17 font-semibold" style={ink}>{wordInLang("pub.town.moreNear", "More near you")}</h2>

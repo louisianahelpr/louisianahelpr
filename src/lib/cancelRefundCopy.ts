@@ -148,6 +148,8 @@ export function cancelRefundToast(args: {
   keptSetupCents?: number;
   /** A crew job: its block fees are kept too and are not known here. */
   crew?: boolean;
+  /** FTU-0396: the server's "Back to you" the dialog showed, in cents; when known the card-only toast names it. */
+  backToYouCents?: number | null;
 }): string {
   const { wasFunded, appliedFee, keptFeeSentence } = args;
   // A held job never carries a gift (redeem_gift_card refuses 'held'), and its card was never charged.
@@ -207,6 +209,10 @@ export function cancelRefundToast(args: {
     return appliedFee > 0
       ? neutral
       : `Job cancelled. Your gift goes back to your gift balance within the hour, and most of any card payment comes back to your card.${keptFeeSentence}`;
+  }
+  // FTU-0396: the dialog already showed the server's exact "Back to you", so the toast says that number, not "most of".
+  if (typeof args.backToYouCents === "number" && args.backToYouCents > 0) {
+    return `Job cancelled. $${formatPriceExact(args.backToYouCents / 100)} comes back to your card within the hour.${keptFeeSentence}`;
   }
   if (appliedFee > 0) {
     return `Job cancelled. ${fee} is for your Helpr's time; most of the rest of your payment comes back to your card within the hour.${keptFeeSentence}`;

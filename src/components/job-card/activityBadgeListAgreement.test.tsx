@@ -311,7 +311,7 @@ describe("Activity (helper) — every counted row actually renders a card", () =
     // better than a missing one, so assert the copy, not just non-emptiness.
     const orphan = FIXTURES.find((f) => f.app.job == null)!;
     const { container } = renderCard(orphan.app);
-    expect(container.textContent).toContain("Not selected");
+    expect(container.textContent).toContain("Not picked this time");
     expect(container.textContent).toMatch(/closed/i);
   });
 
@@ -321,7 +321,7 @@ describe("Activity (helper) — every counted row actually renders a card", () =
     const orphan = FIXTURES.find((f) => f.app.job == null)!;
     const { container } = renderCard({ ...orphan.app, closed_reason: "offer_expired" } as AppliedApp);
     expect(container.textContent).toContain("Offer expired");
-    expect(container.textContent).not.toContain("Not selected");
+    expect(container.textContent).not.toContain("Not picked");
   });
 
   it.each(BUCKETS)(

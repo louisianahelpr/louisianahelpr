@@ -31,7 +31,7 @@
 // @mutate src/lib/queryClient.ts |       if (query.meta?.reportsItself === true) return; |
 // @mutate src/components/landing/useSectionsOpen.ts |     meta: { persist: false, reportsItself: true }, |     meta: { reportsItself: true },
 // @mutate src/components/landing/useSectionsOpen.ts |   if (reported) return false; |
-// @mutate src/components/landing/goSignedInOr.ts |     navigate(signedOut); |
+// @mutate src/components/landing/goSignedInOr.ts |     navigate(signedOut);\n  }\n} |   }\n}
 // @mutate src/components/landing/SectionsShowcase.tsx |               const soon = sectionIsComingSoon(s.feature, open); |               const soon = false;
 // @mutate src/pages/info/Index.tsx |       <SectionsShowcase />\n |
 // @mutate src/components/landing/SectionsShowcase.tsx |     void goSignedInOr(navigate, "/home", "/signup"); |     void goSignedInOr(navigate, "/home", "/browse");

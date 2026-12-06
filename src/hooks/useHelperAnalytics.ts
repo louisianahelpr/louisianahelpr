@@ -57,10 +57,12 @@ export function isPendingDeploy(
 export function useHelperAnalytics(
   userId: string | undefined,
   days: AnalyticsRange = DEFAULT_ANALYTICS_RANGE,
+  /** FTU-0692: false while Advanced analytics is off, so the page never fetches numbers it won't show. */
+  on = true,
 ) {
   return useQuery<HelperAnalyticsResult>({
     queryKey: queryKeys.helperAnalytics.byUser(userId, days),
-    enabled: !!userId,
+    enabled: !!userId && on,
     // Analytics is a "sit and read" screen, not a live feed. Five minutes stops
     // a tab-switch from re-running a multi-table aggregate for no new answer.
     staleTime: 5 * 60 * 1000,

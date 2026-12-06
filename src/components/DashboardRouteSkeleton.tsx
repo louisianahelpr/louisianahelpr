@@ -7,6 +7,7 @@ import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { useEffect, useState } from "react";
 import { isDesktopRailRoute } from "@/lib/desktopNavRoutes";
 import { useLanguage } from "@/lib/i18n/language";
+import { readHomeWelcome } from "@/pages/home/homeDashboard/homeWelcome";
 
 /**
  * Design audit area 02 #1 (11-18): with Home's reads failing (forced errors on every table, live main c3efd4d67f) a
@@ -53,6 +54,9 @@ const DashboardRouteSkeleton = () => {
   // bones spanned the whole window and then jumped right when Home arrived with its rail. Off a rail route the bones
   // draw the rail's place too, so the page lands where Home will be.
   const railBones = desktop && typeof window !== "undefined" && !isDesktopRailRoute(window.location.pathname);
+  // FTU-0092: a new member's Home opens on the Get started checklist (no Next up, no Coming up), so when Home last
+  // settled that way on this device the bones draw the checklist's shape instead.
+  const [welcome] = useState(readHomeWelcome);
   return (
   <div role="status" aria-live="polite" aria-busy={!stuck} data-testid="dashboard-route-skeleton" style={railBones ? { paddingLeft: "var(--desktop-sidebar-w)" } : undefined}>
     <span className="sr-only">{stuck ? t("home.stuckTitle") : "Loading…"}</span>
@@ -110,6 +114,19 @@ const DashboardRouteSkeleton = () => {
                   <Skeleton className="h-[25px] w-56 max-w-full rounded-ds-md" />
                 </div>
               )}
+              {welcome ? (
+                /* Get started (NewMemberHome): its title, then four checklist rows. */
+                <div className="liquid-glass p-card flex flex-col gap-3" data-skeleton-part="get-started">
+                  <Skeleton className="h-6 w-40 max-w-full rounded-ds-md" />
+                  {[0, 1, 2, 3].map((i) => (
+                    <div key={i} className="flex items-center gap-3">
+                      <Skeleton className="w-6 h-6 shrink-0 rounded-full" />
+                      <Skeleton className="h-4 w-48 max-w-full rounded-ds-md" />
+                    </div>
+                  ))}
+                </div>
+              ) : (
+              <>
               {/* The Next up card: label, title, one line, the action pill. Design audit r2 #44: as tall as the loaded
                   Needs-you card (~176px measured), so the page does not jump when it arrives (HOME_NEEDS_YOU_MIN_PX). */}
               <div className="liquid-glass p-card flex flex-col gap-1.5" data-skeleton-part="next-up" style={{ minHeight: HOME_NEEDS_YOU_MIN_PX }}>
@@ -135,6 +152,8 @@ const DashboardRouteSkeleton = () => {
                   ))}
                 </div>
               </div>
+              </>
+              )}
               {/* Your sections: header row, then the row of section chips (44px pills; design audit A D4, 11-08). */}
               <div className="flex flex-col gap-2">
                 <div className="flex items-baseline justify-between px-1">

@@ -17,8 +17,12 @@
  * button, owner).
  * @mutate src/pages/user/ProfileDeclutterSections.tsx |       <SellingNowRow sellerId={userId} /> |
  * @mutate src/components/declutter/SellingNowRow.tsx | const SELLING_NOW_FIRST = 2; | const SELLING_NOW_FIRST = 12;
- * @mutate src/pages/user/UserProfile.tsx |         {!isOwnProfile && currentUserId && <InviteToJobBar userId={userId!} />} |
- * @mutate src/pages/user/UserProfile.tsx |         {!isOwnProfile && currentUserId && <InviteToJobBar userId={userId!} />} |         {!isOwnProfile && currentUserId && workedJobs.length > 0 && <InviteToJobBar userId={userId!} />}
+ * @mutate src/pages/user/UserProfile.tsx |         {!isOwnProfile && currentUserId && <InviteToJobBar userId={userId!} firstName={inviteFirstName} />} |
+ * @mutate src/pages/user/UserProfile.tsx |         {!isOwnProfile && currentUserId && <InviteToJobBar userId={userId!} firstName={inviteFirstName} />} |         {!isOwnProfile && currentUserId && workedJobs.length > 0 && <InviteToJobBar userId={userId!} firstName={inviteFirstName} />}
+ * V-188: from lg up the Hire button is inside the masthead card under the bio; the sticky bar is phones only.
+ * @mutate src/pages/user/UserProfile.tsx |             showInvite={!isOwnProfile && !!currentUserId} inviteFirstName={inviteFirstName} |             inviteFirstName={inviteFirstName}
+ * @mutate src/pages/user/ProfileHeaderCard.tsx |             {afterBio}\n |
+ * @mutate src/pages/user/InviteToJobBar.tsx | pt-3 pb-2 mt-6 lg:hidden | pt-3 pb-2 mt-6
  * F359i (owner 11-12): opened from a Declutter listing (?from=declutter), the seller's Declutter (moving sale, Selling
  * now, Declutter reviews) sits ABOVE the masthead; from anywhere else it stays below it. The item page's seller card,
  * the reserve sheet and the moving-sale note link with ?from=declutter; the job page's poster/Helpr card does not.
@@ -30,7 +34,7 @@
  * @mutate src/pages/user/InviteToJobBar.tsx |         onClick={() => navigate(`/post-job?offerTo=${userId}`)} |         onClick={() => navigate(`/post-job`)}
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AT_A_GLANCE_GRID } from "./AtAGlanceCard";
@@ -38,6 +42,7 @@ import { readFileSync } from "node:fs";
 import { blankComments } from "@/test/helpers/blankNonCode";
 import { memberProfilePath, PROFILE_FROM_DECLUTTER, PROFILE_FROM_PARAM } from "@/lib/profileLink/memberProfilePath";
 
+const profileBio = "Retired shop teacher in Lafayette. I fix and haul.";
 const saleReads = vi.hoisted(() => [] as string[]);
 const page = vi.hoisted(() => ({ loading: false, worked: [] as unknown[] }));
 const sellerReads = vi.hoisted(() => [] as string[]);
@@ -60,6 +65,7 @@ vi.mock("@/pages/user/useUserProfileData", () => ({
         user_id: "s1", full_name: "Sam Seller", created_at: "2026-01-01T00:00:00Z", subscription_tier: "free",
         portfolio_urls: ["https://example.com/work-1.jpg"],
         skills: "Furniture assembly, Yard work",
+        bio: "Retired shop teacher in Lafayette. I fix and haul.",
       },
       repeatHirePercent: null,
     },
@@ -190,17 +196,38 @@ describe("board 40: selling now, helps with, invite to a job", () => {
     expect(screen.queryByText("Skills")).toBeNull();
   });
 
-  it("someone who has done work gets the Invite to a job bar (no Message button); it opens a direct offer", () => {
+  it("someone who has done work gets the Hire <name> bar (V-188, was Invite to a job) (no Message button); it opens a direct offer", () => {
     page.worked = [{ id: "j1" }];
     renderProfile();
     expect(screen.queryByRole("button", { name: /message/i })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Invite to a job" }));
+    fireEvent.click(within(document.querySelector("[data-invite-bar]") as HTMLElement).getByRole("button", { name: "Hire Sam" }));
+    expect(navigatedTo).toBe("/post-job?offerTo=s1");
+  });
+
+  it("V-188: from lg up the Hire button sits inside the masthead card under the bio; the sticky bar is phones only", () => {
+    renderProfile();
+    const masthead = document.querySelector("[data-profile-masthead]");
+    expect(masthead).not.toBeNull();
+    const inline = document.querySelector("[data-invite-inline]") as HTMLElement | null;
+    expect(inline).not.toBeNull();
+    expect(masthead!.contains(inline)).toBe(true);
+    expect(inline!.className.split(" ")).toEqual(expect.arrayContaining(["hidden", "lg:block", "lg:max-w-[360px]", "mt-4"]));
+    expect(inline!.className).not.toContain("sticky");
+    expect(inline!.querySelector("[data-invite-bar]")).toBeNull();
+    // The bio comes first, then the button, in the same card.
+    const bio = screen.getByText(profileBio);
+    expect(bio.compareDocumentPosition(inline!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // The phone bar is outside the card and hidden from lg up, so each width shows one button.
+    const bar = document.querySelector("[data-invite-bar]") as HTMLElement;
+    expect(masthead!.contains(bar)).toBe(false);
+    expect(bar.className.split(" ")).toEqual(expect.arrayContaining(["sticky", "lg:hidden"]));
+    fireEvent.click(within(inline!).getByRole("button", { name: "Hire Sam" }));
     expect(navigatedTo).toBe("/post-job?offerTo=s1");
   });
 
   it("a new member with no work on record gets the same bar (A3-C9)", () => {
     renderProfile();
-    fireEvent.click(screen.getByRole("button", { name: "Invite to a job" }));
+    fireEvent.click(within(document.querySelector("[data-invite-bar]") as HTMLElement).getByRole("button", { name: "Hire Sam" }));
     expect(navigatedTo).toBe("/post-job?offerTo=s1");
   });
 });

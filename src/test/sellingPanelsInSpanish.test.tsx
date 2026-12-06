@@ -7,7 +7,7 @@
  * @mutate src/components/declutter/TabletSellRow.tsx | underline-offset-2">{t("decl.hv.otherWays")}</Link> | underline-offset-2">Free, a bunch, or moving out?</Link>
  * @mutate src/components/declutter/SellChooserEntry.tsx | const ways = movingOutOn ? t("decl.hv.waysMoving") : t("decl.hv.ways"); | const ways = movingOutOn ? "A bunch at once, a moving out sale, free, or a Helpr lists it" : t("decl.hv.ways");
  * @mutate src/components/declutter/SellChooserEntry.tsx | font-semibold">{t("decl.hv.moreWays")}</span> | font-semibold">More ways to sell</span>
- * @mutate src/components/declutter/DeclutterDeliverEntry.tsx | text-sm">{t("decl.hv.deliver")}</span> | text-sm">Deliver for pay</span>
+ * @mutate src/components/declutter/DeclutterDeliverEntry.tsx | text-ds-14">{t("decl.hv.deliver")}</span> | text-ds-14">Deliver for pay</span>
  * @mutate src/components/declutter/DeclutterDeliverEntry.tsx | muted-foreground">{t("decl.hv.deliverSub")}</span> | muted-foreground">Carry Declutter items for buyers near you</span>
  * @mutate src/components/declutter/DeclutterBuyingViews.tsx | bucketChips(trk.counts).map((c) => ({ ...c, label: t(`decl.mv.bk.${c.key}` as MsgKey) })) | bucketChips(trk.counts)
  */

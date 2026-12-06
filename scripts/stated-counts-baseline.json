@@ -117,7 +117,6 @@
     "e2e/happy-path/auditRoutes.ts :: x + EVERY one // of the 18 Profile tabs",
     "e2e/happy-path/contrastResolve.ts :: 5x812: * * / → 0 violations",
     "e2e/happy-path/empty-state-sweep.spec.ts :: The comma list matters: 608 tests",
-    "e2e/happy-path/empty-state-sweep.spec.ts :: he // sweep would score 25 admin rows",
     "e2e/happy-path/empty-state-sweep.spec.ts :: rts 0 violations across 80 route",
     "e2e/happy-path/empty-state-sweep.spec.ts :: t-sweep.spec.ts reports 0 violations",
     "e2e/happy-path/error-state-sweep.spec.ts :: ng about the // other 60 routes",

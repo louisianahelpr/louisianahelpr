@@ -14,6 +14,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { ArrowLeftRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { useMyTrades } from "./useMyTrades";
@@ -171,7 +172,10 @@ export function TradeOffersSection({ side, userId, only = null }: { side: "buyer
   const now = Date.now();
   const ended = (t: MyTrade) => (t.status === "open" ? new Date(t.respond_by).getTime() <= now : t.status !== "accepted");
   const rows = [...underChip(q.data ?? [], only, (t) => tradeBucket(t, side))].sort((a, b) => Number(ended(a)) - Number(ended(b)));
-  // A failed read says nothing here: the offers and orders around it are what the tab is for.
+  // DEC-094: on Selling a failed read shows a retry (these must be answered within 48 hours); on Buying it says nothing.
+  if (side === "seller" && q.isError) {
+    return <ErrorState variant="inline" title={tr("dsl.tr.loadFailed")} body={declutterErrorMessage(q.error)} onRetry={() => void q.refetch()} />;
+  }
   if (!rows.length) return null;
   const title = side === "seller" ? tr("dsl.tr.offers") : tr("dsl.tr.yourOffers");
   return (

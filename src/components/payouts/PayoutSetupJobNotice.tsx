@@ -1,5 +1,6 @@
 import { BadgeDollarSign, Loader2 } from "lucide-react";
-import { JobStepPrimaryButton } from "@/components/job-card/JobActionRow";
+import { Button } from "@/components/ui/button";
+import { JOB_ACTION_CHIP_CLASS, JOB_ROW_LABEL_CLASS, jobActionChipStyle } from "@/components/job-card/JobActionRow";
 import { usePayoutAfterHireOn } from "@/lib/payoutAfterHireSwitch";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
@@ -35,13 +36,20 @@ export function PayoutSetupJobNotice({ amountLabel }: { amountLabel: string | nu
         <NextStep value={jobPayoutNextStep(amountLabel)} />
         {!setupPaused && (
           <div className="mt-3">
-            <JobStepPrimaryButton
-              icon={loading ? Loader2 : BadgeDollarSign}
-              iconClassName={loading ? "animate-spin" : undefined}
-              label={SET_UP_PAYOUTS_LABEL}
+            {/* FTU-0534: an outlined chip, not a second glossy primary under the step row's own (one primary per card). */}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className={JOB_ACTION_CHIP_CLASS}
+              style={jobActionChipStyle("neutral")}
+              data-payout-setup-job-button=""
               onClick={() => void start()}
               disabled={loading}
-            />
+            >
+              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <BadgeDollarSign className="w-4 h-4" />}
+              <span className={JOB_ROW_LABEL_CLASS}>{SET_UP_PAYOUTS_LABEL}</span>
+            </Button>
           </div>
         )}
       </div>

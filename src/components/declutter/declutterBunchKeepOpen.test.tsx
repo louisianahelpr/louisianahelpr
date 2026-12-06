@@ -4,7 +4,7 @@
  *
  * @mutate src/lib/declutter/bunch.ts |   if (activeRun) return false; |   void activeRun;
  * @mutate src/lib/declutter/bunch.ts |   activeRun.watcher = watcher; |   void watcher;
- * @mutate src/components/declutter/DeclutterBunchView.tsx |     if (running) setListing(running); |     void running;
+ * @mutate src/components/declutter/useBunchRun.ts |     if (running) setListing(running); |     void running;
  * @mutate src/components/declutter/DeclutterBunchView.tsx |   useScreenAwake(!!sorting \|\| !!listing \|\| listingDrafts); |   useScreenAwake(false);
  * @mutate src/components/declutter/DeclutterBunchView.tsx |       const gone = new Set(result.out.filter((o) => "status" in o \|\| !o.stays).map((o) => o.key)); |       const gone = new Set(result.out.map((o) => o.key));
  * @mutate src/lib/declutter/bunch.ts |       out.set(it.key, { key: it.key, title: it.title, error, draftId: id, stays: true }); |       out.set(it.key, { key: it.key, title: it.title, error, draftId: id });
@@ -22,6 +22,8 @@ const h = vi.hoisted(() => ({
   listResult: null as null | (() => Promise<BunchOutcome[]>),
 }));
 
+// FTU-1232: Sell a bunch records its sort and list steps; nothing is sent from a unit test.
+vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: () => {} }));
 vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));
 vi.mock("idb-keyval", () => ({ get: async () => undefined, set: async () => {}, del: async () => {}, delMany: async () => {}, keys: async () => [], createStore: () => ({}) }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => true, useFeatureStatus: () => ({ on: true, settled: true }) }));

@@ -43,7 +43,8 @@ interface AiJobBuilderProps {
   /** Free-text location to feed into the AI prompt (e.g. "New Orleans, LA"). */
   locationContext?: string;
   /** Called when generation succeeds — parent applies fields to form state. */
-  onGenerated: (job: AiGeneratedJob) => void;
+  /** FTU-0315: the photo the poster gave the builder comes too, so it lands in the job's photos (only when there is one). */
+  onGenerated: (job: AiGeneratedJob, photo?: File) => void;
   /** Controlled open state. Pass both to make this card part of a
    *  one-open-at-a-time group; omit both and it manages its own. */
   open?: boolean;
@@ -108,7 +109,8 @@ export function AiJobBuilder({ locationContext = "", onGenerated, open: controll
         throw new Error(hasBody ? await functionErrorMessage(error, "") : (error as Error).message);
       }
       if (data?.error) throw new Error(data.error);
-      onGenerated(data as AiGeneratedJob);
+      if (photo) onGenerated(data as AiGeneratedJob, photo);
+      else onGenerated(data as AiGeneratedJob);
       setOpen(false);
     } catch (err) {
       if (err instanceof UnsupportedPhotoError) {
@@ -138,7 +140,7 @@ export function AiJobBuilder({ locationContext = "", onGenerated, open: controll
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             placeholder="e.g. I need help moving furniture from my apartment to a new house across town. Or just add a photo, or say it."
-            rows={3}
+            rows={5}
             className="text-ds-13 mt-2"
           />
           <div className="flex flex-wrap items-center gap-2">

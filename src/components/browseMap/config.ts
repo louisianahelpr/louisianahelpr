@@ -77,6 +77,8 @@ export interface MapJob {
   helper_fee_percent?: number | null;
   /** Q2408: the window's last day ("any day Nov 4-10"); null for a one-day job (20261104080753). */
   date_window_end?: string | null;
+  /** JOB-007: the job's description (masked for a guest), so a map search matches it as the list does. */
+  description?: string | null;
 }
 
 // The DEFAULT CAMERA: Louisiana's real geographic extent (state bounding
@@ -130,6 +132,9 @@ export const categoryLabels = JOB_CATEGORY_LABELS;
  */
 export const MAP_DOCK_CLEARANCE =
   "calc(var(--safe-area-bottom, 0px) + var(--bottom-nav-h, 96px) + 1rem)";
+
+/** V-101 (fix queue 12-03 Q4-35): MapKit padding on the top, left and right so the fit never parks a pin or its city name on the edge. */
+export const MAP_EDGE_PAD_PX = 48;
 
 /** Reads the app's resolved theme off `<html data-theme>` (set by
  *  `useDarkMode`) so the map's own tiles match the surrounding UI.

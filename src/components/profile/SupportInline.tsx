@@ -269,8 +269,12 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
   };
 
   if (sent) {
+    // FTU-1415: the sent card keeps the tab's header (its back chevron and title), says where the reply comes, and
+    // offers the way back to You.
     return (
-      <div className="rounded-2xl liquid-glass flex flex-col items-center text-center gap-4 px-6 py-12 animate-in fade-in zoom-in-95 duration-300">
+      <ProfileTabBody>
+      <ProfileTabHeader onBack={onBack} title={supportTabTitle(searchParams.toString())} />
+      <div data-support-sent="" className="rounded-2xl liquid-glass flex flex-col items-center text-center gap-4 px-6 py-12 animate-in fade-in zoom-in-95 duration-300">
         <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center">
           <CheckCircle2 className="w-7 h-7 text-primary" />
         </div>
@@ -279,13 +283,20 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
             {wordInLang("fd.sup.sentTitle", "Message sent")}
           </h1>
           <p className="font-sans max-w-sm" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            {wordInLang("acct.help.willReply", "Our team will read it and reply.")} {wordInLang("acct.help.replyPromise", SUPPORT_REPLY_PROMISE)}
+            {/* FTU-0929: a member's answer lands in Messages first, then by email (admin-support-reply). */}
+            {wordInLang("acct.help.willReplyInApp", "Our team will read it and answer in Messages (Louisiana Helpr Team) and by email.")} {wordInLang("acct.help.replyPromise", SUPPORT_REPLY_PROMISE)}
           </p>
         </div>
-        <Button variant="outline" onClick={reset}>
-          {wordInLang("fd.sup.sendAnother", "Send another")}
-        </Button>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <Button variant="outline" onClick={reset}>
+            {wordInLang("fd.sup.sendAnother", "Send another")}
+          </Button>
+          <Button variant="primary" onClick={onBack}>
+            {wordInLang("acct.help.backToYou", "Back to You")}
+          </Button>
+        </div>
       </div>
+      </ProfileTabBody>
     );
   }
 
@@ -413,6 +424,19 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
             className="h-10"
           />
         </div>
+
+        {/* FTU-1416: someone reporting a member who made them feel unsafe is told to call 911 first, and how to block. */}
+        {selected.key === "report_someone" && (
+          <div role="note" data-support-safety="" className="rounded-ds-md border border-border bg-card px-3 py-2.5 font-sans text-ds-14 leading-snug text-foreground">
+            <p className="font-semibold">{wordInLang("acct.help.danger", "If you're in danger, call 911 first.")}</p>
+            <p className="mt-1 text-muted-foreground">
+              {wordInLang("acct.help.blockHint", "You can also block this person from the menu on their profile.")}{" "}
+              <Link to="/profile?tab=blocked" className="font-semibold underline underline-offset-2" style={{ color: "hsl(var(--bark))" }}>
+                {wordInLang("acct.help.blockedLink", "See who you've blocked")}
+              </Link>
+            </p>
+          </div>
+        )}
 
         <div className="space-y-1.5">
           <Label htmlFor="support-message" className={SUPPORT_LABEL_CLASS}>

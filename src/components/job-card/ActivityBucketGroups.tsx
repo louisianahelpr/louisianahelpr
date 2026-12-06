@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { ChevronRight } from "lucide-react";
 import type { ActivityBucket } from "@/lib/activityBuckets";
+import { PagedActivityList } from "@/components/job-card/PagedActivityList";
 
 // The words live in the leaf module so the browser specs read the same list (e2e/prod-audit/activity-tabs-visible).
 import { POSTED_GROUP_LABEL, WORKING_GROUP_LABEL } from "@/lib/activityBuckets";
@@ -13,7 +14,7 @@ import "@/lib/i18n/enJobPoster";
 
 /** Posted's bucket words in the viewer's language (POSTED_GROUP_LABEL's English; esJobPoster.ts's Spanish). */
 /** Audit 11-30 High #4: Working's group headings in the reader's language (English as written). */
-const WORKING_GROUP_KEY: Record<ActivityBucket, string> = { needs_you: "jh.w.needs_you", waiting: "jh.w.g.waiting", scheduled: "jh.w.g.scheduled", done: "jh.w.completed", cancelled: "jh.w.g.cancelled" };
+const WORKING_GROUP_KEY: Record<ActivityBucket, string> = { needs_you: "jh.w.needs_you", waiting: "jh.w.g.waiting", scheduled: "jh.w.g.scheduled", done: "jh.w.completed", cancelled: "jh.w.g.closed" };
 export function workingGroupWords(): Record<ActivityBucket, string> {
   return Object.fromEntries((Object.keys(WORKING_GROUP_LABEL) as ActivityBucket[]).map((k) => [k, wordInLang(WORKING_GROUP_KEY[k], WORKING_GROUP_LABEL[k])])) as Record<ActivityBucket, string>;
 }
@@ -92,11 +93,8 @@ export function ActivityBucketGroups<T>({
                 </InlineTextButton>
               )}
             </div>
-            <div className="space-y-list">
-              {shown.map((it) => (
-                <div key={getKey(it)}>{renderItem(it)}</div>
-              ))}
-            </div>
+            {/* JOB-214: an opened group pages 50 at a time (Q372), never the whole bucket at once. */}
+            <PagedActivityList items={shown} getKey={getKey} renderItem={renderItem} revealKey={revealKey} />
           </section>
         );
       })}
@@ -116,11 +114,7 @@ export function ActivityBucketGroups<T>({
               <ChevronRight className={`w-4 h-4 text-muted-foreground transition-transform ${open ? "rotate-90" : ""}`} aria-hidden />
             </ListRow>
             {open && (
-              <div className="space-y-list">
-                {list.map((it) => (
-                  <div key={getKey(it)}>{renderItem(it)}</div>
-                ))}
-              </div>
+              <PagedActivityList items={list} getKey={getKey} renderItem={renderItem} revealKey={revealKey} />
             )}
           </section>
         );

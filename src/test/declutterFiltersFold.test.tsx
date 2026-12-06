@@ -7,7 +7,7 @@
  *
  * @mutate src/components/dashboard/FilterSheet.tsx |   const shown = sections.filter((s) => !s.more); |   const shown = sections;
  * @mutate src/components/dashboard/FilterSheet.tsx |   const [moreOpen, setMoreOpen] = useState(() => folded.some((s) => s.active)); |   const [moreOpen, setMoreOpen] = useState(() => false);
- * @mutate src/components/declutter/DeclutterFilterPanel.tsx |       active: filters.freeOnly \|\| filters.tradesOnly \|\| filters.minDollars !== null \|\| filters.maxDollars !== null, |       active: false,
+ * @mutate src/components/declutter/DeclutterFilterPanel.tsx |       active: filters.tradesOnly \|\| filters.minDollars !== null \|\| filters.maxDollars !== null, |       active: false,
  * @mutate src/components/declutter/DeclutterBrowseBar.tsx |   const all: FilterSheetSection[] = view && sections.length > 0 |   const all: FilterSheetSection[] = false
  */
 import { afterEach, describe, expect, it, vi } from "vitest";

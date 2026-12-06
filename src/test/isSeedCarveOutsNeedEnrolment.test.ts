@@ -221,6 +221,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   declutter_trade_rows_seed: "tags",
   declutter_visible_reviews: "hides",
   declutter_wanted_browse: "hides",
+  declutter_wanted_for_answer: "hides", // 20261206172031 (Q1-26 DEC-414): a test post or a test listing hidden from the other side reads as no post
   declutter_wanted_pairs: "hides",
   declutter_wanted_reply: "hides",
   declutter_wanted_seed_from_poster: "tags",

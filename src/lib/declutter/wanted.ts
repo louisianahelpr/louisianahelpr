@@ -251,12 +251,17 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 export { quickListHref } from "@/lib/declutter/wantedLinks";
 
+const WHO_RE = /^[\p{L}\p{M}'’-]{1,30}(?: [\p{L}\p{N}]\.)?$/u;
+
 /** The post a new listing answers, from the sell page's address; null when absent or malformed. */
 export function readWantedAnswer(params: URLSearchParams): WantedAnswer | null {
   const wantedId = params.get("answer") ?? "";
   const maxCents = Number(params.get("max"));
   if (!UUID_RE.test(wantedId) || !Number.isInteger(maxCents) || maxCents < 100) return null;
-  const who = (params.get("who") ?? "").trim().slice(0, 40);
+  // Q1-26 review: ?who= only ever carries the poster's First L. (member_display_name: one first word, then the last
+  // name's first letter and a dot, or the first word alone). Anything else is a hand-made link: the card goes nameless.
+  const rawWho = (params.get("who") ?? "").trim();
+  const who = WHO_RE.test(rawWho) ? rawWho : "";
   return { wantedId, maxCents, what: (params.get("what") ?? "").slice(0, 60), ...(who ? { who } : {}) };
 }
 

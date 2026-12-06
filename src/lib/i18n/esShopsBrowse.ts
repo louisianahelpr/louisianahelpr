@@ -339,5 +339,5 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.how.line3": "Luego recójalo, o pídalo a domicilio si la tienda hace entregas.",
   "shb.how.business": "¿Tiene un negocio? Abra una tienda gratis",
   "shb.how.hide": "Entendido",
-  "shb.how.hideAria": "Ocultar cómo funcionan las tiendas",
+  "shb.how.hideAria": "Entendido, ocultar cómo funcionan las tiendas",
 };

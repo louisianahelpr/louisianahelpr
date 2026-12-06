@@ -8,7 +8,7 @@
  * 2. No shipped source file shows "Not Now": inventory from source, every
  *    tracked .ts/.tsx under src/ outside tests, comments blanked.
  *
- * @mutate src/hooks/usePermissionRationale.ts | never see your exact location.",\n    cta: "Share location", | never see your exact location.",\n    cta: "Share Location",
+ * @mutate src/hooks/usePermissionRationale.ts | each item is and to list the nearest items first. It's only checked while you're using the app. Other people never see your exact location.",\n    cta: "Share location", | each item is and to list the nearest items first. It's only checked while you're using the app. Other people never see your exact location.",\n    cta: "Share Location",
  * @mutate src/hooks/usePermissionRationale.ts | cta: "Turn on notifications", | cta: "Turn On Notifications",
  * @mutate src/hooks/usePermissionRationale.ts |   const notNow = lang === "es" ? t("perm.notNow") : "Not now"; |   const notNow = lang === "es" ? t("perm.notNow") : "Not Now";
  * @mutate src/components/AwardGateDialog.tsx | pendingMissing ? "Later" : "Not now" | pendingMissing ? "Later" : "Not Now"

@@ -17,7 +17,7 @@
  *     refetch never reopens the dialog without a tap.
  *
  * @mutate src/components/declutter/useDeclutterOrigin.ts |   const asked = attempts > 0; |   const asked = true;
- * @mutate src/components/declutter/useDeclutterOrigin.ts |   const device = useUserLocation(asked, "declutter_location", attempts); |   const device = useUserLocation(asked, "location", attempts);
+ * @mutate src/components/declutter/useDeclutterOrigin.ts |   const device = useUserLocation(asked, rationale, attempts); |   const device = useUserLocation(asked, "location", attempts);
  * @mutate src/components/declutter/useDeclutterOrigin.ts |   const canAskAgain = asked && !asking && (device.status === "error" \|\| (device.status === "ready" && !gotDeviceFix)); |   const canAskAgain = false;
  * @mutate src/components/declutter/useDeclutterOrigin.ts | approximate: fix.approximate }); | approximate: false });
  * @mutate src/components/declutter/useDeclutterOrigin.ts |         if (alive) setKnown(fb ? { status: "ready", ...fb } : { status: "none", zipOnFile }); |         if (alive) setKnown(fb ? { status: "ready", ...fb } : { status: "none", zipOnFile: false });

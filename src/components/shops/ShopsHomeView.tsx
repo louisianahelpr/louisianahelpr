@@ -165,10 +165,12 @@ function ShopsBrowse() {
   const [group, setGroup] = useState<string | null>(start.group);
   // No location prompt on landing: miles come from what the app already knows. SHO-012: "Use my location" is on the
   // miles line above the cards (DeclutterMilesFrom), which never says "add your ZIP" when one is on file.
-  const ask = useDeclutterOrigin();
+  // Its explainer speaks for Shops (shops_location), not Declutter.
+  const ask = useDeclutterOrigin(null, "shops_location");
   const { origin } = ask;
   const myShop = useQuery({ queryKey: ["shops", "mine"], queryFn: fetchMyShopId });
-  const hasShop = !!myShop.data;
+  // SHO-003: "Open a free shop" only once the read said there is none, never while it loads or after it failed.
+  const noShop = myShop.isSuccess && !myShop.data;
   const userId = useAuthReady().user?.id;
   const from = origin.status === "ready" ? { lat: origin.lat, lng: origin.lng } : null;
   const categories = useShopCategories();
@@ -211,7 +213,10 @@ function ShopsBrowse() {
     enabled: shops.isSuccess && ids.length > 0,
     placeholderData: keepPreviousData,
   });
-  const loading = origin.status === "pending" || shops.isLoading || categories.isLoading || (ids.length > 0 && extras.isLoading);
+  // SHO-017: the last answer's empty list, held while the next one loads, is not "none": bones (or the offline card),
+  // never an empty state worded for the new filter.
+  const emptyHeld = shops.isPlaceholderData && list.length === 0;
+  const loading = (emptyHeld && shops.fetchStatus !== "paused") || origin.status === "pending" || shops.isLoading || categories.isLoading || (ids.length > 0 && extras.isLoading);
   const [sheetOpen, setSheetOpen] = useState(false);
   // Offline with nothing loaded is never "No shops here yet" (Q571).
   const phase = useFeedPhase(shops);
@@ -220,6 +225,7 @@ function ShopsBrowse() {
   const groupLabel = group ? (categoryGroups(categories.data).find((g) => g.slug === group)?.label ?? null) : null;
   const showAll = () => {
     setQuery("");
+    setSearched("");
     setGroup(null);
   };
 
@@ -245,7 +251,7 @@ function ShopsBrowse() {
         onChange={setGroup}
       />
       <DeclutterMilesFrom ask={ask} useLocText={t("shb.mf.useLoc")} />
-      {!loading && !shops.isError && shown.length > 0 && <HowShopsWorks userId={userId} hasShop={hasShop} />}
+      {!loading && !shops.isError && shown.length > 0 && <HowShopsWorks userId={userId} hasShop={!noShop} />}
       {shops.isError ? (
         <ErrorState variant="inline" title={t("shb.loadFailed")} body={shopsErrorMessage(shops.error)} onRetry={() => void shops.refetch()} />
       ) : loading ? (
@@ -261,13 +267,13 @@ function ShopsBrowse() {
             </li>
           ))}
         </ul>
-      ) : phase === "offline-empty" ? (
+      ) : phase === "offline-empty" || emptyHeld ? (
         <OfflineEmptyState body={t("shb.offline")} onRetry={() => void shops.refetch()} />
       ) : shown.length === 0 ? (
         // The shared empty state every Browse wears (owner, 2026-10-19: Homes' style, same place). SHO-003/SHO-017: what
         // Shops is with "Open a free shop" when there is none anywhere; a filter or search names itself and offers the
         // way back.
-        <ShopsBrowseEmpty searched={searched ? typed : ""} groupLabel={group ? (groupLabel ?? group) : null} hasShop={hasShop} onShowAll={showAll} />
+        <ShopsBrowseEmpty searched={searched ? typed || searched : ""} groupLabel={group ? (groupLabel ?? group) : null} hasShop={!noShop} onShowAll={showAll} />
       ) : (
         <ul className={SHOP_GRID}>
           {shown.map((s) => (

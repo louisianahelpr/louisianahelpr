@@ -40,7 +40,7 @@ export function ShopsBrowseEmpty({ searched, groupLabel, hasShop, onShowAll }: {
   searched: string;
   /** The picked category group's name, or null for every shop. */
   groupLabel: string | null;
-  /** The member already has a shop: no "Open a free shop" (their floating "+ Add an item" stays). */
+  /** The member has a shop, or we don't know yet: no "Open a free shop" (their floating "+ Add an item" stays). */
   hasShop: boolean;
   onShowAll: () => void;
 }) {

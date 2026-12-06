@@ -268,6 +268,13 @@ export const enShopsBrowse = {
   "shb.social.err.hub": "Link pages like Linktree can't be used. Paste your own profile link.",
   "shb.social.err.contact": "Links can't have phone numbers or emails in them.",
   "shb.social.err.tooLong": "Keep links under 200 characters.",
+  // Fix queue 12-03 Q5-106 (SHO-430, SHO-436, SHO-428).
+  "shb.rev.yours": "Your review",
+  "shb.rev.gave": "You gave",
+  "shb.rev.sentPublicBuyer": "It's on the shop's page.",
+  "shb.rev.sentPublicShop": "It counts in the buyer's rating.",
+  "shb.rev.sentWaiting": "It shows once they review too, or on {day}.",
+  "shb.err.reviewWindowClosed": "Reviews for this order are closed. They close 30 days after the handover, and while a problem with the order is open.",
 } as const;
 
 addEnglish(enShopsBrowse);

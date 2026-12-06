@@ -29,6 +29,7 @@ import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { MapPin } from "lucide-react";
 import { DeclutterEmptyCard } from "./DeclutterEmptyCard";
 import { useLanguage } from "@/lib/i18n/language";
+import { useWantedAnswerLink } from "./useWantedAnswerLink";
 import "@/lib/i18n/enDeclSell";
 
 const ReportDialog = lazy(() => import("@/components/ReportDialog"));
@@ -237,6 +238,8 @@ export function WantedNearSection({ at, userId }: { at: { lat: number; lng: numb
     next.delete("item");
     setParams(next, { replace: true });
   }, [answerId, answerItem, fromAlert.isLoading, fromAlert.data, fromAlert.isError, fromAlert.error, params, setParams]);
+  // Fix queue 1203 FTU-1325: ?answer with no ?item (a profile's I have this) opens the sheet with nothing picked.
+  useWantedAnswerLink(near, setReplying, { gone: tr("dsl.wh.answerGone"), alreadyAnswered: tr("dsl.wh.alreadyAnswered") });
   // The Wanted tab is a hub (owner 2026-10-30): this section always stands, with its own empty state and error.
   return (
     <section className="space-y-2" aria-labelledby="wanted-near-title" data-wanted-near="">

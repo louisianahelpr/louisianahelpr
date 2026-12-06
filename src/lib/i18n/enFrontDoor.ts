@@ -341,6 +341,8 @@ export const enFrontDoor = {
   "fd.sup.sentBodyGuest": "We’ll reply to {email}. Wrong address? Tap Send another.",
   "fd.sup.quickAnswers": "Quick answers to common questions",
   "fd.sup.orEmail": "Or email us at",
+  "fd.legal.onThisPage": "On this page",
+  "fd.legal.backToTop": "Back to top",
 } as const;
 
 addEnglish(enFrontDoor);

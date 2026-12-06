@@ -54,6 +54,7 @@ import { OrderGetHelpNow } from "@/components/jobs/GetHelpNow";
 import { payoutLine } from "./declutterPayoutWords";
 import { payoutAccountReady } from "@/lib/payoutAccountReady";
 import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
+import { usePayoutChecking } from "@/hooks/usePayoutChecking";
 import { ManagerSaleShareGate } from "./ManagerSaleShareGate";
 import { useOpenProblemsRead } from "./useOpenProblems";
 import { DeclutterReviewForm } from "./DeclutterReviewForm";
@@ -121,6 +122,9 @@ export function PaidOrdersSection({ cart, heading, label, views, show }: {
   // Owner 2026-11-20: no setup fee comes out of a Declutter payout, so the card's "You get" is the row's own amount.
   const payoutReady = payoutAccountReady(profile);
   const setupPaused = usePayoutSetupPaused();
+  // DEC-287: Stripe still checking the seller's bank: the payout line says so instead of "set up payouts".
+  // Only a seller order has a payout to check: a buyer on Buying never fires the Stripe status call.
+  const payoutChecking = usePayoutChecking(!payoutReady && orders.some((o) => o.side === "seller"));
   // Audit 1b D2-2: an open problem shows on both cards and hides booking and a second report.
   const { problems, settled: problemsSettled, answered: problemsAnswered } = useOpenProblemsRead(ids);
   // BUY-30: the order a notice opened shows whatever the chip.
@@ -167,6 +171,7 @@ export function PaidOrdersSection({ cart, heading, label, views, show }: {
           holdUnknown={!problemsSettled}
           payoutReady={payoutReady}
           setupPaused={setupPaused}
+          payoutChecking={payoutChecking}
           problem={problems.get(o.orderId) ?? null}
           linked={o.orderId === linked}
         />
@@ -176,7 +181,7 @@ export function PaidOrdersSection({ cart, heading, label, views, show }: {
   );
 }
 
-function OrderCard({ order, userId, booking, payout, holdUnknown = false, payoutReady = true, setupPaused = true, view, problem, linked }: { order: PaidOrder; userId: string; booking: MyBooking | null; payout: MyPayout | null; holdUnknown?: boolean; payoutReady?: boolean; setupPaused?: boolean; view?: BuyerOrderView; problem: OpenProblem | null; linked: boolean }) {
+function OrderCard({ order, userId, booking, payout, holdUnknown = false, payoutReady = true, setupPaused = true, payoutChecking = false, view, problem, linked }: { order: PaidOrder; userId: string; booking: MyBooking | null; payout: MyPayout | null; holdUnknown?: boolean; payoutReady?: boolean; setupPaused?: boolean; payoutChecking?: boolean; view?: BuyerOrderView; problem: OpenProblem | null; linked: boolean }) {
   useLanguage();
   const title = order.lines.map((l) => l.item_title).join(", ");
   const items = order.lines.reduce((sum, l) => sum + l.price_cents, 0);
@@ -213,6 +218,10 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
   const lastProblem = useQuery({ queryKey: ["declutter", "problem", order.orderId], queryFn: () => fetchOrderProblem(order.orderId),
     enabled: done && order.side === "seller" && !!payout && items > 0 && !problem });
   const saleDecided = lastProblem.data?.status === "decided" || handoverRow.data?.confirmed_by === "admin";
+  // FTU-0820 review: has the side that did not report already added its side? The same read and key as
+  // DeclutterProblemSides (one fetch), so the note stops asking for it once it is in.
+  const openProblemRow = useQuery({ queryKey: ["declutter", "problem", order.orderId], queryFn: () => fetchOrderProblem(order.orderId), enabled: !!problem });
+  const otherSideAdded = !!problem && openProblemRow.data?.id === problem.id && !!(openProblemRow.data.other_side_at || openProblemRow.data.other_side_note);
   // Buying's tracker: the card shows its steps and ONE next action; the rest opens under Details, at that action.
   const [open, setOpen] = useState(false);
   // Audit 1c D3-7: a Helpr delivery's "I got it" opened Details only; it now opens the "Do you have it?" sheet too.
@@ -241,7 +250,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
           const what = view.action === "I got it" ? "gotIt" : view.action === "It wasn't delivered" ? "notDelivered" : null;
           setAskFor(what ? (a) => ({ what, n: (a?.n ?? 0) + 1 }) : null);
         }} />}
-      {problem && view && <ProblemOpenNote problem={problem} side={order.side} answered={!!handoverRow.data?.no_show_reported_at} delivery={order.handover === "seller_delivery"} />}
+      {problem && view && <ProblemOpenNote problem={problem} side={order.side} answered={!!handoverRow.data?.no_show_reported_at} delivery={order.handover === "seller_delivery"} otherSideAdded={otherSideAdded} />}
       {/* DEC-251: when we decided a refund request, the open refund panel already says so; the decision is said once. */}
       {done && !problem && !(body && refundRequests && items > 0 && refund.data?.request?.admin_decided) && <Suspense fallback={null}><DeclutterProblemDecided orderId={order.orderId} side={order.side} /></Suspense>}
       {/* Outside the folded body: the buyer's notice says "Print it from your order". */}
@@ -249,7 +258,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
       {done && order.side === "buyer" && order.handover === "delivery" && order.deliveryTaskId && <Suspense fallback={null}><OrderDeliveryPanel taskId={order.deliveryTaskId} side="buyer" orderId={order.orderId} tipOnly /></Suspense>}
       {body && <div ref={bodyRef} className="space-y-3" data-order-body="">
       {/* DC-16: ONE sale card: every handover kind shows the tracker, where it stands and the money note (Helpr delivery's is in OrderDeliveryPanel). */}
-      {!view && !cancelled && order.handover === "seller_delivery" && <SellerDeliveryStatus orderId={order.orderId} side={order.side} itemsCents={items} problemOpen={!!problem} refunded={fullRefund} />}
+      {!view && !cancelled && order.handover === "seller_delivery" && <SellerDeliveryStatus orderId={order.orderId} side={order.side} itemsCents={items} itemCount={order.lines.length} problemOpen={!!problem} refunded={fullRefund} />}
       {!view && !cancelled && (order.handover === "porch" || order.handover === "pickup_home" || order.handover === "meetup") && (
         <PickupStatus
           orderId={order.orderId}
@@ -262,20 +271,22 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
           refunded={fullRefund}
           part={sellerNextFirst ? "status" : "all"}
           payoutShown={order.side === "seller" && !!payout && items > 0}
+          itemCount={order.lines.length}
         />
       )}
       {/* NIGHT-BUYINGopenpr-8: the same order as the buyer's card: the tracker, then the problem note, then each side. */}
-      {problem && !view && <ProblemOpenNote problem={problem} side={order.side} answered={!!handoverRow.data?.no_show_reported_at} delivery={order.handover === "seller_delivery"} />}
+      {problem && !view && <ProblemOpenNote problem={problem} side={order.side} answered={!!handoverRow.data?.no_show_reported_at} delivery={order.handover === "seller_delivery"} otherSideAdded={otherSideAdded} />}
       <Suspense fallback={null}><DeclutterProblemSides orderId={order.orderId} side={order.side} /></Suspense>
+      {/* DEC-289 review: the sale split shows from paid, the same share the pre-handover "You get" already takes off. */}
+      {!cancelled && order.side === "seller" && items > 0 && <ManagerSaleShareGate orderId={order.orderId} itemsCents={items} itemCount={order.lines.length} />}
       {done ? (
         <>
           {/* BUY-31: said once (the buyer's head line; SellerDeliveryStatus to the seller). NIGHT-SELL-soldstates-7: a finished delivery shows the tracker at its end too. */}
           {order.handover === "delivery" && !view && <DeliveryDoneStatus free={items === 0} refunded={fullRefund} />}
-          {order.side === "seller" && items > 0 && <ManagerSaleShareGate orderId={order.orderId} itemsCents={items} itemCount={order.lines.length} />}
           {/* An unsent payout's day waits on every hold read: the open problems and the refund request
               (declutter_payouts_due holds on an open problem or a running request; a declined one moves the day). */}
           {order.side === "seller" && payout && items > 0 && !((holdUnknown || (refundRequests && !refund.isSuccess) || lastProblem.isLoading) && (payout.status === "pending" || payout.status === "failed")) && <p className="text-sm"><PayoutLineText line={payoutLine(payout, !!problem, {
-            handedOverAt: handoverRow.data?.confirmed_at ?? null, refundOpen: refundIsOpen(refundStatus), payoutReady, setupPaused,
+            handedOverAt: handoverRow.data?.confirmed_at ?? null, refundOpen: refundIsOpen(refundStatus), payoutReady, setupPaused, payoutChecking,
             declinedAt: refundStatus === "declined" ? refund.data?.request?.declined_at ?? null : null,
             refundAgreed: refundStatus === "agreed" ? refund.data?.request?.refund_status ?? "unknown" : null, saleDecided, })} />
             {/* DEC-274: after the last try "Check your payouts" fixes nothing (the words already say Support). */}

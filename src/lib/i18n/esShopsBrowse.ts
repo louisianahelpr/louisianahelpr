@@ -258,4 +258,11 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.social.err.hub": "No se pueden usar páginas de enlaces como Linktree. Pega el enlace de tu propio perfil.",
   "shb.social.err.contact": "Los enlaces no pueden tener teléfonos ni correos.",
   "shb.social.err.tooLong": "Los enlaces deben tener menos de 200 caracteres.",
+  // Fix queue 12-03 Q5-106 (SHO-430, SHO-436, SHO-428).
+  "shb.rev.yours": "Su reseña",
+  "shb.rev.gave": "Usted dio",
+  "shb.rev.sentPublicBuyer": "Ya está en la página de la tienda.",
+  "shb.rev.sentPublicShop": "Ya cuenta en la calificación del comprador.",
+  "shb.rev.sentWaiting": "Se muestra cuando la otra persona también deje la suya, o el {day}.",
+  "shb.err.reviewWindowClosed": "Las reseñas de este pedido están cerradas. Se cierran 30 días después de la entrega y mientras haya un problema abierto con el pedido.",
 };

@@ -104,6 +104,23 @@ export const getPublicReturnUrl = (): string => {
 };
 
 /**
+ * FTU-1447: where a Stripe payout setup started away from Money sends the member back: You > Money
+ * (/profile?tab=earnings). That page reads ?connect=success / ?connect=refresh (ConnectReturnBanner), says what
+ * happened, names the button to tap, and strips the param. The job card, the "You're hired" prompt and the Declutter
+ * delivery screens have no such line, so a Helpr who came back there (or whose link ran out) heard nothing.
+ * Web keeps its own origin (a preview deploy returns to itself); native uses the site and the NB-001 `native=1` tag.
+ */
+const MONEY_PATH = "/profile?tab=earnings";
+export const getMoneyReturnUrl = (): string => {
+  if (typeof window === "undefined") return `${getPublicSiteUrl()}${MONEY_PATH}`;
+  // eslint-disable-next-line no-restricted-syntax -- only on http(s): a web origin Stripe accepts (never capacitor://), as getPublicReturnUrl does with href
+  if (window.location.protocol.startsWith("http")) return `${window.location.origin}${MONEY_PATH}`;
+  const url = new URL(`${getPublicSiteUrl()}${MONEY_PATH}`);
+  url.searchParams.set("native", "1"); // NB-001: the Money URL carries the native tag too
+  return url.toString();
+};
+
+/**
  * Sanitize a post-login `?redirect=` target. Returns the path only when it
  * is a safe SAME-ORIGIN relative path — guarding against open-redirect
  * attacks where a crafted `?redirect=https://evil.com` or `//evil.com`

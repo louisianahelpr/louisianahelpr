@@ -453,4 +453,11 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.loc.needPlaceGuest": "Use su ubicación para ver artículos a menos de {miles} mi.",
   "decl.mv.sellerTools": "Herramientas para vender",
   "decl.mv.sellerToolsSub": "Oferta de la tienda, modo ausente, intercambios y un amigo que vende por usted",
+  "decl.cardReturn.saved": "Su tarjeta quedó guardada. Abra el artículo otra vez para comprarlo o hacer una oferta.",
+  "decl.cardReturn.cancelled": "No se guardó ninguna tarjeta.",
+  "decl.reviewReason": "Motivo: {note}",
+  "decl.pay.onHold": "Pago en espera",
+  "decl.pay.stopped": "El pago se detuvo. Escriba a Soporte",
+  "decl.pay.needsBank": "Agregue su banco para recibir este pago",
+  "decl.pay.after48": "Se paga en unas 48 horas si el comprador no dice nada",
 };

@@ -10,7 +10,7 @@
  * @mutate src/content/giftGuideEarnOrder.ts |     out.push(...designTogether([...hot, ...run.filter((p) => !ranked(ranks[p.href]))], (p) => p)); |     out.push(...run);
  * @mutate src/content/giftGuideEarnOrder.ts | .sort((a, b) => ranks[a.href] - ranks[b.href]) | .sort((a, b) => ranks[b.href] - ranks[a.href])
  * @mutate src/pages/info/GiftGuides.tsx |   const sortOrder: GuideOrder = guide && order.slug === guide.slug ? order.order : "top"; |   const sortOrder: GuideOrder = guide && order.slug === guide.slug ? order.order : "low";
- * @mutate src/pages/info/giftGuides/GiftOut.tsx |   const opened = () => track("gift_out_click", { href: url }); |   const opened = () => undefined;
+ * @mutate src/pages/info/giftGuides/GiftOut.tsx |     track("gift_out_click", { href: url }); |     void url;
  * @mutate scripts/gift-guide-earn-rank.mjs |   const sorted = [...best].sort((a, b) => b[1] - a[1] \|\| (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)); |   const sorted = [...best];
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -121,7 +121,7 @@ describe("Her's default order puts the clicked picks first in their own section"
     openPriceSections(container);
     const top = sections(container);
     const s25 = top.find((s) => s.title === "$25–$50")!;
-    const s0 = top.find((s) => s.title === "Under $25")!;
+    const s0 = top.find((s) => s.title === "$10–$25")! // V-488 (Q5-130): the band was named "Under $25";
     expect(s25.hrefs.length).toBeGreaterThan(2);
     expect(s25.hrefs[0]).toBe(planted.top25);
     expect(s0.hrefs[0]).toBe(planted.top0);

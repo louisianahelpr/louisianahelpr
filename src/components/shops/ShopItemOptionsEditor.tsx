@@ -160,6 +160,8 @@ function OptionsForm({ itemId, basePriceCents, initial, onSaved, onDirtyChange }
     onSuccess: (held, clear) => {
       // toast() renders; toast.info would be a no-op (src/lib/toastPolicy.ts), and the seller must hear the item is hidden.
       if (held) toast("Options saved. A word in them needs a quick check, so the item is hidden until Louisiana Helpr looks at it.");
+      // SHO-378: an ordinary save says so too, so the seller knows the press worked.
+      else toast("Options saved.");
       if (clear) { setLists([]); setRows({}); }
       onSaved();
     },

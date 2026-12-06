@@ -4,7 +4,7 @@
  * the old first run's picks (components/tour/startPicks.ts; none picked = every starting step), each step a row that goes straight where
  * it is done. Steps tick themselves from the member's REAL rows (an application, a posted job, a listed item, a saved
  * item, a profile photo, job alerts), never from a tap. One checklist pattern: FirstJobHome's ChecklistProgress, every
- * step shown. "Hide" puts it away for good on this device; it goes when every step is done.
+ * step shown. "Hide" puts it away on this device until the member shows it again from Customize; it goes when every step is done.
  *
  * Who sees it: a new member on Home's new-member block (`fresh`), and, from then on, for 30 days on that device while
  * steps are left (so ticking the first step does not make the guide vanish with the rest of the welcome).
@@ -15,11 +15,12 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
-import { safeStorage } from "@/lib/safeStorage";
+import { GET_STARTED_EVENT, GUIDE_DAYS, readState, writeState, type GuideState } from "./getStartedState";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { SELL_START_PATH } from "@/lib/declutter/sellChooser";
 import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAvatarShowsPhoto } from "@/lib/avatarVerdicts";
 import { ListRow } from "@/components/ui/ListRow";
 import { ICON_STROKE_PX } from "@/lib/iconWeight";
 import { useStartPicks, type StartPick } from "@/components/tour/startPicks";
@@ -28,26 +29,8 @@ import "@/lib/i18n/enHome";
 import "@/lib/i18n/enNewMember";
 import { useLanguage } from "@/lib/i18n/language";
 
-const GUIDE_DAYS = 30;
-export const getStartedKey = (userId: string) => `helpr_get_started_${userId}`;
-type GuideState = { startedAt: number; dismissed?: boolean };
-
-function readState(userId: string): GuideState | null {
-  try {
-    const raw = safeStorage.getItem(getStartedKey(userId));
-    const v: unknown = raw ? JSON.parse(raw) : null;
-    return v && typeof (v as GuideState).startedAt === "number" ? (v as GuideState) : null;
-  } catch {
-    return null; // blocked or malformed storage: treated as never started
-  }
-}
-function writeState(userId: string, s: GuideState) {
-  try {
-    safeStorage.setItem(getStartedKey(userId), JSON.stringify(s));
-  } catch {
-    /* best-effort: without it the guide shows only while Home's new-member block does */
-  }
-}
+// FTU-0095: the saved state lives in getStartedState.ts so Customize can bring a hidden guide back.
+export { getStartedKey } from "./getStartedState";
 
 type GuideStepKey = "apply" | "skills" | "post" | "list" | "save" | "photo" | "town" | "alerts";
 interface GuideFacts { applied: boolean; posted: boolean; listed: boolean; saved: boolean; photo: boolean; town: boolean; alertsOn: boolean; skills: boolean }
@@ -115,7 +98,7 @@ function useFirstJobReadFailed(userId: string | undefined): boolean {
   );
 }
 
-export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, hasSkills = false, alertsOff, noTown = false }: {
+export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoSrc, hasSkills = false, alertsOff, noTown = false }: {
   userId: string | undefined;
   /** FTU-0074: the profile lists what they can do (profiles.skills is not empty). */
   hasSkills?: boolean;
@@ -123,6 +106,8 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, hasSki
   fresh: boolean;
   declutterOpen: boolean;
   hasPhoto: boolean;
+  /** V-087: the profile's avatar_url; the photo step ticks only while an avatar shows it as a real photo. */
+  photoSrc?: string | null;
   /** Job alerts are off on both channels (useFirstJobState); null while that read is out. */
   alertsOff: boolean | null;
   /** FTU-1692: the profile is read and has no town and no ZIP. */
@@ -142,6 +127,13 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, hasSki
       setState(started);
     } else setState(s);
   }, [userId, fresh]);
+  // FTU-0095: Customize's "Show" row rewrites the state; a guide already mounted picks it up.
+  useEffect(() => {
+    if (!userId) return;
+    const sync = () => setState(readState(userId));
+    window.addEventListener(GET_STARTED_EVENT, sync);
+    return () => window.removeEventListener(GET_STARTED_EVENT, sync);
+  }, [userId]);
   const recent = !!state && Date.now() - state.startedAt < GUIDE_DAYS * 86_400_000;
   const shown = !!userId && !state?.dismissed && (fresh || recent);
   const facts = useGuideFacts(userId, shown);
@@ -150,17 +142,36 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, hasSki
   // cache, never observed: a disabled observer would put a forever-pending query there, and Home's top waits on that
   // key (homeTopSettled useQuerySettled) for its 4 s cap.
   const firstJobFailed = useFirstJobReadFailed(userId);
+  const photoShows = useAvatarShowsPhoto(photoSrc);
   const alertsKnown = alertsOff !== null || firstJobFailed;
   const keys = useMemo(() => guideSteps(picks, declutterOpen, alertsOff, noTown), [picks, declutterOpen, alertsOff, noTown]);
+  // FTU-0095 (fix queue 12-03): an accidental Hide can be taken back on the spot.
+  const [justHid, setJustHid] = useState(false);
 
-  if (!shown) return null;
+  if (!shown) {
+    if (!justHid || !state) return null;
+    const undo = () => {
+      const back = { startedAt: state.startedAt };
+      writeState(userId!, back);
+      setState(back);
+      setJustHid(false);
+    };
+    return (
+      <p role="status" data-get-started-hidden="" className="flex items-center gap-2 px-1 text-ds-13 text-muted-foreground">
+        {t("home.gs.hidden")}
+        <Button type="button" variant="link" size="sm" data-get-started-undo="" onClick={undo} className="px-1 -my-2 text-ds-13 font-semibold">
+          {t("home.gs.undo")}
+        </Button>
+      </p>
+    );
+  }
   if (facts.isPending || !alertsKnown) {
     // Hold the checklist's own height while its reads are out, so the strips below never move when it lands.
     return <div data-get-started-loading="" aria-hidden className="px-1" style={{ minHeight: 40 + 44 * keys.length }} />;
   }
   // A failed count read draws the checklist anyway, that step not done yet (FTU-0078): never a blank box with no words.
   const read = facts.data ?? { applied: false, posted: false, listed: false, saved: false };
-  const f: GuideFacts = { ...read, photo: hasPhoto, town: !noTown, alertsOn: alertsOff !== true, skills: hasSkills };
+  const f: GuideFacts = { ...read, photo: hasPhoto && (photoSrc === undefined || photoShows), town: !noTown, alertsOn: alertsOff !== true, skills: hasSkills };
   const go: Record<GuideStepKey, () => void> = {
     apply: () => navigate("/jobs"),
     skills: () => navigate(SKILLS_FOCUS_PATH),
@@ -177,6 +188,7 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, hasSki
     const next = { startedAt: state?.startedAt ?? Date.now(), dismissed: true };
     writeState(userId!, next);
     setState(next);
+    setJustHid(true);
   };
   return (
     <section data-testid="get-started" aria-label={t("home.gs.title")} className="liquid-glass p-card">

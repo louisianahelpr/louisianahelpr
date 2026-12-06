@@ -13,7 +13,7 @@ import { Layers } from "lucide-react";
 import { ListRow } from "@/components/ui/ListRow";
 import { fetchItemHandovers, fetchSellerCard, fetchSellerItems, fetchSellerLiveCount, type DeclutterItem } from "@/lib/declutter/api";
 import { noDeliveryWay } from "@/lib/declutter/pickupWords";
-import { formatName } from "@/lib/utils";
+import { endSentence, formatName } from "@/lib/utils";
 import { bundleLabel, fetchBundleApplies, fetchBundleRule } from "@/lib/declutter/bundle";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclOffers";
@@ -59,7 +59,7 @@ export function useBundleSummary(itemOrNull: DeclutterItem | null, viewerId: str
   const counted = full && typeof total.data === "number" && total.data >= buyable.length;
   const capped = full && !counted;
   if (!enabled || buyable.length === 0 || card.isLoading) return null;
-  const firstName = card.data?.name?.trim() ? formatName(card.data.name).split(" ")[0] : "this seller";
+  const firstName = card.data?.name?.trim() ? formatName(card.data.name).split(" ")[0] : t("dof.bl.thisSeller");
   return { count: counted ? total.data! : buyable.length, capped, firstName, free: item.current_price_cents === 0, pickup, offer: offer && rule.data ? bundleLabel(rule.data) : null };
 }
 
@@ -68,10 +68,11 @@ export function useBundleSummary(itemOrNull: DeclutterItem | null, viewerId: str
  * together, one pickup". The card opens the seller's profile, where every item is.
  */
 export function BundleLine({ summary }: { summary: BundleSummary }) {
-  const how = summary.free ? "get them together, one pickup" : summary.pickup ? "check out together, one pickup" : "check out together, one payment";
+  const how = t(summary.free ? "dof.bl.howFree" : summary.pickup ? "dof.bl.howPickup" : "dof.bl.howPay");
+  const n = `${summary.count}${summary.capped ? "+" : ""}`;
   return (
     <span data-bundle-line="" className="block text-xs font-semibold text-primary">
-      {summary.count}{summary.capped ? "+" : ""} more {summary.count === 1 ? "item" : "items"} · {how}
+      {t(summary.count === 1 && !summary.capped ? "dof.bl.moreItem" : "dof.bl.moreItems", { n })} · {how}
       {summary.offer ? <span data-bundle-offer="">. {summary.offer}</span> : null}
     </span>
   );
@@ -92,7 +93,7 @@ export function BundleSaveBox({ summary }: { summary: BundleSummary }) {
     <section data-bundle-save="" aria-labelledby="bundle-save-head" className="space-y-2 rounded-[20px] border border-[hsl(var(--bark)/0.25)] bg-[hsl(var(--bark)/0.06)] p-4">
       <h2 id="bundle-save-head" className="text-base font-semibold flex items-center gap-2">
         <Layers className="h-5 w-5 shrink-0 text-primary" aria-hidden />
-        Bundle and save
+        {t("dof.bs.head")}
       </h2>
       {/* FTU-0778 / FTU-1057: the one simple rule (Buy now on each joins one checkout), then how the ask differs. */}
       <p className="text-sm text-foreground">
@@ -104,7 +105,7 @@ export function BundleSaveBox({ summary }: { summary: BundleSummary }) {
         onClick={() => document.getElementById("declutter-more-from-seller")?.scrollIntoView({ behavior: "smooth", block: "start" })}
         className="min-h-11 w-auto justify-start px-0 text-sm font-semibold text-primary"
       >
-        See {summary.firstName}'s items
+        {t("dof.bs.see", { name: summary.firstName })}
       </ListRow>
     </section>
   );
@@ -122,9 +123,9 @@ export function DeclutterBundleRow({ item, viewerId }: { item: DeclutterItem; vi
       <Layers className="h-5 w-5 shrink-0 text-primary" aria-hidden />
       <span className="min-w-0">
         <span className="font-semibold">
-          {b.count}{b.capped ? "+" : ""} more from {b.firstName}.
+          {endSentence(t("dof.bl.moreFrom", { n: `${b.count}${b.capped ? "+" : ""}`, name: b.firstName }))}
         </span>{" "}
-        {b.free ? "Get them together: one pickup." : b.pickup ? "Check out together: one pickup, one payment." : "Check out together: one payment."}
+        {t(b.free ? "dof.bl.rowFree" : b.pickup ? "dof.bl.rowPickup" : "dof.bl.rowPay")}
         {b.offer ? <span className="font-semibold text-primary" data-bundle-offer=""> {b.offer}.</span> : null}
       </span>
     </ListRow>

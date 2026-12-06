@@ -1,15 +1,14 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { ListRow } from "@/components/ui/ListRow";
 import { useNavigate } from "react-router-dom";
-import { Zap, Info, ChevronRight, ChevronDown } from "lucide-react";
+import { Info, ChevronRight, ChevronDown } from "lucide-react";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import { Skeleton } from "@/components/ui/skeleton";
-import { instantPayoutFeeLabel, instantPayoutMinLabel } from "@/lib/instantPayoutFee";
 import { helperTakeHomeDollars, sumHelperTipDollars } from "@/lib/helperEarnings";
 import { tierFeePercent, profileHasPerk } from "@/lib/subscriptionTiers";
 import { EarningsExport } from "@/components/EarningsExport";
 import InstantPayoutDialog from "@/components/InstantPayoutDialog";
-import ProUpgradeSheet from "@/components/ProUpgradeSheet";
+import { InstantPayoutUpgradeSheet } from "@/components/profile/earningsTab/InstantPayoutUpgradeSheet";
 import { use1099kBanner } from "@/components/profile/earningsTab/use1099kBanner";
 import { hasPayoutToCelebrate } from "@/components/wallet/payoutCelebrationGate";
 import { EarningsForecastCard } from "@/components/profile/EarningsForecastCard";
@@ -39,7 +38,9 @@ import { EarningsToolsMenu } from "@/components/profile/earningsTab/EarningsTool
 import { type EarningsRange } from "@/components/profile/earningsTab/EarningsRangeToggle";
 import { EarningsSummaryCard } from "@/components/profile/earningsTab/EarningsSummaryCard";
 import { DeclutterSalesEarned } from "@/components/profile/earningsTab/DeclutterSalesEarned";
+import { ConnectReturnBanner } from "@/components/profile/earningsTab/ConnectReturnBanner";
 import { salesEarnedIn } from "@/lib/declutter/salePayouts";
+import { withSalesComing } from "@/components/profile/earningsTab/salesComing";
 import { ThresholdBanner } from "@/components/profile/earningsTab/ThresholdBanner";
 import { WalletCard } from "@/components/profile/earningsTab/WalletCard";
 import { HomeMoneyTiles } from "@/pages/home/homeDashboard/HomeMoneyTiles";
@@ -54,6 +55,8 @@ import { FeesOwedLine } from "@/components/money/FeesOwedLine";
 import { PayoutFailedCard } from "@/components/money/PayoutFailedCard";
 import { SectionRule } from "./SectionRule";
 import { usePayoutSetupHireStatus } from "@/hooks/usePayoutSetupHireAllowed";
+import { usePayoutChecking } from "@/hooks/usePayoutChecking";
+import { payoutAccountReady } from "@/lib/payoutAccountReady";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enMoneyPages";
 // MERGED IN 2026-08-19 (owner request, stated three times): "My earnings",
@@ -125,7 +128,15 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
     "instantPayout",
   );
 
-  const { stripeData, stripeLoading, stripeError, ledgerError, ledgerPending, payoutLedger, refreshing, handleRefresh, salePayouts, salesError, refetchSales } = useEarningsData(helperId);
+  const { stripeData, stripeLoading, stripeError, ledgerError, ledgerPending, payoutLedger, refreshing, handleRefresh, salePayouts, salesError, refetchSales, salesBeforeHandover } = useEarningsData(helperId);
+  // DEC-287: a sale payout waiting while Stripe checks the bank the seller just added says so (no "Set up payouts").
+  // DEC-293: the "On its way" tile counts the Declutter payouts still to send, from the same rows as Declutter sales,
+  // and the paid sales not handed over yet; the Earned card treats either as a seller's sales.
+  // DEC-293 review: the tile's account test is Home's (useHomeMoney: a Stripe account exists), not payouts-enabled, so a
+  // seller whose bank Stripe is still checking is not told to add a payout account here while Home says it goes out.
+  const moneyWithSales = withSalesComing(money, salePayouts ?? [], !!profile?.stripe_account_id, salesBeforeHandover ?? null);
+  const hasSales = (salePayouts ?? []).length > 0 || !!salesBeforeHandover;
+  const salesPayoutChecking = usePayoutChecking(!payoutAccountReady(profile) && (salePayouts ?? []).some((r) => r.status === "pending"));
   // Latched: the card advances the last-seen marker as it opens, so the gate then reads false.
   const celebrateRef = useRef(false);
   if (!celebrateRef.current && hasPayoutToCelebrate(payoutLedger)) celebrateRef.current = true;
@@ -261,6 +272,9 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
         hideTrigger
       />
 
+      {/* FTU-0670 / DEC-291: "back from Stripe", above the tiles so it is seen whether the bank card is at the top or the floor. */}
+      <ConnectReturnBanner />
+
       {/* One-time "you got paid" celebration. Pulls from the
           payout_transfers ledger already loaded above, so no extra
           Supabase read. Suppression is per-device via safeStorage. */}
@@ -287,13 +301,13 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
       <PayoutFailedCard />
 
       <HomeMoneyTiles
-        money={money}
+        money={moneyWithSales}
         placement="money"
         // The open half's tile is not a control; Coming still scrolls to the payout account while there is none.
-        openKind={view === "spent" ? "held" : money.coming && !money.coming.hasPayoutAccount ? undefined : "coming"}
+        openKind={view === "spent" ? "held" : moneyWithSales.coming && !moneyWithSales.coming.hasPayoutAccount ? undefined : "coming"}
         onOpen={(kind) => {
           if (kind === "held") setView("spent");
-          else if (money.coming && !money.coming.hasPayoutAccount) scrollToPayoutAccount();
+          else if (moneyWithSales.coming && !moneyWithSales.coming.hasPayoutAccount) scrollToPayoutAccount();
           else setView("earned");
         }}
       />
@@ -399,12 +413,13 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
             earnedDollars={rangeEarnings + rangeSales.cents / 100}
             jobCount={rangeJobs.length}
             saleCount={rangeSales.count}
+            hasSales={hasSales}
             tipsDollars={rangeTips}
             tipCount={rangeTipRows.length}
             inProgressCount={inProgressJobs.length}
           />
 
-          <DeclutterSalesEarned rows={salePayouts ?? []} failed={!!salesError} onRetry={() => refetchSales?.()} />
+          <DeclutterSalesEarned rows={salePayouts ?? []} failed={!!salesError} onRetry={() => refetchSales?.()} onSetUp={scrollToPayoutAccount} payoutChecking={salesPayoutChecking} />
 
           {range === "week" && (
             <EarningsForecastCard
@@ -551,32 +566,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
       )}
       </>)}
 
-      {membershipsOn && <ProUpgradeSheet
-        open={upgradeOpen}
-        onClose={() => setUpgradeOpen(false)}
-        icon={Zap}
-        // Title Case, no full stop — the only popup title in the app that
-        // was sentence-cased with a period, sitting one tap away from
-        // "Cash Out Instantly" (InstantPayoutDialog). Named for what the
-        // sheet does (unlock), not the feature it gates, so the two are
-        // distinguishable when read aloud.
-        title="Unlock instant cash out"
-        body="Skip the 1–2 business day wait. Subscribed Helprs can route earnings to a debit card in about 30 minutes."
-        perks={[
-          "Instant payouts to debit card (~30 min)",
-          // Derived from the instant-payout authority, never hand-typed. This
-          // line used to read "Stripe's standard 3% + $1 fee applies" — a fee
-          // that is neither Stripe's nor charged: instant payout is a flat
-          // percent of the amount cashed out with NO fixed add-on, and at the
-          // $25 floor the invented "+ $1" more than doubled the real fee
-          // ($1.75 quoted vs $0.75 charged).
-          `${instantPayoutFeeLabel()} per instant cash-out · ${instantPayoutMinLabel()} minimum`,
-          "Plus every other subscriber perk on your plan",
-        ]}
-        // Basic unlocks instant payouts (TIER_PERKS.basic) — the paywall
-        // names the CHEAPEST tier that actually opens the gate, not Pro.
-        requiredTier="basic"
-      />}
+      {membershipsOn && <InstantPayoutUpgradeSheet open={upgradeOpen} onClose={() => setUpgradeOpen(false)} />}
 
       <InstantPayoutDialog
         open={payoutDialogOpen}

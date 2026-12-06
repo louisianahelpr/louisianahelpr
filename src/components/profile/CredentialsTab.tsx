@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
 import { Lock } from "lucide-react";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { queryKeys } from "@/lib/queryKeys";
 import { ProfileTabHeader } from "@/components/profile/ProfileTabHeader";
@@ -22,6 +23,7 @@ import { CredentialsLoadFailed, credentialsTitle } from "@/components/profile/cr
 import { userFacingError } from "@/lib/userFacingError";
 import { CredentialCard } from "@/components/profile/credentialsTab/CredentialCard";
 import { CredentialsSummaryCard, ReverifyBanner, SendForReviewBar } from "@/components/profile/credentialsTab/CredentialsNotices";
+import { CREDENTIAL_REVIEW_WINDOW } from "@/lib/reviewSla";
 import { KIND_NOUN, type CredState, type Draft, type Kind } from "@/components/profile/credentialsTab/credentialKinds";
 
 interface CredentialFields {
@@ -357,6 +359,8 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
   const insRejected = data.insurance_status === "rejected";
   const showReverifyBanner = licRejected || insRejected;
   const reverifyKind = licRejected && insRejected ? "both" : licRejected ? "license" : "insurance";
+  // FTU-0660: "fixes the reason below" only when a rejected document actually carries a reason.
+  const reverifyHasReason = (licRejected && !!data.license_rejection_reason?.trim()) || (insRejected && !!data.insurance_rejection_reason?.trim());
 
   // Confirm copy is state-specific: withdrawing something nobody has looked at
   // yet is not the same act as pulling a live badge off your profile.
@@ -412,11 +416,9 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
     setNameDraft(null);
     void qc.invalidateQueries({ queryKey: queryKeys.credentials.byUser(userId) });
     hapticSuccess();
-    toast.success(
-      anyVerified
-        ? "Saved — your badge is back in review while we check the new name."
-        : "Saved.",
-    );
+    // FTU-0660 / FTU-1405: toast.success with no action is a no-op app-wide (toastPolicy), so this never showed.
+    // A badge going back to review is news; a plain save stays quiet, the field already shows it.
+    if (anyVerified) toast(wordInLang("cred.savedReview", "Saved. Your badge is back in review while we check the new name."));
   };
 
   // FTU-1404 (fix queue 12-3 Q4-09): a failed read is unknown, never the empty "Add license" cards.
@@ -458,9 +460,17 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
         secondaryLabel="Cancel"
       />
 
-      {showReverifyBanner && <ReverifyBanner kind={reverifyKind} />}
+      {showReverifyBanner && <ReverifyBanner kind={reverifyKind} hasReason={reverifyHasReason} />}
 
       <CredentialsSummaryCard anyVerified={anyVerified} licVerified={licVerified} insVerified={insVerified} businessName={data.business_name} />
+
+      {/* V-344: the line that makes uploading feel safe sits up top at body size, not small and grey at the bottom. */}
+      <div className="flex items-start gap-2.5 px-1" data-testid="credentials-privacy">
+        <Lock className="w-4 h-4 shrink-0 mt-0.5 text-foreground" aria-hidden />
+        <p className="font-sans leading-snug text-ds-14 text-foreground">
+          {wordInLang("cred.privacy", "Only the Louisiana Helpr team sees your documents. They're never shown on your profile.")}
+        </p>
+      </div>
 
       <CredentialCard
             kind="license"
@@ -567,8 +577,8 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
         title="Send your badge back to review?"
         description={
           trimmedName === ""
-            ? "Your badge comes off your profile while we re-check your documents without a business name. It comes back once we've looked — usually within one business day."
-            : `Your badge comes off your profile while we check “${trimmedName}” against the documents you sent. It comes back once we've looked — usually within one business day.`
+            ? `Your badge comes off your profile while we re-check your documents without a business name. It comes back once we've looked, usually ${CREDENTIAL_REVIEW_WINDOW}.`
+            : `Your badge comes off your profile while we check “${trimmedName}” against the documents you sent. It comes back once we've looked, usually ${CREDENTIAL_REVIEW_WINDOW}.`
         }
         primaryLabel="Save it"
         primaryTone="sienna"
@@ -583,15 +593,6 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
 
       {draftKinds.length > 0 && <SendForReviewBar draftKinds={draftKinds} submitting={submitting} onSend={submitForReview} />}
 
-      <div
-        className="rounded-ds-md flex items-start gap-2.5 px-3 py-2.5"
-        style={{ background: "hsl(var(--ivory-sand) / 0.4)" }}
-      >
-        <Lock className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }} />
-        <p className="font-sans leading-snug text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-          Documents are reviewed by Helpr admins before badges go live. We never share them publicly.
-        </p>
-      </div>
     </ProfileTabBody>
   );
 }

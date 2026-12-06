@@ -14,7 +14,8 @@ export const enNotifications = {
   "notif.unreadN": "Unread · {n}",
   "notif.all": "All",
   "notif.unreadDot": "Unread",
-  "notif.messagesUnread": "Messages, {n} unread",
+  // FTU-0090 (fix queue 12-03): the bell's row to /messages uses the Inbox name, like the rail, the page and Home.
+  "notif.messagesUnread": "Inbox, {n} unread",
   "notif.nothingUnread": "Nothing unread.",
   "notif.nothingNew": "Nothing new yet.",
   "notif.switchToAll": "Switch to All to see everything.",

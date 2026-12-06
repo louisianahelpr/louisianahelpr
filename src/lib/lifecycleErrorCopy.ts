@@ -182,6 +182,17 @@ const ACCEPT_REASONS = {
  * fails if an admin-gated RPC's copy is put back here.
  */
 export const RPC_ERROR_COPY = {
+  // Q4-08 JOB-238 (20261206043000): the day-before "still on" confirm. JobConfirmation reads the code with
+  // rpcErrorCode and shows these words in the reader's language (jw.confirmGone / jw.confirmNotOpen /
+  // jw.confirmSignedOut); a cancelled or reassigned job, or a window already shut, all read as the job being gone.
+  confirm_job_still_on: {
+    job_not_found: "We couldn't save that. This job may have been cancelled. Refresh the page.",
+    job_not_live: "We couldn't save that. This job may have been cancelled. Refresh the page.",
+    not_your_job: "We couldn't save that. This job may have been cancelled. Refresh the page.",
+    confirm_closed: "We couldn't save that. This job may have been cancelled. Refresh the page.",
+    confirm_not_open: "You can confirm starting at midnight the day before.",
+    not_signed_in: "You're signed out. Sign in and try again.",
+  },
   // useOfferHandlers — accepting an applicant (single and group).
   accept_application: {
     ...ACCEPT_REASONS,

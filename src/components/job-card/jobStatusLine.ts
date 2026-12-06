@@ -1196,7 +1196,7 @@ const POSTER_NAMED: Partial<Record<PosterWait, (name: string, job: Job) => strin
   confirmed: (n, job) => {
     const f = firstName(n);
     if (job.helper_dayof_confirmed_at) return job.poster_confirmed_at ? inLang("cl.pn.confirmedOnWay", `${f} confirmed · taps On my way when leaving`, { name: f }) : inLang("cl.pn.confirmed", `${f} confirmed`, { name: f });
-    if (!job.date_needed || Date.now() < confirmOpensMs(job.date_needed)) return inLang("cl.pn.acceptedDayBefore", `${f} accepted · confirms the day before`, { name: f });
+    if (!job.date_needed || Date.now() < confirmOpensMs(job.date_needed)) return inLang("cl.pn.acceptedDayBefore", `${f} accepted · you both confirm the day before`, { name: f });
     // A2-C40: past the start the confirm deadline is gone; never "confirm by" a time already passed.
     if (Date.now() >= posterConfirmClosesMs(job.date_needed, job.start_time)) return inLang("cl.pn.startTimeNot", `It's start time. ${f} hasn't confirmed`, { name: f });
     const due = confirmDeadlineMs(job.date_needed, job.start_time ?? null);

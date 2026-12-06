@@ -29,6 +29,8 @@ export default function SecretSantaReveal() {
   const { pathname } = useLocation();
   const { user } = useAuthReady();
   const ideas = useSantaIdeas(code);
+  // FTU-1040 / FTU-1517 (fix queue 12-03): once the match's list draws in place below, no button repeats it.
+  const [theirDrawn, setTheirDrawn] = useState(false);
 
   const load = useCallback(() => {
     setState({ kind: "loading" });
@@ -47,12 +49,14 @@ export default function SecretSantaReveal() {
 
   return (
     <PublicHeaderPage {...funHeader(W.revealTitle)}>
-      <FunBody title={W.revealTitle} path={SANTA_PATH} noindex banner={G.pageBanners.reveal}>
+      {/* FTU-1517: a participant's reveal is not the organiser's "Secret Santa name draw" row in the menu. */}
+      <FunBody title={W.revealTitle} path={SANTA_PATH} noindex banner={G.pageBanners.reveal} unmarked>
       {state.kind === "loading" && <p className="gg-fun-lead" role="status" data-reveal-loading="">{W.revealLoading}</p>}
       {state.kind === "missing" && (
         <div className="gg-fun-card" data-reveal-missing="">
           <p className="m-0">{W.revealMissing}</p>
-          <Link to={SANTA_PATH} className="gg-link">{W.santaTitle} ›</Link>
+          {/* FTU-1517: a participant goes to the guides, not to the organiser's draw form. */}
+          <Link to="/gift-guides" className="gg-link" data-reveal-missing-browse="">{W.revealBrowse} ›</Link>
         </div>
       )}
       {state.kind === "error" && (
@@ -69,21 +73,22 @@ export default function SecretSantaReveal() {
             {state.r.budget !== null && <p className="m-0 text-sm font-semibold" data-reveal-budget="">{W.revealBudget(state.r.budget)}</p>}
             {state.r.exchangeOn && <p className="m-0 text-sm" data-reveal-day="">{W.revealDate(niceDay(state.r.exchangeOn))}</p>}
             <div className="gg-fun-actions justify-center">
-              {state.r.matchWishList ? (
+              {state.r.matchWishList ? (theirDrawn ? null :
                 <Button asChild className="btn-grad-primary h-auto max-w-full whitespace-normal text-center">
                   <Link to={sharedListPath(state.r.matchWishList)} data-reveal-their-list="">{W.revealTheirList}</Link>
                 </Button>
               ) : (
                 <p className="gg-fun-note w-full" data-reveal-no-list="">{W.revealNoList(state.r.match)}</p>
               )}
-              <Button asChild variant="outline" className="h-auto max-w-full whitespace-normal text-center">
+              <Button asChild {...(theirDrawn ? { className: "btn-grad-primary h-auto max-w-full whitespace-normal text-center" } : { variant: "outline" as const, className: "h-auto max-w-full whitespace-normal text-center" })}>
                 <Link to="/gift-guides/swipe" state={{ santa: { code, match: state.r.match, budget: state.r.budget, back: pathname } satisfies SantaFor }} data-reveal-find="">{W.revealFindGifts}</Link>
               </Button>
             </div>
           </div>
           {/* Owner 11-21: their list in place, with our links as we make them. */}
-          {state.r.matchWishList && <SantaTheirList listCode={state.r.matchWishList} />}
-          {(ideas.length > 0 || user) && (
+          {state.r.matchWishList && <SantaTheirList listCode={state.r.matchWishList} onDrawn={setTheirDrawn} />}
+          {/* FTU-1040: no empty "Gift ideas for Bob" card over nothing; only when there are ideas to show. */}
+          {ideas.length > 0 && (
             <div className="gg-fun-card" data-reveal-ideas="">
               <p className="m-0 font-semibold">{W.revealIdeasTitle(state.r.match)}</p>
               {ideas.length > 0 && (

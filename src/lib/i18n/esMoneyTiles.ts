@@ -3,7 +3,7 @@ import type { enMoneyTiles } from "./enMoneyTiles";
 
 export const esMoneyTiles: Record<keyof typeof enMoneyTiles, string> = {
   "mt.kept": "Guardado para usted",
-  "mt.addPayout": "Agregue su cuenta de pagos para recibirlo",
+  "mt.addPayout": "Guardado para usted hasta que agregue una cuenta de pagos",
   "mt.notSent": "Aprobado, aún no enviado",
   "mt.reaches": "Llega a su billetera el {day}",
   "mt.firstReaches": "El primero llega a su billetera el {day}",
@@ -38,4 +38,13 @@ export const esMoneyTiles: Record<keyof typeof enMoneyTiles, string> = {
   "mt.pf.no_account": "El banco no encontró esa cuenta.",
   "mt.holdingFor": "Guardamos esto seguro para {title}",
   "mt.getsPaidAfter": "{name} recibe el pago cuando usted confirme que el trabajo está hecho",
+  "mt.salesN": "{n} ventas de Declutter",
+  "mt.saleSoon": "De {items}. Sale cuando la venta sea final.",
+  "mt.saleKept": "De {items}. Guardado para usted hasta que agregue una cuenta de pagos.",
+  "mt.jobsAndSales": "De sus trabajos y ventas de Declutter",
+  "mt.salesSoon": "De {items}. Sale cuando cada venta sea final.",
+  "mt.saleAfterHandover": "De {items}. Sale después de la entrega.",
+  "mt.salesAfterHandover": "De {items}. Cada una sale después de su entrega.",
+  "mt.saleItemsMore": "{item} y {n} más",
+  "mt.yourSale": "su venta de Declutter",
 };

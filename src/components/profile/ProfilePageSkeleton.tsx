@@ -7,6 +7,7 @@ import { YouMenuList, youStaticCaptions } from "@/components/profile/profileLand
 import { profilePageTitle } from "@/components/profile/profileLanding/profilePageTitle";
 import { TILES_PER_SECTION, useOpenActivitySections } from "@/components/profile/profileLanding/openActivitySections";
 import { Gift } from "lucide-react";
+import "@/lib/i18n/enYourPage";
 
 const RESERVE = { kind: "reserve" } as const;
 
@@ -40,7 +41,7 @@ const YouCardSkeleton = () => (
  * drawn inert, so the loading frame cannot drift from the page.
  */
 export const ProfilePageSkeleton = () => {
-  useLanguage();
+  const { t: tr } = useLanguage();
   // No reserve once we know payout setup is not offered (FTU-0600): the real
   // slot draws nothing for that member, so the skeleton draws nothing either.
   // While the hire answer is still loading the reserve stays (FTU-1412).
@@ -63,7 +64,8 @@ export const ProfilePageSkeleton = () => {
       {/* FTU-0601: YourPageLink's card (every member has a page link from sign-up) sits between the payout row and Your activity. */}
       <Skeleton data-skeleton-your-page="" className="h-[90px] rounded-2xl" />
       <div className="flex flex-col gap-2" aria-hidden>
-        <p className="px-1 text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground">Your activity</p>
+        <p className="px-1 text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground">{tr("yp.you.activity")}</p>
+        {/* FTU-1413 / FTU-0601: as many tiles as Your activity draws. */}
         <div className="grid grid-cols-2 gap-2.5">
           {Array.from({ length: tileCount }, (_, i) => (
             <Skeleton key={i} className="h-[62px] rounded-ds-lg" />

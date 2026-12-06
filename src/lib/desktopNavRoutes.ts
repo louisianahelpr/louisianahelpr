@@ -78,6 +78,7 @@ const AUTH_PREFIXES = [
   "/fees", "/safety", // F255 (owner 2026-11-11): same PublicHeaderPage as /sms-opt-in
   "/gift-guides", // the Holiday gift guides (owner 2026-11-16), same PublicHeaderPage
   "/holidays", // the Louisiana Holiday Hub (owner-approved 2026-11-20) and its three pages, same PublicHeaderPage
+  "/25days", "/sponsor", // FTU-1088 / FTU-1468 (audit 12-03): the giveaway reminder lands here; a member keeps the rail
   "/hire/", // the town + service pages (OPS-4, /hire/<service>/<town>), same PublicHeaderPage as /help
   // /u/<handle>, the shareable profile (owner request 11-05): a signed-in member keeps the rail and the top bar there,
   // as on every other app page; a guest's page is unchanged (the rail and bar need a user).

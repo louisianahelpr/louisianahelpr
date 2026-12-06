@@ -10,7 +10,7 @@
  * @mutate src/components/NotificationPanelView.tsx |                 {t("notif.markAllRead")}\n |                 <CheckCheck />\n
  * @mutate src/components/notificationPanel/notificationPanelHelpers.tsx | new Set(["payment", "financial_alerts", "declutter_sales", "declutter_refunds"]) | new Set(["payment", "financial_alerts", "declutter_sales", "declutter_refunds", "application"])
  * @mutate src/components/NotificationPanelView.tsx | className="min-w-0 flex-1 font-sans font-bold | className="min-w-0 flex-1 font-display font-bold
- * @mutate src/components/notificationPanel/NotificationLeading.tsx |   const money = MONEY_TYPES.has(n.type); |   const money = true;
+ * @mutate src/components/notificationPanel/NotificationLeading.tsx |   const moneyKind = MONEY_TYPES.has(n.type); |   const moneyKind = true;
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
@@ -41,7 +41,8 @@ describe("the notifications sheet matches board 28", () => {
     const sienna = (rows.match(/--burnt-sienna/g) ?? []).length;
     // Exactly one money colour declaration in the row list, and no tinted circle behind any icon (polish audit 11-27 #13).
     expect(sienna).toBe(1);
-    expect(leading).toMatch(/const money = MONEY_TYPES\.has\(n\.type\);/);
+    // SHO-495 (fix queue Q5-109): the kind check is unchanged; a Shops money title joins it.
+    expect(leading).toMatch(/const moneyKind = MONEY_TYPES\.has\(n\.type\);\s*(?:\/\/[^\n]*\n\s*)*const money = moneyKind \|\| isShopsMoneyNotice\(n\);/);
     expect(rows).toMatch(/money\s*\?\s*\{ color: "hsl\(var\(--burnt-sienna\)\)" \}/);
     expect(leading.slice(leading.indexOf("const money"))).not.toMatch(/background|rounded-full/);
     expect(rows).toMatch(/data-notif-unread-dot=""[\s\S]{0,200}background: "hsl\(var\(--bark\)\)"/);

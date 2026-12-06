@@ -241,6 +241,26 @@ export const enPublic = {
   "pub.sms.exampleTag": "Example",
   "pub.sms.exampleBefore": "Example: the box before you tick it",
   "pub.sms.exampleAfter": "Example: after you tick the box, the Turn on text alerts button can be tapped",
+  // Fix queue 1203 Q5-118 (V-184, V-185, FTU-0220): the /u profile page.
+  "pub.pp.canHelpWith": "Can help with:",
+  "pub.pp.applyHelp": "Get paid to do these jobs. Applying needs a free account. You’ll come right back to this job after signing up.",
+  "pub.pp.ownNothing": "You haven’t posted anything yet.",
+  "pub.pp.postJob": "Post a job",
+  "pub.pp.listItem": "list an item",
+  "pub.pp.or": ", or ",
+  "pub.pp.addSkills": "add your skills",
+  "pub.pp.reviewFrom": "Review from {name}", // V-182
+  "pub.pp.pickup": "Pickup: {area}", // V-179
+  // FTU-0208: /u for someone you blocked, the same card as /user (Q367).
+  "pub.pp.blockedTitle": "You blocked this person",
+  "pub.pp.blockedBody": "Their profile is hidden, and they can’t message you or apply to your jobs. Unblock them to see it again.",
+  "pub.pp.unblock": "Unblock",
+  "pub.pp.unblocking": "Unblocking…",
+  // FTU-0198: reviews a member got as a poster, kept apart from their Helpr work.
+  "pub.pp.posterReviews1": "From jobs posted · 1 review",
+  "pub.pp.posterReviewsN": "From jobs posted · {n} reviews",
+  "pub.pp.trust1": "{avg} (1 review of their work)",
+  "pub.pp.trustN": "{avg} ({n} reviews of their work)",
 } as const;
 
 addEnglish(enPublic);

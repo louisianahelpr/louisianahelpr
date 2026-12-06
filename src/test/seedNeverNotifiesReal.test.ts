@@ -229,10 +229,11 @@ const NO_SEED_SUBJECT: Record<string, string> = {
   "ts:supabase/functions/cash-out-credits/index.ts#1": "own referral-credit cash-out",
   "ts:supabase/functions/expire-subscriptions/index.ts#1": "own subscription expired",
   "ts:supabase/functions/instant-payout/index.ts#1": "own instant payout",
-  "ts:supabase/functions/stripe-connect/index.ts#1": "own payout account replaced after Stripe rejected it (owner 2026-10-25, freshIfRejected)",
-  "ts:supabase/functions/stripe-connect/index.ts#2": "own payout method removed",
+  "ts:supabase/functions/stripe-connect/index.ts#1": "own payout account cleared while own sale money waits (DEC-285); seed members skipped (!isSeed)",
+  "ts:supabase/functions/stripe-connect/index.ts#2": "own payout account replaced after Stripe rejected it (owner 2026-10-25, freshIfRejected)",
+  "ts:supabase/functions/stripe-connect/index.ts#3": "own payout method removed",
   "ts:supabase/functions/_shared/connectGateSync.ts#1": "own payout account verified (status refresh Q873; pending-accept recheck Q1186)",
-  "ts:supabase/functions/stripe-connect/index.ts#3": "own payout account reset",
+  "ts:supabase/functions/stripe-connect/index.ts#4": "own payout account reset",
   "ts:supabase/functions/stripe-idv-webhook/index.ts#1": "own identity verified",
   "ts:supabase/functions/stripe-idv-webhook/index.ts#3": "own identity under review",
   "ts:supabase/functions/stripe-webhook/handlers/accountUpdated.ts#1": "own payout account verified",
@@ -439,10 +440,15 @@ describe("Q137: a seed subject never notifies a real person", () => {
     // notify_poster_on_status_change (20261108160000 F5/F6) is the one direct caller: it INSERTs the poster's
     // notifications row (through the BEFORE seed boundary) first, then mails; a migration that only restates
     // that function (20261110202142, audit 11-10 titles by outcome) wires no new trigger.
-    const DIRECT_CALLER = "notify_poster_on_status_change";
-    expect(liveDef(DIRECT_CALLER)!.body).toMatch(/INSERT INTO public\.notifications \(user_id, title, message, type, link, job_id\)[\s\S]*PERFORM public\.send_notice_email\(NEW\.customer_id,/);
+    // confirm_job_still_on (20261206043000, Q4-08 JOB-238) is the second: it INSERTs the other side's notifications row
+    // (through the BEFORE seed boundary) RETURNING its id, and mails only when that row landed.
+    const DIRECT_CALLERS: Record<string, RegExp> = {
+      notify_poster_on_status_change: /INSERT INTO public\.notifications \(user_id, title, message, type, link, job_id\)[\s\S]*PERFORM public\.send_notice_email\(NEW\.customer_id,/,
+      confirm_job_still_on: /INSERT INTO public\.notifications \(user_id, title, message, type, link, job_id\)[\s\S]*?RETURNING id INTO v_notice_id;\s*IF v_notice_id IS NOT NULL THEN[\s\S]*?PERFORM public\.send_notice_email\(v_recipient,/,
+    };
+    for (const [fn, rx] of Object.entries(DIRECT_CALLERS)) expect(liveDef(fn)!.body, fn).toMatch(rx);
     const restatesDirectCallerOnly = (sql: string) =>
-      new RegExp(`FUNCTION public\\.${DIRECT_CALLER}\\(`).test(sql) && !/AFTER INSERT ON public\.notifications/.test(sql);
+      Object.keys(DIRECT_CALLERS).some((fn) => new RegExp(`FUNCTION public\\.${fn}\\(`).test(sql)) && !/AFTER INSERT ON public\.notifications/.test(sql);
     const noticeEmailSql = [...sqlOf.entries()].filter(([, sql]) => /\bsend_notice_email\s*\(/.test(sql) && !restatesDirectCallerOnly(sql)).map(([name]) => name);
     expect(noticeEmailSql.length).toBeGreaterThan(1);
     const emailTriggers = new Set<string>();

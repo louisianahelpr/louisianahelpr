@@ -53,7 +53,7 @@ describe("one job, start to finish, both sides", () => {
     const j = job(accepted);
     const now = T("2032-10-11T12:00:00Z");
     // What is next, said on the line (owner, 2026-10-23, card critique item 5).
-    expect(poster(j, now)).toEqual({ tab: "scheduled", line: "Lexi accepted · confirms the day before" });
+    expect(poster(j, now)).toEqual({ tab: "scheduled", line: "Lexi accepted · you both confirm the day before" });
     expect(posterConfirmationRung(j, "scheduled", now)).toBeNull();
   });
 

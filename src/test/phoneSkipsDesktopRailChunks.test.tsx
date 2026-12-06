@@ -10,7 +10,7 @@
  * components/Desktop* file is mounted only inside a WebDesktopOnly gate.
  *
  * @mutate src/components/WebDesktopOnly.tsx | return useIsWebDesktop() ? <>{children}</> : null; | return <>{children}</>;
- * @mutate src/App.tsx | <WebDesktopOnly>\n              <Suspense fallback={<DesktopTopBarPending />}><DesktopTopNav /></Suspense> | <Suspense fallback={<DesktopTopBarPending />}><DesktopTopNav /></Suspense><WebDesktopOnly>
+ * @mutate src/App.tsx | <WebDesktopOnly>\n              <QuietBoundary source="DesktopTopNav"><Suspense fallback={<DesktopTopBarPending />}><DesktopTopNav /></Suspense></QuietBoundary> | <QuietBoundary source="DesktopTopNav"><Suspense fallback={<DesktopTopBarPending />}><DesktopTopNav /></Suspense></QuietBoundary><WebDesktopOnly>
  */
 import { Suspense, lazy } from "react";
 import { readFileSync } from "node:fs";

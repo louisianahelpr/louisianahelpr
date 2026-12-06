@@ -7,7 +7,7 @@
  * @mutate src/pages/info/giftGuides/GiftGuideMyList.tsx |       {others.length > 0 && ( |       {false && (
  * @mutate src/pages/info/giftGuides/ManageList.tsx |   if (!href \|\| isOur25DaysPage(href)) return <>{children}</>; |   return <>{children}</>;
  * @mutate src/pages/info/giftGuides/GiftGuidesPhoneNav.tsx |           setSheet(false);\n |           \n
- * @mutate src/pages/info/giftGuides/DupeLink.tsx |           if (live) setOpen(false); |           void live;
+ * @mutate src/pages/info/giftGuides/DupeLink.tsx |           if (!live) return;\n          setOpen(false); |           void live;
  * @mutate src/pages/info/GiftGuides.tsx |   if (mod === "failed") { |   if (mod === "never") {
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |   if (ini) { |   if (false) {
  */

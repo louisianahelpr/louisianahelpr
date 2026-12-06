@@ -18,6 +18,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { SELL_START_PATH } from "@/lib/declutter/sellChooser";
 import { toast } from "sonner";
 import { BadgeCheck, Briefcase, Handshake, ImageIcon, MapPin, MessageSquare, Share2, ShoppingBag, Star, UserX, Search } from "lucide-react";
 import { HelperWorkPhotos } from "@/components/profile/HelperWorkPhotos";
@@ -49,31 +50,31 @@ import {
 } from "@/lib/profileLink/api";
 import { HIRE_PARAM, hireGuestHref, hireOfferPath, hireTargetByHandle } from "@/lib/hireMe";
 import { isHelprTeam } from "@/lib/helprTeam";
-import { quickListHref } from "@/lib/declutter/wantedLinks";
+import { quickListHref, wantedAnswerHref } from "@/lib/declutter/wantedLinks";
 import { PublicProfileReviews, reviewTotal } from "@/components/profile/publicProfile/PublicProfileReviews";
+import { PublicProfileBlocked } from "@/components/profile/publicProfile/PublicProfileBlocked";
+import { useProfileJobPrice } from "@/components/profile/publicProfile/useProfileJobPrice";
 import { PublicProfileOwnerSteps } from "@/components/profile/publicProfile/PublicProfileOwnerSteps";
 import { PublicProfileSkeleton } from "@/components/profile/publicProfile/PublicProfileSkeleton";
 import { PublicProfileMemberActions } from "@/components/profile/publicProfile/PublicProfileMemberActions";
 import { PublicProfileMovingSale } from "@/components/profile/publicProfile/PublicProfileMovingSale";
 import { MyJobPhotosPicker, PublicJobPhotos } from "@/components/profile/publicProfile/PublicJobPhotos";
 import { PublicProfileBio } from "@/components/profile/publicProfile/PublicProfileBio";
+import { ProfileGoneActions } from "@/components/profile/publicProfile/ProfileGoneActions";
+import { memberSinceLabel } from "@/lib/declutter/memberSince";
 import { PublicProfileTabs, activeTab, paneHiddenClass, profileTabs, type ProfileTabKey } from "@/components/profile/publicProfile/PublicProfileTabs";
 
 const ROBOTS = "noindex, follow";
 /** L7 (owner 11-05): search engines index a page only when its member turned "Show my profile in search engines" on. */
 const ROBOTS_SHOWN = "index, follow";
 
-/** "March 2025". */
-function memberSinceLabel(iso: string): string {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "America/Chicago" });
-}
-
-/** "4.8 (12 reviews) · 8 jobs done", or "" when there is nothing to say yet. */
+/** "4.8 (12 reviews of their work) · 8 jobs done", or "" when there is nothing to say yet. FTU-0198: the stats are the
+ *  Helpr side only (20261205181600), and the line says so. */
 function profileTrustLine(p: Pick<PublicProfile, "stats" | "helpr">): string {
   const parts: string[] = [];
   const n = p.stats.review_count ?? 0;
-  if (n > 0 && p.stats.avg_rating != null) parts.push(`${Number(p.stats.avg_rating).toFixed(1)} (${n} review${n === 1 ? "" : "s"})`);
+  const avg = Number(p.stats.avg_rating).toFixed(1);
+  if (n > 0 && p.stats.avg_rating != null) parts.push(n === 1 ? wordInLang("pub.pp.trust1", `${avg} (1 review of their work)`, { avg }) : wordInLang("pub.pp.trustN", `${avg} (${n} reviews of their work)`, { avg, n }));
   const done = p.helpr.jobs_done ?? 0;
   if (done > 0) parts.push(`${done} job${done === 1 ? "" : "s"} done`);
   return parts.join(" · ");
@@ -98,10 +99,10 @@ function Meta({ p, handle }: { p: PublicProfile | null | undefined; handle: stri
  *  heading is for screen readers only there; from lg it is the card it always was. */
 const PHONE_PLAIN = "max-lg:rounded-none max-lg:border-0 max-lg:p-0";
 
-function Section({ id, title, icon: Icon, children }: { id: string; title: string; icon: typeof Star; children: React.ReactNode }) {
+function Section({ id, title, icon: Icon, children, headingOnPhone = false }: { id: string; title: string; icon: typeof Star; children: React.ReactNode; headingOnPhone?: boolean }) {
   return (
     <section className={`rounded-2xl border border-border bg-card p-4 shadow-sm ${PHONE_PLAIN}`} aria-labelledby={id} data-pp-plain="">
-      <h2 id={id} className="mb-3 flex items-center gap-2 text-ds-16 font-semibold text-foreground max-lg:sr-only">
+      <h2 id={id} className={`mb-3 flex items-center gap-2 text-ds-16 font-semibold text-foreground${headingOnPhone ? "" : " max-lg:sr-only"}`}>
         <Icon className="h-4 w-4 text-muted-foreground" aria-hidden />
         {title}
       </h2>
@@ -211,7 +212,10 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
   const trust = profileTrustLine(p);
   const team = isHelprTeam(p.handle);
   const since = memberSinceLabel(p.member_since);
-  const nothing = p.listings.length + p.jobs.length + p.wanted.length + p.helpr.reviews.length + (p.helpr.jobs_done ?? 0) + work.length + skills.length + (p.bio ? 1 : 0) === 0;
+  const posterReviews = p.poster?.reviews ?? [];
+  const posterTotal = Math.max(p.poster?.review_total ?? 0, posterReviews.length);
+  const jobPrice = useProfileJobPrice();
+  const nothing = p.listings.length + p.jobs.length + p.wanted.length + p.helpr.reviews.length + posterReviews.length + (p.helpr.jobs_done ?? 0) + work.length + skills.length + (p.bio ? 1 : 0) === 0;
   const tabs = profileTabs(p, { isMe: ctaReady && isMe, skillCount: skills.length });
   const [chosen, setChosen] = useState<ProfileTabKey | null>(null);
   const active = activeTab(tabs, chosen);
@@ -228,13 +232,16 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
         <div className="max-lg:flex max-lg:items-center max-lg:gap-3">
           <UserAvatar userId={p.handle} src={p.photo_url} name={p.name} pixelSize={96} className="mx-auto h-24 w-24 max-lg:mx-0 max-lg:h-16 max-lg:w-16 max-lg:shrink-0" />
           <div className="max-lg:flex max-lg:min-w-0 max-lg:flex-1 max-lg:flex-wrap max-lg:items-center max-lg:gap-x-2 max-lg:gap-y-0.5 max-lg:text-ds-13">
-            <p className="hidden truncate text-ds-18 font-semibold leading-tight text-foreground max-sm:order-first max-sm:block max-sm:w-full" aria-hidden="true" data-testid="pp-name-phone">{p.name}</p>
+            {/* V-177: the name is painted here at every width (from lg in bold right under the photo, inside the card), and the
+                title row keeps the h1 for screen readers only (hidesTitle below), so it shows once, beside the face. */}
+            <p className="block truncate text-ds-18 font-semibold leading-tight text-foreground max-lg:order-first max-lg:w-full lg:mt-3 lg:text-ds-22 lg:font-bold" aria-hidden="true" data-testid="pp-name-phone">{p.name}</p>
             {p.business_name && <p className="text-ds-14 font-medium text-foreground max-lg:-order-3 max-lg:w-full max-lg:truncate max-lg:text-ds-13" data-testid="pp-business">{p.business_name}</p>}
             <div className="mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-muted-foreground max-lg:contents">
               {p.town && (
                 <span className="inline-flex items-center gap-1" data-testid="pp-town"><MapPin className="h-3.5 w-3.5" aria-hidden />{p.town}</span>
               )}
-              {since && <span>Member since {since}</span>}
+              {/* Fix queue 1203 FTU-0227: "Member since Mar 2025", the one wording /user and the seller card use. */}
+              {since && <span data-pp-member-since="">{since}</span>}
               {p.stats.is_id_verified && (
                 <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 max-lg:-order-1 max-lg:px-1.5 max-lg:py-0" style={ID_VERIFIED_PILL_STYLE}>
                   <IdVerifiedShield className="h-3.5 w-3.5" />
@@ -259,12 +266,16 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
         </div>
         {p.bio && <PublicProfileBio bio={p.bio} />}
         {/* Below lg the skills move into the Work tab (pp-skills-phone), keeping the header short. */}
+        {/* Fix queue 1203 V-184: the skills are what Hire me is about, so they read at 14px in full ink, after a label. */}
         {skills.length > 0 && (
-          <ul className="mt-3 flex flex-wrap justify-center gap-1.5 max-lg:hidden" aria-label="Skills" data-testid="pp-skills">
-            {skills.map((s) => (
-              <li key={s} className="rounded-full border border-border bg-muted/60 px-2.5 py-1 text-xs">{s}</li>
-            ))}
-          </ul>
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 max-lg:hidden" data-pp-skills-row="">
+            <span className="text-ds-14 font-medium text-muted-foreground">{wordInLang("pub.pp.canHelpWith", "Can help with:")}</span>
+            <ul className="flex flex-wrap justify-center gap-1.5 max-lg:hidden" aria-label="Skills" data-testid="pp-skills">
+              {skills.map((s) => (
+                <li key={s} className="rounded-full border border-border bg-muted/60 px-2.5 py-1 text-ds-14 text-foreground">{s}</li>
+              ))}
+            </ul>
+          </div>
         )}
         {/* Below lg: one row, the main action beside Share, its note under the row. */}
         <div className="max-lg:mt-3 max-lg:flex max-lg:flex-wrap max-lg:items-center max-lg:gap-x-2 max-lg:gap-y-1.5" data-testid="pp-actions">
@@ -300,8 +311,9 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
 
       <Pane hidden={hide("work")}>
         {work.length > 0 ? (
-          <section className="rounded-2xl border border-border bg-card p-4 shadow-sm" aria-label="Recent work" data-testid="pp-work">
-            <HelperWorkPhotos urls={work} />
+          // FTU-0226: the Work tab holds several sections, so each is a plain panel below lg with a visible heading.
+          <section className={`rounded-2xl border border-border bg-card p-4 shadow-sm ${PHONE_PLAIN}`} aria-label="Work photos" data-testid="pp-work" data-pp-plain="">
+            <HelperWorkPhotos urls={work} title="Work photos" sectionHeading />
           </section>
         ) : isMe ? (
           <section className="rounded-2xl border border-dashed border-border bg-card p-4 text-center" aria-label="Recent work" data-testid="pp-work-empty">
@@ -318,9 +330,18 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
       <Pane hidden={hide("work")}><PublicJobPhotos handle={p.handle} /></Pane>
       {ctaReady && isMe && <Pane hidden={hide("work")}><MyJobPhotosPicker handle={p.handle} /></Pane>}
 
-      {nothing && (
+      {/* Fix queue 1203 FTU-0220: your own empty page speaks to you, with the ways to fill it. */}
+      {nothing && (ctaReady && isMe ? (
+        <p className="text-center text-ds-14 text-muted-foreground" data-pp-own-nothing="">
+          {wordInLang("pub.pp.ownNothing", "You haven’t posted anything yet.")}{" "}
+          <Link to="/post-job" className="font-semibold text-foreground underline">{wordInLang("pub.pp.postJob", "Post a job")}</Link>,{" "}
+          <Link to={SELL_START_PATH} className="font-semibold text-foreground underline">{wordInLang("pub.pp.listItem", "list an item")}</Link>
+          {wordInLang("pub.pp.or", ", or ")}
+          <Link to="/profile?tab=profile" className="font-semibold text-foreground underline">{wordInLang("pub.pp.addSkills", "add your skills")}</Link>.
+        </p>
+      ) : (
         <p className="text-center text-ds-14 text-muted-foreground">{unnamed ? "This member" : first} hasn&apos;t posted anything yet.</p>
-      )}
+      ))}
 
       {/* Profile leftovers 11-05: "See the whole sale" lands here now; the same moving-sale banner /user draws. */}
       <Pane hidden={hide("sale")}><PublicProfileMovingSale handle={p.handle} currentUserId={viewerId} isMe={isMe} /></Pane>
@@ -343,10 +364,11 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
                       )}
                     </div>
                     <div className="p-2 max-lg:pointer-events-none max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 max-lg:bg-gradient-to-t max-lg:from-black/75 max-lg:to-transparent max-lg:px-1 max-lg:pb-1 max-lg:pt-5" data-pp-tile-text="">
-                      <p className="truncate text-ds-14 font-semibold text-foreground max-lg:sr-only" title={l.title}>{l.title}</p>
+                      {/* Fix queue 1203 V-183: two lines before the title is cut, so an item can be told apart. */}
+                      <p className="line-clamp-2 break-words text-ds-14 font-semibold text-foreground max-lg:sr-only" title={l.title}>{l.title}</p>
                       {/* Owner 11-27 (polish audit #2, "One price, fee included"): ONE price, the buyer's total with the fee in it. */}
                       <p className="text-ds-13 text-muted-foreground max-lg:leading-tight">
-                        <span data-pp-list-price="" className="text-ds-14 font-bold tabular-nums text-foreground max-lg:text-white">{buyerPriceLabel(l.current_price_cents)}</span><span className="max-lg:hidden">{l.area_label ? ` · ${l.area_label}` : ""}</span>
+                        <span data-pp-list-price="" className="text-ds-14 font-bold tabular-nums text-foreground max-lg:text-white">{buyerPriceLabel(l.current_price_cents)}</span>{/* V-179: the item's place is where it is picked up, which can differ from the member's town above. */}<span className="max-lg:hidden" data-pp-list-area="">{l.area_label ? ` · ${wordInLang("pub.pp.pickup", `Pickup: ${l.area_label}`, { area: l.area_label })}` : ""}</span>
                       </p>
                     </div>
                   </Link>
@@ -365,13 +387,16 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
       {p.jobs.length > 0 && (
         <Pane hidden={hide("jobs")}>
           <Section id="pp-jobs" title="Open jobs" icon={Briefcase}>
+            {/* Fix queue 1203 V-185: under the heading, at 14px, saying what Apply is and where sign-up brings you back to. */}
+            {!signedIn && <p className="mb-3 text-ds-14 text-muted-foreground" data-pp-jobs-help="">{wordInLang("pub.pp.applyHelp", "Get paid to do these jobs. Applying needs a free account. You’ll come right back to this job after signing up.")}</p>}
             <ul className="flex flex-col gap-2">
               {p.jobs.map((j) => (
                 <li key={j.id} className="flex items-center gap-3 rounded-xl border border-border bg-background p-3">
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2 text-ds-15 font-semibold text-foreground">{j.title}</p>
                     <p className="text-ds-13 text-muted-foreground">
-                      {[jobCategoryLabel(j.category), j.town, `$${Math.round(Number(j.budget))}`].filter(Boolean).join(" · ")}
+                      {/* FTU-0199: the same price Search and Browse show for this job (searchJobPrice), never the raw budget. */}
+                      {[jobCategoryLabel(j.category), j.town, jobPrice(j)].filter(Boolean).join(" · ")}
                     </p>
                   </div>
                   <Button asChild size="sm" className="rounded-full shrink-0">
@@ -380,14 +405,13 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
                 </li>
               ))}
             </ul>
-            {!signedIn && <p className="mt-2 text-ds-13 text-muted-foreground">Free to sign up. We bring you right back.</p>}
           </Section>
         </Pane>
       )}
 
       {((p.helpr.jobs_done ?? 0) > 0 || p.helpr.reviews.length > 0) && (
         <Pane hidden={hide("work")}>
-          <Section id="pp-helpr" title="Helpr work" icon={Star}>
+          <Section id="pp-helpr" title="Jobs done" icon={Star} headingOnPhone>
             <p className="text-ds-14 text-foreground">
               {(p.helpr.jobs_done ?? 0)} job{p.helpr.jobs_done === 1 ? "" : "s"} done
             </p>
@@ -401,6 +425,16 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
             {/* M2 (audit 11-05): count, kind of work, month, the reply, and See all. */}
             <PublicProfileReviews reviews={p.helpr.reviews} total={reviewTotal(p)} first={first} />
           </Section>
+        </Pane>
+      )}
+
+      {/* FTU-0198: reviews the member got as a job's poster, kept out of Helpr work and its count. */}
+      {posterReviews.length > 0 && (
+        <Pane hidden={hide("work")}>
+          <section className={`rounded-2xl border border-border bg-card p-4 pt-1 shadow-sm ${PHONE_PLAIN}`} data-testid="pp-poster-reviews" data-pp-plain="">
+            <PublicProfileReviews reviews={posterReviews} total={posterTotal} first={first}
+              title={posterTotal === 1 ? wordInLang("pub.pp.posterReviews1", "From jobs posted · 1 review") : wordInLang("pub.pp.posterReviewsN", `From jobs posted · ${posterTotal} reviews`, { n: posterTotal })} />
+          </section>
         </Pane>
       )}
 
@@ -419,7 +453,9 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
                       comes back to it. Never on your own page. */}
                   {!isMe && (
                     <Button asChild variant="outline" size="sm" className="shrink-0 rounded-full">
-                      <Link to={guestAware(quickListHref(w), signedIn)} data-testid="pp-wanted-reply">I have this</Link>
+                      {/* Fix queue 1203 FTU-1325: a member answers on the Wanted tab, where a listing they already have can
+                          answer it; the quick list rides along for when the post is out of their reach. */}
+                      <Link to={signedIn ? wantedAnswerHref(w) : guestAware(quickListHref(w), signedIn)} state={signedIn ? { quickList: quickListHref(w) } : undefined} data-testid="pp-wanted-reply">I have this</Link>
                     </Button>
                   )}
                 </li>
@@ -487,20 +523,18 @@ export default function PublicProfilePage() {
       // Polish 12-02 #185: in the reader's language, like the own-hidden branch above (English unchanged).
       title={wordInLang("pub.profileGone.title", "This profile isn't available")}
       body={wordInLang("pub.profileGone.body", "The link may be old, or this profile isn't public right now.")}
-      action={
-        <Button asChild className="btn-grad-primary rounded-full">
-          <Link to={user ? "/home" : "/"}>{wordInLang("pub.goHome", "Go home")}</Link>
-        </Button>
-      }
+      action={<ProfileGoneActions signedIn={!!user} />}
     />
   );
   const isMe = !!me?.handle && !!q.data && me.handle === q.data.handle;
   const ctaReady = !user || !meLoading;
   // H5 (audit 11-05): a member on someone else's page gets /user's Save, Report and Block (never a guest, never you).
-  const memberActions = user && q.data && ctaReady && !isMe
+  const memberActions = user && q.data && ctaReady && !isMe && !q.data.blocked_by_me
     ? <PublicProfileMemberActions handle={q.data.handle} name={q.data.name} currentUserId={user.id} />
     : null;
   const title = q.data?.name ?? "Profile";
+  // V-177: once the card paints the name under the photo (every width now), the title row paints none of its own.
+  const desktopHidesTitle = !!q.data;
   const body = (
     <>
       {/* The canonical names the current handle, never an old one the link still carries. */}
@@ -513,6 +547,9 @@ export default function PublicProfilePage() {
         <ErrorState variant="inline" title="We couldn't load this profile." onRetry={() => void q.refetch()} />
       ) : !q.data ? (
         unavailable
+      ) : q.data.blocked_by_me ? (
+        // FTU-0208: someone you blocked: hidden, with Unblock, as on /user (Q367).
+        <PublicProfileBlocked handle={q.data.handle} blockedUserId={q.data.blocked_user_id ?? null} currentUserId={user?.id ?? null} />
       ) : (
         <ProfileBody p={q.data} signedIn={!!user} isMe={isMe} ctaReady={ctaReady} viewerId={user?.id ?? null} guestShell={guestShell} />
       )}
@@ -521,7 +558,7 @@ export default function PublicProfilePage() {
   // Owner 11-14 (Depop review item 10): on a phone the name is painted beside the photo in the header (pp-name-phone),
   // so the title row keeps the h1 for screen readers only (phoneHidesTitle), once there is a profile to name.
   return guestShell ? (
-    <PublicHeaderPage title={title} backTo="/" titleActions={memberActions} phoneHidesTitle={!!q.data} bottomPaddingClassName="pb-12 md:pb-16">
+    <PublicHeaderPage title={title} backTo="/" titleActions={memberActions} phoneHidesTitle={!!q.data} hidesTitle={desktopHidesTitle} bottomPaddingClassName="pb-12 md:pb-16">
       {/* F253 (whole-app audit 11-10, measured B3g 11-12): /u/nobody shifted 0.405 when the skeleton gave way to the
           shorter "isn't available" card and the site footer slid up into the first screen. The body holds at least a
           screen's height in every state, so the footer starts below the fold and never moves into view on load
@@ -529,7 +566,7 @@ export default function PublicProfilePage() {
       <div className="min-h-[100dvh]" data-testid="pp-body">{body}</div>
     </PublicHeaderPage>
   ) : (
-    <AppPage title={title} backTo={user ? "/home" : "/"} titleActions={memberActions} phoneHidesTitle={!!q.data}>
+    <AppPage title={title} backTo={user ? "/home" : "/"} titleActions={memberActions} phoneHidesTitle={!!q.data} hidesTitle={desktopHidesTitle}>
       {body}
     </AppPage>
   );

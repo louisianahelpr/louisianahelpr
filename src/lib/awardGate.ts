@@ -288,6 +288,8 @@ export function pendingAcceptStatus(missing: readonly AcceptMissing[]): { headli
  */
 /** The applicants list's one ID line (Jobs audit 11-21, G10: once above the list, not on every card). */
 export const APPLICANTS_ID_NOTE = "Helprs verify their ID when they accept your offer.";
+/** FTU-1701 (audit 12-03): the same line for a poster whose own ID is not verified yet (owner 2026-11-20: at the offer). */
+export const APPLICANTS_ID_NOTE_WITH_POSTER = "Helprs verify their ID when they accept your offer. You verify yours once, when you send your first offer.";
 
 export function applicantIdNote(helperName?: string | null): string {
   const who = helperName?.trim() || "This Helpr";

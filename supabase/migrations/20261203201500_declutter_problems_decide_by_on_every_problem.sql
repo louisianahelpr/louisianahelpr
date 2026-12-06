@@ -1,0 +1,15 @@
+-- FTU-0820 (first-time user audit 12-03, Medium, trust): an open Declutter problem gave no time frame. The money is held
+-- and the other side is asked to add theirs with no date, so nobody knows how long it takes.
+--
+-- What was there: declutter_problems.decide_by (20261102041000, lead 11-01: "when it reaches Louisiana Helpr + 48 h",
+-- display only) was filled only by the BEFORE INSERT trigger declutter_problem_refund_side, and only on a sale that has
+-- a refund request. Every other problem (a no-show, damage, not received, a Helpr's report, the 60-day held sale) had
+-- decide_by NULL, so the order cards had no date to show.
+--
+-- The fix: the same 48-hour, display-only time on every new problem, as a column default. The refund trigger already
+-- does COALESCE(NEW.decide_by, now() + 48 h), so a problem on a sale with a refund request gets the same time as before.
+-- Nothing happens on its own at decide_by (no sweep, no alert), exactly as 20261102041000 says. Rows already open keep
+-- what they have. The column is already readable by members (20261103235037).
+--
+-- MONEY: none. REPLAY-SAFE: SET DEFAULT is idempotent; the column exists since 20261102041000.
+ALTER TABLE public.declutter_problems ALTER COLUMN decide_by SET DEFAULT (now() + interval '48 hours');

@@ -22,13 +22,19 @@ import { ListRow } from "@/components/ui/ListRow";
 import { ShopTalkFromLink } from "@/components/shops/ShopTalk";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { fetchMyShopTalks, MY_SHOP_TALKS_KEY, type ShopTalkRow } from "@/lib/shops/talk";
-import { CONVERSATION_ROW_AVATAR, CONVERSATION_ROW_FRAME } from "./ConversationRow";
+import { Skeleton } from "@/components/ui/skeleton";
+import { CONVERSATION_ROW_AVATAR, CONVERSATION_ROW_FRAME, UNREAD_MARK } from "./ConversationRow";
 import { rowAge } from "./rowAge";
+import "@/lib/i18n/enMessages";
+import { t } from "@/lib/i18n/language";
 
-/** "You wrote last" / "The shop wrote last" / "The shopper wrote last": all the row knows (no words). */
-function shopTalkRowLine(row: Pick<ShopTalkRow, "side" | "last_mine">): string {
-  if (row.last_mine) return "You wrote last";
-  return row.side === "buyer" ? "The shop wrote last" : "The shopper wrote last";
+/**
+ * SHO-408: all the row knows (no words). A shopper reads "You wrote last" / "The shop wrote last" (the title is
+ * already the shop's name); the shop's owner reads "Your shop · You answered" / "Your shop · Waiting on your answer".
+ */
+export function shopTalkRowLine(row: Pick<ShopTalkRow, "side" | "last_mine">): string {
+  if (row.side === "buyer") return row.last_mine ? t("msg.ot.youLast") : t("msg.shop.shopLast");
+  return `${t("msg.shop.yourShop")} · ${row.last_mine ? t("msg.shop.youAnswered") : t("msg.shop.waitingOnYou")}`;
 }
 
 export function ShopTalkRows({ empty, onlyUnread = false }: { empty: ReactNode; onlyUnread?: boolean }) {
@@ -37,7 +43,8 @@ export function ShopTalkRows({ empty, onlyUnread = false }: { empty: ReactNode; 
   const openTalk = (talkId: string) => {
     const next = new URLSearchParams(params);
     next.set("talk", talkId);
-    setParams(next);
+    // SHO-410: closing the sheet goes back over this push instead of adding a second copy of the page.
+    setParams(next, { state: { talkPushed: true } });
   };
   if (talks.isError) {
     return (
@@ -46,7 +53,22 @@ export function ShopTalkRows({ empty, onlyUnread = false }: { empty: ReactNode; 
       </div>
     );
   }
-  if (talks.isPending) return null;
+  // SHO-409: two row-shaped placeholders while the list loads, so the pane is never blank and nothing jumps.
+  if (talks.isPending) {
+    return (
+      <div className={empty ? "px-3 py-3" : undefined} role="status" aria-label="Loading your shop chats" data-shop-talk-loading="">
+        {[0, 1].map((i) => (
+          <div key={i} className={CONVERSATION_ROW_FRAME} aria-hidden="true">
+            <Skeleton className={`${CONVERSATION_ROW_AVATAR} shrink-0 rounded-full`} />
+            <span className="flex-1 min-w-0 space-y-2">
+              <Skeleton className="h-3.5 w-2/5" />
+              <Skeleton className="h-3 w-3/5" />
+            </span>
+          </div>
+        ))}
+      </div>
+    );
+  }
   // S2-016: Messages -> Unread lists only the chats with an unread message.
   const rows = onlyUnread ? talks.data.filter((r) => r.unread) : talks.data;
   if (rows.length === 0) return <>{empty}</>;
@@ -55,7 +77,7 @@ export function ShopTalkRows({ empty, onlyUnread = false }: { empty: ReactNode; 
     <section className={empty ? "px-3 py-3" : undefined} aria-label="Shop chats" data-shop-talk-list="">
       <ul className="space-y-1">
         {rows.map((row) => {
-          const line = `${row.side === "shop" ? "Your shop" : "A shop"} · ${shopTalkRowLine(row)}`;
+          const line = shopTalkRowLine(row);
           return (
             <li key={row.talk_id}>
               <ListRow className={`${CONVERSATION_ROW_FRAME} justify-start`}
@@ -64,10 +86,11 @@ export function ShopTalkRows({ empty, onlyUnread = false }: { empty: ReactNode; 
                   aria-hidden="true">
                   <Store className="w-5 h-5" />
                 </span>
+                {/* SHO-407: the same unread mark as job and Declutter rows, on the avatar's corner. */}
+                {row.unread && <span className="relative -ml-3 -mt-9 h-2.5 w-2.5 shrink-0 self-start rounded-full" style={UNREAD_MARK} role="status" aria-label={t("msg.shop.unread")} data-shop-talk-unread="" />}
                 <span className="flex-1 min-w-0">
                   <span className="flex items-center gap-1.5">
                     <span className={`font-sans truncate min-w-0 grow text-ds-15 ${row.unread ? "font-bold" : "font-semibold"}`} title={row.other_label}>{row.other_label}</span>
-                    {row.unread && <span className="text-ds-11 font-semibold px-1.5 py-0.5 rounded-full shrink-0 bg-primary/10 text-foreground" data-shop-talk-new="">New</span>}
                     <span className="ml-auto shrink-0 text-ds-11 text-muted-foreground whitespace-nowrap">{rowAge(row.last_at)}</span>
                   </span>
                   <span className="block text-ds-12 text-muted-foreground line-clamp-2 [overflow-wrap:anywhere]" data-shop-talk-line="" title={line}>

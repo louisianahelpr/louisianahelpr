@@ -80,7 +80,7 @@ export function SellerAfterActions({ order, booking, itemsCents, problemOpen, re
   return (
     <div className="space-y-2" data-seller-after-actions="">
       <PickupStatus orderId={order.orderId} handover={order.handover as "porch" | "pickup_home" | "meetup"} side="seller" slot={booking?.slot_start ?? null}
-        day={booking?.pickup_day ?? null} itemsCents={itemsCents} problemOpen={problemOpen} refunded={refunded} part="money" />
+        day={booking?.pickup_day ?? null} itemsCents={itemsCents} itemCount={order.lines.length} problemOpen={problemOpen} refunded={refunded} part="money" />
       {/* Polish audit 11-27 #12: one row of 14px text buttons instead of three stacked outline pills; every action stays
           (each keeps its own rules for when it shows), and the next step above is the card's one filled button. */}
       <div className="flex flex-wrap items-center gap-x-5" data-sale-secondary="">

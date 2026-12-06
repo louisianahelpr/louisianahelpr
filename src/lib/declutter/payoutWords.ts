@@ -16,6 +16,15 @@ import "@/lib/i18n/enDeclPayout";
  */
 export const PAYOUT_TRIES = 12;
 
+/**
+ * DEC-293 / FTU-0082: a sale payout still to send: pending or failed, above $0 and still in the run's tries (the rows
+ * Declutter sales lists as "Not sent yet" / "Didn't go through"). You › Money's tile and Home's money strip both count
+ * these.
+ */
+export function saleStillToSend(r: { status: string; amount_cents: number; attempts?: number | null }): boolean {
+  return (r.status === "pending" || r.status === "failed") && r.amount_cents > 0 && (r.attempts ?? 0) < PAYOUT_TRIES;
+}
+
 /** The words of each status (dictionary keys: audit 11-20 night Low 6; English in enDeclPayout.ts). */
 const PAYOUT_WORDS: Record<MyPayout["status"], MsgKey> = {
   // 141d: the payout waits until the sale is final (20261026155251).

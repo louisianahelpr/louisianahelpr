@@ -1,6 +1,7 @@
 import type { OpenProblem, ProblemReason } from "@/lib/declutter/handover";
 import type { MsgKey } from "@/lib/i18n/en";
 import { t, useLanguage } from "@/lib/i18n/language";
+import { decideByWords } from "@/lib/declutter/decideBy";
 // Audit 11-30 #7 (High): every word on the note comes from the dictionary (enDeclSell.ts / esDeclSell.ts "dpr.*").
 import "@/lib/i18n/enDeclSell";
 
@@ -48,8 +49,12 @@ const BY_KEY: Record<By, MsgKey> = { you: "dpr.by.you", buyer: "dpr.by.buyer", s
 /** F360a: the buyer's choice in a sentence (the form says "Refund me" / "Swap / fix it"). */
 const WANTS_WORDS: Record<NonNullable<OpenProblem["buyer_wants"]>, MsgKey> = { refund: "dpr.wants.refund", swap_fix: "dpr.wants.swap_fix" };
 
-export function ProblemOpenNote({ problem, side, answered = false, delivery = false }: { problem: OpenProblem; side: "buyer" | "seller"; answered?: boolean; delivery?: boolean }) {
-  const { t } = useLanguage();
+/**
+ * `otherSideAdded`: the side that did not report has already added its side (declutter_order_problem's other_side_at
+ * or other_side_note), so the 2-day line stops asking for it.
+ */
+export function ProblemOpenNote({ problem, side, answered = false, delivery = false, otherSideAdded = false }: { problem: OpenProblem; side: "buyer" | "seller"; answered?: boolean; delivery?: boolean; otherSideAdded?: boolean }) {
+  const { t, lang } = useLanguage();
   // NIGHT-BUYINGopenpr-8: "the helpr" was written with a small h; Helpr is a name (the next box says "The Helpr").
   const by: By = problem.reporter_side === side ? "you" : problem.reporter_side === "helpr" ? "helpr" : problem.reporter_side === "buyer" ? "buyer" : "seller";
   // A buyer's no-show report the seller answered (declutter_answer_no_show): whose report it is, and who answered it.
@@ -63,6 +68,17 @@ export function ProblemOpenNote({ problem, side, answered = false, delivery = fa
     : problem.reason === "other" || !REASON_WORDS[problem.reason] ? t(REPORTED_KEY[by])
     : t("dpr.reasonBy", { reason: t(REASON_WORDS[problem.reason]), by: t(BY_KEY[by]) });
   const PROBLEM_NEXT = t("dpr.next");
+  // FTU-0820 (audit 12-03): when we usually decide (decide_by, 48 h after it opened, display only), so both sides know
+  // how long the money waits and by when to add their side. Once that time has passed it says so instead of a date.
+  // A buyer's no-show report nobody has answered runs on the 24-hour answer rule (dpr.noShow.*, and the buyer gets it
+  // all back if no answer comes), not the 2-day one, so the 2-day line waits until it is answered. A Helpr's "the seller
+  // wasn't there" report has no answer rule (an admin decides it), so it keeps the line.
+  const decideAt = problem.decide_by ? Date.parse(problem.decide_by) : NaN;
+  const noShowWaiting = noShowByBuyer && !answered;
+  const decideLine = !Number.isFinite(decideAt) || noShowWaiting ? null
+    : decideAt < Date.now() ? t("dpr.decideLate")
+    // FTU-0820 review: "Add your side before then" only while this side still owes it; the date in the reader's language.
+    : t(problem.reporter_side === side || otherSideAdded ? "dpr.decideBy" : "dpr.decideByAddSide", { when: decideByWords(problem.decide_by!, lang) });
   return (
     <div role="status" className="rounded-xl border border-border px-3 py-2 text-ds-13" style={{ background: "hsl(var(--burnt-sienna) / 0.08)" }} data-problem-open="">
       <p className="font-semibold">{t(PROBLEM_OPEN_HEADLINE)}</p>
@@ -77,6 +93,7 @@ export function ProblemOpenNote({ problem, side, answered = false, delivery = fa
         <p className="text-foreground" data-problem-wants="">{t(side === "buyer" ? "dpr.youAskedFor" : "dpr.buyerAsksFor", { wants: t(WANTS_WORDS[problem.buyer_wants]) })}</p>
       )}
       <p className="text-muted-foreground" data-problem-next="">{PROBLEM_NEXT}</p>
+      {decideLine && <p className="text-muted-foreground" data-problem-decide-by="">{decideLine}</p>}
     </div>
   );
 }

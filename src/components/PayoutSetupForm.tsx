@@ -390,6 +390,8 @@ export function PayoutSetupForm({ onSettled }: {
             >
               {wordInLang("mny.ps.whereTitle", "Where should we send your money?")}
             </p>
+            {/* DEC-285: a cleared account says why setup is back, instead of reading like a new member's card. */}
+            {status?.cleared && <p data-payout-cleared="" className="font-sans mt-1 text-ds-13" style={{ color: "hsl(var(--ink-deep))" }}>{wordInLang("mny.ps.cleared", "Set up payouts again to get paid. Your earlier payout account can no longer be used.")}</p>}
             <p className="font-sans mt-1 text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               {payoutSources}
             </p>

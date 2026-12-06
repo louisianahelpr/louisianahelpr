@@ -4,7 +4,7 @@
  */
 import type { DeclutterItem } from "@/lib/declutter/api";
 import type { MyPayout } from "@/lib/declutter/handover";
-import { soldPayoutWords } from "@/lib/declutter/soldPayout";
+import { soldPayoutWords, type SoldPayoutWait } from "@/lib/declutter/soldPayout";
 import { nextStepWords, type NextStepValue } from "@/lib/nextStepWords";
 import { sellerStatusLabel } from "./declutterUi";
 import "@/lib/i18n/enDeclutter";
@@ -35,10 +35,10 @@ const SELLER_MOVE: Partial<Record<DeclutterItem["status"], MsgKey>> = {
   pending_seller_approval: "decl.move.pending_seller_approval",
 };
 
-export function listingNextStep(item: DeclutterItem, saleCents?: number, payout?: MyPayout | null, problemOpen = false, tradedFor: string | null = null): NextStepValue {
+export function listingNextStep(item: DeclutterItem, saleCents?: number, payout?: MyPayout | null, problemOpen = false, tradedFor: string | null = null, wait: SoldPayoutWait = {}): NextStepValue {
   const move = SELLER_MOVE[item.status];
   if (move) return { who: "you", text: t(move) };
-  return { who: item.status === "pending_review" ? "them" : "info", text: listingStatusLine(item, saleCents, payout, problemOpen, tradedFor) };
+  return { who: item.status === "pending_review" ? "them" : "info", text: listingStatusLine(item, saleCents, payout, problemOpen, tradedFor, wait) };
 }
 
 /** The Selling row's one line: "May drop tonight" when tonight's price drop may run, else the next-step words. */
@@ -46,7 +46,7 @@ export function listingRowLine(next: NextStepValue, drop: boolean): string {
   return drop ? t("decl.mayDrop") : nextStepWords(next);
 }
 
-function listingStatusLine(item: DeclutterItem, saleCents?: number, payout?: MyPayout | null, problemOpen = false, tradedFor: string | null = null): string {
+function listingStatusLine(item: DeclutterItem, saleCents?: number, payout?: MyPayout | null, problemOpen = false, tradedFor: string | null = null, wait: SoldPayoutWait = {}): string {
   // B48 live check 2026-10-29: porch + meetup read only "Porch pickup". Every ticked way, in checkout's order and words.
   const ways = WAY_ORDER.filter((w) => item.handovers?.includes(w));
   // F359b (audit 11-10): a free listing read "For sale · Porch pickup"; it is Free, as on its card.
@@ -58,6 +58,6 @@ function listingStatusLine(item: DeclutterItem, saleCents?: number, payout?: MyP
   // Lead 11-08: a trade moves no money, so no payout words follow "Traded for <item>".
   if (tradedFor && (item.status === "reserved" || item.status === "sold" || item.status === "completed")) return base;
   // Deep audit #60: a sold listing's line also says where its payout stands (soldPayout.ts); D2-2: held while a problem is open.
-  const paid = item.status === "sold" || item.status === "completed" ? soldPayoutWords(item.status, saleCents, payout, undefined, problemOpen) : null;
+  const paid = item.status === "sold" || item.status === "completed" ? soldPayoutWords(item.status, saleCents, payout, undefined, problemOpen, wait) : null;
   return paid ? `${base} · ${paid}` : base;
 }

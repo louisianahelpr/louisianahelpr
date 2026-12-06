@@ -29,7 +29,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 |---|---|---|---|---|
 | `src/components/admin/AdminAuditLog.tsx` | checkbox/switch/radio×1 |  |  | audit-show-test |
 | `src/components/admin/AdminBanReview.tsx` | textarea×2 |  |  | Ban reason · Dismissal note |
-| `src/components/admin/AdminCredentialQueue.tsx` | input×2, textarea×1 | checkbox |  | Credential rejection reason · Open credential document |
+| `src/components/admin/AdminCredentialQueue.tsx` | input×2, textarea×1 | checkbox |  | Credential rejection reason · e.g. The photo is blurry · Open credential document |
 | `src/components/admin/adminDisputes/DisputeCard.tsx` | input×1, textarea×4 | range | 500, 1000 | e.g. the job was never paid for · admin-dispute-party · Helpr |
 | `src/components/admin/AdminExceptionQueue.tsx` | input×1, textarea×2 | checkbox |  | Resolution note |
 | `src/components/admin/AdminFraudDashboard.tsx` | select×1 |  |  | Flag type |
@@ -54,7 +54,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/admin/adminReports/ShopReportPanel.tsx` | textarea×1 |  | 500 | shop-report-links · Reason the owner reads |
 | `src/components/admin/adminReports/WantedReportPanel.tsx` | textarea×1 |  | 500 | Photos on this post · Reason the poster reads |
 | `src/components/admin/AdminSettings.tsx` | input×1 | url |  | socialWebhook · Remove admin · Search users |
-| `src/components/admin/AdminShopsOrders.tsx` | input×4, textarea×2 | text, radio | 500 | admin-shops-hand-refund · Loading the Shops queue · admin-shops-not-deployed · admin-shops-intro · admin-shops-problem · admin-shops-payout · admin-shops-payout-gave-up · admin-shops-payouts-on-their-way |
+| `src/components/admin/AdminShopsOrders.tsx` | input×4, textarea×2 | text, radio | 500 | admin-shops-hand-refund · Loading the Shops queue · admin-shops-not-deployed · admin-shops-facilitator · admin-shops-intro · admin-shops-problem · admin-shops-payout · admin-shops-payout-gave-up |
 | `src/components/admin/AdminUserNotes.tsx` | textarea×2, select×2 |  |  | New admin note · Note category · Edit note · Delete note |
 | `src/components/admin/AdminUsers.tsx` | input×1, select×1 | search |  | Name, email, phone, job ID · Clear search · Sort by · admin-user-summaries-failed |
 | `src/components/admin/AdminWishLinks.tsx` | input×1 | text | 500 | Paste our affiliate link (https://…) |
@@ -259,7 +259,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
 | `src/components/declutter/DeclutterListingDefaults.tsx` | checkbox/switch/radio×4 |  |  | defaults-ways |
-| `src/components/declutter/SellerDeliverySettings.tsx` | input×3, checkbox/switch/radio×3, date/calendar×1 | text, date |  | Your delivery · Your delivery price and times · sd-enabled · sd-price-label · sd-rate · Delivery price in dollars · sd-rate-help · sd-free-over-on |
+| `src/components/declutter/SellerDeliverySettings.tsx` | input×3, checkbox/switch/radio×3, date/calendar×1 | text, date |  | sd-enabled · sd-price-label · sd-rate · sd-rate-help · sd-free-over-on · sd-free-over · sd-free-over-help · sd-radius-label |
 | `src/components/declutter/SellMeetupSpots.tsx` | input×1 | text | 80 | sell-meetup-spots · meet-spots-title |
 | `src/components/declutter/SellPorchPlaces.tsx` | input×1 | text | 40 |  |
 
@@ -274,7 +274,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
 | `src/pages/info/giftGuides/GiftGuideMyList.tsx` | input×1 | text |  | gift-my-list · gift-wish-name-help |
-| `src/pages/info/giftGuides/GiftGuideShare.tsx` | input×1 | search |  | gift-search · gift-search-results |
+| `src/pages/info/giftGuides/GiftGuideShare.tsx` | input×2 | text, search |  | gift-search · gift-search-results |
 | `src/pages/info/giftGuides/SmallBizSubmitForm.tsx` | input×4, textarea×1, checkbox/switch/radio×1 | text, url, email |  | true · gg-sbs-towns |
 
 ## /gift-guides, /gift-guides/planner, /gift-guides/:slug, /gift-guides/list/:code
@@ -448,7 +448,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
 | `src/components/EarningsExport.tsx` | select×2, date/calendar×2 |  |  | Date Range · Month · Choose a start date · Choose an end date |
-| `src/components/HelperAvailability.tsx` | checkbox/switch/radio×2 |  |  |  |
+| `src/components/HelperAvailability.tsx` | checkbox/switch/radio×2 |  |  | availability-loading |
 | `src/components/money/MoneyHelp.tsx` | textarea×1 |  | 500 | money-help-question |
 | `src/components/notificationPreferences/constants.tsx` | input×1, date/calendar×1 | time |  |  |
 | `src/components/notificationPreferences/QuietTimeInput.tsx` | input×1, date/calendar×1 | time |  |  |
@@ -456,9 +456,9 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/notificationPreferences/SwitchSlot.tsx` | checkbox/switch/radio×1 |  |  | Saving |
 | `src/components/payouts/PayoutBusinessFields.tsx` | input×1, checkbox/switch/radio×1 | text | 120 | payout-is-business · payout-business-name |
 | `src/components/profile/AccessibilityTab.tsx` | checkbox/switch/radio×1 |  |  | a11y-bigger-text |
-| `src/components/profile/AvailabilityTab.tsx` | checkbox/switch/radio×2 |  |  | show-near-you-row |
+| `src/components/profile/AvailabilityTab.tsx` | checkbox/switch/radio×2 |  |  | availability-who-sees · show-near-you-row · availability-status-failed |
 | `src/components/profile/AvatarCropDialogView.tsx` | input×1 | range |  | Zoom |
-| `src/components/profile/CredentialsTab.tsx` | input×1 | text |  | business-name · e.g. Bayou Plumbing LLC · business-name-help |
+| `src/components/profile/CredentialsTab.tsx` | input×1 | text |  | credentials-privacy · business-name · e.g. Bayou Plumbing LLC · business-name-help |
 | `src/components/profile/credentialsTab/CredentialCard.tsx` | input×2 | text, file |  |  |
 | `src/components/profile/MonthlyGoalCard.tsx` | input×1 | number |  | Edit monthly goal · Monthly earnings goal in dollars · Save goal · Cancel |
 | `src/components/profile/ProfileEditForm.tsx` | input×4, textarea×1 | tel, text | 5 | phone · phone-error · phone-private · location · zipCode · zip-error · bio · bio-contact-leak |

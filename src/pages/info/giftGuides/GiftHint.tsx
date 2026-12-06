@@ -12,7 +12,7 @@ const listeners = new Set<() => void>();
 /** Dismissed this visit even when storage refused the write. */
 const dismissedNow = new Set<string>();
 
-const seen = (id: string): boolean => {
+export const seen = (id: string): boolean => {
   if (dismissedNow.has(id)) return true;
   try {
     return window.localStorage.getItem(PREFIX + id) === "1";

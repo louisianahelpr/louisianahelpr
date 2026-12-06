@@ -207,6 +207,8 @@ describe("Shops slice 1: hidden, gated, no contact details (20261017061155)", ()
       "20261203154500_shops_service_has_no_stock.sql": ["service_no_stock"],
       "20261203154755_shops_custom_only_and_setup.sql": ["custom_orders_need_setup"],
       "20261203155133_shops_ready_date_bounds_the_answer.sql": ["ready_date_passed", "accepted_after_ready_date"],
+      // Fix queue 12-03 Q5-106 SHO-428: a review is refused once the order's 30-day window is shut or a problem is open.
+      "20261204071406_shops_reviews_mine_window_and_sent_line.sql": ["review_window_closed"],
     };
     for (const [file, codes] of Object.entries(HELPR_FILES)) {
       const sql = blankSqlComments(readFileSync(join(MIG_DIR, file), "utf8"));

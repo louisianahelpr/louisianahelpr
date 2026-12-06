@@ -196,4 +196,10 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.w.finishSetup": "Terminar la configuración de pagos",
   "mny.ps.fixBank": "Arregle su banco en Stripe",
   "mny.ins.sales": "Lo vendido en Declutter",
+  "mny.back.success": "Bienvenido de nuevo. Stripe está revisando su banco. El dinero que se le debe sale en cuanto esté listo.",
+  "mny.back.refresh": "Stripe necesita un poco más. Toque Completar la verificación de Stripe abajo para terminar.",
+  "mny.addMyBank": "Agregar mi banco",
+  "mny.checkMyPayoutAccount": "Revisar mi cuenta de pagos",
+  "mny.ps.cleared": "Vuelva a configurar sus pagos para cobrar. Su cuenta de pagos anterior ya no se puede usar.",
+  "mny.saleChecking": "Sale en cuanto Stripe termine de revisar su banco.",
 };

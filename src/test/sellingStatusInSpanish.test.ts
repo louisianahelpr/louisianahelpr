@@ -7,7 +7,7 @@
  * @mutate src/components/declutter/declutterUi.tsx | const statusLabel = (status: DeclutterStatus) => tr(`decl.st.${status}` as MsgKey); | const statusLabel = (status: DeclutterStatus) => status as string;
  * @mutate src/components/declutter/listingStatusLine.ts | if (move) return { who: "you", text: t(move) }; | if (move) return { who: "you", text: move as string };
  * @mutate src/components/declutter/listingStatusLine.ts | ...ways.map((w) => t(`ho.title.${w}` as MsgKey))].join(" · "); | ...ways.map((w) => w)].join(" · ");
- * @mutate src/lib/declutter/soldPayout.ts | return t("decl.pay.after24"); | return "Paid 24 hours after the handover";
+ * @mutate src/lib/declutter/soldPayout.ts | return t(wait.sellerSaid ? "decl.pay.after48" : "decl.pay.after24"); | return "Paid 24 hours after the handover";
  * @mutate src/lib/declutter/soldPayout.ts | new Date(iso).toLocaleDateString(getLang() === "es" ? "es-US" : [], { | new Date(iso).toLocaleDateString([], {
  * @mutate src/lib/nextStepWords.ts | t("next.lead", { step: v.keepCase ? v.text : lowerFirst(v.text) }) | `Next: ${v.keepCase ? v.text : lowerFirst(v.text)}`
  * @mutate src/components/declutter/declutterUi.tsx | return STATUS_HELP_ON.has(status) ? tr(`decl.help.${status}` as MsgKey) : null; | return STATUS_HELP_ON.has(status) ? status : null;

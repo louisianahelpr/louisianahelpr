@@ -37,8 +37,8 @@ describe("past the Helpr's confirm deadline, no line says 'by' a time already go
     // Vacuity floor: deadline 11:00 AM is still ahead, so the line still names it.
     expect(helpr({ start_time: "13:00" })).toBe("Confirm you'll be at the job by Wed 11:00 AM");
     expect(poster({ start_time: "13:00", poster_confirmed_at: "t" })).toBe("Waiting on Jolie to confirm by Wed 11:00 AM");
-    // The Helpr confirmed: nothing passed for them; the poster's own confirm runs to the start (unchanged).
-    expect(helpr({ start_time: "11:00", helper_dayof_confirmed_at: "t" })).toBe("Waiting on Jolie to confirm by Wed 11:00 AM");
+    // The Helpr confirmed: nothing passed for them, and the poster's confirm gates nothing (JOB-614, 12-03).
+    expect(helpr({ start_time: "11:00", helper_dayof_confirmed_at: "t" })).toBe("Tap I'm on my way when you leave");
   });
 
   it("the poster's card line", () => {

@@ -76,7 +76,7 @@ export function BundleAsk({ item, others, viewerId, saveBoxShown = false }: {
   const ask = useMutation({
     mutationFn: () => requestBundle([...picked]),
     onSuccess: () => {
-      toast("Asked. The seller has 48 hours to answer. Nothing is charged until you pay.");
+      toast(t("dof.bq.asked"));
       setOpen(false);
       void qc.invalidateQueries({ queryKey: KEY });
     },
@@ -89,8 +89,8 @@ export function BundleAsk({ item, others, viewerId, saveBoxShown = false }: {
   if (openAsk) {
     return (
       <p data-bundle-ask-open="" className="rounded-2xl border border-border bg-card p-3 text-sm">
-        <span className="font-semibold">You asked this seller for {openAsk.items.length} items.</span>{" "}
-        {buyerStatusWords(openAsk)} See it in Buying.
+        <span className="font-semibold">{t("dof.bq.askedSeller", { n: openAsk.items.length })}</span>{" "}
+        {buyerStatusWords(openAsk)} {t("dof.bq.seeInBuying")}
       </p>
     );
   }
@@ -119,7 +119,7 @@ export function BundleAsk({ item, others, viewerId, saveBoxShown = false }: {
   return (
     <section data-bundle-ask="" aria-labelledby="bundle-ask-title" className="space-y-3 rounded-2xl border border-border bg-card p-4">
       <div className="space-y-1">
-        <h2 id="bundle-ask-title" className="text-base font-semibold">Ask for several items</h2>
+        <h2 id="bundle-ask-title" className="text-base font-semibold">{t("dof.bq.title")}</h2>
         {/* DEC-084: a missed checkout after the seller accepts is a strike, said before the ask is sent. */}
         <p className="text-sm text-muted-foreground">{t("dof.ba.intro")}</p>
       </div>
@@ -136,7 +136,7 @@ export function BundleAsk({ item, others, viewerId, saveBoxShown = false }: {
         ))}
       </ul>
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" variant="outline" onClick={() => setOpen(false)}>Not now</Button>
+        <Button type="button" variant="outline" onClick={() => setOpen(false)}>{t("dof.bq.notNow")}</Button>
         <Button
           type="button"
           data-bundle-ask-send=""
@@ -144,7 +144,7 @@ export function BundleAsk({ item, others, viewerId, saveBoxShown = false }: {
           disabled={pickedItems.length < BUNDLE_MIN_ITEMS || ask.isPending}
           onClick={() => ask.mutate()}
         >
-          {pickedItems.length < BUNDLE_MIN_ITEMS ? "Pick 2 or more" : `Ask for these ${pickedItems.length} (${formatPrice(bundleCheckoutTotalCents(pickedItems.map((p) => p.current_price_cents)))})`}
+          {pickedItems.length < BUNDLE_MIN_ITEMS ? t("dof.bq.pick2") : t("dof.bq.askFor", { n: pickedItems.length, total: formatPrice(bundleCheckoutTotalCents(pickedItems.map((p) => p.current_price_cents))) })}
         </Button>
       </div>
     </section>
@@ -158,9 +158,9 @@ function ItemLines({ r, pick, onPick }: { r: BundleRequest; pick?: Set<string>; 
         <li key={i.item_id} data-bundle-request-item="">
           <label className="flex min-h-11 items-center gap-3 py-2 text-sm">
             {pick && onPick && (
-              <Checkbox checked={pick.has(i.item_id)} onCheckedChange={(v) => onPick(i.item_id, v === true)} aria-label={i.title ?? "An item"} />
+              <Checkbox checked={pick.has(i.item_id)} onCheckedChange={(v) => onPick(i.item_id, v === true)} aria-label={i.title ?? t("dof.bq.anItem")} />
             )}
-            <span className="min-w-0 flex-1 line-clamp-2 break-words">{i.title ?? "An item"}</span>
+            <span className="min-w-0 flex-1 line-clamp-2 break-words">{i.title ?? t("dof.bq.anItem")}</span>
             {!pick && i.outcome && (
               <span className="shrink-0 text-xs text-muted-foreground">{bundleItemChip(i)}</span>
             )}
@@ -179,11 +179,11 @@ function SellerRequest({ r }: { r: BundleRequest }) {
     mutationFn: (ids: string[] | null) => answerBundle(r.id, ids),
     onSuccess: (n, ids) => {
       // -1: the buyer has no card saved; they were asked to save one and the request stays open (review 11-04).
-      toast(ids !== null && ids.length === 0 ? "Declined. The buyer is told."
-        : n < 0 ? "The buyer has no card saved yet. We asked them to add one; answer again once they do."
+      toast(ids !== null && ids.length === 0 ? t("dof.bq.declined")
+        : n < 0 ? t("dof.bq.noCard")
         // Q2731: every picked item sold or came down meanwhile; the request is closed and the buyer is told.
-        : n === 0 ? "Those items are no longer available, so nothing was accepted. The buyer is told."
-        : `Accepted ${n}. The buyer has 24 hours to pay.`);
+        : n === 0 ? t("dof.bq.noneLeft")
+        : t("dof.bq.acceptedN", { n }));
       void qc.invalidateQueries({ queryKey: ["declutter"] });
     },
     onError: (err) => toast.error(bundleErrorMessage(err)),
@@ -196,13 +196,13 @@ function SellerRequest({ r }: { r: BundleRequest }) {
   return (
     <li data-bundle-request-seller={r.id} className="space-y-3 rounded-2xl border border-border bg-card p-4">
       <p className="text-sm">
-        <span className="font-semibold">A buyer wants {r.items.length} of your items</span> ({itemPriceLabel(bundleTotalCents(r.items))} in all).
-        {" "}Answer by {whenWords(r.respond_by)}.
+        <span className="font-semibold">{t("dof.bq.buyerWants", { n: r.items.length })}</span>{" "}
+        {t("dof.bq.inAll", { total: itemPriceLabel(bundleTotalCents(r.items)), when: whenWords(r.respond_by) })}
       </p>
       <ItemLines r={r} pick={pick} onPick={onPick} />
       <div className="flex flex-wrap gap-2">
         <Button type="button" data-bundle-accept-all="" className="btn-grad-primary" disabled={answer.isPending} onClick={() => setConfirm(null)}>
-          Accept all
+          {t("dof.bq.acceptAll")}
         </Button>
         <Button
           type="button"
@@ -212,10 +212,10 @@ function SellerRequest({ r }: { r: BundleRequest }) {
           disabled={answer.isPending || all || pick.size === 0}
           onClick={() => setConfirm([...pick])}
         >
-          {all || pick.size === 0 ? "Pick some" : `Accept ${pick.size} picked`}
+          {all || pick.size === 0 ? t("dof.bq.pickSome") : t("dof.bq.acceptPicked", { n: pick.size })}
         </Button>
         <Button type="button" variant="ghost" data-bundle-decline="" disabled={answer.isPending} onClick={() => answer.mutate([])}>
-          Decline
+          {t("dof.bq.decline")}
         </Button>
       </div>
       <ConfirmSheet
@@ -238,16 +238,16 @@ function BuyerRequest({ r }: { r: BundleRequest }) {
   const live = r.status === "open" && new Date(r.respond_by).getTime() > Date.now();
   const back = useMutation({
     mutationFn: () => withdrawBundle(r.id),
-    onSuccess: () => { toast("Taken back. The seller won't see it anymore."); void qc.invalidateQueries({ queryKey: KEY }); },
+    onSuccess: () => { toast(t("dof.bq.takenBack")); void qc.invalidateQueries({ queryKey: KEY }); },
     onError: (err) => toast.error(bundleErrorMessage(err)),
   });
   return (
     <li data-bundle-request-buyer={r.id} data-bundle-status={r.status} className="space-y-2 rounded-2xl border border-border bg-card p-4">
-      <p className="text-sm"><span className="font-semibold">You asked for {r.items.length} items.</span> {buyerStatusWords(r)}</p>
+      <p className="text-sm"><span className="font-semibold">{t("dof.bq.askedFor", { n: r.items.length })}</span> {buyerStatusWords(r)}</p>
       <ItemLines r={r} />
       {live && (
         <Button type="button" variant="outline" data-bundle-withdraw="" disabled={back.isPending} onClick={() => back.mutate()}>
-          Take it back
+          {t("dof.bq.takeBack")}
         </Button>
       )}
     </li>
@@ -264,8 +264,8 @@ export function BundleRequestsSection({ side, userId }: { side: "buyer" | "selle
   }
   if (!rows.length) return null;
   return (
-    <section className="space-y-2" aria-label={side === "seller" ? "Bundle requests to answer" : "Your bundle requests"} data-bundle-requests={side}>
-      <h2 className="text-base font-semibold">{side === "seller" ? "Bundle requests to answer" : "Your bundle requests"}</h2>
+    <section className="space-y-2" aria-label={t(side === "seller" ? "dof.bq.toAnswer" : "dof.bq.yours")} data-bundle-requests={side}>
+      <h2 className="text-base font-semibold">{t(side === "seller" ? "dof.bq.toAnswer" : "dof.bq.yours")}</h2>
       <ul className="space-y-3">
         {rows.map((r) => (side === "seller" ? <SellerRequest key={r.id} r={r} /> : <BuyerRequest key={r.id} r={r} />))}
       </ul>

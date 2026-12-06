@@ -203,14 +203,17 @@ export function catalogGuideQa(slug, picks, today) {
     // Under $25 = the stocking-stuffer band (under $10, owner 11-23) plus the Under $25 band.
     const under = priced.filter((p) => !p.priceFrom && ["stocking-stuffers", "under-25"].includes(priceSectionId(p.price)));
     if (under.length) qa.push({ q: "Are there sponsor gifts under $25?", a: `Yes. A few: ${list(under.slice(0, NAMED).map((p) => named(p, today)))}.` });
-    // Counted from the cards' own links (toQaPick link), so the answer is never wider than the page.
+    // Read from the cards' own links (toQaPick link), so the answer is never wider than the page. V-550 (fix queue
+    // 1203): it tells a shopper what a tap does, in plain words, not a count of link kinds (the counts left out the
+    // cards that open our 25 Days page, so they never added up).
     const own = rows.filter((p) => !p.link).length;
-    const social = rows.filter((p) => p.link === "social").length;
+    const social = rows.some((p) => p.link === "social");
+    const ours = rows.some((p) => p.link === "ours");
     qa.push({
       q: "Where can I shop the sponsors?",
       a: own === rows.length
         ? "Each sponsor on this page links to its own shop or website."
-        : `Of the ${plural(rows.length, "sponsor gift", "sponsor gifts")} on this page, ${own} ${own === 1 ? "links" : "link"} to the sponsor's own shop or website${social ? ` and ${social} to its Facebook or Instagram page` : ""}.`,
+        : `Tap any card. It opens that sponsor's own website${social ? " or its Facebook or Instagram page" : ""}, where you can shop or get in touch.${ours ? ` A few with no page of their own yet open our ${TWENTY_FIVE_DAYS.name} page.` : ""}`,
     });
     return qa;
   }

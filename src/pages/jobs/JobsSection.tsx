@@ -147,7 +147,8 @@ const JobsSection = () => {
     <div data-explore-header="" className="explore-header flex flex-col gap-1">
       {desktop ? (
         <>
-          <AppTopBar title={tr(navKey(section.path, section.label) ?? "nav.jobs")} explore section="jobs" desktopGap={false} />
+          {/* FTU-0186 / FTU-1752 (fix queue 12-03): no "+ Post a job" on Working, the same rule as the phone's button below. */}
+          <AppTopBar title={tr(navKey(section.path, section.label) ?? "nav.jobs")} explore section="jobs" desktopGap={false} showAdd={tab !== "working"} />
           <SectionTabs label={tr("jobs.tabsLabel")} tabs={tabs} value={tab} onChange={onTab} browseCount={browse?.count} end={<>{browse?.end}<SectionSettingsButton settings={JOBS_SETTINGS} /></>} />
         </>
       ) : (

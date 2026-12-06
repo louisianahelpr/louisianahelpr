@@ -79,7 +79,10 @@ describe("Coming to you = the Money tab's own rule", () => {
     const tab = src("components/profile/EarningsTab.tsx");
     expect(tab.length).toBeGreaterThan(5000);
     expect(tab).toContain("const money = useHomeMoney(user);");
-    expect(tab).toMatch(/<HomeMoneyTiles\s+money=\{money\}\s+placement="money"/);
+    // DEC-293 (fix queue 12-03): the tab layers its Declutter sale money (payouts to send, sales before the handover)
+    // onto Home's own figure, nothing else, under Home's own account rule (Q4-31 review: a Stripe account exists).
+    expect(tab).toContain("const moneyWithSales = withSalesComing(money, salePayouts ?? [], !!profile?.stripe_account_id, salesBeforeHandover ?? null);");
+    expect(tab).toMatch(/<HomeMoneyTiles\s+money=\{moneyWithSales\}\s+placement="money"/);
     expect(tab).not.toMatch(/filter\(isAwaitingTransfer\)|releasingCents/);
     expect(src("components/profile/earningsTab/EarningsSummaryCard.tsx")).not.toMatch(/Approved — /);
     const home = src("pages/home/homeDashboard/homeMoney.ts");
@@ -172,7 +175,7 @@ describe("the tiles (boards 7, 11)", () => {
       show({ coming: c, held: null });
       return screen.getByRole("button", { name: /Coming to you/ }).textContent ?? "";
     };
-    expect(at(coming({ hasPayoutAccount: false, overdue: true, at: null }))).toContain("Add your payout account to get it");
+    expect(at(coming({ hasPayoutAccount: false, overdue: true, at: null }))).toContain("Kept for you until you add a payout account");
     expect(at(coming({ overdue: true, at: null }))).toContain("Approved, not sent yet");
     expect(at(coming({ overdue: true }))).not.toMatch(/Reaches/);
     expect(at(coming({ severalDates: true }))).toMatch(/First reaches your wallet Fri, Oct 23/);

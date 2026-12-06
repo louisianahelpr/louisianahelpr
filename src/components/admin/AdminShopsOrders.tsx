@@ -56,6 +56,10 @@ import ShopsPaperworkCard from "./ShopsPaperworkCard";
 import { ShopItemsReviewCard } from "./settings/ShopItemsReviewCard";
 import { useSinglePhotoViewer } from "@/components/useInAppPhotoViewer";
 import { HELD_FOR_REVIEW_ID } from "./adminPayoutBatches/heldReason";
+import {
+  HAND_OUTCOME, REFUND_REASONS, REFUND_REASON_WORDS, STATUS_WORDS, STRIKE_REASON_WORDS, dollars, payoutWait, readyDay, reviewWhy, strikeWho, tries,
+  words,
+} from "./adminShopsOrdersWords";
 
 /** SHO-456: Payout batches' Held for review card, where held and stopped payouts and refunds are decided. */
 const HELD_FOR_REVIEW_LINK = `/admin?view=payouts#${HELD_FOR_REVIEW_ID}`;
@@ -96,28 +100,30 @@ interface RefundRow {
 interface PayoutRow {
   payout_id: string; order_id: string; seller_id: string | null; shop_name: string | null; amount_cents: number; status: string;
   attempts: number; last_error: string | null; review_reason?: string | null; on_hold: boolean; hold_reason: string | null; is_seed: boolean;
+  /** SHO-464 (20261205191413): payout_payee_waits.category and first_waiting_at; NULL when not waiting. */
+  wait_category?: string | null; waiting_since?: string | null;
 }
 interface StrikeRow {
   strike_id: string; user_id: string; offender_side: "buyer" | "shop"; reason: string; order_id: string | null;
   given_at: string; expires_at: string; active_count: number; is_seed: boolean;
+  /** SHO-464 (20261205191413): the member's name, and their shop's name on a shop-side strike. */
+  member_name?: string | null; shop_name?: string | null;
 }
-interface Queue { problems: Problem[]; refunds: RefundRow[]; payouts: PayoutRow[]; strikes: StrikeRow[]; notDeployed?: boolean }
+/** SHO-465: the year's Louisiana sales through Shops + Declutter (facilitated_la_sales_cents), as shops_admin_queue returns it. */
+interface Facilitator { year: number; ytd_cents: number; warn_cents: number; duty_cents: number }
+interface Queue {
+  problems: Problem[]; refunds: RefundRow[]; payouts: PayoutRow[]; strikes: StrikeRow[]; facilitator?: Facilitator | null; notDeployed?: boolean;
+}
 
 const NOT_DEPLOYED = "This isn't on the server yet (it is still deploying). Try again in a few minutes.";
 
-const REFUND_REASONS: { value: AdminRefundReason; label: string; detail: string }[] = [
-  { value: "problem_shop_fault", label: "The shop's fault", detail: "Full refund. The shop pays the card fee and gets a Shops strike." },
-  { value: "problem_no_fault", label: "Nobody's fault", detail: "The price back; the card-processing cost and its tax are kept." },
-  { value: "problem_our_mistake", label: "Our mistake", detail: "Full refund. Louisiana Helpr carries the card fee." },
-  { value: "shop_removed", label: "Shop removed", detail: "Full refund. The shop pays the card fee." },
-];
-
+/** SHO-468: `about` restates what the dialog acts on ("Cajun Sweets · $24.00 · ready Fri, Dec 5"). */
 type Action =
-  | { kind: "pay"; orderId: string }
-  | { kind: "refund"; orderId: string }
-  | { kind: "remove_strike"; strikeId: string }
-  | { kind: "give_strike"; orderId: string; side: "buyer" | "shop" }
-  | { kind: "hold"; sellerId: string };
+  | { kind: "pay"; orderId: string; about: string }
+  | { kind: "refund"; orderId: string; about: string }
+  | { kind: "remove_strike"; strikeId: string; about: string }
+  | { kind: "give_strike"; orderId: string; side: "buyer" | "shop"; about: string }
+  | { kind: "hold"; sellerId: string; about: string };
 
 /** An admin RPC's refusal, carrying its words (read at each call site with rpcErrorMessage). */
 function adminFail(error: { message: string }, notDeployed: boolean, userMessage: string | null): never {
@@ -135,16 +141,18 @@ async function fetchQueue(): Promise<Queue> {
     refunds: withoutTestRows(q.refunds ?? []),
     payouts: withoutTestRows(q.payouts ?? []),
     strikes: withoutTestRows(q.strikes ?? []),
+    facilitator: q.facilitator ?? null,
   };
 }
 
-async function runAction(a: Action, note: string, reason: AdminRefundReason | null): Promise<void> {
+/** Runs one decision. A refund answers the cents sent back to the buyer (SHO-468); anything else answers 0. */
+async function runAction(a: Action, note: string, reason: AdminRefundReason | null): Promise<number> {
   if (a.kind === "pay") {
     const { error } = await supabase.rpc("shops_admin_pay_shop", { p_order_id: a.orderId, p_note: note });
     if (error) adminFail(error, isMissingRpcNamed(error, "shops_admin_pay_shop"), rpcErrorMessage("shops_admin_pay_shop", error));
   } else if (a.kind === "refund") {
     if (!reason) throw new Error("invalid_reason");
-    await adminRefundOrder(a.orderId, reason, note);
+    return await adminRefundOrder(a.orderId, reason, note);
   } else if (a.kind === "remove_strike") {
     const { error } = await supabase.rpc("shops_admin_remove_strike", { p_strike_id: a.strikeId, p_note: note });
     if (error) adminFail(error, isMissingRpcNamed(error, "shops_admin_remove_strike"), rpcErrorMessage("shops_admin_remove_strike", error));
@@ -152,6 +160,7 @@ async function runAction(a: Action, note: string, reason: AdminRefundReason | nu
     const { error } = await supabase.rpc("shops_admin_give_strike", { p_order_id: a.orderId, p_side: a.side, p_note: note });
     if (error) adminFail(error, isMissingRpcNamed(error, "shops_admin_give_strike"), rpcErrorMessage("shops_admin_give_strike", error));
   }
+  return 0;
 }
 
 const TITLES: Record<Action["kind"], string> = {
@@ -159,8 +168,39 @@ const TITLES: Record<Action["kind"], string> = {
   refund: "Refund this order?",
   remove_strike: "Remove this strike?",
   give_strike: "Give a Shops strike?",
-  hold: "Hold this shop's payouts?",
+  // SHO-463: the hold is account-wide (admin_set_payout_hold is keyed on the member), so the title says so.
+  hold: "Hold all payouts to this shop's owner?",
 };
+
+/** SHO-468: each decision's button and what the toast says after it. */
+const PRIMARY: Record<Action["kind"], string> = {
+  pay: "Pay the shop",
+  refund: "Refund the buyer",
+  remove_strike: "Remove the strike",
+  give_strike: "Give the strike",
+  hold: "Hold payouts",
+};
+const DONE: Record<Action["kind"], string> = {
+  pay: "Paid. The shop and the buyer were told.",
+  refund: "Refunded. Both sides were told.",
+  remove_strike: "Strike removed. They were told.",
+  give_strike: "Strike given. They were told.",
+  hold: "Payouts held.",
+};
+
+/** SHO-468: the toast after a decision; a refund names the amount the buyer got back. */
+function doneMessage(kind: Action["kind"], refundCents: number): string {
+  return kind === "refund" && refundCents > 0 ? `Refunded ${formatCents(refundCents)} to the buyer. Both sides were told.` : DONE[kind];
+}
+
+function actionDescription(a: Action | null): string {
+  if (!a) return "";
+  if (a.kind === "pay") return "The order finishes and the shop is paid (minus any card-fee debt).";
+  // SHO-455: one order gives a member one strike (shop_give_strike, 20261203210504), so say which button gives it.
+  if (a.kind === "give_strike" && a.side === "shop") return "Refunding as \"The shop's fault\" already gives this strike. Use this only if you're paying the shop. Other admins see your note in the audit log.";
+  if (a.kind === "hold") return "This stops every payout to this member (Shops, Declutter and Helpr jobs) and pauses their Stripe automatic payouts until an admin releases it. Your note shows to other admins.";
+  return "Other admins see your note in the audit log.";
+}
 
 /** "12.34" or "$12.34" -> 1234 cents; anything else -> null. */
 function parseDollarsToCents(text: string): number | null {
@@ -169,20 +209,6 @@ function parseDollarsToCents(text: string): number | null {
   const cents = Number(m[1]) * 100 + Number((m[2] ?? "0").padEnd(2, "0"));
   return cents > 0 ? cents : null;
 }
-
-
-
-const HAND_OUTCOME: Record<string, string> = {
-  closed_refunded: "Recorded. The order is closed as refunded and the shop is not paid for it.",
-  closed_partially_refunded: "Recorded. The order is closed as partly refunded; any shop payout is held for review.",
-  recorded_refund_held: "Recorded. The order's own refund is held (never sent on top): settle or release it in Payout batches > Held for review.",
-  recorded_other_order: "That refund is already recorded on a different order. Nothing changed.",
-  recorded_not_charged: "Recorded. The order was never recorded as charged, so it is held: check it.",
-  recorded_row_already_settled: "Recorded. The app's own refund had already gone out: the buyer may have been refunded twice.",
-  recorded_after_payout: "Recorded. The shop had already been paid: recover it from the shop by hand.",
-  already: "This refund was already recorded.",
-};
-
 function RecordHandRefund({ onDone }: { onDone: () => void }) {
   const ids = useId();
   const [orderId, setOrderId] = useState("");
@@ -230,7 +256,6 @@ function RecordHandRefund({ onDone }: { onDone: () => void }) {
   );
 }
 
-const short = (id: string | null) => (id ? id.slice(0, 8) : "gone");
 
 export default function AdminShopsOrders() {
   const qc = useQueryClient();
@@ -240,22 +265,33 @@ export default function AdminShopsOrders() {
   const [action, setAction] = useState<Action | null>(null);
   const [note, setNote] = useState("");
   const [reason, setReason] = useState<AdminRefundReason | null>(null);
+  // SHO-463: Release asks first, then says it worked.
+  const [releaseFor, setReleaseFor] = useState<string | null>(null);
   const queue = useQuery({ queryKey: ["admin-shops-queue"], queryFn: fetchQueue, meta: { persist: false } });
   const open = (a: Action) => { setNote(""); setReason(null); setAction(a); };
   const act = useMutation({
-    mutationFn: async () => {
-      if (!action) return;
+    mutationFn: async (): Promise<number> => {
+      if (!action) return 0;
       if (action.kind === "hold") {
         if (!(await holds.addHold(action.sellerId, note.trim()))) throw Object.assign(new Error("hold_failed"), { toasted: true });
-        return;
+        return 0;
       }
-      await runAction(action, note.trim(), reason);
+      return runAction(action, note.trim(), reason);
     },
-    onSuccess: () => { toast.success("Done."); setAction(null); },
+    onSuccess: (refundCents) => { toast.success(action ? doneMessage(action.kind, refundCents) : "Saved."); setAction(null); },
     onError: (err) => {
       // usePayoutHolds already said why a hold failed.
       if (!(err as { toasted?: boolean }).toasted) toast.error(shopsErrorMessage(err));
     },
+    onSettled: () => { void qc.invalidateQueries({ queryKey: ["admin-shops-queue"] }); },
+  });
+  const release = useMutation({
+    mutationFn: async (sellerId: string) => {
+      // usePayoutHolds says why when it fails.
+      if (!(await holds.releaseHold(sellerId))) throw Object.assign(new Error("release_failed"), { toasted: true });
+    },
+    onSuccess: () => { toast.success("Hold released."); setReleaseFor(null); },
+    onError: (err) => { if (!(err as { toasted?: boolean }).toasted) toast.error(shopsErrorMessage(err)); },
     onSettled: () => { void qc.invalidateQueries({ queryKey: ["admin-shops-queue"] }); },
   });
 
@@ -275,11 +311,31 @@ export default function AdminShopsOrders() {
   const needsReason = action?.kind === "refund";
   const needsYou = q.payouts.filter(payoutNeedsAdmin);
   const onTheirWay = q.payouts.filter((p) => !payoutNeedsAdmin(p));
+  const notDeployedNotice = (
+    <p role="status" className="rounded-xl border border-border p-3 text-sm" data-testid="admin-shops-not-deployed">
+      The Shops queue isn't on the server yet (it is still deploying). Check again in a few minutes.
+    </p>
+  );
+  // Q1952: permits and Secretary of State numbers (the paperwork part of the one Shops queue, L73). One element for
+  // both returns below.
+  const paperwork = <ShopsPaperworkCard />;
+  // SHO-462: with no queue read, the four queue cards would read as "all clear". Show only the notice and the
+  // Paperwork card (it has its own not-deployed check).
+  if (q.notDeployed) {
+    return (
+      <AdminViewShell>
+        {notDeployedNotice}
+        {paperwork}
+      </AdminViewShell>
+    );
+  }
+  const fac = q.facilitator;
   return (
     <AdminViewShell>
-      {q.notDeployed && (
-        <p role="status" className="rounded-xl border border-border p-3 text-sm" data-testid="admin-shops-not-deployed">
-          The Shops queue isn't on the server yet (it is still deploying). Check again in a few minutes.
+      {/* SHO-465: the year's Louisiana sales total, always, not only after the one-time warning notice. */}
+      {fac && (
+        <p role="status" className="rounded-xl border border-border p-3 text-sm" data-testid="admin-shops-facilitator">
+          Louisiana sales through Shops + Declutter this year: {dollars(fac.ytd_cents)} of the {dollars(fac.duty_cents)} registration line (warning at {dollars(fac.warn_cents)}).
         </p>
       )}
       {/* SHO-459: one line saying what this screen is for, under its title. */}
@@ -290,7 +346,9 @@ export default function AdminShopsOrders() {
       <AdminCard title="Problems" subtitle="A buyer says they didn't get a paid order. The shop's payout waits for you.">
         {q.problems.length === 0 ? <p className="text-sm text-muted-foreground">No open problems.</p> : (
           <ul className="space-y-3">
-            {q.problems.map((p) => (
+            {q.problems.map((p) => {
+              const about = `${p.shop_name ?? "A shop"} · ${formatCents(p.total_cents)} · ready ${readyDay(p.ready_date)}`;
+              return (
               <li key={p.order_id} className="space-y-1 rounded-xl border border-border p-3" data-testid="admin-shops-problem">
                 <p className="text-sm font-semibold">{p.shop_name ?? "A shop"} · {formatCents(p.total_cents)} · ready {p.ready_date}</p>
                 <p className="text-sm [overflow-wrap:anywhere]">"{p.problem_note}"</p>
@@ -299,13 +357,14 @@ export default function AdminShopsOrders() {
                   {p.handover_mode === "porch" ? "Left out" : "In person"}; {p.ready_at ? "the shop marked it ready" : "never marked ready"}.
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "pay", orderId: p.order_id })}>Pay the shop</Button>
-                  <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "refund", orderId: p.order_id })}>Refund…</Button>
-                  <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "give_strike", orderId: p.order_id, side: "shop" })}>Strike the shop</Button>
-                  <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "give_strike", orderId: p.order_id, side: "buyer" })}>Strike the buyer</Button>
+                  <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "pay", orderId: p.order_id, about })}>Pay the shop</Button>
+                  <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "refund", orderId: p.order_id, about })}>Refund…</Button>
+                  <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "give_strike", orderId: p.order_id, side: "shop", about })}>Strike the shop</Button>
+                  <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "give_strike", orderId: p.order_id, side: "buyer", about })}>Strike the buyer</Button>
                 </div>
               </li>
-            ))}
+              );
+            })}
           </ul>
         )}
       </AdminCard>
@@ -313,15 +372,15 @@ export default function AdminShopsOrders() {
       {/* SHO-443 / SHO-459: items the photo or word check held, in the one Shops queue (spec L73), after Problems. */}
       <ShopItemsReviewCard />
 
-      {/* Q1952: permits and Secretary of State numbers (the paperwork part of the one Shops queue, L73). */}
-      <ShopsPaperworkCard />
+      {/* Q1952: the paperwork card. */}
+      {paperwork}
 
       <AdminCard title="Payouts that need you" subtitle="On hold, held for review, or failed 3 times or more.">
         {needsYou.length === 0 ? <p className="text-sm text-muted-foreground">Nothing needs you.</p> : (
           <ul className="space-y-2">
             {needsYou.map((p) => (
               <li key={p.payout_id} className="flex flex-wrap items-center gap-2 text-sm" data-testid="admin-shops-payout">
-                <span>{p.shop_name ?? "A shop"} · {formatCents(p.amount_cents)} · {p.status} ({p.attempts} tries){p.on_hold ? ` · ON HOLD: ${p.hold_reason ?? ""}` : ""}</span>
+                <span>{p.shop_name ?? "A shop"} · {formatCents(p.amount_cents)} · {words(STATUS_WORDS, p.status)}{tries(p.attempts)}{payoutWait(p.wait_category, p.waiting_since)}{p.on_hold ? ` · ON HOLD: ${p.hold_reason ?? ""}` : ""}</span>
                 {p.status === "failed" && p.attempts >= SHOP_PAYOUT_MAX_TRIES && (
                   <span className="block w-full text-xs text-muted-foreground" data-testid="admin-shops-payout-gave-up">
                     Stopped after 12 tries. Pay it in Stripe, then mark it settled in{" "}
@@ -330,14 +389,14 @@ export default function AdminShopsOrders() {
                 )}
                 {p.status === "held_for_review" && p.review_reason && (
                   <span className="block w-full text-xs text-muted-foreground [overflow-wrap:anywhere]">
-                    Held for review: {p.review_reason}. Decide it in{" "}
+                    Held for review: {reviewWhy(p.review_reason)}. Decide it in{" "}
                     <Link to={HELD_FOR_REVIEW_LINK} className="underline">Payout batches &gt; Held for review</Link>.
                   </span>
                 )}
                 {p.seller_id && (p.on_hold ? (
-                  <Button type="button" size="sm" variant="outline" onClick={() => void holds.releaseHold(p.seller_id!).then(() => qc.invalidateQueries({ queryKey: ["admin-shops-queue"] }))}>Release hold</Button>
+                  <Button type="button" size="sm" variant="outline" onClick={() => setReleaseFor(p.seller_id!)}>Release hold</Button>
                 ) : (
-                  <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "hold", sellerId: p.seller_id! })}>Hold payouts</Button>
+                  <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "hold", sellerId: p.seller_id!, about: `${p.shop_name ?? "A shop"} · ${formatCents(p.amount_cents)}` })}>Hold payouts</Button>
                 ))}
               </li>
             ))}
@@ -352,9 +411,9 @@ export default function AdminShopsOrders() {
             <ul className="mt-2 space-y-2">
               {onTheirWay.map((p) => (
                 <li key={p.payout_id} className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground" data-testid="admin-shops-payout-on-way">
-                  <span>{p.shop_name ?? "A shop"} · {formatCents(p.amount_cents)}</span>
+                  <span>{p.shop_name ?? "A shop"} · {formatCents(p.amount_cents)}{payoutWait(p.wait_category, p.waiting_since)}</span>
                   {p.seller_id && (
-                    <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "hold", sellerId: p.seller_id! })}>Hold payouts</Button>
+                    <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "hold", sellerId: p.seller_id!, about: `${p.shop_name ?? "A shop"} · ${formatCents(p.amount_cents)}` })}>Hold payouts</Button>
                   )}
                 </li>
               ))}
@@ -368,7 +427,7 @@ export default function AdminShopsOrders() {
           <ul className="space-y-2">
             {q.refunds.map((r) => (
               <li key={r.refund_id} className="text-sm" data-testid="admin-shops-refund">
-                {formatCents(r.refund_cents)} · {r.reason} · {r.status} ({r.attempts} tries) · order {short(r.order_id)}
+                {formatCents(r.refund_cents)} · {words(REFUND_REASON_WORDS, r.reason)} · {words(STATUS_WORDS, r.status)}{tries(r.attempts)}
                 {r.last_error && <span className="block text-xs text-muted-foreground [overflow-wrap:anywhere]">{r.last_error}</span>}
               </li>
             ))}
@@ -381,9 +440,8 @@ export default function AdminShopsOrders() {
           <ul className="space-y-2">
             {q.strikes.map((s) => (
               <li key={s.strike_id} className="flex flex-wrap items-center gap-2 text-sm" data-testid="admin-shops-strike">
-                <span>{s.offender_side} {short(s.user_id)} · {s.reason} · {s.active_count} of 3 · ends {new Date(s.expires_at).toLocaleDateString()}</span>
-                
-                <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "remove_strike", strikeId: s.strike_id })}>Remove</Button>
+                <span>{strikeWho(s)} · {words(STRIKE_REASON_WORDS, s.reason)} · {s.active_count} of 3 · ends {new Date(s.expires_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
+                <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "remove_strike", strikeId: s.strike_id, about: `${strikeWho(s)} · ${words(STRIKE_REASON_WORDS, s.reason)}` })}>Remove</Button>
               </li>
             ))}
           </ul>
@@ -401,13 +459,13 @@ export default function AdminShopsOrders() {
         open={!!action}
         onOpenChange={(o) => { if (!o) setAction(null); }}
         title={action ? TITLES[action.kind] : ""}
-        description={action?.kind === "pay"
-          ? "The order finishes and the shop is paid (minus any card-fee debt)."
-          : action?.kind === "give_strike" && action.side === "shop"
-            // SHO-455: one order gives a member one strike (shop_give_strike, 20261203210504), so say which button gives it.
-            ? "Refunding as \"The shop's fault\" already gives this strike. Use this only if you're paying the shop. Other admins see your note in the audit log."
-            : "Other admins see your note in the audit log."}
-        primaryLabel={act.isPending ? "Saving…" : "Confirm"}
+        description={action ? (
+          <>
+            <span className="block font-semibold text-foreground" data-testid="admin-shops-action-about">{action.about}</span>
+            {actionDescription(action)}
+          </>
+        ) : ""}
+        primaryLabel={act.isPending ? "Saving…" : action ? PRIMARY[action.kind] : ""}
         primaryDisabled={act.isPending || !note.trim() || note.length > 500 || (needsReason && !reason)}
         onPrimary={(e) => { e.preventDefault(); act.mutate(); }}
         secondaryLabel="Cancel"
@@ -428,6 +486,17 @@ export default function AdminShopsOrders() {
           <Textarea id={noteId} value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />
         </div>
       </BrandConfirmDialog>
+
+      <BrandConfirmDialog
+        open={!!releaseFor}
+        onOpenChange={(o) => { if (!o && !release.isPending) setReleaseFor(null); }}
+        title="Release the hold?"
+        description="Payouts to this member start again on the next run, and Stripe automatic payouts switch back on."
+        primaryLabel={release.isPending ? "Saving…" : "Release the hold"}
+        primaryDisabled={release.isPending}
+        onPrimary={(e) => { e.preventDefault(); if (releaseFor) release.mutate(releaseFor); }}
+        secondaryLabel="Cancel"
+      />
     </AdminViewShell>
   );
 }

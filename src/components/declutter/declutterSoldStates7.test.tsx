@@ -26,6 +26,8 @@ const state = vi.hoisted(() => ({
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "me" } }) }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: (key: string) => key === "declutter_refund_requests", useFeatureStatus: () => ({ on: false, settled: true, lastAnswer: false }) }));
+// DEC-289 (fix queue 12-03): the pre-handover "You get" reads the seller's open fee debts; none here.
+vi.mock("@/components/money/payoutProblems", async (orig) => ({ ...(await orig<object>()), useFeesOwed: () => ({ data: [] }) }));
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupBlock: () => null, usePayoutSetupPaused: () => false }));
 vi.mock("@/lib/declutter/api", () => ({ fetchMyCart: async () => state.cart, fetchMyOffers: async () => [] }));
 vi.mock("@/lib/declutter/paidCents", () => ({ fetchMyPaidCents: async () => new Map() }));
@@ -154,7 +156,7 @@ describe("NIGHT-SELL-soldstates-7: refunded and finished cards", () => {
       expect(n).not.toBeNull();
       return n!;
     });
-    expect(note.textContent).toBe("You get $40 once the buyer has it.");
+    expect(note.textContent).toBe("You get $40 a day after the buyer taps \"I got it\". If they don't tap it, about 48 hours after the drop-off.");
   });
 
   it("a free Helpr delivery: no money line", async () => {

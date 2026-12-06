@@ -16,7 +16,7 @@
  * @mutate supabase/migrations/20261110205345_push_titles_fit_lock_screen.sql |   WHEN (NEW.type IN ('declutter_offers', 'declutter_sales', 'declutter_pickups', 'declutter_refunds') |   WHEN (NEW.type IN ('declutter_offers', 'declutter_sales', 'declutter_pickups')
  * @mutate supabase/migrations/20261203173255_declutter_checkout_offer_fixes.sql |     PERFORM public.declutter_notify(v_seller, 'declutter_sales', 'Someone''s buying your item',\n      -- CHANGED 20261112023602 |     PERFORM public.declutter_notify(v_seller, 'declutter_sales', 'Sold: waiting for the buyer to pay',\n      -- CHANGED 20261112023602
  * @mutate supabase/migrations/20261108202546_declutter_notices_email_and_honest_sold.sql |             OR (q.pickup_at IS NULL AND q.created_at <= p_now - interval '48 hours')) |             OR false)
- * @mutate supabase/functions/declutter-checkout/index.ts |   "We'll save this card for your next Declutter buy. It's charged only when you press Pay | "We'll save this card. It's charged only when you press Pay
+ * @mutate supabase/functions/declutter-checkout/index.ts |   "We'll save this card so your next Declutter buy is quicker. It's only charged when you tap Pay | "We'll save this card. It's only charged when you tap Pay
  * @mutate supabase/functions/declutter-checkout/index.ts |       ...consentText, |
  * F487 (audit 11-10): the ship-hold receipt says "hold", not "holding ... on your card" (which read like a charge).
  * @mutate supabase/functions/stripe-webhook/handlers/declutterCheckout.ts | `Your card has a hold for ${dollars(amount)} for your Declutter order; it isn't a charge yet. | `We're holding ${dollars(amount)} on your card for your Declutter order.
@@ -111,7 +111,7 @@ describe("M3: a free ask with no pickup time ends after 48 hours", () => {
 describe("M4: the card-save consent on the payment page and the notice match", () => {
   it("the first-buy payment page shows the consent line, and the notice repeats it", () => {
     const consent = /const CARD_SAVE_CONSENT =\s*"([^"]+)"/.exec(checkout)?.[1] ?? "";
-    expect(consent.startsWith("We'll save this card for your next Declutter buy.")).toBe(true);
+    expect(consent.startsWith("We'll save this card so your next Declutter buy is quicker.")).toBe(true);
     expect(checkout).toContain("custom_text: { submit: { message: CARD_SAVE_CONSENT } }");
     expect(checkout).toMatch(/\.\.\.consentText,\s*expires_at: expiresAt/);
     const notice = /'Card saved',\s*'((?:[^']|'')*)'/.exec(body("declutter_save_card"))?.[1].replace(/''/g, "'") ?? "";

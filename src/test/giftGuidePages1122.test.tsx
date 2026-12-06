@@ -169,7 +169,10 @@ describe("#13 every guides page opens on the guides' one top: head row, then the
     if (hub) expect(container.querySelectorAll("[data-gift-my-list-link]").length).toBe(0);
     expect(top.some((el) => el.querySelector("[data-gift-quick]")), url).toBe(!printables);
     expect(top.some((el) => el.querySelector("[data-gift-my-list-link]")), url).toBe(!printables && !hub);
-    expect(top.some((el) => el.querySelector("[data-gift-share]")), url).toBe(!printables);
+    // FTU-1017 (audit 12-3): My Wish List and a shared list have no header Share (it shared the guides landing, not the
+    // list); each list's own "Share my list" sends the list.
+    const listPage = url === "/gift-guides/my-list" || url.startsWith("/gift-guides/list/");
+    expect(top.some((el) => el.querySelector("[data-gift-share]")), url).toBe(!printables && !listPage);
     expect(top.some((el) => el.querySelector("[data-gift-search-button]")), url).toBe(!printables && !hub);
     if (hub) expect(container.querySelectorAll("[data-gift-search-button], [data-holiday-search-button]").length).toBe(1);
     // One banner, after the head row and outside the menu + page grid, in one of the guides' three ginghams.

@@ -5,12 +5,12 @@
  * @mutate src/pages/info/HelpCenter.tsx | <span className="block font-sans text-ds-13 text-muted-foreground" data-help-topic-count=""> | <span className="font-sans text-ds-13 text-muted-foreground" data-help-topic-count="">{"· "}
  * @mutate src/components/Footer.tsx | <div className="page-measure max-w-6xl pt-6 md:pt-8 pb-2"> | <div className="page-measure pt-6 md:pt-8 pb-2">
  * @mutate src/components/declutter/DeclutterWantedViews.tsx | const FIELD_LABEL = "block text-ds-13 font-semibold text-foreground/80"; | const FIELD_LABEL = "block text-ds-15 font-semibold";
- * @mutate src/components/messages/DeclutterOrderTalkInbox.tsx | <span className="ml-auto shrink-0 text-ds-11 | {!row.open && <span data-order-talk-ended="">x</span>}<span className="ml-auto shrink-0 text-ds-11
+ * @mutate src/components/messages/DeclutterOrderTalkInbox.tsx | <span className="ml-auto shrink-0 flex items-center gap-1.5"> | {!row.open && <span data-order-talk-ended="">x</span>}<span className="ml-auto shrink-0 flex items-center gap-1.5">
  * @mutate src/components/dashboard/jobDetailDialog/JobDetailTitleRow.tsx | <div className="font-sans text-ds-15 leading-relaxed text-foreground" data-job-description=""> | <div className="font-sans text-ds-12 leading-relaxed" data-job-description="">
  * @mutate src/components/dashboard/jobDetailDialog/JobStatTiles.tsx | <div key="stat-tiles" className="flex flex-col gap-1" data-job-deadline-line=""> | <div key="stat-tiles" className="grid grid-cols-2 auto-rows-fr gap-2" data-job-deadline-line="">
  * @mutate src/components/job-card/MineJobFace.tsx | <div className="order-1 min-w-0 md:order-none md:flex-1" data-mine-face-col=""> | <div className="order-1 min-w-0 md:order-none md:flex-1">
  * @mutate src/components/ui/Notice.tsx | "border-[hsl(var(--burnt-sienna)/0.3)] bg-[hsl(var(--burnt-sienna)/0.06)] text-foreground" | "border-amber-300 bg-amber-50 text-amber-950"
- * @mutate src/components/declutter/SellerPayoutPrompt.tsx | <Notice tone="warn" icon={AlertTriangle} title={t("dpo.promptTitle" | <Notice tone="warn" title={t("dpo.promptTitle"
+ * @mutate src/components/declutter/SellerPayoutPrompt.tsx |       <Notice tone="info" icon={Banknote}\n        title= |       <Notice tone="info"\n        title=
  * @mutate src/components/declutter/DeclutterHomeView.tsx | <StrikeCount userId={user.id} full={view === "selling"} pausedOnly= | <StrikeCount userId={user.id} pausedOnly=
  * @mutate src/pages/jobs/JobsSection.tsx | const fab = desktop \|\| tab === "working" ? null | const fab = desktop ? null
  * @mutate src/components/declutter/SellOneScreen.tsx | "sf.giveItAway" : "sf.sellAnItem")} backTo="/declutter?tab=selling" narrow> | "sf.giveItAway" : "sf.sellAnItem")} backTo="/declutter?tab=selling">
@@ -101,9 +101,10 @@ describe("design audit 11-17", () => {
     expect((h.match(/<StrikeCount /g) ?? []).length).toBe(2);
   });
 
-  it("#3: the Declutter payout prompt wears the payout row's icon and trailing action", () => {
+  it("#3: the Declutter payout prompt wears an icon and a trailing action", () => {
     const p = src("src/components/declutter/SellerPayoutPrompt.tsx");
-    expect(p).toMatch(/<Notice tone="warn" icon=\{AlertTriangle\} title=\{t\("dpo\.promptTitle"/);
+    // DEC-288 (fix queue 12-03): a sale is good news, so the calm Notice with the Banknote icon, not the warning.
+    expect(p).toMatch(/<Notice tone="info" icon=\{Banknote\}\s+title=/);
     expect(p).toContain('data-payout-prompt-action=""');
     expect(p).not.toMatch(/className="underline font-semibold">(?:Set up payouts|\{t\("dpo\.setUp"\)\})/);
   });

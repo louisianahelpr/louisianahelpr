@@ -38,7 +38,7 @@ import { PayoutFailedCard } from "@/components/money/payoutFailedOnDemand";
 import { FirstJobHome, useFirstJobState } from "./homeDashboard/FirstJobHome";
 import { profileHasTown } from "./homeDashboard/profileHasTown";
 import { PosterFirstJobCard, usePosterFirstJob } from "./homeDashboard/PosterFirstJobCard";
-import { HelprsNearYou } from "./homeDashboard/HelprsNearYou";
+import { HelprsNearYou } from "./homeDashboard/helprsNearYouOnDemand";
 import { useHomeTopSettled, useHoldWhileFirstVisitReads } from "./homeDashboard/homeTopSettled";
 import { HeldBlocksSkeleton } from "./homeDashboard/HeldBlocksSkeleton";
 import { HOME_NEEDS_YOU_MIN_PX } from "@/lib/homeSkeleton";
@@ -128,7 +128,7 @@ function HomeDashboardScreen() {
   const { user, profile } = useCurrentUser();
   const summary = useHomeSummary(user);
   const firstJob = useFirstJobState(user?.id);
-  const money = useHomeMoney(user);
+  const money = useHomeMoney(user, { withSales: true });
   // F081 (owner UI audit 11-09): money is waiting on a payout account, so Next up asks for it instead of saying
   // "all caught up" or naming only someone else's turn. Same rule as the money tile's caption (HomeMoneyTiles).
   const setupPaused = usePayoutSetupPaused();
@@ -222,7 +222,7 @@ function HomeDashboardScreen() {
   const hasTown = profileHasTown(profile);
   // Get started (owner 11-14): starts on the new-member block and stays, while steps are left, once the member acts.
   const guide = (fresh: boolean) => (
-    <GetStartedGuide userId={user?.id} fresh={fresh} declutterOpen={sellOpen} hasPhoto={!!profile?.avatar_url} hasSkills={!!(profile?.skills ?? "").trim()} alertsOff={firstJob ? firstJob.alertsOff : null} noTown={!!profile && !hasTown} />
+    <GetStartedGuide userId={user?.id} fresh={fresh} declutterOpen={sellOpen} hasPhoto={!!profile?.avatar_url} photoSrc={profile?.avatar_url ?? null} hasSkills={!!(profile?.skills ?? "").trim()} alertsOff={firstJob ? firstJob.alertsOff : null} noTown={!!profile && !hasTown} />
   );
   const rest = Math.max(0, todoCount - Math.max(1, listed.length));
   // Owner 2026-11-17 (item 4): a quiet day (nothing needs you, nothing booked) showed "Near you" under Coming up, its
@@ -425,7 +425,7 @@ function HomeDashboardScreen() {
                   <p data-testid="live-now-title" className="text-ds-18 font-bold leading-snug text-foreground line-clamp-2 [overflow-wrap:anywhere]">{l.title}</p>
                   <p className="text-ds-14 text-muted-foreground">{l.side}</p>
                   <div className="mt-1.5"><JobProgress progress={l.progress} compact /></div>
-                  <Button type="button" size="sm" data-testid="live-now-action" onClick={() => navigate(`/jobs/${l.jobId}`)} className="self-start mt-2 px-5 text-ds-15 font-semibold tracking-normal shadow-none">
+                  <Button type="button" size="sm" variant="outline" data-testid="live-now-action" onClick={() => navigate(`/jobs/${l.jobId}`)} className="self-start mt-2 px-5 text-ds-15 font-semibold tracking-normal shadow-none">
                     {t("home.openJob")}
                   </Button>
                 </section>
@@ -508,7 +508,7 @@ function HomeDashboardScreen() {
                 late arrival moves nothing above them. Gated on the page settling ONLY (it fires within 4 s): the parent's
                 1440 shot showed nothing here while the near-you counts (same settle) had drawn. */}
             {pageSettled && <Suspense fallback={null}><HomeMoreRows user={user} from={summary.activeFrom} skipJobId={summary.waiting?.jobId ?? null} /></Suspense>}
-            {nearYouDay && pageSettled && <NearYouBlock userId={user?.id} sell={sellOpen} />}
+            {nearYouDay && pageSettled && <NearYouBlock userId={user?.id} sell={sellOpen} appliedJobIds={summary.appliedJobIds} />}
 
             {/* Design audit A D2 (owner approved 11-08): "Needs you" comes first, the first-week checklist after it as one
                 progress line. Board 189: before a member's first job, the first-job checklist and jobs near them.
@@ -581,13 +581,15 @@ function HomeDashboardScreen() {
         </div>}
 
       </div>
-      {customizeMounted && <Suspense fallback={null}><CustomizeSheet open={customize} onOpenChange={setCustomize} /></Suspense>}
+      {customizeMounted && <Suspense fallback={null}><CustomizeSheet open={customize} onOpenChange={setCustomize} userId={user?.id} /></Suspense>}
       {/* Help's "Take the tour again" (owner 2026-10-20). Never opens by itself: the first-run picker
           is gone (owner 2026-11-24, C11), so a new account just lands on Home. */}
       <TourReplayHost userId={user?.id} onActiveChange={setTourActive} />
       {/* SMS-OPTIN (owner 2026-10-29): members who gave a phone are asked once to turn texts on; never over the tour
           and never over or under Customize (M2, iOS audit 11-16: the two sheets stacked). */}
-      {!tourActive && !customize && <Suspense fallback={null}><SmsPhonePrompt moment="has_phone" /></Suspense>}
+      {/* FTU-0087 (fix queue 12-03): not on a brand-new member's first visit; only once they have done something
+          (posted, applied, listed or bought). */}
+      {!tourActive && !customize && (firstJob?.isNew === false || summary.usesDeclutter) && <Suspense fallback={null}><SmsPhonePrompt moment="has_phone" /></Suspense>}
     </SectionScreen>
   );
 }

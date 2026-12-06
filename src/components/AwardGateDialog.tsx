@@ -17,7 +17,7 @@ import { hapticError } from "@/lib/haptics";
 import { openExternalUrl } from "@/lib/openExternalUrl";
 import { ID_VERIFIED_LABEL } from "@/components/profile/IdVerifiedPill";
 import { isNativePlatform } from "@/lib/nativeInit";
-import { getPublicReturnUrl } from "@/lib/authRedirects";
+import { getMoneyReturnUrl } from "@/lib/authRedirects";
 import { track, AhaEvent } from "@/lib/analytics";
 import { acceptPendingCopy, awardBlockCopy, type AcceptMissing, type AwardBlockReason } from "@/lib/awardGate";
 import { userFacingError } from "@/lib/userFacingError";
@@ -85,7 +85,7 @@ export function AwardGateDialog({
     try {
       track(AhaEvent.PayoutSetupStarted, { action: "award_gate", reason });
       const { data, error } = await supabase.functions.invoke("stripe-connect", {
-        body: { action: "onboard", return_url: getPublicReturnUrl(), collect: copy.collect },
+        body: { action: "onboard", return_url: getMoneyReturnUrl(), collect: copy.collect },
       });
       // A non-2xx makes the SDK return a FunctionsHttpError whose `.message` is
       // the useless "Edge Function returned a non-2xx status code"; the real

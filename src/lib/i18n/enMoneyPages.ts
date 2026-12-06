@@ -213,6 +213,15 @@ export const enMoneyPages = {
   "mny.ps.fixBank": "Fix your bank on Stripe",
   // FTU-0673: More insights' bucket for paid Declutter sales.
   "mny.ins.sales": "Declutter sales",
+  // FTU-0670 / DEC-291: the line at the top of Money after Stripe sends the member back (ConnectReturnBanner).
+  "mny.back.success": "Welcome back. Stripe is checking your bank. Money you're owed goes out as soon as it's ready.",
+  "mny.back.refresh": "Stripe needs a little more. Tap Complete Stripe verification below to finish.",
+  // DEC-292: the Declutter sale row's fix, which scrolls Money to the payout account.
+  "mny.addMyBank": "Add my bank",
+  "mny.checkMyPayoutAccount": "Check my payout account",
+  // DEC-285: a payout account Stripe no longer accepts was cleared, so setup is back.
+  "mny.ps.cleared": "Set up payouts again to get paid. Your earlier payout account can no longer be used.",
+  "mny.saleChecking": "It goes out as soon as Stripe finishes checking your bank.",
 } as const;
 
 addEnglish(enMoneyPages);

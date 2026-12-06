@@ -16,8 +16,8 @@
  *
  * @mutate src/lib/payoutSetupQueries.ts |   if (!(ctx instanceof Response) \|\| ctx.status !== 409) return false; |   if (!(ctx instanceof Response)) return false;
  * @mutate src/lib/payoutSetupQueries.ts |   return (await functionErrorBody(err))?.recoverable === true; |   return true;
- * @mutate src/lib/payoutSetupQueries.ts |     if (await payoutAccountWasCleared(err)) return NO_PAYOUT_ACCOUNT; |     if (await payoutAccountWasCleared(err)) return null;
- * @mutate src/lib/payoutSetupQueries.ts |       if (await payoutAccountWasCleared(res.error)) return []; |       void 0;
+ * @mutate src/lib/payoutSetupQueries.ts |     if (await payoutAccountWasCleared(err)) { |     if (false) {
+ * @mutate src/lib/payoutSetupQueries.ts |       if (await payoutAccountWasCleared(res.error)) { |       if (false) {
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -62,7 +62,9 @@ describe("a cleared payout account is the no-account answer, not an error", () =
     expect(status.length).toBeGreaterThan(100);
     expect(methods.length).toBeGreaterThan(100);
     const before = (body: string, a: string, b: string) => body.indexOf(a) >= 0 && body.indexOf(a) < body.indexOf(b);
-    expect(before(status, "if (await payoutAccountWasCleared(err)) return NO_PAYOUT_ACCOUNT;", "report(err")).toBe(true);
-    expect(before(methods, "if (await payoutAccountWasCleared(res.error)) return [];", "report(res.error")).toBe(true);
+    expect(before(status, "if (await payoutAccountWasCleared(err)) {", "return { ...NO_PAYOUT_ACCOUNT, cleared: true };")).toBe(true);
+    expect(before(status, "return { ...NO_PAYOUT_ACCOUNT, cleared: true };", "report(err")).toBe(true);
+    expect(before(methods, "if (await payoutAccountWasCleared(res.error)) {", "return [];")).toBe(true);
+    expect(before(methods, "return [];", "report(res.error")).toBe(true);
   });
 });

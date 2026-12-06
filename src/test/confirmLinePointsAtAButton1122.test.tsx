@@ -79,12 +79,13 @@ const MOMENTS: Array<[string, string]> = [
   ["a week after", "2032-10-21T15:00:00Z"],
 ];
 
-describe("'Confirm the job below' shows only while the confirm button is there", () => {
+// JOB-615: jw.confirmBelow now reads "Tap Confirm below. I'm on my way turns on after that."
+describe("'Tap Confirm below' shows only while the confirm button is there", () => {
   for (const [label, iso] of MOMENTS) {
     it(label, () => {
       at(iso);
       renderBoth();
-      const line = /Confirm the job below/i.test(document.body.textContent ?? "");
+      const line = /Tap Confirm below/i.test(document.body.textContent ?? "");
       const button = screen.queryAllByRole("button", { name: /Confirm you'll be at the job/i }).length > 0;
       expect(line, `${label}: the line says "below" ${line ? "with no" : "while a"} confirm button is there`).toBe(button);
     });

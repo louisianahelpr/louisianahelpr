@@ -77,7 +77,7 @@ export function CheckoutStep({
   uploading,
   uploadProgress,
   onSubmit,
-  quoteAsk,
+  quoteAsk, beforeConfirm,
 }: CheckoutStepProps) {
   const { t: tr } = useLanguage();
   const holdSave = cardHoldOn && !isRecurring;
@@ -442,17 +442,15 @@ export function CheckoutStep({
         </label>
       )}
 
-
       {/* Preferred helper shortcut — shown when the poster has a trusted
           repeat helper. Lets them route this job to that helper first
           before broadcasting to all. Preference stored in job metadata. */}
       {/* A label + the shared Checkbox (was a raw 20 px checkbox: one more control type, no tap target; WCAG 2.5.5).
           Switch is for a sticky account PREFERENCE (save card), Checkbox for a per-job CHOICE or consent. */}
 
-      {/* Confirmation Checkbox — the full card is a <label> so tapping
-          anywhere on it toggles the checkbox. This makes the tap target
-          the full card height (well above 44px) instead of the ~20px
-          Checkbox element alone, satisfying WCAG 2.5.5 on SE screens. */}
+      {/* Confirmation Checkbox — the full card is a <label> so tapping anywhere on it toggles the checkbox. This makes the
+          tap target the full card height (well above 44px) instead of the ~20px Checkbox element alone (WCAG 2.5.5, SE). */}
+      {beforeConfirm}
       <label
         htmlFor="confirm-details"
         className="flex items-start gap-3 rounded-ds-md liquid-glass p-card cursor-pointer min-h-[44px]"

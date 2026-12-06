@@ -17,6 +17,7 @@ import { forceSignedOutSnapshot } from "@/hooks/useAuthReady";
 import { noteAuthState } from "@/lib/signedInRequestGuard";
 import { loadModule } from "@/lib/loadModule";
 import { clearSignupDraft } from "@/lib/signupDraft";
+import { clearOfferSessionKeys } from "@/lib/offerSessionKeys";
 
 // Loaded alone, then called: work chained straight onto import() runs inside Vite's preload wrapper, where a
 // failure reads as a broken chunk (dynamicImportThenDoesNoWork).
@@ -176,6 +177,9 @@ export async function signOutWithPushCleanup(requested?: SignOutOptions) {
   clearPendingSetupLink();
   // F259c: a sign-up draft (names, email) left in this tab is never the next person's.
   clearSignupDraft();
+  // FTU-1701 review: an offer's saved message (may hold an address or a phone number) and its ID-check notes are this
+  // account's; the next person in this tab never finds them.
+  clearOfferSessionKeys();
   // ── THE FLOOR UNDER A FAILED SIGN-OUT ────────────────────────────────────
   // Owner, 2026-09-11: "i had to click log out twice to actually log out."
   //

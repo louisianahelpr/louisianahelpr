@@ -6,7 +6,7 @@
  * @mutate src/pages/profile/giftCards/CreditCard.tsx |           {wordInLang("gc.use", "Use this gift")} |           Use this gift
  * @mutate src/pages/profile/giftCards/OccasionChips.tsx |                     {wordInLang(`gc.occ.${o.id}`, o.label)} |                     {o.label}
  * @mutate src/pages/profile/giftCards/StatusPill.tsx |       {wordInLang(`gc.pill.${MAP[status] ? status : "unknown"}`, s.label)} |       {s.label}
- * @mutate src/pages/profile/GiftCard.tsx | <ProfileTabHeader title={wordInLang("gc.title", "Gift card")} onBack={onBack} /> | <ProfileTabHeader title="Gift card" onBack={onBack} />
+ * @mutate src/pages/profile/GiftCard.tsx | <ProfileTabHeader title={wordInLang("gc.title", "Gift cards")} onBack={onBack} /> | <ProfileTabHeader title="Gift cards" onBack={onBack} />
  * @mutate src/pages/profile/giftCards/giftChargeSentence.ts |   return wordInLang("gc.chargedTotal", `You'll be charged ${amount} in total.`, { amount }); |   return `You'll be charged ${amount} in total.`;
  * @mutate src/pages/profile/giftCards/CreditCard.tsx |       : wordInLang("gc.fromWho", `from ${donorFirst}`, { who: donorFirst }); |       : `from ${donorFirst}`;
  * @mutate src/pages/profile/giftCards/GiftCardPreview.tsx |                 {wordInLang("gc.goodToward", "Good toward a job or a Declutter buy on Louisiana Helpr.")} |                 Good toward a job or a Declutter buy on Louisiana Helpr.

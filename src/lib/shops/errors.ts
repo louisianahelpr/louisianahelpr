@@ -243,6 +243,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   comment_too_long: "Keep the review to 1,000 characters.",
   review_contact_info: "Reviews can't include phone numbers, emails or links.",
   already_reviewed: "You already reviewed this order.",
+  // SHO-428 (20261204071406): reviews close 30 days after the handover and while a problem with the order is open.
+  review_window_closed: "Reviews for this order are closed. They close 30 days after the handover, and while a problem with the order is open.",
   // Preorders (20261108184654): the shop's settings.
   preorder_running: "This item has open preorders. You can move the ready-by date once, or change the preorder after they're done.",
   preorder_kind: "Only things you make, home-kitchen food and farm items can be preordered.",
@@ -265,7 +267,7 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   preorder_ready: "The shop already marked this order ready, so it can't be cancelled.",
   use_preorder_cancel: "This is a preorder. Cancel it with Cancel preorder on the order.",
   // Digital downloads (20261108182917 + 20261108185110).
-  already_bought: "You already bought this. It is in Shops > My orders.",
+  already_bought: "You already bought this. It is in Shops > Orders.",
   digital_not_cancellable: "A download can't be cancelled. If the file is broken or not as described, report a problem on the order.",
   digital_no_pickup: "A download has no pickup to confirm.",
   digital_no_stock: "A download has no stock count and no wait.",
@@ -318,7 +320,8 @@ const SHOP_CHECKOUT_COPY: Record<string, string> = {
   file_does_not_match_type: "That file isn't really the type its name says. Upload a real PDF, ZIP, PNG or JPG.",
   zip_unreadable: "We couldn't read that ZIP file. Make it again and upload it.",
   zip_empty: "That ZIP file is empty. Add the files to it and upload it again.",
-  zip_has_program: "That ZIP file has a program or script inside. Take it out and upload the ZIP again.",
+  // SHO-373: shop-digital's own hint names the file; these words are for when it can't.
+  zip_has_program: "That ZIP has a file we can't sell as a download inside: a program, web page, SVG or another ZIP. Take it out and upload the ZIP again.",
   file_not_allowed: "Upload a PDF, ZIP, PNG or JPG file up to 100 MB.",
 };
 
@@ -345,6 +348,7 @@ export const SHOPS_ERROR_KEYS = {
   accepted_after_ready_date: "shb.err.acceptedAfterReadyDate",
   custom_orders_need_setup: "shb.err.customOrdersNeedSetup",
   service_no_stock: "shb.err.serviceNoStock",
+  review_window_closed: "shb.err.reviewWindowClosed",
 } as const satisfies Record<string, MsgKey>;
 
 /**

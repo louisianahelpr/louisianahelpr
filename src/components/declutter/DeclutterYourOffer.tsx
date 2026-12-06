@@ -22,6 +22,8 @@ import { oneItemTotalDollars } from "./BuyerPrice";
 import { timeLeft } from "@/lib/declutter/timeLeft";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { isTradeLine } from "@/lib/declutter/tradeLine";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclOffers";
 
 /** The buyer's own open offer on this item, or null. */
 export function myOpenOfferOn(offers: readonly MyOffer[] | undefined, itemId: string): MyOffer | null {
@@ -39,7 +41,7 @@ const CHECKOUT_LINK = "/declutter?tab=buying";
 export function HoldChecking() {
   return (
     <div role="status" aria-busy="true" className="h-[88px] rounded-2xl border border-border bg-card" data-hold-checking="">
-      <span className="sr-only">Checking…</span>
+      <span className="sr-only">{t("dof.yo.checking")}</span>
     </div>
   );
 }
@@ -50,21 +52,18 @@ export function ReservedForYou({ line, free }: { line: CartLine; free: boolean }
   // out, and the whole trade ends (declutter_deadline_sweep, trades #2 in 20261108195151).
   const trade = isTradeLine(line);
   return (
-    <section className="rounded-2xl border border-border bg-card p-4 space-y-3" aria-label="Reserved for you" data-reserved-for-you="">
+    <section className="rounded-2xl border border-border bg-card p-4 space-y-3" aria-label={t("dof.yo.reservedLabel")} data-reserved-for-you="">
       <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-ds-15 font-semibold text-foreground">
-        <span>{trade ? "Trade accepted. Choose how you'll pick it up." : free ? "It's yours. Choose how you'll pick it up." : "Reserved for you, not paid yet."}</span>
+        <span>{t(trade ? "dof.yo.tradeHead" : free ? "dof.yo.freeHead" : "dof.yo.reservedHead")}</span>
         <span className="text-ds-13 font-semibold tabular-nums text-[hsl(var(--burnt-sienna))]">{timeLeft(line.checkout_by)}</span>
       </p>
       <p className="text-ds-13 text-muted-foreground">
         {/* DA-12: a free item goes back up with no strike when its 48 hours run out (declutter_deadline_sweep).
             DB-5: so does a Buy now line (source "buy"); only an accepted offer still carries a strike. */}
-        {trade ? `Choose it by ${by}. If you don't, the trade ends. No strike.`
-          : free ? `Choose it by ${by}. If you don't, it goes back up. No strike.`
-          : holdHasNoStrike([line]) ? `Pay by ${by}. If you don't, it goes back up for sale. No strike.`
-            : `Check out by ${by}. If you don't, you get a strike and it goes back up for sale.`}
+        {t(trade ? "dof.yo.tradeBy" : free ? "dof.yo.freeBy" : holdHasNoStrike([line]) ? "dof.yo.payBy" : "dof.yo.checkoutBy", { when: by })}
       </p>
       <Button asChild size="wrap" className="w-full rounded-full">
-        <Link to={free ? CHECKOUT_LINK : checkoutLinkFor(line.seller_id)}>{free || trade ? "Choose a pickup" : "Go to checkout"}</Link>
+        <Link to={free ? CHECKOUT_LINK : checkoutLinkFor(line.seller_id)}>{t(free || trade ? "dof.yo.choosePickup" : "dof.yo.goCheckout")}</Link>
       </Button>
     </section>
   );
@@ -78,7 +77,7 @@ export function YourOfferBox({ offer, onChange }: { offer: MyOffer; onChange: ()
     mutationFn: () => respondOffer(offer.offer_id, "withdraw"),
     onSuccess: () => {
       setAsking(false);
-      toast("Offer taken back. Enter a new one, or leave it.");
+      toast(t("dof.yo.takenBack"));
       void qc.invalidateQueries({ queryKey: ["declutter"] });
       onChange();
     },
@@ -90,36 +89,35 @@ export function YourOfferBox({ offer, onChange }: { offer: MyOffer; onChange: ()
   return (
     <div className="rounded-[20px] border border-border bg-background p-3 space-y-2" data-your-offer={sellerAnswered ? "answered" : "waiting"}>
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-ds-14 font-semibold text-foreground">{sellerAnswered ? "The seller answered" : "Your offer"}</p>
+        <p className="text-ds-14 font-semibold text-foreground">{t(sellerAnswered ? "dof.yo.sellerAnswered" : "dof.yo.yourOffer")}</p>
         <p className="text-ds-20 font-bold leading-tight tabular-nums text-[hsl(var(--burnt-sienna))]">{/* Audit 11-30 #6: the buyer sees their offer in the one price they typed, fee included. */}{oneItemTotalDollars(offer.amount_cents)}</p>
       </div>
       {/* The shared next-step line (owner 11-01 12:02 PM): the buyer's move, or who it waits on, with the time left. */}
       <NextStep
         className="!text-ds-13"
         value={sellerAnswered
-          ? { who: "you", text: "Answer the seller's offer", by: timeLeft(offer.respond_by) }
-          : { who: "them", text: "Waiting on the seller to answer", by: timeLeft(offer.respond_by) }}
+          ? { who: "you", text: t("dof.yo.answerSeller"), by: timeLeft(offer.respond_by) }
+          : { who: "them", text: t("dof.yo.waitingSeller"), by: timeLeft(offer.respond_by) }}
       />
       {sellerAnswered ? (
         <Button asChild variant="outline" size="wrap" className="w-full rounded-full">
-          <Link to={CHECKOUT_LINK}>Answer it</Link>
+          <Link to={CHECKOUT_LINK}>{t("dof.yo.answerIt")}</Link>
         </Button>
       ) : (
         <Button type="button" variant="outline" size="wrap" className="w-full rounded-full" disabled={takeBack.isPending} onClick={() => setAsking(true)}>
-          Change my offer
+          {t("dof.yo.change")}
         </Button>
       )}
       <ConfirmSheet
         open={asking}
         pending={takeBack.isPending}
-        title={`Take back your ${oneItemTotalDollars(offer.amount_cents)} offer?`}
-        confirmLabel="Take it back"
+        title={t("dof.yo.takeBackQ", { amount: oneItemTotalDollars(offer.amount_cents) })}
+        confirmLabel={t("dof.yo.takeBackYes")}
         onConfirm={() => takeBack.mutate()}
         onClose={() => setAsking(false)}
         testId="change-offer"
       >
-        The seller is told it's taken back. Then you can enter a new amount, up to 3 offers a day on one item. Nothing
-        is charged.
+        {t("dof.yo.takeBackBody")}
       </ConfirmSheet>
     </div>
   );

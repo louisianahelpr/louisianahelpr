@@ -9,7 +9,9 @@
  */
 export const ERROR_SCREEN_PATTERNS: { name: string; re: RegExp }[] = [
   { name: "route crash (RouteErrorBoundary)", re: /We couldn[’']t load this page|This page hit a problem/i },
-  { name: "app crash (ErrorBoundary)", re: /Something went sideways/i },
+  // FTU-1121 (12-05): the crash title is "Something went wrong." (Spanish "Algo salió mal."), alone on its line as the
+  // heading. The old "Something went sideways" stays for a stale build still serving it.
+  { name: "app crash (ErrorBoundary)", re: /[Ss]omething went sideways|(?:^|\n)\s*Something went wrong\.\s*(?:\n|$)|Algo salió mal\./ },
   /*
    * ANCHORED, and case-sensitive on the capital S. `/Something went wrong/i`
    * matched any prose containing the phrase, and on 2026-09-21 that made

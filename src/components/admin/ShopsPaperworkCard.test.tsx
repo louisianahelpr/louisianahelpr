@@ -12,7 +12,7 @@
  * @mutate src/components/admin/ShopsPaperworkCard.tsx |   return { permits: withoutTestRows(p.permits), registrations: withoutTestRows(p.registrations), notDeployed: p.notDeployed }; |   return { permits: p.permits, registrations: p.registrations, notDeployed: p.notDeployed };
  * @mutate src/components/admin/ShopsPaperworkCard.tsx |         primaryDisabled={decide.isPending \|\| note.trim().length < 3 \|\| note.length > 500} |         primaryDisabled={decide.isPending}
  * @mutate src/components/admin/ShopsPaperworkCard.tsx |                         onClick={() => registration.mutate({ shopId: r.shop_id, found: false })}>Not found</Button> |                         onClick={() => registration.mutate({ shopId: r.shop_id, found: true })}>Not found</Button>
- * @mutate src/components/admin/AdminShopsOrders.tsx |       <ShopsPaperworkCard />\n |
+ * @mutate src/components/admin/AdminShopsOrders.tsx |   const paperwork = <ShopsPaperworkCard />; |   const paperwork = null;
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";

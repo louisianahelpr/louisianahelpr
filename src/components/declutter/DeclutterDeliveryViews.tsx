@@ -100,6 +100,7 @@ export function deliveryProblemTimeCame(v: Pick<TaskView, "status" | "pickup_slo
 /** `inCard` (FTU-1163): the order card's head already draws the one tracker and the one status line, so this panel draws neither. */
 export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, askGot: askOnOpen = false, problemForm = false, inCard = false }: { taskId: string; side: "buyer" | "seller"; orderId: string; tipOnly?: boolean; askGot?: boolean; problemForm?: boolean; inCard?: boolean }) {
   const qc = useQueryClient();
+  const { t: tr } = useLanguage();
   const task = useQuery({ queryKey: ["helpr-tasks", "view", taskId], queryFn: () => fetchTaskView(taskId), meta: { persist: false } });
   // A2-7: the buyer's raise read starts NOW, beside the task read, not once the task has loaded and the panel mounts.
   useQuery({ ...deliveryRaiseQuery(orderId), enabled: side === "buyer" });
@@ -128,7 +129,7 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
   let line: string;
   if (v.status === "open") {
     line = side === "buyer"
-      ? `Finding a Helpr. If nobody takes it by ${when(v.open_until)}, what you paid for delivery comes back and you pick it up at the seller's home instead.`
+      ? tr("ddv.findingBuyer", { when: when(v.open_until) })
       // DEC-213: the seller is told what happens if nobody takes it, and by when.
       : tl("ddv.q4.sellerFinding", { when: when(v.open_until) });
   } else if (v.status === "accepted" && v.pickup_slot_start) {
@@ -322,7 +323,8 @@ function MyTaskCard({ t, userId, tipCents = 0 }: { t: MyTask; userId: string; ti
         <>
           {/* The shared next-step line (owner 11-01 12:02 PM), with the pickup time; the steps are on the route (toRoute). */}
           {!v.problem_open && v.status === "accepted" && (
-            <NextStep className="!text-sm" value={{ who: "you", text: "Pick it up from the seller", by: v.pickup_slot_start ? when(v.pickup_slot_start) : null }} />
+            // SHO-288: on a shop delivery the pickup party is the shop.
+            <NextStep className="!text-sm" value={{ who: "you", text: v.source_kind === "shop_delivery" ? tl("ddv.shop.pickItUp") : "Pick it up from the seller", by: v.pickup_slot_start ? when(v.pickup_slot_start) : null }} />
           )}
           {v.status === "picked_up" && !v.stuck_stage && (
             <NextStep className="!text-sm" value={{ who: "you", text: "Take it to the buyer and tap Left at the door" }} />
@@ -336,7 +338,7 @@ function MyTaskCard({ t, userId, tipCents = 0 }: { t: MyTask; userId: string; ti
           )}
           {v.status === "accepted" && !v.problem_open && (
             <>
-              {v.handed_over_at && <p className="text-sm" data-task-handed-over="">The seller says they handed it over.</p>}
+              {v.handed_over_at && <p className="text-sm" data-task-handed-over="">{v.source_kind === "shop_delivery" ? tl("ddv.shop.handedOver") : "The seller says they handed it over."}</p>}
               {toRoute}
               <div className="flex flex-wrap gap-2">
                 <Button type="button" variant="outline" size="sm" disabled={backOut.isPending}

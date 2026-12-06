@@ -33,6 +33,8 @@ const ACTION_BY_TITLE: Record<string, string> = {
   "New counteroffer": "Answer the counteroffer",
   "New trade offer": "Answer the trade offer",
   "Your listings are live": "See your listings",
+  // SHO-496: a new Shops order has a 24-hour answer deadline, so the button names the answer, not the orders list.
+  "New order": "Answer the order",
 };
 
 /**
@@ -46,6 +48,7 @@ const ACTION_LABEL_ES: Record<string, string> = {
   "Answer the counteroffer": "Responder la contraoferta",
   "Answer the trade offer": "Responder la oferta de cambio",
   "See your listings": "Ver mis anuncios",
+  "Answer the order": "Responder el pedido",
   "See the item": "Ver el artículo",
   "See your order": "Ver mi pedido",
   "See your sale": "Ver mi venta",

@@ -37,7 +37,7 @@ import { EmailWaitingLine, usePendingEmail } from "@/components/profile/EmailCha
 import { SignInMethodsCard } from "@/components/profile/SignInMethodsCard";
 import { ProfileTabBodyReserve } from "@/components/profile/ProfileTabFallback";
 import { useArrivalGate } from "@/hooks/useArrivalGate";
-import { parseUserAgent, useSecuritySessions } from "@/components/profile/securitySessions";
+import { parseUserAgent, thisDeviceFingerprint, useSecuritySessions } from "@/components/profile/securitySessions";
 import { userFacingError } from "@/lib/userFacingError";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
@@ -518,7 +518,7 @@ export function SecurityTab({ email, onBack }: SecurityTabProps) {
               const IconCmp =
                 group.icon === "phone" ? Smartphone :
                 group.icon === "tablet" ? Tablet : Monitor;
-              const isThisDevice = group.label === parseUserAgent(navigator.userAgent).label;
+              const isThisDevice = group.fingerprint === thisDeviceFingerprint(sessionGroups, parseUserAgent(navigator.userAgent).label); // FTU-0617: only the newest same-label group
               return (
                 <div
                   key={group.fingerprint}

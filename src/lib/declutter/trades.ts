@@ -14,6 +14,8 @@ import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { assertNever } from "@/lib/assertNever";
 import { rpcData } from "@/lib/declutter/api";
 import { rpcErrorMessage } from "@/lib/declutter/tradeErrors";
+// DEC-090: wordInLang keeps the English here, so the post form (tradesOnPost/bunch) does not pull enDeclSell in.
+import { wordInLang as word } from "@/lib/i18n/inLang";
 
 // "Open to trades" and what it means on or off are dictionary words now (F260q): enListingParts lp.ld.trades*.
 
@@ -137,13 +139,13 @@ async function fetchTradeBuyerNames(): Promise<Map<string, string>> {
 /** What became of a closed trade offer, in one line. */
 export function tradeStatusWords(t: Pick<MyTrade, "status" | "my_side">): string {
   switch (t.status) {
-    case "accepted": return "Accepted. Each of you picks up the other's item, free.";
-    case "completed": return "Done. You both have your items.";
-    case "declined": return "Declined. Nothing changed hands.";
-    case "expired": return t.my_side === "buyer" ? "The seller didn't answer in 48 hours." : "You didn't answer in 48 hours.";
-    case "withdrawn": return "Taken back.";
-    case "voided": return "Closed: one of the items is no longer available.";
-    case "lapsed": return "Ended: the trade didn't finish, so it closed. Nothing was charged.";
+    case "accepted": return word("dsl.ts.accepted", "Accepted. Each of you picks up the other's item, free.");
+    case "completed": return word("dsl.ts.completed", "Done. You both have your items.");
+    case "declined": return word("dsl.ts.declined", "Declined. Nothing changed hands.");
+    case "expired": return t.my_side === "buyer" ? word("dsl.ts.expiredBuyer", "The seller didn't answer in 48 hours.") : word("dsl.ts.expiredSeller", "You didn't answer in 48 hours.");
+    case "withdrawn": return word("dsl.ts.withdrawn", "Taken back.");
+    case "voided": return word("dsl.ts.voided", "Closed: one of the items is no longer available.");
+    case "lapsed": return word("dsl.ts.lapsed", "Ended: the trade didn't finish, so it closed. Nothing was charged.");
     case "open": return ""; // still open: the card shows its buttons, not a closing line
     default: return assertNever(t.status);
   }

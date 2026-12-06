@@ -7,9 +7,9 @@
  *
  * @mutate src/components/declutter/SellerPayoutPrompt.tsx |   if (waiting.cents <= 0) return null; |
  * @mutate src/components/declutter/SellerPayoutPrompt.tsx |     if (l.my_side !== "seller" \|\| l.status !== "paid" \|\| !l.order_id \|\| l.price_cents <= 0) continue; |     if (!l.order_id) continue;
- * @mutate src/components/declutter/SellerPayoutPrompt.tsx | p.status === "pending" \|\| p.status === "failed" ? p.amount_cents : 0 | p.amount_cents
+ * @mutate src/components/declutter/SellerPayoutPrompt.tsx | const toSend = (p.status === "pending" \|\| p.status === "failed") && | const toSend = true \|\|
  * @mutate src/components/declutter/DeclutterMineViews.tsx |     <SellerPayoutPrompt />\n |
- * @mutate src/components/declutter/SellerPayoutPrompt.tsx |     titles.push(...s.titles); |     if (!titles.length) titles.push(...s.titles);
+ * @mutate src/components/declutter/SellerPayoutPrompt.tsx |     titles.push(...(named?.length ? named : p.items ?? [])); |     if (!titles.length) titles.push(...(named ?? []));
  * @mutate src/components/declutter/SellerPayoutPrompt.tsx |     s.titles.push(l.item_title); |     if (!s.titles.length) s.titles.push(l.item_title);
  * @mutate src/components/declutter/SellerPayoutPrompt.tsx |   return t("dpo.more", { a: titles[0], b: titles[1], n: titles.length - 2 }); |   return t("dpo.more", { a: titles[0], b: titles[1], n: titles.length - 3 });
  */
@@ -22,13 +22,17 @@ import { blankComments } from "@/test/helpers/blankNonCode";
 
 const state = { cart: [] as unknown[], payouts: [] as unknown[], allowed: true };
 
+// DEC-289 (fix queue 12-03): the seller's open fee debts and manager shares are read for "You get"; none here.
+vi.mock("@/components/money/payoutProblems", async (orig) => ({ ...(await orig<object>()), useFeesOwed: () => ({ data: [] }) }));
 vi.mock("@/hooks/usePayoutSetupHireAllowed", () => ({ usePayoutSetupHireAllowed: () => state.allowed }));
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupBlock: () => null, usePayoutSetupPaused: () => false }));
 vi.mock("@/hooks/useStripeConnectStatus", () => ({ useStripeConnectStatus: () => ({ payoutPrompt: { kind: "setup" } }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: {}, isLoading: false }) }));
 vi.mock("@/components/payouts/PayoutSetupPausedNotice", () => ({ PayoutSetupPausedNotice: () => <p>paused</p> }));
 vi.mock("@/lib/declutter/api", () => ({ fetchMyCart: async () => state.cart }));
-vi.mock("@/lib/declutter/handover", () => ({ fetchMyPayouts: async () => state.payouts }));
+vi.mock("@/lib/declutter/salePayouts", () => ({ fetchMySalePayouts: async () => state.payouts, salePayoutsKey: (u: string) => ["declutter", "sale-payouts", u] }));
+vi.mock("@/hooks/useStartPayoutSetup", () => ({ useStartPayoutSetup: () => ({ start: async () => {}, loading: false, setupPaused: false }) }));
+vi.mock("@/hooks/usePayoutChecking", () => ({ usePayoutChecking: () => false }));
 
 import { SellerPayoutPrompt, declutterMoneyWaiting, soldWords } from "./SellerPayoutPrompt";
 
@@ -60,15 +64,15 @@ describe("Declutter payout prompt: only when Declutter money waits", () => {
   it("shots 12/19: allowed by the server (a funded job), nothing sold on Declutter: no prompt", async () => {
     show();
     await tick();
-    expect(screen.queryByText(/Set up payouts/)).toBeNull();
+    expect(screen.queryByText(/Add your bank/)).toBeNull();
   });
 
   it("a paid sale not paid out yet: the prompt names the sale and its money", async () => {
     state.cart = [SOLD];
     show();
-    expect(await screen.findByText("Set up payouts to get your $32.")).toBeInTheDocument();
-    expect(screen.getByText(/You sold Oak rocking chair\./)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Set up payouts" })).toHaveAttribute("href", "/profile?tab=payment");
+    // DEC-288 (fix queue 12-03): the title names the sale and its money; one tap opens Stripe.
+    expect(await screen.findByText("You sold Oak rocking chair. Add your bank to get your $32.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add my bank with Stripe" })).toBeInTheDocument();
   });
 
   it("every case of the rule", () => {
@@ -94,8 +98,7 @@ describe("Declutter payout prompt: only when Declutter money waits", () => {
   it("two sales waiting: the amount sums both and the words name both", async () => {
     state.cart = [SOLD, { ...SOLD, line_id: "l2", item_id: "i2", item_title: "Blue enamel mug", price_cents: 1000, order_id: "o2" }];
     show();
-    expect(await screen.findByText("Set up payouts to get your $42.")).toBeInTheDocument();
-    expect(screen.getByText(/You sold Oak rocking chair and Blue enamel mug\./)).toBeInTheDocument();
+    expect(await screen.findByText("You sold Oak rocking chair and Blue enamel mug. Add your bank to get your $42.")).toBeInTheDocument();
   });
 
   it("every item in the money is named or counted, and a paid-out sale is not", () => {
@@ -103,6 +106,9 @@ describe("Declutter payout prompt: only when Declutter money waits", () => {
     const three = { ...SOLD, line_id: "l3", item_id: "i3", item_title: "Rug", order_id: "o2" };
     expect(declutterMoneyWaiting([SOLD, two, three] as never, []).titles).toEqual(["Oak rocking chair", "Lamp", "Rug"]);
     expect(declutterMoneyWaiting([SOLD, two] as never, [{ ...PAYOUT, status: "succeeded" }] as never).titles).toEqual(["Lamp"]);
+    // Two payout rows still to send: each row's own items are named, not only the first row's.
+    const rows = [{ ...PAYOUT, order_id: "o7", items: ["Desk"] }, { ...PAYOUT, order_id: "o8", items: ["Rug", "Lamp"] }];
+    expect(declutterMoneyWaiting([] as never, rows as never)).toEqual({ cents: 6400, titles: ["Desk", "Rug", "Lamp"] });
     const words: [string[], string][] = [
       [["A"], "A"], [["A", "B"], "A and B"], [["A", "B", "C"], "A, B and C"], [["A", "B", "C", "D"], "A, B and 2 more"], [["A", "B", "C", "D", "E"], "A, B and 3 more"],
     ];
@@ -115,7 +121,7 @@ describe("Declutter payout prompt: only when Declutter money waits", () => {
     state.cart = [SOLD];
     show();
     await tick();
-    expect(screen.queryByText(/Set up payouts/)).toBeNull();
+    expect(screen.queryByText(/Add your bank/)).toBeNull();
   });
 
   it("the Selling tab shows it where the money is: with the sold group", () => {

@@ -41,12 +41,16 @@ import { openPriceSections } from "./helpers/openPriceSections";
 
 /**
  * A guide card's heart now asks for whom (owner 2026-11-21, saveForPeople): tap it, then "Me" (My Wish List), then
- * Done. Where no picker is on the page the heart still saves straight to the wish list.
+ * Done. A heart tapped before the picker has loaded opens it once it loads (FTU-1016, review 12-4), never saving
+ * straight to the wish list, so the picker is waited for.
  */
-const tapHeart = (heart: Element) => {
+const tapHeart = async (heart: Element) => {
   fireEvent.click(heart);
-  const me = document.querySelector("[data-savefor-me]");
-  if (!me) return;
+  const me = await waitFor(() => {
+    const m = document.querySelector("[data-savefor-me]");
+    expect(m).not.toBeNull();
+    return m!;
+  }, { timeout: 10_000 });
   fireEvent.click(me);
   const done = document.querySelector("[data-savefor-done]");
   if (done) fireEvent.click(done);
@@ -240,7 +244,7 @@ describe("gift guides: hearts save to My list (aria-pressed, never opening the g
     resetGiftListForTests();
   });
   // Owner 2026-11-21: "they don't need an option to heart the whole guide". No guide tile carries a heart; the items do.
-  it("no guide tile has a heart (the landing; the group pages are gone, holiday audit 1121 #14); an item heart counts on the tool row's My list icon", () => {
+  it("no guide tile has a heart (the landing; the group pages are gone, holiday audit 1121 #14); an item heart counts on the tool row's My list icon", async () => {
     window.localStorage.clear();
     resetGiftListForTests();
     for (const url of ["/gift-guides"]) {
@@ -258,11 +262,11 @@ describe("gift guides: hearts save to My list (aria-pressed, never opening the g
     const heart = container.querySelector<HTMLButtonElement>("[data-gift-pick] [data-gift-heart]")!;
     expect(heart.getAttribute("aria-pressed")).toBe("false");
     expect(heart.closest("a")).toBeNull();
-    tapHeart(heart);
+    await tapHeart(heart);
     expect(heart.getAttribute("aria-pressed")).toBe("true");
     expect(link.getAttribute("aria-label")).toBe("My Wish List, 1 saved");
     expect(link.textContent).toBe("1");
-    tapHeart(heart);
+    await tapHeart(heart);
     expect(heart.getAttribute("aria-pressed")).toBe("false");
     expect(link.getAttribute("aria-label")).toBe("My Wish List, 0 saved");
   });
@@ -273,7 +277,7 @@ describe("gift guides: hearts save to My list (aria-pressed, never opening the g
     const hearts = [...view.container.querySelectorAll("[data-gift-pick] [data-gift-heart]")];
     expect(hearts.length).toBe(g.picks.length);
     for (const h of hearts) expect(h.closest("a")).toBeNull();
-    tapHeart(hearts[0]);
+    await tapHeart(hearts[0]);
     expect(hearts[0].getAttribute("aria-pressed")).toBe("true");
     cleanup();
     const mine = (await renderMine("/gift-guides?list=mine")).container;
@@ -281,13 +285,13 @@ describe("gift guides: hearts save to My list (aria-pressed, never opening the g
     expect(mine.querySelectorAll("[data-gift-my-list] [data-gift-wish-item]").length).toBe(1);
     expect(mine.querySelector("[data-gift-my-list] [data-gift-wish-item]")?.textContent).toContain(g.picks[0].name);
   });
-  it("blocked storage still works for the visit", () => {
+  it("blocked storage still works for the visit", async () => {
     const spy = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new Error("blocked");
     });
     const { container } = renderAt("/gift-guides/him");
     const heart = container.querySelector<HTMLButtonElement>("[data-gift-pick] [data-gift-heart]")!;
-    tapHeart(heart);
+    await tapHeart(heart);
     expect(heart.getAttribute("aria-pressed")).toBe("true");
     spy.mockRestore();
   });

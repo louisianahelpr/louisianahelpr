@@ -217,6 +217,9 @@ export const enJobsHelpr = {
   "jh.a.unsaved": "Save your hours below to show when you're available. Or turn on for {n} hours now.",
   "jh.a.suggested": "These are suggested hours. Tap Save availability to use them.",
   "jh.a.save": "Save availability",
+  "jh.a.whoSees": "People whose jobs you apply to see “Available now” on your application.",
+  "jh.a.statusFailed": "We couldn't load these two switches.",
+  "jh.a.tryAgain": "Try again",
 } as const;
 
 addEnglish(enJobsHelpr);

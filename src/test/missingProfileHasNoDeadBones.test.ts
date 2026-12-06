@@ -19,7 +19,8 @@ describe("a missing profile has no dead bones", () => {
     expect(card).not.toMatch(/titleActions=\{headerActionPlaceholder\}/);
   });
   it("its action is the way on, not a second back button", () => {
-    expect(src).toMatch(/title="Profile not found"[\s\S]{0,400}Browse jobs/);
+    // Fix queue 1203 FTU-0232: the ways on are /book's (Find a Helpr, Browse Declutter, Go home).
+    expect(src).toMatch(/title="Profile not found"[\s\S]{0,400}<ProfileGoneActions /);
     expect(src).not.toMatch(/>\s*Go back\s*</);
   });
 });

@@ -1,6 +1,9 @@
 /** JobConfirmation's words, as pure helpers (moved out of JobConfirmation.tsx to keep it under its size ratchet). */
-import { FLEXIBLE_TIME_LABEL } from "@/lib/jobDate";
+import { FLEXIBLE_TIME_LABEL, confirmDeadlineMs } from "@/lib/jobDate";
 import { JOB_TIMEZONE } from "../../supabase/functions/_shared/cancellationFee";
+import { compactCountdown } from "@/components/job-card/DeadlineCountdown";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { getLang } from "@/lib/i18n/language";
 
 /** How long until the job, for the confirm dialog. */
 export function confirmUrgencyText(hoursUntilJob: number): string {
@@ -16,4 +19,38 @@ export function confirmScheduledFor(jobDate: Date, timeLabel: string | null): st
   // nothing for a flexible or unset time (the old toLocaleTimeString path also printed nothing then).
   const at = timeLabel && timeLabel !== FLEXIBLE_TIME_LABEL ? ` at ${timeLabel}` : "";
   return `${jobDate.toLocaleDateString("en-US", { timeZone: JOB_TIMEZONE, weekday: "long", month: "long", day: "numeric", year: "numeric" })}${at}`;
+}
+
+/** "Thu 7:00 AM" in Louisiana time, in the reader's language ("jue 7:00 a.m." for Spanish, like jobProgressState's when()). */
+export function confirmByWhen(deadlineMs: number): string {
+  return new Date(deadlineMs).toLocaleString(getLang() === "es" ? "es-US" : "en-US", { timeZone: JOB_TIMEZONE, weekday: "short", hour: "numeric", minute: "2-digit" });
+}
+
+/**
+ * The Helpr's confirm deadline in one sentence, from the shared deadline (confirmDeadlineMs, the sweep's own rule).
+ * JOB-245: the time left reads in minutes under an hour ("6m left"), never a rounded-up "1h left".
+ * JOB-616: a job with no start time is due the night before, so "2 hours before it starts" is never said for it.
+ * Pass `nowMs` to add the time left; leave it out for the before-window note.
+ */
+export function confirmDeadlineSentence(dateNeeded: string, startTime: string | null | undefined, nowMs?: number): string {
+  const deadlineMs = confirmDeadlineMs(dateNeeded, startTime ?? null);
+  const when = confirmByWhen(deadlineMs);
+  // JOB-616 review: in the reader's language (jw.confirmBy*), English as the fallback.
+  if (nowMs === undefined) {
+    return startTime
+      ? wordInLang("jw.confirmBy", `Confirm by ${when}, or it's reposted to other Helprs.`, { when })
+      : wordInLang("jw.confirmByNight", `Confirm by ${when}, the night before, or it's reposted to other Helprs.`, { when });
+  }
+  const left = compactCountdown((deadlineMs - nowMs) / 60_000);
+  return startTime
+    ? wordInLang("jw.confirmByLeft", `Confirm by ${when} (${left} left), or it's reposted to other Helprs.`, { when, left })
+    : wordInLang("jw.confirmByNightLeft", `Confirm by ${when}, the night before (${left} left), or it's reposted to other Helprs.`, { when, left });
+}
+
+
+/** JOB-614: the Helpr confirmed, the poster has not. In the reader's language (jw.helprWaiting*), no period: " · Nudge" follows. */
+export function helprWaitingLead(otherFirstName: string | null | undefined): string {
+  return otherFirstName
+    ? wordInLang("jw.helprWaitingNamed", `${otherFirstName} hasn't confirmed yet. The job is still on unless they cancel`, { name: otherFirstName })
+    : wordInLang("jw.helprWaitingPoster", "The person who posted it hasn't confirmed yet. The job is still on unless they cancel");
 }

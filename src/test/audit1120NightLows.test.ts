@@ -106,7 +106,9 @@ describe("audit 11-20 night quick Lows", () => {
     const prompt = readSource("src/components/declutter/SellerPayoutPrompt.tsx");
     // The Sell and Move screens load neither Declutter dictionary: the prompt brings its own words.
     expect(prompt).toContain('import "@/lib/i18n/enDeclPayout";');
-    expect(prompt).toContain('title={t("dpo.promptTitle", { amount: formatPrice(cents) })}');
+    // DEC-288 (fix queue 12-03): the title names the sale and the amount; the no-items fallback keeps dpo.promptTitle.
+    expect(prompt).toContain('t("dpo.soldTitle", { items: soldWords(titles), amount })');
+    expect(prompt).toContain('t("dpo.promptTitle", { amount })');
     expect(prompt).not.toMatch(/Set up payouts <|You sold \$\{|held safely/);
     const link = readSource("src/components/declutter/FailedPayoutLink.tsx");
     expect(link).toContain("payoutLineWaitsOnSetup(line)");
@@ -117,6 +119,7 @@ describe("audit 11-20 night quick Lows", () => {
     expect(readSource("src/lib/declutter/timeLeft.ts")).not.toContain('toLocaleDateString("en-US"');
     const es = readSource("src/lib/i18n/esDeclPayout.ts");
     expect(es).toContain('"dpo.setUp": "Configurar pagos"');
+    // FTU-1252 (fix queue 12-03): no "en Ajustes": the link goes to You > Money.
     expect(es).toContain('"dpo.onceSetup": "{gets} cuando configure los pagos."');
     expect(readSource("src/lib/i18n/es.ts")).toContain("...esDeclPayout,");
     expect(readSource("src/lib/i18n/en.ts")).toContain("...enDeclPayout,");

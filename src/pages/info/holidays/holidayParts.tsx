@@ -5,7 +5,7 @@
  */
 import { useEffect, useState, type ReactNode } from "react";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
-import { MapPin } from "lucide-react";
+import { CalendarPlus, Globe, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { track } from "@/lib/analytics";
 import { mapsSearchUrl } from "@/lib/mapsLink";
@@ -24,6 +24,9 @@ export function useHolidayPageView(page: "holidays" | "holidays_hire") {
     track("page_view", { page });
   }, [page]);
 }
+
+/** V-555 (audit 12-3): a card's Website and Add to calendar, outlined pills 44px tall. */
+const ACTION_PILL = "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-border px-3.5 text-ds-14 font-semibold text-[hsl(var(--olivewood))] hover:bg-muted";
 
 /** The item's calendar entry, saved or shared (the file helper and the .ics builder load on tap only). */
 async function addToCalendar(item: HolidayItem) {
@@ -118,19 +121,19 @@ export function HolidayCard({ item, kind, tag }: { item: HolidayItem; kind: "lig
           <span className="sr-only"> (open in Maps, a new tab)</span>
         </a>
       )}
-      {/* Polish audit 11-27 #136: two equal text buttons, "Website" and "Add to calendar" (14px/600, 44px), not a bold word
-          beside an unlabelled calendar icon. */}
-      <div className="flex min-w-0 flex-wrap items-center gap-x-5" data-holiday-actions="">
+      {/* Polish audit 11-27 #136: two equal buttons, "Website" and "Add to calendar" (14px/600, 44px). V-555 (audit 12-3):
+          each is an outlined pill with its icon, so it reads as something to tap, not plain bold words. */}
+      <div className="flex min-w-0 flex-wrap items-center gap-2" data-holiday-actions="">
         {site && (
-          <a href={site} target="_blank" rel="noopener noreferrer" data-holiday-site={item.id}
-            className="inline-flex min-h-11 shrink-0 items-center text-ds-14 font-semibold text-[hsl(var(--olivewood))] link-standard">
+          <a href={site} target="_blank" rel="noopener noreferrer" data-holiday-site={item.id} className={ACTION_PILL}>
+            <Globe className="h-4 w-4 shrink-0" aria-hidden />
             Website<span className="sr-only"> for {item.name} (opens in a new tab)</span>
           </a>
         )}
         {/* Holiday audit 1121 area 5 #20: a dated item goes into the visitor's calendar (an all-day .ics entry). */}
         {item.start && !item.tba && (
-          <InlineTextButton onClick={() => void addToCalendar(item)} data-holiday-ics={item.id}
-            className="inline-flex min-h-11 shrink-0 items-center text-ds-14 font-semibold text-[hsl(var(--olivewood))]">
+          <InlineTextButton onClick={() => void addToCalendar(item)} data-holiday-ics={item.id} className={ACTION_PILL}>
+            <CalendarPlus className="h-4 w-4 shrink-0" aria-hidden />
             Add to calendar<span className="sr-only"> for {item.name}</span>
           </InlineTextButton>
         )}
@@ -203,9 +206,10 @@ export function HolidayUndatedRow({ item, kind }: { item: HolidayItem; kind: "li
         {maps && (
           <>
             {where || price ? sep : null}
-            <a href={maps} target="_blank" rel="noopener noreferrer" data-holiday-maps={item.id} className="link-standard"
+            {/* V-555 (audit 12-3): "Directions", styled as Website beside it (a plain grey "Map" did not look tappable). */}
+            <a href={maps} target="_blank" rel="noopener noreferrer" data-holiday-maps={item.id} className="font-semibold text-[hsl(var(--olivewood))] link-standard"
               onClick={() => track("holiday_maps_click", { kind, id: item.id, region: item.region })}>
-              Map<span className="sr-only"> for {item.name} (opens in a new tab)</span>
+              Directions<span className="sr-only"> to {item.name} (opens in a new tab)</span>
             </a>
           </>
         )}

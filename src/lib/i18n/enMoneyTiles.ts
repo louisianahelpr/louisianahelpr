@@ -7,7 +7,7 @@ import { addEnglish } from "./enRegistry";
 
 export const enMoneyTiles = {
   "mt.kept": "Kept for you",
-  "mt.addPayout": "Add your payout account to get it",
+  "mt.addPayout": "Kept for you until you add a payout account",
   "mt.notSent": "Approved, not sent yet",
   "mt.reaches": "Reaches your wallet {day}",
   "mt.firstReaches": "First reaches your wallet {day}",
@@ -44,6 +44,16 @@ export const enMoneyTiles = {
   // Fix queue 12-03 Q4-21 (V-083).
   "mt.holdingFor": "We're holding this safely for {title}",
   "mt.getsPaidAfter": "{name} gets paid after you confirm the job is done",
+  "mt.salesN": "{n} Declutter sales",
+  "mt.saleSoon": "From {items}. It goes out once the sale is final.",
+  "mt.saleKept": "From {items}. Kept for you until you add a payout account.",
+  "mt.jobsAndSales": "From your jobs and Declutter sales",
+  "mt.salesSoon": "From {items}. It goes out once each sale is final.",
+  "mt.saleAfterHandover": "From {items}. It goes out after the handover.",
+  "mt.salesAfterHandover": "From {items}. Each one goes out after its handover.",
+  // Q4-31 review (DEC-293): one sale with several items, or none named.
+  "mt.saleItemsMore": "{item} and {n} more",
+  "mt.yourSale": "your Declutter sale",
 } as const;
 
 addEnglish(enMoneyTiles);

@@ -16,7 +16,25 @@ import { t as tr } from "@/lib/i18n/language";
 import { getLang } from "@/lib/i18n/currentLang";
 import "@/lib/i18n/enMoneyPages";
 
-export type SalePayout = MyPayout & { title: string };
+/**
+ * `line_at`: the newest cart line's created_at for the sale (DEC-276). Selling reads declutter_my_cart, which keeps a
+ * paid line 30 days, so a row older than that cannot open its sale there (the link would say "We couldn't find that
+ * order"). Optional so callers that build rows by hand need not pass it.
+ *
+ * `title` is the row's short English label ("Desk and 2 more", "Declutter sale"); `items` (Q4-31 review, DEC-293) is
+ * every item title of the sale as the seller wrote it, blanks left out, for words that count or name items themselves.
+ */
+export type SalePayout = MyPayout & { title: string; line_at?: string | null; items?: string[] };
+
+/** The days declutter_my_cart keeps a closed line (c.created_at > now() - interval '30 days', 20261112054500). */
+export const SELLING_CART_DAYS = 30;
+
+/** DEC-276: the sale still shows on Selling (its newest cart line is inside the cart's 30 days), so its row can open it. */
+export function saleOpensOnSelling(r: SalePayout, nowMs: number = Date.now()): boolean {
+  if (!r.line_at) return false;
+  const at = Date.parse(r.line_at);
+  return Number.isFinite(at) && at > nowMs - SELLING_CART_DAYS * 86_400_000;
+}
 
 export async function fetchMySalePayouts(userId: string): Promise<SalePayout[]> {
   const payouts = await fetchMyPayouts(userId);
@@ -24,19 +42,24 @@ export async function fetchMySalePayouts(userId: string): Promise<SalePayout[]> 
   const lines = unwrap(
     await supabase.from("declutter_cart_items").select("order_id, item_title, created_at")
       .eq("seller_id", userId).in("order_id", payouts.map((p) => p.order_id)).order("created_at", { ascending: true }),
-  ) as { order_id: string | null; item_title: string | null }[] | null;
+  ) as { order_id: string | null; item_title: string | null; created_at?: string | null }[] | null;
   const titles = new Map<string, string[]>();
+  const newest = new Map<string, string>();
+  const named = new Map<string, string[]>();
   for (const l of lines ?? []) {
     if (!l.order_id) continue;
+    // Ordered oldest first, so the last line seen is the newest (DEC-276).
+    if (l.created_at) newest.set(l.order_id, l.created_at);
     const t = (l.item_title ?? "").trim();
     titles.set(l.order_id, [...(titles.get(l.order_id) ?? []), t || "Declutter item"]);
+    if (t) named.set(l.order_id, [...(named.get(l.order_id) ?? []), t]);
   }
   return payouts
     .filter((p) => p.status !== "nothing_due")
     .map((p) => {
       const t = titles.get(p.order_id) ?? [];
       const title = t.length === 0 ? "Declutter sale" : t.length === 1 ? t[0] : `${t[0]} and ${t.length - 1} more`;
-      return { ...p, title };
+      return { ...p, title, line_at: newest.get(p.order_id) ?? null, items: named.get(p.order_id) ?? [] };
     })
     .sort((a, b) => Date.parse(b.executed_at ?? "9999") - Date.parse(a.executed_at ?? "9999"));
 }

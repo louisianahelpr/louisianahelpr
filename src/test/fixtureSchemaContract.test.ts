@@ -122,6 +122,10 @@ const ACKNOWLEDGED: Record<string, string> = {
     "Not a facilitator_threshold_alerts row: the literal is Stripe Identity's verified_outputs.dob ({ year, month, " +
     "day }), the verified person's birth date, so 1990 is a real value. The shape match picks the alerts table " +
     "because `year` is distinctive there (land-a-r2, land #5144, 2026-12-04).",
+  "src/test/fixQueue1203/q1-12-idv.edge.test.ts: facilitator_threshold_alerts.year":
+    "Not a facilitator_threshold_alerts row: the literal is Stripe Identity's verified_outputs.dob ({ year, month, " +
+    "day }) in the stripe-idv-webhook mock (FTU-1436 (c)), the verified person's birth date, so 1990 is a real " +
+    "value. Same shape as the q4-27 entry above (fix queue Q1-12, 2026-12-06).",
   "src/test/edge/create-payment.test.ts: jobs.budget":
     "The '$0 refund' scenario models a capture consumed entirely by the service " +
     "fee, seeded as budget 0 + customer_fee_amount 2. `jobs_budget_range` has " +
@@ -351,6 +355,9 @@ describe("every fixture literal could be inserted", () => {
     // non-row shapes became attributable to one table: a Certificial webhook payload (not a helper_credentials
     // row) and the charge-recurring-visits mock reads `{ rows, count }` (not an ops_alert_ledger row).
     { file: "src/test/edge/verification-webhook.test.ts", keys: ["certificate_id", "expiration_date"] },
+    // Fix queue Q4-45 (DEC-130): a declutter_my_cart answer line (CartLine), where a trade line is priced 0; not a
+    // declutter_bundle_request_items row.
+    { file: "src/test/fixQueue1203/q4-45.test.tsx", keys: ["line_id", "price_cents", "source"] },
     { file: "src/test/edge/charge-recurring-visits.test.ts", keys: ["rows", "count"] },
     // 20261025161801 put gift_cards_payment_status_check in the migrations, so the gift-ledger cases' gift rows with a
     // job beside them (`{ ...job, payment_status: "unpaid" }`) became gradable as gift rows; that is not one row.
@@ -402,6 +409,9 @@ describe("every fixture literal could be inserted", () => {
     // Fix queue 12-03 Q4-22 (land #5149, 2026-12-06): the supabase client mock's PostgREST answer (`{ data, count, error,
     // status: 503 }` / `status: 200`), an HTTP status, not an ops_alert_ledger row (`count` is distinctive there).
     { file: "src/test/fixQueue1203/q4-22.test.tsx", keys: ["data", "count", "error", "status"] },
+    // Fix queue 12-03 Q5-135 (land #5157, 2026-12-06): the same supabase client mock answer (`{ data: [], count: 0,
+    // error: null, status: 200 }`), an HTTP status, not an ops_alert_ledger row.
+    { file: "src/test/fixQueue1203/q5-135.test.tsx", keys: ["data", "count", "error", "status"] },
     // Fix queue 12-03 Q4-23 DEC-097: a buyer's bundle request as the client reads it (`{ status: "answered", items: [{
     // ..., line_status, checkout_by }] }`); 'answered' is the declutter_bundle_requests status, and the cart line's own
     // status is `line_status`. Not a declutter_cart_items row, though `checkout_by` is distinctive there.

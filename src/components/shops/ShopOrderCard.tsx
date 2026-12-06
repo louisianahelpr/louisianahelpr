@@ -317,9 +317,11 @@ export function ShopOrderCard({
       {side === "shop" && byHelpr && order.status === "accepted" && !order.handed_over_at && <HelprPickup orderId={order.id} />}
       <DepositRest order={order} side={side} />
       {/* Q1947: the chat with the other side, from the order (an order whose buyer deleted their account has none). */}
-      {order.buyer_id && <ShopOrderMessageButton orderId={order.id} side={side} />}
-      {/* Shops H9: after the handover, either side reviews the other once. */}
-      <ShopOrderReview orderId={order.id} handedOver={!!order.handed_over_at} />
+      {/* Shops H9: after the handover, either side reviews the other once. SHO-436: Message and the review share one row. */}
+      <div className="flex flex-wrap items-start gap-2 empty:hidden">
+        {order.buyer_id && <ShopOrderMessageButton orderId={order.id} side={side} />}
+        <ShopOrderReview orderId={order.id} handedOver={!!order.handed_over_at} />
+      </div>
       {children}
     </li>
   );
@@ -344,8 +346,10 @@ function DigitalOrderCard({ order, heading, side }: { order: ShopOrder; heading:
         ))}
       </ul>
       <ShopDigitalOrder order={order} side={side} />
-      {order.buyer_id ? <ShopOrderMessageButton orderId={order.id} side={side} /> : null}
-      <ShopOrderReview handedOver={!!order.handed_over_at} orderId={order.id} />
+      <div className="flex flex-wrap items-start gap-2 empty:hidden">
+        {order.buyer_id ? <ShopOrderMessageButton orderId={order.id} side={side} /> : null}
+        <ShopOrderReview handedOver={!!order.handed_over_at} orderId={order.id} />
+      </div>
     </li>
   );
 }

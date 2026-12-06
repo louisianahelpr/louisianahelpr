@@ -14,6 +14,7 @@ import { EXTRAS_WORDS, FINDER_ANCHOR } from "@/content/giftGuideExtras1120";
 import { GiftGuideTile } from "./GiftGuideTile";
 import { GiftGuideTop10 } from "./GiftGuideTop10";
 import { GuidesMenuHint } from "./GiftGuideMenuHint";
+import { giveawayDayClosesUtc } from "../../../../supabase/functions/_shared/giveawayClock";
 
 /**
  * OWNER 11-21 ~5:05 PM ("put the top 10 items back when you open the guide"): the "Top 10 gifts" row sits right under
@@ -139,8 +140,16 @@ function FinderView() {
  * The 25 Days card's day line (audit 11-30 #107): "Starts tomorrow, Dec 1" on Nov 30, "Starts Dec 1" before that,
  * "Day N of 25" from Dec 1 to 25, and nothing after.
  */
-export function giveawayDayLine(today: string): string | null {
+export function giveawayDayLine(today: string, nowMs?: number): string | null {
   if (today < "2026-12-01") return today === "2026-11-30" ? G.giveaways.startsTomorrow : G.giveaways.startsOn;
+  // Q4-39 review (12-3): with the clock, the card's day turns over at 7 PM like /25days and /sponsor (each day's
+  // entries close then and the next day's post goes up), and the card is gone after the 7 PM close on Dec 25.
+  if (nowMs !== undefined) {
+    if (nowMs >= giveawayDayClosesUtc(25)) return null;
+    let day = 1;
+    while (day < 25 && nowMs >= giveawayDayClosesUtc(day)) day++;
+    return G.giveaways.dayOf(day);
+  }
   if (today <= "2026-12-25") return G.giveaways.dayOf(Number(today.slice(8, 10)));
   return null;
 }
@@ -153,7 +162,7 @@ export function GiftGuideLanding() {
   const today = louisianaDay(new Date());
   const cm = dealDay("cyber-monday");
   const cyberMonday = cm && today <= cm.day ? cm : null;
-  const giveawayDay = giveawayDayLine(today);
+  const giveawayDay = giveawayDayLine(today, Date.now());
   return (
     <div className="gg-landing" data-gift-landing="">
       {/* Owner 11-21 (greeting mockup option B, "without gifts"): on the landing only, above the three guides, a cream
@@ -178,6 +187,8 @@ export function GiftGuideLanding() {
       <GiftGuideTop10 />
       {/* Owner 2026-11-18: the 25 Days card; owner 11-21 moved it up, right under the guides. App.tsx has no shopper
           giveaway page (/25days is the sponsors' page), so it links to the Facebook page the giveaways run on. */}
+      {/* FTU-0907 (audit 12-3): gone after Dec 25, when no giveaway is left. */}
+      {giveawayDay && (
       <aside className="gg-helpr" aria-label={G.giveaways.title} data-gift-giveaways="">
         <div>
           <b>{G.giveaways.title}</b>
@@ -185,9 +196,11 @@ export function GiftGuideLanding() {
           {/* Audit 11-30 #107: when it starts (then which day it is), and the sponsors page. Rules stay on Facebook. */}
           {giveawayDay && <span className="gg-helpr-when" data-gift-giveaway-day="">{giveawayDay}</span>}
           <Link to="/gift-guides/25-days-sponsors" className="gg-helpr-link" data-gift-giveaway-sponsors="">{G.giveaways.sponsors}</Link>
+          <small className="gg-helpr-note" data-gift-giveaway-not-facebook="">{G.giveaways.notFacebook}</small>
         </div>
         <a href={LOUISIANA_HELPR_FACEBOOK} target="_blank" rel="noopener noreferrer" className="gg-helpr-btn" data-gift-social="">{G.giveaways.cta}</a>
       </aside>
+      )}
     </div>
   );
 }

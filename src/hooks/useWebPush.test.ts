@@ -13,7 +13,7 @@
  * @mutate src/hooks/useNotificationPermissionPrompt.ts |   window.dispatchEvent(ask); |
  * @mutate src/hooks/useWebPush.ts |   if (askInFlight) return; |
  * @mutate src/hooks/useWebPush.ts |   if (Number.isFinite(last) && last > 0 && now - last < WEB_PUSH_ASK_COOLDOWN_MS) return null; |
- * @mutate src/components/SessionManager.tsx |   useWebPushBootSync(user?.id); |
+ * @mutate src/components/WebPushHooks.tsx |   useWebPushBootSync(user?.id); |
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
@@ -170,9 +170,15 @@ describe("PUSH-REACH: the ask is measured and offered after a sent message", () 
 });
 
 describe("SessionManager mounts both halves", () => {
+  // Land #5157 (Q178): the two calls live in WebPushHooks.tsx, which SessionManager mounts from its own chunk on every
+  // page, so the ask code is off the boot path. Both files are read: the mount, and the calls in the mounted file.
   it("calls the boot sync with the user id and the job-action ask", () => {
-    const src = readFileSync("src/components/SessionManager.tsx", "utf8");
-    expect(src.length, "inventory floor: the file was read").toBeGreaterThan(3500);
+    const sm = readFileSync("src/components/SessionManager.tsx", "utf8");
+    expect(sm.length, "inventory floor: the file was read").toBeGreaterThan(3500);
+    expect(sm).toMatch(/const WebPushHooks = lazy\(async \(\) => \(await loadModule\(\(\) => import\("@\/components\/WebPushHooks"\)\)\) \?\? untilReload\(\)\);/);
+    expect(sm).toMatch(/^\s*<Suspense fallback=\{null\}><WebPushHooks \/><\/Suspense>$/m);
+    const src = readFileSync("src/components/WebPushHooks.tsx", "utf8");
+    expect(src).toMatch(/^\s*const \{ user \} = useCurrentUser\(\);/m);
     expect(src).toMatch(/^\s*useWebPushBootSync\(user\?\.id\);/m);
     expect(src).toMatch(/^\s*useWebPushAskAfterJobAction\(\);/m);
   });

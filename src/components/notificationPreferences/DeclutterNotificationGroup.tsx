@@ -18,7 +18,7 @@ const FOLLOW_MS = 6000;
 const FOLLOW_EVERY_MS = 150;
 
 /** The element's distance from the top of its scrolling page: unchanged by scrolling, changed by content above it. */
-function pagePosition(el: HTMLElement): number {
+export function pagePosition(el: HTMLElement): number {
   let scroller: HTMLElement | null = el.parentElement;
   while (scroller && !(scroller.scrollHeight > scroller.clientHeight && /(auto|scroll)/.test(getComputedStyle(scroller).overflowY))) {
     scroller = scroller.parentElement;

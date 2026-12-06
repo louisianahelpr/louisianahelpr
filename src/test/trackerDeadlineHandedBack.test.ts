@@ -38,7 +38,12 @@ describe("F260q: the tracker hands its deadline back beside the line", () => {
 
   it("waiting on the other side's confirm carries its deadline", () => {
     expect(step(job({ poster_confirmed_at: "2054-11-07T20:00:00Z" } as Partial<Job>), "poster")).toMatchObject({ text: "Waiting on Yusef to confirm", by: "by Sun 8:00 AM" });
-    expect(step(job({ helper_dayof_confirmed_at: "2054-11-07T20:00:00Z" } as Partial<Job>), "helpr")).toMatchObject({ text: "Waiting on Dana to confirm", by: "by Sun 10:00 AM" });
+    // The poster has confirmed and the Helpr has not: the poster's "Waiting on Yusef to confirm" keeps its deadline
+    // (the line above). JOB-614: a Helpr who confirmed is not waiting on the poster (the poster's confirm gates
+    // nothing), so their line is the setting-out line, with no "by".
+    const helprIn = step(job({ helper_dayof_confirmed_at: "2054-11-07T20:00:00Z" } as Partial<Job>), "helpr");
+    expect(helprIn?.text).toBe("Tap I'm on my way when you leave");
+    expect(helprIn?.by ?? null).toBeNull();
   });
 
   it("the fix asked for carries its deadline on both sides", () => {

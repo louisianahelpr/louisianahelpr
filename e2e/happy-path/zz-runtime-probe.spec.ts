@@ -739,6 +739,7 @@ test("2c · section-level crash is contained by SectionBoundary", async ({
   const body = await page.locator("body").innerText();
   expect(body).not.toContain("We couldn’t load this page.");
   expect(body).not.toContain("Something went sideways.");
+  expect(body).not.toContain("Something went wrong.");
 });
 
 test("2d · offline: OfflineBanner appears and the app degrades honestly", async ({

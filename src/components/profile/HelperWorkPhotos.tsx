@@ -29,7 +29,9 @@ import { PhotoTileButton } from "@/components/ui/PhotoTileButton";
  * lg, so a 1440 screen is not three 370px photos), and a tap opens the photo in
  * the app's own viewer (PhotoLightbox) instead of a bare image in a new tab.
  */
-export function HelperWorkPhotos({ urls }: { urls: string[] }) {
+/** FTU-0226: /u passes `title="Work photos"` and `sectionHeading` so its Work tab names and sizes every section alike
+ *  (Section's 16px semibold heading); /user keeps "Recent work" at its own size. */
+export function HelperWorkPhotos({ urls, title = "Recent work", sectionHeading = false }: { urls: string[]; title?: string; sectionHeading?: boolean }) {
   // Only what a browser can actually show. complete-signup once wrote bare
   // PRIVATE user-documents paths here, which render as broken images on the
   // public profile (and must not be signed for public view). No client sends
@@ -38,15 +40,15 @@ export function HelperWorkPhotos({ urls }: { urls: string[] }) {
   const shown = (urls ?? []).map((u) => safeDocumentUrl(u)).filter((u): u is string => !!u);
   if (shown.length === 0) return null;
 
-  return <WorkPhotoGrid shown={shown} />;
+  return <WorkPhotoGrid shown={shown} title={title} sectionHeading={sectionHeading} />;
 }
 
-function WorkPhotoGrid({ shown }: { shown: string[] }) {
+function WorkPhotoGrid({ shown, title, sectionHeading }: { shown: string[]; title: string; sectionHeading: boolean }) {
   const [open, setOpen] = useState<number | null>(null);
   return (
     <div className="space-y-3" data-work-photo-grid="">
-      <h2 className="text-ds-17 font-display font-semibold text-foreground flex items-center gap-2">
-        <ImageIcon className="w-5 h-5 text-primary" /> Recent work
+      <h2 className={sectionHeading ? "flex items-center gap-2 text-ds-16 font-semibold text-foreground" : "text-ds-17 font-display font-semibold text-foreground flex items-center gap-2"}>
+        <ImageIcon className={sectionHeading ? "h-4 w-4 text-muted-foreground" : "w-5 h-5 text-primary"} aria-hidden /> {title}
         <span className="text-ds-13 font-normal text-muted-foreground">
           {shown.length} {shown.length === 1 ? "photo" : "photos"}
         </span>

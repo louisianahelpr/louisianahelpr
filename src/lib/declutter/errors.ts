@@ -87,7 +87,7 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   seller_not_eligible: "This seller can't sell right now (account restricted, strikes, age or payouts). Reject it instead.",
   ai_check_stale: "The listing changed while it was being checked. Try again.",
   // Slice 3: offers, Buy, checkout, strikes (20261014210518).
-  card_required: "Save a card first. It is charged only when you buy, or automatically where you turned on automatic charges.",
+  card_required: "Save a card first. It's only charged when you buy, or for automatic tips or repeating jobs if you turn those on.",
   item_not_available: "Someone else got this item first.",
   invalid_offer_amount: "Offer less than the price. To pay the price, tap Buy now.",
   offer_too_low: "Offers must be at least half the current price.",
@@ -395,6 +395,20 @@ export const DECLUTTER_CLIENT_ERROR_COPY: Record<string, string> = {
   // declutter-ai-draft draft mode for a NEW listing (photos in the request, owner 2026-10-28).
   item_photos_invalid: "We couldn't read those photos. Use photos you took, not screenshots, or fill in the details yourself.",
   ai_rate_limited: "The photo tool needs a break. Wait a few minutes, then try again.",
+  // DEC-128: declutter-checkout's Stripe mode refusals (code stripe_mode_refused, keyed by reason), its 429, and
+  // shipping_test_only, in Declutter words (they fell to "check your connection" before).
+  stripe_mode_mixed_parties: "This item belongs to a real member and you're on a test account, so it can't be bought. Nothing was charged.",
+  stripe_mode_fixture_email: "To pay, use a regular email address on your account. Test inboxes like Mailinator can't be used for payments. Nothing was charged.",
+  stripe_mode_counterparty_refused: "This payment can't go through right now because of the other account on it. Nothing was charged.",
+  stripe_mode_test_account_live_only: "This isn't available on a test account. Nothing was charged.",
+  stripe_mode_unenrolled_seed: "Payments aren't available for this account right now. Nothing was charged.",
+  stripe_mode_lookup_failed: "Payments aren't available right now. Try again in a few minutes. Nothing was charged.",
+  stripe_mode_test_key_missing: "Test payments aren't set up right now. Nothing was charged.",
+  stripe_mode_test_key_not_test: "Test payments aren't working right now. Try again later. Nothing was charged.",
+  declutter_rate_limited: "Too many tries in a row. Wait a minute, then try again. Nothing was charged.",
+  shipping_test_only: "Shipping isn't open yet. Pick another way to get it. Nothing was charged.",
+  // DEC-128: declutter-card's try-again sentence (saving a card, not paying).
+  card_page_unavailable: "The card page isn't available right now. Try again in a minute. Nothing was charged.",
   // declutter-checkout's delivery_quote (slice 5): the geocoder found no such address.
   geocode_unavailable: "We couldn't look up addresses just now. Try again in a minute.",
   photo_unavailable: "That photo couldn't load. Try again.",
@@ -427,13 +441,38 @@ function deviceOffline(): boolean {
   return isConfirmedOffline();
 }
 
+/** DEC-090 (Q4-30 review): English words a Declutter add-on's table uses -> their Spanish key (dbe.*, dte.*). */
+const DESIGNED_KEYS = new Map<string, string>();
+
+/** An add-on's error table (bundleErrors.ts, tradeErrors.ts) names the key for each of its English refusals. */
+export function addDesignedKeys(pairs: ReadonlyArray<readonly [english: string, key: string]>): void {
+  for (const [english, key] of pairs) DESIGNED_KEYS.set(english, key);
+}
+
+/**
+ * DEC-090: the words rpcData put on an error (userMessage) in the reader's language. rpcData keeps the refusal's code
+ * as designedCode; a Spanish reader gets de.<code> when it exists, everyone else the call site's English words.
+ */
+export function designedWords(e: { userMessage?: unknown; designedCode?: unknown } | null | undefined): string | null {
+  if (typeof e?.userMessage !== "string" || !e.userMessage) return null;
+  // DEC-090 (Q4-30 review): words a call site's own table picked (bundles, trades) have their own Spanish key, found by
+  // the exact English, so a refusal reworded for one RPC (the seller's "The buyer has no card saved") keeps its meaning.
+  const own = getLang() === "es" ? DESIGNED_KEYS.get(e.userMessage) : undefined;
+  if (own) {
+    const w = t(own as MsgKey);
+    if (w !== own) return w;
+  }
+  return typeof e.designedCode === "string" && e.designedCode ? inLang(e.designedCode, e.userMessage) : e.userMessage;
+}
+
 /** The plain-words message for any error a Declutter call threw or returned. */
 export function declutterErrorMessage(err: unknown): string {
   if (!err) return inLang("generic", GENERIC);
   if (err instanceof ListingPhotoError && err.message) return err.message;
-  const e = err as { message?: unknown; code?: unknown; userMessage?: unknown };
-  // Set by src/lib/declutter/api.ts from RPC_ERROR_COPY at the call site.
-  if (typeof e.userMessage === "string" && e.userMessage) return e.userMessage;
+  const e = err as { message?: unknown; code?: unknown; userMessage?: unknown; designedCode?: unknown };
+  // Set by src/lib/declutter/api.ts from RPC_ERROR_COPY at the call site (DEC-090: in Spanish by its code).
+  const designed = designedWords(e);
+  if (designed) return designed;
   const message = typeof e.message === "string" ? e.message.trim() : typeof err === "string" ? err.trim() : "";
   if (message && Object.prototype.hasOwnProperty.call(DECLUTTER_ERROR_COPY, message)) {
     return inLang(message, DECLUTTER_ERROR_COPY[message]);

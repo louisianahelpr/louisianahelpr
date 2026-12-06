@@ -20459,6 +20459,7 @@ export type Database = {
         Args: { p_wanted_id: string }
         Returns: {
           current_price_cents: number
+          floor_price_cents: number
           id: string
           refuses: string
           title: string
@@ -20482,6 +20483,21 @@ export type Database = {
       declutter_wanted_reply: {
         Args: { p_amount_cents: number; p_item_id: string; p_wanted_id: string }
         Returns: string
+      }
+      declutter_wanted_for_answer: {
+        Args: { p_item_id: string; p_wanted_id: string }
+        Returns: {
+          category: string
+          expires_at: string
+          id: string
+          max_price_cents: number
+          miles: number
+          photo_path: string
+          photo_paths: string[]
+          poster_name: string
+          replied: boolean
+          what: string
+        }[]
       }
       declutter_wanted_snap_miles: {
         Args: { p_lat: number; p_lng: number; w_lat: number; w_lng: number }

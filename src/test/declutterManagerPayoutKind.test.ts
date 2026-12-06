@@ -11,6 +11,7 @@
 // @mutate supabase/migrations/20261203162815_shops_gave_up_payouts_settle_by_hand.sql |        WHERE g.status = 'refunding' AND g.refund_attempts >= 12 |        WHERE false
 // @mutate supabase/migrations/20261203231748_payout_notices_say_what_happened.sql |      AND NOT (p_kind = 'raise_refund' AND v_status = 'refunding' AND v_attempts >= 12) THEN |  THEN
 // @mutate supabase/migrations/20261102150413_declutter_manager_admin_held_after_gave_up.sql | 'shop_refund', 'raise_refund',\n | 'shop_refund',\n
+// @mutate supabase/migrations/20261203162815_shops_gave_up_payouts_settle_by_hand.sql |       SELECT 'shop_refund', r.id, o.buyer_id, r.refund_cents, r.review_reason, |       SELECT 'shop_refundx', r.id, o.buyer_id, r.refund_cents, r.review_reason,
 //
 // Declutter manager mode phase 2b, the SQL half (lead conditions a and b on 87b3df401b, 11-01). Reads the NEWEST
 // definitions: the payout kind 'declutter_manager' is taken by the waits and send-mark tables and by every payout
@@ -69,6 +70,19 @@ describe("Declutter manager mode: the manager payout kind", () => {
     for (const [b, hunk] of train) expect(b).toContain(hunk);
     // Q4-31 (20261203231748) restated settle alone after the list's file; it may never be OLDER than the list's.
     expect(DEFS.get("admin_payout_settle_by_hand")!.file >= DEFS.get("admin_payouts_held_for_review")!.file).toBe(true);
+    // Q4-31 review: restated apart, the two kind lists still have to match. Every kind the list returns is a kind
+    // settle takes (its p_kind branches plus v_payout IN (...)), and the other way round; and v_payout names exactly
+    // the kinds the list reads from a *_payouts table.
+    const listKinds = new Set([...list.matchAll(/SELECT '(\w+)'/g)].map((m) => m[1]));
+    const payoutIn = settle.match(/v_payout boolean := p_kind IN \(([^)]*)\)/)?.[1] ?? "";
+    const payoutKinds = new Set([...payoutIn.matchAll(/'(\w+)'/g)].map((m) => m[1]));
+    const settleKinds = new Set([...settle.matchAll(/p_kind = '(\w+)'/g)].map((m) => m[1]).concat([...payoutKinds]));
+    const listPayoutKinds = new Set(list.split(/SELECT '/).slice(1)
+      .filter((seg) => /^\w+'[\s\S]*?FROM public\.\w+_payouts\b/.test(seg)).map((seg) => seg.slice(0, seg.indexOf("'"))));
+    expect(listKinds.size).toBeGreaterThan(6);
+    expect(payoutKinds.size).toBeGreaterThan(3);
+    expect([...settleKinds].sort()).toEqual([...listKinds].sort());
+    expect([...payoutKinds].sort()).toEqual([...listPayoutKinds].sort());
     const kinds = newestCheck("payout_settlements_row_kind_check");
     expect(kinds).toContain("'raise_refund'");
     expect(kinds).toContain("'declutter_manager'");

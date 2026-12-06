@@ -16,7 +16,11 @@ import { t as tr } from "@/lib/i18n/language";
 import { getLang } from "@/lib/i18n/currentLang";
 import "@/lib/i18n/enMoneyPages";
 
-export type SalePayout = MyPayout & { title: string };
+/**
+ * `title` is the row's short English label ("Desk and 2 more", "Declutter sale"); `items` (Q4-31 review, DEC-293) is
+ * every item title of the sale as the seller wrote it, blanks left out, for words that count or name items themselves.
+ */
+export type SalePayout = MyPayout & { title: string; items?: string[] };
 
 export async function fetchMySalePayouts(userId: string): Promise<SalePayout[]> {
   const payouts = await fetchMyPayouts(userId);
@@ -26,17 +30,19 @@ export async function fetchMySalePayouts(userId: string): Promise<SalePayout[]> 
       .eq("seller_id", userId).in("order_id", payouts.map((p) => p.order_id)).order("created_at", { ascending: true }),
   ) as { order_id: string | null; item_title: string | null }[] | null;
   const titles = new Map<string, string[]>();
+  const named = new Map<string, string[]>();
   for (const l of lines ?? []) {
     if (!l.order_id) continue;
     const t = (l.item_title ?? "").trim();
     titles.set(l.order_id, [...(titles.get(l.order_id) ?? []), t || "Declutter item"]);
+    if (t) named.set(l.order_id, [...(named.get(l.order_id) ?? []), t]);
   }
   return payouts
     .filter((p) => p.status !== "nothing_due")
     .map((p) => {
       const t = titles.get(p.order_id) ?? [];
       const title = t.length === 0 ? "Declutter sale" : t.length === 1 ? t[0] : `${t[0]} and ${t.length - 1} more`;
-      return { ...p, title };
+      return { ...p, title, items: named.get(p.order_id) ?? [] };
     })
     .sort((a, b) => Date.parse(b.executed_at ?? "9999") - Date.parse(a.executed_at ?? "9999"));
 }

@@ -964,7 +964,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // only, for EXACTLY refund_cents (settle_amount_differs), whose amount the raise CHECK _refund_amount already fixed
       // by reason (the card fee kept on delivery_cancelled_buyer); refund_cents never changed, no money sent.
       // Builder 187 (11-02, PR #3990): moved to 20261102150413_declutter_manager_admin_held_after_gave_up.sql: the newest train body (20261102054153) + the manager's 'declutter_manager' kind.
-      admin_payout_settle_by_hand: "20261203162815_shops_gave_up_payouts_settle_by_hand.sql b56f574bf370f575", // SHO-441: a gave-up shop payout / Shops refund settles too; a Shops refund still only for its whole refund_cents
+      admin_payout_settle_by_hand: "20261203231748_payout_notices_say_what_happened.sql 6683ade477dbbab0", // SHO-441: a gave-up shop payout / Shops refund settles too; a Shops refund still only for its whole refund_cents. DEC-294 (20261203231748): restated verbatim plus one payee notice after the UPDATEs; the refund lines are unchanged
       // Manager mode phase 2b (20261101233256 / 20261101234732, B120, lead PASS 266e149865): the admin tools, defer,
       // hold-for-review, prune and the held check take the kind 'declutter_manager' (the manager's share row). The
       // manager branches touch only declutter_manager_payouts; the declutter_refunds lines are unchanged.
@@ -1123,7 +1123,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // Q1931 (builder 144): restated to also settle / list gave-up Declutter delivery rows; Shops branches unchanged.
       // Q1931 raise refunds (builder 148, 20261102054153): + the 'raise_refund' kind; Shops branches unchanged.
       // Manager mode phase 2b (20261101234732): release and the held check take 'declutter_manager'; list and settle: 20261102150413_declutter_manager_admin_held_after_gave_up.sql (Builder 187).
-      admin_payout_settle_by_hand: "20261203162815_shops_gave_up_payouts_settle_by_hand.sql b56f574bf370f575", // SHO-441: a gave-up shop payout / Shops refund settles too; a Shops refund still only for its whole refund_cents
+      admin_payout_settle_by_hand: "20261203231748_payout_notices_say_what_happened.sql 6683ade477dbbab0", // SHO-441: a gave-up shop payout / Shops refund settles too; a Shops refund still only for its whole refund_cents. DEC-294 (20261203231748): restated verbatim plus one payee notice after the UPDATEs; the refund lines are unchanged
       admin_payouts_held_for_review: "20261203162815_shops_gave_up_payouts_settle_by_hand.sql 82a4eebafc967f6f", // SHO-441 (fix queue 12-03): + gave-up shop payouts and Shops refunds (failed, attempts >= 12), refund_cents as recorded; a read-only list
       payout_held_check: "20261101234732_declutter_manager_payout_admin_held.sql 0b96f15b3cffcc74",
       shop_hand_refund_failed: "20261019071055_shops_refunds_cancels_strikes.sql ba27ff33a9f0c110",

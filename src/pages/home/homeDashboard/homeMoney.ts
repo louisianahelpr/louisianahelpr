@@ -21,9 +21,10 @@ export interface HomeMoney {
     cents: number; at: string | null; overdue: boolean; severalDates: boolean; hasPayoutAccount: boolean;
     /**
      * DEC-293 (You › Money only, withSalesComing): the Declutter sale money still to send, counted in `cents`;
-     * `afterHandoverCents` is the part from paid sales not handed over yet.
+     * `afterHandoverCents` is the part from paid sales not handed over yet. `count` is the number of sales (one per
+     * payout row or order), `titles` their item titles (Q4-31 review: the caption counts sales, not items).
      */
-    sales?: { cents: number; titles: string[]; afterHandoverCents?: number };
+    sales?: { cents: number; count: number; titles: string[]; afterHandoverCents?: number };
   } | null;
   /**
    * What the member's card paid for hired jobs that wait on THEIR confirm; null = no tile. It is the
@@ -60,10 +61,10 @@ export interface HomeMoney {
  * yet"), read lazily so Home's first paint does not carry the Declutter payout modules. Its key sits under
  * salePayoutsKey (["declutter", "sale-payouts", uid]), so whatever refreshes the sale payouts refreshes this too.
  */
-async function fetchSalesToSend(uid: string): Promise<{ cents: number; titles: string[] }> {
+async function fetchSalesToSend(uid: string): Promise<{ cents: number; count: number; titles: string[] }> {
   const [{ fetchMySalePayouts }, { saleStillToSend }] = await Promise.all([import("@/lib/declutter/salePayouts"), import("@/lib/declutter/payoutWords")]);
   const rows = (await fetchMySalePayouts(uid)).filter(saleStillToSend);
-  return { cents: rows.reduce((n, r) => n + r.amount_cents, 0), titles: rows.map((r) => r.title) };
+  return { cents: rows.reduce((n, r) => n + r.amount_cents, 0), count: rows.length, titles: rows.flatMap((r) => r.items ?? []) };
 }
 
 export function useHomeMoney(user: SupaUser | null, opts: { withSales?: boolean } = {}): HomeMoney {
@@ -95,7 +96,7 @@ export function useHomeMoney(user: SupaUser | null, opts: { withSales?: boolean 
   // account rule as the job pay above (the payout run waits for an account). A failed read adds nothing.
   const sales = salesQ.data;
   if (opts.withSales && profile && sales && sales.cents > 0 && !salesQ.isError) {
-    const tile = { cents: sales.cents, titles: sales.titles };
+    const tile = { cents: sales.cents, count: sales.count, titles: sales.titles };
     coming = coming
       ? { ...coming, cents: coming.cents + sales.cents, sales: tile }
       : { cents: sales.cents, at: null, overdue: false, severalDates: false, hasPayoutAccount: !!profile?.stripe_account_id, sales: tile };

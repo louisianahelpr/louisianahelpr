@@ -52,7 +52,7 @@ export const enDeclPayout = {
   "dpo.hiredDelivery.pausedTitle": "Delivery booked.",
   "dpo.hiredDelivery.pausedBody": "It's yours. Your pay for this delivery is held safely until your payout account is ready.",
   "dpo.soldTitle": "You sold {items}. Add your bank to get your {amount}.",
-  "dpo.whatSetupAsks": "We hold the money safely until then. Stripe, our payment partner, asks for your name, birthday, address, the last 4 of your Social Security number and your bank. It takes about 5 minutes. We send your money 24 hours after the handover.",
+  "dpo.whatSetupAsks": "We hold the money safely until then. Stripe, our payment partner, asks for your name, birthday, address, the last 4 of your Social Security number and your bank. It takes about 5 minutes. We send it once the sale is final.",
   "dpo.addBank": "Add my bank with Stripe",
   "dpo.opening": "Opening Stripe…",
   "dpo.onceChecked": "{gets} as soon as Stripe finishes checking your bank.",

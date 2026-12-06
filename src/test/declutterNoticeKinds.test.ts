@@ -28,6 +28,8 @@
 // Q2268 bundle titles (20261104123305).
 // @mutate supabase/migrations/20261203234500_declutter_notice_kinds_free_pickup_and_no_open_times.sql | 'Bundle request', 'Bundle request declined', 'Bundle request closed', 'Bundle request expired') | 'Bundle request declined', 'Bundle request closed', 'Bundle request expired')
 // @mutate supabase/migrations/20261203234500_declutter_notice_kinds_free_pickup_and_no_open_times.sql | 'Bundle accepted: pay within 24 hours', 'Save a card to get your bundle') | 'Save a card to get your bundle')
+// DEC-471: helpr_task_send_message's CASE type (Shops branch 'shops_messages', Declutter branch 'declutter_sales').
+// @mutate supabase/migrations/20261203231748_payout_notices_say_what_happened.sql | THEN 'shops_messages' ELSE 'declutter_sales' END, | THEN 'shops_messages' ELSE 'payment' END,
 import { describe, it, expect } from "vitest";
 import { resolve } from "node:path";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
@@ -37,6 +39,16 @@ const MIGRATIONS = resolve(__dirname, "../../supabase/migrations");
 const DEFS = effectiveDefs(MIGRATIONS);
 const KINDS = ["declutter_listings", "declutter_offers", "declutter_sales", "declutter_pickups",
   "declutter_refunds", "declutter_price_drops", "declutter_wanted", "declutter_questions"];
+
+const SHOPS_KINDS = ["shops_orders", "shops_messages", "shops_updates"];
+
+/** The values after THEN / ELSE of a CASE type argument; null when it is not a CASE, or a value is not a plain literal. */
+function caseTypeValues(expr: string): string[] | null {
+  if (!/^CASE\b/i.test(expr)) return null;
+  const vals = [...expr.matchAll(/\b(?:THEN|ELSE)\s+('(?:[^']|'')*'|[^\s,)]+)/gi)].map((m) => m[1]);
+  if (vals.length === 0 || vals.some((v) => !v.startsWith("'"))) return null;
+  return vals.map((v) => v.slice(1, -1).replace(/''/g, "'"));
+}
 
 /** Single-quoted literals in an SQL expression, '' unescaped. */
 const literals = (expr: string): string[] => [...expr.matchAll(/'((?:[^']|'')*)'/g)].map((m) => m[1].replace(/''/g, "'"));
@@ -114,6 +126,10 @@ describe("Declutter notices land under a Declutter switch, by choice", () => {
       if (!isDeclutterScreen(c.link)) continue;
       const type = literals(c.type)[0] ?? c.type;
       if (KINDS.includes(type) || type === "job_match") continue;
+      // DEC-471: a CASE type passes only when every THEN / ELSE value is a plain declutter_* or shops_* kind and at
+      // least one is a Declutter kind (a Shops branch of a shared chat keeps its own Shops switch).
+      const caseKinds = caseTypeValues(c.type);
+      if (caseKinds && caseKinds.every((k) => KINDS.includes(k) || SHOPS_KINDS.includes(k)) && caseKinds.some((k) => KINDS.includes(k))) continue;
       // A CASE title: the values after THEN / ELSE, not the WHEN comparands.
       const lits = (/^CASE\b/i.test(c.titleExpr)
         ? [...c.titleExpr.matchAll(/\b(?:THEN|ELSE)\s+'((?:[^']|'')*)'/gi)].map((m) => m[1].replace(/''/g, "'"))

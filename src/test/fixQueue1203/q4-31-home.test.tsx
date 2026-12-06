@@ -18,9 +18,9 @@ import { blankComments } from "../helpers/blankNonCode";
 
 const st = vi.hoisted(() => ({
   payouts: [
-    { order_id: "o1", amount_cents: 4000, status: "pending", attempts: 0, executed_at: null, title: "Oak chair" },
-    { order_id: "o2", amount_cents: 2500, status: "succeeded", attempts: 1, executed_at: "2026-11-30T12:00:00Z", title: "Lamp" },
-    { order_id: "o3", amount_cents: 900, status: "failed", attempts: 12, executed_at: null, title: "Blue mug" },
+    { order_id: "o1", amount_cents: 4000, status: "pending", attempts: 0, executed_at: null, title: "Oak chair", items: ["Oak chair"] },
+    { order_id: "o2", amount_cents: 2500, status: "succeeded", attempts: 1, executed_at: "2026-11-30T12:00:00Z", title: "Lamp", items: ["Lamp"] },
+    { order_id: "o3", amount_cents: 900, status: "failed", attempts: 12, executed_at: null, title: "Blue mug", items: ["Blue mug"] },
   ] as unknown[],
   spend: undefined as unknown,
   salesHang: false,
@@ -59,6 +59,7 @@ describe("fix queue 12-03 Q4-31 (Home)", () => {
     expect(c.cents).toBe(4000);
     expect(c.hasPayoutAccount).toBe(false);
     expect(c.sales?.titles).toEqual(["Oak chair"]);
+    expect(c.sales?.count).toBe(1);
     // The tile names the sale and the plain state.
     render(<HomeMoneyTiles money={result.current} placement="main" />, { wrapper });
     expect(screen.getByText("$40.00")).toBeTruthy();
@@ -96,6 +97,23 @@ describe("fix queue 12-03 Q4-31 (Home)", () => {
       st.spend = undefined;
       st.salesHang = false;
       st.salesFail = false;
+    }
+  });
+
+  it("Q4-31 review (DEC-293): Home counts sales, not items: two unsent payouts read '2 Declutter sales'", async () => {
+    const before = st.payouts;
+    st.payouts = [
+      { order_id: "o1", amount_cents: 4000, status: "pending", attempts: 0, executed_at: null, title: "Desk and 1 more", items: ["Desk", "Lamp"] },
+      { order_id: "o4", amount_cents: 1000, status: "pending", attempts: 0, executed_at: null, title: "Rug", items: ["Rug"] },
+    ];
+    try {
+      const { result } = renderHook(() => useHomeMoney(USER, { withSales: true }), { wrapper });
+      await waitFor(() => expect(result.current.coming?.cents).toBe(5000));
+      expect(result.current.coming?.sales).toMatchObject({ count: 2, titles: ["Desk", "Lamp", "Rug"] });
+      render(<HomeMoneyTiles money={result.current} placement="main" />, { wrapper });
+      expect(screen.getByText("From 2 Declutter sales. Kept for you until you add a payout account.")).toBeTruthy();
+    } finally {
+      st.payouts = before;
     }
   });
 });

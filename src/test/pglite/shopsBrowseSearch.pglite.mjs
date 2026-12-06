@@ -2,14 +2,18 @@
 /**
  * PGlite proof for 20261112203620_shops_browse_searches_item_titles.sql (Shops audit 11-12 S043): shops_browse takes
  * p_query and every word must appear in the shop's name / category label / area or in one of its LIVE item titles.
+ * Then 20261206221608_shops_browse_returns_card_hours_and_cover.sql (SHO-011): the same function also returns the card's
+ * cover, hours, category name and group, so an enrolled test account gets the test shop's hours and cover (the real
+ * shop_visible_to and the real row policies of shops / shop_photos / shop_hours, with the launch hide on).
  *
  *   node src/test/pglite/shopsBrowseSearch.pglite.mjs                    # ALL PASS (migration 3x)
  *   NEW_MIGRATION=skip node src/test/pglite/shopsBrowseSearch.pglite.mjs # RED: 20261017061155's body (no p_query)
- *   MIGRATION_PATH=<planted copy> node ...                               # RED on a planted defect
+ *   CARD_MIGRATION=skip node ...                                         # RED: no cover, hours, label or group
+ *   MIGRATION_PATH=<planted copy> node ...                               # RED on a planted defect (the newest migration)
  *
- * Stubbed, and said so: tables cut to the columns read; require_feature reads feature_switches; shop_visible_to is
- * "not hidden, owner not banned" (the real one is unchanged by this migration); shop_owner_rating no rows;
- * shop_badges '{}'.
+ * Stubbed, and said so: tables cut to the columns read; require_feature reads feature_switches; shop_publicly_visible is
+ * "not hidden, owner not banned, not a test shop" and seed_hidden_for is "not an enrolled test account" (shop_visible_to
+ * itself is the real one, 20261114233422); shop_owner_rating no rows; shop_badges '{}'.
  */
 import os from "node:os";
 import { readFileSync } from "node:fs";
@@ -17,7 +21,9 @@ import { readFileSync } from "node:fs";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG_DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const THIS = process.env.MIGRATION_PATH ?? MIG_DIR + "20261112203620_shops_browse_searches_item_titles.sql";
+const SEARCH = MIG_DIR + "20261112203620_shops_browse_searches_item_titles.sql";
+const CARD = process.env.MIGRATION_PATH ?? MIG_DIR + "20261206221608_shops_browse_returns_card_hours_and_cover.sql";
+const skipCard = process.env.CARD_MIGRATION === "skip";
 const skip = process.env.NEW_MIGRATION === "skip";
 let failures = 0;
 const check = (ok, name, detail = "") => { console.log(`${ok ? "PASS" : "FAIL"}  ${name}${!ok && detail ? `  (${detail})` : ""}`); if (!ok) failures++; };
@@ -41,27 +47,52 @@ CREATE FUNCTION public.require_feature(k text) RETURNS void LANGUAGE plpgsql AS 
     RAISE EXCEPTION 'feature_off' USING ERRCODE = '42501'; END IF; END $f$;
 CREATE TABLE public.shop_categories (slug text PRIMARY KEY, group_slug text, group_label text, label text, position int);
 CREATE TABLE public.shops (id uuid PRIMARY KEY, owner_id uuid, name text, category text, area_label text,
-  pin_lat numeric, pin_lng numeric, paused boolean NOT NULL DEFAULT false, offers_selling boolean NOT NULL DEFAULT true, hidden_at timestamptz, created_at timestamptz DEFAULT now());
+  pin_lat numeric, pin_lng numeric, paused boolean NOT NULL DEFAULT false, offers_selling boolean NOT NULL DEFAULT true, is_seed boolean NOT NULL DEFAULT false, hidden_at timestamptz, created_at timestamptz DEFAULT now());
 CREATE TABLE public.shop_photos (id uuid, shop_id uuid, photo_kind text, storage_path text);
 CREATE TABLE public.shop_items (id uuid PRIMARY KEY, shop_id uuid, status text, title text);
 CREATE TABLE public.banned (id uuid);
-CREATE FUNCTION public.shop_visible_to(p_shop uuid, p_uid uuid) RETURNS boolean LANGUAGE sql STABLE AS $f$
-  SELECT EXISTS (SELECT 1 FROM public.shops s WHERE s.id = p_shop AND s.hidden_at IS NULL
-                 AND NOT EXISTS (SELECT 1 FROM public.banned b WHERE b.id = s.owner_id)) $f$;
+CREATE TABLE public.shop_hours (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), shop_id uuid, weekday smallint, opens_local time, closes_local time);
+CREATE TABLE public.test_accounts (id uuid);
+CREATE FUNCTION public.seed_hidden_for(p uuid) RETURNS boolean LANGUAGE sql STABLE AS $f$
+  SELECT NOT EXISTS (SELECT 1 FROM public.test_accounts t WHERE t.id = p) $f$;
+CREATE FUNCTION public.feature_enabled_for_user(k text, p uuid) RETURNS boolean LANGUAGE sql STABLE AS $f$
+  SELECT EXISTS (SELECT 1 FROM public.feature_switches f WHERE f.key = k AND f.audience = 'everyone') $f$;
+CREATE FUNCTION public.shop_owner_in_good_standing(p uuid) RETURNS boolean LANGUAGE sql STABLE AS $f$
+  SELECT NOT EXISTS (SELECT 1 FROM public.banned b WHERE b.id = p) $f$;
+CREATE FUNCTION public.shop_publicly_visible(p_shop uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER AS $f$
+  SELECT EXISTS (SELECT 1 FROM public.shops s WHERE s.id = p_shop AND s.hidden_at IS NULL AND NOT s.is_seed
+                 AND public.shop_owner_in_good_standing(s.owner_id)) $f$;
+-- The real row policies (20261017061155): the card's old second read went through these.
+ALTER TABLE public.shops ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.shop_photos ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.shop_hours ENABLE ROW LEVEL SECURITY;
+CREATE POLICY p1 ON public.shops FOR SELECT TO authenticated USING (owner_id = auth.uid() OR public.shop_publicly_visible(id));
+CREATE POLICY p2 ON public.shop_photos FOR SELECT TO authenticated USING (EXISTS (SELECT 1 FROM public.shops s WHERE s.id = shop_id));
+CREATE POLICY p3 ON public.shop_hours FOR SELECT TO authenticated USING (EXISTS (SELECT 1 FROM public.shops s WHERE s.id = shop_id));
+GRANT SELECT ON public.shops, public.shop_photos, public.shop_hours TO authenticated;
 CREATE FUNCTION public.shop_owner_rating(uuid) RETURNS TABLE (rating numeric, review_count int) LANGUAGE sql AS 'SELECT NULL::numeric, 0 WHERE false';
 CREATE FUNCTION public.shop_badges(uuid) RETURNS jsonb LANGUAGE sql AS $f$ SELECT '{}'::jsonb $f$;
 INSERT INTO public.feature_switches VALUES ('shops', 'everyone');
 INSERT INTO public.shop_categories VALUES ('bakery', 'food', 'Food', 'Bakery', 1), ('woodwork', 'crafts', 'Crafts', 'Woodworking', 2);
 `);
+await db.exec(fnFrom("20261114233422_shops_test_accounts_see_test_shops.sql", "shop_visible_to"));
 if (skip) {
   await db.exec(fnFrom("20261017061155_shops_profiles.sql", "shops_browse"));
   await db.exec(`GRANT EXECUTE ON FUNCTION public.shops_browse(numeric, numeric, text, text, integer, integer) TO authenticated;`);
 } else {
-  const mig = readFileSync(THIS, "utf8");
+  const search = readFileSync(SEARCH, "utf8");
   for (let k = 1; k <= 3; k++) {
     let err = null;
-    try { await db.exec(mig); } catch (e) { err = e.message; }
-    check(!err, `migration applies (run ${k})`, err ?? "");
+    try { await db.exec(search); } catch (e) { err = e.message; }
+    check(!err, `search migration applies (run ${k})`, err ?? "");
+  }
+  if (!skipCard) {
+    const card = readFileSync(CARD, "utf8");
+    for (let k = 1; k <= 3; k++) {
+      let err = null;
+      try { await db.exec(card); } catch (e) { err = e.message; }
+      check(!err, `card migration applies (run ${k})`, err ?? "");
+    }
   }
 }
 const OWNER = U(1), BANNED = U(2), BUYER = U(3);
@@ -148,6 +179,46 @@ r = await browse({ ...near, p_query: "king" }, null);
 check(!!r.err && /not_authenticated/.test(r.err), "signed out is still refused", JSON.stringify(r));
 r = await browse({ ...near, p_query: "king" }, BUYER, "anon");
 check(!!r.err && /permission denied/.test(r.err), "anon cannot run it", JSON.stringify(r));
+// SHO-011: the card's cover, hours, category name and group come with the row.
+const TESTER = U(4), SEED = U(15);
+await db.exec(`
+INSERT INTO public.test_accounts VALUES ('${TESTER}');
+INSERT INTO public.shops (id, owner_id, name, category, area_label, pin_lat, pin_lng, is_seed) VALUES
+  ('${SEED}', '${U(5)}', 'TEST Boudin shop', 'bakery', 'Broussard', 30.15, -91.96, true);
+INSERT INTO public.shop_photos (id, shop_id, photo_kind, storage_path) VALUES
+  ('${U(30)}', '${SEED}', 'cover', '${U(5)}/shops/cover.jpg'),
+  ('${U(31)}', '${SEED}', 'logo', '${U(5)}/shops/logo.jpg'),
+  ('${U(32)}', '${SEED}', 'gallery', '${U(5)}/shops/gallery.jpg'),
+  ('${U(33)}', '${BAKERY}', 'cover', '${OWNER}/shops/bakery.jpg');
+INSERT INTO public.shop_hours (shop_id, weekday, opens_local, closes_local) VALUES
+  ('${SEED}', 2, '13:00', '17:30'), ('${SEED}', 2, '08:00', '12:00'), ('${SEED}', 1, '09:00', '17:00'),
+  ('${BAKERY}', 5, '06:30', '14:00');
+`);
+const card = async (shop, uid) => {
+  await db.exec(`SET request.jwt.claim.sub = '${uid}'; SET ROLE authenticated;`);
+  try {
+    return (await db.query(`SELECT logo_path, cover_path, hours, category_label, group_slug FROM public.shops_browse(NULL, NULL) WHERE id = $1`, [shop])).rows[0] ?? null;
+  } catch (e) { return { err: e.message }; } finally { await db.exec(`RESET ROLE;`); }
+};
+let c = await card(SEED, TESTER);
+check(c && !c.err && c.cover_path === `${U(5)}/shops/cover.jpg` && c.logo_path === `${U(5)}/shops/logo.jpg`, "SHO-011: an enrolled test account gets the test shop's cover", JSON.stringify(c));
+check(c && JSON.stringify(c.hours) === JSON.stringify([
+  { opens: "09:00", closes: "17:00", weekday: 1 }, { opens: "08:00", closes: "12:00", weekday: 2 }, { opens: "13:00", closes: "17:30", weekday: 2 },
+  ]), "SHO-011: and its hours, as HH:MM, in day and opening order", JSON.stringify(c));
+check(c && c.category_label === "Bakery" && c.group_slug === "food", "SHO-011: and its category's name and group", JSON.stringify(c));
+await db.exec(`SET request.jwt.claim.sub = '${TESTER}'; SET ROLE authenticated;`);
+const viaPolicies = (await db.query(`SELECT count(*)::int AS n FROM public.shop_hours WHERE shop_id = '${SEED}'`)).rows[0].n;
+await db.exec(`RESET ROLE;`);
+check(viaPolicies === 0, "control: the old second read (the tables' own row policies) gives a test account nothing for it", String(viaPolicies));
+c = await card(SEED, BUYER);
+check(c === null, "a real member still never sees the test shop (nor its hours)", JSON.stringify(c));
+c = await card(BAKERY, BUYER);
+check(c && c.cover_path === `${OWNER}/shops/bakery.jpg` && c.logo_path === null && c.hours?.length === 1 && c.hours[0].opens === "06:30", "a member gets a real shop's cover and hours", JSON.stringify(c));
+c = await card(WOOD, BUYER);
+check(c && c.cover_path === null && Array.isArray(c.hours) && c.hours.length === 0 && c.category_label === "Woodworking" && c.group_slug === "crafts", "a shop with neither: no cover and an empty list, never null hours", JSON.stringify(c));
+r = await browse({ ...near });
+check(same(r, [WOOD, BAKERY, FAR]), "still nearest first with the new columns on", JSON.stringify(r));
+
 await db.exec(`UPDATE public.feature_switches SET audience = 'off';`);
 r = await browse({ ...near, p_query: "king" });
 check(!!r.err && /feature_off/.test(r.err), "with Shops off it is refused", JSON.stringify(r));

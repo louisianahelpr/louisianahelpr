@@ -98,6 +98,7 @@ describe("3. the Help tour points at today's chrome (owner 11-14)", () => {
     expect(TARGETS.home[0]).toBe('[data-dock-tab="/home"]');
     expect(TARGETS.jobs[0]).toBe('[data-dock-tab="/jobs"]');
     expect(TARGETS.declutter[0]).toBe('[data-dock-tab="/declutter"]');
+    expect(TARGETS.shops).toEqual(['[data-dock-tab="/shops"]', '[data-sidebar-item="/shops"]']);
     // The chrome really carries those hooks.
     expect(src("src/components/sections/AppTopBar.tsx")).toContain("<TopBarInbox />");
     expect(src("src/components/inbox/InboxButton.tsx")).toContain('data-testid="top-bar-inbox"');
@@ -117,6 +118,11 @@ describe("3. the Help tour points at today's chrome (owner 11-14)", () => {
     expect(tourSteps(["earn"], true)[1].text).toBe("Find jobs near you and apply here");
     // Declutter closed: never a mark for it.
     expect(tourSteps(["sell"], false).map((s) => s.target)).toEqual(["home", "jobs", "create", "messages"]);
+    // SHO-010: Shops, once it is listed for the member, has its own mark after Declutter's and Create names it too.
+    const shops = tourSteps([], true, false, true);
+    expect(shops.map((s) => s.target)).toEqual(["home", "jobs", "declutter", "shops", "create", "messages"]);
+    expect(shops[3].text).toBe("Order from local shops, or open your own, here");
+    expect(shops[4].text).toBe("Post a job, sell an item or open a shop");
     // Phone: Money and settings under the photo; desktop: under You.
     expect(none[4].text).toContain("your photo");
     expect(tourSteps([], true, true)[4].text).toContain("under You");

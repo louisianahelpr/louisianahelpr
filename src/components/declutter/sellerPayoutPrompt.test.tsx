@@ -9,7 +9,7 @@
  * @mutate src/components/declutter/SellerPayoutPrompt.tsx |     if (l.my_side !== "seller" \|\| l.status !== "paid" \|\| !l.order_id \|\| l.price_cents <= 0) continue; |     if (!l.order_id) continue;
  * @mutate src/components/declutter/SellerPayoutPrompt.tsx | const toSend = (p.status === "pending" \|\| p.status === "failed") && | const toSend = true \|\|
  * @mutate src/components/declutter/DeclutterMineViews.tsx |     <SellerPayoutPrompt />\n |
- * @mutate src/components/declutter/SellerPayoutPrompt.tsx |     titles.push(...(named?.length ? named : p.title ? [p.title] : [])); |     if (!titles.length) titles.push(...(named ?? []));
+ * @mutate src/components/declutter/SellerPayoutPrompt.tsx |     titles.push(...(named?.length ? named : p.items ?? [])); |     if (!titles.length) titles.push(...(named ?? []));
  * @mutate src/components/declutter/SellerPayoutPrompt.tsx |     s.titles.push(l.item_title); |     if (!s.titles.length) s.titles.push(l.item_title);
  * @mutate src/components/declutter/SellerPayoutPrompt.tsx |   return t("dpo.more", { a: titles[0], b: titles[1], n: titles.length - 2 }); |   return t("dpo.more", { a: titles[0], b: titles[1], n: titles.length - 3 });
  */
@@ -106,6 +106,9 @@ describe("Declutter payout prompt: only when Declutter money waits", () => {
     const three = { ...SOLD, line_id: "l3", item_id: "i3", item_title: "Rug", order_id: "o2" };
     expect(declutterMoneyWaiting([SOLD, two, three] as never, []).titles).toEqual(["Oak rocking chair", "Lamp", "Rug"]);
     expect(declutterMoneyWaiting([SOLD, two] as never, [{ ...PAYOUT, status: "succeeded" }] as never).titles).toEqual(["Lamp"]);
+    // Two payout rows still to send: each row's own items are named, not only the first row's.
+    const rows = [{ ...PAYOUT, order_id: "o7", items: ["Desk"] }, { ...PAYOUT, order_id: "o8", items: ["Rug", "Lamp"] }];
+    expect(declutterMoneyWaiting([] as never, rows as never)).toEqual({ cents: 6400, titles: ["Desk", "Rug", "Lamp"] });
     const words: [string[], string][] = [
       [["A"], "A"], [["A", "B"], "A and B"], [["A", "B", "C"], "A, B and C"], [["A", "B", "C", "D"], "A, B and 2 more"], [["A", "B", "C", "D", "E"], "A, B and 3 more"],
     ];

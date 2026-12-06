@@ -240,6 +240,12 @@ describe("fix queue 12-03 Q4-31", () => {
 
   it("FTU-0105: Home's Coming tile states the plain fact instead of a second payout ask", () => {
     expect(enMoneyTiles["mt.addPayout"]).toBe("Kept for you until you add a payout account");
+    // The tile itself: job pay with no payout account reads the plain state, not a second ask.
+    const jobOnly: HomeMoney = { coming: { cents: 5000, at: null, overdue: false, severalDates: false, hasPayoutAccount: false }, held: null, pending: false, failed: false };
+    const a = wrap(<HomeMoneyTiles money={jobOnly} placement="main" />);
+    expect(screen.getByText("Kept for you until you add a payout account")).toBeInTheDocument();
+    expect(screen.queryByText(/Add your payout account/)).toBeNull();
+    a.unmount();
   });
 
   it("DEC-289: before the handover, 'You get' already takes off the manager's share and an amount owed, on the card and in the prompt", async () => {

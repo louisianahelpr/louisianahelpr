@@ -18,7 +18,8 @@ vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => false }));
 vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ underAge: false, explain: () => {}, gate: (_k: string, f: () => void) => f, gatedProps: () => ({}) }) }));
 
 import DashboardRouteSkeleton from "@/components/DashboardRouteSkeleton";
-import { readHomeWelcome, saveHomeWelcome } from "@/pages/home/homeDashboard/reservedHeight";
+import { saveHomeWelcome } from "@/pages/home/homeDashboard/reservedHeight";
+import { readHomeWelcome } from "@/pages/home/homeDashboard/homeWelcome";
 import { JobDetailFooter } from "@/components/dashboard/jobDetailDialog/JobDetailFooter";
 import type { EnrichedJob } from "@/components/dashboard/types";
 import { MenuAction } from "@/components/job-card/jobStepMenu";

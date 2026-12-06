@@ -168,6 +168,9 @@ describe("Q5-144", () => {
     expect(payouts).toContain("isn't set up yet. Tap to add your bank so we can send it.`");
     expect(payouts).not.toContain("Add it in Profile → Payments.");
     expect(readFileSync("supabase/functions/_shared/noticeEs.ts", "utf8")).toContain("isn\\'t set up yet. Tap to add your bank so we can send it.'");
+    // Rows already saved with the old wording still come out in Spanish (the old shape stays next to the new one).
+    expect(noticeInSpanish('$12 from "Mow" is ready, but your payout account isn\'t set up yet. Add it in Profile → Payments.')).toBe('$12 de "Mow" ya están listos, pero su cuenta de pagos todavía no está configurada. Agréguela en Perfil → Pagos.');
+    expect(noticeInSpanish('$12 from "Mow" is ready, but your payout account isn\'t set up yet. Tap to add your bank so we can send it.')).toBe('$12 de "Mow" ya están listos, pero su cuenta de pagos todavía no está configurada. Toque aquí para agregar su banco y se lo enviamos.');
     // The pay-delay notice (payDelayNotice.ts) uses the app's own words too, not the "Profile → Payments" path.
     const delay = readFileSync("supabase/functions/_shared/payDelayNotice.ts", "utf8");
     expect(delay).not.toContain("Profile → Payments");

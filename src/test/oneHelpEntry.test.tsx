@@ -9,7 +9,7 @@
  *
  * @mutate src/components/help/HelpEntry.tsx | const SUPPORT_PATH = "/support?topic=message"; | const SUPPORT_PATH = "/support";
  * @mutate src/components/help/HelpEntryPanel.tsx | <p className="text-ds-13 text-muted-foreground">{SUPPORT_REPLY_PROMISE}</p> | <p className="text-ds-13 text-muted-foreground">We'll get back to you.</p>
- * @mutate src/components/DesktopTopNav.tsx | <HelpEntry /> | {null}
+ * @mutate src/components/DesktopTopNav.tsx | <HelpEntry showLabel /> | {null}
  * @mutate src/components/profile/profileLanding/YouMenu.tsx |   { key: "support", label: "Talk to a real person" },\n |
  * @mutate src/components/profile/profileLanding/YouMenu.tsx | onSelect={(key) => (key === ADMIN_ROW.key ? navigate("/admin") : onSelectTab(key))} | onSelect={(key) => (key === ADMIN_ROW.key ? navigate("/admin") : key === "support" ? undefined : onSelectTab(key))}
  * @mutate src/components/profile/profileLanding/YouMenu.tsx |   support: "Help",\n}; |   support: "",\n};
@@ -113,7 +113,7 @@ describe("the one Help entry", () => {
   });
 
   it("is mounted from the shared bars (the desktop top nav, a sub-screen's header), and no longer from the phone top bar", () => {
-    expect(read("src/components/DesktopTopNav.tsx")).toContain("<HelpEntry />");
+    expect(read("src/components/DesktopTopNav.tsx")).toContain("<HelpEntry showLabel />"); // V-034 (fix queue 1203): the desktop bar writes "Help" beside the icon
     expect(read("src/components/PageHeader.tsx")).toContain("<HelpEntry />");
     expect(read("src/components/sections/AppTopBar.tsx")).not.toContain("<HelpEntry");
   });

@@ -29,9 +29,22 @@ export function profileTabs(p: PublicProfile, opts: { isMe: boolean; skillCount:
   return tabs;
 }
 
-/** The tab that is showing: the chosen one while it still exists, else the first. */
-export function activeTab(tabs: ProfileTab[], chosen: ProfileTabKey | null): ProfileTabKey | null {
+/**
+ * FTU-0228 (fix queue 1203): the tab a phone opens on before any tap. A member with finished jobs or reviews opens on
+ * Work (a poster from Find a Helpr or a Hire me link came for the reviews, not a grid of items), unless the visitor
+ * came from Declutter (?from=declutter) or the member has a moving sale: those open on For sale, where the sale is.
+ * While the moving-sale answer is not in (null) there is no preference yet. Otherwise none: the first tab.
+ */
+export function preferredProfileTab(p: PublicProfile, from: string | null, hasMovingSale: boolean | null = false): ProfileTabKey | null {
+  if (from === "declutter" || hasMovingSale === true) return "sale";
+  if (hasMovingSale === null) return null;
+  return (p.helpr.jobs_done ?? 0) > 0 || p.helpr.reviews.length > 0 ? "work" : null;
+}
+
+/** The tab that is showing: the chosen one while it still exists, else the preferred one when it exists, else the first. */
+export function activeTab(tabs: ProfileTab[], chosen: ProfileTabKey | null, preferred: ProfileTabKey | null = null): ProfileTabKey | null {
   if (chosen && tabs.some((t) => t.key === chosen)) return chosen;
+  if (preferred && tabs.some((t) => t.key === preferred)) return preferred;
   return tabs[0]?.key ?? null;
 }
 

@@ -23,7 +23,7 @@ import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 import { categoryIcon } from "@/lib/declutter/categoryIcons";
 import { fetchSellerMovingSale, louisianaToday, movingSaleWhen } from "@/lib/declutter/movingSale";
 import { FallbackImg } from "./FallbackImg";
-import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
+import { memberProfilePath, PROFILE_FROM_DECLUTTER } from "@/lib/profileLink/memberProfilePath";
 
 const SHOWN = 6;
 
@@ -137,7 +137,7 @@ export function MovingSaleBanner({ sellerId }: { sellerId: string }) {
         <Button
           type="button"
           variant="outline"
-          onClick={() => void shareNative({ title: "Moving sale", text: "A moving sale on Louisiana Helpr", url: `${getPublicOrigin()}${memberProfilePath(sellerId)}` })}
+          onClick={() => void shareNative({ title: "Moving sale", text: "A moving sale on Louisiana Helpr", url: `${getPublicOrigin()}${memberProfilePath(sellerId, { from: PROFILE_FROM_DECLUTTER })}` })}
         >
           <Share2 className="h-4 w-4" aria-hidden />
           Share sale

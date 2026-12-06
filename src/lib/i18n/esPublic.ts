@@ -236,4 +236,8 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.pp.posterReviewsN": "Como quien publica · {n} reseñas",
   "pub.pp.trust1": "{avg} (1 reseña como Helpr)",
   "pub.pp.trustN": "{avg} ({n} reseñas como Helpr)",
+  "pub.helprs.joinLead": "¿Quiere aparecer aquí?",
+  "pub.helprs.joinLink": "Agregue sus habilidades",
+  "pub.reportProfile": "Reportar este perfil",
+  "pub.ownerStep.skills": "Agregue sus habilidades para que los vecinos lo encuentren en Buscar un Helpr",
 };

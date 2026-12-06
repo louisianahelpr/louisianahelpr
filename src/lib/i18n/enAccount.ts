@@ -180,9 +180,9 @@ export const enAccount = {
   "sec.turnOffAria": "Turn off two-step verification",
   "sec.turnOn": "Turn on",
   "sec.turnOnAria": "Turn on two-step verification",
-  "sec.faceTitle": "Require Face ID to open",
+  "sec.faceTitle": "Require Face ID or Touch ID to open",
   "sec.faceBody": "Ask for Face ID or Touch ID when you open Helpr.",
-  "sec.faceAria": "Require Face ID to open Helpr",
+  "sec.faceAria": "Require Face ID or Touch ID to open Helpr",
   "sec.lockAgain": "Lock again",
   "sec.lockAfter": "Lock again after",
   "sec.graceNow": "Now",
@@ -468,6 +468,16 @@ export const enAccount = {
   "sh.saved.noneForSkill": "No saved Helprs for {skill}",
   "sh.saved.noneForSkillBody": "Try another skill, or show everyone you saved.",
   "sh.saved.showAll": "Show all Helprs",
+  // FTU-0611 / FTU-1424 (fix queue 1203): Shake to report, now a row in Settings > More.
+  "acct.shake.title": "Shake to report a problem",
+  "acct.shake.body": "Shake your phone to open a bug report. Your phone asks once to allow motion.",
+  "acct.shake.denied": "Shake to report stays off. Your phone didn't allow motion access.",
+  // FTU-0618: removing a Recent work photo asks first (it is deleted from storage right away).
+  "profile.recentWork.removeTitle": "Remove this photo?",
+  "profile.recentWork.removeBody": "It comes off your public profile and is deleted. You can't get it back.",
+  "profile.recentWork.removeYes": "Remove photo",
+  "profile.recentWork.removeKeep": "Keep it",
+  "acct.trust.bankAfterFirst": "After first hire or sale", // FTU-0619: TrustMarksCard's payout bank row while setup waits on a first hire or sale
 } as const;
 
 addEnglish(enAccount);

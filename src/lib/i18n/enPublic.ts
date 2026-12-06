@@ -261,6 +261,11 @@ export const enPublic = {
   "pub.pp.posterReviewsN": "As a poster · {n} reviews",
   "pub.pp.trust1": "{avg} (1 review as a Helpr)",
   "pub.pp.trustN": "{avg} ({n} reviews as a Helpr)",
+  // FTU-0221 (fix queue 1203): a member with no skills learns that skills are what list them here.
+  "pub.helprs.joinLead": "Want to show up here?",
+  "pub.helprs.joinLink": "Add your skills",
+  "pub.reportProfile": "Report this profile", // FTU-0233: a guest's way to flag a profile
+  "pub.ownerStep.skills": "Add your skills so neighbors can find you in Find a Helpr", // FTU-0221: PublicProfileOwnerSteps
 } as const;
 
 addEnglish(enPublic);

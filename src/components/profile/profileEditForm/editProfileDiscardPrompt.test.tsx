@@ -1,6 +1,6 @@
 /**
  * Audit 11-10 F261a (You > Edit profile): the footer said "Everything else saves when you press Save changes below"
- * while no Save bar showed (it shows only once something changed, owner VN-40), and Back or Cancel with unsaved edits
+ * while no Save bar showed (it shows only once something changed, owner VN-40), and Back with unsaved edits (the save bar's Discard, FTU-1410, undoes in place)
  * left without a word, keeping the edits in the form for next time. Now the sentence says the bar shows once you change
  * something, and leaving with unsaved edits asks "Discard your changes?": Discard puts the fields back to the saved
  * profile and leaves; Keep editing stays.
@@ -59,18 +59,18 @@ describe("Edit profile, leaving with unsaved edits (F261a)", () => {
     expect(screen.queryByText("Discard your changes?")).toBeNull();
   });
 
-  it("an edit then Cancel asks; Keep editing stays; Discard restores the saved bio and leaves", () => {
+  it("an edit then Back asks; Keep editing stays; Discard restores the saved bio and leaves", () => {
     const onBack = vi.fn();
     render(<Harness onBack={onBack} />);
     fireEvent.change(bioField(), { target: { value: "I mow lawns and trim hedges. Also gutters." } });
-    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    fireEvent.click(screen.getAllByRole("button", { name: /back/i })[0]);
     expect(onBack).not.toHaveBeenCalled();
     expect(screen.getByText("Discard your changes?")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Keep editing" }));
     expect(onBack).not.toHaveBeenCalled();
     expect(screen.getByTestId("bio")).toHaveTextContent("Also gutters.");
 
-    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    fireEvent.click(screen.getAllByRole("button", { name: /back/i })[0]);
     fireEvent.click(screen.getByRole("button", { name: "Discard" }));
     expect(onBack).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId("bio").textContent).toBe(P.bio);

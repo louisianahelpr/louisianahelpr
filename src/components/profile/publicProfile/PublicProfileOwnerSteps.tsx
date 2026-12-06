@@ -9,6 +9,8 @@ import { Link } from "react-router-dom";
 import { Camera, PenLine, Tags } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { PublicProfile } from "@/lib/profileLink/api";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
 
 /** The profile editor (same paths as YouCard's EDIT_PROFILE_PATH and FirstJobHome's SKILLS_FOCUS_PATH). */
 const OWNER_EDIT_PATH = "/profile?tab=profile";
@@ -21,13 +23,14 @@ function ownerSteps(p: Pick<PublicProfile, "photo_url" | "bio" | "skills">): Own
   const steps: OwnerStep[] = [];
   if (!p.photo_url) steps.push({ key: "photo", label: "Add a profile photo", to: OWNER_EDIT_PATH });
   if (!(p.bio ?? "").trim()) steps.push({ key: "bio", label: "Write a line about you", to: OWNER_EDIT_PATH });
-  if (!(p.skills ?? "").trim()) steps.push({ key: "skills", label: "Add your skills", to: OWNER_SKILLS_PATH });
+  if (!(p.skills ?? "").trim()) steps.push({ key: "skills", label: wordInLang("pub.ownerStep.skills", "Add your skills so neighbors can find you in Find a Helpr"), to: OWNER_SKILLS_PATH });
   return steps;
 }
 
 const STEP_ICON = { photo: Camera, bio: PenLine, skills: Tags } as const;
 
 export function PublicProfileOwnerSteps({ p }: { p: Pick<PublicProfile, "handle" | "photo_url" | "bio" | "skills"> }) {
+  useLanguage();
   const steps = ownerSteps(p);
   return (
     <section className="rounded-2xl border border-border bg-card p-4 shadow-sm" aria-label="Your public profile" data-testid="pp-owner">

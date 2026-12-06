@@ -37,6 +37,7 @@ import { createSendHandlers } from "./messagesData/sendHandlers";
 import { fetchCounterpartyDeleted, flipToDeletedAccountThread, threadPairFilter } from "@/lib/deletedCounterparty";
 import { isTeamThreadKey, normalizeMessageRow, teamThreadKey, teamUserIdFromKey } from "@/lib/teamThread";
 import { buildTeamThreadPlaceholder } from "./messagesData/loadConversations";
+import { newestThreadWith, noThreadWithPersonCopy } from "./messagesData/personOnlyLink";
 import { readJobGiftCards, readJobTips } from "./messagesData/threadMoneyReads";
 
 /** Stable empty list so a cold cache doesn't hand consumers a new array
@@ -699,6 +700,35 @@ export function useMessagesData({
     loadConversations,
     queryClient,
   ]);
+
+  // V-255: `?userId=<person>` with no job opened the bare inbox ("No messages yet", no name, no box). It opens the
+  // newest chat with that person now, confirmed against a refetch like the links above; with none, the member reads
+  // why (a chat starts from a job), never a box no message could go through.
+  useEffect(() => {
+    if (deepLinkHandled.current) return;
+    if (!resolvedUserId || !allConversations) return;
+    if (deepLinkJobId || deepLinkTeamUserId || !deepLinkUserId || deepLinkUserId === resolvedUserId) return;
+    deepLinkHandled.current = true;
+    const settle = () => setDeepLinkSettled(true);
+    const cached = newestThreadWith(allConversations, deepLinkUserId);
+    if (cached) {
+      void openConvo(cached);
+      settle();
+      return;
+    }
+    void (async () => {
+      await loadConversations(resolvedUserId);
+      const refreshed = newestThreadWith(
+        queryClient.getQueryData<Conversation[]>(queryKeys.messages.conversations(resolvedUserId)) ?? [],
+        deepLinkUserId,
+      );
+      if (refreshed) {
+        void openConvo(refreshed);
+        return;
+      }
+      toast(await noThreadWithPersonCopy(deepLinkUserId));
+    })().finally(settle);
+  }, [allConversations, resolvedUserId, deepLinkJobId, deepLinkUserId, deepLinkTeamUserId, openConvo, loadConversations, queryClient]);
 
   // Pull-to-refresh for the open chat thread: re-fetch the most recent
   // page of messages without the navigate / clear churn that openConvo

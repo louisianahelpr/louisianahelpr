@@ -1,3 +1,4 @@
+import { LoginAbout, LoginJustLooking } from "./loginAbout";
 import { LoginForgotNudge, LoginReturningNoMatch } from "./loginForgotNudge";
 import { clearPendingSignup } from "@/lib/pendingSignup";
 import { useEffect, useRef, useState } from "react";
@@ -110,7 +111,7 @@ const Login = () => {
       tags: { area: "auth", op: "webSocialRedirect", provider: oauthError.provider ?? "unknown", code: oauthError.code },
     });
   }, [oauthError]);
-  const { accountChoice, notice, timedOut } = loginNotice({ oauthError, connect: searchParams.get("connect"), signedOutForInactivity, sessionLost: searchParams.get("signed_out") === "session-lost", hadSessionHere: hadSessionOnThisBrowser(), arrivedFromSignup, bouncedFromGatedRoute, redirect: safeInternalRedirect(pendingRedirect), reason: searchParams.get("reason") });
+  const { accountChoice, notice, timedOut, newHere } = loginNotice({ oauthError, connect: searchParams.get("connect"), signedOutForInactivity, sessionLost: searchParams.get("signed_out") === "session-lost", hadSessionHere: hadSessionOnThisBrowser(), arrivedFromSignup, bouncedFromGatedRoute, redirect: safeInternalRedirect(pendingRedirect), reason: searchParams.get("reason") });
   const queryClient = useQueryClient();
   // Q401a: the same table api/share.ts serves pre-JS (src/lib/publicPageMeta.mjs), noindex included.
   usePageMeta(NOINDEX_PAGE_META["/login"]);
@@ -331,14 +332,6 @@ const Login = () => {
           round H icon at the top of the card links home ("/"), the one
           predictable parent; history-back is never used (arriving from
           /forgot-password must not bounce back into password reset). */}
-      {/* Polish audit 11-27 #4: the notice is one 14px grey line, no box, icon or link (the tabs cover sign-up). */}
-      {/* Walk 12-1 #233: the two-step screen follows a fresh password sign-in; the stored aal1 session made the notice
-          read "You were signed out on this browser" over it. No notice while the code is asked for. */}
-      {notice && !mfaChallenge && (
-        <p className={`text-ds-14 leading-snug mb-4 text-center ${oauthError ? "text-[hsl(var(--destructive-ink))]" : "text-muted-foreground"}`} role="status" data-login-notice="" data-login-notice-kind={oauthError ? "error" : timedOut ? "timed-out" : "info"}>
-          {loginNoticeInLang(notice)}
-        </p>
-      )}
       {/* Phone audit 11-25 #10: below 480px the card loses its frame (.auth-card) and the heading (the tabs say it). */}
       <div className="liquid-glass auth-card p-5 sm:p-6 lg:p-8 space-y-6">
         {/* Board 37 (owner 2026-10-20): the ROUND H app icon, "Log in" and one
@@ -351,8 +344,16 @@ const Login = () => {
             <AuthCardMarkRow />
             {/* Polish audit 11-27 #4: the tab and the button already say "Log in"; the heading is for screen readers only. */}
             <h1 className="sr-only">{t("login.title")}</h1>
-            {/* Owner 11-30: the welcome line sits under the H and ABOVE the Log in / Create account tabs. */}
-            <p className="text-ds-14 text-muted-foreground">{t("login.welcome")}</p>
+            {/* Polish audit 11-27 #4: one line, no box, icon or link. V-059/V-062 (12-3): inside the card, 16px ink (a grey
+                line above the card was missed). Walk 12-1 #233: never over the two-step code. */}
+            {notice && !mfaChallenge && (
+              <p className={`text-ds-15 font-semibold leading-snug text-center ${oauthError ? "text-[hsl(var(--destructive-ink))]" : "text-foreground"}`} role="status" data-login-notice="" data-login-notice-kind={oauthError ? "error" : timedOut ? "timed-out" : "info"}>
+                {loginNoticeInLang(notice)}
+              </p>
+            )}
+            {/* Owner 11-30: the welcome line sits under the H and ABOVE the Log in / Create account tabs. FTU-0005: "back" only to a browser that has been here. */}
+            <p className="text-ds-14 text-muted-foreground">{returningHere || timedOut ? t("login.welcome") : newHere ? t("login.newHere") : t("login.welcomeNew")}</p>
+            <LoginAbout redirect={safeInternalRedirect(pendingRedirect)} />
             {/* Signup-confusion 11-19: which form this is, right above the form (AuthModeTabs). */}
             <div className="w-full mt-3"><AuthModeTabs active="login" signupHref={signupHref} email={email} /></div>
           </div>
@@ -578,6 +579,7 @@ const Login = () => {
         </>
         )}
       </div>
+      {!mfaChallenge && <LoginJustLooking />}
       {/* English / Español (Spanish language option, 2026-10-29): under the card, remembered on this device. */}
       <div className="flex justify-center pt-3">
         <LanguageToggle />

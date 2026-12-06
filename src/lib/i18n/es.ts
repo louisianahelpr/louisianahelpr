@@ -275,7 +275,7 @@ export const es: Record<MsgKey, string> = {
 
   // Sign up, step 1
   "signup.title": "Cree su cuenta",
-  "signup.subtitle": "Una cuenta para contratar ayuda, encontrar trabajo y comprar o vender cerca.",
+  "signup.subtitle": "Unirse es gratis. Una cuenta para contratar ayuda, encontrar trabajo y comprar o vender en Luisiana.",
   "signup.firstName": "Nombre",
   "signup.firstNameMissing": "Escriba su nombre",
   "signup.lastName": "Apellido",
@@ -386,6 +386,13 @@ export const es: Record<MsgKey, string> = {
   "pw.needUpper": "una letra mayúscula",
   "pw.needNumber": "un número",
   "pw.needSymbol": "un símbolo como ! ? # o $",
+  "pw.needsHeading": "Su contraseña necesita:",
+  "login.welcomeNew": "Bienvenido, vecino.",
+  "login.newHere": "¿Es nuevo aquí? Elija Crear cuenta abajo.",
+  "login.about": "En Louisiana Helpr los vecinos contratan ayuda, encuentran trabajo y compran o venden. Unirse es gratis.",
+  "login.aboutShops": "Las Tiendas son negocios pequeños y artesanos de Luisiana que venden en Louisiana Helpr. Unirse es gratis.",
+  "login.justLooking": "¿Solo está mirando?",
+  "login.browseLink": "Vea lo que hay",
   "pw.and": "y",
   "upload.fileType": "{label}: ese tipo de archivo no se admite. Pruebe con JPG, PNG o WEBP.",
   "upload.fileSize": "{label}: ese archivo pesa más de 5 MB. Pruebe con uno más pequeño.",

@@ -123,7 +123,7 @@ export const enScreens = {
 
   // Sign up, step 1
   "signup.title": "Create your account",
-  "signup.subtitle": "One account to hire help, find work, and buy or sell nearby.",
+  "signup.subtitle": "Free to join. One account to hire help, find work, and buy or sell around Louisiana.",
   "signup.firstName": "First name",
   "signup.firstNameMissing": "Add your first name",
   "signup.lastName": "Last name",
@@ -237,6 +237,13 @@ export const enScreens = {
   "pw.needUpper": "an uppercase letter",
   "pw.needNumber": "a number",
   "pw.needSymbol": "a symbol like ! ? # or $",
+  "pw.needsHeading": "Your password needs:",
+  "login.welcomeNew": "Welcome, neighbor.",
+  "login.newHere": "New here? Choose Create account below.",
+  "login.about": "Louisiana Helpr is where neighbors hire help, find work, and buy or sell. Joining is free.",
+  "login.aboutShops": "Shops are small Louisiana businesses and makers selling on Louisiana Helpr. Joining is free.",
+  "login.justLooking": "Just looking?",
+  "login.browseLink": "See what’s on here",
   "pw.and": "and",
   "upload.fileType": "{label}: that file type isn't supported — try JPG, PNG, or WEBP.",
   "upload.fileSize": "{label}: that file is over 5 MB — try a smaller one.",

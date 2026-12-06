@@ -54,7 +54,7 @@ for (let i = 0; i < 3; i++) await db.exec(MIGRATION);
 check(true, "the migration applies 3x");
 
 const acl = (await db.query(`SELECT proacl::text AS a FROM pg_proc WHERE proname = 'declutter_notice_type'`)).rows[0].a;
-check(/service_role=X/.test(acl) && !/anon=X/.test(acl) && !/authenticated=X/.test(acl) && !/^\{=X|,=X/.test(acl), `grants: service_role only (${acl})`);
+check(/service_role=X/.test(acl) && !/anon=X/.test(acl) && !/authenticated=X/.test(acl) && !/(?:^\{|,)=X/.test(acl), `grants: service_role only (${acl})`);
 
 const def = (await db.query(`SELECT pg_get_functiondef('public.declutter_notice_type(text,text,text)'::regprocedure) AS d`)).rows[0].d;
 // Listed explicitly: with a type whose fallback would pick ANOTHER kind, the title still decides.

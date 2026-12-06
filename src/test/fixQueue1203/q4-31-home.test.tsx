@@ -198,7 +198,7 @@ describe("fix queue 12-03 Q4-31 (Home)", () => {
     const code = blankComments(readFileSync(resolve(ROOT, "src/pages/home/homeDashboard/homeMoney.ts"), "utf8"));
     for (const m of ["@/lib/declutter/myReads", "@/components/profile/earningsTab/salesComing", "@/components/money/payoutProblems", "@/lib/declutter/managerMode"]) {
       expect(code).toContain(`import("${m}")`);
-      expect(code).not.toMatch(new RegExp(`^import (?!type )[^\\n]*from "${m.replace(/[/.]/g, "\\$&")}"`, "m"));
+      expect(code).not.toMatch(new RegExp(`^import (?!type )[^\\n]*from "${m.replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&")}"`, "m"));
     }
   });
 });

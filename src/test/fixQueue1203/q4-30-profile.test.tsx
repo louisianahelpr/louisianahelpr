@@ -96,7 +96,7 @@ describe("Q4-30 FTU-0199: a job's price on a profile is the one Search shows", (
     expect(want(stamped)).not.toBe("$120");
     expect(line("Clean the kitchen")).toBe(`Cleaning · Lafayette · ${want(stamped)}`);
     expect(want(plain)).not.toBe("$80");
-    expect(line("Mow the yard")).toMatch(new RegExp(`· ${want(plain)!.replace("$", "\\$")}$`));
+    expect(line("Mow the yard")).toMatch(new RegExp(`· ${want(plain)!.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")}$`));
     expect(line("Fix the fence")).toMatch(/· Quote$/);
     expect(line("My own job")).toMatch(/· \$120$/);
   });

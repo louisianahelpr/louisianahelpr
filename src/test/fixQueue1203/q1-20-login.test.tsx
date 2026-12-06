@@ -4,13 +4,13 @@
  * in" with Go to Home and "Not you? Log out"; Login's loading frame while a stored session is read; never the form.
  *
  * @mutate src/pages/auth/Login.tsx |   if (arrival.checking \|\| arrival.user) return <LoginAlreadySignedIn {...arrival} />; |   if (false) return <LoginAlreadySignedIn {...arrival} />;
- * @mutate src/components/auth/LoginAlreadySignedIn.tsx |   const checking = !isReady && tokenOnArrival; |   const checking = false;
+ * @mutate src/components/auth/LoginAlreadySignedIn.tsx |   const checking = (!isReady && tokenOnArrival) \|\| | const checking = false \|\|
  * @mutate src/components/auth/LoginAlreadySignedIn.tsx |     forget();\n |
  *
  * Review: a session that reached the password but not the two-step code (AAL1, AAL2 waiting) is not "already logged
  * in": Login reopens its code step for that factor; an error reading the level signs out and shows the form.
- * @mutate src/components/auth/LoginAlreadySignedIn.tsx |     if (aal.nextLevel !== "aal2" || aal.currentLevel === "aal2") return { ok: true }; |     return { ok: true };
- * @mutate src/components/auth/LoginAlreadySignedIn.tsx |     if (error || !aal) return { ok: false, factorId: null }; |     if (error || !aal) return { ok: true };
+ * @mutate src/components/auth/LoginAlreadySignedIn.tsx |     if (aal.nextLevel !== "aal2" \|\| aal.currentLevel === "aal2") return { ok: true }; |     return { ok: true };
+ * @mutate src/components/auth/LoginAlreadySignedIn.tsx |     if (error \|\| !aal) return { ok: false, factorId: null }; |     if (error \|\| !aal) return { ok: true };
  * @mutate src/components/auth/LoginAlreadySignedIn.tsx |   const checking = (!isReady && tokenOnArrival) \|\| (signedIn && !twoStepDone); |   const checking = !isReady && tokenOnArrival;
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

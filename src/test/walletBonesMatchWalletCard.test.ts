@@ -16,7 +16,7 @@
  * @mutate src/pages/profile/ProfileTabPanels.tsx |           {moneySettled && ( |           {true && (
  * @mutate src/components/profile/EarningsTab.tsx | showPayouts={!!stripeData?.connected \|\| stripeBones} | showPayouts={!!stripeData?.connected}
  * @mutate src/components/profile/EarningsTab.tsx | !money.pending && !stripeLoading && (view | !money.pending && (view
- * @mutate src/components/profile/EarningsTab.tsx | {((stripeAnswered && stripeData?.connected) \|\| stripeBones) && ( | {stripeAnswered && stripeData?.connected && (
+ * @mutate src/components/profile/EarningsTab.tsx | {((stripeAnswered && stripeData?.connected && stripeData.payouts_enabled) \|\| stripeBones) && ( | {stripeAnswered && stripeData?.connected && stripeData.payouts_enabled && (
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -88,7 +88,7 @@ describe("You › Money: every loading frame is the height of what arrives (Q270
     const tab = read("components/profile/EarningsTab.tsx");
     expect(tab).toContain("const stripeBones = stripeLoading && hasStripeAccount;");
     expect(tab).toContain("<MoneyRecordRows showPayouts={!!stripeData?.connected || stripeBones} />");
-    expect(tab).toContain("{((stripeAnswered && stripeData?.connected) || stripeBones) && (");
+    expect(tab).toContain("{((stripeAnswered && stripeData?.connected && stripeData.payouts_enabled) || stripeBones) && (");
   });
 
   it("MoneyHelp draws only once the open half has settled (profile, tiles, Stripe, the Earned section)", () => {

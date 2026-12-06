@@ -489,6 +489,21 @@ export const enAccount = {
   // FTU-0662: the gift tab's card when a claim is refused because the signed-in email isn't the gift's address.
   "gc.wrongEmail": "This gift was sent to another email address. Log out and sign in with that address, or ask the sender to send it to {email}.",
   "gc.wrongEmailYours": "your email",
+  // JOB-411 (audit 12-03): each ladder by name on the account standing page
+  "acct.ladderLateCancel": "Late cancels",
+  "acct.ladderPosterCancel": "Cancels on your posts",
+  "acct.ladderNoShow": "No-shows",
+  "acct.ladderOffApp": "Deals off the app",
+  "acct.pillLateCancel": "Late cancel",
+  "acct.pillPosterCancel": "Late cancel (your post)",
+  "acct.pillNoShow": "No-show",
+  "acct.pillOffApp": "Off-app deal",
+  "acct.standingNow": "{ladder}: {rung}.",
+  "acct.standingNext": "The next one: {rung}.",
+  "acct.strikeNOfM": "Strike {n} of {m}",
+  "acct.noShowReported": "No-show reported",
+  "acct.strikesOfM": "{n} of {m} strikes",
+  "acct.strikesOfMLabel": "{n} of {m} strikes on this ladder",
 } as const;
 
 addEnglish(enAccount);

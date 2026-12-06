@@ -10,7 +10,7 @@
  * @mutate supabase/migrations/20261112075428_shops_accept_reminders.sql | WHEN p_type IN ('warning', 'job_updates') AND p_title IN ('A dispute was opened', 'Job disputed') THEN 'dispute' | WHEN p_type = 'warning' AND p_title IN ('A dispute was opened', 'Job disputed') THEN 'dispute'
  * @mutate supabase/migrations/20261112075428_shops_accept_reminders.sql | WHEN p_type = 'job_updates' AND p_title IN ('Offer declined', 'Offer expired', | WHEN p_type = 'job_updates' AND p_title IN ('Offer never',
  * @mutate supabase/functions/_shared/notification-templates.ts |         type: "new_offers",\n        link: jobPage(f), |         type: "info",\n        link: jobPage(f),
- * @mutate src/components/notificationPanel/quickActions.ts |   if (n.title === "Your Helpr cancelled" \|\| n.message.toLowerCase().includes("auto-cancel")) { |   if (n.type === "warning" && n.title === "Your Helpr cancelled") {
+ * @mutate src/components/notificationPanel/quickActions.ts |   if (n.title === "Your Helpr cancelled") { |   if (n.type === "warning" && n.title === "Your Helpr cancelled") {
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -76,9 +76,14 @@ describe("job notices follow the job switches (#17)", () => {
     expect(smsKind).toContain("WHEN p_type = 'new_offers' AND p_title IN ('You got a direct job offer!', 'New job offer', '📋 New job offer!') THEN 'job_offer'");
   });
 
-  it("the bell keeps its Repost pill on a moved cancellation", () => {
-    // F486 (audit 11-10): the pill moved to quickActions.ts; the poster's "Your Helpr cancelled" keeps Repost by title, whatever its type.
+  it("the bell keeps its pill on a moved cancellation, matched by title whatever its type", () => {
+    // F486 (audit 11-10): the pill moved to quickActions.ts. JOB-409 (audit 12-03): the poster's "Your Helpr cancelled"
+    // keeps a pill by title, whatever its type, but it is "See applicants" (the job is open again and still paid for),
+    // never a new post. The live titles: helper_cancel_booking's 'Your Helpr cancelled' (warning) and
+    // auto-expire-jobs' 'Job auto-cancelled' (job_updates).
     const panel = blankComments(readFileSync(resolve(ROOT, "src/components/notificationPanel/quickActions.ts"), "utf8"));
-    expect(panel).toContain('if (n.title === "Your Helpr cancelled" || n.message.toLowerCase().includes("auto-cancel")) {');
+    expect(panel).toContain('if (n.title === "Your Helpr cancelled") {');
+    expect(panel).toContain('if (n.title === "Job auto-cancelled") {');
+    expect(panel).not.toContain('includes("auto-cancel")');
   });
 });

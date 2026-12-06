@@ -454,4 +454,19 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "ss.emptyDeclutter": "Buscar en Declutter",
   "gc.wrongEmail": "Este regalo se envió a otro correo. Cierre sesión y entre con ese correo, o pídale a quien lo envió que lo mande a {email}.", // FTU-0662
   "gc.wrongEmailYours": "su correo",
+  // JOB-411 (audit 12-03)
+  "acct.ladderLateCancel": "Cancelaciones a última hora",
+  "acct.ladderPosterCancel": "Cancelaciones en sus publicaciones",
+  "acct.ladderNoShow": "No se presentó",
+  "acct.ladderOffApp": "Tratos fuera de la app",
+  "acct.pillLateCancel": "Cancelación a última hora",
+  "acct.pillPosterCancel": "Cancelación a última hora (su publicación)",
+  "acct.pillNoShow": "No se presentó",
+  "acct.pillOffApp": "Trato fuera de la app",
+  "acct.standingNow": "{ladder}. Ahora: {rung}.",
+  "acct.standingNext": "La próxima: {rung}.",
+  "acct.strikeNOfM": "Falta {n} de {m}",
+  "acct.noShowReported": "Se reportó que no se presentó",
+  "acct.strikesOfM": "{n} de {m} faltas",
+  "acct.strikesOfMLabel": "{n} de {m} faltas en esta escala",
 };

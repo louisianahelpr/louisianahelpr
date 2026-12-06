@@ -200,6 +200,10 @@ const INTENDED_LINK_CHANGES = new Set([
   // claim row is the queue), so its '/admin?view=people&user=<id>' link goes on purpose. The admins' link lives on in
   // send_new_member_daily_summary's one daily notice, '/admin?view=people' (several members, so the People list).
   "20261031152136_new_member_daily_summary.sql::notify_admins_new_member",
+  // JOB-407 (audit 12-03): the one-Helpr no-show alert now reaches hired Helprs; the poster's row links their own card
+  // ('/posts?job=<id>', where No-show is) and the Helpr's the job in Working ('/jobs?job=<id>'), both with job_id,
+  // instead of '/jobs/<id>' for both.
+  "20261206163414_no_show_alert_reaches_hired_helpr.sql::sweep_no_show_alerts",
 ]);
 
 /**

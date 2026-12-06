@@ -621,11 +621,11 @@ export const RPC_ERROR_COPY = {
     already_reported: LIFECYCLE_REASONS.already_reported,
     // Q1180 (20261003193541): an offer that was never accepted is not a no-show.
     helper_never_accepted: "This Helpr never accepted the offer, so it can't be a no-show. You can pick someone else from your applicants.",
-    // 20260915044137 (VN-33): an arrival means the server found them at the
-    // job, so it is not a no-show. The app hides No-Show then; a stale card
-    // can still send it.
+    // JOB-254 (20261206163413): refused only once the arrival is ESTABLISHED (their location was checked at the job,
+    // or the poster confirmed it); a bare I've arrived claim no longer blocks a no-show. The app hides No-show then;
+    // a stale card can still send it.
     helper_already_arrived:
-      "Your Helpr has already marked arrived on this job, so it can't be reported as a no-show.",
+      "Your Helpr's arrival on this job is already confirmed, so it can't be reported as a no-show.",
     // VN-33(b): their location was recorded near the job in the last 12h.
     helper_near_miss_pending:
       "Your Helpr checked in near the job, but a little way from its map pin. If they're there, tap Confirm they've arrived. If not, contact support.",

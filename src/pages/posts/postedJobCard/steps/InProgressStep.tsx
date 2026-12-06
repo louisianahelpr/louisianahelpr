@@ -10,6 +10,7 @@ import { CompletionChoiceSheet } from "@/pages/posts/CompletionChoiceSheet";
 import { RELEASE_ACTION } from "@/lib/releaseCopy";
 import { shouldShowDisputeLink } from "@/components/jobs/DisputeLink";
 import { noShowReportOpen } from "@/lib/noShowOpens";
+import { arrivalEstablished } from "@/lib/arrivalGate";
 import { APPROVAL_WINDOW_HOURS, hoursToMs } from "../../../../../supabase/functions/_shared/escrowTiming";
 import {
   STALLED_APPROVE_DETAIL_TITLE,
@@ -133,7 +134,10 @@ export function InProgressStep(ctx: PosterStepCtx) {
     !job.is_group_job && // report_helper_no_show refuses a crew: no one helper_id (JOBS-4).
     job.status === "in_progress" &&
     !job.poster_completed_at &&
-    !job.helper_arrived_at &&
+    // JOB-254 (audit 12-03): an ESTABLISHED arrival (verified by location, or the poster's own Confirm), never the
+    // Helpr's bare I've arrived claim, which mark_helper_arrival records from any distance. report_helper_no_show
+    // GUARD 0 reads the same rule (20261206163413); a claim near the pin is still covered by recentNearMiss.
+    !arrivalEstablished(job) &&
     !recentNearMiss &&
     // FTU-0402: the same clock the status line, NoShowDialog and report_helper_no_show use (start + 30 min),
     // so the chip never opens a dialog whose Confirm is still greyed.

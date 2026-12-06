@@ -92,9 +92,17 @@ export const CANCELLATION_LADDER_RUNGS = [
  * doing that. Any surface that DESCRIBES this consequence reads this string.
  *
  * One-sentence form, for confirm callouts and the legal page; callers prepend
- * what earns it ("This will go on the Helpr's record — …"). There is
- * deliberately no bullet-list sibling: with only two rungs, no surface needs
- * one, and an unused export is one more thing that can drift.
+ * what earns it ("This will go on the Helpr's record — …").
  */
 export const NO_SHOW_LADDER_SENTENCE =
   "a first report is a final warning, and a second one from a different person who posted a job restricts their account for 7 days while an admin decides whether to ban it permanently";
+
+/**
+ * JOB-411 (audit 12-03): the bullet-list sibling, for the account standing page (WarningsTab), which shows the rung a
+ * no-show report put the account on. Rungs parallel report_helper_no_show's p_rungs ['warning', 'pending_ban_review']
+ * (p_effects ['final_warning', 'permanent'], review required).
+ */
+export const NO_SHOW_LADDER_RUNGS = [
+  "1st — final warning",
+  "2nd from a different person — 7-day restriction, admin reviews for a permanent ban",
+] as const;

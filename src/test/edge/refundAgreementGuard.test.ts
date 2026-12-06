@@ -33,9 +33,9 @@
  * @mutate supabase/functions/refund-request-sweep/index.ts |       if (res.status === 401 \|\| res.status === 403 \|\| res.status >= 500) { |       if (res.status >= 500) {
  * @mutate supabase/migrations/20261021102943_refund_requests.sql |      AND r.answered_by = r.responder_id\n |
  * @mutate supabase/migrations/20261021102943_refund_requests.sql |      AND r.status = 'agreed'\n     AND r.answered_at IS NOT NULL | AND r.answered_at IS NOT NULL
- * @mutate supabase/functions/execute-dispute-split/index.ts |   if (exactAgreed && refundCents > refundableCents) { |   if (false) {
- * @mutate supabase/functions/execute-dispute-split/index.ts |     if (exactTaxCents === null \|\| exactTaxCents > 0) { |     if (exactTaxCents !== null && exactTaxCents > 0) {
- * @mutate supabase/functions/execute-dispute-split/index.ts |     if (exactTaxCents === null \|\| exactTaxCents > 0) { |     if (exactTaxCents === null) {
+ * @mutate supabase/functions/execute-dispute-split/index.ts |   if (exactAgreed && refundCents > flatCeilingCents) { |   if (false) {
+ * @mutate supabase/functions/execute-dispute-split/index.ts |   if (exactAgreed && refundCents > flatCeilingCents) { |   if (exactAgreed && (refundCents > flatCeilingCents \|\| chargeTaxCents > 0)) {
+ * @mutate supabase/functions/execute-dispute-split/index.ts |     if (chargeTaxRead === null) { |     if (false) {
  * @mutate supabase/functions/execute-dispute-split/index.ts |   if (exactAgreed && agreement !== null && agreement.budgetCents !== Math.round(perHelperBudget * 100)) { |   if (false) {
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
@@ -228,20 +228,24 @@ describe("execute-dispute-split: an agreed part refunds EXACTLY the amount asked
     expect((stripeMock.transfers.create.mock.calls[0][0] as { amount: number }).amount).toBe(2200);
   });
 
-  it("a TAXED charge moves nothing on the exact path (Q1998 unchecked): an admin settles it", async () => {
+  // JOB-455 (fix queue 12-03): Q1998 was measured 2026-11-04 (Stripe Tax prorates a flat partial refund of an
+  // automatic_tax Checkout charge itself), so a taxed charge settles on the exact path like any other.
+  it("a TAXED charge settles on the exact path: exactly the $20 asked goes back (JOB-455, Q1998 measured)", async () => {
     seedAgreed();
     const paid = { id: "pi_1", status: PI_PAID, amount_received: 4800, latest_charge: "ch_1" };
     stripeMock.paymentIntents.retrieve.mockResolvedValue({ ...paid, amount_details: { tax: { total_tax_amount: 400 } } });
     const res = await split();
-    expect(res.status).toBe(409);
-    expect(stripeMoneyCalls()).toBe(0);
+    expect(res.status).toBe(200);
+    expect((stripeMock.refunds.create.mock.calls[0][0] as { amount: number }).amount).toBe(2000);
+    expect(stripeMock.transfers.create).toHaveBeenCalledTimes(1);
   });
 
-  it("a tax read that fails counts as taxed: nothing moves", async () => {
+  // lh-money-escrow review of JOB-455 #1: an unread tax never counts as none on a flat refund; a passing 502 the sweep retries.
+  it("a tax read that fails moves nothing (a passing 502, retried)", async () => {
     seedAgreed();
     stripeMock.checkout.sessions.list.mockRejectedValue(new Error("stripe down"));
     const res = await split();
-    expect(res.status).toBe(409);
+    expect(res.status).toBe(502);
     expect(stripeMoneyCalls()).toBe(0);
   });
 

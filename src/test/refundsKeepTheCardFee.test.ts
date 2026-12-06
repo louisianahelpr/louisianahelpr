@@ -1265,8 +1265,11 @@ const AMOUNT_DEFS: Record<string, string[]> = {
   // refundableCents ceiling (Math.min), so the card fee still never comes back.
   "poster_share": [
     "refundCents",
-    "refundCents = exactAgreed && agreement !== null ? agreement.amountCents + rushBackCents : guaranteePriceOnly ? Math.max(0, Math.min(refundableCents, Math.round(perHelperBudget * 100 * posterShare))) : Math.max(0, Math.round(refundableCents * posterShare))",
+    "refundCents = exactAgreed && agreement !== null ? agreement.amountCents + rushBackCents : guaranteePriceOnly ? Math.max(0, Math.min(flatCeilingCents, priceRefundWithTaxCents({ priceCents: Math.round(perHelperBudget * 100 * posterShare), taxCents: flatTaxCents, taxableCents: flatTaxedPriceCents, }))) : Math.max(0, Math.round(refundableCents * posterShare))",
     "rushBackCents = exactAgreed && agreement !== null ? agreedRushRefundCents(rushCents, agreement.amountCents, agreement.budgetCents) : 0",
+    "flatCeilingCents = Math.min(refundableCents, refundToPayerCents({ capturedCents, actualFeeCents: actualOrEstimatedFeeCents(pi, capturedCents), customerFeeCents: cardCostFeeCents(job), setupFeeCents: setupFeeKeptCents(job), taxCents: visit.taxCents, taxBaseCents: flatBaseCents, taxableCents: visit.taxableCents, }).ceilingCents)",
+    "flatTaxCents = visit.taxCents",
+    "flatTaxedPriceCents = visit.taxableCents",
     "refundableCents = posterBase.ceilingCents",
     "rushCents = Math.round(netUrgentFeeDollars(job.urgent_fee) * 100)",
     "posterBase = refundToPayerCents({ capturedCents, actualFeeCents: pi ? actualOrEstimatedFeeCents(pi, capturedCents) : 0, customerFeeCents: pi ? cardCostFeeCents(job) : 0, setupFeeCents: pi ? setupFeeKeptCents(job) : 0, taxCents: chargeTaxCents, taxableCents: pi ? jobSiteTaxableCents(pi.metadata as Record<string, string> | null) : null, })",

@@ -17,7 +17,7 @@
  * @mutate supabase/migrations/20261027200455_helpr_guarantee.sql |     ELSIF v_job.payment_status IN ('chargeback', 'cancelling') THEN |     ELSIF false THEN
  * @mutate supabase/migrations/20261103173728_q2390_haul_price_withdraw_guarantee_raise_refund_admin_delivery_cart_shops_rent_not_found_is_404.sql |   PERFORM set_config('app.guarantee_filing', 'on', true);\n |
  * @mutate supabase/functions/stripe-webhook/handlers/chargeDisputeClosed.ts |         const { error: guaranteeErr } = await supabase.rpc("guarantee_close_on_lost_chargeback", { p_job_id: closedJob.id }); |         const guaranteeErr = null as { code?: string; message?: string } \| null;
- * @mutate supabase/functions/execute-dispute-split/index.ts |       ? Math.max(0, Math.min(refundableCents, Math.round(perHelperBudget * 100 * posterShare))) |       ? Math.max(0, Math.round(refundableCents * posterShare))
+ * @mutate supabase/functions/execute-dispute-split/index.ts |         priceCents: Math.round(perHelperBudget * 100 * posterShare), |         priceCents: Math.round(refundableCents * posterShare),
  * @mutate supabase/functions/create-payment/index.ts |           if (!gErr && g) {\n            throw new PublicError("This dispute came from a Helpr Guarantee request. | if (false) {\n            throw new PublicError("This dispute came from a Helpr Guarantee request.
  * @mutate src/lib/guarantee/index.ts |   if (job.is_group_job \|\| !job.helper_id) return false; |
  * @mutate src/pages/info/legal/TermsSection.tsx | A refund under the Helpr Guarantee is of the job price only; fees are not refunded. | A refund under the Helpr Guarantee is the full charge.
@@ -119,9 +119,13 @@ describe("Helpr Guarantee: the money doors", () => {
     expect(readAt).toBeGreaterThan(0);
     expect(readAt).toBeLessThan(s.indexOf("if (dispute.status !== \"decided\") { return await refuse("));
     expect(s).toContain('if (gErr && gErr.code !== "PGRST202") {');
-    expect(s).toContain("? Math.max(0, Math.min(refundableCents, Math.round(perHelperBudget * 100 * posterShare)))");
+    // Review of eeb961fd8e (owner Q2082 (a)): the price share goes back with the tax on it, capped at the ceiling.
+    expect(s).toContain("? Math.max(0, Math.min(flatCeilingCents, priceRefundWithTaxCents({ priceCents: Math.round(perHelperBudget * 100 * posterShare), taxCents: flatTaxCents, taxableCents: flatTaxedPriceCents, })))");
     expect(s).toContain("if (guaranteePriceOnly && giftAppliedCents > 0) {");
-    expect(s).toContain("if (guaranteeTaxCents === null || guaranteeTaxCents > 0) {");
+    // JOB-455 (fix queue 12-03): a taxed charge is no longer refused (Q1998 measured 2026-11-04: Stripe Tax prorates a
+    // flat partial refund itself); its receipt keeps the tax Stripe leaves collected. Behaviour: src/test/fixQueue1203/q1-11.test.ts.
+    expect(s).not.toContain("guaranteeTaxCents");
+    expect(s).toContain("taxKeptCents: exactAgreed || guaranteePriceOnly");
   });
 
   it("a lost card chargeback closes an open request (the sweep leaves 'chargeback' alone, so nothing else would)", () => {

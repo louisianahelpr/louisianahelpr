@@ -6,6 +6,7 @@ import { MessageCircle } from "lucide-react";
 import UserAvatar from "@/components/UserAvatar";
 import { EmptyState, MAIN_TAB_EMPTY_BODY_LINES } from "@/components/ui/EmptyState";
 import { BarkPillButton } from "@/components/ui/BarkPillButton";
+import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
 import type { InboxLeadPanel } from "./SectionInboxEmpty";
 import type { DeepLinkPerson } from "@/pages/messages/messagesData/personOnlyLink";
 
@@ -14,13 +15,13 @@ import type { DeepLinkPerson } from "@/pages/messages/messagesData/personOnlyLin
  * member leaves the page (a toast over the bare "No messages yet" was gone in 4 seconds and said nothing after).
  * `full`: the inbox is empty, so it takes the empty state's place; otherwise a card above the member's threads.
  */
-export function DeepLinkPersonNotice({ person, full }: { person: DeepLinkPerson; full: boolean }) {
+function DeepLinkPersonNotice({ person, full }: { person: DeepLinkPerson; full: boolean }) {
   const navigate = useNavigate();
   const name = person.firstName;
   const title = name ? t("msg.person.noneTitle", { name }) : t("msg.person.noneTitleAnon");
   const body = name ? t("msg.person.none", { name }) : t("msg.person.noneAnon");
   const profile = (
-    <BarkPillButton variant="outline" onClick={() => navigate(`/user/${encodeURIComponent(person.userId)}`)}>
+    <BarkPillButton variant="outline" onClick={() => navigate(memberProfilePath(person.userId))}>
       {t("msg.person.profile")}
     </BarkPillButton>
   );

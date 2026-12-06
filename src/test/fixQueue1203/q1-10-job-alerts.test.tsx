@@ -4,7 +4,7 @@
  * "More settings" link to the alert row. A write that saved nothing is an error toast, never the success line.
  * (Its own file: the Supabase client is mocked here, which the rest of q1-10.test.tsx does not want.)
  *
- * @mutate src/pages/home/homeDashboard/JobAlertsCard.tsx | export const JOB_ALERTS_ON = { job_matches: true, email_job_matches: true } as const; | export const JOB_ALERTS_ON = { job_matches: true } as const;
+ * @mutate src/pages/home/homeDashboard/JobAlertsCard.tsx | const JOB_ALERTS_ON = { job_matches: true, email_job_matches: true } as const; | const JOB_ALERTS_ON = { job_matches: true } as const;
  * @mutate src/pages/home/homeDashboard/JobAlertsCard.tsx |       await queryClient.invalidateQueries({ queryKey: ["home", "first-job-state"] }); |
  * @mutate src/pages/home/homeDashboard/JobAlertsCard.tsx |       toast(tr("home.fj.alertsOn")); |       navigate(JOB_ALERTS_PATH);
  * @mutate src/pages/home/homeDashboard/JobAlertsCard.tsx |       unwrapMutation( |       ((r: unknown) => r)(

@@ -208,7 +208,8 @@ describe("SHO-386: block from a shop chat", () => {
     expect(dialog.textContent).toContain("You won't be able to message each other. They aren't told.");
     fireEvent.click(screen.getByRole("button", { name: "confirm Block" }));
     await vi.waitFor(() => expect(talk.block).toHaveBeenCalledWith(TALK));
-    await vi.waitFor(() => expect(toast.success).toHaveBeenCalledWith("Blocked. This chat is closed now."));
+    // A bare toast, which renders (toast.success renders nothing under toastPolicy).
+    await vi.waitFor(() => expect(toast).toHaveBeenCalledWith("Blocked. This chat is closed now."));
   });
 
   it("SHO-386 the shop side blocks the shopper (named 'this shopper' when the name is hidden)", async () => {
@@ -229,6 +230,7 @@ describe("SHO-386: block from a shop chat", () => {
       fireEvent.click(await screen.findByText("Bloquear a Mae's Bakery"));
       fireEvent.click(await screen.findByRole("button", { name: "confirm Bloquear" }));
       await vi.waitFor(() => expect(toast.error).toHaveBeenCalledWith(es));
+      expect(toast).not.toHaveBeenCalled();
       expect(toast.success).not.toHaveBeenCalled();
     } finally {
       __resetLangForTests();

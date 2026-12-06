@@ -15692,6 +15692,8 @@ export type Database = {
           pin_lat: number
           pin_lng: number
           ready_tap_cancel: string
+          sos_check_result: string | null
+          sos_checked_at: string | null
           sos_number: string | null
           sos_verified_at: string | null
           sos_verified_by: string | null
@@ -15728,6 +15730,8 @@ export type Database = {
           pin_lat: number
           pin_lng: number
           ready_tap_cancel?: string
+          sos_check_result?: string | null
+          sos_checked_at?: string | null
           sos_number?: string | null
           sos_verified_at?: string | null
           sos_verified_by?: string | null
@@ -15764,6 +15768,8 @@ export type Database = {
           pin_lat?: number
           pin_lng?: number
           ready_tap_cancel?: string
+          sos_check_result?: string | null
+          sos_checked_at?: string | null
           sos_number?: string | null
           sos_verified_at?: string | null
           sos_verified_by?: string | null

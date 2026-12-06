@@ -3,17 +3,17 @@
   "summary": {
     "calls": 1312,
     "files": 387,
-    "rendering": 1235,
-    "suppressedByPolicy": 77,
+    "rendering": 1236,
+    "suppressedByPolicy": 76,
     "byKind": {
       "confirmConsequential": 36,
       "errorToast": 15,
       "successToast": 9,
-      "toast": 279,
+      "toast": 280,
       "toast.error": 860,
       "toast.loading": 1,
       "toast.message": 1,
-      "toast.success": 84,
+      "toast.success": 83,
       "toast.warning": 27
     },
     "copyPiecesByForm": {
@@ -8112,7 +8112,7 @@
     },
     {
       "file": "src/components/declutter/DeliverOpenTaskRow.tsx",
-      "line": 64,
+      "line": 63,
       "kind": "toast.success",
       "title": {
         "form": "literal",
@@ -8122,7 +8122,7 @@
     },
     {
       "file": "src/components/declutter/DeliverOpenTaskRow.tsx",
-      "line": 82,
+      "line": 81,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -8132,7 +8132,7 @@
     },
     {
       "file": "src/components/declutter/DeliverOpenTaskRow.tsx",
-      "line": 205,
+      "line": 204,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8827,7 +8827,7 @@
     },
     {
       "file": "src/components/declutter/RouteSuggestions.tsx",
-      "line": 41,
+      "line": 40,
       "kind": "toast",
       "title": {
         "form": "template",
@@ -8837,7 +8837,7 @@
     },
     {
       "file": "src/components/declutter/RouteSuggestions.tsx",
-      "line": 49,
+      "line": 48,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15194,7 +15194,7 @@
     {
       "file": "src/components/shops/ShopTalk.tsx",
       "line": 189,
-      "kind": "toast.success",
+      "kind": "toast",
       "title": {
         "form": "dynamic",
         "text": "tr(\"msg.shop.blocked\")",
@@ -15216,7 +15216,7 @@
           }
         ]
       },
-      "renders": false
+      "renders": true
     },
     {
       "file": "src/components/shops/ShopTalk.tsx",

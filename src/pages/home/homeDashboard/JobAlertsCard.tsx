@@ -8,7 +8,7 @@ import { t as tr } from "@/lib/i18n/language";
 import { JOB_ALERTS_PATH } from "./jobAlertsOnDemand";
 
 /** FTU-0101: the two columns "Turn on" writes. The upsert leaves every other preference as the member set it. */
-export const JOB_ALERTS_ON = { job_matches: true, email_job_matches: true } as const;
+const JOB_ALERTS_ON = { job_matches: true, email_job_matches: true } as const;
 
 /**
  * FTU-0101 (fix queue 1203): Home's "Get told about new jobs nearby" card, shown only while job alerts are off on both

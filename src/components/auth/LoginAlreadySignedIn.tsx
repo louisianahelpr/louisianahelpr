@@ -9,11 +9,13 @@ import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { hasPersistedSession, useAuthReady } from "@/hooks/useAuthReady";
 import { signOutWithPushCleanup } from "@/lib/authSignOut";
 import { report } from "@/lib/errorLogger";
+import { useSignOutAction } from "@/hooks/useSignOutAction";
 import { postAuthDestination } from "@/lib/jobIntent";
 import { clearPendingSignup } from "@/lib/pendingSignup";
 import { splitName } from "@/lib/splitName";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enScreens"; // registers the screen words t() reads here
+import { wordInLang } from "@/lib/i18n/inLang";
 import { skeletonOnDemand } from "@/lib/skeletonOnDemand";
 
 /**
@@ -89,16 +91,16 @@ function shortName(user: User): string {
 export function LoginAlreadySignedIn({ checking, user, forget }: ReturnType<typeof useSignedInOnArrival>) {
   const { t } = useLanguage();
   const navigate = useNavigate();
-  const [leaving, setLeaving] = useState(false);
+  // A pressed Log out: the one sign-out hook (disabled and "Logging out…" while it runs; src/hooks/useSignOutAction.ts).
+  const { signingOut, signOut } = useSignOutAction();
   if (checking || !user) return <LoginRouteSkeleton />;
   const goOn = () => {
     clearPendingSignup(); // signed in, so no sign-up on this device is waiting on its email
     navigate(postAuthDestination("/home"), { replace: true });
   };
-  const logOut = async () => {
-    setLeaving(true);
+  const logOut = () => {
     forget();
-    await signOutWithPushCleanup();
+    void signOut({});
   };
   return (
     <AuthShell hideHeader hideBack centerColumn maxWidth="sm" noWebChrome>
@@ -107,8 +109,8 @@ export function LoginAlreadySignedIn({ checking, user, forget }: ReturnType<type
         <AuthCardHead title={t("login.alreadyTitle")} sub={t("login.alreadyAs", { name: shortName(user) })} />
         <Button type="button" variant="primary" className="w-full" onClick={goOn}>{t("login.alreadyGoHome")}</Button>
         <p className="text-ds-13">
-          <InlineTextButton onClick={() => void logOut()} disabled={leaving} className="font-semibold" style={{ color: "hsl(var(--bark))" }}>
-            {t("login.alreadyNotYou")}
+          <InlineTextButton onClick={logOut} disabled={signingOut} className="font-semibold" style={{ color: "hsl(var(--bark))" }}>
+            {signingOut ? wordInLang("acct.loggingOut", "Logging out…") : t("login.alreadyNotYou")}
           </InlineTextButton>
         </p>
       </div>

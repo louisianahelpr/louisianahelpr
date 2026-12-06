@@ -186,7 +186,7 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "", quote = false }: { 
     mutationFn: () => blockShopTalkOther(talkId),
     onSuccess: () => {
       setBlocking(false);
-      toast.success(tr("msg.shop.blocked"));
+      toast(tr("msg.shop.blocked"));
       void qc.invalidateQueries({ queryKey: key });
       void qc.invalidateQueries({ queryKey: MY_SHOP_TALKS_KEY });
     },

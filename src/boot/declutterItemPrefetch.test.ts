@@ -15,7 +15,7 @@
 // @mutate src/lib/declutter/api.ts |   const prefetched = await takeItemPrefetch(itemId, sessionUserId); |   const prefetched = undefined;
 // @mutate src/lib/declutter/api.ts |   if (bootItem) return bootItem as DeclutterPhoto[]; |
 // @mutate src/boot/declutterItemPrefetch.ts | export const GALLERY_SIZES = "(min-width: 640px) 680px, calc(100vw - 40px)"; | export const GALLERY_SIZES = "100vw";
-// @mutate src/entry.ts | declutter(\/item\/[\w-]+)?\|home | declutter\|home
+// @mutate src/entry.ts | declutter(\/item\/[\w-]+)?\|shops | declutter\|shops
 // @mutate src/lib/declutter/pagePhoto.ts | `?width=${width}&height=${width}&resize=cover&quality=75` | `?width=${width}&quality=75`
 // @mutate src/boot/declutterItemPrefetch.ts | [[PHONE_MEDIA, p.phoneSrcset, PHONE_SIZES], [WIDE_MEDIA, p.srcset, GALLERY_SIZES]] | [[WIDE_MEDIA, p.srcset, GALLERY_SIZES]]
 // @mutate src/components/declutter/DeclutterGallery.tsx | phone={display?.[i]?.phoneSrcSet ? | phone={false ?

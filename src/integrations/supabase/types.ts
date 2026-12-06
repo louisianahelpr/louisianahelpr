@@ -24507,6 +24507,10 @@ export type Database = {
           area_label: string
           badges: Json
           category: string
+          category_label: string
+          cover_path: string
+          group_slug: string
+          hours: Json
           id: string
           logo_path: string
           miles: number

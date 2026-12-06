@@ -253,4 +253,6 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.pp.dcTrust1": "{avg} (1 reseña de Declutter)",
   "pub.pp.dcTrustN": "{avg} ({n} reseñas de Declutter)",
   "pub.pp.tabReviews": "Reseñas",
+  "footer.taglineLeadShops": "Trabajos, Declutter y Tiendas",
+  "footer.shops": "Tiendas",
 };

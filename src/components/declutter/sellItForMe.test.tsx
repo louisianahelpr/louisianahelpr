@@ -68,7 +68,6 @@ vi.mock("@/lib/shops/api", () => ({
     if (state.fail) throw Object.assign(new Error("Failed to fetch"), { userMessage: "We couldn't reach Louisiana Helpr. Try again." });
     return state.shops;
   },
-  fetchShopCardExtras: async (ids: string[]) => new Map(ids.map((id) => [id, { cover_path: null, hours: [] }])),
   fetchShopCategories: async () => [
     { slug: "declutter_estate_sales", group_slug: "home_services", group_label: "Home services", label: "Declutter and estate sale services", position: 211 },
   ],

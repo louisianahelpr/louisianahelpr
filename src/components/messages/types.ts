@@ -52,6 +52,11 @@ export type Message = {
    */
   failReason?: import("@/lib/messageSendRefusal").SendRefusalKind;
   /**
+   * JOB-603: the server's content scan hid this row from its receiver (scan_message_content). The read policy shows
+   * it only to its sender, whose bubble then says the other person didn't get it instead of reading as delivered.
+   */
+  flagged_hidden?: boolean | null;
+  /**
    * True for DB-generated status-change notifications (sender_id is NULL).
    * These render as centered italic pills in the thread instead of chat
    * bubbles. Never set on messages created by a human sender.
@@ -75,6 +80,9 @@ export type Conversation = {
       see at a glance whether they're discussing an open posting, an
       awarded job, or a completed one. */
   jobStatus?: string | null;
+  /** JOB-537: the job's date (`jobs.date_needed`, YYYY-MM-DD, Louisiana's calendar). The chat's On my way chip shows
+      only on the job day. Null when the job row is hidden from the viewer. */
+  jobDateNeeded?: string | null;
   /** The job is a listing that expired with no Helpr hired (isExpiredListing). It is never shown as Cancelled: the
       poster reads "Expired", everyone else "Closed" (src/lib/expiredListingInThread.ts). */
   jobExpired?: boolean;

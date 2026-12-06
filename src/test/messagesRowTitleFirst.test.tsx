@@ -18,7 +18,7 @@
  * @mutate src/components/messages/ConversationRow.tsx |   const headline = c.teamThread ? c.otherUserName : c.jobTitle; |   const headline = c.otherUserName;
  * @mutate src/components/messages/ConversationRow.tsx |         {c.jobPhotoUrl && !c.teamThread ? ( |         {false ? (
  * @mutate src/pages/messages/messagesData/loadConversations.ts |     jobPhotoUrl: jobMap.get(v.jobId)?.photo ?? null, |     jobPhotoUrl: null,
- * @mutate src/pages/messages/messagesData/loadConversations.ts | cancelled_by, cancellation_reason, photos").in("id", jobIds), | cancelled_by, cancellation_reason").in("id", jobIds),
+ * @mutate src/pages/messages/messagesData/loadConversations.ts | cancelled_by, cancellation_reason, photos, date_needed").in("id", jobIds), | cancelled_by, cancellation_reason, date_needed").in("id", jobIds),
  */
 import { describe, it, expect, afterEach } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";

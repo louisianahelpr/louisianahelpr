@@ -94,6 +94,9 @@ const renderMessageContent = (
  * row can own a `useLongPress` (hooks can't run inside a map) — a long
  * press opens the shared MessageActionSheet via `onLongPress`.
  */
+/** JOB-603: "Hank" from the thread's "Hank H."; the house word when the name is missing. */
+const firstNameOf = (name: string | null | undefined): string => name?.trim().split(/\s+/)[0] || t("msg.hidden.them");
+
 export function MessageBubble({
   m,
   mine,
@@ -349,6 +352,11 @@ export function MessageBubble({
         ) : isRefused ? (
           <span className="text-destructive-ink font-medium">
             {m.failReason ? REFUSAL_BUBBLE_LABEL[m.failReason] : t("msg.notSentClosed")}
+          </span>
+        ) : mine && m.flagged_hidden ? (
+          // JOB-603: hidden by the server's scan, so never "Delivered" or a bare time.
+          <span className="text-destructive-ink font-medium">
+            {t("msg.hidden.notGot", { name: firstNameOf(activeConvo?.otherUserName) })}
           </span>
         ) : (
           <>

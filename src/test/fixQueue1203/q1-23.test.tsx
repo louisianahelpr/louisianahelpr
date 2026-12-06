@@ -1,0 +1,178 @@
+/**
+ * Fix queue 1203, packet Q1-23 (Jobs: cancellations, no-shows and expired listings). One test per finding, named by
+ * its id. The SQL halves are proven in real Postgres (red on today's bodies, green on the new migrations):
+ *   JOB-406  npx tsx src/test/pglite/q123HelprBlockNoFee.pglite.mjs [--before]
+ *   JOB-254  node src/test/pglite/q123UnverifiedArrivalNoShow.pglite.mjs   (NEW_MIGRATION=skip for red)
+ *   JOB-407  node src/test/pglite/q123NoShowAlertHiredHelpr.pglite.mjs     (NEW_MIGRATION=skip for red)
+ * The tests here pin the migrations' text and the client halves.
+ *
+ * @mutate supabase/migrations/20261206163412_helpr_block_waives_cancel_fee.sql |     IF v_helpr_blocks THEN\n      INSERT INTO public.job_cancel_id_waivers | IF false THEN\n      INSERT INTO public.job_cancel_id_waivers
+ * @mutate supabase/migrations/20261206163413_unverified_arrival_keeps_noshow_and_cancel.sql |   IF v_verified_at IS NOT NULL OR v_poster_confirmed_at IS NOT NULL OR v_helper_completed_at IS NOT NULL THEN |   IF v_arrived_at IS NOT NULL OR v_helper_completed_at IS NOT NULL THEN
+ * @mutate src/pages/posts/postedJobCard/steps/InProgressStep.tsx |     !arrivalEstablished(job) && |     !job.helper_arrived_at &&
+ * @mutate supabase/migrations/20261206163414_no_show_alert_reaches_hired_helpr.sql |       AND j.status IN ('accepted', 'in_progress') |       AND j.status = 'accepted'
+ * @mutate src/components/notificationPanel/quickActions.ts |     return { label: seeApplicantsLabel, href: destinationOf(n) ?? "/posts" }; |     return { label: postAgainLabel, href: "/post-job" };
+ * @mutate src/components/notificationPanel/quickActions.ts |   if (n.title === "Job auto-cancelled") { |   if (n.message.toLowerCase().includes("auto-cancel")) {
+ * @mutate src/components/profile/accountStanding.ts |   job_denial: { actions: ["none", "warning", "temp_ban", "pending_ban_review"], rungs: RELIABILITY_LADDER_RUNGS }, |   job_denial: THREE_RUNG,
+ * @mutate src/components/profile/WarningsTab.tsx | {TYPE_PILL[v.violation_type] ? t(TYPE_PILL[v.violation_type]) : v.violation_type.replace(/_/g, " ")} | {v.violation_type.replace(/_/g, " ")}
+ */
+import { describe, expect, it, vi, afterEach } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { cleanup, render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter } from "react-router-dom";
+import { blankComments, blankSqlComments } from "../helpers/blankNonCode";
+import { quickActionFor } from "@/components/notificationPanel/quickActions";
+import { accountStanding } from "@/components/profile/accountStanding";
+import { enNotifications } from "@/lib/i18n/enNotifications";
+import { esNotifications } from "@/lib/i18n/esNotifications";
+import { enAccount } from "@/lib/i18n/enAccount";
+import { esAccount } from "@/lib/i18n/esAccount";
+
+const profileBox = vi.hoisted(() => ({ value: null as { ban_status?: string | null; auto_suspended_until?: string | null } | null }));
+vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: profileBox.value }) }));
+vi.mock("@/lib/declutter/strikes", () => ({
+  fetchMyActiveStrikeEnds: vi.fn(async () => []),
+  fetchMyActiveStrikes: vi.fn(async () => 0),
+}));
+
+import { WarningsTab } from "@/components/profile/WarningsTab";
+
+const ROOT = resolve(__dirname, "../../..");
+const code = (p: string) => blankComments(readFileSync(resolve(ROOT, p), "utf8"));
+const sql = (p: string) => blankSqlComments(readFileSync(resolve(ROOT, p), "utf8"));
+
+afterEach(() => {
+  cleanup();
+  profileBox.value = null;
+});
+
+describe("Q1-23 cancellations, no-shows and expired listings", () => {
+  it("JOB-406: a Helpr who blocks the poster leaves a waiver row, so the sweep pays them $0", () => {
+    const m = sql("supabase/migrations/20261206163412_helpr_block_waives_cancel_fee.sql");
+    // The reason check allows the new reason, replay-safely.
+    expect(m).toContain("DROP CONSTRAINT IF EXISTS job_cancel_id_waivers_reason_check");
+    expect(m).toContain("CHECK (reason IN ('id_check', 'payee_frozen', 'helpr_blocked'))");
+    // The waiver is written after the cancel landed (v_updated > 0) and only in the Helpr-blocks seat.
+    const fn = m.slice(m.indexOf("CREATE OR REPLACE FUNCTION public.block_user_and_settle"));
+    const landed = fn.indexOf("IF v_updated = 0 THEN\n      CONTINUE;");
+    const waiver = fn.indexOf("IF v_helpr_blocks THEN\n      INSERT INTO public.job_cancel_id_waivers (job_id, reason) VALUES (v_job.id, 'helpr_blocked')");
+    expect(landed).toBeGreaterThan(0);
+    expect(waiver).toBeGreaterThan(landed);
+    expect(fn).toContain("WHEN v_helpr_blocks THEN 0");
+    expect(m).toContain("REVOKE ALL ON FUNCTION public.block_user_and_settle(uuid, text) FROM PUBLIC, anon;");
+    // Both money paths read ANY waiver row as a $0 fee (so the new reason needs no edge change).
+    const sweep = code("supabase/functions/void-cancelled-payments/index.ts");
+    expect(sweep).toMatch(/\.from\("job_cancel_id_waivers"\)\s*\.select\("job_id"\)/);
+    expect(sweep).toContain("const noFeeRecorded = idWaivedJobs.has(job.id);");
+    const recon = code("supabase/functions/money-reconciliation/index.ts");
+    expect(recon).toContain("if (idWaivedJobs.has(job.id as string)) return 0;");
+  });
+
+  it("JOB-409: the bell pill follows the live titles: Post again on the poster's expiry, See applicants after a Helpr cancels, never Post again to a Helpr", () => {
+    // auto-expire-jobs: "Job auto-cancelled", type job_updates, link /post-job?rebook=<id>; the words say "expired".
+    const expiry = { type: "job_updates", title: "Job auto-cancelled", message: '"Rake" expired: the scheduled time passed with no Helpr hired. You can repost anytime.', job_id: "j-9" };
+    expect(quickActionFor(expiry, () => "/post-job?rebook=j-9")).toEqual({ label: "Post again", href: "/post-job?rebook=j-9" });
+    // helper_cancel_booking: "Your Helpr cancelled", type warning, link /posts?job=<id>: open again, payment still held.
+    const cancelled = { type: "warning", title: "Your Helpr cancelled", message: 'Your Helpr can\'t make "Rake" — it\'s open to everyone again. Your payment stays protected for whoever you pick next.', job_id: null };
+    const pill = quickActionFor(cancelled, () => "/posts?job=j-9", "Publicar de nuevo", "Ver solicitantes");
+    expect(pill).toEqual({ label: "Ver solicitantes", href: "/posts?job=j-9" });
+    expect(pill?.href).not.toContain("/post-job");
+    // Every 'expired' row reaches a Helpr (or a Declutter member), never the poster: View, or nothing.
+    for (const title of ["You lost a job offer", "Your offer closed", "Job expired", "Offer expired", "Listing expired"]) {
+      const row = { type: "expired", title, message: "x", job_id: "j-9" };
+      expect(quickActionFor(row, () => "/jobs?job=j-9"), title).toEqual({ label: "View", href: "/jobs?job=j-9" });
+      expect(quickActionFor(row, () => null), title).toBeNull();
+    }
+    // The panel passes the translated label; both languages have it.
+    expect(code("src/components/NotificationPanelView.tsx")).toContain('quickActionFor(n, destinationOf, t("notif.postAgain"), t("notif.seeApplicants"))');
+    expect(enNotifications["notif.seeApplicants"]).toBe("See applicants");
+    expect(esNotifications["notif.seeApplicants"]).toBe("Ver solicitantes");
+    expect(code("src/components/notificationPanel/quickActions.ts")).not.toContain('includes("auto-cancel")');
+  });
+
+  it("JOB-411: a Helpr's late cancels read on their own 4-rung ladder, in step with the Final warning banner", async () => {
+    const lateCancels = [
+      { id: "v1", violation_type: "job_denial", description: "Cancelled after committing", action_taken: "none", created_at: "2026-11-01T00:00:00Z", job_id: null },
+      { id: "v2", violation_type: "job_denial", description: "Cancelled after committing", action_taken: "warning", created_at: "2026-11-20T00:00:00Z", job_id: null },
+    ];
+    // The pure rule: the newest row's rung, on the job_denial ladder.
+    expect(accountStanding(lateCancels, { ban_status: "final_warning" })).toMatchObject({ kind: "strike", type: "job_denial", n: 2, of: 4, now: "final warning", next: "7-day suspension" });
+    expect(accountStanding(lateCancels.slice(0, 1), { ban_status: "active" })).toMatchObject({ kind: "strike", n: 1, of: 4, now: "recorded, no penalty" });
+    // The poster's own cancels keep the 3-rung ladder; a no-show its 2-rung one.
+    expect(accountStanding([{ violation_type: "cancel_with_helper", action_taken: "warning", created_at: "2026-11-02T00:00:00Z" }], null))
+      .toMatchObject({ kind: "strike", n: 1, of: 3, now: "written warning recorded, admins notified" });
+    expect(accountStanding([{ violation_type: "no_show", action_taken: "warning", created_at: "2026-11-02T00:00:00Z" }], { ban_status: "final_warning" }))
+      .toMatchObject({ kind: "strike", type: "no_show", n: 1, of: 2, now: "final warning" });
+    // Suspended follows the profile (as the banner does); a past suspension no longer reads as one.
+    const third = [...lateCancels, { id: "v3", violation_type: "job_denial", description: null, action_taken: "temp_ban", created_at: "2026-11-25T00:00:00Z", job_id: null }];
+    expect(accountStanding(third, { ban_status: "temp_banned", auto_suspended_until: new Date(Date.now() + 86_400_000).toISOString() }))
+      .toMatchObject({ kind: "suspended", n: 3, of: 4, now: "7-day suspension" });
+    expect(accountStanding([], { ban_status: "permanently_banned" })).toEqual({ kind: "banned" });
+    expect(accountStanding([{ violation_type: "job_denial", action_taken: "forgiven_elite_shield", created_at: null }], null)).toEqual({ kind: "good" });
+
+    // Rendered: the hero and the pill.
+    profileBox.value = { ban_status: "final_warning" };
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <MemoryRouter>
+          <WarningsTab violations={lateCancels} loading={false} onBack={() => {}} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText("Strike 2 of 4")).toBeInTheDocument();
+    expect(screen.getByText("Late cancels: final warning. The next one: 7-day suspension.")).toBeInTheDocument();
+    expect(screen.getByText("2 of 4 strikes")).toBeInTheDocument();
+    expect(screen.getAllByText("Late cancel")).toHaveLength(2);
+    expect(screen.queryByText(/Strike 1 of 3|written warning|job denial/)).toBeNull();
+    // Every new key exists in both languages.
+    for (const k of ["acct.ladderLateCancel", "acct.ladderPosterCancel", "acct.ladderNoShow", "acct.ladderOffApp", "acct.pillLateCancel",
+      "acct.pillPosterCancel", "acct.pillNoShow", "acct.pillOffApp", "acct.standingNow", "acct.standingNext", "acct.strikeNOfM",
+      "acct.noShowReported", "acct.strikesOfM", "acct.strikesOfMLabel"] as const) {
+      expect(enAccount[k], k).toBeTruthy();
+      expect(esAccount[k], k).toBeTruthy();
+      expect(`${enAccount[k]} ${esAccount[k]}`, k).not.toMatch(/—/);
+    }
+  });
+
+  it("JOB-407: the no-show alert takes a hired job the auto-start cron already moved to in_progress", () => {
+    const m = sql("supabase/migrations/20261206163414_no_show_alert_reaches_hired_helpr.sql");
+    const solo = m.slice(m.indexOf("CREATE OR REPLACE FUNCTION public.sweep_no_show_alerts"), m.indexOf("FOR rec IN", m.indexOf("FOR rec IN") + 1));
+    expect(solo).toContain("AND j.status IN ('accepted', 'in_progress')");
+    expect(solo).toContain("AND j.helper_confirmed_at IS NOT NULL");
+    expect(solo).toContain("AND j.helper_arrived_at IS NULL");
+    expect(solo).toContain("AND j.helper_completed_at IS NULL");
+    expect(solo).toContain("AND j.is_group_job IS NOT TRUE");
+    expect(solo).toMatch(/helper_arrival_near_miss_at IS NULL OR j\.helper_arrival_near_miss_at < NOW\(\) - INTERVAL '12 hours'/);
+    expect(solo).toContain("d.status = 'set' AND d.closed_at IS NULL");
+    expect(solo).toContain("If they don''t come, you can report a no-show now.");
+    expect(solo).toContain("'/posts?job=' || rec.id::text");
+    expect(solo.match(/INSERT INTO public\.notifications \(user_id, type, title, message, link, read, job_id\)/g)?.length).toBe(2);
+    expect(m).toContain("REVOKE ALL ON FUNCTION public.sweep_no_show_alerts() FROM PUBLIC, anon, authenticated;");
+    // Spanish for both new notices.
+    const es = code("supabase/functions/_shared/noticeEs.ts");
+    expect(es).toContain('["Has your Helpr arrived?", "¿Llegó su Helpr?"]');
+    expect(es).toContain("If they don\\'t come, you can report a no-show now.");
+  });
+
+  it("JOB-254: a bare I've arrived claim no longer takes away the poster's No-show or Cancel", () => {
+    const m = sql("supabase/migrations/20261206163413_unverified_arrival_keeps_noshow_and_cancel.sql");
+    const started = m.slice(m.indexOf("CREATE OR REPLACE FUNCTION public.job_work_started"), m.indexOf("CREATE OR REPLACE FUNCTION public.report_helper_no_show"));
+    expect(started).toContain("j.helper_arrival_verified_at IS NOT NULL");
+    expect(started).not.toContain("poster_confirmed_arrival_at"); // Q423: the poster's own tap is never evidence in their cancel
+    expect(started).not.toContain("helper_arrived_at");
+    expect(started).toContain("t.status IN ('working', 'done')");
+    const report = m.slice(m.indexOf("CREATE OR REPLACE FUNCTION public.report_helper_no_show"));
+    expect(report).toContain("IF v_verified_at IS NOT NULL OR v_poster_confirmed_at IS NOT NULL OR v_helper_completed_at IS NOT NULL THEN");
+    expect(report).not.toMatch(/IF v_arrived_at IS NOT NULL OR/);
+    // GUARD 0b is kept.
+    expect(report).toContain("IF v_near_miss_at IS NOT NULL AND v_near_miss_at > now() - interval '12 hours' THEN");
+    expect(m).toContain("REVOKE ALL ON FUNCTION public.job_work_started(uuid) FROM PUBLIC, anon, authenticated;");
+    expect(m).toContain("REVOKE ALL ON FUNCTION public.report_helper_no_show(uuid) FROM PUBLIC, anon;");
+    // The app's No-show chip reads the same rule.
+    const step = code("src/pages/posts/postedJobCard/steps/InProgressStep.tsx");
+    const chip = step.slice(step.indexOf("const showNoShow ="), step.indexOf("const showSos"));
+    expect(chip).toContain("!arrivalEstablished(job)");
+    expect(chip).not.toContain("helper_arrived_at");
+  });
+});

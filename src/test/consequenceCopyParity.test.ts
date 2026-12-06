@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-// @mutate supabase/migrations/20261111213317_no_show_reported_at_marker.sql | p_copy                      => jsonb_build_array(null::jsonb, null::jsonb),\n    p_permanent_requires_review => true,\n    p_suspension_days           => 7,\n    p_clamp_to_worse_status     => true,\n    p_admin_message_format      => '%s has %s no-show reports on file from different people who posted jobs | p_copy                      => jsonb_build_array(null::jsonb, null::jsonb),\n    p_permanent_requires_review => false,\n    p_suspension_days           => 7,\n    p_clamp_to_worse_status     => true,\n    p_admin_message_format      => '%s has %s no-show reports on file from different people who posted jobs
+// @mutate supabase/migrations/20261206163413_unverified_arrival_keeps_noshow_and_cancel.sql | p_copy                      => jsonb_build_array(null::jsonb, null::jsonb),\n    p_permanent_requires_review => true,\n    p_suspension_days           => 7,\n    p_clamp_to_worse_status     => true,\n    p_admin_message_format      => '%s has %s no-show reports on file from different people who posted jobs | p_copy                      => jsonb_build_array(null::jsonb, null::jsonb),\n    p_permanent_requires_review => false,\n    p_suspension_days           => 7,\n    p_clamp_to_worse_status     => true,\n    p_admin_message_format      => '%s has %s no-show reports on file from different people who posted jobs
 import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { execFileSync } from "node:child_process";
@@ -268,6 +268,8 @@ describe("the strike ladder is stated ONCE", () => {
   const RESTATERS = [
     "src/components/CancellationDialog.tsx",
     "src/components/profile/WarningsTab.tsx",
+    // JOB-411 (audit 12-03): WarningsTab's ladder logic moved here.
+    "src/components/profile/accountStanding.ts",
     "src/pages/info/legal/CommunitySection.tsx",
   ];
 
@@ -384,11 +386,12 @@ describe("the strike ladder is stated ONCE", () => {
     ).toMatch(/admin reviews|admin decides|never automatic/i);
     for (const [name, file] of [
       ["CancellationDialog", "src/components/CancellationDialog.tsx"],
-      ["WarningsTab", "src/components/profile/WarningsTab.tsx"],
+      // JOB-411 (audit 12-03): WarningsTab reads its ladders through accountStanding.ts.
+      ["WarningsTab", "src/components/profile/accountStanding.ts"],
       ["CommunitySection", "src/pages/info/legal/CommunitySection.tsx"],
     ] as const) {
       expect(
-        repoFile(file),
+        stripComments(repoFile(file)),
         `${name} stopped reading CANCELLATION_LADDER_RUNGS — it is stating the ` +
           `poster-cancellation ladder from memory again`,
       ).toMatch(/CANCELLATION_LADDER_RUNGS/);
@@ -414,7 +417,8 @@ describe("the strike ladder is stated ONCE", () => {
     // It is also why `hasBan` can no longer fire from a ladder: nothing writes
     // 'permanent_ban' any more, so the "Account banned" hero is now reachable
     // only from a legacy row.
-    const src = repoFile("src/components/profile/WarningsTab.tsx");
+    // JOB-411 (audit 12-03): the action_taken handling moved to accountStanding.ts (code, not comments).
+    const src = stripComments(repoFile("src/components/profile/accountStanding.ts"));
     expect(
       src,
       "WarningsTab has no branch for action_taken='pending_ban_review' — the value " +

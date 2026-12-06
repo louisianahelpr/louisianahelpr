@@ -212,8 +212,8 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
       const job = deepLinkJobId
         ? postedJobs.find((j) => j.id === deepLinkJobId)
         : (highlightJobId ? postedJobs.find((j) => j.id === highlightJobId) : undefined);
-      // A never-paid job is in NO bucket (jobIsUnfundedDraft), so it is not on the list (Q1668), unless its bank payment
-      onList = waitsOnPostsForBank(job); // is on its way: PendingBankPayments shows it, so no "no longer" toast (JOB-097).
+      // Q1668: a never-paid job is in no bucket; JOB-097: a bank payment on its way shows in PendingBankPayments, so no notice.
+      onList = waitsOnPostsForBank(job);
       if (job && !jobIsUnfundedDraft(job)) {
         onList = true;
         bucket = postedActivityBucket(job, pendingApplicantCounts?.[job.id] ?? 0);

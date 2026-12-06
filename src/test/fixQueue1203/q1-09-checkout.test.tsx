@@ -10,6 +10,7 @@
  * kept "for your next checkout", which missed the card a hold keeps for the job with the switch off; it now says so.
  *
  * @mutate src/components/postjob/CheckoutStep.tsx |                 : tr("postJob.m.saveCardStripePay")} |                 : tr("postJob.m.saveCardStripe")}
+ * @mutate src/components/postjob/CheckoutStep.tsx |                 ? tr("postJob.m.saveCardRepeatPay") |                 ? tr("postJob.m.saveCardRepeat")
  * @mutate src/components/profile/SettingsTab.tsx | {t("acct.paymentMethodsBodyJob")} | {t("acct.paymentMethodsBody")}
  * @mutate src/components/postjob/CheckoutStep.tsx | {tr(holdSave ? "postJob.m.saveCardHoldLabel" : "postJob.m.saveCard")} | {tr("postJob.m.saveCard")}
  * @mutate src/components/postjob/CheckoutStep.tsx |               {holdSave\n                ? tr("postJob.m.saveCardHold")\n                : isRecurring |               {isRecurring
@@ -74,6 +75,13 @@ describe("Q1-09 JOB-100", () => {
     expect(saveRow()).toMatch(/repeating job saves your card/);
     cleanup();
 
+    // A repeating job without a hold names automatic tips too, never the vague "automatic charges" (review 12-06).
+    render(<CheckoutStepView form={makeForm({ cardHoldOn: false, isRecurring: true })} />);
+    expect(saveRow()).toMatch(/repeating job saves your card/);
+    expect(saveRow()).toMatch(/used for automatic tips if you turn those on/);
+    expect(saveRow()).not.toMatch(/automatic charges/);
+    cleanup();
+
     // Spanish has its own words for the hold row.
     await act(async () => { setLang("es"); await ensureLangLoaded(); });
     render(<CheckoutStepView form={makeForm({ cardHoldOn: true })} />);
@@ -82,6 +90,10 @@ describe("Q1-09 JOB-100", () => {
     cleanup();
     render(<CheckoutStepView form={makeForm({ cardHoldOn: false })} />);
     expect(saveRow()).toMatch(/propinas automáticas o trabajos que se repiten/);
+    expect(saveRow()).not.toMatch(/cobros automáticos/);
+    cleanup();
+    render(<CheckoutStepView form={makeForm({ cardHoldOn: false, isRecurring: true })} />);
+    expect(saveRow()).toMatch(/se usa para propinas automáticas si usted las activa/);
     expect(saveRow()).not.toMatch(/cobros automáticos/);
   });
 

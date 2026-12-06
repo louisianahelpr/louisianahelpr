@@ -321,6 +321,20 @@ export const enScreens = {
   "login.alreadyAs": "Logged in as {name}",
   "login.alreadyGoHome": "Go to Home",
   "login.alreadyNotYou": "Not you? Log out",
+  // Fix queue 12-03 Q2-04 (SHO-478): why the account can't be deleted yet, inside the delete dialog.
+  "deleteRefusal.title": "You can't delete your account yet",
+  "deleteRefusal.shopsBuyer": "You have a Shops order in progress. Withdraw an order that's still waiting on the shop, or let an accepted order finish. Then you can delete your account.",
+  "deleteRefusal.shopsSeller": "Your shop has an order in progress. Accept or decline any new order, and let accepted orders finish. Then you can delete your account.",
+  "deleteRefusal.series": "You have a repeating job that's still running. End it from your posts, or leave it from My Jobs if you do its visits. Then you can delete your account.",
+  "deleteRefusal.job": "You have an open job or money held for one. Finish or cancel your open jobs and let payments settle. Then you can delete your account.",
+  "deleteRefusal.declutterHeld": "You have a Declutter sale with money held until the handover is confirmed. Ask the other person to confirm it, or report a problem on the order. Then you can delete your account.",
+  "deleteRefusal.moneyOwed": "Money is still on its way to you, like a payment for a cancelled job, a tip, or a payout held by a bank dispute. You can delete your account once it's paid or settled.",
+  "deleteRefusal.feeOwed": "You still owe money from a refunded job or Declutter sale. It comes out of your next payout. You can delete your account once it's paid off. If no payout is coming, contact support.",
+  "deleteRefusal.openMyOrders": "Open my orders",
+  "deleteRefusal.openShopDashboard": "Open my shop dashboard",
+  "deleteRefusal.openMyJobs": "Open my jobs",
+  "deleteRefusal.openDeclutter": "Open Declutter",
+  "deleteRefusal.openEarnings": "Open my earnings",
 } as const;
 
 addEnglish(enScreens);

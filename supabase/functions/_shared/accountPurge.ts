@@ -161,6 +161,8 @@ export interface ActiveWorkResult {
    * (or leaving it), not finishing a job (owner decision Q407 (7)).
    */
   reason?: "job" | "series" | "declutter" | "declutter_held" | "shops" | "money_owed" | "fee_owed";
+  /** SHO-478: for reason "shops", whether the member is the order's buyer or its shop (picks the screen to open). */
+  shopSide?: "buyer" | "seller";
 }
 
 /** What the person is told when a running series blocks deleting their account. */
@@ -451,9 +453,9 @@ export async function closeUnpaidShopPages(admin: PurgeCapableClient, userId: st
 
 /** A Shops order this member is a party to that is still in progress (fail closed on a read error). */
 async function findShopOrderInFlight(admin: PurgeCapableClient, userId: string): Promise<ActiveWorkResult> {
-  const rows: PostgrestLike<{ id: string }[]> = await admin
+  const rows: PostgrestLike<{ id: string; seller_id?: string | null }[]> = await admin
     .from("shop_orders")
-    .select("id")
+    .select("id, seller_id")
     .or(`buyer_id.eq.${userId},seller_id.eq.${userId}`)
     .in("status", SHOP_ORDER_OPEN_STATUSES)
     .limit(1);
@@ -466,7 +468,7 @@ async function findShopOrderInFlight(admin: PurgeCapableClient, userId: string):
     return { ok: false, active: false, detail: rows.error.message };
   }
   if (rows.data && rows.data.length > 0) {
-    return { ok: true, active: true, detail: `shop order ${rows.data[0].id}`, reason: "shops" };
+    return { ok: true, active: true, detail: `shop order ${rows.data[0].id}`, reason: "shops", shopSide: rows.data[0].seller_id === userId ? "seller" : "buyer" };
   }
   // Shops M2 (20261018211820; lh-money-escrow review of 819e55ce3 #3): a shop still
   // owed a payout ('pending', or 'failed' and retried) can only be paid to its own

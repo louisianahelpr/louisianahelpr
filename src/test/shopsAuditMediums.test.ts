@@ -21,7 +21,7 @@
  * @mutate supabase/migrations/20261112080238_shops_custom_order_cottage_limit.sql |                           + p_add_cents >= c.cap_cents |                           + p_add_cents > c.cap_cents
  * @mutate supabase/migrations/20261203155133_shops_ready_date_bounds_the_answer.sql |          + v_home_food >= v_cottage_cap THEN |          + v_home_food > v_cottage_cap THEN
  * @mutate supabase/migrations/20261203155133_shops_ready_date_bounds_the_answer.sql |                 + v_pre_home_food >= (SELECT c.cap_cents |                 + v_pre_home_food > (SELECT c.cap_cents *
- * @mutate supabase/migrations/20261112075428_shops_accept_reminders.sql |      WHERE so.status = 'held' AND so.accept_by IS NOT NULL |      WHERE false AND so.accept_by IS NOT NULL *
+ * @mutate supabase/migrations/20261206193852_shops_order_reminders_before_quiet_hours.sql |      WHERE so.status = 'held' AND so.accept_by IS NOT NULL |      WHERE false AND so.accept_by IS NOT NULL *
  * @mutate supabase/migrations/20261206172242_shops_accept_reminder_texts.sql |     WHEN p_type IN ('new_offers', 'shops_orders') AND p_title IN ('Answer the new order', 'Order drops soon') THEN 'needs_you' |     WHEN false THEN 'needs_you'
  * @mutate supabase/migrations/20261206172242_shops_accept_reminder_texts.sql | n.type IN ('declutter_offers', 'declutter_refunds', 'new_offers', 'shops_orders') THEN | n.type IN ('declutter_offers', 'declutter_refunds') THEN
  * @mutate supabase/migrations/20261206172242_shops_accept_reminder_texts.sql | WHERE so.id = s.ref_id AND so.status = 'held' AND so.accept_by = s.deadline | WHERE so.id = s.ref_id AND so.accept_by = s.deadline
@@ -85,7 +85,8 @@ describe("Shops audit 11-12 Mediums", () => {
   it("S016: the shop is reminded before a waiting order drops", () => {
     const b = body("sweep_needs_you_reminders");
     expect(b).toContain("SELECT 'shop_order', so.id, so.accept_by, so.seller_id, so.buyer_id, 'seller',");
-    expect(b).toContain("WHERE so.status = 'held' AND so.accept_by IS NOT NULL AND so.accept_by > p_now AND so.accept_by <= p_now + interval '12 hours' AND COALESCE(so.is_seed, false) = false");
+    // SHO-226 (20261206193852): or, in the last half hour before quiet hours, an order whose rung windows fall overnight.
+    expect(b).toContain("WHERE so.status = 'held' AND so.accept_by IS NOT NULL AND so.accept_by > p_now AND (so.accept_by <= p_now + interval '12 hours' OR (v_last_call AND so.accept_by <= v_night_end + interval '2 hours')) AND COALESCE(so.is_seed, false) = false");
     expect(b).toContain("PERFORM public.declutter_notify_strict(r.to_id, 'new_offers', v_title, v_body, '/shops/dashboard', r.other_id);");
     // Texted as needs-you (ahead of the job-offer row on the same type), and dropped at claim once answered.
     const kind = body("sms_kind_for");

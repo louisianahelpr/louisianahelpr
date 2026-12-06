@@ -4,7 +4,8 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { signOutWithPushCleanup } from "@/lib/authSignOut";
 import { clearPersistedAuthToken } from "@/lib/persistedAuthToken";
-import { functionErrorMessage } from "@/lib/supabaseResult";
+import { functionErrorBody, functionErrorMessage } from "@/lib/supabaseResult";
+import { readDeleteRefusal, type DeleteRefusal } from "@/lib/deleteRefusal";
 
 /**
  * Account deletion, as one flow, for every screen that offers it.
@@ -35,8 +36,10 @@ import { functionErrorMessage } from "@/lib/supabaseResult";
  *
  * ── There is deliberately no client-side pre-check ──────────────────────────
  * `delete-own-account` refuses (409) while the user is party to an in-flight
- * job or holds escrow, with a human message that `functionErrorMessage`
- * surfaces verbatim. One guard, server-side, where it has to live anyway.
+ * job or holds escrow, with a human message and (SHO-478) a `code`. The refusal
+ * stays inside step 2 (`refusal`), in the member's language by code, with a
+ * button to the screen that clears it. One guard, server-side, where it has to
+ * live anyway.
  */
 
 /** What the dialog asks the user to type. */
@@ -61,6 +64,8 @@ export interface UseDeleteAccount {
     onDelete: (confirmIdentity: () => Promise<boolean>) => void;
     accountDeleted: boolean;
     onAcknowledgeDeleted: () => void;
+    /** SHO-478: why the server refused (409), shown inside step 2; null when nothing was refused. */
+    refusal: DeleteRefusal | null;
   };
 }
 
@@ -73,6 +78,8 @@ export function useDeleteAccount(): UseDeleteAccount {
   // True once the server has confirmed the account is gone. Drives the
   // dialog's final panel — the confirmation the flow never had.
   const [deleted, setDeleted] = useState(false);
+  // SHO-478: a refusal stays on screen inside the dialog (it was a toast gone in about 4 seconds).
+  const [refusal, setRefusal] = useState<DeleteRefusal | null>(null);
 
   // `finish` can be reached twice from one tap. "Done" is a
   // `DialogSecondaryAction` inside a `role="alertdialog"`, so dialog.tsx wraps
@@ -110,6 +117,7 @@ export function useDeleteAccount(): UseDeleteAccount {
 
   const handleDelete = async (confirmIdentity: () => Promise<boolean>) => {
     if (confirmText !== UI_CONFIRM_PHRASE) return;
+    setRefusal(null);
     setDeleting(true);
     // Is it really you? (A3-I5, owner 2026-10-29.) Password, or the emailed
     // code; a success starts a fresh session, which delete-own-account
@@ -137,7 +145,12 @@ export function useDeleteAccount(): UseDeleteAccount {
       // matters most on the refusal paths, where the body carries the only
       // sentence telling the user what to do next (settle escrow, finish the
       // job, retry after a partial purge).
-      toast.error(await functionErrorMessage(err, "Couldn't delete your account — try again?"));
+      const message = await functionErrorMessage(err, "Couldn't delete your account — try again?");
+      // SHO-478: a 409 is a refusal (open work, money still moving): it stays in the dialog with a button to the
+      // screen that clears it. Anything else is a failure to retry, as before.
+      const refused = readDeleteRefusal(err, await functionErrorBody(err), message);
+      if (refused) setRefusal(refused);
+      else toast.error(message);
       setDeleting(false);
       return;
     }
@@ -184,6 +197,7 @@ export function useDeleteAccount(): UseDeleteAccount {
       setStep(1);
       setConfirmText("");
       setDeleted(false);
+      setRefusal(null);
       setOpen(true);
     },
     isOpen: shouldBeOpen,
@@ -199,13 +213,14 @@ export function useDeleteAccount(): UseDeleteAccount {
         setOpen(next);
       },
       deleteStep: step,
-      setDeleteStep: setStep,
+      setDeleteStep: (next: 1 | 2) => { setRefusal(null); setStep(next); },
       deleteConfirmText: confirmText,
       setDeleteConfirmText: setConfirmText,
       deletingAccount: deleting,
       onDelete: (confirmIdentity) => { void handleDelete(confirmIdentity); },
       accountDeleted: deleted,
       onAcknowledgeDeleted: () => { void finish(); },
+      refusal,
     },
   };
 }

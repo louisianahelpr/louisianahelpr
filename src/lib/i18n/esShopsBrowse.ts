@@ -321,4 +321,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.dash.pauseKeepOpen": "Dejarla abierta",
   "shb.dash.pausedRowBody": "Su tienda está en pausa. Los compradores no pueden pedir.",
   "shb.ord.leftPaymentUnsure": "Parece que no terminó de pagar, así que no se envió nada. Si sí pagó, su pedido aparece en Mis pedidos en un minuto.",
+  // Fix queue 12-03 Q2-04 (SHO-006).
+  "shb.gate.failedTitle": "No pudimos revisar Tiendas en este momento",
+  "shb.gate.failedBody": "Toque Intentar de nuevo. Si sigue pasando, vuelva en unos minutos.",
 };

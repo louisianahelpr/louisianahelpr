@@ -114,6 +114,9 @@ serve(async (req) => {
             : active.reason === "declutter_held"
             ? DECLUTTER_HELD_BLOCKS_DELETION_MESSAGE
             : "You have an active job or funds held in escrow. Finish or cancel your open jobs and let any payments settle before deleting your account.",
+          // SHO-478: what blocked it, so the dialog says it in the member's language with a button to the right screen.
+          code: active.reason ?? "job",
+          ...(active.shopSide ? { side: active.shopSide } : {}),
         }),
         { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
@@ -130,7 +133,7 @@ serve(async (req) => {
       );
     }
     if (debt.active) {
-      return new Response(JSON.stringify({ error: FEE_DEBT_BLOCKS_DELETION_MESSAGE }), {
+      return new Response(JSON.stringify({ error: FEE_DEBT_BLOCKS_DELETION_MESSAGE, code: "fee_owed" }), {
         status: 409,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });

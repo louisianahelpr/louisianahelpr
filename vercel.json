@@ -910,7 +910,7 @@
       ]
     },
     {
-      "source": "/shops/(.*)",
+      "source": "/shops/:path((?![0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$).*)",
       "headers": [
         {
           "key": "X-Robots-Tag",

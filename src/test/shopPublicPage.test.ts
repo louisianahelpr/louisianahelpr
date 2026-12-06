@@ -36,8 +36,8 @@
 // @mutate src/pages/shops/ShopPage.tsx |   if (lastAnswer === true) return <ShopView />; |   if (useFeatureStatus("shops").on) return <ShopView />;
 // @mutate supabase/migrations/20261105230819_shops_reviews_and_rating.sql | GRANT EXECUTE ON FUNCTION public.shops_public_shop(uuid) TO anon, authenticated, service_role; | GRANT EXECUTE ON FUNCTION public.shops_public_shop(uuid) TO authenticated, service_role;
 // @mutate supabase/migrations/20261203192627_shops_social_pages.sql |     'storefront', v_s.storefront,\n    'offers_selling', v_s.offers_selling, |     'storefront', v_s.storefront, 'owner_id', v_s.owner_id,\n    'offers_selling', v_s.offers_selling,
-// @mutate api/share.ts |     robots: SHOP_ROBOTS,\n    image: shopImage(shop), |     image: shopImage(shop),
-// @mutate vercel.json | "source": "/shops/(.*)",\n      "headers": [\n        {\n          "key": "X-Robots-Tag",\n          "value": "noindex" | "source": "/shops/(.*)",\n      "headers": [\n        {\n          "key": "X-Robots-Tag",\n          "value": "index"
+// @mutate api/share.ts |     robots: shopsOpen ? SHOP_ROBOTS_OPEN : SHOP_ROBOTS, |     robots: SHOP_ROBOTS_OPEN,
+// @mutate vercel.json | "source": "/shops/:path((?![0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$).*)",\n      "headers": [\n        {\n          "key": "X-Robots-Tag",\n          "value": "noindex" | "source": "/shops/:path((?![0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$).*)",\n      "headers": [\n        {\n          "key": "X-Robots-Tag",\n          "value": "index"
 // @mutate public/robots.txt | Allow: /shops/ | Allow: /shopz/
 // @mutate src/lib/shops/publicShop.ts |     url: shopLink(shop.id), |     url: SHOP_LINK_ORIGIN,
 // @mutate supabase/migrations/20261203192627_shops_social_pages.sql |                  'id', ph.id, 'kind', ph.photo_kind, 'position', ph.position) |                  'id', ph.id, 'kind', ph.photo_kind, 'storage_path', ph.storage_path, 'position', ph.position)
@@ -251,13 +251,16 @@ describe("SH2b: link preview + search engines", () => {
     expect(html).toContain("This shop isn&#39;t available");
   });
 
-  it("vercel.json rewrites shop ids to the card and sends X-Robots-Tag: noindex on /shops/*", () => {
+  // SHO-008 (fix queue 12-03 Q2-04): the header covers every /shops/* path but a shop id; a shop page's own response
+  // (api/share.ts) says noindex itself until Shops is open to everyone (src/test/fixQueue1203/q2-04.test.tsx).
+  it("vercel.json rewrites shop ids to the card and sends X-Robots-Tag: noindex on /shops/* but a shop id", () => {
     const v = JSON.parse(read("vercel.json")) as { rewrites: { source: string; destination: string }[]; headers: { source: string; headers: { key: string; value: string }[] }[] };
     const rw = v.rewrites.find((r) => r.destination === "/api/share?_og=shop&_id=:id");
     expect(rw?.source.startsWith("/shops/:id(")).toBe(true);
     const catchAll = v.rewrites.findIndex((r) => r.destination === "/index.html");
     expect(v.rewrites.indexOf(rw!)).toBeLessThan(catchAll);
-    const h = v.headers.find((x) => x.source === "/shops/(.*)");
+    const SHOPS_NOINDEX = "/shops/:path((?![0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$).*)";
+    const h = v.headers.find((x) => x.source === SHOPS_NOINDEX);
     expect(h?.headers).toContainEqual({ key: "X-Robots-Tag", value: "noindex" });
   });
 

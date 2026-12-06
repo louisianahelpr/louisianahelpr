@@ -2,6 +2,7 @@ import AppPage from "@/components/AppPage";
 import ShopView from "@/components/shops/ShopView";
 import PublicShopView from "@/components/shops/PublicShopView";
 import { useFeatureStatus } from "@/hooks/useFeature";
+import { ShopsCheckFailed } from "@/components/shops/shopsUi";
 
 /**
  * /shops/:id is open to anyone with the link (SH2b, owner 2026-10-19). A
@@ -17,7 +18,10 @@ import { useFeatureStatus } from "@/hooks/useFeature";
  */
 export default function ShopPage() {
   const { settled, lastAnswer } = useFeatureStatus("shops");
+  // SHO-006: a member whose switch read failed (no answer yet) gets Try again, not the public page's "opens soon".
+  const { failed, tryAgain } = useFeatureStatus("shops");
   if (lastAnswer === true) return <ShopView />;
+  if (failed && lastAnswer === null) return <ShopsCheckFailed title="Shop" backTo="/" sectionRoot={false} onRetry={tryAgain} />;
   if (settled) return <PublicShopView />;
   return (
     <AppPage title="Shop" backTo="/">

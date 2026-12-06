@@ -11,7 +11,7 @@
  *    setup fee is named on its own, charged once per account.
  */
 // @mutate supabase/migrations/20261204084657_shops_orders_tab_name_in_notices.sql | It is in Shops > Orders.'; | It is in Shops > My orders.';
-// @mutate supabase/migrations/20261204084657_shops_orders_tab_name_in_notices.sql | Open Shops > Orders and tap Download. | Open Shops > My orders and tap Download.
+// @mutate supabase/migrations/20261206193851_shops_capture_falls_back_to_pickup.sql | Open Shops > Orders and tap Download. | Open Shops > My orders and tap Download.
 // @mutate src/components/shops/ShopDigitalBuy.tsx | account setup fee, charged once per account) | account setup fee)
 // @mutate supabase/functions/_shared/digitalFileCheck.ts | const leaf = (entryName.split(/[/\\]/).pop() ?? "") | const leaf = (entryName)
 // @mutate supabase/functions/_shared/digitalFileCheck.ts | \u202a-\u202e |

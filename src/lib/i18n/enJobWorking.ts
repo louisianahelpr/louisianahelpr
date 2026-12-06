@@ -113,6 +113,11 @@ export const enJobWorking = {
   "jw.confirmByLeft": "Confirm by {when} ({left} left), or it's reposted to other Helprs.",
   "jw.confirmByNight": "Confirm by {when}, the night before, or it's reposted to other Helprs.",
   "jw.confirmByNightLeft": "Confirm by {when}, the night before ({left} left), or it's reposted to other Helprs.",
+  // JOB-238 review: the day-before confirm's error toasts (JobConfirmation handleConfirm).
+  "jw.confirmGone": "We couldn't save that. This job may have been cancelled. Refresh the page.",
+  "jw.confirmTryAgain": "We couldn't confirm just now. Try again.",
+  "jw.confirmNotOpen": "You can confirm starting at midnight the day before.",
+  "jw.confirmSignedOut": "You're signed out. Sign in and try again.",
 } as const;
 
 addEnglish(enJobWorking);

@@ -105,4 +105,9 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.confirmByLeft": "Confirme antes del {when} (le quedan {left}), o el trabajo se vuelve a ofrecer a otros Helprs.",
   "jw.confirmByNight": "Confirme antes del {when}, la noche anterior, o el trabajo se vuelve a ofrecer a otros Helprs.",
   "jw.confirmByNightLeft": "Confirme antes del {when}, la noche anterior (le quedan {left}), o el trabajo se vuelve a ofrecer a otros Helprs.",
+  // JOB-238 review: the day-before confirm's error toasts (JobConfirmation handleConfirm).
+  "jw.confirmGone": "No pudimos guardarlo. Puede que este trabajo se haya cancelado. Actualice la página.",
+  "jw.confirmTryAgain": "No pudimos confirmar ahora. Intente de nuevo.",
+  "jw.confirmNotOpen": "Puede confirmar a partir de la medianoche del día anterior.",
+  "jw.confirmSignedOut": "Se cerró su sesión. Inicie sesión e intente de nuevo.",
 };

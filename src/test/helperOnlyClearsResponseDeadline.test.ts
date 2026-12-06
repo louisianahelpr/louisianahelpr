@@ -69,4 +69,4 @@ describe("Q1202: the Helpr only clears jobs.response_deadline", () => {
   });
 });
 
-// @mutate supabase/migrations/20261007113957_booked_job_detail_change_request.sql |   IF NEW.response_deadline IS DISTINCT FROM OLD.response_deadline AND NEW.response_deadline IS NOT NULL THEN |   IF false THEN
+// @mutate supabase/migrations/20261206043000_dayof_confirm_through_rpc.sql |   IF NEW.response_deadline IS DISTINCT FROM OLD.response_deadline AND NEW.response_deadline IS NOT NULL THEN |   IF false THEN

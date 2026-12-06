@@ -70,6 +70,8 @@ vi.mock("@/lib/shops/talk", () => ({
 import { ShopHandoverActions } from "@/components/shops/ShopHandoverActions";
 import { orderStatusLabel } from "@/lib/shops/orders";
 import { ShopTalkFromLink } from "@/components/shops/ShopTalk";
+import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
+import { esMessages } from "@/lib/i18n/esMessages";
 
 const ROOT = resolve(__dirname, "../../..");
 const DEFS = effectiveDefs(resolve(ROOT, "supabase/migrations"));
@@ -213,6 +215,24 @@ describe("SHO-386: block from a shop chat", () => {
     openChat(SHOP_VIEW);
     fireEvent.keyDown(await screen.findByRole("button", { name: "Chat options" }), { key: "Enter" });
     expect(await screen.findByText("Block this shopper")).toBeTruthy();
+  });
+
+  it("SHO-386 a shared job refuses the block, and a Spanish member reads the refusal in Spanish", async () => {
+    const es = "Tiene un trabajo con esta persona, así que nada cambió. Para bloquearla, abra ese trabajo. Verá cualquier cargo primero.";
+    expect(esMessages["msg.shop.blockSharedJob"]).toBe(es);
+    talk.block.mockImplementationOnce(async () => { throw new Error("talk_block_shared_job"); });
+    try {
+      setLang("es");
+      await ensureLangLoaded();
+      openChat(BUYER_VIEW);
+      fireEvent.keyDown(await screen.findByRole("button", { name: "Opciones del chat" }), { key: "Enter" });
+      fireEvent.click(await screen.findByText("Bloquear a Mae's Bakery"));
+      fireEvent.click(await screen.findByRole("button", { name: "confirm Bloquear" }));
+      await vi.waitFor(() => expect(toast.error).toHaveBeenCalledWith(es));
+      expect(toast.success).not.toHaveBeenCalled();
+    } finally {
+      __resetLangForTests();
+    }
   });
 
   it("SHO-386 a closed chat has no Block menu (already blocked or the shop is off)", async () => {

@@ -281,4 +281,5 @@ export const esMessages: Record<keyof typeof enMessages, string> = {
   "msg.shop.blocking": "Bloqueando…",
   "msg.shop.blockCancel": "Cancelar",
   "msg.shop.blocked": "Bloqueado. Este chat ya está cerrado.",
+  "msg.shop.blockSharedJob": "Tiene un trabajo con esta persona, así que nada cambió. Para bloquearla, abra ese trabajo. Verá cualquier cargo primero.",
 };

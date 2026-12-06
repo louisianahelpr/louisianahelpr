@@ -360,6 +360,8 @@ export const SHOPS_ERROR_KEYS = {
   service_no_delivery: "shb.err.serviceNoDelivery",
   already_reported: "shb.err.alreadyReported",
   review_blocked: "shb.err.reviewBlocked",
+  // SHO-386 (12-06): the shop chat's block refusal lives with the chat's words (enMessages / esMessages, msg.shop.*).
+  talk_block_shared_job: "msg.shop.blockSharedJob",
 } as const satisfies Record<string, MsgKey>;
 
 /**

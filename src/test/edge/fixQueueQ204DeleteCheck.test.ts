@@ -19,6 +19,15 @@
  * @mutate supabase/functions/delete-own-account/index.ts | { countUnpaidShopPages: !checkOnly } | { countUnpaidShopPages: true }
  * @mutate supabase/functions/delete-own-account/index.ts |     ? { windowMs: 300_000, maxRequests: 20, keyPrefix: "delete-own-account-check" } |     ? { windowMs: 300_000, maxRequests: 3, keyPrefix: "delete-own-account" }
  * @mutate supabase/functions/_shared/accountPurge.ts | detail: `shop payout ${owed.data[0].id}`, reason: "shop_payout" }; | detail: `shop payout ${owed.data[0].id}`, reason: "shops" };
+ *
+ * Q2-04 review round 2 (FTU-0609): every job, series and held Declutter refusal says the member's side, so the dialog
+ * opens Posted or Working, Buying or Selling. Red on 092373d645 (body.side was undefined for each), measured by
+ * running this file there.
+ * @mutate supabase/functions/_shared/accountPurge.ts | reason: "job", side: direct.data[0].customer_id === userId ? "poster" : "worker" }; | reason: "job" };
+ * @mutate supabase/functions/_shared/accountPurge.ts | reason: "job", side: "worker" }; | reason: "job" };
+ * @mutate supabase/functions/_shared/accountPurge.ts | reason: "series", side: "worker" }; | reason: "series" };
+ * @mutate supabase/functions/_shared/accountPurge.ts | side: lines.data[0].buyer_id === userId ? "buyer" : "seller" }; | side: "buyer" };
+ * @mutate supabase/functions/delete-own-account/index.ts |           ...(active.side ? { side: active.side } : {}), |           ...{},
  */
 import { describe, it, expect, beforeEach } from "vitest";
 import { loadEdgeFunction } from "./harness";
@@ -74,6 +83,42 @@ describe("FTU-0609: delete-own-account { check: true } is a read-only refusal ch
     expect(res.status).toBe(409);
     expect(body.code).toBe("shop_payout");
     expect(body.error).toBe("Your shop is still owed a payout for an order. You can delete your account once it's paid.");
+  });
+
+  it("FTU-0609 (review 2): an open job says the member's side: poster when they posted it, worker when they are its Helpr", async () => {
+    scenario.reads.jobs = { rows: [{ id: "j1", customer_id: ME }] };
+    expect((await call({ check: true })).body).toMatchObject({ code: "job", side: "poster" });
+    resetSupabaseMock();
+    scenario.authUser = { id: ME, email: "member@example.com" };
+    scenario.reads.jobs = { rows: [{ id: "j1", customer_id: "22222222-2222-4222-8222-222222222222" }] };
+    expect((await call({ check: true })).body).toMatchObject({ code: "job", side: "worker" });
+  });
+
+  it("FTU-0609 (review 2): a Helpr on a group job's roster, and a Helpr holding dates on a series, are workers", async () => {
+    // The direct read (id, customer_id), the posted-series read and the chargeback reads find nothing.
+    const onlyLive = (id: string) => ({
+      rows: [{ id }],
+      selectOverrides: [{ includes: "customer_id", result: { rows: [] } }, { includes: "recurrence_days", result: { rows: [] } }],
+      eqOverrides: [{ column: "payment_status", value: "chargeback", result: { rows: [] } }],
+    });
+    scenario.reads.jobs = onlyLive("g1");
+    scenario.reads.group_job_helpers = { rows: [{ job_id: "g1" }], selectOverrides: [{ includes: "jobs!inner", result: { rows: [] } }] };
+    expect((await call({ check: true })).body).toMatchObject({ code: "job", side: "worker" });
+    resetSupabaseMock();
+    scenario.authUser = { id: ME, email: "member@example.com" };
+    scenario.reads.jobs = onlyLive("s1");
+    scenario.reads.series_visit_holds = { rows: [{ parent_job_id: "s1" }] };
+    expect((await call({ check: true })).body).toMatchObject({ code: "series", side: "worker" });
+  });
+
+  it("FTU-0609 (review 2): Declutter money held says buyer or seller", async () => {
+    const held = (buyer: string) => ({ rows: [], selectOverrides: [{ includes: "declutter_orders!inner(status)", result: { rows: [{ id: "c1", buyer_id: buyer }] } }] });
+    scenario.reads.declutter_cart_items = held(ME);
+    expect((await call({ check: true })).body).toMatchObject({ code: "declutter_held", side: "buyer" });
+    resetSupabaseMock();
+    scenario.authUser = { id: ME, email: "member@example.com" };
+    scenario.reads.declutter_cart_items = held("22222222-2222-4222-8222-222222222222");
+    expect((await call({ check: true })).body).toMatchObject({ code: "declutter_held", side: "seller" });
   });
 
   it("FTU-0609: nothing blocks: 200 { ok: true }, and nothing is written, closed, purged or deleted", async () => {

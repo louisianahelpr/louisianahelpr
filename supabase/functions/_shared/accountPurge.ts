@@ -170,8 +170,12 @@ export interface ActiveWorkResult {
    * (or leaving it), not finishing a job (owner decision Q407 (7)).
    */
   reason?: "job" | "series" | "declutter" | "declutter_held" | "shops" | "shop_payout" | "money_owed" | "fee_owed";
-  /** SHO-478: for reason "shops", whether the member is the order's buyer or its shop (picks the screen to open). */
-  shopSide?: "buyer" | "seller";
+  /**
+   * SHO-478 / FTU-0609: the member's side of what blocks it, so the dialog opens the right screen. "shops" and
+   * "declutter_held": buyer or seller. "job" and "series": poster (they posted it) or worker (the Helpr, a group
+   * job's Helpr, or dates held on a series).
+   */
+  side?: "buyer" | "seller" | "poster" | "worker";
 }
 
 /** What the person is told when a running series blocks deleting their account. */
@@ -238,7 +242,7 @@ async function findRunningSeries(admin: PurgeCapableClient, userId: string): Pro
   for (const s of rows) {
     const dates = recurringVisitDates(s.date_needed ?? "", s.recurrence_days ?? [], Number(s.recurrence_weeks ?? 0));
     if (dates.some((d) => d >= today)) {
-      return { ok: true, active: true, detail: `series ${s.id}`, reason: "series" };
+      return { ok: true, active: true, detail: `series ${s.id}`, reason: "series", side: "poster" };
     }
   }
 
@@ -274,7 +278,7 @@ async function findRunningSeries(admin: PurgeCapableClient, userId: string): Pro
     return { ok: false, active: false, detail: live.error.message };
   }
   if (live.data && live.data.length > 0) {
-    return { ok: true, active: true, detail: `holds dates on series ${live.data[0].id}`, reason: "series" };
+    return { ok: true, active: true, detail: `holds dates on series ${live.data[0].id}`, reason: "series", side: "worker" };
   }
   return { ok: true, active: false };
 }
@@ -320,9 +324,9 @@ export async function findActiveWork(
   }
   // 1. Jobs where this user is the poster or the (lead) helper.
   //    `.or(...).or(...)` ANDs the two clauses: (I'm a party) AND (it's live).
-  const direct: PostgrestLike<{ id: string }[]> = await admin
+  const direct: PostgrestLike<{ id: string; customer_id?: string | null }[]> = await admin
     .from("jobs")
-    .select("id")
+    .select("id, customer_id")
     .or(`customer_id.eq.${userId},helper_id.eq.${userId}`)
     .or(LIVE_STATUS_FILTER)
     .limit(1);
@@ -332,7 +336,7 @@ export async function findActiveWork(
     return { ok: false, active: false, detail: direct.error.message };
   }
   if (direct.data && direct.data.length > 0) {
-    return { ok: true, active: true, detail: `job ${direct.data[0].id}`, reason: "job" };
+    return { ok: true, active: true, detail: `job ${direct.data[0].id}`, reason: "job", side: direct.data[0].customer_id === userId ? "poster" : "worker" };
   }
 
   // 1b. A running recurring series, posted or worked (Q407 (7)).
@@ -417,7 +421,7 @@ export async function findActiveWork(
     return { ok: false, active: false, detail: grouped.error.message };
   }
   if (grouped.data && grouped.data.length > 0) {
-    return { ok: true, active: true, detail: `group job ${grouped.data[0].id}`, reason: "job" };
+    return { ok: true, active: true, detail: `group job ${grouped.data[0].id}`, reason: "job", side: "worker" };
   }
 
   return { ok: true, active: false };
@@ -482,7 +486,7 @@ async function findShopOrderInFlight(admin: PurgeCapableClient, userId: string, 
     return { ok: false, active: false, detail: rows.error.message };
   }
   if (rows.data && rows.data.length > 0) {
-    return { ok: true, active: true, detail: `shop order ${rows.data[0].id}`, reason: "shops", shopSide: rows.data[0].seller_id === userId ? "seller" : "buyer" };
+    return { ok: true, active: true, detail: `shop order ${rows.data[0].id}`, reason: "shops", side: rows.data[0].seller_id === userId ? "seller" : "buyer" };
   }
   // Shops M2 (20261018211820; lh-money-escrow review of 819e55ce3 #3): a shop still
   // owed a payout ('pending', or 'failed' and retried) can only be paid to its own
@@ -792,13 +796,13 @@ async function findDeclutterInFlight(admin: PurgeCapableClient, userId: string):
   // only while its ORDER still holds the money (order status 'paid', before handover or refund). Counting every paid
   // line blocked a buyer or seller from ever deleting their account after their first sale (Q2307, 2026-10-21).
   // Once settled, the order and its lines outlive the account with the party SET NULL (20261021204947).
-  const checks: Array<{ label: string; build: () => PromiseLike<PostgrestLike<{ id: string }[]>> }> = [
+  const checks: Array<{ label: string; build: () => PromiseLike<PostgrestLike<{ id: string; buyer_id?: string | null }[]>> }> = [
     { label: "waiting for checkout", build: () => admin
       .from("declutter_cart_items").select("id")
       .or(`buyer_id.eq.${userId},seller_id.eq.${userId}`)
       .eq("status", "in_cart").limit(1) },
     { label: HELD_LABEL, build: () => admin
-      .from("declutter_cart_items").select("id, declutter_orders!inner(status)")
+      .from("declutter_cart_items").select("id, buyer_id, declutter_orders!inner(status)")
       .or(`buyer_id.eq.${userId},seller_id.eq.${userId}`)
       .eq("status", "paid").eq("declutter_orders.status", "paid").limit(1) },
     // The seller's own payout still to go: it can only be sent to their account (seller_id is SET NULL with it).
@@ -835,7 +839,11 @@ async function findDeclutterInFlight(admin: PurgeCapableClient, userId: string):
       return { ok: false, active: false, detail: lines.error.message };
     }
     if (lines.data && lines.data.length > 0) {
-      return { ok: true, active: true, detail: `declutter sale ${lines.data[0].id} (${c.label})`, reason: c.label === HELD_LABEL ? "declutter_held" : "declutter" };
+      if (c.label === HELD_LABEL) {
+        // FTU-0609: the buyer waits on Buying, the seller on Selling.
+        return { ok: true, active: true, detail: `declutter sale ${lines.data[0].id} (${c.label})`, reason: "declutter_held", side: lines.data[0].buyer_id === userId ? "buyer" : "seller" };
+      }
+      return { ok: true, active: true, detail: `declutter sale ${lines.data[0].id} (${c.label})`, reason: "declutter" };
     }
   }
   // Slice 5, Helpr delivery (20261017055505): a Helpr who has taken a delivery

@@ -31,6 +31,12 @@
  * link, the step-1 check (FTU-0609), the paused shop's robots, and an open order on a failed switch read. The check's
  * server half: src/test/edge/fixQueueQ204DeleteCheck.test.ts.
  * @mutate src/components/shops/PublicShopView.tsx |     robots: indexable ? SHOP_PAGE_ROBOTS_OPEN : SHOP_PAGE_ROBOTS, |     robots: SHOP_PAGE_ROBOTS,
+ *
+ * Review round 2: red on 092373d645, measured by running this file there: a Helpr's job or series opened Posted, a
+ * Declutter seller with money held opened Buying, and readDeleteRefusal dropped "poster" / "worker".
+ * @mutate src/lib/deleteRefusal.ts |   return side === "worker" ? "/jobs?tab=working" : "/jobs?tab=posted"; |   return "/jobs?tab=posted";
+ * @mutate src/lib/deleteRefusal.ts | to: r.side === "seller" ? "/declutter?tab=selling" : "/declutter?tab=buying" | to: "/declutter?tab=buying"
+ * @mutate src/lib/deleteRefusal.ts | const SIDES: readonly DeleteRefusalSide[] = ["buyer", "seller", "poster", "worker"]; | const SIDES: readonly DeleteRefusalSide[] = ["buyer", "seller"];
  */
 import { describe, it, expect, vi, beforeEach, afterAll, beforeAll } from "vitest";
 import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
@@ -188,10 +194,10 @@ describe("SHO-478: a refused deletion stays on screen, says what to do, and link
   it("SHO-478: delete-own-account names what blocked it (code, and the shop side) beside its sentence", () => {
     const fn = code("supabase/functions/delete-own-account/index.ts");
     expect(fn).toContain('code: active.reason ?? "job",');
-    expect(fn).toContain("...(active.shopSide ? { side: active.shopSide } : {}),");
+    expect(fn).toContain("...(active.side ? { side: active.side } : {}),");
     expect(fn).toContain('JSON.stringify({ error: FEE_DEBT_BLOCKS_DELETION_MESSAGE, code: "fee_owed" })');
     const purge = code("supabase/functions/_shared/accountPurge.ts");
-    expect(purge).toContain('shopSide: rows.data[0].seller_id === userId ? "seller" : "buyer"');
+    expect(purge).toContain('side: rows.data[0].seller_id === userId ? "seller" : "buyer"');
   });
 
   it("SHO-478: a 409 sets the refusal for the dialog and fires no toast; a 500 stays a toast", async () => {
@@ -262,6 +268,25 @@ describe("SHO-478: a refused deletion stays on screen, says what to do, and link
     expect(document.querySelector('[data-delete-refusal="declutter"]')?.textContent).toContain("You have a Declutter sale or delivery still in progress.");
     expect(screen.getByRole("link", { name: "Open Declutter" }).getAttribute("href")).toBe("/declutter");
     expect(screen.queryByRole("link", { name: "Open my jobs" })).toBeNull();
+  });
+
+  it("FTU-0609 (review 2): the button opens the member's own list: Posted or Working, Buying or Selling", async () => {
+    const { deleteRefusalView, readDeleteRefusal } = await import("@/lib/deleteRefusal");
+    const read = (body: Record<string, unknown>) => readDeleteRefusal(refused(body).error, body, "x");
+    const to = (body: Record<string, unknown>) => deleteRefusalView(read(body)!).action?.to;
+    expect(read({ code: "job", side: "worker" })).toMatchObject({ code: "job", side: "worker" });
+    expect(read({ code: "job", side: "poster" })).toMatchObject({ code: "job", side: "poster" });
+    expect(read({ code: "job", side: "nonsense" })).toMatchObject({ code: "job", side: null });
+    expect(to({ code: "job", side: "worker" })).toBe("/jobs?tab=working");
+    expect(to({ code: "job", side: "poster" })).toBe("/jobs?tab=posted");
+    expect(to({ code: "job" })).toBe("/jobs?tab=posted");
+    expect(to({ code: "series", side: "worker" })).toBe("/jobs?tab=working");
+    expect(to({ code: "series", side: "poster" })).toBe("/jobs?tab=posted");
+    expect(to({ code: "declutter_held", side: "seller" })).toBe("/declutter?tab=selling");
+    expect(to({ code: "declutter_held", side: "buyer" })).toBe("/declutter?tab=buying");
+    expect(to({ code: "declutter_held" })).toBe("/declutter?tab=buying");
+    expect(to({ code: "shops", side: "seller" })).toBe("/shops/dashboard");
+    expect(to({ code: "shops", side: "buyer" })).toBe("/shops/orders");
   });
 
   it("FTU-0609: opening the dialog asks the server read-only; a refusal comes back before DELETE and the password", async () => {

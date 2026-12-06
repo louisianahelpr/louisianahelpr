@@ -125,7 +125,7 @@ serve(async (req) => {
             : "You have an active job or funds held in escrow. Finish or cancel your open jobs and let any payments settle before deleting your account.",
           // SHO-478: what blocked it, so the dialog says it in the member's language with a button to the right screen.
           code: active.reason ?? "job",
-          ...(active.shopSide ? { side: active.shopSide } : {}),
+          ...(active.side ? { side: active.side } : {}),
         }),
         { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );

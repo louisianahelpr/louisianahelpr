@@ -801,7 +801,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // refund row, amount or fee is read or written.
       // Part 3 F197/F198/F193 (20261109224952, Builder 6, 11-09): notice wording only, md5 == LIVE before; no amount (PGlite S1).
       // S016 (20261112075428): one more reminder branch (the shop's answer to a waiting Shops order); no refund, amount or fee.
-      sweep_needs_you_reminders: "20261206193852_shops_order_reminders_before_quiet_hours.sql fcdcea8532aab7ee", // SHO-226 (fix queue 12-03 Q2-04): only when a shop order reminder goes (a last call before quiet hours); still no refund
+      sweep_needs_you_reminders: "20261206193852_shops_order_reminders_before_quiet_hours.sql 59037e7177078bf4", // SHO-226 (fix queue 12-03 Q2-04): only when a shop order reminder goes (a last call before quiet hours); still no refund
       // Not a refund path: it only NAMES the notice kind 'declutter_refunds' (20261028162048 / 20261028171944), so
       // the touches() test matches it. It maps a notice title to a push switch and records nothing.
       // 20261029194046 restates it verbatim plus two smart-offer titles under declutter_offers; still records nothing.

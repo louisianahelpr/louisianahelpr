@@ -10,11 +10,18 @@ export type DeleteRefusalCode = "job" | "series" | "declutter" | "declutter_held
 
 export interface DeleteRefusal {
   code: DeleteRefusalCode | null;
-  /** For "shops": the member's side of the order (buyer, or the shop). */
-  side: "buyer" | "seller" | null;
+  /**
+   * The member's side, so the button opens the right list (FTU-0609). "shops" and "declutter_held": buyer or seller.
+   * "job" and "series": poster (they posted it) or worker (they are the Helpr).
+   */
+  side: DeleteRefusalSide | null;
   /** The server's own sentence, shown only when the code is unknown. */
   message: string;
 }
+
+export type DeleteRefusalSide = "buyer" | "seller" | "poster" | "worker";
+
+const SIDES: readonly DeleteRefusalSide[] = ["buyer", "seller", "poster", "worker"];
 
 const CODES: readonly DeleteRefusalCode[] = ["job", "series", "declutter", "declutter_held", "shops", "shop_payout", "money_owed", "fee_owed"];
 
@@ -24,8 +31,13 @@ export function readDeleteRefusal(err: unknown, body: Record<string, unknown> | 
   const status = ctx instanceof Response ? ctx.status : (err as { status?: unknown } | null)?.status;
   if (status !== 409) return null;
   const code = typeof body?.code === "string" && (CODES as readonly string[]).includes(body.code) ? (body.code as DeleteRefusalCode) : null;
-  const side = body?.side === "seller" ? "seller" : body?.side === "buyer" ? "buyer" : null;
+  const side = typeof body?.side === "string" && (SIDES as readonly string[]).includes(body.side) ? (body.side as DeleteRefusalSide) : null;
   return { code, side, message };
+}
+
+/** A Helpr's job (or held series dates) is on Working; the poster's, or an older deploy with no side, on Posted. */
+function jobsTab(side: DeleteRefusalSide | null): string {
+  return side === "worker" ? "/jobs?tab=working" : "/jobs?tab=posted";
 }
 
 /** The words and the one button for a refusal. */
@@ -38,14 +50,14 @@ export function deleteRefusalView(r: DeleteRefusal): { body: MsgKey | null; acti
     case "shop_payout":
       return { body: "deleteRefusal.shopPayout", action: { label: "deleteRefusal.openShopDashboard", to: "/shops/dashboard" } };
     case "series":
-      return { body: "deleteRefusal.series", action: { label: "deleteRefusal.openMyJobs", to: "/jobs?tab=posted" } };
+      return { body: "deleteRefusal.series", action: { label: "deleteRefusal.openMyJobs", to: jobsTab(r.side) } };
     case "job":
-      return { body: "deleteRefusal.job", action: { label: "deleteRefusal.openMyJobs", to: "/jobs?tab=posted" } };
+      return { body: "deleteRefusal.job", action: { label: "deleteRefusal.openMyJobs", to: jobsTab(r.side) } };
     case "declutter":
       // A Declutter sale not held yet, or a Helpr delivery (task, pay, a pay raise) still running: not a job.
       return { body: "deleteRefusal.declutter", action: { label: "deleteRefusal.openDeclutter", to: "/declutter" } };
     case "declutter_held":
-      return { body: "deleteRefusal.declutterHeld", action: { label: "deleteRefusal.openDeclutter", to: "/declutter?tab=buying" } };
+      return { body: "deleteRefusal.declutterHeld", action: { label: "deleteRefusal.openDeclutter", to: r.side === "seller" ? "/declutter?tab=selling" : "/declutter?tab=buying" } };
     case "money_owed":
       return { body: "deleteRefusal.moneyOwed", action: { label: "deleteRefusal.openEarnings", to: "/profile?tab=earnings" } };
     case "fee_owed":

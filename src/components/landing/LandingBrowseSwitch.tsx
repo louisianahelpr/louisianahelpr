@@ -1,7 +1,8 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { LiveJobsSection } from "./LiveJobsSection";
 import { FreshDeclutterSection } from "./FreshDeclutterSection";
+import { NO_JOBS_DECLUTTER_SHELL } from "./LandingBrowseShell";
 import { LANDING_DECLUTTER_HASH, setLandingMode } from "./landingMode";
 
 /**
@@ -18,6 +19,10 @@ import { LANDING_DECLUTTER_HASH, setLandingMode } from "./landingMode";
  */
 export function LandingBrowseSwitch() {
   const { hash } = useLocation();
+  // FTU-0031: with no open job, LiveJobsSection draws nothing and this one Declutter grid takes its no-jobs words. It
+  // used to draw its own grid too, so the same six items showed twice in a row.
+  const [noJobs, setNoJobs] = useState(false);
+  const onNoJobs = useCallback(() => setNoJobs(true), []);
 
   // A /#declutter link followed while the landing is already open (the footer, a pasted link) turns How it works too.
   useEffect(() => {
@@ -26,10 +31,10 @@ export function LandingBrowseSwitch() {
 
   return (
     <div data-testid="landing-browse-switch" style={{ background: "var(--lp-surface)" }}>
-      <LiveJobsSection />
+      <LiveJobsSection onNoJobs={onNoJobs} />
       {/* id="declutter": Index scrolls a /#declutter visit here. */}
       <div id="declutter" data-testid="landing-declutter" className="scroll-mt-20">
-        <FreshDeclutterSection />
+        <FreshDeclutterSection shell={noJobs ? NO_JOBS_DECLUTTER_SHELL : undefined} />
       </div>
     </div>
   );

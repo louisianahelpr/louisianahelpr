@@ -11,8 +11,8 @@
  *
  * @mutate src/components/landing/heroSearch.ts |   return { signedIn: q ? `/search${qs}` : "/jobs", signedOut: q ? `/search${qs}` : "/browse" }; |   return { signedIn: q ? `/search${qs}` : "/jobs", signedOut: `/browse${qs}` };
  * @mutate src/components/landing/HeroSection.tsx |   const searchLabel = es ? es.searchLabel : "Search jobs and Declutter"; |   const searchLabel = es ? es.searchLabel : "Search local jobs";
- * @mutate src/components/landing/LandingBrowseSwitch.tsx |       <LiveJobsSection />\n |
- * @mutate src/components/landing/LandingBrowseSwitch.tsx |         <FreshDeclutterSection />\n |
+ * @mutate src/components/landing/LandingBrowseSwitch.tsx |       <LiveJobsSection onNoJobs={onNoJobs} />\n |
+ * @mutate src/components/landing/LandingBrowseSwitch.tsx |         <FreshDeclutterSection shell={noJobs ? NO_JOBS_DECLUTTER_SHELL : undefined} />\n |
  * @mutate src/components/landing/LandingBrowseSwitch.tsx |       <div id="declutter" data-testid="landing-declutter" className="scroll-mt-20"> |       <div data-testid="landing-declutter" className="scroll-mt-20">
  * @mutate src/components/landing/landingMode.ts |   if (current === null) current = window.location.hash === LANDING_DECLUTTER_HASH ? "declutter" : "jobs"; |   if (current === null) current = "jobs";
  * @mutate src/components/landing/LandingBrowseSwitch.tsx |     if (hash === LANDING_DECLUTTER_HASH) setLandingMode("declutter"); |     void setLandingMode;

@@ -139,6 +139,14 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   declutter_free_requests_for_item: "hides", // F359d asker half (20261112053500): test orders, test sellers and test askers never count toward pickup_count; display only
   declutter_seller_pickup_count: "hides", // F359d (20261112002528): test orders, test buyers and test sellers never count (is_seed / is_test_member); display only
   declutter_guest_seller_first_name: "hides", // BUY-16 (20261031062900): a seed listing or seed seller gives a guest no name
+  // V-213 Q4-17 (20261204054627): a guest's item-page reads answer zero rows for a test listing (NOT i.is_seed, the
+  // anon row policy restated); display only.
+  declutter_guest_item_pickup_places: "hides",
+  declutter_guest_item_pickup_windows: "hides",
+  declutter_guest_item_questions: "hides",
+  // Q4-64 FTU-0714 (20261204073355): a test listing never sends its giver the no-pickup-times notice
+  // (i.is_seed IS NOT TRUE); it only ever leaves a notice out, never lets money move.
+  declutter_free_no_times_seen: "hides",
   declutter_guest_seller_card: "hides", // F227/F319 (20261111205821): a seed listing or seed seller gives a guest no seller card; display only
   declutter_apply_seller_fault: "alerts",
   declutter_ask_question: "hides",

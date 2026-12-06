@@ -44,8 +44,10 @@ const SQL_SOMEONE_OK: Record<string, string> = {
     "HINT 'Someone else got this item first.': an error to the member trying to take an item, not a notice; the member who got it first is a stranger the app never names to them",
   rentals_send_talk_message:
     "'Someone sent a message about <home>': the owner's notice never names the member who wrote in (fair housing, 42 U.S.C. 3604(c); La. R.S. 51:2606: a first name can hint at a protected trait before the owner answers); the thread shows only a first name (src/test/pglite/homesTalk.pglite.mjs 'no notice names the member', 20261106182837)",
+  declutter_free_no_times_seen:
+    "'Someone wants your free item': the asker only opened Ask for it and asked nothing yet; like a question's asker (Q2278) they are never named to the giver (Q4-64 FTU-0714, 20261204073355 'The asker is never named')",
   declutter_wanted_record_match:
-    "'Someone near you wants one': a wanted post is private to its poster (RLS 'poster reads own'); a seller never learns who wants an item",
+    "'Someone near you wants one':a wanted post is private to its poster (RLS 'poster reads own'); a seller never learns who wants an item",
 };
 
 /** Edge/client files that may write "Someone" for a person. path -> why. Exact and two-way. */

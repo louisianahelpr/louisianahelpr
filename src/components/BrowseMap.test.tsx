@@ -445,9 +445,12 @@ describe("BrowseMap busy-area key (NIGHT-JOBSMA5-4)", () => {
     const bubble = cluster.factory();
     act(() => { map.element.appendChild(bubble); });
     expect(await screen.findByTestId("browse-map-busy-key")).toHaveTextContent("A number means a few jobs close together.");
-    expect(screen.getByTestId("browse-map-busy-key")).not.toHaveTextContent("Shaded");
+    const key = screen.getByTestId("browse-map-busy-key");
+    expect(key).not.toHaveTextContent("Shaded");
     act(() => { bubble.remove(); });
-    await waitFor(() => expect(screen.queryByTestId("browse-map-busy-key")).toBeNull());
+    // The key that was drawn leaves (waiting on THAT node, so the wait cannot pass on a first paint).
+    await waitFor(() => expect(key.isConnected).toBe(false));
+    expect(screen.queryByTestId("browse-map-busy-key")).toBeNull();
     } finally {
       g.DOMPoint = hadDOMPoint;
     }

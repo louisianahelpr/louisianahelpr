@@ -203,7 +203,9 @@ describe("Q4-33: listing an item", () => {
     // Nothing is gone yet.
     expect(kept()?.photos.length).toBe(1);
     fireEvent.click(screen.getByRole("button", { name: "Keep my listing" }));
-    await waitFor(() => expect(document.querySelector('[data-confirm-sheet="sell-start-over"]')).toBeNull());
+    // The sheet that was shown leaves (waiting on THAT node, so the wait cannot pass on a first paint).
+    await waitFor(() => expect(sheet.isConnected).toBe(false));
+    expect(document.querySelector('[data-confirm-sheet="sell-start-over"]')).toBeNull();
     expect(screen.getByText("Your listing is here, ready to post.")).toBeInTheDocument();
     expect(document.querySelector("[data-photo-count]")?.textContent).toContain("1 of 12");
     expect(kept()?.photos.length).toBe(1);

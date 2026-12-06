@@ -85,7 +85,7 @@ function renderHeader(statusFilter = "all", search = "") {
 const chips = () => within(screen.getByRole("group", { name: "Filter by status" })).getAllByRole("button").map((b) => (b.textContent ?? "").replace(/\s+/g, " ").trim());
 const tabs = () => screen.getAllByRole("tab").map((t) => (t.textContent ?? "").trim());
 const classes = (el: Element) => (el.getAttribute("class") ?? "").split(/\s+/);
-const open = () => fireEvent.click(screen.getByRole("button", { name: "Search jobs you're working" }));
+const open = () => fireEvent.click(screen.getByRole("button", { name: "Search jobs you're working on" }));
 
 describe("Posted / Working: the open search never cuts a tab or a chip", () => {
   it("closed: every tab, every chip with its count, in a scroller whose right edge fades (HELP-WORKIN, Declutter's AUD31-4)", () => {
@@ -109,11 +109,11 @@ describe("Posted / Working: the open search never cuts a tab or a chip", () => {
   it("phone: the bar's icon opens its field; typing keeps every chip and count, the lit one lit; the field is the bar's, never in the tabs or chip row", () => {
     renderHeader("active");
     // Owner 11-21: just the icon until tapped; the icon is the bar's, never in the tabs or chip row.
-    const icon = screen.getByRole("button", { name: "Search jobs you're working" });
+    const icon = screen.getByRole("button", { name: "Search jobs you're working on" });
     expect(screen.getByTestId("app-top-bar").contains(icon), "the bar's icon").toBe(true);
     expect(screen.getByTestId("section-tabs").contains(icon)).toBe(false);
     open();
-    const field = screen.getByRole("search", { name: "Search jobs you're working" });
+    const field = screen.getByRole("search", { name: "Search jobs you're working on" });
     expect(screen.getByTestId("app-top-bar").contains(field), "the bar's field").toBe(true);
     expect(screen.getByTestId("section-tabs").contains(field)).toBe(false);
     expect(document.querySelector("[data-jobs-toolbar]")!.contains(field)).toBe(false);
@@ -125,18 +125,18 @@ describe("Posted / Working: the open search never cuts a tab or a chip", () => {
 
   it("phone: Escape in the bar's field clears its words and folds it back into the icon; every chip stays", () => {
     renderHeader("all", "mow");
-    const box = screen.getByRole("searchbox", { name: "Search jobs you're working" }) as HTMLInputElement;
+    const box = screen.getByRole("searchbox", { name: "Search jobs you're working on" }) as HTMLInputElement;
     expect(box.value).toBe("mow");
     fireEvent.keyDown(box, { key: "Escape" });
-    expect(screen.queryByRole("searchbox", { name: "Search jobs you're working" })).toBeNull();
+    expect(screen.queryByRole("searchbox", { name: "Search jobs you're working on" })).toBeNull();
     open();
-    expect((screen.getByRole("searchbox", { name: "Search jobs you're working" }) as HTMLInputElement).value).toBe("");
+    expect((screen.getByRole("searchbox", { name: "Search jobs you're working on" }) as HTMLInputElement).value).toBe("");
     expect(chips().length).toBeGreaterThan(4);
   });
 
   it("phone: arriving with words in ?q= shows them in the bar's field, with every chip", () => {
     renderHeader("all", "AA5");
-    expect((screen.getByRole("searchbox", { name: "Search jobs you're working" }) as HTMLInputElement).value).toBe("AA5");
+    expect((screen.getByRole("searchbox", { name: "Search jobs you're working on" }) as HTMLInputElement).value).toBe("AA5");
     expect(chips().length).toBeGreaterThan(4);
   });
 
@@ -146,11 +146,11 @@ describe("Posted / Working: the open search never cuts a tab or a chip", () => {
     open();
     expect(tabs().length).toBeGreaterThan(2);
     expect(chips().length).toBeGreaterThan(4);
-    const field = screen.getByRole("search", { name: "Search jobs you're working" });
+    const field = screen.getByRole("search", { name: "Search jobs you're working on" });
     expect(screen.getByTestId("section-tabs").contains(field), "the field opens in the tabs row").toBe(true);
     const box = field.closest<HTMLElement>("[data-activity-search-controls]")!;
     expect(classes(box)).toEqual(expect.arrayContaining(["flex-1", "min-w-0"]));
-    fireEvent.keyDown(screen.getByRole("searchbox", { name: "Search jobs you're working" }), { key: "Escape" });
+    fireEvent.keyDown(screen.getByRole("searchbox", { name: "Search jobs you're working on" }), { key: "Escape" });
     expect(classes(document.querySelector("[data-activity-search-controls]")!)).toContain("shrink-0");
     expect(classes(document.querySelector("[data-activity-search-controls]")!)).not.toContain("flex-1");
   });
@@ -158,9 +158,9 @@ describe("Posted / Working: the open search never cuts a tab or a chip", () => {
   // InlineListSearch's own rule for a filling field on a phone (no Jobs tab hands it one since owner 11-08; the bar's
   // field drops its noun below 360px instead, SectionSearchBar).
   it("a narrow filling field keeps its word: below 160px the decorative magnifier steps aside (index.css)", () => {
-    render(<InlineListSearch value="" onChange={() => {}} label="Search jobs you're working" fill />);
+    render(<InlineListSearch value="" onChange={() => {}} label="Search jobs you're working on" fill />);
     open();
-    const form = screen.getByRole("search", { name: "Search jobs you're working" });
+    const form = screen.getByRole("search", { name: "Search jobs you're working on" });
     expect(classes(form)).toContain("search-fill");
     const glyph = form.querySelector("svg");
     expect(glyph?.getAttribute("aria-hidden")).toBe("true");

@@ -2,7 +2,8 @@
 -- pickup time open in the next week, the asker sees "Save it" and "Ask a question" (FreeAskSheet), but the giver never
 -- learned that people wanted the item. FreeAskSheet now calls declutter_free_no_times_seen(item) when its read finds no
 -- open slot, and the giver gets one notice, at most once a day per item: "Someone wants your free item", linking to
--- Declutter settings where pickup times are set. The asker is never named.
+-- Declutter settings where pickup times are set. The asker is never named. It is filed under declutter_offers, the kind
+-- of 'New request for your free item' (an ask for a free item is an offer; src/test/declutterNoticeKinds.test.ts).
 --
 -- The server re-checks everything itself (the client's "no times" is only the trigger): the caller is signed in, is not
 -- the giver, is not out of Declutter (ban or 3 strikes) and is not blocked either way; the item is live, free, not
@@ -69,7 +70,7 @@ BEGIN
   IF NOT FOUND THEN
     RETURN;
   END IF;
-  PERFORM public.declutter_notify(it.seller_id, 'info', 'Someone wants your free item',
+  PERFORM public.declutter_notify(it.seller_id, 'declutter_offers', 'Someone wants your free item',
     format('Someone tried to ask for "%s", but you have no pickup times in the next week. Add some so people can ask for it.', it.title),
     '/declutter/settings');
 END;

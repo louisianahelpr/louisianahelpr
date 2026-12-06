@@ -3,7 +3,7 @@
  * profiles, settings). One test per finding, each named with its id; the copy-only findings share one test that
  * names all of them.
  *
- * @mutate src/components/landing/goSignedInOr.ts |   if (signedIn === signedOut \|\| !hasPersistedAuthToken()) return void navigate(signedOut); |
+ * @mutate src/components/landing/goSignedInOr.ts |   if (signedIn === signedOut \|\| definitelyGuest()) return void navigate(signedOut); |
  * @mutate src/components/profile/profileLanding/YouCard.tsx |   const needsBasics = !facts && !!profile && (!profile.avatar_url \|\| !profile.bio?.trim()); |   const needsBasics = false;
  * @mutate src/hooks/useHelperAnalytics.ts |     enabled: !!userId && on, |     enabled: !!userId,
  * @mutate src/pages/profile/useInstantBookTabRedirect.ts |     navigate("/jobs/settings", { replace: true }); |     navigate("/profile?tab=settings", { replace: true });
@@ -25,7 +25,7 @@ const state = vi.hoisted(() => ({
   getSession: vi.fn(),
   ibSwitch: { on: false, settled: true },
 }));
-vi.mock("@/lib/persistedAuthToken", () => ({ hasPersistedAuthToken: () => state.token }));
+vi.mock("@/lib/persistedAuthToken", () => ({ hasPersistedAuthToken: () => state.token, definitelyGuest: () => !state.token }));
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: { rpc: state.rpc, auth: { getSession: state.getSession } },

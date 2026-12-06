@@ -134,6 +134,8 @@ const NEVER_PAID_SITES: Array<{ file: string; key: string; held: "held-paid" | "
   { file: "src/pages/post-job/useJobSubmit.ts", key: "pay === \"unpaid\"", held: "held-paid", why: "a held job is a live listing, never deleted as an unpaid draft" },
   { file: "supabase/functions/checkout-nudge-backfill/index.ts", key: "NUDGEABLE", held: "held-paid", why: "a held card needs no pay-now nudge" },
   { file: "supabase/functions/create-payment/index.ts", key: "RE_MINTABLE_PAYMENT_STATUSES", held: "held-paid", why: "a held job never re-mints a checkout over its hold" },
+  { file: "supabase/functions/create-payment/index.ts", key: "const neverPaid = xJob", held: "held-paid", why: "JOB-049 expire_checkout: a held card is a live posted job, answered { paid: true }; its checkout is never expired" },
+  { file: "supabase/functions/create-payment/index.ts", key: ".eq(\"stripe_session_id\", sessionId).in(\"payment_status\"", held: "held-paid", why: "JOB-049 expire_checkout: the session-id clear never touches a held job (the hold is live)" },
   { file: "supabase/functions/money-reconciliation/index.ts", key: "UNFUNDED_PAYMENT_STATES", held: "held-paid", why: "gift_spent_on_failed_payment: a gift on a held job is reserved for a live job, not stuck" },
   { file: "supabase/functions/stripe-webhook/handlers/chargeRefunded.ts", key: "REFUND_CLOSABLE_PAYMENT_STATES", held: "held-paid", why: "a held card is never refunded (a capture moves the job to escrow first), so 'held' is never refund-closed" },
   { file: "supabase/functions/stripe-webhook/handlers/checkoutSessionCompleted.ts", key: "jr.stripe_payment_intent_id !== thisPi", held: "held-paid", why: "a job held on another PaymentIntent is funded elsewhere (the escrow write never overwrites 'held')" },

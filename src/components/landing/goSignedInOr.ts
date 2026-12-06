@@ -1,6 +1,6 @@
 import type { NavigateFunction } from "react-router-dom";
 import { report } from "@/lib/errorLogger";
-import { hasPersistedAuthToken } from "@/lib/persistedAuthToken";
+import { definitelyGuest } from "@/lib/persistedAuthToken";
 
 /**
  * The landing's account-aware links: the static href is the signed-out
@@ -12,8 +12,9 @@ import { hasPersistedAuthToken } from "@/lib/persistedAuthToken";
 export async function goSignedInOr(navigate: NavigateFunction, signedIn: string, signedOut: string): Promise<void> {
   // FTU-0059: no wait when the answer is already known. Same place either way (a typed hero search), or no
   // saved sign-in at all (a guest): go now, without loading the auth chunk. A saved token is only a maybe,
-  // so that case still checks the session.
-  if (signedIn === signedOut || !hasPersistedAuthToken()) return void navigate(signedOut);
+  // so that case still checks the session. Q1463: definitelyGuest(), not the raw probe, so in the app's Keychain
+  // restore window (WebKit evicted localStorage) a signed-in member's tap still waits for getSession.
+  if (signedIn === signedOut || definitelyGuest()) return void navigate(signedOut);
   try {
     const { supabase } = await import("@/integrations/supabase/client");
     const {

@@ -50,6 +50,7 @@ import { ActivityBucketGroups, workingGroupWords } from "@/components/job-card/A
 import { appliedActivityBucket, useActivityFilters } from "@/components/job-card/activityFilters";
 import type { AppliedApp, Job } from "@/components/job-card/activityConstants";
 import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/language";
+import { jobLocalDateISO } from "../helpers/jobLocalDate";
 
 afterEach(() => {
   cleanup();
@@ -62,7 +63,7 @@ const POSTER = "poster-1";
 function jobRow(id: string, extra: Record<string, unknown>): Job {
   return {
     id, title: `Job ${id}`, description: "Rake the front yard.", category: "yard_work", budget: 100, customer_id: POSTER,
-    location: "Lafayette, LA 70503", date_needed: "2026-12-10", start_time: "09:00", helper_confirmed_at: null,
+    location: "Lafayette, LA 70503", date_needed: jobLocalDateISO(4), start_time: "09:00", helper_confirmed_at: null,
     offered_to_helper_id: null, direct_offer_status: null, ...extra,
   } as unknown as Job;
 }

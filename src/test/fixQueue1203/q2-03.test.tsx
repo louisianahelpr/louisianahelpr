@@ -9,11 +9,16 @@
  * @mutate src/components/shops/ShopsBrowseParts.tsx |   if (groupLabel) {\n    return <BrowseEmptyState icon={Store} title={t("shb.noGroup", { group: groupLabel })} body={t("shb.noGroupBody")} action={showAll} />;\n  }\n |
  * @mutate src/components/shops/ShopsBrowseParts.tsx |     safeStorage.setItem(key, "1");\n |
  * @mutate src/components/shops/ShopsHomeView.tsx |       <SectionActionPill className="flex-1" onClick={share}> |       <SectionActionPill className="flex-1" onClick={() => void navigator.clipboard.writeText(shopId)}>
+ * @mutate src/components/shops/ShopsHomeView.tsx |   const loading = (emptyHeld && shops.fetchStatus !== "paused") \|\| origin.status |   const loading = origin.status
+ * @mutate src/components/shops/ShopsHomeView.tsx | phase === "offline-empty" \|\| emptyHeld ? | phase === "offline-empty" ?
+ * @mutate src/components/shops/ShopsHomeView.tsx | searched={searched ? typed \|\| searched : ""} | searched={searched ? typed : ""}
+ * @mutate src/components/shops/ShopsHomeView.tsx |   const noShop = myShop.isSuccess && !myShop.data; |   const noShop = !myShop.data;
+ * @mutate src/lib/i18n/enShopsBrowse.ts | "Got it, hide how Shops works" | "Hide how Shops works"
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useNavigate } from "react-router-dom";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
 const state = vi.hoisted(() => ({
@@ -21,6 +26,7 @@ const state = vi.hoisted(() => ({
   rows: [] as Array<{ id: string; name: string; category: string; area_label: string }>,
   total: 0,
   myShop: null as string | null,
+  myShopRead: "ok" as "ok" | "hold" | "fail",
   origin: { status: "none", zipOnFile: false } as Record<string, unknown>,
   askDevice: vi.fn(),
 }));
@@ -61,7 +67,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 }));
 vi.mock("@/lib/shops/api", async (orig) => ({
   ...(await orig<object>()),
-  fetchMyShopId: () => Promise.resolve(state.myShop),
+  fetchMyShopId: () => (state.myShopRead === "hold" ? new Promise(() => {}) : state.myShopRead === "fail" ? Promise.reject(new Error("no")) : Promise.resolve(state.myShop)),
   fetchShopCategories: () => Promise.resolve([
     { slug: "bakery", group_slug: "food_to_order", group_label: "Food to order", label: "Bakery and cakes", position: 100 },
     { slug: "woodwork", group_slug: "crafts_gifts", group_label: "Crafts and gifts", label: "Woodwork", position: 200 },
@@ -71,7 +77,10 @@ vi.mock("@/lib/shops/api", async (orig) => ({
 }));
 
 import ShopsHomeView from "@/components/shops/ShopsHomeView";
+import { enShopsBrowse } from "@/lib/i18n/enShopsBrowse";
 import { howShopsWorksKey } from "@/components/shops/ShopsBrowseParts";
+
+const BOARDS = { id: "a", name: "Bayou Boards", category: "woodwork", area_label: "Mid-City" };
 
 function GoBack() {
   const navigate = useNavigate();
@@ -113,12 +122,13 @@ beforeEach(() => {
   state.rows = [];
   state.total = 0;
   state.myShop = null;
+  state.myShopRead = "ok";
   state.origin = { status: "none", zipOnFile: false };
   state.askDevice.mockReset();
   toast.mockReset();
   toast.success.mockReset();
 });
-afterEach(() => cleanup());
+afterEach(() => { onlineManager.setOnline(true); cleanup(); });
 
 describe("Q2-03 Shops Browse", () => {
   it("SHO-003: an empty Browse says what Shops is and its Open a free shop button goes to /shops/mine; the floating pill steps aside", async () => {
@@ -135,6 +145,19 @@ describe("Q2-03 Shops Browse", () => {
     mount();
     expect(await screen.findByText("No shops open yet")).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Open a free shop" })).toBeNull();
+  });
+
+  it.each(["hold", "fail"] as const)("SHO-003: no Open a free shop when the member's own shop read is %s", async (read) => {
+    state.myShopRead = read;
+    const first = mount();
+    expect(await screen.findByText("No shops open yet")).toBeTruthy();
+    await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+    expect(screen.queryByRole("link", { name: "Open a free shop" })).toBeNull();
+    first.unmount();
+    state.rows = [BOARDS];
+    mount();
+    expect(await screen.findByTestId("how-shops-works")).toBeTruthy();
+    expect(screen.queryByRole("link", { name: /Open a free shop/ })).toBeNull();
   });
 
   it("SHO-012: with a ZIP on file that could not be placed, no 'add your ZIP' line, and Use my location asks the device", async () => {
@@ -205,6 +228,39 @@ describe("Q2-03 Shops Browse", () => {
     expect(screen.getByRole("button", { name: "Filters" })).toBeTruthy();
   });
 
+  // The card's words must match the answer on screen, at once and on every paint until the shops are back.
+  const WAYS = [
+    { at: "/shops?group=food_to_order", card: "No shops in Food to order yet.", tap: "Show all shops" },
+    { at: "/shops?q=Zzz", card: "No shops match “Zzz”", tap: "Show all shops" },
+    { at: "/shops?q=Zzz", card: "No shops match “Zzz”", tap: "Close search" },
+    { at: "/shops?q=Zzz&group=food_to_order", card: "No shops match “Zzz” in Food to order", tap: "Show all shops" },
+  ];
+  it.each(WAYS)("SHO-017: from $at, $tap never flashes 'No shops open yet' on the way back to the shops", async ({ at, card, tap }) => {
+    state.rows = [BOARDS];
+    mount(at);
+    expect(await screen.findByText(card)).toBeTruthy();
+    let flashed = false;
+    const watch = new MutationObserver(() => { flashed ||= !!(screen.queryByText("No shops open yet") ?? screen.queryByText(enShopsBrowse["shb.offline"])); });
+    watch.observe(document.body, { childList: true, subtree: true, characterData: true });
+    fireEvent.click(screen.getByRole("button", { name: tap }));
+    expect(screen.queryByText("No shops open yet")).toBeNull();
+    expect(screen.queryByText(enShopsBrowse["shb.offline"])).toBeNull();
+    expect(screen.queryByRole("link", { name: "Open a free shop" })).toBeNull();
+    expect(await screen.findByText("Bayou Boards")).toBeTruthy();
+    watch.disconnect();
+    expect(flashed).toBe(false);
+  });
+
+  it("SHO-017: with the connection gone, Show all shops says offline, never 'No shops open yet' and never endless bones", async () => {
+    state.rows = [BOARDS];
+    mount("/shops?group=food_to_order");
+    expect(await screen.findByText("No shops in Food to order yet.")).toBeTruthy();
+    onlineManager.setOnline(false);
+    fireEvent.click(screen.getByRole("button", { name: "Show all shops" }));
+    expect(await screen.findByText(enShopsBrowse["shb.offline"])).toBeTruthy();
+    expect(screen.queryByText("No shops open yet")).toBeNull();
+  });
+
   it("SHO-018: How Shops works sits over the cards, links Open a free shop, and Got it hides it for this member for good", async () => {
     state.rows = [{ id: "a", name: "Bayou Boards", category: "woodwork", area_label: "Mid-City" }];
     const first = mount();
@@ -212,7 +268,7 @@ describe("Q2-03 Shops Browse", () => {
     expect(card.textContent).toContain("How Shops works");
     expect(card.textContent).toContain("Order ahead from Louisiana makers and local businesses.");
     expect(screen.getByRole("link", { name: "Have a business? Open a free shop" }).getAttribute("href")).toBe("/shops/mine");
-    fireEvent.click(screen.getByRole("button", { name: "Hide how Shops works" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Got it/ }));
     expect(screen.queryByTestId("how-shops-works")).toBeNull();
     expect(localStorage.getItem(howShopsWorksKey("u1"))).toBe("1");
     first.unmount();

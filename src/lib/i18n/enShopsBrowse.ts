@@ -366,7 +366,7 @@ export const enShopsBrowse = {
   "shb.how.line3": "Then pick it up, or get it delivered if the shop delivers.",
   "shb.how.business": "Have a business? Open a free shop",
   "shb.how.hide": "Got it",
-  "shb.how.hideAria": "Hide how Shops works",
+  "shb.how.hideAria": "Got it, hide how Shops works",
 } as const;
 
 addEnglish(enShopsBrowse);

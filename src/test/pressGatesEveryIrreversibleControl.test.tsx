@@ -113,9 +113,11 @@ function propValue(el: string, name: string): string | null {
  */
 function commitLabels(raw: string): string[] {
   const out: string[] = [];
-  // A label from the dictionary (Spanish option, 2026-10-29) is judged by its English words.
+  // A label from the dictionary (Spanish option, 2026-10-29) is judged by its English words. `tr` is the same t()
+  // under another name where `t` is taken (ShopTalk's thread is `t`, SHO-386 Block); unresolved, its key read as a
+  // label with no words and the commit looked like it wrote nothing.
   const value = raw
-    .replace(/\bt\(\s*"([\w.]+)"[^)]*\)/g, (m, k: string) => (k in en ? JSON.stringify(en[k as keyof typeof en]) : m))
+    .replace(/\btr?\(\s*"([\w.]+)"[^)]*\)/g, (m, k: string) => (k in en ? JSON.stringify(en[k as keyof typeof en]) : m))
     // wordInLang (or its wl alias)("key", "English"): the English is inline, so judge it (round 2, 12-01;
     // PayoutSetupForm calls it unaliased since audit 12-1 #45).
     .replace(/\b(?:wl|wordInLang)\(\s*"[\w.]+"\s*,\s*("[^"]*")[^)]*\)/g, "$1");

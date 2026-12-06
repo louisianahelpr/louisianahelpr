@@ -13,6 +13,7 @@ import { formatPrice } from "@/lib/declutter/distance";
 import { useLanguage } from "@/lib/i18n/language";
 import { useDeliverHowBodyKey } from "@/lib/helprTasks/deliverIdStep";
 import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeliverFee"; // the delivery Helpr setup-fee words (ddv.q118.fee*)
 import { useDeliverFirstPayFee } from "@/lib/helprTasks/deliverFirstPay";
 import { firstDeliveryPay } from "@/lib/declutter/firstDeliveryPay";
 

@@ -20,6 +20,7 @@ import { formatPrice } from "@/lib/declutter/distance";
 import { acceptTask, fetchRouteSuggestions, idSheetOpened, type RouteSuggestion } from "@/lib/helprTasks/api";
 import { ErrorState } from "@/components/ui/ErrorState";
 import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeliverFee"; // the delivery Helpr setup-fee words (ddv.q118.fee*)
 import { t } from "@/lib/i18n/language";
 import { invalidateTasks } from "./useTaskSteps";
 import { useDeliverFirstPayFee } from "@/lib/helprTasks/deliverFirstPay";

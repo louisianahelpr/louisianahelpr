@@ -11,9 +11,9 @@
  * @mutate src/components/savedSearches/SaveSearchSheet.tsx | : "Follows New matches in your notification settings"} | : "Always on for saved searches"}
  * @mutate src/components/notificationPreferences/constants.tsx | label: "New matches", icon: | label: "Job matches", icon:
  * @mutate src/components/notificationPreferences/constants.tsx | description: "Your Wanted posts and saved Declutter searches.", |
- * @mutate supabase/migrations/20261204085617_declutter_saved_search_buyer_price_trades_ways.sql | AND NOT COALESCE(np.saved_searches_paused, false) | AND COALESCE(np.declutter_wanted, true) IS TRUE AND NOT COALESCE(np.saved_searches_paused, false)
- * @mutate supabase/migrations/20261204085617_declutter_saved_search_buyer_price_trades_ways.sql | PERFORM public.declutter_notify(r.user_id, 'declutter_wanted', | PERFORM public.declutter_notify(r.user_id, 'job_match',
- * @mutate supabase/migrations/20261204085617_declutter_saved_search_buyer_price_trades_ways.sql | 'type', 'declutter_wanted', | 'type', 'job_match',
+ * @mutate supabase/migrations/20261206150101_declutter_saved_search_alert_free_word.sql | AND NOT COALESCE(np.saved_searches_paused, false) | AND COALESCE(np.declutter_wanted, true) IS TRUE AND NOT COALESCE(np.saved_searches_paused, false)
+ * @mutate supabase/migrations/20261206150101_declutter_saved_search_alert_free_word.sql | PERFORM public.declutter_notify(r.user_id, 'declutter_wanted', | PERFORM public.declutter_notify(r.user_id, 'job_match',
+ * @mutate supabase/migrations/20261206150101_declutter_saved_search_alert_free_word.sql | 'type', 'declutter_wanted', | 'type', 'job_match',
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

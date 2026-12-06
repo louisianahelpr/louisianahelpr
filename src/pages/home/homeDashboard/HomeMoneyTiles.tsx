@@ -12,6 +12,12 @@ import { MoneyTilesLoading } from "./MoneyTilesLoading";
 /** "Fri, Oct 23": the day the approved money reaches the member's wallet. */
 const walletDay = (iso: string) => new Date(iso).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { weekday: "short", month: "short", day: "numeric" });
 
+/** One sale's name: its item, "Desk and 2 more" in the member's language, or "your Declutter sale" when unnamed. */
+function oneSaleName(titles: string[]): string {
+  if (titles.length === 0) return t("mt.yourSale");
+  return titles.length === 1 ? titles[0] : t("mt.saleItemsMore", { item: titles[0], n: titles.length - 1 });
+}
+
 /**
  * Board 51/7 caption under "Coming to you", always TRUE (lh-money-escrow review, 2026-10-20):
  *  - no payout account: the money cannot move until there is one, so say that;
@@ -25,13 +31,15 @@ function comingCaption(c: NonNullable<HomeMoney["coming"]>, setupPaused: boolean
   if (!c.hasPayoutAccount && setupPaused) return t("mt.kept");
   // DEC-293: money from Declutter sales names them; a tile of jobs and sales says both (the job dates are not theirs).
   if (c.sales && c.sales.cents > 0) {
-    const items = c.sales.titles.length === 1 ? c.sales.titles[0] : t("mt.salesN", { n: c.sales.titles.length });
+    // Q4-31 review: counted in sales (one per payout row or order), not items; the item titles only name a single sale.
+    const one = c.sales.count <= 1;
+    const items = one ? oneSaleName(c.sales.titles) : t("mt.salesN", { n: c.sales.count });
     if (c.sales.cents < c.cents) return c.hasPayoutAccount ? t("mt.jobsAndSales") : t("mt.addPayout");
     // DEC-293 nit: several sales read "once each sale is final", not "the sale".
     if (!c.hasPayoutAccount) return t("mt.saleKept", { items });
     // DEC-293 review: a paid sale not handed over yet has no payout to send until the handover.
-    if ((c.sales.afterHandoverCents ?? 0) >= c.sales.cents) return t(c.sales.titles.length > 1 ? "mt.salesAfterHandover" : "mt.saleAfterHandover", { items });
-    return t(c.sales.titles.length > 1 ? "mt.salesSoon" : "mt.saleSoon", { items });
+    if ((c.sales.afterHandoverCents ?? 0) >= c.sales.cents) return t(one ? "mt.saleAfterHandover" : "mt.salesAfterHandover", { items });
+    return t(one ? "mt.saleSoon" : "mt.salesSoon", { items });
   }
   // FTU-0105: Home's Needs you card already asks for the payout account; the tile says the plain state, not a second ask.
   if (!c.hasPayoutAccount) return t("mt.addPayout");

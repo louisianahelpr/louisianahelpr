@@ -22,6 +22,10 @@
  * @mutate src/components/declutter/DeclutterPorchHandover.tsx |   const debt = Math.min(byOrder.get(orderId) ?? 0, grossCents - share); |   const debt = Math.min(debtOpen, grossCents - share);
  * @mutate src/components/declutter/declutterSaleMoney.ts |       const delivery = l.handover === "seller_delivery" ? Math.max(0, l.delivery_cents ?? 0) : 0; |       const delivery = 0;
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |       {!cancelled && order.side === "seller" && items > 0 && <ManagerSaleShareGate | {done && order.side === "seller" && items > 0 && <ManagerSaleShareGate
+ * @mutate src/components/profile/earningsTab/salesComing.ts |   const sales = { cents, count, titles, | const sales = { cents, count: titles.length, titles,
+ * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx |     const one = c.sales.count <= 1; |     const one = c.sales.titles.length <= 1;
+ * @mutate src/components/declutter/SellerPayoutPrompt.tsx |     titles.push(...(named?.length ? named : p.items ?? [])); |     titles.push(...(named?.length ? named : p.title ? [p.title] : []));
+ * @mutate src/lib/i18n/enDeclPayout.ts | We send it once the sale is final." | We send your money 24 hours after the handover."
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -77,7 +81,7 @@ import { enDeclSell } from "@/lib/i18n/enDeclSell";
 import { esDeclSell } from "@/lib/i18n/esDeclSell";
 import { enMoneyTiles } from "@/lib/i18n/enMoneyTiles";
 import type { MyPayout } from "@/lib/declutter/payoutReads";
-import { withSalesComing } from "@/components/profile/earningsTab/salesComing";
+import { salesBeforeHandoverNet, withSalesComing } from "@/components/profile/earningsTab/salesComing";
 import { useSalesBeforeHandover } from "@/components/profile/earningsTab/useSalesBeforeHandover";
 import type { HomeMoney } from "@/pages/home/homeDashboard/homeMoney";
 import type { SalePayout } from "@/lib/declutter/salePayouts";
@@ -99,7 +103,7 @@ const SOLD = {
   line_id: "l1", item_id: "i1", item_title: "Oak chair", my_side: "seller", seller_id: "u1", price_cents: 4000, status: "paid",
   checkout_by: "2026-10-28", order_id: "o1", order_status: "paid", handover: "porch", premium_cents: null, total_cents: null, porch_ok: true,
 };
-const PAYOUT = { order_id: "o9", items_cents: 4000, delivery_cents: 0, refunded_cents: 0, debt_cents: 0, amount_cents: 4000, status: "pending", executed_at: null, attempts: 0, title: "Blue mug" };
+const PAYOUT = { order_id: "o9", items_cents: 4000, delivery_cents: 0, refunded_cents: 0, debt_cents: 0, amount_cents: 4000, status: "pending", executed_at: null, attempts: 0, title: "Blue mug", items: ["Blue mug"] };
 
 beforeEach(() => {
   st.handoverFails = false;
@@ -153,7 +157,11 @@ describe("fix queue 12-03 Q4-31", () => {
     st.cart = [SOLD];
     wrap(<SellerPayoutPrompt />);
     expect(await screen.findByText("You sold Oak chair. Add your bank to get your $40.")).toBeInTheDocument();
-    expect(screen.getByText(/Stripe, our payment partner, asks for your name, birthday, address, the last 4 of your Social Security number and your bank\. It takes about 5 minutes\./)).toBeInTheDocument();
+    expect(screen.getByText(/Stripe, our payment partner, asks for your name, birthday, address, the last 4 of your Social Security number and your bank\. It takes about 5 minutes\. We send it once the sale is final\./)).toBeInTheDocument();
+    // Q4-31 review: no clock in this sentence (a bank-only wait pays within about an hour, a Helpr delivery 24 hours after "I got it").
+    expect(enDeclPayout["dpo.whatSetupAsks"]).not.toMatch(/24 hours/);
+    expect(esDeclPayout["dpo.whatSetupAsks"]).toMatch(/Se lo enviamos cuando la venta sea definitiva\.$/);
+    expect(esDeclPayout["dpo.whatSetupAsks"]).not.toMatch(/24 horas/);
     const notice = document.querySelector("[data-notice]")!;
     expect(notice.getAttribute("data-notice")).toBe("info");
     expect(notice.getAttribute("role")).toBe("status");
@@ -342,13 +350,13 @@ describe("fix queue 12-03 Q4-31", () => {
 
   it("DEC-293: You › Money's top tile counts a seller's waiting sale, and the Earned card drops '0 jobs' and the empty tips column", () => {
     const rows = [
-      { ...PAYOUT, order_id: "o1", title: "Oak chair" },
-      { ...PAYOUT, order_id: "o2", title: "Lamp", status: "succeeded" },
-      { ...PAYOUT, order_id: "o3", title: "Rug", attempts: 12 },
+      { ...PAYOUT, order_id: "o1", title: "Oak chair", items: ["Oak chair"] },
+      { ...PAYOUT, order_id: "o2", title: "Lamp", items: ["Lamp"], status: "succeeded" },
+      { ...PAYOUT, order_id: "o3", title: "Rug", items: ["Rug"], attempts: 12 },
     ] as never;
     const none = { coming: null, held: null, pending: false, failed: false };
     const m = withSalesComing(none, rows, false);
-    expect(m.coming).toMatchObject({ cents: 4000, hasPayoutAccount: false, sales: { cents: 4000, titles: ["Oak chair"] } });
+    expect(m.coming).toMatchObject({ cents: 4000, hasPayoutAccount: false, sales: { cents: 4000, count: 1, titles: ["Oak chair"] } });
     expect(withSalesComing(none, [] as never, false)).toBe(none);
     const a = wrap(<HomeMoneyTiles money={m} placement="money" />);
     expect(screen.getByText("$40.00")).toBeInTheDocument();
@@ -358,7 +366,7 @@ describe("fix queue 12-03 Q4-31", () => {
     expect(screen.getByText("From Oak chair. It goes out once the sale is final.")).toBeInTheDocument();
     b.unmount();
     // Several sales: "once each sale is final", never the singular "the sale".
-    const two = [...(rows as unknown as object[]), { ...PAYOUT, order_id: "o4", title: "Desk" }] as never;
+    const two = [...(rows as unknown as object[]), { ...PAYOUT, order_id: "o4", title: "Desk", items: ["Desk"] }] as never;
     const b2 = wrap(<HomeMoneyTiles money={withSalesComing(none, two, true)} placement="money" />);
     expect(screen.getByText("From 2 Declutter sales. It goes out once each sale is final.")).toBeInTheDocument();
     expect(screen.queryByText(/once the sale is final/)).toBeNull();
@@ -407,7 +415,7 @@ describe("fix queue 12-03 Q4-31", () => {
     b.unmount();
     st.owed = [];
     // Once the handover wrote its payout row, the sale counts once (from the row), not twice.
-    const handed = [{ ...PAYOUT, order_id: "o1", title: "Oak chair" }] as unknown as SalePayout[];
+    const handed = [{ ...PAYOUT, order_id: "o1", title: "Oak chair", items: ["Oak chair"] }] as unknown as SalePayout[];
     const c = wrap(<MoneyTop rows={handed} ready />);
     await screen.findByText("From Oak chair. It goes out once the sale is final.");
     expect(screen.getByText("$40.00")).toBeInTheDocument();
@@ -427,5 +435,38 @@ describe("fix queue 12-03 Q4-31", () => {
       expect(enMoneyTiles[k], k).toBeTruthy();
       expect(esMoneyTiles[k], k).toBeTruthy();
     }
+  });
+
+  it("DEC-293 Q4-31 review: the caption counts sales, not items, and never shows a row's shortened English label", () => {
+    const none: HomeMoney = { coming: null, held: null, pending: false, failed: false };
+    // One paid order with two items, not handed over yet: one sale, named, in the singular.
+    const lamp = { ...SOLD, line_id: "l2", item_id: "i2", item_title: "Lamp", price_cents: 1000 };
+    const before = salesBeforeHandoverNet([SOLD, lamp] as never, [], [], []);
+    expect(before).toEqual({ cents: 5000, count: 1, titles: ["Oak chair", "Lamp"] });
+    const a = wrap(<HomeMoneyTiles money={withSalesComing(none, [], true, before)} placement="money" />);
+    expect(screen.getByText("From Oak chair and 1 more. It goes out after the handover.")).toBeInTheDocument();
+    expect(screen.queryByText(/2 Declutter sales/)).toBeNull();
+    a.unmount();
+    // One payout row for a three-item sale: one sale, named from its items, never "Desk and 2 more" as an item.
+    const desk = [{ ...PAYOUT, order_id: "o5", title: "Desk and 2 more", items: ["Desk", "Lamp", "Rug"] }] as never;
+    const m = withSalesComing(none, desk, true);
+    expect(m.coming?.sales).toMatchObject({ count: 1, titles: ["Desk", "Lamp", "Rug"] });
+    const b = wrap(<HomeMoneyTiles money={m} placement="money" />);
+    expect(screen.getByText("From Desk and 2 more. It goes out once the sale is final.")).toBeInTheDocument();
+    b.unmount();
+    // A row with no item titles (label "Declutter sale") names nothing in the prompt and reads "your Declutter sale".
+    const unnamed = [{ ...PAYOUT, order_id: "o6", title: "Declutter sale", items: [] }] as never;
+    expect(declutterMoneyWaiting([] as never, unnamed)).toEqual({ cents: 4000, titles: [] });
+    expect(declutterMoneyWaiting([] as never, desk).titles).toEqual(["Desk", "Lamp", "Rug"]);
+    const c = wrap(<HomeMoneyTiles money={withSalesComing(none, unnamed, true)} placement="money" />);
+    expect(screen.getByText("From your Declutter sale. It goes out once the sale is final.")).toBeInTheDocument();
+    c.unmount();
+    // A row and an unhanded order: two sales, the plural.
+    const d = wrap(<HomeMoneyTiles money={withSalesComing(none, desk, true, before)} placement="money" />);
+    expect(screen.getByText("From 2 Declutter sales. It goes out once each sale is final.")).toBeInTheDocument();
+    d.unmount();
+    expect(esMoneyTiles["mt.saleItemsMore"]).toBe("{item} y {n} más");
+    expect(esMoneyTiles["mt.yourSale"]).toBe("su venta de Declutter");
+    expect(src("src/components/declutter/SellerPayoutPrompt.tsx")).not.toContain("p.title ? [p.title]");
   });
 });

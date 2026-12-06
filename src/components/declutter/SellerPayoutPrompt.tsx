@@ -33,7 +33,7 @@ import "@/lib/i18n/enDeclPayout";
  * A payout sent (succeeded), held, given up on or with nothing due counts nothing.
  * `titles` names every item in that money (audit 1030 DC-14: the banner summed two sales but named only the first).
  */
-export function declutterMoneyWaiting(cart: CartLine[], payouts: (MyPayout & { title?: string })[]): { cents: number; titles: string[] } {
+export function declutterMoneyWaiting(cart: CartLine[], payouts: (MyPayout & { items?: string[] })[]): { cents: number; titles: string[] } {
   const lines = new Map<string, { cents: number; titles: string[] }>();
   for (const l of cart) {
     if (l.my_side !== "seller" || l.status !== "paid" || !l.order_id || l.price_cents <= 0) continue;
@@ -52,7 +52,8 @@ export function declutterMoneyWaiting(cart: CartLine[], payouts: (MyPayout & { t
     if (!toSend) continue;
     cents += p.amount_cents;
     const named = lines.get(p.order_id)?.titles;
-    titles.push(...(named?.length ? named : p.title ? [p.title] : []));
+    // Q4-31 review: the row's own item titles, never its shortened English label ("Desk and 2 more") as one item.
+    titles.push(...(named?.length ? named : p.items ?? []));
   }
   for (const [orderId, s] of lines) {
     if (hasRow.has(orderId)) continue;

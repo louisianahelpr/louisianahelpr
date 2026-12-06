@@ -51,6 +51,9 @@ export const enMoneyTiles = {
   "mt.salesSoon": "From {items}. It goes out once each sale is final.",
   "mt.saleAfterHandover": "From {items}. It goes out after the handover.",
   "mt.salesAfterHandover": "From {items}. Each one goes out after its handover.",
+  // Q4-31 review (DEC-293): one sale with several items, or none named.
+  "mt.saleItemsMore": "{item} and {n} more",
+  "mt.yourSale": "your Declutter sale",
 } as const;
 
 addEnglish(enMoneyTiles);

@@ -10,6 +10,7 @@ const REFUSALS: Record<string, MsgKey> = {
   already_cancelled: "jp.adminCancelAlready",
   job_not_found: "jp.adminCancelGone",
   reason_required: "jp.adminCancelReason",
+  admin_is_party: "jp.adminCancelParty",
 };
 
 /**

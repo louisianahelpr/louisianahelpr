@@ -15,6 +15,8 @@
  * @mutate src/components/admin/AdminJobs.tsx |       await adminCancelJob({ jobId: detailJob.id, expectedStatus: detailJob.status, reason: deleteReason.trim(), removal: true }); |       await supabase.from("jobs").update({ status: "cancelled" }).eq("id", detailJob.id).select("id");
  * @mutate src/components/admin/adminJobs/JobDetailDialog.tsx |                 {!viewerIsParty && adminCanCancelJob(detailJob) && ( |                 {!viewerIsParty && (
  * @mutate src/components/admin/adminJobs/StatusOverrideDialog.tsx |                 .filter((opt) => opt.id !== "cancelled" \|\| (detailJob ? adminCanCancelJob(detailJob) : false)) |                 .filter(() => true)
+ * @mutate src/components/admin/adminJobs/adminCancelJob.ts |   admin_is_party: "jp.adminCancelParty", |   admin_is_party: "jp.adminCancelFailed",
+ * @mutate supabase/migrations/20261206133653_admin_cancel_job_settles_no_fee.sql |     RAISE EXCEPTION 'admin_is_party' USING | RAISE NOTICE 'admin_is_party' USING
  * @mutate src/components/admin/adminJobs/adminCancelJob.ts |   job.status !== "completed" && job.status !== "cancelled" && job.payment_status !== "payout_pending" && job.payment_status !== "released"; |   job.status !== "cancelled";
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -85,6 +87,10 @@ describe("Q1-01: Remove Job and Override > Cancel settle the money", () => {
       .rejects.toThrow("This job's money has been paid or is about to be, so it can't be cancelled here. Use Refund Poster.");
     rpcError = { message: "job_changed" };
     await expect(adminCancelJob({ jobId: "job-1", expectedStatus: "accepted", reason: "x", removal: true })).rejects.toThrow(/Someone changed this job/);
+    // JOB-562 review: an admin who is on the job is refused by the server, and told so plainly.
+    rpcError = { message: "admin_is_party" };
+    await expect(adminCancelJob({ jobId: "job-1", expectedStatus: "accepted", reason: "x", removal: true }))
+      .rejects.toThrow("You're part of this job, so another admin has to cancel it. Nothing was changed.");
     rpcError = { message: "boom" };
     await expect(adminCancelJob({ jobId: "job-1", expectedStatus: "accepted", reason: "x", removal: true })).rejects.toThrow("Couldn't cancel that job. Try again.");
   });
@@ -132,6 +138,9 @@ describe("Q1-01: Remove Job and Override > Cancel settle the money", () => {
     expect(fn).toContain("IF NOT public.has_role(v_uid, 'admin') THEN");
     expect(fn).toMatch(/v_job\.status = 'completed' OR COALESCE\(v_job\.payment_status, ''\) IN \('payout_pending', 'released'\)[\s\S]*RAISE EXCEPTION 'use_refund_poster'/);
     expect(fn).toContain("IF v_job.status IS DISTINCT FROM p_expected_status THEN");
+    // JOB-562 review: a party admin (poster, hired Helpr, crew) is refused before the status checks.
+    expect(fn).toMatch(/IF v_uid = v_job\.customer_id OR v_uid = v_job\.helper_id[\s\S]*?group_job_helpers[\s\S]*?RAISE EXCEPTION 'admin_is_party'/);
+    expect(fn.indexOf("'admin_is_party'")).toBeLessThan(fn.indexOf("'use_refund_poster'"));
     expect(fn).toMatch(/INSERT INTO public\.job_cancel_id_waivers \(job_id, reason\)\s+VALUES \(p_job_id, 'admin_removed'\)/);
     // The sweep settles a single job's fee at $0 from that table, whatever the reason.
     const sweep = blankComments(readFileSync("supabase/functions/void-cancelled-payments/index.ts", "utf8"));
@@ -147,7 +156,9 @@ describe("Q1-01: Manual Override", () => {
     expect(screen.queryAllByRole("button", { pressed: true })).toHaveLength(0);
     const set = screen.getByRole("button", { name: "Pick a status first." }) as HTMLButtonElement;
     expect(set.disabled).toBe(true);
-    expect(screen.getByText(/There's no Mark complete here because it never paid the Helpr\./)).toBeTruthy();
+    // JOB-562 review: plain next steps, never a note about a button that is gone.
+    expect(screen.getByText("To give the poster money back, use Refund Poster. To pay the Helpr, approve the job in the approval queue once they mark it done.")).toBeTruthy();
+    expect(screen.queryByText(/Mark complete/)).toBeNull();
     const src = blankComments(readFileSync("src/components/admin/AdminJobs.tsx", "utf8"));
     expect(src).toContain('useState<"open" | "cancelled" | null>(null)');
     expect(src).not.toMatch(/setOverrideStatus\([^)]*"completed"/);

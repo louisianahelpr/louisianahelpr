@@ -185,6 +185,34 @@ async function jobIsFunded(jobId: string): Promise<boolean | null> {
 }
 
 /**
+ * FTU-1700 review: create-payment expire_checkout answered "paid" for the job the kept draft was last sent to checkout
+ * for. That answer covers any payment state outside unpaid/abandoned/failed (refunded and cancelled too), and also a
+ * session Stripe completed whose webhook has not landed yet (the row still reads unpaid). Only a draft whose money is
+ * live for it sends the poster there: held or being paid (escrow, held, payout_pending) on a job still going, or a row
+ * that still reads never-paid (the webhook is on its way). A read that fails also counts as live, once: the caller has
+ * already cleared the key, so the next press posts fresh. A refunded, cancelled, released or completed job is over, and
+ * the new job is posted.
+ */
+const LIVE_DRAFT_PAYMENT_STATUSES: readonly string[] = ["escrow", "held", "payout_pending"];
+const CLOSED_JOB_STATUSES: readonly string[] = ["cancelled", "completed"];
+async function priorDraftMoneyIsLive(jobId: string): Promise<boolean> {
+  try {
+    const { data, error } = await supabase.from("jobs").select("payment_status, status").eq("id", jobId).maybeSingle();
+    if (error) {
+      report(error, { tags: { source: "PostJob.priorDraftMoneyIsLive" }, context: { job_id: jobId } });
+      return true;
+    }
+    if (!data) return false;
+    const payment = data.payment_status ?? "unpaid";
+    if ((NEVER_PAID_STATUSES as readonly string[]).includes(payment)) return true;
+    return LIVE_DRAFT_PAYMENT_STATUSES.includes(payment) && !CLOSED_JOB_STATUSES.includes(data.status ?? "");
+  } catch (err) {
+    report(err, { tags: { source: "PostJob.priorDraftMoneyIsLive" }, context: { job_id: jobId } });
+    return true;
+  }
+}
+
+/**
  * Rentals: point the approved maintenance request at the job just posted from
  * it. Best effort: the job exists either way, but the landlord is told when
  * the link fails or is refused (lh-authz-rls review of ca8e149b9 #10), because
@@ -752,6 +780,11 @@ export function useJobSubmit(params: UseJobSubmitParams) {
         // which answers "paid" for a session that completed, never expiring it), then remove the unpaid row.
         const closed = await expireCancelledCheckout(priorDraftJob);
         if (closed === "paid") {
+          // FTU-1700 review: the key is spent either way. Left in place, a job paid and later refunded or cancelled
+          // (PaymentSuccess clears the key only for held money) sent every later post on this device back to it.
+          safeStorage.removeItem(DRAFT_CHECKOUT_JOB_KEY);
+        }
+        if (closed === "paid" && (await priorDraftMoneyIsLive(priorDraftJob))) {
           // The earlier checkout went through after all: that job is posted. Never a second job and a second charge.
           attemptRef.current = null;
           handedOffRef.current = null;

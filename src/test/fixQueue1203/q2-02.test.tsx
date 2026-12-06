@@ -24,7 +24,8 @@
  * @mutate src/components/shops/ShopOrderRefundLine.tsx |       : r.status === "succeeded" \|\| r.status === "settled_by_hand" |       : true
  * @mutate src/components/shops/ShopPauseRow.tsx |           pause.mutate(true); |           setAsking(false);
  * @mutate src/components/shops/ShopDashboardView.tsx |           <ShopPauseRow shopId={myId.data} /> |           {null}
- * @mutate src/components/shops/ShopOrderSheet.tsx |       toast(tr("shb.ord.leftPayment"));\n      return; |       toast(tr("shb.ord.leftPayment"));
+ * @mutate src/components/shops/ShopOrderSheet.tsx |       toast(tr("shb.ord.leftPaymentUnsure"));\n      return; |       toast(tr("shb.ord.leftPaymentUnsure"));
+ * @mutate src/components/shops/ShopOrderSheet.tsx | const AFTER_PAY_READS = 11; | const AFTER_PAY_READS = 4;
  * @mutate src/components/shops/ShopOrderRefundLine.tsx |   } else if (r.status === "failed" \|\| r.status === "held_for_review") { |   } else if (false) {
  * @mutate src/components/shops/ShopPausedBanner.tsx |   if (!shop.data?.paused) return null; |   return null;
  */
@@ -93,6 +94,8 @@ import ShopPausedBanner from "@/components/shops/ShopPausedBanner";
 import ShopPauseRow from "@/components/shops/ShopPauseRow";
 import { ShopCancelOrder } from "@/components/shops/ShopOrderCancel";
 import { ShopCartProvider } from "@/components/shops/shopCart";
+import { enShopsBrowse } from "@/lib/i18n/enShopsBrowse";
+import { esShopsBrowse } from "@/lib/i18n/esShopsBrowse";
 
 const TERMS: OrderTerms = {
   cancel_policy: "until_accept", paused: false, open_weekdays: [2, 3, 4, 5, 6], daily_order_cap: null,
@@ -222,20 +225,61 @@ async function sendFromSheet() {
 }
 
 describe("SHO-198: the buyer sees the right state after the payment page", () => {
-  it("SHO-198 phone app: Done without paying stays on the shop, keeps the cart, and says nothing was charged", async () => {
-    orders.fetchMyOrderStatus.mockResolvedValue("awaiting_hold");
-    await sendFromSheet();
-    await waitFor(() => expect(toast).toHaveBeenCalledWith("You left the payment page. Nothing was charged. Your order is still here."), { timeout: 8000 });
-    expect(orders.fetchMyOrderStatus).toHaveBeenCalledWith("o-new");
-    expect(screen.getByTestId("where").textContent).toBe("/shops/s1");
-    expect(screen.getByRole("group", { name: "How many Fig candle" }).textContent).toContain("1");
-  }, 12000);
+  const UNSURE = "Looks like you didn't finish paying, so nothing was sent. If you did pay, your order shows in My orders in a minute.";
+  const OLD_FACT = "You left the payment page. Nothing was charged. Your order is still here.";
+
+  it("SHO-198 phone app: Done without paying stays on the shop, keeps the cart, and never states a charge fact", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      orders.fetchMyOrderStatus.mockResolvedValue("awaiting_hold");
+      await sendFromSheet();
+      // Still waiting at 13.5 s: no words yet, still on the shop.
+      await act(async () => { await vi.advanceTimersByTimeAsync(13_500); });
+      expect(toast).not.toHaveBeenCalledWith(UNSURE);
+      await act(async () => { await vi.advanceTimersByTimeAsync(3_000); });
+      await waitFor(() => expect(toast).toHaveBeenCalledWith(UNSURE));
+      expect(toast).not.toHaveBeenCalledWith(OLD_FACT);
+      // 11 reads, 1.5 s apart: up to 15 s.
+      expect(orders.fetchMyOrderStatus).toHaveBeenCalledTimes(11);
+      expect(orders.fetchMyOrderStatus).toHaveBeenCalledWith("o-new");
+      expect(screen.getByTestId("where").textContent).toBe("/shops/s1");
+      expect(screen.getByRole("group", { name: "How many Fig candle" }).textContent).toContain("1");
+    } finally {
+      vi.useRealTimers();
+    }
+  }, 20000);
+
+  it("SHO-198 phone app: a hold that lands after the first 4.5 s still goes to My orders, never the unpaid words", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      // Four reads (about 4.5 s, the old window) still say awaiting_hold, then the webhook marks it held.
+      orders.fetchMyOrderStatus
+        .mockResolvedValueOnce("awaiting_hold").mockResolvedValueOnce("awaiting_hold")
+        .mockResolvedValueOnce("awaiting_hold").mockResolvedValueOnce("awaiting_hold")
+        .mockResolvedValueOnce("awaiting_hold")
+        .mockResolvedValue("held");
+      await sendFromSheet();
+      await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
+      await waitFor(() => expect(screen.getByTestId("where").textContent).toBe("/shops/orders?sent=1"));
+      expect(orders.fetchMyOrderStatus).toHaveBeenCalledTimes(6);
+      expect(toast).not.toHaveBeenCalledWith(UNSURE);
+      expect(toast).not.toHaveBeenCalledWith(OLD_FACT);
+    } finally {
+      vi.useRealTimers();
+    }
+  }, 20000);
+
+  it("SHO-198 the unsure words are in English and Spanish and never claim nothing was charged", () => {
+    expect(enShopsBrowse["shb.ord.leftPaymentUnsure"]).toBe(UNSURE);
+    expect(esShopsBrowse["shb.ord.leftPaymentUnsure"]).toMatch(/Mis pedidos/);
+    expect(`${enShopsBrowse["shb.ord.leftPaymentUnsure"]} ${esShopsBrowse["shb.ord.leftPaymentUnsure"]}`).not.toMatch(/charged|cobr/i);
+  });
 
   it("SHO-198 phone app: a paid order goes to My orders with the Order sent words", async () => {
     orders.fetchMyOrderStatus.mockResolvedValue("held");
     await sendFromSheet();
     await waitFor(() => expect(screen.getByTestId("where").textContent).toBe("/shops/orders?sent=1"));
-    expect(toast).not.toHaveBeenCalledWith("You left the payment page. Nothing was charged. Your order is still here.");
+    expect(toast).not.toHaveBeenCalledWith(UNSURE);
   });
 
   it("SHO-198 web: back with ?sent=1 before the order is in shows Finishing your order, then the order once it arrives", async () => {

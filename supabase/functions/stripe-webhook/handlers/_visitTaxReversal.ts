@@ -165,8 +165,9 @@ function listRefunds(refunds: ReadonlyArray<{ id: string; amount?: number | null
  * keep-card-fee refund of a delivered order, and the tax on the kept card fee was reported as not collected while we
  * kept it (worked example: refund 2756 of a 2865 charge against a 2365 transaction reversed all 2365). The shop_refunds
  * row says exactly what came back of the taxed part: (taxed_base_cents - kept_cents) + (tax_cents - tax_kept_cents)
- * (2256 on the example). Only rows with taxed_base_cents (20261118060158 on) are exact; an older row, a hand refund
- * or a failed read keeps the amount (the share before this fix), and a failed read pages.
+ * (2256 on the example). Only rows with taxed_base_cents (20261118060158 on) are exact. An older row, a hand refund
+ * or a failed read is not exact: on a charge that carries a delivery or a setup fee (more than the transaction) its
+ * share is sized pro rata (amount x transaction / charge, rounded down), otherwise by its amount. A failed read pages.
  */
 async function shopRefundExactShares(
   // deno-lint-ignore no-explicit-any
@@ -189,12 +190,12 @@ async function shopRefundExactShares(
     .select("id, taxed_base_cents, kept_cents, tax_cents, tax_kept_cents")
     .in("id", [...byRow.keys()]);
   if (error) {
-    logStep("WARNING: could not read the Shops refund rows; their tax share is sized by amount", { chargeId, error: error.message });
+    logStep("WARNING: could not read the Shops refund rows; their tax share is sized pro rata or by amount", { chargeId, error: error.message });
     await postSlackOpsAlert({
       kind: "money_at_risk",
       severity: "warning",
-      title: "Shops refund: tax reversal sized by amount (refund row unreadable)",
-      message: `Charge ${chargeId}'s Shops refund rows could not be read (${error.message}), so each refund's Stripe Tax reversal was sized by its card amount. On a delivered order that reverses a few cents too much tax (the untaxed delivery). Compare each reversal with (taxed_base_cents - kept_cents) + (tax_cents - tax_kept_cents) of its shop_refunds row.`,
+      title: "Shops refund: tax reversal not exact (refund row unreadable)",
+      message: `Charge ${chargeId}'s Shops refund rows could not be read (${error.message}), so each refund's Stripe Tax reversal was not sized from its row. On a charge with a delivery or a setup fee, the share was sized pro rata (amount x transaction / charge, rounded down); otherwise by its amount. Either can differ from the exact share by a few cents. Compare each reversal with (taxed_base_cents - kept_cents) + (tax_cents - tax_kept_cents) of its shop_refunds row.`,
       fields: { Charge: chargeId, "Refund rows": [...byRow.keys()].join(", ") },
       oncePerDayKey: `shop-refund-tax-share:${chargeId}`,
     });

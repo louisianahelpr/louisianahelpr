@@ -13,7 +13,7 @@
  *      older base cannot quietly bring back notices that never retire.
  *
  * @mutate supabase/migrations/20261203232757_declutter_porch_notice_names_the_item.sql |     PERFORM public.declutter_notice_ref(p_order_id); -- Q2659\n    PERFORM public.declutter_notify(o.buyer_id, 'declutter_pickups', 'It''s on the porch |     PERFORM public.declutter_notify(o.buyer_id, 'declutter_pickups', 'It''s on the porch
- * @mutate supabase/migrations/20261102113853_declutter_notices_retire_when_their_subject_moves_on.sql |   INSERT INTO public.notifications (user_id, type, title, declutter_ref, message, link) |   INSERT INTO public.notifications (user_id, type, title, job_id, message, link)
+ * @mutate supabase/migrations/20261205191740_credential_rejection_reason_and_test_counterpart_guard.sql |   INSERT INTO public.notifications (user_id, type, title, declutter_ref, message, link) |   INSERT INTO public.notifications (user_id, type, title, job_id, message, link)
  * @mutate supabase/migrations/20261102113853_declutter_notices_retire_when_their_subject_moves_on.sql |      WHERE item_id = p_item_id AND status = 'open'\n    RETURNING id, buyer_id |      WHERE item_id = p_item_id\n    RETURNING id, buyer_id
  */
 import { describe, it, expect } from "vitest";

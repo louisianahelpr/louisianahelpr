@@ -159,6 +159,7 @@ rpc_exempt(fn, why) AS (
   ('helper_abort_job', 'writes applications + jobs UPDATE, both ban-gated'),
   ('helper_cancel_booking', 'writes applications + jobs UPDATE, both ban-gated'),
   ('helper_mark_on_the_way', 'writes job_tracking + jobs, both ban-gated'),
+  ('confirm_job_still_on', 'Q4-08 JOB-238 (20261206043000): its one write is the jobs UPDATE that stamps the day-before confirm of the caller (jobs UPDATE, ban-gated), with the notice to the other side in the same transaction, so a call by a banned account rolls back whole'),
   ('ack_backout_notice', 'only stamps a back-out notice addressed to the caller as seen (Q1575); changes nothing about any job or person'),
   ('mark_applications_viewed', 'writes applications UPDATE, ban-gated'),
   ('send_team_reply', 'writes messages INSERT, ban-gated (a banned user cannot reply in the Louisiana Helpr Team thread; PGlite 2026-10-09: account_restricted)'),

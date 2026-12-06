@@ -322,7 +322,7 @@ describe("fix queue 12-03 Q4-31", () => {
     const delivered = { ...SOLD, handover: "seller_delivery", delivery_cents: 1000, price_cents: 4500 };
     st.cart = [delivered];
     st.booking = { order_id: "o1", side: "seller", order_status: "paid", status: "booked", slot_start: "2026-12-10T15:00:00Z", slot_end: "2026-12-10T16:00:00Z",
-      delivery_cents: 1000, dropoff_area: "Lafayette", handoff: "door", dropoff_address: null, proposed_start: null, proposed_by: null, proposals_left: 2,
+      delivery_cents: 1000, dropoff_area: "Lafayette", handoff: "leave", dropoff_address: null, proposed_start: null, proposed_by: null, proposals_left: 2,
       delivered_at: null, delivered_photo_path: null, confirmed_at: null, not_delivered_from: null };
     const card = wrap(<SellerDeliveryStatus orderId="o1" side="seller" itemsCents={4500} />);
     expect((await screen.findByText(/after the handover/)).closest("[data-money-note]")?.textContent)
@@ -416,7 +416,7 @@ describe("fix queue 12-03 Q4-31", () => {
     expect(screen.getByText("$65.00")).toBeInTheDocument();
     expect(screen.getByText("From your jobs and Declutter sales")).toBeInTheDocument();
     c.unmount();
-    // The Earned card for a seller with no jobs and no tips: no "· 0 jobs", no "$0.00 in tips" column.
+    // The Earned card for a seller with no jobs and no tips (DEC-293, 2026-12-05): no "· 0 jobs", no "$0.00 in tips" column.
     const props = { loading: false, range: "lifetime" as const, onRangeChange: () => {}, earnedDollars: 0, jobCount: 0, saleCount: 0, tipsDollars: 0, tipCount: 0, inProgressCount: 0 };
     const d = wrap(<EarningsSummaryCard {...props} hasSales />);
     expect(d.container.textContent).not.toMatch(/0 jobs/);

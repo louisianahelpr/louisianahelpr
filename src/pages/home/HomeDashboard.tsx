@@ -38,7 +38,7 @@ import { PayoutFailedCard } from "@/components/money/payoutFailedOnDemand";
 import { FirstJobHome, useFirstJobState } from "./homeDashboard/FirstJobHome";
 import { profileHasTown } from "./homeDashboard/profileHasTown";
 import { PosterFirstJobCard, usePosterFirstJob } from "./homeDashboard/PosterFirstJobCard";
-import { HelprsNearYou } from "./homeDashboard/HelprsNearYou";
+import { HelprsNearYou } from "./homeDashboard/helprsNearYouOnDemand";
 import { useHomeTopSettled, useHoldWhileFirstVisitReads } from "./homeDashboard/homeTopSettled";
 import { HeldBlocksSkeleton } from "./homeDashboard/HeldBlocksSkeleton";
 import { HOME_NEEDS_YOU_MIN_PX } from "@/lib/homeSkeleton";

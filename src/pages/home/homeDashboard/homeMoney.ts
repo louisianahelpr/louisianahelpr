@@ -1,9 +1,7 @@
 import type { User as SupaUser } from "@supabase/supabase-js";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useFeature } from "@/hooks/useFeature";
-import type { OrderManagerShare } from "@/lib/declutter/managerMode";
 import type { CartLine } from "@/lib/declutter/api";
-import type { FeeOwed } from "@/components/money/payoutProblems";
 import { useProfileEarnings } from "@/hooks/useProfileTabData";
 import { useFirstPayoutFeeDollars, useFirstPayoutFeeKnown } from "@/hooks/useFirstPayoutFee";
 import { tierFeePercent } from "@/lib/subscriptionTiers";
@@ -14,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { formatName } from "@/lib/utils";
 import { heldForYou, heldRows, spentRows } from "@/lib/posterSpend";
+import { loadModule, untilReload } from "@/lib/loadModule";
 
 export interface HomeMoney {
   /**
@@ -78,31 +77,10 @@ export interface HomeMoney {
 function hasPaidSale(cart: readonly Pick<CartLine, "my_side" | "status">[] | null | undefined): boolean {
   return !!cart?.some((l) => l.my_side === "seller" && l.status === "paid");
 }
-type HomeSales = { cents: number; count: number; titles: string[]; afterHandoverCents?: number };
-async function fetchSalesToSend(uid: string, managerOn: boolean, cart: CartLine[] | null): Promise<HomeSales> {
-  const [{ fetchMySalePayouts }, { saleStillToSend }, { salesBeforeHandoverNet }, { fetchFeesOwed }] = await Promise.all([
-    import("@/lib/declutter/salePayouts"),
-    import("@/lib/declutter/payoutWords"),
-    import("@/components/profile/earningsTab/salesComing"),
-    import("@/components/money/payoutProblems"),
-  ]);
-  const sellerPaid = hasPaidSale(cart);
-  const shareRead: Promise<OrderManagerShare[]> = managerOn && sellerPaid ? import("@/lib/declutter/managerMode").then((m) => m.fetchOrderManagerShares()) : Promise.resolve([]);
-  const [all, shares, owed] = await Promise.all([
-    fetchMySalePayouts(uid),
-    shareRead.catch((): OrderManagerShare[] => []),
-    sellerPaid ? fetchFeesOwed(uid).catch((): FeeOwed[] => []) : Promise.resolve([] as FeeOwed[]),
-  ]);
-  const rows = all.filter(saleStillToSend);
-  const before = cart ? salesBeforeHandoverNet(cart, all, shares, owed) : null;
-  const laterCents = before && before.cents > 0 ? before.cents : 0;
-  return {
-    cents: rows.reduce((n, r) => n + r.amount_cents, 0) + laterCents,
-    count: rows.length + (before && laterCents > 0 ? before.count : 0),
-    titles: [...rows.flatMap((r) => r.items ?? []), ...(before && laterCents > 0 ? before.titles : [])],
-    ...(laterCents > 0 ? { afterHandoverCents: laterCents } : {}),
-  };
-}
+// Each read is made on the loaded module, outside Vite's import().then wrapper (dynamicImportThenDoesNoWork).
+const myReadsApi = () => loadModule(() => import("@/lib/declutter/myReads"));
+// The sale reads themselves (fetchSalesToSend) load beside Home's first draw, not with it (land #5157, Q178).
+const homeSalesApi = () => loadModule(() => import("./homeSalesToSend"));
 
 export function useHomeMoney(user: SupaUser | null, opts: { withSales?: boolean } = {}): HomeMoney {
   const uid = user?.id;
@@ -116,13 +94,16 @@ export function useHomeMoney(user: SupaUser | null, opts: { withSales?: boolean 
   // itself when the badge read is on its old call, so Home never sends a second declutter_my_cart call for this.
   const cartQ = useQuery({
     queryKey: ["declutter", "my-cart"],
-    queryFn: () => import("@/lib/declutter/myReads").then((m) => m.fetchMyCart()),
+    queryFn: () => myReadsApi().then((m) => (m ? m.fetchMyCart() : untilReload())),
     enabled: false,
   });
   const cartKnown = cartQ.data !== undefined || cartQ.isError;
   const salesQ = useQuery({
     queryKey: ["declutter", "sale-payouts", uid ?? "", "home-to-send", managerOn],
-    queryFn: () => fetchSalesToSend(uid!, managerOn, cartQ.isError ? null : cartQ.data ?? null),
+    queryFn: () => {
+      const cart = cartQ.isError ? null : cartQ.data ?? null;
+      return homeSalesApi().then((m) => (m ? m.fetchSalesToSend(uid!, managerOn, cart, hasPaidSale(cart)) : untilReload()));
+    },
     enabled: salesOn && cartKnown,
     staleTime: 60_000,
   });

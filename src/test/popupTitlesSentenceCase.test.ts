@@ -13,7 +13,7 @@
  * @mutate src/components/profile/AvatarCropDialogView.tsx | "Position your photo" | "Position Your Photo"
  * @mutate src/components/PhotoProof.tsx | "After"} photos`} | "After"} Photos`}
  * @mutate src/lib/i18n/enMessages.ts | "msg.editTitle": "Edit message", | "msg.editTitle": "Edit Message",
- * @mutate src/components/profile/EarningsTab.tsx | "Unlock instant cash out" | "Unlock Instant Cash out"
+ * @mutate src/components/profile/earningsTab/InstantPayoutUpgradeSheet.tsx | "Unlock instant cash out" | "Unlock Instant Cash out"
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";

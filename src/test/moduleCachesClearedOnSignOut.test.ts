@@ -27,6 +27,10 @@ type Kind =
 
 const CLASSIFIED: Record<string, Kind> = {
   "src/components/payments/EmbeddedCheckoutSheet.tsx:stripeByKey": { kind: "not-user-data", why: "one Stripe.js loader per PUBLIC publishable key (test or live mode, phase W 11-27); the same for every member, holds no session, card or account data" },
+  "src/components/QuietBoundary.tsx:reported": { kind: "not-user-data", why: "which piece crashed with which error message (source + message), so a quiet crash is reported to Sentry once per page load, not on every redraw; nothing about the account" },
+  "src/lib/declutter/errors.ts:DESIGNED_KEYS": { kind: "not-user-data", why: "a static table from a Declutter add-on's English refusal words to their Spanish key (DEC-090, filled at import by bundleErrors.ts and tradeErrors.ts); the same for every member" },
+  "src/lib/ownBottomBar.ts:listeners": { kind: "not-user-data", why: "subscriber callbacks told when a screen pins or unpins its own bottom bar (DEC-218), so the Online chip stays off it; a count of pinned bars, nothing about the account" },
+  "src/lib/payoutSetupQueries.ts:clearedFor": { kind: "not-user-data", why: "the user ids whose payout account a payout read cleared in this tab (DEC-285), only so the other read in flight says why setup is back; read with has(the same viewer's id from the user-scoped query key), so another account on the device never matches, and it holds no account data beyond that id" },
   "src/components/ui/stickyActionHeight.ts:heights": { kind: "not-user-data", why: "the painted height of each mounted phone StickyActionBar, by a throwaway key per bar (deep audit 11-22 #13), so a toast clears the tallest; pixel sizes, emptied as each bar unmounts, nothing about the account" },
   "src/components/mobileNav/useShopTalksInBadge.ts:reads": { kind: "keyed-by-user-id" },
   "src/components/mobileNav/useShopTalksInBadge.ts:frontSubs": { kind: "not-user-data", why: "subscriber callbacks for 'the app came back to the front' (shared shop chat badge read, 11-15): a counter of visibility changes, nothing about the account" },

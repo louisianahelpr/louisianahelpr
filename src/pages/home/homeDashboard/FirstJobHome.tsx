@@ -1,6 +1,7 @@
+import { lazy, Suspense } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
-import { PayoutSetupPausedNotice } from "@/components/payouts/PayoutSetupPausedNotice";
+import { loadModule, untilReload } from "@/lib/loadModule";
 import { useNavigate } from "react-router-dom";
 import { ListRow } from "@/components/ui/ListRow";
 import { ChevronRight } from "lucide-react";
@@ -20,6 +21,12 @@ import { JobAlertsCard } from "./JobAlertsCard";
 import type { Profile } from "@/components/profile/profileLanding/types";
 import "@/lib/i18n/enHome";
 import { t as tr } from "@/lib/i18n/language";
+
+// The paused-payout note under the checklist: its code is fetched only when it can show (payout setup paused, payouts
+// not on, and the checklist drawn, which the new-member guide hides), not on every member's Home (land #5157, Q178).
+const PayoutSetupPausedNotice = lazy(() =>
+  loadModule(() => import("@/components/payouts/PayoutSetupPausedNotice")).then((m) => (m ? { default: m.PayoutSetupPausedNotice } : untilReload())),
+);
 
 /** Jobs near you shows this many; the count beside the heading is the real total up to NEAR_CAP. */
 const NEAR_SHOWN = 3;
@@ -221,7 +228,7 @@ export function FirstJobHome({ profile, alertsOff, withGuide = false }: {
       {/* FTU-0098 (fix queue 12-03): the same card as Get started and the poster's first-job checklist. */}
       {!withGuide && <section aria-label={tr("home.fj.title")} className="liquid-glass p-card flex flex-col gap-1">
         <ChecklistProgress title={tr("home.fj.title")} steps={steps} />
-        {payoutStepPaused && <PayoutSetupPausedNotice compact className="mt-2" />}
+        {payoutStepPaused && <Suspense fallback={null}><PayoutSetupPausedNotice compact className="mt-2" /></Suspense>}
       </section>}
 
       {!withGuide && <JobsNearYouList jobs={jobs} />}

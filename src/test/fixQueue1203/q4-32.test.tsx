@@ -24,7 +24,7 @@
  * @mutate src/components/declutter/DeclutterHomeView.tsx | tradedFor.get(item.id) ?? null, waitOf(item.id)); | tradedFor.get(item.id) ?? null);
  * @mutate src/hooks/useStartPayoutSetup.ts | return_url: getMoneyReturnUrl(), | return_url: window.location.href,
  * @mutate src/components/AwardGateDialog.tsx | return_url: getMoneyReturnUrl(), collect | return_url: window.location.href, collect
- * @mutate src/lib/authRedirects.ts | export const MONEY_PATH = "/profile?tab=earnings"; | export const MONEY_PATH = "/jobs";
+ * @mutate src/lib/authRedirects.ts | const MONEY_PATH = "/profile?tab=earnings"; | const MONEY_PATH = "/jobs";
  * @mutate src/lib/payoutSetupQueries.ts | return { ...NO_PAYOUT_ACCOUNT, cleared: true }; | return NO_PAYOUT_ACCOUNT;
  * @mutate src/lib/payoutSetupQueries.ts |     if (status && !status.connected && clearedFor.has(viewerOf(ctx))) return { ...status, cleared: true }; |
  * @mutate src/lib/payoutSetupQueries.ts |         clearedFor.add(viewer); |
@@ -152,7 +152,6 @@ describe("FTU-0670 / DEC-291 / FTU-1346 / FTU-1447: back from Stripe", () => {
 
   it("FTU-1447: getMoneyReturnUrl is Money on this site's own origin (web), and the NB-001 tagged site URL in the app", async () => {
     const real = await vi.importActual<typeof import("@/lib/authRedirects")>("@/lib/authRedirects");
-    expect(real.MONEY_PATH).toBe("/profile?tab=earnings");
     // eslint-disable-next-line no-restricted-syntax -- the expected value of a test assertion; it never leaves the device.
     expect(real.getMoneyReturnUrl()).toBe(`${window.location.origin}/profile?tab=earnings`);
     const loc = window.location;

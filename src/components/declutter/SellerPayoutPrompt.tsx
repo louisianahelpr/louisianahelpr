@@ -64,7 +64,7 @@ export function declutterMoneyWaiting(cart: CartLine[], payouts: (MyPayout & { i
 }
 
 // FTU-1772 / DEC-289: the pure money sums live in declutterSaleMoney (small, so You › Money can use them too).
-export { declutterPromptAmounts, declutterSalesBeforeHandover } from "@/components/declutter/declutterSaleMoney";
+export { declutterSalesBeforeHandover } from "@/components/declutter/declutterSaleMoney";
 
 /** "Oak chair", "Oak chair and Blue mug", "Oak chair, Blue mug and 1 more": every item the money is for, counted. */
 export function soldWords(titles: string[]): string {

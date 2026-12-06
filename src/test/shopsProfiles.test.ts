@@ -212,6 +212,8 @@ describe("Shops slice 1: hidden, gated, no contact details (20261017061155)", ()
       "20261206165330_shops_digital_report_once.sql": ["already_reported"],
       // Fix queue 12-03 Q1-27: no review across a block (SHO-416).
       "20261206172033_shops_reviews_block_and_one_per_buyer.sql": ["review_blocked"],
+      // Fix queue 12-03 Q5-106 SHO-428: a review is refused once the order's 30-day window is shut or a problem is open.
+      "20261204071406_shops_reviews_mine_window_and_sent_line.sql": ["review_window_closed"],
     };
     for (const [file, codes] of Object.entries(HELPR_FILES)) {
       const sql = blankSqlComments(readFileSync(join(MIG_DIR, file), "utf8"));

@@ -272,7 +272,7 @@ const DesktopSidebarRail = () => {
                   data-sidebar-heading
                   onClick={() => { if (location.pathname === path) announceTabReselect(path); }}
                   onMouseEnter={() => prefetchRoute(path)}
-                  className="mt-2 flex min-h-8 w-full items-center gap-2 px-3 pt-2 pb-1 text-left font-sans text-ds-12 font-semibold uppercase tracking-[0.08em] transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
+                  className="mt-2 flex min-h-8 w-full items-center gap-2 px-3 pt-2 pb-1 text-left font-sans text-ds-12 font-semibold uppercase tracking-[0.08em] transition-colors link-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
                   style={{ color: active ? "hsl(var(--bark))" : "hsl(var(--muted-foreground))" }}
                 >
                   {shown}

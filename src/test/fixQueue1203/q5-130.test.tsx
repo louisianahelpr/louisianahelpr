@@ -17,7 +17,7 @@
  * @mutate src/lib/guideQa.mjs | `Tap any card. It opens that sponsor's own website | `Of the ${rows.length} gifts, ${own} open the sponsor's own website
  * @mutate src/pages/info/giftGuides/GiftGuidesPhoneNav.tsx |           setFailed(true); |           setFailed(false);
  */
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, waitFor } from "@testing-library/react";
 import fs from "node:fs";
 import path from "node:path";
 import { MemoryRouter, Route, Routes } from "react-router-dom";

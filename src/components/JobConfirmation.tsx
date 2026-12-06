@@ -21,6 +21,7 @@ import { JOB_TIMEZONE } from "../../supabase/functions/_shared/cancellationFee";
 import { toast } from "sonner";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
 import { report } from "@/lib/errorLogger";
+import { rpcErrorCode } from "@/lib/lifecycleErrors";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { recordConfirmInActivityCache } from "@/lib/confirmActivityCache";
 import { JobStepRowSlot } from "@/components/job-card/jobStepRow";
@@ -283,12 +284,12 @@ export function JobConfirmation({
       if (error) throw error;
       if (typeof data === "string" && data) confirmedAt = data;
     } catch (err) {
-      const errText = err instanceof Error ? err.message : String((err as { message?: unknown } | null)?.message ?? err);
+      const code = await rpcErrorCode("confirm_job_still_on", err);
       // Expected answers, not faults: none goes to Sentry. confirm_not_open is a phone clock running ahead of the
       // server's (the card opened a little early); not_signed_in is a lapsed session.
-      const jobGone = /job_not_live|not_your_job|job_not_found|confirm_closed/.test(errText);
-      const notOpen = /confirm_not_open/.test(errText);
-      const signedOut = /not_signed_in/.test(errText);
+      const jobGone = code === "job_not_live" || code === "not_your_job" || code === "job_not_found" || code === "confirm_closed";
+      const notOpen = code === "confirm_not_open";
+      const signedOut = code === "not_signed_in";
       if (!jobGone && !notOpen && !signedOut) {
         report(err, { tags: { source: "JobConfirmation.handleConfirm" }, context: { jobId, field } });
       }

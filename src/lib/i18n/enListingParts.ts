@@ -548,7 +548,7 @@ export const enListingParts = {
   "lp.mv.nameNotSaved": "Your items are listed, but the sale name didn't save. Save it again above.",
   "lp.ed.waysFailed": "We couldn't load how buyers can get it. Try again before you save.",
   // DEC-357 / DEC-216 (audit 12-03): SellerDeliverySettings, in the member's language.
-  "lp.sd.offSummary": "Off. Turn it on to offer delivery at checkout.",
+  "lp.sd.offSummary": "Turn it on to offer delivery at checkout.",
   "lp.sd.onSummary": "On · {terms} · up to {miles} miles",
   "lp.sd.loadFailed": "We couldn't load your delivery setting.",
   "lp.sd.yourDelivery": "Your delivery",

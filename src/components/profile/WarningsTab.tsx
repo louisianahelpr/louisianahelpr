@@ -22,8 +22,8 @@ interface WarningsTabProps {
 }
 
 // JOB-411 (audit 12-03): each violation type is read on its OWN ladder (accountStanding.ts): the Helpr's late cancels
-// on RELIABILITY_LADDER_RUNGS (4 rungs), the poster's cancels on CANCELLATION_LADDER_RUNGS (3), no-shows on
-// NO_SHOW_LADDER_RUNGS (2). The rung sentences come from src/lib/reliabilityLadder.ts, never typed here.
+// on RELIABILITY_LADDER_RUNGS (4 rungs), the poster's cancels on CANCELLATION_LADDER_RUNGS (3), no-shows on their 2-rung
+// ladder. Each rung is an i18n key (acct.rung*) that accountStanding.ts returns, so Spanish readers get Spanish.
 import { accountStanding } from "@/components/profile/accountStanding";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import "@/lib/i18n/enAccount";
@@ -70,9 +70,11 @@ export function WarningsTab({ violations, loading: violationsLoading, onBack }: 
   const segments = standing.kind === "strike" || standing.kind === "suspended" ? Math.max(standing.of, 1) : 3;
   const filled = standing.kind === "banned" ? 3 : standing.kind === "good" ? 0 : standing.n;
   const ladderName = (type: string) => (LADDER_NAME[type] ? t(LADDER_NAME[type]) : type.replace(/_/g, " "));
-  const standingBody = (s: { type: string; now: string; next: string | null }) =>
-    [t("acct.standingNow", { ladder: ladderName(s.type), rung: s.now }), s.next ? t("acct.standingNext", { rung: s.next }) : ""]
-      .filter(Boolean).join(" ");
+  const standingBody = (s: { type: string; nowKey: MsgKey | null; nextKey: MsgKey | null }) =>
+    [
+      s.nowKey ? t("acct.standingNow", { ladder: ladderName(s.type), rung: t(s.nowKey) }) : "",
+      s.nextKey ? t("acct.standingNext", { rung: t(s.nextKey) }) : "",
+    ].filter(Boolean).join(" ");
 
   return (
     <ProfileTabBody>
@@ -163,9 +165,9 @@ export function WarningsTab({ violations, loading: violationsLoading, onBack }: 
               );
             };
             if (standing.kind === "banned") return renderHero(Shield, "destructive", t("acct.banned"), t("acct.bannedBody"), true);
-            // The rung sentences come from reliabilityLadder.ts (through accountStanding), not from here: three
-            // surfaces used to hand-type a ladder, and "five strikes is a ban" shipped for weeks after the RPC moved.
-            // `now` is the rung the account is ON; `next` is what the one after it costs.
+            // The rungs come from accountStanding (keys tied to reliabilityLadder.ts), not from here: three surfaces
+            // used to hand-type a ladder, and "five strikes is a ban" shipped for weeks after the RPC moved.
+            // `nowKey` is the rung the account is ON; `nextKey` is what the one after it costs.
             if (standing.kind === "suspended") return renderHero(AlertTriangle, "orange", t("acct.suspended"), standing.type ? standingBody(standing) : "", true);
             if (standing.kind === "strike") return renderHero(
               AlertTriangle, "amber",

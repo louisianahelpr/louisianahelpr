@@ -1746,6 +1746,19 @@ export default defineConfig(({ mode, command }) => ({
               minSize: 0,
               includeDependenciesRecursively: false
             },
+            // The Declutter sale payout reads (salePayouts.ts, land #5157, Q178): You › Money's reads, Home's sale tile
+            // (a lazy import in homeMoney.ts) and Declutter's sale cards share them. Once Profile's first screen stopped
+            // importing useEarningsData, bootReach filed the module under signed-in-deep, so the Earnings tab took that
+            // whole chunk and its closure (/profile?tab=earnings 379 -> 620 KB gz, 5 -> 6 rounds, CI 47675819473), and
+            // Home's lazy import of it carried that chunk's preload list (the same build: MoneyTilesLoading, on /home's
+            // path, 3.38 -> 4.37 KB gz with no source change).
+            {
+              name: "sale-payouts",
+              test: /[\\/]src[\\/]lib[\\/]declutter[\\/]salePayouts\.ts$/,
+              priority: 19,
+              minSize: 0,
+              includeDependenciesRecursively: false
+            },
             // Q2705 pass 2 (11-17): the leaves signed-in /jobs' Browse screen runs (the apply flow's lifecycle errors and
             // online check, jobLinkRef, deepLinkRouter...). In leaves, /jobs also downloaded the next-step line, celebrate
             // and the payout reads, and through NextStep's import the whole signed-in-shared chunk (20.6 KB gz).

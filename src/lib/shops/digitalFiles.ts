@@ -11,6 +11,7 @@ import { unwrap } from "@/lib/supabaseResult";
 import { rpcErrorMessage } from "./rpcErrorCopy";
 import { openExternalUrl } from "@/lib/openExternalUrl";
 import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopOrders";
 import { report } from "@/lib/errorLogger";
 import { DIGITAL_MAX_BYTES, DIGITAL_MAX_FILES, digitalExtFromName } from "../../../supabase/functions/_shared/digitalFileCheck";
 

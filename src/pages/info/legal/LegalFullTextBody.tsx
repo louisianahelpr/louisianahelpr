@@ -42,7 +42,7 @@ export function LegalFullTextBody({ doc }: { doc: LegalFullTextDoc }) {
   const textRef = useRef<HTMLDivElement>(null);
   const links = useSectionLinks(textRef);
   return (
-    <div className="page-measure mx-auto lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-8" data-legal-full-text={doc} id="legal-full-top">
+    <div className="page-measure mx-auto lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-x-8" data-legal-full-text={doc} id="legal-full-top">
       {links.length > 1 && (
         <nav aria-label={wl("fd.legal.onThisPage", "On this page")} data-legal-jump=""
           className="mb-3 rounded-[20px] border border-border bg-card px-4 py-3 lg:order-2 lg:mb-0 lg:sticky lg:top-24 lg:self-start">

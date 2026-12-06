@@ -7,7 +7,7 @@
  *   - the column is NOT in shop_handovers' column grant to authenticated (only an admin reads it, through the queue);
  *   - Admin -> Shops shows it (AdminShopsOrders.test.tsx case 8).
  *
- * @mutate supabase/migrations/20261203170024_shops_admin_queue_helpr_photos.sql |              h.ready_photo_path, h.ready_at, h.problem_photo_path, o.is_seed |              h.ready_photo_path, h.ready_at, o.is_seed
+ * @mutate supabase/migrations/20261205191413_shops_admin_queue_strike_names_payout_waits.sql |              h.ready_photo_path, h.ready_at, h.problem_photo_path, o.is_seed |              h.ready_photo_path, h.ready_at, o.is_seed
  * @mutate supabase/migrations/20261107035259_shops_admin_answer_photo.sql |                                                                  THEN EXCLUDED.problem_photo_path |                                                                  THEN NULL
  * @mutate supabase/migrations/20261107035259_shops_admin_answer_photo.sql |                                                                  ELSE public.shop_handovers.problem_photo_path END; |                                                                  ELSE EXCLUDED.problem_photo_path END;
  */

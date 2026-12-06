@@ -10,13 +10,17 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { jobStatusLabel } from "@/lib/statusLabels";
 import type { Job } from "./types";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enJobPoster";
+import { adminCanCancelJob } from "./adminCancelJob";
 
-type OverrideStatus = "open" | "completed" | "cancelled";
+// JOB-563: no "completed": writing it left the money in escrow and told the Helpr "Job completed!" with nothing paid.
+type OverrideStatus = "open" | "cancelled";
 
 interface StatusOverrideDialogProps {
   open: boolean;
   detailJob: Job | null;
-  overrideStatus: OverrideStatus;
+  overrideStatus: OverrideStatus | null;
   overrideReason: string;
   overriding: boolean;
   onOpenChange: (open: boolean) => void;
@@ -54,12 +58,14 @@ export const StatusOverrideDialog = ({
           </DialogBody>
           <div className="space-y-1.5">
             <p className="text-ds-11 font-semibold uppercase tracking-wide text-muted-foreground">Set status to</p>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               {([
                 { id: "open", label: "Re-open", tone: "border-primary/40 bg-primary/10 text-primary" },
-                { id: "completed", label: "Mark complete", tone: "border-primary/40 bg-primary/10 text-primary" },
                 { id: "cancelled", label: "Cancel", tone: "border-destructive/40 bg-destructive/10 text-destructive-ink" },
-              ] as const).map((opt) => {
+              ] as const)
+                // JOB-562: no Cancel once the money is paid or about to be (admin_cancel_job refuses it: Refund Poster).
+                .filter((opt) => opt.id !== "cancelled" || (detailJob ? adminCanCancelJob(detailJob) : false))
+                .map((opt) => {
                 const active = overrideStatus === opt.id;
                 return (
                   <button
@@ -80,6 +86,7 @@ export const StatusOverrideDialog = ({
               Refunds aren't issued automatically — use the Refund Poster
               button if money also needs to move.
             </p>
+            <p className="text-ds-10 text-muted-foreground">{t("jp.adminOverrideNoComplete")}</p>
           </div>
           <Textarea
             aria-label="Reason for status override"
@@ -99,9 +106,9 @@ export const StatusOverrideDialog = ({
           </DialogSecondaryAction>
           <DialogPrimaryAction
             onClick={onConfirm}
-            disabled={overriding || !overrideReason.trim()}
+            disabled={overriding || !overrideReason.trim() || !overrideStatus}
           >
-            {overriding ? "Updating…" : `Set to ${overrideStatus}`}
+            {overriding ? "Updating…" : overrideStatus ? `Set to ${overrideStatus}` : t("jp.adminOverridePick")}
           </DialogPrimaryAction>
         </DialogFooter>
       </DialogContent>

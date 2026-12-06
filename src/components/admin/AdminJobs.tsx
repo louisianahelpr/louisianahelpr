@@ -22,6 +22,7 @@ import { RefundJobDialog } from "./adminJobs/RefundJobDialog";
 import { toastHelprFaultOutcome } from "./helprFault/helprFault";
 import { useHelprFaultForm } from "./helprFault/useHelprFaultForm";
 import { StatusOverrideDialog } from "./adminJobs/StatusOverrideDialog";
+import { adminCancelJob } from "./adminJobs/adminCancelJob";
 import { activityLinkFor, notifyJobParty } from "./adminJobs/notifyJobParty";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { requireBiometric } from "@/lib/biometricGate";
@@ -76,7 +77,8 @@ const AdminJobs = () => {
   // cancel a job out of band. Tracked separately from the regular
   // remove flow so the audit row captures the new target status.
   const [overrideOpen, setOverrideOpen] = useState(false);
-  const [overrideStatus, setOverrideStatus] = useState<"open" | "completed" | "cancelled">("open");
+  // JOB-563: no preselected status (Re-open was picked for a cancelled job, Mark complete for the rest).
+  const [overrideStatus, setOverrideStatus] = useState<"open" | "cancelled" | null>(null);
   const [overrideReason, setOverrideReason] = useState("");
   const [overriding, setOverriding] = useState(false);
   const [filter, setFilter] = useState<"all" | "flagged" | "resolved" | "ghost" | "active">("active");
@@ -161,31 +163,10 @@ const AdminJobs = () => {
     setDeleting(true);
 
     try {
-      // Soft-delete: mark as cancelled with removal reason
-      const { data: { user } } = await supabase.auth.getUser();
-      // .select("id"): an admin removal that matches zero rows returns
-      // error === null, and both parties used to be notified that a job was
-      // removed while it stayed live on the board.
-      unwrapMutation(
-        await supabase
-          .from("jobs")
-          .update({
-            status: "cancelled",
-            cancellation_reason: `[Admin removed] ${deleteReason}`,
-            cancelled_at: new Date().toISOString(),
-            cancelled_by: user?.id || null,
-            removal_reason: deleteReason,
-            removed_at: new Date().toISOString(),
-            removed_by: user?.id || null,
-          })
-          .eq("id", detailJob.id)
-          .select("id"),
-        {
-          action: "remove this job",
-          rejectedMessage: "This job wasn't removed — it may have already been cancelled. Refresh the list.",
-          context: { jobId: detailJob.id },
-        },
-      );
+      // JOB-562: through admin_cancel_job, never a raw status write. It refuses a job whose money is paid or about to
+      // be (Refund Poster moves that), and records the removal as the admin's, so the poster is refunded in full with
+      // no late-cancel fee. A refusal or a moved job throws before anyone is notified.
+      await adminCancelJob({ jobId: detailJob.id, expectedStatus: detailJob.status, reason: deleteReason.trim(), removal: true });
 
       // The status trigger logs a bare job_status_override when the status
       // actually changes; this row carries WHAT the admin did and WHY (Q76).
@@ -315,15 +296,14 @@ const AdminJobs = () => {
   };
 
   const handleStatusOverride = async () => {
-    if (!detailJob || !overrideReason.trim()) return;
+    if (!detailJob || !overrideReason.trim() || !overrideStatus) return;
     setOverriding(true);
     try {
       const { data: { user } } = await supabase.auth.getUser();
       const previousStatus = detailJob.status;
       const updates: TablesUpdate<"jobs"> = { status: overrideStatus };
       // Re-opening clears cancellation columns so the job is genuinely
-      // re-bookable. Mark-complete sets completed_at if the column is
-      // present; the existing column nullable defaults handle older rows.
+      // re-bookable. (JOB-563: there is no Mark complete; it never paid the Helpr.)
       if (overrideStatus === "open") {
         updates.cancellation_reason = null;
         updates.cancelled_at = null;
@@ -333,6 +313,10 @@ const AdminJobs = () => {
         updates.cancelled_at = new Date().toISOString();
         updates.cancelled_by = user?.id || null;
       }
+      // JOB-562: a cancel goes through admin_cancel_job (refuses settled money, refunds the poster with no fee), with
+      // the same compare-and-set on the status the admin was looking at.
+      const cancelling = overrideStatus === "cancelled";
+      if (cancelling) await adminCancelJob({ jobId: detailJob.id, expectedStatus: previousStatus, reason: overrideReason.trim(), removal: false });
 
       // .select("id"): an override that matches zero rows returns
       // error === null, and both parties were then told the status changed —
@@ -345,7 +329,7 @@ const AdminJobs = () => {
       // means someone changed the job first: unwrapMutation throws, the admin
       // is told to reload, and nobody is notified. Covered by
       // scripts/check-race-class.mjs (src/test/raceClassGuard.test.ts).
-      unwrapMutation(
+      if (!cancelling) unwrapMutation(
         await supabase
           .from("jobs")
           .update(updates)
@@ -393,7 +377,7 @@ const AdminJobs = () => {
       setJobs((prev) => prev.map((j) => j.id === detailJob.id ? { ...j, ...updates } as Job : j));
       setOverrideOpen(false);
       setOverrideReason("");
-      setOverrideStatus("open");
+      setOverrideStatus(null);
       setDetailJob(null);
     } catch (err) {
       // mutationErrorMessage, not err.message: a WriteRejectedError's `message`
@@ -401,7 +385,7 @@ const AdminJobs = () => {
       // `instanceof Error` is true of it — so the raw read showed that string
       // to an admin. This picks the userMessage when there is one.
       // accept_required (Q1180): an offer the Helpr has not accepted cannot be pushed forward, even by an admin.
-      toast.error(lifecycleErrorMessage(err) ?? mutationErrorMessage(err, "Couldn't override status — try again."));
+      toast.error(lifecycleErrorMessage(err) ?? mutationErrorMessage(err, userFacingError(err, "Couldn't override status — try again.")));
     } finally {
       setOverriding(false);
     }
@@ -541,9 +525,9 @@ const AdminJobs = () => {
         onReopenFlag={reopenFlag}
         onMarkFlagResolved={markFlagResolved}
         onOpenDelete={() => setDeleteOpen(true)}
-        onOpenOverride={(job) => {
-          // Pre-pick a sensible target based on current state.
-          setOverrideStatus(job.status === "cancelled" ? "open" : "completed");
+        onOpenOverride={() => {
+          // JOB-563: nothing picked; the admin chooses (a pre-picked Re-open made an unfunded open job of a refunded one).
+          setOverrideStatus(null);
           setOverrideOpen(true);
         }}
         onOpenRefund={() => setRefundOpen(true)}

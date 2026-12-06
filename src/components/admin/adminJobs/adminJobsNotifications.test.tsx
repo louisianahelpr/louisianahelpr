@@ -80,6 +80,8 @@ vi.mock("@/integrations/supabase/client", () => ({
       getSession: async () => ({ data: { session: { user: { id: "admin-1" } } } }),
     },
     rpc: async (fn: string, args: Record<string, unknown>) => {
+      // JOB-562: Remove Job now goes through admin_cancel_job (the job write), not a jobs UPDATE; it is not a seed question.
+      if (fn === "admin_cancel_job") return { data: null, error: jobUpdateResult.error };
       seedCalls.push({ fn, args });
       return seedAnswer[String(args.p_recipient)] ?? { data: false, error: null };
     },

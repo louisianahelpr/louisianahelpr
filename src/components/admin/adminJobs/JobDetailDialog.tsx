@@ -18,6 +18,7 @@ import { useInAppPhotoViewer } from "@/components/useInAppPhotoViewer";
 import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
 import { useViewerIsJobParty } from "../useViewerIsJobParty";
 import { t } from "@/lib/i18n/language";
+import { adminCanCancelJob } from "./adminCancelJob";
 import "@/lib/i18n/enJobPoster";
 
 interface JobDetailDialogProps {
@@ -224,7 +225,11 @@ export const JobDetailDialog = ({
                 {viewerIsParty && (
                   <p role="status" className="w-full text-ds-13 text-foreground" data-testid="admin-job-party">{t("jp.adminParty")}</p>
                 )}
-                {!viewerIsParty && (
+                {/* JOB-562: no Remove once the money is paid or about to be (Refund Poster moves it); admin_cancel_job refuses it too. */}
+                {!viewerIsParty && !adminCanCancelJob(detailJob) && detailJob.status !== "cancelled" && (
+                  <p className="w-full text-ds-13 text-muted-foreground" data-testid="admin-job-no-cancel">{t("jp.adminNoCancelPaid")}</p>
+                )}
+                {!viewerIsParty && adminCanCancelJob(detailJob) && (
                 <Button
                   variant="destructive"
                   size="sm"

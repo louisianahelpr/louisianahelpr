@@ -17670,6 +17670,15 @@ export type Database = {
         Returns: Json
       }
       admin_ban_settlement_reviews: { Args: never; Returns: Json }
+      admin_cancel_job: {
+        Args: {
+          p_expected_status: string
+          p_job_id: string
+          p_reason: string
+          p_removal: boolean
+        }
+        Returns: undefined
+      }
       admin_booking_sources: {
         Args: never
         Returns: {

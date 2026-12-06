@@ -7868,7 +7868,7 @@
     },
     {
       "file": "src/components/declutter/GoOnlineCard.tsx",
-      "line": 68,
+      "line": 69,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -7888,7 +7888,7 @@
     },
     {
       "file": "src/components/declutter/GoOnlineCard.tsx",
-      "line": 78,
+      "line": 79,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -7898,7 +7898,7 @@
     },
     {
       "file": "src/components/declutter/GoOnlineCard.tsx",
-      "line": 80,
+      "line": 81,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

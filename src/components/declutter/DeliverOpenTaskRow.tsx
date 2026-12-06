@@ -19,7 +19,7 @@ import { formatPrice } from "@/lib/declutter/distance";
 import { t as tl } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
 import { identityView, useMyIdentityProfile } from "@/lib/identityCheck";
-import { useFirstPayoutFeeCents, useFirstPayoutFeeKnown } from "@/hooks/useFirstPayoutFee";
+import { useDeliverFirstPayFee } from "@/lib/helprTasks/deliverFirstPay";
 import { firstDeliveryPay } from "@/lib/declutter/firstDeliveryPay";
 import { acceptTask, idSheetOpened, type OpenTask, type TaskSize } from "@/lib/helprTasks/api";
 
@@ -52,8 +52,7 @@ export function OpenTaskRow({ t }: { t: OpenTask }) {
   const [showWay, setShowWay] = useState(false);
   const [taken, setTaken] = useState(false);
   // DEC-200: the first delivery payout loses the one-time setup fee; no figure until that is known (QuotePriceStepper).
-  const feeCents = useFirstPayoutFeeCents();
-  const feeKnown = useFirstPayoutFeeKnown();
+  const { feeCents, feeKnown } = useDeliverFirstPayFee();
   const pay = firstDeliveryPay(t.take_home_cents, feeCents);
   const take = useMutation({
     mutationFn: (iso: string) => acceptTask(t.task_id, iso),

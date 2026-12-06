@@ -13,7 +13,7 @@ import { formatPrice } from "@/lib/declutter/distance";
 import { useLanguage } from "@/lib/i18n/language";
 import { useDeliverHowBodyKey } from "@/lib/helprTasks/deliverIdStep";
 import "@/lib/i18n/enDeclSell";
-import { useFirstPayoutFeeCents, useFirstPayoutFeeKnown } from "@/hooks/useFirstPayoutFee";
+import { useDeliverFirstPayFee } from "@/lib/helprTasks/deliverFirstPay";
 import { firstDeliveryPay } from "@/lib/declutter/firstDeliveryPay";
 
 /** The example trip the card prices: 5 road miles. */
@@ -32,8 +32,8 @@ export function DeliverExplainer({ collapsed = false }: { collapsed?: boolean })
   const small = helprTakeHomeCents(deliveryPriceCents(EXAMPLE_MILES, ["small"]));
   const large = helprTakeHomeCents(deliveryPriceCents(EXAMPLE_MILES, ["large"]));
   // DEC-200: a Helpr whose first payout still owes the one-time setup fee is told the first one pays that much less.
-  const feeCents = useFirstPayoutFeeCents();
-  const feeLine = useFirstPayoutFeeKnown() && firstDeliveryPay(small, feeCents).feeTaken;
+  const { feeCents, feeKnown } = useDeliverFirstPayFee();
+  const feeLine = feeKnown && firstDeliveryPay(small, feeCents).feeTaken;
   return (
     <Collapsible open={open} onOpenChange={setOpened} asChild>
     <section className="space-y-2 rounded-2xl border border-border/60 bg-card p-4" aria-labelledby="deliver-explainer-title" data-deliver-explainer="">

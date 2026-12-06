@@ -573,10 +573,6 @@ export const enDeclSell = {
   "dsl.photos.labelWanted": "Photos of what you want (optional, up to {n})",
   "dset.meetHidden": "Buyers only see these if you tick Safe meeting spot under Listing defaults.",
   "dset.meetHiddenGo": "Go to Listing defaults",
-  // DEC-200 (fix queue Q1-18): the one-time setup fee comes out of the first delivery payout.
-  "ddv.q118.feeOpen": "After the one-time {fee} setup fee, taken from your first payout only.",
-  "ddv.q118.feeMine": "The one-time {fee} setup fee comes out of your first payout only.",
-  "ddv.q118.feeExample": "Your first delivery pays {fee} less, for the one-time setup fee.",
   // DEC-201 (fix queue Q1-18): how a finished delivery ended, in its own words.
   "ddv.q118.endDamaged": "Decided as damaged in delivery. Not paid.",
   "ddv.q118.endHelprFault": "Louisiana Helpr decided it wasn't finished because of you. Not paid.",

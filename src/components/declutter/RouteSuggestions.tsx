@@ -22,7 +22,7 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import "@/lib/i18n/enDeclSell";
 import { t } from "@/lib/i18n/language";
 import { invalidateTasks } from "./useTaskSteps";
-import { useFirstPayoutFeeCents, useFirstPayoutFeeKnown } from "@/hooks/useFirstPayoutFee";
+import { useDeliverFirstPayFee } from "@/lib/helprTasks/deliverFirstPay";
 import { firstDeliveryPay } from "@/lib/declutter/firstDeliveryPay";
 import { DELIVERY_ADDRESSES_SHOW } from "@/lib/declutter/deliveryAddressWords";
 
@@ -32,8 +32,7 @@ function SuggestionRow({ s, onTaken }: { s: RouteSuggestion; onTaken: () => void
   const qc = useQueryClient();
   const { user } = useCurrentUser();
   const hiredPayout = useHiredPayoutPrompt();
-  const feeCents = useFirstPayoutFeeCents();
-  const feeKnown = useFirstPayoutFeeKnown();
+  const { feeCents, feeKnown } = useDeliverFirstPayFee();
   const pay = firstDeliveryPay(s.take_home_cents, feeCents);
   const take = useMutation({
     mutationFn: () => acceptTask(s.task_id, s.pickup_slot_start),

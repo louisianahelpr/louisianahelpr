@@ -56,7 +56,7 @@ import { VehicleForm } from "./DeliverVehicleForm";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { markReviewPrompt } from "@/lib/declutter/reviewPrompt";
 import { sellerPayoutRule } from "@/lib/declutter/sellerPayoutRule";
-import { useFirstPayoutFeeCents, useFirstPayoutFeeKnown } from "@/hooks/useFirstPayoutFee";
+import { useDeliverFirstPayFee } from "@/lib/helprTasks/deliverFirstPay";
 import { firstDeliveryPay } from "@/lib/declutter/firstDeliveryPay";
 import { myTaskEndLine } from "./deliveryEndLine";
 import {
@@ -292,8 +292,8 @@ function MyTaskCard({ t, userId, tipCents = 0 }: { t: MyTask; userId: string; ti
   const strikes = useQuery({ queryKey: ["helpr-tasks", "strikes", userId], queryFn: fetchMyDeliveryStrikes, enabled: active && !!userId });
   const v = view.data;
   // DEC-200: until a payout row exists, say the first delivery payout loses the one-time setup fee (only one does).
-  const feeCents = useFirstPayoutFeeCents();
-  const feeNote = useFirstPayoutFeeKnown() && active && t.payout_status == null && firstDeliveryPay(t.take_home_cents, feeCents).feeTaken;
+  const { feeCents, feeKnown } = useDeliverFirstPayFee();
+  const feeNote = feeKnown && active && t.payout_status == null && firstDeliveryPay(t.take_home_cents, feeCents).feeTaken;
   const late = backOutCostsStrike(v?.pickup_slot_start);
   const toRoute = (
     <InlineTextButton className="text-left text-ds-13 font-semibold underline" data-task-steps-on-route=""

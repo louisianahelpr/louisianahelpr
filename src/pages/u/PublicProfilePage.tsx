@@ -51,6 +51,7 @@ import { HIRE_PARAM, hireGuestHref, hireOfferPath, hireTargetByHandle } from "@/
 import { isHelprTeam } from "@/lib/helprTeam";
 import { quickListHref, wantedAnswerHref } from "@/lib/declutter/wantedLinks";
 import { PublicProfileReviews, reviewTotal } from "@/components/profile/publicProfile/PublicProfileReviews";
+import { PublicProfileDeclutterReviews, declutterTrustPart } from "@/components/profile/publicProfile/PublicProfileDeclutterReviews";
 import { PublicProfileBlocked } from "@/components/profile/publicProfile/PublicProfileBlocked";
 import { useProfileJobPrice } from "@/components/profile/publicProfile/useProfileJobPrice";
 import { PublicProfileOwnerSteps } from "@/components/profile/publicProfile/PublicProfileOwnerSteps";
@@ -67,13 +68,16 @@ const ROBOTS = "noindex, follow";
 /** L7 (owner 11-05): search engines index a page only when its member turned "Show my profile in search engines" on. */
 const ROBOTS_SHOWN = "index, follow";
 
-/** "4.8 (12 reviews as a Helpr) · 8 jobs done", or "" when there is nothing to say yet. FTU-0198: the stats are the
- *  Helpr side only (20261205181600), and the line says so. */
-function profileTrustLine(p: Pick<PublicProfile, "stats" | "helpr">): string {
+/** "4.8 (12 reviews as a Helpr) · 4.9 (6 Declutter reviews) · 6 sold · 8 jobs done", or "" when there is nothing to say
+ *  yet. FTU-0198: the stats are the Helpr side only (20261205181600). DEC-493: Declutter reviews and sold (20261206142829). */
+function profileTrustLine(p: Pick<PublicProfile, "stats" | "helpr" | "declutter">): string {
   const parts: string[] = [];
   const n = p.stats.review_count ?? 0;
   const avg = Number(p.stats.avg_rating).toFixed(1);
   if (n > 0 && p.stats.avg_rating != null) parts.push(n === 1 ? wordInLang("pub.pp.trust1", `${avg} (1 review as a Helpr)`, { avg }) : wordInLang("pub.pp.trustN", `${avg} (${n} reviews as a Helpr)`, { avg, n }));
+  const dc = declutterTrustPart(p.declutter);
+  if (dc) parts.push(dc);
+  if ((p.declutter?.sold ?? 0) > 0) parts.push(wordInLang("pub.pp.dcSold", `${p.declutter!.sold} sold`, { n: p.declutter!.sold }));
   const done = p.helpr.jobs_done ?? 0;
   if (done > 0) parts.push(`${done} job${done === 1 ? "" : "s"} done`);
   return parts.join(" · ");
@@ -215,7 +219,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
   const posterReviews = p.poster?.reviews ?? [];
   const posterTotal = Math.max(p.poster?.review_total ?? 0, posterReviews.length);
   const jobPrice = useProfileJobPrice();
-  const nothing = p.listings.length + p.jobs.length + p.wanted.length + p.helpr.reviews.length + posterReviews.length + (p.helpr.jobs_done ?? 0) + work.length + skills.length + (p.bio ? 1 : 0) === 0;
+  const nothing = p.listings.length + p.jobs.length + p.wanted.length + p.helpr.reviews.length + posterReviews.length + (p.declutter?.review_total ?? 0) + (p.helpr.jobs_done ?? 0) + work.length + skills.length + (p.bio ? 1 : 0) === 0;
   const tabs = profileTabs(p, { isMe: ctaReady && isMe, skillCount: skills.length });
   const [chosen, setChosen] = useState<ProfileTabKey | null>(null);
   const [search] = useSearchParams();
@@ -383,6 +387,12 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
               </Button>
             )}
           </Section>
+        </Pane>
+      )}
+
+      {(p.declutter?.review_total ?? 0) > 0 && (
+        <Pane hidden={hide("reviews")}>
+          <PublicProfileDeclutterReviews d={p.declutter!} signedIn={signedIn} className={`rounded-2xl border border-border bg-card p-4 shadow-sm ${PHONE_PLAIN}`} />
         </Pane>
       )}
 

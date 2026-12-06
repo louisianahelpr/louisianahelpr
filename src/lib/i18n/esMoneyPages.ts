@@ -223,7 +223,7 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.ps.newAccount": "Configurar una cuenta de pagos nueva con Stripe",
   "mny.ps.reviewTitle": "Stripe está revisando su cuenta",
   "mny.ps.reviewBody": "Esto puede tardar unos días. El dinero que gane mientras tanto se le guarda.",
-  "mny.ps.reviewHelp": "¿Preguntas? Hable con una persona real en Ayuda",
+  "mny.ps.reviewHelp": "¿Preguntas? Hable con una persona real",
   "mny.ps.graceTitle": "Stripe necesita una cosa más",
   "mny.ps.graceBody": "Sus pagos están activos por ahora. Termine esto antes de que Stripe los pause.",
   "mny.ps.graceDue": "Fecha límite: {date}.",
@@ -231,4 +231,7 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.ps.pfBody": "{amount} fue devuelto del banco que termina en {last4}.",
   "mny.ps.pfBodyNoBank": "{amount} fue devuelto por su banco.",
   "mny.ps.pfFix": "Arregle su banco en Stripe para que se pueda enviar de nuevo.",
+  "mny.w.checkingWait": "Stripe está revisando su banco. Por ahora no tiene que hacer nada.",
+  "mny.w.reviewWait": "Stripe está revisando su cuenta. Por ahora no tiene que hacer nada.",
+  "mny.w.closedStep": "Stripe cerró esta cuenta de pagos.",
 };

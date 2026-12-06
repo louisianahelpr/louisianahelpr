@@ -13,7 +13,7 @@ import ProUpgradeSheet from "@/components/ProUpgradeSheet";
 import { use1099kBanner } from "@/components/profile/earningsTab/use1099kBanner";
 import { hasPayoutToCelebrate } from "@/components/wallet/payoutCelebrationGate";
 import { EarningsForecastCard } from "@/components/profile/EarningsForecastCard";
-import { EarningsNoAccountHold, EarningsPageSkeleton, EarningsPayoutSetupSkeleton, EarningsWalletBones } from "@/components/profile/earningsTab/EarningsPageSkeleton";
+import { EarningsNoAccountHold, EarningsPageSkeleton, EarningsPayoutAccountBones, EarningsPayoutSetupSkeleton, EarningsWalletBones } from "@/components/profile/earningsTab/EarningsPageSkeleton";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { HelperStreakBadge, streakShows, useHelperStreak } from "@/components/profile/HelperStreakBadge";
 import { useArrivalGate } from "@/hooks/useArrivalGate";
@@ -59,6 +59,7 @@ import { SectionRule } from "./SectionRule";
 import { usePayoutSetupHireStatus } from "@/hooks/usePayoutSetupHireAllowed";
 import { usePayoutChecking } from "@/hooks/usePayoutChecking";
 import { payoutAccountReady } from "@/lib/payoutAccountReady";
+import { usePayoutAccountState } from "@/components/payouts/usePayoutAccountState";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enMoneyPages";
 // MERGED IN 2026-08-19 (owner request, stated three times): "My earnings",
@@ -234,10 +235,12 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   // 1099-K banner: shown once YTD payouts cross the federal gross threshold, dismissible per user per year.
   const { ytdYear, show1099Banner, dismiss1099Banner } = use1099kBanner(helperId, stripeData?.payouts);
 
-  /* Stripe-backed bones: each part holds its own slot while Stripe answers.
-     Drawn only for a profile with a Stripe account (data-aware, owner
-     2026-10-03): without one there is no wallet and no bank payouts. */
+  /* Stripe-backed bones: each part holds its own slot while Stripe answers. Drawn only for a profile with a Stripe
+     account (data-aware, owner 2026-10-03): without one there is no wallet and no bank payouts. */
   const stripeBones = stripeLoading && hasStripeAccount;
+  const payoutsOnHint = payoutAccountReady(profile); // JOB-327 review: while Stripe answers, picks top or floor bones
+  const topSlot = showConnect || (stripeBones && !payoutsOnHint);
+  const walletAcct = usePayoutAccountState(!!stripeData?.connected && !stripeData.payouts_enabled); // FTU-1338 / JOB-324
   // Which half is on screen, and the scroll to the payout account once its block is in (FTU-1347 / FTU-0671 / FTU-1371).
   const bankBlockReady = !holdBody && (showConnect ? connectSettled : pageReady && stripeAnswered && !!stripeData?.connected);
   const { view, setView, chooseView, decideOpenView, viewDecided, scrollToPayoutAccount } = useMoneyOpenView(bankBlockReady);
@@ -309,13 +312,10 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
         <OpenOnSpent userId={user.id} earnedAny={earningsJobs.length > 0 || tips.length > 0 || (salePayouts?.length ?? 0) > 0} onDecide={decideOpenView} />
       )}
 
-      {/* NOT CONNECTED YET: the connect card sits at the top of both halves,
-          because it is the one thing a helpr can act on. `!stripeError`
-          matters: a failed status fetch is NOT "not connected" (it has its own
-          retry banner). Mounted so its reads run and hidden until they settle;
-          until then, with no Stripe account on the profile row, its
-          data-aware bones hold the slot (owner, 2026-10-03). */}
-      {showConnect && (
+      {/* NOT SET UP YET (no account, or payouts not on): the card sits at the top of both halves, the one thing to act on.
+          A failed status fetch is NOT "not connected" (own retry banner). Mounted so its reads run, hidden until they
+          settle; until then data-aware bones hold the slot (owner 2026-10-03; account holders: JOB-327 review). */}
+      {topSlot && (
         <div id="earnings-bank-connect" hidden={!connectSettled || holdBody}>
           <Suspense fallback={null}>
             <PaymentTab onSettled={markConnectSettled} />
@@ -326,6 +326,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
       {holdBody && <EarningsNoAccountHold />}
       {!holdBody && (<>
       {!hasStripeAccount && (stripeLoading || (showConnect && !connectSettled)) && <EarningsPayoutSetupSkeleton hireAllowed={payoutHireAllowed} />}
+      {hasStripeAccount && topSlot && !connectSettled && <EarningsPayoutAccountBones />}
 
       {/* 1099-K banner — appears once YTD payouts cross the federal gross
           threshold (FORM_1099K_GROSS_THRESHOLD_DOLLARS). Quiet, dismissible
@@ -358,6 +359,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
           onCashOut={() => setPayoutDialogOpen(true)}
           onUpgrade={() => setUpgradeOpen(true)}
           onFinishSetup={scrollToPayoutAccount}
+          accountState={walletAcct}
         />
       ) : stripeBones ? <EarningsWalletBones /> : null}
 
@@ -512,11 +514,9 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
             </CollapsibleContent>
           </Collapsible>
 
-          {/* THE PAYOUT ACCOUNT, the floor of the Earned half once connected:
-              the bank account and when the next payout is expected. A helpr
-              who has not connected gets this block at the top instead. It
-              draws its own bones while its Stripe read answers. */}
-          {((stripeAnswered && stripeData?.connected && stripeData.payouts_enabled) || stripeBones) && (
+          {/* THE PAYOUT ACCOUNT, the floor of the Earned half once payouts are on (the bank account). Until then this
+              block is at the top. Its own bones while Stripe answers, when the last answer said payouts are on. */}
+          {((stripeAnswered && stripeData?.connected && stripeData.payouts_enabled) || (stripeBones && payoutsOnHint)) && (
             <>
               <SectionRule />
               <section id="earnings-bank-account" className="space-y-4">

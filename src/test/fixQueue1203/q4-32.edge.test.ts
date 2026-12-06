@@ -18,6 +18,7 @@ import { setEnv, resetEnv } from "../edge/mocks/deno-runtime";
 import { scenario, resetSupabaseMock } from "../edge/mocks/supabase";
 import { resetSharedMocks } from "../edge/mocks/shared";
 import { stripeMock, resetStripeMock } from "../edge/mocks/stripe";
+import { noticeInSpanish } from "../../../supabase/functions/_shared/noticeEs";
 
 const REAL = { id: "44444444-4444-4444-8444-444444444432", email: "seller@example.test" };
 const ACCT = "acct_q432";
@@ -110,6 +111,15 @@ describe("DEC-285: a cleared payout account with sale money waiting tells the me
     })]);
     const q = (scenario.readQueries ?? []).filter((r) => r.table === "declutter_payouts");
     expect(q.some((r) => r.filters.some((f) => f.column === "status" && JSON.stringify(f.value) === JSON.stringify(["pending", "failed"])))).toBe(true);
+  });
+
+  it("DEC-285: the notice the function writes reads in Spanish for a Spanish member (bell and push)", async () => {
+    scenario.reads.declutter_payouts = { rows: [{ seller_id: MEMBER.id, order_id: "o1", status: "pending" }] };
+    await removeMethod();
+    const [note] = notices();
+    expect(note?.title).toBe("Set up payouts again");
+    expect(noticeInSpanish(String(note?.title))).toBe("Vuelva a configurar sus pagos");
+    expect(noticeInSpanish(String(note?.message))).toBe("Vuelva a configurar sus pagos para cobrar. Su cuenta de pagos anterior ya no se puede usar.");
   });
 
   it("DEC-285: money history but no sale money waiting: no notice (the owner chose not to notify those, Q2794)", async () => {

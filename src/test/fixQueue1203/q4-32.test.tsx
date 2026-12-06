@@ -23,6 +23,7 @@
  * @mutate src/components/declutter/useSoldPayouts.ts | (q.data?.seller_confirmed_at ? [q.data.order_id] : []) | ([] as string[])
  * @mutate src/components/declutter/DeclutterHomeView.tsx | tradedFor.get(item.id) ?? null, waitOf(item.id)); | tradedFor.get(item.id) ?? null);
  * @mutate src/hooks/useStartPayoutSetup.ts | return_url: getMoneyReturnUrl(), | return_url: window.location.href,
+ * @mutate src/components/AwardGateDialog.tsx | return_url: getMoneyReturnUrl(), collect | return_url: window.location.href, collect
  * @mutate src/lib/authRedirects.ts | export const MONEY_PATH = "/profile?tab=earnings"; | export const MONEY_PATH = "/jobs";
  * @mutate src/lib/payoutSetupQueries.ts | return { ...NO_PAYOUT_ACCOUNT, cleared: true }; | return NO_PAYOUT_ACCOUNT;
  * @mutate src/lib/payoutSetupQueries.ts |     if (status && !status.connected && clearedFor.has(viewerOf(ctx))) return { ...status, cleared: true }; |
@@ -71,6 +72,7 @@ import type { DeclutterItem } from "@/lib/declutter/api";
 import { queryKeys } from "@/lib/queryKeys";
 import { HiredPayoutSetupDialog } from "@/components/payouts/HiredPayoutSetupDialog";
 import { PayoutSetupJobNotice } from "@/components/payouts/PayoutSetupJobNotice";
+import { AwardGateDialog } from "@/components/AwardGateDialog";
 import { enMoneyPages } from "@/lib/i18n/enMoneyPages";
 import { esMoneyPages } from "@/lib/i18n/esMoneyPages";
 import { enDeclutter } from "@/lib/i18n/enDeclutter";
@@ -138,6 +140,14 @@ describe("FTU-0670 / DEC-291 / FTU-1346 / FTU-1447: back from Stripe", () => {
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: /Finish payout setup/i })); });
     const urls = onboardBodies().map((b) => b.return_url);
     expect(urls).toEqual(["https://www.louisianahelpr.com/profile?tab=earnings", "https://www.louisianahelpr.com/profile?tab=earnings"]);
+  });
+
+  it("FTU-1447: the Helpr's accept-needs-setup dialog (AwardGateDialog) also sends Stripe's return to Money", async () => {
+    render(<AwardGateDialog open onOpenChange={() => {}} reason="helper_payout_setup_incomplete" pendingMissing={["payout_setup"]} />);
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /Set up payouts/ })); });
+    const bodies = onboardBodies();
+    expect(bodies).toHaveLength(1);
+    expect(bodies[0]).toEqual(expect.objectContaining({ action: "onboard", return_url: "https://www.louisianahelpr.com/profile?tab=earnings" }));
   });
 
   it("FTU-1447: getMoneyReturnUrl is Money on this site's own origin (web), and the NB-001 tagged site URL in the app", async () => {

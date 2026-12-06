@@ -8,12 +8,15 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Flag, MessageCircle } from "lucide-react";
+import { Ban, Flag, MessageCircle, MoreHorizontal } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ListRow } from "@/components/ui/ListRow";
 import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction, SheetSecondaryAction } from "@/components/ui/sheet";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Textarea } from "@/components/ui/textarea";
+import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { talkTime } from "@/lib/declutter/talkTime";
 import { UNREAD_MARK } from "@/components/messages/ConversationRow";
@@ -21,7 +24,7 @@ import { rowAge } from "@/components/messages/rowAge";
 import "@/lib/i18n/enMessages";
 import { t as tr } from "@/lib/i18n/language";
 import { shopsErrorMessage } from "@/lib/shops/errors";
-import { fetchMyShopTalks, fetchShopTalk, markShopTalkRead, MY_SHOP_TALKS_KEY, openShopOrderTalk, openShopRequestTalk, openShopTalk, sendShopTalkMessage, type ShopTalkView } from "@/lib/shops/talk";
+import { blockShopTalkOther, fetchMyShopTalks, fetchShopTalk, markShopTalkRead, MY_SHOP_TALKS_KEY, openShopOrderTalk, openShopRequestTalk, openShopTalk, sendShopTalkMessage, type ShopTalkView } from "@/lib/shops/talk";
 import { focusSheetItself } from "@/components/declutter/focusSheetItself";
 import { ShopCard } from "./ShopProfile";
 
@@ -177,6 +180,18 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "", quote = false }: { 
   const focusedBox = useRef(false);
   // Q1947: the other side's message can be reported (shop_talk_message; the server refuses your own).
   const [reporting, setReporting] = useState<string | null>(null);
+  // SHO-386: Block the other side (the shop's owner, or this shopper), from the menu or after a Report.
+  const [blocking, setBlocking] = useState(false);
+  const block = useMutation({
+    mutationFn: () => blockShopTalkOther(talkId),
+    onSuccess: () => {
+      setBlocking(false);
+      toast.success(tr("msg.shop.blocked"));
+      void qc.invalidateQueries({ queryKey: key });
+      void qc.invalidateQueries({ queryKey: MY_SHOP_TALKS_KEY });
+    },
+    onError: (err) => { setBlocking(false); toast.error(shopsErrorMessage(err)); },
+  });
   const send = useMutation({
     mutationFn: () => sendShopTalkMessage(talkId, draft.trim()),
     onSuccess: () => { setDraft(""); setRefusal(null); if (quote) setQuoteSent(true); void qc.invalidateQueries({ queryKey: key }); void qc.invalidateQueries({ queryKey: MY_SHOP_TALKS_KEY }); },
@@ -225,9 +240,12 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "", quote = false }: { 
         ) : (
           <>
           <div ref={listRef} className="mt-2 min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain" data-shop-talk-scroll="">
-            <p className="rounded-xl px-3 py-2 text-ds-13 text-foreground" style={{ background: "hsl(var(--burnt-sienna) / 0.08)" }}>
-              Only you and {t.side === "buyer" ? "the shop" : "this shopper"} can read this. Keep phone numbers, emails and payment out of the chat.
-            </p>
+            <div className="flex items-start gap-1">
+              <p className="min-w-0 flex-1 rounded-xl px-3 py-2 text-ds-13 text-foreground" style={{ background: "hsl(var(--burnt-sienna) / 0.08)" }}>
+                Only you and {t.side === "buyer" ? "the shop" : "this shopper"} can read this. Keep phone numbers, emails and payment out of the chat.
+              </p>
+              {open && <ShopTalkMenu name={blockName(t)} onBlock={() => setBlocking(true)} />}
+            </div>
             {!open && (
               <p className="rounded-xl border border-border bg-card px-3 py-2 text-ds-13 text-foreground" data-shop-talk-closed="">
                 {closedChatText(t)}
@@ -285,10 +303,45 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "", quote = false }: { 
         </SheetFooter>
         {reporting && (
           <Suspense fallback={null}>
-            <ReportDialog open onClose={() => setReporting(null)} reportedType="shop_talk_message" reportedId={reporting} />
+            <ReportDialog open onClose={() => setReporting(null)} reportedType="shop_talk_message" reportedId={reporting}
+              alsoBlock={t && open ? { name: blockName(t), onBlock: () => setBlocking(true) } : undefined} />
           </Suspense>
         )}
+        <BrandConfirmDialog
+          open={blocking}
+          onOpenChange={(o) => { if (!o && !block.isPending) setBlocking(false); }}
+          title={tr("msg.shop.blockTitle", { name: t ? blockName(t) : "" })}
+          description={tr("msg.shop.blockBody")}
+          primaryLabel={block.isPending ? tr("msg.shop.blocking") : tr("msg.shop.blockYes")}
+          primaryTone="sienna"
+          primaryDisabled={block.isPending}
+          onPrimary={(e) => { e.preventDefault(); block.mutate(); }}
+          secondaryLabel={tr("msg.shop.blockCancel")}
+        />
       </SheetContent>
     </Sheet>
+  );
+}
+
+/** SHO-386: who Block names. The shop side never sees a hidden shopper's name, so it reads "this shopper". */
+export function blockName(t: Pick<ShopTalkView, "side" | "other_label">): string {
+  return t.side === "shop" && t.other_label === "A shopper" ? tr("msg.shop.thisShopperName") : t.other_label;
+}
+
+/** SHO-386: the chat's "⋯" menu. Its one item blocks the other side (the red item, as in the job chat's menu). */
+function ShopTalkMenu({ name, onBlock }: { name: string; onBlock: () => void }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button type="button" variant="ghost" size="iconCompact" className="shrink-0 text-muted-foreground" aria-label={tr("msg.shop.options")} data-shop-talk-menu="">
+          <MoreHorizontal className="h-5 w-5" aria-hidden />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onClick={onBlock} data-shop-talk-block="" className="text-[hsl(var(--destructive-ink))] focus:text-[hsl(var(--destructive-ink))]">
+          <Ban className="mr-2 h-4 w-4" aria-hidden /> {tr("msg.shop.block", { name })}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

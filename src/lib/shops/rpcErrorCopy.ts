@@ -150,6 +150,13 @@ export const SHOPS_RPC_ERROR_COPY = {
     feature_disabled: SC.feature_disabled,
     talk_not_found: SC.talk_not_found,
   },
+  // SHO-386 (20261206172128): Block from a shop chat, either side.
+  shops_block_talk_other: {
+    feature_disabled: SC.feature_disabled,
+    not_authenticated: SC.not_authenticated,
+    talk_block_shared_job: SC.talk_block_shared_job,
+    talk_not_found: SC.talk_not_found,
+  },
   shops_add_item_photo: {
     account_restricted: SC.account_restricted,
     feature_disabled: SC.feature_disabled,

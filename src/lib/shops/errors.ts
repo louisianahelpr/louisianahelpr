@@ -237,6 +237,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   talk_not_found: "This chat isn't available.",
   talk_closed: "This shop isn't on Helpr right now, so the chat is closed.",
   talk_blocked: "You can't message each other because one of you blocked the other.",
+  // SHO-386 (20261206172128): Block from a shop chat when the two share a job (block_user_and_settle would settle it).
+  talk_block_shared_job: "You have a job with this person, so nothing changed. To block them, open that job. You'll see any fee first.",
   invalid_message: "Write a message of up to 1,000 characters.",
   message_rate_limited: "Slow down a little, then send again.",
   // Shops H9 (20261105230819): reviews.

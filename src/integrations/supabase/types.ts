@@ -15394,6 +15394,30 @@ export type Database = {
           },
         ]
       }
+      shop_talk_reminder_sends: {
+        Row: {
+          message_id: string
+          rung: number
+          sent_at: string
+          talk_id: string
+          user_id: string
+        }
+        Insert: {
+          message_id: string
+          rung: number
+          sent_at?: string
+          talk_id: string
+          user_id: string
+        }
+        Update: {
+          message_id?: string
+          rung?: number
+          sent_at?: string
+          talk_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       shop_talks: {
         Row: {
           buyer_id: string
@@ -19011,6 +19035,7 @@ export type Database = {
         Args: { p_now?: string }
         Returns: number
       }
+      sweep_shop_talk_reminders: { Args: { p_now?: string }; Returns: number }
       sweep_needs_you_reminders: { Args: { p_now?: string }; Returns: number }
       sweep_unpaid_job_drafts: { Args: { p_now?: string }; Returns: Json }
       sweep_unread_message_reminders: {
@@ -24317,6 +24342,7 @@ export type Database = {
       shops_send_talk_message: { Args: { p_talk_id: string; p_body: string }; Returns: string }
       shops_my_talks: { Args: never; Returns: Json }
       shops_mark_talk_read: { Args: { p_talk_id: string }; Returns: undefined }
+      shops_block_talk_other: { Args: { p_talk_id: string }; Returns: string }
       shops_admin_clear_links: {
         Args: { p_kind: string; p_reason: string; p_shop_id: string }
         Returns: number

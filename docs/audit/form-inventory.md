@@ -416,6 +416,12 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/messages/MessagesSearchRow.tsx` | input×1 | search |  | messages-search-row |
 | `src/components/RichMessageInput.tsx` | input×5 | file, text |  |  |
 
+## /messages, /shops/orders, /shops/dashboard, /shops/:id
+
+| File | Controls | input types | maxLength | hints |
+|---|---|---|---|---|
+| `src/components/shops/ShopTalk.tsx` | textarea×1 |  | 1000 | shop-messages · Messages |
+
 ## /post-job
 
 | File | Controls | input types | maxLength | hints |
@@ -593,14 +599,8 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 |---|---|---|---|---|
 | `src/components/shops/ShopCustomQuoteForm.tsx` | input×1, textarea×1, checkbox/switch/radio×2 | text |  | shop-custom-quote-form · 40 · What |
 | `src/components/shops/ShopDigitalOrder.tsx` | textarea×1 |  | 500 | shop-digital-order-shop · shop-digital-order · shop-digital-report |
-| `src/components/shops/ShopHandoverActions.tsx` | input×1, textarea×1 | file |  | shop-problem-photo · shop-problem-photo-name · shop-handover-problem · shop-payout-line · shop-handover-actions · shop-handover-safety · shop-handover-rest-owed · shop-preorder-ready-from |
+| `src/components/shops/ShopHandoverActions.tsx` | input×1, textarea×1 | file |  | shop-problem-photo · shop-problem-photo-name · shop-handover-problem · shop-payout-line · shop-handover-admin-paid · shop-handover-actions · shop-handover-safety · shop-handover-rest-owed |
 | `src/components/shops/ShopOrderCancel.tsx` | textarea×1 |  |  | shop-buyer-cancel · shop-cancel-terms-changed · shop-cancel-actions · shop-seller-cancel · Our oven broke |
-
-## /shops/orders, /shops/dashboard, /shops/:id
-
-| File | Controls | input types | maxLength | hints |
-|---|---|---|---|---|
-| `src/components/shops/ShopTalk.tsx` | textarea×1 |  | 1000 | shop-messages · Messages |
 
 ## /signup
 

@@ -94,3 +94,11 @@ export async function fetchMyShopTalks(): Promise<ShopTalkRow[]> {
 export async function markShopTalkRead(talkId: string): Promise<void> {
   rpcData(await supabase.rpc("shops_mark_talk_read", { p_talk_id: talkId }), (e) => rpcErrorMessage("shops_mark_talk_read", e));
 }
+
+/**
+ * SHO-386 (Shops audit 12-03, 20261206172128): block the other side of this chat (the shop's owner for a shopper, the
+ * shopper for the shop). The server resolves who that is and returns no id.
+ */
+export async function blockShopTalkOther(talkId: string): Promise<void> {
+  rpcData(await supabase.rpc("shops_block_talk_other", { p_talk_id: talkId }), (e) => rpcErrorMessage("shops_block_talk_other", e));
+}

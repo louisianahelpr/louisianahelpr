@@ -17,6 +17,9 @@ import { rpcErrorMessage } from "./rpcErrorCopy";
 import { noteContactRefusal } from "./errors";
 import { louisianaNow } from "./louisianaClock";
 import type { ShopHour } from "./api";
+// SHO-254: orderStatusLabel's one dictionary word (sho.closedByHelprShopPaid) is drawn only by ShopOrderCard, which
+// imports enShopOrders; importing it here would put the order words on Home's lazy shop reads (homeLazyReadsStayLight).
+import { t as tr } from "@/lib/i18n/language";
 
 export type CancelPolicy = "until_24h_before_ready" | "until_accept" | "until_handover";
 
@@ -576,6 +579,8 @@ const CLOSE_WORDS: Record<string, { buyer: string; shop: string }> = {
 export function orderStatusLabel(
   o: Pick<ShopOrder, "status" | "close_reason" | "captured_at"> & Partial<Pick<ShopOrder, "preorder_item_id">> & { is_digital?: boolean },
   side: "buyer" | "shop" = "buyer",
+  /** SHO-254: the handover's confirmed_how; 'admin' = Louisiana Helpr decided a problem report and paid the shop. */
+  confirmedHow?: "buyer" | "auto" | "admin" | null,
 ): string {
   const closed = o.close_reason ? CLOSE_WORDS[o.close_reason] : undefined;
   // Digital downloads (20261108185110): paid means delivered; nothing is picked up.
@@ -604,7 +609,7 @@ export function orderStatusLabel(
       if (o.close_reason === "amount_mismatch") return "The payment didn't go through (nothing charged)";
       return "Closed (nothing charged)";
     case "cancelled": return o.close_reason === "buyer_cancelled" ? "Withdrawn (nothing charged)" : "Cancelled (nothing charged)";
-    case "handed_over": return "Picked up";
+    case "handed_over": return confirmedHow === "admin" ? tr("sho.closedByHelprShopPaid") : "Picked up";
     case "refunded": return "Refunded";
     case "partially_refunded": return "Partly refunded";
     // Never listed (fetchMyOrders / fetchShopOrders leave them out); worded for completeness.

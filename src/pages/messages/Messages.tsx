@@ -579,7 +579,7 @@ const Messages = () => {
         secondaryLabel={t("msg.cancel")}
       />
 
-      {deleteForMeDialog}
+      {deleteForMeDialog}{inbox.talkSheet}
       {/* Delete message confirmation */}
       <BrandConfirmDialog
         open={!!deleteMessageConfirm}

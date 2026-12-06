@@ -1,0 +1,234 @@
+/**
+ * Fix queue 1203 Q1-25: Shops handover card and shop chats (SHO-253, SHO-254, SHO-383, SHO-386). SHO-385 (the shop chat
+ * sheet on the Messages page) is q1-25-messages.test.tsx.
+ *
+ *   SHO-253  a left-out (porch) shop's delivery and Helpr orders hand over in person: the server freezes them in person
+ *            (20261206172127; behaviour: src/test/pglite/shopsDeliveryOrdersInPerson.pglite.mjs), and the card never
+ *            shows "Take photo and mark ready" for a delivery order, even an older row still marked porch.
+ *   SHO-254  once Louisiana Helpr paid the shop on a problem report (confirmed_how 'admin'), the shop's card shows its
+ *            payout line under "looked at the buyer's report and paid you", the buyer hears how it ended, and the pill
+ *            reads "Closed by Louisiana Helpr (shop paid)".
+ *   SHO-383  shop chats get the unread reminders (20261206172129; behaviour: shopsTalkUnreadReminders.pglite.mjs).
+ *   SHO-386  either side of a shop chat can block the other from the chat's menu or after a Report
+ *            (shops_block_talk_other, 20261206172128; behaviour: shopsBlockFromTalk.pglite.mjs).
+ *
+ * @mutate src/components/shops/ShopHandoverActions.tsx |   const porch = order.handover_mode === "porch" && order.fulfillment === "pickup"; |   const porch = order.handover_mode === "porch";
+ * @mutate src/components/shops/ShopHandoverActions.tsx |     if (h?.problem_at && !h.confirmed_at) return | if (h?.problem_at) return
+ * @mutate src/components/shops/ShopHandoverActions.tsx |   if (side === "buyer" && order.status === "handed_over" && h?.confirmed_how === "admin") { |   if (false) {
+ * @mutate src/lib/shops/orders.ts |     case "handed_over": return confirmedHow === "admin" ? tr("sho.closedByHelprShopPaid") : "Picked up"; |     case "handed_over": return "Picked up";
+ * @mutate src/components/shops/ShopTalk.tsx |               {open && <ShopTalkMenu name={blockName(t)} onBlock={() => setBlocking(true)} />} |
+ * @mutate supabase/migrations/20261206172127_shops_delivery_orders_hand_over_in_person.sql |     NEW.handover_mode := 'in_person';\n  ELSIF NEW.handover_mode | NULL;\n  ELSIF NEW.handover_mode
+ * @mutate supabase/migrations/20261206172128_shops_block_from_talk.sql |   SELECT CASE WHEN v_side = 'buyer' THEN s.owner_id ELSE t.buyer_id END INTO v_other | SELECT t.buyer_id INTO v_other
+ * @mutate supabase/migrations/20261206172129_shops_talk_unread_reminders.sql |     v_shops := public.sweep_shop_talk_reminders(p_now); |     v_shops := 0;
+ */
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import type { ReactNode } from "react";
+import type { ShopOrder } from "@/lib/shops/orders";
+import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
+import { blankSqlComments } from "../helpers/blankNonCode";
+
+vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
+const toast = vi.hoisted(() => Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }));
+vi.mock("sonner", () => ({ toast }));
+vi.mock("@/components/ui/BrandConfirmDialog", () => ({
+  BrandConfirmDialog: ({ open, title, description, primaryLabel, onPrimary }: {
+    open: boolean; title: string; description?: ReactNode; primaryLabel: string; onPrimary: (e: { preventDefault: () => void }) => void;
+  }) => (open ? (
+    <div role="dialog" aria-label={title}>
+      <p>{description}</p>
+      <button type="button" onClick={() => onPrimary({ preventDefault: () => undefined })}>{`confirm ${primaryLabel}`}</button>
+    </div>
+  ) : null),
+}));
+const handover = vi.hoisted(() => ({
+  fetchHandovers: vi.fn(async (): Promise<Map<string, unknown>> => new Map()),
+  fetchMyShopPayouts: vi.fn(async (): Promise<unknown[]> => []),
+  markReady: vi.fn(),
+  markHandedOver: vi.fn(async () => undefined),
+  confirmPickup: vi.fn(async () => undefined),
+  reportNotReceived: vi.fn(),
+}));
+vi.mock("@/lib/shops/handover", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/handover")>()), ...handover }));
+const TALK = "11111111-1111-4111-8111-111111111111";
+const talkView = vi.hoisted(() => ({ current: null as null | Record<string, unknown> }));
+const talk = vi.hoisted(() => ({ block: vi.fn(async () => undefined) }));
+vi.mock("@/lib/shops/talk", () => ({
+  MY_SHOP_TALKS_KEY: ["shops", "my-talks"],
+  fetchMyShopTalks: async () => [],
+  openShopTalk: vi.fn(), openShopOrderTalk: vi.fn(), openShopRequestTalk: vi.fn(),
+  sendShopTalkMessage: vi.fn(),
+  fetchShopTalk: async () => talkView.current,
+  markShopTalkRead: async () => undefined,
+  blockShopTalkOther: talk.block,
+}));
+
+import { ShopHandoverActions } from "@/components/shops/ShopHandoverActions";
+import { orderStatusLabel } from "@/lib/shops/orders";
+import { ShopTalkFromLink } from "@/components/shops/ShopTalk";
+
+const ROOT = resolve(__dirname, "../../..");
+const DEFS = effectiveDefs(resolve(ROOT, "supabase/migrations"));
+const flat = (name: string) => blankSqlComments(DEFS.get(name)?.stmt ?? "").replace(/\s+/g, " ");
+const migration = (f: string) => blankSqlComments(readFileSync(resolve(ROOT, "supabase/migrations", f), "utf8")).replace(/\s+/g, " ");
+
+const order = (over: Partial<ShopOrder> = {}): ShopOrder => ({
+  id: "o1", buyer_id: "u1", seller_id: "u2", shop_id: "s1", status: "accepted", close_reason: null, ready_date: "2026-01-01",
+  cancel_policy: "until_accept", note: "", decline_reason: null, items_cents: 2400, premium_cents: 0, tax_cents: 0,
+  total_cents: 2400, captured_at: "2025-12-30T10:00:00Z", handover_mode: "porch", fulfillment: "pickup", handed_over_at: null,
+  helpr_unfilled_at: null,
+  shop_order_lines: [{ id: "l1", item_id: "i1", title: "Pecan pie", kind: "home_food", unit_cents: 2400, quantity: 1, line_cents: 2400 }],
+  ...over,
+} as unknown as ShopOrder);
+
+function show(o: ShopOrder, side: "buyer" | "shop") {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(<QueryClientProvider client={qc}><ShopHandoverActions order={o} side={side} userId="u2" /></QueryClientProvider>);
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  handover.fetchHandovers.mockImplementation(async () => new Map());
+  handover.fetchMyShopPayouts.mockImplementation(async () => []);
+});
+
+describe("SHO-253: a porch shop's delivery orders never run the left-out photo rules", () => {
+  it("SHO-253 a shop-delivery order still marked porch shows Mark ready and Delivered-style taps, never 'Take photo and mark ready'", async () => {
+    show(order({ fulfillment: "shop_delivers" }), "shop");
+    expect(await screen.findByTestId("shop-mark-ready")).toBeTruthy();
+    expect(screen.getByTestId("shop-handed-over")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Take photo and mark ready" })).toBeNull();
+    expect(screen.getByTestId("shop-handover-wait").textContent).not.toContain("you're paid 48 hours after the photo");
+  });
+
+  it("SHO-253 a Helpr-delivery order still marked porch gets no porch photo button (and no Handed over: the Helpr finishes it)", async () => {
+    show(order({ fulfillment: "helpr_delivers" }), "shop");
+    expect(await screen.findByTestId("shop-mark-ready")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Take photo and mark ready" })).toBeNull();
+    expect(screen.queryByTestId("shop-handed-over")).toBeNull();
+  });
+
+  it("SHO-253 a porch pickup order keeps its photo rule", async () => {
+    show(order(), "shop");
+    expect(await screen.findByRole("button", { name: "Take photo and mark ready" })).toBeTruthy();
+  });
+
+  it("SHO-253 the newest freeze puts every non-pickup order in person and fires on a fulfillment change", () => {
+    const fn = flat("shop_orders_handover_mode_frozen");
+    expect(DEFS.get("shop_orders_handover_mode_frozen")?.file).toBe("20261206172127_shops_delivery_orders_hand_over_in_person.sql");
+    expect(fn).toContain("IF NEW.fulfillment IS DISTINCT FROM 'pickup' THEN NEW.handover_mode := 'in_person'; END IF;");
+    expect(fn).toContain("ELSIF OLD.handover_mode = 'porch' AND OLD.status = 'awaiting_hold' AND NEW.fulfillment IS DISTINCT FROM OLD.fulfillment AND NEW.fulfillment IN ('shop_delivers', 'helpr_delivers') THEN NEW.handover_mode := 'in_person';");
+    expect(fn).toContain("RAISE EXCEPTION 'handover_mode_frozen'");
+    const mig = migration("20261206172127_shops_delivery_orders_hand_over_in_person.sql");
+    expect(mig).toContain("CREATE TRIGGER trg_shop_orders_handover_mode BEFORE INSERT OR UPDATE OF handover_mode, fulfillment ON public.shop_orders");
+    expect(mig).toContain("ALTER TABLE public.shop_orders ENABLE TRIGGER trg_shop_orders_handover_mode;");
+  });
+});
+
+describe("SHO-254: after Louisiana Helpr pays the shop, both cards say so", () => {
+  const paidByAdmin = { ready_at: null, ready_photo_path: null, confirmed_at: "2026-01-05T10:00:00Z", confirmed_how: "admin", problem_at: "2026-01-03T10:00:00Z", shop_confirmed_at: null };
+  const payout = { id: "p1", order_id: "o1", items_cents: 2400, debt_cents: 0, setup_fee_cents: 0, amount_cents: 2400, status: "succeeded", attempts: 1, created_at: "2026-01-05T10:00:00Z", executed_at: "2026-01-05T10:05:00Z" };
+
+  it("SHO-254 the shop's Done card shows its payout line, not the problem line, once an admin paid", async () => {
+    handover.fetchHandovers.mockImplementation(async () => new Map([["o1", paidByAdmin]]));
+    handover.fetchMyShopPayouts.mockImplementation(async () => [payout]);
+    show(order({ status: "handed_over" }), "shop");
+    expect(await screen.findByTestId("shop-payout-line")).toBeTruthy();
+    expect(screen.getByTestId("shop-handover-admin-paid").textContent).toBe("Louisiana Helpr looked at the buyer's report and paid you.");
+    expect(screen.queryByTestId("shop-handover-problem")).toBeNull();
+  });
+
+  it("SHO-254 an open problem (not yet decided) still holds the shop's card", async () => {
+    handover.fetchHandovers.mockImplementation(async () => new Map([["o1", { ...paidByAdmin, confirmed_at: null, confirmed_how: null }]]));
+    show(order({ status: "handed_over" }), "shop");
+    expect(await screen.findByTestId("shop-handover-problem")).toBeTruthy();
+  });
+
+  it("SHO-254 the buyer who reported it hears how it ended; the pill says Louisiana Helpr closed it", async () => {
+    handover.fetchHandovers.mockImplementation(async () => new Map([["o1", paidByAdmin]]));
+    show(order({ status: "handed_over" }), "buyer");
+    expect((await screen.findByTestId("shop-handover-admin-paid")).textContent)
+      .toBe("Louisiana Helpr looked at your report and paid the shop. Questions? Contact support from the Help page.");
+    expect(orderStatusLabel(order({ status: "handed_over" }), "buyer", "admin")).toBe("Closed by Louisiana Helpr (shop paid)");
+    expect(orderStatusLabel(order({ status: "handed_over" }), "buyer", "buyer")).toBe("Picked up");
+    expect(orderStatusLabel(order({ status: "handed_over" }), "buyer")).toBe("Picked up");
+  });
+});
+
+describe("SHO-383: shop chats get the unread reminders", () => {
+  it("SHO-383 the shared chat sweep runs a shop_chats block, and the shop sweep keeps the rules", () => {
+    expect(DEFS.get("sweep_chat_unread_reminders")?.file).toBe("20261206172129_shops_talk_unread_reminders.sql");
+    const all = flat("sweep_chat_unread_reminders");
+    expect(all).toContain("v_shops := public.sweep_shop_talk_reminders(p_now); EXCEPTION WHEN OTHERS THEN v_failed := array_append(v_failed, 'shop_chats');");
+    expect(all).toContain("'shop_chats', v_shops");
+    expect(all).toContain("v_jobs := public.sweep_unread_message_reminders(p_now);");
+    expect(all).toContain("v_declutter := public.sweep_declutter_talk_reminders(p_now);");
+    const fn = flat("sweep_shop_talk_reminders");
+    expect(fn.length).toBeGreaterThan(1500);
+    for (const rule of [
+      "IF public.unread_reminder_quiet(p_now) THEN RETURN 0;",
+      "y.sender_side = x.to_side AND y.created_at > x.created_at",
+      "x.sender_id IS NOT NULL",
+      "NOT COALESCE(public.are_users_blocked(x.buyer_id, x.owner_id), false)",
+      "AND public.shop_state_ok(x.shop_id)",
+      "IF v_today >= 2 THEN CONTINUE;",
+      "public.declutter_notify(r.to_id, 'shops_messages', 'Unread message',",
+    ]) expect(fn, rule).toContain(rule);
+    expect(migration("20261206172129_shops_talk_unread_reminders.sql")).toContain("REVOKE ALL ON FUNCTION public.sweep_shop_talk_reminders(timestamptz) FROM PUBLIC, anon, authenticated;");
+  });
+});
+
+describe("SHO-386: block from a shop chat", () => {
+  function openChat(view: Record<string, unknown>) {
+    talkView.current = view;
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter initialEntries={[`/shops/s1?talk=${TALK}`]}>
+          <Routes><Route path="*" element={<ShopTalkFromLink />} /></Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+  }
+  const BUYER_VIEW = { talk_id: TALK, shop_id: "s1", side: "buyer", other_label: "Mae's Bakery", open: true, messages: [] };
+  const SHOP_VIEW = { talk_id: TALK, shop_id: "s1", side: "shop", other_label: "A shopper", open: true, messages: [] };
+
+  it("SHO-386 the buyer blocks the shop from the chat's menu, after a plain confirm", async () => {
+    openChat(BUYER_VIEW);
+    const menu = await screen.findByRole("button", { name: "Chat options" });
+    fireEvent.keyDown(menu, { key: "Enter" });
+    fireEvent.click(await screen.findByText("Block Mae's Bakery"));
+    const dialog = await screen.findByRole("dialog", { name: "Block Mae's Bakery?" });
+    expect(dialog.textContent).toContain("You won't be able to message each other. They aren't told.");
+    fireEvent.click(screen.getByRole("button", { name: "confirm Block" }));
+    await vi.waitFor(() => expect(talk.block).toHaveBeenCalledWith(TALK));
+    await vi.waitFor(() => expect(toast.success).toHaveBeenCalledWith("Blocked. This chat is closed now."));
+  });
+
+  it("SHO-386 the shop side blocks the shopper (named 'this shopper' when the name is hidden)", async () => {
+    openChat(SHOP_VIEW);
+    fireEvent.keyDown(await screen.findByRole("button", { name: "Chat options" }), { key: "Enter" });
+    expect(await screen.findByText("Block this shopper")).toBeTruthy();
+  });
+
+  it("SHO-386 a closed chat has no Block menu (already blocked or the shop is off)", async () => {
+    openChat({ ...BUYER_VIEW, open: false });
+    await screen.findByText("This chat is closed. You can still read it.");
+    expect(screen.queryByRole("button", { name: "Chat options" })).toBeNull();
+  });
+
+  it("SHO-386 the server: either side of its own chat only, the other party resolved on the server, the one block rule", () => {
+    const fn = flat("shops_block_talk_other");
+    expect(fn).toContain("PERFORM public.require_feature('shops');");
+    expect(fn).toContain("v_side := public.shop_talk_side(p_talk_id, v_uid); IF v_side IS NULL THEN RAISE EXCEPTION 'talk_not_found'");
+    expect(fn).toContain("SELECT CASE WHEN v_side = 'buyer' THEN s.owner_id ELSE t.buyer_id END INTO v_other");
+    expect(fn).toContain("v_result := public.block_user_and_settle(v_other, 'Blocked from a shop chat');");
+    expect(fn).toContain("RETURN 'blocked';");
+    const mig = migration("20261206172128_shops_block_from_talk.sql");
+    expect(mig).toContain("REVOKE ALL ON FUNCTION public.shops_block_talk_other(uuid) FROM PUBLIC, anon;");
+  });
+});

@@ -89,4 +89,7 @@ export const esShopOrders: Record<keyof typeof enShopOrders, string> = {
   "sho.dl.openFailed": "No pudimos abrir la descarga. Intente otra vez.",
   "sho.dl.reportedBuyer": "Usted reportó un problema el {date}. Louisiana Helpr lo está revisando, y a la tienda no se le paga hasta entonces.",
   "sho.dl.reportedShop": "El comprador reportó un problema con el archivo. Louisiana Helpr lo revisa antes de que se le pague.",
+  "sho.adminPaidShop": "Louisiana Helpr revisó el reporte del comprador y le pagó a usted.",
+  "sho.adminPaidBuyer": "Louisiana Helpr revisó su reporte y le pagó a la tienda. ¿Preguntas? Comuníquese con soporte desde la página de Ayuda.",
+  "sho.closedByHelprShopPaid": "Cerrado por Louisiana Helpr (se le pagó a la tienda)",
 };

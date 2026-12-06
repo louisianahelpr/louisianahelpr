@@ -33,7 +33,8 @@ export function profileTabs(p: PublicProfile, opts: { isMe: boolean; skillCount:
  * FTU-0228 (fix queue 1203): the tab a phone opens on before any tap. A member with finished jobs or reviews opens on
  * Work (a poster from Find a Helpr or a Hire me link came for the reviews, not a grid of items), unless the visitor
  * came from Declutter (?from=declutter) or the member has a moving sale: those open on For sale, where the sale is.
- * While the moving-sale answer is not in (null) there is no preference yet. Otherwise none: the first tab.
+ * While the moving-sale answer is not in (null) there is no preference yet, so the first tab shows; for a signed-in
+ * viewer of a member with work, the tab moves once from For sale to Work when the answer lands. Otherwise none: the first tab.
  */
 export function preferredProfileTab(p: PublicProfile, from: string | null, hasMovingSale: boolean | null = false): ProfileTabKey | null {
   if (from === "declutter" || hasMovingSale === true) return "sale";

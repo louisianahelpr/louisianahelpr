@@ -1,6 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { Loader2, Check } from "lucide-react";
 import { useDockYield } from "@/components/mobileNav/useDockYield";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
 
 interface SaveBarProps {
   dirty: boolean;
@@ -28,6 +30,7 @@ export function SaveBar({ dirty, blocked = false, reason = null, saving, justSav
   // "Saved" confirmation. Owner, 2026-09-14 (VN-40): "i don't like that bottom
   // cancel or up to date" — with nothing changed the bar showed a disabled
   // "Up to Date" button and a Cancel with nothing to cancel.
+  useLanguage(); // FTU-1410: "Discard" follows a language switch
   const shown = dirty || saving || justSaved;
   // Q1646: this bar is flush on the screen edge, exactly where the bottom dock
   // (MobileNav, z-50) sits, and its own z-40 cannot lift it over the dock (it
@@ -72,7 +75,7 @@ export function SaveBar({ dirty, blocked = false, reason = null, saving, justSav
         data-save-bar-discard=""
         className="flex-1 px-0 text-ds-13 font-semibold tracking-normal text-foreground hover:bg-secondary/40 active:scale-[0.98]"
       >
-        Discard
+        {wordInLang("pef.saveBar.discard", "Discard")}
       </Button>
       {/* FTU-0621 / FTU-1410: the shared primary button (btn-grad-primary); its disabled state covers saving and blocked. */}
       <Button

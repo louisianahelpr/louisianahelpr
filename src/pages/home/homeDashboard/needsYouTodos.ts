@@ -4,7 +4,7 @@ import { backoutNoticeApplies, type BackoutNotice } from "@/lib/backoutNotices";
 import type { ShopOrder } from "@/lib/shops/orders";
 import type { CartLine, FreeAskToPick, MyOffer } from "@/lib/declutter/api";
 import type { MyRefundTodo } from "@/lib/declutter/refundRequests";
-import { declutterTodos } from "@/lib/declutter/declutterTodos";
+import { by, declutterTodos } from "@/lib/declutter/declutterTodos";
 import { formatCents } from "@/lib/shops/formatCents";
 import { shopGetsCents } from "@/lib/shops/shopGets";
 import { posterStatusLine, helperStatusLine, type JobStatusLine } from "@/components/job-card/jobStatusLine";
@@ -184,7 +184,8 @@ export function deriveNeedsYouTodos(i: NeedsYouInputs, now: number = Date.now())
         id: `s-${o.id}`,
         section: "shops",
         title: o.shop_order_lines?.[0]?.title ? tr("todo.answerOrderFor", { title: o.shop_order_lines[0].title }) : tr("todo.answerOrder"),
-        meta: tr("todo.shopMeta"),
+        // SHO-228: the 24-hour answer deadline ("Your shop · by Fri 9:12 AM"), in the Declutter to-do's own words.
+        meta: Number.isFinite(due) ? `${tr("todo.shopSide")} · ${by(due)}` : tr("todo.shopMeta"),
         to: "/shops/dashboard",
         action: tr("todo.answerOrderAction"),
         // SHO-228: what the shop gets (the order card's own figure), never the buyer's total.

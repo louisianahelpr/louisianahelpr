@@ -29,7 +29,8 @@ import { getLang } from "@/lib/i18n/language";
  * wordInLang, so the /declutter path carries no English dictionary for them (Q178 budget).
  */
 const side = (seller: boolean) => (seller ? w("dt.selling", "Selling") : w("dt.buying", "Buying"));
-const by = (ms: number) => w("dt.by", `by ${byWhen(ms)}`, { when: byWhen(ms) });
+/** "by Mon 2:00 PM" (SHO-228: Home's shop to-do reads the same words for its 24-hour answer deadline). */
+export const by = (ms: number) => w("dt.by", `by ${byWhen(ms)}`, { when: byWhen(ms) });
 
 /** "$30" for whole dollars (garage-sale prices), "$7.50" otherwise. */
 const dollars = (cents: number) => (cents % 100 === 0 ? `$${cents / 100}` : formatCents(cents));

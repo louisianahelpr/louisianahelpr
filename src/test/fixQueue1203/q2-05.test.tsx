@@ -7,6 +7,8 @@
  *   SHO-418  strike notices name the reason and link the side's strikes page; admin notes reach the member (20261206202741).
  *
  * @mutate src/pages/home/homeDashboard/needsYouTodos.ts |         money: formatCents(shopGetsCents(o)), |         money: formatCents(o.total_cents),
+ * @mutate src/pages/home/homeDashboard/needsYouTodos.ts |         meta: Number.isFinite(due) ? `${tr("todo.shopSide")} · ${by(due)}` : tr("todo.shopMeta"), |         meta: tr("todo.shopMeta"),
+ * @mutate src/lib/i18n/enShopsBrowse.ts | once it's set up and nothing is holding it. | on the next payout run.
  * @mutate src/lib/shops/shopGets.ts |   return o.items_cents + (o.fulfillment === "shop_delivers" ? o.delivery_cents ?? 0 : 0); |   return o.items_cents;
  * @mutate src/lib/shops/handover.ts |     case "held_for_review": return t("shb.payout.heldForReview", { amount: dollars(p.amount_cents), debt }); |
  * @mutate src/components/shops/ShopHandoverActions.tsx |   if (side === "shop" && order.status === "cancelled" && shopPayoutLineShows(order)) { |   if (false) {
@@ -39,6 +41,7 @@ import "@/lib/i18n/enHome";
 import { t } from "@/lib/i18n/language";
 import { esShopsBrowse } from "@/lib/i18n/esShopsBrowse";
 import { esHome } from "@/lib/i18n/esHome";
+import { esTodos } from "@/lib/i18n/esTodos";
 import { deriveNeedsYouTodos } from "@/pages/home/homeDashboard/needsYouTodos";
 import { shopGetsCents } from "@/lib/shops/shopGets";
 import { payoutText, shopPayoutLineShows, type ShopPayout } from "@/lib/shops/handover";
@@ -77,6 +80,13 @@ describe("Q2-05 SHO-228: Home's shop to-do shows what the shop gets", () => {
     expect(td?.moneyLabel).toBe("yourPrice");
     expect(t("home.yourPrice", { amount: "$20.00" })).toBe("$20.00 your price");
     expect(esHome["home.yourPrice"]).toBe("{amount} su precio");
+  });
+
+  it("SHO-228: the to-do carries the 24-hour answer deadline in the Declutter to-do's words", () => {
+    const due = "2099-01-02T15:12:00Z"; // Fri Jan 2 2099, 9:12 AM in Louisiana
+    expect(shopTodo(heldOrder({ accept_by: due }))?.meta).toMatch(/^Your shop · by Fri 9:12\sAM$/);
+    expect(shopTodo(heldOrder({ accept_by: null }))?.meta).toBe("Your shop · waiting for your answer");
+    expect(esTodos["todo.shopSide"]).toBe("Su tienda");
   });
 
   it("SHO-228: a shop-delivered order adds the shop's own delivery fee; a Helpr delivery's price is never the shop's", () => {
@@ -121,24 +131,26 @@ describe("Q2-05 SHO-258: the shop's payout line always has words", () => {
 
   it("SHO-258: 'pending' no longer reads as if the shop still has a setup step; it is true either way", () => {
     const line = payoutText(payout({ status: "pending" }));
-    expect(line).toBe("$20.00 is owed to you. It goes to your payout account on the next payout run, as soon as your payout account is ready.");
-    expect(line).not.toMatch(/once payouts are set up/);
+    // Review: true in every pending case (payout setup, an admin payout hold, a review); never promises the next run.
+    expect(line).toBe("$20.00 is owed to you. We send it to your payout account once it's set up and nothing is holding it.");
+    expect(line).not.toMatch(/next payout run/);
+    expect(esShopsBrowse["shb.payout.pending"]).toBe("Se le deben {amount}{debt}. Lo enviamos a su cuenta de pagos cuando esté lista y nada lo detenga.");
     // The card-fee debt still reads in the line.
     expect(payoutText(payout({ status: "pending", debt_cents: 150, amount_cents: 1850 }))).toMatch(/^\$18\.50 is owed to you \(\$1\.50 card processing cost you owed was taken out\)\. /);
     expect(esShopsBrowse["shb.payout.pending"]).toMatch(/\{amount\}\{debt\}/);
     expect(esShopsBrowse["shb.payout.heldForReview"]).toMatch(/\{amount\}\{debt\}/);
   });
 
-  it("SHO-258: a late cancel or no-show the shop is paid for shows its payout line, read by the card's own order id", async () => {
+  it("SHO-258: a late cancel or no-show the shop is paid for shows the payout line the dashboard hands it (no read of its own)", async () => {
     expect(shopPayoutLineShows({ status: "cancelled", close_reason: "buyer_no_show" })).toBe(true);
     expect(shopPayoutLineShows({ status: "cancelled", close_reason: "buyer_cancelled_late" })).toBe(true);
     expect(shopPayoutLineShows({ status: "cancelled", close_reason: "buyer_cancelled" })).toBe(false);
-    handover.fetchMyShopPayouts.mockImplementation(async () => [payout({ order_id: "o9", status: "succeeded", amount_cents: 2400 })]);
     const order = { id: "o9", status: "cancelled", close_reason: "buyer_no_show", ready_date: "2026-12-01", captured_at: "2026-11-30T00:00:00Z",
       handover_mode: "in_person", fulfillment: "pickup", items_cents: 2400, shop_order_lines: [] } as unknown as ShopOrder;
-    wrap(<ShopHandoverActions order={order} side="shop" userId="u1" />);
+    wrap(<ShopHandoverActions order={order} side="shop" userId="u1" payout={payout({ order_id: "o9", status: "succeeded", amount_cents: 2400 })} />);
     await waitFor(() => expect(screen.getByTestId("shop-payout-line").textContent).toBe("$24.00 sent to your payout account."));
-    expect(handover.fetchMyShopPayouts).toHaveBeenCalledWith(["o9"]);
+    // Review: the card never sends its own shop_payouts request (one read for the whole dashboard, q2-05-dashboard.test.tsx).
+    expect(handover.fetchMyShopPayouts).not.toHaveBeenCalled();
   });
 
   it("SHO-258: the payouts read is by order id (no newest-100 cut), and the dashboard mounts the line on paid cancels", () => {
@@ -146,6 +158,7 @@ describe("Q2-05 SHO-258: the shop's payout line always has words", () => {
     expect(h).toMatch(/\.in\("order_id", orderIds\)/);
     expect(h).not.toMatch(/from\("shop_payouts"\)[\s\S]{0,300}\.limit\(100\)/);
     expect(src("src/components/shops/ShopDashboardView.tsx")).toMatch(/shopPayoutLineShows\(o\) && <ShopHandoverActions/);
+    expect(src("src/components/shops/ShopHandoverActions.tsx")).not.toMatch(/fetchMyShopPayouts/);
   });
 });
 

@@ -324,7 +324,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   // Fix queue 12-03 Q2-04 (SHO-006).
   "shb.gate.failedTitle": "No pudimos revisar Tiendas en este momento",
   "shb.gate.failedBody": "Toque Intentar de nuevo. Si sigue pasando, vuelva en unos minutos.",
-  "shb.payout.pending": "Se le deben {amount}{debt}. Se envía a su cuenta de pagos en la próxima tanda de pagos, en cuanto su cuenta de pagos esté lista.",
+  "shb.payout.pending": "Se le deben {amount}{debt}. Lo enviamos a su cuenta de pagos cuando esté lista y nada lo detenga.",
   "shb.payout.heldForReview": "Se le deben {amount}{debt}. Louisiana Helpr está revisando este pago antes de enviarlo. Le avisaremos cuando salga.",
   "shb.strike.note": "Nota de Louisiana Helpr: {note}",
   "shb.strike.wrong": "¿Cree que es un error? Contacte a soporte",

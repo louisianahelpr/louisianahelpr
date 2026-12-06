@@ -49,6 +49,7 @@ import CustomOrdersPicker from "./ShopCustomOrdersPicker";
 import ShopCustomRequestsList from "./ShopCustomRequestsList";
 import { ShopHandoverActions } from "./ShopHandoverActions";
 import { shopPayoutLineShows } from "@/lib/shops/handover";
+import { useShopPayoutsByOrder } from "./useShopPayouts";
 import { StatusBoxes, useStatusFilter } from "@/components/sections/StatusBoxes";
 import ShopDashboardProducts from "./ShopDashboardProducts";
 import { ShopSectionHead } from "./shopSettingsUi";
@@ -127,6 +128,8 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
   // Area 07 M3 (design audit 11-18): the card's title is who and what ("Ann · 2 × Pecan pralines"); the stage is the
   // group it sits in and the card's status pill, never the title ("New order from Ann" read as a stage).
   const from = (o: ShopOrder) => orderTitle(o, buyerNames.data?.[o.id]);
+  // SHO-258 (review): one payouts read for every Done card (the cards that show a payout line), never one per card.
+  const payoutByOrder = useShopPayoutsByOrder(user?.id, orders.data ?? []);
   const [status, toggleStatus] = useStatusFilter(SHOP_GROUPS);
   const show = (g: ShopGroup) => status === null || status === g;
   // S2-017 (Shops audit 2): new custom requests need an answer (they end after 7 days), so they count in "Waiting for
@@ -311,7 +314,7 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
             <ul className="space-y-3">
               {earlier.map((o) => (
                 <ShopOrderCard key={o.id} order={o} side="shop" heading={from(o)}>
-                  {user && shopPayoutLineShows(o) && <ShopHandoverActions order={o} side="shop" userId={user.id} />}
+                  {user && shopPayoutLineShows(o) && <ShopHandoverActions order={o} side="shop" userId={user.id} payout={payoutByOrder.get(o.id) ?? null} />}
                 </ShopOrderCard>
               ))}
             </ul>

@@ -311,4 +311,13 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.dash.openAgain": "Abrir mi tienda otra vez",
   "shb.dash.openedAgain": "Su tienda está abierta otra vez.",
   "shb.dash.hoursLink": "Días abiertos, horario y dirección para recoger",
+  "shb.ord.finishingPaidBody": "Su pago se hizo. Su pedido aparece aquí en unos segundos.",
+  "shb.ord.slowPaidBody": "Vuelva a revisar en un minuto o fíjese en sus notificaciones.",
+  "shb.dash.pauseRowTitle": "Tomar un descanso",
+  "shb.dash.pauseRowBody": "¿Se va de viaje o necesita descansar? Ponga su tienda en pausa y los compradores no pueden pedir hasta que la abra de nuevo.",
+  "shb.dash.pauseRowButton": "Poner mi tienda en pausa",
+  "shb.dash.pauseQ": "¿Poner su tienda en pausa?",
+  "shb.dash.pauseConfirmBody": "Los compradores todavía pueden ver su tienda, pero no pueden pedir. Los pedidos que ya tiene siguen abiertos.",
+  "shb.dash.pauseKeepOpen": "Dejarla abierta",
+  "shb.dash.pausedRowBody": "Su tienda está en pausa. Los compradores no pueden pedir.",
 };

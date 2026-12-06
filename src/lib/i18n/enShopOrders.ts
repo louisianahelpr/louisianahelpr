@@ -104,6 +104,8 @@ export const enShopOrders = {
   "sho.refund.shopFee": "Not paid out. The {fee} card cost comes out of your next payout.",
   // SHO-296: under the shop's cancel reason, and the refusal kept in the dialog.
   "sho.cancel.reasonHelp": "Keep phone numbers, emails and links out. The buyer can message you from the order.",
+  // Q2-02 review: the shop's line while the refund has not gone through yet.
+  "sho.refund.shopRefunding": "Not paid out. The buyer is refunded {amount}.",
 } as const;
 
 addEnglish(enShopOrders);

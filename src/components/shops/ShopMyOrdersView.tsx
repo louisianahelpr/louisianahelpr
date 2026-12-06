@@ -93,6 +93,9 @@ export default function ShopMyOrdersView({ embedded = false }: { embedded?: bool
   // it held. For 30 s after that return the list re-reads every 2 s until an order from the last 10 minutes is in it,
   // and an empty list says the order is on its way instead of "No orders yet". After 30 s: it's taking longer.
   const [stripeWait, setStripeWait] = useState<"off" | "waiting" | "slow">("off");
+  // Q2-02 review: only an order sent for the shop to accept (?sent=1) puts a hold on the card. A preorder or a
+  // download is charged in full, so its wait never says "card hold" or "only charged if the shop accepts".
+  const [waitIsHold, setWaitIsHold] = useState(true);
   const orders = useQuery({
     queryKey: ["shops", "my-orders", user?.id ?? null],
     queryFn: () => fetchMyOrders(user!.id),
@@ -111,7 +114,10 @@ export default function ShopMyOrdersView({ embedded = false }: { embedded?: bool
     // Stripe's return is a fresh page load: wait for the Spanish words if Spanish is on (resolves at once in English,
     // and falls back to English if they can't load), so the toast never fires in English ahead of them.
     void ensureLangLoaded().then(() => toast.success(t(said.words)));
-    if (said.param !== "paid") setStripeWait("waiting");
+    if (said.param !== "paid") {
+      setWaitIsHold(said.words === "shb.ord.sentToast");
+      setStripeWait("waiting");
+    }
     const next = new URLSearchParams(params);
     next.delete(said.param);
     setParams(next, { replace: true });
@@ -167,7 +173,7 @@ export default function ShopMyOrdersView({ embedded = false }: { embedded?: bool
       ) : (orders.data ?? []).length === 0 && stripeWait !== "off" ? (
         <div data-testid="shop-orders-finishing">
           <ShopsNotice title={t(stripeWait === "waiting" ? "shb.ord.finishingTitle" : "shb.ord.slowTitle")}>
-            <p>{t(stripeWait === "waiting" ? "shb.ord.finishingBody" : "shb.ord.slowBody")}</p>
+            <p>{t(stripeWait === "waiting" ? (waitIsHold ? "shb.ord.finishingBody" : "shb.ord.finishingPaidBody") : (waitIsHold ? "shb.ord.slowBody" : "shb.ord.slowPaidBody"))}</p>
           </ShopsNotice>
         </div>
       ) : (orders.data ?? []).length === 0 ? (

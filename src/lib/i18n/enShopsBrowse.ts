@@ -324,6 +324,17 @@ export const enShopsBrowse = {
   "shb.dash.openAgain": "Open my shop again",
   "shb.dash.openedAgain": "Your shop is open again.",
   "shb.dash.hoursLink": "Open days, hours and pickup address",
+  // Q2-02 review (SHO-198): a preorder or download is paid in full, so its wait never talks about a card hold.
+  "shb.ord.finishingPaidBody": "Your payment went through. Your order shows here in a few seconds.",
+  "shb.ord.slowPaidBody": "Check back in a minute or watch your notifications.",
+  // Q2-02 review (SHO-069): pause the shop from Shop settings.
+  "shb.dash.pauseRowTitle": "Take a break",
+  "shb.dash.pauseRowBody": "Going out of town or need a rest? Pause your shop and buyers can't order until you open it again.",
+  "shb.dash.pauseRowButton": "Pause my shop",
+  "shb.dash.pauseQ": "Pause your shop?",
+  "shb.dash.pauseConfirmBody": "Buyers can still see your shop, but they can't order. Orders you already have stay open.",
+  "shb.dash.pauseKeepOpen": "Keep it open",
+  "shb.dash.pausedRowBody": "Your shop is paused. Buyers can't order.",
 } as const;
 
 addEnglish(enShopsBrowse);

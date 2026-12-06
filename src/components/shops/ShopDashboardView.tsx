@@ -63,6 +63,7 @@ import "@/lib/i18n/enShopsBrowse";
 import ShopSetupCard from "./ShopSetupCard";
 import ShopPausedBanner from "./ShopPausedBanner";
 import ShopDailyCap from "./ShopDailyCap";
+import ShopPauseRow from "./ShopPauseRow";
 
 /**
  * A seller's order card title (Area 07 M3): the buyer's first name and the first item, "Ann · 2 × Pecan pralines",
@@ -337,6 +338,8 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
           {/* SHO-069: the daily order limit lived only under the items list on Edit my shop; the hours and pickup
               address are one link away. */}
           <ShopDailyCap shopId={myId.data} />
+          {/* SHO-069 review: pause the shop from Shop settings ("Take a break"), not only from the shop page. */}
+          <ShopPauseRow shopId={myId.data} />
           <Button asChild variant="outline" size="sm" className="rounded-full">
             <Link to="/shops/mine" data-testid="shop-settings-hours-link">{t("shb.dash.hoursLink")}</Link>
           </Button>

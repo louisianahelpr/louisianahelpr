@@ -98,4 +98,5 @@ export const esShopOrders: Record<keyof typeof enShopOrders, string> = {
   "sho.refund.shopNotPaid": "No se paga. Al comprador se le devolvieron {amount}.",
   "sho.refund.shopFee": "No se paga. El costo de la tarjeta de {fee} sale de su próximo pago.",
   "sho.cancel.reasonHelp": "No ponga números de teléfono, correos ni enlaces. El comprador le puede escribir desde el pedido.",
+  "sho.refund.shopRefunding": "No se paga. Al comprador se le devuelven {amount}.",
 };

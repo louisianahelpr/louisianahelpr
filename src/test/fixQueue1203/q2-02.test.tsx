@@ -9,14 +9,21 @@
  *          yet", and the list re-reads until it arrives. On the phone app, closing the payment page without paying
  *          stays on the shop with the cart and says nothing was charged; a paid order goes to My orders.
  * SHO-295  the refund line says what came back and whether it went through, per state, on both sides.
- * SHO-069  the shop owner's dashboard says the shop is paused, with Open again.
+ * SHO-069  the shop owner's dashboard says the shop is paused, with Open again; Shop settings has a "Take a break"
+ *          row that pauses the shop (asks first) and opens it again.
+ * Review round (Q2-02): a preorder or download back from Stripe never reads the card-hold words; the shop's refund
+ *          line says "is refunded" until the refund went through.
  *
  * Red before: each test against origin/train/ftux-1203 6862723941 (see the report for the run).
  *
  * @mutate src/components/shops/ShopOrderCancel.tsx |     cancellable: open && !handover.data?.problem_at && !handover.data?.shop_confirmed_at && !handover.isLoading, |     cancellable: open && !handover.data?.problem_at && !handover.isLoading,
  * @mutate src/components/shops/ShopOrderCancel.tsx |         setRefusal(shopsErrorMessage(err));\n        refresh();\n        return; |         done();\n        return;
  * @mutate src/components/shops/ShopOrderSheet.tsx |     <div id="shop-order-sheet" className="scroll-mt-20 empty:hidden"> |     <div className="scroll-mt-20 empty:hidden">
- * @mutate src/components/shops/ShopMyOrdersView.tsx |     if (said.param !== "paid") setStripeWait("waiting"); |     void setStripeWait;
+ * @mutate src/components/shops/ShopMyOrdersView.tsx |     if (said.param !== "paid") { |     if (false) {
+ * @mutate src/components/shops/ShopMyOrdersView.tsx |       setWaitIsHold(said.words === "shb.ord.sentToast"); |       setWaitIsHold(true);
+ * @mutate src/components/shops/ShopOrderRefundLine.tsx |       : r.status === "succeeded" \|\| r.status === "settled_by_hand" |       : true
+ * @mutate src/components/shops/ShopPauseRow.tsx |           pause.mutate(true); |           setAsking(false);
+ * @mutate src/components/shops/ShopDashboardView.tsx |           <ShopPauseRow shopId={myId.data} /> |           {null}
  * @mutate src/components/shops/ShopOrderSheet.tsx |       toast(tr("shb.ord.leftPayment"));\n      return; |       toast(tr("shb.ord.leftPayment"));
  * @mutate src/components/shops/ShopOrderRefundLine.tsx |   } else if (r.status === "failed" \|\| r.status === "held_for_review") { |   } else if (false) {
  * @mutate src/components/shops/ShopPausedBanner.tsx |   if (!shop.data?.paused) return null; |   return null;
@@ -83,6 +90,7 @@ import ShopReviewOrderBar from "@/components/shops/ShopReviewOrderBar";
 import ShopMyOrdersView from "@/components/shops/ShopMyOrdersView";
 import ShopOrderRefundLine from "@/components/shops/ShopOrderRefundLine";
 import ShopPausedBanner from "@/components/shops/ShopPausedBanner";
+import ShopPauseRow from "@/components/shops/ShopPauseRow";
 import { ShopCancelOrder } from "@/components/shops/ShopOrderCancel";
 import { ShopCartProvider } from "@/components/shops/shopCart";
 
@@ -104,8 +112,7 @@ const order = (over: Partial<ShopOrder> = {}): ShopOrder => ({
   ...over,
 });
 
-function wrap(el: ReactNode, path = "/") {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+function wrap(el: ReactNode, path = "/", qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })) {
   return render(
     <QueryClientProvider client={qc}>
       <MemoryRouter initialEntries={[path]}>{el}</MemoryRouter>
@@ -127,8 +134,11 @@ afterEach(() => {
 describe("SHO-260: no no-show or cancel after the shop's own Handed over", () => {
   it("SHO-260 the shop's card hides Buyer didn't show and Cancel order once it tapped Handed over", async () => {
     handover.fetchHandovers.mockResolvedValue(new Map([["o1", { order_id: "o1", ready_at: "2026-10-20T09:00:00Z", shop_confirmed_at: "2026-10-20T15:00:00Z" }]]) as never);
-    wrap(<ShopCancelOrder order={order()} />);
-    await waitFor(() => expect(handover.fetchHandovers).toHaveBeenCalled());
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    wrap(<ShopCancelOrder order={order()} />, "/", qc);
+    // Wait until the handover row has loaded (not just been asked for): while it loads the actions hide anyway, so
+    // asserting before it lands would pass with the fix removed.
+    await waitFor(() => expect(qc.getQueryState(["shops", "handover", "o1"])?.status).toBe("success"));
     await act(async () => { await Promise.resolve(); });
     expect(screen.queryByTestId("shop-cancel-actions")).toBeNull();
     expect(screen.queryByRole("button", { name: "Buyer didn't show" })).toBeNull();
@@ -237,6 +247,31 @@ describe("SHO-198: the buyer sees the right state after the payment page", () =>
     expect(await screen.findByText("Bayou Bakes", undefined, { timeout: 4000 })).toBeTruthy();
     expect(orders.fetchMyOrders.mock.calls.length).toBeGreaterThan(1);
   }, 8000);
+
+  it("SHO-198 web: ?sent=1 says the card hold is going through", async () => {
+    orders.fetchMyOrders.mockResolvedValue([]);
+    wrap(<ShopMyOrdersView />, "/shops/orders?sent=1");
+    const card = await screen.findByTestId("shop-orders-finishing");
+    expect(card.textContent).toContain("Your card hold is going through.");
+  });
+
+  it.each([["sent=preorder"], ["bought=1"]])("SHO-198 web: back with ?%s (charged in full) never says card hold or only charged if the shop accepts", async (q) => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      orders.fetchMyOrders.mockResolvedValue([]);
+      wrap(<ShopMyOrdersView />, `/shops/orders?${q}`);
+      const card = await screen.findByTestId("shop-orders-finishing");
+      expect(card.textContent).toContain("Your payment went through. Your order shows here in a few seconds.");
+      expect(card.textContent).not.toContain("card hold");
+      await act(async () => { vi.advanceTimersByTime(31_000); });
+      await waitFor(() => expect(screen.getByTestId("shop-orders-finishing").textContent).toContain("This is taking longer than usual."));
+      const slow = screen.getByTestId("shop-orders-finishing").textContent ?? "";
+      expect(slow).toContain("Check back in a minute or watch your notifications.");
+      expect(slow).not.toContain("only charged if the shop accepts");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 const refund = (over: Partial<ShopOrderRefund> = {}): ShopOrderRefund => ({
@@ -268,6 +303,13 @@ describe("SHO-295: the refund line on a refunded or cancelled order", () => {
       .toBe("Not paid out. The $0.99 card cost comes out of your next payout.");
     expect(line(order({ ...CANCELLED_FREE, shop_refunds: refund() }), "shop")).toBe("Not paid out. The buyer got $22.56 back.");
   });
+  it("SHO-295 review: the shop line says 'got back' only once the refund went through", () => {
+    const shopLine = (r: ShopOrderRefund) => line(order({ ...CANCELLED_FREE, shop_refunds: r }), "shop");
+    expect(shopLine(refund({ status: "settled_by_hand" }))).toBe("Not paid out. The buyer got $22.56 back.");
+    for (const status of ["pending", "failed", "held_for_review"] as const) {
+      expect(shopLine(refund({ status, executed_at: null }))).toBe("Not paid out. The buyer is refunded $22.56.");
+    }
+  });
   it("SHO-295 the order card mounts the line", () => {
     const src = blankComments(readFileSync(resolve(__dirname, "../../components/shops/ShopOrderCard.tsx"), "utf8"));
     expect(src).toMatch(/<ShopOrderRefundLine order=\{order\} side=\{side\} \/>/);
@@ -293,5 +335,36 @@ describe("SHO-069: the dashboard says the shop is paused", () => {
     const src = blankComments(readFileSync(resolve(__dirname, "../../components/shops/ShopDashboardView.tsx"), "utf8"));
     expect(src).toMatch(/<ShopPausedBanner shopId=\{myId\.data\} \/>/);
     expect(src).toMatch(/<ShopDailyCap shopId=\{myId\.data\} \/>/);
+  });
+});
+
+describe("SHO-069: Shop settings has a Take a break row", () => {
+  it("SHO-069 an open shop: Take a break asks first, then pauses the shop", async () => {
+    api.fetchShop.mockResolvedValue({ id: "s1", paused: false });
+    api.setShopPaused.mockResolvedValue(true);
+    wrap(<ShopPauseRow shopId="s1" />);
+    const row = await screen.findByTestId("shop-pause-row");
+    expect(within(row).getByText("Take a break")).toBeTruthy();
+    fireEvent.click(within(row).getByRole("button", { name: "Pause my shop" }));
+    expect(api.setShopPaused).not.toHaveBeenCalled();
+    const dialog = screen.getByRole("dialog", { name: "Pause your shop?" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "confirm Pause my shop" }));
+    await waitFor(() => expect(api.setShopPaused).toHaveBeenCalledWith(true));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Your shop is paused."));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+  it("SHO-069 a paused shop: the row offers Open my shop again", async () => {
+    api.fetchShop.mockResolvedValue({ id: "s1", paused: true });
+    api.setShopPaused.mockResolvedValue(false);
+    wrap(<ShopPauseRow shopId="s1" />);
+    const row = await screen.findByTestId("shop-pause-row");
+    expect(row.getAttribute("data-paused")).toBe("true");
+    fireEvent.click(within(row).getByRole("button", { name: "Open my shop again" }));
+    await waitFor(() => expect(api.setShopPaused).toHaveBeenCalledWith(false));
+  });
+  it("SHO-069 the dashboard mounts the row inside Shop settings", () => {
+    const src = blankComments(readFileSync(resolve(__dirname, "../../components/shops/ShopDashboardView.tsx"), "utf8"));
+    const settings = src.slice(src.indexOf('id="shop-settings"'));
+    expect(settings).toMatch(/<ShopPauseRow shopId=\{myId\.data\} \/>/);
   });
 });

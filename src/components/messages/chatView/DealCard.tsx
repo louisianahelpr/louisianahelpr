@@ -7,6 +7,8 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useCrewSlot } from "@/hooks/useCrewSlot";
+import { isCrewPairThread, type CrewSlot } from "@/lib/crewLifecycle";
 import { youCardFacts } from "@/components/profile/profileLanding/YouCard";
 import { getCategoryIcon } from "@/lib/categoryIcons";
 import { formatPrice, formatPriceFloor } from "@/lib/format";
@@ -179,12 +181,21 @@ export function useDealCardShown(convo: Conversation): boolean {
  * and `SafetyShieldButton` itself hides unless the Helpr is on site and the job
  * is not done (`sosOffered`). Same query and key as the deal card: no extra read.
  */
-export function useDealSafetyJob(convo: Conversation): (DealRow & { id: string }) | null {
+export function useDealSafetyJob(convo: Conversation): (DealRow & { id: string; crewSlot?: CrewSlot | null }) | null {
   const { user } = useCurrentUser();
   const uid = user?.id ?? "";
   const { data } = useDealCard(convo, uid);
   const job = data?.job;
-  return job && isHiredPairThread(job, convo, uid) ? job : null;
+  // FTU-0512 (audit 12-03): a crew job has no jobs.helper_id (Q407), so the hired-pair test never passed on a crew
+  // thread and the shield never showed. On a thread between the crew's poster and one member, the member's OWN
+  // roster row decides it (sosOfferedForSlot): the member's side reads their row, the poster's side reads the row of
+  // the member they are talking to. No row (not on the crew, or still loading) means no shield.
+  const crewPair = !!job && isCrewPairThread(job, convo, uid);
+  const memberId = convo.viewerIsPoster ? convo.otherUserId : uid;
+  const crewSlot = useCrewSlot(convo.jobId, memberId, crewPair);
+  if (!job) return null;
+  if (crewPair) return { ...job, crewSlot: crewSlot.data ?? null };
+  return isHiredPairThread(job, convo, uid) ? job : null;
 }
 
 /** True when this thread is the poster and the hired Helpr of `job`, read from the viewer's side. */

@@ -811,8 +811,12 @@ BEGIN
       v_job.customer_id,
       'A Helpr left your crew',
       'One of your Helprs can''t make "' || COALESCE(v_job.title, 'your job')
-        || CASE WHEN v_job.status::text IN ('accepted', 'in_progress') AND v_remaining > 0
+        -- Q1-29 review (JOB-498): a crew already in_progress cannot take a new hire (accept_group_application,
+        -- 20261103025348, admits only open/accepted), so that notice makes no hiring promise.
+        || CASE WHEN v_job.status::text = 'accepted' AND v_remaining > 0
              THEN '". The rest of your crew is still on. You can hire someone from your applicants for the open spot before it starts; if it stays empty, that spot''s share is refunded to you once the job is done.'
+             WHEN v_job.status::text = 'in_progress' AND v_remaining > 0
+             THEN '". The rest of your crew is still on. If the spot stays empty, that spot''s share is refunded to you once the job is done.'
              ELSE '" — their spot is open to everyone again.'
            END,
       'warning',

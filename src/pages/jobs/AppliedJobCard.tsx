@@ -532,7 +532,7 @@ function AppliedJobCardInner({
           )}
           {/* A crew member's live job (Q1382): their own roster row's steps. */}
           {isCrewLive && (
-            <CrewMemberSection app={app} job={job} userId={userId} isExpanded={isExpanded} navigate={navigate} />
+            <CrewMemberSection app={app} job={job} userId={userId} isExpanded={isExpanded} navigate={navigate} onOpenDispute={() => onDispute(job)} />
           )}
           {/* JOBS2-44: "Finish payout setup to get paid" (owner 10-25, payout_after_hire) sits under the step, never above it. */}
           {isExpanded && app.status !== "rejected" && <HelperMoneyNotices job={job} hired={app.status === "accepted"} amountLabel={`$${formatPriceFloor(payout)}`} only="setup" />}

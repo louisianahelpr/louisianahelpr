@@ -173,6 +173,9 @@ const left = (await db.query(`SELECT count(*)::int AS c FROM group_job_helpers W
 check("JOB-498 Bo's slot is gone", left === 0, left);
 n = (await notices(P, J2)).filter((x) => x.title === "A Helpr left your crew");
 check("JOB-498 the poster is told the rest of the crew is still on", n.length === 1 && /rest of your crew is still on/.test(n[0].message), n);
+// Q1-29 review: an in_progress crew cannot take a new hire (accept_group_application admits open/accepted only),
+// so this notice must not promise one.
+check("JOB-498 the in_progress leave notice makes no hiring promise", n.length === 1 && !/hire someone/.test(n[0].message) && /share is refunded to you once the job is done/.test(n[0].message), n);
 await as(A);
 r = await call(`SELECT public.helper_cancel_booking($1) AS v`, [J2]);
 check("JOB-498 Ann (set out) cannot leave", /not_cancellable/.test(r.err ?? ""), r);

@@ -124,6 +124,9 @@ export const enJobWorking = {
   "jw.crewTurnsOnAt": "This button turns on at {time}",
   "jw.crewTurnsOnAtDay": "This button turns on at {time} on {day}",
   "jw.crewTurnsOnDay": "This button turns on {day}",
+  // Fix queue 12-03 Q1-29 (FTU-0512): a crew member's Report a problem, in More.
+  "jw.crewReport": "Report a problem",
+  "jw.crewReportAria": "Report a problem. Open a dispute about this job",
 } as const;
 
 addEnglish(enJobWorking);

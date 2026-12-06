@@ -186,11 +186,14 @@ export function SosShareButton({ onOpen }: { onOpen: () => void }) {
  */
 export function SafetyShieldButton({
   job,
+  crewSlot,
 }: {
   job: { id: string } & Parameters<typeof sosOffered>[0];
+  /** FTU-0512: on a crew job, the member's own roster row (useDealSafetyJob). The job's stamps are null on a crew. */
+  crewSlot?: Parameters<typeof sosOfferedForSlot>[0];
 }) {
   const [open, setOpen] = useState(false);
-  if (!sosOffered(job)) return null;
+  if (!(crewSlot !== undefined ? sosOfferedForSlot(crewSlot, job) : sosOffered(job))) return null;
   return (
     <>
       <RoundIconButton

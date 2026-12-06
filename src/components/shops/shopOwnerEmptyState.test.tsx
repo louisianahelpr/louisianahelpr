@@ -58,6 +58,7 @@ vi.mock("@/lib/shops/items", async (orig) => ({
 }));
 
 import ShopPage from "@/pages/shops/ShopPage";
+import "@/components/shops/ShopView"; // ShopPage loads it on demand (SHO-156): warm, so the first case is not timing its import
 import ShopEditPage from "@/pages/shops/ShopEditPage";
 
 const page = (over: Partial<ShopPageData> = {}): ShopPageData => ({

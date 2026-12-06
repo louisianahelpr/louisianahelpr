@@ -312,7 +312,7 @@ describe("SH2b: the page never shows a retry for a link that cannot work", () =>
     vi.doMock("@/components/AppPage", () => ({ default: function AppPage() { return null; } }));
     const { default: ShopPage } = await import("@/pages/shops/ShopPage");
     const shown = () => ((ShopPage() as { type: { name: string } }).type.name);
-    expect(shown()).toBe("AppPage"); // pending: nothing paints yet
+    expect(shown()).toBe("ShopPageChecking"); // pending: nothing paints yet (the header and "Loading", SHO-156)
     Object.assign(status, { on: true, settled: true, lastAnswer: true });
     expect(shown()).toBe("ShopView");
     Object.assign(status, { on: false, settled: true, lastAnswer: true }); // refetch ERROR

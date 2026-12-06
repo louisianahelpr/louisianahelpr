@@ -72,8 +72,10 @@ export default function ShopView() {
   // buttons. Phone: they took the title row and cut the shop's name to "B..." at 375 (audit
   // 2026-10-28 P5-5), so there they sit in the shop card's actions and the name has the row.
   const titleInDesktopBar = useHeaderInDesktopBar();
-  const categories = useShopCategories();
   const shop = useQuery({ queryKey: ["shops", "page", id], queryFn: () => fetchShop(id), enabled: !!id });
+  // SHO-156: the shop's own read names its category. The list is asked for only when an older server left it out.
+  const needsCategories = !!shop.data && !shop.data.category_label;
+  const categories = useShopCategories(needsCategories);
   // Custom orders (lead 11-06): once the shop takes them, the request sheet IS how to ask it for work, so the
   // "Quotes open here soon" line goes. Same cache key as ShopCustomRequestSheet (one read).
   const customOrders = useQuery({ queryKey: ["shops", "custom-orders", id], queryFn: () => fetchCustomOrders(id), enabled: !!id });
@@ -100,7 +102,7 @@ export default function ShopView() {
 
   // isPending, not isLoading: a read paused offline is pending but not loading,
   // and must stay the skeleton rather than claim the shop "isn't available".
-  if (shop.isPending || categories.isPending) return <ShopSkeleton />;
+  if (shop.isPending || (needsCategories && categories.isPending)) return <ShopSkeleton />;
   if (shop.isError || !shop.data) {
     return (
       <AppPage title={t("shv.title")} backTo="/shops">
@@ -110,7 +112,7 @@ export default function ShopView() {
   }
   const s = shop.data;
   const logo = s.photos.find((p) => p.kind === "logo");
-  const catLabel = categoryLabel(categories.data, s.category);
+  const catLabel = s.category_label || categoryLabel(categories.data, s.category);
   const shareable = { id: s.id, name: s.name, category_label: catLabel, area_label: s.area_label };
   // S030 (Shops audit 11-12; lead 11-06: quotes ARE the custom-order request sheet): "gives quotes" shows only while
   // the shop takes custom orders, and then points at that sheet. The old "Quotes open here soon." promise is gone.

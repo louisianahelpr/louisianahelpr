@@ -25,10 +25,11 @@ import { fetchHasOpenShopOrder } from "@/lib/shops/orders";
 export const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 /** The fixed category list (L54), from the server's shop_categories table. */
-export function useShopCategories() {
+export function useShopCategories(enabled = true) {
   return useQuery({
     queryKey: ["shops", "categories"],
     queryFn: fetchShopCategories,
+    enabled,
     staleTime: 60 * 60 * 1000,
   });
 }

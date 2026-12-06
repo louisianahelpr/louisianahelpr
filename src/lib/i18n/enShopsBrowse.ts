@@ -367,6 +367,22 @@ export const enShopsBrowse = {
   "shb.how.business": "Have a business? Open a free shop",
   "shb.how.hide": "Got it",
   "shb.how.hideAria": "Got it, hide how Shops works",
+  // Fix queue 12-03 Q2-07 (SHO-357, SHO-356): options on a preorder item, and a preorder that has ended.
+  "shb.err.optionsOnPreorder": "Turn off the preorder to add options.",
+  "shb.pre.ended": "This preorder has ended",
+  "shb.pre.endedBody": "Buyers can't preorder it any more. Once the last preorder is picked up or refunded, it goes back to being a normal item.",
+  "shb.pre.startNew": "Start a new preorder",
+  "shb.pre.sellNormal": "Sell it normally",
+  // Fix queue 12-03 Q2-07 (SHO-323): the first day a custom order can be ready.
+  "shb.err.invalidReadyFrom": "Pick the first day you can have it ready, on one of your open days.",
+  "shb.custom.readyFrom": "Ready from",
+  "shb.custom.readyFromPick": "Pick the first day",
+  "shb.custom.readyFromHelp": "The first day you can have it ready. The buyer picks this day or a later open day.",
+  "shb.custom.readyFromLoading": "Loading your open days",
+  "shb.custom.tryAgain": "Try again",
+  "shb.custom.readyFromDay": "Ready from {date}",
+  "shb.custom.shopReadyFrom": "The shop can have it ready from {date}. Greyed-out days are closed or full.",
+  "shb.custom.tooSoon": "Pick {date} or later.",
 } as const;
 
 addEnglish(enShopsBrowse);

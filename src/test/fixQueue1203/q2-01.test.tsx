@@ -259,7 +259,8 @@ describe("SHO-113 and SHO-042: everyday words are not held or refused", () => {
 });
 
 describe("SHO-111: the definer allowlist names the signatures this migration grants (check-live-privileges)", () => {
-  const MIG = readFileSync(join(ROOT, "supabase/migrations/20261206180247_shops_items_q2_01.sql"), "utf8");
+  // The migration that last defines the stock RPC (20261206180247 today).
+  const MIG = readFileSync(join(ROOT, "supabase/migrations", effectiveDefs(join(ROOT, "supabase/migrations")).get("shops_set_item_stock")?.file ?? ""), "utf8");
   const allow = JSON.parse(readFileSync(join(ROOT, "scripts/ci/definer-exec-allowlist.json"), "utf8")) as
     Record<string, Record<string, string>>;
   // Every SECURITY DEFINER function this migration grants to authenticated, as "name(arg types)".

@@ -371,6 +371,14 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // ── Shops orders (SHO-191, 12-03 review; 20261203155133 shop_mark_order_held + shop_order_sweep). {day} is
   // to_char(ready_date, 'FMMonth FMDD'), "December 10". The literal "The shop" shapes come before their {name} twin. ──
   ["Order could not go through", "El pedido no se pudo hacer"],
+  // SHO-356 (20261206212945) and SHO-323 (20261206213618).
+  ["Preorder ended", "La preventa terminó"],
+  ['Your preorder for "{q}" ended. It\'s a normal item again. Start a new preorder any time.', 'Su preventa de "{q}" terminó. Vuelve a ser un artículo normal. Puede empezar otra preventa cuando quiera.'],
+  ["Your custom order has a price", "Su pedido personalizado ya tiene precio"],
+  ["{name} sent a price of {amount} for your custom order, ready from {day}. It stands for 7 days.", "{name} le mandó un precio de {amount} por su pedido personalizado, listo desde el {day}. Vale por 7 días."],
+  ["{name} sent a price of {amount} for your custom order. It stands for 7 days.", "{name} le mandó un precio de {amount} por su pedido personalizado. Vale por 7 días."],
+  ["Your custom order price is still open", "El precio de su pedido personalizado sigue vigente"],
+  ["{name}'s price is still open. Pick another day in Shops > Orders.", "El precio de {name} sigue vigente. Elija otro día en Tiendas > Pedidos."],
   ["Order not answered", "Pedido sin respuesta"],
   ["Order dropped", "El pedido venció"],
   ["Your ready date passed before the shop could answer, so nothing was charged and the hold on your card is released.", "Su fecha de entrega pasó antes de que la tienda pudiera responder, así que no se le cobró nada y se liberó la retención de su tarjeta."],

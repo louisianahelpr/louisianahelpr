@@ -214,6 +214,9 @@ describe("Shops slice 1: hidden, gated, no contact details (20261017061155)", ()
       "20261206172033_shops_reviews_block_and_one_per_buyer.sql": ["review_blocked"],
       // Fix queue 12-03 Q5-106 SHO-428: a review is refused once the order's 30-day window is shut or a problem is open.
       "20261204071406_shops_reviews_mine_window_and_sent_line.sql": ["review_window_closed"],
+      // Fix queue 12-03 Q2-07: no options on a preorder (SHO-357), a custom price's ready-from day (SHO-323).
+      "20261206212945_shops_preorder_options_and_ended_preorders.sql": ["options_on_preorder"],
+      "20261206213618_shops_custom_price_ready_from.sql": ["invalid_ready_from"],
     };
     for (const [file, codes] of Object.entries(HELPR_FILES)) {
       const sql = blankSqlComments(readFileSync(join(MIG_DIR, file), "utf8"));

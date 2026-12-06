@@ -26,6 +26,7 @@ import ShopItemEditor from "./ShopItemEditor";
 import ShopItemOptionsEditor from "./ShopItemOptionsEditor";
 import ShopItemPreorderEditor from "./ShopItemPreorderEditor";
 import { fetchItemOptions } from "@/lib/shops/variants";
+import { fetchItemPreorders } from "@/lib/shops/preorders";
 import ShopDailyCap from "./ShopDailyCap";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
@@ -77,6 +78,9 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
   const items = useQuery({ queryKey: ["shops", "items", shopId], queryFn: () => fetchShopItems(shopId) });
   // Which items have option lists (the Options section below the editor reads the same query).
   const options = useQuery({ queryKey: ["shops", "item-options", shopId], queryFn: () => fetchItemOptions(shopId) });
+  // SHO-357: which items are preorders (the Preorder section below the editor reads the same query). Not in the gate: the
+  // editor mounting on a failed read starts it again, and the gate would then unmount the editor.
+  const preorders = useQuery({ queryKey: ["shops", "item-preorders", shopId], queryFn: () => fetchItemPreorders(shopId) });
   // One gate (oneLoadingGatePerScreen): the rows and which of them have options paint together.
   const listLoading = items.isLoading || options.isLoading;
   const [editing, setEditing] = useState<string | "new" | null>(startAdding ? "new" : null);
@@ -164,9 +168,12 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
               <>
                 {/* Variants (20261106165310): option lists for a saved item. S2-003: not for a download, whose checkout
                     charges one price and never asks for an option. SHO-109: above Publish, so they are seen first. */}
-                {open.kind !== "digital" && (
+                {/* SHO-357: nor for a preorder, which has one price (an item that already has both keeps the editor, to fix it). */}
+                {open.kind !== "digital" && (preorders.data?.has(open.id) && !options.data?.has(open.id) ? (
+                  <p className="text-ds-13 text-muted-foreground" data-testid="shop-item-options-preorder">{t("shb.err.optionsOnPreorder")}</p>
+                ) : (
                   <ShopItemOptionsEditor shopId={shopId} itemId={open.id} basePriceCents={open.price_cents} onDirtyChange={setOptionsDirty} noStock={open.kind === "rental"} />
-                )}
+                ))}
                 {/* Preorders (20261108184654): sell a made, home-food or farm item before it is made. */}
                 <ShopItemPreorderEditor shopId={shopId} item={open} hasOptions={!!options.data?.has(open.id)} onDirtyChange={setPreorderDirty} />
               </>

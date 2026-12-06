@@ -16,8 +16,8 @@
  *   S016 the needs-you reminder sweep reminds the shop about an order waiting on its answer (20261112075428, proof
  *        src/test/pglite/shopsAcceptReminders.pglite.mjs).
  *
- * @mutate supabase/migrations/20261203154755_shops_custom_only_and_setup.sql |     IF public.shop_cottage_would_reach(v_uid, p_quote_cents) THEN |     IF public.shop_cottage_cap_reached(v_uid) THEN
- * @mutate supabase/migrations/20261203154755_shops_custom_only_and_setup.sql | public.shop_cottage_would_reach(s.owner_id, r.quote_cents) THEN | public.shop_cottage_cap_reached(s.owner_id) THEN
+ * @mutate supabase/migrations/20261206213618_shops_custom_price_ready_from.sql |     IF public.shop_cottage_would_reach(v_uid, p_quote_cents) THEN |     IF public.shop_cottage_cap_reached(v_uid) THEN
+ * @mutate supabase/migrations/20261206213618_shops_custom_price_ready_from.sql | public.shop_cottage_would_reach(s.owner_id, r.quote_cents) THEN | public.shop_cottage_cap_reached(s.owner_id) THEN
  * @mutate supabase/migrations/20261112080238_shops_custom_order_cottage_limit.sql |                           + p_add_cents >= c.cap_cents |                           + p_add_cents > c.cap_cents
  * @mutate supabase/migrations/20261203155133_shops_ready_date_bounds_the_answer.sql |          + v_home_food >= v_cottage_cap THEN |          + v_home_food > v_cottage_cap THEN
  * @mutate supabase/migrations/20261203155133_shops_ready_date_bounds_the_answer.sql |                 + v_pre_home_food >= (SELECT c.cap_cents |                 + v_pre_home_food > (SELECT c.cap_cents *

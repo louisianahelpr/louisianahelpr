@@ -60,6 +60,8 @@ export interface ShopPage {
   name: string;
   about: string;
   category: string;
+  /** SHO-156 (20261206213619): the category's words. Missing from an older server: read from the category list. */
+  category_label?: string | null;
   parishes_served: string[];
   area_label: string;
   storefront: boolean;

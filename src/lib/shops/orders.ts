@@ -720,12 +720,14 @@ export function readyDateProblem(
   return null;
 }
 
-/** The first date the shop can fill this order on, or null when none in its window. */
+/** The first date the shop can fill this order on (SHO-323: on or after `from`, when given), or null when none in its window. */
 export function firstOpenReadyDate(
   terms: Pick<OrderTerms, "today" | "last_day" | "open_weekdays" | "full_days" | "closed_for_today">,
   leadDays: number,
+  from: string | null = null,
 ): string | null {
-  for (let d = earliestReadyDate(terms, leadDays); d <= terms.last_day; d = addDaysIso(d, 1)) {
+  const earliest = earliestReadyDate(terms, leadDays);
+  for (let d = from && from > earliest ? from : earliest; d <= terms.last_day; d = addDaysIso(d, 1)) {
     if (readyDateProblem(d, terms, leadDays) === null) return d;
   }
   return null;

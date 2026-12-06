@@ -158,6 +158,7 @@ vi.mock("@/lib/shops/pickupAddress", async (orig) => ({ ...(await orig<typeof im
 vi.mock("@/components/declutter/useDeclutterOrigin", () => ({ useDeclutterOrigin: () => ({ origin: { status: "none" } }) }));
 
 import ShopPage from "@/pages/shops/ShopPage";
+import "@/components/shops/ShopView"; // ShopPage loads it on demand (SHO-156): warm, so the first case is not timing its import
 import ShopOrdersPage from "@/pages/shops/ShopOrdersPage";
 import ShopDashboardPage from "@/pages/shops/ShopDashboardPage";
 import ShopsPage from "@/pages/shops/ShopsPage";

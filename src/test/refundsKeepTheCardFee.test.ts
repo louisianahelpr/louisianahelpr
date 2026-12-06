@@ -1157,7 +1157,9 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       shop_refund_fee_policy: "20261112220952_shops_preorder_buyer_cancel_full_refund.sql 65c6d12ecddcccb2", // S2-019: + preorder_buyer_cancelled under full_shop_pays_fee (PGlite shopsPreorderBuyerCancelFull). Before: orders 2b: + unpaid_close_tax under keep_card_fee. Preorders (money review owed): + preorder_shop_late / preorder_date_moved / preorder_goal_missed under full_shop_pays_fee; every other reason unchanged
       // Preorders (money review owed): goal missed / 7 days late -> shop_write_refund under full_shop_pays_fee, each order under its lock.
       // Part 3 F197/F198/F193 (20261109224952, Builder 6, 11-09): notice wording only, md5 == LIVE before; no amount (PGlite S1).
-      shop_preorder_sweep: "20261109224952_notices_card_fee_and_our_team.sql d34ec3fa67846652",
+      // SHO-356 (20261206212945, fix queue 12-03 Q2-07; lh-money-escrow review owed): the refund loops are unchanged; the
+      // new last block only clears an ended item's preorder settings, never while one of its orders is open.
+      shop_preorder_sweep: "20261206212945_shops_preorder_options_and_ended_preorders.sql 598e79abc98b11cf",
       // Preorders: the buyer's cancel -> buyer_cancelled (keep_card_fee); preorder_goal_missed / preorder_shop_late / preorder_date_moved (the shop pays) after the sweep's own trigger or a push (money review 11-08).
       // S2-019 (20261112220952): the buyer's own cancel files preorder_buyer_cancelled (full refund, the shop pays the card fee).
       shops_cancel_preorder: "20261112220952_shops_preorder_buyer_cancel_full_refund.sql e1676c8e825d5855", // + the shop notice names the card cost (money review should-fix 1)

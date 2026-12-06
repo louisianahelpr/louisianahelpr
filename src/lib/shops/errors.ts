@@ -106,6 +106,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   invalid_option_value: "Keep each choice from 1 to 30 characters.",
   too_many_option_lists: "An item can have up to 3 option lists.",
   // S2-003 (20261112222000): a download sells at one price; options are for things made or handed over.
+  // SHO-357 (20261206212945): options and a preorder on one item.
+  options_on_preorder: "Turn off the preorder to add options.",
   options_not_for_downloads: "A download has one price. Remove its options first, or pick another kind.",
   too_many_option_values: "Each option list can have up to 10 choices.",
   too_many_variants: "An item can have up to 100 combinations.",
@@ -139,6 +141,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   custom_orders_off_shop: "Turn custom orders on, and your shop back on if it is paused, before you send a price.",
   // SHO-322 (20261203154755): a price the buyer could never pay is not sent.
   custom_orders_need_setup: "Add your pickup address and the days you fill orders on Edit shop before you send a price.",
+  // SHO-323 (20261206213618): the first day the shop can have a custom order ready.
+  invalid_ready_from: "Pick the first day you can have it ready, on one of your open days.",
   invalid_description: "Describe what you'd like in 1 to 1,000 characters.",
   invalid_wanted_date: "Pick a date from tomorrow to 6 months out.",
   too_many_custom_requests: "You already have 3 open requests with this shop, or sent a lot of requests today. Wait for an answer, withdraw one, or try again tomorrow.",
@@ -361,6 +365,8 @@ export const SHOPS_ERROR_KEYS = {
   accepted_after_ready_date: "shb.err.acceptedAfterReadyDate",
   already_marked_handed_over: "shb.err.alreadyHandedOver",
   custom_orders_need_setup: "shb.err.customOrdersNeedSetup",
+  invalid_ready_from: "shb.err.invalidReadyFrom",
+  options_on_preorder: "shb.err.optionsOnPreorder",
   service_no_stock: "shb.err.serviceNoStock",
   rental_no_stock: "shb.err.rentalNoStock",
   stock_changed: "shb.err.stockChanged",

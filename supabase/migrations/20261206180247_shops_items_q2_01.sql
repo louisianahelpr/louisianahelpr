@@ -16,11 +16,12 @@
 --   the stock: a save that leaves the count as loaded keeps the stored count; a save that changes it is refused with
 --   stock_changed ("An order changed your stock since you opened this. Reload to see it.").
 -- SHO-112: an owner whose item was held never learned why. shops_my_item_review also returns text_flag_reason,
---   photo_flagged and hold_until (the owner's own item only; the AI's own words are not returned).
+--   photo_flagged and hold_until (the owner's own item only; the AI's own words are not returned). A held live edit
+--   also sends a bell notice (shops_update_item calls shops_notify_item_held, defined in 20261206185508).
 -- SHO-113: the word check held everyday listings over single words (Bourbon Street print, wine glasses, "I used soy
 --   wax", crab apple jelly, turkey-shaped cookies, plant-based, hot glue gun). shop_item_text_flag now strips known
 --   safe phrases first, and "used" only counts as a used-goods word, not the verb. Every check still runs for every
---   kind it ran for; "rum cake", "boudin" and "used dresser" still flag.
+--   kind it ran for; "rum cake", "boudin", "used dresser", "only used once" and "it was used for 2 years" still flag.
 --
 -- Signature changes: shops_update_item and shops_set_item_stock gain p_expected_stock (DROP the old signature, then
 -- CREATE); shops_my_item_review's RETURNS TABLE gains three columns (DROP + CREATE). Everything else CREATE OR
@@ -280,6 +281,11 @@ BEGIN
            live_at = CASE WHEN v_status = 'live' THEN live_at END,
            updated_at = now()
      WHERE id = p_item_id;
+    -- SHO-112 (review round 2): a held live edit tells its owner why, in the bell too (shops_notify_item_held,
+    -- 20261206185508).
+    IF v_status = 'pending_review' THEN
+      PERFORM public.shops_notify_item_held(p_item_id);
+    END IF;
     RETURN v_status;
   END IF;
 
@@ -568,7 +574,13 @@ SET search_path TO 'public', 'pg_temp'
 AS $fn$
 DECLARE
   v text := lower(COALESCE(p_title, '') || ' ' || COALESCE(p_description, ''));
+  v_used_thing boolean;
 BEGIN
+  -- SHO-113: used-goods phrases are read on the text as typed, before any strip below can remove them
+  -- ("Only used once", "It was used for 2 years", "This dresser is used"). "is used to make" stays a verb.
+  v_used_thing := v ~ '\m(gently|lightly|barely|hardly|slightly) used\M'
+    OR v ~ '\mused (once|twice|a few times|\d+ (times|years?|months?))\M'
+    OR v ~ '\m(is|was|been) used\M(?! (to|for|as|in|with) (make|making|hold|holding|decorate|decorating|display))';
   -- SHO-113: known safe phrases come out before any match, so a word inside them never holds an item.
   v := regexp_replace(v, '\m\w+[- ]shaped\M', ' ', 'g');
   v := regexp_replace(v, '\m(bourbon street|bourbon vanilla|(bourbon|whiskey|wine|beer|rum)[- ]scented|(wine|beer) (glass|glasses|tumblers?|koozies?|corks?|charms?))\M', ' ', 'g');
@@ -578,9 +590,10 @@ BEGIN
   v := regexp_replace(v, '\m(crab ?apples?|swedish fish|plant[- ]based|plant hangers?|nursery (art|decor|signs?|prints?)|glue guns?|baby shower|gender reveal|scrub caps?|kid[- ]friendly)\M', ' ', 'g');
   v := regexp_replace(v, '\m(kids|children) (and adults |and grown-ups )?(love|like|enjoy)\M', ' ', 'g');
   v := regexp_replace(v, '\m(crawfish|crab|shrimp|fish|turkey|chicken|pig|gator|alligator) (sugar )?(cookies?|cake ?pops?|cupcakes?|candy|candies|chocolates?)\M', ' ', 'g');
-  -- "used" the verb ("I used soy wax", "can be used as") is not a used thing.
-  v := regexp_replace(v, '\m(i|we|you|they|he|she|it|is|was|were|be|been|are|get|gets|got|i''ve|we''ve|have|has|had|always|only|also|just|never|often|commonly) used\M', ' ', 'g');
-  v := regexp_replace(v, '\mused (to|for|as|in|with|by|on|at)\M', ' ', 'g');
+  -- "used" the verb ("I used soy wax", "can be used as") is not a used thing. Only a person doing the using is
+  -- stripped: "is used", "was used", "only used", "I've used it" stay and are held below.
+  v := regexp_replace(v, '\m(i|we|you|they) used\M', ' ', 'g');
+  v := regexp_replace(v, '\mused (to|as)\M', ' ', 'g');
   IF v ~ '\m(beer|wine|liquor|whiskey|whisky|vodka|moonshine|alcohol|alcoholic|rum|bourbon|tequila|daiquiri|spirits)\M' THEN
     RETURN 'Mentions alcohol (not allowed in Shops).';
   END IF;
@@ -602,7 +615,7 @@ BEGIN
   IF v ~ '\m(gun|guns|firearms?|ammo|ammunition|rifle|pistol|knives)\M' THEN
     RETURN 'Mentions weapons (not allowed in Shops).';
   END IF;
-  IF p_kind NOT IN ('service', 'rental', 'digital') AND v ~ '\m(used|pre-owned|preowned|secondhand|second-hand|gently worn|thrifted)\M' THEN
+  IF p_kind NOT IN ('service', 'rental', 'digital') AND (v_used_thing OR v ~ '\m(used|pre-owned|preowned|secondhand|second-hand|gently worn|thrifted)\M') THEN
     RETURN 'Sounds used. Shops sell new things the maker made; used things go in Declutter.';
   END IF;
   IF p_kind NOT IN ('service', 'rental', 'digital') AND v ~ '\m(baby|babies|infant|toddler|kids|children''?s|toy|toys|crib|bib|onesie)\M' THEN

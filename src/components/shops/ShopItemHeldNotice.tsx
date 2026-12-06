@@ -6,20 +6,48 @@
  */
 import { toast } from "sonner";
 import { fetchMyItemReview, type MyItemReview } from "@/lib/shops/items";
-import { useLanguage } from "@/lib/i18n/language";
+import { getLang, useLanguage } from "@/lib/i18n/language";
+import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enShopsBrowse";
 import { ShopsNotice } from "./shopsUi";
 
 type Tr = ReturnType<typeof useLanguage>["t"];
 
+/** The date in the app's language, not the browser's (SHO-112 review). */
 const dayLong = (iso: string) =>
-  new Date(iso).toLocaleDateString(undefined, { timeZone: "America/Chicago", month: "long", day: "numeric" });
+  new Date(iso).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { timeZone: "America/Chicago", month: "long", day: "numeric" });
+
+/**
+ * The word check's fixed sentences (shop_item_text_flag, 20261206180247) mapped to their words in both languages. A
+ * sentence not on this list (a newer server sentence) shows as the server wrote it.
+ */
+const REASON_KEYS: Record<string, MsgKey> = {
+  "Mentions alcohol (not allowed in Shops).": "shb.held.reason.alcohol",
+  "Mentions CBD, THC or hemp (not allowed in Shops).": "shb.held.reason.cbd",
+  "Mentions vapes or tobacco (not allowed in Shops).": "shb.held.reason.vape",
+  "Mentions raw or unpasteurized milk (not allowed in Shops).": "shb.held.reason.rawMilk",
+  "Mentions medicines or supplements (not allowed in Shops).": "shb.held.reason.medicine",
+  "Mentions live animals (not allowed in Shops).": "shb.held.reason.animals",
+  "Mentions weapons (not allowed in Shops).": "shb.held.reason.weapons",
+  "Sounds used. Shops sell new things the maker made; used things go in Declutter.": "shb.held.reason.used",
+  "Sounds like a children's item (not at launch: federal safety testing).": "shb.held.reason.children",
+  "Sounds like a skin product (soap, lotion and balms are not at launch).": "shb.held.reason.skin",
+  "Sounds like plants or flowers (not at launch: plant dealer permit).": "shb.held.reason.plants",
+  "Home-kitchen food cannot contain meat or fish (needs a health permit).": "shb.held.reason.meat",
+  "Home-canned vegetables or meat are not allowed (pickles and acidified foods are).": "shb.held.reason.canned",
+  "Sounds like an inflatable (bounce houses need state inspection paperwork, coming later).": "shb.held.reason.inflatable",
+};
+
+export function wordCheckReason(serverText: string, tr: Tr): string {
+  const key = REASON_KEYS[serverText];
+  return key ? tr(key) : serverText;
+}
 
 /** Each reason the item waits, in plain words (the word check's sentence leads its line). */
 export function heldReasons(review: MyItemReview | null | undefined, tr: Tr): string[] {
   if (!review) return [];
   const out: string[] = [];
-  if (review.text_flag_reason) out.push(tr("shb.held.word", { reason: review.text_flag_reason }));
+  if (review.text_flag_reason) out.push(tr("shb.held.word", { reason: wordCheckReason(review.text_flag_reason, tr) }));
   if (review.photo_flagged || review.ai_flagged) out.push(tr("shb.held.photo"));
   if (review.hold_until) out.push(tr("shb.held.hold", { date: dayLong(review.hold_until) }));
   return out;

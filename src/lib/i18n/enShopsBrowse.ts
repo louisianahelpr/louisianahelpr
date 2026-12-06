@@ -296,6 +296,20 @@ export const enShopsBrowse = {
   "shb.held.other": "Our team will look at it soon and list it or tell you why not.",
   "shb.held.toast": "Sent for a quick check. {why}",
   "shb.options.rentalHint": "Like Size or Color. Each combination gets its own price, and buyers pick one when they book.",
+  "shb.held.reason.alcohol": "Mentions alcohol (not allowed in Shops).",
+  "shb.held.reason.cbd": "Mentions CBD, THC or hemp (not allowed in Shops).",
+  "shb.held.reason.vape": "Mentions vapes or tobacco (not allowed in Shops).",
+  "shb.held.reason.rawMilk": "Mentions raw or unpasteurized milk (not allowed in Shops).",
+  "shb.held.reason.medicine": "Mentions medicines or supplements (not allowed in Shops).",
+  "shb.held.reason.animals": "Mentions live animals (not allowed in Shops).",
+  "shb.held.reason.weapons": "Mentions weapons (not allowed in Shops).",
+  "shb.held.reason.used": "Sounds used. Shops sell new things the maker made; used things go in Declutter.",
+  "shb.held.reason.children": "Sounds like a children's item (not at launch: federal safety testing).",
+  "shb.held.reason.skin": "Sounds like a skin product (soap, lotion and balms are not at launch).",
+  "shb.held.reason.plants": "Sounds like plants or flowers (not at launch: plant dealer permit).",
+  "shb.held.reason.meat": "Home-kitchen food cannot contain meat or fish (needs a health permit).",
+  "shb.held.reason.canned": "Home-canned vegetables or meat are not allowed (pickles and acidified foods are).",
+  "shb.held.reason.inflatable": "Sounds like an inflatable (bounce houses need state inspection paperwork, coming later).",
 } as const;
 
 addEnglish(enShopsBrowse);

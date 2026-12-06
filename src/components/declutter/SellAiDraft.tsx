@@ -64,6 +64,8 @@ const AI_KEYS = ["title", "description", "category", "deliverySize", "conditionS
 export interface AiMemory {
   base: AiFields;
   theirs: (keyof AiFields)[];
+  /** DEC-302: Claude has answered at least once (absent on the memory made as a run starts, and on older kept work). */
+  answered?: true;
 }
 
 /** The form once Claude answers: every field Claude fills in, except the seller's; and what to remember for next time. */
@@ -72,7 +74,7 @@ function mergeAiDraft<F extends AiFields>(current: F, before: AiMemory, d: AiDra
   const theirs = AI_KEYS.filter((k) => before.theirs.includes(k) || current[k] !== before.base[k]);
   const next = { ...written };
   for (const k of theirs) (next as Record<string, unknown>)[k] = current[k];
-  return { form: { ...current, ...next }, memory: { base: next, theirs } };
+  return { form: { ...current, ...next }, memory: { base: next, theirs, answered: true } };
 }
 
 /**
@@ -194,11 +196,16 @@ export function useSellAiDraft<F extends AiFields>({
     if (!autoStart || !ask || !ran.current || status !== "done") return;
     if (photosAdded > readPhotos.current && readPhotos.current < AI_DRAFT_PHOTOS) void run(false);
   }, [autoStart, ask, photosAdded, status, run]);
-  /** A listing brought back from this device: what was ours and what was theirs, and that the photos have been read. */
+  /**
+   * A listing brought back from this device: what was ours and what was theirs, and that the photos have been read.
+   * DEC-302: work kept while Claude was still writing holds only the memory made as the run started, so it counts as
+   * not run and writes again by itself. Kept work from before the answered mark: an answer always filled the title.
+   */
   const remember = useCallback((m: AiMemory | null, photos: number) => {
-    memory.current = m;
-    readPhotos.current = photos;
-    ran.current = !!m;
+    const answered = !!m && (m.answered === true || m.base.title.trim() !== "");
+    memory.current = answered ? m : null;
+    readPhotos.current = answered ? photos : 0;
+    ran.current = answered;
   }, []);
   return { state, run: () => run(false), memory, remember };
 }

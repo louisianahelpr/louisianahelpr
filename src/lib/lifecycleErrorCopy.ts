@@ -1412,6 +1412,14 @@ export const RPC_ERROR_COPY = {
     under_18: DC.under_18,
     wanted_not_found: DC.wanted_not_found,
   },
+  // DEC-414 (20261206172031): the post a seller's alert points at, by exact miles. A gone post is zero rows, not a raise.
+  declutter_wanted_for_answer: {
+    account_restricted: DC.account_restricted,
+    declutter_strikes_blocked: DC.declutter_strikes_blocked,
+    feature_disabled: DC.feature_disabled,
+    not_authenticated: DC.not_authenticated,
+    under_18: DC.under_18,
+  },
   // Wanted photos (20261030064727, owner 2026-10-30).
   declutter_add_wanted_photo: {
     account_restricted: DC.account_restricted,

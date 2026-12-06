@@ -73,7 +73,8 @@ export default function ShopsPaperworkCard() {
   const registration = useMutation({
     mutationFn: ({ shopId, found }: { shopId: string; found: boolean }) => checkRegistration(shopId, found),
     onSuccess: (found) => {
-      toast(found ? "Marked as a registered business." : "Marked as not found.");
+      // SHO-037: both outcomes now tell the owner (shops_admin_check_registration, 20261206172709), and Not found leaves the list.
+      toast(found ? "Marked registered. The owner was told." : "Marked not found. The owner was told to check the number.");
       done();
     },
     onError: (err) => toast.error(shopsErrorMessage(err)),

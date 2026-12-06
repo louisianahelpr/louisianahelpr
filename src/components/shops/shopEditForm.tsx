@@ -7,6 +7,7 @@ import { SHOP_LINK_ERROR_COPY } from "@/lib/shops/rpcErrorCopy";
 import { normalizeShopLink, SHOP_LINK_KINDS, shopLinkForBox, type ShopLinkKind, type ShopLinks } from "@/lib/shops/links";
 import { setMyShopLinks } from "@/lib/shops/api";
 import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
 import type { MsgKey } from "@/lib/i18n/en";
 import { WEEKDAYS } from "./shopsUi";
 
@@ -145,6 +146,17 @@ export function FieldError({ field, errors }: { field: FieldKey; errors: FieldEr
   const msg = errors[field];
   if (!msg) return null;
   return <p id={`${FIELD_ID[field]}-error`} className="text-ds-13 text-destructive-ink" role="alert">{msg}</p>;
+}
+
+/**
+ * SHO-037 (fix queue 12-03): the line under the Secretary of State number says where it stands (shops_get_shop's
+ * sos_status, 20261206172709): waiting for a check, checked and registered, or not found. `status` is null for a number
+ * not saved yet (or an older server), which keeps the plain hint.
+ */
+export function ShopSosStatus({ status }: { status: "waiting" | "registered" | "not_found" | null | undefined }) {
+  if (status === "not_found") return <p className="text-ds-13 text-destructive-ink" data-shop-sos-status="not_found">{t("shb.sos.notFound")}</p>;
+  const key: MsgKey = status === "registered" ? "shb.sos.registered" : status === "waiting" ? "shb.sos.waiting" : "shb.sos.hint";
+  return <p className="text-ds-11 text-muted-foreground" data-shop-sos-status={status ?? "none"}>{t(key)}</p>;
 }
 export const invalidProps = (field: FieldKey, errors: FieldErrors) =>
   errors[field] ? { "aria-invalid": true as const, "aria-describedby": `${FIELD_ID[field]}-error` } : {};

@@ -89,11 +89,18 @@ export const SHOPS_RPC_ERROR_COPY = {
     review_contact_info: SC.review_contact_info,
     // SHO-428 (20261204071406): reviews close 30 days after the handover and while a problem with the order is open.
     review_window_closed: SC.review_window_closed,
+    // SHO-416 (20261206172033): a block between the two sides stops reviews.
+    review_blocked: SC.review_blocked,
   },
   shops_shop_reviews: {
     feature_disabled: SC.feature_disabled,
     not_authenticated: SC.not_authenticated,
     shop_not_found: SC.shop_not_found,
+  },
+  // SHO-415 (20261206172427): the shop-side reviews about the caller, read on You > Reviews.
+  shops_reviews_about_me: {
+    feature_disabled: SC.feature_disabled,
+    not_authenticated: SC.not_authenticated,
   },
   shops_my_order_review: {
     feature_disabled: SC.feature_disabled,

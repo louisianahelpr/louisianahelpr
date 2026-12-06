@@ -12,7 +12,7 @@
  * @mutate src/components/profile/reviewsTab/reviewsAboutYou.tsx | r.reviewer_side === "buyer" ? "seller" : r.reviewer_side === "seller" ? "buyer" | r.reviewer_side === "buyer" ? "buyer" : r.reviewer_side === "seller" ? "seller"
  * @mutate src/components/profile/reviewsTab/reviewsAboutYou.tsx | .filter((c) => c.count > 0), | ,
  * @mutate src/hooks/useProfileTabData.ts | j.customer_id === id ? "poster" as const : "helpr" as const | "helpr" as const
- * @mutate src/components/profile/ReviewsTab.tsx |   const loading = jobsLoading \|\| declutterQuery.isLoading; |   const loading = jobsLoading;
+ * @mutate src/components/profile/ReviewsTab.tsx |   const loading = jobsLoading \|\| declutterQuery.isLoading \|\| shopQuery.isLoading; |   const loading = jobsLoading;
  */
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
@@ -66,9 +66,10 @@ describe("reviews about you, board 179 (second slice: one list, every side)", ()
     expect(aboutYouChips(rows).map((c) => c.value)).toEqual(["all"]);
   });
 
-  it("the tab waits for both reads (one loading gate) and the hook marks the poster side from customer_id", () => {
+  it("the tab waits for every read (one loading gate) and the hook marks the poster side from customer_id", () => {
     const tab = fs.readFileSync(path.resolve(__dirname, "../components/profile/ReviewsTab.tsx"), "utf8");
-    expect(tab).toContain("const loading = jobsLoading || declutterQuery.isLoading;");
+    // SHO-415 (fix queue 12-03 Q1-27): the Shops read joins the same gate.
+    expect(tab).toContain("const loading = jobsLoading || declutterQuery.isLoading || shopQuery.isLoading;");
     const hook = fs.readFileSync(path.resolve(__dirname, "../hooks/useProfileTabData.ts"), "utf8");
     expect(hook).toContain('j.customer_id === id ? "poster" as const : "helpr" as const');
   });

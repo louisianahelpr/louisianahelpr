@@ -268,4 +268,11 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   // Fix queue 12-03 Q1-24 (SHO-355, SHO-354).
   "shb.err.serviceNoDelivery": "Un servicio no tiene nada que entregar. Elija recoger, o pídalo por separado.",
   "shb.err.alreadyReported": "Usted ya reportó esto. Louisiana Helpr lo está revisando.",
+  // Fix queue 12-03 Q1-27 (SHO-416).
+  "shb.err.reviewBlocked": "No se pueden dejar reseñas porque uno de los dos bloqueó al otro.",
+  // Fix queue 12-03 Q1-27 (SHO-037).
+  "shb.sos.hint": "Cuando lo revisemos, su tienda mostrará \"Registered business\". Una tienda sin número también es bienvenida.",
+  "shb.sos.waiting": "Esperando revisión. Cuando lo revisemos, su tienda mostrará \"Registered business\".",
+  "shb.sos.registered": "Revisado. Su tienda muestra \"Registered business\".",
+  "shb.sos.notFound": "No encontramos este número en el sitio del Secretario de Estado de Luisiana. Revíselo y guarde de nuevo.",
 };

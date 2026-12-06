@@ -107,7 +107,7 @@ export const esNotifPrefs: Record<keyof typeof enNotifPrefs, string> = {
   "np.sms.turnOn": "Activar alertas por texto",
   "np.sms.turnOff": "Apagar alertas por texto",
   "np.sms.goTo": "Los textos van a",
-  "np.sms.what": "Solo enviamos un texto cuando algo lo necesita a usted y no lo ha visto en la app después de unos minutos: ofertas de trabajo, postulaciones, cambios y problemas en sus trabajos, compras, recogidas, ofertas y reembolsos de Declutter, problemas de pago o de depósito, y mensajes nuevos. Nada que no sea urgente entre las 9pm y las 8am (espera hasta la mañana). Los textos nunca incluyen nombres ni direcciones. Responda STOP a cualquier texto para dejar de recibirlos.",
+  "np.sms.what": "Solo enviamos un texto cuando algo lo necesita a usted y no lo ha visto en la app después de unos minutos: ofertas de trabajo, postulaciones, cambios y problemas en sus trabajos, compras, recogidas, ofertas y reembolsos de Declutter, un pedido de Shops que espera su respuesta, problemas de pago o de depósito, y mensajes nuevos. Nada que no sea urgente entre las 9pm y las 8am (espera hasta la mañana). Los textos nunca incluyen nombres ni direcciones. Responda STOP a cualquier texto para dejar de recibirlos.",
   "np.sms.tryAgain": "Intentar de nuevo",
   "np.sms.onToast": "Las alertas por texto están activas.",
   "np.sms.saveErr": "No pudimos guardar eso. Intente de nuevo.",

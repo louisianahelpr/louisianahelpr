@@ -21,6 +21,7 @@ import {
   type ShopItem,
   type ShopItemStatus,
 } from "@/lib/shops/items";
+import { shopWords } from "@/lib/shops/shopWords";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import ShopItemEditor from "./ShopItemEditor";
 import ShopItemOptionsEditor from "./ShopItemOptionsEditor";
@@ -45,7 +46,7 @@ function ItemRow({ item, onEdit, onTakeDown, busy, editLocked }: { item: ShopIte
       <div className="min-w-0 flex-1">
         <p className="font-semibold [overflow-wrap:anywhere]">{item.title}</p>
         <p className="text-ds-11 text-muted-foreground">
-          {STATUS_LABEL[item.status]} · {formatItemPrice(item.price_cents)} · {SHOP_ITEM_TYPE_LABEL[item.subtype] ?? "Item"} · {readinessLabel(item)}
+          {STATUS_LABEL[item.status]} · {formatItemPrice(item.price_cents)} · {shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? "Item")} · {readinessLabel(item)}
         </p>
       </div>
       <div className="flex shrink-0 gap-2">

@@ -64,6 +64,7 @@ import { esCreateSheets } from "./esCreateSheets";
 import { esSearch } from "./esSearch";
 import { esDeclTodos } from "./esDeclTodos";
 import { esShopOrders } from "./esShopOrders";
+import { esShopWords } from "./esShopWords";
 import { esShopsBrowse } from "./esShopsBrowse";
 
 // The server-written notices' Spanish shapes ride this chunk, so they arrive with the words (language.ts, no flash)
@@ -127,6 +128,7 @@ export const es: Record<MsgKey, string> = {
   ...esSearch,
   ...esDeclTodos,
   ...esShopOrders,
+  ...esShopWords,
   ...esShopsBrowse,
   ...esPermission,
   ...esReferral,

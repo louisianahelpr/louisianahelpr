@@ -12,7 +12,8 @@
  * fails on one with no line here, and on a line here no shops migration raises.
  */
 import { ListingPhotoError } from "@/lib/declutter/errors";
-import { t } from "@/lib/i18n/language";
+import { getLang, t } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 import type { MsgKey } from "@/lib/i18n/en";
 
 /**
@@ -415,6 +416,15 @@ function inMemberLanguage(text: string): string {
     if (SHOPS_ERROR_COPY[code] !== text) continue;
     const words = t(key);
     return words && words !== key ? words : text;
+  }
+  // SHO-197: the order's refusals in Spanish, by code (she.*, esShopWords). Codes can share a sentence: the first one
+  // with Spanish wins. A code with none keeps its English.
+  if (getLang() !== "es") return text;
+  if (text === GENERIC) return wordInLang("she.generic", text);
+  for (const [code, english] of [...Object.entries(SHOPS_ERROR_COPY), ...Object.entries(SHOP_CHECKOUT_COPY)]) {
+    if (english !== text) continue;
+    const words = wordInLang(`she.${code}`, text);
+    if (words !== text) return words;
   }
   return text;
 }

@@ -4,6 +4,7 @@
  * the buyer pays. The numbers are the server's (shops_item_preorders: paid items, not orders).
  */
 import { goalProgressText, preorderChargeText, preorderClosedText, preorderLabel, type ItemPreorder } from "@/lib/shops/preorders";
+import { shopWords } from "@/lib/shops/shopWords";
 
 /** The card's lines: the label, then a thin progress bar and the progress words when there is a goal. */
 export function PreorderCardLines({ preorder }: { preorder: ItemPreorder }) {
@@ -17,7 +18,7 @@ export function PreorderCardLines({ preorder }: { preorder: ItemPreorder }) {
         <div
           className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
           role="progressbar"
-          aria-label="Preorder goal"
+          aria-label={shopWords("Preorder goal")}
           aria-valuemin={0}
           aria-valuemax={preorder.goal}
           aria-valuenow={Math.min(preorder.ordered, preorder.goal)}
@@ -26,7 +27,7 @@ export function PreorderCardLines({ preorder }: { preorder: ItemPreorder }) {
         </div>
       )}
       {progress && <p className="text-ds-11 text-muted-foreground">{progress}</p>}
-      {closed && !preorder.goal_missed && <p className="text-ds-11 text-muted-foreground">{closed}</p>}
+      {closed && !preorder.goal_missed && <p className="text-ds-11 text-muted-foreground">{shopWords(closed)}</p>}
     </div>
   );
 }

@@ -13,7 +13,7 @@
  *
  * @mutate src/lib/shops/orders.ts |         return side === "buyer" ? "The shop didn't answer in time. Your card was never charged." : "Not answered in time (nothing charged)"; |         return "Not answered in time (nothing charged)";
  * @mutate src/lib/shops/orders.ts |   return { charged: data.charged === true }; |   return { charged: !!data.charged };
- * @mutate src/lib/shops/orders.ts |     const readyStart = louisianaMidnightMs(order.ready_date.split("T")[0] ?? ""); |     const readyStart = Date.parse(order.ready_date.split("T")[0] ?? "");
+ * @mutate src/lib/shops/orders.ts |   const readyStart = louisianaMidnightMs(order.ready_date.split("T")[0] ?? ""); |   const readyStart = Date.parse(order.ready_date.split("T")[0] ?? "");
  * @mutate src/lib/shops/orders.ts |   return addDaysIso(terms.today, Math.max(terms.closed_for_today ? 1 : 0, leadDays)); |   return addDaysIso(terms.today, Math.max(0, leadDays));
  * @mutate src/lib/shops/orders.ts |   return todays.length > 0 && todays.every((h) => h.closes.slice(0, 5) <= hhmm); |   return todays.length > 0 && todays.some((h) => h.closes.slice(0, 5) <= hhmm);
  */

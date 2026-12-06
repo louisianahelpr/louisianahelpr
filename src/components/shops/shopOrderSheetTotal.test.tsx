@@ -4,7 +4,7 @@
  * is owed and calls the sum "Total before tax" (tax is added at checkout). Declutter's BuyerTotal rule, same hook.
  *
  * @mutate src/components/shops/ShopOrderSheet.tsx |   const setupFeeCents = itemsCents > 0 ? setupFeeOwed : 0; |   const setupFeeCents = 0;
- * @mutate src/components/shops/ShopOrderSheet.tsx | <dt>Total before tax</dt> | <dt>Total</dt>
+ * @mutate src/components/shops/ShopOrderSheet.tsx | <dt>{tr("sho.sheet.total")}</dt> | <dt>Total</dt>
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";

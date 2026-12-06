@@ -140,6 +140,8 @@ export const enJobWorking = {
   // Fix queue 12-03 Q1-29 (FTU-0512): a crew member's Report a problem, in More.
   "jw.crewReport": "Report a problem",
   "jw.crewReportAria": "Report a problem. Open a dispute about this job",
+  // Q1-29 review (JOB-498): leaving an in_progress crew, where nobody can be hired into the spot.
+  "jw.crewLeaveInProgress": "You're taken off this crew and the person who posted it is told now. The rest of the crew carries on.",
 } as const;
 
 addEnglish(enJobWorking);

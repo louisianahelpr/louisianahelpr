@@ -132,4 +132,6 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   // Fix queue 12-03 Q1-29 (FTU-0512).
   "jw.crewReport": "Reportar un problema",
   "jw.crewReportAria": "Reportar un problema. Abrir una disputa sobre este trabajo",
+  // Q1-29 review (JOB-498).
+  "jw.crewLeaveInProgress": "Lo sacamos de este equipo y le avisamos ahora a quien lo publicó. El resto del equipo sigue.",
 };

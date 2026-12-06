@@ -76,6 +76,7 @@ import {
 import { crewPosterStep } from "@/components/tracker/crewPosterStep";
 import { isCrewPairThread } from "@/lib/crewPairThread";
 import { crewMemberFace } from "@/pages/jobs/jobPage/crewMemberFace";
+import { crewLeaveDescription } from "@/pages/jobs/appliedJobCard/crewLeaveCopy";
 import { RPC_ERROR_COPY } from "@/lib/lifecycleErrorCopy";
 import { enJobWorking } from "@/lib/i18n/enJobWorking";
 import { esJobWorking } from "@/lib/i18n/esJobWorking";
@@ -300,6 +301,18 @@ describe("fix queue 12-03 Q1-29: crew jobs", () => {
     expect(face).toMatchObject({ label: "I'm on my way", disabled: true, note: "This button turns on at 1:00 PM" });
     const live = crewMemberFace("j1", slot(), { status: "accepted", ...job }, () => {}, Date.parse("2026-12-10T19:30:00Z"));
     expect(live?.disabled).toBeFalsy();
+
+    // Q1-29 review: the member's own leave / turn-down dialog makes no hiring promise on an in_progress crew.
+    for (const turningDown of [false, true]) {
+      const inProg = crewLeaveDescription({ status: "in_progress", title: "Move a couch" }, turningDown);
+      expect(inProg).not.toMatch(/reopens for other Helprs/);
+      expect(inProg).toMatch(/The rest of the crew carries on\./);
+      expect(crewLeaveDescription({ status: "accepted", title: "Move a couch" }, turningDown)).toMatch(/Your spot on "Move a couch" reopens for other Helprs right away/);
+    }
+    expect(crewLeaveDescription({ status: "in_progress", title: "x" }, true)).toMatch(/Turning it down isn't a strike\.$/);
+    expect(enJobWorking["jw.crewLeaveInProgress"]).toBe(crewLeaveDescription({ status: "in_progress", title: "x" }, false));
+    expect(esJobWorking["jw.crewLeaveInProgress"]).toMatch(/El resto del equipo sigue\./);
+    expect(card).toContain('description={crewLeaveDescription(job, step === "confirm")}');
   });
 
   it("JOB-495: taking a member off a crew goes through one server call that tells them; the browser writes no notice", async () => {

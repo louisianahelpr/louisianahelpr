@@ -222,7 +222,7 @@ export async function reportNotReceived(orderId: string, note: string, photo?: {
 export const SHOP_PAYOUT_MAX_TRIES = 12;
 
 /** SHO-258: a cancelled order the shop is still paid for (shop_owe_shop writes its payout row). */
-export const SHOP_PAID_CLOSE_REASONS: ReadonlySet<string> = new Set(["buyer_cancelled_late", "buyer_no_show"]);
+const SHOP_PAID_CLOSE_REASONS: ReadonlySet<string> = new Set(["buyer_cancelled_late", "buyer_no_show"]);
 /** SHO-258: the orders whose card shows the shop's payout line: handed over, or a late cancel / no-show the shop is paid for. */
 export function shopPayoutLineShows(o: { status: string; close_reason?: string | null }): boolean {
   return o.status === "handed_over" || (o.status === "cancelled" && SHOP_PAID_CLOSE_REASONS.has(o.close_reason ?? ""));

@@ -41,7 +41,7 @@ export function OrderIdTools({ orderId, onRecord }: { orderId: string; onRecord:
 export type RefundPreview = Partial<Record<AdminRefundReason, number | null>>;
 
 /** shops_admin_refund_preview; null while it is not deployed (PGRST202), so the dialog just shows no amounts. */
-export async function fetchRefundPreview(orderId: string): Promise<RefundPreview | null> {
+async function fetchRefundPreview(orderId: string): Promise<RefundPreview | null> {
   const { data, error } = await supabase.rpc("shops_admin_refund_preview", { p_order_id: orderId });
   if (error && isMissingRpcNamed(error, "shops_admin_refund_preview")) return null;
   if (error) throw Object.assign(new Error(error.message), error, { userMessage: rpcErrorMessage("shops_admin_refund_preview", error) ?? undefined });

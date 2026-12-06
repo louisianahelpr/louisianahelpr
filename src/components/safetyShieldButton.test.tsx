@@ -2,7 +2,7 @@
  * Board 156: the shield entry shows only while SOS is offered, and opens the
  * one "Are you safe?" sheet with the emergency number first.
  *
- * @mutate src/components/SosShareButton.tsx |   if (!sosOffered(job)) return null; |   if (false) return null;
+ * @mutate src/components/SosShareButton.tsx |   if (!(crewSlot !== undefined ? sosOfferedForSlot(crewSlot, job) : sosOffered(job))) return null; |   if (false) return null;
  */
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";

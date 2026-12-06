@@ -7,8 +7,8 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { useCrewSlot } from "@/hooks/useCrewSlot";
-import { isCrewPairThread, type CrewSlot } from "@/lib/crewLifecycle";
+import { isCrewPairThread } from "@/lib/crewPairThread";
+import { queryKeys } from "@/lib/queryKeys";
 import { youCardFacts } from "@/components/profile/profileLanding/YouCard";
 import { getCategoryIcon } from "@/lib/categoryIcons";
 import { formatPrice, formatPriceFloor } from "@/lib/format";
@@ -181,7 +181,33 @@ export function useDealCardShown(convo: Conversation): boolean {
  * and `SafetyShieldButton` itself hides unless the Helpr is on site and the job
  * is not done (`sosOffered`). Same query and key as the deal card: no extra read.
  */
-export function useDealSafetyJob(convo: Conversation): (DealRow & { id: string; crewSlot?: CrewSlot | null }) | null {
+/** FTU-0512: the roster stamps the crew SOS rule reads (sosOfferedForSlot). */
+type CrewSafetySlot = { helper_on_the_way_at: string | null; helper_arrived_at: string | null; helper_completed_at: string | null };
+
+/**
+ * FTU-0512: one crew member's roster stamps for the chat shield. Not useCrewSlot: that pulls crewLifecycle, which stays
+ * off the first screen (bootReach). Keyed under ["activity"] like useCrewSlot, so every crew action and realtime
+ * refresh that re-reads the member's slot re-reads this too.
+ */
+function useCrewSafetySlot(jobId: string, memberId: string | null, enabled: boolean) {
+  return useQuery({
+    queryKey: [...queryKeys.activity.all, "crewSafetySlot", jobId, memberId] as const,
+    enabled: enabled && !!memberId,
+    queryFn: async (): Promise<CrewSafetySlot | null> => {
+      const rows = unwrap(
+        await supabase
+          .from("group_job_helpers")
+          .select("helper_on_the_way_at,helper_arrived_at,helper_completed_at")
+          .eq("job_id", jobId)
+          .eq("helper_id", memberId as string)
+          .limit(1),
+      ) as CrewSafetySlot[] | null;
+      return (rows ?? [])[0] ?? null;
+    },
+  });
+}
+
+export function useDealSafetyJob(convo: Conversation): (DealRow & { id: string; crewSlot?: CrewSafetySlot | null }) | null {
   const { user } = useCurrentUser();
   const uid = user?.id ?? "";
   const { data } = useDealCard(convo, uid);
@@ -192,7 +218,7 @@ export function useDealSafetyJob(convo: Conversation): (DealRow & { id: string; 
   // the member they are talking to. No row (not on the crew, or still loading) means no shield.
   const crewPair = !!job && isCrewPairThread(job, convo, uid);
   const memberId = convo.viewerIsPoster ? convo.otherUserId : uid;
-  const crewSlot = useCrewSlot(convo.jobId, memberId, crewPair);
+  const crewSlot = useCrewSafetySlot(convo.jobId, memberId, crewPair);
   if (!job) return null;
   if (crewPair) return { ...job, crewSlot: crewSlot.data ?? null };
   return isHiredPairThread(job, convo, uid) ? job : null;

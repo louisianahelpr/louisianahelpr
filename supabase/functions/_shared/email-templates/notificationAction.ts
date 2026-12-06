@@ -35,6 +35,8 @@ const ACTION_BY_TITLE: Record<string, string> = {
   "Your listings are live": "See your listings",
   // SHO-496: a new Shops order has a 24-hour answer deadline, so the button names the answer, not the orders list.
   "New order": "Answer the order",
+  // FTU-0560: a direct offer runs out at its deadline, so the button names the offer, not the job page.
+  "You got a direct job offer!": "See the offer",
 };
 
 /**
@@ -49,6 +51,7 @@ const ACTION_LABEL_ES: Record<string, string> = {
   "Answer the trade offer": "Responder la oferta de cambio",
   "See your listings": "Ver mis anuncios",
   "Answer the order": "Responder el pedido",
+  "See the offer": "Ver la oferta",
   "See the item": "Ver el artículo",
   "See your order": "Ver mi pedido",
   "See your sale": "Ver mi venta",

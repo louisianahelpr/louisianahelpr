@@ -60,7 +60,7 @@ import { GIFT_OCCASIONS, DEFAULT_OCCASION } from "./giftCards/giftCardDesigns";
 import { OccasionChips } from "./giftCards/OccasionChips";
 import { GiftNoteField } from "./giftCards/GiftNoteField";
 import { DollarAffix } from "./giftCards/DollarAffix";
-import { ClaimingBanner, WhatIsThis } from "./giftCards/WhatIsThis";
+import { ClaimingBanner, GiftWrongEmailCard, WhatIsThis } from "./giftCards/WhatIsThis";
 import { useGiftClaimAndReturn } from "./giftCards/useGiftClaimAndReturn";
 import { useGiftCardLists } from "./giftCards/useGiftCardLists";
 import { GiftCardPreview } from "./giftCards/GiftCardPreview";
@@ -170,7 +170,7 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
     recipientMode === "email" ? emailValid && !isSelfGiftEmail : !!selectedRecipient && !isSelfGiftSelected;
 
   // The Stripe return and the gift claim (?gift= / ?claim=): giftCards/useGiftClaimAndReturn.ts.
-  const { claiming, claimGift } = useGiftClaimAndReturn({ authLoading, userId: user?.id });
+  const { claiming, claimGift, wrongEmail } = useGiftClaimAndReturn({ authLoading, userId: user?.id });
 
   // The two lists (isError is load-bearing on both: a failed read must never read as no gift cards):
   // giftCards/useGiftCardLists.ts.
@@ -269,6 +269,7 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
         {/* Spans full width above the split so the status is visible regardless
             of which column the eye lands on first. */}
         {claiming && <ClaimingBanner />}
+        {wrongEmail && !claiming && <GiftWrongEmailCard myEmail={user?.email ?? ""} />}
 
         {/* SINGLE COLUMN on desktop (owner). Was a 12-col split; both halves
             carry content, so they stack instead of one being dropped. The

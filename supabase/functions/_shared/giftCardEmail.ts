@@ -75,6 +75,8 @@ async function renderGiftCardEmail(
       expiresOn,
       occasion: opts.occasion ?? null,
       designId: opts.designId ?? null,
+      // FTU-0662: the footer names the one address the claim will accept.
+      recipientEmail: opts.recipientEmail,
     }),
   );
 

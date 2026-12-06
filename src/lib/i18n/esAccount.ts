@@ -448,4 +448,6 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "acct.trust.bankAfterFirst": "Después del primer trabajo o venta",
   "pef.saveBar.discard": "Descartar", // FTU-1410: SaveBar's button that puts the fields back as saved
   "acct.paymentMethodsBodyJob": "Stripe, nuestra empresa de pagos, guarda las tarjetas con las que paga. Eso incluye la tarjeta de un trabajo que usted publicó, aunque haya dejado apagado \"Usar esta tarjeta la próxima vez\". Nunca vemos el número completo. Para quitar una tarjeta, escríbanos desde Ayuda.",
+  "gc.wrongEmail": "Este regalo se envió a otro correo. Cierre sesión y entre con ese correo, o pídale a quien lo envió que lo mande a {email}.", // FTU-0662
+  "gc.wrongEmailYours": "su correo",
 };

@@ -481,6 +481,9 @@ export const enAccount = {
   "pef.saveBar.discard": "Discard", // FTU-1410: SaveBar's button that puts the fields back as saved
   // Review 12-06 (JOB-100): Settings > Payment methods, names the card a job keeps (a card hold saves it off-session; nothing detaches it).
   "acct.paymentMethodsBodyJob": "Stripe, our payment company, keeps the cards you pay with on file. That includes the card for a job you posted, even if you left \"Use this card next time\" off. We never see the full number. To remove a card, message us from Help.",
+  // FTU-0662: the gift tab's card when a claim is refused because the signed-in email isn't the gift's address.
+  "gc.wrongEmail": "This gift was sent to another email address. Log out and sign in with that address, or ask the sender to send it to {email}.",
+  "gc.wrongEmailYours": "your email",
 } as const;
 
 addEnglish(enAccount);

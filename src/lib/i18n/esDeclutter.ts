@@ -456,4 +456,8 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.cardReturn.saved": "Su tarjeta quedó guardada. Abra el artículo otra vez para comprarlo o hacer una oferta.",
   "decl.cardReturn.cancelled": "No se guardó ninguna tarjeta.",
   "decl.reviewReason": "Motivo: {note}",
+  "decl.pay.onHold": "Pago en espera",
+  "decl.pay.stopped": "El pago se detuvo. Escriba a Soporte",
+  "decl.pay.needsBank": "Agregue su banco para recibir este pago",
+  "decl.pay.after48": "Se paga en unas 48 horas si el comprador no dice nada",
 };

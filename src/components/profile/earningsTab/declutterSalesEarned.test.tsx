@@ -30,7 +30,8 @@ vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupBlock: () => (hoo
 const render = (ui: ReactElement) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
 
 const row = (order_id: string, title: string, status: SalePayout["status"], amount_cents: number, executed_at: string | null): SalePayout =>
-  ({ order_id, title, status, amount_cents, executed_at, items_cents: amount_cents, delivery_cents: 0, refunded_cents: 0, debt_cents: 0 });
+  // DEC-276: a row links to Selling only while its cart line is inside the cart's 30 days, so these lines are new.
+  ({ order_id, title, status, amount_cents, executed_at, items_cents: amount_cents, delivery_cents: 0, refunded_cents: 0, debt_cents: 0, line_at: new Date().toISOString() });
 
 describe("Declutter sales in Money > Earned (A3-56)", () => {
   it("the caption counts jobs and sales", () => {
@@ -42,22 +43,22 @@ describe("Declutter sales in Money > Earned (A3-56)", () => {
 
   it("each sale payout is a row: 'Sold: <item>' and '<amount> · <state>'", () => {
     render(<DeclutterSalesEarned rows={[row("o1", "Oak rocking chair", "succeeded", 4000, "2026-10-29T15:00:00Z"), row("o2", "Lamp", "failed", 1200, null)]}
-      failed={false} onRetry={() => {}} />);
+      failed={false} onRetry={() => {}} onSetUp={() => {}} />);
     const rows = document.querySelectorAll("[data-sale-payout]");
     expect(rows).toHaveLength(2);
     expect(rows[0].textContent).toBe("Sold: Oak rocking chair$40.00 · Paid Oct 29");
-    expect(rows[1].textContent).toBe("Sold: Lamp$12.00 · Didn't go throughYour payout didn't go through yet. Check that your payout account is set up. If it still doesn't arrive, message Support. Check your payouts");
+    expect(rows[1].textContent).toBe("Sold: Lamp$12.00 · Didn't go throughYour payout didn't go through yet. Check that your payout account is set up. If it still doesn't arrive, message Support. Check my payout account");
   });
 
   // Area 06b M8 (design audit 11-18, display only): each row opens its sale; an unsent payout says why with the fix.
   it("each row links to its sale; a failed or waiting payout says why and links to payouts", () => {
     hooks.ready = false;
     render(<DeclutterSalesEarned rows={[row("o1", "Oak rocking chair", "succeeded", 4000, "2026-10-29T15:00:00Z"), row("o2", "Lamp", "pending", 1200, null)]}
-      failed={false} onRetry={() => {}} />);
+      failed={false} onRetry={() => {}} onSetUp={() => {}} />);
     const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-sale-payout-link]")].map((a) => a.getAttribute("href"));
     expect(links).toEqual(["/declutter?tab=selling&order=o1", "/declutter?tab=selling&order=o2"]);
     expect(document.querySelectorAll("[data-sale-payout-why]")).toHaveLength(1);
-    expect(document.querySelector("[data-sale-payout-why='pending']")?.textContent).toBe("It goes out once your payout account is ready. Set up payouts");
+    expect(document.querySelector("[data-sale-payout-why='pending']")?.textContent).toBe("It goes out once your payout account is ready. Add my bank");
     hooks.ready = true;
   });
 
@@ -69,10 +70,10 @@ describe("Declutter sales in Money > Earned (A3-56)", () => {
   });
 
   it("nothing sold: no card; a failed read: says so with Try again", () => {
-    const { container, unmount } = render(<DeclutterSalesEarned rows={[]} failed={false} onRetry={() => {}} />);
+    const { container, unmount } = render(<DeclutterSalesEarned rows={[]} failed={false} onRetry={() => {}} onSetUp={() => {}} />);
     expect(container.textContent).toBe("");
     unmount();
-    render(<DeclutterSalesEarned rows={[]} failed onRetry={() => {}} />);
+    render(<DeclutterSalesEarned rows={[]} failed onRetry={() => {}} onSetUp={() => {}} />);
     expect(screen.getByText("We couldn't load your Declutter sales.")).toBeTruthy();
     expect(screen.getByRole("button", { name: /try again/i })).toBeTruthy();
   });
@@ -83,12 +84,13 @@ describe("Declutter sales in Money > Earned (A3-56)", () => {
     expect(src).toContain("earnedDollars={rangeEarnings + rangeSales.cents / 100}");
     expect(src).toContain("saleCount={rangeSales.count}");
     expect(src).toContain("<DeclutterSalesEarned rows={salePayouts ?? []}");
+    expect(src).toContain("onSetUp={scrollToPayoutAccount}");
     const hook = blankComments(readFileSync("src/components/profile/earningsTab/useEarningsData.ts", "utf8")).replace(/\s+/g, " ");
     expect(hook).toContain("queryFn: () => fetchMySalePayouts(helperId)");
   });
 
   it("polish audit 11-27 #72: a row's title is a 15px link with a chevron, no underline, centred in its 44px target", () => {
-    render(<DeclutterSalesEarned rows={[row("o-1", "Bar stools", "succeeded", 4000, "2026-11-07T12:00:00Z")]} failed={false} onRetry={() => {}} />);
+    render(<DeclutterSalesEarned rows={[row("o-1", "Bar stools", "succeeded", 4000, "2026-11-07T12:00:00Z")]} failed={false} onRetry={() => {}} onSetUp={() => {}} />);
     const link = document.querySelector("[data-sale-payout-link]") as HTMLElement;
     expect(link.textContent).toBe("Sold: Bar stools");
     expect(link.className).toMatch(/\btext-ds-15\b/);

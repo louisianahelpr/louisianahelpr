@@ -253,6 +253,7 @@ const EXEMPT: Record<string, string> = {
   // in). No Declutter order predates the 2026-09-27 live switch (prod had no declutter_orders table, 2026-10-15); a
   // failed read is a failed payout attempt that backs off (declutter_payout_executed).
   "declutter-money/index.ts::stripe.balance.retrieve()": "the platform's own balance (a probe that our key still works); no stored id",
+  "declutter-money/index.ts::stripe.balance.retrieve()#2": "DEC-281: the platform's own available balance before a gift-paid payout; no stored id",
   "declutter-money/index.ts::stripe.paymentIntents.retrieve(paymentIntentId)": "a Declutter order's own payment (wholeCharge, before a seller or Helpr payout), on its parties' mode; minted after the live switch",
   "shop-checkout/index.ts::stripe.refunds.retrieve(refundId)": "an id an admin TYPES (Record a refund made in Stripe, Shops M3), not a stored one; a test-mode, foreign or bad id is Stripe's resource_missing, which retrieveRefund turns into null (refund_not_found, nothing recorded)",
   // Q2138 (one wallet): the poster's wallet customer is stored PER MODE (stripe_customers keyed

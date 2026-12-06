@@ -506,9 +506,10 @@ describe("declutter-money: seller payouts (B53)", () => {
     expect(rpcs("payout_defer")).toHaveLength(2);
   });
 
-  it("a refunded or disputed charge still fails LOUDLY when the payee is not ready (the charge is checked first)", async () => {
+  // DEC-282: a disputed charge is held for review instead (src/test/fixQueue1203/q4-32.edge.test.ts); a refund still fails loudly.
+  it("a charge refunded beyond what was recorded still fails LOUDLY when the payee is not ready (the charge is checked first)", async () => {
     stripeMock.paymentIntents.retrieve.mockResolvedValue({
-      id: "pi_order1", status: "succeeded", latest_charge: { id: "ch_order1", amount_refunded: 0, disputed: true },
+      id: "pi_order1", status: "succeeded", latest_charge: { id: "ch_order1", amount_refunded: 9000, disputed: false },
     });
     stripeMock.accounts.retrieve.mockResolvedValue({ id: "acct_seller1", capabilities: { transfers: "inactive" } });
     await run({ payouts: [payoutRow({ attempts: 11 })] });

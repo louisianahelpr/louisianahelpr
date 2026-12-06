@@ -26,6 +26,8 @@ export type PayoutAccountStatus = {
   payouts_enabled: boolean;
   transfers_status: string;
   requirements: string[];
+  /** DEC-285: this very check cleared an account Stripe no longer accepts, so the member is told why setup is back. */
+  cleared?: boolean;
 };
 
 export type PayoutMethod = {
@@ -78,20 +80,40 @@ export function payoutFailureSeverity(err: unknown): "warning" | "error" {
   return isNetworkFailure(err) ? "warning" : "error";
 }
 
+/** What either fetcher reads from React Query's context: the user-scoped key (["payout-setup", kind, userId]) and the client. */
+type PayoutQueryContext = { queryKey?: readonly unknown[]; client?: QueryClient };
+
+/**
+ * DEC-285: the viewers whose account a payout read cleared in this tab. Either read (status or methods, which run
+ * side by side) can be the one stripe-connect answers with the clearing 409; the other then just sees no account.
+ */
+const clearedFor = new Set<string>();
+const viewerOf = (ctx?: PayoutQueryContext): string => {
+  const id = ctx?.queryKey?.[2];
+  return typeof id === "string" ? id : "";
+};
+
 /**
  * A failed status check THROWS rather than resolving to null. Resolving null
  * made a transient stripe-connect failure indistinguishable from a brand-new
  * account, so a fully connected helper could open the form and be told
  * "Connect to start earning".
  */
-export async function fetchPayoutStatus(): Promise<PayoutAccountStatus | null> {
+export async function fetchPayoutStatus(ctx?: PayoutQueryContext): Promise<PayoutAccountStatus | null> {
   try {
     const data = unwrap(await supabase.functions.invoke("stripe-connect", { body: { action: "status" } }));
-    return (data as PayoutAccountStatus | null) || null;
+    const status = (data as PayoutAccountStatus | null) || null;
+    // DEC-285: the methods read ran alongside and was the one that cleared the account, so this read simply found
+    // none. It still says why setup is back.
+    if (status && !status.connected && clearedFor.has(viewerOf(ctx))) return { ...status, cleared: true };
+    return status;
   } catch (err: unknown) {
     // A cleared account is the no-account answer (the set-up flow), never null:
     // useStripeConnectStatus's select reports and throws on null.
-    if (await payoutAccountWasCleared(err)) return NO_PAYOUT_ACCOUNT;
+    if (await payoutAccountWasCleared(err)) {
+      clearedFor.add(viewerOf(ctx));
+      return { ...NO_PAYOUT_ACCOUNT, cleared: true };
+    }
     // The edge function's own reason, not the SDK's generic non-2xx message
     // (Sentry JAVASCRIPT-1Q: its 2026-10-26 event came from this path).
     const detail = await functionErrorMessage(err, "(no edge-fn body)");
@@ -101,13 +123,21 @@ export async function fetchPayoutStatus(): Promise<PayoutAccountStatus | null> {
 }
 
 /** Methods are additive detail — degrade to an empty list, but never silently. */
-export async function fetchPayoutMethods(): Promise<PayoutMethod[]> {
+export async function fetchPayoutMethods(ctx?: PayoutQueryContext): Promise<PayoutMethod[]> {
   try {
     const res = await supabase.functions.invoke("stripe-connect", { body: { action: "list_payout_methods" } });
     if (res.error) {
       // The same cleared account answers list_payout_methods with the same
       // 409: nothing to list, and nothing to report.
-      if (await payoutAccountWasCleared(res.error)) return [];
+      if (await payoutAccountWasCleared(res.error)) {
+        // DEC-285: this read may be the one that cleared it. Recorded so a status read still in flight comes back
+        // marked cleared, and a status answer already cached is marked now.
+        const viewer = viewerOf(ctx);
+        clearedFor.add(viewer);
+        if (viewer) ctx?.client?.setQueryData<PayoutAccountStatus | null>(queryKeys.payoutSetup.status(viewer), (old) =>
+          old && !old.connected ? { ...old, cleared: true } : old);
+        return [];
+      }
       // Extract the body message so Sentry shows the actual edge-fn reason
       // ("Your previous payout account is no longer valid", "Could not load
       // your profile — please try again", etc.) rather than the generic SDK

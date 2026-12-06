@@ -277,6 +277,11 @@ async function wholeChargeObj(stripe: Stripe, paymentIntentId: string | null, re
   const pi = await stripe.paymentIntents.retrieve(paymentIntentId, { expand: ["latest_charge"] });
   const ch = typeof pi.latest_charge === "object" ? pi.latest_charge : null;
   const known = Math.max(0, Number(refundsRecordedCents ?? 0));
+  // DEC-282: a card dispute alone is its own error, so the seller and manager loops hold the row for review at once
+  // (no try used) instead of counting a failed try every run. Still "not whole", so every other caller is unchanged.
+  if (pi.status === "succeeded" && ch && ch.amount_refunded <= known && ch.disputed) {
+    throw new ChargeDisputed(`the order's charge is not whole (status ${pi.status}, refunded ${ch.amount_refunded}, recorded ${known}, disputed true)`);
+  }
   if (pi.status !== "succeeded" || !ch || ch.amount_refunded > known || ch.disputed) {
     throw new Error(`the order's charge is not whole (status ${pi.status}, refunded ${ch?.amount_refunded ?? "?"}, recorded ${known}, disputed ${ch?.disputed ?? "?"})`);
   }
@@ -285,6 +290,18 @@ async function wholeChargeObj(stripe: Stripe, paymentIntentId: string | null, re
 
 /** Q2106: a gift-paid order's payout is not covered by what the order brought in. Held for a person, never sent. */
 class GiftNotCovered extends Error {}
+/** DEC-282: the order's charge has a card dispute open. Nothing is sent; the payout is held for review. */
+class ChargeDisputed extends Error {}
+/** DEC-282: the held row's reason (the admin money page and the ops page show it). */
+const DISPUTE_HOLD_REASON = "card dispute open on this order";
+/**
+ * DEC-281: Stripe refused a transfer drawn on the platform balance because the balance is short (balance_insufficient).
+ * Stripe created no transfer, so it is a wait, not a failed try.
+ */
+const isBalanceShort = (e: unknown): boolean => {
+  const err = e as { code?: unknown; raw?: { code?: unknown } } | null;
+  return err?.code === "balance_insufficient" || err?.raw?.code === "balance_insufficient";
+};
 
 /**
  * Q2106 (lead money rule, 11-04): a transfer WITHOUT source_transaction draws on the platform's LIVE balance, so a
@@ -656,6 +673,28 @@ serve(async (req) => {
   /** A passing failure BEFORE the transfer (Stripe connection / 429 / 5xx, or the test-account lookup): defer, no try. */
   const transientBeforeSend = (e: unknown) =>
     isTransientStripeError(e) || (e as { reason?: unknown } | null)?.reason === "lookup_failed";
+  /**
+   * DEC-281: a gift-paid order's seller or manager payout has no source_transaction, so it draws on the platform's
+   * AVAILABLE balance. Read it first: when it is short (gift money still pending, or already paid out to the bank) the
+   * row waits an hour with no try used, and ops gets one critical page a day with the total waiting (after the loops).
+   * An unreadable balance waits too. true = deferred, do not send.
+   */
+  let giftBalanceShortCents = 0;
+  const giftBalanceShort = async (stripe: Stripe, kind: PayoutKind, payoutId: string, payeeId: string | null, amountCents: number): Promise<boolean> => {
+    let available = 0;
+    try {
+      const bal = await stripe.balance.retrieve();
+      available = ((bal?.available ?? []) as Array<{ currency?: string; amount?: number }>)
+        .filter((b) => b.currency === "usd").reduce((sum, b) => sum + Number(b.amount ?? 0), 0);
+    } catch (e) {
+      await skipRow(kind, payoutId, payeeId, amountCents, 15, "transient", `platform balance read failed: ${caughtMessage(e, "failed")}`);
+      return true;
+    }
+    if (available >= amountCents) return false;
+    giftBalanceShortCents += amountCents;
+    await skipRow(kind, payoutId, payeeId, amountCents, 60, "transient", "platform balance too low for a gift-paid payout");
+    return true;
+  };
   /** The payouts of this batch a send was already started for (a transfer may exist). */
   const sendMarks = async (kind: PayoutKind, ids: string[]): Promise<Set<string>> => {
     if (ids.length === 0) return new Set();
@@ -1443,6 +1482,7 @@ serve(async (req) => {
         // Q2106: the platform-balance guard, on the final amount, before the send is marked.
         if (giftCents > 0) {
           await giftCovers(stripe, { group, paymentIntentId: p.payment_intent_id, refundsRecordedCents: p.refunds_recorded_cents, giftCents, amountCents: p.amount_cents });
+          if (await giftBalanceShort(stripe, "declutter", p.payout_id, p.seller_id, p.amount_cents)) continue;
         }
         if (!(await markSending("declutter", p.payout_id, p.seller_id, p.amount_cents))) continue;
         beforeSend = false;
@@ -1480,6 +1520,18 @@ serve(async (req) => {
       if (e instanceof GiftNotCovered) {
         defects.record(`payout ${p.payout_id}: ${e.message}`.slice(0, 200));
         await skipRow("declutter", p.payout_id, p.seller_id, p.amount_cents, 1440, "data_defect", e.message);
+        continue;
+      }
+      if (e instanceof ChargeDisputed) {
+        // DEC-282: held for review at once (data_defect pages and holds), no try used, nothing sent.
+        defects.record(`payout ${p.payout_id}: ${DISPUTE_HOLD_REASON}`);
+        await skipRow("declutter", p.payout_id, p.seller_id, p.amount_cents, 1440, "data_defect", DISPUTE_HOLD_REASON);
+        continue;
+      }
+      if (!beforeSend && isBalanceShort(e)) {
+        // DEC-281: Stripe created no transfer. A day's wait (Stripe may replay the saved error for this key), no try.
+        giftBalanceShortCents += p.amount_cents;
+        await skipRow("declutter", p.payout_id, p.seller_id, p.amount_cents, 1440, "transient", "platform balance too low (balance_insufficient)");
         continue;
       }
       if (isPartyRefusal(e)) {
@@ -1563,6 +1615,7 @@ serve(async (req) => {
         if (!(await stillPayableNow("declutter_manager", p.payout_id, p.manager_id, p.amount_cents))) continue;
         if (giftCents > 0) {
           await giftCovers(stripe, { group: managerGroup, paymentIntentId: p.payment_intent_id, refundsRecordedCents: p.refunds_recorded_cents, giftCents, amountCents: p.amount_cents });
+          if (await giftBalanceShort(stripe, "declutter_manager", p.payout_id, p.manager_id, p.amount_cents)) continue;
         }
         if (!(await markSending("declutter_manager", p.payout_id, p.manager_id, p.amount_cents))) continue;
         beforeSend = false;
@@ -1596,6 +1649,16 @@ serve(async (req) => {
         await skipRow("declutter_manager", p.payout_id, p.manager_id, p.amount_cents, 1440, "data_defect", e.message);
         continue;
       }
+      if (e instanceof ChargeDisputed) {
+        defects.record(`manager payout ${p.payout_id}: ${DISPUTE_HOLD_REASON}`);
+        await skipRow("declutter_manager", p.payout_id, p.manager_id, p.amount_cents, 1440, "data_defect", DISPUTE_HOLD_REASON);
+        continue;
+      }
+      if (!beforeSend && isBalanceShort(e)) {
+        giftBalanceShortCents += p.amount_cents;
+        await skipRow("declutter_manager", p.payout_id, p.manager_id, p.amount_cents, 1440, "transient", "platform balance too low (balance_insufficient)");
+        continue;
+      }
       if (isPartyRefusal(e)) {
         out.mixed_parties++;
         defects.record(`manager payout ${p.payout_id}: ${partyWhy(e, "the order")}; settle it by hand`);
@@ -1627,6 +1690,15 @@ serve(async (req) => {
         await clearWait("declutter_manager", p.payout_id);
       }
     }
+  }
+
+  // DEC-281: one critical page a day while gift-paid payouts wait on a short platform balance, with this run's total.
+  if (giftBalanceShortCents > 0) {
+    await postSlackOpsAlert({
+      kind: "custom", severity: "critical", oncePerDayKey: "declutter-gift-payout-balance-short",
+      title: "Platform balance too low for gift-paid payouts",
+      message: `Platform balance too low for gift-paid payouts: ${dollars(giftBalanceShortCents)} waiting. They wait with no try used and go out on their own once the available balance covers them. Top up the platform balance; do NOT pay them by hand.`,
+    });
   }
 
   // 3. Helpr payouts (slice 5): the Helpr's pay for a confirmed delivery, from the order's own charge.

@@ -24556,6 +24556,24 @@ export type Database = {
         }
         Returns: string
       }
+      shops_save_my_shop_all: {
+        Args: {
+          p_about: string
+          p_area_label: string
+          p_category: string
+          p_custom_orders?: string
+          p_hours: Json
+          p_name: string
+          p_offers_quotes: boolean
+          p_offers_selling: boolean
+          p_parishes_served: string[]
+          p_pin_lat: number
+          p_pin_lng: number
+          p_sos_number: string
+          p_storefront: boolean
+        }
+        Returns: string
+      }
       shops_set_daily_order_cap: { Args: { p_cap: number }; Returns: number }
       shops_set_follow: {
         Args: { p_follow: boolean; p_shop_id: string }

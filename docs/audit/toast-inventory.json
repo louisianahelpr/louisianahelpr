@@ -1,9 +1,9 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1312,
-    "files": 387,
-    "rendering": 1235,
+    "calls": 1313,
+    "files": 388,
+    "rendering": 1236,
     "suppressedByPolicy": 77,
     "byKind": {
       "confirmConsequential": 36,
@@ -14,10 +14,10 @@
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 84,
-      "toast.warning": 27
+      "toast.warning": 28
     },
     "copyPiecesByForm": {
-      "literal": 422,
+      "literal": 423,
       "template": 96,
       "dynamic": 855,
       "jsx": 0
@@ -3714,7 +3714,7 @@
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "isItem ? \"Item taken down. Its owner was told why.\" : \"Shop hidden. Its owner sees your reason.\"",
+        "text": "isItem ? \"Item taken down. Its owner was told why.\" : \"Shop hidden. The owner was told why.\"",
         "branches": [
           {
             "form": "literal",
@@ -3722,7 +3722,7 @@
           },
           {
             "form": "literal",
-            "text": "Shop hidden. Its owner sees your reason."
+            "text": "Shop hidden. The owner was told why."
           }
         ]
       },
@@ -14473,7 +14473,7 @@
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 252,
+      "line": 275,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -14493,7 +14493,7 @@
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 253,
+      "line": 276,
       "kind": "confirmConsequential",
       "title": {
         "form": "literal",
@@ -14503,7 +14503,7 @@
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 290,
+      "line": 313,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14513,7 +14513,7 @@
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 295,
+      "line": 318,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14523,7 +14523,7 @@
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 301,
+      "line": 324,
       "kind": "toast.success",
       "title": {
         "form": "literal",
@@ -14533,7 +14533,7 @@
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 305,
+      "line": 328,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14543,7 +14543,7 @@
     },
     {
       "file": "src/components/shops/ShopFaqsEditor.tsx",
-      "line": 51,
+      "line": 53,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14623,7 +14623,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 154,
+      "line": 156,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14633,29 +14633,19 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 192,
+      "line": 195,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
-        "text": "next === \"live\" ? \"Saved. It's still on your shop.\" : next === \"pending_review\" ? \"Saved. Our checks sent it for a quick review.\" : \"Saved as a draft.\"",
+        "text": "next === \"live\" ? \"Saved. It's still on your shop.\" : \"Saved as a draft.\"",
         "branches": [
           {
             "form": "literal",
             "text": "Saved. It's still on your shop."
           },
           {
-            "form": "dynamic",
-            "text": "next === \"pending_review\" ? \"Saved. Our checks sent it for a quick review.\" : \"Saved as a draft.\"",
-            "branches": [
-              {
-                "form": "literal",
-                "text": "Saved. Our checks sent it for a quick review."
-              },
-              {
-                "form": "literal",
-                "text": "Saved as a draft."
-              }
-            ]
+            "form": "literal",
+            "text": "Saved as a draft."
           }
         ]
       },
@@ -14663,7 +14653,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 205,
+      "line": 208,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14683,11 +14673,11 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 220,
+      "line": 224,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
-        "text": "d.kind === \"service\" ? tr(\"shb.edit.noticeSaved\") : \"Stock and ready time saved.\"",
+        "text": "d.kind === \"service\" || d.kind === \"rental\" ? tr(\"shb.edit.noticeSaved\") : \"Stock and ready time saved.\"",
         "branches": [
           {
             "form": "dynamic",
@@ -14703,7 +14693,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 232,
+      "line": 236,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14713,7 +14703,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 241,
+      "line": 245,
       "kind": "toast.warning",
       "title": {
         "form": "literal",
@@ -14723,7 +14713,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 252,
+      "line": 256,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14733,7 +14723,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 260,
+      "line": 264,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14743,7 +14733,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 272,
+      "line": 276,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -14773,7 +14763,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 282,
+      "line": 286,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14783,7 +14773,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 287,
+      "line": 291,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14793,27 +14783,27 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 308,
+      "line": 312,
       "kind": "toast.success",
       "title": {
-        "form": "dynamic",
-        "text": "next === \"live\" ? \"Listed on your shop.\" : \"Sent for a quick review. It shows on your shop once approved.\"",
-        "branches": [
-          {
-            "form": "literal",
-            "text": "Listed on your shop."
-          },
-          {
-            "form": "literal",
-            "text": "Sent for a quick review. It shows on your shop once approved."
-          }
-        ]
+        "form": "literal",
+        "text": "Listed on your shop."
       },
       "renders": false
     },
     {
+      "file": "src/components/shops/ShopItemHeldNotice.tsx",
+      "line": 80,
+      "kind": "toast.warning",
+      "title": {
+        "form": "dynamic",
+        "text": "tr(\"shb.held.toast\", { why: first || tr(\"shb.held.other\") })"
+      },
+      "renders": true
+    },
+    {
       "file": "src/components/shops/ShopItemOptionsEditor.tsx",
-      "line": 162,
+      "line": 178,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -14823,7 +14813,7 @@
     },
     {
       "file": "src/components/shops/ShopItemOptionsEditor.tsx",
-      "line": 164,
+      "line": 180,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -14833,7 +14823,7 @@
     },
     {
       "file": "src/components/shops/ShopItemOptionsEditor.tsx",
-      "line": 168,
+      "line": 190,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

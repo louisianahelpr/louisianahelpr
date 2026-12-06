@@ -40,7 +40,7 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   invalid_category: "Pick a category from the list.",
   invalid_location: "We couldn't place that area in Louisiana. Check the town and try again.",
   invalid_parishes: "Pick the parishes you serve from the list.",
-  offers_required: "Choose what your shop offers: selling, quotes, or both.",
+  offers_required: "Choose at least one: a price list, custom requests, or both.",
   invalid_sos_number: "Check the Secretary of State number: letters, numbers and dashes only.",
   area_looks_like_address: "Use your town or neighborhood for the area, not a street address.",
   shop_not_found: "This shop isn't available.",

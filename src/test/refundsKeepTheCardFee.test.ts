@@ -1170,7 +1170,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       shop_write_refund: "20261118060158_shops_refund_tax_on_taxed_base.sql 29b18b00589a5fd0",
       // S001 (20261112074135, lh-money-escrow PASS-with-notes): hiding a shop refunds every charged open order IN FULL as
       // 'shop_removed' (full_shop_pays_fee: the shop pays the card fee) through shop_write_refund; it decides no amount.
-      shops_admin_set_hidden: "20261112074135_shops_hide_refunds_open_orders.sql 761b532181ff736b",
+      shops_admin_set_hidden: "20261206204013_shops_hide_always_tells_owner.sql f79dce7bca8b92d7", // SHO-041 (fix queue 12-03 Q2-06, 20261206204013): restated byte for byte but the owner notice on every hide and on Show again (v_was_hidden); the refund lines are unchanged (PGlite shopsHideTellsOwner: the order step still refunds and declines)
       shops_admin_queue: "20261205191413_shops_admin_queue_strike_names_payout_waits.sql e274b70dc89b0adc", // SHO-464 (fix queue 12-03 Q5-108): only the strike's member/shop name and the payout's Stripe-setup wait added to the read-only STABLE queue; records no refund
       shops_admin_record_hand_refund: "20261103142625_q2390_deposit_wanted_dispute_sold_elsewhere_hand_refund_fault_fee_not_found_is_404.sql 7cde81860e51c366",
       // Part 3 F197/F198/F193 (20261109224952, Builder 6, 11-09): notice wording only, md5 == LIVE before; no amount (PGlite S1).

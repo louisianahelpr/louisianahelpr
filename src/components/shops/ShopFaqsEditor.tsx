@@ -2,6 +2,8 @@
  * SH12: the owner's FAQs on /shops/mine (migration 20261019072541). Saves on
  * its own, like the pickup address. Up to 10 questions; the server refuses
  * phone numbers, emails and links (members reach the shop with Message).
+ * SHO-041: `lockedNote` (a hidden shop, or Shops paused for the owner) disables "Save questions" and says why; the
+ * server refuses the save then (shop_hidden / shop_strikes_blocked).
  */
 import { useEffect, useState } from "react";
 import { useReportUnsaved } from "./unsavedSections";
@@ -20,7 +22,7 @@ import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 import { useSavedNote } from "./useSavedNote";
 
-export default function ShopFaqsEditor({ shopId }: { shopId: string }) {
+export default function ShopFaqsEditor({ shopId, lockedNote = null }: { shopId: string; lockedNote?: string | null }) {
   const qc = useQueryClient();
   const { t } = useLanguage();
   const key = ["shops", "faqs", shopId];
@@ -101,9 +103,10 @@ export default function ShopFaqsEditor({ shopId }: { shopId: string }) {
               <Plus className="h-4 w-4" aria-hidden /> Add a question
             </Button>
           )}
-          <Button type="submit" className="w-full" variant="outline" disabled={save.isPending}>
+          <Button type="submit" className="w-full" variant="outline" disabled={save.isPending || !!lockedNote}>
             {save.isPending ? "Saving…" : "Save questions"}
           </Button>
+          {lockedNote && <p className="text-ds-11 text-muted-foreground" data-testid="shop-faqs-locked">{lockedNote}</p>}
           {savedNote && <p role="status" className="text-ds-13 text-muted-foreground" data-testid="shop-faqs-saved">{savedNote}</p>}
         </form>
       )}

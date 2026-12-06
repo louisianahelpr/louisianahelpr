@@ -310,6 +310,25 @@ export const enShopsBrowse = {
   "shb.held.reason.meat": "Home-kitchen food cannot contain meat or fish (needs a health permit).",
   "shb.held.reason.canned": "Home-canned vegetables or meat are not allowed (pickles and acidified foods are).",
   "shb.held.reason.inflatable": "Sounds like an inflatable (bounce houses need state inspection paperwork, coming later).",
+  // Fix queue 12-03 Q2-06 (SHO-044, SHO-045): Edit my shop's storefront box and what buyers can do.
+  "shb.edit.storefront": "I have a storefront people can walk into",
+  "shb.edit.storefrontHint": "Your shop page says \"Storefront\" next to your town. Your street address stays private until you accept an order.",
+  "shb.edit.offersLegend": "What buyers can do",
+  "shb.edit.selling": "Buy from your price list",
+  "shb.edit.sellingHint": "Things you make or grow, or a service or rental at a set price, like a king cake, a candle or a yard cut.",
+  "shb.edit.quotes": "Ask you for something custom",
+  "shb.edit.quotesHint": "Buyers describe what they want and you send a price. You choose how they pay on your Shop tab.",
+  "shb.edit.sellingOffOne": "Your live item comes off your shop page until you turn this back on.",
+  "shb.edit.sellingOffMany": "Your {n} live items come off your shop page until you turn this back on.",
+  // Fix queue 12-03 Q2-06 (SHO-041): a hidden shop, or Shops paused for the member, on Edit my shop.
+  "shb.edit.hiddenTitle": "Louisiana Helpr has hidden your shop.",
+  "shb.edit.hiddenReason": "Why: {reason}",
+  "shb.edit.hiddenBody": "Buyers can't see it right now. You can fix your name, About, town and hours here. Photos and questions stay locked until we show your shop again.",
+  "shb.edit.contactSupport": "Contact support",
+  "shb.edit.lockedHidden": "Not available while your shop is hidden.",
+  "shb.edit.lockedPaused": "Not available while Shops is paused for you.",
+  "shb.edit.pausedOpen": "You can't open a shop while Shops is paused for you. The date it opens again is at the top.",
+  "shb.edit.pausedSave": "You can't change your shop while Shops is paused for you. Orders you already have still need to be finished.",
 } as const;
 
 addEnglish(enShopsBrowse);

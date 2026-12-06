@@ -50,7 +50,7 @@ const look = vi.hoisted(() => ({ lookUpAddress: vi.fn() }));
 vi.mock("@/lib/addressLookup", () => look);
 
 const api = vi.hoisted(() => ({
-  fetchShop: vi.fn(), fetchMyShopId: vi.fn(async () => "s1" as string | null), saveMyShop: vi.fn(async () => "s1"), setShopHours: vi.fn(async () => undefined),
+  fetchShop: vi.fn(), fetchMyShopId: vi.fn(async () => "s1" as string | null), saveMyShopAll: vi.fn(async () => "s1"), setShopHours: vi.fn(async () => undefined),
 }));
 vi.mock("@/lib/shops/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/shops/api")>()),
@@ -185,8 +185,8 @@ describe("fix queue 12-03 Q1-08", () => {
     await screen.findByRole("button", { name: "Save my shop" }, { timeout: 8000 });
     fireEvent.change(screen.getByLabelText("About"), { target: { value: "Kolaches and boudin balls." } });
     fireEvent.click(screen.getByRole("button", { name: "Save my shop" }));
-    await waitFor(() => expect(api.saveMyShop).toHaveBeenCalled());
-    expect((api.saveMyShop.mock.calls[0] as unknown[])[0]).toMatchObject({ pinLat: 30.15, pinLng: -91.96, areaLabel: "Broussard" });
+    await waitFor(() => expect(api.saveMyShopAll).toHaveBeenCalled());
+    expect((api.saveMyShopAll.mock.calls[0] as unknown[])[0]).toMatchObject({ pinLat: 30.15, pinLng: -91.96, areaLabel: "Broussard" });
     expect(look.lookUpAddress).not.toHaveBeenCalled();
     expect(geo.geocodeAddress).not.toHaveBeenCalled();
   });
@@ -202,7 +202,7 @@ describe("fix queue 12-03 Q1-08", () => {
     expect(alert.getAttribute("role")).toBe("alert");
     expect(look.lookUpAddress).toHaveBeenCalledWith("Youngsville, LA");
     expect(town.getAttribute("aria-invalid")).not.toBe("true");
-    expect(api.saveMyShop).not.toHaveBeenCalled();
+    expect(api.saveMyShopAll).not.toHaveBeenCalled();
     expect(geo.geocodeAddress).not.toHaveBeenCalled();
   });
 
@@ -217,8 +217,8 @@ describe("fix queue 12-03 Q1-08", () => {
     await waitFor(() => expect(town.getAttribute("aria-invalid")).toBe("true"));
     fireEvent.change(town, { target: { value: "Youngsville" } });
     fireEvent.click(screen.getByRole("button", { name: "Save my shop" }));
-    await waitFor(() => expect(api.saveMyShop).toHaveBeenCalled());
-    expect((api.saveMyShop.mock.calls[0] as unknown[])[0]).toMatchObject({ pinLat: 30.2, pinLng: -92.0, areaLabel: "Youngsville" });
+    await waitFor(() => expect(api.saveMyShopAll).toHaveBeenCalled());
+    expect((api.saveMyShopAll.mock.calls[0] as unknown[])[0]).toMatchObject({ pinLat: 30.2, pinLng: -92.0, areaLabel: "Youngsville" });
   });
 
   it("SHO-038 the owner's setup card asks for the pickup address first, links to it, and goes once every step is done", async () => {

@@ -184,7 +184,7 @@ describe("saveLinksIfChanged: the Edit my shop save adds, edits and clears the l
 
   it("ShopEditView saves the shop first, then the links", () => {
     const src = readFileSync(join(process.cwd(), "src/components/shops/ShopEditView.tsx"), "utf8");
-    const shopAt = src.indexOf("await saveMyShop(");
+    const shopAt = src.indexOf("await saveMyShopAll(");
     const linksAt = src.indexOf("await saveLinksIfChanged(form");
     expect(shopAt).toBeGreaterThan(-1);
     expect(linksAt).toBeGreaterThan(shopAt);

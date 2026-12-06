@@ -2,7 +2,7 @@
  * Fix queue 12-03, packet Q2-01: Shops items, owner side (SHO-042, SHO-110, SHO-111, SHO-112, SHO-113). DEC-284 and
  * SHO-259 are in q2-01.edge.test.ts.
  *
- * The SQL is proved in src/test/pglite/shopsItemsQ201.pglite.mjs (44 PASS; NEW_MIGRATION=skip -> 31 FAIL). This file
+ * The SQL is proved in src/test/pglite/shopsItemsQ201.pglite.mjs (65 PASS; NEW_MIGRATION=skip -> 41 FAIL). This file
  * holds the screens and pins the newest SQL definitions (effectiveDefs reads what the migrations leave live).
  *
  * @mutate src/components/shops/ShopItemEditor.tsx |       {!digital && d.kind !== "service" && d.kind !== "rental" && ( |       {!digital && d.kind !== "service" && (
@@ -18,6 +18,11 @@
  * @mutate src/components/shops/ShopItemHeldNotice.tsx |   toast.warning(tr("shb.held.toast", { why: first \|\| tr("shb.held.other") })); |   toast.success(tr("shb.held.toast", { why: first \|\| tr("shb.held.other") }));
  * @mutate supabase/migrations/20261206180247_shops_items_q2_01.sql |   v := regexp_replace(v, '\m(bourbon street\| | v := regexp_replace(v, '\m(bourbon streetx\|
  * @mutate supabase/migrations/20261206180247_shops_items_q2_01.sql | public.contact_leak_reason(public.shop_text_clean(v_tight)) | public.shop_contact_leak_reason(v_tight)
+ * @mutate src/components/shops/ShopItemHeldNotice.tsx | tr("shb.held.word", { reason: wordCheckReason(review.text_flag_reason, tr) }) | tr("shb.held.word", { reason: review.text_flag_reason })
+ * @mutate src/components/shops/ShopItemHeldNotice.tsx | toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { | toLocaleDateString("en-US", {
+ * @mutate supabase/migrations/20261206185508_shops_item_held_notice.sql |     PERFORM public.shops_notify_item_held(p_item_id); |     NULL;
+ * @mutate supabase/migrations/20261206180247_shops_items_q2_01.sql |       PERFORM public.shops_notify_item_held(p_item_id); |       NULL;
+ * @mutate supabase/migrations/20261206180247_shops_items_q2_01.sql |   v := regexp_replace(v, '\m(i\|we\|you\|they) used\M', ' ', 'g'); |   v := regexp_replace(v, '\m(i\|we\|you\|they\|is\|was\|been\|only) used\M', ' ', 'g');
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -46,9 +51,9 @@ vi.mock("@/lib/shops/variants", async (orig) => ({ ...(await orig<typeof import(
 
 import ShopItemEditor from "@/components/shops/ShopItemEditor";
 import ShopItemOptionsEditor from "@/components/shops/ShopItemOptionsEditor";
-import { toastWhyHeld } from "@/components/shops/ShopItemHeldNotice";
+import ShopItemHeldNotice, { toastWhyHeld } from "@/components/shops/ShopItemHeldNotice";
 import { itemFieldOfError } from "@/components/shops/shopItemEditorInputs";
-import { t } from "@/lib/i18n/language";
+import { __resetLangForTests, ensureLangLoaded, setLang, t } from "@/lib/i18n/language";
 import { enShopsBrowse } from "@/lib/i18n/enShopsBrowse";
 import { esShopsBrowse } from "@/lib/i18n/esShopsBrowse";
 
@@ -64,9 +69,11 @@ const options = (stock: number | null) => new Map([["it1", {
   item_id: "it1", option_names: ["Size"], variants: [{ id: "v1", values: ["Big"], price_cents: 1800, stock_count: stock, active: true }],
 }]]);
 const ROOT = process.cwd();
+// Every migration is read once per file run (each read walks the whole folder; reading it per call timed tests out).
+let defsOnce: ReturnType<typeof effectiveDefs> | null = null;
 const live = (n: string) => {
-  const defs = effectiveDefs(join(ROOT, "supabase/migrations"));
-  return blankSqlComments(defs.get(n)?.stmt ?? "").replace(/\s+/g, " ");
+  defsOnce ??= effectiveDefs(join(ROOT, "supabase/migrations"));
+  return blankSqlComments(defsOnce.get(n)?.stmt ?? "").replace(/\s+/g, " ");
 };
 
 beforeEach(() => {
@@ -166,13 +173,74 @@ describe("SHO-112: a held item tells its owner why", () => {
   });
 });
 
+describe("SHO-112 review round 2: Spanish reasons, the app's date language, and the bell notice", () => {
+  const SQL_REASONS = [...live("shop_item_text_flag").matchAll(/RETURN '((?:[^']|'')+)';/g)].map((m) => m[1].replace(/''/g, "'"));
+
+  it("SHO-112: every word-check sentence the server writes has its own words in English and Spanish", () => {
+    expect(SQL_REASONS.length).toBeGreaterThan(12);
+    const src = blankComments(readFileSync(join(ROOT, "src/components/shops/ShopItemHeldNotice.tsx"), "utf8"));
+    for (const sentence of SQL_REASONS) {
+      const at = src.indexOf(JSON.stringify(sentence));
+      expect(at, sentence).toBeGreaterThan(-1);
+      const key = /: "(shb\.held\.reason\.\w+)"/.exec(src.slice(at))?.[1] as keyof typeof enShopsBrowse;
+      expect(enShopsBrowse[key], sentence).toBe(sentence);
+      expect(esShopsBrowse[key], sentence).toBeTruthy();
+      expect(esShopsBrowse[key], sentence).not.toBe(sentence);
+    }
+  });
+
+  it("SHO-112: in Spanish the held notice reads Spanish, reason and date included", async () => {
+    try {
+      setLang("es");
+      await ensureLangLoaded();
+      renderWith(<ShopItemHeldNotice review={{ review_note: "", ai_checked: false, attested: true, ai_flagged: false, text_flagged: true,
+        text_flag_reason: "Sounds used. Shops sell new things the maker made; used things go in Declutter.", photo_flagged: false,
+        hold_until: "2026-12-20T18:00:00Z" }} />);
+      expect(await screen.findByText(/^Parece usado\. Tiendas vende cosas nuevas hechas por quien las vende; las cosas usadas van en Declutter\. Si es un error/)).toBeTruthy();
+      expect(screen.getByText(/hasta el 20 de diciembre\.$/)).toBeTruthy();
+      expect(document.body.textContent).not.toContain("Sounds used");
+      // A sentence the app doesn't know yet shows as the server wrote it.
+      renderWith(<ShopItemHeldNotice review={{ review_note: "", ai_checked: false, attested: true, ai_flagged: false, text_flagged: true,
+        text_flag_reason: "Some newer reason.", photo_flagged: false, hold_until: null }} />);
+      expect(await screen.findByText(/^Some newer reason\. Si es un error/)).toBeTruthy();
+    } finally {
+      __resetLangForTests();
+    }
+  });
+
+  it("SHO-112: a held publish or live edit sends the bell notice, and its words have Spanish shapes", async () => {
+    expect(live("shops_publish_item")).toContain("IF v_status = 'pending_review' THEN PERFORM public.shops_notify_item_held(p_item_id); END IF; RETURN v_status;");
+    expect(live("shops_update_item")).toContain("IF v_status = 'pending_review' THEN PERFORM public.shops_notify_item_held(p_item_id); END IF; RETURN v_status;");
+    const fn = live("shops_notify_item_held");
+    expect(fn).toContain("public.is_test_subject(v_item.owner_id)");
+    expect(fn).toContain("coalesce(v_item.is_seed, false)");
+    expect(fn).not.toContain("format('\"%s\" is waiting for a check. Our photo check wants a person to look at a photo. Buyers can''t see it until then.', v_title, v_priv.ai_flag_reason");
+    const { noticeInSpanish } = await import("@/lib/i18n/noticeEs");
+    expect(noticeInSpanish("Your item is waiting for a check")).toBe("Su artículo está esperando una revisión");
+    for (const sentence of SQL_REASONS) {
+      const msg = `"Fig candle" is waiting for a check. ${sentence} Our team will look at it. Buyers can't see it until then.`;
+      expect(noticeInSpanish(msg), sentence).toMatch(/^"Fig candle" está esperando una revisión\. .+ Los clientes no lo ven hasta entonces\.$/);
+    }
+    expect(noticeInSpanish('"Fig candle" is waiting for a check. Our photo check wants a person to look at a photo. Buyers can\'t see it until then.'))
+      .toMatch(/^"Fig candle" está esperando una revisión\. Nuestra revisión de fotos/);
+    expect(noticeInSpanish('"Fig candle" is waiting for a check. An item of yours wasn\'t approved lately, so our team checks new items for 30 days. Buyers can\'t see it until then.'))
+      .toMatch(/^"Fig candle" está esperando una revisión\. Uno de sus artículos/);
+  });
+});
+
 describe("SHO-113 and SHO-042: everyday words are not held or refused", () => {
   it("SHO-113: the word check strips safe phrases and reads 'used' as a used thing only; our AI draft is told so", () => {
     const fn = live("shop_item_text_flag");
     for (const phrase of ["bourbon street", "crab ?apples?", "swedish fish", "plant[- ]based", "glue guns?", "baby shower", "\\m\\w+[- ]shaped\\M"]) {
       expect(fn, phrase).toContain(phrase);
     }
-    expect(fn).toContain("used (to|for|as|in|with|by|on|at)");
+    // Review round 2: used-goods phrases are read before any strip, and only a person using it is stripped.
+    expect(fn).toContain("v_used_thing := v ~ '\\m(gently|lightly|barely|hardly|slightly) used\\M'");
+    expect(fn).toContain("OR v ~ '\\m(is|was|been) used\\M(?! (to|for|as|in|with) (make|making|hold|holding|decorate|decorating|display))'");
+    expect(fn).toContain("v := regexp_replace(v, '\\m(i|we|you|they) used\\M', ' ', 'g');");
+    expect(fn).toContain("v := regexp_replace(v, '\\mused (to|as)\\M', ' ', 'g');");
+    expect(fn).not.toMatch(/(is\|was\|were\|be\|been|only\|also)[^']*\) used\\M/);
+    expect(fn).toContain("(v_used_thing OR v ~ '\\m(used|pre-owned");
     expect(fn).not.toMatch(/thrifted\|vintage/);
     const prompt = readFileSync(join(ROOT, "supabase/functions/declutter-ai-draft/shopItemSanitize.ts"), "utf8");
     expect(prompt).toContain("a thing that only shows or mentions one of these is allowed");

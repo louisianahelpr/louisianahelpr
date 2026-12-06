@@ -486,6 +486,9 @@ export const enAccount = {
   "ss.emptyBody": "Save a search and we'll let you know when something new matches.",
   "ss.emptyJobs": "Search Jobs",
   "ss.emptyDeclutter": "Search Declutter",
+  // FTU-0662: the gift tab's card when a claim is refused because the signed-in email isn't the gift's address.
+  "gc.wrongEmail": "This gift was sent to another email address. Log out and sign in with that address, or ask the sender to send it to {email}.",
+  "gc.wrongEmailYours": "your email",
 } as const;
 
 addEnglish(enAccount);

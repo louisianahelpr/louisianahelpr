@@ -452,4 +452,6 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "ss.emptyBody": "Guarde una búsqueda y le avisaremos cuando aparezca algo nuevo que coincida.",
   "ss.emptyJobs": "Buscar trabajos",
   "ss.emptyDeclutter": "Buscar en Declutter",
+  "gc.wrongEmail": "Este regalo se envió a otro correo. Cierre sesión y entre con ese correo, o pídale a quien lo envió que lo mande a {email}.", // FTU-0662
+  "gc.wrongEmailYours": "su correo",
 };

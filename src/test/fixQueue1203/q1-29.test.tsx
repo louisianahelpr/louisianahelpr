@@ -43,7 +43,7 @@
  * @mutate src/components/SosShareButton.tsx |   if (!(crewSlot !== undefined ? sosOfferedForSlot(crewSlot, job) : sosOffered(job))) return null; |   if (!sosOffered(job)) return null;
  * @mutate src/components/messages/chatView/DealCard.tsx |   if (crewPair) return { ...job, crewSlot: crewSlot.data ?? null }; |
  * @mutate src/components/messages/ChatHeader.tsx | <SafetyShieldButton job={safetyJob} crewSlot={safetyJob.crewSlot} /> | <SafetyShieldButton job={safetyJob} />
- * @mutate src/lib/crewLifecycle.ts |   return convo.viewerIsPoster ? job.customer_id === uid : job.customer_id === convo.otherUserId; |   return false;
+ * @mutate src/lib/crewPairThread.ts |   return convo.viewerIsPoster ? job.customer_id === uid : job.customer_id === convo.otherUserId; |   return false;
  * @mutate src/lib/crewLifecycle.ts |   return step === "arrive" \|\| step === "awaiting_poster" \|\| step === "finish"; |   return false;
  * @mutate src/pages/jobs/appliedJobCard/CrewMemberSection.tsx |     showCrewReport(step, slot, job) && onOpenDispute ? ( |     false && onOpenDispute ? (
  * @mutate src/pages/jobs/AppliedJobCard.tsx |  navigate={navigate} onOpenDispute={() => onDispute(job)} /> |  navigate={navigate} />
@@ -70,11 +70,11 @@ import {
   crewOnTheWayLockNote,
   crewOnTheWayOpensAt,
   crewRosterPill,
-  isCrewPairThread,
   posterRemoveCrewMember,
   showCrewReport,
 } from "@/lib/crewLifecycle";
 import { crewPosterStep } from "@/components/tracker/crewPosterStep";
+import { isCrewPairThread } from "@/lib/crewPairThread";
 import { crewMemberFace } from "@/pages/jobs/jobPage/crewMemberFace";
 import { RPC_ERROR_COPY } from "@/lib/lifecycleErrorCopy";
 import { enJobWorking } from "@/lib/i18n/enJobWorking";
@@ -182,7 +182,8 @@ describe("fix queue 12-03 Q1-29: crew jobs", () => {
     const deal = src("src/components/messages/chatView/DealCard.tsx");
     expect(deal).toContain("const crewPair = !!job && isCrewPairThread(job, convo, uid);");
     expect(deal).toContain("const memberId = convo.viewerIsPoster ? convo.otherUserId : uid;");
-    expect(deal).toContain("useCrewSlot(convo.jobId, memberId, crewPair)");
+    expect(deal).toContain("useCrewSafetySlot(convo.jobId, memberId, crewPair)");
+    expect(deal).toMatch(/\.from\("group_job_helpers"\)\s*\.select\("helper_on_the_way_at,helper_arrived_at,helper_completed_at"\)\s*\.eq\("job_id", jobId\)\s*\.eq\("helper_id", memberId as string\)/);
     expect(deal).toContain("if (crewPair) return { ...job, crewSlot: crewSlot.data ?? null };");
     expect(src("src/components/messages/ChatHeader.tsx")).toContain("<SafetyShieldButton job={safetyJob} crewSlot={safetyJob.crewSlot} />");
 

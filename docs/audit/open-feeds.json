@@ -1,6 +1,6 @@
 {
   "note": "written by scripts/open-sync-trackers.mjs; read by src/test/openFeedsMirrored.test.ts",
-  "measured_at": "2026-12-06T01:03Z",
+  "measured_at": "2026-12-06T17:02Z",
   "issues": {
     "readable": true,
     "open": [
@@ -15,7 +15,7 @@
         "number": 2245,
         "title": "nightly-red: prod-audit",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47247905024",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47629925365",
         "runTruncated": false
       },
       {
@@ -99,14 +99,14 @@
         "number": 5134,
         "title": "nightly-red: main: Sensitive review record",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47570313673",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47654169427",
         "runTruncated": false
       },
       {
         "number": 5152,
         "title": "nightly-red: main: Supabase DB Deploy",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47558625983",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/47654169576",
         "runTruncated": false
       },
       {
@@ -186,12 +186,12 @@
         "issue": 2244
       },
       {
-        "fingerprint": "3a55e8af09089860199b4adb8d01fe1b",
+        "fingerprint": "8018e82cb1674eba274a494805d751d1",
         "source_kind": "nightly_red",
         "source": "nightly-red",
         "status": "open",
-        "title": "nightly-red: main: e2e happy-path smoke",
-        "issue": null
+        "title": "nightly-red: db-drift-detect",
+        "issue": 5155
       },
       {
         "fingerprint": "3a3460b71be720e02fc185d0e8d8d408",
@@ -279,7 +279,7 @@
         "source": "nightly-red",
         "status": "open",
         "title": "nightly-red: prod-deploy",
-        "issue": 5147
+        "issue": null
       },
       {
         "fingerprint": "d630b837976e51102992d64e1c19c32c",
@@ -400,7 +400,6 @@
     "ledger 36bcfb8c2391": "Q1696",
     "ledger 3712b62a9839": "Q2510",
     "ledger 3a3460b71be7": "Q1816",
-    "ledger 3a55e8af0908": "Q1816",
     "ledger 3c0d6b003e08": "Q1810",
     "ledger 3c528ace98fd": "Q2350",
     "ledger 4036914308ef": "Q2857",
@@ -428,6 +427,7 @@
     "ledger 7b93cb70e1de": "Q2874",
     "ledger 7e141f206640": "Q1816",
     "ledger 7f88b9cc45df": "Q1816",
+    "ledger 8018e82cb167": "Q1816",
     "ledger 84b21d75aa6e": "Q2856",
     "ledger 84d67dfda60d": "Q2827",
     "ledger 88b4addefbcd": "Q2503",

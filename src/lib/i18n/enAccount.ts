@@ -504,6 +504,16 @@ export const enAccount = {
   "acct.noShowReported": "No-show reported",
   "acct.strikesOfM": "{n} of {m} strikes",
   "acct.strikesOfMLabel": "{n} of {m} strikes on this ladder",
+  // JOB-411 (audit 12-03): each ladder's rungs, in step with reliabilityLadder.ts (q1-23.test.tsx checks the English).
+  "acct.rungJobDenial1": "recorded, no penalty",
+  "acct.rungJobDenial2": "final warning",
+  "acct.rungJobDenial3": "7-day suspension",
+  "acct.rungJobDenial4": "7-day restriction, admin reviews for a permanent ban",
+  "acct.rungPosterCancel1": "written warning recorded, admins notified",
+  "acct.rungPosterCancel2": "final warning",
+  "acct.rungPosterCancel3": "7-day restriction, admin reviews for a permanent ban",
+  "acct.rungNoShow1": "final warning",
+  "acct.rungNoShow2": "7-day restriction after a 2nd report from someone else, while an admin reviews it",
 } as const;
 
 addEnglish(enAccount);

@@ -12,7 +12,9 @@
  * @mutate supabase/migrations/20261206163414_no_show_alert_reaches_hired_helpr.sql |       AND j.status IN ('accepted', 'in_progress') |       AND j.status = 'accepted'
  * @mutate src/components/notificationPanel/quickActions.ts |     return { label: seeApplicantsLabel, href: destinationOf(n) ?? "/posts" }; |     return { label: postAgainLabel, href: "/post-job" };
  * @mutate src/components/notificationPanel/quickActions.ts |   if (n.title === "Job auto-cancelled") { |   if (n.message.toLowerCase().includes("auto-cancel")) {
- * @mutate src/components/profile/accountStanding.ts |   job_denial: { actions: ["none", "warning", "temp_ban", "pending_ban_review"], rungs: RELIABILITY_LADDER_RUNGS }, |   job_denial: THREE_RUNG,
+ * @mutate src/components/profile/accountStanding.ts |   job_denial: {\n    actions: ["none", "warning", "temp_ban", "pending_ban_review"], |   job_denial: THREE_RUNG, _old: {\n    actions: ["none", "warning", "temp_ban", "pending_ban_review"],
+ * @mutate src/components/profile/WarningsTab.tsx |       s.nowKey ? t("acct.standingNow", { ladder: ladderName(s.type), rung: t(s.nowKey) }) : "", |       s.nowKey ? t("acct.standingNow", { ladder: ladderName(s.type), rung: s.nowKey }) : "",
+ * @mutate src/lib/i18n/esAccount.ts |   "acct.rungJobDenial2": "última advertencia", |   "acct.rungJobDenial2": "final warning",
  * @mutate src/components/profile/WarningsTab.tsx | {TYPE_PILL[v.violation_type] ? t(TYPE_PILL[v.violation_type]) : v.violation_type.replace(/_/g, " ")} | {v.violation_type.replace(/_/g, " ")}
  */
 import { describe, expect, it, vi, afterEach } from "vitest";
@@ -23,7 +25,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { blankComments, blankSqlComments } from "../helpers/blankNonCode";
 import { quickActionFor } from "@/components/notificationPanel/quickActions";
-import { accountStanding } from "@/components/profile/accountStanding";
+import { accountStanding, STANDING_LADDERS } from "@/components/profile/accountStanding";
+import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { enNotifications } from "@/lib/i18n/enNotifications";
 import { esNotifications } from "@/lib/i18n/esNotifications";
 import { enAccount } from "@/lib/i18n/enAccount";
@@ -45,6 +48,7 @@ const sql = (p: string) => blankSqlComments(readFileSync(resolve(ROOT, p), "utf8
 afterEach(() => {
   cleanup();
   profileBox.value = null;
+  __resetLangForTests();
 });
 
 describe("Q1-23 cancellations, no-shows and expired listings", () => {
@@ -97,17 +101,17 @@ describe("Q1-23 cancellations, no-shows and expired listings", () => {
       { id: "v2", violation_type: "job_denial", description: "Cancelled after committing", action_taken: "warning", created_at: "2026-11-20T00:00:00Z", job_id: null },
     ];
     // The pure rule: the newest row's rung, on the job_denial ladder.
-    expect(accountStanding(lateCancels, { ban_status: "final_warning" })).toMatchObject({ kind: "strike", type: "job_denial", n: 2, of: 4, now: "final warning", next: "7-day suspension" });
-    expect(accountStanding(lateCancels.slice(0, 1), { ban_status: "active" })).toMatchObject({ kind: "strike", n: 1, of: 4, now: "recorded, no penalty" });
+    expect(accountStanding(lateCancels, { ban_status: "final_warning" })).toMatchObject({ kind: "strike", type: "job_denial", n: 2, of: 4, nowKey: "acct.rungJobDenial2", nextKey: "acct.rungJobDenial3" });
+    expect(accountStanding(lateCancels.slice(0, 1), { ban_status: "active" })).toMatchObject({ kind: "strike", n: 1, of: 4, nowKey: "acct.rungJobDenial1" });
     // The poster's own cancels keep the 3-rung ladder; a no-show its 2-rung one.
     expect(accountStanding([{ violation_type: "cancel_with_helper", action_taken: "warning", created_at: "2026-11-02T00:00:00Z" }], null))
-      .toMatchObject({ kind: "strike", n: 1, of: 3, now: "written warning recorded, admins notified" });
+      .toMatchObject({ kind: "strike", n: 1, of: 3, nowKey: "acct.rungPosterCancel1" });
     expect(accountStanding([{ violation_type: "no_show", action_taken: "warning", created_at: "2026-11-02T00:00:00Z" }], { ban_status: "final_warning" }))
-      .toMatchObject({ kind: "strike", type: "no_show", n: 1, of: 2, now: "final warning" });
+      .toMatchObject({ kind: "strike", type: "no_show", n: 1, of: 2, nowKey: "acct.rungNoShow1", nextKey: "acct.rungNoShow2" });
     // Suspended follows the profile (as the banner does); a past suspension no longer reads as one.
     const third = [...lateCancels, { id: "v3", violation_type: "job_denial", description: null, action_taken: "temp_ban", created_at: "2026-11-25T00:00:00Z", job_id: null }];
     expect(accountStanding(third, { ban_status: "temp_banned", auto_suspended_until: new Date(Date.now() + 86_400_000).toISOString() }))
-      .toMatchObject({ kind: "suspended", n: 3, of: 4, now: "7-day suspension" });
+      .toMatchObject({ kind: "suspended", n: 3, of: 4, nowKey: "acct.rungJobDenial3" });
     expect(accountStanding([], { ban_status: "permanently_banned" })).toEqual({ kind: "banned" });
     expect(accountStanding([{ violation_type: "job_denial", action_taken: "forgiven_elite_shield", created_at: null }], null)).toEqual({ kind: "good" });
 
@@ -128,11 +132,59 @@ describe("Q1-23 cancellations, no-shows and expired listings", () => {
     // Every new key exists in both languages.
     for (const k of ["acct.ladderLateCancel", "acct.ladderPosterCancel", "acct.ladderNoShow", "acct.ladderOffApp", "acct.pillLateCancel",
       "acct.pillPosterCancel", "acct.pillNoShow", "acct.pillOffApp", "acct.standingNow", "acct.standingNext", "acct.strikeNOfM",
-      "acct.noShowReported", "acct.strikesOfM", "acct.strikesOfMLabel"] as const) {
+      "acct.noShowReported", "acct.strikesOfM", "acct.strikesOfMLabel", "acct.rungJobDenial1", "acct.rungJobDenial2",
+      "acct.rungJobDenial3", "acct.rungJobDenial4", "acct.rungPosterCancel1", "acct.rungPosterCancel2", "acct.rungPosterCancel3",
+      "acct.rungNoShow1", "acct.rungNoShow2"] as const) {
       expect(enAccount[k], k).toBeTruthy();
       expect(esAccount[k], k).toBeTruthy();
       expect(`${enAccount[k]} ${esAccount[k]}`, k).not.toMatch(/—/);
     }
+  });
+
+  it("JOB-411: each rung key's English matches the reliabilityLadder.ts constant it restates; the no-show 2nd rung needs someone else", () => {
+    for (const [type, ladder] of Object.entries(STANDING_LADDERS)) {
+      expect(ladder.rungKeys, type).toHaveLength(ladder.actions.length);
+      if (!ladder.english) continue;
+      expect(ladder.english, type).toHaveLength(ladder.rungKeys.length);
+      ladder.rungKeys.forEach((k, i) => {
+        const rung = ladder.english![i]!;
+        expect(enAccount[k as keyof typeof enAccount], `${type} ${k}`).toBe(rung.slice(rung.indexOf(" — ") + 3));
+      });
+    }
+    expect(STANDING_LADDERS.no_show?.english).toBeNull();
+    expect(enAccount["acct.rungNoShow2"]).toMatch(/2nd report from someone else/);
+    expect(enAccount["acct.rungNoShow2"]).toMatch(/7-day restriction/);
+    expect(esAccount["acct.rungNoShow2"]).toMatch(/otra persona/);
+  });
+
+  it("JOB-411: in Spanish the standing hero reads all Spanish (no English rung words)", async () => {
+    setLang("es");
+    await ensureLangLoaded();
+    const lateCancels = [
+      { id: "v1", violation_type: "job_denial", description: null, action_taken: "none", created_at: "2026-11-01T00:00:00Z", job_id: null },
+      { id: "v2", violation_type: "job_denial", description: null, action_taken: "warning", created_at: "2026-11-20T00:00:00Z", job_id: null },
+    ];
+    profileBox.value = { ban_status: "final_warning" };
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <MemoryRouter>
+          <WarningsTab violations={lateCancels} loading={false} onBack={() => {}} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    const body = await screen.findByText("Cancelaciones a última hora. Ahora: última advertencia. La próxima: suspensión de 7 días.");
+    expect(body.textContent).not.toMatch(/final warning|7-day|suspension|recorded|restriction/i);
+    cleanup();
+    // A no-show on its 1st rung: the next line says it takes a report from someone else, in Spanish.
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <MemoryRouter>
+          <WarningsTab violations={[{ id: "n1", violation_type: "no_show", description: null, action_taken: "warning", created_at: "2026-11-02T00:00:00Z", job_id: null }]} loading={false} onBack={() => {}} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    const noShow = await screen.findByText(/^No se presentó\. Ahora: última advertencia\. La próxima: restricción de 7 días tras un 2\.º reporte de otra persona/);
+    expect(noShow.textContent).not.toMatch(/final warning|7-day|restriction|someone else/i);
   });
 
   it("JOB-407: the no-show alert takes a hired job the auto-start cron already moved to in_progress", () => {

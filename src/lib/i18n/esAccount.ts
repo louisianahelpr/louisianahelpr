@@ -469,4 +469,14 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "acct.noShowReported": "Se reportó que no se presentó",
   "acct.strikesOfM": "{n} de {m} faltas",
   "acct.strikesOfMLabel": "{n} de {m} faltas en esta escala",
+  // JOB-411 (audit 12-03): rungs
+  "acct.rungJobDenial1": "registrada, sin penalidad",
+  "acct.rungJobDenial2": "última advertencia",
+  "acct.rungJobDenial3": "suspensión de 7 días",
+  "acct.rungJobDenial4": "restricción de 7 días, un administrador revisa si se cierra la cuenta para siempre",
+  "acct.rungPosterCancel1": "advertencia por escrito registrada, se avisó a los administradores",
+  "acct.rungPosterCancel2": "última advertencia",
+  "acct.rungPosterCancel3": "restricción de 7 días, un administrador revisa si se cierra la cuenta para siempre",
+  "acct.rungNoShow1": "última advertencia",
+  "acct.rungNoShow2": "restricción de 7 días tras un 2.º reporte de otra persona, mientras un administrador lo revisa",
 };

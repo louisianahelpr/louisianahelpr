@@ -167,7 +167,9 @@ describe("fix queue 12-03 Q4-31", () => {
     expect(notice.getAttribute("role")).toBe("status");
     fireEvent.click(screen.getByRole("button", { name: "Add my bank with Stripe" }));
     expect(st.start).toHaveBeenCalledTimes(1);
-    const words = [...Object.values(enDeclPayout), ...Object.values(esDeclPayout), enDeclSell["dsl.getOnceSetup"], esDeclSell["dsl.getOnceSetup"]].join(" | ");
+    // The seller's sale prompt only: dpo.hiredDelivery.* is the delivery Helpr's prompt (DEC-210 / FTU-0974, another packet).
+    const sellerOnly = (d: Record<string, string>) => Object.entries(d).filter(([k]) => !k.startsWith("dpo.hiredDelivery.")).map(([, v]) => v);
+    const words = [...sellerOnly(enDeclPayout), ...sellerOnly(esDeclPayout), enDeclSell["dsl.getOnceSetup"], esDeclSell["dsl.getOnceSetup"]].join(" | ");
     expect(words).not.toMatch(/one short step|paso corto|in Settings|en Ajustes/);
   });
 

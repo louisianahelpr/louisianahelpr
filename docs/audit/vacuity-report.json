@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-04T06:28:08.697Z",
-  "guards": 4804,
-  "registered": 4796,
+  "generated": "2026-12-06T11:21:13.902Z",
+  "guards": 4841,
+  "registered": 4833,
   "unregistered": [
     "src/lib/categorySuggestions.test.ts",
     "src/lib/celebrate.test.ts",
@@ -30,6 +30,8 @@
     "src/test/fixQueue1203/q4-14.test.tsx",
     "src/test/fixQueue1203/q4-17.test.tsx",
     "src/test/fixQueue1203/q4-19.test.tsx",
+    "src/test/fixQueue1203/q4-23.test.tsx",
+    "src/test/fixQueue1203/q5-128.test.tsx",
     "src/test/fixQueue1203/q5-146.test.tsx",
     "src/test/fixQueue1203/q5-156-notices.test.ts",
     "src/test/giftGuideBudgetCaps1120.test.ts",

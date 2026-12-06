@@ -5848,7 +5848,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHomeView.tsx",
-      "line": 178,
+      "line": 177,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -5875,7 +5875,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHomeView.tsx",
-      "line": 181,
+      "line": 180,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15914,7 +15914,7 @@
     },
     {
       "file": "src/pages/auth/Signup.tsx",
-      "line": 292,
+      "line": 293,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15924,7 +15924,7 @@
     },
     {
       "file": "src/pages/auth/SignupPending.tsx",
-      "line": 214,
+      "line": 215,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15962,7 +15962,7 @@
     },
     {
       "file": "src/pages/auth/SignupPending.tsx",
-      "line": 220,
+      "line": 221,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15972,7 +15972,7 @@
     },
     {
       "file": "src/pages/auth/SignupPending.tsx",
-      "line": 228,
+      "line": 229,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

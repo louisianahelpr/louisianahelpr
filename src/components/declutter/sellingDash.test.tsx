@@ -1137,7 +1137,7 @@ describe("Selling tab: a sold listing says where its payout stands", () => {
   });
 
   // Audit 1b D2-2: the listing row said "Sold · Paid 24 hours after the handover" while a problem held the money.
-  // @mutate src/lib/declutter/soldPayout.ts |   if (problemOpen && payout?.status !== "succeeded") return | if (false) return
+  // @mutate src/lib/declutter/soldPayout.ts |   if (problemOpen && !(payout && payoutWentOut(payout.status))) return | if (false) return
   it("an open problem: the row says the money is held, until it was paid out (D2-2)", async () => {
     const { soldPayoutWords } = await import("@/lib/declutter/soldPayout");
     const day = () => "Oct 29";

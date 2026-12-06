@@ -142,6 +142,8 @@ beforeEach(() => {
     data: ledger.filter((t) => t.transfer_group === q.transfer_group), has_more: false,
   }));
   stripeMock.accounts.retrieve.mockImplementation(async (id: string) => ({ id, capabilities: { transfers: "active" }, payouts_enabled: true }));
+  // DEC-281: a gift-paid seller or manager payout reads the platform's available balance first (plenty here).
+  stripeMock.balance.retrieve.mockResolvedValue({ available: [{ currency: "usd", amount: 1_000_000 }] });
 });
 
 describe("declutter-money: a gift-paid order's payouts (Q2106 S2)", () => {

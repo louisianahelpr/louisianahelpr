@@ -17,6 +17,9 @@ import { isRejectedAccount, isRejectedAccountError } from "../_shared/livePayout
 import { memberHasMoneyHistory, recordConnectChange, recordConnectFailure } from "../_shared/connectRecord.ts";
 import { connectBusinessFrom, type ConnectBusiness } from "../_shared/connectBusinessType.ts";
 
+/** DEC-285: the bell notice after a clear when sale money is waiting (the Money card says the same: mny.ps.cleared). */
+const CLEARED_ACCOUNT_NOTICE = "Set up payouts again to get paid. Your earlier payout account can no longer be used.";
+
 /** Q863: clears recorded in the last hour before stripe-connect stops clearing. */
 const STALE_CLEAR_HOURLY_CAP = 5;
 const STALE_CLEAR_KIND = "stale-clear";
@@ -257,6 +260,29 @@ serve(async (req) => {
     });
     if (logErr) {
       console.error(`[stripe-connect] could not record the stale-clear for ${userId}:`, logErr.message);
+    }
+    // DEC-285: a member with money waiting is told why payout setup is back. Only future clears with a pending or
+    // failed sale payout (the owner chose not to notify the 32 members swept on 11-14, Q2794). Never thrown: the
+    // clear is done and correct either way.
+    if (moneyHistory && !isSeed) {
+      const { data: waiting, error: waitErr } = await supabaseAdmin
+        .from("declutter_payouts")
+        .select("order_id")
+        .eq("seller_id", userId)
+        .in("status", ["pending", "failed"])
+        .limit(1);
+      if (waitErr) {
+        console.error(`[stripe-connect] could not read waiting payouts after the clear for ${userId}:`, waitErr.message);
+      } else if ((waiting?.length ?? 0) > 0) {
+        const { error: noteErr } = await supabaseAdmin.from("notifications").insert({
+          user_id: userId,
+          title: "Set up payouts again",
+          message: CLEARED_ACCOUNT_NOTICE,
+          type: "financial_alerts",
+          link: "/profile?tab=earnings",
+        });
+        if (noteErr) console.error(`[stripe-connect] could not tell ${userId} their payout account was cleared:`, noteErr.message);
+      }
     }
     return "cleared";
   };
@@ -669,6 +695,20 @@ serve(async (req) => {
     const collectionOptions = (_collect?: string) =>
       ({ fields: "eventually_due" as const, future_requirements: "include" as const });
 
+    // DEC-291 / FTU-0670: Stripe sends the member back to return_url when they
+    // finish and to refresh_url when the link expired or Stripe needs more.
+    // Both used to be the bare page, so PaymentTab's "back from Stripe" banner
+    // (it reads ?connect=success|refresh) never showed. Tag each one here, on
+    // the validated URL, so every caller gets it.
+    const connectLinkUrls = (returnUrl: unknown) => {
+      const tagged = (value: "success" | "refresh") => {
+        const url = new URL(safeReturnUrl(returnUrl));
+        url.searchParams.set("connect", value);
+        return url.toString();
+      };
+      return { refresh_url: tagged("refresh"), return_url: tagged("success") };
+    };
+
     // ─── ONBOARD: Create account + return Account Link URL ───
     if (action === "onboard") {
       const { return_url, collect } = body;
@@ -678,8 +718,7 @@ serve(async (req) => {
 
       const accountLink = await stripe.accountLinks.create({
         account: accountId,
-        refresh_url: safeReturnUrl(return_url),
-        return_url: safeReturnUrl(return_url),
+        ...connectLinkUrls(return_url),
         type: "account_onboarding",
         collection_options: collectionOptions(collect),
       });
@@ -903,8 +942,7 @@ serve(async (req) => {
       } else {
         const accountLink = await stripe.accountLinks.create({
           account: profile.stripe_account_id,
-          refresh_url: safeReturnUrl(return_url),
-          return_url: safeReturnUrl(return_url),
+          ...connectLinkUrls(return_url),
           type: "account_onboarding",
           collection_options: collectionOptions(),
         });
@@ -943,8 +981,7 @@ serve(async (req) => {
         if (fresh !== profile.stripe_account_id) {
           const freshLink = await stripe.accountLinks.create({
             account: fresh,
-            refresh_url: safeReturnUrl(return_url),
-            return_url: safeReturnUrl(return_url),
+            ...connectLinkUrls(return_url),
             type: "account_onboarding",
             collection_options: collectionOptions(),
           });
@@ -1068,8 +1105,7 @@ serve(async (req) => {
 
       const accountLink = await stripe.accountLinks.create({
         account: accountId,
-        refresh_url: safeReturnUrl(return_url),
-        return_url: safeReturnUrl(return_url),
+        ...connectLinkUrls(return_url),
         type: "account_onboarding",
         collection_options: collectionOptions(),
       });
@@ -1095,8 +1131,7 @@ serve(async (req) => {
 
       const accountLink = await stripe.accountLinks.create({
         account: linkAccountId,
-        refresh_url: safeReturnUrl(return_url),
-        return_url: safeReturnUrl(return_url),
+        ...connectLinkUrls(return_url),
         type: "account_onboarding",
         collection_options: collectionOptions(collect),
       });

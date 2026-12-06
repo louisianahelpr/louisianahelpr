@@ -107,7 +107,7 @@ const Messages = () => {
     loadingMore,
     loadConversations,
     openConvo,
-    deepLinkSettled,
+    deepLinkSettled, deepLinkPerson,
     refreshActiveThread,
     loadOlderMessages,
     patchConversationForMessage,
@@ -424,7 +424,7 @@ const Messages = () => {
   // own full-viewport shell and fills its pane inside the one PageScaffold below;
   // otherwise each keeps its own shell, because only one is on screen.
   // Section tabs: each tab lists only its own section's threads (+ support).
-  const inbox = useMessageSections(conversations, allConversations);
+  const inbox = useMessageSections(conversations, allConversations, deepLinkPerson);
   const { requestDeleteForMe, deleteForMeDialog } = useDeleteForMe({ userId, activeConvo, closeThread }); // Delete for me (11-20)
 
   const listEl = (

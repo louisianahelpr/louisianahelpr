@@ -277,8 +277,11 @@ export const enMessages = {
   "msg.hidden.them": "They",
   "msg.blocked.you": "You've blocked this person, so this chat is closed.",
   "msg.blocked.other": "This chat is closed.",
-  "msg.person.none": "You can message {name} once one of you has applied to a job the other posted.",
-  "msg.person.noneAnon": "You can message this person once one of you has applied to a job the other posted.",
+  "msg.person.none": "You can message {name} once you two are connected through a job, an item or a shop.",
+  "msg.person.noneAnon": "You can message this person once you two are connected through a job, an item or a shop.",
+  "msg.person.noneTitle": "No chat with {name} yet",
+  "msg.person.noneTitleAnon": "No chat with this person yet",
+  "msg.person.profile": "See profile",
 } as const;
 
 addEnglish(enMessages);

@@ -14,13 +14,14 @@
  * @mutate src/components/messages/chatView/ChatQuickReplies.tsx |       onMarkDone={() => navigate(`/jobs/${encodeURIComponent(jobId)}`)} |       onMarkDone={() => navigate("/jobs")}
  * @mutate src/components/messages/MessageBubble.tsx |         ) : mine && m.flagged_hidden ? ( |         ) : false ? (
  * @mutate src/pages/messages/messagesData/loadConversations.ts |   if (blockedProblem) return { problem: blockedProblem }; |
- * @mutate src/pages/messages/useMessagesData.ts |       toast(await noThreadWithPersonCopy(deepLinkUserId)); |
+ * @mutate src/pages/messages/useMessagesData.ts |       setDeepLinkPerson(await fetchDeepLinkPerson(deepLinkUserId)); |
  * @mutate src/pages/messages/messagesData/personOnlyLink.ts |     .filter((c) => c.otherUserId === userId && !c.teamThread) |     .filter((c) => !c.teamThread)
  * @mutate supabase/migrations/20261206162152_job_status_notice_only_people_on_the_job.sql |     AND NOT public.is_off_job(NEW.id, p.participant)\n |
  * @mutate supabase/migrations/20261206162525_block_stops_message_reminders.sql | WHERE (ub.blocker_id = m.receiver_id AND ub.blocked_id = m.sender_id) | WHERE (ub.blocker_id = m.receiver_id AND ub.blocked_id = m.receiver_id)
  * @mutate supabase/migrations/20261206162933_job_talk_not_objectionable.sql |   IF NEW.flag_reason = 'objectionable' THEN | IF false THEN
  */
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { readdirSync } from "@/test/helpers/trackedFiles";
 import { join, resolve } from "node:path";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -349,11 +350,21 @@ describe("V-255: a link to a person opens a chat with them, or says why it can't
     expect(h.fromCalls).toContain("messages");
   });
 
-  it("V-255: with no chat with that person, it says how a chat starts, by first name", async () => {
+  it("V-255: with no chat with that person, it hands the inbox their first name and photo (no toast)", async () => {
+    vi.mocked(toast).mockClear();
     h.rpc.mockImplementation(async (fn: string) =>
-      fn === "get_safe_profiles" ? { data: [{ user_id: "other-1", full_name: "Dana Robichaux" }], error: null } : { data: [], error: null });
+      fn === "get_safe_profiles"
+        ? { data: [{ user_id: "other-1", full_name: "Dana Robichaux", avatar_url: "https://x.test/dana.jpg" }], error: null }
+        : { data: [], error: null });
     const { result } = await renderPersonLink([CONVO({ otherUserId: "x" })]);
-    await waitFor(() => expect(vi.mocked(toast)).toHaveBeenCalledWith("You can message Dana once one of you has applied to a job the other posted."));
+    await waitFor(() => expect(result.current.deepLinkPerson).toEqual({ userId: "other-1", firstName: "Dana", avatarUrl: "https://x.test/dana.jpg" }));
     expect(result.current.activeConvo).toBeNull();
+    expect(vi.mocked(toast)).not.toHaveBeenCalled();
+  });
+
+  it("V-255: an existing chat with that person opens it and leaves no notice", async () => {
+    const { result } = await renderPersonLink([CONVO({ jobId: "job-1" })]);
+    await waitFor(() => expect(result.current.activeConvo?.jobId).toBe("job-1"));
+    expect(result.current.deepLinkPerson).toBeNull();
   });
 });

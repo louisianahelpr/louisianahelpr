@@ -267,6 +267,9 @@ export const esMessages: Record<keyof typeof enMessages, string> = {
   "msg.hidden.them": "La otra persona",
   "msg.blocked.you": "Usted bloqueó a esta persona, así que este chat está cerrado.",
   "msg.blocked.other": "Este chat está cerrado.",
-  "msg.person.none": "Puede escribirle a {name} cuando uno de ustedes haya solicitado un trabajo que publicó el otro.",
-  "msg.person.noneAnon": "Puede escribirle a esta persona cuando uno de ustedes haya solicitado un trabajo que publicó el otro.",
+  "msg.person.none": "Puede escribirle a {name} cuando estén conectados por un trabajo, un artículo o una tienda.",
+  "msg.person.noneAnon": "Puede escribirle a esta persona cuando estén conectados por un trabajo, un artículo o una tienda.",
+  "msg.person.noneTitle": "Todavía no tiene un chat con {name}",
+  "msg.person.noneTitleAnon": "Todavía no tiene un chat con esta persona",
+  "msg.person.profile": "Ver perfil",
 };

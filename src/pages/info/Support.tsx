@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { FieldError, SupportSuggestions, SupportTopicField } from "./support/SupportFormParts";
+import { FieldError, SupportSendingAs, SupportSuggestions, SupportTopicField } from "./support/SupportFormParts";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { useFeature } from "@/hooks/useFeature";
 import { AiSuggestion, askSupportAiWithin, skipsAiCheck } from "./SupportAi";
@@ -413,34 +413,7 @@ const Support = () => {
                     {wl("fd.sup.checkingSession", "Checking your session…")}
                   </p>
                 ) : identified ? (
-                  <div
-                    className="rounded-2xl px-4 py-3"
-                    style={{
-                      background: "hsl(var(--bark) / 0.06)",
-                      border: "1px solid hsl(var(--bark) / 0.16)",
-                    }}
-                  >
-                    <p
-                      className="font-sans text-ds-11 uppercase tracking-[0.14em]"
-                      style={{ color: "hsl(var(--olivewood) / 0.8)" }}
-                    >
-                      {wl("fd.sup.sendingAs", "Sending as")}
-                    </p>
-                    <p
-                      className="font-sans font-semibold text-ds-13 mt-1 truncate"
-                      style={{ color: "hsl(var(--ink-deep))" }}
-                    >
-                      {profile?.full_name?.trim() || wl("fd.sup.yourAccount", "Your account")}
-                    </p>
-                    {profile?.email && (
-                      <p
-                        className="font-sans text-ds-11 mt-0.5 [overflow-wrap:anywhere]"
-                        style={{ color: "hsl(var(--olivewood) / 0.8)" }}
-                      >
-                        {profile.email}
-                      </p>
-                    )}
-                  </div>
+                  <SupportSendingAs name={profile?.full_name} email={profile?.email} />
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>

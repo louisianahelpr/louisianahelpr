@@ -22,7 +22,7 @@
  */
 import { SavedPlacesComeFirst, useHasPorchPlaces } from "./SellPorchPlaces";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import AppPage from "@/components/AppPage";
 import { Button } from "@/components/ui/button";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -31,15 +31,16 @@ import { useFeature } from "@/hooks/useFeature";
 import { useScreenAwake } from "@/hooks/useScreenAwake";
 import { useExactAddressPoint } from "./useExactAddressPoint";
 import { AddressNeedsExactSpot } from "./AddressNeedsExactSpot";
-import { fetchMyPickupWindows, requestAiDraftFromPhotos, setPickupWindows, type PickupWindow, type SellerHandover } from "@/lib/declutter/api";
+import { requestAiDraftFromPhotos, setPickupWindows, type PickupWindow, type SellerHandover } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { withRetries } from "@/lib/declutter/steadyRetry";
 import {
-  addPhotosToItem, addSorted, askGroup, BUNCH_MAX_PHOTOS, bulkEdit, bunchItemNeed, bunchItemProblem, bunchListable, bunchNeedsLine, draftsLeftBehind, dropItem, editBunchItem, GROUP_BATCH, groupPhotos, joinSorted, keepCleanablePhotos, listBunch, makeCover, mergeItems, mergePriceClash, movePhoto, movePhotoWithin, notSortedPile, photosInItems, removeBunchDraft, rewrittenPrice, splitItem, startBunchRun, takePhotoOff, unreadyFirst, unusablePhotosNote, watchBunchRun,
-  type BunchItem, type BunchOutcome, type BunchPhoto, type BunchRunWatcher, type PhotoProgress,
+  addPhotosToItem, addSorted, askGroup, BUNCH_MAX_PHOTOS, bulkEdit, bunchItemNeed, bunchItemProblem, bunchListable, bunchNeedsLine, draftsLeftBehind, dropItem, editBunchItem, GROUP_BATCH, groupPhotos, joinSorted, keepCleanablePhotos, listBunch, makeCover, mergeItems, mergePriceClash, movePhoto, movePhotoWithin, notSortedPile, photosInItems, removeBunchDraft, rewrittenPrice, splitItem, startBunchRun, takePhotoOff, unreadyFirst, unusablePhotosNote,
+  type BunchItem, type BunchOutcome, type BunchPhoto, type PhotoProgress,
 } from "@/lib/declutter/bunch";
-import { louisianaToday, moveDateProblem, setMoveOutDate, setMovingSale } from "@/lib/declutter/moves";
-import { toast } from "sonner";
+import { louisianaToday, moveDateProblem } from "@/lib/declutter/moves";
+import { moveRunningSale, saveFirstSale } from "./bunchSaleSave";
+import { useBunchRunWatcher, useSavedBunchWindows } from "./useBunchRun";
 import { track } from "@/lib/analytics";
 import { DeclutterNotice } from "./declutterUi";
 import { SellerAddressField } from "./SellerAddressField";
@@ -142,31 +143,11 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
   const draftsOnTheList = useMemo(() => new Set(items.flatMap((it) => (it.draftId ? [it.draftId] : []))), [items]);
   const [pricedDraftsOffered, setPricedDraftsOffered] = useState(false);
 
-  // A run outlives this screen (the back link). Coming back during one shows it and takes it over; it never starts a second.
-  const runDone = useRef<BunchRunWatcher["onDone"]>(() => {});
-  const runStep = useRef(saved.applyStep);
-  runStep.current = saved.applyStep;
-  const watcher = useMemo<BunchRunWatcher>(() => ({
-    onProgress: (done, total) => setListing({ done, total }),
-    onStep: (key, patch) => runStep.current(key, patch),
-    onDone: (result) => runDone.current(result),
-    onPhoto: setPhotoProgress,
-  }), []);
-  useEffect(() => {
-    if (!user?.id) return;
-    const running = watchBunchRun(user.id, watcher);
-    if (running) setListing(running);
-  }, [user?.id, watcher]);
+  // A run outlives this screen (the back link): coming back during one shows it and takes it over (useBunchRun.ts).
+  const { watcher, runDone } = useBunchRunWatcher(user?.id, saved.applyStep, setListing, setPhotoProgress);
 
   const choices = useBunchChoices(user?.id, setWays);
-  const savedWindows = useQuery({ queryKey: ["declutter", "windows", user?.id], queryFn: () => fetchMyPickupWindows(user!.id), enabled: !!user });
-  const windowsLoaded = useRef(false);
-  useEffect(() => {
-    const saved = savedWindows.data ?? [];
-    if (windowsLoaded.current || !savedWindows.isSuccess) return;
-    windowsLoaded.current = true;
-    if (saved.length > 0) setWindows(saved.map((r) => ({ weekday: r.weekday, starts: r.starts_local.slice(0, 5), ends: r.ends_local.slice(0, 5) })));
-  }, [savedWindows.data, savedWindows.isSuccess]);
+  const savedWindows = useSavedBunchWindows(user?.id, setWindows);
 
   const savedSetup = useBunchStartingPlace(user?.id, setAreaLabel, setPickupAddress, place.setPoint);
   const whereFolded = useWhereFolded(savedSetup, pickupAddress, areaLabel, !!user && !underAge && !(results && items.length === 0)); // F342
@@ -415,26 +396,14 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
       const c = await place.locate(pickupAddress);
       // Only a change is saved: the times on screen may be older than the seller's saved ones (another tab, Settings).
       if (!samePickupWindows(windows, savedWindows.data ?? [])) await setPickupWindows(windows);
-      // DEC-327: one sale, one date. A new date typed over a running sale moves the sale to it first, so the items
-      // listed now and the ones already up share it (the banner and reminders read max(move_out_on)).
-      const saleDate = qc.getQueryData<string | null>(["declutter", "my-move-date", user!.id]) ?? null;
-      if (moveDate && saleDate && moveDate !== saleDate) await setMoveOutDate(moveDate);
+      const saleDate = await moveRunningSale(qc, user!.id, moveDate); // DEC-327: one sale, one date
       const out = await listBunch(
         user!.id, toList, files,
         { areaLabel: areaLabel.trim(), pickupAddress: pickupAddress.trim(), pickupLat: c.lat, pickupLng: c.lng },
         savedWays, onProgress, undefined, onStep, { ...choices.choices, moveOutOn: moveDate || null }, onPhoto, stager ?? undefined,
       );
-      // DEC-327: the first List made the sale, so the name and start typed before it are saved on it now.
-      const name = saleName.trim();
-      if (moveDate && !saleDate && (name || saleStart) && out.some((o) => "status" in o)) {
-        try {
-          const n = await setMovingSale(name, saleStart || null);
-          if (n === "not_deployed") toast.error(t("lp.mv.nameNotSaved"));
-        } catch (err) {
-          // Not silent: the items are listed; the seller is told the name didn't save and can save it again above.
-          toast.error(`${t("lp.mv.nameNotSaved")} ${declutterErrorMessage(err)}`);
-        }
-      }
+      // DEC-327: the first List made the sale; the name and start typed before it are saved on it now.
+      if (moveDate && !saleDate && out.some((o) => "status" in o)) await saveFirstSale(saleName, saleStart);
       return out;
     });
     if (!started) {

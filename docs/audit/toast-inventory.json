@@ -5135,43 +5135,6 @@
       "renders": true
     },
     {
-      "file": "src/components/declutter/DeclutterBunchView.tsx",
-      "line": 432,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "t(\"lp.mv.nameNotSaved\")",
-        "from": "src/lib/i18n/language.ts",
-        "branches": [
-          {
-            "form": "dynamic",
-            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
-            "branches": [
-              {
-                "form": "dynamic",
-                "text": "s"
-              },
-              {
-                "form": "dynamic",
-                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
-              }
-            ]
-          }
-        ]
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/declutter/DeclutterBunchView.tsx",
-      "line": 435,
-      "kind": "toast.error",
-      "title": {
-        "form": "template",
-        "text": "${t(\"lp.mv.nameNotSaved\")} ${declutterErrorMessage(err)}"
-      },
-      "renders": true
-    },
-    {
       "file": "src/components/declutter/DeclutterBundleRequests.tsx",
       "line": 79,
       "kind": "toast",
@@ -5848,7 +5811,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHomeView.tsx",
-      "line": 177,
+      "line": 173,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -5875,7 +5838,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHomeView.tsx",
-      "line": 180,
+      "line": 176,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -9258,6 +9221,43 @@
       "title": {
         "form": "dynamic",
         "text": "declutterErrorMessage(err)"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/declutter/bunchSaleSave.ts",
+      "line": 27,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"lp.mv.nameNotSaved\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/declutter/bunchSaleSave.ts",
+      "line": 30,
+      "kind": "toast.error",
+      "title": {
+        "form": "template",
+        "text": "${t(\"lp.mv.nameNotSaved\")} ${declutterErrorMessage(err)}"
       },
       "renders": true
     },

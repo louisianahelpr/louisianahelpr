@@ -1,5 +1,5 @@
 /**
- * The desktop Declutter Browse map column's height (DeclutterBrowseView useFillHeight): the scroll column's visible
+ * The desktop Declutter Browse map column's height (useMapFillHeight.ts useFillHeight, in DeclutterBrowseView): the scroll column's visible
  * height minus the padding that sits above and below the list in it (the column's own bottom padding and its inner
  * wrapper's top and bottom padding: SectionScreen's `pb-safe-nav` and `pt-1 pb-6`).
  *

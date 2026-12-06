@@ -576,7 +576,7 @@ export const enDeclSell = {
   // DEC-200 (fix queue Q1-18): the one-time setup fee comes out of the first delivery payout.
   "ddv.q118.feeOpen": "After the one-time {fee} setup fee, taken from your first payout only.",
   "ddv.q118.feeMine": "The one-time {fee} setup fee comes out of your first payout only.",
-  "ddv.q118.feeExample": "Your first one pays {fee} less, for the one-time setup fee.",
+  "ddv.q118.feeExample": "Your first delivery pays {fee} less, for the one-time setup fee.",
   // DEC-201 (fix queue Q1-18): how a finished delivery ended, in its own words.
   "ddv.q118.endDamaged": "Decided as damaged in delivery. Not paid.",
   "ddv.q118.endHelprFault": "Louisiana Helpr decided it wasn't finished because of you. Not paid.",
@@ -584,6 +584,9 @@ export const enDeclSell = {
   "ddv.q118.endBackWithSeller": "Back with the seller. Not paid.",
   "ddv.q118.endReturnedPaid": "Taken back to the seller. You're paid for the trip.",
   "ddv.q118.endClosedUnpaid": "Closed. Not paid.",
+  "ddv.q118.endReturnedFailed": "Taken back to the seller. Your pay for the trip didn't go through yet. Check that your payout account is set up.",
+  "ddv.q118.endReturnedNothingDue": "Taken back to the seller. This pay covered what you owed, so nothing is sent.",
+  "ddv.q118.endReturnedHeld": "Taken back to the seller. Your pay is on hold while our team checks something.",
 } as const;
 
 addEnglish(enDeclSell);

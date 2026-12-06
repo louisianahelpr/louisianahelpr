@@ -14,9 +14,12 @@ export function myTaskEndLine(
   confirmedPayLine: (s: MyTask["payout_status"]) => string,
 ): string {
   if (t.status === "confirmed") {
-    return t.end_reason === "returned_paid" && PAID_FOR_TRIP.includes(t.payout_status ?? null)
-      ? tl("ddv.q118.endReturnedPaid")
-      : confirmedPayLine(t.payout_status);
+    if (t.end_reason !== "returned_paid") return confirmedPayLine(t.payout_status);
+    // Never "Delivered." for a delivery that went back to the seller, whatever the payout's state.
+    if (PAID_FOR_TRIP.includes(t.payout_status ?? null)) return tl("ddv.q118.endReturnedPaid");
+    if (t.payout_status === "failed") return tl("ddv.q118.endReturnedFailed");
+    if (t.payout_status === "nothing_due") return tl("ddv.q118.endReturnedNothingDue");
+    return tl("ddv.q118.endReturnedHeld");
   }
   if (t.status !== "failed") return "Closed.";
   switch (t.end_reason) {

@@ -21931,7 +21931,7 @@ export type Database = {
           weekday: number
         }[]
       }
-      helpr_task_picked_up: { Args: { p_lat: number; p_lng: number; p_photo_path: string; p_task_id: string }; Returns: Json }
+      helpr_task_picked_up: { Args: { p_lat: number | null; p_lng: number | null; p_photo_path: string; p_task_id: string }; Returns: Json }
       helpr_task_pickup_no_show: {
         Args: { p_lat: number; p_lng: number; p_photo_path: string; p_task_id: string }
         Returns: Json

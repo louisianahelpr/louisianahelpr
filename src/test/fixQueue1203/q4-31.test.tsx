@@ -25,6 +25,8 @@
  * @mutate src/components/profile/earningsTab/salesComing.ts |   const sales = { cents, count, titles, | const sales = { cents, count: titles.length, titles,
  * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx |     const one = c.sales.count <= 1; |     const one = c.sales.titles.length <= 1;
  * @mutate src/components/declutter/SellerPayoutPrompt.tsx |     titles.push(...(named?.length ? named : p.items ?? [])); |     titles.push(...(named?.length ? named : p.title ? [p.title] : []));
+ * @mutate src/lib/i18n/enDeclPayout.ts | "We hold the money safely until you add your bank. | "We hold the money safely until then.
+ * @mutate src/lib/i18n/esDeclPayout.ts | "Guardamos el dinero de forma segura hasta que agregue su banco. | "Guardamos el dinero de forma segura hasta entonces.
  * @mutate src/lib/i18n/enDeclPayout.ts | We send it once the sale is final." | We send your money 24 hours after the handover."
  */
 import { readFileSync } from "node:fs";
@@ -162,6 +164,10 @@ describe("fix queue 12-03 Q4-31", () => {
     expect(enDeclPayout["dpo.whatSetupAsks"]).not.toMatch(/24 hours/);
     expect(esDeclPayout["dpo.whatSetupAsks"]).toMatch(/Se lo enviamos cuando la venta sea definitiva\.$/);
     expect(esDeclPayout["dpo.whatSetupAsks"]).not.toMatch(/24 horas/);
+    // DEC-288 review: "until then" pointed at the handovers in the split line; it names the bank it waits on.
+    expect(enDeclPayout["dpo.whatSetupAsks"]).toMatch(/^We hold the money safely until you add your bank\. /);
+    expect(esDeclPayout["dpo.whatSetupAsks"]).toMatch(/^Guardamos el dinero de forma segura hasta que agregue su banco\. /);
+    expect(enDeclPayout["dpo.whatSetupAsks"]).not.toMatch(/until then/);
     const notice = document.querySelector("[data-notice]")!;
     expect(notice.getAttribute("data-notice")).toBe("info");
     expect(notice.getAttribute("role")).toBe("status");
@@ -437,7 +443,8 @@ describe("fix queue 12-03 Q4-31", () => {
     const tab = src("src/components/profile/EarningsTab.tsx");
     expect(tab).toMatch(/hasSales=\{hasSales\}/);
     expect(tab).toContain("const hasSales = (salePayouts ?? []).length > 0 || !!salesBeforeHandover;");
-    expect(tab).toContain("withSalesComing(money, salePayouts ?? [], payoutAccountReady(profile), salesBeforeHandover ?? null)");
+    // DEC-293 review: Home's account rule (a Stripe account exists), pinned on the mounted page in q4-31-money.test.tsx.
+    expect(tab).toContain("withSalesComing(money, salePayouts ?? [], !!profile?.stripe_account_id, salesBeforeHandover ?? null)");
     expect(src("src/components/profile/earningsTab/useEarningsData.ts")).toMatch(/salesBeforeHandover = useSalesBeforeHandover\(helperId, sales\.data\)/);
     for (const k of ["mt.saleAfterHandover", "mt.salesAfterHandover"] as const) {
       expect(enMoneyTiles[k], k).toBeTruthy();

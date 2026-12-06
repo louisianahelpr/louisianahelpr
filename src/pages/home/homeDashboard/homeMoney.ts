@@ -1,5 +1,8 @@
 import type { User as SupaUser } from "@supabase/supabase-js";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useFeature } from "@/hooks/useFeature";
+import type { OrderManagerShare } from "@/lib/declutter/managerMode";
+import type { FeeOwed } from "@/components/money/payoutProblems";
 import { useProfileEarnings } from "@/hooks/useProfileTabData";
 import { useFirstPayoutFeeDollars, useFirstPayoutFeeKnown } from "@/hooks/useFirstPayoutFee";
 import { tierFeePercent } from "@/lib/subscriptionTiers";
@@ -20,7 +23,7 @@ export interface HomeMoney {
   coming: {
     cents: number; at: string | null; overdue: boolean; severalDates: boolean; hasPayoutAccount: boolean;
     /**
-     * DEC-293 (You › Money only, withSalesComing): the Declutter sale money still to send, counted in `cents`;
+     * DEC-293 (You › Money: withSalesComing; Home: fetchSalesToSend): the Declutter sale money still to send, counted in `cents`;
      * `afterHandoverCents` is the part from paid sales not handed over yet. `count` is the number of sales (one per
      * payout row or order), `titles` their item titles (Q4-31 review: the caption counts sales, not items).
      */
@@ -60,21 +63,48 @@ export interface HomeMoney {
  * FTU-0082: Home's Declutter sale payouts still to send (the rows You › Money › Declutter sales lists as "Not sent
  * yet"), read lazily so Home's first paint does not carry the Declutter payout modules. Its key sits under
  * salePayoutsKey (["declutter", "sale-payouts", uid]), so whatever refreshes the sale payouts refreshes this too.
+ *
+ * DEC-293 review: and the paid sales not handed over yet (no payout row until the handover), at what the handover will
+ * pay: the same salesBeforeHandoverNet You › Money's tile adds (withSalesComing over useSalesBeforeHandover), from the
+ * same reads, so Home and Money show one figure. As on Money, a failed cart read adds no pre-handover money (Money's
+ * hook returns null without the cart) and a failed share or fee-debt read counts as none (Money's `data ?? []`).
  */
-async function fetchSalesToSend(uid: string): Promise<{ cents: number; count: number; titles: string[] }> {
-  const [{ fetchMySalePayouts }, { saleStillToSend }] = await Promise.all([import("@/lib/declutter/salePayouts"), import("@/lib/declutter/payoutWords")]);
-  const rows = (await fetchMySalePayouts(uid)).filter(saleStillToSend);
-  return { cents: rows.reduce((n, r) => n + r.amount_cents, 0), count: rows.length, titles: rows.flatMap((r) => r.items ?? []) };
+type HomeSales = { cents: number; count: number; titles: string[]; afterHandoverCents?: number };
+async function fetchSalesToSend(uid: string, managerOn: boolean): Promise<HomeSales> {
+  const [{ fetchMySalePayouts }, { saleStillToSend }, { fetchMyCart }, { salesBeforeHandoverNet }, { fetchFeesOwed }] = await Promise.all([
+    import("@/lib/declutter/salePayouts"),
+    import("@/lib/declutter/payoutWords"),
+    import("@/lib/declutter/myReads"),
+    import("@/components/profile/earningsTab/salesComing"),
+    import("@/components/money/payoutProblems"),
+  ]);
+  const shareRead: Promise<OrderManagerShare[]> = managerOn ? import("@/lib/declutter/managerMode").then((m) => m.fetchOrderManagerShares()) : Promise.resolve([]);
+  const [all, cart, shares, owed] = await Promise.all([
+    fetchMySalePayouts(uid),
+    fetchMyCart().catch(() => null),
+    shareRead.catch((): OrderManagerShare[] => []),
+    fetchFeesOwed(uid).catch((): FeeOwed[] => []),
+  ]);
+  const rows = all.filter(saleStillToSend);
+  const before = cart ? salesBeforeHandoverNet(cart, all, shares, owed) : null;
+  const laterCents = before && before.cents > 0 ? before.cents : 0;
+  return {
+    cents: rows.reduce((n, r) => n + r.amount_cents, 0) + laterCents,
+    count: rows.length + (before && laterCents > 0 ? before.count : 0),
+    titles: [...rows.flatMap((r) => r.items ?? []), ...(before && laterCents > 0 ? before.titles : [])],
+    ...(laterCents > 0 ? { afterHandoverCents: laterCents } : {}),
+  };
 }
 
 export function useHomeMoney(user: SupaUser | null, opts: { withSales?: boolean } = {}): HomeMoney {
   const uid = user?.id;
   const { profile } = useCurrentUser();
   const earnings = useProfileEarnings(uid, !!uid);
-  // FTU-0082: Home only (You › Money adds its own, fuller sales count with withSalesComing).
+  // FTU-0082: Home only (You › Money adds its own sales count with withSalesComing, from the same rules).
+  const managerOn = useFeature("declutter_manager");
   const salesQ = useQuery({
-    queryKey: ["declutter", "sale-payouts", uid ?? "", "home-to-send"],
-    queryFn: () => fetchSalesToSend(uid!),
+    queryKey: ["declutter", "sale-payouts", uid ?? "", "home-to-send", managerOn],
+    queryFn: () => fetchSalesToSend(uid!, managerOn),
     enabled: !!uid && !!opts.withSales,
     staleTime: 60_000,
   });
@@ -96,7 +126,7 @@ export function useHomeMoney(user: SupaUser | null, opts: { withSales?: boolean 
   // account rule as the job pay above (the payout run waits for an account). A failed read adds nothing.
   const sales = salesQ.data;
   if (opts.withSales && profile && sales && sales.cents > 0 && !salesQ.isError) {
-    const tile = { cents: sales.cents, count: sales.count, titles: sales.titles };
+    const tile = { cents: sales.cents, count: sales.count, titles: sales.titles, ...(sales.afterHandoverCents ? { afterHandoverCents: sales.afterHandoverCents } : {}) };
     coming = coming
       ? { ...coming, cents: coming.cents + sales.cents, sales: tile }
       : { cents: sales.cents, at: null, overdue: false, severalDates: false, hasPayoutAccount: !!profile?.stripe_account_id, sales: tile };

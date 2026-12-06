@@ -5,6 +5,10 @@
  * @mutate src/pages/home/homeDashboard/homeMoney.ts |   if (opts.withSales && profile && sales && sales.cents > 0 && !salesQ.isError) { |   if (false) {
  * @mutate src/pages/home/HomeDashboard.tsx |   const money = useHomeMoney(user, { withSales: true }); |   const money = useHomeMoney(user);
  * @mutate src/pages/home/homeDashboard/homeMoney.ts | (!!opts.withSales && salesQ.data === undefined && !salesQ.isError) | false
+ * @mutate src/pages/home/homeDashboard/homeMoney.ts |   const laterCents = before && before.cents > 0 ? before.cents : 0; |   const laterCents = 0;
+ * @mutate src/pages/home/homeDashboard/homeMoney.ts |   const before = cart ? salesBeforeHandoverNet(cart, all, shares, owed) : null; |   const before = cart ? salesBeforeHandoverNet(cart, all, [], []) : null;
+ * @mutate src/pages/home/homeDashboard/homeMoney.ts |   const shareRead: Promise<OrderManagerShare[]> = managerOn ? | const shareRead: Promise<OrderManagerShare[]> = false ?
+ * @mutate src/pages/home/homeDashboard/homeMoney.ts | ...(sales.afterHandoverCents ? { afterHandoverCents: sales.afterHandoverCents } : {}) | ...{}
  * @mutate src/lib/declutter/payoutWords.ts |   return (r.status === "pending" \|\| r.status === "failed") && r.amount_cents > 0 && (r.attempts ?? 0) < PAYOUT_TRIES; |   return r.amount_cents > 0;
  */
 import { readFileSync } from "node:fs";
@@ -25,6 +29,11 @@ const st = vi.hoisted(() => ({
   spend: undefined as unknown,
   salesHang: false,
   salesFail: false,
+  cart: [] as unknown[],
+  cartFail: false,
+  owed: [] as unknown[],
+  shares: [] as unknown[],
+  manager: false,
 }));
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: vi.fn(), from: vi.fn(), functions: { invoke: vi.fn() } } }));
@@ -38,6 +47,11 @@ vi.mock("@/lib/declutter/salePayouts", () => ({ fetchMySalePayouts: async () => 
   if (st.salesFail) throw new Error("read failed");
   return st.payouts;
 }, salePayoutsKey: (u: string) => ["declutter", "sale-payouts", u] }));
+// DEC-293 review: Home adds the paid sales not handed over yet from the same reads You › Money uses.
+vi.mock("@/lib/declutter/myReads", () => ({ fetchMyCart: async () => { if (st.cartFail) throw new Error("cart read failed"); return st.cart; } }));
+vi.mock("@/components/money/payoutProblems", () => ({ fetchFeesOwed: async () => st.owed }));
+vi.mock("@/lib/declutter/managerMode", async (orig) => ({ ...(await orig<Record<string, unknown>>()), fetchOrderManagerShares: async () => st.shares }));
+vi.mock("@/hooks/useFeature", () => ({ useFeature: (k: string) => k === "declutter_manager" && st.manager }));
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupBlock: () => null, usePayoutSetupPaused: () => false }));
 
 import { useHomeMoney } from "@/pages/home/homeDashboard/homeMoney";
@@ -114,6 +128,57 @@ describe("fix queue 12-03 Q4-31 (Home)", () => {
       expect(screen.getByText("From 2 Declutter sales. Kept for you until you add a payout account.")).toBeTruthy();
     } finally {
       st.payouts = before;
+    }
+  });
+  it("DEC-293 review: a paid sale not handed over yet (no payout row) shows on Home too, at the figure You › Money shows", async () => {
+    const before = st.payouts;
+    const sold = { line_id: "l7", item_id: "i7", item_title: "Pine dresser", my_side: "seller", seller_id: "u1", price_cents: 6000, status: "paid",
+      checkout_by: "2026-11-28", order_id: "o7", order_status: "paid", handover: "porch", premium_cents: null, total_cents: null, porch_ok: true };
+    st.payouts = [];
+    st.cart = [sold];
+    try {
+      const a = renderHook(() => useHomeMoney(USER, { withSales: true }), { wrapper });
+      await waitFor(() => expect(a.result.current.coming?.cents).toBe(6000));
+      expect(a.result.current.coming?.sales).toEqual({ cents: 6000, count: 1, titles: ["Pine dresser"], afterHandoverCents: 6000 });
+      // You › Money's own sum over the same rows (withSalesComing over salesBeforeHandoverNet) says the same.
+      const { withSalesComing, salesBeforeHandoverNet } = await import("@/components/profile/earningsTab/salesComing");
+      const money = withSalesComing({ coming: null, held: null }, [], false, salesBeforeHandoverNet([sold] as never, [], [], []));
+      expect(money.coming?.cents).toBe(6000);
+      const r = render(<HomeMoneyTiles money={a.result.current} placement="main" />, { wrapper });
+      expect(screen.getByText("$60.00")).toBeTruthy();
+      expect(screen.getByText("From Pine dresser. Kept for you until you add a payout account.")).toBeTruthy();
+      r.unmount();
+      a.unmount();
+      // Less an open $5 card-fee debt and a manager's 10% share, as the handover pays it.
+      st.owed = [{ id: "d1", kind: "seller", cents: 500 }];
+      st.manager = true;
+      st.shares = [{ order_id: "o7", seller_id: "u1", manager_id: "m1", share_type: "percent", share_pct: 10, share_cents: null, paid_cents: null, payout_status: null }];
+      const b = renderHook(() => useHomeMoney(USER, { withSales: true }), { wrapper });
+      await waitFor(() => expect(b.result.current.coming?.cents).toBe(4900));
+      b.unmount();
+      // A payout row beside it: both counted, two sales.
+      st.owed = []; st.manager = false; st.shares = [];
+      st.payouts = [{ order_id: "o1", amount_cents: 4000, status: "pending", attempts: 0, executed_at: null, title: "Oak chair", items: ["Oak chair"] }];
+      const c = renderHook(() => useHomeMoney(USER, { withSales: true }), { wrapper });
+      await waitFor(() => expect(c.result.current.coming?.cents).toBe(10000));
+      expect(c.result.current.coming?.sales).toMatchObject({ count: 2, afterHandoverCents: 6000 });
+      c.unmount();
+      // A failed cart read adds no pre-handover money (as on Money) but keeps the payout rows.
+      st.cartFail = true;
+      const d = renderHook(() => useHomeMoney(USER, { withSales: true }), { wrapper });
+      await waitFor(() => expect(d.result.current.coming?.cents).toBe(4000));
+      d.unmount();
+    } finally {
+      st.payouts = before;
+      st.cart = []; st.cartFail = false; st.owed = []; st.shares = []; st.manager = false;
+    }
+  });
+
+  it("DEC-293 review: Home's pre-handover read stays off Home's first paint (lazy imports only)", () => {
+    const code = blankComments(readFileSync(resolve(ROOT, "src/pages/home/homeDashboard/homeMoney.ts"), "utf8"));
+    for (const m of ["@/lib/declutter/myReads", "@/components/profile/earningsTab/salesComing", "@/components/money/payoutProblems", "@/lib/declutter/managerMode"]) {
+      expect(code).toContain(`import("${m}")`);
+      expect(code).not.toMatch(new RegExp(`^import (?!type )[^\\n]*from "${m.replace(/[/.]/g, "\\$&")}"`, "m"));
     }
   });
 });

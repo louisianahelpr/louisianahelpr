@@ -132,7 +132,9 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   // DEC-287: a sale payout waiting while Stripe checks the bank the seller just added says so (no "Set up payouts").
   // DEC-293: the "On its way" tile counts the Declutter payouts still to send, from the same rows as Declutter sales,
   // and the paid sales not handed over yet; the Earned card treats either as a seller's sales.
-  const moneyWithSales = withSalesComing(money, salePayouts ?? [], payoutAccountReady(profile), salesBeforeHandover ?? null);
+  // DEC-293 review: the tile's account test is Home's (useHomeMoney: a Stripe account exists), not payouts-enabled, so a
+  // seller whose bank Stripe is still checking is not told to add a payout account here while Home says it goes out.
+  const moneyWithSales = withSalesComing(money, salePayouts ?? [], !!profile?.stripe_account_id, salesBeforeHandover ?? null);
   const hasSales = (salePayouts ?? []).length > 0 || !!salesBeforeHandover;
   const salesPayoutChecking = usePayoutChecking(!payoutAccountReady(profile) && (salePayouts ?? []).some((r) => r.status === "pending"));
   // Latched: the card advances the last-seen marker as it opens, so the gate then reads false.

@@ -438,11 +438,12 @@ export function PayoutSetupForm({ onSettled }: {
             >
               {didNotConnect ? wordInLang("mny.ps.noConnectTitle", "That bank didn't connect") : wordInLang("mny.ps.moreStepTitle", "One more step")}
             </p>
-            <p className="font-sans mt-1 text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+            {/* JOB-326 review: a payout that came back is not "nothing was charged"; the failed-payout note above says it. */}
+            {(!didNotConnect || !openPayoutFailure) && (<p className="font-sans mt-1 text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               {didNotConnect
                 ? wordInLang("mny.ps.noConnectBody", "Nothing was charged and nothing is lost. Your earnings are safe while you try again.")
                 : wordInLang("mny.ps.moreStepBody", "Stripe needs a few more details before payouts can run. Pick up where you left off below.")}
-            </p>
+            </p>)}
             {didNotConnect && (
               <p className="font-sans mt-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.7)" }}>
                 {wordInLang("mny.ps.stillStuck", "Still stuck? Talk to a real person from You → Help.")}

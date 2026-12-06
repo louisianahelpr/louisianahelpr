@@ -9,6 +9,7 @@ import {
   INSTANT_PAYOUT_MIN_CENTS,
 } from "@/lib/instantPayoutFee";
 import type { StripePayoutData } from "./types";
+import type { PayoutAccountState } from "@/components/payouts/payoutAccountState";
 import { getLang } from "@/lib/i18n/currentLang";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enMoneyPages";
@@ -62,6 +63,11 @@ interface WalletCardProps {
   onUpgrade: () => void;
   /** FTU-0672: scrolls to the payout account so the not-enabled line can be acted on. */
   onFinishSetup?: () => void;
+  /**
+   * Fix queue 12-3 Q1-21 (FTU-1338 / JOB-324): the payout card's state, so the not-enabled line says what the card
+   * says. Null while unknown: the line stays "One more step".
+   */
+  accountState?: PayoutAccountState | null;
 }
 
 export function WalletCard({
@@ -75,6 +81,7 @@ export function WalletCard({
   onCashOut,
   onUpgrade,
   onFinishSetup,
+  accountState,
 }: WalletCardProps) {
   // The instant tile below draws only with memberships on and an instant balance; the Available line says what
   // happens without it (A3-89).
@@ -233,10 +240,15 @@ export function WalletCard({
         );
       })()}
 
-      {/* FTU-0672: the payout card's words ("One more step"), and a way to do it from here. */}
-      {!stripeData.payouts_enabled && (
+      {/* FTU-0672: the payout card's words ("One more step"), and a way to do it from here. FTU-1338 / JOB-324: while
+          Stripe checks the bank or reviews the account there is nothing to do, so the line is quiet and has no button. */}
+      {!stripeData.payouts_enabled && accountState?.checking ? (
+        <p className="mt-2 text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-wallet-not-enabled="waiting">
+          {t(accountState.underReview ? "mny.w.reviewWait" : "mny.w.checkingWait")}
+        </p>
+      ) : !stripeData.payouts_enabled && (
         <p className="mt-2 text-ds-11 text-[hsl(var(--destructive-ink))]" data-wallet-not-enabled="">
-          {t("mny.w.notEnabledStep")}
+          {t(accountState?.closedByStripe ? "mny.w.closedStep" : "mny.w.notEnabledStep")}
           {onFinishSetup && (
             <>
               {" "}

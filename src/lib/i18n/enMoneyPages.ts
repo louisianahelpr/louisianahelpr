@@ -248,7 +248,7 @@ export const enMoneyPages = {
   "mny.ps.newAccount": "Set up a new payout account with Stripe",
   "mny.ps.reviewTitle": "Stripe is reviewing your account",
   "mny.ps.reviewBody": "This can take a few days. Money you earn meanwhile is kept for you.",
-  "mny.ps.reviewHelp": "Questions? Talk to a real person in Help",
+  "mny.ps.reviewHelp": "Questions? Talk to a real person",
   "mny.ps.graceTitle": "Stripe needs one more thing",
   "mny.ps.graceBody": "Your payouts are on for now. Finish this before Stripe pauses them.",
   "mny.ps.graceDue": "Due by {date}.",
@@ -256,6 +256,10 @@ export const enMoneyPages = {
   "mny.ps.pfBody": "{amount} came back from bank ending {last4}.",
   "mny.ps.pfBodyNoBank": "{amount} came back from your bank.",
   "mny.ps.pfFix": "Fix your bank on Stripe so it can be sent again.",
+  // Fix queue 12-3 Q1-21 review (FTU-1338 / JOB-324): the Money wallet's line follows the payout card's state.
+  "mny.w.checkingWait": "Stripe is checking your bank. Nothing to do for now.",
+  "mny.w.reviewWait": "Stripe is reviewing your account. Nothing to do for now.",
+  "mny.w.closedStep": "Stripe closed this payout account.",
 } as const;
 
 addEnglish(enMoneyPages);

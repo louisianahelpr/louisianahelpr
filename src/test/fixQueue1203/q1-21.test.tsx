@@ -10,7 +10,11 @@
  * @mutate src/components/PayoutSetupForm.tsx | (!status?.details_submitted \|\| acct.stripeWantsMore) | (!status?.details_submitted)
  * JOB-326: with a payout failure open, the card still said "Payouts are on" for the bank that sent it back.
  * @mutate src/components/PayoutSetupForm.tsx |       {isFullyOnboarded && !openPayoutFailure && ( |       {isFullyOnboarded && (
- * @mutate src/components/payouts/PayoutAccountNotes.tsx |   const latest = acct.payoutsOn ? failures[0] : undefined; |   const latest = undefined as OpenFailure \| undefined;
+ * @mutate src/components/payouts/PayoutAccountNotes.tsx |   const latest = failures[0] as OpenFailure \| undefined; |   const latest = undefined as OpenFailure \| undefined;
+ * JOB-326 review: with payouts off after the failure, the card said "That bank didn't connect. Nothing was charged and
+ * nothing is lost." under the red payout-failed card; it now says the payout came back and drops that line.
+ * @mutate src/components/payouts/PayoutAccountNotes.tsx |   const latest = failures[0] as OpenFailure \| undefined; |   const latest = acct.payoutsOn ? failures[0] : undefined;
+ * @mutate src/components/PayoutSetupForm.tsx | {(!didNotConnect \|\| !openPayoutFailure) && (<p | {true && (<p
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
@@ -97,7 +101,7 @@ describe("JOB-324: Stripe closed or is reviewing the payout account", () => {
     await screen.findByText("Stripe is reviewing your account");
     expect(text()).toContain("This can take a few days.");
     expect(text()).not.toContain("Checking your bank");
-    expect(screen.getByRole("link", { name: /Talk to a real person in Help/ }).getAttribute("href")).toBe("/help");
+    expect(screen.getByRole("link", { name: /Talk to a real person/ }).getAttribute("href")).toBe("/help");
     expect(screen.queryByRole("button", { name: /Stripe/ })).toBeNull();
   });
 
@@ -154,6 +158,26 @@ describe("JOB-326: an open payout failure replaces Payouts are on", () => {
     expect(screen.queryByRole("button", { name: /Manage payouts on Stripe/ })).toBeNull();
     fireEvent.click(fix);
     await waitFor(() => expect(actionsSent()).toEqual(["dashboard"]));
+  });
+});
+
+describe("JOB-326 review: a failed payout after which Stripe turned payouts off", () => {
+  it("JOB-326: the card says the payout came back and drops the 'nothing was charged' line", async () => {
+    statusFixture = { connected: true, details_submitted: true, payouts_enabled: false, transfers_status: "inactive", requirements: ["external_account"], disabled_reason: "requirements.past_due" };
+    methodsFixture = BANK;
+    openFailures = [{ id: "f1", amount_cents: 4200, failure_code: "account_closed", failed_at: "2026-12-01T00:00:00Z" }];
+    renderForm();
+    await screen.findByText("Your payout didn't go through");
+    await waitFor(() => expect(text()).toContain("$42.00 came back from bank ending 6789."));
+    expect(text()).not.toContain("Nothing was charged and nothing is lost");
+  });
+  it("JOB-326: with no failure open, the same account still gets the 'nothing was charged' line", async () => {
+    statusFixture = { connected: true, details_submitted: true, payouts_enabled: false, transfers_status: "inactive", requirements: ["external_account"], disabled_reason: "requirements.past_due" };
+    methodsFixture = BANK;
+    renderForm();
+    await screen.findByText("That bank didn't connect");
+    expect(text()).toContain("Nothing was charged and nothing is lost");
+    expect(screen.queryByText("Your payout didn't go through")).toBeNull();
   });
 });
 

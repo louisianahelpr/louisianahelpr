@@ -35,6 +35,7 @@ const quiet = { color: "hsl(var(--olivewood) / 0.8)" };
  *  - JOB-328: payouts on, but Stripe wants one more thing before its deadline. Before, "Payouts are on" sat next to
  *    "That bank didn't connect" with no button.
  *  - JOB-326: an open payout failure. Before, the card kept saying "Payouts are on" for the bank that sent it back.
+ *    Shown with payouts off too (Stripe often turns them off after a failure), so the card matches the red card on top.
  * The buttons stay in PayoutSetupForm (each opens live Stripe, and the press sweep's never-press list names them).
  */
 export function PayoutAccountNotes({ acct, setupPaused, failures, bankLast4, deadline }: {
@@ -44,7 +45,7 @@ export function PayoutAccountNotes({ acct, setupPaused, failures, bankLast4, dea
   bankLast4: string | null;
   deadline: number | null | undefined;
 }) {
-  const latest = acct.payoutsOn ? failures[0] : undefined;
+  const latest = failures[0] as OpenFailure | undefined; // JOB-326 review: also with payouts off since the failure
   const words = latest ? payoutFailureWords(latest.failure_code) : null;
   const dueDate = deadline
     ? new Date(deadline * 1000).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { month: "short", day: "numeric" })
@@ -91,7 +92,7 @@ export function PayoutAccountNotes({ acct, setupPaused, failures, bankLast4, dea
             {wordInLang("mny.ps.reviewBody", "This can take a few days. Money you earn meanwhile is kept for you.")}
           </p>
           <Link to="/help" className="link-standard tap-44 inline-block mt-1 text-ds-12 font-semibold">
-            {wordInLang("mny.ps.reviewHelp", "Questions? Talk to a real person in Help")}
+            {wordInLang("mny.ps.reviewHelp", "Questions? Talk to a real person")}
           </Link>
         </Note>
       )}

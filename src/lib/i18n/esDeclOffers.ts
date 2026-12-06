@@ -194,4 +194,8 @@ export const esDeclOffers: Record<keyof typeof enDeclOffers, string> = {
   "dbe.card_required_seller": "El comprador no tiene una tarjeta guardada ahora, así que esto no puede seguir todavía. Vuelva a intentarlo más tarde, o rechácelo.",
   "dof.ba.cardFirst": "Para pedir estos, primero agregue una tarjeta. No se cobra nada ahora. Paga solo lo que el vendedor acepte, al pagar.",
   "dof.bq.cardToGet": "Guarde una tarjeta para que el vendedor pueda aceptar esto. Se cobra solo cuando paga.",
+  "dof.card.add": "Agregar una tarjeta",
+  "dof.card.opening": "Abriendo…",
+  "dof.card.notNow": "Ahora no",
+  "dof.card.notSaved": "No se guardó ninguna tarjeta, así que todavía no pasó nada.",
 };

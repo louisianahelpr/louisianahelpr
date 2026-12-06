@@ -108,4 +108,7 @@ export const esHome: Record<keyof typeof enHome, string> = {
   "home.near.seeAll": "Ver todos",
   "home.near.neighbor": "Un vecino",
   "home.near.activeNow": "{name}, activo ahora",
+  "home.fj.alertsOn": "Las alertas de trabajos están activadas.",
+  "home.fj.alertsFailed": "No pudimos activar las alertas de trabajos. Inténtelo de nuevo.",
+  "home.fj.moreSettings": "Más ajustes",
 };

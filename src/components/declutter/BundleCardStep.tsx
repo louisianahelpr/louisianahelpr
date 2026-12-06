@@ -6,7 +6,6 @@ import { rememberAfterCard } from "@/lib/declutter/afterCard";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { openExternalUrl } from "@/lib/openExternalUrl";
 import "@/lib/i18n/enDeclOffers";
-import "@/lib/i18n/enOffer";
 import { t } from "@/lib/i18n/language";
 
 /**
@@ -16,9 +15,11 @@ import { t } from "@/lib/i18n/language";
  * (with `itemId`, so the ask opens again after Stripe's page: afterCard.ts "bundle"), and on Buying for an open ask
  * with no card on file (no `itemId`: the member stays on Declutter). Nothing is charged by saving a card.
  */
-export function BundleCardStep({ body, itemId, note, onReturned, onCancel }: {
+export function BundleCardStep({ body, itemId, bundleIds, note, onReturned, onCancel }: {
   body: string;
   itemId?: string;
+  /** The items ticked in the ask, remembered with it so they are ticked again after Stripe's page. */
+  bundleIds?: string[];
   /** Said above the step's words (back from the card page with none saved). */
   note?: string;
   onReturned: () => void;
@@ -26,7 +27,7 @@ export function BundleCardStep({ body, itemId, note, onReturned, onCancel }: {
 }) {
   const [opening, setOpening] = useState(false);
   return (
-    <div className="rounded-2xl border border-border bg-muted/40 p-4 space-y-2" role="group" aria-label={t("offer.addCard")} data-bundle-card-step="">
+    <div className="rounded-2xl border border-border bg-muted/40 p-4 space-y-2" role="group" aria-label={t("dof.card.add")} data-bundle-card-step="">
       {note && <p className="text-sm text-foreground" role="status">{note}</p>}
       <p className="text-sm">{body}</p>
       <div className="grid gap-2 sm:grid-cols-2">
@@ -39,7 +40,7 @@ export function BundleCardStep({ body, itemId, note, onReturned, onCancel }: {
             setOpening(true);
             try {
               const url = await startCardSave();
-              if (itemId) rememberAfterCard(itemId, "bundle");
+              if (itemId) rememberAfterCard(itemId, "bundle", undefined, undefined, bundleIds);
               await openExternalUrl(url, () => { setOpening(false); onReturned(); });
             } catch (err) {
               toast.error(declutterErrorMessage(err));
@@ -47,11 +48,11 @@ export function BundleCardStep({ body, itemId, note, onReturned, onCancel }: {
             }
           }}
         >
-          {opening ? t("offer.opening") : t("offer.addCard")}
+          {opening ? t("dof.card.opening") : t("dof.card.add")}
         </Button>
         {onCancel && (
           <Button type="button" variant="outline" size="sm" className="w-full rounded-full" onClick={onCancel}>
-            {t("offer.notNow")}
+            {t("dof.card.notNow")}
           </Button>
         )}
       </div>

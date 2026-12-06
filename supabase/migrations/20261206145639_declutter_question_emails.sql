@@ -10,8 +10,10 @@
 --   1. trg_email_declutter_notice (restated from its newest CREATE, 20261110205345_push_titles_fit_lock_screen.sql)
 --      also fires for declutter_questions. Every other line of its WHEN is unchanged.
 --   2. email_declutter_notice() (restated from 20261108202546) words a question email WITHOUT the asker's or the
---      seller's own text, which stays in the app: "{First L.} asked a question about "X"" to the seller and "The
---      seller answered your question about "X"" to the asker. One email per item page per person every 15 minutes: a
+--      seller's own text, which stays in the app: "Someone asked a question about "X"" to the seller and "The
+--      seller answered your question about "X"" to the asker. The asker is never named: who asked a Declutter
+--      question is never readable by other members, the seller included (Q2278,
+--      20261021124810_declutter_narrow_member_reads.sql), matching "Asked by a neighbor" on the item page. One email per item page per person every 15 minutes: a
 --      second question notice on the same item for the same person inside 15 minutes of the last is not emailed (it
 --      is still in the bell and pushed). Any other declutter_questions title is not emailed, so a future notice can
 --      never carry a member's words into an email by accident. Every other kind is emailed exactly as before.
@@ -33,7 +35,6 @@ AS $fn$
 DECLARE
   v_item_id uuid;
   v_title text;
-  v_name text;
   v_message text;
 BEGIN
   -- A test account is never emailed (send-notification-email refuses it too; this saves the call).
@@ -58,13 +59,8 @@ BEGIN
       FROM public.declutter_items i WHERE i.id = v_item_id;
     v_title := COALESCE(v_title, 'your item');
     IF NEW.title = 'New question' THEN
-      -- The asker: the question written in this same transaction (declutter_question_notice runs on its insert).
-      SELECT public.member_display_name(p.full_name, 'Someone') INTO v_name
-        FROM public.declutter_questions q
-        LEFT JOIN public.profiles p ON p.user_id = q.asker_id
-       WHERE q.item_id = v_item_id AND q.created_at = now()
-       ORDER BY q.id LIMIT 1;
-      v_message := format('%s asked a question about "%s"', COALESCE(v_name, 'Someone'), v_title);
+      -- Q2278: the asker is never named to the seller.
+      v_message := format('Someone asked a question about "%s"', v_title);
     ELSE
       v_message := format('The seller answered your question about "%s"', v_title);
     END IF;

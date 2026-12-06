@@ -8,8 +8,8 @@
  * Nothing is charged on any of these screens; the buyer pays at the existing one-seller checkout.
  * Before the migration is on the server every read is null and nothing shows.
  */
-import { useMemo, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Layers } from "lucide-react";
@@ -20,11 +20,10 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice } from "@/lib/declutter/distance";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclOffers";
-import "@/lib/i18n/enOffer";
 import { oneItemTotalDollars } from "./BuyerPrice";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { fetchMyCard, type DeclutterItem } from "@/lib/declutter/api";
-import { bundleReturnFromState } from "@/lib/declutter/afterCard";
+import { bundleIdsFromState, bundleReturnFromState } from "@/lib/declutter/afterCard";
 import { BundleCardStep } from "./BundleCardStep";
 import { bundleErrorMessage } from "@/lib/declutter/bundleErrors";
 import { itemPriceLabel } from "@/lib/declutter/distance";
@@ -46,17 +45,23 @@ import {
 
 const KEY = ["declutter", "bundle-requests"] as const;
 
+/** Back from Stripe's card page: how often to look for the card the webhook files, and for how long at most. */
+const CARD_POLL_MS = 1_500;
+const CARD_POLL_WINDOW_MS = 60_000;
+
 /**
  * FTU-0769: the buyer's saved card (the same read and key as the offer panel). `none` only when the read answered
  * with no card: while loading or on a failed read the ask goes as before (the server does not need a card to ask).
  */
 function useNoCard(userId: string | null, polling: boolean): { none: boolean; refetch: () => void } {
+  // Fixed at mount: a return from the card page polls for at most CARD_POLL_WINDOW_MS, never for the page's life.
+  const [pollUntil] = useState(() => (polling ? Date.now() + CARD_POLL_WINDOW_MS : 0));
   const card = useQuery({
     queryKey: ["declutter", "card", userId],
     queryFn: () => fetchMyCard(userId as string),
     enabled: !!userId,
-    // Back from Stripe's page: the webhook files the card a moment later, so look again until it is there.
-    refetchInterval: polling ? 1_500 : false,
+    // Back from Stripe's page: the webhook files the card a moment later, so look again until it is there (then stop).
+    refetchInterval: (q) => (q.state.data == null && Date.now() < pollUntil ? CARD_POLL_MS : false),
   });
   return { none: card.isSuccess && card.data === null, refetch: () => void card.refetch() };
 }
@@ -87,17 +92,25 @@ export function BundleAsk({ item, others, viewerId, saveBoxShown = false }: {
 }) {
   const qc = useQueryClient();
   const choices = useMemo(() => [item, ...others].filter(askable).slice(0, BUNDLE_MAX_ITEMS), [item, others]);
-  // FTU-0769: back from Stripe's card page (afterCard.ts "bundle"), the ask is open again.
-  const back = bundleReturnFromState(useLocation().state);
+  // FTU-0769: back from Stripe's card page (afterCard.ts "bundle"), the ask is open again with the same items ticked.
+  // Read once, then dropped from history (as the offer panel does) so a reload or Back never replays it.
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [back] = useState(() => bundleReturnFromState(location.state));
+  const [backIds] = useState(() => bundleIdsFromState(location.state));
+  useEffect(() => {
+    if (back !== null) navigate({ pathname: location.pathname, search: location.search }, { replace: true, state: null });
+  }, []);
   const [open, setOpen] = useState(back !== null);
   const [needCard, setNeedCard] = useState(back === "cancelled");
   const card = useNoCard(viewerId, back === "saved");
-  const [picked, setPicked] = useState<Set<string>>(() => new Set([item.id]));
+  const [picked, setPicked] = useState<Set<string>>(() => new Set(backIds ?? [item.id]));
   const [missing, setMissing] = useState(false);
   const mine = useBundleRequests("buyer", viewerId);
   const openAsk = (mine.data ?? []).find((r) => r.seller_id === item.seller_id && r.status === "open" && new Date(r.respond_by).getTime() > Date.now());
   const ask = useMutation({
-    mutationFn: () => requestBundle([...picked]),
+    // Only items still on offer here (remembered ids that sold meanwhile are left out).
+    mutationFn: () => requestBundle(choices.filter((c) => picked.has(c.id)).map((c) => c.id)),
     onSuccess: () => {
       toast(t("dof.bq.asked"));
       setOpen(false);
@@ -163,7 +176,8 @@ export function BundleAsk({ item, others, viewerId, saveBoxShown = false }: {
         <BundleCardStep
           body={t("dof.ba.cardFirst")}
           itemId={item.id}
-          note={back === "cancelled" ? t("offer.cardNotSaved") : undefined}
+          bundleIds={pickedItems.map((p) => p.id)}
+          note={back === "cancelled" ? t("dof.card.notSaved") : undefined}
           onReturned={card.refetch}
           onCancel={() => setNeedCard(false)}
         />

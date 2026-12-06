@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
 import { PayoutSetupPausedNotice } from "@/components/payouts/PayoutSetupPausedNotice";
 import { useNavigate } from "react-router-dom";
-import { Button } from "@/components/ui/button";
 import { ListRow } from "@/components/ui/ListRow";
 import { ChevronRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -17,6 +16,7 @@ import { hasDateWindow, jobDayLabel } from "@/lib/jobDateWindow";
 import { JobMetaLine } from "@/components/job/JobMetaLine";
 import { getCity } from "@/lib/locationUtils";
 import { takeHomeFirstJobPrefetch } from "./homePrefetchTake";
+import { JobAlertsCard } from "./JobAlertsCard";
 import type { Profile } from "@/components/profile/profileLanding/types";
 import "@/lib/i18n/enHome";
 import { t as tr } from "@/lib/i18n/language";
@@ -26,8 +26,9 @@ const NEAR_SHOWN = 3;
 const NEAR_CAP = 20;
 /** "Pick what you do" lands on Edit profile's "I can help with" chips (app audit A3-C11). */
 export const SKILLS_FOCUS_PATH = "/profile?tab=profile&focus=skills";
-/** FTU-0487: "Turn on job alerts" opens Notifications at the New job alerts row (useShowFollowScroll). */
-export const JOB_ALERTS_PATH = "/profile?tab=notifications&show=job-alerts";
+/** FTU-0487: "Turn on job alerts" opens Notifications at the New job alerts row (useShowFollowScroll). FTU-0101: Home's
+ *  card turns them on in place (JobAlertsCard); its "More settings" and Get started's step still open that row. */
+export { JOB_ALERTS_PATH } from "./JobAlertsCard";
 
 interface FirstJobState {
   /** No job history at all (never applied, posted, or worked one): the "first job" Home shows. */
@@ -225,17 +226,7 @@ export function FirstJobHome({ profile, alertsOff, withGuide = false }: {
 
       {!withGuide && <JobsNearYouList jobs={jobs} />}
 
-      {alertsOff && !withGuide && (
-        <section aria-label={tr("home.fj.alertsAria")} className="liquid-glass p-card flex items-center gap-3">
-          <span className="flex-1 min-w-0">
-            <span className="block text-ds-15 font-semibold text-foreground">{tr("home.fj.alertsTitle")}</span>
-            <span className="block text-ds-13 text-muted-foreground">{tr("home.fj.alertsBody")}</span>
-          </span>
-          <Button type="button" variant="primary" size="sm" onClick={() => navigate(JOB_ALERTS_PATH)} className="shrink-0 px-5 text-ds-15 font-semibold">
-            {tr("home.fj.turnOn")}
-          </Button>
-        </section>
-      )}
+      {alertsOff && !withGuide && <JobAlertsCard userId={profile?.user_id ?? null} />}
 
       {/* V-085 + FTU-0072 (fix queue 12-03): a card like every other section, with the same small all-caps label and one
           plain sentence, for whoever hires AND whoever works (never role-based); "Read more" opens both sides' words. */}

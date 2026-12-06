@@ -74,7 +74,7 @@ export interface HomeMoney {
  * matter for a paid sale not handed over yet, so a member with no paid seller line in the cart skips both reads.
  */
 /** The cart holds a paid sale of the member's own (the only lines a pre-handover payout or a share can come from). */
-export function hasPaidSale(cart: readonly Pick<CartLine, "my_side" | "status">[] | null | undefined): boolean {
+function hasPaidSale(cart: readonly Pick<CartLine, "my_side" | "status">[] | null | undefined): boolean {
   return !!cart?.some((l) => l.my_side === "seller" && l.status === "paid");
 }
 // Each read is made on the loaded module, outside Vite's import().then wrapper (dynamicImportThenDoesNoWork).
@@ -100,7 +100,10 @@ export function useHomeMoney(user: SupaUser | null, opts: { withSales?: boolean 
   const cartKnown = cartQ.data !== undefined || cartQ.isError;
   const salesQ = useQuery({
     queryKey: ["declutter", "sale-payouts", uid ?? "", "home-to-send", managerOn],
-    queryFn: () => homeSalesApi().then((m) => (m ? m.fetchSalesToSend(uid!, managerOn, cartQ.isError ? null : cartQ.data ?? null) : untilReload())),
+    queryFn: () => {
+      const cart = cartQ.isError ? null : cartQ.data ?? null;
+      return homeSalesApi().then((m) => (m ? m.fetchSalesToSend(uid!, managerOn, cart, hasPaidSale(cart)) : untilReload()));
+    },
     enabled: salesOn && cartKnown,
     staleTime: 60_000,
   });

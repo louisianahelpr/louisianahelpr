@@ -1770,6 +1770,34 @@ export default defineConfig(({ mode, command }) => ({
               minSize: 0,
               includeDependenciesRecursively: false
             },
+            // The push ask's modules (land #5157, Q178), off boot since SessionManager mounts WebPushHooks from its own
+            // chunk. Unpinned, bootReach filed the job-action event module (useNotificationPermissionPrompt) under
+            // declutter-item-pages, so the apply flow put that whole chunk and signed-in-shared on /jobs (314 -> 362 KB gz,
+            // CI 47681205584), and pushNotifications' new home grew every preload list naming it (home-shared-db 4.86 ->
+            // 6.01 KB gz, same modules). Three small chunks: the event (the apply flow, Declutter and the post flow raise
+            // it), the push support checks (the panel and nativePush read them), and the ask itself (WebPushHooks and the
+            // SMS prompt). Their imports are boot modules, so each is the module(s) alone.
+            {
+              name: "push-event",
+              test: /[\\/]src[\\/]hooks[\\/]useNotificationPermissionPrompt\.ts$/,
+              priority: 19,
+              minSize: 0,
+              includeDependenciesRecursively: false
+            },
+            {
+              name: "push-support",
+              test: /[\\/]src[\\/]lib[\\/]pushNotifications\.ts$/,
+              priority: 19,
+              minSize: 0,
+              includeDependenciesRecursively: false
+            },
+            {
+              name: "push-ask",
+              test: /[\\/]src[\\/](hooks[\\/]useWebPush|lib[\\/]pushPermissionNudge|lib[\\/]webPushSupport)\.ts$/,
+              priority: 19,
+              minSize: 0,
+              includeDependenciesRecursively: false
+            },
             // Q2705 pass 2 (11-17): the leaves signed-in /jobs' Browse screen runs (the apply flow's lifecycle errors and
             // online check, jobLinkRef, deepLinkRouter...). In leaves, /jobs also downloaded the next-step line, celebrate
             // and the payout reads, and through NextStep's import the whole signed-in-shared chunk (20.6 KB gz).

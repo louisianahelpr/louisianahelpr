@@ -114,12 +114,14 @@ afterEach(() => cleanup());
 describe("JOB-536: the phone-number dialog promises nothing the app does not do", () => {
   it("JOB-536: no dictionary string or dialog fallback promises Helpr texts the other person your contact details", () => {
     const dialog = readFileSync(resolve(ROOT, "src/components/richMessageInput/ViolationDialog.tsx"), "utf8");
-    const words = [...Object.values(enMessages), ...Object.values(esMessages), dialog];
-    expect(words.length).toBeGreaterThan(400);
-    for (const w of words) {
-      expect(w).not.toContain("contact details automatically");
-      expect(w).not.toContain("sus datos de contacto por mensaje de texto");
-    }
+    expect(Object.keys(enMessages).length).toBeGreaterThan(250);
+    expect(Object.keys(esMessages).length).toBeGreaterThan(250);
+    const promises = (text: string) => /contact details automatically|sus datos de contacto por mensaje de texto/.test(text);
+    expect(Object.entries(enMessages).filter(([, v]) => promises(v)).map(([k]) => k)).toEqual([]);
+    expect(Object.entries(esMessages).filter(([, v]) => promises(v)).map(([k]) => k)).toEqual([]);
+    expect(promises(dialog)).toBe(false);
+    // The keys the dialog reads are the ones checked above.
+    expect(enMessages["msg.vd.why.phone_number"]).toContain("Keep talking here");
   });
 
   it("JOB-536: the chat dialog says to keep talking here, with a title that promises no later reveal", () => {

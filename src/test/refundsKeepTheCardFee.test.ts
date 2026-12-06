@@ -780,9 +780,11 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // 'declutter_refunds' only as a NOTICE KIND (which refund-request reminders count as "needs you"). They write
       // sms_messages status/due_at only; no refund row, amount or fee.
       // S016 (20261112075428, Shops audit 11-12): one more needs-you step (shop_order) dropped at claim when answered; no refund, amount or fee.
-      sms_claim_due: "20261112075428_shops_accept_reminders.sql 885f7853da13a223",
+      // SHO-474 (20261206172242, fix queue Q1-27, read 12-6): the step_done check also covers the stored type 'shops_orders',
+      // and the claim returns the fixed link '/shops/dashboard' for a Shops needs-you text; no refund, amount or fee.
+      sms_claim_due: "20261206172242_shops_accept_reminder_texts.sql 55a058f015c059f0",
       // 20261108200000 (Jobs audit 11-08, lander read): only adds work_status / job_updates to two SMS kind rows; no amount or fee.
-      sms_kind_for: "20261112075428_shops_accept_reminders.sql d598175083bb528a", // F508 (11-10) + S016 (11-12): two more needs-you titles; no money in it
+      sms_kind_for: "20261206172242_shops_accept_reminder_texts.sql 7b506491d716bdcb", // F508 (11-10) + S016 (11-12): two more needs-you titles; SHO-474 (12-6): the same row also matches type 'shops_orders'; no money in it
       // A3-85 (20261102002011, read by Builder 151): deadline reminders for an open offer or refund request; reads the
       // request's answer-by times, writes needs_you_reminder_sends and sends a notice of kind 'declutter_refunds'. No
       // refund row, amount or fee is read or written.

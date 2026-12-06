@@ -3,7 +3,7 @@
  * EFFECTIVE (newest) definitions and the screens that mount them; behaviour on a real database is
  * src/test/pglite/shopsReviews.pglite.mjs (3x, 11 planted defects each RED).
  *
- * @mutate supabase/migrations/20261204071406_shops_reviews_mine_window_and_sent_line.sql |   IF o.handed_over_at IS NULL THEN\n    RAISE EXCEPTION 'not_handed_over' |   IF false THEN\n    RAISE EXCEPTION 'not_handed_over'
+ * @mutate supabase/migrations/20261206172033_shops_reviews_block_and_one_per_buyer.sql |   IF o.handed_over_at IS NULL THEN\n    RAISE EXCEPTION 'not_handed_over' |   IF false THEN\n    RAISE EXCEPTION 'not_handed_over'
  * @mutate supabase/migrations/20261105230819_shops_reviews_and_rating.sql |     CROSS JOIN LATERAL public.shop_review_rating(s.id) rr | CROSS JOIN LATERAL public.get_public_profile_stats(ARRAY[s.owner_id]) rr
  * @mutate supabase/migrations/20261105230819_shops_reviews_and_rating.sql |        AND NOT (r.is_seed AND public.seed_jobs_hidden_publicly())\n |
  * @mutate supabase/migrations/20261105230819_shops_reviews_and_rating.sql | REVOKE ALL ON FUNCTION public.shops_leave_review(uuid, integer, text) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.shops_leave_review(uuid, integer, text) FROM PUBLIC;

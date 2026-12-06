@@ -13,6 +13,7 @@ import type { ProfileReview } from "@/hooks/useProfileTabData";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { fetchShopReviewsAboutMe, type ShopReviewAboutMe } from "@/lib/shops/reviews";
 
 const ReportDialog = lazy(() => import("@/components/ReportDialog"));
 
@@ -30,6 +31,9 @@ const ReportDialog = lazy(() => import("@/components/ReportDialog"));
  * useProfileReviews; owner rule 2026-10-21).
  * A3-75 (audit 11-01): a Declutter row has Report (ReportDialog, 'declutter_review'): a member hit with an unfair or
  * abusive Declutter review reaches admin from it (owner rule: admin acts only on a report).
+ * SHO-415 (fix queue 12-03): a shop's review of the member as a buyer joins the list (shops_reviews_about_me,
+ * 20261206172427: public ones only, the shop's name, never the owner's). Read only while 'shops' is on for this member.
+ * It has Report too ('shop_review'; the report trigger takes a review the reporter is the reviewee of).
  */
 interface DeclutterReviewAboutYou {
   id: string;
@@ -53,6 +57,21 @@ export function useDeclutterReviewsAboutYou() {
   });
 }
 
+/** SHO-415: a shop's review of the member, who bought from it (shops_reviews_about_me). */
+type ShopReviewAboutYou = ShopReviewAboutMe;
+
+/** The signed-in member's reviews from shops they bought from (You › Reviews about you). */
+export function useShopReviewsAboutYou() {
+  const userId = useCurrentUser().user?.id;
+  const shops = useFeatureStatus("shops");
+  return useQuery({
+    queryKey: ["shops", "reviews-about-you", userId],
+    enabled: !!userId && shops.on,
+    staleTime: 60_000,
+    queryFn: fetchShopReviewsAboutMe,
+  });
+}
+
 type AboutYouSide = "helpr" | "poster" | "seller" | "buyer";
 
 interface AboutYouRow {
@@ -70,6 +89,8 @@ interface AboutYouRow {
   tags: string[];
   /** The Declutter review's id, for Report (job rows: none). */
   declutterReviewId?: string;
+  /** SHO-415: the shop review's id, for Report ('shop_review'). */
+  shopReviewId?: string;
   /** JOB-375: the job review's id, for Report ('review') and Reply (respond_to_review). Declutter rows: none. */
   jobReviewId?: string;
   /** The member's public reply to a job review, if any. */
@@ -89,8 +110,8 @@ export const whoLine = (r: Pick<AboutYouRow, "name" | "relation">) => (r.relatio
 /** A job review as the tab gets it: id and reply ride along when the read had them (JOB-375), never required. */
 export type JobReviewAboutYou = Omit<ProfileReview, "id" | "responseText"> & Partial<Pick<ProfileReview, "id" | "responseText">>;
 
-/** Job reviews and Declutter reviews as one list, newest first. */
-export function aboutYouRows(jobs: JobReviewAboutYou[], declutter: DeclutterReviewAboutYou[]): AboutYouRow[] {
+/** Job, Declutter and Shops reviews as one list, newest first. */
+export function aboutYouRows(jobs: JobReviewAboutYou[], declutter: DeclutterReviewAboutYou[], shops: ShopReviewAboutYou[] = []): AboutYouRow[] {
   const rows: AboutYouRow[] = [
     ...jobs.map((r) => ({
       key: `job-${r.created_at}-${r.reviewerName}`,
@@ -121,6 +142,19 @@ export function aboutYouRows(jobs: JobReviewAboutYou[], declutter: DeclutterRevi
         declutterReviewId: r.id,
       };
     }),
+    // SHO-415: the shop reviewed this member as its buyer ("Bayou Bakes · sold to you", under Things you bought).
+    ...shops.map((r) => ({
+      key: `shop-${r.id}`,
+      side: "buyer" as const,
+      rating: r.stars,
+      text: r.comment,
+      createdAt: r.created_at,
+      name: r.shop_name,
+      relation: RELATION.buyer,
+      about: wordInLang("jdn.shopsOrder", "A Shops order"),
+      tags: [],
+      shopReviewId: r.id,
+    })),
   ];
   return rows.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 }
@@ -246,7 +280,7 @@ function JobReviewReply({ reviewId, initial }: { reviewId: string; initial: stri
 export function AboutYouRowCard({ row }: { row: AboutYouRow }) {
   const [reporting, setReporting] = useState(false);
   return (
-    <div data-review-row={row.key.startsWith("declutter-") ? "declutter" : ""} className="rounded-ds-md liquid-glass p-card space-y-2">
+    <div data-review-row={row.key.startsWith("declutter-") ? "declutter" : row.shopReviewId ? "shop" : ""} className="rounded-ds-md liquid-glass p-card space-y-2">
       <div className="flex items-baseline justify-between gap-3">
         {/* The name never breaks (whitespace-nowrap); the relation may wrap after it. */}
         <span data-review-who="" className="min-w-0 font-sans font-bold text-ds-13" style={{ color: "hsl(var(--ink-deep))" }}>
@@ -302,6 +336,18 @@ export function AboutYouRowCard({ row }: { row: AboutYouRow }) {
       {reporting && row.declutterReviewId && (
         <Suspense fallback={null}>
           <ReportDialog open onClose={() => setReporting(false)} reportedType="declutter_review" reportedId={row.declutterReviewId} />
+        </Suspense>
+      )}
+      {row.shopReviewId && (
+        <div className="flex justify-end">
+          <Button type="button" variant="ghost" size="sm" className="pl-4 pr-0 font-sans text-ds-13 font-normal" style={{ color: "hsl(var(--olivewood) / 0.8)" }} onClick={() => setReporting(true)} data-report="shop_review">
+            {wordInLang("jdn.report", "Report")}
+          </Button>
+        </div>
+      )}
+      {reporting && row.shopReviewId && (
+        <Suspense fallback={null}>
+          <ReportDialog open onClose={() => setReporting(false)} reportedType="shop_review" reportedId={row.shopReviewId} />
         </Suspense>
       )}
     </div>

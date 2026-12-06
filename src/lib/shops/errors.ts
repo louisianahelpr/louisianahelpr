@@ -249,6 +249,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   already_reported: "You already reported this. Louisiana Helpr is looking at it.",
   // SHO-428 (20261204071406): reviews close 30 days after the handover and while a problem with the order is open.
   review_window_closed: "Reviews for this order are closed. They close 30 days after the handover, and while a problem with the order is open.",
+  // SHO-416 (20261206172033): a block between the two sides stops reviews.
+  review_blocked: "You can't review each other because one of you blocked the other.",
   // Preorders (20261108184654): the shop's settings.
   preorder_running: "This item has open preorders. You can move the ready-by date once, or change the preorder after they're done.",
   preorder_kind: "Only things you make, home-kitchen food and farm items can be preordered.",
@@ -355,6 +357,7 @@ export const SHOPS_ERROR_KEYS = {
   review_window_closed: "shb.err.reviewWindowClosed",
   service_no_delivery: "shb.err.serviceNoDelivery",
   already_reported: "shb.err.alreadyReported",
+  review_blocked: "shb.err.reviewBlocked",
 } as const satisfies Record<string, MsgKey>;
 
 /**

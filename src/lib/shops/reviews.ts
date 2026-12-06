@@ -61,6 +61,22 @@ export async function fetchMyOrderReview(orderId: string): Promise<MyOrderReview
     (e) => rpcErrorMessage("shops_my_order_review", e)) as unknown as MyOrderReview;
 }
 
+/** SHO-415 (20261206172427): a shop's review of the signed-in member as its buyer, once public (You > Reviews about you). */
+export interface ShopReviewAboutMe {
+  id: string;
+  stars: number;
+  comment: string | null;
+  created_at: string;
+  shop_name: string;
+}
+
+export async function fetchShopReviewsAboutMe(): Promise<ShopReviewAboutMe[]> {
+  const res = await supabase.rpc("shops_reviews_about_me");
+  // Before 20261206172427 is deployed the RPC does not exist yet: nothing to show, never an error.
+  if ((res.error as { code?: string } | null)?.code === "PGRST202") return [];
+  return (rpcData(res, (e) => rpcErrorMessage("shops_reviews_about_me", e)) ?? []) as unknown as ShopReviewAboutMe[];
+}
+
 /** One review of a handed-over order. A comment with contact details is refused by the server (its words are shown). */
 export async function leaveShopReview(orderId: string, stars: number, comment: string | null): Promise<string> {
   return rpcData(await supabase.rpc("shops_leave_review", { p_order_id: orderId, p_stars: stars, p_comment: comment ?? "" }),

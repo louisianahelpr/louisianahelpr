@@ -24254,6 +24254,10 @@ export type Database = {
       shops_leave_review: { Args: { p_order_id: string; p_stars: number; p_comment: string }; Returns: string }
       shops_shop_reviews: { Args: { p_shop_id: string }; Returns: Json }
       shops_my_order_review: { Args: { p_order_id: string }; Returns: Json }
+      shops_reviews_about_me: {
+        Args: never
+        Returns: { id: string; stars: number; comment: string | null; created_at: string; shop_name: string }[]
+      }
       shop_digital_access_ok: { Args: { p_order_id: string; p_user: string }; Returns: boolean }
       shop_digital_dispute_event: { Args: { p_event: string; p_payment_intent_id: string }; Returns: string }
       shop_digital_download_path: { Args: { p_file_id: string; p_user: string }; Returns: Json }

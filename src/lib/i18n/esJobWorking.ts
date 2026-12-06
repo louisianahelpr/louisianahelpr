@@ -110,4 +110,6 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.confirmTryAgain": "No pudimos confirmar ahora. Intente de nuevo.",
   "jw.confirmNotOpen": "Puede confirmar a partir de la medianoche del día anterior.",
   "jw.confirmSignedOut": "Se cerró su sesión. Inicie sesión e intente de nuevo.",
+  // Fix queue 12-03 Q1-27 (SHO-415).
+  "jdn.shopsOrder": "Un pedido de Shops",
 };

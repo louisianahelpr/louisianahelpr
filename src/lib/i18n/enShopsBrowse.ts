@@ -278,6 +278,13 @@ export const enShopsBrowse = {
   // Fix queue 12-03 Q1-24 (SHO-355, SHO-354).
   "shb.err.serviceNoDelivery": "A service has nothing to deliver. Choose pickup, or order it on its own.",
   "shb.err.alreadyReported": "You already reported this. Louisiana Helpr is looking at it.",
+  // Fix queue 12-03 Q1-27 (SHO-416).
+  "shb.err.reviewBlocked": "You can't review each other because one of you blocked the other.",
+  // Fix queue 12-03 Q1-27 (SHO-037): the line under the Secretary of State number on Edit my shop.
+  "shb.sos.hint": "Once we check it, your shop shows \"Registered business\". A shop without one is still welcome.",
+  "shb.sos.waiting": "Waiting for a check. Once we check it, your shop shows \"Registered business\".",
+  "shb.sos.registered": "Checked. Your shop shows \"Registered business\".",
+  "shb.sos.notFound": "We couldn't find this number on the Louisiana Secretary of State site. Check it and save again.",
 } as const;
 
 addEnglish(enShopsBrowse);

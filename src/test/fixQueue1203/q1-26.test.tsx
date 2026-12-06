@@ -157,6 +157,12 @@ describe("Q1-26: Declutter selling and Wanted posts", () => {
     expect(h.rpc).toEqual([]);
   });
 
+  it("Q1-26 review: ?who= is kept only when it looks like a First L. name; a hand-made one goes nameless", () => {
+    const at = (who: string) => readWantedAnswer(new URLSearchParams({ answer: "11111111-1111-4111-8111-111111111111", max: "6000", what: "crib", who }))!.who;
+    for (const ok of ["Ann B.", "Ann", "D'Andre M.", "Mary-Kate O.", "José Á."]) expect(at(ok), ok).toBe(ok);
+    for (const bad of ["Pay me at x.com", "Ann B", "Ann Bee.", "Ann B. Smith", "<b>Ann</b>", "Ann 5", ""]) expect(at(bad), bad).toBeUndefined();
+  });
+
   it("DEC-413: I have this warns before Send when the offer is under the listing's own lowest price", async () => {
     h.listings = [{ id: "i1", title: "White crib", current_price_cents: 10000, floor_price_cents: 8000 }, { id: "i2", title: "Oak crib", current_price_cents: 5000, floor_price_cents: null }];
     const Wrap = qcWrap();

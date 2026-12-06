@@ -5,8 +5,8 @@
  * How you get paid (its day counts from the shared payout constants). The alerts card is its own chunk (jobAlertsOnDemand,
  * Q178), so it is awaited.
  *
- * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx | {tr("home.ck.next")} <span | Next: <span
- * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx | · {tr("home.ck.count", { done: doneCount, total: steps.length })}</span> | · {doneCount} of {steps.length}</span>
+ * @mutate src/pages/home/homeDashboard/ChecklistProgress.tsx | {tr("home.ck.next")} <span | Next: <span
+ * @mutate src/pages/home/homeDashboard/ChecklistProgress.tsx | · {tr("home.ck.count", { done: doneCount, total: steps.length })}</span> | · {doneCount} of {steps.length}</span>
  * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx | label: tr("home.fj.about"), | label: "Add a photo and a line about you",
  * @mutate src/pages/home/homeDashboard/JobAlertsCard.tsx | >{tr("home.fj.alertsTitle")}</span> | >Get told about new jobs nearby</span>
  * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx | text-muted-foreground">{tr("home.fj.howPays")}</h2> | text-muted-foreground">How paying works</h2>

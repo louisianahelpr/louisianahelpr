@@ -228,6 +228,8 @@ export const RPC_ERROR_COPY = {
     not_on_this_crew: NO_LONGER_BOOKED_STATUS,
     job_not_active: "You can head out once the job is booked. At the start time it goes ahead with whoever's on the crew.",
     helper_not_confirmed: "Accept your spot first, then mark yourself on the way.",
+    // JOB-498 (20261206175918): the single job's window, 2 hours before the start.
+    on_the_way_too_early: "I'm on my way turns on 2 hours before the job starts.",
   },
   rpc_group_member_mark_arrival: {
     not_authenticated: "Sign in again to check in.",
@@ -253,6 +255,14 @@ export const RPC_ERROR_COPY = {
     job_not_active: "This job isn't active any more, so arrivals can't be confirmed.",
     not_on_this_crew: "That Helpr isn't on this crew any more. Refresh the page.",
     arrival_confirm_before_arrival: "That Helpr hasn't checked in yet. You can confirm once they tap I've arrived.",
+  },
+  // GroupJobHelpers — the poster takes a member off a crew still staffing (JOB-495, 20261206175919).
+  rpc_poster_remove_crew_member: {
+    not_authenticated: "Sign in again to change your crew.",
+    job_not_found: "This job isn't available any more. Refresh the page.",
+    not_the_poster: "Only the person who posted this job can change its crew.",
+    crew_already_booked: "Your crew is booked now, so nobody can be taken off it here. Message them instead.",
+    not_on_this_crew: "That Helpr isn't on this crew any more. Refresh the page.",
   },
   // GroupJobHelpers — the poster's per-member "Confirm work" (JOBS-3, 20261101044659).
   rpc_poster_approve_member: {

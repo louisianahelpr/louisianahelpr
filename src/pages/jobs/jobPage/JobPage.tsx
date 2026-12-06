@@ -152,7 +152,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   const menuShare = useJobMenuShare(q.data?.job); // L23: share is a line in that menu when there is one (menuShare.tsx)
   const seriesState = useJobSeriesState(isPoster ? null : q.data?.job);
   const [leaveOpen, setLeaveOpen] = useState(false);
-  const sos = useHelprSos(q.data?.job, !isPoster); // audit 12-1 #71: its action joins the hired Helpr's row only
+  const sos = useHelprSos(q.data?.job, !isPoster, onCrew ? crewSlot.data ?? null : undefined); // #71; JOB-257 crew slot
   const helprExits = useHelprPageExits({ job: q.data?.job, userId, hired: !isPoster, onCancelled: () => navigate("/jobs") });
   const arrival = usePageConfirmArrival(isPoster ? q.data?.job : null, helperFirst ?? "");
   // Q2668: the hired Helpr's "Mark it done" on a job sent back for a fix (the Working card's own resolve_revision).

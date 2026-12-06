@@ -204,6 +204,10 @@ const INTENDED_LINK_CHANGES = new Set([
   // ('/posts?job=<id>', where No-show is) and the Helpr's the job in Working ('/jobs?job=<id>'), both with job_id,
   // instead of '/jobs/<id>' for both.
   "20261206163414_no_show_alert_reaches_hired_helpr.sql::sweep_no_show_alerts",
+  // JOB-497 (fix queue 12-03 Q1-29): a crew member marking their part done now tells the poster, and the last part
+  // sends one "Your crew finished" notice instead; both link the poster's own card ('/posts?job=<id>', where approve
+  // is), with job_id. The roll-up wrote no notice before, so the links are added, none removed.
+  "20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql::rpc_group_member_mark_done",
 ]);
 
 /**

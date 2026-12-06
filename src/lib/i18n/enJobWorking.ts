@@ -120,6 +120,10 @@ export const enJobWorking = {
   "jw.confirmSignedOut": "You're signed out. Sign in and try again.",
   // Fix queue 12-03 Q1-27 (SHO-415): a shop's review of you, under You > Reviews about you.
   "jdn.shopsOrder": "A Shops order",
+  // Fix queue 12-03 Q1-29 (JOB-498): a crew member's "I'm on my way" is greyed until 2 hours before the start.
+  "jw.crewTurnsOnAt": "This button turns on at {time}",
+  "jw.crewTurnsOnAtDay": "This button turns on at {time} on {day}",
+  "jw.crewTurnsOnDay": "This button turns on {day}",
 } as const;
 
 addEnglish(enJobWorking);

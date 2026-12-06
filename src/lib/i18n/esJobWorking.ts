@@ -112,4 +112,8 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.confirmSignedOut": "Se cerró su sesión. Inicie sesión e intente de nuevo.",
   // Fix queue 12-03 Q1-27 (SHO-415).
   "jdn.shopsOrder": "Un pedido de Shops",
+  // Fix queue 12-03 Q1-29 (JOB-498).
+  "jw.crewTurnsOnAt": "Este botón se activa a las {time}",
+  "jw.crewTurnsOnAtDay": "Este botón se activa a las {time} el {day}",
+  "jw.crewTurnsOnDay": "Este botón se activa el {day}",
 };

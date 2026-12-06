@@ -8,8 +8,7 @@ import { PolicyRowItem, PolicySection } from "@/components/policy/CollapsedPolic
 import { jobFeeModelFor, serviceFeeCentsFor } from "@/lib/jobCheckout";
 import { SHARE_JOB_PHOTOS_LABEL } from "@/lib/jobPhotosConsent";
 import { URGENT_FEE_FLOOR_DOLLARS, FORM_1099K_TRANSACTION_THRESHOLD, form1099kGrossLabel, formatDollarsWhole } from "@/lib/moneyLimits";
-import { GUARANTEE_RULES } from "@/lib/guarantee/rules";
-import { GUARANTEE_ROW_ANCHOR } from "@/lib/guarantee/promiseCopy";
+import { GUARANTEE_RULES, GUARANTEE_ROW_ANCHOR } from "@/lib/guarantee/rules";
 import { HideOnSearch, TldrCard, PolicyFooter, TaxGuidanceLine } from "./LegalChrome";
 import { TermsSummaryEs } from "./TermsSummaryEs";
 import { GIFT_CARDS_TERMS_BODY } from "./termsGiftCards";
@@ -128,8 +127,7 @@ export const TermsContent = () => {
       icon={Wallet}
       title="Payment, escrow & fees"
       subtitle="How money moves on the platform"
-      anchorId="payment-escrow-fees"
-      rowAnchors={[GUARANTEE_ROW_ANCHOR]}
+      anchorId="payment-escrow-fees" rowAnchors={[GUARANTEE_ROW_ANCHOR]}
     >
       <PolicyRowItem
         icon={DollarSign}
@@ -144,8 +142,7 @@ export const TermsContent = () => {
       />
       <PolicyRowItem
         icon={DollarSign}
-        title="Helpr Guarantee"
-        anchorId={GUARANTEE_ROW_ANCHOR}
+        title="Helpr Guarantee" anchorId={GUARANTEE_ROW_ANCHOR}
         body={
           <>
             <p><strong className="text-foreground">Redo first:</strong> If a one-Helpr job wasn’t done right, the person who posted it can say so in the app within 48 hours of the job being done, with a note and photos, while the Helpr’s pay has not been sent. The Helpr has 48 hours to pick a day to fix it (within 3 days) or say they can’t. The Helpr’s pay for that job is held while the request is open.</p>

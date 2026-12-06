@@ -11,3 +11,6 @@ export const GUARANTEE_RULES = {
   noteMin: 15,
   noteMax: 1000,
 } as const;
+
+/** FTU-0312: the Helpr Guarantee row's anchor on the Terms tab (TermsSection.tsx); the row and its section open when the URL names it. */
+export const GUARANTEE_ROW_ANCHOR = "helpr-guarantee";

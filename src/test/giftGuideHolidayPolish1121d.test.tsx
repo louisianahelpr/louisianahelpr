@@ -27,13 +27,13 @@
  * @mutate src/pages/info/giftGuides/GiftGuideDealCards.tsx | <GiftOut href={href} className="gg-deal-brand gg-card-store" data-gift-code-shop={store}> | <GiftOut href="" className="gg-deal-brand gg-card-store" data-gift-code-shop={store}>
  * @mutate src/content/giftGuideStorePhotos.ts |   return file ? DIR + file : null; |   return DIR + "xtratuf.webp";
  * @mutate src/pages/info/giftGuides/GiftGuideDealCards.tsx |   if (!src \|\| !ok) return null; |   if (!ok) return null;
- * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx | body: <CodeCards codes={codes} /> | body: <CodeCards codes={codes.slice(1)} />
+ * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx | body: <CodeCards codes={codes} today={today} /> | body: <CodeCards codes={codes.slice(1)} today={today} />
  * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx |       {/* Polish audit 1122 #30: no jump-chip row | <nav data-gift-deal-jump="" />{/* Polish audit 1122 #30: no jump-chip row
  * @mutate src/pages/info/giftGuides/smallBizCardStyles.ts | .gg-sb .gg-sb-name-link{display:inline-block;padding:12px 0;margin:-12px 0; | .gg-sb .gg-sb-name-link{display:inline-block;padding:9px 0;margin:-9px 0;
  * @mutate src/pages/info/giftGuides/GiftGuideSmallBiz.tsx |             <Out href={b.href} className="gg-sb-name-link"> |             <Out href={b.href} className="gg-sb-name-link rounded-full border">
  * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx |   return Local ? <Local sponsors={[]} /> : <FeatureCta />; |   return null;
  * @mutate src/content/giftGuideDeals.mjs | : start && end ? `${shortDay(start)} – ${shortDay(end)}` | : false ? `${shortDay(start)} – ${shortDay(end)}`
- * @mutate src/pages/info/giftGuides/GiftGuideDealCards.tsx | const when = DEALS_WORDS.runs(c.starts, c.expires); | const when = DEALS_WORDS.runs(null, c.expires);
+ * @mutate src/pages/info/giftGuides/GiftGuideDealCards.tsx | const when = DEALS_WORDS.whenShown(c.starts, c.expires, today); | const when = DEALS_WORDS.whenShown(null, c.expires, today);
  * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx |       <style>{DEALS_CSS + CARD_CSS}</style> |       <style>{DEALS_CSS + CARD_CSS}</style><p data-gift-deal-day="">{day[eventPhase(day, today)]}</p>
  * @mutate src/content/printables.ts | export const printablesOnPage = (key: PrintablePageKey, list: Printable[] = PRINTABLES) => shownPrintables(list).filter((p) => pageOfPrintable(p) === key); | export const printablesOnPage = (key: PrintablePageKey, list: Printable[] = PRINTABLES) => shownPrintables(list).filter(() => Boolean(key));
  * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx | <Link to={p.path} {...current(p.path)} data-gift-side-printables={p.key}> | <Link to={p.path} data-gift-side-printables={p.key}>

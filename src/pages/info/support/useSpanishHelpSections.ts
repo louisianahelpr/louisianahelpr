@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { loadModule } from "@/lib/loadModule";
 import { report } from "@/lib/errorLogger";
+import { useFeature } from "@/hooks/useFeature";
+import { suggestHelp, type HelpSuggestion } from "@/lib/helpSuggestions";
+import { FAQ_SECTIONS } from "../helpCenter/helpCenterContent";
+import { withDeclutterShipping } from "../declutterShippingCopy";
 
 /** Walk 12-1 #160: the Spanish Help answers, fetched only for a Spanish reader (as the Help center does). */
 type HelpEsModule = typeof import("../helpCenter/helpCenterContentEs");
@@ -24,4 +28,19 @@ export function useSpanishHelpSections(lang: string, shippingOn = false): HelpEs
     [mod, shippingOn],
   );
   return lang === "es" ? sections : null;
+}
+
+/**
+ * F046 / walk 12-1 #160: up to three Help questions matching a guest's subject, in the reader's language (a Spanish
+ * section keeps its ENGLISH topic, so each link opens the Help center's own anchor). FTU-0957: the same list /help
+ * renders. With declutter_shipping on, three shipping answers follow "How do I get the item?", so a link's
+ * faq-<topic>-q<n> must count them too or it lands 3 questions off.
+ */
+export function useGuestHelpSuggestions(subject: string, lang: string): HelpSuggestion[] {
+  const shippingOn = useFeature("declutter_shipping");
+  const esSections = useSpanishHelpSections(lang, shippingOn);
+  return useMemo(
+    () => suggestHelp(subject, esSections ?? (shippingOn ? withDeclutterShipping(FAQ_SECTIONS) : FAQ_SECTIONS), 3),
+    [subject, esSections, shippingOn],
+  );
 }

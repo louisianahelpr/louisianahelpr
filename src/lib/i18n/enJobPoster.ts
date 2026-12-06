@@ -95,7 +95,8 @@ export const enJobPoster = {
   "jp.adminCancelFailed": "Couldn't cancel that job. Try again.",
   // JOB-563 (deep audit 12-03): Manual Override no longer offers Mark complete (it never paid the Helpr).
   "jp.adminOverridePick": "Pick a status first.",
-  "jp.adminOverrideNoComplete": "There's no Mark complete here because it never paid the Helpr. Approve the job in the approval queue, or use Refund Poster.",
+  "jp.adminOverrideNoComplete": "To give the poster money back, use Refund Poster. To pay the Helpr, approve the job in the approval queue once they mark it done.",
+  "jp.adminCancelParty": "You're part of this job, so another admin has to cancel it. Nothing was changed.",
 } as const;
 
 addEnglish(enJobPoster);

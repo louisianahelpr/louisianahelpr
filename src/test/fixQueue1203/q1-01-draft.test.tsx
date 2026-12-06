@@ -11,7 +11,9 @@
  * draft job stayed beside job-1 with its session open (two rows), and expire_checkout was never asked.
  *
  * @mutate src/pages/post-job/useJobSubmit.ts |         const closed = await expireCancelledCheckout(priorDraftJob); |         const closed = "unknown" as string;
- * @mutate src/pages/post-job/useJobSubmit.ts |         if (closed === "paid") { |         if (false) {
+ * @mutate src/pages/post-job/useJobSubmit.ts |         if (closed === "paid" && (await priorDraftMoneyIsLive(priorDraftJob))) { |         if (false) {
+ * @mutate src/pages/post-job/useJobSubmit.ts |         if (closed === "paid" && (await priorDraftMoneyIsLive(priorDraftJob))) { |         if (closed === "paid") {
+ * @mutate src/pages/post-job/useJobSubmit.ts |           safeStorage.removeItem(DRAFT_CHECKOUT_JOB_KEY);\n        }\n        if (closed === "paid" && | }\n        if (closed === "paid" &&
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
@@ -187,5 +189,51 @@ describe("Q1-01: retrying checkout from 'Pick up your draft'", () => {
     await post();
     expect(server.expireCalls).toEqual([]);
     expect(server.jobs.map((r) => r.id)).toEqual(["job-1"]);
+  });
+
+  // FTU-1700 review: expire_checkout answers "paid" for ANY state outside unpaid/abandoned/failed, and the key can
+  // outlive its draft (PaymentSuccess clears it only for held money). A key naming a job that was paid and then
+  // refunded or cancelled sent every later post on the device to that old job, and nothing was ever posted.
+  it.each([
+    ["refunded", "cancelled"],
+    ["cancelled", "cancelled"],
+    ["released", "completed"],
+    ["escrow", "cancelled"],
+  ])("FTU-1700 review: a key naming a job whose money is over (%s, job %s) is cleared and the new job is posted", async (payment, status) => {
+    server.jobs.push({ id: "old-job", customer_id: POSTER, status, payment_status: payment, stripe_session_id: "cs_old" });
+    safeStorage.setItem(DRAFT_CHECKOUT_JOB_KEY, "old-job");
+    const goToPaidJob = vi.fn();
+    await post({ goToPaidJob });
+    expect(server.expireCalls).toEqual(["old-job"]);
+    expect(goToPaidJob, "the poster was sent to an old job whose money is over").not.toHaveBeenCalled();
+    expect(server.jobInserts, "the new job was never posted").toBe(1);
+    expect(server.escrowCalls).toEqual(["job-1"]);
+    expect(safeStorage.getItem(DRAFT_CHECKOUT_JOB_KEY), "the key still names the old job").not.toBe("old-job");
+  });
+
+  it("FTU-1700 review: a draft job whose money is still held for it (escrow, open) still sends the poster there", async () => {
+    server.jobs.push({ id: "draft-job", customer_id: POSTER, status: "open", payment_status: "escrow", stripe_session_id: "cs_live" });
+    safeStorage.setItem(DRAFT_CHECKOUT_JOB_KEY, "draft-job");
+    const goToPaidJob = vi.fn();
+    await post({ goToPaidJob });
+    expect(goToPaidJob).toHaveBeenCalledWith("draft-job");
+    expect(server.jobInserts).toBe(0);
+    expect(safeStorage.getItem(DRAFT_CHECKOUT_JOB_KEY)).toBeNull();
+  });
+
+  it("FTU-1700 review: a second press after a paid redirect never redirects again, and posts the new job", async () => {
+    draftWithOpenCheckout();
+    server.draftSession = "complete";
+    const goToPaidJob = vi.fn();
+    const p = params({ goToPaidJob });
+    const { result } = renderHook(() => useJobSubmit(p));
+    await act(async () => { await result.current.handleSubmit(); });
+    expect(goToPaidJob).toHaveBeenCalledTimes(1);
+    expect(server.jobInserts).toBe(0);
+    expect(safeStorage.getItem(DRAFT_CHECKOUT_JOB_KEY), "the spent key was left behind").toBeNull();
+    await act(async () => { await result.current.handleSubmit(); });
+    expect(goToPaidJob, "the second press was sent to the old job again").toHaveBeenCalledTimes(1);
+    expect(server.expireCalls).toEqual(["draft-job"]);
+    expect(server.jobInserts).toBe(1);
   });
 });

@@ -4,7 +4,8 @@
  * Override > Cancel go through admin_cancel_job. An admin's cancel of an escrow job writes a job_cancel_id_waivers row
  * (reason 'admin_removed'), the row void-cancelled-payments and money-reconciliation settle a $0 fee from, so the poster
  * is refunded in full. A payout_pending, released or completed job is refused ('use_refund_poster'), a job that moved is
- * refused ('job_changed'), a member is refused (42501), and a member cannot call it as anon.
+ * refused ('job_changed'), an admin who is on the job (poster, hired Helpr, crew) is refused ('admin_is_party'), a
+ * member is refused (42501), and a member cannot call it as anon.
  *
  *   node src/test/pglite/adminCancelJobSettlesNoFee.pglite.mjs                    # GREEN (the migration 3x)
  *   NEW_MIGRATION=skip node src/test/pglite/adminCancelJobSettlesNoFee.pglite.mjs # RED (no admin_cancel_job)
@@ -30,6 +31,9 @@ const MUTANTS = {
   payoutPending: ["IN ('payout_pending', 'released')", "IN ('released')"],
   // Any member can cancel any job.
   noAdmin: ["  IF NOT public.has_role(v_uid, 'admin') THEN", "  IF false THEN"],
+  // An admin on the job (poster, Helpr, crew) can cancel it and waive the late-cancel fee.
+  partyOk: ["  IF v_uid = v_job.customer_id OR v_uid = v_job.helper_id\n", "  IF false\n"],
+  crewOk: ["AND EXISTS (SELECT 1 FROM public.group_job_helpers g WHERE g.job_id = p_job_id AND g.helper_id = v_uid)", "AND false"],
   // The compare-and-set on the status the admin saw is gone.
   noCas: ["  IF v_job.status IS DISTINCT FROM p_expected_status THEN", "  IF false THEN"],
   // The reason check is left at two reasons (the insert would fail).
@@ -48,8 +52,8 @@ if (MUTANT) {
 }
 
 const id = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`;
-const [ADMIN, POSTER, HELPR] = [1, 2, 3].map(id);
-const [ESCROW, PAYOUT, RELEASED, DONE, UNPAID, MOVED, DISPUTED] = [11, 12, 13, 14, 15, 16, 17].map(id);
+const [ADMIN, POSTER, HELPR, ADMIN2] = [1, 2, 3, 4].map(id);
+const [ESCROW, PAYOUT, RELEASED, DONE, UNPAID, MOVED, DISPUTED, OWN_POST, OWN_HIRE, OWN_CREW] = [11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map(id);
 
 const SCHEMA = `
 DO $$ BEGIN
@@ -78,8 +82,11 @@ CREATE TABLE public.jobs (
   cancellation_fee numeric,
   removal_reason text,
   removed_at timestamptz,
-  removed_by uuid
+  removed_by uuid,
+  is_group_job boolean DEFAULT false
 );
+CREATE TABLE public.group_job_helpers (id bigserial PRIMARY KEY, job_id uuid NOT NULL, helper_id uuid NOT NULL);
+REVOKE ALL ON TABLE public.group_job_helpers FROM PUBLIC, anon, authenticated;
 CREATE TABLE public.job_cancel_id_waivers (
   job_id uuid PRIMARY KEY REFERENCES public.jobs (id) ON DELETE CASCADE,
   created_at timestamptz NOT NULL DEFAULT now(),
@@ -109,7 +116,7 @@ if (!skip) {
 }
 
 await db.exec(`
-INSERT INTO public.user_roles VALUES ('${ADMIN}', 'admin');
+INSERT INTO public.user_roles VALUES ('${ADMIN}', 'admin'), ('${ADMIN2}', 'admin');
 INSERT INTO public.jobs (id, customer_id, helper_id, status, payment_status) VALUES
   ('${ESCROW}', '${POSTER}', '${HELPR}', 'accepted', 'escrow'),
   ('${PAYOUT}', '${POSTER}', '${HELPR}', 'completed', 'payout_pending'),
@@ -118,7 +125,13 @@ INSERT INTO public.jobs (id, customer_id, helper_id, status, payment_status) VAL
   ('${UNPAID}', '${POSTER}', NULL, 'open', 'unpaid'),
   ('${MOVED}', '${POSTER}', '${HELPR}', 'in_progress', 'escrow'),
   -- A dispute filed inside the 3-day payout window: payout_pending under a status that is not completed.
-  ('${DISPUTED}', '${POSTER}', '${HELPR}', 'disputed', 'payout_pending');
+  ('${DISPUTED}', '${POSTER}', '${HELPR}', 'disputed', 'payout_pending'),
+  -- JOB-562 review: jobs ADMIN2 is on: its own post, its own hire, and a crew job it is on the roster of.
+  ('${OWN_POST}', '${ADMIN2}', '${HELPR}', 'accepted', 'escrow'),
+  ('${OWN_HIRE}', '${POSTER}', '${ADMIN2}', 'accepted', 'escrow');
+INSERT INTO public.jobs (id, customer_id, helper_id, status, payment_status, is_group_job) VALUES
+  ('${OWN_CREW}', '${POSTER}', NULL, 'accepted', 'escrow', true);
+INSERT INTO public.group_job_helpers (job_id, helper_id) VALUES ('${OWN_CREW}', '${ADMIN2}');
 GRANT SELECT, UPDATE ON public.jobs TO authenticated;
 `);
 
@@ -172,6 +185,16 @@ check(/admin only/.test(e5), `a member is refused (${e5 || "no error"})`);
 const e6 = await call(POSTER, MOVED, "in_progress", true, "anon");
 check(/permission denied/.test(e6), `anon cannot execute admin_cancel_job (${e6 || "no error"})`);
 check((await job(MOVED))?.status === "in_progress", "the member's and anon's calls changed nothing");
+
+// 6. JOB-562 review: an admin on the job (its poster, its hired Helpr, on its crew) is refused, and nothing changes.
+for (const [j, what] of [[OWN_POST, "the job's poster"], [OWN_HIRE, "the job's hired Helpr"], [OWN_CREW, "on the job's crew"]]) {
+  const e = await call(ADMIN2, j, "accepted", true);
+  check(/admin_is_party/.test(e), `an admin who is ${what} is refused with admin_is_party (${e || "no error"})`);
+  check((await job(j))?.status === "accepted" && (await waiver(j)) === null, `the job of an admin who is ${what} is left as it was, with no waiver`);
+}
+// Another admin, not on it, can still cancel the crew job (the refusal is the party's alone).
+const e7 = await call(ADMIN, OWN_CREW, "accepted", false);
+check(e7 === "" && (await job(OWN_CREW))?.status === "cancelled", `an admin not on the crew job can cancel it (${e7 || "ok"})`);
 
 console.log(fails === 0 ? "\nGREEN: every check passed" : `\nRED: ${fails} check(s) failed`);
 process.exit(fails === 0 ? 0 : 1);

@@ -12,6 +12,8 @@
 --   - Admin only (has_role), from the token's user id.
 --   - Refuses a job whose money has settled or is about to (payout_pending, released) or that is completed:
 --     'use_refund_poster'. Refund Poster (create-payment admin_refund_general) is the path that moves that money.
+--   - Refuses an admin who is the job's poster, its hired Helpr or on its crew: 'admin_is_party' (as create-payment's
+--     JOB-564 refusal), so an admin can't waive the late-cancel fee on their own job.
 --   - A compare-and-set on the status the admin was looking at (Q760): 'job_changed' when someone moved it first.
 --   - Writes the cancel with app.sanctioned_cancel on (so notify_on_job_update does not also tell the Helpr the job was
 --     "cancelled by the poster"; the admin screen sends its own notices), and a job_cancel_id_waivers row with reason
@@ -67,13 +69,20 @@ BEGIN
     RAISE EXCEPTION 'reason_required' USING HINT = 'Say why; it goes to the poster and the audit log.';
   END IF;
 
-  SELECT j.id, j.status::text AS status, j.payment_status
+  SELECT j.id, j.status::text AS status, j.payment_status, j.customer_id, j.helper_id, j.is_group_job
     INTO v_job
     FROM public.jobs j
    WHERE j.id = p_job_id
    FOR UPDATE;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'job_not_found';
+  END IF;
+  -- JOB-562 review (as JOB-564 in create-payment): an admin who is on the job never cancels it. Otherwise an admin who
+  -- posted it could cancel late with the admin_removed waiver and leave the Helpr without the late-cancel fee.
+  IF v_uid = v_job.customer_id OR v_uid = v_job.helper_id
+     OR (COALESCE(v_job.is_group_job, false)
+         AND EXISTS (SELECT 1 FROM public.group_job_helpers g WHERE g.job_id = p_job_id AND g.helper_id = v_uid)) THEN
+    RAISE EXCEPTION 'admin_is_party' USING HINT = 'You''re part of this job, so another admin has to do this.';
   END IF;
   IF v_job.status = 'completed' OR COALESCE(v_job.payment_status, '') IN ('payout_pending', 'released') THEN
     RAISE EXCEPTION 'use_refund_poster'

@@ -73,5 +73,6 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.adminCancelReason": "Primero diga por qué. Se le envía al cliente.",
   "jp.adminCancelFailed": "No se pudo cancelar ese trabajo. Inténtelo de nuevo.",
   "jp.adminOverridePick": "Primero elija un estado.",
-  "jp.adminOverrideNoComplete": "Aquí no hay Mark complete porque nunca le pagaba al Helpr. Apruebe el trabajo en la cola de aprobación, o use Refund Poster.",
+  "jp.adminOverrideNoComplete": "Para devolverle el dinero al cliente, use Refund Poster. Para pagarle al Helpr, apruebe el trabajo en la cola de aprobación cuando lo marque como terminado.",
+  "jp.adminCancelParty": "Usted es parte de este trabajo, así que otro admin tiene que cancelarlo. No se cambió nada.",
 };

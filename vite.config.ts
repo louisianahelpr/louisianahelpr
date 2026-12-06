@@ -1759,6 +1759,17 @@ export default defineConfig(({ mode, command }) => ({
               minSize: 0,
               includeDependenciesRecursively: false
             },
+            // Its payout row read (payoutReads.ts, same train): Declutter's item first screen and the sale payout reads
+            // share it. With salePayouts off Profile's first screen, bootReach filed it under decl-item-first, and
+            // sale-payouts then imported that chunk and its closure (/profile?tab=earnings 428 KB gz, 6 rounds, CI
+            // 47676198813). Its own chunk; its two imports (the Supabase client, supabaseResult) stay where they are.
+            {
+              name: "payout-reads",
+              test: /[\\/]src[\\/]lib[\\/]declutter[\\/]payoutReads\.ts$/,
+              priority: 19,
+              minSize: 0,
+              includeDependenciesRecursively: false
+            },
             // Q2705 pass 2 (11-17): the leaves signed-in /jobs' Browse screen runs (the apply flow's lifecycle errors and
             // online check, jobLinkRef, deepLinkRouter...). In leaves, /jobs also downloaded the next-step line, celebrate
             // and the payout reads, and through NextStep's import the whole signed-in-shared chunk (20.6 KB gz).

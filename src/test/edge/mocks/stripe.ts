@@ -114,6 +114,8 @@ export interface StripeMock {
     create: ReturnType<typeof vi.fn>;
     /** Q1221: payout-hold-stripe-sync sets / restores settings.payouts.schedule. */
     update: ReturnType<typeof vi.fn>;
+    /** stripe-connect `dashboard`: the Express login link (fix queue 12-3 JOB-323). */
+    createLoginLink: ReturnType<typeof vi.fn>;
   };
   /** stripe-connect onboarding link after connect / reset (Q861). */
   accountLinks: { create: ReturnType<typeof vi.fn> };
@@ -227,6 +229,7 @@ export const stripeMock: StripeMock = {
     del: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),
+    createLoginLink: vi.fn(),
   },
   accountLinks: {
     create: vi.fn(),

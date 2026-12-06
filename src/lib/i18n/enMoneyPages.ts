@@ -241,6 +241,21 @@ export const enMoneyPages = {
   "mny.rc.owedFaultJob": "Card cost owed after a ruling on \"{title}\"",
   "mny.r.weekProjectionBelow": "Your projected pay for this week is below.",
   "mny.taxDownload": "Download for taxes",
+  // Fix queue 12-3 Q1-21: the payout card's states (JOB-324 closed or under review, JOB-328 Stripe wants more,
+  // JOB-326 a payout that came back).
+  "mny.ps.closedTitle": "Stripe closed this payout account",
+  "mny.ps.closedBody": "Set up a new one so your pay can reach you. Money you earn meanwhile is kept for you.",
+  "mny.ps.newAccount": "Set up a new payout account with Stripe",
+  "mny.ps.reviewTitle": "Stripe is reviewing your account",
+  "mny.ps.reviewBody": "This can take a few days. Money you earn meanwhile is kept for you.",
+  "mny.ps.reviewHelp": "Questions? Talk to a real person in Help",
+  "mny.ps.graceTitle": "Stripe needs one more thing",
+  "mny.ps.graceBody": "Your payouts are on for now. Finish this before Stripe pauses them.",
+  "mny.ps.graceDue": "Due by {date}.",
+  "mny.ps.finishStripe": "Finish with Stripe",
+  "mny.ps.pfBody": "{amount} came back from bank ending {last4}.",
+  "mny.ps.pfBodyNoBank": "{amount} came back from your bank.",
+  "mny.ps.pfFix": "Fix your bank on Stripe so it can be sent again.",
 } as const;
 
 addEnglish(enMoneyPages);

@@ -163,7 +163,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   // PayoutSetupForm reads, so starting it here adds no request and the answer is usually in before the bones paint.
   const { allowed: payoutHireAllowed, settled: payoutHireSettled } = usePayoutSetupHireStatus();
   const stripeAnswered = !stripeLoading && !stripeError;
-  const showConnect = stripeAnswered && !stripeData?.connected;
+  const showConnect = stripeAnswered && (!stripeData?.connected || !stripeData.payouts_enabled); // JOB-327: unfinished setup stays on top
   // Q1816 / Q169: with no payout account, everything below the money tiles waits on ONE skeleton until the Stripe
   // status, the hire answer and (when the connect card is coming) PaymentTab's own reads are all in, then paints in
   // one commit. Before, the slot's bones took the note's shape, grew to the connect card's when the hire answer
@@ -516,7 +516,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
               the bank account and when the next payout is expected. A helpr
               who has not connected gets this block at the top instead. It
               draws its own bones while its Stripe read answers. */}
-          {((stripeAnswered && stripeData?.connected) || stripeBones) && (
+          {((stripeAnswered && stripeData?.connected && stripeData.payouts_enabled) || stripeBones) && (
             <>
               <SectionRule />
               <section id="earnings-bank-account" className="space-y-4">

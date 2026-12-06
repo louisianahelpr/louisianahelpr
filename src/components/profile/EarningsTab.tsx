@@ -36,7 +36,7 @@ import {
 } from "@/components/profile/earningsTab/earningsTabHelpers";
 import { useEarningsData } from "@/components/profile/earningsTab/useEarningsData";
 import { usePayoutsCsvExport } from "@/components/profile/earningsTab/usePayoutsCsvExport";
-import { EarningsToolsMenu } from "@/components/profile/earningsTab/EarningsToolsMenu";
+import { EarningsToolsMenu, TaxDownloadLink } from "@/components/profile/earningsTab/EarningsToolsMenu";
 import { type EarningsRange } from "@/components/profile/earningsTab/EarningsRangeToggle";
 import { EarningsSummaryCard } from "@/components/profile/earningsTab/EarningsSummaryCard";
 import { DeclutterSalesEarned } from "@/components/profile/earningsTab/DeclutterSalesEarned";
@@ -184,8 +184,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   // the payment_status half: money committed (`payout_pending`) or moved
   // (`released`). See the state table in earningsTabHelpers.ts.
   const completedJobs = earningsJobs.filter(isEarnedJob);
-  // FTU-1377: anything to download (an earned job, a sale payout or a Stripe payout). With none, the
-  // download items in Money tools and the tax note's download link stay hidden.
+  // FTU-1377: anything to download (earned job, sale payout, Stripe payout); with none the download items stay hidden.
   const hasExportable = completedJobs.length > 0 || (salePayouts?.length ?? 0) > 0 || (stripeData?.payouts?.length ?? 0) > 0;
   const feeDue = firstPayoutFeeDueFrom(completedJobs, firstPayoutFee);
   const inProgressJobs = earningsJobs.filter((j) => j.status === "in_progress");
@@ -199,19 +198,14 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   // bucket) shows ONCE, in board 51's "Coming to you" tile at the top of this page (HomeMoneyTiles over
   // useHomeMoney -> earningsTabHelpers.comingToYou). It mounts with or without a payout account.
 
-  // Helper-milestone retention nudges — one-shot toasts at meaningful
-  // job/earnings/streak thresholds. Pulls from stats already computed
-  // above; the five-star streak is read from the React Query cache
-  // populated by <HelperStreakBadge /> below. Closes #120.
+  // Helper-milestone nudges (#120): one-shot toasts at job/earnings/streak thresholds, from the stats above and
+  // the five-star streak <HelperStreakBadge /> caches below.
   useHelperMilestones({
     helperId,
     completedJobCount: completedJobs.length,
     totalEarningsDollars: paidOutDollars(payoutLedger),
-    // Gates whether a milestone is still worth celebrating. `earningsJobs`
-    // arrives newest-first, so the first completed row is the latest
-    // completion. `poster_completed_at` is the moment the job actually became
-    // completed (the poster's approval is the terminal step); `updated_at` is
-    // the fallback for older rows written before that column existed.
+    // Is a milestone still worth celebrating: `earningsJobs` is newest-first, so row 0 is the latest completion
+    // (`poster_completed_at`, the poster's approval; `updated_at` for rows older than that column).
     lastCompletedAt:
       completedJobs[0]?.poster_completed_at ?? completedJobs[0]?.updated_at ?? null,
   });
@@ -222,13 +216,9 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
      into the forward-looking cards those ranges fold in (see EarningsRangeToggle). */
   const [range, setRange] = useState<EarningsRange>("lifetime");
 
-  /* THE FIGURES <EarningsSummaryCard /> ACTUALLY PRINTS, scoped to `range`.
-     Until 2026-08-31 the range toggle scoped nothing: the headline total, the
-     job count and the tips figure were lifetime under every option, so "This
-     Year" was a no-op and "This Week" printed a lifetime total under a label
-     that said otherwise. `rangeStartMs` buckets by completion timestamp, so
-     "This Week" means one week.
-     The milestone hook reads paidOutDollars (JOBS2-40), a lifetime fact that must not follow the toggle. */
+  /* THE FIGURES <EarningsSummaryCard /> PRINTS, scoped to `range` (until 2026-08-31 every option showed lifetime
+     figures). `rangeStartMs` buckets by completion time. The milestone hook reads paidOutDollars (JOBS2-40), a
+     lifetime fact that must not follow the toggle. */
   const rangeSince = rangeStartMs(range);
   const rangeJobs = completedWithin(completedJobs, rangeSince);
   const rangeTipRows =
@@ -283,13 +273,8 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
       {/* FTU-0670 / DEC-291: "back from Stripe", above the tiles so it is seen whether the bank card is at the top or the floor. */}
       <ConnectReturnBanner />
 
-      {/* One-time "you got paid" celebration. Pulls from the
-          payout_transfers ledger already loaded above, so no extra
-          Supabase read. Suppression is per-device via safeStorage. */}
-      {/* Floats OVER the page instead of sitting in the flow: it appears
-          after the ledger loads and auto-dismisses, and in the flow both of
-          those moments shoved the whole page down and back up (VN-3, measured
-          as the last layout shift on a cold load). */}
+      {/* One-time "you got paid" celebration from the payout ledger above (no extra read; per-device suppression).
+          Floats OVER the page: in the flow, appearing and auto-dismissing shoved the page (VN-3, last cold-load shift). */}
       <div className="relative h-0 z-20">
         <div className="absolute inset-x-0 top-0">
           {celebrate && (
@@ -572,18 +557,8 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
               </a>
             </span>
           </p>
-          {/* FTU-1377: the tax download sits right under the tax note too, not only in the Money tools menu.
-              Its own line, so the note still ends on "Learn more" (polish 11-27 #72). Only with something to download. */}
-          {hasExportable && (
-            <button
-              type="button"
-              onClick={() => setExportDialogOpen(true)}
-              className="link-standard tap-44 text-ds-13 font-semibold pl-[18px]"
-              data-tax-download=""
-            >
-              {t("mny.taxDownload")}
-            </button>
-          )}
+          {/* FTU-1377: the tax download, on its own line under the note, only with something to download. */}
+          {hasExportable && <TaxDownloadLink onClick={() => setExportDialogOpen(true)} />}
         </section>
       )}
       </>)}

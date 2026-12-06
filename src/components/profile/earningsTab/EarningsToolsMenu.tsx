@@ -96,3 +96,13 @@ export function EarningsToolsMenu({ onExportPdf, onExportCsv, onNavigatePayment,
     </DropdownMenu>
   );
 }
+
+/** FTU-1377: the tax download under Money's tax note, so it is not only inside the Money tools menu. */
+export function TaxDownloadLink({ onClick }: { onClick: () => void }) {
+  const { t } = useLanguage();
+  return (
+    <button type="button" onClick={onClick} className="link-standard tap-44 text-ds-13 font-semibold pl-[18px]" data-tax-download="">
+      {t("mny.taxDownload")}
+    </button>
+  );
+}

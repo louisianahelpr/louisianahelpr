@@ -337,6 +337,26 @@ export const enShopsBrowse = {
   "shb.dash.pausedRowBody": "Your shop is paused. Buyers can't order.",
   // Q2-02 review 2 (SHO-198): after the phone payment page we can't know nothing was charged, so the words don't say so.
   "shb.ord.leftPaymentUnsure": "Looks like you didn't finish paying, so nothing was sent. If you did pay, your order shows in My orders in a minute.",
+  // Q2-03 (SHO-003, SHO-012, SHO-017, SHO-018): Browse's empty states, the miles line and How Shops works.
+  "shb.emptyTitle": "No shops open yet",
+  "shb.emptyBody": "Louisiana makers and local businesses take orders here. You pick the items and a ready date, and pay in the app. Make something or run a business? Open your free shop and be the first one people find.",
+  "shb.emptyBodyHasShop": "Louisiana makers and local businesses take orders here. You pick the items and a ready date, and pay in the app.",
+  "shb.openFreeShop": "Open a free shop",
+  "shb.noGroup": "No shops in {group} yet.",
+  "shb.noGroupBody": "Try another category, or see every shop.",
+  "shb.noMatchQ": "No shops match “{q}”",
+  "shb.noMatchQIn": "No shops match “{q}” in {group}",
+  "shb.noMatchBody": "Try another word, or search every category.",
+  "shb.showAll": "Show all shops",
+  "shb.filtersWith": "Filters, {group}",
+  "shb.mf.useLoc": "Use your location to see how far shops are",
+  "shb.how.title": "How Shops works",
+  "shb.how.line1": "Order ahead from Louisiana makers and local businesses.",
+  "shb.how.line2": "Pick your items and a day. Most orders only hold your card until the shop says yes.",
+  "shb.how.line3": "Then pick it up, or get it delivered if the shop delivers.",
+  "shb.how.business": "Have a business? Open a free shop",
+  "shb.how.hide": "Got it",
+  "shb.how.hideAria": "Hide how Shops works",
 } as const;
 
 addEnglish(enShopsBrowse);

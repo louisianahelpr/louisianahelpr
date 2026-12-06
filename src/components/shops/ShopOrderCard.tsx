@@ -23,6 +23,8 @@ import { fetchTaskView } from "@/lib/helprTasks/api";
 import { fetchHandovers } from "@/lib/shops/handover";
 import { toast } from "sonner";
 import { shopsErrorMessage } from "@/lib/shops/errors";
+import { isServiceOrder } from "@/lib/shops/handoverWords";
+import { shopWords } from "@/lib/shops/shopWords";
 import { ShopOrderMessageButton } from "./ShopTalk";
 import { ShopOrderReview } from "./ShopReviews";
 import ShopDigitalOrder from "./ShopDigitalOrder";
@@ -216,10 +218,12 @@ function stampDateText(iso: string): string {
  * Area 07 L1 (design audit 11-18): a finished order shows its final event, not the ready date it once had. Built only
  * from the order's own stamps (handed_over_at, closed_at); an open order keeps its ready date.
  */
-export function orderDateLine(order: Pick<ShopOrder, "status" | "ready_date" | "preorder_item_id" | "handed_over_at" | "closed_at">): string {
+export function orderDateLine(order: Pick<ShopOrder, "status" | "ready_date" | "preorder_item_id" | "handed_over_at" | "closed_at"> & Partial<Pick<ShopOrder, "shop_order_lines">>): string {
   if (order.status === "handed_over" && order.handed_over_at) return tr("sho.dateHandedOver", { date: stampDateText(order.handed_over_at) });
   if (order.status !== "held" && order.status !== "accepted" && order.closed_at) return tr("sho.dateClosed", { date: stampDateText(order.closed_at) });
-  return tr(order.preorder_item_id ? "sho.datePreorder" : "sho.dateReady", { date: readyDateText(order.ready_date) });
+  // SHO-196: a service is done on its day, it is never "ready".
+  const service = !!order.shop_order_lines && isServiceOrder({ shop_order_lines: order.shop_order_lines });
+  return tr(order.preorder_item_id ? "sho.datePreorder" : service ? "sho.dateService" : "sho.dateReady", { date: readyDateText(order.ready_date) });
 }
 
 /** Area 07 M3: the order's status as a small pill (one style on both sides' cards). */
@@ -302,7 +306,7 @@ export function ShopOrderCard({
           {byHelpr ? t("sho.plusHelprDelivery", { amount: formatCents(deliveryCents) }) : ""}
           {order.tax_cents > 0 ? t("sho.plusTax", { amount: formatCents(order.tax_cents) }) : ""}
           {setupFeeChargedCents(order) > 0 ? t("sho.plusSetupFee", { amount: formatCents(setupFeeChargedCents(order)) }) : ""}.
-          {` ${SHOP_SERVICE_FEE_INCLUDED}`}
+          {` ${shopWords(SHOP_SERVICE_FEE_INCLUDED)}`}
           {/* S013 (Shops audit 11-12): the cancel rule only while the buyer can still cancel (waiting or accepted, not
               yet handed over); on a finished or closed order it read as if they still could. */}
           {/* S2-044: an accepted order whose window already closed says so (orderCancelLine). */}

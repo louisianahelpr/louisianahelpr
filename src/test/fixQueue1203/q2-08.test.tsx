@@ -1,0 +1,329 @@
+/**
+ * Fix queue 12-03, packet Q2-08: the Shops buyer's order sheet, rendered.
+ *   SHO-195: the refund rule says the real cutoff for the day picked, or that it has already passed.
+ *   SHO-196: a service reads as a service (its day, its note, how it finishes; a visit where nobody was home).
+ *   SHO-197: the order sheet, its item sheet and the Shops words they draw speak Spanish; English is word for word the same.
+ *   SHO-200: one line under the greyed-out send button says what is still missing.
+ *
+ * @mutate src/components/shops/ShopOrderSheet.tsx | {refundLine && <p className="text-ds-11 font-semibold" | {false && <p className="text-ds-11 font-semibold"
+ * @mutate src/components/shops/shopOrderSheetWords.ts |   if (now.getTime() >= cutoff) { |   if (false) {
+ * @mutate src/components/shops/shopOrderSheetWords.ts |   const tapEndsIt = terms.cancel_policy === "until_handover" && terms.ready_tap_cancel !== "never_shortens"; |   const tapEndsIt = false;
+ * @mutate src/components/shops/ShopOrderSheet.tsx | {delivering \|\| helpring ? null : service ? ( | {delivering \|\| helpring ? null : false ? (
+ * @mutate src/components/shops/ShopOrderSheet.tsx | >{service ? tr("sho.sheet.serviceDay") : tr("sho.sheet.readyDate")}</Label> | >{tr("sho.sheet.readyDate")}</Label>
+ * @mutate src/components/shops/ShopOrderSheet.tsx | placeholder={service ? tr("sho.sheet.notePhService") : tr("sho.sheet.notePh")} | placeholder={tr("sho.sheet.notePh")}
+ * @mutate src/components/shops/ShopOrderCard.tsx | : service ? "sho.dateService" : "sho.dateReady" | : "sho.dateReady"
+ * @mutate src/components/shops/ShopOrderCancel.tsx |   const atHome = order.shop_order_lines.some((l) => !!l.at_buyer); |   const atHome = false;
+ * @mutate src/components/shops/ShopOrderSheet.tsx | aria-describedby={missing ? "shop-order-missing" : undefined} |
+ * @mutate src/components/shops/shopOrderSheetWords.ts |     if (o.needsHelprPrice) return tr("sho.need.helprPrice"); |
+ * @mutate src/components/shops/shopOrderSheetWords.ts |     if (o.atHome && !o.workAddressOk) return tr("sho.need.workAddress"); |
+ * @mutate src/lib/shops/shopWords.ts |   return wordInLang(shopWordKey(english), english); |   return english;
+ * @mutate src/lib/shops/errors.ts |     const words = wordInLang(`she.${code}`, text); |     const words = text;
+ * @mutate src/lib/i18n/es.ts |   ...esShopWords, |
+ */
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { ReactNode } from "react";
+import type { ShopItem } from "@/lib/shops/items";
+import type { OrderTerms, ShopOrder } from "@/lib/shops/orders";
+
+vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
+vi.mock("@/components/DatePickerField", () => ({
+  DatePickerField: ({ onChange, placeholder }: { onChange: (v: string) => void; placeholder: string }) => (
+    <button type="button" data-testid="day" data-placeholder={placeholder} onClick={() => onChange("2026-10-21")}>21</button>
+  ),
+}));
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeKnown: () => true }));
+const items = vi.hoisted(() => ({ fetchShopItems: vi.fn() }));
+vi.mock("@/lib/shops/items", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/items")>()), ...items }));
+const orders = vi.hoisted(() => ({ fetchOrderTerms: vi.fn(), requestOrder: vi.fn() }));
+vi.mock("@/lib/shops/orders", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/orders")>()), ...orders }));
+vi.mock("@/lib/shops/variants", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/variants")>()), fetchItemOptions: async () => new Map() }));
+vi.mock("@/lib/shops/preorders", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/preorders")>()), fetchItemPreorders: async () => new Map() }));
+vi.mock("@/lib/shops/handover", async (orig) => ({
+  ...(await orig<typeof import("@/lib/shops/handover")>()), fetchHandoverMode: async () => "porch", fetchHandovers: async () => new Map(),
+}));
+vi.mock("@/lib/shops/delivery", async (orig) => ({
+  ...(await orig<typeof import("@/lib/shops/delivery")>()),
+  fetchDeliveryOffer: async () => ({ delivers: true, fee_cents: 500, radius_miles: 10, helpr_delivery: true }),
+}));
+const strikes = vi.hoisted(() => ({ fetchMyShopStrikes: vi.fn() }));
+vi.mock("@/lib/shops/strikes", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/strikes")>()), ...strikes }));
+vi.mock("@/components/shops/ShopReport", () => ({ ShopReportItem: () => null }));
+
+import ShopItemsList from "@/components/shops/ShopItemsList";
+import ShopOrderSheet from "@/components/shops/ShopOrderSheet";
+import ShopReviewOrderBar from "@/components/shops/ShopReviewOrderBar";
+import { ShopCancelOrder } from "@/components/shops/ShopOrderCancel";
+import { orderDateLine } from "@/components/shops/ShopOrderCard";
+import { ShopCartProvider } from "@/components/shops/shopCart";
+import { refundTimeLine } from "@/components/shops/shopOrderSheetWords";
+import { SHOP_ITEM_TYPE_LABEL } from "@/lib/shops/items";
+import { cancelPolicyText, CANCEL_POLICIES, ORDER_HOLD_TEXT, orderStatusLabel, READY_TAP_CANCELS, SHOP_SERVICE_FEE_INCLUDED } from "@/lib/shops/orders";
+import { SHOPS_ERROR_COPY, shopsErrorMessage } from "@/lib/shops/errors";
+import { shopStrikeReasonWords } from "@/lib/shops/strikes";
+import { shopWordKey } from "@/lib/shops/shopWords";
+import { deliveryAddressProblem } from "@/lib/shops/delivery";
+import { enShopWords } from "@/lib/i18n/enShopWords";
+import { esShopWords } from "@/lib/i18n/esShopWords";
+import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/language";
+
+const EN: Record<string, string> = enShopWords;
+const ES: Record<string, string> = esShopWords;
+const TERMS: OrderTerms = {
+  cancel_policy: "until_24h_before_ready", ready_tap_cancel: "from_day_before", paused: false, open_weekdays: [0, 1, 2, 3, 4, 5, 6],
+  daily_order_cap: null, today: "2026-10-19", last_day: "2027-01-17", full_days: [],
+};
+const item = (id: string, title: string, over: Partial<ShopItem> = {}) => ({
+  id, kind: "made", subtype: "candles", status: "live", title, description: "", price_cents: 4000, lead_time_days: 0, stock_count: null,
+  home_kitchen: false, photos: [], ...over,
+}) as unknown as ShopItem;
+const candle = item("p1", "Fig candle");
+const lawn = item("p2", "Mowing", { kind: "service", subtype: "outdoor_work" } as Partial<ShopItem>);
+const rug = item("p3", "Rug cleaning", { kind: "service", subtype: "fabric_cleaning", at_buyer: true } as Partial<ShopItem>);
+
+const wrap = (ui: ReactNode) => render(
+  <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter>{ui}</MemoryRouter></QueryClientProvider>,
+);
+const sheet = () => wrap(<ShopOrderSheet shopId="s1" />);
+const add = async (title: string) => fireEvent.click(await screen.findByRole("button", { name: `One more ${title}` }));
+const at = (iso: string) => vi.setSystemTime(new Date(iso));
+const spanish = () => act(async () => { setLang("es"); await ensureLangLoaded(); });
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  at("2026-10-19T15:00:00Z");
+  items.fetchShopItems.mockResolvedValue([candle, lawn, rug]);
+  orders.fetchOrderTerms.mockResolvedValue(TERMS);
+  strikes.fetchMyShopStrikes.mockResolvedValue([]);
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  __resetLangForTests();
+});
+
+describe("SHO-195: the refund cutoff for the day picked", () => {
+  it("SHO-195: the evening before the ready date, a 24-hour rule says the refund time has already passed", async () => {
+    at("2026-10-21T01:00:00Z"); // 8 PM on Tuesday Oct 20 in Louisiana; the ready date is Wednesday Oct 21
+    sheet();
+    await add("Fig candle");
+    expect(screen.queryByTestId("shop-order-refund-time")).toBeNull();
+    fireEvent.click(screen.getByTestId("day"));
+    expect(screen.getByTestId("shop-order-refund-time").textContent).toBe(
+      "For Wednesday, Oct 21, the refund time has already passed. Once the shop accepts, this order is final. You can still withdraw it for free until the shop answers.",
+    );
+    expect(screen.getByTestId("shop-order-cancel-policy").textContent).toContain("already passed");
+  });
+
+  it("SHO-195: with time left, it names the last day and time, in Louisiana time", async () => {
+    sheet();
+    await add("Fig candle");
+    fireEvent.click(screen.getByTestId("day"));
+    // Midnight at the start of Tuesday Oct 20 in Louisiana: the last minute is Monday's.
+    expect(screen.getByTestId("shop-order-refund-time").textContent).toMatch(/^You can cancel for a refund until Monday, Oct 19(?: at|,) 11:59\sPM\.$/);
+  });
+
+  it("SHO-195: each rule, to the minute", () => {
+    const line = (cancel_policy: OrderTerms["cancel_policy"], ready_tap_cancel: OrderTerms["ready_tap_cancel"], now: string) =>
+      refundTimeLine({ cancel_policy, ready_tap_cancel }, "2026-10-21", new Date(now));
+    expect(line("until_accept", undefined, "2026-10-19T15:00:00Z")).toBeNull();
+    expect(line("until_24h_before_ready", undefined, "2026-10-20T04:59:00Z")).toMatch(/^You can cancel/);
+    expect(line("until_24h_before_ready", undefined, "2026-10-20T05:00:00Z")).toMatch(/already passed/);
+    expect(line("until_handover", "never_shortens", "2026-10-21T04:59:00Z")).toMatch(/Tuesday, Oct 20(?: at|,) 11:59\sPM\.$/);
+    expect(line("until_handover", "never_shortens", "2026-10-21T05:00:00Z")).toMatch(/already passed/);
+    // The shop's ready tap can end it sooner, and the line says so.
+    for (const tap of ["ends_at_tap", "from_day_before", undefined] as const) {
+      expect(line("until_handover", tap, "2026-10-19T15:00:00Z"), String(tap)).toMatch(/PM, or sooner if the shop marks it ready\.$/);
+    }
+    expect(refundTimeLine(TERMS, "")).toBeNull();
+  });
+});
+
+describe("SHO-196: a service reads as a service", () => {
+  it("SHO-196: lawn care has a service day, a service note and no pickup or left-out words", async () => {
+    sheet();
+    await add("Mowing");
+    expect(screen.getByText("Day of the service")).toBeTruthy();
+    expect(screen.queryByText("Ready date")).toBeNull();
+    expect(screen.getByPlaceholderText("Time of day you'd like, gate code, what needs doing")).toBeTruthy();
+    expect(screen.getByTestId("shop-order-service-how").textContent).toMatch(/^The shop does the work for the day you pick\. Once it's finished, confirm it on your order\./);
+    expect(screen.queryByTestId("shop-order-handover-mode")).toBeNull();
+    expect(document.body.textContent).not.toMatch(/Left out for pickup|leaves your order out/);
+  });
+
+  it("SHO-196: work at the buyer's place says so; a candle keeps the pickup words", async () => {
+    sheet();
+    await add("Rug cleaning");
+    expect(screen.getByTestId("shop-order-service-how").textContent).toMatch(/at your place on the day you pick/);
+    fireEvent.click(screen.getByRole("button", { name: "One less Rug cleaning" }));
+    await add("Fig candle");
+    expect(await screen.findByTestId("shop-order-handover-mode")).toBeTruthy();
+    expect(screen.getByText("Ready date")).toBeTruthy();
+    expect(screen.queryByTestId("shop-order-service-how")).toBeNull();
+  });
+
+  const order = (line: Record<string, unknown>) => ({
+    id: "o1", status: "accepted", ready_date: "2026-10-10", captured_at: "2026-10-09T10:00:00Z", handed_over_at: null, closed_at: null,
+    preorder_item_id: null, handover_mode: "in_person", fulfillment: "pickup", shop_order_lines: [{ id: "l1", title: "x", quantity: 1, ...line }],
+  }) as unknown as ShopOrder;
+
+  it("SHO-196: the order card names the service day", () => {
+    expect(orderDateLine(order({ kind: "service" }))).toMatch(/^Service day /);
+    expect(orderDateLine(order({ kind: "made" }))).toMatch(/^Ready /);
+  });
+
+  it("SHO-196: a shop that went and found nobody home reports that, not a buyer who didn't come", async () => {
+    wrap(<ShopCancelOrder order={order({ kind: "service", at_buyer: true })} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Nobody was there" }));
+    expect(await screen.findByText("Couldn't do the work?")).toBeTruthy();
+    expect(screen.getByText(/If nobody let you in on the booked day, it counts as a late cancel/)).toBeTruthy();
+    cleanup();
+    wrap(<ShopCancelOrder order={order({ kind: "service" })} />);
+    expect(await screen.findByRole("button", { name: "Buyer didn't show" })).toBeTruthy();
+  });
+});
+
+describe("SHO-200: the greyed-out send button says what is missing", () => {
+  const missing = () => screen.queryByTestId("shop-order-missing")?.textContent ?? null;
+  const send = () => screen.getByRole("button", { name: "Hold my card and send the order" }) as HTMLButtonElement;
+
+  it("SHO-200: item, then day, then nothing; tied to the button for a screen reader", async () => {
+    sheet();
+    await screen.findByRole("button", { name: "One more Fig candle" });
+    expect(missing()).toBe("Pick at least one item.");
+    expect(send().disabled).toBe(true);
+    expect(document.getElementById(send().getAttribute("aria-describedby") ?? "")?.textContent).toBe("Pick at least one item.");
+    await add("Fig candle");
+    expect(missing()).toBe("Pick a ready date.");
+    fireEvent.click(screen.getByTestId("day"));
+    expect(missing()).toBeNull();
+    expect(send().disabled).toBe(false);
+    expect(send().getAttribute("aria-describedby")).toBeNull();
+  });
+
+  it("SHO-200: a delivery asks for the address, then the Helpr price", async () => {
+    sheet();
+    await add("Fig candle");
+    fireEvent.click(screen.getByTestId("day"));
+    fireEvent.click(await screen.findByRole("button", { name: "Helpr delivery" }));
+    expect(missing()).toBe("Enter the street address.");
+    fireEvent.change(screen.getByLabelText("Street address"), { target: { value: "100 Main St" } });
+    expect(missing()).toBe("Enter the city.");
+    fireEvent.change(screen.getByLabelText("City"), { target: { value: "Lafayette" } });
+    expect(missing()).toBe("Enter a 5-digit ZIP code.");
+    fireEvent.change(screen.getByLabelText("ZIP"), { target: { value: "70501" } });
+    expect(missing()).toBe("See the Helpr delivery price first.");
+    expect(send().disabled).toBe(true);
+  });
+
+  it("SHO-200: work at the buyer's place asks for its day, its address, and to be on its own", async () => {
+    sheet();
+    await add("Rug cleaning");
+    expect(missing()).toBe("Pick the day of the service.");
+    fireEvent.click(screen.getByTestId("day"));
+    expect(missing()).toBe("Add the street, city and Louisiana ZIP code for the work.");
+    fireEvent.change(screen.getByLabelText("Street address"), { target: { value: "100 Main St" } });
+    fireEvent.change(screen.getByLabelText("City"), { target: { value: "Lafayette" } });
+    fireEvent.change(screen.getByLabelText("ZIP code"), { target: { value: "70501" } });
+    expect(missing()).toBeNull();
+    await add("Fig candle");
+    expect(missing()).toBe("Take the other items out of this order.");
+    expect(send().disabled).toBe(true);
+  });
+
+  it("SHO-200: a day the shop can't do asks for another", async () => {
+    orders.fetchOrderTerms.mockResolvedValue({ ...TERMS, full_days: ["2026-10-21"] });
+    sheet();
+    await add("Fig candle");
+    fireEvent.click(screen.getByTestId("day"));
+    expect(missing()).toBe("Pick a different day.");
+  });
+});
+
+describe("SHO-197: checkout in Spanish", () => {
+  /** English words no Spanish sentence on this screen holds (brand words Shops, Helpr and Louisiana are the same in both). */
+  const ENGLISH = /\b(the|your|you|order|pick|day|ready|card|shop|cancel|refund|address|delivery|price|with|until|strikes?)\b/i;
+  const readAll = (root: ParentNode) => [
+    ...[...root.querySelectorAll("*")].flatMap((el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent ?? "")),
+    ...[...root.querySelectorAll("[aria-label],[placeholder],[data-placeholder]")].flatMap((el) => ["aria-label", "placeholder", "data-placeholder"].map((a) => el.getAttribute(a) ?? "")),
+  ].filter((x) => ENGLISH.test(x));
+
+  it("SHO-197: the order sheet, the item sheet and the bar show no English sentence", async () => {
+    items.fetchShopItems.mockResolvedValue([item("p1", "Vela"), item("p2", "Tapete", { kind: "service", subtype: "fabric_cleaning", at_buyer: true } as Partial<ShopItem>)]);
+    strikes.fetchMyShopStrikes.mockResolvedValue([{ id: "k1", offender_side: "buyer", reason: "buyer_no_show", given_at: "2026-10-01T00:00:00Z", expires_at: "2026-12-01T18:00:00Z" }]);
+    await spanish();
+    wrap(<ShopCartProvider><ShopOrderSheet shopId="s1" /><ShopReviewOrderBar shopId="s1" /></ShopCartProvider>);
+    fireEvent.click(await screen.findByRole("button", { name: "Uno más de Vela" }));
+    fireEvent.click(screen.getByTestId("day"));
+    expect(await screen.findByText(/^Usted no recogió un pedido\. Termina el 1 dic\.+$/)).toBeTruthy();
+    expect(screen.getByTestId("shop-order-cancel-policy").textContent).toMatch(/^Cancele con devolución hasta 24 horas antes de la fecha de entrega/);
+    expect(screen.getByTestId("shop-order-refund-time").textContent).toMatch(/^Puede cancelar con devolución hasta el lunes/);
+    expect((await screen.findByTestId("shop-order-handover-mode")).textContent).toMatch(/^Se deja afuera para recoger/);
+    expect(screen.getByRole("button", { name: "Retener mi tarjeta y enviar el pedido" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Revisar el pedido \(1\)/ })).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: "Entrega con Helpr" }));
+    expect(screen.getByTestId("shop-order-missing").textContent).toBe("Escriba la calle y el número.");
+    expect(readAll(document.body)).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: "Uno menos de Vela" }));
+    fireEvent.click(screen.getByRole("button", { name: "Uno más de Tapete" }));
+    expect(screen.getByTestId("shop-order-service-address")).toBeTruthy();
+    expect(readAll(document.body)).toEqual([]);
+  });
+
+  it("SHO-197: an item's own sheet", async () => {
+    items.fetchShopItems.mockResolvedValue([item("p1", "Vela")]);
+    await spanish();
+    wrap(<ShopCartProvider><ShopItemsList shopId="s1" orderable /></ShopCartProvider>);
+    fireEvent.click(await screen.findByRole("button", { name: "Vela" }));
+    const body = await screen.findByTestId("shop-item-sheet");
+    expect(body.textContent).toContain("Velas · Listo el mismo día");
+    expect(screen.getByRole("button", { name: "Agregar al pedido" })).toBeTruthy();
+    expect(readAll(body)).toEqual([]);
+  });
+
+  it("SHO-197: a refused order reads in Spanish, whether the code or its English words come back", async () => {
+    expect(shopsErrorMessage({ message: "day_full" })).toBe(SHOPS_ERROR_COPY.day_full);
+    await spanish();
+    expect(shopsErrorMessage({ message: "day_full" })).toBe("Ese día está lleno. Elija otro día.");
+    expect(shopsErrorMessage({ message: "x", userMessage: SHOPS_ERROR_COPY.out_of_stock })).toBe(ES["she.out_of_stock"]);
+    expect(shopsErrorMessage({ message: "terms_changed" })).toBe(ES["she.terms_changed"]);
+    expect(shopsErrorMessage({ message: "invalid_session" })).toBe(ES["she.invalid_payment"]);
+    expect(shopsErrorMessage(null)).toBe(ES["she.generic"]);
+  });
+
+  it("SHO-197: every Shops sentence the checkout draws has its key, its English word for word and its Spanish", async () => {
+    const status = (["buyer", "shop"] as const).flatMap((side) => [
+      ...["awaiting_hold", "held", "accepted", "declined", "expired", "cancelled", "superseded", "handed_over", "refunded", "partially_refunded"].flatMap((s) =>
+        [null, "buyer_cancelled", "buyer_cancelled_free", "buyer_cancelled_late", "buyer_no_show", "shop_cancelled", "no_ready_photo", "admin_refunded", "refunded_by_hand",
+          "preorder_cancelled", "preorder_date_moved", "preorder_goal_missed", "preorder_shop_late", "no_answer", "day_full", "amount_mismatch"].flatMap((close_reason) =>
+          [null, "2026-10-01T00:00:00Z"].flatMap((captured_at) => [{}, { is_digital: true }, { preorder_item_id: "p" }].map((more) =>
+            orderStatusLabel({ status: s, close_reason, captured_at, ...more } as Parameters<typeof orderStatusLabel>[0], side))))),
+    ]);
+    const sentences = [...new Set([
+      ORDER_HOLD_TEXT, SHOP_SERVICE_FEE_INCLUDED, ...status, ...Object.values(SHOP_ITEM_TYPE_LABEL),
+      ...CANCEL_POLICIES.flatMap((p) => READY_TAP_CANCELS.map((r) => cancelPolicyText(p, r).label)),
+      ...["buyer_cancelled_late", "buyer_no_show", "shop_cancelled", "no_ready_photo", "problem_shop_fault", "admin_strike", "other"].map(shopStrikeReasonWords),
+      deliveryAddressProblem({ line1: "", city: "", postal_code: "" }) ?? "",
+    ])];
+    expect(sentences.length).toBeGreaterThan(90);
+    for (const s of sentences) expect(EN[shopWordKey(s)], s).toBe(s);
+    for (const p of CANCEL_POLICIES) {
+      for (const r of READY_TAP_CANCELS) {
+        expect(EN[`shw.cancel.${p === "until_handover" ? r : p}`], `${p} ${r}`).toBe(cancelPolicyText(p, r).detail);
+      }
+    }
+    for (const [k, english] of Object.entries(EN)) {
+      if (k.startsWith("she.")) expect(shopsErrorMessage({ message: k.slice(4) }), k).toBe(english);
+      expect(ES[k], k).toBeTruthy();
+      expect(ES[k], k).not.toBe(english);
+    }
+    await spanish();
+    for (const s of sentences) {
+      expect(ES[shopWordKey(s)], s).toBeTruthy();
+    }
+    expect(orderStatusLabel({ status: "held", close_reason: null, captured_at: null })).toBe("Esperando a la tienda (tarjeta retenida, no cobrada)");
+  });
+});

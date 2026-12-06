@@ -16,9 +16,12 @@ import { fetchItemOptions } from "@/lib/shops/variants";
 import { fetchItemPreorders } from "@/lib/shops/preorders";
 import { buyerFeeCents, formatCents } from "@/lib/shops/orders";
 import { useFirstPayoutFeeCents } from "@/hooks/useFirstPayoutFee";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopOrders";
 import { chosenLines, orderableItems, useShopCart } from "./shopCart";
 
 export default function ShopReviewOrderBar({ shopId }: { shopId: string }) {
+  const { t } = useLanguage();
   const { qty } = useShopCart();
   const setupFeeOwed = useFirstPayoutFeeCents();
   // The same queries (and cache keys) the order sheet reads: no extra fetch.
@@ -50,7 +53,7 @@ export default function ShopReviewOrderBar({ shopId }: { shopId: string }) {
       >
         <span className="inline-flex items-center gap-2">
           <ShoppingBag className="h-4 w-4" aria-hidden />
-          {`Review order (${count})`}
+          {t("sho.bar.review", { n: count })}
         </span>
         <span>{formatCents(cents)}</span>
       </Button>

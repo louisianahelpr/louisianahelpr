@@ -248,6 +248,8 @@ export function ShopCancelOrder({ order }: { order: ShopOrder }) {
     },
   });
   if (!cancellable) return null;
+  // SHO-196: work at the buyer's place is the shop's visit, so a no-show is nobody being home, not a buyer who didn't come.
+  const atHome = order.shop_order_lines.some((l) => !!l.at_buyer);
   // Only an order the shop marked ready can be a no-show (the server says not_ready otherwise), or a service.
   // S004 (Shops audit 11-12): never on a Helpr-delivered order, unless it fell back to pickup (no Helpr took it).
   // S049 (Shops audit 11-12): a service has no ready tap, so its no-show needs only the day to be over (server agrees).
@@ -257,7 +259,7 @@ export function ShopCancelOrder({ order }: { order: ShopOrder }) {
     <div className="flex flex-wrap gap-2" data-testid="shop-cancel-actions">
       {noShowOpen && (
         <Button type="button" size="sm" variant="outline" disabled={act.isPending} onClick={() => setAsking("no_show")}>
-          Buyer didn't show
+          {atHome ? t("sho.noShow.homeButton") : "Buyer didn't show"}
         </Button>
       )}
       {/* Area 07 M1 (design audit 11-18): the shop's cancel is a text link, so the stage's one primary leads. */}
@@ -288,8 +290,8 @@ export function ShopCancelOrder({ order }: { order: ShopOrder }) {
       <BrandConfirmDialog
         open={asking === "no_show"}
         onOpenChange={(o) => { if (!o) setAsking(null); }}
-        title="The buyer didn't come?"
-        description={`${isServiceOrder(order) ? "A missed appointment" : "A missed pickup"} counts as a late cancel: you are paid for the order, and the buyer gets a Shops strike. Only report this if they really didn't come.`}
+        title={atHome ? t("sho.noShow.homeTitle") : "The buyer didn't come?"}
+        description={atHome ? t("sho.noShow.homeBody") : `${isServiceOrder(order) ? "A missed appointment" : "A missed pickup"} counts as a late cancel: you are paid for the order, and the buyer gets a Shops strike. Only report this if they really didn't come.`}
         primaryLabel={act.isPending ? "Saving…" : "Report a no-show"}
         primaryDisabled={act.isPending}
         onPrimary={(e) => {

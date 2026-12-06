@@ -121,7 +121,7 @@ export const enShopsBrowse = {
   "shb.dash.loadShopFailed": "We couldn't load your shop.",
   "shb.dash.loadOrdersFailed": "We couldn't load your orders.",
   "shb.dash.needsYou": "Needs you",
-  "shb.dash.toMake": "To make",
+  "shb.dash.toMake": "To do",
   "shb.dash.done": "Done",
   "shb.dash.head": "{label} · {n}",
   "shb.dash.noNew": "No new orders right now.",

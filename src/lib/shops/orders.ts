@@ -20,6 +20,8 @@ import type { ShopHour } from "./api";
 // SHO-254: orderStatusLabel's one dictionary word (sho.closedByHelprShopPaid) is drawn only by ShopOrderCard, which
 // imports enShopOrders; importing it here would put the order words on Home's lazy shop reads (homeLazyReadsStayLight).
 import { t as tr } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { shopWords } from "./shopWords";
 
 export type CancelPolicy = "until_24h_before_ready" | "until_accept" | "until_handover";
 
@@ -101,8 +103,15 @@ export function buyerPaidCents(o: Pick<ShopOrder, "total_cents" | "setup_fee_cen
 // SHO-191 (12-03): the window ends sooner when the ready date ends first (20261203155133).
 export const ORDER_HOLD_TEXT = "Your card is held, not charged. The shop has 24 hours to accept, or until your ready date ends if that's sooner. Your card is charged only if it does.";
 
-/** The buyer's words for a shop's cancel rule: the preset, and under 'until_handover' the shop's ready-tap choice. */
+/** The buyer's words for a shop's cancel rule, in the member's language (SHO-197). */
 export function cancelPolicyText(policy: CancelPolicy, readyTap: ReadyTapCancel | null | undefined): { label: string; detail: string } {
+  const { label, detail } = cancelPolicyEnglish(policy, readyTap);
+  const rule = policy === "until_handover" ? readyTap ?? "from_day_before" : policy;
+  return { label: shopWords(label), detail: wordInLang(`shw.cancel.${rule}`, detail) };
+}
+
+/** The preset, and under 'until_handover' the shop's ready-tap choice. */
+function cancelPolicyEnglish(policy: CancelPolicy, readyTap: ReadyTapCancel | null | undefined): { label: string; detail: string } {
   if (policy !== "until_handover") return CANCEL_POLICY_TEXT[policy];
   const tap = readyTap ?? "from_day_before";
   return {
@@ -122,6 +131,14 @@ export function louisianaMidnightMs(iso: string): number {
   return Number.NaN;
 }
 
+/** When the refund for cancelling ends under a date rule: the ready date's start in Louisiana, or 24 hours before it
+ * (shop_order_free_cancel_until). NaN for a bad date. */
+export function refundCutoffMs(order: Pick<ShopOrder, "cancel_policy" | "ready_date">): number {
+  // The ready date begins at midnight in Louisiana (shop_order_free_cancel_until), whatever the device's zone.
+  const readyStart = louisianaMidnightMs(order.ready_date.split("T")[0] ?? "");
+  return order.cancel_policy === "until_24h_before_ready" ? readyStart - 24 * 3_600_000 : readyStart;
+}
+
 /** S2-044 (Shops audit 2): the cancel line an order card shows the buyer, or null when there is none to show. An
  * accepted order only shows its rule while the window can still be open: under until_accept it closed at accept,
  * and under the date rules it closed once the cutoff passed (the ready date's start, or 24 hours before it). Then
@@ -131,13 +148,11 @@ export function orderCancelLine(
   now: Date = new Date(),
 ): string | null {
   if ((order.status !== "held" && order.status !== "accepted") || order.handed_over_at) return null;
-  if (order.preorder_item_id) return "You can cancel until the shop marks it ready.";
+  if (order.preorder_item_id) return shopWords("You can cancel until the shop marks it ready.");
   if (order.status === "accepted") {
-    if (order.cancel_policy === "until_accept") return "The free-cancel time ended when the shop accepted.";
-    // The ready date begins at midnight in Louisiana (shop_order_free_cancel_until), whatever the device's zone.
-    const readyStart = louisianaMidnightMs(order.ready_date.split("T")[0] ?? "");
-    const cutoff = order.cancel_policy === "until_24h_before_ready" ? readyStart - 24 * 3_600_000 : readyStart;
-    if (Number.isFinite(cutoff) && now.getTime() >= cutoff) return "The cancel-for-a-refund time has ended.";
+    if (order.cancel_policy === "until_accept") return shopWords("The free-cancel time ended when the shop accepted.");
+    const cutoff = refundCutoffMs(order);
+    if (Number.isFinite(cutoff) && now.getTime() >= cutoff) return shopWords("The cancel-for-a-refund time has ended.");
   }
   return `${cancelPolicyText(order.cancel_policy, order.ready_tap_cancel).label}.`;
 }
@@ -614,8 +629,12 @@ const CLOSE_WORDS: Record<string, { buyer: string; shop: string }> = {
   preorder_shop_late: { buyer: "Not ready in time (refunded in full)", shop: "Not marked ready in time (buyer refunded in full)" },
 };
 
-/** "Waiting for the shop", "Accepted", ... in the buyer's (or the shop's) words. */
-export function orderStatusLabel(
+/** "Waiting for the shop", "Accepted", ... in the buyer's (or the shop's) words, in the member's language (SHO-197). */
+export function orderStatusLabel(...args: Parameters<typeof orderStatusWords>): string {
+  return shopWords(orderStatusWords(...args));
+}
+
+function orderStatusWords(
   o: Pick<ShopOrder, "status" | "close_reason" | "captured_at"> & Partial<Pick<ShopOrder, "preorder_item_id">> & { is_digital?: boolean },
   side: "buyer" | "shop" = "buyer",
   /** SHO-254: the handover's confirmed_how; 'admin' = Louisiana Helpr decided a problem report and paid the shop. */
@@ -703,6 +722,8 @@ export function withClosedForToday<T extends Pick<OrderTerms, "today">>(terms: T
   return { ...terms, closed_for_today: hours ? shopClosedForToday(hours, terms.today, now) : false };
 }
 
+export type ReadyDateProblem = "too_soon" | "too_far" | "closed" | "full";
+
 /**
  * Why a ready date would be refused, in the server's order (ready_date_too_soon,
  * ready_date_too_far, shop_closed_that_day, day_full), or null when it is fine.
@@ -712,7 +733,7 @@ export function readyDateProblem(
   iso: string,
   terms: Pick<OrderTerms, "today" | "last_day" | "open_weekdays" | "full_days" | "closed_for_today">,
   leadDays: number,
-): "too_soon" | "too_far" | "closed" | "full" | null {
+): ReadyDateProblem | null {
   if (iso < earliestReadyDate(terms, leadDays)) return "too_soon";
   if (iso > terms.last_day) return "too_far";
   if (!terms.open_weekdays.includes(new Date(isoToUtc(iso)).getUTCDay())) return "closed";

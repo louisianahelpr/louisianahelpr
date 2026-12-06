@@ -33,7 +33,7 @@
  * @mutate src/lib/shops/orders.ts |  return { cancel_policy: terms.cancel_policy, ready_tap_cancel: terms.ready_tap_cancel ?? "from_day_before" }; |  return undefined;
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -229,6 +229,15 @@ describe("the shop's Cancel order and Buyer didn't show (M3)", () => {
     ]);
     handover.fetchHandovers.mockImplementation((async () => new Map()) as never);
     renderAt("/shops/dashboard", <ShopDashboardPage />);
+    // SHO-196: work at the buyer's place says nobody was there; another service keeps the missed-appointment words.
+    fireEvent.click(await screen.findByRole("button", { name: "Nobody was there" }));
+    const home = await screen.findByRole("dialog", { name: "Couldn't do the work?" });
+    expect(within(home).getByText(/counts as a late cancel/)).toBeTruthy();
+    cleanup();
+    orders.fetchShopOrders.mockResolvedValue([
+      order({ id: "svc2", ready_date: "2020-01-02", shop_order_lines: [{ id: "l1", item_id: "i1", title: "Haircut", kind: "service", unit_cents: 5000, quantity: 1, line_cents: 5000 }] as ShopOrder["shop_order_lines"] }),
+    ]);
+    renderAt("/shops/dashboard", <ShopDashboardPage />);
     fireEvent.click(await screen.findByRole("button", { name: "Buyer didn't show" }));
     const dialog = await screen.findByRole("dialog", { name: "The buyer didn't come?" });
     expect(within(dialog).getByText(/^A missed appointment counts as a late cancel/)).toBeTruthy();
@@ -302,7 +311,7 @@ describe("S028: the badge read's seed never replaces the shop dashboard's orders
     await new Promise((r) => setTimeout(r, 50));
     expect(screen.getByText("2 × Candle")).toBeTruthy();
     // Area 07 M4: the group head is the chip's words with its count.
-    expect(screen.queryByText("To make · 1")).toBeTruthy();
+    expect(screen.queryByText("To do · 1")).toBeTruthy();
     expect(orders.fetchShopOrders).toHaveBeenCalledTimes(1);
   });
 });

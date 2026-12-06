@@ -4,6 +4,7 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
+import { shopWords } from "./shopWords";
 
 export interface MyShopStrike {
   id: string;
@@ -35,5 +36,5 @@ const REASON_WORDS: Record<string, string> = {
 };
 
 export function shopStrikeReasonWords(reason: string): string {
-  return REASON_WORDS[reason] ?? "A Shops order problem";
+  return shopWords(REASON_WORDS[reason] ?? "A Shops order problem");
 }

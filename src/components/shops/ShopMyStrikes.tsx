@@ -9,11 +9,12 @@ import { Link } from "react-router-dom";
 import { formatShortDate } from "@/lib/format";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
+import "@/lib/i18n/enShopOrders";
 import { fetchMyShopStrikes, SHOP_STRIKE_LIMIT, shopStrikeReasonWords } from "@/lib/shops/strikes";
 import { ShopsNotice } from "./shopsUi";
 
 export default function ShopMyStrikes() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const strikes = useQuery({ queryKey: ["shops", "my-strikes"], queryFn: fetchMyShopStrikes, staleTime: 60_000, retry: false });
   const rows = strikes.data ?? [];
   if (rows.length === 0) return null;
@@ -22,21 +23,22 @@ export default function ShopMyStrikes() {
   // S046 (Shops audit 11-12): rows come soonest-ending first, and Shops opens once the count is back under the limit,
   // so the day is when strike number (count - limit + 1) ends, not always the first.
   const opensWith = rows.length - SHOP_STRIKE_LIMIT;
+  const day = (iso: string) => (lang === "es" ? new Date(iso).toLocaleDateString("es-US", { month: "short", day: "numeric" }) : formatShortDate(iso));
   const title = paused
-    ? `Shops is paused for you until ${formatShortDate(rows[opensWith].expires_at)}`
-    : `You have ${rows.length} Shops strike${rows.length === 1 ? "" : "s"}`;
+    ? t("sho.strike.pausedTitle", { date: day(rows[opensWith].expires_at) })
+    : t(rows.length === 1 ? "sho.strike.title1" : "sho.strike.title", { n: rows.length });
   return (
     <div data-testid="shop-my-strikes">
       <ShopsNotice title={title} tone={paused ? "warn" : "info"}>
         <p>
           {paused
-            ? `You have ${rows.length} Shops strikes. Shops opens again when ${opensWith === 0 ? "the first one ends" : `${opensWith + 1} of them have ended`}.`
-            : `At ${SHOP_STRIKE_LIMIT} strikes Shops pauses for you until one ends.`}
+            ? opensWith === 0 ? t("sho.strike.openFirst", { n: rows.length }) : t("sho.strike.openLater", { n: rows.length, m: opensWith + 1 })
+            : t("sho.strike.limit", { n: SHOP_STRIKE_LIMIT })}
         </p>
         <ul className="mt-2 space-y-1">
           {rows.map((s) => (
             <li key={s.id}>
-              {shopStrikeReasonWords(s.reason)}. Ends {formatShortDate(s.expires_at)}.
+              {t("sho.strike.row", { reason: shopStrikeReasonWords(s.reason), date: day(s.expires_at) })}
               {/* SHO-418: an admin strike says why, in the admin's own note. */}
               {s.member_note && <span className="block [overflow-wrap:anywhere]" data-testid="shop-strike-note">{t("shb.strike.note", { note: s.member_note })}</span>}
             </li>

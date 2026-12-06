@@ -107,8 +107,8 @@ describe("the order sheet when the shop delivers", () => {
 });
 
 describe("the ready-date prompt names how the order reaches the buyer (launch pass 1)", () => {
-  // @mutate src/components/shops/ShopOrderSheet.tsx |     : delivering \|\| helpring ? "Pick the delivery day" : "Pick the day you'll pick it up"; |     : "Pick the day you'll pick it up";
-  // @mutate src/components/shops/ShopOrderSheet.tsx |   const dayPlaceholder = chosen.some((l) => l.item.kind === "service" \|\| l.item.at_buyer === true) ? "Pick the day" |   const dayPlaceholder = false ? "Pick the day"
+  // @mutate src/components/shops/ShopOrderSheet.tsx |     : delivering \|\| helpring ? tr("sho.sheet.dayDelivery") : tr("sho.sheet.dayPickup"); |     : tr("sho.sheet.dayPickup");
+  // @mutate src/components/shops/ShopOrderSheet.tsx |   const dayPlaceholder = service ? tr("sho.sheet.dayService") |   const dayPlaceholder = false ? tr("sho.sheet.dayService")
   it("pickup says pick it up; a delivery says the delivery day", async () => {
     renderIt(<ShopOrderSheet shopId="s1" />);
     fireEvent.click(await screen.findByRole("button", { name: "One more Fig candle" }));

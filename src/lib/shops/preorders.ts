@@ -6,8 +6,11 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
+import { getLang } from "@/lib/i18n/currentLang";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { rpcErrorMessage } from "./rpcErrorCopy";
 import { formatCents } from "./formatCents";
+import { shopWords } from "./shopWords";
 import { invokeShopCheckoutAction, setupFeeChargedCents, type OrderTerms, type ShopOrder } from "./orders";
 
 /** The most days out a ready-by may be when it is set, and the one push (the SQL's limits). */
@@ -109,20 +112,22 @@ export function addDays(iso: string, days: number): string {
 
 /** "Dec 1" for a calendar date (no time zone drift). */
 export function shortDate(iso: string): string {
-  return new Date(isoToUtc(iso)).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  return new Date(isoToUtc(iso)).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 }
 
 /** "Preorder · ready by Dec 15". */
 export function preorderLabel(p: Pick<ItemPreorder, "ready_by">): string {
-  return `Preorder · ready by ${shortDate(p.ready_by)}`;
+  const date = shortDate(p.ready_by);
+  return wordInLang("shw.pre.label", `Preorder · ready by ${date}`, { date });
 }
 
 /** "12 of 20 ordered · ends Dec 1", "Goal reached: 20 ordered", or null without a goal. */
 export function goalProgressText(p: Pick<ItemPreorder, "goal" | "goal_by" | "ordered" | "goal_met" | "goal_missed">): string | null {
   if (p.goal == null || p.goal_by == null) return null;
-  if (p.goal_missed) return `Didn't reach ${p.goal} by ${shortDate(p.goal_by)}. Everyone was refunded.`;
-  if (p.goal_met) return `Goal reached: ${p.ordered} ordered`;
-  return `${p.ordered} of ${p.goal} ordered · ends ${shortDate(p.goal_by)}`;
+  const date = shortDate(p.goal_by);
+  if (p.goal_missed) return wordInLang("shw.pre.missed", `Didn't reach ${p.goal} by ${date}. Everyone was refunded.`, { n: p.goal, date });
+  if (p.goal_met) return wordInLang("shw.pre.met", `Goal reached: ${p.ordered} ordered`, { n: p.ordered });
+  return wordInLang("shw.pre.progress", `${p.ordered} of ${p.goal} ordered · ends ${date}`, { n: p.ordered, goal: p.goal, date });
 }
 
 /** Where a preorder stands for a buyer who has not ordered it, when it can't be ordered: closed, full, or missed. */
@@ -135,13 +140,15 @@ export function preorderClosedText(p: ItemPreorder): string | null {
 
 /** The plain charge and refund words the product page shows before the buyer pays. */
 export function preorderChargeText(p: Pick<ItemPreorder, "ready_by" | "goal" | "goal_by" | "goal_met">): string[] {
-  const words = ["You're charged now, in full."];
+  const words = [shopWords("You're charged now, in full.")];
   if (p.goal != null && p.goal_by != null && !p.goal_met) {
-    words.push(`If it doesn't reach ${p.goal} by ${shortDate(p.goal_by)}, you get a full refund automatically.`);
+    const goalBy = shortDate(p.goal_by);
+    words.push(wordInLang("shw.pre.goalRefund", `If it doesn't reach ${p.goal} by ${goalBy}, you get a full refund automatically.`, { n: p.goal, date: goalBy }));
   }
-  words.push(`If the shop doesn't have it ready by ${shortDate(addDays(p.ready_by, PREORDER_LATE_DAYS))}, you get a full refund automatically.`);
+  const lateBy = shortDate(addDays(p.ready_by, PREORDER_LATE_DAYS));
+  words.push(wordInLang("shw.pre.lateRefund", `If the shop doesn't have it ready by ${lateBy}, you get a full refund automatically.`, { date: lateBy }));
   // S2-019 (owner-approved preorder rule): a buyer cancel before ready is a full refund; the shop carries the card cost.
-  words.push("You can cancel until the shop marks it ready, for a full refund.");
+  words.push(shopWords("You can cancel until the shop marks it ready, for a full refund."));
   return words;
 }
 

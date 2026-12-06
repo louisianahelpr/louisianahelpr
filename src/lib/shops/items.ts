@@ -7,7 +7,9 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { rpcErrorMessage } from "./rpcErrorCopy";
+import { shopWords } from "./shopWords";
 import { blobToBase64, cleanListingPhoto, LISTING_PHOTO_UPLOAD_TYPES } from "@/lib/declutter/photos";
 import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
 import { removeShopObjects } from "./storageCleanup";
@@ -507,7 +509,9 @@ export function formatItemPrice(cents: number): string {
 
 /** "Ready now (6 left)", "Sold out", "Ready in 2 days", "Ready the same day". */
 export function readinessLabel(item: Pick<ShopItem, "stock_count" | "lead_time_days">): string {
-  if (item.stock_count != null) return item.stock_count > 0 ? `Ready now (${item.stock_count} left)` : "Sold out for now";
-  if (item.lead_time_days === 0) return "Ready the same day";
-  return `Ready in ${item.lead_time_days} ${item.lead_time_days === 1 ? "day" : "days"}`;
+  const left = item.stock_count;
+  if (left != null) return left > 0 ? wordInLang("shw.ready.now", `Ready now (${left} left)`, { n: left }) : shopWords("Sold out for now");
+  const n = item.lead_time_days;
+  if (n === 0) return shopWords("Ready the same day");
+  return wordInLang(n === 1 ? "shw.ready.inDay" : "shw.ready.inDays", `Ready in ${n} ${n === 1 ? "day" : "days"}`, { n });
 }

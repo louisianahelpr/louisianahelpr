@@ -10,18 +10,21 @@ import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/select";
 import { formatItemPrice, type ShopItem } from "@/lib/shops/items";
 import { findVariant, listValues, variantLabel, type ShopItemOptions } from "@/lib/shops/variants";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopOrders";
 
 import { lineKey } from "./shopCart";
 
 /** How many of one order line (a plain item, or one combination). */
 export function QuantityStepper({ label, max, value, onChange }: { label: string; max: number; value: number; onChange: (n: number) => void }) {
+  const { t } = useLanguage();
   return (
-    <div className="flex items-center gap-2" role="group" aria-label={`How many ${label}`}>
-      <Button type="button" size="icon" variant="outline" aria-label={`One less ${label}`} disabled={value <= 0} onClick={() => onChange(value - 1)}>
+    <div className="flex items-center gap-2" role="group" aria-label={t("sho.opt.howMany", { item: label })}>
+      <Button type="button" size="icon" variant="outline" aria-label={t("sho.opt.less", { item: label })} disabled={value <= 0} onClick={() => onChange(value - 1)}>
         <Minus className="h-4 w-4" aria-hidden />
       </Button>
       <span className="w-6 text-center text-ds-13 font-semibold" aria-live="polite">{value}</span>
-      <Button type="button" size="icon" variant="outline" aria-label={`One more ${label}`} disabled={value >= max} onClick={() => onChange(value + 1)}>
+      <Button type="button" size="icon" variant="outline" aria-label={t("sho.opt.more", { item: label })} disabled={value >= max} onClick={() => onChange(value + 1)}>
         <Plus className="h-4 w-4" aria-hidden />
       </Button>
     </div>
@@ -35,6 +38,7 @@ export default function ShopOrderOptions({ item, options, qty, maxPerLine, onQty
   maxPerLine: number;
   onQty: (key: string, n: number) => void;
 }) {
+  const { t } = useLanguage();
   const [picked, setPicked] = useState<string[]>(() => options.option_names.map((_, i) => listValues(options, i)[0] ?? ""));
   const variant = findVariant(options, picked);
   const inStock = variant && (variant.stock_count == null || variant.stock_count > 0);
@@ -48,7 +52,7 @@ export default function ShopOrderOptions({ item, options, qty, maxPerLine, onQty
           <label key={name} className="block min-w-0 space-y-1">
             <span className="block truncate text-ds-11 font-medium text-muted-foreground" aria-hidden data-option-name="">{name}</span>
             <NativeSelect
-              aria-label={`${name} for ${item.title}`}
+              aria-label={t("sho.opt.for", { name, item: item.title })}
               value={picked[i]}
               onChange={(e) => setPicked((p) => p.map((x, j) => (j === i ? e.target.value : x)))}
             >
@@ -59,7 +63,7 @@ export default function ShopOrderOptions({ item, options, qty, maxPerLine, onQty
       </div>
       <div className="flex items-center justify-between gap-3">
         <p className="text-ds-11 text-muted-foreground">
-          {!variant ? "That combination isn't offered." : !inStock ? "Sold out." : `${formatItemPrice(variant.price_cents)} each`}
+          {!variant ? t("sho.opt.notOffered") : !inStock ? t("sho.item.soldOut") : t("sho.sheet.each", { price: formatItemPrice(variant.price_cents) })}
         </p>
         {variant && inStock && (
           <QuantityStepper
@@ -72,7 +76,7 @@ export default function ShopOrderOptions({ item, options, qty, maxPerLine, onQty
       </div>
       {others.length > 0 && (
         <p className="text-ds-11 text-muted-foreground">
-          Also in this order: {others.map((v) => `${variantLabel(v.values)} × ${qty[lineKey(item.id, v.id)]}`).join(", ")}
+          {t("sho.opt.also", { list: others.map((v) => `${variantLabel(v.values)} × ${qty[lineKey(item.id, v.id)]}`).join(", ") })}
         </p>
       )}
     </li>

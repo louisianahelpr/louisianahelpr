@@ -6,7 +6,7 @@ import type { MsgKey } from "@/lib/i18n/en";
  * way to the thing blocking it. The dialog now keeps it on screen: words by the server's `code` (both languages), and
  * a button to the screen that clears it. A refusal with no known code (an older deploy) shows the server's sentence.
  */
-export type DeleteRefusalCode = "job" | "series" | "declutter" | "declutter_held" | "shops" | "money_owed" | "fee_owed";
+export type DeleteRefusalCode = "job" | "series" | "declutter" | "declutter_held" | "shops" | "shop_payout" | "money_owed" | "fee_owed";
 
 export interface DeleteRefusal {
   code: DeleteRefusalCode | null;
@@ -16,7 +16,7 @@ export interface DeleteRefusal {
   message: string;
 }
 
-const CODES: readonly DeleteRefusalCode[] = ["job", "series", "declutter", "declutter_held", "shops", "money_owed", "fee_owed"];
+const CODES: readonly DeleteRefusalCode[] = ["job", "series", "declutter", "declutter_held", "shops", "shop_payout", "money_owed", "fee_owed"];
 
 /** A 409 from delete-own-account as a refusal; null for any other failure (those stay a toast to retry). */
 export function readDeleteRefusal(err: unknown, body: Record<string, unknown> | null, message: string): DeleteRefusal | null {
@@ -35,11 +35,15 @@ export function deleteRefusalView(r: DeleteRefusal): { body: MsgKey | null; acti
       return r.side === "seller"
         ? { body: "deleteRefusal.shopsSeller", action: { label: "deleteRefusal.openShopDashboard", to: "/shops/dashboard" } }
         : { body: "deleteRefusal.shopsBuyer", action: { label: "deleteRefusal.openMyOrders", to: "/shops/orders" } };
+    case "shop_payout":
+      return { body: "deleteRefusal.shopPayout", action: { label: "deleteRefusal.openShopDashboard", to: "/shops/dashboard" } };
     case "series":
       return { body: "deleteRefusal.series", action: { label: "deleteRefusal.openMyJobs", to: "/jobs?tab=posted" } };
     case "job":
-    case "declutter":
       return { body: "deleteRefusal.job", action: { label: "deleteRefusal.openMyJobs", to: "/jobs?tab=posted" } };
+    case "declutter":
+      // A Declutter sale not held yet, or a Helpr delivery (task, pay, a pay raise) still running: not a job.
+      return { body: "deleteRefusal.declutter", action: { label: "deleteRefusal.openDeclutter", to: "/declutter" } };
     case "declutter_held":
       return { body: "deleteRefusal.declutterHeld", action: { label: "deleteRefusal.openDeclutter", to: "/declutter?tab=buying" } };
     case "money_owed":

@@ -32,7 +32,8 @@ interface DeleteAccountDialogProps {
   accountDeleted: boolean;
   /** Sign out and leave. Fired by the final panel's only button. */
   onAcknowledgeDeleted: () => void;
-  /** SHO-478: the server's refusal (409), shown inside step 2. Optional: null or absent shows nothing. */
+  /** SHO-478: the server's refusal (409), shown inside step 2. FTU-0609: in step 1 too (the read-only check when it
+   *  opens), in place of Continue. Optional: null or absent shows nothing. */
   refusal?: DeleteRefusal | null;
   /**
    * Extra rows for the "Kept, without your name" column.
@@ -343,11 +344,14 @@ export function DeleteAccountDialog({
         // Olive, not alert: Continue deletes nothing. The ONE alert button in
         // the flow (and in the app, spec v2 §9.26) is step 2's delete.
         primaryLabel={t("deleteAccount.continue")}
+        // FTU-0609: the read-only check already said no, so there is nothing to continue to.
+        primaryHidden={refusal !== null}
         primaryTone="bark"
         primaryHaptic="warning"
         onPrimary={(e) => { e.preventDefault(); setDeleteStep(2); }}
         secondaryLabel={t("deleteAccount.cancel")}
       >
+        {refusal !== null && <DeleteAccountRefusal refusal={refusal} onLeave={() => handleOpenChange(false)} />}
         <WhatHappens />
         <RetentionSummary extraKeptItems={extraKeptItems} />
         <TakeABreak onGo={() => handleOpenChange(false)} />

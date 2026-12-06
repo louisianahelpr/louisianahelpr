@@ -564,6 +564,9 @@ async function metaForShop(id: string, url: string): Promise<Meta | null> {
   if (!name) return unavailableShopMeta(url);
   const what = [clean(shop.category_label, 60), clean(shop.area_label, 80)].filter(Boolean).join(" in ");
   const about = clean(shop.about, 140);
+  // Q2-04 review: a paused shop answers {id, name, paused: true} (S044). It stays noindex after the flip, as
+  // PublicShopView does after JS loads, so Google never indexes a thin "<Shop> is paused" page.
+  const indexable = shopsOpen && (shop as { paused?: unknown }).paused !== true;
   return {
     title: `${name} — Helpr`,
     ogTitle: name,
@@ -571,8 +574,8 @@ async function metaForShop(id: string, url: string): Promise<Meta | null> {
     url,
     // SHO-008: indexed once Shops is open to everyone; until then noindex in the page AND the header (vercel.json no
     // longer sends X-Robots-Tag for /shops/<id>, so this response says it itself).
-    robots: shopsOpen ? SHOP_ROBOTS_OPEN : SHOP_ROBOTS,
-    noindexHeader: !shopsOpen,
+    robots: indexable ? SHOP_ROBOTS_OPEN : SHOP_ROBOTS,
+    noindexHeader: !indexable,
     image: shopImage(shop),
     cdnCache: SHOP_CDN_CACHE,
   };

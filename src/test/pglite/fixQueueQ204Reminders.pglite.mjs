@@ -95,6 +95,9 @@ const CASES = [
   { name: "9:30 AM", seller: U(11), held: "2026-12-08 09:30:00-06" },
   { name: "11 PM", seller: U(12), held: "2026-12-08 23:00:00-06" },
   { name: "2 PM (control)", seller: U(13), held: "2026-12-08 14:00:00-06" },
+  // Q2-04 review: drops just after quiet hours end, before (8:01) and after (8:25) the first daytime sweep at 8:02.
+  { name: "8:01 AM", seller: U(14), held: "2026-12-08 08:01:00-06" },
+  { name: "8:25 AM", seller: U(15), held: "2026-12-08 08:25:00-06" },
 ];
 for (const [i, c] of CASES.entries()) {
   await q(`INSERT INTO public.shop_orders VALUES ($1, $2, $3, $4, 'held', $5::timestamptz + interval '24 hours', false)`,
@@ -144,6 +147,15 @@ check(/by 9:30 AM tomorrow/.test(by("9:30 AM", "Answer the new order")?.message 
   CASES.find((c) => c.name === "9:30 AM").rows);
 check(local(by("2 PM (control)", "Answer the new order")?.at) === "8:02 AM" && local(by("2 PM (control)", "Order drops soon")?.at) === "12:02 PM",
   "a 2 PM order is reminded exactly as before (8:02 AM, then 12:02 PM)", CASES.find((c) => c.name === "2 PM (control)").rows);
+
+check(/by 8:01 AM tomorrow/.test(by("8:01 AM", "Order drops soon")?.message ?? "") && local(by("8:01 AM", "Order drops soon").at) === "8:22 PM"
+  && local(by("8:01 AM", "Answer the new order")?.at) === "8:02 PM",
+  "Q2-04 review 8:01 AM: \"Answer the new order\" at 8:02 PM, \"Order drops soon\" at the 8:22 PM last call",
+  CASES.find((c) => c.name === "8:01 AM").rows);
+check(local(by("8:25 AM", "Answer the new order")?.at) === "8:22 PM"
+  && /by 8:25 AM tomorrow/.test(by("8:25 AM", "Order drops soon")?.message ?? "") && local(by("8:25 AM", "Order drops soon").at) === "8:32 PM",
+  "Q2-04 review 8:25 AM: both reminders the evening before (8:22 PM, then 8:32 PM), not one with minutes left at 8:02 AM",
+  CASES.find((c) => c.name === "8:25 AM").rows);
 
 console.log(failures ? `\n${failures} FAILED` : "\nALL PASS");
 process.exit(failures ? 1 : 0);

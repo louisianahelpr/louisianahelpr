@@ -5,8 +5,8 @@ import { deleteRefusalView, type DeleteRefusal } from "@/lib/deleteRefusal";
 import "@/lib/i18n/enScreens"; // registers the deleteRefusal.* words
 
 /**
- * SHO-478: why the account can't be deleted yet, inside step 2 where the member pressed Delete (it was a toast that
- * vanished). The same rounded card as step 1's "what happens" list, role="alert", the words in the member's language
+ * SHO-478: why the account can't be deleted yet, inside the dialog: step 1 from the read-only check (FTU-0609), or
+ * step 2 where the member pressed Delete (it was a toast that vanished). The same rounded card as step 1's "what happens" list, role="alert", the words in the member's language
  * by the server's code, and one button to the screen that clears it (closing the dialog on the way).
  */
 export function DeleteAccountRefusal({ refusal, onLeave }: { refusal: DeleteRefusal; onLeave: () => void }) {

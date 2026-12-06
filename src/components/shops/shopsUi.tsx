@@ -140,12 +140,13 @@ export function ShopsGate({ children, title, backTo, skeleton, allowOpenOrders =
     enabled: allowOpenOrders && settled && !!uid,
   });
   if (enabled) return <>{children}</>;
-  if (settled && failed) return <ShopsCheckFailed title={title} backTo={backTo} sectionRoot={!!skeleton} onRetry={tryAgain} />;
   if (settled && allowOpenOrders && uid && openOrder.data === true) {
     return <ShopsPausedContext.Provider value>{children}</ShopsPausedContext.Provider>;
   }
   // A failed read is "no open order": the member sees Coming soon, as before (fails closed).
   const checking = settled && allowOpenOrders && !!uid && openOrder.isPending && openOrder.fetchStatus !== "idle";
+  // After the open-order branch (Q2-04 review): a member with an open order keeps it on a failed switch read.
+  if (settled && failed && !checking) return <ShopsCheckFailed title={title} backTo={backTo} sectionRoot={!!skeleton} onRetry={tryAgain} />;
   if (settled && !checking) return <ShopsOpensSoon title={title} backTo={backTo} sectionRoot={!!skeleton} />;
   // A section's own root (/shops) passes its section frame: a sub-screen's AppPage draws a back arrow there.
   if (skeleton) return <>{skeleton}</>;

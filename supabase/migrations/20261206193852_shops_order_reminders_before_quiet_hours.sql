@@ -8,7 +8,9 @@
 -- Now, shop orders only: in the last half hour before quiet hours (8:20 to 8:50 PM; the sweep runs every 10 minutes,
 -- declutter-book-by-reminders '2-59/10'), a rung whose window has no daytime run left is sent then:
 --   rung 2 when the order drops before 8:00 AM tomorrow ("Order drops soon ... by 2:00 AM tomorrow"),
---   rung 1 when it drops by 10:00 AM tomorrow (its rung-1 window ends before 8:00 AM; rung 2 still comes at 8:00 AM).
+--   rung 1 when it drops by 10:00 AM tomorrow (its rung-1 window ends before 8:00 AM; rung 2 still comes at 8:00 AM),
+--   and rung 2 at a later last-call run when it drops by 8:30 AM and rung 1 is already out (the morning would leave
+--   minutes, or no run at all before 8:02, for "Order drops soon"). Holds at 8:01 and 8:25 AM get both the evening before.
 -- Everything else is unchanged: one send per rung, at most 2 per order per Louisiana day, test orders skipped, the
 -- same words, Declutter's offer and refund reminders untouched. A rung sent at 8:20 PM also goes by text: sms_claim_due
 -- holds texts only from 9:00 PM.
@@ -16,7 +18,7 @@
 -- marked CHANGED (SHO-226) are new.
 -- MONEY: none. AUTHZ: none new (service_role only, grants kept). REPLAY-SAFE: CREATE OR REPLACE.
 -- Proof: src/test/pglite/fixQueueQ204Reminders.pglite.mjs (the real needs_you_reminder_quiet; a sweep every 10
--- minutes over two days for orders held at 2 AM, 9:30 AM and 11 PM; 3x; NEW_MIGRATION=skip red). Guard:
+-- minutes over two days for orders held at 2 AM, 8:01 AM, 8:25 AM, 9:30 AM and 11 PM; 3x; NEW_MIGRATION=skip red). Guard:
 -- src/test/fixQueue1203/q2-04.test.tsx.
 
 CREATE OR REPLACE FUNCTION public.sweep_needs_you_reminders(p_now timestamptz DEFAULT now())
@@ -87,6 +89,13 @@ BEGIN
       v_rung := 2;
     ELSIF r.step = 'shop_order' AND v_last_call AND r.deadline <= v_night_end THEN
       -- CHANGED (SHO-226): its last 2 hours are all overnight, so "Order drops soon" goes now.
+      v_rung := 2;
+    ELSIF r.step = 'shop_order' AND v_last_call AND r.deadline <= v_night_end + interval '30 minutes'
+          AND EXISTS (SELECT 1 FROM public.needs_you_reminder_sends s
+                       WHERE s.user_id = r.to_id AND s.step = r.step AND s.ref_id = r.ref_id
+                         AND s.deadline = r.deadline AND s.rung >= 1) THEN
+      -- CHANGED (SHO-226, review): it drops by 8:30 AM, so the morning would leave minutes (or, by 8:02, no run at
+      -- all) for "Order drops soon". Once "Answer the new order" is out, it goes at the next last-call run instead.
       v_rung := 2;
     ELSE
       v_rung := 1;

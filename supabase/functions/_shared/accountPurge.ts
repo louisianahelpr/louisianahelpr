@@ -149,6 +149,15 @@ const LIVE_STATUS_FILTER =
   // charge the deleted poster's card (lh-silent-failure review #13).
   "payment_status.in.(escrow,payout_pending,held)";
 
+export interface FindActiveWorkOptions {
+  /**
+   * FTU-0609: the read-only check when the delete dialog opens writes nothing, so the member's unpaid Shops payment
+   * pages are still open. The delete itself closes them first (closeUnpaidShopPages), so the check must not count
+   * them either, or it would refuse a delete that goes through. False only for that check.
+   */
+  countUnpaidShopPages?: boolean;
+}
+
 export interface ActiveWorkResult {
   /** False means we could not determine it — the caller must fail closed. */
   ok: boolean;
@@ -160,7 +169,7 @@ export interface ActiveWorkResult {
    * held on one). Its own copy, because what unblocks it is ending the series
    * (or leaving it), not finishing a job (owner decision Q407 (7)).
    */
-  reason?: "job" | "series" | "declutter" | "declutter_held" | "shops" | "money_owed" | "fee_owed";
+  reason?: "job" | "series" | "declutter" | "declutter_held" | "shops" | "shop_payout" | "money_owed" | "fee_owed";
   /** SHO-478: for reason "shops", whether the member is the order's buyer or its shop (picks the screen to open). */
   shopSide?: "buyer" | "seller";
 }
@@ -303,6 +312,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export async function findActiveWork(
   admin: PurgeCapableClient,
   userId: string,
+  opts: FindActiveWorkOptions = {},
 ): Promise<ActiveWorkResult> {
   if (!UUID_RE.test(userId)) {
     console.error("[accountPurge] findActiveWork called with a non-UUID id");
@@ -340,7 +350,7 @@ export async function findActiveWork(
   //     the shop: a Stripe page open, a card held, or an accepted order not
   //     yet handed over. The database refuses the deletion too
   //     (shop_orders_open_has_parties); this says why in plain words.
-  const shopOrder = await findShopOrderInFlight(admin, userId);
+  const shopOrder = await findShopOrderInFlight(admin, userId, opts.countUnpaidShopPages !== false);
   if (!shopOrder.ok || shopOrder.active) return shopOrder;
 
   // 1e. Money still owed TO this member that only their account can receive
@@ -421,6 +431,10 @@ export const SHOP_ORDER_OPEN_STATUSES = ["awaiting_hold", "held", "accepted"];
 export const DECLUTTER_HELD_BLOCKS_DELETION_MESSAGE =
   "You have a Declutter sale with money held, because the handover hasn't been confirmed yet. Ask the other person to confirm it, or report a problem on the order in Buying or Selling. You can delete your account once it's settled.";
 
+/** SHO-478: a shop still owed a payout for an order (shop_payouts pending, failed or held for review). */
+export const SHOP_PAYOUT_BLOCKS_DELETION_MESSAGE =
+  "Your shop is still owed a payout for an order. You can delete your account once it's paid.";
+
 export const SHOPS_BLOCKS_DELETION_MESSAGE =
   "You have a Shops order in progress: a card hold waiting for the shop's answer, or an accepted order. Withdraw an order you're waiting on (or, for your own shop, accept or decline it), and let accepted orders finish, before deleting your account.";
 
@@ -452,12 +466,12 @@ export async function closeUnpaidShopPages(admin: PurgeCapableClient, userId: st
 }
 
 /** A Shops order this member is a party to that is still in progress (fail closed on a read error). */
-async function findShopOrderInFlight(admin: PurgeCapableClient, userId: string): Promise<ActiveWorkResult> {
+async function findShopOrderInFlight(admin: PurgeCapableClient, userId: string, countUnpaidPages: boolean): Promise<ActiveWorkResult> {
   const rows: PostgrestLike<{ id: string; seller_id?: string | null }[]> = await admin
     .from("shop_orders")
     .select("id, seller_id")
     .or(`buyer_id.eq.${userId},seller_id.eq.${userId}`)
-    .in("status", SHOP_ORDER_OPEN_STATUSES)
+    .in("status", countUnpaidPages ? SHOP_ORDER_OPEN_STATUSES : SHOP_ORDER_OPEN_STATUSES.filter((st) => st !== "awaiting_hold"))
     .limit(1);
   if (rows.error) {
     // Before the Shops orders migration is live the table does not exist: no order can be in progress.
@@ -489,7 +503,7 @@ async function findShopOrderInFlight(admin: PurgeCapableClient, userId: string):
     return { ok: false, active: false, detail: owed.error.message };
   }
   if (owed.data && owed.data.length > 0) {
-    return { ok: true, active: true, detail: `shop payout ${owed.data[0].id}`, reason: "shops" };
+    return { ok: true, active: true, detail: `shop payout ${owed.data[0].id}`, reason: "shop_payout" };
   }
   return { ok: true, active: false };
 }

@@ -920,4 +920,7 @@ export const es: Record<MsgKey, string> = {
   "deleteRefusal.openMyJobs": "Abrir mis trabajos",
   "deleteRefusal.openDeclutter": "Abrir Declutter",
   "deleteRefusal.openEarnings": "Abrir mis ganancias",
+  // Q2-04 review.
+  "deleteRefusal.shopPayout": "Todavía se le debe un pago a su tienda por un pedido. Podrá eliminar su cuenta cuando se pague.",
+  "deleteRefusal.declutter": "Tiene una venta o una entrega de Declutter en curso. Deje que termine, o cancélela desde el pedido. Después podrá eliminar su cuenta.",
 };

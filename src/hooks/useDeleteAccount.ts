@@ -34,12 +34,18 @@ import { readDeleteRefusal, type DeleteRefusal } from "@/lib/deleteRefusal";
  * phone). The edge function validates the legacy "DELETE MY ACCOUNT" phrase.
  * The mapping lives here, once, rather than in each caller.
  *
- * ── There is deliberately no client-side pre-check ──────────────────────────
+ * ── The check lives on the server ──────────────────────────────────────────
  * `delete-own-account` refuses (409) while the user is party to an in-flight
  * job or holds escrow, with a human message and (SHO-478) a `code`. The refusal
- * stays inside step 2 (`refusal`), in the member's language by code, with a
+ * stays inside the dialog (`refusal`), in the member's language by code, with a
  * button to the screen that clears it. One guard, server-side, where it has to
  * live anyway.
+ *
+ * FTU-0609: the same guard is asked first, read-only (`{ check: true }`), the
+ * moment step 1 opens, so a member who can't delete yet learns it before
+ * typing DELETE and proving who they are. Step 1 then shows the refusal in
+ * place of Continue. Any other answer (an older deploy, a network blip) shows
+ * nothing: the delete itself still checks.
  */
 
 /** What the dialog asks the user to type. */
@@ -64,7 +70,8 @@ export interface UseDeleteAccount {
     onDelete: (confirmIdentity: () => Promise<boolean>) => void;
     accountDeleted: boolean;
     onAcknowledgeDeleted: () => void;
-    /** SHO-478: why the server refused (409), shown inside step 2; null when nothing was refused. */
+    /** SHO-478: why the server refused (409), shown in the dialog; null when nothing was refused. FTU-0609: also the
+     *  read-only check's answer when step 1 opens, which hides Continue. */
     refusal: DeleteRefusal | null;
   };
 }
@@ -80,6 +87,24 @@ export function useDeleteAccount(): UseDeleteAccount {
   const [deleted, setDeleted] = useState(false);
   // SHO-478: a refusal stays on screen inside the dialog (it was a toast gone in about 4 seconds).
   const [refusal, setRefusal] = useState<DeleteRefusal | null>(null);
+  // FTU-0609: the read-only check's refusal, asked when step 1 opens. Kept apart from `refusal` so going back a step
+  // never clears it. `checkRun` drops an answer from an earlier opening.
+  const [checkRefusal, setCheckRefusal] = useState<DeleteRefusal | null>(null);
+  const checkRun = useRef(0);
+
+  const runCheck = async () => {
+    const run = ++checkRun.current;
+    try {
+      const res = await supabase.functions.invoke("delete-own-account", { body: { check: true } });
+      if (!res?.error || run !== checkRun.current) return;
+      const message = await functionErrorMessage(res.error, "");
+      const refused = readDeleteRefusal(res.error, await functionErrorBody(res.error), message);
+      if (refused && run === checkRun.current) setCheckRefusal(refused);
+    } catch (err: unknown) {
+      // Fail open on the pre-check only: the delete itself still refuses, inside step 2.
+      console.warn("[deleteAccount] pre-check failed", err);
+    }
+  };
 
   // `finish` can be reached twice from one tap. "Done" is a
   // `DialogSecondaryAction` inside a `role="alertdialog"`, so dialog.tsx wraps
@@ -198,7 +223,9 @@ export function useDeleteAccount(): UseDeleteAccount {
       setConfirmText("");
       setDeleted(false);
       setRefusal(null);
+      setCheckRefusal(null);
       setOpen(true);
+      void runCheck();
     },
     isOpen: shouldBeOpen,
     dialogProps: {
@@ -220,7 +247,7 @@ export function useDeleteAccount(): UseDeleteAccount {
       onDelete: (confirmIdentity) => { void handleDelete(confirmIdentity); },
       accountDeleted: deleted,
       onAcknowledgeDeleted: () => { void finish(); },
-      refusal,
+      refusal: refusal ?? checkRefusal,
     },
   };
 }

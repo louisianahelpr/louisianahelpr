@@ -36,7 +36,7 @@
 // @mutate src/pages/shops/ShopPage.tsx |   if (lastAnswer === true) return <ShopView />; |   if (useFeatureStatus("shops").on) return <ShopView />;
 // @mutate supabase/migrations/20261105230819_shops_reviews_and_rating.sql | GRANT EXECUTE ON FUNCTION public.shops_public_shop(uuid) TO anon, authenticated, service_role; | GRANT EXECUTE ON FUNCTION public.shops_public_shop(uuid) TO authenticated, service_role;
 // @mutate supabase/migrations/20261203192627_shops_social_pages.sql |     'storefront', v_s.storefront,\n    'offers_selling', v_s.offers_selling, |     'storefront', v_s.storefront, 'owner_id', v_s.owner_id,\n    'offers_selling', v_s.offers_selling,
-// @mutate api/share.ts |     robots: shopsOpen ? SHOP_ROBOTS_OPEN : SHOP_ROBOTS, |     robots: SHOP_ROBOTS_OPEN,
+// @mutate api/share.ts |     robots: indexable ? SHOP_ROBOTS_OPEN : SHOP_ROBOTS, |     robots: SHOP_ROBOTS_OPEN,
 // @mutate vercel.json | "source": "/shops/:path((?![0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$).*)",\n      "headers": [\n        {\n          "key": "X-Robots-Tag",\n          "value": "noindex" | "source": "/shops/:path((?![0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$).*)",\n      "headers": [\n        {\n          "key": "X-Robots-Tag",\n          "value": "index"
 // @mutate public/robots.txt | Allow: /shops/ | Allow: /shopz/
 // @mutate src/lib/shops/publicShop.ts |     url: shopLink(shop.id), |     url: SHOP_LINK_ORIGIN,

@@ -335,6 +335,9 @@ export const enScreens = {
   "deleteRefusal.openMyJobs": "Open my jobs",
   "deleteRefusal.openDeclutter": "Open Declutter",
   "deleteRefusal.openEarnings": "Open my earnings",
+  // Q2-04 review: a shop still owed a payout, and a Declutter sale or delivery still running, get their own words.
+  "deleteRefusal.shopPayout": "Your shop is still owed a payout for an order. You can delete your account once it's paid.",
+  "deleteRefusal.declutter": "You have a Declutter sale or delivery still in progress. Let it finish, or cancel it from the order. Then you can delete your account.",
 } as const;
 
 addEnglish(enScreens);

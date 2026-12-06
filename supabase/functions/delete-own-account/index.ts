@@ -2,7 +2,7 @@ import { serve } from "../_shared/buildStamp.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeadersFull as corsHeaders } from "../_shared/cors.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
-import { closeUnpaidShopPages, DECLUTTER_HELD_BLOCKS_DELETION_MESSAGE, describeDeleteError, findActiveWork, findFeeDebtOwed, purgeAccount, FEE_DEBT_BLOCKS_DELETION_MESSAGE, MONEY_OWED_BLOCKS_DELETION_MESSAGE, SERIES_BLOCKS_DELETION_MESSAGE, SHOPS_BLOCKS_DELETION_MESSAGE } from "../_shared/accountPurge.ts";
+import { closeUnpaidShopPages, DECLUTTER_HELD_BLOCKS_DELETION_MESSAGE, describeDeleteError, findActiveWork, findFeeDebtOwed, purgeAccount, FEE_DEBT_BLOCKS_DELETION_MESSAGE, MONEY_OWED_BLOCKS_DELETION_MESSAGE, SERIES_BLOCKS_DELETION_MESSAGE, SHOP_PAYOUT_BLOCKS_DELETION_MESSAGE, SHOPS_BLOCKS_DELETION_MESSAGE } from "../_shared/accountPurge.ts";
 import { publicErrorMessage } from "../_shared/publicError.ts";
 import { REAUTH_REQUIRED_CODE, REAUTH_REQUIRED_MESSAGE, REAUTH_WINDOW_SECONDS, signedInWithin } from "../_shared/recentSignIn.ts";
 
@@ -11,11 +11,13 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
-  const rl = await checkRateLimit(req, {
-    windowMs: 300_000,
-    maxRequests: 3,
-    keyPrefix: "delete-own-account",
-  });
+  // FTU-0609: `{ check: true }` is the read-only check the dialog runs when step 1 opens. It has its own budget, so
+  // opening the dialog a few times never uses up the three deletes.
+  const body = await readBody(req);
+  const checkOnly = body.check === true;
+  const rl = await checkRateLimit(req, checkOnly
+    ? { windowMs: 300_000, maxRequests: 20, keyPrefix: "delete-own-account-check" }
+    : { windowMs: 300_000, maxRequests: 3, keyPrefix: "delete-own-account" });
   if (!rl.allowed) return rateLimitResponse(rl.retryAfter ?? 300, corsHeaders);
 
   try {
@@ -46,9 +48,9 @@ serve(async (req) => {
       });
     }
 
-    // Require confirmation phrase
-    const { confirmation } = await req.json();
-    if (confirmation !== "DELETE MY ACCOUNT") {
+    // Require confirmation phrase (not for the read-only check, which deletes nothing).
+    const { confirmation } = body;
+    if (!checkOnly && confirmation !== "DELETE MY ACCOUNT") {
       return new Response(JSON.stringify({ error: "Invalid confirmation" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -62,12 +64,16 @@ serve(async (req) => {
     // no password), which starts a session whose sign-in time is now; a token
     // that is merely refreshed keeps its old sign-in time and is refused here.
     // Checked before anything below writes (closeUnpaidShopPages does).
-    // getUser(token) above has already accepted this token.
-    if (!signedInWithin(token, REAUTH_WINDOW_SECONDS, Math.floor(Date.now() / 1000))) {
-      return new Response(JSON.stringify({ error: REAUTH_REQUIRED_MESSAGE, code: REAUTH_REQUIRED_CODE }), {
-        status: 403,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    // getUser(token) above has already accepted this token. The read-only
+    // check (FTU-0609) skips it: it writes and deletes nothing, and it runs
+    // BEFORE the member proves who they are, so a refusal comes first.
+    if (!checkOnly) {
+      if (!signedInWithin(token, REAUTH_WINDOW_SECONDS, Math.floor(Date.now() / 1000))) {
+        return new Response(JSON.stringify({ error: REAUTH_REQUIRED_MESSAGE, code: REAUTH_REQUIRED_CODE }), {
+          status: 403,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
     }
 
     // Refuse to delete while the user is party to an in-flight job or holds
@@ -86,14 +92,15 @@ serve(async (req) => {
     // 2-hour sweep would, so it cannot block the deletion (closeUnpaidShopPages).
     // Intended even when another check below then refuses the deletion: a page
     // paid afterwards is a closed order whose hold is released, no money lost.
-    const pages = await closeUnpaidShopPages(supabaseAdmin, user.id);
+    // The read-only check closes nothing; it asks findActiveWork to skip those pages instead.
+    const pages = checkOnly ? { ok: true } : await closeUnpaidShopPages(supabaseAdmin, user.id);
     if (!pages.ok) {
       return new Response(
         JSON.stringify({ error: "Couldn't verify account state. Please try again." }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
-    const active = await findActiveWork(supabaseAdmin, user.id);
+    const active = await findActiveWork(supabaseAdmin, user.id, { countUnpaidShopPages: !checkOnly });
 
     if (!active.ok) {
       // Fail closed — if we can't verify the account is safe to delete, don't.
@@ -109,6 +116,8 @@ serve(async (req) => {
             ? SERIES_BLOCKS_DELETION_MESSAGE
             : active.reason === "shops"
             ? SHOPS_BLOCKS_DELETION_MESSAGE
+            : active.reason === "shop_payout"
+            ? SHOP_PAYOUT_BLOCKS_DELETION_MESSAGE
             : active.reason === "money_owed"
             ? MONEY_OWED_BLOCKS_DELETION_MESSAGE
             : active.reason === "declutter_held"
@@ -135,6 +144,13 @@ serve(async (req) => {
     if (debt.active) {
       return new Response(JSON.stringify({ error: FEE_DEBT_BLOCKS_DELETION_MESSAGE, code: "fee_owed" }), {
         status: 409,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // FTU-0609: the read-only check stops here, before anything is erased. Nothing blocks the delete.
+    if (checkOnly) {
+      return new Response(JSON.stringify({ ok: true }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -194,3 +210,14 @@ serve(async (req) => {
     });
   }
 });
+
+/** The request's JSON body; an empty object when there is none or it isn't JSON (the confirmation check then refuses it). */
+async function readBody(req: Request): Promise<{ confirmation?: unknown; check?: unknown }> {
+  try {
+    const parsed: unknown = await req.json();
+    return parsed && typeof parsed === "object" ? (parsed as { confirmation?: unknown; check?: unknown }) : {};
+  } catch (_err) {
+    // Not JSON: no confirmation and no check flag, so the delete path answers 400 "Invalid confirmation".
+    return {};
+  }
+}

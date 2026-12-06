@@ -37,7 +37,7 @@ import { createSendHandlers } from "./messagesData/sendHandlers";
 import { fetchCounterpartyDeleted, flipToDeletedAccountThread, threadPairFilter } from "@/lib/deletedCounterparty";
 import { isTeamThreadKey, normalizeMessageRow, teamThreadKey, teamUserIdFromKey } from "@/lib/teamThread";
 import { buildTeamThreadPlaceholder } from "./messagesData/loadConversations";
-import { newestThreadWith, noThreadWithPersonCopy } from "./messagesData/personOnlyLink";
+import { fetchDeepLinkPerson, newestThreadWith, type DeepLinkPerson } from "./messagesData/personOnlyLink";
 import { readJobGiftCards, readJobTips } from "./messagesData/threadMoneyReads";
 
 /** Stable empty list so a cold cache doesn't hand consumers a new array
@@ -172,6 +172,8 @@ export function useMessagesData({
   // given up. Messages keeps a flag that names a thread in the URL until then, instead of stripping it
   // as stale before the inbox has even loaded.
   const [deepLinkSettled, setDeepLinkSettled] = useState(false);
+  // V-255: the person a `?userId=` link named when there is no chat with them; the inbox shows it until the page goes.
+  const [deepLinkPerson, setDeepLinkPerson] = useState<DeepLinkPerson | null>(null);
   // Whether THIS mount pushed the flagged history entry. A resumed URL (route memory, reload) already
   // carries the flag on an entry nobody here pushed, so a re-open replaces it WITHOUT the marker and
   // the in-app close replaces back to the list instead of popping out of Messages.
@@ -702,8 +704,8 @@ export function useMessagesData({
   ]);
 
   // V-255: `?userId=<person>` with no job opened the bare inbox ("No messages yet", no name, no box). It opens the
-  // newest chat with that person now, confirmed against a refetch like the links above; with none, the member reads
-  // why (a chat starts from a job), never a box no message could go through.
+  // newest chat with that person now, confirmed against a refetch like the links above; with none, the inbox keeps a
+  // notice with their name and photo saying how a chat starts (deepLinkPerson), never a box no message could go through.
   useEffect(() => {
     if (deepLinkHandled.current) return;
     if (!resolvedUserId || !allConversations) return;
@@ -726,7 +728,7 @@ export function useMessagesData({
         void openConvo(refreshed);
         return;
       }
-      toast(await noThreadWithPersonCopy(deepLinkUserId));
+      setDeepLinkPerson(await fetchDeepLinkPerson(deepLinkUserId));
     })().finally(settle);
   }, [allConversations, resolvedUserId, deepLinkJobId, deepLinkUserId, deepLinkTeamUserId, openConvo, loadConversations, queryClient]);
 
@@ -913,6 +915,8 @@ export function useMessagesData({
     openConvo,
     /** F27: a deep link / resumed thread URL has opened its thread or given up. */
     deepLinkSettled,
+    /** V-255: who a `?userId=` link named when the member has no chat with them (null otherwise). */
+    deepLinkPerson,
     refreshActiveThread,
     loadOlderMessages,
     patchConversationForMessage,

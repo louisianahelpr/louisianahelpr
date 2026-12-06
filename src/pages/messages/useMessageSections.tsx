@@ -14,6 +14,8 @@ import { useOpenToEveryoneAnswer } from "@/components/landing/useSectionsOpen";
 import type { Conversation } from "@/components/messages/types";
 import type { OrderTalkInbox } from "@/components/messages/DeclutterOrderTalkInbox";
 import type { SectionEmpty } from "@/components/messages/SectionInboxEmpty";
+import { deepLinkPersonLead } from "@/components/messages/DeepLinkPersonNotice";
+import type { DeepLinkPerson } from "@/pages/messages/messagesData/personOnlyLink";
 import { fetchMyOrderTalks, MY_ORDER_TALKS_KEY } from "@/lib/declutter/orderTalk";
 import { unreadOrderTalks } from "@/lib/declutter/orderTalkUnread";
 import { fetchShopTalkSummary, SHOP_TALKS_SUMMARY_KEY, SHOP_TALKS_UNREAD_EVENT } from "@/lib/shops/talkUnread";
@@ -58,7 +60,7 @@ function HomeTalkLead({ empty }: { empty: ReactNode }) {
  * messageSectionTabs for the one exception). Returns the chip row, the
  * chip's threads, and the empty state a section with no threads yet shows.
  */
-export function useMessageSections(conversations: Conversation[], allConversations: Conversation[] | undefined) {
+export function useMessageSections(conversations: Conversation[], allConversations: Conversation[] | undefined, deepLinkPerson: DeepLinkPerson | null = null) {
   const [params, setParams] = useSearchParams();
   const { prefs, visible } = useSectionPrefs();
   const shopsOn = useFeature("shops");
@@ -176,10 +178,16 @@ export function useMessageSections(conversations: Conversation[], allConversatio
   }
   // S2-016: shop chats sit above the threads under All (every one) and Unread (unread ones), as the Shops chip lists
   // them; with no threads they take the inbox's empty state's place.
-  const inboxLead =
+  const sectionLead =
     section === "all" && hasShopTalks ? ShopTalkLead
       : section === "unread" && shopUnread > 0 && !empty ? ShopTalkUnreadLead
         : null;
+  // V-255: a `?userId=` link to someone the member has no chat with leads the All inbox with who they are and why.
+  const personUnderAll = section === "all" ? deepLinkPerson : null;
+  const inboxLead = useMemo(
+    () => (personUnderAll ? deepLinkPersonLead(personUnderAll, sectionLead) : sectionLead),
+    [personUnderAll, sectionLead],
+  );
 
   // F420 (audit 11-10): the order chats are inbox rows, mixed with the threads newest first, under All and under the
   // Declutter chip (ConversationListBody), and the unread ones under Unread (#138). Not under Jobs, Shops or Homes.

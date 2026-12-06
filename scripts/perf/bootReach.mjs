@@ -342,8 +342,13 @@ export function declutterTabSplit(root, split = signedInSplit(root)) {
  * modules, so an importer under src/components (outside SHARED_DIR_RE) is invisible to it. useCloseOnBack (Back closes
  * a sheet) is imported by the item page's sheets AND by WhatNextSheet, which the job lists run (PaymentHeldDialog,
  * HelperDoneWhatNext). Unpinned it fell to declutter-item-pages, and /jobs fetched that whole chunk for it.
+ *
+ * useNotificationPermissionPrompt (the job-action event, land #5157 Q178): the apply flow (useApplyFlow, /jobs' first
+ * screen) raises it and Declutter's api does too. It rode boot until SessionManager's push ask left boot; unpinned it
+ * fell to declutter-item-pages and /jobs fetched that chunk and signed-in-shared for it (314 -> 362 KB gz, CI
+ * 47681205584). vite.config.ts's push-event group (priority 19) claims it before item-shared, so it is its own chunk.
  */
-export const ITEM_SHARED_PINNED_RE = /[\\/]src[\\/]hooks[\\/]useCloseOnBack\.ts$/;
+export const ITEM_SHARED_PINNED_RE = /[\\/]src[\\/]hooks[\\/](useCloseOnBack|useNotificationPermissionPrompt)\.ts$/;
 
 /** Modules vite.config.ts pins into declutter-item-pages by path, whatever the split says (L32, L46). */
 // talkTime/talkRead (Builder 1, 11-11): the item page used to reach them through DeclutterHandoverTalk, now lazy; unpinned

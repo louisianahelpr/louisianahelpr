@@ -1,13 +1,19 @@
 /**
  * Fix queue 1203 FTU-1325: /declutter?tab=wanted&answer=<id> with no ?item (the "I have this" on a profile,
  * wantedAnswerHref). Once the posts near the seller have loaded, it opens I have this on that post with no listing
- * picked, so the seller can offer one they already have. A post they already answered says so. A post that is closed
- * or out of reach falls back to the quick list the profile handed over in router state, or says why.
+ * picked, so the seller can offer one they already have. A post they already answered says so.
+ * Fix queue 1203 DEC-420: a post missing from a full read of the posts near the seller is closed or farther than its
+ * poster will travel, so a listing made for it could never answer it; that says why instead of opening the sell flow.
+ * Only when the read failed or came back at its cap (the server sends at most WANTED_NEAR_CAP) may the post still be
+ * in reach, and then the quick list the profile handed over in router state is the way to answer it.
  */
 import { useEffect } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import type { WantedNear } from "@/lib/declutter/wanted";
+
+/** declutter_wanted_browse's LIMIT: a read this long may have left an in-reach post off. */
+export const WANTED_NEAR_CAP = 50;
 
 interface NearPosts {
   data: WantedNear[] | undefined;
@@ -38,7 +44,8 @@ export function useWantedAnswerLink(near: NearPosts, open: (post: WantedNear) =>
   useEffect(() => {
     if (!answerId || viaAlert || isLoading) return;
     const post = isError ? undefined : (data ?? []).find((w) => w.id === answerId);
-    if (!post && quickList) {
+    const maybeInReach = isError || (data?.length ?? 0) >= WANTED_NEAR_CAP;
+    if (!post && quickList && maybeInReach) {
       navigate(quickList, { replace: true });
       return;
     }

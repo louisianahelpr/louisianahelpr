@@ -208,8 +208,10 @@ describe("Fix queue 1203 Q5-118: a profile's I have this can use a listing you a
     expect(at()).toBe("/declutter?tab=wanted");
   });
 
-  it("FTU-1325: a post out of reach falls back to the quick list; with none, it says why", () => {
-    const a = mount("/declutter?tab=wanted&answer=p9", [post("p1")], { quickList: quick });
+  it("FTU-1325: a post left off a full read falls back to the quick list; with none, it says why", () => {
+    // DEC-420 (Q4-30): only a read at its cap can have left an in-reach post off; a shorter read means out of reach.
+    const full = Array.from({ length: 50 }, (_, i) => post(`p${i + 10}`));
+    const a = mount("/declutter?tab=wanted&answer=p9", full, { quickList: quick });
     expect(a.open).not.toHaveBeenCalled();
     expect(a.at()).toBe(quick);
     cleanup();

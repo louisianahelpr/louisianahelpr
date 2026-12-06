@@ -295,6 +295,7 @@ export const enShopsBrowse = {
   "shb.held.hold": "Because an item wasn't approved lately, our team checks your new items until {date}.",
   "shb.held.other": "Our team will look at it soon and list it or tell you why not.",
   "shb.held.toast": "Sent for a quick check. {why}",
+  "shb.options.rentalHint": "Like Size or Color. Each combination gets its own price, and buyers pick one when they book.",
 } as const;
 
 addEnglish(enShopsBrowse);

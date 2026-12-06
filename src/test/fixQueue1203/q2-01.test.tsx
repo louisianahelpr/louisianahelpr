@@ -10,6 +10,10 @@
  * @mutate src/components/shops/ShopItemEditor.tsx |       return setShopItemStock(id as string, f.stockCount, f.leadTimeDays, stockBase.loaded); |       return setShopItemStock(id as string, f.stockCount, f.leadTimeDays);
  * @mutate src/components/shops/ShopItemOptionsEditor.tsx |           expected_stock: expectedStock(values), |
  * @mutate src/components/shops/ShopItemOptionsEditor.tsx |                 {!noStock && <div className="space-y-1"> |                 {<div className="space-y-1">
+ * @mutate scripts/ci/definer-exec-allowlist.json |     "shops_set_item_stock(uuid, integer, integer, integer)": "reviewed 2026-10-16 | "shops_set_item_stock(uuid, integer, integer)": "reviewed 2026-10-16
+ * @mutate scripts/ci/definer-exec-allowlist.json |     "shops_update_item(uuid, text, text, text, text, integer, integer, integer, integer)": "reviewed 2026-10-17 | "shops_update_item(uuid, text, text, text, text, integer, integer, integer)": "reviewed 2026-10-17
+ * @mutate scripts/ci/definer-exec-allowlist.json | the word check's own sentence (text_flag_reason) | booleans and the admin note, never the check reasons
+ * @mutate src/components/shops/ShopItemOptionsEditor.tsx |             ? tr("shb.options.rentalHint") |             ? "Like Size or Color, buyers pick one when they book."
  * @mutate src/components/shops/ShopItemEditor.tsx |       {id && status === "pending_review" && <ShopItemHeldNotice review={review.data} />} |
  * @mutate src/components/shops/ShopItemHeldNotice.tsx |   toast.warning(tr("shb.held.toast", { why: first \|\| tr("shb.held.other") })); |   toast.success(tr("shb.held.toast", { why: first \|\| tr("shb.held.other") }));
  * @mutate supabase/migrations/20261206180247_shops_items_q2_01.sql |   v := regexp_replace(v, '\m(bourbon street\| | v := regexp_replace(v, '\m(bourbon streetx\|
@@ -45,6 +49,8 @@ import ShopItemOptionsEditor from "@/components/shops/ShopItemOptionsEditor";
 import { toastWhyHeld } from "@/components/shops/ShopItemHeldNotice";
 import { itemFieldOfError } from "@/components/shops/shopItemEditorInputs";
 import { t } from "@/lib/i18n/language";
+import { enShopsBrowse } from "@/lib/i18n/enShopsBrowse";
+import { esShopsBrowse } from "@/lib/i18n/esShopsBrowse";
 
 const item = (over: Partial<ShopItem> = {}): ShopItem => ({
   id: "it1", kind: "made", subtype: "candles", status: "live", title: "Fig candle", description: "Soy wax.",
@@ -94,6 +100,10 @@ describe("SHO-110: a rental has no stock count", () => {
     await screen.findByRole("button", { name: "Save options" });
     expect(screen.queryByLabelText("Stock")).toBeNull();
     expect(screen.queryByText("Leave stock blank if you make each one to order.")).toBeNull();
+    // SHO-110: the rental hint is an i18n key with real Spanish, not hard-coded English.
+    expect(screen.getByText(t("shb.options.rentalHint"))).toBeTruthy();
+    expect(enShopsBrowse["shb.options.rentalHint"]).toBe("Like Size or Color. Each combination gets its own price, and buyers pick one when they book.");
+    expect(esShopsBrowse["shb.options.rentalHint"]).toBe("Como Tamaño o Color. Cada combinación tiene su propio precio, y los clientes eligen una al reservar.");
     fireEvent.click(screen.getByRole("button", { name: "Save options" }));
     await waitFor(() => expect(variantsApi.saveItemOptions).toHaveBeenCalledTimes(1));
     expect(variantsApi.saveItemOptions.mock.calls[0][2][0]).toMatchObject({ values: ["Big"], stock_count: null });
@@ -177,5 +187,37 @@ describe("SHO-113 and SHO-042: everyday words are not held or refused", () => {
     }
     // Each box alone still runs the whole filter (website and social checks included), unchanged.
     expect(live("shop_faq_clean_and_check")).toContain("COALESCE(public.shop_contact_leak_reason(NEW.question), public.shop_contact_leak_reason(NEW.answer))");
+  });
+});
+
+describe("SHO-111: the definer allowlist names the signatures this migration grants (check-live-privileges)", () => {
+  const MIG = readFileSync(join(ROOT, "supabase/migrations/20261206180247_shops_items_q2_01.sql"), "utf8");
+  const allow = JSON.parse(readFileSync(join(ROOT, "scripts/ci/definer-exec-allowlist.json"), "utf8")) as
+    Record<string, Record<string, string>>;
+  // Every SECURITY DEFINER function this migration grants to authenticated, as "name(arg types)".
+  const granted = [...blankSqlComments(MIG).matchAll(/GRANT EXECUTE ON FUNCTION public\.(\w+)\(([^)]*)\) TO [^;]*\bauthenticated\b/g)]
+    .map((m) => `${m[1]}(${m[2].split(",").map((a) => a.trim()).filter(Boolean).join(", ")})`);
+
+  it("SHO-111: the widened stock and edit RPCs are listed under their new signatures, the old ones gone", () => {
+    expect(granted.length).toBeGreaterThan(3);
+    for (const key of granted) expect(allow.authenticated[key], key).toBeTruthy();
+    for (const key of ["shops_set_item_stock(uuid, integer, integer, integer)", "shops_update_item(uuid, text, text, text, text, integer, integer, integer, integer)"]) {
+      expect(granted).toContain(key);
+      expect(allow.unscoped[key], key).toMatch(/p_expected_stock .*shops_stock_after_edit, 20261206180247/);
+      expect(allow.authenticated[key], key).toMatch(/p_expected_stock .*shops_stock_after_edit, 20261206180247/);
+    }
+    for (const stale of ["shops_set_item_stock(uuid, integer, integer)", "shops_update_item(uuid, text, text, text, text, integer, integer, integer)"]) {
+      expect(allow.authenticated[stale], stale).toBeUndefined();
+      expect(allow.unscoped[stale], stale).toBeUndefined();
+    }
+  });
+
+  it("SHO-112: shops_my_item_review's reason says what it now returns, and never ai_flag_reason", () => {
+    const why = allow.authenticated["shops_my_item_review(uuid)"];
+    expect(why).toMatch(/^reviewed \d{4}-\d{2}-\d{2} \(Q14\): /);
+    expect(why).toContain("the word check's own sentence (text_flag_reason)");
+    expect(why).toContain("hold_until");
+    expect(why).toContain("never ai_flag_reason");
+    expect(why).not.toContain("never the check reasons");
   });
 });

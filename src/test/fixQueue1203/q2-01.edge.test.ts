@@ -1,5 +1,6 @@
 /**
- * Fix queue 12-03, packet Q2-01 (edge part): DEC-284 (same problem: SHO-259).
+ * Fix queue 12-03, packet Q2-01 (edge part): DEC-284 (same problem: SHO-259, which also holds merged finding 14#14:
+ * shop-checkout's held-refund settle page on a TEST-mode order).
  *
  * Owner rule: test data never reaches the owner. A test (seed) payee's payout that gives up after 12 tries, or keeps
  * failing a step, must go to the digest (postSlackOpsAlert's `seed`), and a Shops order paid in Stripe TEST mode must
@@ -12,6 +13,7 @@
  * @mutate supabase/functions/declutter-money/index.ts |             seed: await payeeSeed(p.seller_id), stripeTestMode: testOrder, |             seed: false, stripeTestMode: false,
  * @mutate supabase/functions/declutter-money/index.ts |          kind: "payout_failed", severity: "critical", seed: await payeeSeed(p.manager_id), |          kind: "payout_failed", severity: "critical",
  * @mutate supabase/functions/declutter-money/index.ts |      seed: await payeeSeed(about?.payee ?? null), stripeTestMode: about?.testMode === true, |      seed: false, stripeTestMode: false,
+ * @mutate supabase/functions/shop-checkout/index.ts |       stripeTestMode: mode === "test",\n |
  */
 import { describe, it, expect, beforeEach } from "vitest";
 import { loadEdgeFunction } from "../edge/harness";
@@ -153,5 +155,51 @@ describe("SHO-259: a Shops payout on a Stripe TEST-mode order never pages the ow
     expect(page, JSON.stringify(alerts())).toBeTruthy();
     expect(page?.stripeTestMode === true).toBe(false);
     expect(page?.seed === true).toBe(false);
+  });
+});
+
+// SHO-259 (merged 14#14): an admin settling a held Shops refund with a LARGER Stripe refund pages ops, but a Stripe
+// TEST-mode order's page is muted (stripeTestMode), the same rule as every other Shops money page.
+describe("SHO-259 (14#14): a held refund settled on a Stripe TEST-mode order never pages the owner", () => {
+  const ADMIN = "0000000d-0000-4000-8000-000000000009";
+  const ROW = "0000000d-0000-4000-8000-0000000000ee";
+  const order = (live: boolean) => ({
+    id: ORDER, buyer_id: BUYER, seller_id: SELLER, status: "refunded", items_cents: 1800, premium_cents: 160,
+    stripe_checkout_session_id: live ? "cs_live_q201" : "cs_test_q201", stripe_payment_intent_id: "pi_q201",
+    payment_livemode: live, captured_at: "2026-10-18T10:00:00Z", capture_attempts: 0,
+  });
+  async function settleLarger(live: boolean) {
+    setEnv({
+      SUPABASE_URL: "https://x.supabase.co",
+      SUPABASE_ANON_KEY: "anon-key",
+      SUPABASE_SERVICE_ROLE_KEY: "service-key",
+      STRIPE_SECRET_KEY: "sk_live_q201",
+      STRIPE_TEST_SECRET_KEY: "sk_test_q201",
+    });
+    scenario.authUser = { id: ADMIN, email: "admin@test.dev", email_confirmed_at: "2026-10-01T00:00:00Z" };
+    scenario.reads.test_accounts = { rows: [] };
+    scenario.reads.user_roles = { rows: [{ role: "admin" }] };
+    scenario.reads.shop_refunds = { rows: [{ id: ROW, order_id: ORDER, stripe_payment_intent_id: "pi_q201", refund_cents: 1906, status: "held_for_review" }] };
+    scenario.reads.shop_orders = { rows: [order(live)] };
+    scenario.rpc.shops_admin_settle_held_refund = { result: "settled", refund_id: ROW, adopted_hand_refund: true, owed_cents: 1906, over_refunded_cents: 150 };
+    stripeMock.refunds.retrieve.mockResolvedValue({ id: "re_q201", amount: 2056, status: "succeeded", payment_intent: "pi_q201" });
+    const fn = await loadEdgeFunction("shop-checkout");
+    const res = await fn.fetch(fn.request({ headers: { Authorization: "Bearer member-jwt" }, body: {
+      action: "admin_settle_held_refund", refund_row_id: ROW, refund_id: "re_q201", note: "Refunded by phone",
+    } }));
+    expect(res.status).toBe(200);
+    return alerts().find((a) => /LARGER Stripe refund/.test(String(a.title)));
+  }
+
+  it("SHO-259: on a TEST-mode order the LARGER-refund page is marked stripeTestMode (muted)", async () => {
+    const page = await settleLarger(false);
+    expect(page).toBeTruthy();
+    expect(page?.stripeTestMode).toBe(true);
+  });
+
+  it("SHO-259: on a live order it still pages, not muted (the floor)", async () => {
+    const page = await settleLarger(true);
+    expect(page).toBeTruthy();
+    expect(page?.stripeTestMode === true).toBe(false);
   });
 });

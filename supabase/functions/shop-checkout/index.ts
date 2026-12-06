@@ -186,9 +186,15 @@ async function readOrder(admin: Db, orderId: string): Promise<OrderMoneyRow | nu
 async function stripeForOrder(
   admin: Db, o: Pick<OrderMoneyRow, "buyer_id" | "seller_id" | "payment_livemode" | "stripe_checkout_session_id">, kind: MoneyKind,
 ): Promise<Stripe> {
-  const mode = shopOrderMode({ livemode: o.payment_livemode, checkout_session_id: o.stripe_checkout_session_id })
+  return stripeFor(await stripeModeForOrder(admin, o, kind));
+}
+
+/** The Stripe mode of an order's existing money (stripeForOrder's choice), for a caller that also needs the mode. */
+async function stripeModeForOrder(
+  admin: Db, o: Pick<OrderMoneyRow, "buyer_id" | "seller_id" | "payment_livemode" | "stripe_checkout_session_id">, kind: MoneyKind,
+): Promise<StripeMode> {
+  return shopOrderMode({ livemode: o.payment_livemode, checkout_session_id: o.stripe_checkout_session_id })
     ?? await stripeModeForParties(admin, [o.buyer_id, o.seller_id], { kind });
-  return stripeFor(mode);
 }
 
 /** The shop's private pickup address as a Stripe Tax address (the place a pickup sale is sourced to). */
@@ -1439,7 +1445,8 @@ async function adminSettleHeldRefund(body: Record<string, unknown>, userId: stri
   if (!row) return json({ error: "refund_not_found" }, 404);
   const o = await readOrder(admin, row.order_id as string);
   if (!o?.stripe_payment_intent_id) return json({ error: "refund_not_found" }, 404);
-  const refund = await retrieveRefund(await stripeForOrder(admin, o, "read"), refundId);
+  const mode = await stripeModeForOrder(admin, o, "read");
+  const refund = await retrieveRefund(stripeFor(mode), refundId);
   if (!refund) return json({ error: "refund_not_found" }, 404);
   const refundPi = typeof refund.payment_intent === "string" ? refund.payment_intent : refund.payment_intent?.id ?? null;
   // 11-07 (option B): a two-charge order's refund made on the rest's payment is settled with "other: <the refund ids>"
@@ -1463,6 +1470,8 @@ async function adminSettleHeldRefund(body: Record<string, unknown>, userId: stri
       message: `Refund ${refundId} gave the buyer $${(Number(refund.amount) / 100).toFixed(2)}; this order's refund owed $${(Number(settled.owed_cents ?? 0) / 100).toFixed(2)}. `
         + `The $${(Number(settled.over_refunded_cents) / 100).toFixed(2)} difference (the card fee and its tax the app keeps) went back too: recover it or record why.`,
       fields: { ShopRefund: rowId, Order: String(row.order_id), Refund: refundId, Admin: userId },
+      // SHO-259 (14#14): a Stripe TEST-mode order's settle never pages the owner (test data never reaches her).
+      stripeTestMode: mode === "test",
     });
   }
   return json({ settled: true, result: settled.result ?? null, over_refunded_cents: Number(settled.over_refunded_cents ?? 0) });

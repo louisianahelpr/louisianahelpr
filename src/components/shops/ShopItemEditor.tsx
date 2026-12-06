@@ -13,7 +13,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import ShopItemStartPhotos from "./ShopItemStartPhotos";
 import ShopItemPhotosSection from "./ShopItemPhotosSection";
-import { cents, dollars, fromItem, itemFieldOfError, wholeNumber, type Draft, type ItemField } from "./shopItemEditorInputs";
+import { cents, dollars, fromItem, itemFieldOfError, useLoadedStock, wholeNumber, type Draft, type ItemField } from "./shopItemEditorInputs";
+import ShopItemHeldNotice, { toastWhyHeld } from "./ShopItemHeldNotice";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -113,6 +114,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
   const id = item?.id ?? null;
   const status = item?.status ?? "draft";
   const [d, setD] = useState<Draft>(() => fromItem(item));
+  const stockBase = useLoadedStock(item, setD);
   // The form as of the last render, for an AI answer that lands after more typing (S2-006).
   const dRef = useRef(d);
   dRef.current = d;
@@ -170,7 +172,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
   const review = useQuery({
     queryKey: ["shops", "item-review", id],
     queryFn: () => fetchMyItemReview(id as string),
-    enabled: !!id && (status === "rejected" || status === "draft"),
+    enabled: !!id && (status === "rejected" || status === "draft" || status === "pending_review"),
   });
 
   const fields = () => ({
@@ -181,15 +183,16 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
     priceCents: cents(d.price),
     // A download is ready at once and never runs out (20261108182917).
     leadTimeDays: digital ? 0 : wholeNumber(d.lead, "invalid_lead_time"),
-    // SHO-108: a service is booked, never kept ready, so it never sends a count (its stock box is hidden).
-    stockCount: !digital && d.kind !== "service" && d.readyNow ? wholeNumber(d.stock, "invalid_stock") : null,
+    // SHO-108 / SHO-110: a service or a rental is booked, never kept ready, so it never sends a count (no stock box).
+    stockCount: !digital && d.kind !== "service" && d.kind !== "rental" && d.readyNow ? wholeNumber(d.stock, "invalid_stock") : null,
   });
 
   const save = useMutation({
-    mutationFn: async () => (id ? { savedId: id, next: await updateShopItem(id, fields()) } : { savedId: await createShopItem(fields()), next: "draft" }),
+    mutationFn: async () => (id ? { savedId: id, next: await updateShopItem(id, fields(), stockBase.loaded) } : { savedId: await createShopItem(fields()), next: "draft" }),
     onSuccess: async ({ savedId, next }) => {
       // A live item's edit stays live unless it changes the kind or type, or a check flags the new words (owner 2026-11-05).
-      toast.success(next === "live" ? "Saved. It's still on your shop." : next === "pending_review" ? "Saved. Our checks sent it for a quick review." : "Saved as a draft.");
+      if (next === "pending_review") void toastWhyHeld(savedId, tr); // SHO-112: why it waits
+      else toast.success(next === "live" ? "Saved. It's still on your shop." : "Saved as a draft.");
       // S054: the photos held before the first save go onto the new item now, in order.
       if (!id && held.length > 0) {
         let failed = 0;
@@ -207,6 +210,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
       // Wait for the list to hold the new item before the form switches to it.
       await qc.invalidateQueries({ queryKey: ["shops", "items"] });
       if (!id) onCreated(savedId);
+      else stockBase.reseed();
     },
     onError: errorUnderFieldOrToast,
   });
@@ -214,11 +218,11 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
   const stock = useMutation({
     mutationFn: () => {
       const f = fields();
-      return setShopItemStock(id as string, f.stockCount, f.leadTimeDays);
+      return setShopItemStock(id as string, f.stockCount, f.leadTimeDays, stockBase.loaded);
     },
     onSuccess: () => {
-      toast.success(d.kind === "service" ? tr("shb.edit.noticeSaved") : "Stock and ready time saved.");
-      refresh();
+      toast.success(d.kind === "service" || d.kind === "rental" ? tr("shb.edit.noticeSaved") : "Stock and ready time saved.");
+      void qc.invalidateQueries({ queryKey: ["shops", "items"] }).then(stockBase.reseed);
     },
     onError: errorUnderFieldOrToast,
   });
@@ -293,7 +297,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
     mutationFn: async () => {
       const itemId = id as string;
       // Unsaved edits are saved first, so the confirmations match what is listed.
-      if (JSON.stringify(fromItem(item)) !== JSON.stringify(d)) await updateShopItem(itemId, fields());
+      if (JSON.stringify(fromItem(item)) !== JSON.stringify(d)) await updateShopItem(itemId, fields(), stockBase.loaded);
       await attestShopItem(itemId, need);
       if (d.kind === "home_food" && cottage.data && !cottage.data.confirmed) await confirmCottageYear();
       // The photo check is best effort: if it does not answer, the word check decides (the server fails open, as Declutter).
@@ -305,7 +309,8 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
       return publishShopItem(itemId);
     },
     onSuccess: (next) => {
-      toast.success(next === "live" ? "Listed on your shop." : "Sent for a quick review. It shows on your shop once approved.");
+      if (next === "live") toast.success("Listed on your shop.");
+      else void toastWhyHeld(id as string, tr); // SHO-112: why it waits
       refresh();
       void qc.invalidateQueries({ queryKey: ["shops", "cottage"] });
       onDone();
@@ -355,6 +360,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
           Changes stay on your shop right away. Changing what kind of item it is, or its type, takes it off until you publish it again.
         </p>
       )}
+      {id && status === "pending_review" && <ShopItemHeldNotice review={review.data} />}
       {id && status === "pending_review" && (
         <p className="text-ds-13 text-muted-foreground" data-testid="item-waiting-save-note">
           This item is waiting for review. Saving takes it out of review; publish it again after.
@@ -370,7 +376,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
           onChange={(e) => {
             const kind = e.target.value as ShopItemKind;
             // SHO-108: a service has no "ready now" count, so switching to one clears it.
-            setD((x) => ({ ...x, kind, subtype: SHOP_ITEM_TYPES[kind][0], ...(kind === "service" ? { readyNow: false, stock: "" } : {}) }));
+            setD((x) => ({ ...x, kind, subtype: SHOP_ITEM_TYPES[kind][0], ...(kind === "service" || kind === "rental" ? { readyNow: false, stock: "" } : {}) }));
             setTicked([]);
             setKindPicked(true);
           }}
@@ -459,7 +465,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
         )}
       </div>
       {/* Area 07 M10 (design audit 11-18): a service is booked, never kept ready, so it has no "ready now" stock. */}
-      {!digital && d.kind !== "service" && (
+      {!digital && d.kind !== "service" && d.kind !== "rental" && (
       <div className="space-y-2">
         {hasOptions ? (
           <>
@@ -472,14 +478,14 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
         <div className="flex items-center gap-2" data-testid="item-ready-row">
           <Checkbox id="item-ready" checked={d.readyNow} onCheckedChange={(v) => set("readyNow", v === true)} aria-describedby="item-ready-hint" />
           <Label htmlFor="item-ready" className="flex min-h-11 flex-1 flex-col justify-center font-normal leading-snug">
-            <span>{d.kind === "rental" ? "I have some to rent out now" : "I have some ready now"}</span>
+            <span>I have some ready now</span>
             <span id="item-ready-hint" className="text-ds-11 text-muted-foreground">{STOCK_HINT}</span>
           </Label>
         </div>
         )}
         {d.readyNow && !hasOptions && (
           <div className="space-y-1.5">
-            <Label htmlFor="item-stock">{d.kind === "rental" ? "How many you can rent out" : "How many are ready"}</Label>
+            <Label htmlFor="item-stock">How many are ready</Label>
             <Input id="item-stock" type="number" min={0} max={9999} value={d.stock} onChange={(e) => set("stock", e.target.value)} {...fieldErrorProps("stock")} />
             {fieldErrorLine("stock")}
           </div>
@@ -503,7 +509,7 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
         </Button>
         {id && !draft && status !== "rejected" && !digital && (
           <Button type="button" variant="outline" disabled={stock.isPending} onClick={() => stock.mutate()}>
-            {d.kind === "service" ? tr("shb.edit.saveNotice") : hasOptions ? "Save ready time" : "Save stock and ready time"}
+            {d.kind === "service" || d.kind === "rental" ? tr("shb.edit.saveNotice") : hasOptions ? "Save ready time" : "Save stock and ready time"}
           </Button>
         )}
         <Button type="button" variant="ghost" onClick={() => (unsaved ? setConfirmLeave(true) : onDone())}>Cancel</Button>

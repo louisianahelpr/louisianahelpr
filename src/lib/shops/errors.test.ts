@@ -19,7 +19,7 @@
  *  4. Social pages (20261203192627, owner 12-03, no website box: Q3 no): the shop text refusal and both FAQ
  *     refusals point at the Social pages box, and still show as the server wrote them.
  * @mutate supabase/migrations/20261203192627_shops_social_pages.sql | ' in a question or answer. Keep phone numbers, emails, websites and social accounts off your questions and answers. Add your social pages under Social pages instead.'; | ' in a question or answer. Keep phone numbers, emails, websites and social accounts off your shop; Louisiana Helpr does not allow contact details in Shops.';
- * @mutate supabase/migrations/20261203192627_shops_social_pages.sql | ' across your questions and answers. Keep phone numbers, emails, websites and social accounts off your questions and answers. Add your social pages under Social pages instead.'; | ' across your questions and answers. Add your website and social pages under Social pages instead.';
+ * @mutate supabase/migrations/20261206180247_shops_items_q2_01.sql | ' across your questions and answers. Keep phone numbers, emails, websites and social accounts off your questions and answers. Add your social pages under Social pages instead.'; | ' across your questions and answers. Add your website and social pages under Social pages instead.';
  * @mutate src/lib/shops/errors.ts |   if (e.code === "23514" && / Add your social pages under Social pages instead\.$/.test(message)) return socialPagesRefusal(message); |
  *
  *  5. In Spanish the Social pages tail of each refusal reads in Spanish (shb.err.shopTextSocialPages /

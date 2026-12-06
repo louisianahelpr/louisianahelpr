@@ -35,6 +35,8 @@ export interface VariantInput {
   price_cents: number;
   stock_count: number | null;
   active: boolean;
+  /** SHO-111: the count this combination had when the form loaded (left out for a new combination). */
+  expected_stock?: number | null;
 }
 
 function withWords<T>(result: { data: T; error: { message: string } | null }, words: (e: unknown) => string | null): T {
@@ -66,7 +68,11 @@ export async function saveItemOptions(itemId: string, optionNames: string[], var
   const data = withWords(await supabase.rpc("shops_set_item_variants", {
     p_item_id: itemId,
     p_option_names: optionNames,
-    p_variants: variants.map((v) => ({ values: v.values, price_cents: v.price_cents, stock_count: v.stock_count, active: v.active })),
+    // SHO-111: a saved combination carries the count the form loaded, so the server keeps a count an order moved.
+    p_variants: variants.map((v) => ({
+      values: v.values, price_cents: v.price_cents, stock_count: v.stock_count, active: v.active,
+      ...(v.expected_stock === undefined ? {} : { expected_stock: v.expected_stock }),
+    })),
   }), (e) => rpcErrorMessage("shops_set_item_variants", e));
   return (data as { held_for_review?: boolean } | null)?.held_for_review === true;
 }

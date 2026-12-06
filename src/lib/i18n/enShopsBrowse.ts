@@ -285,6 +285,16 @@ export const enShopsBrowse = {
   "shb.sos.waiting": "Waiting for a check. Once we check it, your shop shows \"Registered business\".",
   "shb.sos.registered": "Checked. Your shop shows \"Registered business\".",
   "shb.sos.notFound": "We couldn't find this number on the Louisiana Secretary of State site. Check it and save again.",
+  // Fix queue 12-03 Q2-01 (SHO-110, SHO-111): stock refusals.
+  "shb.err.rentalNoStock": "A rental comes back after each booking, so it has no count to save.",
+  "shb.err.stockChanged": "An order changed your stock since you opened this. Reload to see it.",
+  // Fix queue 12-03 Q2-01 (SHO-112): why a held item waits.
+  "shb.held.title": "Waiting for a quick check by our team",
+  "shb.held.word": "{reason} If that's a mistake, you don't need to do anything. Our team will list it. To change it, edit the words and publish again.",
+  "shb.held.photo": "Our photo check wants a person to look at a photo. Our team will list it or tell you why not.",
+  "shb.held.hold": "Because an item wasn't approved lately, our team checks your new items until {date}.",
+  "shb.held.other": "Our team will look at it soon and list it or tell you why not.",
+  "shb.held.toast": "Sent for a quick check. {why}",
 } as const;
 
 addEnglish(enShopsBrowse);

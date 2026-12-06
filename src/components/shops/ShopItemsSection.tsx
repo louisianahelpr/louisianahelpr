@@ -165,7 +165,7 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
                 {/* Variants (20261106165310): option lists for a saved item. S2-003: not for a download, whose checkout
                     charges one price and never asks for an option. SHO-109: above Publish, so they are seen first. */}
                 {open.kind !== "digital" && (
-                  <ShopItemOptionsEditor shopId={shopId} itemId={open.id} basePriceCents={open.price_cents} onDirtyChange={setOptionsDirty} />
+                  <ShopItemOptionsEditor shopId={shopId} itemId={open.id} basePriceCents={open.price_cents} onDirtyChange={setOptionsDirty} noStock={open.kind === "rental"} />
                 )}
                 {/* Preorders (20261108184654): sell a made, home-food or farm item before it is made. */}
                 <ShopItemPreorderEditor shopId={shopId} item={open} hasOptions={!!options.data?.has(open.id)} onDirtyChange={setPreorderDirty} />

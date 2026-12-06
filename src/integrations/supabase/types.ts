@@ -24449,6 +24449,9 @@ export type Database = {
           attested: boolean
           review_note: string
           text_flagged: boolean
+          text_flag_reason: string | null
+          photo_flagged: boolean
+          hold_until: string | null
         }[]
       }
       shops_my_pickup_address: {
@@ -24527,7 +24530,7 @@ export type Database = {
         Returns: boolean
       }
       shops_set_item_stock: {
-        Args: { p_item_id: string; p_lead_time_days: number; p_stock_count: number }
+        Args: { p_expected_stock?: number; p_item_id: string; p_lead_time_days: number; p_stock_count: number }
         Returns: number
       }
       shops_shop_cancel_order: {
@@ -24537,9 +24540,14 @@ export type Database = {
       shops_shop_faqs: { Args: { p_shop_id: string }; Returns: Json }
       shops_shop_policies: { Args: { p_shop_id: string }; Returns: Json }
       shops_shop_items: { Args: { p_shop_id: string }; Returns: Json }
+      shops_stock_after_edit: {
+        Args: { p_expected: number; p_sent: number; p_stored: number }
+        Returns: number
+      }
       shops_update_item: {
         Args: {
           p_description: string
+          p_expected_stock?: number
           p_item_id: string
           p_kind: string
           p_lead_time_days: number

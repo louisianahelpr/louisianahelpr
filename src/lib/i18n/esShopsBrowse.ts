@@ -275,4 +275,14 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.sos.waiting": "Esperando revisión. Cuando lo revisemos, su tienda mostrará \"Registered business\".",
   "shb.sos.registered": "Revisado. Su tienda muestra \"Registered business\".",
   "shb.sos.notFound": "No encontramos este número en el sitio del Secretario de Estado de Luisiana. Revíselo y guarde de nuevo.",
+  // Fix queue 12-03 Q2-01 (SHO-110, SHO-111).
+  "shb.err.rentalNoStock": "Un alquiler regresa después de cada reserva, así que no tiene cantidad que guardar.",
+  "shb.err.stockChanged": "Un pedido cambió su inventario desde que abrió esto. Vuelva a cargar la página para verlo.",
+  // Fix queue 12-03 Q2-01 (SHO-112).
+  "shb.held.title": "Esperando una revisión rápida de nuestro equipo",
+  "shb.held.word": "{reason} Si es un error, no tiene que hacer nada. Nuestro equipo lo publicará. Para cambiarlo, edite las palabras y publíquelo de nuevo.",
+  "shb.held.photo": "Nuestra revisión de fotos quiere que una persona vea una foto. Nuestro equipo lo publicará o le dirá por qué no.",
+  "shb.held.hold": "Como un artículo no fue aprobado hace poco, nuestro equipo revisa sus artículos nuevos hasta el {date}.",
+  "shb.held.other": "Nuestro equipo lo revisará pronto y lo publicará o le dirá por qué no.",
+  "shb.held.toast": "Enviado para una revisión rápida. {why}",
 };

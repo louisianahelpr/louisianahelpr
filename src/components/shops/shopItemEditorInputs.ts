@@ -2,6 +2,8 @@
  * ShopItemEditor's input readers (split out of ShopItemEditor.tsx for componentSizeRatchet, train 1112-i): the price in
  * cents, a whole-number box, the dollars label, and which field a server refusal is about (S041).
  */
+import { useState, type Dispatch, type SetStateAction } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { priceBoxText, type ShopItem, type ShopItemKind } from "@/lib/shops/items";
 
 export const cents = (s: string) => Math.round(Number(s.replace(/[$,\s]/g, "")) * 100);
@@ -21,6 +23,8 @@ export const dollars = (c: number) => `$${(c / 100).toLocaleString("en-US", { ma
 export type ItemField = "title" | "price" | "lead" | "stock";
 const FIELD_OF_CODE: Record<string, ItemField> = {
   invalid_title: "title", invalid_price: "price", invalid_lead_time: "lead", invalid_stock: "stock",
+  // SHO-111: an order moved the count since the form opened; said under the stock box.
+  stock_changed: "stock",
 };
 export function itemFieldOfError(err: unknown): ItemField | null {
   const msg = String((err as { message?: unknown } | null)?.message ?? "");
@@ -52,3 +56,21 @@ export const fromItem = (i: ShopItem | null): Draft => ({
   readyNow: i?.stock_count != null,
   stock: i?.stock_count != null ? String(i.stock_count) : "",
 });
+
+/**
+ * SHO-111 (fix queue 12-03 Q2-01): the stock count the item form loaded. Every save sends it (p_expected_stock), so
+ * the server keeps a count an order moved since then and refuses a changed one. After a save, `reseed` starts the
+ * form's count again from the refetched items list (call it once that refetch is done).
+ */
+export function useLoadedStock(item: ShopItem | null, setD: Dispatch<SetStateAction<Draft>>) {
+  const qc = useQueryClient();
+  const [loaded, setLoaded] = useState<number | null>(item?.stock_count ?? null);
+  const reseed = () => {
+    const fresh = qc.getQueriesData<ShopItem[]>({ queryKey: ["shops", "items"] })
+      .flatMap(([, list]) => list ?? []).find((i) => i.id === item?.id);
+    if (!fresh) return;
+    setLoaded(fresh.stock_count);
+    setD((x) => ({ ...x, readyNow: fresh.stock_count != null, stock: fresh.stock_count != null ? String(fresh.stock_count) : "" }));
+  };
+  return { loaded, reseed };
+}

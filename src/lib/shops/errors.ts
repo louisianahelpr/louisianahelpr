@@ -278,6 +278,9 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   digital_no_pickup: "A download has no pickup to confirm.",
   digital_no_stock: "A download has no stock count and no wait.",
   service_no_stock: "A service is booked, not kept in stock, so it has no count to save.",
+  // Fix queue 12-03 Q2-01 (20261206180247): SHO-110 a rental has no count; SHO-111 an order moved the count.
+  rental_no_stock: "A rental comes back after each booking, so it has no count to save.",
+  stock_changed: "An order changed your stock since you opened this. Reload to see it.",
   files_required: "Add 1 to 5 files for buyers to download.",
   file_type_not_allowed: "Upload a PDF, ZIP, PNG or JPG file.",
   file_too_big: "Each file can be up to 100 MB.",
@@ -354,6 +357,8 @@ export const SHOPS_ERROR_KEYS = {
   accepted_after_ready_date: "shb.err.acceptedAfterReadyDate",
   custom_orders_need_setup: "shb.err.customOrdersNeedSetup",
   service_no_stock: "shb.err.serviceNoStock",
+  rental_no_stock: "shb.err.rentalNoStock",
+  stock_changed: "shb.err.stockChanged",
   review_window_closed: "shb.err.reviewWindowClosed",
   service_no_delivery: "shb.err.serviceNoDelivery",
   already_reported: "shb.err.alreadyReported",

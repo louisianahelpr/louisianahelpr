@@ -226,13 +226,26 @@ export async function createShopItem(f: ShopItemFields): Promise<string> {
   return rpcData(await supabase.rpc("shops_create_item", itemArgs(f)), (e) => rpcErrorMessage("shops_create_item", e)) as string;
 }
 
-export async function updateShopItem(itemId: string, f: ShopItemFields): Promise<string> {
-  return rpcData(await supabase.rpc("shops_update_item", { p_item_id: itemId, ...itemArgs(f) }), (e) => rpcErrorMessage("shops_update_item", e)) as string;
+/**
+ * SHO-111: `expectedStock` is the stock count the form loaded (null: it had none). The server keeps a count an order
+ * moved since then, and refuses a changed one (stock_changed), so a save never undoes an accepted order. Left out,
+ * the server writes what is sent (the old behaviour).
+ */
+const expectedArg = (expectedStock: number | null | undefined) =>
+  expectedStock === undefined ? {} : { p_expected_stock: expectedStock as number };
+
+export async function updateShopItem(itemId: string, f: ShopItemFields, expectedStock?: number | null): Promise<string> {
+  return rpcData(
+    await supabase.rpc("shops_update_item", { p_item_id: itemId, ...itemArgs(f), ...expectedArg(expectedStock) }),
+    (e) => rpcErrorMessage("shops_update_item", e),
+  ) as string;
 }
 
-export async function setShopItemStock(itemId: string, stockCount: number | null, leadTimeDays: number): Promise<void> {
+export async function setShopItemStock(itemId: string, stockCount: number | null, leadTimeDays: number, expectedStock?: number | null): Promise<void> {
   rpcData(
-    await supabase.rpc("shops_set_item_stock", { p_item_id: itemId, p_stock_count: stockCount as number, p_lead_time_days: leadTimeDays }),
+    await supabase.rpc("shops_set_item_stock", {
+      p_item_id: itemId, p_stock_count: stockCount as number, p_lead_time_days: leadTimeDays, ...expectedArg(expectedStock),
+    }),
     (e) => rpcErrorMessage("shops_set_item_stock", e),
   );
 }
@@ -263,9 +276,22 @@ export async function publishShopItem(itemId: string): Promise<"pending_review" 
   return rpcData(await supabase.rpc("shops_publish_item", { p_item_id: itemId }), (e) => rpcErrorMessage("shops_publish_item", e)) as "pending_review" | "live";
 }
 
-export async function fetchMyItemReview(itemId: string): Promise<{ review_note: string | null; ai_flagged: boolean; text_flagged: boolean } | null> {
+/**
+ * The owner's own item's review. SHO-112 (20261206180247): why a held item waits: the word check's sentence, whether a
+ * photo waits for a person, and the end of the 30-day check after a rejection (null when none is ahead).
+ */
+export interface MyItemReview {
+  review_note: string | null;
+  ai_flagged: boolean;
+  text_flagged: boolean;
+  text_flag_reason?: string | null;
+  photo_flagged?: boolean;
+  hold_until?: string | null;
+}
+
+export async function fetchMyItemReview(itemId: string): Promise<MyItemReview | null> {
   const rows = rpcData(await supabase.rpc("shops_my_item_review", { p_item_id: itemId }), (e) => rpcErrorMessage("shops_my_item_review", e));
-  return ((rows ?? []) as { review_note: string | null; ai_flagged: boolean; text_flagged: boolean }[])[0] ?? null;
+  return ((rows ?? []) as MyItemReview[])[0] ?? null;
 }
 
 export async function fetchCottageStatus(): Promise<CottageStatus> {

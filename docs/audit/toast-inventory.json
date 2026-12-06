@@ -257,7 +257,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 206,
+      "line": 207,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -267,7 +267,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 230,
+      "line": 231,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -277,7 +277,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 264,
+      "line": 265,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -287,7 +287,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 265,
+      "line": 266,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -297,7 +297,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 266,
+      "line": 267,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -307,7 +307,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 319,
+      "line": 320,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -317,7 +317,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 338,
+      "line": 339,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -327,7 +327,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 346,
+      "line": 347,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

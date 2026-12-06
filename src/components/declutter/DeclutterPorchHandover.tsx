@@ -222,6 +222,8 @@ export function PickupStatus({
   // FTU-0837: while the buyer's 24 hours to check it run (and the seller's payout waits), the bar says "Checking it".
   const checkUntil = useBuyerCheckWindow(orderId, h.data?.status === "handed_over");
   // DEC-184: a failed read used to return null and drop the tracker, the Next line and the money note with no word.
+  // Q4-31 review: a seller card renders part="status" and part="money" apart; only the status part says so (one error).
+  if (h.isError && part === "money") return null;
   if (h.isError) return <ErrorState variant="inline" title={t("dho.statusErr")} body={declutterErrorMessage(h.error)} onRetry={() => void h.refetch()} />;
   // The one Declutter order tracker (OrderSteps), from the real rows: the booking, the porch photo, the pickup.
   const facts: OrderFacts = {

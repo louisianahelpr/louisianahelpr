@@ -24,12 +24,14 @@
  * real database in src/test/pglite/declutterNoticeKinds.pglite.mjs, where 16
  * planted defects each turn it red.
  */
-// @mutate supabase/migrations/20261203234500_declutter_notice_kinds_free_pickup_and_no_open_times.sql | 'Buyer did not check out', 'The seller cancelled', | 'The seller cancelled',
+// @mutate supabase/migrations/20261206124327_declutter_payout_sent_notice_kind.sql | 'Buyer did not check out', 'The seller cancelled', | 'The seller cancelled',
 // Q2268 bundle titles (20261104123305).
-// @mutate supabase/migrations/20261203234500_declutter_notice_kinds_free_pickup_and_no_open_times.sql | 'Bundle request', 'Bundle request declined', 'Bundle request closed', 'Bundle request expired') | 'Bundle request declined', 'Bundle request closed', 'Bundle request expired')
-// @mutate supabase/migrations/20261203234500_declutter_notice_kinds_free_pickup_and_no_open_times.sql | 'Bundle accepted: pay within 24 hours', 'Save a card to get your bundle') | 'Save a card to get your bundle')
+// @mutate supabase/migrations/20261206124327_declutter_payout_sent_notice_kind.sql | 'Bundle request', 'Bundle request declined', 'Bundle request closed', 'Bundle request expired') | 'Bundle request declined', 'Bundle request closed', 'Bundle request expired')
+// @mutate supabase/migrations/20261206124327_declutter_payout_sent_notice_kind.sql | 'Bundle accepted: pay within 24 hours', 'Save a card to get your bundle', | 'Save a card to get your bundle',
 // DEC-471: helpr_task_send_message's CASE type (Shops branch 'shops_messages', Declutter branch 'declutter_sales').
 // @mutate supabase/migrations/20261203231748_payout_notices_say_what_happened.sql | THEN 'shops_messages' ELSE 'declutter_sales' END, | THEN 'shops_messages' ELSE 'payment' END,
+// DEC-294 (20261206124327): the hand-settled payout notice's title is listed under declutter_sales.
+// @mutate supabase/migrations/20261206124327_declutter_payout_sent_notice_kind.sql |                      'Your payout was sent') |                      'Your payout was not sent')
 import { describe, it, expect } from "vitest";
 import { resolve } from "node:path";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
@@ -91,6 +93,16 @@ function mappedTitles(): Set<string> {
 
 interface Call { fn: string; type: string; titleExpr: string; link: string }
 
+/**
+ * DEC-294 (Q4-31 review): a link held in a variable (`v_link`) is read as every expression assigned to it in the same
+ * function (`v_link := ...;`), so a Declutter link built in a CASE before the call is still seen as one.
+ */
+function linkExpr(code: string, arg: string): string {
+  if (!/^[a-z_][a-z0-9_]*$/i.test(arg)) return arg;
+  const assigned = [...code.matchAll(new RegExp(`\\b${arg}\\s*:=\\s*([^;]*);`, "gi"))].map((m) => m[1]);
+  return assigned.length ? assigned.join(" ") : arg;
+}
+
 function declutterCalls(): Call[] {
   const calls: Call[] = [];
   for (const [fn, def] of DEFS) {
@@ -98,7 +110,7 @@ function declutterCalls(): Call[] {
     const code = blankSqlComments(def.stmt);
     for (const m of code.matchAll(/declutter_notify(?:_strict)?\s*\(/g)) {
       const args = callArgs(code, m.index! + m[0].length - 1);
-      calls.push({ fn, type: args[1] ?? "", titleExpr: args[2] ?? "", link: args[4] ?? "" });
+      calls.push({ fn, type: args[1] ?? "", titleExpr: args[2] ?? "", link: linkExpr(code, args[4] ?? "") });
     }
   }
   return calls;
@@ -118,6 +130,13 @@ describe("Declutter notices land under a Declutter switch, by choice", () => {
     expect(calls.filter((c) => isDeclutterScreen(c.link)).length).toBeGreaterThan(80);
     expect(titles.size).toBeGreaterThan(80);
     expect(titles).toContain("Buyer paid");
+  });
+
+  it("DEC-294: a link held in a variable is followed, so the hand-settled payout notice is checked like the rest", () => {
+    const settle = calls.filter((c) => c.fn === "admin_payout_settle_by_hand" && literals(c.titleExpr).includes("Your payout was sent"));
+    expect(settle.length).toBeGreaterThan(0);
+    expect(settle.every((c) => isDeclutterScreen(c.link))).toBe(true);
+    expect(titles).toContain("Your payout was sent");
   });
 
   it("every Declutter notice title is mapped to a kind explicitly", () => {

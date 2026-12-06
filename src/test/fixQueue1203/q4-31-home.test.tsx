@@ -2,12 +2,12 @@
  * Fix queue 12-03, packet Q4-31: FTU-0082 (Home's money strip and payout ask ignored Declutter sales). Its own file:
  * useHomeMoney needs the earnings and spend reads mocked, which q4-31.test.tsx does not.
  *
- * @mutate src/pages/home/homeDashboard/homeMoney.ts |   if (opts.withSales && profile && sales && sales.cents > 0 && !salesQ.isError) { |   if (false) {
+ * @mutate src/pages/home/homeDashboard/homeMoney.ts |   if (salesOn && profile && sales && sales.cents > 0 && !salesQ.isError) { |   if (false) {
  * @mutate src/pages/home/HomeDashboard.tsx |   const money = useHomeMoney(user, { withSales: true }); |   const money = useHomeMoney(user);
- * @mutate src/pages/home/homeDashboard/homeMoney.ts | (!!opts.withSales && salesQ.data === undefined && !salesQ.isError) | false
+ * @mutate src/pages/home/homeDashboard/homeMoney.ts |   const salesHold = salesOn && hasPaidSale(cartQ.data) && salesQ.data === undefined && !salesQ.isError; |   const salesHold = false;
  * @mutate src/pages/home/homeDashboard/homeMoney.ts |   const laterCents = before && before.cents > 0 ? before.cents : 0; |   const laterCents = 0;
  * @mutate src/pages/home/homeDashboard/homeMoney.ts |   const before = cart ? salesBeforeHandoverNet(cart, all, shares, owed) : null; |   const before = cart ? salesBeforeHandoverNet(cart, all, [], []) : null;
- * @mutate src/pages/home/homeDashboard/homeMoney.ts |   const shareRead: Promise<OrderManagerShare[]> = managerOn ? | const shareRead: Promise<OrderManagerShare[]> = false ?
+ * @mutate src/pages/home/homeDashboard/homeMoney.ts |   const shareRead: Promise<OrderManagerShare[]> = managerOn && sellerPaid ? | const shareRead: Promise<OrderManagerShare[]> = false ?
  * @mutate src/pages/home/homeDashboard/homeMoney.ts | ...(sales.afterHandoverCents ? { afterHandoverCents: sales.afterHandoverCents } : {}) | ...{}
  * @mutate src/lib/declutter/payoutWords.ts |   return (r.status === "pending" \|\| r.status === "failed") && r.amount_cents > 0 && (r.attempts ?? 0) < PAYOUT_TRIES; |   return r.amount_cents > 0;
  */
@@ -15,7 +15,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { render, renderHook, screen, waitFor } from "@testing-library/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import type { ReactNode } from "react";
 import { blankComments } from "../helpers/blankNonCode";
@@ -51,10 +51,11 @@ vi.mock("@/lib/declutter/salePayouts", () => ({ fetchMySalePayouts: async () => 
 vi.mock("@/lib/declutter/myReads", () => ({ fetchMyCart: async () => { if (st.cartFail) throw new Error("cart read failed"); return st.cart; } }));
 vi.mock("@/components/money/payoutProblems", () => ({ fetchFeesOwed: async () => st.owed }));
 vi.mock("@/lib/declutter/managerMode", async (orig) => ({ ...(await orig<Record<string, unknown>>()), fetchOrderManagerShares: async () => st.shares }));
-vi.mock("@/hooks/useFeature", () => ({ useFeature: (k: string) => k === "declutter_manager" && st.manager }));
+vi.mock("@/hooks/useFeature", () => ({ useFeature: (k: string) => k === "declutter" || (k === "declutter_manager" && st.manager) }));
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupBlock: () => null, usePayoutSetupPaused: () => false }));
 
 import { useHomeMoney } from "@/pages/home/homeDashboard/homeMoney";
+import { fetchMyCart } from "@/lib/declutter/myReads";
 import { HomeMoneyTiles } from "@/pages/home/homeDashboard/HomeMoneyTiles";
 
 const ROOT = resolve(__dirname, "../../..");
@@ -64,10 +65,18 @@ function wrapper({ children }: { children: ReactNode }) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return <QueryClientProvider client={qc}><MemoryRouter>{children}</MemoryRouter></QueryClientProvider>;
 }
+/**
+ * Home as it runs: useHomeSummary reads ["declutter","my-cart"] on the same page (or my_badge_reads seeds it), and
+ * useHomeMoney only watches that key (Q4-31 review), so these cases fill it the way Home's own cart read does.
+ */
+function useHomeWithCart(opts?: { withSales?: boolean }) {
+  useQuery({ queryKey: ["declutter", "my-cart"], queryFn: fetchMyCart });
+  return useHomeMoney(USER, opts);
+}
 
 describe("fix queue 12-03 Q4-31 (Home)", () => {
   it("FTU-0082: a seller's unsent sale payout joins Home's Coming to you and the payout ask; sent or given-up ones do not", async () => {
-    const { result } = renderHook(() => useHomeMoney(USER, { withSales: true }), { wrapper });
+    const { result } = renderHook(() => useHomeWithCart({ withSales: true }), { wrapper });
     await waitFor(() => expect(result.current.coming).not.toBeNull());
     const c = result.current.coming!;
     expect(c.cents).toBe(4000);
@@ -90,27 +99,38 @@ describe("fix queue 12-03 Q4-31 (Home)", () => {
     expect(result.current.coming).toBeNull();
   });
 
-  it("FTU-0082: Home stays pending until the sales read answers, so the strip and Next up do not pop in late; a failed sales read does not hold it", async () => {
+  it("FTU-0082: a seller's Home stays pending until the sales read answers; a member with no sale is never held by it; a failed sales read does not hold it", async () => {
     st.spend = { jobs: [], refunds: [], gifts: [], tips: [], blockFees: [] };
+    const sold = { line_id: "l7", item_id: "i7", item_title: "Pine dresser", my_side: "seller", seller_id: "u1", price_cents: 6000, status: "paid",
+      checkout_by: "2026-11-28", order_id: "o7", order_status: "handed_over", handover: "porch", premium_cents: null, total_cents: null, porch_ok: true };
     try {
       st.salesHang = true;
-      const a = renderHook(() => useHomeMoney(USER, { withSales: true }), { wrapper });
-      await new Promise((r) => setTimeout(r, 20));
+      st.cart = [sold];
+      const a = renderHook(() => useHomeWithCart({ withSales: true }), { wrapper });
+      await new Promise((r) => setTimeout(r, 50));
       expect(a.result.current.pending).toBe(true);
       a.unmount();
+      // Q4-31 review: no paid sale of their own in the cart (a buyer, or someone who never sold): the hanging sales read
+      // does not hold Home's Next up and money strip.
+      st.cart = [{ ...sold, my_side: "buyer", seller_id: "s9" }];
+      const n = renderHook(() => useHomeWithCart({ withSales: true }), { wrapper });
+      await waitFor(() => expect(n.result.current.pending).toBe(false));
+      n.unmount();
+      st.cart = [sold];
       // Without withSales the sales read never runs and never holds Home.
-      const b = renderHook(() => useHomeMoney(USER), { wrapper });
+      const b = renderHook(() => useHomeWithCart(), { wrapper });
       await waitFor(() => expect(b.result.current.pending).toBe(false));
       b.unmount();
       st.salesHang = false;
       st.salesFail = true;
-      const c = renderHook(() => useHomeMoney(USER, { withSales: true }), { wrapper });
+      const c = renderHook(() => useHomeWithCart({ withSales: true }), { wrapper });
       await waitFor(() => expect(c.result.current.pending).toBe(false));
       expect(c.result.current.coming).toBeNull();
     } finally {
       st.spend = undefined;
       st.salesHang = false;
       st.salesFail = false;
+      st.cart = [];
     }
   });
 
@@ -121,7 +141,7 @@ describe("fix queue 12-03 Q4-31 (Home)", () => {
       { order_id: "o4", amount_cents: 1000, status: "pending", attempts: 0, executed_at: null, title: "Rug", items: ["Rug"] },
     ];
     try {
-      const { result } = renderHook(() => useHomeMoney(USER, { withSales: true }), { wrapper });
+      const { result } = renderHook(() => useHomeWithCart({ withSales: true }), { wrapper });
       await waitFor(() => expect(result.current.coming?.cents).toBe(5000));
       expect(result.current.coming?.sales).toMatchObject({ count: 2, titles: ["Desk", "Lamp", "Rug"] });
       render(<HomeMoneyTiles money={result.current} placement="main" />, { wrapper });
@@ -137,7 +157,7 @@ describe("fix queue 12-03 Q4-31 (Home)", () => {
     st.payouts = [];
     st.cart = [sold];
     try {
-      const a = renderHook(() => useHomeMoney(USER, { withSales: true }), { wrapper });
+      const a = renderHook(() => useHomeWithCart({ withSales: true }), { wrapper });
       await waitFor(() => expect(a.result.current.coming?.cents).toBe(6000));
       expect(a.result.current.coming?.sales).toEqual({ cents: 6000, count: 1, titles: ["Pine dresser"], afterHandoverCents: 6000 });
       // You › Money's own sum over the same rows (withSalesComing over salesBeforeHandoverNet) says the same.
@@ -153,19 +173,19 @@ describe("fix queue 12-03 Q4-31 (Home)", () => {
       st.owed = [{ id: "d1", kind: "seller", cents: 500 }];
       st.manager = true;
       st.shares = [{ order_id: "o7", seller_id: "u1", manager_id: "m1", share_type: "percent", share_pct: 10, share_cents: null, paid_cents: null, payout_status: null }];
-      const b = renderHook(() => useHomeMoney(USER, { withSales: true }), { wrapper });
+      const b = renderHook(() => useHomeWithCart({ withSales: true }), { wrapper });
       await waitFor(() => expect(b.result.current.coming?.cents).toBe(4900));
       b.unmount();
       // A payout row beside it: both counted, two sales.
       st.owed = []; st.manager = false; st.shares = [];
       st.payouts = [{ order_id: "o1", amount_cents: 4000, status: "pending", attempts: 0, executed_at: null, title: "Oak chair", items: ["Oak chair"] }];
-      const c = renderHook(() => useHomeMoney(USER, { withSales: true }), { wrapper });
+      const c = renderHook(() => useHomeWithCart({ withSales: true }), { wrapper });
       await waitFor(() => expect(c.result.current.coming?.cents).toBe(10000));
       expect(c.result.current.coming?.sales).toMatchObject({ count: 2, afterHandoverCents: 6000 });
       c.unmount();
       // A failed cart read adds no pre-handover money (as on Money) but keeps the payout rows.
       st.cartFail = true;
-      const d = renderHook(() => useHomeMoney(USER, { withSales: true }), { wrapper });
+      const d = renderHook(() => useHomeWithCart({ withSales: true }), { wrapper });
       await waitFor(() => expect(d.result.current.coming?.cents).toBe(4000));
       d.unmount();
     } finally {

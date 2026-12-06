@@ -134,7 +134,8 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
       }
       // What Browse hides for this viewer stays hidden here too (applied, blocked, "Not interested"): moreJobsExclusions.
       try {
-        return await keepVisibleMoreJobs(userId, data ?? [], 3);
+        // The view's columns are all nullable; a row without an id cannot be linked or filtered, so it never shows.
+        return await keepVisibleMoreJobs(userId, (data ?? []).filter((r): r is typeof r & { id: string } => r.id != null), 3);
       } catch (err) {
         report(err, { severity: "warning", tags: { source: "CompletionPrompts.nearbyJobs.exclusions" } });
         return [];

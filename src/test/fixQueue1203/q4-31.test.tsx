@@ -14,6 +14,9 @@
  * @mutate src/components/declutter/DeclutterPorchHandover.tsx |   const net = grossCents - share - debt; |   const net = grossCents;
  * @mutate src/components/declutter/declutterSaleMoney.ts |   return { total: ready + later, ready, later }; |   return { total: waitingCents, ready, later };
  * @mutate src/components/declutter/SellerPayoutPrompt.tsx |         {laterCents > 0 && ( |         {false && (
+ * @mutate src/components/declutter/SellerPayoutPrompt.tsx | t(laterSales === 1 ? "dpo.allAfterHandoverOne" : "dpo.allAfterHandover") | t("dpo.allAfterHandover")
+ * @mutate src/components/declutter/SellerPayoutPrompt.tsx | laterSales={before.length} | laterSales={2}
+ * @mutate src/components/declutter/DeclutterPorchHandover.tsx |   if (h.isError && part === "money") return null; |
  * @mutate src/components/profile/earningsTab/salesComing.ts |   if (cents <= 0) return money; |   return money;
  * @mutate src/components/profile/EarningsTab.tsx |   const hasSales = (salePayouts ?? []).length > 0 \|\| !!salesBeforeHandover; |   const hasSales = (salePayouts ?? []).length > 0;
  * @mutate src/components/profile/earningsTab/salesComing.ts |   const laterCents = before && before.cents > 0 ? before.cents : 0; |   const laterCents = 0;
@@ -127,6 +130,18 @@ describe("fix queue 12-03 Q4-31", () => {
     expect(await screen.findByText("We couldn't load where this order stands.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
     expect(esDeclSell["dho.statusErr"]).toBeTruthy();
+  });
+
+  it("DEC-184 review: a seller card with the status part and the money part apart shows the error once", async () => {
+    st.handoverFails = true;
+    wrap(<>
+      <PickupStatus orderId="o1" handover="porch" side="seller" slot={null} itemsCents={4000} part="status" />
+      <PickupStatus orderId="o1" handover="porch" side="seller" slot={null} itemsCents={4000} part="money" />
+    </>);
+    expect(await screen.findByText("We couldn't load where this order stands.")).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.getAllByText("We couldn't load where this order stands.")).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "Try again" })).toHaveLength(1);
   });
 
   it("FTU-0976: the Helpr-delivery money note and the picked-up line give the real payout time", () => {
@@ -343,14 +358,22 @@ describe("fix queue 12-03 Q4-31", () => {
     st.payouts = [PAYOUT];
     const a = wrap(<SellerPayoutPrompt />);
     expect(await screen.findByText("You sold Blue mug and Oak chair. Add your bank to get your $80.")).toBeInTheDocument();
-    expect(document.querySelector("[data-payout-split]")?.textContent).toBe("$40 of it is ready to send. The other $40 comes after the handovers.");
+    // Q4-31 review: one sale waits on its handover, so the line says "the handover", not "the handovers".
+    expect(document.querySelector("[data-payout-split]")?.textContent).toBe("$40 of it is ready to send. The other $40 comes after the handover.");
     a.unmount();
+    // Two sales (two orders) waiting: the plural line.
+    st.cart = [SOLD, { ...SOLD, line_id: "l10", order_id: "o10", item_title: "Pine shelf" }];
+    const two = wrap(<SellerPayoutPrompt />);
+    await screen.findByText(/Add your bank to get your \$120\.$/);
+    expect(document.querySelector("[data-payout-split]")?.textContent).toBe("$40 of it is ready to send. The other $80 comes after the handovers.");
+    two.unmount();
+    st.cart = [SOLD];
     // Only sales not handed over yet: say the money comes after the handovers (You › Money already lists it, DEC-293).
     // FTU-1772 review: the old line sent the seller to Money "once the handover is done".
     st.payouts = [];
     const b = wrap(<SellerPayoutPrompt />);
     await screen.findByText("You sold Oak chair. Add your bank to get your $40.");
-    expect(document.querySelector("[data-payout-split]")?.textContent).toBe("All of it comes after the handovers.");
+    expect(document.querySelector("[data-payout-split]")?.textContent).toBe("All of it comes after the handover.");
     b.unmount();
     // Only payout rows: the total is what the Money page lists, no extra line.
     st.cart = [];
@@ -360,6 +383,8 @@ describe("fix queue 12-03 Q4-31", () => {
     expect(document.querySelector("[data-payout-split]")).toBeNull();
     expect(esDeclPayout["dpo.splitNowLater"]).toContain("{later}");
     expect(esDeclPayout["dpo.allAfterHandover"]).toBe("Todo llega después de las entregas.");
+    expect(esDeclPayout["dpo.allAfterHandoverOne"]).toBe("Todo llega después de la entrega.");
+    expect(esDeclPayout["dpo.splitNowLaterOne"]).toContain("{later}");
   });
 
   it("DEC-293: You › Money's top tile counts a seller's waiting sale, and the Earned card drops '0 jobs' and the empty tips column", () => {

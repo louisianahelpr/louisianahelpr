@@ -2,6 +2,7 @@ import type { User as SupaUser } from "@supabase/supabase-js";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useFeature } from "@/hooks/useFeature";
 import type { OrderManagerShare } from "@/lib/declutter/managerMode";
+import type { CartLine } from "@/lib/declutter/api";
 import type { FeeOwed } from "@/components/money/payoutProblems";
 import { useProfileEarnings } from "@/hooks/useProfileTabData";
 import { useFirstPayoutFeeDollars, useFirstPayoutFeeKnown } from "@/hooks/useFirstPayoutFee";
@@ -68,22 +69,29 @@ export interface HomeMoney {
  * pay: the same salesBeforeHandoverNet You › Money's tile adds (withSalesComing over useSalesBeforeHandover), from the
  * same reads, so Home and Money show one figure. As on Money, a failed cart read adds no pre-handover money (Money's
  * hook returns null without the cart) and a failed share or fee-debt read counts as none (Money's `data ?? []`).
+ *
+ * Q4-31 review (FTU-0082): the cart is the one Home already holds under ["declutter","my-cart"] (my_badge_reads seeds
+ * it; useHomeSummary reads it), passed in, never a second declutter_my_cart call. The manager shares and fee debts only
+ * matter for a paid sale not handed over yet, so a member with no paid seller line in the cart skips both reads.
  */
+/** The cart holds a paid sale of the member's own (the only lines a pre-handover payout or a share can come from). */
+function hasPaidSale(cart: readonly Pick<CartLine, "my_side" | "status">[] | null | undefined): boolean {
+  return !!cart?.some((l) => l.my_side === "seller" && l.status === "paid");
+}
 type HomeSales = { cents: number; count: number; titles: string[]; afterHandoverCents?: number };
-async function fetchSalesToSend(uid: string, managerOn: boolean): Promise<HomeSales> {
-  const [{ fetchMySalePayouts }, { saleStillToSend }, { fetchMyCart }, { salesBeforeHandoverNet }, { fetchFeesOwed }] = await Promise.all([
+async function fetchSalesToSend(uid: string, managerOn: boolean, cart: CartLine[] | null): Promise<HomeSales> {
+  const [{ fetchMySalePayouts }, { saleStillToSend }, { salesBeforeHandoverNet }, { fetchFeesOwed }] = await Promise.all([
     import("@/lib/declutter/salePayouts"),
     import("@/lib/declutter/payoutWords"),
-    import("@/lib/declutter/myReads"),
     import("@/components/profile/earningsTab/salesComing"),
     import("@/components/money/payoutProblems"),
   ]);
-  const shareRead: Promise<OrderManagerShare[]> = managerOn ? import("@/lib/declutter/managerMode").then((m) => m.fetchOrderManagerShares()) : Promise.resolve([]);
-  const [all, cart, shares, owed] = await Promise.all([
+  const sellerPaid = hasPaidSale(cart);
+  const shareRead: Promise<OrderManagerShare[]> = managerOn && sellerPaid ? import("@/lib/declutter/managerMode").then((m) => m.fetchOrderManagerShares()) : Promise.resolve([]);
+  const [all, shares, owed] = await Promise.all([
     fetchMySalePayouts(uid),
-    fetchMyCart().catch(() => null),
     shareRead.catch((): OrderManagerShare[] => []),
-    fetchFeesOwed(uid).catch((): FeeOwed[] => []),
+    sellerPaid ? fetchFeesOwed(uid).catch((): FeeOwed[] => []) : Promise.resolve([] as FeeOwed[]),
   ]);
   const rows = all.filter(saleStillToSend);
   const before = cart ? salesBeforeHandoverNet(cart, all, shares, owed) : null;
@@ -102,10 +110,20 @@ export function useHomeMoney(user: SupaUser | null, opts: { withSales?: boolean 
   const earnings = useProfileEarnings(uid, !!uid);
   // FTU-0082: Home only (You › Money adds its own sales count with withSalesComing, from the same rules).
   const managerOn = useFeature("declutter_manager");
+  const declutterOn = useFeature("declutter");
+  const salesOn = !!uid && !!opts.withSales && declutterOn;
+  // Q4-31 review: only WATCHES the cart key (enabled: false); my_badge_reads seeds it and useHomeSummary fetches it
+  // itself when the badge read is on its old call, so Home never sends a second declutter_my_cart call for this.
+  const cartQ = useQuery({
+    queryKey: ["declutter", "my-cart"],
+    queryFn: () => import("@/lib/declutter/myReads").then((m) => m.fetchMyCart()),
+    enabled: false,
+  });
+  const cartKnown = cartQ.data !== undefined || cartQ.isError;
   const salesQ = useQuery({
     queryKey: ["declutter", "sale-payouts", uid ?? "", "home-to-send", managerOn],
-    queryFn: () => fetchSalesToSend(uid!, managerOn),
-    enabled: !!uid && !!opts.withSales,
+    queryFn: () => fetchSalesToSend(uid!, managerOn, cartQ.isError ? null : cartQ.data ?? null),
+    enabled: salesOn && cartKnown,
     staleTime: 60_000,
   });
   const firstPayoutFee = useFirstPayoutFeeDollars();
@@ -125,7 +143,7 @@ export function useHomeMoney(user: SupaUser | null, opts: { withSales?: boolean 
   // FTU-0082: a Declutter seller's unsent sale payouts join Coming to you and so Home's payout ask, under the same
   // account rule as the job pay above (the payout run waits for an account). A failed read adds nothing.
   const sales = salesQ.data;
-  if (opts.withSales && profile && sales && sales.cents > 0 && !salesQ.isError) {
+  if (salesOn && profile && sales && sales.cents > 0 && !salesQ.isError) {
     const tile = { cents: sales.cents, count: sales.count, titles: sales.titles, ...(sales.afterHandoverCents ? { afterHandoverCents: sales.afterHandoverCents } : {}) };
     coming = coming
       ? { ...coming, cents: coming.cents + sales.cents, sales: tile }
@@ -153,8 +171,10 @@ export function useHomeMoney(user: SupaUser | null, opts: { withSales?: boolean 
     },
   });
   if (held && onlyJob?.title) held = { ...held, only: { title: onlyJob.title, helper: helperName.data ?? null } };
-  // Home waits on pending (Q2705/Q2706), so the sales read counts too: the strip and Next up paint once, not twice.
-  const pending = !!uid && ((spend.data === undefined && !spend.isError) || (earnings.data === undefined && !earnings.isError) || (!!opts.withSales && salesQ.data === undefined && !salesQ.isError));
+  // Home waits on pending (Q2705/Q2706). The sales read holds it only for a member whose cart shows a paid sale of
+  // their own (Q4-31 review: never for someone who has not sold; their tile can grow when the read lands).
+  const salesHold = salesOn && hasPaidSale(cartQ.data) && salesQ.data === undefined && !salesQ.isError;
+  const pending = !!uid && ((spend.data === undefined && !spend.isError) || (earnings.data === undefined && !earnings.isError) || salesHold);
   // A failed read is never shown as $0.00 (You > Money's empty tile only stands for reads that answered).
   const failed = !!uid && (spend.isError || earnings.isError);
   return { coming, held, ...(stack ? { stack } : {}), pending, failed };

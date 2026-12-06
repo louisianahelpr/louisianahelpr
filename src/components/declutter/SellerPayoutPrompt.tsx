@@ -113,10 +113,11 @@ function DeclutterMoneyPrompt() {
   const amounts = declutterPromptAmounts(waiting.cents, before, shareCents, debtCents);
   if (amounts.total <= 0) return null;
   // Owner 2026-11-20: no ID check before a Declutter payout (it asked "Verify your ID to get paid" here from 11-12).
-  return <OwedPayoutPrompt cents={amounts.total} readyCents={amounts.ready} laterCents={amounts.later} titles={waiting.titles} />;
+  return <OwedPayoutPrompt cents={amounts.total} readyCents={amounts.ready} laterCents={amounts.later} laterSales={before.length} titles={waiting.titles} />;
 }
 
-function OwedPayoutPrompt({ cents, readyCents, laterCents, titles }: { cents: number; readyCents: number; laterCents: number; titles: string[] }) {
+/** laterSales: how many sales (one per order) still wait on their handover, so one sale reads "the handover". */
+function OwedPayoutPrompt({ cents, readyCents, laterCents, laterSales, titles }: { cents: number; readyCents: number; laterCents: number; laterSales: number; titles: string[] }) {
   // The one reader every payout-setup entry point uses (payoutSetupPausedEntryPoints guard). Money is owed
   // here, so its only possible "no" is the pause for everyone.
   const paused = usePayoutSetupBlock() === "paused";
@@ -153,8 +154,8 @@ function OwedPayoutPrompt({ cents, readyCents, laterCents, titles }: { cents: nu
         {laterCents > 0 && (
           <span className="block" data-payout-split="">
             {readyCents > 0
-              ? t("dpo.splitNowLater", { ready: formatPrice(readyCents), later: formatPrice(laterCents) })
-              : t("dpo.allAfterHandover")}
+              ? t(laterSales === 1 ? "dpo.splitNowLaterOne" : "dpo.splitNowLater", { ready: formatPrice(readyCents), later: formatPrice(laterCents) })
+              : t(laterSales === 1 ? "dpo.allAfterHandoverOne" : "dpo.allAfterHandover")}
           </span>
         )}
         {t("dpo.whatSetupAsks")}

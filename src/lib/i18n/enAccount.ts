@@ -479,6 +479,8 @@ export const enAccount = {
   "profile.recentWork.removeKeep": "Keep it",
   "acct.trust.bankAfterFirst": "After first hire or sale", // FTU-0619: TrustMarksCard's payout bank row while setup waits on a first hire or sale
   "pef.saveBar.discard": "Discard", // FTU-1410: SaveBar's button that puts the fields back as saved
+  // Review 12-06 (JOB-100): Settings > Payment methods, names the card a job keeps (a card hold saves it off-session; nothing detaches it).
+  "acct.paymentMethodsBodyJob": "Stripe, our payment company, keeps the cards you pay with on file. That includes the card for a job you posted, even if you left \"Use this card next time\" off. We never see the full number. To remove a card, message us from Help.",
 } as const;
 
 addEnglish(enAccount);

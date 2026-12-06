@@ -899,4 +899,5 @@ export const es: Record<MsgKey, string> = {
   "crash.tryAgain": "Intentar de nuevo",
   "crash.offlineTitle": "Está sin conexión.",
   "crash.offlineBody": "Vuelva a conectarse e intente de nuevo.",
+  "postJob.m.saveCardStripePay": "Stripe la guarda de forma segura. Se cobra cuando usted paga, y para propinas automáticas o trabajos que se repiten si usted los activa.",
 };

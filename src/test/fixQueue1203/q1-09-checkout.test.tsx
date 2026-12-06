@@ -5,12 +5,20 @@
  * so a poster who left it off thought the card was not kept, and was then charged at the hire without a tap. Under a
  * hold the row now says what is true: the card is kept for this job, and the switch adds next time.
  *
+ * Review 12-06 (JOB-100, the rest): the plain save row's "or automatically where you turned on automatic charges" told a
+ * newcomer nothing; it now names the charges (automatic tips, repeating jobs). Settings > Payment methods said cards are
+ * kept "for your next checkout", which missed the card a hold keeps for the job with the switch off; it now says so.
+ *
+ * @mutate src/components/postjob/CheckoutStep.tsx |                 : tr("postJob.m.saveCardStripePay")} |                 : tr("postJob.m.saveCardStripe")}
+ * @mutate src/components/profile/SettingsTab.tsx | {t("acct.paymentMethodsBodyJob")} | {t("acct.paymentMethodsBody")}
  * @mutate src/components/postjob/CheckoutStep.tsx | {tr(holdSave ? "postJob.m.saveCardHoldLabel" : "postJob.m.saveCard")} | {tr("postJob.m.saveCard")}
  * @mutate src/components/postjob/CheckoutStep.tsx |               {holdSave\n                ? tr("postJob.m.saveCardHold")\n                : isRecurring |               {isRecurring
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, cleanup, act } from "@testing-library/react";
 import type { usePostJobForm } from "@/pages/post-job/usePostJobForm";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 vi.mock("@/hooks/useStripeSalesTax", () => ({
   useStripeSalesTax: () => ({ salesTax: 0, loading: false, jurisdiction: null }),
@@ -53,9 +61,12 @@ describe("Q1-09 JOB-100", () => {
     expect(held).not.toMatch(/Save card for next time/);
     cleanup();
 
-    // Without a hold the row is as it was.
+    // Without a hold: the same label, and the charges named plainly (review 12-06), not "automatic charges".
     render(<CheckoutStepView form={makeForm({ cardHoldOn: false })} />);
-    expect(saveRow()).toMatch(/Save card for next time/);
+    const plain = saveRow();
+    expect(plain).toMatch(/Save card for next time/);
+    expect(plain).toMatch(/charged when you pay, and for automatic tips or repeating jobs if you turn those on/);
+    expect(plain).not.toMatch(/automatic charges/);
     cleanup();
 
     // A repeating job under a hold keeps its own line (it forces the save, locked on).
@@ -68,5 +79,25 @@ describe("Q1-09 JOB-100", () => {
     render(<CheckoutStepView form={makeForm({ cardHoldOn: true })} />);
     expect(saveRow()).toMatch(/Usar esta tarjeta la próxima vez/);
     expect(screen.queryByText(/Use this card next time/)).toBeNull();
+    cleanup();
+    render(<CheckoutStepView form={makeForm({ cardHoldOn: false })} />);
+    expect(saveRow()).toMatch(/propinas automáticas o trabajos que se repiten/);
+    expect(saveRow()).not.toMatch(/cobros automáticos/);
+  });
+
+  it("JOB-100: Settings > Payment methods names the card kept for a job, in English and Spanish", async () => {
+    const { enAccount } = await import("@/lib/i18n/enAccount");
+    const { esAccount } = await import("@/lib/i18n/esAccount");
+    const settings = readFileSync(join(process.cwd(), "src/components/profile/SettingsTab.tsx"), "utf8");
+    expect(settings).toContain('t("acct.paymentMethodsBodyJob")');
+    expect(settings).not.toContain('t("acct.paymentMethodsBody")');
+    const en = enAccount["acct.paymentMethodsBodyJob"];
+    expect(en).toMatch(/a job you posted/);
+    expect(en).toMatch(/Use this card next time/);
+    expect(en).not.toMatch(/for your next checkout/);
+    expect(en).not.toMatch(/\u2014/);
+    const es = esAccount["acct.paymentMethodsBodyJob"];
+    expect(es).toMatch(/un trabajo que usted publicó/);
+    expect(es).toMatch(/Usar esta tarjeta la próxima vez/);
   });
 });

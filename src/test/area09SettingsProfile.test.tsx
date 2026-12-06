@@ -169,8 +169,8 @@ describe("design audit area 09: Privacy shows the saved address and where cards 
     const privacy = tab.slice(tab.indexOf('<Group title="Privacy">'));
     expect(privacy.indexOf("<SavedAddressRow />")).toBeGreaterThan(0);
     expect(privacy.indexOf("<PaymentMethodsRow />")).toBeGreaterThan(0);
-    expect(enAccount["acct.paymentMethodsBody"]).toContain("Stripe");
-    expect(esAccount["acct.paymentMethodsBody"]).toContain("Stripe");
+    expect(enAccount["acct.paymentMethodsBodyJob"]).toContain("Stripe");
+    expect(esAccount["acct.paymentMethodsBodyJob"]).toContain("Stripe");
   });
 });
 

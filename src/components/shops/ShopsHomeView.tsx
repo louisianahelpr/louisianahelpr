@@ -33,7 +33,8 @@ import ShopMyOrdersView from "./ShopMyOrdersView";
 import ShopDashboardView from "./ShopDashboardView";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
-import { browseShops, fetchMyShopId, fetchShop, fetchShopCardExtras, SHOPS_BROWSE_PAGE, SHOPS_SEARCH_WAIT_MS } from "@/lib/shops/api";
+import { browseShops, fetchMyShopId, fetchShop, SHOPS_BROWSE_PAGE, SHOPS_SEARCH_WAIT_MS } from "@/lib/shops/api";
+import { takeShopsFirstPage } from "@/lib/shops/bootPrefetch";
 import { shareShop } from "@/lib/shops/publicShop";
 import { DeclutterMilesFrom } from "@/components/declutter/DeclutterMilesFrom";
 import { browseParamsFrom, browseParamsWith, HowShopsWorks, ShopsBrowseEmpty } from "./ShopsBrowseParts";
@@ -198,27 +199,22 @@ function ShopsBrowse() {
   // a shop beyond it. Pages of SHOPS_BROWSE_PAGE (shops_browse's own cap), "Show more shops" asks for the next.
   const shops = useInfiniteQuery({
     queryKey: ["shops", "browse", from?.lat ?? null, from?.lng ?? null, group, searched],
-    queryFn: ({ pageParam }) => browseShops({ lat: from?.lat ?? null, lng: from?.lng ?? null, group, offset: pageParam, query: searched }),
+    // SHO-011: a cold /shops already asked for this first page beside the app's download (src/boot/shopsPrefetch.ts).
+    queryFn: async ({ pageParam }) =>
+      (pageParam === 0 && !group && !searched ? await takeShopsFirstPage(userId, from) : null) ??
+      browseShops({ lat: from?.lat ?? null, lng: from?.lng ?? null, group, offset: pageParam, query: searched }),
     initialPageParam: 0,
     getNextPageParam: (last, all) => (last.length >= SHOPS_BROWSE_PAGE ? all.length * SHOPS_BROWSE_PAGE : undefined),
     enabled: origin.status !== "pending",
     placeholderData: keepPreviousData,
   });
   const list = shops.data?.pages.flat() ?? [];
-  // Cover photos and hours for the cards, inside the same loading gate so the
-  // cards arrive in one paint (oneLoadingGatePerScreen.test.ts). A next page keeps the cards already drawn (no
-  // skeleton flash) while its covers load.
-  const ids = list.map((s) => s.id);
-  const extras = useQuery({
-    queryKey: ["shops", "browse-extras", ids.join(",")],
-    queryFn: () => fetchShopCardExtras(ids),
-    enabled: shops.isSuccess && ids.length > 0,
-    placeholderData: keepPreviousData,
-  });
+  // SHO-011: each card's cover, hours, category name and group come with its row, so the cards wait on this one read.
+  // Only an empty answer to a category from the link waits for the category list, which names it.
   // SHO-017: the last answer's empty list, held while the next one loads, is not "none": bones (or the offline card),
   // never an empty state worded for the new filter.
   const emptyHeld = shops.isPlaceholderData && list.length === 0;
-  const loading = (emptyHeld && shops.fetchStatus !== "paused") || origin.status === "pending" || shops.isLoading || categories.isLoading || (ids.length > 0 && extras.isLoading);
+  const loading = (emptyHeld && shops.fetchStatus !== "paused") || origin.status === "pending" || shops.isLoading || (!!group && list.length === 0 && categories.isLoading);
   const [sheetOpen, setSheetOpen] = useState(false);
   // Offline with nothing loaded is never "No shops here yet" (Q571).
   const phase = useFeedPhase(shops);
@@ -282,9 +278,8 @@ function ShopsBrowse() {
             <li key={s.id} className="min-w-0">
               <ShopBrowseCard
                 shop={s}
-                category={categoryLabel(categories.data, s.category)}
-                group={categories.data?.find((c) => c.slug === s.category)?.group_slug ?? null}
-                extras={extras.data?.get(s.id)}
+                category={s.category_label ?? categoryLabel(categories.data, s.category)}
+                group={s.group_slug ?? null}
               />
             </li>
           ))}

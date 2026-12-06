@@ -280,6 +280,9 @@ export const enPublic = {
   "pub.pp.dcTrust1": "{avg} (1 Declutter review)",
   "pub.pp.dcTrustN": "{avg} ({n} Declutter reviews)",
   "pub.pp.tabReviews": "Reviews",
+  // SHO-019: the footer once Shops is open to everyone (Footer.tsx).
+  "footer.taglineLeadShops": "Jobs, Declutter and Shops",
+  "footer.shops": "Shops",
 } as const;
 
 addEnglish(enPublic);

@@ -53,6 +53,10 @@ export const enNewMember = {
   "home.gs.hiddenRow": "Hidden from your Home page",
   "home.gs.show": "Show",
   "home.gs.showAria": "Show Get started on Home",
+  // SHO-010: the tour's Shops step, and Create's words once the member can open a shop.
+  "home.tour.shops": "Order from local shops, or open your own, here",
+  "home.tour.createPostSellShop": "Post a job, sell an item or open a shop",
+  "home.tour.createHandSellShop": "Need a hand, selling something or opening a shop? Start here",
 } as const;
 
 addEnglish(enNewMember);

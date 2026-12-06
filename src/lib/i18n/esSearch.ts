@@ -35,4 +35,5 @@ export const esSearch: Record<keyof typeof enSearch, string> = {
   "srch.savedPill": "Búsqueda guardada",
   "srch.seeAllDeclutter": "Ver los {n} en Declutter",
   "srch.onHold": "Apartado",
+  "srch.seeAllShops": "Ver todas en Tiendas ({n})",
 } as const;

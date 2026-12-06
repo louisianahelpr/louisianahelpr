@@ -44,4 +44,7 @@ export const esNewMember: Record<keyof typeof enNewMember, string> = {
   "home.gs.hiddenRow": "Oculto en su página de Inicio",
   "home.gs.show": "Mostrar",
   "home.gs.showAria": "Mostrar Primeros pasos en Inicio",
+  "home.tour.shops": "Pida a las tiendas locales, o abra la suya, aquí",
+  "home.tour.createPostSellShop": "Publique un trabajo, venda algo o abra una tienda",
+  "home.tour.createHandSellShop": "¿Necesita ayuda, va a vender algo o a abrir una tienda? Empiece aquí",
 };

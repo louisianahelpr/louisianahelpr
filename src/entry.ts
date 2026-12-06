@@ -46,9 +46,9 @@ preloadEntryRoute(window.location.pathname);
 startGuestJobsPrefetch(window.location.pathname);
 // A member's /declutter items and photos, and Home's first-card reads (B78; also on `/`, which sends a member to /home,
 // B79), signed-in /jobs' feed (B43) an item page's row, photos and first photo, /posts' list read (B100) and the You landing's
-// gated reads (profilePrefetch.ts), the same way (see the modules). Their own small chunk, so the entry every other page downloads stays within its
+// gated reads (profilePrefetch.ts) and Shops Browse (shopsPrefetch.ts), the same way (see the modules). Their own small chunk, so the entry every other page downloads stays within its
 // budget.
-if (hasToken() && /^\/(declutter(\/item\/[\w-]+)?|home|jobs|posts|profile)?\/?$/.test(window.location.pathname)) {
+if (hasToken() && /^\/(declutter(\/item\/[\w-]+)?|shops|home|jobs|posts|profile)?\/?$/.test(window.location.pathname)) {
   void signedInPrefetch()
     .then((m) => m?.startSignedInPrefetch(window.location.pathname))
     .catch(() => {

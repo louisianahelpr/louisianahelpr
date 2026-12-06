@@ -14,6 +14,8 @@
  * @mutate src/pages/profile/GiftCard.tsx |         {wrongEmail && !claiming && <GiftWrongEmailCard myEmail={user?.email ?? ""} />}\n |
  * @mutate supabase/functions/_shared/email-templates/notificationAction.ts |   "You got a direct job offer!": "See the offer",\n |
  * @mutate src/pages/info/legal/LegalPanels.tsx |         <div key="terms-panel"> |         <div key="terms-panel" className="motion-safe:animate-[fade-in_350ms_cubic-bezier(0.22,1,0.36,1)_both]">
+ * @mutate src/components/policy/CollapsedPolicy.tsx | pt-2 text-ds-13 text-foreground space-y-1.5 | pt-2 text-ds-13 text-muted-foreground space-y-1.5
+ * @mutate src/components/policy/CollapsedPolicy.tsx | px-3 pt-2 pb-3 text-ds-11 text-foreground space-y-1.5 | px-3 pt-2 pb-3 text-ds-11 text-muted-foreground space-y-1.5
  * @mutate src/components/job/JobFaceMeta.tsx | tinted className="shrink min-w-[2.75rem]" /> | tinted className="shrink-0" />
  */
 import { readFileSync } from "node:fs";
@@ -36,6 +38,8 @@ import { actionLabelInLanguage, notificationActionLabel } from "../../../supabas
 import { jobFaceRow } from "@/components/job/JobFaceMeta";
 import { Tabs } from "@/components/ui/tabs";
 import { LegalPanels } from "@/pages/info/legal/LegalPanels";
+import { PolicyFullTextContext, PolicyRowItem, PolicySearchContext } from "@/components/policy/CollapsedPolicy";
+import { FileText } from "lucide-react";
 
 const toastMock = vi.hoisted(() => Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }));
 vi.mock("sonner", () => ({ toast: toastMock }));
@@ -133,6 +137,26 @@ describe("V-008: the legal text paints at full strength", () => {
       expect(document.querySelectorAll('[role="tabpanel"]').length).toBeGreaterThan(0);
       unmount();
     }
+  });
+});
+
+describe("V-008: the legal body text is the normal dark text colour", () => {
+  const row = <PolicyRowItem icon={FileText} title="Refunds" body={<p>Refund body words</p>} />;
+  it("V-008 the full-text row body (Legal page, profile Legal tab) is text-foreground, not muted grey", () => {
+    render(<PolicyFullTextContext.Provider value={true}>{row}</PolicyFullTextContext.Provider>);
+    const body = screen.getByText("Refund body words").closest("[data-policy-row-body]") as HTMLElement;
+    expect(body).not.toBeNull();
+    expect(body.className.split(/\s+/)).toContain("text-foreground");
+    expect(body.className).not.toMatch(/text-muted-foreground|opacity-/);
+  });
+  it("V-008 the expanded collapsible row body is text-foreground, not muted grey", () => {
+    // A search query forces the matching row open, so its body is in the DOM.
+    render(<PolicySearchContext.Provider value="refund">{row}</PolicySearchContext.Provider>);
+    const body = document.querySelector("[data-policy-row-body]") as HTMLElement;
+    expect(body).not.toBeNull();
+    expect(body.textContent).toContain("body words");
+    expect(body.className.split(/\s+/)).toContain("text-foreground");
+    expect(body.className).not.toMatch(/text-muted-foreground|opacity-/);
   });
 });
 

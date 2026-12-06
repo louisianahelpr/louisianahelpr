@@ -29,7 +29,7 @@
  *
  * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | @media (hover:hover) and (pointer:fine){.gg-side a{min-height:36px} | @media (hover:hover) and (pointer:fine){.gg-side a{min-height:44px}
  * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | .gg-side{position:static;max-height:none;overflow:visible} | .gg-side{max-height:none}
- * @mutate src/pages/info/giftGuides/fun/FunPage.tsx | nav={{ active: null, page: path }} | nav={{ active: null, page: "/gift-guides/swipe" }}
+ * @mutate src/pages/info/giftGuides/fun/FunPage.tsx | nav={{ active: null, page: unmarked ? undefined : path }} | nav={{ active: null, page: "/gift-guides/swipe" }}
  * @mutate src/pages/info/giftGuides/GuidesTop.tsx | <GuidesMenuButton active={nav.active} myList={nav.myList} page={nav.page} /> | {null}
  * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | .gg-head-phone{display:flex;align-items:center;flex:none;margin:0 -10px 0 auto} | .gg-head-phone{display:flex;align-items:center;flex:none}
  * @mutate src/pages/info/giftGuides/GiftGuideMyList.tsx | {/* UX audit M4 | <a href="/gift-guides" data-gift-back="">All guides</a>{/* UX audit M4

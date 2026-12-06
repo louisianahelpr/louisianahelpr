@@ -2,7 +2,7 @@
  * Fix queue 12-03, unit Q4-39 (gift guides, 25 Days, Holiday Hub). One test per finding, named with its id.
  *
  * @mutate src/lib/sponsor/dates.ts |     while (liveDay < lastDay && nowMs >= giveawayDayClosesUtc(liveDay)) liveDay++; |     liveDay = Math.min(lastDay, firstDay + Math.floor((nowMs - start) / 86_400_000));
- * @mutate supabase/functions/_shared/sponsorSignup.ts | export const SPONSOR_DAY_CLOSES_AT_HOUR = 19; | export const SPONSOR_DAY_CLOSES_AT_HOUR = 24;
+ * @mutate supabase/functions/_shared/sponsorSignup.ts | const SPONSOR_DAY_CLOSES_AT_HOUR = 19; | const SPONSOR_DAY_CLOSES_AT_HOUR = 24;
  * @mutate src/pages/info/giftGuides/GiftGuideShare.tsx |       {share && <GiftGuideShare | {<GiftGuideShare
  * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx |       {giveawayDay && (\n      <aside | {(\n      <aside
  * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx |     while (day < 25 && nowMs >= giveawayDayClosesUtc(day)) day++; |     while (false) day++;

@@ -440,10 +440,15 @@ describe("Q137: a seed subject never notifies a real person", () => {
     // notify_poster_on_status_change (20261108160000 F5/F6) is the one direct caller: it INSERTs the poster's
     // notifications row (through the BEFORE seed boundary) first, then mails; a migration that only restates
     // that function (20261110202142, audit 11-10 titles by outcome) wires no new trigger.
-    const DIRECT_CALLER = "notify_poster_on_status_change";
-    expect(liveDef(DIRECT_CALLER)!.body).toMatch(/INSERT INTO public\.notifications \(user_id, title, message, type, link, job_id\)[\s\S]*PERFORM public\.send_notice_email\(NEW\.customer_id,/);
+    // confirm_job_still_on (20261206043000, Q4-08 JOB-238) is the second: it INSERTs the other side's notifications row
+    // (through the BEFORE seed boundary) RETURNING its id, and mails only when that row landed.
+    const DIRECT_CALLERS: Record<string, RegExp> = {
+      notify_poster_on_status_change: /INSERT INTO public\.notifications \(user_id, title, message, type, link, job_id\)[\s\S]*PERFORM public\.send_notice_email\(NEW\.customer_id,/,
+      confirm_job_still_on: /INSERT INTO public\.notifications \(user_id, title, message, type, link, job_id\)[\s\S]*?RETURNING id INTO v_notice_id;\s*IF v_notice_id IS NOT NULL THEN[\s\S]*?PERFORM public\.send_notice_email\(v_recipient,/,
+    };
+    for (const [fn, rx] of Object.entries(DIRECT_CALLERS)) expect(liveDef(fn)!.body, fn).toMatch(rx);
     const restatesDirectCallerOnly = (sql: string) =>
-      new RegExp(`FUNCTION public\\.${DIRECT_CALLER}\\(`).test(sql) && !/AFTER INSERT ON public\.notifications/.test(sql);
+      Object.keys(DIRECT_CALLERS).some((fn) => new RegExp(`FUNCTION public\\.${fn}\\(`).test(sql)) && !/AFTER INSERT ON public\.notifications/.test(sql);
     const noticeEmailSql = [...sqlOf.entries()].filter(([, sql]) => /\bsend_notice_email\s*\(/.test(sql) && !restatesDirectCallerOnly(sql)).map(([name]) => name);
     expect(noticeEmailSql.length).toBeGreaterThan(1);
     const emailTriggers = new Set<string>();

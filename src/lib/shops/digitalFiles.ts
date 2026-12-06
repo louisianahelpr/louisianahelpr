@@ -77,7 +77,7 @@ function digitalFileProblem(file: File): string | null {
 const MIME_BY_EXT = { pdf: "application/pdf", zip: "application/zip", png: "image/png", jpg: "image/jpeg" } as const;
 
 /** SHO-374: the same file, labelled with the type its extension calls for (a File body sends its own type). */
-export function typedDigitalFile(file: File): File {
+function typedDigitalFile(file: File): File {
   const ext = digitalExtFromName(file.name);
   if (!ext || file.type === MIME_BY_EXT[ext]) return file;
   return new File([file], file.name, { type: MIME_BY_EXT[ext] });

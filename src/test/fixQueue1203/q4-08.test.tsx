@@ -374,12 +374,12 @@ describe("Q4-08", () => {
     expect(card).not.toMatch(/\.from\("jobs"\)\.select\("title, customer_id, helper_id"\)/);
   });
 
-  async function tapConfirm() {
+  async function tapConfirm(onConfirm?: () => void) {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2037-10-21T20:00:00Z")); // Wed 3 PM CT, the day before: window open
     render(
       <JobConfirmation jobId="j1" isOwner isHelper={false} posterConfirmedAt={null} helperConfirmedAt="t"
-        helperDayofConfirmedAt={null} dateNeeded="2037-10-22" startTime="09:00" jobStatus="accepted" helperOnTheWayAt={null} otherFirstName="Yusef" />,
+        helperDayofConfirmedAt={null} dateNeeded="2037-10-22" startTime="09:00" jobStatus="accepted" helperOnTheWayAt={null} otherFirstName="Yusef" onConfirm={onConfirm} />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Confirm it's still on" }));
     fireEvent.click(await screen.findByRole("button", { name: "Yes, it's still on" }));
@@ -388,9 +388,14 @@ describe("Q4-08", () => {
 
   it("JOB-238 review: a confirm makes one request; the app sends no notice of its own", async () => {
     rpcAnswer.data = "2037-10-21T20:00:00.000Z";
-    await tapConfirm();
+    const onConfirm = vi.fn();
+    await tapConfirm(onConfirm);
     const { toast } = await import("sonner");
-    await waitFor(() => expect(screen.queryByRole("button", { name: "Yes, it's still on" })).toBeNull());
+    // Wait for the success branch itself (onConfirm), then the dialog it closes: the dialog was open before the tap.
+    await waitFor(() => {
+      expect(onConfirm).toHaveBeenCalledTimes(1);
+      expect(screen.queryByRole("button", { name: "Yes, it's still on" })).toBeNull();
+    });
     expect(rpcCalls).toEqual([["confirm_job_still_on", { p_job_id: "j1" }]]);
     expect(notifyJobParty).not.toHaveBeenCalled();
     expect(calls.filter((c) => c.table === "jobs")).toHaveLength(0);

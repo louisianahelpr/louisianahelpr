@@ -126,7 +126,9 @@ describe("Q5-104", () => {
     const sent = h.uploads[0][2] as File;
     expect(sent.type).toBe("application/zip");
     expect(sent.name).toBe("pages.zip");
-    expect(real.typedDigitalFile(new File(["x"], "cover.JPEG", { type: "application/octet-stream" })).type).toBe("image/jpeg");
+    // A JPG the browser labels application/octet-stream goes up as image/jpeg (the type its extension calls for).
+    await real.uploadDigitalFile("i1", new File(["x"], "cover.JPEG", { type: "application/octet-stream" }));
+    expect((h.uploads[1][2] as File).type).toBe("image/jpeg");
 
     h.storageError = { message: "mime type application/octet-stream is not supported", statusCode: "415" };
     const err = await real.uploadDigitalFile("i1", new File(["PK"], "pages.zip", { type: "" })).catch((e: unknown) => e);

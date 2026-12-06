@@ -110,7 +110,7 @@ export const getPublicReturnUrl = (): string => {
  * delivery screens have no such line, so a Helpr who came back there (or whose link ran out) heard nothing.
  * Web keeps its own origin (a preview deploy returns to itself); native uses the site and the NB-001 `native=1` tag.
  */
-export const MONEY_PATH = "/profile?tab=earnings";
+const MONEY_PATH = "/profile?tab=earnings";
 export const getMoneyReturnUrl = (): string => {
   if (typeof window === "undefined") return `${getPublicSiteUrl()}${MONEY_PATH}`;
   // eslint-disable-next-line no-restricted-syntax -- only on http(s): a web origin Stripe accepts (never capacitor://), as getPublicReturnUrl does with href

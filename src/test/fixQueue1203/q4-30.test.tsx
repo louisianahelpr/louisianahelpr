@@ -11,7 +11,7 @@
  * @mutate src/lib/declutter/errors.ts |   const own = getLang() === "es" ? DESIGNED_KEYS.get(e.userMessage) : undefined; |   const own = undefined as string \| undefined;
  * @mutate src/lib/declutter/bundleErrors.ts | return wordInLang(`dbe.${message}`, BUNDLE_ERROR_COPY[message]); | return BUNDLE_ERROR_COPY[message];
  * @mutate src/pages/u/PublicProfilePage.tsx |   const desktopHidesTitle = !!q.data; |   const desktopHidesTitle = false;
- * @mutate src/components/profile/publicProfile/PublicProfileReviews.tsx | {wordInLang("pub.pp.reviewFrom", `Review from ${r.reviewer_name}`, { name: r.reviewer_name })} | {r.reviewer_name}
+ * @mutate src/components/profile/publicProfile/PublicProfileReviews.tsx | {wordInLang("pub.pp.reviewFrom", `Review from ${by}`, { name: by })} | {by}
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolve } from "node:path";

@@ -8,7 +8,7 @@
  * @mutate src/components/profile/SavedHelpersTab.tsx |   const skillOnlyMiss = !!categoryFilter && !search.trim(); |   const skillOnlyMiss = false;
  * @mutate src/components/profile/SecurityTab.tsx | const isThisDevice = group.fingerprint === thisDeviceFingerprint(sessionGroups, parseUserAgent(navigator.userAgent).label); | const isThisDevice = group.label === parseUserAgent(navigator.userAgent).label;
  * @mutate src/components/profile/securitySessions.ts |     if (!best \|\| Date.parse(g.lastSeenAt) > Date.parse(best.lastSeenAt)) best = g; |     best = g;
- * @mutate src/components/DesktopSidebarNav.tsx |   const isActive = (path: string) => path === currentPath; |   const isActive = (path: string) => path === exploreItem.path || path === currentPath;
+ * @mutate src/components/DesktopSidebarNav.tsx |   const isActive = (path: string) => path === currentPath; |   const isActive = (path: string) => path === exploreItem.path \|\| path === currentPath;
  * @mutate src/components/profile/SavedHelpersTab.tsx |                     {wordInLang("sh.saved.showAll", "Show all Helprs")} |                     Show all Helprs
  */
 import { afterEach, describe, expect, it, vi } from "vitest";

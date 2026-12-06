@@ -124,11 +124,12 @@ class ErrorBoundary extends React.Component<Props, State> {
       const root = this.props.resetKey === undefined;
 
       // One tree for both (land #5157, Q178: this boundary rides every page's boot, and two copies of the card grew it).
-      const Wrap = root ? "main" : "div";
+      // The root screen is a <div>, not <main>: App.tsx owns the one <main> landmark (oneMainLandmark), and its h1
+      // wears the hero size because it is the whole screen (pageTitleOneSize).
       const Title = root ? "h1" : "h3";
 
       return (
-        <Wrap
+        <div
           className={root
             ? "min-h-[100dvh] flex flex-col items-center justify-center gap-4 px-6 text-center bg-premium-page"
             : "min-h-[300px] flex flex-col items-center justify-center gap-4 p-8 text-center bg-background rounded-2xl"}
@@ -148,7 +149,7 @@ class ErrorBoundary extends React.Component<Props, State> {
           </div>
           <div className="space-y-1.5">
             <Title
-              className="font-display font-bold leading-tight text-headline-section"
+              className={`font-display font-bold leading-tight ${root ? "text-headline-hero" : "text-headline-section"}`}
               style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.025em" }}
             >
               {offline ? wordInLang("crash.offlineTitle", "You're offline.") : wordInLang("crash.title", "Something went wrong.")}
@@ -179,7 +180,7 @@ class ErrorBoundary extends React.Component<Props, State> {
               {wordInLang("nav.goHome", "Go to Home")}
             </a>
           )}
-        </Wrap>
+        </div>
       );
     }
 

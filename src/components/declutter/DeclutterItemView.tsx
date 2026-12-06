@@ -9,7 +9,7 @@
  * scroll; the condition chip and ONE icon row (Buyer protection, place + porch pickup, listed) replace three stacked
  * lines; titles show in smart title case (displayTitle, display only).
  */
-import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ChevronDown, Clock, Heart, MapPin, MessageCircle, Share2, ShieldCheck } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -48,6 +48,7 @@ import type { DeclutterItem, DeclutterPhoto } from "@/lib/declutter/api";
 import { OfferPanel } from "./DeclutterOfferPanel";
 import PriceHint from "./DeclutterPriceHint";
 import { DeclutterGallery } from "./DeclutterGallery";
+import { Detail } from "./DeclutterItemDetail";
 import { ITEM_PHOTO_ASPECT, ITEM_PHOTO_BLEED, ITEM_PHOTO_FRAME_BASE } from "./itemPhotoFrame";
 import { DeclutterSellerCard } from "./DeclutterSellerCard";
 import { DeclutterMovingSaleNote } from "./DeclutterMovingSaleNote";
@@ -106,16 +107,6 @@ function FreeRequestsForGiver({ item }: { item: DeclutterItem }) {
 
 /** What a pressed Buy or Offer says in the seller's own preview. */
 const PREVIEW_ACTION_NOTE = "This is your listing. Buyers can press this; you can't buy your own.";
-
-/** One label / value row of the details list. */
-function Detail({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex items-start justify-between gap-4 py-2.5">
-      <dt className="text-sm text-muted-foreground shrink-0">{label}</dt>
-      <dd className="text-sm text-right min-w-0 [overflow-wrap:anywhere]">{children}</dd>
-    </div>
-  );
-}
 
 export default function ItemView({ itemId }: { itemId: string }) {
   const { user } = useCurrentUser();

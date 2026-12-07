@@ -953,7 +953,7 @@
     },
     {
       "file": "src/components/ReferralSection.tsx",
-      "line": 81,
+      "line": 83,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -963,7 +963,7 @@
     },
     {
       "file": "src/components/ReferralSection.tsx",
-      "line": 94,
+      "line": 96,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -994,7 +994,7 @@
     },
     {
       "file": "src/components/ReferralSection.tsx",
-      "line": 166,
+      "line": 168,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -1004,7 +1004,7 @@
     },
     {
       "file": "src/components/ReferralSection.tsx",
-      "line": 178,
+      "line": 180,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

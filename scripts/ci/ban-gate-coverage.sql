@@ -171,6 +171,7 @@ rpc_exempt(fn, why) AS (
   ('rpc_add_dispute_evidence', 'writes disputes + jobs UPDATE, both ban-gated'),
   ('rpc_escalate_dispute', 'writes jobs UPDATE, ban-gated'),
   ('rpc_withdraw_dispute', 'writes disputes + jobs UPDATE, both ban-gated'),
+  ('rpc_answer_dispute', 'JOB-456 (fix queue 12-03 Q1-11, 20261207105243): its one write is the disputes UPDATE of poster_answer (disputes UPDATE, ban-gated); it only row-locks the jobs row'),
   ('rpc_helper_mark_done', 'writes jobs UPDATE, ban-gated'),
   ('rpc_group_member_confirm', 'writes group_job_helpers UPDATE, ban-gated'),
   ('rpc_group_member_mark_arrival', 'writes group_job_helpers + jobs, both ban-gated'),
@@ -189,6 +190,7 @@ rpc_exempt(fn, why) AS (
   ('save_weekly_availability', 'SECURITY INVOKER: its INSERT is ban-gated; a delete-only call just clears own hours'),
   -- Admin-only: the body refuses anyone without has_role admin.
   ('admin_delete_review', 'admin-only (body checks has_role admin)'),
+  ('admin_cancel_job', 'admin-only (body checks has_role admin; JOB-562 Remove Job / Manual Override cancel, 20261206133653, restated 20261206143054)'),
   ('admin_declutter_save_meetup_spot', 'admin-only (body checks has_role admin; Q2425 meetup spots, 20261027204500)'),
   ('declutter_admin_waive_fee_debt', 'admin-only (body checks has_role admin; Q1928 gap 1 amounts owed, 20261102065446)'),
   ('declutter_admin_record_ship_claim', 'admin-only (body checks has_role admin; shipping carrier claims, 20261103213005)'),

@@ -76,7 +76,7 @@ describe("Q5-127: gift guides, Holiday Hub, admin sponsors", () => {
     const lpo = HOLIDAY_EVENTS.find((e) => e.id === "E070")!;
     expect(lpo.address).toBe("Orpheum, New Orleans");
     expect(lpo.note).toBe("Dec 3 · Orpheum, New Orleans. Dec 5 · Lafon Center, Luling. Dec 10-11 · Fuhrmann Auditorium, Covington.");
-    // A venue-only address (the Heymann Center cards moved to the undated list 12-7, V-556: no 2026 page).
+    // A venue-only address (the Heymann Center cards moved to the undated list 12-7, V-556: its site has no page for this year yet).
     const item = HOLIDAY_EVENTS.find((e) => e.address === "Moncus Park")!;
     const c = render(<MemoryRouter><ul><HolidayCard item={item} kind="event" tag="Concert" /></ul></MemoryRouter>).container;
     expect(c.querySelector("[data-holiday-place]")!.textContent).toContain("Moncus Park, Lafayette");

@@ -786,6 +786,13 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // declutter_refunds only to label each debt's reason) and the admin waiver, which clears a debt's REMAINING
       // amount under consume_fee_debt's lock. Neither records a refund nor decides a refund amount or fee.
       declutter_admin_fee_debts: "20261102065446_declutter_fee_debt_waiver.sql b69b106b1c9b719e",
+      // DEC-570 (fix queue 12-03 Q1-05, 20261207103238), reviewed at the land of #5169: admin-only, STABLE, read only. It
+      // reads declutter_refunds for the order lookup's "Refunded $X, sent" line (sum, newest status, date) and records no refund.
+      declutter_admin_orders: "20261207103238_declutter_admin_order_lookup.sql f93095cfda7a8aaf",
+      // DEC-569 (fix queue 12-03 Q1-05, 20261207102543), reviewed at the land of #5169: admin-only. It opens a system
+      // declutter_problems row on a flagged sale and sends both sides a notice of type 'declutter_refunds'; it records no
+      // refund and moves no money. Any refund comes later from the problem's decision, whose functions are pinned above.
+      declutter_admin_flagged_sale_to_problem: "20261207102543_declutter_admin_sales_waiting_on_a_check.sql 4601e6788f38d726",
       declutter_admin_waive_fee_debt: "20261103150842_q2390_returns_withdraw_fee_waiver_visit_lease_not_found_is_404.sql 0db1c3eb1c78c2de",
       // A3-85 (20261102002011) / 20261102034632 (read by Builder 151): the text-message queue and its kind map name
       // 'declutter_refunds' only as a NOTICE KIND (which refund-request reminders count as "needs you"). They write

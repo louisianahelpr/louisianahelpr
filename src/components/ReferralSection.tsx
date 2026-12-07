@@ -20,7 +20,7 @@ import { formatPriceExact } from "@/lib/format";
 import { referralEarningsBreakdown } from "@/lib/referralEarnings";
 import { userFacingError } from "@/lib/userFacingError";
 import { functionInvokeError } from "@/lib/supabaseResult";
-import { usePayoutSetupHireAllowed } from "@/hooks/usePayoutSetupHireAllowed";
+import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
 
 /**
  * Single-screen referral dashboard. Backed by React Query (60s staleTime)
@@ -35,7 +35,9 @@ const ReferralSection = ({ userId }: { userId: string }) => {
   const hasStripeAccount = data?.hasStripeAccount ?? false;
   // FTU-0664 / FTU-1343: payout setup opens only after a hire or a sale (payout_setup_hire_allowed), so a poster or
   // buyer with credit can't connect yet. The card says when they can, and links to setup once the server allows it.
-  const payoutSetupAllowed = usePayoutSetupHireAllowed();
+  // usePayoutSetupPaused() is that answer AND the payout_setup switch, as every entry point to setup reads it
+  // (payoutSetupPausedEntryPoints): no "Set up payouts" link while setup is switched off for everyone.
+  const payoutSetupAllowed = !usePayoutSetupPaused();
   const loading = isLoading;
 
   const [copied, setCopied] = useState(false);

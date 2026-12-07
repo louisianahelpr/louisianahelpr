@@ -281,6 +281,7 @@ export const enMoneyPages = {
   "mny.ph.emptyStripe": "Stripe, the payment company we use, sends it to your bank.",
   "mny.ph.findJob": "Find a job",
   "mny.ph.sellDeclutter": "Sell on Declutter",
+  "mny.ph.needsHire": "You'll set up payouts once you're hired or make your first sale.",
 } as const;
 
 addEnglish(enMoneyPages);

@@ -253,4 +253,5 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.ph.emptyStripe": "Stripe, la compañía de pagos que usamos, lo envía a su banco.",
   "mny.ph.findJob": "Buscar un trabajo",
   "mny.ph.sellDeclutter": "Vender en Declutter",
+  "mny.ph.needsHire": "Configurará sus pagos cuando lo contraten o haga su primera venta.",
 };

@@ -8,13 +8,15 @@
  * @mutate src/components/profile/profileLanding/YourActivity.tsx |   Posted: "yp.you.tile.postedMine", |   Posted: "yp.you.tile.posted",
  * @mutate src/components/HelperAvailability.tsx | is_available: i !== 0 && i !== 6, start_time | is_available: true, start_time
  * @mutate src/pages/profile/PayoutHistory.tsx |       ) : payouts.length === 0 ? (\n        <PayoutHistoryEmpty /> |       ) : payouts.length === 0 ? (\n        null
+ * @mutate src/pages/profile/PayoutHistoryEmpty.tsx |           {declutterOpen && ( |           {true && (
+ * @mutate src/pages/profile/PayoutHistoryEmpty.tsx | <span>{t("mny.ph.needsHire")}</span> | <span>{"You'll set up payouts once you're hired or make your first sale."}</span>
  * @mutate src/components/profile/ReviewsTab.tsx |               <Link to="/jobs">{wordInLang("jh.r.findJob" | <Link to="/help">{wordInLang("jh.r.findJob"
  * @mutate src/components/profile/SavedHelpersTab.tsx |               helpers.length === 0 ? ( |               false ? (
  * @mutate src/components/profile/WorkRecordReserve.tsx |             <Ghost className="font-sans text-ds-13 mt-1 max-w-prose">{WORK_RECORD_WHAT}</Ghost>\n |
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
-import { render, screen, cleanup, fireEvent, waitFor, within } from "@testing-library/react";
+import { render, screen, cleanup, fireEvent, waitFor, within, act } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { blankComments } from "../helpers/blankNonCode";
 
@@ -24,7 +26,8 @@ vi.mock("@/hooks/useCurrentUser", () => ({
 }));
 vi.mock("@/pages/post-job/useSavedJobAddress", () => ({ useSavedJobAddress: () => ({ savedAddress: null, otherSavedAddresses: [] }) }));
 vi.mock("@/components/landing/useSectionsOpen", async (orig) => ({ ...(await orig<object>()), useOpenToEveryoneAnswer: () => null }));
-vi.mock("@/hooks/useFeature", () => ({ useFeature: (k: string) => k === "declutter" }));
+const feature = vi.hoisted(() => ({ declutter: true }));
+vi.mock("@/hooks/useFeature", () => ({ useFeature: (k: string) => k === "declutter" && feature.declutter }));
 vi.mock("@/hooks/useDarkMode", () => ({ useDarkMode: () => ({ theme: "system" }) }));
 vi.mock("@/components/sections/useSectionPrefs", async () => {
   const { SECTIONS } = await import("@/components/sections/sectionsConfig");
@@ -89,11 +92,15 @@ import { enJobsHelpr } from "@/lib/i18n/enJobsHelpr";
 import { esJobsHelpr } from "@/lib/i18n/esJobsHelpr";
 import { enAccount } from "@/lib/i18n/enAccount";
 import { esAccount } from "@/lib/i18n/esAccount";
+import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 
 afterEach(() => {
   cleanup();
   summary.counts = { posted: 0, working: 0, selling: 0, shopOrders: 0, buying: 0 };
   block.value = null;
+  feature.declutter = true;
+  payouts.data = { connected: true, payouts_enabled: true, available: [], pending: [], payouts: [] };
+  __resetLangForTests();
 });
 
 let path = "";
@@ -168,9 +175,13 @@ describe("Fix queue 1203 Q3-21: You pages say what they are and what to do next"
     for (const d of ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]) expect(on(d)).toBe("true");
     expect(screen.getByText("Pick the days and times you can take jobs, then tap Save availability.")).toBeTruthy();
     const save = screen.getByRole("button", { name: "Save availability" });
-    const hint = screen.getByText("Tap Save availability to keep your weekly hours. The two switches above save right away.");
+    // V-339 review: the hint names the two instant switches outright (the day switches right above it wait for Save).
+    const hint = screen.getByText("Tap Save availability to keep your weekly hours. Available right now and Show me in Helprs near you save as soon as you flip them.");
+    expect(hint.textContent).not.toMatch(/switches above/);
     expect(save.compareDocumentPosition(hint) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     bothLanguages(enJobsHelpr, esJobsHelpr, ["jh.a.hoursHint", "jh.a.saveHint"]);
+    expect(esJobsHelpr["jh.a.saveHint"]).toContain(esJobsHelpr["jh.a.now"]);
+    expect(esJobsHelpr["jh.a.saveHint"]).toContain(esJobsHelpr["jh.a.nearYou"]);
   });
 
   it("V-369 V-370: empty payout history is one message that explains Stripe, with Find a job and Sell on Declutter", async () => {
@@ -198,6 +209,31 @@ describe("Fix queue 1203 Q3-21: You pages say what they are and what to do next"
     expect(body.textContent).toContain("You'll set up payouts once you're hired or make your first sale.");
     expect(document.querySelector("[data-payout-quiet-note]")).toBeNull();
     payouts.data = { connected: true, payouts_enabled: true, available: [], pending: [], payouts: [] };
+  });
+
+  it("V-370 review: in Spanish the not-hired sentence is Spanish too, so the one message is never half English", async () => {
+    block.value = "needs_hire";
+    payouts.data = { connected: false, payouts_enabled: false, available: [], pending: [], payouts: [] };
+    setLang("es");
+    await act(async () => { await ensureLangLoaded(); });
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={qc}><MemoryRouter initialEntries={["/profile?tab=payout_history"]}><PayoutHistory /></MemoryRouter></QueryClientProvider>);
+    expect(await screen.findByText("Todavía no hay pagos")).toBeTruthy();
+    const body = document.querySelector("[data-payout-history-empty]") as HTMLElement;
+    expect(body.textContent).toContain("Configurará sus pagos cuando lo contraten o haga su primera venta.");
+    expect(body.textContent).toContain("Stripe, la compañía de pagos que usamos, lo envía a su banco.");
+    expect(body.textContent).not.toContain("You'll set up payouts");
+    bothLanguages(enMoneyPages, esMoneyPages, ["mny.ph.needsHire"]);
+    payouts.data = { connected: true, payouts_enabled: true, available: [], pending: [], payouts: [] };
+  });
+
+  it("V-369 review: with Declutter closed to this member, empty payout history does not offer Sell on Declutter", async () => {
+    feature.declutter = false;
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={qc}><MemoryRouter initialEntries={["/profile?tab=payout_history"]}><PayoutHistory /></MemoryRouter></QueryClientProvider>);
+    expect(await screen.findByText("No payouts yet")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Find a job" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Sell on Declutter" })).toBeNull();
   });
 
   it("V-391: empty reviews has a main Find a job near you button (and keeps How reviews work)", () => {

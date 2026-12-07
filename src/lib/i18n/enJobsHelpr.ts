@@ -223,7 +223,7 @@ export const enJobsHelpr = {
   "jh.ib.doneAfter30": "You can mark it done 30 minutes after you arrive.",
   "jh.r.findJob": "Find a job near you",
   "jh.a.hoursHint": "Pick the days and times you can take jobs, then tap Save availability.",
-  "jh.a.saveHint": "Tap Save availability to keep your weekly hours. The two switches above save right away.",
+  "jh.a.saveHint": "Tap Save availability to keep your weekly hours. Available right now and Show me in Helprs near you save as soon as you flip them.",
 } as const;
 
 addEnglish(enJobsHelpr);

@@ -387,9 +387,9 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
       >
         {saving ? "Saving…" : wordInLang("jh.a.save", "Save availability")}
       </Button>
-      {/* Fix queue 1203 V-339: which changes need Save (the two switches above the hours write at once). */}
+      {/* Fix queue 1203 V-339: which changes need Save (Available right now and Show me in Helprs near you write at once; the day switches wait for Save). */}
       <p data-save-hint="" className="text-ds-13 leading-snug px-1 text-center text-muted-foreground">
-        {wordInLang("jh.a.saveHint", "Tap Save availability to keep your weekly hours. The two switches above save right away.")}
+        {wordInLang("jh.a.saveHint", "Tap Save availability to keep your weekly hours. Available right now and Show me in Helprs near you save as soon as you flip them.")}
       </p>
     </div>
   );

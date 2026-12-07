@@ -21,7 +21,6 @@
   "src/components/messages/ChatHeader.tsx",
   "src/components/profile/ScheduleTab.tsx",
   "src/components/profile/SupportInline.tsx",
-  "src/components/profile/earningsTab/WalletCard.tsx",
   "src/components/ui/BarkPillButton.tsx",
   "src/pages/auth/CompleteProfile.tsx",
   "src/pages/home/GuestAuthActions.tsx",

@@ -59,7 +59,7 @@ const DashboardRouteSkeleton = () => {
   const [welcome] = useState(readHomeWelcome);
   return (
   <div role="status" aria-live="polite" aria-busy={!stuck} data-testid="dashboard-route-skeleton" style={railBones ? { paddingLeft: "var(--desktop-sidebar-w)" } : undefined}>
-    <span className="sr-only">{stuck ? t("home.stuckTitle") : "Loading…"}</span>
+    <span className="sr-only">{stuck ? t("home.stuckTitle") : t("home.loading")}</span>
     {railBones && (
       <aside aria-hidden data-testid="dashboard-route-skeleton-rail" className="fixed inset-y-0 left-0 z-10 flex flex-col gap-3 border-r border-border/70 bg-background px-4 pt-6" style={{ width: "var(--desktop-sidebar-w)" }}>
         <Skeleton className="h-8 w-32 rounded-ds-md mb-4" />

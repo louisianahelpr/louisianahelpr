@@ -55,7 +55,7 @@ export function countLine(parts: ReadonlyArray<readonly [number, string, string?
 
 /**
  * The Jobs and Declutter cards' lines with their live counts (owner request 2026-11-01): Jobs keeps "N need you" when
- * something needs the member, otherwise "N near you"; Declutter says "N for sale" (V-079: short enough not to cut off). A count that is 0 or
+ * something needs the member, otherwise "N open jobs" (FTU-0069: the count is statewide, never "near you"); Declutter says "N for sale" (V-079: short enough not to cut off). A count that is 0 or
  * not in yet keeps the card's current line (its own counts, or the invitation), so a card never looks empty and the
  * line only changes once, when the count arrives.
  */
@@ -65,7 +65,7 @@ export function sectionCardLines(
   near: { jobs?: number; declutter?: number },
 ): { jobs: string | null; declutter: string | null } {
   // Design audit r2 #37: in the reader's language ("241 items near you" was English in Spanish).
-  const jobsNear = jobTodos === 0 && (near.jobs ?? 0) > 0 ? wordInLang("home.c.openNear", `${near.jobs} near you`, { n: near.jobs! }) : null;
+  const jobsNear = jobTodos === 0 && (near.jobs ?? 0) > 0 ? wordInLang("home.c.openJobs", `${near.jobs} open jobs`, { n: near.jobs! }) : null;
   const declutterNear = (near.declutter ?? 0) > 0
     ? near.declutter === 1
       ? wordInLang("home.c.itemNear", `${near.declutter} for sale`, { n: 1 })

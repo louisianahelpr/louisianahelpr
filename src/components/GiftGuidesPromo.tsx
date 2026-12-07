@@ -46,7 +46,7 @@ export default function GiftGuidesPromo({ where, now = new Date(), kind = "guide
       variant="ghost"
       size="iconCompact"
       onClick={close}
-      aria-label={giveaway ? "Close the giveaway banner" : "Close the gift guides banner"}
+      aria-label={giveaway ? wordInLang("yp.giveawayClose", "Close the giveaway banner") : wordInLang("yp.giftClose", "Close the gift guides banner")}
       data-gift-promo-close=""
       className="relative z-10 shrink-0 ctl-exit"
       style={{ color: "hsl(var(--muted-foreground))" }}

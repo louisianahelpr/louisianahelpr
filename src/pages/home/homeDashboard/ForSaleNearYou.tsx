@@ -99,10 +99,12 @@ export default function ForSaleNearYou({ userId, max = FOR_SALE_SHOWN }: { userI
   const shown = (near.data?.shown ?? []).filter(({ item }) => !failedIds.has(item.id)).slice(0, max);
   if (shown.length === 0) return null;
   const whole = shown.length <= 4;
+  // FTU-0069 (fix queue Q3-05): with no place known the row is simply the newest listings, so it never says "near you".
+  const heading = loc ? t("home.ns.forSale") : t("home.ns.forSaleNew");
   return (
-    <section aria-label={t("home.ns.forSale")} data-home-for-sale="" className="flex flex-col gap-2">
+    <section aria-label={heading} data-home-for-sale="" className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground">{t("home.ns.forSale")}</h2>
+        <h2 className="text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground">{heading}</h2>
         <InlineTextButton data-fab-clear="" onClick={() => navigate("/declutter")} className="tap-44 text-ds-13 font-semibold text-primary">{t("home.ns.seeAll")}</InlineTextButton>
       </div>
       {/* V-081 (fix queue 12-03): on desktop the 4th card was sliced at the column edge with nothing saying the row

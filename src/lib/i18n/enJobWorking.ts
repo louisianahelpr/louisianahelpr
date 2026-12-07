@@ -224,6 +224,13 @@ export const enJobWorking = {
   // Fix queue 12-03 Q3-33 (FTU-1738): the "Nice work" sheet's step while payout setup is not done.
   "jw.done.payoutSetup": "Finish payout setup",
   "jw.done.payoutSetupDetail": "Your pay waits until your bank is added",
+  // Fix queue 1203 Q3-27 JOB-522 / FTU-0397: the series strip's second line, in the card's word "charge".
+  "jw.seriesEnded": "Ended. No new visits",
+  "jw.seriesNeedsOkLine": "Next visit needs your OK {date}",
+  "jw.seriesNextChargeFor": "Next charge {date} (for the {visit} visit)",
+  "jw.seriesNextVisit": "Next visit {date}",
+  "jw.seriesPaused": "Paused until a Helpr is hired",
+  "jw.seriesNoMoreVisits": "No more visits",
 } as const;
 
 addEnglish(enJobWorking);

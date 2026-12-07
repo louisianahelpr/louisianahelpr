@@ -141,6 +141,8 @@ export const enCardLines = {
   "cl.passedRepost": "Confirm window passed. It's being reposted to other Helprs",
   "cl.helprNoReply": "No reply, so support checks it",
   "cl.firstVisitDone": "First visit done",
+  // Fix queue 12-03 Q3-27 JOB-502
+  "cl.p.crew_confirm": "A crew member needs your OK",
 } as const;
 
 addEnglish(enCardLines);

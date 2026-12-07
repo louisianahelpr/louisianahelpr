@@ -1,5 +1,3 @@
-import { ilikeContains } from "@/lib/postgrestIlike";
-import { categoriesMatchingSearch } from "@/lib/jobCategories";
 
 /** Which result group /search shows (board 89's chips). */
 export type SearchSection = "all" | "jobs" | "declutter" | "shops";
@@ -15,15 +13,6 @@ export function likePattern(q: string): string {
   return `%${q.trim().replace(/\*/g, " ").replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 }
 
-/**
- * The jobs search predicate, the same one Browse's header count sends (useDashboardJobsCount): the typed text in the
- * title or the description, or a category whose name holds it ("yard" finds Yard work, A2-C22). Fix queue 12-03
- * JOB-006 / FTU-0195: /search used to look in the title only, so "yard" found nothing Browse listed. A quoted value
- * (ilikeContains, Q2350), so a comma or ")" typed in the search cannot break the `.or()` list.
- * Parity guard: src/test/fixQueue1203/q1-09-search.test.tsx.
- */
-export function jobSearchOr(raw: string): string {
-  const q = ilikeContains(raw.trim());
-  const cats = categoriesMatchingSearch(raw);
-  return `title.ilike.${q},description.ilike.${q}${cats.length ? `,category.in.(${cats.join(",")})` : ""}`;
-}
+/** The jobs search predicate, shared with Browse's header count; it lives in src/lib/browseSearch.ts (lib code never
+ * imports a page). Parity guard: src/test/fixQueue1203/q1-09-search.test.tsx. */
+export { jobSearchOr } from "@/lib/browseSearch";

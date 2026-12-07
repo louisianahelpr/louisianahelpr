@@ -303,13 +303,18 @@ export async function fetchPostedActivity(userId: string, opts: { lean?: boolean
   const seriesState = await fetchJobSeriesState(
     rows.filter((j) => !j.parent_job_id && (j.recurrence_days?.length ?? 0) > 0).map((j) => j.id),
   );
-  const postedJobs: Job[] = rows.map((j) => ({
-    ...onContinueDay(j, continueDays),
-    series_ended_on: null,
-    series_split_ok: false,
-    ...seriesState.get(j.id),
-    offered_to_helper_id: offerTargets.get(j.id) ?? null,
-  }));
+  // JOB-502: crews where a member waits on my Confirm arrived / Confirm work (the cores payload; absent = none known).
+  const crewMoveDue = new Set(cores?.crew_poster_move_due ?? []);
+  const postedJobs: Job[] = rows.map((j) => {
+    const row: Job = {
+      ...onContinueDay(j, continueDays),
+      series_ended_on: null,
+      series_split_ok: false,
+      ...seriesState.get(j.id),
+      offered_to_helper_id: offerTargets.get(j.id) ?? null,
+    };
+    return crewMoveDue.has(j.id) ? Object.assign(row, { crew_poster_move_due: true }) : row;
+  });
 
   return {
     postedJobs,

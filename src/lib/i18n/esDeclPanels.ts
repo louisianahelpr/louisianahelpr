@@ -399,7 +399,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dhs.ns.ifNotPaid": "Si no responde, la venta se cancela y usted recibe todo de vuelta.",
   "dhs.ns.bothSidesFree": "Si dice que sí estuvo, revisamos las dos versiones.",
   "dhs.ns.bothSidesPaid": "Si dice que sí estuvo, revisamos las dos versiones, y su dinero queda retenido hasta entonces.",
-  "dhs.ns.againstSeller": "Una ausencia cuenta en contra del vendedor, no de usted.",
+  "dhs.ns.againstSeller": "Si el vendedor no llegó, la falta es para él, no para usted.",
   "dhs.notNow": "Ahora no",
   "dhs.reportIt": "Reportarlo",
   "dhs.waitPorchPhoto": "Puede tocar \"Lo recibí\" cuando el vendedor suba la foto del porche.",
@@ -410,7 +410,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbk.cancel": "Dejar la hora actual",
   "dbk.pickup": "Recogida",
   "dbk.meeting": "Encuentro",
-  "dbk.remind": "Le recordaremos 1 hora antes. Si no llega, el vendedor puede reportar una ausencia: usted recibe una nueva hora, y una segunda ausencia cancela la venta y le suma una falta.",
+  "dbk.remind": "Le recordaremos 1 hora antes. Si no llega, el vendedor puede reportar una ausencia: usted recibe una nueva hora, y una segunda ausencia cancela la venta y le suma una falta. Con 3 faltas se pausa Declutter para usted, y cada una se borra después de un año.",
   "dbk.movedPickup": "Ya cambió esta recogida una vez. Envíe un mensaje al vendedor si la hora no le funciona.",
   "dbk.movedMeet": "Ya cambió este encuentro una vez. Envíe un mensaje al vendedor si la hora no le funciona.",
   "dbk.movePickup": "Cambiar la recogida",
@@ -579,4 +579,5 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dnh.sheetConfirm": "Cancelar la venta",
   "dnh.sheetKeep": "Seguir con la venta",
   "dnh.sheetBody": "Recibe {refund}: lo que pagó por el artículo, menos el costo de la tarjeta. Los {delivery} que pagó por la entrega ya vienen de vuelta. No recibe ninguna falta. El artículo vuelve a estar a la venta.",
+  "sell.detailsOptional": "Detalles (opcional)",
 };

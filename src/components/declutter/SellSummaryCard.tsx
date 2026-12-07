@@ -15,7 +15,7 @@ import PriceHint from "./DeclutterPriceHint";
 import { AiPriceLine } from "./SellAiDraft";
 import { CATEGORY_GROUPS, CATEGORY_LABEL, CONDITION_LABEL, SIZE_LABEL } from "./declutterUi";
 import { CategoryDrillDown } from "./CategoryDrillDown";
-import { SELL_INPUT, SellPriceInput, SellYouGet } from "./SellFormParts";
+import { SELL_INPUT, SellHowPaid, SellPriceInput, SellYouGet } from "./SellFormParts";
 import { SellTradesRow } from "./SellTradesRow";
 import { priceCanPost } from "./sellForm";
 import "@/lib/i18n/enDeclPanels";
@@ -99,7 +99,7 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
   priceExtras: ReactNode;
   problems?: Partial<Record<SummaryField, ReactNode>>;
 }) {
-  const { form, set, ai, hintAt, priceCents, sizeKnown, sizePicked, setSizePicked } = s;
+  const { form, set, ai, hintAt, priceCents, sizeKnown, sizePicked, setSizePicked, categoryKnown, setCategoryKnown, conditionKnown, setConditionKnown } = s;
   useLanguage();
   const busy = ai.state.status === "busy";
   const toggle = (f: SummaryField) => setOpen((o) => (o === f ? null : f));
@@ -145,19 +145,22 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
           extra={<>
             {draft && !form.free && <AiPriceLine draft={draft} />}
             {!form.free && priceCanPost(priceCents) && <SellYouGet priceCents={priceCents} />}
+            {/* FTU-0845 / V-226: before the first sale a seller is told it is free to list and how the money comes. */}
+            {!form.free && <SellHowPaid />}
             {!form.free && <PriceHint category={form.category} conditionStars={form.conditionStars} place="near_you" at={hintAt} />}
             {priceExtras}
           </>}
         >
           {!form.free && <SellPriceInput s={s} />}
         </Row>
-        <Row {...row("category")} title={t("sell.category")} value={CATEGORY_LABEL[form.category] ? t(`decl.cat.${form.category}` as MsgKey) : form.category} empty={false}>
-          <CategoryDrillDown label={t("sell.category")} groups={CATEGORY_GROUPS} labelHidden value={form.category} onChange={(v) => { set("category", v); setOpen(() => null); }} />
+        <Row {...row("category")} title={t("sell.category")} value={CATEGORY_LABEL[form.category] ? t(`decl.cat.${form.category}` as MsgKey) : form.category} empty={!categoryKnown}>
+          {/* FTU-0839 / V-230: "Other" is a starting value, so the row reads "Add a category" until the AI or the seller answers. */}
+          <CategoryDrillDown label={t("sell.category")} groups={CATEGORY_GROUPS} labelHidden value={form.category} onChange={(v) => { set("category", v); setCategoryKnown(true); setOpen(() => null); }} />
           {/* I1 (Q1836 a): "Other" always works; this sends a missing category to the admin queue (hidden switch suggest_category). */}
           <SuggestCategory area="declutter" />
         </Row>
-        <Row {...row("condition")} title={t("sell.condition")} value={CONDITION_LABEL[form.conditionStars] ? t(`decl.cond.${form.conditionStars}` as MsgKey) : ""} empty={false}>
-          <ChipGroup labelHidden label={t("sell.condition")} options={[5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: t(`decl.cond.${n}` as MsgKey) }))} value={String(form.conditionStars)} onChange={(v) => set("conditionStars", Number(v))} />
+        <Row {...row("condition")} title={t("sell.condition")} value={CONDITION_LABEL[form.conditionStars] ? t(`decl.cond.${form.conditionStars}` as MsgKey) : ""} empty={!conditionKnown}>
+          <ChipGroup labelHidden label={t("sell.condition")} options={[5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: t(`decl.cond.${n}` as MsgKey) }))} value={conditionKnown ? String(form.conditionStars) : ""} onChange={(v) => { set("conditionStars", Number(v)); setConditionKnown(true); }} />
         </Row>
         {/* Owner 11-08: "Open to trades?", one compact row below Condition (priced listings only). */}
         <SellTradesRow s={s} />
@@ -168,7 +171,7 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
             <ChipGroup labelHidden label={t("sell.size")} options={(Object.keys(SIZE_LABEL) as DeliverySize[]).map((k) => ({ value: k, label: t(`decl.size.${k}`) }))} value={sizePicked ? form.deliverySize : ""} onChange={(v) => { set("deliverySize", v as DeliverySize); setSizePicked(true); setOpen(() => null); }} />
           </Row>
         )}
-        <Row {...row("description")} title={t("sell.details")} value={form.description.trim()} empty={!form.description.trim()}>
+        <Row {...row("description")} title={t("sell.detailsOptional")} value={form.description.trim()} empty={!form.description.trim()}>
           {/* Polish audit 11-27 #121: no inner label under the row heading ("Details" then "Anything else? (optional)");
               the box is named by the row heading and says what goes in it. */}
           <Textarea id="sell-desc" aria-labelledby="sell-row-description-title" className={`${SELL_INPUT} h-auto py-3`} rows={4} maxLength={2000} value={form.description} onChange={(e) => set("description", e.target.value)} placeholder={t("sell.detailsPlaceholder")} />

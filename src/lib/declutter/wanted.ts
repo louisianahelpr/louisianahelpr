@@ -160,7 +160,7 @@ export async function createWanted(f: WantedForm, at: { lat: number; lng: number
     (e) => rpcErrorMessage("declutter_create_wanted", e),
   ) as string;
   // PUSH-REACH: a Wanted exists so sellers reply, and a reply is what the poster waits for; the website's push ask.
-  offerPushAfterAction();
+  offerPushAfterAction("wanted"); // FTU-1573: its own words, not the jobs ones
   return id;
 }
 

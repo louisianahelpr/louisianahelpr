@@ -293,7 +293,7 @@ export const enDeclutter = {
   "decl.bundle.label": "Bundle discount",
   "decl.bundle.off": "Off",
   "decl.bundle.pct": "Buy 2+, {p}% off",
-  "decl.bundle.applies": "Applies to all your listings",
+  "decl.bundle.applies": "This one is different: it counts for every listing you have, even ones already up",
   "decl.bundle.note": "When a buyer takes 2 or more of your items in one checkout, each one is this much off. Never below the lowest price you set for an item.",
   "decl.bundle.loadFailed": "We couldn't load your bundle discount.",
   "decl.ofa.heading": "Listings already up",

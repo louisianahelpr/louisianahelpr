@@ -43,7 +43,7 @@ export const enListingParts = {
   "lp.way.delivery": "Helpr delivery",
   "lp.way.delivery.words": "A local Helpr picks it up and brings it to the buyer, who pays for it.",
   "lp.helprAlways": "Buyers can also choose Helpr delivery: a local Helpr picks it up from you and brings it to them, and the buyer pays for it.",
-  "lp.deliverOnSettings": "You bring it to the buyer for your delivery price, at a time they pick.",
+  "lp.deliverOnSettings": "You bring it to the buyer at a time they pick. You set your delivery price when you turn this on.",
   "lp.waysHead": "Tick every way that works for you",
   "lp.waysHeadFree": "How it's picked up",
   "lp.freeWays": "A free item is picked up from your porch.",
@@ -110,8 +110,8 @@ export const enListingParts = {
   "lp.pp.removeBody": "Buyers can't pick it anymore. Orders already placed still use it.",
   "lp.pp.loadFail": "We couldn't load your pickup places.",
   "lp.pp.nowLast": "Your listings use {area}, {hours} (from your last listing).",
-  "lp.pp.nowEach": "Your listings use the address you give each one, {hours}.",
-  "lp.pp.addToChange": "Add a pickup place to change it.",
+  "lp.pp.nowEach": "Right now, buyers pick up at the address on each listing, {hours}.",
+  "lp.pp.addToChange": "Add a pickup place to set other days or hours.",
   "lp.pp.usualFail": "We couldn't load your usual pickup times.",
   "lp.pp.loadingTimes": "Loading your times…",
   "lp.pp.add": "Add a pickup place",
@@ -186,7 +186,7 @@ export const enListingParts = {
   "lp.ld.dropsOn": "Lowers {pct}% each evening, never below your lowest price.",
   "lp.ld.dropsOff": "It stays at your price until you change it.",
   "lp.ld.howMuch": "How much each evening",
-  "lp.ld.lowest": "Lowest price",
+  "lp.ld.lowest": "Lowest price (part of your asking price)",
   "lp.ld.floorWords": "Lowest price: {pct}% of your asking price. Only you see it. The drops stop there.",
   "lp.ld.offersTitle": "Accept offers",
   "lp.ld.offersOn": "Buyers can offer a lower price, and you say yes or no.",
@@ -596,6 +596,8 @@ export const enListingParts = {
   "lp.sd.terms.rate": "{rate} delivery",
   "lp.pp.noTimes": "No pickup times yet. You pick them on your first listing, or add a pickup place below.",
   "lp.pp.noTimesNext": "No pickup times yet. You pick them on your next listing, or add a pickup place below.",
+  // V-248: the price-drop choices as dollars, for a $20 item.
+  "lp.ld.dropExample": "Example: a {price} item goes to {first} the first evening and never goes below {lowest}.",
 } as const;
 
 addEnglish(enListingParts);

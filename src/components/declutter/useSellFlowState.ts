@@ -271,6 +271,15 @@ export function useSellFlowState(urlItemId: string | null) {
   // Size is never guessed as chosen (audit single-free #15): the photo tool's answer, or the seller's own pick.
   const [sizePicked, setSizePicked] = useState(false);
   const sizeKnown = sizePicked || ai.state.status === "done";
+  // FTU-0839: the category and condition likewise. EMPTY's "Other" / "Used, some wear" are starting values, not answers:
+  // a row counts as answered once the AI answered it (and stays answered after) or the seller picked one.
+  const [categoryKnown, setCategoryKnown] = useState(false);
+  const [conditionKnown, setConditionKnown] = useState(false);
+  useEffect(() => {
+    if (ai.state.status !== "done") return;
+    setCategoryKnown(true);
+    setConditionKnown(true);
+  }, [ai.state.status]);
   const keepUp = useKeepUp(urlItemId);
   // A new listing's "Keep it up until it sells": there is no draft to save it on until Post. ON by default (owner
   // 2026-10-30), or the seller's remembered choice (useSellerDefaultsPrefill).
@@ -289,7 +298,7 @@ export function useSellFlowState(urlItemId: string | null) {
   // Area 06 H1 (11-18): "Give away free" (?free=1) never silently opens a priced kept draft. A priced one waits for the
   // seller's answer: start a free listing, or continue the draft.
   const [freeOrDraft, setFreeOrDraft] = useState<(SellOneWork & { held: File[] }) | null>(null);
-  const keptWork = useSellSaved(urlItemId || answer ? undefined : (user?.id ?? (isGuest ? GUEST_SELLER : undefined)), { form, coords, ways, windows, keepUpWanted, autoFreeWanted, createdId, aiMemory: ai.memory.current, sizeKnown }, held, (back) => {
+  const keptWork = useSellSaved(urlItemId || answer ? undefined : (user?.id ?? (isGuest ? GUEST_SELLER : undefined)), { form, coords, ways, windows, keepUpWanted, autoFreeWanted, createdId, aiMemory: ai.memory.current, sizeKnown, categoryKnown, conditionKnown }, held, (back) => {
     if (!urlItemId && startsFree(params) && !back.form.free) {
       setFreeOrDraft(back);
       // Deep audit 11-22 #52: nothing saves until the seller answers, so leaving without an answer keeps the draft.
@@ -299,6 +308,9 @@ export function useSellFlowState(urlItemId: string | null) {
   });
   function bringBack(back: SellOneWork & { held: File[] }) {
     setSizePicked(back.sizeKnown === true);
+    // Kept before FTU-0839 (no flags saved): a category other than "Other" was chosen; the condition followed the size.
+    setCategoryKnown(back.categoryKnown ?? back.form.category !== "other");
+    setConditionKnown(back.conditionKnown ?? back.sizeKnown === true);
     ai.remember(back.aiMemory ?? null, back.held.length);
     setBroughtBack(back.form.title.trim() ? "written" : "unwritten");
     setForm(back.form);
@@ -662,7 +674,7 @@ export function useSellFlowState(urlItemId: string | null) {
   const postStep = postStepAt ? tr(postStepAt.key, { n: postStepAt.n ?? 0, total: postStepAt.total ?? 0 }) : null;
   const postStage = postStepOf(postStepAt?.key ?? null);
   return {
-    saved, sizeKnown, sizePicked, setSizePicked, user, isGuest, finishAsGuest, underAge, itemId, item, photos, form, setForm, set, coords, place, saving, uploading, windows, setWindows,
+    saved, sizeKnown, sizePicked, setSizePicked, categoryKnown, setCategoryKnown, conditionKnown, setConditionKnown, user, isGuest, finishAsGuest, underAge, itemId, item, photos, form, setForm, set, coords, place, saving, uploading, windows, setWindows,
     attested, setAttested, publishing, ways, setWays, savedWays, sellerDeliveryOpen, held, setHeld, hintAt,
     aiAsk, ai, usedLastSetup, problem, keepUp, keepUpWanted, setKeepUpWanted, offersWanted, setOffersWanted, tradesWanted, setTradesWanted, autoFreeWanted, setAutoFreeWanted, photoCount, photoTotal, priceCents,
     floorCents, answer, answerOffer, answerSending, sendAnswer, skipAnswer, saveDetails, onFiles, onRemovePhoto, onPublish, postStep, postStage, failedHeld, photoFailure, keptWork, freeChoice, refusedNote, makeCover, reorderHeld, coverUndo, undoCover,

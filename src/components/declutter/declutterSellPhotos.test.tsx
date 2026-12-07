@@ -523,7 +523,8 @@ describe("photo-first selling, one screen", () => {
   // Audit posting 1030 #7: tapping Post while the AI wrote said "Give the item a name".
   // @mutate src/components/declutter/SellOneScreen.tsx |     if (writing) {\n      setTried(false); |     if (false) {\n      setTried(false);
   // @mutate src/components/declutter/SellOneScreen.tsx |   const writing = s.ai.state.status === "busy"; |   const writing = false;
-  it("Post while the AI is writing says so, and posts by itself when it finishes", async () => {
+  // FTU-0838 (fix queue 12-03 Q3-07): it no longer posts by itself; the seller checks what was written and taps Post it again.
+  it("Post while the AI is writing says so; when it finishes the seller checks it and taps Post it again", async () => {
     aiAnswer.hold = true;
     open();
     await screen.findByRole("heading", { name: "Show it off" });
@@ -531,10 +532,13 @@ describe("photo-first selling, one screen", () => {
     await screen.findByText("We're writing your listing…");
     fillWaysAndTax();
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
-    expect(await screen.findByText("Still writing your listing. It posts when that's done.")).toBeInTheDocument();
+    expect(await screen.findByText("Still writing your listing. Check it when it's done, then post.")).toBeInTheDocument();
     expect(screen.queryByTestId("sell-form-problem")).toBeNull();
     expect(calls).toEqual([]);
     aiAnswer.release!();
+    await screen.findByText("We wrote it. Check the title and price, then tap Post it.");
+    expect(calls).not.toContain("publish");
+    fireEvent.click(screen.getByRole("button", { name: "Post it" }));
     await screen.findByTestId("landed");
     expect(calls).toContain("publish");
   });
@@ -896,8 +900,16 @@ describe("photo-first selling, one screen", () => {
     expect(calls).toEqual([]);
     // Nothing is preselected for them.
     const row = document.querySelector('[data-summary-row="size"]') as HTMLElement;
+    // Post opens the first marked row, now the category (FTU-0839); open Size to answer it.
+    if (!within(row).queryAllByRole("radio").length) fireEvent.click(screen.getByRole("button", { name: "Add size" }));
     expect(within(row).queryAllByRole("radio").filter((r) => r.getAttribute("aria-checked") === "true")).toHaveLength(0);
     fireEvent.click(within(row).getByRole("radio", { name: /Large/ }));
+    // FTU-0839 (Q3-07): with no AI answer the condition is asked too (the category "Other" is kept by picking it).
+    fireEvent.click(screen.getByRole("button", { name: "Add condition" }));
+    fireEvent.click(within(document.querySelector('[data-summary-row="condition"]') as HTMLElement).getByRole("radio", { name: /Used, some wear/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Add category" }));
+    fireEvent.change(screen.getByLabelText("Search categories"), { target: { value: "other" } });
+    fireEvent.click(document.querySelector('[data-summary-row="category"] [data-category-leaf="other"]') as HTMLElement);
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
     await waitFor(() => expect(calls).toContain("publish"));
     expect(drafts[0]).toEqual(expect.objectContaining({ deliverySize: "large" }));

@@ -393,7 +393,7 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.bundle.label": "Descuento por paquete",
   "decl.bundle.off": "Desactivado",
   "decl.bundle.pct": "Compre 2+, {p}% menos",
-  "decl.bundle.applies": "Se aplica a todas sus publicaciones",
+  "decl.bundle.applies": "Este es distinto: cuenta para todas sus publicaciones, también las que ya están a la venta",
   "decl.bundle.note": "Cuando un comprador lleva 2 o más de sus artículos en un mismo pago, cada uno tiene este descuento. Nunca por debajo del precio más bajo que usted fijó para un artículo.",
   "decl.bundle.loadFailed": "No pudimos cargar su descuento por paquete.",
   "decl.ofa.heading": "Publicaciones ya activas",

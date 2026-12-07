@@ -15,7 +15,7 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { ChevronRight, HandHelping, UserRound } from "lucide-react";
+import { Camera, ChevronRight, UserRound } from "lucide-react";
 import { Sheet, SheetContent, SheetHero } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ListRow } from "@/components/ui/ListRow";
@@ -62,7 +62,8 @@ export function SellItForMeEntry() {
   return (
     <>
       <ListRow className={ROW} onClick={tap} data-testid="sell-it-for-me-entry" {...(shopsOn ? {} : gatedProps("post"))}>
-        <HandHelping className="h-5 w-5 shrink-0" aria-hidden />
+        {/* V-231: a camera says what the helper comes to do (photos and listings). */}
+        <Camera className="h-5 w-5 shrink-0" aria-hidden />
         <span className="flex-1 min-w-0">
           <span className="block font-semibold text-sm">{t("sf.sifm.title")}</span>
           <span className="block text-xs text-muted-foreground">{t("sf.sifm.sub")}</span>

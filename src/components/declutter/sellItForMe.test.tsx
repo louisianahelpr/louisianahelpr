@@ -122,7 +122,7 @@ describe("Sell it for me: the entry", () => {
     show();
     const entry = screen.getByTestId("sell-it-for-me-entry");
     expect(entry).toHaveTextContent("Sell it for me");
-    expect(entry).toHaveTextContent("Too busy? Get help photographing and listing your stuff");
+    expect(entry).toHaveTextContent("A local Helpr comes over and helps take the photos and write the listings. You set what you pay them.");
   });
 
   it("is not there when the declutter switch is off for the viewer", () => {

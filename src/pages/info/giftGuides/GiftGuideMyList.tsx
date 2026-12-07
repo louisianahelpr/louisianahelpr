@@ -123,7 +123,8 @@ export function GiftGuideMyList() {
   };
   const listRef = useRef<HTMLOListElement>(null);
   // FTU-1500: gifts saved for someone else live on that person's list (the planner), never here; say where they are.
-  const others = usePlan().people.filter((p) => p.ideas.length > 0 && p.name.trim()).map((p) => p.name.trim());
+  const otherPeople = usePlan().people.filter((p) => p.ideas.length > 0 && p.name.trim());
+  const others = otherPeople.map((p) => p.name.trim());
   const remove = (it: WishItem) => {
     const index = list.picks.findIndex((p) => pickId(p) === it.id);
     const pick = list.picks[index];
@@ -168,7 +169,8 @@ export function GiftGuideMyList() {
       )}
       {empty && (
         <div className="gg-soon" data-gift-my-list-empty="">
-          <p>{WISH.empty}</p>
+          {/* FTU-1012 (fix queue 1203 Q3-11): gifts saved for someone else are not lost; they are listed below. */}
+          <p data-gift-my-list-empty-line="">{others.length > 0 ? G.emptyMineOthers : WISH.empty}</p>
           <Link to="/gift-guides" className="gg-link">{WISH.emptyCta} ›</Link>
         </div>
       )}
@@ -203,6 +205,20 @@ export function GiftGuideMyList() {
           <Button type="button" variant="link" size="inline" className="gg-toast-link gg-toast-undo" onClick={() => saveAgain(toast)} aria-label={WISH.undoLabel(toast.item.name)} data-gift-wish-undo="">{WISH.undo}</Button>
         </div>,
         document.body,
+      )}
+      {/* FTU-1012: the people's lists (the gift planner) show here too, one row each, so a save for Mom never vanishes. */}
+      {otherPeople.length > 0 && (
+        <section aria-labelledby="gift-my-list-others" data-gift-wish-others-section="">
+          <div className="gg-rowhead"><h3 id="gift-my-list-others">{G.othersTitle}</h3></div>
+          <ul className="gg-list gg-wish-list">
+            {otherPeople.map((p) => (
+              <li key={p.id} className="gg-wish-row" data-gift-wish-other={p.name.trim()}>
+                <Link to="/gift-guides/planner" className="gg-item">{G.otherRow(p.name.trim(), p.ideas.length)} <span aria-hidden="true">›</span></Link>
+              </li>
+            ))}
+          </ul>
+          <Link to="/gift-guides/planner" className="gg-link" data-gift-wish-open-planner="">{G.openPlanner} ›</Link>
+        </section>
       )}
       {guides.length > 0 && (
         <>

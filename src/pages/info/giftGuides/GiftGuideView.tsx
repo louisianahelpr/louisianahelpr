@@ -9,6 +9,7 @@ import { STORES, guideBySlug, guidePicksVersion, loadGuidePicks, picksReady, rel
 import { GiftGuideTile } from "./GiftGuideTile";
 import { GiftOut } from "./GiftOut";
 import { GiftGuideHelpr } from "./GiftGuideHelpr";
+import { GiveawayCard, giveawayDayLine } from "./GiftGuideGiveawayCard";
 import { NAME_ONLY_SPONSORS, SECTION_ALIASES, SECTION_ANCHORS } from "@/content/giftGuidePicks";
 import { Heart, isSaved, itemId, togglePick, useGiftList } from "./giftList";
 import { START_OPEN } from "./startOpen";
@@ -201,7 +202,9 @@ export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: Ca
           {plays && <small className="gg-nm-needs" data-gift-plays="">{plays}</small>}
           {!toOurPage && <span className="sr-only">{isShopMyCollection(pick.href) ? ` (${G.collectionOnShopMy})` : storeLabel(pick) ? ` (${G.onStore(storeLabel(pick))})` : ""}</span>}
           {notMonsterJam(guide, pick.name) && <small className="gg-nm-meta gg-nm-note" data-gift-not-brand="">{G.notMonsterJam}</small>}
-          {giftType ? <small className="gg-nm-meta"><span className="gg-price" data-gift-type="">{giftType}</span></small> : <small className="gg-nm-meta"><PickPrice pick={pick} /></small>}
+          {/* FTU-0908 / V-544: the prize type reads as a prize ("Giving away: Gift card"), never as a price. */}
+          {toOurPage && <small className="gg-nm-meta gg-nm-note" data-gift-no-site="">{G.sponsorNoSite}</small>}
+          {giftType ? <small className="gg-nm-meta" data-gift-prize="">{G.sponsorPrizeLead}<span className="gg-price" data-gift-type="">{giftType}</span></small> : <small className="gg-nm-meta"><PickPrice pick={pick} /></small>}
           {(badges || code || ship || back) && (
             <span className="gg-badges">
               {badges?.map((b) => <i key={b} className={`gg-bdg gg-bdg-${b}`} data-gift-badge={b}>{G.badges[b]}</i>)}
@@ -509,6 +512,9 @@ export function GiftGuideView({ guide, order = "top", hideCount = false, filter 
       {/* V-505: every guide page opens with it on a phone, not only Her and Him (toddlers, grilling and the theme guides
           had no word that the three-line menu holds the other guides, deals and printables). Closed once, it stays closed. */}
       {guide.slug !== "kids" && guide.slug !== SPONSORS_PAGE && <GuidesMenuHint />}
+      {/* V-543 / FTU-1504 / FTU-0908 (fix queue 1203 Q3-11): the sponsors page opens with the 25 Days card, saying who
+          these businesses are and where the giveaway runs (it was only in Common questions, after every row). */}
+      {guide.slug === SPONSORS_PAGE && <GiveawayCard day={giveawayDayLine(louisianaToday(new Date()), Date.now())} sponsorsPage />}
       {guide.slug === GIFT_WRAP_GUIDE && <GiftGuideHelpr />}
       {/* Holistic review 11-18 H1: Niece, Nephew and Cousins open their kids age guides by age. */}
       <AgeChips slug={guide.slug} />
@@ -521,7 +527,7 @@ export function GiftGuideView({ guide, order = "top", hideCount = false, filter 
       <PrintablesLink slug={guide.slug} />
       {/* Holistic review 11-18 L3: the gift count once the list is in (guideItemCount.ts); a phone draws it in GiftGuides countRow. */}
       {!hideCount && picksReady(guide.slug) && guide.picks.length > 0 && (
-        <p className="gg-itemcount" data-gift-item-count="">{guideItemCountLabel(guide.picks, filter?.kids)}</p>
+        <p className="gg-itemcount" data-gift-item-count="">{guideItemCountLabel(guide.picks, filter?.kids, guide.slug)}</p>
       )}
       {guide.children?.map((group) => (
         <section key={group.label} aria-label={group.label} data-gift-hub-group={group.label}>

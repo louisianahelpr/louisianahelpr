@@ -8,12 +8,16 @@ import { filterKids, kidsSelectionCount, type KidTags, type KidsSelection } from
  * stays under the component-size threshold (src/test/componentSizeRatchet.test.ts).
  * Guard: src/test/giftGuideKidsFilters1123.test.tsx ('#58').
  */
+/** FTU-0908 / V-545 (fix queue 1203 Q3-11): the 25 Days sponsors page lists businesses, so it counts sponsors, not gifts. */
+export const guideCountWords = (slug: string, n: number): string => (slug === "25-days-sponsors" ? G.sponsorCount(n) : G.itemCount(n));
+
 export function guideItemCountLabel<P extends { href: string; price?: number; priceAt?: string }>(
   picks: P[],
   kids: { sel: KidsSelection; tags: KidTags } | undefined,
+  slug = "",
 ): string {
   if (kids && kidsSelectionCount(kids.sel) > 0) {
     return G.filterShown(filterKids(picks, kids.sel, kids.tags, louisianaToday(new Date())).length, picks.length);
   }
-  return G.itemCount(picks.length);
+  return guideCountWords(slug, picks.length);
 }

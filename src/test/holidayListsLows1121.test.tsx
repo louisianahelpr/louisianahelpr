@@ -11,7 +11,7 @@
  *
  * @mutate src/pages/info/giftGuides/SaveForSomeone.tsx |   const total = { gifts: others.gifts + me.gifts, | const total = { gifts: others.gifts,
  * @mutate src/pages/info/giftGuides/fun/GiftPlanner.tsx |     if (!name.trim()) return setAddErr(LISTS.nameFirst); |     if (!name.trim()) return;
- * @mutate src/pages/info/giftGuides/fun/GiftPlanner.tsx |     if (!A.addPerson(name.trim())) return setAddErr(LISTS.peopleFull); |     A.addPerson(name.trim());
+ * @mutate src/pages/info/giftGuides/fun/GiftPlanner.tsx |     if (!id) return setAddErr(LISTS.peopleFull); |     void id;
  * @mutate src/pages/info/giftGuides/SaveForSomeone.tsx |     if (!name.trim()) return setErr(LISTS.nameFirst); |     if (!name.trim()) return;
  * @mutate src/pages/info/giftGuides/giftWishStyles.ts | @media (max-width:340px){ | @media (max-width:400px){
  * @mutate src/content/giftWishListCore.ts |   seeList: "View list", |   seeList: "See my list",

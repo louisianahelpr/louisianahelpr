@@ -92,6 +92,8 @@ const MASKED_RESTATED_LATER: Record<string, string> = {
   get_safe_profiles: "20261103154905_tip_waits_on_id_in_safe_profiles.sql",
   // Q1088 (train 7): the review tags column is read (review_text(feedback, tags)); the reviewer name read is verbatim.
   get_public_profile_reviews: "20261105184337_profile_review_list_same_person.sql",
+  // Fix queue 12-03 Q5-116 (FTU-0633): one column added (job_categories); the name read is verbatim.
+  get_my_saved_helpers: "20261207040425_saved_helprs_job_categories.sql",
 };
 
 const RESTATED_LATER: Record<string, string> = {

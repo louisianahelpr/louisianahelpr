@@ -21617,6 +21617,7 @@ export type Database = {
           full_name: string
           helper_id: string
           hourly_rate: number
+          job_categories: string[]
           last_job_at: string
           parish: string
           private_note: string

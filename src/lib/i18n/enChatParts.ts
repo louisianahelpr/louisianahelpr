@@ -100,7 +100,9 @@ export const enChatParts = {
   "cp.ot.manager": " {name} helps the seller and can read it.",
   // FTU-0383: the safety sheet's support row names the team, not "Helpr" (the worker everywhere else).
   "cp.sosTalk": "Talk to Louisiana Helpr support",
-  "cp.sosTalkSub": "Our team reads every message. This doesn't message your Helpr.",
+  // FTU-0383 review: the sheet opens for the poster AND the Helpr, so the sub line fits both. FTU-0552: how fast we answer.
+  "cp.sosTalkSubBoth": "Our team reads every message. The other person on the job doesn't see it.",
+  "cp.sosReplyPromise": "We usually answer within a few hours.",
 } as const;
 
 addEnglish(enChatParts);

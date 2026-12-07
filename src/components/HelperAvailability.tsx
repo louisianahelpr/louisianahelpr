@@ -17,6 +17,9 @@ import { userFacingError } from "@/lib/userFacingError";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+// FTU-1401: the day names in the reader's language (DAYS stays the English, and the React key).
+const dayName = (i: number) => wordInLang(`jh.a.day.${i}`, DAYS[i]);
+const dayShort = (i: number) => wordInLang(`jh.a.dayShort.${i}`, DAYS[i].slice(0, 3));
 
 type AvailabilitySlot = {
   id?: string;
@@ -30,7 +33,7 @@ type HelperAvailabilityRow = Database["public"]["Tables"]["helper_availability"]
 type HelperAvailabilityInsert = Database["public"]["Tables"]["helper_availability"]["Insert"];
 
 const getErrorMessage = (error: unknown) =>
-  userFacingError(error, "Couldn't save that — try again?");
+  userFacingError(error, wordInLang("jh.a.saveFailed", "Couldn't save that. Try again."));
 
 export function HelperAvailability({ userId, compact = false, onSaved }: { userId: string; compact?: boolean; onSaved?: () => void }) {
   const [slots, setSlots] = useState<AvailabilitySlot[]>(
@@ -158,7 +161,8 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
     // refuses it too (helper_availability_range_forward).
     const inverted = slots.find((s) => s.is_available && s.start_time.slice(0, 5) >= s.end_time.slice(0, 5));
     if (inverted) {
-      toast.error(`${DAYS[inverted.day_of_week]}: the end time has to be after the start time.`);
+      const day = dayName(inverted.day_of_week);
+      toast.error(wordInLang("jh.a.endAfterStart", `${day}: the end time has to be after the start time.`, { day }));
       return;
     }
     setSaving(true);
@@ -199,7 +203,7 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
           { action: "save your weekly hours", min: inserts.length, context: { helperId: userId } },
         );
       } else if (Number(savedCount) !== inserts.length) {
-        throw new Error("Only part of your week was saved. Please try again.");
+        throw new Error(wordInLang("jh.a.partialSave", "Only part of your week was saved. Please try again."));
       }
       hapticSuccess();
       setNeverSaved(false);
@@ -211,7 +215,7 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
       // toastPolicy (non-actionable confirmations are no-ops app-wide), so
       // this uses the BARE callable, which the policy deliberately lets
       // through. Without it the only feedback was a haptic — a no-op on web.
-      toast("Weekly hours saved");
+      toast(wordInLang("jh.a.savedToast", "Weekly hours saved"));
     } catch (err: unknown) {
       hapticError();
       toast.error(
@@ -240,8 +244,8 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
   if (loadFailed) {
     return (
       <ErrorState
-        title="We couldn't load your hours."
-        body="Your saved schedule is still safe — we just couldn't read it right now."
+        title={wordInLang("jh.a.loadFailedTitle", "We couldn't load your hours.")}
+        body={wordInLang("jh.a.loadFailedBody", "Your saved schedule is still safe. We just couldn't read it right now.")}
         onRetry={() => {
           setLoaded(false);
           setLoadFailed(false);
@@ -274,7 +278,7 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
                     <Switch
                       checked={slot.is_available}
                       onCheckedChange={(checked) => updateSlot(i, "is_available", checked)}
-                      aria-label={`Toggle ${day}`}
+                      aria-label={wordInLang("jh.a.toggleDay", `Toggle ${day}`, { day: dayName(i) })}
                     />
                     <span
                       className={cn(
@@ -282,7 +286,7 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
                         off ? "text-muted-foreground" : "text-foreground",
                       )}
                     >
-                      {day.slice(0, 3)}
+                      {dayShort(i)}
                     </span>
                   </div>
 
@@ -297,7 +301,7 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
                       className="h-8 px-2 rounded-ds-sm text-ds-11 gap-1.5"
                     />
                   ) : (
-                    <span className="text-ds-11 font-medium text-muted-foreground">Unavailable</span>
+                    <span className="text-ds-11 font-medium text-muted-foreground">{wordInLang("jh.a.unavailable", "Unavailable")}</span>
                   )}
                 </div>
               </div>
@@ -313,7 +317,7 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
             size="lg"
             className="w-full h-9 text-ds-13 font-semibold"
           >
-            {saving ? "Saving..." : wordInLang("jh.a.save", "Save availability")}
+            {saving ? wordInLang("jh.a.saving", "Saving…") : wordInLang("jh.a.save", "Save availability")}
           </Button>
         </div>
       </div>
@@ -343,9 +347,9 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
           at 375 and hid the third pill). */}
       <div className="flex flex-wrap items-center gap-2">
         {[
-          { label: "Set weekdays 9–5", apply: weekdays9to5 },
-          { label: "Turn weekends off", apply: weekendsOff },
-          { label: "Copy Mon to all", apply: mondayToAll },
+          { label: wordInLang("jh.a.presetWeekdays", "Set weekdays 9–5"), apply: weekdays9to5 },
+          { label: wordInLang("jh.a.presetWeekendsOff", "Turn weekends off"), apply: weekendsOff },
+          { label: wordInLang("jh.a.presetCopyMon", "Copy Mon to all"), apply: mondayToAll },
         ].map((preset) => (
           <button
             key={preset.label}
@@ -373,13 +377,13 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
                 <Switch
                   checked={slot.is_available}
                   onCheckedChange={(checked) => updateSlot(i, "is_available", checked)}
-                  aria-label={`Toggle ${day}`}
+                  aria-label={wordInLang("jh.a.toggleDay", `Toggle ${day}`, { day: dayName(i) })}
                 />
                 <span
                   className="font-sans font-bold w-9 text-ds-15"
                   style={{ color: off ? "hsl(var(--muted-foreground))" : "hsl(var(--ink-deep))", letterSpacing: "-0.01em" }}
                 >
-                  {day.slice(0, 3)}
+                  {dayShort(i)}
                 </span>
               </div>
 
@@ -394,7 +398,7 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
                   className="ml-auto px-2.5 gap-1"
                 />
               ) : (
-                <span className="ml-auto text-ds-13 font-sans text-muted-foreground">Day off</span>
+                <span className="ml-auto text-ds-13 font-sans text-muted-foreground">{wordInLang("jh.a.dayOff", "Day off")}</span>
               )}
             </div>
           );
@@ -408,7 +412,7 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
         size="lg"
         className="w-full h-12 rounded-full text-ds-15 font-semibold"
       >
-        {saving ? "Saving…" : wordInLang("jh.a.save", "Save availability")}
+        {saving ? wordInLang("jh.a.saving", "Saving…") : wordInLang("jh.a.save", "Save availability")}
       </Button>
     </div>
   );

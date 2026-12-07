@@ -4,7 +4,7 @@
  * findings share a test named with all their ids.
  *
  * @mutate src/components/rentals/rentalsUi.tsx | <SectionScreen section="homes" title={t("nav.homes")} globalSearch={false} search={null} showAdd={false}> | <SectionScreen section="homes" title={t("nav.homes")} globalSearch={false} search={null}>
- * @mutate src/components/sections/SectionScreen.tsx | usePageTitle(`${title ?? "Home"} — Helpr`); | usePageTitle(`${title ?? "Dashboard"} — Helpr`);
+ * @mutate src/components/sections/sectionPageTitle.ts | const noun = title ?? "Home"; | const noun = title ?? "Dashboard";
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |   usePageTitle("Declutter: used things for sale near you — Helpr");\n |
  * @mutate src/components/support/BugReportAttachments.tsx | : i.label === "App build" ? plainAppVersion(context.platform, BUILT_AT) : i.value}</dd> | : i.value}</dd>
  * @mutate src/components/tour/ShortTour.tsx |             onDone();\n            el?.click(); |             onDone();
@@ -75,8 +75,11 @@ describe("Q5-148", () => {
   });
 
   it("FTU-0178 + FTU-0737: Home's tab says Home, and Declutter Browse keeps the server head's description", () => {
-    expect(src("components/sections/SectionScreen.tsx")).toContain('usePageTitle(`${title ?? "Home"} — Helpr`);');
+    // Q3-34 (FTU-0176): the noun is worded in the reader's language by sectionPageTitle.ts; its English stays Home.
+    expect(src("components/sections/SectionScreen.tsx")).toContain('usePageTitle(`${pageTitleNoun(title)} — Helpr`);');
+    expect(src("components/sections/sectionPageTitle.ts")).toContain('const noun = title ?? "Home";');
     expect(src("components/sections/SectionScreen.tsx")).not.toContain('"Dashboard"');
+    expect(src("components/sections/sectionPageTitle.ts")).not.toContain('"Dashboard"');
     const head = readFileSync(resolve(__dirname, "../../lib/publicPageMeta.mjs"), "utf8").match(/"\/declutter": \{\s*title: "([^"]+)"/)?.[1];
     expect(head).toBe("Declutter: used things for sale near you — Helpr");
     expect(src("components/declutter/DeclutterBrowseView.tsx")).toContain(`usePageTitle("${head}");`);

@@ -8,7 +8,7 @@
  * tap. The desktop top nav and the sub-screen PageHeader keep their Help entry.
  *
  * @mutate src/components/help/HelpEntry.tsx | const SUPPORT_PATH = "/support?topic=message"; | const SUPPORT_PATH = "/support";
- * @mutate src/components/help/HelpEntryPanel.tsx | <p className="text-ds-13 text-muted-foreground">{SUPPORT_REPLY_PROMISE}</p> | <p className="text-ds-13 text-muted-foreground">We'll get back to you.</p>
+ * @mutate src/components/help/HelpEntryPanel.tsx | <p className="text-ds-13 text-muted-foreground">{wordInLang("acct.help.replyPromise", SUPPORT_REPLY_PROMISE)}</p> | <p className="text-ds-13 text-muted-foreground">We'll get back to you.</p>
  * @mutate src/components/DesktopTopNav.tsx | <HelpEntry showLabel /> | {null}
  * @mutate src/components/profile/profileLanding/YouMenu.tsx |   { key: "support", label: "Talk to a real person" },\n |
  * @mutate src/components/profile/profileLanding/YouMenu.tsx | onSelect={(key) => (key === ADMIN_ROW.key ? navigate("/admin") : onSelectTab(key))} | onSelect={(key) => (key === ADMIN_ROW.key ? navigate("/admin") : key === "support" ? undefined : onSelectTab(key))}

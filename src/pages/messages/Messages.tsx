@@ -20,6 +20,7 @@ import type { Conversation } from "@/components/messages/types";
 import { ChatView } from "@/components/messages/ChatView";
 import { ConversationList } from "@/components/messages/ConversationList";
 import { SectionBoundary } from "@/components/SectionBoundary";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 import {
   MESSAGES_LIST_PATH,
@@ -499,9 +500,9 @@ const Messages = () => {
       {twoPane ? (
         <MessagesTwoPane list={listEl} chat={chatEl} hasConversations={conversations.length > 0} empty={!loading && !loadError && allConversations?.length === 0} />
       ) : !activeConvo ? (
-        <SectionBoundary label="conversations" alone>{listEl}</SectionBoundary>
+        <SectionBoundary label={wordInLang("sys.sect.conversations", "conversations")} alone>{listEl}</SectionBoundary>
       ) : (
-        <SectionBoundary label="this conversation" alone>{chatEl}</SectionBoundary>
+        <SectionBoundary label={wordInLang("sys.sect.thisConversation", "this conversation")} alone>{chatEl}</SectionBoundary>
       )}
 
       {reportTarget && (

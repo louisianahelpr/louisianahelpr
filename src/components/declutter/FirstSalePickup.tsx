@@ -6,8 +6,8 @@
  *     useExactAddressPoint). A saved place or the last listing's address is used as before (useSavedPickup).
  *   - the pickup times: start at every day 5:00-8:00 PM, SHOWN as one line with Change (audit single-free #16 said a
  *     guessed time is a promise the seller never made, so it is never hidden: it is on screen, editable, before Post).
- *     V-241: until the seller changes them the line reads "No pickup times yet. Suggested:", the way Declutter settings
- *     and Set up selling say nothing is saved, never "Buyers can come:" as if the seller had picked them.
+ *     V-241: until the seller changes them the line reads "No pickup times yet. If you post now, buyers can come:", so
+ *     it says nothing is saved yet (as Declutter settings and Set up selling do) AND what Post will save.
  *   - the selling settings: SELLER_DEFAULTS, said in one line, as the setup screen said them (F124).
  * Post saves them first, with the setup screen's own saveSellerSetup, then posts as before. The server's rules are
  * unchanged: declutter_set_pickup_windows takes 1-21 windows (7 here), and declutter_publish_item still refuses a

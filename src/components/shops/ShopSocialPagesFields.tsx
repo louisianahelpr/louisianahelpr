@@ -26,10 +26,12 @@ const PLACEHOLDER: Record<ShopLinkKind, MsgKey> = {
   tiktok: "shb.social.phTiktok",
 };
 
-export function ShopSocialPagesFields({ values, errors, onChange }: {
+export function ShopSocialPagesFields({ values, errors, onChange, lockedNote = null }: {
   values: Record<ShopLinkKind, string>;
   errors: FieldErrors;
   onChange: (kind: ShopLinkKind, value: string) => void;
+  /** SHO-041: a hidden shop's links can't change (the server refuses): the boxes are off and this says why. */
+  lockedNote?: string | null;
 }) {
   const { t } = useLanguage();
   return (
@@ -47,6 +49,7 @@ export function ShopSocialPagesFields({ values, errors, onChange }: {
             autoCorrect="off"
             spellCheck={false}
             maxLength={200}
+            disabled={!!lockedNote}
             value={values[kind]}
             placeholder={t(PLACEHOLDER[kind])}
             onChange={(e) => onChange(kind, e.target.value)}
@@ -55,6 +58,7 @@ export function ShopSocialPagesFields({ values, errors, onChange }: {
           <FieldError field={kind} errors={errors} />
         </div>
       ))}
+      {lockedNote && <p className="text-ds-11 text-muted-foreground" data-testid="shop-social-locked">{lockedNote}</p>}
     </fieldset>
   );
 }

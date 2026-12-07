@@ -66,6 +66,7 @@ const NO_TEST_ROWS: Record<string, string> = {
   [`${A}userDetail/UserAuditLog.tsx`]: "the one person the admin opened",
   [`${A}UserVerificationHistory.tsx`]: "the one person the admin opened",
   [`${A}useSupportReplies.ts`]: "replies on the one ticket the admin opened (the ticket list drops test reporters)",
+  [`${A}AdminShopsRefundTools.tsx`]: "shops_admin_refund_preview for the one order the admin opened in Admin > Shops orders, whose list already dropped test rows (withoutTestRows on shops_admin_queue); it answers three refund amounts, never a row (SHO-298)",
   [`${A}giftCardPaidJobIds.ts`]: "a set of job ids the Analytics read intersects with its own seed-filtered jobs",
   [`${A}AdminNotifications.tsx`]: "the signed-in admin's own notification preferences",
   [`${A}AdminSettings.tsx`]: "platform settings and the admin role list; no member rows",

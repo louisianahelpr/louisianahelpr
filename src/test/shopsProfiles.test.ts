@@ -214,9 +214,16 @@ describe("Shops slice 1: hidden, gated, no contact details (20261017061155)", ()
       "20261206172033_shops_reviews_block_and_one_per_buyer.sql": ["review_blocked"],
       // Fix queue 12-03 Q5-106 SHO-428: a review is refused once the order's 30-day window is shut or a problem is open.
       "20261204071406_shops_reviews_mine_window_and_sent_line.sql": ["review_window_closed"],
+      // Fix queue 12-03 Q2-07: no options on a preorder (SHO-357), a custom price's ready-from day (SHO-323).
+      "20261206212945_shops_preorder_options_and_ended_preorders.sql": ["options_on_preorder"],
+      "20261206213618_shops_custom_price_ready_from.sql": ["invalid_ready_from"],
       // Fix queue 12-03 Q1-25 SHO-386: blocking from a shop chat refuses while the two share a job (the job's own Block
       // shows any fee first).
       "20261206172128_shops_block_from_talk.sql": ["talk_block_shared_job"],
+      // Fix queue 12-03 Q2-01: a rental keeps no stock count, and a save refuses a count an order changed meanwhile.
+      "20261206180247_shops_items_q2_01.sql": ["rental_no_stock", "stock_changed"],
+      // Fix queue 12-03 Q2-02 SHO-260: no "Buyer didn't show" after the shop's own "Handed over".
+      "20261206184543_shops_no_show_after_handover_refund_reversal_cap.sql": ["already_marked_handed_over"],
     };
     for (const [file, codes] of Object.entries(HELPR_FILES)) {
       const sql = blankSqlComments(readFileSync(join(MIG_DIR, file), "utf8"));

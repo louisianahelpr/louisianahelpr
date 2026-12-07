@@ -27,4 +27,8 @@ export const esPermission: Record<keyof typeof enPermission, string> = {
   "perm.notifications_home_screen.cta": "Descargar la app",
   "perm.notNow": "Ahora no",
   "perm.continue": "Continuar",
+  "perm.shops_location.title": "Ubicación",
+  "perm.shops_location.body": "Tiendas usa su ubicación para mostrar qué tan lejos está cada tienda y poner primero las más cercanas. Solo se revisa mientras usa la app, y su ubicación más reciente se guarda en su perfil. Los demás nunca ven su ubicación exacta.",
+  "perm.shops_location.guestBody": "Tiendas usa su ubicación para mostrar qué tan lejos está cada tienda y poner primero las más cercanas. Solo se revisa mientras usa la app. Los demás nunca ven su ubicación exacta.",
+  "perm.shops_location.cta": "Compartir ubicación",
 };

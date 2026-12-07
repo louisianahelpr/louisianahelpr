@@ -45,13 +45,16 @@ import {
   readyDateProblem,
   withClosedForToday,
   requestOrder,
+  fetchMyOrderStatus,
   SHOP_SERVICE_FEE_INCLUDED,
 } from "@/lib/shops/orders";
 import { isLouisianaZip } from "@/lib/shipping/policy";
 import type { ShopHour } from "@/lib/shops/api";
-import { SHOPS_ERROR_COPY, shopsErrorMessage } from "@/lib/shops/errors";
-import { t as tr } from "@/lib/i18n/language";
+import { shopsErrorMessage } from "@/lib/shops/errors";
+import { shopWords } from "@/lib/shops/shopWords";
+import { t as tr, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
+import "@/lib/i18n/enShopOrders";
 import { useFirstPayoutFeeCents, useFirstPayoutFeeKnown } from "@/hooks/useFirstPayoutFee";
 import { ShopsNotice } from "./shopsUi";
 import ShopMyStrikes from "./ShopMyStrikes";
@@ -60,8 +63,12 @@ import ShopOrderOptions, { QuantityStepper } from "./ShopOrderOptions";
 import { chosenLines, MAX_PER_LINE, maxFor, orderableItems, preorderMax, useShopCart } from "./shopCart";
 import { fetchItemPreorders, preorderLabel, requestPreorder } from "@/lib/shops/preorders";
 import { PreorderChargeBox } from "./ShopPreorderBits";
+import { orderMissingLine, refundTimeLine } from "./shopOrderSheetWords";
 
 const NOTE_MAX = 500;
+// SHO-198: after the phone payment page closes, read the order every 1.5 s for up to 15 s (11 reads).
+const AFTER_PAY_EVERY_MS = 1500;
+const AFTER_PAY_READS = 11;
 
 /**
  * SHO-192 (12-03 review): the hint a stock, closed-today or delivery-distance refusal carries, in the member's language.
@@ -81,7 +88,23 @@ function orderRefusalDetail(err: unknown): string | null {
   return null;
 }
 
-export default function ShopOrderSheet({ shopId, hours }: { shopId: string; /** The shop's hours (Q2793: today greys out after closing). */ hours?: readonly ShopHour[] }) {
+/**
+ * SHO-155 (deep audit 12-03): the anchor the Review order bar watches and scrolls to wraps EVERY state of the sheet
+ * (loading, error, no open days, ready). The id sat only on the ready <section>, so on a first visit (sheet still
+ * loading when the bar mounted) the bar's observer never attached and the bar covered the note box and hold terms
+ * again (S2-028), and in the error / no-open-days states its tap scrolled nowhere.
+ */
+export default function ShopOrderSheet(props: { shopId: string; /** The shop's hours (Q2793: today greys out after closing). */ hours?: readonly ShopHour[] }) {
+  return (
+    <div id="shop-order-sheet" className="scroll-mt-20 empty:hidden">
+      <ShopOrderSheetBody {...props} />
+    </div>
+  );
+}
+
+function ShopOrderSheetBody({ shopId, hours }: { shopId: string; hours?: readonly ShopHour[] }) {
+  // SHO-197: re-draws when the member switches language; the words come from tr().
+  useLanguage();
   // The first-time account setup fee shop-checkout adds (20261105181603 B; Declutter's BuyerTotal reads the same hook).
   const setupFeeOwed = useFirstPayoutFeeCents();
   const setupFeeKnown = useFirstPayoutFeeKnown();
@@ -129,8 +152,8 @@ export default function ShopOrderSheet({ shopId, hours }: { shopId: string; /** 
 
   if (items.isLoading || terms.isLoading || options.isLoading || preorders.isLoading) {
     return (
-      <section className="space-y-2" aria-labelledby={headId} role="status" aria-label="Loading ordering">
-        <h2 id={headId} className="text-ds-13 font-semibold">Order</h2>
+      <section className="space-y-2" aria-labelledby={headId} role="status" aria-label={tr("sho.sheet.loading")}>
+        <h2 id={headId} className="text-ds-13 font-semibold">{tr("sho.sheet.order")}</h2>
         <Skeleton className="h-32 w-full rounded-2xl" />
       </section>
     );
@@ -138,11 +161,11 @@ export default function ShopOrderSheet({ shopId, hours }: { shopId: string; /** 
   if (terms.isError || !t || options.isError || preorders.isError) {
     return (
       <section className="space-y-2" aria-labelledby={headId}>
-        <h2 id={headId} className="text-ds-13 font-semibold">Order</h2>
+        <h2 id={headId} className="text-ds-13 font-semibold">{tr("sho.sheet.order")}</h2>
         <div role="alert" className="space-y-2">
           <p className="text-ds-13">{shopsErrorMessage(terms.error ?? options.error ?? preorders.error)}</p>
           <Button type="button" variant="outline" size="sm" onClick={() => { void terms.refetch(); void options.refetch(); void preorders.refetch(); }} disabled={terms.isFetching || options.isFetching || preorders.isFetching}>
-            Try again
+            {tr("sho.tryAgain")}
           </Button>
         </div>
       </section>
@@ -151,8 +174,8 @@ export default function ShopOrderSheet({ shopId, hours }: { shopId: string; /** 
   if (orderable.length === 0) return null;
   if (t.open_weekdays.length === 0) {
     return (
-      <ShopsNotice title="This shop hasn't set its open days yet.">
-        <p>Ordering opens once it picks the days it fills orders.</p>
+      <ShopsNotice title={tr("sho.sheet.noDaysTitle")}>
+        <p>{tr("sho.sheet.noDaysBody")}</p>
       </ShopsNotice>
     );
   }
@@ -178,12 +201,21 @@ export default function ShopOrderSheet({ shopId, hours }: { shopId: string; /** 
   // The price shown is the price sent: only a quote for the address as typed now counts.
   const helprCents = helpring && quote && quote.for === addrKey ? quote.q.delivery_cents : null;
   // Launch pass 1: "pick it up" only when the buyer picks it up (a service is done by the shop; a delivery comes to them).
-  const dayPlaceholder = chosen.some((l) => l.item.kind === "service" || l.item.at_buyer === true) ? "Pick the day"
-    : delivering || helpring ? "Pick the delivery day" : "Pick the day you'll pick it up";
+  // SHO-196: the same test as isServiceOrder, for the lines about to be ordered.
+  const service = chosen.some((l) => l.item.kind === "service" || l.item.at_buyer === true);
+  const dayPlaceholder = service ? tr("sho.sheet.dayService")
+    : delivering || helpring ? tr("sho.sheet.dayDelivery") : tr("sho.sheet.dayPickup");
   const canSend = preorder
     ? note.length <= NOTE_MAX && !opening
     : !preorderChosen && chosen.length > 0 && !!readyDate && dateProblem === null && note.length <= NOTE_MAX && !opening && addrProblem === null
       && (!atHome || (svcOk && !atHomeMixed)) && (!helpring || helprCents !== null);
+  // SHO-195: the refund cutoff for the day picked. SHO-200: why the button below can't be tapped yet.
+  const refundLine = preorder || dateProblem !== null ? null : refundTimeLine(t, readyDate);
+  const missing = opening ? null : orderMissingLine({
+    preorder: !!preorder, preorderMixed: !preorder && preorderChosen, items: chosen.length, service, anyOpenDay: firstDate !== null, readyDate, dateProblem,
+    atHome, atHomeMixed, workAddressOk: svcOk, addressProblem: addrProblem, needsHelprPrice: helpring && helprCents === null,
+    noteTooLong: note.length > NOTE_MAX,
+  });
   const choose = (how: "pickup" | "shop" | "helpr") => {
     setWantsDelivery(how === "shop");
     setWantsHelpr(how === "helpr");
@@ -200,12 +232,41 @@ export default function ShopOrderSheet({ shopId, hours }: { shopId: string; /** 
     }
   };
 
+  // SHO-198 (12-03): on the phone app, the payment page closing is not proof of payment (Done without paying closes it
+  // too). Read the order every 1.5 s for up to 15 s (the webhook marks it held after paying, and a cold start can take
+  // several seconds): paid goes to My orders with the "Order sent" words; still unpaid stays here with the cart. We
+  // can't know it wasn't paid, so the words never say "nothing was charged" (Q2-02 review). Unknown: My orders, as before.
+  const afterPaymentPage = async (orderId: string | null, sentFlag: string) => {
+    let status: string | null = null;
+    if (orderId) {
+      try {
+        for (let i = 0; i < AFTER_PAY_READS; i++) {
+          status = await fetchMyOrderStatus(orderId);
+          if ((status && status !== "awaiting_hold") || i === AFTER_PAY_READS - 1) break;
+          await new Promise((r) => window.setTimeout(r, AFTER_PAY_EVERY_MS));
+        }
+      } catch (readErr) {
+        console.warn("[shops] could not read the order after the payment page", readErr);
+        status = null;
+      }
+    }
+    setOpening(false);
+    void qc.invalidateQueries({ queryKey: ["shops", "my-orders"] });
+    if (orderId && (status === "awaiting_hold" || status === "superseded")) {
+      toast(tr("shb.ord.leftPaymentUnsure"));
+      return;
+    }
+    navigate(orderId && status ? `/shops/orders?sent=${sentFlag}` : "/shops/orders");
+  };
+
   const send = async () => {
     setOpening(true);
+    let orderId: string | null = null;
     try {
       const url = preorder ? await requestPreorder({
         shopId, itemId: preorder.item_id, quantity: chosen[0].n, readyBy: preorder.ready_by, note,
         terms: { cancel_policy: t.cancel_policy, ready_tap_cancel: t.ready_tap_cancel },
+        onOrderId: (id) => { orderId = id; },
       }) : await requestOrder({
         shopId,
         lines: chosen.map((l) => (l.variantId ? { item_id: l.item.id, variant_id: l.variantId, quantity: l.n } : { item_id: l.item.id, quantity: l.n })),
@@ -218,18 +279,17 @@ export default function ShopOrderSheet({ shopId, hours }: { shopId: string; /** 
           ? { delivery: dropoff }
           : {}),
         ...(helpring && helprCents !== null ? { delivery: dropoff, helprCents } : {}),
+        onOrderId: (id) => { orderId = id; },
       });
       await openExternalUrl(url, () => {
-        setOpening(false);
-        void qc.invalidateQueries({ queryKey: ["shops", "my-orders"] });
-        navigate("/shops/orders");
+        void afterPaymentPage(orderId, preorder ? "preorder" : "1");
       });
     } catch (err) {
       // terms_changed included: the toast says so and the terms above reload before the buyer pays.
       // SHO-192: two codes whose copy speaks to a shop owner get the buyer's words here.
       const why = (err as { message?: unknown } | null)?.message;
       const said = why === "shop_not_selling" ? tr("shb.ord.shopNotSelling")
-        : why === "under_18" ? SHOPS_ERROR_COPY.under_18_to_order : shopsErrorMessage(err);
+        : why === "under_18" ? shopsErrorMessage({ message: "under_18_to_order" }) : shopsErrorMessage(err);
       // SHO-192 (12-03 review): the server's detail (how many are left, closed for today, how far it delivers) after it.
       // One line, no description: a toast title with a description is a label (toastCopy.test.ts), and these are sentences.
       const detailMessage = orderRefusalDetail(err);
@@ -245,11 +305,11 @@ export default function ShopOrderSheet({ shopId, hours }: { shopId: string; /** 
   };
 
   return (
-    <section id="shop-order-sheet" className="scroll-mt-20 space-y-4 rounded-2xl border border-border bg-card p-4" aria-labelledby={headId}>
+    <section className="space-y-4 rounded-2xl border border-border bg-card p-4" aria-labelledby={headId}>
       <div className="space-y-1">
-        <h2 id={headId} className="text-ds-13 font-semibold">Order</h2>
-        {preorder ? <p className="text-ds-11 text-muted-foreground">This is a preorder: you pay in full now.</p> : (
-          <p className="text-ds-11 text-muted-foreground">{ORDER_HOLD_TEXT}</p>
+        <h2 id={headId} className="text-ds-13 font-semibold">{tr("sho.sheet.order")}</h2>
+        {preorder ? <p className="text-ds-11 text-muted-foreground">{tr("sho.sheet.preorderNow")}</p> : (
+          <p className="text-ds-11 text-muted-foreground">{shopWords(ORDER_HOLD_TEXT)}</p>
         )}
       </div>
       {/* Q2110: a buyer with Shops strikes sees them here, and at the strike limit the day Shops opens again. */}
@@ -271,8 +331,8 @@ export default function ShopOrderSheet({ shopId, hours }: { shopId: string; /** 
             <li key={i.id} className="flex items-center justify-between gap-3" data-order-item={i.id}>
               <div className="min-w-0">
                 <p className="text-ds-13 font-semibold [overflow-wrap:anywhere]">{i.title}</p>
-                <p className="text-ds-11 text-muted-foreground">{formatItemPrice(i.price_cents)} each{pre ? ` · ${preorderLabel(pre)}` : ""}</p>
-                {locked && <p className="text-ds-11 text-muted-foreground">{pre ? "Preorders are ordered on their own." : "Order this separately from your preorder."}</p>}
+                <p className="text-ds-11 text-muted-foreground">{tr("sho.sheet.each", { price: formatItemPrice(i.price_cents) })}{pre ? ` · ${preorderLabel(pre)}` : ""}</p>
+                {locked && <p className="text-ds-11 text-muted-foreground">{pre ? tr("sho.sheet.preorderAlone") : tr("sho.sheet.notWithPreorder")}</p>}
               </div>
               <QuantityStepper label={i.title} max={locked ? 0 : pre ? preorderMax(pre) : maxFor(i)} value={qty[i.id] ?? 0}
                 onChange={(n) => setQty((q) => ({ ...q, [i.id]: n }))} />
@@ -283,91 +343,91 @@ export default function ShopOrderSheet({ shopId, hours }: { shopId: string; /** 
 
       {preorder ? null : (
       <div className="space-y-1">
-        <Label htmlFor="shop-order-date">Ready date</Label>
+        <Label htmlFor="shop-order-date">{service ? tr("sho.sheet.serviceDay") : tr("sho.sheet.readyDate")}</Label>
         <DatePickerField
           id="shop-order-date"
           value={readyDate}
           onChange={setReadyDate}
           min={earliestReadyDate(t, leadDays)}
           isDateDisabled={(iso) => readyDateProblem(iso, t, leadDays) !== null}
-          placeholder={firstDate ? dayPlaceholder : "No open days in the next 90 days"}
+          placeholder={firstDate ? dayPlaceholder : tr("sho.sheet.noOpenDays")}
           aria-invalid={dateProblem !== null}
           aria-describedby="shop-order-date-help"
         />
         <p id="shop-order-date-help" className="text-ds-11 text-muted-foreground">
           {dateProblem === "too_soon"
-            ? "That's too soon for what you picked. Pick a later day."
+            ? tr("sho.sheet.tooSoon")
             : dateProblem === "closed"
-              ? "The shop doesn't fill orders on that day."
+              ? tr("sho.sheet.closedDay")
               : dateProblem === "full"
-                ? "That day is full. Pick another day."
+                ? tr("sho.sheet.dayFull")
                 : dateProblem === "too_far"
-                  ? "Pick a day in the next 90 days."
-                  : "Greyed-out days are closed, full or too soon."}
+                  ? tr("sho.sheet.tooFar")
+                  : tr("sho.sheet.greyed")}
         </p>
       </div>
       )}
 
       {atHome && (
         <fieldset className="space-y-2" data-testid="shop-order-service-address">
-          <legend className="text-ds-13 font-semibold">Where the work will be done</legend>
+          <legend className="text-ds-13 font-semibold">{tr("sho.sheet.where")}</legend>
           {atHomeMixed && (
-            <p className="text-ds-11 text-destructive-ink">Work done at your place is ordered on its own. Order the other items separately.</p>
+            <p className="text-ds-11 text-destructive-ink">{tr("sho.sheet.mixed")}</p>
           )}
           <div className="space-y-1">
-            <Label htmlFor="shop-order-svc-line1">Street address</Label>
+            <Label htmlFor="shop-order-svc-line1">{tr("sho.sheet.street")}</Label>
             <Input id="shop-order-svc-line1" autoComplete="address-line1" maxLength={120} value={svc.line1}
               onChange={(e) => setSvc((a) => ({ ...a, line1: e.target.value }))} />
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <div className="space-y-1">
-              <Label htmlFor="shop-order-svc-city">City</Label>
+              <Label htmlFor="shop-order-svc-city">{tr("sho.sheet.city")}</Label>
               <Input id="shop-order-svc-city" autoComplete="address-level2" maxLength={60} value={svc.city}
                 onChange={(e) => setSvc((a) => ({ ...a, city: e.target.value }))} />
             </div>
             <div className="space-y-1">
-              <Label htmlFor="shop-order-svc-zip">ZIP code</Label>
+              <Label htmlFor="shop-order-svc-zip">{tr("sho.sheet.zipCode")}</Label>
               <Input id="shop-order-svc-zip" autoComplete="postal-code" inputMode="numeric" maxLength={5} value={svc.postal_code}
                 onChange={(e) => setSvc((a) => ({ ...a, postal_code: e.target.value }))} />
             </div>
           </div>
-          <p className="text-ds-11 text-muted-foreground">Louisiana only. Sales tax is figured for this address. The shop sees it only after it accepts your order.</p>
+          <p className="text-ds-11 text-muted-foreground">{tr("sho.sheet.svcHelp")}</p>
         </fieldset>
       )}
 
       <div className="space-y-1">
-        <Label htmlFor="shop-order-note">Note for the shop (optional)</Label>
+        <Label htmlFor="shop-order-note">{tr("sho.sheet.note")}</Label>
         <Textarea
           id="shop-order-note"
           value={note}
           maxLength={NOTE_MAX}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="Flavors, names on a cake, pickup time you'd like"
+          placeholder={service ? tr("sho.sheet.notePhService") : tr("sho.sheet.notePh")}
         />
         <p className="text-ds-11 text-muted-foreground">{tr("shb.ord.noteHint", { n: note.length, max: NOTE_MAX })}</p>
       </div>
 
       {delivers || helprOffered ? (
         <div className="space-y-2" data-testid="shop-order-delivery">
-          <p className="text-ds-13 font-semibold">How you'll get it</p>
-          <div className={`grid gap-2 ${delivers && helprOffered ? "grid-cols-3" : "grid-cols-2"}`} role="group" aria-label="How you'll get it">
+          <p className="text-ds-13 font-semibold">{tr("sho.sheet.how")}</p>
+          <div className={`grid gap-2 ${delivers && helprOffered ? "grid-cols-3" : "grid-cols-2"}`} role="group" aria-label={tr("sho.sheet.how")}>
             <Button type="button" variant={!wantsDelivery && !wantsHelpr ? "default" : "outline"}
               className={`${!wantsDelivery && !wantsHelpr ? "btn-grad-primary " : ""}h-auto whitespace-normal py-2`}
               aria-pressed={!wantsDelivery && !wantsHelpr} onClick={() => choose("pickup")}>
-              Pickup
+              {tr("sho.sheet.pickup")}
             </Button>
             {delivers ? (
               <Button type="button" variant={wantsDelivery ? "default" : "outline"}
                 className={`${wantsDelivery ? "btn-grad-primary " : ""}h-auto whitespace-normal py-2`}
                 aria-pressed={wantsDelivery} onClick={() => choose("shop")}>
-                {`Delivery, ${offer.data && offer.data.fee_cents > 0 ? formatCents(offer.data.fee_cents) : "free"}`}
+                {offer.data && offer.data.fee_cents > 0 ? tr("sho.sheet.deliveryFor", { price: formatCents(offer.data.fee_cents) }) : tr("sho.sheet.deliveryFree")}
               </Button>
             ) : null}
             {helprOffered ? (
               <Button type="button" variant={wantsHelpr ? "default" : "outline"}
                 className={`${wantsHelpr ? "btn-grad-primary " : ""}h-auto whitespace-normal py-2`}
                 aria-pressed={wantsHelpr} onClick={() => choose("helpr")}>
-                Helpr delivery
+                {tr("sho.sheet.helpr")}
               </Button>
             ) : null}
           </div>
@@ -375,24 +435,24 @@ export default function ShopOrderSheet({ shopId, hours }: { shopId: string; /** 
             <div className="space-y-2">
               <p className="text-ds-11 text-muted-foreground">
                 {helpring
-                  ? "A Helpr picks it up at the shop and brings it to you: $6 plus $1.50 a mile, within 50 miles. The shop and the Helpr see your address only after the shop accepts."
-                  : `The shop delivers within ${offer.data?.radius_miles} miles. It sees your address only after it accepts the order.`}
+                  ? tr("sho.sheet.helprAbout")
+                  : tr("sho.sheet.shopAbout", { n: offer.data?.radius_miles ?? 0 })}
               </p>
               <div className="space-y-1">
-                <Label htmlFor="shop-order-addr1">Street address</Label>
+                <Label htmlFor="shop-order-addr1">{tr("sho.sheet.street")}</Label>
                 <Input id="shop-order-addr1" autoComplete="address-line1" value={addr.line1} onChange={(e) => setAddr((a) => ({ ...a, line1: e.target.value }))} />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="shop-order-addr2">Apt, suite (optional)</Label>
+                <Label htmlFor="shop-order-addr2">{tr("sho.sheet.apt")}</Label>
                 <Input id="shop-order-addr2" autoComplete="address-line2" value={addr.line2} onChange={(e) => setAddr((a) => ({ ...a, line2: e.target.value }))} />
               </div>
               <div className="grid grid-cols-[1fr_8rem] gap-2">
                 <div className="space-y-1">
-                  <Label htmlFor="shop-order-city">City</Label>
+                  <Label htmlFor="shop-order-city">{tr("sho.sheet.city")}</Label>
                   <Input id="shop-order-city" autoComplete="address-level2" value={addr.city} onChange={(e) => setAddr((a) => ({ ...a, city: e.target.value }))} />
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor="shop-order-zip">ZIP</Label>
+                  <Label htmlFor="shop-order-zip">{tr("sho.sheet.zip")}</Label>
                   <Input id="shop-order-zip" inputMode="numeric" autoComplete="postal-code" maxLength={5} value={addr.postal_code}
                     onChange={(e) => setAddr((a) => ({ ...a, postal_code: e.target.value }))} />
                 </div>
@@ -404,12 +464,12 @@ export default function ShopOrderSheet({ shopId, hours }: { shopId: string; /** 
                 <div className="flex items-center justify-between gap-2" data-testid="shop-order-helpr-price">
                   <p className="text-ds-13" aria-live="polite">
                     {helprCents !== null && quote
-                      ? `Helpr delivery: ${formatCents(helprCents)} for ${quote.q.delivery_miles} ${quote.q.delivery_miles === 1 ? "mile" : "miles"}`
-                      : "See the price for this address before you send the order."}
+                      ? tr(quote.q.delivery_miles === 1 ? "sho.sheet.helprPrice1" : "sho.sheet.helprPrice", { price: formatCents(helprCents), n: quote.q.delivery_miles })
+                      : tr("sho.sheet.seePriceHelp")}
                   </p>
                   <Button type="button" variant="outline" size="sm" disabled={addrProblem !== null || quoting || helprCents !== null}
                     onClick={() => void lookUpHelprPrice()}>
-                    {quoting ? "Looking…" : "See the price"}
+                    {quoting ? tr("sho.sheet.looking") : tr("sho.sheet.seePrice")}
                   </Button>
                 </div>
               ) : null}
@@ -418,28 +478,35 @@ export default function ShopOrderSheet({ shopId, hours }: { shopId: string; /** 
         </div>
       ) : null}
 
-      {delivering || helpring ? null : <HandoverModeNote shopId={shopId} />}
+      {delivering || helpring ? null : service ? (
+        // SHO-196: a service is done, not picked up or left out.
+        <p className="rounded-xl bg-muted/60 p-3 text-ds-11 text-muted-foreground" data-testid="shop-order-service-how">
+          {atHome ? tr("sho.sheet.serviceHowHome") : tr("sho.sheet.serviceHow")}
+        </p>
+      ) : <HandoverModeNote shopId={shopId} />}
       {preorder ? <PreorderChargeBox preorder={preorder} /> : (
         <div className="space-y-1 rounded-xl bg-muted/60 p-3" data-testid="shop-order-cancel-policy">
           <p className="text-ds-13 font-semibold">{policy.label}</p>
           <p className="text-ds-11 text-muted-foreground">{policy.detail}</p>
+          {refundLine && <p className="text-ds-11 font-semibold" data-testid="shop-order-refund-time">{refundLine}</p>}
         </div>
       )}
 
       <dl className="space-y-1 text-ds-13">
-        <div className="flex justify-between"><dt>Items</dt><dd>{formatCents(itemsCents)}</dd></div>
-        {delivering ? <div className="flex justify-between"><dt>Shop delivery</dt><dd>{deliveryCents > 0 ? formatCents(deliveryCents) : "Free"}</dd></div> : null}
-        {helpring && helprCents !== null ? <div className="flex justify-between"><dt>Helpr delivery</dt><dd>{formatCents(helprCents)}</dd></div> : null}
+        <div className="flex justify-between"><dt>{tr("sho.sheet.items")}</dt><dd>{formatCents(itemsCents)}</dd></div>
+        {delivering ? <div className="flex justify-between"><dt>{tr("sho.sheet.shopDelivery")}</dt><dd>{deliveryCents > 0 ? formatCents(deliveryCents) : tr("sho.sheet.free")}</dd></div> : null}
+        {helpring && helprCents !== null ? <div className="flex justify-between"><dt>{tr("sho.sheet.helpr")}</dt><dd>{formatCents(helprCents)}</dd></div> : null}
         {/* Shops audit 11-08 #8: shop-checkout adds the first-time setup fee as its own line (Declutter's BuyerTotal rule). */}
-        {setupFeeCents > 0 ? <div className="flex justify-between"><dt>One-time account setup fee</dt><dd data-testid="shop-order-setup-fee">{formatCents(setupFeeCents)}</dd></div> : null}
-        <div className="flex justify-between font-semibold"><dt>Total before tax</dt><dd data-testid="shop-order-total">{formatCents(itemsCents + feeCents + deliveryCents + (helprCents ?? 0) + setupFeeCents)}</dd></div>
+        {setupFeeCents > 0 ? <div className="flex justify-between"><dt>{tr("sho.sheet.setupFee")}</dt><dd data-testid="shop-order-setup-fee">{formatCents(setupFeeCents)}</dd></div> : null}
+        <div className="flex justify-between font-semibold"><dt>{tr("sho.sheet.total")}</dt><dd data-testid="shop-order-total">{formatCents(itemsCents + feeCents + deliveryCents + (helprCents ?? 0) + setupFeeCents)}</dd></div>
         {/* S010 (Shops audit 11-12): no fee row or formula (10-25 rule); the total says in words a service fee is in it. */}
-        <p className="text-ds-11 text-muted-foreground" data-testid="shop-order-fee-words">{`${SHOP_SERVICE_FEE_INCLUDED} ${setupFeeKnown ? "Sales tax is added at checkout." : "Sales tax and any one-time setup fee are added at checkout."}`}</p>
+        <p className="text-ds-11 text-muted-foreground" data-testid="shop-order-fee-words">{`${shopWords(SHOP_SERVICE_FEE_INCLUDED)} ${setupFeeKnown ? tr("sho.sheet.taxAdded") : tr("sho.sheet.taxSetupAdded")}`}</p>
       </dl>
 
-      <Button type="button" className="btn-grad-primary w-full" disabled={!canSend} onClick={() => void send()}>
-        {opening ? "Opening…" : preorder ? "Pay now and preorder" : "Hold my card and send the order"}
+      <Button type="button" className="btn-grad-primary w-full" disabled={!canSend} aria-describedby={missing ? "shop-order-missing" : undefined} onClick={() => void send()}>
+        {opening ? tr("sho.sheet.opening") : preorder ? tr("sho.sheet.payPreorder") : tr("sho.sheet.send")}
       </Button>
+      {missing && <p id="shop-order-missing" className="text-center text-ds-11 text-muted-foreground" data-testid="shop-order-missing">{missing}</p>}
     </section>
   );
 }

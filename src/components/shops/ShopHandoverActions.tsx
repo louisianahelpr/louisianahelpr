@@ -31,10 +31,11 @@ import type { ShopOrder } from "@/lib/shops/orders";
 import {
   confirmPickup,
   fetchHandovers,
-  fetchMyShopPayouts,
   markHandedOver,
   markReady,
   payoutText,
+  shopPayoutLineShows,
+  type ShopPayout,
   readyPhotoUrl,
   reportNotReceived,
   uploadReadyPhoto,
@@ -54,7 +55,11 @@ function louisianaToday(now: number = Date.now()): string {
   return new Date(now).toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
 }
 
-export function ShopHandoverActions({ order, side, userId }: { order: ShopOrder; side: "buyer" | "shop"; userId: string }) {
+/**
+ * SHO-258 (review): `payout` is this order's shop payout row, read ONCE for the whole Shop dashboard
+ * (useShopPayoutsByOrder); the card never sends its own shop_payouts request.
+ */
+export function ShopHandoverActions({ order, side, userId, payout }: { order: ShopOrder; side: "buyer" | "shop"; userId: string; payout?: ShopPayout | null }) {
   const qc = useQueryClient();
   const fileId = useId();
   const [confirming, setConfirming] = useState(false);
@@ -72,11 +77,6 @@ export function ShopHandoverActions({ order, side, userId }: { order: ShopOrder;
     queryKey: ["shops", "handover", order.id],
     queryFn: async () => (await fetchHandovers([order.id])).get(order.id) ?? null,
     enabled: open || order.status === "handed_over",
-  });
-  const payouts = useQuery({
-    queryKey: ["shops", "payouts"],
-    queryFn: fetchMyShopPayouts,
-    enabled: side === "shop" && order.status === "handed_over",
   });
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: ["shops", "handover", order.id] });
@@ -199,7 +199,7 @@ export function ShopHandoverActions({ order, side, userId }: { order: ShopOrder;
   const restOwed = order.payment_plan === "deposit_50" && (order.balance_cents ?? 0) > 0 && !order.balance_captured_at && !!order.balance_failed_at;
 
   if (side === "shop" && order.status === "handed_over") {
-    const p = (payouts.data ?? []).find((x) => x.order_id === order.id);
+    const p = payout ?? null;
     // SHO-254 (Shops audit 12-03): only an open problem holds the card. Once Louisiana Helpr paid the shop
     // (shops_admin_pay_shop: confirmed_how 'admin'; problem_at is never cleared), the payout line shows.
     if (h?.problem_at && !h.confirmed_at) return <p className="text-ds-11 font-semibold" data-testid="shop-handover-problem">The buyer reported a problem. Louisiana Helpr looks at it before anyone is paid.</p>;
@@ -211,6 +211,11 @@ export function ShopHandoverActions({ order, side, userId }: { order: ShopOrder;
         {payoutLine}
       </div>
     );
+  }
+  // SHO-258: a late cancel or no-show the shop is paid for shows its payout line too (it showed nothing).
+  if (side === "shop" && order.status === "cancelled" && shopPayoutLineShows(order)) {
+    const p = payout ?? null;
+    return p ? <p className="text-ds-11 font-semibold" data-testid="shop-payout-line">{payoutText(p)}</p> : null;
   }
   // SHO-254: the buyer who reported a problem hears how it ended when Louisiana Helpr paid the shop.
   if (side === "buyer" && order.status === "handed_over" && h?.confirmed_how === "admin") {

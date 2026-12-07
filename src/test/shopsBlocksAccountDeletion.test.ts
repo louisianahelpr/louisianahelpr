@@ -19,9 +19,9 @@
  * deletion (lh-authz-rls review of 6720f02e6, finding 1).
  * @mutate supabase/functions/_shared/accountPurge.ts |     .eq("status", "awaiting_hold")\n    .select("id"); |     .select("id");
  * @mutate supabase/functions/_shared/accountPurge.ts |     console.error(`[accountPurge] closing unpaid Shops pages failed for ${userId}:`, res.error.message);\n    return { ok: false, | console.error("x");\n    return { ok: true,
- * @mutate supabase/functions/delete-own-account/index.ts |     const pages = await closeUnpaidShopPages(supabaseAdmin, user.id);\n    if (!pages.ok) { |     const pages = { ok: true };\n    if (!pages.ok) {
+ * @mutate supabase/functions/delete-own-account/index.ts |     const pages = checkOnly ? { ok: true } : await closeUnpaidShopPages(supabaseAdmin, user.id);\n    if (!pages.ok) { |     const pages = { ok: true };\n    if (!pages.ok) {
  * Shops M2 (20261018211820): a shop still owed a payout is blocked too (lh-money-escrow review of 819e55ce3 #3).
- * @mutate supabase/functions/_shared/accountPurge.ts |     return { ok: true, active: true, detail: `shop payout ${owed.data[0].id}`, reason: "shops" }; |     return { ok: true, active: false };
+ * @mutate supabase/functions/_shared/accountPurge.ts |     return { ok: true, active: true, detail: `shop payout ${owed.data[0].id}`, reason: "shop_payout" }; |     return { ok: true, active: false };
  * @mutate supabase/functions/_shared/accountPurge.ts |   return e.code === "42P01" \|\| e.code === "PGRST205"; |   return /does not exist\|42P01\|PGRST205/i.test(`${e.code ?? ""} ${(e as { message?: string }).message ?? ""}`);
  * @mutate supabase/functions/admin-delete-user/index.ts |     const pages = await closeUnpaidShopPages(supabaseAdmin, userId);\n    if (!pages.ok) { |     const pages = { ok: true };\n    if (!pages.ok) {
  */
@@ -135,7 +135,7 @@ describe("a Shops order in progress blocks deleting either party's account", () 
     const payout = (status: string): Row => ({ id: "p1", status, "shop_orders.seller_id": SELLER });
     for (const status of ["pending", "failed"]) {
       const r = await findActiveWork(fakeAdmin({ shop_orders: [], shop_payouts: [payout(status)] }), SELLER);
-      expect(r, status).toMatchObject({ ok: true, active: true, reason: "shops" });
+      expect(r, status).toMatchObject({ ok: true, active: true, reason: "shop_payout" });
     }
     for (const status of ["succeeded", "nothing_due"]) {
       const r = await findActiveWork(fakeAdmin({ shop_orders: [], shop_payouts: [payout(status)] }), SELLER);
@@ -208,7 +208,8 @@ describe("an unpaid payment page never blocks a deletion", () => {
     for (const [file, uid] of [["supabase/functions/delete-own-account/index.ts", "user.id"], ["supabase/functions/admin-delete-user/index.ts", "userId"]]) {
       const src = blankComments(readFileSync(join(process.cwd(), file), "utf8"));
       const close = src.indexOf(`await closeUnpaidShopPages(supabaseAdmin, ${uid})`);
-      const check = src.indexOf(`await findActiveWork(supabaseAdmin, ${uid})`);
+      // delete-own-account passes the read-only check's option as a third argument (FTU-0609).
+      const check = src.search(new RegExp(`await findActiveWork\\(supabaseAdmin, ${uid.replace(".", "\\.")}[,)]`));
       expect(close, file).toBeGreaterThan(0);
       expect(close, file).toBeLessThan(check);
       expect(src.slice(close, check), file).toMatch(/if \(!pages\.ok\) \{\s*return new Response/);

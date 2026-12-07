@@ -126,7 +126,10 @@ describe("every way of opening a message thread goes through openConvo", () => {
     for (const where of ["appliedJobCard/", "postedJobCard/", "lib/teamThread.ts", "JobDetailDialog.tsx"]) {
       expect(linkSites.some((s) => s.includes(where)), `no /messages?jobId= link found in ${where}\n${linkSites.join("\n")}`).toBe(true);
     }
-    expect(fs.readFileSync(path.join(SRC, "components/MobileNav.tsx"), "utf8")).toMatch(/navigate\(conversationLink\(c\)\)/);
+    // SHO-046: the recent-chats row asks a form with unsaved edits first (leaveIsGuarded), then opens the same link.
+    expect(fs.readFileSync(path.join(SRC, "components/MobileNav.tsx"), "utf8")).toMatch(
+      /const to = conversationLink\(c\);\s*if \(!leaveIsGuarded\(to\)\) navigate\(to\);/,
+    );
     // Inbox tap.
     expect(inboxTapSites.some((s) => s.endsWith("ConversationRow.tsx")), inboxTapSites.join("\n")).toBe(true);
     // Push / notification tap: server builds the link, app navigates to it.

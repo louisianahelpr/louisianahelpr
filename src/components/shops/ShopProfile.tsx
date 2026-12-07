@@ -15,6 +15,7 @@ import { shopPhotoUrl, type ShopBadges, type ShopHour, type ShopPhotoKind } from
 import type { ItemPreorder } from "@/lib/shops/preorders";
 import { PreorderCardLines } from "./ShopPreorderBits";
 import { formatItemPrice, HOME_KITCHEN_CARD_LINE, HOME_KITCHEN_NOTICE, itemPhotoUrl, readinessLabel, SHOP_ITEM_TYPE_LABEL, type ShopItem } from "@/lib/shops/items";
+import { shopWords } from "@/lib/shops/shopWords";
 import { publicPhotoUrl } from "@/lib/shops/publicShop";
 import { ShopBadgeList, ShopRating, WEEKDAYS } from "./shopsUi";
 import { fmtTime, louisianaNow, openStatus } from "@/lib/shops/hours";
@@ -229,11 +230,11 @@ export function ShopItemsGrid({ items, reportable = false, withOptions, preorder
                 <p className="text-ds-13 font-bold text-foreground">{withOptions?.has(item.id) ? `From ${formatItemPrice(item.price_cents)}` : formatItemPrice(item.price_cents)}</p>
                 {preorders?.get(item.id) ? (
                   <>
-                    <p className="text-ds-11 text-muted-foreground">{SHOP_ITEM_TYPE_LABEL[item.subtype] ?? "Item"}</p>
+                    <p className="text-ds-11 text-muted-foreground">{shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? "Item")}</p>
                     <PreorderCardLines preorder={preorders.get(item.id) as ItemPreorder} />
                   </>
                 ) : (
-                  <p className="text-ds-11 text-muted-foreground">{SHOP_ITEM_TYPE_LABEL[item.subtype] ?? "Item"} · {readinessLabel(item)}</p>
+                  <p className="text-ds-11 text-muted-foreground">{shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? "Item")} · {readinessLabel(item)}</p>
                 )}
                 {item.home_kitchen && (
                   // L7 on EVERY home-food card, as one compact line; the full words for screen readers.

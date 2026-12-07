@@ -15,6 +15,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { MapPin } from "lucide-react";
 import { parseLocalDate } from "@/lib/dateUtils";
 import { buyerPaidCents, formatCents, orderCancelLine, orderStatusLabel, payOrderRest, setupFeeChargedCents, SHOP_SERVICE_FEE_INCLUDED, type ShopOrder } from "@/lib/shops/orders";
+import { shopGetsCents } from "@/lib/shops/shopGets";
 import { openExternalUrl } from "@/lib/openExternalUrl";
 import { fetchOrderPickupAddress, fetchOrderServiceAddress } from "@/lib/shops/pickupAddress";
 import { fetchOrderDeliveryAddress, fetchOrderHelprTask, formatDeliveryAddress, reportHelprNoShow } from "@/lib/shops/delivery";
@@ -22,9 +23,12 @@ import { fetchTaskView } from "@/lib/helprTasks/api";
 import { fetchHandovers } from "@/lib/shops/handover";
 import { toast } from "sonner";
 import { shopsErrorMessage } from "@/lib/shops/errors";
+import { isServiceOrder } from "@/lib/shops/handoverWords";
+import { shopWords } from "@/lib/shops/shopWords";
 import { ShopOrderMessageButton } from "./ShopTalk";
 import { ShopOrderReview } from "./ShopReviews";
 import ShopDigitalOrder from "./ShopDigitalOrder";
+import ShopOrderRefundLine from "./ShopOrderRefundLine";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopOrders";
 import { ShopsNotice } from "./shopsUi";
@@ -214,10 +218,12 @@ function stampDateText(iso: string): string {
  * Area 07 L1 (design audit 11-18): a finished order shows its final event, not the ready date it once had. Built only
  * from the order's own stamps (handed_over_at, closed_at); an open order keeps its ready date.
  */
-export function orderDateLine(order: Pick<ShopOrder, "status" | "ready_date" | "preorder_item_id" | "handed_over_at" | "closed_at">): string {
+export function orderDateLine(order: Pick<ShopOrder, "status" | "ready_date" | "preorder_item_id" | "handed_over_at" | "closed_at"> & Partial<Pick<ShopOrder, "shop_order_lines">>): string {
   if (order.status === "handed_over" && order.handed_over_at) return tr("sho.dateHandedOver", { date: stampDateText(order.handed_over_at) });
   if (order.status !== "held" && order.status !== "accepted" && order.closed_at) return tr("sho.dateClosed", { date: stampDateText(order.closed_at) });
-  return tr(order.preorder_item_id ? "sho.datePreorder" : "sho.dateReady", { date: readyDateText(order.ready_date) });
+  // SHO-196: a service is done on its day, it is never "ready".
+  const service = !!order.shop_order_lines && isServiceOrder({ shop_order_lines: order.shop_order_lines });
+  return tr(order.preorder_item_id ? "sho.datePreorder" : service ? "sho.dateService" : "sho.dateReady", { date: readyDateText(order.ready_date) });
 }
 
 /** Area 07 M3: the order's status as a small pill (one style on both sides' cards). */
@@ -256,8 +262,8 @@ export function ShopOrderCard({
   // The shop is paid its items and its own delivery fee (shop_complete_handover, 20261106180902); a Helpr
   // delivery's price is the Helpr's, never the shop's.
   const deliveryCents = order.delivery_cents ?? 0;
-  const shopDeliveryCents = delivered ? deliveryCents : 0;
-  const shopGets = order.items_cents + shopDeliveryCents;
+  // SHO-228: one rule with Home's to-do (shopGetsCents).
+  const shopGets = shopGetsCents(order);
   const { t } = useLanguage();
   if (order.is_digital) return <DigitalOrderCard order={order} heading={heading} side={side} />;
   return (
@@ -300,7 +306,7 @@ export function ShopOrderCard({
           {byHelpr ? t("sho.plusHelprDelivery", { amount: formatCents(deliveryCents) }) : ""}
           {order.tax_cents > 0 ? t("sho.plusTax", { amount: formatCents(order.tax_cents) }) : ""}
           {setupFeeChargedCents(order) > 0 ? t("sho.plusSetupFee", { amount: formatCents(setupFeeChargedCents(order)) }) : ""}.
-          {` ${SHOP_SERVICE_FEE_INCLUDED}`}
+          {` ${shopWords(SHOP_SERVICE_FEE_INCLUDED)}`}
           {/* S013 (Shops audit 11-12): the cancel rule only while the buyer can still cancel (waiting or accepted, not
               yet handed over); on a finished or closed order it read as if they still could. */}
           {/* S2-044: an accepted order whose window already closed says so (orderCancelLine). */}
@@ -322,6 +328,8 @@ export function ShopOrderCard({
                 : t("sho.price", { amount: formatCents(shopGets) })}
         </p>
       )}
+      {/* SHO-295: what came back and whether it went through (nothing for an order with no refund). */}
+      <ShopOrderRefundLine order={order} side={side} />
       {side === "shop" && byHelpr && order.status === "accepted" && !order.handed_over_at && <HelprPickup orderId={order.id} />}
       <DepositRest order={order} side={side} />
       {/* Q1947: the chat with the other side, from the order (an order whose buyer deleted their account has none). */}

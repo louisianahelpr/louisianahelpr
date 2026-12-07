@@ -68,6 +68,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   shops_admin_pending_items: "tags", // b62 (20261030015205) hides test items from the approved total; S007 (20261112194629) returns is_seed so the owner's card drops test rows; admin-only, gates no money
   shop_review_public: "hides", // Shops H9 (20261105230819): a test review never shows publicly or counts in the shop rating (seed_jobs_hidden_publicly)
   shops_leave_review: "tags", // Shops H9 (20261105230819): the review row copies its order's is_seed
+  shops_notify_item_held: "hides", // SHO-112 (Q2-01, 20261206185508): an is_seed item, an item of an is_seed shop or a test subject's item gets no "held for review" notice; fails safe, gates no money
   is_test_member: "hides", // b62 (20261030015205): test data never counts in this total
   admin_sales_tax_adjustments: "hides", // Q1918 tax ledger (20261105021744): the admin export leaves seed and TEST rows out
   admin_activity_on_application: "alerts", // admin bell (20261112061000): a seed row never rings the admins
@@ -386,6 +387,9 @@ const EDGE_READERS: Record<string, Kind> = {
   "card-hold-sweep/index.ts": "alerts",
   "cash-out-credits/index.ts": "alerts", // Q2406 (b157): the cash-out reads the Helpr's is_seed only to route a live-gate defect alert to the seed digest; the hold itself never reads it
   "create-payment/index.ts": "alerts",
+  // DEC-284 (fix queue 12-03): payeeSeed reads the payee's profiles.is_seed only for the seed flag on postSlackOpsAlert, so a
+  // test payee's payout give-up / daily wait line goes to the digest, never the owner's channel; no payout or check reads it
+  "declutter-money/index.ts": "alerts",
   "engagement-automations/index.ts": "hides",
   // welcome emails (owner 11-14): seed items are never shown in the email (and seed jobs are left out by p_include_seed false)
   "welcome-emails/index.ts": "hides",

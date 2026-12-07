@@ -6,6 +6,7 @@
  * miles, refuses one past the radius and freezes the fee into the order. The shop reads the address only once it
  * has accepted the order. Every rule is in SQL; nothing here is the protection.
  */
+import { shopWords } from "./shopWords";
 import { supabase } from "@/integrations/supabase/client";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { unwrap } from "@/lib/supabaseResult";
@@ -40,9 +41,9 @@ export function deliveryFeeProblem(cents: number): string | null {
 
 /** A plausible drop-off address before it is sent (the server geocodes and checks it again). */
 export function deliveryAddressProblem(a: DeliveryAddress): string | null {
-  if (a.line1.trim().length < 3) return "Enter the street address.";
-  if (a.city.trim().length < 2) return "Enter the city.";
-  if (!/^\d{5}$/.test(a.postal_code.trim())) return "Enter a 5-digit ZIP code.";
+  if (a.line1.trim().length < 3) return shopWords("Enter the street address.");
+  if (a.city.trim().length < 2) return shopWords("Enter the city.");
+  if (!/^\d{5}$/.test(a.postal_code.trim())) return shopWords("Enter a 5-digit ZIP code.");
   return null;
 }
 

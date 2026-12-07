@@ -39,6 +39,7 @@ import { useLanguage } from "@/lib/i18n/language";
 import { navKey } from "@/lib/i18n/navLabels";
 import { hideUnopenedInApp } from "@/lib/hideUnopenedInApp";
 import { formatUnreadBadge } from "@/lib/format";
+import { leaveIsGuarded } from "@/lib/leaveGuardRegistry";
 
 const MobileNav = forwardRef<HTMLElement>((_props, ref) => {
   const { t: tr } = useLanguage(); // Spanish option (2026-10-29): the dock's words come from the dictionary.
@@ -147,6 +148,7 @@ const MobileNav = forwardRef<HTMLElement>((_props, ref) => {
   const [tapped, setTapped] = useState<{ path: string; fromKey: string } | null>(null);
   const litNow = tapped && tapped.fromKey === location.key ? tapped.path : null;
   const goTab = (path: string, to: string) => {
+    if (leaveIsGuarded(to)) return; // SHO-046: a form with unsaved edits asks first (useLeaveGuard)
     setTapped({ path, fromKey: location.key });
     navigate(to);
   };
@@ -425,7 +427,8 @@ const MobileNav = forwardRef<HTMLElement>((_props, ref) => {
               onSelect={() => {
                 closeQuickMenu();
                 hapticLight();
-                navigate(`/posts?filter=${f.key}`);
+                const to = `/posts?filter=${f.key}`;
+                if (!leaveIsGuarded(to)) navigate(to); // SHO-046
               }}
             />
           ))}
@@ -451,7 +454,8 @@ const MobileNav = forwardRef<HTMLElement>((_props, ref) => {
                   closeQuickMenu();
                   hapticLight();
                   // Q262 and team threads: see conversationLink.
-                  navigate(conversationLink(c));
+                  const to = conversationLink(c);
+                  if (!leaveIsGuarded(to)) navigate(to); // SHO-046
                 }}
               />
             ))

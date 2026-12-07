@@ -1,0 +1,449 @@
+/**
+ * Fix queue 1203, packet Q2-04 (Shops: section switch, entry points and Browse). One test per finding, named by its id.
+ * The SQL behaviour runs verbatim in PGlite:
+ *   SHO-257  src/test/pglite/fixQueueQ204Capture.pglite.mjs    ALL PASS; 9 FAILED with NEW_MIGRATION=skip
+ *   SHO-226  src/test/pglite/fixQueueQ204Reminders.pglite.mjs  ALL PASS; 6 FAILED with NEW_MIGRATION=skip
+ *
+ * Red before (origin/train/ftux-1203 32e17a572c), each measured by running this file against that tree:
+ *   SHO-257  shop_order_captured ran PERFORM shop_delivery_open_task with no guard (a NULL pickup point threw after capture).
+ *   SHO-226  sweep_needs_you_reminders had no last call: holds at 2 AM / 11 PM lost rung 2, at 9:30 AM lost rung 1.
+ *   SHO-006  a failed 'shops' switch read showed "Coming soon" (ShopsGate) or the public page (ShopPage), no Try again.
+ *   SHO-478  a 409 refusal was a toast; step 2 showed nothing.
+ *   SHO-008  a found shop answered "noindex, follow" even with Shops open to everyone; vercel.json noindexed /shops/*.
+ *
+ * @mutate supabase/migrations/20261206193851_shops_capture_falls_back_to_pickup.sql |     EXCEPTION WHEN OTHERS THEN\n      v_task_err := SQLERRM; |     EXCEPTION WHEN no_data_found THEN\n      v_task_err := SQLERRM;
+ * @mutate supabase/migrations/20261206193852_shops_order_reminders_before_quiet_hours.sql |     ELSIF r.step = 'shop_order' AND v_last_call AND r.deadline <= v_night_end THEN | ELSIF false THEN
+ * @mutate src/components/shops/shopsUi.tsx |   if (settled && failed && !checking) return <ShopsCheckFailed | if (false) return <ShopsCheckFailed
+ * @mutate src/pages/shops/ShopPage.tsx |   if (failed && lastAnswer === null) return | if (false) return
+ * @mutate src/hooks/useDeleteAccount.ts |       if (refused) setRefusal(refused); |       if (false) setRefusal(refused);
+ * @mutate src/components/profile/DeleteAccountDialog.tsx |         {refusal && <DeleteAccountRefusal | {false && <DeleteAccountRefusal
+ * @mutate api/share.ts |     noindexHeader: !indexable, |     noindexHeader: true,
+ * @mutate api/share.ts |   const indexable = shopsOpen && (shop as { paused?: unknown }).paused !== true; |   const indexable = shopsOpen;
+ * @mutate src/components/shops/shopsUi.tsx |   if (settled && allowOpenOrders && uid && openOrder.data === true) { |   if (false) {
+ * @mutate src/lib/deleteRefusal.ts |     case "shop_payout":\n | \n
+ * @mutate src/lib/deleteRefusal.ts |       return { body: "deleteRefusal.declutter", action: { label: "deleteRefusal.openDeclutter", to: "/declutter" } }; |       return { body: "deleteRefusal.job", action: { label: "deleteRefusal.openMyJobs", to: "/jobs?tab=posted" } };
+ * @mutate src/hooks/useDeleteAccount.ts |       void runCheck(); |       void 0;
+ * @mutate src/hooks/useDeleteAccount.ts |       refusal: refusal ?? checkRefusal, |       refusal,
+ * @mutate src/components/profile/DeleteAccountDialog.tsx |         primaryHidden={refusal !== null} |         primaryHidden={false}
+ * @mutate src/components/profile/DeleteAccountDialog.tsx |         {refusal !== null && <DeleteAccountRefusal | {false && <DeleteAccountRefusal
+ *
+ * Review round (this commit): red on 969524fd2b, measured by running this file there: the payout code, the declutter
+ * link, the step-1 check (FTU-0609), the paused shop's robots, and an open order on a failed switch read. The check's
+ * server half: src/test/edge/fixQueueQ204DeleteCheck.test.ts.
+ * @mutate src/components/shops/PublicShopView.tsx |     robots: indexable ? SHOP_PAGE_ROBOTS_OPEN : SHOP_PAGE_ROBOTS, |     robots: SHOP_PAGE_ROBOTS,
+ *
+ * Review round 2: red on 092373d645, measured by running this file there: a Helpr's job or series opened Posted, a
+ * Declutter seller with money held opened Buying, and readDeleteRefusal dropped "poster" / "worker".
+ * @mutate src/lib/deleteRefusal.ts |   return side === "worker" ? "/jobs?tab=working" : "/jobs?tab=posted"; |   return "/jobs?tab=posted";
+ * @mutate src/lib/deleteRefusal.ts | to: r.side === "seller" ? "/declutter?tab=selling" : "/declutter?tab=buying" | to: "/declutter?tab=buying"
+ * @mutate src/lib/deleteRefusal.ts | const SIDES: readonly DeleteRefusalSide[] = ["buyer", "seller", "poster", "worker"]; | const SIDES: readonly DeleteRefusalSide[] = ["buyer", "seller"];
+ */
+import { describe, it, expect, vi, beforeEach, afterAll, beforeAll } from "vitest";
+import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import type { ReactNode } from "react";
+import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
+import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
+import { ensureOgShellSnapshot } from "@/test/helpers/ogShellSnapshot";
+import { toast } from "sonner";
+
+const rpc = vi.fn();
+const invoke = vi.fn();
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: (...a: unknown[]) => rpc(...a), functions: { invoke: (...a: unknown[]) => invoke(...a) } } }));
+vi.mock("@/lib/declutter/bootPrefetch", () => ({ takeFirstScreenSwitches: async () => null }));
+vi.mock("@/lib/profileBootTake", () => ({ takeProfileSwitches: async () => null, takeProfileSectionsOpen: async () => null }));
+vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: { id: "9a0b9a0c-0000-4000-8000-000000000001" }, isReady: true }) }));
+vi.mock("@/components/AppPage", () => ({ default: ({ children }: { children?: ReactNode }) => <div data-app-page="">{children}</div> }));
+vi.mock("@/components/shops/ShopView", () => ({ default: () => <p>SHOP MEMBER VIEW</p> }));
+vi.mock("@/components/shops/PublicShopView", () => ({ default: () => <p>SHOP PUBLIC VIEW</p> }));
+const hasOpenOrder = vi.fn(async () => false);
+vi.mock("@/lib/shops/orders", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/orders")>()), fetchHasOpenShopOrder: () => hasOpenOrder() }));
+vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
+const toastError = vi.mocked(toast.error);
+
+const sql = (f: string) => blankSqlComments(readFileSync(f, "utf8"));
+const code = (f: string) => blankComments(readFileSync(f, "utf8"));
+const defs = effectiveDefs("supabase/migrations");
+const def = (name: string) => blankSqlComments(defs.get(name)?.stmt ?? "");
+
+function wrap(qc: QueryClient) {
+  return ({ children }: { children: ReactNode }) => (
+    <MemoryRouter initialEntries={["/profile?tab=settings"]}>
+      <QueryClientProvider client={qc}>{children}</QueryClientProvider>
+    </MemoryRouter>
+  );
+}
+const client = () => new QueryClient({ defaultOptions: { queries: { retry: 1, retryDelay: 0 } } });
+const FAIL = { data: null, error: { message: "canceling statement due to statement timeout", code: "57014" } };
+
+beforeEach(() => {
+  rpc.mockReset();
+  invoke.mockReset();
+  hasOpenOrder.mockReset();
+  hasOpenOrder.mockResolvedValue(false);
+  toastError.mockReset();
+});
+
+// ── SHO-257 ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+describe("SHO-257: Accept records the capture even when the Helpr task can't open", () => {
+  it("SHO-257: shop_order_captured opens the task inside its own EXCEPTION block and falls back to a pickup", () => {
+    const d = defs.get("shop_order_captured");
+    expect(d?.file).toContain("20261206193851_shops_capture_falls_back_to_pickup.sql");
+    const f = def("shop_order_captured");
+    const open = f.indexOf("PERFORM public.shop_delivery_open_task(o.id);");
+    expect(open).toBeGreaterThan(0);
+    // The capture is written BEFORE the task is tried, and the task sits in a nested block that catches every error.
+    expect(f.indexOf("SET captured_at = now()")).toBeLessThan(open);
+    const block = f.slice(f.lastIndexOf("BEGIN", open), f.indexOf("RETURN jsonb_build_object('result', 'captured', 'order_id', o.id);", open));
+    expect(block).toMatch(/EXCEPTION WHEN OTHERS THEN\s+v_task_err := SQLERRM;/);
+    expect(block).toContain("PERFORM public.shop_delivery_refund(o.id, 'no_helpr');");
+    expect(block).toContain("SET helpr_unfilled_at = now()");
+    expect(block).toContain("'Pick up your order at the shop'");
+    expect(block).toContain("'The buyer will pick it up'");
+    expect(block).toContain("PERFORM public.log_cron_defect('shop_order_captured'");
+    // The fallback can fail too without undoing the capture.
+    expect(block.match(/EXCEPTION WHEN OTHERS THEN/g)?.length).toBe(2);
+  });
+});
+
+// ── SHO-226 ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+describe("SHO-226: quiet hours no longer eat a shop's order reminders", () => {
+  it("SHO-226: the sweep sends a shop order's overnight rung in the last half hour before quiet hours", () => {
+    expect(defs.get("sweep_needs_you_reminders")?.file).toContain("20261206193852_shops_order_reminders_before_quiet_hours.sql");
+    const f = def("sweep_needs_you_reminders");
+    expect(f).toContain("v_last_call boolean := (p_now AT TIME ZONE 'America/Chicago')::time >= time '20:20';");
+    expect(f).toContain("v_night_end timestamptz := (((p_now AT TIME ZONE 'America/Chicago')::date + 1) + time '08:00') AT TIME ZONE 'America/Chicago';");
+    expect(f).toContain("OR (v_last_call AND so.accept_by <= v_night_end + interval '2 hours'))");
+    expect(f).toMatch(/ELSIF r\.step = 'shop_order' AND v_last_call AND r\.deadline <= v_night_end THEN\s+v_rung := 2;/);
+    // Quiet hours still send nothing, and the sweep's caps are unchanged.
+    expect(f).toMatch(/IF public\.needs_you_reminder_quiet\(p_now\) THEN\s+RETURN 0;/);
+    expect(f).toContain("AND s.sent_at >= v_day_start) >= 2;");
+    // Declutter's offer and refund branches keep their 12-hour window.
+    expect(f).toContain("o.respond_by > p_now AND o.respond_by <= p_now + interval '12 hours'");
+    const grants = sql("supabase/migrations/20261206193852_shops_order_reminders_before_quiet_hours.sql");
+    expect(grants).toContain("REVOKE ALL ON FUNCTION public.sweep_needs_you_reminders(timestamptz) FROM PUBLIC, anon, authenticated;");
+  });
+});
+
+// ── SHO-006 ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+describe("SHO-006: a failed switch read offers Try again, never 'Coming soon'", () => {
+  it("SHO-006: ShopsGate: the read rejects twice, the screen says we couldn't check with Try again, and Try again opens Shops", async () => {
+    const { ShopsGate } = await import("@/components/shops/shopsUi");
+    rpc.mockResolvedValueOnce(FAIL).mockResolvedValueOnce(FAIL).mockResolvedValue({ data: { shops: true }, error: null });
+    render(<ShopsGate title="Shops"><p>SHOPS HOME</p></ShopsGate>, { wrapper: wrap(client()) });
+    expect(await screen.findByText("We couldn't check Shops right now")).toBeTruthy();
+    expect(screen.queryByText("Coming soon")).toBeNull();
+    expect(rpc).toHaveBeenCalledTimes(2);
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("SHOPS HOME")).toBeTruthy();
+  });
+
+  it("SHO-006 (review): a member with an open order keeps it on a failed switch read, under the paused notice", async () => {
+    const { ShopsGate } = await import("@/components/shops/shopsUi");
+    rpc.mockResolvedValue(FAIL);
+    hasOpenOrder.mockResolvedValue(true);
+    render(<ShopsGate title="Shops" allowOpenOrders><p>MY ORDERS</p></ShopsGate>, { wrapper: wrap(client()) });
+    expect(await screen.findByText("MY ORDERS")).toBeTruthy();
+    expect(screen.queryByText("We couldn't check Shops right now")).toBeNull();
+    // No open order: the failed read is still "couldn't check", with Try again.
+    hasOpenOrder.mockResolvedValue(false);
+    const second = client();
+    render(<ShopsGate title="Shops" allowOpenOrders><p>NOT SHOWN</p></ShopsGate>, { wrapper: wrap(second) });
+    expect(await screen.findByText("We couldn't check Shops right now")).toBeTruthy();
+    expect(screen.queryByText("NOT SHOWN")).toBeNull();
+  });
+
+  it("SHO-006: ShopsGate still says Coming soon when the server answered off", async () => {
+    const { ShopsGate } = await import("@/components/shops/shopsUi");
+    rpc.mockResolvedValue({ data: { shops: false }, error: null });
+    render(<ShopsGate title="Shops"><p>SHOPS HOME</p></ShopsGate>, { wrapper: wrap(client()) });
+    expect(await screen.findByText("Coming soon")).toBeTruthy();
+    expect(screen.queryByText("We couldn't check Shops right now")).toBeNull();
+  });
+
+  it("SHO-006: /shops/:id: a member whose read failed gets Try again, not the public page's 'opens soon'", async () => {
+    const { default: ShopPage } = await import("@/pages/shops/ShopPage");
+    rpc.mockResolvedValueOnce(FAIL).mockResolvedValueOnce(FAIL).mockResolvedValue({ data: { shops: true }, error: null });
+    render(<ShopPage />, { wrapper: wrap(client()) });
+    expect(await screen.findByText("We couldn't check Shops right now")).toBeTruthy();
+    expect(screen.queryByText("SHOP PUBLIC VIEW")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("SHOP MEMBER VIEW")).toBeTruthy();
+  });
+
+  it("SHO-006: both words exist in English and Spanish", async () => {
+    const { enShopsBrowse } = await import("@/lib/i18n/enShopsBrowse");
+    const { esShopsBrowse } = await import("@/lib/i18n/esShopsBrowse");
+    for (const k of ["shb.gate.failedTitle", "shb.gate.failedBody"] as const) {
+      expect(enShopsBrowse[k]).toBeTruthy();
+      expect((esShopsBrowse as Record<string, string>)[k]).toBeTruthy();
+      expect(enShopsBrowse[k]).not.toMatch(/—/);
+    }
+  });
+});
+
+// ── SHO-478 ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+describe("SHO-478: a refused deletion stays on screen, says what to do, and links to it", () => {
+  const refused = (body: Record<string, unknown>, status = 409) => ({
+    data: null,
+    error: Object.assign(new Error("Edge Function returned a non-2xx status code"), { context: new Response(JSON.stringify(body), { status }) }),
+  });
+
+  it("SHO-478: delete-own-account names what blocked it (code, and the shop side) beside its sentence", () => {
+    const fn = code("supabase/functions/delete-own-account/index.ts");
+    expect(fn).toContain('code: active.reason ?? "job",');
+    expect(fn).toContain("...(active.side ? { side: active.side } : {}),");
+    expect(fn).toContain('JSON.stringify({ error: FEE_DEBT_BLOCKS_DELETION_MESSAGE, code: "fee_owed" })');
+    const purge = code("supabase/functions/_shared/accountPurge.ts");
+    expect(purge).toContain('side: rows.data[0].seller_id === userId ? "seller" : "buyer"');
+  });
+
+  it("SHO-478: a 409 sets the refusal for the dialog and fires no toast; a 500 stays a toast", async () => {
+    const { useDeleteAccount } = await import("@/hooks/useDeleteAccount");
+    const { result } = renderHook(() => useDeleteAccount(), { wrapper: wrap(client()) });
+    act(() => { result.current.requestDelete(); });
+    act(() => { result.current.dialogProps.setDeleteStep(2); result.current.dialogProps.setDeleteConfirmText("DELETE"); });
+    invoke.mockResolvedValueOnce(refused({ error: "You have a Shops order in progress: ...", code: "shops", side: "seller" }));
+    act(() => { result.current.dialogProps.onDelete(async () => true); });
+    await waitFor(() => expect(result.current.dialogProps.refusal).not.toBeNull());
+    expect(result.current.dialogProps.refusal).toMatchObject({ code: "shops", side: "seller" });
+    expect(result.current.dialogProps.open).toBe(true);
+    expect(result.current.dialogProps.deletingAccount).toBe(false);
+    expect(toastError).not.toHaveBeenCalled();
+    invoke.mockResolvedValueOnce(refused({ error: "Couldn't verify account state. Please try again." }, 500));
+    act(() => { result.current.dialogProps.onDelete(async () => true); });
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith("Couldn't verify account state. Please try again."));
+    expect(result.current.dialogProps.refusal).toBeNull();
+  });
+
+  it("SHO-478: step 2 shows the refusal as an alert with the shop's words and a button to the Shop dashboard", async () => {
+    const { DeleteAccountDialog } = await import("@/components/profile/DeleteAccountDialog");
+    const props = {
+      open: true, onOpenChange: vi.fn(), deleteStep: 2 as const, setDeleteStep: vi.fn(), deleteConfirmText: "DELETE",
+      setDeleteConfirmText: vi.fn(), deletingAccount: false, onDelete: vi.fn(), accountDeleted: false, onAcknowledgeDeleted: vi.fn(),
+    };
+    const { rerender } = render(<DeleteAccountDialog {...props} refusal={{ code: "shops", side: "seller", message: "server words" }} />, { wrapper: wrap(client()) });
+    const alert = document.querySelector('[data-delete-refusal="shops"]') as HTMLElement;
+    expect(alert?.getAttribute("role")).toBe("alert");
+    expect(alert.textContent).toContain("You can't delete your account yet");
+    expect(alert.textContent).toContain("Your shop has an order in progress.");
+    const link = screen.getByRole("link", { name: "Open my shop dashboard" });
+    expect(link.getAttribute("href")).toBe("/shops/dashboard");
+    fireEvent.click(link);
+    expect(props.onOpenChange).toHaveBeenCalledWith(false);
+    rerender(<DeleteAccountDialog {...props} refusal={{ code: "shops", side: "buyer", message: "server words" }} />);
+    expect(screen.getByRole("link", { name: "Open my orders" }).getAttribute("href")).toBe("/shops/orders");
+    // An unknown code (an older deploy) still shows the server's own sentence, in the dialog.
+    rerender(<DeleteAccountDialog {...props} refusal={{ code: null, side: null, message: "server words" }} />);
+    expect(document.querySelector('[data-delete-refusal="unknown"]')?.textContent).toContain("server words");
+    rerender(<DeleteAccountDialog {...props} refusal={null} />);
+    expect(document.querySelector("[data-delete-refusal]")).toBeNull();
+  });
+
+  it("SHO-478 (review): a shop owed a payout gets its own code, words and the dashboard; 'declutter' opens Declutter, not jobs", async () => {
+    const { deleteRefusalView, readDeleteRefusal } = await import("@/lib/deleteRefusal");
+    const r = refused({ error: "x", code: "shop_payout" });
+    const payout = readDeleteRefusal(r.error, { error: "x", code: "shop_payout" }, "x");
+    expect(payout).toMatchObject({ code: "shop_payout" });
+    expect(deleteRefusalView(payout!)).toEqual({ body: "deleteRefusal.shopPayout", action: { label: "deleteRefusal.openShopDashboard", to: "/shops/dashboard" } });
+    expect(deleteRefusalView({ code: "declutter", side: null, message: "" })).toEqual({ body: "deleteRefusal.declutter", action: { label: "deleteRefusal.openDeclutter", to: "/declutter" } });
+    expect(deleteRefusalView({ code: "job", side: null, message: "" }).action?.to).toBe("/jobs?tab=posted");
+    // The server: the payout branch answers 'shop_payout' with its own sentence, for the member and the admin.
+    const purge = code("supabase/functions/_shared/accountPurge.ts");
+    expect(purge).toContain('detail: `shop payout ${owed.data[0].id}`, reason: "shop_payout" };');
+    expect(code("supabase/functions/delete-own-account/index.ts")).toMatch(/active\.reason === "shop_payout"\s*\?\s*SHOP_PAYOUT_BLOCKS_DELETION_MESSAGE/);
+    expect(code("supabase/functions/admin-delete-user/index.ts")).toMatch(/active\.reason === "shop_payout"\s*\?\s*"This user's shop is still owed a payout/);
+
+    const { DeleteAccountDialog } = await import("@/components/profile/DeleteAccountDialog");
+    const props = {
+      open: true, onOpenChange: vi.fn(), deleteStep: 2 as const, setDeleteStep: vi.fn(), deleteConfirmText: "DELETE",
+      setDeleteConfirmText: vi.fn(), deletingAccount: false, onDelete: vi.fn(), accountDeleted: false, onAcknowledgeDeleted: vi.fn(),
+    };
+    const { rerender } = render(<DeleteAccountDialog {...props} refusal={{ code: "shop_payout", side: null, message: "x" }} />, { wrapper: wrap(client()) });
+    expect(document.querySelector('[data-delete-refusal="shop_payout"]')?.textContent).toContain("Your shop is still owed a payout for an order.");
+    expect(screen.getByRole("link", { name: "Open my shop dashboard" }).getAttribute("href")).toBe("/shops/dashboard");
+    rerender(<DeleteAccountDialog {...props} refusal={{ code: "declutter", side: null, message: "x" }} />);
+    expect(document.querySelector('[data-delete-refusal="declutter"]')?.textContent).toContain("You have a Declutter sale or delivery still in progress.");
+    expect(screen.getByRole("link", { name: "Open Declutter" }).getAttribute("href")).toBe("/declutter");
+    expect(screen.queryByRole("link", { name: "Open my jobs" })).toBeNull();
+  });
+
+  it("FTU-0609 (review 2): the button opens the member's own list: Posted or Working, Buying or Selling", async () => {
+    const { deleteRefusalView, readDeleteRefusal } = await import("@/lib/deleteRefusal");
+    const read = (body: Record<string, unknown>) => readDeleteRefusal(refused(body).error, body, "x");
+    const to = (body: Record<string, unknown>) => deleteRefusalView(read(body)!).action?.to;
+    expect(read({ code: "job", side: "worker" })).toMatchObject({ code: "job", side: "worker" });
+    expect(read({ code: "job", side: "poster" })).toMatchObject({ code: "job", side: "poster" });
+    expect(read({ code: "job", side: "nonsense" })).toMatchObject({ code: "job", side: null });
+    expect(to({ code: "job", side: "worker" })).toBe("/jobs?tab=working");
+    expect(to({ code: "job", side: "poster" })).toBe("/jobs?tab=posted");
+    expect(to({ code: "job" })).toBe("/jobs?tab=posted");
+    expect(to({ code: "series", side: "worker" })).toBe("/jobs?tab=working");
+    expect(to({ code: "series", side: "poster" })).toBe("/jobs?tab=posted");
+    expect(to({ code: "declutter_held", side: "seller" })).toBe("/declutter?tab=selling");
+    expect(to({ code: "declutter_held", side: "buyer" })).toBe("/declutter?tab=buying");
+    expect(to({ code: "declutter_held" })).toBe("/declutter?tab=buying");
+    expect(to({ code: "shops", side: "seller" })).toBe("/shops/dashboard");
+    expect(to({ code: "shops", side: "buyer" })).toBe("/shops/orders");
+  });
+
+  it("FTU-0609: opening the dialog asks the server read-only; a refusal comes back before DELETE and the password", async () => {
+    const { useDeleteAccount } = await import("@/hooks/useDeleteAccount");
+    invoke.mockResolvedValueOnce(refused({ error: "server words", code: "shops", side: "buyer" }));
+    const { result } = renderHook(() => useDeleteAccount(), { wrapper: wrap(client()) });
+    act(() => { result.current.requestDelete(); });
+    expect(invoke).toHaveBeenCalledWith("delete-own-account", { body: { check: true } });
+    await waitFor(() => expect(result.current.dialogProps.refusal).toMatchObject({ code: "shops", side: "buyer" }));
+    expect(result.current.dialogProps.deleteStep).toBe(1);
+    expect(toastError).not.toHaveBeenCalled();
+    // Moving between steps keeps it; reopening asks again and clears an old answer.
+    act(() => { result.current.dialogProps.setDeleteStep(2); result.current.dialogProps.setDeleteStep(1); });
+    expect(result.current.dialogProps.refusal).not.toBeNull();
+    invoke.mockResolvedValueOnce({ data: { ok: true }, error: null });
+    act(() => { result.current.requestDelete(); });
+    expect(result.current.dialogProps.refusal).toBeNull();
+    await waitFor(() => expect(invoke).toHaveBeenCalledTimes(2));
+    expect(result.current.dialogProps.refusal).toBeNull();
+  });
+
+  it("FTU-0609: the check fails open: a 500, an older deploy's 400 or a throw shows nothing and no toast", async () => {
+    const { useDeleteAccount } = await import("@/hooks/useDeleteAccount");
+    for (const answer of [refused({ error: "Couldn't verify account state. Please try again." }, 500), refused({ error: "Invalid confirmation" }, 400)]) {
+      invoke.mockResolvedValueOnce(answer);
+      const { result, unmount } = renderHook(() => useDeleteAccount(), { wrapper: wrap(client()) });
+      act(() => { result.current.requestDelete(); });
+      await waitFor(() => expect(invoke).toHaveBeenCalled());
+      await new Promise((r) => setTimeout(r, 0));
+      expect(result.current.dialogProps.refusal).toBeNull();
+      unmount();
+      invoke.mockReset();
+    }
+    invoke.mockRejectedValueOnce(new Error("offline"));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { result } = renderHook(() => useDeleteAccount(), { wrapper: wrap(client()) });
+    act(() => { result.current.requestDelete(); });
+    await waitFor(() => expect(warn).toHaveBeenCalled());
+    expect(result.current.dialogProps.refusal).toBeNull();
+    expect(toastError).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it("FTU-0609: step 1 shows the refusal in place of Continue; with no refusal Continue is there", async () => {
+    const { DeleteAccountDialog } = await import("@/components/profile/DeleteAccountDialog");
+    const props = {
+      open: true, onOpenChange: vi.fn(), deleteStep: 1 as const, setDeleteStep: vi.fn(), deleteConfirmText: "",
+      setDeleteConfirmText: vi.fn(), deletingAccount: false, onDelete: vi.fn(), accountDeleted: false, onAcknowledgeDeleted: vi.fn(),
+    };
+    const { rerender } = render(<DeleteAccountDialog {...props} refusal={null} />, { wrapper: wrap(client()) });
+    expect(screen.getByRole("button", { name: "Continue" })).toBeTruthy();
+    expect(document.querySelector("[data-delete-refusal]")).toBeNull();
+    rerender(<DeleteAccountDialog {...props} refusal={{ code: "shops", side: "buyer", message: "x" }} />);
+    expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
+    expect(document.querySelector('[data-delete-refusal="shops"]')?.getAttribute("role")).toBe("alert");
+    expect(screen.getByRole("link", { name: "Open my orders" }).getAttribute("href")).toBe("/shops/orders");
+  });
+
+  it("SHO-478: every refusal's words are in English and Spanish, plain (no em dash)", async () => {
+    const { enScreens } = await import("@/lib/i18n/enScreens");
+    const { es } = await import("@/lib/i18n/es");
+    const keys = Object.keys(enScreens).filter((k) => k.startsWith("deleteRefusal."));
+    expect(keys.length).toBeGreaterThan(10);
+    for (const k of keys) {
+      expect((es as Record<string, string>)[k], k).toBeTruthy();
+      expect((enScreens as Record<string, string>)[k], k).not.toMatch(/—/);
+    }
+    expect((es as Record<string, string>)["deleteRefusal.title"]).toBe("Todavía no puede eliminar su cuenta");
+  });
+});
+
+// ── SHO-008 ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+describe("SHO-008: shop pages are indexed once Shops opens to everyone", () => {
+  const SHOP_ID = "5b0c9a4e-1111-4222-8333-444455556666";
+  const state = { open: ["declutter"] as string[] | "fail", paused: false };
+  let handler: { fetch: (req: Request) => Promise<Response> };
+  beforeAll(async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "https://example.supabase.co");
+    vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "anon-key");
+    vi.stubGlobal("fetch", async (url: string) => {
+      if (String(url).endsWith("/rest/v1/rpc/shops_public_shop")) {
+        const card = state.paused
+          ? { id: "5b0c9a4e-1111-4222-8333-444455556666", name: "Bayou Bakes", paused: true }
+          : { name: "Bayou Bakes", about: "King cakes.", category_label: "Bakery", area_label: "Lafayette", photos: [] };
+        return new Response(JSON.stringify(card),
+          { status: 200, headers: { "Content-Type": "application/json" } });
+      }
+      if (String(url).endsWith("/rest/v1/rpc/features_open_to_everyone")) {
+        if (state.open === "fail") return new Response("boom", { status: 500 });
+        return new Response(JSON.stringify(state.open), { status: 200, headers: { "Content-Type": "application/json" } });
+      }
+      throw new Error("unexpected fetch");
+    });
+    ensureOgShellSnapshot(resolve("."));
+    const sharePath = ["..", "..", "..", "api", "share"].join("/");
+    handler = (await import(/* @vite-ignore */ sharePath)).default;
+  });
+  afterAll(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+  const get = (id: string) => handler.fetch(new Request(`https://www.louisianahelpr.com/api/share?_og=shop&_id=${id}`));
+
+  it("SHO-008: a found shop under 'everyone' gets 'index, follow' and no X-Robots-Tag", async () => {
+    state.open = ["declutter", "shops"];
+    const res = await get(SHOP_ID);
+    expect(res.headers.get("X-Robots-Tag")).toBeNull();
+    const html = await res.text();
+    expect(html).toContain('<meta name="robots" content="index, follow"');
+    expect(html.match(/<meta name="robots" content="[^"]*"/g)).toEqual(['<meta name="robots" content="index, follow"']);
+  });
+
+  it("SHO-008 (review): a paused shop stays noindex after the flip, in the page and the header", async () => {
+    state.open = ["declutter", "shops"];
+    state.paused = true;
+    try {
+      const res = await get(SHOP_ID);
+      expect(res.headers.get("X-Robots-Tag")).toBe("noindex");
+      expect(await res.text()).toContain('<meta name="robots" content="noindex, follow"');
+    } finally {
+      state.paused = false;
+    }
+  });
+
+  it("SHO-008: before the flip, or when the switch can't be read, a shop stays noindex in the page and the header", async () => {
+    for (const open of [["declutter"], "fail"] as const) {
+      state.open = open as string[] | "fail";
+      const res = await get(SHOP_ID);
+      expect(res.headers.get("X-Robots-Tag"), String(open)).toBe("noindex");
+      expect(await res.text()).toContain('<meta name="robots" content="noindex, follow"');
+    }
+    // A link to no shop is noindex whatever the switch says.
+    state.open = ["shops"];
+    const gone = await get("mine");
+    expect(gone.headers.get("X-Robots-Tag")).toBe("noindex");
+  });
+
+  it("SHO-008: vercel.json's noindex header covers /shops/mine, /orders, /dashboard and any non-id path, never a shop id", () => {
+    const v = JSON.parse(readFileSync("vercel.json", "utf8")) as { headers: { source: string; headers: { key: string; value: string }[] }[] };
+    const shops = v.headers.filter((h) => h.source.startsWith("/shops"));
+    expect(shops.length).toBe(1);
+    expect(shops[0].headers).toContainEqual({ key: "X-Robots-Tag", value: "noindex" });
+    // path-to-regexp: "/shops/:path(<re>)" matches ^/shops/(<re>)/?$ (case-insensitive, as Vercel compiles it).
+    const m = /^\/shops\/:path\((.*)\)$/.exec(shops[0].source);
+    expect(m).not.toBeNull();
+    const re = new RegExp(`^/shops/(${m![1]})/?$`, "i");
+    for (const p of ["/shops/mine", "/shops/orders", "/shops/dashboard", "/shops/not-a-shop"]) expect(re.test(p), p).toBe(true);
+    expect(re.test(`/shops/${SHOP_ID}`)).toBe(false);
+    expect(re.test(`/shops/${SHOP_ID.toUpperCase()}`)).toBe(false);
+  });
+
+  it("SHO-008: the public shop page says 'index, follow' only for a found live shop with Shops open to everyone", () => {
+    const view = code("src/components/shops/PublicShopView.tsx");
+    expect(view).toContain('const SHOP_PAGE_ROBOTS_OPEN = "index, follow";');
+    expect(view).toContain("const openToEveryone = useOpenToEveryoneAnswer(!!shop);");
+    expect(view).toContain('const indexable = !!shop && !isPausedShop(shop) && !!openToEveryone?.has("shops");');
+    expect(view).toContain("robots: indexable ? SHOP_PAGE_ROBOTS_OPEN : SHOP_PAGE_ROBOTS,");
+  });
+});

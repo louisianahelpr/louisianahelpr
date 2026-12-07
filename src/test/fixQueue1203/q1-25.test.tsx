@@ -29,6 +29,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { ReactNode } from "react";
 import type { ShopOrder } from "@/lib/shops/orders";
+import type { ShopPayout } from "@/lib/shops/handover";
 import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
 import { blankSqlComments } from "../helpers/blankNonCode";
 
@@ -87,9 +88,9 @@ const order = (over: Partial<ShopOrder> = {}): ShopOrder => ({
   ...over,
 } as unknown as ShopOrder);
 
-function show(o: ShopOrder, side: "buyer" | "shop") {
+function show(o: ShopOrder, side: "buyer" | "shop", payout?: ShopPayout | null) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(<QueryClientProvider client={qc}><ShopHandoverActions order={o} side={side} userId="u2" /></QueryClientProvider>);
+  return render(<QueryClientProvider client={qc}><ShopHandoverActions order={o} side={side} userId="u2" payout={payout} /></QueryClientProvider>);
 }
 
 beforeEach(() => {
@@ -133,14 +134,15 @@ describe("SHO-253: a porch shop's delivery orders never run the left-out photo r
 
 describe("SHO-254: after Louisiana Helpr pays the shop, both cards say so", () => {
   const paidByAdmin = { ready_at: null, ready_photo_path: null, confirmed_at: "2026-01-05T10:00:00Z", confirmed_how: "admin", problem_at: "2026-01-03T10:00:00Z", shop_confirmed_at: null };
-  const payout = { id: "p1", order_id: "o1", items_cents: 2400, debt_cents: 0, setup_fee_cents: 0, amount_cents: 2400, status: "succeeded", attempts: 1, created_at: "2026-01-05T10:00:00Z", executed_at: "2026-01-05T10:05:00Z" };
+  const payout: ShopPayout = { id: "p1", order_id: "o1", items_cents: 2400, debt_cents: 0, setup_fee_cents: 0, amount_cents: 2400, status: "succeeded", attempts: 1, created_at: "2026-01-05T10:00:00Z", executed_at: "2026-01-05T10:05:00Z" };
 
   it("SHO-254 the shop's Done card shows its payout line, not the problem line, once an admin paid", async () => {
     handover.fetchHandovers.mockImplementation(async () => new Map([["o1", paidByAdmin]]));
-    handover.fetchMyShopPayouts.mockImplementation(async () => [payout]);
-    show(order({ status: "handed_over" }), "shop");
-    expect(await screen.findByTestId("shop-payout-line")).toBeTruthy();
-    expect(screen.getByTestId("shop-handover-admin-paid").textContent).toBe("Louisiana Helpr looked at the buyer's report and paid you.");
+    // Q2-05 review (SHO-258): the dashboard reads payouts once and hands each card its row.
+    show(order({ status: "handed_over" }), "shop", payout);
+    // The handover row loads on its own; the payout line comes with the card (the dashboard's one read).
+    expect((await screen.findByTestId("shop-handover-admin-paid")).textContent).toBe("Louisiana Helpr looked at the buyer's report and paid you.");
+    expect(screen.getByTestId("shop-payout-line").textContent).toBe("$24.00 sent to your payout account.");
     expect(screen.queryByTestId("shop-handover-problem")).toBeNull();
   });
 

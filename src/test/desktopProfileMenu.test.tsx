@@ -5,7 +5,7 @@
  * You > Log out). A member with no photo sees their initials (UserAvatar), pinned here too.
  *
  * @mutate src/components/DesktopTopNav.tsx |               <DropdownMenuItem onSelect={() => setLogoutOpen(true)}> |               <DropdownMenuItem onSelect={() => navigate("/")}>
- * @mutate src/components/DesktopTopNav.tsx |               <DropdownMenuItem onSelect={() => navigate("/profile?tab=settings")}> |               <DropdownMenuItem onSelect={() => navigate("/profile")}>
+ * @mutate src/components/DesktopTopNav.tsx |               <DropdownMenuItem onSelect={() => go("/profile?tab=settings")}> |               <DropdownMenuItem onSelect={() => go("/profile")}>
  * @mutate src/components/DesktopTopNav.tsx |             <DropdownMenuTrigger asChild> |             <DropdownMenuTrigger asChild onClick={() => navigate("/profile")}>
  */
 import { render, screen, fireEvent, cleanup, act } from "@testing-library/react";

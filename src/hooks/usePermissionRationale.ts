@@ -24,6 +24,7 @@ export type PermissionKind =
   | "photos"
   | "location"
   | "declutter_location"
+  | "shops_location"
   | "contacts"
   | "notifications"
   | "notifications_home_screen";
@@ -77,6 +78,14 @@ const COPY: Record<PermissionKind, RationaleCopy> = {
     title: "Location",
     body: "Declutter uses your location to show how far away each item is and to list the nearest items first. It's only checked while you're using the app, and your most recent location is saved to your profile. Other people never see your exact location.",
     guestBody: "Declutter uses your location to show how far away each item is and to list the nearest items first. It's only checked while you're using the app. Other people never see your exact location.",
+    cta: "Share location",
+  },
+  // SHO-012: the same read from Shops, about shops.
+  shops_location: {
+    icon: "📍",
+    title: "Location",
+    body: "Shops uses your location to show how far away each shop is and to list the nearest shops first. It's only checked while you're using the app, and your most recent location is saved to your profile. Other people never see your exact location.",
+    guestBody: "Shops uses your location to show how far away each shop is and to list the nearest shops first. It's only checked while you're using the app. Other people never see your exact location.",
     cta: "Share location",
   },
   contacts: {
@@ -189,7 +198,7 @@ function markConfirmed(kind: PermissionKind) {
  * location. The explainer warms up the OS prompt; when the OS answer is
  * already yes there is no prompt left to explain. Only location is probed.
  */
-const LOCATION_KINDS: ReadonlySet<PermissionKind> = new Set(["location", "declutter_location"]);
+const LOCATION_KINDS: ReadonlySet<PermissionKind> = new Set(["location", "declutter_location", "shops_location"]);
 
 async function webGeolocationGranted(): Promise<boolean> {
   const status = await navigator.permissions?.query({ name: "geolocation" as PermissionName });
@@ -331,7 +340,7 @@ function explainThenRun(kind: PermissionKind, runNativeCall: () => Promise<void>
 /** FTU-0115: the kind's words from esPermission.ts (t() falls back to English until the Spanish chunk arrives). */
 function spanishCopy(kind: PermissionKind, tr: ReturnType<typeof useLanguage>["t"]): RationaleCopy {
   const guest =
-    kind === "location" ? tr("perm.location.guestBody") : kind === "declutter_location" ? tr("perm.declutter_location.guestBody") : undefined;
+    kind === "location" || kind === "declutter_location" || kind === "shops_location" ? tr(`perm.${kind}.guestBody`) : undefined;
   return {
     icon: COPY[kind].icon,
     title: tr(`perm.${kind}.title`),

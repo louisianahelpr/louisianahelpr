@@ -136,7 +136,8 @@ vi.mock("@/lib/shops/orders", () => ({
   fetchMyOrders: async () => [],
   fetchShopOrders: async () => [
     { id: "o-late", status: "held", accept_by: "2099-01-03T00:00:00Z", total_cents: 999, shop_order_lines: [{ title: "Later order" }] },
-    { id: "o-soon", status: "held", accept_by: "2099-01-01T00:00:00Z", total_cents: 1240, shop_order_lines: [{ title: "Pecan pralines" }] },
+    // SHO-228: the buyer paid $12.40; the shop's own price is $11.00 (what Home shows the shop).
+    { id: "o-soon", status: "held", accept_by: "2099-01-01T00:00:00Z", items_cents: 1100, total_cents: 1240, shop_order_lines: [{ title: "Pecan pralines" }] },
     { id: "o-done", status: "handed_over", accept_by: null, total_cents: 500, shop_order_lines: [{ title: "Done order" }] },
   ],
   formatCents: (c: number) => `$${(c / 100).toFixed(2)}`,
@@ -258,7 +259,7 @@ describe("Home", () => {
     wrap(<HomeDashboard />);
     expect(await screen.findByText("Answer an order for Pecan pralines")).toBeTruthy();
     expect(screen.getByTestId("next-up-title").textContent).toBe("Answer an order for Pecan pralines");
-    expect(screen.getByTestId("next-up").textContent).toContain("$12.40 order total");
+    expect(screen.getByTestId("next-up").textContent).toContain("$11.00 your price");
     const action = screen.getByTestId("next-up-action");
     expect(action.textContent).toBe("Answer order");
     fireEvent.click(action);

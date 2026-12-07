@@ -17,7 +17,7 @@
  * @mutate src/components/shops/ShopView.tsx |         {s.mine && <ShopSetupCard shopId={s.id} />}\n | \n
  * @mutate src/components/shops/ShopDashboardView.tsx |         {!paused && <ShopSetupCard shopId={myId.data} />}\n | \n
  * @mutate src/components/shops/ShopEditView.tsx |     document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" }); | void 0;
- * @mutate supabase/migrations/20261206172709_shops_registration_not_found_leaves_queue.sql |     'takes_orders', public.shop_takes_orders(v_s.id),\n |
+ * @mutate supabase/migrations/20261206213619_shops_get_shop_category_label.sql |     'takes_orders', public.shop_takes_orders(v_s.id),\n |
  * @mutate supabase/migrations/20261204072422_shops_get_shop_takes_orders_via_helper.sql |   SELECT EXISTS (SELECT 1 FROM public.shop_pickup_addresses a WHERE a.shop_id = p_shop_id); |   SELECT true;
  */
 import { readFileSync } from "node:fs";
@@ -50,7 +50,7 @@ const look = vi.hoisted(() => ({ lookUpAddress: vi.fn() }));
 vi.mock("@/lib/addressLookup", () => look);
 
 const api = vi.hoisted(() => ({
-  fetchShop: vi.fn(), fetchMyShopId: vi.fn(async () => "s1" as string | null), saveMyShop: vi.fn(async () => "s1"), setShopHours: vi.fn(async () => undefined),
+  fetchShop: vi.fn(), fetchMyShopId: vi.fn(async () => "s1" as string | null), saveMyShopAll: vi.fn(async () => "s1"), setShopHours: vi.fn(async () => undefined),
 }));
 vi.mock("@/lib/shops/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/shops/api")>()),
@@ -93,6 +93,7 @@ import ShopSetupCard from "@/components/shops/ShopSetupCard";
 import { UnsavedSectionsProvider } from "@/components/shops/unsavedSections";
 import ShopEditPage from "@/pages/shops/ShopEditPage";
 import ShopPage from "@/pages/shops/ShopPage";
+import "@/components/shops/ShopView"; // ShopPage loads it on demand (SHO-156): warm, so the first case is not timing its import
 import { enShopsBrowse } from "@/lib/i18n/enShopsBrowse";
 import { esShopsBrowse } from "@/lib/i18n/esShopsBrowse";
 
@@ -185,8 +186,8 @@ describe("fix queue 12-03 Q1-08", () => {
     await screen.findByRole("button", { name: "Save my shop" }, { timeout: 8000 });
     fireEvent.change(screen.getByLabelText("About"), { target: { value: "Kolaches and boudin balls." } });
     fireEvent.click(screen.getByRole("button", { name: "Save my shop" }));
-    await waitFor(() => expect(api.saveMyShop).toHaveBeenCalled());
-    expect((api.saveMyShop.mock.calls[0] as unknown[])[0]).toMatchObject({ pinLat: 30.15, pinLng: -91.96, areaLabel: "Broussard" });
+    await waitFor(() => expect(api.saveMyShopAll).toHaveBeenCalled());
+    expect((api.saveMyShopAll.mock.calls[0] as unknown[])[0]).toMatchObject({ pinLat: 30.15, pinLng: -91.96, areaLabel: "Broussard" });
     expect(look.lookUpAddress).not.toHaveBeenCalled();
     expect(geo.geocodeAddress).not.toHaveBeenCalled();
   });
@@ -202,7 +203,7 @@ describe("fix queue 12-03 Q1-08", () => {
     expect(alert.getAttribute("role")).toBe("alert");
     expect(look.lookUpAddress).toHaveBeenCalledWith("Youngsville, LA");
     expect(town.getAttribute("aria-invalid")).not.toBe("true");
-    expect(api.saveMyShop).not.toHaveBeenCalled();
+    expect(api.saveMyShopAll).not.toHaveBeenCalled();
     expect(geo.geocodeAddress).not.toHaveBeenCalled();
   });
 
@@ -217,8 +218,8 @@ describe("fix queue 12-03 Q1-08", () => {
     await waitFor(() => expect(town.getAttribute("aria-invalid")).toBe("true"));
     fireEvent.change(town, { target: { value: "Youngsville" } });
     fireEvent.click(screen.getByRole("button", { name: "Save my shop" }));
-    await waitFor(() => expect(api.saveMyShop).toHaveBeenCalled());
-    expect((api.saveMyShop.mock.calls[0] as unknown[])[0]).toMatchObject({ pinLat: 30.2, pinLng: -92.0, areaLabel: "Youngsville" });
+    await waitFor(() => expect(api.saveMyShopAll).toHaveBeenCalled());
+    expect((api.saveMyShopAll.mock.calls[0] as unknown[])[0]).toMatchObject({ pinLat: 30.2, pinLng: -92.0, areaLabel: "Youngsville" });
   });
 
   it("SHO-038 the owner's setup card asks for the pickup address first, links to it, and goes once every step is done", async () => {

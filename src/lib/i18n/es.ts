@@ -65,6 +65,7 @@ import { esCreateSheets } from "./esCreateSheets";
 import { esSearch } from "./esSearch";
 import { esDeclTodos } from "./esDeclTodos";
 import { esShopOrders } from "./esShopOrders";
+import { esShopWords } from "./esShopWords";
 import { esShopsBrowse } from "./esShopsBrowse";
 
 // The server-written notices' Spanish shapes ride this chunk, so they arrive with the words (language.ts, no flash)
@@ -129,6 +130,7 @@ export const es: Record<MsgKey, string> = {
   ...esSearch,
   ...esDeclTodos,
   ...esShopOrders,
+  ...esShopWords,
   ...esShopsBrowse,
   ...esPermission,
   ...esReferral,
@@ -908,4 +910,21 @@ export const es: Record<MsgKey, string> = {
   "login.alreadyAs": "Inició sesión como {name}",
   "login.alreadyGoHome": "Ir a Inicio",
   "login.alreadyNotYou": "¿No es usted? Cerrar sesión",
+  // Fix queue 12-03 Q2-04 (SHO-478).
+  "deleteRefusal.title": "Todavía no puede eliminar su cuenta",
+  "deleteRefusal.shopsBuyer": "Tiene un pedido de Tiendas en curso. Retire un pedido que todavía espera a la tienda, o deje que termine un pedido aceptado. Después podrá eliminar su cuenta.",
+  "deleteRefusal.shopsSeller": "Su tienda tiene un pedido en curso. Acepte o rechace los pedidos nuevos y deje que terminen los pedidos aceptados. Después podrá eliminar su cuenta.",
+  "deleteRefusal.series": "Tiene un trabajo que se repite y sigue activo. Termínelo desde sus publicaciones, o déjelo desde Mis trabajos si usted hace las visitas. Después podrá eliminar su cuenta.",
+  "deleteRefusal.job": "Tiene un trabajo abierto o dinero retenido por uno. Termine o cancele sus trabajos abiertos y deje que se completen los pagos. Después podrá eliminar su cuenta.",
+  "deleteRefusal.declutterHeld": "Tiene una venta de Declutter con dinero retenido hasta que se confirme la entrega. Pida a la otra persona que la confirme, o reporte un problema en el pedido. Después podrá eliminar su cuenta.",
+  "deleteRefusal.moneyOwed": "Todavía hay dinero en camino para usted, como un pago por un trabajo cancelado, una propina o un pago retenido por una disputa bancaria. Podrá eliminar su cuenta cuando se pague o se resuelva.",
+  "deleteRefusal.feeOwed": "Todavía debe dinero de un trabajo o una venta de Declutter reembolsados. Se descuenta de su próximo pago. Podrá eliminar su cuenta cuando esté pagado. Si no viene ningún pago, comuníquese con soporte.",
+  "deleteRefusal.openMyOrders": "Abrir mis pedidos",
+  "deleteRefusal.openShopDashboard": "Abrir el panel de mi tienda",
+  "deleteRefusal.openMyJobs": "Abrir mis trabajos",
+  "deleteRefusal.openDeclutter": "Abrir Declutter",
+  "deleteRefusal.openEarnings": "Abrir mis ganancias",
+  // Q2-04 review.
+  "deleteRefusal.shopPayout": "Todavía se le debe un pago a su tienda por un pedido. Podrá eliminar su cuenta cuando se pague.",
+  "deleteRefusal.declutter": "Tiene una venta o una entrega de Declutter en curso. Deje que termine, o cancélela desde el pedido. Después podrá eliminar su cuenta.",
 };

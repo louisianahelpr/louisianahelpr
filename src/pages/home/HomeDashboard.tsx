@@ -335,7 +335,7 @@ function HomeDashboardScreen() {
                 <>
                   <p data-testid="next-up-title" className="text-ds-18 font-bold leading-snug text-foreground [overflow-wrap:anywhere]">{next.title}</p>
                   <p className="text-ds-14 text-muted-foreground">
-                    {next.money && <span className="font-bold" style={{ color: "hsl(var(--accent-ink))" }}>{t("home.orderTotal", { amount: next.money })}</span>}
+                    {next.money && <span className="font-bold" style={{ color: "hsl(var(--accent-ink))" }}>{t(next.moneyLabel === "yourPrice" ? "home.yourPrice" : "home.orderTotal", { amount: next.money })}</span>}
                     {next.money && " · "}
                     {next.meta}
                   </p>

@@ -167,6 +167,8 @@ const CLASSIFIED: Record<string, string> = {
   // Q2425: a fixed https://maps.apple.com/?ll=<number>,<number>&q=<encodeURIComponent(name)> for an admin-curated public spot.
   "components/declutter/DeclutterMeetup.tsx::meetupMapUrl(m)": "meetupMapUrl(): a fixed https://maps.apple.com prefix + Number() coordinates + encodeURIComponent(spot name)",
   "components/declutter/DeclutterRefundReturn.tsx::meetupMapUrl({ spot_lat: r.return_lat, spot_lng: r.return_lng, spot_name: r.return_address })": "meetupMapUrl(): a fixed https://maps.apple.com prefix + Number() coordinates + encodeURIComponent(return address) (returns, Q2486)",
+  // Q3-29: Search's Find a Helpr link. helprsHrefFor() returns the fixed in-app "/helprs" path, plus ?skill= encodeURIComponent(skill chip label) for a matched category.
+  "pages/search/SearchPage.tsx::helprsHref": "helprsHrefFor(): the fixed in-app path \"/helprs\" + optional ?skill=encodeURIComponent(skillChipLabel(category))",
   "pages/jobs/appliedJobCard/DirectionsButton.tsx::href": MAPS,
   // FTU-0514 (fix queue 1203 Q3-33): openMapsLink clicks a real anchor with mapsSearchUrl(address) (empty: no click).
   "lib/mapsLink.ts::href": MAPS,

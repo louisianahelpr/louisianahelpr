@@ -196,4 +196,8 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.emptyWorkingTitle": "Todavía no se ha postulado a ningún trabajo",
   "jw.emptyPostedBody": "¿Necesita ayuda? Publique un trabajo, como cortar el pasto, mudanzas o limpieza, y personas de la zona pueden ofrecerse a hacerlo. Usted paga al contratar (con tarjeta) o al publicar (por banco).",
   "jw.emptyWorkingBody": "Los vecinos publican trabajos pagados, como mover muebles o trabajo de jardín. Postúlese a uno y aparece aquí, para que lo siga hasta que le paguen.",
+  // Q3-30 review: the no-posts quotes empty state (V-124 / V-131).
+  "jw.quotesEmptyNoneTitle": "Todavía no tiene pedidos de cotización",
+  "jw.quotesEmptyNoneBody": "¿No sabe cuánto pagar? Pida cotizaciones. Describa el trabajo, y personas de la zona que hacen este tipo de trabajo le mandan su precio. Pedir es gratis, y no tiene que aceptar ninguna.",
+  "jw.quotesEmptyPostJob": "Publicar un trabajo",
 };

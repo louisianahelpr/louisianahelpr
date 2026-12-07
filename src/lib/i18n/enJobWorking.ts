@@ -211,6 +211,10 @@ export const enJobWorking = {
   "jw.emptyWorkingTitle": "You haven't applied to any jobs yet",
   "jw.emptyPostedBody": "Need a hand? Post a job, like mowing, moving or cleaning, and local people can offer to do it. You pay when you hire (by card) or when you post (by bank).",
   "jw.emptyWorkingBody": "Neighbors post paid jobs like moving furniture or yard work. Apply to one and it shows up here, so you can follow it until you're paid.",
+  // Q3-30 review: the no-posts quotes empty state (V-124 / V-131).
+  "jw.quotesEmptyNoneTitle": "No quote requests yet",
+  "jw.quotesEmptyNoneBody": "Not sure what to pay? Ask for quotes. Describe the job, and local people who do this kind of work send you their price. Asking is free, and you don't have to accept any.",
+  "jw.quotesEmptyPostJob": "Post a job",
 } as const;
 
 addEnglish(enJobWorking);

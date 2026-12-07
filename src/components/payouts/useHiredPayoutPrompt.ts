@@ -37,7 +37,8 @@ export function useHiredPayoutPrompt() {
       if (profile.is_seed === true && !profile.stripe_account_id) return false;
       // FTU-0324: the hire answer may be cached false from before this accept (60 s stale time). Re-ask the server
       // before the prompt opens, so it opens with "Finish payout setup", never the not-hired-yet state. A failed
-      // re-ask still opens it: the dialog shows the button waiting rather than the not-hired note.
+      // re-ask still opens it: the hire answer has then settled (failed), so the dialog's button works and stripe-connect
+      // decides; the not-hired note never shows.
       await queryClient
         .fetchQuery({ queryKey: queryKeys.activity.payoutSetupHire(userId), queryFn: fetchPayoutSetupHireAllowed, staleTime: 0, retry: false })
         .catch(() => false);

@@ -8,6 +8,7 @@
  * @mutate src/components/profile/earningsTab/EarningsSummaryCard.tsx | {tipCount === 0 ? t("mny.noTips") : tipCount === 1 | {tipCount === 1
  * @mutate src/components/job-card/PaymentHeldDialog.tsx | { key: "still-on", label: wordInLang("jp.wn.dayBefore", "The day before: confirm it's still on") | { key: "still-on", label: "The job day"
  * @mutate src/components/payouts/HiredPayoutSetupDialog.tsx |   const setupPaused = usePayoutSetupPaused() && block !== "needs_hire"; |   const setupPaused = usePayoutSetupPaused();
+ * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx | placement === "money" && c && c.cents > 0 && c.hasPayoutAccount | placement !== "never" && c && c.cents > 0 && c.hasPayoutAccount
  * @mutate src/components/payouts/useHiredPayoutPrompt.ts |       await queryClient\n        .fetchQuery |       void queryClient\n        .fetchQuery
  * @mutate src/components/payouts/useHiredPayoutPrompt.ts | staleTime: 0, retry: false | staleTime: 60_000, retry: false
  * @mutate src/components/dashboard/applyConfirmDialog/ApplyBody.tsx | <ApplyPayoutSetupNote /> | <PayoutSetupPausedNotice compact className="text-ds-11" />
@@ -28,6 +29,12 @@ vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => false }));
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({
   usePayoutSetupPaused: () => h.block !== null,
   usePayoutSetupBlock: () => h.block,
+}));
+// FTU-0324 review: the dialog's button waits only while the hire answer is unsettled (the case the render test below
+// pins); the settled-after-an-error case runs the real hook in q3-24-hire-error.test.tsx.
+vi.mock("@/hooks/usePayoutSetupHireAllowed", () => ({
+  usePayoutSetupHireAllowed: () => h.block === null,
+  usePayoutSetupHireStatus: () => ({ allowed: h.block === null, settled: false }),
 }));
 vi.mock("@/hooks/useStartPayoutSetup", () => ({ useStartPayoutSetup: () => ({ start: vi.fn(), loading: false }) }));
 vi.mock("@/lib/payoutAfterHireSwitch", () => ({ usePayoutAfterHireOn: () => true, payoutAfterHireOn: () => true }));
@@ -109,9 +116,28 @@ describe("Q3-24 money pages", () => {
     expect(esMoneyTiles["mt.headingToBank"]).toBe("Va a su banco");
     expect(esMoneyTiles["mt.nothingHeading"]).toBe("Todavía no hay nada yendo a su banco");
     expect(enMoneyTiles["mt.headingToBank"]).toBe("Heading to your bank");
-    // The wallet's "how you get paid" line names the tile by its new name.
-    expect(src("src/components/profile/earningsTab/WalletCard.tsx")).toContain('t("mny.w.howPaid2", {');
-    expect(enMoneyPages["mny.w.howPaid2"]).toContain("shows in Heading to your bank");
+    // Review: the wallet's "how you get paid" line names the tile in quotes, in an order that never contradicts itself
+    // (first the tile, then here, then the bank), in both languages and in the skeleton's ghost of it.
+    expect(src("src/components/profile/earningsTab/WalletCard.tsx")).toContain('t("mny.w.howPaid3", {');
+    expect(enMoneyPages["mny.w.howPaid3"]).toBe('How you get paid: approved job pay first shows under "Heading to your bank" at the top. {n} days after approval it moves here, then goes to your bank on its own, usually within 2 business days.');
+    expect(esMoneyPages["mny.w.howPaid3"]).toBe('Cómo le pagan: el pago de un trabajo aprobado primero aparece arriba en "Va a su banco". {n} días después de la aprobación pasa aquí y luego va a su banco por sí solo, por lo general en 2 días hábiles.');
+    for (const w of [enMoneyPages["mny.w.howPaid3"], esMoneyPages["mny.w.howPaid3"], enMoneyTiles["mt.headingNote"], esMoneyTiles["mt.headingNote"]]) {
+      expect(w).not.toMatch(AI_WORDS);
+      expect(w).not.toMatch(/comes here|llega aquí/);
+    }
+    expect(src("src/components/profile/earningsTab/EarningsPageSkeleton.tsx")).toContain('How you get paid: approved job pay first shows under "Heading to your bank" at the top. 3 days after approval it moves here,');
+  });
+
+  it("V-309 review: a You > Money tile of job pay says what the money is; Home, sales and no-account tiles do not", () => {
+    const JOBS = { cents: 12_500, at: null, overdue: false, severalDates: false, hasPayoutAccount: true };
+    const note = (money: Parameters<typeof HomeMoneyTiles>[0]["money"], placement: "money" | "main") =>
+      render(<MemoryRouter><HomeMoneyTiles money={money} placement={placement} /></MemoryRouter>).container.querySelector('[data-money-tile="coming"] [data-money-note]')?.textContent ?? null;
+    expect(note({ coming: JOBS, held: null, pending: false }, "money")).toBe("Money from finished jobs, on its way to your bank account.");
+    expect(esMoneyTiles["mt.headingNote"]).toBe("Dinero de trabajos terminados, en camino a su cuenta de banco.");
+    expect(note({ coming: JOBS, held: null, pending: false }, "main")).toBeNull();
+    expect(note({ coming: { ...JOBS, hasPayoutAccount: false }, held: null, pending: false }, "money")).toBeNull();
+    expect(note({ coming: { ...JOBS, sales: { cents: 12_500, count: 1, titles: ["Lamp"] } }, held: null, pending: false }, "money")).toBeNull();
+    expect(note({ coming: null, held: null, pending: false }, "money")).toBeNull();
   });
 
   it("V-310: the not-hired-yet payout note says what happens (bank account when hired or selling) and who handles it; the server's 403 says the same", () => {

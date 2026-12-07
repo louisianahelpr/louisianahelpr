@@ -109,7 +109,7 @@ import { esMoneyPages } from "@/lib/i18n/esMoneyPages";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 
 const notConnected: StripePayoutData = { connected: false, payouts_enabled: false, available: [], pending: [], payouts: [] };
-const SOLD = { order_id: "o1", items_cents: 4000, delivery_cents: 0, refunded_cents: 0, debt_cents: 0, amount_cents: 4000, status: "paid", executed_at: new Date().toISOString(), attempts: 0, title: "Oak chair", items: ["Oak chair"] };
+const SOLD = { order_id: "o1", items_cents: 4000, delivery_cents: 0, refunded_cents: 0, debt_cents: 0, amount_cents: 4000, status: "succeeded", executed_at: new Date().toISOString(), attempts: 0, title: "Oak chair", items: ["Oak chair"] };
 
 function tab() {
   return (

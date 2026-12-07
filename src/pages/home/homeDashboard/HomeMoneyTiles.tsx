@@ -102,6 +102,10 @@ export function HomeMoneyTiles({
   // Q3-24 (V-309): on You > Money the tile says what is coming and where to ("On its way" left both open).
   const comingLabel = placement === "money" ? t("mt.headingToBank") : t("mt.comingToYou");
   const nothingCaption = placement === "money" ? t("mt.nothingHeading") : t("mt.nothingYet");
+  // V-309 review: on You > Money a tile of job pay with a payout account says what the money is. Sales captions already
+  // name the sale, and with no payout account the caption says it is kept, so neither gets this line.
+  const c = money.coming;
+  const comingNote = placement === "money" && c && c.cents > 0 && c.hasPayoutAccount && !((c.sales?.cents ?? 0) > 0) ? t("mt.headingNote") : null;
   if (placement === "money" && money.pending && !money.coming && !money.held) return <MoneyTilesLoading />;
   if (placement === "money" && !money.failed && !money.coming && !money.held && !stack) {
     return (
@@ -130,6 +134,7 @@ export function HomeMoneyTiles({
           label={comingLabel}
           cents={money.coming?.cents ?? 0}
           caption={money.coming ? comingCaption(money.coming, setupPaused) : nothingCaption}
+          note={comingNote}
           stack={stack}
           disabled={!!onOpen && openKind === "coming"}
           // No payout account: open the screen that sets one up (the cron's own notification links there),
@@ -152,8 +157,10 @@ export function HomeMoneyTiles({
   );
 }
 
-function MoneyTile({ kind, span, label, cents, caption, stack, disabled = false, onClick }: {
+function MoneyTile({ kind, span, label, cents, caption, note = null, stack, disabled = false, onClick }: {
   kind: string; span: string; label: string; cents: number; caption: string;
+  /** V-309 review: what the money is, under the caption (You > Money only). */
+  note?: string | null;
   /** F266a: the rest of the Helpr's stack on You > Money; a row only when it holds money. */
   stack?: { waitingCents: number; disputeCents: number } | null;
   /** The half this tile opens is already on screen (openKind): drawn the same, not pressable. */
@@ -184,6 +191,7 @@ function MoneyTile({ kind, span, label, cents, caption, stack, disabled = false,
           error (design rules: burnt sienna is only for to-do dots and alerts). */}
       <span data-money-amount className="text-ds-24 font-bold tabular-nums leading-tight" style={{ color: cents === 0 || kind === "held" ? "hsl(var(--ink-deep))" : "hsl(var(--accent-ink))" }}>{amount}</span>
       <span className="text-ds-13 text-muted-foreground leading-snug">{caption}</span>
+      {note && <span data-money-note className="text-ds-13 text-muted-foreground leading-snug">{note}</span>}
       {stack && stack.waitingCents > 0 && (
         <span data-money-stack="waiting" className="mt-2 flex justify-between gap-2 text-ds-13">
           <span className="text-muted-foreground">{t("mt.waiting")}</span>

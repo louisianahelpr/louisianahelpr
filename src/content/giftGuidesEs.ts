@@ -290,4 +290,6 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   searchStockingSection: "Menos de $10",
   priceSectionTo: (lo: number, hi: number) => `$${lo}–$${hi}`,
   kidAgeLine: (min: number, max?: number) => (max === undefined ? `${min} años o más` : `De ${min} a ${max} años`),
+  kidAgeMonths: (min: number, max?: number) => (max === undefined ? `Desde ${min} meses` : `De ${min} a ${max} meses`),
+  kidAgeMonthsTo: (minMonths: number, maxYears: number) => `De ${minMonths} meses a ${maxYears} años`,
 };

@@ -15,6 +15,14 @@ export function kidAgeLine(pick: { href: string; type?: string }, tags: KidTags 
   if (!tags || (pick.type && CLOTHING.has(pick.type))) return undefined;
   const tag = tags[tagKey(pick.href)];
   if (!tag || typeof tag.ageMin !== "number") return undefined;
-  if (typeof tag.ageMax === "number" && tag.ageMax > tag.ageMin) return G.kidAgeLine(Number(years(tag.ageMin)), Number(years(tag.ageMax)));
+  const max = typeof tag.ageMax === "number" && tag.ageMax > tag.ageMin ? tag.ageMax : undefined;
+  // A part-year start under 2 ("1.5", "0.25") reads in months: "18 months and up", never "Ages 1.5+" (or "1.5 años").
+  if (tag.ageMin > 0 && tag.ageMin < 2 && !Number.isInteger(tag.ageMin)) {
+    const months = (n: number) => Math.round(n * 12);
+    if (max === undefined) return G.kidAgeMonths(months(tag.ageMin));
+    if (max < 2) return G.kidAgeMonths(months(tag.ageMin), months(max));
+    return G.kidAgeMonthsTo(months(tag.ageMin), Number(years(max)));
+  }
+  if (max !== undefined) return G.kidAgeLine(Number(years(tag.ageMin)), Number(years(max)));
   return G.kidAgeLine(Number(years(tag.ageMin)));
 }

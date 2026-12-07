@@ -46,8 +46,8 @@ const KIDS_TECH = ["camera", "audio", "karaoke", "game-console", "digital-pet", 
  * and a few personal items by name. The picks stay on Her and Him; only these two views skip them.
  */
 const NOT_FOR_THE_OFFICE = {
-  types: ["hunting", "fishing", "knife", "tool", "pants", "pajamas", "gift-wrap"],
-  words: /\b(acne|antiperspirant|deodorant|better than sex|dude wipes|things i love about you|crab boil)\b/i,
+  types: ["hunting", "fishing", "knife", "tool", "pants", "pajamas", "loungewear", "sports-bra", "trail-camera", "gift-wrap"],
+  words: /\b(acne|antiperspirant|deodorant|better than sex|dude wipes|things i love about you|crab boil|joggers|undershirt)\b/i,
 };
 
 /** Every search page's words, in the order the "Popular searches" lists show them (its guides: guideSearchIndex.mjs). */

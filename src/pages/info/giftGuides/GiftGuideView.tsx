@@ -46,7 +46,8 @@ import { isOur25DaysPage } from "@/lib/our25DaysPage.mjs";
 import { PickLink } from "./PickLink";
 import { amazonCartTapped } from "./amazonCartHint";
 import { kidAgeLine } from "./kidAgeLine";
-import { sectionsOf, sectionNav, byShownPrice, byBandDown, topBandFirst, searchSectionName } from "./guideSections";
+import { themeNameSplit } from "./themeNamePrefix";
+import { sectionsOf, sectionNav, byShownPrice, byBandDown, topBandFirst, searchSectionName, pajamasLater } from "./guideSections";
 import { settleScroll } from "./settleScroll";
 import { notMonsterJam } from "./notMonsterJam";
 import { StoreDeals } from "./GiftGuideStoreDeals";
@@ -178,6 +179,8 @@ export function PickRow({ pick, guide, rank, eager, similar = true, age }: { pic
   // ("Gift card", "Experience"...) in the price slot, in the price's own style. No dollar amount is made up.
   const giftType = guide === SPONSORS_PAGE && !showsPrice(pick) ? pick.giftType : undefined;
   const needs = splitNeeds(pick.name);
+  // V-014: a theme guide row drops the theme words its name starts with ("Monster Jam ..."); screen readers still hear them.
+  const themed = themeNameSplit(guide, needs ? needs.base : pick.name);
   // V-517: a figure or card whose name does not say it needs a player (giftGuidePickNotes.ts), and a player's reason.
   const note = pickNote(pick.name, guide);
   const needsWhat = needs ? needs.what : note && "needs" in note ? G.needsWhat[note.needs] : undefined;
@@ -197,7 +200,7 @@ export function PickRow({ pick, guide, rank, eager, similar = true, age }: { pic
             that describes the item. just show the price and not 'on whatever site'"): the name (2 lines at most), then
             the price alone. No why-line and no "On <store>"; the store is still said to screen readers (sr-only). */}
         <span className="gg-nm">
-          <span className="gg-nm-name">{rank !== undefined && <span className="sr-only">{`${rank}. `}</span>}{needs ? needs.base : pick.name}</span>
+          <span className="gg-nm-name">{rank !== undefined && <span className="sr-only">{`${rank}. `}</span>}{themed ? <><span className="sr-only">{themed.prefix}</span>{themed.shown}</> : needs ? needs.base : pick.name}</span>
           {/* V-517: what a gift needs to work ("needs Toniebox 2") was the part a 2-line name cut off; it gets its own line. */}
           {needsWhat && <small className="gg-nm-needs" data-gift-needs="">{G.needsLine(needsWhat)}</small>}
           {plays && <small className="gg-nm-needs" data-gift-plays="">{plays}</small>}
@@ -390,7 +393,8 @@ function GiftGuideList({ guide, order = "top", failed, onRetry, filter, ageTags 
   const earned = sortable && order === "top" ? earnFirstInGroups(sectioned.filter((p) => p.sectionId !== STOCKING_SECTION_ID), EARN_RANKS, (p) => p.sectionId ?? "") : [];
   const ordered = sortable && order === "top" ? (topBandFirst(under) ? [...earned, ...stockingRows] : [...stockingRows, ...earned]) : sectioned;
   // Guides audit 1126: her own picks lead each price section on a themed guide (ownerAddsFirst).
-  const picks = sortable ? ownerAddsFirst(ordered) : ordered;
+  // V-013: on the Kids guide, pajama sets past the first 3 of a section go to the end of that section.
+  const picks = sortable ? (guide.slug === "kids" ? pajamasLater(ownerAddsFirst(ordered)) : ownerAddsFirst(ordered)) : ordered;
   const sectionCount = new Map<string, number>();
   if (bandHeads) for (const p of picks) sectionCount.set(p.sectionId ?? "", (sectionCount.get(p.sectionId ?? "") ?? 0) + 1);
   const isOpen = (id?: string) => !bandHeads || !id || (flipped.has(id) ? !START_OPEN : START_OPEN);

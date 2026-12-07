@@ -832,6 +832,10 @@ const giftGuidesEnglish = {
   priceSectionTo: (lo: number, hi: number) => `$${lo}–$${hi}`,
   /** V-491 / V-492: the maker's age under a kids gift's name ("Ages 3+", "Ages 6–12"). */
   kidAgeLine: (min: number, max?: number) => (max === undefined ? `Ages ${min}+` : `Ages ${min}–${max}`),
+  /** Q3-13 review: a maker's age that starts at a part year ("1.5") reads in months: "18 months and up", "3 to 6 months". */
+  kidAgeMonths: (min: number, max?: number) => (max === undefined ? `${min} months and up` : `${min} to ${max} months`),
+  /** Q3-13 review: a part-year start with a whole-year end: "18 months to 5 years". */
+  kidAgeMonthsTo: (minMonths: number, maxYears: number) => `${minMonths} months to ${maxYears} years`,
 };
 
 /** The words in English: the type the Spanish twin (giftGuidesEs.ts) mirrors. */

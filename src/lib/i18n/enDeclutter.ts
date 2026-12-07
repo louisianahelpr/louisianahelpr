@@ -335,6 +335,8 @@ export const enDeclutter = {
   // DEC-277: a waiting payout with no bank on file, and a sale the seller marked handed over that the buyer hasn't answered.
   "decl.pay.needsBank": "Add your bank to get this payout",
   "decl.pay.after48": "Paid in about 48 hours if the buyer says nothing",
+  // DEC-391 / FTU-1304 (Q3-37): the floating pill on the Free tab gives something away (DeclutterHomeView).
+  "decl.fv.giveAwayFab": "Give away",
 } as const;
 
 addEnglish(enDeclutter);

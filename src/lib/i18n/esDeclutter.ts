@@ -462,4 +462,8 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.pay.after48": "Se paga en unas 48 horas si el comprador no dice nada",
   "section.filters": "Filtros",
   "section.filtersActive": "Filtros ({n} activos)",
+  "decl.fv.intro": "Cosas gratis de sus vecinos. Abra una, escoja una hora para recogerla y pídala. Quien la regala escoge a quién se la da. No se cobra nada.",
+  "decl.fv.giveAway": "Regalar algo",
+  "decl.fv.giveAwayFab": "Regalar",
+  "decl.fv.farther": "Más lejos",
 };

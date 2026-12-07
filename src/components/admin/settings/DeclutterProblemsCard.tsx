@@ -21,6 +21,8 @@ import { ProblemTalk } from "./DeclutterProblemTalk";
 import { DeclutterRedeliver } from "./DeclutterRedeliver";
 import { NativeSelect } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { requireBiometric } from "@/lib/biometricGate";
+import { ProblemDecisionConfirm, type ProblemDecision } from "./DeclutterProblemConfirm";
 
 /**
  * Declutter problems waiting for an admin (spec rows 15, 67, 96; B54):
@@ -161,24 +163,42 @@ function ProblemItem({ row }: { row: ProblemRow }) {
       const done = decision === "refund_buyer" ? "Decided: the buyer is refunded."
         : decision === "refund_part" ? `Decided: the buyer gets ${formatPrice(partCents ?? 0)} back and keeps the item.`
           : "Decided: the seller is paid.";
-      toast.success(falseOn ? `${done} The ${reporter} gets a strike for a false report.` : done);
+      // DEC-576: the bare toast; toast.success is suppressed app-wide (toastPolicy), so the row just vanished.
+      toast(falseOn ? `${done} The ${reporter} gets a strike for a false report.` : done);
       void qc.invalidateQueries({ queryKey: ["declutter", "admin-problems"] });
     },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
   const stuck = useMutation({
     mutationFn: (who: "none" | "helpr") => adminDecideStuckDelivery(row.id, who, note.trim() || null),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ["declutter", "admin-problems"] }),
+    // DEC-576: the stuck-delivery decision said nothing; the card just disappeared.
+    onSuccess: (_r, who) => {
+      toast(who === "helpr"
+        ? "Decided: the Helpr's fault. The sale is cancelled, the buyer gets everything back, the Helpr isn't paid and gets a strike."
+        : "Decided: nobody's fault. The sale is cancelled, the buyer is refunded less the delivery and card fees, the Helpr is paid for the trip.");
+      void qc.invalidateQueries({ queryKey: ["declutter", "admin-problems"] });
+    },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
   const damage = useMutation({
     mutationFn: () => adminDecideDeliveryDamage(row.id, note.trim() || null),
     onSuccess: () => {
-      toast.success("Decided: damaged in delivery. The buyer is refunded, the seller paid, the Helpr not paid.");
+      toast("Decided: damaged in delivery. The buyer is refunded, the seller paid, the Helpr not paid.");
       void qc.invalidateQueries({ queryKey: ["declutter", "admin-problems"] });
     },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
+  // DEC-576 / FTU-1635: every decision moves money that can't be undone, so each opens a confirm with the dollars,
+  // then the phone's Face ID (as Jobs disputes do), and every decision button waits while any decision is sending.
+  const [ask, setAsk] = useState<ProblemDecision | null>(null);
+  const busy = decide.isPending || stuck.isPending || damage.isPending;
+  const confirmed = async (d: ProblemDecision) => {
+    setAsk(null);
+    if (busy || !(await requireBiometric("Confirm this Declutter decision"))) return;
+    if (d === "stuck_none" || d === "stuck_helpr") stuck.mutate(d === "stuck_helpr" ? "helpr" : "none");
+    else if (d === "delivery_damage") damage.mutate();
+    else decide.mutate(d);
+  };
   // "Damaged in delivery" is for an order a Helpr carries; audit2 SH2-4 saw it offered on a seller delivery.
   // Without the detail (server not updated) it stays offered, as before.
   const deliveryReason = (row.reason === "damaged" || row.reason === "not_received") && row.detail?.helpr_delivery !== false;
@@ -265,10 +285,14 @@ function ProblemItem({ row }: { row: ProblemRow }) {
       <label htmlFor={id("note")} className="block text-ds-11 font-medium">Note for our records. We don't send it to the buyer or seller, but it's in their data download if they ask for one.</label>
       <Textarea id={id("note")} data-admin-note="" rows={3} maxLength={1000} className="min-h-[72px]"
         value={note} onChange={(e) => setNote(e.target.value)} />
+      <ProblemDecisionConfirm busy={busy} onCancel={() => setAsk(null)} onConfirm={(d) => void confirmed(d)}
+        facts={ask ? { decision: ask, fault: falseOn ? (reporter as "buyer" | "seller") : fault, strike: falseOn ? false : strike, falseReporter: falseOn ? reporter : null, partCents, detail: row.detail ?? null } : null} />
+      <fieldset disabled={busy} className="contents">
       <div data-admin-decide="" className="flex flex-wrap gap-2">
-        <Button variant="outline" onClick={() => decide.mutate("pay_seller")} disabled={decide.isPending || helprFault || (falseOn && againstReporter !== "pay_seller")}>Pay the seller</Button>
-        <Button onClick={() => decide.mutate("refund_buyer")} disabled={decide.isPending || (falseOn && againstReporter !== "refund_buyer")}>Refund the buyer</Button>
+        <Button variant="outline" onClick={() => setAsk("pay_seller")} disabled={decide.isPending || helprFault || (falseOn && againstReporter !== "pay_seller")}>Pay the seller</Button>
+        <Button onClick={() => setAsk("refund_buyer")} disabled={decide.isPending || (falseOn && againstReporter !== "refund_buyer")}>Refund the buyer</Button>
       </div>
+      </fieldset>
       {canPart && !falseOn && !helprFault && (
         <div className="space-y-1" data-admin-part-refund="">
           <label htmlFor={id("part")} className="block text-ds-11 font-medium">Or refund part of the price (the buyer keeps the item)</label>
@@ -276,7 +300,7 @@ function ProblemItem({ row }: { row: ProblemRow }) {
           <div data-admin-part-row="" className="flex flex-wrap gap-2">
             <input id={id("part")} inputMode="decimal" className="w-32 rounded-lg border border-input bg-background px-3 py-2 text-ds-13"
               value={part} onChange={(e) => setPart(e.target.value)} placeholder="$" />
-            <Button variant="outline" onClick={() => decide.mutate("refund_part")} disabled={decide.isPending || !partOk}>Refund part</Button>
+            <Button variant="outline" onClick={() => setAsk("refund_part")} disabled={busy || !partOk}>Refund part</Button>
           </div>
           {part.trim() && !partOk ? (
             <p className="text-ds-11 text-destructive-ink" role="alert">Enter an amount above $0 and below the item price{itemsCents ? ` (${formatPrice(itemsCents)})` : ""}.</p>
@@ -285,7 +309,7 @@ function ProblemItem({ row }: { row: ProblemRow }) {
       )}
       {/* DEC-204: a Helpr's "the seller wasn't there" on a delivery not picked up yet can go to another Helpr. */}
       {row.reporter_side === "helpr" && row.reason === "no_show" && helprNeverPickedUp && (
-        <DeclutterRedeliver problemId={row.id} fault={fault} strike={strike} note={note.trim() || null} busy={decide.isPending} />
+        <DeclutterRedeliver problemId={row.id} fault={fault} strike={strike} note={note.trim() || null} busy={busy} />
       )}
       {/* BUY-36: a delivery the Helpr still has and can't finish is decided by fault. */}
       {helprHasIt && !falseOn && (
@@ -295,8 +319,8 @@ function ProblemItem({ row }: { row: ProblemRow }) {
             Helpr is paid for the trip. The Helpr's fault: the sale is cancelled, the buyer gets everything back, the Helpr isn't paid, owes the card fee and gets a strike. The seller isn't paid either way.
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={() => stuck.mutate("none")} disabled={stuck.isPending || decide.isPending}>Nobody's fault</Button>
-            <Button variant="outline" onClick={() => stuck.mutate("helpr")} disabled={stuck.isPending || decide.isPending}>The Helpr's fault</Button>
+            <Button variant="outline" onClick={() => setAsk("stuck_none")} disabled={busy}>Nobody's fault</Button>
+            <Button variant="outline" onClick={() => setAsk("stuck_helpr")} disabled={busy}>The Helpr's fault</Button>
           </div>
         </div>
       )}
@@ -306,7 +330,7 @@ function ProblemItem({ row }: { row: ProblemRow }) {
             On a Helpr delivery the Helpr already has, decide damage here: the buyer gets everything back, the seller is
             still paid, the Helpr is not paid and gets a strike.
           </p>
-          <Button variant="outline" onClick={() => damage.mutate()} disabled={damage.isPending || decide.isPending}>
+          <Button variant="outline" onClick={() => setAsk("delivery_damage")} disabled={busy}>
             Damaged in delivery
           </Button>
         </div>

@@ -7,6 +7,7 @@
  */
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
 import { Gift } from "lucide-react";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { BrowseEmptyState } from "@/components/ui/BrowseEmptyState";
@@ -23,8 +24,14 @@ import { useDeclutterOrigin } from "./useDeclutterOrigin";
 import { DECLUTTER_GRID, DeclutterBrowseBones } from "./DeclutterSkeletons";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBrowse";
+import { SectionActionPill } from "@/components/ui/SectionActionPill";
+import { HideSectionCreateFab } from "@/components/sections/createFabHidden";
+import { SELL_FREE_PATH } from "@/lib/declutter/sellChooser";
+import { toastWatching } from "./declutterLightActions";
 
 const FREE_ONLY = { ...NO_FILTERS, freeOnly: true };
+/** FTU-1329: free items are pickup only, so items past this many miles sit under "Farther away". */
+export const FREE_NEAR_MILES = 25;
 
 
 export function FreeView({ userId }: { userId: string }) {
@@ -44,7 +51,9 @@ export function FreeView({ userId }: { userId: string }) {
   const cover = useMemo(() => firstPhotos(photos.data ?? []), [photos.data]);
   // The hearts: the same watchlist read and write as Browse's cards.
   const watching = useQuery({ queryKey: ["declutter", "watching", userId], queryFn: () => fetchWatching(userId) });
-  const toggleWatch = useWatchToggle(userId);
+  // FTU-1075: a heart says where saved items go, as on Browse.
+  const navigate = useNavigate();
+  const toggleWatch = useWatchToggle(userId, () => toastWatching(navigate));
   const phase = useFeedPhase(items);
 
   if (items.isError) return <ErrorState variant="inline" title={t("decl.fv.failed")} body={declutterErrorMessage(items.error)} onRetry={() => void items.refetch()} />;
@@ -52,26 +61,38 @@ export function FreeView({ userId }: { userId: string }) {
   if (items.isLoading || photos.isLoading || watching.isLoading || origin.status === "pending") return <DeclutterBrowseBones />;
   if (phase === "offline-empty") return <OfflineEmptyState body={t("decl.fv.offline")} onRetry={() => void items.refetch()} />;
   if (rows.length === 0) {
-    return <BrowseEmptyState icon={Gift} title={t("decl.empty.free")} body={t("decl.emptyBody.free")} />;
+    // DEC-391 / FTU-0711: the empty state says "give something away", so it carries the button for it.
+    return <BrowseEmptyState icon={Gift} title={t("decl.empty.free")} body={t("decl.emptyBody.free")}
+      action={<><HideSectionCreateFab /><SectionActionPill className="mt-3" onClick={() => navigate(SELL_FREE_PATH)}>{t("decl.fv.giveAway")}</SectionActionPill></>} />;
   }
   const approximate = origin.status === "ready" && origin.approximate;
+  // FTU-1329: nearest first already; the ones past FREE_NEAR_MILES get their own heading (only once miles are known).
+  const near = rows.filter((r) => r.miles == null || r.miles <= FREE_NEAR_MILES);
+  const far = rows.filter((r) => r.miles != null && r.miles > FREE_NEAR_MILES);
+  const card = ({ item, miles }: (typeof rows)[number]) => (
+    <li key={item.id} className="min-w-0">
+      <ItemCard item={item} photoPath={cover.get(item.id)} miles={miles} approximate={approximate} mine={item.seller_id === userId}
+        save={{
+          on: watching.data?.has(item.id) ?? false,
+          toggle: () => toggleWatch.mutate({ id: item.id, on: !(watching.data?.has(item.id) ?? false) }),
+          pending: toggleWatch.isPending && toggleWatch.variables?.id === item.id,
+        }}
+      />
+    </li>
+  );
   return (
     <div className="space-y-4">
       {/* Where the miles are measured from, and "Use my location", as on Browse (DA-10). */}
       <DeclutterMilesFrom ask={{ origin, askDevice, asked, asking, canAskAgain, deviceNote, zip }} />
-      <ul className={DECLUTTER_GRID} data-testid="declutter-free-list">
-        {rows.map(({ item, miles }) => (
-          <li key={item.id} className="min-w-0">
-            <ItemCard item={item} photoPath={cover.get(item.id)} miles={miles} approximate={approximate} mine={item.seller_id === userId}
-              save={{
-                on: watching.data?.has(item.id) ?? false,
-                toggle: () => toggleWatch.mutate({ id: item.id, on: !(watching.data?.has(item.id) ?? false) }),
-                pending: toggleWatch.isPending && toggleWatch.variables?.id === item.id,
-              }}
-            />
-          </li>
-        ))}
-      </ul>
+      {/* DEC-391 / FTU-0710 / FTU-1304: how free works, before the first card. */}
+      <p className="text-ds-14 text-muted-foreground" data-free-intro="">{t("decl.fv.intro")}</p>
+      {near.length > 0 && <ul className={DECLUTTER_GRID} data-testid="declutter-free-list">{near.map(card)}</ul>}
+      {far.length > 0 && (
+        <>
+          <h2 className="text-ds-14 font-semibold text-muted-foreground" data-free-farther="">{t("decl.fv.farther")}</h2>
+          <ul className={DECLUTTER_GRID} data-testid={near.length > 0 ? "declutter-free-farther" : "declutter-free-list"}>{far.map(card)}</ul>
+        </>
+      )}
     </div>
   );
 }

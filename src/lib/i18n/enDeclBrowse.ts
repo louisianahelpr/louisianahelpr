@@ -140,6 +140,10 @@ export const enDeclBrowse = {
   "decl.loc.savedNear": "Miles from where you saved this search",
   "decl.loc.needPlace": "Add your ZIP in your profile or use your location to see items within {miles} mi.",
   "decl.loc.needPlaceGuest": "Use your location to see items within {miles} mi.",
+  // DEC-391 / FTU-0710 / FTU-0711 / FTU-1304 / FTU-1329 (fix queue 12-03, Q3-37): the Free tab says how free works.
+  "decl.fv.intro": "Free from neighbors. Open one, pick a pickup time and ask. The giver picks who gets it. Nothing is charged.",
+  "decl.fv.giveAway": "Give something away",
+  "decl.fv.farther": "Farther away",
 } as const;
 
 addEnglish(enDeclBrowse);

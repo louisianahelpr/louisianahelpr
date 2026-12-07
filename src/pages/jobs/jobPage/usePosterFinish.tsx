@@ -33,7 +33,7 @@ function posterFinishStuck(job: PosterFinishJob | null | undefined, day: PosterF
     poster_completed_at: job.poster_completed_at ?? null,
     date_needed: openDay ? openDay.new_date : job.date_needed ?? null,
     start_time: openDay ? openDay.new_start_time : job.start_time ?? null,
-    estimated_hours: null,
+    estimated_hours: job.estimated_hours ?? null,
   }, now);
 }
 

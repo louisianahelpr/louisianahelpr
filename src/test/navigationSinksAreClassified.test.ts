@@ -168,6 +168,8 @@ const CLASSIFIED: Record<string, string> = {
   "components/declutter/DeclutterMeetup.tsx::meetupMapUrl(m)": "meetupMapUrl(): a fixed https://maps.apple.com prefix + Number() coordinates + encodeURIComponent(spot name)",
   "components/declutter/DeclutterRefundReturn.tsx::meetupMapUrl({ spot_lat: r.return_lat, spot_lng: r.return_lng, spot_name: r.return_address })": "meetupMapUrl(): a fixed https://maps.apple.com prefix + Number() coordinates + encodeURIComponent(return address) (returns, Q2486)",
   "pages/jobs/appliedJobCard/DirectionsButton.tsx::href": MAPS,
+  // FTU-0514 (fix queue 1203 Q3-33): openMapsLink clicks a real anchor with mapsSearchUrl(address) (empty: no click).
+  "lib/mapsLink.ts::href": MAPS,
   "pages/jobs/jobPage/JobPage.tsx::mapsSearchUrl(job.location)": MAPS,
   // Louisiana Holiday Hub (owner-approved 2026-11-20): "Open in Maps" on a public light display or event.
   "pages/info/holidays/holidayParts.tsx::maps": MAPS + " (holidayMapsQuery(item): the place's name and address from src/content/holidayHub)",

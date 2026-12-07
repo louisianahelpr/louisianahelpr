@@ -42,6 +42,7 @@ import { hasJobStarted, jobStartDateTime } from "@/lib/dateUtils";
 import { NextStep, type NextStepValue } from "@/components/ui/NextStep";
 import { isExpiredListing } from "@/lib/expiredListing";
 import { jobNextStep } from "@/components/tracker/jobNextStep";
+import { approveDeadlineMs } from "./reviewTimeLeft";
 import { NEVER_PAID_STATUSES } from "@/lib/neverPaidStatuses";
 
 /** The "What to fix" card (RevisionAsk): a card on a phone, flat inside the desktop side column. */
@@ -101,7 +102,10 @@ export function JobTracker({ job, side, trackingStatus = null, pendingApplicants
   if (progress.unpaid) return null;
   // THE STATUS LINE IS THE NEXT STEP (owner 11-01 12:05 PM): what to do or who we wait on, with its deadline, ABOVE the
   // bar (mockups 4 and 5); the bar draws no line of its own under it. Off the path the tracker keeps its own words.
-  const step = hideNext ? null : continueStep ?? jobNextStep(progress, { side, otherFirst, pendingApplicants, offerOut, offerUntil, noShowRepostedOn, noShowStartPassed: noShowRepostedOn != null && hasJobStarted(job.date_needed, job.start_time ?? null), helprCancelled, approveLeft, crew: job.is_group_job === true });
+  // FTU-1738 (fix queue 1203 Q3-33): after Mark done the hired Helpr is told who approves and by when, on the poster's
+  // own clock (approveDeadlineMs: a fix sent is timed by its own deadline); a fix asked for is revisionLine's.
+  const approveBy = side === "helpr" && !job.is_group_job && job.status !== "revision_requested" && !job.poster_completed_at ? approveDeadlineMs(job) : null;
+  const step = hideNext ? null : continueStep ?? jobNextStep(progress, { side, otherFirst, pendingApplicants, offerOut, offerUntil, noShowRepostedOn, noShowStartPassed: noShowRepostedOn != null && hasJobStarted(job.date_needed, job.start_time ?? null), helprCancelled, approveBy, approveLeft, crew: job.is_group_job === true });
   return (
     <div data-job-tracker="" className="space-y-3">
       {step && <NextStep value={step} />}

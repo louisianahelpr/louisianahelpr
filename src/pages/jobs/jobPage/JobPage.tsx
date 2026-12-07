@@ -47,10 +47,10 @@ import { canLeaveSeries, HiredSeriesSection, useJobSeriesState, withLeaveSeries 
 import { NoApplicantsYet } from "./NoApplicantsYet";
 import { HelprGuaranteePanel } from "@/components/guarantee/HelprGuaranteePanel";
 import { jobPageViewerState } from "./viewerState";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/queryKeys";
 import { lazy, Suspense, useState } from "react";
-import { fetchJobOfferTargets } from "@/lib/jobOfferTargets";
+import { usePosterHelperId } from "./usePosterHelperId";
 import { HIDE_WHEN_BLANK } from "./blankCard";
 import { posterStatusLine } from "@/components/job-card/jobStatusLine";
 import type { Job } from "@/components/job-card/activityConstants";
@@ -58,6 +58,7 @@ import { usePageConfirmArrival } from "./usePageConfirmArrival";
 import { usePageMarkFixDone } from "./usePageMarkFixDone";
 import { hiredHelprFace } from "./hiredHelprFace";
 import { ApplyNextLine, HelprPayoutHeldNotice, useHelprPageMore } from "./hiredPageMore";
+
 import { HAS_HELPR, usePosterPageActions } from "./posterPageActions";
 import { usePosterPageFlows } from "./usePosterPageFlows";
 import { useContinueDayActions } from "./useContinueDayActions";
@@ -124,13 +125,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   // The hired Helpr's first name, off the card the poster's Message button reads (posterPageActions), so the tracker
   // names who the page names: "Eli is working" (B49, 10-31). JA-49 (B107): a direct offer out names the OFFERED Helpr
   // (no helper_id yet; offered_to_helper_id is not selectable, so the poster reads get_job_offer_targets, as Messages does).
-  const offerPending = isPoster && q.data?.job.status === "open" && q.data?.job.direct_offer_status === "pending";
-  const offerTarget = useQuery({
-    queryKey: ["job-offer-target", id],
-    queryFn: async () => (await fetchJobOfferTargets([id])).get(id) ?? null,
-    enabled: !!offerPending,
-  });
-  const helperId = isPoster ? q.data?.job.helper_id ?? (offerPending ? offerTarget.data ?? null : null) : null;
+  const helperId = usePosterHelperId(id, isPoster, q.data?.job);
   const { card: helperCard, first: helperFirst } = useMemberCard(helperId);
   // Q2693: the Helpr who cancelled (their closed application), named as the page names people ("Eli cancelled ...").
   const cancelledHelprId = isPoster && q.data?.job.status === "open" ? applicants.data?.helprCancelled?.helperId ?? null : null;
@@ -408,7 +403,8 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
       titleActions={<>{share}{!isPoster && <ReportJobControl jobId={job.id} posterId={job.customer_id ?? null} posterFirst={posterFirst} hired={isHired} job={job} />}<span ref={setMenuHost} data-job-menu-host="" className="contents" /></>}
     >
       <div data-job-page="" data-layout="v2" className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-x-6 lg:gap-y-5">
-        {/* Audit 11-21 (G14): two real columns from 1024 up, head / Details / tracker / main LEFT, the side card RIGHT from the top (sticky); the capped head beside an empty half is gone. Guard: jobPageHeadKeepsLeftColumn.test.ts. */}
+        {/* Audit 11-21 (G14): two real columns from 1024 up, head / Details / tracker / main LEFT, the side card RIGHT from
+            the top (sticky); the capped head beside an empty half is gone. Guard: jobPageHeadKeepsLeftColumn.test.ts. */}
         <section aria-label={t("jobPage.summary")} data-job-head="" className="space-y-2 lg:col-start-1">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 space-y-1">
@@ -508,7 +504,8 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
           {/* CMP-4: the poster's top 3 with Book now, or who is booked and until when. Nothing when nobody qualifies. */}
           {instantBookOn && isPoster && !job.is_group_job && job.status === "open" && <InstantBookPanel jobId={job.id} />}
           {/* Audit 11-21 (G5): the applicants read failed and the page showed "Pick your Helpr" with no list, no error
-              and no retry, so the poster could not tell whether anyone applied. Say so, with Try again; the tracker's next step waits for the count (hideNext above). */}
+              and no retry, so the poster could not tell whether anyone applied. Say so, with Try again; the tracker's
+              next step waits for the count (hideNext above). */}
           {isPoster && open && applicants.isError && (
             <div data-applicants-error="">
               <ErrorState variant="inline" title="We couldn't load your applicants" body={t("jobPage.checkConnection")} onRetry={() => void applicants.refetch()} />
@@ -516,7 +513,8 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
           )}
         </div>
 
-        {/* G14: column 2 from row 1 (row-span-4: head, Details, steps, main). Sticky top-2: the scroll area starts under the top bar, so top-24 set the card 88px below the head (166 vs 78 at 1440). */}
+        {/* G14: column 2 from row 1 (row-span-4: head, Details, steps, main). Sticky top-2: the scroll area starts under the
+            top bar, so top-24 set the card 88px below the head (166 vs 78 at 1440). */}
         <aside aria-label={t("jobPage.side")} data-job-side="" className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-2 lg:col-start-2 lg:row-start-1 lg:row-span-4 lg:self-start">
           <section data-job-card="" className={`${CARD} space-y-4 p-4 ${HIDE_WHEN_BLANK} lg:p-5`}>
             {/* CMP-4: the booked Helpr's card, the same one the Working offer card shows (InstantBookingCard). */}
@@ -568,8 +566,9 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
             {isHired && isSellForMeJob(job.category) && !job.helper_completed_at && hiredFace && (
               <p data-sell-for-me-done-note="" className="text-center text-ds-13 text-muted-foreground">{SELL_FOR_ME_DONE_NOTE}</p>
             )}
-            {/* V-112: under Apply, that it is free and what happens next. Not beside an instant booking's "You're booked" (B80), nor to a Helpr already offered it (JA-50). */}
+            {/* V-112: under Apply, that it is free and what happens next. */}
             {primary && viewer.action.kind === "apply" && canApply && <ApplyNextLine posterFirst={posterFirst} />}
+            {/* Not beside an instant booking's "You're booked" (B80), nor to a Helpr already offered it (JA-50). */}
             {!isPoster && !isHired && !closedToMe && !instantUntil && viewer.action.kind !== "see_offer" && <p className="text-ds-13 text-muted-foreground">{t("jw.page.addrLater")}</p>}
           </section>
           {/* Helpr Guarantee (owner 2026-10-27), small, under the card (mockups 4 and 5). */}

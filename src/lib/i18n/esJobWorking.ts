@@ -205,4 +205,6 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.page.reportProblem": "Reportar un problema",
   "jw.page.applyNext": "Postularse es gratis. Quien publicó el trabajo elige a quién contratar y le avisaremos si es usted.",
   "jw.page.applyNextName": "Postularse es gratis. {name} elige a quién contratar y le avisaremos si es usted.",
+  "jw.done.payoutSetup": "Termine de configurar sus pagos",
+  "jw.done.payoutSetupDetail": "Su pago espera hasta que agregue su banco",
 };

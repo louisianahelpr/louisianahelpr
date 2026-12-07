@@ -253,6 +253,20 @@ export const BUNDLED_CODES_FILE = codesFile as DiscountCodesFile;
 /** The codes still good on `today` (YYYY-MM-DD, local): a code is shown through its `expires` day. */
 export const activeCodes = (codes: DiscountCode[], today: string) => codes.filter((c) => (!c.expires || c.expires >= today) && (!c.starts || c.starts <= today));
 
+/**
+ * V-028 (audit 12-3): a pick's code chip says what the code gives. `offer` is the short part of the codes file's offer
+ * for that code ("7% off", "25% off sitewide"), or null when the file has no row for it. `show` is false when the file
+ * lists the code but no row of it works on `today` (ended, or not started), so an old chip never shows.
+ */
+export const pickCodeOffer = (code: string, today: string, codes: DiscountCode[] = discountCodes): { show: boolean; offer: string | null } => {
+  const rows = codes.filter((c) => c.code === code);
+  if (rows.length === 0) return { show: true, offer: null };
+  const live = activeCodes(rows, today);
+  if (live.length === 0) return { show: false, offer: null };
+  const offer = live[0].offer.split(/[;,(]/)[0].trim();
+  return { show: true, offer: offer || null };
+};
+
 /** One box per store, by rank (owner 2026-11-18: a store with two codes shows both in one box). */
 export const codesByStore = (codes: DiscountCode[]) => {
   const stores = new Map<string, DiscountCode[]>();
@@ -440,7 +454,8 @@ const giftGuidesEnglish = {
   giveaways: {
     title: "25 Days of Louisiana Giveaways",
     // FTU-0907 (audit 12-3): free to enter, where to enter, and the one Facebook line (sponsorPage.ts entrant words).
-    body: "Free to enter: a new Louisiana giveaway every day, December 1 to 25. How to enter is on our Facebook post.",
+    // V-484 (audit 12-3): also says what you can win. Never HOW to enter (owner 11-21: that is on Facebook only).
+    body: "Free to enter. Win gifts from local businesses and brands, with a new giveaway every day from December 1 to 25. How to enter is on our Facebook post.",
     cta: "How to enter on Facebook",
     notFacebook: "This giveaway isn't sponsored or run by Facebook.",
     /** Audit 11-30 #107: the card says when it starts, then which day it is (GiftGuideLanding giveawayDayLine). */
@@ -511,6 +526,8 @@ const giftGuidesEnglish = {
   sectionNavLabel: "Jump to a section",
   /** A brand's discount code on its cards (1120: 21 Collective). */
   codeChip: (code: string) => `Code ${code}`,
+  /** V-028 (audit 12-3): the chip when the codes file says what the code gives (pickCodeOffer). */
+  codeChipOffer: (code: string, offer: string) => `${offer} with code ${code}`,
   /** A sold-out pick's restock day (owner 11-22: a short "back Dec 1" note on the row). */
   backOnChip: (day: string) => `Back ${new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}`,
   /** The budget filter inside every guide (owner-approved 11-19 9:05 PM). A pick with no checked price leaves a budget view. */

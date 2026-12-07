@@ -110,6 +110,8 @@ export function AnyStoreAdd({ person, disabled = false, extra, actions = planAct
         <Button type="submit" variant="outline" size="sm" disabled={disabled || full || !text.trim()} data-anystore-go={person.id}>{WISH.anyGo}</Button>
         {extra}
       </form>
+      {/* FTU-1013 (audit 12-3): what is typed or pasted here is sent to us for a shop link, so the box says so. */}
+      <p className="gg-price-note" data-anystore-seen="">{WISH.anySeenByUs}</p>
       {link && (
         <form className="gg-anystore-row" onSubmit={addLink} data-anystore-link={link.kind}>
           <Input aria-label={WISH.anyName} value={name} maxLength={120} onChange={(e) => setName(e.target.value)} data-anystore-name="" />

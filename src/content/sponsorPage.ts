@@ -69,9 +69,13 @@ export const sponsorPage = {
     eyebrow: "December 1–25 · Louisiana",
     headlineLead: "You're invited!",
     headline: "25 Days of Louisiana Giveaways",
+    // V-581, FTU-1475 (audit 12-3): "Join the giveaways" read like "enter to win"; the brand buttons say what they do.
+    // "Donate a prize", not "Sponsor a day": owner 2026-11-15, no copy promises a brand its own day (sponsorLineup.test.tsx).
     subhead:
-      "Join the giveaways this December and get your brand in front of Louisiana families shopping for the holidays.",
-    primaryCta: "Join the Giveaways 🎁",
+      "Give a prize this December and get your brand in front of Louisiana families shopping for the holidays.",
+    primaryCta: "Donate a prize 🎁",
+    /** V-581, FTU-1475: for a shopper who landed here to enter. The link opens links.facebookPage (never /25days, owner 11-24). */
+    enterHere: "Here to enter? Entry details are on our Facebook page →",
     secondaryCta: "How It Works",
     countdownLabel: "Giveaways start in",
     // V-570 (audit 12-3): a plain status line, not a boxed one that looks like a button.
@@ -98,6 +102,9 @@ export const sponsorPage = {
     headlineLead: "Free to enter!",
     /** FTU-1089 (audit 12-3): the /25days hero names who runs it. */
     eyebrow: "December 1–25 · Hosted by Louisiana Helpr",
+    /** V-568 (audit 12-3): who runs it, said up top for someone arriving from Facebook; hostedLink goes to the home page. */
+    hostedBy: "Louisiana Helpr is a Delcambre, LA site for hiring local help and buying and selling with neighbors.",
+    hostedLink: "Visit Louisiana Helpr →",
     /**
      * Opens where people enter. WHERE it goes is not in this file: the iOS app bundles this code, so the link lives in
      * the database, sponsor_settings.entry_url (20261119200128), and changes with no app build. Until it is set, the
@@ -177,7 +184,8 @@ export const sponsorPage = {
       { icon: "star", title: "Featured on our socials", body: "Your brand and prize featured in the giveaway post on your day, alongside any other brands that share it." },
       { icon: "link", title: "Tags & links everywhere", body: "Your brand tagged and linked on our Facebook page and our website.", bodyWithGroup: "Your brand tagged and linked on our Facebook page, our group and our website." },
       { icon: "heart", title: "Real local engagement", body: "Louisiana families commenting, sharing and following, right in the middle of holiday shopping." },
-      { icon: "wall", title: "Featured on our sponsor wall", body: "Your logo on the 25 Days page all month, linked to your site." },
+      // FTU-1470, FTU-1095 (audit 12-3): what the Lineup really shows. Bring the sponsor wall promise back only once logos show.
+      { icon: "wall", title: "Listed on our 25 Days page", body: "Your name and prize on our 25 Days page all month, linked to your page." },
     ],
   },
 
@@ -394,7 +402,7 @@ export const sponsorPage = {
           { brand: "World Ballet Company: The Nutcracker", prize: "Pair of The Nutcracker Tickets, Strand Theatre Shreveport, Dec 8" },
           { brand: "Cher Bebe Embroidery", prize: "Tea towel of choice + custom wreath sash" },
           { brand: "Wicks NOLA Candle Company", prize: "8 oz scented candle" },
-          { brand: "Suzi Marques Photography", prize: "Family mini session on Sun Dec 20 at Moncus Park, Lafayette: 15 minutes of photography + 8 professionally edited digital images (one per winner; 6 winners)" },
+          { brand: "Suzi Marques Photography", prize: "Family mini session on Sun Dec 20 at Moncus Park, Lafayette: 15 minutes of photography + 8 professionally edited digital images" },
           { brand: "Dupuy's Abbeville", prize: "$25 gift certificate" },
           { brand: "Wanderlust by Abby", prize: "Private after-hours shopping party at Wanderlust by Abby (Baton Rouge): 6+ guests, 6:30-8:30 PM, 25% off the whole store, drinks + bites; winner 21+; winner texts Abby to set the date" },
           { brand: "HOTWORX Kenner (Chateau Blvd)", prize: "1-month membership certificate" },
@@ -409,7 +417,7 @@ export const sponsorPage = {
           { brand: "Bake & Brush", prize: "Bake & Brush gift card" },
           { brand: "Everyday Dose", prize: "Coffee+ 15-serving + Medium Roast Coffee+ + Matcha+ + ~12 Matcha+ samples" },
           { brand: "Birdwell's", prize: "$50 gift card" },
-          { brand: "Suzi Marques Photography", prize: "Family mini session on Sun Dec 20 at Moncus Park, Lafayette: 15 minutes of photography + 8 professionally edited digital images (one per winner; 6 winners)" },
+          { brand: "Suzi Marques Photography", prize: "Family mini session on Sun Dec 20 at Moncus Park, Lafayette: 15 minutes of photography + 8 professionally edited digital images" },
           { brand: "Cajun Fiya", prize: "1 Cajun Fiya seasoning per winner" },
           { brand: "TABASCO", prize: "1 TABASCO hot sauce per winner" },
         ],
@@ -420,8 +428,8 @@ export const sponsorPage = {
           { brand: "RYSE", prize: "A 12-pack of RYSE Fuel (one flavor, winner's choice)" },
           { brand: "Monarch Books (Baton Rouge)", prize: "Book bundle + 2 coffee mugs with stickers and bookmarks" },
           { brand: "Kate McLeod", prize: "One Daily Stone (body moisturizer)" },
-          { brand: "Tays Sweet Shop", prize: "$50 gift card for any shippable bakery item (one per day)" },
-          { brand: "Jessica Lanham Photography", prize: "$300 photography gift certificate: covers the $100 session fee + $200 toward any package (one per winner; 4 winners)" },
+          { brand: "Tays Sweet Shop", prize: "$50 gift card for any shippable bakery item" },
+          { brand: "Jessica Lanham Photography", prize: "$300 photography gift certificate: covers the $100 session fee + $200 toward any package" },
           { brand: "HOTWORX Kenner (Chateau Blvd)", prize: "1-month membership certificate" },
           { brand: "21 Collective", prize: "Respiratory therapist mock neck sweatshirt (embroidered)" },
           { brand: "Dansko", prize: "Dansko gift certificate" },
@@ -430,10 +438,10 @@ export const sponsorPage = {
       {
         day: 5,
         partners: [
-          { brand: "Oyu Botanica", prize: "Winter Radiance Duo stocking stuffer (one each day)" },
+          { brand: "Oyu Botanica", prize: "Winter Radiance Duo stocking stuffer" },
           { brand: "Breads and Sweets by Babs", prize: "$25 gift certificate" },
           { brand: "AllWays Lounge & Cabaret (New Orleans)", prize: "Gift certificate: 2 show tickets + 2 free cocktails" },
-          { brand: "Jessica Lanham Photography", prize: "$300 photography gift certificate: covers the $100 session fee + $200 toward any package (one per winner; 4 winners)" },
+          { brand: "Jessica Lanham Photography", prize: "$300 photography gift certificate: covers the $100 session fee + $200 toward any package" },
           { brand: "SEEN", prize: "Travel Trio Kit (2 oz Shampoo, Conditioner and Blow-Out Creme)" },
           { brand: "Cure Hydration", prize: "Cure Hydration Kids Variety Pack" },
           { brand: "HOTWORX Kenner (Chateau Blvd)", prize: "1-month membership certificate" },
@@ -445,7 +453,7 @@ export const sponsorPage = {
         partners: [
           { brand: "Mystic Forests Nursery", prize: "5-gallon Rising Sun redbud" },
           { brand: "homerunPET", prize: "Pet-friendly space heater (PH20)" },
-          { brand: "Jessica Lanham Photography", prize: "$300 photography gift certificate: covers the $100 session fee + $200 toward any package (one per winner; 4 winners)" },
+          { brand: "Jessica Lanham Photography", prize: "$300 photography gift certificate: covers the $100 session fee + $200 toward any package" },
           { brand: "Hair Fashion and Spa (Opelousas)", prize: "$25 gift card" },
           { brand: "Cat 5 Fishing Charters (Lake Charles)", prize: "$100 gift card toward a fishing charter trip" },
           { brand: "Faulk's Game Call Co.", prize: "CA-11 Cane Duck Call" },
@@ -473,7 +481,7 @@ export const sponsorPage = {
           { brand: "RYSE", prize: "A 12-pack of RYSE Fuel (one flavor, winner's choice)" },
           { brand: "Timeless Skin Care", prize: "Skincare package" },
           { brand: "Written on the River", prize: "Louisiana tumbler + some stickers" },
-          { brand: "Tays Sweet Shop", prize: "$50 gift card for any shippable bakery item (one per day)" },
+          { brand: "Tays Sweet Shop", prize: "$50 gift card for any shippable bakery item" },
           { brand: "Active Beauty", prize: "Active Beauty gift" },
           { brand: "Candle Bloom Confections", prize: "Candle flower bouquet" },
           { brand: "God's Country RV Resort", prize: "One-night stay in a Conestoga Glamping Wagon at God's Country RV Resort, Shreveport (sleeps 4: king bed + twin bunks, climate control, mini fridge, microwave, Keurig; covered patio, private fire pit + grill; bathhouse nearby)" },
@@ -487,7 +495,7 @@ export const sponsorPage = {
           { brand: "RYSE", prize: "A 12-pack of RYSE Fuel (one flavor, winner's choice)" },
           { brand: "Let's Create LLC", prize: "Permanent jewelry stainless steel bracelet" },
           { brand: "CHIC by dmo", prize: "Deep Cleanse Scalp Scrub + Hand and Body Wash" },
-          { brand: "Suzi Marques Photography", prize: "Family mini session on Sun Dec 20 at Moncus Park, Lafayette: 15 minutes of photography + 8 professionally edited digital images (one per winner; 6 winners)" },
+          { brand: "Suzi Marques Photography", prize: "Family mini session on Sun Dec 20 at Moncus Park, Lafayette: 15 minutes of photography + 8 professionally edited digital images" },
           { brand: "City Sightseeing New Orleans", prize: "Two 3-Day Hop-On Hop-Off Passes + Guided Walking Tours of the Garden District and French Quarter" },
           { brand: "Adage Pilates Centre", prize: "4 reformer Pilates classes (downtown Lafayette studio)" },
           { brand: "Botanical Nail and Skin Studio", prize: "$50 gift card toward any service" },
@@ -516,7 +524,7 @@ export const sponsorPage = {
           { brand: "Beaver's Abundance", prize: "$50 gift card (plants only)" },
           { brand: "Celebration Station (Baton Rouge)", prize: "Family Four Fun Pack: unlimited attractions for four people" },
           { brand: "Ripley's Crawfish", prize: "$25 gift certificate" },
-          { brand: "Suzi Marques Photography", prize: "Family mini session on Sun Dec 20 at Moncus Park, Lafayette: 15 minutes of photography + 8 professionally edited digital images (one per winner; 6 winners)" },
+          { brand: "Suzi Marques Photography", prize: "Family mini session on Sun Dec 20 at Moncus Park, Lafayette: 15 minutes of photography + 8 professionally edited digital images" },
           { brand: "Wanderlust by Abby", prize: "Private after-hours shopping party at Wanderlust by Abby (Baton Rouge): 6+ guests, 6:30-8:30 PM, 25% off the whole store, drinks + bites; winner 21+; winner texts Abby to set the date" },
           { brand: "HOTWORX Kenner (Chateau Blvd)", prize: "1-month membership certificate" },
           { brand: "aosu", prize: "Aosu IndoorCam P1 Pro" },
@@ -527,11 +535,11 @@ export const sponsorPage = {
         day: 12,
         partners: [
           { brand: "Criquet Shirts", prize: "$150 Criquet gift certificate" },
-          { brand: "Oyu Botanica", prize: "Winter Radiance Duo stocking stuffer (one each day)" },
+          { brand: "Oyu Botanica", prize: "Winter Radiance Duo stocking stuffer" },
           { brand: "Tree Frogs Adventure Park", prize: "2 Tree Top Adventure Course (aerial) tickets" },
-          { brand: "Tays Sweet Shop", prize: "$50 gift card for any shippable bakery item (one per day)" },
+          { brand: "Tays Sweet Shop", prize: "$50 gift card for any shippable bakery item" },
           { brand: "IDRA Wellness", prize: "Body lotion + body oil" },
-          { brand: "Suzi Marques Photography", prize: "Family mini session on Sun Dec 20 at Moncus Park, Lafayette: 15 minutes of photography + 8 professionally edited digital images (one per winner; 6 winners)" },
+          { brand: "Suzi Marques Photography", prize: "Family mini session on Sun Dec 20 at Moncus Park, Lafayette: 15 minutes of photography + 8 professionally edited digital images" },
           { brand: "Wicks NOLA Candle Company", prize: "8 oz scented candle" },
           { brand: "HOTWORX Kenner (Chateau Blvd)", prize: "1-month membership certificate" },
         ],
@@ -582,11 +590,11 @@ export const sponsorPage = {
         partners: [
           { brand: "GoodWolf Power Yoga", prize: "5 Class Pass (yoga, barre or any fitness class)" },
           { brand: "Handmade By Hayli", prize: "Hair glitter + car diffuser" },
-          { brand: "Tays Sweet Shop", prize: "$50 gift card for any shippable bakery item (one per day)" },
+          { brand: "Tays Sweet Shop", prize: "$50 gift card for any shippable bakery item" },
           { brand: "3 Redneck Tenors", prize: "Pair of tickets, Feb 26 2027, Strand Theatre Shreveport" },
           { brand: "Forgiven Hearts", prize: "$25 gift certificate" },
           { brand: "Fleurish Forever", prize: "$50 gift card: entry for 2 people at a Thursday night dance class (Scott, LA)" },
-          { brand: "Suzi Marques Photography", prize: "Family mini session on Sun Dec 20 at Moncus Park, Lafayette: 15 minutes of photography + 8 professionally edited digital images (one per winner; 6 winners)" },
+          { brand: "Suzi Marques Photography", prize: "Family mini session on Sun Dec 20 at Moncus Park, Lafayette: 15 minutes of photography + 8 professionally edited digital images" },
           { brand: "The Charmed Page Bookstore", prize: "$25 gift card" },
         ],
       },
@@ -594,11 +602,11 @@ export const sponsorPage = {
         day: 17,
         partners: [
           { brand: "Dolly's Boutique", prize: "Faux fur collar wrap cape coat (one size)" },
-          { brand: "LMNT", prize: "LMNT Variety Pack (ships to winner)" },
+          { brand: "LMNT", prize: "LMNT Variety Pack" },
           { brand: "Bayou Grace Outfitters", prize: "T-shirt (winner picks design + size)" },
           { brand: "Wicks NOLA Candle Company", prize: "8 oz scented candle" },
           { brand: "Accesorios Para Niñas", prize: "$50 of girls' hair accessories" },
-          { brand: "Jessica Lanham Photography", prize: "$300 photography gift certificate: covers the $100 session fee + $200 toward any package (one per winner; 4 winners)" },
+          { brand: "Jessica Lanham Photography", prize: "$300 photography gift certificate: covers the $100 session fee + $200 toward any package" },
           { brand: "HOTWORX Kenner (Chateau Blvd)", prize: "1-month membership certificate" },
           { brand: "Cajun Fiya", prize: "1 Cajun Fiya seasoning per winner" },
         ],
@@ -633,11 +641,11 @@ export const sponsorPage = {
       {
         day: 20,
         partners: [
-          { brand: "Proof & Pour Wax Co.", prize: "8 oz candle + wax melt (one set each day)" },
+          { brand: "Proof & Pour Wax Co.", prize: "8 oz candle + wax melt" },
           { brand: "Tiffany Morton Cosmetic Tattooing", prize: "Gift certificate: service of choice" },
           { brand: "Krazy Bull Kreations", prize: "$25 shop credit (freshies)" },
           { brand: "Salty Cat", prize: "Salty Cat starter pack bundle + Salty Cat tote bag" },
-          { brand: "Tays Sweet Shop", prize: "$50 gift card for any shippable bakery item (one per day)" },
+          { brand: "Tays Sweet Shop", prize: "$50 gift card for any shippable bakery item" },
           { brand: "Jubilant Soapsetions", prize: "Hand soap with a matching bar soap (Jubilant Soapsetions, scratch-made, Monroe LA)" },
           { brand: "Escape My Room", prize: "Escape room experience for 4 players (New Orleans): $205.70 digital gift card" },
         ],
@@ -659,7 +667,7 @@ export const sponsorPage = {
       {
         day: 22,
         partners: [
-          { brand: "LMNT", prize: "LMNT Variety Pack (ships to winner)" },
+          { brand: "LMNT", prize: "LMNT Variety Pack" },
           { brand: "Bashi", prize: "Gift card for their new products launching in January" },
           { brand: "Barclell Photography", prize: "Family photo sitting + 11x14 wall portrait" },
           { brand: "Ripley's Crawfish", prize: "$25 gift certificate" },
@@ -687,8 +695,8 @@ export const sponsorPage = {
       {
         day: 24,
         partners: [
-          { brand: "LMNT", prize: "LMNT Variety Pack (ships to winner)" },
-          { brand: "Tays Sweet Shop", prize: "$50 gift card for any shippable bakery item (one per day)" },
+          { brand: "LMNT", prize: "LMNT Variety Pack" },
+          { brand: "Tays Sweet Shop", prize: "$50 gift card for any shippable bakery item" },
           { brand: "Bashi", prize: "Gift card for their new products launching in January" },
           { brand: "Playtopia Lafayette", prize: "1Play Package (1 child): sand play, soft play, book nook, RC Racetrack 30 min, RC Digger Pit 30 min, Lizard Wall 15 min" },
           { brand: "Summar T. Photography", prize: "15-minute mini session (winner messages Summar T. Photography to book)" },
@@ -700,7 +708,7 @@ export const sponsorPage = {
       {
         day: 25,
         partners: [
-          { brand: "Proof & Pour Wax Co.", prize: "8 oz candle + wax melt (one set each day)" },
+          { brand: "Proof & Pour Wax Co.", prize: "8 oz candle + wax melt" },
           { brand: "Bashi", prize: "Gift card for their new products launching in January" },
           { brand: "Mind the Skin Labs", prize: "1 pack Signal + 1 pack Surge" },
           { brand: "HOTWORX Denham Springs", prize: "1-month Sweat Basic membership + free equipment rental" },
@@ -718,9 +726,12 @@ export const sponsorPage = {
   },
 
   claim: {
-    title: "Join the giveaways",
-    intro: "Pick one day or as many as you like. Brands share days, and every partner is featured and tagged on our socials.",
-    dayCount: { one: "{n} brand joined", many: "{n} brands joined", none: "Open" },
+    /** V-581 (audit 12-3): the form is for businesses, so it says so. */
+    title: "Sign up your business",
+    /** V-586 (audit 12-3): the tiles are buttons, so the line says to tap them. */
+    intro: "Tap the day or days you want. Brands share days, and every partner is featured and tagged on our socials.",
+    /** V-586: short enough to sit on one line in a phone tile. */
+    dayCount: { one: "{n} brand", many: "{n} brands", none: "Open" },
     full: "Full",
     /** A day that is today or already past (audit 12-1 #12): its giveaway is announced, so it can't be picked. */
     done: "Done",
@@ -822,7 +833,7 @@ export const sponsorPage = {
 
   finalCta: {
     title: "Let's make this Louisiana's merriest December yet. 🎄⚜️",
-    button: "Join the Giveaways",
+    button: "Donate a prize",
   },
 
   footer: {

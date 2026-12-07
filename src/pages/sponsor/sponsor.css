@@ -113,11 +113,17 @@ div.lh25.lh25 {
 .lh25 .lh25-h1-main { font-size: clamp(36px, 10vw, 64px); line-height: 1.1; color: var(--cream); text-wrap: balance; }
 .lh25-h1-main em { display: block; font-style: italic; }
 .lh25-eyebrow { margin: 16px 0 12px; color: var(--on-green); letter-spacing: .14em; text-transform: uppercase; font-size: 13px; }
+/* V-568 (audit 12-3): who runs the giveaway, under the /25days eyebrow. */
+.lh25-hosted { margin: 0 auto 14px; max-width: 560px; font-size: 15px; color: var(--on-green); }
+.lh25 .lh25-hosted a { color: var(--on-green); text-decoration: underline; white-space: nowrap; display: inline-flex; align-items: center; min-height: 44px; }
 .lh25-subhead { font-size: 17px; font-style: italic; color: var(--on-green); margin: 0 auto 28px; max-width: 560px; }
 .lh25-hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 30px; }
 /* FTU-1099, V-583 (audit 12-3): the sponsor count under the subhead and the cost under the buttons. */
 .lh25-partner-count { font-size: 16px; font-weight: 600; color: var(--on-green); margin: -14px auto 24px; max-width: 560px; }
 .lh25-hero-ctas + .lh25-free { margin: -16px auto 26px; font-size: 15px; color: var(--on-green); max-width: 560px; }
+/* V-581, FTU-1475 (audit 12-3): the shopper who came to enter is pointed to the Facebook page, right under the cost line. */
+.lh25-enter-here { margin: -18px auto 22px; font-size: 15px; max-width: 560px; }
+.lh25 .lh25-enter-here a { color: var(--on-green); min-height: 44px; display: inline-flex; align-items: center; text-decoration: underline; }
 .lh25-hero-ctas .lh25-btn { flex: 1 1 220px; max-width: 280px; }
 
 .lh25-countdown { display: inline-block; padding: 0; }
@@ -265,7 +271,8 @@ a.lh25-lineup-brand::after { content: "↗" / ""; margin-left: .35em; font-weigh
 
 /* Claim: calendar */
 .lh25-claim { scroll-margin-top: 12px; }
-.lh25-calendar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; max-width: 760px; margin: 0 auto; padding: 4px; }
+/* V-586 (audit 12-3): 4 tiles a row on a phone so "8 brands" fits on one line; 5 from 640px. */
+.lh25-calendar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; max-width: 760px; margin: 0 auto; padding: 4px; }
 .lh25-calendar-error { box-shadow: 0 0 0 1px var(--ox); }
 /* `.lh25 .lh25-tile`: each tile is the shared <ToggleChip> (aria-pressed), drawn in the page's own tile look. Its height
    (76px, 96px from 640px) is the `min-h-[76px] sm:min-h-[96px]` class on the tile in ClaimSection.tsx, not a rule here:
@@ -372,7 +379,7 @@ a.lh25-lineup-brand::after { content: "↗" / ""; margin-left: .35em; font-weigh
 /* ── Wider screens ───────────────────────────────────────────────────── */
 @media (min-width: 640px) {
   .lh25-trust { grid-template-columns: repeat(4, auto); justify-content: center; gap: 10px 36px; }
-  .lh25-calendar { gap: 10px; }
+  .lh25-calendar { gap: 10px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .lh25 .lh25-tile { padding: 10px 6px; }
   .lh25-tile-day { font-size: 32px; }
   .lh25-tile-count { font-size: 12px; }

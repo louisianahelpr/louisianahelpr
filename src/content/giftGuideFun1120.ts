@@ -383,7 +383,9 @@ export const FUN_WORDS = {
   // Holiday audit C15e: "drawer" read as furniture.
   santaTitle: "Secret Santa name draw",
   // FTU-1042: organizers often leave themselves out.
-  santaLead: "Type everyone's first name, yours too if you're playing. We draw the names, then you send each person a private link to their match (copy your own and open it yourself).",
+  // V-529 (audit 12-3): says it's free with no sign-up (secret_santa_create is open to signed-out visitors) and how people
+  // get their match, in the lead itself (owner 11-22: no tip box under it).
+  santaLead: "Free, no sign-up. Type everyone's first name, yours too if you're playing. After you tap Draw names, you get one private link per person to text or message them. Only they can see their match (copy your own and open it yourself).",
   santaNames: "Who's in?",
   santaNamePlaceholder: (n: number) => `Name ${n}`,
   santaAddName: "Add a name",
@@ -499,7 +501,9 @@ export const FUN_WORDS = {
   // Planner
   plannerTitle: "Gift planner",
   // V-527 (fix queue 12-03): a full sentence that says what the tool does.
-  plannerLead: "Keep track of who you're shopping for, your budget and what you've already bought. Only you can see this list.",
+  // FTU-1013 (audit 12-3): typed ideas and pasted links go to our admin queue for a shop link (owner 11-21), so the lead
+  // no longer says only you can see the list.
+  plannerLead: "Keep track of who you're shopping for, your budget and what you've already bought. Budgets and Bought marks stay private. Gift ideas you type or paste are sent to us so we can find a shop link.",
   plannerSaved: "Saved on this device.",
   plannerSavedAccount: "Saved to your account.",
   plannerSignIn: "Log in to keep it on all your devices.",

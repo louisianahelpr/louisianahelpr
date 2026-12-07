@@ -253,7 +253,8 @@ describe("Q5-131 gift guide tools", () => {
   });
 
   it("V-527 FTU-1043 FTU-1039 V-525: planner lead, planner row labels, the Santa guide question and the swipe steps", () => {
-    expect(FUN_WORDS.plannerLead).toBe("Keep track of who you're shopping for, your budget and what you've already bought. Only you can see this list.");
+    // FTU-1013 (Q3-02) reworded the privacy sentence; V-527's full "what the tool does" sentence still opens it.
+    expect(FUN_WORDS.plannerLead.startsWith("Keep track of who you're shopping for, your budget and what you've already bought.")).toBe(true);
     const planner = code("src/pages/info/giftGuides/fun/GiftPlanner.tsx");
     expect(planner).toContain("placeholder={W.plannerIdeaPrice}");
     expect(planner).toContain("{W.plannerBoughtKey}");

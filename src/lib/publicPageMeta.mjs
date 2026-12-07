@@ -92,7 +92,7 @@ export const PUBLIC_PAGE_META = {
   },
   "/gift-guides/planner": {
     title: "Holiday gift planner | Louisiana Helpr",
-    description: "Plan who you're shopping for, set budgets, add gift ideas and track what you've bought. Private and free.",
+    description: "Plan who you're shopping for, set budgets, add gift ideas and track what you've bought. Free, no sign-up.",
     canonical: `${SITE_ORIGIN}/gift-guides/planner`,
     ogTitle: "Holiday gift planner from Louisiana Helpr",
     ogDescription: "Budgets, gift ideas and what you've bought, all in one place.",

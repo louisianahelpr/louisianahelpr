@@ -3,7 +3,7 @@ import { GUIDE_THUMB_SIZES, guideThumbSrc } from "./guideThumbSrc";
 import { Link, useLocation } from "react-router-dom";
 import { Gift, ShoppingCart } from "lucide-react";
 import { amazonCartUrl } from "@/lib/retailerCart";
-import { giftGuides as G } from "@/content/giftGuides";
+import { giftGuides as G, pickCodeOffer } from "@/content/giftGuides";
 import { GUIDE_INDEX } from "@/content/giftGuideIndex";
 import { STORES, guideBySlug, guidePicksVersion, loadGuidePicks, picksReady, relatedGuides, subscribeGuidePicks, type CatalogGuide, type CatalogPick } from "@/content/giftGuideCatalog";
 import { GiftGuideTile } from "./GiftGuideTile";
@@ -166,7 +166,9 @@ export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: Ca
   const today = louisianaToday(new Date());
   const ship = deadlineChip(pick.store, today);
   // A dated brand code (1120c: XTRATUF XT25, Nov 20-29) shows through its last day only.
-  const code = pick.code && (!pick.codeEnds || today <= pick.codeEnds) ? pick.code : undefined;
+  // V-028 (audit 12-3): the chip says what the code gives, and a code the codes file shows as ended is hidden.
+  const codeInfo = pick.code ? pickCodeOffer(pick.code, today) : null;
+  const code = pick.code && codeInfo?.show && (!pick.codeEnds || today <= pick.codeEnds) ? pick.code : undefined;
   // Sold out until its restock day (owner 11-22, Sleep Crown): "Back Dec 1" until that day, then nothing.
   const back = pick.backOn && today < pick.backOn ? G.backOnChip(pick.backOn) : undefined;
   const cart = amazonCartUrl([pick.href]);
@@ -203,7 +205,7 @@ export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: Ca
           {(badges || code || ship || back) && (
             <span className="gg-badges">
               {badges?.map((b) => <i key={b} className={`gg-bdg gg-bdg-${b}`} data-gift-badge={b}>{G.badges[b]}</i>)}
-              {code && <i className="gg-bdg gg-bdg-code" data-gift-code-chip="">{G.codeChip(code)}</i>}
+              {code && <i className="gg-bdg gg-bdg-code whitespace-nowrap" data-gift-code-chip="">{codeInfo?.offer ? G.codeChipOffer(code, codeInfo.offer) : G.codeChip(code)}</i>}
               {ship && <i className="gg-bdg gg-bdg-ship" data-gift-ship-chip="">{ship}</i>}
               {back && <i className="gg-bdg gg-bdg-back" data-gift-back-chip="">{back}</i>}
             </span>

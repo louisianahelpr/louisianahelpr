@@ -100,6 +100,14 @@ export const enJobPoster = {
   // JOB-562 review 2: Manual Override's money note (Cancel refunds through the hourly sweep), and a disputed job.
   "jp.adminOverrideRefundNote": "Cancel refunds a paid poster within the hour, with no cancellation fee. Don't also use Refund Poster.",
   "jp.adminCancelDispute": "This job is in a dispute. Decide it in Disputes.",
+  // Fix queue 12-03 Q3-24 (FTU-0248): the "Offer sent" sheet previews both confirmations the poster will owe.
+  "jp.wn.yourHelpr": "your Helpr",
+  "jp.wn.dayBefore": "The day before: confirm it's still on",
+  "jp.wn.dayBeforeDetail": "It shows on your job card the day before",
+  "jp.wn.arrived": "On the day: confirm {who} arrived",
+  "jp.wn.arrivedOn": "{date}: confirm {who} arrived",
+  "jp.wn.otw": "You'll see when {who} is on the way",
+  "jp.wn.approve": "Approve the work",
 } as const;
 
 addEnglish(enJobPoster);

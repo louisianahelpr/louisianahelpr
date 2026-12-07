@@ -77,4 +77,11 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.adminCancelParty": "Usted es parte de este trabajo, así que otro admin tiene que cancelarlo. No se cambió nada.",
   "jp.adminOverrideRefundNote": "Cancelar le devuelve el dinero a un cliente que ya pagó dentro de una hora, sin cargo por cancelación. No use también Refund Poster.",
   "jp.adminCancelDispute": "Este trabajo está en disputa. Decídalo en Disputes.",
+  "jp.wn.yourHelpr": "su Helpr",
+  "jp.wn.dayBefore": "El día antes: confirme que sigue en pie",
+  "jp.wn.dayBeforeDetail": "Aparece en la tarjeta del trabajo el día antes",
+  "jp.wn.arrived": "Ese día: confirme que {who} llegó",
+  "jp.wn.arrivedOn": "{date}: confirme que {who} llegó",
+  "jp.wn.otw": "Va a ver cuando {who} vaya en camino",
+  "jp.wn.approve": "Apruebe el trabajo",
 };

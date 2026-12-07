@@ -187,7 +187,7 @@ export function EarningsWalletBones({ testId = "earnings-wallet-loading" }: { te
         </div>
       </div>
       {/* FTU-0669 / FTU-1359: WalletCard's how-you-get-paid line, so the card does not grow when it arrives. */}
-      <WalletGhost className="mt-2 text-ds-11">How you get paid: approved job pay shows in On its way, comes here 3 days after approval, then goes to your bank on its own, usually within 2 business days.</WalletGhost>
+      <WalletGhost className="mt-2 text-ds-11">How you get paid: approved job pay shows in Heading to your bank, comes here 3 days after approval, then goes to your bank on its own, usually within 2 business days.</WalletGhost>
     </div>
   );
 }

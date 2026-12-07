@@ -221,4 +221,5 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.offer.next": "Luego agrega su banco y verifica su identidad con Stripe, una sola vez. La dirección aparece aquí cuando quede reservado.",
   "jh.offer.rules": "Usted confirma el día antes. Cancelar dentro de las 24 horas antes del inicio cuenta como una falta.",
   "jh.offer.perVisitShort": "/visita",
+  "jh.ap.payoutLater": "Cuando acepte su primer trabajo, va a configurar dónde recibir su pago.",
 };

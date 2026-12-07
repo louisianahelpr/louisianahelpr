@@ -1,6 +1,7 @@
 import { WhatNextSheet } from "@/components/whatNext/WhatNextSheet";
 import { formatJobDate } from "@/lib/dateUtils";
 import { confirmOpensMs } from "@/lib/jobDate";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * Q997 (owner, 2026-10-07): a hired, funded job tells both sides that the
@@ -31,6 +32,7 @@ export function PaymentHeldDialog({ side, who, onClose }: { side: PaymentHeldSid
 function PosterWhatNext({ who, onClose }: { who: PaymentHeldWho | null; onClose: () => void }) {
   const name = who?.name?.trim().split(/\s+/)[0] || null;
   const them = name ?? "Your Helpr";
+  const whoLower = name ?? wordInLang("jp.wn.yourHelpr", "your Helpr");
   return (
     <WhatNextSheet
       open
@@ -40,13 +42,18 @@ function PosterWhatNext({ who, onClose }: { who: PaymentHeldWho | null; onClose:
       steps={[
         { key: "sent", label: "You sent the offer", detail: "Today", state: "done" },
         { key: "accept", label: `${them} accepts`, detail: name ? `We'll let you know when ${name} answers` : "We'll let you know when you get an answer", state: "now" },
+        // FTU-0248: the two confirmations the card asks for later (the day-before "still on", and "they arrived"),
+        // named here so neither is a surprise.
+        { key: "still-on", label: wordInLang("jp.wn.dayBefore", "The day before: confirm it's still on"), detail: wordInLang("jp.wn.dayBeforeDetail", "It shows on your job card the day before"), state: "later" },
         {
           key: "day",
-          label: who?.dateNeeded ? formatJobDate(who.dateNeeded) : "The job day",
-          detail: name ? `You'll see when ${name} is on the way and arrives` : "You'll see when your Helpr is on the way and arrives",
+          label: who?.dateNeeded
+            ? wordInLang("jp.wn.arrivedOn", `${formatJobDate(who.dateNeeded)}: confirm ${whoLower} arrived`, { date: formatJobDate(who.dateNeeded), who: whoLower })
+            : wordInLang("jp.wn.arrived", `On the day: confirm ${whoLower} arrived`, { who: whoLower }),
+          detail: wordInLang("jp.wn.otw", `You'll see when ${whoLower} is on the way`, { who: whoLower }),
           state: "later",
         },
-        { key: "done", label: "You confirm it's done", detail: name ? `Then ${name} is paid` : "Then your Helpr is paid", state: "later" },
+        { key: "done", label: wordInLang("jp.wn.approve", "Approve the work"), detail: name ? `Then ${name} is paid` : "Then your Helpr is paid", state: "later" },
       ]}
       primary={{ label: "Got it", acknowledge: true }}
     />

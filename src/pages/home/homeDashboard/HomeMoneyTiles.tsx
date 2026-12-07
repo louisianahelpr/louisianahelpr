@@ -99,12 +99,14 @@ export function HomeMoneyTiles({
   // then "Waiting for approval" and "Held in a dispute" (earningsTabHelpers.moneyStack), each row only when it holds
   // money. Home's strip keeps "Coming to you" alone.
   const stack = placement === "money" && money.stack && (money.stack.waitingCents > 0 || money.stack.disputeCents > 0) ? money.stack : null;
-  const comingLabel = placement === "money" ? t("mt.onItsWay") : t("mt.comingToYou");
+  // Q3-24 (V-309): on You > Money the tile says what is coming and where to ("On its way" left both open).
+  const comingLabel = placement === "money" ? t("mt.headingToBank") : t("mt.comingToYou");
+  const nothingCaption = placement === "money" ? t("mt.nothingHeading") : t("mt.nothingYet");
   if (placement === "money" && money.pending && !money.coming && !money.held) return <MoneyTilesLoading />;
   if (placement === "money" && !money.failed && !money.coming && !money.held && !stack) {
     return (
       <div data-home-money="money" className="grid grid-cols-2 gap-3">
-        <MoneyTile kind="coming" span="col-span-2" label={comingLabel} cents={0} caption={t("mt.nothingYet")}
+        <MoneyTile kind="coming" span="col-span-2" label={comingLabel} cents={0} caption={nothingCaption}
           disabled={!!onOpen && openKind === "coming"}
           onClick={() => (onOpen ? onOpen("coming") : navigate("/profile?tab=earnings"))} />
       </div>
@@ -127,7 +129,7 @@ export function HomeMoneyTiles({
           span={span}
           label={comingLabel}
           cents={money.coming?.cents ?? 0}
-          caption={money.coming ? comingCaption(money.coming, setupPaused) : t("mt.nothingYet")}
+          caption={money.coming ? comingCaption(money.coming, setupPaused) : nothingCaption}
           stack={stack}
           disabled={!!onOpen && openKind === "coming"}
           // No payout account: open the screen that sets one up (the cron's own notification links there),

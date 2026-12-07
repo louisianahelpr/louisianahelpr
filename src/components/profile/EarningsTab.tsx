@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { ListRow } from "@/components/ui/ListRow";
 import { useNavigate } from "react-router-dom";
-import { Info, ChevronRight, ChevronDown } from "lucide-react";
+import { ChevronRight, ChevronDown } from "lucide-react";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import { Skeleton } from "@/components/ui/skeleton";
 import { helperTakeHomeDollars, sumHelperTipDollars } from "@/lib/helperEarnings";
@@ -47,6 +47,8 @@ import { useHomeMoney } from "@/pages/home/homeDashboard/homeMoney";
 import { MoneyViewSwitcher } from "@/components/profile/earningsTab/MoneyViewSwitcher";
 import { useMoneyOpenView } from "@/components/profile/earningsTab/useMoneyOpenView";
 import { SpentSection } from "@/components/profile/earningsTab/SpentSection";
+import { MoneyTaxNote } from "@/components/profile/earningsTab/MoneyTaxNote";
+import { MoneyNewMemberCard } from "@/components/profile/earningsTab/MoneyNewMemberCard";
 import { OpenOnSpent } from "@/components/profile/earningsTab/OpenOnSpent";
 import { MoneyRecordRows } from "@/components/profile/earningsTab/MoneyRecordRows";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
@@ -165,6 +167,8 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   // FTU-1377: anything to download (earned job, sale payout, Stripe payout); with none the download items stay hidden.
   const hasExportable = completedJobs.length > 0 || (salePayouts?.length ?? 0) > 0 || (stripeData?.payouts?.length ?? 0) > 0;
   const feeDue = firstPayoutFeeDueFrom(completedJobs, firstPayoutFee);
+  // Q3-24: no job rows, tips, sales or Stripe account at all (data, never role).
+  const brandNew = earningsJobs.length === 0 && tips.length === 0 && (salePayouts?.length ?? 0) === 0 && !salesBeforeHandover && !hasStripeAccount;
   const inProgressJobs = earningsJobs.filter((j) => j.status === "in_progress");
   // Take-home per job: helperEarnings.ts (a group helper sees only their share,
   // #114). The one-time fee comes off a total only while a payout is still to come (Q753).
@@ -377,7 +381,9 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
             </div>
           )}
 
-          <EarningsSummaryCard
+          {/* Q3-24 (FTU-1345 / FTU-0668 / V-314): nothing earned, sold or tipped yet, no payout account: one card with what
+              this page is for and the next steps, decided inside this half's own gate (pageReady), so no swap. */}
+          {brandNew ? <MoneyNewMemberCard /> : <EarningsSummaryCard
             loading={loading}
             range={range}
             onRangeChange={setRange}
@@ -389,7 +395,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
             tipCount={rangeTipRows.length}
             inProgressCount={inProgressJobs.length}
             weekProjectionShown={weekProjectionShown}
-          />
+          />}
 
           <DeclutterSalesEarned rows={salePayouts ?? []} failed={!!salesError} onRetry={() => refetchSales?.()} onSetUp={scrollToPayoutAccount} payoutChecking={salesPayoutChecking} />
 
@@ -503,36 +509,8 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
             </>
           )}
 
-          {/* The tax note closes the Earned half.
-
-              IT NO LONGER STATES THE THRESHOLD (2026-09-06 rewrite). It read
-              "exceed $20,000 in gross payments and 200 transactions" — a bare,
-              undated number rendered as tax guidance. The federal 1099-K
-              threshold has moved repeatedly (a $600 rule scheduled, deferred by
-              the IRS twice, then repealed), so a typed number goes stale and a
-              helper under the stated line concludes nothing is coming. The
-              honest version says what we know and sends anyone who needs the
-              current number to the IRS. The threshold constants stay in
-              `moneyLimits.ts` because ThresholdBanner still needs a level. */}
-          <p className="text-ds-11 text-muted-foreground leading-relaxed pt-2 flex gap-1.5">
-            <Info className="w-3 h-3 mt-0.5 shrink-0" />
-            <span>
-              {/* Polish audit 11-27 #72: two lines and "Learn more" (it was 8 lines with an em dash and a forced break
-                  before the link). Still no typed threshold, still the IRS rule and the IRS link. */}
-              <strong className="text-muted-foreground">{t("mny.taxLead")}</strong> {t("mny.taxBody")}{" "}
-              <a
-                href="https://www.irs.gov/businesses/understanding-your-form-1099-k"
-                target="_blank"
-                rel="noopener noreferrer"
-                // Audit 11-30 #92: a 44px target in the link colour, not a faint 18px word. Polish 12-02 #174/#201:
-                // the 44px comes from `tap-44` (an ::after hit area), so the line keeps its height and the note's
-                // spacing stays even (min-h-11 on an inline-flex link stretched that one line).
-                className="link-standard whitespace-nowrap tap-44 font-semibold"
-              >
-                {t("mny.learnMore")}
-              </a>
-            </span>
-          </p>
+          {/* The tax note closes the Earned half (MoneyTaxNote says why it states no threshold). */}
+          <MoneyTaxNote />
           {/* FTU-1377: the tax download, on its own line under the note, only with something to download. */}
           {hasExportable && <TaxDownloadLink onClick={() => setExportDialogOpen(true)} />}
         </section>

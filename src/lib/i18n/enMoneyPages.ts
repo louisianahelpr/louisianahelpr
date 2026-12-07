@@ -276,6 +276,23 @@ export const enMoneyPages = {
   "mny.w.nothingWaiting": "ready for your bank · nothing waiting",
   "mny.w.howPaid": "How you get paid: approved job pay shows in On its way, comes here {n} days after approval, then goes to your bank on its own, usually within 2 business days.",
   "mny.w.heldBank": "Held until your bank is fixed",
+  // Fix queue 12-03 Q3-24 (FTU-0667 / FTU-1355): cards are kept for the next checkout, and removing one is a Help message.
+  "mny.s.cardsKept": "Cards you pay with are kept by Stripe, our payment company, for your next checkout. We never see the full number. To remove a saved card,",
+  "mny.s.cardsHelp": "message us from Help",
+  // Q3-24 (V-309): the tile names where the money goes.
+  "mny.w.howPaid2": "How you get paid: approved job pay shows in Heading to your bank, comes here {n} days after approval, then goes to your bank on its own, usually within 2 business days.",
+  // Q3-24 (V-311): the tax note in two plain lines.
+  "mny.taxLead2": "Taxes:",
+  "mny.taxBody2": "Stripe, the company that handles our payments, sends you a 1099-K tax form if you earn over the IRS limit in a year.",
+  "mny.taxBody3": "Either way, money you earn here counts as income on your taxes.",
+  "mny.learnMoreIrs": "Learn more on IRS.gov",
+  // Q3-24 (FTU-1345 / FTU-0668 / V-314): a brand-new member's Earned half.
+  "mny.new.title": "Money you earn or spend on Louisiana Helpr shows here.",
+  "mny.new.body": "Your earnings show up after your first job or sale.",
+  "mny.new.findWork": "Find work near you",
+  "mny.new.sell": "Sell something",
+  "mny.new.fees": "See fees",
+  "mny.noTips": "No tips yet",
 } as const;
 
 addEnglish(enMoneyPages);

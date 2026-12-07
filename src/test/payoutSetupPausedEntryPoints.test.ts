@@ -117,7 +117,6 @@ const NOT_AN_ENTRY_POINT: Readonly<Record<string, string>> = {
   "src/lib/i18n/enAccount.ts": "account words; its only payout words, pef.trustPrivate (\"Only the Louisiana Helpr team sees your phone and payout bank\"), say who can see the bank on TrustMarksCard; they send nobody to setup",
   // Fix queue 12-03 Q4-32 / Shops admin: the admin orders screen's status labels moved into their own words module.
   "src/components/admin/adminShopsOrdersWords.ts": "staff-only status labels on the admin Shops orders screen (\"Waiting: the owner hasn't set up payouts\") that describe another member's payout state; they send nobody to setup",
-  "src/lib/payoutSetupPaused.ts": "the notices' own words (\"You'll set up payouts when you're hired\"): they replace setup, they send nobody to it",
 };
 
 const M1 = /functions\.invoke\(\s*["']stripe-connect["'][\s\S]{0,400}?["'](?:onboard|update_onboarding|reset)["']|["'](?:onboard|update_onboarding)["'][\s\S]{0,300}?functions\.invoke\(\s*["']stripe-connect["']/;

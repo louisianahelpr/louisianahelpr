@@ -32,12 +32,12 @@ describe("You > Money's tile row holds its place", () => {
     expect(row!.querySelectorAll("span")).toHaveLength(3);
   });
 
-  it("shows On its way $0.00 when the reads answered with nothing (F266a: the stack's head)", () => {
+  it("shows Heading to your bank $0.00 when the reads answered with nothing (F266a: the stack's head)", () => {
     const c = draw({ coming: null, held: null, pending: false }, "money");
     const tile = c.querySelector('[data-money-tile="coming"]');
-    expect(tile?.textContent).toContain("On its way");
+    expect(tile?.textContent).toContain("Heading to your bank");
     expect(tile?.textContent).toContain("$0.00");
-    expect(tile?.textContent).toContain("Nothing on its way yet");
+    expect(tile?.textContent).toContain("Nothing heading to your bank yet");
   });
 
   it("draws nothing on a failed read, never $0.00", () => {

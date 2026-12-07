@@ -230,6 +230,8 @@ export const enJobsHelpr = {
   "jh.offer.next": "Next you add your bank and check your ID with Stripe, one time only. The street address shows here once you're booked.",
   "jh.offer.rules": "You confirm the day before. Cancelling within 24 hours of the start counts as a strike.",
   "jh.offer.perVisitShort": "/visit",
+  // Fix queue 12-03 Q3-24 (FTU-0366): the apply step's payout line is about jobs, not sales.
+  "jh.ap.payoutLater": "When you accept your first job, you'll set up where to get paid.",
 } as const;
 
 addEnglish(enJobsHelpr);

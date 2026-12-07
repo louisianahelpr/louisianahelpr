@@ -70,7 +70,7 @@ export function categoryGroups(categories: ShopCategory[] | undefined): { slug: 
       g = { slug: c.group_slug, label: wordInLang(`shb.group.${c.group_slug}`, c.group_label), items: [] };
       out.push(g);
     }
-    g.items.push(c);
+    g.items.push({ ...c, label: shopCategoryWord(c.slug, c.label) }); // SHO-049: the picker on Edit my shop too
   }
   return out;
 }

@@ -14,9 +14,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { fetchDailyOrderCap, setDailyOrderCap } from "@/lib/shops/items";
 import { shopsErrorMessage } from "@/lib/shops/errors";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopEdit";
 
 export default function ShopDailyCap({ shopId, lockedNote = null }: { shopId: string; lockedNote?: string | null }) {
   const qc = useQueryClient();
+  const { t } = useLanguage();
   const cap = useQuery({ queryKey: ["shops", "daily-cap", shopId], queryFn: () => fetchDailyOrderCap(shopId) });
   const [value, setValue] = useState<string | null>(null);
   // The browser hands a half-typed number ("1e") back as "": never read that as "no limit".
@@ -25,7 +28,7 @@ export default function ShopDailyCap({ shopId, lockedNote = null }: { shopId: st
   // An empty box removes a saved limit only as its own, named action
   // (lh-silent-failure review should-fix 3).
   // S2-041: an unsaved limit is named before the main save leaves the page.
-  useReportUnsaved("Daily order limit", value !== null && value !== (cap.data != null ? String(cap.data) : ""));
+  useReportUnsaved(t("sed.cap.unsaved"), value !== null && value !== (cap.data != null ? String(cap.data) : ""));
   const clearing = shown.trim() === "" && cap.data != null;
   const save = useMutation({
     mutationFn: () => {
@@ -33,7 +36,7 @@ export default function ShopDailyCap({ shopId, lockedNote = null }: { shopId: st
       return setDailyOrderCap(shown.trim() === "" ? null : Number(shown));
     },
     onSuccess: () => {
-      toast.success(clearing ? "The daily limit is removed." : "Saved.");
+      toast.success(clearing ? t("sed.cap.removed") : t("sed.cap.saved"));
       setValue(null);
       void qc.invalidateQueries({ queryKey: ["shops", "daily-cap", shopId] });
     },
@@ -41,7 +44,7 @@ export default function ShopDailyCap({ shopId, lockedNote = null }: { shopId: st
   });
   return (
     <div className="space-y-1.5">
-      <Label htmlFor="shop-daily-cap">Most orders you take a day (optional)</Label>
+      <Label htmlFor="shop-daily-cap">{t("sed.cap.label")}</Label>
       <div className="flex gap-2">
         <Input
           id="shop-daily-cap"
@@ -62,17 +65,17 @@ export default function ShopDailyCap({ shopId, lockedNote = null }: { shopId: st
           disabled={save.isPending || cap.isPending || cap.isError || value === null || !!lockedNote}
           onClick={() => save.mutate()}
         >
-          {clearing ? "Remove limit" : "Save"}
+          {clearing ? t("sed.cap.removeLimit") : t("sed.cap.save")}
         </Button>
       </div>
       {lockedNote && <p className="text-ds-11 text-muted-foreground" data-testid="shop-daily-cap-locked">{lockedNote}</p>}
       {cap.isError && (
         <p className="text-ds-13" role="alert">
           {shopsErrorMessage(cap.error)}{" "}
-          <InlineTextButton className="underline" onClick={() => void cap.refetch()}>Try again</InlineTextButton>
+          <InlineTextButton className="underline" onClick={() => void cap.refetch()}>{t("sed.tryAgain")}</InlineTextButton>
         </p>
       )}
-      <p className="text-ds-11 text-muted-foreground">Once a day is full, buyers can't pick it. Your order days are your open days above.</p>
+      <p className="text-ds-11 text-muted-foreground">{t("sed.cap.hint")}</p>
     </div>
   );
 }

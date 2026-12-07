@@ -290,7 +290,7 @@ describe("FTU-0516: the 2-hour reminder says where Directions is", () => {
     const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
     const defs = files.filter((f) => /CREATE\s+OR\s+REPLACE\s+FUNCTION\s+public\.sweep_helpr_start_reminders\s*\(/i.test(blankSqlComments(readFileSync(resolve(dir, f), "utf8"))));
     expect(defs.length).toBeGreaterThan(2);
-    const newest = blankSqlComments(readFileSync(resolve(dir, defs.at(-1)!), "utf8"));
+    const newest = blankSqlComments(readFileSync(resolve(dir, defs[defs.length - 1]), "utf8"));
     expect(newest).toContain("Tap to open the job, then More, then Directions.");
     expect(newest).not.toContain("Tap for directions.");
     expect(noticeInSpanish('"Mow" starts at 2:00 PM at 12 Oak St. Tap to open the job, then More, then Directions.')).toBe('"Mow" empieza a las 2:00 PM en 12 Oak St. Toque para abrir el trabajo, luego Más, luego Cómo llegar.');

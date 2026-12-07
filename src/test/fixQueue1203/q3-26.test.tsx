@@ -172,7 +172,8 @@ describe("Q3-26 no-shop dashboard", () => {
   it("V-458 V-461: an owed setup fee is named at the platform's live amount, from the first payout", async () => {
     fx.fee = 250;
     mount("/shops/dashboard", "/shops/dashboard", <ShopDashboardView embedded={false} />);
-    const fees = (await screen.findAllByTestId("shop-welcome-fees")).at(-1) as HTMLElement;
+    const feeNodes = await screen.findAllByTestId("shop-welcome-fees");
+    const fees = feeNodes[feeNodes.length - 1];
     expect(fees.textContent).toContain("A one-time $2.50 setup fee comes out of your first payout.");
     expect(fees.textContent).toContain("you keep the full price you set");
     expect(fees.textContent).toContain("its card fee comes out of your next payout");
@@ -185,7 +186,8 @@ describe("Q3-26 no-shop dashboard", () => {
   ])("V-458 V-461: %s: no setup fee is promised", async (_label, st) => {
     Object.assign(fx, st);
     mount("/shops/dashboard", "/shops/dashboard", <ShopDashboardView embedded={false} />);
-    const fees = (await screen.findAllByTestId("shop-welcome-fees")).at(-1) as HTMLElement;
+    const feeNodes = await screen.findAllByTestId("shop-welcome-fees");
+    const fees = feeNodes[feeNodes.length - 1];
     expect(fees.textContent).not.toMatch(/setup fee/);
     expect(fees.textContent).toContain("you keep the full price you set");
   });

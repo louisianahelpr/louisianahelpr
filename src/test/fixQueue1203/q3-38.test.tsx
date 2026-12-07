@@ -1,0 +1,197 @@
+/**
+ * Fix queue 12-03, packet Q3-38 (Declutter: the sold email, Set up selling's times, the Deliver explainer).
+ *
+ *   FTU-0572 (+ repeats FTU-0814, FTU-1198): "You sold" said "Hand it over as planned; you get paid after the handover"
+ *     with no time, no way, no next step, no 24 hours and no payout-setup line, and opened the top of Selling. It now
+ *     words the next step by declutter_orders.handover, names a booked pickup or meetup slot, says the 24 hours
+ *     (declutter_sale_final, 20261026155251), asks for payout setup when there is no ready account, and opens the sale.
+ *     FTU-0814's card line (dsl.youGetAfter) says the 24 hours too.
+ *   FTU-0988: the Deliver explainer says the miles are seller to buyer, that the drive to the pickup is unpaid, and
+ *     that location is needed for the photo checks.
+ *   V-238: Set up selling with saved times shows them (read only, with Change), so "where and when" is both answered.
+ *   V-239: the times picker shows the hours before a day is picked; the first day picked takes them.
+ *
+ * Stripe is LIVE on prod: the edge part runs the REAL stripe-webhook source through the edge harness with Stripe and
+ * Supabase doubled, so nothing reaches either.
+ *
+ * @mutate supabase/functions/_shared/declutterSellerEmail.ts |     return when ? `${what}: ${when}.` : "Open the sale to see how and when they'll pick it up."; |     return "Open the sale to see how and when they'll pick it up.";
+ * @mutate supabase/functions/_shared/declutterSellerEmail.ts |         next?.needsPayoutSetup ? " Set up payouts now so we can send it." : ""}`, |         ""}`,
+ * @mutate supabase/functions/_shared/declutterSellerEmail.ts |   if (h === "ship") return "Ship it as shown in the sale."; |   if (h === "ship") return "Open the sale to see the next step.";
+ * @mutate src/components/declutter/SellerSetup.tsx | {!needs.times && savedWindows.length > 0 && ( | {false && (
+ * @mutate src/components/declutter/DeclutterPickupTimes.tsx |       const range = ws[0] ? { starts: ws[0].starts, ends: ws[0].ends } : firstRange; |       const range = ws[0] ? { starts: ws[0].starts, ends: ws[0].ends } : DEFAULT_RANGE;
+ * @mutate src/components/declutter/DeclutterPickupTimes.tsx |           <RangeRow idBase="pw-first" w={firstRange} onChange={setFirstRange} /> |
+ * @mutate src/lib/i18n/enDeclSell.ts | "ddv.payA": "A {miles}-mile trip (seller to buyer) pays you", | "ddv.payA": "A {miles}-mile trip pays you",
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
+import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { loadEdgeFunction } from "../edge/harness";
+import { setEnv, resetEnv } from "../edge/mocks/deno-runtime";
+import { scenario, resetSupabaseMock } from "../edge/mocks/supabase";
+import { resetSharedMocks } from "../edge/mocks/shared";
+import { resetStripeMock, stripeMock } from "../edge/mocks/stripe";
+import { emailRenders, queuedEmails, resetEmailMocks } from "../edge/mocks/email";
+import { enDeclSell } from "@/lib/i18n/enDeclSell";
+import { esDeclSell } from "@/lib/i18n/esDeclSell";
+import { enDeliverId } from "@/lib/i18n/enDeliverId";
+import { esDeliverId } from "@/lib/i18n/esDeliverId";
+import type { PickupWindow } from "@/lib/declutter/api";
+
+const state = vi.hoisted(() => ({
+  places: [] as unknown[],
+  row: null as unknown,
+  windows: [] as unknown[],
+}));
+vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));
+vi.mock("@/hooks/useFeature", () => ({ useFeature: () => true, useFeatureStatus: () => ({ on: true, settled: true }) }));
+vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: {}, isLoading: false }) }));
+vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ underAge: false }) }));
+vi.mock("@/components/AppPage", () => ({ default: ({ title, children }: { title: string; children: React.ReactNode }) => (<main><h1>{title}</h1>{children}</main>) }));
+vi.mock("@/lib/declutter/lastSetup", () => ({ fetchLastSetup: async () => null }));
+vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({ ...(await orig<object>()), fetchMyPorchPlaces: async () => state.places }));
+vi.mock("@/lib/declutter/sellerDefaults", async (orig) => ({ ...(await orig<object>()), fetchSellerDefaults: async () => state.row }));
+vi.mock("@/lib/declutter/api", async (orig) => ({ ...(await orig<object>()), fetchMyPickupWindows: async () => state.windows }));
+
+import { SellerSetupGate } from "@/components/declutter/SellerSetup";
+import { PickupTimesEditor } from "@/components/declutter/DeclutterPickupTimes";
+
+const BUYER = "0000003e-0000-4000-8000-000000000001";
+const SELLER = "0000003e-0000-4000-8000-000000000002";
+const ORDER = "0000003e-0000-4000-8000-0000000000aa";
+
+type Rendered = { type: { name: string }; props: Record<string, string> };
+const soldRender = () => (emailRenders as Rendered[]).find((e) => /^(You sold|Vendió) /.test(e.props.title));
+
+async function pay(order: Record<string, unknown>, seller: Record<string, unknown> = {}) {
+  setEnv({
+    SUPABASE_URL: "https://x.supabase.co", SUPABASE_ANON_KEY: "anon-key", SUPABASE_SERVICE_ROLE_KEY: "service-key",
+    STRIPE_SECRET_KEY: "sk_live_q338", STRIPE_TEST_SECRET_KEY: "sk_test_q338", STRIPE_WEBHOOK_SECRET: "whsec_live",
+  });
+  const fn = await loadEdgeFunction("stripe-webhook");
+  stripeMock.webhooks.constructEventAsync.mockResolvedValue({
+    id: "evt_q338", type: "checkout.session.completed", livemode: true, created: 1_760_000_000,
+    data: { object: {
+      id: "cs_live_q338", mode: "payment", payment_status: "paid", payment_intent: "pi_q338", amount_total: 4600,
+      client_reference_id: ORDER,
+      metadata: { kind: "declutter_order", order_id: ORDER, buyer_id: BUYER, payer_id: BUYER, seller_id: SELLER },
+    } },
+  });
+  stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_q338", latest_charge: { created: 1_760_000_000, balance_transaction: { fee: 163 } } });
+  scenario.rpc.declutter_mark_order_paid = { result: "paid" };
+  scenario.rpc.declutter_order_items_named = '"Lamp"';
+  scenario.reads.profiles = {
+    rows: [{ email: "buyer@test.dev", user_id: BUYER }],
+    eqOverrides: [{ column: "user_id", value: SELLER, result: { rows: [{ email: "seller@test.dev", user_id: SELLER, full_name: "Sam Seller", language: null, ...seller }] } }],
+  };
+  scenario.reads.declutter_orders = { rows: [{ buyer_id: BUYER, seller_id: SELLER, items_cents: 2400, ...order }] };
+  const res = await fn.fetch(fn.request({ rawBody: "{}", headers: { "stripe-signature": "t=1,v1=x" } }));
+  expect(res.status).toBe(200);
+  return soldRender();
+}
+
+const READY = { stripe_account_id: "acct_ready", stripe_payouts_enabled: true };
+
+describe("Q3-38 edge: the seller's \"You sold\" email", () => {
+  beforeEach(() => { resetSupabaseMock(); resetSharedMocks(); resetStripeMock(); resetEmailMocks(); });
+  afterEach(() => resetEnv());
+
+  it("FTU-0572 FTU-1198 FTU-0814: a porch pickup names the booked time, the 24 hours, and opens the sale", async () => {
+    // Sat Dec 5 2026, 9-11 AM Central (CST, UTC-6).
+    const r = await pay({ handover: "porch", pickup_slot_start: "2026-12-05T15:00:00Z", pickup_slot_end: "2026-12-05T17:00:00Z" }, READY);
+    expect(r?.props.message).toBe(
+      'You sold "Lamp" for $24.00. The buyer has paid. Pickup: Sat, Dec 5 from 9:00 AM to 11:00 AM Central. You\'re paid 24 hours after the handover if the buyer reports no problem.',
+    );
+    expect(r?.props.message).not.toMatch(/as planned/);
+    expect(r?.props.actionUrl).toMatch(new RegExp(`/declutter\\?tab=selling&order=${ORDER}$`));
+    expect(r?.props.actionLabel).toBe("See the sale");
+  });
+
+  it("FTU-0572: a meetup says Meetup; no booked time says to open the sale; ship and delivery get their own next step", async () => {
+    expect((await pay({ handover: "meetup", pickup_slot_start: "2026-12-05T15:00:00Z", pickup_slot_end: "2026-12-05T17:00:00Z" }, READY))?.props.message)
+      .toMatch(/The buyer has paid\. Meetup: Sat, Dec 5 from 9:00 AM to 11:00 AM Central\. /);
+    resetEmailMocks();
+    expect((await pay({ handover: "pickup_home", pickup_slot_start: null }, READY))?.props.message)
+      .toMatch(/The buyer has paid\. Open the sale to see how and when they'll pick it up\. You're paid 24 hours/);
+    resetEmailMocks();
+    expect((await pay({ handover: "ship" }, READY))?.props.message).toMatch(/The buyer has paid\. Ship it as shown in the sale\. /);
+    resetEmailMocks();
+    const helpr = (await pay({ handover: "delivery" }, READY))?.props.message ?? "";
+    expect(helpr).toMatch(/A Helpr picks it up from you/);
+    expect(helpr).not.toMatch(/porch/i);
+  });
+
+  it("FTU-1198: a seller with no ready payout account is asked to set up payouts; a ready one is not", async () => {
+    expect((await pay({ handover: "porch" }, { stripe_account_id: null }))?.props.message).toMatch(/ Set up payouts now so we can send it\.$/);
+    resetEmailMocks();
+    expect((await pay({ handover: "porch" }, { stripe_account_id: "acct_x", stripe_payouts_enabled: false }))?.props.message).toMatch(/Set up payouts now/);
+    resetEmailMocks();
+    expect((await pay({ handover: "porch" }, READY))?.props.message).not.toMatch(/Set up payouts/);
+  });
+
+  it("FTU-0572: the Spanish email has the same branches", async () => {
+    const r = await pay({ handover: "porch", pickup_slot_start: "2026-12-05T15:00:00Z", pickup_slot_end: "2026-12-05T17:00:00Z" }, { ...READY, language: "es" });
+    expect(r?.props.message).toMatch(/^Vendió "Lamp" por \$24\.00\. El comprador ya pagó\. Recogida: .+\(hora del centro\)\. Le pagamos 24 horas después de la entrega/);
+    expect(r?.props.actionLabel).toBe("Ver la venta");
+    expect(queuedEmails.some((e) => (e as { templateName?: string }).templateName === "declutter_sold")).toBe(true);
+  });
+});
+
+describe("Q3-38 copy", () => {
+  it("FTU-0814: the paid card's money line says the 24 hours, in English and Spanish", () => {
+    expect(enDeclSell["dsl.youGetAfter"]).toBe("You get {amount}{parts} 24 hours after the handover, if the buyer reports no problem.");
+    expect(esDeclSell["dsl.youGetAfter"]).toMatch(/24 horas después de la entrega/);
+  });
+
+  it("FTU-0988: the Deliver explainer says seller to buyer, the unpaid drive and the location check, in both languages", () => {
+    expect(enDeclSell["ddv.payA"]).toBe("A {miles}-mile trip (seller to buyer) pays you");
+    expect(esDeclSell["ddv.payA"]).toMatch(/del vendedor al comprador/);
+    for (const body of [enDeclSell["ddv.howBody"], enDeliverId["ddv.q4.howBodyId"]]) {
+      expect(body).toMatch(/Your drive to the pickup isn't paid\. Turn on location: the pickup and drop-off photos are checked at the address\./);
+      expect(body).not.toMatch(/—/);
+    }
+    for (const body of [esDeclSell["ddv.howBody"], esDeliverId["ddv.q4.howBodyId"]]) {
+      expect(body).toMatch(/El viaje hasta la recogida no se paga\. Active la ubicación/);
+    }
+  });
+});
+
+describe("Q3-38 Set up selling's times", () => {
+  beforeEach(() => Object.assign(state, { places: [], row: null, windows: [] }));
+  afterEach(cleanup);
+
+  it("V-238: a seller with saved times but no address sees the times, read only, with Change", async () => {
+    state.windows = [{ weekday: 6, starts_local: "09:00:00", ends_local: "12:00:00" }];
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={qc}><MemoryRouter><SellerSetupGate><p>form</p></SellerSetupGate></MemoryRouter></QueryClientProvider>);
+    await screen.findByRole("heading", { name: "Set up selling" });
+    expect(document.querySelector("[data-setup-times]")).toBeNull();
+    const saved = document.querySelector("[data-setup-saved-times]");
+    expect(saved).not.toBeNull();
+    expect(saved?.querySelector("[data-setup-saved-times-line]")?.textContent).toBe("Saturdays 9:00 AM–12:00 PM");
+    expect(screen.getByRole("link", { name: "Change" }).getAttribute("href")).toBe("/declutter/settings");
+  });
+
+  it("V-239: the hours show before a day is picked, and the first day picked takes them", () => {
+    let latest: PickupWindow[] = [];
+    function Harness() {
+      const [ws, setWs] = useState<PickupWindow[]>([]);
+      latest = ws;
+      return <PickupTimesEditor windows={ws} setWindows={setWs} />;
+    }
+    render(<Harness />);
+    expect(screen.getByText("Hours for the days you pick:")).toBeTruthy();
+    const from = document.getElementById("pw-first-from") as HTMLSelectElement;
+    const to = document.getElementById("pw-first-to") as HTMLSelectElement;
+    expect(from).not.toBeNull();
+    expect(to).not.toBeNull();
+    fireEvent.change(from, { target: { value: "17:00" } });
+    fireEvent.change(to, { target: { value: "20:00" } });
+    fireEvent.click(screen.getByRole("button", { name: "Saturday" }));
+    expect(latest).toEqual([{ weekday: 6, starts: "17:00", ends: "20:00" }]);
+    // Removing the last day keeps its hours for the next pick.
+    fireEvent.click(screen.getByRole("button", { name: "Saturday" }));
+    expect((document.getElementById("pw-first-from") as HTMLSelectElement).value).toBe("17:00");
+  });
+});

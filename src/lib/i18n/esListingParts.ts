@@ -589,4 +589,6 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.ld.dropExample": "Ejemplo: un artículo de {price} baja a {first} la primera tarde y nunca baja de {lowest}.",
   "lp.sr.dropsStartDollars": "Su precio baja {step} cada tarde que no se vende, nunca a menos de {floor}",
   "lp.sr.dropsFloorDollars": "{step} menos cada tarde, mínimo {floor}",
+  // Fix queue 12-03 Q3-38 (V-239)
+  "lp.pt.firstHours": "Horario para los días que elija:",
 };

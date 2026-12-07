@@ -84,7 +84,7 @@ function order(container: HTMLElement): string[] {
     .map((el) => el.getAttribute("aria-label") ?? document.getElementById(el.getAttribute("aria-labelledby") ?? "")?.textContent?.trim() ?? "");
 }
 
-const PAY = /A 5-mile trip pays you/;
+const PAY = /A 5-mile trip \(seller to buyer\) pays you/;
 
 beforeEach(() => {
   state.vehicle = null;

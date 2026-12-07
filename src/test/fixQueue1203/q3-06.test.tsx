@@ -6,7 +6,7 @@
  * JOB-381 (+FTU-0418): Reviews' empty state spoke only to Helprs and said reviews show "within minutes"; reviews are
  *   two-way and stay private until both have reviewed, or 14 days.
  * JOB-113 (+FTU-0281): the card-hold sentence under Stripe's button was a three-colon run-on and the button said
- *   "Pay"; short sentences now, the setup fee "(charged once per account)", and the hold's button says "Book".
+ *   "Pay"; short sentences now, the setup fee in its own sentence, and the hold's button says "Book".
  * V-333 / FTU-0431: "Instant release" said instant and "paid 3 days later" in one breath and never said what the
  *   Helpr Guarantee is. The switch is "Approve finished jobs for me", and the line says what the 48 hours are for.
  * FTU-0419: a tapped tip pill was not saved while the switch line already stated it. A pill now saves at once, the
@@ -105,10 +105,11 @@ describe("Q3-06", () => {
     expect(src).not.toMatch(/within minutes|People you work for|Everyone who hires you/);
   });
 
-  it("JOB-113 / FTU-0281: the hold sentence is short, names the fee once per account, and the button says Book", () => {
+  it("JOB-113 / FTU-0281: the hold sentence is short, gives the fee its own sentence, and the button says Book", () => {
     const line = CARD_HOLD_COPY.checkout(5200, 200);
-    expect(line).toBe("Paying by card? Your card is held for $52, including the one-time $2 setup fee (charged once per account), not charged. You're only charged when you hire someone. Paying by bank? It's charged now. Either way, the money is held until the job is done.");
+    expect(line).toBe("Paying by card? Your card is held for $52, not charged. That includes a one-time $2 setup fee. You only ever pay it once. You're only charged when you hire someone. Paying by bank? It's charged now. Either way, the money is held until the job is done.");
     expect(line).not.toContain(":");
+    expect(line).not.toMatch(/once per account\)?, not charged/);
     expect(CARD_HOLD_COPY.held(5200, 200)).not.toMatch(/already paid by then|:/);
     expect(code("supabase/functions/create-payment/index.ts")).toContain('...(holdPlan ? { submit_type: "book" as const } : {}),');
   });

@@ -42,10 +42,9 @@ export const CARD_HOLD_COPY = {
   // every screen: you're only charged when you hire (held now, or saved and held later for a job far out).
   postPromise: "Pay by card and you're only charged when you hire a Helpr. Pay by bank and it's charged when you post. Either way the money is held until the job is done.",
   // JOB-113 / FTU-0281: short sentences, no colons; the Stripe button says "Book" (submit_type, create-payment).
-  checkout: (amountCents: number, feeCents = 0) => {
-    const note = setupFeeNote(feeCents);
-    return `Paying by card? Your card is held for ${holdDollars(amountCents)}${note.including}${note.once}, not charged. You're only charged when you hire someone. Paying by bank? It's charged now. Either way, the money is held until the job is done.`;
-  },
+  // Review: with a fee, "(charged once per account), not charged" sat side by side; the fee gets its own sentence.
+  checkout: (amountCents: number, feeCents = 0) =>
+    `Paying by card? Your card is held for ${holdDollars(amountCents)}, not charged.${feeCents > 0 ? ` That includes a one-time ${holdDollars(feeCents)} setup fee. You only ever pay it once.` : ""} You're only charged when you hire someone. Paying by bank? It's charged now. Either way, the money is held until the job is done.`,
   heldTitle: "Your card is on hold",
   held: (amountCents: number, feeCents = 0) => {
     const note = setupFeeNote(feeCents);

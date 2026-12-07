@@ -221,6 +221,9 @@ export const enJobWorking = {
   "jw.page.reportProblem": "Report a problem",
   "jw.page.applyNext": "Free to apply. The person who posted it picks who to hire, and we'll let you know if it's you.",
   "jw.page.applyNextName": "Free to apply. {name} picks who to hire, and we'll let you know if it's you.",
+  // Fix queue 12-03 Q3-33 (FTU-1738): the "Nice work" sheet's step while payout setup is not done.
+  "jw.done.payoutSetup": "Finish payout setup",
+  "jw.done.payoutSetupDetail": "Your pay waits until your bank is added",
 } as const;
 
 addEnglish(enJobWorking);

@@ -2,7 +2,7 @@
  * FIX QUEUE 1203 Q3-33: the hired Helpr's job page carries what the Working card has (FTU-0514), and the page says
  * the pay waits on payout setup (FTU-1738).
  *
- * useHelprPageMore: "Directions" (the street in Maps), "Running late" (on the day, before arrival: ConfirmedSection's
+ * useHelprPageMore: "Directions" (the street in Maps, through a real link: openMapsLink), "Running late" (on the day, before arrival: ConfirmedSection's
  * canSayLate, the same RunningLateSheet) and "Report a problem" (from On my way on, never on a disputed or approved
  * job: ActiveJobSection's showReport, the same DisputeDialog), all in the page's More options. Cancel job and Ask for
  * a new date or time are useHelprPageExits'.
@@ -15,7 +15,7 @@
 import { lazy, Suspense, useState, type ReactNode } from "react";
 import { PayoutSetupJobNotice } from "@/components/payouts/PayoutSetupJobNotice";
 import { formatPriceFloor } from "@/lib/format";
-import { mapsSearchUrl } from "@/lib/mapsLink";
+import { openMapsLink } from "@/lib/mapsLink";
 import { todayLocalISO } from "@/lib/dateUtils";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobWorking";
@@ -44,7 +44,7 @@ export function useHelprPageMore({ job, userId, hired, posterName, onChanged }: 
   const actions: RowAction[] = [];
   const where = job.location;
   if (where) {
-    actions.push({ key: "directions", label: t("jw.page.directions"), go: () => { window.open(mapsSearchUrl(where), "_blank", "noopener"); }, inMenu: true });
+    actions.push({ key: "directions", label: t("jw.page.directions"), go: () => openMapsLink(where), inMenu: true });
   }
   const posterId = job.customer_id;
   const canSayLate = !!posterId && job.date_needed?.slice(0, 10) === todayLocalISO() && !job.helper_arrived_at;

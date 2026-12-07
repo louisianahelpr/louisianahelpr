@@ -467,4 +467,5 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.fv.giveAwayFab": "Regalar",
   "decl.fv.farther": "Más lejos",
   "decl.share.postPaidNoOffers": "Vendo mi {what} por {price}{where}. Cómprelo aquí: {url}",
+  "decl.item.askShort": "Preguntar",
 };

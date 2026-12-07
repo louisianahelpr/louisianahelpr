@@ -13,6 +13,8 @@
 import { describe, expect, it } from "vitest";
 import { enDeclutter } from "@/lib/i18n/enDeclutter";
 import { esDeclutter } from "@/lib/i18n/esDeclutter";
+import { enQuestions } from "@/lib/i18n/enQuestions";
+import { esQuestions } from "@/lib/i18n/esQuestions";
 import { groupPostText } from "@/lib/declutter/listingShare";
 
 const URL = "https://louisianahelpr.com/declutter/item/abc";
@@ -22,6 +24,15 @@ describe("Q3-44 Declutter words", () => {
   it("DEC-075 FTU-0471 FTU-0771 FTU-1051 FTU-1764: the ask button says it asks a question, in English and Spanish", () => {
     expect(enDeclutter["decl.item.messageSeller"]).toBe("Ask the seller a question");
     expect(esDeclutter["decl.item.messageSeller"]).toBe("Hacer una pregunta al vendedor");
+    // The visible word beside the question bubble (render proof: declutterItemPage.test.tsx "owner pick 1").
+    expect(enDeclutter["decl.item.askShort"]).toBe("Ask");
+    expect(esDeclutter["decl.item.askShort"]).toBe("Preguntar");
+  });
+
+  it("FTU-0471 FTU-0771 FTU-1051 FTU-1764: the line by the Ask box says questions are public and private messages open after buying", () => {
+    expect(enQuestions["dq.rules"]).toBe("Everyone can see questions and answers. Contact info is not allowed. After you buy, you can message the seller privately.");
+    expect(esQuestions["dq.rules"]).toBe("Todos pueden ver las preguntas y respuestas. No se permiten datos de contacto. Después de comprar, puede enviarle un mensaje privado al vendedor.");
+    expect(enQuestions["dq.rules"]).not.toMatch(/\u2014/);
   });
 
   it("DEC-052 FTU-0772 FTU-0852: the group post never promises messages; offers off says Buy it here", () => {

@@ -339,6 +339,8 @@ export const enDeclutter = {
   "decl.fv.giveAwayFab": "Give away",
   // DEC-052 (Q3-44): the group post for a priced item with offers turned off.
   "decl.share.postPaidNoOffers": "Selling my {what} for {price}{where}. Buy it here: {url}",
+  // FTU-0471 (Q3-44): the visible word on the seller row's ask button (its full name stays decl.item.messageSeller).
+  "decl.item.askShort": "Ask",
 } as const;
 
 addEnglish(enDeclutter);

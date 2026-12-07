@@ -454,6 +454,11 @@ describe("the photo-first Declutter item page", () => {
     open();
     const ask = await screen.findByRole("button", { name: "Ask the seller a question" });
     expect(ask.closest("[data-seller-row]")).not.toBeNull();
+    // FTU-0471 FTU-0771 FTU-1051 FTU-1764 (Q3-44): a sighted buyer sees a question bubble and the word "Ask", never a
+    // bare chat bubble that reads as a private message.
+    expect(ask.textContent).toBe("Ask");
+    expect(ask.querySelector("svg.lucide-message-circle-question")).not.toBeNull();
+    expect(ask.querySelector("svg.lucide-message-circle")).toBeNull();
     expect(ask.closest("a")).toBeNull();
     expect(ask.closest("[data-declutter-buybar]")).toBeNull();
     await screen.findByRole("button", { name: "Ask" });

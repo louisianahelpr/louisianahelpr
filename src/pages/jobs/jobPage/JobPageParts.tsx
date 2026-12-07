@@ -38,7 +38,7 @@ import { helperProgress } from "@/pages/jobs/appliedJobCard/steps/helperProgress
 import type { Job } from "@/components/job-card/activityConstants";
 import { isFlatFeeJob, isGiveawayFixedPayJob } from "@/lib/helprFlatFee";
 import { cancellationHelperShare } from "@/lib/cancellationHelperShare";
-import { jobStartDateTime } from "@/lib/dateUtils";
+import { hasJobStarted, jobStartDateTime } from "@/lib/dateUtils";
 import { NextStep, type NextStepValue } from "@/components/ui/NextStep";
 import { isExpiredListing } from "@/lib/expiredListing";
 import { jobNextStep } from "@/components/tracker/jobNextStep";
@@ -101,7 +101,7 @@ export function JobTracker({ job, side, trackingStatus = null, pendingApplicants
   if (progress.unpaid) return null;
   // THE STATUS LINE IS THE NEXT STEP (owner 11-01 12:05 PM): what to do or who we wait on, with its deadline, ABOVE the
   // bar (mockups 4 and 5); the bar draws no line of its own under it. Off the path the tracker keeps its own words.
-  const step = hideNext ? null : continueStep ?? jobNextStep(progress, { side, otherFirst, pendingApplicants, offerOut, offerUntil, noShowRepostedOn, helprCancelled, approveLeft, crew: job.is_group_job === true });
+  const step = hideNext ? null : continueStep ?? jobNextStep(progress, { side, otherFirst, pendingApplicants, offerOut, offerUntil, noShowRepostedOn, noShowStartPassed: noShowRepostedOn != null && hasJobStarted(job.date_needed, job.start_time ?? null), helprCancelled, approveLeft, crew: job.is_group_job === true });
   return (
     <div data-job-tracker="" className="space-y-3">
       {step && <NextStep value={step} />}

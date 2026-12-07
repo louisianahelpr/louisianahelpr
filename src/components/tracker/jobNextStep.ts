@@ -20,6 +20,8 @@ function laTime(ms: number): string {
 export function jobNextStep(
   progress: JobProgressState,
   o: { side: "poster" | "helpr"; otherFirst?: string | null; pendingApplicants?: number; offerOut?: boolean; offerUntil?: string | null; noShowRepostedOn?: string | null; approveLeft?: string | null; crew?: boolean;
+    /** FTU-0382: the reposted job's own date and time have passed, so no Helpr can see or apply to it. */
+    noShowStartPassed?: boolean;
     /** Q2693: the hired Helpr cancelled and the job went back up (their closed application): who, and when. */
     helprCancelled?: { name: string | null; at: string } | null },
 ): NextStepValue | null {
@@ -50,6 +52,9 @@ export function jobNextStep(
     if (gone && n === 0) return { who: "info", text: gone.text, body: gone.next };
     if (n > 0) return { who: "you", text: t("ns.choose"), by: t("ns.applied", { n }), ...(gone ? { body: gone.body } : {}) };
     // JA-27: a no-show put the job back up; the line says so (the reposted day), never only "Waiting for Helprs".
+    // FTU-0382 (fix queue 12-03 Q3-23): the repost keeps the date that already passed, and Browse lists only jobs still
+    // ahead, so "waiting for Helprs to apply" waited on nobody. Say the two real ways out.
+    if (o.noShowRepostedOn != null && o.noShowStartPassed) return { who: "you", text: t("ns.noShowPickDate"), body: t("ns.noShowPickDateBody") };
     if (o.noShowRepostedOn != null) return { who: "info", text: o.noShowRepostedOn ? t("ns.noShowOn", { day: o.noShowRepostedOn }) : t("ns.noShow"), by: t("ns.waitApply") };
   }
   // Marked done: the poster's step is the approval, and the review window is IN the line (owner 11-01, live Done-stage

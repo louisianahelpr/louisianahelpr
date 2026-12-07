@@ -1717,7 +1717,7 @@ describe("the poster acts on the job page (LEAD-JOBPAGE-LAYOUT, owner 2026-10-31
   });
 
   // F300 (audit 11-10): the unpaid draft still offered "Copy a link to this job", a link to a job nobody can see.
-  // @mutate src/pages/jobs/jobPage/JobPage.tsx |   const canShare = open && !jobIsUnfundedDraft(job); |   const canShare = open;
+  // @mutate src/pages/jobs/jobPage/JobPage.tsx |   const canShare = open && !jobIsUnfundedDraft(job) && |   const canShare = open &&
   it("an unpaid draft offers no share link; a paid open job does", () => {
     // L23 (audit 11-21): with nobody applied, the "No applicants yet" card's own button is the share.
     const shareName = /^(Share this job|Copy a link to this job|Copy link to this job|Copy job link|Share job)$/;

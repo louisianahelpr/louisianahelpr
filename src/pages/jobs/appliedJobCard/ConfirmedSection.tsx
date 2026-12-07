@@ -3,7 +3,7 @@ import { JobActionChip, JobStepPrimaryButton } from "@/components/job-card/JobAc
 import { JobStepCard } from "@/components/job-card/JobStepCard";
 import { HelperCancelBookingDialog } from "./HelperCancelBookingDialog";
 import { wordInLang } from "@/lib/i18n/inLang";
-import { MessageSquare, CalendarX2, CalendarClock, Clock } from "lucide-react";
+import { MessageSquare, CalendarX2, CalendarClock, Clock, HelpCircle } from "lucide-react";
 import { RunningLateSheet } from "@/components/job-card/RunningLateSheet";
 import { ScheduleChangeAskDialog, usePendingScheduleChange } from "@/components/schedule/ScheduleChangeControl";
 import { scheduleChangeAllowed } from "@/components/series/JobSeriesCardControls";
@@ -152,6 +152,15 @@ export function ConfirmedSection({ app, job, userId, initialTracking, navigate }
         ...(startPassed
           ? []
           : [
+              /* FTU-0510 (fix queue 12-03 Q3-23): the whole job day in Help, so a first-time Helpr can plan it. In More,
+                 like every move but the primary (owner 2026-10-08); before the start, while there is a day to plan. */
+              <JobActionChip
+                key="how-the-day-works"
+                icon={HelpCircle}
+                label={wordInLang("jw.howTheDayWorks", "How the day works")}
+                tone="neutral"
+                onClick={() => navigate("/help#faq-finding-work")}
+              />,
               <JobActionChip
                 key="cancel"
                 icon={CalendarX2}

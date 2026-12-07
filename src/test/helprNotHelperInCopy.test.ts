@@ -115,4 +115,4 @@ describe("user-visible copy says Helpr, never helper", () => {
 });
 
 // Shown able to fail 2026-09-21 on a real, user-visible empty-state string.
-// @mutate src/components/job-card/ActivityEmptyState.tsx | "Post a job and Helprs near you can apply." | "Post a job and helpers near you can apply."
+// @mutate src/components/job-card/ActivityEmptyState.tsx | Helprs near you apply and you pick one. We hold | helpers near you apply and you pick one. We hold

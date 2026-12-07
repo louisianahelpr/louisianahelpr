@@ -842,7 +842,8 @@ export const HELPER_WAIT: Record<HelperWait, WaitCopy> = {
   reported_no_show: { detail: "Reported as a no-show" },
   /* The reason, when the job has one, follows as the line's `suffix`. */
   cancelled: { detail: "Cancelled" },
-  applied: { detail: "They haven't replied yet" },
+  // FTU-0325 (fix queue 12-03 Q3-23): posters pick a Helpr, they don't "reply"; "hasn't replied" read as a message owed.
+  applied: { detail: "Waiting for them to pick a Helpr" },
   offer: { detail: "Accept or decline it" },
   /* Its answer window closed (offerClock): filed under Cancelled with the
      card's own "This offer has expired" (owner, 2026-10-03). */
@@ -1223,7 +1224,7 @@ const POSTER_NAMED: Partial<Record<PosterWait, (name: string, job: Job) => strin
   started_no_checkin: (n) => inLang("cl.pn.started_no_checkin", `${firstName(n)} hasn't said they're on the way`, { name: firstName(n) }),
 };
 const HELPER_NAMED: Partial<Record<HelperWait, (name: string) => string>> = {
-  applied: (n) => inLang("cl.hn.applied", `${n} hasn't replied yet`, { name: n }),
+  applied: (n) => inLang("cl.hn.applied", `Waiting for ${n} to pick a Helpr`, { name: n }),
   offer: (n) => inLang("cl.hn.offer", `${n} offered you this job`, { name: n }),
   confirm_booking: (n) => inLang("cl.hn.offer", `${n} offered you this job`, { name: n }),
   submitted: (n) => inLang("cl.hn.submitted", `With ${n} for approval`, { name: n }),

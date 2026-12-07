@@ -292,6 +292,10 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
         a: "Un perfil completo (foto, descripción, habilidades) ayuda a que la gente confíe en usted más rápido. Conteste rápido: la gente nota cuando uno responde pronto.",
       },
       {
+        q: "Su primer trabajo como Helpr: cómo es el día",
+        a: `Confirme el día antes en la tarjeta del trabajo, o el trabajo se ofrece a otros Helprs. "Voy en camino" se activa 2 horas antes del inicio, cuando su identificación ya esté verificada. Al llegar, toque "Ya llegué", y la persona que lo publicó lo confirma, a menos que su ubicación ya lo haya hecho. Agregue una foto de antes y toque Empezar a trabajar. Al terminar, agregue una foto de después y márquelo como hecho. Puede hacerlo 30 minutos después de llegar. Tienen ${APPROVAL_WINDOW_HOURS} horas para aprobarlo. Se le paga ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} días después, y su banco lo muestra ${STANDARD_PAYOUT_WINDOW_ES}.`,
+      },
+      {
         q: "¿Cuándo me pagan?",
         a: `Se le paga ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} días después de que la persona que publicó el trabajo lo aprueba. Su banco lo muestra ${STANDARD_PAYOUT_WINDOW_ES}. ${SETUP_FEE_PHRASE_ES.charAt(0).toUpperCase()}${SETUP_FEE_PHRASE_ES.slice(1)} se descuenta de su primer pago, a menos que ya lo haya pagado en un trabajo que usted publicó.`,
       },

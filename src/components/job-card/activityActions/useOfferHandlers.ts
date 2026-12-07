@@ -454,6 +454,9 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
       if (!(user && (await deps.promptPayoutAfterHire?.(user.id)))) {
         setPaymentHeldWho({ name: null, dateNeeded: null, jobId: app.job_id });
         window.setTimeout(() => setPaymentHeldSide("helpr"), SUCCESS_MOMENT_LIFETIME_MS + 250);
+      } else {
+        // FTU-0323: the "You're hired" steps open once the payout pop-up closes (ActivityOfferDialogs); this job's.
+        setPaymentHeldWho({ name: null, dateNeeded: null, jobId: app.job_id });
       }
       await refresh();
       // FTU-0318: the Active chip, never the hidden legacy "accepted" filter (All lit, other cards gone).
@@ -475,6 +478,9 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
   if (!(await deps.promptPayoutAfterHire?.(user.id))) {
     setPaymentHeldWho({ name: null, dateNeeded: null, jobId: app.job_id });
     setPaymentHeldSide("helpr");
+  } else {
+    // FTU-0323: the "You're hired" steps open once the payout pop-up closes (ActivityOfferDialogs); this job's.
+    setPaymentHeldWho({ name: null, dateNeeded: null, jobId: app.job_id });
   }
 
   hapticSuccess();

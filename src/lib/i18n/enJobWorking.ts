@@ -148,6 +148,35 @@ export const enJobWorking = {
   "jw.done.payNext": "Approved. Your pay goes out with the next payout.",
   "jw.done.tippedNamed": "{name} tipped you {amount}",
   "jw.done.tipped": "You got a {amount} tip",
+  // Fix queue 12-03 Q3-23 (FTU-0510): the confirmed card's link to the job day in Help.
+  "jw.howTheDayWorks": "How the day works",
+  // Fix queue 12-03 Q3-23 (FTU-0249, FTU-0337, FTU-1131): the Posted / Working empty panel, in both languages.
+  "jw.empty.postedTitle": "Nothing posted yet",
+  "jw.empty.workingTitle": "Nothing here yet",
+  "jw.empty.postedBody": "Post the job and your price. Helprs near you apply and you pick one. We hold your payment until it's done.",
+  "jw.empty.workingBody": "Jobs you apply to, get offered, or are hired for show up here.",
+  "jw.empty.viewTitle": "No jobs in this view",
+  "jw.empty.bucket.needs_you": "Nothing needs you right now",
+  "jw.empty.bucket.waiting": "Nothing waiting",
+  "jw.empty.bucket.scheduled": "No upcoming jobs",
+  "jw.empty.bucket.done": "No finished jobs yet",
+  "jw.empty.bucket.cancelled": "No cancelled jobs",
+  "jw.empty.searchElsewhere": "No matches under {label}. {where} match your search.",
+  "jw.empty.searchNone": "No jobs match your search. Try a different word.",
+  "jw.empty.inBucket": "{n} in {label}",
+  "jw.empty.and": "and",
+  "jw.empty.bucketBody": "Nothing in {label} right now.",
+  "jw.empty.postJob": "Post a job",
+  "jw.empty.browseJobs": "Browse jobs",
+  "jw.empty.show": "Show {label} ({n})",
+  "jw.empty.clearSearch": "Clear search",
+  // Fix queue 12-03 Q3-23 (FTU-0325): under a pending application, what happens next.
+  "jw.pendingNextNamed": "If {name} picks you, you'll get an offer here to accept or decline. Nothing is booked until you accept.",
+  "jw.pendingNext": "If you're picked, you'll get an offer here to accept or decline. Nothing is booked until you accept.",
+  // Fix queue 12-03 Q3-23 (FTU-0421): the review box says the words are public, held, and final.
+  "rv.placeholderPublic": "Add a few words (shown on their profile)",
+  "rv.rulesNamed": "{name} won't see your review until they leave theirs, or after 14 days. You can't change it once it's sent.",
+  "rv.rules": "They won't see your review until they leave theirs, or after 14 days. You can't change it once it's sent.",
 } as const;
 
 addEnglish(enJobWorking);

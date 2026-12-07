@@ -12,13 +12,16 @@ import { jobAwaitsBankPayment } from "@/lib/pendingBankPayment";
 
 
 /** Area 03 L13: each empty Posted bucket's own title (the chip's word). */
-const POSTED_EMPTY_TITLE: Record<string, string> = {
+const POSTED_EMPTY_TITLE_EN: Record<string, string> = {
   needs_you: "Nothing needs you right now",
   waiting: "Nothing waiting",
   scheduled: "No upcoming jobs",
   done: "No finished jobs yet",
   cancelled: "No cancelled jobs",
 };
+/** FTU-1131 (fix queue 12-03 Q3-23): every word on this panel reads the member's language (jw.empty.* in enJobWorking). */
+const postedEmptyTitles = (): Record<string, string> =>
+  Object.fromEntries(Object.entries(POSTED_EMPTY_TITLE_EN).map(([k, en]) => [k, wordInLang(`jw.empty.bucket.${k}`, en)]));
 
 /**
  * ActivityEmptyState — the empty / error / no-matches panel shown when the
@@ -124,14 +127,16 @@ export function ActivityEmptyState({
   // JOB-219: a poster whose job waits on a bank payment was told "Nothing posted yet" right under that job and handed a
   // primary "Post a job" (a second payment). Say the job is on its way; posting another is the quiet option.
   const bankPending = isPosted && isTrulyEmpty && !hasSearch && !!bankPendingJobs?.some(jobAwaitsBankPayment);
+  const POSTED_EMPTY_TITLE = postedEmptyTitles();
   const title = bankPending
     ? wordInLang("jw.bankPendingTitle", "Your job is almost posted")
     : quotesEmpty
     ? wordInLang("jw.emptyQuotesTitle", "Nothing here yet")
     : isLiveEmpty
-    ? (isPosted ? "Nothing posted yet" : "No jobs yet")
+    // FTU-0337: an empty Working says what will collect here, not "No jobs yet".
+    ? (isPosted ? wordInLang("jw.empty.postedTitle", "Nothing posted yet") : wordInLang("jw.empty.workingTitle", "Nothing here yet"))
     : isPosted && !hasSearch && POSTED_EMPTY_TITLE[statusFilter] ? POSTED_EMPTY_TITLE[statusFilter]
-    : "No jobs in this view";
+    : wordInLang("jw.empty.viewTitle", "No jobs in this view");
   // Cross-tab nudge: posted-empty hints at the helper side, applied-empty
   // hints at posting. For the filtered-but-empty case the copy depends on
   // *why* it's empty — a search with no hits, an "all" filter (no other
@@ -168,11 +173,11 @@ export function ActivityEmptyState({
   const searchElsewhere = (statusLabels ?? [])
     .filter((f) => f.key !== statusFilter && f.key !== "all" && (searchMatchCounts?.[f.key] ?? 0) > 0);
   const searchJumpTo = searchElsewhere[0];
-  const searchElsewhereText = searchElsewhere.map((f) => `${searchMatchCounts?.[f.key]} in ${f.label}`);
+  const searchElsewhereText = searchElsewhere.map((f) => wordInLang("jw.empty.inBucket", `${searchMatchCounts?.[f.key]} in ${f.label}`, { n: searchMatchCounts?.[f.key] ?? 0, label: f.label }));
   const searchElsewhereLine =
     searchElsewhereText.length <= 1
       ? searchElsewhereText[0]
-      : `${searchElsewhereText.slice(0, -1).join(", ")} and ${searchElsewhereText[searchElsewhereText.length - 1]}`;
+      : `${searchElsewhereText.slice(0, -1).join(", ")} ${wordInLang("jw.empty.and", "and")} ${searchElsewhereText[searchElsewhereText.length - 1]}`;
   const body = bankPending
     ? wordInLang("jw.bankPendingBody", "It goes live for Helprs as soon as your bank payment arrives, usually within 4 business days. Nothing else to do.")
     : quotesEmpty
@@ -180,22 +185,24 @@ export function ActivityEmptyState({
     : bucketEmpty
     ? wordInLang("jw.emptyDoneBody", "Jobs move here once they're marked done.")
     : isLiveEmpty
+    // FTU-0249: a first-time poster learns how hiring works here: price, Helprs apply, you pick, the money is held.
+    // Three lines at 375 (MAIN_TAB_EMPTY_BODY_LINES, Q1558).
     ? (isPosted
-        ? "Post a job and Helprs near you can apply."
-        : "Apply to jobs near you.")
+        ? wordInLang("jw.empty.postedBody", "Post the job and your price. Helprs near you apply and you pick one. We hold your payment until it's done.")
+        : wordInLang("jw.empty.workingBody", "Jobs you apply to, get offered, or are hired for show up here."))
     : hasSearch
       ? (searchElsewhereLine
-          ? `No matches under ${activeLabel.toLowerCase()} — ${searchElsewhereLine} ${
+          ? wordInLang("jw.empty.searchElsewhere", `No matches under ${activeLabel.toLowerCase()}. ${searchElsewhereLine} ${
               searchElsewhere.length === 1 && searchMatchCounts?.[searchElsewhere[0].key] === 1 ? "matches" : "match"
-            } your search.`
-          : "No jobs match your search — try a different term.")
+            } your search.`, { label: activeLabel.toLowerCase(), where: searchElsewhereLine })
+          : wordInLang("jw.empty.searchNone", "No jobs match your search. Try a different word."))
       // An empty "All" with no search is isLiveEmpty above (Q2609).
       : (
         // H4 (Cowork audit 2026-10-20): "Nothing under scheduled — but you
         // have 14 in Needs You, 2 in Waiting…" restated the status boxes right
         // above it, with an old label. Say what is empty, in the box's word;
         // the button below still jumps to where the jobs are.
-        `Nothing in ${activeLabel} right now.`);
+        wordInLang("jw.empty.bucketBody", `Nothing in ${activeLabel} right now.`, { label: activeLabel }));
   // Each tab's own next step (Q2610): Posted -> Post a job, Working -> Browse jobs.
   // "job", not "task" — the nav, the feed heading and the Messages empty
   // state all say job.
@@ -206,7 +213,7 @@ export function ActivityEmptyState({
       onClick={ctaTo === "/post-job" ? ageGate("post", () => onNavigate(ctaTo)) : () => onNavigate(ctaTo)}
       {...(ctaTo === "/post-job" ? ageGatedProps("post") : {})}
     >
-      {ctaLabel}
+      {wordInLang(isPosted ? "jw.empty.postJob" : "jw.empty.browseJobs", ctaLabel)}
     </BarkPillButton>
   );
   // The page's own nav icon (owner, 2026-10-08, Q1558: "make sure the icon
@@ -256,13 +263,13 @@ export function ActivityEmptyState({
             </BarkPillButton>
           ) : hasSearch && searchJumpTo && onSelectStatusFilter ? (
             <BarkPillButton onClick={() => onSelectStatusFilter(searchJumpTo.key)}>
-              Show {searchJumpTo.label} ({searchMatchCounts?.[searchJumpTo.key] ?? 0})
+              {wordInLang("jw.empty.show", `Show ${searchJumpTo.label} (${searchMatchCounts?.[searchJumpTo.key] ?? 0})`, { label: searchJumpTo.label, n: searchMatchCounts?.[searchJumpTo.key] ?? 0 })}
             </BarkPillButton>
           ) : hasSearch && onClearSearch ? (
-            <BarkPillButton onClick={onClearSearch}>Clear search</BarkPillButton>
+            <BarkPillButton onClick={onClearSearch}>{wordInLang("jw.empty.clearSearch", "Clear search")}</BarkPillButton>
           ) : !isLiveEmpty && jumpTo && onSelectStatusFilter ? (
             <BarkPillButton onClick={() => onSelectStatusFilter(jumpTo.key)}>
-              Show {jumpTo.label} ({statusCounts?.[jumpTo.key] ?? 0})
+              {wordInLang("jw.empty.show", `Show ${jumpTo.label} (${statusCounts?.[jumpTo.key] ?? 0})`, { label: jumpTo.label, n: statusCounts?.[jumpTo.key] ?? 0 })}
             </BarkPillButton>
           ) : (
             // Posted's own "Post a job" is the create: the floating one steps aside (owner via the lead, 11-08).

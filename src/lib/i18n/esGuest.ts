@@ -25,4 +25,6 @@ export const esGuest: Record<keyof typeof enGuest, string> = {
   "g.askBody": "Inicie sesión para hacerle una pregunta al vendedor.",
   "g.askLogin": "Iniciar sesión para preguntar",
   "g.reportLogin": "Reportar este anuncio",
+  "g.notifyWorkLands": "Avisarme cuando haya trabajo",
+  "g.declutterWhileYouWait": "Ver Declutter mientras espera",
 };

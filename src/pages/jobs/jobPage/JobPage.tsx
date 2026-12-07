@@ -25,7 +25,7 @@ import { safeScopeVideoUrl } from "@/lib/scopeVideo";
 import { DeclutterGallery } from "@/components/declutter/DeclutterGallery";
 import { getCategoryIcon } from "@/lib/categoryIcons";
 import { getCity } from "@/lib/locationUtils";
-import { formatJobDate } from "@/lib/dateUtils";
+import { formatJobDate, hasJobStarted } from "@/lib/dateUtils";
 import { FactRow, whenLine } from "./jobFacts";
 import { jobEyebrow } from "./jobEyebrow";
 import { useJobPage, useMyInstantBooking, useOfferedToMe, useOwesReview } from "./useJobPage";
@@ -370,7 +370,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   // or a Helpr's cancel keeps the steps card, which says so), and its Copy link is the page's one share (L23).
   const noApplicantsCard = isPoster && open && !offerOut && (job.payment_status === "escrow" || job.payment_status === "held") && !applicants.isLoading && !!applicants.data && total === 0;
   const cardIsStatus = noApplicantsCard && !noShowAt && !helprCancelled;
-  const canShare = open && !jobIsUnfundedDraft(job);
+  const canShare = open && !jobIsUnfundedDraft(job) && !(noShowAt != null && hasJobStarted(job.date_needed, job.start_time ?? null)); // FTU-0382: nobody can apply to a past date
   const share = canShare && !menuShare.inMenu && !noApplicantsCard ? <JobHeaderShare job={job} /> : null;
   // The review window, IN the next-step line (owner 11-01: "Next: approve Yusef's work · 23h 52m left, then Helpr
   // support steps in"); nothing releases on a timer (owner 2026-10-23), so the words say who steps in.

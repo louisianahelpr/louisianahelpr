@@ -10,7 +10,7 @@
  *
  * @mutate src/components/job-card/ActivityEmptyState.tsx |   const isLiveEmpty = !bucketEmpty && (isTrulyEmpty \|\| (statusFilter === "all" && !hasSearch)); |   const isLiveEmpty = !bucketEmpty && isTrulyEmpty;
  * @mutate src/components/job-card/ActivityEmptyState.tsx |   const ctaLabel = isPosted ? "Post a job" : "Browse jobs"; |   const ctaLabel = isPosted ? "Browse jobs" : "Post a job";
- * @mutate src/components/job-card/ActivityEmptyState.tsx |         ? "Post a job and Helprs near you can apply." |         ? "While you wait for the right moment to post, you can earn by helping — browse open jobs near you and apply."
+ * @mutate src/components/job-card/ActivityEmptyState.tsx |         ? wordInLang("jw.empty.postedBody", "Post the job and your price. Helprs near you apply and you pick one. We hold your payment until it's done.") |         ? "While you wait for the right moment to post, you can earn by helping — browse open jobs near you and apply."
  * @mutate src/components/job-card/embeddedActivity.tsx |   const noRows = !search.trim() && Object.values(counts).every((n) => !n); |   const noRows = false;
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
@@ -39,8 +39,9 @@ describe("Q2609: an empty Working tab is empty, not filtered", () => {
           onRetry={vi.fn()} onNavigate={nav} onSelectStatusFilter={pick} />
       </MemoryRouter>,
     );
-    expect(screen.getByText("No jobs yet")).toBeTruthy();
-    expect(screen.getByText("Apply to jobs near you.")).toBeTruthy();
+    // FTU-0337 (fix queue 12-03 Q3-23): the empty Working tab says what collects there.
+    expect(screen.getByText("Nothing here yet")).toBeTruthy();
+    expect(screen.getByText("Jobs you apply to, get offered, or are hired for show up here.")).toBeTruthy();
     expect(screen.queryByText(/No jobs match the current view/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Browse jobs" }));
     expect(nav).toHaveBeenCalledWith("/jobs");

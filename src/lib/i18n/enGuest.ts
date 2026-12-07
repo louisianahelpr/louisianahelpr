@@ -30,6 +30,9 @@ export const enGuest = {
   "g.askBody": "Log in to ask the seller a question.",
   "g.askLogin": "Log in to ask",
   "g.reportLogin": "Report this listing", // V-213: the guest's Report line, which logs in first
+  // Fix queue 12-03 Q3-23 (FTU-1131): the guest Jobs list's empty state.
+  "g.notifyWorkLands": "Notify me when work lands",
+  "g.declutterWhileYouWait": "Browse Declutter while you wait",
 } as const;
 
 addEnglish(enGuest);

@@ -375,6 +375,13 @@ describe("fix queue 12-03 Q4-31", () => {
     await screen.findByText("You sold Oak chair. Add your bank to get your $40.");
     expect(document.querySelector("[data-payout-split]")?.textContent).toBe("All of it comes after the handover.");
     b.unmount();
+    // Two sales waiting and nothing ready: the plural line, which must not send the seller to Money (FTU-1772 review).
+    st.cart = [SOLD, { ...SOLD, line_id: "l11", order_id: "o11", item_title: "Pine shelf" }];
+    const c = wrap(<SellerPayoutPrompt />);
+    await screen.findByText(/Add your bank to get your \$80\.$/);
+    expect(document.querySelector("[data-payout-split]")?.textContent).toBe("All of it comes after the handovers.");
+    c.unmount();
+    st.cart = [SOLD];
     // Only payout rows: the total is what the Money page lists, no extra line.
     st.cart = [];
     st.payouts = [PAYOUT];

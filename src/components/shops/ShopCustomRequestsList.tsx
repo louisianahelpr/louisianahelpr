@@ -13,7 +13,9 @@ import { Button } from "@/components/ui/button";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
 import { parseLocalDate } from "@/lib/dateUtils";
-import { fetchMyCustomRequests, type CustomRequest } from "@/lib/shops/customRequests";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
+import { customDayText, fetchMyCustomRequests, type CustomRequest } from "@/lib/shops/customRequests";
 import { closeCustomRequest, formatCents } from "@/lib/shops/orders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import ShopCustomQuoteForm from "./ShopCustomQuoteForm";
@@ -30,6 +32,8 @@ const STATUS_WORDS: Record<CustomRequest["status"], { buyer: string; shop: strin
   lapsed: { buyer: "The shop didn't answer in time", shop: "Not answered in time" },
 };
 const OPEN = new Set<CustomRequest["status"]>(["requested", "quoted"]);
+/** SHO-036 review: a request the shop's close withdrew (20261207112408) never reads as the buyer's own withdraw. */
+const closedByShop = (r: CustomRequest) => r.status === "withdrawn" && r.closed_reason === "shop_closed";
 
 function dayText(iso: string): string {
   return parseLocalDate(iso.slice(0, 10)).toLocaleDateString(undefined, { month: "long", day: "numeric" });
@@ -47,6 +51,7 @@ export function answerByText(createdAt: string, side: "buyer" | "shop"): string 
 
 export default function ShopCustomRequestsList({ side }: { side: "buyer" | "shop" }) {
   const qc = useQueryClient();
+  const { t } = useLanguage();
   // The one request whose price form (shop) or order form (buyer) is open.
   const [openId, setOpenId] = useState<string | null>(null);
   // S2-023 (Shops audit 2): Decline and Withdraw can't be undone (and Decline tells the buyer), so each asks first.
@@ -82,15 +87,17 @@ export default function ShopCustomRequestsList({ side }: { side: "buyer" | "shop
         {r.quote_cents !== null && <p className="shrink-0 text-ds-13 font-semibold">{formatCents(r.quote_cents)}</p>}
       </div>
       <p className="text-ds-11 text-muted-foreground">
-        {STATUS_WORDS[r.status][side]}
+        {closedByShop(r) ? t(side === "buyer" ? "shb.custom.shopClosedBuyer" : "shb.custom.shopClosedShop") : STATUS_WORDS[r.status][side]}
         {r.status === "quoted" && r.expires_at ? `, good until ${dayText(r.expires_at)}` : ""}
         {r.status === "requested" ? answerByText(r.created_at, side) : ""}
       </p>
       <p className="text-ds-13 whitespace-pre-line [overflow-wrap:anywhere]">{r.description}</p>
       {r.wanted_date && <p className="text-ds-13">Wanted by {dayText(r.wanted_date)}</p>}
+      {/* SHO-323: the first day the shop can have it ready, on both sides' cards. */}
+      {r.ready_from && <p className="text-ds-13">{t("shb.custom.readyFromDay", { date: customDayText(r.ready_from) })}</p>}
       {r.quote_note && <p className="text-ds-13 whitespace-pre-line [overflow-wrap:anywhere]">Shop's note: {r.quote_note}</p>}
       {openId === r.id && side === "shop" && r.status === "requested" && (
-        <ShopCustomQuoteForm requestId={r.id} onDone={() => setOpenId(null)} />
+        <ShopCustomQuoteForm requestId={r.id} shopId={r.shop_id} wantedDate={r.wanted_date} onDone={() => setOpenId(null)} />
       )}
       {openId === r.id && side === "buyer" && r.status === "quoted" && (
         <ShopCustomOrderForm request={r} onDone={() => setOpenId(null)} />

@@ -8,6 +8,8 @@
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { rpcErrorMessage } from "./rpcErrorCopy";
+import { isMissingRpcNamed } from "@/lib/missingRpc";
+import type { CustomOrderMode } from "./orders";
 import { cleanListingPhoto, LISTING_PHOTO_UPLOAD_TYPES } from "@/lib/declutter/photos";
 import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
 import { removeShopObjects } from "./storageCleanup";
@@ -60,6 +62,8 @@ export interface ShopPage {
   name: string;
   about: string;
   category: string;
+  /** SHO-156 (20261206213619): the category's words. Missing from an older server: read from the category list. */
+  category_label?: string | null;
   parishes_served: string[];
   area_label: string;
   storefront: boolean;
@@ -208,7 +212,8 @@ export async function fetchMyShopId(): Promise<string | null> {
  * still finish its open orders (ShopsGate allowOpenOrders, ShopDashboardView).
  */
 export async function fetchOwnShopIdWhilePaused(userId: string): Promise<string | null> {
-  const row = unwrap(await supabase.from("shops").select("id").eq("owner_id", userId).maybeSingle());
+  // SHO-036: a closed shop (soft close, 20261207103734) is no shop.
+  const row = unwrap(await supabase.from("shops").select("id").eq("owner_id", userId).is("closed_at", null).maybeSingle());
   return (row as { id?: string } | null)?.id ?? null;
 }
 
@@ -229,6 +234,41 @@ export async function saveMyShop(f: ShopFields): Promise<string> {
     }),
     (e) => rpcErrorMessage("shops_save_my_shop", e),
   ) as string;
+}
+
+/**
+ * SHO-048 (deep audit 12-03, migration 20261206204014): the shop's fields, its open hours and (when the box changed)
+ * the custom-orders switch in ONE call, shops_save_my_shop_all, so they save together or not at all. `customOrders`
+ * null leaves the switch as it is. A database that has not deployed it yet (PGRST202, migrations land on merge) gets
+ * the three calls it had before.
+ */
+export async function saveMyShopAll(f: ShopFields, hours: ShopHour[], customOrders: CustomOrderMode | null): Promise<string> {
+  const p_hours = hours.map((h) => ({ weekday: h.weekday, opens: h.opens, closes: h.closes }));
+  const res = await supabase.rpc("shops_save_my_shop_all", {
+    p_name: f.name,
+    p_about: f.about,
+    p_category: f.category,
+    p_parishes_served: f.parishesServed,
+    p_area_label: f.areaLabel,
+    p_storefront: f.storefront,
+    p_pin_lat: f.pinLat,
+    p_pin_lng: f.pinLng,
+    p_offers_selling: f.offersSelling,
+    p_offers_quotes: f.offersQuotes,
+    p_sos_number: f.sosNumber,
+    p_hours,
+    ...(customOrders ? { p_custom_orders: customOrders } : {}),
+  });
+  if (res.error && isMissingRpcNamed(res.error, "shops_save_my_shop_all")) {
+    const id = await saveMyShop(f);
+    await setShopHours(hours);
+    if (customOrders) {
+      const { setCustomOrders } = await import("./orders");
+      await setCustomOrders(customOrders);
+    }
+    return id;
+  }
+  return rpcData(res, (e) => rpcErrorMessage("shops_save_my_shop_all", e)) as string;
 }
 
 /**

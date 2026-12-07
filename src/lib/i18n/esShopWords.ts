@@ -185,4 +185,6 @@ export const esShopWords: Record<keyof typeof enShopWords, string> = {
   "she.delivery_rate_changed": "El precio de la entrega con Helpr cambió. Vea el precio nuevo y envíe el pedido otra vez. No se cobró nada.",
   "she.invalid_action": "Esa acción no está disponible. Vuelva a cargar la página e inténtelo otra vez.",
   "she.generic": "No se pudo hacer ahora. Revise su conexión e inténtelo otra vez.",
+  "she.shop_has_open_orders": "Termine o rechace sus pedidos abiertos antes de cerrar su tienda.",
+  "she.shop_has_unsettled_orders": "Todavía hay un reporte de problema de un comprador o un pago abierto. Puede cerrar su tienda cuando se resuelva.",
 };

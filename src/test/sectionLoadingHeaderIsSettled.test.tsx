@@ -15,7 +15,7 @@
  *     SectionScreen header every HomeView draws (asserted from source below);
  *   - Jobs (no switch): the /jobs route skeleton against JobsSection's own header (its lists stubbed).
  *
- * @mutate src/pages/shops/ShopsPage.tsx | <ShopsGate title="Shops" skeleton={<SectionGateFrame section="shops" label="Loading Shops" />} allowOpenOrders | <ShopsGate title="Shops" allowOpenOrders
+ * @mutate src/pages/shops/ShopsPage.tsx | <ShopsGate title={t("nav.shops")} skeleton={<SectionGateFrame section="shops" label="Loading Shops" />} allowOpenOrders | <ShopsGate title={t("nav.shops")} allowOpenOrders
  * @mutate src/pages/rentals/RentalsPage.tsx | <RentalsGate sectionRoot skeleton={<SectionGateFrame section="homes" label="Loading Homes" />}> | <RentalsGate sectionRoot skeleton={<AppPage title="Homes"><p>Loading Homes</p></AppPage>}>
  * @mutate src/components/JobsSectionSkeleton.tsx |       <PageTitleBar\n        title="Jobs" |       <PageTitleBar\n        title="Jobs"\n        back={{ backTo: "/home" }}
  */
@@ -140,7 +140,9 @@ describe("a section's loading frame draws exactly its settled header (owner 2026
       const calls = [...src.matchAll(/<SectionScreen\b[^>]*>/g)].map((m) => m[0]);
       expect(calls.length, s.key).toBeGreaterThan(0);
       for (const c of calls) {
-        expect(c, s.key).toContain(`section="${s.key}" title="${s.label}"`);
+        // SHO-014: Shops' title is the dock's own word in the member's language (nav.shops: "Shops" / "Tiendas"), the
+        // same word its loading frame (SectionGateFrame) draws.
+        expect(c, s.key).toContain(s.key === "shops" ? `section="shops" title={t("nav.shops")}` : `section="${s.key}" title="${s.label}"`);
         expect(c, s.key).not.toMatch(/\b(back|backTo|actions)=/);
       }
     }

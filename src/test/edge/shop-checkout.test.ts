@@ -190,7 +190,7 @@ describe("shop-checkout: the buyer asks for an order (a card HOLD, Stripe Tax on
   function frozenAtHome() {
     frozen({ items_cents: 12000, premium_cents: 670 });
     scenario.reads.shop_orders = { rows: [orderRow({ items_cents: 12000, premium_cents: 670 })] };
-    scenario.reads.shop_items = { rows: [{ id: ITEM, subtype: "fabric_cleaning", at_buyer: true }] };
+    scenario.reads.shop_items = { rows: [{ id: ITEM, kind: "service", subtype: "fabric_cleaning", at_buyer: true }] };
     scenario.reads.shop_order_lines = { rows: [
       { title: "Couch cleaning at your home", kind: "service", tax_kind: "fabric_cleaning", at_buyer: true, unit_cents: 12000, quantity: 1, line_cents: 12000 },
     ] };

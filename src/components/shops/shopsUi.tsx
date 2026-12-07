@@ -5,6 +5,7 @@
  */
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { BadgeCheck, FileCheck2, IdCard, Landmark, ShieldCheck, Star, Store } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -19,22 +20,45 @@ import { featureSwitchSettled } from "@/lib/featureSwitchQuery";
 import { BrowseEmptyState } from "@/components/ui/BrowseEmptyState";
 import { SectionScreen } from "@/components/sections/SectionScreen";
 import { fetchShopCategories, type ShopBadges, type ShopCategory } from "@/lib/shops/api";
+import type { MsgKey } from "@/lib/i18n/en";
 import { SHOPS_ERROR_COPY } from "@/lib/shops/errors";
 import { fetchHasOpenShopOrder } from "@/lib/shops/orders";
 
 export const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 /** The fixed category list (L54), from the server's shop_categories table. */
-export function useShopCategories() {
+export function useShopCategories(enabled = true) {
   return useQuery({
     queryKey: ["shops", "categories"],
     queryFn: fetchShopCategories,
+    enabled,
     staleTime: 60 * 60 * 1000,
   });
 }
 
+/**
+ * SHO-014 (Shops audit 01#13): shop_categories holds English labels only, so a Spanish reader gets the category and
+ * group by slug from the dictionary (shb.cat.<slug>, shb.group.<slug>); English, or a slug with no Spanish yet, keeps
+ * the server's words.
+ */
+export function shopCategoryWord(slug: string, english: string): string {
+  return wordInLang(`shb.cat.${slug}`, english);
+}
+
 export function categoryLabel(categories: ShopCategory[] | undefined, slug: string): string {
-  return categories?.find((c) => c.slug === slug)?.label ?? "Other";
+  const found = categories?.find((c) => c.slug === slug);
+  return found ? shopCategoryWord(found.slug, found.label) : shopCategoryWord("other", "Other");
+}
+
+/**
+ * SHO-115: categories a new shop can't pick yet. Every rental must tick "It is not a bounce house or another
+ * inflatable" (src/lib/shops/items.ts), so a Bounce houses shop has nothing it can list until inflatables are allowed
+ * with a checked registration. A shop that already chose one keeps it (keep), so its saved category still shows.
+ */
+export const CATEGORIES_NOT_OPEN_YET: ReadonlySet<string> = new Set(["bounce_houses"]);
+
+export function pickableCategories(categories: ShopCategory[] | undefined, keep?: string | null): ShopCategory[] | undefined {
+  return categories?.filter((c) => !CATEGORIES_NOT_OPEN_YET.has(c.slug) || c.slug === keep);
 }
 
 /** Category groups in the owner's order. */
@@ -43,7 +67,7 @@ export function categoryGroups(categories: ShopCategory[] | undefined): { slug: 
   for (const c of categories ?? []) {
     let g = out.find((x) => x.slug === c.group_slug);
     if (!g) {
-      g = { slug: c.group_slug, label: c.group_label, items: [] };
+      g = { slug: c.group_slug, label: wordInLang(`shb.group.${c.group_slug}`, c.group_label), items: [] };
       out.push(g);
     }
     g.items.push(c);
@@ -51,27 +75,29 @@ export function categoryGroups(categories: ShopCategory[] | undefined): { slug: 
   return out;
 }
 
-const BADGES: { key: keyof ShopBadges; label: string; icon: typeof IdCard }[] = [
-  { key: "id_checked", label: "ID checked", icon: IdCard },
-  { key: "licensed", label: "Licensed", icon: BadgeCheck },
-  { key: "insured", label: "Insured", icon: ShieldCheck },
-  { key: "permit", label: "Permit on file", icon: FileCheck2 },
-  { key: "registered", label: "Registered business", icon: Landmark },
+// SHO-014: each badge's words come from the dictionary (shb.badge.<key>), so Español reads Spanish.
+const BADGES: { key: keyof ShopBadges; label: MsgKey; icon: typeof IdCard }[] = [
+  { key: "id_checked", label: "shb.badge.id_checked", icon: IdCard },
+  { key: "licensed", label: "shb.badge.licensed", icon: BadgeCheck },
+  { key: "insured", label: "shb.badge.insured", icon: ShieldCheck },
+  { key: "permit", label: "shb.badge.permit", icon: FileCheck2 },
+  { key: "registered", label: "shb.badge.registered", icon: Landmark },
 ];
 
 /** The badges a shop has earned (L47, L55, L56); each was checked by someone other than the owner. */
 export function ShopBadgeList({ badges, compact = false }: { badges: ShopBadges | null | undefined; compact?: boolean }) {
+  const { t: tr } = useLanguage();
   const earned = BADGES.filter((b) => badges?.[b.key]);
   if (earned.length === 0) return null;
   return (
-    <ul className="flex flex-wrap gap-1.5" aria-label="Badges">
+    <ul className="flex flex-wrap gap-1.5" aria-label={tr("shb.badges")}>
       {earned.map(({ key, label, icon: Icon }) => (
         <li
           key={key}
           className={`inline-flex items-center gap-1 rounded-full border border-border bg-muted/60 text-foreground ${compact ? "px-2 py-0.5 text-ds-11" : "px-2.5 py-1 text-ds-11"}`}
         >
           <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
-          {label}
+          {tr(label)}
         </li>
       ))}
     </ul>
@@ -80,15 +106,18 @@ export function ShopBadgeList({ badges, compact = false }: { badges: ShopBadges 
 
 /** The owner's one star rating (G11), or "No reviews yet". */
 export function ShopRating({ rating, count }: { rating: number | null; count: number }) {
-  if (!count) return <span className="text-ds-11 text-muted-foreground">No reviews yet</span>;
+  // SHO-014: the rating words read the dictionary (they were English in Español).
+  const { t: tr } = useLanguage();
+  if (!count) return <span className="text-ds-11 text-muted-foreground">{tr("shb.rating.none")}</span>;
   // Shops H9: the shop's rating shows only at 3 or more reviews (the server returns no average below that).
-  if (rating == null) return <span className="text-ds-11 text-muted-foreground">Not rated yet ({count} {count === 1 ? "review" : "reviews"})</span>;
+  if (rating == null) return <span className="text-ds-11 text-muted-foreground">{count === 1 ? tr("shb.rating.notYet1") : tr("shb.rating.notYet", { count })}</span>;
+  const shown = Number(rating).toFixed(1);
   return (
     <span className="inline-flex items-center gap-1 text-ds-11">
       <Star className="h-3.5 w-3.5 text-amber-500" fill="currentColor" aria-hidden />
       <span className="font-semibold" aria-hidden>{Number(rating).toFixed(1)}</span>
       <span className="text-muted-foreground" aria-hidden>({count})</span>
-      <span className="sr-only">{`Rated ${Number(rating).toFixed(1)} out of 5 from ${count} ${count === 1 ? "review" : "reviews"}`}</span>
+      <span className="sr-only">{count === 1 ? tr("shb.rating.sr1", { rating: shown }) : tr("shb.rating.sr", { rating: shown, count })}</span>
     </span>
   );
 }
@@ -173,7 +202,7 @@ export function ShopsPausedNotice() {
   return <ShopsNotice title={tt("shb.paused.title")}>{tt("shb.paused.body")}</ShopsNotice>;
 }
 
-/** The words a member sees while Shops has not opened to them (Q2005). */
+/** The words a member sees while Shops has not opened to them (Q2005), in English; Spanish is shb.soonBody's (SHO-014). */
 export const SHOPS_OPENS_SOON_BODY = "Local shops open here soon. Until then, hire help in Jobs or buy and sell in Declutter.";
 
 /**
@@ -181,11 +210,13 @@ export const SHOPS_OPENS_SOON_BODY = "Local shops open here soon. Until then, hi
  * sub-screen keeps its AppPage title and back link. Both show the one shared Browse empty state, in its one spot.
  */
 function ShopsOpensSoon({ title, backTo, sectionRoot }: { title: string; backTo?: string; sectionRoot: boolean }) {
+  // SHO-014: "Muy pronto" and its line in Español (soon.full is the menu's own word).
+  const { t: tr } = useLanguage();
   const empty = (
     <BrowseEmptyState
       icon={Store}
-      title="Coming soon" /* the menu's word, F139 (owner's UI audit 11-09) */
-      body={SHOPS_OPENS_SOON_BODY}
+      title={tr("soon.full")} /* the menu's word, F139 (owner's UI audit 11-09) */
+      body={tr("shb.soonBody")}
       action={
         <Button asChild variant="outline" size="sm">
           <Link to="/home">{t("nav.goHome")}</Link>
@@ -193,21 +224,27 @@ function ShopsOpensSoon({ title, backTo, sectionRoot }: { title: string; backTo?
       }
     />
   );
-  return <ShopsGateFrame title={title} backTo={backTo} sectionRoot={sectionRoot}>{empty}</ShopsGateFrame>;
+  return <ShopsGateFrame title={title} backTo={backTo} sectionRoot={sectionRoot} body={empty} />;
 }
 
-/** The frame a ShopsGate state sits in: the section's own frame at /shops, else the sub-screen's AppPage. */
-function ShopsGateFrame({ title, backTo, sectionRoot, children }: { title: string; backTo?: string; sectionRoot: boolean; children: ReactNode }) {
+/**
+ * The frame a ShopsGate state sits in: the section's own frame at /shops, else the sub-screen's AppPage. The state's
+ * words come in as `body` (not children), so a page that renders one is read as framed by those shells
+ * (shellConsistency follows a childless component to what it returns).
+ */
+function ShopsGateFrame({ title, backTo, sectionRoot, body }: { title: string; backTo?: string; sectionRoot: boolean; body: ReactNode }) {
+  // SHO-014: the section's title in the member's language ("Tiendas"), as the dock says it.
+  const { t: tr } = useLanguage();
   if (sectionRoot) {
     return (
-      <SectionScreen section="shops" title="Shops" globalSearch={false} search={null} showAdd={false}>
-        {children}
+      <SectionScreen section="shops" title={tr("nav.shops")} globalSearch={false} search={null} showAdd={false}>
+        {body}
       </SectionScreen>
     );
   }
   return (
     <AppPage title={title} backTo={backTo}>
-      {children}
+      {body}
     </AppPage>
   );
 }
@@ -219,11 +256,16 @@ function ShopsGateFrame({ title, backTo, sectionRoot, children }: { title: strin
 export function ShopsCheckFailed({ title, backTo, sectionRoot, onRetry }: { title: string; backTo?: string; sectionRoot: boolean; onRetry: () => void }) {
   const { t: tr } = useLanguage();
   return (
-    <ShopsGateFrame title={title} backTo={backTo} sectionRoot={sectionRoot}>
-      <div className="flex">
-        <ErrorState variant="inline" title={tr("shb.gate.failedTitle")} body={tr("shb.gate.failedBody")} onRetry={onRetry} retryLabel={tr("core.tryAgain")} />
-      </div>
-    </ShopsGateFrame>
+    <ShopsGateFrame
+      title={title}
+      backTo={backTo}
+      sectionRoot={sectionRoot}
+      body={
+        <div className="flex">
+          <ErrorState variant="inline" title={tr("shb.gate.failedTitle")} body={tr("shb.gate.failedBody")} onRetry={onRetry} retryLabel={tr("core.tryAgain")} />
+        </div>
+      }
+    />
   );
 }
 

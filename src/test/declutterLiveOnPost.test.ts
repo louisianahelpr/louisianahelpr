@@ -37,7 +37,8 @@ describe("item B: a listing goes live when posted; only a failed automatic check
     // LEAD-POST-SLOW (owner 2026-10-31): publish and the check restated so the check runs right after Post.
     // Q2390 p39 (20261103224955) restated it verbatim with its not-found as PT404 only.
     // Part 3 F197/F193 (20261109224952) restated it from LIVE, wording only.
-    expect(newestFunction("declutter_record_ai_check").file).toContain("20261109224952");
+    // DEC-569 review (20261207110215) restated it word for word; only the admin alert's link moved to Admin > Declutter.
+    expect(newestFunction("declutter_record_ai_check").file).toContain("20261207110215");
     // Q2390 p35 (20261103220428) restated publish and the take-down with their not-found as PT404 only.
     for (const n of ["declutter_admin_take_down_item", "declutter_publish_item"]) {
       expect(newestFunction(n).file, n).toContain("20261103220428");

@@ -9,6 +9,16 @@ import { JOB_CATEGORY_LABELS, type JobCategory } from "@/lib/jobCategories";
 import type { SavedHelper, SavedSort } from "./types";
 import { sortOptions } from "./types";
 
+/**
+ * FTU-0633 (fix queue 1203, Q5-116): "Filter by skill" keeps a Helpr you finished a job of that kind with
+ * (job_categories, get_my_saved_helpers 20261207040425) OR whose skills text names it. The text alone missed a Helpr
+ * who wrote "mowing, edging" under Lawn care after mowing your lawn five times.
+ */
+export function matchesSkillFilter(h: Pick<SavedHelper, "skills" | "job_categories">, category: JobCategory): boolean {
+  if ((h.job_categories ?? []).includes(category)) return true;
+  return (h.skills || "").toLowerCase().includes(JOB_CATEGORY_LABELS[category].toLowerCase());
+}
+
 interface UseSavedHelpersArgs {
   user: { id: string } | null | undefined;
 }
@@ -29,8 +39,8 @@ export function useSavedHelpers({ user }: UseSavedHelpersArgs) {
   const [wasOffline, setWasOffline] = useState(false);
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<SavedSort>("recent");
-  // Skill-category filter (item 26) — narrows the list to helprs whose
-  // `skills` string mentions the selected category. `null` = no filter.
+  // Skill-category filter (item 26): narrows the list to Helprs you finished a job of that kind with, or whose
+  // `skills` string mentions it (matchesSkillFilter, FTU-0633). `null` = no filter.
   const [categoryFilter, setCategoryFilter] = useState<JobCategory | null>(null);
   // Per-helper note editor — `editingNoteFor` holds the helper_id of
   // the row whose textarea is open; `noteDraft` holds the in-flight
@@ -197,9 +207,8 @@ export function useSavedHelpers({ user }: UseSavedHelpersArgs) {
   };
 
   const filtered = useMemo(() => {
-    const categoryLabel = categoryFilter ? JOB_CATEGORY_LABELS[categoryFilter].toLowerCase() : null;
     const matched = helpers.filter((h) => {
-      if (categoryLabel && !(h.skills || "").toLowerCase().includes(categoryLabel)) return false;
+      if (categoryFilter && !matchesSkillFilter(h, categoryFilter)) return false;
       if (!search.trim()) return true;
       const q = search.toLowerCase();
       return (

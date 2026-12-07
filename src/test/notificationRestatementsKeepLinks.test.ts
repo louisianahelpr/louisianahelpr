@@ -56,6 +56,10 @@ const Q194 = "20260923152630_notification_links_point_direct_not_at_redirects.sq
  * Two-way: each must actually change one.
  */
 const INTENDED_LINK_CHANGES = new Set([
+  // JOB-603 (fix queue 12-03 Q1-22): an 'objectionable' hide no longer runs the contact ladder; the sender gets one new
+  // "Message not delivered" notice whose link opens that chat ('/messages?jobId=<job>&userId=<reader>', or '/messages'
+  // without a job). The ladder branch below it is unchanged. Proof: src/test/pglite/jobTalkNotObjectionable.pglite.mjs.
+  "20261206162933_job_talk_not_objectionable.sql::apply_message_scan_consequence",
   // JOB-011 (fix queue 12-03 Q4-35): the daily "New jobs in <parish>" list said "Tap to browse" but linked '/home', the
   // Home dashboard (feedLinkTarget forwards only feed params). It links '/jobs?tab=browse' now.
   "20261204004751_job_alerts_take_home_and_map_description.sql::sweep_daily_job_digest",
@@ -204,6 +208,14 @@ const INTENDED_LINK_CHANGES = new Set([
   // ('/posts?job=<id>', where No-show is) and the Helpr's the job in Working ('/jobs?job=<id>'), both with job_id,
   // instead of '/jobs/<id>' for both.
   "20261206163414_no_show_alert_reaches_hired_helpr.sql::sweep_no_show_alerts",
+  // JOB-497 (fix queue 12-03 Q1-29): a crew member marking their part done now tells the poster, and the last part
+  // sends one "Your crew finished" notice instead; both link the poster's own card ('/posts?job=<id>', where approve
+  // is), with job_id. The roll-up wrote no notice before, so the links are added, none removed.
+  "20261206175918_crew_gps_arrival_notices_and_on_the_way_window.sql::rpc_group_member_mark_done",
+  // DEC-569 review: the Declutter check alerts to the team now open Admin > Declutter ('/admin?view=declutter'), where
+  // the held listings are, instead of Admin > Payouts.
+  "20261207110215_declutter_check_alerts_open_admin_declutter.sql::declutter_hold_unchecked_listings",
+  "20261207110215_declutter_check_alerts_open_admin_declutter.sql::declutter_record_ai_check",
 ]);
 
 /**

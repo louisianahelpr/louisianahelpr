@@ -21,6 +21,14 @@ import { arrivalNearMissWithin12h } from "@/components/job-card/activityFilters"
  * genuinely differs — the poster approves and releases money, the helper does
  * the work and requests it — so what differs is what fills the slots.
  */
+/** One crew member's own stamps, as the card's roster carries them (JOB-257: the poster's crew SOS reads them). */
+export interface CrewRosterStamps {
+  helper_id: string | null;
+  helper_on_the_way_at?: string | null;
+  helper_arrived_at?: string | null;
+  helper_completed_at?: string | null;
+}
+
 export interface PosterStepCtx {
   job: Job;
   userId: string;
@@ -43,6 +51,8 @@ export interface PosterStepCtx {
   onEdit: (job: Job) => void;
   /** A crew with a hired member (crewBooked.ts, Q707): Edit is not offered. */
   crewBooked: boolean;
+  /** JOB-257: the crew roster, so a crew job's SOS follows its members' own stamps (the job's belong to nobody). */
+  crewRoster?: ReadonlyArray<CrewRosterStamps>;
   onCancel: (job: Job) => void;
   onComplete: (jobId: string) => void;
   onNoShow: (jobId: string) => void;

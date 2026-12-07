@@ -54,6 +54,13 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Today's giveaway", "El sorteo de hoy"],
   ["New message about your order", "Nuevo mensaje sobre su pedido"],
   ["New message from a shop", "Nuevo mensaje de una tienda"],
+  // SHO-041: shops_admin_set_hidden always tells the owner (20261206204013).
+  ["Your shop is hidden", "Su tienda está oculta"],
+  ["Your shop is showing again", "Su tienda se muestra de nuevo"],
+  // SHO-036: shops_close_my_shop tells each buyer whose custom order request it closed (20261207103734).
+  ["Custom order request closed", "Su pedido personalizado se cerró"],
+  ["Louisiana Helpr hid your shop. Why: {any}. You can still fix its details on My shop. Contact support if you think this is a mistake.", "Louisiana Helpr ocultó su tienda. Motivo: {any}. Todavía puede corregir sus datos en Mi tienda. Contacte a soporte si cree que es un error."],
+  ["Louisiana Helpr shows your shop again. Buyers can find it and order.", "Louisiana Helpr volvió a mostrar su tienda. Los compradores pueden encontrarla y hacer pedidos."],
   ["New message from {name}", "Nuevo mensaje de {name}"],
   ["Offer expired", "La oferta venció"],
   ["Offer expired — job reopened", "La oferta venció: el trabajo se abrió de nuevo"],
@@ -172,6 +179,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Expired", "Vencido"],
 
   // ── Messages ──
+  // SHO-036: shops_close_my_shop, to each buyer with an open custom order request (20261207103734).
+  ["{name} closed its shop, so your custom order request is closed. Nothing was charged.", "{name} cerró su tienda, así que su pedido personalizado se cerró. No se cobró nada."],
   ['"{q}" was just posted in {place}.', 'Se acaba de publicar "{q}" en {place}.'],
   // SHO-112: shops_notify_item_held (20261206185508), one per word-check sentence, then the photo and 30-day reasons.
   ['"{q}" is waiting for a check. Mentions alcohol (not allowed in Shops). Our team will look at it. Buyers can\'t see it until then.', '"{q}" está esperando una revisión. Menciona alcohol (no se permite en Tiendas). Nuestro equipo lo revisará. Los clientes no lo ven hasta entonces.'],
@@ -371,6 +380,14 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // ── Shops orders (SHO-191, 12-03 review; 20261203155133 shop_mark_order_held + shop_order_sweep). {day} is
   // to_char(ready_date, 'FMMonth FMDD'), "December 10". The literal "The shop" shapes come before their {name} twin. ──
   ["Order could not go through", "El pedido no se pudo hacer"],
+  // SHO-356 (20261206212945) and SHO-323 (20261206213618).
+  ["Preorder ended", "La preventa terminó"],
+  ['Your preorder for "{q}" ended. It\'s a normal item again. Start a new preorder any time.', 'Su preventa de "{q}" terminó. Vuelve a ser un artículo normal. Puede empezar otra preventa cuando quiera.'],
+  ["Your custom order has a price", "Su pedido personalizado ya tiene precio"],
+  ["{name} sent a price of {amount} for your custom order, ready from {day}. It stands for 7 days.", "{name} le mandó un precio de {amount} por su pedido personalizado, listo desde el {day}. Vale por 7 días."],
+  ["{name} sent a price of {amount} for your custom order. It stands for 7 days.", "{name} le mandó un precio de {amount} por su pedido personalizado. Vale por 7 días."],
+  ["Your custom order price is still open", "El precio de su pedido personalizado sigue vigente"],
+  ["{name}'s price is still open. Pick another day in Shops > Orders.", "El precio de {name} sigue vigente. Elija otro día en Tiendas > Pedidos."],
   ["Order not answered", "Pedido sin respuesta"],
   ["Order dropped", "El pedido venció"],
   ["Your ready date passed before the shop could answer, so nothing was charged and the hold on your card is released.", "Su fecha de entrega pasó antes de que la tienda pudiera responder, así que no se le cobró nada y se liberó la retención de su tarjeta."],
@@ -460,6 +477,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // DEC-285: stripe-connect's cleared-account notice (title and message).
   ["Set up payouts again", "Vuelva a configurar sus pagos"],
   ["Set up payouts again to get paid. Your earlier payout account can no longer be used.", "Vuelva a configurar sus pagos para cobrar. Su cuenta de pagos anterior ya no se puede usar."],
+  // DEC-279: declutter-money's notice to a manager when their share of a sale is sent (title and message).
+  ["Your share was sent", "Se envió su parte"],
+  ["Your {amount} share of a sale you helped with was sent to your Stripe account. It shows in Money.", "Su parte de {amount} de una venta en la que ayudó se envió a su cuenta de Stripe. Aparece en Dinero."],
   // ── Q5-144 (12-03, FTU-0557): pay-delay notice (payDelayNotice.ts), title and both reasons. ──
   ["Your pay is delayed", "Su pago se retrasó"],
   ['Your pay for "{q}" is delayed because your payout account can\'t receive money right now. Your pay is kept for you. Tap to fix your payout account.', 'Su pago por "{q}" se retrasó porque su cuenta de pagos no puede recibir dinero ahora. Le guardamos su pago. Toque aquí para arreglar su cuenta de pagos.'],
@@ -469,6 +489,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Did you start this job?", "¿Empezó este trabajo?"],
   ['"{q}" was scheduled to start at {time}. If your Helpr hasn\'t arrived, message them from the job. If they don\'t come, you can report a no-show now.', '"{q}" estaba programado para empezar a las {time}. Si su Helpr no ha llegado, escríbale desde el trabajo. Si no llega, ya puede reportar que no se presentó.'],
   ['"{q}" was scheduled to start at {time}. Tap I\'ve arrived when you get there, or message the person who posted it if you\'re delayed.', '"{q}" estaba programado para empezar a las {time}. Toque Ya llegué cuando llegue, o escríbale a quien lo publicó si se va a demorar.'],
+  // JOB-412: auto-expire-jobs tells each applicant an expired listing closed with nobody hired.
+  ["This job closed", "Este trabajo se cerró"],
+  ['"{q}" closed without anyone being hired. Nothing for you to do. Keep applying.', '"{q}" se cerró sin que contrataran a nadie. No tiene que hacer nada. Siga postulándose.'],
 ];
 
 const MONTHS: Record<string, string> = {

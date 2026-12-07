@@ -10,7 +10,7 @@
  * the server's words when it refuses. A first item, or one the photo or word
  * check flags, waits for an admin (L52), and the form says so.
  */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import ShopItemStartPhotos from "./ShopItemStartPhotos";
 import ShopItemPhotosSection from "./ShopItemPhotosSection";
 import { cents, dollars, fromItem, itemFieldOfError, useLoadedStock, wholeNumber, type Draft, type ItemField } from "./shopItemEditorInputs";
@@ -52,11 +52,13 @@ import {
 } from "@/lib/shops/items";
 import { SHOP_ITEM_MAX_PRICE_CENTS, shopsErrorMessage } from "@/lib/shops/errors";
 import { fetchMyDigitalFiles } from "@/lib/shops/digitalFiles";
+import { useReportUnsaved, useWarnBeforeUnload } from "./unsavedSections";
 import { nudgePickupAddress } from "./nudgePickupAddress";
 import { ShopsNotice } from "./shopsUi";
 import ShopDigitalFiles from "./ShopDigitalFiles";
 import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
 import { NativeSelect } from "@/components/ui/select";
+import { ShopItemWhere, defaultAtBuyer } from "./ShopItemWhere";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
@@ -131,15 +133,9 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
   // S2-007 (Shops audit 2): leaving with typed changes or held photos asks first (Cancel), and closing the tab warns.
   const unsaved = held.length > 0 || publishHolds.length > 0 || JSON.stringify(d) !== JSON.stringify(fromItem(item));
   const [confirmLeave, setConfirmLeave] = useState(false);
-  useEffect(() => {
-    if (!unsaved) return;
-    const warnNow = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = "";
-    };
-    window.addEventListener("beforeunload", warnNow);
-    return () => window.removeEventListener("beforeunload", warnNow);
-  }, [unsaved]);
+  useWarnBeforeUnload(unsaved);
+  // SHO-046: Edit my shop asks before any other way out drops them too (its leave guard reads this).
+  useReportUnsaved(tr("shb.unsaved.items"), unsaved);
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => {
     setD((x) => ({ ...x, [k]: v }));
     if (fieldError?.field === k) setFieldError(null);
@@ -188,8 +184,8 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
   });
 
   const save = useMutation({
-    mutationFn: async () => (id ? { savedId: id, next: await updateShopItem(id, fields(), stockBase.loaded) } : { savedId: await createShopItem(fields()), next: "draft" }),
-    onSuccess: async ({ savedId, next }) => {
+    mutationFn: async () => (id ? { savedId: id, sent: d, next: await updateShopItem(id, fields(), stockBase.loaded) } : { savedId: await createShopItem(fields()), sent: d, next: "draft" }),
+    onSuccess: async ({ savedId, sent, next }) => {
       // A live item's edit stays live unless it changes the kind or type, or a check flags the new words (owner 2026-11-05).
       if (next === "pending_review") void toastWhyHeld(savedId, tr); // SHO-112: why it waits
       else toast.success(next === "live" ? "Saved. It's still on your shop." : "Saved as a draft.");
@@ -207,10 +203,14 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
         setHeld([]);
         if (failed > 0) toast.error(failed === 1 ? "1 photo didn't upload. Add it again under Photos." : `${failed} photos didn't upload. Add them again under Photos.`);
       }
+      // SHO-353: a new service's "Where do you do this work?" goes on the item now.
+      if (!id && sent.kind === "service" && (newAtBuyer ?? defaultAtBuyer(sent.subtype))) {
+        await setShopItemAtBuyer(savedId, true).catch((err: unknown) => toast.error(shopsErrorMessage(err)));
+      }
       // Wait for the list to hold the new item before the form switches to it.
       await qc.invalidateQueries({ queryKey: ["shops", "items"] });
       if (!id) onCreated(savedId);
-      else stockBase.reseed();
+      else stockBase.reseed(sent);
     },
     onError: errorUnderFieldOrToast,
   });
@@ -222,12 +222,14 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
     },
     onSuccess: () => {
       toast.success(d.kind === "service" || d.kind === "rental" ? tr("shb.edit.noticeSaved") : "Stock and ready time saved.");
-      void qc.invalidateQueries({ queryKey: ["shops", "items"] }).then(stockBase.reseed);
+      void qc.invalidateQueries({ queryKey: ["shops", "items"] }).then(() => stockBase.reseed());
     },
     onError: errorUnderFieldOrToast,
   });
 
-  // H8 (b): carpet or furniture cleaning done at the buyer's place is taxed there; saved on its own, like stock.
+  // H8 (b), SHO-353: a service done at the buyer's place (any type) is taxed there; saved on its own, like stock.
+  // A NEW item holds the answer until its first save (null = the type's default).
+  const [newAtBuyer, setNewAtBuyer] = useState<boolean | null>(null);
   const atBuyer = useMutation({
     mutationFn: (v: boolean) => setShopItemAtBuyer(id as string, v),
     onSuccess: () => {
@@ -411,23 +413,11 @@ export default function ShopItemEditor({ ownerId, item, onCreated, onDone, hasOp
           </p>
         )}
       </div>
-      {id && item?.kind === "service" && item.subtype === "fabric_cleaning" && d.subtype === "fabric_cleaning" && (
-        <div className="space-y-1.5">
-          <Label htmlFor="item-where">Where do you do this work?</Label>
-          <NativeSelect
-            id="item-where"
-            value={item.at_buyer ? "buyer" : "shop"}
-            disabled={atBuyer.isPending}
-            onChange={(e) => atBuyer.mutate(e.target.value === "buyer")}
-          >
-            <option value="shop">At my place (they bring it to me)</option>
-            <option value="buyer">At the buyer's place</option>
-          </NativeSelect>
-          <p className="text-ds-11 text-muted-foreground">
-            At the buyer's place, they give the address when they order, and sales tax is figured there. It is ordered on its own.
-          </p>
-        </div>
+      {/* SHO-353: every service type, a new item too (its answer is saved right after the first save). */}
+      {id && item?.kind === "service" && d.kind === "service" && (
+        <ShopItemWhere value={item.at_buyer === true} disabled={atBuyer.isPending} onChange={(v) => atBuyer.mutate(v)} />
       )}
+      {!id && d.kind === "service" && <ShopItemWhere value={newAtBuyer ?? defaultAtBuyer(d.subtype)} onChange={setNewAtBuyer} />}
       <div className="space-y-1.5">
         <Label htmlFor="item-title">Title</Label>
         <Input id="item-title" value={d.title} maxLength={80} onChange={(e) => set("title", e.target.value)}

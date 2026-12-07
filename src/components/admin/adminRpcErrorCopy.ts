@@ -64,6 +64,10 @@ export const ADMIN_RPC_ERROR_COPY = {
     admin_only: "Only admins can see refund amounts.",
     order_not_found: "This order isn't available any more. Refresh the list.",
   },
+  // SHO-444 (20261207121604): Find a shop or order, and the Recent orders list.
+  shops_admin_directory: {
+    admin_only: "Only admins can look up shops and orders.",
+  },
   shops_admin_pay_shop: {
     admin_only: "Only admins can decide a Shops order.",
     invalid_note: "Add a note of up to 500 characters. Other admins see it.",
@@ -342,6 +346,19 @@ export const ADMIN_RPC_ERROR_COPY = {
     not_authorized: DC.not_authorized,
     problem_already_decided: DC.problem_already_decided,
     problem_not_found: DC.problem_not_found,
+  },
+  // DEC-204 (fix queue Q4-02, 20261207034903): "Send it to another Helpr" after a Helpr's "the seller wasn't there".
+  declutter_admin_redeliver_problem: {
+    account_restricted: DC.account_restricted,
+    invalid_decision: "Choose the seller's fault or nobody's. A strike needs the seller's fault.",
+    not_authorized: DC.not_authorized,
+    problem_already_decided: DC.problem_already_decided,
+    problem_not_found: DC.problem_not_found,
+    redeliver_not_possible: "Only a Helpr's \"the seller wasn't there\" report, on a paid delivery not picked up yet, can go to another Helpr.",
+    too_late_to_redeliver: "The pickup deadline is too close for another Helpr. Refund the buyer instead.",
+    // Reached through the steps it runs (the lock, the strike, the in-place task reopen).
+    task_not_active: "This delivery changed while you were deciding. Refresh the list.",
+    item_not_found: DC.item_not_found,
   },
   declutter_admin_decide_delivery_damage: {
     refund_payment_unknown: DC.refund_payment_unknown,

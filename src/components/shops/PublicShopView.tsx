@@ -21,7 +21,7 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { fetchPublicShop, isPausedShop, isShopId, shareShop, shopLink, type PausedPublicShop, type PublicShop } from "@/lib/shops/publicShop";
 import { shopsErrorMessage } from "@/lib/shops/errors";
-import { ShopsNotice, ShopUnavailable } from "./shopsUi";
+import { shopCategoryWord, ShopsNotice, ShopUnavailable } from "./shopsUi";
 import { ShopAboutCard, ShopCard, ShopGallery, ShopHero, ShopHoursCard, ShopItemsGrid } from "./ShopProfile";
 import ShopFaqs from "./ShopFaqs";
 import ShopPolicies from "./ShopPolicies";
@@ -61,7 +61,7 @@ function PublicShopBody({ shop, signedIn }: { shop: PublicShop; signedIn: boolea
     <div className="mx-auto w-full max-w-5xl space-y-4 pb-8" data-public-shop-body="">
       <ShopHero
         name={shop.name}
-        categoryLabel={shop.category_label ?? t("shb.pub.localShop")}
+        categoryLabel={shop.category_label ? shopCategoryWord(shop.category, shop.category_label) : t("shb.pub.localShop")}
         areaLabel={shop.area_label}
         storefront={shop.storefront}
         photos={shop.photos}

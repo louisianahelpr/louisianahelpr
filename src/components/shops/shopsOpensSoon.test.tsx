@@ -5,7 +5,7 @@
  * which an old Shops link must never do.
  *
  * @mutate src/components/shops/shopsUi.tsx |   if (settled && !checking) return <ShopsOpensSoon title={title} backTo={backTo} sectionRoot={!!skeleton} />; |   if (settled && !checking) return null;
- * @mutate src/components/shops/shopsUi.tsx |       title="Coming soon" |       title="Opens soon"
+ * @mutate src/components/shops/shopsUi.tsx |       title={tr("soon.full")} |       title="Opens soon"
  * @mutate src/components/shops/shopsUi.tsx |   if (sectionRoot) { |   if (false) {
  * @mutate src/components/shops/shopsUi.tsx |           <Link to="/home">{t("nav.goHome")}</Link> |           <Link to="/">{t("nav.goHome")}</Link>
  */

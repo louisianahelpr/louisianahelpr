@@ -5,7 +5,7 @@
  * offered "+ Add an item" (the item editor, /shops/mine#add-item) on both; a member without one keeps "+ Open a shop";
  * neither shows until the answer is in, so the words never change under the member's thumb.
  *
- * @mutate src/components/shops/ShopsHomeView.tsx | const add = myShop.data ? ADD_AN_ITEM : undefined; | const add = undefined as typeof ADD_AN_ITEM \| undefined;
+ * @mutate src/components/shops/ShopsHomeView.tsx | const add = myShop.data ? ADD_AN_ITEM : { | const add = undefined ? ADD_AN_ITEM : {
  * @mutate src/components/shops/ShopsHomeView.tsx | <SectionCreateFab section="shops" text={t("shb.openShop")} add={add} /> | <SectionCreateFab section="shops" text={t("shb.openShop")} />
  * @mutate src/components/sections/SectionCreateFab.tsx | const add = own ?? (section ? sectionByKey(section).add : null); | const add = section ? sectionByKey(section).add : null;
  * @mutate src/components/sections/AppTopBar.tsx | <SectionAddButton section={section} add={add} /> | <SectionAddButton section={section} />
@@ -17,7 +17,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-const state = vi.hoisted(() => ({ desktop: false, myShop: null as string | null, hold: false }));
+const state = vi.hoisted(() => ({ desktop: false, myShop: null as string | null, hold: false, rows: [] as Array<{ id: string; name: string; category: string; area_label: string }> }));
 
 vi.mock("@/components/sections/useSectionPrefs", async (orig) => {
   const { SECTIONS } = await import("@/components/sections/sectionsConfig");
@@ -35,7 +35,7 @@ vi.mock("@/lib/errorLogger", async (orig) => ({ ...(await orig<object>()), repor
 vi.mock("@/lib/shops/api", async (orig) => ({
   ...(await orig<object>()),
   fetchMyShopId: () => (state.hold ? new Promise(() => {}) : Promise.resolve(state.myShop)),
-  browseShops: () => Promise.resolve([]),
+  browseShops: () => Promise.resolve(state.rows),
   fetchShopCategories: () => Promise.resolve([]),
   fetchShopCardExtras: () => Promise.resolve(new Map()),
 }));
@@ -47,7 +47,7 @@ const slot = document.createElement("div");
 document.body.appendChild(slot);
 registerDesktopTitleSlot(slot);
 
-afterEach(() => { cleanup(); state.hold = false; });
+afterEach(() => { cleanup(); state.hold = false; state.rows = []; });
 
 function Where() {
   const l = useLocation();
@@ -81,7 +81,10 @@ describe("a member who already has a shop is never offered '+ Open a shop' on /s
 
   it("phone, no shop: the pill still says Open a shop (the control is not dead)", async () => {
     state.desktop = false; state.myShop = null;
+    // Browse has a shop on it: an empty Browse carries its own "Open a free shop" and the pill steps aside (SHO-003, q2-03.test.tsx).
+    state.rows = [{ id: "a", name: "Bayou Boards", category: "woodwork", area_label: "Mid-City" }];
     mount();
+    await screen.findByText("Bayou Boards");
     expect((await screen.findByTestId("section-create-fab")).textContent).toBe("Open a shop");
   });
 

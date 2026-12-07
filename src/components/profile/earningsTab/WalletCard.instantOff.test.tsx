@@ -1,11 +1,12 @@
-// Roadmap F4a (owner 2026-10-15): while memberships are off, instant cash-out
-// is off for EVERYONE and nothing offers an upgrade. Cash out is the standard
-// payout only: the wallet shows no instant tile, no plan chip, no upgrade tap.
-// The instant-payout edge function refuses on the same switch
+// Roadmap F4a (owner 2026-10-15) and FTU-1376: memberships are retired (owner
+// 2026-11-04), so instant cash-out is gone for EVERYONE and nothing offers an
+// upgrade. The wallet has no instant tile, no plan chip, no upgrade tap, even
+// with an instant balance on the Stripe account. The instant-payout edge
+// function refuses on the memberships switch
 // (src/test/edge/instant-payout-fee-alerts.test.ts, F4a describe).
 //
-// @mutate src/components/profile/earningsTab/WalletCard.tsx | if (!instantOffered \|\| instantAvailable <= 0) return null; | if (instantAvailable <= 0) return null;
-import { describe, it, expect, vi } from "vitest";
+// @mutate src/components/profile/earningsTab/WalletCard.tsx |       {/* FTU-0672: the payout card's words | <button type="button">Instant cash out</button>{/* FTU-0672: the payout card's words
+import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { WalletCard } from "./WalletCard";
 import type { StripePayoutData } from "./types";
@@ -19,41 +20,17 @@ const stripeData: StripePayoutData = {
   payouts: [],
 };
 
-function renderCard(instantOffered: boolean, canUseInstantPayout: boolean) {
-  const onUpgrade = vi.fn();
-  const onCashOut = vi.fn();
-  render(
-    <WalletCard
-      stripeData={stripeData}
-      refreshing={false}
-      availableTotal={12_000}
-      pendingTotal={0}
-      canUseInstantPayout={canUseInstantPayout}
-      instantOffered={instantOffered}
-      onRefresh={() => {}}
-      onCashOut={onCashOut}
-      onUpgrade={onUpgrade}
-    />,
-  );
-  return { onUpgrade, onCashOut };
-}
-
-describe("WalletCard: no instant cash-out and no upgrade while memberships are off (F4a)", () => {
-  it("memberships off: no instant tile, no Cash out button, no subscribe copy", () => {
-    renderCard(false, false);
+describe("WalletCard: no instant cash-out and no upgrade (F4a, memberships retired)", () => {
+  it("an instant balance draws no instant tile, no Cash out button, no subscribe copy, no plan chip", () => {
+    render(<WalletCard stripeData={stripeData} refreshing={false} availableTotal={12_000} pendingTotal={0} onRefresh={() => {}} />);
     expect(screen.queryByText(/instant cash out/i)).toBeNull();
     expect(screen.queryByRole("button", { name: /cash out/i })).toBeNull();
     expect(screen.queryByText(/subscribe/i)).toBeNull();
+    expect(screen.queryByText(/^basic$/i)).toBeNull();
   });
 
-  it("memberships off hides the tile even for a plan holder", () => {
-    renderCard(false, true);
-    expect(screen.queryByText(/instant cash out/i)).toBeNull();
-  });
-
-  it("control: memberships on, the same balance renders the instant tile", () => {
-    renderCard(true, true);
-    expect(screen.getByText(/instant cash out/i)).toBeTruthy();
-    expect(screen.getByRole("button", { name: /cash out/i })).toBeTruthy();
+  it("control: the card still draws the balance it was given", () => {
+    render(<WalletCard stripeData={stripeData} refreshing={false} availableTotal={12_000} pendingTotal={0} onRefresh={() => {}} />);
+    expect(screen.getByText("$120.00")).toBeTruthy();
   });
 });

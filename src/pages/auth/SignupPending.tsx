@@ -363,10 +363,10 @@ const SignupPending = () => {
           <div className="flex items-start gap-3">
             {stepIcon(2)}
             <div>
-              <p className="text-ds-13 font-sans font-semibold" style={{ color: "hsl(var(--ink-deep))" }} data-pending-step="2">{wl("fd.pend.step2", "Tap the link. We’ll sign you in here.")}</p>
+              <p className="text-ds-13 font-sans font-semibold" style={{ color: "hsl(var(--ink-deep))" }} data-pending-step="2">{wl("fd.pend.step2", "Tap the link. It signs you in wherever it opens.")}</p>
               <p className="text-ds-13 font-sans mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
                 {/* V-074 (audit 12-3): the way in sits right here, not in a small link at the bottom. */}
-                {wl("fd.pend.step2OtherLead", "Opened it on another device?")}{" "}
+                {wl("fd.pend.step2OtherLead", "Opened it in another browser or app?")}{" "}
                 <Link to="/login" state={prefillEmail ? { email: prefillEmail.trim() } : undefined} className="tap-44 font-semibold underline" style={{ color: "hsl(var(--bark))" }} data-pending-step2-login="">
                   {wl("fd.pend.step2OtherLink", "Log in here")}
                 </Link>

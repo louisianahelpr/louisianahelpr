@@ -90,6 +90,12 @@ export const enChatParts = {
   "cp.ht.porchAdd": "Add porch pickup to {title}",
   "cp.ht.porchAdded": "Porch pickup added. The buyer is told and has at least a day to check out.",
   "cp.ht.goCheckout": "Go to checkout",
+  // Fix queue 12-03 Q1-29 (JOB-257): the SOS share reads right for either side of the job (the poster is at home,
+  // not "on a Helpr job").
+  "cp.sosShareTitle": "My Louisiana Helpr job",
+  "cp.sosShareTitleLoc": "My Louisiana Helpr job: where I am",
+  "cp.sosShareText": "I have a Louisiana Helpr job going on. This is where I am right now:",
+  "cp.sosShareNoLoc": "I have a Louisiana Helpr job going on. My phone couldn't share my location, so please check in with me.",
 } as const;
 
 addEnglish(enChatParts);

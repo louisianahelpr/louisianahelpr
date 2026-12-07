@@ -594,6 +594,8 @@ export const enListingParts = {
   "lp.sd.terms.free": "Free delivery",
   "lp.sd.terms.freeOver": "Free delivery on {over}+, otherwise {rate}",
   "lp.sd.terms.rate": "{rate} delivery",
+  "lp.pp.noTimes": "No pickup times yet. You pick them on your first listing, or add a pickup place below.",
+  "lp.pp.noTimesNext": "No pickup times yet. You pick them on your next listing, or add a pickup place below.",
 } as const;
 
 addEnglish(enListingParts);

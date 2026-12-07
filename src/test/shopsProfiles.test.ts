@@ -21,13 +21,13 @@
  * (94 PASS on the migration, 3x replay; NEW_MIGRATION=skip 0 PASS / 94 FAIL; 8 planted defects each caught, measured
  * 2026-10-15).
  */
-// @mutate supabase/migrations/20261017061155_shops_profiles.sql | BEGIN\n  PERFORM public.require_feature('shops');\n  IF public.is_caller_banned() THEN\n    RAISE EXCEPTION 'account_restricted' USING ERRCODE = '42501';\n  END IF;\n  v_uid := public.shops_assert_owner_eligible();\n\n  IF p_name | BEGIN\n  IF public.is_caller_banned() THEN\n    RAISE EXCEPTION 'account_restricted' USING ERRCODE = '42501';\n  END IF;\n  v_uid := public.shops_assert_owner_eligible();\n\n  IF p_name
+// @mutate supabase/migrations/20261207103734_shops_close_keeps_reviews.sql | BEGIN\n  PERFORM public.require_feature('shops');\n  IF public.is_caller_banned() THEN\n    RAISE EXCEPTION 'account_restricted' USING ERRCODE = '42501';\n  END IF;\n  v_uid := public.shops_assert_owner_eligible();\n\n  IF p_name | BEGIN\n  IF public.is_caller_banned() THEN\n    RAISE EXCEPTION 'account_restricted' USING ERRCODE = '42501';\n  END IF;\n  v_uid := public.shops_assert_owner_eligible();\n\n  IF p_name
 // @mutate supabase/migrations/20261027163240_payout_setup_only_when_owed.sql |   IF public.member_under_18(v_uid) THEN\n    RAISE EXCEPTION 'under_18' USING ERRCODE = '42501', HINT = 'You must be 18 or older to have a shop.'; |   IF false THEN\n    RAISE EXCEPTION 'under_18' USING ERRCODE = '42501', HINT = 'You must be 18 or older to have a shop.';
 // @mutate supabase/migrations/20261027163240_payout_setup_only_when_owed.sql |   IF public.shop_active_strike_count(v_uid) >= 3 THEN\n    RAISE EXCEPTION 'shop_strikes_blocked'\n      USING | IF public.shop_active_strike_count(v_uid) >= 4 THEN\n    RAISE EXCEPTION 'shop_strikes_blocked'\n      USING
 // @mutate supabase/migrations/20261027163240_payout_setup_only_when_owed.sql |   IF public.shop_active_strike_count(v_uid) >= 3 THEN\n    RAISE EXCEPTION 'shop_strikes_blocked'\n      USING | IF public.declutter_active_strike_count(v_uid) >= 3 THEN\n    RAISE EXCEPTION 'shop_strikes_blocked'\n      USING
 // @mutate supabase/migrations/20261027163240_payout_setup_only_when_owed.sql |   -- L3 (payout setup before opening) is dropped: owner 2026-10-27, the same |   PERFORM public.helper_award_block_reason(v_uid); -- L3 dropped: owner 2026-10-27, the same
 // @mutate supabase/migrations/20261017061155_shops_profiles.sql | VALUES ('shops', 'off', | VALUES ('shops', 'testers',
-// @mutate supabase/migrations/20261103083559_shops_declutter_owner_actions_not_found_is_404.sql | IF EXISTS (SELECT 1 FROM public.shops WHERE owner_id = v_uid AND hidden_at IS NOT NULL) THEN | IF false THEN
+// @mutate supabase/migrations/20261207112408_shops_close_request_reason.sql | IF EXISTS (SELECT 1 FROM public.shops WHERE owner_id = v_uid AND hidden_at IS NOT NULL) THEN | IF false THEN
 // @mutate supabase/migrations/20261017061155_shops_profiles.sql | REVOKE ALL ON FUNCTION public.shops_assert_owner_eligible() FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.shops_assert_owner_eligible() FROM PUBLIC, anon;
 // @mutate src/lib/shops/errors.ts |   invalid_hours: "Each time needs a day, and an opening time before its closing time.",\n | \n
 import { describe, expect, it } from "vitest";
@@ -214,6 +214,18 @@ describe("Shops slice 1: hidden, gated, no contact details (20261017061155)", ()
       "20261206172033_shops_reviews_block_and_one_per_buyer.sql": ["review_blocked"],
       // Fix queue 12-03 Q5-106 SHO-428: a review is refused once the order's 30-day window is shut or a problem is open.
       "20261204071406_shops_reviews_mine_window_and_sent_line.sql": ["review_window_closed"],
+      // Fix queue 12-03 Q2-07: no options on a preorder (SHO-357), a custom price's ready-from day (SHO-323).
+      "20261206212945_shops_preorder_options_and_ended_preorders.sql": ["options_on_preorder"],
+      "20261206213618_shops_custom_price_ready_from.sql": ["invalid_ready_from"],
+      // Fix queue 12-03 Q1-25 SHO-386: blocking from a shop chat refuses while the two share a job (the job's own Block
+      // shows any fee first).
+      "20261206172128_shops_block_from_talk.sql": ["talk_block_shared_job"],
+      // Fix queue 12-03 (registered here 12-07, the copy landed with them): a no-show after the handover
+      // (20261206184543), a rental has no stock and a changed stock count (20261206180247).
+      "20261206184543_shops_no_show_after_handover_refund_reversal_cap.sql": ["already_marked_handed_over"],
+      "20261206180247_shops_items_q2_01.sql": ["rental_no_stock", "stock_changed"],
+      // Fix queue 12-03 Q1-08 SHO-036: a soft close waits for an open problem report or payout.
+      "20261207103734_shops_close_keeps_reviews.sql": ["shop_has_unsettled_orders"],
     };
     for (const [file, codes] of Object.entries(HELPR_FILES)) {
       const sql = blankSqlComments(readFileSync(join(MIG_DIR, file), "utf8"));

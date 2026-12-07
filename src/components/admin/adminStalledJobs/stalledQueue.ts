@@ -131,5 +131,8 @@ export function awaitingHuman(rows: StalledQueueRow[]): StalledQueueRow[] {
  * button here, a test about that sentence is what stops them.
  */
 export const STALLED_NO_MONEY_NOTE =
-  "Nothing here moves money. Marking one reviewed only records that a person looked — " +
-  "release or refund still goes through the job's own dispute path.";
+  // JOB-566: it used to send the admin to "the job's own dispute path", which a stalled job does not have.
+  "These jobs are past their end time and nobody marked them done. The money is still held. " +
+  "Nothing here moves money. To refund the poster, open the job in Jobs. To pay the Helpr, ask them to mark it done " +
+  "so the poster can approve it, or you can from the approval list below if the poster doesn't answer. " +
+  "Marking one reviewed only records that a person looked.";

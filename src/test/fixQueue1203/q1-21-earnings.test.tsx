@@ -170,7 +170,7 @@ describe("JOB-327 / FTU-1338 review: the top slot is never an empty hidden div w
 
   it("a member with no Stripe account keeps the connect card's own bones (unchanged)", async () => {
     profile = { ...ACCOUNT, stripe_account_id: null };
-    stripeData = { ...base, connected: false };
+    stripeData = { ...base, connected: false, payouts_enabled: false };
     paymentSettles = false;
     await renderTab();
     expect(bones()).toBeNull();
@@ -178,7 +178,7 @@ describe("JOB-327 / FTU-1338 review: the top slot is never an empty hidden div w
 });
 
 describe("FTU-1338 / JOB-324 review: the wallet's line follows the payout card's state", () => {
-  const S = (extra: Record<string, unknown>) => payoutAccountState({ connected: true, details_submitted: true, payouts_enabled: false, requirements: [], ...extra } as Parameters<typeof payoutAccountState>[0]);
+  const S = (extra: Record<string, unknown>) => payoutAccountState({ connected: true, details_submitted: true, payouts_enabled: false, transfers_status: "inactive", requirements: [], ...extra } as Parameters<typeof payoutAccountState>[0]);
   const line = () => document.querySelector("[data-wallet-not-enabled]");
   const finish = () => document.querySelector("[data-wallet-finish-setup]");
   const RED = "text-[hsl(var(--destructive-ink))]";

@@ -144,6 +144,7 @@ const CONVERTED = [
   "src/components/shops/ShopView.tsx",
   // Area 07 H1 (design audit 11-18): Shops (browse, its cards, the buyer's orders, reviews, the public shop page; enShopsBrowse.ts).
   "src/components/shops/ShopsHomeView.tsx",
+  "src/components/shops/ShopsBrowseParts.tsx",
   "src/components/shops/ShopBrowseCard.tsx",
   "src/components/shops/ShopMyOrdersView.tsx",
   "src/components/shops/ShopReviews.tsx",
@@ -186,10 +187,6 @@ const ALLOWED: Record<string, string[]> = {
   "src/components/notificationPreferences/SmsAlertsCard.tsx": ["YES"],
   // Audit 11-30 High #8: the subject MoneyHelp sends the Help Center helper (so the answer is about money), never shown.
   "src/components/money/MoneyHelp.tsx": ["How does this work? (payments, payouts, fees and refunds)"],
-  // Area 07 H1: the share sheet's cancel error name (DOMException), never shown.
-  // "Shops" is the section's header, which ShopsPage's loading frame draws word for word (sectionLoadingHeaderIsSettled);
-  // both move to t() together, in a follow-up (the dock already says "Tiendas").
-  "src/components/shops/ShopsHomeView.tsx": ["AbortError", "Shops"],
   // The time zone the review dates are read in (Intl), not words.
   "src/components/shops/ShopReviews.tsx": ["America/Chicago"],
   // A report tag (ReportErrorScreen source), never shown.

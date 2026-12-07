@@ -37,6 +37,20 @@
  * @mutate src/lib/deleteRefusal.ts |   return side === "worker" ? "/jobs?tab=working" : "/jobs?tab=posted"; |   return "/jobs?tab=posted";
  * @mutate src/lib/deleteRefusal.ts | to: r.side === "seller" ? "/declutter?tab=selling" : "/declutter?tab=buying" | to: "/declutter?tab=buying"
  * @mutate src/lib/deleteRefusal.ts | const SIDES: readonly DeleteRefusalSide[] = ["buyer", "seller", "poster", "worker"]; | const SIDES: readonly DeleteRefusalSide[] = ["buyer", "seller"];
+ *
+ * SHO-014 (12-07, Shops Browse in Español): red on origin/train/ftux-1203 1eb0863746's tree, measured by running this
+ * file with the source files put back to that tree: categories, groups, hours, badges, rating words, Coming soon, the
+ * title and the filter button all read English in Spanish.
+ * @mutate src/components/shops/shopsUi.tsx |   return wordInLang(`shb.cat.${slug}`, english); |   return english;
+ * @mutate src/components/shops/shopsUi.tsx | label: wordInLang(`shb.group.${c.group_slug}`, c.group_label), | label: c.group_label,
+ * @mutate src/lib/shops/hours.ts |     return { open: true, label: wordInLang("shb.hours.openUntil", `Open now · until ${time}`, { time }) }; |     return { open: true, label: `Open now · until ${time}` };
+ * @mutate src/lib/shops/hours.ts | : wordInLang(`shb.hours.on.${day}`, WEEKDAYS[day]); | : WEEKDAYS[day];
+ * @mutate src/components/shops/shopsUi.tsx |           {tr(label)} |           {label}
+ * @mutate src/components/shops/shopsUi.tsx | {tr("shb.rating.none")} | No reviews yet
+ * @mutate src/components/shops/shopsUi.tsx |       body={tr("shb.soonBody")} |       body={SHOPS_OPENS_SOON_BODY}
+ * @mutate src/components/shops/ShopProfile.tsx | {t(`shb.day.${i}` as MsgKey)} | {day}
+ * @mutate src/components/sections/SectionSearchRow.tsx | : wordInLang("section.filters", "Filters")) | : "Filters")
+ * @mutate src/components/sections/SectionGateFrame.tsx |   const title = section === "shops" ? t("nav.shops") : sectionLabel; |   const title = sectionLabel;
  */
 import { describe, it, expect, vi, beforeEach, afterAll, beforeAll } from "vitest";
 import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
@@ -48,6 +62,7 @@ import type { ReactNode } from "react";
 import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
 import { ensureOgShellSnapshot } from "@/test/helpers/ogShellSnapshot";
+import { toast } from "sonner";
 
 const rpc = vi.fn();
 const invoke = vi.fn();
@@ -60,8 +75,8 @@ vi.mock("@/components/shops/ShopView", () => ({ default: () => <p>SHOP MEMBER VI
 vi.mock("@/components/shops/PublicShopView", () => ({ default: () => <p>SHOP PUBLIC VIEW</p> }));
 const hasOpenOrder = vi.fn(async () => false);
 vi.mock("@/lib/shops/orders", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/orders")>()), fetchHasOpenShopOrder: () => hasOpenOrder() }));
-const toastError = vi.fn();
-vi.mock("sonner", () => ({ toast: { error: (...a: unknown[]) => toastError(...a), success: vi.fn() } }));
+vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
+const toastError = vi.mocked(toast.error);
 
 const sql = (f: string) => blankSqlComments(readFileSync(f, "utf8"));
 const code = (f: string) => blankComments(readFileSync(f, "utf8"));
@@ -444,5 +459,142 @@ describe("SHO-008: shop pages are indexed once Shops opens to everyone", () => {
     expect(view).toContain("const openToEveryone = useOpenToEveryoneAnswer(!!shop);");
     expect(view).toContain('const indexable = !!shop && !isPausedShop(shop) && !!openToEveryone?.has("shops");');
     expect(view).toContain("robots: indexable ? SHOP_PAGE_ROBOTS_OPEN : SHOP_PAGE_ROBOTS,");
+  });
+});
+
+// ── SHO-014 ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+describe("SHO-014: Shops Browse reads Spanish in Español", () => {
+  const ENGLISH = /\b(Open now|Closed|opens|today|tomorrow|until|Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|ID checked|Licensed|Insured|Permit on file|Registered business|No reviews yet|Not rated yet|Rated|reviews?|Coming soon|Filters|Badges)\b/;
+  let lang: typeof import("@/lib/i18n/language");
+  beforeAll(async () => {
+    lang = await import("@/lib/i18n/language");
+  });
+  const spanish = async () => {
+    await act(async () => {
+      lang.setLang("es");
+      await lang.ensureLangLoaded();
+    });
+  };
+  afterAll(() => lang.__resetLangForTests());
+  beforeEach(() => lang.__resetLangForTests());
+
+  const CATS = [
+    { slug: "bakery", group_slug: "food_to_order", group_label: "Food to order", label: "Bakery and cakes", position: 100 },
+    { slug: "plumbing", group_slug: "trades", group_label: "Trades", label: "Plumbing", position: 301 },
+  ];
+
+  it("SHO-014: category and group names come by slug in Spanish; English keeps the server's words", async () => {
+    const { categoryLabel, categoryGroups, shopCategoryWord } = await import("@/components/shops/shopsUi");
+    expect(categoryLabel(CATS, "bakery")).toBe("Bakery and cakes");
+    expect(categoryGroups(CATS).map((g) => g.label)).toEqual(["Food to order", "Trades"]);
+    await spanish();
+    expect(categoryLabel(CATS, "bakery")).toBe("Panadería y pasteles");
+    expect(categoryLabel(CATS, "nope")).toBe("Otro");
+    expect(categoryGroups(CATS).map((g) => g.label)).toEqual(["Comida por encargo", "Oficios"]);
+    // The shop page's category line (the server's English label) by slug too.
+    expect(shopCategoryWord("plumbing", "Plumbing")).toBe("Plomería");
+    // A slug added later with no Spanish yet keeps the server's words, never a raw key.
+    expect(shopCategoryWord("brand_new", "Brand new")).toBe("Brand new");
+  });
+
+  it("SHO-014: every seeded shop category and group has its Spanish, and its English matches the server's label", async () => {
+    const { enShopsBrowse } = await import("@/lib/i18n/enShopsBrowse");
+    const { esShopsBrowse } = await import("@/lib/i18n/esShopsBrowse");
+    const en = enShopsBrowse as Record<string, string>;
+    const es = esShopsBrowse as Record<string, string>;
+    const seeds = ["supabase/migrations/20261017224153_shop_categories_v2.sql", "supabase/migrations/20261019210636_shop_category_declutter_estate_sales.sql"];
+    const rows = seeds.flatMap((f) => [...sql(f).matchAll(/\('([a-z_]+)', '([a-z_]+)', '([^']+)', '([^']+)', \d+\)/g)].map((m) => ({ slug: m[1], group: m[2], groupLabel: m[3], label: m[4] })));
+    expect(rows.length).toBeGreaterThan(80);
+    for (const r of rows) {
+      expect(en[`shb.cat.${r.slug}`], r.slug).toBe(r.label);
+      expect(en[`shb.group.${r.group}`], r.group).toBe(r.groupLabel);
+      expect(es[`shb.cat.${r.slug}`], r.slug).toBeTruthy();
+      expect(es[`shb.group.${r.group}`], r.group).toBeTruthy();
+    }
+  });
+
+  it("SHO-014: open now / closed reads Spanish; English is unchanged", async () => {
+    const { openStatus } = await import("@/lib/shops/hours");
+    const TUE_1030 = new Date("2026-10-20T15:30:00Z");
+    const tue = [{ weekday: 2, opens: "09:00", closes: "17:00" }];
+    const fri = [{ weekday: 5, opens: "09:00", closes: "17:00" }];
+    const wed = [{ weekday: 3, opens: "08:30", closes: "17:00" }];
+    expect(openStatus(tue, TUE_1030)?.label).toBe("Open now · until 5 PM");
+    expect(openStatus(fri, TUE_1030)?.label).toBe("Closed · opens Friday 9 AM");
+    await spanish();
+    expect(openStatus(tue, TUE_1030)?.label).toBe("Abierto ahora · hasta las 5 PM");
+    expect(openStatus(fri, TUE_1030)?.label).toBe("Cerrado · abre el viernes a las 9 AM");
+    expect(openStatus(wed, TUE_1030)?.label).toBe("Cerrado · abre mañana a las 8:30 AM");
+  });
+
+  it("SHO-014: badges, rating words and the hours card read Spanish, with no English left", async () => {
+    const { ShopBadgeList, ShopRating } = await import("@/components/shops/shopsUi");
+    const { ShopHoursCard } = await import("@/components/shops/ShopProfile");
+    await spanish();
+    const all = { id_checked: true, licensed: true, insured: true, permit: true, registered: true };
+    const { container, unmount } = render(
+      <div>
+        <ShopBadgeList badges={all} />
+        <ShopRating rating={null} count={0} />
+        <ShopRating rating={null} count={2} />
+        <ShopRating rating={4.5} count={7} />
+        <ShopHoursCard hours={[{ weekday: 1, opens: "09:00", closes: "17:00" }]} />
+      </div>,
+      { wrapper: wrap(client()) },
+    );
+    const text = container.textContent ?? "";
+    expect(text).toContain("Identidad verificada");
+    expect(text).toContain("Negocio registrado");
+    expect(text).toContain("Todavía no hay reseñas");
+    expect(text).toContain("Sin calificación todavía (2 reseñas)");
+    expect(text).toContain("Calificación de 4.5 de 5, de 7 reseñas");
+    expect(text).toContain("Lunes");
+    expect(text).toContain("9 AM a 5 PM");
+    expect(text).toContain("Cerrado");
+    expect(screen.getByRole("list", { name: "Insignias" })).toBeTruthy();
+    expect(text).not.toMatch(ENGLISH);
+    unmount();
+  });
+
+  it("SHO-014: Shops switched off says Muy pronto with its Spanish line", async () => {
+    const { ShopsGate } = await import("@/components/shops/shopsUi");
+    rpc.mockResolvedValue({ data: { shops: false }, error: null });
+    await spanish();
+    const { container } = render(<ShopsGate title="Tiendas"><p>SHOPS HOME</p></ShopsGate>, { wrapper: wrap(client()) });
+    expect(await screen.findByText("Muy pronto")).toBeTruthy();
+    expect(container.textContent).toContain("Pronto abrirán tiendas locales aquí.");
+    expect(container.textContent).not.toMatch(ENGLISH);
+  });
+
+  it("SHO-014: the shared search row's filter button is Filtros in Spanish", async () => {
+    const { SectionSearchRow } = await import("@/components/sections/SectionSearchRow");
+    await spanish();
+    const { unmount } = render(<SectionSearchRow value="" onChange={() => {}} placeholder="Buscar tiendas" onFilters={() => {}} pinned />);
+    expect(screen.getByRole("button", { name: "Filtros" })).toBeTruthy();
+    unmount();
+    render(<SectionSearchRow value="" onChange={() => {}} placeholder="Buscar tiendas" onFilters={() => {}} filterCount={2} pinned />);
+    expect(screen.getByRole("button", { name: "Filtros (2 activos)" })).toBeTruthy();
+  });
+
+  it("SHO-014: the Shops title is the dock's word (nav.shops) on Browse, its gate and its loading frame; no shop's + is Open a shop", async () => {
+    const { es } = await import("@/lib/i18n/es");
+    expect(es["nav.shops"]).toBe("Tiendas");
+    expect(code("src/pages/shops/ShopsPage.tsx")).toContain('<ShopsGate title={t("nav.shops")}');
+    expect(code("src/components/shops/ShopsHomeView.tsx")).toContain('<SectionScreen section="shops" title={t("nav.shops")}');
+    expect(code("src/components/shops/shopsUi.tsx")).toContain('<SectionScreen section="shops" title={tr("nav.shops")}');
+    expect(code("src/components/sections/SectionGateFrame.tsx")).toContain('const title = section === "shops" ? t("nav.shops") : sectionLabel;');
+    // No shop: the + is named by the member's language, not the section's English "Add an item or open a shop".
+    expect(code("src/components/shops/ShopsHomeView.tsx")).toContain('const add = myShop.data ? ADD_AN_ITEM : { label: t("shb.openShop"), cta: t("shb.openShop"), path: "/shops/mine" };');
+  });
+
+  it("SHO-014: the new words are plain (no em dash) and every one has its Spanish", async () => {
+    const { enShopsBrowse } = await import("@/lib/i18n/enShopsBrowse");
+    const { esShopsBrowse } = await import("@/lib/i18n/esShopsBrowse");
+    const keys = (Object.keys(enShopsBrowse) as (keyof typeof enShopsBrowse)[]).filter((k) => /^shb\.(hours|day|badge|badges|rating|soonBody|cat|group)\b/.test(k));
+    expect(keys.length).toBeGreaterThan(100);
+    for (const k of keys) {
+      expect(esShopsBrowse[k], k).toBeTruthy();
+      expect(`${enShopsBrowse[k]} ${esShopsBrowse[k]}`, k).not.toMatch(/—/);
+    }
   });
 });

@@ -6,13 +6,13 @@
  * so the read goes straight through.
  *
  * Web reads navigator.permissions ("geolocation"); native reads
- * @capacitor/geolocation checkPermissions(). Only the two location kinds are
+ * @capacitor/geolocation checkPermissions(). Only the location kinds are
  * probed; any other kind still explains first.
  *
  * @mutate src/hooks/usePermissionRationale.ts |   return status?.state === "granted"; |   return false;
  * @mutate src/hooks/usePermissionRationale.ts |     return p.location === "granted" \|\| p.coarseLocation === "granted"; |     return false;
  * @mutate src/hooks/usePermissionRationale.ts | const granted = await probe; | const granted = (await probe) && false;
- * @mutate src/hooks/usePermissionRationale.ts | const LOCATION_KINDS: ReadonlySet<PermissionKind> = new Set(["location", "declutter_location"]); | const LOCATION_KINDS: ReadonlySet<PermissionKind> = new Set(["location", "declutter_location", "camera"]);
+ * @mutate src/hooks/usePermissionRationale.ts | const LOCATION_KINDS: ReadonlySet<PermissionKind> = new Set(["location", "declutter_location", "shops_location"]); | const LOCATION_KINDS: ReadonlySet<PermissionKind> = new Set(["location", "declutter_location", "shops_location", "camera"]);
  */
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -59,8 +59,8 @@ beforeEach(() => {
 afterEach(() => setWebPermission(null));
 
 describe("A2-C23: no location explainer when the OS already said yes", () => {
-  const KINDS = ["location", "declutter_location"] as const;
-  it("covers both location kinds", () => expect(KINDS.length).toBeGreaterThan(1));
+  const KINDS = ["location", "declutter_location", "shops_location"] as const;
+  it("covers every location kind", () => expect(KINDS.length).toBeGreaterThan(2));
 
   for (const kind of KINDS) {
     it(`web, ${kind}: granted → straight to the read, no explainer`, async () => {

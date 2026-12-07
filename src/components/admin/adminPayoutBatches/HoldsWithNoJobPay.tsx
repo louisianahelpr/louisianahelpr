@@ -15,7 +15,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { Button } from "@/components/ui/button";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { AdminCard } from "@/components/admin/AdminViewShell";
+import { NESTED_EMPTY_SURFACE } from "@/components/admin/adminEmptyState";
 import { withoutTestPeople } from "@/components/admin/seedRows";
 
 export type HoldRow = {
@@ -51,7 +53,7 @@ export function HoldsWithNoJobPay({
 }) {
   const rows = (holdRows ?? []).filter((h) => !batchHelperIds.has(h.helper_id));
   const ids = rows.map((h) => h.helper_id).sort();
-  const { data: people, isError } = useQuery({
+  const { data: people, isError, refetch } = useQuery({
     queryKey: ["admin", "payout-holds-no-batch", "people", ids],
     queryFn: () => fetchPeople(ids),
     enabled: ids.length > 0,
@@ -67,9 +69,17 @@ export function HoldsWithNoJobPay({
   return (
     <AdminCard
       title="Other payout holds"
-      subtitle="These people have a payout hold but no job payout in the queue above. A hold on a Declutter sale names the listing and the order. Look at the listing first, then release the hold to pay the seller."
+      subtitle="These people have a payout hold but no job payout in the queue above. A hold on a Declutter sale names the listing and the order. Look at the listing first, then release the hold to pay the seller. To refund the buyer instead, use Sales waiting on a check in Admin, Declutter."
     >
-      {isError && <p className="text-ds-11 text-destructive-ink" role="alert">Couldn't load these holds. Refresh to try again.</p>}
+      {isError && (
+        <ErrorState
+          surfaceStyle={NESTED_EMPTY_SURFACE}
+          variant="inline"
+          title="Couldn't load these holds."
+          body="Tap Try again. The holds show here once they load."
+          onRetry={() => void refetch()}
+        />
+      )}
       <ul className="space-y-2">
         {shown.map((h) => (
           <li key={h.helper_id} className="rounded-ds-md border border-border/60 p-3 text-ds-13" data-testid="hold-no-batch">
@@ -84,7 +94,7 @@ export function HoldsWithNoJobPay({
               <Button
                 size="sm"
                 variant="outline"
-                className="text-destructive-ink border-destructive/40 hover:bg-destructive/10"
+                className="ctl-tint-danger text-destructive-ink border-destructive/40"
                 onClick={() => onDeny(h.helper_id)}
               >
                 Deny

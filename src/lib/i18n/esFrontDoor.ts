@@ -8,7 +8,7 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.pend.yourEmail": "su correo",
   "fd.pend.sentTail": ". Toque el enlace del correo para confirmar su cuenta.",
   "fd.pend.step1": "Abra el correo que le enviamos.",
-  "fd.pend.step2": "Toque el enlace. Aquí mismo iniciaremos su sesión.",
+  "fd.pend.step2": "Toque el enlace. Su sesión se inicia donde se abra.",
   "fd.pend.step2Other": "¿Lo abrió en otro dispositivo? Inicie sesión abajo.",
   "fd.pend.step3": "¡Listo, ya está adentro!",
   "fd.pend.didntGet": "¿No le llegó?",
@@ -307,7 +307,7 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   // Fix queue 1203 Q5-121 (audit 12-3).
   "fd.reset.signedInAs": "Inició sesión como {email}. Para cambiar la contraseña de esta cuenta, vaya a Perfil › Configuración › Cuenta y seguridad.",
   "fd.unsub.manageLink": "Perfil › Notificaciones",
-  "fd.pend.step2OtherLead": "¿Lo abrió en otro dispositivo?",
+  "fd.pend.step2OtherLead": "¿Lo abrió en otro navegador o en otra app?",
   "fd.pend.step2OtherLink": "Inicie sesión aquí",
   "fd.sup.replyInApp": "Le respondemos en Mensajes (Louisiana Helpr Team) y por correo. Por lo general contestamos en unas pocas horas.",
   "fd.sup.replyToEmail": "Le respondemos por correo a {email}. Por lo general contestamos en unas pocas horas.",

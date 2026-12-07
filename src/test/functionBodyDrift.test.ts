@@ -258,7 +258,8 @@ describe("function-body drift — in-place rewrites are replayed", () => {
     // Q1378 restated it at 20261006015121; the fee-free copy rewrites it in place.
     // 20261030220537 then rewrites it again (no "escrow"), keeping the fee-free copy.
     // 20261031013445 re-creates it from that body (a Helpr who cancelled reads so).
-    expect(e.version).toBe("20261031013445");
+    // 20261206175918 (Q1-29, JOB-498) restates that body verbatim plus the crew member's own-slot leave rule.
+    expect(e.version).toBe("20261206175918");
     expect(e.body).toContain("If nobody takes it, most of what you paid comes back to your card.");
     expect(e.body).not.toContain("refunded less the card processing fee");
     expect(e.body).toContain("Message the person who posted it or open a dispute.");

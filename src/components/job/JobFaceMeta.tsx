@@ -14,7 +14,7 @@ import { jobDayLabelShort } from "@/lib/jobDateWindow";
  * no place, no category, no icons. This is the Browse row's look (JobCard): the category word in its tile's tint, a pin
  * before the place, a calendar before the day ("Fri 11/27", at every width) and a clock before the
  * time ("10 AM"). A space text node sits between the parts so a screen reader and the face link's name read them apart
- * (WCAG 2.5.3). It never wraps: the place is the one part that gives (it truncates, floored at a pin + ~4 letters).
+ * (WCAG 2.5.3). It never wraps: the category gives first, then the place (each truncates, floored at ~4 letters).
  * Guard: src/test/jobMetaOneLine1127.test.tsx.
  */
 export function JobFaceMeta({ category, place, day, time, className = "" }: {
@@ -32,8 +32,10 @@ export function JobFaceMeta({ category, place, day, time, className = "" }: {
     <span data-job-face-meta="" className={`job-meta-row flex flex-nowrap items-center gap-x-2.5 overflow-hidden ${className}`}>
       {/* V-123 (visual audit 12-03): the category was shrink-0 beside a shrink-0 day and time, so on a 375 card with a
           long category the row overflowed and its overflow-hidden clipped the time ("11 AN" for 11 AM). The category
-          now gives too (its label truncates, floored at about four letters), so the day and time always fit whole. */}
-      {category && <JobCategoryTab category={category} icon={false} tinted className="shrink min-w-[2.75rem]" />}
+          now gives too (its label truncates, floored at about four letters), so the day and time always fit whole.
+          It gives FIRST (shrink-[100]): the town is what a first-timer needs, so "Baton Rouge" stays whole and the
+          category ("Furniture assem…") takes the cut until it reaches its floor; only then does the town give. */}
+      {category && <JobCategoryTab category={category} icon={false} tinted className="shrink-[100] min-w-[2.75rem]" />}
       {place && " "}
       {place && (
         <span data-meta-place="" className="inline-flex min-w-[3.25rem] items-center gap-1 overflow-hidden">

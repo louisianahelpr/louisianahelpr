@@ -1,0 +1,39 @@
+import { supabase } from "@/integrations/supabase/client";
+import { t } from "@/lib/i18n/language";
+import type { MsgKey } from "@/lib/i18n/en";
+import "@/lib/i18n/enJobPoster";
+
+/** What admin_cancel_job's refusals mean, in words an admin can act on (JOB-562): raised code -> i18n key. */
+const REFUSALS: Record<string, MsgKey> = {
+  use_refund_poster: "jp.adminCancelPaid",
+  job_changed: "jp.adminCancelChanged",
+  already_cancelled: "jp.adminCancelAlready",
+  job_not_found: "jp.adminCancelGone",
+  reason_required: "jp.adminCancelReason",
+  admin_is_party: "jp.adminCancelParty",
+  decide_in_disputes: "jp.adminCancelDispute",
+};
+
+/**
+ * JOB-562: Remove Job and Manual Override > Cancel go through admin_cancel_job, never a raw status write. The server
+ * refuses a job whose money is paid or about to be (Refund Poster moves that money) and records the cancel as the
+ * admin's, so the hourly sweep refunds the poster in full with no late-cancel fee.
+ */
+export async function adminCancelJob(args: { jobId: string; expectedStatus: string; reason: string; removal: boolean }): Promise<void> {
+  const { error } = await supabase.rpc("admin_cancel_job", {
+    p_job_id: args.jobId,
+    p_expected_status: args.expectedStatus,
+    p_reason: args.reason,
+    p_removal: args.removal,
+  });
+  if (!error) return;
+  const code = Object.keys(REFUSALS).find((k) => (error.message ?? "").includes(k));
+  throw new Error(t(code ? REFUSALS[code] : "jp.adminCancelFailed"));
+}
+
+/**
+ * JOB-562: Remove and Cancel are offered only while no money has been paid out or is about to be, and never on a
+ * disputed job (its money is decided in Disputes; admin_cancel_job refuses it with decide_in_disputes).
+ */
+export const adminCanCancelJob = (job: { status: string; payment_status?: string | null }) =>
+  job.status !== "completed" && job.status !== "cancelled" && job.status !== "disputed" && job.payment_status !== "payout_pending" && job.payment_status !== "released";

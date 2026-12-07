@@ -38,7 +38,7 @@ function todayIso(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-export default function ShopPermitSection({ userId }: { userId: string }) {
+export default function ShopPermitSection({ userId, lockedNote = null }: { userId: string; lockedNote?: string | null }) {
   const qc = useQueryClient();
   const { t } = useLanguage();
   const ids = { kind: useId(), file: useId(), date: useId() };
@@ -111,9 +111,10 @@ export default function ShopPermitSection({ userId }: { userId: string }) {
               <Input id={ids.date} type="date" className="min-w-0" min={todayIso()} value={expires} onChange={(e) => setExpires(e.target.value)} />
             </div>
             {problem && <p className="text-ds-13 text-destructive-ink" role="alert">{problem}</p>}
-            <Button type="submit" className="w-full" variant="outline" disabled={send.isPending}>
+            <Button type="submit" className="w-full" variant="outline" disabled={send.isPending || !!lockedNote}>
               {send.isPending ? "Sending…" : "Send for a check"}
             </Button>
+            {lockedNote && <p className="text-ds-11 text-muted-foreground" data-testid="shop-permit-locked">{lockedNote}</p>}
           </form>
         </>
       )}

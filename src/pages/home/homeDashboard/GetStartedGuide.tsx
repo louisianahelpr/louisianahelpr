@@ -3,7 +3,7 @@
  * any kind of guide that walks them through to show them how to find or do things"). A checklist on Home, worded from
  * the old first run's picks (components/tour/startPicks.ts; none picked = every starting step), each step a row that goes straight where
  * it is done. Steps tick themselves from the member's REAL rows (an application, a posted job, a listed item, a saved
- * item, a profile photo, job alerts), never from a tap. One checklist pattern: FirstJobHome's ChecklistProgress, every
+ * item, a profile photo, job alerts), never from a tap. One checklist pattern: ChecklistProgress, every
  * step shown. "Hide" puts it away on this device until the member shows it again from Customize; it goes when every step is done.
  *
  * Who sees it: a new member on Home's new-member block (`fresh`), and, from then on, for 30 days on that device while
@@ -24,7 +24,8 @@ import { useAvatarShowsPhoto } from "@/lib/avatarVerdicts";
 import { ListRow } from "@/components/ui/ListRow";
 import { ICON_STROKE_PX } from "@/lib/iconWeight";
 import { useStartPicks, type StartPick } from "@/components/tour/startPicks";
-import { ChecklistProgress, JOB_ALERTS_PATH, SKILLS_FOCUS_PATH } from "./FirstJobHome";
+import { ChecklistProgress } from "./ChecklistProgress";
+import { JOB_ALERTS_PATH, SKILLS_FOCUS_PATH } from "./FirstJobHome";
 import "@/lib/i18n/enHome";
 import "@/lib/i18n/enNewMember";
 import { useLanguage } from "@/lib/i18n/language";
@@ -89,7 +90,7 @@ function useGuideFacts(userId: string | undefined, enabled: boolean) {
   });
 }
 
-/** FTU-0078: Home's first-job read (FirstJobHome useFirstJobState) answered with an error. Reads the cache only. */
+/** FTU-0078: Home's first-job read (firstJobState.ts useFirstJobState) answered with an error. Reads the cache only. */
 function useFirstJobReadFailed(userId: string | undefined): boolean {
   const qc = useQueryClient();
   return useSyncExternalStore(

@@ -11,9 +11,14 @@
  *   SHO-383  shop chats get the unread reminders (20261206172129; behaviour: shopsTalkUnreadReminders.pglite.mjs).
  *   SHO-386  either side of a shop chat can block the other from the chat's menu or after a Report
  *            (shops_block_talk_other, 20261206172128; behaviour: shopsBlockFromTalk.pglite.mjs).
+ *   SHO-255  (interim only, the finding's own "if it slips" step; the full "Tell us your side" and "I got it after all"
+ *            build is still open) while a problem report is open, the shop's card says how to tell our team its side
+ *            and links to Support, in English and Spanish. The buyer's card is unchanged.
  *
  * @mutate src/components/shops/ShopHandoverActions.tsx |   const porch = order.handover_mode === "porch" && order.fulfillment === "pickup"; |   const porch = order.handover_mode === "porch";
  * @mutate src/components/shops/ShopHandoverActions.tsx |     if (h?.problem_at && !h.confirmed_at) return | if (h?.problem_at) return
+ * @mutate src/components/shops/ShopHandoverActions.tsx |     if (side === "shop") return <ShopProblemNotice />; |
+ * @mutate src/components/shops/ShopHandoverActions.tsx | <Link to="/support" | <Link to="/help"
  * @mutate src/components/shops/ShopHandoverActions.tsx |   if (side === "buyer" && order.status === "handed_over" && h?.confirmed_how === "admin") { |   if (false) {
  * @mutate src/lib/shops/orders.ts |     case "handed_over": return confirmedHow === "admin" ? tr("sho.closedByHelprShopPaid") : "Picked up"; |     case "handed_over": return "Picked up";
  * @mutate src/components/shops/ShopTalk.tsx |               {open && <ShopTalkMenu name={blockName(t)} onBlock={() => setBlocking(true)} />} |
@@ -90,7 +95,17 @@ const order = (over: Partial<ShopOrder> = {}): ShopOrder => ({
 
 function show(o: ShopOrder, side: "buyer" | "shop", payout?: ShopPayout | null) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(<QueryClientProvider client={qc}><ShopHandoverActions order={o} side={side} userId="u2" payout={payout} /></QueryClientProvider>);
+  // SHO-255: the shop's problem card links to /support, so the card renders inside a router (a stand-in support page).
+  return render(
+    <QueryClientProvider client={qc}>
+      <MemoryRouter initialEntries={["/shops/dashboard"]}>
+        <Routes>
+          <Route path="/support" element={<p data-testid="support-page">Support</p>} />
+          <Route path="*" element={<ShopHandoverActions order={o} side={side} userId="u2" payout={payout} />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
 }
 
 beforeEach(() => {
@@ -210,7 +225,8 @@ describe("SHO-386: block from a shop chat", () => {
     expect(dialog.textContent).toContain("You won't be able to message each other. They aren't told.");
     fireEvent.click(screen.getByRole("button", { name: "confirm Block" }));
     await vi.waitFor(() => expect(talk.block).toHaveBeenCalledWith(TALK));
-    await vi.waitFor(() => expect(toast.success).toHaveBeenCalledWith("Blocked. This chat is closed now."));
+    // A bare toast, which renders (toast.success renders nothing under toastPolicy).
+    await vi.waitFor(() => expect(toast).toHaveBeenCalledWith("Blocked. This chat is closed now."));
   });
 
   it("SHO-386 the shop side blocks the shopper (named 'this shopper' when the name is hidden)", async () => {
@@ -231,6 +247,7 @@ describe("SHO-386: block from a shop chat", () => {
       fireEvent.click(await screen.findByText("Bloquear a Mae's Bakery"));
       fireEvent.click(await screen.findByRole("button", { name: "confirm Bloquear" }));
       await vi.waitFor(() => expect(toast.error).toHaveBeenCalledWith(es));
+      expect(toast).not.toHaveBeenCalled();
       expect(toast.success).not.toHaveBeenCalled();
     } finally {
       __resetLangForTests();
@@ -252,5 +269,49 @@ describe("SHO-386: block from a shop chat", () => {
     expect(fn).toContain("RETURN 'blocked';");
     const mig = migration("20261206172128_shops_block_from_talk.sql");
     expect(mig).toContain("REVOKE ALL ON FUNCTION public.shops_block_talk_other(uuid) FROM PUBLIC, anon;");
+  });
+});
+
+describe("SHO-255 (interim): the shop's problem card says how to give its side", () => {
+  const SUPPORT = "To tell our team your side, contact Louisiana Helpr support.";
+  const problem = { ready_at: null, ready_photo_path: null, confirmed_at: null, confirmed_how: null, problem_at: "2026-01-03T10:00:00Z", shop_confirmed_at: null };
+
+  it("SHO-255 an open order with a problem report: the shop's card links to Support", async () => {
+    handover.fetchHandovers.mockImplementation(async () => new Map([["o1", problem]]));
+    show(order({ handover_mode: "in_person" }), "shop");
+    const card = await screen.findByTestId("shop-handover-problem");
+    expect(card.textContent).toContain("The buyer reported a problem. Louisiana Helpr looks at it before anyone is paid.");
+    const link = screen.getByRole("link", { name: SUPPORT });
+    expect(link.getAttribute("href")).toBe("/support");
+    fireEvent.click(link);
+    expect(await screen.findByTestId("support-page")).toBeTruthy();
+  });
+
+  it("SHO-255 a handed-over order still waiting on the report: the shop's card links to Support too", async () => {
+    handover.fetchHandovers.mockImplementation(async () => new Map([["o1", problem]]));
+    show(order({ status: "handed_over" }), "shop");
+    await screen.findByTestId("shop-handover-problem");
+    expect(screen.getByRole("link", { name: SUPPORT }).getAttribute("href")).toBe("/support");
+  });
+
+  it("SHO-255 the buyer's card is unchanged (no shop-side line)", async () => {
+    handover.fetchHandovers.mockImplementation(async () => new Map([["o1", problem]]));
+    show(order({ handover_mode: "in_person" }), "buyer");
+    expect((await screen.findByTestId("shop-handover-problem")).textContent)
+      .toBe("You reported a problem. Louisiana Helpr looks at it before anyone is paid.");
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
+  it("SHO-255 a Spanish shop reads the support line in Spanish", async () => {
+    try {
+      setLang("es");
+      await ensureLangLoaded();
+      handover.fetchHandovers.mockImplementation(async () => new Map([["o1", problem]]));
+      show(order({ handover_mode: "in_person" }), "shop");
+      await screen.findByTestId("shop-handover-problem");
+      expect(screen.getByRole("link", { name: "Para contarle a nuestro equipo su versión, comuníquese con el soporte de Louisiana Helpr." })).toBeTruthy();
+    } finally {
+      __resetLangForTests();
+    }
   });
 });

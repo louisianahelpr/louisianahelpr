@@ -5,6 +5,13 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { rpcErrorMessage } from "./rpcErrorCopy";
+import { getLang } from "@/lib/i18n/language";
+import { parseLocalDate } from "@/lib/dateUtils";
+
+/** "Fri, Dec 18" (or "vie, 18 dic") for a calendar day. */
+export function customDayText(iso: string): string {
+  return parseLocalDate(iso.slice(0, 10)).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { weekday: "short", month: "short", day: "numeric" });
+}
 
 /** The longest description the shop reads (shops_send_custom_request: 1 to 1,000 characters). */
 export const CUSTOM_REQUEST_MAX = 1000;
@@ -36,6 +43,10 @@ export interface CustomRequest {
   status: CustomRequestStatus;
   quote_cents: number | null;
   quote_note: string | null;
+  /** SHO-323 (20261206213618): the first day the shop can have it ready; null or missing on an older price. */
+  ready_from?: string | null;
+  /** SHO-036 review (20261207112408): 'shop_closed' when the shop's close withdrew it; null or missing otherwise. */
+  closed_reason?: string | null;
   quoted_at: string | null;
   expires_at: string | null;
   created_at: string;
@@ -53,14 +64,14 @@ export async function fetchMyCustomRequests(): Promise<CustomRequest[]> {
 /**
  * The shop's price (shops_quote_custom_request, 20261106205852): what is being made (a kind's type, never a rental)
  * and the same seller statements as listing that kind (lead 11-06, requiredStatements); the server refuses a price
- * without every one (attestation_incomplete). cents is $1 to $5,000; the note is optional (under 500 characters).
+ * without every one (attestation_incomplete). readyFrom (SHO-323) is the first day it can be ready. cents is $1 to $5,000; the note is optional (under 500 characters).
  */
 export async function quoteCustomRequest(args: {
-  requestId: string; cents: number; note: string; subtype: string; statements: string[];
+  requestId: string; cents: number; note: string; subtype: string; statements: string[]; readyFrom: string;
 }): Promise<void> {
   const { error } = await supabase.rpc("shops_quote_custom_request", {
     p_request_id: args.requestId, p_quote_cents: args.cents, p_note: args.note.trim() || null,
-    p_subtype: args.subtype, p_statements: args.statements,
+    p_subtype: args.subtype, p_statements: args.statements, p_ready_from: args.readyFrom,
   });
   if (error) {
     const words = rpcErrorMessage("shops_quote_custom_request", error);

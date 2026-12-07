@@ -727,7 +727,7 @@ article[data-gift-guide]>.gg-menuhint+section>.gg-list{margin-top:0}article[data
 .gg .gg-deal-grid:not([data-gift-sales])>.gg-deal>.gg-deal-photo{aspect-ratio:auto;height:120px}
 .gg .gg-deal-grid:not([data-gift-sales])>.gg-deal>:is(.gg-deal-brand,.gg-card-head){margin:-4px 0 -12px}
 /* V-534: the brand link's 44px comes from 12px above and below its words (was a min-height), so a brand that wraps to
-   two lines ("Daily Crunch Snacks") still sits 4px above its offer instead of running into it. */
+   two lines (a long brand name such as Daily Crunch Snacks) still sits 4px above its offer instead of running into it. */
 .gg .gg-deal-grid:not([data-gift-sales])>.gg-deal .gg-card-store{font-size:15px;font-weight:700;line-height:20px;min-height:0;padding-block:12px}
 .gg .gg-deal-grid:not([data-gift-sales])>.gg-deal>:is(.gg-deal-text,.gg-card-line){margin-top:4px;font-size:14px;line-height:1.35}
 .gg .gg-deal-grid:not([data-gift-sales])>.gg-deal>[data-gift-deal-dates]{margin-top:4px;font-size:12px}

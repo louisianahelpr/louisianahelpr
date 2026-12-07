@@ -8,6 +8,7 @@ import { useState } from "react";
 import { formatPrice } from "@/lib/declutter/formatPrice";
 import { dollarsToCents } from "@/lib/declutter/money";
 import type { WantedAnswer } from "@/lib/declutter/wanted";
+import { Input } from "@/components/ui/input";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import "@/lib/i18n/enSellForm";
 import { t } from "@/lib/i18n/language";
@@ -56,8 +57,8 @@ export function WantedAnswerConfirm({ answer, offer, sending, onSend, onSkip }: 
       <label htmlFor="sell-wanted-answer-price" className="mt-3 block text-ds-15 font-semibold">{t("sf.wa.price")}</label>
       <span className="mt-1 flex h-12 items-center gap-1 rounded-2xl border border-input bg-background px-4 focus-within:ring-2 focus-within:ring-ring">
         <span aria-hidden className="font-semibold tabular-nums text-[hsl(var(--sienna-ink))]">$</span>
-        <input id="sell-wanted-answer-price" inputMode="decimal" value={shown} onChange={(e) => setPrice(e.target.value.replace(/[^0-9.]/g, ""))}
-          className="w-full min-w-0 bg-transparent font-semibold tabular-nums text-[hsl(var(--sienna-ink))] outline-none focus-visible:outline-none focus-visible:ring-0" />
+        <Input look="bare" id="sell-wanted-answer-price" inputMode="decimal" value={shown} onChange={(e) => setPrice(e.target.value.replace(/[^0-9.]/g, ""))}
+          className="font-semibold tabular-nums text-[hsl(var(--sienna-ink))] outline-none focus-visible:ring-0" />
       </span>
       {offer && (
         <span className={`mt-1 block text-ds-13 ${tooHigh ? "text-destructive-ink" : "text-muted-foreground"}`} role={tooHigh ? "alert" : undefined} data-wanted-answer-limit="">

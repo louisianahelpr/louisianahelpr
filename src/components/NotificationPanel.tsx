@@ -21,6 +21,7 @@ import { subscribeNotifications, getNotificationSnapshot, getNotificationServerS
 import { notificationDestination } from "@/components/notificationPanel/notificationDestination";
 import { useFramerMotion } from "@/components/notificationPanel/useFramerMotion";
 import { raceVisibleDeadline } from "@/lib/visibleDeadline";
+import { leaveIsGuarded } from "@/lib/leaveGuardRegistry";
 import { NotificationPanelView } from "./NotificationPanelView";
 
 /* A load that never answers is a failed load. On a saturated database a
@@ -35,7 +36,13 @@ const withLoadTimeout = <T,>(pending: PromiseLike<T>): Promise<T> =>
 
 // inline: the Inbox's Notifications tab (owner 11-15) draws the same list on its page, always "open", with no bell.
 function useNotificationPanelModel({ triggerClassName, defaultOpen = false, withMessages = false, inline = false }: { triggerClassName?: string; defaultOpen?: boolean; withMessages?: boolean; inline?: boolean } = {}) { // sizes the bell (Home: 44px); defaultOpen: NotificationBell swapped this in on a tap
-  const navigate = useNavigate();
+  const routerNavigate = useNavigate();
+  // SHO-046: every way out of the bell (a row, its pill, Inbox, settings) asks a form with unsaved edits first.
+  const navigate = (to: string): boolean => {
+    if (leaveIsGuarded(to)) return false;
+    routerNavigate(to);
+    return true;
+  };
   const reducedMotion = useReducedMotion();
   const titleId = useId();
   /* SHARED ACROSS EVERY BELL. This was `useState` here, and `<NotificationPanel />`
@@ -401,8 +408,9 @@ function useNotificationPanelModel({ triggerClassName, defaultOpen = false, with
       // Navigate first, close a frame later — closing synchronously in the
       // same tick as the route change reads as one jarring instant unmount
       // stacked on top of the page transition.
-      navigate(to);
-      if (!inline) requestAnimationFrame(() => setOpen(false));
+      if (navigate(to)) {
+        if (!inline) requestAnimationFrame(() => setOpen(false));
+      } else if (!inline) setOpen(false); // the form's question is on screen: nothing stays over it
     }
   };
 

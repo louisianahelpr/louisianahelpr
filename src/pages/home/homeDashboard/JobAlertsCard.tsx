@@ -5,12 +5,10 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import "@/lib/i18n/enHome";
 import { t as tr } from "@/lib/i18n/language";
-
-/** Notifications at the New job alerts row (FTU-0487), for the rest of the alert settings. */
-export const JOB_ALERTS_PATH = "/profile?tab=notifications&show=job-alerts";
+import { JOB_ALERTS_PATH } from "./jobAlertsOnDemand";
 
 /** FTU-0101: the two columns "Turn on" writes. The upsert leaves every other preference as the member set it. */
-export const JOB_ALERTS_ON = { job_matches: true, email_job_matches: true } as const;
+const JOB_ALERTS_ON = { job_matches: true, email_job_matches: true } as const;
 
 /**
  * FTU-0101 (fix queue 1203): Home's "Get told about new jobs nearby" card, shown only while job alerts are off on both
@@ -18,7 +16,7 @@ export const JOB_ALERTS_ON = { job_matches: true, email_job_matches: true } as c
  * find and flip the switches), says so, and Home's read is refreshed so the card goes away. "More settings" still opens
  * the alert row in Notifications. The write is checked (unwrapMutation): a write that saved nothing is a failure, never
  * a success toast. The toaster and the write helper load on tap, off Home's first paint. The app's one QueryClient
- * (App.tsx's provider) is refreshed directly.
+ * (App.tsx's provider) is refreshed directly. Home mounts it through jobAlertsOnDemand.tsx (its own chunk, Q178).
  */
 export function JobAlertsCard({ userId }: { userId: string | null }) {
   const navigate = useNavigate();

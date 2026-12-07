@@ -16,7 +16,7 @@
 // @mutate src/pages/jobs/appliedJobCard/steps/OnSiteStep.tsx | actions={[reportChip, sosChip, | actions={[reportChip,
 // @mutate src/pages/jobs/appliedJobCard/steps/WorkingStep.tsx | actions={[reportChip, sosChip, | actions={[reportChip,
 // @mutate src/pages/jobs/appliedJobCard/steps/RevisionStep.tsx | actions={[reportChip, sosChip, | actions={[reportChip,
-// @mutate src/pages/posts/postedJobCard/steps/InProgressStep.tsx | const showSos = sosOffered(job); | const showSos = !!job.helper_arrived_at;
+// @mutate src/pages/posts/postedJobCard/steps/InProgressStep.tsx | const showSos = job.is_group_job ? sosOfferedForCrew(ctx.crewRoster, job) : sosOffered(job); | const showSos = job.is_group_job ? sosOfferedForCrew(ctx.crewRoster, job) : !!job.helper_arrived_at;
 // @mutate src/components/reportDialog/reportReasons.ts | type ReportedType = "job" \| "message" \| "user" \| "review" \| "application" \| "declutter_item" \| "declutter_wanted" \| "declutter_question" \| "declutter_answer" \| "declutter_review" \| "shop" \| "shop_item" \| "shop_talk_message" \| "home_listing" \| "home_talk_message" \| "shop_review"; | type ReportedType = "job" \| "message" \| "user" \| "review" \| "declutter_item" \| "declutter_wanted" \| "declutter_question" \| "declutter_answer" \| "declutter_review" \| "shop" \| "shop_item" \| "shop_talk_message" \| "home_listing" \| "home_talk_message" \| "shop_review";
 // @mutate src/pages/posts/postedJobs/ApplicantsPanel.tsx | reportedType="application" | reportedType="user"
 // @mutate src/pages/posts/postedJobs/ApplicantsPanel.tsx | blockedUserId={blockApp.helper_id} | blockedUserId={blockApp.id}
@@ -42,7 +42,8 @@ describe("Q366: SOS for the Helpr on site", () => {
   });
 
   it("both cards read the same gate", () => {
-    expect(read("src/pages/posts/postedJobCard/steps/InProgressStep.tsx")).toContain("const showSos = sosOffered(job);");
+    // JOB-257: a crew job reads its roster (sosOfferedForCrew); every other job keeps the shared rule.
+    expect(read("src/pages/posts/postedJobCard/steps/InProgressStep.tsx")).toContain("const showSos = job.is_group_job ? sosOfferedForCrew(ctx.crewRoster, job) : sosOffered(job);");
     expect(read("src/pages/jobs/appliedJobCard/ActiveJobSection.tsx"))
       .toContain('sosChip: sosOffered(job) ? <SosShareButton key="sos" onOpen={() => setSosOpen(true)} /> : null,');
   });

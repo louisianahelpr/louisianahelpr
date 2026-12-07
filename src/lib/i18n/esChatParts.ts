@@ -81,4 +81,9 @@ export const esChatParts: Record<keyof typeof enChatParts, string> = {
   "cp.ht.porchAdd": "Agregar recogida en el porche a {title}",
   "cp.ht.porchAdded": "Recogida en el porche agregada. Le avisamos al comprador y tiene al menos un día para pagar.",
   "cp.ht.goCheckout": "Ir a pagar",
+  // Fix queue 12-03 Q1-29 (JOB-257).
+  "cp.sosShareTitle": "Mi trabajo de Louisiana Helpr",
+  "cp.sosShareTitleLoc": "Mi trabajo de Louisiana Helpr: dónde estoy",
+  "cp.sosShareText": "Tengo un trabajo de Louisiana Helpr en curso. Aquí es donde estoy ahora:",
+  "cp.sosShareNoLoc": "Tengo un trabajo de Louisiana Helpr en curso. Mi teléfono no pudo compartir mi ubicación, así que por favor comuníquese conmigo.",
 };

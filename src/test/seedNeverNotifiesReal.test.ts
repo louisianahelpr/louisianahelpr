@@ -257,7 +257,7 @@ const NO_SEED_SUBJECT: Record<string, string> = {
   "sql:auto_restrict_repeat_violators#2": "own account suspended (30 days)",
   "sql:auto_restrict_repeat_violators#4": "own account suspended (7 days)",
   "sql:auto_restrict_repeat_violators#6": "own final warning",
-  "sql:apply_message_scan_consequence#1": "own message hidden",
+  "sql:apply_message_scan_consequence#2": "own message hidden (the duplicate-hide notice; #1, JOB-603's \"Message not delivered\", carries job_id)",
   "sql:admin_reverse_violation#1": "own warning removed",
   "sql:enforce_retained_payment_ban#1": "operator broadcast to every admin: a ban settlement review opened (Q1324)",
   "sql:sweep_open_ban_settlement_reviews#1": "operator broadcast to every admin: a ban settlement review still waiting (Q1324)",

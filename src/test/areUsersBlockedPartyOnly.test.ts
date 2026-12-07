@@ -220,12 +220,19 @@ const EXPECTED_CALLERS = [
   "shop_mark_order_held",
   "shop_orders_custom_request_reopen", // S2-020 (20261112224850): a trigger; (the request's buyer, its shop's owner), two parties
   "shops_accept_order",
+  // SHO-036 (20261207103734, restated 20261207112408): the soft close tells each open request's buyer, skipping a
+  // blocked pair with are_users_blocked(r.buyer_id, v_uid); v_uid := auth.uid() is the shop's owner, always a party.
+  "shops_close_my_shop",
   // Shops custom orders (20261106202917, 20261106205852): send/quote/order pass v_uid := auth.uid() vs the
   // shop's owner or the request's buyer; decline and my_custom_requests pass (the request's buyer, its shop's
   // owner) only for a caller who is one of the two (decline refuses anyone else; the list filters on the caller).
   "shops_decline_custom_request",
+  // Shop reviews (20261206172033, SHO review block): shops_leave_review and shops_my_order_review set
+  // v_uid := auth.uid(), require it to be the order's buyer or the shop's owner, and pass it with the other side.
+  "shops_leave_review",
   "shops_my_custom_requests",
   "shops_my_order_buyer_names",
+  "shops_my_order_review",
   // Q1947 (20261105225245): open_order_talk passes (the order's buyer, the shop's owner) only after refusing a caller
   // who is neither (order_not_found), so the caller is always one of the two.
   "shops_open_order_talk",
@@ -254,6 +261,9 @@ const EXPECTED_CALLERS = [
   // it runs from pg_cron, so is_server_context() is true and it gets the real
   // answer; a NULL would only skip the reminder (COALESCE(..., false) keeps it).
   "sweep_declutter_talk_reminders",
+  // Shop chat unread reminders (20261206172129): the same shape as the Declutter sweep (buyer vs shop owner, neither is
+  // auth.uid()); service_role only, run from the sweep-unread-message-reminders cron, so is_server_context() answers.
+  "sweep_shop_talk_reminders",
 ];
 
 describe("Q348: are_users_blocked refuses a third-party pair", () => {

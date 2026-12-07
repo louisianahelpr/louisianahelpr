@@ -27,7 +27,9 @@
  * @mutate src/components/shops/shopEditForm.tsx |   if (status === "not_found") return | if (false) return
  * @mutate src/components/shops/ShopEditView.tsx | <ShopSosStatus status={form.sosNumber.trim() === (shop.data?.sos_number ?? "") ? shop.data?.sos_status : null} /> | <ShopSosStatus status={null} />
  */
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+// Q1142: the tracked listing (the real readdirSync outside src/, as for supabase/migrations here).
+import { readdirSync } from "../helpers/trackedFiles";
 import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -237,7 +239,7 @@ describe("SHO-037 'Not found' on a Secretary of State number leaves the queue an
     expect(check).toMatch(/sos_checked_at = now\(\),\s*sos_check_result = v_result,/);
     expect(check).toMatch(/declutter_notify\(v_owner, 'info', 'Registered business',[\s\S]*?'\/shops\/mine'\)/);
     expect(check).toMatch(/declutter_notify\(v_owner, 'warning', 'We couldn''t find your business number',[\s\S]*?Check it on My shop\.',\s*'\/shops\/mine'\)/);
-    const mig = blankSqlComments(read("supabase/migrations/20261206172709_shops_registration_not_found_leaves_queue.sql"));
+    const mig = blankSqlComments(read(`supabase/migrations/${defs.get("shops_sos_number_changed")?.file}`));
     expect(mig).toMatch(/CREATE TRIGGER trg_shops_sos_number_changed\s*BEFORE UPDATE OF sos_number ON public\.shops/);
     expect(mig).toMatch(/IF NEW\.sos_number IS DISTINCT FROM OLD\.sos_number THEN\s*NEW\.sos_checked_at := NULL;\s*NEW\.sos_check_result := NULL;/);
     expect(body("shops_get_shop")).toMatch(/'sos_status', CASE WHEN v_mine AND v_s\.sos_number IS NOT NULL THEN/);

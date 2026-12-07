@@ -121,6 +121,11 @@ export function preorderLabel(p: Pick<ItemPreorder, "ready_by">): string {
   return wordInLang("shw.pre.label", `Preorder · ready by ${date}`, { date });
 }
 
+/** SHO-356: over, as shop_preorder_sweep reads it: the goal was missed, or the ready-by day (Louisiana) has passed. */
+export function preorderEnded(p: Pick<ItemPreorder, "goal_missed" | "ready_by">, today: string): boolean {
+  return p.goal_missed || p.ready_by < today;
+}
+
 /** "12 of 20 ordered · ends Dec 1", "Goal reached: 20 ordered", or null without a goal. */
 export function goalProgressText(p: Pick<ItemPreorder, "goal" | "goal_by" | "ordered" | "goal_met" | "goal_missed">): string | null {
   if (p.goal == null || p.goal_by == null) return null;

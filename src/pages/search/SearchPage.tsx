@@ -159,6 +159,8 @@ function useShopHits(q: string, on: boolean) {
       const res = await supabase
         .from("shops")
         .select("id,name,about,category,area_label", { count: "exact" })
+        // SHO-036: a closed shop is kept (its reviews stay) but never found, not even by its owner (RLS lets them read it).
+        .is("closed_at", null)
         .or(searchOrFilter(q, ["name", "about", "category"]) ?? "name.ilike.*")
         .order("created_at", { ascending: false })
         .limit(MAX_ROWS);

@@ -52,9 +52,8 @@ import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { useInAppPhotoViewer } from "@/components/useInAppPhotoViewer";
 import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
 import { disputeSupportSubject } from "@/lib/supportSubject";
-import { useLanguage } from "@/lib/i18n/language";
-import "@/lib/i18n/enJobWorking";
 import type { DisputeRow } from "./disputeTimelineRow";
+import { DisputeAnswerBox } from "@/components/disputeTimeline/DisputeAnswerBox";
 
 interface DisputeTimelineDialogProps {
   jobId: string;
@@ -84,7 +83,6 @@ export const DisputeTimelineDialog = ({
   onClose,
   onUpdated,
 }: DisputeTimelineDialogProps) => {
-  const { t } = useLanguage();
   // FTU-0384 (audit 12-03): the dialog's support link opens a report about THIS case (the subject names the job), the
   // same place the Disputed card's "Ask support to decide" chip goes, so a side or photos sent there reach the case.
   const supportLink = `/support?topic=report&subject=${encodeURIComponent(disputeSupportSubject({ id: jobId, title: jobTitle }))}`;
@@ -116,7 +114,7 @@ export const DisputeTimelineDialog = ({
       setLoading(true);
       setLoadError(false);
       const { data, error } = await supabase.from("disputes")
-        .select("id, job_id, opener_id, reason, evidence_urls, status, created_at, decided_at, decided_by, decision_text, payout_split, execution_status, execution_helper_cents, execution_refund_cents, execution_error")
+        .select("id, job_id, opener_id, reason, evidence_urls, status, created_at, decided_at, decided_by, decision_text, payout_split, execution_status, execution_helper_cents, execution_refund_cents, execution_error, poster_answer")
         .eq("job_id", jobId)
         .order("created_at", { ascending: false })
         .limit(1)
@@ -171,11 +169,10 @@ export const DisputeTimelineDialog = ({
 
   const removeFile = (i: number) => setEvidenceFiles((prev) => prev.filter((_, idx) => idx !== i));
 
-  // Upload follow-up evidence. We append to the dispute's
-  // evidence_urls via a direct UPDATE — RLS already restricts this to
-  // (opener_id = auth.uid() AND status = 'open'), per the migration.
-  // Falls back to updating the legacy jobs.dispute_evidence_urls
-  // array when the disputes row hasn't been created yet.
+  // Upload follow-up evidence. On a disputes row, either side appends through
+  // rpc_add_dispute_evidence (JOB-456, 20261207105243). Falls back to updating
+  // the legacy jobs.dispute_evidence_urls array when the disputes row hasn't
+  // been created yet.
   const handleSubmit = async () => {
     if (evidenceFiles.length === 0) return;
     hapticHeavy();
@@ -227,12 +224,11 @@ export const DisputeTimelineDialog = ({
         throw new Error("No evidence files uploaded.");
       }
 
-      if (dispute && disputeEvidenceChannel(dispute, userId) === "reopened") {
-        // A dispute an admin re-opened has no opener, so the opener-only UPDATE
-        // below matches nobody. rpc_add_dispute_evidence is the channel for
-        // either party there (party check, own-upload path check, set-like
-        // append, jobs mirror — all server-side), and it returns the merged
-        // array, so there is no last-write-wins window to re-read around.
+      if (dispute) {
+        // JOB-456: every party (poster, hired Helpr, crew roster) appends here,
+        // whoever filed: party check, own-upload path check, set-like append,
+        // jobs mirror, all server-side. It returns the merged array, so there
+        // is no last-write-wins window to re-read around.
         const { data: merged, error: rpcErr } = await supabase.rpc("rpc_add_dispute_evidence", {
           _dispute_id: dispute.id,
           _evidence_urls: newUrls,
@@ -246,47 +242,17 @@ export const DisputeTimelineDialog = ({
           // A refusal the server explains is not a defect: say what it said.
           const known = rpcErrorMessage("rpc_add_dispute_evidence", rpcErr);
           if (known) throw new Error(known);
-          report(rpcErr, { tags: { source: "DisputeTimelineDialog.addEvidenceReopened" } });
+          report(rpcErr, { tags: { source: "DisputeTimelineDialog.addEvidence" } });
           throw new Error("Couldn't attach your evidence — the dispute may have been decided. Refresh and try again.");
         }
         setDispute({ ...dispute, evidence_urls: (merged as string[] | null) ?? [...(dispute.evidence_urls ?? []), ...newUrls] });
-      } else if (dispute) {
-        // Re-read the array immediately before merging. This UPDATE sends the
-        // WHOLE array, so it is last-write-wins: merging onto the copy loaded
-        // when the dialog opened would silently DELETE anything added since —
-        // including, once both sides can file, the other party's evidence.
-        const { data: fresh, error: freshErr } = await supabase.from("disputes")
-          .select("evidence_urls")
-          .eq("id", dispute.id)
-          .maybeSingle();
-        if (freshErr) {
-          report(freshErr, { tags: { source: "DisputeTimelineDialog.reReadEvidence" } });
-          throw new Error("Couldn't attach your evidence — try again?");
-        }
-        const existingUrls: string[] = (fresh?.evidence_urls as string[] | null) ?? dispute.evidence_urls ?? [];
-        const merged = [...existingUrls, ...newUrls];
-        // .select("id"): evidence that silently fails to attach is evidence
-        // the admin deciding this dispute never sees, while the uploader was
-        // told it landed.
-        unwrapMutation(
-          await supabase.from("disputes")
-            .update({ evidence_urls: merged })
-            .eq("id", dispute.id)
-            .select("id"),
-          {
-            action: "attach this evidence to the dispute",
-            rejectedMessage: "This evidence couldn't be attached — the dispute may have already been decided.",
-            context: { disputeId: dispute.id },
-          },
-        );
-        setDispute({ ...dispute, evidence_urls: merged });
       } else {
         // Legacy path — append onto jobs.dispute_evidence_urls. The server
         // holds this column append-only for the parties, and every element
         // added must be the caller's own `<uid>/disputes/<job>/…` upload
         // (trg_jobs_dispute_evidence_append_only, 20260925154842, Q398). The
-        // UPDATE sends the WHOLE array, so re-read it first, as the disputes
-        // branch above does: merging onto the copy loaded with the card would
+        // UPDATE sends the WHOLE array, so re-read it first: merging onto the
+        // copy loaded with the card would
         // drop anything the other party added since, which the server now
         // refuses as a removal.
         const { data: freshJob, error: freshJobErr } = await supabase.from("jobs")
@@ -355,26 +321,15 @@ export const DisputeTimelineDialog = ({
   const closeReason = disputeCloseReason(dispute);
   const movedNothing = closeMovedNothing(closeReason);
   const isOpener = openerId === userId;
-  // Who may actually attach evidence, per the ONLY UPDATE policy on
-  // `disputes`: `USING (auth.uid() = opener_id AND status = 'open')`
-  // (20260609140000). This used to test the status alone, so the accused
-  // party was shown "Add follow-up evidence", let them pick files, uploaded
-  // them to storage — and then the UPDATE matched zero rows and they were
-  // told "the dispute may have already been decided", which is not what
-  // happened. A control nobody can use is worse than no control: it reads as
-  // a right to reply that is not there.
-  //
-  // The legacy path (no formal `disputes` row yet, evidence lives on
-  // `jobs.dispute_evidence_urls`) is governed by the job-party policy
-  // instead, so it is left open to both sides.
-  //
-  // One exception (round 5): a dispute an admin re-opened has no opener, and
-  // either party adds evidence through rpc_add_dispute_evidence instead.
+  // Who may attach evidence. Until JOB-456 only the filer could (the opener-only
+  // UPDATE policy), and the accused side was pointed at controls that did not
+  // exist. Now any party appends to an open dispute through
+  // rpc_add_dispute_evidence; the legacy path (no formal `disputes` row yet,
+  // evidence on `jobs.dispute_evidence_urls`) keeps the job-party policy.
+  // JOB-456 (audit 12-03): the side that did not file adds photos too.
   const evidenceChannel = disputeEvidenceChannel(dispute, userId);
-  const canAddEvidence = evidenceChannel === "opener" || evidenceChannel === "reopened" || evidenceChannel === "legacy";
-  // The counterparty's real channel, so the dialog explains rather than
-  // just going quiet on them.
-  const blockedFromEvidence = evidenceChannel === "blocked";
+  const canAddEvidence = evidenceChannel !== "closed";
+  const canAnswer = side === "poster" && evidenceChannel === "party";
 
   const executed = dispute?.execution_status === "executed" && !movedNothing;
   // A close outside the split (chargeback, outside refund, no payment, test
@@ -495,17 +450,13 @@ export const DisputeTimelineDialog = ({
               )}
             </div>
 
-            {/* The other party can't attach here — say so, and point at the
-                channel that does work, instead of silently rendering nothing
-                where the filer sees an uploader. */}
-            {blockedFromEvidence && (
-              <p
-                className="font-sans text-ds-12 pt-1"
-                style={{ color: "hsl(var(--olivewood) / 0.85)" }}
-              >
-                {/* FTU-0384: the job card has no place for the other side's words or photos; Helpr support does. */}
-                {t("jw.dispute.addSideSupport")}
-              </p>
+            {dispute && (
+              <DisputeAnswerBox
+                jobId={jobId}
+                canAnswer={canAnswer}
+                answer={dispute.poster_answer ?? null}
+                onSaved={(answer) => setDispute({ ...dispute, poster_answer: answer })}
+              />
             )}
 
             {/* Follow-up evidence uploader */}

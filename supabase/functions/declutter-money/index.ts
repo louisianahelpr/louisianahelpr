@@ -294,6 +294,10 @@ class GiftNotCovered extends Error {}
 class ChargeDisputed extends Error {}
 /** DEC-282: the held row's reason (the admin money page and the ops page show it). */
 const DISPUTE_HOLD_REASON = "card dispute open on this order";
+/** DEC-279: the manager's bell notice when their share is sent (Spanish: _shared/noticeEs.ts NOTICE_SHAPES). */
+const MANAGER_SHARE_SENT_TITLE = "Your share was sent";
+const managerShareSentMessage = (cents: number) =>
+  `Your ${dollars(cents)} share of a sale you helped with was sent to your Stripe account. It shows in Money.`;
 /**
  * DEC-281: Stripe refused a transfer drawn on the platform balance because the balance is short (balance_insufficient).
  * Stripe created no transfer, so it is a wait, not a failed try.
@@ -1676,6 +1680,18 @@ serve(async (req) => {
       if (existing) out.manager_payouts_reconciled++;
       else out.manager_payouts_sent++;
       await clearWait("declutter_manager", p.payout_id);
+      // DEC-279: the manager was told nothing when their share went out (the seller is emailed above). Once the
+      // transfer is RECORDED: "Your share is on its way" by email, and a bell notice opening Money > Earned, where the
+      // share is now listed. Both best-effort: the money already moved and is recorded.
+      await emailSeller(admin, p.manager_id, p.order_id, "manager_share_sent", p.amount_cents,
+        (step, detail) => console.log(JSON.stringify({ event: "declutter_manager_email", step, ...detail })));
+      if (p.manager_id) {
+        const { error: noticeErr } = await admin.rpc("declutter_notify", {
+          p_user: p.manager_id, p_type: "payment", p_title: MANAGER_SHARE_SENT_TITLE,
+          p_message: managerShareSentMessage(p.amount_cents), p_link: "/profile?tab=earnings", p_other: p.seller_id,
+        });
+        if (noticeErr) console.log(JSON.stringify({ event: "declutter_manager_notice_failed", payout: p.payout_id, error: noticeErr.message }));
+      }
     } catch (e) {
       if (e instanceof GiftNotCovered) {
         defects.record(`manager payout ${p.payout_id}: ${e.message}`.slice(0, 200));

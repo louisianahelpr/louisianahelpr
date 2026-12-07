@@ -16,8 +16,8 @@
  * @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |        AND o.status IN ('accepted', 'handed_over')\n       AND o.captured_at IS NOT NULL | AND o.status IN ('accepted', 'handed_over', 'refunded')\n       AND o.captured_at IS NOT NULL
  * Review 11-08 (money BLOCK): the snapshot trigger is restated from its NEWEST body; a paid-not-captured order counts
  * as bought; the card that pays is the address taxed; a hand refund or a chargeback ends the download.
- * @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |       (SELECT st.tax_kind FROM public.shop_custom_requests cr | (SELECT NULL::text FROM public.shop_custom_requests cr
- * @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |   NEW.at_buyer := COALESCE(NEW.tax_kind = 'fabric_cleaning' AND | NEW.at_buyer := COALESCE(false AND
+ * @mutate supabase/migrations/20261207114756_shops_service_at_buyer_every_service.sql |       (SELECT st.tax_kind FROM public.shop_custom_requests cr | (SELECT NULL::text FROM public.shop_custom_requests cr
+ * @mutate supabase/migrations/20261207114756_shops_service_at_buyer_every_service.sql |   NEW.at_buyer := COALESCE(NEW.kind = 'service' AND | NEW.at_buyer := COALESCE(false AND
  * @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |        AND NOT EXISTS (SELECT 1 FROM public.shop_hand_refunds hr WHERE hr.order_id = o.id AND hr.failed_at IS NULL)); |        );
  * @mutate supabase/migrations/20261108182917_shops_digital_downloads.sql |        AND o.digital_access_revoked_at IS NULL\n |
  * @mutate supabase/migrations/20261204084657_shops_orders_tab_name_in_notices.sql |                 AND o.status IN ('accepted', 'handed_over')) THEN |                 AND o.captured_at IS NOT NULL AND o.status IN ('accepted', 'handed_over')) THEN
@@ -123,7 +123,8 @@ describe("Shops digital downloads: buying one (the newest definitions)", () => {
     const snap = flat("shop_order_line_snapshot_tax_kind");
     expect(snap).toContain("CASE WHEN NEW.kind IN ('service', 'digital') THEN COALESCE(");
     expect(snap).toContain("(SELECT st.tax_kind FROM public.shop_custom_requests cr JOIN public.shop_item_subtypes st ON st.slug = cr.subtype");
-    expect(snap).toContain("NEW.at_buyer := COALESCE(NEW.tax_kind = 'fabric_cleaning' AND");
+    // SHO-353 (fix queue 12-03 Q1-24, 20261207114756): the flag is kept for any service line, not only cleaning.
+    expect(snap).toContain("NEW.at_buyer := COALESCE(NEW.kind = 'service' AND");
     const req = flat("shops_request_digital_order");
     expect(req).toContain("AND l.item_id = v_item.id AND o.status IN ('accepted', 'handed_over')) THEN RAISE EXCEPTION 'already_bought'");
     expect(flat("shop_digital_mark_paid")).toContain("IF p_billing_matches IS NOT TRUE THEN");

@@ -278,7 +278,7 @@ export function ChatHeader({
           </Link>
         </Button>
       )}
-      {safetyJob && <SafetyShieldButton job={safetyJob} />}
+      {safetyJob && <SafetyShieldButton job={safetyJob} crewSlot={safetyJob.crewSlot} />}
       {/* The standalone Flag "report user" shortcut was removed — it
           duplicated "Report user" in the ⋮ menu below, one and the same
           handler behind two icons in the same header. One entry point now. */}

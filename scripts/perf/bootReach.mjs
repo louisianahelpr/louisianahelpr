@@ -239,7 +239,7 @@ export function firstScreenRoots(root) {
   // the walk does not follow, so each page itself is named.
   // HOME_DERIVE_ROOT (B51): Home's derivations, a dynamic import Home's chunk starts; see homeFirstScreenRoots.
   // JOB_LISTS_ROOT (B52): the Posted / Working lists, which src/boot/jobsListRoute.ts starts on a list link.
-  return [...roots, toPosix(path.join(root, HOME_DERIVE_ROOT)), toPosix(path.join(root, TOP_BAR_BELL_ROOT)), ...EVERY_PAGE_ROOTS.map((r) => toPosix(path.join(root, r))), ...DECLUTTER_ROOTS.map((r) => toPosix(path.join(root, r))), toPosix(path.join(root, PROFILE_ROOT)), toPosix(path.join(root, POST_JOB_ROOT)), toPosix(path.join(root, MESSAGES_ROOT)), toPosix(path.join(root, JOB_LISTS_ROOT))];
+  return [...roots, toPosix(path.join(root, HOME_DERIVE_ROOT)), toPosix(path.join(root, TOP_BAR_BELL_ROOT)), ...EVERY_PAGE_ROOTS.map((r) => toPosix(path.join(root, r))), ...DECLUTTER_ROOTS.map((r) => toPosix(path.join(root, r))), toPosix(path.join(root, PROFILE_ROOT)), toPosix(path.join(root, POST_JOB_ROOT)), toPosix(path.join(root, MESSAGES_ROOT)), toPosix(path.join(root, JOB_LISTS_ROOT)), toPosix(path.join(root, HOME_FIRST_JOB_ROOT))];
 }
 
 /**
@@ -454,11 +454,19 @@ export function homeFirstScreenRoots(root) {
   // dynamic import this walk does not follow. Named here so their shared code is grouped as Home's, as before: left
   // out, it fell into shared-late, signed-in-deep and the other screens' chunks, and that lazy chunk then pulled
   // ~150 KB gz of other screens' code right after Home's draw (lab js 367 -> 524 KB).
-  return [path.join(root, "src/main.tsx"), ...roots, path.join(root, HOME_DERIVE_ROOT), path.join(root, TOP_BAR_BELL_ROOT), ...EVERY_PAGE_ROOTS.map((r) => toPosix(path.join(root, r)))];
+  return [path.join(root, "src/main.tsx"), ...roots, path.join(root, HOME_DERIVE_ROOT), path.join(root, TOP_BAR_BELL_ROOT), ...EVERY_PAGE_ROOTS.map((r) => toPosix(path.join(root, r))), path.join(root, HOME_FIRST_JOB_ROOT)];
 }
 
 /** Home's lazily loaded derivations (B51): a Home root the static walk cannot see. */
 export const HOME_DERIVE_ROOT = "src/pages/home/homeDashboard/homeDerive.ts";
+
+/**
+ * Home's first-job cards (land #5160, Q178): they load in the new-member chunk (NewMemberHome.tsx), which every Home
+ * starts as it mounts, so their own code is off /home's critical path. Named, as HOME_DERIVE_ROOT is, so the shared
+ * code they run (the job price, location, date windows) stays grouped as Home's: left out, it fell into
+ * browse-first-screen and shared-late, which that lazy chunk would then have pulled right after Home's draw.
+ */
+const HOME_FIRST_JOB_ROOT = "src/pages/home/homeDashboard/FirstJobHome.tsx";
 
 /**
  * The lazy chrome App.tsx mounts for EVERY visitor, guests included, outside SignedInChrome / SignedInOnly (Q654,

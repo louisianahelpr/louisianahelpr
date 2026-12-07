@@ -1,6 +1,6 @@
 /**
  * The hand-over from the entry's Home reads (src/boot/homePrefetch.ts). The entry must never import this file, and only
- * useFirstJobState (FirstJobHome.tsx) does, so it stays in Home's own chunk.
+ * useFirstJobState (firstJobState.ts) does, so it stays in Home's own chunk.
  *
  * Handed out ONCE (a refetch must reach the server), only for the member it was read for, and only while fresh.
  * Anything else is null, and the query reads Supabase as it always did.

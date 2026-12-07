@@ -126,6 +126,27 @@ export function sosOffered(job: {
 }
 
 /**
+ * JOB-257 (audit 12-03): A CREW MEMBER'S SOS. A crew job's own helper_* stamps belong to nobody (Q407): each member's
+ * set-out, arrival and done live on their roster row, so `sosOffered(job)` was false for every crew job, all day.
+ * The same rule, read off the member's own slot (and the job's poster_completed_at, which is the crew's).
+ */
+export function sosOfferedForSlot(
+  slot: { helper_on_the_way_at?: string | null; helper_arrived_at?: string | null; helper_completed_at?: string | null } | null | undefined,
+  job: { poster_completed_at?: string | null },
+): boolean {
+  if (!slot) return false;
+  return (!!slot.helper_on_the_way_at || !!slot.helper_arrived_at) && !slot.helper_completed_at && !job.poster_completed_at;
+}
+
+/** JOB-257: the poster of a crew job is offered SOS while any member is on the way or on site and not done. */
+export function sosOfferedForCrew(
+  roster: ReadonlyArray<Parameters<typeof sosOfferedForSlot>[0]> | null | undefined,
+  job: { poster_completed_at?: string | null },
+): boolean {
+  return (roster ?? []).some((slot) => sosOfferedForSlot(slot, job));
+}
+
+/**
  * THE CHIP AND THE SHEET ARE SEPARATE (owner, 2026-10-01: "Report a problem
  * and SOS must move under one More menu"). The chip now lives inside the
  * row's `More` panel (MORE_ONLY_CHIP_KEYS in JobStepCard), and that panel
@@ -165,11 +186,14 @@ export function SosShareButton({ onOpen }: { onOpen: () => void }) {
  */
 export function SafetyShieldButton({
   job,
+  crewSlot,
 }: {
   job: { id: string } & Parameters<typeof sosOffered>[0];
+  /** FTU-0512: on a crew job, the member's own roster row (useDealSafetyJob). The job's stamps are null on a crew. */
+  crewSlot?: Parameters<typeof sosOfferedForSlot>[0];
 }) {
   const [open, setOpen] = useState(false);
-  if (!sosOffered(job)) return null;
+  if (!(crewSlot !== undefined ? sosOfferedForSlot(crewSlot, job) : sosOffered(job))) return null;
   return (
     <>
       <RoundIconButton
@@ -256,9 +280,10 @@ export function SosShareSheet({
       toast.error("Couldn't get your location", {
         description: "Sharing without it — turn on location access and try again.",
       });
+      // JOB-257: neutral words, true for the poster at home as much as for the Helpr at the door.
       await shareNative({
-        title: "I'm on a Helpr job",
-        text: "I'm currently on a Helpr job. My phone couldn't share my location — please check in with me.",
+        title: t("cp.sosShareTitle"),
+        text: t("cp.sosShareNoLoc"),
         dialogTitle: "Share your status",
       });
       return;
@@ -266,13 +291,13 @@ export function SosShareSheet({
 
     const mapUrl = `https://maps.google.com/?q=${pos.lat},${pos.lng}`;
     await shareNative({
-      title: "I'm on a Helpr job — here's my location",
+      title: t("cp.sosShareTitleLoc"),
       // The URL is NOT repeated inside the text. It used to be, so the
       // clipboard tier pasted the same link twice in a row.
-      text: "I'm currently on a Helpr job. This is where I am right now:",
+      text: t("cp.sosShareText"),
       url: mapUrl,
       dialogTitle: "Share your location",
-      clipboardText: `I'm currently on a Helpr job. This is where I am right now: ${mapUrl}`,
+      clipboardText: `${t("cp.sosShareText")} ${mapUrl}`,
     });
   };
 

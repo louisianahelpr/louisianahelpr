@@ -561,9 +561,6 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.photos.labelWanted": "Fotos de lo que busca (opcional, hasta {n})",
   "dset.meetHidden": "Los compradores solo ven estos lugares si marca Lugar de encuentro seguro en Valores iniciales de publicación.",
   "dset.meetHiddenGo": "Ir a Valores iniciales de publicación",
-  "ddv.q118.feeOpen": "Después de la tarifa única de configuración de {fee}, que se cobra solo de su primer pago.",
-  "ddv.q118.feeMine": "La tarifa única de configuración de {fee} sale solo de su primer pago.",
-  "ddv.q118.feeExample": "Su primera entrega le paga {fee} menos, por la tarifa única de configuración.",
   "ddv.q118.endDamaged": "Se decidió que se dañó en la entrega. No se paga.",
   "ddv.q118.endHelprFault": "Louisiana Helpr decidió que no se terminó por causa suya. No se paga.",
   "ddv.q118.endBuyerCollected": "El comprador lo recogió de usted. No se paga.",
@@ -573,4 +570,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "ddv.q118.endReturnedFailed": "Se le devolvió al vendedor. Su pago por el viaje no se ha enviado todavía. Revise que su cuenta de pagos esté lista.",
   "ddv.q118.endReturnedNothingDue": "Se le devolvió al vendedor. Este pago cubrió lo que usted debía, así que no se envía nada.",
   "ddv.q118.endReturnedHeld": "Se le devolvió al vendedor. Su pago está en espera mientras nuestro equipo revisa algo.",
+  "dpr.dec.redeliver.buyer": "La venta sigue, y la entrega vuelve a estar disponible para otro Helpr. Su dinero espera hasta que se entregue.",
+  "dpr.dec.redeliver.seller": "La venta sigue con otro Helpr. Le avisaremos la nueva hora de recogida.",
+  "dpr.systemCheck": "Nuestro equipo está revisando este artículo otra vez antes de que siga la venta.",
 };

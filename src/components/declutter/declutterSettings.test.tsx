@@ -48,6 +48,7 @@ const state = {
   saveResult: true,
   saves: [] as SellerDefaults[],
   places: [] as unknown[] | "not_deployed",
+  windows: [] as { weekday: number; starts_local: string; ends_local: string }[],
   features: { declutter: true, declutter_seller_delivery: true } as Record<string, boolean>,
 };
 
@@ -73,7 +74,7 @@ vi.mock("@/lib/declutter/sellerDelivery", async (orig) => {
 });
 // One mock of the module (a second vi.mock of the same path replaces the first). LEAD-OFFERS-CHOICE: fetchMyItems is
 // the listings the "for all my listings" row counts (none here, so it stays hidden).
-vi.mock("@/lib/declutter/api", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/api")>()), fetchMyPickupWindows: async () => [], fetchMyItems: async () => [] }));
+vi.mock("@/lib/declutter/api", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/api")>()), fetchMyPickupWindows: async () => state.windows, fetchMyItems: async () => [] }));
 // B110: the seller's own meet spots card reads its list and the suggestions (none here).
 vi.mock("@/lib/declutter/meetup", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/meetup")>()), fetchMyMeetupSpots: async () => [], fetchMeetupSuggestions: async () => [] }));
 // F344: the last listing's area, the one a new listing uses while no place is saved (useSavedPickup's read).
@@ -99,6 +100,7 @@ beforeEach(() => {
   state.saveResult = true;
   state.saves = [];
   state.places = [];
+  state.windows = [];
   lastSetup.value = null;
   state.features = { declutter: true, declutter_seller_delivery: true };
   vi.mocked(toast).mockClear();
@@ -294,6 +296,8 @@ describe("Declutter settings", () => {
   });
 
   it("F344: with no place saved, the card says the area and times new listings use now; none of it once a place is saved", async () => {
+    // V-241 (fix queue 1203 Q1-10): the times are the seller's SAVED ones; with none saved the line says so (below).
+    state.windows = [{ weekday: 6, starts_local: "09:00:00", ends_local: "12:00:00" }];
     lastSetup.value = { itemId: "i1", areaLabel: "Lafayette", ways: ["porch"], pickup: null };
     const first = open();
     const now = await waitFor(() => {
@@ -307,6 +311,10 @@ describe("Declutter settings", () => {
     const second = open();
     await waitFor(() => expect(document.querySelector("[data-pickup-now]")?.textContent).toBe("Your listings use the address you give each one, Sat 9:00 AM–12:00 PM. Add a pickup place to change it."));
     second.unmount();
+    state.windows = [];
+    const third = open();
+    await waitFor(() => expect(document.querySelector("[data-pickup-now]")?.textContent).toBe("No pickup times yet. You pick them on your first listing, or add a pickup place below."));
+    third.unmount();
     state.places = [{ id: "p1", label: "Porch", address: "1 Main St, Lafayette, LA", area: "Lafayette", lat: 30.2, lng: -92, weekdays: [6], windows: [{ weekday: 6, starts: "09:00", ends: "12:00" }], position: 0 }];
     open();
     await screen.findByText("Porch");

@@ -284,6 +284,9 @@ export async function publishShopItem(itemId: string): Promise<"pending_review" 
  */
 export interface MyItemReview {
   review_note: string | null;
+  /** shops_my_item_review returns these two as well (its Returns row in integrations/supabase/types.ts). */
+  ai_checked?: boolean;
+  attested?: boolean;
   ai_flagged: boolean;
   text_flagged: boolean;
   text_flag_reason?: string | null;

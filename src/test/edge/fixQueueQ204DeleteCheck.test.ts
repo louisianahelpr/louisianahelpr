@@ -145,9 +145,9 @@ describe("FTU-0609: delete-own-account { check: true } is a read-only refusal ch
 
   it("FTU-0609: the check has its own rate-limit bucket; the delete keeps three per five minutes", async () => {
     await call({ check: true });
-    expect(rateLimitCalls.at(-1)).toMatchObject({ keyPrefix: "delete-own-account-check", maxRequests: 20, windowMs: 300_000 });
+    expect(rateLimitCalls[rateLimitCalls.length - 1]).toMatchObject({ keyPrefix: "delete-own-account-check", maxRequests: 20, windowMs: 300_000 });
     await call({ confirmation: "DELETE MY ACCOUNT" }, 5);
-    expect(rateLimitCalls.at(-1)).toMatchObject({ keyPrefix: "delete-own-account", maxRequests: 3, windowMs: 300_000 });
+    expect(rateLimitCalls[rateLimitCalls.length - 1]).toMatchObject({ keyPrefix: "delete-own-account", maxRequests: 3, windowMs: 300_000 });
   });
 
   it("FTU-0609: the delete itself still needs the phrase and a fresh sign-in", async () => {

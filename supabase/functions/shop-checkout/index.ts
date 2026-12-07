@@ -200,7 +200,7 @@ async function stripeModeForOrder(
 /** The shop's private pickup address as a Stripe Tax address (the place a pickup sale is sourced to). */
 type PickupTaxAddress = { line1: string; line2?: string; city: string; state: string; postal_code: string; country: "US" };
 
-/** H8 (b): the buyer's Louisiana service address, for carpet or furniture cleaning done at their place. */
+/** H8 (b), SHO-353: the buyer's Louisiana service address, for any service done at their place. */
 type ServiceAddress = { line1: string; city: string; postal_code: string };
 
 /**
@@ -403,7 +403,9 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
       console.error(`[shop-checkout] item read failed: ${atErr.message}`);
       return json({ error: TRY_AGAIN }, 503);
     }
-    const atHome = ((atRows ?? []) as Array<{ subtype: string; at_buyer: boolean }>).some((r) => r.at_buyer && r.subtype === "fabric_cleaning");
+    // SHO-353: any service the shop does at the buyer's place (was carpet or furniture cleaning only), the same rule as
+    // the line snapshot (shop_order_line_snapshot_tax_kind, 20261207114756).
+    const atHome = ((atRows ?? []) as Array<{ kind?: string; at_buyer: boolean }>).some((r) => r.at_buyer && r.kind === "service");
     if (atHome && askedLines.length > 1) return json({ error: "service_at_buyer_alone" }, 409);
     if (atHome && !serviceAddress) return json({ error: "service_address_needed" }, 400);
     // Restack (l106 + delivery): work done at the buyer's place has nothing to deliver.

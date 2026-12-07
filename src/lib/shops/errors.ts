@@ -41,7 +41,7 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   invalid_category: "Pick a category from the list.",
   invalid_location: "We couldn't place that area in Louisiana. Check the town and try again.",
   invalid_parishes: "Pick the parishes you serve from the list.",
-  offers_required: "Choose what your shop offers: selling, quotes, or both.",
+  offers_required: "Choose at least one: a price list, custom requests, or both.",
   invalid_sos_number: "Check the Secretary of State number: letters, numbers and dashes only.",
   area_looks_like_address: "Use your town or neighborhood for the area, not a street address.",
   shop_not_found: "This shop isn't available.",
@@ -73,7 +73,7 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   invalid_lead_time: "Set how many days you need, from 0 (same day) to 60.",
   invalid_stock: "Set how many you have ready, from 0 to 9,999, or leave it blank if you make each order.",
   item_not_found: "This item isn't available.",
-  shop_not_selling: "Turn on selling for your shop first (My shop, What your shop offers).",
+  shop_not_selling: "Turn on 'Buy from your price list' for your shop first (Edit my shop, What buyers can do).",
   too_many_items: "A shop can list up to 100 items. Take one down to add another.",
   item_not_editable: "This item can't be changed any more.",
   invalid_daily_cap: "Set the most orders you take a day, from 1 to 200, or leave it blank.",
@@ -107,6 +107,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   invalid_option_value: "Keep each choice from 1 to 30 characters.",
   too_many_option_lists: "An item can have up to 3 option lists.",
   // S2-003 (20261112222000): a download sells at one price; options are for things made or handed over.
+  // SHO-357 (20261206212945): options and a preorder on one item.
+  options_on_preorder: "Turn off the preorder to add options.",
   options_not_for_downloads: "A download has one price. Remove its options first, or pick another kind.",
   too_many_option_values: "Each option list can have up to 10 choices.",
   too_many_variants: "An item can have up to 100 combinations.",
@@ -140,6 +142,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   custom_orders_off_shop: "Turn custom orders on, and your shop back on if it is paused, before you send a price.",
   // SHO-322 (20261203154755): a price the buyer could never pay is not sent.
   custom_orders_need_setup: "Add your pickup address and the days you fill orders on Edit shop before you send a price.",
+  // SHO-323 (20261206213618): the first day the shop can have a custom order ready.
+  invalid_ready_from: "Pick the first day you can have it ready, on one of your open days.",
   invalid_description: "Describe what you'd like in 1 to 1,000 characters.",
   invalid_wanted_date: "Pick a date from tomorrow to 6 months out.",
   too_many_custom_requests: "You already have 3 open requests with this shop, or sent a lot of requests today. Wait for an answer, withdraw one, or try again tomorrow.",
@@ -169,6 +173,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   payout_not_found: "This payout isn't available.",
   invalid_reason: "Keep the reason under 200 characters.",
   shop_has_open_orders: "Finish or decline your open orders before closing your shop.",
+  // SHO-036 (20261207103734): a soft close waits for an open problem report or payout.
+  shop_has_unsettled_orders: "A buyer's problem report or a payout is still open. You can close your shop once it is settled.",
   too_many_order_requests: "You've started a lot of orders in the last hour. Wait a while and try again.",
   // M1b part 2 (20261018210400): the private pickup address.
   invalid_pickup_address: "Enter the street and city where buyers pick up.",
@@ -180,7 +186,7 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   invalid_service_address: "Check the address: a street address, a city and a Louisiana ZIP code.",
   service_address_unusable: "We couldn't use that address for sales tax. Check it and try again.",
   service_at_buyer_alone: "Work done at your place is ordered on its own. Order the other items separately.",
-  at_buyer_not_allowed: "Only carpet or furniture cleaning can be done at the buyer's place.",
+  at_buyer_not_allowed: "Only a service can be done at the buyer's place.",
   // Delivery (20261106180902): the shop's own delivery.
   invalid_delivery: "Choose whether you deliver.",
   invalid_delivery_fee: "Make delivery free, or a whole-dollar fee from $5 to $150.",
@@ -362,6 +368,8 @@ export const SHOPS_ERROR_KEYS = {
   accepted_after_ready_date: "shb.err.acceptedAfterReadyDate",
   already_marked_handed_over: "shb.err.alreadyHandedOver",
   custom_orders_need_setup: "shb.err.customOrdersNeedSetup",
+  invalid_ready_from: "shb.err.invalidReadyFrom",
+  options_on_preorder: "shb.err.optionsOnPreorder",
   service_no_stock: "shb.err.serviceNoStock",
   rental_no_stock: "shb.err.rentalNoStock",
   stock_changed: "shb.err.stockChanged",

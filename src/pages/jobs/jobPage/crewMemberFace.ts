@@ -1,6 +1,6 @@
 import type { MineFaceAction } from "@/components/job-card/MineJobFace";
 import { requestFaceAction, takeFaceAction, type CrewFaceRequest } from "@/components/job-card/faceActionRequest";
-import { crewMemberStep, crewMinutesUntilDone, type CrewSlot } from "@/lib/crewLifecycle";
+import { crewMemberStep, crewMinutesUntilDone, crewOnTheWayLockNote, type CrewSlot } from "@/lib/crewLifecycle";
 import { hasRequiredProof } from "@/lib/photoProofPolicy";
 import { doneFloorNote } from "@/lib/doneFloor";
 
@@ -20,7 +20,7 @@ import { doneFloorNote } from "@/lib/doneFloor";
 export function crewMemberFace(
   jobId: string,
   slot: CrewSlot | null | undefined,
-  job: { status: string | null; require_photo_proof?: boolean | null },
+  job: { status: string | null; require_photo_proof?: boolean | null; date_needed?: string | null; start_time?: string | null },
   open: () => void,
   nowMs = Date.now(),
 ): MineFaceAction | null {
@@ -38,8 +38,12 @@ export function crewMemberFace(
     // button is the card's own "Accept my spot", and CrewMemberSection runs the accept behind its gates.
     case "confirm":
       return take("Accept my spot", "crew_confirm");
-    case "set_out":
+    case "set_out": {
+      // JOB-498: greyed until 2 hours before the start, with when it turns on (the card's own rule and note).
+      const lock = crewOnTheWayLockNote(job, nowMs);
+      if (lock) return { label: "I'm on my way", tone: "primary", onClick: () => {}, disabled: true, note: lock };
       return take("I'm on my way", "crew_on_the_way");
+    }
     case "arrive":
       return take("I've arrived", "crew_arrived");
     case "finish": {

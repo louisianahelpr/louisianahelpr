@@ -33,6 +33,7 @@ import { cantFinishLine, stuckReasonLine } from "@/lib/declutter/cantFinishWords
 import { NativeRadio } from "@/components/ui/NativeRadio";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclDeliver";
 
 const input = "w-full rounded-2xl border border-input glass-field px-3 py-2 text-ds-15";
 const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
@@ -124,30 +125,30 @@ export function HelprCantFinish({ taskId, userId }: { taskId: string; userId: st
     // A3-23 (owner 11-01 "next step everywhere"): who it waits on, with the fix deadline, as the shared line.
     return (
       <div className="space-y-1" role="status" data-cant-finish="waiting">
-        <NextStep value={{ who: "them", text: "Waiting on the buyer to fix it", by: v.stuck_fix_by ? `by ${when(v.stuck_fix_by)}` : null }} className="!text-ds-15" />
-        <p className="text-sm">Hold on to the item; we'll tell you what they say.</p>
+        <NextStep value={{ who: "them", text: t("ddw.cf.waitFix"), by: v.stuck_fix_by ? t("ddw.by", { when: when(v.stuck_fix_by) }) : null }} className="!text-ds-15" />
+        <p className="text-sm">{t("ddw.cf.holdOn")}</p>
       </div>
     );
   }
   if (stage === "returned") {
-    return <p className="text-sm" role="status" data-cant-finish="returned">You brought it back. We're waiting for the seller to confirm.</p>;
+    return <p className="text-sm" role="status" data-cant-finish="returned">{t("ddw.cf.broughtBack")}</p>;
   }
   if (stage === "awaiting_choice") return null;
   if (stage === "returning" || stage === "collecting") {
     return (
       <div className="space-y-2" data-cant-finish="returning">
-        {stage === "collecting" && <p className="text-sm">The buyer will collect it from you: <span className="font-medium">"{v.stuck_collect_note}"</span></p>}
+        {stage === "collecting" && <p className="text-sm">{t("ddw.cf.buyerCollects")} <span className="font-medium">"{v.stuck_collect_note}"</span></p>}
         {stage === "returning" && (
           <>
             <p className="text-sm">
-              Take it back to the seller{v.stuck_return_by ? ` by ${when(v.stuck_return_by)}` : ""}
+              {v.stuck_return_by ? t("ddw.cf.takeBackBy", { when: when(v.stuck_return_by) }) : t("ddw.cf.takeBack")}
               {v.pickup_address ? <>: <span className="font-medium">{v.pickup_address}</span></> : ""}.
-              {" "}{v.stuck_fault === "helpr" ? "You aren't paid for this delivery." : "You're paid for the trip once it's back."}
+              {" "}{v.stuck_fault === "helpr" ? t("ddw.cf.notPaid") : t("ddw.cf.paidTrip")}
             </p>
-            <label htmlFor={`${id}-back`} className="block text-ds-13 font-semibold">A photo of the item, taken at the pickup address</label>
+            <label htmlFor={`${id}-back`} className="block text-ds-13 font-semibold">{t("ddw.cf.backPhoto")}</label>
             <PhotoPickButton id={`${id}-back`} picked={photo} disabled={back.isPending} onPick={setPhoto} />
             <Button type="button" variant="primary" size="sm" disabled={back.isPending || !photo} onClick={() => { if (photo) back.mutate(photo); }}>
-              It's back with the seller
+              {t("ddw.cf.itsBack")}
             </Button>
           </>
         )}
@@ -157,7 +158,7 @@ export function HelprCantFinish({ taskId, userId }: { taskId: string; userId: st
   return (
     <div className="space-y-2" data-cant-finish="ask">
       {stage === "retrying" && (
-        <p className="text-sm" role="status">The buyer fixed it. Try once more{v.stuck_fix_note ? <>: <span className="font-medium">"{v.stuck_fix_note}"</span></> : ""}.</p>
+        <p className="text-sm" role="status">{t("ddw.cf.fixedTry")}{v.stuck_fix_note ? <>: <span className="font-medium">"{v.stuck_fix_note}"</span></> : ""}.</p>
       )}
       <Button type="button" variant="outline" size="sm" onClick={() => setAsking(true)}>{t("ddv.cf.cantDeliver")}</Button>
       <ConfirmSheet open={asking} title={t("ddv.cf.askTitle")} confirmLabel={t("ddv.cf.send")} pending={report.isPending} confirmDisabled={!reason || (needsWords && !note.trim())}
@@ -209,7 +210,7 @@ export function BuyerCantFinishPanel({ taskId, view: v, who }: { taskId: string;
     },
     onSuccess: () => { setFailed(null); done(); },
     onError: (err) => setFailed(err instanceof Error && err.message === "fix_address_not_found"
-      ? "We couldn't find that address. Pick it from the list, or tell the Helpr what changed."
+      ? t("ddw.cf.addrNotFound")
       : declutterErrorMessage(err)),
   });
   const [choice, setChoice] = useState<"refund" | "repost" | null>(null);
@@ -227,13 +228,13 @@ export function BuyerCantFinishPanel({ taskId, view: v, who }: { taskId: string;
         {/* FTU-0973: the buyer is told what is wrong before being asked to fix it. */}
         {stuckReasonLine(v, who) && <p className="text-sm" data-cant-finish-reason="">{stuckReasonLine(v, who)}</p>}
         {v.stuck_note?.trim() && <p className="text-sm text-muted-foreground" data-cant-finish-note="">{t("ddv.cf.note", { note: v.stuck_note.trim() })}</p>}
-        <NextStep value={{ who: "you", text: `Tell ${who} how to finish the delivery`, by: v.stuck_fix_by ? `by ${when(v.stuck_fix_by)}` : null }} className="!text-ds-15" />
-        <label htmlFor={`${id}-address`} className="block text-xs font-medium">The right address, if it changed</label>
-        <AddressAutocomplete id={`${id}-address`} value={address} onChange={setAddress} onPick={(p) => setAddress([p.street, p.city, p.state, p.zipCode].filter(Boolean).join(", "))} className={input} ariaLabel="The right address" plainWithoutMapKit keepListInView />
-        <label htmlFor={`${id}-note`} className="block text-xs font-medium">What the Helpr needs to know</label>
+        <NextStep value={{ who: "you", text: t("ddw.cf.tellHow", { who }), by: v.stuck_fix_by ? t("ddw.by", { when: when(v.stuck_fix_by) }) : null }} className="!text-ds-15" />
+        <label htmlFor={`${id}-address`} className="block text-xs font-medium">{t("ddw.cf.rightAddr")}</label>
+        <AddressAutocomplete id={`${id}-address`} value={address} onChange={setAddress} onPick={(p) => setAddress([p.street, p.city, p.state, p.zipCode].filter(Boolean).join(", "))} className={input} ariaLabel={t("ddw.cf.rightAddrAria")} plainWithoutMapKit keepListInView />
+        <label htmlFor={`${id}-note`} className="block text-xs font-medium">{t("ddw.cf.helprNeeds")}</label>
         <Textarea id={`${id}-note`} rows={2} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} className={input} />
         {failed && <p role="alert" className="text-sm text-destructive-ink">{failed}</p>}
-        <Button type="button" variant="primary" size="sm" disabled={fix.isPending || (!note.trim() && !address.trim())} onClick={() => fix.mutate()}>Send it to {who}</Button>
+        <Button type="button" variant="primary" size="sm" disabled={fix.isPending || (!note.trim() && !address.trim())} onClick={() => fix.mutate()}>{t("ddw.cf.sendTo", { who })}</Button>
       </div>
     );
   }
@@ -245,31 +246,31 @@ export function BuyerCantFinishPanel({ taskId, view: v, who }: { taskId: string;
       {/* A3-23: the buyer's step and its deadline as the shared line (B42: the buttons come with the question they answer). */}
       {!chosen && (
         <NextStep
-          value={{ who: "you", text: canCollect ? "Choose a full refund, another Helpr or collecting it" : "Choose a full refund or another Helpr", by: v.stuck_choice_by ? `by ${when(v.stuck_choice_by)}` : null }}
+          value={{ who: "you", text: canCollect ? t("ddw.cf.chooseCollect") : t("ddw.cf.choose"), by: v.stuck_choice_by ? t("ddw.by", { when: when(v.stuck_choice_by) }) : null }}
           className="!text-ds-15"
         />
       )}
-      {chosen === "refund" && <p className="text-sm" role="status">You chose a full refund. It's sent once the item is back with the seller.</p>}
-      {chosen === "repost" && <p className="text-sm" role="status">You chose another Helpr. It's posted again once the item is back with the seller.</p>}
+      {chosen === "refund" && <p className="text-sm" role="status">{t("ddw.cf.choseRefund")}</p>}
+      {chosen === "repost" && <p className="text-sm" role="status">{t("ddw.cf.choseRepost")}</p>}
       <div className="flex flex-wrap gap-2">
-        {chosen !== "refund" && <Button type="button" variant="outline" size="sm" disabled={choose.isPending} onClick={() => setChoice("refund")}>Refund me in full</Button>}
-        {chosen !== "repost" && <Button type="button" variant="outline" size="sm" disabled={choose.isPending} onClick={() => setChoice("repost")}>Find another Helpr</Button>}
-        {canCollect && chosen !== "collect" && <Button type="button" variant="outline" size="sm" disabled={choose.isPending} onClick={() => setCollecting(true)}>I'll collect it from {who}</Button>}
+        {chosen !== "refund" && <Button type="button" variant="outline" size="sm" disabled={choose.isPending} onClick={() => setChoice("refund")}>{t("ddw.cf.refundFull")}</Button>}
+        {chosen !== "repost" && <Button type="button" variant="outline" size="sm" disabled={choose.isPending} onClick={() => setChoice("repost")}>{t("ddw.cf.findAnother")}</Button>}
+        {canCollect && chosen !== "collect" && <Button type="button" variant="outline" size="sm" disabled={choose.isPending} onClick={() => setCollecting(true)}>{t("ddw.cf.illCollect", { who })}</Button>}
       </div>
       {collecting && (
         <div className="space-y-2">
-          <label htmlFor={`${id}-where`} className="block text-xs font-medium">Where and when can you meet?</label>
+          <label htmlFor={`${id}-where`} className="block text-xs font-medium">{t("ddw.cf.whereMeet")}</label>
           <Textarea id={`${id}-where`} rows={2} maxLength={1000} value={where} onChange={(e) => setWhere(e.target.value)} className={input} />
-          <p className="text-ds-13 text-muted-foreground">Once you tap "I got it" the seller is paid, {who} isn't, and you get back what you paid for the delivery.</p>
-          <Button type="button" variant="primary" size="sm" disabled={choose.isPending || !where.trim()} onClick={() => choose.mutate({ choice: "collect", note: where.trim() })}>Tell {who}</Button>
+          <p className="text-ds-13 text-muted-foreground">{t("ddw.cf.collectNote", { who })}</p>
+          <Button type="button" variant="primary" size="sm" disabled={choose.isPending || !where.trim()} onClick={() => choose.mutate({ choice: "collect", note: where.trim() })}>{t("ddw.cf.tell", { who })}</Button>
         </div>
       )}
       {failed && <p role="alert" className="text-sm text-destructive-ink">{failed}</p>}
-      <ConfirmSheet open={choice !== null} title={choice === "refund" ? "Get a full refund?" : "Find another Helpr?"} confirmLabel={choice === "refund" ? "Refund me" : "Find another"} pending={choose.isPending}
+      <ConfirmSheet open={choice !== null} title={choice === "refund" ? t("ddw.cf.refundQ") : t("ddw.cf.anotherQ")} confirmLabel={choice === "refund" ? t("ddw.cf.refundMe") : t("ddw.cf.findAnotherShort")} pending={choose.isPending}
         onConfirm={() => { if (choice) choose.mutate({ choice, note: "" }); }} onClose={() => setChoice(null)} testId="delivery-cant-finish-choice">
         {choice === "refund"
-          ? "All of your money comes back, delivery included, once the item is back with the seller. The sale is cancelled."
-          : "Once the item is back with the seller, the delivery is posted again at the same price. You pay nothing more."}
+          ? t("ddw.cf.refundBody")
+          : t("ddw.cf.repostBody")}
       </ConfirmSheet>
     </div>
   );
@@ -292,20 +293,20 @@ export function SellerReturnPanel({ taskId, view: v, who }: { taskId: string; vi
   if (v.stuck_stage !== "returned" || v.problem_open) return null;
   return (
     <div className="space-y-2 rounded-xl border border-border p-3" data-cant-finish-return="">
-      <p className="text-sm">{who} says it's back with you. Answer by {v.return_answer_by ? when(v.return_answer_by) : "tomorrow"}. If you don't, we count it as back.</p>
+      <p className="text-sm">{t("ddw.cf.saysBack", { who, when: v.return_answer_by ? when(v.return_answer_by) : t("ddw.cf.tomorrow") })}</p>
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" size="sm" disabled={answer.isPending} onClick={() => setNotBack(true)}>It didn't come back</Button>
-        <Button type="button" variant="primary" size="sm" disabled={answer.isPending} onClick={() => setAsking(true)}>I have it back</Button>
+        <Button type="button" variant="outline" size="sm" disabled={answer.isPending} onClick={() => setNotBack(true)}>{t("ddw.cf.notBack")}</Button>
+        <Button type="button" variant="primary" size="sm" disabled={answer.isPending} onClick={() => setAsking(true)}>{t("ddw.cf.haveBack")}</Button>
       </div>
       {notBack && (
         <div className="space-y-2">
-          <label htmlFor={`${id}-note`} className="block text-xs font-medium">What happened?</label>
+          <label htmlFor={`${id}-note`} className="block text-xs font-medium">{t("ddw.cf.whatHappened")}</label>
           <Textarea id={`${id}-note`} rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} className={input} />
-          <Button type="button" variant="outline" size="sm" disabled={answer.isPending || !note.trim()} onClick={() => answer.mutate(false)}>Send to Louisiana Helpr</Button>
+          <Button type="button" variant="outline" size="sm" disabled={answer.isPending || !note.trim()} onClick={() => answer.mutate(false)}>{t("ddw.cf.sendLH")}</Button>
         </div>
       )}
       {failed && <p role="alert" className="text-sm text-destructive-ink">{failed}</p>}
-      <ConfirmSheet open={asking} title="You have it back?" confirmLabel="I have it back" pending={answer.isPending} onConfirm={() => answer.mutate(true)} onClose={() => setAsking(false)} testId="delivery-return-back">
+      <ConfirmSheet open={asking} title={t("ddw.cf.haveBackQ")} confirmLabel={t("ddw.cf.haveBack")} pending={answer.isPending} onConfirm={() => answer.mutate(true)} onClose={() => setAsking(false)} testId="delivery-return-back">
         {sellerBackOutcome(v)}
       </ConfirmSheet>
     </div>

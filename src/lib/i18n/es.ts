@@ -65,6 +65,7 @@ import { esCreateSheets } from "./esCreateSheets";
 import { esSearch } from "./esSearch";
 import { esDeclTodos } from "./esDeclTodos";
 import { esDeclRefund } from "./esDeclRefund";
+import { esDeclDeliver } from "./esDeclDeliver";
 import { esShopOrders } from "./esShopOrders";
 import { esShopWords } from "./esShopWords";
 import { esShopsBrowse } from "./esShopsBrowse";
@@ -138,6 +139,7 @@ export const es: Record<MsgKey, string> = {
   ...esDeclRefund,
   ...esPermission,
   ...esReferral,
+  ...esDeclDeliver,
   "chat.back": "Volver a las conversaciones",
   "chat.options": "Opciones de la conversación",
   "chat.cancelReply": "Cancelar la respuesta",

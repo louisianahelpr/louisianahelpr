@@ -177,7 +177,7 @@ describe("Q4-23 / Q4-53", () => {
 
   it("FTU-0430 + FTU-1276 + FTU-0995 + FTU-0996: tip button names the charge; the route map says Start shares location with each seller and buyer and names no one maps app", () => {
     const tip = src("src/components/declutter/DeliveryTipPanel.tsx");
-    expect(tip).toContain('{busy ? "Opening checkout…" : valid ? tipPayLabel(dollars) : "Tip"}');
+    expect(tip).toContain('{busy ? tr("ddw.tip.opening") : valid ? tipPayLabel(dollars) : tr("ddw.tip.tip")}');
     expect(tip).not.toContain("`Tip ${centsLabel(cents)}`");
     const map = src("src/components/declutter/DeliveryRouteMap.tsx");
     expect(map).toContain('{tracking ? tr("ddv.map.stop") : tr("ddv.map.start")}');

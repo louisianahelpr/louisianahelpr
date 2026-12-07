@@ -616,6 +616,20 @@ export const enDeclSell = {
   // FTU-1277 (fix queue 12-03 Q3-43): what counts as a car or a truck, and why the truck photo (only the Helpr and admins read it: helpr_task_photo_access).
   "ddv.v.truckIsCar": "A truck counts as a car.",
   "ddv.v.photoWhy": "Large items go only to Helprs with a truck, so we ask for a photo. Only you and Louisiana Helpr's team can see it.",
+  "ddv.q11.stillInHand": "{who} picked it up {at} and hasn't marked it delivered. If you have it, tap \"I got it\". If not, report a problem. Your money stays held until then.",
+  "ddv.q11.soon": "soon",
+  "ddv.q11.nobodysFault": "You'd get back what you paid, less what the delivery cost, which pays the Helpr for the trip, and less the small part the card network kept for the payment, which it doesn't give back.",
+  "ddv.q11.cfFixBuyer": "{who} can't finish this delivery yet. Fix it by {by} and they try once more. If it isn't fixed, it goes back to the seller and the sale is cancelled. {refund}",
+  "ddv.q11.cfFixSeller": "{who} can't finish this delivery yet. The buyer has until {by} to fix it.",
+  "ddv.q11.cfRetry": "{who} is trying the delivery once more.",
+  "ddv.q11.cfBackBuyer": "{who} can't finish this delivery and has to take it back to the seller by {by}.",
+  "ddv.q11.cfBackSeller": "{who} can't finish this delivery and has to bring it back to you by {by}.",
+  "ddv.q11.cfNoneBuyer": "This delivery couldn't be finished, so it goes back to the seller and the sale is cancelled. {refund}",
+  "ddv.q11.cfNoneSeller": "{who} couldn't leave it, and brings it back to you by {by}.",
+  "ddv.q11.cfReturned": "{who} says it's back with the seller. We're waiting for the seller to confirm.",
+  "ddv.q11.cfChoose": "It's back with the seller. Choose what happens by {by}, or Louisiana Helpr decides.",
+  "ddv.q11.cfCollectBuyer": "You're collecting it from {who}: \"{note}\". Tap \"I got it\" once you have it.",
+  "ddv.q11.cfCollectSeller": "The buyer is collecting it from the Helpr.",
 } as const;
 
 addEnglish(enDeclSell);

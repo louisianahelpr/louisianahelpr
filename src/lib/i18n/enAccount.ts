@@ -100,6 +100,7 @@ export const enAccount = {
   // Saved searches
   "ss.title": "Saved searches",
   "ss.loadFailed": "We couldn't load your saved searches.",
+  "ss.offlineBody": "Your saved searches show up here once you're back online.",
   "ss.introSome": "You get an alert when something new matches. Tap one to see results.",
   "ss.introNone": "Search in Jobs or Declutter, then tap Save this search to be told when something new matches.",
   "ss.alertFailed": "We couldn't change that alert. Please try again.",

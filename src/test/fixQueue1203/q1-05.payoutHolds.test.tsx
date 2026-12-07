@@ -21,7 +21,7 @@ vi.mock("@/hooks/useAuthReady", () => ({
   useAuthReady: () => ({ user: { id: "admin-1" }, ready: true, session: null, loading: false }),
 }));
 const toastError = vi.fn();
-vi.mock("sonner", () => ({ toast: { error: (...a: unknown[]) => toastError(...a), success: vi.fn() } }));
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: (...a: unknown[]) => toastError(...a), success: vi.fn() }) }));
 
 const SELLER = "seller-1";
 const JOB_HELPR = "helpr-1";

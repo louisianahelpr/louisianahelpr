@@ -23,6 +23,8 @@ import { STANDARD_PAYOUT_DAYS_AFTER_APPROVAL, STANDARD_PAYOUT_PHRASE } from "../
 import { STANDARD_PAYOUT_WINDOW, STANDARD_PAYOUT_WINDOW_DAYS } from "@/lib/payoutTiming";
 
 const src = blankComments(readFileSync(join(resolve(__dirname, "..", ".."), "src/pages/home/homeDashboard/FirstJobHome.tsx"), "utf8"));
+// The "is this member new, are alerts off" read is its own file (Q178: every Home asks it, only a new member's draws the cards).
+const stateSrc = blankComments(readFileSync(join(resolve(__dirname, "..", ".."), "src/pages/home/homeDashboard/firstJobState.ts"), "utf8"));
 
 describe("board 189: the first-job Home says only what is true", () => {
   it("payout copy comes from the shared constants, with no typed day count or fee", () => {
@@ -47,7 +49,7 @@ describe("board 189: the first-job Home says only what is true", () => {
     expect(src).toMatch(/const payoutsDone = profile\?\.stripe_payouts_enabled === true;[\s\S]*?done: payoutsDone/);
     // FTU-0101: the card is its own component now (it turns alerts on in place); the same condition shows it.
     expect(src).toMatch(/\{alertsOff && !withGuide && <JobAlertsCard /);
-    expect(src).toMatch(/prefs\.job_matches === false && prefs\.email_job_matches === false/);
+    expect(stateSrc).toMatch(/prefs\.job_matches === false && prefs\.email_job_matches === false/);
   });
 
   // AUD31-65 (audit 10-31, Leftovers: first hour): with identity_check on, a new member's "Get your first job" listed

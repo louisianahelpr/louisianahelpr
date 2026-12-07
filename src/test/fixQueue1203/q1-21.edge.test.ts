@@ -14,7 +14,7 @@
  *
  * JOB-325: a cleared payout account told a Helpr nothing when their job pay was the money waiting (only sale payouts
  * counted). Job pay still to be sent (escrow, held, payout_pending) now sends the same notice.
- * @mutate supabase/functions/_shared/connectRecord.ts | export const HELPR_PAY_WAITING = ["escrow", "held", "payout_pending"]; | export const HELPR_PAY_WAITING: string[] = [];
+ * @mutate supabase/functions/_shared/connectRecord.ts | const HELPR_PAY_WAITING = ["escrow", "held", "payout_pending"]; | const HELPR_PAY_WAITING: string[] = [];
  * @mutate supabase/functions/stripe-connect/index.ts |         memberHasJobPayWaiting(supabaseAdmin, userId), |         Promise.resolve(false),
  */
 import { describe, it, expect, beforeEach, afterEach } from "vitest";

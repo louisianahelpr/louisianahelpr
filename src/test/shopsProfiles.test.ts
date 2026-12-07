@@ -217,6 +217,9 @@ describe("Shops slice 1: hidden, gated, no contact details (20261017061155)", ()
       // Fix queue 12-03 Q2-07: no options on a preorder (SHO-357), a custom price's ready-from day (SHO-323).
       "20261206212945_shops_preorder_options_and_ended_preorders.sql": ["options_on_preorder"],
       "20261206213618_shops_custom_price_ready_from.sql": ["invalid_ready_from"],
+      // Fix queue 12-03 Q1-25 SHO-386: blocking from a shop chat refuses while the two share a job (the job's own Block
+      // shows any fee first).
+      "20261206172128_shops_block_from_talk.sql": ["talk_block_shared_job"],
     };
     for (const [file, codes] of Object.entries(HELPR_FILES)) {
       const sql = blankSqlComments(readFileSync(join(MIG_DIR, file), "utf8"));

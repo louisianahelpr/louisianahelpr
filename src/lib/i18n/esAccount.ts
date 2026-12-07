@@ -85,6 +85,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "sim.removed": "Forma de entrar quitada.",
   "ss.title": "Búsquedas guardadas",
   "ss.loadFailed": "No pudimos cargar sus búsquedas guardadas.",
+  "ss.offlineBody": "Sus búsquedas guardadas aparecen aquí cuando vuelva a tener conexión.",
   "ss.introSome": "Le avisamos cuando aparece algo nuevo que coincide. Toque una para ver los resultados.",
   "ss.introNone": "Busque en Trabajos o Declutter y toque el botón para guardar la búsqueda para que le avisemos cuando aparezca algo nuevo.",
   "ss.alertFailed": "No pudimos cambiar ese aviso. Inténtelo de nuevo.",

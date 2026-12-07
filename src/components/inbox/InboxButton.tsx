@@ -79,6 +79,10 @@ export default function InboxButton({ className, showLabel = false }: { classNam
     >
       <Inbox aria-hidden />
       {showLabel && <span data-top-bar-word="inbox" className="text-ds-14 font-semibold">{name}</span>}
+      {/* WCAG 2.5.3 with the word shown (desktop): the visible text reads "Inbox 4", inside the name "Inbox, 4 unread".
+          Without this space the word and the badge's digit ran together ("Inbox4"), which is not in the name (axe
+          label-content-name-mismatch, e2e happy-path at 1440). A whitespace-only text node draws nothing in the flex row. */}
+      {showLabel && badge > 0 && " "}
       {badge > 0 && (
         <span
           data-top-bar-badge="inbox"

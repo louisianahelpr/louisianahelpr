@@ -206,7 +206,8 @@ describe("Q1-10", () => {
       fireEvent.click(await screen.findByRole("button", { name: /Not ready to pay yet/ }));
       fireEvent.click(screen.getByRole("checkbox", { name: "Rug" }));
       const send = await screen.findByRole("button", { name: /Ask for these 2/ });
-      await waitFor(() => expect(screen.queryByText(/To ask for these, add a card first/)).toBeNull());
+      // Nothing asks for a card before Send is pressed.
+      expect(screen.queryByText(/To ask for these, add a card first/)).toBeNull();
       // Let the card read land (no card).
       await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
       fireEvent.click(send);
@@ -270,7 +271,9 @@ describe("Q1-10", () => {
       expect(await screen.findByRole("button", { name: /Ask for these 2/ })).toBeTruthy();
       expect(screen.getByRole("checkbox", { name: "Rug" }).getAttribute("data-state")).toBe("checked");
       // The return is read once and dropped from history (a reload or Back never replays it).
-      await waitFor(() => expect(seen).toBeNull());
+      // By the time the ticked items show, the mount effect has run: the return was dropped from history (it starts as
+      // the state object, so null here is the replace, not a first paint).
+      expect(seen).toBeNull();
       // No card yet: it looks again.
       await waitFor(() => expect(h.cardReads).toBeGreaterThanOrEqual(2), { timeout: 4000 });
       h.card = { brand: "visa", last4: "4242" };

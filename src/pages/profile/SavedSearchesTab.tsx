@@ -12,10 +12,12 @@ import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { OfflineEmptyState } from "@/components/ui/OfflineEmptyState";
 import { BarkPillButton } from "@/components/ui/BarkPillButton";
 import { SAVED_SEARCHES_KEY } from "@/components/savedSearches/SaveSearchSheet";
 import { SavedSearchNewPill } from "@/components/savedSearches/SavedSearchNewPill";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useFeedPhase } from "@/hooks/useFeedPhase";
 import { mutationErrorMessage } from "@/lib/mutationResult";
 import { report } from "@/lib/errorLogger";
 import "@/lib/i18n/enAccount";
@@ -178,6 +180,8 @@ export default function SavedSearchesTab({ onBack }: { onBack: () => void }) {
 
   // One gate: the rows, their "N new" and the pause switch arrive in one paint.
   const loading = list.isLoading || counts.isLoading || paused.isLoading;
+  // Q571: offline with nothing loaded is "You're offline", never V-395's "nothing saved yet" card.
+  const offlineEmpty = useFeedPhase({ status: list.status, fetchStatus: list.fetchStatus }) === "offline-empty";
   const rows = list.data ?? [];
   const current = editing ? rows.find((r) => r.id === editing.id) ?? null : null;
 
@@ -186,6 +190,8 @@ export default function SavedSearchesTab({ onBack }: { onBack: () => void }) {
       <ProfileTabHeader title={t("ss.title")} onBack={onBack} />
       {loading ? (
         <ProfileTabBodyReserve tab="saved_searches" />
+      ) : offlineEmpty ? (
+        <OfflineEmptyState title={t("gc.offlineTitle")} body={t("ss.offlineBody")} onRetry={() => void list.refetch()} />
       ) : list.isError ? (
         <ErrorState variant="inline" title={t("ss.loadFailed")} onRetry={() => void list.refetch()} />
       ) : (

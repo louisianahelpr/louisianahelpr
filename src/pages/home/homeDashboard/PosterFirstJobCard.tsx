@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
-import { ChecklistProgress } from "./FirstJobHome";
+import { ChecklistProgress } from "./ChecklistProgress";
 import { takeHomePosterFirstJobPrefetch } from "./homePrefetchTake";
 import "@/lib/i18n/enHome";
 import { useLanguage } from "@/lib/i18n/language";

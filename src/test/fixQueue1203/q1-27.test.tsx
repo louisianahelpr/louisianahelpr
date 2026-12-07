@@ -27,7 +27,9 @@
  * @mutate src/components/shops/shopEditForm.tsx |   if (status === "not_found") return | if (false) return
  * @mutate src/components/shops/ShopEditView.tsx | <ShopSosStatus status={form.sosNumber.trim() === (shop.data?.sos_number ?? "") ? shop.data?.sos_status : null} /> | <ShopSosStatus status={null} />
  */
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+// Q1142: the tracked listing (the real readdirSync outside src/, as for supabase/migrations here).
+import { readdirSync } from "../helpers/trackedFiles";
 import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";

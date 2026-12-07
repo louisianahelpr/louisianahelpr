@@ -10,7 +10,7 @@
 // @mutate src/boot/homePrefetch.ts | if (appCount === null \|\| jobCount === null \|\| !Array.isArray(prefs) \|\| prefs.length > 1) return null; | if (appCount === null \|\| jobCount === null \|\| !Array.isArray(prefs)) return null;
 // @mutate src/pages/home/homeDashboard/homePrefetchTake.ts |   w[KEY] = undefined; |
 // @mutate src/pages/home/homeDashboard/homePrefetchTake.ts |   if (!s \|\| now - s.at > HOME_PREFETCH_MAX_AGE_MS \|\| s.userId !== userId) return null; |   if (!s \|\| now - s.at > HOME_PREFETCH_MAX_AGE_MS) return null;
-// @mutate src/pages/home/homeDashboard/FirstJobHome.tsx |       if (pre) return firstJobState(pre.appCount, pre.jobCount, pre.prefs); |
+// @mutate src/pages/home/homeDashboard/firstJobState.ts |       if (pre) return firstJobState(pre.appCount, pre.jobCount, pre.prefs); |
 // @mutate src/boot/signedInPrefetch.ts |   startHomePrefetch(pathname); |
 // @mutate src/entry.ts | /^\/(declutter(\/item\/[\w-]+)?\|home\|jobs\|posts\|profile)?\/?$/.test(window.location.pathname) | /^\/(declutter(\/item\/[\w-]+)?\|jobs\|posts\|profile)?\/?$/.test(window.location.pathname)
 // @mutate src/entry.ts | /^\/(declutter(\/item\/[\w-]+)?\|home\|jobs\|posts\|profile)?\/?$/.test(window.location.pathname) | /^\/(declutter(\/item\/[\w-]+)?\|home\|jobs\|posts\|profile)\/?$/.test(window.location.pathname)
@@ -48,7 +48,7 @@ vi.mock("@/integrations/supabase/client", () => ({
     },
   },
 }));
-const { useFirstJobState } = await import("@/pages/home/homeDashboard/FirstJobHome");
+const { useFirstJobState } = await import("@/pages/home/homeDashboard/firstJobState");
 
 const ROOT = resolve(__dirname, "../..");
 const code = (p: string) => blankComments(readFileSync(resolve(ROOT, p), "utf8"));
@@ -89,8 +89,8 @@ describe("Home's first-card reads start from the entry (B78)", () => {
       prefs: url(sb.from("notification_preferences").select("job_matches, email_job_matches").eq("user_id", UID).maybeSingle()),
     };
     expect(homeFirstJobUrls(base, UID)).toEqual(want);
-    // ...and the query asks exactly those (the same chains, in FirstJobHome.tsx).
-    const src = code("src/pages/home/homeDashboard/FirstJobHome.tsx");
+    // ...and the query asks exactly those (the same chains, in firstJobState.ts).
+    const src = code("src/pages/home/homeDashboard/firstJobState.ts");
     expect(src).toMatch(/\.from\("applications"\)\.select\("id", \{ count: "exact", head: true \}\)\.eq\("helper_id", userId!\)/);
     expect(src).toMatch(/\.from\("jobs"\)\s*\.select\("id", \{ count: "exact", head: true \}\)\s*\.or\(`customer_id\.eq\.\$\{userId\},helper_id\.eq\.\$\{userId\}`\)/);
     expect(src).toMatch(/\.from\("notification_preferences"\)\.select\("job_matches, email_job_matches"\)\.eq\("user_id", userId!\)\.maybeSingle\(\)/);

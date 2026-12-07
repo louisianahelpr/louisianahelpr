@@ -731,6 +731,8 @@
     "shops_send_talk_message(uuid, text)": "client",
     "shops_my_talks()": "client",
     "shops_mark_talk_read(uuid)": "client",
+    "shops_block_talk_other(uuid)": "reviewed 2026-12-06 (Q14): SHO-386 (20261206172128): client RPC behind switch 'shops' (require_feature first); acts only on a chat the caller is a side of (shop_talk_side(p_talk_id, auth.uid()), else talk_not_found, one answer for a stranger and a missing chat); blocks the chat's OTHER side, resolved on the server and never returned, through block_user_and_settle, so a shared job refuses with talk_block_shared_job and nothing changes; a banned caller may still block (block_user_and_settle keeps the block and settles nothing).",
+    "shops_reviews_about_me()": "reviewed 2026-12-06 (Q14): SHO-415 (20261206172427): read only, behind switch 'shops'; returns only shop-side reviews whose reviewee is auth.uid() (never an argument), each once public by shop_review_public, with the shop's name and never the owner's name or id; EXECUTE revoked from PUBLIC and anon.",
     "shops_open_order_talk(uuid)": "client",
     "shops_open_request_talk(uuid)": "client",
     "rentals_open_talk(uuid)": "client",

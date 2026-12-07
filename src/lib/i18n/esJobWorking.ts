@@ -200,4 +200,11 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.quotesEmptyNoneTitle": "Todavía no tiene pedidos de cotización",
   "jw.quotesEmptyNoneBody": "¿No sabe cuánto pagar? Pida cotizaciones. Describa el trabajo, y personas de la zona que hacen este tipo de trabajo le mandan su precio. Pedir es gratis, y no tiene que aceptar ninguna.",
   "jw.quotesEmptyPostJob": "Publicar un trabajo",
+  // Fix queue 1203 Q3-27 JOB-522 / FTU-0397: la segunda línea de la serie.
+  "jw.seriesEnded": "Terminada. No hay visitas nuevas",
+  "jw.seriesNeedsOkLine": "La próxima visita necesita su aprobación {date}",
+  "jw.seriesNextChargeFor": "Próximo cobro {date} (por la visita del {visit})",
+  "jw.seriesNextVisit": "Próxima visita {date}",
+  "jw.seriesPaused": "En pausa hasta que contrate a un Helpr",
+  "jw.seriesNoMoreVisits": "No quedan visitas",
 };

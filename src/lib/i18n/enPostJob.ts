@@ -312,6 +312,17 @@ export const enPostJob = {
   "postJob.ret.nextChoose": "Look at each person's profile and reviews, and chat before you hire.",
   "postJob.ret.nextHoldReleased": "Nobody hired? The hold is released and you pay nothing.",
   "postJob.ret.nextNeverCharged": "Nobody hired? Your card is never charged.",
+  // Fix queue 12-03 Q3-27 FTU-1596 / FTU-0896: the greyed Get quotes line, said from the start.
+  "postJob.f.quotesSoonLine": "Set your price. Getting quotes from Helprs is coming soon.",
+  // Q3-27 JOB-060 / FTU-0272: what the Budget step's number buys.
+  "postJob.priceQVisit": "What will you pay for each visit?",
+  "postJob.priceQCrew": "What will you pay for the whole crew?",
+  "postJob.f.unitVisits": "{n} visits × ${price} = ${total} in labor, before fees. Each visit is charged a few days before it, not all at once.",
+  "postJob.f.unitVisitsEmpty": "This is the price for each visit, not the whole series.",
+  "postJob.f.unitCrew": "Split {n} ways: at least ${share} each.",
+  "postJob.f.unitCrewEmpty": "This is the price for the whole crew. It's split between them.",
+  "postJob.f.unitOnce": "For the whole job, not per hour.",
+  "postJob.ctaPerVisit": "a visit",
 } as const;
 
 addEnglish(enPostJob);

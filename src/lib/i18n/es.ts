@@ -959,4 +959,15 @@ export const es: Record<MsgKey, string> = {
   "postJob.ret.nextNeverCharged": "¿No contrató a nadie? Nunca se le cobra a su tarjeta.",
   // Fix queue 12-03 Q3-28 (FTU-1368)
   "signup.refSubtitle": "Un amigo lo invitó. En Louisiana Helpr los vecinos de Luisiana contratan ayuda, encuentran trabajo y compran y venden. Cada uno recibe $5 cuando los dos hayan terminado un trabajo o una venta o compra en Declutter.",
+  // Fix queue 12-03 Q3-27 (FTU-1596 / FTU-0896)
+  "postJob.f.quotesSoonLine": "Ponga su precio. Pedir cotizaciones a Helprs llegará muy pronto.",
+  // Q3-27 (JOB-060 / FTU-0272)
+  "postJob.priceQVisit": "¿Cuánto va a pagar por cada visita?",
+  "postJob.priceQCrew": "¿Cuánto va a pagar por todo el equipo?",
+  "postJob.f.unitVisits": "{n} visitas × ${price} = ${total} de mano de obra, antes de cargos. Cada visita se cobra unos días antes, no todo a la vez.",
+  "postJob.f.unitVisitsEmpty": "Este es el precio de cada visita, no de toda la serie.",
+  "postJob.f.unitCrew": "Dividido entre {n}: al menos ${share} cada uno.",
+  "postJob.f.unitCrewEmpty": "Este es el precio para todo el equipo. Se divide entre ellos.",
+  "postJob.f.unitOnce": "Por todo el trabajo, no por hora.",
+  "postJob.ctaPerVisit": "por visita",
 };

@@ -215,6 +215,13 @@ export const enJobWorking = {
   "jw.quotesEmptyNoneTitle": "No quote requests yet",
   "jw.quotesEmptyNoneBody": "Not sure what to pay? Ask for quotes. Describe the job, and local people who do this kind of work send you their price. Asking is free, and you don't have to accept any.",
   "jw.quotesEmptyPostJob": "Post a job",
+  // Fix queue 1203 Q3-27 JOB-522 / FTU-0397: the series strip's second line, in the card's word "charge".
+  "jw.seriesEnded": "Ended. No new visits",
+  "jw.seriesNeedsOkLine": "Next visit needs your OK {date}",
+  "jw.seriesNextChargeFor": "Next charge {date} (for the {visit} visit)",
+  "jw.seriesNextVisit": "Next visit {date}",
+  "jw.seriesPaused": "Paused until a Helpr is hired",
+  "jw.seriesNoMoreVisits": "No more visits",
 } as const;
 
 addEnglish(enJobWorking);

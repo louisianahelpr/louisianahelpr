@@ -85,7 +85,7 @@ type ManagerPayoutRow = { order_id: string; seller_id: string | null; amount_cen
  * the seller (declutter_my_manager_grants), not the items. Only Money > Earned reads these: the sold card and the payout
  * prompt stay about the member's own sales.
  */
-export async function fetchMyManagerSharePayouts(userId: string): Promise<SalePayout[]> {
+async function fetchMyManagerSharePayouts(userId: string): Promise<SalePayout[]> {
   const rows = (unwrap(
     await supabase.from("declutter_manager_payouts").select("order_id, seller_id, amount_cents, status, executed_at").eq("manager_id", userId),
   ) ?? []) as ManagerPayoutRow[];

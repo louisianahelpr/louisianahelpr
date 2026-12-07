@@ -107,7 +107,7 @@ describe("Q1-23 cancellations, no-shows and expired listings", () => {
     expect(accountStanding([{ violation_type: "cancel_with_helper", action_taken: "warning", created_at: "2026-11-02T00:00:00Z" }], null))
       .toMatchObject({ kind: "strike", n: 1, of: 3, nowKey: "acct.rungPosterCancel1b" });
     expect(accountStanding([{ violation_type: "no_show", action_taken: "warning", created_at: "2026-11-02T00:00:00Z" }], { ban_status: "final_warning" }))
-      .toMatchObject({ kind: "strike", type: "no_show", n: 1, of: 2, nowKey: "acct.rungNoShow1", nextKey: "acct.rungNoShow2" });
+      .toMatchObject({ kind: "strike", type: "no_show", n: 1, of: 2, nowKey: "acct.rungNoShow1", nextKey: "acct.rungNoShow2Support" });
     // Suspended follows the profile (as the banner does); a past suspension no longer reads as one.
     const third = [...lateCancels, { id: "v3", violation_type: "job_denial", description: null, action_taken: "temp_ban", created_at: "2026-11-25T00:00:00Z", job_id: null }];
     expect(accountStanding(third, { ban_status: "temp_banned", auto_suspended_until: new Date(Date.now() + 86_400_000).toISOString() }))
@@ -134,7 +134,7 @@ describe("Q1-23 cancellations, no-shows and expired listings", () => {
       "acct.pillPosterCancel", "acct.pillNoShow", "acct.pillOffApp", "acct.standingNow", "acct.standingNext", "acct.strikeNOfM",
       "acct.noShowReported", "acct.strikesOfM", "acct.strikesOfMLabel", "acct.rungJobDenial1", "acct.rungJobDenial2",
       "acct.rungJobDenial3", "acct.rungJobDenial4", "acct.rungPosterCancel1", "acct.rungPosterCancel2", "acct.rungPosterCancel3",
-      "acct.rungNoShow1", "acct.rungNoShow2"] as const) {
+      "acct.rungNoShow1", "acct.rungNoShow2", "acct.rungNoShow2Support"] as const) {
       expect(enAccount[k], k).toBeTruthy();
       expect(esAccount[k], k).toBeTruthy();
       expect(`${enAccount[k]} ${esAccount[k]}`, k).not.toMatch(/—/);
@@ -165,9 +165,9 @@ describe("Q1-23 cancellations, no-shows and expired listings", () => {
     expect(checked).toBeGreaterThan(9);
     expect(`${enAccount["acct.rungPosterCancel1b"]} ${enAccount["acct.rungTopPause"]}`).not.toMatch(/admin/);
     expect(STANDING_LADDERS.no_show?.english).toBeNull();
-    expect(enAccount["acct.rungNoShow2"]).toMatch(/2nd report from someone else/);
-    expect(enAccount["acct.rungNoShow2"]).toMatch(/7-day restriction/);
-    expect(esAccount["acct.rungNoShow2"]).toMatch(/otra persona/);
+    expect(enAccount["acct.rungNoShow2Support"]).toMatch(/2nd report from someone else/);
+    expect(enAccount["acct.rungNoShow2Support"]).toMatch(/7-day restriction/);
+    expect(esAccount["acct.rungNoShow2Support"]).toMatch(/otra persona/);
   });
 
   it("JOB-411: in Spanish the standing hero reads all Spanish (no English rung words)", async () => {

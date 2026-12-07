@@ -241,6 +241,8 @@ export const enJobsHelpr = {
   "jh.toolbar.search": "Search",
   "jh.toolbar.filters": "Filters",
   "jh.toolbar.map": "Map",
+  // FTU-0360 (Q3-32 review): the crew card's short per-person unit under 400px wide.
+  "jh.pay.each": "each",
 } as const;
 
 addEnglish(enJobsHelpr);

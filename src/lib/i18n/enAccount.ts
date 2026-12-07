@@ -581,6 +581,8 @@ export const enAccount = {
   "pef.trustHeading": "Checks on your account",
   "pef.trustBadges": "A checked ID, license or insurance shows as a badge on your profile, so neighbors know you're real.",
   "pef.trustBank": "Bank for getting paid",
+  // FTU-0391: the no-show 2nd rung names who reviews it the way the job screens do (acct.rungNoShow2 kept, append-only).
+  "acct.rungNoShow2Support": "7-day restriction after a 2nd report from someone else, while Helpr support reviews it",
 } as const;
 
 addEnglish(enAccount);

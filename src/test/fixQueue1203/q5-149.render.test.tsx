@@ -10,7 +10,7 @@
  * @mutate src/pages/info/support/useSpanishHelpSections.ts | esSections ?? (shippingOn ? withDeclutterShipping(FAQ_SECTIONS) : FAQ_SECTIONS) | esSections ?? FAQ_SECTIONS
  * @mutate src/lib/helpSuggestions.ts |   return text.normalize("NFD").replace(/\p{M}+/gu, "").toLowerCase(); |   return text.toLowerCase();
  * @mutate src/pages/info/legal/TermsSection.tsx | rowAnchors={[GUARANTEE_ROW_ANCHOR]} | rowAnchors={[]}
- * @mutate src/lib/guarantee/promiseCopy.ts | our team reviews it and decides what's fair. | Louisiana Helpr steps in.
+ * @mutate src/lib/guarantee/promiseCopy.ts | Helpr support reviews it and decides what's fair. | Louisiana Helpr steps in.
  * @mutate src/components/policy/CollapsedPolicy.tsx |       setOpen(true);\n      requestAnimationFrame(() => document.getElementById(anchorId) |       requestAnimationFrame(() => document.getElementById(anchorId)
  */
 import { fireEvent, render } from "@testing-library/react";
@@ -147,7 +147,7 @@ describe("Q5-149 Help links", () => {
   });
 
   it("FTU-0312: the promise says what the Terms say happens next, with no refund promised", () => {
-    expect(GUARANTEE_PROMISE_BODY).toContain("If it still isn't right, our team reviews it and decides what's fair.");
+    expect(GUARANTEE_PROMISE_BODY).toContain("If it still isn't right, Helpr support reviews it and decides what's fair.");
     expect(GUARANTEE_PROMISE_BODY).not.toContain("steps in");
     expect(GUARANTEE_PROMISE_BODY).not.toMatch(/refund|money back/i);
   });

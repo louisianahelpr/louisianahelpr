@@ -51,8 +51,8 @@ export const STANDING_LADDERS: Readonly<Record<string, Ladder>> = {
   cancel_with_helper: THREE_RUNG,
   off_platform: THREE_RUNG,
   // report_helper_no_show: p_rungs ['warning', 'pending_ban_review']. The 2nd rung takes a report from a different
-  // poster (GUARD 3b counts distinct reporters), and its key says so.
-  no_show: { actions: ["warning", "pending_ban_review"], rungKeys: ["acct.rungNoShow1", "acct.rungNoShow2"], restates: null, english: null, finalIdx: 0 },
+  // poster (GUARD 3b counts distinct reporters), and its key says so. FTU-0391: Helpr support reviews it, as the job screens say.
+  no_show: { actions: ["warning", "pending_ban_review"], rungKeys: ["acct.rungNoShow1", "acct.rungNoShow2Support"], restates: null, english: null, finalIdx: 0 },
   // FTU-0587 (Q3-03 review): a strike from our team (admin_apply_ban writes admin_warning rows 'warning',
   // 'final_warning', 'suspension'; admin-user-actions' STRIKE_RULE: the 1st is a warning, the 2nd a final warning, the
   // 3rd suspends the account for 7 days). It used to fall back to the poster's cancel ladder, whose top rung is a review.

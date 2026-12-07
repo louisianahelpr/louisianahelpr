@@ -17,7 +17,9 @@
  *
  * F193 (edge part): the edge functions' member notices call the people who step in "our team" (was "Helpr support").
  * One title stays: "Helpr support approved your job" is matched by text in jobs_notice_email_type (20261108214605).
- * @mutate supabase/functions/auto-resolve-disputes/index.ts | so our team will decide it. | so Helpr support will decide it.
+ * FTU-0391 (12-5): the job dispute's 72-hour notice names "Helpr support", the name DisputeDialog uses for who decides,
+ * so those two literals (and only those) replace F193's "our team" there.
+ * @mutate supabase/functions/auto-resolve-disputes/index.ts | so Helpr support will decide it. | so our team will decide it.
  * @mutate supabase/functions/auto-release-payment/index.ts | so our team is reaching out to them. | so Helpr support is reaching out to them.
  * F195: "confirm completion to release payment" is gone from both marked-done notices.
  * @mutate supabase/functions/create-payment/index.ts | marked "${job.title}" done. Check the work and approve it.` | marked "${job.title}" as complete. Please confirm completion to release payment.`
@@ -98,18 +100,24 @@ const literals = (code: string) => [...code.matchAll(/(?:message|title):\s*(`[^`
 
 describe("F193/F195/F196/F202/F203: the edge functions' member notices (Part 3)", () => {
   const FILES = ["create-payment/index.ts", "payment-confirm-reminder/index.ts", "auto-resolve-disputes/index.ts", "auto-release-payment/index.ts", "_shared/notification-templates.ts"];
-  it("F193: no member notice says 'Helpr support' except the one title the email list matches by text", () => {
+  // FTU-0391: the dispute deadline notice names "Helpr support", like the dispute screens. Exact literals only.
+  const FTU_0391_DISPUTE = new Set([
+    '"Helpr support will decide this dispute"',
+    '`The dispute on "${job.title}" wasn\'t settled within 72 hours, so Helpr support will decide it. The payment stays on hold until then.`',
+  ]);
+  it("F193: no member notice says 'Helpr support' except the email-matched title and FTU-0391's dispute notice", () => {
     const hits: string[] = [];
     let n = 0;
     for (const f of FILES) {
       for (const lit of literals(edge(f))) {
         n++;
-        if (/Helpr support/.test(lit) && lit !== '"Helpr support approved your job"') hits.push(`${f}: ${lit.slice(0, 90)}`);
+        if (/Helpr support/.test(lit) && lit !== '"Helpr support approved your job"' && !(f === "auto-resolve-disputes/index.ts" && FTU_0391_DISPUTE.has(lit))) hits.push(`${f}: ${lit.slice(0, 90)}`);
       }
     }
     expect(n).toBeGreaterThan(50);
     expect(hits).toEqual([]);
-    expect(edge("auto-resolve-disputes/index.ts")).toContain('title: "Our team will decide this dispute"');
+    expect(edge("auto-resolve-disputes/index.ts")).toContain('title: "Helpr support will decide this dispute"');
+    expect(edge("auto-resolve-disputes/index.ts")).not.toMatch(/our team will decide/i);
   });
 
   it("F195: neither marked-done notice says 'confirm completion to release payment'", () => {

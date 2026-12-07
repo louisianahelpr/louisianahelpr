@@ -55,7 +55,8 @@ export function JobHelprsChip({
    * FTU-0360 (fix queue 1203): the Browse card's figure is one person's share on a crew, so the chip adds
    * "pay is per person" (the same words as the job sheet's Helprs tile). Only where the card shows that share
    * (JobPrice divides by the crew size unless it shows the poster's whole budget). Shown from 400px up, where the
-   * one-line row has room (the same width the Recurring chip waits for); a screen reader always hears it.
+   * one-line row has room (the same width the Recurring chip waits for); below that a short visible
+   * " · each" says it (Q3-32 review: at 375 "$45 👥 3" had no unit). A screen reader always hears the full words.
    */
   perPerson?: boolean;
   /** Gap + any outer margin. Supplied by the row so it matches its siblings. */
@@ -84,9 +85,14 @@ export function JobHelprsChip({
         </>
       )}
       {perPerson && count > 1 && (
-        <span data-crew-pay-per-person="" className="font-sans sr-only [@media(min-width:400px)]:not-sr-only">
-          {` · ${wordInLang("jh.pay.perPerson", "pay is per person")}`}
-        </span>
+        <>
+          <span data-crew-pay-each="" aria-hidden="true" className="font-sans [@media(min-width:400px)]:hidden">
+            {` · ${wordInLang("jh.pay.each", "each")}`}
+          </span>
+          <span data-crew-pay-per-person="" className="font-sans sr-only [@media(min-width:400px)]:not-sr-only">
+            {` · ${wordInLang("jh.pay.perPerson", "pay is per person")}`}
+          </span>
+        </>
       )}
     </span>
   );

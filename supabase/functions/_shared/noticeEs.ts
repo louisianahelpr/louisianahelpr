@@ -136,6 +136,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Your Helpr needs another day", "Su Helpr necesita otro día"],
   ["Job continues another day", "El trabajo sigue otro día"],
   ["Dispute decided", "Disputa decidida"],
+  // FTU-0391: the party notice title when a dispute passes 72 hours unsettled (auto-resolve-disputes), and the older title.
+  ["Helpr support will decide this dispute", "El equipo de ayuda de Helpr decidirá esta disputa"],
+  ["Our team will decide this dispute", "Nuestro equipo decidirá esta disputa"],
   ["Dispute settled", "Disputa resuelta"],
   ["Dispute auto-resolved", "Disputa resuelta automáticamente"],
   ["Job disputed", "Trabajo en disputa"],
@@ -296,6 +299,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['The deadline passed on "{q}" when the job started, so it went back to everyone. No strike.', 'El plazo de "{q}" pasó cuando empezó el trabajo, así que volvió a estar abierto para todos. Sin falta.'],
   ['The deadline passed on "{q}" and it went back to everyone. No strike.', 'El plazo de "{q}" pasó y volvió a estar abierto para todos. Sin falta.'],
   ['The dispute on "{q}" was not settled within 72 hours, so Helpr support will decide it. The payment stays on hold until then.', 'La disputa sobre "{q}" no se resolvió en 72 horas, así que la decidirá el equipo de ayuda de Helpr. El pago sigue retenido hasta entonces.'],
+  // FTU-0391: auto-resolve-disputes' party notice at the 72-hour deadline, in the dispute screens' words.
+  ['The dispute on "{q}" wasn\'t settled within 72 hours, so Helpr support will decide it. The payment stays on hold until then.', 'La disputa sobre "{q}" no se resolvió en 72 horas, así que la decidirá el equipo de ayuda de Helpr. El pago sigue retenido hasta entonces.'],
   ['Your Helpr didn\'t answer in time for "{q}". It\'s open to everyone again, so you can pick somebody else.', 'Su Helpr no respondió a tiempo para "{q}". Está abierto para todos otra vez, así que puede elegir a otra persona.'],
   ['"{q}" starts in about 30 minutes. Your helpr should be on the way.', '"{q}" empieza en unos 30 minutos. Su Helpr debería ir en camino.'],
   ['"{q}" starts in about 30 minutes. Head out so you arrive on time.', '"{q}" empieza en unos 30 minutos. Salga para llegar a tiempo.'],

@@ -544,4 +544,5 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "pef.trustHeading": "Revisiones de su cuenta",
   "pef.trustBadges": "Una identificación, licencia o seguro revisado sale como insignia en su perfil, para que los vecinos sepan que usted es real.",
   "pef.trustBank": "Banco para recibir pagos",
+  "acct.rungNoShow2Support": "restricción de 7 días tras un 2.º reporte de otra persona, mientras el equipo de ayuda de Helpr lo revisa",
 };

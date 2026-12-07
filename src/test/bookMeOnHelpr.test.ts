@@ -19,7 +19,7 @@
  * @mutate src/pages/user/BookMeShareButton.tsx |       {userId && <BookMeShareButton displayName={displayName} />} |
  * @mutate src/pages/user/BookMeShareButton.tsx | onClick={() => void shareMyPage(firstNameOf(displayName))} | onClick={() => void shareBookMe("", firstNameOf(displayName))}
  * @mutate src/components/profile/profileLanding/useProfileLandingDerived.tsx |           ? [{ key: "book-me", |           ? [{ key: "referral",
- * @mutate src/lib/guarantee/promiseCopy.ts |   "If it still isn't right, our team reviews it and decides what's fair."; |   "If it still isn't right, you get your money back.";
+ * @mutate src/lib/guarantee/promiseCopy.ts |   "If it still isn't right, Helpr support reviews it and decides what's fair."; |   "If it still isn't right, you get your money back.";
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -111,13 +111,13 @@ describe("which Helpr brought a new poster (client side)", () => {
 });
 
 describe("the Helpr Guarantee promise matches the terms", () => {
-  it("says redo first and then our team reviews it, never a refund or money back", async () => {
+  it("says redo first and then Helpr support reviews it, never a refund or money back", async () => {
     const { GUARANTEE_PROMISE_BODY } = await import("@/lib/guarantee/promiseCopy");
     const { GUARANTEE_RULES } = await import("@/lib/guarantee/rules");
     expect(GUARANTEE_PROMISE_BODY).toContain(`within ${GUARANTEE_RULES.claimWindowHours} hours`);
     expect(GUARANTEE_PROMISE_BODY).toContain("comes back to fix it");
     expect(GUARANTEE_PROMISE_BODY).toContain("one-Helpr job");
-    expect(GUARANTEE_PROMISE_BODY).toContain("our team reviews it and decides what's fair");
+    expect(GUARANTEE_PROMISE_BODY).toContain("Helpr support reviews it and decides what's fair");
     expect(GUARANTEE_PROMISE_BODY).not.toMatch(/money back|refund|fee/i);
     const terms = read("src/pages/info/legal/TermsSection.tsx");
     expect(terms).toContain("If a one-Helpr job wasn’t done right");

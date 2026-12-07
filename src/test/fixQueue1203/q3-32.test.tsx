@@ -7,6 +7,10 @@
  * @mutate src/components/job-card/JobHelprsChip.tsx |       {perPerson && count > 1 && ( |       {false && (
  * @mutate src/components/dashboard/JobCard.tsx | spotsOpen={job.crew_spots_open} perPerson={!showBudget} | spotsOpen={job.crew_spots_open}
  * @mutate src/components/refund/RefundAnswerDialog.tsx | or Helpr support decides. | or our team decides.
+ * @mutate src/components/job-card/JobHelprsChip.tsx | data-crew-pay-each="" aria-hidden="true" className="font-sans [@media(min-width:400px)]:hidden" | data-crew-pay-each="" aria-hidden="true" className="font-sans sr-only [@media(min-width:400px)]:hidden"
+ * @mutate supabase/functions/auto-resolve-disputes/index.ts |             title: "Helpr support will decide this dispute", |             title: "Our team will decide this dispute",
+ * @mutate src/lib/guarantee/promiseCopy.ts | Helpr support reviews it and decides what's fair. | our team reviews it and decides what's fair.
+ * @mutate src/components/profile/accountStanding.ts | rungKeys: ["acct.rungNoShow1", "acct.rungNoShow2Support"] | rungKeys: ["acct.rungNoShow1", "acct.rungNoShow2"]
  * @mutate src/pages/jobs/jobPage/jobFacts.tsx | return series ? `${series} · ${wordInLang("jh.pay.perVisit", "pay is per visit")}` : null; | return series;
  */
 import { readFileSync } from "node:fs";
@@ -45,6 +49,11 @@ import { BrowseFiltersButton } from "@/components/dashboard/browseTasksToolbar/B
 import { MapToggleButton } from "@/components/dashboard/browseTasksToolbar/MapToggleButton";
 import { enJobsHelpr } from "@/lib/i18n/enJobsHelpr";
 import { esJobsHelpr } from "@/lib/i18n/esJobsHelpr";
+import { enAccount } from "@/lib/i18n/enAccount";
+import { esAccount } from "@/lib/i18n/esAccount";
+import { GUARANTEE_PROMISE_BODY } from "@/lib/guarantee/promiseCopy";
+import { STANDING_LADDERS } from "@/components/profile/accountStanding";
+import { noticeInSpanish } from "@/lib/i18n/noticeEs";
 
 const src = (p: string) => readFileSync(p, "utf8");
 const code = (p: string) => blankComments(src(p));
@@ -118,6 +127,30 @@ describe("Q3-32", () => {
     expect(code("src/components/refund/RefundAnswerDialog.tsx")).toContain("or Helpr support decides.");
     expect(code("src/components/guarantee/HelprGuaranteePanel.tsx")).toContain('"Send to Helpr support"');
     expect(code("src/components/jobs/MissedReturnSheet.tsx")).toContain('"Send to Helpr support"');
+    // Q3-32 review: the bell/push a member gets when the dispute passes 72 hours, the Helpr Guarantee promise and the
+    // no-show rung on the account page say the same name, not "our team" or "an admin".
+    // The edge function's member notice only (its admin reminder rightly says "an admin decides"): the party insert.
+    const edgeFn = code("supabase/functions/auto-resolve-disputes/index.ts");
+    const party = edgeFn.slice(edgeFn.indexOf("partyIds.map((userId) => ({"), edgeFn.indexOf("if (partyErr)"));
+    expect(party.length).toBeGreaterThan(200);
+    expect(party).toContain("title:");
+    for (const [f, c] of [["auto-resolve-disputes party notice", party], ["promiseCopy.ts", code("src/lib/guarantee/promiseCopy.ts")]] as const) {
+      expect(c, f).not.toMatch(/our team (will )?decide|our team reviews|an admin (decides|reviews)/i);
+    }
+    expect(code("supabase/functions/auto-resolve-disputes/index.ts")).toContain('title: "Helpr support will decide this dispute"');
+    expect(code("supabase/functions/auto-resolve-disputes/index.ts")).toContain("wasn't settled within 72 hours, so Helpr support will decide it.");
+    expect(GUARANTEE_PROMISE_BODY).toContain("If it still isn't right, Helpr support reviews it and decides what's fair.");
+    expect(STANDING_LADDERS.no_show?.rungKeys).toEqual(["acct.rungNoShow1", "acct.rungNoShow2Support"]);
+    for (const k of STANDING_LADDERS.no_show!.rungKeys) {
+      expect((enAccount as Record<string, string>)[k], k).toBeTruthy();
+      expect((enAccount as Record<string, string>)[k], k).not.toMatch(/our team|an admin/i);
+      expect((esAccount as Record<string, string>)[k], k).not.toMatch(/nuestro equipo|un administrador/i);
+    }
+    expect(enAccount["acct.rungNoShow2Support"]).toBe("7-day restriction after a 2nd report from someone else, while Helpr support reviews it");
+    // The Spanish bell reads the new title and message whole.
+    expect(noticeInSpanish("Helpr support will decide this dispute")).toBe("El equipo de ayuda de Helpr decidirá esta disputa");
+    expect(noticeInSpanish('The dispute on "Rake leaves" wasn\'t settled within 72 hours, so Helpr support will decide it. The payment stays on hold until then.'))
+      .toBe('La disputa sobre "Rake leaves" no se resolvió en 72 horas, así que la decidirá el equipo de ayuda de Helpr. El pago sigue retenido hasta entonces.');
   });
 
   it("FTU-0355: Browse falls back to the account's own location (no device prompt) so cards can show ~miles", async () => {
@@ -176,13 +209,24 @@ describe("Q3-32", () => {
     const a = card(crew);
     const note = a.container.querySelector("[data-crew-pay-per-person]");
     expect(note?.textContent).toBe(" · pay is per person");
+    // Q3-32 review: below 400px (375 in the audit) the full words are sr-only, so a short unit must be VISIBLE there:
+    // no sr-only and no hidden on its base class, only hidden from 400px up where the full words take over.
+    const each = a.container.querySelector("[data-crew-pay-each]");
+    expect(each?.textContent).toBe(" · each");
+    const eachClasses = (each?.getAttribute("class") ?? "").split(/\s+/);
+    expect(eachClasses).not.toContain("sr-only");
+    expect(eachClasses).not.toContain("hidden");
+    expect(eachClasses).toContain("[@media(min-width:400px)]:hidden");
+    expect((note?.getAttribute("class") ?? "").split(/\s+/)).toContain("[@media(min-width:400px)]:not-sr-only");
     a.unmount();
     // The poster's own card shows the whole budget (JobPrice's showBudget), so no per-person claim there.
     const own = card(crew, "poster-1");
     expect(own.container.querySelector("[data-crew-pay-per-person]")).toBeNull();
+    expect(own.container.querySelector("[data-crew-pay-each]")).toBeNull();
     own.unmount();
     const solo = card({ ...crew, is_group_job: false, helpers_needed: 1 } as EnrichedJob);
     expect(solo.container.querySelector("[data-crew-pay-per-person]")).toBeNull();
+    expect(solo.container.querySelector("[data-crew-pay-each]")).toBeNull();
     solo.unmount();
     const chip = render(<JobHelprsChip helpersNeeded={3} perPerson />);
     expect(chip.container.textContent).toContain("pay is per person");
@@ -204,8 +248,8 @@ describe("Q3-32", () => {
   });
 
   it("V-099 FTU-0349 FTU-0360 V-100: every new string has Spanish, and none reads like AI copy", () => {
-    const keys = Object.keys(enJobsHelpr).filter((k) => /^jh\.(browseIntro\.|pay\.per|toolbar\.)/.test(k));
-    expect(keys.length).toBe(10);
+    const keys = Object.keys(enJobsHelpr).filter((k) => /^jh\.(browseIntro\.|pay\.per|pay\.each$|toolbar\.)/.test(k));
+    expect(keys.length).toBe(11);
     for (const k of keys) {
       const es = (esJobsHelpr as Record<string, string>)[k];
       expect(es, k).toBeTruthy();

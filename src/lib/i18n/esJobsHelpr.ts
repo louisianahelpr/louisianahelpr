@@ -232,4 +232,5 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.toolbar.search": "Buscar",
   "jh.toolbar.filters": "Filtros",
   "jh.toolbar.map": "Mapa",
+  "jh.pay.each": "c/u",
 };

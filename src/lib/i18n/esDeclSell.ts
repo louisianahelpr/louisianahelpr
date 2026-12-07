@@ -570,4 +570,6 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "ddv.q118.endReturnedFailed": "Se le devolvió al vendedor. Su pago por el viaje no se ha enviado todavía. Revise que su cuenta de pagos esté lista.",
   "ddv.q118.endReturnedNothingDue": "Se le devolvió al vendedor. Este pago cubrió lo que usted debía, así que no se envía nada.",
   "ddv.q118.endReturnedHeld": "Se le devolvió al vendedor. Su pago está en espera mientras nuestro equipo revisa algo.",
+  "dpr.dec.redeliver.buyer": "La venta sigue, y la entrega vuelve a estar disponible para otro Helpr. Su dinero espera hasta que se entregue.",
+  "dpr.dec.redeliver.seller": "La venta sigue con otro Helpr. Le avisaremos la nueva hora de recogida.",
 };

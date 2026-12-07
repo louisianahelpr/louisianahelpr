@@ -107,6 +107,8 @@ const UNREACHABLE: Allowlist = {
   helpr_task_pickup_no_show: { digital_no_pickup: { reason: DIGITAL_NO_HELPR }, too_soon: { reason: DIGITAL_NO_HELPR } },
   helpr_task_release: { digital_no_pickup: { reason: DIGITAL_NO_HELPR }, too_soon: { reason: DIGITAL_NO_HELPR } },
   helpr_task_seller_return_answer: { digital_no_pickup: { reason: DIGITAL_NO_HELPR }, too_soon: { reason: DIGITAL_NO_HELPR } },
+  // DEC-204 (20261207034903): only a Declutter delivery task is reopened, so the shop download refusals never fire.
+  declutter_admin_redeliver_problem: { digital_no_pickup: { reason: DIGITAL_NO_HELPR }, too_soon: { reason: DIGITAL_NO_HELPR } },
   shops_admin_pay_shop: { digital_no_pickup: { reason: DIGITAL_ADMIN }, digital_not_cancellable: { reason: DIGITAL_ADMIN }, too_soon: { reason: DIGITAL_ADMIN } },
   // SHO-251 (20261203155644): a Helpr delivery's "I got it" goes through helpr_task_customer_confirm, which shares its
   // dispatch with Declutter. shops_confirm_pickup passes only the task it found by source_kind = 'shop_delivery'.

@@ -17,6 +17,7 @@ import { AdminCard } from "../AdminViewShell";
 import { fetchProblemCase } from "@/lib/declutter/adminProblemCase";
 import { HelprPhoto, ProblemCaseView } from "./DeclutterProblemCase";
 import { ProblemTalk } from "./DeclutterProblemTalk";
+import { DeclutterRedeliver } from "./DeclutterRedeliver";
 import { NativeSelect } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -268,6 +269,10 @@ function ProblemItem({ row }: { row: ProblemRow }) {
             <p className="text-ds-11 text-destructive-ink" role="alert">Enter an amount above $0 and below the item price{itemsCents ? ` (${formatPrice(itemsCents)})` : ""}.</p>
           ) : null}
         </div>
+      )}
+      {/* DEC-204: a Helpr's "the seller wasn't there" on a delivery not picked up yet can go to another Helpr. */}
+      {row.reporter_side === "helpr" && row.reason === "no_show" && helprNeverPickedUp && (
+        <DeclutterRedeliver problemId={row.id} fault={fault} strike={strike} note={note.trim() || null} busy={decide.isPending} />
       )}
       {/* BUY-36: a delivery the Helpr still has and can't finish is decided by fault. */}
       {helprHasIt && !falseOn && (

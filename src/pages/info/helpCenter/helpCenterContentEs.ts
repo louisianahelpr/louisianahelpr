@@ -25,6 +25,7 @@ import { DECLUTTER_NOT_ALLOWED_ES } from "@/lib/declutter/notAllowed";
 // The Spanish category names through wordInLang (the Spanish dictionaries load only through es.ts, never statically).
 import { wordInLang } from "@/lib/i18n/inLang";
 import type { CommonProblem } from "./helpCenterContent";
+import { GUARANTEE_RULES } from "@/lib/guarantee/rules";
 
 // ─── Spanish forms of the English sentences the English answers interpolate ───
 
@@ -33,7 +34,7 @@ const NO_HIRE_REFUND_ES =
   "Si no se contrata a nadie, se le devuelve su dinero, menos el pequeño costo de procesamiento de la tarjeta si ya se hizo el cargo a su tarjeta.";
 
 /** DONE_IS_FINAL (helpCenterContent.ts) in Spanish. */
-const DONE_IS_FINAL_ES = "Una vez que la persona que publicó el trabajo lo aprueba, es definitivo y no se puede disputar.";
+const DONE_IS_FINAL_ES = `Una vez que la persona que publicó el trabajo lo aprueba, ya no se puede disputar, pero un trabajo de un solo Helpr sigue cubierto por la Garantía Helpr durante ${GUARANTEE_RULES.claimWindowHours} horas después de terminado.`;
 
 /** DECLUTTER_BUYER_FEE_WORDS (src/lib/declutter/money.ts), built from the same numbers. */
 const DECLUTTER_BUYER_FEE_WORDS_ES = `${DECLUTTER_BUYER_FEE_PERCENT}% del precio del artículo más ${
@@ -50,6 +51,9 @@ const STANDARD_PAYOUT_WINDOW_ES = `en un plazo de ${STANDARD_PAYOUT_WINDOW_DAYS}
 
 /** RELEASE_ACTION ("Approve and release") as the Spanish job card shows it: esJobPoster "jp.approveRelease". */
 const RELEASE_ACTION_ES = "Aprobar y pagar";
+
+/** "Not done right" on the Helpr Guarantee panel, as the Spanish panel shows it: es.ts "gu.notDoneRight". */
+const NOT_DONE_RIGHT_ES = "No quedó bien";
 
 /** NOT_RIGHT_LABEL ("Something's not right"). No Spanish dictionary key exists for it yet. */
 const NOT_RIGHT_LABEL_ES = "Algo no está bien";
@@ -100,7 +104,7 @@ export const COMMON_PROBLEMS_ES: readonly CommonProblem[] = [
   },
   {
     id: "helpr-did-not-show-up",
-    title: "Mi Helpr no llegó",
+    title: "La persona que contraté no llegó",
     steps: [
       "A partir de 30 minutos después de la hora de inicio, abra el trabajo y toque Reportar que no vino.",
       "El Helpr sale de su trabajo y queda en su historial. Nuestro equipo recibe aviso de cada vez que alguien no llega.",
@@ -109,11 +113,11 @@ export const COMMON_PROBLEMS_ES: readonly CommonProblem[] = [
   },
   {
     id: "dont-like-the-work",
-    title: "No me gusta el trabajo",
+    title: "No estoy conforme con el trabajo",
     steps: [
       `No toque ${RELEASE_ACTION_ES}. En el trabajo, toque ${NOT_RIGHT_LABEL_ES} y describa lo que hay que volver a hacer; puede agregar fotos.`,
       `El Helpr tiene tiempo para arreglarlo, y el dinero sigue retenido. Usted tiene ${APPROVAL_WINDOW_HOURS} horas desde que el trabajo se marca como terminado para aprobarlo o pedir un cambio.`,
-      "Si todavía no está bien cuando se acabe ese tiempo, abra una disputa desde la tarjeta del trabajo. Nuestro equipo revisa las dos partes y puede entregar el pago a cualquiera de los dos o dividirlo; si ustedes dos no lo resuelven dentro del plazo de la disputa, nuestro equipo decide.",
+      `Si todavía no está bien cuando se acabe ese tiempo, abra una disputa desde la tarjeta del trabajo y nuestro equipo decide; el dinero sigue retenido hasta entonces. ¿Ya lo aprobó? Un trabajo de un solo Helpr está cubierto por la Garantía Helpr durante ${GUARANTEE_RULES.claimWindowHours} horas después de terminado: abra el trabajo y toque ${NOT_DONE_RIGHT_ES}.`,
     ],
   },
   {
@@ -127,7 +131,7 @@ export const COMMON_PROBLEMS_ES: readonly CommonProblem[] = [
   },
   {
     id: "item-never-came",
-    title: "Mi artículo nunca llegó",
+    title: "Algo que compré nunca llegó",
     steps: [
       "Abra el pedido en Declutter › Comprando. Toda recogida o entrega se hace dentro de los 7 días después de pagar.",
       "Si ningún Helpr toma una entrega en 48 horas, se le devuelve lo que pagó por la entrega, y usted lo recoge en la puerta del vendedor o cancela la venta con reembolso.",
@@ -148,8 +152,8 @@ export const COMMON_PROBLEMS_ES: readonly CommonProblem[] = [
 // ─── Topic names and blurbs (same order as TOPICS) ────────────────────────────
 
 export const TOPICS_ES: readonly { label: string; desc: string }[] = [
-  { label: "Primeros pasos", desc: "¿Es nuevo en Helpr? Empiece aquí." },
-  { label: "Declutter", desc: "Comprar, vender, recoger, entregas y reembolsos." },
+  { label: "Primeros pasos", desc: "¿Es nuevo en Louisiana Helpr? Empiece aquí." },
+  { label: "Declutter", desc: "Compre y venda cosas usadas de la casa con sus vecinos: recogida, entregas y reembolsos." },
   { label: "Publicar un trabajo", desc: "Escriba una buena publicación y consiga resultados." },
   { label: "Encontrar trabajo", desc: "Postúlese, consiga que lo contraten y aumente sus ingresos." },
   { label: "Pagos y cómo se guarda su dinero", desc: "Cómo se retiene, se entrega y se paga el dinero." },
@@ -178,6 +182,26 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
     topicEs: "Primeros pasos",
     items: [
       {
+        q: "¿Qué es Louisiana Helpr?",
+        a: "Una app solo para Luisiana donde los vecinos se contratan entre sí para trabajos locales (patio, mudanzas, limpieza, arreglos de la casa y más) y compran y venden cosas usadas de la casa en Declutter. Una sola cuenta gratis sirve para todo.",
+      },
+      {
+        q: "¿Qué es un Helpr?",
+        a: "Un vecino de Luisiana que hace trabajos por la app. Cualquier persona de 18 años o más puede serlo: regístrese y luego postúlese a trabajos cerca de usted. A quien publica un trabajo y lo paga simplemente le decimos la persona que publicó el trabajo. Todas las cuentas pueden hacer las dos cosas.",
+      },
+      {
+        q: "¿Cómo funciona contratar?",
+        a: "Publique su trabajo gratis y ponga su precio. Los vecinos se postulan, usted ve quién se postuló y chatea, y luego contrata a quien quiera. Usted paga al contratar (con tarjeta) o al publicar (por banco), y Louisiana Helpr guarda el dinero hasta que usted apruebe el trabajo.",
+      },
+      {
+        q: "¿Qué es Declutter?",
+        a: "Vecinos que venden sus propias cosas usadas de la casa a precios de venta de garaje. Cada publicación dice cómo puede recibirlo: recoger en el porche, en un lugar seguro o con entrega.",
+      },
+      {
+        q: "¿Cuánto cuesta?",
+        a: "Unirse, ver los trabajos y publicar un trabajo es gratis. Cualquier cargo se muestra antes de pagar. La lista completa está en nuestra página de Tarifas en louisianahelpr.com/fees.",
+      },
+      {
         q: "¿Necesito una cuenta para ver los trabajos?",
         get a() {
           return identityCheckOn()
@@ -186,32 +210,12 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
         },
       },
       {
-        q: "¿Helpr está disponible en toda Luisiana?",
+        q: "¿Louisiana Helpr está disponible en toda Luisiana?",
         a: "Estamos creciendo en las 64 parroquias de Luisiana. Si en su zona todavía no hay mucho movimiento, publicar un trabajo es la mejor manera de atraer a Helprs de la zona.",
       },
       {
         q: "¿Puedo publicar trabajos y también hacerlos?",
         a: "Sí, todas las cuentas pueden hacer las dos cosas. No hay un modo aparte de \"quien publica\" o de \"Helpr\".",
-      },
-      {
-        q: "¿Puedo regalar cosas en Declutter?",
-        a: 'Sí. Toque Vender, luego "Más formas de vender" y luego "Regalar". Los vecinos tocan "Pedirlo", usted escoge quién se lo lleva, y lo recogen en su porche. No se le cobra nada a ninguno de los dos, y cada persona puede pedir o tener apartados hasta 3 artículos gratis a la vez.',
-      },
-      {
-        q: "¿Puedo hacer cambios en Declutter?",
-        a: 'Sí, cuando el vendedor marca una publicación como "Acepta cambios". Ofrezca una de sus propias publicaciones activas a cambio, artículo por artículo: no se paga dinero y no se cobra ningún cargo. El vendedor tiene 48 horas para aceptar o decir que no. Una vez aceptado, cada uno coordina la recogida del artículo del otro dentro de 48 horas, en el porche o en la puerta, según lo que ofrezca esa publicación. Si a cualquiera de los dos se le acaba el tiempo o se echa para atrás antes de reservar una recogida, el cambio termina y nadie recibe una falta. Los artículos gratis no se pueden cambiar.',
-      },
-      {
-        q: "¿Qué es un Helpr?",
-        a: "Un vecino de Luisiana que hace trabajos por la app. Cualquier persona de 18 años o más puede serlo: regístrese y luego postúlese a trabajos cerca de usted.",
-      },
-      {
-        q: "¿Cómo funciona contratar?",
-        a: "Publique su trabajo gratis y ponga su precio. Los vecinos se postulan, usted ve quién se postuló y chatea, y luego contrata a quien quiera. Usted paga al contratar (con tarjeta) o al publicar (por banco), y Helpr guarda el dinero hasta que usted apruebe el trabajo.",
-      },
-      {
-        q: "¿Cuánto cuesta?",
-        a: "Unirse, ver los trabajos y publicar un trabajo es gratis. Cualquier cargo se muestra antes de pagar. La lista completa está en nuestra página de Tarifas en louisianahelpr.com/fees.",
       },
     ],
   },
@@ -242,6 +246,14 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       {
         q: "¿Puedo hacer entregas de Declutter?",
         a: "Sí, si tiene 18 años o más, no tiene la cuenta suspendida, tiene menos de 3 faltas en Declutter y no es el comprador ni el vendedor. Ve lo que va a ganar antes de tomar una entrega, escoge la hora de recogida y toma una foto al recoger y otra en la puerta. Los artículos grandes necesitan una camioneta; los extra grandes, una camioneta y una segunda persona. Configura los pagos después de tomar su primera entrega.",
+      },
+      {
+        q: "¿Puedo regalar cosas en Declutter?",
+        a: 'Sí. Toque Vender, luego "Más formas de vender" y luego "Regalar". Los vecinos tocan "Pedirlo", usted escoge quién se lo lleva, y lo recogen en su porche. No se le cobra nada a ninguno de los dos, y cada persona puede pedir o tener apartados hasta 3 artículos gratis a la vez.',
+      },
+      {
+        q: "¿Puedo hacer cambios en Declutter?",
+        a: 'Sí, cuando el vendedor marca una publicación como "Acepta cambios". Ofrezca una de sus propias publicaciones activas a cambio, artículo por artículo: no se paga dinero y no se cobra ningún cargo. El vendedor tiene 48 horas para aceptar o decir que no. Una vez aceptado, cada uno coordina la recogida del artículo del otro dentro de 48 horas, en el porche o en la puerta, según lo que ofrezca esa publicación. Si a cualquiera de los dos se le acaba el tiempo o se echa para atrás antes de reservar una recogida, el cambio termina y nadie recibe una falta. Los artículos gratis no se pueden cambiar.',
       },
     ],
   },
@@ -285,7 +297,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "¿Y si la persona que publicó el trabajo no confirma que está terminado?",
-        a: `Su pago sigue retenido. Si la persona que publicó el trabajo no lo ha aprobado ni ha pedido un cambio dentro de ${APPROVAL_WINDOW_HOURS} horas después de que usted marcó el trabajo como terminado, el soporte de Helpr interviene para resolverlo. Una vez aprobado, su pago se envía ${STANDARD_PAYOUT_PHRASE_ES}.`,
+        a: `Su pago sigue retenido. Si la persona que publicó el trabajo no lo ha aprobado ni ha pedido un cambio dentro de ${APPROVAL_WINDOW_HOURS} horas después de que usted marcó el trabajo como terminado, el soporte de Louisiana Helpr interviene para resolverlo. Una vez aprobado, su pago se envía ${STANDARD_PAYOUT_PHRASE_ES}.`,
       },
     ],
   },
@@ -298,12 +310,16 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
         a: `Una tarjeta se retiene o se guarda cuando se publica el trabajo y se cobra cuando un Helpr acepta la oferta; un pago bancario o un regalo se paga cuando se publica el trabajo. Louisiana Helpr guarda ese dinero (por medio de Stripe) hasta que el trabajo esté terminado, y a usted se le paga ${STANDARD_PAYOUT_PHRASE_ES}. Ninguna de las dos partes puede tocarlo a mitad del trabajo.`,
       },
       {
-        q: "¿Qué cargos cobra Helpr?",
+        q: "¿Qué cobra Louisiana Helpr?",
         a: `Cuando publica un trabajo, paga el precio del trabajo (incluido cualquier bono urgente que agregue), más el impuesto sobre las ventas de Luisiana sobre la mano de obra en los tipos de trabajo que pagan impuesto (reparación de autos y de electrodomésticos). Su primer trabajo pagado también lleva ${SETUP_FEE_PHRASE_ES}, que se cobra una sola vez por cuenta, a menos que ya lo haya pagado en un trabajo que usted hizo. En Declutter, el comprador paga el precio del artículo más un cargo de comprador del ${DECLUTTER_BUYER_FEE_WORDS_ES}, una vez por compra, y el vendedor recibe el precio completo del artículo. Cuando usted hace un trabajo, cada trabajo le muestra exactamente lo que va a recibir antes de postularse. Los pagos por trabajos se redondean hacia abajo al dólar entero (las propinas se pagan completas). Si se cancela un trabajo pagado, la pantalla de cancelación le muestra exactamente lo que se le va a devolver antes de confirmar. Si el error fue nuestro, se le devuelve todo.`,
       },
       {
         q: "¿Y si hay una disputa?",
         a: `Abra una disputa desde la tarjeta del trabajo: Trabajos > Trabajando para un trabajo que usted está haciendo, o Trabajos > Publicados para un trabajo que usted publicó. En un trabajo que está haciendo, Reportar un problema está ahí desde En camino hasta que la persona que publicó el trabajo lo aprueba, incluso durante una revisión. En un trabajo que usted publicó, primero pida un cambio y dele tiempo a quien lo está haciendo para arreglarlo; el enlace para disputar aparece cuando se acaba ese tiempo. La persona que publicó el trabajo tiene ${APPROVAL_WINDOW_HOURS} horas desde que el trabajo se marca como terminado para aprobarlo o pedir un cambio. ${DONE_IS_FINAL_ES} Mientras una disputa está abierta, nuestro equipo revisa las dos partes y puede entregar el pago a cualquiera de los dos o dividirlo. Las disputas tienen un plazo de 72 horas: si no se resuelve ni se escala en ese tiempo, nuestro equipo decide, y el pago sigue retenido hasta que lo hagamos.`,
+      },
+      {
+        q: "¿Cómo uso una tarjeta de regalo?",
+        a: "Abra el enlace del correo de la tarjeta de regalo que le enviamos e inicie sesión, o regístrese gratis si es nuevo. El crédito sirve para cualquier trabajo que publique o cualquier artículo de Declutter que compre, y nunca vence. Si algo que pagó con ella se cancela o se reembolsa por completo, esa parte vuelve como crédito de tarjeta de regalo.",
       },
     ],
   },
@@ -325,6 +341,10 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
         q: "¿Puedo reportar a la otra persona de un trabajo?",
         a: 'Sí, la opción "Reportar" está en el detalle de cada trabajo y en cada perfil. Revisamos cada reporte.',
       },
+      {
+        q: "¿Qué es la Garantía Helpr?",
+        a: `Si un trabajo de un solo Helpr no quedó bien, abra el trabajo y toque ${NOT_DONE_RIGHT_ES} dentro de las ${GUARANTEE_RULES.claimWindowHours} horas después de terminado, antes de que se le pague al Helpr. Agregue una nota y hasta ${GUARANTEE_RULES.maxPhotos} fotos. Su Helpr tiene 48 horas para escoger un día para arreglarlo (dentro de ${GUARANTEE_RULES.fixWithinDays} días), y su pago espera mientras tanto. Si no lo puede arreglar, o el arreglo no lo resuelve, nuestro equipo decide y puede reembolsar el precio del trabajo. Se puede usar una vez por trabajo.`,
+      },
     ],
   },
   {
@@ -342,6 +362,14 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       {
         q: "¿Cómo hago más grandes el texto y los botones?",
         a: "Active Texto y botones más grandes en Perfil › Ajustes › Color y texto. Hace que la app sea más fácil de leer y de tocar: letra más grande y botones más grandes en toda la app.",
+      },
+      {
+        q: "No me llegó el correo de confirmación",
+        a: "Revise las carpetas de Spam y Promociones. En la pantalla Revise su correo, toque Reenviar. ¿Sigue sin llegar después de 10 minutos? Comuníquese con soporte y escoja No puedo iniciar sesión.",
+      },
+      {
+        q: "Olvidé mi contraseña",
+        a: "En Iniciar sesión, toque ¿Olvidó su contraseña? y le enviamos por correo un enlace para poner una nueva.",
       },
     ],
   },

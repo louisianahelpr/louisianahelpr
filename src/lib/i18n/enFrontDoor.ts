@@ -344,6 +344,8 @@ export const enFrontDoor = {
   "fd.legal.onThisPage": "On this page",
   "fd.legal.backToTop": "Back to top",
   "fd.sup.sendFailedEmail": "Still not sending? Email admin@louisianahelpr.com.",
+  "fd.help.intro": "Louisiana Helpr lets you hire a local person for odd jobs (yard work, moving, cleaning) and buy or sell used things near you. Here’s how it works and what it costs.",
+  "fd.sup.forgotReset": "Forgot your password? Reset it here",
 } as const;
 
 addEnglish(enFrontDoor);

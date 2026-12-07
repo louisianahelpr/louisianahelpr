@@ -74,6 +74,14 @@ export function SupportTopicField({
           </p>
         )
       )}
+      {/* FTU-0946: Can't log in offers the self-serve fix before anyone writes in. */}
+      {selectedTopic?.key === "login" && (
+        <p className="mt-1.5 font-sans text-ds-13" data-support-forgot-link="">
+          <Link to="/forgot-password" className="font-semibold underline underline-offset-2" style={{ color: "hsl(var(--ink-deep))" }}>
+            {wordInLang("fd.sup.forgotReset", "Forgot your password? Reset it here")}
+          </Link>
+        </p>
+      )}
     </div>
   );
 }

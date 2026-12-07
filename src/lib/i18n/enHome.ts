@@ -135,6 +135,8 @@ export const enHome = {
   "home.cu.paidAt": "You paid · pick it up {day} at {time}",
   "home.cu.soldAt": "Sold · hand it over {day} at {time}",
   "home.cu.soldPorchAt": "Sold · set it out by {day} at {time}",
+  // FTU-0069 (review): one open job is singular ("1 open jobs" read broken).
+  "home.c.openJob": "1 open job",
 } as const;
 
 addEnglish(enHome);

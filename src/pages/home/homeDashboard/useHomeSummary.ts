@@ -65,7 +65,11 @@ export function sectionCardLines(
   near: { jobs?: number; declutter?: number },
 ): { jobs: string | null; declutter: string | null } {
   // Design audit r2 #37: in the reader's language ("241 items near you" was English in Spanish).
-  const jobsNear = jobTodos === 0 && (near.jobs ?? 0) > 0 ? wordInLang("home.c.openJobs", `${near.jobs} open jobs`, { n: near.jobs! }) : null;
+  const jobsNear = jobTodos === 0 && (near.jobs ?? 0) > 0
+    ? near.jobs === 1
+      ? wordInLang("home.c.openJob", "1 open job")
+      : wordInLang("home.c.openJobs", `${near.jobs} open jobs`, { n: near.jobs! })
+    : null;
   const declutterNear = (near.declutter ?? 0) > 0
     ? near.declutter === 1
       ? wordInLang("home.c.itemNear", `${near.declutter} for sale`, { n: 1 })

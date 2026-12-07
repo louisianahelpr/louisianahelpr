@@ -54,6 +54,10 @@ vi.mock("@/lib/pushNotifications", () => ({
 }));
 vi.mock("@/lib/nativePush", () => ({ useRequestPushPermissionOutcome: () => async () => "dismissed" }));
 vi.mock("@/lib/haptics", () => ({ hapticLight: () => {} }));
+// The rows draw as plain divs, with the same row props (onClick -> handleClick) the framer rows get. Left lazy, the
+// framer chunk can land between finding a row and tapping it: React swaps the div for a motion.div and the tap hits
+// the detached one (CI shards, where the first test in this file saw no tap at all).
+vi.mock("@/components/notificationPanel/useFramerMotion", () => ({ useFramerMotion: () => null }));
 vi.mock("@/lib/errorLogger", () => ({ report: () => {} }));
 vi.mock("@/hooks/usePullToRefresh", () => ({
   usePullToRefresh: ({ onRefresh }: { onRefresh: () => Promise<void> }) => {

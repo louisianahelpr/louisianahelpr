@@ -472,6 +472,12 @@ export const FUN_WORDS = {
   swipeBudget: "Your budget",
   swipeAge: "How old?",
   swipeStart: "Start swiping",
+  /** V-523 (audit 12-3): under a Start swiping that can't go yet, what is still missing. */
+  swipePickWho: "Pick who it's for to start.",
+  swipePickAge: "Pick an age to start.",
+  swipePickBudget: "Pick a budget to start.",
+  /** V-524 (audit 12-3): where saves go, and that a guest can save (the planner keeps them on this device). */
+  swipeSavedWhere: "Saved gifts go to your gift planner. No sign-up needed.",
   swipeSave: "Save",
   swipeSkip: "Skip",
   swipeSaveLabel: (name: string) => `Save ${name} to your wish list`,

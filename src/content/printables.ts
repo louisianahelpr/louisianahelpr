@@ -194,8 +194,8 @@ export type NameFontId = (typeof NAME_FONTS)[number]["id"];
 const SITE_RED = "#8f2f2a";
 
 const TO_FROM: OverlayField[] = [
-  { key: "to", label: "To", prefix: "To:", placeholder: "Mia" },
-  { key: "from", label: "From", prefix: "From:", placeholder: "Aunt Lexi" },
+  { key: "to", label: "To", prefix: "To:", placeholder: "Type a name (e.g. Mia)" },
+  { key: "from", label: "From", prefix: "From:", placeholder: "Type a name (e.g. Aunt Lexi)" },
 ];
 
 export const PRINTABLES: Printable[] = [
@@ -618,4 +618,8 @@ export const PRINTABLES_WORDS = {
   loading: "Loading the maker…",
   free: "Free",
   site: "louisianahelpr.com",
+  // V-535 (audit 12-3): the boxes are hints, blank prints a line to write on, and the preview shows the name style.
+  blankHint: "Leave blank to write names by hand.",
+  sampleName: "Name",
+  sampleNote: "Sample name shown so you can see the style. Blank boxes print blank.",
 } as const;

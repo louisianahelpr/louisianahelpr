@@ -26,6 +26,8 @@ import { coarseDevice, coarseReferrer, sponsorBackend, type SponsorBackend } fro
 import { normalizeRef } from "../../../supabase/functions/_shared/sponsorSignup";
 import { ClaimSection } from "@/components/sponsor/ClaimSection";
 import { PlaidTrim } from "@/components/sponsor/Decor";
+import { EntrantAbout, EntrantThanks } from "@/components/sponsor/EntrantAbout";
+import { countdown } from "@/lib/sponsor/dates";
 import {
   About, BrandGets, BusinessAsk, EntrantHero, Faq, FinalCta, Footer, Founder, Hero, HowItWorks, Lineup,
   PlaceholderPreview, PreviewCard, Reach, SponsorWall, Testimonials, TrustStrip, WhatWeAsk,
@@ -167,10 +169,12 @@ export default function SponsorPage() {
         <Head25days />
         <div className="lh25 min-h-screen bg-premium-page pb-safe-nav">
           <SponsorChrome />
-          <EntrantHero enterUrl={enterUrl} />
+          {/* FTU-1092: after the last day closes, a thank-you instead of the entry button. */}
+          {countdown(Date.now()).phase === "over" ? <EntrantThanks /> : <EntrantHero enterUrl={enterUrl} />}
           <div className="lh25-main">
             <Lineup shopLink />
             <SponsorWall wall={state.wall} logoUrl={(id) => backend.logoUrl(id)} />
+            <EntrantAbout />
             <BusinessAsk />
           </div>
           <Footer />

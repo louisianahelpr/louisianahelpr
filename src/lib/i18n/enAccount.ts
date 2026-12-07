@@ -581,6 +581,9 @@ export const enAccount = {
   "pef.trustHeading": "Checks on your account",
   "pef.trustBadges": "A checked ID, license or insurance shows as a badge on your profile, so neighbors know you're real.",
   "pef.trustBank": "Bank for getting paid",
+  // FTU-1417 (Q3-39): the saved-cards line in two parts, so "message us from Help" can be a link.
+  "acct.paymentMethodsKept": "Stripe, our payment company, keeps the cards you pay with on file. That includes the card for a job you posted, even if you left \"Use this card next time\" off. We never see the full number.",
+  "acct.paymentMethodsRemoveLink": "To remove a card, message us from Help.",
 } as const;
 
 addEnglish(enAccount);

@@ -72,7 +72,7 @@ export function ProfileLanding({
       {/* Board 18: both sides of every section, right under who you are. */}
       <YourActivity />
 
-      {/* Board 18: Money · Alerts · Settings · Talk to a real person, then Log out
+      {/* Board 18: Money · Alerts · Settings · Help, then Log out
           (clear) and Delete account (quiet). Every other row lives one level down
           in You › Money, You › Settings or Help (board 52, spec v2 §9.8). */}
       <YouMenu onSelectTab={onSelectTab} onRequestLogout={onRequestLogout} onRequestDelete={onRequestDelete} />

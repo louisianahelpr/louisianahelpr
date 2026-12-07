@@ -544,4 +544,6 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "pef.trustHeading": "Revisiones de su cuenta",
   "pef.trustBadges": "Una identificación, licencia o seguro revisado sale como insignia en su perfil, para que los vecinos sepan que usted es real.",
   "pef.trustBank": "Banco para recibir pagos",
+  "acct.paymentMethodsKept": "Stripe, nuestra empresa de pagos, guarda las tarjetas con las que paga. Eso incluye la tarjeta de un trabajo que usted publicó, aunque haya dejado apagado \"Usar esta tarjeta la próxima vez\". Nunca vemos el número completo.",
+  "acct.paymentMethodsRemoveLink": "Para quitar una tarjeta, escríbanos desde Ayuda.",
 };

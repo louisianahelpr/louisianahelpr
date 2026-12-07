@@ -21,6 +21,7 @@ import { CityAutocomplete } from "@/components/postjob/CityAutocomplete";
 import { cn } from "@/lib/utils";
 import { isAppleAccount, isConsentComplete, isProfileComplete } from "@/components/ProtectedRoute";
 import { isCommitmentPath } from "@/lib/profileGateRoutes";
+import { consentMoreToCome } from "./completeProfile/consentMoreToCome";
 import { ConsentStep, saveConsent } from "./completeProfile/ConsentStep";
 import { splitName } from "@/lib/splitName";
 import { isWriteRejected, mutationErrorMessage } from "@/lib/mutationResult";
@@ -321,9 +322,9 @@ const CompleteProfile = ({ next }: { next?: string } = {}) => {
           lang={lang}
           t={t}
           ageBoxShown={consentAgeBox}
-          // Walk 12-1 #222: on the way to a commitment (posting, applying) an unfinished profile gets the details form
-          // next, so this step does not promise "then you're in".
-          moreToCome={!isProfileComplete(profile, user) && isCommitmentPath(nextDestination)}
+          // Walk 12-1 #222 / FTU-0109: "Two quick steps" only when the gate really shows the details form next.
+          // (a fullProfile route, no name yet, not Apple: completeProfile/consentMoreToCome.ts).
+          moreToCome={consentMoreToCome(profile, user, nextDestination)}
           initiallyAgreed={!!(profile.accepted_terms_at || profile.terms_accepted_at)}
           initiallyAdult={!!profile.age_attested_at}
           onSave={async () => {

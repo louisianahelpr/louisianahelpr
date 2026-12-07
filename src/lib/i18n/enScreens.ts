@@ -213,7 +213,7 @@ export const enScreens = {
   "profileGate.contactSupport": "Contact support",
   "profileGate.intro": "We need a few details before you can use Helpr. This keeps the community safe.",
   "profileGate.consentTitle": "One quick step.",
-  "profileGate.consentIntro": "Agree to the rules and confirm your age, then you’re in.",
+  "profileGate.consentIntro": "One account to hire help, find work, and buy or sell nearby. Agree to the rules and confirm your age, then you’re in.", // FTU-0134 (Q3-39)
   "profileGate.consentTitleTwo": "Two quick steps.", // walk 12-1 #222: the details form comes next
   "profileGate.consentIntroTwo": "First, agree to the rules and confirm your age. Then a few details and you’re in.",
   "profileGate.continue": "Continue",

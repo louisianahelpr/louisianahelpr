@@ -279,6 +279,11 @@ export const enMoneyPages = {
   "mny.tip.title": "Thank-you tip",
   "mny.tip.notFound": "We can't find this tip payment",
   "mny.tip.seeMoney": "See my money",
+  // FTU-0681 (Q3-39): Money's gift card and referral rows (MoneyRecordRows).
+  "mny.giftCards": "Gift cards",
+  "mny.giftCardsSub": "Send one, or use one sent to you",
+  "mny.referrals": "Referrals",
+  "mny.referralsSub": "Your code and $5 credits",
 } as const;
 
 addEnglish(enMoneyPages);

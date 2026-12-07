@@ -23,7 +23,8 @@ export const JOBS_SETTINGS_GROUPS: { title: string; items: MenuItem[] }[] = [
     ],
   },
   {
-    title: "When you post",
+    // V-145 (Q3-39): "post" and "work" read as social posts or a day job; the heads say what they mean.
+    title: "When you hire help",
     items: [
       { key: "saved_helpers", label: "Saved Helprs", icon: <Heart className="w-5 h-5" />, desc: "Helprs you saved. Offer one a job first", tint: SECTION_TINT.work, href: "/profile?tab=saved_helpers" },
       { key: "auto-tip", label: "After a job", icon: <Coins className="w-5 h-5" />, desc: "Pick an automatic tip, and choose to approve jobs as soon as they’re marked done", tint: SECTION_TINT.work, href: "/profile?tab=auto_tip" },
@@ -33,7 +34,7 @@ export const JOBS_SETTINGS_GROUPS: { title: string; items: MenuItem[] }[] = [
     ],
   },
   {
-    title: "When you work",
+    title: "When you do jobs for others",
     items: [
       { key: "availability", label: "Availability", icon: <Clock className="w-5 h-5" />, desc: "Your weekly hours and 'Available right now'", tint: SECTION_TINT.work, href: "/profile?tab=availability" },
       // CMP-4: the private least-you'd-take per kind of work, so posters can book you now.

@@ -13,8 +13,8 @@ import { adminPendingTotal, useAdminPendingCounts } from "@/components/admin/adm
 import { formatUnreadBadge } from "@/lib/format";
 
 /**
- * BOARD 18's list: Money · Alerts · Settings · Talk to a real person, one card
- * (with Admin above Talk to a real person for a confirmed admin, ADMIN_ROW),
+ * BOARD 18's list: Money · Alerts · Settings · Help, one card
+ * (with Admin above Help for a confirmed admin, ADMIN_ROW),
  * then Log out (the clear pill) and Delete account (quiet text) under it
  * (owner, 2026-10-19: "Log Out clear and Delete Account quiet").
  *
@@ -26,12 +26,13 @@ export const YOU_ROWS = [
   { key: "earnings", label: "Money" },
   { key: "notifications", label: "Notifications" },
   { key: "settings", label: "Settings" },
-  { key: "support", label: "Talk to a real person" },
+  // FTU-0603 (Q3-39): the row carries the title of the screen it opens ("Help"); its line says what is there.
+  { key: "support", label: "Help" },
 ] as const;
 
 /**
  * ADMINS ONLY: the way into /admin from the phone (owner, 2026-10-21: "I can't
- * find the admin panel"). It sits directly above "Talk to a real person" and is
+ * find the admin panel"). It sits directly above "Help" and is
  * drawn only for a CONFIRMED admin: useCurrentUser's `isAdmin`, the same signal
  * the desktop rail's Admin group reads, which is false while the role is
  * loading and when the role read failed, so it never flashes for anyone else.
@@ -42,7 +43,7 @@ export const ADMIN_ROW = { key: "admin", label: "Admin" } as const;
 
 type RowKey = (typeof YOU_ROWS)[number]["key"] | typeof ADMIN_ROW.key;
 
-/** The rows to draw: YOU_ROWS, plus Admin above "Talk to a real person" for a confirmed admin. */
+/** The rows to draw: YOU_ROWS, plus Admin above "Help" for a confirmed admin. */
 function youRows(showAdmin: boolean): ReadonlyArray<{ key: RowKey; label: string }> {
   if (!showAdmin) return YOU_ROWS;
   const at = YOU_ROWS.findIndex((r) => r.key === "support");
@@ -62,7 +63,7 @@ export const YOU_STATIC_CAPTIONS: Partial<Record<RowKey, string>> = {
   // Short enough to sit whole beside "Notifications" at 375 (it was cut, audit 2026-10-29 A3-L4).
   notifications: "Alerts and email",
   settings: "Account, look, sections",
-  support: "Help",
+  support: "Questions, the tour, a real person",
 };
 
 export function youMoneyCaption(money: ReturnType<typeof useHomeMoney>): string | null {

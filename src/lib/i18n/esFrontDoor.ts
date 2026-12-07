@@ -320,4 +320,7 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.sup.sendFailedEmail": "¿Sigue sin enviarse? Escriba a admin@louisianahelpr.com.",
   "fd.help.intro": "Louisiana Helpr le permite contratar a una persona de la zona para trabajos sueltos (patio, mudanzas, limpieza) y comprar o vender cosas usadas cerca de usted. Aquí le explicamos cómo funciona y cuánto cuesta.",
   "fd.sup.forgotReset": "¿Olvidó su contraseña? Cámbiela aquí",
+  "fd.banHist.reviewBy": "Nuestro equipo está revisando su cuenta y decidirá a más tardar el {date}. Esto puede terminar en un bloqueo permanente. Si cree que es un error, escriba a soporte ahora.",
+  "fd.banHist.reviewNoDate": "Nuestro equipo está revisando su cuenta. Esto puede terminar en un bloqueo permanente. Si cree que es un error, escriba a soporte ahora.",
+  "fd.banHist.title": "Qué pasó",
 };

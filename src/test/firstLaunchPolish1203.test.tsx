@@ -496,10 +496,10 @@ describe("second review 12-03", () => {
     expect(dg).toContain('onDeclutter={declutterClosed ? undefined : () => navigate("/declutter")}');
     const props = { hasFilters: false, nearbyActive: false, nextMiles: 10, onWiden: vi.fn(), onShowAllLocations: vi.fn(), onClearFilters: vi.fn(), onNotify: vi.fn() };
     render(<GuestEmptyStateActions {...props} onDeclutter={vi.fn()} />);
-    expect(screen.getByText("Browse Declutter while you wait")).toBeTruthy();
+    expect(screen.getByText("Browse used items for sale (Declutter)")).toBeTruthy();
     cleanup();
     render(<GuestEmptyStateActions {...props} />);
-    expect(screen.queryByText("Browse Declutter while you wait")).toBeNull();
+    expect(screen.queryByText("Browse used items for sale (Declutter)")).toBeNull();
     expect(screen.getByText("Notify me when work lands")).toBeTruthy();
   });
 

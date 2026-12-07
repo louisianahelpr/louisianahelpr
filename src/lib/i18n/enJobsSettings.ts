@@ -8,8 +8,8 @@ import { addEnglish } from "./enRegistry";
 
 export const enJobsSettings = {
   "jset.pageTitle": "Jobs settings — Helpr",
-  "jset.group.post": "When you post",
-  "jset.group.work": "When you work",
+  "jset.group.post": "When you hire help",
+  "jset.group.work": "When you do jobs for others",
   "jset.saved_helpers.label": "Saved Helprs",
   "jset.saved_helpers.desc": "Helprs you saved. Offer one a job first",
   "jset.auto-tip.label": "After a job",

@@ -105,6 +105,10 @@ const EXACT: Record<string, string> = {
   // email and the account screen, not in a toast on a job card.
   account_restricted:
     "Your account can't apply to jobs right now. Check your email or your profile for details.",
+  // FTU-1658: block_shadowbanned_applications (an admin's "Restrict applications"). Its own words said "try again
+  // later", which invites retrying all day; this one says it won't work and who to ask.
+  "Your account is temporarily restricted. Please try again later.":
+    "You can't apply to jobs for now. Questions? Message our team from Help.",
 };
 
 /**

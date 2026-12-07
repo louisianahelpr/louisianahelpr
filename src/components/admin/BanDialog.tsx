@@ -13,6 +13,7 @@ import {
   Dialog,
   DialogContent,
   DialogHero,
+  DialogBody,
   DialogFooter,
   DialogSecondaryAction,
   DialogPrimaryAction,
@@ -33,6 +34,7 @@ import { logAdminAction } from "@/lib/adminAudit";
 import type { Database } from "@/integrations/supabase/types";
 import { requireBiometric } from "@/lib/biometricGate";
 import { userFacingError } from "@/lib/userFacingError";
+import { MEMBER_REASON_MAX, formatCtDateTime } from "@/components/admin/banNoticeCopy";
 
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 type BanType = "warning" | "temporary" | "permanent";
@@ -73,7 +75,11 @@ export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
   // Warning; a warning is one tap away.
   const [banType, setBanType] = useState<BanType>("temporary");
   const [reasonCategory, setReasonCategory] = useState<string>("tos");
+  // FTU-1627/1640: two fields. reasonNote is what the member reads (notice,
+  // user_bans.reason, user_violations.description); privateNote goes only to
+  // admin_audit_log through logAdminAction.
   const [reasonNote, setReasonNote] = useState("");
+  const [privateNote, setPrivateNote] = useState("");
   const [duration, setDuration] = useState("7");
   const [banning, setBanning] = useState(false);
 
@@ -88,6 +94,7 @@ export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
   const handleClose = () => {
     if (banning) return;
     setReasonNote("");
+    setPrivateNote("");
     setReasonCategory("tos");
     setBanType("temporary");
     setDuration("7");
@@ -187,7 +194,7 @@ export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
         });
         await createNotification({
           user_id: profile.user_id,
-          title: "⚠️ Warning from Admin",
+          title: "Final warning on your account",
           message:
             reason ||
             "You have received a warning for violating platform rules. Another violation may result in a ban.",
@@ -201,6 +208,7 @@ export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
           type: "warning",
           reason_category: reasonCategory,
           reason_note: reasonNote.trim(),
+          private_note: privateNote.trim(),
         });
       } else if (banType === "temporary") {
         const expiresAt = new Date();
@@ -223,8 +231,8 @@ export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
         });
         await createNotification({
           user_id: profile.user_id,
-          title: "🚫 Temporary Ban",
-          message: `Your account has been temporarily banned for ${duration} days. Reason: ${reason}`,
+          title: `Account suspended until ${formatCtDateTime(expiresAt)}`,
+          message: `Your account is suspended until ${formatCtDateTime(expiresAt)}. Reason: ${reason}`,
           type: "warning",
           // The strike this notification is about is listed on Warnings &
           // Strikes; bare "/profile" opens the landing tab, which never
@@ -236,6 +244,7 @@ export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
           duration_days: parseInt(duration),
           reason_category: reasonCategory,
           reason_note: reasonNote.trim(),
+          private_note: privateNote.trim(),
         });
       } else {
         await applyAdminAccountAction({
@@ -246,7 +255,7 @@ export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
         });
         await createNotification({
           user_id: profile.user_id,
-          title: "⛔ Account Permanently Banned",
+          title: "Account permanently banned",
           message: `Your account has been permanently banned. Reason: ${reason}`,
           type: "warning",
           // A permanent ban has its own screen, and it is the only one the
@@ -258,6 +267,7 @@ export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
           type: "permanent",
           reason_category: reasonCategory,
           reason_note: reasonNote.trim(),
+          private_note: privateNote.trim(),
         });
       }
 
@@ -331,14 +341,25 @@ export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
                 ))}
               </SelectContent>
             </Select>
+            <label htmlFor="ban-member-reason" className="block text-ds-13 font-medium text-foreground">Reason they&rsquo;ll read</label>
+            <DialogBody><p>They&rsquo;ll see this on their account screen.</p></DialogBody>
             <Textarea
-              aria-label="Reason note"
+              id="ban-member-reason"
               value={reasonNote}
-              onChange={(e) => setReasonNote(e.target.value)}
+              onChange={(e) => setReasonNote(e.target.value.slice(0, MEMBER_REASON_MAX))}
+              maxLength={MEMBER_REASON_MAX}
               placeholder={reasonCategory === "other"
-                ? "Required — describe what happened."
-                : "Optional note — context for the audit trail."}
+                ? "Required. e.g. You asked a buyer to pay you on Cash App."
+                : "e.g. You asked a buyer to pay you on Cash App."}
               rows={3}
+            />
+            <label htmlFor="ban-private-note" className="block text-ds-13 font-medium text-foreground">Private note (admins only)</label>
+            <Textarea
+              id="ban-private-note"
+              value={privateNote}
+              onChange={(e) => setPrivateNote(e.target.value)}
+              placeholder="Only admins see this."
+              rows={2}
             />
           </div>
 

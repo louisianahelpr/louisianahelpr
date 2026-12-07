@@ -59,6 +59,7 @@ export function ActionsTab({
   const isSelf = !!currentAdminId && currentAdminId === viewProfile.user_id;
   const [restrictProfile, setRestrictProfile] = useState<Profile | null>(null);
   const [messageProfile, setMessageProfile] = useState<Profile | null>(null);
+  const isBannedStanding = ["temp_banned", "permanently_banned", "banned"].includes(viewBanStatus);
   const showActivityChip = !["permanently_banned", "temp_banned"].includes(viewBanStatus);
 
   // Stripe Identity (or an approved ID) only: payout setup is not an ID check,
@@ -150,7 +151,15 @@ export function ActionsTab({
           >
             <ShieldCheck className="w-4 h-4 mr-1.5 text-primary" /> Manually verify
           </Button>
-          <Button variant="outline" size="sm" className="h-11 justify-start" onClick={() => setWarningProfile(viewProfile)}>
+          {/* FTU-1636: a warning would lower a ban's standing, so it waits until the ban is lifted. */}
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-11 justify-start"
+            disabled={isBannedStanding}
+            title={isBannedStanding ? "Lift the ban first" : undefined}
+            onClick={() => setWarningProfile(viewProfile)}
+          >
             <MessageSquareWarning className="w-4 h-4 mr-1.5 text-accent" /> Formal warning
           </Button>
           <Button variant="outline" size="sm" className="h-11 justify-start" onClick={() => setResetPwProfile(viewProfile)}>

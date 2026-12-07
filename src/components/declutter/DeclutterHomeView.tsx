@@ -58,6 +58,7 @@ import { sectionByKey } from "@/components/sections/sectionsConfig";
 import { SectionActionPill } from "@/components/ui/SectionActionPill";
 import { SELL_FREE_PATH } from "@/lib/declutter/sellChooser";
 import { SectionTabs, useSectionTab } from "@/components/sections/SectionTabs";
+import { FreeTabIntro, withTabHints } from "./declutterTabRow";
 import {
   OLD_DECLUTTER_VIEWS,
   oldDeclutterView,
@@ -533,7 +534,7 @@ function DeclutterMemberHome() {
   // The tab row's tabs, on desktop and (F153) on a phone: Selling's to-dos are a dot beside its for-sale count.
   // Design audit 11-17 #24: Buying's to-dos were a rose pill beside Selling's plain number and dot (three styles in one
   // row). Every Declutter to-do is the dot now; a plain muted number is only ever a quiet count.
-  const tabDefs = lists.map((l) => l.value === "selling" || l.value === "buying" ? { ...l, countAsDot: true } : l);
+  const tabDefs = withTabHints(lists.map((l) => l.value === "selling" || l.value === "buying" ? { ...l, countAsDot: true } : l), tr);
   const chrome = (browse?: DeclutterBrowseHeader): DeclutterChrome => desktop ? {
     tabs: (
       <SectionTabs
@@ -583,6 +584,7 @@ function DeclutterMemberHome() {
       <div data-declutter-tab-body="" className="flex flex-1 flex-col gap-4 pt-3">
       <StrikeCount userId={user.id} full={view === "selling"} pausedOnly={view !== "selling" && view !== "buying"} />
       {(view === "buying" || view === "selling") && <OrdersUpdating />}
+      {view === "free" && <FreeTabIntro />}
       <Suspense fallback={<TabSkeleton />}>
       {view === "buying" ? <><BoughtWhatNext /><Suspense fallback={<DeclutterTabBones />}><BuyingDash todo={todo} /></Suspense></>
           : view === "selling" ? <SellingView userId={user.id} haulOn={haulAway.on} movingOutOn={movingOut.on} todo={todo} search={sellingQ} onClearSearch={() => setSellingQ("")} />

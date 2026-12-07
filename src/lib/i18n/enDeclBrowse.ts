@@ -146,6 +146,10 @@ export const enDeclBrowse = {
   "decl.fv.farther": "Farther away",
   // DEC-003 follow-up: no position and no ZIP code on file; the link opens Profile.
   "decl.mf.addZip": "Add your ZIP",
+  // V-202: what Deliver, Wanted and Free are, on the tab button (title, aria-description) and Free's first line.
+  "decl.tabHint.deliver": "Drop off items for neighbors and get paid.",
+  "decl.tabHint.wanted": "Things neighbors are looking for.",
+  "decl.tabHint.free": "Things people are giving away. Ask and pick them up.",
 } as const;
 
 addEnglish(enDeclBrowse);

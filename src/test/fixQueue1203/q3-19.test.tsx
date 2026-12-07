@@ -10,6 +10,13 @@
  * @mutate src/components/declutter/DeclutterItemCard.tsx |   const areaOnly = away ? null : (item.area_label ?? "").trim() \|\| null; |   const areaOnly = null as string \| null;
  * @mutate src/components/dashboard/browseTasksToolbar/FiltersIconButton.tsx |       {word && <span data-filters-word="" | {false && <span data-filters-word=""
  * @mutate src/components/sections/SectionTabs.tsx | aria-hidden title={tr("tabs.nToDo", { n: o.count })} className="h-2 w-2 | aria-hidden className="h-2 w-2
+ * @mutate src/components/sections/SectionTabs.tsx |               title={title}\n |
+ * @mutate src/components/sections/SectionTabs.tsx |               aria-description={o.hint}\n |
+ * @mutate src/components/sections/SectionTabs.tsx | countAsDot: t.countAsDot, hint: t.hint })) | countAsDot: t.countAsDot }))
+ * @mutate src/components/declutter/declutterTabRow.tsx |   free: "decl.tabHint.free",\n |
+ * @mutate src/components/declutter/declutterTabRow.tsx |   deliver: "decl.tabHint.deliver",\n |
+ * @mutate src/components/declutter/DeclutterHomeView.tsx |       {view === "free" && <FreeTabIntro />}\n |
+ * @mutate src/components/declutter/DeclutterHomeView.tsx | const tabDefs = withTabHints(lists.map( | const tabDefs = ((x: unknown[]) => x)(lists.map(
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -82,6 +89,10 @@ import { OpenTaskRow } from "@/components/declutter/DeliverOpenTaskRow";
 import { ItemCard } from "@/components/declutter/DeclutterItemCard";
 import { FiltersIconButton } from "@/components/dashboard/browseTasksToolbar/FiltersIconButton";
 import { SectionTabs } from "@/components/sections/SectionTabs";
+import { FreeTabIntro, withTabHints } from "@/components/declutter/declutterTabRow";
+import { t as tEn } from "@/lib/i18n/language";
+import { enDeclBrowse } from "@/lib/i18n/enDeclBrowse";
+import { esDeclutter } from "@/lib/i18n/esDeclutter";
 import type { DeclutterItem } from "@/lib/declutter/api";
 import type { OpenTask } from "@/lib/helprTasks/api";
 import { enDeclSell } from "@/lib/i18n/enDeclSell";
@@ -206,14 +217,50 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     expect(src("src/components/declutter/DeclutterBrowseView.tsx")).toMatch(/<FiltersIconButton plain word=\{t\("decl\.filters"\)\}/);
   });
 
-  it("V-202: the to-do dot says what it means; Deliver and Wanted keep their one-word names (owner 10-19/10-28/10-30) and explain themselves on the tab", () => {
-    render(<MemoryRouter><SectionTabs label="Declutter view" value="browse" onChange={() => undefined}
-      tabs={[{ value: "buying", label: "Buying", count: 2, countAsDot: true }]} /></MemoryRouter>);
+  it("V-202: Deliver, Wanted and Free say what they are on the tab (title + aria-description), Free opens on that line, and the to-do count reads without hovering the dot", () => {
+    // The Declutter row as DeclutterHomeView builds it (one-word names stay: owner 10-19/10-28/10-30).
+    const tabs = withTabHints([
+      { value: "buying", label: "Buying", count: 2, countAsDot: true },
+      { value: "selling", label: "Selling", quiet: 3 },
+      { value: "deliver", label: "Deliver" },
+      { value: "wanted", label: "Wanted" },
+      { value: "free", label: "Free" },
+    ], tEn);
+    render(<MemoryRouter><SectionTabs label="Declutter view" value="browse" onChange={() => undefined} tabs={tabs} /></MemoryRouter>);
+    const tab = (v: string) => document.querySelector(`[data-section-tab="${v}"]`) as HTMLElement;
+    const lines = {
+      deliver: "Drop off items for neighbors and get paid.",
+      wanted: "Things neighbors are looking for.",
+      free: "Things people are giving away. Ask and pick them up.",
+    };
+    for (const [v, line] of Object.entries(lines)) {
+      expect(tab(v).getAttribute("title"), v).toBe(line);
+      expect(tab(v).getAttribute("aria-description"), v).toBe(line);
+      expect(tab(v).textContent, `${v} keeps its one-word name`).toBe(v[0].toUpperCase() + v.slice(1));
+    }
+    // The dot's count on the whole tab, not only on the 8px dot.
+    expect(tab("buying").getAttribute("title")).toBe("2 to do");
     expect(screen.getByTestId("tab-todo-dot").getAttribute("title")).toBe("2 to do");
-    // Each tab's own first line says what it is: Deliver's explainer and Wanted's intro.
+    expect(tab("selling").getAttribute("title")).toBeNull();
+    expect(tab("browse").getAttribute("aria-description")).toBeNull();
+    // Free had no intro at all: it opens on the same line, muted, at 13px.
+    render(<FreeTabIntro />);
+    const intro = document.querySelector("[data-tab-intro=\"free\"]");
+    expect(intro?.textContent).toBe(lines.free);
+    expect(intro?.className).toContain("text-ds-13");
+    expect(intro?.className).toContain("text-muted-foreground");
+    const home = src("src/components/declutter/DeclutterHomeView.tsx");
+    expect(home).toContain("{view === \"free\" && <FreeTabIntro />}");
+    expect(home).toContain("const tabDefs = withTabHints(lists.map(");
+    expect(home.match(/tabs=\{tabDefs\}/g)?.length, "desktop and phone rows").toBe(2);
+    // Both languages (append-only keys).
+    for (const v of ["deliver", "wanted", "free"] as const) {
+      expect(enDeclBrowse[`decl.tabHint.${v}`]).toBe(lines[v]);
+      expect(esDeclutter[`decl.tabHint.${v}`]).toBeTruthy();
+      expect(esDeclutter[`decl.tabHint.${v}`]).not.toBe(lines[v]);
+    }
+    // Deliver and Wanted still open on their own intro.
     expect(enDeclSell["ddv.title"]).toBe("Deliver Declutter items and get paid");
-    expect(src("src/components/declutter/DeclutterDeliveryViews.tsx")).toMatch(/const intro = <DeliverExplainer \/>/);
-    expect(enDeclSell["dsl.wh.intro"]).toBeTruthy();
     expect(src("src/components/declutter/DeclutterWantedViews.tsx")).toMatch(/\{!underAge && <WantedIntro \/>\}/);
   });
 

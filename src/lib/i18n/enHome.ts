@@ -137,6 +137,8 @@ export const enHome = {
   "home.cu.soldPorchAt": "Sold · set it out by {day} at {time}",
   // FTU-0069 (review): one open job is singular ("1 open jobs" read broken).
   "home.c.openJob": "1 open job",
+  "home.onWaySince": "On the way since {time}",
+  "home.arrivedAt": "Arrived {time}",
 } as const;
 
 addEnglish(enHome);

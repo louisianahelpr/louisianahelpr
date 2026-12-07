@@ -56,6 +56,9 @@ const Q194 = "20260923152630_notification_links_point_direct_not_at_redirects.sq
  * Two-way: each must actually change one.
  */
 const INTENDED_LINK_CHANGES = new Set([
+  // FTU-0245 (fix queue 12-03 Q3-22): "<Name> applied ... Next: review and pick a Helpr" opens that job's applicants,
+  // '/posts?job=<id>&applicants=1' (useManageDeepLink applicantsLinkJobId), not only its card ('/posts?job=<id>').
+  "20261207173930_application_notice_opens_applicants.sql::notify_on_application",
   // DEC-569 review (fix queue 12-03 Q1-05): the two admin alerts for a sold Declutter listing whose check flagged it or
   // never finished linked to /admin?view=payouts, where an admin can only lift the hold. They open /admin?view=declutter
   // now ("Sales waiting on a check" refunds the buyer or lifts the hold), like the held-listing alert. Link only, no

@@ -24,8 +24,10 @@ export interface LiveNow {
   side: string;
   /** The job card's own sentence for this moment ("Finish and mark it done", "Your Helpr is working"). */
   detail: string;
-  /** When the Helpr arrived, if the row says so: the card's "Started 2:04 PM". */
+  /** FTU-1732 (fix queue 12-03 Q3-22): the tracker's latest stamp, arrived else on the way. "I'm on my way" is not
+   *  work starting, so it reads "On the way since 7:30 AM", then "Arrived 7:32 AM" (never "Started"). */
   startedAt: string | null;
+  arrived?: boolean;
   /** THE one tracker's state for this job (owner, 2026-10-21), from the same rules as every card. */
   progress: JobProgressState;
 }
@@ -58,7 +60,8 @@ export function deriveLiveNow(postedJobs: readonly Job[], appliedApps: readonly 
       side: t("home.role.posted"),
       detail: continueDayWords(continueDays[j.id], { side: "poster", otherFirst: firstOf(hiredName(j, helperNames)) })
         ?? posterStatusLine(j, 0, new Date(), undefined, false, hiredName(j, helperNames)).detail,
-      startedAt: j.helper_arrived_at ?? null,
+      startedAt: j.helper_arrived_at ?? j.helper_on_the_way_at ?? null,
+      arrived: !!j.helper_arrived_at,
       progress: jobProgress(j, { viewer: "poster", otherFirst: firstOf(hiredName(j, helperNames)), continueDay: continueDays[j.id] }),
       sort: started(j),
     })),
@@ -70,14 +73,15 @@ export function deriveLiveNow(postedJobs: readonly Job[], appliedApps: readonly 
         title: a.job!.title,
         side: t("home.role.working"),
         detail: continueDayWords(continueDays[a.job!.id], { side: "helpr", otherFirst: firstOf(a.posterName ?? null) }) ?? helperStatusLine(a).detail,
-        startedAt: a.job!.helper_arrived_at ?? null,
+        startedAt: a.job!.helper_arrived_at ?? a.job!.helper_on_the_way_at ?? null,
+        arrived: !!a.job!.helper_arrived_at,
         progress: jobProgress(a.job!, { viewer: "helpr", otherFirst: (a.posterName ?? "").split(" ")[0] || null, continueDay: continueDays[a.job!.id] }),
         sort: started(a.job!),
       })),
   ].sort((x, y) => (y.sort > x.sort ? 1 : y.sort < x.sort ? -1 : 0));
   if (!candidates.length) return null;
   const c = candidates[0];
-  return { id: c.id, jobId: c.jobId, title: c.title, side: c.side, detail: c.detail, startedAt: c.startedAt, progress: c.progress };
+  return { id: c.id, jobId: c.jobId, title: c.title, side: c.side, detail: c.detail, startedAt: c.startedAt, arrived: c.arrived, progress: c.progress };
 }
 
 export interface Waiting {

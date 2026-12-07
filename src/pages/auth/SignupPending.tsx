@@ -70,6 +70,8 @@ const SignupPending = () => {
   };
   // FTU-0141: this browser holds a guest's kept post or listing: step 2 says to come back here.
   const keptHere = peekSignupResume();
+  // FTU-0166: the job this sign-up started from (the same reads the resend's confirm link uses).
+  const pendingJob = peekJobIntent() ?? peekSignupRedirectJob() ?? confirmLinkJob(location.search);
   // Q1586(c): Start a post opens /post-job (a pending member with a saved birthday under 18 gets the line instead).
   const { underAge: ageUnder, explain: explainAge, gatedProps: ageGatedProps } = useAgeGate();
   // The address arrives in router state (Signup does navigate(..., { state }))
@@ -310,7 +312,7 @@ const SignupPending = () => {
     return (
       <AuthShell hideHeader hideBack centerColumn maxWidth="sm" noWebChrome>
         <div className="liquid-glass auth-card p-card space-y-section">
-          <AuthCardHead testId="signup-pending-confirm-head" title={wl("fd.pend.oneMoreTapTitle", "One more tap")} />
+          {/* FTU-0014: the heading lives in ConfirmLinkPanel so it follows the panel's state (One more tap / expired). */}
           <ConfirmLinkPanel
             token={confirmLink.kind === "token" ? { tokenHash: confirmLink.tokenHash, type: confirmLink.type } : null}
             email={prefillEmail}
@@ -430,6 +432,12 @@ const SignupPending = () => {
               {/* F030 (owner UI audit 11-09): the steps are short, and step 3 no longer says "you'll land straight in
                   the app", which confused someone signing up on the website. */}
               <p className="text-ds-13 font-sans font-semibold" style={{ color: "hsl(var(--ink-deep))" }} data-pending-step="3">{wl("fd.pend.step3Then", "Then you’re in: post, apply, buy or sell.")}</p>
+              {/* FTU-0166 (audit 12-3): someone who signed up from a job hears they'll land back on it. */}
+              {pendingJob && (
+                <p className="text-ds-13 font-sans mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-pending-back-to-job="">
+                  {wl("fd.pend.backToJob", "Then we’ll take you back to the job you picked.")}
+                </p>
+              )}
               {/* Audit 11-20 night #20/#25 (owner 11-20): no ID talk on a sign-up screen. The check comes later
                   (a poster's first offer, a Helpr's first hire, a delivery) and is explained there. */}
             </div>

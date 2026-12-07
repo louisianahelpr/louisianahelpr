@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { AuthCardHead } from "@/components/auth/AuthCardHead";
 import { report } from "@/lib/errorLogger";
 import { useLanguage } from "@/lib/i18n/language";
 // Round 2 (12-01): Spanish where the app is in Spanish (enFrontDoor.ts / esFrontDoor.ts `fd.confirm.*`); English inline.
@@ -59,8 +60,19 @@ export function ConfirmLinkPanel({ token, email, setEmail, onConfirmed, onResend
     }
   };
 
+  // FTU-0014 (review 12-7): the card's heading follows this panel's state. "One more tap" only while there is a tap
+  // to make; an expired or used link keeps "Confirm your email" (it sat above "This link has expired" before).
+  const head = (oneMoreTap: boolean) => (
+    <AuthCardHead
+      testId="signup-pending-confirm-head"
+      title={oneMoreTap ? wl("fd.pend.oneMoreTapTitle", "One more tap") : wl("fd.pend.confirmTitle", "Confirm your email")}
+    />
+  );
+
   if (state === "ready" || state === "confirming" || state === "failed") {
     return (
+      <>
+      {head(true)}
       <div className="space-y-4 text-center" data-testid="confirm-link-panel">
         <p className="text-ds-14 font-sans text-balance" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
           {/* FTU-0014 (audit 12-3): the email's button opens this page; this second tap is what confirms. */}
@@ -75,10 +87,13 @@ export function ConfirmLinkPanel({ token, email, setEmail, onConfirmed, onResend
           </p>
         )}
       </div>
+      </>
     );
   }
 
   return (
+    <>
+    {head(false)}
     <div className="space-y-4 text-left" data-testid="confirm-link-expired" role="status">
       <p className="text-ds-14 font-sans font-semibold text-center" style={{ color: "hsl(var(--ink-deep))" }}>
         {wl("fd.confirm.expired", "This link has expired or was already used.")}
@@ -102,5 +117,6 @@ export function ConfirmLinkPanel({ token, email, setEmail, onConfirmed, onResend
         <Link to="/login">{wl("fd.confirm.logIn", "Log in")}</Link>
       </Button>
     </div>
+    </>
   );
 }

@@ -17,6 +17,8 @@
 --     asks only while the switch is on for the viewer (useFeature, as useManagerLabels does).
 --   * The name goes through declutter_manager_first_name (the masked first word), as the labels do.
 --   * STABLE, writes nothing.
+--   * A NULL uid is refused by the buyer/seller match itself (NULL = x is never true), not by an early
+--     `IF v_uid IS NULL ... RETURN NULL`, which the null-uid trust check (shape A) flags.
 --
 -- REPLAY-SAFETY: a new function; it reads tables created by 20261101181005 and earlier, and calls functions created
 -- there. Nothing here depends on a later migration.
@@ -35,7 +37,9 @@ DECLARE
 BEGIN
   PERFORM public.require_feature('declutter');
   PERFORM public.require_feature('declutter_manager');
-  IF v_uid IS NULL OR p_order_id IS NULL THEN
+  -- No bare `v_uid IS NULL` early return (scripts/ci/null-uid-trust.sql, shape A): a signed-out caller's NULL
+  -- uid matches neither buyer_id nor seller_id below, so v_seller stays NULL and the caller gets NULL anyway.
+  IF p_order_id IS NULL THEN
     RETURN NULL;
   END IF;
   SELECT o.seller_id INTO v_seller

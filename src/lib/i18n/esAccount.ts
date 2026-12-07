@@ -523,4 +523,10 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "gc.heroHire": "Contratar ayuda con esto",
   "gc.heroShop": "Comprar en Declutter",
   "gc.sendHeading": "Enviar una tarjeta de regalo",
+  "gc.pill.unpaid": "Sin pagar",
+  "gc.unpaidNote": "El pago no se terminó, así que no se cobró nada.",
+  "gc.noteExample": "p. ej. {text}",
+  "gc.needWhoAndAmount": "Elija para quién es y una cantidad para seguir.",
+  "gc.needWho": "Elija para quién es para seguir.",
+  "gc.needAmount": "Elija una cantidad para seguir.",
 };

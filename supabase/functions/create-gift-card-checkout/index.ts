@@ -10,6 +10,7 @@ import { threeDSecureOptions } from "../_shared/threeDSecure.ts";
 import { isPartyRefusal, stripeModeForParties, stripeModeRefusedResponse, StripeModeRefused, stripeSecretKeyFor, type StripeMode } from "../_shared/stripeMode.ts";
 import { withWalletCustomer, StripeCustomerUnavailable } from "../_shared/stripeCustomer.ts";
 import { exactDollars } from "../_shared/exactDollars.ts";
+import { memberDisplayName } from "../_shared/memberDisplayName.ts";
 import { checkoutSurface, closeOtherKindOpenPages, openLivePage, pageAnswer, surfaceKeySuffix, surfaceRedirects } from "../_shared/embeddedCheckout.ts";
 
 const corsHeaders = {
@@ -123,6 +124,9 @@ serve(async (req) => {
     let recipientEmail = recipientEmailRaw.trim().toLowerCase();
     // The recipient's account id when the gift names one (picked by name).
     let recipientUserId: string | null = null;
+    // FTU-0663 / FTU-1341: a member picked by name is "First L." to the sender, never their account email (the name
+    // search never returns one). Null when the sender typed the email themselves.
+    let recipientLabel: string | null = null;
     if (recipientIdRaw) {
       if (recipientIdRaw === user.id) {
         return fail(400, "You can't send a gift to yourself.");
@@ -142,7 +146,7 @@ serve(async (req) => {
       // "exists but isn't eligible" so neither response distinguishes them.
       const { data: eligibleProfile, error: profileErr } = await supabaseAdmin
         .from("profiles")
-        .select("user_id")
+        .select("user_id, full_name")
         .eq("user_id", recipientIdRaw)
         // The same entry gate search_profiles_by_name applies (Q205b: was
         // approval_status = 'approved').
@@ -160,6 +164,7 @@ serve(async (req) => {
       recipientEmail = targetAuthUser.user.email.toLowerCase();
       // The id as the database spells it, not as the client sent it.
       recipientUserId = String(eligibleProfile.user_id);
+      recipientLabel = memberDisplayName((eligibleProfile as { full_name?: string | null }).full_name, "a Louisiana Helpr member");
     }
     if (!EMAIL_RE.test(recipientEmail)) {
       return fail(400, "Enter a valid email for the person you're gifting.");
@@ -316,9 +321,12 @@ serve(async (req) => {
           product_data: {
             // User-visible: appears on the Stripe checkout page and emailed receipt.
             name: "Louisiana Helpr gift card",
-            description:
-              // Deep audit 1122 #4: the exact amount charged ($20.85, never $21).
-              `A ${exactDollars(amountCents)} Louisiana Helpr credit for ${recipientEmail} to get help when they need it.`,
+            // Deep audit 1122 #4: the exact amount charged ($20.85, never $21). FTU-1341: never the recipient's email
+            // (Stripe shows this on the page and the receipt); a member picked by name is "First L." (no period after it:
+            // "Jane D." already ends in one).
+            description: recipientLabel
+              ? `A ${exactDollars(amountCents)} Louisiana Helpr gift card for ${recipientLabel}`
+              : `A ${exactDollars(amountCents)} Louisiana Helpr gift card`,
             // Platform service — not subject to LA sales tax.
             tax_code: NONTAXABLE_TAX_CODE,
           },
@@ -413,6 +421,8 @@ serve(async (req) => {
         message,
         occasion,
         design_id: designId,
+        // FTU-0663: what the sender's list calls a member picked by name (null when the sender typed the email).
+        recipient_label: recipientLabel,
         stripe_session_id: session.id,
       })
       .select("id");

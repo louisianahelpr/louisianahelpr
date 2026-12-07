@@ -248,4 +248,7 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.w.nothingWaiting": "listo para su banco · no hay nada pendiente",
   "mny.w.howPaid": "Cómo le pagan: el pago de un trabajo aprobado aparece en En camino, llega aquí {n} días después de la aprobación y luego va a su banco por sí solo, por lo general en 2 días hábiles.",
   "mny.w.heldBank": "Retenido hasta que se arregle su banco",
+  "mny.tip.title": "Propina de agradecimiento",
+  "mny.tip.notFound": "No encontramos este pago de propina",
+  "mny.tip.seeMoney": "Ver mi dinero",
 };

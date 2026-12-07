@@ -2,6 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { report } from "@/lib/errorLogger";
 import type { GiftCardRow } from "./types";
+import { isUnpaidCheckout } from "./unpaidCheckout";
 
 /*
  * The two gift-card list reads of GiftCard.tsx, out of the page (it paid for
@@ -20,7 +21,21 @@ export async function fetchSentGiftCards(userId: string): Promise<GiftCardRow[]>
         .eq("donor_id", userId)
         .order("created_at", { ascending: false }),
     ) as GiftCardRow[];
-    return rows;
+    // FTU-0663: a claimed gift names its recipient as "First L." (get_safe_profiles), not by an email the sender may
+    // never have typed. Cosmetic: a failed lookup keeps the rows (CreditCard then says "your recipient").
+    const recipientIds = [...new Set(rows.map((r) => r.recipient_id).filter((id): id is string => !!id))];
+    if (recipientIds.length === 0) return rows;
+    try {
+      const people = (unwrap(await supabase.rpc("get_safe_profiles", { user_ids: recipientIds })) ?? []) as Array<{
+        user_id: string;
+        full_name: string | null;
+      }>;
+      const nameById = new Map(people.map((p) => [p.user_id, p.full_name]));
+      return rows.map((r) => (r.recipient_id ? { ...r, recipient: { full_name: nameById.get(r.recipient_id) ?? null } } : r));
+    } catch (e: unknown) {
+      report(e, { severity: "warning", tags: { source: "GiftCard.sentNames" } });
+      return rows;
+    }
   } catch (e: unknown) {
     report(e, { severity: "warning", tags: { source: "GiftCard.donated" } });
     throw e;
@@ -40,13 +55,14 @@ export async function fetchReceivedGiftCards(userId: string, myEmail: string): P
     ? `recipient_id.eq.${userId},recipient_email.eq."${myEmail.replace(/(["\\])/g, "\\$1")}"`
     : `recipient_id.eq.${userId}`;
   try {
-    const rows = unwrap(
+    // V-345: a checkout the sender never finished was never a gift (nothing was charged), so it is not listed here.
+    const rows = (unwrap(
       await supabase
         .from("gift_cards" as never)
         .select("*")
         .or(orClause)
         .order("created_at", { ascending: false }),
-    ) as GiftCardRow[];
+    ) as GiftCardRow[]).filter((r) => !isUnpaidCheckout(r));
 
     // Attach the donor's display name for the "from {name}" subline. We can't
     // embed it via PostgREST — gift_cards.donor_id FKs to auth.users (no

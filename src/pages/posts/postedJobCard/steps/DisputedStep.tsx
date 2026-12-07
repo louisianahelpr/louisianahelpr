@@ -135,7 +135,7 @@ export function DisputedStep(ctx: PosterStepCtx) {
           <JobStepPrimaryButton
             icon={CheckCircle2}
             label="Close and release"
-            ariaLabel="Close this dispute and release the payment to your Helpr"
+            ariaLabel="Close and release: close this dispute and release the payment to your Helpr"
             disabled={disputeActing}
             onClick={(e) => {
               e.stopPropagation();

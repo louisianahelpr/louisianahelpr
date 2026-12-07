@@ -215,8 +215,8 @@ export function CompletionChoiceSheet({
       if (uploadFailed) {
         toast.error(
           photoPaths.length > 0
-            ? "Some photos couldn't be attached — your revision request was still sent."
-            : "Your photos couldn't be attached — your revision request was still sent.",
+            ? "Some photos couldn't be attached. Your note was still sent."
+            : "Your photos couldn't be attached. Your note was still sent.",
         );
       }
 
@@ -261,7 +261,7 @@ export function CompletionChoiceSheet({
         { data: jobRows, error: jobErr },
         {
           action: "request this revision",
-          rejectedMessage: "This revision couldn't be requested — the job may have already been completed or cancelled. Refresh the page.",
+          rejectedMessage: "Couldn't send that. The job may already be done or cancelled. Refresh the page.",
           context: { jobId },
         },
       );
@@ -282,7 +282,7 @@ export function CompletionChoiceSheet({
       report(err instanceof Error ? err : new Error(String(err)), {
         tags: { source: "CompletionChoiceSheet.submitRevision" },
       });
-      toast.error("Couldn't send the revision request. Please try again.");
+      toast.error("Couldn't send that. Please try again.");
     } finally {
       setSubmitting(false);
     }

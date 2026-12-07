@@ -561,6 +561,12 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // Something's not right, in every notice.
   ['{name} started work on "{q}". Next: when they mark it done, check the work and tap Approve and release.', '{name} empezó a trabajar en "{q}". Siguiente: cuando lo marquen como terminado, revise el trabajo y toque Aprobar y pagar.'],
   ['{name} saw what needs fixing on "{q}" and will fix it. Payment stays held until you approve. Next: tap Approve and release once it\'s fixed.', '{name} vio lo que hay que arreglar en "{q}" y lo va a arreglar. El pago sigue retenido hasta que usted apruebe. Siguiente: toque Aprobar y pagar cuando esté arreglado.'],
+  // FTU-0390 review: payment-confirm-reminder and auto-release-payment's poster notices, with the Spanish button names
+  // (jp.approveRelease "Aprobar y pagar", jp.notRight "Algo no está bien"). auto-release writes {waited} as one of two
+  // fixed phrases, so each gets its own shape.
+  ['"{q}": tap Approve and release, or Something\'s not right if it needs a fix. If we don\'t hear from you within a day of it being marked done, our team steps in. Your payment stays held until then.', '"{q}": toque Aprobar y pagar, o Algo no está bien si hace falta arreglar algo. Si no sabemos de usted dentro de un día desde que se marcó como terminado, nuestro equipo interviene. Su pago sigue retenido hasta entonces.'],
+  ['Your Helpr marked it done on "{q}" and we haven\'t heard from you. Tap Approve and release, or Something\'s not right if it needs a fix. Our team will also reach out. Your payment stays held until then.', 'Su Helpr marcó como terminado "{q}" y no hemos sabido de usted. Toque Aprobar y pagar, o Algo no está bien si hace falta arreglar algo. Nuestro equipo también se va a comunicar con usted. Su pago sigue retenido hasta entonces.'],
+  ['Your Helpr finished the change you asked for on "{q}" and we haven\'t heard from you. Tap Approve and release, or Something\'s not right if it needs a fix. Our team will also reach out. Your payment stays held until then.', 'Su Helpr terminó el cambio que usted pidió en "{q}" y no hemos sabido de usted. Toque Aprobar y pagar, o Algo no está bien si hace falta arreglar algo. Nuestro equipo también se va a comunicar con usted. Su pago sigue retenido hasta entonces.'],
 ];
 
 const MONTHS: Record<string, string> = {

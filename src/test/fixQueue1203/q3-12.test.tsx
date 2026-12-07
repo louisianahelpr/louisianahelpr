@@ -13,6 +13,14 @@
  * @mutate src/pages/posts/postedJobCard/steps/DisputedStep.tsx |             label="Close and release" |             label="Resolve & pay"
  * @mutate src/pages/posts/CompletionChoiceSheet.tsx | {submitting ? "Sending…" : `Send to ${whoMid}`} | {submitting ? "Sending…" : "Send revision request"}
  * @mutate supabase/functions/_shared/notification-templates.ts | Next: when they mark it done, check the work and tap Approve and release.` | Next: check it and confirm it's done once they mark it done.`
+ * @mutate src/pages/posts/CompletionChoiceSheet.tsx | toast.error("Couldn't send that. Please try again."); | toast.error("Couldn't send the revision request. Please try again.");
+ * @mutate src/pages/posts/CompletionChoiceSheet.tsx | ? "Some photos couldn't be attached. Your note was still sent." | ? "Some photos couldn't be attached — your revision request was still sent."
+ * @mutate src/lib/posterJobStatusLabel.ts |   if (status === "revision_requested") return t("cp.chip.revision_requested.poster"); |   if (false) return "";
+ * @mutate src/components/StatusBadge.tsx | const label = poster ? posterJobStatusLabel(status) : jobStatusLabel(status); | const label = jobStatusLabel(status);
+ * @mutate src/lib/expiredListingInThread.ts | if (status === "revision_requested" && view?.viewerIsPoster === true) | if (false)
+ * @mutate src/pages/jobs/jobPage/reviewTimeLeft.ts | return t("jl.approveLeftV2", | return t("jl.approveLeft",
+ * @mutate supabase/functions/_shared/noticeEs.ts | ['Your Helpr marked it done on "{q}" and we haven\'t heard from you. | ['Your Helpr marked it done on "{q}" and we have not heard from you.
+ * @mutate src/pages/posts/postedJobCard/steps/DisputedStep.tsx | ariaLabel="Close and release: close this dispute | ariaLabel="Close this dispute
  * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantsCompareCard.tsx |                 variant="outline" |                 variant={a === picked[0] ? "primary" : "outline"}
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -41,6 +49,12 @@ import { EntryChoice } from "@/pages/post-job/EntryChoice";
 import { PostJobStepHeader } from "@/components/postjob/PostJobStepHeader";
 import { posterDisputeControls } from "@/pages/posts/postedJobCard/posterDisputeControls";
 import { CompareBar } from "@/pages/posts/postedJobs/applicantsPanel/ApplicantCompare";
+import { StatusBadge } from "@/components/StatusBadge";
+import { posterJobStatusLabel } from "@/lib/posterJobStatusLabel";
+import { jobStatusLabel } from "@/lib/statusLabels";
+import { threadJobChipLabel } from "@/lib/expiredListingInThread";
+import { reviewTimeLeft } from "@/pages/jobs/jobPage/reviewTimeLeft";
+import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/language";
 
 type Form = ComponentProps<typeof EntryChoice>["form"];
 const makeForm = (over: Record<string, unknown> = {}) =>
@@ -159,7 +173,8 @@ describe("Q3-12", () => {
     }
     const step = src("src/pages/posts/postedJobCard/steps/DisputedStep.tsx");
     expect(step).toContain('label="Close and release"');
-    expect(step).toContain('ariaLabel="Close this dispute and release the payment to your Helpr"');
+    // WCAG 2.5.3: the accessible name starts with the visible label.
+    expect(step).toContain('ariaLabel="Close and release: close this dispute and release the payment to your Helpr"');
     expect(step).toContain('primaryLabel="Release payment"');
     expect(step).not.toMatch(/Resolve & pay|Release Payment/);
   });
@@ -186,6 +201,65 @@ describe("Q3-12", () => {
       .toBe('Eli B. empezó a trabajar en "Mow my yard". Siguiente: cuando lo marquen como terminado, revise el trabajo y toque Aprobar y pagar.');
     expect(noticeInSpanish("Eli B. saw what needs fixing on \"Mow my yard\" and will fix it. Payment stays held until you approve. Next: tap Approve and release once it's fixed."))
       .toMatch(/^Eli B\. vio lo que hay que arreglar en "Mow my yard".*Aprobar y pagar/);
+  });
+
+  it("FTU-0390 review: toasts, the poster's status word, the approve clock and the two money notices", async () => {
+    const sheet = src("src/pages/posts/CompletionChoiceSheet.tsx");
+    expect(sheet).toContain('"Some photos couldn\'t be attached. Your note was still sent."');
+    expect(sheet).toContain('"Your photos couldn\'t be attached. Your note was still sent."');
+    expect(sheet).toContain('toast.error("Couldn\'t send that. Please try again.");');
+    expect(sheet).not.toMatch(/revision request|—/);
+
+    // The poster reads "Fix asked"; the Helpr and admin keep the canonical word.
+    expect(posterJobStatusLabel("revision_requested")).toBe("Fix asked");
+    expect(posterJobStatusLabel("in_progress")).toBe(jobStatusLabel("in_progress"));
+    expect(jobStatusLabel("revision_requested")).toBe("Revision requested");
+    const { unmount } = render(<StatusBadge status="revision_requested" poster />);
+    expect(screen.getByText("Fix asked")).toBeInTheDocument();
+    unmount();
+    render(<StatusBadge status="revision_requested" />);
+    expect(screen.getByText("Revision requested")).toBeInTheDocument();
+    expect(threadJobChipLabel("revision_requested", { viewerIsPoster: true })).toBe("Fix asked");
+    expect(threadJobChipLabel("revision_requested", { viewerIsPoster: false })).toBe("Revision requested");
+    expect(src("src/components/profile/schedule/ScheduleCard.tsx")).toContain("<StatusBadge status={job.status} poster={isPosted}");
+    expect(src("src/pages/user/JobsList.tsx")).toContain("viewerId && job.customer_id === viewerId ? posterJobStatusLabel(job.status)");
+
+    // The job page's approve clock names the two buttons, in English and Spanish.
+    const now = Date.parse("2026-12-07T12:00:00Z");
+    expect(reviewTimeLeft(now + (3 * 60 + 4) * 60_000, now))
+      .toBe("3h 4m left to tap Approve and release or Something's not right, then Helpr support steps in");
+    expect(es["jl.approveLeftV2"]).toMatch(/Aprobar y pagar.*Algo no está bien/);
+    expect(es["cp.chip.revision_requested.poster"]).toBe("Arreglo pedido");
+    for (const k of ["jl.approveLeftV2", "cp.chip.revision_requested.poster"] as const) expect(en[k]).not.toMatch(NO_AI);
+
+    // payment-confirm-reminder and auto-release-payment's poster notices read in Spanish, with the Spanish button names.
+    const tail = " Tap Approve and release, or Something's not right if it needs a fix. Our team will also reach out. Your payment stays held until then.";
+    const english = [
+      "\"Mow my yard\": tap Approve and release, or Something's not right if it needs a fix. If we don't hear from you within a day of it being marked done, our team steps in. Your payment stays held until then.",
+      `Your Helpr marked it done on "Mow my yard" and we haven't heard from you.${tail}`,
+      `Your Helpr finished the change you asked for on "Mow my yard" and we haven't heard from you.${tail}`,
+    ];
+    for (const e of english) {
+      const out = noticeInSpanish(e);
+      expect(out).not.toBe(e);
+      expect(out).toContain('"Mow my yard"');
+      expect(out).toMatch(/Aprobar y pagar.*Algo no está bien/);
+    }
+    // The server still writes exactly those English sentences.
+    expect(src("supabase/functions/payment-confirm-reminder/index.ts")).toContain("message: `\"${job.title}\": tap Approve and release, or Something's not right if it needs a fix. If we don't hear from you within a day of it being marked done, our team steps in. Your payment stays held until then.`");
+    const auto = src("supabase/functions/auto-release-payment/index.ts");
+    expect(auto).toContain('const waited = reason === "revision" ? "finished the change you asked for" : "marked it done";');
+    expect(auto).toContain("message: `Your Helpr ${waited} on \"${title}\" and we haven't heard from you." + tail + "`");
+
+    // In Spanish the poster's chip word follows.
+    __resetLangForTests();
+    setLang("es");
+    await ensureLangLoaded();
+    try {
+      expect(posterJobStatusLabel("revision_requested")).toBe("Arreglo pedido");
+    } finally {
+      __resetLangForTests();
+    }
   });
 
   it("FTU-0252: Compare shows from the first pick, drops the payout row, adds Jobs done, and no Hire is nudged", () => {

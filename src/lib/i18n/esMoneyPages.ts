@@ -255,10 +255,11 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.taxBody2": "Stripe, la empresa que maneja nuestros pagos, le envía un formulario de impuestos 1099-K si gana más del límite del IRS en un año.",
   "mny.taxBody3": "De cualquier forma, el dinero que gana aquí cuenta como ingreso en sus impuestos.",
   "mny.learnMoreIrs": "Más información en IRS.gov",
-  "mny.new.title": "El dinero que gana o gasta en Louisiana Helpr aparece aquí.",
+  "mny.new.title": "El dinero que gana en Louisiana Helpr aparece aquí.",
   "mny.new.body": "Sus ganancias aparecen después de su primer trabajo o venta.",
   "mny.new.findWork": "Buscar trabajo cerca",
   "mny.new.sell": "Vender algo",
   "mny.new.fees": "Ver cargos",
   "mny.noTips": "Todavía no hay propinas",
+  "mny.payNeedsHire": "Cuando lo contraten para un trabajo o venda algo, le vamos a pedir su cuenta de banco para que le paguen. Stripe, nuestra empresa de pagos, maneja los pagos.",
 };

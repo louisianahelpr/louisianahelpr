@@ -287,12 +287,14 @@ export const enMoneyPages = {
   "mny.taxBody3": "Either way, money you earn here counts as income on your taxes.",
   "mny.learnMoreIrs": "Learn more on IRS.gov",
   // Q3-24 (FTU-1345 / FTU-0668 / V-314): a brand-new member's Earned half.
-  "mny.new.title": "Money you earn or spend on Louisiana Helpr shows here.",
+  "mny.new.title": "Money you earn on Louisiana Helpr shows here.",
   "mny.new.body": "Your earnings show up after your first job or sale.",
   "mny.new.findWork": "Find work near you",
   "mny.new.sell": "Sell something",
   "mny.new.fees": "See fees",
   "mny.noTips": "No tips yet",
+  // Q3-24 (V-310): the not-hired-yet payout note (PAYOUT_SETUP_NEEDS_HIRE_COPY), drawn through wordInLang.
+  "mny.payNeedsHire": "When you're hired for a job or sell something, we'll ask for your bank account so you can get paid. Stripe, our payment company, handles the payments.",
 } as const;
 
 addEnglish(enMoneyPages);

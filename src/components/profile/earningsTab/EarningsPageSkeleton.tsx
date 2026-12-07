@@ -59,7 +59,7 @@ export function EarningsPageSkeleton({ withHeader = true }: { withHeader?: boole
 }
 
 /** The Earned summary card's bones (the Earned half's first card), shared by the page skeleton and the no-account hold. */
-function EarningsSummaryBones() {
+export function EarningsSummaryBones() {
   return (
     <section className="space-y-3">
       <div className="rounded-2xl liquid-glass p-card space-y-4">
@@ -208,7 +208,7 @@ export function EarningsPayoutSetupSkeleton({ hireAllowed = false }: { hireAllow
                 <div className="flex items-start gap-2.5">
                   <Skeleton className="w-4 h-4 shrink-0 mt-0.5 rounded" />
                   <GhostLine className="min-w-0">
-                    {PAYOUT_SETUP_NEEDS_HIRE_COPY}
+                    {wordInLang("mny.payNeedsHire", PAYOUT_SETUP_NEEDS_HIRE_COPY)}
                   </GhostLine>
                 </div>
               </div>

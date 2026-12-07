@@ -34,6 +34,7 @@ import {
   type PendingPermit,
 } from "@/lib/shops/permits";
 import { AdminCard } from "./AdminViewShell";
+import { ShopVisibilityButton } from "./AdminShopsHide";
 import { isBrowserImagePath } from "@/lib/storagePath";
 import { useSinglePhotoViewer } from "@/components/useInAppPhotoViewer";
 import { withoutTestRows } from "./seedRows";
@@ -121,6 +122,8 @@ export default function ShopsPaperworkCard() {
                       onClick={() => decide.mutate({ id: p.permit_id, approve: true, why: "" })}>Approve</Button>
                     <Button type="button" size="sm" variant="outline" disabled={decide.isPending}
                       onClick={() => { setNote(""); setTurningDown(p); }}>Turn down</Button>
+                    {/* SHO-444: the same Hide shop… as Find a shop or order. */}
+                    <ShopVisibilityButton shopId={p.shop_id} shopName={p.shop_name} hidden={false} />
                   </div>
                 </li>
               ))}
@@ -143,6 +146,7 @@ export default function ShopsPaperworkCard() {
                         onClick={() => registration.mutate({ shopId: r.shop_id, found: false })}>Not found</Button>
                       <Button type="button" size="sm" className="btn-grad-primary" disabled={registration.isPending}
                         onClick={() => registration.mutate({ shopId: r.shop_id, found: true })}>Registered</Button>
+                      <ShopVisibilityButton shopId={r.shop_id} shopName={r.shop_name} hidden={false} />
                     </div>
                   </li>
                 ))}

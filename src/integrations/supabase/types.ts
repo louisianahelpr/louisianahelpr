@@ -24339,6 +24339,10 @@ export type Database = {
       shops_order_cancel_quote: { Args: { p_order_id: string }; Returns: Json }
       shops_admin_queue: { Args: never; Returns: Json }
       shops_admin_refund_preview: { Args: { p_order_id: string }; Returns: Json }
+      shops_admin_directory: {
+        Args: { p_hidden_only?: boolean; p_search?: string }
+        Returns: Json
+      }
       shops_admin_pay_shop: { Args: { p_note: string; p_order_id: string }; Returns: Json }
       shops_admin_remove_strike: { Args: { p_note: string; p_strike_id: string }; Returns: Json }
       shops_admin_give_strike: {

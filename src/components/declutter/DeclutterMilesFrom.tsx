@@ -9,6 +9,7 @@
  * Guard: src/components/declutter/declutterMilesFrom.test.tsx.
  */
 import { MapPin } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { offerAsk, type OriginAsk } from "./DeclutterBrowseBar";
 import { t, useLanguage } from "@/lib/i18n/language";
@@ -89,6 +90,33 @@ export function DeclutterMilesOrigin({ ask, onChange }: { ask: OriginAsk; onChan
       <span className="min-w-0">{milesFromWords(ask)}</span>
       <Button type="button" variant="link" size="sm" data-miles-origin-change="" className="shrink-0 px-1 text-ds-13 font-semibold" onClick={onChange}>
         {t("decl.loc.change")}
+      </Button>
+    </div>
+  );
+}
+
+/**
+ * DEC-003 follow-up: a signed-in member with no position and no ZIP code on file sees no miles and, before this, no word
+ * on why. Browse says "Use your location to see how far items are", with Use my location and "Add your ZIP" (Profile);
+ * after a refused ask only Add your ZIP stays.
+ * Not with a distance in the link (DeclutterSavedNear says that case) and not for a guest (no profile).
+ */
+export function DeclutterAddZip({ ask, maxMiles }: { ask: OriginAsk; maxMiles: number | null }) {
+  const { t } = useLanguage();
+  const { origin } = ask;
+  if (origin.status !== "none" || origin.zipOnFile || ask.guest || maxMiles !== null) return null;
+  return (
+    <div data-add-zip="" className="flex min-h-11 flex-wrap items-center gap-x-1.5 gap-y-1 text-ds-13 text-muted-foreground">
+      <MapPin className="h-4 w-4 shrink-0" aria-hidden />
+      {/* Once the device was asked (and said no), its note says why; the line stops offering location, the ZIP stays. */}
+      {!ask.asked && <span className="min-w-0">{t("decl.mf.useLoc")}</span>}
+      {!ask.asking && offerAsk(ask) && (
+        <Button type="button" variant="link" size="sm" data-add-zip-ask="" className="shrink-0 px-1 text-ds-13 font-semibold" onClick={ask.askDevice}>
+          {ask.asked ? t("decl.mf.tryAgain") : t("decl.mf.useMine")}
+        </Button>
+      )}
+      <Button asChild size="sm" variant="link" className="shrink-0 px-1 text-ds-13 font-semibold">
+        <Link to="/profile?tab=profile" data-add-zip-link="">{t("decl.mf.addZip")}</Link>
       </Button>
     </div>
   );

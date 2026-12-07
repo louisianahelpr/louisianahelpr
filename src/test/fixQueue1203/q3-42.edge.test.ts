@@ -8,6 +8,8 @@
  * @mutate supabase/functions/declutter-money/index.ts |       subject: title, |       subject: es ? "Su reembolso de Declutter" : "Your Declutter refund",
  * @mutate supabase/functions/declutter-money/index.ts |       actionLabel: es ? "Ver su pedido" : "See your order", |       actionLabel: es ? "Abrir Comprando" : "Open your Declutter cart",
  * @mutate supabase/functions/declutter-money/index.ts | await tellBuyerRefunded(admin, r.buyer_id, cardCents, giftCents, r.order_id); | await tellBuyerRefunded(admin, r.buyer_id, cardCents, giftCents);
+ * @mutate supabase/functions/declutter-money/index.ts |   if (!es) return items; |   return items;
+ * @mutate supabase/functions/declutter-money/index.ts | .replace(/^(".*") and (".*")$/, "$1 y $2"); | ;
  */
 import { beforeEach, describe, expect, it } from "vitest";
 import { loadEdgeFunction } from "../edge/harness";
@@ -76,11 +78,31 @@ describe("DEC-270 / FTU-0815: the refund email names the item and opens the orde
     expect(r?.props.actionLabel).not.toMatch(/cart/i);
   });
 
-  it("DEC-270: in Spanish too", async () => {
-    await runMoney("es", "Oak dresser and 1 more item");
+  it("DEC-270 FTU-0815: in Spanish the whole subject is Spanish, joining words included", async () => {
+    await runMoney("es", '"Oak dresser" and 2 more items');
     const { sent, r } = refundEmail();
-    expect(sent.map((e) => e.subject)).toEqual(["Su reembolso por Oak dresser and 1 more item"]);
+    expect(sent.map((e) => e.subject)).toEqual(['Su reembolso por "Oak dresser" y 2 artículos más']);
+    expect(r?.props.title).toBe('Su reembolso por "Oak dresser" y 2 artículos más');
+    expect(sent[0]?.subject).not.toMatch(/\b(and|more|items?)\b/);
     expect(r?.props.actionLabel).toBe("Ver su pedido");
+  });
+
+  it("DEC-270 FTU-0815: two names in Spanish join with y; one more item is singular", async () => {
+    await runMoney("es", '"Oak dresser" and "Lamp"');
+    expect(refundEmail().sent.map((e) => e.subject)).toEqual(['Su reembolso por "Oak dresser" y "Lamp"']);
+    resetEmailMocks();
+    await runMoney("es", '"Oak dresser" and 1 more item');
+    expect(refundEmail().sent.map((e) => e.subject)).toEqual(['Su reembolso por "Oak dresser" y 1 artículo más']);
+  });
+
+  it("DEC-270 FTU-0815: the SQL's no-items answer (your item) is not a name, so the plain title stays", async () => {
+    await runMoney("es", "your item");
+    expect(refundEmail().sent.map((e) => e.subject)).toEqual(["Su reembolso de Declutter"]);
+  });
+
+  it("DEC-270: English keeps the names as the SQL gives them", async () => {
+    await runMoney(null, '"Oak dresser" and 2 more items');
+    expect(refundEmail().sent.map((e) => e.subject)).toEqual(['Your refund for "Oak dresser" and 2 more items']);
   });
 
   it("DEC-270: names it can't read keep the old title, still opening the order", async () => {

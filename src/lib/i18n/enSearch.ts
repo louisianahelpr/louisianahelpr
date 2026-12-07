@@ -41,6 +41,19 @@ export const enSearch = {
   "srch.onHold": "On hold",
   // SHO-015: past 20 shops, the way on to Shops Browse with the same words.
   "srch.seeAllShops": "See all {n} in Shops",
+  // FTU-0193 / FTU-1683 / FTU-0044 / V-089 / V-088 (fix queue 12-03): Helprs in search, the hire line, the start rows.
+  "srch.helprs": "Helprs you can hire",
+  "srch.helprsSeeAll": "See all Helprs for {skill}",
+  "srch.where": "Results from all over Louisiana.",
+  "srch.hireLead": "Need this done?",
+  "srch.postJob": "Post a job",
+  "srch.or": "or",
+  "srch.findHelpr": "Find a Helpr",
+  "srch.findHelprLower": "find a Helpr",
+  "srch.startJobs": "Jobs people posted",
+  "srch.startDeclutter": "Used items for sale",
+  "srch.startHire": "Hire a Helpr",
+  "srch.hireChipAria": "Hire a Helpr for {skill}",
 } as const;
 
 addEnglish(enSearch);

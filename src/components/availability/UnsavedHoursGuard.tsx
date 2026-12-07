@@ -1,7 +1,8 @@
 import { useCallback, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { useLeaveGuard } from "@/hooks/useLeaveGuard";
+import { hasInAppHistory } from "@/lib/inAppHistory";
 import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
@@ -11,6 +12,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
  */
 export function UnsavedHoursGuard() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [ask, setAsk] = useState<{ to: string | null } | null>(null);
   const [leaving, setLeaving] = useState(false);
   const onBlocked = useCallback((to: string | null) => setAsk({ to }), []);
@@ -26,8 +28,11 @@ export function UnsavedHoursGuard() {
         const to = ask?.to ?? null;
         setLeaving(true);
         setAsk(null);
+        // Back (null): step back only onto an in-app entry; a page opened cold from a link goes home instead of
+        // walking out of the app (L005, backNeverLeavesTheApp.test.ts).
         if (to) navigate(to);
-        else navigate(-1);
+        else if (hasInAppHistory(location.key)) navigate(-1);
+        else navigate("/", { replace: true });
       }}
       secondaryLabel={wordInLang("jh.a.stay", "Keep editing")}
     />

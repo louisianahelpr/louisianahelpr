@@ -343,12 +343,12 @@ export const enAccount = {
   "ref.toCashOut": "To cash out",
   "ref.cashOutTitle": "Cash out credits",
   "ref.toStripe": "${amount} → Stripe payout account",
-  "ref.connect": "Connect Stripe to cash out",
+  "ref.connect": "You can cash this out once you've been hired for a job or sold something. It stays here until then.",
   "ref.cashingOut": "Cashing out",
   "ref.step1": "Share your code with friends",
   "ref.step2": "They enter it at sign-up, or within 7 days of joining",
   "ref.step3": "You each get $5 once you have both finished a job or a Declutter sale or purchase",
-  "ref.step4": "Cash out directly to your Stripe account",
+  "ref.step4": "Cash out to your bank once your payout account is set up",
   // Fix queue 1203 Q4-10 DEC-138: a gift works in Declutter too.
   "gc.shopDeclutter": "Shop Declutter",
   "gc.atCheckout": "At Declutter checkout, pick Use my gift card.",
@@ -463,6 +463,8 @@ export const enAccount = {
   "cred.rejectedBody": "Send a new copy that fixes the reason below.",
   "cred.badgeBenefit": "People hiring see this badge on your profile.",
   "ref.copyLinkFailed": "Couldn't copy. Your link is {url}",
+  "ref.setUpLine": "Set up payouts to cash this out.",
+  "ref.setUp": "Set up payouts",
   "cred.rejectedNoReason": "Send a new copy.",
   "cred.rejectedWhen": "We usually review it {window}. Until then, your verified badge isn't visible to people hiring.",
   // FTU-0632: Saved Helprs filtered to a skill nobody saved has.

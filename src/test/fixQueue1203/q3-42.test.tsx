@@ -17,6 +17,10 @@
  * @mutate src/components/declutter/BuyerCheckWindow.tsx | <p className="text-ds-12 text-muted-foreground">{t("drf.check.final")}</p> | <p className="text-ds-12 text-muted-foreground">After that the sale is final and the seller is paid.</p>
  * @mutate src/components/declutter/ReturnLabelPanel.tsx | <p className="text-ds-14 font-semibold">{t("drt.label.sendBack")}</p> | <p className="text-ds-14 font-semibold">Send the item back</p>
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx | label: t("drf.full"), | label: "Refund in full",
+ * @mutate src/components/savedSearches/SaveSearchSheet.tsx | {paused ? t("srch.ss.paused") : "On"} | {"On"}
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx | <DeclutterAddZip ask={ask} maxMiles={maxMiles} /> |
+ * @mutate src/components/declutter/DeclutterMilesFrom.tsx |   if (origin.status !== "none" \|\| origin.zipOnFile \|\| ask.guest \|\| maxMiles !== null) return null; |   return null;
+ * @mutate src/lib/declutter/refundReturns.ts | toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { | toLocaleDateString([], {
  * @mutate src/lib/declutter/refundRequests.ts |   get buyer(): string { return t("drf.inFull.buyer"); }, |   get buyer(): string { return "Refunded in full to your card."; },
  */
 import { readFileSync } from "node:fs";
@@ -33,27 +37,34 @@ import "@/lib/i18n/enSearch";
 import "@/lib/i18n/enNotifPrefs";
 import { esDeclRefund } from "@/lib/i18n/esDeclRefund";
 import type { RefundRequestView } from "@/lib/declutter/refundRequests";
+import type { SearchDraft } from "@/lib/savedSearches";
 import type { OriginAsk } from "@/components/declutter/DeclutterBrowseBar";
 import type { DeclutterOrigin } from "@/components/declutter/useDeclutterOrigin";
 
-const state = vi.hoisted(() => ({ view: null as unknown }));
+const state = vi.hoisted(() => ({ view: null as unknown, paused: false }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 vi.mock("@/lib/declutter/handover", () => ({
   fetchMyHandover: async (orderId: string) => ({ order_id: orderId, confirmed_by: "auto", picked_up_at: null }),
   handoverPhotoUrl: async (p: string) => `https://unit-test.invalid/${p}`,
   uploadProblemPhoto: async () => "x",
 }));
+vi.mock("@/lib/savedSearches", async (orig) => {
+  const real = await orig<typeof import("@/lib/savedSearches")>();
+  return { ...real, fetchPaused: async () => state.paused };
+});
 vi.mock("@/lib/declutter/refundRequests", async (orig) => {
   const real = await orig<typeof import("@/lib/declutter/refundRequests")>();
   return { ...real, fetchRefundRequestView: async () => state.view };
 });
 
 import { ItemCard } from "@/components/declutter/DeclutterItemCard";
-import { DeclutterMilesOrigin } from "@/components/declutter/DeclutterMilesFrom";
+import { DeclutterAddZip, DeclutterMilesOrigin } from "@/components/declutter/DeclutterMilesFrom";
 import { DeclutterRefundPanel } from "@/components/declutter/DeclutterRefundRequest";
 import { SellerSideFields } from "@/components/declutter/DeclutterRefundSellerSide";
 import { REFUNDED_IN_FULL } from "@/lib/declutter/refundRequests";
 import { decidesBy } from "@/lib/declutter/decideBy";
+import { returnDayWords } from "@/lib/declutter/refundReturns";
+import { SaveSearchSheet } from "@/components/savedSearches/SaveSearchSheet";
 
 const src = (p: string) => blankComments(readFileSync(join(process.cwd(), p), "utf8"));
 
@@ -119,6 +130,36 @@ describe("DEC-003 / FTU-0704 / FTU-1063: a card says where the item is with no m
   });
 });
 
+describe("DEC-003 follow-up: no position and no ZIP on file says how to get miles", () => {
+  const none = (o: Partial<OriginAsk> = {}): OriginAsk => ({ origin: { status: "none", zipOnFile: false }, askDevice: () => {}, asked: false, asking: false, canAskAgain: true, deviceNote: null, zip: null, ...o });
+  const show = (a: OriginAsk, maxMiles: number | null = null) => render(<MemoryRouter><DeclutterAddZip ask={a} maxMiles={maxMiles} /></MemoryRouter>).container;
+
+  it("DEC-003: a member with no ZIP sees the use-location line and an Add your ZIP link to Profile", () => {
+    const c = show(none());
+    expect(c.textContent).toContain("Use your location to see how far items are");
+    const link = c.querySelector<HTMLAnchorElement>("[data-add-zip-link]");
+    expect(link?.textContent).toBe("Add your ZIP");
+    expect(link?.getAttribute("href")).toBe("/profile?tab=profile");
+    expect(src("src/components/declutter/DeclutterBrowseView.tsx")).toContain("<DeclutterAddZip ask={ask} maxMiles={maxMiles} />");
+  });
+
+  it("DEC-003: not for a guest, a ZIP on file, a distance in the link, or a known place", () => {
+    expect(show(none({ guest: true })).innerHTML).toBe("");
+    expect(show(none({ origin: { status: "none", zipOnFile: true } })).innerHTML).toBe("");
+    expect(show(none(), 10).innerHTML).toBe("");
+    const refused = show(none({ asked: true, canAskAgain: true }));
+    expect(refused.textContent).not.toMatch(/Use your location/);
+    expect(refused.querySelector("[data-add-zip-link]")?.textContent).toBe("Add your ZIP");
+    expect(show(none({ origin: { status: "ready", lat: 30.2, lng: -92.0, source: "parish", approximate: true } })).innerHTML).toBe("");
+  });
+
+  it("DEC-003: the link has a Spanish twin", async () => {
+    setLang("es");
+    await ensureLangLoaded();
+    expect(t("decl.mf.addZip")).toBe("Agregue su código postal");
+  });
+});
+
 describe("DEC-035 / FTU-0209: the save-search sheet says what happens and names the real Settings row", () => {
   it("DEC-035 FTU-0209: the in-app line is plain, names Settings › Notifications › its row, in English and Spanish", () => {
     const sheet = src("src/components/savedSearches/SaveSearchSheet.tsx");
@@ -131,6 +172,48 @@ describe("DEC-035 / FTU-0209: the save-search sheet says what happens and names 
     expect(t("np.l.declutter_wanted")).toBe("Wanted and saved searches");
     expect(t("np.l.job_matches")).toBe("New job alerts");
     expect(src("src/components/notificationPreferences/constants.tsx")).toContain('label: "Wanted and saved searches", description:');
+  });
+
+  const DRAFT: SearchDraft = { section: "declutter", query: "dresser", category: null, minDollars: null, maxDollars: null, radiusMiles: null };
+  const sheet = () => render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter>
+        <SaveSearchSheet open onOpenChange={() => {}} userId="u1"
+          draft={DRAFT} />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+
+  it("FTU-0209: with all alerts paused, In the app says Paused and how to turn them back on, not On", async () => {
+    state.paused = true;
+    sheet();
+    await waitFor(() => expect(screen.getByTestId("save-search-app-state").textContent).toBe("Paused"));
+    expect(screen.getByTestId("save-search-paused-line").textContent).toBe("Turn alerts back on in Saved searches.");
+    state.paused = false;
+  });
+
+  it("FTU-0209: alerts not paused still say On, with no paused line", async () => {
+    state.paused = false;
+    sheet();
+    await waitFor(() => expect(screen.getByTestId("save-search-app-state").textContent).toBe("On"));
+    expect(screen.queryByTestId("save-search-paused-line")).toBeNull();
+  });
+
+  it("FTU-0209: the paused words have Spanish twins", async () => {
+    setLang("es");
+    await ensureLangLoaded();
+    expect(t("srch.ss.paused")).toBe("En pausa");
+    expect(t("srch.ss.pausedLine")).toBe("Vuelva a activar las alertas en Búsquedas guardadas.");
+  });
+
+  it("DEC-230: the return day is in the app's language, not the phone's", async () => {
+    setLang("es");
+    await ensureLangLoaded();
+    expect(returnDayWords("2026-10-30")).toMatch(/^vie/i);
+    expect(returnDayWords("2026-10-30")).toMatch(/30/);
+    expect(returnDayWords("2026-10-30")).not.toMatch(/Fri|Oct/);
+    setLang("en");
+    expect(returnDayWords("2026-10-30")).toMatch(/Fri.*Oct 30/);
   });
 
   it("DEC-035: in Spanish the line and the row name match", async () => {

@@ -144,6 +144,8 @@ export const enDeclBrowse = {
   "decl.fv.intro": "Free from neighbors. Open one, pick a pickup time and ask. The giver picks who gets it. Nothing is charged.",
   "decl.fv.giveAway": "Give something away",
   "decl.fv.farther": "Farther away",
+  // DEC-003 follow-up: no position and no ZIP code on file; the link opens Profile.
+  "decl.mf.addZip": "Add your ZIP",
 } as const;
 
 addEnglish(enDeclBrowse);

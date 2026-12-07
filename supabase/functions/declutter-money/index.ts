@@ -346,6 +346,19 @@ async function refundedItemsNamed(admin: Db, orderId: string | null): Promise<st
 }
 
 /**
+ * DEC-270 / FTU-0815 review: declutter_order_items_named joins the names in English ('"A" and "B"', '"A" and 2 more
+ * items'), so a Spanish title read "Su reembolso por Oak dresser and 1 more item". In Spanish the joining words are put
+ * into Spanish. Its no-items answer ("your item") is not a name, so the email keeps its plain title then.
+ */
+function itemsInLang(items: string | null, es: boolean): string | null {
+  if (!items || items === "your item") return null;
+  if (!es) return items;
+  return items
+    .replace(/ and (\d+) more items?$/, (_m, n: string) => ` y ${n} ${n === "1" ? "artículo más" : "artículos más"}`)
+    .replace(/^(".*") and (".*")$/, "$1 y $2");
+}
+
+/**
  * Best-effort money email (row 44). Never throws: the money already moved.
  * A receipt, so it always goes: no notification switch gates it (Q2466, lead 2026-11-01). Settings' Declutter Refunds
  * row shows "Refund receipts are always emailed" instead of an Email switch, and the Terms say the same.
@@ -372,7 +385,7 @@ async function tellBuyerRefunded(admin: Db, buyerId: string | null, cents: numbe
     // button, sign-off, settings footer), with the same words and the same link.
     // DEC-270 / FTU-0815: the email names the item ("Your refund for Lamp") and opens that order, so a buyer with two
     // orders knows which one it is. The refund is on a purchase, not in the cart. Unreadable names keep the old title.
-    const items = await refundedItemsNamed(admin, orderId);
+    const items = itemsInLang(await refundedItemsNamed(admin, orderId), es);
     const title = items
       ? (es ? `Su reembolso por ${items}` : `Your refund for ${items}`)
       : (es ? "Su reembolso de Declutter" : "Your Declutter refund");

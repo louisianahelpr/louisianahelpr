@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction } from "@/components/ui/sheet";
@@ -8,7 +8,7 @@ import { report } from "@/lib/errorLogger";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enSearch";
-import { createSavedSearch, extrasAsColumns, fetchSavedSearches, sameSearch, savedSearchSaveError, defaultName, filterWords, SECTION_LABEL, type SavedSearchSection, type SearchDraft } from "@/lib/savedSearches";
+import { createSavedSearch, extrasAsColumns, fetchPaused, fetchSavedSearches, sameSearch, savedSearchSaveError, defaultName, filterWords, SECTION_LABEL, type SavedSearchSection, type SearchDraft } from "@/lib/savedSearches";
 
 export const SAVED_SEARCHES_KEY = ["saved-searches"] as const;
 
@@ -43,6 +43,9 @@ export function SaveSearchSheet({
   const [section, setSection] = useState<SavedSearchSection>(draft.section);
   const [email, setEmail] = useState(true);
   const [saving, setSaving] = useState(false);
+  // FTU-0209: "Pause all alerts" stops every saved search's alerts, so the sheet says Paused, not On. The Saved
+  // searches tab's own read (one cache key).
+  const paused = useQuery({ queryKey: [...SAVED_SEARCHES_KEY, "paused", userId], enabled: open && !!userId, queryFn: () => fetchPaused(userId) }).data === true;
   useEffect(() => {
     if (open) {
       setSection(draft.section);
@@ -130,8 +133,9 @@ export function SaveSearchSheet({
               <span className="block font-sans text-ds-13 text-muted-foreground">
                 {section === "declutter" ? t("srch.ss.appDecl") : t("srch.ss.appJobs")}
               </span>
+              {paused && <span className="block font-sans text-ds-13 text-muted-foreground" data-testid="save-search-paused-line">{t("srch.ss.pausedLine")}</span>}
             </span>
-            <span className="font-sans font-semibold text-ds-13 text-muted-foreground">On</span>
+            <span className="font-sans font-semibold text-ds-13 text-muted-foreground" data-testid="save-search-app-state">{paused ? t("srch.ss.paused") : "On"}</span>
           </div>
           <div className="flex items-center gap-3 px-4 py-3 min-h-[56px]">
             <span className="flex-1 min-w-0">

@@ -466,4 +466,5 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.fv.giveAway": "Regalar algo",
   "decl.fv.giveAwayFab": "Regalar",
   "decl.fv.farther": "Más lejos",
+  "decl.mf.addZip": "Agregue su código postal",
 };

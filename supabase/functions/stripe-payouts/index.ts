@@ -6,6 +6,7 @@ import { corsHeadersFull as corsHeaders } from "../_shared/cors.ts";
 import { isUnusableConnectAccountError } from "../_shared/stripeAccountUsable.ts";
 import { stripeModeForParties, stripeModeRefusedResponse, StripeModeRefused, stripeSecretKeyFor } from "../_shared/stripeMode.ts";
 import { isPayoutId, payoutDetail } from "./payoutDetail.ts";
+import { isPayoutYear, payoutsForYear, toPayoutRow } from "./payoutPages.ts";
 
 interface PayoutSummary {
   connected: boolean;
@@ -23,6 +24,8 @@ interface PayoutSummary {
     created: number;
     description: string | null;
   }>;
+  /** JOB-335: Stripe has older payouts than this page (Payout history's "Show older"). */
+  has_more?: boolean;
 }
 
 serve(async (req) => {
@@ -62,7 +65,7 @@ serve(async (req) => {
     // Board 177: `{ payout_id }` asks for ONE payout's lines (payoutDetail.ts).
     // Only the id comes from the body; the account it is read on is the
     // caller's own, from their profile row below.
-    const body = await req.json().catch(() => ({})) as { payout_id?: unknown };
+    const body = await req.json().catch(() => ({})) as { payout_id?: unknown; year?: unknown; starting_after?: unknown };
     const wantsDetail = body && typeof body === "object" && "payout_id" in body;
     const payoutId = wantsDetail ? body.payout_id : null;
     if (wantsDetail) {
@@ -71,6 +74,16 @@ serve(async (req) => {
           headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400,
         });
       }
+    }
+
+    // JOB-335: `{ year }` is every payout that arrived that year (the tax CSV, the 1099-K figure); `{ starting_after }`
+    // is the next page older than a payout the caller has (Payout history). Both read the caller's own account.
+    const wantsYear = !wantsDetail && body && typeof body === "object" && "year" in body;
+    const wantsOlder = !wantsDetail && !wantsYear && body && typeof body === "object" && "starting_after" in body;
+    if ((wantsYear && !isPayoutYear(body.year)) || (wantsOlder && !isPayoutId(body.starting_after))) {
+      return new Response(JSON.stringify({ error: "We couldn't read that list of payouts." }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400,
+      });
     }
 
     // Look up Stripe Connect account from profile.
@@ -141,6 +154,24 @@ serve(async (req) => {
       }
     }
 
+    if (wantsYear || wantsOlder) {
+      try {
+        const page = wantsYear
+          ? { payouts: await payoutsForYear((params, opts) => stripe.payouts.list(params, opts), accountId, body.year as number), has_more: false }
+          : await stripe.payouts.list({ limit: 20, starting_after: body.starting_after as string }, { stripeAccount: accountId })
+            .then((l) => ({ payouts: l.data.map(toPayoutRow), has_more: l.has_more }));
+        return new Response(JSON.stringify(wantsYear ? { year: body.year, ...page } : page), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200,
+        });
+      } catch (pageErr) {
+        // The same "not connected" answer as the summary below for an account Stripe will not serve.
+        if (!isUnusableConnectAccountError(pageErr)) throw pageErr;
+        return new Response(JSON.stringify({ payouts: [], has_more: false }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200,
+        });
+      }
+    }
+
     // Fetch account status, balance and recent payouts in parallel.
     //
     // An account Stripe will not serve at all (deleted, or created in the other
@@ -174,16 +205,8 @@ serve(async (req) => {
       available: balance.available.map((b) => ({ amount: b.amount, currency: b.currency })),
       pending: balance.pending.map((b) => ({ amount: b.amount, currency: b.currency })),
       instant_available: balance.instant_available?.map((b) => ({ amount: b.amount, currency: b.currency })),
-      payouts: payoutsList.data.map((p) => ({
-        id: p.id,
-        amount: p.amount,
-        currency: p.currency,
-        status: p.status,
-        arrival_date: p.arrival_date,
-        method: p.method,
-        created: p.created,
-        description: p.description,
-      })),
+      payouts: payoutsList.data.map(toPayoutRow),
+      has_more: payoutsList.has_more,
     };
 
     return new Response(JSON.stringify(result), {

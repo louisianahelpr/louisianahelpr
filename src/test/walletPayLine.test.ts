@@ -59,8 +59,8 @@ describe("board 186: the pay line names only live wallets", () => {
     const form = blankComments(readFileSync("src/pages/post-job/FormStep.tsx", "utf8"));
     expect(form).not.toMatch(/isn't charged until/);
     // The Stripe page: under the Pay button, the real hold, card and bank told apart.
-    expect(CARD_HOLD_COPY.checkout(2500)).toBe("Pay by card and it's held for $25, not charged: you're only charged when you hire someone. Pay by bank and it's charged now. Either way the money is held until the job is done.");
-    expect(CARD_HOLD_COPY.checkout(4200, 200)).toContain("held for $42, including the one-time $2 setup fee, not charged");
+    expect(CARD_HOLD_COPY.checkout(2500)).toBe("Paying by card? Your card is held for $25, not charged. You're only charged when you hire someone. Paying by bank? It's charged now. Either way, the money is held until the job is done.");
+    expect(CARD_HOLD_COPY.checkout(4200, 200)).toContain("held for $42, including the one-time $2 setup fee (charged once per account), not charged");
     const edge = blankComments(readFileSync("supabase/functions/create-payment/index.ts", "utf8"));
     expect(edge).toContain("...(holdPlan ? { custom_text: { submit: { message: CARD_HOLD_COPY.checkout(threeDSCents, owesOnboardingFee ? onboardingFeeCents : 0) } } } : {}),");
   });

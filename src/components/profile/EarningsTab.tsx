@@ -210,7 +210,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   const rangeTips = sumHelperTipDollars(rangeTipRows);
 
   // 1099-K banner: shown once YTD payouts cross the federal gross threshold, dismissible per user per year.
-  const { ytdYear, show1099Banner, dismiss1099Banner } = use1099kBanner(helperId, stripeData?.payouts);
+  const { ytdYear, show1099Banner, dismiss1099Banner } = use1099kBanner(helperId, stripeData?.payouts, stripeData?.has_more);
 
   /* Stripe-backed bones: each part holds its own slot while Stripe answers. Drawn only for a profile with a Stripe
      account (data-aware, owner 2026-10-03): without one there is no wallet and no bank payouts. */
@@ -236,7 +236,9 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
         rightSlot={
           <EarningsToolsMenu
             onExportPdf={() => setExportDialogOpen(true)}
-            onExportCsv={handleExportCSV}
+            onExportCsv={() => void handleExportCSV(ytdYear)}
+            onExportCsvLastYear={() => void handleExportCSV(ytdYear - 1)}
+            lastYear={ytdYear - 1}
             onNavigatePayment={scrollToPayoutAccount}
             hasExportable={hasExportable}
           />

@@ -299,11 +299,12 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
             ]);
             if ((count ?? 0) >= 2 && !prof?.auto_release_on_complete) {
               safeStorage.setItem(OFFER_KEY, new Date().toISOString());
-              toast("Enjoying smooth jobs?", {
+              // FTU-0431: the same words as the setting on After a job (AutoTip.tsx), in sentence case.
+              toast("Want us to approve finished jobs for you?", {
                 description:
-                  "Turn on Instant Release to approve automatically when your Helpr marks done with photo proof. They're paid 3 days later.",
+                  "When your Helpr marks a job done with photo proof, we approve it for you right away. You still have 48 hours to tell us if something wasn't done right. Your Helpr is paid 3 days after we approve it.",
                 duration: 10_000,
-                action: { label: "Turn It On", onClick: () => { window.location.href = "/profile?tab=auto_tip"; } },
+                action: { label: "Turn it on", onClick: () => { window.location.href = "/profile?tab=auto_tip"; } },
               });
             }
           }

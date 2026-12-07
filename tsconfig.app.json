@@ -160,6 +160,7 @@
     "supabase/functions/_shared/appleSignIn.ts",
     "supabase/functions/_shared/seedBoundary.ts",
     "supabase/functions/stripe-payouts/payoutDetail.ts",
+    "supabase/functions/stripe-payouts/payoutPages.ts",
     "supabase/functions/_shared/requireConfirmedEmail.ts",
     "supabase/functions/_shared/caughtMessage.ts",
     "supabase/functions/_shared/featureSwitch.ts",

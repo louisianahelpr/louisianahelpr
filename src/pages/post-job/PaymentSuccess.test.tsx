@@ -187,7 +187,7 @@ describe("PaymentSuccess", () => {
       jobsLookup = { data: { budget: 40, category: "cleaning", payment_status: "held", customer_id: POSTER }, error: null };
       cardHoldRead = { data: [{ state: "authorized", amount_cents: 4200, onboarding_fee_cents: 200 }], error: null };
       renderAt();
-      await screen.findByText(/your card is on hold for \$42, including the one-time \$2 setup fee\..*you pay the \$2 once: if it's already paid by then, you're charged \$40\./i);
+      await screen.findByText(/your card is on hold for \$42, including the one-time \$2 setup fee \(charged once per account\)\. you're only charged when you hire someone\./i);
     });
     it("a far-out job's saved card says when the hold comes", async () => {
       jobsLookup = { data: { budget: 120, category: "cleaning", payment_status: "held", customer_id: POSTER }, error: null };

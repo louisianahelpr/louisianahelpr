@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { ListRow } from "@/components/ui/ListRow";
@@ -16,6 +17,7 @@ import { report } from "@/lib/errorLogger";
 import { useEarningsData } from "@/components/profile/earningsTab/useEarningsData";
 import { formatCents } from "@/components/profile/earningsTab/earningsTabHelpers";
 import type { StripePayout } from "@/components/profile/earningsTab/types";
+import { fetchOlderPayouts } from "@/components/profile/earningsTab/payoutPagesRead";
 import { NextStep, type NextStepValue } from "@/components/ui/NextStep";
 import { Button } from "@/components/ui/button";
 import { getLang } from "@/lib/i18n/currentLang";
@@ -232,7 +234,24 @@ export default function PayoutHistory({ onBack }: { onBack?: () => void }) {
   const { stripeData, stripeLoading, stripeError, refreshing, handleRefresh } = useEarningsData(user?.id ?? "");
   // Owner ruling 2026-10-23: payout setup is paused; no "set up payouts" ask.
   const setupPaused = usePayoutSetupPaused();
-  const payouts = stripeData?.payouts ?? [];
+  // JOB-335 / FTU-1339: the summary is the newest 20 payouts; "Show older" reads the next 20 each tap.
+  const [older, setOlder] = useState<{ rows: StripePayout[]; hasMore: boolean } | null>(null);
+  const [olderState, setOlderState] = useState<"idle" | "loading" | "failed">("idle");
+  const payouts = [...(stripeData?.payouts ?? []), ...(older?.rows ?? [])];
+  const hasOlder = older ? older.hasMore : stripeData?.has_more === true;
+  const showOlder = async () => {
+    const last = payouts[payouts.length - 1];
+    if (!last || olderState === "loading") return;
+    setOlderState("loading");
+    try {
+      const page = await fetchOlderPayouts(last.id);
+      setOlder((prev) => ({ rows: [...(prev?.rows ?? []), ...page.payouts], hasMore: page.hasMore }));
+      setOlderState("idle");
+    } catch (err) {
+      report(err, { severity: "warning", tags: { source: "PayoutHistory.older" } });
+      setOlderState("failed");
+    }
+  };
   const open = payoutId ? payouts.find((p) => p.id === payoutId) : undefined;
 
   const openPayout = (id: string) => {
@@ -290,6 +309,12 @@ export default function PayoutHistory({ onBack }: { onBack?: () => void }) {
       ) : (
         <div className="space-y-2">
           {payouts.map((p) => <PayoutRow key={p.id} p={p} onOpen={() => openPayout(p.id)} />)}
+          {olderState === "failed" && <p role="alert" className="text-ds-13 px-1" style={quiet}>{t("mny.ph.olderFailed")}</p>}
+          {hasOlder && (
+            <Button type="button" variant="outline" size="sm" className="rounded-full" data-payout-history-older="" disabled={olderState === "loading"} onClick={() => void showOlder()}>
+              {t("mny.ph.older")}
+            </Button>
+          )}
         </div>
       )}
     </ProfileTabBody>

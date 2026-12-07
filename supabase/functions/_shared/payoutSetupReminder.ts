@@ -15,10 +15,10 @@ export const PAYOUT_SETUP_REMINDER_TYPE = "financial_alerts";
 
 const HIRED_TITLE = "You're hired. Set up payouts to get paid.";
 const HIRED_BODY =
-  "The job is yours. Stripe checks your ID and adds your bank in one short step, a few minutes, once. Your pay for this job is held safely until it's done.";
+  "The job is yours. Add your bank with Stripe so you can get paid. It takes a few minutes, once. Your pay for this job is held safely until it's done.";
 const NUDGE_TITLE = "Finish payout setup to get paid";
 const NUDGE_BODY =
-  "You have a job on Helpr. Finish your payout setup (Stripe ID check and bank, a few minutes) so your pay can reach you.";
+  "You have a job on Helpr. Add your bank with Stripe, a few minutes once, so your pay can reach you.";
 
 /** Owner 2026-10-30: payout account ready, ID outstanding: this notice asks for the ID alone. */
 export const IDENTITY_REMINDER_LINK = "/home?verify_id=1";
@@ -40,7 +40,7 @@ export function payoutSetupReminderCopy(stage: PayoutSetupReminderStage, jobTitl
     const job = jobTitle?.trim() ? `"${jobTitle.trim()}"` : "your job";
     return {
       title: NUDGE_TITLE,
-      message: `Your pay from ${job} is held until your payout account is ready. Finish your payout setup (Stripe ID check and bank, a few minutes) so it can reach you.`,
+      message: `Your pay from ${job} is held until your payout account is ready. Add your bank with Stripe, a few minutes once, so it can reach you.`,
     };
   }
   return { title: NUDGE_TITLE, message: NUDGE_BODY };

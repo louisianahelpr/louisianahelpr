@@ -37,6 +37,24 @@ const UNIT_MARK =
  *  out-of-range border are theirs. */
 const INVALID_FIELD = "border-[hsl(var(--burnt-sienna)/0.6)]";
 
+/** V-333 / FTU-0431: what the switch does for the poster, what the Helpr Guarantee is, and when the Helpr is paid
+ *  (instantReleaseSaysThreeDays.test.ts ties that to the payout code). No "instant", no stacked wait times. */
+const INSTANT_RELEASE_DESC =
+  "When your Helpr marks the job done with photo proof, we approve it for you right away. You still have 48 hours to tell us if something wasn't done right. That's the Helpr Guarantee. Your Helpr is paid 3 days after we approve it.";
+
+/** The $150 worked example for a tip setting: null when the amount is not a valid one. */
+function tipExample(mode: Mode, amount: number | null, cap: number | null) {
+  const uncapped = mode === "percent" && amount != null ? (150 * amount) / 100 : null;
+  const example = uncapped != null ? Math.min(Math.round(uncapped), cap ?? Infinity) : mode === "fixed" && amount != null ? amount : null;
+  return { uncapped, example, cappedByMax: uncapped != null && example != null && example < Math.round(uncapped) };
+}
+
+/** FTU-0419: the Save button names what it saves ("Save 18% tip", "Save $7 tip"). */
+function saveLabel(mode: Mode, amount: number | null): string {
+  if (amount == null || mode === "off") return "Save tip amount";
+  return mode === "percent" ? `Save ${amount}% tip` : `Save $${formatPriceExact(amount)} tip`;
+}
+
 /**
  * "After a Job" — everything that happens automatically once a job is finished.
  *
@@ -82,6 +100,8 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
   const justSavedTimer = useRef<number>();
   useEffect(() => () => window.clearTimeout(justSavedTimer.current), []);
   const [loaded, setLoaded] = useState(false);
+  // FTU-0419: what the DATABASE holds. The switch line and "Not saved yet" read this, never the unsaved pills/fields.
+  const [saved, setSaved] = useState<{ mode: Mode; value: number | null; cap: number | null }>({ mode: "off", value: null, cap: null });
   // "Other" is chosen explicitly (or seeded from a value no pill matches), so
   // tapping it with 15% still selected opens the field instead of doing nothing.
   const [other, setOther] = useState(false);
@@ -101,6 +121,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
       auto_release_on_complete?: boolean | null;
     };
     setMode(p.auto_tip_mode ?? "off");
+    setSaved({ mode: p.auto_tip_mode ?? "off", value: p.auto_tip_value ?? null, cap: p.auto_tip_cap ?? null });
     setAutoRelease(p.auto_release_on_complete ?? false);
     if (p.auto_tip_value != null) setValue(String(p.auto_tip_value));
     if (p.auto_tip_cap != null) setCap(String(p.auto_tip_cap));
@@ -187,6 +208,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
     // happened to be on screen. The realtime `profiles` subscription in
     // useCurrentUser usually invalidates this already, but it is best-effort
     // (and drops on a cold native socket) — this makes the read-back certain.
+    setSaved({ mode, value: mode === "off" ? null : numericValue, cap: mode === "percent" ? numericCap : null });
     void refresh();
     void hapticLight();
     setJustSaved(true);
@@ -195,32 +217,19 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
   };
 
   // A worked example beats a description. $150 is close to the median job.
-  const uncapped = mode === "percent" && valueValid ? (150 * numericValue) / 100 : null;
-  const example =
-    uncapped != null
-      ? Math.min(Math.round(uncapped), numericCap ?? Infinity)
-      : mode === "fixed" && valueValid
-        ? numericValue
-        : null;
   // When the maximum is what produced the figure, SAY so. Without this the
   // sentence reads like broken arithmetic: 15% of $150 is $22.50, not $15,
   // and a money screen that appears to miscalculate is a trust problem.
-  const cappedByMax = uncapped != null && example != null && example < Math.round(uncapped);
+  const { uncapped, example, cappedByMax } = tipExample(mode, valueValid ? numericValue : null, numericCap);
+  // FTU-0419: the switch line is what is SAVED, so it never states an unsaved amount as fact.
+  const savedTip = tipExample(saved.mode, saved.value, saved.cap);
+  const dirty = mode !== "off" && (mode !== saved.mode || numericValue !== saved.value || (mode === "percent" && numericCap !== saved.cap));
 
   const isPercent = mode === "percent";
   const on = mode !== "off";
   const chosenChip = other ? null : CHIPS.find((c) => c.mode === mode && String(c.value) === value) ?? null;
   const captionClass = "font-sans text-ds-12 text-muted-foreground";
 
-  const pickChip = (c: (typeof CHIPS)[number]) => {
-    void hapticLight();
-    // Keep what was typed under Other, so tapping a pill to compare and then
-    // Other again brings it back instead of the pill's number.
-    if (other) otherDraft.current = { mode: mode === "fixed" ? "fixed" : "percent", value };
-    setOther(false);
-    setMode(c.mode);
-    setValue(String(c.value));
-  };
   const pickOther = () => {
     void hapticLight();
     if (other) return;
@@ -257,6 +266,11 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
       toast.error("Couldn't save that change — try again?");
       return false;
     }
+    setSaved((prev) => ({
+      mode: patch.auto_tip_mode ?? prev.mode,
+      value: patch.auto_tip_value !== undefined ? patch.auto_tip_value : prev.value,
+      cap: patch.auto_tip_cap !== undefined ? patch.auto_tip_cap : prev.cap,
+    }));
     void refresh();
     return true;
   };
@@ -265,6 +279,32 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
   // so the screen and the database can never end up disagreeing (money review).
   const [tipBusy, setTipBusy] = useState(false);
   const [releaseBusy, setReleaseBusy] = useState(false);
+
+  // FTU-0419: a pill is a fixed, valid choice, so a tap saves it at once (as the switches do); only a typed
+  // Other amount or a maximum waits for Save. Reverted if the write fails.
+  const pickChip = async (c: (typeof CHIPS)[number]) => {
+    void hapticLight();
+    // Keep what was typed under Other, so tapping a pill to compare and then
+    // Other again brings it back instead of the pill's number.
+    if (other) otherDraft.current = { mode: mode === "fixed" ? "fixed" : "percent", value };
+    const before = { mode, value, other };
+    setOther(false);
+    setMode(c.mode);
+    setValue(String(c.value));
+    setTipBusy(true);
+    const ok = await writeNow(
+      c.mode === "fixed"
+        ? { auto_tip_mode: "fixed", auto_tip_value: c.value, auto_tip_cap: null }
+        : { auto_tip_mode: "percent", auto_tip_value: c.value },
+      "AutoTip.chip",
+    );
+    setTipBusy(false);
+    if (!ok) {
+      setMode(before.mode);
+      setValue(before.value);
+      setOther(before.other);
+    }
+  };
 
   const toggleOn = async (next: boolean) => {
     void hapticLight();
@@ -323,7 +363,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
               {/* F265a (audit 11-10): the switch said nothing about HOW MUCH it tips; the worked example sat below
                   the chips. While on, its first line names the amount on the same $150 job the example uses. */}
               <p id="auto-tip-desc" className="font-sans text-ds-12 leading-snug text-muted-foreground">
-                {on && example != null ? (isPercent ? `Tips ${numericValue}% ($${formatPriceExact(example)} on a $150 job${cappedByMax ? ", held to your max" : ""}). ` : `Tips $${formatPriceExact(numericValue)} per job. `) : ""}
+                {saved.mode !== "off" && savedTip.example != null && saved.value != null ? (saved.mode === "percent" ? `Tips ${saved.value}% ($${formatPriceExact(savedTip.example)} on a $150 job${savedTip.cappedByMax ? ", held to your max" : ""}). ` : `Tips $${formatPriceExact(saved.value)} per job. `) : ""}
                 Charged after the job is finished, never before.
               </p>
             </div>
@@ -346,7 +386,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
                 <div role="radiogroup" aria-labelledby="auto-tip-amount-label" className="flex flex-wrap gap-2">
                   {/* px-3, not the pill's px-4: all five fit one row at 375. */}
                   {CHIPS.map((c) => (
-                    <ChoicePill key={c.label} selected={chosenChip === c} onClick={() => pickChip(c)} className="px-3">
+                    <ChoicePill key={c.label} selected={chosenChip === c} onClick={() => void pickChip(c)} disabled={tipBusy} className="px-3">
                       {c.label}
                     </ChoicePill>
                   ))}
@@ -450,6 +490,22 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
                   </p>
                 </div>
               )}
+
+              {/* FTU-0419: Save sits right under the Other amount and the maximum it saves (the switches and pills
+                  save at once), shows only while something differs from what is saved, and names the amount. */}
+              {(dirty || saving || justSaved) && (
+                <div className="space-y-1.5">
+                  {dirty && !saving && <p className="font-sans text-ds-12 text-muted-foreground">Not saved yet</p>}
+                  <Button
+                    variant="primary"
+                    onClick={() => void save()}
+                    disabled={saving || justSaved || tipBusy || !valueValid || !capValid}
+                    className="w-full rounded-full"
+                  >
+                    {saving ? "Saving…" : justSaved ? (<><Check className="w-4 h-4 mr-1.5" aria-hidden /> Saved</>) : saveLabel(mode, valueValid ? numericValue : null)}
+                  </Button>
+                </div>
+              )}
             </div>
           )}
 
@@ -466,11 +522,10 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
         <section className="liquid-glass rounded-ds-md p-card flex items-center justify-between gap-3">
           <div className="min-w-0">
             <h2 id="instant-release-heading" className="font-sans font-semibold text-ds-14 text-foreground">
-              Instant release
+              Approve finished jobs for me
             </h2>
             <p id="instant-release-desc" className="font-sans text-ds-12 leading-snug text-muted-foreground">
-              Approve automatically when your Helpr marks the job done with photo
-              proof, with no 24-hour approval wait. The 48-hour Helpr Guarantee still applies. They're paid 3 days later.
+              {INSTANT_RELEASE_DESC}
             </p>
           </div>
           <Switch
@@ -483,18 +538,6 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
           />
         </section>
 
-        {/* Only the tip AMOUNT needs Save (the switches save on flip), so
-            the button shows only while a tip is on (audit #41). */}
-        {mode !== "off" && (
-        <Button
-          variant="primary"
-          onClick={() => void save()}
-          disabled={saving || justSaved || tipBusy || !valueValid || !capValid}
-          className="w-full rounded-full"
-        >
-          {saving ? "Saving…" : justSaved ? (<><Check className="w-4 h-4 mr-1.5" aria-hidden /> Saved</>) : "Save tip amount"}
-        </Button>
-        )}
       </div>
     </ProfileTabBody>
   );

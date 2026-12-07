@@ -59,7 +59,7 @@ describe("After a job: switches save instantly", () => {
 
   it("Instant release writes only its own column, at once", async () => {
     renderIt();
-    const sw = await screen.findByRole("switch", { name: "Instant release" });
+    const sw = await screen.findByRole("switch", { name: "Approve finished jobs for me" });
     fireEvent.click(sw);
     await waitFor(() => expect(updates).toEqual([{ auto_release_on_complete: true }]));
     expect(sw).toHaveAttribute("aria-checked", "true");
@@ -68,7 +68,7 @@ describe("After a job: switches save instantly", () => {
   it("a failed write puts the switch back", async () => {
     failNext = true;
     renderIt();
-    const sw = await screen.findByRole("switch", { name: "Instant release" });
+    const sw = await screen.findByRole("switch", { name: "Approve finished jobs for me" });
     fireEvent.click(sw);
     await waitFor(() => expect(sw).toHaveAttribute("aria-checked", "false"));
   });

@@ -3,8 +3,8 @@
  * say how much it tips (the worked example sat lower down, under the chips). While the tip is on, the switch's own
  * description now leads with the amount: "Tips 15% ($23 on a $150 job)." / "Tips $5 per job.". Off says nothing.
  *
- * @mutate src/pages/profile/AutoTip.tsx | {on && example != null ? (isPercent ? | {false && example != null ? (isPercent ?
- * @mutate src/pages/profile/AutoTip.tsx | on a $150 job${cappedByMax ? ", held to your max" : ""}). ` | on a $150 job). `
+ * @mutate src/pages/profile/AutoTip.tsx | {saved.mode !== "off" && savedTip.example != null | {false && savedTip.example != null
+ * @mutate src/pages/profile/AutoTip.tsx | on a $150 job${savedTip.cappedByMax ? ", held to your max" : ""}). ` | on a $150 job). `
  *
  * Lead, train D review: with a max set below the percent, the figure is the capped one, so the line says so
  * ("Tips 20% ($25 on a $150 job, held to your max).") instead of reading like broken arithmetic.

@@ -220,9 +220,10 @@ export function ReviewsTab({ reviews, loading: jobsLoading, avgRating, reviewCou
           // Area 04 #6 (11-18): true for a Helpr with 152 jobs done as well as for a new one.
           body={wordInLang("jh.r.noneBody", "After a job or a Declutter sale, the other person can rate you. Reviews show here once you've both reviewed, or after 14 days.")}
           action={
-            /* How-reviews-work disclosure — opens a small popover with
-               the 4 rating dimensions so new helprs know what's being
-               scored. No external page, no extra route. */
+            /* How-reviews-work disclosure: a small popover with the one
+               overall rating and when reviews show (JOB-381: both sides
+               review, and a review stays private until both have, or for
+               14 days). No external page, no extra route. */
             <Popover>
               <PopoverTrigger asChild>
                 <Button
@@ -243,13 +244,13 @@ export function ReviewsTab({ reviews, loading: jobsLoading, avgRating, reviewCou
                 align="center"
               >
                 <p className="font-display font-bold leading-tight mb-2 text-ds-16" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.01em" }}>
-                  {wordInLang("jh.r.howTitle", "Everyone who hires you leaves one overall rating.")}
+                  {wordInLang("jh.r.howTitle", "After every job, both sides leave one overall rating.")}
                 </p>
                 <ul className="space-y-1.5 font-sans text-ds-11 leading-relaxed" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
                   <li><span className="font-sans not-italic font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>{wordInLang("jh.r.overall", "Overall")}</span> · {wordInLang("jh.r.overallHint", "a 1–5 star summary of the whole job")}</li>
                 </ul>
                 <p className="font-sans text-ds-11 mt-3 leading-relaxed" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                  {wordInLang("jh.r.written", "They can leave written feedback too. Everything shows up here within minutes.")}
+                  {wordInLang("jh.r.written", "Reviews stay private until you've both reviewed, or for 14 days. Then they show here and on your profile.")}
                 </p>
               </PopoverContent>
             </Popover>

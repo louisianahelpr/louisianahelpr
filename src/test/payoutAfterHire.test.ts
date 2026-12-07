@@ -31,7 +31,7 @@
  * @mutate src/lib/awardGate.ts |   if (opts.payoutAfterHire === true) return []; |
  * @mutate src/hooks/useAwardBlockReason.ts |   const missing = acceptMissingFromProfile(profile, { payoutAfterHire }); |   const missing = acceptMissingFromProfile(profile);
  * @mutate src/components/job-card/activityActions/useOfferHandlers.ts |   if (!(await deps.promptPayoutAfterHire?.(user.id))) {\n    setPaymentHeldWho | {\n    setPaymentHeldWho
- * @mutate supabase/functions/_shared/payoutSetupReminder.ts | adds your bank in one short step, a few minutes, once. | adds your bank in one short step, about 2 minutes, once.
+ * @mutate supabase/functions/_shared/payoutSetupReminder.ts | so you can get paid. It takes a few minutes, once. | so you can get paid. It takes about 2 minutes, once.
  * @mutate supabase/functions/process-scheduled-payouts/index.ts |         if (toldErr \|\| !toldToday) await insertNotifications | await insertNotifications
  */
 import { describe, expect, it } from "vitest";

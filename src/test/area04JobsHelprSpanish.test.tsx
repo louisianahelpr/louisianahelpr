@@ -3,7 +3,7 @@
  *   #1 the job sheet's footer (Apply now, Applied, Licensed & insured only) reads the reader's language
  *   #2 the Filter jobs sheet's headings, rows, chips and footer button read the reader's language
  *   #3 Availability and Reviews read the reader's language
- *   #6 Reviews' empty state is true for a Helpr with jobs done ("People you work for can rate you after each job.")
+ *   #6 Reviews' empty state is true for a Helpr with jobs done ("After each job, you and the other person can rate each other.")
  *   #7 before today's hours start, Availability says when they start (not "Ready until 5:00 PM")
  *   #11 the credential-gated Apply opens Licenses & insurance, in sentence case
  *

@@ -262,4 +262,7 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.s.giftsBought": "Tarjetas de regalo que compró",
   "mny.s.giftsOne": "1 tarjeta de regalo",
   "mny.s.giftsN": "{n} tarjetas de regalo",
+  "mny.tools.csvYear": "Descargar pagos de {year} (CSV)",
+  "mny.ph.older": "Ver pagos anteriores",
+  "mny.ph.olderFailed": "No pudimos cargar los pagos anteriores. Intente de nuevo.",
 };

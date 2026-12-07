@@ -200,6 +200,8 @@ describe("card hold at posting (Q2399)", () => {
       expect(opts?.idempotencyKey).toMatch(/-h-b\d+$/);
       // audit 11-10 F299: Stripe's "Pay $100" button alone reads as a charge; the line under it says it is a hold.
       expect(args?.custom_text?.submit?.message).toBe(CARD_HOLD_COPY.checkout(10000));
+      // JOB-113: and the button says "Book", not "Pay $100", over a hold.
+      expect(args?.submit_type).toBe("book");
     });
 
     it("switch OFF: today's checkout, captured at once (no capture_method, no API override)", async () => {
@@ -212,6 +214,7 @@ describe("card hold at posting (Q2399)", () => {
       expect(args?.metadata?.card_hold).toBe("");
       expect(opts?.apiVersion).toBeUndefined();
       expect(args?.custom_text).toBeUndefined();
+      expect(args?.submit_type).toBeUndefined();
     });
 
     it("switch ON, a job 20 days out: the card is saved (setup mode) for a hold 4 days before the start", async () => {
@@ -467,9 +470,9 @@ describe("card hold at posting (Q2399)", () => {
       expect(updates("job_card_holds").slice(-1)[0]?.payload).toMatchObject({ state: "authorized" });
     });
 
-    it("the hold notice explains the $2: paid once, and what the second hire charges", () => {
-      expect(CARD_HOLD_COPY.held(4200, 200)).toBe("Your card is on hold for $42, including the one-time $2 setup fee. You're only charged when you hire someone, and you pay the $2 once: if it's already paid by then, you're charged $40.");
-      expect(CARD_HOLD_COPY.scheduled(4200, 200)).toBe("Your card is saved. We'll hold $42 about 4 days before the job, including the one-time $2 setup fee. You're only charged when you hire someone, and you pay the $2 once: if it's already paid by then, you're charged $40.");
+    it("the hold notice explains the $2: included, and charged once per account (JOB-113)", () => {
+      expect(CARD_HOLD_COPY.held(4200, 200)).toBe("Your card is on hold for $42, including the one-time $2 setup fee (charged once per account). You're only charged when you hire someone.");
+      expect(CARD_HOLD_COPY.scheduled(4200, 200)).toBe("Your card is saved. We'll hold $42 about 4 days before the job, including the one-time $2 setup fee (charged once per account). You're only charged when you hire someone.");
       expect(CARD_HOLD_COPY.held(4200)).toBe("Your card is on hold for $42. You're only charged when you hire someone.");
       expect(CARD_HOLD_COPY.scheduled(4200)).toBe("Your card is saved. We'll hold $42 about 4 days before the job, and you're only charged when you hire someone.");
     });

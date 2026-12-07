@@ -116,8 +116,8 @@ await db.exec(`INSERT INTO public.notification_preferences (user_id, job_updates
                INSERT INTO public.notification_preferences (user_id) VALUES ('${H3}');
                INSERT INTO public.notification_preferences (user_id, push_enabled) VALUES ('${H5}', false);`);
 
-const MONEY = `Your pay from "Hang shelves" is held until your payout account is ready. Finish your payout setup (Stripe ID check and bank, a few minutes) so it can reach you.`;
-const FOLLOW = "You have a job on Helpr. Finish your payout setup (Stripe ID check and bank, a few minutes) so your pay can reach you.";
+const MONEY = `Your pay from "Hang shelves" is held until your payout account is ready. Add your bank with Stripe, a few minutes once, so it can reach you.`;
+const FOLLOW = "You have a job on Helpr. Add your bank with Stripe, a few minutes once, so your pay can reach you.";
 const esc = (s) => s.replace(/'/g, "''");
 /** Insert one notification; answer whether its row landed and whether it pushed. */
 const send = async (uid, type, title, message = "m") => {

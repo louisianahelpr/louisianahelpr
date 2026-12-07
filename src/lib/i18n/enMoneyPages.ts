@@ -291,6 +291,9 @@ export const enMoneyPages = {
   "mny.s.giftsBought": "Gift cards you bought",
   "mny.s.giftsOne": "1 gift card",
   "mny.s.giftsN": "{n} gift cards",
+  "mny.tools.csvYear": "Download {year} payouts (CSV)",
+  "mny.ph.older": "Show older payouts",
+  "mny.ph.olderFailed": "We couldn't load older payouts. Try again.",
 } as const;
 
 addEnglish(enMoneyPages);

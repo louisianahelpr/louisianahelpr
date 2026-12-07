@@ -3,8 +3,14 @@ import { toast } from "sonner";
 import { saveOrShareFile } from "@/lib/fileExport";
 import { buildPayoutsCsv } from "@/components/profile/earningsTab/earningsTabHelpers";
 import type { StripePayout } from "@/components/profile/earningsTab/types";
+import { fetchPayoutsForYear } from "@/components/profile/earningsTab/payoutPagesRead";
+import { report } from "@/lib/errorLogger";
 
-/** CSV export (1099 / tax prep) of the Stripe payouts, one calendar year at a time. */
+/**
+ * CSV export (1099 / tax prep) of the Stripe payouts, one calendar year at a time. JOB-335: the rows are the whole
+ * year from stripe-payouts ({ year }, every page), never the newest-20 summary, and the year is chosen (this year
+ * or last year, the Money tools menu), so a Helpr filing in January can export the year they file.
+ */
 export function usePayoutsCsvExport(payouts: StripePayout[] | undefined) {
   const payoutYears = useMemo(() => {
     const years = new Set<number>();
@@ -21,9 +27,17 @@ export function usePayoutsCsvExport(payouts: StripePayout[] | undefined) {
     }
   }, [payoutYears, exportYear]);
 
-  const handleExportCSV = async () => {
-    const year = Number(exportYear);
-    const { rows, csv } = buildPayoutsCsv(payouts ?? [], year);
+  const handleExportCSV = async (pickedYear?: number) => {
+    const year = typeof pickedYear === "number" ? pickedYear : Number(exportYear);
+    let yearRows: StripePayout[];
+    try {
+      yearRows = await fetchPayoutsForYear(year);
+    } catch (err) {
+      report(err, { severity: "warning", tags: { source: "EarningsTab.exportCsvYear" } });
+      toast.error("We couldn't get your payouts", { description: "Nothing was downloaded. Try again in a moment." });
+      return;
+    }
+    const { rows, csv } = buildPayoutsCsv(yearRows, year);
 
     if (!rows.length) {
       toast("No payouts to export", { description: `No payouts found for ${year}.` });

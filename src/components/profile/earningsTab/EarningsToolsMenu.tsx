@@ -17,6 +17,9 @@ import "@/lib/i18n/enMoneyPages";
 interface EarningsToolsMenuProps {
   onExportPdf: () => void;
   onExportCsv: () => void;
+  /** JOB-335: last year's payouts CSV, so a Helpr filing in January to April can export the year they file. */
+  onExportCsvLastYear?: () => void;
+  lastYear?: number;
   onNavigatePayment: () => void;
   /**
    * FTU-1377: the member has something to download (an earned job, a sale payout or a Stripe payout).
@@ -25,7 +28,7 @@ interface EarningsToolsMenuProps {
   hasExportable: boolean;
 }
 
-export function EarningsToolsMenu({ onExportPdf, onExportCsv, onNavigatePayment, hasExportable }: EarningsToolsMenuProps) {
+export function EarningsToolsMenu({ onExportPdf, onExportCsv, onExportCsvLastYear, lastYear, onNavigatePayment, hasExportable }: EarningsToolsMenuProps) {
   /* Audit 12-1 #7: "Payout settings" scrolled while the menu was still closing,
      then Radix put focus back on the gear button and the browser pulled the page
      back up (it moved ~57px; the payout card stayed below the fold). The scroll
@@ -66,6 +69,11 @@ export function EarningsToolsMenu({ onExportPdf, onExportCsv, onNavigatePayment,
         {hasExportable && (
           <DropdownMenuItem onSelect={onExportCsv} data-tools-export="csv">
             <FileSpreadsheet className="w-4 h-4 mr-2" /> {t("mny.tools.csv")}
+          </DropdownMenuItem>
+        )}
+        {hasExportable && onExportCsvLastYear && lastYear != null && (
+          <DropdownMenuItem onSelect={onExportCsvLastYear} data-tools-export="csv-last-year">
+            <FileSpreadsheet className="w-4 h-4 mr-2" /> {t("mny.tools.csvYear", { year: lastYear })}
           </DropdownMenuItem>
         )}
         {/* Lightweight "save as PDF" path — opens the browser print dialog.

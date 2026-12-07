@@ -4,6 +4,7 @@ import { jobDayLabel } from "@/lib/jobDateWindow";
 import { ApplicantSuggestedTime } from "./applicantsPanel/ApplicantSuggestedTime";
 import { Fragment, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
+import { Link } from "react-router-dom";
 import { formatName } from "@/lib/utils";
 import { ApplicantAvatarLink } from "./applicantsPanel/ApplicantAvatarLink";
 import { ApplicantHireRow } from "./applicantsPanel/ApplicantHireRow";
@@ -343,14 +344,14 @@ export function ApplicantsPanel({
                           <div className="flex-1 min-w-0">
                             {/* Name + tier badge */}
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <a
-                                href={memberProfilePath(app.helper_id)}
+                              <Link
+                                to={memberProfilePath(app.helper_id)}
                                 title={helperName}
                                 className="font-display font-bold truncate hover:underline text-ds-15"
                                 style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.012em" }}
                               >
                                 {helperName}
-                              </a>
+                              </Link>
                               <ApplicantNewTag helperId={app.helper_id} helperIds={applications.map((a) => a.helper_id)} />
                               {/* ONE derived pill. Two hard-coded blocks
                                   (elite, pro) meant a Plus helper's name

@@ -13,6 +13,7 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { BrowseEmptyState } from "@/components/ui/BrowseEmptyState";
 import { OfflineEmptyState } from "@/components/ui/OfflineEmptyState";
 import { useFeedPhase } from "@/hooks/useFeedPhase";
+import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { fetchLiveItems, fetchPhotos, fetchWatching } from "@/lib/declutter/api";
 import { useWatchToggle } from "./useWatchToggle";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
@@ -55,6 +56,8 @@ export function FreeView({ userId }: { userId: string }) {
   const navigate = useNavigate();
   const toggleWatch = useWatchToggle(userId, () => toastWatching(navigate));
   const phase = useFeedPhase(items);
+  // FTU-1304: desktop has no floating pill, so the Free tab carries its own "Give something away".
+  const desktop = useIsWebDesktop();
 
   if (items.isError) return <ErrorState variant="inline" title={t("decl.fv.failed")} body={declutterErrorMessage(items.error)} onRetry={() => void items.refetch()} />;
   // ONE gate for the list and its cover photos (oneLoadingGatePerScreen.test.ts).
@@ -66,6 +69,7 @@ export function FreeView({ userId }: { userId: string }) {
       action={<><HideSectionCreateFab /><SectionActionPill className="mt-3" onClick={() => navigate(SELL_FREE_PATH)}>{t("decl.fv.giveAway")}</SectionActionPill></>} />;
   }
   const approximate = origin.status === "ready" && origin.approximate;
+  const milesFrom = <DeclutterMilesFrom ask={{ origin, askDevice, asked, asking, canAskAgain, deviceNote, zip }} />;
   // FTU-1329: nearest first already; the ones past FREE_NEAR_MILES get their own heading (only once miles are known).
   const near = rows.filter((r) => r.miles == null || r.miles <= FREE_NEAR_MILES);
   const far = rows.filter((r) => r.miles != null && r.miles > FREE_NEAR_MILES);
@@ -83,7 +87,12 @@ export function FreeView({ userId }: { userId: string }) {
   return (
     <div className="space-y-4">
       {/* Where the miles are measured from, and "Use my location", as on Browse (DA-10). */}
-      <DeclutterMilesFrom ask={{ origin, askDevice, asked, asking, canAskAgain, deviceNote, zip }} />
+      {desktop ? (
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <div className="min-w-0 flex-1">{milesFrom}</div>
+          <SectionActionPill variant="outline" data-free-give-away="" onClick={() => navigate(SELL_FREE_PATH)}>{t("decl.fv.giveAway")}</SectionActionPill>
+        </div>
+      ) : milesFrom}
       {/* DEC-391 / FTU-0710 / FTU-1304: how free works, before the first card. */}
       <p className="text-ds-14 text-muted-foreground" data-free-intro="">{t("decl.fv.intro")}</p>
       {near.length > 0 && <ul className={DECLUTTER_GRID} data-testid="declutter-free-list">{near.map(card)}</ul>}

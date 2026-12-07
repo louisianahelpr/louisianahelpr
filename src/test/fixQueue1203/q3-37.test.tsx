@@ -18,7 +18,10 @@
  * @mutate src/components/declutter/ListedForYouCard.tsx |   if (listed.isError) return | if (false) return
  * @mutate src/components/declutter/DeclutterFreeView.tsx |       action={<><HideSectionCreateFab /> |       footnote={<><HideSectionCreateFab />
  * @mutate src/components/declutter/DeclutterFreeView.tsx |   const far = rows.filter((r) => r.miles != null && r.miles > FREE_NEAR_MILES); |   const far: typeof rows = [];
- * @mutate src/components/declutter/DeclutterHomeView.tsx | view === "free" ? <SectionCreateFab | false ? <SectionCreateFab
+ * @mutate src/components/declutter/DeclutterHomeView.tsx | add={view === "free" ? { label | add={false ? { label
+ * @mutate src/components/declutter/DeclutterFreeView.tsx |       {desktop ? ( |       {false ? (
+ * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |       confirmConsequential("Decided: damaged | toast("Decided: damaged
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx |                 {filters.freeOnly && filterCount === 1 && !q && !zipSearch && ( |                 {false && (
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -38,6 +41,8 @@ const st = vi.hoisted(() => ({
   windows: [] as unknown[],
   live: [] as unknown[],
   origin: { status: "none" } as Record<string, unknown>,
+  desktop: false,
+  confirmed: [] as string[],
 }));
 
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
@@ -72,7 +77,12 @@ vi.mock("@/lib/declutter/api", async (orig) => ({
 vi.mock("@/components/declutter/useDeclutterOrigin", () => ({
   useDeclutterOrigin: () => ({ origin: st.origin, askDevice: () => undefined, asked: false, asking: false, canAskAgain: false, deviceNote: null, zip: null }),
 }));
-vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => false }));
+vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => st.desktop }));
+// DEC-576 review: a money decision's confirmation goes through the sanctioned confirmConsequential, not a bare toast.
+vi.mock("@/lib/toastPolicy", async (orig) => ({
+  ...(await orig<typeof import("@/lib/toastPolicy")>()),
+  confirmConsequential: (m: unknown) => { st.confirmed.push(String(m)); return 1; },
+}));
 
 import { DeclutterProblemsCard } from "@/components/admin/settings/DeclutterProblemsCard";
 import { decisionWords } from "@/components/admin/settings/DeclutterProblemConfirm";
@@ -108,7 +118,7 @@ const problem = (over: Record<string, unknown> = {}) => ({
 beforeEach(() => {
   vi.mocked(toast).mockClear();
   st.calls = []; st.rows = []; st.kase = null; st.listed = []; st.listedFails = false; st.windows = []; st.live = [];
-  st.origin = { status: "none" };
+  st.origin = { status: "none" }; st.desktop = false; st.confirmed = [];
 });
 
 describe("Q3-37 DEC-576 / FTU-1635: Declutter problem decisions confirm first", () => {
@@ -123,7 +133,8 @@ describe("Q3-37 DEC-576 / FTU-1635: Declutter problem decisions confirm first", 
     expect(st.calls).toEqual([]);
     fireEvent.click(within(dialog).getByRole("button", { name: "Yes, refund the buyer" }));
     await waitFor(() => expect(st.calls).toEqual([["decide", "p1", "refund_buyer", "seller", false, null, false]]));
-    expect(toasts()).toContain("Decided: the buyer is refunded.");
+    await waitFor(() => expect(st.confirmed).toContain("Decided: the buyer is refunded."));
+    expect(toasts()).not.toContain("Decided: the buyer is refunded.");
   });
 
   it("DEC-576: Cancel in the confirm sends nothing", async () => {
@@ -147,7 +158,7 @@ describe("Q3-37 DEC-576 / FTU-1635: Declutter problem decisions confirm first", 
     expect(within(dialog).getByText(/less the \$9(\.00)? delivery fee and the card fee/)).toBeTruthy();
     fireEvent.click(within(dialog).getByRole("button", { name: "Yes, nobody's fault" }));
     await waitFor(() => expect(st.calls).toEqual([["stuck", "p1", "none", null]]));
-    await waitFor(() => expect(toasts().some((m) => m.startsWith("Decided: nobody's fault."))).toBe(true));
+    await waitFor(() => expect(st.confirmed.some((m) => m.startsWith("Decided: nobody's fault."))).toBe(true));
   });
 
   it("DEC-576: the words for each decision name the money and the strike", () => {
@@ -167,6 +178,9 @@ describe("Q3-37 DEC-576 / FTU-1635: Declutter problem decisions confirm first", 
   it("DEC-576: no decision uses the suppressed toast.success any more", () => {
     const src = blankComments(readFileSync(resolve(__dirname, "../../components/admin/settings/DeclutterProblemsCard.tsx"), "utf8"));
     expect(src).not.toContain("toast.success(");
+    // DEC-576 review: every decision's success line (decide, stuck, damage) goes through confirmConsequential.
+    expect(src.match(/confirmConsequential\(/g)?.length).toBe(3);
+    expect(src).not.toMatch(/(?<![.\w])toast\(/);
     expect(src.match(/onClick=\{\(\) => setAsk\("/g)?.length).toBe(6);
   });
 });
@@ -250,6 +264,24 @@ describe("Q3-37 DEC-391 / FTU-0710 / FTU-0711 / FTU-1304 / FTU-1075 / FTU-1329: 
     expect(within(near).getByText(/Free thing 1/i)).toBeTruthy();
     expect(within(far).getByText(/Free thing 2/i)).toBeTruthy();
     expect(screen.getByText("Farther away")).toBeTruthy();
+  });
+
+  it("FTU-1304: on desktop (no floating pill) a Free list with items has Give something away by the miles row", async () => {
+    st.desktop = true;
+    st.live = [freeItem(1, 30.46)];
+    mount(<FreeView userId="me" />);
+    const btn = await screen.findByRole("button", { name: "Give something away" });
+    expect(btn.hasAttribute("data-free-give-away")).toBe(true);
+    expect(btn.parentElement?.querySelector("[data-miles-from]")).toBeTruthy();
+    fireEvent.click(btn);
+    expect((await screen.findByText(SELL_FREE_PATH)).hasAttribute("data-where")).toBe(true);
+  });
+
+  it("FTU-1304: on the phone the list leaves it to the floating pill (no second button)", async () => {
+    st.live = [freeItem(1, 30.46)];
+    mount(<FreeView userId="me" />);
+    await screen.findByText(/Free thing 1/i);
+    expect(screen.queryByRole("button", { name: "Give something away" })).toBeNull();
   });
 
   it("FTU-1075: a heart on Free says where saved items go", async () => {

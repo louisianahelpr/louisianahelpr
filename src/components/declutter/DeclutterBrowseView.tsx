@@ -58,7 +58,7 @@ import { DECLUTTER_GRID, DECLUTTER_GRID_FULL, DeclutterBrowseBones, declutterAbo
 import { releaseDeclutterShellForCards } from "./declutterShell";
 import { fetchBundleSellers } from "@/lib/declutter/bundle";
 import { guestSaveHref } from "@/lib/declutter/guestSave";
-import { SELL_START_PATH, wantedAskHref } from "@/lib/declutter/sellChooser";
+import { SELL_FREE_PATH, SELL_START_PATH, wantedAskHref } from "@/lib/declutter/sellChooser";
 import { previewIsTopOfList, readFirstScreenPreview, type FirstScreenAnswer } from "@/lib/declutter/bootPrefetch";
 import { readGuestPreview } from "@/lib/declutter/guestBootPrefetch";
 import { useFirstRowPhotosSettled } from "./firstRowPhotoGate";
@@ -526,6 +526,10 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
                   <Button type="button" size="sm" className="rounded-full" data-near-search={nearSearch} onClick={() => setQuery(nearSearch!)}>
                     {t("decl.searchInstead", { word: nearSearch ?? "" })}
                   </Button>
+                )}
+                {/* FTU-0711: the free-only empty line says "give something away", so it carries the button for it. */}
+                {filters.freeOnly && filterCount === 1 && !q && !zipSearch && (
+                  <Button type="button" size="sm" className="rounded-full" data-free-give-away="" onClick={() => navigate(SELL_FREE_PATH)}>{t("decl.fv.giveAway")}</Button>
                 )}
                 {searched && (
                   <Button type="button" variant="outline" size="sm" className="rounded-full" data-testid="declutter-clear-search" onClick={() => { setQuery(""); clearAll(); }}>

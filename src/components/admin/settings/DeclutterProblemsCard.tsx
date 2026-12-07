@@ -3,6 +3,7 @@ import { ADMIN_DELETED_ACCOUNT_LABEL } from "@/lib/deletedPerson";
 import { endSentence } from "@/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { confirmConsequential } from "@/lib/toastPolicy";
 import { Button } from "@/components/ui/button";
 import { useFeature } from "@/hooks/useFeature";
 import { decideByWords } from "@/lib/declutter/decideBy";
@@ -163,8 +164,8 @@ function ProblemItem({ row }: { row: ProblemRow }) {
       const done = decision === "refund_buyer" ? "Decided: the buyer is refunded."
         : decision === "refund_part" ? `Decided: the buyer gets ${formatPrice(partCents ?? 0)} back and keeps the item.`
           : "Decided: the seller is paid.";
-      // DEC-576: the bare toast; toast.success is suppressed app-wide (toastPolicy), so the row just vanished.
-      toast(falseOn ? `${done} The ${reporter} gets a strike for a false report.` : done);
+      // DEC-576: toast.success is suppressed app-wide (toastPolicy); a money decision is the sanctioned exception.
+      confirmConsequential(falseOn ? `${done} The ${reporter} gets a strike for a false report.` : done);
       void qc.invalidateQueries({ queryKey: ["declutter", "admin-problems"] });
     },
     onError: (err) => toast.error(declutterErrorMessage(err)),
@@ -173,7 +174,7 @@ function ProblemItem({ row }: { row: ProblemRow }) {
     mutationFn: (who: "none" | "helpr") => adminDecideStuckDelivery(row.id, who, note.trim() || null),
     // DEC-576: the stuck-delivery decision said nothing; the card just disappeared.
     onSuccess: (_r, who) => {
-      toast(who === "helpr"
+      confirmConsequential(who === "helpr"
         ? "Decided: the Helpr's fault. The sale is cancelled, the buyer gets everything back, the Helpr isn't paid and gets a strike."
         : "Decided: nobody's fault. The sale is cancelled, the buyer is refunded less the delivery and card fees, the Helpr is paid for the trip.");
       void qc.invalidateQueries({ queryKey: ["declutter", "admin-problems"] });
@@ -183,7 +184,7 @@ function ProblemItem({ row }: { row: ProblemRow }) {
   const damage = useMutation({
     mutationFn: () => adminDecideDeliveryDamage(row.id, note.trim() || null),
     onSuccess: () => {
-      toast("Decided: damaged in delivery. The buyer is refunded, the seller paid, the Helpr not paid.");
+      confirmConsequential("Decided: damaged in delivery. The buyer is refunded, the seller paid, the Helpr not paid.");
       void qc.invalidateQueries({ queryKey: ["declutter", "admin-problems"] });
     },
     onError: (err) => toast.error(declutterErrorMessage(err)),

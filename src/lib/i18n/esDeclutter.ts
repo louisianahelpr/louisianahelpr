@@ -460,4 +460,6 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.pay.stopped": "El pago se detuvo. Escriba a Soporte",
   "decl.pay.needsBank": "Agregue su banco para recibir este pago",
   "decl.pay.after48": "Se paga en unas 48 horas si el comprador no dice nada",
+  "section.filters": "Filtros",
+  "section.filtersActive": "Filtros ({n} activos)",
 };

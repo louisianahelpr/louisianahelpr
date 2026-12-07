@@ -23,6 +23,9 @@ export const enSections = {
   // Explore's search entry (ExploreSearchEntry.tsx, on Home and Declutter's first screens) and /search's own field:
   // here, not enSearch, so those first screens do not load all of /search's words for it (Q178, 12-03).
   "srch.fieldJI": "Search jobs and items",
+  // SHO-014: the shared search row's filter button name (it was English in Español on every section).
+  "section.filters": "Filters",
+  "section.filtersActive": "Filters ({n} active)",
 } as const;
 
 addEnglish(enSections);

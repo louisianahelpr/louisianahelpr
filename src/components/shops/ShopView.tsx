@@ -31,7 +31,7 @@ import { fetchShopItems } from "@/lib/shops/items";
 import { shareShop } from "@/lib/shops/publicShop";
 import { saveShopFlyer } from "@/lib/shops/shopFlyer";
 import { shopsErrorMessage } from "@/lib/shops/errors";
-import { categoryLabel, ShopsNotice, ShopUnavailable, useShopCategories } from "./shopsUi";
+import { categoryLabel, shopCategoryWord, ShopsNotice, ShopUnavailable, useShopCategories } from "./shopsUi";
 import { ShopAboutCard, ShopCard, ShopGallery, ShopHero, ShopHoursCard } from "./ShopProfile";
 import ShopFaqs from "./ShopFaqs";
 import ShopPolicies from "./ShopPolicies";
@@ -112,7 +112,8 @@ export default function ShopView() {
   }
   const s = shop.data;
   const logo = s.photos.find((p) => p.kind === "logo");
-  const catLabel = s.category_label || categoryLabel(categories.data, s.category);
+  // SHO-014: the server's English category label reads Spanish in Español (by slug).
+  const catLabel = s.category_label ? shopCategoryWord(s.category, s.category_label) : categoryLabel(categories.data, s.category);
   const shareable = { id: s.id, name: s.name, category_label: catLabel, area_label: s.area_label };
   // S030 (Shops audit 11-12; lead 11-06: quotes ARE the custom-order request sheet): "gives quotes" shows only while
   // the shop takes custom orders, and then points at that sheet. The old "Quotes open here soon." promise is gone.

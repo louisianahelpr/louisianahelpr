@@ -19,7 +19,8 @@ import { shopWords } from "@/lib/shops/shopWords";
 import { publicPhotoUrl } from "@/lib/shops/publicShop";
 import { ShopBadgeList, ShopRating, WEEKDAYS } from "./shopsUi";
 import { fmtTime, louisianaNow, openStatus } from "@/lib/shops/hours";
-import { useLanguage } from "@/lib/i18n/language";
+import { t as tr, useLanguage } from "@/lib/i18n/language";
+import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enShopsBrowse";
 import type { ShopLinks } from "@/lib/shops/links";
 import { ShopSocialRow } from "./ShopSocialRow";
@@ -35,8 +36,9 @@ export function shopItemSrc(p: ItemPhoto): string {
   return p.storage_path ? itemPhotoUrl(p.storage_path) : publicPhotoUrl(p.id, "item", 320);
 }
 
+// SHO-014: "9 AM to 5 PM" / "9 AM a 5 PM" in the member's language.
 function hoursText(h: { opens: string; closes: string }): string {
-  return `${fmtTime(h.opens)} to ${fmtTime(h.closes)}`;
+  return tr("shb.hours.range", { opens: fmtTime(h.opens), closes: fmtTime(h.closes) });
 }
 
 function OpenNowPill({ hours }: { hours: ShopHour[] }) {
@@ -148,8 +150,8 @@ export function ShopHoursCard({ hours }: { hours: ShopHour[] }) {
           const isToday = i === today;
           return (
             <div key={day} className="contents">
-              <dt className={isToday ? "font-semibold text-foreground" : "text-muted-foreground"}>{day}</dt>
-              <dd className={`text-right ${isToday ? "font-semibold" : ""}`}>{slots.length ? slots.map(hoursText).join(", ") : "Closed"}</dd>
+              <dt className={isToday ? "font-semibold text-foreground" : "text-muted-foreground"}>{t(`shb.day.${i}` as MsgKey)}</dt>
+              <dd className={`text-right ${isToday ? "font-semibold" : ""}`}>{slots.length ? slots.map(hoursText).join(", ") : t("shb.hours.closed")}</dd>
             </div>
           );
         })}

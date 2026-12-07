@@ -2,6 +2,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SectionScreen } from "./SectionScreen";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { sectionByKey, type SectionKey } from "./sectionsConfig";
+import { useLanguage } from "@/lib/i18n/language";
 
 /**
  * A section's frame while its hidden switch's answer loads (Shops, Homes; Declutter's skeleton is the same frame
@@ -18,7 +19,10 @@ import { sectionByKey, type SectionKey } from "./sectionsConfig";
  * phone too, so the phone gets the tabs bone for Homes (Shops' phone has no tabs row on Browse).
  */
 export function SectionGateFrame({ section, label }: { section: SectionKey; label: string }) {
-  const { label: title } = sectionByKey(section);
+  const { label: sectionLabel } = sectionByKey(section);
+  // SHO-014: Shops' loading title reads "Tiendas" in Español, as its settled screen does.
+  const { t } = useLanguage();
+  const title = section === "shops" ? t("nav.shops") : sectionLabel;
   const desktop = useIsWebDesktop();
   // Phone (owner 11-08, the Vinted header): the bar's search bone; the tabs moved to "My …" under the photo.
   const tabsBone = desktop || section === "homes";

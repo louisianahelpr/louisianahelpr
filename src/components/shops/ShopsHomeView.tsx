@@ -132,7 +132,9 @@ export default function ShopsHomeView() {
   const shopToDo = useNeedsYouCounts(useAuthReady().user?.id).shops;
   const myShop = useQuery({ queryKey: ["shops", "mine"], queryFn: fetchMyShopId });
   const known = myShop.isSuccess || myShop.isError;
-  const add = myShop.data ? ADD_AN_ITEM : undefined;
+  // SHO-014: with no shop the "+" is named "Open a shop" in the member's language (it fell back to the section's
+  // English "Add an item or open a shop" beside the Spanish "Abrir una tienda").
+  const add = myShop.data ? ADD_AN_ITEM : { label: t("shb.openShop"), cta: t("shb.openShop"), path: "/shops/mine" };
   // PHONE (owner 11-08, the Vinted header): Browse's "Search shops" row draws itself in the bar (searchSlot) beside
   // the bell and the photo; Orders and Shop live in "My Shops" under the photo, and a list names itself with the way
   // back to Browse; "+ Open a shop" floats. DESKTOP keeps its tabs row.
@@ -141,7 +143,7 @@ export default function ShopsHomeView() {
   const tabs = desktop ? <SectionTabs label={t("shb.title")} tabs={tabsShown} value={tab} onChange={setTab} /> : listBack;
   return (
     // ONE search on Browse ("Search shops"); Explore's "Search all sections" only on the other tabs on desktop (owner 2026-10-21).
-    <SectionScreen section="shops" title="Shops" tabs={tabs} globalSearch={desktop && tab !== "browse"}
+    <SectionScreen section="shops" title={t("nav.shops")} tabs={tabs} globalSearch={desktop && tab !== "browse"}
       searchSlot={tab === "browse"} search={desktop || tab === "browse" ? undefined : <SectionSearchBar noun="shops" home="/shops" />}
       mine={desktop ? undefined : myShops(shopToDo)} showAdd={known} add={add}
       fab={desktop || !known ? undefined : <SectionCreateFab section="shops" text={t("shb.openShop")} add={add} />}>

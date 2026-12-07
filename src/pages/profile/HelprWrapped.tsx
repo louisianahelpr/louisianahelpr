@@ -26,6 +26,7 @@ import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 // TAB_TITLES, and this screen reads it.
 import { TAB_TITLES } from "./types";
 import { StatCard, WrappedPreviewTiles, type StatCardProps } from "./WrappedStatCard";
+import { WrappedEmptyYear } from "./WrappedEmptyYear";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { posterPaidDollars, type PosterChargedJob } from "@/lib/posterJobCost";
 import { readJobsAheadOfDb } from "@/lib/jobColumns";
@@ -455,6 +456,7 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
   // failure that left us with nothing to show, both render as a retryable
   // error instead. `incomplete` alongside real cards is footnoted below.
   const loadFailed = isError || (!!stats?.incomplete && !hasActivity);
+  const emptyYear = !isLoading && isReady && !loadFailed && !hasActivity;
 
   return (
     <ProfileTabBody>
@@ -488,7 +490,8 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
               className="text-ds-28 font-display font-semibold leading-tight"
               style={{ color: "hsl(var(--ink-deep))" }}
             >
-              Here's how it added up.
+              {/* Fix queue 1203 V-432: the celebration line only over real numbers. */}
+              {emptyYear ? wordInLang("acct.wrapped.emptyHead", "Your year in review will show up here") : "Here's how it added up."}
             </h2>
           </div>
 
@@ -514,12 +517,7 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
               </div>
             ) : !hasActivity ? (
               <div className="text-center py-6 space-y-2">
-                <p className="text-ds-15 font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>
-                  No activity yet in {YEAR}
-                </p>
-                <p className="text-ds-11 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                  Post a job or help a neighbor to start building your story.
-                </p>
+                <WrappedEmptyYear year={YEAR} />
                 {/* Fix queue 1203 V-434: a grayed preview of what this card will count, so an empty year still has shape.
                     The zeros are true: there is no activity this year yet. */}
                 <div className="!mt-4 grid grid-cols-3 gap-2.5" data-wrapped-preview="">

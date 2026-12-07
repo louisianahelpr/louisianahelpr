@@ -9,7 +9,7 @@ export const esJobsSettings: Record<keyof typeof enJobsSettings, string> = {
   "jset.saved_helpers.desc": "Helprs que guardó. Ofrézcale un trabajo a uno primero",
   "jset.auto-tip.label": "Después de un trabajo",
   "jset.auto-tip.desc": "Elija una propina automática, y si quiere aprobar los trabajos en cuanto se marcan como hechos",
-  "jset.str-settings.label": "Automatización para anfitriones",
+  "jset.str-settings.label": "Limpiezas de Airbnb y VRBO",
   "jset.str-settings.desc": "Prepare una limpieza lista para publicar cuando salga el huésped de Airbnb / VRBO",
   "jset.pets.label": "Mis mascotas",
   "jset.pets.desc": "Comparta lo que necesitan sus mascotas con quien las cuide o las pasee",

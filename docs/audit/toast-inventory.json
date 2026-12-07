@@ -3,17 +3,17 @@
   "summary": {
     "calls": 1335,
     "files": 395,
-    "rendering": 1258,
-    "suppressedByPolicy": 77,
+    "rendering": 1259,
+    "suppressedByPolicy": 76,
     "byKind": {
       "confirmConsequential": 38,
       "errorToast": 15,
       "successToast": 9,
-      "toast": 287,
+      "toast": 288,
       "toast.error": 872,
       "toast.loading": 1,
       "toast.message": 1,
-      "toast.success": 84,
+      "toast.success": 83,
       "toast.warning": 28
     },
     "copyPiecesByForm": {
@@ -2672,8 +2672,8 @@
     },
     {
       "file": "src/components/admin/AdminShopsHide.tsx",
-      "line": 35,
-      "kind": "toast.success",
+      "line": 36,
+      "kind": "toast",
       "title": {
         "form": "dynamic",
         "text": "hidden ? \"The shop shows again. Its owner was told.\" : \"Shop hidden. Its owner was told why.\"",
@@ -2688,11 +2688,11 @@
           }
         ]
       },
-      "renders": false
+      "renders": true
     },
     {
       "file": "src/components/admin/AdminShopsHide.tsx",
-      "line": 38,
+      "line": 39,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

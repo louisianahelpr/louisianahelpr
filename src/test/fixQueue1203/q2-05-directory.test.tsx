@@ -30,7 +30,7 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc, functions: {
 vi.mock("@/lib/nativeShare", () => ({ copyToClipboard: vi.fn(async () => true) }));
 vi.mock("@/lib/nativeInit", () => ({ isNativePlatform: false }));
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
-const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+const toast = vi.hoisted(() => Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
 vi.mock("@/components/ui/BrandConfirmDialog", () => ({
   BrandConfirmDialog: ({ open, title, description, children, primaryLabel, primaryDisabled, onPrimary }: {
@@ -117,7 +117,7 @@ describe("Q2-05 SHO-444: Admin > Shops can find a shop or an order, and show a h
     fireEvent.change(within(dialog).getByLabelText("Note for other admins (optional)"), { target: { value: "Owner fixed the listing" } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Show again" }));
     await waitFor(() => expect(rpc).toHaveBeenCalledWith("shops_admin_set_hidden", { p_shop_id: "shop-2", p_hidden: false, p_reason: "Owner fixed the listing" }));
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("The shop shows again. Its owner was told."));
+    await waitFor(() => expect(toast).toHaveBeenCalledWith("The shop shows again. Its owner was told."));
   });
 
   it("SHO-444: Hide shop… works without a member report and needs a reason the owner reads", async () => {

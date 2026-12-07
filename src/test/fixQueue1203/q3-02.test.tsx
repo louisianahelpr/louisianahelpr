@@ -1,5 +1,5 @@
 /**
- * Fix queue 12-03, unit Q3-02 (gift guides, 25 Days, Holiday). One test per finding, named with its id.
+ * Fix queue 12-03 (2026-12-03), unit Q3-02 (gift guides, 25 Days, Holiday). One test per finding, named with its id.
  *
  * @mutate src/content/sponsorPage.ts |     primaryCta: "Donate a prize 🎁", |     primaryCta: "Join the Giveaways 🎁",
  * @mutate src/components/sponsor/Sections.tsx | data-testid="sponsor-enter-here"><a href={C.links.facebookPage} | data-testid="sponsor-enter-here"><a href={C.links.website}

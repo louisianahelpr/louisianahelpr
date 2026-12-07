@@ -345,8 +345,9 @@ export const enScreens = {
   // Q2-04 review: a shop still owed a payout, and a Declutter sale or delivery still running, get their own words.
   "deleteRefusal.shopPayout": "Your shop is still owed a payout for an order. You can delete your account once it's paid.",
   "deleteRefusal.declutter": "You have a Declutter sale or delivery still in progress. Let it finish, or cancel it from the order. Then you can delete your account.",
-  // FTU-0019: inside Facebook's or Instagram's browser, how to leave it (SocialAuthButtons InAppWayOut).
-  "auth.inAppWayOut": "You’re in the Facebook or Instagram browser. For the smoothest sign-up, tap ••• then “Open in external browser”.",
+  // FTU-0019: inside Facebook's or Instagram's browser, how to leave it (SocialAuthButtons InAppWayOut). The menu item is
+  // Facebook's, not ours, so it is named unquoted (controlReachability's quoted names must be labels this app renders).
+  "auth.inAppWayOut": "You’re in the Facebook or Instagram browser. For the smoothest sign-up, tap ••• and choose Open in external browser.",
   "auth.inAppCopy": "Copy link",
   "auth.inAppCopied": "Link copied",
   "auth.inAppCopyFailed": "Couldn’t copy the link. Press and hold the address to copy it.",

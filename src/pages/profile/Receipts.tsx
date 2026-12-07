@@ -88,7 +88,7 @@ interface Receipt {
 }
 
 /** V-379: every receipt is money that left this member's card; the tag says what for. */
-export type ReceiptKind = "job" | "tip" | "order";
+type ReceiptKind = "job" | "tip" | "order";
 const KIND_KEY = { job: "mny.rc.kindJob", tip: "mny.rc.kindTip", order: "mny.rc.kindBought" } as const;
 
 

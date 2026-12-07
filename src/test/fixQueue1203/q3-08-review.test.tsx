@@ -28,7 +28,7 @@ const st = vi.hoisted(() => ({
 }));
 
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: st.user, profile: null, isAdmin: false }) }));
-vi.mock("sonner", () => ({ toast: { error: (m: string) => st.toasts.push(m), success: vi.fn() } }));
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: (m: string) => st.toasts.push(m), success: vi.fn(), info: vi.fn() }) }));
 vi.mock("@/lib/loadModule", async (orig) => ({ ...(await orig<object>()), loadModule: () => Promise.resolve(null) }));
 vi.mock("@/integrations/supabase/client", () => {
   const read = (table: string) => {

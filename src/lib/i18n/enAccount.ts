@@ -542,7 +542,7 @@ export const enAccount = {
   "cred.inReview": "Sent. In review. We usually check it {sla}.",
   "cred.verifiedUntil": "Verified. Your badge shows on your profile until {date}.",
   "cred.verified": "Verified. Your badge shows on your profile.",
-  "cred.whyItMatters": "Some posters only take licensed Helprs for trade jobs like electrical or plumbing. A verified license lets you apply to \"Licensed pros only\" jobs. License plus insurance also opens \"Licensed & insured only\" jobs. Insurance alone doesn't open either. Badges last until the expiry date on your document.",
+  "cred.whyItMatters": "Some trade jobs, like electrical or plumbing, are open only to licensed pros. A verified license lets you apply to \"Licensed pros only\" jobs. License plus insurance also opens \"Licensed & insured only\" jobs. Insurance alone doesn't open either. Badges last until the expiry date on your document.",
   "sec.tfaNeedApp": "You'll need a free authenticator app on your phone, like Google Authenticator or Microsoft Authenticator. Two-step is optional.",
   "sec.tfaLostPhone": "There are no backup codes. If you lose your phone, message us and we'll check it's you before we turn it off.",
   // Q3-03 review (FTU-1391 / FTU-1630 / FTU-0587): plain rung words, the final-warning hero, and how long strikes stay.

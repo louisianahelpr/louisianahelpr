@@ -135,7 +135,7 @@ export function todoTask(job: Job, viewer: "poster" | "helpr", line: JobStatusLi
  * the grey line under them (2 lines, cut after that). The poster's arrival and approve steps name the Helpr and the job
  * in the bold line ("Did Hallie arrive for Repaint a porch railing?"), with the step's clock kept. Null = keep the task.
  */
-export function namedPosterTask(job: Job, lineId: string, names: Readonly<Record<string, string>>, deadline: JobStatusLine["deadline"], now: number): string | null {
+function namedPosterTask(job: Job, lineId: string, names: Readonly<Record<string, string>>, deadline: JobStatusLine["deadline"], now: number): string | null {
   const name = job.helper_id ? (names[job.helper_id] ?? "").trim().split(/\s+/)[0] || null : null;
   const t = (k: string, v: Record<string, string>) => withTodoBy(tr(k, v), { deadline }, now);
   if (lineId === "confirm_arrival") return name && !job.is_group_job ? t("todo.didArrive", { name, job: job.title }) : t("todo.didArriveHelpr", { job: job.title });

@@ -366,15 +366,9 @@ export function CrewMemberSection({
         : "Your part is done. The person who posted this job confirms your work next.",
   };
 
+  // Chip order as the single-Helpr rows (OnSiteStep, RevisionStep): Report a problem first ("all the way on the left"),
+  // then SOS, and the photo capture chip LAST, beside the primary (owner, 2026-09-19; jobStepRowChipPins).
   const actions = [
-    step !== "finish" && step !== "done" && step !== "awaiting_poster" ? (
-      <DirectionsButton key="directions" location={job.location} />
-    ) : null,
-    messageChip,
-    cancelChip,
-    step === "awaiting_poster" || step === "finish" ? (
-      <HelperPhotoAsk key="photo" jobId={app.job_id} job={job} step={step === "finish" ? "working" : "on_site"} />
-    ) : null,
     // FTU-0512 (audit 12-03): the single-Helpr card's Report a problem (ActiveJobSection showReport), in More, from
     // this member's "I'm on my way" until their work is confirmed. Never on a job already disputed or done.
     showCrewReport(step, slot, job) && onOpenDispute ? (
@@ -393,6 +387,14 @@ export function CrewMemberSection({
     // JOB-257: the same SOS as a single job's card, in More, read off this member's own row (the job's stamps
     // belong to nobody on a crew): on the way or on site, until their part or the job is done.
     sosOfferedForSlot(slot, job) ? <SosShareButton key="sos" onOpen={() => setSosOpen(true)} /> : null,
+    step !== "finish" && step !== "done" && step !== "awaiting_poster" ? (
+      <DirectionsButton key="directions" location={job.location} />
+    ) : null,
+    messageChip,
+    cancelChip,
+    step === "awaiting_poster" || step === "finish" ? (
+      <HelperPhotoAsk key="photo" jobId={app.job_id} job={job} step={step === "finish" ? "working" : "on_site"} />
+    ) : null,
   ];
 
   return (

@@ -506,7 +506,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "cred.inReview": "Enviado. En revisión. Normalmente lo revisamos {sla}.",
   "cred.verifiedUntil": "Verificado. Su insignia aparece en su perfil hasta el {date}.",
   "cred.verified": "Verificado. Su insignia aparece en su perfil.",
-  "cred.whyItMatters": "Algunas personas solo aceptan Helprs con licencia para trabajos de oficio como electricidad o plomería. Una licencia verificada le permite postularse a trabajos \"Solo profesionales con licencia\". Licencia más seguro también abre trabajos \"Solo con licencia y seguro\". El seguro solo no abre ninguno. Las insignias duran hasta la fecha de vencimiento de su documento.",
+  "cred.whyItMatters": "Algunos trabajos de oficio, como electricidad o plomería, son solo para profesionales con licencia. Una licencia verificada le permite postularse a trabajos \"Solo profesionales con licencia\". Licencia más seguro también abre trabajos \"Solo con licencia y seguro\". El seguro solo no abre ninguno. Las insignias duran hasta la fecha de vencimiento de su documento.",
   "sec.tfaNeedApp": "Necesita una aplicación de códigos gratis en su teléfono, como Google Authenticator o Microsoft Authenticator. Los dos pasos son opcionales.",
   "sec.tfaLostPhone": "No hay códigos de respaldo. Si pierde su teléfono, escríbanos y confirmaremos que es usted antes de desactivarlo.",
   "acct.rungPosterCancel1b": "una advertencia",

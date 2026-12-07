@@ -69,6 +69,8 @@ export const SURFACES: Surface[] = [
     note: "the top bars' Help lifebuoy, Get help now (UX-6): opens /support on the message topic" },
   { file: "src/pages/u/PublicProfilePage.tsx", kind: "entry", target: "/support?topic=", channel: "support-redirect",
     note: "the Helpr support account's profile, Message support (F067, 11-09): opens /support on the message topic" },
+  { file: "src/components/profile/publicProfile/profileBits.tsx", kind: "entry", target: "/support?topic=", channel: "support-redirect",
+    note: "the same Message support button, moved out of PublicProfilePage (fix queue 1203 Q3-09, component size): opens /support on the message topic" },
   { file: "src/main.tsx", kind: "entry", target: "/support?topic=", channel: "support-redirect",
     note: "shake-to-report opens /support?topic=report" },
   { file: "src/pages/jobs/appliedJobCard/DisputedSection.tsx", kind: "entry", target: "/support?topic=", channel: "support-redirect",

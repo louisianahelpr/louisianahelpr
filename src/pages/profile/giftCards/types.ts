@@ -28,4 +28,8 @@ export type GiftCardRow = {
   occasion?: string | null;
   design_id?: string | null;
   donor?: { full_name: string | null } | null;
+  /** FTU-0663: "First L." of a recipient the sender picked by name; null when the sender typed the email. */
+  recipient_label?: string | null;
+  /** FTU-0663: the claimed recipient's display name (get_safe_profiles), for the sender's list. */
+  recipient?: { full_name: string | null } | null;
 };

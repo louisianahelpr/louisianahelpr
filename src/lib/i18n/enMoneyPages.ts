@@ -276,6 +276,9 @@ export const enMoneyPages = {
   "mny.w.nothingWaiting": "ready for your bank · nothing waiting",
   "mny.w.howPaid": "How you get paid: approved job pay shows in On its way, comes here {n} days after approval, then goes to your bank on its own, usually within 2 business days.",
   "mny.w.heldBank": "Held until your bank is fixed",
+  "mny.tip.title": "Thank-you tip",
+  "mny.tip.notFound": "We can't find this tip payment",
+  "mny.tip.seeMoney": "See my money",
 } as const;
 
 addEnglish(enMoneyPages);

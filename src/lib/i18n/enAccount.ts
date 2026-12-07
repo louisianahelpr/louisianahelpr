@@ -560,6 +560,12 @@ export const enAccount = {
   "gc.heroHire": "Hire help with it",
   "gc.heroShop": "Shop Declutter",
   "gc.sendHeading": "Send a gift card",
+  "gc.pill.unpaid": "Not paid",
+  "gc.unpaidNote": "Checkout wasn't finished, so nothing was charged.",
+  "gc.noteExample": "e.g. {text}",
+  "gc.needWhoAndAmount": "Choose who it's for and an amount to continue.",
+  "gc.needWho": "Choose who it's for to continue.",
+  "gc.needAmount": "Pick an amount to continue.",
 } as const;
 
 addEnglish(enAccount);

@@ -5685,6 +5685,7 @@ export type Database = {
           payment_status: string
           recipient_email: string | null
           recipient_id: string | null
+          recipient_label: string | null
           redeemed_at: string | null
           restored_from_job_id: string | null
           split_for_job_id: string | null
@@ -5715,6 +5716,7 @@ export type Database = {
           payment_status?: string
           recipient_email?: string | null
           recipient_id?: string | null
+          recipient_label?: string | null
           redeemed_at?: string | null
           restored_from_job_id?: string | null
           split_for_job_id?: string | null
@@ -5745,6 +5747,7 @@ export type Database = {
           payment_status?: string
           recipient_email?: string | null
           recipient_id?: string | null
+          recipient_label?: string | null
           redeemed_at?: string | null
           restored_from_job_id?: string | null
           split_for_job_id?: string | null

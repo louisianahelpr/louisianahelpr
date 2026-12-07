@@ -49,13 +49,13 @@ export const enNotifPrefs = {
   "np.d.declutter_questions": "Questions on your listings, and sellers' answers to yours.",
   "np.d.declutter_sales": "Both sides: checkout deadlines when you buy, items sold and order messages. Sale and payout receipts are always emailed.",
   "np.d.declutter_pickups": "Pickup and delivery times, reminders and updates.",
-  "np.d.declutter_refunds": "Refund requests, reported problems and strikes. Refund receipts are always emailed.",
+  "np.d.declutter_refunds": "Refund requests, reported problems and strikes (warnings for breaking the rules). Refund receipts are always emailed.",
   "np.d.declutter_price_drops": "An item you watch got cheaper or free.",
   "np.d.declutter_wanted": "Your Wanted posts and saved Declutter searches.",
   "np.d.admin_activity": "Listings, offers, sales, jobs and Shops orders by members. Always in your Inbox; push and email are off unless you turn them on.",
   "np.d.shops_orders": "New orders, accepted and ready orders, handovers, payments, refunds and custom orders. Emails: new orders, accepted, ready, refunds and payouts.",
   "np.d.shops_messages": "New messages in a shop chat.",
-  "np.d.shops_updates": "Item and permit checks, items taken down, and Shops strikes.",
+  "np.d.shops_updates": "Item and permit checks, items taken down, and Shops strikes (warnings for breaking the rules).",
   "np.d.shops_following": "New items from shops you follow, at most one notice per shop a day.",
   "np.d.giveaway_reminders": "A few reminders about our 25 Days of Louisiana Giveaways in December.",
   "np.h.app": "App",
@@ -86,7 +86,7 @@ export const enNotifPrefs = {
   "np.push.on": "On",
   "np.push.off": "Off",
   "np.push.body": "Hear about messages and job updates as they happen.",
-  "np.push.cta": "Get alerts on this phone",
+  "np.push.cta": "Turn on alerts for this phone",
   "np.push.blockedPhone": "Blocked in your phone's Settings: open Settings → Louisiana Helpr → Notifications.",
   "np.push.blockedBrowser": "Blocked in this browser: allow notifications for this site in the browser's settings.",
   "np.mp.title": "Show message text in alerts",
@@ -102,7 +102,7 @@ export const enNotifPrefs = {
   "np.qr.pushWith": "Push comes with Job offers",
   "np.qr.aria": "Quote reminders email",
   "np.dc.title": "Declutter",
-  "np.dc.body": "Buying and selling your things. Everything still shows in your notifications.",
+  "np.dc.body": "Buy and sell used things with neighbors. Everything still lands in your Inbox.",
   "np.noEmail": "In the app only, no email for this",
   "np.noEmailFor": "{label}: In the app only, no email for this",
   "np.sms.title": "Text alerts",
@@ -173,11 +173,25 @@ export const enNotifPrefs = {
   "np.g.News": "News",
   "np.sms.turnOnHint": "Enter your number and tick the box to turn on.",
   // JOB-543: the push card's button on the website names the browser, not a phone.
-  "np.push.ctaWeb": "Get alerts in this browser",
+  "np.push.ctaWeb": "Turn on alerts in this browser",
   "np.shops.body": "Your shop and what you order from shops. Everything still lands in your Inbox.",
   "np.shops.row": "Notifications",
   "np.shops.rowHint": "Choose how you hear about orders, messages and shop updates.",
   "np.d.job_matches": "Every new job posted in Louisiana, plus your saved job searches. Turn off if you're not looking for work.", // FTU-0487
+  "np.push.notSetUp": "Not set up", // FTU-0490
+  // FTU-0489 / V-363: every main row says what it sends.
+  "np.d.new_offers": "When someone offers you a job directly.",
+  "np.d.job_applications": "When someone applies to a job you posted, or withdraws.",
+  "np.d.job_updates": "New times, cancellations, expiring posts and other changes to jobs you posted or are booked on.",
+  "np.d.reviews": "When someone reviews you, and reminders to leave yours.",
+  "np.d.system_alerts": "Disputes, account holds, expired jobs and last-chance review reminders.",
+  "np.d.promotions": "News and offers from Louisiana Helpr. Turning this off never stops job or sale updates.",
+  // V-358 / FTU-0491 (fix queue Q3-16): the page's intro and one-line summary.
+  "np.intro": "Everything always shows in your Inbox. Choose what also reaches you as a push alert or an email. Text alerts are a separate opt-in below.",
+  "np.summary.allOn": "You're all set. Nothing below needs changing.",
+  "np.summary.oneOff": "You turned off 1 alert below.",
+  "np.summary.someOff": "You turned off {n} alerts below.",
+  "np.summary.turnOnPush": "Turn on alerts above so you don't miss a job.",
 } as const;
 
 addEnglish(enNotifPrefs);

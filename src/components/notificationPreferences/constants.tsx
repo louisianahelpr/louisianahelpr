@@ -107,12 +107,13 @@ export const trimTime = (v: string | null | undefined): string | null => {
 // F103 (owner UI audit 11-09): 35+ rows ran with no grouping until Job reminders. The rows sit under headers now
 // (Messages, Jobs, Money, Account), each group contiguous; NotificationPreferences draws a header where the group
 // changes. Keys, columns and switches are unchanged; only the order moved Messages to the top.
+// FTU-0489 / V-363 (audit 12-3, fix queue Q3-16): every main row says what it sends, in one line.
 // FTU-0507 (audit 12-3): Promotions and Giveaway reminders are news, not account settings, so they sit under "News".
 export const rows: Row[] = [
   { key: "messages", emailKey: "email_messages", label: "New messages", description: "New messages, plus a reminder at 15\u00a0min and 2\u00a0h if a job message is still unread. Texts follow Text alerts.", icon: <MessageSquare className="w-3.5 h-3.5" />, group: "Messages" },
-  { key: "new_offers", emailKey: "email_new_offers", label: "Job offers", icon: <Briefcase className="w-3.5 h-3.5" />, group: "Jobs" },
-  { key: "job_applications", emailKey: "email_job_applications", label: "Applications", icon: <Users className="w-3.5 h-3.5" />, group: "Jobs" },
-  { key: "job_updates", emailKey: "email_job_updates", label: "Changes to my jobs", icon: <RefreshCw className="w-3.5 h-3.5" />, group: "Jobs" },
+  { key: "new_offers", emailKey: "email_new_offers", label: "Job offers", description: "When someone offers you a job directly.", icon: <Briefcase className="w-3.5 h-3.5" />, group: "Jobs" },
+  { key: "job_applications", emailKey: "email_job_applications", label: "Applications", description: "When someone applies to a job you posted, or withdraws.", icon: <Users className="w-3.5 h-3.5" />, group: "Jobs" },
+  { key: "job_updates", emailKey: "email_job_updates", label: "Changes to my jobs", description: "New times, cancellations, expiring posts and other changes to jobs you posted or are booked on.", icon: <RefreshCw className="w-3.5 h-3.5" />, group: "Jobs" },
   // The Daily Match Digest row renders directly beneath this one (see
   // NotificationPreferences.tsx) — it is a delivery mode FOR this category,
   // and it greys out when this switch is off.
@@ -126,12 +127,12 @@ export const rows: Row[] = [
   { key: "work_status", emailKey: "email_work_status", label: "Helpr's progress", description: "When the work starts and when it's marked done.", icon: <CheckCircle2 className="w-3.5 h-3.5" />, group: "Jobs" },
   { key: "payments", emailKey: "email_payments", label: "Receipts and refunds", description: "Finished jobs, refunds and saved cards.", icon: <Receipt className="w-3.5 h-3.5" />, group: "Money" },
   { key: "financial_alerts", emailKey: "email_financial_alerts", label: "Payouts and tips", description: "Money held for a job, payout setup, payouts and tips.", icon: <DollarSign className="w-3.5 h-3.5" />, group: "Money" },
-  { key: "reviews", emailKey: "email_reviews", label: "Reviews", icon: <Star className="w-3.5 h-3.5" />, group: "Account" },
-  { key: "system_alerts", emailKey: "email_system_alerts", label: "Account and safety alerts", icon: <ShieldAlert className="w-3.5 h-3.5" />, group: "Account" },
-  { key: "promotions", emailKey: "email_promotions", label: "Promotions", icon: <Megaphone className="w-3.5 h-3.5" />, group: "News" },
+  { key: "reviews", emailKey: "email_reviews", label: "Reviews", description: "When someone reviews you, and reminders to leave yours.", icon: <Star className="w-3.5 h-3.5" />, group: "Account" },
+  { key: "system_alerts", emailKey: "email_system_alerts", label: "Account and safety alerts", description: "Disputes, account holds, expired jobs and last-chance review reminders.", icon: <ShieldAlert className="w-3.5 h-3.5" />, group: "Account" },
+  { key: "promotions", emailKey: "email_promotions", label: "Promotions", description: "News and offers from Louisiana Helpr. Turning this off never stops job or sale updates.", icon: <Megaphone className="w-3.5 h-3.5" />, group: "News" },
   // 25 Days of Louisiana Giveaways (owner 11-19, 20261119200128): a few reminders, Nov 30 to Dec 23. On for everyone;
   // push and the bell only. Shown once its columns are deployed (giveawayColumnsPresent).
-  { key: "giveaway_reminders", emailKey: "email_giveaway_reminders", label: "Giveaway reminders", icon: <Gift className="w-3.5 h-3.5" />, group: "News", noEmailSwitch: "In the app only, no email for this" },
+  { key: "giveaway_reminders", emailKey: "email_giveaway_reminders", label: "Giveaway reminders", description: "A few reminders about our 25 Days of Louisiana Giveaways in December.", icon: <Gift className="w-3.5 h-3.5" />, group: "News", noEmailSwitch: "In the app only, no email for this" },
 ];
 
 // ── The "Declutter" group (owner 2026-10-28, via the lead: "Yes, build them") ──
@@ -157,7 +158,7 @@ export const declutterRows: Row[] = [
   { key: "declutter_questions", emailKey: "email_declutter_questions", label: "Questions", description: "Questions on your listings, and sellers' answers to yours.", icon: <MessageCircleQuestion className="w-3.5 h-3.5" /> },
   { key: "declutter_sales", emailKey: "email_declutter_sales", label: "Buying & selling", description: "Both sides: checkout deadlines when you buy, items sold and order messages. Sale and payout receipts are always emailed.", icon: <ShoppingBag className="w-3.5 h-3.5" /> },
   { key: "declutter_pickups", emailKey: "email_declutter_pickups", label: "Pickups", description: "Pickup and delivery times, reminders and updates.", icon: <CalendarClock className="w-3.5 h-3.5" /> },
-  { key: "declutter_refunds", emailKey: "email_declutter_refunds", label: "Refunds", description: "Refund requests, reported problems and strikes. Refund receipts are always emailed.", icon: <Undo2 className="w-3.5 h-3.5" /> },
+  { key: "declutter_refunds", emailKey: "email_declutter_refunds", label: "Refunds", description: "Refund requests, reported problems and strikes (warnings for breaking the rules). Refund receipts are always emailed.", icon: <Undo2 className="w-3.5 h-3.5" /> },
   { key: "declutter_price_drops", emailKey: "email_declutter_price_drops", label: "Price drops", description: "An item you watch got cheaper or free.", icon: <TrendingDown className="w-3.5 h-3.5" /> },
   { key: "declutter_wanted", emailKey: "email_declutter_wanted", label: "Wanted and saved searches", description: "Your Wanted posts and saved Declutter searches.", icon: <Search className="w-3.5 h-3.5" /> },
 ];
@@ -176,6 +177,6 @@ export const adminActivityRows: Row[] = [
 export const shopsRows: Row[] = [
   { key: "shops_orders", emailKey: "email_shops_orders", label: "Orders", description: "New orders, accepted and ready orders, handovers, payments, refunds and custom orders. Emails: new orders, accepted, ready, refunds and payouts.", icon: <Store className="w-3.5 h-3.5" /> },
   { key: "shops_messages", emailKey: "email_shops_messages", label: "Shop messages", description: "New messages in a shop chat.", icon: <MessageSquare className="w-3.5 h-3.5" />, noEmailSwitch: NO_EMAIL },
-  { key: "shops_updates", emailKey: "email_shops_updates", label: "Shop updates", description: "Item and permit checks, items taken down, and Shops strikes.", icon: <Info className="w-3.5 h-3.5" />, noEmailSwitch: NO_EMAIL },
+  { key: "shops_updates", emailKey: "email_shops_updates", label: "Shop updates", description: "Item and permit checks, items taken down, and Shops strikes (warnings for breaking the rules).", icon: <Info className="w-3.5 h-3.5" />, noEmailSwitch: NO_EMAIL },
   { key: "shops_following", emailKey: "email_shops_following", label: "Shops you follow", description: "New items from shops you follow, at most one notice per shop a day.", icon: <Heart className="w-3.5 h-3.5" />, noEmailSwitch: NO_EMAIL },
 ];

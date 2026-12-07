@@ -164,8 +164,14 @@ describe("Q4-39: Holiday Hub", () => {
     expect(url("E132")).toMatch(/^https:\/\/www\.shrevearts\.org\/events-2-1\/2026\/11\/21\/happy-holidays-wrap-it-up/);
     expect(url("E167")).toBe("https://www.nsula.edu/press-room/campus-events-and-activities-for-nov-29-dec-5/");
     expect(url("E138")).toBe("https://www.radiancetechnologiesindependencebowl.com/50th-anniversary");
-    // A Cajun Night Before Christmas: no organizer page or listing showed a 2026 date, so the card is gone.
-    expect(all.some((i) => i.id === "E012")).toBe(false);
+    // No organizer page or listing showed a 2026 date for these, so they moved to the undated list (Dates TBA, no date
+    // kept), the same way as Land of Lights, rather than being dropped.
+    const unconfirmed = ["E007", "E012", "E018", "E021", "E022", "E023", "E035", "E037", "E044", "E048", "E049", "E050", "E051", "E058", "E103", "E104", "E135", "E136", "E156", "E157", "E158", "L077"];
+    for (const id of unconfirmed) {
+      const i = all.find((x) => x.id === id);
+      expect(i, id).toBeTruthy();
+      expect([i!.tba, i!.dates, i!.start, i!.end, i!.hours, i!.days ?? null], id).toEqual([true, null, null, null, null, null]);
+    }
   });
 
   it("V-556: a card with only a published listing shows an Event listing pill, never a Website one", () => {

@@ -1,0 +1,55 @@
+/**
+ * Fix queue 1203, packet Q3-44 (Declutter words).
+ *  - DEC-075 (+ FTU-0471, FTU-0771, FTU-1051, FTU-1764): the seller-row chat bubble was named "Message the seller" but
+ *    it focuses the PUBLIC Questions box. It keeps its icon and behaviour; its name says what it does.
+ *  - DEC-052 (+ FTU-0772, FTU-0852): the suggested Facebook group post said "Message me here", and Declutter has no
+ *    messages before a sale. It says "Buy it or make an offer here", or "Buy it here" when offers are off.
+ *  - FTU-0718: Browse card tags were app jargon ("Helpr delivery", "May drop tonight", "Bundle deal", "Trades OK").
+ *
+ * Red before (origin/train/ftux-1203 8f979a65f1): every expectation below read the old words.
+ *
+ * @mutate src/lib/declutter/listingShare.ts |   return t(it.accepts_offers === false ? "decl.share.postPaidNoOffers" : "decl.share.postPaid", { what, |   return t("decl.share.postPaid", { what,
+ */
+import { describe, expect, it } from "vitest";
+import { enDeclutter } from "@/lib/i18n/enDeclutter";
+import { esDeclutter } from "@/lib/i18n/esDeclutter";
+import { groupPostText } from "@/lib/declutter/listingShare";
+
+const URL = "https://louisianahelpr.com/declutter/item/abc";
+const ITEM = { title: "Oak rocking chair", current_price_cents: 8500, area_label: "Delcambre" };
+
+describe("Q3-44 Declutter words", () => {
+  it("DEC-075 FTU-0471 FTU-0771 FTU-1051 FTU-1764: the ask button says it asks a question, in English and Spanish", () => {
+    expect(enDeclutter["decl.item.messageSeller"]).toBe("Ask the seller a question");
+    expect(esDeclutter["decl.item.messageSeller"]).toBe("Hacer una pregunta al vendedor");
+  });
+
+  it("DEC-052 FTU-0772 FTU-0852: the group post never promises messages; offers off says Buy it here", () => {
+    const paid = groupPostText(ITEM, URL);
+    expect(paid).toMatch(/^Selling my Oak rocking chair for \$[\d.]+ in Delcambre\. Buy it or make an offer here: /);
+    expect(paid.endsWith(URL)).toBe(true);
+    expect(paid).not.toMatch(/Message me/i);
+    const noOffers = groupPostText({ ...ITEM, accepts_offers: false }, URL);
+    expect(noOffers).toMatch(/\. Buy it here: /);
+    expect(noOffers).not.toMatch(/offer/i);
+    // Absent or true: offers are on (the item read's default).
+    expect(groupPostText({ ...ITEM, accepts_offers: true }, URL)).toBe(paid);
+    expect(esDeclutter["decl.share.postPaid"]).toBe("Vendo mi {what} por {price}{where}. Cómprelo o haga una oferta aquí: {url}");
+    expect(esDeclutter["decl.share.postPaidNoOffers"]).toBe("Vendo mi {what} por {price}{where}. Cómprelo aquí: {url}");
+    expect(enDeclutter["decl.share.postPaidNoOffers"]).toBe("Selling my {what} for {price}{where}. Buy it here: {url}");
+  });
+
+  it("FTU-0718: the card tags say what they mean, short enough for a photo tag, in English and Spanish", () => {
+    expect(enDeclutter["decl.card.delivery"]).toBe("Can be delivered");
+    expect(enDeclutter["decl.card.drop"]).toBe("Price may drop");
+    expect(enDeclutter["decl.card.bundle"]).toBe("Bundle discount");
+    expect(enDeclutter["decl.card.trades"]).toBe("Open to trades");
+    expect(esDeclutter["decl.card.delivery"]).toBe("Se puede entregar");
+    expect(esDeclutter["decl.card.drop"]).toBe("El precio puede bajar");
+    expect(esDeclutter["decl.card.bundle"]).toBe("Descuento por lote");
+    for (const k of ["decl.card.delivery", "decl.card.drop", "decl.card.bundle", "decl.card.trades"] as const) {
+      expect(enDeclutter[k].length, k).toBeLessThanOrEqual(18);
+      expect(enDeclutter[k], k).not.toMatch(/Helpr|tonight/);
+    }
+  });
+});

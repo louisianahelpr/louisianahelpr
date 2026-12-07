@@ -452,7 +452,7 @@ describe("the photo-first Declutter item page", () => {
   it("owner pick 1 (11-08): Message sits on the seller row and focuses the public Questions box", async () => {
     state.item = { ...ITEM };
     open();
-    const ask = await screen.findByRole("button", { name: "Message the seller" });
+    const ask = await screen.findByRole("button", { name: "Ask the seller a question" });
     expect(ask.closest("[data-seller-row]")).not.toBeNull();
     expect(ask.closest("a")).toBeNull();
     expect(ask.closest("[data-declutter-buybar]")).toBeNull();
@@ -515,9 +515,9 @@ describe("the photo-first Declutter item page", () => {
     expect(document.querySelector("[data-seller-pickups]")).toBeNull();
     expect(screen.queryByText(/^\d+ pickups?$/)).toBeNull();
     expect(screen.queryByText(/No reviews yet/)).toBeNull();
-    // Messages open after checkout: the one pre-purchase "Message the seller" (owner pick 1, 11-08) is a button that
+    // Messages open after checkout: the one pre-purchase ask button (named "Ask the seller a question" since DEC-075, Q3-44) (owner pick 1, 11-08) is a button that
     // opens the PUBLIC Questions box, never a link into private messages.
-    expect(screen.getAllByRole("button", { name: /message/i }).map((b) => b.getAttribute("aria-label"))).toEqual(["Message the seller"]);
+    expect(screen.getAllByRole("button", { name: /message|ask the seller/i }).map((b) => b.getAttribute("aria-label"))).toEqual(["Ask the seller a question"]);
     expect(screen.queryByRole("link", { name: /message/i })).toBeNull();
   });
 

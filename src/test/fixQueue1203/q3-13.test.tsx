@@ -6,7 +6,6 @@
  * @mutate src/content/guideSearchView.ts |   if (m.notWords && m.notWords.test(pick.name)) return false; |
  * @mutate src/content/guideSearchPages.mjs | "pajamas", "loungewear", "sports-bra", "trail-camera", "gift-wrap"] | "pajamas", "gift-wrap"]
  * @mutate src/content/guideSearchPages.mjs | crab boil\|joggers\|undershirt)\b/i | crab boil)\b/i
- * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | (guide.slug === "kids" ? pajamasLater(ownerAddsFirst(ordered)) : ownerAddsFirst(ordered)) | ownerAddsFirst(ordered)
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | {themed ? <><span className="sr-only">{themed.prefix}</span>{themed.shown}</> : needs ? needs.base : pick.name} | {needs ? needs.base : pick.name}
  * @mutate src/pages/info/giftGuides/kidAgeLine.ts |   if (tag.ageMin > 0 && tag.ageMin < 2 && !Number.isInteger(tag.ageMin)) { |   if (false) {
  * @mutate src/content/guideSearchView.ts |     if (g === "kids" && p.type === "pajamas" && ++kidsPajamas > SEARCH_KIDS_PAJAMA_CAP) return false; |
@@ -16,6 +15,8 @@
  * @mutate src/pages/info/giftGuides/guideSections.ts |   if (id === STOCKING_SECTION_ID) return G.searchStockingSection; |
  * @mutate src/pages/info/giftGuides/guideSections.ts |   if (band && at > 0 && under < band.max) return G.priceSectionTo(PRICE_SECTIONS[at - 1].max, under); |
  * @mutate src/pages/info/giftGuides/guideSections.ts | export const topBandFirst = (under: number \| undefined): boolean => under !== undefined && under > 25; | export const topBandFirst = (under: number \| undefined): boolean => false;
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | earnFirstInGroups(topFirst ? byBandDown(bandRows) : bandRows, | earnFirstInGroups(bandRows,
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |   return [...stocking, ...bands, ...soon] |   return [...(topBandFirst(under) ? [...byBandDown(bands), ...stocking] : [...stocking, ...bands]), ...soon]
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |   const inSection = (id: string, d: "low" \| "high") => byShownPrice(priced.filter((p) => priceSectionOf(p) === id), d); |   const inSection = (id: string, d: "low" \| "high") => priced.filter((p) => priceSectionOf(p) === id);
  */
 import { act, cleanup, render } from "@testing-library/react";
@@ -35,7 +36,7 @@ import kidTagsFile from "@/content/giftGuideKidsTags.json";
 import { GiftGuideView } from "@/pages/info/giftGuides/GiftGuideView";
 import { GiftGuideHelpr, GIFT_WRAP_JOB_PATH } from "@/pages/info/giftGuides/GiftGuideHelpr";
 import { GIFT_GUIDES_CSS } from "@/pages/info/giftGuides/giftGuidesStyles";
-import { byShownPrice, KIDS_GUIDE_PAJAMAS_FIRST, pajamasLater } from "@/pages/info/giftGuides/guideSections";
+import { byShownPrice } from "@/pages/info/giftGuides/guideSections";
 import { themeNameSplit } from "@/pages/info/giftGuides/themeNamePrefix";
 import { kidAgeLine } from "@/pages/info/giftGuides/kidAgeLine";
 import { resetGiftListForTests } from "@/pages/info/giftGuides/giftList";
@@ -177,12 +178,18 @@ describe("Q3-13: gift guides", () => {
     expect(searchPageBySlug("gifts-for-toddlers")!.intro).toContain("that the maker says are right for ages 0 to 2.");
   });
 
-  it("V-507: an under-$50 page opens on its $25–$50 gifts, the cheaper bands below", async () => {
-    const c = await renderSearch("kids-gifts-under-50");
-    expect(sectionTitles(c)).toEqual(["$25–$50", "$10–$25", "Under $10"]);
-    cleanup();
+  it("V-507: on Recommended an under-$50 page opens on its $25–$50 gifts; the price choices stay plain price order", async () => {
     const top = await renderSearch("kids-gifts-under-50", "top");
-    expect(sectionTitles(top)[0]).toBe("$25–$50");
+    expect(sectionTitles(top)).toEqual(["$25–$50", "$10–$25", "Under $10"]);
+    cleanup();
+    // Review: "Price: low to high" starts at the cheapest band, and "high to low" opens on the dearest band.
+    const low = await renderSearch("kids-gifts-under-50", "low");
+    expect(sectionTitles(low)).toEqual(["Under $10", "$10–$25", "$25–$50"]);
+    const lowDollars = sectionDollars(low).flatMap((s) => s.dollars);
+    expect(lowDollars, "low: one rising run").toEqual([...lowDollars].sort((a, b) => a - b));
+    cleanup();
+    const high = await renderSearch("kids-gifts-under-50", "high");
+    expect(sectionTitles(high)).toEqual(["Under $10", "$25–$50", "$10–$25"]);
     cleanup();
     // An under-$25 page still opens on the cheapest.
     const u25 = await renderSearch("kids-gifts-under-25");
@@ -200,44 +207,28 @@ describe("Q3-13: gift guides", () => {
       }
       cleanup();
     }
-    // The unit: stable by shown dollars, same-price rows keep their order.
-    const rows = [{ price: 35, n: "a" }, { price: 25.2, n: "b" }, { price: 34.6, n: "c" }, { price: 35.4, n: "d" }] as (Partial<CatalogPick> & { n: string })[];
-    expect(byShownPrice(rows, "low").map((r) => r.n)).toEqual(["b", "a", "c", "d"]);
-    expect(byShownPrice(rows, "high").map((r) => r.n)).toEqual(["a", "c", "d", "b"]);
-  });
-
-  it("V-013 (review): the Kids guide keeps every pick but opens each section on at most 3 pajama sets", async () => {
-    const kidsGuide = guideBySlug("kids")!;
-    const typeOf = new Map(kidsGuide.picks.map((p) => [p.name, p.type]));
-    const isPj = (name: string) => ["pajamas", "kids-pajamas"].includes(typeOf.get(name) ?? "");
-    // Vacuity: the Kids guide's cheapest picks really are a pajama wall (24 of the first 51 on 2026-12-07).
-    const cheap = byShownPrice(kidsGuide.picks.filter((p) => (p.price ?? 99) < 10), "low");
-    expect(cheap.slice(0, 15).filter((p) => isPj(p.name)).length).toBeGreaterThan(KIDS_GUIDE_PAJAMAS_FIRST);
-    for (const order of ["top", "low", "high"] as const) {
+    // Review: the Kids guide too (it held back pajamas once, which broke the price order): every section strictly by price.
+    for (const order of ["low", "high"] as const) {
       vi.useFakeTimers({ toFake: ["Date"] });
       vi.setSystemTime(new Date("2026-12-01T18:00:00Z"));
       let c!: HTMLElement;
       await act(async () => {
-        c = render(<MemoryRouter initialEntries={["/gift-guides/kids"]}><GiftGuideView guide={kidsGuide} order={order} ageTags={tags} /></MemoryRouter>).container;
+        c = render(<MemoryRouter initialEntries={["/gift-guides/kids"]}><GiftGuideView guide={guideBySlug("kids")!} order={order} ageTags={tags} /></MemoryRouter>).container;
       });
-      const names = (root: ParentNode) => [...root.querySelectorAll("[data-gift-pick] .gg-nm-name")].map((e) => e.textContent ?? "");
-      const all = names(c);
-      expect(all.length, order).toBeGreaterThan(200);
-      expect(all.slice(0, 15).filter(isPj).length, order).toBeLessThanOrEqual(KIDS_GUIDE_PAJAMAS_FIRST);
-      const secs = [...c.querySelectorAll<HTMLElement>("section[data-gift-section]")];
-      expect(secs.length, order).toBeGreaterThan(3);
-      for (const sec of secs) expect(names(sec).slice(0, 15).filter(isPj).length, `${order} ${sec.getAttribute("data-gift-section")}`).toBeLessThanOrEqual(KIDS_GUIDE_PAJAMAS_FIRST);
-      // Every pajama set is still on the guide (moved, not removed).
-      expect(all.filter(isPj).length, order).toBeGreaterThan(20);
+      const secs = sectionDollars(c);
+      expect(secs.length, `kids ${order}`).toBeGreaterThan(3);
+      expect(secs.reduce((n, s) => n + s.dollars.length, 0), `kids ${order}`).toBeGreaterThan(50);
+      for (const s of secs) {
+        const sorted = [...s.dollars].sort((a, b) => (order === "high" && !/under \$10/i.test(s.title) ? b - a : a - b));
+        expect(s.dollars, `kids ${order} ${s.title}`).toEqual(sorted);
+      }
       cleanup();
       vi.useRealTimers();
     }
-    // The unit: within a section, pajamas after the 3rd go to that section's end in their order; other sections untouched.
-    const rows = [
-      { n: "a", sectionId: "s", type: "pajamas" }, { n: "b", sectionId: "s", type: "pajamas" }, { n: "c", sectionId: "s", type: "kids-pajamas" },
-      { n: "d", sectionId: "s", type: "pajamas" }, { n: "e", sectionId: "s", type: "toy" }, { n: "f", sectionId: "t", type: "pajamas" },
-    ];
-    expect(pajamasLater(rows).map((r) => r.n)).toEqual(["a", "b", "c", "e", "d", "f"]);
+    // The unit: stable by shown dollars, same-price rows keep their order.
+    const rows = [{ price: 35, n: "a" }, { price: 25.2, n: "b" }, { price: 34.6, n: "c" }, { price: 35.4, n: "d" }] as (Partial<CatalogPick> & { n: string })[];
+    expect(byShownPrice(rows, "low").map((r) => r.n)).toEqual(["b", "a", "c", "d"]);
+    expect(byShownPrice(rows, "high").map((r) => r.n)).toEqual(["a", "c", "d", "b"]);
   });
 
   it("V-014 (review): theme guide rows drop the theme words their names start with; screen readers still hear the full name", async () => {

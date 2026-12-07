@@ -47,7 +47,7 @@ import { PickLink } from "./PickLink";
 import { amazonCartTapped } from "./amazonCartHint";
 import { kidAgeLine } from "./kidAgeLine";
 import { themeNameSplit } from "./themeNamePrefix";
-import { sectionsOf, sectionNav, byShownPrice, byBandDown, topBandFirst, searchSectionName, pajamasLater } from "./guideSections";
+import { sectionsOf, sectionNav, byShownPrice, byBandDown, topBandFirst, searchSectionName } from "./guideSections";
 import { settleScroll } from "./settleScroll";
 import { notMonsterJam } from "./notMonsterJam";
 import { StoreDeals } from "./GiftGuideStoreDeals";
@@ -263,9 +263,8 @@ const priceSections = (picks: CatalogPick[], dir: "low" | "high" = "low", under?
   // either price order (the rule: src/lib/pickPriceShown.mjs STOCKING_SECTION_ID).
   const stocking = byShownPrice(sortByPrice(priced.filter((p) => priceSectionOf(p) === STOCKING_SECTION_ID), "low"), "low");
   const bands = order.filter((id) => id !== STOCKING_SECTION_ID).flatMap((id) => inSection(id, dir));
-  // V-507: a search page over $25 ("Kids gifts under $50") opens on its top band, so it doesn't start as the cheaper page.
-  const grouped = topBandFirst(under) ? [...byBandDown(bands), ...stocking] : [...stocking, ...bands];
-  return [...grouped, ...soon].map((p) => {
+  // The price choices stay pure price; V-507's top-band-first order is for "Recommended" only (GiftGuideList).
+  return [...stocking, ...bands, ...soon].map((p) => {
     const id = priceSectionOf(p);
     return { ...p, sectionId: id, section: under === undefined ? G.priceSection[id as keyof typeof G.priceSection] : searchSectionName(id, under) };
   });
@@ -390,11 +389,14 @@ function GiftGuideList({ guide, order = "top", failed, onRetry, filter, ageTags 
   // The stocking-stuffer section stays cheapest first on "Recommended" too (owner 11-23): only the price sections after
   // it lead with their most clicked picks.
   const stockingRows = sectioned.filter((p) => p.sectionId === STOCKING_SECTION_ID);
-  const earned = sortable && order === "top" ? earnFirstInGroups(sectioned.filter((p) => p.sectionId !== STOCKING_SECTION_ID), EARN_RANKS, (p) => p.sectionId ?? "") : [];
+  // V-507: on "Recommended", a search page over $25 ("Kids gifts under $50") opens on its top band, so it doesn't start
+  // as the cheaper page. "Price: low to high" and "high to low" keep the plain price order.
+  const topFirst = order === "top" && topBandFirst(under);
+  const bandRows = sectioned.filter((p) => p.sectionId !== STOCKING_SECTION_ID);
+  const earned = sortable && order === "top" ? earnFirstInGroups(topFirst ? byBandDown(bandRows) : bandRows, EARN_RANKS, (p) => p.sectionId ?? "") : [];
   const ordered = sortable && order === "top" ? (topBandFirst(under) ? [...earned, ...stockingRows] : [...stockingRows, ...earned]) : sectioned;
   // Guides audit 1126: her own picks lead each price section on a themed guide (ownerAddsFirst).
-  // V-013: on the Kids guide, pajama sets past the first 3 of a section go to the end of that section.
-  const picks = sortable ? (guide.slug === "kids" ? pajamasLater(ownerAddsFirst(ordered)) : ownerAddsFirst(ordered)) : ordered;
+  const picks = sortable ? ownerAddsFirst(ordered) : ordered;
   const sectionCount = new Map<string, number>();
   if (bandHeads) for (const p of picks) sectionCount.set(p.sectionId ?? "", (sectionCount.get(p.sectionId ?? "") ?? 0) + 1);
   const isOpen = (id?: string) => !bandHeads || !id || (flipped.has(id) ? !START_OPEN : START_OPEN);

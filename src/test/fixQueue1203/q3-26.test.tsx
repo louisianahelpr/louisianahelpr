@@ -5,7 +5,8 @@
  * promised ordering for signing up. The hero says ordering opens soon, offers "Join Louisiana Helpr free", says once what
  * Louisiana Helpr is (linked to /), keeps "Already a member? Sign in"; an item's sheet has a note and no "Sign up to
  * order"; the Shop policies card (its "Paying" line) waits. Once 'shops' is open to everyone the old words come back.
- * V-458, V-461: the no-shop dashboard is a short welcome (what sells, free to open, how buyers get it) with "Open a shop".
+ * V-458, V-461: the no-shop dashboard is a short welcome (what sells, what it costs, how buyers get it, how the shop is
+ * paid) with "Open a shop". The setup fee is named only when it is really due (known, unpaid, identity_check on).
  * V-466, V-467, V-468, V-469, V-470: the open-a-shop form's category hint, what-happens-next line, "(optional)" marks, a
  * plain business-number link with its help line, and an About example with a kinder contact rule.
  *
@@ -18,7 +19,10 @@
  * @mutate src/components/shops/ShopEditView.tsx | <legend className="text-ds-13 font-medium">{t("sed.parishes")} <OptionalMark /></legend> | <legend className="text-ds-13 font-medium">{t("sed.parishes")}</legend>
  * @mutate src/components/shops/ShopEditView.tsx |         <p className="text-ds-11 text-muted-foreground">{t("sed.sosHelp")}</p>\n |
  * @mutate src/components/shops/ShopEditView.tsx |  placeholder={t("sed.aboutPlaceholder")} |
- * @mutate src/components/shops/ShopOffersFields.tsx | <Checkbox id="shop-services" checked={form.offersQuotes} | <Checkbox id="shop-services" checked={false}
+ * @mutate src/components/shops/ShopOffersFields.tsx | {t("shb.edit.quotesServicesHint")} | {t("shb.edit.quotesHint")}
+ * @mutate src/components/shops/ShopDashboardView.tsx | {` ${tr("shb.dash.welcomeCardFee")}`} | {""}
+ * @mutate src/components/shops/ShopDashboardView.tsx | setupFeeKnown && setupFeeCents > 0 && idCheck.settled && idCheck.on | setupFeeKnown && setupFeeCents > 0
+ * @mutate src/components/shops/ShopDashboardView.tsx |         <li>{tr("shb.dash.welcomePaid")}</li>\n |
  * @mutate src/components/shops/ShopHoursFields.tsx | {t("sed.hours")} <OptionalMark /> | {t("sed.hours")}
  * @mutate src/components/shops/ShopEditView.tsx | <Label htmlFor="shop-about">{t("sed.about")} <OptionalMark /></Label> | <Label htmlFor="shop-about">{t("sed.about")}</Label><OptionalMark />
  */
@@ -33,11 +37,22 @@ import { enShopsBrowse } from "@/lib/i18n/enShopsBrowse";
 import { esShopsBrowse } from "@/lib/i18n/esShopsBrowse";
 
 const ID = "00000000-0000-4000-8000-00000000a326";
-const fx = vi.hoisted(() => ({ open: null as ReadonlySet<string> | null, user: null as { id: string } | null }));
+const fx = vi.hoisted(() => ({ open: null as ReadonlySet<string> | null, user: null as { id: string } | null, fee: 0, feeKnown: true, idOn: true }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: fx.user, isReady: true }) }));
 vi.mock("@/hooks/usePageMeta", () => ({ usePageMeta: () => undefined }));
-vi.mock("@/hooks/useFeature", () => ({ useFeature: () => true, useFeatureStatus: () => ({ on: true, settled: true, lastAnswer: true }) }));
+vi.mock("@/hooks/useFeature", () => ({
+  useFeature: () => true,
+  useFeatureStatus: (key: string) => {
+    const on = key === "identity_check" ? fx.idOn : true;
+    return { on, settled: true, lastAnswer: on };
+  },
+}));
+vi.mock("@/hooks/useFirstPayoutFee", async (orig) => ({
+  ...(await orig<typeof import("@/hooks/useFirstPayoutFee")>()),
+  useFirstPayoutFeeCents: () => fx.fee,
+  useFirstPayoutFeeKnown: () => fx.feeKnown,
+}));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: { parish: null, onboarding_fee_paid: true }, isLoading: false }) }));
 vi.mock("@/components/AppPage", () => ({
   default: ({ title, children }: { title: string; children: ReactNode }) => <main><h1>{title}</h1>{children}</main>,
@@ -86,7 +101,7 @@ function mount(path: string, route: string, el: ReactNode) {
   );
 }
 
-beforeEach(() => { fx.open = null; fx.user = null; });
+beforeEach(() => { fx.open = null; fx.user = null; fx.fee = 0; fx.feeKnown = true; fx.idOn = true; });
 
 describe("Q3-26 shared shop link for a guest", () => {
   it.each([["no answer yet", null], ["Shops not open to everyone", new Set<string>(["declutter"])]])(
@@ -137,16 +152,42 @@ describe("Q3-26 no-shop dashboard", () => {
     expect(screen.getByText("Sell what you make to neighbors near you")).toBeTruthy();
     expect(points).toEqual([
       "Cakes, crafts, plants, gifts: anything you make or sell locally.",
-      "Free to open. Payouts start with your first sale.",
+      "Free to open, and you keep the full price you set. Buyers pay a small service fee on top. If you cancel an order after you accept it, its card fee comes out of your next payout.",
       "Buyers order and message you in the app. You choose pickup or delivery.",
+      "We send your money to your bank after the buyer gets their order. You set up payouts once in Settings.",
     ]);
+    expect(points.join(" ")).not.toMatch(/Payouts start with your first sale/);
     expect(screen.getByText("Once you open, orders from buyers will show up here.")).toBeTruthy();
     expect(screen.queryByText(/Its orders show here/)).toBeNull();
     expect(screen.queryByText("You don't have a shop yet.")).toBeNull();
     expect(screen.getAllByRole("button", { name: enShopsBrowse["shb.openShop"] })).toHaveLength(1);
-    for (const k of ["shb.dash.welcomeTitle", "shb.dash.welcomeWhat", "shb.dash.welcomeFree", "shb.dash.welcomeHow"] as const) {
+    for (const k of ["shb.dash.welcomeTitle", "shb.dash.welcomeWhat", "shb.dash.welcomeHow", "shb.dash.welcomeKeep", "shb.dash.welcomeSetupFee", "shb.dash.welcomeCardFee", "shb.dash.welcomePaid"] as const) {
       expect(esShopsBrowse[k]).not.toBe(enShopsBrowse[k]);
+      expect(enShopsBrowse[k]).not.toMatch(/—/);
+      expect(esShopsBrowse[k]).not.toMatch(/—/);
     }
+    expect(esShopsBrowse["shb.dash.welcomeSetupFee"]).toContain("{fee}");
+  });
+
+  it("V-458 V-461: an owed setup fee is named at the platform's live amount, from the first payout", async () => {
+    fx.fee = 250;
+    mount("/shops/dashboard", "/shops/dashboard", <ShopDashboardView embedded={false} />);
+    const fees = (await screen.findAllByTestId("shop-welcome-fees")).at(-1) as HTMLElement;
+    expect(fees.textContent).toContain("A one-time $2.50 setup fee comes out of your first payout.");
+    expect(fees.textContent).toContain("you keep the full price you set");
+    expect(fees.textContent).toContain("its card fee comes out of your next payout");
+  });
+
+  it.each([
+    ["already paid or none due", { fee: 0, feeKnown: true, idOn: true }],
+    ["fee not known yet", { fee: 200, feeKnown: false, idOn: true }],
+    ["identity_check switch off (the server takes no setup fee)", { fee: 200, feeKnown: true, idOn: false }],
+  ])("V-458 V-461: %s: no setup fee is promised", async (_label, st) => {
+    Object.assign(fx, st);
+    mount("/shops/dashboard", "/shops/dashboard", <ShopDashboardView embedded={false} />);
+    const fees = (await screen.findAllByTestId("shop-welcome-fees")).at(-1) as HTMLElement;
+    expect(fees.textContent).not.toMatch(/setup fee/);
+    expect(fees.textContent).toContain("you keep the full price you set");
   });
 });
 
@@ -168,23 +209,23 @@ describe("Q3-26 open-a-shop form", () => {
     expect(button.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("V-466: a service chip (Cleaning) never shows without a way to sell a service, and that way is the custom-order switch", async () => {
+  it("V-466: a service chip (Cleaning) shows with the existing boxes naming services, and no second box for one setting", async () => {
     await form();
     expect(screen.getByRole("radio", { name: "Cleaning" })).toBeTruthy();
-    const services = screen.getByRole("checkbox", { name: /Book you for a service, like cleaning or yard work/ });
+    expect(screen.getByText("Pick what you mostly sell. You can change this later.")).toBeTruthy();
+    // A set-price service is on the price list; a job with no set price is the custom box, whose hint names services.
+    expect(screen.getByRole("checkbox", { name: /Buy from your price list/ })).toBeTruthy();
     const custom = screen.getByRole("checkbox", { name: /Ask you for something custom/ });
-    expect(services.getAttribute("aria-checked")).toBe("false");
-    fireEvent.click(services);
-    expect(services.getAttribute("aria-checked")).toBe("true");
-    expect(custom.getAttribute("aria-checked")).toBe("true");
-    fireEvent.click(custom);
-    expect(services.getAttribute("aria-checked")).toBe("false");
-    expect(esShopsBrowse["shb.edit.services"]).not.toBe(enShopsBrowse["shb.edit.services"]);
-    expect(esShopsBrowse["shb.edit.servicesHint"]).not.toBe(enShopsBrowse["shb.edit.servicesHint"]);
-    for (const k of ["shb.edit.services", "shb.edit.servicesHint"] as const) {
-      expect(enShopsBrowse[k]).not.toMatch(/—/);
-      expect(esShopsBrowse[k]).not.toMatch(/—/);
-    }
+    expect((custom.closest("div") as HTMLElement).textContent).toContain(enShopsBrowse["shb.edit.quotesServicesHint"]);
+    expect(enShopsBrowse["shb.edit.quotesServicesHint"]).toMatch(/house cleaning or a yard job/);
+    expect(screen.queryByRole("checkbox", { name: /Book you for a service/ })).toBeNull();
+    expect(document.getElementById("shop-services")).toBeNull();
+    expect(screen.queryByText(/both turn on or off together/)).toBeNull();
+    const group = custom.closest("fieldset") as HTMLElement;
+    expect(group.querySelectorAll('[role="checkbox"]').length).toBe(2);
+    expect(esShopsBrowse["shb.edit.quotesServicesHint"]).not.toBe(enShopsBrowse["shb.edit.quotesServicesHint"]);
+    expect(enShopsBrowse["shb.edit.quotesServicesHint"]).not.toMatch(/—/);
+    expect(esShopsBrowse["shb.edit.quotesServicesHint"]).not.toMatch(/—/);
   });
 
   it("V-468: About, Parishes, Social pages and Open days and hours say (optional); name, category and town do not", async () => {

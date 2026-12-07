@@ -46,7 +46,8 @@ export function GuestJobPage({ job, onSignUp, onBrowse }: {
           <p className="text-ds-14 text-muted-foreground">{guestFactLabel(pay.label)}</p>
           <p className="text-ds-24 font-bold tabular-nums leading-none text-foreground">{pay.value}</p>
           <p data-guest-job-pay-explainer="" className="text-ds-13 text-muted-foreground">
-            {wordInLang("pub.job.payNote", "Joining is free. Their payment is held safely and released to you once the work is approved.")}
+            {/* V-110 review: not payNote, which repeats how1/how3 below; this only says what the number is. */}
+            {wordInLang("pub.job.payTakeHome", "What you take home for this job.")}
           </p>
         </div>
       )}

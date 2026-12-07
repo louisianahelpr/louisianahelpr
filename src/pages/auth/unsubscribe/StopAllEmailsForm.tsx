@@ -10,7 +10,10 @@ import { wordInLang as wl } from "@/lib/i18n/inLang";
 /**
  * V-657 (audit 12-3, review 12-7): an unsubscribe link that can't be read (no address or signature in it) still lets
  * someone stop the emails right here. They type the address, one tap sends the stop request through the same
- * support path the Contact form uses (contact-support, topic "message"), and the page says it's done. Logging in to
+ * support path the Contact form uses (contact-support, topic "message"). That request goes to the team, who turn the
+ * emails off; nothing on the server stops them on this tap. So the result says what happens next ("We'll stop all
+ * emails to that address"), never that they're already off (review 12-7). A server-side stop for a typed address
+ * would need a one-tap stop link mailed to that address, so nobody can turn off someone else's email. Logging in to
  * pick which emails stays as the second, outline button.
  */
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -58,7 +61,7 @@ export function StopAllEmailsForm() {
   if (done) {
     return (
       <p role="status" className="font-sans text-ds-14 font-semibold" style={{ color: "hsl(var(--ink-deep))" }} data-unsub-stop-done="">
-        {wl("fd.unsub.stopDone", "Done. You won’t get any more emails from Louisiana Helpr.")}
+        {wl("fd.unsub.stopDone", "Got it. We’ll stop all emails to that address.")}
       </p>
     );
   }

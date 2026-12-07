@@ -110,11 +110,13 @@ describe("Q3-40 Unsubscribe", () => {
     expect(container.querySelector("a[href^='/support?']"), "no hop to a prefilled contact form").toBeNull();
   });
 
-  it("V-657 one tap sends the stop request from this page and says it's done", async () => {
+  it("V-657 one tap sends the stop request from this page and says what will happen, not that it's already done", async () => {
     const { container } = renderBadLink();
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: " sam@example.com " } });
     fireEvent.click(screen.getByRole("button", { name: "Stop all emails" }));
-    expect(await screen.findByText("Done. You won’t get any more emails from Louisiana Helpr.")).toBeTruthy();
+    expect(await screen.findByText("Got it. We’ll stop all emails to that address.")).toBeTruthy();
+    // The request goes to the team's inbox; nothing is switched off on this tap, so the page never says it is.
+    expect(container.textContent).not.toMatch(/Done\.|won’t get any more emails/);
     expect(invokeMock).toHaveBeenCalledTimes(1);
     const [fn, opts] = invokeMock.mock.calls[0] as [string, { body: Record<string, string> }];
     expect(fn).toBe("contact-support");
@@ -137,7 +139,7 @@ describe("Q3-40 Unsubscribe", () => {
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "sam@example.com" } });
     fireEvent.click(screen.getByRole("button", { name: "Stop all emails" }));
     await vi.waitFor(() => expect(screen.getByRole("alert").textContent).toBe("We couldn’t send that. Please try again."));
-    expect(screen.queryByText(/You won’t get any more emails/)).toBeNull();
+    expect(screen.queryByText(/stop all emails to that address|won’t get any more emails/)).toBeNull();
   });
 });
 
@@ -295,7 +297,9 @@ describe("Q3-40 Setting up your account", () => {
 });
 
 describe("Q3-40 password fields (interim until the owner shortens the rule)", () => {
-  it("FTU-0018 FTU-1695 new-password fields carry passwordrules matching the server rule", () => {
+  // Stopgap only. FTU-0018 / FTU-1695 (one problem) stay OPEN: shortening the rule is a Supabase Auth setting and an
+  // owner HOLD. Once she decides, PASSWORD_MIN_LENGTH / PASSWORD_RULES change to match the server and this test with them.
+  it("FTU-0018 FTU-1695 (stopgap, owner HOLD) new-password fields carry passwordrules matching the server rule", () => {
     expect(NEW_PASSWORD_RULES).toBe(`minlength: ${PASSWORD_MIN_LENGTH}; required: lower; required: upper; required: digit; required: [-!@#$%^&*()_+=?];`);
     expect(readFileSync("src/pages/auth/signup/SignupStep1.tsx", "utf8")).toContain('autoComplete="new-password" {...{ passwordrules: NEW_PASSWORD_RULES }}');
     expect(readFileSync("src/pages/auth/ResetPassword.tsx", "utf8").match(/\{\.\.\.\{ passwordrules: NEW_PASSWORD_RULES \}\}/g)).toHaveLength(2);
@@ -306,6 +310,9 @@ describe("Q3-40 copy in both languages", () => {
   it("V-657 V-071 V-072 FTU-0010 FTU-0011 FTU-0014 FTU-0015 FTU-0111 FTU-0166 every new string has English and Spanish, with no em dashes", () => {
     const fd = Object.keys(enFrontDoor).filter((k) => /^fd\.(unsub\.(badBodyStop|stopAll|logInChoose|stopDone)|pend\.(confirmedHere|changeIt|step1From|step1Find|step3Then|confirmedQ|stillNothingShort|open\w+|oneMoreTapTitle|backToJob)|confirm\.oneMoreTap)$/.test(k));
     expect(fd.length).toBe(18);
+    // V-657 (review 12-7): the result says what will happen, in both languages, never that the emails are already off.
+    expect((enFrontDoor as Record<string, string>)["fd.unsub.stopDone"]).toBe("Got it. We’ll stop all emails to that address.");
+    expect((esFrontDoor as Record<string, string>)["fd.unsub.stopDone"]).toBe("Listo. Dejaremos de enviar correos a esa dirección.");
     const esFd = esFrontDoor as Record<string, string>;
     const enFd = enFrontDoor as Record<string, string>;
     for (const k of fd) {

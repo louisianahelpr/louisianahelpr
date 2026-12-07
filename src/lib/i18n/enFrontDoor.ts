@@ -368,7 +368,7 @@ export const enFrontDoor = {
   "fd.pend.oneMoreTapTitle": "One more tap",
   "fd.confirm.oneMoreTap": "Tap the button to finish confirming your email.",
   // Q3-40 review (12-7).
-  "fd.unsub.stopDone": "Done. You won’t get any more emails from Louisiana Helpr.",
+  "fd.unsub.stopDone": "Got it. We’ll stop all emails to that address.",
   "fd.pend.backToJob": "Then we’ll take you back to the job you picked.",
 } as const;
 

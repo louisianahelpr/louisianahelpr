@@ -19,7 +19,7 @@
  * @mutate src/lib/i18n/enJobsHelpr.ts | Reviews stay private until you've both reviewed, or for 14 days. Then they show here and on your profile. | Everything shows up here within minutes.
  * @mutate supabase/functions/_shared/cardHoldCopy.ts | , not charged. You're only charged when you hire someone. Paying by bank? | , not charged: you're only charged when you hire someone. Paying by bank?
  * @mutate supabase/functions/create-payment/index.ts |         ...(holdPlan ? { submit_type: "book" as const } : {}), |
- * @mutate src/pages/profile/AutoTip.tsx |               Approve finished jobs for me | Instant release
+ * @mutate src/pages/profile/AutoTip.tsx | const INSTANT_RELEASE_TITLE = "Approve finished jobs for me"; | const INSTANT_RELEASE_TITLE = "Instant release";
  * @mutate src/pages/profile/AutoTip.tsx |     const ok = await writeNow(\n      c.mode === "fixed" | const ok = true; void (\n      c.mode === "fixed"
  * @mutate src/pages/profile/AutoTip.tsx | {saved.mode !== "off" && savedTip.example != null && saved.value != null ? (saved.mode === "percent" ? `Tips ${saved.value}% | {mode !== "off" && example != null && saved.value != null ? (saved.mode === "percent" ? `Tips ${numericValue}%
  * @mutate supabase/functions/stripe-payouts/payoutPages.ts |     .autoPagingToArray({ limit: YEAR_PAGE_LIMIT }); |     .autoPagingToArray({ limit: 20 });
@@ -122,7 +122,7 @@ describe("Q3-06", () => {
     expect(desc).not.toMatch(/instant|24-hour/i);
     expect(screen.queryByText(/Instant release/i)).toBeNull();
     const toast = code("src/components/job-card/activityActions/useLifecycleHandlers.ts");
-    expect(toast).toContain('label: "Turn it on"');
+    expect(toast).toContain('wordInLang("mny.at.toastAction", "Turn it on")');
     expect(toast).not.toMatch(/Turn It On|Instant Release/);
   });
 

@@ -6,6 +6,8 @@ import { STANDARD_PAYOUT_WINDOW, STANDARD_PAYOUT_WINDOW_DAYS } from "@/lib/payou
 import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { ON_MY_WAY_LEAD_MS } from "@/lib/onMyWayWindow";
+import { needsIdentityCheck, useMyIdentityProfile } from "@/lib/identityCheck";
+import "@/lib/i18n/enDeclPayout";
 
 /**
  * Q997 (owner, 2026-10-07): a hired, funded job tells both sides that the
@@ -74,13 +76,16 @@ export function confirmIsOpen(dateNeeded: string | null | undefined, now: Date =
 function HelprWhatNext({ who, onClose }: { who: PaymentHeldWho | null; onClose: () => void }) {
   const name = who?.name?.trim().split(/\s+/)[0] || null;
   const idCheckOn = useIdentityCheckOnStore();
+  // JOB-176: a Helpr who still needs the ID check reads it as its own step, before "I'm on my way" (which the server
+  // refuses without it). Payout setup is the bank only and never covers it.
+  const needsId = needsIdentityCheck(useMyIdentityProfile());
   return (
     <WhatNextSheet
       open
       onClose={onClose}
       title="You're hired"
       lead={<>{name ? `${name} picked you. ` : null}<span data-payment-held="">{PAYMENT_HELD_SENTENCE}</span></>}
-      steps={helprDaySteps(who, name, idCheckOn)}
+      steps={helprDaySteps(who, name, idCheckOn, needsId)}
       primary={{ label: "Got it", acknowledge: true }}
     />
   );
@@ -93,7 +98,7 @@ function HelprWhatNext({ who, onClose }: { who: PaymentHeldWho | null; onClose: 
  * Q3-23 review: the ID clause shows only while the identity_check switch is on (HelperTrackerPanel gates On my way
  * through needsIdentityCheck, false while off), and every line reads Spanish in Spanish (jw.hired.*).
  */
-function helprDaySteps(who: PaymentHeldWho | null, name: string | null, idCheckOn: boolean) {
+function helprDaySteps(who: PaymentHeldWho | null, name: string | null, idCheckOn: boolean, needsId = false) {
   const hours = Math.round(ON_MY_WAY_LEAD_MS / 3_600_000);
   const poster = name ?? wordInLang("jw.hired.poster", "The person who posted it");
   const vars = { hours, name: poster };
@@ -109,6 +114,9 @@ function helprDaySteps(who: PaymentHeldWho | null, name: string | null, idCheckO
       // opens days later told the Helpr to do something they could not. Before then nothing is the Helpr's move.
       state: confirmIsOpen(who?.dateNeeded) ? "now" : "later",
     },
+    ...(needsId
+      ? [{ key: "id", label: wordInLang("dpo.hiredId.step", "Verify your ID with Stripe"), detail: wordInLang("dpo.hiredId.stepDetail", "A photo ID and a selfie before you head out. About 2 minutes, once."), state: "later" as const }]
+      : []),
     {
       key: "otw",
       label: wordInLang("jw.hired.otw", "Tap \"I'm on my way\" when you leave"),

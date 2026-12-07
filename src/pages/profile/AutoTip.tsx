@@ -12,6 +12,7 @@ import { report } from "@/lib/errorLogger";
 import { hapticLight } from "@/lib/haptics";
 import { formatPrice, formatPriceExact } from "@/lib/format";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { centsLabel, tipQuoteForDollars } from "@/components/TipCostBreakdown";
 
 type Mode = "off" | "percent" | "fixed";
@@ -39,6 +40,7 @@ const INVALID_FIELD = "border-[hsl(var(--burnt-sienna)/0.6)]";
 
 /** V-333 / FTU-0431: what the switch does for the poster, what the Helpr Guarantee is, and when the Helpr is paid
  *  (instantReleaseSaysThreeDays.test.ts ties that to the payout code). No "instant", no stacked wait times. */
+const INSTANT_RELEASE_TITLE = "Approve finished jobs for me";
 const INSTANT_RELEASE_DESC =
   "When your Helpr marks the job done with photo proof, we approve it for you right away. You still have 48 hours to tell us if something wasn't done right. That's the Helpr Guarantee. Your Helpr is paid 3 days after we approve it.";
 
@@ -51,8 +53,10 @@ function tipExample(mode: Mode, amount: number | null, cap: number | null) {
 
 /** FTU-0419: the Save button names what it saves ("Save 18% tip", "Save $7 tip"). */
 function saveLabel(mode: Mode, amount: number | null): string {
-  if (amount == null || mode === "off") return "Save tip amount";
-  return mode === "percent" ? `Save ${amount}% tip` : `Save $${formatPriceExact(amount)} tip`;
+  if (amount == null || mode === "off") return wordInLang("mny.at.saveTip", "Save tip amount");
+  if (mode === "percent") return wordInLang("mny.at.savePercent", `Save ${amount}% tip`, { amount });
+  const dollars = formatPriceExact(amount);
+  return wordInLang("mny.at.saveFixed", `Save $${dollars} tip`, { amount: dollars });
 }
 
 /**
@@ -495,7 +499,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
                   save at once), shows only while something differs from what is saved, and names the amount. */}
               {(dirty || saving || justSaved) && (
                 <div className="space-y-1.5">
-                  {dirty && !saving && <p className="font-sans text-ds-12 text-muted-foreground">Not saved yet</p>}
+                  {dirty && !saving && <p className="font-sans text-ds-12 text-muted-foreground">{wordInLang("mny.at.notSaved", "Not saved yet")}</p>}
                   <Button
                     variant="primary"
                     onClick={() => void save()}
@@ -522,10 +526,10 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
         <section className="liquid-glass rounded-ds-md p-card flex items-center justify-between gap-3">
           <div className="min-w-0">
             <h2 id="instant-release-heading" className="font-sans font-semibold text-ds-14 text-foreground">
-              Approve finished jobs for me
+              {wordInLang("mny.at.instantTitle", INSTANT_RELEASE_TITLE)}
             </h2>
             <p id="instant-release-desc" className="font-sans text-ds-12 leading-snug text-muted-foreground">
-              {INSTANT_RELEASE_DESC}
+              {wordInLang("mny.at.instantDesc", INSTANT_RELEASE_DESC)}
             </p>
           </div>
           <Switch

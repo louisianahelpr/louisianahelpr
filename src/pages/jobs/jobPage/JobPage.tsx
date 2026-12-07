@@ -158,7 +158,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   // The Working card's own 30 minutes: Mark it done is greyed here too (useDoneFloor).
   const doneFloorMinutes = useDoneFloorMinutesLeft(doneFloorStart(q.data?.job.poster_confirmed_working_at, q.data?.job.helper_arrived_at));
   // The Posted card's own approve, cancel, edit and step flows, on this page (LEAD-JOBPAGE-LAYOUT, money half).
-  const posterFlows = usePosterPageFlows({ jobId: id, enabled: isPoster, trackingStatus, onChanged: () => void q.refetch() });
+  const posterFlows = usePosterPageFlows({ jobId: id, enabled: isPoster, trackingStatus, onChanged: () => void q.refetch(), navigate });
   // Q2694 (lead 11-02): while a refund request is open, ITS line is the page's one next step (the side card's panel,
   // the same read by its query key): the tracker drops its own "Next:" line on both sides and Approve leaves the
   // poster's row, as during a dispute. Off with the refund_requests switch, as the panel is.

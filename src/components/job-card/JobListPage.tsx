@@ -280,7 +280,7 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
     refresh,
     setStatusFilter,
     helperNames,
-    completedJobMeta,
+    completedJobMeta, navigate,
   });
   useManageDeepLink(manageJobId, postedJobs, actions);
   useFollowOpenCard({ tab, postedJobs, appliedApps, pendingApplicantCounts, expandedJobIds: actions.expandedJobIds, statusFilter, setStatusFilter });

@@ -63,6 +63,11 @@ export const enDeclPayout = {
   "dpo.allAfterHandover": "All of it comes after the handovers.",
   "dpo.splitNowLaterOne": "{ready} of it is ready to send. The other {later} comes after the handover.",
   "dpo.allAfterHandoverOne": "All of it comes after the handover.",
+  // JOB-176 (+FTU-0317, FTU-1435): the separate ID step after a job hire (payout setup is the bank only).
+  "dpo.hiredId.line": "Before you head out, Stripe also checks a photo ID and a selfie. It takes about 2 minutes, once.",
+  "dpo.hiredId.verify": "Verify my ID",
+  "dpo.hiredId.step": "Verify your ID with Stripe",
+  "dpo.hiredId.stepDetail": "A photo ID and a selfie before you head out. About 2 minutes, once.",
 } as const;
 
 addEnglish(enDeclPayout);

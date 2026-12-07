@@ -236,7 +236,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
         rightSlot={
           <EarningsToolsMenu
             onExportPdf={() => setExportDialogOpen(true)}
-            onExportCsv={() => void handleExportCSV(ytdYear)}
+            onExportCsv={() => void handleExportCSV(ytdYear)} thisYear={ytdYear}
             onExportCsvLastYear={() => void handleExportCSV(ytdYear - 1)}
             lastYear={ytdYear - 1}
             onNavigatePayment={scrollToPayoutAccount}

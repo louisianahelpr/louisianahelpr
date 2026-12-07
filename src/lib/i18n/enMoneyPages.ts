@@ -294,6 +294,18 @@ export const enMoneyPages = {
   "mny.tools.csvYear": "Download {year} payouts (CSV)",
   "mny.ph.older": "Show older payouts",
   "mny.ph.olderFailed": "We couldn't load older payouts. Try again.",
+  // Q3-06 review: After a job (AutoTip.tsx), the instant-approval toast and the payouts CSV error, read with wordInLang.
+  "mny.at.notSaved": "Not saved yet",
+  "mny.at.saveTip": "Save tip amount",
+  "mny.at.savePercent": "Save {amount}% tip",
+  "mny.at.saveFixed": "Save ${amount} tip",
+  "mny.at.instantTitle": "Approve finished jobs for me",
+  "mny.at.instantDesc": "When your Helpr marks the job done with photo proof, we approve it for you right away. You still have 48 hours to tell us if something wasn't done right. That's the Helpr Guarantee. Your Helpr is paid 3 days after we approve it.",
+  "mny.at.toastTitle": "Want us to approve finished jobs for you?",
+  "mny.at.toastBody": "When your Helpr marks a job done with photo proof, we approve it for you right away. You still have 48 hours to tell us if something wasn't done right. Your Helpr is paid 3 days after we approve it.",
+  "mny.at.toastAction": "Turn it on",
+  "mny.csv.failTitle": "We couldn't get your payouts",
+  "mny.csv.failBody": "Nothing was downloaded. Try again in a moment.",
 } as const;
 
 addEnglish(enMoneyPages);

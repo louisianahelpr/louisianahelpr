@@ -40,6 +40,7 @@ export function useActivityActions({
   setStatusFilter,
   helperNames = {},
   completedJobMeta = {},
+  navigate,
 }: UseActivityActionsArgs) {
   const { checkHelperAwardEligibility } = useStripeConnectCheck();
 
@@ -185,6 +186,7 @@ export function useActivityActions({
     setConfirmingArrivalJobId,
     setConfirmingWorkingJobId,
     completeInFlight,
+    navigate,
   });
 
   return {

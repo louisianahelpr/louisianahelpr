@@ -54,4 +54,8 @@ export const esDeclPayout: Record<keyof typeof enDeclPayout, string> = {
   "dpo.allAfterHandover": "Todo llega después de las entregas.",
   "dpo.splitNowLaterOne": "{ready} ya está listo para enviar. Los otros {later} llegan después de la entrega.",
   "dpo.allAfterHandoverOne": "Todo llega después de la entrega.",
+  "dpo.hiredId.line": "Antes de salir, Stripe también revisa una identificación con foto y una selfie. Toma unos 2 minutos, una sola vez.",
+  "dpo.hiredId.verify": "Verificar mi identificación",
+  "dpo.hiredId.step": "Verifique su identificación con Stripe",
+  "dpo.hiredId.stepDetail": "Una identificación con foto y una selfie antes de salir. Unos 2 minutos, una sola vez.",
 };

@@ -11,10 +11,11 @@ import { userFacingError } from "@/lib/userFacingError";
 import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
 
 /**
- * Start (or finish) Stripe payout setup in one step: Stripe's own ID check and
- * the bank, on one Account Link (stripe-connect `onboard`, which also gives a
- * hired Helpr a fresh account when Stripe rejected the old one; owner
- * 2026-10-25). Used by the "You're hired" prompt and the job's "Finish payout
+ * Start (or finish) Stripe payout setup: the bank, on one Account Link (Stripe
+ * may ask for the details it needs to pay out, but this is never the app's ID
+ * check; Stripe Identity, a photo ID and a selfie, is its own step, JOB-176 /
+ * FTU-1435). stripe-connect `onboard` also gives a hired Helpr a fresh account
+ * when Stripe rejected the old one (owner 2026-10-25). Used by the "You're hired" prompt and the job's "Finish payout
  * setup" line (payout_after_hire).
  *
  * Refuses to start while usePayoutSetupPaused() is true (paused, or not hired

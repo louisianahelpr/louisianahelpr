@@ -5,6 +5,7 @@ import { buildPayoutsCsv } from "@/components/profile/earningsTab/earningsTabHel
 import type { StripePayout } from "@/components/profile/earningsTab/types";
 import { fetchPayoutsForYear } from "@/components/profile/earningsTab/payoutPagesRead";
 import { report } from "@/lib/errorLogger";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * CSV export (1099 / tax prep) of the Stripe payouts, one calendar year at a time. JOB-335: the rows are the whole
@@ -34,7 +35,9 @@ export function usePayoutsCsvExport(payouts: StripePayout[] | undefined) {
       yearRows = await fetchPayoutsForYear(year);
     } catch (err) {
       report(err, { severity: "warning", tags: { source: "EarningsTab.exportCsvYear" } });
-      toast.error("We couldn't get your payouts", { description: "Nothing was downloaded. Try again in a moment." });
+      toast.error(wordInLang("mny.csv.failTitle", "We couldn't get your payouts"), {
+        description: wordInLang("mny.csv.failBody", "Nothing was downloaded. Try again in a moment."),
+      });
       return;
     }
     const { rows, csv } = buildPayoutsCsv(yearRows, year);

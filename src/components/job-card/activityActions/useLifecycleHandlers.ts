@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { formatName } from "@/lib/utils";
 import { hapticLight, hapticMedium, hapticSuccess, hapticError } from "@/lib/haptics";
 import { safeStorage } from "@/lib/safeStorage";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { fireSuccessMoment } from "@/lib/successMoment";
 import { trackJobCompleted } from "@/lib/jobCompletedEvent";
 import { hasRequiredProof, requiredProof } from "@/lib/photoProofPolicy";
@@ -59,7 +60,15 @@ export interface LifecycleHandlersDeps extends OptimisticJobCache {
    * `completingJobId` is state, so two taps in one frame both read null.
    */
   completeInFlight: MutableRefObject<Set<string>>;
+  /**
+   * FTU-0431: the router's navigate, for the one-time "approve finished jobs for you" toast's "Turn it on". Without
+   * a router (a hook rendered alone) it falls back to a page load.
+   */
+  navigate?: (to: string) => void;
 }
+
+/** FTU-0431: where "Turn it on" goes (You > After a job). */
+export const AFTER_A_JOB_PATH = "/profile?tab=auto_tip";
 
 export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
   const {
@@ -300,11 +309,20 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
             if ((count ?? 0) >= 2 && !prof?.auto_release_on_complete) {
               safeStorage.setItem(OFFER_KEY, new Date().toISOString());
               // FTU-0431: the same words as the setting on After a job (AutoTip.tsx), in sentence case.
-              toast("Want us to approve finished jobs for you?", {
-                description:
+              // Q3-06 review: Spanish through wordInLang (mny.at.*), the English stays as written here.
+              toast(wordInLang("mny.at.toastTitle", "Want us to approve finished jobs for you?"), {
+                description: wordInLang(
+                  "mny.at.toastBody",
                   "When your Helpr marks a job done with photo proof, we approve it for you right away. You still have 48 hours to tell us if something wasn't done right. Your Helpr is paid 3 days after we approve it.",
+                ),
                 duration: 10_000,
-                action: { label: "Turn it on", onClick: () => { window.location.href = "/profile?tab=auto_tip"; } },
+                action: {
+                  label: wordInLang("mny.at.toastAction", "Turn it on"),
+                  onClick: () => {
+                    if (deps.navigate) deps.navigate(AFTER_A_JOB_PATH);
+                    else window.location.assign(AFTER_A_JOB_PATH);
+                  },
+                },
               });
             }
           }

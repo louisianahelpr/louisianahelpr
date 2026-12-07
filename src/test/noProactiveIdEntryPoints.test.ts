@@ -50,6 +50,7 @@ const REQUIRED_MOMENTS: Readonly<Record<string, string>> = {
   "src/lib/posterIdAtOffer.ts": "poster: the server's refusal of an unverified poster's offer (20261120205350)",
   // Helpr, when hired / heading out / at the first payout.
   "src/components/AwardGateDialog.tsx": "Helpr: the accept/hire gate",
+  "src/components/payouts/HiredPayoutSetupDialog.tsx": "Helpr: right after a job hire, when still unverified (JOB-176; never for a delivery)",
   "src/pages/jobs/appliedJobCard/HelperTrackerPanel.tsx": "Helpr: the hired job's tracker card",
   "src/components/statusUpdate.ts": "Helpr: On the way / arrived refused (identity_required_to_start)",
   "src/lib/crewLifecycle.ts": "Helpr on a crew: heading out refused (identity_required_to_start)",

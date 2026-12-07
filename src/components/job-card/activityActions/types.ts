@@ -18,6 +18,8 @@ export interface UseActivityActionsArgs {
   setStatusFilter: (filter: string) => void;
   helperNames?: Record<string, string>;
   completedJobMeta?: Record<string, { tipped: boolean; reviewed: boolean; crewToReview?: Array<{ id: string; name: string }> }>;
+  /** FTU-0431: the router's navigate, so a toast's link moves in the app instead of reloading the page. */
+  navigate?: (to: string) => void;
 }
 
 /**

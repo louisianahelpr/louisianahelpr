@@ -102,8 +102,10 @@ async function fetchPosterRow(jobId: string, userId: string): Promise<{ job: Job
   return { job, detail: await fetchPostedActivityDetail(userId, postedDetailInputs([job])) };
 }
 
-export function usePosterPageFlows({ jobId, enabled, trackingStatus, onChanged }: {
+export function usePosterPageFlows({ jobId, enabled, trackingStatus, onChanged, navigate }: {
   jobId: string;
+  /** FTU-0431: the router's navigate (the completion toast's "Turn it on"). */
+  navigate?: (to: string) => void;
   /** The poster only. */
   enabled: boolean;
   trackingStatus: string | null;
@@ -178,6 +180,7 @@ export function usePosterPageFlows({ jobId, enabled, trackingStatus, onChanged }
     setConfirmingArrivalJobId,
     setConfirmingWorkingJobId,
     completeInFlight,
+    navigate,
   });
 
   if (!enabled || !job) {

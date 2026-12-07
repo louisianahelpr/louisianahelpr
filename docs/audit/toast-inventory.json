@@ -1,25 +1,25 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1320,
-    "files": 391,
-    "rendering": 1241,
-    "suppressedByPolicy": 79,
+    "calls": 1323,
+    "files": 392,
+    "rendering": 1243,
+    "suppressedByPolicy": 80,
     "byKind": {
       "confirmConsequential": 36,
       "errorToast": 15,
       "successToast": 9,
       "toast": 281,
-      "toast.error": 863,
+      "toast.error": 865,
       "toast.loading": 1,
       "toast.message": 1,
-      "toast.success": 86,
+      "toast.success": 87,
       "toast.warning": 28
     },
     "copyPiecesByForm": {
       "literal": 426,
       "template": 96,
-      "dynamic": 858,
+      "dynamic": 861,
       "jsx": 0
     }
   },
@@ -410,7 +410,7 @@
     },
     {
       "file": "src/components/DisputeTimelineDialog.tsx",
-      "line": 160,
+      "line": 158,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -427,7 +427,7 @@
     },
     {
       "file": "src/components/DisputeTimelineDialog.tsx",
-      "line": 164,
+      "line": 162,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -437,7 +437,7 @@
     },
     {
       "file": "src/components/DisputeTimelineDialog.tsx",
-      "line": 317,
+      "line": 283,
       "kind": "toast.success",
       "title": {
         "form": "template",
@@ -447,7 +447,7 @@
     },
     {
       "file": "src/components/DisputeTimelineDialog.tsx",
-      "line": 324,
+      "line": 290,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10296,6 +10296,36 @@
       "renders": true
     },
     {
+      "file": "src/components/disputeTimeline/DisputeAnswerBox.tsx",
+      "line": 59,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"jw.dispute.sideNotYet\")"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/disputeTimeline/DisputeAnswerBox.tsx",
+      "line": 64,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "known ?? t(\"jw.dispute.sideFailed\")"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/disputeTimeline/DisputeAnswerBox.tsx",
+      "line": 68,
+      "kind": "toast.success",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"jw.dispute.sideSent\")"
+      },
+      "renders": false
+    },
+    {
       "file": "src/components/documents/DocumentViewer.tsx",
       "line": 42,
       "kind": "toast.error",
@@ -17532,7 +17562,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/DisputedSection.tsx",
-      "line": 96,
+      "line": 99,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -17552,7 +17582,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/DisputedSection.tsx",
-      "line": 108,
+      "line": 111,
       "kind": "confirmConsequential",
       "title": {
         "form": "literal",
@@ -17562,7 +17592,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/DisputedSection.tsx",
-      "line": 332,
+      "line": 339,
       "kind": "toast.error",
       "title": {
         "form": "literal",

@@ -74,6 +74,8 @@ export interface DisputeRecord {
    * jobs.dispute_helper_response. Absent when read with the fallback columns.
    */
   helper_response?: string | null;
+  /** JOB-456: the poster's side on a dispute they did not file (rpc_answer_dispute). Absent with the fallback columns. */
+  poster_answer?: string | null;
 }
 
 export type FilterTab = "open" | "decided";

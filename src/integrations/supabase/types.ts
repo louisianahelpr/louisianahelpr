@@ -5221,6 +5221,8 @@ export type Database = {
           job_id: string
           opener_id: string | null
           payout_split: Json | null
+          poster_answer: string | null
+          poster_answered_at: string | null
           reason: string
           status: string
         }
@@ -5246,6 +5248,8 @@ export type Database = {
           job_id: string
           opener_id?: string | null
           payout_split?: Json | null
+          poster_answer?: string | null
+          poster_answered_at?: string | null
           reason: string
           status?: string
         }
@@ -5271,6 +5275,8 @@ export type Database = {
           job_id?: string
           opener_id?: string | null
           payout_split?: Json | null
+          poster_answer?: string | null
+          poster_answered_at?: string | null
           reason?: string
           status?: string
         }
@@ -23542,6 +23548,10 @@ export type Database = {
       rpc_add_dispute_evidence: {
         Args: { _dispute_id: string; _evidence_urls: string[] }
         Returns: string[]
+      }
+      rpc_answer_dispute: {
+        Args: { _job_id: string; _text: string }
+        Returns: string
       }
       rpc_answer_refund_request: {
         Args: {

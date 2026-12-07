@@ -211,6 +211,13 @@ export const DisputeCard = ({
 
         <AdminGuaranteeNote jobId={job.id} />
 
+        {record?.poster_answer && (
+          <div className="p-3 rounded-ds-sm bg-muted/40 border border-border">
+            <p className="text-ds-13 text-foreground font-medium">Poster's side</p>
+            <p className="text-ds-11 text-muted-foreground mt-1 break-words">"{record.poster_answer}"</p>
+          </div>
+        )}
+
         {job.dispute_helper_response && (
           <div className="p-3 rounded-ds-sm bg-muted/40 border border-border">
             <p className="text-ds-13 text-foreground font-medium">Helpr's answer</p>

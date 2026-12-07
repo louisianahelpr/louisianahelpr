@@ -26,6 +26,9 @@
  * postedJobCard/posterDisputeControls.ts and was split out for the same reason.
  */
 
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enJobWorking";
+
 /** The subset of a `jobs` row this decision reads. */
 export interface HelperDisputeJob {
   disputed_by?: string | null;
@@ -96,7 +99,8 @@ export function helperDisputeCopy(
     headline: awaitingAdmin
       ? "Helpr support is deciding this one."
       : iOpenedIt
-        ? "You opened this. The person who posted this job can answer it."
+        ? // JOB-456: the poster can add their side and photos from the dispute's "What's been sent".
+          t("jw.dispute.openedOtherCanAnswer")
         : "Both sides are talking it out.",
     reasonLabel: iOpenedIt ? "Your reason: " : "Reason: ",
     consequenceText: iOpenedIt

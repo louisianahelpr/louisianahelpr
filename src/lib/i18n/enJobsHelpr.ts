@@ -227,7 +227,7 @@ export const enJobsHelpr = {
   "jh.offer.booksEvery": "Accepting books you for every visit.",
   "jh.offer.ifAccept": "If you accept, you're booked for {when}.",
   "jh.offer.ifAcceptSeries": "If you accept, you're booked for all {n} visits, starting {when}.",
-  "jh.offer.next": "Next, if you haven't yet, you add your bank with Stripe one time. The street address shows here once you're booked.",
+  "jh.offer.next": "Next you add your bank and check your ID with Stripe, one time only. The street address shows here once you're booked.",
   "jh.offer.rules": "You confirm the day before. Cancelling within 24 hours of the start counts as a strike.",
   "jh.offer.perVisitShort": "/visit",
 } as const;

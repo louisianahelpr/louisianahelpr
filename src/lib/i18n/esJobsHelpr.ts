@@ -218,7 +218,7 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.offer.booksEvery": "Si acepta, queda reservado para cada visita.",
   "jh.offer.ifAccept": "Si acepta, queda reservado para {when}.",
   "jh.offer.ifAcceptSeries": "Si acepta, queda reservado para las {n} visitas, desde {when}.",
-  "jh.offer.next": "Luego, si todavía no lo hizo, agrega su banco con Stripe una sola vez. La dirección aparece aquí cuando quede reservado.",
+  "jh.offer.next": "Luego agrega su banco y verifica su identidad con Stripe, una sola vez. La dirección aparece aquí cuando quede reservado.",
   "jh.offer.rules": "Usted confirma el día antes. Cancelar dentro de las 24 horas antes del inicio cuenta como una falta.",
   "jh.offer.perVisitShort": "/visita",
 };

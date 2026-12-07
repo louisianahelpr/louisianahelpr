@@ -24,6 +24,13 @@
  * @mutate supabase/migrations/20261207173930_application_notice_opens_applicants.sql |     v_link := '/posts?job=' \|\| NEW.job_id::text \|\| '&applicants=1'; |     v_link := '/posts?job=' \|\| NEW.job_id::text;
  * @mutate supabase/migrations/20261207174354_declutter_booked_notice_names_the_item.sql |     CASE WHEN o.handover = 'meetup' THEN CASE v_kind WHEN 'booked' THEN 'Meeting booked' ELSE 'Meeting time changed' END |     CASE WHEN false THEN CASE v_kind WHEN 'booked' THEN 'Meeting booked' ELSE 'Meeting time changed' END
  * @mutate src/pages/home/HomeDashboard.tsx | t(l.arrived ? "home.arrivedAt" : "home.onWaySince", { time: started }) | t("home.started", { time: started })
+ *
+ * Review (12-07): the new notice words have Spanish (noticeEs.ts), the meetup notices are pickups notices
+ * (20261207200500; behaviour in src/test/pglite/q322MeetingNoticeKind.pglite.mjs), and the offer note names the ID check.
+ * @mutate supabase/functions/_shared/noticeEs.ts |   ["Job update", "Novedad del trabajo"], |
+ * @mutate supabase/functions/_shared/noticeEs.ts |   ['{name} sent you a message about "{q}" on Louisiana Helpr. Open the conversation to read it and reply.', |   ['{name} sent you a message regarding "{q}" on Louisiana Helpr. Open the conversation to read it and reply.',
+ * @mutate supabase/functions/_shared/noticeEs.ts |   ["{any}: Pickup is {win}. Put it out by then and post the porch photo.", |   ["{any}: Pickup at {win}. Put it out by then and post the porch photo.",
+ * @mutate supabase/migrations/20261207200500_declutter_meeting_notices_are_pickups.sql |                      'Meeting booked', 'Meeting time changed', |                      'Meeting time changed',
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
@@ -118,7 +125,7 @@ describe("Q3-22 offer card: what it is and what yes means", () => {
     const { container } = wrap(<OfferedActions app={offerApp()} job={baseJob} onHelperResponse={vi.fn()} respondingHelperAppId={null} />);
     const note = container.querySelector("[data-offer-commit]");
     expect(note?.textContent).toMatch(/^If you accept, you're booked for Sat, Jan 3, 9:00 AM\. /);
-    expect(note?.textContent).toContain("you add your bank with Stripe one time. The street address shows here once you're booked.");
+    expect(note?.textContent).toContain("Next you add your bank and check your ID with Stripe, one time only. The street address shows here once you're booked.");
     expect(note?.textContent).toContain("You confirm the day before. Cancelling within 24 hours of the start counts as a strike.");
     // It sits above the buttons.
     const accept = screen.getByRole("button", { name: /Accept job/ });
@@ -260,5 +267,45 @@ describe("Q3-22 notices open the right place", () => {
     expect(body).toContain("|| '&order=' || o.id::text,");
     expect(noticeInSpanish("Lamp: The meeting is Tue Dec 8 at 5:00 PM.")).toBe("Lamp: la reunión es el mar 8 dic a las 5:00 PM.");
     expect(noticeInSpanish("Meeting booked")).toBe("Reunión agendada");
+  });
+});
+
+describe("Q3-22 review: the new notice words in Spanish, and their kind", () => {
+  it("FTU-0469: the job-thread message email body has a Spanish shape", () => {
+    const en = 'Lexi L. sent you a message about "Rake the yard" on Louisiana Helpr. Open the conversation to read it and reply.';
+    expect(noticeInSpanish(en)).toBe('Lexi L. le envió un mensaje sobre "Rake the yard" en Louisiana Helpr. Abra la conversación para leerlo y responder.');
+    // The plain shape (no job) still reads as before.
+    expect(noticeInSpanish("Lexi L. sent you a message on Louisiana Helpr. Open the conversation to read it and reply."))
+      .toBe("Lexi L. le envió un mensaje en Louisiana Helpr. Abra la conversación para leerlo y responder.");
+  });
+
+  it("FTU-0451: the status row's 'Job update' title is not English in Spanish", () => {
+    expect(noticeInSpanish("Job update")).not.toBe("Job update");
+    expect(noticeInSpanish("Job update")).toBe("Novedad del trabajo");
+  });
+
+  it("FTU-0813: the porch seller's put-it-out line is Spanish, with and without the item, window or time", () => {
+    expect(noticeInSpanish("Lamp: Pickup is Sat 12/5, 3–5 PM. Put it out by then and post the porch photo."))
+      .toBe("Lamp: la recogida es el sáb 12/5, 3–5 PM. Déjelo afuera para entonces y publique la foto del porche.");
+    expect(noticeInSpanish("Pickup is Sat 12/5, 11 AM–1 PM. Put it out by then and post the porch photo."))
+      .toBe("La recogida es el sáb 12/5, 11 AM–1 PM. Déjelo afuera para entonces y publique la foto del porche.");
+    expect(noticeInSpanish("Lamp: Pickup is Sat Dec 5 at 3:00 PM. Put it out by then and post the porch photo."))
+      .toBe("Lamp: la recogida es el sáb 5 dic a las 3:00 PM. Déjelo afuera para entonces y publique la foto del porche.");
+    // The buyer's porch line (no put-it-out) and the door line keep their own shapes.
+    expect(noticeInSpanish("Lamp: Pickup is Sat 12/5, 3:00 PM.")).toBe("Lamp: la recogida es el sáb 12/5, 3:00 PM.");
+    expect(noticeInSpanish("Lamp: Pickup is Sat Dec 5 at 3:00 PM, at Office.")).toBe("Lamp: la recogida es el sáb 5 dic a las 3:00 PM, en Office.");
+  });
+
+  it("FTU-0813: 'Meeting booked' and 'Meeting time changed' are listed as pickups notices in the newest declutter_notice_type", () => {
+    const { file, body } = fnBody("declutter_notice_type");
+    expect(file).toBe("20261207200500_declutter_meeting_notices_are_pickups.sql");
+    const pickups = body.match(/WHEN p_title IN \('Pickup booked',[^)]*\) THEN 'declutter_pickups'/)?.[0] ?? "";
+    expect(pickups).toContain("'Meeting booked'");
+    expect(pickups).toContain("'Meeting time changed'");
+  });
+
+  it("FTU-0320: the offer note says the Helpr adds their bank and checks their ID with Stripe, in both languages", () => {
+    expect(enJobsHelpr["jh.offer.next"]).toBe("Next you add your bank and check your ID with Stripe, one time only. The street address shows here once you're booked.");
+    expect(esJobsHelpr["jh.offer.next"]).toBe("Luego agrega su banco y verifica su identidad con Stripe, una sola vez. La dirección aparece aquí cuando quede reservado.");
   });
 });

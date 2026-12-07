@@ -181,12 +181,12 @@ describe("Q3-20", () => {
     expect(screen.getByText("Your payout balance")).toBeTruthy();
     expect(screen.getByTestId("wallet-available-zero").textContent).toBe("ready for your bank · nothing waiting");
     expect(screen.getByText("clearing · then ready for your bank")).toBeTruthy();
-    expect(screen.getByText(/^How you get paid: approved job pay shows in On its way, comes here 3 days after approval/)).toBeTruthy();
+    expect(screen.getByText(/^How you get paid: approved job pay shows in Heading to your bank, comes here 3 days after approval/)).toBeTruthy();
     // The wallet never says "on its way" (that is the tile's words for money not sent yet).
     const arrival = Date.UTC(2026, 10, 3, 18) / 1000;
     expect(availableLine({ ...base, payouts: [{ id: "po", amount: 1, currency: "usd", status: "in_transit", arrival_date: arrival, method: "standard", created: arrival, description: null }] }))
       .toBe("sent to your bank · arrives Tue, Nov 3");
-    expect(readFileSync("src/lib/i18n/esMoneyPages.ts", "utf8")).toContain('"mny.w.howPaid":');
+    expect(readFileSync("src/lib/i18n/esMoneyPages.ts", "utf8")).toContain('"mny.w.howPaid2":');
   });
 
   it("FTU-1027 FTU-1525: add-from-any-store and the Secret Santa list say what 'our link' is and when the list is sent", () => {

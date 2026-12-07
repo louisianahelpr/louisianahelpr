@@ -281,7 +281,7 @@ describe("Money: wallet, then Earned | Spent, no payouts list (owner, 2026-10-08
       at("Your next payout is $2.00 less"),
       at("More insights"),
       at("bank account section"),
-      at("Tax reporting:"),
+      at("Taxes:"),
     ];
     for (let i = 1; i < order.length; i++) expect(order[i]).toBeGreaterThan(order[i - 1]);
   });

@@ -34,10 +34,11 @@ describe("board 78: what next after sending the offer", () => {
     expect(screen.getByRole("heading", { name: "Offer sent" })).toBeTruthy();
     expect(sheet.textContent).toContain(PAYMENT_HELD_SENTENCE);
     const steps = within(sheet).getAllByRole("listitem");
-    expect(steps.map((s) => s.getAttribute("data-state"))).toEqual(["done", "now", "later", "later"]);
+    expect(steps.map((s) => s.getAttribute("data-state"))).toEqual(["done", "now", "later", "later", "later"]);
     expect(steps[1].textContent).toContain("Andre accepts");
-    expect(steps[2].textContent).toContain("Sat, Oct 31");
-    expect(steps[3].textContent).toContain("Then Andre is paid");
+    expect(steps[2].textContent).toContain("The day before: confirm it's still on"); // FTU-0248
+    expect(steps[3].textContent).toContain("Sat, Oct 31: confirm Andre arrived");
+    expect(steps[4].textContent).toContain("Then Andre is paid");
     const text = sheet.textContent ?? "";
     expect(text).not.toMatch(/\$/);
     expect(text).not.toMatch(/\b(he|she|his|her|they|them)\b/i);
@@ -47,7 +48,7 @@ describe("board 78: what next after sending the offer", () => {
   it("without a name or date it still reads, and the Helpr side keeps its own pop-up", () => {
     const { rerender } = render(<PaymentHeldDialog side="poster" who={null} onClose={() => {}} />);
     expect(screen.getByText("Your Helpr accepts")).toBeTruthy();
-    expect(screen.getByText("The job day")).toBeTruthy();
+    expect(screen.getByText("On the day: confirm your Helpr arrived")).toBeTruthy();
     rerender(<PaymentHeldDialog side={null} onClose={() => {}} />);
     expect(screen.queryByTestId("what-next-sheet")).toBeNull();
   });

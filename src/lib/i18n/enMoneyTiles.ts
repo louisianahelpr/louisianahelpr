@@ -54,6 +54,9 @@ export const enMoneyTiles = {
   // Q4-31 review (DEC-293): one sale with several items, or none named.
   "mt.saleItemsMore": "{item} and {n} more",
   "mt.yourSale": "your Declutter sale",
+  // Fix queue 12-03 Q3-24 (V-309): on You > Money the tile says where the money is going.
+  "mt.headingToBank": "Heading to your bank",
+  "mt.nothingHeading": "Nothing heading to your bank yet",
 } as const;
 
 addEnglish(enMoneyTiles);

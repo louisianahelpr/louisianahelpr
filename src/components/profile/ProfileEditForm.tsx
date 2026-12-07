@@ -23,7 +23,7 @@ import { RecentWorkSection } from "@/components/profile/profileEditForm/RecentWo
 import { TrustMarksCard } from "@/components/profile/profileEditForm/TrustMarksCard";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { SaveBar } from "@/components/profile/profileEditForm/SaveBar";
-import { isProfileEditDirty } from "@/components/profile/profileEditForm/isProfileEditDirty";
+import { isProfileEditDirty, savedName } from "@/components/profile/profileEditForm/isProfileEditDirty";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { TAB_TITLES } from "@/pages/profile/types";
@@ -161,6 +161,8 @@ export function ProfileEditForm({
   const revert = () => {
     setPhone(profile?.phone ?? ""); setLocation(profile?.location ?? ""); setZipCode(profile?.zip_code ?? "");
     setBio(profile?.bio ?? ""); setSkills(profile?.skills ?? "");
+    // FTU-1388 (Q3-03 review): the name fields count as edits, so Discard puts them back too.
+    if (setFirstName && setLastName) { const saved = savedName(profile); setFirstName(saved.firstName); setLastName(saved.lastName); }
   };
   const discard = () => {
     setConfirmDiscard(false);

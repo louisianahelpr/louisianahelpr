@@ -545,6 +545,11 @@ export const enAccount = {
   "cred.whyItMatters": "Some posters only take licensed Helprs for trade jobs like electrical or plumbing. A verified license lets you apply to \"Licensed pros only\" jobs. License plus insurance also opens \"Licensed & insured only\" jobs. Insurance alone doesn't open either. Badges last until the expiry date on your document.",
   "sec.tfaNeedApp": "You'll need a free authenticator app on your phone, like Google Authenticator or Microsoft Authenticator. Two-step is optional.",
   "sec.tfaLostPhone": "There are no backup codes. If you lose your phone, message us and we'll check it's you before we turn it off.",
+  // Q3-03 review (FTU-1391 / FTU-1630 / FTU-0587): plain rung words, the final-warning hero, and how long strikes stay.
+  "acct.rungPosterCancel1b": "a warning",
+  "acct.rungTopPause": "7-day pause while we decide whether to close your account for good",
+  "acct.finalBody": "One more strike means a 7-day suspension.",
+  "acct.strikesNoExpiry": "Account strikes don't expire. They stay on your record unless our team takes one off because it was a mistake.",
 } as const;
 
 addEnglish(enAccount);

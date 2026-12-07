@@ -111,7 +111,7 @@ export function WarningsTab({ violations, loading: violationsLoading, onBack, lo
   // every ladder, a 7-day restriction while an admin decides) are the suspended rungs.
   const standing = accountStanding(violations, profile);
   const segments = standing.kind === "strike" || standing.kind === "suspended" ? Math.max(standing.of, 1) : 3;
-  const filled = standing.kind === "banned" ? 3 : standing.kind === "good" ? 0 : standing.n;
+  const filled = standing.kind === "strike" || standing.kind === "suspended" ? standing.n : standing.kind === "banned" ? 3 : 0;
   const ladderName = (type: string) => (LADDER_NAME[type] ? t(LADDER_NAME[type]) : typeLabel(type));
   const standingBody = (s: { type: string; nowKey: MsgKey | null; nextKey: MsgKey | null }) =>
     [
@@ -220,9 +220,12 @@ export function WarningsTab({ violations, loading: violationsLoading, onBack, lo
             // used to hand-type a ladder, and "five strikes is a ban" shipped for weeks after the RPC moved.
             // `nowKey` is the rung the account is ON; `nextKey` is what the one after it costs.
             if (standing.kind === "suspended") return renderHero(AlertTriangle, "orange", t("acct.suspended"), standing.type ? standingBody(standing) : "", true);
+            // FTU-0587 (Q3-03 review): ban_status final_warning reads "Final warning", as StrikeBanner does.
+            if (standing.kind === "final") return renderHero(AlertTriangle, "amber", t("acct.actFinalWarning"), t("acct.finalBody"), false);
             if (standing.kind === "strike") return renderHero(
               AlertTriangle, "amber",
-              standing.type === "no_show" && standing.n === 1 ? t("acct.noShowReported") : t("acct.strikeNOfM", { n: standing.n, m: standing.of }),
+              standing.finalWarning ? t("acct.actFinalWarning")
+                : standing.type === "no_show" && standing.n === 1 ? t("acct.noShowReported") : t("acct.strikeNOfM", { n: standing.n, m: standing.of }),
               standingBody(standing),
               true,
             );
@@ -246,6 +249,12 @@ export function WarningsTab({ violations, loading: violationsLoading, onBack, lo
             <Link to="/rules" className="underline underline-offset-2 font-semibold" style={{ color: "hsl(var(--bark))" }}>
               {t("acct.rulesLink")}
             </Link>
+          </p>
+          {/* FTU-1391 (Q3-03 review): how long a strike stays. Every account ladder counts all its rows with no date
+              window (apply_job_denial_consequence, apply_cancellation_violation_consequence, report_helper_no_show,
+              the off-app scan, admin-user-actions); a row goes only when our team reverses it or the account is deleted. */}
+          <p data-warnings-expiry="" className="font-sans text-ds-13 leading-relaxed" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+            {t("acct.strikesNoExpiry")}
           </p>
 
           {/* Deep audit 1122 #136: Declutter's own 3 strikes, on their own row (a separate ladder from the account's). */}

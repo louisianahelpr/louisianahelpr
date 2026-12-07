@@ -509,4 +509,8 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "cred.whyItMatters": "Algunas personas solo aceptan Helprs con licencia para trabajos de oficio como electricidad o plomería. Una licencia verificada le permite postularse a trabajos \"Solo profesionales con licencia\". Licencia más seguro también abre trabajos \"Solo con licencia y seguro\". El seguro solo no abre ninguno. Las insignias duran hasta la fecha de vencimiento de su documento.",
   "sec.tfaNeedApp": "Necesita una aplicación de códigos gratis en su teléfono, como Google Authenticator o Microsoft Authenticator. Los dos pasos son opcionales.",
   "sec.tfaLostPhone": "No hay códigos de respaldo. Si pierde su teléfono, escríbanos y confirmaremos que es usted antes de desactivarlo.",
+  "acct.rungPosterCancel1b": "una advertencia",
+  "acct.rungTopPause": "pausa de 7 días mientras decidimos si cerramos su cuenta para siempre",
+  "acct.finalBody": "Una falta más significa una suspensión de 7 días.",
+  "acct.strikesNoExpiry": "Las faltas de la cuenta no vencen. Se quedan en su registro a menos que nuestro equipo quite una porque fue un error.",
 };

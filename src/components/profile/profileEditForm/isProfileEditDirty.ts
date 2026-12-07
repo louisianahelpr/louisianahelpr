@@ -36,3 +36,8 @@ export function isProfileEditDirty(values: ProfileEditValues, profile: Profile |
       joinName(values.firstName, values.lastName) !== joinName(splitName(profile?.full_name).firstName, splitName(profile?.full_name).lastName))
   );
 }
+
+/** FTU-1388 (Q3-03 review): the saved name as the two fields hold it, for Discard to put back. */
+export function savedName(profile: Profile | null): { firstName: string; lastName: string } {
+  return splitName(profile?.full_name);
+}

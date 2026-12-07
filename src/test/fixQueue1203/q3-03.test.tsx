@@ -14,6 +14,10 @@
  * @mutate src/components/profile/credentialsTab/CredentialCard.tsx |           {on && !draft && url && state === "review" |           {false && state === "review"
  * @mutate src/components/profile/CredentialsTab.tsx | : <CredentialsLoading onBack={onBack} />; | : null;
  * @mutate src/components/profile/credentialsTab/credentialKinds.ts |   insurance: "insurance",\n}; |   insurance: "COI",\n};
+ * @mutate src/components/profile/ProfileEditForm.tsx |     if (setFirstName && setLastName) { const saved = savedName(profile); |     if (false) { const saved = savedName(profile);
+ * @mutate src/components/profile/accountStanding.ts |   if (status === "final_warning" && !placed.some((p) => p.idx >= p.ladder.finalIdx)) { |   if (false) {
+ * @mutate src/components/profile/accountStanding.ts |   rungKeys: ["acct.rungPosterCancel1b", "acct.rungPosterCancel2", "acct.rungTopPause"], |   rungKeys: ["acct.rungPosterCancel1", "acct.rungPosterCancel2", "acct.rungPosterCancel3"],
+ * @mutate src/components/profile/WarningsTab.tsx |             {t("acct.strikesNoExpiry")} |             {null}
  */
 import { describe, expect, it, vi, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
@@ -21,7 +25,7 @@ import { resolve } from "node:path";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { blankComments } from "../helpers/blankNonCode";
 import { __resetLangForTests } from "@/lib/i18n/language";
 import { enAccount } from "@/lib/i18n/enAccount";
@@ -31,6 +35,10 @@ import { esYourPage } from "@/lib/i18n/esYourPage";
 
 const profileBox = vi.hoisted(() => ({ value: null as { ban_status?: string | null; auto_suspended_until?: string | null } | null }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: profileBox.value }) }));
+vi.mock("@/components/help/HelpEntry", () => ({ HelpEntry: () => null }));
+vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => false }));
+vi.mock("@/hooks/useParishForZip", () => ({ useParishForZip: () => ({ parish: null, unknownZip: false }), UNKNOWN_ZIP_MESSAGE: "x" }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 vi.mock("@/lib/declutter/strikes", () => ({
   fetchMyActiveStrikeEnds: vi.fn(async () => []),
   fetchMyActiveStrikes: vi.fn(async () => 0),
@@ -40,6 +48,7 @@ import { WarningsTab, memberNote } from "@/components/profile/WarningsTab";
 import { accountStanding } from "@/components/profile/accountStanding";
 import { ReviewsTab } from "@/components/profile/ReviewsTab";
 import { PhotoNameSection } from "@/components/profile/profileEditForm/PhotoNameSection";
+import { ProfileEditForm } from "@/components/profile/ProfileEditForm";
 import { isProfileEditDirty } from "@/components/profile/profileEditForm/isProfileEditDirty";
 import { YouCard } from "@/components/profile/profileLanding/YouCard";
 import { CredentialCard } from "@/components/profile/credentialsTab/CredentialCard";
@@ -272,5 +281,103 @@ describe("Q3-03 You, profiles, settings", () => {
     expect(enAccount["sec.tfaLostPhone"]).toMatch(/lose your phone/);
     expect(enAccount["sec.2faRequired"]).not.toMatch(/Support can remove/);
     expect(esAccount["sec.2faRequired"]).not.toMatch(/Soporte puede quitarla/);
+  });
+  it("FTU-1388 / FTU-0598 (review): Discard puts a changed name back and the save bar goes away", () => {
+    const saved = { user_id: "u-1", avatar_url: null, idv_status: null, stripe_payouts_enabled: false, phone: null, location: "Delcambre", zip_code: "70528", bio: "I mow lawns.", skills: "", full_name: "Eli Hebert" } as unknown as Profile;
+    function Harness({ onBack }: { onBack: () => void }) {
+      const [firstName, setFirstName] = useState("Eli");
+      const [lastName, setLastName] = useState("Hebert");
+      return (
+        <MemoryRouter initialEntries={["/profile?tab=profile"]}>
+          <ProfileEditForm
+            profile={saved}
+            firstName={firstName} lastName={lastName} setFirstName={setFirstName} setLastName={setLastName}
+            phone="" setPhone={vi.fn()}
+            location="Delcambre" setLocation={vi.fn()} zipCode="70528" setZipCode={vi.fn()}
+            bio="I mow lawns." setBio={vi.fn()} skills="" setSkills={vi.fn()} initials="EH"
+            avatarUploading={false} saving={false} justSaved={false}
+            onSave={(e) => e.preventDefault()} onAvatarUpload={vi.fn()} onBack={onBack}
+          />
+          <output data-testid="name">{firstName}|{lastName}</output>
+        </MemoryRouter>
+      );
+    }
+    const onBack = vi.fn();
+    render(<Harness onBack={onBack} />);
+    const first = () => screen.getByLabelText("First name") as HTMLInputElement;
+    expect(screen.queryByRole("button", { name: "Discard" })).toBeNull();
+    fireEvent.change(first(), { target: { value: "Ely" } });
+    expect(first().value).toBe("Ely");
+    // The save bar's Discard: the saved name is back and the bar is gone.
+    fireEvent.click(screen.getByRole("button", { name: "Discard" }));
+    expect(first().value).toBe("Eli");
+    expect(screen.getByTestId("name").textContent).toBe("Eli|Hebert");
+    expect(screen.queryByRole("button", { name: "Discard" })).toBeNull();
+    expect(onBack).not.toHaveBeenCalled();
+
+    // Leaving with Discard puts it back too, so the next visit does not open dirty with the thrown-away name.
+    fireEvent.change(screen.getByLabelText("Last name"), { target: { value: "Broussard" } });
+    fireEvent.click(screen.getAllByRole("button", { name: /back/i })[0]);
+    expect(screen.getByText("Discard your changes?")).toBeTruthy();
+    const discards = screen.getAllByRole("button", { name: "Discard" });
+    fireEvent.click(discards[discards.length - 1]);
+    expect(onBack).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId("name").textContent).toBe("Eli|Hebert");
+  });
+
+  it("FTU-0587 / FTU-1630 (review): ban_status final_warning reads Final warning, with or without a row, as StrikeBanner does", async () => {
+    // No row (an admin warning that recorded none).
+    expect(accountStanding([], { ban_status: "final_warning" })).toEqual({ kind: "final" });
+    // One admin 'Warning' row: admin_apply_ban stores action 'warning' and sets ban_status final_warning.
+    const adminWarn = row({ violation_type: "admin_warning", action_taken: "warning", description: "[spam] Stop posting the same ad." });
+    expect(accountStanding([adminWarn], { ban_status: "final_warning" }))
+      .toMatchObject({ kind: "strike", type: "admin_warning", n: 2, of: 3, nowKey: "acct.rungPosterCancel2", nextKey: "acct.rungJobDenial3", finalWarning: true });
+    // Without final_warning the same row is the 1st rung, plainly worded.
+    expect(accountStanding([adminWarn], { ban_status: "active" })).toMatchObject({ kind: "strike", n: 1, nowKey: "acct.rungPosterCancel1b" });
+    // A ladder already on its final-warning rung is left as JOB-411 built it.
+    expect(accountStanding([row({ action_taken: "warning" })], { ban_status: "final_warning" })).toMatchObject({ n: 2, of: 4 });
+    expect(accountStanding([row({ action_taken: "warning" })], { ban_status: "final_warning" }).finalWarning).toBeUndefined();
+
+    profileBox.value = { ban_status: "final_warning" };
+    wrap(<WarningsTab violations={[]} loading={false} onBack={() => {}} />);
+    expect(await screen.findByRole("heading", { name: "Final warning" })).toBeTruthy();
+    expect(screen.getByText(enAccount["acct.finalBody"])).toBeTruthy();
+    expect(screen.queryByText("Good standing")).toBeNull();
+    expect(document.querySelector("[data-warnings-appeal]")).not.toBeNull();
+    cleanup();
+
+    profileBox.value = { ban_status: "final_warning" };
+    wrap(<WarningsTab violations={[adminWarn]} loading={false} onBack={() => {}} />);
+    expect(await screen.findByRole("heading", { name: "Final warning" })).toBeTruthy();
+    expect(screen.getByText("From our team: final warning. The next one: 7-day suspension.")).toBeTruthy();
+    expect(screen.queryByText(/Strike 1 of 3/)).toBeNull();
+    expect(enAccount["acct.finalBody"]).toBe("One more strike means a 7-day suspension.");
+    expect(esAccount["acct.finalBody"]).toBe("Una falta más significa una suspensión de 7 días.");
+  });
+
+  it("FTU-1391 / FTU-1630 (review): the hero speaks plainly and says strikes don't expire", async () => {
+    profileBox.value = { ban_status: "active" };
+    const view = wrap(<WarningsTab violations={[row({ violation_type: "cancel_with_helper", action_taken: "warning" })]} loading={false} onBack={() => {}} />);
+    expect(await screen.findByText("Cancels on your posts: a warning. The next one: final warning.")).toBeTruthy();
+    expect(screen.getByText(enAccount["acct.strikesNoExpiry"])).toBeTruthy();
+    const text = view.container.textContent ?? "";
+    expect(text).not.toMatch(/admins notified|written warning recorded|admin reviews/);
+    cleanup();
+    // The top rung, on either ladder.
+    profileBox.value = { ban_status: "active" };
+    wrap(<WarningsTab violations={[row({ violation_type: "cancel_with_helper", action_taken: "final_warning" })]} loading={false} onBack={() => {}} />);
+    expect(await screen.findByText(`Cancels on your posts: final warning. The next one: ${enAccount["acct.rungTopPause"]}.`)).toBeTruthy();
+    expect(enAccount["acct.rungTopPause"]).toBe("7-day pause while we decide whether to close your account for good");
+    expect(enAccount["acct.strikesNoExpiry"]).toMatch(/^Account strikes don't expire\./);
+    for (const k of ["acct.rungPosterCancel1b", "acct.rungTopPause", "acct.finalBody", "acct.strikesNoExpiry"] as const) {
+      expect(esAccount[k], k).toBeTruthy();
+      expect(`${enAccount[k]} ${esAccount[k]}`, k).not.toMatch(/—|admin/);
+    }
+  });
+
+  it("FTU-1403 (review nit): the business name hint says insurance, not COI", () => {
+    const tab = code("src/components/profile/CredentialsTab.tsx");
+    expect(tab).toContain("If your license or insurance is issued to a company, add the name exactly as it appears on the document.");
+    expect(tab).not.toContain("If your license or COI is issued");
   });
 });

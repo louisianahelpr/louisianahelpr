@@ -523,7 +523,7 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
             <p className="font-sans mt-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               {anyVerified
                 ? "Shown beside your verified badge, so people hiring see who's licensed — not just that someone is."
-                : "If your license or COI is issued to a company, add the name exactly as it appears on the document."}
+                : "If your license or insurance is issued to a company, add the name exactly as it appears on the document."}
             </p>
           </div>
 

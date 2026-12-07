@@ -16,7 +16,7 @@ import { Popover, PopoverTrigger, PopoverContent, PopoverPortal, PopoverAnchor, 
 import { AnchoredPanelHeader, AnchoredPanelSegmented, screenPanelContentClass, screenPanelContentProps } from "@/components/ui/anchoredPanel";
 import PullToRefreshWrapper from "@/components/PullToRefreshWrapper";
 import type { Notification, Filter } from "@/components/notificationPanel/types";
-import { timeAgo, foldByJob, plainNoticeWords } from "@/components/notificationPanel/notificationPanelHelpers";
+import { timeAgo, foldByJob, plainNoticeWords, plainNoticeTitle } from "@/components/notificationPanel/notificationPanelHelpers";
 import { NotificationLeading } from "@/components/notificationPanel/NotificationLeading";
 import { JobFoldToggle } from "@/components/notificationPanel/JobFoldToggle";
 import { DaySection } from "@/components/notificationPanel/DaySection";
@@ -384,7 +384,7 @@ export function NotificationPanelView({
                                 }}
                               >
                                 {!n.read && <span className="sr-only">{t("notif.unreadDot")}, </span>}
-                                {say(n.title)}
+                                {lang === "es" ? noticeInSpanish(n.title) : plainNoticeTitle(n.title, n.message)}
                               </p>
                               {/* Polish audit 11-27 #13: the time ends the title line (12px grey), not a line of its own. */}
                               <span data-notif-time="" className="shrink-0 self-start font-sans text-ds-12 tabular-nums" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>

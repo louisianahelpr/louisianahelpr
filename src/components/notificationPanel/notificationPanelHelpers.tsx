@@ -171,19 +171,29 @@ export const goodMoneyGlyph = (title: string): React.ReactNode | null =>
  * notice none of these match is shown exactly as written.
  */
 const PLAIN_NOTICE_WORDS: ReadonlyArray<[RegExp, string]> = [
-  [/^Checkout closed$/, "Time ran out to pay"],
   [/\bEvery Helpr on your crew is paid\b/g, "Everyone on your crew gets paid"],
   [/\bYour Helpr is paid\b/g, "The person who did your job gets paid"],
   [/\bthe hold on your card was released\b/g, "the money we set aside on your card is back with you"],
+  // Order matters: the mid-sentence "... and you get no strike." must be read before the sentence-start rule below.
+  [/\band you get no strike\./g, "and there's no penalty."],
   [/\b[Yy]ou get no strike\./g, "No penalty."],
-  [/\band you get no strike\b/g, "and there's no penalty"],
   [/\bThis isn't a strike\./g, "No penalty."],
   [/\bNo strike\./g, "No penalty."],
   [/\bno strike\b/g, "no penalty"],
   [/ · porch\b/g, " · Porch pickup"],
   [/ in your profile's Earnings tab\b/g, " in You › Money"],
-  [/\bchoose your pickup time in Buying\./g, "choose your pickup time."],
+  // Covers both "... in Buying." and the deadline form "... in Buying, by Sat 12/5, 9:50 PM." (declutter_book_by).
+  [/\bchoose your pickup time in Buying(?=[,.])/g, "choose your pickup time"],
 ];
 
 export const plainNoticeWords = (text: string): string =>
   PLAIN_NOTICE_WORDS.reduce((out, [re, plain]) => out.replace(re, plain), text);
+
+/**
+ * A notice title in everyday words. "Checkout closed" is written both when the buyer did not pay in time and when the
+ * switch was turned off for them mid-sale (Row 62), so "Time ran out to pay" is shown only for the time-out message.
+ */
+export const plainNoticeTitle = (title: string, message: string): string =>
+  title === "Checkout closed" && /\bdidn't pay for .* (in time|within \d+ hours)/.test(message)
+    ? "Time ran out to pay"
+    : plainNoticeWords(title);

@@ -88,10 +88,44 @@ describe("Q3-46 messages and notifications", () => {
     );
     expect(plainNoticeWords("None of the seller's pickup times were open, so the order is cancelled. You get no strike.")).toMatch(/No penalty\.$/);
     expect(plainNoticeWords("Pickup Sat 11/2, 3–5 PM · porch.")).toBe("Pickup Sat 11/2, 3–5 PM · Porch pickup.");
-    expect(plainNoticeWords("Checkout closed")).toBe("Time ran out to pay");
     expect(plainNoticeWords("Finish payout setup in your profile's Earnings tab and we send it.")).toBe("Finish payout setup in You › Money and we send it.");
     expect(plainNoticeWords("Something else entirely.")).toBe("Something else entirely.");
     expect(src("src/components/NotificationPanelView.tsx")).toContain('lang === "es" ? noticeInSpanish(text) : plainNoticeWords(text)');
+  });
+
+  it("V-282 review: 'and you get no strike.' mid-sentence reads as one sentence (real stored Declutter notices)", async () => {
+    const { plainNoticeWords } = await import("@/components/notificationPanel/notificationPanelHelpers");
+    expect(plainNoticeWords('Checkout for "Lamp" closed. You were not charged and you get no strike.')).toBe(
+      'Checkout for "Lamp" closed. You were not charged and there\'s no penalty.',
+    );
+    expect(plainNoticeWords('The giver cancelled your claim on "Lamp". Nothing was charged and you get no strike.')).toBe(
+      'The giver cancelled your claim on "Lamp". Nothing was charged and there\'s no penalty.',
+    );
+    expect(plainNoticeWords('You didn\'t pay for "Lamp" in time, so it went back up for sale. You were not charged and you get no strike.')).toBe(
+      'You didn\'t pay for "Lamp" in time, so it went back up for sale. You were not charged and there\'s no penalty.',
+    );
+    expect(plainNoticeWords("None of the seller's pickup times were open, so the order is cancelled. You get no strike.")).toBe(
+      "None of the seller's pickup times were open, so the order is cancelled. No penalty.",
+    );
+  });
+
+  it("V-282 review: 'Time ran out to pay' only when the buyer really ran out of time", async () => {
+    const { plainNoticeTitle, plainNoticeWords } = await import("@/components/notificationPanel/notificationPanelHelpers");
+    expect(plainNoticeTitle("Checkout closed", 'You didn\'t pay for "Lamp" in time, so it went back up for sale. You were not charged and you get no strike.')).toBe("Time ran out to pay");
+    expect(plainNoticeTitle("Checkout closed", 'You didn\'t pay for "Lamp" within 48 hours, so it went back up for sale.')).toBe("Time ran out to pay");
+    // Row 62: the switch was turned off for this buyer mid-sale; they did not run out of time.
+    expect(plainNoticeTitle("Checkout closed", 'Checkout for "Lamp" closed. You were not charged and you get no strike.')).toBe("Checkout closed");
+    expect(plainNoticeWords("Checkout closed")).toBe("Checkout closed");
+    expect(plainNoticeTitle("Your Helpr is paid", "x")).toBe("The person who did your job gets paid");
+    expect(src("src/components/NotificationPanelView.tsx")).toContain("plainNoticeTitle(n.title, n.message)");
+  });
+
+  it("V-282 review: the pickup-time nudge drops 'in Buying' with or without a deadline", async () => {
+    const { plainNoticeWords } = await import("@/components/notificationPanel/notificationPanelHelpers");
+    expect(plainNoticeWords("Paid. Next: choose your pickup time in Buying.")).toBe("Paid. Next: choose your pickup time.");
+    expect(plainNoticeWords("Paid. Next: choose your pickup time in Buying, by Sat 12/5, 9:50 PM.")).toBe(
+      "Paid. Next: choose your pickup time, by Sat 12/5, 9:50 PM.",
+    );
   });
 
   it("V-256: Messages with nothing to list says how many notifications wait and opens them", async () => {

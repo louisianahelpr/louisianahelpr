@@ -57,6 +57,8 @@ export const enMoneyTiles = {
   // Fix queue 12-03 Q3-24 (V-309): on You > Money the tile says where the money is going.
   "mt.headingToBank": "Heading to your bank",
   "mt.nothingHeading": "Nothing heading to your bank yet",
+  // Q3-24 review (V-309): the line under a You > Money tile of job pay.
+  "mt.headingNote": "Money from finished jobs, on its way to your bank account.",
 } as const;
 
 addEnglish(enMoneyTiles);

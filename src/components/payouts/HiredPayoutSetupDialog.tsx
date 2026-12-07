@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { useStartPayoutSetup } from "@/hooks/useStartPayoutSetup";
 import { usePayoutSetupBlock, usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
+import { usePayoutSetupHireStatus } from "@/hooks/usePayoutSetupHireAllowed";
 import {
   FINISH_PAYOUT_SETUP_LABEL,
   HIRED_PAYOUT_BODY,
@@ -44,9 +45,12 @@ export function HiredPayoutSetupDialog({
   // FTU-0324: this dialog exists because the member was just hired, so only "paused" (setup off for everyone) is the
   // paused state. A not-hired answer here is a hire answer still catching up: the button shows, waiting, and the
   // not-hired note ("once you're hired") never shows next to "You're hired".
+  // The button waits only while the hire answer is still loading. Once it has settled (false, or the read failed) the
+  // button works: stripe-connect decides on its own and answers 403 with the needs-hire words if it refuses.
   const block = usePayoutSetupBlock();
+  const hireStatus = usePayoutSetupHireStatus();
   const setupPaused = usePayoutSetupPaused() && block !== "needs_hire";
-  const hireCatchingUp = block === "needs_hire";
+  const hireCatchingUp = block === "needs_hire" && !hireStatus.settled;
   const { t } = useLanguage();
   const delivery = kind === "delivery";
   const title = delivery

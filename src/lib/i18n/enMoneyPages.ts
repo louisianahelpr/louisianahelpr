@@ -295,6 +295,8 @@ export const enMoneyPages = {
   "mny.noTips": "No tips yet",
   // Q3-24 (V-310): the not-hired-yet payout note (PAYOUT_SETUP_NEEDS_HIRE_COPY), drawn through wordInLang.
   "mny.payNeedsHire": "When you're hired for a job or sell something, we'll ask for your bank account so you can get paid. Stripe, our payment company, handles the payments.",
+  // Q3-24 review (V-309): howPaid2 read as if the money went to the bank, came back here, then went to the bank.
+  "mny.w.howPaid3": "How you get paid: approved job pay first shows under \"Heading to your bank\" at the top. {n} days after approval it moves here, then goes to your bank on its own, usually within 2 business days.",
 } as const;
 
 addEnglish(enMoneyPages);

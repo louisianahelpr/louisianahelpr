@@ -159,7 +159,7 @@ export function WalletCard({
       {/* FTU-0669 / FTU-1359: one quiet line on how the three amounts relate, from the real payout timing. */}
       {stripeData.payouts_enabled && (
         <p className="mt-2 text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-wallet-how-paid="">
-          {t("mny.w.howPaid2", { n: STANDARD_PAYOUT_DAYS_AFTER_APPROVAL })}
+          {t("mny.w.howPaid3", { n: STANDARD_PAYOUT_DAYS_AFTER_APPROVAL })}
         </p>
       )}
 

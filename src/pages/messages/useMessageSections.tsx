@@ -50,6 +50,10 @@ const HomeTalkRows = lazy(() => import("@/components/messages/HomeTalkInbox").th
 function HomeTalkLead({ empty }: { empty: ReactNode }) {
   return <Suspense fallback={null}><HomeTalkRows empty={empty} /></Suspense>;
 }
+// SHO-385 (Shops audit 12-03): the shop chat sheet for ?talk= sits on the page, not inside the row list. Under Unread
+// the list drops a chat once it is read (and the whole Lead goes at unread 0), which closed the sheet a second after it
+// opened. Its own chunk, loaded only while a ?talk= is open. Never under Homes: HomeTalkRows uses ?talk= for its chats.
+const ShopTalkFromLink = lazy(() => import("@/components/shops/ShopTalk").then((m) => ({ default: m.ShopTalkFromLink })));
 
 /**
  * Messages = ONE inbox (board 13, owner 2026-10-20; it replaced the 10-19
@@ -196,9 +200,15 @@ export function useMessageSections(conversations: Conversation[], allConversatio
       ? { rows: orderTalks.data ?? [], pending: orderTalks.isPending, error: orderTalks.isError ? orderTalks.error : null, reload: () => void orderTalks.refetch() }
       : section === "unread" && orderTalkUnread.length > 0
         ? { rows: orderTalkUnread, pending: false, error: null, reload: () => void orderTalks.refetch() }
-        : null;
+        // SHO-385: an open order chat (?order_talk=) keeps its sheet mounted under Unread after it is read.
+        : section === "unread" && params.get("order_talk")
+          ? { rows: [], pending: false, error: null, reload: () => void orderTalks.refetch() }
+          : null;
+  const talkSheet = shopsOn && section !== "homes" && params.get("talk")
+    ? <Suspense fallback={null}><ShopTalkFromLink /></Suspense>
+    : null;
   return {
-    section, strip, conversations: shown, allConversations: shownAll, sectionEmpty: empty, orderTalks: orderTalkInbox, inboxLead,
+    section, strip, talkSheet, conversations: shown, allConversations: shownAll, sectionEmpty: empty, orderTalks: orderTalkInbox, inboxLead,
     archivedView: section === "archived", setSection,
     mainEmptyBody: mainInboxEmptyBody(live.declutter),
   };

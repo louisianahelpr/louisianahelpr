@@ -51,6 +51,7 @@ import { enYourPage } from "@/lib/i18n/enYourPage";
 import { esYourPage } from "@/lib/i18n/esYourPage";
 import { useWantedAnswerLink } from "@/components/declutter/useWantedAnswerLink";
 import { quickListHref, wantedAnswerHref } from "@/lib/declutter/wantedLinks";
+import { SELL_START_PATH } from "@/lib/declutter/sellChooser";
 import { enDeclSell } from "@/lib/i18n/enDeclSell";
 import { esDeclSell } from "@/lib/i18n/esDeclSell";
 import type { WantedNear } from "@/lib/declutter/wanted";
@@ -94,7 +95,9 @@ describe("Fix queue 1203 Q5-118: public profile pages", () => {
     const own = pp.slice(pp.indexOf('data-pp-own-nothing=""'), pp.indexOf("hasn&apos;t posted anything yet"));
     expect(own).toContain("pub.pp.ownNothing");
     expect(own).toContain('to="/post-job"');
-    expect(own).toContain('to="/declutter/sell"');
+    // The Sell link names the one-item form through SELL_START_PATH (declutterSellChooser's bare-path guard).
+    expect(own).toContain("to={SELL_START_PATH}");
+    expect(SELL_START_PATH).toBe("/declutter/sell");
     expect(own).toContain('to="/profile?tab=profile"');
     expect(pp).toMatch(/\{nothing && \(ctaReady && isMe \?/);
     for (const k of ["pub.pp.ownNothing", "pub.pp.postJob", "pub.pp.listItem", "pub.pp.or", "pub.pp.addSkills"] as const) expect(esPublic[k]).toBeTruthy();

@@ -56,6 +56,10 @@ const Q194 = "20260923152630_notification_links_point_direct_not_at_redirects.sq
  * Two-way: each must actually change one.
  */
 const INTENDED_LINK_CHANGES = new Set([
+  // JOB-603 (fix queue 12-03 Q1-22): an 'objectionable' hide no longer runs the contact ladder; the sender gets one new
+  // "Message not delivered" notice whose link opens that chat ('/messages?jobId=<job>&userId=<reader>', or '/messages'
+  // without a job). The ladder branch below it is unchanged. Proof: src/test/pglite/jobTalkNotObjectionable.pglite.mjs.
+  "20261206162933_job_talk_not_objectionable.sql::apply_message_scan_consequence",
   // JOB-011 (fix queue 12-03 Q4-35): the daily "New jobs in <parish>" list said "Tap to browse" but linked '/home', the
   // Home dashboard (feedLinkTarget forwards only feed params). It links '/jobs?tab=browse' now.
   "20261204004751_job_alerts_take_home_and_map_description.sql::sweep_daily_job_digest",

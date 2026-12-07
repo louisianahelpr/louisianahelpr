@@ -64,6 +64,7 @@ const PROVEN: Record<string, string> = {
   sweep_deadline_reminders: "needsYouDeadlineReminders.pglite.mjs",
   sweep_declutter_free_asks: "freeAskClosesWhenItsTimePasses.pglite.mjs",
   sweep_declutter_talk_reminders: "declutterTalkUnreadReminders.pglite.mjs",
+  sweep_shop_talk_reminders: "shopsTalkUnreadReminders.pglite.mjs",
   sweep_unread_message_reminders: "unreadMessageReminders.pglite.mjs",
   sweep_idv_review_waiting: "idvReviewWaitingClock.pglite.mjs",
   sweep_job_match_queue: "sweepNotifyQueueClock.pglite.mjs",

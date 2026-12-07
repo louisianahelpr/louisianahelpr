@@ -262,7 +262,7 @@ const HOME_SCHEDULE_READS = /[\\/]src[\\/]lib[\\/](scheduleChange|scheduleClashe
 // Q2706 (B98): Home's shop-order reads (useHomeSummary / useNeedsYouTodos import("@/lib/shops/orders")). In signed-in-deep
 // they fetched that chunk and its closure (browse-first-screen, declutter-first-screen, signed-in-pages, ...) ~180 KB gz
 // the moment the feature switches answered, before /home's money tile drew. src/test/homeLazyReadsStayLight.test.ts.
-const HOME_SHOP_READS = /[\\/]src[\\/]lib[\\/]shops[\\/](orders|rpcErrorCopy|errors|louisianaClock)\.ts$/;
+const HOME_SHOP_READS = /[\\/]src[\\/]lib[\\/]shops[\\/](orders|rpcErrorCopy|errors|louisianaClock|shopWords)\.ts$/;
 const HOME_DERIVE_LEAVES = /[\\/]src[\\/](pages[\\/]home[\\/]homeDashboard[\\/]useNeedsYouTodos|components[\\/]tracker[\\/]jobProgressSteps|components[\\/]job-card[\\/]helperStepRequest)\.ts$/;
 // Builder 1, 11-11: and BrowseViewToggle (the filter sheet's List/Map control): Declutter's browse bar imports it, and in
 // browse-first-screen that one 0.4 KB module put the whole 20.6 KB gz guest-browse chunk on /declutter (481 -> 456 KB gz
@@ -1276,9 +1276,13 @@ export default defineConfig(({ mode, command }) => ({
             },
             // The Spanish notice shapes (supabase/functions/_shared/noticeEs.ts, ~31 KB): as a supabase/functions file,
             // shared-late (every route's boot) took it. Its own chunk: only es.ts and the lazy push paths reach it.
+            // With it, the app's re-export of it (src/lib/i18n/noticeEs.ts, land #5157, Q178): left to the groups, that
+            // empty facade landed in signed-in-deep, so es.ts's chunk imported signed-in-deep and every lazy import of es
+            // (language.ts on app-shared, the guest Spanish hooks on the landing and footer) carried an 80-chunk preload
+            // list (app-shared +2.6 KB raw, on every route's boot).
             {
               name: "i18n-notice-es",
-              test: /[\\/]supabase[\\/]functions[\\/]_shared[\\/]noticeEs\.ts$/,
+              test: /[\\/](supabase[\\/]functions[\\/]_shared|src[\\/]lib[\\/]i18n)[\\/]noticeEs\.ts$/,
               priority: 20,
               minSize: 0,
               includeDependenciesRecursively: false /* deps stay where they are, as in signed-in-shared */,
@@ -1728,6 +1732,69 @@ export default defineConfig(({ mode, command }) => ({
               name: "price-words",
               test: /[\\/]src[\\/]lib[\\/]declutter[\\/]formatPrice\.ts$/,
               priority: 19, // above every group that wanted it (signed-in-deep 16, declutter-first-screen)
+              minSize: 0,
+              includeDependenciesRecursively: false
+            },
+            // usePayoutChecking (DEC-287, land #5157, Q178): the "Stripe is checking your bank" hook You › Money's Earnings
+            // tab and Declutter's sale cards share. Only Declutter's first screens reach it statically, so bootReach files it
+            // under declutterOnly, and in declutter-first-screen (17) it put that chunk and its closure (decl-item-first,
+            // the Selling and Declutter words, ~45 KB gz) on /profile?tab=earnings. Above 17 for the reason payout-words gives.
+            {
+              name: "payout-checking",
+              test: /[\\/]src[\\/]hooks[\\/]usePayoutChecking\.ts$/,
+              priority: 19,
+              minSize: 0,
+              includeDependenciesRecursively: false
+            },
+            // The Declutter sale payout reads (salePayouts.ts, land #5157, Q178): You › Money's reads, Home's sale tile
+            // (a lazy import in homeMoney.ts) and Declutter's sale cards share them. Once Profile's first screen stopped
+            // importing useEarningsData, bootReach filed the module under signed-in-deep, so the Earnings tab took that
+            // whole chunk and its closure (/profile?tab=earnings 379 -> 620 KB gz, 5 -> 6 rounds, CI 47675819473), and
+            // Home's lazy import of it carried that chunk's preload list (the same build: MoneyTilesLoading, on /home's
+            // path, 3.38 -> 4.37 KB gz with no source change).
+            {
+              name: "sale-payouts",
+              test: /[\\/]src[\\/]lib[\\/]declutter[\\/]salePayouts\.ts$/,
+              priority: 19,
+              minSize: 0,
+              includeDependenciesRecursively: false
+            },
+            // Its payout row read (payoutReads.ts, same train): Declutter's item first screen and the sale payout reads
+            // share it. With salePayouts off Profile's first screen, bootReach filed it under decl-item-first, and
+            // sale-payouts then imported that chunk and its closure (/profile?tab=earnings 428 KB gz, 6 rounds, CI
+            // 47676198813). Its own chunk; its two imports (the Supabase client, supabaseResult) stay where they are.
+            {
+              name: "payout-reads",
+              test: /[\\/]src[\\/]lib[\\/]declutter[\\/]payoutReads\.ts$/,
+              priority: 19,
+              minSize: 0,
+              includeDependenciesRecursively: false
+            },
+            // The push ask's modules (land #5157, Q178), off boot since SessionManager mounts WebPushHooks from its own
+            // chunk. Unpinned, bootReach filed the job-action event module (useNotificationPermissionPrompt) under
+            // declutter-item-pages, so the apply flow put that whole chunk and signed-in-shared on /jobs (314 -> 362 KB gz,
+            // CI 47681205584), and pushNotifications' new home grew every preload list naming it (home-shared-db 4.86 ->
+            // 6.01 KB gz, same modules). Three small chunks: the event (the apply flow, Declutter and the post flow raise
+            // it), the push support checks (the panel and nativePush read them), and the ask itself (WebPushHooks and the
+            // SMS prompt). Their imports are boot modules, so each is the module(s) alone.
+            {
+              name: "push-event",
+              test: /[\\/]src[\\/]hooks[\\/]useNotificationPermissionPrompt\.ts$/,
+              priority: 19,
+              minSize: 0,
+              includeDependenciesRecursively: false
+            },
+            {
+              name: "push-support",
+              test: /[\\/]src[\\/]lib[\\/]pushNotifications\.ts$/,
+              priority: 19,
+              minSize: 0,
+              includeDependenciesRecursively: false
+            },
+            {
+              name: "push-ask",
+              test: /[\\/]src[\\/](hooks[\\/]useWebPush|lib[\\/]pushPermissionNudge|lib[\\/]webPushSupport)\.ts$/,
+              priority: 19,
               minSize: 0,
               includeDependenciesRecursively: false
             },

@@ -23,9 +23,13 @@ import ShopCustomQuoteForm, { quoteCents } from "./ShopCustomQuoteForm";
 import { requiredStatements } from "@/lib/shops/items";
 
 const onDone = vi.fn();
+// SHO-323: the shop's open days (Monday to Saturday); the buyer's need-by day, Friday the 18th, starts the ready-from day.
+const TERMS = { cancel_policy: "until_accept", paused: false, open_weekdays: [1, 2, 3, 4, 5, 6], daily_order_cap: null,
+  today: "2026-12-06", last_day: "2027-03-06", full_days: [] };
+const daysIn = () => waitFor(() => expect(document.getElementById("quote-req-1-ready")).toBeTruthy());
 function show() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(<QueryClientProvider client={qc}><ShopCustomQuoteForm requestId="req-1" onDone={onDone} /></QueryClientProvider>);
+  return render(<QueryClientProvider client={qc}><ShopCustomQuoteForm requestId="req-1" shopId="sh1" wantedDate="2026-12-18" onDone={onDone} /></QueryClientProvider>);
 }
 const form = () => screen.getByTestId("shop-custom-quote-form");
 const sendBtn = () => screen.getByRole("button", { name: "Send price" }) as HTMLButtonElement;
@@ -37,6 +41,7 @@ const price = (v: string) => fireEvent.change(screen.getByLabelText("Price (doll
 beforeEach(() => {
   db.rpc.mockReset();
   db.rpc.mockImplementation(async (name: string) => {
+    if (name === "shops_order_terms") return { data: TERMS, error: null };
     if (name === "shops_my_cottage_status") return { data: { confirmed: false, reached: false, cap_cents: 2000000 }, error: null };
     return { data: null, error: null };
   });
@@ -59,6 +64,7 @@ describe("quoteCents", () => {
 describe("the shop's price form", () => {
   it("sends only with a price in range and every statement the kind needs, then exactly those values", async () => {
     show();
+    await daysIn();
     expect(sendBtn().disabled).toBe(true);
     price("40");
     expect(sendBtn().disabled).toBe(true); // statements not ticked
@@ -70,12 +76,13 @@ describe("the shop's price form", () => {
     const call = db.rpc.mock.calls.find(([n]) => n === "shops_quote_custom_request");
     const subtype = (screen.queryByLabelText("Type") as HTMLSelectElement | null)?.value;
     expect(call?.[1]).toEqual({ p_request_id: "req-1", p_quote_cents: 4000, p_note: "Two weeks.", p_subtype: subtype,
-      p_statements: requiredStatements("made", subtype as string) });
+      p_statements: requiredStatements("made", subtype as string), p_ready_from: "2026-12-18" });
     expect(toast).toHaveBeenCalledWith("Price sent. The buyer has 7 days to order it; you then accept the order within 24 hours.");
   });
 
-  it("a price under $1, over $5,000 or with 3 decimals never sends", () => {
+  it("a price under $1, over $5,000 or with 3 decimals never sends", async () => {
     show();
+    await daysIn();
     tickAll();
     for (const bad of ["0.50", "5000.01", "12.345"]) {
       price(bad);
@@ -85,8 +92,9 @@ describe("the shop's price form", () => {
     expect(sendBtn().disabled).toBe(false);
   });
 
-  it("changing the kind clears the statements (each kind has its own)", () => {
+  it("changing the kind clears the statements (each kind has its own)", async () => {
     show();
+    await daysIn();
     price("40");
     tickAll();
     expect(sendBtn().disabled).toBe(false);
@@ -97,20 +105,22 @@ describe("the shop's price form", () => {
 
   it("home food: the yearly home-kitchen limit is confirmed first, then the price is sent", async () => {
     show();
+    await daysIn();
     fireEvent.change(screen.getByLabelText("What kind of order"), { target: { value: "home_food" } });
     await screen.findByText(/under \$20,000 \(the Louisiana limit\)/);
     price("30");
     tickAll();
     fireEvent.click(sendBtn());
     await waitFor(() => expect(onDone).toHaveBeenCalled());
-    const names = db.rpc.mock.calls.map(([n]) => n).filter((n) => n !== "shops_my_cottage_status");
+    const names = db.rpc.mock.calls.map(([n]) => n).filter((n) => n !== "shops_my_cottage_status" && n !== "shops_order_terms");
     expect(names).toEqual(["shops_confirm_cottage_year", "shops_quote_custom_request"]);
   });
 
   it("a refusal reads in plain words and the form stays open", async () => {
-    db.rpc.mockImplementation(async (name: string) => (name === "shops_quote_custom_request"
+    db.rpc.mockImplementation(async (name: string) => (name === "shops_order_terms" ? { data: TERMS, error: null } : name === "shops_quote_custom_request"
       ? { data: null, error: { message: "attestation_incomplete", code: "22023" } } : { data: null, error: null }));
     show();
+    await daysIn();
     price("40");
     tickAll();
     fireEvent.click(sendBtn());

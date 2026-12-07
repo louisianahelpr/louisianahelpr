@@ -182,6 +182,17 @@ const ACCEPT_REASONS = {
  * fails if an admin-gated RPC's copy is put back here.
  */
 export const RPC_ERROR_COPY = {
+  // Q4-08 JOB-238 (20261206043000): the day-before "still on" confirm. JobConfirmation reads the code with
+  // rpcErrorCode and shows these words in the reader's language (jw.confirmGone / jw.confirmNotOpen /
+  // jw.confirmSignedOut); a cancelled or reassigned job, or a window already shut, all read as the job being gone.
+  confirm_job_still_on: {
+    job_not_found: "We couldn't save that. This job may have been cancelled. Refresh the page.",
+    job_not_live: "We couldn't save that. This job may have been cancelled. Refresh the page.",
+    not_your_job: "We couldn't save that. This job may have been cancelled. Refresh the page.",
+    confirm_closed: "We couldn't save that. This job may have been cancelled. Refresh the page.",
+    confirm_not_open: "You can confirm starting at midnight the day before.",
+    not_signed_in: "You're signed out. Sign in and try again.",
+  },
   // useOfferHandlers — accepting an applicant (single and group).
   accept_application: {
     ...ACCEPT_REASONS,
@@ -652,12 +663,18 @@ export const RPC_ERROR_COPY = {
     // Q1244 (20261005062746): no open/withdraw loop on one job.
     dispute_refile_cooldown: "You withdrew a dispute on this job recently. Wait before filing again: 10 minutes after your first withdrawal, an hour after the second, a full day after that. Or message the other party.",
   },
-  // DisputeTimelineDialog — adding evidence to a dispute an admin re-opened.
+  // DisputeTimelineDialog — adding evidence to an open dispute, from either side (JOB-456).
   rpc_add_dispute_evidence: {
     dispute_evidence_empty: "Attach between one and ten photos, then try again.",
     dispute_evidence_invalid_url: "Only photos you uploaded to this dispute can be attached. Remove that photo and try again.",
     dispute_evidence_limit: "This dispute already holds as much evidence as it can take, so no more photos can be added.",
     dispute_evidence_not_allowed: "This dispute isn't taking new evidence any more — it may already have been decided. Refresh to see where it stands.",
+  },
+  // DisputeAnswerBox (JOB-456, 20261207105243): the poster's side on a dispute they did not file.
+  rpc_answer_dispute: {
+    dispute_answer_length: "Write your side in 1000 characters or fewer.",
+    dispute_answer_not_open: "This dispute is no longer open. Refresh to see where it stands.",
+    dispute_answer_own_dispute: "You opened this dispute, so your words are already on it.",
   },
   // Shops (docs/specs/local-shops-prep.md): the shops_* RPCs keep their words in
   // src/lib/shops/rpcErrorCopy.ts (SHOPS_RPC_ERROR_COPY), loaded only with the
@@ -1421,6 +1438,14 @@ export const RPC_ERROR_COPY = {
     not_authenticated: DC.not_authenticated,
     under_18: DC.under_18,
     wanted_not_found: DC.wanted_not_found,
+  },
+  // DEC-414 (20261206172031): the post a seller's alert points at, by exact miles. A gone post is zero rows, not a raise.
+  declutter_wanted_for_answer: {
+    account_restricted: DC.account_restricted,
+    declutter_strikes_blocked: DC.declutter_strikes_blocked,
+    feature_disabled: DC.feature_disabled,
+    not_authenticated: DC.not_authenticated,
+    under_18: DC.under_18,
   },
   // Wanted photos (20261030064727, owner 2026-10-30).
   declutter_add_wanted_photo: {

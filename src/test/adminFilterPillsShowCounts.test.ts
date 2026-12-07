@@ -45,6 +45,11 @@ const COUNTED: Record<string, RegExp[]> = {
     /label: pillLabel\("Awaiting a human", counts\.get\(false\)\)/,
     /label: pillLabel\("Including resolved", counts\.get\(true\)\)/,
   ],
+  // JOB-566: the approval queue's own Awaiting a human / Including reviewed, below Stuck Jobs.
+  "src/components/admin/AdminApprovalEscalations.tsx": [
+    /label: pillLabel\("Awaiting a human", counts\.get\(false\)\)/,
+    /label: pillLabel\("Including reviewed", counts\.get\(true\)\)/,
+  ],
   "src/components/admin/adminDisputes/DisputeTabs.tsx": [
     /Open\s*<span className="text-ds-11 tabular-nums">\(\{openCount\}\)<\/span>/,
     /Decided\s*<span className="text-ds-11 tabular-nums">\(\{decidedCount\}\)<\/span>/,
@@ -108,6 +113,7 @@ describe("every admin filter pill shows how many items it holds (owner 2026-10-2
       ["src/components/admin/AdminSupport.tsx", "supportQueueKey", "fetchSupportTickets"],
       ["src/components/admin/AdminReports.tsx", "reportsQueueKey", "fetchReports"],
       ["src/components/admin/AdminStalledJobs.tsx", "stalledQueueKey", "fetchStalledQueue"],
+      ["src/components/admin/AdminApprovalEscalations.tsx", "approvalQueueKey", "fetchApprovalQueue"],
     ];
     for (const [f, key, fetcher] of pairs) {
       const src = code(f);

@@ -28,9 +28,10 @@ import { focusSheetItself } from "./focusSheetItself";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { MapPin } from "lucide-react";
 import { DeclutterEmptyCard } from "./DeclutterEmptyCard";
-import { useLanguage } from "@/lib/i18n/language";
+import { t, useLanguage } from "@/lib/i18n/language";
 import { useWantedAnswerLink } from "./useWantedAnswerLink";
 import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enSellForm";
 
 const ReportDialog = lazy(() => import("@/components/ReportDialog"));
 
@@ -181,6 +182,12 @@ function IHaveThisSheet({ post, userId, onClose, startItemId = null }: { post: W
                 <p className={`text-ds-13 ${tooHigh ? "text-destructive-ink" : "text-muted-foreground"}`} role={tooHigh ? "alert" : undefined}>
                   Up to {formatPrice(limit!)}, the lower of their Wanted price and your listing's price.
                 </p>
+                {/* DEC-413: said before Send when the offer is under this listing's own lowest price (price drops on). */}
+                {cents !== null && !tooHigh && item.floor_price_cents != null && cents < item.floor_price_cents && (
+                  <p className="text-ds-13 font-semibold text-destructive-ink" role="alert" data-reply-under-floor="">
+                    {t("sf.wa.underFloor", { floor: formatPrice(item.floor_price_cents) })}
+                  </p>
+                )}
                 {cents !== null && !tooHigh && (
                   // Sellers keep the whole price; the buyer pays the buyer's fee (spec v2 §9.11). No pronouns.
                   <p className="rounded-xl px-3 py-2 text-ds-13 text-foreground" style={{ background: "hsl(var(--burnt-sienna) / 0.08)" }} data-reply-note="">

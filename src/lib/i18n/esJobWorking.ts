@@ -112,6 +112,19 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.confirmSignedOut": "Se cerró su sesión. Inicie sesión e intente de nuevo.",
   // Fix queue 12-03 Q1-27 (SHO-415).
   "jdn.shopsOrder": "Un pedido de Shops",
+  // Fix queue 12-03 Q1-11 (JOB-456).
+  "jw.dispute.openedOtherCanAnswer": "Usted abrió esto. La persona que publicó el trabajo puede agregar su versión, y nuestro equipo lee las dos.",
+  "jw.dispute.yourSide": "Su versión",
+  "jw.dispute.yourSideHint": "Lo que pasó, en sus palabras. Nuestro equipo lee las dos versiones antes de decidir.",
+  "jw.dispute.sendSide": "Enviar su versión",
+  "jw.dispute.updateSide": "Actualizar su versión",
+  "jw.dispute.sending": "Enviando…",
+  "jw.dispute.sideSent": "Su versión se agregó a la disputa.",
+  "jw.dispute.sideFailed": "No se pudo enviar su versión. Intente de nuevo.",
+  "jw.dispute.sideNotYet": "Todavía no se puede agregar su versión aquí. Intente de nuevo en unos minutos.",
+  "jw.dispute.posterSaid": "La persona que publicó el trabajo dijo:",
+  "jw.dispute.addSideAndPhotos": "Agregar su versión y fotos",
+  "jw.dispute.addPhotos": "Agregar fotos",
   // Fix queue 12-03 Q1-29 (JOB-498).
   "jw.crewTurnsOnAt": "Este botón se activa a las {time}",
   "jw.crewTurnsOnAtDay": "Este botón se activa a las {time} el {day}",

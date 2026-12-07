@@ -42,7 +42,7 @@ export function LegalFullTextBody({ doc }: { doc: LegalFullTextDoc }) {
   const textRef = useRef<HTMLDivElement>(null);
   const links = useSectionLinks(textRef);
   return (
-    <div className="page-measure mx-auto lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-8" data-legal-full-text={doc} id="legal-full-top">
+    <div className="page-measure mx-auto lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-x-8" data-legal-full-text={doc} id="legal-full-top">
       {links.length > 1 && (
         <nav aria-label={wl("fd.legal.onThisPage", "On this page")} data-legal-jump=""
           className="mb-3 rounded-[20px] border border-border bg-card px-4 py-3 lg:order-2 lg:mb-0 lg:sticky lg:top-24 lg:self-start">
@@ -50,7 +50,7 @@ export function LegalFullTextBody({ doc }: { doc: LegalFullTextDoc }) {
           <ul className="mt-1">
             {links.map((l) => (
               <li key={l.id}>
-                <a href={`#${l.id}`} className="flex min-h-11 items-center text-ds-13 font-sans hover:underline" style={{ color: "hsl(var(--bark))" }}>{l.title}</a>
+                <a href={`#${l.id}`} className="link-standard flex min-h-11 items-center text-ds-13 font-sans" style={{ color: "hsl(var(--bark))" }}>{l.title}</a>
               </li>
             ))}
           </ul>
@@ -62,7 +62,7 @@ export function LegalFullTextBody({ doc }: { doc: LegalFullTextDoc }) {
         </PolicyFullTextContext.Provider>
         {links.length > 1 && (
           <p className="mt-3">
-            <a href="#legal-full-top" data-legal-back-to-top="" className="inline-flex min-h-11 items-center text-ds-13 font-sans font-semibold hover:underline" style={{ color: "hsl(var(--bark))" }}>
+            <a href="#legal-full-top" data-legal-back-to-top="" className="link-standard inline-flex min-h-11 items-center text-ds-13 font-sans font-semibold" style={{ color: "hsl(var(--bark))" }}>
               {wl("fd.legal.backToTop", "Back to top")}
             </a>
           </p>

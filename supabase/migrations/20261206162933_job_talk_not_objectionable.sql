@@ -60,7 +60,9 @@ BEGIN
     IF auth.uid() IS NULL OR auth.uid() <> NEW.sender_id THEN
       RETURN NULL;
     END IF;
-    SELECT NULLIF(btrim(split_part(btrim(p.full_name), ' ', 1)), '') INTO v_first
+    -- The reader's first word, through member_display_name (Q2292: never a raw full_name split, which a tab or a
+    -- no-break space could leave the surname attached to), as the other first-name readers do.
+    SELECT NULLIF(split_part(COALESCE(public.member_display_name(p.full_name, NULL), ''), ' ', 1), '') INTO v_first
       FROM public.profiles p WHERE p.user_id = NEW.receiver_id;
     INSERT INTO public.notifications (user_id, title, message, type, link, job_id)
     VALUES (NEW.sender_id, 'Message not delivered',

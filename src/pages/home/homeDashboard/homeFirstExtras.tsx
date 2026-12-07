@@ -36,7 +36,7 @@ export function NeedsYouList({ todos, rest, open, onToggle, sectionOf, onGo }: {
               <div className="min-w-0 flex-1">
                 <p data-testid={i === 0 ? "next-up-title" : undefined} className="text-ds-15 font-semibold leading-snug text-foreground line-clamp-2 [overflow-wrap:anywhere]">{td.title}</p>
                 <p className="text-ds-13 text-muted-foreground line-clamp-2 [overflow-wrap:anywhere]" data-next-up-meta="">
-                  {td.money && <span className="font-bold" style={{ color: "hsl(var(--accent-ink))" }}>{t("home.orderTotal", { amount: td.money })}</span>}
+                  {td.money && <span className="font-bold" style={{ color: "hsl(var(--accent-ink))" }}>{t(td.moneyLabel === "yourPrice" ? "home.yourPrice" : "home.orderTotal", { amount: td.money })}</span>}
                   {td.money && " · "}
                   {td.meta}
                 </p>

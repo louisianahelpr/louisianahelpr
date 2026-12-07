@@ -475,7 +475,7 @@ DECLARE
   v_notice_id uuid;
 BEGIN
   IF p_job_id IS NULL THEN
-    RAISE EXCEPTION 'job_not_found' USING ERRCODE = 'P0002';
+    RAISE EXCEPTION 'job_not_found' USING ERRCODE = 'PT404';
   END IF;
   IF v_uid IS NULL THEN
     RAISE EXCEPTION 'not_signed_in' USING ERRCODE = '42501';
@@ -488,7 +488,7 @@ BEGIN
    WHERE j.id = p_job_id
    FOR UPDATE;
   IF NOT FOUND THEN
-    RAISE EXCEPTION 'job_not_found' USING ERRCODE = 'P0002';
+    RAISE EXCEPTION 'job_not_found' USING ERRCODE = 'PT404';
   END IF;
 
   IF v_uid = v_job.customer_id THEN

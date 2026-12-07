@@ -121,7 +121,9 @@ describe("A3-I5 dialog: password first, then the delete", () => {
     fireEvent.click(del);
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("delete-own-account", { body: { confirmation: "DELETE MY ACCOUNT" } }));
     expect(signInWithPassword).toHaveBeenCalledWith({ email: "member@example.com", password: "hunter22", options: { captchaToken: undefined } });
-    expect(signInWithPassword.mock.invocationCallOrder[0]).toBeLessThan(invoke.mock.invocationCallOrder[0]);
+    // FTU-0609: opening step 1 also asks read-only ({ check: true }); the order that matters is password, then the delete.
+    const deleteCall = invoke.mock.calls.findIndex((c) => (c[1] as { body?: { confirmation?: string } })?.body?.confirmation === "DELETE MY ACCOUNT");
+    expect(signInWithPassword.mock.invocationCallOrder[0]).toBeLessThan(invoke.mock.invocationCallOrder[deleteCall]);
   });
 
   it("a wrong password deletes nothing, says so, and leaves the dialog open", async () => {
@@ -130,7 +132,7 @@ describe("A3-I5 dialog: password first, then the delete", () => {
     fireEvent.change(screen.getByLabelText(/your password/i), { target: { value: "nope" } });
     fireEvent.click(del);
     expect(await screen.findByText(/that password isn't right/i)).toBeInTheDocument();
-    expect(invoke).not.toHaveBeenCalled();
+    expect(invoke).not.toHaveBeenCalledWith("delete-own-account", { body: { confirmation: "DELETE MY ACCOUNT" } });
     expect(screen.getByRole("button", { name: /delete my account/i })).toBeEnabled();
   });
 
@@ -148,7 +150,7 @@ describe("A3-I5 dialog: password first, then the delete", () => {
     fireEvent.change(await screen.findByLabelText(/code from the email/i), { target: { value: "123456" } });
     await waitFor(() => expect(del).toBeEnabled());
     fireEvent.click(del);
-    await waitFor(() => expect(invoke).toHaveBeenCalled());
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("delete-own-account", { body: { confirmation: "DELETE MY ACCOUNT" } }));
     expect(verifyOtp).toHaveBeenCalledWith({ email: "g@example.com", token: "123456", type: "email" });
   });
 
@@ -161,7 +163,7 @@ describe("A3-I5 dialog: password first, then the delete", () => {
     await waitFor(() => expect(del).toBeEnabled());
     fireEvent.click(del);
     expect(await screen.findByText(/that code isn't right/i)).toBeInTheDocument();
-    expect(invoke).not.toHaveBeenCalled();
+    expect(invoke).not.toHaveBeenCalledWith("delete-own-account", { body: { confirmation: "DELETE MY ACCOUNT" } });
   });
 
   it("a password member can switch to the code", async () => {

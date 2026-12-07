@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enJobWorking";
 import { confirmConsequential } from "@/lib/toastPolicy";
 import { Button } from "@/components/ui/button";
 import { JobActionChip, JobStepPrimaryButton } from "@/components/job-card/JobActionRow";
@@ -55,6 +57,7 @@ export function DisputedSection({
   submittingResponse,
   setSubmittingResponse,
 }: DisputedSectionProps) {
+  const { t } = useLanguage();
   const disputeStatus = job.dispute_status || "open";
   const hasResponded = !!job.dispute_helper_response;
   // WHO FILED IT decides every sentence on this panel, and until 2026-09-06
@@ -285,6 +288,10 @@ export function DisputedSection({
                 maxLength={500}
                 className="text-ds-11"
               />
+              {/* JOB-456: photos for the side that did not file go to the dispute itself ("What's been sent"). */}
+              <Button type="button" size="sm" variant="ghost" className="gap-1.5" onClick={() => onViewDispute(job)}>
+                <Camera className="w-4 h-4" aria-hidden /> {t("jw.dispute.addPhotos")}
+              </Button>
               {/* GREEN PRIMARY RIGHT-MOST (owner, 2026-09-19), like every other
                   pair on these cards — PendingApplicationSection's Cancel/Save
                   and OfferedActions both read ghost-then-primary. This one was

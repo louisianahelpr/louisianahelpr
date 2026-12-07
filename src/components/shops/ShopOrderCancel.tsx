@@ -41,6 +41,8 @@ import { fetchHandovers } from "@/lib/shops/handover";
 import { isServiceOrder } from "@/lib/shops/handoverWords";
 import { cancelPreorder, preorderCancelText } from "@/lib/shops/preorders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopOrders";
 
 const REASON_MAX = 200;
 
@@ -84,7 +86,12 @@ function useOpenOrder(order: ShopOrder): { cancellable: boolean; markedReady: bo
     queryFn: async () => (await fetchHandovers([order.id])).get(order.id) ?? null,
     enabled: open,
   });
-  return { cancellable: open && !handover.data?.problem_at && !handover.isLoading, markedReady: !!handover.data?.ready_at };
+  // SHO-260 (12-03): once the shop tapped "Handed over", neither side cancels and the shop can't call it a no-show
+  // (the server refuses too: already_marked_handed_over). A problem report is the way from there.
+  return {
+    cancellable: open && !handover.data?.problem_at && !handover.data?.shop_confirmed_at && !handover.isLoading,
+    markedReady: !!handover.data?.ready_at,
+  };
 }
 
 export function BuyerCancelOrder({ order }: { order: ShopOrder }) {
@@ -208,12 +215,19 @@ export function ShopCancelOrder({ order }: { order: ShopOrder }) {
   const reasonId = useId();
   const [asking, setAsking] = useState<"cancel" | "no_show" | null>(null);
   const [reason, setReason] = useState("");
+  // SHO-296 (12-03): a refused cancel (a phone number in the reason) stays in the dialog with the reason kept.
+  const [refusal, setRefusal] = useState<string | null>(null);
+  const { t } = useLanguage();
   const { cancellable, markedReady } = useOpenOrder(order);
+  const refresh = () => {
+    void qc.invalidateQueries({ queryKey: ["shops", "shop-orders"] });
+    void qc.invalidateQueries({ queryKey: ["shops", "payouts"] });
+  };
   const done = () => {
     setAsking(null);
     setReason("");
-    void qc.invalidateQueries({ queryKey: ["shops", "shop-orders"] });
-    void qc.invalidateQueries({ queryKey: ["shops", "payouts"] });
+    setRefusal(null);
+    refresh();
   };
   const act = useMutation({
     mutationFn: (what: "cancel" | "no_show") => (what === "cancel" ? shopCancelOrder(order.id, reason) : reportNoShow(order.id)),
@@ -221,12 +235,21 @@ export function ShopCancelOrder({ order }: { order: ShopOrder }) {
       toast.success(what === "cancel" ? "Order cancelled. The buyer is refunded in full." : "No-show recorded. You are paid for the order.");
       done();
     },
-    onError: (err) => {
+    onError: (err, what) => {
+      // SHO-296: the cancel dialog stays open and keeps the typed reason; the words show inside it. Only a
+      // success closes it. A no-show refusal still closes with a toast (it has nothing typed to lose).
+      if (what === "cancel") {
+        setRefusal(shopsErrorMessage(err));
+        refresh();
+        return;
+      }
       toast.error(shopsErrorMessage(err));
       done();
     },
   });
   if (!cancellable) return null;
+  // SHO-196: work at the buyer's place is the shop's visit, so a no-show is nobody being home, not a buyer who didn't come.
+  const atHome = order.shop_order_lines.some((l) => !!l.at_buyer);
   // Only an order the shop marked ready can be a no-show (the server says not_ready otherwise), or a service.
   // S004 (Shops audit 11-12): never on a Helpr-delivered order, unless it fell back to pickup (no Helpr took it).
   // S049 (Shops audit 11-12): a service has no ready tap, so its no-show needs only the day to be over (server agrees).
@@ -236,16 +259,16 @@ export function ShopCancelOrder({ order }: { order: ShopOrder }) {
     <div className="flex flex-wrap gap-2" data-testid="shop-cancel-actions">
       {noShowOpen && (
         <Button type="button" size="sm" variant="outline" disabled={act.isPending} onClick={() => setAsking("no_show")}>
-          Buyer didn't show
+          {atHome ? t("sho.noShow.homeButton") : "Buyer didn't show"}
         </Button>
       )}
       {/* Area 07 M1 (design audit 11-18): the shop's cancel is a text link, so the stage's one primary leads. */}
-      <InlineTextButton className="text-ds-13 underline" disabled={act.isPending} onClick={() => { setReason(""); setAsking("cancel"); }} data-testid="shop-seller-cancel">
+      <InlineTextButton className="text-ds-13 underline" disabled={act.isPending} onClick={() => { setReason(""); setRefusal(null); setAsking("cancel"); }} data-testid="shop-seller-cancel">
         Cancel order
       </InlineTextButton>
       <BrandConfirmDialog
         open={asking === "cancel"}
-        onOpenChange={(o) => { if (!o) setAsking(null); }}
+        onOpenChange={(o) => { if (!o) { setAsking(null); setRefusal(null); } }}
         title="Cancel this accepted order?"
         description="The buyer gets everything back. The card processing cost comes out of your next payout, and it counts as a Shops strike (3 strikes pause Shops for you)."
         primaryLabel={act.isPending ? "Cancelling…" : "Cancel and refund"}
@@ -259,14 +282,16 @@ export function ShopCancelOrder({ order }: { order: ShopOrder }) {
       >
         <div className="space-y-1">
           <Label htmlFor={reasonId}>Tell the buyer why (optional)</Label>
-          <Textarea id={reasonId} value={reason} maxLength={REASON_MAX} onChange={(e) => setReason(e.target.value)} placeholder="Our oven broke" />
+          <Textarea id={reasonId} value={reason} maxLength={REASON_MAX} onChange={(e) => setReason(e.target.value)} placeholder="Our oven broke" aria-describedby={`${reasonId}-help`} />
+          <p id={`${reasonId}-help`} className="text-ds-12 text-muted-foreground">{t("sho.cancel.reasonHelp")}</p>
+          {refusal && <p role="alert" className="text-ds-13 font-semibold" data-testid="shop-cancel-refusal">{refusal}</p>}
         </div>
       </BrandConfirmDialog>
       <BrandConfirmDialog
         open={asking === "no_show"}
         onOpenChange={(o) => { if (!o) setAsking(null); }}
-        title="The buyer didn't come?"
-        description={`${isServiceOrder(order) ? "A missed appointment" : "A missed pickup"} counts as a late cancel: you are paid for the order, and the buyer gets a Shops strike. Only report this if they really didn't come.`}
+        title={atHome ? t("sho.noShow.homeTitle") : "The buyer didn't come?"}
+        description={atHome ? t("sho.noShow.homeBody") : `${isServiceOrder(order) ? "A missed appointment" : "A missed pickup"} counts as a late cancel: you are paid for the order, and the buyer gets a Shops strike. Only report this if they really didn't come.`}
         primaryLabel={act.isPending ? "Saving…" : "Report a no-show"}
         primaryDisabled={act.isPending}
         onPrimary={(e) => {

@@ -7,6 +7,9 @@
  *                                            answered 'paid'): "You sold "Lamp"".
  *   - "payout_sent" (declutter_payout_sent): declutter-money sent the seller's payout and recorded it
  *                                            (declutter_payout_executed): "Your payout is on its way".
+ *   - "manager_share_sent" (declutter_manager_share_sent): DEC-279, declutter-money sent a manager's share of a sale
+ *                                            they managed and recorded it (declutter_manager_payout_executed): "Your
+ *                                            share is on its way", to the MANAGER, opening Money > Earned.
  *
  * Both go through queueEmail (_shared/resend.ts): the same queue, send log and suppression of test addresses as
  * the buyer's receipt. Best-effort: never throws, the money already moved and is recorded.
@@ -27,7 +30,7 @@ import { type EmailReceipt, NotificationEmail } from "../_shared/email-templates
 import { renderEmail } from "../_shared/email-templates/render.ts";
 import { centralDateTimeLabel } from "../_shared/centralDateTime.ts";
 
-type SellerEmailKind = "sold" | "payout_sent";
+type SellerEmailKind = "sold" | "payout_sent" | "manager_share_sent";
 
 // deno-lint-ignore no-explicit-any
 type Db = any;
@@ -180,6 +183,14 @@ function sellerEmailCopy(
   if (lang === "es") {
     // "your item" (itemsNamed's fallback) reads "su artículo"; the item titles are the member's own words.
     const named = items === "your item" ? "su artículo" : items;
+    if (kind === "manager_share_sent") {
+      return {
+        templateName: "declutter_manager_share_sent",
+        subject: "Su parte va en camino",
+        body: `Enviamos a su cuenta de Stripe sus ${dollars(cents)} por ayudar a vender ${named}. Su primer pago a un banco nuevo puede tardar de 7 a 14 días. Después, suele llegar en unos 2 días hábiles.`,
+        actionLabel: "Abrir Dinero",
+      };
+    }
     if (kind === "sold") {
       const plus = deliveryCents > 0 ? `, más ${dollars(deliveryCents)} por entregarlo` : "";
       return {
@@ -195,6 +206,14 @@ function sellerEmailCopy(
       // DEC-295: Stripe holds a new account's first payout to a bank longer, and every Declutter seller's first sale is that one.
       body: `Se enviaron sus ${dollars(cents)} por ${named} a su cuenta de Stripe. Su primer pago a un banco nuevo puede tardar de 7 a 14 días. Después, suele llegar en unos 2 días hábiles.`,
       actionLabel: "Abrir Vendiendo",
+    };
+  }
+  if (kind === "manager_share_sent") {
+    return {
+      templateName: "declutter_manager_share_sent",
+      subject: "Your share is on its way",
+      body: `Your ${dollars(cents)} for helping sell ${items} was sent to your Stripe account. Your first payout to a new bank can take 7 to 14 days. After that, it usually shows in about 2 business days.`,
+      actionLabel: "Open Money",
     };
   }
   if (kind === "sold") {
@@ -218,7 +237,8 @@ function sellerEmailCopy(
 
 /**
  * Emails the seller. `cents`: the item price for "sold" (declutter_orders.items_cents), the amount sent for
- * "payout_sent" (declutter_payouts.amount_cents). Never throws.
+ * "payout_sent" (declutter_payouts.amount_cents), the share sent for "manager_share_sent" (declutter_manager_payouts.amount_cents;
+ * `sellerId` is then the manager). Never throws.
  */
 export async function emailSeller(
   db: Db,
@@ -253,7 +273,7 @@ export async function emailSeller(
       ? deliveryCents : 0;
     const { templateName, subject, body, actionLabel } = sellerEmailCopy(kind, items, cents, extra, lang);
     const { html, text } = await declutterEmailParts({
-      title: subject, message: body, path: "/declutter?tab=selling", actionLabel, fullName, lang,
+      title: subject, message: body, path: kind === "manager_share_sent" ? "/profile?tab=earnings" : "/declutter?tab=selling", actionLabel, fullName, lang,
     });
     const result = await queueEmail(db, { to, subject, templateName, html, text });
     if (!result.ok) log("Declutter seller email not queued", { kind, error: String(result.error) });

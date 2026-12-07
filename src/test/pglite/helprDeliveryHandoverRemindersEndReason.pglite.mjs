@@ -26,7 +26,7 @@ const MUTANT = process.env.MUTANT ?? "";
 const MUTANTS = {
   // The handed-over branch never taken: the old strike and re-post.
   nohandover: ["         AND t.handed_over_to IS NOT NULL AND t.handed_over_to = t.helpr_id THEN", "         AND false THEN"],
-  // The 200 m rule kept for a handed-over task.
+  // The pickup-distance rule kept for a handed-over task.
   anydistance: ["  IF t.handed_over_to IS NOT DISTINCT FROM v_uid THEN\n    IF p_lat", "  IF false THEN\n    IF p_lat"],
   // The marks are not tied to the Helpr and the pickup time: a moved pickup is never reminded.
   nokey: ["      CONTINUE WHEN t.pickup_reminded_for IS NOT DISTINCT FROM v_key AND v_h = ANY (t.pickup_reminded_hours);",

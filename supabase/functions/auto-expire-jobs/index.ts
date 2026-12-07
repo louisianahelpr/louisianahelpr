@@ -486,6 +486,39 @@ serve(async (req) => {
         }
       }
 
+      // JOB-412 (audit 12-03; prod 11-29: 27 applicants on two expired listings heard nothing): the cancel above
+      // closed every pending application (close_pending_applications_on_job_cancel stamps closed_reason
+      // 'job_cancelled', and notify_on_application stays quiet for an applicant nobody hired or offered; owner
+      // 2026-10-21, a POSTER's cancel). An expired listing is not a cancel (owner 10-31), so each of those applicants
+      // is told once that it closed with nobody hired. A pending direct offer's Helpr was already told by that trigger.
+      const { data: closedApps, error: closedAppsErr } = await supabase
+        .from("applications")
+        .select("helper_id")
+        .eq("job_id", job.id)
+        .eq("status", "rejected")
+        .eq("closed_reason", "job_cancelled");
+      if (closedAppsErr) {
+        defects.record(`expired-listing applicants for job ${job.id} not read: ${closedAppsErr.message}`);
+      } else {
+        const alreadyTold = job.direct_offer_status === "pending" ? job.offered_to_helper_id : null;
+        const applicantIds = [...new Set(((closedApps ?? []) as { helper_id: string | null }[])
+          .map((a) => a.helper_id)
+          .filter((id): id is string => !!id && id !== job.customer_id && id !== job.helper_id && id !== alreadyTold))];
+        if (applicantIds.length > 0) {
+          const applicantNotices = applicantIds.map((helperId) => ({
+            user_id: helperId,
+            job_id: job.id,
+            title: "This job closed",
+            message: `"${job.title}" closed without anyone being hired. Nothing for you to do. Keep applying.`,
+            type: "job_updates",
+            link: "/jobs?tab=browse",
+          }));
+          if (!(await insertNotifications(supabase, applicantNotices))) {
+            defects.record(`expired-listing notices for job ${job.id} (${applicantIds.length} applicants) were not written`);
+          }
+        }
+      }
+
       cancelledCount++;
     }
 

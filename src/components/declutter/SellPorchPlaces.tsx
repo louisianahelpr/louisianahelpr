@@ -213,6 +213,10 @@ export function SellPorchPlaces({ card = false, free = false, helprOnly = false 
   const noPlaces = card && Array.isArray(mine.data) && mine.data.length === 0;
   const last = useQuery({ queryKey: ["declutter", "last-setup", user?.id], queryFn: () => fetchLastSetup(user!.id), enabled: noPlaces && !!user, staleTime: 60_000 });
   const lastArea = last.data?.areaLabel?.trim() ?? "";
+  // V-241 (audit 12-03): with no times saved, this line said "Sat 9:00 AM–12:00 PM" (the new place form's start) as if
+  // the seller had picked it, while Sell started at every day 5-8 PM. Nothing saved is said as nothing saved. A seller who
+  // has listed before (lastArea) is not told "your first listing".
+  const noTimes = Array.isArray(usualRead.data) && usualRead.data.length === 0;
   // null: no form open; a draft: adding (id null) or editing that place.
   const [draft, setDraft] = useState<Draft | null>(null);
   if (mine.data === PORCH_PLACES_NOT_DEPLOYED) return null;
@@ -242,10 +246,12 @@ export function SellPorchPlaces({ card = false, free = false, helprOnly = false 
       {places.length > 0 && <p className="text-ds-13 text-muted-foreground" data-place-days-rule="">{t("lp.pp.daysRule")}</p>}
       {noPlaces && !usualRead.isLoading && !usualRead.isError && !last.isLoading && (
         <p className="rounded-[14px] border border-border bg-background px-3 py-2.5 text-ds-13 text-foreground" data-pickup-now="">
-          {lastArea
-            ? t("lp.pp.nowLast", { area: lastArea, hours: placeHoursLine(usual, null) })
-            : t("lp.pp.nowEach", { hours: placeHoursLine(usual, null) })}{" "}
-          {t("lp.pp.addToChange")}
+          {noTimes ? t(lastArea ? "lp.pp.noTimesNext" : "lp.pp.noTimes") : <>
+            {lastArea
+              ? t("lp.pp.nowLast", { area: lastArea, hours: placeHoursLine(usual, null) })
+              : t("lp.pp.nowEach", { hours: placeHoursLine(usual, null) })}{" "}
+            {t("lp.pp.addToChange")}
+          </>}
         </p>
       )}
       {places.length > 0 && (

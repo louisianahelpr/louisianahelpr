@@ -11,7 +11,7 @@
  *    setup fee is named on its own, charged once per account.
  */
 // @mutate supabase/migrations/20261204084657_shops_orders_tab_name_in_notices.sql | It is in Shops > Orders.'; | It is in Shops > My orders.';
-// @mutate supabase/migrations/20261204084657_shops_orders_tab_name_in_notices.sql | Open Shops > Orders and tap Download. | Open Shops > My orders and tap Download.
+// @mutate supabase/migrations/20261206193851_shops_capture_falls_back_to_pickup.sql | Open Shops > Orders and tap Download. | Open Shops > My orders and tap Download.
 // @mutate src/components/shops/ShopDigitalBuy.tsx | account setup fee, charged once per account) | account setup fee)
 // @mutate supabase/functions/_shared/digitalFileCheck.ts | const leaf = (entryName.split(/[/\\]/).pop() ?? "") | const leaf = (entryName)
 // @mutate supabase/functions/_shared/digitalFileCheck.ts | \u202a-\u202e |
@@ -113,7 +113,7 @@ describe("Q5-104", () => {
   });
 
   it("SHO-378 an ordinary options save says Options saved.", async () => {
-    render(<QueryClientProvider client={qc()}><ShopItemOptionsEditor shopId="s1" itemId="i1" basePriceCents={1500} onSaved={() => {}} /></QueryClientProvider>);
+    render(<QueryClientProvider client={qc()}><ShopItemOptionsEditor shopId="s1" itemId="i1" basePriceCents={1500} /></QueryClientProvider>);
     const price = await screen.findByLabelText("Price ($)", { selector: "#combo-price-Small" });
     fireEvent.change(price, { target: { value: "13" } });
     fireEvent.click(screen.getByRole("button", { name: "Save options" }));
@@ -126,7 +126,9 @@ describe("Q5-104", () => {
     const sent = h.uploads[0][2] as File;
     expect(sent.type).toBe("application/zip");
     expect(sent.name).toBe("pages.zip");
-    expect(real.typedDigitalFile(new File(["x"], "cover.JPEG", { type: "application/octet-stream" })).type).toBe("image/jpeg");
+    // A JPG the browser labels application/octet-stream goes up as image/jpeg (the type its extension calls for).
+    await real.uploadDigitalFile("i1", new File(["x"], "cover.JPEG", { type: "application/octet-stream" }));
+    expect((h.uploads[1][2] as File).type).toBe("image/jpeg");
 
     h.storageError = { message: "mime type application/octet-stream is not supported", statusCode: "415" };
     const err = await real.uploadDigitalFile("i1", new File(["PK"], "pages.zip", { type: "" })).catch((e: unknown) => e);

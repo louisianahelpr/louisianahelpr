@@ -540,7 +540,7 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.sr.freeStartsAs": "Hacerlo gratis empieza así",
   "lp.mv.nameNotSaved": "Sus artículos están publicados, pero el nombre de la venta no se guardó. Guárdelo otra vez arriba.",
   "lp.ed.waysFailed": "No pudimos cargar cómo los compradores pueden recibirlo. Intente de nuevo antes de guardar.",
-  "lp.sd.offSummary": "Apagado. Enciéndalo para ofrecer entrega al pagar.",
+  "lp.sd.offSummary": "Enciéndalo para ofrecer entrega al pagar.",
   "lp.sd.onSummary": "Encendido · {terms} · hasta {miles} millas",
   "lp.sd.loadFailed": "No pudimos cargar su opción de entrega.",
   "lp.sd.yourDelivery": "Su entrega",
@@ -584,4 +584,6 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.sd.terms.free": "Entrega gratis",
   "lp.sd.terms.freeOver": "Entrega gratis en pedidos de {over} o más; si no, {rate}",
   "lp.sd.terms.rate": "Entrega por {rate}",
+  "lp.pp.noTimes": "Todavía no tiene horarios de recogida. Los elige en su primera publicación, o agregue un lugar de recogida abajo.",
+  "lp.pp.noTimesNext": "Todavía no tiene horarios de recogida. Los elige en su próxima publicación, o agregue un lugar de recogida abajo.",
 };

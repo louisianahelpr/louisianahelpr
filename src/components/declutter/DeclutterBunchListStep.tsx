@@ -65,8 +65,8 @@ export function BunchListStep({ step, items, pricedDraftsOffered, readyCount, sa
               <SellingSettingsRows
                 pickup={pickup}
                 drops={anyPriced ? bunchDropsValue(choices.choices) : null}
-                // Sell a bunch never sets "make it free" on what it lists (only Sell one does): it is never, whatever is saved.
-                makeFree={anyPriced ? makeFreeValue(null) : null}
+                // DEC-303: the saved "make it free after" days, the same value listBunch sets on every priced item (bunch.ts autoFree).
+                makeFree={anyPriced ? makeFreeValue(choices.choices.freeAfterDays ?? null) : null}
                 dropsControl={anyPriced ? (
                   <Switch aria-label={t("lp.b.forBunch", { label: t("lp.dropsSwitch") })} checked={choices.choices.drops} onCheckedChange={(v) => choices.set({ drops: v === true })} data-bunch-drops={choices.choices.drops ? "on" : "off"} />
                 ) : undefined}

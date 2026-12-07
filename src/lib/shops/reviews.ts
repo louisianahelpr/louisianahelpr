@@ -9,6 +9,7 @@ import { unwrap } from "@/lib/supabaseResult";
 import { rpcErrorMessage } from "./rpcErrorCopy";
 import type { ReportedReview } from "@/lib/declutter/api";
 import { loadAdminRpcErrorCopy } from "@/lib/lifecycleErrors";
+import { isMissingRpcNamed } from "@/lib/missingRpc";
 
 function rpcData<T>(result: { data: T; error: { message: string } | null }, words: (e: unknown) => string | null): T {
   if (!result.error) return result.data;
@@ -73,7 +74,7 @@ export interface ShopReviewAboutMe {
 export async function fetchShopReviewsAboutMe(): Promise<ShopReviewAboutMe[]> {
   const res = await supabase.rpc("shops_reviews_about_me");
   // Before 20261206172427 is deployed the RPC does not exist yet: nothing to show, never an error.
-  if ((res.error as { code?: string } | null)?.code === "PGRST202") return [];
+  if (isMissingRpcNamed(res.error, "shops_reviews_about_me")) return [];
   return (rpcData(res, (e) => rpcErrorMessage("shops_reviews_about_me", e)) ?? []) as unknown as ShopReviewAboutMe[];
 }
 

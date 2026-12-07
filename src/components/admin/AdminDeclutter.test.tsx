@@ -27,6 +27,14 @@ vi.mock("./settings/DeclutterWaitingOrdersCard", () => ({
   DeclutterWaitingOrdersCard: ({ includeTest }: { includeTest?: boolean }) => <p>Waiting orders include test: {String(includeTest)}</p>,
 }));
 
+// DEC-569 / DEC-570 (fix queue 12-03 Q1-05): sales waiting on a check, and the order lookup.
+vi.mock("./settings/DeclutterFlaggedSalesCard", () => ({
+  DeclutterFlaggedSalesCard: ({ includeTest }: { includeTest?: boolean }) => <p>Flagged sales include test: {String(includeTest)}</p>,
+}));
+vi.mock("./settings/DeclutterOrderLookupCard", () => ({
+  DeclutterOrderLookupCard: ({ includeTest }: { includeTest?: boolean }) => <p>Order lookup include test: {String(includeTest)}</p>,
+}));
+
 import AdminDeclutter from "./AdminDeclutter";
 
 afterEach(() => cleanup());
@@ -34,7 +42,7 @@ afterEach(() => cleanup());
 describe("AdminDeclutter", () => {
   it("renders every Declutter card", () => {
     render(<AdminDeclutter />);
-    for (const t of ["Meetup spots (probe)", "Claims (probe)", "Partners (probe)", "Funnel (probe)", "Preview (probe)", "Waiting orders include test: false"]) {
+    for (const t of ["Meetup spots (probe)", "Claims (probe)", "Partners (probe)", "Funnel (probe)", "Preview (probe)", "Waiting orders include test: false", "Flagged sales include test: false", "Order lookup include test: false"]) {
       expect(screen.getByText(t)).toBeTruthy();
     }
   });
@@ -45,6 +53,8 @@ describe("AdminDeclutter", () => {
     fireEvent.click(screen.getByRole("button", { name: "Show test listings (probe)" }));
     expect(await screen.findByText("Problems include test: true")).toBeTruthy();
     expect(screen.getByText("Waiting orders include test: true")).toBeTruthy();
+    expect(screen.getByText("Flagged sales include test: true")).toBeTruthy();
+    expect(screen.getByText("Order lookup include test: true")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Show test listings (probe)" }).getAttribute("aria-pressed")).toBe("true");
   });
 });

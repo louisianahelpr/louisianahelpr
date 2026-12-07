@@ -234,4 +234,6 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.w.checkingWait": "Stripe está revisando su banco. Por ahora no tiene que hacer nada.",
   "mny.w.reviewWait": "Stripe está revisando su cuenta. Por ahora no tiene que hacer nada.",
   "mny.w.closedStep": "Stripe cerró esta cuenta de pagos.",
+  "mny.shareOf": "Su parte de la venta de {name}",
+  "mny.shareOfSale": "Su parte de una venta",
 };

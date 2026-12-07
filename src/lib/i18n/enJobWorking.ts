@@ -120,6 +120,19 @@ export const enJobWorking = {
   "jw.confirmSignedOut": "You're signed out. Sign in and try again.",
   // Fix queue 12-03 Q1-27 (SHO-415): a shop's review of you, under You > Reviews about you.
   "jdn.shopsOrder": "A Shops order",
+  // Fix queue 12-03 Q1-11 (JOB-456): the side that did not file a dispute can add their side and photos.
+  "jw.dispute.openedOtherCanAnswer": "You opened this. The person who posted it can add their side, and our team reads both.",
+  "jw.dispute.yourSide": "Your side",
+  "jw.dispute.yourSideHint": "What happened, in your words. Our team reads both sides before deciding.",
+  "jw.dispute.sendSide": "Send your side",
+  "jw.dispute.updateSide": "Update your side",
+  "jw.dispute.sending": "Sending…",
+  "jw.dispute.sideSent": "Your side was added to the dispute.",
+  "jw.dispute.sideFailed": "Couldn't send your side. Try again.",
+  "jw.dispute.sideNotYet": "Adding your side here isn't ready yet. Try again in a few minutes.",
+  "jw.dispute.posterSaid": "The person who posted it said:",
+  "jw.dispute.addSideAndPhotos": "Add your side and photos",
+  "jw.dispute.addPhotos": "Add photos",
   // Fix queue 12-03 Q1-29 (JOB-498): a crew member's "I'm on my way" is greyed until 2 hours before the start.
   "jw.crewTurnsOnAt": "This button turns on at {time}",
   "jw.crewTurnsOnAtDay": "This button turns on at {time} on {day}",

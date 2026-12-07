@@ -8,8 +8,8 @@
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   if (notYet && !inHand) { |   if (notYet) {
  * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |   const pay = firstDeliveryPay(t.take_home_cents, feeCents); |   const pay = firstDeliveryPay(t.take_home_cents, 0);
  * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |           {feeKnown && <span className="text-ds-22 | {true && <span className="text-ds-22
- * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   const feeNote = useFirstPayoutFeeKnown() && active && | const feeNote = false && active &&
- * @mutate src/components/declutter/DeclutterDeliverExplainer.tsx |   const feeLine = useFirstPayoutFeeKnown() && firstDeliveryPay(small, feeCents).feeTaken; |   const feeLine = false;
+ * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   const feeNote = feeKnown && active && | const feeNote = false && active &&
+ * @mutate src/components/declutter/DeclutterDeliverExplainer.tsx |   const feeLine = feeKnown && firstDeliveryPay(small, feeCents).feeTaken; |   const feeLine = false;
  * @mutate src/components/declutter/deliveryEndLine.ts |     if (t.payout_status === "failed") return tl("ddv.q118.endReturnedFailed"); |     if (t.payout_status === "failed") return confirmedPayLine(t.payout_status);
  * @mutate src/components/declutter/deliveryEndLine.ts |     case "buyer_collected":\n      return tl("ddv.q118.endBuyerCollected"); |     case "buyer_collected":\n      return tl("ddv.q118.endDamaged");
  * @mutate supabase/migrations/20261206151858_helpr_delivery_handover_reminders_end_reason.sql |          AND t.handed_over_to IS NOT NULL AND t.handed_over_to = t.helpr_id THEN |          AND false THEN
@@ -73,6 +73,8 @@ import { myTaskEndLine } from "@/components/declutter/deliveryEndLine";
 import { firstDeliveryPay } from "@/lib/declutter/firstDeliveryPay";
 import { enDeclSell } from "@/lib/i18n/enDeclSell";
 import { esDeclSell } from "@/lib/i18n/esDeclSell";
+import { enDeliverFee } from "@/lib/i18n/enDeliverFee";
+import { esDeliverFee } from "@/lib/i18n/esDeliverFee";
 import type { MyTask, OpenTask } from "@/lib/helprTasks/api";
 import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 import { blankSqlComments } from "@/test/helpers/blankNonCode";
@@ -177,16 +179,16 @@ describe("DEC-200 / FTU-0972 / FTU-1261: delivery pay says what the first payout
   });
 
   it("DEC-200: the example names the delivery, never reads as the first tip (Spanish agrees with entrega, not propinas)", () => {
-    expect(enDeclSell["ddv.q118.feeExample"]).toBe("Your first delivery pays {fee} less, for the one-time setup fee.");
-    expect(esDeclSell["ddv.q118.feeExample"]).toBe("Su primera entrega le paga {fee} menos, por la tarifa única de configuración.");
-    expect(esDeclSell["ddv.q118.feeExample"]).not.toMatch(/^La primera/);
+    expect(enDeliverFee["ddv.q118.feeExample"]).toBe("Your first delivery pays {fee} less, for the one-time setup fee.");
+    expect(esDeliverFee["ddv.q118.feeExample"]).toBe("Su primera entrega le paga {fee} menos, por la tarifa única de configuración.");
+    expect(esDeliverFee["ddv.q118.feeExample"]).not.toMatch(/^La primera/);
   });
 
   it("DEC-200: every new line is in Spanish too", () => {
     for (const k of ["ddv.q118.feeOpen", "ddv.q118.feeMine", "ddv.q118.feeExample"] as const) {
-      expect(esDeclSell[k]).toBeTruthy();
-      expect(esDeclSell[k]).toContain("{fee}");
-      expect(enDeclSell[k]).toContain("{fee}");
+      expect(esDeliverFee[k]).toBeTruthy();
+      expect(esDeliverFee[k]).toContain("{fee}");
+      expect(enDeliverFee[k]).toContain("{fee}");
     }
   });
 });

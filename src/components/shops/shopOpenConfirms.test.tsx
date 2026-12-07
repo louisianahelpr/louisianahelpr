@@ -35,7 +35,7 @@ vi.mock("@/components/AppPage", () => ({
 vi.mock("@/lib/geocode", () => ({ geocodeAddress: async () => ({ latitude: 30.15, longitude: -91.96 }) }));
 // SHO-040: the shop pin comes from lookUpAddress (only when the town or storefront changed).
 vi.mock("@/lib/addressLookup", () => ({ lookUpAddress: async () => ({ status: "approximate", lat: 30.15, lng: -91.96, precision: "town" }) }));
-const api = vi.hoisted(() => ({ saveMyShop: vi.fn(async () => "s1"), setShopHours: vi.fn(async () => undefined) }));
+const api = vi.hoisted(() => ({ saveMyShopAll: vi.fn(async () => "s1"), setShopHours: vi.fn(async () => undefined) }));
 vi.mock("@/lib/shops/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/shops/api")>()),
   ...api,
@@ -74,7 +74,7 @@ describe("Open my shop confirms", () => {
     fireEvent.change(screen.getByLabelText("Town or neighborhood"), { target: { value: "Broussard" } });
     fireEvent.submit(button.closest("form") as HTMLFormElement);
     expect(await screen.findByText("Shop page")).toBeTruthy();
-    expect(api.saveMyShop).toHaveBeenCalledTimes(1);
+    expect(api.saveMyShopAll).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(titles()).toContain("Your shop is open."));
   });
 });

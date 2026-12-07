@@ -104,7 +104,7 @@ export const MONEY_TYPES: ReadonlySet<string> = new Set(["payment", "financial_a
  * SHO-495: Shops money notices were typed 'payment' (money tint) until 20261108201153 moved them to 'shops_orders'.
  * shops_orders also carries plain order updates, so the tint follows these stored titles, not the whole kind.
  */
-export const SHOPS_MONEY_TITLES: ReadonlySet<string> = new Set([
+const SHOPS_MONEY_TITLES: ReadonlySet<string> = new Set([
   "Payment sent",
   "Order refunded",
   "Order accepted",

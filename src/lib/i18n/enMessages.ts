@@ -282,6 +282,16 @@ export const enMessages = {
   "msg.person.noneTitle": "No chat with {name} yet",
   "msg.person.noneTitleAnon": "No chat with this person yet",
   "msg.person.profile": "See profile",
+  "msg.shop.options": "Chat options",
+  "msg.shop.block": "Block {name}",
+  "msg.shop.thisShopperName": "this shopper",
+  "msg.shop.blockTitle": "Block {name}?",
+  "msg.shop.blockBody": "You won't be able to message each other. They aren't told.",
+  "msg.shop.blockYes": "Block",
+  "msg.shop.blocking": "Blocking…",
+  "msg.shop.blockCancel": "Cancel",
+  "msg.shop.blocked": "Blocked. This chat is closed now.",
+  "msg.shop.blockSharedJob": "You have a job with this person, so nothing changed. To block them, open that job. You'll see any fee first.",
 } as const;
 
 addEnglish(enMessages);

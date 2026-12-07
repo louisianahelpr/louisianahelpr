@@ -15,6 +15,8 @@ import { Label } from "@/components/ui/label";
 import { DatePickerField } from "@/components/DatePickerField";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { shopsErrorMessage } from "@/lib/shops/errors";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
 import {
   addDays,
   fetchItemPreorders,
@@ -23,6 +25,7 @@ import {
   PREORDER_LATE_DAYS,
   PREORDER_MAX_DAYS,
   PREORDER_MAX_PUSH_DAYS,
+  preorderEnded,
   preorderLabel,
   pushPreorderDate,
   setItemPreorder,
@@ -57,17 +60,21 @@ export default function ShopItemPreorderEditor({ shopId, item, hasOptions, onDir
   onDirtyChange?: (dirty: boolean) => void;
 }) {
   const qc = useQueryClient();
+  const { t } = useLanguage();
   const headId = useId();
   const today = louisianaToday();
   const preorders = useQuery({ queryKey: ["shops", "item-preorders", shopId], queryFn: () => fetchItemPreorders(shopId) });
   const current = preorders.data?.get(item.id) ?? null;
+  // SHO-356: the goal was missed or the ready-by day is over. The shop starts a new one or sells it normally.
+  const ended = !!current && preorderEnded(current, today);
+  const base = ended ? null : current;
   const [editing, setEditing] = useState(false);
   const [f, setF] = useState<Form>(() => formFrom(null));
   const [pushTo, setPushTo] = useState("");
   const [confirmPush, setConfirmPush] = useState(false);
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((x) => ({ ...x, [k]: v }));
   const refresh = () => void qc.invalidateQueries({ queryKey: ["shops", "item-preorders", shopId] });
-  const dirty = editing && JSON.stringify(f) !== JSON.stringify(formFrom(current));
+  const dirty = editing && JSON.stringify(f) !== JSON.stringify(formFrom(base));
   useEffect(() => {
     onDirtyChange?.(dirty);
   }, [dirty, onDirtyChange]);
@@ -123,17 +130,21 @@ export default function ShopItemPreorderEditor({ shopId, item, hasOptions, onDir
         </div>
       ) : current && !editing ? (
         <div className="space-y-2">
-          <p className="text-ds-13 font-semibold">{preorderLabel(current)}</p>
+          {ended && <p className="text-ds-13 font-semibold" data-testid="shop-item-preorder-ended">{t("shb.pre.ended")}</p>}
+          {ended && <p className="text-ds-13">{t("shb.pre.endedBody")}</p>}
+          <p className={ended ? "text-ds-13" : "text-ds-13 font-semibold"}>{preorderLabel(current)}</p>
           {goalProgressText(current) && <p className="text-ds-13">{goalProgressText(current)}</p>}
           <p className="text-ds-11 text-muted-foreground">
             {current.cap != null ? `Limit: ${current.cap}. ` : ""}{`${current.ordered} ordered so far.`}
             {current.moved ? " You moved the date once already." : ""}
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => { setF(formFrom(current)); setEditing(true); }}>
-              Change
+            <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => { setF(formFrom(base)); setEditing(true); }}>
+              {ended ? t("shb.pre.startNew") : "Change"}
             </Button>
-            <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => save.mutate(true)}>Turn off</Button>
+            <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => save.mutate(true)}>
+              {ended ? t("shb.pre.sellNormal") : "Turn off"}
+            </Button>
           </div>
           <p className="text-ds-11 text-muted-foreground">You can change or turn off a preorder only while nobody has an open order for it.</p>
           {!current.moved && !current.goal_missed && current.ordered > 0 && (

@@ -24,6 +24,7 @@ import { EnRouteSharingNote } from "@/components/tracker/EnRouteSharingNote";
 import { ArrivalWayOutNote } from "@/components/tracker/ArrivalWayOutNote";
 import "@/lib/i18n/enTracker";
 import type { MsgKey } from "@/lib/i18n/en";
+import { ON_MY_WAY_LEAD_MS } from "@/lib/onMyWayWindow"; // FTU-1729: the face reads the same 2 hours
 import { t } from "@/lib/i18n/language";
 
 /** The next step's button words in the member's language (F260q); STATUSES keeps the English. */
@@ -265,13 +266,12 @@ export function JobTrackingView(m: JobTrackingModel) {
         // "they're on the way" signal meaningless. A job with no start_time
         // falls back to the old day gate — with nothing to measure against,
         // day-of is the honest window.
-        const UNLOCK_BEFORE_MS = 2 * 3_600_000;
         // `startAt` falls back to midnight in the job's zone when there is no
         // start_time, so the two-hour rule would unlock a flexible job at 10 PM
         // the night before. Only gate on it when a start time actually exists;
         // otherwise the day gate is the honest window.
         const isLocked = jobStartTime && startAt
-          ? Date.now() < startAt.getTime() - UNLOCK_BEFORE_MS
+          ? Date.now() < startAt.getTime() - ON_MY_WAY_LEAD_MS
           : jobDayMs !== null
             ? todayStartMs < jobDayMs
             : false;
@@ -282,7 +282,7 @@ export function JobTrackingView(m: JobTrackingModel) {
                 // early-morning start the 2h-before unlock lands on the
                 // PREVIOUS calendar day (a 12:00 AM Aug 29 job unlocks
                 // 10:00 PM Aug 28; the old string said "on Aug 29").
-                const unlockAt = new Date(startAt.getTime() - UNLOCK_BEFORE_MS);
+                const unlockAt = new Date(startAt.getTime() - ON_MY_WAY_LEAD_MS);
                 // Rendered in the JOB's zone. Printing this instant with the
                 // viewer's default zone would name an hour the helper will not
                 // see on the clock at the job, which is the same defect one

@@ -2,11 +2,11 @@
  * Fix queue 12-03, packet Q1-02: the item editor (SHO-108, SHO-109). The server side of SHO-108 is proved in
  * src/test/pglite/shopsServiceHasNoStock.pglite.mjs (NEW_MIGRATION=skip -> 3 FAIL).
  *
- * @mutate src/components/shops/ShopItemEditor.tsx |     stockCount: !digital && d.kind !== "service" && d.readyNow ? | stockCount: !digital && d.readyNow ?
+ * @mutate src/components/shops/ShopItemEditor.tsx |     stockCount: !digital && d.kind !== "service" && d.kind !== "rental" && d.readyNow ? | stockCount: !digital && d.kind !== "rental" && d.readyNow ?
  * @mutate src/components/shops/ShopItemEditor.tsx |   }).concat(publishHolds); |   });
  * @mutate src/components/shops/ShopItemEditor.tsx |       {beforePublish}\n |
  * @mutate src/components/shops/ShopItemOptionsEditor.tsx |   const dirty = sends(lists, rows) !== sends(start.lists, start.rows); |   const dirty = false;
- * @mutate supabase/migrations/20261203154500_shops_service_has_no_stock.sql |   IF p_kind = 'service' AND p_stock_count IS NOT NULL THEN | IF false THEN
+ * @mutate supabase/migrations/20261206180247_shops_items_q2_01.sql |   IF p_kind = 'service' AND p_stock_count IS NOT NULL THEN | IF false THEN
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";

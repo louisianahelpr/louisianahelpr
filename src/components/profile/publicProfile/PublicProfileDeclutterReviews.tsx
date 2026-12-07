@@ -23,7 +23,7 @@ function monthYear(iso: string): string {
 }
 
 /** "1 review" / "6 reviews", in the reader's language. */
-export function declutterReviewCount(n: number): string {
+function declutterReviewCount(n: number): string {
   return n === 1 ? wordInLang("pub.pp.dcCount1", "1 review") : wordInLang("pub.pp.dcCountN", `${n} reviews`, { n });
 }
 

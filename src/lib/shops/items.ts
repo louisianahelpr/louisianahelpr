@@ -7,7 +7,9 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { rpcErrorMessage } from "./rpcErrorCopy";
+import { shopWords } from "./shopWords";
 import { blobToBase64, cleanListingPhoto, LISTING_PHOTO_UPLOAD_TYPES } from "@/lib/declutter/photos";
 import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
 import { removeShopObjects } from "./storageCleanup";
@@ -226,13 +228,26 @@ export async function createShopItem(f: ShopItemFields): Promise<string> {
   return rpcData(await supabase.rpc("shops_create_item", itemArgs(f)), (e) => rpcErrorMessage("shops_create_item", e)) as string;
 }
 
-export async function updateShopItem(itemId: string, f: ShopItemFields): Promise<string> {
-  return rpcData(await supabase.rpc("shops_update_item", { p_item_id: itemId, ...itemArgs(f) }), (e) => rpcErrorMessage("shops_update_item", e)) as string;
+/**
+ * SHO-111: `expectedStock` is the stock count the form loaded (null: it had none). The server keeps a count an order
+ * moved since then, and refuses a changed one (stock_changed), so a save never undoes an accepted order. Left out,
+ * the server writes what is sent (the old behaviour).
+ */
+const expectedArg = (expectedStock: number | null | undefined) =>
+  expectedStock === undefined ? {} : { p_expected_stock: expectedStock as number };
+
+export async function updateShopItem(itemId: string, f: ShopItemFields, expectedStock?: number | null): Promise<string> {
+  return rpcData(
+    await supabase.rpc("shops_update_item", { p_item_id: itemId, ...itemArgs(f), ...expectedArg(expectedStock) }),
+    (e) => rpcErrorMessage("shops_update_item", e),
+  ) as string;
 }
 
-export async function setShopItemStock(itemId: string, stockCount: number | null, leadTimeDays: number): Promise<void> {
+export async function setShopItemStock(itemId: string, stockCount: number | null, leadTimeDays: number, expectedStock?: number | null): Promise<void> {
   rpcData(
-    await supabase.rpc("shops_set_item_stock", { p_item_id: itemId, p_stock_count: stockCount as number, p_lead_time_days: leadTimeDays }),
+    await supabase.rpc("shops_set_item_stock", {
+      p_item_id: itemId, p_stock_count: stockCount as number, p_lead_time_days: leadTimeDays, ...expectedArg(expectedStock),
+    }),
     (e) => rpcErrorMessage("shops_set_item_stock", e),
   );
 }
@@ -263,9 +278,22 @@ export async function publishShopItem(itemId: string): Promise<"pending_review" 
   return rpcData(await supabase.rpc("shops_publish_item", { p_item_id: itemId }), (e) => rpcErrorMessage("shops_publish_item", e)) as "pending_review" | "live";
 }
 
-export async function fetchMyItemReview(itemId: string): Promise<{ review_note: string | null; ai_flagged: boolean; text_flagged: boolean } | null> {
+/**
+ * The owner's own item's review. SHO-112 (20261206180247): why a held item waits: the word check's sentence, whether a
+ * photo waits for a person, and the end of the 30-day check after a rejection (null when none is ahead).
+ */
+export interface MyItemReview {
+  review_note: string | null;
+  ai_flagged: boolean;
+  text_flagged: boolean;
+  text_flag_reason?: string | null;
+  photo_flagged?: boolean;
+  hold_until?: string | null;
+}
+
+export async function fetchMyItemReview(itemId: string): Promise<MyItemReview | null> {
   const rows = rpcData(await supabase.rpc("shops_my_item_review", { p_item_id: itemId }), (e) => rpcErrorMessage("shops_my_item_review", e));
-  return ((rows ?? []) as { review_note: string | null; ai_flagged: boolean; text_flagged: boolean }[])[0] ?? null;
+  return ((rows ?? []) as MyItemReview[])[0] ?? null;
 }
 
 export async function fetchCottageStatus(): Promise<CottageStatus> {
@@ -481,7 +509,9 @@ export function formatItemPrice(cents: number): string {
 
 /** "Ready now (6 left)", "Sold out", "Ready in 2 days", "Ready the same day". */
 export function readinessLabel(item: Pick<ShopItem, "stock_count" | "lead_time_days">): string {
-  if (item.stock_count != null) return item.stock_count > 0 ? `Ready now (${item.stock_count} left)` : "Sold out for now";
-  if (item.lead_time_days === 0) return "Ready the same day";
-  return `Ready in ${item.lead_time_days} ${item.lead_time_days === 1 ? "day" : "days"}`;
+  const left = item.stock_count;
+  if (left != null) return left > 0 ? wordInLang("shw.ready.now", `Ready now (${left} left)`, { n: left }) : shopWords("Sold out for now");
+  const n = item.lead_time_days;
+  if (n === 0) return shopWords("Ready the same day");
+  return wordInLang(n === 1 ? "shw.ready.inDay" : "shw.ready.inDays", `Ready in ${n} ${n === 1 ? "day" : "days"}`, { n });
 }

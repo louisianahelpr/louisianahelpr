@@ -66,7 +66,8 @@ describe("area 06b: Declutter selling gaps", () => {
     // Audit 11-30 #83 (own-item-375-1.png, "0 viewsSee your public page"): the count and the link share ONE flex row
     // with a gap, never two inline boxes side by side with none.
     // @mutate src/components/declutter/DeclutterItemView.tsx | <div data-item-seller-meta="" className="flex flex-wrap items-center gap-x-3"> | <div data-item-seller-meta="" className="contents">
-    expect(src).toMatch(/\{isSeller && \(\s*<div data-item-seller-meta="" className="flex flex-wrap items-center gap-x-3">\s*<ItemViewsCount sellerId=\{it\.seller_id\} itemId=\{it\.id\} \/>\s*(?:\{\s*\}\s*)?<Link to=\{memberProfilePath\(it\.seller_id\)\}[^>]*>\s*\{t\("dsl\.item\.publicPage"\)\}/);
+    // The link says where the profile was opened from (Back returns to Declutter).
+    expect(src).toMatch(/\{isSeller && \(\s*<div data-item-seller-meta="" className="flex flex-wrap items-center gap-x-3">\s*<ItemViewsCount sellerId=\{it\.seller_id\} itemId=\{it\.id\} \/>\s*(?:\{\s*\}\s*)?<Link to=\{memberProfilePath\(it\.seller_id, \{ from: PROFILE_FROM_DECLUTTER \}\)\}[^>]*>\s*\{t\("dsl\.item\.publicPage"\)\}/);
     expect(src).toContain('t("dsl.item.buyersPay", { amount: oneItemTotalDollars(it.current_price_cents) })');
     // "Buyers pay $X" is the seller's line only (a buyer's price already has the fee in it, owner 11-27).
     // DEC-057 (fix queue Q4-17): only while it is for sale; a sold page drops the line (q4-17.test.tsx).

@@ -19,7 +19,6 @@ import { useSearchParams } from "react-router-dom";
 import { Store } from "lucide-react";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { ListRow } from "@/components/ui/ListRow";
-import { ShopTalkFromLink } from "@/components/shops/ShopTalk";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { fetchMyShopTalks, MY_SHOP_TALKS_KEY, type ShopTalkRow } from "@/lib/shops/talk";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -69,8 +68,10 @@ export function ShopTalkRows({ empty, onlyUnread = false }: { empty: ReactNode; 
       </div>
     );
   }
-  // S2-016: Messages -> Unread lists only the chats with an unread message.
-  const rows = onlyUnread ? talks.data.filter((r) => r.unread) : talks.data;
+  // S2-016: Messages -> Unread lists only the chats with an unread message. SHO-385: the chat open over the list
+  // (?talk=) keeps its row after it is read, so the list does not jump under the sheet.
+  const openId = params.get("talk");
+  const rows = onlyUnread ? talks.data.filter((r) => r.unread || r.talk_id === openId) : talks.data;
   if (rows.length === 0) return <>{empty}</>;
   return (
     // In the empty-threads branch the pane has no padding of its own (ConversationList), so the list brings it.
@@ -102,8 +103,7 @@ export function ShopTalkRows({ empty, onlyUnread = false }: { empty: ReactNode; 
           );
         })}
       </ul>
-      {/* The chat sheet for a tapped row (?talk=), over Messages; closing it takes the parameter off. */}
-      <ShopTalkFromLink />
+      {/* The chat sheet for a tapped row (?talk=) is mounted on the Messages page (useMessageSections.talkSheet). */}
     </section>
   );
 }

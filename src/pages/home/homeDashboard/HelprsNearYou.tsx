@@ -1,12 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
 import { UserAvatar } from "@/components/UserAvatar";
-import { isMissingRpcNamed } from "@/lib/missingRpc";
-import { unwrap } from "@/lib/supabaseResult";
 import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
 import "@/lib/i18n/enHome";
 import { useLanguage } from "@/lib/i18n/language";
+import { helprsNearMeQuery } from "./helprsNearMe";
+
+// The read and its query live in helprsNearMe.ts: Home mounts this row through helprsNearYouOnDemand.tsx, which holds
+// the read, and fetches this file only once someone is listed (land #5157, Q178).
+export { fetchHelprsNearMe } from "./helprsNearMe";
 
 /**
  * Q2008 "Helprs near you" (owner order 2026-10-17, D5): a row of faces at the top of Home, members in YOUR
@@ -15,29 +17,9 @@ import { useLanguage } from "@/lib/i18n/language";
  * parish and returns only id, the masked "First L." name, photo and active_now; no location ever reaches the
  * client. Renders nothing until at least one neighbour has opted in (and before the RPC is deployed).
  */
-export interface NearbyHelpr {
-  user_id: string;
-  full_name: string | null;
-  avatar_url: string | null;
-  active_now: boolean;
-}
-
-const HELPRS_NEAR_ME_KEY = "helprs-near-me";
-
-export async function fetchHelprsNearMe(): Promise<NearbyHelpr[]> {
-  const res = await supabase.rpc("get_helprs_near_me");
-  if (res.error && isMissingRpcNamed(res.error, "get_helprs_near_me")) return []; // not deployed yet: no row
-  return unwrap(res) ?? [];
-}
-
 export function HelprsNearYou({ userId }: { userId: string | undefined }) {
   const { t } = useLanguage();
-  const { data } = useQuery({
-    queryKey: [HELPRS_NEAR_ME_KEY, userId],
-    queryFn: fetchHelprsNearMe,
-    enabled: !!userId,
-    staleTime: 60_000,
-  });
+  const { data } = useQuery(helprsNearMeQuery(userId));
   if (!data || data.length === 0) return null;
   return (
     <section data-testid="helprs-near-you" aria-labelledby="helprs-near-you-title" className="min-w-0">

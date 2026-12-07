@@ -1,6 +1,7 @@
 import { wordInLang } from "@/lib/i18n/inLang";
-import { useEffect, useRef, useState, useMemo } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState, useMemo } from "react";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { hasInAppHistory } from "@/lib/inAppHistory";
 import { jobIsUnfundedDraft } from "./activityFilters";
 import { jobAwaitsBankPayment } from "@/lib/pendingBankPayment";
 
@@ -58,6 +59,7 @@ export function useReviewApplicantsDeepLink(
   // profile lands on the panel again, not on the bare list. Read once, when Posted mounts.
   const [params] = useSearchParams();
   const [target, setTarget] = useState(() => idFromUrl ?? params.get(APPLICANTS_PANEL_PARAM));
+  const [fromLink] = useState(() => !!idFromUrl);
   const done = useRef<string | null>(null);
   useEffect(() => {
     if (!target || done.current === target) return;
@@ -65,34 +67,75 @@ export function useReviewApplicantsDeepLink(
     if (!job) return;
     done.current = target;
     setTarget(null);
-    if (isOnList(job)) void open(job as never);
-  }, [target, postedJobs, open, isOnList]);
+    if (!isOnList(job)) return;
+    // FTU-0237: a panel a link opened (the job page's "See applicants") goes back to where the link was tapped.
+    if (fromLink) panelOpenedByLink = target;
+    void open(job as never);
+  }, [target, postedJobs, open, isOnList, fromLink]);
 }
 
 /** The URL param that holds the open Applicants panel's job id (FTU-1710). */
 const APPLICANTS_PANEL_PARAM = "panel";
+/** Router state on the history entry the panel sits on: the entry behind it is where the panel's Back goes (FTU-0237). */
+const PANEL_BACK = "lhApplicantsBack";
+/** The job whose panel a link (not a tap) is opening right now; read once by useApplicantsPanelInUrl. */
+let panelOpenedByLink: string | null = null;
 
 /**
  * FTU-1710 (audit 12-03): going back from an applicant's profile closed the Applicants panel, so comparing applicants
- * meant opening it again each time. The open panel's job id rides in the URL (replace, no new history step); the
- * page that mounts on Back reopens it through useReviewApplicantsDeepLink. Closing the panel takes it out.
+ * meant opening it again each time. The open panel's job id rides in the URL; the page that mounts on Back reopens it
+ * through useReviewApplicantsDeepLink. Closing the panel takes it out.
+ *
+ * FTU-0237 (audit 12-03): the panel was only local state, so the phone's Back (or the iPhone swipe) left Jobs instead
+ * of closing it. Now:
+ *  - a TAP opens it on its own history step, so Back closes it and lands on the list;
+ *  - a LINK (the job page's "See applicants") opens it in the link's own step, so Back, and the panel's back arrow,
+ *    return to the job page the poster came from (a cold-opened link, with nothing behind it, just closes);
+ *  - Back (the URL losing ?panel=) closes the panel; the panel's back arrow and Escape call the returned `back`,
+ *    which takes that same step back; any other close (a hire) leaves the poster where they are.
+ * `close` is how the hook closes the panel when Back took its step away.
  */
-export function useApplicantsPanelInUrl(openJobId: string | null): void {
+export function useApplicantsPanelInUrl(openJobId: string | null, close?: (job: null) => void): () => void {
   const [params, setParams] = useSearchParams();
+  const location = useLocation();
+  const navigate = useNavigate();
   const inUrl = params.get(APPLICANTS_PANEL_PARAM);
-  const seen = useRef(false);
+  const backKind = (location.state as Record<string, unknown> | null)?.[PANEL_BACK];
+  const closeRef = useRef(close);
+  closeRef.current = close;
+  const last = useRef<{ open: string | null; url: string | null } | null>(null);
   useEffect(() => {
+    const was = last.current;
+    last.current = { open: openJobId, url: inUrl };
     // The first run leaves a ?panel= link alone: the deep link above is still opening that panel.
-    if (!seen.current && !openJobId) { seen.current = !inUrl; return; }
-    seen.current = true;
-    if (inUrl === openJobId) return;
-    setParams((prev) => {
-      const next = new URLSearchParams(prev);
-      if (openJobId) next.set(APPLICANTS_PANEL_PARAM, openJobId);
-      else next.delete(APPLICANTS_PANEL_PARAM);
-      return next;
-    }, { replace: true });
-  }, [openJobId, inUrl, setParams]);
+    if (!was || openJobId === inUrl) return;
+    if (was.open === openJobId) {
+      // The URL moved under an open panel: Back (or the iPhone swipe) took the panel's step away. Close it to match.
+      if (openJobId && was.url === openJobId && was.url !== inUrl) closeRef.current?.(null);
+      return;
+    }
+    if (openJobId) {
+      const link = panelOpenedByLink === openJobId;
+      panelOpenedByLink = null;
+      const next = new URLSearchParams(params);
+      next.set(APPLICANTS_PANEL_PARAM, openJobId);
+      const prev = (location.state as Record<string, unknown> | null) ?? {};
+      if (inUrl) setParams(next, { replace: true, state: location.state, preventScrollReset: true });
+      else if (link) setParams(next, { replace: true, state: hasInAppHistory(location.key) ? { ...prev, [PANEL_BACK]: "link" } : location.state, preventScrollReset: true });
+      else setParams(next, { state: { ...prev, [PANEL_BACK]: "tap" }, preventScrollReset: true });
+      return;
+    }
+    // Closed some other way (the back arrow on a cold link, a hire): the step a tap added comes off, else the param.
+    if (backKind === "tap") { navigate(-1); return; }
+    const next = new URLSearchParams(params);
+    next.delete(APPLICANTS_PANEL_PARAM);
+    setParams(next, { replace: true, preventScrollReset: true });
+  }, [openJobId, inUrl, params, setParams, location.state, location.key, backKind, navigate]);
+  return useCallback(() => {
+    // The panel's own back arrow and Escape: the same step Back takes, when there is one; the URL change closes it.
+    if (backKind && inUrl === openJobId) navigate(-1);
+    else closeRef.current?.(null);
+  }, [backKind, inUrl, openJobId, navigate]);
 }
 
 export function useManageDeepLink(

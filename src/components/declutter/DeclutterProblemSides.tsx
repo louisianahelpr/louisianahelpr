@@ -62,6 +62,8 @@ const DECIDED_WORDS: Record<NonNullable<OrderProblem["decision"]>, Record<"buyer
   refund_buyer: { buyer: "dpr.dec.refund_buyer.buyer", seller: "dpr.dec.refund_buyer.seller" },
   refund_part: { buyer: "dpr.dec.refund_part.buyer", seller: "dpr.dec.refund_part.seller" },
   delivery_damage: { buyer: "dpr.dec.delivery_damage.buyer", seller: "dpr.dec.delivery_damage.seller" },
+  // DEC-204 (20261207034903): sent to another Helpr after a Helpr's "the seller wasn't there".
+  redeliver: { buyer: "dpr.dec.redeliver.buyer", seller: "dpr.dec.redeliver.seller" },
 };
 
 export function DeclutterProblemDecided({ orderId, side }: { orderId: string; side: "buyer" | "seller" }) {

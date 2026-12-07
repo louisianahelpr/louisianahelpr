@@ -11,7 +11,8 @@
  * (DeclutterOffersSection, DeclutterTabParts), never from DeclutterTradeViews, whose own code is the buyer's cart.
  * Guard: src/boot/declutterTabsLoadAlone.test.ts.
  */
-import { useState, type ReactNode } from "react";
+import { lazy, Suspense, useState, type ReactNode } from "react";
+import { loadModule, untilReload } from "@/lib/loadModule";
 import { useQuery } from "@tanstack/react-query";
 import { Wrench } from "lucide-react";
 import { CardDisclosureHeader } from "@/components/ui/CardDisclosureHeader";
@@ -27,7 +28,6 @@ import { PaidOrders } from "./DeclutterTabParts";
 import { SalesWaiting, useWaitingChipLabel } from "./DeclutterSalesWaiting";
 import { TakenDownSection } from "./DeclutterTakenDown";
 import { useEndedSales } from "./DeclutterEndedSales";
-import { SellerPayoutPrompt } from "./SellerPayoutPrompt";
 import { DeclutterNotice } from "./declutterUi";
 import { QuestionsToAnswer, useUnansweredQuestions } from "./SellerQuestionsToAnswer";
 import { DeclutterTradesPrompt } from "./DeclutterTradesPrompt";
@@ -44,6 +44,18 @@ import { AwayCard } from "./AwayMode";
 import "@/lib/i18n/enDeclutter";
 import "@/lib/i18n/enDeclSell";
 import { t } from "@/lib/i18n/language";
+
+/**
+ * The payout prompt (SellerPayoutPrompt.tsx), its code fetched beside the Selling tab's first screen, not in it (land
+ * #5157, Q178): with DEC-287/288/289 it reads Stripe's status, the fee debts and the manager shares, and statically it
+ * put Profile's payout chunk, Money's words and the payout hooks (~12 KB gz) on every /declutter?tab=selling. It draws
+ * nothing until its own reads answer (money owed, a sale not paid out, Stripe not ready), so the chunk lands first.
+ * Same name and place in the sold group (sellerPayoutPrompt.test.tsx).
+ */
+const LazySellerPayoutPrompt = lazy(() => loadModule(() => import("./SellerPayoutPrompt")).then((m) => (m ? { default: m.SellerPayoutPrompt } : untilReload())));
+function SellerPayoutPrompt() {
+  return <Suspense fallback={null}><LazySellerPayoutPrompt /></Suspense>;
+}
 
 function StatusChips<K extends string>({ chips, value, onPick }: { chips: readonly StatusBoxDef<K>[]; value: K | null; onPick: (k: K | null) => void }) {
   // Deep audit 11-22 #50: "All · 25" added reports, listings and sales into one number nobody could check; All has no

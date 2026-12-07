@@ -10,7 +10,7 @@
  * Applied once, after the last-listing setup has settled, so the two never fight. A saved draft gets none of this.
  * Guard: src/components/declutter/declutterSellLastSetup.test.tsx.
  */
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { SellerHandover } from "@/lib/declutter/api";
 import { fetchLastSetup } from "@/lib/declutter/lastSetup";
@@ -47,6 +47,9 @@ export function useSellerDefaultsPrefill(
   const last = useQuery({ queryKey: ["declutter", "last-setup", userId], queryFn: () => fetchLastSetup(userId!), enabled: !!userId, staleTime: 60_000 });
   const applied = useRef(false);
   const floorPct = useRef(SELLER_DEFAULTS.floorPct);
+  // DEC-302: the saved percent is known (a new listing's prefill, or a kept listing's read of Settings), so the lowest
+  // price can follow the price. State, not a ref, so the floor is worked out again the moment it is known.
+  const [pctKnown, setPctKnown] = useState(false);
 
   useEffect(() => {
     if (!userId || applied.current) return;
@@ -56,12 +59,13 @@ export function useSellerDefaultsPrefill(
     if (!savedDone || !lastDone) return;
     applied.current = true;
     const row = saved.data ?? null;
+    floorPct.current = row ? row.floorPct : SELLER_DEFAULTS.floorPct;
+    setPctKnown(true);
     setKeepUpWanted(row ? row.keepUp : SELLER_DEFAULTS.keepUp);
     setAutoFreeWanted(row ? row.freeAfterDays : SELLER_DEFAULTS.freeAfterDays);
     setOffersWanted?.(row ? row.acceptsOffers : SELLER_DEFAULTS.acceptsOffers);
     setTradesWanted?.(row?.acceptsTrades === true);
     if (row) {
-      floorPct.current = row.floorPct;
       setForm((f) => ({ ...f, drops: row.drops, dropPct: row.dropPct }));
       setWays(() => row.handovers);
     } else {
@@ -75,9 +79,12 @@ export function useSellerDefaultsPrefill(
     if (!keptFor || userId || keptApplied.current || !(saved.isFetched || saved.isError)) return;
     keptApplied.current = true;
     const row = saved.data ?? null;
-    if (!row) return;
+    // DEC-302: with or without a saved row, the kept listing's lowest price follows its price again (the one screen has
+    // no lowest-price box, so a floor left from before blocked Post with no way to fix it).
     applied.current = true;
-    floorPct.current = row.floorPct;
+    floorPct.current = row ? row.floorPct : SELLER_DEFAULTS.floorPct;
+    setPctKnown(true);
+    if (!row) return;
     setKeepUpWanted(row.keepUp);
     setAutoFreeWanted(row.freeAfterDays);
     setOffersWanted?.(row.acceptsOffers);
@@ -86,12 +93,12 @@ export function useSellerDefaultsPrefill(
   }, [keptFor, userId, saved.isFetched, saved.isError, saved.data, setForm, setKeepUpWanted, setAutoFreeWanted, setOffersWanted, setTradesWanted]);
 
   // The lowest price is the saved share of the asking price: a new listing has no box for it (owner 2026-10-30); one
-  // listing's is changed in Manage after it's posted.
+  // listing's is changed in Manage after it's posted. DEC-302: a kept new listing (readFor = keptFor) too.
   useEffect(() => {
-    if (!userId || !applied.current || form.free || !form.drops) return;
+    if (!readFor || !pctKnown || form.free || !form.drops) return;
     const next = floorFromPct(form.price, floorPct.current);
     if (next !== form.floor) setForm((f) => ({ ...f, floor: next }));
-  }, [userId, form.price, form.floor, form.drops, form.free, setForm]);
+  }, [readFor, pctKnown, form.price, form.floor, form.drops, form.free, setForm]);
 
   /** Called once a new listing is posted: what the seller chose becomes next time's start. A free listing is skipped. */
   async function rememberChoices(keepUp: boolean, freeAfterDays: number | null): Promise<void> {

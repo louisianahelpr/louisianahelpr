@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { jobCategoryLabel } from "@/lib/jobCategories";
 import type { PublicProfile } from "@/lib/profileLink/api";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { formatName } from "@/lib/utils";
 import "@/lib/i18n/enPublic";
 
 export type PublicReview = PublicProfile["helpr"]["reviews"][number];
@@ -46,12 +47,14 @@ export function PublicProfileReviews({ reviews, total, first, title }: { reviews
         {shown.map((r, i) => {
           const meta = [r.job_category ? jobCategoryLabel(r.job_category) : "", reviewMonth(r.created_at)].filter(Boolean).join(" · ");
           const reply = (r.response_text ?? "").trim();
+          // The server already sends "First L." (member_display_name); formatName keeps it that shape on any row.
+          const by = formatName(r.reviewer_name);
           return (
             <li key={`${r.created_at}-${i}`} className="rounded-xl border border-border bg-background p-3" data-testid="pp-review">
               {/* V-182: gold stars, then who wrote it, and the words in quotes, so a review never reads like a status line. */}
               <p className="text-ds-13 font-semibold text-foreground">
                 <span role="img" aria-label={`${r.rating} out of 5 stars`} data-testid="pp-review-stars"><span className="text-[hsl(var(--gold-ink))]">{"★".repeat(r.rating)}</span><span className="text-muted-foreground">{"☆".repeat(Math.max(0, 5 - r.rating))}</span></span>
-                {" · "}<span data-testid="pp-review-by">{wordInLang("pub.pp.reviewFrom", `Review from ${r.reviewer_name}`, { name: r.reviewer_name })}</span>
+                {" · "}<span data-testid="pp-review-by">{wordInLang("pub.pp.reviewFrom", `Review from ${by}`, { name: by })}</span>
               </p>
               {meta && <p className="text-ds-13 text-muted-foreground" data-testid="pp-review-meta">{meta}</p>}
               {r.feedback && <p className="mt-1 text-ds-14 text-foreground [overflow-wrap:anywhere]" data-testid="pp-review-text"><span aria-hidden="true">“</span><span>{r.feedback}</span><span aria-hidden="true">”</span></p>}

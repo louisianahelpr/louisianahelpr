@@ -231,6 +231,10 @@ ok(refused(await me(BUYER, `SELECT * FROM public.declutter_talk_reminder_sends`)
 await installClock(db);
 if (!one(await svc(`SELECT to_regprocedure('public.sweep_unread_message_reminders(timestamptz)') IS NOT NULL AS x`)))
   await db.exec(`CREATE FUNCTION public.sweep_unread_message_reminders(p timestamptz) RETURNS integer LANGUAGE sql AS $s$ SELECT 0 $s$;`);
+// SHO-383 (20261206172129): the wrapper's third half, shop chats, stubbed the same way (its own probe:
+// shopsTalkUnreadReminders.pglite.mjs).
+if (!one(await svc(`SELECT to_regprocedure('public.sweep_shop_talk_reminders(timestamptz)') IS NOT NULL AS x`)))
+  await db.exec(`CREATE FUNCTION public.sweep_shop_talk_reminders(p timestamptz) RETURNS integer LANGUAGE sql AS $s$ SELECT 0 $s$;`);
 if (!one(await svc(`SELECT to_regprocedure('public.log_cron_defect(text, text, text, jsonb)') IS NOT NULL AS x`)))
   await db.exec(`CREATE FUNCTION public.log_cron_defect(a text, b text, c text, d jsonb) RETURNS void LANGUAGE sql AS $s$ SELECT NULL::void $s$;`);
 await db.exec(onFixedClock(newestFunction("sweep_declutter_talk_reminders").stmt));

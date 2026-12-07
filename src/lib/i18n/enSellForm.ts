@@ -205,6 +205,21 @@ export const enSellForm = {
   "sf.fs.defaultsPorch": "Pickup is from your porch. Change your selling settings any time in Declutter settings.",
   // FTU-0141 / FTU-1678 (fix queue 12-03 Q1-14 review): the confirm link opened Sell in a browser with no kept listing.
   "sf.gu.notHere": "We couldn't find your saved listing in this browser. It's saved where you started it (for example inside Facebook). Open it there, or start again here.",
+  // DEC-413 (fix queue 12-03 Q1-26): a listing made from a Wanted post says which one, and asks before sending the offer.
+  "sf.wa.card": "Answering {who}'s Wanted: {what}, up to {max}",
+  "sf.wa.cardNoName": "Answering a Wanted post: {what}, up to {max}",
+  "sf.wa.cardNote": "After you post, we'll ask before sending them an offer.",
+  "sf.wa.askTitle": "Send {who} an offer?",
+  "sf.wa.askTitleNoName": "Send them an offer?",
+  "sf.wa.askBody": "Your listing is up. Set the price for this offer. They have 48 hours to accept.",
+  "sf.wa.price": "Offer price",
+  "sf.wa.upTo": "Up to {max}, the lower of their Wanted price and your price.",
+  "sf.wa.underFloor": "That's under your lowest price of {floor}. Only send it if you're OK selling for that.",
+  "sf.wa.send": "Send offer",
+  "sf.wa.sendAt": "Send at {price}",
+  "sf.wa.skip": "Don't send",
+  "sf.fs.timesNone": "No pickup times yet. If you post now, buyers can come:",
+  "sf.fs.setupNoTimes": "No pickup times yet.",
 } as const;
 
 addEnglish(enSellForm);

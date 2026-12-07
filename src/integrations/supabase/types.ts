@@ -5221,6 +5221,8 @@ export type Database = {
           job_id: string
           opener_id: string | null
           payout_split: Json | null
+          poster_answer: string | null
+          poster_answered_at: string | null
           reason: string
           status: string
         }
@@ -5246,6 +5248,8 @@ export type Database = {
           job_id: string
           opener_id?: string | null
           payout_split?: Json | null
+          poster_answer?: string | null
+          poster_answered_at?: string | null
           reason: string
           status?: string
         }
@@ -5271,6 +5275,8 @@ export type Database = {
           job_id?: string
           opener_id?: string | null
           payout_split?: Json | null
+          poster_answer?: string | null
+          poster_answered_at?: string | null
           reason?: string
           status?: string
         }
@@ -14030,6 +14036,7 @@ export type Database = {
         Row: {
           buyer_id: string
           closed_at: string | null
+          closed_reason: string | null
           order_id: string | null
           created_at: string
           description: string
@@ -14040,6 +14047,7 @@ export type Database = {
           quote_cents: number | null
           quote_note: string | null
           quoted_at: string | null
+          ready_from: string | null
           shop_id: string
           statements: string[] | null
           statements_at: string | null
@@ -14051,6 +14059,7 @@ export type Database = {
         Insert: {
           buyer_id: string
           closed_at?: string | null
+          closed_reason?: string | null
           order_id?: string | null
           created_at?: string
           description: string
@@ -14061,6 +14070,7 @@ export type Database = {
           quote_cents?: number | null
           quote_note?: string | null
           quoted_at?: string | null
+          ready_from?: string | null
           shop_id: string
           statements?: string[] | null
           statements_at?: string | null
@@ -14072,6 +14082,7 @@ export type Database = {
         Update: {
           buyer_id?: string
           closed_at?: string | null
+          closed_reason?: string | null
           order_id?: string | null
           created_at?: string
           description?: string
@@ -14082,6 +14093,7 @@ export type Database = {
           quote_cents?: number | null
           quote_note?: string | null
           quoted_at?: string | null
+          ready_from?: string | null
           shop_id?: string
           statements?: string[] | null
           statements_at?: string | null
@@ -15394,6 +15406,30 @@ export type Database = {
           },
         ]
       }
+      shop_talk_reminder_sends: {
+        Row: {
+          message_id: string
+          rung: number
+          sent_at: string
+          talk_id: string
+          user_id: string
+        }
+        Insert: {
+          message_id: string
+          rung: number
+          sent_at?: string
+          talk_id: string
+          user_id: string
+        }
+        Update: {
+          message_id?: string
+          rung?: number
+          sent_at?: string
+          talk_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       shop_talks: {
         Row: {
           buyer_id: string
@@ -15594,6 +15630,7 @@ export type Database = {
           given_at: string
           id: string
           is_seed: boolean
+          member_note: string | null
           offender_side: string
           order_id: string | null
           reason: string
@@ -15607,6 +15644,7 @@ export type Database = {
           given_at?: string
           id?: string
           is_seed?: boolean
+          member_note?: string | null
           offender_side: string
           order_id?: string | null
           reason: string
@@ -15620,6 +15658,7 @@ export type Database = {
           given_at?: string
           id?: string
           is_seed?: boolean
+          member_note?: string | null
           offender_side?: string
           order_id?: string | null
           reason?: string
@@ -15644,6 +15683,7 @@ export type Database = {
           area_label: string
           cancel_policy: string
           category: string
+          closed_at: string | null
           created_at: string
           custom_orders: string
           daily_order_cap: number | null
@@ -15668,6 +15708,8 @@ export type Database = {
           pin_lat: number
           pin_lng: number
           ready_tap_cancel: string
+          sos_check_result: string | null
+          sos_checked_at: string | null
           sos_number: string | null
           sos_verified_at: string | null
           sos_verified_by: string | null
@@ -15680,6 +15722,7 @@ export type Database = {
           area_label: string
           cancel_policy?: string
           category: string
+          closed_at?: string | null
           created_at?: string
           custom_orders?: string
           daily_order_cap?: number | null
@@ -15704,6 +15747,8 @@ export type Database = {
           pin_lat: number
           pin_lng: number
           ready_tap_cancel?: string
+          sos_check_result?: string | null
+          sos_checked_at?: string | null
           sos_number?: string | null
           sos_verified_at?: string | null
           sos_verified_by?: string | null
@@ -15716,6 +15761,7 @@ export type Database = {
           area_label?: string
           cancel_policy?: string
           category?: string
+          closed_at?: string | null
           created_at?: string
           custom_orders?: string
           daily_order_cap?: number | null
@@ -15740,6 +15786,8 @@ export type Database = {
           pin_lat?: number
           pin_lng?: number
           ready_tap_cancel?: string
+          sos_check_result?: string | null
+          sos_checked_at?: string | null
           sos_number?: string | null
           sos_verified_at?: string | null
           sos_verified_by?: string | null
@@ -17679,6 +17727,15 @@ export type Database = {
         Returns: Json
       }
       admin_ban_settlement_reviews: { Args: never; Returns: Json }
+      admin_cancel_job: {
+        Args: {
+          p_expected_status: string
+          p_job_id: string
+          p_reason: string
+          p_removal: boolean
+        }
+        Returns: undefined
+      }
       admin_booking_sources: {
         Args: never
         Returns: {
@@ -18637,6 +18694,58 @@ export type Database = {
           total_cents: number
         }[]
       }
+      declutter_admin_orders: {
+        Args: { p_include_test?: boolean; p_query: string }
+        Returns: {
+          buyer_id: string
+          buyer_name: string
+          created_at: string
+          handover: string
+          items: string
+          order_id: string
+          paid_at: string
+          payout_cents: number
+          payout_sent_at: string
+          payout_status: string
+          payout_transfer_id: string
+          problem_decision: string
+          problem_status: string
+          refund_status: string
+          refunded_at: string
+          refunded_cents: number
+          seller_id: string
+          seller_name: string
+          status: string
+          total_cents: number
+        }[]
+      }
+      declutter_admin_flagged_sales: {
+        Args: { p_include_test?: boolean }
+        Returns: {
+          buyer_name: string
+          flag: string
+          flagged_at: string
+          item_id: string
+          order_id: string
+          order_status: string
+          paid_at: string
+          photo_path: string
+          problem_open: boolean
+          seller_id: string
+          seller_name: string
+          seller_on_hold: boolean
+          title: string
+          total_cents: number
+        }[]
+      }
+      declutter_admin_flagged_sale_looks_fine: {
+        Args: { p_item_id: string }
+        Returns: Json
+      }
+      declutter_admin_flagged_sale_to_problem: {
+        Args: { p_item_id: string }
+        Returns: string
+      }
       declutter_admin_decide_problem: {
         Args: {
           p_decision: string
@@ -19011,6 +19120,7 @@ export type Database = {
         Args: { p_now?: string }
         Returns: number
       }
+      sweep_shop_talk_reminders: { Args: { p_now?: string }; Returns: number }
       sweep_needs_you_reminders: { Args: { p_now?: string }; Returns: number }
       sweep_unpaid_job_drafts: { Args: { p_now?: string }; Returns: Json }
       sweep_unread_message_reminders: {
@@ -20459,6 +20569,7 @@ export type Database = {
         Args: { p_wanted_id: string }
         Returns: {
           current_price_cents: number
+          floor_price_cents: number
           id: string
           refuses: string
           title: string
@@ -20482,6 +20593,21 @@ export type Database = {
       declutter_wanted_reply: {
         Args: { p_amount_cents: number; p_item_id: string; p_wanted_id: string }
         Returns: string
+      }
+      declutter_wanted_for_answer: {
+        Args: { p_item_id: string; p_wanted_id: string }
+        Returns: {
+          category: string
+          expires_at: string
+          id: string
+          max_price_cents: number
+          miles: number
+          photo_path: string
+          photo_paths: string[]
+          poster_name: string
+          replied: boolean
+          what: string
+        }[]
       }
       declutter_wanted_snap_miles: {
         Args: { p_lat: number; p_lng: number; w_lat: number; w_lng: number }
@@ -21564,6 +21690,7 @@ export type Database = {
           full_name: string
           helper_id: string
           hourly_rate: number
+          job_categories: string[]
           last_job_at: string
           parish: string
           private_note: string
@@ -21905,6 +22032,7 @@ export type Database = {
       helpr_task_returned: { Args: { p_lat: number; p_lng: number; p_photo_path: string; p_task_id: string }; Returns: Json }
       helpr_task_seller_return_answer: { Args: { p_back: boolean; p_note: string; p_task_id: string }; Returns: Json }
       declutter_admin_decide_stuck_delivery: { Args: { p_fault: string; p_note: string; p_problem_id: string }; Returns: Json }
+      declutter_admin_redeliver_problem: { Args: { p_fault: string; p_note: string; p_problem_id: string; p_strike: boolean }; Returns: Json }
       declutter_delivery_return_finish: { Args: { p_task: string }; Returns: Json }
       helpr_task_items: { Args: { p_kind: string; p_source: string }; Returns: Json }
       helpr_task_give_job_strike: { Args: { p_description: string; p_task: string; p_type: string; p_user: string }; Returns: Json }
@@ -23427,6 +23555,10 @@ export type Database = {
         Args: { _dispute_id: string; _evidence_urls: string[] }
         Returns: string[]
       }
+      rpc_answer_dispute: {
+        Args: { _job_id: string; _text: string }
+        Returns: string
+      }
       rpc_answer_refund_request: {
         Args: {
           p_answer: string
@@ -23989,6 +24121,10 @@ export type Database = {
         Args: { p_reason: string }
         Returns: string
       }
+      shop_refund_reopen_or_hold: {
+        Args: { p_refund_id: string; p_stripe_refund_id: string; p_why: string }
+        Returns: string
+      }
       shop_refund_reversed: {
         Args: { p_refund_id: string; p_stripe_refund_id: string }
         Returns: boolean
@@ -24180,7 +24316,7 @@ export type Database = {
       shops_set_delivery: { Args: { p_delivers: boolean; p_fee_cents: number; p_radius_miles: number }; Returns: Json }
       shops_set_custom_orders: { Args: { p_mode: string }; Returns: string }
       shops_send_custom_request: { Args: { p_shop_id: string; p_description: string; p_wanted_date?: string | null }; Returns: string }
-      shops_quote_custom_request: { Args: { p_request_id: string; p_quote_cents: number; p_note?: string | null; p_subtype: string; p_statements: string[] }; Returns: Json }
+      shops_quote_custom_request: { Args: { p_request_id: string; p_quote_cents: number; p_note?: string | null; p_subtype: string; p_statements: string[]; p_ready_from?: string | null }; Returns: Json }
       shops_order_custom_quote: { Args: { p_request_id: string; p_shop_id: string; p_ready_date: string; p_note?: string | null }; Returns: Json }
       shops_decline_custom_request: { Args: { p_request_id: string }; Returns: string }
       shops_mark_pickup_address_refused: {
@@ -24202,6 +24338,7 @@ export type Database = {
       }
       shops_order_cancel_quote: { Args: { p_order_id: string }; Returns: Json }
       shops_admin_queue: { Args: never; Returns: Json }
+      shops_admin_refund_preview: { Args: { p_order_id: string }; Returns: Json }
       shops_admin_pay_shop: { Args: { p_note: string; p_order_id: string }; Returns: Json }
       shops_admin_remove_strike: { Args: { p_note: string; p_strike_id: string }; Returns: Json }
       shops_admin_give_strike: {
@@ -24290,7 +24427,7 @@ export type Database = {
       }
       shops_my_strikes: {
         Args: never
-        Returns: { expires_at: string; given_at: string; id: string; offender_side: string; reason: string }[]
+        Returns: { expires_at: string; given_at: string; id: string; member_note: string | null; offender_side: string; reason: string }[]
       }
       shops_my_order_buyer_names: {
         Args: { p_order_ids: string[] }
@@ -24305,6 +24442,7 @@ export type Database = {
       shops_send_talk_message: { Args: { p_talk_id: string; p_body: string }; Returns: string }
       shops_my_talks: { Args: never; Returns: Json }
       shops_mark_talk_read: { Args: { p_talk_id: string }; Returns: undefined }
+      shops_block_talk_other: { Args: { p_talk_id: string }; Returns: string }
       shops_admin_clear_links: {
         Args: { p_kind: string; p_reason: string; p_shop_id: string }
         Returns: number
@@ -24453,6 +24591,9 @@ export type Database = {
           attested: boolean
           review_note: string
           text_flagged: boolean
+          text_flag_reason: string | null
+          photo_flagged: boolean
+          hold_until: string | null
         }[]
       }
       shops_my_pickup_address: {
@@ -24468,6 +24609,7 @@ export type Database = {
       }
       shops_my_pickup_address_problem: { Args: never; Returns: string }
       shops_my_shop_id: { Args: never; Returns: string }
+      shops_notify_item_held: { Args: { p_item_id: string }; Returns: undefined }
       shops_publish_item: { Args: { p_item_id: string }; Returns: string }
       shops_public_photo_path: {
         Args: { p_kind: string; p_photo_id: string }
@@ -24514,6 +24656,24 @@ export type Database = {
         }
         Returns: string
       }
+      shops_save_my_shop_all: {
+        Args: {
+          p_about: string
+          p_area_label: string
+          p_category: string
+          p_custom_orders?: string
+          p_hours: Json
+          p_name: string
+          p_offers_quotes: boolean
+          p_offers_selling: boolean
+          p_parishes_served: string[]
+          p_pin_lat: number
+          p_pin_lng: number
+          p_sos_number: string
+          p_storefront: boolean
+        }
+        Returns: string
+      }
       shops_set_daily_order_cap: { Args: { p_cap: number }; Returns: number }
       shops_set_follow: {
         Args: { p_follow: boolean; p_shop_id: string }
@@ -24531,7 +24691,7 @@ export type Database = {
         Returns: boolean
       }
       shops_set_item_stock: {
-        Args: { p_item_id: string; p_lead_time_days: number; p_stock_count: number }
+        Args: { p_expected_stock?: number; p_item_id: string; p_lead_time_days: number; p_stock_count: number }
         Returns: number
       }
       shops_shop_cancel_order: {
@@ -24541,9 +24701,14 @@ export type Database = {
       shops_shop_faqs: { Args: { p_shop_id: string }; Returns: Json }
       shops_shop_policies: { Args: { p_shop_id: string }; Returns: Json }
       shops_shop_items: { Args: { p_shop_id: string }; Returns: Json }
+      shops_stock_after_edit: {
+        Args: { p_expected: number; p_sent: number; p_stored: number }
+        Returns: number
+      }
       shops_update_item: {
         Args: {
           p_description: string
+          p_expected_stock?: number
           p_item_id: string
           p_kind: string
           p_lead_time_days: number

@@ -1,15 +1,12 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { ListRow } from "@/components/ui/ListRow";
 import { useNavigate } from "react-router-dom";
-import { Zap, Info, ChevronRight, ChevronDown } from "lucide-react";
+import { Info, ChevronRight, ChevronDown } from "lucide-react";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import { Skeleton } from "@/components/ui/skeleton";
-import { instantPayoutFeeLabel, instantPayoutMinLabel } from "@/lib/instantPayoutFee";
 import { helperTakeHomeDollars, sumHelperTipDollars } from "@/lib/helperEarnings";
 import { tierFeePercent, profileHasPerk } from "@/lib/subscriptionTiers";
 import { EarningsExport } from "@/components/EarningsExport";
-import InstantPayoutDialog from "@/components/InstantPayoutDialog";
-import ProUpgradeSheet from "@/components/ProUpgradeSheet";
 import { use1099kBanner } from "@/components/profile/earningsTab/use1099kBanner";
 import { hasPayoutToCelebrate } from "@/components/wallet/payoutCelebrationGate";
 import { EarningsForecastCard } from "@/components/profile/EarningsForecastCard";
@@ -96,16 +93,8 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   const { user, profile } = useCurrentUser();
   const money = useHomeMoney(user);
   const streakState = useHelperStreak(helperId);
-  const [payoutDialogOpen, setPayoutDialogOpen] = useState(false);
-  const [upgradeOpen, setUpgradeOpen] = useState(false);
   // FTU-0702: whether the week projection card drew; the Week caption shows only then.
   const [weekProjectionShown, setWeekProjectionShown] = useState(false);
-  // Instant Payout comes with ANY paid membership — Basic and up (see
-  // TIER_PERKS.basic). Free helpers see a paywall when they tap Cash out.
-  // Subscription must be active (not expired) to count; a NULL expiry on a
-  // paid tier means "no scheduled end" and counts as active — the same
-  // convention tierFeePercent uses, so the gate and the fee rate can never
-  // disagree about whether a membership is live.
   const subTier = (profile?.subscription_tier ?? "free") as string;
   // Fee % to apply when a job row's helper_fee_percent is null (legacy row
   // pre-dating the column). Derive it from the helper's own subscription
@@ -116,22 +105,10 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   const helperFeeFallbackPct = tierFeePercent(subTier, profile?.subscription_expires_at ?? null);
   // Q753: the one-time setup fee still due; it comes off the totals ONCE.
   const firstPayoutFee = useFirstPayoutFeeDollars();
-  // CC-019: this was a hand-typed `basic || pro || elite` list, and the
-  // instant-payout edge function held a second copy of it. Plus was missing
-  // from both, so a paying Plus member saw no button and, if they reached the
-  // endpoint anyway, a 403 telling them to downgrade. Both sides now call the
-  // same `profileHasPerk`, which also owns the expiry convention (null expiry
-  // on a paid tier = active).
-  // Roadmap F4a (owner 2026-10-15): while memberships are off, instant
-  // cash-out and Advanced analytics are off for EVERYONE, plan holders
-  // included, and nothing offers an upgrade: Cash Out is the standard payout
-  // only. The instant-payout edge function refuses on the same switch.
+  // Roadmap F4a (owner 2026-10-15): while memberships are off, Advanced analytics is off for EVERYONE. FTU-1376:
+  // memberships are retired (owner 11-04), so the instant cash-out dialog and its upgrade sheet are no longer mounted
+  // here; Cash out is the standard payout only.
   const membershipsOn = useMembershipsOn();
-  const canUseInstantPayout = membershipsOn && profileHasPerk(
-    profile?.subscription_tier,
-    profile?.subscription_expires_at,
-    "instantPayout",
-  );
 
   const { stripeData, stripeLoading, stripeError, ledgerError, ledgerPending, payoutLedger, refreshing, handleRefresh, salePayouts, salesError, refetchSales, salesBeforeHandover } = useEarningsData(helperId);
   // DEC-287: a sale payout waiting while Stripe checks the bank the seller just added says so (no "Set up payouts").
@@ -353,11 +330,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
           refreshing={refreshing}
           availableTotal={availableTotal}
           pendingTotal={pendingTotal}
-          canUseInstantPayout={canUseInstantPayout}
-          instantOffered={membershipsOn}
           onRefresh={handleRefresh}
-          onCashOut={() => setPayoutDialogOpen(true)}
-          onUpgrade={() => setUpgradeOpen(true)}
           onFinishSetup={scrollToPayoutAccount}
           accountState={walletAcct}
         />
@@ -562,39 +535,6 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
         </section>
       )}
       </>)}
-
-      {membershipsOn && <ProUpgradeSheet
-        open={upgradeOpen}
-        onClose={() => setUpgradeOpen(false)}
-        icon={Zap}
-        // Title Case, no full stop — the only popup title in the app that
-        // was sentence-cased with a period, sitting one tap away from
-        // "Cash Out Instantly" (InstantPayoutDialog). Named for what the
-        // sheet does (unlock), not the feature it gates, so the two are
-        // distinguishable when read aloud.
-        title="Unlock instant cash out"
-        body="Skip the 1–2 business day wait. Subscribed Helprs can route earnings to a debit card in about 30 minutes."
-        perks={[
-          "Instant payouts to debit card (~30 min)",
-          // Derived from the instant-payout authority, never hand-typed. This
-          // line used to read "Stripe's standard 3% + $1 fee applies" — a fee
-          // that is neither Stripe's nor charged: instant payout is a flat
-          // percent of the amount cashed out with NO fixed add-on, and at the
-          // $25 floor the invented "+ $1" more than doubled the real fee
-          // ($1.75 quoted vs $0.75 charged).
-          `${instantPayoutFeeLabel()} per instant cash-out · ${instantPayoutMinLabel()} minimum`,
-          "Plus every other subscriber perk on your plan",
-        ]}
-        // Basic unlocks instant payouts (TIER_PERKS.basic) — the paywall
-        // names the CHEAPEST tier that actually opens the gate, not Pro.
-        requiredTier="basic"
-      />}
-
-      <InstantPayoutDialog
-        open={payoutDialogOpen}
-        onOpenChange={setPayoutDialogOpen}
-        onSuccess={handleRefresh}
-      />
     </ProfileTabBody>
   );
 }

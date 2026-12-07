@@ -10,9 +10,9 @@
  * Behaviour on a real database: src/test/pglite/shopsTestAccountsSeeTestShops.pglite.mjs (3x; NEW_MIGRATION=skip
  * red; planted defects red).
  *
- * @mutate supabase/migrations/20261114233422_shops_test_accounts_see_test_shops.sql |             AND s.hidden_at IS NULL\n |
- * @mutate supabase/migrations/20261114233422_shops_test_accounts_see_test_shops.sql |             AND NOT public.seed_hidden_for(p_viewer)\n |
- * @mutate supabase/migrations/20261114233422_shops_test_accounts_see_test_shops.sql |             AND public.feature_enabled_for_user('shops', p_viewer)\n |
+ * @mutate supabase/migrations/20261207103734_shops_close_keeps_reviews.sql |             AND s.hidden_at IS NULL\n |
+ * @mutate supabase/migrations/20261207103734_shops_close_keeps_reviews.sql |             AND NOT public.seed_hidden_for(p_viewer)\n |
+ * @mutate supabase/migrations/20261207103734_shops_close_keeps_reviews.sql |             AND public.feature_enabled_for_user('shops', p_viewer)\n |
  * @mutate supabase/migrations/20261114233422_shops_test_accounts_see_test_shops.sql | GRANT EXECUTE ON FUNCTION public.shop_visible_to(uuid, uuid) TO service_role; | GRANT EXECUTE ON FUNCTION public.shop_visible_to(uuid, uuid) TO service_role, authenticated;
  */
 import { describe, expect, it } from "vitest";
@@ -31,8 +31,9 @@ describe("Shops: enrolled test accounts see test shops (20261114233422)", () => 
   it("the newest shop_visible_to adds the test-viewer branch with every other public rule kept", () => {
     const b = flat("shop_visible_to");
     expect(b).toContain("SELECT s.owner_id = p_viewer OR public.shop_publicly_visible(s.id)");
+    // SHO-036 (20261207103734): a closed shop is left out of the member branch too.
     expect(b).toContain(
-      "OR (p_viewer IS NOT NULL AND NOT public.seed_hidden_for(p_viewer) AND public.feature_enabled_for_user('shops', p_viewer) AND s.hidden_at IS NULL AND public.shop_owner_in_good_standing(s.owner_id))",
+      "OR (p_viewer IS NOT NULL AND NOT public.seed_hidden_for(p_viewer) AND public.feature_enabled_for_user('shops', p_viewer) AND s.hidden_at IS NULL AND s.closed_at IS NULL AND public.shop_owner_in_good_standing(s.owner_id))",
     );
     expect(b).toContain("SECURITY DEFINER");
   });

@@ -4,6 +4,7 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
+import { shopWords } from "./shopWords";
 
 export interface MyShopStrike {
   id: string;
@@ -11,13 +12,17 @@ export interface MyShopStrike {
   reason: string;
   given_at: string;
   expires_at: string;
+  /** SHO-418 (20261206202741): an admin strike's note, which is its reason. Null for every other strike. */
+  member_note?: string | null;
 }
 
 /** Shops pauses a member at this many active strikes (shop_active_strike_count(...) < 3 in every Shops gate). */
 export const SHOP_STRIKE_LIMIT = 3;
 
 export async function fetchMyShopStrikes(): Promise<MyShopStrike[]> {
-  return (unwrap(await supabase.rpc("shops_my_strikes")) ?? []) as MyShopStrike[];
+  // SHO-418: never anything but a list, so the side note can't break the page it sits on (My orders mounts it too).
+  const rows = unwrap(await supabase.rpc("shops_my_strikes"));
+  return Array.isArray(rows) ? (rows as MyShopStrike[]) : [];
 }
 
 /** Plain words for each reason shop_give_strike / shops_admin_give_strike writes; anything new reads generically. */
@@ -31,5 +36,5 @@ const REASON_WORDS: Record<string, string> = {
 };
 
 export function shopStrikeReasonWords(reason: string): string {
-  return REASON_WORDS[reason] ?? "A Shops order problem";
+  return shopWords(REASON_WORDS[reason] ?? "A Shops order problem");
 }

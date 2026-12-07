@@ -118,10 +118,12 @@ export default function SecretSanta() {
     }
   };
 
-  const send = (i: number) => {
+  // FTU-1498: only a finished share or copy counts as Sent. A closed sheet ("cancelled"), a link that was
+  // only shown ("surfaced") or a failure leaves the row unsent, so the leave warning still covers it.
+  const send = async (i: number) => {
     if (!done) return;
-    void shareNative({ title: W.santaTitle, text: W.santaShareText(done.names[i]), url: linkFor(done.code, done.tokens[i]) });
-    markSent(i);
+    const r = await shareNative({ title: W.santaTitle, text: W.santaShareText(done.names[i]), url: linkFor(done.code, done.tokens[i]) });
+    if (r === "shared" || r === "copied") markSent(i);
   };
   const copy = async (i: number) => {
     if (!done) return;

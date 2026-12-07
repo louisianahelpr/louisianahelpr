@@ -336,7 +336,7 @@ export const enShopsBrowse = {
   "shb.dash.pauseKeepOpen": "Keep it open",
   "shb.dash.pausedRowBody": "Your shop is paused. Buyers can't order.",
   // Q2-02 review 2 (SHO-198): after the phone payment page we can't know nothing was charged, so the words don't say so.
-  "shb.ord.leftPaymentUnsure": "Looks like you didn't finish paying, so nothing was sent. If you did pay, your order shows in My orders in a minute.",
+  "shb.ord.leftPaymentUnsure": "Looks like you left before paying, so nothing was sent. If you did pay, your order shows in My orders in a minute.",
   // Fix queue 12-03 Q2-04 (SHO-006): the Shops switch read failed.
   "shb.gate.failedTitle": "We couldn't check Shops right now",
   "shb.gate.failedBody": "Tap Try again. If it keeps happening, check back in a few minutes.",

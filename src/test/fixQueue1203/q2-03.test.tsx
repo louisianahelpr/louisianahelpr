@@ -137,7 +137,8 @@ describe("Q2-03 Shops Browse", () => {
     expect(screen.getByText(/Louisiana makers and local businesses take orders here/)).toBeTruthy();
     expect(screen.queryByText("No shops near you yet.")).toBeNull();
     expect(screen.getByRole("link", { name: "Open a free shop" }).getAttribute("href")).toBe("/shops/mine");
-    await waitFor(() => expect(screen.queryByTestId("section-create-fab")).toBeNull());
+    // The empty answer is on screen (findByText above), so the pill has already stepped aside: no wait needed.
+    expect(screen.queryByTestId("section-create-fab")).toBeNull();
   });
 
   it("SHO-003: a member who already has a shop gets no Open a free shop over it", async () => {

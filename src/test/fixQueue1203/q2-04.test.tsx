@@ -48,6 +48,7 @@ import type { ReactNode } from "react";
 import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
 import { ensureOgShellSnapshot } from "@/test/helpers/ogShellSnapshot";
+import { toast } from "sonner";
 
 const rpc = vi.fn();
 const invoke = vi.fn();
@@ -60,8 +61,8 @@ vi.mock("@/components/shops/ShopView", () => ({ default: () => <p>SHOP MEMBER VI
 vi.mock("@/components/shops/PublicShopView", () => ({ default: () => <p>SHOP PUBLIC VIEW</p> }));
 const hasOpenOrder = vi.fn(async () => false);
 vi.mock("@/lib/shops/orders", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/orders")>()), fetchHasOpenShopOrder: () => hasOpenOrder() }));
-const toastError = vi.fn();
-vi.mock("sonner", () => ({ toast: { error: (...a: unknown[]) => toastError(...a), success: vi.fn() } }));
+vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
+const toastError = vi.mocked(toast.error);
 
 const sql = (f: string) => blankSqlComments(readFileSync(f, "utf8"));
 const code = (f: string) => blankComments(readFileSync(f, "utf8"));

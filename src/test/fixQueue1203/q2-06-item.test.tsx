@@ -112,7 +112,7 @@ const clean = async () => {
 };
 const keepEditing = async () => {
   fireEvent.click(await button("Keep editing"));
-  await waitFor(() => expect(screen.queryByText(QUESTION)).toBeNull());
+  expect(screen.queryByText(QUESTION)).toBeNull(); // closes in the same tick as the tap (it was on screen just before)
 };
 
 beforeEach(async () => {

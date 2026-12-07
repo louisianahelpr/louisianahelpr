@@ -7,7 +7,7 @@
  */
 import { useEffect } from "react";
 import { useParams } from "react-router-dom";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import AppPage from "@/components/AppPage";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { fetchShop } from "@/lib/shops/api";
@@ -19,25 +19,31 @@ import { fetchPublicShop, isShopId } from "@/lib/shops/publicShop";
 
 type ShopPageView = "member" | "public";
 
+/**
+ * One read asked ahead under the cache key its view reads. Its query function is written in the caller's object
+ * literal, so the unwrap() scan (queryFnReach) follows each one to its fetcher.
+ */
+function askAhead({ qc, id, key, queryFn }: { qc: QueryClient; id: string; key: string; queryFn: () => Promise<unknown> }) {
+  // A prefetch gives up on the first failure unless told otherwise, and the view would show that failure: retry as it does.
+  const retry = qc.getDefaultOptions().queries?.retry;
+  void qc.prefetchQuery({ queryKey: ["shops", key, id], queryFn, retry, meta: { reportsItself: true } });
+}
+
 export function ShopPageReads({ view }: { view: ShopPageView }) {
   const { id = "" } = useParams();
   const qc = useQueryClient();
   useEffect(() => {
     if (!isShopId(id)) return;
-    // A prefetch gives up on the first failure unless told otherwise, and the view would show that failure: retry as it does.
-    const retry = qc.getDefaultOptions().queries?.retry;
-    const ask = (key: string, queryFn: () => Promise<unknown>) =>
-      void qc.prefetchQuery({ queryKey: ["shops", key, id], queryFn, retry, meta: { reportsItself: true } });
     if (view === "public") {
-      ask("public", () => fetchPublicShop(id));
+      askAhead({ qc, id, key: "public", queryFn: () => fetchPublicShop(id) });
       return;
     }
-    ask("page", () => fetchShop(id));
-    ask("items", () => fetchShopItems(id));
-    ask("item-options", () => fetchItemOptions(id));
-    ask("item-preorders", () => fetchItemPreorders(id));
-    ask("order-terms", () => fetchOrderTerms(id));
-    ask("custom-orders", () => fetchCustomOrders(id));
+    askAhead({ qc, id, key: "page", queryFn: () => fetchShop(id) });
+    askAhead({ qc, id, key: "items", queryFn: () => fetchShopItems(id) });
+    askAhead({ qc, id, key: "item-options", queryFn: () => fetchItemOptions(id) });
+    askAhead({ qc, id, key: "item-preorders", queryFn: () => fetchItemPreorders(id) });
+    askAhead({ qc, id, key: "order-terms", queryFn: () => fetchOrderTerms(id) });
+    askAhead({ qc, id, key: "custom-orders", queryFn: () => fetchCustomOrders(id) });
   }, [view, id, qc]);
   return null;
 }

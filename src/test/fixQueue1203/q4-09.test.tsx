@@ -19,7 +19,7 @@
  * @mutate src/components/profile/profileEditForm/PhotoNameSection.tsx | <div data-photo-name-row="" className="flex flex-col items-center text-center gap-4 sm:flex-row sm:text-left"> | <div data-photo-name-row="" className="flex items-center gap-4">
  * @mutate src/components/profile/profileEditForm/RecentWorkSection.tsx | className="grid grid-cols-3 sm:grid-cols-[repeat(6,minmax(0,8.75rem))] gap-2" | className="grid grid-cols-3 gap-2"
  * @mutate src/components/ReferralSection.tsx | <p data-referral-rule="" className="font-sans leading-snug text-ds-16" | <p data-referral-rule="" className="font-sans leading-snug text-ds-12"
- * @mutate src/components/profile/profileEditForm/useInAppLinkGuard.ts |       e.preventDefault();\n      e.stopPropagation();\n      onBlocked(to); |       onBlocked(to);
+ * @mutate src/hooks/useInAppLinkGuard.ts |       e.preventDefault();\n      e.stopPropagation();\n      onBlocked(to); |       onBlocked(to);
  * @mutate src/components/profile/ProfileEditForm.tsx |     if (leaveTo) {\n      setLeaveTo(null);\n      navigate(leaveTo);\n    } else onBack(); |     onBack();
  * @mutate src/components/ReferralSection.tsx |           {wordInLang("ref.howItWorks", "How it works")} |           {null}
  * @mutate src/components/profile/ProfileEditForm.tsx | data-skills-heading="" className="text-ds-16 font-bold block" | data-skills-heading="" className="text-ds-11 block"

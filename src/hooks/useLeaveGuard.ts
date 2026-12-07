@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useInAppLinkGuard } from "@/components/profile/profileEditForm/useInAppLinkGuard";
+import { useInAppLinkGuard } from "@/hooks/useInAppLinkGuard";
 import { setLeaveGuard } from "@/lib/leaveGuardRegistry";
 
 /**

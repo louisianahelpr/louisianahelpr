@@ -194,21 +194,25 @@ function ShopsOpensSoon({ title, backTo, sectionRoot }: { title: string; backTo?
       }
     />
   );
-  return <ShopsGateFrame title={title} backTo={backTo} sectionRoot={sectionRoot}>{empty}</ShopsGateFrame>;
+  return <ShopsGateFrame title={title} backTo={backTo} sectionRoot={sectionRoot} body={empty} />;
 }
 
-/** The frame a ShopsGate state sits in: the section's own frame at /shops, else the sub-screen's AppPage. */
-function ShopsGateFrame({ title, backTo, sectionRoot, children }: { title: string; backTo?: string; sectionRoot: boolean; children: ReactNode }) {
+/**
+ * The frame a ShopsGate state sits in: the section's own frame at /shops, else the sub-screen's AppPage. The state's
+ * words come in as `body` (not children), so a page that renders one is read as framed by those shells
+ * (shellConsistency follows a childless component to what it returns).
+ */
+function ShopsGateFrame({ title, backTo, sectionRoot, body }: { title: string; backTo?: string; sectionRoot: boolean; body: ReactNode }) {
   if (sectionRoot) {
     return (
       <SectionScreen section="shops" title="Shops" globalSearch={false} search={null} showAdd={false}>
-        {children}
+        {body}
       </SectionScreen>
     );
   }
   return (
     <AppPage title={title} backTo={backTo}>
-      {children}
+      {body}
     </AppPage>
   );
 }
@@ -220,11 +224,16 @@ function ShopsGateFrame({ title, backTo, sectionRoot, children }: { title: strin
 export function ShopsCheckFailed({ title, backTo, sectionRoot, onRetry }: { title: string; backTo?: string; sectionRoot: boolean; onRetry: () => void }) {
   const { t: tr } = useLanguage();
   return (
-    <ShopsGateFrame title={title} backTo={backTo} sectionRoot={sectionRoot}>
-      <div className="flex">
-        <ErrorState variant="inline" title={tr("shb.gate.failedTitle")} body={tr("shb.gate.failedBody")} onRetry={onRetry} retryLabel={tr("core.tryAgain")} />
-      </div>
-    </ShopsGateFrame>
+    <ShopsGateFrame
+      title={title}
+      backTo={backTo}
+      sectionRoot={sectionRoot}
+      body={
+        <div className="flex">
+          <ErrorState variant="inline" title={tr("shb.gate.failedTitle")} body={tr("shb.gate.failedBody")} onRetry={onRetry} retryLabel={tr("core.tryAgain")} />
+        </div>
+      }
+    />
   );
 }
 

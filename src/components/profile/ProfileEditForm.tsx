@@ -28,7 +28,7 @@ import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { TAB_TITLES } from "@/pages/profile/types";
 import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
-import { useInAppLinkGuard } from "@/components/profile/profileEditForm/useInAppLinkGuard";
+import { useInAppLinkGuard } from "@/hooks/useInAppLinkGuard";
 
 export type { ProfileEditFormProps } from "@/components/profile/profileEditForm/types";
 

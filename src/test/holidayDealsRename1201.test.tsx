@@ -90,22 +90,47 @@ describe("Holiday Deals: only deals still running", () => {
     expect(ring.every((x) => x.ends === "2026-12-01")).toBe(true);
   });
 
-  it("the page drawn on today's Louisiana day shows no end day before today, and Holiday words only", async () => {
-    const today = louisianaDay(new Date());
-    const { container } = render(<MemoryRouter><GiftGuideDeals day={DAY} /></MemoryRouter>);
+  // The words a shopper sees on the page drawn on `now`'s Louisiana day (its <style> blocks carry CSS comments, not words),
+  // and every "Ends <day>" or "<day> – <day>" it shows, read back to a date in this season (Nov/Dec 2026).
+  const shownOn = (container: HTMLElement) => {
+    for (const s of container.querySelectorAll("style")) s.remove();
+    const text = container.textContent ?? "";
+    const MONTHS: Record<string, string> = { Nov: "11", Dec: "12" };
+    const shown = [...text.matchAll(/(?:Ends |– )(Nov|Dec) (\d{1,2})(?!\d)/g)].map((m) => `2026-${MONTHS[m[1]]}-${m[2].padStart(2, "0")}`);
+    return { text, shown };
+  };
+
+  // Pinned to the page's first Holiday day (noon in Louisiana), so the store-sales cards it must show cannot run out:
+  // from Dec 7 every store-sale card on this page has ended (their own end days), which is the page working, not a fault.
+  it("the page drawn on its first Holiday day shows store sales, no end day before that day, and Holiday words only", async () => {
+    const now = new Date(`${HOLIDAY_DEALS_FROM}T18:00:00Z`);
+    const day = louisianaDay(now);
+    expect(day).toBe(HOLIDAY_DEALS_FROM);
+    const { container } = render(<MemoryRouter><GiftGuideDeals day={DAY} now={now} /></MemoryRouter>);
     await waitFor(() => expect(container.querySelector("[data-gift-deal-sections], [data-gift-deals-none]")).not.toBeNull());
     // Wait for the cards themselves (the deals file loads after the first paint), never for the loading line to go.
     await waitFor(() => expect(container.querySelector("[data-gift-deal-list]")).not.toBeNull());
-    // The words a shopper sees (the page's <style> blocks carry CSS comments, not words on the page).
-    for (const s of container.querySelectorAll("style")) s.remove();
-    const text = container.textContent ?? "";
+    const { text, shown } = shownOn(container);
     expect(text).toMatch(/Biggest store sales/);
     expect(text).not.toMatch(OLD_WORDS);
     expect(text).not.toMatch(/black friday/i);
-    // Every "Ends <day>" or "<day> – <day>" the page shows, read back to a date in this season (Nov/Dec 2026).
-    const MONTHS: Record<string, string> = { Nov: "11", Dec: "12" };
-    const shown = [...text.matchAll(/(?:Ends |– )(Nov|Dec) (\d{1,2})(?!\d)/g)].map((m) => `2026-${MONTHS[m[1]]}-${m[2].padStart(2, "0")}`);
     expect(shown.length).toBeGreaterThan(10);
+    expect(shown.filter((d) => d < day)).toEqual([]);
+  });
+
+  it("the page drawn on today's Louisiana day shows no end day before today, and Holiday words only", async () => {
+    const today = louisianaDay(new Date());
+    const { container } = render(<MemoryRouter><GiftGuideDeals day={DAY} /></MemoryRouter>);
+    // The deals file has loaded: the page is drawn and its loading line (on screen until the file answers) is gone, in
+    // one wait. It did not fail, so every card the file still has for today is on the page.
+    await waitFor(() => {
+      expect(container.querySelector("[data-gift-deal-sections], [data-gift-deals-none]")).not.toBeNull();
+      expect(container.querySelector("[data-gift-deals-loading]")).toBeNull();
+    });
+    expect(container.querySelector("[data-gift-load-error]")).toBeNull();
+    const { text, shown } = shownOn(container);
+    expect(text).not.toMatch(OLD_WORDS);
+    expect(text).not.toMatch(/black friday/i);
     expect(shown.filter((d) => d < today)).toEqual([]);
   });
 });

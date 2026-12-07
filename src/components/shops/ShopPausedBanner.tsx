@@ -7,6 +7,7 @@
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { confirmConsequential } from "@/lib/toastPolicy";
 import { Button } from "@/components/ui/button";
 import { fetchShop, setShopPaused } from "@/lib/shops/api";
 import { shopsErrorMessage } from "@/lib/shops/errors";
@@ -21,7 +22,8 @@ export default function ShopPausedBanner({ shopId }: { shopId: string }) {
   const reopen = useMutation({
     mutationFn: () => setShopPaused(false),
     onSuccess: () => {
-      toast.success(t("shb.dash.openedAgain"));
+      // Reopening puts the shop back in front of every buyer: confirmed through the channel the toast policy renders.
+      confirmConsequential(t("shb.dash.openedAgain"));
       void qc.invalidateQueries({ queryKey: ["shops"] });
     },
     onError: (err) => toast.error(shopsErrorMessage(err)),

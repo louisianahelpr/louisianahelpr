@@ -140,6 +140,10 @@ export const enDeclBrowse = {
   "decl.loc.savedNear": "Miles from where you saved this search",
   "decl.loc.needPlace": "Add your ZIP in your profile or use your location to see items within {miles} mi.",
   "decl.loc.needPlaceGuest": "Use your location to see items within {miles} mi.",
+  // V-202: what Deliver, Wanted and Free are, on the tab button (title, aria-description) and Free's first line.
+  "decl.tabHint.deliver": "Drop off items for neighbors and get paid.",
+  "decl.tabHint.wanted": "Things neighbors are looking for.",
+  "decl.tabHint.free": "Things people are giving away. Ask and pick them up.",
 } as const;
 
 addEnglish(enDeclBrowse);

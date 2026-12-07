@@ -16,6 +16,8 @@ export interface SectionTabDef<T extends string> {
   quiet?: number;
   /** The to-do count draws as a small dot beside `quiet` instead of a second number (still counted by the chevrons). */
   countAsDot?: boolean;
+  /** V-202: one plain line saying what the tab is, on the button as its title and aria-description (the name stays one word). */
+  hint?: string;
 }
 
 /**
@@ -99,7 +101,7 @@ export function SectionTabs<T extends string>({
   onlySelected?: boolean;
 }) {
   const { t: tr } = useLanguage();
-  const options = [{ value: BROWSE as string, label: tr("tabs.browse") }, ...tabs.map((t) => ({ value: t.value as string, label: t.labelKey ? tr(t.labelKey) : t.label, count: t.count, quiet: t.quiet, countAsDot: t.countAsDot }))] as Array<{ value: string; label: string; count?: number; quiet?: number; countAsDot?: boolean }>;
+  const options = [{ value: BROWSE as string, label: tr("tabs.browse") }, ...tabs.map((t) => ({ value: t.value as string, label: t.labelKey ? tr(t.labelKey) : t.label, count: t.count, quiet: t.quiet, countAsDot: t.countAsDot, hint: t.hint }))] as Array<{ value: string; label: string; count?: number; quiet?: number; countAsDot?: boolean; hint?: string }>;
   options[0].quiet = browseCount;
   const dense = options.length >= DENSE_TAB_COUNT;
   const denser = options.length >= DENSER_TAB_COUNT;
@@ -160,6 +162,9 @@ export function SectionTabs<T extends string>({
         {options.map((o, i) => {
           const active = o.value === value;
           if (onlySelected && !active) return null;
+          // V-202: the to-do dot's count rides on the whole tab as its title too, so it reads without hovering an 8px dot.
+          const toDo = o.countAsDot && o.count !== undefined && o.count > 0 ? tr("tabs.nToDo", { n: o.count }) : undefined;
+          const title = [o.hint, toDo].filter(Boolean).join(" ") || undefined;
           return (
             <button
               key={o.value}
@@ -169,6 +174,8 @@ export function SectionTabs<T extends string>({
               aria-selected={active}
               tabIndex={active ? 0 : -1}
               data-section-tab={o.value}
+              title={title}
+              aria-description={o.hint}
               data-tab-count={o.count && o.count > 0 ? o.count : undefined}
               onClick={() => { if (!active) { hapticLight(); onChange(o.value); } }}
               className={cn(

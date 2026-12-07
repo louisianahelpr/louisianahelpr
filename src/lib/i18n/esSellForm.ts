@@ -138,7 +138,7 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.t.whereFree": "{why} Puede elegir cuándo pasa a ser gratis desde Administrar anuncio.",
   "sf.t.sentAt": "Anunciado y enviado a {price}. Tienen 48 horas para aceptar.",
   "sf.t.checking": "Anunciado. Lo estamos revisando primero; responda a su Se busca desde Se busca cerca de usted cuando esté publicado.",
-  "sf.t.freeNoWanted": "Anunciado gratis. Un anuncio gratis no puede responder a un Se busca; lo pueden encontrar en Explorar.",
+  "sf.t.freeNoWanted": "Anunciado gratis. Un anuncio gratis no puede responder a una publicación de Se busca; lo pueden encontrar en Explorar.",
   "sf.t.answerFailed": "Anunciado, pero la respuesta no se envió: {why}",
   "sf.fs.head": "Recogida",
   "sf.fs.address": "Dirección de recogida",

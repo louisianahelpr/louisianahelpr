@@ -244,7 +244,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
       {/* Boards 71/72: one tracker, where it stands and the money note, from the real handover row
           (delivery has its own, in OrderDeliveryPanel). */}
       {view && <BuyerOrderHead view={view} standing={problem ? null : refundStanding(refundStatus, fullRefund, refund.data?.request)} refundOpen={refundIsOpen(refundStatus)} refundOffered={refundStatus === "offered"} open={open} onOpen={() => setOpen(true)} onClose={() => { setOpen(false); setAskFor(null); }}
-        onProblem={refundRequests && items > 0 ? () => { setOpen(true); goToRefund(); } : undefined}
+        onProblem={refundRequests && items > 0 ? () => { setOpen(true); goToRefund(); } : undefined} onWasThere={problem ? undefined : () => { setOpen(true); setProblemOpen(true); }}
         onAction={() => {
           setOpen(true);
           const what = view.action === "I got it" ? "gotIt" : view.action === "It wasn't delivered" ? "notDelivered" : null;

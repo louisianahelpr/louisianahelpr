@@ -19,7 +19,7 @@ export const enGuest = {
   "g.want.sales": "Log in to see your sales",
   "g.want.post": "Log in to post what you want",
   "g.want.wanted": "Log in to see your Wanted posts",
-  "g.want.wantedPost": "Log in to post a Wanted",
+  "g.want.wantedPost": "Log in to post what you’re looking for",
   "g.joinAria": "Join to buy or sell",
   "g.newHere": "New here?",
   // G1 (app audit 1123): guest Jobs on the web counts its list, as member Browse does.

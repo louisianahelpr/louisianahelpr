@@ -62,7 +62,7 @@ vi.mock("@/lib/declutter/aiReply", async (orig) => ({ ...(await orig<object>()),
 vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "missing-token" }));
 vi.mock("@/components/declutter/SellerSetup", () => ({ SellerSetupGate: ({ children }: { children: React.ReactNode }) => children }));
 // Manager mode (switch mocked on here): no grants, nothing waiting, no labels.
-vi.mock("@/lib/declutter/managerMode", async (orig) => ({ ...(await orig<object>()), useManagerLabels: () => ({ data: undefined }),
+vi.mock("@/lib/declutter/managerMode", async (orig) => ({ ...(await orig<object>()), useManagerLabels: () => ({ data: undefined }), useOrderTalkHelper: () => ({ data: null }),
   fetchWaitingDrafts: async () => [], useMyManagerGrants: () => ({ data: [] }), useOrderManagerShares: () => ({ data: [] }) }));
 // DEC-275 (fix queue 12-03): the payout prompt reads every sale payout (Money > Earned's read); none sent yet here.
 vi.mock("@/lib/declutter/salePayouts", async (orig) => ({ ...(await orig<object>()), fetchMySalePayouts: async () => [] }));

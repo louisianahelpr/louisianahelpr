@@ -18464,6 +18464,7 @@ export type Database = {
           weekday: number
         }[]
       }
+      declutter_order_talk_helper: { Args: { p_order_id: string }; Returns: string }
       declutter_order_talk_until: { Args: { p_order_id: string }; Returns: string }
       declutter_order_talk_view: { Args: { p_order_id: string }; Returns: Json }
       declutter_pickup_when: { Args: { p_order_id: string }; Returns: string }

@@ -47,13 +47,13 @@ describe("F402: a guest's order link says the order is behind a log in", () => {
     expect(screen.getByText("Log in to see your sales")).toBeInTheDocument();
   });
 
-  it("F359k: ?tab=wanted&post=1 says log in to post; ?tab=wanted is one 'Log in to post a Wanted' link", () => {
+  it("F359k: ?tab=wanted&post=1 says log in to post; ?tab=wanted is one 'Log in to post what you're looking for' link", () => {
     show("/declutter?tab=wanted&post=1");
     expect(screen.getByText("Log in to post what you want")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login?redirect=" + encodeURIComponent("/declutter?tab=wanted&post=1"));
     cleanup();
     show("/declutter?tab=wanted");
-    const link = screen.getByRole("link", { name: "Log in to post a Wanted" });
+    const link = screen.getByRole("link", { name: "Log in to post what you’re looking for" });
     expect(link).toHaveAttribute("href", "/login?redirect=" + encodeURIComponent("/declutter?tab=wanted"));
     expect(screen.queryByRole("link", { name: "Join free" })).toBeNull();
     expect(screen.queryByText("New here?")).toBeNull();

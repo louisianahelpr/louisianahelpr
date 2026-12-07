@@ -463,6 +463,10 @@ export const enDeclBuy = {
   "dnh.sheetBody": "You get {refund} back: what you paid for the item, less the card cost. The {delivery} you paid for delivery is already on its way back. No strike. The item goes back on sale.",
   // DEC-179 (fix queue 12-03 Q3-15): the seller reported the buyer missed the pickup; the buyer's card says so.
   "dbuy.nx.rebook": "The seller says you missed your pickup. You can book one new time. Miss it again and the sale is cancelled with a strike.",
+  // DEC-179 review: a free claim's own consequence, as declutter_buyer_no_show says it (20261203175522, DEC-381).
+  "dbuy.nx.rebookFree": "The giver says you missed your pickup. You can pick one new time. Miss it again and it goes back up, you get a strike, and you can't ask for free items for 30 days.",
+  // FTU-0802 review: under the rebook line, the buyer can still say they came; it opens the card's problem form.
+  "dbuy.nx.wasThere": "I was there",
 } as const;
 
 addEnglish(enDeclBuy);

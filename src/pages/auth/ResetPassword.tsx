@@ -21,6 +21,7 @@ import {
   passwordProblem,
   unmetPasswordRules,
   PASSWORD_MIN_LENGTH,
+  NEW_PASSWORD_RULES,
 } from "./signup/signupHelpers";
 import { PasswordStrengthMeter } from "@/components/auth/PasswordStrengthMeter";
 import { PasswordRuleList } from "@/components/auth/PasswordRuleList";
@@ -341,6 +342,7 @@ const ResetPassword = () => {
                   required
                   minLength={PASSWORD_MIN_LENGTH}
                   autoComplete="new-password"
+                  {...{ passwordrules: NEW_PASSWORD_RULES }}
                   aria-invalid={submitError ? true : undefined}
                   aria-describedby={submitError ? "reset-password-error" : undefined}
                   className={`${passwordValid ? "pr-20" : "pr-11"} rounded-ds-md bg-white/60 dark:bg-white/5 border-[hsl(var(--bark)/0.28)] dark:border-white/15 shadow-[inset_0_1px_2px_hsl(var(--ink-deep)/0.05)] placeholder:text-[hsl(var(--olivewood)/0.8)]`}
@@ -377,6 +379,7 @@ const ResetPassword = () => {
                   required
                   minLength={PASSWORD_MIN_LENGTH}
                   autoComplete="new-password"
+                  {...{ passwordrules: NEW_PASSWORD_RULES }}
                   className={`${confirmValid ? "pr-10" : ""} rounded-ds-md bg-white/60 dark:bg-white/5 border-[hsl(var(--bark)/0.28)] dark:border-white/15 shadow-[inset_0_1px_2px_hsl(var(--ink-deep)/0.05)] placeholder:text-[hsl(var(--olivewood)/0.8)]`}
                 />
                 {confirmValid && (

@@ -357,6 +357,11 @@ export const enScreens = {
   "profileGate.introName": "Neighbors see your name on your posts, listings and messages. Everything else here is optional.",
   "profileGate.introRest": "One quick step and you're done.",
   "profileGate.addMore": "Add more (optional)",
+  // FTU-0111 (audit 12-3): the wait card speaks to a brand-new account, and says when it is slow.
+  "profileGate.settingUp": "Setting up your account",
+  "profileGate.settingUpBody": "This takes a few seconds.",
+  "profileGate.slow": "This is taking longer than usual.",
+  "profileGate.tryAgain": "Try again",
 } as const;
 
 addEnglish(enScreens);

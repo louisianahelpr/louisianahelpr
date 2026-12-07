@@ -63,7 +63,8 @@ export function ConfirmLinkPanel({ token, email, setEmail, onConfirmed, onResend
     return (
       <div className="space-y-4 text-center" data-testid="confirm-link-panel">
         <p className="text-ds-14 font-sans text-balance" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-          {wl("fd.confirm.oneTap", "One tap and your account is ready.")}
+          {/* FTU-0014 (audit 12-3): the email's button opens this page; this second tap is what confirms. */}
+          {wl("fd.confirm.oneMoreTap", "Tap the button to finish confirming your email.")}
         </p>
         <Button type="button" variant="primary" size="authMain" className="w-full rounded-full" onClick={() => void confirm()} disabled={state === "confirming"}>
           {state === "confirming" ? wl("fd.confirm.confirming", "Confirming…") : wl("fd.confirm.button", "Confirm my email")}

@@ -10,10 +10,10 @@ import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction, SheetS
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { sellForMePostJobPath } from "@/lib/declutter/sellForMe";
 import { focusSheetItself } from "./focusSheetItself";
+import { t, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enSellForm";
 
 export const HELPR_LIST_ROWS: readonly { title: string; line: string }[] = [
-  // FTU-1235 (fix queue 12-03): a newcomer from Facebook doesn't know what a Helpr is, so the sheet says it first.
-  { title: "Who helps", line: "A local Helpr: someone near you that you hire and pay through Louisiana Helpr, like any job." },
   { title: "What the Helpr does", line: "Comes to you and helps take the photos and write the listings." },
   // Audit 11-10 F325 (owner POST-H3, 10-31): the Helpr writes the listings in the app for the seller's account and the
   // seller approves each before it goes on sale (SELL_FOR_ME_NO_ACCOUNT_LINE says the same in the job). No login is shared.
@@ -26,13 +26,16 @@ export const HELPR_LIST_ROWS: readonly { title: string; line: string }[] = [
 export function HelprListExplainSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const webDesktop = useIsWebDesktop();
   const navigate = useNavigate();
+  useLanguage(); // FTU-1235: the name, the title and the "Who helps" row are in both languages
+  // FTU-1235 (fix queue 12-03): a newcomer from Facebook doesn't know what a Helpr is, so the sheet says it first.
+  const rows = [{ title: t("sf.hl.whoTitle"), line: t("sf.hl.whoLine") }, ...HELPR_LIST_ROWS];
   return (
     <Sheet open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
       <SheetContent side="bottom" floor={!webDesktop} onOpenAutoFocus={focusSheetItself}
         className={`bg-premium-page max-h-[90dvh] overflow-y-auto ${webDesktop ? "sm:max-w-[520px]" : ""}`} data-helpr-explain="">
-        <SheetHero title="How having a Helpr list it works" />
+        <SheetHero title={t("sf.hl.sheetTitle")} />
         <dl className="mt-2 space-y-3">
-          {HELPR_LIST_ROWS.map((r) => (
+          {rows.map((r) => (
             <div key={r.title}>
               <dt className="text-ds-15 font-semibold">{r.title}</dt>
               <dd className="text-ds-14 text-muted-foreground">{r.line}</dd>

@@ -17,7 +17,7 @@
  *      card's line is at most 50 characters.
  *
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | <Link data-sell-choice="wanted" to={WANTED_POST_PATH} className={MORE_LINK}>{t("dsl.wh.post")}</Link> | <ChoiceCard data-sell-choice="wanted" to={WANTED_POST_PATH} title={t("dsl.wh.post")} line="Tell sellers what you're after." />
- * @mutate src/components/declutter/DeclutterSellChooser.tsx | <button type="button" data-sell-choice="helpr" onClick={() => setExplaining(true)} className={MORE_LINK}>Have a Helpr list it</button> | <ChoiceCard data-sell-choice="helpr" onClick={() => setExplaining(true)} title="Have a Helpr list it for me" line="A Helpr photographs and lists it." />
+ * @mutate src/components/declutter/DeclutterSellChooser.tsx | <button type="button" data-sell-choice="helpr" onClick={() => setExplaining(true)} className={MORE_LINK}>{t("sf.hl.title")}</button> | <ChoiceCard data-sell-choice="helpr" onClick={() => setExplaining(true)} title="Have a Helpr list it for me" line="A Helpr photographs and lists it." />
  * @mutate src/components/ui/ChoiceCard.tsx | data-compact={compact ? "" : undefined} {...rest}>\n        {body}\n      </Link> | {...rest}>\n        {body}\n      </Link>
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | line="Photos of everything; we write each one." | line="Add photos of everything, and we write each one of the listings for you."
  * @mutate src/components/declutter/DeclutterSellChooser.tsx |             <HelprListExplainSheet open={explaining} onClose={() => setExplaining(false)} />\n |
@@ -187,7 +187,10 @@ describe("What do you want to sell?", () => {
     expect(screen.getByRole("link", { name: "Post what you're looking for" }).getAttribute("data-sell-choice")).toBe("wanted");
     fireEvent.click(document.querySelector('[data-sell-choice="helpr"]')!);
     const sheet = await screen.findByRole("dialog");
-    for (const t of ["What the Helpr does", "What you do", "What you pay", "Who keeps the sale money", "What doesn't sell"]) expect(within(sheet).getByText(t)).toBeTruthy();
+    // FTU-1235: the chooser's words name the same thing as the sheet.
+    expect(document.querySelector('[data-sell-choice="helpr"]')!.textContent).toBe("Have a Helpr list it");
+    expect(within(sheet).getByText("How having a Helpr list it works")).toBeTruthy();
+    for (const t of ["Who helps", "What the Helpr does", "What you do", "What you pay", "Who keeps the sale money", "What doesn't sell"]) expect(within(sheet).getByText(t)).toBeTruthy();
     expect(sheet.textContent).not.toContain("Claude");
     fireEvent.click(within(sheet).getByRole("button", { name: "Continue" }));
     expect(await screen.findByText("job form")).toBeTruthy();

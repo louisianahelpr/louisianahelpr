@@ -251,6 +251,16 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
                 <span className="max-[479px]:sr-only">Declutter</span>
               </Link>
             </Button>
+            {/* FTU-0194 (fix queue 12-03): Find a Helpr, the directory for someone who wants to hire, was reachable only from
+                the footer and a town page. Desktop only (xl up), where the bar has room; the phone bar is full. */}
+            <Button
+              asChild
+              variant="ghost"
+              size="sm"
+              className="hidden xl:inline-flex rounded-full px-3 btn-press transition-colors duration-200 hover:text-[hsl(var(--bark))]"
+            >
+              <Link to="/helprs" data-testid="nav-find-helpr">{wordInLang("footer.findHelpr", "Find a Helpr")}</Link>
+            </Button>
             {/* Owner 2026-11-18: "Holiday gift guides" in the public top bar, in full from md up; below md the short
                 "Guides" link under it takes its place. */}
             <Button

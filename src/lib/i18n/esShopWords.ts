@@ -187,4 +187,6 @@ export const esShopWords: Record<keyof typeof enShopWords, string> = {
   "she.generic": "No se pudo hacer ahora. Revise su conexión e inténtelo otra vez.",
   "she.shop_has_open_orders": "Termine o rechace sus pedidos abiertos antes de cerrar su tienda.",
   "she.shop_has_unsettled_orders": "Todavía hay un reporte de problema de un comprador o un pago abierto. Puede cerrar su tienda cuando se resuelva.",
+  // SHO-511: the preorder cancel dialog's line (preorderCancelText).
+  "shw.pre.cancelBack": "Se le devuelve todo lo que pagó: {amount}. Se le avisa a la tienda.",
 };

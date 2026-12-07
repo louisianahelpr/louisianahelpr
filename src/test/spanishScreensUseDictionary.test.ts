@@ -164,6 +164,8 @@ const CONVERTED = [
   "src/components/shops/ShopCustomOrdersPicker.tsx",
   "src/components/shops/ShopCancelPolicyPicker.tsx",
   "src/components/shops/shopSettingsUi.tsx",
+  // SHO-511 (fix queue 12-03, buy-path slice): the cancel dialogs, buyer and shop (sho.cx.* in enShopOrders.ts).
+  "src/components/shops/ShopOrderCancel.tsx",
   // Audit 11-30 High #8: You › Money (enMoneyPages.ts), Account and security's cards (sec.* in enAccount.ts) and the
   // Notifications rows (np.* in enNotifPrefs.ts). homeAccountInSpanish1130.test.tsx renders them in Spanish.
   "src/components/profile/earningsTab/MoneyViewSwitcher.tsx",
@@ -220,6 +222,7 @@ const ALLOWED: Record<string, string[]> = {
   "src/components/declutter/DeclutterFreeClaim.tsx": ["America/Chicago", "America/Chicago"],
   "src/components/declutter/FreeAskSheet.tsx": ["America/Chicago"],
   "src/components/shops/ShopOrderCard.tsx": ["America/Chicago"],
+  "src/components/shops/ShopOrderCancel.tsx": ["America/Chicago"],
   // SHO-192: the server's English hints, compared, never shown (the member reads tr()).
   "src/components/shops/ShopOrderSheet.tsx": ["The shop has closed for today. Pick another day."],
   "src/components/declutter/ItemPickupBlock.tsx": ["Pickup times", "Pickup and meetup times", "Meetup times", "Pickup and meetup times"],

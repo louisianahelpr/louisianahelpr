@@ -312,18 +312,25 @@ export function ShopUnavailable({ body, title }: { body?: string; title?: string
   // visitor met a login wall. They get Browse Declutter and Go home; a member with Shops open keeps Browse shops.
   const { user } = useAuthReady();
   const shopsOpen = useFeature("shops");
+  const member = !!user && shopsOpen;
   return (
     <div className="flex" role="alert">
       <EmptyState
         variant="inline"
         icon={Store}
         title={title ?? tr("shb.un.title")}
-        body={sameAsTitle ? tr("shb.un.body") : body}
+        // Q3-47 (V-445): "Find another local shop" only where the button goes to Shops; a visitor's button can't.
+        body={sameAsTitle ? tr(member ? "shb.un.body" : "shb.un.bodyGuest") : body}
         action={
-          user && shopsOpen ? (
-            <Button asChild variant="primary" size="lg" className="rounded-full px-8">
-              <Link to="/shops">{tr("shb.un.browseShops")}</Link>
-            </Button>
+          member ? (
+            <div className="flex flex-col items-center gap-3 w-full" data-shop-unavailable-member="">
+              <Button asChild variant="primary" size="lg" className="w-full max-w-[280px] rounded-full">
+                <Link to="/shops">{tr("shb.un.browseShops")}</Link>
+              </Button>
+              <Button asChild variant="outline" size="sm" className="rounded-full">
+                <Link to="/">{tr("shb.un.goHome")}</Link>
+              </Button>
+            </div>
           ) : (
             <div className="flex flex-col items-center gap-3 w-full" data-shop-unavailable-guest="">
               <Button asChild variant="primary" size="lg" className="w-full max-w-[280px] rounded-full">

@@ -230,4 +230,6 @@ export const esShopOrders: Record<keyof typeof enShopOrders, string> = {
   "sho.cx.saving": "Guardando…",
   "sho.cx.report": "Reportar que no vino",
   "sho.cx.notNow": "Ahora no",
+  // Q3-47 (V-451).
+  "sho.sheet.yourOrder": "Su pedido",
 };

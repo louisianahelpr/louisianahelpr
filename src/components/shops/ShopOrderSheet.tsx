@@ -94,7 +94,7 @@ function orderRefusalDetail(err: unknown): string | null {
  * loading when the bar mounted) the bar's observer never attached and the bar covered the note box and hold terms
  * again (S2-028), and in the error / no-open-days states its tap scrolled nowhere.
  */
-export default function ShopOrderSheet(props: { shopId: string; /** The shop's hours (Q2793: today greys out after closing). */ hours?: readonly ShopHour[] }) {
+export default function ShopOrderSheet(props: { shopId: string; /** The shop's hours (Q2793: today greys out after closing). */ hours?: readonly ShopHour[]; /** Q3-47 (V-449): the shop's area, for the pickup box. */ areaLabel?: string | null }) {
   return (
     <div id="shop-order-sheet" className="scroll-mt-20 empty:hidden">
       <ShopOrderSheetBody {...props} />
@@ -102,7 +102,7 @@ export default function ShopOrderSheet(props: { shopId: string; /** The shop's h
   );
 }
 
-function ShopOrderSheetBody({ shopId, hours }: { shopId: string; hours?: readonly ShopHour[] }) {
+function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hours?: readonly ShopHour[]; areaLabel?: string | null }) {
   // SHO-197: re-draws when the member switches language; the words come from tr().
   useLanguage();
   // The first-time account setup fee shop-checkout adds (20261105181603 B; Declutter's BuyerTotal reads the same hook).
@@ -153,7 +153,7 @@ function ShopOrderSheetBody({ shopId, hours }: { shopId: string; hours?: readonl
   if (items.isLoading || terms.isLoading || options.isLoading || preorders.isLoading) {
     return (
       <section className="space-y-2" aria-labelledby={headId} role="status" aria-label={tr("sho.sheet.loading")}>
-        <h2 id={headId} className="text-ds-13 font-semibold">{tr("sho.sheet.order")}</h2>
+        <h2 id={headId} className="text-ds-13 font-semibold">{tr("sho.sheet.yourOrder")}</h2>
         <Skeleton className="h-32 w-full rounded-2xl" />
       </section>
     );
@@ -161,7 +161,7 @@ function ShopOrderSheetBody({ shopId, hours }: { shopId: string; hours?: readonl
   if (terms.isError || !t || options.isError || preorders.isError) {
     return (
       <section className="space-y-2" aria-labelledby={headId}>
-        <h2 id={headId} className="text-ds-13 font-semibold">{tr("sho.sheet.order")}</h2>
+        <h2 id={headId} className="text-ds-13 font-semibold">{tr("sho.sheet.yourOrder")}</h2>
         <div role="alert" className="space-y-2">
           <p className="text-ds-13">{shopsErrorMessage(terms.error ?? options.error ?? preorders.error)}</p>
           <Button type="button" variant="outline" size="sm" onClick={() => { void terms.refetch(); void options.refetch(); void preorders.refetch(); }} disabled={terms.isFetching || options.isFetching || preorders.isFetching}>
@@ -307,7 +307,7 @@ function ShopOrderSheetBody({ shopId, hours }: { shopId: string; hours?: readonl
   return (
     <section className="space-y-4 rounded-2xl border border-border bg-card p-4" aria-labelledby={headId}>
       <div className="space-y-1">
-        <h2 id={headId} className="text-ds-13 font-semibold">{tr("sho.sheet.order")}</h2>
+        <h2 id={headId} className="text-ds-13 font-semibold">{tr("sho.sheet.yourOrder")}</h2>
         {preorder ? <p className="text-ds-11 text-muted-foreground">{tr("sho.sheet.preorderNow")}</p> : (
           <p className="text-ds-11 text-muted-foreground">{shopWords(ORDER_HOLD_TEXT)}</p>
         )}
@@ -483,7 +483,7 @@ function ShopOrderSheetBody({ shopId, hours }: { shopId: string; hours?: readonl
         <p className="rounded-xl bg-muted/60 p-3 text-ds-11 text-muted-foreground" data-testid="shop-order-service-how">
           {atHome ? tr("sho.sheet.serviceHowHome") : tr("sho.sheet.serviceHow")}
         </p>
-      ) : <HandoverModeNote shopId={shopId} />}
+      ) : <HandoverModeNote shopId={shopId} areaLabel={areaLabel} />}
       {preorder ? <PreorderChargeBox preorder={preorder} /> : (
         <div className="space-y-1 rounded-xl bg-muted/60 p-3" data-testid="shop-order-cancel-policy">
           <p className="text-ds-13 font-semibold">{policy.label}</p>

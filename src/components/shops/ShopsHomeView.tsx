@@ -144,7 +144,8 @@ export default function ShopsHomeView() {
   const tabs = desktop ? <SectionTabs label={t("shb.title")} tabs={tabsShown} value={tab} onChange={setTab} /> : listBack;
   return (
     // ONE search on Browse ("Search shops"); Explore's "Search all sections" only on the other tabs on desktop (owner 2026-10-21).
-    <SectionScreen section="shops" title={t("nav.shops")} tabs={tabs} globalSearch={desktop && tab !== "browse"}
+    // Q3-47 (V-437): Browse says in one line what Shops is; How Shops works (below) gives the steps.
+    <SectionScreen section="shops" title={t("nav.shops")} subtitle={tab === "browse" ? t("shb.subtitle") : undefined} tabs={tabs} globalSearch={desktop && tab !== "browse"}
       searchSlot={tab === "browse"} search={desktop || tab === "browse" ? undefined : <SectionSearchBar noun="shops" home="/shops" />}
       mine={desktop ? undefined : myShops(shopToDo)} showAdd={known} add={add}
       fab={desktop || !known ? undefined : <SectionCreateFab section="shops" text={t("shb.openShop")} add={add} />}>

@@ -6,11 +6,11 @@
  * card follows the language, and a member whose Shops is still closed gets Browse Declutter + Go home (Browse shops
  * went to "Coming soon", a loop).
  *
- * @mutate src/components/shops/shopsUi.tsx |           user && shopsOpen ? ( |           user ? (
+ * @mutate src/components/shops/shopsUi.tsx |   const member = !!user && shopsOpen; |   const member = !!user;
  * @mutate src/components/shops/shopsUi.tsx |         title={title ?? tr("shb.un.title")} |         title={title ?? "This shop isn't taking orders right now."}
  *
- * @mutate src/components/shops/shopsUi.tsx |              <Link to="/shops">{tr("shb.un.browseShops")}</Link> |               <Link to="/home">{tr("shb.un.browseShops")}</Link>
- * @mutate src/components/shops/shopsUi.tsx |         body={sameAsTitle ? tr("shb.un.body") : body} |         body={body ?? ""}
+ * @mutate src/components/shops/shopsUi.tsx | <Link to="/shops">{tr("shb.un.browseShops")}</Link> | <Link to="/home">{tr("shb.un.browseShops")}</Link>
+ * @mutate src/components/shops/shopsUi.tsx | body={sameAsTitle ? tr(member ? "shb.un.body" : "shb.un.bodyGuest") : body} | body={body ?? ""}
  */
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";

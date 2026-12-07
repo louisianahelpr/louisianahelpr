@@ -12,7 +12,7 @@
  * @mutate src/lib/i18n/enHome.ts | it reaches your wallet {days} days after the job is approved | it reaches your wallet {days} days after approval
  * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx | const payoutsDone = profile?.stripe_payouts_enabled === true; | const payoutsDone = !!profile?.stripe_account_id;
  * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx | feeStamp={{ helper_fee_flat_cents: j.helper_fee_flat_cents, helper_fee_percent: j.helper_fee_percent }} | feeStamp={null}
- * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx |       {alertsOff && !withGuide && ( |       {true && (
+ * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx |       {alertsOff && !withGuide && <JobAlertsCard |       {true && <JobAlertsCard
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
@@ -23,6 +23,8 @@ import { STANDARD_PAYOUT_DAYS_AFTER_APPROVAL, STANDARD_PAYOUT_PHRASE } from "../
 import { STANDARD_PAYOUT_WINDOW, STANDARD_PAYOUT_WINDOW_DAYS } from "@/lib/payoutTiming";
 
 const src = blankComments(readFileSync(join(resolve(__dirname, "..", ".."), "src/pages/home/homeDashboard/FirstJobHome.tsx"), "utf8"));
+// The "is this member new, are alerts off" read is its own file (Q178: every Home asks it, only a new member's draws the cards).
+const stateSrc = blankComments(readFileSync(join(resolve(__dirname, "..", ".."), "src/pages/home/homeDashboard/firstJobState.ts"), "utf8"));
 
 describe("board 189: the first-job Home says only what is true", () => {
   it("payout copy comes from the shared constants, with no typed day count or fee", () => {
@@ -45,8 +47,9 @@ describe("board 189: the first-job Home says only what is true", () => {
   it("steps read the real profile, and the alerts card waits for alerts to be off", () => {
     expect(src).not.toMatch(/Verify your ID|openIdentityCheck|hasIdBadge/);
     expect(src).toMatch(/const payoutsDone = profile\?\.stripe_payouts_enabled === true;[\s\S]*?done: payoutsDone/);
-    expect(src).toMatch(/\{alertsOff && !withGuide && \(/);
-    expect(src).toMatch(/prefs\.job_matches === false && prefs\.email_job_matches === false/);
+    // FTU-0101: the card is its own component now (it turns alerts on in place); the same condition shows it.
+    expect(src).toMatch(/\{alertsOff && !withGuide && <JobAlertsCard /);
+    expect(stateSrc).toMatch(/prefs\.job_matches === false && prefs\.email_job_matches === false/);
   });
 
   // AUD31-65 (audit 10-31, Leftovers: first hour): with identity_check on, a new member's "Get your first job" listed

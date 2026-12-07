@@ -10,7 +10,7 @@
  * @mutate src/pages/home/homeDashboard/needsYouTodos.ts |   return tr("todo.by", { task, day: day.replace(",", "") }); |   return `${task} · by ${day.replace(",", "")}`;
  * @mutate src/pages/home/homeDashboard/needsYouTodos.ts | toLocaleString(getLang() === "es" ? "es-US" : "en-US", { | toLocaleString("en-US", {
  * @mutate src/pages/home/homeDashboard/needsYouTodos.ts | ?? (line.id === "on_the_way" ? tr("todo.onTheWayTask") : todoTask(a.job!, "helpr", line, now, { application: a.status })), | ?? (todoTask(a.job!, "helpr", line, now, { application: a.status })),
- * @mutate src/pages/home/homeDashboard/needsYouTodos.ts |         meta: tr("todo.shopMeta"), |         meta: "Your shop · waiting for your answer",
+ * @mutate src/pages/home/homeDashboard/needsYouTodos.ts |         meta: Number.isFinite(due) ? `${tr("todo.shopSide")} · ${by(due)}` : tr("todo.shopMeta"), |         meta: Number.isFinite(due) ? `Your shop · ${by(due)}` : "Your shop · waiting for your answer",
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
@@ -47,7 +47,10 @@ describe("Home's To-do lines follow the language (F260q)", () => {
 
   it("English: the old words", () => {
     const [shop, posted] = deriveNeedsYouTodos(inputs, NOW);
-    expect(shop).toMatchObject({ title: "Answer an order for your shop", meta: "Your shop · waiting for your answer", action: "Answer order" });
+    // SHO-228 (Q2-05 review): the shop line carries its 24-hour answer deadline; with no accept_by, the old words.
+    expect(shop).toMatchObject({ title: "Answer an order for your shop", action: "Answer order" });
+    expect(shop.meta).toMatch(/^Your shop · by Sat 1:00\sPM$/);
+    expect(deriveNeedsYouTodos({ ...inputs, shopOrders: [{ ...order, accept_by: null }] }, NOW).find((x) => x.section === "shops")?.meta).toBe("Your shop · waiting for your answer");
     expect(posted).toMatchObject({ title: "Review 3 applicants", meta: "You posted · Mow the lawn", action: "See applicants" });
     expect(withTodoBy("Do it", ahead, NOW)).toBe("Do it · by Sun 8:00 AM");
   });
@@ -56,7 +59,9 @@ describe("Home's To-do lines follow the language (F260q)", () => {
     setLang("es");
     await ensureLangLoaded();
     const [shop, posted] = deriveNeedsYouTodos(inputs, NOW);
-    expect(shop).toMatchObject({ title: "Responda un pedido de su tienda", meta: "Su tienda · esperando su respuesta", action: "Responder pedido" });
+    expect(shop).toMatchObject({ title: "Responda un pedido de su tienda", action: "Responder pedido" });
+    expect(shop.meta).toMatch(/^Su tienda · antes del sáb 1:00\sp\.\s?m\.$/);
+    expect(deriveNeedsYouTodos({ ...inputs, shopOrders: [{ ...order, accept_by: null }] }, NOW).find((x) => x.section === "shops")?.meta).toBe("Su tienda · esperando su respuesta");
     expect(posted).toMatchObject({ title: "Revise 3 solicitantes", meta: "Usted publicó · Mow the lawn", action: "Ver solicitantes" });
     const by = withTodoBy("Hágalo", ahead, NOW);
     expect(by).toMatch(/^Hágalo · antes del dom/);

@@ -173,7 +173,7 @@ export const PolicyRowItem = ({ icon: Icon, title, body, warning, searchText, an
           {title}
         </h3>
         {/* V-626: on a phone the body takes the card's whole width (the indent and rule cost about 40px a line). */}
-        <div className="pt-2 text-ds-13 text-muted-foreground space-y-1.5 mt-1 max-w-[72ch] sm:pl-3 sm:border-l-2 border-border/40 sm:ml-5" data-policy-row-body="">
+        <div className="pt-2 text-ds-13 text-foreground space-y-1.5 mt-1 max-w-[72ch] sm:pl-3 sm:border-l-2 border-border/40 sm:ml-5" data-policy-row-body="">
           {body}
         </div>
       </div>
@@ -211,7 +211,7 @@ export const PolicyRowItem = ({ icon: Icon, title, body, warning, searchText, an
         />
       </CollapsibleTrigger>
       <CollapsibleContent className="data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up overflow-hidden">
-        <div className="px-3 pt-2 pb-3 text-ds-11 text-muted-foreground space-y-1.5 border-l-2 border-border/40 ml-5 my-1 max-w-[72ch]" data-policy-row-body="">
+        <div className="px-3 pt-2 pb-3 text-ds-11 text-foreground space-y-1.5 border-l-2 border-border/40 ml-5 my-1 max-w-[72ch]" data-policy-row-body="">
           {isSearching ? highlightChildren(body, query) : body}
         </div>
       </CollapsibleContent>

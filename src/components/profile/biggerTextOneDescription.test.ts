@@ -7,7 +7,7 @@
  * onToggleSeniorMode in JSX) must show BIGGER_TEXT_LABEL and BIGGER_TEXT_SUB, and no file keeps its own words.
  * Polish audit 11-27 #134: the switch is drawn in ONE place now (Color and text); Settings lost its copy.
  */
-// @mutate src/components/profile/AccessibilityTab.tsx | <p className="text-ds-11 text-muted-foreground mt-0.5">{wordInLang("acct.biggerSub", BIGGER_TEXT_SUB)}</p> | <p className="text-ds-11 text-muted-foreground mt-0.5">Larger text and bigger tap targets</p>
+// @mutate src/components/profile/AccessibilityTab.tsx | <p className="text-ds-13 text-muted-foreground mt-0.5">{wordInLang("acct.biggerSub", BIGGER_TEXT_SUB)}</p> | <p className="text-ds-13 text-muted-foreground mt-0.5">Larger text and bigger tap targets</p>
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { readdirSync } from "@/test/helpers/trackedFiles";

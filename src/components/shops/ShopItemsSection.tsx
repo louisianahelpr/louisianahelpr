@@ -21,11 +21,13 @@ import {
   type ShopItem,
   type ShopItemStatus,
 } from "@/lib/shops/items";
+import { shopWords } from "@/lib/shops/shopWords";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import ShopItemEditor from "./ShopItemEditor";
 import ShopItemOptionsEditor from "./ShopItemOptionsEditor";
 import ShopItemPreorderEditor from "./ShopItemPreorderEditor";
 import { fetchItemOptions } from "@/lib/shops/variants";
+import { fetchItemPreorders } from "@/lib/shops/preorders";
 import ShopDailyCap from "./ShopDailyCap";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
@@ -38,17 +40,17 @@ const STATUS_LABEL: Record<ShopItemStatus, string> = {
   rejected: "Not approved",
 };
 
-function ItemRow({ item, onEdit, onTakeDown, busy }: { item: ShopItem; onEdit: () => void; onTakeDown: () => void; busy: boolean }) {
+function ItemRow({ item, onEdit, onTakeDown, busy, editLocked }: { item: ShopItem; onEdit: () => void; onTakeDown: () => void; busy: boolean; editLocked: boolean }) {
   return (
     <li className="flex flex-col gap-2 rounded-xl border border-border p-3 sm:flex-row sm:items-center">
       <div className="min-w-0 flex-1">
         <p className="font-semibold [overflow-wrap:anywhere]">{item.title}</p>
         <p className="text-ds-11 text-muted-foreground">
-          {STATUS_LABEL[item.status]} · {formatItemPrice(item.price_cents)} · {SHOP_ITEM_TYPE_LABEL[item.subtype] ?? "Item"} · {readinessLabel(item)}
+          {STATUS_LABEL[item.status]} · {formatItemPrice(item.price_cents)} · {shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? "Item")} · {readinessLabel(item)}
         </p>
       </div>
       <div className="flex shrink-0 gap-2">
-        <Button type="button" size="sm" variant="outline" onClick={onEdit} disabled={busy}>Edit</Button>
+        <Button type="button" size="sm" variant="outline" onClick={onEdit} disabled={busy || editLocked}>Edit</Button>
         <Button type="button" size="sm" variant="outline" onClick={onTakeDown} disabled={busy}>
           {item.status === "draft" ? "Delete" : "Take down"}
         </Button>
@@ -63,13 +65,19 @@ function ItemRow({ item, onEdit, onTakeDown, busy }: { item: ShopItem; onEdit: (
  * screen titled "Add an item" (shops audit 11-10 F4: the editor sat at the very bottom of "Edit my shop", under the
  * pickup address, FAQs and daily limit). `onTitle` gives that screen its title ("Add an item", then "Edit item" once
  * the new item is saved); `onLeave` takes the member back to "Edit my shop" when they are done.
+ * SHO-041: `lockedNote` (a hidden shop, or Shops paused for the owner) disables adding and editing and says why (the
+ * server refuses both); Take down still works. `capLockedNote` does the same for the daily limit. `onAdd` lets the
+ * page ask about unsaved edits before "Add an item" leaves it (SHO-046).
  */
-export default function ShopItemsSection({ shopId, ownerId, startAdding = false, onTitle, onLeave }: {
+export default function ShopItemsSection({ shopId, ownerId, startAdding = false, onTitle, onLeave, lockedNote = null, capLockedNote = null, onAdd }: {
   shopId: string;
   ownerId: string;
   startAdding?: boolean;
   onTitle?: (title: string) => void;
   onLeave?: () => void;
+  lockedNote?: string | null;
+  capLockedNote?: string | null;
+  onAdd?: () => void;
 }) {
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -77,6 +85,9 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
   const items = useQuery({ queryKey: ["shops", "items", shopId], queryFn: () => fetchShopItems(shopId) });
   // Which items have option lists (the Options section below the editor reads the same query).
   const options = useQuery({ queryKey: ["shops", "item-options", shopId], queryFn: () => fetchItemOptions(shopId) });
+  // SHO-357: which items are preorders (the Preorder section below the editor reads the same query). Not in the gate: the
+  // editor mounting on a failed read starts it again, and the gate would then unmount the editor.
+  const preorders = useQuery({ queryKey: ["shops", "item-preorders", shopId], queryFn: () => fetchItemPreorders(shopId) });
   // One gate (oneLoadingGatePerScreen): the rows and which of them have options paint together.
   const listLoading = items.isLoading || options.isLoading;
   const [editing, setEditing] = useState<string | "new" | null>(startAdding ? "new" : null);
@@ -108,7 +119,7 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
   return (
     <section className="space-y-4 pb-8" aria-labelledby={startAdding ? undefined : "shop-my-items"} aria-label={startAdding ? "Item" : undefined}>
       {!startAdding && <h2 id="shop-my-items" className="text-base font-semibold">Items</h2>}
-      {!startAdding && <ShopDailyCap shopId={shopId} />}
+      {!startAdding && <ShopDailyCap shopId={shopId} lockedNote={capLockedNote} />}
       {listLoading ? (
         <div role="status" aria-label="Loading your items" className="space-y-2">
           <Skeleton className="h-16 w-full rounded-xl" />
@@ -164,9 +175,12 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
               <>
                 {/* Variants (20261106165310): option lists for a saved item. S2-003: not for a download, whose checkout
                     charges one price and never asks for an option. SHO-109: above Publish, so they are seen first. */}
-                {open.kind !== "digital" && (
-                  <ShopItemOptionsEditor shopId={shopId} itemId={open.id} basePriceCents={open.price_cents} onDirtyChange={setOptionsDirty} />
-                )}
+                {/* SHO-357: nor for a preorder, which has one price (an item that already has both keeps the editor, to fix it). */}
+                {open.kind !== "digital" && (preorders.data?.has(open.id) && !options.data?.has(open.id) ? (
+                  <p className="text-ds-13 text-muted-foreground" data-testid="shop-item-options-preorder">{t("shb.err.optionsOnPreorder")}</p>
+                ) : (
+                  <ShopItemOptionsEditor shopId={shopId} itemId={open.id} basePriceCents={open.price_cents} onDirtyChange={setOptionsDirty} noStock={open.kind === "rental"} />
+                ))}
                 {/* Preorders (20261108184654): sell a made, home-food or farm item before it is made. */}
                 <ShopItemPreorderEditor shopId={shopId} item={open} hasOptions={!!options.data?.has(open.id)} onDirtyChange={setPreorderDirty} />
               </>
@@ -190,13 +204,14 @@ export default function ShopItemsSection({ shopId, ownerId, startAdding = false,
           ) : (
             <ul className="space-y-2">
               {list.map((i) => (
-                <ItemRow key={i.id} item={i} busy={withdraw.isPending} onEdit={() => setEditing(i.id)} onTakeDown={() => setTakeDown(i)} />
+                <ItemRow key={i.id} item={i} busy={withdraw.isPending} editLocked={!!lockedNote} onEdit={() => setEditing(i.id)} onTakeDown={() => setTakeDown(i)} />
               ))}
             </ul>
           )}
-          <Button type="button" className="btn-grad-primary w-full" onClick={() => navigate("/shops/mine#add-item")}>
+          <Button type="button" className="btn-grad-primary w-full" disabled={!!lockedNote} onClick={onAdd ?? (() => navigate("/shops/mine#add-item"))}>
             Add an item
           </Button>
+          {lockedNote && <p className="text-ds-11 text-muted-foreground" data-testid="shop-items-locked">{lockedNote}</p>}
         </>
       )}
       <BrandConfirmDialog

@@ -13,7 +13,7 @@
  * @mutate src/components/profile/AvatarCropDialogView.tsx | "Position your photo" | "Position Your Photo"
  * @mutate src/components/PhotoProof.tsx | "After"} photos`} | "After"} Photos`}
  * @mutate src/lib/i18n/enMessages.ts | "msg.editTitle": "Edit message", | "msg.editTitle": "Edit Message",
- * @mutate src/components/profile/EarningsTab.tsx | "Unlock instant cash out" | "Unlock Instant Cash out"
+ * @mutate src/components/profile/earningsTab/InstantPayoutUpgradeSheet.tsx | "Unlock instant cash out" | "Unlock Instant Cash out"
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -224,7 +224,11 @@ describe("every pop-up title is sentence case", () => {
     // 250 (fix queue 12-3 Q4-09, FTU-0593): +1 "Save before you preview?" (ProfileEditForm, Preview with unsaved edits).
     // Measured 12-5 on the rebased branch: with train/ftux-1203's own ProfileEditForm the parser reads 249 (the train
     // said 250 and was red), so 249 + 1 = 250.
-    expect(all.length).toBe(250);
+    // 255 (fix queue 12-3 Q1-25, SHO-386, measured 12-6): train/ftux-1203 reads 254 (with this branch's ShopTalk.tsx put
+    // back to the train's, the parser read 254, so the train was red); +1 "Block {name}?" (ShopTalk's block confirm).
+    // 256 (fix queue 12-3 Q2-02, SHO-069, measured 12-6): +1 "Pause your shop?" (ShopPauseRow's BrandConfirmDialog).
+    // 257 (fix queue 12-3 Q2-08, SHO-196): +1 "Couldn't do the work?" (ShopOrderCancel, an at-home service's no-show).
+    expect(all.length).toBe(257);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

@@ -112,6 +112,12 @@ const json = (body: unknown, status = 200) =>
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+/**
+ * SHO-355: the service types that hand a thing back (a repaired item, cleaned or altered clothes, a cleaned rug), so a
+ * delivery can carry it. Any other service takes no delivery (service_no_delivery). The client's list is
+ * SHOP_HAND_BACK_SERVICE_TYPES (src/lib/shops/items.ts); src/test/fixQueue1203/q1-24.test.tsx holds the two equal.
+ */
+const HAND_BACK_SERVICE_TYPES: readonly string[] = ["item_repair", "clothes_cleaning", "clothing_alterations", "fabric_cleaning"];
 /** Stripe's minimum Checkout lifetime is 30 minutes; one more for clock skew. */
 const PAGE_LIFETIME_S = 31 * 60;
 /** Only on the paths that open a payment page before any charge (order, buy_digital, pay_balance). */
@@ -180,9 +186,15 @@ async function readOrder(admin: Db, orderId: string): Promise<OrderMoneyRow | nu
 async function stripeForOrder(
   admin: Db, o: Pick<OrderMoneyRow, "buyer_id" | "seller_id" | "payment_livemode" | "stripe_checkout_session_id">, kind: MoneyKind,
 ): Promise<Stripe> {
-  const mode = shopOrderMode({ livemode: o.payment_livemode, checkout_session_id: o.stripe_checkout_session_id })
+  return stripeFor(await stripeModeForOrder(admin, o, kind));
+}
+
+/** The Stripe mode of an order's existing money (stripeForOrder's choice), for a caller that also needs the mode. */
+async function stripeModeForOrder(
+  admin: Db, o: Pick<OrderMoneyRow, "buyer_id" | "seller_id" | "payment_livemode" | "stripe_checkout_session_id">, kind: MoneyKind,
+): Promise<StripeMode> {
+  return shopOrderMode({ livemode: o.payment_livemode, checkout_session_id: o.stripe_checkout_session_id })
     ?? await stripeModeForParties(admin, [o.buyer_id, o.seller_id], { kind });
-  return stripeFor(mode);
 }
 
 /** The shop's private pickup address as a Stripe Tax address (the place a pickup sale is sourced to). */
@@ -386,7 +398,7 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
   const itemIds = askedLines.map((l) => (l && typeof l === "object" ? (l as { item_id?: unknown }).item_id : null))
     .filter((id): id is string => typeof id === "string" && UUID_RE.test(id));
   if (itemIds.length > 0) {
-    const { data: atRows, error: atErr } = await admin.from("shop_items").select("id, subtype, at_buyer").in("id", itemIds);
+    const { data: atRows, error: atErr } = await admin.from("shop_items").select("id, kind, subtype, at_buyer").in("id", itemIds);
     if (atErr) {
       console.error(`[shop-checkout] item read failed: ${atErr.message}`);
       return json({ error: TRY_AGAIN }, 503);
@@ -396,6 +408,10 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
     if (atHome && !serviceAddress) return json({ error: "service_address_needed" }, 400);
     // Restack (l106 + delivery): work done at the buyer's place has nothing to deliver.
     if (atHome && delivery) return json({ error: "at_buyer_no_delivery" }, 409);
+    // SHO-355: a haircut, a lesson or lawn care hands nothing back, so it takes no shop or Helpr delivery.
+    const nothingToHandBack = ((atRows ?? []) as Array<{ kind?: string; subtype: string }>)
+      .some((r) => r.kind === "service" && !HAND_BACK_SERVICE_TYPES.includes(r.subtype));
+    if (nothingToHandBack && delivery) return json({ error: "service_no_delivery" }, 409);
   }
   // Delivery: the drop-off is geocoded BEFORE the order freezes (shops_request_order retires the buyer's previous
   // page, so nothing that can fail on the address may run after it), and on the server, never from the client.
@@ -542,6 +558,15 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
     const { error: purgeErr } = await admin.from("shop_order_delivery_addresses").delete().eq("order_id", o.id);
     if (purgeErr) console.error(`[shop-checkout] order ${o.id} delivery address not purged: ${purgeErr.message}`);
     return json({ error: "at_buyer_no_delivery" }, 409);
+  }
+  // SHO-355: the frozen line is the truth here too. A service line with no tax_kind is one that hands nothing back
+  // (shop_order_line_snapshot_tax_kind sets tax_kind only for the four hand-back types), so it takes no delivery.
+  if (lines.some((l) => l.kind === "service" && !l.tax_kind) && fulfillment !== "pickup") {
+    const { error: closeErr } = await asBuyer.rpc("shops_cancel_order_request", { p_order_id: o.id });
+    if (closeErr) console.error(`[shop-checkout] order ${o.id} not closed after a service came with a delivery: ${closeErr.message}`);
+    const { error: dropErr } = await admin.from("shop_order_delivery_addresses").delete().eq("order_id", o.id);
+    if (dropErr) console.error(`[shop-checkout] order ${o.id} delivery address not purged after service_no_delivery: ${dropErr.message}`);
+    return json({ error: "service_no_delivery" }, 409);
   }
   let calcAddress: PickupTaxAddress = taxAddress;
   if (atHome) {
@@ -1420,7 +1445,8 @@ async function adminSettleHeldRefund(body: Record<string, unknown>, userId: stri
   if (!row) return json({ error: "refund_not_found" }, 404);
   const o = await readOrder(admin, row.order_id as string);
   if (!o?.stripe_payment_intent_id) return json({ error: "refund_not_found" }, 404);
-  const refund = await retrieveRefund(await stripeForOrder(admin, o, "read"), refundId);
+  const mode = await stripeModeForOrder(admin, o, "read");
+  const refund = await retrieveRefund(stripeFor(mode), refundId);
   if (!refund) return json({ error: "refund_not_found" }, 404);
   const refundPi = typeof refund.payment_intent === "string" ? refund.payment_intent : refund.payment_intent?.id ?? null;
   // 11-07 (option B): a two-charge order's refund made on the rest's payment is settled with "other: <the refund ids>"
@@ -1444,6 +1470,8 @@ async function adminSettleHeldRefund(body: Record<string, unknown>, userId: stri
       message: `Refund ${refundId} gave the buyer $${(Number(refund.amount) / 100).toFixed(2)}; this order's refund owed $${(Number(settled.owed_cents ?? 0) / 100).toFixed(2)}. `
         + `The $${(Number(settled.over_refunded_cents) / 100).toFixed(2)} difference (the card fee and its tax the app keeps) went back too: recover it or record why.`,
       fields: { ShopRefund: rowId, Order: String(row.order_id), Refund: refundId, Admin: userId },
+      // SHO-259 (14#14): a Stripe TEST-mode order's settle never pages the owner (test data never reaches her).
+      stripeTestMode: mode === "test",
     });
   }
   return json({ settled: true, result: settled.result ?? null, over_refunded_cents: Number(settled.over_refunded_cents ?? 0) });

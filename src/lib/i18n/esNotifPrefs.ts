@@ -12,7 +12,7 @@ export const esNotifPrefs: Record<keyof typeof enNotifPrefs, string> = {
   "np.l.new_offers": "Ofertas de trabajo",
   "np.l.job_applications": "Postulaciones",
   "np.l.job_updates": "Cambios en mis trabajos",
-  "np.l.job_matches": "Trabajos para usted",
+  "np.l.job_matches": "Alertas de trabajos nuevos",
   "np.l.transit_updates": "Helpr en camino",
   "np.l.work_status": "Avance del Helpr",
   "np.l.payments": "Recibos y reembolsos",
@@ -107,7 +107,7 @@ export const esNotifPrefs: Record<keyof typeof enNotifPrefs, string> = {
   "np.sms.turnOn": "Activar alertas por texto",
   "np.sms.turnOff": "Apagar alertas por texto",
   "np.sms.goTo": "Los textos van a",
-  "np.sms.what": "Solo enviamos un texto cuando algo lo necesita a usted y no lo ha visto en la app después de unos minutos: ofertas de trabajo, postulaciones, cambios y problemas en sus trabajos, compras, recogidas, ofertas y reembolsos de Declutter, problemas de pago o de depósito, y mensajes nuevos. Nada que no sea urgente entre las 9pm y las 8am (espera hasta la mañana). Los textos nunca incluyen nombres ni direcciones. Responda STOP a cualquier texto para dejar de recibirlos.",
+  "np.sms.what": "Solo enviamos un texto cuando algo lo necesita a usted y no lo ha visto en la app después de unos minutos: ofertas de trabajo, postulaciones, cambios y problemas en sus trabajos, compras, recogidas, ofertas y reembolsos de Declutter, un pedido de Shops que espera su respuesta, problemas de pago o de depósito, y mensajes nuevos. Nada que no sea urgente entre las 9pm y las 8am (espera hasta la mañana). Los textos nunca incluyen nombres ni direcciones. Responda STOP a cualquier texto para dejar de recibirlos.",
   "np.sms.tryAgain": "Intentar de nuevo",
   "np.sms.onToast": "Las alertas por texto están activas.",
   "np.sms.saveErr": "No pudimos guardar eso. Intente de nuevo.",
@@ -170,4 +170,5 @@ export const esNotifPrefs: Record<keyof typeof enNotifPrefs, string> = {
   "np.shops.body": "Su tienda y lo que pide a las tiendas. Todo sigue llegando a su Buzón.",
   "np.shops.row": "Notificaciones",
   "np.shops.rowHint": "Elija cómo se entera de pedidos, mensajes y novedades de su tienda.",
+  "np.d.job_matches": "Cada trabajo nuevo que se publica en Luisiana, y sus búsquedas de trabajos guardadas. Apáguelo si no está buscando trabajo.",
 };

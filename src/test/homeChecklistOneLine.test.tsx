@@ -4,15 +4,15 @@
  * step not done>" that goes where that step is done. "How you get paid" is one row whose full words open on "Read
  * more" (the words themselves are unchanged; firstJobHomeTruth holds them to the shared constants).
  *
- * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx |   const next = steps.find((s) => !s.done); |   const next = steps[0];
- * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx |   const doneCount = steps.filter((s) => s.done).length; |   const doneCount = steps.length;
+ * @mutate src/pages/home/homeDashboard/ChecklistProgress.tsx |   const next = steps.find((s) => !s.done); |   const next = steps[0];
+ * @mutate src/pages/home/homeDashboard/ChecklistProgress.tsx |   const doneCount = steps.filter((s) => s.done).length; |   const doneCount = steps.length;
  * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx |         <details className="group"> |         <details open className="group">
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { ChecklistProgress } from "@/pages/home/homeDashboard/FirstJobHome";
+import { ChecklistProgress } from "@/pages/home/homeDashboard/ChecklistProgress";
 import { blankComments } from "./helpers/blankNonCode";
 
 const read = (p: string) => blankComments(readFileSync(join(__dirname, "..", "..", p), "utf8"));

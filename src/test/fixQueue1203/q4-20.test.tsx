@@ -8,7 +8,7 @@
  * @mutate src/components/admin/settings/CategorySuggestionsCard.tsx |     queryFn: async () => withoutTestRows(await fetchCategorySuggestions("pending")), |     queryFn: async () => fetchCategorySuggestions("pending"),
  * @mutate src/components/admin/AdminShopsOrders.tsx |   return p.on_hold \|\| p.status === "held_for_review" \|\| (p.status === "failed" && p.attempts >= 3); |   return true;
  * @mutate src/components/admin/adminRailBadges.ts |   if (id === "shops" && (openQueues.shops ?? 0) > 0) return openQueues.shops; |
- * @mutate supabase/migrations/20261203210504_shops_admin_review_words.sql |        AND k.removed_at IS NULL AND k.expires_at > now()) THEN |        AND false) THEN
+ * @mutate supabase/migrations/20261206202741_shops_my_strikes_notes_and_strike_links.sql |        AND k.removed_at IS NULL AND k.expires_at > now()) THEN |        AND false) THEN
  */
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";

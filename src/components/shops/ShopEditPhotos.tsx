@@ -1,6 +1,9 @@
 /**
  * Edit my shop's "Logo, cover and photos" section (split out of ShopEditView.tsx, a god component, on 2026-12-03).
  * SHO-038: id="photos" is where ShopSetupCard's /shops/mine#photos link lands.
+ * SHO-041: `lockedNote` (a hidden shop, or Shops paused for the owner) disables adding and says why: the
+ * server refuses it (shop_hidden / shop_strikes_blocked). Remove is off only while the shop is hidden (`removeLocked`):
+ * shops_remove_photo checks no strikes, so an owner at 3 strikes can still take a picture down.
  */
 import { Button } from "@/components/ui/button";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
@@ -26,12 +29,15 @@ function PhotoPicker({ label, kind, onPick, busy }: { label: string; kind: ShopP
   );
 }
 
-export default function ShopEditPhotos({ photos, busy, onAdd, onRemove }: {
+export default function ShopEditPhotos({ photos, busy: working, lockedNote = null, removeLocked = false, onAdd, onRemove }: {
   photos: { id: string; kind: ShopPhotoKind; storage_path: string }[];
   busy: boolean;
+  lockedNote?: string | null;
+  removeLocked?: boolean;
   onAdd: (kind: ShopPhotoKind, file: File) => void;
   onRemove: (photoId: string) => void;
 }) {
+  const busy = working || !!lockedNote;
   return (
     <section id="photos" className="scroll-mt-20 space-y-2" aria-labelledby="shop-edit-photos">
       <h2 id="shop-edit-photos" className="text-ds-13 font-medium">Logo, cover and photos</h2>
@@ -40,6 +46,7 @@ export default function ShopEditPhotos({ photos, busy, onAdd, onRemove }: {
         <PhotoPicker label="Choose cover" kind="cover" busy={busy} onPick={onAdd} />
         <PhotoPicker label="Add a photo" kind="gallery" busy={busy} onPick={onAdd} />
       </div>
+      {lockedNote && <p className="text-ds-11 text-muted-foreground" data-testid="shop-photos-locked">{lockedNote}</p>}
       {photos.length > 0 && (
         <ul className="grid grid-cols-3 gap-2">
           {photos.map((p) => (
@@ -53,7 +60,7 @@ export default function ShopEditPhotos({ photos, busy, onAdd, onRemove }: {
                 size="sm"
                 variant="outline"
                 className="absolute bottom-1 right-1 px-2 text-ds-11"
-                disabled={busy}
+                disabled={working || removeLocked}
                 onClick={() => onRemove(p.id)}
               >
                 Remove

@@ -74,11 +74,19 @@ export function isSmsKind(v: unknown): v is SmsKind {
   return typeof v === "string" && Object.prototype.hasOwnProperty.call(PHRASES, v);
 }
 
-/** The in-app path a text links to. Only a well-formed uuid is ever embedded. */
-export function smsLinkPath(kind: SmsKind, jobId: unknown): string {
+/**
+ * SHO-474: the fixed screens a claim's `link` may name (sms_claim_due, 20261206172242). Anything else in it is ignored,
+ * so a notice's own link text can never reach a text.
+ */
+const SMS_FIXED_LINKS = new Set(["/shops/dashboard"]);
+
+/** The in-app path a text links to. Only a well-formed uuid or a fixed screen in SMS_FIXED_LINKS is ever embedded. */
+export function smsLinkPath(kind: SmsKind, jobId: unknown, link?: unknown): string {
   if (kind === "message") return "/messages";
   if (kind === "money_problem") return "/profile?tab=earnings";
   if (typeof jobId === "string" && UUID_RE.test(jobId)) return `/jobs?job=${jobId.toLowerCase()}`;
+  // SHO-474: a shop's "answer the new order" reminder opens the shop's order list.
+  if (kind === "needs_you" && typeof link === "string" && SMS_FIXED_LINKS.has(link)) return link;
   // A needs-you reminder with no job is a Declutter step (offer, refund, checkout, pickup).
   if (kind === "needs_you") return "/declutter";
   return "/jobs";
@@ -92,6 +100,8 @@ export function smsLinkPath(kind: SmsKind, jobId: unknown): string {
 export function buildSmsBody(input: {
   kind: SmsKind;
   jobId?: unknown;
+  /** SHO-474: the claim's fixed screen ('/shops/dashboard'), or nothing. */
+  link?: unknown;
   firstText: boolean;
   appUrl: string;
   /** The 4-digit code a confirmation text carries (kind 'confirm' only). */
@@ -99,7 +109,7 @@ export function buildSmsBody(input: {
 }): string {
   if (input.kind === "confirm") return smsConfirmText(String(input.confirmCode ?? ""));
   const base = input.appUrl.replace(/\/+$/, "");
-  const parts = ["Louisiana Helpr:", PHRASES[input.kind], `${base}${smsLinkPath(input.kind, input.jobId)}`];
+  const parts = ["Louisiana Helpr:", PHRASES[input.kind], `${base}${smsLinkPath(input.kind, input.jobId, input.link)}`];
   // F189 (owner UI audit 11-09): "Reply STOP to opt out." (it read "Reply STOP to stop.").
   // F499 (audit 11-10): EVERY text ends with the opt-out line (the rates line is in the opt-in text; a job link
   // leaves no room for it in one segment). `firstText` no longer changes the words.

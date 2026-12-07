@@ -22,6 +22,8 @@ const state = vi.hoisted(() => ({
   accepts: [] as unknown[][],
 }));
 
+// DEC-200 (Q1-18): the Deliver screens read the one-time setup fee; none owed here.
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeKnown: () => true, useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0 }));
 vi.mock("@/components/DateTimeField", () => ({
   DateTimeField: ({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) => (
     <input id={id} value={value} onChange={(e) => onChange(e.target.value)} />

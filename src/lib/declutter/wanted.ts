@@ -177,6 +177,8 @@ export interface ReplyListing {
   current_price_cents: number;
   /** Audit 10-30 #12: what Send would refuse; null or absent when the listing can answer. */
   refuses?: "too_far" | "open_offer" | null;
+  /** DEC-413: your listing's lowest price when its price drops; null or absent otherwise (or before 20261206172031). */
+  floor_price_cents?: number | null;
 }
 
 /**
@@ -201,10 +203,17 @@ export async function fetchMyReplyListings(userId: string, wantedId: string): Pr
 }
 
 /**
- * Audit 10-30 #5: the post a seller's alert points at, read from their listing's own area (the distance the alert was
- * measured by), since the reader may be somewhere else today. Null when it is closed, gone or no longer in reach.
+ * Audit 10-30 #5: the post a seller's alert points at, measured from their listing (the reader may be somewhere else
+ * today). DEC-414: by the EXACT miles the match and the reply use (declutter_wanted_for_answer); browse snaps the
+ * post's point and dropped posts that were in reach. Null when it is closed, gone or no longer in reach.
  */
 export async function fetchWantedFromAlert(wantedId: string, itemId: string): Promise<WantedNear | null> {
+  const exact = await supabase.rpc("declutter_wanted_for_answer", { p_wanted_id: wantedId, p_item_id: itemId });
+  if (!exact.error || !isMissingRpcNamed(exact.error, "declutter_wanted_for_answer")) {
+    const rows = (rpcData(exact, (e) => rpcErrorMessage("declutter_wanted_for_answer", e)) ?? []) as WantedNear[];
+    return rows[0] ?? null;
+  }
+  // Until 20261206172031 is on prod: the old read through browse, from the listing's point.
   const row = unwrap(await supabase.from("declutter_items").select("area_lat, area_lng").eq("id", itemId).maybeSingle());
   if (!row || row.area_lat === null || row.area_lng === null) return null;
   const near = await fetchWantedNear({ lat: Number(row.area_lat), lng: Number(row.area_lng) });
@@ -230,33 +239,45 @@ export async function replyToWanted(wantedId: string, itemId: string, cents: num
  * which post to answer once the listing is live. Nothing in it is trusted: the server re-checks every rule
  * (declutter_wanted_reply: the post, the distance, the amount at most their price and the listing's price).
  */
-export interface WantedAnswer { wantedId: string; maxCents: number; what: string }
+export interface WantedAnswer {
+  wantedId: string;
+  maxCents: number;
+  what: string;
+  /** DEC-413: the poster's First L. for the sell page's "Answering ..." card; absent when the link has none. */
+  who?: string;
+}
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export { quickListHref } from "@/lib/declutter/wantedLinks";
+
+const WHO_RE = /^[\p{L}\p{M}'’-]{1,30}(?: [\p{L}\p{N}]\.)?$/u;
 
 /** The post a new listing answers, from the sell page's address; null when absent or malformed. */
 export function readWantedAnswer(params: URLSearchParams): WantedAnswer | null {
   const wantedId = params.get("answer") ?? "";
   const maxCents = Number(params.get("max"));
   if (!UUID_RE.test(wantedId) || !Number.isInteger(maxCents) || maxCents < 100) return null;
-  return { wantedId, maxCents, what: (params.get("what") ?? "").slice(0, 60) };
+  // Q1-26 review: ?who= only ever carries the poster's First L. (member_display_name: one first word, then the last
+  // name's first letter and a dot, or the first word alone). Anything else is a hand-made link: the card goes nameless.
+  const rawWho = (params.get("who") ?? "").trim();
+  const who = WHO_RE.test(rawWho) ? rawWho : "";
+  return { wantedId, maxCents, what: (params.get("what") ?? "").slice(0, 60), ...(who ? { who } : {}) };
 }
 
 /**
- * After Post: a listing that went LIVE (a clean automatic check) answers the post at once, at the lower of their
- * Wanted price and the listing's price. A listing waiting for review cannot answer yet (the server takes only a live
- * listing), and a free one has no price to offer: both say so instead of sending.
+ * After Post: what a listing made from a Wanted post can do next. Nothing is sent here (DEC-413: the old version sent
+ * an offer the seller never saw, under their own lowest price). A LIVE listing (a clean automatic check) asks the
+ * seller first, with the highest offer it can make: the lower of their Wanted price and the listing's price. A listing
+ * waiting for review cannot answer yet (the server takes only a live listing), and a free one has no price to offer.
  */
-export async function answerAfterListing(
-  a: WantedAnswer, itemId: string, status: "live" | "pending_review", priceCents: number | null,
-): Promise<{ kind: "sent"; cents: number } | { kind: "checking" } | { kind: "free" }> {
+export function answerAfterListing(
+  a: WantedAnswer, status: "live" | "pending_review", priceCents: number | null,
+): { kind: "ask"; cents: number } | { kind: "checking" } | { kind: "free" } {
   if (status !== "live") return { kind: "checking" };
   const cents = priceCents === null ? 0 : Math.min(a.maxCents, priceCents);
   if (cents < 100) return { kind: "free" };
-  await replyToWanted(a.wantedId, itemId, cents);
-  return { kind: "sent", cents };
+  return { kind: "ask", cents };
 }
 
 /** Audit 10-30 #9: change your own open post. The server checks everything again and matches it again. */

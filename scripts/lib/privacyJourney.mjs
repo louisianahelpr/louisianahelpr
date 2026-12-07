@@ -80,7 +80,7 @@ export const EXPECTED_PURGE_STEPS = [
 export const CONDITIONAL_PURGE_STEPS = ["input"];
 
 /** purgeBuckets.ts IDENTITY_BUCKETS (the ones accountPurge.ts erases): every one is listed at <uid>/ after deletion and must be empty. */
-export const IDENTITY_BUCKETS = ["avatars", "user-documents", "application-attachments"];
+export const IDENTITY_BUCKETS = ["avatars", "user-documents", "application-attachments", "shop-digital"];
 
 /**
  * Top-level sections of the "Download My Data" JSON: the keys export_my_data()

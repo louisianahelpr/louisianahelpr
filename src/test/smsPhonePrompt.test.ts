@@ -13,7 +13,7 @@
  * @mutate supabase/migrations/20261101040158_profile_lookups_by_user_id.sql |                AND (c.sms_opt_in IS TRUE |                AND (false
  * @mutate supabase/migrations/20261101040158_profile_lookups_by_user_id.sql |   RETURN v_n = 1; |   RETURN v_n >= 1;
  * @mutate supabase/migrations/20261101040158_profile_lookups_by_user_id.sql | WHERE p.user_id = v_uid AND nullif(btrim(p.phone), '') IS NOT NULL); | WHERE p.user_id = v_uid);
- * @mutate src/pages/home/HomeDashboard.tsx | {!tourActive && !customize && <Suspense fallback={null}><SmsPhonePrompt moment="has_phone" /> | {!customize && <Suspense fallback={null}><SmsPhonePrompt moment="has_phone" />
+ * @mutate src/pages/home/HomeDashboard.tsx | {!tourActive && !customize && (firstJob?.isNew === false \|\| summary.usesDeclutter) && <Suspense fallback={null}><SmsPhonePrompt moment="has_phone" /> | {!customize && (firstJob?.isNew === false \|\| summary.usesDeclutter) && <Suspense fallback={null}><SmsPhonePrompt moment="has_phone" />
  * @mutate src/pages/home/HomeDashboard.tsx | useState(() => new URLSearchParams(window.location.search).get("tour") === "1"); | useState(false);
  * @mutate src/pages/home/HomeDashboard.tsx | <TourReplayHost userId={user?.id} onActiveChange={setTourActive} /> | <TourReplayHost userId={user?.id} />
  * @mutate src/components/notificationPreferences/SmsPhonePromptDialog.tsx | moment === "has_phone" ? wl("fd.sms.textsTitle", SMS_TEXTS_PROMPT_TITLE) : wl("fd.sms.phoneTitle", SMS_PHONE_PROMPT_TITLE)} | wl("fd.sms.phoneTitle", SMS_PHONE_PROMPT_TITLE)}

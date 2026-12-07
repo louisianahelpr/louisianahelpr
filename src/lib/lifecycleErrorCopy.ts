@@ -182,6 +182,17 @@ const ACCEPT_REASONS = {
  * fails if an admin-gated RPC's copy is put back here.
  */
 export const RPC_ERROR_COPY = {
+  // Q4-08 JOB-238 (20261206043000): the day-before "still on" confirm. JobConfirmation reads the code with
+  // rpcErrorCode and shows these words in the reader's language (jw.confirmGone / jw.confirmNotOpen /
+  // jw.confirmSignedOut); a cancelled or reassigned job, or a window already shut, all read as the job being gone.
+  confirm_job_still_on: {
+    job_not_found: "We couldn't save that. This job may have been cancelled. Refresh the page.",
+    job_not_live: "We couldn't save that. This job may have been cancelled. Refresh the page.",
+    not_your_job: "We couldn't save that. This job may have been cancelled. Refresh the page.",
+    confirm_closed: "We couldn't save that. This job may have been cancelled. Refresh the page.",
+    confirm_not_open: "You can confirm starting at midnight the day before.",
+    not_signed_in: "You're signed out. Sign in and try again.",
+  },
   // useOfferHandlers — accepting an applicant (single and group).
   accept_application: {
     ...ACCEPT_REASONS,
@@ -621,11 +632,11 @@ export const RPC_ERROR_COPY = {
     already_reported: LIFECYCLE_REASONS.already_reported,
     // Q1180 (20261003193541): an offer that was never accepted is not a no-show.
     helper_never_accepted: "This Helpr never accepted the offer, so it can't be a no-show. You can pick someone else from your applicants.",
-    // 20260915044137 (VN-33): an arrival means the server found them at the
-    // job, so it is not a no-show. The app hides No-Show then; a stale card
-    // can still send it.
+    // JOB-254 (20261206163413): refused only once the arrival is ESTABLISHED (their location was checked at the job,
+    // or the poster confirmed it); a bare I've arrived claim no longer blocks a no-show. The app hides No-show then;
+    // a stale card can still send it.
     helper_already_arrived:
-      "Your Helpr has already marked arrived on this job, so it can't be reported as a no-show.",
+      "Your Helpr's arrival on this job is already confirmed, so it can't be reported as a no-show.",
     // VN-33(b): their location was recorded near the job in the last 12h.
     helper_near_miss_pending:
       "Your Helpr checked in near the job, but a little way from its map pin. If they're there, tap Confirm they've arrived. If not, contact support.",
@@ -1411,6 +1422,14 @@ export const RPC_ERROR_COPY = {
     not_authenticated: DC.not_authenticated,
     under_18: DC.under_18,
     wanted_not_found: DC.wanted_not_found,
+  },
+  // DEC-414 (20261206172031): the post a seller's alert points at, by exact miles. A gone post is zero rows, not a raise.
+  declutter_wanted_for_answer: {
+    account_restricted: DC.account_restricted,
+    declutter_strikes_blocked: DC.declutter_strikes_blocked,
+    feature_disabled: DC.feature_disabled,
+    not_authenticated: DC.not_authenticated,
+    under_18: DC.under_18,
   },
   // Wanted photos (20261030064727, owner 2026-10-30).
   declutter_add_wanted_photo: {

@@ -8,6 +8,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useLanguage } from "@/lib/i18n/language";
 import { prefetchOnIntent } from "@/components/notificationPanel/notificationFeed";
 import { report } from "@/lib/errorLogger";
+import { leaveIsGuarded } from "@/lib/leaveGuardRegistry";
 import { loadModule } from "@/lib/loadModule";
 import { INBOX_PATH, inboxPath, lastInboxTab } from "./inboxTab";
 import { useInboxCounts } from "./useInboxCounts";
@@ -48,6 +49,10 @@ export default function InboxButton({ className, showLabel = false }: { classNam
     };
   }, []);
 
+  const goInbox = () => {
+    const to = inboxPath(lastInboxTab());
+    if (!leaveIsGuarded(to)) navigate(to); // SHO-046: a form with unsaved edits asks first
+  };
   const name = t("inbox.title");
   // Area 08 M7 (design audit 11-18): on the Inbox itself the page's own tabs carry the counts; a second badge in the
   // top bar repeated them, so the badge is not drawn there. FTU-0192 (audit 12-3): the icon itself stays, lit in bark
@@ -64,7 +69,7 @@ export default function InboxButton({ className, showLabel = false }: { classNam
       title={name}
       data-testid="top-bar-inbox"
       {...prefetchOnIntent}
-      onClick={() => navigate(inboxPath(lastInboxTab()))}
+      onClick={goInbox}
       className={cn(
         "relative shrink-0 hover:text-foreground [&>svg]:w-[22px] [&>svg]:h-[22px]",
         here ? "text-[hsl(var(--bark))]" : "text-muted-foreground",
@@ -74,6 +79,10 @@ export default function InboxButton({ className, showLabel = false }: { classNam
     >
       <Inbox aria-hidden />
       {showLabel && <span data-top-bar-word="inbox" className="text-ds-14 font-semibold">{name}</span>}
+      {/* WCAG 2.5.3 with the word shown (desktop): the visible text reads "Inbox 4", inside the name "Inbox, 4 unread".
+          Without this space the word and the badge's digit ran together ("Inbox4"), which is not in the name (axe
+          label-content-name-mismatch, e2e happy-path at 1440). A whitespace-only text node draws nothing in the flex row. */}
+      {showLabel && badge > 0 && " "}
       {badge > 0 && (
         <span
           data-top-bar-badge="inbox"

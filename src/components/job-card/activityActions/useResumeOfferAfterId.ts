@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { hasIdBadge } from "@/lib/awardGate";
 import { report } from "@/lib/errorLogger";
+import { loadModule, untilReload } from "@/lib/loadModule";
 import { OFFER_RESUME_EVENT, clearOfferResume, readOfferResume, type OfferResume } from "@/lib/posterIdAtOffer";
 import type { EnrichedApplication, Job } from "@/components/job-card/activityConstants";
 
@@ -60,7 +61,8 @@ export function useResumeOfferAfterId({
       armed = true;
       void check();
       // Every later close of the ID sheet (the check finished in the app, or the poster closed it and verified later).
-      void import("@/lib/identityCheck")
+      void loadModule(() => import("@/lib/identityCheck"))
+        .then((m) => m ?? untilReload())
         .then((m) => { if (live) offs.push(m.onIdentitySheetClosed(() => void check())); })
         .catch((e: unknown) => report(e, { severity: "warning", tags: { area: "identity", op: "useResumeOfferAfterId.arm" } }));
     };

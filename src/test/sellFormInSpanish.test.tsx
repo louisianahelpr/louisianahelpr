@@ -23,7 +23,7 @@
  * @mutate src/components/declutter/SellOneScreen.tsx | const row = problemRow(code); | const row = /name/i.test(formProblemWords(code)) ? "title" : /price\|lowest\|drops/i.test(formProblemWords(code)) ? "price" : "settings";
  * @mutate src/components/declutter/SellOneScreen.tsx | out.push({ message: tr("sf.tickBox"), at: "tax" }); | out.push({ message: "Tick the box about this item before you list it.", at: "tax" });
  * @mutate src/components/declutter/useSellFlowState.ts | toast.error(tr("sf.t.maxPhotos")); | toast.error("A listing can have up to 12 photos.");
- * @mutate src/components/declutter/useSellFlowState.ts | toast(tr("sf.t.sentAt", { price: formatPrice(out.cents) })); | toast(`Listed and sent at ${formatPrice(out.cents)}. They have 48 hours to accept.`);
+ * @mutate src/components/declutter/useSellFlowState.ts | toast(tr("sf.t.sentAt", { price: formatPrice(cents) })); | toast(`Listed and sent at ${formatPrice(cents)}. They have 48 hours to accept.`);
  * @mutate src/components/declutter/useSellFlowState.ts |       toast.error(tr(where, { why: declutterErrorMessage(err) })); |       toast.error(`${declutterErrorMessage(err)} ${tr(where)}`);
  */
 import { afterEach, describe, expect, it, vi } from "vitest";

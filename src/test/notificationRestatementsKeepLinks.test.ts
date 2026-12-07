@@ -56,6 +56,10 @@ const Q194 = "20260923152630_notification_links_point_direct_not_at_redirects.sq
  * Two-way: each must actually change one.
  */
 const INTENDED_LINK_CHANGES = new Set([
+  // JOB-603 (fix queue 12-03 Q1-22): an 'objectionable' hide no longer runs the contact ladder; the sender gets one new
+  // "Message not delivered" notice whose link opens that chat ('/messages?jobId=<job>&userId=<reader>', or '/messages'
+  // without a job). The ladder branch below it is unchanged. Proof: src/test/pglite/jobTalkNotObjectionable.pglite.mjs.
+  "20261206162933_job_talk_not_objectionable.sql::apply_message_scan_consequence",
   // JOB-011 (fix queue 12-03 Q4-35): the daily "New jobs in <parish>" list said "Tap to browse" but linked '/home', the
   // Home dashboard (feedLinkTarget forwards only feed params). It links '/jobs?tab=browse' now.
   "20261204004751_job_alerts_take_home_and_map_description.sql::sweep_daily_job_digest",
@@ -200,6 +204,10 @@ const INTENDED_LINK_CHANGES = new Set([
   // claim row is the queue), so its '/admin?view=people&user=<id>' link goes on purpose. The admins' link lives on in
   // send_new_member_daily_summary's one daily notice, '/admin?view=people' (several members, so the People list).
   "20261031152136_new_member_daily_summary.sql::notify_admins_new_member",
+  // JOB-407 (audit 12-03): the one-Helpr no-show alert now reaches hired Helprs; the poster's row links their own card
+  // ('/posts?job=<id>', where No-show is) and the Helpr's the job in Working ('/jobs?job=<id>'), both with job_id,
+  // instead of '/jobs/<id>' for both.
+  "20261206163414_no_show_alert_reaches_hired_helpr.sql::sweep_no_show_alerts",
 ]);
 
 /**

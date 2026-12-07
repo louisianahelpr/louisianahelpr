@@ -28,6 +28,8 @@ vi.mock("@/components/money/payoutProblems", async (importOriginal) => ({
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));
 // Q4-31 (DEC-287): EarningsTab asks whether Stripe is checking a sale payout's bank; this test renders without a QueryClient.
 vi.mock("@/hooks/usePayoutChecking", () => ({ usePayoutChecking: () => false }));
+// Q1-21 (FTU-1338 / JOB-324): the wallet line reads the payout card's state; null keeps its old words, as while loading.
+vi.mock("@/components/payouts/usePayoutAccountState", () => ({ usePayoutAccountState: () => null }));
 vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0 }));
 let money: HomeMoney = { coming: null, held: null, pending: false, failed: false };
 vi.mock("@/pages/home/homeDashboard/homeMoney", () => ({ useHomeMoney: () => money }));

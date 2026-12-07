@@ -13,7 +13,7 @@ import { AUTH_RATE_LIMIT_MESSAGE, authConnectionTrouble, isAuthNetworkFailure, r
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { NOINDEX_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { getSignupConfirmRedirect, isPhoneBrowser } from "@/lib/authRedirects";
-import { peekJobIntent, peekSignupRedirectItem, postAuthDestination } from "@/lib/jobIntent";
+import { peekJobIntent, peekSignupRedirectItem, peekSignupRedirectJob, postAuthDestination } from "@/lib/jobIntent";
 import { peekSignupResume } from "@/lib/signupResume";
 import { report } from "@/lib/errorLogger";
 import { PENDING_SIGNUP_EMAIL_SESSION_KEY, clearPendingSignup, forgetPendingAddress } from "@/lib/pendingSignup";
@@ -202,7 +202,7 @@ const SignupPending = () => {
       type: "signup",
       email: prefillEmail.trim(),
       options: {
-        emailRedirectTo: getSignupConfirmRedirect(peekJobIntent() ?? confirmLinkJob(location.search),
+        emailRedirectTo: getSignupConfirmRedirect(peekJobIntent() ?? peekSignupRedirectJob() ?? confirmLinkJob(location.search),
           peekSignupRedirectItem() ?? confirmLinkItem(location.search), peekSignupResume() ?? confirmLinkResume(location.search)),
         captchaToken,
       },

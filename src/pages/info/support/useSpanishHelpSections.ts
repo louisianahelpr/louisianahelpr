@@ -11,7 +11,7 @@ type HelpEsModule = typeof import("../helpCenter/helpCenterContentEs");
 type HelpEsSections = HelpEsModule["FAQ_SECTIONS_ES"];
 /** With `shippingOn`, the same list the Help center renders with declutter_shipping on (withDeclutterShippingEs), so a
  *  suggestion's faq-<topic>-q<n> counts questions the way /help does (FTU-0957). */
-export function useSpanishHelpSections(lang: string, shippingOn = false): HelpEsSections | null {
+function useSpanishHelpSections(lang: string, shippingOn = false): HelpEsSections | null {
   const [mod, setMod] = useState<HelpEsModule | null>(null);
   useEffect(() => {
     if (lang !== "es" || mod) return;

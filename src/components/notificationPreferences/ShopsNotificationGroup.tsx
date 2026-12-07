@@ -1,14 +1,10 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useFeature } from "@/hooks/useFeature";
 import { shopsRows } from "./constants";
-import { pagePosition } from "./DeclutterNotificationGroup";
+import { useShowFollowScroll } from "./useShowFollowScroll";
 import type { Row } from "./types";
 import "@/lib/i18n/enNotifPrefs";
 import { t } from "@/lib/i18n/language";
-
-/** SHO-498: how long, and how often, the ?show=shops scroll follows the group (the Declutter group's Q2566 numbers). */
-const FOLLOW_MS = 6000;
-const FOLLOW_EVERY_MS = 150;
 
 /**
  * The "Shops" group on the Notifications screen (shops audit 11-08 #6, migration 20261108201153): one switch per
@@ -18,32 +14,9 @@ const FOLLOW_EVERY_MS = 150;
  */
 export function ShopsNotificationGroup({ renderRow }: { renderRow: (row: Row) => ReactNode }) {
   const shopsOn = useFeature("shops");
-  const heading = useRef<HTMLDivElement>(null);
-  // SHO-498: My shop's Notifications row links here with ?show=shops. Copied from DeclutterNotificationGroup (Q2566):
-  // follow the group while the rows above it load, and stop as soon as the member scrolls, touches or types.
-  useEffect(() => {
-    if (!shopsOn || new URLSearchParams(window.location.search).get("show") !== "shops") return;
-    const el = heading.current;
-    if (!el) return;
-    const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollIntoView?.({ block: "start", behavior: reduce ? "auto" : "smooth" });
-    let last = pagePosition(el);
-    const started = Date.now();
-    const timer = window.setInterval(() => {
-      const now = pagePosition(el);
-      if (Math.abs(now - last) > 2) el.scrollIntoView?.({ block: "start", behavior: "auto" });
-      last = now;
-      if (Date.now() - started > FOLLOW_MS) stop();
-    }, FOLLOW_EVERY_MS);
-    const userMoved = () => stop();
-    const events = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
-    function stop() {
-      window.clearInterval(timer);
-      for (const e of events) window.removeEventListener(e, userMoved, true);
-    }
-    for (const e of events) window.addEventListener(e, userMoved, { capture: true, passive: true });
-    return stop;
-  }, [shopsOn]);
+  // SHO-498: My shop's Notifications row links here with ?show=shops: follow the group while the rows above it load,
+  // and stop as soon as the member scrolls, touches or types (useShowFollowScroll, FTU-0487).
+  const { ref: heading } = useShowFollowScroll<HTMLDivElement>("shops", shopsOn);
   if (!shopsOn) return null;
   return (
     <>

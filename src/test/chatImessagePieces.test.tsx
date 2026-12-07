@@ -10,7 +10,7 @@
 // @mutate src/components/RichMessageInput.tsx |           accept="image/*" |           accept="audio/*"
 // @mutate src/components/messages/MessageBubble.tsx |                 readAt={m.read_at} |                 readAt={null}
 import { describe, it, expect, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { blankComments } from "@/test/helpers/blankNonCode";
@@ -22,15 +22,15 @@ const code = (f: string) => blankComments(readFileSync(resolve(__dirname, "..", 
 describe("Q2044: iMessage-style messages", () => {
   // Area 08 M18 (design audit 11-18): one late reply (5 min), no words-only "On my way" chip (it never set the status),
   // and the done reply asks for the approval step the app has.
-  // @mutate src/components/QuickReplies.tsx |   { label: "msg.qr.late5", icon: Clock, message: "msg.qr.late5.m" },\n  { label: "msg.qr.complete" |   { label: "msg.qr.late10", icon: Clock, message: "msg.qr.late10.m" },\n  { label: "msg.qr.complete"
-  it("quick replies: a hired Helpr gets one late reply, 'Running 5 min late', and no words-only 'On my way' chip", () => {
+  // JOB-537 (fix queue 12-03 Q1-22): no words-only "Job complete" reply either; "Mark job done" opens the real step.
+  // @mutate src/components/QuickReplies.tsx |   { label: "msg.qr.late5", icon: Clock, message: "msg.qr.late5.m" },\n  { label: "msg.qr.good" |   { label: "msg.qr.late10", icon: Clock, message: "msg.qr.late10.m" },\n  { label: "msg.qr.good"
+  it("quick replies: a hired Helpr gets one late reply, 'Running 5 min late', and no words-only 'On my way' or 'Job complete' chip", () => {
     const onSelect = vi.fn();
     render(<QuickReplies onSelect={onSelect} onSend={vi.fn()} audience="helper" jobStatus="accepted" />);
     expect(screen.queryByText("On my way")).toBeNull();
     expect(screen.getAllByText("Running 5 min late").length).toBeGreaterThan(0);
     expect(screen.queryByText("Running late")).toBeNull();
-    fireEvent.click(screen.getByText("Job complete"));
-    expect(onSelect).toHaveBeenCalledWith("✅ All done! Please check the work and approve it.");
+    expect(screen.queryByText("Job complete")).toBeNull();
   });
 
   it("typing: the indicator says typing, the timeline shows it while the other side types, and the composer broadcasts it", () => {

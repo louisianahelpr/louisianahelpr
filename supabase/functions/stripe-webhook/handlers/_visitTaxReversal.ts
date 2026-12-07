@@ -158,6 +158,60 @@ function listRefunds(refunds: ReadonlyArray<{ id: string; amount?: number | null
   return refunds.map((r) => `${r.id} ($${formatExactDollars(Number(r.amount ?? 0) / 100)})`).join(", ");
 }
 
+/**
+ * SHO-297 / Q2111 layer (2) (fix queue 12-03 Q2-02): the exact share of a Shops order's tax transaction (items + buyer
+ * fee + their tax) that each app refund returns, keyed by refund id. A Shops card charge also carries the untaxed shop
+ * delivery, so sizing a refund by its card amount (min(amount, what is left)) reversed the whole transaction on a
+ * keep-card-fee refund of a delivered order, and the tax on the kept card fee was reported as not collected while we
+ * kept it (worked example: refund 2756 of a 2865 charge against a 2365 transaction reversed all 2365). The shop_refunds
+ * row says exactly what came back of the taxed part: (taxed_base_cents - kept_cents) + (tax_cents - tax_kept_cents)
+ * (2256 on the example). Only rows with taxed_base_cents (20261118060158 on) are exact. An older row, a hand refund
+ * or a failed read is not exact: on a charge that carries a delivery or a setup fee (more than the transaction) its
+ * share is sized pro rata (amount x transaction / charge, rounded down), otherwise by its amount. A failed read pages.
+ */
+async function shopRefundExactShares(
+  // deno-lint-ignore no-explicit-any
+  supabase: any,
+  refunds: ReadonlyArray<Stripe.Refund>,
+  chargeId: string,
+  logStep: (step: string, details?: unknown) => void,
+): Promise<Map<string, number>> {
+  const exact = new Map<string, number>();
+  const byRow = new Map<string, Stripe.Refund>();
+  for (const r of refunds) {
+    const md = (r.metadata ?? {}) as Record<string, string>;
+    if (md.kind === "shop_refund" && typeof md.shop_refund_id === "string" && md.shop_refund_id && !md.shop_delivery_refund_id) {
+      byRow.set(md.shop_refund_id, r);
+    }
+  }
+  if (byRow.size === 0) return exact;
+  const { data, error } = await supabase
+    .from("shop_refunds")
+    .select("id, taxed_base_cents, kept_cents, tax_cents, tax_kept_cents")
+    .in("id", [...byRow.keys()]);
+  if (error) {
+    logStep("WARNING: could not read the Shops refund rows; their tax share is sized pro rata or by amount", { chargeId, error: error.message });
+    await postSlackOpsAlert({
+      kind: "money_at_risk",
+      severity: "warning",
+      title: "Shops refund: tax reversal not exact (refund row unreadable)",
+      message: `Charge ${chargeId}'s Shops refund rows could not be read (${error.message}), so each refund's Stripe Tax reversal was not sized from its row. On a charge with a delivery or a setup fee, the share was sized pro rata (amount x transaction / charge, rounded down); otherwise by its amount. Either can differ from the exact share by a few cents. Compare each reversal with (taxed_base_cents - kept_cents) + (tax_cents - tax_kept_cents) of its shop_refunds row.`,
+      fields: { Charge: chargeId, "Refund rows": [...byRow.keys()].join(", ") },
+      oncePerDayKey: `shop-refund-tax-share:${chargeId}`,
+    });
+    return exact;
+  }
+  for (const row of (data ?? []) as Array<{ id: string; taxed_base_cents: number | null; kept_cents: number; tax_cents: number; tax_kept_cents: number }>) {
+    const r = byRow.get(row.id);
+    if (!r || row.taxed_base_cents == null) continue;
+    const share = (Number(row.taxed_base_cents) - Number(row.kept_cents)) + (Number(row.tax_cents) - Number(row.tax_kept_cents));
+    if (!Number.isFinite(share) || share < 0) continue;
+    // Never more than the refund itself returned.
+    exact.set(r.id, Math.min(share, Math.max(0, Math.round(Number(r.amount ?? 0) || 0))));
+  }
+  return exact;
+}
+
 export async function reverseVisitTaxForRefund(args: {
   stripe: Stripe;
   piId: string | null | undefined;
@@ -318,6 +372,23 @@ export async function reverseVisitTaxForRefund(args: {
     return typeof raw === "string" && /^\d+$/.test(raw) ? Number(raw) : null;
   };
   const anyStamped = siteTax > 0 && refunds.some((r) => stampedTaxBack(r) !== null);
+  // SHO-297: a Shops app refund is sized by its own row (the taxed part it returned), never the untaxed delivery.
+  // Any other refund on a Shops charge that carries untaxed money (delivery, the setup fee) beyond the transaction (a
+  // refund made in the Stripe Dashboard, an older row with no taxed base) returns that money pro rata with the rest, so
+  // its share is its amount x transaction / charge, rounded DOWN (rounding never under-reports). A whole-charge refund
+  // still reverses the whole transaction.
+  const shopExact = await shopRefundExactShares(supabase, refunds, charge.id, logStep);
+  const shopUntaxed = piMeta.kind === "shop_order" && chargeCents > txTotalCents;
+  const sized = refunds.map((r) => {
+    if (shopExact.has(r.id)) return { ...r, amount: shopExact.get(r.id)! };
+    const md = (r.metadata ?? {}) as Record<string, string>;
+    if (!shopUntaxed || md.shop_delivery_refund_id) return r;
+    const amount = Math.max(0, Math.round(Number(r.amount ?? 0) || 0));
+    return { ...r, amount: amount >= chargeCents ? txTotalCents : Math.floor((amount * txTotalCents) / chargeCents) };
+  });
+  if (shopExact.size > 0 || shopUntaxed) {
+    logStep("Shops refunds sized to the taxed part", { txId, exact: Object.fromEntries(shopExact), chargeCents, txTotalCents });
+  }
   const shareInputs = giftReduced
     ? refunds.map((r) => {
       const back = stampedTaxBack(r);
@@ -331,7 +402,7 @@ export async function reverseVisitTaxForRefund(args: {
           : Math.round((amount * txTotalCents) / chargeCents),
       };
     })
-    : refunds;
+    : sized;
   if (giftReduced) logStep("Job-site tax on a gift-reduced charge: refunds scaled to the transaction", { txId, chargeCents, txTotalCents });
 
   let outcome: "none" | "reversed" | "failed_paged" = "none";

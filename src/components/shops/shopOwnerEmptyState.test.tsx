@@ -11,7 +11,7 @@
  * @mutate src/components/shops/ShopView.tsx | onClick={() => navigate("/shops/mine#add-item")} | onClick={() => navigate("/shops/mine")}
  * @mutate src/components/shops/ShopItemsSection.tsx | useState<string \| "new" \| null>(startAdding ? "new" : null) | useState<string \| "new" \| null>(null)
  * @mutate src/components/shops/ShopEditView.tsx |   if (startAdding && myId.data && user?.id) { |   if (false) {
- * @mutate src/components/shops/ShopItemsSection.tsx | onClick={() => navigate("/shops/mine#add-item")} | onClick={() => {}}
+ * @mutate src/components/shops/ShopItemsSection.tsx | onClick={onAdd ?? (() => navigate("/shops/mine#add-item"))} | onClick={() => {}}
  * @mutate src/components/shops/ShopView.tsx |       title={s.mine ? t("shv.myShop") : t("shv.title")} |       title={t("shv.title")}
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -58,6 +58,7 @@ vi.mock("@/lib/shops/items", async (orig) => ({
 }));
 
 import ShopPage from "@/pages/shops/ShopPage";
+import "@/components/shops/ShopView"; // ShopPage loads it on demand (SHO-156): warm, so the first case is not timing its import
 import ShopEditPage from "@/pages/shops/ShopEditPage";
 
 const page = (over: Partial<ShopPageData> = {}): ShopPageData => ({

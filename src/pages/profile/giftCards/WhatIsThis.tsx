@@ -27,3 +27,22 @@ export function ClaimingBanner() {
     </div>
   );
 }
+
+/**
+ * FTU-0662: the claim was refused because this account's email isn't the one the gift was sent to. Says the two ways
+ * out, on the tab, instead of a toast that disappears.
+ */
+export function GiftWrongEmailCard({ myEmail }: { myEmail: string }) {
+  const email = myEmail || wordInLang("gc.wrongEmailYours", "your email");
+  return (
+    <div className="rounded-[20px] border border-border bg-card p-4 mb-6" role="status" data-gift-wrong-email="">
+      <p className="font-sans text-ds-14 leading-relaxed text-foreground">
+        {wordInLang(
+          "gc.wrongEmail",
+          `This gift was sent to another email address. Log out and sign in with that address, or ask the sender to send it to ${email}.`,
+          { email },
+        )}
+      </p>
+    </div>
+  );
+}

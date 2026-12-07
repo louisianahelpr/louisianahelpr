@@ -44,6 +44,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Your card is saved", "Su tarjeta está guardada"],
   ["Card saved", "Tarjeta guardada"],
   ["Your listing is waiting for a check", "Su anuncio está esperando una revisión"],
+  // SHO-112: a held Shops item (S009 20261112222000, shops_notify_item_held 20261206185508).
+  ["Your item is waiting for a check", "Su artículo está esperando una revisión"],
   ["Still on for tomorrow?", "¿Sigue en pie para mañana?"],
   // JOB-605: the crew's day-before heads-up (20261203154839).
   ["Your crew job is tomorrow", "Su trabajo en equipo es mañana"],
@@ -52,6 +54,11 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Today's giveaway", "El sorteo de hoy"],
   ["New message about your order", "Nuevo mensaje sobre su pedido"],
   ["New message from a shop", "Nuevo mensaje de una tienda"],
+  // SHO-041: shops_admin_set_hidden always tells the owner (20261206204013).
+  ["Your shop is hidden", "Su tienda está oculta"],
+  ["Your shop is showing again", "Su tienda se muestra de nuevo"],
+  ["Louisiana Helpr hid your shop. Why: {any}. You can still fix its details on My shop. Contact support if you think this is a mistake.", "Louisiana Helpr ocultó su tienda. Motivo: {any}. Todavía puede corregir sus datos en Mi tienda. Contacte a soporte si cree que es un error."],
+  ["Louisiana Helpr shows your shop again. Buyers can find it and order.", "Louisiana Helpr volvió a mostrar su tienda. Los compradores pueden encontrarla y hacer pedidos."],
   ["New message from {name}", "Nuevo mensaje de {name}"],
   ["Offer expired", "La oferta venció"],
   ["Offer expired — job reopened", "La oferta venció: el trabajo se abrió de nuevo"],
@@ -171,6 +178,23 @@ export const NOTICE_SHAPES: readonly Shape[] = [
 
   // ── Messages ──
   ['"{q}" was just posted in {place}.', 'Se acaba de publicar "{q}" en {place}.'],
+  // SHO-112: shops_notify_item_held (20261206185508), one per word-check sentence, then the photo and 30-day reasons.
+  ['"{q}" is waiting for a check. Mentions alcohol (not allowed in Shops). Our team will look at it. Buyers can\'t see it until then.', '"{q}" está esperando una revisión. Menciona alcohol (no se permite en Tiendas). Nuestro equipo lo revisará. Los clientes no lo ven hasta entonces.'],
+  ['"{q}" is waiting for a check. Mentions CBD, THC or hemp (not allowed in Shops). Our team will look at it. Buyers can\'t see it until then.', '"{q}" está esperando una revisión. Menciona CBD, THC o cáñamo (no se permite en Tiendas). Nuestro equipo lo revisará. Los clientes no lo ven hasta entonces.'],
+  ['"{q}" is waiting for a check. Mentions vapes or tobacco (not allowed in Shops). Our team will look at it. Buyers can\'t see it until then.', '"{q}" está esperando una revisión. Menciona vapeadores o tabaco (no se permite en Tiendas). Nuestro equipo lo revisará. Los clientes no lo ven hasta entonces.'],
+  ['"{q}" is waiting for a check. Mentions raw or unpasteurized milk (not allowed in Shops). Our team will look at it. Buyers can\'t see it until then.', '"{q}" está esperando una revisión. Menciona leche cruda o sin pasteurizar (no se permite en Tiendas). Nuestro equipo lo revisará. Los clientes no lo ven hasta entonces.'],
+  ['"{q}" is waiting for a check. Mentions medicines or supplements (not allowed in Shops). Our team will look at it. Buyers can\'t see it until then.', '"{q}" está esperando una revisión. Menciona medicinas o suplementos (no se permite en Tiendas). Nuestro equipo lo revisará. Los clientes no lo ven hasta entonces.'],
+  ['"{q}" is waiting for a check. Mentions live animals (not allowed in Shops). Our team will look at it. Buyers can\'t see it until then.', '"{q}" está esperando una revisión. Menciona animales vivos (no se permite en Tiendas). Nuestro equipo lo revisará. Los clientes no lo ven hasta entonces.'],
+  ['"{q}" is waiting for a check. Mentions weapons (not allowed in Shops). Our team will look at it. Buyers can\'t see it until then.', '"{q}" está esperando una revisión. Menciona armas (no se permite en Tiendas). Nuestro equipo lo revisará. Los clientes no lo ven hasta entonces.'],
+  ['"{q}" is waiting for a check. Sounds used. Shops sell new things the maker made; used things go in Declutter. Our team will look at it. Buyers can\'t see it until then.', '"{q}" está esperando una revisión. Parece usado. Tiendas vende cosas nuevas hechas por quien las vende; las cosas usadas van en Declutter. Nuestro equipo lo revisará. Los clientes no lo ven hasta entonces.'],
+  ['"{q}" is waiting for a check. Sounds like a children\'s item (not at launch: federal safety testing). Our team will look at it. Buyers can\'t see it until then.', '"{q}" está esperando una revisión. Parece un artículo para niños (todavía no: necesita pruebas federales de seguridad). Nuestro equipo lo revisará. Los clientes no lo ven hasta entonces.'],
+  ['"{q}" is waiting for a check. Sounds like a skin product (soap, lotion and balms are not at launch). Our team will look at it. Buyers can\'t see it until then.', '"{q}" está esperando una revisión. Parece un producto para la piel (jabón, loción y bálsamos todavía no se permiten). Nuestro equipo lo revisará. Los clientes no lo ven hasta entonces.'],
+  ['"{q}" is waiting for a check. Sounds like plants or flowers (not at launch: plant dealer permit). Our team will look at it. Buyers can\'t see it until then.', '"{q}" está esperando una revisión. Parece plantas o flores (todavía no: necesita permiso de vendedor de plantas). Nuestro equipo lo revisará. Los clientes no lo ven hasta entonces.'],
+  ['"{q}" is waiting for a check. Home-kitchen food cannot contain meat or fish (needs a health permit). Our team will look at it. Buyers can\'t see it until then.', '"{q}" está esperando una revisión. La comida de cocina casera no puede llevar carne ni pescado (necesita un permiso de salud). Nuestro equipo lo revisará. Los clientes no lo ven hasta entonces.'],
+  ['"{q}" is waiting for a check. Home-canned vegetables or meat are not allowed (pickles and acidified foods are). Our team will look at it. Buyers can\'t see it until then.', '"{q}" está esperando una revisión. No se permiten verduras ni carne enlatadas en casa (los encurtidos y alimentos acidificados sí). Nuestro equipo lo revisará. Los clientes no lo ven hasta entonces.'],
+  ['"{q}" is waiting for a check. Sounds like an inflatable (bounce houses need state inspection paperwork, coming later). Our team will look at it. Buyers can\'t see it until then.', '"{q}" está esperando una revisión. Parece un inflable (los brincolines necesitan papeles de inspección del estado; vendrán más adelante). Nuestro equipo lo revisará. Los clientes no lo ven hasta entonces.'],
+  ['"{q}" is waiting for a check. Our photo check wants a person to look at a photo. Buyers can\'t see it until then.', '"{q}" está esperando una revisión. Nuestra revisión de fotos quiere que una persona vea una foto. Los clientes no lo ven hasta entonces.'],
+  ['"{q}" is waiting for a check. An item of yours wasn\'t approved lately, so our team checks new items for 30 days. Buyers can\'t see it until then.', '"{q}" está esperando una revisión. Uno de sus artículos no fue aprobado hace poco, así que nuestro equipo revisa los artículos nuevos por 30 días. Los clientes no lo ven hasta entonces.'],
   ['A new {cat} job was just posted in {place}: "{q}"', 'Se acaba de publicar un trabajo nuevo ({cat}) en {place}: "{q}"'],
   ["Your card is on hold for {amount}. You're only charged when you hire someone.", "Su tarjeta tiene una retención de {amount}. Solo se le cobra cuando contrata a alguien."],
   ['Nobody was hired for "{q}", so the hold on your card was released. Your card was not charged.', 'No se contrató a nadie para "{q}", así que se liberó la retención de su tarjeta. No se le cobró a su tarjeta.'],
@@ -309,7 +333,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['Tap "{q2}" for "{q}". If you haven\'t confirmed 2 hours before it starts, it\'s reposted to other Helprs.', 'Toque "{q2}" para "{q}". Si no confirma 2 horas antes de que empiece, se vuelve a ofrecer a otros Helprs.'],
   ['"{q}" — nobody marked this job done, so our team is reviewing it. The payment stays on hold until a person decides; nothing has been released or refunded.', '"{q}": nadie marcó este trabajo como terminado, así que nuestro equipo lo está revisando. El pago sigue retenido hasta que una persona decida; no se ha liberado ni reembolsado nada.'],
   ['"{q}" — nobody marked this job done, so our team is reviewing it. The payment stays in escrow until a person decides; nothing has been released or refunded.', '"{q}": nadie marcó este trabajo como terminado, así que nuestro equipo lo está revisando. El pago sigue retenido hasta que una persona decida; no se ha liberado ni reembolsado nada.'],
+  // Old wording: kept so rows already saved with it still show in Spanish.
   ['{amount} from "{q}" is ready, but your payout account isn\'t set up yet. Add it in Profile → Payments.', '{amount} de "{q}" ya están listos, pero su cuenta de pagos todavía no está configurada. Agréguela en Perfil → Pagos.'],
+  ['{amount} from "{q}" is ready, but your payout account isn\'t set up yet. Tap to add your bank so we can send it.', '{amount} de "{q}" ya están listos, pero su cuenta de pagos todavía no está configurada. Toque aquí para agregar su banco y se lo enviamos.'],
   ['Someone is checking out "{q}" for {amount}. It\'s held for them for 30 minutes. We\'ll tell you when they pay.', 'Alguien está pagando "{q}" por {amount}. Se le reserva por 30 minutos. Le avisaremos cuando pague.'],
   ['"{q}" and "{q2}" overlap on {any}. Please get one of them rescheduled: open either job and tap "{name}".', '"{q}" y "{q2}" coinciden el {any}. Cambie la fecha de uno de ellos: abra cualquiera de los dos y toque "{name}".'],
   // Builder 1's b1d (lead 11-11, HANDOFF-B1.md): the Declutter seller notices name the buyer ("Ann S. offered $40.00
@@ -350,6 +376,14 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // ── Shops orders (SHO-191, 12-03 review; 20261203155133 shop_mark_order_held + shop_order_sweep). {day} is
   // to_char(ready_date, 'FMMonth FMDD'), "December 10". The literal "The shop" shapes come before their {name} twin. ──
   ["Order could not go through", "El pedido no se pudo hacer"],
+  // SHO-356 (20261206212945) and SHO-323 (20261206213618).
+  ["Preorder ended", "La preventa terminó"],
+  ['Your preorder for "{q}" ended. It\'s a normal item again. Start a new preorder any time.', 'Su preventa de "{q}" terminó. Vuelve a ser un artículo normal. Puede empezar otra preventa cuando quiera.'],
+  ["Your custom order has a price", "Su pedido personalizado ya tiene precio"],
+  ["{name} sent a price of {amount} for your custom order, ready from {day}. It stands for 7 days.", "{name} le mandó un precio de {amount} por su pedido personalizado, listo desde el {day}. Vale por 7 días."],
+  ["{name} sent a price of {amount} for your custom order. It stands for 7 days.", "{name} le mandó un precio de {amount} por su pedido personalizado. Vale por 7 días."],
+  ["Your custom order price is still open", "El precio de su pedido personalizado sigue vigente"],
+  ["{name}'s price is still open. Pick another day in Shops > Orders.", "El precio de {name} sigue vigente. Elija otro día en Tiendas > Pedidos."],
   ["Order not answered", "Pedido sin respuesta"],
   ["Order dropped", "El pedido venció"],
   ["Your ready date passed before the shop could answer, so nothing was charged and the hold on your card is released.", "Su fecha de entrega pasó antes de que la tienda pudiera responder, así que no se le cobró nada y se liberó la retención de su tarjeta."],
@@ -439,6 +473,18 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // DEC-285: stripe-connect's cleared-account notice (title and message).
   ["Set up payouts again", "Vuelva a configurar sus pagos"],
   ["Set up payouts again to get paid. Your earlier payout account can no longer be used.", "Vuelva a configurar sus pagos para cobrar. Su cuenta de pagos anterior ya no se puede usar."],
+  // DEC-279: declutter-money's notice to a manager when their share of a sale is sent (title and message).
+  ["Your share was sent", "Se envió su parte"],
+  ["Your {amount} share of a sale you helped with was sent to your Stripe account. It shows in Money.", "Su parte de {amount} de una venta en la que ayudó se envió a su cuenta de Stripe. Aparece en Dinero."],
+  // ── Q5-144 (12-03, FTU-0557): pay-delay notice (payDelayNotice.ts), title and both reasons. ──
+  ["Your pay is delayed", "Su pago se retrasó"],
+  ['Your pay for "{q}" is delayed because your payout account can\'t receive money right now. Your pay is kept for you. Tap to fix your payout account.', 'Su pago por "{q}" se retrasó porque su cuenta de pagos no puede recibir dinero ahora. Le guardamos su pago. Toque aquí para arreglar su cuenta de pagos.'],
+  ['Your pay for "{q}" is delayed because we couldn\'t send it. You don\'t need to do anything. We\'re trying again and will tell you when it\'s sent.', 'Su pago por "{q}" se retrasó porque no pudimos enviarlo. No tiene que hacer nada. Lo estamos intentando de nuevo y le avisamos cuando se envíe.'],
+  // JOB-407 (audit 12-03): sweep_no_show_alerts now reaches hired Helprs and their posters (20261206163414).
+  ["Has your Helpr arrived?", "¿Llegó su Helpr?"],
+  ["Did you start this job?", "¿Empezó este trabajo?"],
+  ['"{q}" was scheduled to start at {time}. If your Helpr hasn\'t arrived, message them from the job. If they don\'t come, you can report a no-show now.', '"{q}" estaba programado para empezar a las {time}. Si su Helpr no ha llegado, escríbale desde el trabajo. Si no llega, ya puede reportar que no se presentó.'],
+  ['"{q}" was scheduled to start at {time}. Tap I\'ve arrived when you get there, or message the person who posted it if you\'re delayed.', '"{q}" estaba programado para empezar a las {time}. Toque Ya llegué cuando llegue, o escríbale a quien lo publicó si se va a demorar.'],
 ];
 
 const MONTHS: Record<string, string> = {

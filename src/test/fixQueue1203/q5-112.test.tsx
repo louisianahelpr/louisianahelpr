@@ -88,7 +88,7 @@ describe("Q5-112 You, profiles, settings", () => {
 
   it("FTU-0655: the off line says posters see Available now on your applications", () => {
     const src = code("src/components/profile/AvailabilityTab.tsx");
-    expect(src).toContain(': <><span>{offSubtitle()}</span> <span data-testid="availability-who-sees">{wordInLang("jh.a.whoSees", "Posters see “Available now” on your applications.")}</span></>}');
+    expect(src).toContain(': <><span>{offSubtitle()}</span> <span data-testid="availability-who-sees">{wordInLang("jh.a.whoSees", "People whose jobs you apply to see “Available now” on your application.")}</span></>}');
   });
 
   it("FTU-1402: no double error, an inline Try again when the switches' read fails, and a reserve while loading", () => {
@@ -189,7 +189,9 @@ describe("Q5-109 Shops notices, settings and account", () => {
     expect(group).toContain('{t("np.g.Shops")}');
     expect(group).toContain('{t("np.shops.body")}');
     expect(group).not.toMatch(/np\.sh\.(title|body)/);
-    expect(group).toMatch(/get\("show"\) !== "shops"\) return;[\s\S]{0,200}el\.scrollIntoView/);
+    // FTU-0487 (Q1-10) moved the follow-scroll into useShowFollowScroll; the group asks it for ?show=shops.
+    expect(group).toContain('useShowFollowScroll<HTMLDivElement>("shops", shopsOn)');
+    expect(code("src/components/notificationPreferences/useShowFollowScroll.ts")).toMatch(/get\("show"\) !== show\) return;[\s\S]{0,200}el\.scrollIntoView/);
     expect(enNotifPrefs["np.shops.body"]).toBeTruthy();
     expect(esNotifPrefs["np.shops.body"]).toBeTruthy();
     expect(code("src/components/shops/ShopEditView.tsx")).toContain("{myId.data && <ShopNotificationsRow ");

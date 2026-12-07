@@ -4,7 +4,9 @@
  * or sign up and bring them back here. Reads shops_public_shop only (never
  * the owner id, the pin or the pickup address). Hidden from search engines
  * until the Shops switch opens to everyone: noindex here (after JS) and in
- * api/share.ts + vercel.json's X-Robots-Tag (before JS).
+ * api/share.ts (before JS: its meta and X-Robots-Tag). SHO-008: once
+ * features_open_to_everyone has 'shops', a found live shop is "index, follow"
+ * in both; a paused or missing shop, and any failed read, stay noindex.
  */
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
@@ -25,17 +27,23 @@ import ShopFaqs from "./ShopFaqs";
 import ShopPolicies from "./ShopPolicies";
 import { ShopReportShop } from "./ShopReport";
 import { useLanguage } from "@/lib/i18n/language";
+import { useOpenToEveryoneAnswer } from "@/components/landing/useSectionsOpen";
 import "@/lib/i18n/enShopsBrowse";
 
 const SHOP_PAGE_ROBOTS = "noindex, follow";
+/** SHO-008: a found live shop once Shops is open to everyone (api/share.ts SHOP_ROBOTS_OPEN says the same before JS). */
+const SHOP_PAGE_ROBOTS_OPEN = "index, follow";
 
 function ShopMeta({ shop, id }: { shop: PublicShop | PausedPublicShop | null | undefined; id: string }) {
   const { t } = useLanguage();
+  // null while loading and after any failure: noindex (fails closed).
+  const openToEveryone = useOpenToEveryoneAnswer(!!shop);
+  const indexable = !!shop && !isPausedShop(shop) && !!openToEveryone?.has("shops");
   usePageMeta({
     title: shop ? t("shb.pub.metaTitle", { name: shop.name }) : t("shb.pub.metaShop"),
     description: shop && !isPausedShop(shop) ? t("shb.pub.metaDesc", { category: shop.category_label ?? t("shb.pub.localShop"), area: shop.area_label }) : t("shb.pub.metaDefault"),
     canonical: shopLink(id),
-    robots: SHOP_PAGE_ROBOTS,
+    robots: indexable ? SHOP_PAGE_ROBOTS_OPEN : SHOP_PAGE_ROBOTS,
   });
   return null;
 }

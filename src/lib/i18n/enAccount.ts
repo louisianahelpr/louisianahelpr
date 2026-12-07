@@ -100,6 +100,7 @@ export const enAccount = {
   // Saved searches
   "ss.title": "Saved searches",
   "ss.loadFailed": "We couldn't load your saved searches.",
+  "ss.offlineBody": "Your saved searches show up here once you're back online.",
   "ss.introSome": "You get an alert when something new matches. Tap one to see results.",
   "ss.introNone": "Search in Jobs or Declutter, then tap Save this search to be told when something new matches.",
   "ss.alertFailed": "We couldn't change that alert. Please try again.",
@@ -479,6 +480,41 @@ export const enAccount = {
   "profile.recentWork.removeKeep": "Keep it",
   "acct.trust.bankAfterFirst": "After first hire or sale", // FTU-0619: TrustMarksCard's payout bank row while setup waits on a first hire or sale
   "pef.saveBar.discard": "Discard", // FTU-1410: SaveBar's button that puts the fields back as saved
+  // Review 12-06 (JOB-100): Settings > Payment methods, names the card a job keeps (a card hold saves it off-session; nothing detaches it).
+  "acct.paymentMethodsBodyJob": "Stripe, our payment company, keeps the cards you pay with on file. That includes the card for a job you posted, even if you left \"Use this card next time\" off. We never see the full number. To remove a card, message us from Help.",
+  // V-395 (fix queue 1203): Saved searches with nothing saved yet.
+  "ss.emptyTitle": "No saved searches yet",
+  "ss.emptyBody": "Save a search and we'll let you know when something new matches.",
+  "ss.emptyJobs": "Search Jobs",
+  "ss.emptyDeclutter": "Search Declutter",
+  // FTU-0662: the gift tab's card when a claim is refused because the signed-in email isn't the gift's address.
+  "gc.wrongEmail": "This gift was sent to another email address. Log out and sign in with that address, or ask the sender to send it to {email}.",
+  "gc.wrongEmailYours": "your email",
+  // JOB-411 (audit 12-03): each ladder by name on the account standing page
+  "acct.ladderLateCancel": "Late cancels",
+  "acct.ladderPosterCancel": "Cancels on your posts",
+  "acct.ladderNoShow": "No-shows",
+  "acct.ladderOffApp": "Deals off the app",
+  "acct.pillLateCancel": "Late cancel",
+  "acct.pillPosterCancel": "Late cancel (your post)",
+  "acct.pillNoShow": "No-show",
+  "acct.pillOffApp": "Off-app deal",
+  "acct.standingNow": "{ladder}: {rung}.",
+  "acct.standingNext": "The next one: {rung}.",
+  "acct.strikeNOfM": "Strike {n} of {m}",
+  "acct.noShowReported": "No-show reported",
+  "acct.strikesOfM": "{n} of {m} strikes",
+  "acct.strikesOfMLabel": "{n} of {m} strikes on this ladder",
+  // JOB-411 (audit 12-03): each ladder's rungs, in step with reliabilityLadder.ts (q1-23.test.tsx checks the English).
+  "acct.rungJobDenial1": "recorded, no penalty",
+  "acct.rungJobDenial2": "final warning",
+  "acct.rungJobDenial3": "7-day suspension",
+  "acct.rungJobDenial4": "7-day restriction, admin reviews for a permanent ban",
+  "acct.rungPosterCancel1": "written warning recorded, admins notified",
+  "acct.rungPosterCancel2": "final warning",
+  "acct.rungPosterCancel3": "7-day restriction, admin reviews for a permanent ban",
+  "acct.rungNoShow1": "final warning",
+  "acct.rungNoShow2": "7-day restriction after a 2nd report from someone else, while an admin reviews it",
 } as const;
 
 addEnglish(enAccount);

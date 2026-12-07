@@ -36,7 +36,7 @@ describe("ViolationDialog", () => {
     expect(screen.queryByText(/through Helpr chat/)).toBeNull();
     unmount();
     render(<ViolationDialog violations={violations} onOpenChange={vi.fn()} />);
-    expect(screen.getByText(/Phone numbers can't be sent through Helpr chat\./)).toBeInTheDocument();
+    expect(screen.getByText(/Phone numbers can't be sent in Helpr chat\./)).toBeInTheDocument();
     const { readFileSync } = await import("node:fs");
     expect(readFileSync("src/components/dashboard/applyConfirmDialog/ApplyBody.tsx", "utf8")).toContain('violations={pendingViolations} where="application"');
   });
@@ -97,13 +97,14 @@ describe("ViolationDialog", () => {
     expect(screen.getByText(/Phone number detected/i)).toBeInTheDocument();
     // …and what to do about it.
     expect(screen.getByText(/Remove or reword the quoted text/i)).toBeInTheDocument();
-    // Board 85: a calm title, never "This Violates Platform Rules".
-    expect(screen.getByRole("heading", { name: "Kept private for now" })).toBeInTheDocument();
+    // Board 85: a calm title, never "This Violates Platform Rules". JOB-536: and never "Kept private for now",
+    // which promised the number would be shared later.
+    expect(screen.getByRole("heading", { name: "Let's keep it on Helpr" })).toBeInTheDocument();
   });
 
-  it("board 85 titles: contact -> kept private; a payment app -> keep payment on Helpr; other off-app talk -> keep it on Helpr", () => {
-    expect(violationTitle(["phone_number"])).toBe("Kept private for now");
-    expect(violationTitle(["email", "payment_app"])).toBe("Kept private for now");
+  it("board 85 titles (JOB-536): contact -> keep it on Helpr; a payment app alone -> keep payment on Helpr; other off-app talk -> keep it on Helpr", () => {
+    expect(violationTitle(["phone_number"])).toBe("Let's keep it on Helpr");
+    expect(violationTitle(["email", "payment_app"])).toBe("Let's keep it on Helpr");
     expect(violationTitle(["payment_app", "direct_pay"])).toBe("Let's keep payment on Helpr");
     expect(violationTitle(["direct_pay"])).toBe("Let's keep it on Helpr");
   });
@@ -163,4 +164,4 @@ describe("ViolationDialog", () => {
 // and the sender is back to guess-and-retry.
 // @mutate src/components/richMessageInput/ViolationDialog.tsx | {excerpt(v.match)} | {v.type}
 // @mutate src/components/richMessageInput/ViolationDialog.tsx |           title={violationTitle(unique.map((v) => v.type))} |           title={unique.length === 1 ? unique[0].label : "This Violates Platform Rules"}
-// @mutate src/components/richMessageInput/ViolationDialog.tsx |   if (types.includes("payment_app")) return wordInLang("msg.vd.titlePay", "Let's keep payment on Helpr"); |   if (types.includes("payment_app")) return "Kept private for now";
+// @mutate src/components/richMessageInput/ViolationDialog.tsx |   if (types.includes("payment_app")) return wordInLang("msg.vd.titlePay", "Let's keep payment on Helpr"); |   if (types.includes("payment_app")) return "Let's keep it on Helpr";

@@ -239,7 +239,7 @@ export function firstScreenRoots(root) {
   // the walk does not follow, so each page itself is named.
   // HOME_DERIVE_ROOT (B51): Home's derivations, a dynamic import Home's chunk starts; see homeFirstScreenRoots.
   // JOB_LISTS_ROOT (B52): the Posted / Working lists, which src/boot/jobsListRoute.ts starts on a list link.
-  return [...roots, toPosix(path.join(root, HOME_DERIVE_ROOT)), toPosix(path.join(root, TOP_BAR_BELL_ROOT)), ...EVERY_PAGE_ROOTS.map((r) => toPosix(path.join(root, r))), ...DECLUTTER_ROOTS.map((r) => toPosix(path.join(root, r))), toPosix(path.join(root, PROFILE_ROOT)), toPosix(path.join(root, POST_JOB_ROOT)), toPosix(path.join(root, MESSAGES_ROOT)), toPosix(path.join(root, JOB_LISTS_ROOT))];
+  return [...roots, toPosix(path.join(root, HOME_DERIVE_ROOT)), toPosix(path.join(root, TOP_BAR_BELL_ROOT)), ...EVERY_PAGE_ROOTS.map((r) => toPosix(path.join(root, r))), ...DECLUTTER_ROOTS.map((r) => toPosix(path.join(root, r))), toPosix(path.join(root, PROFILE_ROOT)), toPosix(path.join(root, POST_JOB_ROOT)), toPosix(path.join(root, MESSAGES_ROOT)), toPosix(path.join(root, JOB_LISTS_ROOT)), toPosix(path.join(root, HOME_FIRST_JOB_ROOT))];
 }
 
 /**
@@ -342,8 +342,13 @@ export function declutterTabSplit(root, split = signedInSplit(root)) {
  * modules, so an importer under src/components (outside SHARED_DIR_RE) is invisible to it. useCloseOnBack (Back closes
  * a sheet) is imported by the item page's sheets AND by WhatNextSheet, which the job lists run (PaymentHeldDialog,
  * HelperDoneWhatNext). Unpinned it fell to declutter-item-pages, and /jobs fetched that whole chunk for it.
+ *
+ * useNotificationPermissionPrompt (the job-action event, land #5157 Q178): the apply flow (useApplyFlow, /jobs' first
+ * screen) raises it and Declutter's api does too. It rode boot until SessionManager's push ask left boot; unpinned it
+ * fell to declutter-item-pages and /jobs fetched that chunk and signed-in-shared for it (314 -> 362 KB gz, CI
+ * 47681205584). vite.config.ts's push-event group (priority 19) claims it before item-shared, so it is its own chunk.
  */
-export const ITEM_SHARED_PINNED_RE = /[\\/]src[\\/]hooks[\\/]useCloseOnBack\.ts$/;
+export const ITEM_SHARED_PINNED_RE = /[\\/]src[\\/]hooks[\\/](useCloseOnBack|useNotificationPermissionPrompt)\.ts$/;
 
 /** Modules vite.config.ts pins into declutter-item-pages by path, whatever the split says (L32, L46). */
 // talkTime/talkRead (Builder 1, 11-11): the item page used to reach them through DeclutterHandoverTalk, now lazy; unpinned
@@ -365,6 +370,10 @@ export const PROFILE_FIRST_SCREEN_ROOTS = [
 export const PROFILE_SHARING_PAGE_ROOTS = [
   "src/pages/declutter/DeclutterItemPage.tsx",
   "src/pages/declutter/DeclutterPage.tsx",
+  // Land #5157 (Q178): Declutter's tabs view, which DeclutterPage loads lazily (so its reach is not DeclutterPage's).
+  // Selling's sold rows now read payoutAccountReady (useSoldPayouts, DEC-277), and in `own` that put the whole
+  // profile-first-screen chunk and Money's words (~8.6 KB gz) on /declutter?tab=buying.
+  "src/components/declutter/DeclutterHomeView.tsx",
   "src/pages/jobs/JobsSection.tsx",
   "src/pages/messages/Messages.tsx",
   "src/pages/post-job/PostJob.tsx",
@@ -445,11 +454,19 @@ export function homeFirstScreenRoots(root) {
   // dynamic import this walk does not follow. Named here so their shared code is grouped as Home's, as before: left
   // out, it fell into shared-late, signed-in-deep and the other screens' chunks, and that lazy chunk then pulled
   // ~150 KB gz of other screens' code right after Home's draw (lab js 367 -> 524 KB).
-  return [path.join(root, "src/main.tsx"), ...roots, path.join(root, HOME_DERIVE_ROOT), path.join(root, TOP_BAR_BELL_ROOT), ...EVERY_PAGE_ROOTS.map((r) => toPosix(path.join(root, r)))];
+  return [path.join(root, "src/main.tsx"), ...roots, path.join(root, HOME_DERIVE_ROOT), path.join(root, TOP_BAR_BELL_ROOT), ...EVERY_PAGE_ROOTS.map((r) => toPosix(path.join(root, r))), path.join(root, HOME_FIRST_JOB_ROOT)];
 }
 
 /** Home's lazily loaded derivations (B51): a Home root the static walk cannot see. */
 export const HOME_DERIVE_ROOT = "src/pages/home/homeDashboard/homeDerive.ts";
+
+/**
+ * Home's first-job cards (land #5160, Q178): they load in the new-member chunk (NewMemberHome.tsx), which every Home
+ * starts as it mounts, so their own code is off /home's critical path. Named, as HOME_DERIVE_ROOT is, so the shared
+ * code they run (the job price, location, date windows) stays grouped as Home's: left out, it fell into
+ * browse-first-screen and shared-late, which that lazy chunk would then have pulled right after Home's draw.
+ */
+const HOME_FIRST_JOB_ROOT = "src/pages/home/homeDashboard/FirstJobHome.tsx";
 
 /**
  * The lazy chrome App.tsx mounts for EVERY visitor, guests included, outside SignedInChrome / SignedInOnly (Q654,

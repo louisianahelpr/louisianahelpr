@@ -12,8 +12,8 @@ type Row = { type: string; title: string; message: string; job_id?: string | nul
  * `warning` row whose title held "cancelled", which handed a poster-only action to Helprs, sellers and buyers:
  * the Helpr's "Job cancelled" from a Declutter seller-fault cancel (declutter_notify to helper_id, newest
  * 20261109211412), a seller's "Order cancelled" / "Preorder cancelled", a buyer's "Custom order cancelled".
- * Now Repost is offered only on the rows that only ever reach the poster: an expired listing, "Your Helpr
- * cancelled", and an auto-cancel. Every other cancel row gets "View" when it knows where to go.
+ * Now Post again is offered only on the poster's own expiry notice ("Job auto-cancelled"). Every other cancel row
+ * gets "View" when it knows where to go, and "Your Helpr cancelled" gets "See applicants" (JOB-409).
  *
  * MATCHES STORED TEXT written by Postgres (helprCancelCopy.ts says which).
  *
@@ -37,23 +37,37 @@ export const NOT_POSTER_EXPIRED_TITLES: ReadonlySet<string> = new Set([
   "Offer expired",
 ]);
 
-export function quickActionFor<T extends Row>(n: T, destinationOf: (n: T) => string | null, postAgainLabel = "Post again"): QuickAction | null {
-  const postAgain = (): QuickAction => ({ label: postAgainLabel, href: n.job_id ? `/post-job?rebook=${encodeURIComponent(n.job_id)}` : "/post-job" });
+export function quickActionFor<T extends Row>(
+  n: T,
+  destinationOf: (n: T) => string | null,
+  postAgainLabel = "Post again",
+  seeApplicantsLabel = "See applicants",
+): QuickAction | null {
+  // JOB-409 (audit 12-03): no 'expired' row reaches the poster (see NOT_POSTER_EXPIRED_TITLES), so none of them gets
+  // Post again: they go where the row points, or get no pill.
   if (n.type === "expired") {
-    if (!NOT_POSTER_EXPIRED_TITLES.has(n.title)) return postAgain();
     const to = destinationOf(n);
     return to ? { label: "View", href: to } : null;
   }
+  // JOB-409: the poster's real expiry notice (auto-expire-jobs, type job_updates). Its words say "expired", not
+  // "auto-cancel", so it is matched by title and opens the job filled in from its own rebook link (/post-job?rebook=<id>).
+  if (n.title === "Job auto-cancelled") {
+    const to = destinationOf(n);
+    const rebook = to?.startsWith("/post-job?rebook=") ? to : null;
+    return { label: postAgainLabel, href: rebook ?? (n.job_id ? `/post-job?rebook=${encodeURIComponent(n.job_id)}` : "/post-job") };
+  }
+  // JOB-409: the job is open to everyone again and its payment is still held (helper_cancel_booking). Posting it
+  // again would make the poster pay for a second copy, so the pill opens the job to pick someone new.
+  if (n.title === "Your Helpr cancelled") {
+    return { label: seeApplicantsLabel, href: destinationOf(n) ?? "/posts" };
+  }
   const cancelled = n.title.toLowerCase().includes("cancelled") || n.message.toLowerCase().includes("cancelled");
-  if (!cancelled && !n.message.toLowerCase().includes("auto-cancel")) return null;
+  if (!cancelled) return null;
   if (isHelprCancelCopy(n)) {
     // The Helpr's copy of a poster cancellation (poster_cancel_job + notify_on_job_update both emit it). The
     // recipient does not own the job, so send them to the job instead.
     const to = destinationOf(n);
     return to ? { label: "View", href: to } : null;
-  }
-  if (n.title === "Your Helpr cancelled" || n.message.toLowerCase().includes("auto-cancel")) {
-    return postAgain();
   }
   if (n.type === "warning" || n.type === "job_update") {
     const to = destinationOf(n);

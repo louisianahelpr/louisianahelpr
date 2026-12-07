@@ -190,6 +190,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   // Owner 11-07 (20261107174801): a seed item or a seed account on either side never gets the Buy now hold reminder.
   declutter_buy_now_last_call_sweep: "alerts",
   sweep_needs_you_reminders: "alerts", // A3-85 (20261102002011): a test offer or refund request never gets a deadline reminder
+  sweep_shop_talk_reminders: "alerts", // SHO-386 (20261206172129): a seed shop's chat never gets the unread reminder
   declutter_answer_no_show: "alerts", // 20261031004529: a test sale's answer reaches no admin; the answer itself still works
   declutter_helpr_answer_no_show: "alerts", // 20261031134217 (soldstates-5): a test sale's or test Helpr's answer reaches no admin; the answer itself still works
   declutter_pickup_reminder_sweep: "alerts", // fix queue 12-03 Q1-06 (20261203175523, DEC-160): a seed order or a test member's order never raises the quiet-porch staff alert
@@ -221,6 +222,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   declutter_trade_rows_seed: "tags",
   declutter_visible_reviews: "hides",
   declutter_wanted_browse: "hides",
+  declutter_wanted_for_answer: "hides", // 20261206172031 (Q1-26 DEC-414): a test post or a test listing hidden from the other side reads as no post
   declutter_wanted_pairs: "hides",
   declutter_wanted_reply: "hides",
   declutter_wanted_seed_from_poster: "tags",
@@ -332,6 +334,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   shop_helpr_answer_no_show: "alerts", // 20261106211136 (Shops Helpr delivery): a test order's answer reaches no admin; the problem row copies the order's is_seed
   shops_order_custom_quote: "tags", // 20261106205852 (Shops custom orders): the line is seed data with its order
   shop_custom_requests_seed_from_parties: "tags", // 20261106202917 (Shops custom orders): a request with a test account or test shop is seed data
+  shop_permit_expiry_reminders: "hides", // SHO-426 (20261204072233): a test shop's permit gets no expiry reminder (NOT p.is_seed); a notice only, no money
   shop_refund_sweep: "alerts",
   shop_handover_sweep: "alerts", // 20261105182903 (Shops H5): a test order gets no held-money nudge and no 60-day admin alert; no money moves in that loop
   shop_rows_seed_from_owner: "tags",

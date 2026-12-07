@@ -90,11 +90,7 @@ describe("Q4-26", () => {
         refreshing={false}
         availableTotal={0}
         pendingTotal={0}
-        canUseInstantPayout={false}
-        instantOffered={false}
         onRefresh={() => {}}
-        onCashOut={() => {}}
-        onUpgrade={() => {}}
         onFinishSetup={onFinishSetup}
       />,
     );
@@ -137,14 +133,14 @@ describe("Q4-26", () => {
     render(withQuery(<EarningsForecastCard helperId="u1" enabled feeFallbackPercent={20} earnedSoFarDollars={50} />));
     expect(await screen.findByText(/Earned so far · \$50\.00/)).toBeTruthy();
     // $50 earned + $40 still lined up = $90.
-    expect(screen.getByLabelText("Projected $90 by Sunday")).toBeTruthy();
+    expect(screen.getByLabelText("Projected $90.00 by Sunday")).toBeTruthy();
     expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe(String(Math.round((50 / 90) * 100)));
   });
 
   it("FTU-1358: sales alone, nothing lined up, still show the card (no null on a $0 jobs projection)", async () => {
     forecastRows.data = [];
     render(withQuery(<EarningsForecastCard helperId="u1" enabled feeFallbackPercent={10} earnedSoFarDollars={25} />));
-    expect(await screen.findByLabelText("Projected $25 by Sunday")).toBeTruthy();
+    expect(await screen.findByLabelText("Projected $25.00 by Sunday")).toBeTruthy();
   });
 
   it("FTU-0673: a seller's paid Declutter sales show in More insights and count toward the totals", () => {

@@ -18,6 +18,7 @@
  */
 import { useEffect, useState } from "react";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import type { PermissionKind } from "@/hooks/usePermissionRationale";
 import { deriveFallbackLocation, getCachedUserLocation, useUserLocation, type GeoSource } from "@/hooks/useUserLocation";
 
 export type DeclutterOrigin =
@@ -36,9 +37,9 @@ export type DeclutterOrigin =
  * turned location on in Settings, can ask again: `canAskAgain` is true once a
  * read has finished without a device fix. A declined OS prompt on iOS is not
  * shown again; asking again then gives the same Settings message, which is
- * still the honest answer.
+ * still the honest answer. `rationale` picks the explainer's words (Shops passes "shops_location", SHO-012).
  */
-export function useDeclutterOrigin(savedNear?: { lat: number; lng: number } | null): {
+export function useDeclutterOrigin(savedNear?: { lat: number; lng: number } | null, rationale: PermissionKind = "declutter_location"): {
   origin: DeclutterOrigin;
   askDevice: () => void;
   asked: boolean;
@@ -54,7 +55,7 @@ export function useDeclutterOrigin(savedNear?: { lat: number; lng: number } | nu
 } {
   const [attempts, setAttempts] = useState(0);
   const asked = attempts > 0;
-  const device = useUserLocation(asked, "declutter_location", attempts);
+  const device = useUserLocation(asked, rationale, attempts);
   const { profile, isLoading } = useCurrentUser();
   const [known, setKnown] = useState<DeclutterOrigin>({ status: "pending" });
   // Keyed on the fields the position comes from, not the profile object, so

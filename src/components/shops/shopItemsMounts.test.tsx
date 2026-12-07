@@ -10,7 +10,7 @@
  * @mutate src/components/shops/ShopView.tsx |         {s.offers_selling && !ownerEmpty && <ShopItemsList shopId={s.id} reportable={!s.mine} orderable={canOrder} />} |         {<ShopItemsList shopId={s.id} reportable={!s.mine} orderable={canOrder} />}
  * @mutate src/pages/shops/ShopPage.tsx |   if (lastAnswer === true) return <ShopView />; |   if (lastAnswer === true) return null;
  * @mutate src/pages/shops/ShopEditPage.tsx |       <ShopEditView />\n | \n
- * @mutate src/components/shops/ShopEditView.tsx |       {myId.data && user?.id && <ShopItemsSection shopId={myId.data} ownerId={user.id} />} |       {null}
+ * @mutate src/components/shops/ShopEditView.tsx |       {myId.data && user?.id && <ShopItemsSection shopId= |       {false && user?.id && <ShopItemsSection shopId=
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -51,6 +51,7 @@ vi.mock("@/lib/shops/api", async (orig) => ({
 
 // Rendered through the route pages (ShopsGate + the view), as the router mounts them.
 import ShopPage from "@/pages/shops/ShopPage";
+import "@/components/shops/ShopView"; // ShopPage loads it on demand (SHO-156): warm, so the first case is not timing its import
 import ShopEditPage from "@/pages/shops/ShopEditPage";
 
 const page = (over: Partial<ShopPageData> = {}): ShopPageData => ({

@@ -234,9 +234,9 @@ const ReferralSection = ({ userId }: { userId: string }) => {
           {referralCode}
         </p>
         {/* FTU-1385: the bare code stays one tap away, as a small text link under it. */}
-        <button type="button" onClick={copyCode} className="min-h-11 px-2 font-sans text-ds-13 font-semibold text-primary underline underline-offset-2" data-testid="referral-copy-code">
+        <Button type="button" variant="link" size="inlineTap" onClick={copyCode} className="px-2 font-sans text-ds-13 font-semibold underline underline-offset-2" data-testid="referral-copy-code">
           {copied ? wordInLang("ref.copied", "Copied") : wordInLang("ref.copyCode", "Copy code")}
-        </button>
+        </Button>
         {/* No `mr-1.5` on these icons: Button already spaces icon and label
             with `gap-2`, and the two together (14px) pushed "Share" 3px past
             its own box at 320, where the three columns were 71px

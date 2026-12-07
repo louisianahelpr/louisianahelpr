@@ -184,7 +184,7 @@ export function zipRefusedEntryHint(entryName: string): string {
  * local name when it is a refused type, "unreadable" when the header is missing or its name differs from the central
  * one, or null when the two agree.
  */
-export function zipLocalHeaderProblem(header: Uint8Array, entry: ZipCentralEntry): string | null {
+function zipLocalHeaderProblem(header: Uint8Array, entry: ZipCentralEntry): string | null {
   if (header.length < 30) return "unreadable";
   const dv = new DataView(header.buffer, header.byteOffset, header.byteLength);
   if (dv.getUint32(0, true) !== 0x04034b50) return "unreadable";

@@ -16,27 +16,27 @@
  *   S016 the needs-you reminder sweep reminds the shop about an order waiting on its answer (20261112075428, proof
  *        src/test/pglite/shopsAcceptReminders.pglite.mjs).
  *
- * @mutate supabase/migrations/20261203154755_shops_custom_only_and_setup.sql |     IF public.shop_cottage_would_reach(v_uid, p_quote_cents) THEN |     IF public.shop_cottage_cap_reached(v_uid) THEN
- * @mutate supabase/migrations/20261203154755_shops_custom_only_and_setup.sql | public.shop_cottage_would_reach(s.owner_id, r.quote_cents) THEN | public.shop_cottage_cap_reached(s.owner_id) THEN
+ * @mutate supabase/migrations/20261206213618_shops_custom_price_ready_from.sql |     IF public.shop_cottage_would_reach(v_uid, p_quote_cents) THEN |     IF public.shop_cottage_cap_reached(v_uid) THEN
+ * @mutate supabase/migrations/20261206213618_shops_custom_price_ready_from.sql | public.shop_cottage_would_reach(s.owner_id, r.quote_cents) THEN | public.shop_cottage_cap_reached(s.owner_id) THEN
  * @mutate supabase/migrations/20261112080238_shops_custom_order_cottage_limit.sql |                           + p_add_cents >= c.cap_cents |                           + p_add_cents > c.cap_cents
  * @mutate supabase/migrations/20261203155133_shops_ready_date_bounds_the_answer.sql |          + v_home_food >= v_cottage_cap THEN |          + v_home_food > v_cottage_cap THEN
  * @mutate supabase/migrations/20261203155133_shops_ready_date_bounds_the_answer.sql |                 + v_pre_home_food >= (SELECT c.cap_cents |                 + v_pre_home_food > (SELECT c.cap_cents *
- * @mutate supabase/migrations/20261112075428_shops_accept_reminders.sql |      WHERE so.status = 'held' AND so.accept_by IS NOT NULL |      WHERE false AND so.accept_by IS NOT NULL *
- * @mutate supabase/migrations/20261112075428_shops_accept_reminders.sql |     WHEN p_type = 'new_offers' AND p_title IN ('Answer the new order', 'Order drops soon') THEN 'needs_you' |     WHEN false THEN 'needs_you'
- * @mutate supabase/migrations/20261112075428_shops_accept_reminders.sql | n.type IN ('declutter_offers', 'declutter_refunds', 'new_offers') THEN | n.type IN ('declutter_offers', 'declutter_refunds') THEN
- * @mutate supabase/migrations/20261112075428_shops_accept_reminders.sql | WHERE so.id = s.ref_id AND so.status = 'held' AND so.accept_by = s.deadline | WHERE so.id = s.ref_id AND so.accept_by = s.deadline
+ * @mutate supabase/migrations/20261206193852_shops_order_reminders_before_quiet_hours.sql |      WHERE so.status = 'held' AND so.accept_by IS NOT NULL |      WHERE false AND so.accept_by IS NOT NULL *
+ * @mutate supabase/migrations/20261206172242_shops_accept_reminder_texts.sql |     WHEN p_type IN ('new_offers', 'shops_orders') AND p_title IN ('Answer the new order', 'Order drops soon') THEN 'needs_you' |     WHEN false THEN 'needs_you'
+ * @mutate supabase/migrations/20261206172242_shops_accept_reminder_texts.sql | n.type IN ('declutter_offers', 'declutter_refunds', 'new_offers', 'shops_orders') THEN | n.type IN ('declutter_offers', 'declutter_refunds') THEN
+ * @mutate supabase/migrations/20261206172242_shops_accept_reminder_texts.sql | WHERE so.id = s.ref_id AND so.status = 'held' AND so.accept_by = s.deadline | WHERE so.id = s.ref_id AND so.accept_by = s.deadline
  * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |     v_setup_fee := COALESCE(public.declutter_setup_fee_from_payout_cents(o.seller_id), 0); |     v_setup_fee := 0;
  * @mutate supabase/migrations/20261112081213_shops_notice_words_s011_s017.sql | (l.kind = 'service' OR COALESCE(l.at_buyer, false)) | (l.kind = 'service')
  * @mutate supabase/migrations/20261118060158_shops_refund_tax_on_taxed_base.sql | CASE WHEN o.policy IN ('full_shop_pays_fee', 'full_platform_absorbs') THEN o.setup_fee ELSE 0 END | o.setup_fee
  * @mutate supabase/migrations/20261118060158_shops_refund_tax_on_taxed_base.sql | CASE WHEN so.setup_fee_state = 'claimed' THEN so.setup_fee_cents ELSE 0 END | so.setup_fee_cents
  * @mutate supabase/migrations/20261118060158_shops_refund_tax_on_taxed_base.sql |     UPDATE public.profiles SET onboarding_fee_paid = false, onboarding_fee_charged_at = NULL WHERE user_id = o.buyer_id; | 
  * @mutate src/components/shops/ShopDashboardView.tsx | formatCents(accepting.items_cents + (accepting.fulfillment === "shop_delivers" ? accepting.delivery_cents ?? 0 : 0)) | formatCents(accepting.items_cents)
- * @mutate supabase/migrations/20261203155133_shops_ready_date_bounds_the_answer.sql |   IF NOT public.shop_order_is_service(o.id)\n |   IF true\n
+ * @mutate supabase/migrations/20261206184543_shops_no_show_after_handover_refund_reversal_cap.sql |   IF NOT public.shop_order_is_service(o.id)\n |   IF true\n
  * @mutate src/components/shops/ShopMyOrdersView.tsx |   if (o.status === "accepted") return "accepted"; |   if (o.status === "accepted" \|\| o.status === "handed_over") return "accepted";
  * @mutate src/components/shops/ShopOrderCard.tsx |           {CANCEL_RULE_VISIBLE.has(order.status) && !order.handed_over_at | {true
  * @mutate src/components/shops/ShopHandoverActions.tsx |               {!byHelpr && due && !h?.shop_confirmed_at && ( |               {due && !h?.shop_confirmed_at && (
  * @mutate supabase/migrations/20261112081213_shops_notice_words_s011_s017.sql |   IF o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL THEN\n    RAISE EXCEPTION 'helpr_delivers_handover' |   IF false THEN\n    RAISE EXCEPTION 'helpr_delivers_handover'
- * @mutate supabase/migrations/20261203155133_shops_ready_date_bounds_the_answer.sql | The shop says you weren''t there for the delivery | The shop says you didn''t receive the delivery
+ * @mutate supabase/migrations/20261206184543_shops_no_show_after_handover_refund_reversal_cap.sql | The shop says you weren''t there for the delivery | The shop says you didn''t receive the delivery
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -85,14 +85,16 @@ describe("Shops audit 11-12 Mediums", () => {
   it("S016: the shop is reminded before a waiting order drops", () => {
     const b = body("sweep_needs_you_reminders");
     expect(b).toContain("SELECT 'shop_order', so.id, so.accept_by, so.seller_id, so.buyer_id, 'seller',");
-    expect(b).toContain("WHERE so.status = 'held' AND so.accept_by IS NOT NULL AND so.accept_by > p_now AND so.accept_by <= p_now + interval '12 hours' AND COALESCE(so.is_seed, false) = false");
+    // SHO-226 (20261206193852): or, in the last half hour before quiet hours, an order whose rung windows fall overnight.
+    expect(b).toContain("WHERE so.status = 'held' AND so.accept_by IS NOT NULL AND so.accept_by > p_now AND (so.accept_by <= p_now + interval '12 hours' OR (v_last_call AND so.accept_by <= v_night_end + interval '2 hours')) AND COALESCE(so.is_seed, false) = false");
     expect(b).toContain("PERFORM public.declutter_notify_strict(r.to_id, 'new_offers', v_title, v_body, '/shops/dashboard', r.other_id);");
     // Texted as needs-you (ahead of the job-offer row on the same type), and dropped at claim once answered.
     const kind = body("sms_kind_for");
-    expect(kind).toContain("WHEN p_type = 'new_offers' AND p_title IN ('Answer the new order', 'Order drops soon') THEN 'needs_you'");
+    // SHO-474 (20261206172242): the stored type is 'shops_orders' (declutter_notice_type files /shops links), so both.
+    expect(kind).toContain("WHEN p_type IN ('new_offers', 'shops_orders') AND p_title IN ('Answer the new order', 'Order drops soon') THEN 'needs_you'");
     expect(kind.indexOf("'Answer the new order'")).toBeLessThan(kind.indexOf("'New job offer'"));
     const claim = body("sms_claim_due");
-    expect(claim).toContain("n.type IN ('declutter_offers', 'declutter_refunds', 'new_offers') THEN");
+    expect(claim).toContain("n.type IN ('declutter_offers', 'declutter_refunds', 'new_offers', 'shops_orders') THEN");
     expect(claim).toContain("WHEN 'shop_order' THEN EXISTS ( SELECT 1 FROM public.shop_orders so WHERE so.id = s.ref_id AND so.status = 'held' AND so.accept_by = s.deadline AND so.seller_id = s.user_id)");
   });
   it("S011: the payout notice names what is really sent (no ID wait for Shops since 20261120203904)", () => {

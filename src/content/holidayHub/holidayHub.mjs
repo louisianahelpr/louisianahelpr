@@ -151,6 +151,13 @@ export function weekendRange(today) {
  */
 export const HOLIDAY_SEASON_END = "2026-12-31";
 
+/**
+ * V-556 (review 12-7): the day a person last opened the link on every dated card still to come and saw the event on it
+ * (the "Checked by Louisiana Helpr on {date}" line). Change it only after re-checking those links by hand; content
+ * edits alone never move it (GUIDE_UPDATED.holidays.day moves on any edit).
+ */
+export const HOLIDAY_CHECKED_DAY = "2026-12-07";
+
 /** Whether an item's date words say it keeps running after its start ("Opens Nov 21", "(season run)"). */
 export const isOpenEnded = (item) => !item.tba && Boolean(item.start) && !item.end && /\bopens\b|\bseason\b/i.test(item.dates ?? "");
 
@@ -437,8 +444,9 @@ export const HOLIDAY_WORDS = {
   // shows any more.
   undatedNote: "We don't have 2026 dates for these yet. House light displays are usually lit most evenings in December. Check with the organizer before you go.",
   checkFirst: "Dates and times can change, so check with the organizer before you go.",
-  // V-556 (audit 12-3): said at the top, under the count; {date} is the list's Updated day (guideUpdated.mjs). Not
-  // "tap Website": some cards and many undated rows have no Website link (review 12-4).
+  // V-556 (audit 12-3): said at the top, under the count; {date} is HOLIDAY_CHECKED_DAY (the day someone last opened
+  // every dated card's link), not the content hash's day. Not "tap Website": some cards carry a listing link and many
+  // undated rows have no link (review 12-4).
   checkedTop: "Checked by Louisiana Helpr on {date}. Times can change, so check with the organizer before you go.",
   // V-567 (audit 12-3): the count up top is the whole season, so the day's list says where the rest are.
   dayMore: "Showing one day. Pick another day above to see the rest.",

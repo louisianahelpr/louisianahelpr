@@ -30,7 +30,10 @@ export function JobFaceMeta({ category, place, day, time, className = "" }: {
   if (!category && !place && !day && !time) return null;
   return (
     <span data-job-face-meta="" className={`job-meta-row flex flex-nowrap items-center gap-x-2.5 overflow-hidden ${className}`}>
-      {category && <JobCategoryTab category={category} icon={false} tinted className="shrink-0" />}
+      {/* V-123 (visual audit 12-03): the category was shrink-0 beside a shrink-0 day and time, so on a 375 card with a
+          long category the row overflowed and its overflow-hidden clipped the time ("11 AN" for 11 AM). The category
+          now gives too (its label truncates, floored at about four letters), so the day and time always fit whole. */}
+      {category && <JobCategoryTab category={category} icon={false} tinted className="shrink min-w-[2.75rem]" />}
       {place && " "}
       {place && (
         <span data-meta-place="" className="inline-flex min-w-[3.25rem] items-center gap-1 overflow-hidden">

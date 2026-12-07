@@ -251,6 +251,12 @@ img.gg-thumb{background:transparent;border:0;mix-blend-mode:multiply}
 .gg-letter-ini{display:none}
 .gg-letter-ini::before{content:attr(data-ini)}
 @media (max-width:767px){.gg-letter .gg-letter-full{display:none}.gg-letter .gg-letter-ini{display:block;font-size:22px;letter-spacing:.04em}}
+/* V-009 (first-time audit 12-03): a gift with no photo shows a small gift icon on the photo's white tile (owner 11-20: no
+   beige box behind a photo), never a store's or sponsor's name as big text, at any width. A Louisiana shop or sponsor
+   with a two-word name shows its initials on a phone instead of the icon (V-546, the rule above). */
+.gg-nophoto .gg-letter-full{display:none}
+.gg-nophoto svg{color:#9c8461;width:34%;height:34%;min-width:18px;min-height:18px;max-width:40px;max-height:40px;stroke-width:1.5}
+@media (max-width:767px){.gg-nophoto:not(.gg-nophoto-solo) svg{display:none}}
 .gg-nm{flex:1;min-width:0;overflow-wrap:anywhere}
 /* Owner 2026-11-21 ("Put the price in the top right corner where the heart is ..."): every card (the phone's list row,
    the tablet/desktop grid card, the Top 10 and the finder's results: one PickRow) has the name on the left with the
@@ -622,10 +628,16 @@ img.gg-thumb{background:transparent;border:0;mix-blend-mode:multiply}
 @media (min-width:768px) and (max-width:1023px){.gg-banner{min-height:220px}}
 @media (max-width:767px){.gg-banner{min-height:184px}}
 .gg-arch{height:auto;align-self:stretch}
-.gg-banner h1,.gg-banner-sub .gg-banner h1{display:block;-webkit-line-clamp:none;overflow:visible;overflow-wrap:break-word}
+.gg-banner h1,.gg-banner-sub .gg-banner h1{display:block;-webkit-line-clamp:none;overflow:visible;overflow-wrap:normal;word-break:normal;hyphens:manual}
 @media (min-width:768px){.gg-banner-long .gg-banner h1{font-size:60px;line-height:1.04}}
 @media (min-width:768px) and (max-width:1023px){.gg-banner-long .gg-banner h1{font-size:48px}}
 @media (max-width:767px){.gg-banner-xlong .gg-banner h1{font-size:clamp(28px,8.5vw,34px);line-height:1.05}}
+/* V-516 (first-time audit 12-03): "Numberblocks" split mid-word at 375 ("Numberbloc / ks"). A banner title breaks only
+   between words (above), and its type shrinks until the longest word fits: the arch is a size container, and the title's
+   words take the smaller of the h1's size and 72% of the arch's width (the phone's h1 max-width) over the longest word's
+   width in em (--gg-word, GiftGuideCover longestWordEm). A short word never shrinks. */
+.gg-arch{container-type:inline-size}
+.gg-banner-fit{display:inline-block;max-width:100%;font-size:min(1em,calc(72cqi / var(--gg-word,1)))}
 /* The phone's one-line menu tip (owner 11-22 11:40 PM, GiftGuideMenuHint.tsx; "not as big as the mockup": slim): a 38px
    cream box with a 1px border, 14px green words with the three-line icon in a small outlined chip, and a 14px Close on
    the right. Both controls draw 36px tall but tap 44x44 (a ::before reaching past the box), so the box stays slim. Only
@@ -715,7 +727,7 @@ article[data-gift-guide]>.gg-menuhint+section>.gg-list{margin-top:0}article[data
 .gg .gg-deal-grid:not([data-gift-sales])>.gg-deal>.gg-deal-photo{aspect-ratio:auto;height:120px}
 .gg .gg-deal-grid:not([data-gift-sales])>.gg-deal>:is(.gg-deal-brand,.gg-card-head){margin:-4px 0 -12px}
 /* V-534: the brand link's 44px comes from 12px above and below its words (was a min-height), so a brand that wraps to
-   two lines ("Daily Crunch Snacks") still sits 4px above its offer instead of running into it. */
+   two lines (a long brand name such as Daily Crunch Snacks) still sits 4px above its offer instead of running into it. */
 .gg .gg-deal-grid:not([data-gift-sales])>.gg-deal .gg-card-store{font-size:15px;font-weight:700;line-height:20px;min-height:0;padding-block:12px}
 .gg .gg-deal-grid:not([data-gift-sales])>.gg-deal>:is(.gg-deal-text,.gg-card-line){margin-top:4px;font-size:14px;line-height:1.35}
 .gg .gg-deal-grid:not([data-gift-sales])>.gg-deal>[data-gift-deal-dates]{margin-top:4px;font-size:12px}

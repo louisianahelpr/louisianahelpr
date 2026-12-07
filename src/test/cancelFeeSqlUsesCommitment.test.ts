@@ -21,7 +21,7 @@
  * block_user_and_settle = 20260914215112) the per-function test fails naming
  * block_user_and_settle.
  *
- * @mutate supabase/migrations/20261108200000_poster_cancel_refused_once_work_started.sql | now());\n    v_percent := public.cancellation_fee_percent(v_committed, v_hours); | now());\n    v_percent := public.cancellation_fee_percent(v_job.helper_id IS NOT NULL, v_hours);
+ * @mutate supabase/migrations/20261206163412_helpr_block_waives_cancel_fee.sql | now());\n    v_percent := public.cancellation_fee_percent(v_committed, v_hours); | now());\n    v_percent := public.cancellation_fee_percent(v_job.helper_id IS NOT NULL, v_hours);
  */
 import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";

@@ -46,30 +46,34 @@ export function MoneyHelp() {
         setAsking(false);
       }}
     >
-      <label htmlFor="money-help-question" className="text-sm font-medium">{t("mny.h.ask")}</label>
+      <label htmlFor="money-help-question" className="text-ds-14 font-medium">{t("mny.h.ask")}</label>
       <Textarea
         id="money-help-question"
         value={question}
         onChange={(e) => setQuestion(e.target.value)}
         placeholder={t("mny.h.example")}
         maxLength={500}
+        aria-describedby={tooShort && question.trim().length > 0 ? "money-help-too-short" : undefined}
       />
+      {tooShort && question.trim().length > 0 && (
+        <p id="money-help-too-short" className="text-ds-12 text-muted-foreground" data-money-help-too-short="">{t("mny.h.tooShort")}</p>
+      )}
       <Button type="submit" size="sm" className="rounded-full" disabled={tooShort || asking}>
         {asking ? t("mny.h.asking") : t("mny.h.askBtn")}
       </Button>
       {answer && (
         <div role="status" className="space-y-1" data-money-help-answer="">
-          <p className="text-sm whitespace-pre-wrap">{answer}</p>
-          <p className="text-xs text-muted-foreground">{t("mny.h.byAi")}</p>
+          <p className="text-ds-14 whitespace-pre-wrap">{answer}</p>
+          <p className="text-ds-12 text-muted-foreground">{t("mny.h.byAi")}</p>
         </div>
       )}
       {answer === null && unreachable && (
-        <p role="status" className="text-sm" data-money-help-unreachable="">
+        <p role="status" className="text-ds-14" data-money-help-unreachable="">
           {t("mny.h.noAnswer")} <Link to="/support" className="underline">{t("mny.h.contact")}</Link>.
         </p>
       )}
       {answer === null && !unreachable && (
-        <p role="status" className="text-sm" data-money-help-none="">
+        <p role="status" className="text-ds-14" data-money-help-none="">
           {t("mny.h.notFound")} <Link to="/support" className="underline">{t("mny.h.askTeam")}</Link>.
         </p>
       )}

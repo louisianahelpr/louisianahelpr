@@ -148,3 +148,15 @@ export const SIGNUP_RESUMED_OLD_ACCOUNT_COPY =
 export function isSignupResumedOldAccount(err: unknown): boolean {
   return err instanceof Error && SIGNUP_RESUMED_OLD_ACCOUNT.test(err.message);
 }
+
+/**
+ * FTU-1680: complete-signup's 401 "Invalid user" (no such auth user). A sign-up with an email that already has a
+ * confirmed account gets GoTrue's anti-enumeration answer: no error and a made-up user, whose id complete-signup cannot
+ * find. Nothing was created and no email was sent, so it is never "Check your email" and never a raw toast: Signup
+ * sends it to Log in, the same quiet path as "already registered" (noteSignupRedirect).
+ */
+const SIGNUP_UNKNOWN_ACCOUNT = /^Invalid user$/;
+
+export function isSignupUnknownAccount(err: unknown): boolean {
+  return err instanceof Error && SIGNUP_UNKNOWN_ACCOUNT.test(err.message.trim());
+}

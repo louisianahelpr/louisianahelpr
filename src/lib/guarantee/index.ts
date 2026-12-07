@@ -4,7 +4,7 @@
  * Within 48 hours of a job being done, its poster can say "Not done right" with a note and photos. The Helpr
  * picks a day to fix it (within 3 days) or says they can't; while the request is open the Helpr's pay for the job
  * stays held. Fixed and confirmed (or no answer from the poster in 48 hours): closed, the Helpr is paid.
- * Otherwise Helpr decides it as a dispute, and a refund is of the job price only.
+ * Otherwise Helpr decides it as a dispute, and a refund is of the job price and its sales tax (fees are kept).
  *
  * Every rule is the server's; this module reads the request and calls the four RPCs. No fee numbers anywhere.
  */

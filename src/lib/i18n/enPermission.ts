@@ -32,6 +32,10 @@ export const enPermission = {
   "perm.notifications_home_screen.cta": "Get the app",
   "perm.notNow": "Not now",
   "perm.continue": "Continue",
+  "perm.shops_location.title": "Location",
+  "perm.shops_location.body": "Shops uses your location to show how far away each shop is and to list the nearest shops first. It's only checked while you're using the app, and your most recent location is saved to your profile. Other people never see your exact location.",
+  "perm.shops_location.guestBody": "Shops uses your location to show how far away each shop is and to list the nearest shops first. It's only checked while you're using the app. Other people never see your exact location.",
+  "perm.shops_location.cta": "Share location",
 } as const;
 
 addEnglish(enPermission);

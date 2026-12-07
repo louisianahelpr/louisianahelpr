@@ -14,7 +14,7 @@ import { payoutSetupHireAllowed, payoutSetupNeedsHireResponse } from "../_shared
 import { featureEnabledForUser } from "../_shared/featureSwitch.ts";
 import { caughtMessage } from "../_shared/caughtMessage.ts";
 import { isRejectedAccount, isRejectedAccountError } from "../_shared/livePayoutGate.ts";
-import { memberHasMoneyHistory, recordConnectChange, recordConnectFailure } from "../_shared/connectRecord.ts";
+import { memberHasJobPayWaiting, memberHasMoneyHistory, recordConnectChange, recordConnectFailure } from "../_shared/connectRecord.ts";
 import { connectBusinessFrom, type ConnectBusiness } from "../_shared/connectBusinessType.ts";
 
 /** DEC-285: the bell notice after a clear when sale money is waiting (the Money card says the same: mny.ps.cleared). */
@@ -264,14 +264,20 @@ serve(async (req) => {
     // DEC-285: a member with money waiting is told why payout setup is back. Only future clears with a pending or
     // failed sale payout (the owner chose not to notify the 32 members swept on 11-14, Q2794). Never thrown: the
     // clear is done and correct either way.
+    // JOB-325: a Helpr's job pay still to be sent is money waiting too (memberHasJobPayWaiting); before, only sale
+    // payouts counted, so a Helpr's pay stalled with no word. A notice only, after the clear: nothing here gates setup.
     if (moneyHistory && !isSeed) {
-      const { data: waiting, error: waitErr } = await supabaseAdmin
-        .from("declutter_payouts")
-        .select("order_id")
-        .eq("seller_id", userId)
-        .in("status", ["pending", "failed"])
-        .limit(1);
-      if (waitErr) {
+      const [{ data: saleWaiting, error: waitErr }, jobPayWaiting] = await Promise.all([
+        supabaseAdmin
+          .from("declutter_payouts")
+          .select("order_id")
+          .eq("seller_id", userId)
+          .in("status", ["pending", "failed"])
+          .limit(1),
+        memberHasJobPayWaiting(supabaseAdmin, userId),
+      ]);
+      const waiting = [...(saleWaiting ?? []), ...(jobPayWaiting ? [{ job_pay: true }] : [])];
+      if (waitErr && waiting.length === 0) {
         console.error(`[stripe-connect] could not read waiting payouts after the clear for ${userId}:`, waitErr.message);
       } else if ((waiting?.length ?? 0) > 0) {
         const { error: noteErr } = await supabaseAdmin.from("notifications").insert({
@@ -894,6 +900,11 @@ serve(async (req) => {
         identity_verified: stripeIdentityVerified(account),
         transfers_status: transfersCapability || "inactive",
         requirements: account.requirements?.currently_due || [],
+        // JOB-324 / JOB-328: why Stripe has payouts off (rejected.*, under_review, ...), what is overdue, and the
+        // date Stripe pauses payouts if what is due is not sent, so the payout card can say which state it is in.
+        disabled_reason: account.requirements?.disabled_reason ?? null,
+        past_due: account.requirements?.past_due ?? [],
+        current_deadline: account.requirements?.current_deadline ?? null,
         account_id: account.id,
       }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -927,11 +938,17 @@ serve(async (req) => {
         return payoutSetupNeedsHireResponse(corsHeaders);
       }
 
-      // Sync email to Stripe account before redirecting
-      await stripe.accounts.update(profile.stripe_account_id, {
-        email: user.email,
-        individual: { email: user.email },
-      });
+      // JOB-323: the email sync is best effort and never blocks the link. It sent `individual` too, which Stripe
+      // refuses on an Express account once an Account Link exists (and a company account has no `individual`), so
+      // "Manage payouts on Stripe" failed for every Helpr whose payouts were on. Only `email`, and a refusal is logged.
+      try {
+        await stripe.accounts.update(profile.stripe_account_id, { email: user.email });
+      } catch (syncErr) {
+        console.error(
+          `[stripe-connect] dashboard: email sync to ${profile.stripe_account_id} failed for ${user.id}; opening the link anyway:`,
+          syncErr instanceof Error ? syncErr.message : syncErr,
+        );
+      }
 
       if (account.type === "express") {
         const loginLink = await stripe.accounts.createLoginLink(profile.stripe_account_id);

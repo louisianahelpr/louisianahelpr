@@ -19,6 +19,13 @@
  * Behaviour (FTU-1164): src/test/pglite/declutterDeliveryFellThroughNamesAmounts.pglite.mjs (3x; NEW_MIGRATION=skip and MUTANT=always/order turn it red, measured 2026-12-03).
  * Behaviour (FTU-0820 joined refund): src/test/pglite/declutterProblemDecideByEveryProblem.pglite.mjs (NEW_MIGRATION=skip-join turns its joined-refund [fix] check red, measured 2026-12-03).
  * @mutate src/components/declutter/DeclutterNoHelpr.tsx |   const canMove = addHelpr && !!setup.data && setupKindsFor(setup.data.item_details, "pickup_home").includes("move"); |   const canMove = !!setup.data;
+ * @mutate supabase/migrations/20261207034903_declutter_admin_redeliver_after_seller_no_show.sql |   PERFORM public.helpr_task_log(v_task.id, 'released', NULL, |   PERFORM public.helpr_task_log(v_task.id, 'released', v_uid,
+ * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |       {row.reporter_side === "helpr" && row.reason === "no_show" && helprNeverPickedUp && ( |       {false && (
+ * @mutate src/components/admin/settings/DeclutterRedeliver.tsx |   const allowed = fault === "seller" \|\| fault === "none"; |   const allowed = true;
+ * Behaviour (DEC-204): src/test/pglite/declutterAdminRedeliverAfterSellerNoShow.pglite.mjs (3x; NEW_MIGRATION=skip is red with 19 failures,
+ * MUTANT=anyProblem/noDeadline/noReopen each red, measured 2026-12-07; review fix: with the earlier helpr_task_reopen
+ * build restored it is red with 5 failures (buyer 2 and seller 2 notices incl. "can't make it", admin as actor), and
+ * MUTANT=viaReopen/adminActor each red, measured 2026-12-07).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -37,6 +44,7 @@ const h = vi.hoisted(() => ({
   setupDetails: [] as Array<{ category: string; delivery_size: string }>,
   freeOver: null as number | null,
   daysOff: [] as string[],
+  redeliver: [] as unknown[][],
 }));
 
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
@@ -53,6 +61,10 @@ vi.mock("@/lib/declutter/noHelpr", () => ({
 vi.mock("@/lib/declutter/setupHelpr", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/setupHelpr")>()),
   fetchSetupHelpr: async () => ({ item_details: h.setupDetails, handover: "pickup_home", jobs: [] }),
+}));
+vi.mock("@/lib/declutter/handover", async (orig) => ({
+  ...(await orig<typeof import("@/lib/declutter/handover")>()),
+  adminRedeliverProblem: async (...args: unknown[]) => { h.redeliver.push(args); return { result: "redeliver" }; },
 }));
 vi.mock("@/components/declutter/DeclutterPickupTimes", () => ({ PickupTimesEditor: () => <div data-testid="times-editor" /> }));
 vi.mock("@/lib/declutter/sellerDelivery", async (orig) => {
@@ -83,6 +95,7 @@ import type { DeclutterItem } from "@/lib/declutter/api";
 import { ProblemOpenNote } from "@/components/declutter/DeclutterProblemOpen";
 import { deliveryTermsLabel } from "@/lib/declutter/sellerDelivery";
 import { dayOffBounds, dayOffLabel } from "@/lib/declutter/daysOff";
+import { DeclutterRedeliver } from "@/components/admin/settings/DeclutterRedeliver";
 
 const REPO = resolve(__dirname, "..", "..", "..");
 const code = (f: string) => blankComments(readFileSync(resolve(REPO, f), "utf8"));
@@ -409,5 +422,44 @@ describe("Q4-02 Declutter delivery", () => {
     const views = code("src/components/declutter/DeclutterHandoverViews.tsx");
     expect(views).toMatch(/openProblemRow\.data\.other_side_at \|\| openProblemRow\.data\.other_side_note/);
     expect(views.match(/otherSideAdded=\{otherSideAdded\}/g)?.length).toBe(2);
+  });
+
+  it("DEC-204: after a Helpr's 'the seller wasn't there' the admin can send it to another Helpr, and both sides read it", async () => {
+    // The server: a new admin RPC, only for a Helpr's no-show report on a delivery not picked up, that reopens the task.
+    const f = "supabase/migrations/20261207034903_declutter_admin_redeliver_after_seller_no_show.sql";
+    const sql = blankSqlComments(readFileSync(resolve(REPO, f), "utf8"));
+    expect(sql).toMatch(/CREATE OR REPLACE FUNCTION public\.declutter_admin_redeliver_problem\(p_problem_id uuid, p_fault text, p_strike boolean,\s+p_note text\)/);
+    expect(sql).toContain("NOT public.has_role(v_uid, 'admin')");
+    expect(sql).toContain("IF p.reporter_side IS DISTINCT FROM 'helpr' OR p.reason IS DISTINCT FROM 'no_show'");
+    expect(sql).toContain("v_task.status <> 'accepted' OR o.status <> 'paid'");
+    // Reopened in place, never through helpr_task_reopen: that fires helpr_task_source_event 'released', which tells
+    // buyer and seller "Your Helpr can't make it" on top of the decision's own notices (review fix).
+    expect(sql).not.toMatch(/helpr_task_reopen\(|helpr_task_source_event\(/);
+    expect(sql).toContain("WHERE id = v_task.id AND status = 'accepted';");
+    // Logged with no actor, so no back-out counter (actor_id = caller) counts it for the Helpr or the admin.
+    expect(sql).toContain("PERFORM public.helpr_task_log(v_task.id, 'released', NULL, 'admin_redeliver:");
+    expect(sql).toContain("decision IN ('refund_buyer', 'pay_seller', 'delivery_damage', 'refund_part', 'redeliver')");
+    expect(sql).toContain("REVOKE ALL ON FUNCTION public.declutter_admin_redeliver_problem(uuid, text, boolean, text) FROM PUBLIC, anon;");
+    // No money moves: nothing closes, refunds or pays the order.
+    expect(sql).not.toMatch(/declutter_close_paid_order|declutter_complete_handover|declutter_delivery_refund/);
+    // The admin card offers it only on a Helpr's no-show report.
+    const card = code("src/components/admin/settings/DeclutterProblemsCard.tsx");
+    expect(card).toContain('{row.reporter_side === "helpr" && row.reason === "no_show" && helprNeverPickedUp && (');
+    expect(card).toContain("<DeclutterRedeliver problemId={row.id} fault={fault} strike={strike}");
+    // The button: refused for the buyer's or the Helpr's fault, sends the seller's fault with its strike.
+    h.redeliver = [];
+    const off = wrap(<DeclutterRedeliver problemId="p9" fault="buyer" strike={false} note={null} busy={false} />);
+    expect((screen.getByRole("button", { name: "Send it to another Helpr" }) as HTMLButtonElement).disabled).toBe(true);
+    off.unmount();
+    wrap(<DeclutterRedeliver problemId="p9" fault="seller" strike note="late" busy={false} />);
+    fireEvent.click(screen.getByRole("button", { name: "Send it to another Helpr" }));
+    await vi.waitFor(() => expect(h.redeliver).toEqual([["p9", "seller", true, "late"]]));
+    cleanup();
+    // Buyer and seller read what was decided on the order card, in English and Spanish.
+    expect(enDeclSell["dpr.dec.redeliver.buyer"]).toBe("The sale goes ahead, and the delivery is back up for another Helpr. Your money waits until it's delivered.");
+    expect(enDeclSell["dpr.dec.redeliver.seller"]).toBe("The sale goes ahead with another Helpr. You'll be told the new pickup time.");
+    expect(esDeclSell["dpr.dec.redeliver.buyer"]).toMatch(/otro Helpr/);
+    expect(esDeclSell["dpr.dec.redeliver.seller"]).toMatch(/otro Helpr/);
+    expect(code("src/components/declutter/DeclutterProblemSides.tsx")).toContain('redeliver: { buyer: "dpr.dec.redeliver.buyer", seller: "dpr.dec.redeliver.seller" },');
   });
 });

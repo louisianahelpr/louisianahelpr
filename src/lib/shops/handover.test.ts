@@ -51,6 +51,8 @@ vi.mock("@/lib/declutter/photos", () => ({
   LISTING_PHOTO_UPLOAD_TYPES: ["image/jpeg"],
 }));
 
+// The shb.payout.* words payoutText reads (ShopHandoverActions loads them in the app).
+import "@/lib/i18n/enShopsBrowse";
 import {
   confirmPickup,
   fetchHandoverMode,
@@ -136,14 +138,18 @@ describe("handover rows and payouts", () => {
     expect(m.get("o2")?.confirmed_how).toBe("buyer");
   });
 
-  it("reads the shop's payouts newest first, at most 100", async () => {
+  it("reads the shop's payouts for the given orders, newest first (SHO-258: no newest-100 cut)", async () => {
     h.result = { data: [{ id: "p1" }], error: null };
-    expect(await fetchMyShopPayouts()).toEqual([{ id: "p1" }]);
+    expect(await fetchMyShopPayouts(["o1", "o2"])).toEqual([{ id: "p1" }]);
     expect(h.table).toHaveBeenCalledWith("shop_payouts");
+    expect(h.calls).toContainEqual(["in", ["order_id", ["o1", "o2"]]]);
     expect(h.calls).toContainEqual(["order", ["created_at", { ascending: false }]]);
-    expect(h.calls).toContainEqual(["limit", [100]]);
+    expect(h.calls.some((c) => c[0] === "limit")).toBe(false);
     h.result = { data: null, error: null };
-    expect(await fetchMyShopPayouts()).toEqual([]);
+    expect(await fetchMyShopPayouts(["o1"])).toEqual([]);
+    h.table.mockClear();
+    expect(await fetchMyShopPayouts([])).toEqual([]);
+    expect(h.table).not.toHaveBeenCalled();
   });
 });
 
@@ -221,7 +227,7 @@ describe("payoutText", () => {
     expect(payoutText({ status: "nothing_due", amount_cents: 0, debt_cents: 300 })).toBe(
       "This order paid off $3.00 of card processing costs you owed, so nothing was sent.",
     );
-    expect(payoutText({ status: "pending", amount_cents: 999, debt_cents: 0 })).toMatch(/^\$9\.99 is owed to you\. It's sent/);
+    expect(payoutText({ status: "pending", amount_cents: 999, debt_cents: 0 })).toBe("$9.99 is owed to you. We send it to your payout account once it's set up and nothing is holding it.");
     expect(payoutText({ status: "failed", amount_cents: 999, debt_cents: 0 })).toMatch(/^\$9\.99 is owed to you\. Sending it hasn't worked yet/);
   });
 

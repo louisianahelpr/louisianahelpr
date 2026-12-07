@@ -15,6 +15,10 @@
  * @mutate src/components/sections/AppTopBar.tsx |       {isWebDesktop && <span data-top-bar-word="settings" |       {false && <span data-top-bar-word="settings"
  * @mutate src/components/sections/AppTopBar.tsx |       {isWebDesktop && <span data-top-bar-word="settings" |       {true && <span data-top-bar-word="settings"
  * @mutate src/components/profile/profileEditForm/SaveBar.tsx |         {wordInLang("pef.saveBar.discard", "Discard")} |         Discard
+ * @mutate src/components/profile/savedHelpersTab/useSavedHelpers.ts |   if ((h.job_categories ?? []).includes(category)) return true; |   if (false) return true;
+ * @mutate src/components/profile/savedHelpersTab/useSavedHelpers.ts |       if (categoryFilter && !matchesSkillFilter(h, categoryFilter)) return false; |       if (categoryFilter && !(h.skills \|\| "").toLowerCase().includes(categoryFilter)) return false;
+ * @mutate src/lib/i18n/enAccount.ts |   "acct.warningsTitle": "Account standing", |   "acct.warningsTitle": "Warnings and strikes on your account",
+ * @mutate src/lib/i18n/enYourPage.ts |   "yp.hiddenOther": "Neighbors can't open it right now. Ask us and we'll sort it out.", |   "yp.hiddenOther": "Neighbors can't open it while your account is under review. A test account never has a public page.",
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -22,7 +26,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { MemoryRouter } from "react-router-dom";
-import { blankComments } from "../helpers/blankNonCode";
+import { blankComments, blankSqlComments } from "../helpers/blankNonCode";
+import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
 
 const state = vi.hoisted(() => ({ block: "needs_hire" as "paused" | "needs_hire" | null, webDesktop: false }));
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => state.webDesktop }));
@@ -223,5 +228,59 @@ describe("Q5-116: You, profiles, settings (WarningsTab, YourPageLink, SaveBar)",
     expect(phoneGear.querySelector("[data-top-bar-word]")).toBeNull();
     expect(phoneGear.getAttribute("title")).toBe("Jobs settings");
     expect(phoneGear.className).not.toContain("!w-auto");
+  });
+});
+
+// Fix queue 12-03, Q5-116 (Mon Dec 7 resume): the findings the earlier build left open.
+const { matchesSkillFilter } = await import("@/components/profile/savedHelpersTab/useSavedHelpers");
+
+describe("Q5-116 resume: Saved Helprs filter, Account standing title, hidden-profile notice, photo prompt", () => {
+  const SRC = join(__dirname, "../..");
+  const read = (rel: string) => readFileSync(join(SRC, rel), "utf8");
+
+  it("FTU-0633: Filter by skill keeps a Helpr you finished that kind of job with, even when their skills text never names it", () => {
+    const mower = { skills: "mowing, edging", job_categories: ["yard_work"] };
+    expect(matchesSkillFilter(mower, "yard_work")).toBe(true);
+    expect(matchesSkillFilter(mower, "cleaning")).toBe(false);
+    // The skills text still counts, and a database before the migration (no job_categories) falls back to it.
+    expect(matchesSkillFilter({ skills: "Cleaning, laundry", job_categories: [] }, "cleaning")).toBe(true);
+    expect(matchesSkillFilter({ skills: "Cleaning", job_categories: undefined }, "cleaning")).toBe(true);
+    expect(matchesSkillFilter({ skills: null, job_categories: null }, "cleaning")).toBe(false);
+    // The hook filters through it, not through the skills text alone.
+    const hook = blankComments(read("components/profile/savedHelpersTab/useSavedHelpers.ts"));
+    expect(hook).toMatch(/if \(categoryFilter && !matchesSkillFilter\(h, categoryFilter\)\) return false;/);
+    // The newest get_my_saved_helpers returns the categories (the PGlite proof runs it: savedHelprsJobCategories.pglite.mjs).
+    const defs = effectiveDefs(join(SRC, "../supabase/migrations"));
+    const stmt = blankSqlComments(defs.get("get_my_saved_helpers")?.stmt ?? "");
+    expect(stmt).toMatch(/job_categories text\[\]/);
+    expect(stmt).toMatch(/array_agg\(DISTINCT j\.category::text/);
+    expect(read("integrations/supabase/types.ts")).toMatch(/get_my_saved_helpers: \{[\s\S]{0,400}?job_categories: string\[\]/);
+  });
+
+  it("V-420: the Account standing title is short enough to keep the full page-title size on a phone, like Membership and Help", () => {
+    const LONG_TITLE_CHARS = Number(/const LONG_TITLE_CHARS = (\d+);/.exec(read("components/PageHeader.tsx"))?.[1]);
+    expect(LONG_TITLE_CHARS).toBeGreaterThan(0);
+    for (const title of [enAccount["acct.warningsTitle"], esAccount["acct.warningsTitle"]]) {
+      expect(title.length).toBeLessThanOrEqual(LONG_TITLE_CHARS);
+    }
+    expect(enAccount["acct.warningsTitle"]).toBe("Account standing");
+    // The tab draws it through the shared header, with no size class of its own.
+    const tab = blankComments(read("components/profile/WarningsTab.tsx"));
+    expect(tab).toMatch(/<ProfileTabHeader\s+title=\{t\("acct\.warningsTitle"\)\}/);
+  });
+
+  it("FTU-0099 FTU-0615: the hidden-profile notice never tells a real member about test accounts or a review", async () => {
+    const { enYourPage } = await import("@/lib/i18n/enYourPage");
+    const { esYourPage } = await import("@/lib/i18n/esYourPage");
+    for (const copy of [enYourPage["yp.hiddenOther"], esYourPage["yp.hiddenOther"]]) {
+      expect(copy).not.toMatch(/test|review|prueba|revisi/i);
+    }
+    expect(enYourPage["yp.hiddenOther"]).toBe("Neighbors can't open it right now. Ask us and we'll sort it out.");
+  });
+
+  it("FTU-1699: the profile photo prompt speaks to every neighbor, not only people being hired", () => {
+    expect(enAccount["profile.photo.addCaption"]).toBe("Add a photo so neighbors know who they're dealing with.");
+    expect(esAccount["profile.photo.addCaption"]).toMatch(/vecinos/);
+    expect(read("components/profile/profileEditForm/PhotoNameSection.tsx")).not.toMatch(/who they're hiring/);
   });
 });

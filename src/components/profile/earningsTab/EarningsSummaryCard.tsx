@@ -56,6 +56,8 @@ interface EarningsSummaryCardProps {
   tipCount: number;
   /** Jobs in flight. Deliberately NOT range-scoped — see the note above. */
   inProgressCount: number;
+  /** FTU-0702: the week projection card is drawn below, so Week says where it is. False when that card draws nothing. */
+  weekProjectionShown?: boolean;
 }
 
 export function EarningsSummaryCard({
@@ -69,6 +71,7 @@ export function EarningsSummaryCard({
   tipsDollars,
   tipCount,
   inProgressCount,
+  weekProjectionShown = false,
 }: EarningsSummaryCardProps) {
   const { t } = useLanguage();
   // Audit 11-30 High #8: the range caption and counts in the member's language (earnedRangeLabel's English, en.ts).
@@ -86,6 +89,13 @@ export function EarningsSummaryCard({
           worse than one that owns its own line at every width. */}
       <div className="mb-4">
         <EarningsRangeToggle value={range} onChange={onRangeChange} />
+        {/* Fix queue 12-3 FTU-0702: Week and Month each add a card below (the
+            projection, the monthly goal); say so, so the extra card isn't a surprise.
+            Week says it only when the projection card actually draws (it draws nothing
+            with no pay lined up this week), and in words that can't read as part of
+            the earned figure. */}
+        {range === "week" && weekProjectionShown && <p data-range-caption="week" className="mt-2 text-ds-12 text-muted-foreground">{t("mny.r.weekProjectionBelow")}</p>}
+        {range === "month" && <p data-range-caption="month" className="mt-2 text-ds-12 text-muted-foreground">{t("mny.r.monthCaption")}</p>}
       </div>
 
       {loading ? (

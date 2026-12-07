@@ -82,8 +82,11 @@ describe("Q1-01 follow-ups: the approval queue keeps a way to pay the Helpr", ()
     expect(screen.getByText(/The \$100 stays held and nobody is paid or refunded/)).toBeTruthy();
     expect(screen.getByText(/approve it for the poster under Including reviewed/)).toBeTruthy();
     expect(rpcMock).not.toHaveBeenCalledWith("resolve_approval_escalation", expect.anything());
+    // Wait on the title that WAS on screen leaving (a positive wait, waitForEmptyIsVacuous), then assert it is gone.
+    const askTitle = screen.getByText("Mark this reviewed?");
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    await waitFor(() => expect(screen.queryByText("Mark this reviewed?")).toBeNull());
+    await waitFor(() => expect(askTitle.isConnected).toBe(false));
+    expect(screen.queryByText("Mark this reviewed?")).toBeNull();
     expect(rpcMock).not.toHaveBeenCalledWith("resolve_approval_escalation", expect.anything());
 
     fireEvent.click(screen.getByRole("button", { name: "Mark reviewed" }));

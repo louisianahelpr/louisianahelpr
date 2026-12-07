@@ -565,10 +565,13 @@ export const enShopsBrowse = {
   // Fix queue 12-03 Q3-26 review (V-458, V-461): the welcome's fee and payout lines, true to shop_complete_handover. The
   // shop keeps its full price (the buyer pays the service fee, S3-F2); the one-time setup fee line shows only when it
   // will really be taken (declutter_setup_fee_from_payout_cents); a shop that cancels an accepted order owes its card fee.
-  "shb.dash.welcomeKeep": "Free to open, and you keep the full price you set. Buyers pay a small service fee on top.",
+  // The words name no fee (membersSeeNoFeeWords, owner 2026-10-25: Shops has no service-fee exception); the card cost
+  // is said as the shop's cancel notices say it (sho.refund.shopFee).
+  "shb.dash.welcomeKeep": "Free to open, and you keep the full price you set.",
   "shb.dash.welcomeSetupFee": "A one-time {fee} setup fee comes out of your first payout.",
-  "shb.dash.welcomeCardFee": "If you cancel an order after you accept it, its card fee comes out of your next payout.",
+  "shb.dash.welcomeCardFee": "If you cancel an order after you accept it, the card cost comes out of your next payout.",
   "shb.dash.welcomePaid": "We send your money to your bank after the buyer gets their order. You set up payouts once in Settings.",
+  "shb.dash.welcomePaidPaused": "We send your money to your bank after the buyer gets their order. Payout setup is paused for now, and we'll let you know when it's back.",
   // Q3-26 review (V-466): the custom box's hint names services, so a cleaner sees how a job with no set price sells.
   "shb.edit.quotesServicesHint": "Buyers tell you what they need, like a house cleaning or a yard job, and you send a price. You choose how they pay on your Shop tab.",
 } as const;

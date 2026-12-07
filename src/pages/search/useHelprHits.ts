@@ -7,7 +7,7 @@ import { categoriesMatchingSearch, skillChipLabel, type JobCategory } from "@/li
 import type { DirectoryHelpr, DirectoryStats } from "@/pages/helprs/findHelprsModel";
 
 /** FTU-0193: how many Helprs /search lists; "See all" opens Find a Helpr on the same skill. */
-export const HELPR_HITS_MAX = 3;
+const HELPR_HITS_MAX = 3;
 
 /**
  * FTU-0193 / FTU-1683 / FTU-0044 (fix queue 12-03): the job category the words name, by the same matcher Browse uses

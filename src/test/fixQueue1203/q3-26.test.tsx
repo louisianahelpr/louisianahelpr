@@ -22,7 +22,7 @@
  * @mutate src/components/shops/ShopOffersFields.tsx | {t("shb.edit.quotesServicesHint")} | {t("shb.edit.quotesHint")}
  * @mutate src/components/shops/ShopDashboardView.tsx | {` ${tr("shb.dash.welcomeCardFee")}`} | {""}
  * @mutate src/components/shops/ShopDashboardView.tsx | setupFeeKnown && setupFeeCents > 0 && idCheck.settled && idCheck.on | setupFeeKnown && setupFeeCents > 0
- * @mutate src/components/shops/ShopDashboardView.tsx |         <li>{tr("shb.dash.welcomePaid")}</li>\n |
+ * @mutate src/components/shops/ShopDashboardView.tsx |         <li>{tr(setupPaused ? "shb.dash.welcomePaidPaused" : "shb.dash.welcomePaid")}</li>\n |
  * @mutate src/components/shops/ShopHoursFields.tsx | {t("sed.hours")} <OptionalMark /> | {t("sed.hours")}
  * @mutate src/components/shops/ShopEditView.tsx | <Label htmlFor="shop-about">{t("sed.about")} <OptionalMark /></Label> | <Label htmlFor="shop-about">{t("sed.about")}</Label><OptionalMark />
  */
@@ -152,7 +152,7 @@ describe("Q3-26 no-shop dashboard", () => {
     expect(screen.getByText("Sell what you make to neighbors near you")).toBeTruthy();
     expect(points).toEqual([
       "Cakes, crafts, plants, gifts: anything you make or sell locally.",
-      "Free to open, and you keep the full price you set. Buyers pay a small service fee on top. If you cancel an order after you accept it, its card fee comes out of your next payout.",
+      "Free to open, and you keep the full price you set. If you cancel an order after you accept it, the card cost comes out of your next payout.",
       "Buyers order and message you in the app. You choose pickup or delivery.",
       "We send your money to your bank after the buyer gets their order. You set up payouts once in Settings.",
     ]);
@@ -176,7 +176,9 @@ describe("Q3-26 no-shop dashboard", () => {
     const fees = feeNodes[feeNodes.length - 1];
     expect(fees.textContent).toContain("A one-time $2.50 setup fee comes out of your first payout.");
     expect(fees.textContent).toContain("you keep the full price you set");
-    expect(fees.textContent).toContain("its card fee comes out of your next payout");
+    expect(fees.textContent).toContain("the card cost comes out of your next payout");
+    // Members never read a fee name (membersSeeNoFeeWords, owner 2026-10-25); Shops has no service-fee exception.
+    expect(fees.textContent).not.toMatch(/service fee|card fee/);
   });
 
   it.each([

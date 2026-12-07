@@ -15,7 +15,7 @@
  * @mutate src/pages/search/SearchPage.tsx |         {q && <SearchHireLine helprsHref={helprsHref} />}\n |
  * @mutate src/pages/search/SearchPage.tsx |         {q && section === "all" && helprCount > 0 && ( |         {false && (
  * @mutate src/pages/search/SearchPage.tsx | && shopCount === 0 && helprCount === 0 && ( | && shopCount === 0 && (
- * @mutate src/pages/search/SearchPage.tsx |                 <Button asChild variant="primary" size="sm"><Link to="/post-job" data-search-empty-post="">{t("srch.postJob")}</Link></Button>\n |
+ * @mutate src/pages/search/SearchPage.tsx |                 <Button asChild variant="primary" size="sm"><Link to="/post-job" data-search-empty-post="" onClick={(e) => { if (ageGate.underAge) { e.preventDefault(); ageGate.explain("post"); } }} {...ageGate.gatedProps("post")}>{t("srch.postJob")}</Link></Button>\n |
  * @mutate src/pages/search/SearchPage.tsx |   const fieldLabel = t(declutterOn ? "srch.fieldJI" : "srch.fieldJ"); |   const fieldLabel = t(declutterOn ? (shopsOn ? "srch.field" : "srch.fieldJI") : shopsOn ? "srch.fieldJS" : "srch.fieldJ");
  * @mutate src/pages/search/useHelprHits.ts |     if (word.length < 4) continue; |     if (word.length < 4 \|\| true) continue;
  * @mutate src/pages/search/useHelprHits.ts |   return category ? `/helprs?skill=${encodeURIComponent(skillChipLabel(category))}` : "/helprs"; |   return category ? `/helprs?skill=${category}` : "/helprs";

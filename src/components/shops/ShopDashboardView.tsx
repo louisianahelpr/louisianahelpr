@@ -26,6 +26,7 @@ import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useFirstPayoutFeeCents, useFirstPayoutFeeKnown } from "@/hooks/useFirstPayoutFee";
 import { useIdentityCheckStatus } from "@/hooks/useIdentityCheckOn";
+import { usePayoutSetupBlock } from "@/hooks/usePayoutSetupPaused";
 import { formatPriceExact } from "@/lib/format";
 import { fetchMyShopId, fetchOwnShopIdWhilePaused } from "@/lib/shops/api";
 import { fetchMyCustomRequests } from "@/lib/shops/customRequests";
@@ -411,6 +412,9 @@ function NoShopYet({ embedded, placeholder = false }: { embedded: boolean; place
   const setupFeeKnown = useFirstPayoutFeeKnown();
   const idCheck = useIdentityCheckStatus();
   const setupFeeDue = setupFeeKnown && setupFeeCents > 0 && idCheck.settled && idCheck.on;
+  // While payout setup is paused for everyone (owner ruling 2026-10-23), "you set up payouts once in Settings" would
+  // send the owner to a setup that is not there: the line says setup is paused instead (payoutSetupPausedEntryPoints).
+  const setupPaused = usePayoutSetupBlock() === "paused";
   return (
     <ShopsNotice title={tr("shb.dash.welcomeTitle")}>
       <ul className="list-disc space-y-1 pl-5" data-testid="shop-welcome-points">
@@ -421,7 +425,7 @@ function NoShopYet({ embedded, placeholder = false }: { embedded: boolean; place
           {` ${tr("shb.dash.welcomeCardFee")}`}
         </li>
         <li>{tr("shb.dash.welcomeHow")}</li>
-        <li>{tr("shb.dash.welcomePaid")}</li>
+        <li>{tr(setupPaused ? "shb.dash.welcomePaidPaused" : "shb.dash.welcomePaid")}</li>
       </ul>
       <p className="mt-2">{tr("shb.dash.noShopBody")}</p>
       {/* Its own "Open a shop" is here: the floating one steps aside (owner via the lead, 11-08). */}

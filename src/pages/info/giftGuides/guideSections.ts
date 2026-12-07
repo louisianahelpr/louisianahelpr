@@ -60,31 +60,3 @@ export const searchSectionName = (id: string, under: number): string => {
   if (band && at > 0 && under < band.max) return G.priceSectionTo(PRICE_SECTIONS[at - 1].max, under);
   return G.priceSection[id as keyof typeof G.priceSection] ?? id;
 };
-
-/** V-013: the pajama types the Kids guide holds back ("pajamas", and "kids-pajamas" on older rows). */
-const PAJAMA_TYPES = new Set(["pajamas", "kids-pajamas"]);
-/** V-013: how many pajama sets a Kids guide section shows before its other gifts. */
-export const KIDS_GUIDE_PAJAMAS_FIRST = 3;
-
-/**
- * V-013 (fix queue 1203 Q3-13 review): the Kids guide's "Under $10" opened on a wall of pajama sets (24 of its first 51
- * rows). Every pick stays (the owner decides guide items); in each section the first 3 pajama sets keep their place and
- * the rest move to the end of that section, in the order they had, so toys come first. Works on rows grouped by sectionId.
- */
-export const pajamasLater = <T extends { sectionId?: string; type?: string }>(picks: readonly T[]): T[] => {
-  const out: T[] = [];
-  let i = 0;
-  while (i < picks.length) {
-    let j = i;
-    while (j < picks.length && picks[j].sectionId === picks[i].sectionId) j += 1;
-    let seen = 0;
-    const later: T[] = [];
-    for (const p of picks.slice(i, j)) {
-      if (p.type && PAJAMA_TYPES.has(p.type) && ++seen > KIDS_GUIDE_PAJAMAS_FIRST) later.push(p);
-      else out.push(p);
-    }
-    out.push(...later);
-    i = j;
-  }
-  return out;
-};

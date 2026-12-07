@@ -341,6 +341,8 @@ export const enDeclutter = {
   "decl.share.postPaidNoOffers": "Selling my {what} for {price}{where}. Buy it here: {url}",
   // FTU-0471 (Q3-44): the visible word on the seller row's ask button (its full name stays decl.item.messageSeller).
   "decl.item.askShort": "Ask",
+  // Fix queue 12-03 Q3-48 FTU-1149 / FTU-1078: Buying's never-bought empty card says how buying works.
+  "decl.mv.noneBoughtHow": "Buy from neighbors near you. You pay in the app, then pick it up or have it brought to you. We hold the money until you get it.",
 } as const;
 
 addEnglish(enDeclutter);

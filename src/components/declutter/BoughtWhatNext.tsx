@@ -7,6 +7,9 @@ import { fetchMyCart, type CartLine } from "@/lib/declutter/api";
 import { formatPrice } from "@/lib/declutter/distance";
 import { fetchMyBookings } from "@/lib/declutter/handover";
 import { usePaySettling } from "./DeclutterPaySettling";
+import { t, useLanguage } from "@/lib/i18n/language";
+import type { MsgKey } from "@/lib/i18n/en";
+import "@/lib/i18n/enDeclBuy";
 import { useMyPaidCents } from "./useMyPaidCents";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -28,36 +31,40 @@ export function justPaidOrder(lines: CartLine[], orderId: string | null = null):
 }
 
 /**
- * The steps between paying and "You confirm you got it", for the order's handover. `booked`: the pickup day or time is
+ * The steps between paying and "You tap I got it", for the order's handover. `booked`: the pickup day or time is
  * booked (declutter_bookings.slot_start). Seller delivery's time lives in its own booking (declutter_seller_deliveries),
  * picked AT checkout: audit 1030 DB-7, the sheet said "Pick a delivery time · Now" while the card said it was booked.
+ * FTU-1151 / FTU-0783 (fix queue 12-03 Q3-48): every word in the member's language, and a door or porch pickup's first
+ * step says where the address is (the item page promised "Exact address after you pay").
  */
-function buyerSteps(handover: CartLine["handover"], booked: boolean): WhatNextStep[] {
-  const book = (label: string, detail: string): WhatNextStep => ({ key: "book", label, detail, state: "now" });
-  const go = (label: string, detail: string, now: boolean): WhatNextStep => ({ key: "go", label, detail, state: now ? "now" : "later" });
+export function buyerSteps(handover: CartLine["handover"], booked: boolean): WhatNextStep[] {
+  const book = (label: MsgKey, detail: MsgKey): WhatNextStep => ({ key: "book", label: t(label), detail: t(detail), state: "now" });
+  const go = (label: MsgKey, detail: MsgKey, now: boolean): WhatNextStep => ({ key: "go", label: t(label), detail: t(detail), state: now ? "now" : "later" });
+  const withAddress = (steps: WhatNextStep[]): WhatNextStep[] =>
+    steps.map((s, i) => (i === 0 ? { ...s, detail: `${s.detail}. ${t("dbuy.wn.address")}` } : s));
   switch (handover) {
     case "delivery":
-      return [go("A local Helpr brings it", "You'll see when it's on the way", true)];
+      return [go("dbuy.wn.dGo", "dbuy.wn.dGoDetail", true)];
     case "ship":
       // B134: a shipped order was booked by "Book a pickup time" (it fell to the default). Ship-by is the 3rd business
       // day (declutter_ship_by, 20261102023246); the tracking number shows on the order in Buying.
-      return [go("The seller ships it", "Within 3 business days. Tracking shows in Buying", true)];
+      return [go("dbuy.wn.shipGo", "dbuy.wn.shipGoDetail", true)];
     case "seller_delivery":
       return booked
-        ? [go("The seller brings it", "At the time you picked", true)]
-        : [book("Pick a new delivery time", "In Buying, from the seller's times"), go("The seller brings it", "At the time you picked", false)];
+        ? [go("dbuy.wn.sdGo", "dbuy.wn.sdGoDetail", true)]
+        : [book("dbuy.wn.sdBook", "dbuy.wn.sdBookDetail"), go("dbuy.wn.sdGo", "dbuy.wn.sdGoDetail", false)];
     case "porch":
-      return booked
-        ? [go("Pick it up from the porch", "At your pickup time, once the seller posts the porch photo", true)]
-        : [book("Pick a pickup time", "In Buying, inside the pickup place's hours"), go("Pick it up from the porch", "Once the seller posts the porch photo", false)];
+      return withAddress(booked
+        ? [go("dbuy.wn.porchGo", "dbuy.wn.porchGoBooked", true)]
+        : [book("dbuy.wn.porchBook", "dbuy.wn.porchBookDetail"), go("dbuy.wn.porchGo", "dbuy.wn.porchGoDetail", false)]);
     case "meetup":
       return booked
-        ? [go("Meet at the safe spot", "At the time you booked", true)]
-        : [book("Book a time to meet", "In Buying, from the seller's times"), go("Meet at the safe spot", "At the time you booked", false)];
+        ? [go("dbuy.wn.meetGo", "dbuy.wn.meetGoDetail", true)]
+        : [book("dbuy.wn.meetBook", "dbuy.wn.meetBookDetail"), go("dbuy.wn.meetGo", "dbuy.wn.meetGoDetail", false)];
     default:
-      return booked
-        ? [go("Pick it up", "At the time you booked", true)]
-        : [book("Book a pickup time", "In Buying, from the seller's times"), go("Pick it up", "At the time you booked", false)];
+      return withAddress(booked
+        ? [go("dbuy.wn.doorGo", "dbuy.wn.doorGoDetail", true)]
+        : [book("dbuy.wn.doorBook", "dbuy.wn.doorBookDetail"), go("dbuy.wn.doorGo", "dbuy.wn.doorGoDetail", false)]);
   }
 }
 
@@ -67,6 +74,7 @@ function buyerSteps(handover: CartLine["handover"], booked: boolean): WhatNextSt
  * steps follow the order's handover (pickup at home, porch, Helpr delivery, or shipping).
  */
 export function BoughtWhatNext() {
+  useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
   const params = new URLSearchParams(location.search);
@@ -101,18 +109,22 @@ export function BoughtWhatNext() {
   const handoverSteps = buyerSteps(first.handover, sellerDelivery
     ? sdBooking.data?.status === "booked" && !!sdBooking.data.slot_start
     : !!booking.data?.some((b) => b.order_id === orderId && b.slot_start));
+  // FTU-1151: "You paid $X" keeps the amount in its accent; the words around it come from the member's language.
+  const [before, after = ""] = t("dbuy.wn.lead", { amount: "\u0000" }).split("\u0000");
   return (
     <WhatNextSheet
       open
       onClose={close}
-      title={order.length === 1 ? `You bought ${first.item_title}` : `You bought ${order.length} items`}
-      lead={total ? <>You paid <span className="font-semibold tabular-nums text-[hsl(var(--accent-ink))]">{formatPrice(total)}</span>. The seller is paid once you have it.</> : "The seller is paid once you have it."}
+      title={order.length === 1 ? t("dbuy.wn.titleOne", { item: first.item_title }) : t("dbuy.wn.titleMany", { n: order.length })}
+      lead={total ? <>{before}<span className="font-semibold tabular-nums text-[hsl(var(--accent-ink))]">{formatPrice(total)}</span>{after}</> : t("dbuy.wn.leadFree")}
       steps={[
-        { key: "paid", label: "Paid", detail: "Today", state: "done" },
+        { key: "paid", label: t("dbuy.wn.paid"), detail: t("dbuy.wn.today"), state: "done" },
         ...handoverSteps,
-        { key: "got", label: "You confirm you got it", detail: "Then the seller is paid", state: "later" },
+        // FTU-1151 / FTU-0783: the 24 hours to check it, and words that are not the order's own "I got it" button.
+        { key: "got", label: t("dbuy.wn.gotLabel"), detail: t("dbuy.wn.gotDetail"), state: "later" },
       ]}
-      primary={{ label: "Got it", acknowledge: true }}
+      // FTU-1151: "Got it" read like the order's "I got it"; this button only closes the sheet onto the order.
+      primary={{ label: t("dbuy.wn.seeOrder"), acknowledge: true }}
     />
   );
 }

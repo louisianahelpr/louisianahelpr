@@ -24,7 +24,7 @@
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           missedAt={booking?.buyer_missed_at ?? null}\n |
  * @mutate src/components/declutter/BuyingOrders.tsx | { body: t(f.free ? "dbuy.nx.rebookFree" : "dbuy.nx.rebook") } | { body: t("dbuy.nx.rebook") }
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |  onWasThere={problem ? undefined : () => { setOpen(true); setProblemOpen(true); }} |
- * @mutate src/components/declutter/BuyingOrders.tsx | onClick={onWasThere} data-was-there=""> | onClick={onClose} data-was-there="">
+ * @mutate src/components/declutter/BuyingOrders.tsx | onClick={onWasThere} {...(view.facts.sellerConfirmed | onClick={onClose} {...(view.facts.sellerConfirmed
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | <MoreText title={t("dsl.wh.post")} | <MoreText title="Post a Wanted"
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx | data-wanted-free-note="">{t("dsl.wr.freeNote")}</p> | data-wanted-free-note="">Free listings can't answer a Wanted, because there's no price to offer.</p>
  * @mutate supabase/migrations/20261207163627_wanted_notices_say_wanted_post.sql | 'Your Wanted post ends soon', | 'Your Wanted ends soon',

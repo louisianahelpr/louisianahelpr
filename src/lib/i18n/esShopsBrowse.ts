@@ -381,4 +381,5 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.edit.pausedOpen": "No puede abrir una tienda mientras Tiendas está en pausa para usted. La fecha en que vuelve a abrir está arriba.",
   "shb.edit.pausedSave": "No puede cambiar su tienda mientras Tiendas está en pausa para usted. Los pedidos que ya tiene todavía hay que terminarlos.",
   "shb.unsaved.items": "Artículos",
+  "shb.err.featurePaused": "Tiendas está en pausa por ahora. Los pedidos que ya tiene todavía se terminan.",
 };

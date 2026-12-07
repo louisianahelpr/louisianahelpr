@@ -11,6 +11,8 @@
  *
  * @mutate src/components/shops/ShopsHomeView.tsx |   const known = !paused && (myShop.isSuccess \|\| myShop.isError); |   const known = myShop.isSuccess \|\| myShop.isError;
  * @mutate src/components/shops/ShopsHomeView.tsx | queryFn: fetchMyShopId, enabled: !paused }); | queryFn: fetchMyShopId });
+ * @mutate supabase/migrations/20261207103300_shops_paused_order_actions.sql |         WHERE so.id = p_order_id AND so.seller_id = v_uid\n          AND so.status IN ('held', 'accepted')) THEN | WHERE false) THEN
+ * @mutate supabase/migrations/20261207103300_shops_paused_order_actions.sql |           AND so.captured_at + interval '72 hours' > now()) THEN | ) OR true THEN
  * @mutate supabase/migrations/20261207102228_shops_paused_order_reads.sql |           AND so.status IN ('held', 'accepted', 'handed_over')) THEN\n    PERFORM public.require_feature('shops');\n  END IF;\n  IF v_uid IS NULL | ) THEN\n    PERFORM public.require_feature('shops');\n  END IF;\n  IF v_uid IS NULL
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -143,5 +145,29 @@ describe("fix queue 12-03 Q1-04 SHO-004 review: paused Shops", () => {
       // The party check after it is unchanged: anyone else still gets order_not_found.
       expect(f, fn).toMatch(/o\.(buyer|seller)_id IS DISTINCT FROM v_uid AND o\.(buyer|seller)_id IS DISTINCT FROM v_uid\) THEN RAISE EXCEPTION 'order_not_found'/);
     }
+  });
+
+  it("SHO-004 the paused order actions (Helpr didn't come, download problem, buyer names) let the party to an open order through (newest definitions)", () => {
+    // 20261207103300 (review 2): each bare require_feature now runs only when Shops is off AND the caller is not the
+    // party to an open order. Behaviour: src/test/pglite/shopsPausedOrderActions.pglite.mjs (23 checks, skip red).
+    const want: Record<string, string> = {
+      shop_report_helpr_no_show:
+        "IF NOT public.feature_enabled_for('shops') AND NOT EXISTS ( SELECT 1 FROM public.shop_orders so WHERE so.id = p_order_id AND so.seller_id = v_uid AND so.status IN ('held', 'accepted')) THEN PERFORM public.require_feature('shops'); END IF;",
+      shops_report_digital_problem:
+        "IF NOT public.feature_enabled_for('shops') AND NOT EXISTS ( SELECT 1 FROM public.shop_orders so WHERE so.id = p_order_id AND v_uid IS NOT NULL AND so.buyer_id = v_uid AND so.status = 'accepted' AND so.captured_at IS NOT NULL AND so.captured_at + interval '72 hours' > now()) THEN PERFORM public.require_feature('shops'); END IF;",
+      shops_my_order_buyer_names:
+        "IF NOT public.feature_enabled_for('shops') AND NOT EXISTS ( SELECT 1 FROM public.shop_orders so WHERE v_uid IS NOT NULL AND so.seller_id = v_uid AND so.status IN ('held', 'accepted')) THEN PERFORM public.require_feature('shops'); END IF;",
+    };
+    for (const [fn, carve] of Object.entries(want)) {
+      expect(DEFS.get(fn)?.file ?? "", fn).toContain("20261207103300_shops_paused_order_actions.sql");
+      const f = flat(fn);
+      expect(f, fn).toContain(carve);
+      expect(f.split("PERFORM public.require_feature('shops');").length, fn).toBe(2);
+    }
+    // The checks after the carve-out are unchanged: the party and window rules still refuse everyone else.
+    expect(flat("shop_report_helpr_no_show")).toContain("IF NOT FOUND OR o.seller_id IS DISTINCT FROM v_uid THEN RAISE EXCEPTION 'order_not_found'");
+    expect(flat("shops_report_digital_problem")).toContain("IF NOT FOUND OR o.buyer_id IS DISTINCT FROM v_uid OR NOT o.is_digital THEN RAISE EXCEPTION 'order_not_found'");
+    expect(flat("shops_report_digital_problem")).toContain("o.captured_at + interval '72 hours' <= now() THEN RAISE EXCEPTION 'order_not_open'");
+    expect(flat("shops_my_order_buyer_names")).toContain("AND o.seller_id = v_uid AND o.buyer_id IS NOT NULL");
   });
 });

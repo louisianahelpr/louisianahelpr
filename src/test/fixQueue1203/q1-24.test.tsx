@@ -15,7 +15,7 @@
  * @mutate src/components/shops/ShopDigitalOrder.tsx |       {order.status === "accepted" && hoursLeft > 0 && !reporting && !reportedAt && !handover.isLoading && ( |       {order.status === "accepted" && hoursLeft > 0 && !reporting && (
  * @mutate src/components/shops/ShopDigitalOrder.tsx |     void qc.invalidateQueries({ queryKey: ["shops", "my-orders"] }); |     void qc.invalidateQueries({ queryKey: ["shops", "orders"] });
  * @mutate src/components/shops/ShopDigitalOrder.tsx |       {reported ? `. ${t("sho.dl.reportedShop")}` |       {false ? `. ${t("sho.dl.reportedShop")}`
- * @mutate supabase/migrations/20261206165330_shops_digital_report_once.sql |     RAISE EXCEPTION 'already_reported' USING ERRCODE = '55000', |     RAISE NOTICE 'already_reported' USING ERRCODE = '55000',
+ * @mutate supabase/migrations/20261207103300_shops_paused_order_actions.sql |     RAISE EXCEPTION 'already_reported' USING ERRCODE = '55000', |     RAISE NOTICE 'already_reported' USING ERRCODE = '55000',
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -162,7 +162,7 @@ describe("SHO-354: a download's problem is reported once", () => {
   });
 
   it("SHO-354: the newest shops_report_digital_problem refuses a second report before any notice", () => {
-    const sql = blankSqlComments(readFileSync("supabase/migrations/20261206165330_shops_digital_report_once.sql", "utf8"));
+    const sql = blankSqlComments(readFileSync("supabase/migrations/20261207103300_shops_paused_order_actions.sql", "utf8"));
     const at = sql.lastIndexOf("CREATE OR REPLACE FUNCTION public.shops_report_digital_problem(");
     expect(at).toBeGreaterThan(-1);
     const fn = sql.slice(at);

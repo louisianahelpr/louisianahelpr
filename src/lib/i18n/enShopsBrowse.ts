@@ -403,6 +403,8 @@ export const enShopsBrowse = {
   "shb.edit.pausedOpen": "You can't open a shop while Shops is paused for you. The date it opens again is at the top.",
   "shb.edit.pausedSave": "You can't change your shop while Shops is paused for you. Orders you already have still need to be finished.",
   "shb.unsaved.items": "Items",
+  // SHO-004 (12-07): any Shops call refused while Shops is off for the member (feature_disabled).
+  "shb.err.featurePaused": "Shops is paused for now. Orders you already have still finish.",
 } as const;
 
 addEnglish(enShopsBrowse);

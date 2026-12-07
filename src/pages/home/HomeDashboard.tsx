@@ -460,7 +460,7 @@ function HomeDashboardScreen() {
                 <div className="px-4 py-4 flex flex-col gap-3">
                   <p data-testid="coming-up-empty" className="text-ds-14 text-muted-foreground">{summary.hasBookedJob || summary.upcomingInNeedsYou > 0 ? t("home.nothingElse") : t("home.nothingYet")}</p>
                   {/* Its own chunk (homeFirstExtras); a 44px placeholder holds its row until it lands, so nothing moves. */}
-                  {extras ? <extras.ComingUpCta /> : <div aria-hidden data-coming-up-cta-hold="" className="h-11" />}
+                  {extras ? <extras.ComingUpCta sell={sellOpen} /> : <div aria-hidden data-coming-up-cta-hold="" className="h-11" />}
                 </div>
               ) : (
                 summary.upcoming.map((c, i) => {

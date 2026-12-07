@@ -555,6 +555,12 @@ export const enAccount = {
   "acct.help.getHelpNow": "Get help now",
   "acct.help.answers": "Find a quick answer",
   "acct.help.openFailed": "Help didn't open. Tap Help to try again.",
+  // Fix queue 12-03 Q3-20 (FTU-1342): a gift recipient sees their gift first, and what it is for.
+  "gc.heroHave": "You have {amount} to spend on Louisiana Helpr",
+  "gc.heroUse": "Use it to hire a local person for a task, or to buy something on Declutter, our local garage sale.",
+  "gc.heroHire": "Hire help with it",
+  "gc.heroShop": "Shop Declutter",
+  "gc.sendHeading": "Send a gift card",
 } as const;
 
 addEnglish(enAccount);

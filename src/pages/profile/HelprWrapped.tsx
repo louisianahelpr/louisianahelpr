@@ -354,7 +354,7 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
       title: `My ${YEAR} on Helpr`,
       // FTU-0647: the site is in the words (no `url`, see above), so a friend who sees it can find us.
       text: `I ${summary} on Louisiana Helpr this year! 🎉 louisianahelpr.com`,
-      dialogTitle: SEASON.isYearEnd ? "Share your Helpr Wrapped" : "Share your Helpr year",
+      dialogTitle: SEASON.isYearEnd ? "Share your Helpr year in review" : "Share your Helpr year",
     });
     if (outcome === "failed") {
       report(new Error("wrapped share failed on every tier"), {
@@ -581,7 +581,7 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
                 {isSharing
                   ? "Opening\u2026"
                   : SEASON.isYearEnd
-                    ? "Share your Wrapped"
+                    ? "Share your year in review"
                     : "Share your year"}
               </Button>
               {/* Polish audit 11-27 #134: no caption under the button ("Share it with the community" repeated "Share your

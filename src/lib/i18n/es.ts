@@ -228,7 +228,6 @@ export const es: Record<MsgKey, string> = {
   "login.hidePassword": "Ocultar contraseña",
   "login.submit": "Iniciar sesión",
   "login.submitting": "Iniciando sesión…",
-  "login.newHere": "¿Es nuevo en Helpr?",
   "login.createAccount": "Crear una cuenta",
   "login.mfaTitle": "Verificación en dos pasos",
   "login.mfaBody": "Escriba el código de 6 dígitos de su app de autenticación para terminar de iniciar sesión.",

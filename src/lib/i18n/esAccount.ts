@@ -499,7 +499,6 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "acct.rulesLink": "Reglas de la comunidad",
   "acct.loadErrorTitle": "No pudimos cargar el estado de su cuenta",
   "acct.loadErrorBody": "Nada de su cuenta cambió.",
-  "acct.tryAgain": "Intentar de nuevo",
   "pef.firstName": "Nombre",
   "pef.lastName": "Apellido",
   "pef.nameLocked": "Su nombre coincide con su identificación verificada. Para cambiarlo, escríbanos.",

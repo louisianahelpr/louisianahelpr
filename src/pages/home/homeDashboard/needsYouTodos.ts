@@ -14,6 +14,7 @@ import { jobNextStep } from "@/components/tracker/jobNextStep";
 import { continueDayNextStep, continueDayWords, type ContinueDay } from "@/lib/continueDayWords";
 import "@/lib/i18n/enTodos";
 import { t as tr, getLang } from "@/lib/i18n/language";
+import type { MsgKey } from "@/lib/i18n/en";
 
 export interface TodoItem {
   id: string;
@@ -137,7 +138,7 @@ export function todoTask(job: Job, viewer: "poster" | "helpr", line: JobStatusLi
  */
 function namedPosterTask(job: Job, lineId: string, names: Readonly<Record<string, string>>, deadline: JobStatusLine["deadline"], now: number): string | null {
   const name = job.helper_id ? (names[job.helper_id] ?? "").trim().split(/\s+/)[0] || null : null;
-  const t = (k: string, v: Record<string, string>) => withTodoBy(tr(k, v), { deadline }, now);
+  const t = (k: MsgKey, v: Record<string, string>) => withTodoBy(tr(k, v), { deadline }, now);
   if (lineId === "confirm_arrival") return name && !job.is_group_job ? t("todo.didArrive", { name, job: job.title }) : t("todo.didArriveHelpr", { job: job.title });
   if (lineId === "approve") {
     if (job.is_group_job) return t("todo.approveCrewOn", { job: job.title });

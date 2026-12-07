@@ -74,7 +74,6 @@ export const enScreens = {
   "login.hidePassword": "Hide password",
   "login.submit": "Log in",
   "login.submitting": "Logging in…",
-  "login.newHere": "New to Helpr?",
   "login.createAccount": "Create an account",
   "login.mfaTitle": "Two-step verification",
   "login.mfaBody": "Enter the 6-digit code from your authenticator app to finish logging in.",

@@ -535,7 +535,6 @@ export const enAccount = {
   "acct.rulesLink": "Community rules",
   "acct.loadErrorTitle": "We couldn't load your account standing",
   "acct.loadErrorBody": "Nothing about your account changed.",
-  "acct.tryAgain": "Try again",
   "pef.firstName": "First name",
   "pef.lastName": "Last name",
   "pef.nameLocked": "Your name matches your verified ID. To change it, message us.",

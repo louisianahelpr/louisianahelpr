@@ -23,7 +23,6 @@ import { useNeedsYouCounts } from "@/lib/needsYouStore";
 import { BoughtWhatNext, ListedWhatNext } from "./whatNextOnDemand";
 import { YourPageLink } from "@/components/profile/YourPageLink";
 import { ManagerWaitingForOkGate } from "./ManagerWaitingForOkGate";
-import { ManagerPanelGate } from "./ManagerPanelGate";
 import { fetchMyCart, fetchMySales, fetchOpenFreeRequestCounts, fetchPhotos, fetchDropStates, fetchWatching, photoPublicUrl, withdrawItem } from "@/lib/declutter/api";
 import { declutterMineItems } from "./declutterMineItems";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
@@ -81,7 +80,7 @@ import { haulLib, useHaulRowActions } from "./useHaulRowActions";
 import { PutBackOnSaleButton, useEndedPutBack } from "./DeclutterReopenListing";
 import { untilReload } from "@/lib/loadModule";
 import { t, useLanguage } from "@/lib/i18n/language";
-import { DECLUTTER_SETTINGS, ListedForYouCard, ListingPrice, matchesListingSearch, SellingSettingsEntry, SOLD } from "./declutterSellingParts";
+import { DECLUTTER_SETTINGS, ListedForYouCard, ListingPrice, ManagerPanelGate, matchesListingSearch, SellingSettingsEntry, SOLD } from "./declutterSellingParts";
 import "@/lib/i18n/enDeclutter";
 
 // The delivery screens load on their own (Q178, 2026-10-17): imported statically from two Declutter screens, the shared Helpr task module rode in signed-in-shared and put /posts over its budget.

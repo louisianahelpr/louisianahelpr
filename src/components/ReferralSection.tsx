@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { ProfileTabBodyReserve } from "@/components/profile/ProfileTabFallback";
@@ -19,6 +20,7 @@ import { formatPriceExact } from "@/lib/format";
 import { referralEarningsBreakdown } from "@/lib/referralEarnings";
 import { userFacingError } from "@/lib/userFacingError";
 import { functionInvokeError } from "@/lib/supabaseResult";
+import { usePayoutSetupHireAllowed } from "@/hooks/usePayoutSetupHireAllowed";
 
 /**
  * Single-screen referral dashboard. Backed by React Query (60s staleTime)
@@ -31,6 +33,9 @@ const ReferralSection = ({ userId }: { userId: string }) => {
   const credits = data?.credits ?? [];
   const referralCount = data?.referralCount ?? 0;
   const hasStripeAccount = data?.hasStripeAccount ?? false;
+  // FTU-0664 / FTU-1343: payout setup opens only after a hire or a sale (payout_setup_hire_allowed), so a poster or
+  // buyer with credit can't connect yet. The card says when they can, and links to setup once the server allows it.
+  const payoutSetupAllowed = usePayoutSetupHireAllowed();
   const loading = isLoading;
 
   const [copied, setCopied] = useState(false);
@@ -298,7 +303,7 @@ const ReferralSection = ({ userId }: { userId: string }) => {
             wordInLang("ref.step1", "Share your code with friends"),
             wordInLang("ref.step2", "They enter it at sign-up, or within 7 days of joining"),
             wordInLang("ref.step3", "You each get $5 once you have both finished a job or a Declutter sale or purchase"),
-            wordInLang("ref.step4", "Cash out directly to your Stripe account"),
+            wordInLang("ref.step4", "Cash out to your bank once your payout account is set up"),
           ].map((step, i) => (
             <div key={i} className="flex items-start gap-3">
               <span className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 font-sans font-bold text-ds-12">
@@ -386,10 +391,19 @@ const ReferralSection = ({ userId }: { userId: string }) => {
             <p className="font-sans font-bold leading-tight text-ds-17" style={{ color: "hsl(var(--ink-deep))" }}>
               {wordInLang("ref.cashOutTitle", "Cash out credits")}
             </p>
-            <p className="font-sans leading-snug truncate text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-              {hasStripeAccount ? wordInLang("ref.toStripe", `$${formatPriceExact(unredeemedCredits)} → Stripe payout account`, { amount: formatPriceExact(unredeemedCredits) }) : wordInLang("ref.connect", "Connect Stripe to cash out")}
+            <p className={`font-sans leading-snug text-ds-12 ${hasStripeAccount ? "truncate" : "[overflow-wrap:anywhere]"}`} style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-referral-cash-out-line="">
+              {hasStripeAccount
+                ? wordInLang("ref.toStripe", `$${formatPriceExact(unredeemedCredits)} → Stripe payout account`, { amount: formatPriceExact(unredeemedCredits) })
+                : payoutSetupAllowed
+                  ? wordInLang("ref.setUpLine", "Set up payouts to cash this out.")
+                  : wordInLang("ref.connect", "You can cash this out once you've been hired for a job or sold something. It stays here until then.")}
             </p>
           </div>
+          {!hasStripeAccount && payoutSetupAllowed ? (
+            <Button asChild size="sm" className="h-11 rounded-full shrink-0">
+              <Link to="/profile?tab=earnings&focus=bank" data-referral-set-up-payouts="">{wordInLang("ref.setUp", "Set up payouts")}</Link>
+            </Button>
+          ) : (
           <Button onClick={handleCashOut} disabled={cashingOut || !hasStripeAccount} size="sm" className="h-11 rounded-full shrink-0">
             {cashingOut ? (
               <><Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> {wordInLang("ref.cashingOut", "Cashing out")}</>
@@ -397,6 +411,7 @@ const ReferralSection = ({ userId }: { userId: string }) => {
               <><Banknote className="w-4 h-4 mr-1.5" /> ${formatPriceExact(unredeemedCredits)}</>
             )}
           </Button>
+          )}
         </div>
       )}
 

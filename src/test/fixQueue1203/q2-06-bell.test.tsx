@@ -5,7 +5,7 @@
  * @mutate src/components/NotificationPanel.tsx |     if (leaveIsGuarded(to)) return false; |
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { __resetNotificationFeedLoad } from "@/components/notificationPanel/notificationFeed";
 import { __resetNotificationStore } from "@/components/notificationPanel/notificationStore";
@@ -78,7 +78,9 @@ const openBell = async () => {
 };
 
 let undo: (() => void) | null = null;
-beforeEach(() => { __resetNotificationFeedLoad(); __resetNotificationStore(); });
+// The page the MemoryRouter opens is the real URL too, as under BrowserRouter: leaveIsGuarded skips a tap to the page
+// already open (window.location), so a URL another test left at /messages would read as "already there".
+beforeEach(() => { __resetNotificationFeedLoad(); __resetNotificationStore(); window.history.replaceState(null, "", "/shops/mine"); });
 afterEach(() => { undo?.(); undo = null; });
 
 describe("SHO-046: the bell asks a form with unsaved edits first", () => {
@@ -88,7 +90,7 @@ describe("SHO-046: the bell asks a form with unsaved edits first", () => {
     fireEvent.click(await openBell());
     expect(ask).toHaveBeenCalledWith("/messages");
     expect(screen.getByTestId("where").textContent).toBe("/shops/mine");
-    await waitFor(() => expect(screen.queryByText("Hello")).toBeNull());
+    expect(screen.queryByText("Hello")).toBeNull(); // closes in the same tick as the tap (it was on screen just before)
   });
 
   it("SHO-046 the settings button asks too", async () => {

@@ -220,6 +220,10 @@ describe("Shops slice 1: hidden, gated, no contact details (20261017061155)", ()
       // Fix queue 12-03 Q1-25 SHO-386: blocking from a shop chat refuses while the two share a job (the job's own Block
       // shows any fee first).
       "20261206172128_shops_block_from_talk.sql": ["talk_block_shared_job"],
+      // Fix queue 12-03 Q2-01: a rental keeps no stock count, and a save refuses a count an order changed meanwhile.
+      "20261206180247_shops_items_q2_01.sql": ["rental_no_stock", "stock_changed"],
+      // Fix queue 12-03 Q2-02 SHO-260: no "Buyer didn't show" after the shop's own "Handed over".
+      "20261206184543_shops_no_show_after_handover_refund_reversal_cap.sql": ["already_marked_handed_over"],
     };
     for (const [file, codes] of Object.entries(HELPR_FILES)) {
       const sql = blankSqlComments(readFileSync(join(MIG_DIR, file), "utf8"));

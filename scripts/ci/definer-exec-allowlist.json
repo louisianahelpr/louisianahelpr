@@ -627,6 +627,7 @@
     "shops_admin_refund_order(uuid, text, text)": "reviewed 2026-10-19 (Q14): Shops M3/M4 (20261019071055): has_role(auth.uid(), 'admin') first, else admin_only; only the four admin reasons; note required; audited; the refund row's reason -> fee policy -> amount are table CHECKs.",
     "shops_admin_remove_strike(uuid, text)": "reviewed 2026-10-19 (Q14): Shops M3/M4 (20261019071055): has_role(auth.uid(), 'admin') first, else admin_only; note required; audited; marks one Shops strike removed.",
     "shops_admin_give_strike(uuid, text, text)": "reviewed 2026-10-19 (Q14): Shops M3/M4 (20261019071055): has_role(auth.uid(), 'admin') first, else admin_only; note required; audited; one admin strike per order and side.",
+    "shops_admin_refund_preview(uuid)": "reviewed 2026-12-07 (SHO-298, 20261206202338): has_role(auth.uid(), 'admin') first, else admin_only; STABLE and read only (shop_refund_amounts, the same amounts shop_write_refund records, for the three fault reasons the admin Refund dialog offers); an unknown order is order_not_found.",
     "shops_admin_queue()": "reviewed 2026-10-19 (Q14): Shops M3/M4 (20261019071055): has_role(auth.uid(), 'admin') first, else admin_only; read only (problems, unsent refunds, pending / failed / held-for-review payouts with holds, active Shops strikes, the Louisiana facilitator YTD total).",
     "get_applicant_category_counts(uuid)": "client",
     "get_job_match_reach(uuid)": "client",

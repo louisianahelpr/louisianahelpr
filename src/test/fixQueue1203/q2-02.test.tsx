@@ -225,7 +225,7 @@ async function sendFromSheet() {
 }
 
 describe("SHO-198: the buyer sees the right state after the payment page", () => {
-  const UNSURE = "Looks like you didn't finish paying, so nothing was sent. If you did pay, your order shows in My orders in a minute.";
+  const UNSURE = "Looks like you left before paying, so nothing was sent. If you did pay, your order shows in My orders in a minute.";
   const OLD_FACT = "You left the payment page. Nothing was charged. Your order is still here.";
 
   it("SHO-198 phone app: Done without paying stays on the shop, keeps the cart, and never states a charge fact", async () => {
@@ -394,8 +394,11 @@ describe("SHO-069: Shop settings has a Take a break row", () => {
     const dialog = screen.getByRole("dialog", { name: "Pause your shop?" });
     fireEvent.click(within(dialog).getByRole("button", { name: "confirm Pause my shop" }));
     await waitFor(() => expect(api.setShopPaused).toHaveBeenCalledWith(true));
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Your shop is paused."));
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    // The answer (its toast) and the dialog gone, in one wait: waiting for the dialog alone passes before anything lands.
+    await waitFor(() => {
+      expect(toast.success).toHaveBeenCalledWith("Your shop is paused.");
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
   });
   it("SHO-069 a paused shop: the row offers Open my shop again", async () => {
     api.fetchShop.mockResolvedValue({ id: "s1", paused: true });

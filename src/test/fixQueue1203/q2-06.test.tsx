@@ -285,7 +285,7 @@ describe("SHO-046: a filled form asks before any way out", () => {
     expect(await screen.findByText("Leave without saving?")).toBeTruthy();
     expect(screen.queryByText("Messages page")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Keep editing" }));
-    await waitFor(() => expect(screen.queryByText("Leave without saving?")).toBeNull());
+    expect(screen.queryByText("Leave without saving?")).toBeNull(); // closes in the same tick as the tap (it was on screen just before)
     let guarded = false;
     act(() => { guarded = leaveIsGuarded("/messages"); });
     expect(guarded).toBe(true);
@@ -303,7 +303,7 @@ describe("SHO-046: a filled form asks before any way out", () => {
     fireEvent.click(screen.getByRole("link", { name: "Messages link" }));
     expect(await screen.findByText("Leave without saving?")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Keep editing" }));
-    await waitFor(() => expect(screen.queryByText("Leave without saving?")).toBeNull());
+    expect(screen.queryByText("Leave without saving?")).toBeNull(); // closes in the same tick as the tap (it was on screen just before)
     expect(screen.getByRole("heading", { name: "Add an item" })).toBeTruthy();
     fireEvent.click(screen.getByRole("link", { name: "Messages link" }));
     fireEvent.click(await screen.findByRole("button", { name: "Leave" }));
@@ -319,7 +319,7 @@ describe("SHO-046: a filled form asks before any way out", () => {
     const tap = () => { let guarded = false; act(() => { guarded = leaveIsGuarded("/messages"); }); return guarded; };
     expect(tap()).toBe(true);
     fireEvent.click(await screen.findByRole("button", { name: "Keep editing" }));
-    await waitFor(() => expect(screen.queryByText("Leave without saving?")).toBeNull());
+    expect(screen.queryByText("Leave without saving?")).toBeNull(); // closes in the same tick as the tap (it was on screen just before)
     expect(tap()).toBe(true);
     fireEvent.click(await screen.findByRole("button", { name: "Leave" }));
     expect(await screen.findByText("Messages page")).toBeTruthy();

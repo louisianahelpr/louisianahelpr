@@ -54,7 +54,7 @@ vi.mock("@/integrations/supabase/client", () => {
   const table = (name: string) => {
     const rows = name === "declutter_free_requests" ? FREE : name === "shop_orders" ? [ORDER] : [];
     const q: Record<string, unknown> = {};
-    for (const m of ["select", "eq", "is", "not", "order", "limit", "in"]) q[m] = () => q;
+    for (const m of ["select", "eq", "is", "not", "or", "order", "limit", "in"]) q[m] = () => q;
     q.then = (res: (v: unknown) => unknown) => {
       rig.calls.push(`from:${name}`);
       return Promise.resolve({ data: rows, error: null }).then(res);

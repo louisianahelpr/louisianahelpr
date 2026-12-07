@@ -259,7 +259,7 @@ describe("Q5-121 front door", () => {
       window.history.replaceState(null, "", "/unsubscribe");
       const bad = render(<MemoryRouter initialEntries={[`/unsubscribe?e=${E}`]}><Unsubscribe /></MemoryRouter>);
       expect(screen.getByRole("heading", { name: "Stop emails from Louisiana Helpr" })).toBeTruthy();
-      expect(bad.container.textContent).toContain("This unsubscribe link has expired, but you can still stop emails below.");
+      expect(bad.container.textContent).toContain("This unsubscribe link isn’t working, but you can still stop emails below.");
       const foot = bad.container.querySelector("[data-unsub-profile-link]")!.parentElement!;
       expect(foot.className.split(/\s+/)).toContain("text-ds-14");
       expect(foot.textContent).toBe("Have an account? Pick which emails you get in You › Notifications.");

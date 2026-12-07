@@ -347,7 +347,7 @@ export const enFrontDoor = {
   "fd.help.intro": "Louisiana Helpr lets you hire a local person for odd jobs (yard work, moving, cleaning) and buy or sell used things near you. Here’s how it works and what it costs.",
   "fd.sup.forgotReset": "Forgot your password? Reset it here",
   // Fix queue 1203 Q3-40 (audit 12-3).
-  "fd.unsub.badBodyStop": "This unsubscribe link has expired, but you can still stop emails below.",
+  "fd.unsub.badBodyStop": "This unsubscribe link isn’t working, but you can still stop emails below.",
   "fd.unsub.stopAll": "Stop all emails",
   "fd.unsub.logInChoose": "Log in to choose which emails you get",
   "fd.pend.confirmedHere": "Email confirmed. You’re logged in here. Started in the Louisiana Helpr app or another window? Open it and tap Log in.",
@@ -363,6 +363,9 @@ export const enFrontDoor = {
   "fd.pend.openICloud": "Open iCloud Mail",
   "fd.pend.oneMoreTapTitle": "One more tap",
   "fd.confirm.oneMoreTap": "Tap the button to finish confirming your email.",
+  // Q3-40 review (12-7).
+  "fd.unsub.stopDone": "Done. You won’t get any more emails from Louisiana Helpr.",
+  "fd.pend.backToJob": "Then we’ll take you back to the job you picked.",
 } as const;
 
 addEnglish(enFrontDoor);

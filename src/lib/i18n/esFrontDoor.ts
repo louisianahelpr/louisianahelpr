@@ -321,7 +321,7 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.help.intro": "Louisiana Helpr le permite contratar a una persona de la zona para trabajos sueltos (patio, mudanzas, limpieza) y comprar o vender cosas usadas cerca de usted. Aquí le explicamos cómo funciona y cuánto cuesta.",
   "fd.sup.forgotReset": "¿Olvidó su contraseña? Cámbiela aquí",
   // Fix queue 1203 Q3-40 (audit 12-3).
-  "fd.unsub.badBodyStop": "Este enlace para cancelar la suscripción ya venció, pero todavía puede dejar de recibir correos abajo.",
+  "fd.unsub.badBodyStop": "Este enlace para cancelar la suscripción no funciona, pero todavía puede dejar de recibir correos abajo.",
   "fd.unsub.stopAll": "Dejar de recibir todos los correos",
   "fd.unsub.logInChoose": "Inicie sesión para elegir qué correos recibe",
   "fd.pend.confirmedHere": "Correo confirmado. Ya inició sesión aquí. ¿Empezó en la app de Louisiana Helpr o en otra ventana? Ábrala y toque Iniciar sesión.",
@@ -337,4 +337,7 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.pend.openICloud": "Abrir iCloud Mail",
   "fd.pend.oneMoreTapTitle": "Un toque más",
   "fd.confirm.oneMoreTap": "Toque el botón para terminar de confirmar su correo.",
+  // Q3-40 review (12-7).
+  "fd.unsub.stopDone": "Listo. Ya no recibirá más correos de Louisiana Helpr.",
+  "fd.pend.backToJob": "Luego lo llevamos de vuelta al trabajo que eligió.",
 };

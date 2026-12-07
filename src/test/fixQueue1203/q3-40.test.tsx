@@ -1,7 +1,12 @@
 /**
  * Fix queue 12-03, Q3-40 (front door: SignupPending, Unsubscribe, signupHelpers). One test per finding, named by its id.
  *
- * @mutate src/pages/auth/Unsubscribe.tsx | data-unsub-stop-all="">{wl("fd.unsub.stopAll", "Stop all emails")} | data-unsub-stop-all="">{wl("fd.unsub.askStop", "Ask us to stop all emails")}
+ * @mutate src/pages/auth/unsubscribe/StopAllEmailsForm.tsx |       setDone(true); |       setDone(false);
+ * @mutate src/pages/auth/unsubscribe/StopAllEmailsForm.tsx |           topic: "message", |           topic: "login",
+ * @mutate src/pages/auth/Unsubscribe.tsx |             <StopAllEmailsForm />\n |
+ * @mutate src/pages/auth/signupPending/ConfirmLinkPanel.tsx |     {head(false)} |     {head(true)}
+ * @mutate src/components/auth/PendingSignupCard.tsx |       <OpenMailButton email={email} />\n |
+ * @mutate src/pages/auth/SignupPending.tsx |               {pendingJob && ( |               {false && (
  * @mutate src/pages/auth/SignupPending.tsx |               <OpenMailButton email={prefillEmail} />\n |
  * @mutate src/pages/auth/SignupPending.tsx | {!keptHere && <Button | {<Button
  * @mutate src/pages/auth/SignupPending.tsx | const sayConfirmedHere = () => toast.success( | const sayConfirmedHere = () => void (
@@ -16,6 +21,7 @@ import { MemoryRouter } from "react-router-dom";
 const toastFn = vi.hoisted(() => Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }));
 vi.mock("sonner", () => ({ toast: toastFn }));
 const getSessionMock = vi.hoisted(() => vi.fn());
+const invokeMock = vi.hoisted(() => vi.fn());
 const verifyOtpMock = vi.hoisted(() => vi.fn());
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
@@ -26,6 +32,7 @@ vi.mock("@/integrations/supabase/client", () => ({
       refreshSession: vi.fn().mockResolvedValue({ data: {}, error: null }),
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
     },
+    functions: { invoke: (...a: unknown[]) => invokeMock(...a) },
   },
 }));
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
@@ -39,6 +46,8 @@ vi.mock("react-router-dom", async () => {
 
 import SignupPending from "@/pages/auth/SignupPending";
 import Unsubscribe from "@/pages/auth/Unsubscribe";
+import { STOP_ALL_SUBJECT } from "@/pages/auth/unsubscribe/StopAllEmailsForm";
+import { PendingSignupCard } from "@/components/auth/PendingSignupCard";
 import { mailboxFor } from "@/pages/auth/signupPending/OpenMailButton";
 import { CheckingProfileCard, CHECKING_PROFILE_SLOW_MS } from "@/pages/auth/completeProfile/CheckingProfileCard";
 import { NEW_PASSWORD_RULES, PASSWORD_MIN_LENGTH } from "@/pages/auth/signup/signupHelpers";
@@ -49,7 +58,7 @@ import { enScreens } from "@/lib/i18n/enScreens";
 import { es } from "@/lib/i18n/es";
 import { t } from "@/lib/i18n/language";
 import { PENDING_SIGNUP_EMAIL_SESSION_KEY } from "@/lib/pendingSignup";
-import { takeSignupRedirect, rememberSignupRedirect } from "@/lib/jobIntent";
+import { takeSignupRedirect, rememberSignupRedirect, peekJobIntent } from "@/lib/jobIntent";
 import { CONFIRM_LINK_RESUME_PATHS } from "../../../supabase/functions/_shared/confirmLink";
 
 const unconfirmed = { data: { session: { user: { email: "jane@gmail.com", email_confirmed_at: null } } }, error: null };
@@ -67,6 +76,7 @@ beforeEach(() => {
   toastFn.success.mockReset();
   getSessionMock.mockReset().mockResolvedValue(unconfirmed);
   verifyOtpMock.mockReset().mockResolvedValue({ error: null });
+  invokeMock.mockReset().mockResolvedValue({ data: { ok: true }, error: null });
   sessionStorage.removeItem(PENDING_SIGNUP_EMAIL_SESSION_KEY);
 });
 afterEach(() => {
@@ -75,19 +85,59 @@ afterEach(() => {
 });
 
 describe("Q3-40 Unsubscribe", () => {
-  it("V-657 a bad link makes Stop all emails the filled main action and logging in the outline one", () => {
+  function renderBadLink() {
     window.history.replaceState(null, "", "/unsubscribe");
-    const { container } = render(<MemoryRouter initialEntries={["/unsubscribe"]}><Unsubscribe /></MemoryRouter>);
-    const stop = container.querySelector<HTMLAnchorElement>("[data-unsub-stop-all]")!;
+    return render(<MemoryRouter initialEntries={["/unsubscribe"]}><Unsubscribe /></MemoryRouter>);
+  }
+
+  it("V-657 a bad link makes Stop all emails the filled main action and logging in the outline one, with true words", () => {
+    const { container } = renderBadLink();
+    const stop = container.querySelector<HTMLButtonElement>("[data-unsub-stop-all]")!;
     const login = container.querySelector<HTMLAnchorElement>("[data-unsub-log-in]")!;
+    expect(stop.tagName).toBe("BUTTON");
     expect(stop.textContent).toBe("Stop all emails");
     expect(login.textContent).toBe("Log in to choose which emails you get");
-    // Order: the stop action comes first, and it is the filled (primary) one.
+    // Order: the email box, then the stop action (filled), then log in (outline).
+    const input = screen.getByLabelText("Email");
+    expect(input.compareDocumentPosition(stop) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(stop.compareDocumentPosition(login) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(stop.className).toContain("btn-grad-primary");
     expect(login.className).not.toContain("btn-grad-primary");
-    expect(container.textContent).toContain("This unsubscribe link has expired, but you can still stop emails below.");
+    // The !link branch runs on a missing e or sig, not on an expired link, so it never says "expired".
+    expect(container.textContent).toContain("This unsubscribe link isn’t working, but you can still stop emails below.");
+    expect(container.textContent).not.toMatch(/expired/);
     expect(container.textContent).not.toContain("Ask us to stop all emails");
+    expect(container.querySelector("a[href^='/support?']"), "no hop to a prefilled contact form").toBeNull();
+  });
+
+  it("V-657 one tap sends the stop request from this page and says it's done", async () => {
+    const { container } = renderBadLink();
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: " sam@example.com " } });
+    fireEvent.click(screen.getByRole("button", { name: "Stop all emails" }));
+    expect(await screen.findByText("Done. You won’t get any more emails from Louisiana Helpr.")).toBeTruthy();
+    expect(invokeMock).toHaveBeenCalledTimes(1);
+    const [fn, opts] = invokeMock.mock.calls[0] as [string, { body: Record<string, string> }];
+    expect(fn).toBe("contact-support");
+    expect(opts.body.topic).toBe("message");
+    expect(opts.body.subject).toBe(STOP_ALL_SUBJECT);
+    expect(STOP_ALL_SUBJECT).toBe("Please stop all emails");
+    expect(opts.body.email).toBe("sam@example.com");
+    expect(opts.body.message).toContain("sam@example.com");
+    expect(opts.body.message.length).toBeGreaterThanOrEqual(10); // contact-support's MESSAGE_MIN
+    expect(opts.body.name.length).toBeGreaterThanOrEqual(2); // contact-support's NAME_MIN for a guest
+    expect(container.querySelector("[data-unsub-stop-form]"), "the form gives way to the result").toBeNull();
+  });
+
+  it("V-657 a bad address or a failed send says so and never claims it's done", async () => {
+    renderBadLink();
+    fireEvent.click(screen.getByRole("button", { name: "Stop all emails" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("That doesn’t look like a valid email address.");
+    expect(invokeMock).not.toHaveBeenCalled();
+    invokeMock.mockResolvedValueOnce({ data: { error: "Please tell us your name." }, error: null });
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "sam@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Stop all emails" }));
+    await vi.waitFor(() => expect(screen.getByRole("alert").textContent).toBe("We couldn’t send that. Please try again."));
+    expect(screen.queryByText(/You won’t get any more emails/)).toBeNull();
   });
 });
 
@@ -125,6 +175,19 @@ describe("Q3-40 Check your email", () => {
     expect(mailboxFor("a@yahoo.com")?.label).toBe("Open Yahoo Mail");
     expect(mailboxFor("a@my-own-domain.com"), "an unknown provider gets no guessed button").toBeNull();
     expect(mailboxFor("")).toBeNull();
+  });
+
+  it("FTU-0010 the Check your email card on /signup names the sender and offers Open Gmail too", () => {
+    const { container } = render(
+      <MemoryRouter initialEntries={["/signup"]}>
+        <PendingSignupCard email="jo@gmail.com" onUseDifferent={() => {}} />
+      </MemoryRouter>,
+    );
+    const find = container.querySelector("[data-pending-find-email]")!.textContent ?? "";
+    expect(find).toContain("noreply@louisianahelpr.com");
+    expect(find).toContain("Confirm your email for Louisiana Helpr");
+    expect(find).toContain("Not there? Check Spam or Promotions.");
+    expect(screen.getByRole("link", { name: "Open Gmail" }).getAttribute("href")).toBe("https://mail.google.com/");
   });
 
   it("FTU-0011 Resend, Log in (a button) and support come before the While you wait block; step 3 is an action", async () => {
@@ -175,6 +238,39 @@ describe("Q3-40 Check your email", () => {
     expect(screen.getByText("Tap the button to finish confirming your email.")).toBeTruthy();
     expect(screen.queryByText("One tap and your account is ready.")).toBeNull();
   });
+
+  it("FTU-0014 an expired or used link keeps Confirm your email as the heading, never One more tap", async () => {
+    renderPending("/signup-pending?error_code=otp_expired");
+    expect(await screen.findByTestId("confirm-link-expired")).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Confirm your email");
+    expect(screen.queryByRole("heading", { name: "One more tap" })).toBeNull();
+  });
+
+  it("FTU-0014 a tap that finds the link spent switches the heading away from One more tap", async () => {
+    verifyOtpMock.mockResolvedValueOnce({ error: { code: "otp_expired", message: "Email link is invalid or has expired", status: 403 } });
+    renderPending("/signup-pending?token_hash=abcdefgh1234&type=signup");
+    fireEvent.click(await screen.findByRole("button", { name: "Confirm my email" }));
+    expect(await screen.findByTestId("confirm-link-expired")).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Confirm your email");
+  });
+
+  it("FTU-0166 a sign-up that started from a job says step 3 takes them back to it", async () => {
+    rememberSignupRedirect("/jobs/0b6f3a52-6d0e-4a8e-9a43-2f1c7c1b9e10");
+    try {
+      const { container } = renderPending();
+      await screen.findByText("jane@gmail.com", { selector: "span" });
+      const line = container.querySelector("[data-pending-back-to-job]")!;
+      expect(line.textContent).toBe("Then we’ll take you back to the job you picked.");
+      expect(container.querySelector("[data-pending-step='3']")!.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    } finally {
+      takeSignupRedirect();
+    }
+    cleanup();
+    expect(peekJobIntent(), "no stored job intent in this test").toBeNull();
+    const plain = renderPending();
+    await screen.findByText("jane@gmail.com", { selector: "span" });
+    expect(plain.container.querySelector("[data-pending-back-to-job]"), "no job, no job line").toBeNull();
+  });
 });
 
 describe("Q3-40 Setting up your account", () => {
@@ -207,9 +303,9 @@ describe("Q3-40 password fields (interim until the owner shortens the rule)", ()
 });
 
 describe("Q3-40 copy in both languages", () => {
-  it("V-657 V-071 V-072 FTU-0010 FTU-0011 FTU-0014 FTU-0015 FTU-0111 every new string has English and Spanish, with no em dashes", () => {
-    const fd = Object.keys(enFrontDoor).filter((k) => /^fd\.(unsub\.(badBodyStop|stopAll|logInChoose)|pend\.(confirmedHere|changeIt|step1From|step1Find|step3Then|confirmedQ|stillNothingShort|open\w+|oneMoreTapTitle)|confirm\.oneMoreTap)$/.test(k));
-    expect(fd.length).toBeGreaterThan(15);
+  it("V-657 V-071 V-072 FTU-0010 FTU-0011 FTU-0014 FTU-0015 FTU-0111 FTU-0166 every new string has English and Spanish, with no em dashes", () => {
+    const fd = Object.keys(enFrontDoor).filter((k) => /^fd\.(unsub\.(badBodyStop|stopAll|logInChoose|stopDone)|pend\.(confirmedHere|changeIt|step1From|step1Find|step3Then|confirmedQ|stillNothingShort|open\w+|oneMoreTapTitle|backToJob)|confirm\.oneMoreTap)$/.test(k));
+    expect(fd.length).toBe(18);
     const esFd = esFrontDoor as Record<string, string>;
     const enFd = enFrontDoor as Record<string, string>;
     for (const k of fd) {

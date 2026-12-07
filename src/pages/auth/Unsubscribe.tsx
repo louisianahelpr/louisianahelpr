@@ -14,6 +14,7 @@ import {
   type UnsubscribeLink,
   type UnsubscribeOutcome,
 } from "@/lib/emailUnsubscribe";
+import { StopAllEmailsForm } from "./unsubscribe/StopAllEmailsForm";
 
 /**
  * Q1655: where an email's "Unsubscribe" link lands. The link used to switch
@@ -145,7 +146,7 @@ const Unsubscribe = () => {
           <h1 className="text-page-title leading-tight text-balance">{link ? heading : wl("fd.unsub.badTitle", "Stop emails from Louisiana Helpr")}</h1>
           <p className="font-sans text-ds-13 [overflow-wrap:anywhere]" style={muted}>
             {/* F416 (audit 11-10): say what to do, not only what went wrong. */}
-            {link ? body : wl("fd.unsub.badBodyStop", "This unsubscribe link has expired, but you can still stop emails below.")}
+            {link ? body : wl("fd.unsub.badBodyStop", "This unsubscribe link isn’t working, but you can still stop emails below.")}
           </p>
         </div>
 
@@ -174,14 +175,9 @@ const Unsubscribe = () => {
         {/* F249 (audit 11-10): a bad link was a dead end for someone who just wants the emails to stop; a signed-out
             person has no profile to open. Two ways on: stop them, or log in to the email settings. */}
         {!link && (
-          <div className="space-y-3" data-unsubscribe-bad-link-actions="">
-            {/* V-657 (audit 12-3): stopping the emails is the main action; logging in to pick is the second one. */}
-            <Button asChild variant="primary" size="lg" className="w-full">
-              <Link to={`/support?topic=message&subject=${encodeURIComponent(wl("fd.sub.stopEmails", "Please stop all emails"))}`} data-unsub-stop-all="">{wl("fd.unsub.stopAll", "Stop all emails")}</Link>
-            </Button>
-            <Button asChild variant="outline" size="lg" className="w-full">
-              <Link to={`/login?redirect=${encodeURIComponent("/profile?tab=notifications")}`} data-unsub-log-in="">{wl("fd.unsub.logInChoose", "Log in to choose which emails you get")}</Link>
-            </Button>
+          <div data-unsubscribe-bad-link-actions="">
+            {/* V-657 (audit 12-3, review 12-7): stop them right here (an email box and one tap), or log in to pick. */}
+            <StopAllEmailsForm />
           </div>
         )}
 

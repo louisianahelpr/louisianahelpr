@@ -3,17 +3,17 @@
   "summary": {
     "calls": 1318,
     "files": 390,
-    "rendering": 1240,
-    "suppressedByPolicy": 78,
+    "rendering": 1242,
+    "suppressedByPolicy": 76,
     "byKind": {
-      "confirmConsequential": 36,
+      "confirmConsequential": 38,
       "errorToast": 15,
       "successToast": 9,
       "toast": 281,
       "toast.error": 862,
       "toast.loading": 1,
       "toast.message": 1,
-      "toast.success": 85,
+      "toast.success": 83,
       "toast.warning": 28
     },
     "copyPiecesByForm": {
@@ -15160,8 +15160,8 @@
     },
     {
       "file": "src/components/shops/ShopPauseRow.tsx",
-      "line": 26,
-      "kind": "toast.success",
+      "line": 29,
+      "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
         "text": "paused ? t(\"shv.pausedToast\") : t(\"shb.dash.openedAgain\")",
@@ -15176,11 +15176,11 @@
           }
         ]
       },
-      "renders": false
+      "renders": true
     },
     {
       "file": "src/components/shops/ShopPauseRow.tsx",
-      "line": 30,
+      "line": 33,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15190,17 +15190,17 @@
     },
     {
       "file": "src/components/shops/ShopPausedBanner.tsx",
-      "line": 24,
-      "kind": "toast.success",
+      "line": 26,
+      "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
         "text": "t(\"shb.dash.openedAgain\")"
       },
-      "renders": false
+      "renders": true
     },
     {
       "file": "src/components/shops/ShopPausedBanner.tsx",
-      "line": 27,
+      "line": 29,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

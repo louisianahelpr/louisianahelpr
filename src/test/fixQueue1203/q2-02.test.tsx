@@ -43,6 +43,9 @@ import { blankComments } from "@/test/helpers/blankNonCode";
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 const toast = vi.hoisted(() => Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
+// Pausing and reopening a shop are confirmed through confirmConsequential (the one success channel the toast policy renders).
+const confirmConsequential = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/toastPolicy", async (orig) => ({ ...(await orig<typeof import("@/lib/toastPolicy")>()), confirmConsequential }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: {}, isLoading: false }) }));
 vi.mock("@/components/AppPage", () => ({ default: ({ children }: { children: ReactNode }) => <div>{children}</div> }));
 vi.mock("@/components/ui/BrandConfirmDialog", () => ({
@@ -369,7 +372,7 @@ describe("SHO-069: the dashboard says the shop is paused", () => {
     expect(within(notice).getByText("Your shop is paused. Buyers can't order.")).toBeTruthy();
     fireEvent.click(within(notice).getByRole("button", { name: "Open my shop again" }));
     await waitFor(() => expect(api.setShopPaused).toHaveBeenCalledWith(false));
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Your shop is open again."));
+    await waitFor(() => expect(confirmConsequential).toHaveBeenCalledWith("Your shop is open again."));
   });
   it("SHO-069 an open shop shows nothing; the dashboard mounts the notice and the daily limit in Shop settings", async () => {
     api.fetchShop.mockResolvedValue({ id: "s1", paused: false });
@@ -396,7 +399,7 @@ describe("SHO-069: Shop settings has a Take a break row", () => {
     await waitFor(() => expect(api.setShopPaused).toHaveBeenCalledWith(true));
     // The answer (its toast) and the dialog gone, in one wait: waiting for the dialog alone passes before anything lands.
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledWith("Your shop is paused.");
+      expect(confirmConsequential).toHaveBeenCalledWith("Your shop is paused.");
       expect(screen.queryByRole("dialog")).toBeNull();
     });
   });

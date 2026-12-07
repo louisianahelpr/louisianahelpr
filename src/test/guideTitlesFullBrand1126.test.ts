@@ -21,7 +21,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { resolve } from "node:path";
 import { ensureOgShellSnapshot } from "./helpers/ogShellSnapshot";
 import { buildSeoData } from "@/prerender/seoData";
-import type { SeoData } from "@/lib/seoBodies.mjs";
+import { dealsCountLine, type SeoData } from "@/lib/seoBodies.mjs";
 import { GUIDE_TITLE_SUFFIX } from "@/content/guideSearch.mjs";
 import { SEARCH_PAGES } from "@/content/guideSearchPages.mjs";
 import { GIFT_GUIDE_SEO } from "@/content/giftGuideSeo.mjs";
@@ -103,6 +103,21 @@ describe("gift guide titles carry the full brand (SEO 1126)", () => {
 
   it("a deals day's crawler intro says what the page lists", async () => {
     const doc = await page("gift-guides/cyber-monday"); // owner 11-29: Black Friday is over (ENDED_PAGES_1129)
-    expect(decode(doc)).toMatch(/<h1>Holiday Deals<\/h1><p>[^<]+ This page lists \d+ deals?[^<]*a link straight to the store\.<\/p>/);
+    // What the page lists on the day it is served: from Dec 7 every store-sale card has ended (their own end days), so
+    // the line counts the codes and sales still running; the deals count is pinned on fixed rows below.
+    expect(decode(doc)).toMatch(
+      /<h1>Holiday Deals<\/h1><p>[^<]+ This page lists (?:\d+ deals?|discount codes from \d+ stores?|sales at \d+ stores?)[^<]*a link straight to the store\.<\/p>/,
+    );
+  });
+
+  it("the crawler intro counts deals, code stores and sale stores", () => {
+    const row = (store: string) => [store, "https://example.com/", "2026-12-31"];
+    expect(dealsCountLine({ deals: [row("A"), row("B")], codes: [row("C"), row("C"), row("D")], sales: [row("E")] })).toBe(
+      "This page lists 2 deals, discount codes from 2 stores and sales at 1 store, each with the day it ends when the store gives one and a link straight to the store.",
+    );
+    expect(dealsCountLine({ deals: [row("A")], codes: [], sales: [] })).toBe(
+      "This page lists 1 deal, each with the day it ends when the store gives one and a link straight to the store.",
+    );
+    expect(dealsCountLine({ deals: [], codes: [], sales: [] })).toBe("");
   });
 });

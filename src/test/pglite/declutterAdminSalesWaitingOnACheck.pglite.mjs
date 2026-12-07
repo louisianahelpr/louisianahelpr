@@ -12,7 +12,7 @@
  * declutter_admin_flagged_sale_looks_fine approves the listing, lifts the seller's check hold only when no other
  * flagged sale of theirs waits and the hold is the check's (an admin's own hold stays), audits, refuses a non-admin,
  * the admin's own sale and an order with an open problem; a second tap is a no-op.
- * declutter_admin_flagged_sale_to_problem opens ONE system problem (reason 'other', the flag in the note), tells
+ * declutter_admin_flagged_sale_to_problem opens ONE system problem (reason 'other', a note with no flag), tells
  * both sides, audits, returns the same problem on a second tap, refuses a non-admin and the admin's own sale.
  * admin_release_payout_hold is its newest body (20261013000532) without the ban-review table (absent here).
  */
@@ -190,8 +190,14 @@ r = await as(ADMIN1, `SELECT public.declutter_admin_flagged_sale_to_problem($1) 
 const pid = Array.isArray(r) ? r[0].p : null;
 const prob = await q(`SELECT * FROM public.declutter_problems WHERE id = $1`, [pid]);
 ok(prob[0]?.order_id === handed.oid && prob[0].reporter_side === "system" && prob[0].reason === "other" && prob[0].reporter_id === null
-   && /^Our automatic check flagged "Lamp" \(The automatic check didn't finish\.\) after it sold, and an admin chose to refund the buyer\./.test(prob[0].note),
-   `DEC-569 Refund the buyer opens a system problem with the flag in the note (${JSON.stringify(prob[0] ?? r)})`);
+   && prob[0].note === "Louisiana Helpr is taking a second look at this item before the sale goes ahead. The money stays held until we decide.",
+   `DEC-569 Refund the buyer opens a system problem with a note both sides can read (${JSON.stringify(prob[0] ?? r)})`);
+// DEC-569 review: both sides of the order read this note, so it never carries the private check reason or an admin's
+// choice; the flag goes in admin_audit_log only.
+ok(prob[0] && !prob[0].note.includes("The automatic check didn't finish") && !/admin|refund|whose fault/i.test(prob[0].note),
+   `DEC-569 the problem's note has no ai_flag_reason and no admin wording (${JSON.stringify(prob[0]?.note)})`);
+const flagLog = await q(`SELECT details->>'flag' AS flag FROM public.admin_audit_log WHERE action = 'declutter_flagged_sale_to_problem'`);
+ok(flagLog[0]?.flag === "The automatic check didn't finish.", "DEC-569 the flag still goes in admin_audit_log");
 const told = await q(`SELECT user_id FROM public.notifications WHERE title = 'Louisiana Helpr is looking at this order' ORDER BY user_id`);
 ok(told.length === 2 && told.some((t) => t.user_id === BUYER) && told.some((t) => t.user_id === SELLER3), "DEC-569 both sides are told");
 r = await as(ADMIN2, `SELECT public.declutter_admin_flagged_sale_to_problem($1) AS p`, [handed.iid]);

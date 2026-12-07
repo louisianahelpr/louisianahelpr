@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useFeature } from "@/hooks/useFeature";
 import { decideByWords } from "@/lib/declutter/decideBy";
 import { adminDecideDeliveryDamage, adminDecideStuckDelivery, adminDecideProblem, fetchOpenProblemsWithDetail, handoverPhotoUrl, withDecideBy, type AdminProblem, type AdminProblemDetail } from "@/lib/declutter/handover";
+import { isCheckProblem } from "@/lib/declutter/checkProblem";
 import { offerCentsFromInput } from "@/lib/declutter/refundRequests";
 import { photoPublicUrl } from "@/lib/declutter/api";
 import { squarePhotoUrl, THUMB_PHOTO_PX } from "@/lib/declutter/photoSizes";
@@ -107,10 +108,11 @@ const REASON_WORDS: Record<string, string> = {
 
 /**
  * A problem nobody reported (reporter_side 'system'): the 60-day held sale, or (DEC-569, 20261207102543) a sold
- * listing that failed its check, sent here by an admin to refund the buyer. Its note starts with the check's words.
+ * listing that failed its check, sent here by an admin to refund the buyer. Its note's opening words say which
+ * (CHECK_PROBLEM_NOTE_START); the flag itself is on the Sales waiting on a check row, never in the note.
  */
 function systemHeading(note: string): string {
-  return note.startsWith("Our automatic check flagged") ? "Failed its check after it sold · sent by an admin" : "Held 60 days · nobody has said anything";
+  return isCheckProblem({ reporter_side: "system", note }) ? "Failed its check after it sold · sent by an admin" : "Held 60 days · nobody has said anything";
 }
 
 /** D2-3: a buyer's or seller's problem photo (the private declutter-handover bucket, a signed link). */
@@ -193,6 +195,9 @@ function ProblemItem({ row }: { row: ProblemRow }) {
         </p>
       )}
       <p className="text-ds-13 whitespace-pre-line [overflow-wrap:anywhere]">{row.note}</p>
+      {/* DEC-569 review: the note both sides read has no flag in it, and deciding here never lifts the check's payout
+          hold (declutter_admin_decide_problem does not touch payout_holds), which freezes all the seller's pay. */}
+      {isCheckProblem(row) && <p className="text-ds-11 text-muted-foreground" data-check-hold-note="">The check's flag is on Sales waiting on a check, below. Deciding here doesn't lift the seller's payout hold, and it holds all their pay, Helpr jobs too. Lift it in Payouts, Other payout holds, once you're done.</p>}
       {row.detail ? <ProblemDetail d={row.detail} /> : null}
       {/* AL-4: the order's steps and both sides' handover photos, side by side with their times and places. */}
       {row.detail ? <ProblemCaseView problemId={row.id} d={row.detail} /> : null}

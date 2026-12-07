@@ -12,7 +12,7 @@
 --       check's hold and no other flagged sale of theirs is waiting, lifts it through admin_release_payout_hold
 --       (audited there; the app then tells Stripe, as every Release does). An admin's own hold is never lifted here.
 --   declutter_admin_flagged_sale_to_problem(p_item_id)  "Refund the buyer": opens a problem on the order
---       (reporter_side 'system', reason 'other', the flag in the note) so the existing Problems card decides the
+--       (reporter_side 'system', reason 'other', a note both sides may read: no flag in it) so the existing Problems card decides the
 --       refund and whose fault it was, with every rule it already has. No new refund code.
 -- Each refuses a non-admin (42501 not_admin) and a sale the admin is part of. Writes go in admin_audit_log.
 -- Proof: src/test/pglite/declutterAdminSalesWaitingOnACheck.pglite.mjs (applied 3x; NEW_MIGRATION=skip is red).
@@ -176,8 +176,11 @@ BEGIN
   END IF;
   INSERT INTO public.declutter_problems (order_id, reporter_id, reporter_side, reason, note, photo_paths, is_seed)
   VALUES (o.id, NULL, 'system', 'other',
-          left(format('Our automatic check flagged "%s" (%s) after it sold, and an admin chose to refund the buyer. Say whose fault it was, then refund.',
-                      v_item.title, v_item.ai_flag_reason), 1000),
+          -- DEC-569 review: the buyer and seller both read this note (declutter_order_problem, and the column grant),
+          -- so it never carries the private check reason, an admin's choice or words meant for admins. The flag goes in
+          -- admin_audit_log below and stays on the admin's "Sales waiting on a check" row. The Problems card heading
+          -- and the order card (isCheckProblem, src/lib/declutter/handover.ts) read its opening words.
+          'Louisiana Helpr is taking a second look at this item before the sale goes ahead. The money stays held until we decide.',
           '{}', COALESCE(o.is_seed, false))
   ON CONFLICT (order_id) WHERE status = 'open' DO NOTHING
   RETURNING id INTO v_problem;

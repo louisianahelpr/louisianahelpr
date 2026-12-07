@@ -90,7 +90,9 @@ export function useSellerDefaultsPrefill(
     setOffersWanted?.(row.acceptsOffers);
     setTradesWanted?.(row.acceptsTrades === true);
     setForm((f) => ({ ...f, drops: row.drops, dropPct: row.dropPct }));
-  }, [keptFor, userId, saved.isFetched, saved.isError, saved.data, setForm, setKeepUpWanted, setAutoFreeWanted, setOffersWanted, setTradesWanted]);
+    // DEC-304 / FTU-1224: the one screen has no ways control (its "Change" opens Settings), so Settings' ways win too.
+    if (row.handovers.length > 0) setWays(() => row.handovers);
+  }, [keptFor, userId, saved.isFetched, saved.isError, saved.data, setForm, setWays, setKeepUpWanted, setAutoFreeWanted, setOffersWanted, setTradesWanted]);
 
   // The lowest price is the saved share of the asking price: a new listing has no box for it (owner 2026-10-30); one
   // listing's is changed in Manage after it's posted. DEC-302: a kept new listing (readFor = keptFor) too.

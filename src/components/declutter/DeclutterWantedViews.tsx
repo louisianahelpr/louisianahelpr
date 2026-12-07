@@ -26,7 +26,7 @@ import { EMPTY, clearWantedDraft, readWantedDraft, saveWantedDraft } from "./wan
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
-import { WantedNearSection } from "./DeclutterWantedReplies";
+import { WantedIntro, WantedNearSection } from "./DeclutterWantedReplies";
 import { useAnswerLinkWithoutArea } from "./useWantedAnswerLink";
 import { DECLUTTER_OFFLINE_COPY, declutterErrorMessage } from "@/lib/declutter/errors";
 import { CONNECTION_TROUBLE_COPY } from "@/lib/networkFailure";
@@ -552,6 +552,7 @@ export function WantedView() {
 
   return (
     <div className="space-y-6" data-wanted-hub="">
+      {!underAge && <WantedIntro />}
       {underAge ? (
         <DeclutterNotice title={t("dsl.wh.underAge")} />
       ) : origin.status === "pending" ? (

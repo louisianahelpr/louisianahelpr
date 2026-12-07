@@ -46,6 +46,8 @@ export interface MyBooking {
   pickup_day?: string | null;
   /** D-NEW11: when the buyer last said "I'm on my way". Absent before that migration reaches prod. */
   buyer_on_way_at?: string | null;
+  /** DEC-179: when the seller reported the buyer missed the pickup (declutter_report_no_show clears slot_start). */
+  buyer_missed_at?: string | null;
 }
 
 export type { MyPayout } from "@/lib/declutter/payoutReads";

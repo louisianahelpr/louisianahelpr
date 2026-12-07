@@ -580,4 +580,5 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dnh.sheetKeep": "Seguir con la venta",
   "dnh.sheetBody": "Recibe {refund}: lo que pagó por el artículo, menos el costo de la tarjeta. Los {delivery} que pagó por la entrega ya vienen de vuelta. No recibe ninguna falta. El artículo vuelve a estar a la venta.",
   "sell.detailsOptional": "Detalles (opcional)",
+  "dbuy.nx.rebook": "El vendedor dice que usted no llegó a recoger. Puede reservar una nueva hora. Si falta otra vez, la venta se cancela con una falta.",
 };

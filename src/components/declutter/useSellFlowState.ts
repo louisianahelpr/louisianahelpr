@@ -74,6 +74,10 @@ import { tradesOnIfChosen } from "@/lib/declutter/tradesOnPost";
 import { DEFAULT_DROP_PCT, dropPctOf } from "@/lib/declutter/priceDrop";
 import { EMPTY, formProblem, priceChoiceToSave, type FormState } from "./sellForm";
 
+/** The seller's saved pickup times as the form's rows. */
+const windowsFromRows = (rows: readonly { weekday: number; starts_local: string; ends_local: string }[]): PickupWindow[] =>
+  rows.map((r) => ({ weekday: r.weekday, starts: r.starts_local.slice(0, 5), ends: r.ends_local.slice(0, 5) }));
+
 export function useSellFlowState(urlItemId: string | null) {
   const { user, isLoading: authLoading } = useCurrentUser();
   // Owner 11-21 (src/lib/guestSellDraft.ts): a guest fills a new listing before signing up. Nothing of theirs reaches
@@ -238,7 +242,7 @@ export function useSellFlowState(urlItemId: string | null) {
   useEffect(() => {
     const rows = savedWindows.data ?? [];
     if (rows.length > 0) {
-      setWindows(rows.map((r) => ({ weekday: r.weekday, starts: r.starts_local.slice(0, 5), ends: r.ends_local.slice(0, 5) })));
+      setWindows(windowsFromRows(rows));
     }
   }, [savedWindows.data]);
 
@@ -266,6 +270,13 @@ export function useSellFlowState(urlItemId: string | null) {
     const mine = (address: string) => !address.trim() || address === lastAddress;
     setForm((f) => (mine(f.pickupAddress) ? { ...f, areaLabel: p.areaLabel, pickupAddress: p.address } : f));
     setCoords((c) => (!c || mine(c.address) ? { lat: p.lat, lng: p.lng, address: p.address } : c));
+  });
+  // DEC-304: a kept NEW listing (back from Settings' "Change") posts from the saved pickup places as they are now, the
+  // place its Pickup row shows, never the address, area and point it was kept with.
+  useSavedPickup(!urlItemId && broughtBack !== "no" && !createdId ? user?.id : undefined, (p, _last, fromPlaces) => {
+    if (!fromPlaces) return;
+    setForm((f) => ({ ...f, areaLabel: p.areaLabel, pickupAddress: p.address }));
+    setCoords({ lat: p.lat, lng: p.lng, address: p.address });
   });
   const problem = useMemo(() => formProblem(form), [form]);
   // Size is never guessed as chosen (audit single-free #15): the photo tool's answer, or the seller's own pick.
@@ -316,7 +327,9 @@ export function useSellFlowState(urlItemId: string | null) {
     setForm(back.form);
     setCoords(back.coords);
     setWays(back.ways);
-    setWindows(back.windows);
+    // DEC-304: a new listing's pickup times are the seller's saved ones (Settings), not the ones it was kept with.
+    const savedRows = savedWindows.data ?? [];
+    setWindows(!back.createdId && savedRows.length > 0 ? windowsFromRows(savedRows) : back.windows);
     setKeepUpWanted(back.keepUpWanted);
     setAutoFreeWanted(back.autoFreeWanted);
     setHeld((h) => [...back.held, ...h]);

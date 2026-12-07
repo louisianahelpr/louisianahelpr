@@ -8,7 +8,7 @@
  * The harness is declutterSellSaved.test.tsx's (real DeclutterSellPage, useSellFlowState, useSellSaved, the seller
  * defaults and saved-pickup reads); only the data layer is stubbed, and Post records what it sent.
  *
- * @mutate src/components/declutter/useSellerDefaultsPrefill.ts |     if (row.handovers.length > 0) setWays(() => row.handovers); |
+ * @mutate src/components/declutter/useSellerDefaultsPrefill.ts |     if (row.handovers.length > 0) setWays(() => row.handovers.slice()); |
  * @mutate src/components/declutter/useSellFlowState.ts |     if (!fromPlaces) return;\n    setForm((f) => ({ ...f, areaLabel: p.areaLabel, pickupAddress: p.address })); |     if (!fromPlaces) return;\n    void setForm;
  * @mutate src/components/declutter/useSellFlowState.ts |   useSavedPickup(!urlItemId && broughtBack !== "no" && !createdId ? user?.id : undefined, | useSavedPickup(undefined,
  */

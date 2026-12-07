@@ -265,7 +265,8 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
           handover={order.handover}
           side={order.side}
           slot={booking?.slot_start ?? null}
-          day={booking?.pickup_day ?? null} missedAt={booking?.buyer_missed_at ?? null}
+          missedAt={booking?.buyer_missed_at ?? null}
+          day={booking?.pickup_day ?? null}
           itemsCents={items}
           problemOpen={!!problem}
           refunded={fullRefund}

@@ -91,7 +91,7 @@ export function useSellerDefaultsPrefill(
     setTradesWanted?.(row.acceptsTrades === true);
     setForm((f) => ({ ...f, drops: row.drops, dropPct: row.dropPct }));
     // DEC-304 / FTU-1224: the one screen has no ways control (its "Change" opens Settings), so Settings' ways win too.
-    if (row.handovers.length > 0) setWays(() => row.handovers);
+    if (row.handovers.length > 0) setWays(() => row.handovers.slice());
   }, [keptFor, userId, saved.isFetched, saved.isError, saved.data, setForm, setWays, setKeepUpWanted, setAutoFreeWanted, setOffersWanted, setTradesWanted]);
 
   // The lowest price is the saved share of the asking price: a new listing has no box for it (owner 2026-10-30); one

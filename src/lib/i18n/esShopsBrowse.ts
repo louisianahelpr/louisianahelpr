@@ -384,4 +384,8 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.edit.closeBody": "Su página y sus artículos se quitan y sus seguidores se borran. Sus reseñas y mensajes se guardan, y vuelven si abre su tienda otra vez.",
   "shb.custom.shopClosedBuyer": "La tienda cerró",
   "shb.custom.shopClosedShop": "Se cerró cuando usted cerró su tienda",
+  "shb.edit.whereLabel": "¿Dónde hace este trabajo?",
+  "shb.edit.whereShop": "En mi lugar (vienen a mí)",
+  "shb.edit.whereBuyer": "En el lugar del comprador",
+  "shb.edit.whereHint": "En el lugar del comprador, le dan su dirección al pedir y usted la ve cuando acepta. El impuesto se calcula ahí, y se pide por separado.",
 };

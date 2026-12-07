@@ -186,7 +186,7 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   invalid_service_address: "Check the address: a street address, a city and a Louisiana ZIP code.",
   service_address_unusable: "We couldn't use that address for sales tax. Check it and try again.",
   service_at_buyer_alone: "Work done at your place is ordered on its own. Order the other items separately.",
-  at_buyer_not_allowed: "Only carpet or furniture cleaning can be done at the buyer's place.",
+  at_buyer_not_allowed: "Only a service can be done at the buyer's place.",
   // Delivery (20261106180902): the shop's own delivery.
   invalid_delivery: "Choose whether you deliver.",
   invalid_delivery_fee: "Make delivery free, or a whole-dollar fee from $5 to $150.",

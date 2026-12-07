@@ -408,6 +408,10 @@ export const enShopsBrowse = {
   // SHO-036 review: a custom request the shop's close withdrew, on each side's list.
   "shb.custom.shopClosedBuyer": "The shop closed",
   "shb.custom.shopClosedShop": "Closed when you closed your shop",
+  "shb.edit.whereLabel": "Where do you do this work?",
+  "shb.edit.whereShop": "At my place (they come to me)",
+  "shb.edit.whereBuyer": "At the buyer's place",
+  "shb.edit.whereHint": "At the buyer's place, they give their address when they order, and you see it once you accept. Sales tax is figured there, and it's ordered on its own.",
 } as const;
 
 addEnglish(enShopsBrowse);

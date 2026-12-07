@@ -15,7 +15,7 @@
  * @mutate src/lib/i18n/enDeclSell.ts | and the third puts your whole account under review. Backing out | Backing out
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |           late ? tr("ddv.strikeLadder") : tr("ddv.backOutWeekly"), |           late ? null : tr("ddv.backOutWeekly"),
  * @mutate src/components/declutter/DeliveryCantFinish.tsx |                 picked.value === "cant_finish" ? t("ddv.strikeLadder") : null, |                 null,
- * @mutate supabase/migrations/20261203193644_q1_07_cant_finish_reason_delivery_strikes.sql | format('Your Helpr says %s. This is about %s. | format('%sAbout %s.
+ * @mutate supabase/migrations/20261207114242_shops_helpr_cant_finish_opens_shop_problem.sql | format('Your Helpr says %s. This is about %s. | format('%sAbout %s.
  * @mutate supabase/migrations/20261203193644_q1_07_cant_finish_reason_delivery_strikes.sql |            WHERE v.user_id = v_uid\n |            WHERE true\n
  * @mutate src/components/declutter/DeliveryCantFinish.tsx |   if (next === 2) return t("ddv.strikeNext2"); |
  * @mutate src/components/declutter/DeliveryCantFinish.tsx |   if (n === 1) return t("ddv.strikes1"); |
@@ -88,9 +88,9 @@ describe("fix queue 12-03 Q1-07", () => {
     expect(defs.get("public_profile_by_handle")?.file).toBe("20261206142829_public_profile_declutter_reviews.sql");
     // helpr_task_view was restated after this packet by Q4-15 (seller_moved_pickup), every Q1-07 line kept.
     expect(defs.get("helpr_task_view")?.file).toBe("20261203235910_q4_15_seller_moved_pickup_in_task_view.sql");
-    for (const fn of ["helpr_task_cant_finish", "helpr_my_delivery_strikes"]) {
-      expect(defs.get(fn)?.file, fn).toBe("20261203193644_q1_07_cant_finish_reason_delivery_strikes.sql");
-    }
+    expect(defs.get("helpr_my_delivery_strikes")?.file).toBe("20261203193644_q1_07_cant_finish_reason_delivery_strikes.sql");
+    // helpr_task_cant_finish was restated after this packet by Q1-24 (SHO-252, the Shops branch), every Q1-07 line kept.
+    expect(defs.get("helpr_task_cant_finish")?.file).toBe("20261207114242_shops_helpr_cant_finish_opens_shop_problem.sql");
   });
 
   it("DEC-195: a Helpr-delivery buyer is never 'paid_buyer', so declutter_item_address never gives them the seller's address", () => {

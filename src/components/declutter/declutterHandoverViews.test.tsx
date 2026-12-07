@@ -258,7 +258,7 @@ describe("Q2425: a safe-spot meetup order", () => {
   });
 
   // Audit 1028 D1-13: before a time is booked, only the buyer is told to book one; the seller waits to be told.
-  // @mutate src/components/declutter/DeclutterMeetup.tsx | : side === "buyer" ? "Book a time to meet first." : "The buyer books the time; we'll tell you."} | : "Book a time to meet first."}
+  // @mutate src/components/declutter/DeclutterMeetup.tsx | : side === "buyer" ? t("dmt.bookFirst") : t("dmt.buyerBooks")} | : t("dmt.bookFirst")}
   it("no time booked yet: the buyer is told to book one, the seller that the buyer books it (D1-13)", async () => {
     state.bookings = [];
     const { unmount } = show([line({ handover: "meetup", my_side: "seller" })]);
@@ -1110,7 +1110,7 @@ describe("Declutter slice 4: paid-order cards", () => {
     show([line({ my_side: "seller", handover: "porch", porch_ok: true })]);
     expect(await screen.findByText("Next: put it out tomorrow and post the porch photo")).toBeInTheDocument();
     // A1-C3: the seller is never told "once the seller posts the porch photo".
-    // @mutate src/components/declutter/DeclutterPorchDay.tsx | {side === "seller" ? "The buyer can come any time that day once you post the porch photo." : | {false ? "" :
+    // @mutate src/components/declutter/DeclutterPorchDay.tsx | {side === "seller" ? t("dpk.sellerDay") : | {false ? "" :
     expect((await screen.findByText(/Pickup day:/)).textContent).toMatch(/The buyer can come any time that day once you post the porch photo\./);
     expect(document.body.textContent).not.toMatch(/once the seller posts/);
     expect(screen.queryByRole("button", { name: "Out all day" })).toBeNull();
@@ -1520,7 +1520,7 @@ describe("D2-9: no Report a problem while the order waits for pickup", () => {
   // LEAD-PLACE-TIMES: a new porch order books a TIME, so "none left" is the time picker's "No pickup times are open"
   // (the place has no hours before the deadline); the buyer, who cannot book, can still report it there.
   // @mutate src/components/declutter/DeclutterBookingPanel.tsx | noTimes={booked ? null : noTimes} | noTimes={null}
-  // @mutate src/components/declutter/DeclutterPickupWindows.tsx | : "No pickup times are open before the pickup deadline. Message the seller to agree a time."}</p>{noTimes}</div>; | : "No pickup times are open before the pickup deadline. Message the seller to agree a time."}</p></div>;
+  // @mutate src/components/declutter/DeclutterPickupWindows.tsx | : t("dpk.w.none")}</p>{noTimes}</div>; | : t("dpk.w.none")}</p></div>;
   it("no pickup times left at the place: the porch buyer, who cannot book, can still report it", async () => {
     state.windows = { windows: [], latestPickupAt: new Date(Date.now() + 60_000).toISOString() };
     state.bookings = [];
@@ -2256,7 +2256,7 @@ describe("F407 / #46: the paid orders list is the tab's width, its cards a readi
 // Audit 11-20 night Low 6: the card's own words (title, porch photo, timing, the "I got it" rule) were English only.
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx | <h2 className="text-base font-semibold">{t("dho.paidTitle")}</h2> | <h2 className="text-base font-semibold">Paid: pickup and handover</h2>
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx | (posted ? t("dho.retake") : t("dho.takePorch")) | (posted ? "Retake the porch photo" : "Take the porch photo")
-// @mutate src/components/declutter/DeclutterPorchHandover.tsx | w === "Tomorrow" ? t("dho.tomorrow") | w === "Tomorrow" ? "tomorrow"
+// @mutate src/components/declutter/DeclutterPorchHandover.tsx | near === "tomorrow" ? t("dho.tomorrow") | near === "tomorrow" ? "tomorrow"
 describe("Low 6: the paid-order card in Spanish", () => {
   const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   beforeEach(async () => {

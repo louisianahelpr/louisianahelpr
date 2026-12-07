@@ -73,7 +73,7 @@ describe("audit 11-30 #41: the Deliver tab in Spanish", () => {
       expect(await screen.findByText("Marque carro o camioneta para guardar.")).toBeTruthy();
       expect(screen.getByText("Entregue artículos de Declutter y gane dinero")).toBeTruthy();
       expect(screen.getByText("Su vehículo")).toBeTruthy();
-      expect(screen.getByText("Tengo camioneta")).toBeTruthy();
+      expect(screen.getByText("Tengo camioneta pickup (para cosas grandes)")).toBeTruthy();
       expect(screen.getByText("Necesita un carro para hacer entregas. Los artículos grandes y extra grandes necesitan una camioneta.")).toBeTruthy();
       expect(screen.getByRole("button", { name: "Guardar" })).toBeTruthy();
       expect(container.textContent).not.toMatch(ENGLISH);

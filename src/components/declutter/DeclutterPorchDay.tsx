@@ -17,6 +17,10 @@ import { toast } from "sonner";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { bookPorchDay, fetchMyHandover, fetchPorchDays, type MyBooking } from "@/lib/declutter/handover";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
+import { t, useLanguage } from "@/lib/i18n/language";
+import { getLang } from "@/lib/i18n/currentLang";
+import "@/lib/i18n/enDeclBuy";
+import "@/lib/i18n/enDeclSell";
 
 /** "2026-10-29" -> a local date (never shifted by the device's time zone). */
 function localDay(day: string): Date {
@@ -33,14 +37,27 @@ function louisianaDayKey(now: Date): string {
   return now.toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
 }
 
-/** "Today", "Tomorrow", else "Thu, Oct 30". Today and tomorrow are Louisiana's, whatever the device's zone. */
-export function porchDayWords(day: string, now = new Date()): string {
+const capital = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+
+/** Louisiana's today or tomorrow, else null: callers that put the day inside a sentence say it in lower case. */
+export function porchDayNear(day: string, now = new Date()): "today" | "tomorrow" | null {
   const today = louisianaDayKey(now);
-  if (day === today) return "Today";
+  if (day === today) return "today";
   const tomorrow = localDay(today);
   tomorrow.setDate(tomorrow.getDate() + 1);
-  if (day === todayKey(tomorrow)) return "Tomorrow";
-  return localDay(day).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+  return day === todayKey(tomorrow) ? "tomorrow" : null;
+}
+
+/**
+ * "Today", "Tomorrow", else "Thu, Oct 30". Today and tomorrow are Louisiana's, whatever the device's zone.
+ * FTU-0825 (fix queue 12-03 Q3-43): in the member's language ("Hoy", "Mañana", "jue, 30 oct"), never the device's.
+ */
+export function porchDayWords(day: string, now = new Date()): string {
+  const near = porchDayNear(day, now);
+  if (near) return capital(t(near === "today" ? "dho.today" : "dho.tomorrow"));
+  // The calendar day itself (UTC midnight read back in UTC), so no zone moves it a day.
+  const [y, m, d] = day.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 }
 
 /** True when the picked day is today or already past (the item, once out, is to be picked up now). */
@@ -105,6 +122,7 @@ export function PorchDayPanel({ orderId, side, booking, fallback, noDays }: {
   /** The buyer's way out when the seller has no pickup days left (the only "Report a problem" before a day is booked, D2-9). */
   noDays?: ReactNode;
 }) {
+  useLanguage();
   const qc = useQueryClient();
   const booked = booking?.slot_start ? booking.pickup_day ?? null : null;
   const timeBooked = !!booking?.slot_start && !booking.pickup_day;
@@ -117,7 +135,7 @@ export function PorchDayPanel({ orderId, side, booking, fallback, noDays }: {
   const book = useMutation({
     mutationFn: (day: string) => bookPorchDay(orderId, day),
     onSuccess: (r) => {
-      toast(r.result === "booked" ? "Pickup day booked." : "Pickup day changed.");
+      toast(r.result === "booked" ? t("dpk.booked") : t("dpk.changed"));
       setPick(null);
       setMoving(false);
       for (const key of [["declutter", "porch-days", orderId], ["declutter", "bookings"], ["declutter", "my-cart"], ["declutter", "handover", orderId]]) {
@@ -128,9 +146,9 @@ export function PorchDayPanel({ orderId, side, booking, fallback, noDays }: {
   });
   if (timeBooked) return <>{fallback}</>;
   if (days.isError) {
-    return <ErrorState variant="inline" title="We couldn't load the pickup days." body={declutterErrorMessage(days.error)} onRetry={() => void days.refetch()} />;
+    return <ErrorState variant="inline" title={t("dpk.loadErr")} body={declutterErrorMessage(days.error)} onRetry={() => void days.refetch()} />;
   }
-  if (days.isLoading) return <p className="text-sm text-muted-foreground" role="status">Loading pickup days…</p>;
+  if (days.isLoading) return <p className="text-sm text-muted-foreground" role="status">{t("dpk.loading")}</p>;
   // The server does not know porch days yet: the time picker, as before.
   if (days.data === null) return <>{fallback}</>;
   const movedAlready = side === "buyer" ? (booking?.buyer_reschedules ?? 0) >= 1 : (booking?.seller_reschedules ?? 0) >= 1;
@@ -141,30 +159,30 @@ export function PorchDayPanel({ orderId, side, booking, fallback, noDays }: {
     <div className="space-y-2" data-porch-day={booked ?? ""}>
       {booked ? (
         <p className="text-sm">
-          Pickup day: <span className="font-medium">{porchDayWords(booked)}</span>.{" "}
-          {side === "seller" ? "The buyer can come any time that day once you post the porch photo." : "It's out all that day once the seller posts the porch photo."}
+          {t("dpk.dayLabel")} <span className="font-medium">{porchDayWords(booked)}</span>.{" "}
+          {side === "seller" ? t("dpk.sellerDay") : t("dpk.buyerDay")}
         </p>
       ) : null /* A3-49: the seller's waiting line is the card's next-step line, said once. */}
       {booked && !moving && !movedAlready && !putOut && (
         <InlineTextButton className="text-sm font-semibold underline underline-offset-2" data-porch-day-move="" onClick={() => setMoving(true)}>
-          Pick another day (once)
+          {t("dpk.moveOnce")}
         </InlineTextButton>
       )}
       {choosing && (
         <fieldset className="space-y-2">
-          <legend className="text-xs font-medium">{booked ? "Pick another day" : "Pick a pickup day"}</legend>
+          <legend className="text-xs font-medium">{booked ? t("dpk.pickAnother") : t("dpk.pickDay")}</legend>
           {otherDays.length === 0 ? (
             <div className="space-y-2">
               {/* Night audit sold states #8: the seller read the buyer's line about "the seller". */}
               <p className="text-sm text-muted-foreground">
                 {side === "seller"
-                  ? "You have no pickup days left before the buyer's 7-day pickup deadline."
-                  : "The seller has no pickup days left before your 7-day pickup deadline. Report a problem and we'll sort it out."}
+                  ? t("dpk.noneSeller")
+                  : t("dpk.noneBuyer")}
               </p>
               {side === "buyer" && !booked && noDays}
             </div>
           ) : (
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Pickup days">
+            <div className="flex flex-wrap gap-2" role="group" aria-label={t("dpk.daysAria")}>
               {otherDays.map((d) => (
                 <ToggleChip key={d} pressed={pick === d} onClick={() => setPick(d)}>
                   {porchDayWords(d)}
@@ -175,13 +193,13 @@ export function PorchDayPanel({ orderId, side, booking, fallback, noDays }: {
           <div className="flex flex-wrap items-center gap-3">
             <Button type="button" variant="primary" size="sm" className="px-5 text-sm font-semibold"
               disabled={!pick || book.isPending} onClick={() => { if (pick) book.mutate(pick); }}>
-              {book.isPending ? "Saving…" : booked ? "Move to this day" : "Book this day"}
+              {book.isPending ? t("dpk.saving") : booked ? t("dpk.moveTo") : t("dpk.book")}
             </Button>
-            {moving && <Button type="button" variant="link" size="sm" className="px-0 text-sm font-semibold underline decoration-current underline-offset-2 text-[color:inherit]" onClick={() => { setMoving(false); setPick(null); }}>Keep {porchDayWords(booked ?? "")}</Button>}
+            {moving && <Button type="button" variant="link" size="sm" className="px-0 text-sm font-semibold underline decoration-current underline-offset-2 text-[color:inherit]" onClick={() => { setMoving(false); setPick(null); }}>{t("dpk.keep", { day: porchDayWords(booked ?? "") })}</Button>}
           </div>
           {side === "buyer" && (
             <p className="text-xs text-muted-foreground">
-              Don't go until we tell you it's on the porch. If the seller never puts it out that day, you can report it once the day is over.
+              {t("dpk.dontGo")}
             </p>
           )}
         </fieldset>

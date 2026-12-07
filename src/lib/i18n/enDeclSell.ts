@@ -363,8 +363,8 @@ export const enDeclSell = {
   "ddv.v.reachAll": "With a truck and a second person you can take every size.",
   "ddv.v.reachTruck": "With a truck you can take small and large items. Extra large items also need a second person.",
   "ddv.v.reachNone": "You need a car to take deliveries. Large and extra large items need a truck.",
-  "ddv.v.car": "I have a car",
-  "ddv.v.truck": "I have a truck",
+  "ddv.v.car": "I have a car, SUV or minivan",
+  "ddv.v.truck": "I have a pickup truck (for large items)",
   "ddv.v.second": "I can bring a second person for extra large items (you share the pay with them)",
   "ddv.v.photoSaved": "Truck photo saved. Add a new one to replace it.",
   "ddv.v.photo": "Photo of your truck",
@@ -599,6 +599,23 @@ export const enDeclSell = {
   "dsl.mgr.noBody": "\"{title}\": this offer ends, and the buyer is told it's a no.",
   "dsl.mgr.canOffers": "{name} can accept or decline offers for you.",
   "dsl.mgr.canMessages": "{name} can answer buyers' questions for you.",
+  // FTU-1264 (fix queue 12-03 Q3-43): a delivery going back to the seller is a "Take back" stop on the route.
+  "ddv.route.returnHead": "Take back",
+  "ddv.route.returnShort": "take back",
+  "ddv.route.returnPlace": "Back to the seller's door",
+  "ddv.route.returnWhen": "Take it back about {time}",
+  // FTU-0819 / FTU-1178 (fix queue 12-03 Q3-43): a decided refund says how much on the buyer's card.
+  "dpr.dec.refundAmt.buyer": "We're refunding you {amount}. It shows on your statement in 5-10 business days.",
+  // FTU-1236 / FTU-1260 (fix queue 12-03 Q3-43): the sell chooser's More ways rows each say what they are.
+  "dsc.more.move": "Moving sale",
+  "dsc.more.moveLine": "List everything before your move date. Buyers see it as one sale.",
+  "dsc.more.helprLine": "Hire a local Helpr to take the photos and list it. You set what you pay them.",
+  "dsc.more.friend": "Let a friend sell it",
+  "dsc.more.friendLine": "Someone you trust lists it for you and keeps the share you set.",
+  "dsc.more.wantedLine": "Looking to buy instead? Tell sellers near you what you want.",
+  // FTU-1277 (fix queue 12-03 Q3-43): what counts as a car or a truck, and why the truck photo (only the Helpr and admins read it: helpr_task_photo_access).
+  "ddv.v.truckIsCar": "A truck counts as a car.",
+  "ddv.v.photoWhy": "Large items go only to Helprs with a truck, so we ask for a photo. Only you and Louisiana Helpr's team can see it.",
 } as const;
 
 addEnglish(enDeclSell);

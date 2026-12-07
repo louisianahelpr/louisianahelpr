@@ -126,7 +126,7 @@ export default function DeliveryRouteMap({ stops }: { stops: RouteStop[] }) {
       pins = pinned.map((s) => new mk.MarkerAnnotation(new mk.Coordinate(s.lat as number, s.lng as number), {
         glyphText: String(s.seq),
         color: s.kind === "pickup" ? cssColor("--primary", "#4B5320") : cssColor("--burnt-sienna", "#A65A40"),
-        title: `${s.seq}. ${s.kind === "pickup" ? "Pick up" : "Drop off"}`,
+        title: `${s.seq}. ${s.kind === "pickup" ? "Pick up" : s.kind === "return" ? tr("ddv.route.returnHead") : "Drop off"}`,
         subtitle: s.title,
       }));
       map.current.addAnnotations(pins);
@@ -273,7 +273,7 @@ export default function DeliveryRouteMap({ stops }: { stops: RouteStop[] }) {
   return (
     <div className="space-y-3">
       <div ref={el} className="h-64 w-full overflow-hidden rounded-2xl bg-muted lg:h-96" role="img"
-        aria-label={`Map of your route: ${pinned.map((s) => `${s.seq}, ${s.kind === "pickup" ? "pick up" : "drop off"}`).join("; ")}`} />
+        aria-label={`Map of your route: ${pinned.map((s) => `${s.seq}, ${s.kind === "pickup" ? "pick up" : s.kind === "return" ? tr("ddv.route.returnShort") : "drop off"}`).join("; ")}`} />
       <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         {/* FTU-1276 / FTU-0995 / FTU-0996: say plainly that Start shares your location, with every seller and buyer on the
             route, and name no one maps app (Open in Maps opens Google Maps). */}
@@ -295,7 +295,7 @@ export default function DeliveryRouteMap({ stops }: { stops: RouteStop[] }) {
             {/* Audit 1c D3-9: the photo step showed here, on the stop card and on Your deliveries. It lives on the stop
                 card below; this panel names the next stop only. */}
             <p className="text-ds-13 font-semibold">
-              Next: stop {current.seq}, {current.kind === "pickup" ? "pick up" : "drop off"} · {current.address ?? `near ${current.area}`}
+              Next: stop {current.seq}, {current.kind === "pickup" ? "pick up" : current.kind === "return" ? tr("ddv.route.returnShort") : "drop off"} · {current.address ?? `near ${current.area}`}
             </p>
             <p className="text-ds-12 text-muted-foreground">Its photo step is on the stop below.</p>
           </div>

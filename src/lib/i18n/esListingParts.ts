@@ -19,7 +19,7 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.afNever": "No se hará gratis por sí solo.",
   "lp.afExplainer": "Si no se ha vendido para el día {n}, pasa a ser gratis: la gente cercana lo pide, usted escoge quién se lo lleva, y lo recogen en su porche. ¿Ya pasó el día {n}? Pasa a ser gratis esta noche.",
   "lp.afSaved": "Si no se ha vendido para el día {n}, pasa a ser gratis.",
-  "lp.afWins": "Esto gana sobre un precio detenido: el día {n} es gratis.",
+  "lp.afWins": "Esto pasa aunque haya apagado las bajadas de precio: el día {n} es gratis.",
   "lp.life": "30 días. Si no se ha vendido, vuelve a publicarse solo hasta 3 veces más (unos 4 meses). Le avisaremos antes de que termine cada ronda.",
   "lp.lifeKeepUp": "Hasta que se venda. Lo volvemos a publicar cada 30 días, para que usted no tenga que hacerlo.",
   "lp.dropsSwitch": "Bajar el precio con el tiempo",
@@ -591,4 +591,9 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.sr.dropsFloorDollars": "{step} menos cada tarde, mínimo {floor}",
   // Fix queue 12-03 Q3-38 (V-239)
   "lp.pt.firstHours": "Horario para los días que elija:",
+  // Fix queue 12-03 Q3-43 (FTU-0853 FTU-1776)
+  "lp.m.gOffers": "Ofertas e intercambios",
+  "lp.m.gUnsold": "Si no se vende",
+  "lp.m.extras": "Más opciones de venta",
+  "lp.m.extrasBody": "Ofertas, intercambios, qué pasa si no se vende y la entrega.",
 };

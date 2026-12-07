@@ -13,10 +13,10 @@
  * shows no "N people saved it": no read gives the seller that count.
  */
 import { Link } from "react-router-dom";
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { useCloseOnBack } from "@/hooks/useCloseOnBack";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { StickyActionBar } from "@/components/ui/StickyActionBar";
@@ -130,6 +130,9 @@ export function ManageListingSheet({
   autoOffer?: ReactNode;
 }) {
   const [view, setView] = useState<View>(startOn);
+  // FTU-1776: the less-used settings start folded under "Selling extras".
+  const [extras, setExtras] = useState(false);
+  const extrasId = useId();
   const close = () => onOpenChange(false);
   // C2 (flow audit 11-23): phone Back / swipe-back closes this overlay, not the page under it.
   useCloseOnBack(open, () => { onOpenChange(false); setView(startOn); });
@@ -202,7 +205,10 @@ export function ManageListingSheet({
               </li>
               )}
             </ul>
-              {deployed && !free && (<>
+              {/* FTU-0853 / FTU-1195 / FTU-1776 (fix queue 12-03 Q3-43): about 16 rows, with trades, make-it-free and haul-away
+                  under "Price". Now the everyday rows show first (Price: change it, drops; Listing: pause, sold, delete) and
+                  the rest sit under "Selling extras", grouped as Offers and trades, If it doesn't sell, How it gets to buyers. */}
+              {deployed && !free && (
               <ManageGroup title={t("lp.m.gPrice")}>
               <li>
                 <ListRow variant="flush" onClick={() => setView("price")} disabled={busy} trailing={<ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}>
@@ -224,28 +230,10 @@ export function ManageListingSheet({
                   onCheckedChange={(on) => drops.mutate(on)}
                 />
               </li>
-              {autoOffer && <li className={ROW} data-manage-auto-offer="">{autoOffer}</li>}
-              {/* Smart offers (owner 2026-10-29): Accept offers, Lowest you'll take (with Claude's suggestion), auto answers. */}
-              <DeclutterOfferRules itemId={item.id} priceCents={item.current_price_cents} acceptsOffers={item.accepts_offers} floorCents={manage?.floor_price_cents ?? null} rowClassName={ROW} />
-              {/* Declutter trades (owner 10-31): this listing's own "Open to trades", beside Accept offers. */}
-              <DeclutterTradeRules itemId={item.id} rowClassName={ROW} />
-              {/* OWN-FREE: make it free after Never/7/14/21/30 days if unsold (only while it is live or paused and still priced). */}
-              <AutoFreeRow itemId={item.id} rowClassName={ROW}
-                listing={{ title: item.title, startedAt: item.live_at ?? item.created_at, priceCents: item.current_price_cents }} />
-              {/* Owner 2026-11-20: haul-away is offered only when the seller turns this on (off by default). */}
-              <HaulAwayOptInRow itemId={item.id} rowClassName={ROW} />
               </ManageGroup>
-              <ManageGroup title={t("lp.m.gWays")}>
-              <ItemDeliveryRow itemId={item.id} rowClassName={ROW} />
-              {/* Shipping (Q2259): the box a small item ships in; testers only until the owner flips declutter_shipping. */}
-              <ShipItRow itemId={item.id} small={item.delivery_size === "small"} category={item.category} rowClassName={ROW} />
-              </ManageGroup>
-              </>)}
+              )}
               <ManageGroup title={t("lp.m.gListing")}>
-              {deployed && (<>
-              {/* Owner 2026-10-29: renews every 30 days until it sells (free listings run in the same rounds). */}
-              <KeepUpRow itemId={item.id} rowClassName={ROW} />
-
+              {deployed && (
               <li>
                 {paused ? (
                   <ListRow variant="flush" onClick={() => relist.mutate(undefined)} disabled={busy} trailing={<ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}>
@@ -257,7 +245,7 @@ export function ManageListingSheet({
                   </ListRow>
                 )}
               </li>
-              </>)}
+              )}
               <li>
                 <ListRow variant="flush" onClick={() => setView("sold")} disabled={busy} trailing={<ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}>
                   <RowText title={t("lp.m.soldElsewhere")}>{t("lp.m.soldBody")}</RowText>
@@ -269,6 +257,45 @@ export function ManageListingSheet({
                 </ListRow>
               </li>
               </ManageGroup>
+              {deployed && (
+              <section className="space-y-3" data-manage-extras="">
+                <ListRow aria-expanded={extras} aria-controls={extrasId} onClick={() => setExtras((o) => !o)}
+                  trailing={<ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${extras ? "rotate-180" : ""}`} aria-hidden />}>
+                  <RowText title={t("lp.m.extras")}>{t("lp.m.extrasBody")}</RowText>
+                </ListRow>
+                {extras && (
+                <div id={extrasId} className="space-y-3">
+                {!free && (
+                <ManageGroup title={t("lp.m.gOffers")}>
+              {autoOffer && <li className={ROW} data-manage-auto-offer="">{autoOffer}</li>}
+              {/* Smart offers (owner 2026-10-29): Accept offers, Lowest you'll take (with Claude's suggestion), auto answers. */}
+              <DeclutterOfferRules itemId={item.id} priceCents={item.current_price_cents} acceptsOffers={item.accepts_offers} floorCents={manage?.floor_price_cents ?? null} rowClassName={ROW} />
+              {/* Declutter trades (owner 10-31): this listing's own "Open to trades", beside Accept offers. */}
+              <DeclutterTradeRules itemId={item.id} rowClassName={ROW} />
+                </ManageGroup>
+                )}
+                <ManageGroup title={t("lp.m.gUnsold")}>
+              {/* Owner 2026-10-29: renews every 30 days until it sells (free listings run in the same rounds). */}
+              <KeepUpRow itemId={item.id} rowClassName={ROW} />
+                {!free && (<>
+              {/* OWN-FREE: make it free after Never/7/14/21/30 days if unsold (only while it is live or paused and still priced). */}
+              <AutoFreeRow itemId={item.id} rowClassName={ROW}
+                listing={{ title: item.title, startedAt: item.live_at ?? item.created_at, priceCents: item.current_price_cents }} />
+              {/* Owner 2026-11-20: haul-away is offered only when the seller turns this on (off by default). */}
+              <HaulAwayOptInRow itemId={item.id} rowClassName={ROW} />
+                </>)}
+                </ManageGroup>
+                {!free && (
+                <ManageGroup title={t("lp.m.gWays")}>
+              <ItemDeliveryRow itemId={item.id} rowClassName={ROW} />
+              {/* Shipping (Q2259): the box a small item ships in; testers only until the owner flips declutter_shipping. */}
+              <ShipItRow itemId={item.id} small={item.delivery_size === "small"} category={item.category} rowClassName={ROW} />
+                </ManageGroup>
+                )}
+                </div>
+                )}
+              </section>
+              )}
           </div>
         )}
         {view === "edit" && <DeclutterEditListing item={item} onDone={close} />}

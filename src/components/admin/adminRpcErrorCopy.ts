@@ -343,6 +343,38 @@ export const ADMIN_RPC_ERROR_COPY = {
     problem_already_decided: DC.problem_already_decided,
     problem_not_found: DC.problem_not_found,
   },
+  // JOB-562 (fix queue 12-03 Q1-01, 20261206143054): Admin > Jobs Remove Job / Manual Override > Cancel. The same words
+  // as the jp.adminCancel* dictionary lines adminCancelJob shows in the admin's language (enJobPoster / esJobPoster).
+  admin_cancel_job: {
+    use_refund_poster: "This job's money has been paid or is about to be, so it can't be cancelled here. Use Refund Poster.",
+    job_changed: "Someone changed this job while you were looking, so it wasn't cancelled. Reload the list to see where it is now.",
+    already_cancelled: "This job is already cancelled. Reload the list.",
+    job_not_found: "That job isn't there anymore. Reload the list.",
+    reason_required: "Say why first. It goes to the poster.",
+    admin_is_party: "You're part of this job, so another admin has to cancel it. Nothing was changed.",
+    decide_in_disputes: "This job is in a dispute. Decide it in Disputes.",
+  },
+  // DEC-569 (fix queue 12-03 Q1-05, 20261207102543): Admin > Declutter "Sales waiting on a check".
+  declutter_admin_flagged_sales: { not_admin: DC.not_admin },
+  declutter_admin_flagged_sale_looks_fine: {
+    not_admin: DC.not_admin,
+    account_restricted: DC.account_restricted,
+    item_not_found: DC.item_not_found,
+    not_authorized: "You're part of this sale, so another admin has to decide it. Nothing was changed.",
+    problem_open: "This order has an open problem. Decide it in Problems.",
+    // Reached through admin_release_payout_hold, when this was the seller's last sale waiting on a check.
+    admin_only: "Only admins can release a payout hold.",
+    ban_review_open: "This seller is under an open ban review, so their payouts stay held until it's decided. Nothing was changed. Decide the review in the Ban review queue first.",
+  },
+  declutter_admin_flagged_sale_to_problem: {
+    not_admin: DC.not_admin,
+    account_restricted: DC.account_restricted,
+    item_not_found: DC.item_not_found,
+    not_authorized: "You're part of this sale, so another admin has to decide it. Nothing was changed.",
+    not_waiting: "This sale isn't waiting on a check anymore. Refresh the list.",
+  },
+  // DEC-570 (fix queue 12-03 Q1-05, 20261207103238): Admin > Declutter "Find an order".
+  declutter_admin_orders: { not_admin: DC.not_admin },
   // DEC-204 (fix queue Q4-02, 20261207034903): "Send it to another Helpr" after a Helpr's "the seller wasn't there".
   declutter_admin_redeliver_problem: {
     account_restricted: DC.account_restricted,
@@ -584,6 +616,11 @@ function codesFor(rpc: AnyMappedRpc): Record<string, string> {
   return (rpc in ADMIN_RPC_ERROR_COPY
     ? ADMIN_RPC_ERROR_COPY[rpc as AdminMappedRpc]
     : RPC_ERROR_COPY[rpc as MappedRpc]) as Record<string, string>;
+}
+
+/** The code `rpc` refused with, when either table has words for it; `null` otherwise (a caller that words it itself). */
+export function rpcErrorCode(rpc: AnyMappedRpc, error: unknown): string | null {
+  return codeNamedIn(codesFor(rpc), error);
 }
 
 /** Human copy for an error `rpc` returned (either table), or `null` so the caller keeps its fallback. */

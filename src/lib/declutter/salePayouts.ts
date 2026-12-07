@@ -10,6 +10,7 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
+import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { fetchMyPayouts, type MyPayout } from "@/lib/declutter/payoutReads";
 import { payoutWentOut } from "@/lib/declutter/payoutWords";
 import { t as tr } from "@/lib/i18n/language";
@@ -95,7 +96,7 @@ async function fetchMyManagerSharePayouts(userId: string): Promise<SalePayout[]>
   const grants = await supabase.rpc("declutter_my_manager_grants");
   if (grants.error) {
     // Not silent: the rows still show and count, only the seller's name is left out.
-    console.warn("[declutter] manager grants unreadable; share rows without the seller's name", grants.error);
+    console.warn("[declutter] manager grants unreadable; share rows without the seller's name", rpcErrorMessage("declutter_my_manager_grants", grants.error) ?? grants.error);
   } else {
     for (const g of (grants.data ?? []) as { role?: string; seller_id?: string; seller_first_name?: string | null }[]) {
       if (g.role === "manager" && g.seller_id && (g.seller_first_name ?? "").trim()) names.set(g.seller_id, (g.seller_first_name ?? "").trim());

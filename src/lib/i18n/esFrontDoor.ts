@@ -360,4 +360,8 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.help.linkRules": "Reglas de la comunidad",
   "fd.help.linkTerms": "Términos",
   "fd.help.linkPrivacy": "Privacidad",
+  "fd.help.ans.fees": "Ver todas las tarifas",
+  "fd.help.ans.rules": "Leer las reglas de la comunidad",
+  "fd.help.ans.settings": "Abrir Ajustes",
+  "fd.help.ans.security": "Abrir Cuenta y seguridad",
 };

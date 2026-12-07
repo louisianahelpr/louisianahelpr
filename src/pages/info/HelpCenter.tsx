@@ -27,6 +27,7 @@ import {
 } from "./helpCenter/helpCenterContent";
 import { formatFeeLabel, useOnboardingFeeCents } from "@/hooks/useOnboardingFee";
 import { helpSearchTerms } from "./helpCenter/helpSearchWords";
+import { useHelpAnswerLinks } from "./helpCenter/helpAnswerLinks";
 // Audit 11-30 High #1: /help was 100% English in Spanish. The page's own words go through wl() (enFrontDoor.ts /
 // esFrontDoor.ts); the questions, answers and common problems come from helpCenterContentEs.ts, fetched only for a
 // Spanish reader (an English reader downloads none of it).
@@ -181,6 +182,7 @@ const TopicSection = ({
   const [dismissed, setDismissed] = useState(false);
   const open = searching || manualOpen || (targeted && !dismissed);
   const ref = useRef<HTMLDivElement | null>(null);
+  const answerLinks = useHelpAnswerLinks();
 
   useEffect(() => {
     if (!targeted) {
@@ -245,7 +247,8 @@ const TopicSection = ({
             // The row's place in the unfiltered section, not in the search results, so the id never points elsewhere.
             const found = allItems ? allItems.findIndex((x) => x.q === item.q) : -1;
             const n = found >= 0 ? found : i;
-            return <FaqRow key={n === targetedQuestion ? `${item.q}#target` : item.q} q={item.q} a={item.a} id={helpQuestionAnchor(section.topic, n)} defaultOpen={n === targetedQuestion} />;
+            const anchor = helpQuestionAnchor(section.topic, n);
+            return <FaqRow key={n === targetedQuestion ? `${item.q}#target` : item.q} q={item.q} a={item.a} id={anchor} defaultOpen={n === targetedQuestion} links={answerLinks(anchor)} />;
           })}
         </div>
       )}

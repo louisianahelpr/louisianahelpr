@@ -26,3 +26,20 @@ export function GuestJoinCard() {
     </div>
   );
 }
+
+/**
+ * FTU-0939 (Q3-17 review): the same signed-out phone visitor also gets a "Log in" text link on the title row, so
+ * logging in doesn't wait for the bottom of the page. PublicHeaderPage passes it into PageHeader's titleActions on its
+ * phoneAppChrome pages. Members, the desktop browser and the loading moment get nothing.
+ */
+export function GuestHeaderLogin() {
+  const { user, isReady } = useAuthReady();
+  const isWebDesktop = useIsWebDesktop();
+  const { pathname } = useLocation();
+  if (!isReady || user || isWebDesktop) return null;
+  return (
+    <Link to={`/login?redirect=${encodeURIComponent(pathname)}`} className="inline-flex min-h-11 items-center px-2 font-sans text-ds-15 font-semibold underline underline-offset-2" data-guest-header-login="">
+      {w("pub.guestJoin.login", "Log in")}
+    </Link>
+  );
+}

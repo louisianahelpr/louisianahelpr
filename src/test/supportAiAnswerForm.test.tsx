@@ -52,7 +52,7 @@ import Support from "@/pages/info/Support";
 function mountAndFill() {
   render(
     // FTU-0948: a subject a screen filled in skips the AI, so this test types its own.
-    <MemoryRouter initialEntries={["/support?topic=other"]}>
+    <MemoryRouter initialEntries={["/support?topic=payments"]}>
       <Support />
     </MemoryRouter>,
   );
@@ -102,7 +102,7 @@ describe("/support: Claude's answer before the ticket is sent", () => {
       state.invokes = [];
       state.aiResult = aiResult;
       const { unmount } = render(
-        <MemoryRouter initialEntries={["/support?topic=other"]}><Support /></MemoryRouter>,
+        <MemoryRouter initialEntries={["/support?topic=payments"]}><Support /></MemoryRouter>,
       );
       fireEvent.change(screen.getByLabelText(/subject/i), { target: { value: "Payout timing" } });
       fireEvent.change(screen.getByLabelText(/message/i), { target: { value: "When do I get paid for a job I finished?" } });

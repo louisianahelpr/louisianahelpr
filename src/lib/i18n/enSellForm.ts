@@ -227,7 +227,7 @@ export const enSellForm = {
   "sf.pickCondition": "Pick the condition, so buyers know what to expect.",
   "sf.pickConditionFree": "Pick the condition, so the person picking it up knows what to expect.",
   // FTU-0845 / V-226 / FTU-1241: free to list, and how and when the money comes. No fee named (F328).
-  "sf.howPaid": "Free to list, and you keep your whole price. Buyers pay in the app. You add your bank after your first sale, and we send your money about a day after the buyer has the item.",
+  "sf.howPaid": "Free to list, and you keep your whole price. Buyers pay in the app. If your bank isn't set up yet, we ask for it after your first sale. We send your money about a day after the buyer has the item.",
 } as const;
 
 addEnglish(enSellForm);

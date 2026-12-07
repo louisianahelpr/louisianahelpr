@@ -210,5 +210,5 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.pickCategory": "Elija una categoría.",
   "sf.pickCondition": "Elija el estado, para que los compradores sepan qué esperar.",
   "sf.pickConditionFree": "Elija el estado, para que quien lo recoja sepa qué esperar.",
-  "sf.howPaid": "Publicar es gratis y usted recibe su precio completo. Los compradores pagan en la app. Usted agrega su banco después de su primera venta, y le enviamos su dinero como un día después de que el comprador tenga el artículo.",
+  "sf.howPaid": "Publicar es gratis y usted recibe su precio completo. Los compradores pagan en la app. Si todavía no agregó su banco, se lo pedimos después de su primera venta. Le enviamos su dinero como un día después de que el comprador tenga el artículo.",
 };

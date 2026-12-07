@@ -105,6 +105,7 @@ import { wantsDraftResume } from "@/lib/guestPostDraft";
 import { postAuthDestination, rememberSignupRedirect, signupSubtitle } from "@/lib/jobIntent";
 import { safeStorage } from "@/lib/safeStorage";
 import { enCore } from "@/lib/i18n/enCore";
+import { pickCategoryAndCondition } from "@/test/helpers/sellCategoryCondition";
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 const Where = () => {
@@ -146,6 +147,7 @@ async function guestFillsAndAsksToPost() {
   fireEvent.change(document.getElementById("sell-price")!, { target: { value: "20" } });
   fireEvent.click(screen.getByRole("button", { name: "Add size" }));
   fireEvent.click(screen.getByText("Small (fits in a car)"));
+  pickCategoryAndCondition();
   await waitFor(() => expect(kept()?.photos.length).toBe(2));
   fireEvent.click(screen.getByRole("button", { name: "Sign up to post" }));
   await screen.findByRole("heading", { name: "Create your free account to post" });

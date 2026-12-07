@@ -145,7 +145,7 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
           extra={<>
             {draft && !form.free && <AiPriceLine draft={draft} />}
             {!form.free && priceCanPost(priceCents) && <SellYouGet priceCents={priceCents} />}
-            {/* FTU-0845 / V-226: before the first sale a seller is told it is free to list and how the money comes. */}
+            {/* FTU-0845 / V-226: every priced listing says it is free to list and how the money comes (worded true for sellers who already have a bank). */}
             {!form.free && <SellHowPaid />}
             {!form.free && <PriceHint category={form.category} conditionStars={form.conditionStars} place="near_you" at={hintAt} />}
             {priceExtras}

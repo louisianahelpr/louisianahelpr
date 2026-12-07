@@ -152,7 +152,7 @@ function mountNotFound(path = "/sponsr") {
 }
 
 describe("Q3-17: the 404", () => {
-  it("FTU-1122 FTU-1615 FTU-1616 FTU-1135 FTU-1559: a signed-out phone visitor gets the guest top row, a line saying what the site is, and a Help link", async () => {
+  it("FTU-1122 FTU-1616 FTU-1135 FTU-1559: a signed-out phone visitor gets the guest top row, a line saying what the site is, and a Help link", async () => {
     mountNotFound();
     const bar = await screen.findByTestId("top-bar-guest");
     expect(bar.getAttribute("data-back-home")).toBe("true");

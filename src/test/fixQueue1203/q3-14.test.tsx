@@ -112,6 +112,10 @@ describe("Q3-14: printable gift tags", () => {
     expect(to.placeholder).toBe("Type a name (e.g. Mia)");
     expect((screen.getByLabelText("From") as HTMLInputElement).placeholder).toBe("Type a name (e.g. Aunt Lexi)");
     expect(document.querySelector("[data-printable-blank-hint]")?.textContent).toBe(PRINTABLES_WORDS.blankHint);
+    // The helper sits under the boxes, not as another cell inside the .pr-fields grid.
+    const hint = document.querySelector("[data-printable-blank-hint]")!;
+    expect(hint.closest(".pr-fields")).toBeNull();
+    expect(hint.previousElementSibling?.classList.contains("pr-fields")).toBe(true);
     const preview = document.querySelector("[data-printable-preview]")!;
     expect(preview.textContent).toContain(PRINTABLES_WORDS.sampleName);
     expect(document.querySelector("[data-printable-sample-note]")).not.toBeNull();

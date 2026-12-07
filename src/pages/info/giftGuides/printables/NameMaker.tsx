@@ -454,15 +454,17 @@ export default function NameMaker({ product }: { product: OverlayProduct }) {
           </div>
         )}
         {mode === "same" ? (
-          <div className="pr-fields">
-            {product.fields.map((f) => (
-              <div key={f.key}>
-                <label htmlFor={`${uid}-same-${f.key}`}>{f.label}</label>
-                <Input id={`${uid}-same-${f.key}`} value={same[f.key] ?? ""} maxLength={MAX_NAME} placeholder={f.placeholder} autoComplete="off" onChange={(e) => setSame((s) => ({ ...s, [f.key]: cleanName(e.target.value) }))} data-printable-field={f.key} />
-              </div>
-            ))}
+          <>
+            <div className="pr-fields">
+              {product.fields.map((f) => (
+                <div key={f.key}>
+                  <label htmlFor={`${uid}-same-${f.key}`}>{f.label}</label>
+                  <Input id={`${uid}-same-${f.key}`} value={same[f.key] ?? ""} maxLength={MAX_NAME} placeholder={f.placeholder} autoComplete="off" onChange={(e) => setSame((s) => ({ ...s, [f.key]: cleanName(e.target.value) }))} data-printable-field={f.key} />
+                </div>
+              ))}
+            </div>
             <p className="pr-hint" data-printable-blank-hint="">{W.blankHint}</p>
-          </div>
+          </>
         ) : (
           <ol className="pr-rows">
             {rows.map((row, i) => (
@@ -560,6 +562,7 @@ const MAKER_CSS = `${fontFaces}
 .pr-maker .pr-check,.pr-maker .pr-radio{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;font-weight:500;color:var(--gg-ink);cursor:pointer;margin:0}
 .pr-modes{display:grid;gap:0;margin:0 0 6px}
 .pr-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.pr-fields + .pr-hint{margin:6px 0 8px}
 .pr-maker input::placeholder{color:var(--gg-muted);opacity:.7;font-style:italic}
 .pr-fields label{display:block;font-size:13px;font-weight:600;margin:0 0 6px;color:var(--gg-ink)}
 .pr-rows{list-style:none;margin:0;padding:0;display:grid;gap:8px}

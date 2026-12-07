@@ -57,18 +57,24 @@ export function NewMemberHome({ userId, sell, guide }: { userId: string | undefi
   const navigate = useNavigate();
   const { t } = useLanguage();
   const near = useJobsNearYou();
+  const jobs = near.data ?? [];
+  // FTU-0070 (fix queue Q3-05): with almost no open jobs, the items for sale lead; with none, one plain line instead.
+  const forSale = sell && <Suspense fallback={null}><ForSaleNearYou userId={userId} /></Suspense>;
+  const fewJobs = near.isSuccess && jobs.length < 3;
   return (
     <div data-testid="new-member-home" className="flex flex-col gap-section">
       {guide}
+      {fewJobs && forSale}
+      {near.isSuccess && jobs.length === 0 && <p data-home-no-jobs="" className="px-1 text-ds-14 text-muted-foreground">{t("home.ns.noJobs")}</p>}
       <JobsNearYouList
-        jobs={near.data ?? []}
+        jobs={jobs}
         seeAll={
           <InlineTextButton data-fab-clear="" onClick={() => navigate("/jobs")} className="tap-44 text-ds-13 font-semibold text-primary">
             {t("home.ns.seeAll")}
           </InlineTextButton>
         }
       />
-      {sell && <Suspense fallback={null}><ForSaleNearYou userId={userId} /></Suspense>}
+      {!fewJobs && forSale}
     </div>
   );
 }

@@ -214,7 +214,8 @@ describe("1. a new member's Home leads with real things near them (owner 11-14)"
       user_blocks: [{ blocker_id: "s-blocked", blocked_id: "me" }],
     };
     render(wrap(<ForSaleNearYou userId="me" />));
-    expect(await screen.findByText("For sale near you")).toBeTruthy();
+    // FTU-0069 (fix queue Q3-05): no place known here, so the row is "New on Declutter", never "near you".
+    expect(await screen.findByText("New on Declutter")).toBeTruthy();
     expect(screen.getByText("Oak rocking chair")).toBeTruthy();
     expect(document.querySelector('a[href="/declutter/item/i1"]')).not.toBeNull();
     // Owner 11-27 ("One price, fee included"): $40 shows as the buyer's total, $42.70.
@@ -261,7 +262,8 @@ describe("1. a new member's Home leads with real things near them (owner 11-14)"
     const nm = src("src/pages/home/homeDashboard/NewMemberHome.tsx");
     expect(nm).toContain('const ForSaleNearYou = lazy(() => import("./ForSaleNearYou"));');
     expect(nm).not.toMatch(/^import .*ForSaleNearYou/m);
-    expect(nm).toMatch(/className="flex flex-col gap-section">\s*\{guide\}\s*<JobsNearYouList/);
+    // FTU-0070 (fix queue Q3-05): with fewer than 3 open jobs the items strip comes before the jobs strip.
+    expect(nm).toMatch(/className="flex flex-col gap-section">\s*\{guide\}\s*\{fewJobs && forSale\}[\s\S]*<JobsNearYouList[\s\S]*\{!fewJobs && forSale\}/);
     expect(nm).not.toContain("WelcomeCard");
   });
 });

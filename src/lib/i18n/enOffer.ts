@@ -23,7 +23,7 @@ export const enOffer = {
   "offer.customPlaceholder": "Custom amount, at least {min}",
   "offer.youPayIfYes": "You pay if the seller says yes",
   "offer.inclFee": "incl. fee",
-  "offer.help": "The seller has 48 hours to accept, say no or answer with another price. If they accept, it's held for you for 24 hours: check out in that time or it goes back up and you get a strike. Nothing is charged until you pay.",
+  "offer.help": "The seller has 48 hours to accept, say no or answer with another price. If they accept, it's held for you for 24 hours: check out in that time or it goes back up and you get a strike. Not ready? Tap Remove in your cart, no strike. Nothing is charged until you pay.",
   "offer.send": "Send offer",
   "offer.close": "Cancel",
   "offer.cardCheckFailed": "We couldn't check your saved card.",
@@ -55,6 +55,8 @@ export const enOffer = {
   "osw.counterDetail": "Accept it, say no or send a different price within 48 hours.",
   "osw.ifYouAccept": "If you accept",
   "osw.answerIt": "Answer it",
+  // FTU-1050 (fix queue Q3-05): removing an accepted item from the cart is never a strike.
+  "osw.removeNoStrike": "Not ready? Remove it from your cart, no strike.",
 } as const;
 
 addEnglish(enOffer);

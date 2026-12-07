@@ -22,7 +22,7 @@ export const esDeclTodos: Record<keyof typeof enDeclTodos, string> = {
   "dt.handOver": "Entregue {item}",
   "dt.pickUp": "Recoja {item}",
   "dt.handOverMeta": "Vendiendo · vendido, falta la entrega",
-  "dt.pickUpMeta": "Comprando · pagado, falta recogerlo",
+  "dt.pickUpMeta": "Usted pagó · abra el pedido para ver la hora y el lugar de recogida",
   "dt.openSale": "Abrir venta",
   "dt.openOrder": "Abrir pedido",
   "dt.pickWho": "Elija quién se lleva {item}",

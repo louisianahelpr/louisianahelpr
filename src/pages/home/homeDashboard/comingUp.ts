@@ -172,7 +172,9 @@ export function notInNeedsYou(
   todoIds: readonly string[],
   waitingJobId: string | null,
 ): { rows: ComingUpItem[]; inNeedsYou: number } {
-  const ids = new Set(todoIds);
+  // V-086 (fix queue Q3-05): a paid Declutter order's to-do is `dh-<order>` and its booked pickup row `d-<order>`, so the
+  // same pickup showed in both lists.
+  const ids = new Set(todoIds.flatMap((id) => (id.startsWith("dh-") ? [id, `d-${id.slice(3)}`] : [id])));
   const waitingTo = waitingJobId ? `/jobs/${waitingJobId}` : null;
   const kept = rows.filter((r) => !ids.has(r.id) && !(waitingTo && r.section === "jobs" && r.to === waitingTo));
   return { rows: kept, inNeedsYou: rows.length - kept.length };

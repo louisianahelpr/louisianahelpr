@@ -145,11 +145,11 @@ describe("area 02 #4: the Declutter to-dos speak Spanish", () => {
   } as unknown as CartLine);
   it("pickup row in Spanish, English unchanged", async () => {
     const en = declutterTodos([line({})], [], Date.now()).map((r) => r.item);
-    expect(en[0]).toMatchObject({ title: "Pick up Lámpara", meta: "Buying · paid, waiting for the pickup", action: "Open order" });
+    expect(en[0]).toMatchObject({ title: "Pick up Lámpara", meta: "You paid · open the order for the pickup time and place", action: "Open order" });
     await spanish();
     const es = declutterTodos([line({})], [], Date.now()).map((r) => r.item);
     expect(es.length).toBeGreaterThan(0);
-    expect(es[0]).toMatchObject({ title: "Recoja Lámpara", meta: "Comprando · pagado, falta recogerlo", action: "Abrir pedido" });
+    expect(es[0]).toMatchObject({ title: "Recoja Lámpara", meta: "Usted pagó · abra el pedido para ver la hora y el lugar de recogida", action: "Abrir pedido" });
     const sold = declutterTodos([line({ my_side: "seller" })], [], Date.now()).map((r) => r.item);
     expect(sold[0]).toMatchObject({ title: "Entregue Lámpara", action: "Abrir venta" });
   });

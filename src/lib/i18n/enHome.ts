@@ -56,7 +56,7 @@ export const enHome = {
   "home.more": "{first} + {n} more",
   "home.yourItem": "your item",
   "home.cu.pickUp": "Pick up {what}",
-  "home.cu.putOut": "Put out {what}",
+  "home.cu.putOut": "Set out {what} for the buyer's pickup",
   "home.cu.handOver": "Hand over {what}",
   "home.cu.getReady": "Get {what} ready",
   "home.pf.title": "Your first job posted",
@@ -122,6 +122,15 @@ export const enHome = {
   "home.fj.moreSettings": "More settings",
   // SHO-228: a shop's "Answer an order" to-do shows what the shop gets, not the buyer's total.
   "home.yourPrice": "{amount} your price",
+  // Fix queue Q3-05 FTU-0081: Needs you's waiting words in the reader's language (nextUpStates.ts).
+  "home.wait.on": "Waiting on {name}",
+  "home.wait.reply": "Waiting on a reply",
+  "home.wait.helprs": "Waiting on Helprs",
+  "home.wait.yourHelpr": "your Helpr",
+  "home.wait.youApplied": "You applied · {title}",
+  "home.wait.continuing": "Continuing another day",
+  // FTU-0069: the Jobs card's count is every open job in the state, so it never says "near you".
+  "home.c.openJobs": "{n} open jobs",
 } as const;
 
 addEnglish(enHome);

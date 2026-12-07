@@ -48,8 +48,8 @@ beforeEach(() => {
 describe("Home's section cards: live near-you counts (owner 2026-11-01)", () => {
   const current = { jobs: "Hire help or find work", declutter: "Sell or find a deal" };
 
-  it("Jobs says N open near you when nothing needs the member", () => {
-    expect(sectionCardLines(current, 0, { jobs: 12 }).jobs).toBe("12 near you");
+  it("Jobs says N open jobs when nothing needs the member (FTU-0069: the count is statewide)", () => {
+    expect(sectionCardLines(current, 0, { jobs: 12 }).jobs).toBe("12 open jobs");
   });
 
   it("Jobs keeps its need-you line when something needs the member", () => {

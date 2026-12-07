@@ -80,6 +80,9 @@ export const enYourPage = {
   // Fix queue 1203 Q5-116 (FTU-1429): who sees the public profile.
   "yp.whoSees": "Anyone with the link sees your listings, open jobs, Helpr work and Wanted posts. Never your address.",
   "yp.you.addName": "Add your name", // FTU-1388: no name on file shows this, never the email's first half
+  // Fix queue Q3-05 FTU-0081: the promo banner's close button, read aloud.
+  "yp.giftClose": "Close the gift guides banner",
+  "yp.giveawayClose": "Close the giveaway banner",
 } as const;
 
 addEnglish(enYourPage);

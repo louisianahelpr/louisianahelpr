@@ -3,7 +3,7 @@ import type { enNewMember } from "./enNewMember";
 
 export const esNewMember: Record<keyof typeof enNewMember, string> = {
   "home.gs.title": "Primeros pasos",
-  "home.gs.sub": "Empiece por donde quiera. Todo es una sola cuenta.",
+  "home.gs.sub": "Una cuenta para contratar ayuda, encontrar trabajo y comprar o vender con sus vecinos. Empiece con lo que vino a hacer.",
   "home.gs.apply": "Postúlese a su primer trabajo",
   "home.gs.post": "Publique su primer trabajo",
   "home.gs.list": "Publique su primer artículo",
@@ -47,4 +47,13 @@ export const esNewMember: Record<keyof typeof enNewMember, string> = {
   "home.tour.shops": "Pida a las tiendas locales, o abra la suya, aquí",
   "home.tour.createPostSellShop": "Publique un trabajo, venda algo o abra una tienda",
   "home.tour.createHandSellShop": "¿Necesita ayuda, va a vender algo o a abrir una tienda? Empiece aquí",
+  "home.gs.tour": "Ver un recorrido rápido",
+  "home.gs.tourSub": "Vea dónde están Trabajos, Declutter, Crear y sus mensajes.",
+  "home.gs.applySub": "Gane dinero ayudando a un vecino con una tarea.",
+  "home.gs.listSub": "Venda algo que ya no necesita en Declutter.",
+  "home.gs.postSub": "¿Necesita ayuda? Diga qué necesita y cuánto paga. Si paga con tarjeta, solo se le cobra cuando contrata.",
+  "home.gs.shop": "Encuentre una ganga en Declutter",
+  "home.gs.shopSub": "Cosas usadas que venden sus vecinos.",
+  "home.ns.forSaleNew": "Nuevo en Declutter",
+  "home.ns.noJobs": "Todavía no hay trabajos abiertos cerca de usted. Le avisamos cuando se publique uno.",
 };

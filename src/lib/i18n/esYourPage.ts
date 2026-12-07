@@ -72,4 +72,6 @@ export const esYourPage: Record<keyof typeof enYourPage, string> = {
   "yp.shareMyProfileLink": "Compartir el enlace de su perfil",
   "yp.whoSees": "Quien tenga el enlace ve sus artículos, trabajos abiertos, trabajo como Helpr y pedidos de Se busca. Nunca su dirección.",
   "yp.you.addName": "Agregue su nombre",
+  "yp.giftClose": "Cerrar el aviso de las guías de regalos",
+  "yp.giveawayClose": "Cerrar el aviso de los regalos",
 };

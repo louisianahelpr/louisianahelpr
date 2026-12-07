@@ -75,7 +75,7 @@ describe("Coming up mixes every section and both sides (spec v2 §5.4)", () => {
     }, NOW);
     expect(rows.map((r) => [r.section, r.role, r.title, r.to])).toEqual([
       ["declutter", "buying", "Pick up Oak rocking chair", "/declutter?tab=buying&order=o1"], // FTU-0097: opens the order
-      ["declutter", "selling", "Put out Brass lamp", "/declutter?tab=selling&order=o2"],
+      ["declutter", "selling", "Set out Brass lamp for the buyer's pickup", "/declutter?tab=selling&order=o2"],
     ]);
     expect(rows[0].day).toBe("Tomorrow");
     expect(rows[0].time).toBe("6:00 PM");

@@ -1,0 +1,206 @@
+/**
+ * Fix queue 12-03, unit Q3-13 (gift guides: search pages, price sections, kids cards, the "No time to wrap?" card).
+ * One test per finding (or merged repeat), named with its id.
+ *
+ * @mutate src/content/guideSearchView.ts |   if (m.notTypes && pick.type && m.notTypes.includes(pick.type)) return false; |
+ * @mutate src/content/guideSearchView.ts |   if (m.notWords && m.notWords.test(pick.name)) return false; |
+ * @mutate src/content/guideSearchView.ts |     if (g === "kids" && p.type === "pajamas" && ++kidsPajamas > SEARCH_KIDS_PAJAMA_CAP) return false; |
+ * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | .gg .gg-list:not(.gg-top10)>:where([data-gift-pick]) .gg-nm-name{font-size:15px;line-height:1.3;-webkit-line-clamp:3} | .gg .gg-list:not(.gg-top10)>:where([data-gift-pick]) .gg-nm-name{font-size:15px;line-height:1.3;-webkit-line-clamp:2}
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |           {age && <small className="gg-nm-needs" data-gift-age="">{age}</small>} |
+ * @mutate src/content/giftGuides.ts |     cta: "Post a gift-wrapping job", |     cta: "Post a job",
+ * @mutate src/pages/info/giftGuides/guideSections.ts |   if (id === STOCKING_SECTION_ID) return G.searchStockingSection; |
+ * @mutate src/pages/info/giftGuides/guideSections.ts |   if (band && at > 0 && under < band.max) return G.priceSectionTo(PRICE_SECTIONS[at - 1].max, under); |
+ * @mutate src/pages/info/giftGuides/guideSections.ts | export const topBandFirst = (under: number \| undefined): boolean => under !== undefined && under > 25; | export const topBandFirst = (under: number \| undefined): boolean => false;
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |   const inSection = (id: string, d: "low" \| "high") => byShownPrice(priced.filter((p) => priceSectionOf(p) === id), d); |   const inSection = (id: string, d: "low" \| "high") => priced.filter((p) => priceSectionOf(p) === id);
+ */
+import { act, cleanup, render } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+
+vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
+
+import { giftGuides as G } from "@/content/giftGuides";
+import { giftGuidesEs } from "@/content/giftGuidesEs";
+import { guideBySlug, loadAllGuidePicks, type CatalogPick } from "@/content/giftGuideCatalog";
+import { searchPageBySlug, SEARCH_PAGES } from "@/content/guideSearchPages.mjs";
+import { searchGuide, searchPagePicks, SEARCH_KIDS_PAJAMA_CAP } from "@/content/guideSearchView";
+import type { KidTags } from "@/content/giftGuideKidsFilter";
+import kidTagsFile from "@/content/giftGuideKidsTags.json";
+import { GiftGuideView } from "@/pages/info/giftGuides/GiftGuideView";
+import { GiftGuideHelpr, GIFT_WRAP_JOB_PATH } from "@/pages/info/giftGuides/GiftGuideHelpr";
+import { GIFT_GUIDES_CSS } from "@/pages/info/giftGuides/giftGuidesStyles";
+import { byShownPrice } from "@/pages/info/giftGuides/guideSections";
+import { kidAgeLine } from "@/pages/info/giftGuides/kidAgeLine";
+import { resetGiftListForTests } from "@/pages/info/giftGuides/giftList";
+
+const tags = (kidTagsFile as unknown as { tags: KidTags }).tags;
+const picksOf = (slug: string) => searchPagePicks(searchPageBySlug(slug)!, (s) => guideBySlug(s)?.picks ?? [], tags);
+
+beforeAll(async () => {
+  vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("offline in this test"); }));
+  await loadAllGuidePicks();
+}, 120_000);
+afterEach(() => {
+  cleanup();
+  resetGiftListForTests();
+  vi.useRealTimers();
+});
+
+/** A search page drawn as the browser draws it, on the newest price-check day (so every price shows). */
+const renderSearch = async (slug: string, order: "top" | "low" | "high" = "low", ageTags: KidTags | null = null) => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-01T18:00:00Z"));
+  const guide = searchGuide(slug, tags)!;
+  let out!: ReturnType<typeof render>;
+  await act(async () => {
+    out = render(<MemoryRouter initialEntries={[`/gift-guides/${slug}`]}><GiftGuideView guide={guide} order={order} ageTags={ageTags} /></MemoryRouter>);
+  });
+  return out.container;
+};
+const sectionTitles = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>("section[data-gift-section]")].map((s) => s.getAttribute("data-gift-section") ?? "").filter(Boolean);
+const sectionDollars = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>("section[data-gift-section]")].map((s) => ({
+  title: s.getAttribute("data-gift-section") ?? "",
+  dollars: [...s.querySelectorAll("[data-gift-price]")].map((p) => Number((p.textContent ?? "").replace(/^(~|from )\$/, ""))),
+}));
+
+const NOT_AT_WORK = /Acne|Antiperspirant|Gun Clean|Leggings|Sleep Pants|Better Than Sex|Face Paint|Screw Extractor|PowerBait|Spinnerbait|Crab Boil|DUDE Wipes|Hunting Knife|Things I Love About You|Gift Bags|Gift Tags/i;
+
+describe("Q3-13: gift guides", () => {
+  it("V-496 V-521: the coworker and Secret Santa pages leave out personal, hunting and fishing items; the guides keep them", () => {
+    for (const slug of ["gifts-for-coworkers-under-15", "secret-santa-gifts-under-25"]) {
+      const picks = picksOf(slug);
+      expect(picks.length, slug).toBeGreaterThan(20); // still a real list (coworkers 50+, Secret Santa 100+ after the cut)
+      expect(picks.filter((p) => NOT_AT_WORK.test(p.name)).map((p) => p.name), slug).toEqual([]);
+      expect(picks.filter((p) => ["hunting", "fishing", "gift-wrap", "pants"].includes(p.type ?? "")).map((p) => p.name), slug).toEqual([]);
+    }
+    // Vacuity: the items are really on Her and Him (and under $25), so the views are what drops them.
+    const herHim = [...(guideBySlug("her")?.picks ?? []), ...(guideBySlug("him")?.picks ?? [])];
+    expect(herHim.filter((p) => NOT_AT_WORK.test(p.name)).length).toBeGreaterThan(10);
+    // A plain office gift stays.
+    expect(picksOf("gifts-for-coworkers-under-15").some((p) => /hand warmer|playing cards|lip balm|mug/i.test(p.name))).toBe(true);
+    expect(searchPageBySlug("gifts-for-coworkers-under-15")!.intro).toMatch(/^Office-friendly gifts under \$15/);
+    expect(searchPageBySlug("secret-santa-gifts-under-25")!.intro).not.toMatch(/^Every gift/);
+  });
+
+  it("V-013: a kids search page shows at most 3 of the Kids guide's pajamas, so none opens on a wall of them", () => {
+    const kidsPajamas = (guideBySlug("kids")?.picks ?? []).filter((p) => p.type === "pajamas").length;
+    expect(kidsPajamas).toBeGreaterThan(20); // the wall the audit saw (30 on 2026-12-07)
+    const kidsPages = SEARCH_PAGES.filter((p) => p.guides.includes("kids"));
+    expect(kidsPages.length).toBeGreaterThan(8);
+    for (const page of kidsPages) {
+      const kidsLinks = new Set((guideBySlug("kids")?.picks ?? []).filter((p) => p.type === "pajamas").map((p) => p.href));
+      const n = picksOf(page.slug).filter((p) => p.type === "pajamas" && kidsLinks.has(p.href)).length;
+      expect(n, page.slug).toBeLessThanOrEqual(SEARCH_KIDS_PAJAMA_CAP);
+    }
+    expect(SEARCH_KIDS_PAJAMA_CAP).toBe(3);
+    // Teens (the audit's worst page: mostly cartoon pajamas) is now mostly other gifts, and keeps its 8-pick floor.
+    const teens = picksOf("gifts-for-teens");
+    expect(teens.length).toBeGreaterThanOrEqual(8);
+    expect(teens.filter((p) => p.type === "pajamas").length).toBeLessThan(teens.length / 2);
+    // The 3-5 page still shows a few (the cap, not a ban).
+    expect(picksOf("gifts-for-kids-ages-3-5").filter((p) => p.type === "pajamas").length).toBe(3);
+  });
+
+  it("V-014 V-512: a phone gift row shows three lines of the name (two cut 'Smathers & Branson LSU...' before the item)", () => {
+    expect(GIFT_GUIDES_CSS).toContain(".gg .gg-list:not(.gg-top10)>:where([data-gift-pick]) .gg-nm-name{font-size:15px;line-height:1.3;-webkit-line-clamp:3}");
+    expect(GIFT_GUIDES_CSS).not.toContain(".gg .gg-list:not(.gg-top10)>:where([data-gift-pick]) .gg-nm-name{font-size:15px;line-height:1.3;-webkit-line-clamp:2}");
+    expect(GIFT_GUIDES_CSS).toContain("@media (max-width:359px){.gg .gg-list:not(.gg-top10)>:where([data-gift-pick]) .gg-nm-name{-webkit-line-clamp:4}}");
+    // The photo stays 72px.
+    expect(GIFT_GUIDES_CSS).toContain(".gg .gg-list:not(.gg-top10) .gg-thumb{width:72px;height:72px;padding:4px}");
+  });
+
+  it("V-491 V-492: kids cards say the maker's age; clothing (sizes, not ages) and untagged picks say none", async () => {
+    const slime = { href: "https://www.amazon.com/dp/B0G36VXNGX?tag=louisianahelpr-20", type: "slime" };
+    expect(kidAgeLine(slime, tags)).toBe("Ages 4+");
+    expect(kidAgeLine({ href: "https://www.amazon.com/dp/B0FVX689L4", type: "book" }, tags)).toBe("Ages 6–12");
+    expect(kidAgeLine({ href: "https://walmrt.us/3Vfu4xm", type: "pajamas" }, tags)).toBeUndefined();
+    expect(kidAgeLine(slime, null)).toBeUndefined();
+    expect(giftGuidesEs.kidAgeLine?.(4)).toBe("4 años o más");
+    // Drawn on the arts and crafts page (V-492's page) once the tags are in.
+    const c = await renderSearch("arts-and-crafts-gifts-for-kids", "low", tags);
+    const ages = [...c.querySelectorAll("[data-gift-age]")].map((e) => e.textContent ?? "");
+    expect(ages.length).toBeGreaterThan(5);
+    for (const a of ages) expect(a).toMatch(/^Ages \d+(\.\d)?(\+|–\d+)$/);
+    cleanup();
+    // Without the tags (a Her page) no card gets one.
+    const her = await renderSearch("gifts-for-her-under-25", "low", null);
+    expect(her.querySelectorAll("[data-gift-age]").length).toBe(0);
+  });
+
+  it("FTU-0905 FTU-1030 V-032: the wrap card offers wrapping only, says what a Helpr is, and the button names the job", () => {
+    const { container } = render(<MemoryRouter><GiftGuideHelpr /></MemoryRouter>);
+    const card = container.querySelector("[data-gift-helpr]")!;
+    expect(card.textContent).not.toMatch(/toys|lights/i);
+    expect(G.helpr.body).toBe("Hire a local neighbor (a Helpr) to wrap your gifts. Posting is free and you name your price.");
+    const post = container.querySelector<HTMLAnchorElement>("[data-gift-helpr-post]")!;
+    expect(post.textContent).toBe("Post a gift-wrapping job");
+    expect(new URLSearchParams(GIFT_WRAP_JOB_PATH.split("?")[1]).get("t")).toBe("Gift wrapping");
+    // Toys and lights still have a way in: the holiday jobs page under it.
+    expect(container.querySelector("[data-gift-helpr-jobs]")?.getAttribute("href")).toBe("/holidays/hire-a-helpr");
+    expect(giftGuidesEs.helpr?.body).not.toMatch(/juguetes|luces/);
+    expect(giftGuidesEs.helpr?.cta).toBe("Publicar un trabajo de envolver regalos");
+  });
+
+  it("V-497 V-520: search page sections are price bands that never pass the page's ceiling", async () => {
+    const cw = await renderSearch("gifts-for-coworkers-under-15");
+    expect(sectionTitles(cw)).toEqual(["Under $10", "$10–$15"]);
+    cleanup();
+    const ss = await renderSearch("secret-santa-gifts-under-25");
+    expect(sectionTitles(ss)).toEqual(["Under $10", "$10–$25"]);
+    expect(ss.textContent).not.toContain("Stocking stuffers under $10");
+    cleanup();
+    // The main guides keep the owner's "Stocking stuffers under $10" (owner 11-23).
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-01T18:00:00Z"));
+    const her = render(<MemoryRouter><GiftGuideView guide={guideBySlug("her")!} order="low" /></MemoryRouter>).container;
+    expect(sectionTitles(her)[0]).toBe("Stocking stuffers under $10");
+  });
+
+  it("V-504: the age, grilling and grooming page lines are whole sentences", () => {
+    for (const slug of ["gifts-for-toddlers", "gifts-for-kids-ages-3-5", "gifts-for-kids-ages-6-8", "gifts-for-kids-ages-9-12", "gifts-for-teens", "grilling-gifts-for-dad", "grooming-gifts-for-men"]) {
+      const intro = searchPageBySlug(slug)!.intro;
+      expect(intro, slug).toMatch(/^These /);
+      expect(intro, slug).not.toMatch(/whose maker recommends/);
+      expect(intro, slug).not.toMatch(/—/);
+    }
+    expect(searchPageBySlug("gifts-for-toddlers")!.intro).toContain("that the maker says are right for ages 0 to 2.");
+  });
+
+  it("V-507: an under-$50 page opens on its $25–$50 gifts, the cheaper bands below", async () => {
+    const c = await renderSearch("kids-gifts-under-50");
+    expect(sectionTitles(c)).toEqual(["$25–$50", "$10–$25", "Under $10"]);
+    cleanup();
+    const top = await renderSearch("kids-gifts-under-50", "top");
+    expect(sectionTitles(top)[0]).toBe("$25–$50");
+    cleanup();
+    // An under-$25 page still opens on the cheapest.
+    const u25 = await renderSearch("kids-gifts-under-25");
+    expect(sectionTitles(u25)[0]).toBe("Under $10");
+  });
+
+  it("V-513: inside every section the gifts go strictly by the price they show, on mixed pages too", async () => {
+    for (const order of ["low", "high"] as const) {
+      const c = await renderSearch("louisiana-christmas-gifts", order);
+      const secs = sectionDollars(c);
+      expect(secs.length, order).toBeGreaterThan(3);
+      for (const s of secs) {
+        const sorted = [...s.dollars].sort((a, b) => (order === "high" && !/under \$10/i.test(s.title) ? b - a : a - b));
+        expect(s.dollars, `${order} ${s.title}`).toEqual(sorted);
+      }
+      cleanup();
+    }
+    // The unit: stable by shown dollars, same-price rows keep their order.
+    const rows = [{ price: 35, n: "a" }, { price: 25.2, n: "b" }, { price: 34.6, n: "c" }, { price: 35.4, n: "d" }] as (Partial<CatalogPick> & { n: string })[];
+    expect(byShownPrice(rows, "low").map((r) => r.n)).toEqual(["b", "a", "c", "d"]);
+    expect(byShownPrice(rows, "high").map((r) => r.n)).toEqual(["a", "c", "d", "b"]);
+  });
+
+  it("Q3-13 copy: the new words read plain (no em dash) in both languages", () => {
+    const src = readFileSync("src/content/giftGuides.ts", "utf8");
+    for (const k of ["searchStockingSection", "priceSectionTo", "kidAgeLine"]) expect(src).toContain(`${k}:`);
+    expect(G.priceSectionTo(10, 15)).toBe("$10–$15");
+    expect(giftGuidesEs.searchStockingSection).toBe("Menos de $10");
+    for (const s of [G.helpr.body, G.helpr.cta, G.searchStockingSection, G.kidAgeLine(3), G.kidAgeLine(6, 12)]) expect(s).not.toMatch(/—|!/);
+  });
+});

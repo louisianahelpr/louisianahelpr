@@ -475,8 +475,10 @@ const giftGuidesEnglish = {
   helpr: {
     title: "No time to wrap?",
     // FTU-1505 (fix queue 1203 Q3-11): says what a Helpr is and what posting costs (the same claim as pub.town.free).
-    body: "Hire a local neighbor (a Helpr) to wrap gifts, put toys together or hang the lights. Posting is free and you name your price.",
-    cta: "Post a job",
+    // FTU-0905 / FTU-1030 / V-032 (fix queue 1203 Q3-13): the button fills in a gift-wrapping job, so the card offers
+    // wrapping only and the button says so; toys and lights are on the "See holiday jobs" page under it.
+    body: "Hire a local neighbor (a Helpr) to wrap your gifts. Posting is free and you name your price.",
+    cta: "Post a gift-wrapping job",
   },
   myListLabel: "My list",
   myListEmpty: "Tap a heart on any guide or gift to save it here.",
@@ -823,6 +825,13 @@ const giftGuidesEnglish = {
   guideIconsHeart: "Tap the heart to save a gift to your list.",
   guideIconsCart: "The cart icon puts an Amazon gift in your Amazon cart.",
   guideIconsSimilar: '"shop similar" shows ones like it for less.',
+  /** V-520 (fix queue 1203 Q3-13): on a search page ("Secret Santa gifts under $25") the first price section is a plain
+   *  price band; "Stocking stuffers" made people think they were on the wrong page. */
+  searchStockingSection: "Under $10",
+  /** V-497: on a page whose ceiling sits inside a band (coworkers, under $15) that band ends at the page's ceiling. */
+  priceSectionTo: (lo: number, hi: number) => `$${lo}–$${hi}`,
+  /** V-491 / V-492: the maker's age under a kids gift's name ("Ages 3+", "Ages 6–12"). */
+  kidAgeLine: (min: number, max?: number) => (max === undefined ? `Ages ${min}+` : `Ages ${min}–${max}`),
 };
 
 /** The words in English: the type the Spanish twin (giftGuidesEs.ts) mirrors. */

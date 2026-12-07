@@ -179,7 +179,7 @@ describe("Q3-11: gift guides, 25 Days and Holiday", () => {
 
   it("FTU-1505: the 'No time to wrap?' card says what a Helpr is and what posting costs, with a link to holiday jobs", () => {
     const c = render(<MemoryRouter><GiftGuideHelpr /></MemoryRouter>).container;
-    expect(c.textContent).toContain("Hire a local neighbor (a Helpr) to wrap gifts, put toys together or hang the lights. Posting is free and you name your price.");
+    expect(c.textContent).toContain("Hire a local neighbor (a Helpr) to wrap your gifts. Posting is free and you name your price.");
     const jobs = c.querySelector<HTMLAnchorElement>("[data-gift-helpr-jobs]");
     expect(jobs?.getAttribute("href")).toBe("/holidays/hire-a-helpr");
     expect(jobs?.textContent).toBe("See holiday jobs ›");

@@ -8,8 +8,8 @@
  * came later (6 Ulta on Her, the Lodge skillet on Him, 6 on Kids; Capri Blue to Amazon) with their ShopMy links.
  *
  * @mutate src/lib/pickPriceShown.mjs |   { id: "stocking-stuffers", max: 10 }, |   { id: "stocking-stuffers", max: 0 },
- * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |   const grouped = [...stocking, ...order.filter((id) => id !== STOCKING_SECTION_ID) |   const grouped = [...order.filter((id) => id !== STOCKING_SECTION_ID)
- * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | const stocking = sortByPrice(priced.filter((p) => priceSectionOf(p) === STOCKING_SECTION_ID), "low"); | const stocking = sortByPrice(priced.filter((p) => priceSectionOf(p) === STOCKING_SECTION_ID), "high");
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | : [...stocking, ...bands]; | : [...bands, ...stocking];
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | const stocking = byShownPrice(sortByPrice(priced.filter((p) => priceSectionOf(p) === STOCKING_SECTION_ID), "low"), "low"); | const stocking = byShownPrice(sortByPrice(priced.filter((p) => priceSectionOf(p) === STOCKING_SECTION_ID), "high"), "high");
  * @mutate scripts/giftGuideHer1121.mjs | ...HER_POPULAR_1122, ...HER_KEEPS_1123, ...HER_LINKS_1123, ...HER_ADDS_1124, ...HER_AMAZON_BEAUTY_1124]; | ...HER_POPULAR_1122, ...HER_LINKS_1123, ...HER_ADDS_1124, ...HER_AMAZON_BEAUTY_1124];
  * @mutate scripts/giftGuideOwnerKeeps1123.mjs | 4.81, "61qGzw5ywoL", "Berkley PowerBait Power Worms, 7 in., Tequila Sunrise" | 4.81, "61qGzw5ywoL", "Berkley PowerBait Power Worms"
  * @mutate src/lib/guideQa.mjs |   const stocking = band("stocking-stuffers"); |   const stocking = band("under-25");

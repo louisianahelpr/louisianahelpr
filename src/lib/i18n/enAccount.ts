@@ -561,6 +561,9 @@ export const enAccount = {
   "gc.heroHire": "Hire help with it",
   "gc.heroShop": "Shop Declutter",
   "gc.sendHeading": "Send a gift card",
+  "sh.saved.noneBody": "After a Helpr finishes a job for you, tap the heart on their profile. They'll show up here so you can book them again in one tap.",
+  "sh.saved.howHiring": "How hiring works",
+  "acct.workRecordWhat": "A summary of the paid jobs you've done through Louisiana Helpr. You can share it as proof of your work and earnings, for example with a landlord or a future employer.",
 } as const;
 
 addEnglish(enAccount);

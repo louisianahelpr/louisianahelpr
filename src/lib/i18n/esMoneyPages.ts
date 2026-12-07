@@ -248,4 +248,9 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.w.nothingWaiting": "listo para su banco · no hay nada pendiente",
   "mny.w.howPaid": "Cómo le pagan: el pago de un trabajo aprobado aparece en En camino, llega aquí {n} días después de la aprobación y luego va a su banco por sí solo, por lo general en 2 días hábiles.",
   "mny.w.heldBank": "Retenido hasta que se arregle su banco",
+  "mny.ph.emptyTitle": "Todavía no hay pagos",
+  "mny.ph.emptyBody": "Cuando gane dinero aquí, por un trabajo o algo que vendió, va a su banco y aparece en esta lista.",
+  "mny.ph.emptyStripe": "Stripe, la compañía de pagos que usamos, lo envía a su banco.",
+  "mny.ph.findJob": "Buscar un trabajo",
+  "mny.ph.sellDeclutter": "Vender en Declutter",
 };

@@ -524,4 +524,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "gc.heroHire": "Contratar ayuda con esto",
   "gc.heroShop": "Comprar en Declutter",
   "gc.sendHeading": "Enviar una tarjeta de regalo",
+  "sh.saved.noneBody": "Cuando un Helpr termine un trabajo para usted, toque el corazón en su perfil. Aparecerá aquí para que pueda contratarle otra vez con un toque.",
+  "sh.saved.howHiring": "Cómo funciona contratar",
+  "acct.workRecordWhat": "Un resumen de los trabajos pagados que ha hecho por Louisiana Helpr. Puede compartirlo como prueba de su trabajo y sus ganancias, por ejemplo con un arrendador o un futuro empleador.",
 };

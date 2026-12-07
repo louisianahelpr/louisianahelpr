@@ -31,8 +31,10 @@ const getErrorMessage = (error: unknown) =>
   userFacingError(error, "Couldn't save that — try again?");
 
 export function HelperAvailability({ userId, compact = false, onSaved }: { userId: string; compact?: boolean; onSaved?: () => void }) {
+  // Fix queue 1203 V-337: the never-saved suggestion is weekdays 9-5, weekends off (all seven days on read as
+  // "signed up to work every weekend"). Sunday is 0 and Saturday 6.
   const [slots, setSlots] = useState<AvailabilitySlot[]>(
-    DAYS.map((_, i) => ({ day_of_week: i, is_available: true, start_time: "09:00", end_time: "17:00" }))
+    DAYS.map((_, i) => ({ day_of_week: i, is_available: i !== 0 && i !== 6, start_time: "09:00", end_time: "17:00" }))
   );
   const [saving, setSaving] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -307,6 +309,10 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
       <h2 className="text-ds-12 font-sans font-semibold uppercase tracking-[0.08em] text-muted-foreground px-1">
         Your weekly hours
       </h2>
+      {/* V-337: what these hours are for. */}
+      <p data-hours-hint="" className="text-ds-13 leading-snug px-1 text-muted-foreground">
+        {wordInLang("jh.a.hoursHint", "Pick the days and times you can take jobs, then tap Save availability.")}
+      </p>
       {neverSaved && (
         <p data-suggested-hours="" role="status" className="text-ds-13 leading-snug px-1" style={{ color: "hsl(var(--ink-deep))" }}>
           {wordInLang("jh.a.suggested", "These are suggested hours. Tap Save availability to use them.")}
@@ -381,6 +387,10 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
       >
         {saving ? "Saving…" : wordInLang("jh.a.save", "Save availability")}
       </Button>
+      {/* Fix queue 1203 V-339: which changes need Save (the two switches above the hours write at once). */}
+      <p data-save-hint="" className="text-ds-13 leading-snug px-1 text-center text-muted-foreground">
+        {wordInLang("jh.a.saveHint", "Tap Save availability to keep your weekly hours. The two switches above save right away.")}
+      </p>
     </div>
   );
 }

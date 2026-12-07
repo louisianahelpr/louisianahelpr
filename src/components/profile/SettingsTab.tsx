@@ -37,7 +37,8 @@ import { ShakeToReportCard } from "@/components/profile/ShakeToReportCard";
 /** Both sides of each section, the spec v2 §11 wording. */
 export const SECTION_BLURB: Record<SectionKey, string> = {
   jobs: "Hire help or find work",
-  declutter: "Sell or find a deal",
+  // Fix queue 1203 V-323: says what Declutter is (the word is not explained anywhere else on this page).
+  declutter: "Buy and sell used stuff with neighbors",
   shops: "Shop local or open a shop",
   homes: "Find a place or list one",
 };
@@ -70,11 +71,13 @@ function useSettingsWord(): (english: string) => string {
   };
 }
 
-function Group({ title: english, children }: { title: string; children: ReactNode }) {
-  const title = useSettingsWord()(english);
+function Group({ title: english, note, children }: { title: string; note?: string; children: ReactNode }) {
+  const word = useSettingsWord();
+  const title = word(english);
   return (
     <section className="liquid-glass overflow-hidden" aria-label={title}>
       <h2 className="px-4 pt-3.5 pb-1 text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground">{title}</h2>
+      {note && <p data-settings-group-note="" className="px-4 pb-2 text-ds-13 text-muted-foreground">{word(note)}</p>}
       <div className="flex flex-col [&>*+*]:border-t [&>*+*]:border-[hsl(var(--sand))]">{children}</div>
     </section>
   );
@@ -209,7 +212,8 @@ export function SettingsTab({
         <Row testId="language" label={t("lang.label")} right={<LanguageToggle />} />
       </Group>
 
-      <Group title="Your sections">
+      {/* Fix queue 1203 V-323: says what a switch does. Hiding a section only hides it from the menu (useSectionPrefs). */}
+      <Group title="What you see in your menu" note="Turn a part off to hide it from your menu. Nothing is deleted, and you can turn it back on anytime.">
         {/* In the iPhone app a section not open to everyone is not listed (owner 10-31, hideUnopenedInApp). */}
         {SECTIONS.filter((s) => live.find((t) => t.path === s.path)?.listed !== false).map((s) => {
           const tab = live.find((t) => t.path === s.path);

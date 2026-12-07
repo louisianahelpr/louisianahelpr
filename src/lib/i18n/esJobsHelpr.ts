@@ -212,4 +212,7 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.a.statusFailed": "No pudimos cargar estos dos interruptores.",
   "jh.a.tryAgain": "Intentar otra vez",
   "jh.ib.doneAfter30": "Puede marcarlo como hecho 30 minutos después de llegar.",
+  "jh.r.findJob": "Buscar un trabajo cerca",
+  "jh.a.hoursHint": "Elija los días y las horas en que puede tomar trabajos, y toque Guardar disponibilidad.",
+  "jh.a.saveHint": "Toque Guardar disponibilidad para guardar su horario semanal. Los dos interruptores de arriba se guardan al instante.",
 };

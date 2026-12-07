@@ -221,6 +221,9 @@ export const enJobsHelpr = {
   "jh.a.statusFailed": "We couldn't load these two switches.",
   "jh.a.tryAgain": "Try again",
   "jh.ib.doneAfter30": "You can mark it done 30 minutes after you arrive.",
+  "jh.r.findJob": "Find a job near you",
+  "jh.a.hoursHint": "Pick the days and times you can take jobs, then tap Save availability.",
+  "jh.a.saveHint": "Tap Save availability to keep your weekly hours. The two switches above save right away.",
 } as const;
 
 addEnglish(enJobsHelpr);

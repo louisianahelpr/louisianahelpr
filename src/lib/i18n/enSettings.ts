@@ -32,7 +32,7 @@ export const enSettings = {
   "settings.shops": "Shops",
   "settings.homes": "Homes",
   "settings.jobsBlurb": "Hire help or find work",
-  "settings.declutterBlurb": "Sell or find a deal",
+  "settings.declutterBlurb": "Buy and sell used stuff with neighbors",
   "settings.shopsBlurb": "Shop local or open a shop",
   "settings.homesBlurb": "Find a place or list one",
   "settings.comingSoon": "Coming soon",
@@ -86,6 +86,8 @@ export const enSettings = {
   "settings.gettingPaidSub": "Where your earnings go. Bank account and payout history.",
   "settings.standingSub": "See any warnings on your account",
   "settings.sharePhotosWhere": "We may show them on our website, social media and ads to show off good work. We always hide faces, house numbers and street names.",
+  "settings.menuSections": "What you see in your menu",
+  "settings.menuSectionsNote": "Turn a part off to hide it from your menu. Nothing is deleted, and you can turn it back on anytime.",
 } as const;
 
 addEnglish(enSettings);

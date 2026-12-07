@@ -61,7 +61,8 @@ const ICON: Record<RowKey, ReactNode> = {
 export const YOU_STATIC_CAPTIONS: Partial<Record<RowKey, string>> = {
   // Short enough to sit whole beside "Notifications" at 375 (it was cut, audit 2026-10-29 A3-L4).
   notifications: "Alerts and email",
-  settings: "Account, look, sections",
+  // Fix queue 1203 V-304: names bigger text and dark mode (Settings > Color and text), so someone who needs them finds them.
+  settings: "Bigger text, dark mode, account",
   support: "Help",
 };
 
@@ -82,7 +83,7 @@ const ROW_KEY: Record<RowKey, MsgKey> = {
 };
 const CAPTION_KEY: Partial<Record<RowKey, MsgKey>> = {
   notifications: "yp.you.cap.notifications",
-  settings: "yp.you.cap.settings",
+  settings: "yp.you.cap.settingsLook",
   support: "yp.you.cap.support",
 };
 /** The static captions in the member's language. */

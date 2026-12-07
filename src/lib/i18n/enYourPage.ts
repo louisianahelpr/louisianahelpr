@@ -83,6 +83,18 @@ export const enYourPage = {
   // Fix queue Q3-05 FTU-0081: the promo banner's close button, read aloud.
   "yp.giftClose": "Close the gift guides banner",
   "yp.giveawayClose": "Close the giveaway banner",
+  "yp.you.tile.postedMine": "I posted",
+  "yp.you.tile.workingMine": "I'm doing",
+  "yp.you.tile.buyingMine": "I'm buying",
+  "yp.you.tile.sellingMine": "I'm selling",
+  "yp.you.activityHint.jobs": "Jobs: hire a neighbor or get hired for local tasks.",
+  "yp.you.activityHint.declutter": "Declutter: buy and sell used things nearby.",
+  "yp.you.start.title": "Get started",
+  "yp.you.start.body": "Nothing here yet. Pick where you want to start.",
+  "yp.you.start.post": "Need help? Post a job",
+  "yp.you.start.find": "Want to earn? Find jobs near you",
+  "yp.you.start.sell": "Selling stuff? List an item",
+  "yp.you.cap.settingsLook": "Bigger text, dark mode, account",
 } as const;
 
 addEnglish(enYourPage);

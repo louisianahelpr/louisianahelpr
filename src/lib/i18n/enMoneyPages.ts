@@ -276,6 +276,11 @@ export const enMoneyPages = {
   "mny.w.nothingWaiting": "ready for your bank · nothing waiting",
   "mny.w.howPaid": "How you get paid: approved job pay shows in On its way, comes here {n} days after approval, then goes to your bank on its own, usually within 2 business days.",
   "mny.w.heldBank": "Held until your bank is fixed",
+  "mny.ph.emptyTitle": "No payouts yet",
+  "mny.ph.emptyBody": "When you earn money here, from a job or something you sold, it goes to your bank and shows up on this list.",
+  "mny.ph.emptyStripe": "Stripe, the payment company we use, sends it to your bank.",
+  "mny.ph.findJob": "Find a job",
+  "mny.ph.sellDeclutter": "Sell on Declutter",
 } as const;
 
 addEnglish(enMoneyPages);

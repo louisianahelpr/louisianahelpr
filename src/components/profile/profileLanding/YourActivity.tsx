@@ -11,17 +11,26 @@ import type { MsgKey } from "@/lib/i18n/en";
 import { navKey } from "@/lib/i18n/navLabels";
 import { useActivityData } from "@/hooks/useActivityData";
 import { bookedWorkCount } from "@/components/job-card/bookedWork";
+import { ChevronRight } from "lucide-react";
+import { ActivityGetStarted } from "./ActivityGetStarted";
 
-/** What the member reads on each tile (design audit r2 #31); the English labels stay the tiles' ids. */
+/** What the member reads on each tile (design audit r2 #31); the English labels stay the tiles' ids.
+ *  Fix queue 1203 V-301: the Jobs and Declutter tiles read as a sentence with the section word above them ("Jobs
+ *  I posted", "Declutter I'm buying"), not "Working" alone; the gray line under the heading says what each section is. */
 const TILE_KEY: Record<string, MsgKey> = {
-  Posted: "yp.you.tile.posted",
-  Working: "yp.you.tile.working",
-  Buying: "yp.you.tile.buying",
-  Selling: "yp.you.tile.selling",
+  Posted: "yp.you.tile.postedMine",
+  Working: "yp.you.tile.workingMine",
+  Buying: "yp.you.tile.buyingMine",
+  Selling: "yp.you.tile.sellingMine",
   Orders: "yp.you.tile.orders",
   "My shop": "yp.you.tile.myShop",
   Renting: "yp.you.tile.renting",
   Owning: "yp.you.tile.owning",
+};
+/** V-301: one gray line under YOUR ACTIVITY says what each open section is. */
+const SECTION_HINT: Partial<Record<SectionKey, MsgKey>> = {
+  jobs: "yp.you.activityHint.jobs",
+  declutter: "yp.you.activityHint.declutter",
 };
 const COUNT_KEY: Record<CountKey, MsgKey> = {
   posted: "yp.you.count.posted",
@@ -88,11 +97,17 @@ export function YourActivity() {
   // A section not yet open to everyone is not listed (owner 10-31 in the app; owner 2026-11-17 on the website too, for
   // testers as well: Shops' and Homes' "Coming soon" tiles are gone until they launch), via the tab's `listed` answer.
   const soon = openingSoonLine(closed.map((s) => s.label));
+  const hint = open.map((s) => SECTION_HINT[s.key]).filter((k): k is MsgKey => !!k).map((k) => tr(k)).join(" ");
+  // V-303: every count this member has has answered 0 (none still loading): a Get started card, not "None yet" tiles.
+  const countTiles = open.flatMap((s) => ACTIVITY_TILES[s.key]).filter((t) => t.count);
+  const allEmpty = countTiles.length > 0 && countTiles.every((t) => t.count && summary.countsKnown?.[t.count] && !(counts[t.count] ?? 0));
 
   return (
     <section aria-label={tr("yp.you.activity")} className="flex flex-col gap-2" data-testid="you-activity">
       <h2 className="px-1 text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground">{tr("yp.you.activity")}</h2>
-      {/* Every row is one height (auto-rows-fr). */}
+      {hint && <p data-testid="you-activity-hint" className="px-1 text-ds-13 text-muted-foreground">{hint}</p>}
+      {allEmpty ? <ActivityGetStarted declutterOpen={open.some((s) => s.key === "declutter")} /> : (
+      /* Every row is one height (auto-rows-fr). */
       <div className="grid grid-cols-2 auto-rows-fr gap-2.5">
         {open.flatMap((s) =>
           ACTIVITY_TILES[s.key].map((t) => {
@@ -123,13 +138,14 @@ export function YourActivity() {
                     below is unchanged (15px + 13px lines fit inside 3em). */}
                 <span className={`flex flex-col sm:block text-ds-15 font-bold text-foreground break-words${t.count ? " min-h-[3em] sm:min-h-0" : ""}`}>
                   <span>{label}</span>
-                  {status && <><span aria-hidden="true" className="hidden sm:inline"> ·</span> <span data-activity-status="" className={`text-ds-13 sm:text-ds-15 font-normal text-muted-foreground${n > 0 ? " sm:font-bold sm:text-foreground" : ""}`}>{status}</span></>}
+                  {status && <><span aria-hidden="true" className="hidden sm:inline"> ·</span> <span data-activity-status="" className={`text-ds-13 sm:text-ds-15 font-normal text-muted-foreground${n > 0 ? " sm:font-bold sm:text-foreground" : ""}`}>{status}{n > 0 && <ChevronRight data-activity-chevron="" className="inline w-4 h-4 ml-0.5 -mt-0.5" aria-hidden />}</span></>}
                 </span>
               </GlassTileButton>
             );
           }),
         )}
       </div>
+      )}
       {soon && <p data-testid="you-activity-soon" className="px-1 text-ds-13 text-muted-foreground">{soon}</p>}
     </section>
   );

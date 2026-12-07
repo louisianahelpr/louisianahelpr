@@ -54,6 +54,8 @@ export interface NeedsYouInputs {
   declutterProblems?: readonly import("@/lib/declutter/declutterTodos").TodoProblem[];
   /** The active continue days of my jobs under way, by job id (useContinueDays). */
   continueDays?: Readonly<Record<string, ContinueDay>>;
+  /** V-077: the hired Helpr's display name by user id (Home's Posted read); missing = "your Helpr". */
+  helperNames?: Readonly<Record<string, string>>;
 }
 
 /** An open back-out notice rides on its job, as useActivityData does it (Q1575). */
@@ -118,11 +120,30 @@ export function withTodoBy(task: string, line: Pick<JobStatusLine, "deadline" | 
  * same step. Home reads no names (the cores only), so the other person is "your Helpr" / "them". A step that is not
  * the member's own (or none) keeps the status line's words.
  */
-export function todoTask(job: Job, viewer: "poster" | "helpr", line: JobStatusLine, now: number, o: { pendingApplicants?: number; application?: string | null } = {}): string {
+export function todoTask(job: Job, viewer: "poster" | "helpr", line: JobStatusLine, now: number, o: { pendingApplicants?: number; application?: string | null } = {}, helperNames: Readonly<Record<string, string>> = {}): string {
+  // V-077: the poster's arrival and approve steps name the Helpr and the job (namedPosterTask below).
+  const named = viewer === "poster" ? namedPosterTask(job, line.id, helperNames, line.deadline, now) : null;
+  if (named) return named;
   const progress = jobProgress(job, { viewer, now: new Date(now), pendingApplicants: o.pendingApplicants, application: o.application });
   const step = jobNextStep(progress, { side: viewer, pendingApplicants: o.pendingApplicants });
   if (!step || step.who !== "you") return withTodoBy(line.detail, line, now);
   return step.by ? `${step.text} · ${step.by}` : withTodoBy(step.text, { deadline: line.deadline }, now);
+}
+
+/**
+ * V-077 (fix queue Q3-05 review): two "Confirm they arrived" rows looked the same, because the job's name was only in
+ * the grey line under them (2 lines, cut after that). The poster's arrival and approve steps name the Helpr and the job
+ * in the bold line ("Did Hallie arrive for Repaint a porch railing?"), with the step's clock kept. Null = keep the task.
+ */
+export function namedPosterTask(job: Job, lineId: string, names: Readonly<Record<string, string>>, deadline: JobStatusLine["deadline"], now: number): string | null {
+  const name = job.helper_id ? (names[job.helper_id] ?? "").trim().split(/\s+/)[0] || null : null;
+  const t = (k: string, v: Record<string, string>) => withTodoBy(tr(k, v), { deadline }, now);
+  if (lineId === "confirm_arrival") return name && !job.is_group_job ? t("todo.didArrive", { name, job: job.title }) : t("todo.didArriveHelpr", { job: job.title });
+  if (lineId === "approve") {
+    if (job.is_group_job) return t("todo.approveCrewOn", { job: job.title });
+    return name ? t("todo.approveOn", { name, job: job.title }) : t("todo.approveHelprOn", { job: job.title });
+  }
+  return null;
 }
 
 /** A job's date for tier 4 ("everything else, by date"); undated last. */
@@ -210,7 +231,7 @@ export function deriveNeedsYouTodos(i: NeedsYouInputs, now: number = Date.now())
       item: {
         id: `p-${j.id}`,
         section: "jobs",
-        title: n > 0 ? (n === 1 ? tr("todo.reviewOne") : tr("todo.reviewN", { n })) : continueDayWords(cd[j.id], { side: "poster", otherFirst: null }) ?? todoTask(j, "poster", line, now, { pendingApplicants: n }),
+        title: n > 0 ? (n === 1 ? tr("todo.reviewOne") : tr("todo.reviewN", { n })) : continueDayWords(cd[j.id], { side: "poster", otherFirst: null }) ?? todoTask(j, "poster", line, now, { pendingApplicants: n }, i.helperNames),
         meta: `${j.helper_id ? tr("todo.youHired") : tr("todo.youPosted")} · ${j.title}`,
         // "Open job" opens THE job (audit #12, 2026-10-21); the applicant
         // review still lands on the Posted list where applicants are handled.

@@ -68,6 +68,8 @@ export const enNewMember = {
   "home.gs.shopSub": "Used things your neighbors are selling.",
   "home.ns.forSaleNew": "New on Declutter",
   "home.ns.noJobs": "No open jobs near you yet. We'll let you know when one is posted.",
+  // FTU-0069 (Q3-05 review): Home knows no place for the member (no device fix, no position, ZIP or parish on file).
+  "home.ns.noJobsLa": "No open jobs in Louisiana yet. We'll let you know when one is posted.",
 } as const;
 
 addEnglish(enNewMember);

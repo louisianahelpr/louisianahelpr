@@ -29,6 +29,12 @@ export const enTodos = {
   // Owner 11-12 seller ID at first payout: needsYouTodos.ts's Home to-do reads these (lander joined them in train 1112-d).
   // SHO-228: the shop to-do's side, before its "by" deadline.
   "todo.shopSide": "Your shop",
+  // V-077 (fix queue Q3-05 review): the poster's arrival and approve rows name the Helpr and the job in the bold line.
+  "todo.didArrive": "Did {name} arrive for {job}?",
+  "todo.didArriveHelpr": "Did your Helpr arrive for {job}?",
+  "todo.approveOn": "Approve {name}'s work on {job}",
+  "todo.approveHelprOn": "Approve your Helpr's work on {job}",
+  "todo.approveCrewOn": "Approve your crew's work on {job}",
 } as const;
 
 addEnglish(enTodos);

@@ -1,7 +1,7 @@
 /**
  * "For sale near you" on a new member's Home (owner 11-14: Home leads with real things near them, not an empty
  * "Nothing booked yet"). Real live Declutter listings with a photo, not the member's own, nearest first from the
- * position Home already knows (getCachedUserLocation, no device prompt), never from someone either side of a block, in a row that scrolls sideways; a tile opens
+ * position Home already knows (the device fix, else the profile's place: homePlace.ts; no device prompt), never from someone either side of a block, in a row that scrolls sideways; a tile opens
  * the item. Nothing near (or a failed read): the strip is not drawn and Home's big actions stand alone.
  *
  * Loaded on its own (HomeDashboard -> NewMemberHome lazy()), never with Home's first screen. Its tile is a small one
@@ -20,7 +20,7 @@ import { readItems } from "@/lib/declutter/myReads";
 import { fetchPhotos, photoCardUrl, type DeclutterItem } from "@/lib/declutter/api";
 import { nearestFirst } from "@/lib/declutter/distance";
 import { buyerPriceLabel } from "@/components/declutter/BuyerPrice";
-import { getCachedUserLocation } from "@/hooks/useUserLocation";
+import { useHomePlace } from "./homePlace";
 import { getBlockedUserIds } from "@/lib/userBlocks";
 import { PRICE_PAID } from "@/components/ui/designScale";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
@@ -66,10 +66,11 @@ function ForSaleTile({ item, photoPath, className, onPhotoFailed }: { item: Decl
 export default function ForSaleNearYou({ userId, max = FOR_SALE_SHOWN }: { userId: string | undefined; max?: number }) {
   const { t } = useLanguage();
   const navigate = useNavigate();
-  const loc = getCachedUserLocation();
+  // FTU-0069 (Q3-05 review): the device fix, else the profile's place (homePlace.ts), nearest first from there.
+  const { place: loc, ready } = useHomePlace();
   const near = useQuery({
     queryKey: ["home", "for-sale-near-you", userId, loc?.lat ?? null, loc?.lng ?? null],
-    enabled: !!userId,
+    enabled: !!userId && ready,
     queryFn: async () => {
       const rows = (await readItems((cols) =>
         supabase

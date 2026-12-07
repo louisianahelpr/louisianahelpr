@@ -81,6 +81,7 @@ const EMPTY_REFUNDS: MyRefundTodo[] = [];
 const EMPTY_FREE_ASKS: FreeAskToPick[] = [];
 const EMPTY_PROBLEMS: import("@/lib/declutter/declutterTodos").TodoProblem[] = [];
 const EMPTY_TODOS: TodoItem[] = [];
+const EMPTY_NAMES: Record<string, string> = {};
 
 /**
  * The to-dos for `user`, from the SAME React Query cache entries Jobs and Home
@@ -93,10 +94,13 @@ const EMPTY_TODOS: TodoItem[] = [];
  * also listens on the shared per-user channel (no channel of its own, Q105)
  * and refreshes the cores, coalesced over TODO_REFRESH_DEBOUNCE_MS and held
  * while the page is hidden (nobody can see a badge on a hidden page; Q53).
+ *
+ * `helperNames`: V-077 (fix queue Q3-05 review): Home passes the names its own Posted read already has (it never asks
+ * for them here), so "Did Hallie arrive for Repaint a porch railing?" names the Helpr; without them, "your Helpr".
  */
 export function useNeedsYouTodos(
   user: SupaUser | null,
-  opts: { live?: boolean } = {},
+  opts: { live?: boolean; helperNames?: Readonly<Record<string, string>> } = {},
 ): { todos: TodoItem[]; loading: boolean; onOldCall: (section: BadgeSection) => boolean } {
   const uid = user?.id ?? "";
   const shopsSwitch = useFeatureStatus("shops");
@@ -263,9 +267,10 @@ export function useNeedsYouTodos(
   );
   const continueDays = useContinueDays(inProgressJobIds([...postedJobs, ...apps.map((a) => a.job)]));
   const derive = useHomeDerive();
+  const helperNames = opts.helperNames ?? EMPTY_NAMES;
   const todos = useMemo(
-    () => (derive ? derive.deriveNeedsYouTodos({ postedJobs, pendingApplicantCounts: pending, appliedApps: apps, shopOrders: orders, backout, declutterCart: cartLines, declutterOffers: offerRows, declutterRefunds: refundRows, declutterFreeAsks: freeAskRows, declutterProblems: problemRows, continueDays }) : EMPTY_TODOS),
-    [derive, postedJobs, pending, apps, orders, backout, cartLines, offerRows, refundRows, freeAskRows, problemRows, continueDays],
+    () => (derive ? derive.deriveNeedsYouTodos({ postedJobs, pendingApplicantCounts: pending, appliedApps: apps, shopOrders: orders, backout, declutterCart: cartLines, declutterOffers: offerRows, declutterRefunds: refundRows, declutterFreeAsks: freeAskRows, declutterProblems: problemRows, continueDays, helperNames }) : EMPTY_TODOS),
+    [derive, postedJobs, pending, apps, orders, backout, cartLines, offerRows, refundRows, freeAskRows, problemRows, continueDays, helperNames],
   );
   // onOldCall: whether a section is on its old single call right now. Home's own reads of the same keys
   // (useHomeSummary's cart and shop orders) wait on it too, so the badge's one read is not repeated on Home.

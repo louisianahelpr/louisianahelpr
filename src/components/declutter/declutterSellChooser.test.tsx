@@ -183,6 +183,8 @@ describe("What do you want to sell?", () => {
     expect(document.querySelector("[data-sell-other]")!.textContent).toMatch(/^More ways(?![: ])/);
     // FTU-1305: "Wanted post" or plain words, never the noun "a Wanted".
     expect(document.querySelector('[data-sell-choice="wanted"]')!.textContent).toBe("Post what you're looking for");
+    // A role query skips anything hidden, so the More ways row must really be on screen.
+    expect(screen.getByRole("link", { name: "Post what you're looking for" }).getAttribute("data-sell-choice")).toBe("wanted");
     fireEvent.click(document.querySelector('[data-sell-choice="helpr"]')!);
     const sheet = await screen.findByRole("dialog");
     for (const t of ["What the Helpr does", "What you do", "What you pay", "Who keeps the sale money", "What doesn't sell"]) expect(within(sheet).getByText(t)).toBeTruthy();

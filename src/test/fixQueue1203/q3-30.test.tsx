@@ -82,7 +82,9 @@ describe("fix queue 12-03 Q3-30", () => {
     expect(src("src/hooks/useActivityData.ts")).toMatch(/\.from\("group_job_helpers"\)\s*\.select\("[^"]*\bresponse_deadline\b[^"]*"\)\s*\.in\("job_id", groupIds\)/);
 
     // The collapsed strip: "Accept your spot" gets its clock from the member's row.
-    const deadline = "2026-12-10T21:30:00Z";
+    // A fixed Thu/Sat pair more than a year past, with `now` passed in: the job day never meets the real clock
+    // (jobDayFixtureTimezone's time-bomb guard).
+    const deadline = "2020-12-10T21:30:00Z";
     const job = withCrewSlotStamps({ id: "j1", is_group_job: true, response_deadline: null } as unknown as Job, slot({ response_deadline: deadline }));
     expect(job.response_deadline).toBe(deadline);
     expect(helperDeadline("confirm_spot", job)).toMatchObject({ at: deadline, consequenceText: "left to accept", expiredText: "Spot expired" });
@@ -90,17 +92,17 @@ describe("fix queue 12-03 Q3-30", () => {
     expect(withCrewSlotStamps({ response_deadline: null } as unknown as Job, slot()).response_deadline).toBeNull();
 
     // The poster's next step names the member's answer-by, not the job's start.
-    const now = Date.parse("2026-12-10T12:00:00Z");
+    const now = Date.parse("2020-12-10T12:00:00Z");
     const step = crewPosterStep(
       [{ helper_id: "h1", status: "accepted", helper_confirmed_at: null, response_deadline: deadline }],
       { h1: "Marcus Lee" },
-      { date_needed: "2026-12-12", start_time: "09:00" },
+      { date_needed: "2020-12-12", start_time: "09:00" },
       now,
     );
     expect(step?.text).toBe("Waiting on Marcus to confirm their spot");
     expect(step?.by).toMatch(/^by Thu 3:30\sPM$/);
     // No answer-by on the row: the job's start, as before.
-    const fallback = crewPosterStep([{ helper_id: "h1", status: "accepted", helper_confirmed_at: null }], { h1: "Marcus" }, { date_needed: "2026-12-12", start_time: "09:00" }, now);
+    const fallback = crewPosterStep([{ helper_id: "h1", status: "accepted", helper_confirmed_at: null }], { h1: "Marcus" }, { date_needed: "2020-12-12", start_time: "09:00" }, now);
     expect(fallback?.by).toMatch(/^by Sat 9:00\sAM$/);
 
     // The expanded card's confirm step draws the two-clock panel with the answer-by and the no-strike note.

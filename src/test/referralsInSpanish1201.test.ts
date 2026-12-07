@@ -34,7 +34,10 @@ describe("audit 12-1 #46: Referrals in Spanish", () => {
     const s = blankComments(readFileSync(resolve(__dirname, "..", "..", "src/components/ReferralSection.tsx"), "utf8"));
     // FTU-1385 (fix queue 1203): the share row's "Copy" became "Copy link" (ref.copyLink), so ref.copy is no longer drawn.
     // The key stays in the dictionary because the i18n files are append-only.
-    const RETIRED = new Set(["ref.copy"]);
+    // Fix queue 1203 Q3-28 (V-384 FTU-1361 FTU-0685): the cash-out card reads as money to your bank, so "Cash out
+    // credits" / "→ Stripe payout account" became ref.cashOutTitle2 / ref.toBank, and the both-finished rule said once
+    // became ref.step3b; the old keys stay in the append-only dictionaries, no longer drawn.
+    const RETIRED = new Set(["ref.copy", "ref.cashOutTitle", "ref.toStripe", "ref.step3"]);
     for (const k of Object.keys(enAccount).filter((x) => x.startsWith("ref.") && !RETIRED.has(x))) expect(s, k).toContain(`wordInLang("${k}"`);
     expect(s).not.toMatch(/^\s+Your referral code\s*$/m);
     expect(s).not.toMatch(/^\s+"Cash out to your bank once your payout account is set up",$/m);

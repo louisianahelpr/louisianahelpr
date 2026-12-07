@@ -443,9 +443,9 @@ export default function ShopEditView() {
     ) : (
       // V-469: a plain text link that says the number is optional, with what it does and who it is for.
       <div className="space-y-0.5">
-        <button type="button" className="link-standard min-h-11 text-left text-ds-13 font-semibold" aria-expanded={false} onClick={() => setShowSos(true)}>
+        <Button type="button" variant="link" size="inlineTap" className="justify-start whitespace-normal text-left text-ds-13 font-semibold" aria-expanded={false} onClick={() => setShowSos(true)}>
           {t("sed.sosAsk")}
-        </button>
+        </Button>
         <p className="text-ds-11 text-muted-foreground">{t("sed.sosHelp")}</p>
       </div>
     )}

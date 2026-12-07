@@ -534,10 +534,11 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.edit.services": "Contratarle para un servicio, como limpieza o trabajo de jardín",
   "shb.edit.servicesHint": "Le dicen lo que necesitan y usted manda un precio. Va con la casilla de algo a la medida de arriba, así que las dos se marcan o desmarcan juntas.",
   // Fix queue 12-03 Q3-26 review (V-458, V-461, V-466).
-  "shb.dash.welcomeKeep": "Abrir es gratis y usted se queda con el precio completo que pone. El comprador paga una pequeña tarifa de servicio aparte.",
+  "shb.dash.welcomeKeep": "Abrir es gratis y usted se queda con el precio completo que pone.",
   "shb.dash.welcomeSetupFee": "Una tarifa única de {fee} para abrir su cuenta sale de su primer pago.",
-  "shb.dash.welcomeCardFee": "Si cancela un pedido después de aceptarlo, la tarifa de la tarjeta sale de su próximo pago.",
+  "shb.dash.welcomeCardFee": "Si cancela un pedido después de aceptarlo, el costo de la tarjeta sale de su próximo pago.",
   "shb.dash.welcomePaid": "Le mandamos su dinero al banco después de que el comprador recibe su pedido. Usted configura los pagos una sola vez en Ajustes.",
+  "shb.dash.welcomePaidPaused": "Le mandamos su dinero al banco después de que el comprador recibe su pedido. La configuración de pagos está en pausa por ahora, y le avisaremos cuando vuelva.",
   "shb.edit.quotesServicesHint": "El comprador le dice lo que necesita, como una limpieza de casa o un trabajo de jardín, y usted le manda un precio. Usted elige cómo pagan en su pestaña Tienda.",
   // Q3-47 (V-437, V-445, V-451, V-449, V-450).
   "shb.subtitle": "Haga su pedido a artesanos y pequeños negocios de Luisiana cerca de usted.",

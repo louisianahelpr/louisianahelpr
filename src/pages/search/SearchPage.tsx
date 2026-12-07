@@ -14,6 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { useFeatureStatus } from "@/hooks/useFeature";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useAgeGate } from "@/hooks/useAgeGate";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { useSectionsOpen } from "@/components/landing/useSectionsOpen";
 import { getBlockedUserIds } from "@/lib/userBlocks";
@@ -286,6 +287,8 @@ export default function SearchPage() {
   const [section, setSection] = useState<SearchSection>("all");
 
   const { user, profile } = useCurrentUser();
+  // Q1586(c): under 18, the empty state's Post a job is greyed and a tap says why instead of opening the form.
+  const ageGate = useAgeGate();
   // Job hits are priced like the Jobs browse card (Q2642): the viewer's tier
   // rate (as useDashboardData) and the one-time setup fee still owed.
   const viewerFee = tierFeePercent(profile?.subscription_tier, profile?.subscription_expires_at ?? null);
@@ -491,7 +494,7 @@ export default function SearchPage() {
             action={
               <span className="inline-flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
                 {/* FTU-0193 / FTU-1683: someone who wants the work done gets the way to hire first. */}
-                <Button asChild variant="primary" size="sm"><Link to="/post-job" data-search-empty-post="">{t("srch.postJob")}</Link></Button>
+                <Button asChild variant="primary" size="sm"><Link to="/post-job" data-search-empty-post="" onClick={(e) => { if (ageGate.underAge) { e.preventDefault(); ageGate.explain("post"); } }} {...ageGate.gatedProps("post")}>{t("srch.postJob")}</Link></Button>
                 <Link to={helprsHref} data-search-empty-helprs="" className="font-sans font-semibold text-ds-14 underline underline-offset-2" style={{ color: "hsl(var(--bark))" }}>{t("srch.findHelpr")}</Link>
                 {/* FTU-0043 / FTU-0157: /jobs is members only; a guest goes to the public board. */}
                 <Link to={browseDestinationFor(user)} className="font-sans font-semibold text-ds-14 underline underline-offset-2" style={{ color: "hsl(var(--bark))" }}>{t("srch.browseJobs")}</Link>
@@ -517,6 +520,9 @@ export default function SearchPage() {
             </Group>
             <SearchHelprsSeeAll category={helprs.category} href={helprsHref} />
           </div>
+        )}
+        {q && section === "all" && helprs.refusal && (
+          <p className="font-sans text-ds-13 text-muted-foreground px-1" data-search-helprs-refusal="">{helprs.refusal}</p>
         )}
 
         {q && shopsOn && shopCount > 0 && show("shops") && (

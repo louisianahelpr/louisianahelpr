@@ -204,6 +204,7 @@ export const enShopOrders = {
   "sho.strike.openLater": "You have {n} Shops strikes. Shops opens again when {m} of them have ended.",
   "sho.strike.limit": "At {n} strikes Shops pauses for you until one ends.",
   "sho.strike.row": "{reason}. Ends {date}.",
+  "sho.problemSideSupport": "To tell our team your side, contact Louisiana Helpr support.",
 } as const;
 
 addEnglish(enShopOrders);

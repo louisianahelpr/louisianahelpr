@@ -193,4 +193,5 @@ export const esShopOrders: Record<keyof typeof enShopOrders, string> = {
   "sho.strike.openLater": "Tiene {n} faltas en Shops. Shops se abre de nuevo cuando hayan terminado {m} de ellas.",
   "sho.strike.limit": "Con {n} faltas, Shops queda en pausa para usted hasta que una termine.",
   "sho.strike.row": "{reason}. Termina el {date}.",
+  "sho.problemSideSupport": "Para contarle a nuestro equipo su versión, comuníquese con el soporte de Louisiana Helpr.",
 };

@@ -3,7 +3,7 @@
  * (declutter-money's tellBuyerRefunded) reads no notification switch, and every place a member reads about it says so:
  * the Refunds row's dash in Settings and the Terms. A switch added on one side only would make one of them untrue.
  *
- * @mutate src/components/notificationPreferences/constants.tsx | strikes. Refund receipts are always emailed." | strikes."
+ * @mutate src/components/notificationPreferences/constants.tsx | strikes (warnings for breaking the rules). Refund receipts are always emailed." | strikes (warnings for breaking the rules)."
  * @mutate src/pages/info/legal/TermsSection.tsx | Declutter always emails your sale, payout and refund receipts. | Declutter always emails your sale and payout receipts.
  * @mutate supabase/functions/declutter-money/index.ts |     const { data: profile, error } = await admin.from("profiles").select("email, full_name").eq("user_id", buyerId).maybeSingle(); |     const { data: profile, error } = await admin.from("notification_preferences").select("email, full_name").eq("user_id", buyerId).maybeSingle();
  */

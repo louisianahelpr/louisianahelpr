@@ -945,4 +945,5 @@ export const es: Record<MsgKey, string> = {
   "auth.inAppCopied": "Enlace copiado",
   "auth.inAppCopyFailed": "No pudimos copiar el enlace. Mantenga presionada la dirección para copiarla.",
   "home.loading": "Cargando…",
+  "inbox.unreadNotifs": "{name}, {n} notificaciones sin leer",
 };

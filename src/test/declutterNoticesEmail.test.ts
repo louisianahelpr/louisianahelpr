@@ -20,7 +20,7 @@
  * @mutate supabase/functions/declutter-checkout/index.ts |       ...consentText, |
  * F487 (audit 11-10): the ship-hold receipt says "hold", not "holding ... on your card" (which read like a charge).
  * @mutate supabase/functions/stripe-webhook/handlers/declutterCheckout.ts | `Your card has a hold for ${dollars(amount)} for your Declutter order; it isn't a charge yet. | `We're holding ${dollars(amount)} on your card for your Declutter order.
- * @mutate src/components/notificationPreferences/constants.tsx |   { key: "declutter_refunds", emailKey: "email_declutter_refunds", label: "Refunds", description: "Refund requests, reported problems and strikes. Refund receipts are always emailed.", icon: <Undo2 className="w-3.5 h-3.5" /> }, |   { key: "declutter_refunds", emailKey: "email_declutter_refunds", label: "Refunds", description: "Refund requests, reported problems and strikes. Refund receipts are always emailed.", icon: <Undo2 className="w-3.5 h-3.5" />, noEmailSwitch: "x" },
+ * @mutate src/components/notificationPreferences/constants.tsx |   { key: "declutter_refunds", emailKey: "email_declutter_refunds", label: "Refunds", description: "Refund requests, reported problems and strikes (warnings for breaking the rules). Refund receipts are always emailed.", icon: <Undo2 className="w-3.5 h-3.5" /> }, |   { key: "declutter_refunds", emailKey: "email_declutter_refunds", label: "Refunds", description: "Refund requests, reported problems and strikes (warnings for breaking the rules). Refund receipts are always emailed.", icon: <Undo2 className="w-3.5 h-3.5" />, noEmailSwitch: "x" },
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";

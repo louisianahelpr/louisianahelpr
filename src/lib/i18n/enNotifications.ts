@@ -17,9 +17,9 @@ export const enNotifications = {
   // FTU-0090 (fix queue 12-03): the bell's row to /messages uses the Inbox name, like the rail, the page and Home.
   "notif.messagesUnread": "Inbox, {n} unread",
   "notif.nothingUnread": "Nothing unread.",
-  "notif.nothingNew": "Nothing new yet.",
-  "notif.switchToAll": "Switch to All to see everything.",
-  "notif.landHere": "Applications, messages and payouts land here.",
+  "notif.nothingNew": "Nothing here yet.",
+  "notif.switchToAll": "Show all",
+  "notif.landHere": "Offers, sales, job updates and payouts show up here. Chats are in Messages.",
   "notif.showingNewest": "Showing the newest {count}. Mark all read clears all {unread}.",
   "notif.turnOnPush": "Turn on push notifications",
   "notif.more": "More",
@@ -32,6 +32,16 @@ export const enNotifications = {
   "notif.postAgain": "Post again",
   "notif.settings": "Notification settings",
   "notif.seeApplicants": "See applicants",
+  // Fix queue Q3-16 (FTU-0493, FTU-0502, FTU-0504): the list's states in the member's language.
+  "notif.loadFailed": "Couldn't load notifications.",
+  "notif.loadFailedOffline": "You're offline. Check your connection and try again.",
+  "notif.loadFailedOurSide": "Something went wrong on our side. Try again.",
+  "notif.tryAgain": "Try again",
+  "notif.loading": "Loading notifications…",
+  // FTU-0486: a day's new-job notices fold into one row.
+  "notif.jobsPosted": "{n} new jobs posted",
+  "notif.jobsPostedBody": "Tap to browse jobs near you.",
+  "notif.fold.showAllJobs": "Show all {n}",
 } as const;
 
 addEnglish(enNotifications);

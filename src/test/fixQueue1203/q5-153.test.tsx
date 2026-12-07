@@ -3,7 +3,7 @@
  *
  * @mutate src/components/ChatPresence.tsx |   if (!isOnline) return null; |   if (isOnline) return null;
  * @mutate src/components/NotificationPanelView.tsx |                                   aria-hidden="true"\n                                  className="w-2 h-2 rounded-full flex-shrink-0" |                                   role="status"\n                                  className="w-2 h-2 rounded-full flex-shrink-0"
- * @mutate src/components/notificationPreferences/constants.tsx | label: "Promotions", icon: <Megaphone className="w-3.5 h-3.5" />, group: "News" }, | label: "Promotions", icon: <Megaphone className="w-3.5 h-3.5" />, group: "Account" },
+ * @mutate src/components/notificationPreferences/constants.tsx | icon: <Megaphone className="w-3.5 h-3.5" />, group: "News" }, | icon: <Megaphone className="w-3.5 h-3.5" />, group: "Account" },
  * @mutate src/components/inbox/InboxButton.tsx |   const badge = here ? 0 : total; |   if (here) return null;\n  const badge = total;
  * @mutate src/components/messages/HiddenUnreadBar.tsx | t("msg.hiddenUnreadN", { n: count }) | `${count} unread conversations aren't in Active`
  * @mutate src/components/messages/useConversationListState.ts | toast(t("msg.selectCap", { n: MAX_SELECT })); | toast(`You can select up to ${MAX_SELECT} conversations.`);

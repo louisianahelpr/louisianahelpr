@@ -1,5 +1,6 @@
 import { t, getLang } from "@/lib/i18n/language";
 import "@/lib/i18n/enChatParts";
+import "@/lib/i18n/enNotifications";
 import { Check, CreditCard, Info, AlertTriangle, DollarSign, Users, Star, MessageCircle, Truck, Wrench, Sparkles, ShieldCheck, ShieldAlert, Megaphone, Tag, HandCoins, ShoppingBag, CalendarClock, Undo2, TrendingDown, Search, MessageCircleQuestion, Store, Activity, Gift, Heart } from "lucide-react";
 import type { Notification } from "./types";
 
@@ -125,16 +126,47 @@ export const isShopsMoneyNotice = (n: Pick<Notification, "type" | "title">): boo
  * stay their own rows. Order is kept. `more` is what the lead row hides until
  * its "N more on this job" toggle opens it.
  */
-export const foldByJob = (items: Notification[]): { n: Notification; more: Notification[] }[] => {
-  const out: { n: Notification; more: Notification[] }[] = [];
-  const byJob = new Map<string, { n: Notification; more: Notification[] }>();
+export type FoldedRow = { n: Notification; more: Notification[]; jobsPosted?: boolean };
+
+/** FTU-0486: where the "{n} new jobs posted" row goes. */
+export const JOBS_POSTED_HREF = "/jobs?tab=browse";
+
+export const foldByJob = (items: Notification[], dayKey = "day"): FoldedRow[] => {
+  const out: FoldedRow[] = [];
+  const byJob = new Map<string, FoldedRow>();
+  // FTU-0486 (audit 12-3): every member hears about every new job (owner 10-09), so a day could hold dozens of
+  // "New job posted" rows about strangers' jobs, burying the few notices that need the member. Two or more of them in
+  // one day fold into ONE row, "{n} new jobs posted", that goes to Browse; its toggle opens every one of them.
+  const posted = items.filter((n) => n.type === "job_match");
+  const foldPosted = posted.length > 1;
+  let postedRow: FoldedRow | null = null;
   for (const n of items) {
+    if (foldPosted && n.type === "job_match") {
+      if (!postedRow) {
+        postedRow = {
+          n: {
+            ...n,
+            id: `jobs-posted:${dayKey}`,
+            job_id: null,
+            actor_id: null,
+            link: JOBS_POSTED_HREF,
+            title: t("notif.jobsPosted", { n: posted.length }),
+            message: t("notif.jobsPostedBody"),
+            read: posted.every((p) => p.read),
+          },
+          more: posted,
+          jobsPosted: true,
+        };
+        out.push(postedRow);
+      }
+      continue;
+    }
     const lead = n.job_id ? byJob.get(n.job_id) : undefined;
     if (lead) {
       lead.more.push(n);
       continue;
     }
-    const row = { n, more: [] as Notification[] };
+    const row: FoldedRow = { n, more: [] };
     out.push(row);
     if (n.job_id) byJob.set(n.job_id, row);
   }

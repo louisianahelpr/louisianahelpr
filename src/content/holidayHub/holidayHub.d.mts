@@ -26,6 +26,8 @@ interface HolidayItemBase {
   cost: HolidayCost | null;
   /** The organizer's own https page, or null. */
   url: string | null;
+  /** V-556: a published listing (news, tourism or radio calendar) that shows the 2026 date, when the organizer has no page of its own. */
+  source?: string | null;
   /** No 2026 date confirmed: shown "Dates TBA". */
   tba: boolean;
   note: string | null;
@@ -34,6 +36,8 @@ export interface HolidayLight extends HolidayItemBase { format: HolidayLightForm
 export interface HolidayEvent extends HolidayItemBase { category: HolidayEventCategory }
 export type HolidayItem = HolidayLight | HolidayEvent;
 
+/** V-556: the day a person last checked every dated card's link by hand (the top "Checked by" line). */
+export declare const HOLIDAY_CHECKED_DAY: string;
 export const HOLIDAY_HUB_PATH: "/holidays";
 export const HOLIDAY_HIRE_PATH: "/holidays/hire-a-helpr";
 export const HOLIDAY_HUB_PATHS: string[];

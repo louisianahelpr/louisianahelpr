@@ -171,6 +171,7 @@ const CLASSIFIED: Record<string, string> = {
   // Louisiana Holiday Hub (owner-approved 2026-11-20): "Open in Maps" on a public light display or event.
   "pages/info/holidays/holidayParts.tsx::maps": MAPS + " (holidayMapsQuery(item): the place's name and address from src/content/holidayHub)",
   "pages/info/holidays/holidayParts.tsx::site": "openableDocumentUrl(item.url) (src/lib/storagePath.ts): the organizer's own https:// page from src/content/holidayHub, or null (the link renders only when non-null)",
+  "pages/info/holidays/holidayParts.tsx::listing": "openableDocumentUrl(item.source) (src/lib/storagePath.ts): a published https:// listing from src/content/holidayHub (V-556), or null (the link renders only when non-null)",
   // Declutter share-fb (Train D): window.open / openExternalUrl of the Facebook sharer for a listing.
   "components/declutter/DeclutterShareCard.tsx::facebookShareUrl(url)": "facebookShareUrl() (src/lib/declutter/listingShare.ts, Declutter boost 2026-11-20): a fixed https://www.facebook.com/sharer/sharer.php?u= prefix + encodeURIComponent(listingLink(id)), our own /declutter/item/<id> page",
   "components/declutter/DeclutterPickupDayCard.tsx::s.map": "meetupMapUrl() (fixed https://maps.apple.com prefix, Number() coordinates, encodeURIComponent(name)) or mapsSearchUrl() (src/lib/mapsLink.ts, encodeURIComponent(address))",

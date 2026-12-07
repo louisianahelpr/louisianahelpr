@@ -87,6 +87,8 @@ export function HolidayCard({ item, kind, tag }: { item: HolidayItem; kind: "lig
   const price = holidayPriceLabel(item.price);
   const maps = mapsSearchUrl(holidayMapsQuery(item));
   const site = openableDocumentUrl(item.url);
+  // V-556 (review 12-7): no organizer page, so the published listing that shows the 2026 date, named as what it is.
+  const listing = site ? null : openableDocumentUrl(item.source);
   // Owner 2026-11-22 ("make everything open expanded"): a card's whole note shows on arrival (START_OPEN).
   const [more, setMore] = useState(START_OPEN);
   const facts = [item.hours, price].filter(Boolean).join(" · ");
@@ -137,6 +139,12 @@ export function HolidayCard({ item, kind, tag }: { item: HolidayItem; kind: "lig
           <a href={site} target="_blank" rel="noopener noreferrer" data-holiday-site={item.id} className={ACTION_PILL}>
             <Globe className="h-4 w-4 shrink-0" aria-hidden />
             Website<span className="sr-only"> for {item.name} (opens in a new tab)</span>
+          </a>
+        )}
+        {listing && (
+          <a href={listing} target="_blank" rel="noopener noreferrer" data-holiday-source={item.id} className={ACTION_PILL}>
+            <Globe className="h-4 w-4 shrink-0" aria-hidden />
+            Event listing<span className="sr-only"> for {item.name} (opens in a new tab)</span>
           </a>
         )}
         {/* Holiday audit 1121 area 5 #20: a dated item goes into the visitor's calendar (an all-day .ics entry). */}

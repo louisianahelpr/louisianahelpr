@@ -13,6 +13,9 @@
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |       {isThemeGuide(guide.slug) && <LazyGuideBackToTop />} | {null}
  * @mutate src/pages/info/giftGuides/LazyGuideBackToTop.tsx |     const stop = whenPageSettled(() => { |     const stop = ((cb: () => void) => { cb(); return () => {}; })(() => {
  * @mutate scripts/giftGuidePriceAgeRule.mjs |  \|\| oldestAge >= OLDEST_MAX_DAYS \|\| |  \|\|
+ * @mutate src/pages/info/holidays/holidayParts.tsx |   const listing = site ? null : openableDocumentUrl(item.source); |   const listing = null as string \| null;
+ * @mutate src/content/holidayHub/events.mjs | "url":"https://www.radiancetechnologiesindependencebowl.com/50th-anniversary" | "url":null
+ * @mutate src/pages/info/holidays/HolidayHub.tsx | checkedDay(HOLIDAY_CHECKED_DAY) | checkedDay(GUIDE_UPDATED.holidays?.day)
  * @mutate src/pages/info/holidays/holidayParts.tsx | const ACTION_PILL = "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-border | const ACTION_PILL = "inline-flex min-h-11 shrink-0 items-center gap-1.5
  */
 import { readFileSync } from "node:fs";
@@ -30,7 +33,7 @@ import { GiftGuideTools } from "@/pages/info/giftGuides/GiftGuideShare";
 import { HolidayCard, HolidayUndatedRow } from "@/pages/info/holidays/holidayParts";
 import { HOLIDAY_EVENTS } from "@/content/holidayHub/events.mjs";
 import { HOLIDAY_LIGHTS } from "@/content/holidayHub/lights.mjs";
-import { HOLIDAY_WORDS } from "@/content/holidayHub/holidayHub.mjs";
+import { HOLIDAY_CHECKED_DAY, HOLIDAY_WORDS, isOver } from "@/content/holidayHub/holidayHub.mjs";
 import { GiftGuideThemeRow } from "@/pages/info/giftGuides/GiftGuideThemeRow";
 import { GuideBackToTop, backToTopShown } from "@/pages/info/giftGuides/GuideBackToTop";
 import { GIFT_GUIDES_CSS } from "@/pages/info/giftGuides/giftGuidesStyles";
@@ -132,8 +135,7 @@ describe("Q4-39: Holiday Hub", () => {
 
   it("V-556: who checked the list and when sits at the top; the undated note is not only about house lights", () => {
     expect(HOLIDAY_WORDS.checkedTop).toBe("Checked by Louisiana Helpr on {date}. Times can change, so check with the organizer before you go.");
-    // Some cards have no Website link (A Cajun Night Before Christmas, SRAC...), so the top line can't point at one.
-    expect([...HOLIDAY_EVENTS, ...HOLIDAY_LIGHTS].some((i) => !i.url)).toBe(true);
+    // Some cards carry an "Event listing" link and many undated rows have no link, so the top line can't say "tap Website".
     expect(HOLIDAY_WORDS.checkedTop).not.toMatch(/Website/);
     const hub = read("src/pages/info/holidays/HolidayHub.tsx");
     const top = hub.indexOf("data-holiday-checked");
@@ -141,24 +143,48 @@ describe("Q4-39: Holiday Hub", () => {
     // Under the day chips (the chips stay the filters row's next sibling, owner 11-22), above the list itself.
     expect(top).toBeGreaterThan(hub.indexOf("data-holiday-days="));
     expect(top).toBeLessThan(hub.indexOf("{searching ? ("));
+    // Review 12-7: the date is the day a person checked the links, not the content hash's day (it moves on any edit).
+    expect(hub).toContain("W.checkedTop.replace(\"{date}\", checkedDay(HOLIDAY_CHECKED_DAY))");
+    expect(hub).not.toContain("GUIDE_UPDATED");
+    expect(HOLIDAY_CHECKED_DAY).toMatch(/^2026-12-\d{2}$/);
     expect(HOLIDAY_WORDS.undatedNote).toMatch(/^We don't have 2026 dates for these yet\./);
     expect(HOLIDAY_WORDS.checkFirst).not.toContain("Dates TBA");
   });
 
-  it("V-556: the named cards with no link now carry the organizer page checked on Dec 5", () => {
-    const url = (id: string) => HOLIDAY_EVENTS.find((i) => i.id === id)?.url;
+  it("V-556: every dated card still to come on the check day links to the organizer's page or a published listing", () => {
+    const all = [...HOLIDAY_EVENTS, ...HOLIDAY_LIGHTS];
+    // A card that ended before the check day is hidden for good (isOver), so no visitor can reach it again.
+    const shown = all.filter((i) => i.start && !isOver(i, HOLIDAY_CHECKED_DAY));
+    expect(shown.length).toBeGreaterThan(50);
+    const missing = shown.filter((i) => !i.url && !i.source).map((i) => i.id);
+    expect(missing).toEqual([]);
+    for (const i of shown) for (const link of [i.url, i.source]) if (link) expect(link, i.id).toMatch(/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}\//);
+    const url = (id: string) => all.find((i) => i.id === id)?.url;
     expect(url("E003")).toBe("https://www.shopacadianamall.com/event/santa-photos-at-acadiana-mall");
     expect(url("E132")).toMatch(/^https:\/\/www\.shrevearts\.org\/events-2-1\/2026\/11\/21\/happy-holidays-wrap-it-up/);
     expect(url("E167")).toBe("https://www.nsula.edu/press-room/campus-events-and-activities-for-nov-29-dec-5/");
-    // E012 (A Cajun Night Before Christmas) has no organizer page we could find; it and the other dated cards
-    // with no link are tracked in docs/OPEN.md under V-556 until each has a checked link.
-    const open = readFileSync(resolve(__dirname, "../../..", "docs/OPEN.md"), "utf8");
-    // The open line carries its queue number and tier first (openUnnumberedRatchet, openItemsHaveTier): Q2882 MEDIUM.
-    const item = open.slice(open.indexOf("**Q2882 MEDIUM V-556 "));
-    expect(item.startsWith("**Q2882 MEDIUM V-556 ")).toBe(true);
-    const missing = [...HOLIDAY_EVENTS, ...HOLIDAY_LIGHTS].filter((i) => i.start && !i.url).map((i) => i.id);
-    expect(missing).toContain("E012");
-    for (const id of missing) expect(item.split("done-when:")[0], id).toContain(id);
+    expect(url("E138")).toBe("https://www.radiancetechnologiesindependencebowl.com/50th-anniversary");
+    // A Cajun Night Before Christmas: no organizer page or listing showed a 2026 date, so the card is gone.
+    expect(all.some((i) => i.id === "E012")).toBe(false);
+  });
+
+  it("V-556: a card with only a published listing shows an Event listing pill, never a Website one", () => {
+    const listed = HOLIDAY_EVENTS.find((e) => e.id === "E087")!;
+    expect(listed.url).toBeNull();
+    expect(listed.source).toBe("https://www.audacy.com/magic1019/latest/2026-holiday-events-guide");
+    const a = render(<MemoryRouter><ul><HolidayCard item={listed} kind="event" /></ul></MemoryRouter>);
+    const pill = a.container.querySelector("[data-holiday-source]")!;
+    expect(pill.getAttribute("href")).toBe(listed.source);
+    expect(pill.textContent).toMatch(/^Event listing/);
+    expect(pill.className).toMatch(/\brounded-full\b/);
+    expect(a.container.querySelector("[data-holiday-site]")).toBeNull();
+    a.unmount();
+    // With an organizer page the card shows Website only.
+    const both = { ...HOLIDAY_EVENTS.find((e) => e.id === "E138")!, source: listed.source };
+    const b = render(<MemoryRouter><ul><HolidayCard item={both} kind="event" /></ul></MemoryRouter>);
+    expect(b.container.querySelector("[data-holiday-site]")).toBeTruthy();
+    expect(b.container.querySelector("[data-holiday-source]")).toBeNull();
+    b.unmount();
   });
 });
 

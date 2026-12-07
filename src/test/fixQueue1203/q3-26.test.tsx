@@ -63,7 +63,7 @@ vi.mock("@/components/landing/useSectionsOpen", async (orig) => ({
 }));
 vi.mock("@/components/shops/ShopFaqs", () => ({ default: () => null }));
 vi.mock("@/components/shops/ShopPolicies", () => ({ default: () => <section data-testid="shop-policies">Paying</section> }));
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), dismiss: vi.fn() } }));
+vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/lib/toastPolicy", () => ({ confirmConsequential: vi.fn() }));
 vi.mock("@/lib/shops/publicShop", async (orig) => ({
   ...(await orig<typeof import("@/lib/shops/publicShop")>()),

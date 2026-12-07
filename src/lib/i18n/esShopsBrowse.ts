@@ -515,4 +515,5 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.group.local_pros": "Profesionales locales",
   "shb.group.outdoors": "Al aire libre",
   "shb.group.other": "Otro",
+  "shb.items.notInApp": "Las descargas no se venden en la app.",
 };

@@ -26,10 +26,13 @@ vi.mock("@/integrations/supabase/client", () => ({
 
 const toastSuccess = vi.fn();
 const toastError = vi.fn();
+// FTU-1640: BanDialog warns the admin when the server says the member's email or bell notice didn't go out.
+const toastWarning = vi.fn();
 vi.mock("sonner", () => ({
   toast: Object.assign(vi.fn(), {
     success: (...args: unknown[]) => toastSuccess(...args),
     error: (...args: unknown[]) => toastError(...args),
+    warning: (...args: unknown[]) => toastWarning(...args),
   }),
 }));
 
@@ -167,7 +170,7 @@ describe("BanDialog", () => {
   // (apply_account_action -> admin_apply_account_action, one transaction); the
   // dialog writes no table itself, so a review opened mid-way can no longer
   // leave a ban row and a strike behind a refused status write.
-  // @mutate src/components/admin/BanDialog.tsx |         await applyAdminAccountAction({\n          userId: profile.user_id,\n          action: "warning", |         await supabase.from("user_violations").insert({ user_id: profile.user_id, violation_type: "admin_warning", action_taken: "warning", reported_by: user.id });\n        await applyAdminAccountAction({\n          userId: profile.user_id,\n          action: "warning",
+  // @mutate src/components/admin/BanDialog.tsx |         delivery = await applyAdminAccountAction({\n          userId: profile.user_id,\n          action: "warning", |         await supabase.from("user_violations").insert({ user_id: profile.user_id, violation_type: "admin_warning", action_taken: "warning", reported_by: user.id });\n        delivery = await applyAdminAccountAction({\n          userId: profile.user_id,\n          action: "warning",
   it.each([
     ["^Warning$", /Issue Warning/, "warning"],
     ["Temp Ban", /Ban for 7 days/, "temporary"],

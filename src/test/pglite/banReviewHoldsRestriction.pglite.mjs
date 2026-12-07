@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Fix queue 12-03 Q3-36 (review round) PGlite proof for
- * 20261207233500_ban_review_holds_restriction_and_warning_never_lowers_a_ban.sql.
+ * 20261208000500_ban_review_holds_restriction_and_warning_never_lowers_a_ban.sql.
  *
  *   node src/test/pglite/banReviewHoldsRestriction.pglite.mjs
  *   NEW_MIGRATION=skip node src/test/pglite/banReviewHoldsRestriction.pglite.mjs   # RED: the definitions before it
@@ -9,6 +9,10 @@
  * FTU-1633: the expiry sweep never lifts (or says 'open again' to) a member
  * whose ban-review case (user_violations.action_taken = 'pending_ban_review')
  * is still open; it keeps the restriction on and tells them once.
+ * The sweep records the case's ORIGINAL end once (user_violations.review_due_at)
+ * so the admin's card never reads the moving held date, and
+ * my_ban_review_is_open() tells only the signed-in member whether their own
+ * case is open (AccountBanned / StrikeBanner show no date then).
  * FTU-1636: admin_apply_account_action refuses a warning / strike suspension
  * on a banned account, and a temporary ban on a permanently banned one
  * ('already_banned'), writing nothing.
@@ -26,7 +30,7 @@ import { readdirSync, readFileSync } from "node:fs";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG_DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const UNDER_TEST = "20261207233500_ban_review_holds_restriction_and_warning_never_lowers_a_ban.sql";
+const UNDER_TEST = "20261208000500_ban_review_holds_restriction_and_warning_never_lowers_a_ban.sql";
 const FIXED = (process.env.NEW_MIGRATION ?? "") !== "skip";
 if (!FIXED) console.log("NEW_MIGRATION=skip: the definitions before the fix (expect FAILs)");
 
@@ -58,6 +62,9 @@ const check = (name, ok, detail = "") => {
 const db = new PGlite();
 await db.exec(`
 CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
+CREATE SCHEMA auth;
+CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE
+  AS $f$ SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $f$;
 CREATE TYPE public.app_role AS ENUM ('admin', 'moderator', 'user');
 CREATE TABLE public.user_roles (user_id uuid NOT NULL, role public.app_role NOT NULL);
 CREATE FUNCTION public.has_role(_user_id uuid, _role public.app_role) RETURNS boolean LANGUAGE sql STABLE
@@ -69,7 +76,8 @@ CREATE TABLE public.profiles (user_id uuid PRIMARY KEY, full_name text, email te
 CREATE TABLE public.notifications (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), read boolean, user_id uuid, type text,
   title text, message text, link text, created_at timestamptz DEFAULT now());
 CREATE TABLE public.user_violations (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, violation_type text NOT NULL,
-  description text, reported_by uuid, action_taken text NOT NULL DEFAULT 'warning', created_at timestamptz DEFAULT now());
+  description text, reported_by uuid, action_taken text NOT NULL DEFAULT 'warning', created_at timestamptz DEFAULT now(),
+  review_due_at timestamptz);
 CREATE TABLE public.user_bans (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, ban_type text NOT NULL,
   reason text NOT NULL, banned_by uuid NOT NULL, expires_at timestamptz, is_active boolean DEFAULT true);
 CREATE TABLE public.ban_settlement_queue (user_id uuid, review_state text);
@@ -78,8 +86,16 @@ CREATE TABLE public.cron_defects (job text, ref text, msg text);
 CREATE FUNCTION public.log_cron_defect(text, text, text, jsonb) RETURNS void LANGUAGE sql
   AS $f$ INSERT INTO public.cron_defects VALUES ($1, $2, $3) $f$;
 `);
-for (const name of ["sweep_expired_auto_bans", "admin_apply_account_action"]) {
-  const { file, stmt } = newestUpTo(name, LAST);
+let hasReviewOpenFn = true;
+for (const name of ["sweep_expired_auto_bans", "admin_apply_account_action", "my_ban_review_is_open"]) {
+  let found;
+  try { found = newestUpTo(name, LAST); } catch (e) {
+    if (FIXED) throw e;
+    console.log(`${name}: not defined before the fix`);
+    hasReviewOpenFn = false;
+    continue;
+  }
+  const { file, stmt } = found;
   console.log(`${name} from ${file}`);
   // Three times: replay-safe.
   for (let i = 0; i < 3; i++) await db.exec(stmt);
@@ -106,6 +122,8 @@ INSERT INTO public.user_violations (user_id, violation_type, action_taken, creat
   ('${DECIDED}', 'off_platform', 'review_dismissed', now() - interval '7 days');
 `);
 
+const caseEnd0 = (await prof(CASE)).auto_suspended_until;
+const due = async (u) => (await db.query(`SELECT review_due_at FROM public.user_violations WHERE user_id = $1 AND action_taken = 'pending_ban_review'`, [u])).rows[0]?.review_due_at ?? null;
 const n1 = (await db.query(`SELECT public.sweep_expired_auto_bans() AS n`)).rows[0].n;
 const c1 = await prof(CASE);
 check("FTU-1633 an open case keeps the restriction on (still temp_banned, end moved into the future)",
@@ -120,11 +138,28 @@ check("control: a dismissed (closed) case is released as before", (await prof(DE
 check("the sweep counts only the released accounts", n1 === 2, `returned ${n1}`);
 check("no cron defect logged", (await db.query(`SELECT count(*)::int AS n FROM public.cron_defects`)).rows[0].n === 0);
 
+check("FTU-1633 the sweep records the case's original end once (admin reads 'Past due since', not the moving date)",
+  (await due(CASE))?.getTime() === new Date(caseEnd0).getTime(), `review_due_at ${await due(CASE)} vs original ${caseEnd0}`);
+
 // Next day: the held end runs out again. Still held, still one notice.
 await db.exec(`UPDATE public.profiles SET auto_suspended_until = now() - interval '1 minute' WHERE user_id = '${CASE}'`);
 await db.query(`SELECT public.sweep_expired_auto_bans()`);
 check("FTU-1633 a second run holds again without a second notice",
   (await prof(CASE)).ban_status === "temp_banned" && (await notes(CASE)).length === 1, JSON.stringify(await notes(CASE)));
+check("FTU-1633 a second run keeps the ORIGINAL end on the case (it never moves)",
+  (await due(CASE))?.getTime() === new Date(caseEnd0).getTime(), `review_due_at ${await due(CASE)}`);
+
+// my_ban_review_is_open(): the member's own case only, a plain boolean.
+const reviewOpenAs = async (uid) => {
+  if (!hasReviewOpenFn) return null;
+  await db.query(`SELECT set_config('request.jwt.claim.sub', $1, false)`, [uid ?? ""]);
+  return (await db.query(`SELECT public.my_ban_review_is_open() AS v`)).rows[0].v;
+};
+check("FTU-1633 my_ban_review_is_open() is true for a member whose case is open", (await reviewOpenAs(CASE)) === true);
+check("FTU-1633 ... false for a member with no case", (await reviewOpenAs(PLAIN)) === false);
+check("FTU-1633 ... false for a closed (dismissed) case", (await reviewOpenAs(DECIDED)) === false);
+check("FTU-1633 ... false (not NULL) with no signed-in user", (await reviewOpenAs(null)) === false);
+await db.query(`SELECT set_config('request.jwt.claim.sub', '', false)`);
 
 // ── FTU-1636: admin_apply_account_action ─────────────────────────────────────
 const call = async (u, action, untilSql = "NULL") => {

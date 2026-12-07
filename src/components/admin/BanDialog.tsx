@@ -29,12 +29,11 @@ import {
 } from "@/components/ui/select";
 import { AlertTriangle, Clock, Ban } from "lucide-react";
 import { toast } from "sonner";
-import { createNotification } from "@/lib/notifications";
 import { logAdminAction } from "@/lib/adminAudit";
 import type { Database } from "@/integrations/supabase/types";
 import { requireBiometric } from "@/lib/biometricGate";
 import { userFacingError } from "@/lib/userFacingError";
-import { MEMBER_REASON_MAX, formatCtDateTime } from "@/components/admin/banNoticeCopy";
+import { MEMBER_REASON_MAX, accountNoticeMissedToast } from "@/components/admin/banNoticeCopy";
 import { ALREADY_BANNED_MESSAGE, isBannedStanding } from "@/lib/banStatus";
 
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
@@ -187,6 +186,10 @@ export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
       return;
     }
 
+    // FTU-1640: admin-user-actions writes the member's bell row and always
+    // emails them (AdminActionEmail, never gated on a notification setting)
+    // after the standing lands. It says whether each went out.
+    let delivery: { emailSent: boolean; notified: boolean };
     try {
       // Q1494: the standing, the ban row and the strike are ONE server
       // transaction (admin_apply_account_action via admin-user-actions). It
@@ -197,23 +200,11 @@ export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
       // a zero-row write comes back as a rejection, so the dialog never
       // closes on a ban that didn't land.
       if (banType === "warning") {
-        await applyAdminAccountAction({
+        delivery = await applyAdminAccountAction({
           userId: profile.user_id,
           action: "warning",
           reason,
           rejectedMessage: "The warning wasn't applied to this account — nothing was changed. Check your admin permissions and try again.",
-        });
-        await createNotification({
-          user_id: profile.user_id,
-          title: "Final warning on your account",
-          message:
-            reason ||
-            "You have received a warning for violating platform rules. Another violation may result in a ban.",
-          type: "warning",
-          // The strike this notification is about is listed on Warnings &
-          // Strikes; bare "/profile" opens the landing tab, which never
-          // mentions it.
-          link: "/profile?tab=warnings",
         });
         await logAdminAction("ban_user", "user", profile.user_id, {
           type: "warning",
@@ -233,22 +224,12 @@ export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
         //     never looks at user_bans.expires_at, and nothing else does either.
         //   • StrikeBanner.tsx renders the "suspended until …" countdown from
         //     this column and shows nothing without it.
-        await applyAdminAccountAction({
+        delivery = await applyAdminAccountAction({
           userId: profile.user_id,
           action: "temporary",
           reason,
           suspendedUntil: expiresAt.toISOString(),
           rejectedMessage: "The temporary ban wasn't applied — this account is unchanged. Check your admin permissions and try again.",
-        });
-        await createNotification({
-          user_id: profile.user_id,
-          title: `Account suspended until ${formatCtDateTime(expiresAt)}`,
-          message: `Your account is suspended until ${formatCtDateTime(expiresAt)}. Reason: ${reason}`,
-          type: "warning",
-          // The strike this notification is about is listed on Warnings &
-          // Strikes; bare "/profile" opens the landing tab, which never
-          // mentions it.
-          link: "/profile?tab=warnings",
         });
         await logAdminAction("ban_user", "user", profile.user_id, {
           type: "temporary",
@@ -258,21 +239,11 @@ export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
           private_note: privateNote.trim(),
         });
       } else {
-        await applyAdminAccountAction({
+        delivery = await applyAdminAccountAction({
           userId: profile.user_id,
           action: "permanent",
           reason,
           rejectedMessage: "The permanent ban wasn't applied — this account is unchanged. Check your admin permissions and try again.",
-        });
-        await createNotification({
-          user_id: profile.user_id,
-          title: "Account permanently banned",
-          message: `Your account has been permanently banned. Reason: ${reason}`,
-          type: "warning",
-          // A permanent ban has its own screen, and it is the only one the
-          // banned user can still reach — matching the '/account-banned' the
-          // server-side ban path (auto_restrict_repeat_violators) writes.
-          link: "/account-banned",
         });
         await logAdminAction("ban_user", "user", profile.user_id, {
           type: "permanent",
@@ -289,6 +260,8 @@ export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
             ? `Temp ban applied — ${profile.full_name || "user"} suspended for ${duration} day${duration === "1" ? "" : "s"}.`
             : `${profile.full_name || "User"}'s account permanently banned.`;
       confirmConsequential(actionLabel);
+      const missed = accountNoticeMissedToast(delivery);
+      if (missed) toast.warning(missed);
       onSuccess?.();
       handleClose();
     } catch (err) {

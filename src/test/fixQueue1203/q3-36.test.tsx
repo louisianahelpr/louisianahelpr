@@ -8,12 +8,18 @@
  * @mutate src/components/admin/AdminBanReview.tsx |       return withoutTestRows(collapsed).sort(bySoonestRestrictionEnd); |       return withoutTestRows(collapsed);
  * @mutate src/components/admin/userDetail/ActionsTab.tsx |             disabled={isBannedStanding}\n |
  * @mutate src/components/admin/AdminJobs.tsx | as ${jobStatusLabel(overrideStatus).toLowerCase()}. | as ${overrideStatus}.
- * @mutate supabase/migrations/20261207233500_ban_review_holds_restriction_and_warning_never_lowers_a_ban.sql |       IF v_case_opened IS NOT NULL THEN | IF false THEN
- * @mutate supabase/migrations/20261207233500_ban_review_holds_restriction_and_warning_never_lowers_a_ban.sql |       AND p_action IN ('warning', 'formal_warning', 'final_warning', 'suspension')) | AND false)
+ * @mutate supabase/migrations/20261208000500_ban_review_holds_restriction_and_warning_never_lowers_a_ban.sql |       IF v_case_opened IS NOT NULL THEN | IF false THEN
+ * @mutate supabase/migrations/20261208000500_ban_review_holds_restriction_and_warning_never_lowers_a_ban.sql |       AND p_action IN ('warning', 'formal_warning', 'final_warning', 'suspension')) | AND false)
  * @mutate supabase/functions/admin-user-actions/index.ts | if (/already_banned/.test(applyErr.message)) return json(409, { error: ALREADY_BANNED_MESSAGE, code: 'already_banned' }) |
  * @mutate src/components/admin/BanDialog.tsx | !(opt.key === "warning" && warningBlocked) && | true &&
  * @mutate src/components/admin/FormalWarningDialog.tsx |             disabled={busy \|\| !note.trim() \|\| banned} |             disabled={busy \|\| !note.trim()}
  * @mutate src/pages/home/applyErrorCopy.ts |   "Your account is temporarily restricted. Please try again later.":\n    "You can't apply to jobs for now. Questions? Message our team from Help.",\n |
+ * @mutate supabase/functions/admin-user-actions/index.ts |         emailResult = await queueEmail(admin, {\n          to: profile.email,\n          subject: notice.title, |         emailResult = { ok: false }; void ({\n          to: profile.email,\n          subject: notice.title,
+ * @mutate src/components/admin/BanDialog.tsx |       if (missed) toast.warning(missed); |
+ * @mutate src/components/admin/AdminBanReview.tsx |           restriction_ends_at: r.review_due_at ?? nameById | restriction_ends_at: nameById
+ * @mutate src/pages/home/applyErrorCopy.ts |   if (message === "applications_paused") return applicationsPausedCopy(detail); |
+ * @mutate supabase/migrations/20261208001000_applications_paused_names_its_end.sql |     RAISE EXCEPTION 'applications_paused' |     RAISE EXCEPTION 'Your account is temporarily restricted. Please try again later.'
+ * @mutate src/components/admin/userDetail/ActionsTab.tsx |                 Lift the ban first\n |
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -36,7 +42,7 @@ vi.mock("@/integrations/supabase/client", () => ({
     functions: { invoke: (...args: unknown[]) => invokeMock(...args) },
   },
 }));
-vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), warning: vi.fn() }) }));
 vi.mock("@/lib/notifications", () => ({ createNotification: (...a: unknown[]) => createNotificationMock(...a) }));
 vi.mock("@/lib/adminAudit", () => ({ logAdminAction: (...a: unknown[]) => logAdminActionMock(...a) }));
 vi.mock("@/lib/biometricGate", () => ({ requireBiometric: async () => true }));
@@ -56,6 +62,11 @@ import { Tabs } from "@/components/ui/tabs";
 import { bySoonestRestrictionEnd, restrictionEndsLabel } from "@/components/admin/banNoticeCopy";
 import { resolveApplyErrorCopy } from "@/pages/home/applyErrorCopy";
 import type { Database } from "@/integrations/supabase/types";
+import { toast } from "sonner";
+import {
+  ACCOUNT_ACTION_MISTAKE_LINE,
+  accountActionNotice,
+} from "../../../supabase/functions/admin-user-actions/accountActionNotice";
 
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 const root = resolve(__dirname, "..", "..", "..");
@@ -67,7 +78,8 @@ beforeEach(() => {
   getUserMock.mockReset();
   getUserMock.mockResolvedValue({ data: { user: { id: "admin-1" } } });
   invokeMock.mockReset();
-  invokeMock.mockResolvedValue({ data: { success: true }, error: null });
+  invokeMock.mockResolvedValue({ data: { success: true, email_sent: true, notified: true }, error: null });
+  vi.mocked(toast.warning).mockReset();
   createNotificationMock.mockReset();
   logAdminActionMock.mockReset();
   fromMock.mockReset();
@@ -94,13 +106,60 @@ describe("Q3-36 admin ban tools", () => {
     const body = JSON.stringify(invokeMock.mock.calls[0][1].body);
     expect(body).toContain("You asked a buyer to pay you on Cash App.");
     expect(body).not.toContain("SECRET");
-    const notice = createNotificationMock.mock.calls[0][0] as { title: string; message: string };
-    expect(notice.message).toContain("You asked a buyer to pay you on Cash App.");
-    expect(notice.message).not.toContain("SECRET");
-    // FTU-1640 (copy half): no emoji, no Title Case, the end date in CT instead of "for 7 days".
-    expect(notice.title).toMatch(/^Account suspended until .+ CT$/);
-    expect(notice.title).not.toMatch(/[\u{1F300}-\u{1FAFF}☀-➿]/u);
+    // FTU-1640: the member's notice is sent by the server now, never from the browser.
+    expect(createNotificationMock).not.toHaveBeenCalled();
+    expect(toast.warning).not.toHaveBeenCalled();
     expect(logAdminActionMock.mock.calls[0][3]).toMatchObject({ private_note: "SECRET call notes from the buyer" });
+  });
+
+  it("FTU-1640: the admin is told when the member's email didn't go out", async () => {
+    invokeMock.mockResolvedValue({ data: { success: true, email_sent: false, notified: true }, error: null });
+    const onSuccess = vi.fn();
+    render(<BanDialog profile={profile} onClose={vi.fn()} onSuccess={onSuccess} />);
+    fireEvent.change(screen.getByLabelText(/Reason they.ll read/), { target: { value: "Spam listings." } });
+    fireEvent.click(screen.getByRole("button", { name: /Ban for 7 days/ }));
+    await waitFor(() => expect(onSuccess).toHaveBeenCalled());
+    expect(toast.warning).toHaveBeenCalledWith("The action is in place, but their email didn't go out. They got the app notice only.");
+    expect(createNotificationMock).not.toHaveBeenCalled();
+  });
+
+  it("FTU-1640: notice copy: plain titles, end date in CT, the member-facing reason, a reply line", () => {
+    const until = new Date("2026-12-09T21:00:00Z");
+    expect(accountActionNotice("warning", "Spam", null).title).toBe("Final warning on your account");
+    const temp = accountActionNotice("temporary", "You asked a buyer to pay you on Cash App.", until);
+    expect(temp.title).toBe("Account suspended until Wed, Dec 9, 3:00 PM CT");
+    expect(temp.bellMessage).toContain("You asked a buyer to pay you on Cash App.");
+    expect(accountActionNotice("permanent", "Fraud", null).title).toBe("Account permanently banned");
+    expect(ACCOUNT_ACTION_MISTAKE_LINE).toBe("Think this is a mistake? Reply to this email.");
+    for (const k of ["warning", "temporary", "permanent"] as const) {
+      const n = accountActionNotice(k, "x", until);
+      for (const line of [n.title, n.bellMessage, n.lead, n.preheader]) {
+        expect(line).not.toMatch(/[\u{1F300}-\u{1FAFF}☀-➿]|—|\badmin\b/iu);
+      }
+    }
+  });
+
+  it("FTU-1640: apply_account_action always emails the member (AdminActionEmail, no preference check) and returns email_sent", () => {
+    const edge = blankComments(readFileSync(resolve(root, "supabase/functions/admin-user-actions/index.ts"), "utf8"));
+    const start = edge.indexOf("if (action === 'apply_account_action') {");
+    const end = edge.indexOf("if (!profile?.email) {", start);
+    expect(start).toBeGreaterThan(-1);
+    expect(end).toBeGreaterThan(start);
+    const branch = edge.slice(start, end);
+    const applied = branch.indexOf("admin.rpc('admin_apply_account_action'");
+    const bell = branch.indexOf("await notifyUser({");
+    const render = branch.indexOf("React.createElement(AdminActionEmail, {");
+    const queued = branch.indexOf("emailResult = await queueEmail(admin, {");
+    expect(applied).toBeGreaterThan(-1);
+    expect(bell).toBeGreaterThan(applied);
+    expect(render).toBeGreaterThan(applied);
+    expect(queued).toBeGreaterThan(render);
+    expect(branch).toContain("accountActionNotice(kind, reason,");
+    expect(branch).toContain("body: ACCOUNT_ACTION_MISTAKE_LINE");
+    expect(branch).toContain("...emailStatusFields(emailResult)");
+    expect(branch).toContain("templateName: 'admin_account_action'");
+    // Transactional: nothing in the branch reads a notification preference.
+    expect(branch).not.toMatch(/email_system_alerts|notification_preferences|create-notification/);
   });
 
   it("FTU-1628: the ban-review confirm note says the member reads it, in the member's voice", () => {
@@ -128,6 +187,8 @@ describe("Q3-36 admin ban tools", () => {
     expect([...rows].sort(bySoonestRestrictionEnd).map((r) => r.id)).toEqual(["soon", "late", "none"]);
     const s = src("src/components/admin/AdminBanReview.tsx");
     expect(s).toContain("auto_suspended_until");
+    // Once held, the card reads the ORIGINAL end the sweep recorded, never the moving column.
+    expect(s).toContain("restriction_ends_at: r.review_due_at ?? nameById.get(r.user_id)?.auto_suspended_until ?? null");
     expect(s).toContain("withoutTestRows(collapsed).sort(bySoonestRestrictionEnd)");
     expect(s).toContain("restrictionEndsLabel(c.restriction_ends_at)");
   });
@@ -154,6 +215,10 @@ describe("Q3-36 admin ban tools", () => {
       const btn = screen.getByRole("button", { name: /Formal warning/ });
       expect(btn).toBeDisabled();
       expect(btn).toHaveAttribute("title", "Lift the ban first");
+      // Visible too (a title tooltip never shows on a phone), and tied to the button.
+      const hint = document.querySelector("[data-formal-warning-hint]");
+      expect(hint).toHaveTextContent("Lift the ban first");
+      expect(btn).toHaveAttribute("aria-describedby", hint!.id);
     },
   );
 
@@ -175,6 +240,7 @@ describe("Q3-36 admin ban tools", () => {
       </Tabs>,
     );
     expect(screen.getByRole("button", { name: /Formal warning/ })).not.toBeDisabled();
+    expect(document.querySelector("[data-formal-warning-hint]")).toBeNull();
   });
 
   it("FTU-1655: status override and removal notices use member words, not the raw status or 'admin'", () => {
@@ -243,8 +309,37 @@ describe("Q3-36 admin ban tools", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  it("FTU-1658: the applications restriction no longer says 'try again later'", () => {
+  it("FTU-1658: the applications restriction no longer says 'try again later' (old sentence kept as a fallback)", () => {
     const copy = resolveApplyErrorCopy("Your account is temporarily restricted. Please try again later.");
     expect(copy).toBe("You can't apply to jobs for now. Questions? Message our team from Help.");
+  });
+
+  it("FTU-1658: applications_paused names its end date in CT", () => {
+    expect(resolveApplyErrorCopy("applications_paused", "2030-03-04T21:00:00Z")).toBe(
+      "You can't apply to jobs until Mon, Mar 4, 3:00 PM CT. Questions? Message our team from Help.",
+    );
+    // No (or an unreadable) date still gets a sentence, never the raw code or "try again".
+    expect(resolveApplyErrorCopy("applications_paused")).toBe("You can't apply to jobs for now. Questions? Message our team from Help.");
+    expect(resolveApplyErrorCopy("applications_paused", "not a date")).toBe("You can't apply to jobs for now. Questions? Message our team from Help.");
+    const defs = effectiveDefs(resolve(root, "supabase/migrations"));
+    const body = blankSqlComments(defs.get("block_shadowbanned_applications")!.stmt);
+    expect(body).toMatch(/RAISE EXCEPTION 'applications_paused'\s+USING DETAIL = /);
+    expect(body).not.toContain("Please try again later");
+    // useApplyFlow hands DETAIL through.
+    const flow = src("src/pages/home/useApplyFlow.ts");
+    expect(flow.match(/resolveApplyErrorCopy\([^\n]*\.details\)/g)?.length).toBe(2);
+  });
+
+  it("FTU-1658: the Spanish reader gets the same sentence in Spanish", async () => {
+    const { setLang, ensureLangLoaded, __resetLangForTests } = await import("@/lib/i18n/language");
+    try {
+      setLang("es");
+      await ensureLangLoaded();
+      const copy = resolveApplyErrorCopy("applications_paused", "2030-03-04T21:00:00Z");
+      expect(copy).toMatch(/^No puede solicitar trabajos hasta el .+ CT\. ¿Preguntas\? Escríbanos desde Ayuda\.$/);
+      expect(resolveApplyErrorCopy("applications_paused")).toBe("Por ahora no puede solicitar trabajos. ¿Preguntas? Escríbanos desde Ayuda.");
+    } finally {
+      __resetLangForTests();
+    }
   });
 });

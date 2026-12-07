@@ -151,17 +151,26 @@ export function ActionsTab({
           >
             <ShieldCheck className="w-4 h-4 mr-1.5 text-primary" /> Manually verify
           </Button>
-          {/* FTU-1636: a warning would lower a ban's standing, so it waits until the ban is lifted. */}
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-11 justify-start"
-            disabled={isBannedStanding}
-            title={isBannedStanding ? "Lift the ban first" : undefined}
-            onClick={() => setWarningProfile(viewProfile)}
-          >
-            <MessageSquareWarning className="w-4 h-4 mr-1.5 text-accent" /> Formal warning
-          </Button>
+          {/* FTU-1636: a warning would lower a ban's standing, so it waits until the ban is lifted. The reason is
+              also written under the button: a title tooltip never shows on a phone. */}
+          <div className="flex flex-col gap-1">
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-11 justify-start"
+              disabled={isBannedStanding}
+              title={isBannedStanding ? "Lift the ban first" : undefined}
+              aria-describedby={isBannedStanding ? "formal-warning-off-why" : undefined}
+              onClick={() => setWarningProfile(viewProfile)}
+            >
+              <MessageSquareWarning className="w-4 h-4 mr-1.5 text-accent" /> Formal warning
+            </Button>
+            {isBannedStanding && (
+              <p id="formal-warning-off-why" className="text-ds-11 text-muted-foreground" data-formal-warning-hint="">
+                Lift the ban first
+              </p>
+            )}
+          </div>
           <Button variant="outline" size="sm" className="h-11 justify-start" onClick={() => setResetPwProfile(viewProfile)}>
             <KeyRound className="w-4 h-4 mr-1.5 text-primary" /> Reset password
           </Button>

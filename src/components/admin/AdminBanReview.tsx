@@ -85,6 +85,8 @@ interface ViolationRow {
   action_taken: string;
   violation_type: string;
   created_at: string;
+  /** FTU-1633: on the open case only, when its restriction first ran out (set by the sweep). */
+  review_due_at?: string | null;
 }
 
 interface ReviewCase {
@@ -118,7 +120,7 @@ const BanReviewInner = () => {
     fetcher: async () => {
       const result = await supabase
         .from("user_violations")
-        .select("id, user_id, description, action_taken, violation_type, created_at")
+        .select("id, user_id, description, action_taken, violation_type, created_at, review_due_at")
         .eq("action_taken", "pending_ban_review")
         .order("created_at", { ascending: true });
 
@@ -185,7 +187,10 @@ const BanReviewInner = () => {
           created_at: r.created_at,
           full_name: nameById.get(r.user_id)?.full_name ?? null,
           email: nameById.get(r.user_id)?.email ?? null,
-          restriction_ends_at: nameById.get(r.user_id)?.auto_suspended_until ?? null,
+          // FTU-1633: once the restriction first runs out the sweep holds it
+          // a day at a time, so the ORIGINAL end (review_due_at, recorded by
+          // the sweep) is what the decision is due by; before that, the live end.
+          restriction_ends_at: r.review_due_at ?? nameById.get(r.user_id)?.auto_suspended_until ?? null,
           violation_type: r.violation_type,
           history: historyByUser.get(`${r.user_id}::${r.violation_type}`) ?? [],
           is_seed: seedIds.has(r.user_id),

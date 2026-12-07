@@ -15,6 +15,7 @@ import { useLanguage } from "@/lib/i18n/language";
 // Round 2 (12-01): Spanish where the app is in Spanish (enFrontDoor.ts / esFrontDoor.ts `fd.ban.*`); English inline.
 import { wordInLang } from "@/lib/i18n/inLang";
 import { SUPPORT_REPLY_PROMISE } from "@/lib/supportTopics";
+import { useMyBanReviewOpen } from "@/hooks/useMyBanReviewOpen";
 
 // The same lazy import Profile uses: the dialog chunk and its confirm-flow
 // deps are fetched only if the user actually opens it.
@@ -126,6 +127,10 @@ const AccountBanned = () => {
 
   const isPermanent = banStatus === "permanently_banned";
   const isTemp = banStatus === "temp_banned";
+  // FTU-1633: while a ban-review case is open the sweep moves
+  // auto_suspended_until out a day at a time, so no date is shown: the member
+  // reads that the team is still deciding.
+  const reviewOpen = useMyBanReviewOpen(user?.id, isTemp);
 
   const headline = isPermanent
     ? wordInLang("fd.ban.permTitle", "Account permanently banned")
@@ -141,7 +146,9 @@ const AccountBanned = () => {
     ? banReason
       ? wordInLang("fd.ban.permBodyReason", "Your access to Louisiana Helpr has been permanently revoked.")
       : wordInLang("fd.ban.permBody", "Your access to Louisiana Helpr has been permanently revoked due to a violation of our Platform Rules.")
-    : isTemp
+    : isTemp && reviewOpen
+      ? wordInLang("fd.ban.suspBody", "Your account has been suspended pending review.")
+      : isTemp
       ? wordInLang("fd.ban.tempBody", "Your account has been temporarily suspended. You’ll regain access once the suspension period ends.")
       : wordInLang("fd.ban.suspBody", "Your account has been suspended pending review.");
 
@@ -260,7 +267,31 @@ const AccountBanned = () => {
           </div>
         )}
 
-        {isTemp && formattedUntil && (
+        {isTemp && reviewOpen && (
+          <div
+            className="rounded-2xl p-4 text-left flex items-start gap-3"
+            data-ban-review-open=""
+            style={{
+              background: "hsl(var(--olivewood) / 0.05)",
+              border: "1px solid hsl(var(--olivewood) / 0.12)",
+            }}
+          >
+            <Clock className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: "hsl(var(--burnt-sienna))" }} />
+            <div>
+              <p
+                className="text-ds-11 font-sans uppercase tracking-[0.18em] mb-1"
+                style={{ color: "hsl(var(--burnt-sienna))" }}
+              >
+                {wordInLang("fd.ban.reviewOpenLabel", "Under review")}
+              </p>
+              <p className="text-ds-13 font-sans font-medium" style={{ color: "hsl(var(--ink-deep))" }}>
+                {wordInLang("fd.ban.reviewOpen", "Our team is still looking at your account. We'll message you when it's decided.")}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {isTemp && !reviewOpen && formattedUntil && (
           <div
             className="rounded-2xl p-4 text-left flex items-start gap-3"
             style={{

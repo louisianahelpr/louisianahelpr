@@ -346,6 +346,11 @@ export const enFrontDoor = {
   "fd.sup.sendFailedEmail": "Still not sending? Email admin@louisianahelpr.com.",
   "fd.help.intro": "Louisiana Helpr lets you hire a local person for odd jobs (yard work, moving, cleaning) and buy or sell used things near you. Here’s how it works and what it costs.",
   "fd.sup.forgotReset": "Forgot your password? Reset it here",
+  "fd.ban.reviewOpenLabel": "Under review",
+  "fd.ban.reviewOpen": "Our team is still looking at your account. We'll message you when it's decided.",
+  "fd.strike.reviewOpen": "Our team is still looking at your account. We'll message you when it's decided.",
+  "fd.apply.pausedUntil": "You can't apply to jobs until {when}. Questions? Message our team from Help.",
+  "fd.apply.paused": "You can't apply to jobs for now. Questions? Message our team from Help.",
 } as const;
 
 addEnglish(enFrontDoor);

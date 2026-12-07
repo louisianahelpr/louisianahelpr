@@ -21,7 +21,7 @@ export function formatCtDateTime(date: Date | string): string {
 /**
  * FTU-1633: when a ban-review case needs a decision, from
  * profiles.auto_suspended_until. The restriction never lifts on its own while
- * the case is open (sweep_expired_auto_bans holds it, 20261207233500), so the
+ * the case is open (sweep_expired_auto_bans holds it, 20261208000500), so the
  * label says the decision is due, not that the restriction ends. Null when
  * there is no end on file.
  */
@@ -42,4 +42,19 @@ export function bySoonestRestrictionEnd<T extends { restriction_ends_at: string 
   const tb = b.restriction_ends_at ? new Date(b.restriction_ends_at).getTime() : Number.POSITIVE_INFINITY;
   if (ta === tb) return 0;
   return ta < tb ? -1 : 1;
+}
+
+/**
+ * FTU-1640: what the admin is told when the server applied the action but the
+ * member's email or bell notice didn't go out. Null when both went out.
+ */
+export function accountNoticeMissedToast(delivery: { emailSent: boolean; notified: boolean }): string | null {
+  if (delivery.emailSent && delivery.notified) return null;
+  if (!delivery.emailSent && !delivery.notified) {
+    return "The action is in place, but the member wasn't told. Their email and app notice both failed.";
+  }
+  if (!delivery.emailSent) {
+    return "The action is in place, but their email didn't go out. They got the app notice only.";
+  }
+  return "The action is in place and their email went out, but the app notice failed.";
 }

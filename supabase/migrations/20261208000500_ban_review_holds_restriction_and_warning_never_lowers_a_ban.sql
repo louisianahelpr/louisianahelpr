@@ -12,6 +12,15 @@
 -- dismiss_message_ban_review). Everyone else is released exactly as before.
 -- Restated from 20261204003000_account_reopened_one_notice.sql.
 --
+-- Because that held end date moves every day, nobody reads it as a date:
+--   * the sweep records the ORIGINAL end once on the open case
+--     (user_violations.review_due_at), and the admin's ban-review card reads
+--     that, so an overdue case says 'Past due since <original end>';
+--   * my_ban_review_is_open() tells the signed-in member (auth.uid() only,
+--     a boolean, nothing else) that their case is open, and AccountBanned /
+--     StrikeBanner say 'Our team is still looking at your account' in place
+--     of 'Suspended until <date>'.
+--
 -- FTU-1636: admin_apply_account_action let 'warning' / 'formal_warning' /
 -- 'final_warning' / 'suspension' lower a banned standing (and 'temporary'
 -- re-date a permanent ban into a timed one), which let the member back in.
@@ -20,6 +29,10 @@
 -- 20261103230126_q2390_refund_answers_admin_decisions_payout_arrival_ban_not_found_is_404.sql.
 --
 -- Proof: node src/test/pglite/banReviewHoldsRestriction.pglite.mjs
+
+ALTER TABLE public.user_violations ADD COLUMN IF NOT EXISTS review_due_at timestamptz;
+COMMENT ON COLUMN public.user_violations.review_due_at IS
+  'FTU-1633: on an open pending_ban_review case, when its restriction first ran out (set once by sweep_expired_auto_bans). The admin decision is due by then.';
 
 CREATE OR REPLACE FUNCTION public.sweep_expired_auto_bans()
 RETURNS integer
@@ -33,7 +46,7 @@ DECLARE
   v_case_opened timestamptz;
 BEGIN
   FOR rec IN
-    SELECT user_id, COALESCE(NULLIF(full_name, ''), email, 'A user') AS label
+    SELECT user_id, auto_suspended_until, COALESCE(NULLIF(full_name, ''), email, 'A user') AS label
     FROM public.profiles
     WHERE ban_status = 'temp_banned'
       AND auto_suspended_until IS NOT NULL
@@ -49,6 +62,14 @@ BEGIN
          AND v.action_taken = 'pending_ban_review';
 
       IF v_case_opened IS NOT NULL THEN
+        -- The original end, once: the admin's card says how overdue the
+        -- decision is from this, never from the moving column below.
+        UPDATE public.user_violations
+           SET review_due_at = rec.auto_suspended_until
+         WHERE user_id = rec.user_id
+           AND action_taken = 'pending_ban_review'
+           AND review_due_at IS NULL;
+
         UPDATE public.profiles
            SET auto_suspended_until = NOW() + interval '1 day'
          WHERE user_id = rec.user_id
@@ -251,3 +272,29 @@ END;
 $function$;
 REVOKE ALL ON FUNCTION public.admin_apply_account_action(uuid, uuid, text, text, timestamp with time zone, boolean) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_apply_account_action(uuid, uuid, text, text, timestamp with time zone, boolean) TO service_role;
+
+-- FTU-1633: is the signed-in member's own ban-review case open? A boolean for
+-- auth.uid() only, so AccountBanned / StrikeBanner can drop the moving held
+-- date. No argument; a caller with no uid gets false.
+CREATE OR REPLACE FUNCTION public.my_ban_review_is_open()
+RETURNS boolean
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $$
+DECLARE
+  v_uid uuid := auth.uid();
+BEGIN
+  IF v_uid IS NULL THEN
+    RETURN false;
+  END IF;
+  RETURN EXISTS (
+    SELECT 1 FROM public.user_violations v
+     WHERE v.user_id = v_uid
+       AND v.action_taken = 'pending_ban_review'
+  );
+END;
+$$;
+REVOKE ALL ON FUNCTION public.my_ban_review_is_open() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.my_ban_review_is_open() TO authenticated;

@@ -81,6 +81,8 @@ jobs:
               - "scripts/ci/client-insert-columns.sql"
               - "scripts/ci/current-date-time-zone.sql"
               - "scripts/ci/unconfirmed-email-gate.sql"
+              - "scripts/ci/definer-exec-inventory.sql"
+              - "scripts/ci/definer-exec-allowlist.json"
               - "scripts/sql/identity-linking-scenarios.sql"
               - "scripts/check-identity-linking.mjs"
 
@@ -318,6 +320,46 @@ jobs:
             exit 1
           fi
           echo "✅ canary flagged; no client-callable function in public takes a row its caller cannot read"
+
+      # Q1284 before deploy, not after. A client-callable SECURITY DEFINER
+      # function whose body never names auth.uid(), is_server_context, has_role
+      # or is_admin must be listed under "unscoped" in
+      # scripts/ci/definer-exec-allowlist.json with a reviewed reason. The live
+      # check (scripts/check-live-privileges.mjs) ran only AFTER `db push` on
+      # main: declutter_edit_listed_for_me and declutter_wanted_for_answer (both
+      # scoped through declutter_assert_member, which returns auth.uid()) went
+      # out unlisted, and every db-deploy from run 47558625983 (2026-12-05) to
+      # 47887610797 went red after applying its migrations, skipping the ban-gate,
+      # types and constraint checks behind it. Same SQL, on the replayed schema,
+      # so a PR fails instead. One direction only here (a function the replay
+      # finds unscoped and unlisted); stale entries stay a live-only check, since
+      # the replay is not prod.
+      - name: Smoke — every client-callable definer that never reads the caller is listed unscoped
+        run: |
+          set -euo pipefail
+          CANARY=$(psql -q -v ON_ERROR_STOP=1 -At -F '|' <<'SQL'
+          BEGIN;
+          CREATE FUNCTION public.zz_unscoped_canary(p uuid) RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER AS $c$ BEGIN RETURN p; END; $c$;
+          GRANT EXECUTE ON FUNCTION public.zz_unscoped_canary(uuid) TO authenticated;
+          \i scripts/ci/definer-exec-inventory.sql
+          ROLLBACK;
+          SQL
+          )
+          if ! echo "$CANARY" | grep -q "^zz_unscoped_canary(uuid)|authenticated|f$"; then
+            echo "::error::the inventory did not flag its unscoped canary — it cannot fail here, so a clean answer would mean nothing"
+            exit 1
+          fi
+          psql -q -v ON_ERROR_STOP=1 -At -F '|' -f scripts/ci/definer-exec-inventory.sql > /tmp/definer-inventory.txt
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            const rows = readFileSync("/tmp/definer-inventory.txt", "utf8").split("\n").filter(Boolean).map((l) => l.split("|"));
+            if (rows.length < 50) { console.log(`::error::replayed inventory has only ${rows.length} client-executable definer rows — refusing to report clean`); process.exit(1); }
+            const allowed = new Set(Object.keys(JSON.parse(readFileSync("scripts/ci/definer-exec-allowlist.json", "utf8")).unscoped ?? {}));
+            const missing = [...new Set(rows.filter(([, , scoped]) => scoped === "f").map(([sig]) => sig))].filter((s) => !allowed.has(s)).sort();
+            for (const s of missing) console.log(`::error::SECURITY DEFINER public.${s} is client-callable and never reads the caller (no auth.uid(), is_server_context, has_role or is_admin), but is not under "unscoped" in scripts/ci/definer-exec-allowlist.json (Q1284). db-deploy would apply it and then fail.`);
+            if (missing.length) { console.log("::error::FIX: scope it to the caller (WHERE ... = auth.uid()), or list it under \"unscoped\" with a dated reviewed reason naming how it reads the caller (e.g. through declutter_assert_member)."); process.exit(1); }
+            console.log(`✅ canary flagged; ${rows.length} client-executable definer rows, every unscoped one listed`);
+          '
 
       # Q340: authenticated held table-level INSERT on public.messages, so a
       # client could set is_system (a fake platform notice), created_at (an

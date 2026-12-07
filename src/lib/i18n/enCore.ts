@@ -107,4 +107,7 @@ export const enCore = {
   "signup.workSubtitle": "Sign up to apply for paid local jobs. Next, we'll show you open jobs near you.",
   // Fix queue Q3-05 FTU-0081: the Home skeleton's screen-reader line.
   "home.loading": "Loading…",
+  // Fix queue Q3-18 FTU-0174: what Posted and Working hold (My Jobs menu caption, tab hover title).
+  "jobs.cap.posted": "Jobs you posted",
+  "jobs.cap.working": "Jobs you applied to or are doing",
 } as const;

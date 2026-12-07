@@ -243,7 +243,9 @@ describe("every pop-up title is sentence case", () => {
     // (Q3-37 DEC-576): the reader takes its "" branch as a title; the TITLES words are a map it does not read.
     // 264 (land #5202, measured 12-7 on land/fq-1207-2312): +1 "Retake your ID photos" (IdentityCheckSheet's SheetHero
     // ternary gains its retake branch, fix queue Q4-42 FTU-0755: an admin's "retake your ID" sends the member here).
-    expect(all.length).toBe(264);
+    // 265 (fix queue 12-3 Q3-18 review, FTU-1146, rebased 12-9): +1 "Nothing on the porch?" (NoShowSheet's title for
+    // a porch buyer, t("dhs.nothingOnPorch")).
+    expect(all.length).toBe(265);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

@@ -14,17 +14,24 @@
  * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |   if (porchBuyer && handover.data?.set_out_at) return null;\n |
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx | trigger={!porchOutBuyer && pickupTimeOver( | trigger={pickupTimeOver(
  * @mutate src/components/declutter/DeclutterItemView.tsx | {t("ip.totalPickup")} | {null}
- * @mutate src/components/declutter/ItemPickupBlock.tsx | {t("pb.porchHow")} | {null}
+ * @mutate src/components/declutter/ItemPickupBlock.tsx | {t(r.hours ? "pb.porchHow" : "pb.porchHowNoHours")} | {null}
+ * @mutate src/components/declutter/ItemPickupBlock.tsx | {t(r.hours ? "pb.porchHow" : "pb.porchHowNoHours")} | {t("pb.porchHow")}
+ * @mutate src/components/declutter/BuyingOrders.tsx | && place && <div data-order-head-place=""> | && false && <div data-order-head-place="">
+ * @mutate src/components/declutter/BuyingOrders.tsx | ? "dbuy.order.pickupDetails" : "dbuy.order.orderDetails" | ? "dbuy.order.details" : "dbuy.order.details"
+ * @mutate src/components/declutter/DeclutterHandoverViews.tsx |  place={<PickupAddresses lines={order.lines} />} |
+ * @mutate src/components/declutter/DeclutterHandoverSheets.tsx | {t("dhs.weLookTap")} | {t("dhs.weLook")}
+ * @mutate src/components/declutter/DeclutterHandoverSheets.tsx | porch ? t("dhs.nothingOnPorch") :  |
+ * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |  porch={porchBuyer} |
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { readFileSync } from "node:fs";
 import type { ReactNode } from "react";
 import { blankComments } from "@/test/helpers/blankNonCode";
 
-const hand = vi.hoisted(() => ({ setOutAt: null as string | null }));
+const hand = vi.hoisted(() => ({ setOutAt: null as string | null, places: [] as unknown[] }));
 
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => false }));
 vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ gate: (_k: string, f: () => void) => f, gatedProps: () => ({}) }) }));
@@ -39,6 +46,15 @@ vi.mock("@/lib/declutter/handover", async (orig) => ({
     no_show_reported_at: null, seller_confirmed_at: null }),
   handoverPhotoUrl: async (path: string) => `https://signed.test/${path}`,
   reportNoShow: async () => ({}),
+  fetchItemPickupWindows: async () => [],
+}));
+vi.mock("@/lib/declutter/api", async (orig) => ({
+  ...(await orig<typeof import("@/lib/declutter/api")>()),
+  fetchItemHandovers: async () => ["porch"],
+}));
+vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({
+  ...(await orig<typeof import("@/lib/declutter/porchPlaces")>()),
+  fetchItemPickupPlaces: async () => hand.places,
 }));
 
 import { enDeclutter } from "@/lib/i18n/enDeclutter";
@@ -60,9 +76,10 @@ import { BuyerOrderHead, type BuyerOrderView } from "@/components/declutter/Buyi
 import type { OrderFacts } from "@/components/declutter/OrderSteps";
 import { GotItSheet } from "@/components/declutter/DeclutterHandoverSheets";
 import { NoShowButton } from "@/components/declutter/DeclutterNoShowAnswer";
+import { ItemPickupBlock } from "@/components/declutter/ItemPickupBlock";
 import type { PaidOrder } from "@/components/declutter/paidOrders";
 
-afterEach(() => { cleanup(); hand.setOutAt = null; });
+afterEach(() => { cleanup(); hand.setOutAt = null; hand.places = []; });
 
 function show(el: ReactNode) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -166,14 +183,56 @@ const view = (over: Partial<BuyerOrderView> = {}): BuyerOrderView => ({
 describe("Q3-18 the buyer's order card", () => {
   it("FTU-0811 FTU-1165: Message the seller sits beside Details on the folded card, and leaves the folded body", () => {
     render(<BuyerOrderHead view={view()} open={false} onOpen={() => {}} onClose={() => {}} talk={<button type="button">Message the seller</button>} />);
-    const details = screen.getByRole("button", { name: "Details" });
+    const details = screen.getByRole("button", { name: "Pickup details" });
     expect(details.parentElement).toContainElement(screen.getByRole("button", { name: "Message the seller" }));
     cleanup();
     render(<BuyerOrderHead view={view({ action: null, bucket: "waiting" })} open={false} onOpen={() => {}} onClose={() => {}} talk={<button type="button">Message the seller</button>} />);
-    expect(screen.getByRole("button", { name: "Details" }).parentElement).toContainElement(screen.getByRole("button", { name: "Message the seller" }));
+    expect(screen.getByRole("button", { name: "Pickup details" }).parentElement).toContainElement(screen.getByRole("button", { name: "Message the seller" }));
     const src = code(CARD);
     expect(src).toContain("talk={cancelled ? undefined : <OrderTalkButton orderId={order.orderId} side={order.side} trade={trade} quiet />}");
     expect(src).toContain('!(view && !cancelled) && <div data-order-talk-row="">');
+  });
+
+  it("FTU-1165: the Details link says Pickup details on a pickup and Order details otherwise; a booked door pickup shows where to go under the next step", () => {
+    const addr = <p>Pick it up at: 12 Oak St</p>;
+    render(<BuyerOrderHead view={view({ facts: { ...facts, booked: false } })} open={false} onOpen={() => {}} onClose={() => {}} place={addr} />);
+    expect(screen.queryByText("Pick it up at: 12 Oak St")).toBeNull(); // not booked yet: no address line
+    expect(screen.getByRole("button", { name: "Pickup details" })).toHaveAttribute("data-order-details");
+    cleanup();
+    const booked = view({ facts: { ...facts, booked: true }, action: "I got it" });
+    render(<BuyerOrderHead view={booked} open={false} onOpen={() => {}} onClose={() => {}} place={addr} />);
+    const line = screen.getByText("Pick it up at: 12 Oak St");
+    expect(line.closest("[data-order-head-place]")).not.toBeNull();
+    // Under the next-step line, above the money and the buttons.
+    const head = document.querySelector("[data-buyer-order]") as HTMLElement;
+    const order = [...head.querySelectorAll("p,button")].map((e) => e.textContent);
+    expect(order.indexOf("Pick it up at: 12 Oak St")).toBeLessThan(order.indexOf("You paid $12.00."));
+    cleanup();
+    // Done (picked up), no longer where to go.
+    render(<BuyerOrderHead view={view({ facts: { ...facts, booked: true, done: true }, action: null, bucket: "done" })} open={false} onOpen={() => {}} onClose={() => {}} place={addr} />);
+    expect(screen.queryByText("Pick it up at: 12 Oak St")).toBeNull();
+    cleanup();
+    // Open, the address is in Details already: said once.
+    render(<BuyerOrderHead view={booked} open onOpen={() => {}} onClose={() => {}} place={addr} />);
+    expect(screen.queryByText("Pick it up at: 12 Oak St")).toBeNull();
+    cleanup();
+    for (const handover of ["porch", "meetup"] as const) {
+      render(<BuyerOrderHead view={view({ facts: { ...facts, handover, booked: true } })} open={false} onOpen={() => {}} onClose={() => {}} place={addr} />);
+      expect(screen.getByRole("button", { name: "Pickup details" })).toBeTruthy();
+      expect(screen.queryByText("Pick it up at: 12 Oak St")).toBeNull(); // the address line is the door pickup's
+      cleanup();
+    }
+    for (const handover of ["delivery", "seller_delivery", "ship"] as const) {
+      render(<BuyerOrderHead view={view({ facts: { ...facts, handover } })} open={false} onOpen={() => {}} onClose={() => {}} place={addr} />);
+      expect(screen.getByRole("button", { name: "Order details" })).toBeTruthy();
+      expect(screen.queryByRole("button", { name: "Pickup details" })).toBeNull();
+      cleanup();
+    }
+    expect(enDeclBuy["dbuy.order.pickupDetails"]).toBe("Pickup details");
+    expect(enDeclBuy["dbuy.order.orderDetails"]).toBe("Order details");
+    expect(esDeclPanels["dbuy.order.pickupDetails"]).toBe("Detalles de la recogida");
+    expect(esDeclPanels["dbuy.order.orderDetails"]).toBe("Detalles del pedido");
+    expect(code(CARD)).toContain(" place={<PickupAddresses lines={order.lines} />}");
   });
 
   it("FTU-0803: in the 24-hour check window the card line and its button use the refund words, outside Details", () => {
@@ -181,20 +240,26 @@ describe("Q3-18 the buyer's order card", () => {
     const done = view({ facts: { ...facts, done: true, checkOpen: true }, action: null, bucket: "done" });
     render(<BuyerOrderHead view={done} open={false} onOpen={() => {}} onClose={() => {}} onProblem={() => {}} />);
     expect(screen.getByRole("button", { name: "Something wrong?" })).toHaveAttribute("data-order-something-wrong");
-    expect(screen.getByRole("button", { name: "Details" })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("button", { name: "Pickup details" })).toHaveAttribute("aria-expanded", "false");
     expect(code(CARD)).toContain("onProblem={refundRequests && items > 0 ? () => { setOpen(true); goToRefund(); } : undefined}");
   });
 
-  it("FTU-1148: the I got it sheet's other button says what it is and that we look before anyone is paid", () => {
+  it("FTU-1148: the I got it sheet's other button says what it is, and the line under the note names that button", () => {
     show(<GotItSheet open onOpenChange={() => {}} orderId="o1" porch={false} who="Dana" pending={false} onConfirm={() => {}} onProblem={() => {}} />);
     expect(screen.getByRole("button", { name: "Something's wrong with it" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Something's not right" })).toBeNull();
-    expect(screen.getByText("We'll look at it before anyone is paid.")).toHaveAttribute("data-got-it-we-look");
+    const we = screen.getByText("Tap Something's wrong with it and we'll look before anyone is paid.");
+    expect(we).toHaveAttribute("data-got-it-we-look");
+    // The line names the button it explains, word for word, so "it" never points at the refund note above it.
+    expect(we.textContent).toContain(screen.getByRole("button", { name: "Something's wrong with it" }).textContent ?? "\u0000");
+    expect(screen.queryByText("We'll look at it before anyone is paid.")).toBeNull();
     cleanup();
     show(<GotItSheet open onOpenChange={() => {}} orderId="o1" porch={false} free who="Dana" pending={false} onConfirm={() => {}} onProblem={() => {}} />);
-    expect(screen.queryByText("We'll look at it before anyone is paid.")).toBeNull();
+    expect(document.querySelector("[data-got-it-we-look]")).toBeNull();
     expect(screen.getByText(enDeclBuy["dhs.gotItFree2"])).toBeInTheDocument();
-    for (const k of ["dhs.wrongWithIt", "dhs.weLook", "dhs.gotItFree2"] as const) { plain(enDeclBuy[k]); expect(esDeclPanels[k]).toBeTruthy(); }
+    expect(esDeclPanels["dhs.weLookTap"]).toBe("Toque Algo está mal con el artículo y lo revisaremos antes de que se le pague a nadie.");
+    expect(esDeclPanels["dhs.weLookTap"]).toContain(esDeclPanels["dhs.wrongWithIt"]);
+    for (const k of ["dhs.wrongWithIt", "dhs.weLookTap", "dhs.gotItFree2"] as const) { plain(enDeclBuy[k]); expect(esDeclPanels[k]).toBeTruthy(); }
   });
 });
 
@@ -212,7 +277,20 @@ describe("Q3-18 the porch pickup moment", () => {
     cleanup();
     hand.setOutAt = null;
     show(<NoShowButton order={porchOrder} slotStart={longAgo} who="Dana" />);
-    expect(await screen.findByRole("button", { name: "It wasn't put out" })).toHaveAttribute("data-no-show-button");
+    const btn = await screen.findByRole("button", { name: "It wasn't put out" });
+    expect(btn).toHaveAttribute("data-no-show-button");
+    // The sheet it opens asks the same thing: nothing on the porch, never "didn't show".
+    fireEvent.click(btn);
+    const sheet = await screen.findByRole("dialog");
+    expect(within(sheet).getByText("Nothing on the porch?")).toBeInTheDocument();
+    expect(within(sheet).queryByText(/didn't show/)).toBeNull();
+    expect(enDeclBuy["dhs.nothingOnPorch"]).toBe("Nothing on the porch?");
+    expect(esDeclPanels["dhs.nothingOnPorch"]).toBe("¿No hay nada en el porche?");
+    cleanup();
+    // A door pickup's buyer keeps "They didn't show" and its sheet's title.
+    show(<NoShowButton order={{ ...porchOrder, handover: "pickup_home" }} slotStart={longAgo} who="Dana" />);
+    fireEvent.click(await screen.findByRole("button", { name: enDeclBuy["dns.theyDidntShow"] }));
+    expect(within(await screen.findByRole("dialog")).getByText("Dana didn't show?")).toBeInTheDocument();
     expect(enDeclBuy["dns.notPutOut"]).toBe("It wasn't put out");
     expect(esDeclPanels["dns.notPutOut"]).toBeTruthy();
   });
@@ -248,6 +326,27 @@ describe("Q3-18 the item page", () => {
     const item = code("src/components/declutter/DeclutterItemView.tsx");
     expect(item).toContain('{it.current_price_cents > 0 && !isSeller && !boughtByMe && forSale && soldCents === null && <span data-item-total-note="" className="mt-0.5 text-ds-13 font-medium text-muted-foreground">{t("ip.totalPickup")}</span>}');
     const block = code("src/components/declutter/ItemPickupBlock.tsx");
-    expect(block).toContain('{r.way === "porch" && !isSeller && !free && <p className="text-sm text-muted-foreground" data-item-porch-how="">{t("pb.porchHow")}</p>}');
+    expect(block).toContain('{r.way === "porch" && !isSeller && !free && <p className="text-sm text-muted-foreground" data-item-porch-how="">{t(r.hours ? "pb.porchHow" : "pb.porchHowNoHours")}</p>}');
+    // V-212 review: with no hours line (still loading, or the seller saved none), the words never say "these hours".
+    expect(enDeclPanels["pb.porchHowNoHours"]).toBe("The seller leaves it on their porch for you. No need to meet.");
+    expect(enDeclPanels["pb.porchHowNoHours"]).not.toMatch(/hours/i);
+    expect(esDeclPanels["pb.porchHowNoHours"]).toBe("El vendedor se lo deja en su porche. No hace falta verse.");
+    plain(enDeclPanels["pb.porchHowNoHours"]);
+  });
+
+  it("V-212 review: a porch row with no hours line never says \"these hours\"; with hours it does", async () => {
+    const block = (readTimes: boolean) => show(<ItemPickupBlock itemId="i1" sellerId="s1" guest={false} porchOk areaLabel="Mid City" free={false} isSeller={false} showAddressNote readTimes={readTimes} />);
+    // The seller saved no times (nothing to read): the porch row has no hours line.
+    block(false);
+    const how = await waitFor(() => { const el = document.querySelector("[data-item-porch-how]"); expect(el).not.toBeNull(); return el as HTMLElement; });
+    expect(document.querySelector('[data-item-pickup-hours="porch"]')).toBeNull();
+    expect(how.textContent).toBe("The seller leaves it on their porch for you. No need to meet.");
+    expect(how.textContent).not.toMatch(/these hours/);
+    cleanup();
+    // With the place's hours under it, the porch words point at them.
+    hand.places = [{ label: null, area: "Mid City", weekdays: [1], windows: [{ weekday: 1, starts: "09:00", ends: "17:00" }] }];
+    block(true);
+    await waitFor(() => expect(document.querySelector('[data-item-pickup-hours="porch"]')).not.toBeNull());
+    expect(document.querySelector("[data-item-porch-how]")?.textContent).toBe(enDeclPanels["pb.porchHow"]);
   });
 });

@@ -224,7 +224,7 @@ export function GotItSheet({
           <Note>{free ? t("dhs.gotItFree2") : t("dhs.gotItPaid", { who: whoWords(who), Who: WhoWords(who) })}</Note>
           {/* FTU-1148 (fix queue 12-03): this button asks Louisiana Helpr to look (a problem report), not the seller for a
               refund, so it says what it is for and what happens. */}
-          {!free && <p className="mt-2 text-ds-13 text-muted-foreground" data-got-it-we-look="">{t("dhs.weLook")}</p>}
+          {!free && <p className="mt-2 text-ds-13 text-muted-foreground" data-got-it-we-look="">{t("dhs.weLookTap")}</p>}
         </div>
         <SheetFooter>
           <SheetSecondaryAction onClick={onProblem} disabled={pending}>{t("dhs.wrongWithIt")}</SheetSecondaryAction>
@@ -279,10 +279,13 @@ export function NoShowSheet({
   pending,
   onConfirm,
   free = false,
+  porch = false,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   side: "buyer" | "seller";
+  /** FTU-1146: a porch buyer; nobody meets on a porch pickup, so the title asks about the porch. */
+  porch?: boolean;
   /** The other person's first name, or their role. */
   who: string;
   /** A free item: nothing was paid, so no money words (deep audit part 2, B2-2). */
@@ -293,7 +296,7 @@ export function NoShowSheet({
   return (
     <Sheet open={open} onOpenChange={(o) => { if (!pending) onOpenChange(o); }}>
       <SheetContent side="bottom" floor onOpenAutoFocus={focusSheetItself} className="max-h-[90dvh] overflow-y-auto" data-no-show-sheet="">
-        <SheetHero title={side === "seller" ? t("dhs.didntPickUp", { Who: WhoWords(who) }) : t("dhs.didntShow", { Who: WhoWords(who) })} />
+        <SheetHero title={side === "seller" ? t("dhs.didntPickUp", { Who: WhoWords(who) }) : porch ? t("dhs.nothingOnPorch") : t("dhs.didntShow", { Who: WhoWords(who) })} />
         {side === "seller" ? (
           <ul className="space-y-2 text-ds-14" data-no-show-rules="seller">
             <li>{t("dhs.ns.firstMiss", { who: whoWords(who) })}</li>

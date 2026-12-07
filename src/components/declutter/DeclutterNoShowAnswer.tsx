@@ -96,7 +96,7 @@ export function NoShowButton({ order, slotStart, who, quiet = false }: { order: 
       <Button type="button" variant={quiet ? "link" : "outline"} size="sm" className={quiet ? "px-0 text-ds-14 font-semibold" : "text-sm font-semibold"} disabled={report.isPending} onClick={() => setAsking(true)} data-no-show-button="">
         {t(porchBuyer ? "dns.notPutOut" : "dns.theyDidntShow")}
       </Button>
-      <NoShowSheet open={asking} onOpenChange={setAsking} side={order.side} who={who} free={order.lines.every((l) => l.price_cents === 0)} pending={report.isPending} onConfirm={() => report.mutate()} />
+      <NoShowSheet open={asking} onOpenChange={setAsking} side={order.side} porch={porchBuyer} who={who} free={order.lines.every((l) => l.price_cents === 0)} pending={report.isPending} onConfirm={() => report.mutate()} />
     </div>
   );
 }

@@ -246,7 +246,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
           (delivery has its own, in OrderDeliveryPanel). */}
       {view && <BuyerOrderHead view={view} standing={problem ? null : refundStanding(refundStatus, fullRefund, refund.data?.request)} refundOpen={refundIsOpen(refundStatus)} refundOffered={refundStatus === "offered"} open={open} onOpen={() => setOpen(true)} onClose={() => { setOpen(false); setAskFor(null); }}
         onProblem={refundRequests && items > 0 ? () => { setOpen(true); goToRefund(); } : undefined} onWasThere={problem ? undefined : () => { setOpen(true); setProblemOpen(true); }}
-        talk={cancelled ? undefined : <OrderTalkButton orderId={order.orderId} side={order.side} trade={trade} quiet />}
+        talk={cancelled ? undefined : <OrderTalkButton orderId={order.orderId} side={order.side} trade={trade} quiet />} place={<PickupAddresses lines={order.lines} />}
         onAction={() => {
           setOpen(true);
           const what = view.action === "I got it" ? "gotIt" : view.action === "It wasn't delivered" ? "notDelivered" : null;

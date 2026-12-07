@@ -474,9 +474,9 @@ export function bucketChips(counts: Record<OrderBucket, number>) {
  * the card (the pickup panel, the address, reporting a problem, the review) opens under "Details", and the next
  * action opens it at that control.
  */
-export function BuyerOrderHead({ view, standing, refundOpen = false, refundOffered = false, open, onOpen, onClose, onAction = onOpen, onProblem, onWasThere, talk }: {
+export function BuyerOrderHead({ view, standing, refundOpen = false, refundOffered = false, open, onOpen, onClose, onAction = onOpen, onProblem, onWasThere, talk, place }: {
   view: BuyerOrderView; open: boolean; onOpen: () => void; onClose: () => void; /** FTU-0802: "I was there" under the rebook line opens the card's problem form; FTU-1145: so does "I didn't get it" once the seller says it changed hands. */ onWasThere?: () => void;
-  /** FTU-0811: "Message the seller", beside Details (never folded away). */ talk?: ReactNode;
+  /** FTU-0811: "Message the seller", beside Details (never folded away). FTU-1165: `place`, a booked door pickup's address. */ talk?: ReactNode; place?: ReactNode;
   /** DEC-248: inside the 24 hours to check it, "Something wrong?" opens Details at Ask for a refund. */
   onProblem?: () => void;
   /** F366 (rest): a refund still being worked out; the step bar ends on "Refund asked", never "Done". */
@@ -493,7 +493,7 @@ export function BuyerOrderHead({ view, standing, refundOpen = false, refundOffer
   const action = view.action ?? (refundOffered && !view.facts.cancelled ? SEE_OFFER : null);
   const details = (
     <Button type="button" variant="link" size="sm" className="px-0 text-sm font-semibold underline decoration-current underline-offset-2 text-[color:inherit]" aria-expanded={open} onClick={open ? onClose : onOpen} data-order-details="">
-      {open ? t("dbuy.order.hideDetails") : t("dbuy.order.details")}
+      {open ? t("dbuy.order.hideDetails") : t(PICKUP_KINDS.includes(view.facts.handover) ? "dbuy.order.pickupDetails" : "dbuy.order.orderDetails")}
     </Button>
   );
   // Area 05 #13: with no main button, Details sits at the end of the money line instead of on a row of its own.
@@ -505,6 +505,7 @@ export function BuyerOrderHead({ view, standing, refundOpen = false, refundOffer
       {!view.facts.cancelled && <OrderSteps facts={view.facts} refundOpen={refundOpen} refundOffered={refundOffered} />}
       <NextStep value={standing ? { who: "info", text: standing } : view.next} className="!text-ds-14" />
       {onWasThere && !standing && ((view.facts.rebook && orderStepAt(view.facts) === 0) || view.facts.sellerConfirmed) && !view.facts.problem && !view.facts.cancelled && !view.facts.done && <Button type="button" variant="link" size="sm" className="px-0 text-sm font-semibold underline decoration-current underline-offset-2 text-[color:inherit]" onClick={onWasThere} {...(view.facts.sellerConfirmed ? { "data-not-got": "" } : { "data-was-there": "" })}>{t(view.facts.sellerConfirmed ? "dbuy.nx.notGot" : "dbuy.nx.wasThere")}</Button>}
+      {!open && view.facts.handover === "pickup_home" && view.facts.booked && !view.facts.done && !view.facts.cancelled && place && <div data-order-head-place="">{place}</div>}
       {/* FTU-1163: the tracker's "Helpr found" step, said once in plain words until the item is picked up. */}
       {view.facts.handover === "delivery" && !view.facts.cancelled && !view.facts.done && orderStepAt(view.facts) <= 1 && <p className="text-ds-12 text-muted-foreground" data-helpr-explained="">{t("dbuy.q4.helprIs")}</p>}
       {lone ? (
@@ -534,8 +535,8 @@ export function BuyerOrderHead({ view, standing, refundOpen = false, refundOffer
   );
 }
 
-/** Area 05 #5: the button a part-refund offer puts on the card. */
-const SEE_OFFER = "See the offer";
+/** Area 05 #5: the button a part-refund offer puts on the card. FTU-1165: the handovers whose Details are "Pickup details". */
+const SEE_OFFER = "See the offer"; const PICKUP_KINDS: readonly OrderHandover[] = ["porch", "pickup_home", "meetup"];
 
 /** Area 05 #1: buyerNextAction's English names, in the member's language at render (the rule keeps the English). */
 const ACTION_KEYS: Record<string, MsgKey> = {

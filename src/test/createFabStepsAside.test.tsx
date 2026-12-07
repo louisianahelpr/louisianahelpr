@@ -90,7 +90,7 @@ describe("2. My Jobs, My Shops and My Homes count their to-dos, as My Declutter 
     expect(todos).toContain("id: `a-${a.id}`,");
     const jobs = code("src/pages/jobs/JobsSection.tsx");
     expect(jobs).toContain("const todoFor = { posted: todo.jobsPosted, working: todo.jobsWorking } as const;");
-    expect(jobs).toContain("to: `/jobs?tab=${t.value}`, count: todoFor[t.value] })),");
+    expect(jobs).toContain("to: `/jobs?tab=${t.value}`, count: todoFor[t.value], caption: tr(JOBS_TAB_CAPTIONS[t.value]) })),");
   });
 
   it("Shops: Shop carries my shop's orders waiting for an answer", () => {

@@ -532,6 +532,11 @@ export const enDeclBuy = {
   "dhs.weLook": "We'll look at it before anyone is paid.",
   "dhs.gotItFree2": "Tap I got it once you have it. If something is wrong, tap Something's wrong with it first.",
   "dns.notPutOut": "It wasn't put out",
+  // Fix queue Q3-18 review: FTU-1165 (the Details link says what it opens), FTU-1148 (the line names the button), FTU-1146 (porch title).
+  "dbuy.order.pickupDetails": "Pickup details",
+  "dbuy.order.orderDetails": "Order details",
+  "dhs.weLookTap": "Tap Something's wrong with it and we'll look before anyone is paid.",
+  "dhs.nothingOnPorch": "Nothing on the porch?",
 } as const;
 
 addEnglish(enDeclBuy);

@@ -17,8 +17,8 @@ const base = { status: "agreed", returned_at: null } as const;
 
 describe("F364: the order row says what the refund came to", () => {
   it("a part refund names the money back, paid or on its way", () => {
-    expect(refundStanding("agreed", false, { ...base, refund_cents: 1200, refund_status: "succeeded" })).toBe("Partly refunded: $12 back to your card.");
-    expect(refundStanding("agreed", false, { ...base, refund_cents: 1200, refund_status: "pending" })).toBe("Partly refunded: $12 is on its way back to your card.");
+    expect(refundStanding("agreed", false, { ...base, refund_cents: 1200, refund_status: "succeeded" })).toBe("Partly refunded: $12 back to you.");
+    expect(refundStanding("agreed", false, { ...base, refund_cents: 1200, refund_status: "pending" })).toBe("Partly refunded: $12 is on its way back to you.");
   });
 
   it("a full refund still reads as before; a part refund with no amount yet stays quiet", () => {

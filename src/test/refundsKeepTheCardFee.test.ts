@@ -93,7 +93,7 @@
  * (M1 fee zeroed for one reason, M8 kept fee shrunk, M4 a caller passing no fee, M9 a caller recording our-mistake,
  * M5 the fee estimate, note 1 the reader projection); table statements (M2 an UPDATE, M6 a trigger, an order
  * card-fee UPDATE); the site (M3 the fee handed to the SQL, M12 a second amount spread in).
- * @mutate supabase/migrations/20261207234000_declutter_paid_notice_24_hours.sql | 'duplicate_payment', p_amount_cents, p_card_fee_cents)); | 'order_closed', p_amount_cents, 0));
+ * @mutate supabase/migrations/20261208002317_declutter_seller_paid_next_step.sql | 'duplicate_payment', p_amount_cents, p_card_fee_cents)); | 'order_closed', p_amount_cents, 0));
  * @mutate supabase/migrations/20261105042758_declutter_gift_refund_rows.sql |     v_fee := least(v_fee, p_paid_cents - 1); |     v_fee := least(v_fee, p_paid_cents - 1);\n    IF p_reason = 'admin_no_fault' THEN v_fee := 0; END IF;
  * @mutate supabase/migrations/20261105042758_declutter_gift_refund_rows.sql |     v_kept := v_order.premium_cents; |     v_kept := v_order.premium_cents;\n    v_kept := 1;
  * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql | v_fee_reason, o.total_cents - v_reserved - v_ship,\n    public.declutter_card_fee_left(o.card_fee_cents, o.total_cents, v_reserved)); | v_fee_reason, o.total_cents - v_reserved - v_ship,\n    0);
@@ -778,7 +778,10 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // Q3-38 / FTU-0814 (20261207234000, fix queue 12-03 review): notice wording only. The seller's "Buyer paid" line says
       // "You're paid 24 hours after the handover."; the body is otherwise the 20261109224952 one byte for byte
       // (src/test/pglite/q338PaidNotice24Hours.pglite.mjs compares prosrc). No reason, amount, fee or refund path changed.
-      declutter_mark_order_paid: "20261207234000_declutter_paid_notice_24_hours.sql d5bba82e3a5ff907",
+      // DEC-135 (20261208002317, fix queue 1203 Q4-10): notice wording only. One assignment before the notices adds a next
+      // step to the seller's "Buyer paid" words (v_pickup); the body is otherwise 20261207234000 byte for byte
+      // (src/test/pglite/declutterSellerPaidNextStep.pglite.mjs compares prosrc). No reason, amount, fee or refund path changed.
+      declutter_mark_order_paid: "20261208002317_declutter_seller_paid_next_step.sql a1912db0a3d35f60",
       // Owner 11-01 (B103, 20261101181129; lh-money-escrow via the lead): the giver's pick turns the asked time into a
       // paid FREE order ($0, card_fee_cents = 0, no payment) with its booking; it records no refund and moves no money.
       // A3-57 (20261102011547, Builder 125; re-pinned by Builder 151 after a line diff against 20261101181129): ONE

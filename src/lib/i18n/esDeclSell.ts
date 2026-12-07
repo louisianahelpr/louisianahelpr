@@ -587,7 +587,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "ddv.route.returnShort": "devolver",
   "ddv.route.returnPlace": "De vuelta a la puerta del vendedor",
   "ddv.route.returnWhen": "Devuélvalo como a las {time}",
-  "dpr.dec.refundAmt.buyer": "Le estamos reembolsando {amount}. Aparece en su estado de cuenta en 5 a 10 días hábiles.",
+  "dpr.dec.refundAmt.buyer": "Le estamos reembolsando {amount}. Vuelve por donde pagó; un reembolso a la tarjeta aparece en su estado de cuenta en 5 a 10 días hábiles.",
   "dsc.more.move": "Venta por mudanza",
   "dsc.more.moveLine": "Publique todo antes de la fecha de su mudanza. Los compradores lo ven como una sola venta.",
   "dsc.more.helprLine": "Contrate a un Helpr local para tomar las fotos y publicarlo. Usted fija lo que le paga.",

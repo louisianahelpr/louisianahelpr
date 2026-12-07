@@ -9,6 +9,13 @@
  * @mutate src/components/declutter/OrderSteps.tsx | ((!!f.gotItOpen \|\| !!f.sellerConfirmed) && !f.pickedUp) | (!!f.gotItOpen && !f.pickedUp)
  * @mutate src/components/declutter/BuyingOrders.tsx | .sort((a, b) => a.r - b.r \|\| b.n - a.n \|\| a.i - b.i) | .sort((a, b) => a.r - b.r \|\| a.i - b.i)
  * @mutate src/components/declutter/BuyingOrders.tsx |   if (!closedAfterPaying && back != null && back > 0 && !trade && !free) { |   if (false) {
+ * @mutate src/lib/i18n/enDeclBuy.ts |   "dbuy.cx.statement": " It goes back the way you paid: gift card money to your gift balance, card money to your card in 5-10 business days.", |   "dbuy.cx.statement": " It shows on your statement in 5-10 business days.",
+ * @mutate src/lib/i18n/enDeclBuy.ts |   "dbuy.cx.refunded": "Cancelled. {amount} was refunded.", |   "dbuy.cx.refunded": "Cancelled. {amount} was refunded to your card.",
+ * @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |      OR public.is_test_subject(p_buyer) IS DISTINCT FROM public.is_test_subject(o_seller_id) THEN |      THEN
+ * @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |                 AND public.is_test_subject(p_buyer) IS DISTINCT FROM public.is_test_subject(i.seller_id)) THEN |                 AND false) THEN
+ * @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |   IF public.is_test_subject(v_uid) IS DISTINCT FROM public.is_test_subject(v_ok.o_seller_id) THEN |   IF false THEN
+ * @mutate supabase/migrations/20261208002317_declutter_seller_paid_next_step.sql |         THEN 'A Helpr picks it up from you and brings it to them. Open Selling to see when.' |         THEN NULL
+ * @mutate supabase/migrations/20261208002317_declutter_seller_paid_next_step.sql |         THEN 'Once it''s out, post a photo of it from Selling. That photo is how you get paid.' |         THEN NULL
  */
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -25,6 +32,13 @@ import type { GiftCardRow } from "@/pages/profile/giftCards/types";
 import { BuyerOrderHead, EndedLine, buyerNextAction, buyerNextStep, buyerOrderFacts, byBucket, finishesByItself, type BuyerOrderView } from "@/components/declutter/BuyingOrders";
 import { orderBucket, orderWaitsOnYou, type OrderFacts } from "@/components/declutter/OrderSteps";
 import type { CartLine } from "@/lib/declutter/api";
+import { enDeclRefund } from "@/lib/i18n/enDeclRefund";
+import { esDeclRefund } from "@/lib/i18n/esDeclRefund";
+import { enDeclSell } from "@/lib/i18n/enDeclSell";
+import { esDeclSell } from "@/lib/i18n/esDeclSell";
+import { noticeInSpanish } from "@/lib/i18n/noticeEs";
+import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
+import { blankSqlComments } from "@/test/helpers/blankNonCode";
 
 const AI_TELLS = /—|seamless|effortless|elevate|unlock|empower|journey/i;
 
@@ -174,5 +188,75 @@ describe("DEC-137: an ended line never says 'Nothing was charged' over a charge 
   it("DEC-137: never paid: still 'Nothing was charged'", () => {
     render(<EndedLine line={line()} back={null} />);
     expect(screen.getByText(/The time to check out ran out\. Nothing was charged\./)).toBeInTheDocument();
+  });
+});
+
+describe("FTU-1155: a refund that went back to a gift balance is never called a card refund on a statement", () => {
+  const keys = ["dbuy.cx.refundedOn", "dbuy.cx.refunded", "dbuy.cx.paymentOn", "dbuy.cx.payment", "dbuy.rf.returnedOnWay", "dbuy.rf.partGot", "dbuy.rf.partOnWay"] as const;
+  it("FTU-1155: the cancelled line and the refund lines say where each kind of money goes, English and Spanish", () => {
+    for (const k of keys) {
+      expect(enDeclBuy[k], k).not.toMatch(/your card|statement/);
+      expect(esDeclPanels[k], k).not.toMatch(/su tarjeta|estado de cuenta/);
+    }
+    expect(enDeclBuy["dbuy.cx.statement"]).toBe(" It goes back the way you paid: gift card money to your gift balance, card money to your card in 5-10 business days.");
+    expect(esDeclPanels["dbuy.cx.statement"]).toMatch(/saldo de regalo/);
+    expect(enDeclRefund["drf.takeBody"]).toBe("{amount} comes back to you the way you paid, and you keep the item. This ends your refund request.");
+    expect(esDeclRefund["drf.takeBody"]).not.toMatch(/a su tarjeta/);
+    expect(enDeclSell["dpr.dec.refundAmt.buyer"]).toMatch(/goes back the way you paid; a card refund shows/);
+    expect(esDeclSell["dpr.dec.refundAmt.buyer"]).toMatch(/Vuelve por donde pagó/);
+    for (const k of [...keys, "dbuy.cx.statement"] as const) expect(enDeclBuy[k]).not.toMatch(AI_TELLS);
+  });
+
+  it("FTU-1155: the order card's cancelled step reads the new words", () => {
+    const step = buyerNextStep({ handover: "pickup_home", side: "buyer", cancelled: true } as OrderFacts, null);
+    expect(step.text).toBe("Cancelled. Your payment was refunded. It goes back the way you paid: gift card money to your gift balance, card money to your card in 5-10 business days.");
+  });
+});
+
+describe("DEC-127: a test account never holds, takes or trades for a real member's item", () => {
+  const defs = effectiveDefs("supabase/migrations");
+  const body = (n: string) => blankSqlComments(defs.get(n)?.stmt ?? "");
+  it("DEC-127: the lock (Buy now, offers, bundle asks) refuses a test-vs-real pair as item_not_found", () => {
+    expect(body("declutter_lock_buyable_item")).toMatch(/OR public\.is_test_subject\(p_buyer\) IS DISTINCT FROM public\.is_test_subject\(o_seller_id\) THEN\s+RAISE EXCEPTION 'item_not_found' USING ERRCODE = 'PT404'/);
+  });
+  it("DEC-127: declutter_take_item (accepted offers, free claims) refuses it before the item is reserved", () => {
+    const b = body("declutter_take_item");
+    const guard = b.search(/public\.is_test_subject\(p_buyer\) IS DISTINCT FROM public\.is_test_subject\(i\.seller_id\)\) THEN\s+RAISE EXCEPTION 'item_not_found'/);
+    expect(guard).toBeGreaterThan(0);
+    expect(guard).toBeLessThan(b.indexOf("SET status = 'reserved'"));
+  });
+  it("DEC-127: declutter_offer_swap refuses it before any trade row is written", () => {
+    const b = body("declutter_offer_swap");
+    const guard = b.search(/IF public\.is_test_subject\(v_uid\) IS DISTINCT FROM public\.is_test_subject\(v_ok\.o_seller_id\) THEN\s+RAISE EXCEPTION 'item_not_found'/);
+    expect(guard).toBeGreaterThan(0);
+    expect(guard).toBeLessThan(b.indexOf("INSERT INTO public.declutter_swap_offers"));
+  });
+});
+
+describe("DEC-135: the seller's Buyer paid bell says what to do next for every handover", () => {
+  const paid = blankSqlComments(effectiveDefs("supabase/migrations").get("declutter_mark_order_paid")?.stmt ?? "");
+  const STEPS = [
+    "Once it''s out, post a photo of it from Selling. That photo is how you get paid.",
+    "They pick a time to meet next, and we''ll tell you when they do.",
+    "They pick a pickup time next, and we''ll tell you when they do.",
+    "A Helpr picks it up from you and brings it to them. Open Selling to see when.",
+    "You deliver it. Open Selling to see the day and time.",
+    "Ship it as shown in Selling.",
+  ];
+  it("DEC-135: the newest declutter_mark_order_paid has one next step per handover, before the Buyer paid notice", () => {
+    for (const step of STEPS) {
+      const at = paid.indexOf(`'${step}'`);
+      expect(at, step).toBeGreaterThan(0);
+      expect(at).toBeLessThan(paid.indexOf("'Buyer paid'"));
+    }
+  });
+  it("DEC-135: each new bell reads in Spanish too, and the English reads plain", () => {
+    const en = (step: string) => `The buyer paid $30 for "Lamp". ${step.replace(/''/g, "'")} You're paid 24 hours after the handover.`;
+    for (const step of STEPS.slice(1)) {
+      const es = noticeInSpanish(en(step));
+      expect(es, step).toMatch(/^El comprador pagó \$30 por "Lamp"\. .+ Le pagamos 24 horas después de la entrega\.$/);
+      expect(en(step)).not.toMatch(AI_TELLS);
+    }
+    expect(noticeInSpanish(en(`Pickup Thu 12/4, 3–5 PM. Have it ready on the porch. ${STEPS[0]}`))).toMatch(/Cuando lo deje afuera, suba una foto desde Vendiendo\. Esa foto es la que le permite cobrar\./);
   });
 });

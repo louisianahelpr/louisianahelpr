@@ -25,7 +25,7 @@
  * @mutate src/components/declutter/DeclutterPickupTimes.tsx |       const range = ws[0] ? { starts: ws[0].starts, ends: ws[0].ends } : firstRange; |       const range = ws[0] ? { starts: ws[0].starts, ends: ws[0].ends } : DEFAULT_RANGE;
  * @mutate src/components/declutter/DeclutterPickupTimes.tsx |           <RangeRow idBase="pw-first" w={firstRange} onChange={setFirstRange} /> |
  * @mutate src/lib/i18n/enDeclSell.ts | "ddv.payA": "A {miles}-mile trip (seller to buyer) pays you", | "ddv.payA": "A {miles}-mile trip pays you",
- * @mutate supabase/migrations/20261207234000_declutter_paid_notice_24_hours.sql | %sYou''re paid 24 hours after the handover.' | %sYou get paid after the handover.'
+ * @mutate supabase/migrations/20261208002317_declutter_seller_paid_next_step.sql | %sYou''re paid 24 hours after the handover.' | %sYou get paid after the handover.'
  * @mutate supabase/functions/_shared/noticeEs.ts | 'El comprador pagó {amount} por "{q}". Le pagamos 24 horas después de la entrega.' | 'The buyer paid {amount} for "{q}". You\'re paid 24 hours after the handover.'
  * @mutate src/components/declutter/SellerSetup.tsx | data-setup-saved-times="">\n | data-setup-saved-times="">\n            <h2>When buyers can come</h2>\n
  */
@@ -112,7 +112,7 @@ describe("Q3-38 edge: the seller's \"You sold\" email", () => {
     // Sat Dec 5 2026, 9-11 AM Central (CST, UTC-6).
     const r = await pay({ handover: "porch", pickup_slot_start: "2026-12-05T15:00:00Z", pickup_slot_end: "2026-12-05T17:00:00Z" }, READY);
     expect(r?.props.message).toBe(
-      'You sold "Lamp" for $24.00. The buyer has paid. Pickup: Sat, Dec 5 from 9:00 AM to 11:00 AM Central. You\'re paid 24 hours after the handover if the buyer reports no problem.',
+      'You sold "Lamp" for $24.00. The buyer has paid. Pickup: Sat, Dec 5 from 9:00 AM to 11:00 AM Central. Once it\'s out, post a photo of it from the sale. That photo is how you get paid. You\'re paid 24 hours after the handover if the buyer reports no problem.',
     );
     expect(r?.props.message).not.toMatch(/as planned/);
     expect(r?.props.actionUrl).toMatch(new RegExp(`/declutter\\?tab=selling&order=${ORDER}$`));
@@ -143,7 +143,7 @@ describe("Q3-38 edge: the seller's \"You sold\" email", () => {
 
   it("FTU-0572: the Spanish email has the same branches", async () => {
     const r = await pay({ handover: "porch", pickup_slot_start: "2026-12-05T15:00:00Z", pickup_slot_end: "2026-12-05T17:00:00Z" }, { ...READY, language: "es" });
-    expect(r?.props.message).toMatch(/^Vendió "Lamp" por \$24\.00\. El comprador ya pagó\. Recogida: .+\(hora del centro\)\. Le pagamos 24 horas después de la entrega/);
+    expect(r?.props.message).toMatch(/^Vendió "Lamp" por \$24\.00\. El comprador ya pagó\. Recogida: .+\(hora del centro\)\. Cuando lo deje afuera, suba una foto desde la venta\. Esa foto es la que le permite cobrar\. Le pagamos 24 horas después de la entrega/);
     expect(r?.props.actionLabel).toBe("Ver la venta");
     expect(queuedEmails.some((e) => (e as { templateName?: string }).templateName === "declutter_sold")).toBe(true);
   });

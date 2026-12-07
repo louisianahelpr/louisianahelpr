@@ -36,7 +36,7 @@ export const esDeclRefund: Record<keyof typeof enDeclRefund, string> = {
   "drf.takeTitle": "¿Aceptar que le devuelvan {amount}?",
   "drf.askAdminBtn": "Pedírselo a Louisiana Helpr",
   "drf.askAdminBody": "La oferta de {amount} de {who} termina, y Louisiana Helpr decide qué se le devuelve, si algo.",
-  "drf.takeBody": "{amount} vuelve a su tarjeta y usted se queda con el artículo. Con esto termina su pedido de reembolso.",
+  "drf.takeBody": "{amount} vuelve a usted por donde pagó y usted se queda con el artículo. Con esto termina su pedido de reembolso.",
   "drf.youNoAnswer": "Si no contesta para entonces, Louisiana Helpr decide.",
   "drf.agreedYou": "{who} aceptó devolverle {amount}.",
   "drf.giveBackMsg": "Devuelva el artículo; escríbale a {who} desde su pedido.",

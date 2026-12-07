@@ -605,7 +605,7 @@ export const enDeclSell = {
   "ddv.route.returnPlace": "Back to the seller's door",
   "ddv.route.returnWhen": "Take it back about {time}",
   // FTU-0819 / FTU-1178 (fix queue 12-03 Q3-43): a decided refund says how much on the buyer's card.
-  "dpr.dec.refundAmt.buyer": "We're refunding you {amount}. It shows on your statement in 5-10 business days.",
+  "dpr.dec.refundAmt.buyer": "We're refunding you {amount}. It goes back the way you paid; a card refund shows on your statement in 5-10 business days.",
   // FTU-1236 / FTU-1260 (fix queue 12-03 Q3-43): the sell chooser's More ways rows each say what they are.
   "dsc.more.move": "Moving sale",
   "dsc.more.moveLine": "List everything before your move date. Buyers see it as one sale.",

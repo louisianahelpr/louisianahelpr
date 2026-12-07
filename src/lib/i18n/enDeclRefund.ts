@@ -41,7 +41,7 @@ export const enDeclRefund = {
   "drf.takeTitle": "Take {amount} back?",
   "drf.askAdminBtn": "Ask Louisiana Helpr",
   "drf.askAdminBody": "{who}'s offer of {amount} ends, and Louisiana Helpr decides what, if anything, comes back to you.",
-  "drf.takeBody": "{amount} comes back to your card and you keep the item. This ends your refund request.",
+  "drf.takeBody": "{amount} comes back to you the way you paid, and you keep the item. This ends your refund request.",
   "drf.youNoAnswer": "If you don't answer by then, Louisiana Helpr decides.",
   "drf.agreedYou": "{who} agreed to refund you {amount}.",
   "drf.giveBackMsg": "Give the item back; message {who} from your order.",

@@ -49,7 +49,8 @@
  * @mutate src/pages/jobs/AppliedJobCard.tsx |  navigate={navigate} onOpenDispute={() => onDispute(job)} /> |  navigate={navigate} />
  * @mutate src/components/job-card/ActivityDialogs.tsx |  \|\| (props.disputeJob.is_group_job && props.disputeJob.customer_id !== props.user.id) ? "helper" | ? "helper"
  */
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { readdirSync } from "../helpers/trackedFiles";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "@testing-library/react";

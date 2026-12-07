@@ -3,11 +3,15 @@
  * V-241: visual-findings.json. FTU-0664 (same problem: FTU-1343): full-audit-findings-from-journal.json.
  *
  * @mutate src/components/declutter/SellPorchPlaces.tsx |           {noTimes ? t("lp.pp.noTimes") : <> |           {false ? t("lp.pp.noTimes") : <>
+ * @mutate src/components/declutter/FirstSalePickup.tsx | {tr(picked ? "sf.fs.times" : "sf.fs.timesNone")} | {tr("sf.fs.times")}
+ * @mutate src/components/declutter/FirstSalePickup.tsx | <PickupTimesEditor windows={windows} setWindows={pickTimes} /> | <PickupTimesEditor windows={windows} setWindows={setWindows} />
+ * @mutate src/components/declutter/SellerSetup.tsx |             {windows.length === 0 | {false
  * @mutate src/components/ReferralSection.tsx |           {!hasStripeAccount && payoutSetupAllowed ? ( |           {false ? (
  * @mutate src/components/ReferralSection.tsx |                 : payoutSetupAllowed\n |                 : false\n
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import type { ReactNode } from "react";
@@ -15,6 +19,8 @@ import { enListingParts } from "@/lib/i18n/enListingParts";
 import { esListingParts } from "@/lib/i18n/esListingParts";
 import { enAccount } from "@/lib/i18n/enAccount";
 import { esAccount } from "@/lib/i18n/esAccount";
+import { enSellForm } from "@/lib/i18n/enSellForm";
+import { esSellForm } from "@/lib/i18n/esSellForm";
 
 const h = vi.hoisted(() => ({
   windows: [] as { weekday: number; starts_local: string; ends_local: string }[],
@@ -34,6 +40,12 @@ vi.mock("@/lib/declutter/api", async (orig) => ({
   fetchMyPickupWindows: async () => h.windows,
 }));
 vi.mock("@/lib/declutter/lastSetup", () => ({ fetchLastSetup: async () => null }));
+vi.mock("@/lib/declutter/sellerDefaults", async (orig) => ({
+  ...(await orig<typeof import("@/lib/declutter/sellerDefaults")>()),
+  fetchSellerDefaults: async () => null,
+}));
+vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ underAge: false }) }));
+vi.mock("@/components/AppPage", () => ({ default: ({ title, children }: { title: string; children: ReactNode }) => <main><h1>{title}</h1>{children}</main> }));
 vi.mock("@/hooks/usePayoutSetupHireAllowed", () => ({ usePayoutSetupHireAllowed: () => h.payoutAllowed }));
 vi.mock("@/hooks/useReferralData", () => ({
   useReferralData: () => ({ data: h.referral, isLoading: false, isError: false, refetch: vi.fn() }),
@@ -43,6 +55,25 @@ vi.mock("@/lib/nativeInit", () => ({ isNativePlatform: false }));
 
 import { SellPorchPlaces } from "@/components/declutter/SellPorchPlaces";
 import ReferralSection from "@/components/ReferralSection";
+import { FirstSalePickup, useFirstSale } from "@/components/declutter/FirstSalePickup";
+import { SellerSetupGate } from "@/components/declutter/SellerSetup";
+import type { SellFlow } from "@/components/declutter/useSellFlowState";
+import type { PickupWindow } from "@/lib/declutter/api";
+
+/** Sell's Pickup box as the Sell screen runs it: useFirstSale reads the saved times, FirstSalePickup shows the box. */
+function SellFirstSaleBox() {
+  const [windows, setWindowsState] = useState<PickupWindow[]>([]);
+  const s = {
+    user: { id: "seller-1" },
+    form: { pickupAddress: "", areaLabel: "", free: false },
+    set: () => {},
+    place: { locate: async () => null, inexact: false, locating: false, shareMyLocation: () => {} },
+    windows,
+    setWindows: (next: PickupWindow[] | ((ws: PickupWindow[]) => PickupWindow[])) => setWindowsState(next),
+  } as unknown as SellFlow;
+  const first = useFirstSale(s);
+  return first.needs ? <FirstSalePickup s={s} needs={{ ...first.needs, pickup: false }} problem={null} /> : null;
+}
 
 function wrap(ui: ReactNode) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -83,6 +114,45 @@ describe("Q1-10 (12-07)", () => {
     wrap(<SellPorchPlaces card />);
     await waitFor(() => expect(document.querySelector("[data-pickup-now]")?.textContent).toContain("Every day 5:00 PM–8:00 PM"));
     expect(document.querySelector("[data-pickup-now]")!.textContent).not.toContain(enListingParts["lp.pp.noTimes"]);
+  });
+
+  it("V-241: with no pickup times saved, Sell's Pickup box says so and shows every day 5-8 PM only as a suggestion", async () => {
+    wrap(<SellFirstSaleBox />);
+    const label = await waitFor(() => {
+      const el = document.querySelector("[data-first-sale-times-label]");
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    expect(label.textContent).toBe("No pickup times yet. Suggested:");
+    expect(document.querySelector("[data-first-sale-times-line]")!.textContent).toBe("Every day 5:00 PM–8:00 PM");
+    expect(document.querySelector("[data-first-sale-times]")!.textContent).not.toContain(enSellForm["sf.fs.times"]);
+    // Once the seller changes them, they are the seller's times.
+    fireEvent.click(screen.getByRole("button", { name: "Change" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sunday" }));
+    expect(label.textContent).toBe("Buyers can come:");
+  });
+
+  it("V-241: with no pickup times saved, Set up selling says so above the day chips and picks no day", async () => {
+    wrap(<SellerSetupGate><p>form</p></SellerSetupGate>);
+    const none = await waitFor(() => {
+      const el = document.querySelector("[data-setup-no-times]");
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    expect(none.textContent).toBe("No pickup times yet.");
+    expect(document.querySelectorAll("[data-day-chip][aria-pressed='true']").length).toBe(0);
+    fireEvent.click(screen.getByRole("button", { name: "Saturday" }));
+    expect(document.querySelector("[data-setup-no-times]")).toBeNull();
+  });
+
+  it("V-241: all three screens open with the same 'No pickup times yet', in English and Spanish", () => {
+    const en = enSellForm as Record<string, string>;
+    const es = esSellForm as Record<string, string>;
+    for (const k of ["sf.fs.timesNone", "sf.fs.setupNoTimes"]) {
+      expect(en[k], k).toMatch(/^No pickup times yet\./);
+      expect(es[k], k).toMatch(/^Todavía no tiene horarios de recogida\./);
+    }
+    expect(enListingParts["lp.pp.noTimes"]).toMatch(/^No pickup times yet\./);
   });
 
   it("FTU-0664 FTU-1343: a member who can't open payouts yet is told when they can cash out, not 'Connect Stripe'", async () => {

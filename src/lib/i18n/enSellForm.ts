@@ -218,6 +218,8 @@ export const enSellForm = {
   "sf.wa.send": "Send offer",
   "sf.wa.sendAt": "Send at {price}",
   "sf.wa.skip": "Don't send",
+  "sf.fs.timesNone": "No pickup times yet. Suggested:",
+  "sf.fs.setupNoTimes": "No pickup times yet.",
 } as const;
 
 addEnglish(enSellForm);

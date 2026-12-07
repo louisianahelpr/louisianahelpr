@@ -126,7 +126,7 @@ const NotFound = () => {
   const { user } = useAuthReady();
   const [query, setQuery] = useState("");
   const searchLabel = w("hero.searchLabel", "Search jobs and Declutter");
-  // FTU-1122/FTU-1615 (audit 12-03): a signed-out phone visitor (in-app look, no dock, no footer) gets the guest
+  // FTU-1122 (audit 12-03): a signed-out phone visitor (in-app look, no dock, no footer) gets the guest
   // /browse top row: the H emblem and Join / Log in. Members and the desktop browser keep what they had.
   const isWebDesktop = useIsWebDesktop();
   const guestPhone = !user && !isWebDesktop;

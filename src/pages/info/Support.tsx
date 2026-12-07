@@ -451,10 +451,9 @@ const Support = () => {
                         value={draft.email}
                         onChange={(e) => set("email", e.target.value)}
                         onBlur={() => markTouched("email")}
-                        // Kept: an example address teaches the FORMAT. The
-                        // name and subject placeholders were dropped — they
-                        // only restated their own labels, and grey text in an
-                        // empty field reads as a value that is already filled.
+                        // Kept: an example address teaches the FORMAT. Only the
+                        // name placeholder was dropped (it restated its label);
+                        // Subject has an example placeholder again (V-645).
                         aria-invalid={!!showError("email")}
                         aria-describedby={showError("email") ? "support-email-error" : undefined}
                         className="mt-1.5"

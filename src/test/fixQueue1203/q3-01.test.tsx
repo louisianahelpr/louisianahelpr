@@ -74,7 +74,7 @@ describe("Q3-01 front door", () => {
     expect(en["login.aboutShops"]).toMatch(/Joining is free\.$/);
   });
 
-  it("FTU-0005 V-062: a newcomer bounced off a members' page is pointed at Create account, inside the card, never 'Welcome back'", async () => {
+  it("FTU-0005 FTU-0144 V-062: a newcomer bounced off a members' page is pointed at Create account, inside the card, never 'Welcome back'", async () => {
     at(<Login />, "/login?redirect=%2Fcomplete-profile");
     const head = await cardHead();
     expect(head.querySelector("[data-login-notice]")?.textContent).toBe("Log in to finish your profile.");
@@ -90,7 +90,7 @@ describe("Q3-01 front door", () => {
     expect(link.className).toContain("min-h-11");
   });
 
-  it("V-067: Sign up says it is free and for Louisiana", () => {
+  it("V-067 FTU-0020: Sign up says it is free and for Louisiana", () => {
     at(<Signup />, "/signup");
     expect(screen.getByTestId("signup-card-head").textContent).toMatch(/Free to join\..*Louisiana\./);
   });

@@ -211,7 +211,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "¿Cuánto cuesta?",
-        a: "Unirse, ver los trabajos y publicar un trabajo es gratis. Cualquier cargo se muestra antes de pagar. La página de Tarifas, enlazada al final de cada página, los muestra todos.",
+        a: "Unirse, ver los trabajos y publicar un trabajo es gratis. Cualquier cargo se muestra antes de pagar. La lista completa está en nuestra página de Tarifas en louisianahelpr.com/fees.",
       },
     ],
   },

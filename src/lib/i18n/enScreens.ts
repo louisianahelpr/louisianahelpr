@@ -350,8 +350,6 @@ export const enScreens = {
   "auth.inAppCopy": "Copy link",
   "auth.inAppCopied": "Link copied",
   "auth.inAppCopyFailed": "Couldn’t copy the link. Press and hold the address to copy it.",
-  // FTU-0004: a Create account tap with Apple or Google that could not finish on its own.
-  "auth.signupTapAgain": "Tap Apple or Google again to finish creating your account.",
 } as const;
 
 addEnglish(enScreens);

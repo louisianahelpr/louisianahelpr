@@ -16,7 +16,7 @@
  * capture before the app and the Supabase client; Login must show it.
  *
  * @mutate src/main.tsx | import "./lib/oauthRedirectError"; | // import removed
- * @mutate src/lib/socialAuth.ts | markOAuthPending(provider, new URL(redirectTo, getPublicOrigin()).pathname, opts.intent); | void redirectTo;
+ * @mutate src/lib/socialAuth.ts | markOAuthPending(provider, new URL(redirectTo, getPublicOrigin()).pathname); | void redirectTo;
  * @mutate src/lib/socialAuth.ts | const specific = socialAuthErrorCopy(provider, typeof code === "string" ? code : null, raw); | const specific = null;
  * @mutate src/pages/auth/Login.tsx | useState(() => takeOAuthRedirectError()) | useState(() => null)
  * @mutate src/pages/auth/Login.tsx | op: "webSocialRedirect" | op: "webSocialRedirectOff"

@@ -4,21 +4,19 @@
  *
  * @mutate src/components/landing/SectionsShowcase.tsx |         {start && !soon && !pending && ( |         {false && (
  * @mutate src/components/landing/SectionsShowcase.tsx |         {start && !soon && !pending && ( |         {start && (
- * @mutate src/components/auth/SocialAuthButtons.tsx |     if (!choice \|\| choice.intent !== "signup" \|\| autoStarted.current === choice.choiceId) return; |     if (true) return;
- * @mutate src/components/auth/SocialAuthButtons.tsx |         onChoose(intent === "signup" ? { ...result.choice, intent } : result.choice); |         onChoose(result.choice);
- * @mutate src/lib/oauthRedirectError.ts | choice, ...(pending.intent === "signup" ? { intent: "signup" as const } : {}) }); | choice });
  * @mutate src/components/dashboard/GuestJobPage.tsx |           <li>{wordInLang("pub.job.how1", "Apply free.")}</li> |
  * @mutate src/components/landing/hireSteps.ts |   { title: "Pay safely through Helpr", | { title: "Pay when it’s done",
  * @mutate src/components/landing/SectionsShowcase.tsx |             {w("landing.costsLine", COSTS_LINE)}{" "} |             {" "}
  * @mutate index.html |         setTimeout(slowHint, EARLY_MS); |
  * @mutate index.html |             var ink = dark ? "#F1EEE7" : "#2E2F22"; |             var ink = "#2E2F22";
  * @mutate src/components/auth/SocialAuthButtons.tsx |       <p data-in-app-way-out="">{t("auth.inAppWayOut")}</p> |
+ * @mutate src/pages/info/helpCenter/helpCenterContent.ts | The full list is on our Fees page at louisianahelpr.com/fees. | The Fees page, linked at the bottom of every page, lists them all.
  * @mutate src/components/landing/LandingProof.tsx | "Mowed 2 yards in New Iberia") | "2 yards in New Iberia")
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { scriptElements } from "../../../scripts/csp/inline-scripts.mjs";
 
@@ -60,8 +58,6 @@ const { esPublic } = await import("@/lib/i18n/esPublic");
 const { enScreens } = await import("@/lib/i18n/enScreens");
 const { FAQ_SECTIONS } = await import("@/pages/info/helpCenter/helpCenterContent");
 const { FAQ_SECTIONS_ES } = await import("@/pages/info/helpCenter/helpCenterContentEs");
-const { markOAuthPending, captureOAuthRedirectError, takeOAuthRedirectError } = await import("@/lib/oauthRedirectError");
-const { loginNotice } = await import("@/pages/auth/loginNotice");
 
 const inRouter = (ui: React.ReactElement) => render(<MemoryRouter>{ui}</MemoryRouter>);
 
@@ -139,6 +135,14 @@ describe("Q3-04 landing", () => {
     const es = FAQ_SECTIONS_ES.find((s) => s.topic === "Getting Started")!;
     expect(es.items.length).toBe(start.items.length);
     expect(es.items.map((i) => i.q)).toContain("¿Qué es un Helpr?");
+    // The Fees link is in the marketing footer only (members in the app never see it), so the answer names the page's
+    // address instead of "the bottom of every page".
+    const cost = start.items.find((i) => i.q === "What does it cost?")!.a;
+    expect(cost).not.toMatch(/bottom of every page/i);
+    expect(cost).toContain("louisianahelpr.com/fees");
+    const costEs = es.items.find((i) => i.q === "¿Cuánto cuesta?")!.a;
+    expect(costEs).not.toMatch(/final de cada página/i);
+    expect(costEs).toContain("louisianahelpr.com/fees");
   });
 
   it("V-048: the finished job card says what the work was", () => {
@@ -177,42 +181,15 @@ describe("Q3-04 shared job page", () => {
 describe("Q3-04 sign-up", () => {
   const CHOICE = { choiceId: "11111111-2222-3333-4444-555555555555", relay: false, provider: "apple" as const, idToken: "tok" };
 
-  it("FTU-0004: Apple from Create account makes the account at once (no 'Is this your first time here?')", async () => {
-    auth.signInWithProvider.mockResolvedValue({ kind: "choose", choice: CHOICE });
-    auth.continueAsNewAccount.mockResolvedValue({ kind: "redirecting" });
-    inRouter(<SocialAuthButtons intent="signup" />);
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /Continue with Apple/i })); });
-    expect(auth.signInWithProvider).toHaveBeenCalledWith("apple", expect.objectContaining({ intent: "signup" }));
-    await waitFor(() => expect(auth.continueAsNewAccount).toHaveBeenCalledTimes(1));
-    expect(auth.continueAsNewAccount.mock.calls[0][0]).toMatchObject({ choiceId: CHOICE.choiceId, intent: "signup" });
-    expect(screen.queryByText(/first time here/i)).toBeNull();
-  });
-
-  it("FTU-0004: a tap that started on Log in still asks (no automatic new account)", async () => {
+  // FTU-0004 is held for the owner (Q446 "make sure another email is never created"): a Create account tap that
+  // matches no account still asks "Is this your first time here?", the same as Log in.
+  it("FTU-0004 (held): a no-account Apple tap never makes an account on its own", async () => {
     auth.signInWithProvider.mockResolvedValue({ kind: "choose", choice: CHOICE });
     inRouter(<SocialAuthButtons />);
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: /Continue with Apple/i })); });
     await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
     expect(auth.continueAsNewAccount).not.toHaveBeenCalled();
-  });
-
-  it("FTU-0004: the web round trip remembers the Create account intent through the refusal, to Login's choice", () => {
-    sessionStorage.clear();
-    takeOAuthRedirectError();
-    markOAuthPending("google", "/home", "signup");
-    const desc = `lh_account_choice:${CHOICE.choiceId}`;
-    const u = new URL(`/home?error=access_denied&error_description=${encodeURIComponent(desc)}`, "https://www.louisianahelpr.com");
-    const loc = { pathname: u.pathname, search: u.search, hash: u.hash } as Location;
-    const hist = { state: null, replaceState: () => {} } as unknown as History;
-    const got = captureOAuthRedirectError(loc, hist);
-    expect(got).toMatchObject({ code: "account_choice", intent: "signup", choice: { choiceId: CHOICE.choiceId } });
-    const { accountChoice } = loginNotice({ oauthError: got, connect: null, signedOutForInactivity: false, sessionLost: false, hadSessionHere: false, arrivedFromSignup: false, bouncedFromGatedRoute: false });
-    expect(accountChoice).toMatchObject({ intent: "signup", provider: "google" });
-    // Without the intent (a Log in tap), nothing is added.
-    sessionStorage.clear();
-    takeOAuthRedirectError();
-    markOAuthPending("google", "/home");
-    expect(captureOAuthRedirectError(loc, hist)?.intent).toBeUndefined();
+    expect(readFileSync(join(process.cwd(), "src/pages/auth/signup/SignupStep1.tsx"), "utf8")).toMatch(/<SocialAuthButtons \/>/);
   });
 
   it("FTU-0019: inside Facebook's browser, a way out: open in your browser, and Copy link", async () => {

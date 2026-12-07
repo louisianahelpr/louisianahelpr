@@ -65,7 +65,9 @@ describe("Q5-153", () => {
     expect(group("reviews")).toBe("Account");
     expect(en["np.g.News"]).toBe("News");
     expect(es["np.g.News"]).toBe("Novedades");
-    const prefs = read("src/components/NotificationPreferences.tsx");
+    // V-358 review (Q3-16): the main rows moved to MainRowGroups.tsx, which NotificationPreferences draws.
+    expect(read("src/components/NotificationPreferences.tsx")).toContain("<MainRowGroups ");
+    const prefs = read("src/components/notificationPreferences/MainRowGroups.tsx");
     const offers = prefs.indexOf('if (item.key === "new_offers") return (');
     const progress = prefs.indexOf('if (item.key === "work_status") return (');
     const end = prefs.indexOf("return item.key !== \"messages\"", progress);

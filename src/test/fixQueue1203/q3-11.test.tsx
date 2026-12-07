@@ -8,6 +8,8 @@
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |       {guide.slug === SPONSORS_PAGE && <GiveawayCard day={giveawayDayLine(louisianaToday(new Date()), Date.now())} sponsorsPage />} | {null}
  * @mutate src/pages/info/giftGuides/guideItemCount.ts | (slug === "25-days-sponsors" ? G.sponsorCount(n) : G.itemCount(n)) | G.itemCount(n)
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | <small className="gg-nm-meta" data-gift-prize="">{G.sponsorPrizeLead}<span | <small className="gg-nm-meta" data-gift-prize=""><span
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | data-gift-type="">{G.sponsorPrizeType[giftType] ?? giftType}</span> | data-gift-type="">{giftType}</span>
+ * @mutate src/content/giftGuideSponsorGiftTypes.ts |   "GoodWolf Power Yoga": "Classes", |   "GoodWolf Power Yoga": "Gift card",
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |           {toOurPage && <small className="gg-nm-meta gg-nm-note" data-gift-no-site="">{G.sponsorNoSite}</small>} | {null}
  * @mutate src/pages/info/giftGuides/GiftGuideHelpr.tsx |         <Link to="/holidays/hire-a-helpr" className="gg-helpr-link gg-helpr-sub" data-gift-helpr-jobs="">{G.helprJobs} ›</Link> | {null}
  * @mutate src/pages/info/giftGuides/GiftGuideSharedList.tsx |       {list && many && <p className="gg-wish-lead" | {list && <p className="gg-wish-lead"
@@ -30,7 +32,7 @@ vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 import { giftGuides as G } from "@/content/giftGuides";
 import { giftGuidesEs } from "@/content/giftGuidesEs";
 import { loadGuidePicks } from "@/content/giftGuideCatalog";
-import { SPONSOR_GIFT_TYPES } from "@/content/giftGuideSponsorGiftTypes";
+import { SPONSOR_GIFT_TYPES, SPONSOR_GIFT_TYPE_LABELS } from "@/content/giftGuideSponsorGiftTypes";
 import GiftGuides from "@/pages/info/GiftGuides";
 import { GiftGuideLanding } from "@/pages/info/giftGuides/GiftGuideLanding";
 import { GiftGuidesPhoneSheet } from "@/pages/info/giftGuides/GiftGuidesPhoneSheet";
@@ -119,9 +121,39 @@ describe("Q3-11: gift guides, 25 Days and Holiday", () => {
     // FTU-0908 (3) / V-544: every prize type reads "Giving away: <type>", never a bare word in the price slot.
     const prizes = [...c.querySelectorAll<HTMLElement>("[data-gift-prize]")];
     expect(prizes.length).toBe(Object.keys(SPONSOR_GIFT_TYPES).length);
-    for (const p of prizes) expect(p.textContent).toMatch(/^Giving away: (Gift card|Experience|Session|Gift set|Product)$/);
+    for (const p of prizes) expect(p.textContent).toMatch(/^Giving away: (Gift card|Experience|Photo session|Classes|Wellness sessions|Gift set|One of their products)$/);
     expect(giftGuidesEs.sponsorPrizeLead).toBe("Regala: ");
     expect(giftGuidesEs.sponsorCount?.(2)).toBe("2 patrocinadores");
+  });
+
+  it("V-544: no sponsor row reads a vague 'Product' or a bare 'Session'; the words say what the prize is, in both languages", async () => {
+    await loadGuidePicks("25-days-sponsors");
+    const c = render(
+      <MemoryRouter initialEntries={["/gift-guides/25-days-sponsors"]}>
+        <Routes><Route path="/gift-guides/:slug" element={<GiftGuides />} /></Routes>
+      </MemoryRouter>,
+    ).container;
+    const shown = [...c.querySelectorAll<HTMLElement>("[data-gift-type]")].map((t) => t.textContent ?? "");
+    // 10 rows read "Session" and 19 "Product" on the branch before this fix (counted in giftGuideSponsorGiftTypes.ts).
+    expect(shown.length).toBeGreaterThan(60);
+    for (const t of shown) {
+      expect(t).not.toMatch(/^\s*(Product|Session|Sessions)\s*$/i);
+      expect(t).not.toBe("");
+    }
+    // A photo shoot, a class pass and wellness sessions each say which they are.
+    const rowType = (name: string) => [...c.querySelectorAll<HTMLElement>("[data-gift-pick]")].find((li) => li.querySelector(".gg-nm-name")?.textContent === name)?.querySelector("[data-gift-type]")?.textContent;
+    expect(rowType("Olivia Grace Photography")).toBe("Photo session");
+    expect(rowType("GoodWolf Power Yoga")).toBe("Classes");
+    expect(rowType("Restore Hyper Wellness Mandeville")).toBe("Wellness sessions");
+    expect(rowType("The Fois")).toBe("One of their products");
+    // Every type has English and Spanish words, and none is the bare vague word.
+    for (const label of SPONSOR_GIFT_TYPE_LABELS) {
+      expect(G.sponsorPrizeType[label], label).toBeTruthy();
+      expect(giftGuidesEs.sponsorPrizeType?.[label], label).toBeTruthy();
+      expect(G.sponsorPrizeType[label]).not.toMatch(/^(Product|Session)$/);
+    }
+    expect(SPONSOR_GIFT_TYPE_LABELS).not.toContain("Session");
+    expect(giftGuidesEs.sponsorPrizeType?.Product).toBe("Uno de sus productos");
   });
 
   it("FTU-0908: a sponsor row with no page of its own says 'No website yet' instead of looking broken", async () => {

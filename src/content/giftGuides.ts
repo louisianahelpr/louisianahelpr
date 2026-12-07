@@ -23,6 +23,7 @@
 import { inGuideLang } from "./giftGuidesLang";
 import { checkedDays } from "@/lib/pickPriceShown.mjs";
 import codesFile from "@/content/giftGuideCodes.json";
+import type { SponsorGiftType } from "./giftGuideSponsorGiftTypes";
 
 export interface GiftLink {
   label: string;
@@ -781,6 +782,17 @@ const giftGuidesEnglish = {
   plannerSteps: ["Add a person", "Set a budget", "Save gifts from the guides and check them off"],
   plannerExampleTag: "Example",
   plannerExample: "Mia · budget $50 · 1 of 3 gifts bought",
+  /** V-544 (fix queue 1203 Q3-11): a sponsor row's prize type as the shopper reads it after "Giving away: ". The bare
+   *  "Product" said nothing, so it reads as one of the sponsor's own products. Keyed by the type (giftGuideSponsorGiftTypes.ts). */
+  sponsorPrizeType: {
+    "Gift card": "Gift card",
+    Experience: "Experience",
+    "Photo session": "Photo session",
+    Classes: "Classes",
+    "Wellness sessions": "Wellness sessions",
+    "Gift set": "Gift set",
+    Product: "One of their products",
+  } satisfies Record<SponsorGiftType, string> as Record<string, string>,
 };
 
 /** The words in English: the type the Spanish twin (giftGuidesEs.ts) mirrors. */

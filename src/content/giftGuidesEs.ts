@@ -266,4 +266,13 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   plannerSteps: ["Agregue a una persona", "Ponga un presupuesto", "Guarde regalos de las guías y márquelos al comprarlos"],
   plannerExampleTag: "Ejemplo",
   plannerExample: "Mia · presupuesto $50 · 1 de 3 regalos comprados",
+  sponsorPrizeType: {
+    "Gift card": "Tarjeta de regalo",
+    Experience: "Una experiencia",
+    "Photo session": "Sesión de fotos",
+    Classes: "Clases",
+    "Wellness sessions": "Sesiones de bienestar",
+    "Gift set": "Set de regalos",
+    Product: "Uno de sus productos",
+  },
 };

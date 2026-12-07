@@ -202,9 +202,11 @@ export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: Ca
           {plays && <small className="gg-nm-needs" data-gift-plays="">{plays}</small>}
           {!toOurPage && <span className="sr-only">{isShopMyCollection(pick.href) ? ` (${G.collectionOnShopMy})` : storeLabel(pick) ? ` (${G.onStore(storeLabel(pick))})` : ""}</span>}
           {notMonsterJam(guide, pick.name) && <small className="gg-nm-meta gg-nm-note" data-gift-not-brand="">{G.notMonsterJam}</small>}
-          {/* FTU-0908 / V-544: the prize type reads as a prize ("Giving away: Gift card"), never as a price. */}
+          {/* FTU-0908 / V-544: the prize type reads as a prize ("Giving away: Gift card"), never as a price; the shown words
+              come from G.sponsorPrizeType ("Product" reads "One of their products"; "Session" is now Photo session, Classes
+              or Wellness sessions). */}
           {toOurPage && <small className="gg-nm-meta gg-nm-note" data-gift-no-site="">{G.sponsorNoSite}</small>}
-          {giftType ? <small className="gg-nm-meta" data-gift-prize="">{G.sponsorPrizeLead}<span className="gg-price" data-gift-type="">{giftType}</span></small> : <small className="gg-nm-meta"><PickPrice pick={pick} /></small>}
+          {giftType ? <small className="gg-nm-meta" data-gift-prize="">{G.sponsorPrizeLead}<span className="gg-price" data-gift-type="">{G.sponsorPrizeType[giftType] ?? giftType}</span></small> : <small className="gg-nm-meta"><PickPrice pick={pick} /></small>}
           {(badges || code || ship || back) && (
             <span className="gg-badges">
               {badges?.map((b) => <i key={b} className={`gg-bdg gg-bdg-${b}`} data-gift-badge={b}>{G.badges[b]}</i>)}

@@ -19,11 +19,13 @@
  * Behaviour (FTU-1164): src/test/pglite/declutterDeliveryFellThroughNamesAmounts.pglite.mjs (3x; NEW_MIGRATION=skip and MUTANT=always/order turn it red, measured 2026-12-03).
  * Behaviour (FTU-0820 joined refund): src/test/pglite/declutterProblemDecideByEveryProblem.pglite.mjs (NEW_MIGRATION=skip-join turns its joined-refund [fix] check red, measured 2026-12-03).
  * @mutate src/components/declutter/DeclutterNoHelpr.tsx |   const canMove = addHelpr && !!setup.data && setupKindsFor(setup.data.item_details, "pickup_home").includes("move"); |   const canMove = !!setup.data;
- * @mutate supabase/migrations/20261207034903_declutter_admin_redeliver_after_seller_no_show.sql |   PERFORM public.helpr_task_reopen(v_task.id, 'released', v_uid, |   PERFORM length(
+ * @mutate supabase/migrations/20261207034903_declutter_admin_redeliver_after_seller_no_show.sql |   PERFORM public.helpr_task_log(v_task.id, 'released', NULL, |   PERFORM public.helpr_task_log(v_task.id, 'released', v_uid,
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |       {row.reporter_side === "helpr" && row.reason === "no_show" && helprNeverPickedUp && ( |       {false && (
  * @mutate src/components/admin/settings/DeclutterRedeliver.tsx |   const allowed = fault === "seller" \|\| fault === "none"; |   const allowed = true;
  * Behaviour (DEC-204): src/test/pglite/declutterAdminRedeliverAfterSellerNoShow.pglite.mjs (3x; NEW_MIGRATION=skip is red with 19 failures,
- * MUTANT=anyProblem/noDeadline/noReopen each red, measured 2026-12-07).
+ * MUTANT=anyProblem/noDeadline/noReopen each red, measured 2026-12-07; review fix: with the earlier helpr_task_reopen
+ * build restored it is red with 5 failures (buyer 2 and seller 2 notices incl. "can't make it", admin as actor), and
+ * MUTANT=viaReopen/adminActor each red, measured 2026-12-07).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -430,7 +432,12 @@ describe("Q4-02 Declutter delivery", () => {
     expect(sql).toContain("NOT public.has_role(v_uid, 'admin')");
     expect(sql).toContain("IF p.reporter_side IS DISTINCT FROM 'helpr' OR p.reason IS DISTINCT FROM 'no_show'");
     expect(sql).toContain("v_task.status <> 'accepted' OR o.status <> 'paid'");
-    expect(sql).toContain("PERFORM public.helpr_task_reopen(v_task.id, 'released', v_uid,");
+    // Reopened in place, never through helpr_task_reopen: that fires helpr_task_source_event 'released', which tells
+    // buyer and seller "Your Helpr can't make it" on top of the decision's own notices (review fix).
+    expect(sql).not.toMatch(/helpr_task_reopen\(|helpr_task_source_event\(/);
+    expect(sql).toContain("WHERE id = v_task.id AND status = 'accepted';");
+    // Logged with no actor, so no back-out counter (actor_id = caller) counts it for the Helpr or the admin.
+    expect(sql).toContain("PERFORM public.helpr_task_log(v_task.id, 'released', NULL, 'admin_redeliver:");
     expect(sql).toContain("decision IN ('refund_buyer', 'pay_seller', 'delivery_damage', 'refund_part', 'redeliver')");
     expect(sql).toContain("REVOKE ALL ON FUNCTION public.declutter_admin_redeliver_problem(uuid, text, boolean, text) FROM PUBLIC, anon;");
     // No money moves: nothing closes, refunds or pays the order.

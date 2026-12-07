@@ -4,14 +4,18 @@
  * after a Helpr's "the seller wasn't there" report an admin can send the delivery to another Helpr. The problem closes
  * as 'redeliver', the task goes back up (helpr_task_reopen, the newest body, run verbatim), the order stays paid,
  * buyer, seller and Helpr are told, and a seller strike is given only when asked. Everything else is refused.
+ * Review fix: the release must not fire helpr_task_source_event 'released' (whose declutter branch tells buyer and
+ * seller "Your Helpr can't make it"), so buyer and seller get exactly one notice each, and the release is logged with
+ * no actor so no back-out counter (actor_id = caller) ever counts it.
  *
  *   node src/test/pglite/declutterAdminRedeliverAfterSellerNoShow.pglite.mjs                 # applies 3x, then checks
  *   NEW_MIGRATION=skip node src/test/pglite/declutterAdminRedeliverAfterSellerNoShow.pglite.mjs # RED: no such decision
  *   MUTANT=<name> node src/test/pglite/declutterAdminRedeliverAfterSellerNoShow.pglite.mjs   # a planted defect: must FAIL
  *
- * World and stubs: only the tables and columns the function reads. helpr_task_reopen and declutter_order_items_named are
- * the newest definitions before this migration; helpr_task_source_event, helpr_task_log, declutter_give_strike,
- * declutter_lock_order, has_role and is_caller_banned are stubs that record or answer.
+ * World and stubs: only the tables and columns the function reads. helpr_task_reopen, helpr_task_source_event,
+ * declutter_delivery_on_task_event and declutter_order_items_named are the newest definitions before this migration
+ * (run verbatim, so the real 'released' notices land in the notes table if anything fires them); helpr_task_log,
+ * declutter_give_strike, declutter_lock_order, has_role and is_caller_banned are stubs that record or answer.
  */
 import os from "node:os";
 import { readFileSync, readdirSync } from "node:fs";
@@ -28,7 +32,11 @@ const MUTANTS = {
   // The deadline check is gone.
   noDeadline: ["IF v_task.latest_pickup_at - interval '2 hours' < now() + interval '12 hours' THEN", "IF false THEN"],
   // The task is not reopened.
-  noReopen: ["  PERFORM public.helpr_task_reopen(v_task.id, 'released', v_uid,", "  PERFORM length("],
+  noReopen: ["   WHERE id = v_task.id AND status = 'accepted';\n  IF NOT FOUND THEN", "   WHERE false;\n  IF false THEN"],
+  // The old build: reopen through helpr_task_reopen, which fires the "can't make it" notices and logs the admin as actor.
+  viaReopen: ["  UPDATE public.helpr_tasks\n     SET status = 'open'", "  PERFORM public.helpr_task_reopen(v_task.id, 'released', v_uid, 'x');\n  UPDATE public.helpr_tasks\n     SET status = 'open'"],
+  // The release is logged with the admin as the actor (counted toward the admin's own back-outs).
+  adminActor: ["PERFORM public.helpr_task_log(v_task.id, 'released', NULL,", "PERFORM public.helpr_task_log(v_task.id, 'released', v_uid,"],
 };
 const skip = process.env.NEW_MIGRATION === "skip";
 let mig = readFileSync(MIG_DIR + THIS, "utf8");
@@ -87,13 +95,12 @@ await db.exec(`
     decided_by uuid, decided_at timestamptz);
   create table public.events (task_id uuid, kind text, actor uuid, note text);
   create function public.helpr_task_log(p_task uuid, p_kind text, p_actor uuid, p_note text) returns void language sql as $f$ insert into public.events values (p_task, p_kind, p_actor, p_note) $f$;
-  create function public.helpr_task_source_event(p_task uuid, p_event text, p_by text) returns jsonb language sql as $f$ select '{}'::jsonb $f$;
   create table public.strikes (user_id uuid, side text, reason text);
   create function public.declutter_give_strike(p_user uuid, p_side text, p_reason text, p_item uuid, p_why text, p_line uuid) returns integer
     language sql as $f$ insert into public.strikes values (p_user, p_side, p_reason); select 1 $f$;
   create table public.admin_audit_log (admin_id uuid, action text, target_type text, target_id text, details jsonb);
 `);
-for (const fn of ["declutter_order_items_named", "helpr_task_reopen"]) await db.exec(newestBefore(fn, THIS));
+for (const fn of ["declutter_order_items_named", "helpr_task_reopen", "declutter_delivery_on_task_event", "helpr_task_source_event"]) await db.exec(newestBefore(fn, THIS));
 
 const O = (n) => `22222222-0000-0000-0000-00000000000${n}`, T = (n) => `33333333-0000-0000-0000-00000000000${n}`, P = (n) => `55555555-0000-0000-0000-00000000000${n}`;
 async function reset() {
@@ -138,8 +145,9 @@ check(prob?.status === "decided" && prob?.decision === "redeliver" && prob?.faul
 const task = (await db.query(`select status, helpr_id, released_helpr_id, open_until > now() as open_ok, open_until <= latest_pickup_at - interval '2 hours' as inside from public.helpr_tasks where id = $1`, [T(1)])).rows[0];
 check(task?.status === "open" && task?.helpr_id === null && task?.released_helpr_id === HELPR && task?.open_ok && task?.inside,
   `[fix] the task is back up for another Helpr, open_until inside latest_pickup_at: ${JSON.stringify(task)}`);
-const ev = (await db.query(`select kind, actor from public.events where task_id = $1`, [T(1)])).rows;
-check(ev.length === 1 && ev[0].kind === "released" && ev[0].actor === ADMIN, `[fix] the release is logged with the admin as actor, never the Helpr: ${JSON.stringify(ev)}`);
+const ev = (await db.query(`select kind, actor, note from public.events where task_id = $1`, [T(1)])).rows;
+check(ev.length === 1 && ev[0].kind === "released" && ev[0].actor === null && /^admin_redeliver/.test(ev[0].note ?? ""),
+  `[fix] the release is logged with no actor (detail admin_redeliver), so neither the Helpr nor the admin is counted: ${JSON.stringify(ev)}`);
 const order = (await db.query(`select status from public.declutter_orders where id = $1`, [O(1)])).rows[0];
 check(order?.status === "paid", `[fix] no money moves: the order stays paid (${order?.status})`);
 const strikes = (await db.query(`select * from public.strikes`)).rows;
@@ -151,6 +159,11 @@ check(to(BUYER)?.title === "Your delivery goes to another Helpr" && /"Oak dresse
 check(to(SELLER)?.title === "A new Helpr will pick it up" && /You got a strike/.test(to(SELLER)?.message ?? ""), `[fix] the seller is told, with the strike: ${JSON.stringify(to(SELLER))}`);
 check(to(HELPR)?.title === "Delivery decided", `[fix] the reporting Helpr is told: ${JSON.stringify(to(HELPR))}`);
 check(notes.every((n) => !/—/.test(n.message)), "[words] no em dash");
+const count = (u) => notes.filter((n) => n.user_id === u).length;
+check(count(BUYER) === 1 && count(SELLER) === 1 && count(HELPR) === 1,
+  `[fix] buyer, seller and Helpr each get exactly one notice (buyer ${count(BUYER)}, seller ${count(SELLER)}, Helpr ${count(HELPR)})`);
+check(notes.every((n) => !/can't make it/i.test(n.message) && n.title !== "Finding another Helpr" && n.title !== "Pickup time cancelled"),
+  `[fix] no "can't make it" notice is sent: ${JSON.stringify(notes.map((n) => n.title))}`);
 const audit = (await db.query(`select details->>'decision' as d from public.admin_audit_log`)).rows;
 check(audit.length === 1 && audit[0].d === "redeliver", `[fix] audit-logged: ${JSON.stringify(audit)}`);
 

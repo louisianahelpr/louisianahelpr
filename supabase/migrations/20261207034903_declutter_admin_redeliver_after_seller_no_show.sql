@@ -11,9 +11,11 @@
 --       the seller-no-show Declutter strike (declutter_give_strike 'seller_no_show');
 --     * refused when the delivery deadline is too close for another Helpr to take it (latest_pickup_at minus the 2 h
 --       helpr_task_reopen keeps, under 12 hours from now): the admin refunds the buyer instead;
---     * the problem is closed as 'redeliver' (the money hold lifts, the sale goes on), the task goes back up through
---       helpr_task_reopen (open_until reset inside latest_pickup_at; logged with the ADMIN as the actor, so it is never
---       counted as the Helpr's back-out), and the buyer, the seller and the Helpr are told.
+--     * the problem is closed as 'redeliver' (the money hold lifts, the sale goes on), the task goes back up with the
+--       same reset helpr_task_reopen does (open_until reset inside latest_pickup_at) but WITHOUT its
+--       helpr_task_source_event 'released' (that would also tell buyer and seller "Your Helpr can't make it"); the
+--       release is logged with NO actor (detail 'admin_redeliver'), so no back-out counter or "you backed out" filter
+--       counts it against the reporting Helpr or the admin; buyer, seller and Helpr each get exactly one notice.
 --   No money moves: nothing is refunded or paid here; the order stays 'paid' and the delivery fee stays with it.
 --
 -- declutter_problems.decision gains 'redeliver' (every value it had is kept).
@@ -92,9 +94,24 @@ BEGIN
       (SELECT c.item_id FROM public.declutter_cart_items c WHERE c.order_id = o.id ORDER BY c.id LIMIT 1),
       'Our team decided you weren''t there when a Helpr came to pick up a Declutter sale.', NULL);
   END IF;
-  -- Back up for another Helpr (open_until reset inside latest_pickup_at). The admin is the actor, so this release is
-  -- never counted as the reporting Helpr's back-out.
-  PERFORM public.helpr_task_reopen(v_task.id, 'released', v_uid, 'decided: deliver again after the seller wasn''t there');
+  -- Back up for another Helpr. The same reset as helpr_task_reopen (newest body, 20261101020052: open_until inside
+  -- latest_pickup_at, the reporting Helpr kept as released_helpr_id, the seller's old report cleared), done here
+  -- instead of calling it, because helpr_task_reopen ends with helpr_task_source_event 'released', and that tells the
+  -- buyer and seller "Your Helpr can't make it" (declutter_delivery_on_task_event). The notices below are the only ones.
+  UPDATE public.helpr_tasks
+     SET status = 'open', released_helpr_id = helpr_id, helpr_id = NULL, accepted_at = NULL, pickup_slot_start = NULL, releases = least(releases + 1, 100),
+         open_until = least(greatest(open_until, now() + interval '24 hours'), latest_pickup_at - interval '2 hours'),
+         wrong_codes = 0, updated_at = now(),
+         seller_no_show_reported_at = NULL, seller_no_show_answer_by = NULL, seller_no_show_answered_at = NULL,
+         seller_no_show_settled_at = NULL
+   WHERE id = v_task.id AND status = 'accepted';
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'task_not_active' USING ERRCODE = '55000';
+  END IF;
+  -- Logged with no actor: the back-out counters (helpr_task_accept's 3 in 7 days) and the "hide what you backed out of"
+  -- filters match actor_id = the caller, so neither the reporting Helpr nor the deciding admin is counted. The admin is
+  -- on record in admin_audit_log below.
+  PERFORM public.helpr_task_log(v_task.id, 'released', NULL, 'admin_redeliver: decided to deliver again after the seller wasn''t there');
   PERFORM public.declutter_notify(o.buyer_id, 'declutter_pickups', 'Your delivery goes to another Helpr',
     format('We looked at the problem with %s. The sale goes ahead, and the delivery is back up for another Helpr. Your money waits until it''s delivered.',
            public.declutter_order_items_named(o.id)),

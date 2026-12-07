@@ -36,6 +36,7 @@ import { quickTagsFor } from "@/components/reviewPanel/types";
 import { insertReviewWithTags } from "@/lib/reviewTags";
 import { sayReviewSent } from "@/components/reviewPanel/reviewLiveNow";
 import { trackReviewLeft } from "@/lib/reviewLeftEvent";
+import { maybeRequestInAppReview } from "@/lib/inAppReview";
 import { JobDoneSummary } from "@/components/jobDone/JobDoneSummary";
 import { usePosterTipState } from "@/hooks/usePosterTipState";
 import { useLanguage } from "@/lib/i18n/language";
@@ -283,6 +284,9 @@ export const CompletionPrompts = ({ jobId, revieweeId, revieweeName, userId, onD
       // counted.
       // FTU-0421 (fix queue 12-03 Q3-23): this prompt confirmed nothing; say what ReviewForm says (live now or held).
       if (insertedId) void sayReviewSent(insertedId);
+      // JOB-380: the usual review path asks for the App Store rating too, after ANY rating (Apple forbids
+      // pre-qualifying; the 90 day cooldown is inside). It used to be asked only from the card's Review.
+      void maybeRequestInAppReview();
       setSentRating(rating);
       setStep(offerTipAfterReview(rating) ? "tip" : "nps");
     }

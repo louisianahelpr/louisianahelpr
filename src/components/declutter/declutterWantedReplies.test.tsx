@@ -244,7 +244,7 @@ describe("board 117: Wanted near you and I have this", () => {
   it("nothing near you: the section says so, with no I have this", async () => {
     state.near = [];
     renderIt();
-    expect(await screen.findByText(/No one near you has posted a Wanted yet/)).toBeInTheDocument();
+    expect(await screen.findByText(/No Wanted posts near you yet/)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Wanted near you" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "I have this" })).toBeNull();
   });

@@ -79,7 +79,7 @@ const kindOf = (h: string | null): OrderHandover => (KINDS as readonly string[])
 /** What the order's rows say, per handover kind. Pure: the rule is tested apart from the screen. */
 export function buyerOrderFacts(
   order: { handover: string | null; status: string | null; lines: Pick<CartLine, "price_cents" | "source">[] },
-  rows: { slotStart?: string | null; handover?: Pick<MyHandover, "set_out_at" | "picked_up_at" | "confirmed_at"> & Partial<Pick<MyHandover, "seller_confirmed_at">> | null;
+  rows: { slotStart?: string | null; missedAt?: string | null; handover?: Pick<MyHandover, "set_out_at" | "picked_up_at" | "confirmed_at"> & Partial<Pick<MyHandover, "seller_confirmed_at">> | null;
     sellerDelivery?: Pick<SellerDeliveryBooking, "status" | "slot_start" | "delivered_at">
       & Partial<Pick<SellerDeliveryBooking, "proposed_start" | "proposed_by" | "not_delivered_from">> | null;
     task?: Pick<TaskView, "accepted_at" | "picked_up_at" | "delivered_at"> | null;
@@ -92,7 +92,7 @@ export function buyerOrderFacts(
     side: "buyer",
     free: order.lines.length > 0 && order.lines.every((l) => l.price_cents === 0),
     trade: order.lines.some((l) => l.source === "swap"),
-    booked: false,
+    booked: false, rebook: !!rows.missedAt && !rows.slotStart, // DEC-179
     done: order.status === "handed_over",
     // A paid order that was refunded in full (declutter_orders.status 'refunded') did not go ahead.
     cancelled: order.status === "refunded",
@@ -159,7 +159,7 @@ export function buyerNextStep(f: OrderFacts, when: string | null, helprName: str
   taskStatus: string | null = null, times: { chosen: string | null; by: string | null } = { chosen: null, by: null },
   ship: Pick<ShipTracking, "ship_by" | "tracking_status"> | null = null, checkUntil: string | null = null,
   finishes: string | null = null): NextStepValue {
-  const you = (text: string, by?: string | null): NextStepValue => ({ who: "you", text, by: by ?? null });
+  const you = (text: string, by?: string | null): NextStepValue => ({ who: "you", text, by: by ?? null, ...(f.rebook && orderStepAt(f) === 0 ? { body: t("dbuy.nx.rebook") } : {}) }); // DEC-179
   const them = (text: string): NextStepValue => ({ who: "them", text });
   const info = (text: string): NextStepValue => ({ who: "info", text });
   // Audit 11-10 F370: the tracker passes the refund figure and day through cancelledStep; this is the words-only fallback.
@@ -379,7 +379,7 @@ export function useBuyingTracker(): BuyingTracker {
     const task = tasks[helpr.indexOf(o)]?.data ?? null;
     const facts: OrderFacts = {
       ...buyerOrderFacts(o, {
-        slotStart: slot,
+        slotStart: slot, missedAt: bookingRow?.buyer_missed_at ?? null,
         handover: handovers[pickups.indexOf(o)]?.data ?? null,
         sellerDelivery: sdRow,
         task,

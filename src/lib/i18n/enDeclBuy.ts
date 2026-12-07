@@ -461,6 +461,8 @@ export const enDeclBuy = {
   "dnh.sheetConfirm": "Cancel the sale",
   "dnh.sheetKeep": "Keep the sale",
   "dnh.sheetBody": "You get {refund} back: what you paid for the item, less the card cost. The {delivery} you paid for delivery is already on its way back. No strike. The item goes back on sale.",
+  // DEC-179 (fix queue 12-03 Q3-15): the seller reported the buyer missed the pickup; the buyer's card says so.
+  "dbuy.nx.rebook": "The seller says you missed your pickup. You can book one new time. Miss it again and the sale is cancelled with a strike.",
 } as const;
 
 addEnglish(enDeclBuy);

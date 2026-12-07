@@ -188,7 +188,7 @@ export const enDeclSell = {
   "dsl.w.pickOne": "Pick one",
   "dsl.w.most": "The most you'd pay for the item (whole dollars, up to $1,000)",
   "dsl.w.within": "How far you'd go",
-  "dsl.w.stays": "Your Wanted stays up 30 days. You can edit or close it anytime.",
+  "dsl.w.stays": "Your Wanted post stays up 30 days. You can edit or close it anytime.",
   "dsl.w.measured": "Measured from where you first posted it.",
   "dsl.w.cancel": "Cancel",
   "dsl.w.saving": "Saving…",
@@ -410,11 +410,11 @@ export const enDeclSell = {
   "dsl.wh.mineErr": "We couldn't load your wanted posts.",
   "dsl.wh.mineLoading": "Loading your wanted posts…",
   "dsl.wh.mineNone": "No Wanted posts yet",
-  "dsl.wh.mineNoneBody": "Each post lasts 30 days, and sellers near you can answer it.",
+  "dsl.wh.mineNoneBody": "Post what you want and the most you'd pay. Sellers near you can answer for 30 days.",
   "dsl.wh.near": "Wanted near you",
   "dsl.wh.nearErr": "We couldn't load posts near you.",
   "dsl.wh.nearLoading": "Looking near you…",
-  "dsl.wh.nearNone": "No one near you has posted a Wanted yet",
+  "dsl.wh.nearNone": "No Wanted posts near you yet",
   "dsl.wh.nearNoneBody": "When someone does, you can answer it with one of your listings.",
   "dsl.mgr.confirmTitle": "Ask {name} to help?",
   "dsl.mgr.confirmBody": "Check the photo. They can handle these for you: {parts}.",
@@ -586,6 +586,12 @@ export const enDeclSell = {
   "dpr.dec.redeliver.buyer": "The sale goes ahead, and the delivery is back up for another Helpr. Your money waits until it's delivered.",
   "dpr.dec.redeliver.seller": "The sale goes ahead with another Helpr. You'll be told the new pickup time.",
   "dpr.systemCheck": "Our team is taking a second look at this item before the sale goes ahead.",
+  // DEC-425 / V-221 / FTU-0715 / FTU-1305 (fix queue 12-03 Q3-15): the Wanted tab says what it is for.
+  "dsl.wh.intro": "Can't find it on Declutter? Ask for it.",
+  "dsl.wh.intro2": "Say what you want and the most you'd pay. Sellers near you answer with their listing, and you choose. Free to post. You pay only if you check out.",
+  "dsl.wh.nearSub": "Neighbors looking for something. Have it? Tap I have this to offer your listing.",
+  // DEC-179 (fix queue 12-03 Q3-15): the seller reported the buyer missed the pickup; the seller's card says so.
+  "dsl.nx.waitRebook": "You reported that {buyer} missed the pickup. They can book one new time.",
 } as const;
 
 addEnglish(enDeclSell);

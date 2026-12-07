@@ -228,6 +228,8 @@ export const enSellForm = {
   "sf.pickConditionFree": "Pick the condition, so the person picking it up knows what to expect.",
   // FTU-0845 / V-226 / FTU-1241: free to list, and how and when the money comes. No fee named (F328).
   "sf.howPaid": "Free to list, and you keep your whole price. Buyers pay in the app. If your bank isn't set up yet, we ask for it after your first sale. We send your money about a day after the buyer has the item.",
+  // FTU-0840 / FTU-1226 (fix queue 12-03 Q3-15): after a guest's first photo, the listing writer is offered up front.
+  "sf.gu.aiOffer": "Create a free account and we'll write this listing from your photo. Your photos stay on this device.",
 } as const;
 
 addEnglish(enSellForm);

@@ -468,7 +468,7 @@ describe("the Wanted hub", () => {
     expect(within(sheet).queryByRole("switch"), "no 'Let sellers near me reply' switch").toBeNull();
     for (const gone of [/Let sellers near me reply/, /Only you see your post/, /How you'd get it/, /Details/]) expect(within(sheet).queryByText(gone)).toBeNull();
     expect(within(sheet).getByText("Sellers near you see your first name and last initial, what you want and your max price, never your address.")).toBeInTheDocument();
-    expect(within(sheet).getByText("Your Wanted stays up 30 days. You can edit or close it anytime.")).toBeInTheDocument();
+    expect(within(sheet).getByText("Your Wanted post stays up 30 days. You can edit or close it anytime.")).toBeInTheDocument();
     const price = within(sheet).getByLabelText("The most you'd pay for the item (whole dollars, up to $1,000)");
     expect(price.className).toContain("--burnt-sienna");
     fireEvent.change(within(sheet).getByLabelText("Item"), { target: { value: "Kids bike, 16 inch" } });

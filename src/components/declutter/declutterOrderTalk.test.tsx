@@ -215,13 +215,14 @@ describe("D2-1: the paid-order chat", () => {
 
   // Audit 11-10 F390 (banner half): the rules banner took three lines on every open; the inline note above now
   // warns about a phone or email as it is typed, so the banner says the two things in one short line.
-  // @mutate src/lib/i18n/enChatParts.ts | "cp.ot.rule": "Only you two can read this. Keep payment in the app.", | "cp.ot.rule": "Only you and the seller can read this. Keep phone numbers, emails and payment out of the chat.",
+  // DEC-167 (fix queue 12-03 Q3-15): admins read the chat once a problem is reported, so the line says so (still one banner).
+  // @mutate src/lib/i18n/enChatParts.ts | "cp.ot.rule": "Only you two can read this. If a problem is reported, our team reads it too. Keep payment in the app.", | "cp.ot.rule": "Only you two can read this. Keep payment in the app.",
   it("the rules banner is one short line: who can read it, and payment stays in the app", async () => {
     renderAt(`/declutter?order_talk=${ORDER}`, <OrderTalkFromLink />);
     await screen.findByLabelText("Message");
     const rule = document.querySelector("[data-order-talk-rule]");
-    expect(rule?.textContent).toBe("Only you two can read this. Keep payment in the app.");
-    expect((rule?.textContent ?? "").length).toBeLessThan(56);
+    expect(rule?.textContent).toBe("Only you two can read this. If a problem is reported, our team reads it too. Keep payment in the app.");
+    expect((rule?.textContent ?? "").length).toBeLessThan(104);
   });
 
   // AUD31-13 (audit 2026-10-31): the sheet said only "Message the seller", not which item.

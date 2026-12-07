@@ -346,7 +346,7 @@ export interface OrderProblem {
   other_side_photo_paths?: string[];
   other_side_at?: string | null;
   /** DB-12 (20261030080104): what Louisiana Helpr decided, and when; null while open, absent before it reaches prod. */
-  decision?: "refund_buyer" | "refund_part" | "pay_seller" | "delivery_damage" | null;
+  decision?: "refund_buyer" | "refund_part" | "pay_seller" | "delivery_damage" | "redeliver" | null;
   decided_at?: string | null;
 }
 
@@ -539,6 +539,17 @@ export async function adminDecideStuckDelivery(problemId: string, fault: "none" 
   const res = await supabase.rpc("declutter_admin_decide_stuck_delivery", { p_problem_id: problemId, p_fault: fault, p_note: note as string });
   const admin = res.error ? await loadAdminRpcErrorCopy() : null;
   return rpcData(res, (e) => admin?.rpcErrorMessage("declutter_admin_decide_stuck_delivery", e) ?? null) as unknown as Record<string, unknown>;
+}
+
+/**
+ * DEC-204 (fix queue Q4-02, 20261207034903): "Send it to another Helpr" after a Helpr's "the seller wasn't there". The
+ * problem closes as 'redeliver', the delivery goes back up for Helprs and the sale goes on; no money moves. Whose fault:
+ * the seller's or nobody's; a strike only on the seller.
+ */
+export async function adminRedeliverProblem(problemId: string, fault: "seller" | "none", strike: boolean, note: string | null): Promise<Record<string, unknown>> {
+  const res = await supabase.rpc("declutter_admin_redeliver_problem", { p_problem_id: problemId, p_fault: fault, p_strike: strike, p_note: note as string });
+  const admin = res.error ? await loadAdminRpcErrorCopy() : null;
+  return rpcData(res, (e) => admin?.rpcErrorMessage("declutter_admin_redeliver_problem", e) ?? null) as unknown as Record<string, unknown>;
 }
 
 /**

@@ -21,6 +21,7 @@
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { useId, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
@@ -53,6 +54,21 @@ const NOTE_MAX = 500;
 /** Today in Louisiana (ready dates are local dates; the server uses shop_local_today()). */
 function louisianaToday(now: number = Date.now()): string {
   return new Date(now).toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
+}
+
+/**
+ * SHO-255 (Shops audit 12-03, the finding's own "if it slips" step): the shop's card while a problem report is open.
+ * The shop has no in-app way to give its side yet, so the card names the way to tell our team: support.
+ */
+function ShopProblemNotice() {
+  return (
+    <div className="space-y-1" data-testid="shop-handover-problem">
+      <p className="text-ds-11 font-semibold">The buyer reported a problem. Louisiana Helpr looks at it before anyone is paid.</p>
+      <p className="text-ds-11">
+        <Link to="/support" className="font-medium text-foreground underline underline-offset-2" data-shop-problem-support="">{tr("sho.problemSideSupport")}</Link>
+      </p>
+    </div>
+  );
 }
 
 /**
@@ -202,7 +218,7 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
     const p = payout ?? null;
     // SHO-254 (Shops audit 12-03): only an open problem holds the card. Once Louisiana Helpr paid the shop
     // (shops_admin_pay_shop: confirmed_how 'admin'; problem_at is never cleared), the payout line shows.
-    if (h?.problem_at && !h.confirmed_at) return <p className="text-ds-11 font-semibold" data-testid="shop-handover-problem">The buyer reported a problem. Louisiana Helpr looks at it before anyone is paid.</p>;
+    if (h?.problem_at && !h.confirmed_at) return <ShopProblemNotice />;
     const payoutLine = p ? <p className="text-ds-11 font-semibold" data-testid="shop-payout-line">{payoutText(p)}</p> : null;
     if (h?.confirmed_how !== "admin") return payoutLine;
     return (
@@ -224,11 +240,10 @@ export function ShopHandoverActions({ order, side, userId, payout }: { order: Sh
   if (!open) return null;
 
   if (h?.problem_at) {
+    if (side === "shop") return <ShopProblemNotice />;
     return (
       <p className="text-ds-11 font-semibold" data-testid="shop-handover-problem">
-        {side === "buyer"
-          ? "You reported a problem. Louisiana Helpr looks at it before anyone is paid."
-          : "The buyer reported a problem. Louisiana Helpr looks at it before anyone is paid."}
+        You reported a problem. Louisiana Helpr looks at it before anyone is paid.
       </p>
     );
   }

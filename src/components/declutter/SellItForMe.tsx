@@ -103,7 +103,7 @@ function SellItForMeSheet({ open, onOpenChange, onHire }: { open: boolean; onOpe
             <span className="flex-1 min-w-0">
               <span className="block font-semibold text-ds-15">{t("sf.sifm.hire")}</span>
               <span className="block text-ds-13 text-muted-foreground">
-                {t("sf.sifm.hireBody")}
+                {t("sf.hl.hireBody")}
               </span>
             </span>
             <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />

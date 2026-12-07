@@ -578,4 +578,9 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.wh.nearSub": "Vecinos que buscan algo. ¿Lo tiene? Ofrézcales su publicación.",
   "dsl.nx.waitRebook": "Usted reportó que {buyer} no llegó a recoger. Puede reservar una nueva hora.",
   "dsl.wr.freeNote": "Los anuncios gratis no pueden responder a una publicación de Se busca, porque no hay precio que ofrecer.",
+  "dsl.mgr.sellFor": "¿Vender {title} de {seller} por {price}?",
+  "dsl.mgr.sellBody": "\"{title}\": se cierran todas las demás ofertas y el comprador tiene 24 horas para pagar.",
+  "dsl.mgr.noBody": "\"{title}\": esta oferta termina y se le avisa al comprador que es un no.",
+  "dsl.mgr.canOffers": "{name} puede aceptar o rechazar ofertas por usted.",
+  "dsl.mgr.canMessages": "{name} puede responder las preguntas de los compradores por usted.",
 };

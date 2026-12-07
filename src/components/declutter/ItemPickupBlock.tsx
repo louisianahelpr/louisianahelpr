@@ -21,12 +21,18 @@ import { fetchItemPickupWindows } from "@/lib/declutter/handover";
 import { weekHoursLine } from "@/lib/declutter/pickupSlots";
 import { fetchItemPickupPlaces } from "@/lib/declutter/porchPlaces";
 import { noDeliveryWay } from "@/lib/declutter/pickupWords";
-import { handoverTitle } from "./handoverCopy";
+import { handoverTitle, handoverWords } from "./handoverCopy";
 import "@/lib/i18n/enDeclPanels";
 import { t, useLanguage } from "@/lib/i18n/language";
 import { itemTimesPlan } from "./ItemHandoverTimes";
 
 const ORDER: SellerHandover[] = ["porch", "meetup", "seller_delivery", "delivery"];
+
+/** What a way means for the buyer: the checkout's line, without "Address after you pay" where the note says it. */
+function wayWords(way: string): string {
+  if (way === "porch" || way === "pickup_home") return t(`pb.words.${way}`);
+  return handoverWords(way as SellerHandover);
+}
 
 /**
  * When the exact pickup address is shared, said to whoever is reading (audit DC-7: the seller is not the one paying).
@@ -119,6 +125,11 @@ export function ItemPickupBlock({ itemId, sellerId, guest, porchOk, areaLabel, f
   // Said once, last, and only for a way that goes to the seller's place (never under delivery: A3-55).
   const note = showAddressNote && rows.some((r) => r.way === "porch" || r.way === "pickup_home") ? addressNote(free, isSeller, giver) : "";
   const cap = (s: string) => s.replace(/^./, (c) => c.toUpperCase());
+  // FTU-0777 / FTU-1765 (fix queue 12-03): a buyer from Facebook doesn't know what "Porch pickup" or "Meet at a safe
+  // spot" means, so each way says it in the checkout's words (ho.words). The address note below still says when the
+  // address comes, so the porch and door lines here leave that sentence out (pb.words.*). Not for a free item (the
+  // giver picks who gets it) or the seller's own view.
+  const showWords = !free && !isSeller;
 
   return (
     <section className="space-y-0.5" aria-labelledby="declutter-pickup" data-item-pickup-block="">
@@ -130,6 +141,7 @@ export function ItemPickupBlock({ itemId, sellerId, guest, porchOk, areaLabel, f
           {rows.map((r) => (
             <li key={r.way} data-pickup-way={r.way}>
               <p className="text-ds-15 [overflow-wrap:anywhere]">{r.title}</p>
+              {showWords && <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]" data-item-pickup-words={r.way}>{wayWords(r.way)}</p>}
               {r.hours && <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]" data-item-pickup-hours={r.way}>{cap(r.hours)}</p>}
             </li>
           ))}

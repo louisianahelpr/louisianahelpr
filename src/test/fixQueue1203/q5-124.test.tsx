@@ -246,7 +246,7 @@ describe("Q5-121 front door", () => {
     const row = pend.slice(pend.indexOf('data-pending-while-row=""'), pend.indexOf("</nav>", pend.indexOf('data-pending-while-row=""')));
     expect(row.match(/<Button asChild variant="outline" size="sm">/g)?.length).toBe(3);
     expect(row).not.toContain("w-full");
-    expect(pend).toMatch(/wl\("fd\.pend\.step2OtherLead", "Opened it on another device\?"\)\}\{" "\}\s+<Link to="\/login"/);
+    expect(pend).toMatch(/wl\("fd\.pend\.step2OtherLead", "Opened it in another browser or app\?"\)\}\{" "\}\s+<Link to="\/login"/);
     expect(pend).not.toContain("Log in below");
   });
 

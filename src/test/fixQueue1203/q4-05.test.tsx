@@ -141,7 +141,9 @@ describe("Q4-05: Support", () => {
     expect(skipsAiCheck("report_someone", "")).toBe(true);
     expect(skipsAiCheck("login", "")).toBe(true);
     expect(skipsAiCheck("other", "Account suspension appeal")).toBe(true);
-    expect(skipsAiCheck("other", "")).toBe(false);
+    // FTU-1531 (Q3-17 review): "Something else" goes to the team too; a payments question still gets the AI check.
+    expect(skipsAiCheck("other", "")).toBe(true);
+    expect(skipsAiCheck("payments", "")).toBe(false);
 
     state.aiOn = true;
     state.user = { id: "u-1" };

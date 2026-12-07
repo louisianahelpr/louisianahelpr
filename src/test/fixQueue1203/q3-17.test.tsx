@@ -2,12 +2,17 @@
  * Fix queue 12-3, Q3-17 (help, legal and info pages: Support, NotFound, SMS opt-in, Safety, the town pages, Help center).
  * One test per finding, named by its id (First-time user audit 1203). Merged repeats share their lead's test.
  *
- * @mutate src/pages/info/SupportAi.tsx | const AI_TOPICS: readonly string[] = ["message", "declutter_order", "job", "payments", "other"]; | const AI_TOPICS: readonly string[] = ["message", "declutter_order", "job", "payments", "other", "report", "suggestion"];
+ * @mutate src/pages/info/SupportAi.tsx | const AI_TOPICS: readonly string[] = ["message", "declutter_order", "job", "payments"]; | const AI_TOPICS: readonly string[] = ["message", "declutter_order", "job", "payments", "other"];
  * @mutate src/pages/info/SupportAi.tsx |         {wl("fd.sup.ai.notSent", "Your message hasn’t been sent yet.")} |
  * @mutate src/pages/info/Support.tsx |                     placeholder={wl("fd.sup.subjectPh", "A few words, like: My payout hasn’t arrived")} // V-645: what goes here, not the topic again |
  * @mutate src/pages/info/NotFound.tsx |   const guestPhone = !user && !isWebDesktop; |   const guestPhone = false;
  * @mutate src/pages/info/NotFound.tsx |               <Link to="/help" className="inline-flex min-h-11 items-center px-2" style={{ color: "hsl(var(--bark))" }} data-not-found-help="">{w("pub.nf.helpLink", "Help")}</Link> |
- * @mutate src/components/marketing/PublicHeaderPage.tsx |           {phoneAppChrome && <GuestJoinCard />} |
+ * @mutate src/components/marketing/PublicHeaderPage.tsx |           {phoneAppChrome && !hideGuestJoinCard && <GuestJoinCard />} |
+ * @mutate src/components/marketing/PublicHeaderPage.tsx |       titleActions={actions} |       titleActions={titleActions}
+ * @mutate src/pages/info/SmsOptIn.tsx | bottomPaddingClassName="pb-8" hideGuestJoinCard> | bottomPaddingClassName="pb-8">
+ * @mutate src/components/marketing/FaqRow.tsx |           {links && links.length > 0 && ( |           {false && links && (
+ * @mutate src/pages/info/HelpCenter.tsx |  links={answerLinks(anchor)} /> |  />
+ * @mutate src/pages/info/helpCenter/helpAnswerLinks.ts |     const links = HELP_ANSWER_LINKS.get(anchor)?.filter((l) => !l.membersOnly \|\| !!user); |     const links = HELP_ANSWER_LINKS.get(anchor);
  * @mutate src/pages/info/Safety.tsx |           <a href="tel:911" className="underline underline-offset-2">{t("safety.call911")}</a> |
  * @mutate src/pages/info/HireTownPage.tsx |   return TOWN_PAGE_TOWNS.filter((t) => t.slug !== town.slug && ACADIANA_TOWNS.includes(t.slug) === inAcadiana); |   return TOWN_PAGE_TOWNS.filter((t) => t.slug !== town.slug);
  * @mutate src/pages/info/SmsOptInBody.tsx |         Text alerts are optional. Turn them on in You › Notifications › Text alerts. |         Text alerts are optional. Turn them on in Profile, Notifications, Text alerts.
@@ -15,7 +20,7 @@
  */
 import { readFileSync } from "node:fs";
 import type { ReactNode } from "react";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { blankComments } from "@/test/helpers/blankNonCode";
@@ -33,11 +38,17 @@ vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: state.user
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => state.desktop }));
 vi.mock("@/hooks/useProfile", () => ({ useProfile: () => ({ data: null, isLoading: false }) }));
 vi.mock("@/hooks/usePageMeta", () => ({ usePageMeta: () => {} }));
+vi.mock("@/hooks/useOnboardingFee", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/useOnboardingFee")>()),
+  useOnboardingFeeCents: () => null,
+}));
 vi.mock("@/lib/useIdCheckOnForViewer", () => ({ useIdCheckOnForViewer: () => true }));
 vi.mock("@/hooks/useAgeGate", () => ({
   useAgeGate: () => ({ underAge: false, explain: () => {}, gate: () => () => {}, gatedProps: () => ({}) }),
 }));
-vi.mock("@/components/PageHeader", () => ({ default: ({ title }: { title: string }) => <h1>{title}</h1> }));
+vi.mock("@/components/PageHeader", () => ({
+  default: ({ title, titleActions }: { title: string; titleActions?: ReactNode }) => <div data-testid="page-header"><h1>{title}</h1>{titleActions}</div>,
+}));
 vi.mock("@/components/marketing/PublicLayout", () => ({ default: ({ children }: { children: ReactNode }) => <div>{children}</div> }));
 vi.mock("@/components/sections/AppTopBar", () => ({
   AppTopBar: ({ backHome }: { backHome?: boolean }) => <div data-testid="top-bar-guest" data-back-home={String(backHome)} />,
@@ -58,6 +69,11 @@ vi.mock("@/integrations/supabase/client", () => ({
 
 import Support from "@/pages/info/Support";
 import { AiSuggestion, skipsAiCheck } from "@/pages/info/SupportAi";
+import HelpCenter from "@/pages/info/HelpCenter";
+import FaqRow from "@/components/marketing/FaqRow";
+import { HELP_ANSWER_LINKS, HELP_ANSWER_LINK_QUESTIONS, useHelpAnswerLinks } from "@/pages/info/helpCenter/helpAnswerLinks";
+import { FAQ_SECTIONS } from "@/pages/info/helpCenter/helpCenterContent";
+import { helpQuestionAnchor } from "@/lib/helpSuggestions";
 import NotFound from "@/pages/info/NotFound";
 import Safety from "@/pages/info/Safety";
 import HireTownPage from "@/pages/info/HireTownPage";
@@ -92,7 +108,7 @@ afterEach(() => cleanup());
 
 describe("Q3-17: Contact support", () => {
   it("FTU-1531: the AI step runs only for questions the Help center can answer; a bug report or suggestion goes straight to the team", async () => {
-    for (const t of ["report_someone", "report", "suggestion", "login"]) expect(skipsAiCheck(t, ""), t).toBe(true);
+    for (const t of ["report_someone", "report", "suggestion", "login", "other"]) expect(skipsAiCheck(t, ""), t).toBe(true);
     for (const t of ["message", "job", "declutter_order", "payments"]) expect(skipsAiCheck(t, ""), t).toBe(false);
     expect(skipsAiCheck("message", "Account suspension appeal")).toBe(true);
 
@@ -174,20 +190,40 @@ describe("Q3-17: the in-app-look public pages", () => {
   it("FTU-0939: a signed-out phone visitor on Help, Support, Safety and Legal can join or log in; members and desktop see nothing new", () => {
     mountPage(true);
     expect(screen.getByText("New to Louisiana Helpr?")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Join free" }).getAttribute("href")).toBe("/signup?redirect=%2Fhelp");
-    expect(screen.getByRole("link", { name: "Log in" }).getAttribute("href")).toBe("/login?redirect=%2Fhelp");
+    const card = document.querySelector("[data-guest-join-card]") as HTMLElement;
+    expect(within(card).getByRole("link", { name: "Join free" }).getAttribute("href")).toBe("/signup?redirect=%2Fhelp");
+    expect(within(card).getByRole("link", { name: "Log in" }).getAttribute("href")).toBe("/login?redirect=%2Fhelp");
+    // Q3-17 review: "Log in" also sits on the title row, so the visitor needn't scroll to the bottom for it.
+    const header = screen.getByTestId("page-header");
+    const headerLogin = within(header).getByRole("link", { name: "Log in" });
+    expect(headerLogin.getAttribute("href")).toBe("/login?redirect=%2Fhelp");
+    expect(headerLogin.className).toContain("min-h-11");
     cleanup();
     mountPage(false);
     expect(screen.queryByText("New to Louisiana Helpr?")).toBeNull();
+    expect(screen.queryByRole("link", { name: "Log in" })).toBeNull();
     cleanup();
     state.user = { id: "u-1" };
     mountPage(true);
     expect(screen.queryByText("New to Louisiana Helpr?")).toBeNull();
+    expect(screen.queryByRole("link", { name: "Log in" })).toBeNull();
     cleanup();
     state.user = null;
     state.desktop = true;
     mountPage(true);
     expect(screen.queryByText("New to Louisiana Helpr?")).toBeNull();
+    expect(screen.queryByRole("link", { name: "Log in" })).toBeNull();
+    cleanup();
+    state.desktop = false;
+    // /sms-opt-in already offers "New here? Join free" in its body (V-651), so it leaves the closing card off.
+    render(
+      <MemoryRouter initialEntries={["/sms-opt-in"]}>
+        <PublicHeaderPage title="Text alerts" bottomPaddingClassName="pb-8" phoneAppChrome hideGuestJoinCard><p>Body</p></PublicHeaderPage>
+      </MemoryRouter>,
+    );
+    expect(screen.queryByText("New to Louisiana Helpr?")).toBeNull();
+    expect(within(screen.getByTestId("page-header")).getByRole("link", { name: "Log in" }).getAttribute("href")).toBe("/login?redirect=%2Fsms-opt-in");
+    expect(blankComments(readFileSync("src/pages/info/SmsOptIn.tsx", "utf8"))).toContain(" bottomPaddingClassName=\"pb-8\" hideGuestJoinCard>");
     bothLanguages(["pub.guestJoin.lead", "pub.guestJoin.join", "pub.guestJoin.login"]);
     // The Help center links the other public pages above Contact support.
     const src = blankComments(readFileSync("src/pages/info/HelpCenter.tsx", "utf8"));
@@ -195,6 +231,46 @@ describe("Q3-17: the in-app-look public pages", () => {
     expect(src.indexOf("data-help-page-links")).toBeLessThan(src.indexOf("<PolicyFooter cta />"));
     expect(src.indexOf("data-help-page-links")).toBeGreaterThan(0);
     bothLanguages(["fd.help.morePages", "fd.help.linkSafety", "fd.help.linkFees", "fd.help.linkRules", "fd.help.linkTerms", "fd.help.linkPrivacy"]);
+  });
+
+  it("FTU-0939: Help answers that name Fees, the community rules or Settings link there (Settings for members only)", async () => {
+    // Every listed question still exists, so no link silently drops off.
+    expect(HELP_ANSWER_LINK_QUESTIONS.length).toBeGreaterThan(5);
+    expect(HELP_ANSWER_LINKS.size).toBe(HELP_ANSWER_LINK_QUESTIONS.length);
+    const tos = [...HELP_ANSWER_LINKS.values()].flat().map((l) => l.to);
+    for (const to of ["/fees", "/rules", "/profile?tab=settings", "/profile?tab=security"]) expect(tos).toContain(to);
+    bothLanguages(["fd.help.ans.fees", "fd.help.ans.rules", "fd.help.ans.settings", "fd.help.ans.security"]);
+    for (const l of [...HELP_ANSWER_LINKS.values()].flat()) expect(en[l.key], l.key).toBe(l.en);
+
+    // The answer draws its links, each a 44px tap target.
+    render(
+      <MemoryRouter>
+        <FaqRow q="What does it cost?" a="The full list is on our Fees page." defaultOpen links={[{ to: "/fees", key: "fd.help.ans.fees", en: "See every fee" }]} />
+      </MemoryRouter>,
+    );
+    const fees = screen.getByRole("link", { name: "See every fee" });
+    expect(fees.getAttribute("href")).toBe("/fees");
+    expect(fees.className).toContain("min-h-11");
+    cleanup();
+
+    // A guest gets Fees and rules, never a Settings link; a member gets Settings too.
+    const costAnchor = helpQuestionAnchor("Getting Started", FAQ_SECTIONS.find((x) => x.topic === "Getting Started")!.items.findIndex((i) => i.q === "What does it cost?"));
+    const deleteAnchor = helpQuestionAnchor("Account & Settings", FAQ_SECTIONS.find((x) => x.topic === "Account & Settings")!.items.findIndex((i) => i.q === "Can I delete my account?"));
+    const guest = renderHook(() => useHelpAnswerLinks()).result.current;
+    expect(guest(costAnchor)?.map((l) => l.to)).toEqual(["/fees"]);
+    expect(guest(deleteAnchor)).toBeUndefined();
+    state.user = { id: "u-1" };
+    const member = renderHook(() => useHelpAnswerLinks()).result.current;
+    expect(member(deleteAnchor)?.map((l) => l.to)).toEqual(["/profile?tab=settings"]);
+    state.user = null;
+
+    // The Help center itself: the question the URL names opens with its link under the answer.
+    window.location.hash = `#${costAnchor}`;
+    render(<MemoryRouter initialEntries={["/help"]}><HelpCenter /></MemoryRouter>);
+    await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+    const row = document.getElementById(costAnchor) as HTMLElement;
+    expect(within(row).getByRole("link", { name: "See every fee" }).getAttribute("href")).toBe("/fees");
+    window.location.hash = "";
   });
 
   it("FTU-0923: the Safety page says what to do: meeting safely, the SOS button, scams, 911, report and block, with links", () => {

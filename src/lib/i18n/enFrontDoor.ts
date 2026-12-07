@@ -359,6 +359,10 @@ export const enFrontDoor = {
   "fd.help.linkRules": "Community rules",
   "fd.help.linkTerms": "Terms",
   "fd.help.linkPrivacy": "Privacy",
+  "fd.help.ans.fees": "See every fee",
+  "fd.help.ans.rules": "Read the community rules",
+  "fd.help.ans.settings": "Open Settings",
+  "fd.help.ans.security": "Open Account and security",
 } as const;
 
 addEnglish(enFrontDoor);

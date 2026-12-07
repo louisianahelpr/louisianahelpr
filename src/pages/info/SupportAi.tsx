@@ -44,7 +44,7 @@ export async function askSupportAiWithin(subject: string, message: string, ms = 
  * report, a suggestion, a lockout or "something else" always goes to the team, so a safety report is never one tap
  * ("That answered it") from being dropped.
  */
-const AI_TOPICS: readonly string[] = ["message", "declutter_order", "job", "payments", "other"];
+const AI_TOPICS: readonly string[] = ["message", "declutter_order", "job", "payments"];
 export function skipsAiCheck(topic: string, prefilledSubject: string): boolean {
   return !AI_TOPICS.includes(topic) || prefilledSubject.trim().length > 0;
 }

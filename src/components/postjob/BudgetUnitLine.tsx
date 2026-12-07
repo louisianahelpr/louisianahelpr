@@ -28,7 +28,7 @@ export function BudgetUnitLine({
   let line: string;
   if (isRecurring) {
     line = budget > 0 && visitCount >= 2
-      ? t("postJob.f.unitVisits", { n: visitCount, price: formatPriceExact(budget), total: formatPriceExact(budget * visitCount) })
+      ? t("postJob.f.unitVisitsPaidEach", { n: visitCount, price: formatPriceExact(budget), total: formatPriceExact(budget * visitCount) })
       : t("postJob.f.unitVisitsEmpty");
   } else if (isGroupJob) {
     const n = helpersNeeded >= 2 ? helpersNeeded : 2;

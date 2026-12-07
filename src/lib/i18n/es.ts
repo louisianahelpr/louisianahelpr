@@ -970,4 +970,5 @@ export const es: Record<MsgKey, string> = {
   "postJob.f.unitCrewEmpty": "Este es el precio para todo el equipo. Se divide entre ellos.",
   "postJob.f.unitOnce": "Por todo el trabajo, no por hora.",
   "postJob.ctaPerVisit": "por visita",
+  "postJob.f.unitVisitsPaidEach": "{n} visitas × ${price} = ${total} de mano de obra, antes de cargos. Paga una visita a la vez, no todo junto.",
 };

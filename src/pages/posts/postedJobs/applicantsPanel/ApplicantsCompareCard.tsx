@@ -75,10 +75,11 @@ export function ApplicantsCompareCard({
             ))}
           </dl>
           <div className="mt-3 flex flex-wrap gap-2">
-            {picked.map((a, i) => (
+            {/* FTU-0252: every Hire is outline, so the first one ticked is not nudged ahead of the others. */}
+            {picked.map((a) => (
               <Button
                 key={a.id}
-                variant={i === 0 ? "primary" : "outline"}
+                variant="outline"
                 className="min-w-0 flex-1 rounded-full"
                 onClick={() => {
                   clear();

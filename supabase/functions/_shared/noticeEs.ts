@@ -557,6 +557,10 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["{any}: Pickup is {win}.", "{any}: la recogida es el {win}."],
   // Fix queue 12-03 Q3-48 FTU-1152 (20261207235812): a porch buyer's "Payment received" says to wait until it's out.
   ["You paid {amount} for {any}. Porch pickup {win}. We'll tell you when it's out. Don't go before then.", "Pagó {amount} por {any}. Recogida en el porche el {win}. Le avisaremos cuando esté afuera. No vaya antes."],
+  // FTU-0390 (fix queue 12-03 Q3-12): the poster's two answers go by their button names, Approve and release and
+  // Something's not right, in every notice.
+  ['{name} started work on "{q}". Next: when they mark it done, check the work and tap Approve and release.', '{name} empezó a trabajar en "{q}". Siguiente: cuando lo marquen como terminado, revise el trabajo y toque Aprobar y pagar.'],
+  ['{name} saw what needs fixing on "{q}" and will fix it. Payment stays held until you approve. Next: tap Approve and release once it\'s fixed.', '{name} vio lo que hay que arreglar en "{q}" y lo va a arreglar. El pago sigue retenido hasta que usted apruebe. Siguiente: toque Aprobar y pagar cuando esté arreglado.'],
 ];
 
 const MONTHS: Record<string, string> = {

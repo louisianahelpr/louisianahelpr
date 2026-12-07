@@ -1003,4 +1003,7 @@ export const es: Record<MsgKey, string> = {
   "homes.empty.newRent": "Las casas nuevas en alquiler salen aquí cuando los dueños locales las publican.",
   "homes.empty.newSale": "Las casas nuevas en venta salen aquí cuando los dueños locales las publican.",
   "homes.empty.addProperty": "Agregar una propiedad",
+  // FTU-0271 / V-117 / FTU-0153.
+  "postJob.howItWorks": "Díganos el trabajo y cuánto va a pagar. Los Helprs son personas de la zona que hacen trabajos. Se ofrecen a hacerlo y usted elige a uno. El dinero se retiene hasta que el trabajo esté hecho.",
+  "postJob.guestNote": "Llénelo ahora. Antes de publicarlo creará una cuenta gratis, y guardaremos lo que escribió.",
 };

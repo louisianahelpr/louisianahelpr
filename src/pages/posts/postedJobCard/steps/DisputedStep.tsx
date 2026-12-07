@@ -134,8 +134,8 @@ export function DisputedStep(ctx: PosterStepCtx) {
         canEscalate && canResolve ? (
           <JobStepPrimaryButton
             icon={CheckCircle2}
-            label="Resolve & pay"
-            ariaLabel="Resolve & pay — close this dispute and release the payment to your Helpr"
+            label="Close and release"
+            ariaLabel="Close this dispute and release the payment to your Helpr"
             disabled={disputeActing}
             onClick={(e) => {
               e.stopPropagation();
@@ -260,7 +260,7 @@ export function DisputedStep(ctx: PosterStepCtx) {
                   return `${sentence.endsWith(".") ? sentence : sentence + "."} You can't reopen this dispute afterwards.`;
                 })()}
                 callout={{ icon: DollarSign, text: "This moves real money. Only resolve if the issue is actually fixed." }}
-                primaryLabel="Release Payment"
+                primaryLabel="Release payment"
                 primaryTone="sienna"
                 primaryDisabled={disputeActing}
                 onPrimary={() => { void resolveDisputeAndRelease(); }}

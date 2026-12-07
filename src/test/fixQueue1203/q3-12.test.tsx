@@ -1,0 +1,213 @@
+/**
+ * Fix queue 1203, Q3-12 (Jobs: Post a job entry, the abandoned-checkout nudge, Applicants, the done / dispute words).
+ * One test per finding, named by its id. FTU-0270's SQL is proven on PGlite by
+ * src/test/pglite/checkoutNudgeSuperseded.pglite.mjs (3x; red with NEW_MIGRATION=skip).
+ *
+ * @mutate src/pages/post-job/EntryChoice.tsx |         {t("postJob.howItWorks")} |         {null}
+ * @mutate src/pages/post-job/EntryChoice.tsx |         {form.isGuest ? ` ${t("postJob.guestNote")}` : ""} |         {""}
+ * @mutate src/components/postjob/PostJobStepHeader.tsx |               {t(`postJob.rail.${s.key}`)} |               {null}
+ * @mutate supabase/migrations/20261207143951_checkout_nudge_skips_reposted_job.sql |       AND newer.payment_status IN ('held', 'escrow', 'payout_pending', 'released') |       AND newer.payment_status IN ('nope')
+ * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantsStates.tsx | detail="Date, place, category or details" | detail="Budget, date, category or detail"
+ * @mutate src/pages/posts/EditJobDialog.tsx | {job.payment_status === "held" ? | {false ?
+ * @mutate src/pages/posts/postedJobCard/posterDisputeControls.ts |     ? "Tap Close and release if it's settled, or Ask support to decide. If nobody | ? "Resolve & pay to close this out, or escalate to an admin. If nobody
+ * @mutate src/pages/posts/postedJobCard/steps/DisputedStep.tsx |             label="Close and release" |             label="Resolve & pay"
+ * @mutate src/pages/posts/CompletionChoiceSheet.tsx | {submitting ? "Sending…" : `Send to ${whoMid}`} | {submitting ? "Sending…" : "Send revision request"}
+ * @mutate supabase/functions/_shared/notification-templates.ts | Next: when they mark it done, check the work and tap Approve and release.` | Next: check it and confirm it's done once they mark it done.`
+ * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantsCompareCard.tsx |                 variant="outline" |                 variant={a === picked[0] ? "primary" : "outline"}
+ */
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import type { ComponentProps } from "react";
+import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
+import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
+import { en } from "@/lib/i18n/en";
+import { es } from "@/lib/i18n/es";
+import { noticeInSpanish } from "@/lib/i18n/noticeEs";
+
+vi.mock("@/hooks/useSpendableGiftCards", () => ({ useSpendableGiftCards: () => ({ userId: "u1", ids: [], settled: true }) }));
+vi.mock("@/hooks/useRecentPostedJobs", () => ({ useRecentPostedJobs: () => [], usePostedBefore: () => false }));
+vi.mock("@/pages/post-job/useDraftCheckoutState", () => ({ useDraftCheckout: () => ({ state: null, settled: true }) }));
+vi.mock("@/pages/post-job/OfferToSavedHelpr", () => ({
+  useSavedHelpersLite: () => ({ data: [], fetchStatus: "idle", status: "success" }),
+  OfferToSavedHelpr: () => null,
+}));
+vi.mock("@/components/postjob/AiJobBuilder", () => ({ AiJobBuilder: () => null }));
+vi.mock("@/components/SuggestCategory", () => ({ SuggestCategory: () => null }));
+vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
+
+import { EntryChoice } from "@/pages/post-job/EntryChoice";
+import { PostJobStepHeader } from "@/components/postjob/PostJobStepHeader";
+import { posterDisputeControls } from "@/pages/posts/postedJobCard/posterDisputeControls";
+import { CompareBar } from "@/pages/posts/postedJobs/applicantsPanel/ApplicantCompare";
+
+type Form = ComponentProps<typeof EntryChoice>["form"];
+const makeForm = (over: Record<string, unknown> = {}) =>
+  ({
+    draftLoaded: true,
+    hasDraft: false,
+    openJobCount: 0,
+    entryPanel: null,
+    category: "",
+    setCategory: vi.fn(),
+    setCategoryGroup: vi.fn(),
+    setFormPage: vi.fn(),
+    setEntryPanel: vi.fn(),
+    startFresh: vi.fn(),
+    setStep: vi.fn(),
+    useTemplate: vi.fn(),
+    applyAiJob: vi.fn(),
+    applyTemplateFields: vi.fn(),
+    loadDraftAndContinue: vi.fn(),
+    ...over,
+  }) as unknown as Form;
+const mountEntry = (form: Form) =>
+  render(
+    <MemoryRouter initialEntries={["/post-job"]}>
+      <EntryChoice form={form} />
+    </MemoryRouter>,
+  );
+const src = (p: string) => blankComments(readFileSync(p, "utf8"));
+const NO_AI = /—|seamless|effortless|elevate|unlock|empower|journey|Whether you're/i;
+
+beforeEach(() => cleanup());
+
+describe("Q3-12", () => {
+  it("FTU-0271 / V-117: the first Post a job screen says what it is, who does the work and how the money works", () => {
+    mountEntry(makeForm({ isGuest: false }));
+    const how = document.querySelector("[data-post-job-how]") as HTMLElement;
+    expect(how.textContent).toBe(en["postJob.howItWorks"]);
+    expect(how.textContent).toMatch(/Helprs are local people who take jobs/);
+    expect(how.textContent).toMatch(/what you'll pay/);
+    expect(how.textContent).toMatch(/held until the job is done/);
+    // Under the question, above the grid (the grid stays the first control).
+    const grid = screen.getByRole("region", { name: "Category groups" });
+    expect(how.compareDocumentPosition(grid) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(how.textContent).not.toMatch(NO_AI);
+    expect(es["postJob.howItWorks"]).toMatch(/Helprs/);
+    // A signed-in member is not told about an account.
+    expect(how.textContent).not.toContain(en["postJob.guestNote"]);
+  });
+
+  it("FTU-0153: a guest is told up front an account comes before it goes live, and what they typed is kept", () => {
+    mountEntry(makeForm({ isGuest: true }));
+    const how = document.querySelector("[data-post-job-how]") as HTMLElement;
+    expect(how.textContent).toContain(en["postJob.guestNote"]);
+    expect(en["postJob.guestNote"]).toMatch(/free account before it goes live/);
+    expect(en["postJob.guestNote"]).toMatch(/keep what you typed/);
+    expect(es["postJob.guestNote"]).toMatch(/cuenta gratis/);
+    expect(en["postJob.guestNote"]).not.toMatch(NO_AI);
+  });
+
+  it("V-118: the step bar names its three steps, the current one in bold", () => {
+    const { container } = render(<PostJobStepHeader screen="where" question="Q" helper="H" />);
+    const names = container.querySelector("[data-step-names]") as HTMLElement;
+    const spans = Array.from(names.querySelectorAll("span"));
+    expect(spans.map((s) => s.textContent)).toEqual([en["postJob.rail.what"], en["postJob.rail.when"], en["postJob.rail.budget"]]);
+    expect(spans.length).toBeGreaterThan(2);
+    expect(spans[1].className).toContain("font-semibold");
+    expect(spans[0].className).not.toContain("font-semibold");
+    // The bar's screen-reader value is untouched; the names are visual only.
+    expect(names.getAttribute("aria-hidden")).toBe("true");
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe("Step 2 of 3");
+  });
+
+  it("FTU-0270: claim_checkout_nudge refuses a job the poster already re-posted and paid (newest definition)", () => {
+    const defs = effectiveDefs("supabase/migrations");
+    const def = defs.get("claim_checkout_nudge");
+    expect(def?.file).toMatch(/20261207143951_checkout_nudge_skips_reposted_job\.sql$/);
+    const body = blankSqlComments(def?.stmt ?? "");
+    const block = body.slice(body.indexOf("FROM public.jobs this_job"), body.indexOf("INSERT INTO public.job_checkout_nudges"));
+    expect(block.length).toBeGreaterThan(100);
+    expect(block).toMatch(/newer\.customer_id = this_job\.customer_id/);
+    expect(block).toMatch(/newer\.created_at > this_job\.created_at/);
+    expect(block).toMatch(/newer\.created_at <= this_job\.created_at \+ INTERVAL '24 hours'/);
+    expect(block).toMatch(/newer\.payment_status IN \('held', 'escrow', 'payout_pending', 'released'\)/);
+    expect(block).toMatch(/lower\(btrim\(newer\.title\)\) = lower\(btrim\(this_job\.title\)\) OR newer\.category = this_job\.category/);
+    expect(block).toMatch(/FOR SHARE OF newer;\s*IF FOUND THEN\s*RETURN 'not_nudgeable'/);
+    // The proof exists and reads this migration.
+    expect(readFileSync("src/test/pglite/checkoutNudgeSuperseded.pglite.mjs", "utf8")).toContain("20261207143951_checkout_nudge_skips_reposted_job.sql");
+  });
+
+  it("FTU-0238: no blame on the price the poster can't change; the price row is true for held and paid jobs", () => {
+    const states = src("src/pages/posts/postedJobs/applicantsPanel/ApplicantsStates.tsx");
+    // The train's JOB-152 fix already took the price out of the edit row; this pins it.
+    expect(states).toContain('detail="Date, time, category or details"');
+    expect(states).not.toMatch(/Budget, date, category or detail/);
+    expect(states).not.toMatch(/it is usually the/);
+    expect(states).toContain("When a post gets opened and skipped, it usually needs more detail so Helprs can tell what the work is.");
+    expect(states).not.toMatch(/(price|budget) is (usually )?(the|too)/i);
+    const dialog = src("src/pages/posts/EditJobDialog.tsx");
+    expect(dialog).toContain(`job.payment_status === "held" ? "Set when you posted. Your card isn't charged until a Helpr accepts."`);
+    expect(dialog).toContain("Set when you paid. To change it, cancel and post again. The cancel screen shows what comes back to you before you confirm.");
+  });
+
+  it("FTU-0392: the dispute card says Close and release, and its lines name the buttons that are on screen", () => {
+    const filer = posterDisputeControls({ disputed_by: "me", dispute_status: "open", dispute_deadline: "2026-12-10T00:00:00Z" }, "me");
+    expect(filer.canResolve && filer.canEscalate).toBe(true);
+    expect(filer.consequenceText).toMatch(/^Tap Close and release if it's settled, or Ask support to decide\./);
+    expect(filer.policyText).toBe("Tap Close and release if it's settled, or Ask support to decide.");
+    const helprFiled = posterDisputeControls({ disputed_by: "them", dispute_status: "open", dispute_deadline: "2026-12-10T00:00:00Z" }, "me");
+    expect(helprFiled.canResolve).toBe(false);
+    expect(helprFiled.consequenceText).toMatch(/Tap Ask support to decide to have Helpr support decide now/);
+    expect(helprFiled.policyText).toMatch(/Tap Ask support to decide/);
+    for (const c of [filer, helprFiled]) {
+      for (const line of [c.consequenceText, c.policyText]) {
+        expect(line).not.toMatch(/escalate|admin|Resolve & pay|—/i);
+      }
+    }
+    const step = src("src/pages/posts/postedJobCard/steps/DisputedStep.tsx");
+    expect(step).toContain('label="Close and release"');
+    expect(step).toContain('ariaLabel="Close this dispute and release the payment to your Helpr"');
+    expect(step).toContain('primaryLabel="Release payment"');
+    expect(step).not.toMatch(/Resolve & pay|Release Payment/);
+  });
+
+  it("FTU-0390: the fix ask and the approval go by their button names, Something's not right and Approve and release", () => {
+    const sheet = src("src/pages/posts/CompletionChoiceSheet.tsx");
+    expect(sheet).toContain('<SheetHero title="What needs fixing?" />');
+    expect(sheet).toContain("{submitting ? \"Sending…\" : `Send to ${whoMid}`}");
+    expect(sheet).toContain("Payment stays held until you tap Approve and release.");
+    expect(sheet).not.toMatch(/Send revision request|until you mark it complete/);
+    const progress = src("src/pages/posts/postedJobCard/steps/InProgressStep.tsx");
+    expect(progress).toContain("If something's wrong, tap Something's not right now.");
+    expect(progress).not.toMatch(/Request a revision now/);
+    const templates = src("supabase/functions/_shared/notification-templates.ts");
+    expect(templates).toContain("Next: when they mark it done, check the work and tap Approve and release.");
+    expect(templates).toContain("Next: tap Approve and release once it's fixed.");
+    expect(templates).not.toMatch(/saw your fix request|confirm it's done once/);
+    expect(src("supabase/functions/auto-release-payment/index.ts")).toContain("Tap Approve and release, or Something's not right if it needs a fix.");
+    const reminder = src("supabase/functions/payment-confirm-reminder/index.ts");
+    expect(reminder).toContain("tap Approve and release, or Something's not right if it needs a fix.");
+    expect(reminder).not.toMatch(/please approve it or request a revision/);
+    // The two new notices read in Spanish with the Spanish button name.
+    expect(noticeInSpanish('Eli B. started work on "Mow my yard". Next: when they mark it done, check the work and tap Approve and release.'))
+      .toBe('Eli B. empezó a trabajar en "Mow my yard". Siguiente: cuando lo marquen como terminado, revise el trabajo y toque Aprobar y pagar.');
+    expect(noticeInSpanish("Eli B. saw what needs fixing on \"Mow my yard\" and will fix it. Payment stays held until you approve. Next: tap Approve and release once it's fixed."))
+      .toMatch(/^Eli B\. vio lo que hay que arreglar en "Mow my yard".*Aprobar y pagar/);
+  });
+
+  it("FTU-0252: Compare shows from the first pick, drops the payout row, adds Jobs done, and no Hire is nudged", () => {
+    const app = (id: string, name: string) =>
+      ({ id, helper_id: `h-${id}`, status: "pending", message: "", flagged_hidden: false, reviewCount: 2, avgRating: 5,
+        profiles: { full_name: name, is_id_verified: true, is_payout_ready: false } }) as never;
+    const apps = [app("a", "Andre Lafleur"), app("b", "Bree Simon")];
+    const done = (a: { id: string }) => (a.id === "a" ? 7 : 0);
+    const { rerender } = render(<CompareBar apps={apps} ids={["a"]} clear={() => {}} distanceOf={() => null} onHire={() => {}} completedCount={done as never} />);
+    expect(screen.getByText("1 selected · pick 1 more to compare")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Compare side by side" })).toBeDisabled();
+    rerender(<CompareBar apps={apps} ids={["a", "b"]} clear={() => {}} distanceOf={() => null} onHire={() => {}} completedCount={done as never} />);
+    fireEvent.click(screen.getByRole("button", { name: "Compare side by side" }));
+    const cards = document.querySelector("[data-compare-cards]") as HTMLElement;
+    expect(within(cards).getAllByText("Jobs done").length).toBeGreaterThan(0);
+    expect(within(cards).getByText("7")).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/Payout set up|You can still hire/);
+    // The panel passes each applicant's completed jobs to the phone bar.
+    expect(src("src/pages/posts/postedJobs/ApplicantsPanel.tsx")).toMatch(/<CompareBar [^>]*completedCount=\{\(a\) => completedCountsMap\.get\(a\.helper_id\) \?\? 0\}/);
+    // The desktop side card: every Hire is outline.
+    const card = src("src/pages/posts/postedJobs/applicantsPanel/ApplicantsCompareCard.tsx");
+    expect(card).toMatch(/<Button\s+key=\{a\.id\}\s+variant="outline"/);
+    expect(card).not.toMatch(/i === 0 \? "primary"/);
+  });
+});

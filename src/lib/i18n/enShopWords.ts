@@ -190,6 +190,9 @@ export const enShopWords = {
   "she.delivery_rate_changed": "The Helpr delivery price changed. Look at the new price, then send the order again. Nothing was charged.",
   "she.invalid_action": "That action isn't available. Reload the page and try again.",
   "she.generic": "Couldn't do that just now. Check your connection and try again.",
+  // SHO-036 (12-03): closing a shop is refused while an order, a problem report or a payout is still open.
+  "she.shop_has_open_orders": "Finish or decline your open orders before closing your shop.",
+  "she.shop_has_unsettled_orders": "A buyer's problem report or a payout is still open. You can close your shop once it is settled.",
 } as const;
 
 addEnglish(enShopWords);

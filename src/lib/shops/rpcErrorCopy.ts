@@ -400,6 +400,8 @@ export const SHOPS_RPC_ERROR_COPY = {
     account_restricted: SC.account_restricted,
     feature_disabled: SC.feature_disabled,
     not_authenticated: SC.not_authenticated,
+    shop_has_open_orders: SC.shop_has_open_orders,
+    shop_has_unsettled_orders: SC.shop_has_unsettled_orders,
     shop_hidden: SC.shop_hidden,
     shop_not_found: SC.shop_not_found,
   },

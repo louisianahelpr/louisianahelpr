@@ -558,7 +558,7 @@ export default function ShopEditView() {
           if (!close.isPending) setConfirmClose(next);
         }}
         title="Close your shop?"
-        description="Its page, photos and followers are removed. You can open a new shop later."
+        description={t("shb.edit.closeBody")}
         primaryLabel={close.isPending ? "Closing…" : "Close my shop"}
         primaryTone="sienna"
         primaryDisabled={close.isPending}

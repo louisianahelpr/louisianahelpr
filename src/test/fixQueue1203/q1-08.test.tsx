@@ -19,6 +19,13 @@
  * @mutate src/components/shops/ShopEditView.tsx |     document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" }); | void 0;
  * @mutate supabase/migrations/20261206213619_shops_get_shop_category_label.sql |     'takes_orders', public.shop_takes_orders(v_s.id),\n |
  * @mutate supabase/migrations/20261204072422_shops_get_shop_takes_orders_via_helper.sql |   SELECT EXISTS (SELECT 1 FROM public.shop_pickup_addresses a WHERE a.shop_id = p_shop_id); |   SELECT true;
+ * @mutate supabase/migrations/20261207103734_shops_close_keeps_reviews.sql |   UPDATE public.shops SET closed_at = now(), paused = true, updated_at = now() WHERE id = v_shop.id; |   DELETE FROM public.shops WHERE id = v_shop.id;
+ * @mutate supabase/migrations/20261207103734_shops_close_keeps_reviews.sql |        AND s.closed_at IS NULL\n       AND NOT (s.is_seed AND |        AND NOT (s.is_seed AND
+ * @mutate supabase/migrations/20261207103734_shops_close_keeps_reviews.sql |     closed_at = NULL,\n | \n
+ * @mutate supabase/migrations/20261207103734_shops_close_keeps_reviews.sql | WHERE owner_id = v_uid AND closed_at IS NULL); | WHERE owner_id = v_uid);
+ * @mutate supabase/migrations/20261207103734_shops_close_keeps_reviews.sql |               WHERE o.shop_id = v_shop.id AND h.problem_at IS NOT NULL AND h.confirmed_at IS NULL | WHERE false
+ * @mutate src/components/shops/ShopEditView.tsx |         description={t("shb.edit.closeBody")} |         description="Its page, photos and followers are removed. You can open a new shop later."
+ * @mutate src/lib/shops/api.ts | .eq("owner_id", userId).is("closed_at", null).maybeSingle() | .eq("owner_id", userId).maybeSingle()
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -295,7 +302,47 @@ describe("fix queue 12-03 Q1-08", () => {
     expect(dash).toMatch(/\{!paused && <ShopSetupCard shopId=\{myId\.data\} \/>\}/);
   }, 120_000);
 
-  it("SHO-038 SHO-039 SHO-040 every new string has Spanish", () => {
+  it("SHO-036 the close confirm says the reviews and messages are kept and come back", async () => {
+    mount(null, "/shops/mine");
+    fireEvent.click(await screen.findByRole("button", { name: "Close my shop" }, { timeout: 8000 }));
+    expect(await screen.findByText(enShopsBrowse["shb.edit.closeBody"])).toBeTruthy();
+    expect(enShopsBrowse["shb.edit.closeBody"]).toContain("Your reviews and messages are kept, and come back if you open again.");
+    expect(screen.queryByText(/You can open a new shop later/)).toBeNull();
+  });
+
+  it("SHO-036 closing is a soft close: the row, its reviews and chats stay, no one else sees it, and opening again reopens it", () => {
+    const defs = effectiveDefs(resolve(ROOT, "supabase/migrations"));
+    const flat = (fn: string) => blankSqlComments(defs.get(fn)?.stmt ?? "").replace(/\s+/g, " ");
+    const close = flat("shops_close_my_shop");
+    expect(close.length).toBeGreaterThan(1500);
+    expect(close).not.toMatch(/DELETE FROM public\.shops\b/);
+    expect(close).toContain("UPDATE public.shops SET closed_at = now(), paused = true");
+    expect(close).toContain("SET status = 'withdrawn', closed_at = now(), updated_at = now() WHERE shop_id = v_shop.id AND status IN ('requested', 'quoted')");
+    expect(close).toContain("'Custom order request closed'");
+    expect(close).toContain("RAISE EXCEPTION 'shop_has_open_orders'");
+    expect(close).toContain("WHERE o.shop_id = v_shop.id AND h.problem_at IS NOT NULL AND h.confirmed_at IS NULL");
+    expect(close).toContain("p.status IN ('pending', 'failed')");
+    for (const fn of ["shop_state_ok", "shop_state_ok_for", "shop_visible_to"]) expect(flat(fn), fn).toContain("s.closed_at IS NULL");
+    expect(flat("shops_my_shop_id")).toContain("WHERE owner_id = v_uid AND closed_at IS NULL");
+    expect(flat("shops_save_my_shop")).toContain("paused = CASE WHEN s.closed_at IS NOT NULL THEN false ELSE s.paused END, closed_at = NULL");
+    const api = readFileSync(resolve(ROOT, "src/lib/shops/api.ts"), "utf8");
+    expect(api).toContain('.eq("owner_id", userId).is("closed_at", null).maybeSingle()');
+  }, 120_000);
+
+  it("SHO-036 the new refusal has plain words in English and Spanish", async () => {
+    const { SHOPS_ERROR_COPY } = await import("@/lib/shops/errors");
+    const { SHOPS_RPC_ERROR_COPY } = await import("@/lib/shops/rpcErrorCopy");
+    const { enShopWords } = await import("@/lib/i18n/enShopWords");
+    const { esShopWords } = await import("@/lib/i18n/esShopWords");
+    expect(SHOPS_ERROR_COPY.shop_has_unsettled_orders).toMatch(/^A buyer's problem report or a payout is still open\./);
+    expect(Object.keys(SHOPS_RPC_ERROR_COPY.shops_close_my_shop)).toEqual(expect.arrayContaining(["shop_has_open_orders", "shop_has_unsettled_orders"]));
+    for (const code of ["shop_has_open_orders", "shop_has_unsettled_orders"]) {
+      expect((enShopWords as Record<string, string>)[`she.${code}`], code).toBe(SHOPS_ERROR_COPY[code]);
+      expect((esShopWords as Record<string, string>)[`she.${code}`], code).toBeTruthy();
+    }
+  });
+
+  it("SHO-036 SHO-038 SHO-039 SHO-040 every new string has Spanish", () => {
     const keys = Object.keys(enShopsBrowse).filter((k) => /^shb\.(setup\.|faqs\.|pickup\.saved$|unsaved\.|edit\.)/.test(k));
     expect(keys.length).toBeGreaterThan(14);
     for (const k of keys) expect((esShopsBrowse as Record<string, string>)[k], k).toBeTruthy();

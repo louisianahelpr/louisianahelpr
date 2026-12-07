@@ -212,7 +212,8 @@ export async function fetchMyShopId(): Promise<string | null> {
  * still finish its open orders (ShopsGate allowOpenOrders, ShopDashboardView).
  */
 export async function fetchOwnShopIdWhilePaused(userId: string): Promise<string | null> {
-  const row = unwrap(await supabase.from("shops").select("id").eq("owner_id", userId).maybeSingle());
+  // SHO-036: a closed shop (soft close, 20261207103734) is no shop.
+  const row = unwrap(await supabase.from("shops").select("id").eq("owner_id", userId).is("closed_at", null).maybeSingle());
   return (row as { id?: string } | null)?.id ?? null;
 }
 

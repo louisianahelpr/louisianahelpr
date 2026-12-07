@@ -328,7 +328,10 @@ describe("Q137: a seed subject never notifies a real person", () => {
     expect(sqlFns.size).toBeGreaterThan(40);
     expect(sites.filter((s) => s.key.startsWith("sql:")).length).toBeGreaterThan(55);
     expect(sites.filter((s) => s.key.startsWith("ts:supabase/functions/")).length).toBeGreaterThan(65);
-    expect(sites.filter((s) => s.key.startsWith("ts:src/")).length).toBeGreaterThan(2);
+    // 2 since 2026-12-07 (fix queue 12-03 Q1-29 JOB-495, 20261206175919): GroupJobHelpers' browser insert of the
+    // "no longer on this group job" notice (refused for every poster by RLS) moved into rpc_poster_remove_crew_member,
+    // which this scan counts under sql:. The browser producers left are the admin screens' own notices.
+    expect(sites.filter((s) => s.key.startsWith("ts:src/")).length).toBeGreaterThanOrEqual(2);
     expect(sites.filter((s) => s.carries).length).toBeGreaterThan(40);
     expect(Object.keys(EMAIL_SENDERS).length).toBeGreaterThan(8);
   });

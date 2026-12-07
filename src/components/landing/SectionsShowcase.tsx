@@ -36,7 +36,7 @@ const LandingAppleButton = lazy(() => import("./LandingAppleButton"));
  * card (the Jobs card covers finding work too, so a whole-card tap to /post-job would misroute). Both flows take
  * guests (App.tsx /post-job allowGuest, owner 11-20; /declutter/sell allowGuest, owner 11-21).
  */
-export const CARD_START: Partial<Record<SectionKey, { to: string; key: string; label: string }>> = {
+const CARD_START: Partial<Record<SectionKey, { to: string; key: string; label: string }>> = {
   jobs: { to: "/post-job", key: "landing.card.postJob", label: "Post a job" },
   declutter: { to: SELL_START_PATH, key: "landing.card.sell", label: "Sell an item" },
 };

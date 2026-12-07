@@ -336,7 +336,7 @@ describe("Q3-03 You, profiles, settings", () => {
     expect(accountStanding([adminWarn], { ban_status: "active" })).toMatchObject({ kind: "strike", n: 1, nowKey: "acct.rungPosterCancel1b" });
     // A ladder already on its final-warning rung is left as JOB-411 built it.
     expect(accountStanding([row({ action_taken: "warning" })], { ban_status: "final_warning" })).toMatchObject({ n: 2, of: 4 });
-    expect(accountStanding([row({ action_taken: "warning" })], { ban_status: "final_warning" }).finalWarning).toBeUndefined();
+    expect((accountStanding([row({ action_taken: "warning" })], { ban_status: "final_warning" }) as { finalWarning?: boolean }).finalWarning).toBeUndefined();
 
     profileBox.value = { ban_status: "final_warning" };
     wrap(<WarningsTab violations={[]} loading={false} onBack={() => {}} />);

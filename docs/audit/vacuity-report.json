@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-07T12:09:46.390Z",
-  "guards": 4934,
-  "registered": 4924,
+  "generated": "2026-12-07T15:11:20.754Z",
+  "guards": 4944,
+  "registered": 4934,
   "unregistered": [
     "src/lib/categorySuggestions.test.ts",
     "src/lib/celebrate.test.ts",
@@ -27,7 +27,9 @@
     "src/test/declutterGuestHomeLinks1120.test.tsx",
     "src/test/declutterOgItemCard.test.ts",
     "src/test/disputeNamesOneReviewer1122.test.ts",
+    "src/test/fixQueue1203/q1-05.checkProblemNote.test.tsx",
     "src/test/fixQueue1203/q1-11.test.ts",
+    "src/test/fixQueue1203/q1-11.test.tsx",
     "src/test/fixQueue1203/q1-24.test.tsx",
     "src/test/fixQueue1203/q1-25-messages.test.tsx",
     "src/test/fixQueue1203/q1-26.test.tsx",
@@ -39,7 +41,6 @@
     "src/test/fixQueue1203/q4-19.test.tsx",
     "src/test/fixQueue1203/q4-23.test.tsx",
     "src/test/fixQueue1203/q4-31-home.test.tsx",
-    "src/test/fixQueue1203/q4-39.test.tsx",
     "src/test/fixQueue1203/q5-128.test.tsx",
     "src/test/fixQueue1203/q5-146.test.tsx",
     "src/test/fixQueue1203/q5-156-notices.test.ts",

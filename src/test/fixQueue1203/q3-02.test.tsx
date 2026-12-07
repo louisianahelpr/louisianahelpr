@@ -1,5 +1,5 @@
 /**
- * Fix queue 12-03, unit Q3-02 (gift guides, 25 Days, Holiday). One test per finding, named with its id.
+ * Fix queue 12-03 (2026-12-03), unit Q3-02 (gift guides, 25 Days, Holiday). One test per finding, named with its id.
  *
  * @mutate src/content/sponsorPage.ts |     primaryCta: "Donate a prize 🎁", |     primaryCta: "Join the Giveaways 🎁",
  * @mutate src/components/sponsor/Sections.tsx | data-testid="sponsor-enter-here"><a href={C.links.facebookPage} | data-testid="sponsor-enter-here"><a href={C.links.website}
@@ -73,7 +73,7 @@ describe("Q3-02: gift guides, 25 Days and Holiday", () => {
     expect(FUN_WORDS.plannerLead).not.toMatch(/only you can see/i);
     expect(FUN_WORDS.plannerLead).toContain("Gift ideas you type or paste are sent to us so we can find a shop link.");
     expect(PUBLIC_PAGE_META["/gift-guides/planner"].description).not.toMatch(/private/i);
-    const seoBody = infoPageBody("/gift-guides/planner", null);
+    const seoBody = infoPageBody("/gift-guides/planner");
     expect(seoBody).toContain("add gift ideas and mark what you&#39;ve bought. Free, no sign-up.");
     expect(seoBody).not.toMatch(/private/i);
     expect(WISH.anySeenByUs).toBe("We see what you type or paste here, and the list's first name, so we can add a shop link.");

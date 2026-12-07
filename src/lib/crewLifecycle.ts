@@ -387,7 +387,7 @@ export function crewOnTheWayLockNote(job: { date_needed?: string | null; start_t
  * (20261206175919) deletes the slot and tells the member in one transaction; the poster's browser could never write
  * that notice (notifications INSERT is admin-only), so the member used to be dropped in silence.
  */
-export const CREW_REMOVE_NOT_READY = "Taking a Helpr off a crew isn't available yet. Please try again in a few minutes.";
+const CREW_REMOVE_NOT_READY = "Taking a Helpr off a crew isn't available yet. Please try again in a few minutes.";
 export async function posterRemoveCrewMember(jobId: string, slotId: string): Promise<void> {
   const { data, error } = await supabase.rpc("rpc_poster_remove_crew_member", { _job_id: jobId, _slot_id: slotId });
   if (error) {

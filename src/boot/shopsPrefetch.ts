@@ -37,7 +37,7 @@ const rowsOf = (x: unknown): Row[] | null => (Array.isArray(x) ? (x as Row[]) : 
  * Where Browse will measure from, by useDeclutterOrigin's rule on a cold load (no device fix yet): the row's own
  * position, else nowhere. undefined = the app has to work it out from a ZIP or a parish, so it is not guessed here.
  */
-export function positionOf(row: Row): { lat: number; lng: number } | null | undefined {
+function positionOf(row: Row): { lat: number; lng: number } | null | undefined {
   const lat = row.latitude == null ? NaN : Number(row.latitude);
   const lng = row.longitude == null ? NaN : Number(row.longitude);
   if (Number.isFinite(lat) && Number.isFinite(lng)) return { lat, lng };

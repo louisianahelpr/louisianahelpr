@@ -202,6 +202,8 @@ const ALLOWED: Record<string, string[]> = {
   // The heading value the category list is keyed by (HEADING_KEY maps it to its words).
   "src/components/declutter/CategoryDrillDown.tsx": ["Hobbies and fun"],
   "src/pages/home/HomeDashboard.tsx": ["SmsPhonePrompt"],
+  // The English / Español line's optionalLazy source tag (a report tag, never shown; land #5177 moved it out of /login's first paint).
+  "src/pages/auth/Login.tsx": ["LanguageToggle"],
   "src/components/messages/ConversationList.tsx": ["Escape"],
   "src/components/messages/ConversationRow.tsx": ["Louisiana Helpr Team", "Enter", "Spacebar", "ConversationRow"],
   "src/components/messages/chatView/ChatTimeline.tsx": ["ChatTimeline"],

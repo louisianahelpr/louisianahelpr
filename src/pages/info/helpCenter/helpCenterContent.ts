@@ -233,7 +233,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
       },
       {
         q: "What does it cost?",
-        a: "Joining, browsing and posting a job are free. Any fee is shown before you pay. The full list is on our Fees page at louisianahelpr.com/fees.",
+        a: "Joining, browsing and posting a job are free. Any fee is shown before you pay. The full list is on our Fees page (louisianahelpr.com/fees).",
       },
       {
         q: "Do I need an account to browse jobs?",

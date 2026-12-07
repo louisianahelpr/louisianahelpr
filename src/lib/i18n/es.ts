@@ -228,7 +228,6 @@ export const es: Record<MsgKey, string> = {
   "login.hidePassword": "Ocultar contraseña",
   "login.submit": "Iniciar sesión",
   "login.submitting": "Iniciando sesión…",
-  "login.newHere": "¿Es nuevo en Helpr?",
   "login.createAccount": "Crear una cuenta",
   "login.mfaTitle": "Verificación en dos pasos",
   "login.mfaBody": "Escriba el código de 6 dígitos de su app de autenticación para terminar de iniciar sesión.",
@@ -940,7 +939,7 @@ export const es: Record<MsgKey, string> = {
   "deleteRefusal.shopPayout": "Todavía se le debe un pago a su tienda por un pedido. Podrá eliminar su cuenta cuando se pague.",
   "deleteRefusal.declutter": "Tiene una venta o una entrega de Declutter en curso. Deje que termine, o cancélela desde el pedido. Después podrá eliminar su cuenta.",
   // FTU-0019.
-  "auth.inAppWayOut": "Está en el navegador de Facebook o Instagram. Para registrarse sin problemas, toque ••• y luego “Abrir en el navegador”.",
+  "auth.inAppWayOut": "Está en el navegador de Facebook o Instagram. Para registrarse sin problemas, toque ••• y elija Abrir en el navegador.",
   "auth.inAppCopy": "Copiar enlace",
   "auth.inAppCopied": "Enlace copiado",
   "auth.inAppCopyFailed": "No pudimos copiar el enlace. Mantenga presionada la dirección para copiarla.",

@@ -116,12 +116,13 @@ describe("the landing says what is open today", () => {
     unmount();
   });
 
-  it("a section that opens loses its badge (no link: polish audit 11-27 #16); an opened Shops leaves the line", () => {
+  it("a section that opens loses its badge (no browse link: polish audit 11-27 #16; its one start link: FTU-0030); an opened Shops leaves the line", () => {
     const { container, unmount } = renderSections(new Set(["declutter"]));
     const declutter = container.querySelector('[data-section="declutter"]') as HTMLElement;
     expect(within(declutter).queryByText("Coming soon")).toBeNull();
     expect(declutter.style.opacity).toBe("");
-    expect(declutter.querySelector("a")).toBeNull();
+    // Fix queue 1203 FTU-0030 (Q3-04): an open card carries ONE quiet start link ("Sell an item"), never a browse link.
+    expect([...declutter.querySelectorAll("a")].map((a) => a.dataset.testid)).toEqual(["landing-start-declutter"]);
     expect(screen.queryByText("Coming soon")).toBeNull();
     unmount();
     const r = renderSections(new Set(["declutter", "shops"]));

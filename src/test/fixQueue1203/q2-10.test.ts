@@ -31,7 +31,7 @@ const SHOP = "0000000b-0000-4000-8000-0000000000cc";
 const ORDER = "0000000b-0000-4000-8000-0000000000aa";
 const ITEM = "0000000b-0000-4000-8000-0000000000bb";
 
-/** A dozen kolaches (food) and a candle (made): 6100 of items, 375 fee. */
+/** A dozen kolaches (food) and a candle (made): $61.00 of items, $3.75 fee. */
 const FOOD = { title: "Kolache dozen", kind: "home_food", tax_kind: null, unit_cents: 1800, quantity: 2, line_cents: 3600 };
 const MADE = { title: "Fig candle", kind: "made", tax_kind: null, unit_cents: 2500, quantity: 1, line_cents: 2500 };
 

@@ -388,7 +388,7 @@ describe("SHO-511: the cancel dialogs in Spanish (buy path)", () => {
     expect(await screen.findByText("¿Cancelar esta preventa?")).toBeTruthy();
     expect(screen.getByText("Se le devuelve todo lo que pagó: $40.00. Se le avisa a la tienda.")).toBeTruthy();
     expect(readAll(document.body)).toEqual([]);
-    fireEvent.click(screen.getAllByRole("button", { name: "Cancelar la preventa" }).at(-1)!);
+    fireEvent.click(screen.getAllByRole("button", { name: "Cancelar la preventa" }).slice(-1)[0]);
     await vi.waitFor(() => expect(toast).toHaveBeenCalledWith("Preventa cancelada. Su devolución va de regreso a su tarjeta."));
   });
 

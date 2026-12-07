@@ -114,6 +114,8 @@ const NOT_AN_ENTRY: Record<string, string> = {
   "src/pages/info/holidays/HolidayHire.tsx": "the public Holiday Hub hire page (2026-11-20): signed out its Post a job / Post this job go to sign-up first (redirect back to the form); signed in they open the gated /post-job form (FormStep)",
   "src/pages/u/PublicProfilePage.tsx": "Post a job on your OWN empty /u page (fix queue 1203 FTU-0220; only you see it, signed in); opens the gated form (FormStep)",
   "src/lib/guestPublicFrame.ts": "the list of routes a guest sees in the public frame (owner 11-20 adds /post-job); a route list, no button",
+  "src/components/dashboard/GuestJobPage.tsx": "a shared job link opened SIGNED OUT (F268a): Need help like this? Post a job (FTU-0142, fix queue 1203) opens the guest post draft (/post-job allowGuest, owner 11-20); no saved birthday, no gate yet, and the form it reaches signed in is gated (FormStep)",
+  "src/components/landing/SectionsShowcase.tsx": "the signed-out landing's Jobs card start link (FTU-0030, fix queue 1203): opens the guest post draft (/post-job allowGuest, owner 11-20); no saved birthday, no gate yet, and the form it reaches signed in is gated (FormStep)",
 };
 
 /** Call sites that only need the server's refusal in words (no button of their own). */

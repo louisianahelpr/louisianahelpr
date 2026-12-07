@@ -38,6 +38,7 @@ describe("Q3-46 messages and notifications", () => {
     expect(violationTitle(["phone_number"])).not.toMatch(/private for now/i);
     const en = (await import("@/lib/i18n/enMessages")).enMessages as Record<string, string>;
     const lines = Object.entries(en).filter(([k]) => k.startsWith("msg.vd.") && k !== "msg.vd.titlePrivate").map(([, v]) => v);
+    expect(lines.length).toBeGreaterThan(10);
     for (const v of lines) expect(v).not.toMatch(/texts the other person|contact details automatically/i);
     expect(src("src/components/richMessageInput/ViolationDialog.tsx")).not.toMatch(/texts the other person/i);
   });

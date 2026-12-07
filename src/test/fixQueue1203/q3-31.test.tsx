@@ -8,13 +8,19 @@
  * @mutate src/components/declutter/ManagerPanel.tsx | g.can_offers && t("dsl.mgr.canOffers", { name }), | false,
  * @mutate src/components/declutter/ItemPickupBlock.tsx |   const showWords = !free && !isSeller; |   const showWords = false;
  * @mutate src/components/declutter/SellingSettingsRows.tsx |   if (price < SMALL_PRICE_CENTS) { |   if (false) {
- * @mutate src/components/declutter/HelprListExplainSheet.tsx | <SheetHero title="How having a Helpr list it works" /> | <SheetHero title="How a Helpr helps you list" />
+ * @mutate src/components/declutter/HelprListExplainSheet.tsx | <SheetHero title={t("sf.hl.sheetTitle")} /> | <SheetHero title="How a Helpr helps you list" />
+ * @mutate src/components/declutter/HelprListExplainSheet.tsx | const rows = [{ title: t("sf.hl.whoTitle"), line: t("sf.hl.whoLine") }, ...HELPR_LIST_ROWS]; | const rows = [{ title: "Who helps", line: "A local Helpr." }, ...HELPR_LIST_ROWS];
+ * @mutate src/components/declutter/SellItForMe.tsx | <SheetHero title={t("sf.hl.title")} /> | <SheetHero title={t("sf.sifm.title")} />
+ * @mutate src/components/declutter/SellItForMe.tsx | {t("sf.hl.title")}</span> | {t("sf.sifm.title")}</span>
+ * @mutate src/components/declutter/DeclutterSellChooser.tsx | className={MORE_LINK}>{t("sf.hl.title")}</button> | className={MORE_LINK}>Have a Helpr list it</button>
+ * @mutate src/components/declutter/FirstSalePickup.tsx | {tr(needs.pickup ? "sf.fs.porchMeansShort" : "sf.fs.porchMeans")} | {tr("sf.fs.porchMeans")}
+ * @mutate src/components/declutter/FirstSalePickup.tsx |           {form.free && `${tr("sf.fs.porchShort")} `}{tr("sf.fs.settingsAsk")}{" "} |           {tr("sf.fs.defaultsPorch")}{" "}
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ReactNode } from "react";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
@@ -49,6 +55,8 @@ import { esDeclSell } from "@/lib/i18n/esDeclSell";
 import { enListingParts } from "@/lib/i18n/enListingParts";
 import { esListingParts } from "@/lib/i18n/esListingParts";
 import type { ManagedOverview, ManagerGrant } from "@/lib/declutter/managerMode";
+import { __resetLangForTests, ensureLangLoaded, setLang, t } from "@/lib/i18n/language";
+import { blankComments } from "@/test/helpers/blankNonCode";
 
 const SRC = join(__dirname, "..", "..");
 const wrap = (ui: ReactNode) => render(
@@ -57,7 +65,7 @@ const wrap = (ui: ReactNode) => render(
   </QueryClientProvider>,
 );
 
-afterEach(() => { cleanup(); h.managed = []; });
+afterEach(() => { cleanup(); h.managed = []; __resetLangForTests(); });
 
 describe("Q3-31", () => {
   it("FTU-1228: a first listing says what porch pickup means and links to a safe meeting spot", () => {
@@ -67,12 +75,28 @@ describe("Q3-31", () => {
     } as unknown as SellFlow;
     wrap(<FirstSalePickup s={s} needs={{ pickup: true, times: false, defaults: true }} problem={null} />);
     const box = document.querySelector("[data-first-sale-porch]") as HTMLElement;
-    expect(box.textContent).toContain("Porch pickup: you leave it outside at this address and the buyer picks it up. Only the buyer who pays gets the address.");
+    // The address box already says only the buyer who pays sees it, so the porch line does not say it twice.
+    expect(box.textContent).toBe("Porch pickup: you leave it outside at this address and the buyer picks it up.Rather meet in a public place? Choose a safe meeting spot");
     const link = within(box).getByRole("link", { name: "Choose a safe meeting spot" });
     expect(link.getAttribute("href")).toBe("/declutter/settings?from=sell");
     // Normal text, not the muted 13px line it used to hide in.
     expect(box.querySelector("p")!.className).toContain("text-foreground");
-    for (const k of ["sf.fs.porchMeans", "sf.fs.safeSpotAsk", "sf.fs.safeSpotLink"] as const) {
+    // Porch pickup is said once: the defaults line no longer repeats it, and "Declutter settings" is a link.
+    const defaults = document.querySelector("[data-first-sale-defaults]") as HTMLElement;
+    expect(defaults.textContent).toBe("Change your selling settings any time in Declutter settings.");
+    expect(within(defaults).getByRole("link", { name: "Declutter settings" }).getAttribute("href")).toBe("/declutter/settings?from=sell");
+    expect(document.querySelector("[data-first-sale]")!.textContent!.match(/[Pp]orch/g)).toHaveLength(1);
+    cleanup();
+    // Address already saved: no address box, so the porch line keeps the privacy sentence.
+    wrap(<FirstSalePickup s={s} needs={{ pickup: false, times: true, defaults: true }} problem={null} />);
+    expect(document.querySelector("[data-first-sale-porch] p")!.textContent).toBe(enSellForm["sf.fs.porchMeans"]);
+    cleanup();
+    // A free item has no porch box, so the defaults line still says where pickup is.
+    const free = { ...s, form: { ...s.form, free: true } } as SellFlow;
+    wrap(<FirstSalePickup s={free} needs={{ pickup: true, times: false, defaults: true }} problem={null} />);
+    expect(document.querySelector("[data-first-sale-porch]")).toBeNull();
+    expect(document.querySelector("[data-first-sale-defaults]")!.textContent).toBe("Pickup is from your porch. Change your selling settings any time in Declutter settings.");
+    for (const k of ["sf.fs.porchMeans", "sf.fs.porchMeansShort", "sf.fs.porchShort", "sf.fs.settingsAsk", "sf.fs.settingsLink", "sf.fs.safeSpotAsk", "sf.fs.safeSpotLink"] as const) {
       expect(enSellForm[k]).toBeTruthy();
       expect(esSellForm[k as keyof typeof esSellForm]).toBeTruthy();
     }
@@ -135,14 +159,32 @@ describe("Q3-31", () => {
     expect(document.querySelector("[data-item-pickup-words]")).toBeNull();
   });
 
-  it("FTU-1235: one name, 'Have a Helpr list it', the sheet says who a Helpr is, and the hire line matches the flow", () => {
+  it("FTU-1235: one name, 'Have a Helpr list it', the sheet says who a Helpr is, and the hire line matches the flow", async () => {
     wrap(<HelprListExplainSheet open onClose={() => {}} />);
     expect(screen.getByText("How having a Helpr list it works")).toBeTruthy();
-    expect(HELPR_LIST_ROWS[0]).toEqual({ title: "Who helps", line: "A local Helpr: someone near you that you hire and pay through Louisiana Helpr, like any job." });
-    const chooser = readFileSync(join(SRC, "components/declutter/DeclutterSellChooser.tsx"), "utf8");
-    expect(chooser).toContain(">Have a Helpr list it</button>");
+    const dts = () => Array.from(document.querySelectorAll("[data-helpr-explain] dt")).map((d) => d.textContent);
+    const dds = () => Array.from(document.querySelectorAll("[data-helpr-explain] dd")).map((d) => d.textContent);
+    expect(dts()[0]).toBe("Who helps");
+    expect(dds()[0]).toBe("A local Helpr: someone near you that you hire and pay through Louisiana Helpr, like any job.");
+    expect(dts().slice(1)).toEqual(HELPR_LIST_ROWS.map((r) => r.title));
+    // The new words follow the member's language.
+    await act(async () => { setLang("es"); await ensureLangLoaded(); });
+    expect(screen.getByText(esSellForm["sf.hl.sheetTitle"])).toBeTruthy();
+    expect(dts()[0]).toBe(esSellForm["sf.hl.whoTitle"]);
+    expect(dds()[0]).toBe(esSellForm["sf.hl.whoLine"]);
+    expect(t("sf.hl.title")).toBe("Que un Helpr lo publique");
+    await act(async () => { __resetLangForTests(); });
+    // One name everywhere: the chooser, the sell form's row and its sheet all read sf.hl.title.
+    expect(enSellForm["sf.hl.title"]).toBe("Have a Helpr list it");
+    const chooser = blankComments(readFileSync(join(SRC, "components/declutter/DeclutterSellChooser.tsx"), "utf8"));
+    expect(chooser).toContain('className={MORE_LINK}>{t("sf.hl.title")}</button>');
     expect(chooser).not.toContain("A Helpr lists it");
-    const sifm = readFileSync(join(SRC, "components/declutter/SellItForMe.tsx"), "utf8");
+    expect(chooser).not.toMatch(/>\s*Have a Helpr list it\s*</);
+    const sifm = blankComments(readFileSync(join(SRC, "components/declutter/SellItForMe.tsx"), "utf8"));
+    expect(sifm.match(/t\("sf\.hl\.title"\)/g)).toHaveLength(2);
+    expect(sifm).not.toContain('t("sf.sifm.title")');
+    const sheetSrc = blankComments(readFileSync(join(SRC, "components/declutter/HelprListExplainSheet.tsx"), "utf8"));
+    expect(sheetSrc).not.toMatch(/"How having a Helpr list it works"|"Who helps"/);
     expect(sifm).toContain('t("sf.hl.hireBody")');
     expect(sifm).not.toContain('t("sf.sifm.hireBody")');
     expect(enSellForm["sf.hl.hireBody"]).toBe("They come over, take the photos and write the listings in the app for you. You approve each one before it goes on sale. You set what you pay them.");

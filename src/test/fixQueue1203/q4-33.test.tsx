@@ -5,7 +5,7 @@
  *
  * @mutate src/components/declutter/SellOneScreen.tsx | onClick={() => setAskStartOver(true)}>{tr("sf.startOver")} | onClick={() => void s.keptWork.finish().then(onStartOver)}>{tr("sf.startOver")}
  * @mutate src/components/declutter/SellOneScreen.tsx |               stays={tr(s.keepUpWanted ? "lp.lifeKeepUp" : "lp.life")} |               stays={null}
- * @mutate src/components/declutter/FirstSalePickup.tsx | {tr("sf.fs.defaultsPorch")}</p>} | {tr("sf.fs.defaults")}</p>}
+ * @mutate src/components/declutter/FirstSalePickup.tsx | {tr("sf.fs.settingsAsk")}{" "} | {tr("sf.fs.defaults")}{" "}
  * @mutate src/components/declutter/SellOneScreen.tsx | hidePickup={!!(first.needs?.pickup \|\| first.needs?.times)} | hidePickup={!!(first.needs?.pickup && first.needs?.times)}
  * @mutate src/components/declutter/SellOneScreen.tsx | hideHead={!!(first.needs && anyNeeded(first.needs))} | hideHead={false}
  * @mutate src/components/declutter/SellOneScreen.tsx |   const folded = !filling && !s.isGuest && s.photoTotal === 0 && !s.keptWork.restored; |   const folded = false;
@@ -224,7 +224,7 @@ describe("Q4-33: listing an item", () => {
     expect(document.querySelector('[data-settings-row="drops"]')?.textContent).toContain("Price drops start as");
     expect(document.querySelector('[data-settings-row="free"]')?.textContent).toContain("Make it free starts as");
     const defaults = document.querySelector("[data-first-sale-defaults]")?.textContent ?? "";
-    expect(defaults).toBe("Pickup is from your porch. Change your selling settings any time in Declutter settings.");
+    expect(defaults).toBe("Change your selling settings any time in Declutter settings.");
     expect(defaults).not.toMatch(/5%|lowers/);
   });
 

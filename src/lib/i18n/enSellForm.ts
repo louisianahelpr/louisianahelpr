@@ -234,6 +234,14 @@ export const enSellForm = {
   "sf.fs.safeSpotAsk": "Rather meet in a public place?",
   "sf.fs.safeSpotLink": "Choose a safe meeting spot",
   "sf.hl.hireBody": "They come over, take the photos and write the listings in the app for you. You approve each one before it goes on sale. You set what you pay them.",
+  "sf.hl.title": "Have a Helpr list it",
+  "sf.hl.sheetTitle": "How having a Helpr list it works",
+  "sf.hl.whoTitle": "Who helps",
+  "sf.hl.whoLine": "A local Helpr: someone near you that you hire and pay through Louisiana Helpr, like any job.",
+  "sf.fs.porchMeansShort": "Porch pickup: you leave it outside at this address and the buyer picks it up.",
+  "sf.fs.porchShort": "Pickup is from your porch.",
+  "sf.fs.settingsAsk": "Change your selling settings any time in",
+  "sf.fs.settingsLink": "Declutter settings",
 } as const;
 
 addEnglish(enSellForm);

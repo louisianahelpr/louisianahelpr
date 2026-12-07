@@ -216,4 +216,12 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.fs.safeSpotAsk": "¿Prefiere verse en un lugar público?",
   "sf.fs.safeSpotLink": "Elija un lugar seguro para verse",
   "sf.hl.hireBody": "Vienen a su casa, toman las fotos y escriben los anuncios en la app por usted. Usted aprueba cada uno antes de que salga a la venta. Usted decide cuánto les paga.",
+  "sf.hl.title": "Que un Helpr lo publique",
+  "sf.hl.sheetTitle": "Cómo funciona que un Helpr lo publique",
+  "sf.hl.whoTitle": "Quién le ayuda",
+  "sf.hl.whoLine": "Un Helpr local: alguien cerca de usted que usted contrata y le paga por Louisiana Helpr, como cualquier trabajo.",
+  "sf.fs.porchMeansShort": "Recogida en el porche: usted lo deja afuera en esta dirección y el comprador lo recoge.",
+  "sf.fs.porchShort": "La recogida es en su porche.",
+  "sf.fs.settingsAsk": "Cambie sus ajustes de venta cuando quiera en",
+  "sf.fs.settingsLink": "los ajustes de Declutter",
 };

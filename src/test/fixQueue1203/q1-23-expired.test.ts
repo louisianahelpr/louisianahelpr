@@ -14,6 +14,7 @@ import { loadEdgeFunction, type EdgeHarness } from "../edge/harness";
 import { setEnv, resetEnv } from "../edge/mocks/deno-runtime";
 import { scenario, resetSupabaseMock } from "../edge/mocks/supabase";
 import { resetSharedMocks } from "../edge/mocks/shared";
+import { noticeInSpanish } from "@/lib/i18n/noticeEs";
 
 const CRON_SECRET = "cron-secret-q123-expired";
 
@@ -78,6 +79,11 @@ describe("Q1-23 JOB-412: an expired listing tells its applicants", () => {
         link: "/jobs?tab=browse",
         message: '"Deep clean 2 bedroom house" closed without anyone being hired. Nothing for you to do. Keep applying.',
       });
+      // A Spanish reader gets it in Spanish in the bell, the toast and push (NOTICE_SHAPES).
+      expect(noticeInSpanish(n.title as string)).toBe("Este trabajo se cerró");
+      expect(noticeInSpanish(n.message as string)).toBe(
+        '"Deep clean 2 bedroom house" se cerró sin que contrataran a nadie. No tiene que hacer nada. Siga postulándose.',
+      );
     }
     // The poster still gets their own expiry notice.
     expect(notices().filter((n) => n.user_id === "poster-1").map((n) => n.title)).toEqual(["Job auto-cancelled"]);

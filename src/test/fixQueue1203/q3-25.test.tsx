@@ -190,7 +190,8 @@ describe("V-347 / V-349: the send form says what it means", () => {
   it("V-347 V-349: the note example reads as an example; a grey Continue says what it waits for (en + es)", () => {
     const page = read("src/pages/profile/GiftCard.tsx");
     expect(page).toContain('wordInLang("gc.noteExample", `e.g. ${text}`, { text })');
-    expect(read("src/pages/profile/giftCards/GiftNoteField.tsx")).toContain("placeholder:italic placeholder:text-muted-foreground/70");
+    // Italic says "example"; the full muted ink keeps the placeholder at 4.5:1 (lowAlphaForegroundContrast: /70 was 3.27:1).
+    expect(read("src/pages/profile/giftCards/GiftNoteField.tsx")).toContain('placeholder:italic placeholder:text-muted-foreground"');
     expect(page).toContain("!canDonate && !amountTooSmall && !amountTooLarge && (");
     for (const s of ["Choose who it's for and an amount to continue.", "Choose who it's for to continue.", "Pick an amount to continue."]) {
       expect(page).toContain(s);

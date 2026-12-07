@@ -370,7 +370,6 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
 | `src/components/CancellationDialog.tsx` | textarea×1 |  |  | cancel-nobody-left · cancel-reason |
-| `src/components/DisputeDialog.tsx` | textarea×1 |  | 1000 | dispute-details · dispute-details-requirement · Remove file |
 | `src/components/feedback/NpsPrompt.tsx` | textarea×1 |  | 500 | nps-comment |
 | `src/components/job-card/JobCardMetaRow.tsx` | date/calendar×1 |  |  |  |
 | `src/components/rentals/RentalVisitHelpr.tsx` | input×1, date/calendar×1 | datetime-local |  | Visit time · Visit time to offer |
@@ -395,7 +394,8 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
-| `src/components/reviewPanel/ReviewQuestionCard.tsx` | textarea×1 |  |  | Quick review tags · A few words (optional) · Add a few words (optional) |
+| `src/components/DisputeDialog.tsx` | textarea×1 |  | 1000 | dispute-details · dispute-details-requirement · Remove file |
+| `src/components/reviewPanel/ReviewQuestionCard.tsx` | textarea×1 |  |  | Quick review tags · A few words (optional) |
 
 ## /legal, /terms, /privacy, /rules
 
@@ -593,7 +593,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
-| `src/components/shops/ShopEditView.tsx` | input×3, textarea×1, checkbox/switch/radio×1 | text | 60, 2000, 80, 20 | shop-name · shop-category · shop-about · shop-area · shop-parishes · shop-sos · shop-save-paused · shop-still-unsaved |
+| `src/components/shops/ShopEditView.tsx` | input×3, textarea×1, checkbox/switch/radio×1 | text | 60, 2000, 80, 20 | shop-name · shop-category · shop-about · shop-area · shop-parishes · shop-sos · shop-open-next · shop-save-paused |
 | `src/components/shops/ShopFaqsEditor.tsx` | input×1, textarea×1 | text |  | shop-faqs-editor · shop-faqs-heading · shop-faqs-locked · shop-faqs-saved |
 | `src/components/shops/ShopHoursFields.tsx` | input×2, checkbox/switch/radio×1, date/calendar×2 | time |  | shop-hours · shop-hours-day · shop-hours-times · shop-hours-copy |
 | `src/components/shops/ShopItemEditor.tsx` | input×4, textarea×1, checkbox/switch/radio×3 | text, number | 80, 2000 | item-editor-title · item-waiting-save-note · item-kind · item-type · item-title · item-title-error · item-description · item-price-per-option |

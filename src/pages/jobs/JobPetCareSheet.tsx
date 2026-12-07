@@ -122,12 +122,14 @@ export function JobPetCareSheet({ jobId }: { jobId: string }) {
       }}
     >
       <p
-        className="font-sans uppercase inline-flex items-center gap-1.5 text-ds-10"
-        style={{ color: "hsl(var(--petcare-ink))", letterSpacing: "0.18em" }}
+        data-pet-heading=""
+        className="font-sans font-semibold inline-flex items-center gap-1.5 text-ds-13"
+        style={{ color: "hsl(var(--petcare-ink))" }}
       >
         <PawPrint className="w-3 h-3" />
-        {/* JOB-258: "Your charge" read like a card charge in a money app. */}
-        {pets.length === 1 ? t("jl.petOne") : t("jl.petMany", { n: pets.length })}
+        {/* JOB-258: "Your charge" read like a card charge in a money app. FTU-0529: a sentence-case heading that says
+            whose pet it is, no uppercase eyebrow. */}
+        {pets.length === 1 ? t("jl.petCaringOne") : t("jl.petCaringMany", { n: pets.length })}
       </p>
 
       {pets.map((p) => {

@@ -103,7 +103,8 @@ const ANNOUNCEMENTS: {
   // An expired listing's row (20261101011526): the job is cancelled in the table, closed at once, and never called
   // that to anyone but its poster (owner 10-31). Before `cancelled` so it is read as the expiry it is.
   { matches: /\bno longer open\b/i, jobStatus: "cancelled", closesAt: (at) => at, expired: true },
-  { matches: /\bawarded\b/i, jobStatus: "accepted", closesAt: null },
+  // FTU-0451 (20261207173929): new hire rows say "✓ Hired"; older rows say "✓ Job awarded".
+  { matches: /\bawarded\b|^hired\b/i, jobStatus: "accepted", closesAt: null },
   { matches: /\bstarted\b/i, jobStatus: "in_progress", closesAt: null },
   // Before `complete`, because "cancelled" and "completed" both begin "c" and
   // a looser rule for either would swallow the other.

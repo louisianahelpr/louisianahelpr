@@ -425,6 +425,11 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['The porch pickup of {any} (order {ref}) is 72 hours past its time with no porch photo and no "I got it". The money is held. See Waiting orders in Admin, Declutter.', 'La recogida en el porche de {any} (pedido {ref}) lleva 72 horas pasada su hora sin foto del porche y sin "Lo recibí". El dinero sigue retenido. Véala en Pedidos en espera, en Admin, Declutter.'],
   ["Pickup is {date} at {time}, at {place}.", "La recogida es el {date} a las {time}, en {place}."],
   ["{any}: Pickup is {date} at {time}, at {place}.", "{any}: la recogida es el {date} a las {time}, en {place}."],
+  // Fix queue 12-03 Q3-22 (20261207174354 FTU-0813): a meetup's booked notice says meeting, not pickup.
+  ["Meeting booked", "Reunión agendada"],
+  ["Meeting time changed", "Cambió la hora de la reunión"],
+  ["The meeting is {date} at {time}.", "La reunión es el {date} a las {time}."],
+  ["{any}: The meeting is {date} at {time}.", "{any}: la reunión es el {date} a las {time}."],
   // ── Shops social pages (12-03; 20261203192627 shops_admin_clear_links). {any} is the admin's reason, carried over
   // as written. Wording from the build spec's EN / ES copy. ──
   ["We took a link off your shop", "Quitamos un enlace de tu tienda"],

@@ -115,7 +115,8 @@ describe("Q1-13 Day of the job", () => {
     }
     // Copy: "The pet", not "Your charge" (a card charge in a money app); US spelling; "3 yrs", not "3y".
     withClient(<JobPetCareSheet jobId="job-1" />);
-    expect(await screen.findByText("The pet")).toBeTruthy();
+    // FTU-0529 (Q3-22): a sentence-case heading that says whose pet it is.
+    expect(await screen.findByText("Pet you're caring for")).toBeTruthy();
     expect(screen.queryByText(/Your charge/)).toBeNull();
     expect(screen.getByText(/Behavior:/)).toBeTruthy();
     expect(screen.queryByText(/Behaviour/)).toBeNull();

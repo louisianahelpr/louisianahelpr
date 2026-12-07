@@ -112,7 +112,8 @@ const RESTATED_LATER: Record<string, string> = {
   record_backout_notice: "20261202015407_support_cancel_says_helpr_support.sql",
   // Messages audit H1/M4/M6 (owner 2026-10-30): mute, 15-minute throttle, preview switch, email; the name read is verbatim.
   // F443 (20261111194802): a system row's bell message names the job; the name read is verbatim.
-  notify_message_recipient: "20261111194802_thread_notices_name_the_job.sql",
+  // Q3-22 (20261207173929): a job thread's bell title and email name the job; the name read is verbatim.
+  notify_message_recipient: "20261207173929_job_status_rows_hired_not_on_the_way.sql",
 };
 
 /** Blank every call to the masking helpers, balanced parentheses, so what is left reads names raw. */

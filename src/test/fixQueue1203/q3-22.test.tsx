@@ -1,0 +1,264 @@
+/**
+ * Fix queue 1203, packet Q3-22 (Jobs: OfferedActions, the job-status thread rows, JobPetCareSheet, the done card).
+ *
+ * FTU-0320 / FTU-0328 / FTU-0332: the offer card says it is an offer and who sent it, what accepting commits the Helpr
+ *   to, and (series) that the price is per visit and accepting books every visit.
+ * FTU-0451 / FTU-0469 / FTU-1732: the hire row says "✓ Hired"; "I'm on my way" writes no "▶ Work started"; a status row's
+ *   bell is a 'Job update' with no "New message from" email; a member's message names the job (20261207173929;
+ *   behaviour in src/test/pglite/q322JobStatusRows.pglite.mjs). Home's Live now reads the tracker step.
+ * FTU-0529: the pet sheet heading is a sentence-case "Pet you're caring for".
+ * FTU-0521 / FTU-0447: an opened done card keeps the pay line and names a tip.
+ * FTU-0245: "review and pick a Helpr" notices open the applicants (20261207173930, expiring-jobs-push).
+ * FTU-0813: a meetup's booked notice says meeting, a porch seller is told to post the photo, the link opens the order
+ *   (20261207174354; behaviour in src/test/pglite/q322DeclutterBookedNoticeNamesItem.pglite.mjs).
+ *
+ * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx |       {!isExpired && !instantUntil && <OfferCommitNote job={job} />} |
+ * @mutate src/pages/jobs/appliedJobCard/OfferTermsLines.tsx |     : direct\n      ? t("jh.offer.directNamed", { name: posterFirst }) |     : false\n      ? t("jh.offer.directNamed", { name: posterFirst })
+ * @mutate src/pages/jobs/appliedJobCard/OfferTermsLines.tsx |             {payoutLabel ? `${seriesLine} · ${t("jh.offer.perVisit", { amount: payoutLabel })}` : seriesLine} |             {seriesLine}
+ * @mutate src/pages/jobs/JobPetCareSheet.tsx | {pets.length === 1 ? t("jl.petCaringOne") : t("jl.petCaringMany", { n: pets.length })} | {pets.length === 1 ? t("jl.petOne") : t("jl.petMany", { n: pets.length })}
+ * @mutate src/pages/jobs/appliedJobCard/HelperDonePayLine.tsx |   const tip = (tips.data ?? []).find((r) => r.helper_id === userId) ?? null; |   const tip = null as { id: string; amount: number; tipper_id: string; helper_id: string } \| null;
+ * @mutate src/pages/jobs/appliedJobCard/HelperDonePayLine.tsx |   } else if (!job.disputed_at && pending && payoutAccountReady(profile)) { |   } else if (false) {
+ * @mutate src/components/messages/jobStatusAnnouncement.ts |   { matches: /\bawarded\b\|^hired\b/i, jobStatus: "accepted", closesAt: null }, |   { matches: /\bawarded\b/i, jobStatus: "accepted", closesAt: null },
+ * @mutate supabase/migrations/20261207173929_job_status_rows_hired_not_on_the_way.sql |   IF NEW.status::text = 'in_progress' AND OLD.status::text = 'accepted' THEN v_content := NULL; END IF; |
+ * @mutate supabase/migrations/20261207173929_job_status_rows_hired_not_on_the_way.sql |   v_email_on := COALESCE(v_email_on, true) AND NOT COALESCE(NEW.is_system, false); |   v_email_on := COALESCE(v_email_on, true);
+ * @mutate supabase/migrations/20261207173930_application_notice_opens_applicants.sql |     v_link := '/posts?job=' \|\| NEW.job_id::text \|\| '&applicants=1'; |     v_link := '/posts?job=' \|\| NEW.job_id::text;
+ * @mutate supabase/migrations/20261207174354_declutter_booked_notice_names_the_item.sql |     CASE WHEN o.handover = 'meetup' THEN CASE v_kind WHEN 'booked' THEN 'Meeting booked' ELSE 'Meeting time changed' END |     CASE WHEN false THEN CASE v_kind WHEN 'booked' THEN 'Meeting booked' ELSE 'Meeting time changed' END
+ * @mutate src/pages/home/HomeDashboard.tsx | t(l.arrived ? "home.arrivedAt" : "home.onWaySince", { time: started }) | t("home.started", { time: started })
+ */
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { ReactNode } from "react";
+import { blankComments, blankSqlComments } from "../helpers/blankNonCode";
+import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
+import type { AppliedApp, Job } from "@/components/job-card/activityConstants";
+
+const state = vi.hoisted(() => ({
+  pets: [] as unknown[],
+  tips: [] as unknown[],
+  paidOut: null as { cents: number; at: string } | null,
+  profile: { stripe_account_id: "acct_1", stripe_payouts_enabled: true } as Record<string, unknown> | null,
+}));
+vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false, useFeatureStatus: () => ({ on: false, settled: true, lastAnswer: false }) }));
+vi.mock("@/hooks/useAwardBlockReason", () => ({ useAcceptGate: () => ({ loading: false, reason: null, missing: [] }) }));
+vi.mock("@/hooks/useAcceptPendingJobs", () => ({ useAcceptPendingJobs: () => new Set<string>() }));
+vi.mock("@/hooks/useHelprPaidOut", () => ({ useHelprPaidOut: () => state.paidOut }));
+vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "h1" }, profile: state.profile, isLoading: false }) }));
+vi.mock("@/pages/messages/messagesData/threadMoneyReads", () => ({ readJobTips: async () => ({ data: state.tips, error: null }) }));
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: {
+    rpc: async () => ({ data: state.pets, error: null }),
+    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }) }),
+  },
+}));
+
+const { OfferedActions } = await import("@/pages/jobs/appliedJobCard/OfferedActions");
+const { JobPetCareSheet } = await import("@/pages/jobs/JobPetCareSheet");
+const { HelperDonePayLine } = await import("@/pages/jobs/appliedJobCard/HelperDonePayLine");
+const { threadPatchFromSystemMessage } = await import("@/components/messages/jobStatusAnnouncement");
+const { normalizeStoredSystemMessage } = await import("@/components/messages/chatView/SystemEventRow");
+const { applicantsLinkJobId } = await import("@/components/job-card/useManageDeepLink");
+const { noticeInSpanish } = await import("@/lib/i18n/noticeEs");
+const { enJobsHelpr } = await import("@/lib/i18n/enJobsHelpr");
+const { esJobsHelpr } = await import("@/lib/i18n/esJobsHelpr");
+const { enJobWorking } = await import("@/lib/i18n/enJobWorking");
+const { esJobWorking } = await import("@/lib/i18n/esJobWorking");
+const { enJobLines } = await import("@/lib/i18n/enJobLines");
+const { esJobLines } = await import("@/lib/i18n/esJobLines");
+const { enHome } = await import("@/lib/i18n/enHome");
+const { esHome } = await import("@/lib/i18n/esHome");
+
+const code = (rel: string) => blankComments(readFileSync(rel, "utf8"));
+const defs = effectiveDefs("supabase/migrations");
+const fnBody = (fn: string) => {
+  const d = defs.get(fn);
+  const s = blankSqlComments(d?.stmt ?? "").replace(/\s+/g, " ");
+  expect(s.length, fn).toBeGreaterThan(1000);
+  return { file: d?.file ?? "", body: s };
+};
+
+afterEach(() => {
+  cleanup();
+  state.pets = [];
+  state.tips = [];
+  state.paidOut = null;
+  state.profile = { stripe_account_id: "acct_1", stripe_payouts_enabled: true };
+});
+
+const wrap = (ui: ReactNode) => render(
+  <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter>{ui}</MemoryRouter></QueryClientProvider>,
+);
+
+const baseJob = {
+  id: "job-1", title: "Rake the yard", category: "yard", budget: 120, customer_id: "poster-1", helper_id: null,
+  date_needed: "2099-01-03", start_time: "09:00:00", status: "open", payment_status: "unpaid",
+  recurrence_days: null, recurrence_weeks: null, series_split_ok: false, updated_at: new Date().toISOString(),
+} as unknown as Job;
+const offerApp = (over: Record<string, unknown> = {}) => ({
+  id: "app-1", job_id: "job-1", helper_id: "h1", status: "accepted", posterName: "Lexi L.",
+  response_deadline: new Date(Date.now() + 20 * 3_600_000).toISOString(), ...over,
+}) as unknown as AppliedApp;
+
+describe("Q3-22 offer card: what it is and what yes means", () => {
+  it("FTU-0328: the card's first line says who offered the job (application, direct, unknown name)", () => {
+    wrap(<OfferedActions app={offerApp()} job={baseJob} onHelperResponse={vi.fn()} respondingHelperAppId={null} />);
+    expect(screen.getByText("Lexi offered you this job")).toBeTruthy();
+    cleanup();
+    const directJob = { ...baseJob, direct_offer_status: "pending", direct_offer_expires_at: new Date(Date.now() + 20 * 3_600_000).toISOString() } as unknown as Job;
+    wrap(<OfferedActions app={offerApp({ id: "direct-job-1", status: "pending", job: directJob })} job={directJob} onHelperResponse={vi.fn()} respondingHelperAppId={null} />);
+    expect(screen.getByText("Lexi offered you this job directly. You didn't need to apply.")).toBeTruthy();
+    cleanup();
+    wrap(<OfferedActions app={offerApp({ posterName: null })} job={baseJob} onHelperResponse={vi.fn()} respondingHelperAppId={null} />);
+    expect(screen.getByText("You got a job offer")).toBeTruthy();
+  });
+
+  it("FTU-0320: above Decline | Accept, one note says when they are booked, what comes next and the 24-hour strike rule", () => {
+    const { container } = wrap(<OfferedActions app={offerApp()} job={baseJob} onHelperResponse={vi.fn()} respondingHelperAppId={null} />);
+    const note = container.querySelector("[data-offer-commit]");
+    expect(note?.textContent).toMatch(/^If you accept, you're booked for Sat, Jan 3, 9:00 AM\. /);
+    expect(note?.textContent).toContain("you add your bank with Stripe one time. The street address shows here once you're booked.");
+    expect(note?.textContent).toContain("You confirm the day before. Cancelling within 24 hours of the start counts as a strike.");
+    // It sits above the buttons.
+    const accept = screen.getByRole("button", { name: /Accept job/ });
+    expect(note!.compareDocumentPosition(accept) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // No em dashes, Spanish for every new word.
+    for (const k of Object.keys(enJobsHelpr).filter((k) => k.startsWith("jh.offer."))) {
+      expect(enJobsHelpr[k as keyof typeof enJobsHelpr], k).not.toMatch(/—/);
+      expect((esJobsHelpr as Record<string, string>)[k], k).toBeTruthy();
+    }
+  });
+
+  it("FTU-0332: a series offer says the price is per visit, that accepting books every visit, and the split terms", () => {
+    const series = { ...baseJob, recurrence_days: [6], recurrence_weeks: 4, series_split_ok: false } as unknown as Job;
+    const { container } = wrap(<OfferedActions app={offerApp({ job: series })} job={series} onHelperResponse={vi.fn()} respondingHelperAppId={null} payoutLabel="$48" />);
+    expect(container.querySelector("[data-offer-series]")?.textContent).toMatch(/· \$48 per visit$/);
+    expect(screen.getByText("Accepting books you for every visit.")).toBeTruthy();
+    expect(container.querySelector("[data-series-terms='one']")?.textContent).toBe("One Helpr for every visit");
+    expect(container.querySelector("[data-offer-commit]")?.textContent).toMatch(/^If you accept, you're booked for all \d+ visits, starting Sat, Jan 3, 9:00 AM\./);
+    // The card face's money label says /visit on a series (AppliedJobCard).
+    expect(code("src/pages/jobs/AppliedJobCard.tsx")).toContain('money={`$${formatPriceFloor(payout)}${seriesSummary(job) ? wordInLang("jh.offer.perVisitShort", "/visit") : ""}`}');
+    expect(code("src/pages/jobs/AppliedJobCard.tsx")).toContain("payoutLabel={`$${formatPriceFloor(payout)}`}");
+  });
+});
+
+describe("Q3-22 pet sheet", () => {
+  it("FTU-0529: the heading is a sentence-case \"Pet you're caring for\", not an uppercase eyebrow", async () => {
+    state.pets = [{ id: "p1", name: "Biscuit", species: "Dog", breed: null, age_years: null, weight_lbs: null, color_markings: null, photo_url: null,
+      feeding_schedule: null, medical_notes: null, behavioral_notes: "Shy", vet_name: "Dr. Lee", vet_phone: "337-555-0101", emergency_contact: null, microchip_id: null }];
+    const { container } = wrap(<JobPetCareSheet jobId="job-1" />);
+    await waitFor(() => expect(container.querySelector("[data-pet-heading]")).toBeTruthy());
+    const heading = container.querySelector("[data-pet-heading]")!;
+    expect(heading.textContent).toBe("Pet you're caring for");
+    expect(heading.className).not.toMatch(/uppercase/);
+    expect(screen.getByText(/Behavior/)).toBeTruthy();
+    expect(container.querySelector("a[href='tel:3375550101']")).toBeTruthy();
+    expect(enJobLines["jl.petCaringMany"]).toBe("Pets you're caring for ({n})");
+    expect(esJobLines["jl.petCaringOne"]).toBeTruthy();
+    expect(esJobLines["jl.petCaringMany"]).toContain("{n}");
+  });
+});
+
+describe("Q3-22 done card keeps where the money is", () => {
+  const doneJob = { id: "job-1", payment_status: "released", payout_scheduled_at: null, disputed_at: null } as unknown as Job;
+  it("FTU-0521: an opened done card says what was paid out and when, or when the pay goes out", async () => {
+    state.paidOut = { cents: 4800, at: "2026-12-08T18:00:00Z" };
+    const { container, unmount } = wrap(<HelperDonePayLine job={doneJob} userId="h1" posterId="poster-1" posterFirst="Lexi" />);
+    await waitFor(() => expect(container.querySelector("[data-helper-done-paid]")?.textContent).toBe("Paid out $48 on Tue, Dec 8."));
+    unmount();
+    const pending = { ...doneJob, payment_status: "payout_pending", payout_scheduled_at: new Date(Date.now() + 2 * 86_400_000).toISOString() } as unknown as Job;
+    const r2 = wrap(<HelperDonePayLine job={pending} userId="h1" posterId="poster-1" posterFirst="Lexi" />);
+    expect(r2.container.querySelector("[data-helper-done-paid]")?.textContent).toMatch(/^Approved\. Your pay goes out [A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}\.$/);
+    r2.unmount();
+    // Waiting on the bank: HelperMoneyNotes' setup notice says it; this line stays out of the way.
+    state.profile = { stripe_account_id: null, stripe_payouts_enabled: false };
+    const r3 = wrap(<HelperDonePayLine job={pending} userId="h1" posterId="poster-1" posterFirst="Lexi" />);
+    expect(r3.container.querySelector("[data-helper-done-paid]")).toBeNull();
+    r3.unmount();
+    // A disputed job says nothing here.
+    const r4 = wrap(<HelperDonePayLine job={{ ...doneJob, disputed_at: "2026-12-01T00:00:00Z" } as unknown as Job} userId="h1" posterId="poster-1" posterFirst="Lexi" />);
+    expect(r4.container.querySelector("[data-helper-done-paid]")).toBeNull();
+    // Mounted on the expanded done card, above the Photos / Review row.
+    const bands = code("src/pages/jobs/appliedJobCard/HelperDoneBands.tsx");
+    expect(bands.indexOf("<HelperDonePayLine")).toBeGreaterThan(0);
+    expect(bands.indexOf("<HelperDonePayLine")).toBeLessThan(bands.indexOf("<JobActionRow"));
+    expect(bands).toContain("{isCompleted && isExpanded && (");
+    expect(esJobWorking["jw.done.paidOut"]).toContain("{amount}");
+    expect(enJobWorking["jw.done.payGoesOut"]).not.toMatch(/—/);
+  });
+
+  it("FTU-0447: a paid tip on the job is named on the card and opens its tip page", async () => {
+    state.tips = [{ id: "tip-1", amount: 15, tipper_id: "poster-1", helper_id: "h1" }];
+    const { container } = wrap(<HelperDonePayLine job={{ id: "job-1", payment_status: "unpaid", payout_scheduled_at: null, disputed_at: null } as unknown as Job} userId="h1" posterId="poster-1" posterFirst="Lexi" />);
+    await waitFor(() => expect(container.querySelector("[data-helper-done-tip]")).toBeTruthy());
+    const a = container.querySelector("[data-helper-done-tip]")!;
+    expect(a.getAttribute("href")).toBe("/tips/tip-1");
+    expect(a.textContent).toBe("Lexi tipped you $15");
+    expect(esJobWorking["jw.done.tippedNamed"]).toContain("{name}");
+  });
+});
+
+describe("Q3-22 job-status rows and their alerts", () => {
+  it("FTU-1732: on the way (accepted -> in_progress) writes no '▶ Work started'; Home reads the tracker step", () => {
+    const { file, body } = fnBody("insert_job_status_system_message");
+    expect(file).toBe("20261207173929_job_status_rows_hired_not_on_the_way.sql");
+    expect(body).toContain("IF NEW.status::text = 'in_progress' AND OLD.status::text = 'accepted' THEN v_content := NULL; END IF; IF v_content IS NULL THEN RETURN NEW; END IF;");
+    // A dispute settled back to in_progress still says so (the CASE keeps the row's words).
+    expect(body).toContain("WHEN 'in_progress' THEN '▶ Work started'");
+    // JOB-539's filters are restated, not lost.
+    expect(body).toContain("AND NOT public.is_off_job(NEW.id, p.participant)");
+    const home = code("src/pages/home/HomeDashboard.tsx");
+    expect(home).toContain('t(l.arrived ? "home.arrivedAt" : "home.onWaySince", { time: started })');
+    expect(home).not.toContain('t("home.started"');
+    const states = code("src/pages/home/homeDashboard/nextUpStates.ts");
+    expect(states).toContain("startedAt: a.job!.helper_arrived_at ?? a.job!.helper_on_the_way_at ?? null,");
+    expect(enHome["home.onWaySince"]).toBe("On the way since {time}");
+    expect(esHome["home.arrivedAt"]).toContain("{time}");
+  });
+
+  it("FTU-0451: the hire row says '✓ Hired' (old and new rows both read as Hired); a status row's bell is a 'Job update' with no email", () => {
+    const { body } = fnBody("insert_job_status_system_message");
+    expect(body).toContain("WHEN 'accepted' THEN '✓ Hired'");
+    expect(threadPatchFromSystemMessage("✓ Hired", "2026-12-07T12:00:00Z")?.jobStatus).toBe("accepted");
+    expect(threadPatchFromSystemMessage("✓ Job awarded", "2026-12-07T12:00:00Z")?.jobStatus).toBe("accepted");
+    expect(normalizeStoredSystemMessage("✓ Hired").icon).toBe(normalizeStoredSystemMessage("✓ Job awarded").icon);
+    expect(normalizeStoredSystemMessage("✓ Hired").icon.displayName ?? "").not.toBe("Info");
+    const n = fnBody("notify_message_recipient");
+    expect(n.file).toBe("20261207173929_job_status_rows_hired_not_on_the_way.sql");
+    expect(n.body).toContain("WHEN COALESCE(NEW.is_system, false) AND NEW.job_id IS NOT NULL THEN 'Job update'");
+    expect(n.body).toContain("v_email_on := COALESCE(v_email_on, true) AND NOT COALESCE(NEW.is_system, false);");
+    expect(n.body).toMatch(/INSERT INTO public\.notifications \(user_id, title, message, type, link, read\) VALUES \( NEW\.receiver_id, v_bell_title,/);
+  });
+
+  it("FTU-0469: a member's message in a job thread names the job in the bell title and the email", () => {
+    const { body } = fnBody("notify_message_recipient");
+    expect(body).toContain(`ELSE sender_short || ' · "' || v_job_title || '"' END`);
+    expect(body).toContain(`|| CASE WHEN NEW.team_thread_user_id IS NULL THEN COALESCE(' about "' || v_job_title || '"', '') ELSE '' END || ' on Louisiana Helpr. Open the conversation to read it and reply.',`);
+  });
+});
+
+describe("Q3-22 notices open the right place", () => {
+  it("FTU-0245: 'review and pick a Helpr' and the expiring-job reminders open the applicants", () => {
+    const { file, body } = fnBody("notify_on_application");
+    expect(file).toBe("20261207173930_application_notice_opens_applicants.sql");
+    expect(body).toContain("v_link := '/posts?job=' || NEW.job_id::text || '&applicants=1';");
+    const edge = code("supabase/functions/expiring-jobs-push/index.ts");
+    expect(edge).toContain('link: `/posts?job=${job.id}${waiting > 0 ? "&applicants=1" : ""}`,');
+    expect(edge).toContain('type: "job_updates", link: `/posts?job=${job.id}&applicants=1`,');
+    expect(edge).toContain('link: `/posts?job=${jobId}&applicants=1`, job_id: jobId');
+    // Posted opens that job's applicants from this link.
+    expect(applicantsLinkJobId(new URLSearchParams("job=job-9&applicants=1"), "posted")).toBe("job-9");
+  });
+
+  it("FTU-0813: a meetup's booked notice says meeting, a porch seller is told to post the photo, the link opens the order", () => {
+    const { file, body } = fnBody("declutter_book_pickup");
+    expect(file).toBe("20261207174354_declutter_booked_notice_names_the_item.sql");
+    expect(body).toContain("CASE WHEN o.handover = 'meetup' THEN CASE v_kind WHEN 'booked' THEN 'Meeting booked' ELSE 'Meeting time changed' END");
+    expect(body).toContain("CASE WHEN o.handover = 'meetup' THEN 'The meeting' ELSE 'Pickup' END");
+    expect(body).toContain("CASE WHEN v_side = 'buyer' AND o.handover = 'porch' THEN ' Put it out by then and post the porch photo.' ELSE '' END");
+    expect(body).toContain("|| '&order=' || o.id::text,");
+    expect(noticeInSpanish("Lamp: The meeting is Tue Dec 8 at 5:00 PM.")).toBe("Lamp: la reunión es el mar 8 dic a las 5:00 PM.");
+    expect(noticeInSpanish("Meeting booked")).toBe("Reunión agendada");
+  });
+});

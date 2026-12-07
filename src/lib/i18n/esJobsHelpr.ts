@@ -212,4 +212,13 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.a.statusFailed": "No pudimos cargar estos dos interruptores.",
   "jh.a.tryAgain": "Intentar otra vez",
   "jh.ib.doneAfter30": "Puede marcarlo como hecho 30 minutos después de llegar.",
+  "jh.offer.generic": "Le ofrecieron un trabajo",
+  "jh.offer.directNamed": "{name} le ofreció este trabajo directamente. No tuvo que postularse.",
+  "jh.offer.perVisit": "{amount} por visita",
+  "jh.offer.booksEvery": "Si acepta, queda reservado para cada visita.",
+  "jh.offer.ifAccept": "Si acepta, queda reservado para {when}.",
+  "jh.offer.ifAcceptSeries": "Si acepta, queda reservado para las {n} visitas, desde {when}.",
+  "jh.offer.next": "Luego, si todavía no lo hizo, agrega su banco con Stripe una sola vez. La dirección aparece aquí cuando quede reservado.",
+  "jh.offer.rules": "Usted confirma el día antes. Cancelar dentro de las 24 horas antes del inicio cuenta como una falta.",
+  "jh.offer.perVisitShort": "/visita",
 };

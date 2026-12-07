@@ -16,7 +16,7 @@
  * may name match_digest again: the queue has no reader left, so a row written
  * there would be a match nobody is ever told about.
  *
- * @mutate supabase/migrations/20261204070812_saved_search_jobs_match_take_home.sql |         OR s.last_notified_at < now() - interval '1 hour'\n      )\n    GROUP BY |         OR true\n      )\n    GROUP BY
+ * @mutate supabase/migrations/20261207201426_saved_search_jobs_match_town_parish.sql |         OR s.last_notified_at < now() - interval '1 hour'\n      )\n    GROUP BY |         OR true\n      )\n    GROUP BY
  * @mutate supabase/migrations/20261204004751_job_alerts_take_home_and_map_description.sql |   v_is_urgent := COALESCE(v_job.is_urgent, false);\n\n  -- ST-011: the matched |   v_is_urgent := COALESCE(v_job.is_urgent, false);\n  UPDATE public.saved_searches SET last_notified_at = now() WHERE id = ANY(p_search_ids);\n\n  -- ST-011: the matched
  * @mutate supabase/migrations/20261204004751_job_alerts_take_home_and_map_description.sql |   v_is_urgent := COALESCE(v_job.is_urgent, false);\n\n  -- ST-011: the matched |   v_is_urgent := COALESCE(v_job.is_urgent, false);\n  INSERT INTO public.match_digest_queue (user_id, job_id) VALUES (p_user_id, p_job_id) ON CONFLICT DO NOTHING;\n\n  -- ST-011: the matched
  * @mutate supabase/migrations/20261204004751_job_alerts_take_home_and_map_description.sql |          AND (s.last_notified_at IS NULL OR s.last_notified_at < now() - interval '1 hour')\n       ORDER BY s.id | ORDER BY s.id

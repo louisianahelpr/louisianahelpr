@@ -1,7 +1,8 @@
 /**
  * Fix queue 12-03, packet Q3-27 (Jobs: crew jobs and repeating jobs).
  *
- *   JOB-002            Search finds the town printed on every card, on the list, the map, the count and /search.
+ *   JOB-002            Search finds the town printed on every card, on the list, the map, the count and /search, and a
+ *                      saved search alerts and counts on it too (PGlite proof src/test/pglite/q327SavedSearchTown.pglite.mjs).
  *   JOB-060 / FTU-0272 The Budget step says the number is per visit (Repeats) or for the whole crew (Group).
  *   JOB-522 / FTU-0397 The series strip wraps to two lines and says "Next charge", never a cut-off "next funds".
  *   FTU-1596 / FTU-0896 The greyed Get quotes: no second question, the line says so from the start, Helprs not "local
@@ -12,8 +13,11 @@
  *
  * @mutate src/lib/browseSearch.ts | \|\| (job.location ?? "").toLowerCase().includes(q) | \|\| false
  * @mutate src/lib/browseSearch.ts | ,location.ilike.${q},parish.ilike.${q} | ${""}
+ * @mutate supabase/migrations/20261207201426_saved_search_jobs_match_town_parish.sql | OR strpos(lower(COALESCE(public.mask_job_location(NEW.location), '')), lower(btrim(s.query))) > 0 | OR false
+ * @mutate supabase/migrations/20261207201426_saved_search_jobs_match_town_parish.sql | OR strpos(lower(COALESCE(j.parish, '')), lower(btrim(s.query))) > 0) | )
  * @mutate src/hooks/useDashboardJobsCount.ts | query = query.or(jobSearchOr(searchQuery)); | query = query.or(`title.ilike.${searchQuery}`);
  * @mutate src/components/postjob/BudgetSection.tsx | <BudgetUnitLine budget={budgetNum} isRecurring={isRecurring} | <BudgetUnitLine budget={budgetNum} isRecurring={false}
+ * @mutate src/components/postjob/BudgetUnitLine.tsx | t("postJob.f.unitVisitsPaidEach", { | t("postJob.f.unitVisits", {
  * @mutate src/pages/post-job/FormStep.tsx | question={t(budgetQuestionKey(form.isRecurring, form.isGroupJob))} | question={t("postJob.priceQ")}
  * @mutate src/pages/posts/SeriesStrip.tsx | <span className="min-w-0 break-words" data-series-next> | <span className="truncate" data-series-next>
  * @mutate src/components/quotes/PostJobQuoteChoice.tsx | unavailable: true, | unavailable: false,
@@ -32,7 +36,8 @@ import type { EnrichedJob } from "@/components/dashboard/types";
 import type { MapJob } from "@/components/browseMap/config";
 import type { Job } from "@/components/job-card/activityConstants";
 import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
-import { blankComments } from "@/test/helpers/blankNonCode";
+import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
+import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 
 const orCalls: string[] = [];
 function builder() {
@@ -119,6 +124,32 @@ describe("Q3-27 JOB-002: search finds the town on the card", () => {
     expect(orCalls.find((s) => s.startsWith("title.ilike"))).toBe(jobSearchOr("houma"));
     expect(src("src/pages/search/SearchPage.tsx")).toMatch(/\.or\(jobSearchOr\(q\)\)/);
   });
+
+  it("JOB-002: a saved search alerts on and counts the town and parish, read from the masked 'City, State', never the street", () => {
+    const defs = effectiveDefs(join(ROOT, "supabase/migrations"));
+    const cases = [["notify_saved_searches_on_new_job", "NEW"], ["saved_search_new_counts", "j"]] as const;
+    for (const [fn, row] of cases) {
+      const def = defs.get(fn);
+      expect(def, fn).toBeDefined();
+      const body = blankSqlComments(def?.stmt ?? "");
+      // The jobs query match: from "s.query IS NULL" to the location_keyword clause.
+      const start = body.indexOf("s.query IS NULL");
+      const end = body.indexOf("s.location_keyword IS NULL", start);
+      expect(start, fn).toBeGreaterThan(0);
+      expect(end, fn).toBeGreaterThan(start);
+      const block = body.slice(start, end).replace(/\s+/g, " ");
+      const q = "lower(btrim(s.query))) > 0";
+      for (const kept of [`lower(${row}.title), ${q}`, `lower(COALESCE(${row}.description, '')), ${q}`]) expect(block, fn).toContain(kept);
+      expect(block, fn).toContain(`lower(COALESCE(public.mask_job_location(${row}.location), '')), ${q}`);
+      expect(block, fn).toContain(`lower(COALESCE(${row}.parish, '')), ${q}`);
+      // Never the raw street address.
+      expect(block, fn).not.toContain(`COALESCE(${row}.location`);
+    }
+    const proof = readFileSync(join(ROOT, "src/test/pglite/q327SavedSearchTown.pglite.mjs"), "utf8");
+    expect(proof).toContain("20261207201426_saved_search_jobs_match_town_parish.sql");
+    expect(proof).toContain(`["b1", "houma", [J_HOUMA], true]`);
+    expect(proof).toContain(`["b5", "bayou black", [], false]`);
+  });
 });
 
 const budgetProps = {
@@ -130,7 +161,10 @@ describe("Q3-27 JOB-060 / FTU-0272: the Budget step says what the number buys", 
   it("JOB-060 / FTU-0272: Repeats is per visit with the series total; Group is the whole crew with each share; one-time is the whole job", () => {
     const repeats = render(<BudgetSection {...budgetProps} budget="40" isRecurring visitCount={8} />);
     expect(repeats.container.querySelector("[data-budget-unit]")?.textContent)
-      .toBe("8 visits × $40 = $320 in labor, before fees. Each visit is charged a few days before it, not all at once.");
+      .toBe("8 visits × $40 = $320 in labor, before fees. You pay one visit at a time, not all at once.");
+    // Not "charged a few days before it": the first visit is paid at posting or hire, and a visit of $300 or more is
+    // paid by tapping Pay (SERIES_LATER_VISITS_PAID_BY_HAND). One at a time is true of every visit.
+    expect(es["postJob.f.unitVisitsPaidEach"]).toBe("{n} visitas × ${price} = ${total} de mano de obra, antes de cargos. Paga una visita a la vez, no todo junto.");
     repeats.unmount();
     const repeatsEmpty = render(<BudgetSection {...budgetProps} budget="" isRecurring visitCount={8} />);
     expect(repeatsEmpty.container.querySelector("[data-budget-unit]")?.textContent).toBe("This is the price for each visit, not the whole series.");

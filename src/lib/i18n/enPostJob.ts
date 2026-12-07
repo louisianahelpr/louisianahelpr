@@ -323,6 +323,7 @@ export const enPostJob = {
   "postJob.f.unitCrewEmpty": "This is the price for the whole crew. It's split between them.",
   "postJob.f.unitOnce": "For the whole job, not per hour.",
   "postJob.ctaPerVisit": "a visit",
+  "postJob.f.unitVisitsPaidEach": "{n} visits × ${price} = ${total} in labor, before fees. You pay one visit at a time, not all at once.",
 } as const;
 
 addEnglish(enPostJob);

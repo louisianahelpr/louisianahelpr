@@ -24,7 +24,7 @@
  * @mutate src/pages/home/GuestBrowseHeaderRow.tsx |         <SectionAddLink to="/post-job" label= |         <SectionAddLink to="/signup" label=
  * @mutate src/components/sections/AppTopBar.tsx | <HelprMark size="sm" emblemOnly to={backHome ? "/" : "/browse"} className= | <HelprMark size="sm" emblemOnly to="/home" className=
  * @mutate src/pages/home/GuestAuthActions.tsx | text-ds-11 min-[360px]:text-ds-13 h-11 | text-ds-11 h-11
- * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx |       {subtitle && <p data-checklist-subtitle="" | {false && <p data-checklist-subtitle=""
+ * @mutate src/pages/home/homeDashboard/ChecklistProgress.tsx |       {subtitle && <p data-checklist-subtitle="" | {false && <p data-checklist-subtitle=""
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |         subtitle={t("home.gs.sub")}\n |
  * @mutate vite.config.ts | \|components[\\/]sections[\\/]GuestIntro(Lines)?\.tsx)$/; | )$/;
  * @mutate src/lib/browseShellCards.mjs | <div class="flex min-w-0 flex-1 items-center">${h}</div></div>${empty ? SHELL_GUEST_TABS_EMPTY_HTML : SHELL_GUEST_TABS_HTML}</div>` | <div class="flex min-w-0 flex-1 items-center">${h}</div></div></div>`
@@ -100,7 +100,7 @@ import { GuestIntro } from "@/components/sections/GuestIntro";
 import { GUEST_INTRO_EN, GuestIntroLines } from "@/components/sections/GuestIntroLines";
 import { GuestHowItWorks } from "@/components/sections/GuestHowItWorks";
 import { GuestListEnd, guestListEndShowsCard } from "@/components/sections/GuestListEnd";
-import { ChecklistProgress } from "@/pages/home/homeDashboard/FirstJobHome";
+import { ChecklistProgress } from "@/pages/home/homeDashboard/ChecklistProgress";
 import { GUEST_JOBS_LIMIT } from "@/lib/guestJobsQuery";
 import { NOTIFY_SIGNUP_URL } from "@/lib/jobIntent";
 import { browseShellHtml, SHELL_EMPTY_HTML, SHELL_GUEST_DESK_ROWS_HTML, SHELL_GUEST_TABS_EMPTY_HTML, SHELL_GUEST_TABS_HTML, shellWhenHtml } from "@/lib/browseShellCards.mjs";
@@ -297,7 +297,10 @@ describe("the header", () => {
   it("the guest H goes to / with backHome (phone web) and /browse in the app; the members' H is unchanged", () => {
     const bar = code("src/components/sections/AppTopBar.tsx");
     expect(bar).toMatch(/title && guestBar \? \([\s\S]*?<HelprMark size="sm" emblemOnly to=\{backHome \? "\/" : "\/browse"\} className=/);
-    expect(bar.match(/<HelprMark size="sm" emblemOnly to="\/home" \/>/g) ?? []).toHaveLength(2);
+    // Fix queue Q1-12: the members' H goes through logoTo, which is still /home for anyone signed in (or holding a
+    // stored session); only a signed-out visitor on the member bar goes to /.
+    expect(bar.match(/<HelprMark size="sm" emblemOnly to=\{logoTo\} \/>/g) ?? []).toHaveLength(2);
+    expect(bar).toContain('const logoTo = !user && !hasPersistedAuthToken() ? "/" : "/home";');
   });
 
   it("Join reads 13px from 360px; the gift and Join hide while search is open (words in it or focus)", () => {

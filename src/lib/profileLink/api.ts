@@ -12,6 +12,7 @@ import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { shareNative, type ShareOutcome } from "@/lib/nativeShare";
 import { rpcErrorMessage } from "./errorCopy";
 import { takeProfilePage } from "@/lib/profileBootTake";
+import { HELPR_TEAM_NAME, isHelprTeam } from "@/lib/helprTeam";
 
 /** What a caller shows when a call fails: the code's words, or a plain fallback. */
 type HandleResult = { handle: string; error?: undefined } | { handle?: undefined; error: string };
@@ -139,7 +140,18 @@ export interface PublicProfile {
   blocked_by_me?: boolean;
   blocked_user_id?: string | null;
   wanted: { id: string; what: string; category: string; max_price_cents: number; created_at: string }[];
+  /** DEC-493 (20261206142829): Declutter reviews and "N sold", under get_public_profile_stats' Declutter rules. */
+  declutter?: PublicDeclutter;
 }
+
+/** One Declutter review on /u. side is the REVIEWER's side: 'buyer' wrote it about this member as a seller. No reviewer id. */
+export type PublicDeclutterReview = { id: string; side: "buyer" | "seller"; stars: number; comment: string | null; created_at: string; tags: string[] };
+export type PublicDeclutter = {
+  sold: number; review_total: number; avg_rating: number | null;
+  buyer_total: number; buyer_avg: number | null; seller_total: number; seller_avg: number | null;
+  /** The newest 20. */
+  reviews: PublicDeclutterReview[];
+};
 
 /** One review; side says whether the member got it as the Helpr or as the job's poster (FTU-0198). */
 type PublicProfileReview = { rating: number; feedback: string | null; created_at: string; reviewer_name: string; job_category: string | null; response_text: string | null; response_at: string | null; side?: "helpr" | "poster" };
@@ -166,7 +178,8 @@ export async function fetchPublicProfile(handle: string, given: { data: unknown 
   }
   const raw = (data as unknown as (Omit<PublicProfile, "listings"> & { listings?: WireListing[] | null }) | null) ?? null;
   if (!raw) return null;
-  return { ...raw, listings: (raw.listings ?? []).map(({ price_cents, ...l }) => ({ ...l, current_price_cents: price_cents })) };
+  // FTU-0218: the support account shows the team's name, not its admin's full_name ("Admin").
+  return { ...raw, ...(isHelprTeam(raw.handle) ? { name: HELPR_TEAM_NAME } : {}), listings: (raw.listings ?? []).map(({ price_cents, ...l }) => ({ ...l, current_price_cents: price_cents })) };
 }
 
 /**

@@ -8,6 +8,7 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { supabase } from "@/integrations/supabase/client";
 import { report } from "@/lib/errorLogger";
 import { SwitchSlot } from "./SwitchSlot";
+import { useShowFollowScroll } from "./useShowFollowScroll";
 import type { Prefs } from "./types";
 
 /**
@@ -92,13 +93,18 @@ export function JobRemindersGroup({
     };
   }, [attempt]);
 
+  // FTU-0487: Jobs settings' Notifications row ("Choose which job reminders you get") links here with
+  // ?show=job-reminders: open at this group, about 20 rows down, not the top of the screen, and light it for a moment.
+  const { ref: heading, highlighted } = useShowFollowScroll<HTMLDivElement>("job-reminders", state !== "absent");
   if (state === "absent") return null;
   return (
     <>
       <div
-        className="px-3 min-[360px]:px-4 pt-3 pb-1.5 shrink-0"
-        style={{ borderBottom: "0.5px solid hsl(var(--olivewood) / 0.08)" }}
+        ref={heading}
+        className="px-3 min-[360px]:px-4 pt-3 pb-1.5 shrink-0 transition-colors duration-500"
+        style={{ borderBottom: "0.5px solid hsl(var(--olivewood) / 0.08)", ...(highlighted ? { background: "hsl(var(--bark) / 0.08)" } : {}) }}
         data-testid="job-reminders-group"
+        data-highlighted={highlighted ? "" : undefined}
       >
         <h2 className="font-sans font-semibold text-ds-13 mb-0" style={{ color: "hsl(var(--ink-deep))" }}>
           {t("np.jr.title")}

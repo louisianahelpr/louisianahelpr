@@ -8,7 +8,7 @@
  * from her saved lists, and the page shows it like any other. An Amazon price anywhere else is still refused.
  *
  * @mutate src/components/giftGuides/PickPrice.tsx | {G.pricesAsOf(days[0], days[days.length - 1])} | {G.pricesAsOf(days[0], days[0])}
- * @mutate src/content/giftGuides.ts |     return locale === "en-US" ? `${md(first)}–${d(last)}` : `${d(first)}–${md(last)}`; |     return `${md(first)}–${md(last)}`;
+ * @mutate src/lib/pickPriceShown.mjs |     return locale === "en-US" ? `${md(first)}–${d(last)}` : `${d(first)}–${md(last)}`; |     return `${md(first)}–${md(last)}`;
  * @mutate scripts/giftGuidePrice.mjs |   if (store === "store-amazon" \|\| hosts.some(isAmazonHost)) return undefined; |   if (store === "store-amazon") return undefined;
  * @mutate scripts/giftGuidePrice.mjs |   if ([p.store, p.retailer, p.brand].some((x) => typeof x === "string" && /^amazon\b/i.test(x.trim()))) return undefined; |   if (false) return undefined;
  * @mutate scripts/giftGuidePrice.mjs |   if (now - at > PRICE_MAX_AGE_DAYS * DAY_MS \|\| at - now > DAY_MS / 24) return undefined; |   if (at - now > DAY_MS / 24) return undefined;

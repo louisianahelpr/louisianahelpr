@@ -100,7 +100,7 @@ import { SMALL_BIZ_CATEGORIES } from "../src/content/giftGuideSmallBiz.mjs";
 import { HOLIDAY_LIGHTS } from "../src/content/holidayHub/lights.mjs";
 import { HOLIDAY_EVENTS } from "../src/content/holidayHub/events.mjs";
 import { louisianaToday } from "../src/content/holidayHub/holidayHub.mjs";
-import { OG_PROFILE_HEIGHT, OG_PROFILE_WIDTH, ogProfileImageUrl } from "../src/lib/ogProfileCard.mjs";
+import { HELPR_TEAM_CARD_NAME, OG_PROFILE_HEIGHT, OG_PROFILE_WIDTH, ogProfileImageUrl, profileCardName } from "../src/lib/ogProfileCard.mjs";
 import { browseShellRowsUrl, browseShellSeedsHiddenUrl, shellRowsWhenSeedsHidden, withBrowseShell } from "../src/lib/browseShellCards.mjs";
 import { declutterGuestPreviewUrl, declutterPhotoPreloadHeader, firstPhotoPaths } from "../src/lib/declutterFirstPhotos.mjs";
 import { shareCardPriceAmount, shareCardPriceLabel } from "../src/lib/declutter/shareCardPrice.mjs";
@@ -487,6 +487,35 @@ async function fetchPublicShopCard(id: string): Promise<ShopLookup> {
 
 /** Shop pages stay out of search until the Shops switch opens to everyone. */
 export const SHOP_ROBOTS = "noindex, follow";
+/** SHO-008: a found, live shop once the Shops switch is open to everyone (features_open_to_everyone has 'shops'). */
+export const SHOP_ROBOTS_OPEN = "index, follow";
+
+/**
+ * SHO-008: is the Shops switch open to everyone? The one public answer (features_open_to_everyone, anon; 20261019051933).
+ * Fails closed: any failure, timeout or odd shape is "not open", so a shop page is never indexed by mistake.
+ */
+async function fetchShopsOpenToEveryone(): Promise<boolean> {
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return false;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/features_open_to_everyone`, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: "{}",
+      signal: AbortSignal.timeout(DB_TIMEOUT_MS),
+    });
+    if (!res.ok) return false;
+    const body: unknown = await res.json();
+    return Array.isArray(body) && body.includes("shops");
+  } catch {
+    // Timeout, DNS, connection refused: not known to be open, so the page stays out of search (fails closed).
+    return false;
+  }
+}
 const SHOP_CDN_CACHE = "public, s-maxage=60, stale-while-revalidate=60";
 
 /**
@@ -519,13 +548,15 @@ function unavailableShopMeta(url: string): Meta {
     description: "This shop may be paused or closed. Find local shops and Helprs on Louisiana Helpr.",
     url,
     robots: SHOP_ROBOTS,
+    noindexHeader: true,
     cdnCache: SHOP_CDN_CACHE,
   };
 }
 
 async function metaForShop(id: string, url: string): Promise<Meta | null> {
   if (!UUID_RE.test(id)) return unavailableShopMeta(url);
-  const lookup = await fetchPublicShopCard(id);
+  // SHO-008: asked beside the card (one round trip of wall time), only for a real shop id.
+  const [lookup, shopsOpen] = await Promise.all([fetchPublicShopCard(id), fetchShopsOpenToEveryone()]);
   if (lookup.state === "unknown") return null;
   if (lookup.state === "absent") return unavailableShopMeta(url);
   const shop = lookup.shop;
@@ -533,12 +564,18 @@ async function metaForShop(id: string, url: string): Promise<Meta | null> {
   if (!name) return unavailableShopMeta(url);
   const what = [clean(shop.category_label, 60), clean(shop.area_label, 80)].filter(Boolean).join(" in ");
   const about = clean(shop.about, 140);
+  // Q2-04 review: a paused shop answers {id, name, paused: true} (S044). It stays noindex after the flip, as
+  // PublicShopView does after JS loads, so Google never indexes a thin "<Shop> is paused" page.
+  const indexable = shopsOpen && (shop as { paused?: unknown }).paused !== true;
   return {
     title: `${name} — Helpr`,
     ogTitle: name,
     description: clean([what ? `${what}.` : "A local shop on Louisiana Helpr.", about].filter(Boolean).join(" "), 200),
     url,
-    robots: SHOP_ROBOTS,
+    // SHO-008: indexed once Shops is open to everyone; until then noindex in the page AND the header (vercel.json no
+    // longer sends X-Robots-Tag for /shops/<id>, so this response says it itself).
+    robots: indexable ? SHOP_ROBOTS_OPEN : SHOP_ROBOTS,
+    noindexHeader: !indexable,
     image: shopImage(shop),
     cdnCache: SHOP_CDN_CACHE,
   };
@@ -1008,7 +1045,9 @@ async function metaForProfile(rawHandle: string, url: string): Promise<Meta | nu
   if (lookup.state === "unknown") return null;
   if (lookup.state === "absent") return unavailableProfileMeta(url);
   const card = lookup.card;
-  const name = clean(card.name, 40) || "A neighbor";
+  // FTU-0218: the support account reads "Louisiana Helpr Support", never its admin's full_name ("Admin").
+  const name = profileCardName(card);
+  const team = name === HELPR_TEAM_CARD_NAME;
   const parts: string[] = [];
   const reviews = Number(card.stats?.review_count ?? 0);
   const avg = card.stats?.avg_rating == null ? NaN : Number(card.stats.avg_rating);
@@ -1022,10 +1061,13 @@ async function metaForProfile(rawHandle: string, url: string): Promise<Meta | nu
   if (open > 0) parts.push(`${open} open job${open === 1 ? "" : "s"}`);
   const skills = profileSkillsLine(card.skills);
   const town = clean(card.town, 60);
-  const lead = skills ? `${skills}${town ? ` in ${town}` : ""}.` : town ? `${name} in ${town} on Louisiana Helpr.` : `See what ${name} posts and does on Louisiana Helpr.`;
+  // FTU-0218: the team account gets a fixed line, never "Louisiana Helpr Support in <the admin's town> on Louisiana Helpr.".
+  const lead = team
+    ? "Questions about Louisiana Helpr? Message our support team."
+    : skills ? `${skills}${town ? ` in ${town}` : ""}.` : town ? `${name} in ${town} on Louisiana Helpr.` : `See what ${name} posts and does on Louisiana Helpr.`;
   return {
-    title: `${name} on Louisiana Helpr`,
-    ogTitle: `${name} on Louisiana Helpr`,
+    title: team ? name : `${name} on Louisiana Helpr`,
+    ogTitle: team ? name : `${name} on Louisiana Helpr`,
     description: clean(`${lead}${parts.length ? ` ${parts.join(" · ")}.` : ""}`, 200),
     // og:url and the canonical name the current handle, not an old one the link still carries (L2).
     url: typeof card.handle === "string" && HANDLE_RE.test(card.handle) ? `${SITE_ORIGIN}/u/${card.handle}` : url,
@@ -1780,7 +1822,8 @@ export default {
       // Only this path's own shell, and no homepage-only JSON-LD (SEO P1; see withoutOtherShells).
       const shell = withoutSiteEntities(withoutOtherShells(absolutiseIconLinks(SHELL_HTML), routePath(url)));
       // L7: a /u page whose card could not be read fails closed (noindex), like every other unknown.
-      if (!meta) return respond(shell, undefined, 200, resolveRoute(url)?.kind === "profile");
+      // SHO-008: a shop card that could not be read fails closed too (vercel.json no longer sends its header).
+      if (!meta) return respond(shell, undefined, 200, resolveRoute(url)?.kind === "profile" || resolveRoute(url)?.kind === "shop");
       // A shop card goes stale within minutes, never a day: a shop hidden,
       // paused or closed must stop previewing (lh-authz-rls should-fix 2).
       // A Declutter item card likewise: sold or withdrawn stops previewing (Q2426).
@@ -1807,7 +1850,7 @@ export default {
       // src/test/shareIconLinks.test.ts never looked at this path. The
       // rewrite is pure and idempotent, so degrading still costs a reader
       // nothing but the job-specific preview.
-      return respond(absolutiseIconLinks(SHELL_HTML), undefined, isNotFoundRequest(request) ? 404 : 200, isProfileRequest(request));
+      return respond(absolutiseIconLinks(SHELL_HTML), undefined, isNotFoundRequest(request) ? 404 : 200, isProfileRequest(request) || isShopRequest(request));
     }
   },
 };
@@ -1829,6 +1872,11 @@ function withGuideShellFor(page: string, url: URL): string {
 /** L7: a /u/<handle> request (the profile rewrite), read without throwing; it fails closed to noindex. */
 function isProfileRequest(request: Request): boolean {
   return /[?&]_og=profile(?:&|$)/.test(request.url) || /^https?:\/\/[^/]+\/u\//.test(request.url);
+}
+
+/** SHO-008: a shop card request (the catch above keeps it noindex: vercel.json no longer sends the header for it). */
+function isShopRequest(request: Request): boolean {
+  return /[?&]_og=shop(?:&|$)/.test(request.url) || /^https?:\/\/[^/]+\/shops\//.test(request.url);
 }
 
 /** Q2393: the catch-all's rewrite, read without throwing (the catch above uses it). */

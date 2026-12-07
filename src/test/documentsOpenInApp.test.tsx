@@ -102,8 +102,9 @@ function documentEscapes(source: string, fileName: string): string[] {
 /** Left alone on purpose, with why. A stale entry fails, so this list can't rot into a blanket pass. */
 const LEFT_ALONE: Record<string, string> = {
   // Owner 2026-11-15 (the request itself): "Shops digital downloads are purchased files. Leave them as downloads."
-  "components/shops/ShopDigitalOrder.tsx::window.open(url)": "a purchased digital file the buyer downloads (digitalDownloadUrl)",
-  "components/shops/ShopDigitalFiles.tsx::window.open(url)": "the seller's own digital file for sale, downloaded (digitalDownloadUrl)",
+  // SHO-352: the buyer's Download and the seller's Open share openDigitalDownload (same tab on the web, the in-app
+  // browser sheet in the app), so iPhone no longer blocks them.
+  "lib/shops/digitalFiles.ts::openExternalUrl(url)": "a purchased digital file the buyer downloads, or the seller's own file for sale (digitalDownloadUrl)",
   // Not a stored file: row.external_url is the published social post's own address (Facebook/Instagram), which the
   // admin views on that site. openableDocumentUrl is only its https sanitizer here.
   // Not a stored file: a Small Business Saturday listing's own website/Facebook/Instagram, which the admin checks there.

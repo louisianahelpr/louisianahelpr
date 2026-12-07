@@ -3,8 +3,8 @@
  * One test per finding, named by its id. The SQL halves (FTU-0329, JOB-054) are proven in real Postgres by
  * src/test/pglite/q416NoticesAndOfferEdits.pglite.mjs; the tests here pin the migration's text.
  *
- * @mutate src/components/notificationPanel/quickActions.ts | href: n.job_id ? `/post-job?rebook=${encodeURIComponent(n.job_id)}` : "/post-job" | href: "/post-job"
- * @mutate src/components/notificationPanel/quickActions.ts |     if (!NOT_POSTER_EXPIRED_TITLES.has(n.title)) return postAgain(); |     return postAgain();
+ * @mutate src/components/notificationPanel/quickActions.ts | href: rebook ?? (n.job_id ? `/post-job?rebook=${encodeURIComponent(n.job_id)}` : "/post-job") | href: "/post-job"
+ * @mutate src/components/notificationPanel/quickActions.ts |     return to ? { label: "View", href: to } : null;\n  }\n  // JOB-409: the poster's real | return { label: postAgainLabel, href: "/post-job" };\n  }\n  // JOB-409: the poster's real
  * @mutate supabase/functions/send-push-notification/index.ts | const webTag = payload.link ?? crypto.randomUUID() | const webTag = payload.thread_id ?? null
  * @mutate src/components/NotificationPanelView.tsx | <div className="min-w-0 flex-1">{inboxChips}</div>\n      {headerActions}\n | <div className="min-w-0 flex-1">{inboxChips}</div>\n      {markAllButton}\n
  * @mutate src/components/messages/MessageBubble.tsx | onContextMenu={actionable ? (e) => { e.preventDefault(); openOptions(); } : undefined} | onContextMenu={undefined}
@@ -70,14 +70,12 @@ describe("Q4-16 messages and notifications", () => {
   it("FTU-0496: the Post again pill opens the job filled in, not a blank form", async () => {
     const { quickActionFor } = await import("@/components/notificationPanel/quickActions");
     const none = () => null;
-    expect(quickActionFor({ type: "expired", title: "Listing expired", message: '"Rake" expired.', job_id: "j-9" }, none))
-      .toEqual({ label: "Post again", href: "/post-job?rebook=j-9" });
-    expect(quickActionFor({ type: "warning", title: "Your Helpr cancelled", message: "x", job_id: "j-9" }, none, "Publicar de nuevo"))
+    // JOB-409 (audit 12-03): the live poster expiry notice is auto-expire-jobs' "Job auto-cancelled" (job_updates);
+    // nothing writes "Listing expired", and "Your Helpr cancelled" now opens the still-open job instead.
+    expect(quickActionFor({ type: "job_updates", title: "Job auto-cancelled", message: '"Rake" expired: the scheduled time passed with no Helpr hired.', job_id: "j-9" }, none, "Publicar de nuevo"))
       .toEqual({ label: "Publicar de nuevo", href: "/post-job?rebook=j-9" });
-    expect(quickActionFor({ type: "job_updates", title: "Job auto-cancelled", message: '"Rake" was auto-cancelled: nobody was hired.', job_id: "j-9" }, none)?.href)
-      .toBe("/post-job?rebook=j-9");
     // No job id on the row: the plain form, never a broken link.
-    expect(quickActionFor({ type: "expired", title: "Listing expired", message: "x", job_id: null }, none)?.href).toBe("/post-job");
+    expect(quickActionFor({ type: "job_updates", title: "Job auto-cancelled", message: "x", job_id: null }, none)?.href).toBe("/post-job");
   });
 
   it("FTU-0496 review: a Helpr's 'expired' row WITH the poster's job_id never gets a rebook link", async () => {
@@ -101,7 +99,7 @@ describe("Q4-16 messages and notifications", () => {
     // The producers really write these titles as type 'expired' (so the list is not made up).
     const expire = src("supabase/functions/auto-expire-jobs/index.ts");
     expect(expire).toMatch(/title: "Job expired",[\s\S]{0,1200}type: "expired"/);
-    expect(src("src/components/NotificationPanelView.tsx")).toContain('quickActionFor(n, destinationOf, t("notif.postAgain"))');
+    expect(src("src/components/NotificationPanelView.tsx")).toContain('quickActionFor(n, destinationOf, t("notif.postAgain"), t("notif.seeApplicants"))'); // JOB-409: + See applicants
   });
 
   it("FTU-0571: web push tags each notice by its link, so two applicants or two senders do not replace each other", () => {

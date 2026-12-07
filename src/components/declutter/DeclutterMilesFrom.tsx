@@ -15,7 +15,7 @@ import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBrowse";
 
 /** Where the miles on the cards are counted from, in a few words (or why there are none). */
-function milesFromWords(ask: OriginAsk): string {
+function milesFromWords(ask: OriginAsk, useLocText?: string): string {
   const { origin } = ask;
   if (origin.status === "ready") {
     if (origin.source === "device") return t("decl.mf.device");
@@ -24,17 +24,18 @@ function milesFromWords(ask: OriginAsk): string {
     return t("decl.mf.parish");
   }
   if (origin.status === "none" && origin.zipOnFile) return t("decl.mf.noZip");
-  return t("decl.mf.useLoc");
+  return useLocText ?? t("decl.mf.useLoc");
 }
 
-export function DeclutterMilesFrom({ ask }: { ask: OriginAsk }) {
+/** `useLocText`: the no-position line in the caller's own noun (SHO-012: Shops says "shops", not "items"). */
+export function DeclutterMilesFrom({ ask, useLocText }: { ask: OriginAsk; useLocText?: string }) {
   useLanguage(); // FTU-0732: redraws in the member's language
   if (ask.origin.status === "pending") return null;
   return (
     <div data-miles-from="" className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1">
       <p className="flex min-w-0 items-center gap-1.5 text-ds-13 text-muted-foreground">
         <MapPin className="h-4 w-4 shrink-0" aria-hidden />
-        <span>{milesFromWords(ask)}</span>
+        <span>{milesFromWords(ask, useLocText)}</span>
       </p>
       {ask.asking ? (
         <p className="text-ds-13 text-muted-foreground" role="status">{t("decl.mf.finding")}</p>

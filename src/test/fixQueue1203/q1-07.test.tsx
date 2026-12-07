@@ -4,11 +4,13 @@
  *   DEC-195, DEC-202, DEC-494: src/test/pglite/q107DeliveryAddressProfile.pglite.mjs (NEW_MIGRATION=skip -> 11 FAIL)
  *   FTU-0973 (the notice), FTU-1262 (helpr_my_delivery_strikes): src/test/pglite/q107CantFinishReasonStrikes.pglite.mjs
  *     (applied 3x, 18 PASS; NEW_MIGRATION=skip -> 9 FAIL)
+ *   DEC-493 (Declutter reviews on /u): src/test/pglite/q107DeclutterProfileReviews.pglite.mjs (applied 3x, 22 PASS;
+ *     NEW_MIGRATION=skip -> 20 FAIL; each Declutter rule planted out goes red)
  * DEC-195 is PART fixed: part 2 (the no-Helpr fallback for a meetup-only seller) waits on Lexi (Fix queue 1203 HOLD).
  *
  * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql | 'meetup', 'ship', 'delivery')) THEN 'paid_buyer' | 'meetup', 'ship')) THEN 'paid_buyer'
  * @mutate supabase/migrations/20261203235910_q4_15_seller_moved_pickup_in_task_view.sql | WHEN v_role IN ('helpr', 'customer', 'pickup_contact') THEN t.stuck_choice END | WHEN v_role IN ('helpr', 'customer') THEN t.stuck_choice END
- * @mutate supabase/migrations/20261205181600_public_profile_review_side_job_price_blocked.sql |      OR COALESCE(public.member_under_18(v_p.user_id), true)\n     OR public.is_test_member(v_p.user_id) THEN |      OR public.declutter_member_out(v_p.user_id)\n     OR COALESCE(public.member_under_18(v_p.user_id), true)\n     OR public.is_test_member(v_p.user_id) THEN
+ * @mutate supabase/migrations/20261206142829_public_profile_declutter_reviews.sql |      OR COALESCE(public.member_under_18(v_p.user_id), true)\n     OR public.is_test_member(v_p.user_id) THEN |      OR public.declutter_member_out(v_p.user_id)\n     OR COALESCE(public.member_under_18(v_p.user_id), true)\n     OR public.is_test_member(v_p.user_id) THEN
  * @mutate supabase/migrations/20261203175650_q1_07_delivery_address_strikes_profile.sql |      AND p.anonymized_at IS NULL\n     AND NOT COALESCE(public.member_under_18(p.user_id), true) |      AND p.anonymized_at IS NULL\n     AND public.declutter_member_out(p.user_id) IS NOT TRUE\n     AND NOT COALESCE(public.member_under_18(p.user_id), true)
  * @mutate src/lib/i18n/enDeclSell.ts | and the third puts your whole account under review. Backing out | Backing out
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |           late ? tr("ddv.strikeLadder") : tr("ddv.backOutWeekly"), |           late ? null : tr("ddv.backOutWeekly"),
@@ -25,6 +27,11 @@
  * @mutate src/components/declutter/DeliveryCantFinish.tsx |         {v.stuck_note?.trim() && | {false &&
  * @mutate src/pages/user/ReviewsSection.tsx |           {!hasActiveFilter && canReadReviewText && declutterReviewCount > 0 ? ( |           {false ? (
  * @mutate src/pages/user/UserProfile.tsx | declutterReviews={declutterReviewCount} | declutterReviews={0}
+ * @mutate supabase/migrations/20261206142829_public_profile_declutter_reviews.sql | AND NOT public.profile_review_same_person(r.reviewer_id, r.reviewee_id)\n  ) | AND true\n  )
+ * @mutate supabase/migrations/20261206142829_public_profile_declutter_reviews.sql |     'declutter', jsonb_build_object( |     'declutter_off', jsonb_build_object(
+ * @mutate src/components/profile/publicProfile/PublicProfileTabs.tsx |   if (dcReviews > 0) tabs.push( |   if (false) tabs.push(
+ * @mutate src/components/profile/publicProfile/PublicProfileDeclutterReviews.tsx |                 {signedIn && ( |                 {true && (
+ * @mutate src/pages/u/PublicProfilePage.tsx |   if (dc) parts.push(dc); |
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -47,6 +54,11 @@ import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/langu
 import { ReviewsSection } from "@/pages/user/ReviewsSection";
 import { enDeclSell } from "@/lib/i18n/enDeclSell";
 import { esDeclSell } from "@/lib/i18n/esDeclSell";
+import { enPublic } from "@/lib/i18n/enPublic";
+import { esPublic } from "@/lib/i18n/esPublic";
+import { PublicProfileDeclutterReviews, declutterTrustPart } from "@/components/profile/publicProfile/PublicProfileDeclutterReviews";
+import { profileTabs } from "@/components/profile/publicProfile/PublicProfileTabs";
+import type { PublicDeclutter, PublicProfile } from "@/lib/profileLink/api";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
 const MIGRATIONS = resolve(ROOT, "supabase/migrations");
@@ -72,7 +84,8 @@ describe("fix queue 12-03 Q1-07", () => {
       expect(defs.get(fn)?.file, fn).toBe("20261203175650_q1_07_delivery_address_strikes_profile.sql");
     }
     // public_profile_by_handle was restated after this packet by Q4-30 (review side, job price, blocked_by_me), every Q1-07 line kept.
-    expect(defs.get("public_profile_by_handle")?.file).toBe("20261205181600_public_profile_review_side_job_price_blocked.sql");
+    // ...and again by this packet's DEC-493 (Declutter reviews on /u), every earlier line kept.
+    expect(defs.get("public_profile_by_handle")?.file).toBe("20261206142829_public_profile_declutter_reviews.sql");
     // helpr_task_view was restated after this packet by Q4-15 (seller_moved_pickup), every Q1-07 line kept.
     expect(defs.get("helpr_task_view")?.file).toBe("20261203235910_q4_15_seller_moved_pickup_in_task_view.sql");
     for (const fn of ["helpr_task_cant_finish", "helpr_my_delivery_strikes"]) {
@@ -209,5 +222,84 @@ describe("fix queue 12-03 Q1-07", () => {
     const sheet = screen.getByRole("dialog");
     expect(sheet.textContent).toContain("¿Qué se lo impide?");
     expect(sheet.textContent).not.toMatch(/What's stopping|My vehicle|Anything to add|delivery strike/);
+  });
+
+  it("DEC-493: /u's read carries the member's Declutter reviews under the seller card's rules, never a reviewer id", () => {
+    const b = body("public_profile_by_handle");
+    expect(b).toContain("FROM public.declutter_reviews r JOIN public.declutter_orders o ON o.id = r.order_id");
+    // The Declutter half of get_public_profile_stats, rule for rule, so Helpr + poster + Declutter = the card's count.
+    const stats = body("get_public_profile_stats");
+    for (const rule of ["o.status = 'handed_over'", "o.handed_over_at <= now() - interval '14 days'", "removed_at IS NULL",
+      "o.is_seed IS NOT TRUE", "public.is_test_member(", "public.profile_review_same_person("]) {
+      expect(b, rule).toContain(rule);
+      expect(stats, rule).toContain(rule);
+    }
+    expect(b).toContain("AND NOT public.profile_review_same_person(r.reviewer_id, r.reviewee_id)");
+    expect(b).toMatch(/'declutter', jsonb_build_object\( 'sold', .*'review_total', .*'reviews', coalesce\(v_dc_reviews/);
+    const review = /jsonb_build_object\( 'id', d\.id,(.*?)\) AS obj/.exec(b)?.[1] ?? "";
+    expect(review).toContain("'stars', d.stars");
+    expect(review).not.toMatch(/reviewer_id|reviewer_name|order_id/);
+    // A guest reads comments with contact details masked, as job titles.
+    expect(review).toContain("WHEN (SELECT auth.uid()) IS NULL THEN public.mask_guest_contact(d.comment)");
+  });
+
+  const dc: PublicDeclutter = {
+    sold: 6, review_total: 5, avg_rating: 4.6, buyer_total: 4, buyer_avg: 4.75, seller_total: 1, seller_avg: 4,
+    reviews: [
+      { id: "r1", side: "buyer", stars: 5, comment: "Chair was just like the photos.", created_at: "2026-11-20T15:00:00Z", tags: ["as_described"] },
+      { id: "r2", side: "buyer", stars: 4, comment: "Easy porch pickup.", created_at: "2026-11-10T15:00:00Z", tags: ["easy_pickup", "as_described"] },
+      { id: "r3", side: "buyer", stars: 5, comment: "Friendly.", created_at: "2026-11-05T15:00:00Z", tags: [] },
+      { id: "r4", side: "buyer", stars: 5, comment: "Fourth comment.", created_at: "2026-11-01T15:00:00Z", tags: [] },
+      { id: "r5", side: "seller", stars: 4, comment: null, created_at: "2026-10-01T15:00:00Z", tags: ["paid_fast"] },
+    ],
+  };
+
+  it("DEC-493: the Declutter reviews show on /u: both sides, stars, tags, comments, sold; Report only when signed in", () => {
+    const { unmount } = render(<PublicProfileDeclutterReviews d={dc} signedIn={false} />);
+    const box = screen.getByTestId("pp-declutter-reviews");
+    expect(box.textContent).toContain("Declutter reviews · 5");
+    expect(box.textContent).toContain("6 sold");
+    expect(box.querySelector('[data-pp-dc-group="From buyers"]')?.textContent).toContain("4.8· 4 reviews");
+    expect(box.querySelector('[data-pp-dc-group="From sellers"]')?.textContent).toContain("4.0· 1 review");
+    expect(box.textContent).toContain("As described (2)");
+    expect(box.textContent).toContain("Chair was just like the photos.");
+    expect(screen.getAllByText(/stars · Nov 2026/).length).toBe(3);
+    expect(box.textContent).not.toContain("Fourth comment.");
+    expect(screen.queryByRole("button", { name: "Report" })).toBeNull();
+    fireEvent.click(screen.getByTestId("pp-dc-more"));
+    expect(box.textContent).toContain("Fourth comment.");
+    unmount();
+    render(<PublicProfileDeclutterReviews d={dc} signedIn />);
+    expect(screen.getAllByRole("button", { name: "Report" }).length).toBe(3);
+  });
+
+  it("DEC-493: the phone gets a Reviews tab right after For sale, and the trust line names the Declutter rating", () => {
+    const p = { listings: [{ id: "i1" }], listing_count: 1, jobs: [{ id: "j1" }], job_count: 1, wanted: [], portfolio_urls: [],
+      helpr: { jobs_done: 0, categories: [], reviews: [] }, declutter: dc } as unknown as PublicProfile;
+    expect(profileTabs(p, { isMe: false, skillCount: 0 }).map((t) => [t.key, t.count ?? null])).toEqual([["sale", 1], ["reviews", 5], ["jobs", 1]]);
+    expect(profileTabs({ ...p, declutter: { ...dc, review_total: 0 } }, { isMe: false, skillCount: 0 }).map((t) => t.key)).toEqual(["sale", "jobs"]);
+    expect(declutterTrustPart(dc)).toBe("4.6 (5 Declutter reviews)");
+    expect(declutterTrustPart({ ...dc, review_total: 1, avg_rating: 4 })).toBe("4.0 (1 Declutter review)");
+    expect(declutterTrustPart(undefined)).toBe("");
+    const page = code("src/pages/u/PublicProfilePage.tsx");
+    expect(page).toContain('<Pane hidden={hide("reviews")}>');
+    expect(page).toContain("<PublicProfileDeclutterReviews d={p.declutter!} signedIn={signedIn}");
+    expect(page).toMatch(/const dc = declutterTrustPart\(p\.declutter\);\s+if \(dc\) parts\.push\(dc\);/);
+    // Every new word in English and Spanish.
+    const keys = Object.keys(enPublic).filter((k) => k.startsWith("pub.pp.dc") || k === "pub.pp.tabReviews");
+    expect(keys.length).toBe(13);
+    for (const k of keys) expect((esPublic as Record<string, string>)[k], k).toBeTruthy();
+  });
+
+  it("DEC-493: a Spanish reader gets the Declutter reviews in Spanish", async () => {
+    setLang("es");
+    await ensureLangLoaded();
+    render(<PublicProfileDeclutterReviews d={dc} signedIn />);
+    const box = screen.getByTestId("pp-declutter-reviews");
+    expect(box.textContent).toContain("Reseñas de Declutter · 5");
+    expect(box.textContent).toContain("De compradores");
+    expect(box.textContent).toContain("6 vendidos");
+    expect(box.textContent).not.toMatch(/From buyers|reviews|stars ·/);
+    expect(screen.getAllByRole("button", { name: "Reportar" }).length).toBe(3);
   });
 });

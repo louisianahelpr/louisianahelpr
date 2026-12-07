@@ -55,8 +55,8 @@ describe("Holiday Deals verify 12-01", () => {
   });
 
   it("adds Club Recess's 12 days, Oak Essentials and Athleta, each with a store photo", () => {
-    expect(codesOf("2026-12-02", "Club Recess").map((c) => c.offer)).toContain("30% off all dresses; LEXI5 stacks");
-    expect(codesOf("2026-12-12", "Club Recess").map((c) => c.offer)).toContain("Free expedited shipping; LEXI5 stacks");
+    expect(codesOf("2026-12-02", "Club Recess").map((c) => c.offer)).toContain("30% off all dresses; you can still use LEXI5");
+    expect(codesOf("2026-12-12", "Club Recess").map((c) => c.offer)).toContain("Free expedited shipping; you can still use LEXI5");
     expect(codesOf("2026-12-03", "Club Recess").some((c) => /dresses/.test(c.offer))).toBe(false);
     expect(codesOf(DAY, "Oak Essentials")[0]?.expires).toBe("2026-12-02");
     expect(codesOf("2026-12-03", "Oak Essentials")).toEqual([]);

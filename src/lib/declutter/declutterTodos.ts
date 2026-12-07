@@ -11,6 +11,7 @@ export interface TodoProblem {
   awaits_buyer: boolean;
 }
 import { formatCents } from "@/lib/shops/formatCents";
+import { buyNowTotalCents, checkoutAmounts } from "@/lib/declutter/money";
 import type { TodoItem } from "@/pages/home/homeDashboard/needsYouTodos";
 import { wordInLang as w } from "@/lib/i18n/inLang";
 import { getLang } from "@/lib/i18n/language";
@@ -28,10 +29,18 @@ import { getLang } from "@/lib/i18n/language";
  * wordInLang, so the /declutter path carries no English dictionary for them (Q178 budget).
  */
 const side = (seller: boolean) => (seller ? w("dt.selling", "Selling") : w("dt.buying", "Buying"));
-const by = (ms: number) => w("dt.by", `by ${byWhen(ms)}`, { when: byWhen(ms) });
+/** "by Mon 2:00 PM" (SHO-228: Home's shop to-do reads the same words for its 24-hour answer deadline). */
+export const by = (ms: number) => w("dt.by", `by ${byWhen(ms)}`, { when: byWhen(ms) });
 
 /** "$30" for whole dollars (garage-sale prices), "$7.50" otherwise. */
 const dollars = (cents: number) => (cents % 100 === 0 ? `$${cents / 100}` : formatCents(cents));
+
+/**
+ * DEC-083 (owner 11-27, "One price, fee included"): an offer amount as the BUYER sees it, the one-item checkout total
+ * with the buyer fee in it ("$32.20" for a $30.00 offer), the same figure the Buying card shows (DeclutterOffersSection
+ * shownFor, oneItemTotalDollars). The seller's rows keep the item price.
+ */
+const buyerDollars = (cents: number) => formatCents(buyNowTotalCents(cents));
 
 /** "Mon 2:00 PM" in Louisiana time: the Declutter to-do's "by" (the offer's respond_by, the cart's checkout_by). */
 function byWhen(ms: number): string {
@@ -126,8 +135,8 @@ export function declutterTodos(
           ? w("dt.offer", `Answer a ${dollars(o.amount_cents)} offer`, { amount: dollars(o.amount_cents) })
           : o.counter_count === 0 && o.from_wanted !== true
             ? // DEC-095: the seller's offer to savers (isSaverOffer, sellerTools.ts): the saver made no offer to counter.
-              w("dt.saverOffer", `Answer the seller's ${dollars(o.amount_cents)} offer`, { amount: dollars(o.amount_cents) })
-            : w("dt.counter", `Answer the seller's ${dollars(o.amount_cents)} counteroffer`, { amount: dollars(o.amount_cents) }),
+              w("dt.saverOffer", `Answer the seller's ${buyerDollars(o.amount_cents)} offer`, { amount: buyerDollars(o.amount_cents) })
+            : w("dt.counter", `Answer the seller's ${buyerDollars(o.amount_cents)} counteroffer`, { amount: buyerDollars(o.amount_cents) }),
         meta: `${side(seller)} · ${o.item_title}${live ? ` · ${by(live)}` : ""}`,
         to: `/declutter?tab=${seller ? "selling" : "buying"}`,
         action: w("dt.answerOffer", "Answer offer"),
@@ -137,6 +146,10 @@ export function declutterTodos(
   // F363: the same one-per-seller rule the Buying badge counts (tabs.ts openCheckouts), so the two numbers agree.
   for (const [k, lines] of openCheckouts(cart, now)) {
     const due = Math.min(...lines.map((l) => Date.parse(l.checkout_by)));
+    // DEC-455: Home prints money as "{amount} order total", so it is what Pay charges: the item plus the buyer fee
+    // (checkoutAmounts, the rule declutter_start_checkout freezes). With 2+ priced lines the seller's bundle discount
+    // (a server preview) can lower it, and an all-free or trade checkout charges nothing, so those rows show no amount.
+    const priced = lines.filter((l) => l.price_cents > 0).map((l) => l.price_cents);
     out.push({
       due,
       waiting: true,
@@ -149,7 +162,7 @@ export function declutterTodos(
         meta: `${side(false)} · ${by(due)}`,
         to: "/declutter?tab=buying",
         action: w("dt.checkout", "Check out"),
-        money: dollars(lines.reduce((s, l) => s + l.price_cents, 0)),
+        money: priced.length === 1 ? formatCents(checkoutAmounts(priced).totalCents) : undefined,
       },
     });
   }

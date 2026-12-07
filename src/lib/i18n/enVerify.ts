@@ -17,6 +17,8 @@ export const enVerify = {
   // Fix queue 12-03 Q1-14 (FTU-0141): a guest's post or listing is kept only in this browser.
   "verify.keptPostHere": "Your job post is saved in this browser. After you tap the link, come back to this page and we’ll open it for you.",
   "verify.keptListingHere": "Your listing is saved in this browser. After you tap the link, come back to this page and we’ll open it for you.",
+  // FTU-0003 / FTU-1679: the "Check your email to finish" card's first button, for someone who confirmed elsewhere.
+  "verify.confirmedLogIn": "Already confirmed? Log in",
 } as const;
 
 addEnglish(enVerify);

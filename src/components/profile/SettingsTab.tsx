@@ -397,7 +397,7 @@ function PaymentMethodsRow() {
     <div data-settings-row="payment-methods" className="w-full min-h-[56px] flex items-center gap-3 px-4 py-3 text-left">
       <span className="flex-1 min-w-0">
         <span className="block text-ds-15 font-semibold leading-tight text-foreground">{t("acct.paymentMethods")}</span>
-        <span className="block text-ds-13 text-muted-foreground mt-0.5">{t("acct.paymentMethodsBody")}</span>
+        <span className="block text-ds-13 text-muted-foreground mt-0.5">{t("acct.paymentMethodsBodyJob")}</span>
       </span>
     </div>
   );

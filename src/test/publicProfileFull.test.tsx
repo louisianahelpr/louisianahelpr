@@ -13,12 +13,12 @@
  * @mutate src/pages/u/PublicProfilePage.tsx | const listingsShown = allListings ? p.listings : p.listings.slice(0, LISTINGS_FIRST); | const listingsShown = p.listings.slice(0, LISTINGS_FIRST);
  * @mutate src/pages/u/PublicProfilePage.tsx | title={`For sale · ${listingTotal}`} | title="For sale"
  * @mutate src/pages/u/PublicProfilePage.tsx | {p.bio && <PublicProfileBio | {false && <PublicProfileBio
- * @mutate src/pages/u/PublicProfilePage.tsx | <HelperWorkPhotos urls={work} /> | {null}
+ * @mutate src/pages/u/PublicProfilePage.tsx | <HelperWorkPhotos urls={work} title="Work photos" sectionHeading /> | {null}
  * @mutate src/pages/u/PublicProfilePage.tsx | {ctaReady && !isMe && (team ? <MessageSupportButton | {!isMe && (team ? <MessageSupportButton
  * @mutate src/pages/u/PublicProfilePage.tsx | const ctaReady = !user \|\| !meLoading; | const ctaReady = true;
  * @mutate supabase/migrations/20261105165059_public_profile_full.sql | GRANT UPDATE (show_in_search) ON public.profiles TO authenticated; | SELECT 1;
  * @mutate src/pages/u/PublicProfilePage.tsx | const PROFILE_WIDE = "min-[900px]:max-w-3xl"; | const PROFILE_WIDE = "";
- * @mutate supabase/migrations/20261205181600_public_profile_review_side_job_price_blocked.sql |      AND NOT public.profile_review_same_person(rt.reviewer_id, rt.reviewee_id); |      ;
+ * @mutate supabase/migrations/20261206142829_public_profile_declutter_reviews.sql |      AND NOT public.profile_review_same_person(rt.reviewer_id, rt.reviewee_id); |      ;
  * @mutate src/pages/u/PublicProfilePage.tsx | grid grid-cols-3 gap-0.5 lg:grid-cols-4 lg:gap-3 | grid grid-cols-3 gap-0.5 lg:gap-3
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";

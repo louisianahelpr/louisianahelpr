@@ -189,8 +189,11 @@ serve(async (req) => {
       return json(403, { error: "This gift can't be claimed from this link. Please contact support." });
     }
     if (credit.recipient_email.toLowerCase() !== user.email.toLowerCase()) {
+      // FTU-0662: a machine-readable code so the gift tab can say what to do (sign in with that address, or ask
+      // the sender to send it to yours) instead of only a toast.
       return json(403, {
         error: "This gift was sent to a different email address. Sign in with that email to claim it.",
+        code: "gift_email_mismatch",
       });
     }
 

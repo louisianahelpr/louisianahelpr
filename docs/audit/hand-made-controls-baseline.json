@@ -421,9 +421,6 @@
     "src/pages/home/HomeDashboard.tsx": {
       "button": 1
     },
-    "src/pages/home/homeDashboard/FirstJobHome.tsx": {
-      "button": 1
-    },
     "src/pages/info/Legal.tsx": {
       "button": 1,
       "input": 1

@@ -77,7 +77,7 @@ const GENERIC_PAGE_NOTICE = "Log in to see that page.";
 export const JOB_APPLY_NOTICE = "Log in to apply for this job.";
 /** Walk 12-1 #65: the gift-card email's claim link, opened signed out. The email promises a new recipient an account;
  *  "Log in to see your profile" greeted them as a returning member and never named the gift. */
-export const GIFT_CLAIM_NOTICE = "Log in to claim your gift card. New to Helpr? Choose Create account and the credit is added once you’re in.";
+export const GIFT_CLAIM_NOTICE = "Log in to claim your gift card. New to Helpr? Choose Create account and use the email address the gift was sent to. The credit is added once you’re in.";
 export const JOB_LINK_NOTICE = "This job is only visible to the person who posted it and the person doing it. Log in and we’ll take you straight back to it.";
 
 /**

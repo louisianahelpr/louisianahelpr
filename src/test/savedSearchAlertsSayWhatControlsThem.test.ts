@@ -7,13 +7,13 @@
  * bell row and the email. The sender no longer reads it; push and email keep their own gates in their senders. Proof:
  * src/test/pglite/declutterSavedSearchBuyerPriceTradesWays.pglite.mjs.
  *
- * @mutate src/components/savedSearches/SaveSearchSheet.tsx | "Follows Wanted matches in your notification settings" | "Follows New matches in your notification settings"
- * @mutate src/components/savedSearches/SaveSearchSheet.tsx | : "Follows New matches in your notification settings"} | : "Always on for saved searches"}
- * @mutate src/components/notificationPreferences/constants.tsx | label: "New matches", icon: | label: "Job matches", icon:
+ * @mutate src/components/savedSearches/SaveSearchSheet.tsx | "Follows Wanted matches in your notification settings" | "Follows New job alerts in your notification settings"
+ * @mutate src/components/savedSearches/SaveSearchSheet.tsx | : "Follows New job alerts in your notification settings"} | : "Always on for saved searches"}
+ * @mutate src/components/notificationPreferences/constants.tsx | label: "New job alerts", description: | label: "Job matches", description:
  * @mutate src/components/notificationPreferences/constants.tsx | description: "Your Wanted posts and saved Declutter searches.", |
- * @mutate supabase/migrations/20261204085617_declutter_saved_search_buyer_price_trades_ways.sql | AND NOT COALESCE(np.saved_searches_paused, false) | AND COALESCE(np.declutter_wanted, true) IS TRUE AND NOT COALESCE(np.saved_searches_paused, false)
- * @mutate supabase/migrations/20261204085617_declutter_saved_search_buyer_price_trades_ways.sql | PERFORM public.declutter_notify(r.user_id, 'declutter_wanted', | PERFORM public.declutter_notify(r.user_id, 'job_match',
- * @mutate supabase/migrations/20261204085617_declutter_saved_search_buyer_price_trades_ways.sql | 'type', 'declutter_wanted', | 'type', 'job_match',
+ * @mutate supabase/migrations/20261206150101_declutter_saved_search_alert_free_word.sql | AND NOT COALESCE(np.saved_searches_paused, false) | AND COALESCE(np.declutter_wanted, true) IS TRUE AND NOT COALESCE(np.saved_searches_paused, false)
+ * @mutate supabase/migrations/20261206150101_declutter_saved_search_alert_free_word.sql | PERFORM public.declutter_notify(r.user_id, 'declutter_wanted', | PERFORM public.declutter_notify(r.user_id, 'job_match',
+ * @mutate supabase/migrations/20261206150101_declutter_saved_search_alert_free_word.sql | 'type', 'declutter_wanted', | 'type', 'job_match',
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -40,13 +40,14 @@ describe("saved-search alerts name the setting that controls them", () => {
 
   it("the sheet names Wanted matches for a Declutter search and New matches for a Jobs search", () => {
     const sheet = src("src/components/savedSearches/SaveSearchSheet.tsx");
-    expect(sheet).toContain('section === "declutter" ? "Follows Wanted matches in your notification settings" : "Follows New matches in your notification settings"');
+    // FTU-0487: the Jobs row is "New job alerts" now, and the sheet names it the same way.
+    expect(sheet).toContain('section === "declutter" ? "Follows Wanted matches in your notification settings" : "Follows New job alerts in your notification settings"');
     expect(sheet).not.toContain("Always on");
   });
 
   it("the settings rows say what each switch covers", () => {
     const c = src("src/components/notificationPreferences/constants.tsx");
-    expect(c).toContain('{ key: "job_matches", emailKey: "email_job_matches", label: "New matches"');
+    expect(c).toContain('{ key: "job_matches", emailKey: "email_job_matches", label: "New job alerts"');
     expect(c).toContain('label: "Wanted matches", description: "Your Wanted posts and saved Declutter searches.",');
   });
 });

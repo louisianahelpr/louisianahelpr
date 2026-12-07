@@ -13,7 +13,7 @@
  *
  * @mutate src/components/landing/LiveJobsSection.tsx |         <li className={LIVE_JOBS_ROW_H_MIN} data-landing-proof-card="">\n          <LandingProof />\n        </li>\n |
  * @mutate src/components/landing/LiveJobsSection.tsx |       line={line} |       line=""
- * @mutate src/components/landing/LiveJobsSection.tsx |   if (state.kind === "ok" && state.jobs.length === 0) return <FreshDeclutterSection shell={NO_JOBS_DECLUTTER_SHELL} />; |
+ * @mutate src/components/landing/LiveJobsSection.tsx |   if (noJobs) return onNoJobs ? null : <FreshDeclutterSection shell={NO_JOBS_DECLUTTER_SHELL} />; |
  * @mutate src/components/landing/FreshDeclutterSection.tsx |         {state.kind === "waiting" && <FreshDeclutterSkeleton shell={shell} />}\n |
  * @mutate src/components/landing/FreshDeclutterStrip.tsx |     <LandingBrowseShell testId="landing-fresh-declutter" titleId="landing-fresh-declutter-title" {...shell}> |     <LandingBrowseShell testId="landing-fresh-declutter" titleId="landing-fresh-declutter-title" {...shell} line="">
  */

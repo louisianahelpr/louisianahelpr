@@ -32,6 +32,7 @@
 // labelled two-hour signal, which is a choice the helper can see rather than a
 // default they cannot.
 
+import { Button } from "@/components/ui/button";
 import { useState, useEffect, useCallback } from "react";
 import { report } from "@/lib/errorLogger";
 import { HelperAvailability } from "@/components/HelperAvailability";
@@ -327,7 +328,7 @@ export function AvailabilityTab({ userId, onBack }: AvailabilityTabProps) {
               // poster reading the same signal on the applicant card.
               ? wordInLang("jh.a.until", `Until ${availableUntil!.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: ZONE })}`, { time: availableUntil!.toLocaleTimeString(lang === "es" ? "es-US" : "en-US", { hour: "numeric", minute: "2-digit", timeZone: ZONE }) })
               // FTU-0655: say who sees the switch. Its own span, so the off line (FTU-1739's "Save your hours") stays whole.
-              : <><span>{offSubtitle()}</span> <span data-testid="availability-who-sees">{wordInLang("jh.a.whoSees", "Posters see “Available now” on your applications.")}</span></>}
+              : <><span>{offSubtitle()}</span> <span data-testid="availability-who-sees">{wordInLang("jh.a.whoSees", "People whose jobs you apply to see “Available now” on your application.")}</span></>}
           </p>
         </div>
         <Switch
@@ -360,13 +361,15 @@ export function AvailabilityTab({ userId, onBack }: AvailabilityTabProps) {
       {statusFailed && (
         <div role="alert" data-testid="availability-status-failed" className="flex items-center justify-between gap-3 px-1">
           <p className="text-ds-13 text-foreground">{wordInLang("jh.a.statusFailed", "We couldn't load these two switches.")}</p>
-          <button
+          <Button
             type="button"
-            className="min-h-11 shrink-0 px-2 text-ds-13 font-semibold text-primary underline underline-offset-2"
+            variant="link"
+            size="inlineTap"
+            className="shrink-0 px-2 text-ds-13 font-semibold underline underline-offset-2"
             onClick={() => { setStatusFailed(false); setStatusTry((n) => n + 1); }}
           >
             {wordInLang("jh.a.tryAgain", "Try again")}
-          </button>
+          </Button>
         </div>
       )}
 

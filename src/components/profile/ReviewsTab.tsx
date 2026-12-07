@@ -23,6 +23,7 @@ import {
   AboutYouRowCard,
   aboutYouRows,
   useDeclutterReviewsAboutYou,
+  useShopReviewsAboutYou,
   type AboutYouFilter,
 } from "@/components/profile/reviewsTab/reviewsAboutYou";
 
@@ -64,8 +65,13 @@ export function ReviewsTab({ reviews, loading: jobsLoading, avgRating, reviewCou
   // Board 179: Declutter reviews join the job reviews in ONE list. One loading gate for both
   // reads, so the list never arrives in two waves; a failed Declutter read shows the job reviews.
   const declutterQuery = useDeclutterReviewsAboutYou();
-  const loading = jobsLoading || declutterQuery.isLoading;
-  const allRows = useMemo(() => aboutYouRows(reviews, declutterQuery.data ?? []), [reviews, declutterQuery.data]);
+  // SHO-415: a shop's review of the member as a buyer joins the same list, under the same loading gate.
+  const shopQuery = useShopReviewsAboutYou();
+  const loading = jobsLoading || declutterQuery.isLoading || shopQuery.isLoading;
+  const allRows = useMemo(
+    () => aboutYouRows(reviews, declutterQuery.data ?? [], shopQuery.data ?? []),
+    [reviews, declutterQuery.data, shopQuery.data],
+  );
   // One overall rating only (owner, 2026-08-30 for display, 2026-09-07 for
   // collection). The punctuality / quality / communication columns are gone.
 

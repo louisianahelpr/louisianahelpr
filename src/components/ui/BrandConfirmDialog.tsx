@@ -58,6 +58,9 @@ interface BrandConfirmDialogProps {
   primaryLabel: ReactNode;
   primaryTone?: BrandPrimaryTone;
   primaryDisabled?: boolean;
+  /** No primary button at all, only the secondary (e.g. the delete dialog's step 1 once the server has said no:
+   *  there is nothing to continue to). Off by default. */
+  primaryHidden?: boolean;
   /** Haptic fired on primary tap. No-op on web; "medium" by default. */
   primaryHaptic?: BrandPrimaryHaptic;
   /** Receives the click event so callers can preventDefault() to keep
@@ -123,6 +126,7 @@ export function BrandConfirmDialog({
   primaryLabel,
   primaryTone = "bark",
   primaryDisabled = false,
+  primaryHidden = false,
   primaryHaptic = "medium",
   onPrimary,
   secondaryLabel,
@@ -201,7 +205,7 @@ export function BrandConfirmDialog({
               fights they replaced cannot come back. `primaryToneVariant` maps
               the public `primaryTone` API onto them, so the ~31 call sites
               that pass `primaryTone="sienna"` are untouched. */}
-          <PrimaryAction
+          {!primaryHidden && <PrimaryAction
             disabled={primaryDisabled}
             onClick={(e) => {
               if (primaryHaptic !== "none") {
@@ -215,7 +219,7 @@ export function BrandConfirmDialog({
             }}
           >
             {primaryLabel}
-          </PrimaryAction>
+          </PrimaryAction>}
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -192,7 +192,7 @@ export function GiftGuideMyList() {
           {missing > 0 && (
             <p className="gg-wish-missing" data-gift-wish-missing="">
               {WISH.missing(missing)}{" "}
-              <Button type="button" variant="link" size="inline" className="gg-link" onClick={() => missingIds.forEach(removeFromWishList)} data-gift-wish-clear-missing="">{WISH.clearMissing}</Button>
+              <Button type="button" variant="link" size="inline" className="gg-link" onClick={() => missingIds.forEach(removeFromWishList)} data-gift-wish-clear-missing="">{WISH.clearMissing(missing)}</Button>
             </p>
           )}
         </>

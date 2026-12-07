@@ -35,7 +35,6 @@ import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { SHOP_PAYOUT_MAX_TRIES } from "@/lib/shops/handover";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
@@ -48,7 +47,7 @@ import { withoutTestRows } from "./seedRows";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { rpcErrorMessage } from "./adminRpcErrorCopy";
 import { usePayoutHolds } from "./adminPayoutBatches/usePayoutHolds";
-import { adminRecordHandRefund, adminRefundOrder, formatCents, type AdminRefundReason } from "@/lib/shops/orders";
+import { adminRefundOrder, formatCents, type AdminRefundReason } from "@/lib/shops/orders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { taskPhotoUrl } from "@/lib/helprTasks/photoUrl";
 import { isShopProblemPhotoPath, readyPhotoUrl } from "@/lib/shops/handover";
@@ -57,9 +56,10 @@ import { ShopItemsReviewCard } from "./settings/ShopItemsReviewCard";
 import { useSinglePhotoViewer } from "@/components/useInAppPhotoViewer";
 import { HELD_FOR_REVIEW_ID } from "./adminPayoutBatches/heldReason";
 import {
-  HAND_OUTCOME, REFUND_REASONS, REFUND_REASON_WORDS, STATUS_WORDS, STRIKE_REASON_WORDS, dollars, payoutWait, readyDay, reviewWhy, strikeWho, tries,
+  REFUND_REASONS, problemHandoverWords, problemWhoAndWhat, type ProblemLine, REFUND_REASON_WORDS, STATUS_WORDS, STRIKE_REASON_WORDS, dollars, payoutWait, readyDay, reviewWhy, strikeWho, tries,
   words,
 } from "./adminShopsOrdersWords";
+import { OrderIdTools, RecordHandRefund, refundBackWords, useRefundPreview } from "./AdminShopsRefundTools";
 
 /** SHO-456: Payout batches' Held for review card, where held and stopped payouts and refunds are decided. */
 const HELD_FOR_REVIEW_LINK = `/admin?view=payouts#${HELD_FOR_REVIEW_ID}`;
@@ -92,6 +92,8 @@ interface Problem {
   fulfillment?: string | null;
   helpr_pickup_photo_path?: string | null;
   helpr_dropoff_photo_path?: string | null;
+  /** SHO-445 (20261206203140): the buyer, the lines and whether it is a download. */
+  shop_id?: string | null; buyer_name?: string | null; is_digital?: boolean | null; lines?: ProblemLine[] | null;
 }
 interface RefundRow {
   refund_id: string; order_id: string; reason: string; refund_cents: number; status: string; attempts: number;
@@ -197,65 +199,12 @@ function actionDescription(a: Action | null): string {
   if (!a) return "";
   if (a.kind === "pay") return "The order finishes and the shop is paid (minus any card-fee debt).";
   // SHO-455: one order gives a member one strike (shop_give_strike, 20261203210504), so say which button gives it.
-  if (a.kind === "give_strike" && a.side === "shop") return "Refunding as \"The shop's fault\" already gives this strike. Use this only if you're paying the shop. Other admins see your note in the audit log.";
+  if (a.kind === "give_strike" && a.side === "shop") return "Refunding as \"The shop's fault\" already gives this strike. Use this only if you're paying the shop. They see your note as the reason for the strike. Other admins see it in the audit log.";
+  // SHO-418: an admin strike's note is the reason the member reads on it.
+  if (a.kind === "give_strike") return "They see your note as the reason for the strike. Other admins see it in the audit log.";
   if (a.kind === "hold") return "This stops every payout to this member (Shops, Declutter and Helpr jobs) and pauses their Stripe automatic payouts until an admin releases it. Your note shows to other admins.";
   return "Other admins see your note in the audit log.";
 }
-
-/** "12.34" or "$12.34" -> 1234 cents; anything else -> null. */
-function parseDollarsToCents(text: string): number | null {
-  const m = /^\$?\s*(\d{1,6})(?:\.(\d{1,2}))?$/.exec(text.trim());
-  if (!m) return null;
-  const cents = Number(m[1]) * 100 + Number((m[2] ?? "0").padEnd(2, "0"));
-  return cents > 0 ? cents : null;
-}
-function RecordHandRefund({ onDone }: { onDone: () => void }) {
-  const ids = useId();
-  const [orderId, setOrderId] = useState("");
-  const [refundId, setRefundId] = useState("");
-  const [amount, setAmount] = useState("");
-  const [note, setNote] = useState("");
-  const cents = parseDollarsToCents(amount);
-  const save = useMutation({
-    mutationFn: () => adminRecordHandRefund(orderId.trim(), refundId.trim(), cents ?? 0, note.trim()),
-    onSuccess: (outcome) => {
-      toast.success(HAND_OUTCOME[outcome] ?? "Recorded.");
-      setOrderId(""); setRefundId(""); setAmount(""); setNote("");
-      onDone();
-    },
-    onError: (err) => toast.error(shopsErrorMessage(err)),
-  });
-  const ready = /^[0-9a-f-]{36}$/i.test(orderId.trim()) && /^(re|pyr)_[A-Za-z0-9]+$/.test(refundId.trim()) && cents !== null
-    && note.trim().length > 0 && note.length <= 500;
-  return (
-    <form
-      className="grid gap-3 sm:grid-cols-2"
-      data-testid="admin-shops-hand-refund"
-      onSubmit={(e) => { e.preventDefault(); if (ready && !save.isPending) save.mutate(); }}
-    >
-      <div className="space-y-1">
-        <Label htmlFor={`${ids}-order`}>Order id</Label>
-        <Input id={`${ids}-order`} value={orderId} onChange={(e) => setOrderId(e.target.value)} autoComplete="off" />
-      </div>
-      <div className="space-y-1">
-        <Label htmlFor={`${ids}-refund`}>Stripe refund id (re_…)</Label>
-        <Input id={`${ids}-refund`} value={refundId} onChange={(e) => setRefundId(e.target.value)} autoComplete="off" />
-      </div>
-      <div className="space-y-1">
-        <Label htmlFor={`${ids}-amount`}>Amount refunded ($)</Label>
-        <Input id={`${ids}-amount`} value={amount} inputMode="decimal" onChange={(e) => setAmount(e.target.value)} autoComplete="off" />
-      </div>
-      <div className="space-y-1 sm:col-span-2">
-        <Label htmlFor={`${ids}-note`}>Note (required)</Label>
-        <Textarea id={`${ids}-note`} value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />
-      </div>
-      <div className="sm:col-span-2">
-        <Button type="submit" size="sm" disabled={!ready || save.isPending}>{save.isPending ? "Saving…" : "Record the refund"}</Button>
-      </div>
-    </form>
-  );
-}
-
 
 export default function AdminShopsOrders() {
   const qc = useQueryClient();
@@ -268,6 +217,13 @@ export default function AdminShopsOrders() {
   // SHO-463: Release asks first, then says it worked.
   const [releaseFor, setReleaseFor] = useState<string | null>(null);
   const queue = useQuery({ queryKey: ["admin-shops-queue"], queryFn: fetchQueue, meta: { persist: false } });
+  // SHO-298: a row's "Record a Stripe refund for this order" fills the hand-refund form (remounted by `n`).
+  const [handFor, setHandFor] = useState<{ orderId: string; n: number }>({ orderId: "", n: 0 });
+  const recordFor = (orderId: string) => {
+    setHandFor((h) => ({ orderId, n: h.n + 1 }));
+    document.getElementById("admin-shops-hand-refund-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  const preview = useRefundPreview(action?.kind === "refund" ? action.orderId : null);
   const open = (a: Action) => { setNote(""); setReason(null); setAction(a); };
   const act = useMutation({
     mutationFn: async (): Promise<number> => {
@@ -350,11 +306,15 @@ export default function AdminShopsOrders() {
               const about = `${p.shop_name ?? "A shop"} · ${formatCents(p.total_cents)} · ready ${readyDay(p.ready_date)}`;
               return (
               <li key={p.order_id} className="space-y-1 rounded-xl border border-border p-3" data-testid="admin-shops-problem">
-                <p className="text-sm font-semibold">{p.shop_name ?? "A shop"} · {formatCents(p.total_cents)} · ready {p.ready_date}</p>
+                <p className="text-sm font-semibold">{p.shop_name ?? "A shop"} · {formatCents(p.total_cents)} · ready {readyDay(p.ready_date)}</p>
+                {/* SHO-445: who bought what, and a way to the shop. */}
+                <p className="text-sm [overflow-wrap:anywhere]" data-testid="admin-shops-problem-what">{problemWhoAndWhat(p)}</p>
+                {p.shop_id && <Link to={`/shops/${p.shop_id}`} className="text-sm underline">View shop</Link>}
                 <p className="text-sm [overflow-wrap:anywhere]">"{p.problem_note}"</p>
                 <ProblemSides p={p} />
+                <OrderIdTools orderId={p.order_id} onRecord={recordFor} />
                 <p className="text-xs text-muted-foreground">
-                  {p.handover_mode === "porch" ? "Left out" : "In person"}; {p.ready_at ? "the shop marked it ready" : "never marked ready"}.
+                  {problemHandoverWords(p)}; {p.ready_at ? "the shop marked it ready" : "never marked ready"}.
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "pay", orderId: p.order_id, about })}>Pay the shop</Button>
@@ -426,9 +386,13 @@ export default function AdminShopsOrders() {
         {q.refunds.length === 0 ? <p className="text-sm text-muted-foreground">Every refund went through.</p> : (
           <ul className="space-y-2">
             {q.refunds.map((r) => (
-              <li key={r.refund_id} className="text-sm" data-testid="admin-shops-refund">
-                {formatCents(r.refund_cents)} · {words(REFUND_REASON_WORDS, r.reason)} · {words(STATUS_WORDS, r.status)}{tries(r.attempts)}
-                {r.last_error && <span className="block text-xs text-muted-foreground [overflow-wrap:anywhere]">{r.last_error}</span>}
+              <li key={r.refund_id} className="space-y-1 text-sm">
+                <div data-testid="admin-shops-refund">
+                  {formatCents(r.refund_cents)} · {words(REFUND_REASON_WORDS, r.reason)} · {words(STATUS_WORDS, r.status)}{tries(r.attempts)}
+                  {r.last_error && <span className="block text-xs text-muted-foreground [overflow-wrap:anywhere]">{r.last_error}</span>}
+                </div>
+                {/* SHO-298: the full id and the hand-refund shortcut, beside the row's words. */}
+                <OrderIdTools orderId={r.order_id} onRecord={recordFor} />
               </li>
             ))}
           </ul>
@@ -452,7 +416,9 @@ export default function AdminShopsOrders() {
         title="Record a refund made in Stripe"
         subtitle="Refunded a Shops order by hand in the Stripe Dashboard? Record it here. No new refund is made; the order closes and the shop is not paid for it."
       >
-        <RecordHandRefund onDone={() => { void qc.invalidateQueries({ queryKey: ["admin-shops-queue"] }); }} />
+        <div id="admin-shops-hand-refund-card" className="scroll-mt-4">
+          <RecordHandRefund key={handFor.n} initialOrderId={handFor.orderId} onDone={() => { void qc.invalidateQueries({ queryKey: ["admin-shops-queue"] }); }} />
+        </div>
       </AdminCard>
 
       <BrandConfirmDialog
@@ -476,7 +442,7 @@ export default function AdminShopsOrders() {
             {REFUND_REASONS.map((r) => (
               <label key={r.value} className="flex min-h-11 items-start gap-2 text-sm">
                 <input type="radio" className="mt-0.5 h-4 w-4 min-h-0 min-w-0 shrink-0" style={{ accentColor: "hsl(var(--primary))" }} name="shop-refund-reason" value={r.value} checked={reason === r.value} onChange={() => setReason(r.value)} />
-                <span><span className="font-semibold">{r.label}.</span> {r.detail}</span>
+                <span><span className="font-semibold">{r.label}.</span> {r.detail}{refundBackWords(preview.data?.[r.value]) && <>{" "}<span className="font-semibold" data-testid="admin-shops-refund-amount">{refundBackWords(preview.data?.[r.value])}</span></>}</span>
               </label>
             ))}
           </fieldset>

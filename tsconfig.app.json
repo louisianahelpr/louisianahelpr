@@ -111,6 +111,8 @@
     "supabase/functions/stripe-webhook/testModeScope.ts",
     "supabase/functions/_shared/instantBookRefund.ts",
     "supabase/functions/_shared/sponsorSignup.ts",
+    "supabase/functions/_shared/giveawayClock.ts",
+    "supabase/functions/_shared/idCheckDoneNext.ts",
     "supabase/functions/_shared/sbsSubmission.ts",
     "supabase/functions/_shared/addressMatch.ts",
     "supabase/functions/_shared/geocodeAddressPoint.ts",

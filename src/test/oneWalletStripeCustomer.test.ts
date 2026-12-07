@@ -205,8 +205,11 @@ describe("one wallet: no screen promises a saved card is never charged automatic
 
   // Q2143: Jobs' save-card switch says the saved card is the wallet card automatic charges use, on both of its
   // lines (one-time post, and the repeating job that forces the save), and the forced save shows on and locked.
-  // @mutate src/lib/i18n/enPostJob.ts | "Stripe stores it securely. It's charged only when you pay, or automatically where you turned on automatic charges." | "Stripe stores it securely so you can one-tap next time you post."
-  // @mutate src/lib/i18n/enPostJob.ts | It's also charged automatically where you turned on automatic charges.", | ",
+  // Review 12-06 (JOB-100): the one-time line names the automatic charges (tips, repeating jobs) instead of the vague
+  // "where you turned on automatic charges" a newcomer can't place (postJob.m.saveCardStripePay); the repeating line
+  // names automatic tips the same way (postJob.m.saveCardRepeatPay).
+  // @mutate src/lib/i18n/enPostJob.ts | "Stripe stores it securely. It's charged when you pay, and for automatic tips or repeating jobs if you turn those on." | "Stripe stores it securely. It's charged only when you pay."
+  // @mutate src/components/postjob/CheckoutStep.tsx | ? tr("postJob.m.saveCardRepeatPay") | ? tr("postJob.m.saveCardRepeat")
   // @mutate src/components/postjob/CheckoutStep.tsx | checked={!!saveCardForFuture \|\| isRecurring} | checked={!!saveCardForFuture}
   it("Jobs' save-card switch says the card is the wallet card for automatic charges, on both lines (Q2143)", () => {
     const src = blankComments(readFileSync(join(REPO, "src/components/postjob/CheckoutStep.tsx"), "utf8"));
@@ -219,7 +222,10 @@ describe("one wallet: no screen promises a saved card is never charged automatic
     const dict = readFileSync(join(REPO, "src/lib/i18n/enPostJob.ts"), "utf8");
     const english = (key: string) => dict.match(new RegExp(`"${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}": "((?:[^"\\\\]|\\\\.)*)"`))?.[1] ?? "";
     const [repeating, once] = [english(recurring![1]), english(recurring![2])];
-    for (const line of [repeating, once]) expect(line).toMatch(/automatically where you turned on automatic charges/);
+    expect(repeating).toMatch(/used for automatic tips if you turn those on/);
+    expect(repeating).not.toMatch(/automatic charges/);
+    expect(once).not.toMatch(/automatic charges/);
+    expect(once).toMatch(/charged when you pay, and for automatic tips or repeating jobs if you turn those on/);
     expect(repeating).toMatch(/repeating job saves your card/);
     expect(block).toMatch(/checked=\{!!saveCardForFuture \|\| isRecurring\}/);
     expect(block).toMatch(/disabled=\{isRecurring\}/);

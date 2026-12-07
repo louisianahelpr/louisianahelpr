@@ -319,7 +319,7 @@ describe("FTU-0141: a guest's kept post when the email opens in another browser"
     const link = withConfirmLinkResume(confirmLinkUrl("https://app.example", "tokenhash123", "signup"), "post");
     expect(confirmLinkResume(new URL(link).search)).toBe("post");
     expect(read("supabase/functions/auth-email-hook/index.ts")).toContain("confirmLinkResumeFromRedirect(emailData.redirect_to)");
-    expect(read("src/pages/auth/Signup.tsx")).toContain("getSignupConfirmRedirect(peekJobIntent(), peekSignupRedirectItem(), peekSignupResume())");
+    expect(read("src/pages/auth/Signup.tsx")).toContain("getSignupConfirmRedirect(peekJobIntent() ?? peekSignupRedirectJob(), peekSignupRedirectItem(), peekSignupResume())");
   });
 
   it("FTU-0141: /signup-pending says to come back here, the confirmed link opens the post, and a browser without it says where it is", () => {

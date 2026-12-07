@@ -21,6 +21,7 @@ import { STATUS_IDX } from "@/lib/jobProgressIndex";
 import type { JobTrackingModel } from "./JobTracking";
 import { TrackingStatusLine } from "./TrackingStatusLine";
 import { EnRouteSharingNote } from "@/components/tracker/EnRouteSharingNote";
+import { ArrivalWayOutNote } from "@/components/tracker/ArrivalWayOutNote";
 import "@/lib/i18n/enTracker";
 import type { MsgKey } from "@/lib/i18n/en";
 import { t } from "@/lib/i18n/language";
@@ -496,7 +497,7 @@ export function JobTrackingView(m: JobTrackingModel) {
                 {disabledReason}
               </p>
             ) : null}
-            {gpsBenefitEl}
+            {gpsBenefitEl}{arrivalBlockReason && !isDoneStep && !updating && !isLocked ? <ArrivalWayOutNote posterName={posterName} /> : null}
           </>
         ) : null;
 
@@ -531,7 +532,6 @@ export function JobTrackingView(m: JobTrackingModel) {
             disabled={ctaDisabled}
           />
         );
-
 
         const doneDialog = (
           <>

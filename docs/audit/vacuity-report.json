@@ -1,11 +1,13 @@
 {
-  "generated": "2026-12-06T11:21:13.902Z",
-  "guards": 4841,
-  "registered": 4833,
+  "generated": "2026-12-06T20:35:15.715Z",
+  "guards": 4913,
+  "registered": 4903,
   "unregistered": [
     "src/lib/categorySuggestions.test.ts",
     "src/lib/celebrate.test.ts",
     "src/lib/rentals/rentReceipt.test.ts",
+    "src/test/fixQueue1203/q4-45.test.tsx",
+    "src/test/fixQueue1203/q5-105.test.tsx",
     "src/test/fixQueue1203/q5-139.test.tsx",
     "src/test/fixQueue1203/q5-145-boost.test.tsx",
     "src/test/fixQueue1203/q5-146.test.tsx",
@@ -25,12 +27,18 @@
     "src/test/declutterGuestHomeLinks1120.test.tsx",
     "src/test/declutterOgItemCard.test.ts",
     "src/test/disputeNamesOneReviewer1122.test.ts",
+    "src/test/fixQueue1203/q1-11.test.ts",
+    "src/test/fixQueue1203/q1-24.test.tsx",
+    "src/test/fixQueue1203/q1-25-messages.test.tsx",
+    "src/test/fixQueue1203/q1-26.test.tsx",
     "src/test/fixQueue1203/q4-03.test.tsx",
     "src/test/fixQueue1203/q4-06.test.tsx",
     "src/test/fixQueue1203/q4-14.test.tsx",
     "src/test/fixQueue1203/q4-17.test.tsx",
     "src/test/fixQueue1203/q4-19.test.tsx",
     "src/test/fixQueue1203/q4-23.test.tsx",
+    "src/test/fixQueue1203/q4-31-home.test.tsx",
+    "src/test/fixQueue1203/q4-39.test.tsx",
     "src/test/fixQueue1203/q5-128.test.tsx",
     "src/test/fixQueue1203/q5-146.test.tsx",
     "src/test/fixQueue1203/q5-156-notices.test.ts",
@@ -97,12 +105,12 @@
       ]
     },
     {
-      "module": "src/components/ui/RowNudgeButton.tsx",
+      "module": "src/pages/info/giftGuides/GiftGuideThemeRow.tsx",
       "tests": [
-        "src/test/declutterSharedControls.test.tsx"
+        "src/test/fixQueue1203/q4-39.test.tsx"
       ],
       "parents": [
-        "src/pages/info/giftGuides/GiftGuideThemeRow.tsx"
+        "src/prerender/guideShells.tsx"
       ]
     },
     {
@@ -112,6 +120,7 @@
         "src/test/scopeVideoShown.test.tsx",
         "src/test/fixQueue1203/q1-01.test.tsx",
         "src/test/fixQueue1203/q1-09-checkout.test.tsx",
+        "src/test/fixQueue1203/q1-12.offer.test.tsx",
         "src/pages/post-job/checkoutTaxNote.test.tsx",
         "src/pages/post-job/orderSummaryGlance.test.tsx",
         "src/pages/post-job/reviewAsksOnce.test.tsx",

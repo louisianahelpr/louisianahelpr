@@ -54,7 +54,7 @@ import { bootRead } from "@/lib/declutter/itemPrefetchTake";
 import { centsToDollars, dollarsToCents } from "@/lib/declutter/money";
 import { cleanListingPhoto, unusablePhotosNote } from "@/lib/declutter/photos";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
-import { answerAfterListing, readWantedAnswer } from "@/lib/declutter/wanted";
+import { answerAfterListing, readWantedAnswer, replyToWanted } from "@/lib/declutter/wanted";
 import { formatPrice } from "@/lib/declutter/distance";
 import { startsFree } from "@/lib/declutter/sellChooser";
 import { useKeepUp } from "./KeepUpRow";
@@ -89,7 +89,12 @@ export function useSellFlowState(urlItemId: string | null) {
   const itemId = urlItemId ?? createdId;
   const { underAge } = useAgeGate();
   // "Give it away free" from the sell chooser (?free=1, owner 2026-10-30): a NEW listing starts with Free on.
-  const [form, setForm] = useState<FormState>(() => (!urlItemId && startsFree(params) ? { ...EMPTY, free: true } : EMPTY));
+  // DEC-413: a listing made from a Wanted post starts with the post's words as its title (Claude may still write a better one).
+  const answerBlank = useMemo<FormState>(() => (answer?.what.trim() ? { ...EMPTY, title: answer.what.trim() } : EMPTY), [answer?.what]);
+  const [form, setForm] = useState<FormState>(() => (!urlItemId && startsFree(params) ? { ...EMPTY, free: true } : answerBlank));
+  // DEC-413: once a listing made from a Wanted post is live, the offer waits for the seller to see its price and say Send.
+  const [answerOffer, setAnswerOffer] = useState<{ itemId: string; status: "live"; limitCents: number; floorCents: number | null } | null>(null);
+  const [answerSending, setAnswerSending] = useState(false);
   const place = useExactAddressPoint();
   const coords = place.point;
   const setCoords = place.setPoint;
@@ -252,7 +257,7 @@ export function useSellFlowState(urlItemId: string | null) {
   // F326: a NEW listing measures "the seller's" against the blank form, so what they typed before the first photo stays.
   // FTU-1238: photos now show one by one as each is ready; the writer still starts once the whole pick is in, so it
   // reads them together (one AI call, not one per photo).
-  const ai = useSellAiDraft({ ask: aiAsk, form, setForm, autoStart: !urlItemId && held.length > 0 && uploading === 0 && broughtBack !== "written", autoFillEmpty: resumedEmpty, photosAdded: itemId ? 0 : held.length, onDraft: setCoverFirst, blank: urlItemId ? undefined : EMPTY });
+  const ai = useSellAiDraft({ ask: aiAsk, form, setForm, autoStart: !urlItemId && held.length > 0 && uploading === 0 && broughtBack !== "written", autoFillEmpty: resumedEmpty, photosAdded: itemId ? 0 : held.length, onDraft: setCoverFirst, blank: urlItemId ? undefined : answerBlank });
   const prefillFor = urlItemId || broughtBack !== "no" ? undefined : user?.id;
   const usedLastSetup = useLastListingSetup(prefillFor, { setForm, setWays, setCoords });
   // Saved settings are the source once they exist (owner 2026-10-30): they replace what the last listing filled in,
@@ -594,20 +599,18 @@ export function useSellFlowState(urlItemId: string | null) {
       if (!urlItemId) void prefs.rememberChoices(keepUpWanted, autoFreeWanted);
       void qc.invalidateQueries({ queryKey: ["declutter"] });
       if (answer) {
-        try {
-          const out = await answerAfterListing(answer, id, status, form.free ? null : dollarsToCents(form.price));
-          if (out.kind === "sent") {
-            toast(tr("sf.t.sentAt", { price: formatPrice(out.cents) }));
-            navigate("/declutter?view=wanted");
-            return;
-          }
-          toast(out.kind === "checking"
-            ? tr("sf.t.checking")
-            : tr("sf.t.freeNoWanted"));
-        } catch (err) {
-          // The listing is live; only the answer failed. Said, and the seller can answer from Wanted near you.
-          toast.error(tr("sf.t.answerFailed", { why: declutterErrorMessage(err) }));
+        // DEC-413: nothing is sent yet. A live priced listing opens the confirm (SellWantedAnswer), where the seller sees
+        // the offer's price, can change it, and is warned when it is under their own lowest price.
+        const out = answerAfterListing(answer, status, form.free ? null : dollarsToCents(form.price));
+        if (out.kind === "ask") {
+          // The lowest price the listing was saved with, when its price drops (with drops off it is the price itself).
+          const choice = priceChoiceToSave(form);
+          setAnswerOffer({ itemId: id, status: "live", limitCents: out.cents, floorCents: choice && choice.dropPct > 0 ? choice.floorCents : null });
+          return;
         }
+        toast(out.kind === "checking"
+          ? tr("sf.t.checking")
+          : tr("sf.t.freeNoWanted"));
       }
       // Board 80: the Selling tab opens the "What next" sheet (ListedWhatNext) instead of a toast.
       navigate("/declutter?tab=selling", { state: { justListed: { itemId: id, status } } });
@@ -617,6 +620,32 @@ export function useSellFlowState(urlItemId: string | null) {
       setPublishing(false);
       setPostStep(null);
     }
+  }
+
+  /** DEC-413: the seller said Send on the confirm, at the price they set there. The server checks every rule again. */
+  async function sendAnswer(cents: number): Promise<void> {
+    if (!answer || !answerOffer) return;
+    setAnswerSending(true);
+    try {
+      await replyToWanted(answer.wantedId, answerOffer.itemId, cents);
+      setAnswerOffer(null);
+      toast(tr("sf.t.sentAt", { price: formatPrice(cents) }));
+      navigate("/declutter?view=wanted");
+    } catch (err) {
+      // The listing is live; only the answer failed. Said, and the seller can try again or answer from Wanted near you.
+      toast.error(tr("sf.t.answerFailed", { why: declutterErrorMessage(err) }));
+    } finally {
+      setAnswerSending(false);
+    }
+  }
+  /** DEC-413: "Don't send": the listing stays up and nothing goes to the poster. */
+  function skipAnswer(): void {
+    if (!answerOffer) return;
+    const justListed = { itemId: answerOffer.itemId, status: answerOffer.status };
+    setAnswerOffer(null);
+    // Board 80: the Selling tab's "What next" sheet, as after any Post.
+    const sellingTab = "/declutter?tab=selling";
+    navigate(sellingTab, { state: { justListed } });
   }
 
   /** A guest's "Create your free account": the listing is on the device first, then sign-up, back to it at Post. */
@@ -636,7 +665,7 @@ export function useSellFlowState(urlItemId: string | null) {
     saved, sizeKnown, sizePicked, setSizePicked, user, isGuest, finishAsGuest, underAge, itemId, item, photos, form, setForm, set, coords, place, saving, uploading, windows, setWindows,
     attested, setAttested, publishing, ways, setWays, savedWays, sellerDeliveryOpen, held, setHeld, hintAt,
     aiAsk, ai, usedLastSetup, problem, keepUp, keepUpWanted, setKeepUpWanted, offersWanted, setOffersWanted, tradesWanted, setTradesWanted, autoFreeWanted, setAutoFreeWanted, photoCount, photoTotal, priceCents,
-    floorCents, saveDetails, onFiles, onRemovePhoto, onPublish, postStep, postStage, failedHeld, photoFailure, keptWork, freeChoice, refusedNote, makeCover, reorderHeld, coverUndo, undoCover,
+    floorCents, answer, answerOffer, answerSending, sendAnswer, skipAnswer, saveDetails, onFiles, onRemovePhoto, onPublish, postStep, postStage, failedHeld, photoFailure, keptWork, freeChoice, refusedNote, makeCover, reorderHeld, coverUndo, undoCover,
   };
 }
 

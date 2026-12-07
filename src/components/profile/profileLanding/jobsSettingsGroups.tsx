@@ -44,7 +44,7 @@ export const JOBS_SETTINGS_GROUPS: { title: string; items: MenuItem[] }[] = [
       // Jobs polish #124 (12-02): Job reminders were only reachable from Profile > Notifications. A link only:
       // every reminder stays on by default there. The row carries the screen's own title (owner 10-08,
       // profileRowsMatchTheirPages); its line says what is there. Guard: src/test/jobsSettingsInSpanish1201.test.tsx.
-      { key: "job-reminders", label: TAB_TITLES.notifications, icon: <Bell className="w-5 h-5" />, desc: "Choose which job reminders you get", tint: SECTION_TINT.work, href: "/profile?tab=notifications" },
+      { key: "job-reminders", label: TAB_TITLES.notifications, icon: <Bell className="w-5 h-5" />, desc: "Choose which job reminders you get", tint: SECTION_TINT.work, href: "/profile?tab=notifications&show=job-reminders" },
       // FTU-0629: Wrapped had no way in (nothing linked to ?tab=wrapped). The row carries the screen's own title.
       { key: "wrapped", label: TAB_TITLES.wrapped, icon: <Gift className="w-5 h-5" />, desc: "Your year on Helpr: jobs, earnings and reviews", tint: SECTION_TINT.work, href: "/profile?tab=wrapped" },
     ],

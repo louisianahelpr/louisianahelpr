@@ -48,6 +48,8 @@ import ShopDeliveryPicker from "./ShopDeliveryPicker";
 import CustomOrdersPicker from "./ShopCustomOrdersPicker";
 import ShopCustomRequestsList from "./ShopCustomRequestsList";
 import { ShopHandoverActions } from "./ShopHandoverActions";
+import { shopPayoutLineShows } from "@/lib/shops/handover";
+import { useShopPayoutsByOrder } from "./useShopPayouts";
 import { StatusBoxes, useStatusFilter } from "@/components/sections/StatusBoxes";
 import ShopDashboardProducts from "./ShopDashboardProducts";
 import { ShopSectionHead } from "./shopSettingsUi";
@@ -61,6 +63,9 @@ import { ShopCancelOrder } from "./ShopOrderCancel";
 import { t as tr } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 import ShopSetupCard from "./ShopSetupCard";
+import ShopPausedBanner from "./ShopPausedBanner";
+import ShopDailyCap from "./ShopDailyCap";
+import ShopPauseRow from "./ShopPauseRow";
 
 /**
  * A seller's order card title (Area 07 M3): the buyer's first name and the first item, "Ann · 2 × Pecan pralines",
@@ -123,6 +128,8 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
   // Area 07 M3 (design audit 11-18): the card's title is who and what ("Ann · 2 × Pecan pralines"); the stage is the
   // group it sits in and the card's status pill, never the title ("New order from Ann" read as a stage).
   const from = (o: ShopOrder) => orderTitle(o, buyerNames.data?.[o.id]);
+  // SHO-258 (review): one payouts read for every Done card (the cards that show a payout line), never one per card.
+  const payoutByOrder = useShopPayoutsByOrder(user?.id, orders.data ?? []);
   const [status, toggleStatus] = useStatusFilter(SHOP_GROUPS);
   const show = (g: ShopGroup) => status === null || status === g;
   // S2-017 (Shops audit 2): new custom requests need an answer (they end after 7 days), so they count in "Waiting for
@@ -208,6 +215,8 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
         {/* SHO-004: "Shops is paused for now" while the switch is off and this shop still has an open order. */}
         <ShopsPausedNotice />
         {/* SHO-038 (deep audit 12-03): the owner's setup steps, pickup address first, until each is done. */}
+        {/* SHO-069 (12-03): the shop's own pause (not the Shops switch above) says so here, with Open again. */}
+        {!paused && <ShopPausedBanner shopId={myId.data} />}
         {!paused && <ShopSetupCard shopId={myId.data} />}
         {!paused && header?.(myId.data)}
         {/* Area 07 M5: the settings sat under every order with no way to them from the top; one link jumps there
@@ -305,7 +314,7 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
             <ul className="space-y-3">
               {earlier.map((o) => (
                 <ShopOrderCard key={o.id} order={o} side="shop" heading={from(o)}>
-                  {user && o.status === "handed_over" && <ShopHandoverActions order={o} side="shop" userId={user.id} />}
+                  {user && shopPayoutLineShows(o) && <ShopHandoverActions order={o} side="shop" userId={user.id} payout={payoutByOrder.get(o.id) ?? null} />}
                 </ShopOrderCard>
               ))}
             </ul>
@@ -330,6 +339,14 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
           )}
           <CancelPolicyPicker shopId={myId.data} />
           <CustomOrdersPicker shopId={myId.data} />
+          {/* SHO-069: the daily order limit lived only under the items list on Edit my shop; the hours and pickup
+              address are one link away. */}
+          <ShopDailyCap shopId={myId.data} />
+          {/* SHO-069 review: pause the shop from Shop settings ("Take a break"), not only from the shop page. */}
+          <ShopPauseRow shopId={myId.data} />
+          <Button asChild variant="outline" size="sm" className="rounded-full">
+            <Link to="/shops/mine" data-testid="shop-settings-hours-link">{t("shb.dash.hoursLink")}</Link>
+          </Button>
           {footer}
         </section>
       </div>}

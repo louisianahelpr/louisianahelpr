@@ -1,8 +1,12 @@
 /** The 30-minute done floor's start, as a pure helper app-shared code can import (libImportsNoPages). */
 
-/** Why Mark it done is greyed, the one sentence: the job page, the card's face and the Working step. */
-export function doneFloorNote(minutesLeft: number): string {
-  return `Available in ${minutesLeft} min — 30 minutes after you arrived, to ensure quality.`;
+/**
+ * Why Mark it done is greyed, the one sentence: the job page, the card's face and the Working step. FTU-0542 (audit
+ * 12-03): the rule first, in plain words, then the time left (was "Available in 28 min — ... to ensure quality.", which
+ * read as suspicion). `part` is a crew member's own share of the job.
+ */
+export function doneFloorNote(minutesLeft: number, part = false): string {
+  return `You can mark ${part ? "your part" : "it"} done 30 minutes after you arrived (${minutesLeft} min left).`;
 }
 
 /**

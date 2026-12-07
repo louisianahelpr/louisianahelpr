@@ -58,6 +58,8 @@ export const SHOPS_RPC_ERROR_COPY = {
   // Digital downloads (20261108185110): the buyer reports a broken or not-as-described file.
   shops_report_digital_problem: {
     account_restricted: SC.account_restricted,
+    // SHO-354 (20261206165330): one report per order.
+    already_reported: SC.already_reported,
     feature_disabled: SC.feature_disabled,
     invalid_note: "Say what is wrong with the file, in under 500 characters.",
     invalid_reason: "Choose what is wrong with the file.",
@@ -87,11 +89,18 @@ export const SHOPS_RPC_ERROR_COPY = {
     review_contact_info: SC.review_contact_info,
     // SHO-428 (20261204071406): reviews close 30 days after the handover and while a problem with the order is open.
     review_window_closed: SC.review_window_closed,
+    // SHO-416 (20261206172033): a block between the two sides stops reviews.
+    review_blocked: SC.review_blocked,
   },
   shops_shop_reviews: {
     feature_disabled: SC.feature_disabled,
     not_authenticated: SC.not_authenticated,
     shop_not_found: SC.shop_not_found,
+  },
+  // SHO-415 (20261206172427): the shop-side reviews about the caller, read on You > Reviews.
+  shops_reviews_about_me: {
+    feature_disabled: SC.feature_disabled,
+    not_authenticated: SC.not_authenticated,
   },
   shops_my_order_review: {
     feature_disabled: SC.feature_disabled,
@@ -139,6 +148,13 @@ export const SHOPS_RPC_ERROR_COPY = {
   },
   shops_mark_talk_read: {
     feature_disabled: SC.feature_disabled,
+    talk_not_found: SC.talk_not_found,
+  },
+  // SHO-386 (20261206172128): Block from a shop chat, either side.
+  shops_block_talk_other: {
+    feature_disabled: SC.feature_disabled,
+    not_authenticated: SC.not_authenticated,
+    talk_block_shared_job: SC.talk_block_shared_job,
     talk_not_found: SC.talk_not_found,
   },
   shops_add_item_photo: {
@@ -208,6 +224,7 @@ export const SHOPS_RPC_ERROR_COPY = {
     payout_setup_incomplete: SC.payout_setup_incomplete,
     rental_not_available: SC.rental_not_available,
     service_no_stock: SC.service_no_stock,
+    rental_no_stock: SC.rental_no_stock,
     shop_hidden: SC.shop_hidden,
     shop_not_found: SC.shop_not_found,
     shop_not_selling: SC.shop_not_selling,
@@ -279,9 +296,12 @@ export const SHOPS_RPC_ERROR_COPY = {
     item_not_found: SC.item_not_found,
     not_authenticated: SC.not_authenticated,
     options_not_for_downloads: SC.options_not_for_downloads,
+    options_on_preorder: SC.options_on_preorder,
     payout_setup_incomplete: SC.payout_setup_incomplete,
+    rental_no_stock: SC.rental_no_stock,
     shop_hidden: SC.shop_hidden,
     shop_strikes_blocked: SC.shop_strikes_blocked,
+    stock_changed: SC.stock_changed,
     too_many_option_lists: SC.too_many_option_lists,
     too_many_option_values: SC.too_many_option_values,
     too_many_variants: SC.too_many_variants,
@@ -314,6 +334,8 @@ export const SHOPS_RPC_ERROR_COPY = {
     not_authenticated: SC.not_authenticated,
     payout_setup_incomplete: SC.payout_setup_incomplete,
     service_no_stock: SC.service_no_stock,
+    rental_no_stock: SC.rental_no_stock,
+    stock_changed: SC.stock_changed,
     shop_hidden: SC.shop_hidden,
     shop_strikes_blocked: SC.shop_strikes_blocked,
     under_18: SC.under_18,
@@ -343,6 +365,8 @@ export const SHOPS_RPC_ERROR_COPY = {
     payout_setup_incomplete: SC.payout_setup_incomplete,
     rental_not_available: SC.rental_not_available,
     service_no_stock: SC.service_no_stock,
+    rental_no_stock: SC.rental_no_stock,
+    stock_changed: SC.stock_changed,
     shop_hidden: SC.shop_hidden,
     shop_strikes_blocked: SC.shop_strikes_blocked,
     under_18: SC.under_18,
@@ -408,6 +432,28 @@ export const SHOPS_RPC_ERROR_COPY = {
     not_authenticated: SC.not_authenticated,
     offers_required: SC.offers_required,
     payout_setup_incomplete: SC.payout_setup_incomplete,
+    shop_strikes_blocked: SC.shop_strikes_blocked,
+    under_18: SC.under_18,
+  },
+  // SHO-048 (20261206204014): shops_save_my_shop + shops_set_hours + shops_set_custom_orders in one call; their refusals.
+  shops_save_my_shop_all: {
+    about_too_long: SC.about_too_long,
+    account_restricted: SC.account_restricted,
+    area_looks_like_address: SC.area_looks_like_address,
+    deposit_orders_closed: SC.deposit_orders_closed,
+    feature_disabled: SC.feature_disabled,
+    invalid_area: SC.invalid_area,
+    invalid_category: SC.invalid_category,
+    invalid_custom_orders: SC.invalid_custom_orders,
+    invalid_hours: SC.invalid_hours,
+    invalid_location: SC.invalid_location,
+    invalid_name: SC.invalid_name,
+    invalid_parishes: SC.invalid_parishes,
+    invalid_sos_number: SC.invalid_sos_number,
+    not_authenticated: SC.not_authenticated,
+    offers_required: SC.offers_required,
+    payout_setup_incomplete: SC.payout_setup_incomplete,
+    shop_not_found: SC.shop_not_found,
     shop_strikes_blocked: SC.shop_strikes_blocked,
     under_18: SC.under_18,
   },
@@ -533,6 +579,7 @@ export const SHOPS_RPC_ERROR_COPY = {
     feature_disabled: SC.feature_disabled,
     invalid_note: SC.invalid_note,
     invalid_price: SC.invalid_price,
+    invalid_ready_from: SC.invalid_ready_from,
     invalid_subtype: SC.invalid_subtype,
     not_authenticated: SC.not_authenticated,
     request_not_found: SC.request_not_found,

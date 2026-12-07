@@ -34,7 +34,7 @@ import { PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { HOLIDAY_LIGHTS } from "@/content/holidayHub/lights.mjs";
 import { HOLIDAY_EVENTS } from "@/content/holidayHub/events.mjs";
 import {
-  HOLIDAY_EVENT_KIND, HOLIDAY_LIGHT_FORMAT, HOLIDAY_REGIONS, HOLIDAY_WHAT, HOLIDAY_WORDS as W,
+  HOLIDAY_CHECKED_DAY, HOLIDAY_EVENT_KIND, HOLIDAY_LIGHT_FORMAT, HOLIDAY_REGIONS, HOLIDAY_WHAT, HOLIDAY_WORDS as W,
   endedEarlierToday, filterHolidayItems, holidayCountLabel, holidayDayChipLabel, holidayDayChoices, holidayWhereLabel, holidayDayHeading, holidayItemsByDay, holidayItemsOn, isHolidayLight, louisianaMinutes, louisianaToday,
   resolveHolidayWhat, type HolidayCostFilter, type HolidayItem, type HolidayRegion, type HolidayWhen,
 } from "@/content/holidayHub/holidayHub.mjs";
@@ -43,7 +43,6 @@ import { giftGuides as G } from "@/content/giftGuides";
 import { GIFT_GUIDES_CSS } from "../giftGuides/giftGuidesStyles";
 import { GuidesFrame } from "../giftGuides/fun/FunPage";
 import { LazyGuideQa } from "../giftGuides/LazyGuideQa";
-import { GUIDE_UPDATED } from "@/content/guideUpdated.mjs";
 
 /** "Nov 23" for "2026-11-23" (the list's Updated day), or "" when it is missing. */
 function checkedDay(day: string | undefined): string {
@@ -317,7 +316,7 @@ export default function HolidayHub() {
         )}
         {/* V-556 (audit 12-3): who checked the list and when, plus "check before you go", up top (it sat ~8,500px down).
             It sits under the day chips so the chips stay right under the count, search and filter row (owner 11-22). */}
-        <p className="text-ds-14 text-muted-foreground" data-holiday-checked="">{W.checkedTop.replace("{date}", checkedDay(GUIDE_UPDATED.holidays?.day))}</p>
+        <p className="text-ds-14 text-muted-foreground" data-holiday-checked="">{W.checkedTop.replace("{date}", checkedDay(HOLIDAY_CHECKED_DAY))}</p>
         {searching ? (
           groups.length === 0 ? (
             // Polish audit 1122 #29: a search with no match says so and clears the search, not "these filters".

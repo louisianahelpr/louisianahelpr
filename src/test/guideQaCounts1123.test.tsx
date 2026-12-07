@@ -77,10 +77,10 @@ const sectionCount = (box: HTMLElement, sub: string) => {
 /** The steals' category sections together (owner pop-up 11-24: "Toys & Kids (22)" and the rest). */
 const stealsCount = (box: HTMLElement) =>
   [...box.querySelectorAll('[data-gift-deal-sub^="steals-"] [data-gift-section-count]')].reduce((n, x) => n + Number(/\d+/.exec(x.textContent!)![0]), 0);
-/** "61 right now: 19 top deals, 14 discount codes and 28 sales." or "9 top deals right now." -> the numbers it names. */
+/** "61 right now: 19 big store sales, 14 discount codes and 28 sales." or "9 big store sales right now." -> the numbers it names. */
 const named = (a: string) => {
   const part = (re: RegExp) => Number(re.exec(a)?.[1] ?? 0);
-  const parts = { deals: part(/(\d+) top deals?\b/), steals: part(/(\d+) steals?\b/), codes: part(/(\d+) discount codes?\b/), sales: part(/(\d+) sales?\b/) };
+  const parts = { deals: part(/(\d+) big store sales?\b/), steals: part(/(\d+) steals?\b/), codes: part(/(\d+) discount codes?\b/), sales: part(/(\d+) sales?\b/) };
   const total = /^(\d+) right now: /.exec(a) ? Number(/^(\d+)/.exec(a)![1]) : parts.deals + parts.steals + parts.codes + parts.sales;
   return { total, ...parts };
 };

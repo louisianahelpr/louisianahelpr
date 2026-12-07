@@ -2,6 +2,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import { useEffect, useRef, useState, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { jobIsUnfundedDraft } from "./activityFilters";
+import { jobAwaitsBankPayment } from "@/lib/pendingBankPayment";
 
 /** On Posted's list: everything but a never-paid draft (jobIsUnfundedDraft, Q1668). */
 export const onPostedList = (j: { payment_status?: string | null }): boolean => !jobIsUnfundedDraft(j);
@@ -15,6 +16,13 @@ export function applicantsLinkJobId(params: URLSearchParams, tab: string): strin
   if (tab !== "posted" || params.get("applicants") !== "1") return null;
   return params.get("highlight") ?? params.get("job");
 }
+
+/**
+ * JOB-097: a job whose bank payment is on its way is in no Posted bucket, but Posts shows it (PendingBankPayments).
+ * A link to it (the checkout return's "See your posted jobs") lands fine, so it says nothing.
+ */
+export const waitsOnPostsForBank = (job: Parameters<typeof jobAwaitsBankPayment>[0] | undefined): boolean =>
+  !!job && jobAwaitsBankPayment(job);
 
 /** What a job-page link to a job not on Posted says, instead of landing silently. */
 export function notOnPostedCopy(job: { payment_status?: string | null } | undefined): string {

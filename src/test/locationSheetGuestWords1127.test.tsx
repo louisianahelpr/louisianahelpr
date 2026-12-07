@@ -1,7 +1,7 @@
 /**
  * Polish audit 11-27 #46 (~/.lh-shots/polish-audit-1127/FINDINGS.md, jobs/combo-map-done.png): the Location sheet a
  * signed-out guest gets on the Jobs map said "your most recent location is saved to your profile". A guest has no
- * profile, so that was untrue for them. Signed out, both location sheets (Jobs and Declutter) now use their guest
+ * profile, so that was untrue for them. Signed out, every location sheet (Jobs, Declutter and Shops) now use their guest
  * line; signed in, the full line with the saving clause stays (the write path saves it to the profile).
  * Inventory: every permission kind whose words mention the profile.
  *
@@ -22,7 +22,7 @@ afterEach(() => {
   cleanup();
 });
 
-const KINDS: PermissionKind[] = ["location", "declutter_location"];
+const KINDS: PermissionKind[] = ["location", "declutter_location", "shops_location"];
 
 async function open(kind: PermissionKind, words?: { title: string; body: string }) {
   render(<PermissionRationaleDialog />);
@@ -32,8 +32,8 @@ async function open(kind: PermissionKind, words?: { title: string; body: string 
 }
 
 describe("#46: the location sheet never tells a guest about their profile", () => {
-  it("checks both location kinds (inventory floor)", () => {
-    expect(KINDS.length).toBeGreaterThan(1);
+  it("checks every location kind (inventory floor)", () => {
+    expect(KINDS.length).toBeGreaterThan(2);
   });
   it.each(KINDS)("%s signed out: no profile sentence, still says others never see the exact spot", async (kind) => {
     auth.user = null;

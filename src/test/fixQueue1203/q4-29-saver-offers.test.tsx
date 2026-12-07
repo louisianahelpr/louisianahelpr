@@ -81,8 +81,9 @@ describe("DEC-095: an offer to savers is one card, and it is an offer, never a c
     const saver = offer({ offer_id: "v1", my_side: "buyer", awaiting: "buyer", counter_count: 0 });
     const counter = offer({ offer_id: "c1", my_side: "buyer", awaiting: "buyer", counter_count: 1 });
     const titles = declutterTodos([], [saver, counter], NOW).map((r) => r.item.title);
-    expect(titles).toContain("Answer the seller's $22 offer");
-    expect(titles).toContain("Answer the seller's $22 counteroffer");
+    // DEC-083 (Q1-17): the buyer's rows name the price they would pay, $22 + 5% + 70c = $23.80, as the Buying card does.
+    expect(titles).toContain("Answer the seller's $23.80 offer");
+    expect(titles).toContain("Answer the seller's $23.80 counteroffer");
   });
 
   it("DEC-095: the saver's Say no says the seller's offer ends, not 'this counter ends'", async () => {

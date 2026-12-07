@@ -37,6 +37,16 @@ vi.mock("@/components/profile/earningsTab/DeclutterSalesEarned", () => ({ Declut
 vi.mock("@/hooks/usePayoutSetupHireAllowed", () => ({ usePayoutSetupHireStatus: () => ({ allowed: true, settled: true }), usePayoutSetupHireAllowed: () => true }));
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupBlock: () => null, usePayoutSetupPaused: () => false }));
 vi.mock("@/hooks/usePayoutChecking", () => ({ usePayoutChecking: () => true }));
+// Q1-21 (FTU-1338 / JOB-324): the wallet line reads the payout card's state. The account this test describes: details
+// sent, nothing due, payouts off while Stripe checks the bank (the real payoutAccountState of that answer).
+vi.mock("@/components/payouts/usePayoutAccountState", async () => {
+  const { payoutAccountState } = await vi.importActual<typeof import("@/components/payouts/payoutAccountState")>("@/components/payouts/payoutAccountState");
+  return {
+    usePayoutAccountState: (enabled: boolean) => (enabled
+      ? payoutAccountState({ connected: true, details_submitted: true, payouts_enabled: false, transfers_status: "inactive", requirements: [], disabled_reason: null })
+      : null),
+  };
+});
 vi.mock("@/components/PaymentTab", () => ({
   PaymentTab: ({ onSettled }: { onSettled?: () => void }) => {
     useEffect(() => { onSettled?.(); }, [onSettled]);

@@ -107,8 +107,8 @@ export const DECLUTTER_SHELL = {
  * empty card.
  */
 export const NO_JOBS_DECLUTTER_SHELL = {
-  title: "New on Declutter near you",
-  line: "Every job is taken right now. Here’s what neighbors are selling.",
+  title: "New on Declutter",
+  line: "No open jobs this minute. Here’s what neighbors are selling.",
   seeAll: { to: "/declutter", label: "Shop Declutter" },
 } as const;
 
@@ -125,8 +125,8 @@ const SHELL_WORD_KEYS: Record<string, string> = {
   "Photo ID checked before anyone hires or heads out. Paid only when it’s done.": "landing.shell.jobsLineId",
   "Popular on Declutter": "landing.shell.declutterTitle",
   "Pick it up, meet up, or have a Helpr deliver it.": "landing.shell.declutterLine",
-  "New on Declutter near you": "landing.shell.noJobsTitle",
-  "Every job is taken right now. Here’s what neighbors are selling.": "landing.shell.noJobsLine",
+  "New on Declutter": "landing.shell.noJobsTitle",
+  "No open jobs this minute. Here’s what neighbors are selling.": "landing.shell.noJobsLine",
   "Browse jobs": "landing.browseJobs",
   "Shop Declutter": "landing.shopDeclutter",
 };

@@ -13,7 +13,7 @@
  * @mutate scripts/giftGuidePrices1201.mjs |   "https://go.shopmy.us/p-110724465": 8.24, |   "https://go.shopmy.us/p-110724465": 10.99,
  * @mutate scripts/giftGuidePrices1201.mjs |   "https://walmrt.us/4eVOxOk": 1, |   "https://walmrt.us/4eVOxOkX": 1,
  * @mutate scripts/giftGuideSoldOut1201.mjs |   "https://walmrt.us/48HyqQU": "out", |   "https://walmrt.us/48HyqQUX": "out",
- * @mutate src/lib/guideQa.mjs | a: `Prices are as of ${shortDate(oldest)}, rounded to the dollar. Prices change, so the store's page has today's price.`, | a: `Prices are as of ${shortDate("2026-11-21")}, rounded to the dollar. Prices change, so the store's page has today's price.`,
+ * @mutate src/lib/guideQa.mjs |   return `Prices were checked ${checkedDays(days[0], days[days.length - 1], "en-US")}, rounded | return `Prices were checked ${checkedDays("2026-11-21", "2026-11-21", "en-US")}, rounded
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -110,7 +110,7 @@ describe("guides audit 12-01 A1: reads we already had, applied", () => {
   it("the prices FAQ reads the picks' own oldest day, so a page read on Dec 1 says Dec 1", () => {
     const faq = (picks: P[]) => catalogGuideQa("her", picks, "2026-12-01").find((q: { q: string }) => q.q === "How current are the prices?")?.a ?? "";
     const her = chunk("her");
-    expect(faq(her.map((p) => ({ ...p, priceAt: p.price === undefined ? p.priceAt : PRICES_AT_1201 })))).toMatch(/^Prices are as of Dec 1, 2026,/);
+    expect(faq(her.map((p) => ({ ...p, priceAt: p.price === undefined ? p.priceAt : PRICES_AT_1201 })))).toMatch(/^Prices were checked Dec 1,/);
     const oldest = her.filter((p) => typeof p.price === "number").map((p) => p.priceAt!).sort()[0];
     expect(faq(her)).toContain(new Date(`${oldest}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }));
   });

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { CatalogGuide } from "@/content/giftGuideCatalog";
 
 /**
@@ -45,6 +46,18 @@ export function bannerLength(title: string): "" | "long" | "xlong" {
   return title.length > 24 || longestWord > 11 ? "xlong" : title.length > 12 ? "long" : "";
 }
 
+/**
+ * V-516 (first-time audit 12-03): the phone banner split "Numberblocks" mid-word ("Numberbloc / ks"). The title never
+ * breaks inside a word now, so its type shrinks until the longest word fits: this is that word's width in em, a little
+ * on the wide side of the banner's serif (Bodoni Moda measured 2026-12-06: "Numberblocks" 6.86em at 400, ~7.1em at the
+ * banner's 500). Capitals, m and w count wide; every other letter counts 0.62em (wider than most), so the guess errs
+ * small. The CSS caps the size at the arch's width over this (--gg-word, container units on .gg-arch).
+ */
+export function longestWordEm(title: string): number {
+  const em = (w: string) => [...w].reduce((n, ch) => n + (/[mwMW]/.test(ch) ? 0.9 : /[A-Z]/.test(ch) ? 0.75 : 0.62), 0);
+  return Math.max(1, ...title.split(/\s+/).map(em));
+}
+
 export function GiftGuidesWords({ lead, title, titleId, tint, sub = false }: { lead: string; title: string; titleId: string; tint: CatalogGuide["tint"]; sub?: boolean }) {
   const size = bannerLength(title);
   const sizeClass = size === "xlong" ? " gg-banner-long gg-banner-xlong" : size === "long" ? " gg-banner-long" : "";
@@ -55,7 +68,7 @@ export function GiftGuidesWords({ lead, title, titleId, tint, sub = false }: { l
           {/* Holiday audit 1121: the h1 itself reads "gifts for Her" (it was just "Her" for screen readers and search);
               the italic lead above stays as drawn and is hidden from screen readers, so it is not read twice. */}
           <p className="gg-lead" aria-hidden="true">{lead}</p>
-          <h1 id={titleId}><span className="sr-only">{lead}</span>{" "}{title}</h1>
+          <h1 id={titleId}><span className="sr-only">{lead}</span>{" "}<span className="gg-banner-fit" style={{ "--gg-word": longestWordEm(title).toFixed(2) } as CSSProperties}>{title}</span></h1>
         </div>
       </div>
     </header>

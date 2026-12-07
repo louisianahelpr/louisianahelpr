@@ -5,9 +5,9 @@
  * @mutate src/pages/home/homeDashboard/homeMoney.ts |   if (salesOn && profile && sales && sales.cents > 0 && !salesQ.isError) { |   if (false) {
  * @mutate src/pages/home/HomeDashboard.tsx |   const money = useHomeMoney(user, { withSales: true }); |   const money = useHomeMoney(user);
  * @mutate src/pages/home/homeDashboard/homeMoney.ts |   const salesHold = salesOn && hasPaidSale(cartQ.data) && salesQ.data === undefined && !salesQ.isError; |   const salesHold = false;
- * @mutate src/pages/home/homeDashboard/homeMoney.ts |   const laterCents = before && before.cents > 0 ? before.cents : 0; |   const laterCents = 0;
- * @mutate src/pages/home/homeDashboard/homeMoney.ts |   const before = cart ? salesBeforeHandoverNet(cart, all, shares, owed) : null; |   const before = cart ? salesBeforeHandoverNet(cart, all, [], []) : null;
- * @mutate src/pages/home/homeDashboard/homeMoney.ts |   const shareRead: Promise<OrderManagerShare[]> = managerOn && sellerPaid ? | const shareRead: Promise<OrderManagerShare[]> = false ?
+ * @mutate src/pages/home/homeDashboard/homeSalesToSend.ts |   const laterCents = before && before.cents > 0 ? before.cents : 0; |   const laterCents = 0;
+ * @mutate src/pages/home/homeDashboard/homeSalesToSend.ts |   const before = cart ? salesBeforeHandoverNet(cart, all, shares, owed) : null; |   const before = cart ? salesBeforeHandoverNet(cart, all, [], []) : null;
+ * @mutate src/pages/home/homeDashboard/homeSalesToSend.ts |   const shareRead: Promise<OrderManagerShare[]> = managerOn && sellerPaid ? | const shareRead: Promise<OrderManagerShare[]> = false ?
  * @mutate src/pages/home/homeDashboard/homeMoney.ts | ...(sales.afterHandoverCents ? { afterHandoverCents: sales.afterHandoverCents } : {}) | ...{}
  * @mutate src/lib/declutter/payoutWords.ts |   return (r.status === "pending" \|\| r.status === "failed") && r.amount_cents > 0 && (r.attempts ?? 0) < PAYOUT_TRIES; |   return r.amount_cents > 0;
  */
@@ -195,10 +195,21 @@ describe("fix queue 12-03 Q4-31 (Home)", () => {
   });
 
   it("DEC-293 review: Home's pre-handover read stays off Home's first paint (lazy imports only)", () => {
-    const code = blankComments(readFileSync(resolve(ROOT, "src/pages/home/homeDashboard/homeMoney.ts"), "utf8"));
-    for (const m of ["@/lib/declutter/myReads", "@/components/profile/earningsTab/salesComing", "@/components/money/payoutProblems", "@/lib/declutter/managerMode"]) {
+    // Land #5157 (Q178): the sale read itself (fetchSalesToSend) moved to homeSalesToSend.ts, which homeMoney.ts loads
+    // lazily too; each module is read on its own file, and homeMoney must never import that file statically.
+    const money = blankComments(readFileSync(resolve(ROOT, "src/pages/home/homeDashboard/homeMoney.ts"), "utf8"));
+    const sales = blankComments(readFileSync(resolve(ROOT, "src/pages/home/homeDashboard/homeSalesToSend.ts"), "utf8"));
+    expect(money).toContain(`import("./homeSalesToSend")`);
+    expect(money).not.toMatch(/^import (?!type )[^\n]*from "\.\/homeSalesToSend"/m);
+    const where: Record<string, string> = {
+      "@/lib/declutter/myReads": money,
+      "@/components/profile/earningsTab/salesComing": sales,
+      "@/components/money/payoutProblems": sales,
+      "@/lib/declutter/managerMode": sales,
+    };
+    for (const [m, code] of Object.entries(where)) {
       expect(code).toContain(`import("${m}")`);
-      expect(code).not.toMatch(new RegExp(`^import (?!type )[^\\n]*from "${m.replace(/[/.]/g, "\\$&")}"`, "m"));
+      for (const file of [money, sales]) expect(file).not.toMatch(new RegExp(`^import (?!type )[^\\n]*from "${m.replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&")}"`, "m"));
     }
   });
 });

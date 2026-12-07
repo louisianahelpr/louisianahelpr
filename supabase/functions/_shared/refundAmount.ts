@@ -132,6 +132,65 @@ export function taxOnKeptCents(i: { keptCents: number; taxCents: number | null |
 }
 
 /**
+ * JOB-455: the sales tax still kept after a FLAT refund of a taxed charge (an
+ * agreed part refund, a Helpr Guarantee price refund). Stripe Tax spreads a
+ * flat partial refund over the whole charge (Q1998, measured 2026-11-04: 40.00
+ * of 109.00 reversed 3.30 of 9.00 tax), so the tax reversed is
+ * round(tax x refund / captured) and the rest stays collected. 0 on an untaxed
+ * charge or a nonsense capture; never more than the tax itself.
+ */
+export function flatRefundTaxKeptCents(taxCents: number | null | undefined, refundCents: number, capturedCents: number): number {
+  const tax = cents(taxCents);
+  const captured = cents(capturedCents);
+  if (tax === 0 || captured === 0) return 0;
+  const refund = Math.min(cents(refundCents), captured);
+  return Math.max(0, tax - Math.round((tax * refund) / captured));
+}
+
+/**
+ * JOB-455: the price the charge's sales tax was figured on, tax excluded:
+ * metadata job_taxable_cents when the charge stamped it, else the capture less
+ * the tax and the untaxed parts (a first job's setup fee: create-payment gives
+ * it the non-taxable code; the labor, rush fee and service fee carry the
+ * labor's code). 0 on a nonsense capture.
+ */
+export function chargeTaxableCents(i: { capturedCents: number; taxCents: number | null | undefined; untaxedCents: number; taxableCents?: number | null }): number {
+  const taxable = cents(i.taxableCents);
+  if (taxable > 0) return taxable;
+  return Math.max(0, cents(i.capturedCents) - cents(i.taxCents) - cents(i.untaxedCents));
+}
+
+/**
+ * JOB-455 (owner Q2082 (a): only the tax on KEPT parts is kept, the rest of the
+ * tax comes back with the refund): a price-only refund (a Helpr Guarantee
+ * claim) returns the price share plus the tax charged on it,
+ * price + round(price x tax / taxable). The caller caps it at what the charge
+ * can return. An untaxed charge, or one whose taxable price is unknown,
+ * returns the price alone.
+ */
+export function priceRefundWithTaxCents(i: { priceCents: number; taxCents: number | null | undefined; taxableCents: number }): number {
+  const price = cents(i.priceCents);
+  const tax = cents(i.taxCents);
+  const taxable = cents(i.taxableCents);
+  if (price === 0 || tax === 0 || taxable === 0) return price;
+  return price + Math.round((price * tax) / taxable);
+}
+
+/**
+ * JOB-455: the amount Stripe spreads a flat refund's tax reversal over. A
+ * Checkout (automatic_tax) charge: the whole capture (Q1998). A job-site (Tax
+ * API) charge: its tax transaction's total, taxable + tax, which leaves out
+ * the untaxed setup fee (stripe-webhook _visitTaxReversal reverses the refund
+ * as a flat amount of that total). Never more than the capture.
+ */
+export function flatRefundTaxBaseCents(i: { metadata: Record<string, string> | null | undefined; capturedCents: number; taxCents: number | null | undefined; taxableCents: number }): number {
+  const captured = cents(i.capturedCents);
+  if (jobSiteTaxCents(i.metadata) === null) return captured;
+  const base = cents(i.taxableCents) + cents(i.taxCents);
+  return base > 0 ? Math.min(captured, base) : captured;
+}
+
+/**
  * The sales tax inside a PaymentIntent's charge, in cents, when it is known
  * without another Stripe read: the PI's own `amount_details.tax.total_tax_amount`
  * when it is above 0 (only API versions from 2025-10-29.clover return it; the
@@ -154,6 +213,11 @@ export function chargeTaxCents(
 export function jobSiteTaxableCents(md: Record<string, string> | null | undefined): number | null {
   const raw = md?.job_taxable_cents;
   return jobSiteTaxCents(md) !== null && typeof raw === "string" && /^\d+$/.test(raw) && Number(raw) > 0 ? Number(raw) : null;
+}
+
+/** JOB-455: whether a charge was taxed at the job address (a Stripe Tax API transaction, Q2083 b). */
+export function jobSiteTaxed(md: Record<string, string> | null | undefined): boolean {
+  return jobSiteTaxCents(md) !== null;
 }
 
 /** metadata[job_tax_cents] of a job taxed at the job address (Q2083 b), or null. */

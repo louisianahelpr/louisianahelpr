@@ -9,10 +9,11 @@ import { BadgeCheck, FileCheck2, IdCard, Landmark, ShieldCheck, Star, Store } fr
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, type ReactNode } from "react";
 import AppPage from "@/components/AppPage";
-import { useFeature } from "@/hooks/useFeature";
+import { useFeature, useFeatureStatus } from "@/hooks/useFeature";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { featureSwitchSettled } from "@/lib/featureSwitchQuery";
 import { BrowseEmptyState } from "@/components/ui/BrowseEmptyState";
@@ -24,10 +25,11 @@ import { fetchHasOpenShopOrder } from "@/lib/shops/orders";
 export const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 /** The fixed category list (L54), from the server's shop_categories table. */
-export function useShopCategories() {
+export function useShopCategories(enabled = true) {
   return useQuery({
     queryKey: ["shops", "categories"],
     queryFn: fetchShopCategories,
+    enabled,
     staleTime: 60 * 60 * 1000,
   });
 }
@@ -127,6 +129,8 @@ export function ShopsGate({ children, title, backTo, skeleton, allowOpenOrders =
   allowOpenOrders?: boolean;
 }) {
   const enabled = useFeature("shops");
+  // SHO-006: a switch read that failed (after its retry) is "couldn't check", never "Coming soon".
+  const { failed, tryAgain } = useFeatureStatus("shops");
   const { user, isReady } = useAuthReady();
   const qc = useQueryClient();
   const settled = !enabled && isReady && (!user || featureSwitchSettled(qc, "shops", user.id));
@@ -142,6 +146,8 @@ export function ShopsGate({ children, title, backTo, skeleton, allowOpenOrders =
   }
   // A failed read is "no open order": the member sees Coming soon, as before (fails closed).
   const checking = settled && allowOpenOrders && !!uid && openOrder.isPending && openOrder.fetchStatus !== "idle";
+  // After the open-order branch (Q2-04 review): a member with an open order keeps it on a failed switch read.
+  if (settled && failed && !checking) return <ShopsCheckFailed title={title} backTo={backTo} sectionRoot={!!skeleton} onRetry={tryAgain} />;
   if (settled && !checking) return <ShopsOpensSoon title={title} backTo={backTo} sectionRoot={!!skeleton} />;
   // A section's own root (/shops) passes its section frame: a sub-screen's AppPage draws a back arrow there.
   if (skeleton) return <>{skeleton}</>;
@@ -188,17 +194,37 @@ function ShopsOpensSoon({ title, backTo, sectionRoot }: { title: string; backTo?
       }
     />
   );
+  return <ShopsGateFrame title={title} backTo={backTo} sectionRoot={sectionRoot}>{empty}</ShopsGateFrame>;
+}
+
+/** The frame a ShopsGate state sits in: the section's own frame at /shops, else the sub-screen's AppPage. */
+function ShopsGateFrame({ title, backTo, sectionRoot, children }: { title: string; backTo?: string; sectionRoot: boolean; children: ReactNode }) {
   if (sectionRoot) {
     return (
       <SectionScreen section="shops" title="Shops" globalSearch={false} search={null} showAdd={false}>
-        {empty}
+        {children}
       </SectionScreen>
     );
   }
   return (
     <AppPage title={title} backTo={backTo}>
-      {empty}
+      {children}
     </AppPage>
+  );
+}
+
+/**
+ * SHO-006 (Shops audit 01#3): the 'shops' switch read failed, so we don't know whether Shops is open to this member.
+ * Saying "Coming soon" would be false once Shops is open to everyone; this says we couldn't check and offers Try again.
+ */
+export function ShopsCheckFailed({ title, backTo, sectionRoot, onRetry }: { title: string; backTo?: string; sectionRoot: boolean; onRetry: () => void }) {
+  const { t: tr } = useLanguage();
+  return (
+    <ShopsGateFrame title={title} backTo={backTo} sectionRoot={sectionRoot}>
+      <div className="flex">
+        <ErrorState variant="inline" title={tr("shb.gate.failedTitle")} body={tr("shb.gate.failedBody")} onRetry={onRetry} retryLabel={tr("core.tryAgain")} />
+      </div>
+    </ShopsGateFrame>
   );
 }
 

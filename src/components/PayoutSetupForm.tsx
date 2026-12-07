@@ -34,6 +34,8 @@ import { usePayoutSetupBlock, usePayoutSetupPaused } from "@/hooks/usePayoutSetu
 import { PayoutSetupPausedNotice } from "@/components/payouts/PayoutSetupPausedNotice";
 import { useOpenPayoutFailures } from "@/components/money/payoutProblems";
 import { PAYOUT_START_POINTS, usePayoutSourcesLine } from "@/components/payouts/payoutSourcesLine";
+import { payoutAccountState } from "@/components/payouts/payoutAccountState";
+import { PayoutAccountNotes } from "@/components/payouts/PayoutAccountNotes";
 
 export function PayoutSetupForm({ onSettled }: {
   /** Fires once the account status and the saved methods have both answered,
@@ -116,7 +118,8 @@ export function PayoutSetupForm({ onSettled }: {
     setOnboarding(true);
     try {
       const returnUrl = getPublicReturnUrl();
-      const action = status?.connected && !status?.details_submitted ? "update_onboarding" : "onboard";
+      // JOB-328: payouts on with something due is unfinished too.
+      const action = status?.connected && (!status?.details_submitted || acct.stripeWantsMore) ? "update_onboarding" : "onboard";
       // Funnel: helper started Stripe Connect onboarding. Critical because
       // helpers can complete jobs and never get paid if they never finish
       // this flow — instrumentation lets us see the drop-off rate.
@@ -236,23 +239,19 @@ export function PayoutSetupForm({ onSettled }: {
     }
   };
 
-  const isFullyOnboarded = status?.connected && status?.details_submitted && status?.payouts_enabled;
-  // FTU-0671: an open bank payout failure (the same read as Home's "Your payout didn't go through" card).
-  const openPayoutFailure = (useOpenPayoutFailures().data?.length ?? 0) > 0;
-  const needsMoreInfo = status?.connected && (!status?.details_submitted || (status?.requirements?.length ?? 0) > 0);
-  // Board 87's four states. CHECKING: everything is in and Stripe has not turned payouts on yet (nothing
-  // to do but wait). DIDN'T CONNECT: details were sent and Stripe came back wanting more (a bank it
-  // could not verify lands here). The control labels stay as they are: each opens live Stripe, and the
-  // press sweep's never-press list names them (src/test/pressNeverWritesToLiveStripe.test.ts).
-  const checking = !!status?.connected && !!status?.details_submitted && !status?.payouts_enabled && (status?.requirements?.length ?? 0) === 0;
-  const didNotConnect = !!needsMoreInfo && !!status?.details_submitted;
+  // Board 87's states and Q1-21's (payoutAccountState.ts). Each control opens live Stripe: pressNeverWritesToLiveStripe.
+  const acct = payoutAccountState(status);
+  const { checking, needsMoreInfo, didNotConnect, ready: isFullyOnboarded } = acct;
+  // FTU-0671 / JOB-326: an open bank payout failure (the same read as Home's "Your payout didn't go through" card).
+  const openPayoutFailures = useOpenPayoutFailures().data ?? [];
+  const openPayoutFailure = openPayoutFailures.length > 0;
   const payoutBank = methods.find((m) => m.type === "bank_account" && m.default_for_currency) ?? methods.find((m) => m.type === "bank_account");
 
   // Funnel: helper finished Stripe Connect — fire once per user, deduped
   // via safeStorage so re-visits to the page don't refire the event.
   // Closes the payout-setup funnel started by PayoutSetupStarted.
   useEffect(() => {
-    if (!isFullyOnboarded) return;
+    if (!acct.payoutsOn) return;
     void (async () => {
       try {
         const { data: { user } } = await supabase.auth.getUser();
@@ -268,7 +267,7 @@ export function PayoutSetupForm({ onSettled }: {
         report(err, { tags: { source: "PayoutSetupForm.completedTrack" } });
       }
     })();
-  }, [isFullyOnboarded, status?.requirements?.length]);
+  }, [acct.payoutsOn, status?.requirements?.length]);
 
   if (statusLoading) {
     return (
@@ -407,24 +406,10 @@ export function PayoutSetupForm({ onSettled }: {
         </div>
       )}
 
-      {checking && (
-        <div data-payout-checking className="flex items-start gap-3">
-          <Loader2 className="w-5 h-5 shrink-0 mt-0.5 motion-safe:animate-spin" style={{ color: "hsl(var(--olivewood) / 0.7)" }} aria-hidden />
-          <div>
-            <p
-              className="font-display font-bold leading-tight text-ds-16"
-              style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}
-            >
-              {wordInLang("mny.ps.checkingTitle", "Checking your bank")}
-            </p>
-            <p className="font-sans mt-1 text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-              {wordInLang("mny.ps.checkingBody", "This can take a minute. Money you earn meanwhile is kept for you.")}
-            </p>
-          </div>
-        </div>
-      )}
+      {/* Checking, closed by Stripe, under review, Stripe wants more, a payout that came back (Q1-21). */}
+      <PayoutAccountNotes acct={acct} setupPaused={setupPaused} failures={openPayoutFailures} bankLast4={payoutBank?.last4 ?? null} deadline={status?.current_deadline} />
 
-      {isFullyOnboarded && (
+      {isFullyOnboarded && !openPayoutFailure && (
         <div data-payout-ready className="flex items-start gap-3">
           <CheckCircle className="w-5 h-5 shrink-0 mt-0.5" style={{ color: "hsl(var(--bark))" }} aria-hidden />
           <div>
@@ -453,11 +438,12 @@ export function PayoutSetupForm({ onSettled }: {
             >
               {didNotConnect ? wordInLang("mny.ps.noConnectTitle", "That bank didn't connect") : wordInLang("mny.ps.moreStepTitle", "One more step")}
             </p>
-            <p className="font-sans mt-1 text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+            {/* JOB-326 review: a payout that came back is not "nothing was charged"; the failed-payout note above says it. */}
+            {(!didNotConnect || !openPayoutFailure) && (<p className="font-sans mt-1 text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               {didNotConnect
                 ? wordInLang("mny.ps.noConnectBody", "Nothing was charged and nothing is lost. Your earnings are safe while you try again.")
                 : wordInLang("mny.ps.moreStepBody", "Stripe needs a few more details before payouts can run. Pick up where you left off below.")}
-            </p>
+            </p>)}
             {didNotConnect && (
               <p className="font-sans mt-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.7)" }}>
                 {wordInLang("mny.ps.stillStuck", "Still stuck? Talk to a real person from You → Help.")}
@@ -485,6 +471,10 @@ export function PayoutSetupForm({ onSettled }: {
           >
             {onboarding ? (
               <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> {wordInLang("mny.ps.redirecting", "Redirecting to Stripe…")}</>
+            ) : acct.closedByStripe ? (
+              <><ExternalLink className="w-4 h-4 mr-2" /> {wordInLang("mny.ps.newAccount", "Set up a new payout account with Stripe")}</>
+            ) : acct.stripeWantsMore ? (
+              <><RefreshCw className="w-4 h-4 mr-2" /> {wordInLang("mny.ps.finishStripe", "Finish with Stripe")}</>
             ) : needsMoreInfo ? (
               <><RefreshCw className="w-4 h-4 mr-2" /> {wordInLang("mny.ps.completeVerify", "Complete Stripe verification")}</>
             ) : (
@@ -499,7 +489,7 @@ export function PayoutSetupForm({ onSettled }: {
               </p>
             </div>
           )}
-          {status?.connected && (
+          {status?.connected && !acct.payoutsOn && (
             <Button variant="ghost" size="sm" onClick={() => setConfirmReset(true)} disabled={resetting} className="w-full text-ds-11 text-muted-foreground">
               {resetting ? <><Loader2 className="w-3 h-3 mr-1 animate-spin" /> {wordInLang("mny.ps.resetting", "Resetting…")}</> : wordInLang("mny.ps.resetLink", "Having issues? Reset & start fresh")}
             </Button>
@@ -557,14 +547,14 @@ export function PayoutSetupForm({ onSettled }: {
         </div>
       )}
 
-      {isFullyOnboarded && (
+      {acct.payoutsOn && (
         <>
-          <Button variant="outline" onClick={handleManageDashboard} className="w-full">
+          <Button variant={openPayoutFailure ? "primary" : "outline"} onClick={handleManageDashboard} className="w-full">
             <ExternalLink className="w-4 h-4 mr-2" />{" "}
             {/* FTU-0671: while a bank payout failure is open, the button says what it is for. */}
             {openPayoutFailure ? wordInLang("mny.ps.fixBank", "Fix your bank on Stripe") : wordInLang("mny.ps.manage", "Manage payouts on Stripe")}
           </Button>
-          <div
+          {!openPayoutFailure && <div
             className="rounded-ds-md p-3"
             style={{
               background: "hsl(var(--bark) / 0.06)",
@@ -578,7 +568,7 @@ export function PayoutSetupForm({ onSettled }: {
                 {wordInLang("mny.ps.autoRun", "Payouts run automatically to your default method when a job, a Declutter sale or a delivery is done.")}
               </p>
             </div>
-          </div>
+          </div>}
         </>
       )}
 

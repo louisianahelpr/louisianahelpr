@@ -5,7 +5,7 @@
  * retaken), "Picked up" sends it, the location is read first, and a retry reuses the same upload.
  *
  * @mutate src/components/declutter/StopActions.tsx | disabled={pickedUp.isPending \|\| (opensAt !== null && stop.handed_over_at === null)} onPick={setPickPhoto} /> | disabled={pickedUp.isPending \|\| (opensAt !== null && stop.handed_over_at === null)} onPick={(f) => pickedUp.mutate(f)} />
- * @mutate src/components/declutter/useTaskSteps.ts |      const where = await currentPosition();\n      if (pickedUpPhoto.current?.file !== file) |      if (pickedUpPhoto.current?.file !== file)
+ * @mutate src/components/declutter/useTaskSteps.ts |      const where = await currentPosition().catch((e: unknown) => {\n        if (handedOver) return null;\n        throw e;\n      });\n      if (pickedUpPhoto.current?.file !== file) |      if (pickedUpPhoto.current?.file !== file)
  * @mutate src/components/declutter/useTaskSteps.ts |      if (pickedUpPhoto.current?.file !== file) pickedUpPhoto.current = | pickedUpPhoto.current =
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";

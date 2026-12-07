@@ -118,6 +118,8 @@ export const enJobWorking = {
   "jw.confirmTryAgain": "We couldn't confirm just now. Try again.",
   "jw.confirmNotOpen": "You can confirm starting at midnight the day before.",
   "jw.confirmSignedOut": "You're signed out. Sign in and try again.",
+  // Fix queue 12-03 Q1-27 (SHO-415): a shop's review of you, under You > Reviews about you.
+  "jdn.shopsOrder": "A Shops order",
 } as const;
 
 addEnglish(enJobWorking);

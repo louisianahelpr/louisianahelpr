@@ -4,13 +4,13 @@
  * count: ChecklistProgress fills it left to right by how many steps are done, whatever their order. The rows below it
  * say which step is done.
  *
- * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx | data-filled={i < doneCount ? "" : undefined} | data-filled={s.done ? "" : undefined}
- * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx | rounded-full ${i < doneCount ? "bg-primary" : "bg-border"}` | rounded-full ${s.done ? "bg-primary" : "bg-border"}`
+ * @mutate src/pages/home/homeDashboard/ChecklistProgress.tsx | data-filled={i < doneCount ? "" : undefined} | data-filled={s.done ? "" : undefined}
+ * @mutate src/pages/home/homeDashboard/ChecklistProgress.tsx | rounded-full ${i < doneCount ? "bg-primary" : "bg-border"}` | rounded-full ${s.done ? "bg-primary" : "bg-border"}`
  */
 import { describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach } from "vitest";
-import { ChecklistProgress } from "@/pages/home/homeDashboard/FirstJobHome";
+import { ChecklistProgress } from "@/pages/home/homeDashboard/ChecklistProgress";
 
 afterEach(cleanup);
 

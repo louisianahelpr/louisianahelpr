@@ -39,6 +39,7 @@ import { userFacingError } from "@/lib/userFacingError";
 import { releaseBatchJobs } from "./adminPayoutBatches/releaseBatchJobs";
 import { usePayoutHolds } from "./adminPayoutBatches/usePayoutHolds";
 import { HeldForReview } from "./adminPayoutBatches/HeldForReview";
+import { HoldsWithNoJobPay } from "./adminPayoutBatches/HoldsWithNoJobPay";
 import { splitRealAndTest, bulkPayoutDescription, singlePayoutDescription, isTestMoney } from "./adminPayoutBatches/adminPayoutBatchesHelpers";
 
 const AdminPayoutBatches = () => {
@@ -427,6 +428,11 @@ const AdminPayoutBatches = () => {
         </div>
       )}
       </AdminCard>
+      {/* DEC-569: a hold with no job batch (a Declutter seller's sale check) shows and is lifted here. */}
+      {!isInitialLoading && !isError && holdsKnown && (
+      <HoldsWithNoJobPay holdRows={holdRows} batchHelperIds={new Set(batches.map((b) => b.helper_id))}
+        onRelease={releaseHold} onDeny={(id) => setDenyDraft({ helperId: id, reason: "Compliance review failed" })} />
+      )}
 
       {/* Sticky bulk action bar while a selection is active. It reads the
           shared dock clearance: /admin is a noNavPages route, so

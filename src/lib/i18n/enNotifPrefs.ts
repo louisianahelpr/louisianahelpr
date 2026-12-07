@@ -17,7 +17,7 @@ export const enNotifPrefs = {
   "np.l.new_offers": "Job offers",
   "np.l.job_applications": "Applications",
   "np.l.job_updates": "Changes to my jobs",
-  "np.l.job_matches": "New matches",
+  "np.l.job_matches": "New job alerts", // FTU-0487: was "New matches"; Home's "Turn on job alerts" opens this row
   "np.l.transit_updates": "Helpr on the way",
   "np.l.work_status": "Helpr's progress",
   "np.l.payments": "Receipts and refunds",
@@ -113,7 +113,7 @@ export const enNotifPrefs = {
   "np.sms.turnOn": "Turn on text alerts",
   "np.sms.turnOff": "Turn off text alerts",
   "np.sms.goTo": "Texts go to",
-  "np.sms.what": "We text only when something needs you and you haven't seen it in the app after a few minutes: job offers, applications, changes and problems on your jobs, Declutter checkouts, pickups, offers and refunds, payment or payout problems, and new messages. Nothing non-urgent between 9pm and 8am (it waits until morning). Texts never include names or addresses. Reply STOP to any text to stop.",
+  "np.sms.what": "We text only when something needs you and you haven't seen it in the app after a few minutes: job offers, applications, changes and problems on your jobs, Declutter checkouts, pickups, offers and refunds, a Shops order waiting on your answer, payment or payout problems, and new messages. Nothing non-urgent between 9pm and 8am (it waits until morning). Texts never include names or addresses. Reply STOP to any text to stop.",
   "np.sms.tryAgain": "Try again",
   "np.sms.onToast": "Text alerts are on.",
   "np.sms.saveErr": "We couldn't save that. Try again.",
@@ -177,6 +177,7 @@ export const enNotifPrefs = {
   "np.shops.body": "Your shop and what you order from shops. Everything still lands in your Inbox.",
   "np.shops.row": "Notifications",
   "np.shops.rowHint": "Choose how you hear about orders, messages and shop updates.",
+  "np.d.job_matches": "Every new job posted in Louisiana, plus your saved job searches. Turn off if you're not looking for work.", // FTU-0487
 } as const;
 
 addEnglish(enNotifPrefs);

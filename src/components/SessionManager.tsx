@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
 import { useLoginTracking } from "@/hooks/useLoginTracking";
 import { isNativePlatform } from "@/lib/nativeInit";
-import { useWebPushAskAfterJobAction, useWebPushBootSync } from "@/hooks/useWebPush";
 import { useDynamicTypeSync, OS_LARGE_TEXT_THRESHOLD } from "@/lib/accessibility";
 import { seniorModeMetadataPatch, sessionSeniorFlag, syncSeniorMode } from "@/lib/simpleMode";
 import { useCppVariantRouter } from "@/lib/cppRouting";
@@ -24,11 +23,24 @@ const NativePushSetup = lazy(async () => (await loadModule(() => import("@/compo
 // App sign-ins (owner 2026-11-20): who signs in on the native app, for the admin card. A no-op on the web, so it loads
 // only in the native app, from its own chunk (home trim, 12-01: appSignIns.ts left the boot path).
 const AppOpenRecorder = lazy(async () => (await loadModule(() => import("@/components/AppOpenRecorder"))) ?? untilReload());
+// Web push's two halves (boot sync + the ask after a job action): their own chunk, started on this component's first
+// render, so the ask code is off every page's boot (land #5157, Q178). WebPushHooks.tsx says why that is safe.
+const WebPushHooks = lazy(async () => (await loadModule(() => import("@/components/WebPushHooks"))) ?? untilReload());
 
 // App-wide boot hooks with no UI, mounted once inside <BrowserRouter> by App.tsx.
 // Moved verbatim out of App.tsx (component-size ratchet, Q806); App.tsx still
 // renders <SessionManager /> at the same place in the tree.
-export const SessionManager = () => {
+export const SessionManager = () => (
+  <>
+    <SessionHooks />
+    {/* Web push (owner approved 2026-10-29): with permission already granted, keep this browser's subscription row
+        current on every signed-in boot; and after a job action, explain notifications in the in-app sheet (the browser
+        prompt only ever comes from its button). From its own chunk (WebPushHooks.tsx). */}
+    <Suspense fallback={null}><WebPushHooks /></Suspense>
+  </>
+);
+
+const SessionHooks = () => {
   // Idle sign-out is DISABLED (pre-launch testing — it was logging testers
   // out mid-audit). To restore it, re-add `useSessionTimeout();` here; the
   // hook and its tests are deliberately left in place so this is a one-line
@@ -79,14 +91,8 @@ export const SessionManager = () => {
   // runs before React), so the decision lives there too; see the trace in that
   // file's header.
   const { profile, user } = useCurrentUser();
-  // Web push (owner approved 2026-10-29): with permission already granted,
-  // keep this browser's subscription row current on every signed-in boot; and
-  // after a job action, explain notifications in the in-app sheet (the browser
-  // prompt only ever comes from its button). Both are no-ops in the native app.
-  useWebPushBootSync(user?.id);
   // OPS-5: where this member came from (two short words, no personal data), sent once per new account.
   useSignupSourceReport(user?.id, user?.created_at);
-  useWebPushAskAfterJobAction();
   // Sign-out loads nativePush.ts for its push cleanup (authSignOut.ts, inside a 2 s cap); warm it once a
   // signed-in page has settled so a slow link never spends that cap on the download.
   useEffect(() => {

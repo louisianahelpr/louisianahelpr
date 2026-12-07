@@ -1,6 +1,7 @@
 import { Label } from "@/components/ui/label";
 import { notifPrefDescription, notifPrefLabel } from "@/lib/i18n/notifPrefWords";
 import { SwitchSlot } from "./SwitchSlot";
+import { useShowFollowScroll } from "./useShowFollowScroll";
 import type { Prefs, Row } from "./types";
 import "@/lib/i18n/enNotifPrefs";
 import { t } from "@/lib/i18n/language";
@@ -20,13 +21,20 @@ export function CategoryRow({
   item: Row; prefs: Prefs; emailMasterEnabled: boolean; emailShownOn: boolean; saving: boolean;
   loaded: boolean; savingKey: string | null; locked: boolean; onToggle: (key: keyof Prefs) => void;
 }) {
+  // FTU-0487: Home's "Turn on job alerts" links here with ?show=job-alerts. The screen opens at the New job alerts row
+  // (4th in the Jobs group, under the push, text and quiet-hours cards) and lights it for a moment.
+  const { ref, highlighted } = useShowFollowScroll<HTMLDivElement>(item.key === "job_matches" ? "job-alerts" : null, true);
   return (
         <div
-          className={`flex items-center justify-between px-3 min-[360px]:px-4 py-2.5 shrink-0 transition-opacity ${
+          ref={ref}
+          data-notif-row={item.key}
+          data-highlighted={highlighted ? "" : undefined}
+          className={`flex items-center justify-between px-3 min-[360px]:px-4 py-2.5 shrink-0 transition-[opacity,background-color] duration-500 ${
             prefs.push_enabled || (!item.noEmailSwitch && emailMasterEnabled && emailShownOn) ? "" : "opacity-85"
           } ${saving ? "opacity-80 cursor-wait" : ""}`}
           style={{
             borderBottom: "0.5px solid hsl(var(--olivewood) / 0.08)",
+            ...(highlighted ? { background: "hsl(var(--bark) / 0.08)" } : {}),
           }}
         >
           <div className="flex items-center gap-2.5 min-w-0 flex-1">

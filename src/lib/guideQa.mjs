@@ -14,7 +14,7 @@
  * chunk (the /gift-guides/:slug budget). Types: guideQa.d.mts. Guard: src/test/guideAiSearch1122.test.tsx.
  */
 
-import { pickPriceShown, priceSectionId, shownDollars } from "./pickPriceShown.mjs";
+import { checkedDays, pickPriceShown, priceSectionId, shownDollars } from "./pickPriceShown.mjs";
 import { TWENTY_FIVE_DAYS } from "./seoBodies.mjs";
 import { DEAL_EVENTS, RETITLE_AFTER, dealEnds, dealsIn, isSteal, liveDeals } from "../content/giftGuideDeals.mjs";
 import { filterEvents, filterLights } from "../content/holidayHub/holidayHub.mjs";
@@ -144,6 +144,16 @@ export function newestPriceDay(picks) {
 }
 
 /**
+ * FTU-1509 (audit 12-03): the prices answer names the oldest and the newest check day, as the list's own note does
+ * ("Prices checked Nov 21–Dec 1, may change"; PickPrice.tsx PricesAsOf). It said "Prices are as of Nov 21" beside a
+ * list re-priced Dec 1.
+ */
+function pricesCheckedAnswer(priced) {
+  const days = priced.map((p) => p.priceAt).sort();
+  return `Prices were checked ${checkedDays(days[0], days[days.length - 1], "en-US")}, rounded to the dollar. Prices change, so the store's page has today's price.`;
+}
+
+/**
  * A themed kids guide (owner 2026-11-25: "seen in Google searches and with other ai searches"): its price bands as
  * the page sorts them, its gifts over $50, the stores its gifts link to and how current the prices are. `theme` is its
  * name ("Monster Jam"); `rows` every pick in the page's order (toQaPick, with its store's shown name).
@@ -172,8 +182,7 @@ function themeGuideQa(theme, rows, priced, today) {
     });
   }
   if (priced.length) {
-    const oldest = priced.map((p) => p.priceAt).sort()[0];
-    qa.push({ q: "How current are the prices?", a: `Prices are as of ${shortDate(oldest)}, rounded to the dollar. Prices change, so the store's page has today's price.` });
+    qa.push({ q: "How current are the prices?", a: pricesCheckedAnswer(priced) });
   }
   return qa;
 }
@@ -254,12 +263,7 @@ export function catalogGuideQa(slug, picks, today) {
     });
   }
   if (priced.length) {
-    // The oldest shown check day, as the list's own "Prices as of" note says (PickPrice.tsx PricesAsOf).
-    const oldest = priced.map((p) => p.priceAt).sort()[0];
-    qa.push({
-      q: "How current are the prices?",
-      a: `Prices are as of ${shortDate(oldest)}, rounded to the dollar. Prices change, so the store's page has today's price.`,
-    });
+    qa.push({ q: "How current are the prices?", a: pricesCheckedAnswer(priced) });
   }
   return qa;
 }
@@ -296,13 +300,13 @@ export function dealsDayQa(slug, deals, today, listed) {
     return qa;
   }
   const parts = [
-    live.length ? plural(live.length, "top deal", "top deals") : "",
+    live.length ? plural(live.length, "big store sale", "big store sales") : "",
     steals ? plural(steals, "steal", "steals") : "",
     codes ? plural(codes, "discount code", "discount codes") : "",
     sales ? plural(sales, "sale", "sales") : "",
   ].filter(Boolean);
   const lines = live.slice(0, NAMED).map((d) => (dealWords(d.deal) ? `${d.brand} (${dealWords(d.deal)})` : d.brand));
-  const top = live.length === 0 ? "" : live.length === 1 ? ` The top deal is ${lines[0]}.` : ` The top deals ${live.length > NAMED ? "include" : "are"} ${list(lines)}.`;
+  const top = live.length === 0 ? "" : live.length === 1 ? ` The big store sale is ${lines[0]}.` : ` The big store sales ${live.length > NAMED ? "include" : "are"} ${list(lines)}.`;
   qa.push({
     q: `What ${name} deals are on this page?`,
     a: `${parts.length > 1 ? `${total} right now: ${list(parts)}.` : `${parts[0]} right now.`}${top}`,
@@ -315,7 +319,7 @@ export function dealsDayQa(slug, deals, today, listed) {
   // The no-end-date line only while such a deal can still show (dealShows: through RETITLE_AFTER).
   const noEnd = today <= RETITLE_AFTER;
   qa.push({
-    q: `When do the ${name} top deals end?`,
+    q: `When do the ${name} store sales end?`,
     a: ending.length
       ? `It depends on the store. ${list(ending.slice(0, 3).map((d) => `${possessive(d.brand)} ends ${monthDay(d.ends)}`))}.${noEnd ? ` A deal with no end date stays listed through ${monthDay(RETITLE_AFTER)}.` : ""}`
       : `None of these stores gave an end date, so each deal stays listed through ${monthDay(RETITLE_AFTER)}.`,

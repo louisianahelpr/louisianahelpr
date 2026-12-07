@@ -138,6 +138,8 @@ const EXPECTED_CALLERS = [
   // Declutter Wanted public replies (20261021031757, board 117): v_uid := declutter_assert_member(true)
   // is one argument, the Wanted post's owner (w.user_id) the other, in both the browse and the reply.
   "declutter_wanted_browse",
+  // 20261206172031 (Q1-26 DEC-414): the alert's post read passes v_uid (declutter_assert_member) and w.user_id, both parties.
+  "declutter_wanted_for_answer",
   "declutter_wanted_reply",
   "direct_accept_block_reason",
   "enforce_application_job_state",
@@ -222,8 +224,12 @@ const EXPECTED_CALLERS = [
   // shop's owner or the request's buyer; decline and my_custom_requests pass (the request's buyer, its shop's
   // owner) only for a caller who is one of the two (decline refuses anyone else; the list filters on the caller).
   "shops_decline_custom_request",
+  // Shop reviews (20261206172033, SHO review block): shops_leave_review and shops_my_order_review set
+  // v_uid := auth.uid(), require it to be the order's buyer or the shop's owner, and pass it with the other side.
+  "shops_leave_review",
   "shops_my_custom_requests",
   "shops_my_order_buyer_names",
+  "shops_my_order_review",
   // Q1947 (20261105225245): open_order_talk passes (the order's buyer, the shop's owner) only after refusing a caller
   // who is neither (order_not_found), so the caller is always one of the two.
   "shops_open_order_talk",
@@ -252,6 +258,9 @@ const EXPECTED_CALLERS = [
   // it runs from pg_cron, so is_server_context() is true and it gets the real
   // answer; a NULL would only skip the reminder (COALESCE(..., false) keeps it).
   "sweep_declutter_talk_reminders",
+  // Shop chat unread reminders (20261206172129): the same shape as the Declutter sweep (buyer vs shop owner, neither is
+  // auth.uid()); service_role only, run from the sweep-unread-message-reminders cron, so is_server_context() answers.
+  "sweep_shop_talk_reminders",
 ];
 
 describe("Q348: are_users_blocked refuses a third-party pair", () => {

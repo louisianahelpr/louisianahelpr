@@ -11,6 +11,8 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchHandoverMode, HANDOVER_MODES, HANDOVER_MODE_TEXT, setHandoverMode, type HandoverMode } from "@/lib/shops/handover";
 import { shopsErrorMessage } from "@/lib/shops/errors";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { shopWords } from "@/lib/shops/shopWords";
 import { ShopSettingSaved } from "./shopSettingsUi";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
@@ -52,14 +54,14 @@ export default function HandoverModePicker({ shopId }: { shopId: string }) {
 export function HandoverModeNote({ shopId }: { shopId: string }) {
   const mode = useQuery({ queryKey: ["shops", "handover-mode", shopId], queryFn: () => fetchHandoverMode(shopId) });
   if (!mode.data) return null;
-  const t = HANDOVER_MODE_TEXT[mode.data];
+  const english = mode.data === "porch"
+    ? "The shop leaves your order out with a photo. Tap \"I got it\" when you have it. If you didn't get it, tell us within 48 hours of the photo, or of the start of the ready day if that is later; after that the shop is paid."
+    : "You pick your order up from the shop. Tap \"I got it\" when you have it. If the shop says it handed it over and you didn't get it, tell us within 48 hours; after that the shop is paid.";
   return (
     <div className="space-y-1 rounded-xl bg-muted/60 p-3" data-testid="shop-order-handover-mode">
-      <p className="text-ds-13 font-semibold">{t.label}</p>
+      <p className="text-ds-13 font-semibold">{shopWords(HANDOVER_MODE_TEXT[mode.data].label)}</p>
       <p className="text-ds-11 text-muted-foreground">
-        {mode.data === "porch"
-          ? "The shop leaves your order out with a photo. Tap \"I got it\" when you have it. If you didn't get it, tell us within 48 hours of the photo, or of the start of the ready day if that is later; after that the shop is paid."
-          : "You pick your order up from the shop. Tap \"I got it\" when you have it. If the shop says it handed it over and you didn't get it, tell us within 48 hours; after that the shop is paid."}
+        {wordInLang(`shw.handover.${mode.data}`, english)}
       </p>
     </div>
   );

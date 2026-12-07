@@ -45,6 +45,8 @@ const state = {
 };
 
 // The shared day + time pickers are exercised in their own tests; here a plain input stands in, same value shape.
+// DEC-200 (Q1-18): the Deliver screens read the one-time setup fee; none owed here.
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeKnown: () => true, useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0 }));
 vi.mock("@/components/DateTimeField", () => ({
   DateTimeField: ({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) => (
     <input id={id} value={value} onChange={(e) => onChange(e.target.value)} />
@@ -311,7 +313,8 @@ describe("DeliverView: a finished delivery that paid nothing promises no pay (AU
     const row = { size: "small", pickup_area: "Mid-City", dropoff_area: "Baker, LA", trip_miles: 9, take_home_cents: 2100, pickup_slot_start: null };
     state.mine = [
       { ...row, task_id: "t1", status: "cancelled", title: "Lamp", payout_status: null },
-      { ...row, task_id: "t2", status: "failed", title: "Mirror", payout_status: null },
+      // DEC-201 (Q1-18): helpr_my_tasks names the ending; this one was decided as damaged.
+      { ...row, task_id: "t2", status: "failed", title: "Mirror", payout_status: null, end_reason: "damaged" },
       { ...row, task_id: "t3", status: "confirmed", title: "Chair", payout_status: "succeeded" },
     ];
     show(<DeliverView />);
@@ -327,7 +330,7 @@ describe("DeliverView: a finished delivery that paid nothing promises no pay (AU
     const row = { size: "small", pickup_area: "Mid-City", dropoff_area: "Baker, LA", trip_miles: 9, take_home_cents: 2100, pickup_slot_start: "2026-10-30T15:00:00Z" };
     state.mine = [
       { ...row, task_id: "t1", status: "cancelled", title: "Lamp", payout_status: null, ended_at: "2026-10-27T15:00:00Z" },
-      { ...row, task_id: "t2", status: "failed", title: "Mirror", payout_status: null, ended_at: "2026-10-28T15:00:00Z" },
+      { ...row, task_id: "t2", status: "failed", title: "Mirror", payout_status: null, end_reason: "damaged", ended_at: "2026-10-28T15:00:00Z" },
       // 04:30 UTC on Oct 30 is still Thu, Oct 29 in Louisiana.
       { ...row, task_id: "t3", status: "confirmed", title: "Chair", payout_status: "succeeded", ended_at: "2026-10-30T04:30:00Z" },
     ];

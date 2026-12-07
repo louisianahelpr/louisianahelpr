@@ -43,6 +43,7 @@ import { JobStatusStrip } from "@/components/job-card/JobStatusStrip";
 import { takeCrewFaceRequest } from "@/pages/jobs/jobPage/crewMemberFace";
 import { helperStatusLine, withDisputeSettling } from "@/components/job-card/jobStatusLine";
 import type { AppliedApp, Job } from "../../../components/job-card/activityConstants";
+import { doneFloorNote } from "@/lib/doneFloor";
 
 /**
  * The collapsed card's one status line for a crew member (Q1382): the shared
@@ -391,7 +392,7 @@ export function CrewMemberSection({
           ) : step === "finish" && proofOk && minutesLeft > 0 ? (
             <JobStepRowSlot slot="note">
               <p className="font-sans text-center text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                Available in {minutesLeft} min — 30 minutes after you arrived, to ensure quality.
+                {doneFloorNote(minutesLeft, true)}
               </p>
             </JobStepRowSlot>
           ) : null

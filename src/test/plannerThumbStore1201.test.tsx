@@ -7,7 +7,9 @@
  *      reports naturalWidth at the box's density, so a good 128w copy reads 40.
  *
  * @mutate src/content/giftGuideCatalog.ts | return hits.length === 1 ? hits[0] : ""; | return hits[0] ?? "";
- * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | img.naturalWidth < Math.min(box, MIN_PHOTO_WIDTH); | img.naturalWidth < MIN_PHOTO_WIDTH;
+ *   (V-009, 12-06: a sized copy, which always has a srcset, now fails only when it did not load; the mutation below
+ *   puts the plain 50 px bar back on it.)
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | img.srcset ? img.naturalWidth === 0 : tooSmall(img, box) | img.naturalWidth < MIN_PHOTO_WIDTH
  */
 import { describe, expect, it } from "vitest";
 import { fireEvent, render } from "@testing-library/react";

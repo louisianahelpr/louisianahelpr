@@ -14,7 +14,7 @@ import { EXTRAS_WORDS, FINDER_ANCHOR } from "@/content/giftGuideExtras1120";
 import { GiftGuideTile } from "./GiftGuideTile";
 import { GiftGuideTop10 } from "./GiftGuideTop10";
 import { GuidesMenuHint } from "./GiftGuideMenuHint";
-import { giveawayDayClosesUtc } from "../../../../supabase/functions/_shared/sponsorSignup";
+import { giveawayDayClosesUtc } from "../../../../supabase/functions/_shared/giveawayClock";
 
 /**
  * OWNER 11-21 ~5:05 PM ("put the top 10 items back when you open the guide"): the "Top 10 gifts" row sits right under

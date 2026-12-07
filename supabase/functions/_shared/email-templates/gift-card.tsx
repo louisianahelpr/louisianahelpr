@@ -37,6 +37,8 @@ export interface GiftCardEmailProps {
   occasion?: string | null
   /** FTU-1350: the card design id (gift_cards.design_id), for its motif. */
   designId?: string | null
+  /** FTU-0662: the address the gift was sent to. claim-gift-card binds only to an account with this exact email. */
+  recipientEmail?: string | null
 }
 
 
@@ -58,15 +60,18 @@ const noteText = {
 /** "Paul" from "Paul Broussard"; the whole name when it has one word. */
 const donorFirstName = (name: string): string => name.trim().split(/\s+/)[0] || name
 
-export const GiftCardEmail = ({ donorName, amount, claimUrl, note, expiresOn, occasion, designId }: GiftCardEmailProps) => {
+export const GiftCardEmail = ({ donorName, amount, claimUrl, note, expiresOn, occasion, designId, recipientEmail }: GiftCardEmailProps) => {
   const band = giftEmailBand(occasion, designId)
   return (
   <BaseLayout
     preheader={`${donorName} sent you a ${amount} gift card to use on Louisiana Helpr.`}
     footer={
       <TransactionalFooter>
-        New to Louisiana Helpr? The link will help you create an account and add the gift card
-        automatically. If you didn't expect this, you can ignore it.
+        {/* FTU-0662: claim-gift-card refuses any account whose email is not the one the gift was sent to, so the
+            footer names that address instead of promising any new account gets the credit. */}
+        {recipientEmail
+          ? `New to Louisiana Helpr? Create your account with this email address (${recipientEmail}) and the gift card is added automatically. If you didn't expect this, you can ignore it.`
+          : "New to Louisiana Helpr? Create your account with the email address this was sent to and the gift card is added automatically. If you didn't expect this, you can ignore it."}
       </TransactionalFooter>
     }
   >

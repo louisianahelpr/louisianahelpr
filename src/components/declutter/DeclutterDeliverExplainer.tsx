@@ -13,6 +13,9 @@ import { formatPrice } from "@/lib/declutter/distance";
 import { useLanguage } from "@/lib/i18n/language";
 import { useDeliverHowBodyKey } from "@/lib/helprTasks/deliverIdStep";
 import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeliverFee"; // the delivery Helpr setup-fee words (ddv.q118.fee*)
+import { useDeliverFirstPayFee } from "@/lib/helprTasks/deliverFirstPay";
+import { firstDeliveryPay } from "@/lib/declutter/firstDeliveryPay";
 
 /** The example trip the card prices: 5 road miles. */
 export const EXAMPLE_MILES = 5;
@@ -29,6 +32,9 @@ export function DeliverExplainer({ collapsed = false }: { collapsed?: boolean })
   const title = t("ddv.title");
   const small = helprTakeHomeCents(deliveryPriceCents(EXAMPLE_MILES, ["small"]));
   const large = helprTakeHomeCents(deliveryPriceCents(EXAMPLE_MILES, ["large"]));
+  // DEC-200: a Helpr whose first payout still owes the one-time setup fee is told the first one pays that much less.
+  const { feeCents, feeKnown } = useDeliverFirstPayFee();
+  const feeLine = feeKnown && firstDeliveryPay(small, feeCents).feeTaken;
   return (
     <Collapsible open={open} onOpenChange={setOpened} asChild>
     <section className="space-y-2 rounded-2xl border border-border/60 bg-card p-4" aria-labelledby="deliver-explainer-title" data-deliver-explainer="">
@@ -51,6 +57,7 @@ export function DeliverExplainer({ collapsed = false }: { collapsed?: boolean })
       <p className="text-sm text-foreground" data-deliver-pay="">
         {t("ddv.payA", { miles: EXAMPLE_MILES })} <span className="font-semibold tabular-nums">{formatPrice(small)}</span>, {t("ddv.payOr")}{" "}
         <span className="font-semibold tabular-nums">{formatPrice(large)}</span> {t("ddv.payLarge")}
+        {feeLine && <> <span data-deliver-pay-fee="">{t("ddv.q118.feeExample", { fee: formatPrice(feeCents) })}</span></>}
       </p>
       <details className="group" data-deliver-how="">
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 text-sm font-semibold text-[hsl(var(--olivewood))] [&::-webkit-details-marker]:hidden">

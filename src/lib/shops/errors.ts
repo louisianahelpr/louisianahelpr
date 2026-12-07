@@ -12,7 +12,8 @@
  * fails on one with no line here, and on a line here no shops migration raises.
  */
 import { ListingPhotoError } from "@/lib/declutter/errors";
-import { t } from "@/lib/i18n/language";
+import { getLang, t } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 import type { MsgKey } from "@/lib/i18n/en";
 
 /**
@@ -40,7 +41,7 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   invalid_category: "Pick a category from the list.",
   invalid_location: "We couldn't place that area in Louisiana. Check the town and try again.",
   invalid_parishes: "Pick the parishes you serve from the list.",
-  offers_required: "Choose what your shop offers: selling, quotes, or both.",
+  offers_required: "Choose at least one: a price list, custom requests, or both.",
   invalid_sos_number: "Check the Secretary of State number: letters, numbers and dashes only.",
   area_looks_like_address: "Use your town or neighborhood for the area, not a street address.",
   shop_not_found: "This shop isn't available.",
@@ -72,7 +73,7 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   invalid_lead_time: "Set how many days you need, from 0 (same day) to 60.",
   invalid_stock: "Set how many you have ready, from 0 to 9,999, or leave it blank if you make each order.",
   item_not_found: "This item isn't available.",
-  shop_not_selling: "Turn on selling for your shop first (My shop, What your shop offers).",
+  shop_not_selling: "Turn on 'Buy from your price list' for your shop first (Edit my shop, What buyers can do).",
   too_many_items: "A shop can list up to 100 items. Take one down to add another.",
   item_not_editable: "This item can't be changed any more.",
   invalid_daily_cap: "Set the most orders you take a day, from 1 to 200, or leave it blank.",
@@ -106,6 +107,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   invalid_option_value: "Keep each choice from 1 to 30 characters.",
   too_many_option_lists: "An item can have up to 3 option lists.",
   // S2-003 (20261112222000): a download sells at one price; options are for things made or handed over.
+  // SHO-357 (20261206212945): options and a preorder on one item.
+  options_on_preorder: "Turn off the preorder to add options.",
   options_not_for_downloads: "A download has one price. Remove its options first, or pick another kind.",
   too_many_option_values: "Each option list can have up to 10 choices.",
   too_many_variants: "An item can have up to 100 combinations.",
@@ -124,6 +127,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   // SHO-191 (20261203155133): an order is never accepted, or called a no-show, for a day that is already over.
   ready_date_passed: "This order's ready date has passed. Decline it so the buyer's hold is released.",
   accepted_after_ready_date: "This order was accepted after its ready date, so it can't be a no-show. Cancel it so the buyer is refunded.",
+  // SHO-260 (12-03): shops_report_no_show refuses once the shop tapped "Handed over".
+  already_marked_handed_over: "You said you handed it over. If the buyer says they didn't get it, Louisiana Helpr decides.",
   order_accepted: "The shop already accepted this order, so its cancel policy applies.",
   buyer_unavailable: "This order can't be accepted any more. Decline it so the buyer's card hold is released.",
   // Q345: a block between the two since the order was sent (never says who blocked).
@@ -137,6 +142,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   custom_orders_off_shop: "Turn custom orders on, and your shop back on if it is paused, before you send a price.",
   // SHO-322 (20261203154755): a price the buyer could never pay is not sent.
   custom_orders_need_setup: "Add your pickup address and the days you fill orders on Edit shop before you send a price.",
+  // SHO-323 (20261206213618): the first day the shop can have a custom order ready.
+  invalid_ready_from: "Pick the first day you can have it ready, on one of your open days.",
   invalid_description: "Describe what you'd like in 1 to 1,000 characters.",
   invalid_wanted_date: "Pick a date from tomorrow to 6 months out.",
   too_many_custom_requests: "You already have 3 open requests with this shop, or sent a lot of requests today. Wait for an answer, withdraw one, or try again tomorrow.",
@@ -186,6 +193,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   delivery_too_far: "That address is farther than this shop delivers. Choose pickup or another address.",
   delivery_outside_louisiana: "Enter a Louisiana address. Shops deliver in Louisiana only.",
   at_buyer_no_delivery: "Work done at your place has nothing to deliver. Choose pickup.",
+  // SHO-355 (fix queue 12-03 Q1-24): a haircut, lesson or lawn job has nothing to deliver (shop-checkout).
+  service_no_delivery: "A service has nothing to deliver. Choose pickup, or order it on its own.",
   delivery_frozen: "This order's delivery can't change now. Start a new order to change it.",
   // Helpr delivery (20261106194913, 20261106223244): a Helpr delivers at Declutter's price for the road miles.
   shop_no_helpr_delivery: "This shop doesn't offer Helpr delivery. Choose pickup.",
@@ -235,6 +244,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   talk_not_found: "This chat isn't available.",
   talk_closed: "This shop isn't on Helpr right now, so the chat is closed.",
   talk_blocked: "You can't message each other because one of you blocked the other.",
+  // SHO-386 (20261206172128): Block from a shop chat when the two share a job (block_user_and_settle would settle it).
+  talk_block_shared_job: "You have a job with this person, so nothing changed. To block them, open that job. You'll see any fee first.",
   invalid_message: "Write a message of up to 1,000 characters.",
   message_rate_limited: "Slow down a little, then send again.",
   // Shops H9 (20261105230819): reviews.
@@ -243,8 +254,12 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   comment_too_long: "Keep the review to 1,000 characters.",
   review_contact_info: "Reviews can't include phone numbers, emails or links.",
   already_reviewed: "You already reviewed this order.",
+  // SHO-354 (fix queue 12-03 Q1-24): a second "Report a problem" on the same download (shops_report_digital_problem).
+  already_reported: "You already reported this. Louisiana Helpr is looking at it.",
   // SHO-428 (20261204071406): reviews close 30 days after the handover and while a problem with the order is open.
   review_window_closed: "Reviews for this order are closed. They close 30 days after the handover, and while a problem with the order is open.",
+  // SHO-416 (20261206172033): a block between the two sides stops reviews.
+  review_blocked: "You can't review each other because one of you blocked the other.",
   // Preorders (20261108184654): the shop's settings.
   preorder_running: "This item has open preorders. You can move the ready-by date once, or change the preorder after they're done.",
   preorder_kind: "Only things you make, home-kitchen food and farm items can be preordered.",
@@ -272,6 +287,9 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   digital_no_pickup: "A download has no pickup to confirm.",
   digital_no_stock: "A download has no stock count and no wait.",
   service_no_stock: "A service is booked, not kept in stock, so it has no count to save.",
+  // Fix queue 12-03 Q2-01 (20261206180247): SHO-110 a rental has no count; SHO-111 an order moved the count.
+  rental_no_stock: "A rental comes back after each booking, so it has no count to save.",
+  stock_changed: "An order changed your stock since you opened this. Reload to see it.",
   files_required: "Add 1 to 5 files for buyers to download.",
   file_type_not_allowed: "Upload a PDF, ZIP, PNG or JPG file.",
   file_too_big: "Each file can be up to 100 MB.",
@@ -346,9 +364,19 @@ export const SHOPS_ERROR_KEYS = {
   order_expired: "shb.err.orderExpired",
   ready_date_passed: "shb.err.readyDatePassed",
   accepted_after_ready_date: "shb.err.acceptedAfterReadyDate",
+  already_marked_handed_over: "shb.err.alreadyHandedOver",
   custom_orders_need_setup: "shb.err.customOrdersNeedSetup",
+  invalid_ready_from: "shb.err.invalidReadyFrom",
+  options_on_preorder: "shb.err.optionsOnPreorder",
   service_no_stock: "shb.err.serviceNoStock",
+  rental_no_stock: "shb.err.rentalNoStock",
+  stock_changed: "shb.err.stockChanged",
   review_window_closed: "shb.err.reviewWindowClosed",
+  service_no_delivery: "shb.err.serviceNoDelivery",
+  already_reported: "shb.err.alreadyReported",
+  review_blocked: "shb.err.reviewBlocked",
+  // SHO-386 (12-06): the shop chat's block refusal lives with the chat's words (enMessages / esMessages, msg.shop.*).
+  talk_block_shared_job: "msg.shop.blockSharedJob",
 } as const satisfies Record<string, MsgKey>;
 
 /**
@@ -389,6 +417,15 @@ function inMemberLanguage(text: string): string {
     const words = t(key);
     return words && words !== key ? words : text;
   }
+  // SHO-197: the order's refusals in Spanish, by code (she.*, esShopWords). Codes can share a sentence: the first one
+  // with Spanish wins. A code with none keeps its English.
+  if (getLang() !== "es") return text;
+  if (text === GENERIC) return wordInLang("she.generic", text);
+  for (const [code, english] of [...Object.entries(SHOPS_ERROR_COPY), ...Object.entries(SHOP_CHECKOUT_COPY)]) {
+    if (english !== text) continue;
+    const words = wordInLang(`she.${code}`, text);
+    if (words !== text) return words;
+  }
   return text;
 }
 
@@ -411,7 +448,9 @@ function shopsErrorWords(err: unknown): string {
   if (message && Object.prototype.hasOwnProperty.call(SHOP_CHECKOUT_COPY, message)) return SHOP_CHECKOUT_COPY[message];
   // The contact-leak filters (check_violation; reject_contact_leak_in_shop and
   // _in_shop_item, 20261017061157) speak to the member already.
-  if (e.code === "23514" && /does not allow contact details in Shops\.$/.test(message)) return message;
+  // SHO-296 (12-03): whatever code rides on it (a refusal from shop-checkout may carry none), the sentence is the
+  // member's own words, never "Check your connection".
+  if (/does not allow contact details in Shops\.$/.test(message)) return message;
   // Social pages (20261203192627, 12-03): the shop text and FAQ refusals now point at the Social pages box.
   if (e.code === "23514" && / Add your social pages under Social pages instead\.$/.test(message)) return socialPagesRefusal(message);
   if (e.code === "23514") return "Check the details: each field must be filled in.";

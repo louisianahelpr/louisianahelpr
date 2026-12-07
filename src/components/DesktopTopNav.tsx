@@ -11,6 +11,7 @@ import { DESKTOP_BAR_PAD_TOP } from "@/lib/desktopBar";
 import { HelpEntry } from "@/components/help/HelpEntry";
 import { useOfflineBannerOffset } from "@/lib/offlineBannerLayout";
 import { avatarButtonLabel } from "@/lib/avatarImage";
+import { leaveIsGuarded } from "@/lib/leaveGuardRegistry";
 import { useState } from "react";
 import { Gift, LogOut, Settings, UserRound } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -58,6 +59,11 @@ const DesktopTopNav = () => {
   // so the bar moves down by the same banner offset. 0 while the banner is hidden. Guard: src/test/offlineBannerOverDesktopBar.test.ts.
   const bannerOffset = useOfflineBannerOffset();
   const [logoutOpen, setLogoutOpen] = useState(false);
+
+  // SHO-046: a form with unsaved edits asks before the photo menu leaves it.
+  const go = (to: string) => {
+    if (!leaveIsGuarded(to)) navigate(to);
+  };
 
   if (!isWebDesktop) return null;
   if (!isDesktopRailRoute(location.pathname)) return null;
@@ -110,14 +116,14 @@ const DesktopTopNav = () => {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48" data-testid="desktop-top-profile-menu">
-              <DropdownMenuItem onSelect={() => navigate("/profile")}>
+              <DropdownMenuItem onSelect={() => go("/profile")}>
                 <UserRound className="w-4 h-4 mr-2" aria-hidden /> {wordInLang("acct.profile", "Profile")}
               </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => navigate("/profile?tab=settings")}>
+              <DropdownMenuItem onSelect={() => go("/profile?tab=settings")}>
                 <Settings className="w-4 h-4 mr-2" aria-hidden /> {wordInLang("settings.title", "Settings")}
               </DropdownMenuItem>
               {/* Owner 2026-11-18: signed-in members need a way to the Holiday gift guides too. */}
-              <DropdownMenuItem onSelect={() => navigate("/gift-guides")} data-testid="desktop-top-gift-guides">
+              <DropdownMenuItem onSelect={() => go("/gift-guides")} data-testid="desktop-top-gift-guides">
                 <Gift className="w-4 h-4 mr-2" aria-hidden /> {wordInLang("landing.giftGuides.title", "Holiday gift guides")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />

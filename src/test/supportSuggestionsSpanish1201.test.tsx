@@ -3,7 +3,7 @@
  * Support matched the subject against the English Help sections only. A Spanish reader now gets the Spanish questions,
  * and each link still opens the Help center's English-slug anchor.
  *
- * @mutate src/pages/info/Support.tsx | suggestHelp(draft.subject, esSections ?? FAQ_SECTIONS, 3) | suggestHelp(draft.subject, FAQ_SECTIONS, 3)
+ * @mutate src/pages/info/support/useSpanishHelpSections.ts | suggestHelp(subject, esSections ?? (shippingOn | suggestHelp(subject, (shippingOn
  */
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -23,7 +23,7 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { functions: { invo
 import Support from "@/pages/info/Support";
 import { FAQ_SECTIONS_ES } from "@/pages/info/helpCenter/helpCenterContentEs";
 import { FAQ_SECTIONS } from "@/pages/info/helpCenter/helpCenterContent";
-import { helpTopicSlug } from "@/lib/helpSuggestions";
+import { helpQuestionAnchor, helpTopicSlug } from "@/lib/helpSuggestions";
 
 afterEach(() => {
   cleanup();
@@ -40,7 +40,9 @@ describe("walk 12-1 #160 /support suggestions in Spanish", () => {
     fireEvent.change(container.querySelector("#support-subject") ?? screen.getByLabelText(/Asunto/), { target: { value: "reembolso de un trabajo cancelado" } });
     const esQs = new Set(FAQ_SECTIONS_ES.flatMap((s) => s.items.map((i) => i.q)));
     const enQs = new Set(FAQ_SECTIONS.flatMap((s) => s.items.map((i) => i.q)));
-    const anchors = new Set(FAQ_SECTIONS.map((s) => `/help#faq-${helpTopicSlug(s.topic)}`));
+    // FTU-0957: each link names its own question inside a topic the Help center renders (/help#faq-<topic>-q<n>).
+    const topics = new Set(FAQ_SECTIONS.map((s) => `/help#faq-${helpTopicSlug(s.topic)}`));
+    const anchors = new Set(FAQ_SECTIONS_ES.flatMap((s) => s.items.map((_, i) => `/help#${helpQuestionAnchor(s.topic, i)}`)));
     await waitFor(() => {
       const links = [...container.querySelectorAll("[data-support-suggestions] a")];
       expect(links.length).toBeGreaterThan(0);
@@ -48,6 +50,7 @@ describe("walk 12-1 #160 /support suggestions in Spanish", () => {
         expect(esQs.has(a.textContent ?? ""), a.textContent ?? "").toBe(true);
         expect(enQs.has(a.textContent ?? "")).toBe(false);
         expect(anchors.has(a.getAttribute("href") ?? "")).toBe(true);
+        expect(topics.has((a.getAttribute("href") ?? "").replace(/-q\d+$/, ""))).toBe(true);
       }
     });
   });

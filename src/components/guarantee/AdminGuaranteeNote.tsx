@@ -1,7 +1,7 @@
 /**
  * The admin's dispute card, for a dispute born of a Helpr Guarantee request (owner 2026-10-27; migration
  * 20261027200455): the poster's note and photos (a platform filing carries no evidence of its own, so they live on
- * the request), what the poster said after the fix, and the money rule: the refund is the job price only, fees
+ * the request), what the poster said after the fix, and the money rule: the refund is the job price plus its sales tax, fees
  * kept, so Quick Refund is refused and the decision goes through Record decision (execute-dispute-split).
  */
 import { useQuery } from "@tanstack/react-query";
@@ -26,7 +26,7 @@ export function AdminGuaranteeNote({ jobId }: { jobId: string }) {
           {urls.map((u, i) => (u ? <img key={c.photo_paths[i]} src={u} alt={`Guarantee photo ${i + 1}`} className="h-16 w-16 rounded object-cover" /> : null))}
         </div>
       )}
-      <p className="text-ds-11 text-foreground">The refund is the job price only; fees are kept. Use Record decision (Quick Refund is refused).</p>
+      <p className="text-ds-11 text-foreground">The refund is the job price plus the sales tax on it; fees are kept. Use Record decision (Quick Refund is refused).</p>
     </div>
   );
 }

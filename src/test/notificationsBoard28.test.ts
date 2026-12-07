@@ -42,7 +42,7 @@ describe("the notifications sheet matches board 28", () => {
     // Exactly one money colour declaration in the row list, and no tinted circle behind any icon (polish audit 11-27 #13).
     expect(sienna).toBe(1);
     // SHO-495 (fix queue Q5-109): the kind check is unchanged; a Shops money title joins it.
-    expect(leading).toMatch(/const moneyKind = MONEY_TYPES\.has\(n\.type\);\s*(?:\/\/[^\n]*\s*)*const money = moneyKind \|\| isShopsMoneyNotice\(n\);/);
+    expect(leading).toMatch(/const moneyKind = MONEY_TYPES\.has\(n\.type\);\s*(?:\/\/[^\n]*\n\s*)*const money = moneyKind \|\| isShopsMoneyNotice\(n\);/);
     expect(rows).toMatch(/money\s*\?\s*\{ color: "hsl\(var\(--burnt-sienna\)\)" \}/);
     expect(leading.slice(leading.indexOf("const money"))).not.toMatch(/background|rounded-full/);
     expect(rows).toMatch(/data-notif-unread-dot=""[\s\S]{0,200}background: "hsl\(var\(--bark\)\)"/);

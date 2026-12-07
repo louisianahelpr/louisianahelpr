@@ -15,7 +15,7 @@ import { Label } from "@/components/ui/label";
 import { fetchDailyOrderCap, setDailyOrderCap } from "@/lib/shops/items";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 
-export default function ShopDailyCap({ shopId }: { shopId: string }) {
+export default function ShopDailyCap({ shopId, lockedNote = null }: { shopId: string; lockedNote?: string | null }) {
   const qc = useQueryClient();
   const cap = useQuery({ queryKey: ["shops", "daily-cap", shopId], queryFn: () => fetchDailyOrderCap(shopId) });
   const [value, setValue] = useState<string | null>(null);
@@ -59,12 +59,13 @@ export default function ShopDailyCap({ shopId }: { shopId: string }) {
         <Button
           type="button"
           variant="outline"
-          disabled={save.isPending || cap.isPending || cap.isError || value === null}
+          disabled={save.isPending || cap.isPending || cap.isError || value === null || !!lockedNote}
           onClick={() => save.mutate()}
         >
           {clearing ? "Remove limit" : "Save"}
         </Button>
       </div>
+      {lockedNote && <p className="text-ds-11 text-muted-foreground" data-testid="shop-daily-cap-locked">{lockedNote}</p>}
       {cap.isError && (
         <p className="text-ds-13" role="alert">
           {shopsErrorMessage(cap.error)}{" "}

@@ -9,9 +9,9 @@
  * F260t: the hire town page's "See Helprs in <town>" read as plain text; it is the secondary button it always was.
  * F485: Delete account sat 4px under Log out; a divider and 32px keep a thumb meant for Log out off it.
  *
- * @mutate src/components/notificationPanel/quickActions.ts |   if (n.title === "Your Helpr cancelled" \|\| n.message.toLowerCase().includes("auto-cancel")) { |   if (n.type === "warning" \|\| n.title === "Your Helpr cancelled" \|\| n.message.toLowerCase().includes("auto-cancel")) {
+ * @mutate src/components/notificationPanel/quickActions.ts |   if (n.title === "Job auto-cancelled") { |   if (n.type === "warning" \|\| n.title === "Job auto-cancelled") {
  * @mutate src/components/notificationPanel/quickActions.ts |   if (n.type === "warning" \|\| n.type === "job_update") { |   if (n.type === "job_update") {
- * @mutate src/components/NotificationPanelView.tsx |                               const action = quickActionFor(n, destinationOf, t("notif.postAgain")); |                               const action = n.type === "expired" ? { label: "Repost", href: "/post-job" } : null;
+ * @mutate src/components/NotificationPanelView.tsx |                               const action = quickActionFor(n, destinationOf, t("notif.postAgain"), t("notif.seeApplicants")); |                               const action = n.type === "expired" ? { label: "Repost", href: "/post-job" } : null;
  * @mutate src/components/sponsor/ClaimSection.tsx |           <p className="lh25-thanks-body" data-testid="sponsor-thanks-days-note">{C.thankYou.daysNote}</p> |           {done.anyDay ? null : <a href="data:text/calendar,">Add to calendar</a>}
  * @mutate src/pages/info/HireTownPage.tsx |           <Button asChild variant="outline" size="default" className="rounded-full w-full sm:w-auto"> |           <p className="text-ds-15">
  * @mutate src/components/profile/profileLanding/YouMenu.tsx |         <div className="mt-8 border-t border-border pt-4" data-delete-account-apart=""> |         <div data-delete-account-apart="">
@@ -31,11 +31,14 @@ const nowhere = () => null;
 const row = (type: string, title: string, message: string) => ({ type, title, message });
 
 describe("F486: the bell's Repost pill reaches only the poster", () => {
-  it("the rows that only the poster gets keep Repost", () => {
-    expect(quickActionFor(row("expired", "Listing expired", '"Rake" expired.'), toJob)).toEqual({ label: "Post again", href: "/post-job" }); // FTU-0496: "Post again"; no job_id on these rows
-    expect(quickActionFor(row("job_updates", "Your Helpr cancelled", '"Rake": your Helpr cancelled.'), toJob)).toEqual({ label: "Post again", href: "/post-job" }); // FTU-0496: "Post again"; no job_id on these rows
-    expect(quickActionFor(row("warning", "Your Helpr cancelled", '"Rake": your Helpr cancelled.'), toJob)).toEqual({ label: "Post again", href: "/post-job" }); // FTU-0496: "Post again"; no job_id on these rows
-    expect(quickActionFor(row("job_updates", "Job auto-cancelled", '"Rake" was auto-cancelled: nobody was hired.'), toJob)).toEqual({ label: "Post again", href: "/post-job" }); // FTU-0496: "Post again"; no job_id on these rows
+  it("the rows that only the poster gets keep their poster pill (JOB-409: live titles and types)", () => {
+    // auto-expire-jobs: title "Job auto-cancelled", type job_updates, link /post-job?rebook=<id>; its words say "expired".
+    const rebook = () => "/post-job?rebook=j1";
+    expect(quickActionFor(row("job_updates", "Job auto-cancelled", '"Rake" expired: the scheduled time passed with no Helpr hired. You can repost anytime.'), rebook)).toEqual({ label: "Post again", href: "/post-job?rebook=j1" });
+    // helper_cancel_booking: "Your Helpr cancelled", type warning, link /posts?job=<id>. The job is open again and still paid for.
+    const toPost = () => "/posts?job=j1";
+    expect(quickActionFor(row("warning", "Your Helpr cancelled", '"Rake": your Helpr cancelled.'), toPost)).toEqual({ label: "See applicants", href: "/posts?job=j1" });
+    expect(quickActionFor(row("job_updates", "Your Helpr cancelled", '"Rake": your Helpr cancelled.'), nowhere)).toEqual({ label: "See applicants", href: "/posts" });
   });
 
   it("a Helpr's, seller's or buyer's warning cancel row gets View, never Repost", () => {
@@ -63,7 +66,7 @@ describe("F486: the bell's Repost pill reaches only the poster", () => {
 
   it("the panel picks its pill through quickActionFor", () => {
     const panel = src("src/components/NotificationPanelView.tsx");
-    expect(panel).toContain('const action = quickActionFor(n, destinationOf, t("notif.postAgain"));');
+    expect(panel).toContain('const action = quickActionFor(n, destinationOf, t("notif.postAgain"), t("notif.seeApplicants"));');
     expect(panel).not.toMatch(/label: "Repost"/);
   });
 });

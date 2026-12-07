@@ -18,6 +18,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { SELL_START_PATH } from "@/lib/declutter/sellChooser";
 import { toast } from "sonner";
 import { BadgeCheck, Briefcase, Handshake, ImageIcon, MapPin, MessageSquare, Share2, ShoppingBag, Star, UserX, Search } from "lucide-react";
 import { HelperWorkPhotos } from "@/components/profile/HelperWorkPhotos";
@@ -51,6 +52,7 @@ import { HIRE_PARAM, hireGuestHref, hireOfferPath, hireTargetByHandle } from "@/
 import { isHelprTeam } from "@/lib/helprTeam";
 import { quickListHref, wantedAnswerHref } from "@/lib/declutter/wantedLinks";
 import { PublicProfileReviews, reviewTotal } from "@/components/profile/publicProfile/PublicProfileReviews";
+import { PublicProfileDeclutterReviews, declutterTrustPart } from "@/components/profile/publicProfile/PublicProfileDeclutterReviews";
 import { PublicProfileBlocked } from "@/components/profile/publicProfile/PublicProfileBlocked";
 import { useProfileJobPrice } from "@/components/profile/publicProfile/useProfileJobPrice";
 import { PublicProfileOwnerSteps } from "@/components/profile/publicProfile/PublicProfileOwnerSteps";
@@ -67,13 +69,16 @@ const ROBOTS = "noindex, follow";
 /** L7 (owner 11-05): search engines index a page only when its member turned "Show my profile in search engines" on. */
 const ROBOTS_SHOWN = "index, follow";
 
-/** "4.8 (12 reviews as a Helpr) · 8 jobs done", or "" when there is nothing to say yet. FTU-0198: the stats are the
- *  Helpr side only (20261205181600), and the line says so. */
-function profileTrustLine(p: Pick<PublicProfile, "stats" | "helpr">): string {
+/** "4.8 (12 reviews of their work) · 4.9 (6 Declutter reviews) · 6 sold · 8 jobs done", or "" when there is nothing to say
+ *  yet. FTU-0198: the stats are the Helpr side only (20261205181600), and the line says so. DEC-493: Declutter reviews and sold (20261206142829). */
+function profileTrustLine(p: Pick<PublicProfile, "stats" | "helpr" | "declutter">): string {
   const parts: string[] = [];
   const n = p.stats.review_count ?? 0;
   const avg = Number(p.stats.avg_rating).toFixed(1);
-  if (n > 0 && p.stats.avg_rating != null) parts.push(n === 1 ? wordInLang("pub.pp.trust1", `${avg} (1 review as a Helpr)`, { avg }) : wordInLang("pub.pp.trustN", `${avg} (${n} reviews as a Helpr)`, { avg, n }));
+  if (n > 0 && p.stats.avg_rating != null) parts.push(n === 1 ? wordInLang("pub.pp.trust1", `${avg} (1 review of their work)`, { avg }) : wordInLang("pub.pp.trustN", `${avg} (${n} reviews of their work)`, { avg, n }));
+  const dc = declutterTrustPart(p.declutter);
+  if (dc) parts.push(dc);
+  if ((p.declutter?.sold ?? 0) > 0) parts.push(wordInLang("pub.pp.dcSold", `${p.declutter!.sold} sold`, { n: p.declutter!.sold }));
   const done = p.helpr.jobs_done ?? 0;
   if (done > 0) parts.push(`${done} job${done === 1 ? "" : "s"} done`);
   return parts.join(" · ");
@@ -86,7 +91,8 @@ function guestAware(path: string, signedIn: boolean): string {
 
 function Meta({ p, handle }: { p: PublicProfile | null | undefined; handle: string | null }) {
   usePageMeta({
-    title: p ? `${p.name} on Louisiana Helpr` : "Profile — Louisiana Helpr",
+    // FTU-0218: the support account's name already says Louisiana Helpr.
+    title: p ? (isHelprTeam(p.handle) ? p.name : `${p.name} on Louisiana Helpr`) : "Profile — Louisiana Helpr",
     description: p ? `See what ${p.name} posts and does on Louisiana Helpr.` : "A member's profile on Louisiana Helpr.",
     canonical: handle ? profileLinkUrl(handle) : undefined,
     robots: p?.show_in_search === true ? ROBOTS_SHOWN : ROBOTS,
@@ -214,7 +220,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
   const posterReviews = p.poster?.reviews ?? [];
   const posterTotal = Math.max(p.poster?.review_total ?? 0, posterReviews.length);
   const jobPrice = useProfileJobPrice();
-  const nothing = p.listings.length + p.jobs.length + p.wanted.length + p.helpr.reviews.length + posterReviews.length + (p.helpr.jobs_done ?? 0) + work.length + skills.length + (p.bio ? 1 : 0) === 0;
+  const nothing = p.listings.length + p.jobs.length + p.wanted.length + p.helpr.reviews.length + posterReviews.length + (p.declutter?.review_total ?? 0) + (p.helpr.jobs_done ?? 0) + work.length + skills.length + (p.bio ? 1 : 0) === 0;
   const tabs = profileTabs(p, { isMe: ctaReady && isMe, skillCount: skills.length });
   const [chosen, setChosen] = useState<ProfileTabKey | null>(null);
   const [search] = useSearchParams();
@@ -336,7 +342,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
         <p className="text-center text-ds-14 text-muted-foreground" data-pp-own-nothing="">
           {wordInLang("pub.pp.ownNothing", "You haven’t posted anything yet.")}{" "}
           <Link to="/post-job" className="font-semibold text-foreground underline">{wordInLang("pub.pp.postJob", "Post a job")}</Link>,{" "}
-          <Link to="/declutter/sell" className="font-semibold text-foreground underline">{wordInLang("pub.pp.listItem", "list an item")}</Link>
+          <Link to={SELL_START_PATH} className="font-semibold text-foreground underline">{wordInLang("pub.pp.listItem", "list an item")}</Link>
           {wordInLang("pub.pp.or", ", or ")}
           <Link to="/profile?tab=profile" className="font-semibold text-foreground underline">{wordInLang("pub.pp.addSkills", "add your skills")}</Link>.
         </p>
@@ -382,6 +388,12 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
               </Button>
             )}
           </Section>
+        </Pane>
+      )}
+
+      {(p.declutter?.review_total ?? 0) > 0 && (
+        <Pane hidden={hide("reviews")}>
+          <PublicProfileDeclutterReviews d={p.declutter!} signedIn={signedIn} className={`rounded-2xl border border-border bg-card p-4 shadow-sm ${PHONE_PLAIN}`} />
         </Pane>
       )}
 
@@ -434,7 +446,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
         <Pane hidden={hide("work")}>
           <section className={`rounded-2xl border border-border bg-card p-4 pt-1 shadow-sm ${PHONE_PLAIN}`} data-testid="pp-poster-reviews" data-pp-plain="">
             <PublicProfileReviews reviews={posterReviews} total={posterTotal} first={first}
-              title={posterTotal === 1 ? wordInLang("pub.pp.posterReviews1", "As a poster · 1 review") : wordInLang("pub.pp.posterReviewsN", `As a poster · ${posterTotal} reviews`, { n: posterTotal })} />
+              title={posterTotal === 1 ? wordInLang("pub.pp.posterReviews1", "From jobs posted · 1 review") : wordInLang("pub.pp.posterReviewsN", `From jobs posted · ${posterTotal} reviews`, { n: posterTotal })} />
           </section>
         </Pane>
       )}

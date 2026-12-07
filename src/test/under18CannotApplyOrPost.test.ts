@@ -102,6 +102,7 @@ const NOT_AN_ENTRY: Record<string, string> = {
   "src/components/profile/ScheduleTab.tsx": "Post a job beside Browse on an empty calendar; opens the gated form",
   "src/pages/posts/postedJobCard/PostedCancelledBlock.tsx": "Re-Post this job on a cancelled card (moved out of PostedJobCard, Q806); opens the gated form",
   "src/pages/posts/postedJobCard/posterFaceAction.ts": "Post again on a cancelled card's face (board 14); opens the gated form",
+  "src/components/job-card/PaymentProblemNotice.tsx": "Pay again on the poster's own job after a declined card (fix queue 1203 FTU-0414); opens the same gated /post-job?rebook= checkout as the job page's Pay to post",
   "src/pages/profile/GiftCard.tsx": "Use a received gift on a new job; opens the gated form",
   "src/pages/user/InviteToJobBar.tsx": "Invite to a job on a profile (board 40; was Offer a job directly in its menu); opens the gated form",
   "src/lib/bookMe.ts": "builds the Book me link's /post-job?offerTo= target (B66); no button of its own, and the /post-job form it opens is gated (FormStep)",

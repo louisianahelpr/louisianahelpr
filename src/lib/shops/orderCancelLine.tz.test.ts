@@ -1,4 +1,4 @@
-// @mutate src/lib/shops/orders.ts |     const readyStart = louisianaMidnightMs(order.ready_date.split("T")[0] ?? ""); |     const readyStart = new Date(order.ready_date.split("T")[0] + "T00:00:00").getTime();
+// @mutate src/lib/shops/orders.ts |   const readyStart = louisianaMidnightMs(order.ready_date.split("T")[0] ?? ""); |   const readyStart = new Date(order.ready_date.split("T")[0] + "T00:00:00").getTime();
 /*
  * TZ SWEEP (Shops launch pass 1): an accepted order card's "Cancel for a refund until ..." line ends at the
  * ready date's midnight in Louisiana, as the server's shop_order_free_cancel_until does, in every device zone.

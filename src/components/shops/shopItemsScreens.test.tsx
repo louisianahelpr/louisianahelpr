@@ -42,7 +42,7 @@
  * @mutate src/components/shops/ShopItemEditor.tsx | After a rejection, new items are checked by an admin for 30 days. | New items may be checked.
  * @mutate src/components/shops/ShopItemEditor.tsx |   const price = x.price.replace(/[$,\s]/g, ""); |   const price = x.price.replace(/[$\s]/g, "");
  * @mutate src/components/shops/ShopItemEditor.tsx |     if (field && document.getElementById(`item-${field}`)) {\n      setFieldError({ field, msg: shopsErrorMessage(err) }); |     if (false) {\n      setFieldError({ field, msg: shopsErrorMessage(err) });
- * @mutate src/components/shops/ShopItemEditor.tsx |     enabled: !!id && (status === "rejected" \|\| status === "draft"), |     enabled: !!id && status === "rejected",
+ * @mutate src/components/shops/ShopItemEditor.tsx |     enabled: !!id && (status === "rejected" \|\| status === "draft" \|\| status === "pending_review"), |     enabled: !!id && status === "rejected",
  * @mutate src/components/shops/ShopItemEditor.tsx |     if (merged.kindChanged) setTicked([]); |     if (false) setTicked([]);
  * @mutate src/components/shops/ShopDailyCap.tsx |   const clearing = shown.trim() === "" && cap.data != null; |   const clearing = false;
  * @mutate src/components/shops/ShopDailyCap.tsx |       return setDailyOrderCap(shown.trim() === "" ? null : Number(shown)); |       return setDailyOrderCap(Number(shown));
@@ -63,7 +63,7 @@ import { HOME_KITCHEN_CARD_LINE, HOME_KITCHEN_NOTICE } from "@/lib/shops/items";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => true, useFeatureStatus: () => ({ on: true, settled: true, lastAnswer: true }) }));
-const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), warning: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
 vi.mock("../admin/AdminViewShell", () => ({
   AdminCard: ({ title, children }: { title: string; children: ReactNode }) => (
@@ -121,6 +121,7 @@ beforeEach(() => {
   variantsApi.fetchItemOptions.mockResolvedValue(new Map());
   toast.success.mockReset();
   toast.error.mockReset();
+  toast.warning.mockReset();
   api.fetchDailyOrderCap.mockResolvedValue(null);
   api.fetchCottageStatus.mockResolvedValue(cottage);
   api.fetchMyItemReview.mockResolvedValue(null);
@@ -430,7 +431,7 @@ describe("ShopItemEditor", () => {
     expect(screen.queryByLabelText("Days you need to make it")).toBeNull();
   });
 
-  // @mutate src/components/shops/ShopItemEditor.tsx |       toast.success(d.kind === "service" ? tr("shb.edit.noticeSaved") : "Stock and ready time saved.");\n      refresh();\n    },\n    onError: errorUnderFieldOrToast, |       toast.success(d.kind === "service" ? tr("shb.edit.noticeSaved") : "Stock and ready time saved.");\n      refresh();\n    },\n    onError: (err) => toast.error(shopsErrorMessage(err)),
+  // @mutate src/components/shops/ShopItemEditor.tsx |       void qc.invalidateQueries({ queryKey: ["shops", "items"] }).then(() => stockBase.reseed());\n    },\n    onError: errorUnderFieldOrToast, |       void qc.invalidateQueries({ queryKey: ["shops", "items"] }).then(() => stockBase.reseed());\n    },\n    onError: (err) => toast.error(shopsErrorMessage(err)),
   it("S041: a refused stock count from 'Save stock and ready time' shows under the stock box, not as a toast", async () => {
     renderWith(<ShopItemEditor ownerId="u1" item={item({ status: "live", stock_count: 3 })} onCreated={() => {}} onDone={() => {}} />);
     const stock = screen.getByLabelText("How many are ready");
@@ -486,11 +487,12 @@ describe("ShopItemEditor", () => {
     expect(api.updateShopItem).toHaveBeenCalledTimes(1);
   });
 
-  it("a live edit our checks flag says it went for a review", async () => {
+  it("a live edit our checks flag says it went for a review, and why (SHO-112: a warning, since a success toast never shows)", async () => {
     api.updateShopItem.mockResolvedValue("pending_review");
     renderWith(<ShopItemEditor ownerId="u1" item={item({ status: "live" })} onCreated={() => {}} onDone={() => {}} />);
+    api.fetchMyItemReview.mockResolvedValue({ review_note: null, ai_flagged: false, text_flagged: true, text_flag_reason: "Mentions alcohol (not allowed in Shops).", photo_flagged: false, hold_until: null });
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Saved. Our checks sent it for a quick review."));
+    await waitFor(() => expect(toast.warning).toHaveBeenCalledWith("Sent for a quick check. Mentions alcohol (not allowed in Shops)."));
   });
 
   it("home food cannot publish while this year's limit status is unknown", async () => {

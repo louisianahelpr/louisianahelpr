@@ -7,6 +7,7 @@ import { House, ShoppingBag } from "lucide-react";
 import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction } from "@/components/ui/sheet";
 import { focusSheetItself } from "@/components/declutter/focusSheetItself";
 import { formatItemPrice, HOME_KITCHEN_NOTICE, readinessLabel, SHOP_ITEM_TYPE_LABEL } from "@/lib/shops/items";
+import { shopWords } from "@/lib/shops/shopWords";
 import { publicPhotoUrl, type PublicShop } from "@/lib/shops/publicShop";
 
 type PublicItem = PublicShop["items"][number];
@@ -35,7 +36,7 @@ export default function PublicShopItemSheet({ item, signupTo, onClose }: { item:
               )}
               <div className="space-y-0.5">
                 <p className="text-base font-bold">{item.has_options ? `From ${formatItemPrice(item.price_cents)}` : formatItemPrice(item.price_cents)}</p>
-                <p className="text-ds-11 text-muted-foreground">{SHOP_ITEM_TYPE_LABEL[item.subtype] ?? "Item"} · {readinessLabel(item)}</p>
+                <p className="text-ds-11 text-muted-foreground">{shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? "Item")} · {readinessLabel(item)}</p>
               </div>
               {item.description.trim() && <p className="whitespace-pre-line break-words text-ds-13">{item.description}</p>}
               {item.home_kitchen && (

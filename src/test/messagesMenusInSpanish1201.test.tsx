@@ -6,7 +6,7 @@
  * Not in this change: the Block dialog itself (BlockUserDialog, shared with #52's profile) and the Edit dialog's
  * Cancel.
  *
- * @mutate src/components/richMessageInput/ViolationDialog.tsx |   if (types.some((t) => t === "phone_number" \|\| t === "email")) return wordInLang("msg.vd.titlePrivate", "Kept private for now"); |   if (types.some((t) => t === "phone_number" \|\| t === "email")) return "Kept private for now";
+ * @mutate src/components/richMessageInput/ViolationDialog.tsx |   if (types.some((t) => t === "phone_number" \|\| t === "email")) return wordInLang("msg.vd.titleOn", "Let's keep it on Helpr"); |   if (types.some((t) => t === "phone_number" \|\| t === "email")) return "Let's keep it on Helpr";
  * @mutate src/components/messages/MuteSheet.tsx |                 {wordInLang(`msg.mt.${preset.id}`, preset.label)} |                 {preset.label}
  * @mutate src/lib/threadMutes.ts |   if (hours < 24) return wordInLang("msg.mt.forH", `Muted for ${hours}h`, { n: hours }); |   if (hours < 24) return `Muted for ${hours}h`;
  * @mutate src/components/messages/InboxMenus.tsx |             {wordInLang(`msg.tab.${key}`, INBOX_TAB_LABEL[key])} |             {INBOX_TAB_LABEL[key]}
@@ -51,7 +51,7 @@ describe("audit 12-1 #53: chat and inbox menus in Spanish", () => {
 
   it("English: the blocked-message dialog reads the old words", () => {
     render(<ViolationDialog violations={scanMessage("call me at 337-555-0199")} onOpenChange={() => {}} />);
-    expect(screen.getByText("Kept private for now")).toBeTruthy();
+    expect(screen.getByText("Let's keep it on Helpr")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Edit message" })).toBeTruthy();
   });
 
@@ -61,7 +61,7 @@ describe("audit 12-1 #53: chat and inbox menus in Spanish", () => {
     const found = scanMessage("text me 337-555-0199");
     expect(found.length).toBeGreaterThan(0);
     render(<ViolationDialog violations={found} onOpenChange={() => {}} />);
-    expect(screen.getByText("Se mantiene privado por ahora")).toBeTruthy();
+    expect(screen.getByText("Mantengámoslo en Helpr")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Editar el mensaje" })).toBeTruthy();
     const text = document.body.textContent ?? "";
     for (const w of ["detected", "wasn't sent", "Remove or reword", "Edit message", "can't be sent"]) expect(text, w).not.toContain(w);

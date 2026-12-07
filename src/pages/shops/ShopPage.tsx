@@ -1,7 +1,32 @@
-import AppPage from "@/components/AppPage";
-import ShopView from "@/components/shops/ShopView";
-import PublicShopView from "@/components/shops/PublicShopView";
+import { Suspense } from "react";
+import ShopPageLoading, { ShopPageChecking, ShopPageReads } from "@/components/shops/ShopPageLoading";
+import { lazyWithPreload } from "@/lib/lazyWithPreload";
 import { useFeatureStatus } from "@/hooks/useFeature";
+import { ShopsCheckFailed } from "@/components/shops/shopsUi";
+
+// SHO-156: each view is its own chunk, so a signed-out visitor never downloads the ordering and checkout code.
+// The reads start beside it (ShopPageReads), and for a member while the switch answer is still on its way.
+const MemberChunk = lazyWithPreload(() => import("@/components/shops/ShopView"));
+const PublicChunk = lazyWithPreload(() => import("@/components/shops/PublicShopView"));
+const preloadMember = () => MemberChunk.preload();
+
+function ShopView() {
+  return (
+    <>
+      <ShopPageReads view="member" />
+      <Suspense fallback={<ShopPageLoading />}><MemberChunk /></Suspense>
+    </>
+  );
+}
+
+function PublicShopView() {
+  return (
+    <>
+      <ShopPageReads view="public" />
+      <Suspense fallback={<ShopPageLoading />}><PublicChunk /></Suspense>
+    </>
+  );
+}
 
 /**
  * /shops/:id is open to anyone with the link (SH2b, owner 2026-10-19). A
@@ -17,11 +42,10 @@ import { useFeatureStatus } from "@/hooks/useFeature";
  */
 export default function ShopPage() {
   const { settled, lastAnswer } = useFeatureStatus("shops");
+  // SHO-006: a member whose switch read failed (no answer yet) gets Try again, not the public page's "opens soon".
+  const { failed, tryAgain } = useFeatureStatus("shops");
   if (lastAnswer === true) return <ShopView />;
+  if (failed && lastAnswer === null) return <ShopsCheckFailed title="Shop" backTo="/" sectionRoot={false} onRetry={tryAgain} />;
   if (settled) return <PublicShopView />;
-  return (
-    <AppPage title="Shop" backTo="/">
-      <p className="sr-only" role="status">Loading</p>
-    </AppPage>
-  );
+  return <ShopPageChecking preloadMember={preloadMember} />;
 }

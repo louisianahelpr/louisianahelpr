@@ -1,19 +1,18 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { ListRow } from "@/components/ui/ListRow";
 import { useNavigate } from "react-router-dom";
-import { Zap, Info, ChevronRight, ChevronDown } from "lucide-react";
+import { Info, ChevronRight, ChevronDown } from "lucide-react";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import { Skeleton } from "@/components/ui/skeleton";
-import { instantPayoutFeeLabel, instantPayoutMinLabel } from "@/lib/instantPayoutFee";
 import { helperTakeHomeDollars, sumHelperTipDollars } from "@/lib/helperEarnings";
 import { tierFeePercent, profileHasPerk } from "@/lib/subscriptionTiers";
 import { EarningsExport } from "@/components/EarningsExport";
 import InstantPayoutDialog from "@/components/InstantPayoutDialog";
-import ProUpgradeSheet from "@/components/ProUpgradeSheet";
+import { InstantPayoutUpgradeSheet } from "@/components/profile/earningsTab/InstantPayoutUpgradeSheet";
 import { use1099kBanner } from "@/components/profile/earningsTab/use1099kBanner";
 import { hasPayoutToCelebrate } from "@/components/wallet/payoutCelebrationGate";
 import { EarningsForecastCard } from "@/components/profile/EarningsForecastCard";
-import { EarningsNoAccountHold, EarningsPageSkeleton, EarningsPayoutSetupSkeleton, EarningsWalletBones } from "@/components/profile/earningsTab/EarningsPageSkeleton";
+import { EarningsNoAccountHold, EarningsPageSkeleton, EarningsPayoutAccountBones, EarningsPayoutSetupSkeleton, EarningsWalletBones } from "@/components/profile/earningsTab/EarningsPageSkeleton";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { HelperStreakBadge, streakShows, useHelperStreak } from "@/components/profile/HelperStreakBadge";
 import { useArrivalGate } from "@/hooks/useArrivalGate";
@@ -28,6 +27,7 @@ import type { EarningsTabProps } from "@/components/profile/earningsTab/types";
 import {
   completedWithin,
   firstPayoutFeeDueFrom,
+  formatCents,
   earnedDollarsWithLedger,
   isEarnedJob,
   paidOutDollars,
@@ -35,7 +35,7 @@ import {
 } from "@/components/profile/earningsTab/earningsTabHelpers";
 import { useEarningsData } from "@/components/profile/earningsTab/useEarningsData";
 import { usePayoutsCsvExport } from "@/components/profile/earningsTab/usePayoutsCsvExport";
-import { EarningsToolsMenu } from "@/components/profile/earningsTab/EarningsToolsMenu";
+import { EarningsToolsMenu, TaxDownloadLink } from "@/components/profile/earningsTab/EarningsToolsMenu";
 import { type EarningsRange } from "@/components/profile/earningsTab/EarningsRangeToggle";
 import { EarningsSummaryCard } from "@/components/profile/earningsTab/EarningsSummaryCard";
 import { DeclutterSalesEarned } from "@/components/profile/earningsTab/DeclutterSalesEarned";
@@ -58,6 +58,7 @@ import { SectionRule } from "./SectionRule";
 import { usePayoutSetupHireStatus } from "@/hooks/usePayoutSetupHireAllowed";
 import { usePayoutChecking } from "@/hooks/usePayoutChecking";
 import { payoutAccountReady } from "@/lib/payoutAccountReady";
+import { usePayoutAccountState } from "@/components/payouts/usePayoutAccountState";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enMoneyPages";
 // MERGED IN 2026-08-19 (owner request, stated three times): "My earnings",
@@ -96,6 +97,8 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   const streakState = useHelperStreak(helperId);
   const [payoutDialogOpen, setPayoutDialogOpen] = useState(false);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
+  // FTU-0702: whether the week projection card drew; the Week caption shows only then.
+  const [weekProjectionShown, setWeekProjectionShown] = useState(false);
   // Instant Payout comes with ANY paid membership — Basic and up (see
   // TIER_PERKS.basic). Free helpers see a paywall when they tap Cash out.
   // Subscription must be active (not expired) to count; a NULL expiry on a
@@ -160,7 +163,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   // PayoutSetupForm reads, so starting it here adds no request and the answer is usually in before the bones paint.
   const { allowed: payoutHireAllowed, settled: payoutHireSettled } = usePayoutSetupHireStatus();
   const stripeAnswered = !stripeLoading && !stripeError;
-  const showConnect = stripeAnswered && !stripeData?.connected;
+  const showConnect = stripeAnswered && (!stripeData?.connected || !stripeData.payouts_enabled); // JOB-327: unfinished setup stays on top
   // Q1816 / Q169: with no payout account, everything below the money tiles waits on ONE skeleton until the Stripe
   // status, the hire answer and (when the connect card is coming) PaymentTab's own reads are all in, then paints in
   // one commit. Before, the slot's bones took the note's shape, grew to the connect card's when the hire answer
@@ -181,6 +184,8 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   // the payment_status half: money committed (`payout_pending`) or moved
   // (`released`). See the state table in earningsTabHelpers.ts.
   const completedJobs = earningsJobs.filter(isEarnedJob);
+  // FTU-1377: anything to download (earned job, sale payout, Stripe payout); with none the download items stay hidden.
+  const hasExportable = completedJobs.length > 0 || (salePayouts?.length ?? 0) > 0 || (stripeData?.payouts?.length ?? 0) > 0;
   const feeDue = firstPayoutFeeDueFrom(completedJobs, firstPayoutFee);
   const inProgressJobs = earningsJobs.filter((j) => j.status === "in_progress");
   // Take-home per job: helperEarnings.ts (a group helper sees only their share,
@@ -193,19 +198,14 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   // bucket) shows ONCE, in board 51's "Coming to you" tile at the top of this page (HomeMoneyTiles over
   // useHomeMoney -> earningsTabHelpers.comingToYou). It mounts with or without a payout account.
 
-  // Helper-milestone retention nudges — one-shot toasts at meaningful
-  // job/earnings/streak thresholds. Pulls from stats already computed
-  // above; the five-star streak is read from the React Query cache
-  // populated by <HelperStreakBadge /> below. Closes #120.
+  // Helper-milestone nudges (#120): one-shot toasts at job/earnings/streak thresholds, from the stats above and
+  // the five-star streak <HelperStreakBadge /> caches below.
   useHelperMilestones({
     helperId,
     completedJobCount: completedJobs.length,
     totalEarningsDollars: paidOutDollars(payoutLedger),
-    // Gates whether a milestone is still worth celebrating. `earningsJobs`
-    // arrives newest-first, so the first completed row is the latest
-    // completion. `poster_completed_at` is the moment the job actually became
-    // completed (the poster's approval is the terminal step); `updated_at` is
-    // the fallback for older rows written before that column existed.
+    // Is a milestone still worth celebrating: `earningsJobs` is newest-first, so row 0 is the latest completion
+    // (`poster_completed_at`, the poster's approval; `updated_at` for rows older than that column).
     lastCompletedAt:
       completedJobs[0]?.poster_completed_at ?? completedJobs[0]?.updated_at ?? null,
   });
@@ -216,13 +216,9 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
      into the forward-looking cards those ranges fold in (see EarningsRangeToggle). */
   const [range, setRange] = useState<EarningsRange>("lifetime");
 
-  /* THE FIGURES <EarningsSummaryCard /> ACTUALLY PRINTS, scoped to `range`.
-     Until 2026-08-31 the range toggle scoped nothing: the headline total, the
-     job count and the tips figure were lifetime under every option, so "This
-     Year" was a no-op and "This Week" printed a lifetime total under a label
-     that said otherwise. `rangeStartMs` buckets by completion timestamp, so
-     "This Week" means one week.
-     The milestone hook reads paidOutDollars (JOBS2-40), a lifetime fact that must not follow the toggle. */
+  /* THE FIGURES <EarningsSummaryCard /> PRINTS, scoped to `range` (until 2026-08-31 every option showed lifetime
+     figures). `rangeStartMs` buckets by completion time. The milestone hook reads paidOutDollars (JOBS2-40), a
+     lifetime fact that must not follow the toggle. */
   const rangeSince = rangeStartMs(range);
   const rangeJobs = completedWithin(completedJobs, rangeSince);
   const rangeTipRows =
@@ -238,10 +234,12 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   // 1099-K banner: shown once YTD payouts cross the federal gross threshold, dismissible per user per year.
   const { ytdYear, show1099Banner, dismiss1099Banner } = use1099kBanner(helperId, stripeData?.payouts);
 
-  /* Stripe-backed bones: each part holds its own slot while Stripe answers.
-     Drawn only for a profile with a Stripe account (data-aware, owner
-     2026-10-03): without one there is no wallet and no bank payouts. */
+  /* Stripe-backed bones: each part holds its own slot while Stripe answers. Drawn only for a profile with a Stripe
+     account (data-aware, owner 2026-10-03): without one there is no wallet and no bank payouts. */
   const stripeBones = stripeLoading && hasStripeAccount;
+  const payoutsOnHint = payoutAccountReady(profile); // JOB-327 review: while Stripe answers, picks top or floor bones
+  const topSlot = showConnect || (stripeBones && !payoutsOnHint);
+  const walletAcct = usePayoutAccountState(!!stripeData?.connected && !stripeData.payouts_enabled); // FTU-1338 / JOB-324
   // Which half is on screen, and the scroll to the payout account once its block is in (FTU-1347 / FTU-0671 / FTU-1371).
   const bankBlockReady = !holdBody && (showConnect ? connectSettled : pageReady && stripeAnswered && !!stripeData?.connected);
   const { view, setView, chooseView, decideOpenView, viewDecided, scrollToPayoutAccount } = useMoneyOpenView(bankBlockReady);
@@ -261,6 +259,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
             onExportPdf={() => setExportDialogOpen(true)}
             onExportCsv={handleExportCSV}
             onNavigatePayment={scrollToPayoutAccount}
+            hasExportable={hasExportable}
           />
         }
       />
@@ -276,13 +275,8 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
       {/* FTU-0670 / DEC-291: "back from Stripe", above the tiles so it is seen whether the bank card is at the top or the floor. */}
       <ConnectReturnBanner />
 
-      {/* One-time "you got paid" celebration. Pulls from the
-          payout_transfers ledger already loaded above, so no extra
-          Supabase read. Suppression is per-device via safeStorage. */}
-      {/* Floats OVER the page instead of sitting in the flow: it appears
-          after the ledger loads and auto-dismisses, and in the flow both of
-          those moments shoved the whole page down and back up (VN-3, measured
-          as the last layout shift on a cold load). */}
+      {/* One-time "you got paid" celebration from the payout ledger above (no extra read; per-device suppression).
+          Floats OVER the page: in the flow, appearing and auto-dismissing shoved the page (VN-3, last cold-load shift). */}
       <div className="relative h-0 z-20">
         <div className="absolute inset-x-0 top-0">
           {celebrate && (
@@ -317,13 +311,10 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
         <OpenOnSpent userId={user.id} earnedAny={earningsJobs.length > 0 || tips.length > 0 || (salePayouts?.length ?? 0) > 0} onDecide={decideOpenView} />
       )}
 
-      {/* NOT CONNECTED YET: the connect card sits at the top of both halves,
-          because it is the one thing a helpr can act on. `!stripeError`
-          matters: a failed status fetch is NOT "not connected" (it has its own
-          retry banner). Mounted so its reads run and hidden until they settle;
-          until then, with no Stripe account on the profile row, its
-          data-aware bones hold the slot (owner, 2026-10-03). */}
-      {showConnect && (
+      {/* NOT SET UP YET (no account, or payouts not on): the card sits at the top of both halves, the one thing to act on.
+          A failed status fetch is NOT "not connected" (own retry banner). Mounted so its reads run, hidden until they
+          settle; until then data-aware bones hold the slot (owner 2026-10-03; account holders: JOB-327 review). */}
+      {topSlot && (
         <div id="earnings-bank-connect" hidden={!connectSettled || holdBody}>
           <Suspense fallback={null}>
             <PaymentTab onSettled={markConnectSettled} />
@@ -334,6 +325,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
       {holdBody && <EarningsNoAccountHold />}
       {!holdBody && (<>
       {!hasStripeAccount && (stripeLoading || (showConnect && !connectSettled)) && <EarningsPayoutSetupSkeleton hireAllowed={payoutHireAllowed} />}
+      {hasStripeAccount && topSlot && !connectSettled && <EarningsPayoutAccountBones />}
 
       {/* 1099-K banner — appears once YTD payouts cross the federal gross
           threshold (FORM_1099K_GROSS_THRESHOLD_DOLLARS). Quiet, dismissible
@@ -366,6 +358,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
           onCashOut={() => setPayoutDialogOpen(true)}
           onUpgrade={() => setUpgradeOpen(true)}
           onFinishSetup={scrollToPayoutAccount}
+          accountState={walletAcct}
         />
       ) : stripeBones ? <EarningsWalletBones /> : null}
 
@@ -418,6 +411,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
             tipsDollars={rangeTips}
             tipCount={rangeTipRows.length}
             inProgressCount={inProgressJobs.length}
+            weekProjectionShown={weekProjectionShown}
           />
 
           <DeclutterSalesEarned rows={salePayouts ?? []} failed={!!salesError} onRetry={() => refetchSales?.()} onSetUp={scrollToPayoutAccount} payoutChecking={salesPayoutChecking} />
@@ -433,6 +427,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
               feeFallbackPercent={helperFeeFallbackPct}
               // FTU-1358: "Earned so far" is the summary's own week figure (same rows, sales included, in cents).
               earnedSoFarDollars={rangeEarnings + rangeSales.cents / 100}
+              onShownChange={setWeekProjectionShown}
             />
           )}
 
@@ -458,7 +453,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
               2026-10-08: "remove payout", "delete sent to your bank"). */}
           {feeDue > 0 && (
             <p className="text-ds-12 px-1" style={{ color: "hsl(var(--olivewood) / 0.7)" }}>
-              {t("mny.feeDue", { amount: `$${feeDue % 1 === 0 ? feeDue : feeDue.toFixed(2)}` })}
+              {t("mny.feeDue", { amount: formatCents(Math.round(feeDue * 100)) })}
             </p>
           )}
 
@@ -518,11 +513,9 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
             </CollapsibleContent>
           </Collapsible>
 
-          {/* THE PAYOUT ACCOUNT, the floor of the Earned half once connected:
-              the bank account and when the next payout is expected. A helpr
-              who has not connected gets this block at the top instead. It
-              draws its own bones while its Stripe read answers. */}
-          {((stripeAnswered && stripeData?.connected) || stripeBones) && (
+          {/* THE PAYOUT ACCOUNT, the floor of the Earned half once payouts are on (the bank account). Until then this
+              block is at the top. Its own bones while Stripe answers, when the last answer said payouts are on. */}
+          {((stripeAnswered && stripeData?.connected && stripeData.payouts_enabled) || (stripeBones && payoutsOnHint)) && (
             <>
               <SectionRule />
               <section id="earnings-bank-account" className="space-y-4">
@@ -563,36 +556,13 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
               </a>
             </span>
           </p>
+          {/* FTU-1377: the tax download, on its own line under the note, only with something to download. */}
+          {hasExportable && <TaxDownloadLink onClick={() => setExportDialogOpen(true)} />}
         </section>
       )}
       </>)}
 
-      {membershipsOn && <ProUpgradeSheet
-        open={upgradeOpen}
-        onClose={() => setUpgradeOpen(false)}
-        icon={Zap}
-        // Title Case, no full stop — the only popup title in the app that
-        // was sentence-cased with a period, sitting one tap away from
-        // "Cash Out Instantly" (InstantPayoutDialog). Named for what the
-        // sheet does (unlock), not the feature it gates, so the two are
-        // distinguishable when read aloud.
-        title="Unlock instant cash out"
-        body="Skip the 1–2 business day wait. Subscribed Helprs can route earnings to a debit card in about 30 minutes."
-        perks={[
-          "Instant payouts to debit card (~30 min)",
-          // Derived from the instant-payout authority, never hand-typed. This
-          // line used to read "Stripe's standard 3% + $1 fee applies" — a fee
-          // that is neither Stripe's nor charged: instant payout is a flat
-          // percent of the amount cashed out with NO fixed add-on, and at the
-          // $25 floor the invented "+ $1" more than doubled the real fee
-          // ($1.75 quoted vs $0.75 charged).
-          `${instantPayoutFeeLabel()} per instant cash-out · ${instantPayoutMinLabel()} minimum`,
-          "Plus every other subscriber perk on your plan",
-        ]}
-        // Basic unlocks instant payouts (TIER_PERKS.basic) — the paywall
-        // names the CHEAPEST tier that actually opens the gate, not Pro.
-        requiredTier="basic"
-      />}
+      {membershipsOn && <InstantPayoutUpgradeSheet open={upgradeOpen} onClose={() => setUpgradeOpen(false)} />}
 
       <InstantPayoutDialog
         open={payoutDialogOpen}

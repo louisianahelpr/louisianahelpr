@@ -15,6 +15,8 @@ const state = vi.hoisted(() => ({
   toasts: [] as string[],
 }));
 
+// DEC-200 (Q1-18): the Deliver screens read the one-time setup fee; none owed here.
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeKnown: () => true, useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0 }));
 vi.mock("@/components/DateTimeField", () => ({ DateTimeField: () => null }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: (m: string) => state.toasts.push(m), error: vi.fn() }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: undefined }) }));
@@ -80,7 +82,7 @@ beforeEach(() => {
 
 describe("the Helpr's card after the drop-off (deep audit #40)", () => {
   // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {t.status === "delivered" && ( |       {false && (
-  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |             <NextStep className="!text-sm" value={{ who: "you", text: "Pick it up from the seller", by: v.pickup_slot_start ? when(v.pickup_slot_start) : null }} /> |             null
+  // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |             <NextStep className="!text-sm" value={{ who: "you", text: v.source_kind === "shop_delivery" ? tl("ddv.shop.pickItUp") : "Pick it up from the seller", by: v.pickup_slot_start ? when(v.pickup_slot_start) : null }} /> |             null
   // @mutate src/components/declutter/DeclutterDeliveryViews.tsx |             <NextStep className="!text-sm" value={{ who: "you", text: "Take it to the buyer and tap Left at the door" }} /> |             null
   it("the Helpr's next step on a taken delivery, then on the road (owner 11-01)", async () => {
     state.mine = [{ ...TASK, status: "accepted" }];

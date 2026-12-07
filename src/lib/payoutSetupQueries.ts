@@ -28,6 +28,11 @@ export type PayoutAccountStatus = {
   requirements: string[];
   /** DEC-285: this very check cleared an account Stripe no longer accepts, so the member is told why setup is back. */
   cleared?: boolean;
+  /** JOB-324: Stripe's reason payouts are off (rejected.*, under_review, requirements.pending_verification...); null when none. */
+  disabled_reason?: string | null;
+  /** JOB-328: what is overdue, and when Stripe pauses payouts if what is due is not sent (unix seconds). */
+  past_due?: string[];
+  current_deadline?: number | null;
 };
 
 export type PayoutMethod = {

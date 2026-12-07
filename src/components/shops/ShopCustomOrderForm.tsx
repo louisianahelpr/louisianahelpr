@@ -12,7 +12,9 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { DatePickerField } from "@/components/DatePickerField";
 import { openExternalUrl } from "@/lib/openExternalUrl";
-import type { CustomRequest } from "@/lib/shops/customRequests";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
+import { customDayText, type CustomRequest } from "@/lib/shops/customRequests";
 import {
   buyerFeeCents,
   cancelPolicyText,
@@ -23,6 +25,7 @@ import {
   formatCents,
   ORDER_HOLD_TEXT,
   readyDateProblem,
+  type OrderTerms,
   requestCustomOrder,
   SHOP_SERVICE_FEE_INCLUDED,
 } from "@/lib/shops/orders";
@@ -40,12 +43,19 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
   const qc = useQueryClient();
   const shopId = request.shop_id;
   const terms = useQuery({ queryKey: ["shops", "order-terms", shopId], queryFn: () => fetchOrderTerms(shopId) });
-  const [readyDate, setReadyDate] = useState("");
+  const { t: words } = useLanguage();
+  const [pickedDate, setReadyDate] = useState<string | null>(null);
   const [opening, setOpening] = useState(false);
   const t = terms.data;
   const lead = CUSTOM_ORDER_LEAD_DAYS;
-  const dateProblem = t && readyDate ? readyDateProblem(readyDate, t, lead) : null;
-  const firstDate = t ? firstOpenReadyDate(t, lead) : null;
+  // SHO-323: never before the day the shop said it can have it ready (an older price has none: from tomorrow).
+  const readyFrom = request.ready_from ?? null;
+  const problemOn = (iso: string, terms: OrderTerms) => (readyFrom && iso < readyFrom ? "too_soon" : readyDateProblem(iso, terms, lead));
+  const firstDate = t ? firstOpenReadyDate(t, lead, readyFrom) : null;
+  // Starts on the buyer's own need-by day when the shop can make it, else on the shop's first open day.
+  const wanted = request.wanted_date;
+  const readyDate = pickedDate ?? (t && wanted && problemOn(wanted, t) === null ? wanted : readyFrom ? firstDate ?? "" : "");
+  const dateProblem = t && readyDate ? problemOn(readyDate, t) : null;
   const price = request.quote_cents ?? 0;
   // S2-015 (Shops audit 2): the first-time setup fee shop-checkout adds, shown the order sheet's way.
   const setupFeeCents = useFirstPayoutFeeCents();
@@ -95,8 +105,8 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
           id={id("date")}
           value={readyDate}
           onChange={setReadyDate}
-          min={earliestReadyDate(t, lead)}
-          isDateDisabled={(iso) => readyDateProblem(iso, t, lead) !== null}
+          min={[earliestReadyDate(t, lead), readyFrom ?? ""].sort()[1]}
+          isDateDisabled={(iso) => problemOn(iso, t) !== null}
           // Launch pass 1: a custom order can be a service, so the prompt doesn't assume a pickup.
           placeholder={firstDate ? "Pick the day it's ready" : "No open days in the next 90 days"}
           aria-invalid={dateProblem !== null}
@@ -104,14 +114,16 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
         />
         <p id={id("date-help")} className="text-ds-11 text-muted-foreground">
           {dateProblem === "too_soon"
-            ? "Pick a day from tomorrow on."
+            ? (readyFrom ? words("shb.custom.tooSoon", { date: customDayText(readyFrom) }) : "Pick a day from tomorrow on.")
             : dateProblem === "closed"
               ? "The shop doesn't fill orders on that day."
               : dateProblem === "full"
                 ? "That day is full. Pick another day."
                 : dateProblem === "too_far"
                   ? "Pick a day in the next 90 days."
-                  : "Greyed-out days are closed or full."}
+                  : readyFrom
+                    ? words("shb.custom.shopReadyFrom", { date: customDayText(readyFrom) })
+                    : "Greyed-out days are closed or full."}
         </p>
       </div>
       <dl className="space-y-1 text-ds-13">

@@ -50,7 +50,7 @@ export function usePayOver(iso: string | null | undefined): boolean {
  * `times` passes. The cart uses it so a line whose hold or pay time ends with the screen open leaves its checkout then,
  * and the cart is read again, instead of waiting for a refocus or a remount.
  */
-export function useTickAt(times: readonly (string | null | undefined)[], onTick?: () => void): void {
+function useTickAt(times: readonly (string | null | undefined)[], onTick?: () => void): void {
   const [tick, setTick] = useState(0);
   const onTickRef = useRef(onTick);
   useEffect(() => {

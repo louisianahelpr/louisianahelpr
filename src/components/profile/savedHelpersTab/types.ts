@@ -23,6 +23,9 @@ export interface SavedHelper {
       migration 20260609110000 is applied; nullable so older deploys
       return undefined. */
   private_note?: string | null;
+  /** FTU-0633: the categories of the jobs you finished together (20261207040425). Optional: a database before that
+      migration returns none, and the skill filter then reads the skills text alone. */
+  job_categories?: string[] | null;
 }
 
 export interface SavedHelpersTabProps {

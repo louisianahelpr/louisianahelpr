@@ -114,9 +114,12 @@ export function TipPicker({ jobPriceDollars, valueDollars, onChange }: {
   const pct = jobPriceDollars && jobPriceDollars > 0
     ? [10, 15, 20].map((p) => ({ label: `${p}%`, cents: Math.round(jobPriceDollars * p) }))
     : [];
+  // FTU-0436: a small job (price known, under $30) gets $3 / $5 / $10, never a preset bigger than the job;
+  // $5 / $10 / $20 only when there is no price to go by (delivery tips).
+  const dollarPresets = jobPriceDollars && jobPriceDollars > 0 && jobPriceDollars < 30 ? [3, 5, 10] : [5, 10, 20];
   const presets = pct.length > 0 && pct.every((x) => inBounds(x.cents))
     ? pct
-    : [5, 10, 20].map((d) => ({ label: `$${d}`, cents: d * 100 }));
+    : dollarPresets.map((d) => ({ label: `$${d}`, cents: d * 100 }));
   const valueCents = valueDollars === undefined ? undefined : Math.round(valueDollars * 100);
   const presetHit = presets.find((x) => x.cents === valueCents);
   const [other, setOther] = useState(valueCents !== undefined && !presetHit);

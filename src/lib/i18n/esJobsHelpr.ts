@@ -208,7 +208,8 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.a.unsaved": "Guarde su horario abajo para mostrar cuándo está disponible. O actívelo por {n} horas ahora.",
   "jh.a.suggested": "Este es un horario sugerido. Toque Guardar disponibilidad para usarlo.",
   "jh.a.save": "Guardar disponibilidad",
-  "jh.a.whoSees": "Quienes publican ven “Disponible ahora” en sus solicitudes.",
+  "jh.a.whoSees": "Las personas de los trabajos a los que se postula ven “Disponible ahora” en su solicitud.",
   "jh.a.statusFailed": "No pudimos cargar estos dos interruptores.",
   "jh.a.tryAgain": "Intentar otra vez",
+  "jh.ib.doneAfter30": "Puede marcarlo como hecho 30 minutos después de llegar.",
 };

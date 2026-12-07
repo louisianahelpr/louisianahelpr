@@ -107,6 +107,14 @@ describe("Q3-45", () => {
     expect(enJobsSettings["jset.wrapped.label"]).toBe("Your {year} year in review");
   });
 
+  it("V-431: the December share button and share sheet title say year in review, not Wrapped", () => {
+    const src = code("src/pages/profile/HelprWrapped.tsx");
+    expect(src).not.toContain('"Share your Wrapped"');
+    expect(src).not.toMatch(/["'`][^"'`\n]*Helpr Wrapped[^"'`\n]*["'`]/);
+    expect(src).toContain('"Share your year in review"');
+    expect(src).toContain('"Share your Helpr year in review"');
+  });
+
   it("V-432 / V-433: an empty year says what will show and offers Post a job and Find jobs near you", () => {
     const src = code("src/pages/profile/HelprWrapped.tsx");
     expect(src).toContain('emptyYear ? wordInLang("acct.wrapped.emptyHead", "Your year in review will show up here") : "Here\'s how it added up."');

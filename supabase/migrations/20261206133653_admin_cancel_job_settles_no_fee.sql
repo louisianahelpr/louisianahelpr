@@ -21,7 +21,8 @@
 --     already settle a single job's $0 fee from, so an admin's removal refunds the poster in full. A crew needs no row:
 --     no fee shares are written for it, so its ledger prices nothing.
 --   - Writes its own admin_audit_log row (Q76).
--- The waiver reason check gains 'admin_removed'. No fee amount or percentage changes: the poster's own cancel prices
+-- The waiver reason check gains 'admin_removed' (and keeps 'helpr_blocked', JOB-406's 20261206163412, so this file
+-- still applies when that one reached the database first: db push runs with --include-all). No fee amount or percentage changes: the poster's own cancel prices
 -- exactly as before.
 --
 -- Replay-safe: the constraint is dropped and re-added under a guard, CREATE OR REPLACE for the function.
@@ -32,9 +33,9 @@ BEGIN
   IF to_regclass('public.job_cancel_id_waivers') IS NOT NULL THEN
     ALTER TABLE public.job_cancel_id_waivers DROP CONSTRAINT IF EXISTS job_cancel_id_waivers_reason_check;
     ALTER TABLE public.job_cancel_id_waivers ADD CONSTRAINT job_cancel_id_waivers_reason_check
-      CHECK (reason IN ('id_check', 'payee_frozen', 'admin_removed'));
+      CHECK (reason IN ('id_check', 'payee_frozen', 'helpr_blocked', 'admin_removed'));
     COMMENT ON TABLE public.job_cancel_id_waivers IS
-      'A single-Helpr job cancelled with no fee: the poster cancelled before the hired Helpr verified their ID (reason id_check, owner 2026-10-30), or while that Helpr was banned / under an open ban settlement review (reason payee_frozen, Q1415 e), both written by poster_cancel_job; or an admin removed or cancelled the job (reason admin_removed, JOB-562), written by admin_cancel_job. Read by void-cancelled-payments and money-reconciliation.';
+      'A single-Helpr job cancelled with no fee: the poster cancelled before the hired Helpr verified their ID (reason id_check, owner 2026-10-30), or while that Helpr was banned / under an open ban settlement review (reason payee_frozen, Q1415 e), both written by poster_cancel_job; or the hired Helpr blocked the poster (reason helpr_blocked, JOB-406, block_user_and_settle); or an admin removed or cancelled the job (reason admin_removed, JOB-562), written by admin_cancel_job. Read by void-cancelled-payments and money-reconciliation.';
   END IF;
 END;
 $chk$;

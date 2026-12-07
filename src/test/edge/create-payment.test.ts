@@ -2251,7 +2251,7 @@ describe("create-payment edge function", () => {
         expect(scenario.writes.filter((w) => w.table === "jobs")).toHaveLength(0);
       });
 
-      // @mutate supabase/functions/create-payment/index.ts | if (!esc) throw new PublicError("This job isn't waiting on Helpr support, so it can't be approved on behalf of the person who posted it."); | if (false) throw new PublicError("x");
+      // @mutate supabase/functions/create-payment/index.ts | if (!esc \|\| (esc.resolved_at != null && esc.resolution !== "reviewed")) throw new PublicError("This job isn't waiting on Helpr support, so it can't be approved on behalf of the person who posted it."); | if (false) throw new PublicError("x");
       it("refuses a job with no open support request", async () => {
         seedAuth(scenario, ADMIN);
         scenario.rpc.has_role = true;
@@ -2323,6 +2323,44 @@ describe("create-payment edge function", () => {
         scenario.rpc.has_role = true;
         scenario.reads.jobs = { rows: [bothDoneRow({ helper_completed_at: null })] };
         scenario.reads.job_approval_escalations = { rows: [{ job_id: "job-1" }] };
+        const { out } = await releaseAs({ forPoster: true });
+        expect(String(out.error)).toMatch(/hasn't marked this job done/);
+        expect(scenario.writes.filter((w) => w.table === "jobs")).toHaveLength(0);
+      });
+
+      // JOB-566 (fix queue 12-03): Mark reviewed used to end every way to pay the Helpr, while money-reconciliation's
+      // reviewed_approval_still_held still told the admin to approve it from the approval queue.
+      it("JOB-566: approves a request an admin closed with Mark reviewed, and the close write matches that row", async () => {
+        seedAuth(scenario, ADMIN);
+        scenario.rpc.has_role = true;
+        scenario.reads.jobs = { rows: [bothDoneRow()] };
+        scenario.reads.job_approval_escalations = { rows: [{ job_id: "job-1", resolved_at: longAgo, resolution: "reviewed" }] };
+        const { res, out } = await releaseAs({ forPoster: true });
+        expect(res.status).toBe(200);
+        expect(out.bothDone).toBe(true);
+        expect(jobUpdatePayload()?.payment_status).toBe("payout_pending");
+        const closed = scenario.writes.find((w) => w.table === "job_approval_escalations" && w.op === "update");
+        expect(closed?.payload).toMatchObject({ resolved_by: ADMIN.id, resolution: "approved_for_poster" });
+        // Open or reviewed, never a request an approval already closed.
+        expect(closed?.filters).toContainEqual(expect.objectContaining({ op: "or", value: "resolved_at.is.null,resolution.eq.reviewed" }));
+        expect(closed?.filters.some((f) => f.op === "is" && f.column === "resolved_at")).toBe(false);
+      });
+
+      it("JOB-566: still refuses a request an approval already closed", async () => {
+        seedAuth(scenario, ADMIN);
+        scenario.rpc.has_role = true;
+        scenario.reads.jobs = { rows: [bothDoneRow()] };
+        scenario.reads.job_approval_escalations = { rows: [{ job_id: "job-1", resolved_at: longAgo, resolution: "approved_for_poster" }] };
+        const { out } = await releaseAs({ forPoster: true });
+        expect(String(out.error)).toMatch(/isn't waiting on Helpr support/);
+        expect(scenario.writes.filter((w) => w.table === "jobs")).toHaveLength(0);
+      });
+
+      it("JOB-566: a reviewed request still waits for the Helpr's done", async () => {
+        seedAuth(scenario, ADMIN);
+        scenario.rpc.has_role = true;
+        scenario.reads.jobs = { rows: [bothDoneRow({ helper_completed_at: null })] };
+        scenario.reads.job_approval_escalations = { rows: [{ job_id: "job-1", resolved_at: longAgo, resolution: "reviewed" }] };
         const { out } = await releaseAs({ forPoster: true });
         expect(String(out.error)).toMatch(/hasn't marked this job done/);
         expect(scenario.writes.filter((w) => w.table === "jobs")).toHaveLength(0);

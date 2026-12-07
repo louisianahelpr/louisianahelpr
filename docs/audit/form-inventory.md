@@ -42,7 +42,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/admin/AdminGrowthLinks.tsx` | input×4, textarea×1, select×1 | text | 80, 500, 60, 5, 4 | mm-category · Category · Pick a category · mm-title · e.g. Fix a leaking faucet · mm-desc · What needs doing, in a sentence or two. · mm-town |
 | `src/components/admin/AdminIDVReview.tsx` | input×1, textarea×1 | checkbox |  | Note or reason |
 | `src/components/admin/adminJobs/EndSeriesSection.tsx` | textarea×1 |  | 500 | e.g. the poster asked support to stop it |
-| `src/components/admin/adminJobs/JobDetailDialog.tsx` | date/calendar×1 |  |  | chargeback-evidence-due · admin-job-party |
+| `src/components/admin/adminJobs/JobDetailDialog.tsx` | date/calendar×1 |  |  | chargeback-evidence-due · admin-job-party · admin-job-no-cancel |
 | `src/components/admin/adminJobs/RefundJobDialog.tsx` | input×2, textarea×1 | checkbox, number |  | Helpr at fault · Refund amount · Refund reason (optional) · refund-payout-pending |
 | `src/components/admin/adminJobs/RemoveJobDialog.tsx` | textarea×1 |  |  | Reason for cancelling job |
 | `src/components/admin/adminJobs/StatusOverrideDialog.tsx` | textarea×1 |  |  | Reason for status override |

@@ -240,6 +240,14 @@ export const enJobsHelpr = {
   // Q3-23 review (FTU-1131): the empty feed's two buttons (EmptyFeedActions.tsx).
   "jh.empty.postJob": "Post a job",
   "jh.empty.notifyWhenLands": "Notify me when one lands",
+  // FTU-0654 / FTU-1401 (fix queue Q3-34): availability says what the hours do and holds unsaved edits.
+  "jh.a.heading": "Your weekly hours",
+  "jh.a.purpose": "Used by the “During my hours” filter when you browse jobs.",
+  "jh.a.unsavedEdits": "Unsaved changes",
+  "jh.a.leaveTitle": "Leave without saving your hours?",
+  "jh.a.leaveBody": "Your changes to your weekly hours aren't saved yet.",
+  "jh.a.leave": "Leave",
+  "jh.a.stay": "Keep editing",
 } as const;
 
 addEnglish(enJobsHelpr);

@@ -99,7 +99,22 @@ export const QuickReplies = ({
   onSelect, onSend, audience = "helper", jobStatus, wrap = false, hiredHelpr = false, jobDateNeeded, onMarkDone, markOnTheWay,
 }: QuickRepliesProps) => {
   const [showEta, setShowEta] = useState(false);
-  const replies = audience === "poster" ? posterReplies : helperReplies;
+  // FTU-0454: the late chip is for the hired Helpr only (an applicant is not on the way to anything), and never twice:
+  // when the job-step row already carries it as a one-tap chip, the drafting copy is left out.
+  const showSmartReplies = audience === "helper" && hiredHelpr && !!onSend;
+  const smartReplies: QuickReply[] = !showSmartReplies
+    ? []
+    : jobStatus === "in_progress"
+      ? helperSmartRepliesInProgress
+      : jobStatus === "accepted" || jobStatus === "assigned"
+        ? helperSmartRepliesAccepted
+        : [];
+  const replies =
+    audience === "poster"
+      ? posterReplies
+      : helperReplies.filter(
+          (qr) => qr.label !== "msg.qr.late5" || (hiredHelpr && !smartReplies.some((s) => s.label === qr.label)),
+        );
   // JOB-537: On my way is a job step, not words. Only the hired Helpr, on a hired job (not started yet), on its day,
   // and only when this screen can set the step on the server before the chat line goes out.
   const showEnRoute =
@@ -112,14 +127,7 @@ export const QuickReplies = ({
   // "assigned" is a legacy conversation alias for the offered-not-yet-
   // confirmed window (kept consistent with the chat-header chip in
   // ChatView), so it shares the "accepted" smart-reply set.
-  const showSmartReplies = audience === "helper" && !!onSend;
-  const smartReplies: QuickReply[] = !showSmartReplies
-    ? []
-    : jobStatus === "in_progress"
-      ? helperSmartRepliesInProgress
-      : jobStatus === "accepted" || jobStatus === "assigned"
-        ? helperSmartRepliesAccepted
-        : [];
+  // (smartReplies is worked out above, with the drafting chips, so the late chip shows once.)
 
   const handlePick = (qr: QuickReply) => {
     if (qr.mode === "send" && onSend) {

@@ -98,6 +98,9 @@ export const enChatParts = {
   "cp.sosShareNoLoc": "I have a Louisiana Helpr job going on. My phone couldn't share my location, so please check in with me.",
   // FTU-1147 (fix queue 12-03 Q3-15 review): the seller's manager (manager mode, the messages part) reads the order chat too.
   "cp.ot.manager": " {name} helps the seller and can read it.",
+  // FTU-0383: the safety sheet's support row names the team, not "Helpr" (the worker everywhere else).
+  "cp.sosTalk": "Talk to Louisiana Helpr support",
+  "cp.sosTalkSub": "Our team reads every message. This doesn't message your Helpr.",
 } as const;
 
 addEnglish(enChatParts);

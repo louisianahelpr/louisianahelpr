@@ -379,7 +379,7 @@ export default function ShopEditView() {
       <SuggestCategory area="shops" />
     </div>
     <div className="space-y-1.5">
-      <p className="flex items-baseline gap-1"><Label htmlFor="shop-about">{t("sed.about")}</Label><OptionalMark /></p>
+      <Label htmlFor="shop-about">{t("sed.about")} <OptionalMark /></Label>
       <Textarea id="shop-about" value={form.about} maxLength={2000} rows={5} placeholder={t("sed.aboutPlaceholder")} onChange={(e) => set("about", e.target.value)} {...invalidProps("about", errors)} />
       <FieldError field="about" errors={errors} />
       <p className="text-ds-11 text-muted-foreground">{t("sed.aboutHint")}</p>

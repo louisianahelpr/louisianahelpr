@@ -18,9 +18,12 @@
  * @mutate src/components/shops/ShopEditView.tsx | <legend className="text-ds-13 font-medium">{t("sed.parishes")} <OptionalMark /></legend> | <legend className="text-ds-13 font-medium">{t("sed.parishes")}</legend>
  * @mutate src/components/shops/ShopEditView.tsx |         <p className="text-ds-11 text-muted-foreground">{t("sed.sosHelp")}</p>\n |
  * @mutate src/components/shops/ShopEditView.tsx |  placeholder={t("sed.aboutPlaceholder")} |
+ * @mutate src/components/shops/ShopOffersFields.tsx | <Checkbox id="shop-services" checked={form.offersQuotes} | <Checkbox id="shop-services" checked={false}
+ * @mutate src/components/shops/ShopHoursFields.tsx | {t("sed.hours")} <OptionalMark /> | {t("sed.hours")}
+ * @mutate src/components/shops/ShopEditView.tsx | <Label htmlFor="shop-about">{t("sed.about")} <OptionalMark /></Label> | <Label htmlFor="shop-about">{t("sed.about")}</Label><OptionalMark />
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -64,6 +67,7 @@ vi.mock("@/lib/shops/api", async (orig) => ({
   fetchOwnShopIdWhilePaused: async () => null,
   fetchShopCategories: async () => [
     { slug: "bakery", label: "Bakery and cakes", group_slug: "food_to_order", group_label: "Food to order" },
+    { slug: "cleaning", label: "Cleaning", group_slug: "services", group_label: "Services" },
   ],
 }));
 
@@ -164,13 +168,32 @@ describe("Q3-26 open-a-shop form", () => {
     expect(button.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("V-468: About, Parishes and Social pages say (optional); name, category and town do not", async () => {
+  it("V-466: a service chip (Cleaning) never shows without a way to sell a service, and that way is the custom-order switch", async () => {
+    await form();
+    expect(screen.getByRole("radio", { name: "Cleaning" })).toBeTruthy();
+    const services = screen.getByRole("checkbox", { name: /Book you for a service, like cleaning or yard work/ });
+    const custom = screen.getByRole("checkbox", { name: /Ask you for something custom/ });
+    expect(services.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(services);
+    expect(services.getAttribute("aria-checked")).toBe("true");
+    expect(custom.getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(custom);
+    expect(services.getAttribute("aria-checked")).toBe("false");
+    expect(esShopsBrowse["shb.edit.services"]).not.toBe(enShopsBrowse["shb.edit.services"]);
+    expect(esShopsBrowse["shb.edit.servicesHint"]).not.toBe(enShopsBrowse["shb.edit.servicesHint"]);
+    for (const k of ["shb.edit.services", "shb.edit.servicesHint"] as const) {
+      expect(enShopsBrowse[k]).not.toMatch(/—/);
+      expect(esShopsBrowse[k]).not.toMatch(/—/);
+    }
+  });
+
+  it("V-468: About, Parishes, Social pages and Open days and hours say (optional); name, category and town do not", async () => {
     await form();
     const marks = [...document.querySelectorAll("[data-optional-mark]")];
-    expect(marks.length).toBe(3);
-    expect(screen.getByLabelText("About")).toBeTruthy();
-    const about = screen.getByLabelText("About").closest("div") as HTMLElement;
-    expect(within(about).getByText("(optional)")).toBeTruthy();
+    expect(marks.length).toBe(4);
+    // The mark is inside the About label, so the box's name says it.
+    expect(screen.getByRole("textbox", { name: "About (optional)" })).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Open days and hours (optional)" })).toBeTruthy();
     expect(screen.getByRole("group", { name: /Parishes you serve \(optional\)/ })).toBeTruthy();
     expect(screen.getByRole("group", { name: /Social pages \(optional\)/ })).toBeTruthy();
     for (const label of ["Shop or business name", "Town or neighborhood"]) {
@@ -192,7 +215,7 @@ describe("Q3-26 open-a-shop form", () => {
 
   it("V-470: About has an example, and the contact rule says why without scolding", async () => {
     await form();
-    expect(screen.getByLabelText("About").getAttribute("placeholder")).toBe(enShopEdit["sed.aboutPlaceholder"]);
+    expect(screen.getByLabelText("About (optional)").getAttribute("placeholder")).toBe(enShopEdit["sed.aboutPlaceholder"]);
     expect(screen.getByText("Please leave out your phone, email and website. Buyers can message you right here in the app.")).toBeTruthy();
     expect(screen.queryByText(/Shops does not allow contact details/)).toBeNull();
   });

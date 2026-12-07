@@ -560,6 +560,8 @@ export const enShopsBrowse = {
   "shb.pub.join": "Join Louisiana Helpr free",
   "shb.pub.whatIsBefore": "On",
   "shb.pub.whatIsAfter": "you can hire help, find work, or buy and sell. One account, real neighbors.",
+  "shb.edit.services": "Book you for a service, like cleaning or yard work",
+  "shb.edit.servicesHint": "They tell you what they need and you send a price. It goes with the custom box above, so both turn on or off together.",
 } as const;
 
 addEnglish(enShopsBrowse);

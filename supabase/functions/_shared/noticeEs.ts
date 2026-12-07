@@ -514,6 +514,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["{any}: Pickup is {date} at {time}. Put it out by then and post the porch photo.", "{any}: la recogida es el {date} a las {time}. Déjelo afuera para entonces y publique la foto del porche."],
   ["Pickup is {win}.", "La recogida es el {win}."],
   ["{any}: Pickup is {win}.", "{any}: la recogida es el {win}."],
+  // Fix queue 12-03 Q3-48 FTU-1152 (20261207235812): a porch buyer's "Payment received" says to wait until it's out.
+  ["You paid {amount} for {any}. Porch pickup {win}. We'll tell you when it's out. Don't go before then.", "Pagó {amount} por {any}. Recogida en el porche el {win}. Le avisaremos cuando esté afuera. No vaya antes."],
 ];
 
 const MONTHS: Record<string, string> = {

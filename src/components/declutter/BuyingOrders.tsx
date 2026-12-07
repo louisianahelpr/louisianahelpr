@@ -68,7 +68,7 @@ export type BuyerOrderView = {
  */
 export function pickupDayHeld(views: ReadonlyMap<string, Pick<BuyerOrderView, "facts" | "noShow">>): Set<string> {
   const out = new Set<string>();
-  for (const [id, v] of views) if (v.facts.problem || v.noShow) out.add(id);
+  for (const [id, v] of views) if (v.facts.problem || v.noShow || v.facts.sellerConfirmed) out.add(id); // FTU-1145: seller says handed over
   return out;
 }
 
@@ -475,7 +475,7 @@ export function bucketChips(counts: Record<OrderBucket, number>) {
  * action opens it at that control.
  */
 export function BuyerOrderHead({ view, standing, refundOpen = false, refundOffered = false, open, onOpen, onClose, onAction = onOpen, onProblem, onWasThere }: {
-  view: BuyerOrderView; open: boolean; onOpen: () => void; onClose: () => void; /** FTU-0802: "I was there" under the rebook line opens the card's problem form. */ onWasThere?: () => void;
+  view: BuyerOrderView; open: boolean; onOpen: () => void; onClose: () => void; /** FTU-0802: "I was there" under the rebook line opens the card's problem form; FTU-1145: so does "I didn't get it" once the seller says it changed hands. */ onWasThere?: () => void;
   /** DEC-248: inside the 24 hours to check it, "Something wrong?" opens Details at Ask for a refund. */
   onProblem?: () => void;
   /** F366 (rest): a refund still being worked out; the step bar ends on "Refund asked", never "Done". */
@@ -503,7 +503,7 @@ export function BuyerOrderHead({ view, standing, refundOpen = false, refundOffer
       {/* Q2630: a refunded order did not go ahead, so no step bar stopped at "Paid" as if it were still in progress. */}
       {!view.facts.cancelled && <OrderSteps facts={view.facts} refundOpen={refundOpen} refundOffered={refundOffered} />}
       <NextStep value={standing ? { who: "info", text: standing } : view.next} className="!text-ds-14" />
-      {onWasThere && !standing && view.facts.rebook && orderStepAt(view.facts) === 0 && !view.facts.problem && !view.facts.cancelled && !view.facts.done && <Button type="button" variant="link" size="sm" className="px-0 text-sm font-semibold underline decoration-current underline-offset-2 text-[color:inherit]" onClick={onWasThere} data-was-there="">{t("dbuy.nx.wasThere")}</Button>}
+      {onWasThere && !standing && ((view.facts.rebook && orderStepAt(view.facts) === 0) || view.facts.sellerConfirmed) && !view.facts.problem && !view.facts.cancelled && !view.facts.done && <Button type="button" variant="link" size="sm" className="px-0 text-sm font-semibold underline decoration-current underline-offset-2 text-[color:inherit]" onClick={onWasThere} {...(view.facts.sellerConfirmed ? { "data-not-got": "" } : { "data-was-there": "" })}>{t(view.facts.sellerConfirmed ? "dbuy.nx.notGot" : "dbuy.nx.wasThere")}</Button>}
       {/* FTU-1163: the tracker's "Helpr found" step, said once in plain words until the item is picked up. */}
       {view.facts.handover === "delivery" && !view.facts.cancelled && !view.facts.done && orderStepAt(view.facts) <= 1 && <p className="text-ds-12 text-muted-foreground" data-helpr-explained="">{t("dbuy.q4.helprIs")}</p>}
       {lone ? (

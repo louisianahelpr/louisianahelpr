@@ -57,7 +57,7 @@ import type { Job } from "@/components/job-card/activityConstants";
 import { usePageConfirmArrival } from "./usePageConfirmArrival";
 import { usePageMarkFixDone } from "./usePageMarkFixDone";
 import { hiredHelprFace } from "./hiredHelprFace";
-
+import { ApplyNextLine, HelprPayoutHeldNotice, useHelprPageMore } from "./hiredPageMore";
 import { HAS_HELPR, usePosterPageActions } from "./posterPageActions";
 import { usePosterPageFlows } from "./usePosterPageFlows";
 import { useContinueDayActions } from "./useContinueDayActions";
@@ -154,6 +154,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   const [leaveOpen, setLeaveOpen] = useState(false);
   const sos = useHelprSos(q.data?.job, !isPoster, onCrew ? crewSlot.data ?? null : undefined); // #71; JOB-257 crew slot
   const helprExits = useHelprPageExits({ job: q.data?.job, userId, hired: !isPoster, onCancelled: () => navigate("/jobs") });
+  const helprMore = useHelprPageMore({ job: q.data?.job, userId, hired: !isPoster, posterName: posterCard.data?.name ?? "", onChanged: () => void q.refetch() }); // FTU-0514
   const arrival = usePageConfirmArrival(isPoster ? q.data?.job : null, helperFirst ?? "");
   // Q2668: the hired Helpr's "Mark it done" on a job sent back for a fix (the Working card's own resolve_revision).
   const fixDone = usePageMarkFixDone(isPoster ? null : id, posterFirst, () => void q.refetch());
@@ -299,9 +300,10 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
     const lead: RowAction = faceIs === "message" && msg ? msg
       : faceIs === "working" ? { ...work, label: doneLocked ? work.label : hiredFace.label }
       : { key: "step", label: hiredFace.label, go: hiredFace.onClick, disabled: !!hiredFace.disabled };
-    // No Open in Jobs on a cancelled job (L27 JA-F2), a paid one (F287) or one awaiting approval (polish 11-27 #112).
+    // No Open in Jobs on a cancelled job (L27 JA-F2), a paid one (F287) or one awaiting approval (polish 11-27 #112);
+    // FTU-1737: nor beside a live tracker step (face.step), which opens the Working card itself (JA-18).
     const waitingApproval = !!job.helper_completed_at && !job.poster_completed_at;
-    const extras = [faceIs === "step" ? seeCase : null, msg, job.status === "cancelled" || job.payment_status === "released" || waitingApproval ? null : work, ...helprExits.actions, sos.action].filter((a): a is RowAction => !!a && a.key !== lead.key);
+    const extras = [faceIs === "step" ? seeCase : null, msg, (faceIs === "step" && !!hiredFace.step && !hiredFace.disabled) || job.status === "cancelled" || job.payment_status === "released" || waitingApproval ? null : work, ...helprExits.actions, ...helprMore.actions, sos.action].filter((a): a is RowAction => !!a && a.key !== lead.key);
     // Continue another day: a set day the Helpr has not confirmed leads; "Not finished? Set a day" sits with the others.
     // A3-44: "Leave series" joins More options only when that makes 2+ items (owner 5:42 PM); else it stays a link.
     const leaveAction: RowAction = { key: "leave-series", label: "Leave series", go: () => setLeaveOpen(true), danger: true };
@@ -378,8 +380,8 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   const approveBy = isPoster && posterWait === "approve" && !instantRelease ? approveDeadlineMs(job) : null;
   const approveLeft = approveBy == null ? null : reviewTimeLeft(approveBy);
   const posterDetails = job.description?.trim() ?? "";
-  // On a phone the details read two lines with "Show more" (mockup 5); a short one has nothing more to show.
-  const detailsLong = posterDetails.length > 90 || posterDetails.includes("\n");
+  // V-114: on a phone the details read up to eight lines, then "Show more"; a short one shows in full.
+  const detailsLong = posterDetails.length > 320 || posterDetails.split("\n").length > 8;
   const helprPrice = isPoster || closedToMe ? null : <HelprPrice job={job} noShow={myApplication.data?.closed_reason === "no_show"} />;
   // Q2599 (owner 11-02, mockup 4 overruled here): the price is in the header row at EVERY width, beside the title
   // block as on a phone; never a separate "Job price" / "Your pay" box in the side card at computer size.
@@ -406,8 +408,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
       titleActions={<>{share}{!isPoster && <ReportJobControl jobId={job.id} posterId={job.customer_id ?? null} posterFirst={posterFirst} hired={isHired} job={job} />}<span ref={setMenuHost} data-job-menu-host="" className="contents" /></>}
     >
       <div data-job-page="" data-layout="v2" className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-x-6 lg:gap-y-5">
-        {/* Audit 11-21 (G14): two real columns from 1024 up, head / Details / tracker / main LEFT, the side card RIGHT from
-            the top (sticky); the capped head beside an empty half is gone. Guard: jobPageHeadKeepsLeftColumn.test.ts. */}
+        {/* Audit 11-21 (G14): two real columns from 1024 up, head / Details / tracker / main LEFT, the side card RIGHT from the top (sticky); the capped head beside an empty half is gone. Guard: jobPageHeadKeepsLeftColumn.test.ts. */}
         <section aria-label={t("jobPage.summary")} data-job-head="" className="space-y-2 lg:col-start-1">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 space-y-1">
@@ -442,12 +443,12 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
               <section aria-labelledby="job-page-details" className={`${CARD} p-4 lg:p-5`}>
                 <h2 id="job-page-details" className="text-ds-16 font-semibold">{t("jobPage.details")}</h2>
                 <p data-details-text="" data-clamped={detailsLong && !detailsOpen ? "" : undefined}
-                  className={`mt-1.5 whitespace-pre-line text-ds-15 leading-relaxed [overflow-wrap:anywhere] ${detailsLong && !detailsOpen ? "line-clamp-2 lg:line-clamp-none" : ""}`}>
+                  className={`mt-1.5 whitespace-pre-line text-ds-15 leading-relaxed [overflow-wrap:anywhere] ${detailsLong && !detailsOpen ? "line-clamp-[8] lg:line-clamp-none" : ""}`}>
                   {posterDetails}
                 </p>
                 {detailsLong && (
                   <Button type="button" variant="link" data-details-more="" aria-expanded={detailsOpen} onClick={() => setDetailsOpen((v) => !v)}
-                    size="sm" className="mt-1 px-0 text-ds-15 font-semibold lg:hidden">
+                    size="sm" className="mt-1 px-0 text-ds-15 font-normal lg:hidden">
                     {detailsOpen ? t("jobPage.showLess") : t("jobPage.showMore")}
                   </Button>
                 )}
@@ -473,7 +474,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
               : !isPoster && onCrew ? crewMemberLine(crewSlot.data, job.status, posterFirst, jobIsOverdue(job)) : null)} />
           {/* JA-34 (audit 11-01): the card's own clock ("28m until the job starts"), so the page knows what its card knows. */}
           {(isPoster || isHired) && job.status === "accepted" && <CountdownRows variant="bare" clocks={collapsedClocks({ ...job, status: job.status }, isPoster)} />}
-          {repost.inline}
+          {repost.inline}{isHired && <HelprPayoutHeldNotice job={job} hired />}{/* FTU-1738 */}
         </section>
         )}
         {noApplicantsCard && <NoApplicantsYet job={job} onBoost={posterFlows.canBoost && !jobIsUnfundedDraft(job) ? posterFlows.boost : null} />}
@@ -507,8 +508,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
           {/* CMP-4: the poster's top 3 with Book now, or who is booked and until when. Nothing when nobody qualifies. */}
           {instantBookOn && isPoster && !job.is_group_job && job.status === "open" && <InstantBookPanel jobId={job.id} />}
           {/* Audit 11-21 (G5): the applicants read failed and the page showed "Pick your Helpr" with no list, no error
-              and no retry, so the poster could not tell whether anyone applied. Say so, with Try again; the tracker's
-              next step waits for the count (hideNext above). */}
+              and no retry, so the poster could not tell whether anyone applied. Say so, with Try again; the tracker's next step waits for the count (hideNext above). */}
           {isPoster && open && applicants.isError && (
             <div data-applicants-error="">
               <ErrorState variant="inline" title="We couldn't load your applicants" body={t("jobPage.checkConnection")} onRetry={() => void applicants.refetch()} />
@@ -516,8 +516,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
           )}
         </div>
 
-        {/* G14: column 2 from row 1 (row-span-4: head, Details, steps, main). Sticky top-2: the scroll area starts under the
-            top bar, so top-24 set the card 88px below the head (166 vs 78 at 1440). */}
+        {/* G14: column 2 from row 1 (row-span-4: head, Details, steps, main). Sticky top-2: the scroll area starts under the top bar, so top-24 set the card 88px below the head (166 vs 78 at 1440). */}
         <aside aria-label={t("jobPage.side")} data-job-side="" className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-2 lg:col-start-2 lg:row-start-1 lg:row-span-4 lg:self-start">
           <section data-job-card="" className={`${CARD} space-y-4 p-4 ${HIDE_WHEN_BLANK} lg:p-5`}>
             {/* CMP-4: the booked Helpr's card, the same one the Working offer card shows (InstantBookingCard). */}
@@ -549,12 +548,12 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
             {/* Owner pick 11-08 (JP2): "Something's not right" and "Not finished? Set a day" are in the "..." menu. */}
             {isPoster && !repost.hideRow && posterActions.row(continueDay.posterLead ?? posterStep ?? posterFinish.lead ?? (seeCase ? { label: seeCase.label, go: seeCase.go } : undefined), [
               ...continueDay.posterExtras,
-              // Area 03 H1: on a no-show the release is a menu row, never the lead.
-              ...(noShowLead && posterFinish.lead ? [{ key: "finish", label: t("jp.markDoneRelease"), go: posterFinish.lead.go, disabled: posterFinish.lead.disabled, inMenu: true }] : []),
+              // Area 03 H1: on a no-show the release is a menu row, never the lead; FTU-0381: nor while the job is under way.
+              ...(posterFinish.inMenu ? [{ key: "finish", label: t("jp.markDoneRelease"), go: posterFinish.inMenu.go, disabled: posterFinish.inMenu.disabled, inMenu: true }] : []),
               ...(posterActions.notRight ? [{ key: "not-right", label: NOT_RIGHT_LABEL, go: posterActions.notRight, inMenu: true }] : []),
               ...(continueDay.setDay ? [continueDay.setDay] : []),
             ], { noCardSteps: continueDay.doneAhead, menuHost })}
-            {continueDay.sheet}{continueDay.missedSheet}{posterFinish.sheet}{hiredFace && helprExits.dialogs}
+            {continueDay.sheet}{continueDay.missedSheet}{posterFinish.sheet}{hiredFace && helprExits.dialogs}{hiredFace && helprMore.dialogs}
             {isPoster && posterActions.panel}
             {hiredRow}
             {/* The one button (Apply, View application, Open in Jobs, Browse jobs) in the same sticky bar (JP2). */}
@@ -569,7 +568,8 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
             {isHired && isSellForMeJob(job.category) && !job.helper_completed_at && hiredFace && (
               <p data-sell-for-me-done-note="" className="text-center text-ds-13 text-muted-foreground">{SELL_FOR_ME_DONE_NOTE}</p>
             )}
-            {/* Not beside an instant booking's "You're booked" (B80), nor to a Helpr already offered it (JA-50). */}
+            {/* V-112: under Apply, that it is free and what happens next. Not beside an instant booking's "You're booked" (B80), nor to a Helpr already offered it (JA-50). */}
+            {primary && viewer.action.kind === "apply" && canApply && <ApplyNextLine posterFirst={posterFirst} />}
             {!isPoster && !isHired && !closedToMe && !instantUntil && viewer.action.kind !== "see_offer" && <p className="text-ds-13 text-muted-foreground">{t("jw.page.addrLater")}</p>}
           </section>
           {/* Helpr Guarantee (owner 2026-10-27), small, under the card (mockups 4 and 5). */}

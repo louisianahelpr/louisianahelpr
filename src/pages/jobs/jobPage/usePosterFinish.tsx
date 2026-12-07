@@ -2,6 +2,7 @@ import { useState } from "react";
 import { PosterFinishSheet } from "@/components/jobs/PosterFinishSheet";
 import { continueDayMissedOpen } from "@/lib/continueDayMissed";
 import { posterFinishOpen, type PosterFinishDay, type PosterFinishJob } from "../../../../supabase/functions/_shared/posterFinish";
+import { completionStalled } from "../../../../supabase/functions/_shared/stalledCompletion";
 import type { PagePrimary } from "./posterPageActions";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobPoster";
@@ -17,7 +18,25 @@ import type { PosterPageFlows } from "./usePosterPageFlows";
  * release is the Posted card's own completeJob with `posterFinishes` (usePosterPageFlows.finish). Never while a refund
  * request waits (that panel is the next step, Q2694).
  * Guard: src/pages/jobs/jobPage/JobPage.test.tsx ("Yusef's job: the set day passed").
+ *
+ * FTU-0381 (fix queue 1203): offered is not the same as stuck. From the start time on, while the Helpr is driving
+ * over or working, the release sits in More options; it leads the row only once the job is really stuck
+ * (posterFinishStuck: the stalled sweep's own rule, completionStalled, on the open continue day's date if there is
+ * one, else the job's), so a first-time poster never reads it as the next step mid-job.
  */
+function posterFinishStuck(job: PosterFinishJob | null | undefined, day: PosterFinishDay, now: Date = new Date()): boolean {
+  if (!job) return false;
+  const openDay = day && (day.status === "proposed" || day.status === "set") && day.new_date ? day : null;
+  return completionStalled({
+    status: job.status ?? null,
+    helper_completed_at: job.helper_completed_at ?? null,
+    poster_completed_at: job.poster_completed_at ?? null,
+    date_needed: openDay ? openDay.new_date : job.date_needed ?? null,
+    start_time: openDay ? openDay.new_start_time : job.start_time ?? null,
+    estimated_hours: null,
+  }, now);
+}
+
 export function usePosterFinish({
   job,
   enabled,
@@ -37,14 +56,18 @@ export function usePosterFinish({
   refundOpen: boolean;
   /** The Helpr never checked in (no-show waits): the confirm warns before releasing (audit 11-21, G15). */
   notArrived?: boolean;
-}): { lead: PagePrimary | null; sheet: React.ReactNode } {
+}): { lead: PagePrimary | null; inMenu: PagePrimary | null; sheet: React.ReactNode } {
   const [open, setOpen] = useState(false);
-  if (!enabled || !job || refundOpen || !posterFinishOpen(job, day)) return { lead: null, sheet: null };
+  if (!enabled || !job || refundOpen || !posterFinishOpen(job, day)) return { lead: null, inMenu: null, sheet: null };
   // The approve sheet's rule (InProgressStep): the job price is the whole release only with no rush fee.
   const jobPrice = !(job.urgent_fee && job.urgent_fee > 0) && job.budget ? Number(job.budget) : null;
   const onContinueDay = !!day && (day.status === "set" || day.status === "proposed");
+  const finish: PagePrimary = { label: t("jp.markDoneRelease"), go: () => setOpen(true), disabled: !flows.ready || flows.completing };
+  // FTU-0381: the lead only once the job is stuck; a no-show wait (Area 03 H1) or a job still under way: More options.
+  const leads = !notArrived && posterFinishStuck(job, day);
   return {
-    lead: { label: t("jp.markDoneRelease"), go: () => setOpen(true), disabled: !flows.ready || flows.completing },
+    lead: leads ? finish : null,
+    inMenu: leads ? null : finish,
     sheet: (
       <PosterFinishSheet
         open={open}

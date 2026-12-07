@@ -200,4 +200,9 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.quotesEmptyNoneTitle": "Todavía no tiene pedidos de cotización",
   "jw.quotesEmptyNoneBody": "¿No sabe cuánto pagar? Pida cotizaciones. Describa el trabajo, y personas de la zona que hacen este tipo de trabajo le mandan su precio. Pedir es gratis, y no tiene que aceptar ninguna.",
   "jw.quotesEmptyPostJob": "Publicar un trabajo",
+  "jw.page.directions": "Cómo llegar",
+  "jw.page.runningLate": "Voy tarde",
+  "jw.page.reportProblem": "Reportar un problema",
+  "jw.page.applyNext": "Postularse es gratis. Quien publicó el trabajo elige a quién contratar y le avisaremos si es usted.",
+  "jw.page.applyNextName": "Postularse es gratis. {name} elige a quién contratar y le avisaremos si es usted.",
 };

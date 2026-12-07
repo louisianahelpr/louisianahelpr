@@ -19,6 +19,8 @@
  * @mutate ios/App/App.xcodeproj/project.pbxproj | fileRef = 0A1B2C3D4E5F600000000020 | fileRef = 0A1B2C3D4E5F600000000099
  * @mutate ios/App/App.xcodeproj/project.pbxproj | path = es.lproj/InfoPlist.strings; | path = es.lproj/Missing.strings;
  * @mutate src/components/landing/LiveJobsSection.tsx |         const { supabase } = await import("@/integrations/supabase/client"); |         const feeWaits = await feeCentsP; const { supabase } = await import("@/integrations/supabase/client");
+ * @mutate src/pages/info/SupportAi.tsx | This might answer it, from our Help center | This might answer it, from our Help Center
+ * @mutate src/lib/i18n/enMoneyPages.ts | "We couldn't find that in our Help center." | "We couldn't find that in our Help Center."
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -281,6 +283,23 @@ describe("Q4-01 landing", () => {
     // Card 1 has no photo; card 2 is the rest of the phone's first row (2 across), so its photo is eager. Cards 3 to 6
     // are below the fold on a phone and stay lazy.
     expect(imgs.map((img) => img.getAttribute("loading"))).toEqual(["eager", "lazy", "lazy", "lazy", "lazy"]);
+  });
+});
+
+describe("Q4-01 support naming", () => {
+  it("FTU-0927: the AI answer boxes name the Help center the way its page title does, never 'Help Center'", async () => {
+    const { enMoneyPages } = await import("@/lib/i18n/enMoneyPages");
+    const { enFrontDoor } = await import("@/lib/i18n/enFrontDoor");
+    const pageTitle = enFrontDoor["fd.help.title"];
+    expect(pageTitle).toBe("Help center");
+    const supportAi = code("src/pages/info/SupportAi.tsx");
+    expect(supportAi).toContain(`This might answer it, from our ${pageTitle}`);
+    expect(enMoneyPages["mny.h.byAi"]).toContain(`from our ${pageTitle}.`);
+    expect(enMoneyPages["mny.h.notFound"]).toBe(`We couldn't find that in our ${pageTitle}.`);
+    // Inventory: every user-facing English line on these two screens that names the help pages.
+    const named = [supportAi, enMoneyPages["mny.h.byAi"], enMoneyPages["mny.h.notFound"]].join("\n");
+    expect(named.match(/Help center/g)?.length ?? 0).toBeGreaterThan(2);
+    expect(named).not.toContain("Help Center");
   });
 });
 

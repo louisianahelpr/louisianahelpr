@@ -228,7 +228,9 @@ describe("every pop-up title is sentence case", () => {
     // back to the train's, the parser read 254, so the train was red); +1 "Block {name}?" (ShopTalk's block confirm).
     // 256 (fix queue 12-3 Q2-02, SHO-069, measured 12-6): +1 "Pause your shop?" (ShopPauseRow's BrandConfirmDialog).
     // 257 (fix queue 12-3 Q2-08, SHO-196): +1 "Couldn't do the work?" (ShopOrderCancel, an at-home service's no-show).
-    expect(all.length).toBe(257);
+    // 260 (land #5169, measured 12-7): +1 "Mark this reviewed?" (AdminApprovalEscalations, fix queue 12-3 Q1-01 JOB-566)
+    // and +2 "Refund the buyer?" / "Pay the seller?" (DeclutterFlaggedSalesCard's BrandConfirmDialog branches, Q1-05).
+    expect(all.length).toBe(260);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

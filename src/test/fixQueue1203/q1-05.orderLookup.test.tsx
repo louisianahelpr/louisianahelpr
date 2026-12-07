@@ -63,7 +63,7 @@ describe("DEC-570: an admin can look up a Declutter order", () => {
     renderCard();
     // Nothing is read before the admin searches.
     expect(rpcMock).not.toHaveBeenCalled();
-    fireEvent.change(screen.getByRole("textbox", { name: "Search Declutter orders" }), { target: { value: "  annie " } });
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search Declutter orders" }), { target: { value: "  annie " } });
     fireEvent.click(screen.getByRole("button", { name: "Search" }));
     await waitFor(() => expect(rpcMock).toHaveBeenCalledWith("declutter_admin_orders", { p_query: "annie", p_include_test: false }));
     const li = (await screen.findByText('"Oak rocking chair"')).closest("li") as HTMLElement;
@@ -83,9 +83,9 @@ describe("DEC-570: an admin can look up a Declutter order", () => {
   it("DEC-570: an order with no refund or payout says so; a 1-character search reads nothing", async () => {
     rpcMock.mockImplementation(async () => ({ data: [order({ status: "paid", refunded_cents: null, refund_status: null, refunded_at: null, payout_status: null, payout_cents: null, payout_sent_at: null, payout_transfer_id: null, problem_status: null, problem_decision: null })], error: null }));
     renderCard();
-    fireEvent.change(screen.getByRole("textbox", { name: "Search Declutter orders" }), { target: { value: "a" } });
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search Declutter orders" }), { target: { value: "a" } });
     expect((screen.getByRole("button", { name: "Search" }) as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.change(screen.getByRole("textbox", { name: "Search Declutter orders" }), { target: { value: "oak" } });
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search Declutter orders" }), { target: { value: "oak" } });
     fireEvent.click(screen.getByRole("button", { name: "Search" }));
     const li = (await screen.findByText('"Oak rocking chair"')).closest("li") as HTMLElement;
     expect(li.textContent).toContain("Paid, not handed over yet.");

@@ -7,6 +7,8 @@
  * SHO-045: since 11-05 every category sells at a set price (20261105235833), so the first box is the price list for
  * makers, services and rentals alike, not "things I make or have". Unticking it on a shop with live items takes them
  * off the shop page (D12), so the form says so before the save.
+ * V-466 (fix queue 12-03 Q3-26 review): the custom box's hint names services (a house cleaning, a yard job), so a
+ * cleaner sees how a job with no set price sells here; a service at a set price is on the price list (sellingHint).
  */
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -54,16 +56,7 @@ export function ShopOffersFields({ form, set, errors, savedSelling, liveItems, n
           <Checkbox id="shop-quotes" checked={form.offersQuotes} onCheckedChange={(v) => set("offersQuotes", v === true)} />
           <Label htmlFor="shop-quotes" className="flex min-h-11 flex-1 flex-col justify-center font-normal leading-snug">
             <span>{t("shb.edit.quotes")}</span>
-            <span className="text-ds-11 text-muted-foreground">{t("shb.edit.quotesHint")}</span>
-          </Label>
-        </div>
-        {/* V-466 (fix queue 12-03 Q3-26): service categories (Cleaning, Lawn and landscaping) sit in the same list as
-            goods, so a cleaner sees how they sell here: buyers book them through the custom-order flow (the same switch). */}
-        <div className="flex items-start gap-2">
-          <Checkbox id="shop-services" checked={form.offersQuotes} onCheckedChange={(v) => set("offersQuotes", v === true)} />
-          <Label htmlFor="shop-services" className="flex min-h-11 flex-1 flex-col justify-center font-normal leading-snug">
-            <span>{t("shb.edit.services")}</span>
-            <span className="text-ds-11 text-muted-foreground">{t("shb.edit.servicesHint")}</span>
+            <span className="text-ds-11 text-muted-foreground">{t("shb.edit.quotesServicesHint")}</span>
           </Label>
         </div>
         {form.offersQuotes && needsSetup && (

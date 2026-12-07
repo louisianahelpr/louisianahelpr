@@ -224,4 +224,6 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.fs.porchShort": "La recogida es en su porche.",
   "sf.fs.settingsAsk": "Cambie sus ajustes de venta cuando quiera en",
   "sf.fs.settingsLink": "los ajustes de Declutter",
+  // Fix queue 12-03 Q3-35 (FTU-1227 / FTU-0874)
+  "sf.gu.body2": "Su anuncio está guardado en este navegador. Regístrese y confirme su correo, y luego vuelva aquí en este mismo navegador para publicarlo.",
 };

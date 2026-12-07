@@ -242,6 +242,8 @@ export const enSellForm = {
   "sf.fs.porchShort": "Pickup is from your porch.",
   "sf.fs.settingsAsk": "Change your selling settings any time in",
   "sf.fs.settingsLink": "Declutter settings",
+  // Fix queue 12-03 Q3-35 (FTU-1227 / FTU-0874): saved in THIS browser, and the guest comes back in it
+  "sf.gu.body2": "Your listing is saved in this browser. Sign up and confirm your email, then come back here in this same browser to post it.",
 } as const;
 
 addEnglish(enSellForm);

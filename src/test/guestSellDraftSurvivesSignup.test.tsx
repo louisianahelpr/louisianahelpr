@@ -168,7 +168,8 @@ afterEach(cleanup);
 describe("a guest's Declutter listing survives sign-up and email verification (owner 11-21)", () => {
   it("a guest fills the listing; it is kept on the device with its photos and nothing reaches the server", async () => {
     await guestFillsAndAsksToPost();
-    expect(screen.getByText(/Your listing is saved on this device/)).toBeInTheDocument();
+    // FTU-1227 / FTU-0874 (fix queue 12-03 Q3-35): kept in THIS browser (Facebook's in-app browser is not Safari).
+    expect(screen.getByText(/Your listing is saved in this browser/)).toBeInTheDocument();
     // The step takes the button's place: one next step on screen.
     expect(screen.queryByRole("button", { name: "Sign up to post" })).toBeNull();
     // Asked after sign-up, not before: no tax box, no settings rows, no address box for a guest.

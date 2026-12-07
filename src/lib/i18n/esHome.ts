@@ -119,4 +119,7 @@ export const esHome: Record<keyof typeof enHome, string> = {
   "home.wait.youApplied": "Usted se postuló · {title}",
   "home.wait.continuing": "Sigue otro día",
   "home.c.openJobs": "{n} trabajos abiertos",
+  "home.cu.paidAt": "Ya pagó · recójalo {day} a las {time}",
+  "home.cu.soldAt": "Vendido · entréguelo {day} a las {time}",
+  "home.cu.soldPorchAt": "Vendido · déjelo afuera para {day} a las {time}",
 };

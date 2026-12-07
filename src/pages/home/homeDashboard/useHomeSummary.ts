@@ -21,7 +21,7 @@ const nearCountsApi = () => loadModule(() => import("./sectionNearCounts"));
 import { whenPageSettled } from "@/lib/routePrefetch";
 import { useFeature, useFeatureStatus } from "@/hooks/useFeature";
 import { useHomeDerive, useNeedsYouTodos } from "./useNeedsYouTodos";
-import { deriveComingUp, notInNeedsYou, type ComingUpItem } from "./comingUp";
+import { deriveComingUp, notInNeedsYou, withPickupTimes, type ComingUpItem } from "./comingUp";
 import "@/lib/i18n/enHome";
 import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
@@ -107,7 +107,8 @@ export function useHomeSummary(user: SupaUser | null) {
   // The to-do list is the ONE the nav badges count (badge = To-do, owner 2026-10-20).
   // onOldCall: the badge's one read (my_badge_reads) seeds the cart and shop-order keys; Home reads them from
   // the cache and fetches them itself only when that section is on its old single call (Blockers 8, 2026-11-03).
-  const { todos, loading: todosLoading, onOldCall } = useNeedsYouTodos(user);
+  // V-077 (Q3-05 review): the Posted read's Helpr names, so a confirm-arrival or approve row names who and which job.
+  const { todos, loading: todosLoading, onOldCall } = useNeedsYouTodos(user, { helperNames: posted.helperNames });
   // The live job and the waiting line come from the same lazily loaded derivations (useNeedsYouTodos.ts, B51).
   const derive = useHomeDerive();
   const homes = useQuery({ queryKey: ["rentals", "my-properties", uid], queryFn: () => rentalsApi().then((m) => (m ? m.fetchMyProperties(uid) : untilReload())), enabled: !!uid && homesOn });
@@ -180,7 +181,8 @@ export function useHomeSummary(user: SupaUser | null) {
       todosLoading: todosLoading && !(posted.loadError || applied.loadError),
       // FTU-0077 (fix queue 12-03): a to-do read failed, so an empty list means nothing; Needs you says it could not check.
       todosFailed: !!(posted.loadError || applied.loadError),
-      todos,
+      // V-086 (Q3-05 review): a pickup left out of Coming up keeps its booked day and time on its Needs you row.
+      todos: withPickupTimes(todos, upcoming),
       /** FTU-0086 (fix queue 12-03): jobs I applied to; the quiet-day "Jobs near you" leaves them out, like the chip count. */
       appliedJobIds: appliedIds,
       // Page settle /home at 375 (builder3g-1115 handoff, shift 2): the section chips' "near you" counts are asked after

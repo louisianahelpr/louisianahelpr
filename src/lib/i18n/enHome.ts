@@ -131,6 +131,10 @@ export const enHome = {
   "home.wait.continuing": "Continuing another day",
   // FTU-0069: the Jobs card's count is every open job in the state, so it never says "near you".
   "home.c.openJobs": "{n} open jobs",
+  // V-086 (Q3-05 review): a booked pickup's Needs you row carries its day and time (Coming up leaves that row out).
+  "home.cu.paidAt": "You paid · pick it up {day} at {time}",
+  "home.cu.soldAt": "Sold · hand it over {day} at {time}",
+  "home.cu.soldPorchAt": "Sold · set it out by {day} at {time}",
 } as const;
 
 addEnglish(enHome);

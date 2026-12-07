@@ -19,6 +19,8 @@ import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/langu
 
 vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ underAge: false, explain: vi.fn(), gate: (_k: string, fn: () => void) => fn }) }));
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => false }));
+// FTU-0069 (Q3-05 review): Jobs near you reads the profile's place (homePlace.ts); useQuery is stubbed here, so no client.
+vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ profile: null }) }));
 vi.mock("@/lib/haptics", () => ({ hapticMedium: vi.fn(), hapticLight: vi.fn() }));
 vi.mock("@tanstack/react-query", async (orig) => ({ ...(await orig<typeof import("@tanstack/react-query")>()), useQuery: () => ({ data: { posted: true, hired: true, finished: false } }) }));
 

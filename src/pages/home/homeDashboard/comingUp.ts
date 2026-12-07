@@ -38,6 +38,8 @@ export interface ComingUpItem {
   time: string | null;
   /** The exact item (spec v2 §4.3: every Coming up row opens it in one tap). */
   to: string;
+  /** A Declutter sale the seller sets out on the porch (V-086: its Needs you line says "set it out", not "hand it over"). */
+  porch?: boolean;
 }
 
 interface ComingUpInputs {
@@ -137,6 +139,7 @@ export function deriveComingUp(i: ComingUpInputs, now: number = Date.now()): Com
       time: timeOf(at),
       // FTU-0097 (fix queue 12-03): one tap opens the order itself (BUY-30's &order= deep link), not the list.
       to: `/declutter?tab=${buyer ? "buying" : "selling"}&order=${encodeURIComponent(orderId)}`,
+      ...(!buyer && lines[0].handover === "porch" ? { porch: true } : {}),
     });
   }
 
@@ -178,4 +181,23 @@ export function notInNeedsYou(
   const waitingTo = waitingJobId ? `/jobs/${waitingJobId}` : null;
   const kept = rows.filter((r) => !ids.has(r.id) && !(waitingTo && r.section === "jobs" && r.to === waitingTo));
   return { rows: kept, inNeedsYou: rows.length - kept.length };
+}
+
+/**
+ * V-086 (fix queue Q3-05 review): notInNeedsYou leaves a booked pickup's Coming up row (`d-<order>`) out, because its
+ * to-do (`dh-<order>`) is in Needs you. That row was the only place Home showed the booked day and time, so the to-do
+ * now carries them ("You paid · pick it up Sat, Dec 5 at 9:00 AM") and opens the order itself, as the row did. A to-do
+ * with no booked slot keeps its own words.
+ */
+export function withPickupTimes<T extends { id: string; meta: string; to: string }>(todos: readonly T[], rows: readonly ComingUpItem[]): T[] {
+  const slots = new Map(rows.filter((r) => r.section === "declutter" && r.id.startsWith("d-") && r.time).map((r) => [r.id.slice(2), r]));
+  const soon = new Set([t("home.day.today"), t("home.day.tomorrow")]);
+  return todos.map((td) => {
+    const r = td.id.startsWith("dh-") ? slots.get(td.id.slice(3)) : undefined;
+    if (!r?.time) return td;
+    // "pick it up today at 9:00 AM": a mid-sentence Today / Tomorrow is lower case; a date keeps its capitals.
+    const day = soon.has(r.day) ? r.day.toLocaleLowerCase(locale()) : r.day;
+    const key = r.role === "buying" ? "home.cu.paidAt" : r.porch ? "home.cu.soldPorchAt" : "home.cu.soldAt";
+    return { ...td, meta: t(key, { day, time: r.time }), to: r.to };
+  });
 }

@@ -9,7 +9,7 @@
  * @mutate src/components/guarantee/HelprGuaranteePanel.tsx |   const by = guaranteeClaimBy(job); |   const by = null as Date \| null;
  * @mutate src/components/guarantee/HelprGuaranteePanel.tsx | timeZone: "America/Chicago", weekday | timeZone: "UTC", weekday
  * @mutate src/lib/i18n/enJobs.ts | If it can't be fixed, we decide whether you get a refund of the job price." | If it can't be fixed, we decide, and a refund is of the job price."
- * @mutate src/components/guarantee/HelprGuaranteePanel.tsx | An admin is deciding this, including whether you get a refund of the job price. | An admin is deciding this. A refund, if any, is of the job price.
+ * @mutate src/components/guarantee/HelprGuaranteePanel.tsx | Helpr support is deciding this, including whether you get a refund of the job price. | Helpr support is deciding this. A refund, if any, is of the job price.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -105,10 +105,10 @@ describe("the poster", () => {
     expect(text).toMatch(/If it can't be fixed, we decide whether you get a refund of the job price\.$/);
   });
 
-  it("F5: while an admin decides, the poster reads the same plain refund wording", async () => {
+  it("F5: while Helpr support decides, the poster reads the same plain refund wording", async () => {
     s.claim = claim({ status: "escalating" });
     const { container } = renderPanel(job(), "me", "poster");
-    expect(await screen.findByText("An admin is deciding this, including whether you get a refund of the job price.")).toBeTruthy();
+    expect(await screen.findByText("Helpr support is deciding this, including whether you get a refund of the job price.")).toBeTruthy();
     expect(container.textContent, "the 'is of the job price' wording is back").not.toMatch(/is of the job price/);
   });
 

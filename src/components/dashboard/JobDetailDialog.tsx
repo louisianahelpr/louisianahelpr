@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useNavigate } from "react-router-dom";
 import { Dialog, DialogContent, DialogHero, DialogBody } from "@/components/ui/dialog";
 import { Repeat, Bookmark, Flag } from "lucide-react";
@@ -470,7 +471,7 @@ const JobDetailDialog = ({
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-ds-12 font-semibold border" style={{ color: "hsl(var(--sage-ink))", borderColor: "hsl(var(--bark) / 0.45)" }}>
                 <Repeat className="w-3 h-3" />
-                {seriesSummary(job as Parameters<typeof seriesSummary>[0]) ?? recurrenceShapeLabel(job as Parameters<typeof recurrenceShapeLabel>[0])}
+                {seriesSummary(job as Parameters<typeof seriesSummary>[0]) ?? recurrenceShapeLabel(job as Parameters<typeof recurrenceShapeLabel>[0])}{` · ${wordInLang("jh.pay.perVisit", "pay is per visit")}`/* FTU-0360 */}
               </span>
               {/* The series terms, before applying (Q407 4). */}
               {!(job as { parent_job_id?: string | null }).parent_job_id && (

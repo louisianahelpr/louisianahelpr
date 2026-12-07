@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/skeletons/JobCardSkeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCachedUserLocation } from "@/hooks/useUserLocation";
+import { useProfileFallbackLocation } from "@/hooks/useProfileFallbackLocation";
 import { compareJobsBySortMode } from "@/lib/smartSort";
 import { useNotifyWhenWorkLands } from "@/hooks/useNotifyWhenWorkLands";
 import { openJobFromPin } from "@/components/browseMap/openJobFromPin";
@@ -25,6 +26,7 @@ import { CompactFeedCard, type CompactCardCommonProps, type JobCardCommonProps }
 import { MainFeedSection } from "@/components/dashboard/MainFeedSection";
 import { JobsEndCard } from "@/components/dashboard/JobsEndCard";
 import { EmptyFeedActions } from "@/components/dashboard/EmptyFeedActions";
+import { BrowseIntroStrip } from "@/components/dashboard/BrowseIntroStrip";
 import { OwnOpenJobsNote } from "@/components/dashboard/OwnOpenJobsNote";
 import { BROWSE_EMPTY_SLOT } from "@/components/sections/browseHeaderSpacing";
 import { ScrollAwaySpacer } from "@/components/sections/ScrollAwayScope";
@@ -78,6 +80,7 @@ export function BrowseTasksFeed({
   setHoveredJobId,
   exclusions,
   mapRefreshKey,
+  profileLocation,
 }: BrowseTasksFeedProps) {
   // Personalize the signed-in empty state — greet by first name instead of
   // the generic "neighbor" the guest screen uses. Falls back to "neighbor"
@@ -92,7 +95,9 @@ export function BrowseTasksFeed({
   const filterLoc = filters.userLoc?.status === "ready"
     ? { lat: filters.userLoc.lat, lng: filters.userLoc.lng }
     : null;
-  const fallbackLoc = filterLoc ?? getCachedUserLocation();
+  // FTU-0355: else the account's own ZIP/parish/stored point, with no device prompt (useProfileFallbackLocation).
+  const profileLoc = useProfileFallbackLocation(profileLocation);
+  const fallbackLoc = filterLoc ?? getCachedUserLocation() ?? profileLoc;
   const userLat = fallbackLoc?.lat ?? null;
   const userLng = fallbackLoc?.lng ?? null;
   const notifyWhenWorkLands = useNotifyWhenWorkLands();
@@ -483,6 +488,7 @@ export function BrowseTasksFeed({
                 (above) so the real rows only ever paint once, already in
                 their settled order. */}
             {/* V-102: what opening a job does, once, above the list (design rule 8: 13px muted, no tooltip). */}
+            {!showFullSkeleton && <BrowseIntroStrip userId={user?.id} />}
             {!showFullSkeleton && (
               <p data-browse-how-to="" className="px-0 lg:px-4 pt-1 lg:pt-3 text-ds-13 text-muted-foreground">
                 {wordInLang("jh.browseHowTo", "Open a job to see the details and apply.")}

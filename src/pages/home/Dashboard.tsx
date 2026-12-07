@@ -487,6 +487,7 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
                     density={density}
                     filters={filters}
                     user={user}
+                    profileLocation={profile}
                     allJobs={allJobs}
                     loadError={loadError}
                     offline={feedOfflineEmpty}

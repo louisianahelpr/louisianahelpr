@@ -92,18 +92,18 @@ export function posterDisputeControls(
   const canEscalate = disputeLive;
 
   const consequenceText = canResolve
-    ? "Resolve & pay to close this out, or escalate to an admin. If nobody settles it in time, Helpr support decides and the payment stays on hold until then."
+    ? "Resolve & pay to close this out, or send it to Helpr support. If nobody settles it in time, Helpr support decides and the payment stays on hold until then."
     : canEscalate
-      ? "Your Helpr opened this, so only they can withdraw it. Escalate to have an admin decide now; otherwise Helpr support takes it when the clock runs out, and the payment stays on hold."
+      ? "Your Helpr opened this, so only they can withdraw it. Escalate to have Helpr support decide now; otherwise Helpr support takes it when the clock runs out, and the payment stays on hold."
       : "Payment stays on hold until this is decided. If nobody settles it in time, Helpr support decides.";
 
   // The clock is stated ONCE, in the trailing sentence, and the branch says
   // only what this poster can do inside it. Three copies of "72 hours" in one
   // paragraph is what escrowTiming.copyParity.test.ts exists to stop.
   const policyText = canResolve
-    ? "Resolve this and release the payment, or escalate it to an admin."
+    ? "Resolve this and release the payment, or escalate it to Helpr support."
     : canEscalate
-      ? "Your Helpr opened this dispute, so only they can withdraw it — escalate it if you want an admin to decide."
+      ? "Your Helpr opened this dispute, so only they can withdraw it. Escalate it if you want Helpr support to decide."
       : "The payment stays on hold until this dispute is decided.";
 
   return {

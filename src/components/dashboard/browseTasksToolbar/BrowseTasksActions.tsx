@@ -3,6 +3,17 @@ import { Bookmark, Search, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SearchTriggerSlot } from "@/components/ui/ScreenHeaderRow";
 import type { useDashboardFilters } from "@/hooks/useDashboardFilters";
+import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
+import { wordInLang } from "@/lib/i18n/inLang";
+
+/**
+ * V-100 (fix queue 1203): at desktop web width Search, Filters and Map also say what they are, like the gear (V-034)
+ * and Help in the top bar. useIsWebDesktop, not an lg: class, so the native WebView on a wide iPad keeps bare icons.
+ * Search's width is FIXED so the slot held open while search is open (SearchTriggerSlot) matches it exactly.
+ */
+const WORDED_ICON_CLASS = "!w-auto gap-1.5 px-3";
+const SEARCH_WORDED_WIDTH = "104px";
+const WORD_CLASS = "text-ds-14 font-semibold";
 
 /**
  * App audit 11-23 H3 (owner 11-21, "no circles on header icons"): an on Search or Filters icon (search open or typed,
@@ -72,6 +83,7 @@ export function BrowseTasksActions({
   onToggleSavedOnly,
   savedCount = 0,
 }: BrowseTasksActionsProps) {
+  const worded = useIsWebDesktop();
   return (
     <>
       {/* Saved moved into the filter sheet on EVERY surface (owner) — it is a
@@ -133,7 +145,7 @@ export function BrowseTasksActions({
           The phone brand row (DashboardTitleBar) unmounts this whole cluster
           instead, so nothing of it is near the ✕ there. */}
       {filters.searchOpen ? (
-        <SearchTriggerSlot width="40px" />
+        <SearchTriggerSlot width={worded ? SEARCH_WORDED_WIDTH : "40px"} />
       ) : (
       <Button
         variant="ghost"
@@ -145,11 +157,14 @@ export function BrowseTasksActions({
            Dashboard's desktop feed strip. */
         data-search-trigger
         onClick={() => { filters.setSearchOpen(!filters.searchOpen); if (filters.filtersOpen) filters.setFiltersOpen(false); }}
-        className={`btn-press focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))] ${filters.searchOpen || filters.searchQuery ? HEADER_ICON_ON : HEADER_ICON_OFF}`}
+        className={`btn-press focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))] ${filters.searchOpen || filters.searchQuery ? HEADER_ICON_ON : HEADER_ICON_OFF}${worded ? " gap-1.5 px-3" : ""}`}
+        // V-100: the worded Search has the SAME width as its held-open slot, so the field's ✕ never lands on it.
+        style={worded ? { width: SEARCH_WORDED_WIDTH } : undefined}
         aria-label="Search jobs"
         aria-expanded={filters.searchOpen}
       >
         <Search className="w-5 h-5" />
+        {worded && <span data-toolbar-word="search" className={WORD_CLASS}>{wordInLang("jh.toolbar.search", "Search")}</span>}
       </Button>
       )}
       <BrowseFiltersButton filters={filters} filtersButtonRef={filtersButtonRef} />
@@ -172,17 +187,19 @@ export function sheetFilterCount(filters: { activeFilterCount: number; searchQue
 
 export function BrowseFiltersButton({ filters, filtersButtonRef }: Pick<BrowseTasksActionsProps, "filters" | "filtersButtonRef">) {
   const count = sheetFilterCount(filters);
+  const worded = useIsWebDesktop();
   return (
     <Button
       ref={filtersButtonRef}
       variant="ghost"
       size="iconCompact"
       onClick={() => { filters.setFiltersOpen(!filters.filtersOpen); if (filters.searchOpen) filters.setSearchOpen(false); }}
-      className={`btn-press relative focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))] ${filters.filtersOpen || count > 0 ? HEADER_ICON_ON : HEADER_ICON_OFF}`}
+      className={`btn-press relative focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))] ${filters.filtersOpen || count > 0 ? HEADER_ICON_ON : HEADER_ICON_OFF}${worded ? ` ${WORDED_ICON_CLASS}` : ""}`}
       aria-label={count > 0 ? `Filters (${count} active)` : "Filters"}
       aria-expanded={filters.filtersOpen}
     >
       <SlidersHorizontal className="w-5 h-5" />
+      {worded && <span data-toolbar-word="filters" className={WORD_CLASS}>{wordInLang("jh.toolbar.filters", "Filters")}</span>}
       {count > 0 && (
         <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-primary text-primary-foreground text-ds-9 font-bold flex items-center justify-center">
           {count}

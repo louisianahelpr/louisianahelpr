@@ -26,7 +26,7 @@ import { DeclutterGallery } from "@/components/declutter/DeclutterGallery";
 import { getCategoryIcon } from "@/lib/categoryIcons";
 import { getCity } from "@/lib/locationUtils";
 import { formatJobDate } from "@/lib/dateUtils";
-import { FactRow, whenLine } from "./jobFacts";
+import { FactRow, seriesVisitsLine, whenLine } from "./jobFacts";
 import { jobEyebrow } from "./jobEyebrow";
 import { useJobPage, useMyInstantBooking, useOfferedToMe, useOwesReview } from "./useJobPage";
 import { seriesSummary } from "@/lib/format";
@@ -430,7 +430,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
               </FactRow>
             ) : town ? <FactRow label={t("jobPage.whereRow")} data-job-town="">{town}</FactRow> : null}
             {/* JOBS-18: every visit, before they apply or answer; the hired Helpr and the poster read it in HiredSeriesSection (A3-44). */}
-            {!isHired && !isPoster && seriesSummary(job) && <FactRow label="Visits" data-job-series="">{seriesSummary(job)}</FactRow>}
+            {!isHired && !isPoster && seriesSummary(job) && <FactRow label="Visits" data-job-series="">{seriesVisitsLine(job)}</FactRow>}
           </dl>
         </section>
 

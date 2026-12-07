@@ -221,4 +221,16 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.offer.next": "Luego agrega su banco y verifica su identidad con Stripe, una sola vez. La dirección aparece aquí cuando quede reservado.",
   "jh.offer.rules": "Usted confirma el día antes. Cancelar dentro de las 24 horas antes del inicio cuenta como una falta.",
   "jh.offer.perVisitShort": "/visita",
+  // Q3-32 (fix queue 1203)
+  "jh.cancel.cardPartKept": "Una pequeña parte de un pago con tarjeta no se puede reembolsar.",
+  "jh.browseIntro.lead": "Gane dinero con trabajitos cerca de usted, o contrate a alguien de la zona para los suyos.",
+  "jh.browseIntro.how": "Postularse es gratis. Si lo eligen, usted acepta la oferta, hace el trabajo y recibe el pago 3 días después de que se apruebe el trabajo.",
+  "jh.browseIntro.howLink": "Cómo funciona",
+  "jh.browseIntro.post": "Publicar un trabajo",
+  "jh.browseIntro.hide": "Ocultar",
+  "jh.pay.perVisit": "el pago es por visita",
+  "jh.pay.perPerson": "el pago es por persona",
+  "jh.toolbar.search": "Buscar",
+  "jh.toolbar.filters": "Filtros",
+  "jh.toolbar.map": "Mapa",
 };

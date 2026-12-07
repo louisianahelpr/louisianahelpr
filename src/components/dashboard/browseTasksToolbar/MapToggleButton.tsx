@@ -1,5 +1,7 @@
 import { Map, MapPinned } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * Show / hide the map column on the desktop website's Browse (Jobs and Declutter, owner 2026-10-28: "declutter
@@ -10,6 +12,8 @@ import { Button } from "@/components/ui/button";
  * would have nothing to show or hide.
  */
 export function MapToggleButton({ visible, onToggle, disabled = false }: { visible: boolean; onToggle: () => void; disabled?: boolean }) {
+  // V-100: at desktop web width the map control also says "Map" (see BrowseTasksActions).
+  const worded = useIsWebDesktop();
   return (
     <Button
       type="button"
@@ -25,9 +29,10 @@ export function MapToggleButton({ visible, onToggle, disabled = false }: { visib
         visible
           ? "ctl-tint text-[hsl(var(--bark))]"
           : "ctl-tint text-muted-foreground hover:text-foreground"
-      }`}
+      }${worded ? " !w-auto gap-1.5 px-3" : ""}`}
     >
       {visible ? <Map className="w-5 h-5" /> : <MapPinned className="w-5 h-5" />}
+      {worded && <span data-toolbar-word="map" className="text-ds-14 font-semibold">{wordInLang("jh.toolbar.map", "Map")}</span>}
     </Button>
   );
 }

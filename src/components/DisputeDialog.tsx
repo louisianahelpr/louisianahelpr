@@ -127,7 +127,7 @@ export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle
     if (!detailsOk) {
       setDetailsFlagged(true);
       hapticError();
-      toast.error("Tell us what happened — an admin decides this from your words.");
+      toast.error("Tell us what happened. Helpr support decides this from your words.");
       return;
     }
     hapticHeavy();
@@ -300,14 +300,15 @@ export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle
     // flight: closing mid-upload hid whether the dispute was filed.
     <Dialog open={open} onOpenChange={(o) => { if (!o && !submitting) onClose(); }}>
       <DialogContent onOpenAutoFocus={(e) => e.preventDefault()}>
-        <DialogHero title="Something's not right" />
+        {/* FTU-0389: "Something's not right" stays on the lighter fix request (NOT_RIGHT_LABEL); this is the formal dispute. */}
+        <DialogHero title="Open a dispute" />
         <div className="space-y-3.5">
           {/* Board 54. The lede says what filing does to the money, per side
               (the per-side detail is in the box below). */}
           <p className="font-sans text-ds-13 leading-relaxed" style={{ color: "hsl(var(--olivewood) / 0.9)" }}>
             {side === "helper"
-              ? "Tell us what went wrong. Nothing moves while this is open."
-              : "Tell us what went wrong. What happens to the payment is below."}
+              ? "Helpr support reads both sides and decides. Nothing moves while this is open."
+              : "Helpr support reads both sides and decides. The payment stays on hold until then."}
           </p>
           {jobTitle && (
             <div className="rounded-2xl bg-card border border-border px-4 py-3">
@@ -351,10 +352,10 @@ export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle
                   2026-10-21): red before anyone typed read as an error they
                   had not made. */}
               {detailsOk
-                ? "An admin reads this to decide."
+                ? "Helpr support reads this to decide."
                 : detailsFlagged
-                ? "Add a sentence or two. An admin decides from your words, so a reason on its own isn't enough."
-                : "An admin decides from your words, so add a sentence or two."}
+                ? "Add a sentence or two. Helpr support decides from your words, so a reason on its own isn't enough."
+                : "Helpr support decides from your words, so add a sentence or two."}
             </p>
           </div>
 
@@ -414,7 +415,7 @@ export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle
                 <>
                   <li>Nothing moves while this is open — the payment is <strong className="not-italic font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>frozen for both of you</strong>.</li>
                   <li>Filing does not speed your payout up. If nobody settles it by the deadline, Helpr support decides, and the payment stays on hold until then.</li>
-                  <li>If the person who posted this job escalates, an admin decides the outcome and nothing releases until they do.</li>
+                  <li>If the person who posted this job escalates, Helpr support decides the outcome and nothing releases until then.</li>
                   <li>Evidence (photos, messages) makes your case stronger.</li>
                   <li>False or frivolous disputes can lead to warnings or suspension.</li>
                   <li>3+ disputes in 30 days flags your account for review.</li>

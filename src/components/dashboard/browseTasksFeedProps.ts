@@ -1,4 +1,5 @@
 import type { Dispatch, Ref, SetStateAction } from "react";
+import type { ProfilePlace } from "@/hooks/useProfileFallbackLocation";
 import type { User as SupaUser } from "@supabase/supabase-js";
 import type { SavedRead } from "@/components/dashboard/SavedOnlyState";
 import type { EnrichedJob } from "@/components/dashboard/types";
@@ -20,6 +21,8 @@ export interface BrowseTasksFeedProps {
   /** Dashboard filter state (from useDashboardFilters). */
   filters: ReturnType<typeof useDashboardFilters>;
   user: SupaUser | null;
+  /** FTU-0355: the signed-in profile's place fields, for a no-prompt distance on the cards (useProfileFallbackLocation). */
+  profileLocation?: ProfilePlace | null;
   /** Full loaded feed — only `.length` is read, for the error-state guard. */
   allJobs: EnrichedJob[];
   /** True once the open-jobs fetch has failed. */

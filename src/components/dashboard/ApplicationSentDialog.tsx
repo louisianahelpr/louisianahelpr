@@ -62,7 +62,8 @@ export function ApplicationSentDialog({
       steps={[
         { key: "applied", label: "You applied", detail: "Today", state: "done" },
         { key: "pick", label: `${who} picks a Helpr`, detail: "We'll let you know if you're picked", state: "now" },
-        { key: "picked", label: name ? `If ${name} picks you` : "If you're picked", detail: "You can message them, and you get the street address once you accept", state: "later" },
+        // FTU-0350 / FTU-1744: being picked is an offer you accept, then a confirm by 2 hours before (JOB-LIFECYCLE owner answer 1).
+        { key: "picked", label: name ? `If ${name} picks you` : "If you're picked", detail: "You get an offer to accept in Jobs, Working. You can message them, and you get the street address once you accept. Then confirm you'll be there by 2 hours before it starts. The first time, accepting also sets up where you get paid.", state: "later" },
         {
           key: "do",
           label: doLabel(sent),

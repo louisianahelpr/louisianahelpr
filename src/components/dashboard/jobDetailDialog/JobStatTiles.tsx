@@ -179,7 +179,8 @@ export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel }: JobStat
                 // (both nouns), but a bare "3" answers no visible question —
                 // the word makes it self-contained.
                 value: open != null ? `${open} spot${open === 1 ? "" : "s"} open` : `${job.helpers_needed} Helprs`,
-                sub: null,
+                // FTU-0360: the figure on a crew job is already each Helpr's share; say so beside the count.
+                sub: wordInLang("jh.pay.perPerson", "pay is per person"),
                 href: null,
                 onClick: undefined,
                 expanded: undefined,

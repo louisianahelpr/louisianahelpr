@@ -10,7 +10,7 @@
 // session stamp. Red first (2026-10-28) against origin/main 6b3206e2bd: the
 // expired draft job stayed (2 rows), and the draft card's tap never set page 2.
 //
-// @mutate src/pages/post-job/useJobSubmit.ts |       if (priorDraftJob && (await cleanupOrphanJob(priorDraftJob, { keptIsExpected: true }))) { |       if (false) {
+// @mutate src/pages/post-job/useJobSubmit.ts |       let priorGone = !!priorDraftJob && (await cleanupOrphanJob(priorDraftJob, { keptIsExpected: true })); |       let priorGone = true;
 // @mutate src/pages/post-job/EntryChoice.tsx |             if (form.loadDraftAndContinue()) form.setFormPage(2); |             form.loadDraftAndContinue();
 // @mutate src/pages/post-job/useJobEntry.ts |     return !!draft.category; |     return false;
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -26,6 +26,7 @@ const server = vi.hoisted(() => ({
   jobInserts: 0,
   deletes: 0,
   paymentCalls: [] as string[],
+  expireCalls: [] as string[],
   photoRemovals: [] as string[],
 }));
 
@@ -82,9 +83,16 @@ vi.mock("@/integrations/supabase/client", () => {
       from,
       auth: { getUser: async () => ({ data: { user: { id: POSTER } } }) },
       functions: {
-        invoke: async (_fn: string, { body }: { body: { jobId: string } }) => {
-          server.paymentCalls.push(body.jobId);
+        invoke: async (_fn: string, { body }: { body: { action?: string; jobId: string } }) => {
           const job = server.jobs.find((r) => r.id === body.jobId);
+          // FTU-1700: create-payment expire_checkout closes an unpaid job's open session (paid for a funded one).
+          if (body.action === "expire_checkout") {
+            server.expireCalls.push(body.jobId);
+            if (!job || job.payment_status !== "unpaid") return { data: { paid: true }, error: null };
+            job.stripe_session_id = null;
+            return { data: { expired: true }, error: null };
+          }
+          server.paymentCalls.push(body.jobId);
           if (job) job.stripe_session_id = `cs_test_${server.paymentCalls.length}`;
           return { data: { url: `https://checkout.stripe.com/c/${body.jobId}` }, error: null };
         },
@@ -149,7 +157,7 @@ const post = async () => {
 
 beforeEach(() => {
   cleanup();
-  server.jobs = []; server.nextId = 1; server.jobInserts = 0; server.deletes = 0; server.paymentCalls = []; server.photoRemovals = [];
+  server.jobs = []; server.nextId = 1; server.jobInserts = 0; server.deletes = 0; server.paymentCalls = []; server.expireCalls = []; server.photoRemovals = [];
   safeStorage.removeItem("helpr_last_job_submit");
   safeStorage.removeItem(DRAFT_CHECKOUT_JOB_KEY);
 });
@@ -172,12 +180,15 @@ describe("F25: posting a picked-up draft never leaves a second job", () => {
     expect(server.jobs.map((r) => r.id)).toEqual(["job-1"]);
   });
 
-  it("an earlier job whose checkout is still live is kept whole (it may be paid any moment); the new one is still fresh", async () => {
+  // FTU-1700 (audit 12-03): keeping it left two live payment pages for one post. Its checkout is closed first
+  // (expire_checkout, which never expires a completed one), and only then is the unpaid row removed. A fault closing
+  // it still keeps it whole: src/test/fixQueue1203/q1-01-draft.test.tsx.
+  it("an earlier job whose checkout is still live is closed first, then removed; the new one is still fresh", async () => {
     priorDraftJob({ stripe_session_id: "cs_live" });
     await post();
-    expect(server.deletes, "a DELETE was sent for a job with a live checkout").toBe(0);
-    expect(server.photoRemovals).toEqual([]);
-    expect(server.jobs.map((r) => r.id)).toEqual(["draft-job", "job-1"]);
+    expect(server.expireCalls, "a DELETE was tried on a job whose checkout was never closed").toEqual(["draft-job"]);
+    expect(server.photoRemovals).toEqual(["draft-job"]);
+    expect(server.jobs.map((r) => r.id)).toEqual(["job-1"]);
     expect(server.paymentCalls).toEqual(["job-1"]);
   });
 

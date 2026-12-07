@@ -119,7 +119,7 @@ describe("signed in, the Holiday gift guides are one tap away (owner 11-19)", ()
   });
 
   it("the desktop photo menu and Home's closable promo card still lead there", () => {
-    expect(src("components/DesktopTopNav.tsx")).toContain('navigate("/gift-guides")');
+    expect(src("components/DesktopTopNav.tsx")).toContain('go("/gift-guides")');
     const home = src("pages/home/HomeDashboard.tsx");
     expect(home).toContain('import("@/components/GiftGuidesPromo")');
     expect(home).toContain('<GiftGuidesPromo where="home" />');

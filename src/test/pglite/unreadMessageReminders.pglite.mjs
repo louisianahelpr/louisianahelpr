@@ -33,6 +33,8 @@ await db.exec(`
     content text, read boolean not null default false, created_at timestamptz not null default now(),
     flagged_hidden boolean default false, is_system boolean default false, team_thread_user_id uuid);
   create table public.thread_mutes (user_id uuid, job_id uuid, other_user_id uuid, mute_until timestamptz);
+  -- JOB-604 (20261206162525): the newest sweep also skips a conversation with a block either way; no blocks here.
+  create table public.user_blocks (blocker_id uuid, blocked_id uuid);
   create table public.notifications (id serial primary key, user_id uuid, title text, message text, type text, link text, job_id uuid);
   create function public.member_display_name(text, text) returns text language sql immutable as
     $f$ select coalesce(split_part($1, ' ', 1) || ' ' || left(split_part($1, ' ', 2), 1) || '.', $2) $f$;

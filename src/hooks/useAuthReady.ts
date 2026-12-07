@@ -128,7 +128,7 @@ export const forceSignedOutSnapshot = () => {
  * Wrapped in try/catch because localStorage THROWS, not returns null, in a
  * private window or when the browser is set to block site data.
  */
-const hasPersistedSession = (): boolean => {
+export const hasPersistedSession = (): boolean => {
   try {
     for (let i = 0; i < window.localStorage.length; i++) {
       const key = window.localStorage.key(i);

@@ -4,7 +4,8 @@
  *   src/test/pglite/q4-45CardSavedNotice.pglite.mjs (DEC-150), src/test/pglite/q4-45FirstScreenLeavesOutOwn.pglite.mjs (DEC-013).
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { readdirSync } from "../helpers/trackedFiles";
 import { join } from "node:path";
 import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";

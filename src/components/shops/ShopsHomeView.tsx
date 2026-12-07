@@ -12,15 +12,12 @@
  */
 import { SectionActionPill } from "@/components/ui/SectionActionPill";
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { ChevronRight, ExternalLink, Share2, ShieldCheck, Store } from "lucide-react";
-import { toast } from "sonner";
-import { getPublicOrigin } from "@/lib/authRedirects";
+import { ChevronRight, ExternalLink, Share2, ShieldCheck } from "lucide-react";
 import { SectionScreen } from "@/components/sections/SectionScreen";
 import { ChoiceSheet } from "@/components/sections/ChoiceFilterRow";
 import { SectionSearchRow } from "@/components/sections/SectionSearchRow";
-import { BrowseEmptyState } from "@/components/ui/BrowseEmptyState";
 import { OfflineEmptyState } from "@/components/ui/OfflineEmptyState";
 import { useFeedPhase } from "@/hooks/useFeedPhase";
 import { SectionTabs, useSectionTab } from "@/components/sections/SectionTabs";
@@ -36,7 +33,10 @@ import ShopMyOrdersView from "./ShopMyOrdersView";
 import ShopDashboardView from "./ShopDashboardView";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
-import { browseShops, fetchMyShopId, fetchShopCardExtras, SHOPS_BROWSE_PAGE, SHOPS_SEARCH_WAIT_MS } from "@/lib/shops/api";
+import { browseShops, fetchMyShopId, fetchShop, fetchShopCardExtras, SHOPS_BROWSE_PAGE, SHOPS_SEARCH_WAIT_MS } from "@/lib/shops/api";
+import { shareShop } from "@/lib/shops/publicShop";
+import { DeclutterMilesFrom } from "@/components/declutter/DeclutterMilesFrom";
+import { browseParamsFrom, browseParamsWith, HowShopsWorks, ShopsBrowseEmpty } from "./ShopsBrowseParts";
 import { Button } from "@/components/ui/button";
 import { ShopBrowseCard } from "./ShopBrowseCard";
 import { shopsErrorMessage } from "@/lib/shops/errors";
@@ -61,32 +61,17 @@ const SHOPS_TABS = [
 const shopsTabs = (t: (k: MsgKey) => string) => SHOPS_TABS.map((x) => ({ value: x.value, label: t(x.labelKey) }));
 const SHOPS_TAB_VALUES = SHOPS_TABS.map((t) => t.value);
 
-/** The public link of a shop. Its own public page is a later change; /shops/:id for now. */
-function shopLink(shopId: string): string {
-  return `${getPublicOrigin()}/shops/${shopId}`;
-}
-
-async function shareShop(shopId: string) {
-  const url = shopLink(shopId);
-  if (typeof navigator.share === "function") {
-    try {
-      await navigator.share({ title: tr("shb.shareTitle"), url });
-      return;
-    } catch (e) {
-      if (e instanceof DOMException && e.name === "AbortError") return; // the member closed the share sheet
-    }
-  }
-  try {
-    await navigator.clipboard.writeText(url);
-    toast.success(tr("shb.linkCopied"));
-  } catch {
-    toast.error(tr("shb.linkCopyFailed"), { description: url });
-  }
-}
-
 /** See my shop + Share my shop, on top of the Shop tab. */
+// SHO-043: the ONE share helper (publicShop.shareShop): without Web Share it copies the link and SAYS so (shareNative's
+// visible confirmation), with the shop's name and what it is. Its page read is the setup card's, so no extra request.
 function MyShopActions({ shopId }: { shopId: string }) {
   const { t } = useLanguage();
+  const shop = useQuery({ queryKey: ["shops", "page", shopId], queryFn: () => fetchShop(shopId) });
+  const categories = useShopCategories();
+  const share = () => {
+    const s = shop.data;
+    void shareShop({ id: shopId, name: s?.name || t("shb.shareTitle"), category_label: s && categories.data ? categoryLabel(categories.data, s.category) : null, area_label: s?.area_label ?? null });
+  };
   return (
     <div className="flex gap-2" data-testid="my-shop-actions">
       <SectionActionPill asChild variant="outline" className="flex-1">
@@ -94,7 +79,7 @@ function MyShopActions({ shopId }: { shopId: string }) {
           <ExternalLink className="w-4 h-4" aria-hidden /> {t("shb.seeMyShop")}
         </Link>
       </SectionActionPill>
-      <SectionActionPill className="flex-1" onClick={() => void shareShop(shopId)}>
+      <SectionActionPill className="flex-1" onClick={share}>
         <Share2 className="w-4 h-4" aria-hidden /> {t("shb.shareMyShop")}
       </SectionActionPill>
     </div>
@@ -173,21 +158,40 @@ export default function ShopsHomeView() {
 
 function ShopsBrowse() {
   const { t } = useLanguage();
-  const [group, setGroup] = useState<string | null>(null);
-  // No location prompt on landing: miles come from what the app already knows.
-  const { origin } = useDeclutterOrigin();
+  // SHO-013: the words and category live in the URL (?q=, ?group=), so Back from a shop finds them; the loaded pages
+  // come back from the query cache under the same key.
+  const [params, setParams] = useSearchParams();
+  const [start] = useState(() => browseParamsFrom(params));
+  const [group, setGroup] = useState<string | null>(start.group);
+  // No location prompt on landing: miles come from what the app already knows. SHO-012: "Use my location" is on the
+  // miles line above the cards (DeclutterMilesFrom), which never says "add your ZIP" when one is on file.
+  // Its explainer speaks for Shops (shops_location), not Declutter.
+  const ask = useDeclutterOrigin(null, "shops_location");
+  const { origin } = ask;
+  const myShop = useQuery({ queryKey: ["shops", "mine"], queryFn: fetchMyShopId });
+  // SHO-003: "Open a free shop" only once the read said there is none, never while it loads or after it failed.
+  const noShop = myShop.isSuccess && !myShop.data;
+  const userId = useAuthReady().user?.id;
   const from = origin.status === "ready" ? { lat: origin.lat, lng: origin.lng } : null;
   const categories = useShopCategories();
   // S043 (Shops audit 11-12): search runs on the server (shops_browse p_query: shop name, category, area and the
   // titles of its live items), a short wait after the last key, so a shop past the loaded page or an item's title
   // is found. The cards already drawn stay while the next answer loads.
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(start.q);
   const words = query.trim().toLowerCase();
-  const [searched, setSearched] = useState("");
+  const [searched, setSearched] = useState(words);
   useEffect(() => {
     const wait = setTimeout(() => setSearched(words), SHOPS_SEARCH_WAIT_MS);
     return () => clearTimeout(wait);
   }, [words]);
+  const typed = query.trim();
+  useEffect(() => {
+    const wait = setTimeout(() => {
+      const next = browseParamsWith(params, typed, group);
+      if (next.toString() !== params.toString()) setParams(next, { replace: true, preventScrollReset: true });
+    }, SHOPS_SEARCH_WAIT_MS);
+    return () => clearTimeout(wait);
+  }, [typed, group, params, setParams]);
   // S043 (Shops audit 11-12): Browse held only the nearest page with no way past it, so search could never reach
   // a shop beyond it. Pages of SHOPS_BROWSE_PAGE (shops_browse's own cap), "Show more shops" asks for the next.
   const shops = useInfiniteQuery({
@@ -209,12 +213,21 @@ function ShopsBrowse() {
     enabled: shops.isSuccess && ids.length > 0,
     placeholderData: keepPreviousData,
   });
-  const loading = origin.status === "pending" || shops.isLoading || categories.isLoading || (ids.length > 0 && extras.isLoading);
+  // SHO-017: the last answer's empty list, held while the next one loads, is not "none": bones (or the offline card),
+  // never an empty state worded for the new filter.
+  const emptyHeld = shops.isPlaceholderData && list.length === 0;
+  const loading = (emptyHeld && shops.fetchStatus !== "paused") || origin.status === "pending" || shops.isLoading || categories.isLoading || (ids.length > 0 && extras.isLoading);
   const [sheetOpen, setSheetOpen] = useState(false);
   // Offline with nothing loaded is never "No shops here yet" (Q571).
   const phase = useFeedPhase(shops);
   // The server already matched the search (S043): every row it sent is shown.
   const shown = list;
+  const groupLabel = group ? (categoryGroups(categories.data).find((g) => g.slug === group)?.label ?? null) : null;
+  const showAll = () => {
+    setQuery("");
+    setSearched("");
+    setGroup(null);
+  };
 
   return (
     <>
@@ -224,6 +237,7 @@ function ShopsBrowse() {
         onChange={setQuery}
         placeholder={t("shb.search")}
         filterCount={group ? 1 : 0}
+        filtersLabel={groupLabel ? t("shb.filtersWith", { group: groupLabel }) : undefined}
         filtersOpen={sheetOpen}
         onFilters={() => setSheetOpen(true)}
       />
@@ -236,6 +250,8 @@ function ShopsBrowse() {
         options={categoryGroups(categories.data).map((g) => ({ value: g.slug, label: g.label }))}
         onChange={setGroup}
       />
+      <DeclutterMilesFrom ask={ask} useLocText={t("shb.mf.useLoc")} />
+      {!loading && !shops.isError && shown.length > 0 && <HowShopsWorks userId={userId} hasShop={!noShop} />}
       {shops.isError ? (
         <ErrorState variant="inline" title={t("shb.loadFailed")} body={shopsErrorMessage(shops.error)} onRetry={() => void shops.refetch()} />
       ) : loading ? (
@@ -251,17 +267,13 @@ function ShopsBrowse() {
             </li>
           ))}
         </ul>
-      ) : phase === "offline-empty" ? (
+      ) : phase === "offline-empty" || emptyHeld ? (
         <OfflineEmptyState body={t("shb.offline")} onRetry={() => void shops.refetch()} />
       ) : shown.length === 0 ? (
-        // The shared empty state every Browse wears (owner, 2026-10-19: Homes' style, same place).
-        <BrowseEmptyState
-          icon={Store}
-          // Shops audit 11-10 F1 (lead): one message. A tester who can already open a shop is never told "Coming soon"
-          // beside "Be the first: open a free shop" (members without the switch get the gate's Coming soon instead).
-          title={searched ? t("shb.noMatch") : t("shb.noneNear")}
-          body={searched ? t("shb.tryAnother") : t("shb.beFirst")}
-        />
+        // The shared empty state every Browse wears (owner, 2026-10-19: Homes' style, same place). SHO-003/SHO-017: what
+        // Shops is with "Open a free shop" when there is none anywhere; a filter or search names itself and offers the
+        // way back.
+        <ShopsBrowseEmpty searched={searched ? typed || searched : ""} groupLabel={group ? (groupLabel ?? group) : null} hasShop={!noShop} onShowAll={showAll} />
       ) : (
         <ul className={SHOP_GRID}>
           {shown.map((s) => (
@@ -283,9 +295,6 @@ function ShopsBrowse() {
       )}
       {/* No distance filter in Shops and no shop alerts yet: just the friendly end. */}
       {!shops.isError && !loading && shown.length > 0 && !shops.hasNextPage && <BrowseEndCard />}
-      {!from && origin.status !== "pending" && (
-        <p className="text-ds-11 text-muted-foreground">{t("shb.addZip")}</p>
-      )}
     </>
   );
 }

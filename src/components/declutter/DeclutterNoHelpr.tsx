@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { PhotoPickButton } from "@/components/ui/PhotoPickButton";
 import { uploadTaskPhoto } from "@/lib/helprTasks/api";
 import { Link } from "react-router-dom";
+import { useAgeGate } from "@/hooks/useAgeGate";
 import { useFeature } from "@/hooks/useFeature";
 import { fetchSetupHelpr, setupKindsFor } from "@/lib/declutter/setupHelpr";
 import "@/lib/i18n/enDeclBuy";
@@ -44,6 +45,8 @@ export function NoHelprChoice({ orderId }: { orderId: string }) {
   const addHelpr = useFeature("declutter_add_helpr");
   const setup = useQuery({ queryKey: ["declutter", "setup-helpr", orderId], queryFn: () => fetchSetupHelpr(orderId), enabled: addHelpr && !!choice.data });
   const canMove = addHelpr && !!setup.data && setupKindsFor(setup.data.item_details, "pickup_home").includes("move");
+  // Under 18 cannot post a job (Q1586(c)): the "No truck?" link to Post a job is greyed and a tap says why.
+  const { underAge, explain, gatedProps } = useAgeGate();
   const c = choice.data;
   if (!c) return null;
   // DEC-211 / FTU-0985 / FTU-1164 (audit 12-03): the amount shows on the button, the sheet says why it is less than
@@ -56,7 +59,8 @@ export function NoHelprChoice({ orderId }: { orderId: string }) {
         {t("dnh.body", { delivery: formatPrice(c.delivery_refunded_cents), date: when(c.pickup_by) })}
       </p>
       {canMove && (
-        <Link to={`/post-job?declutterOrder=${encodeURIComponent(orderId)}&help=move`} className="link-standard text-sm font-semibold underline underline-offset-2" data-no-helpr-move="">
+        <Link to={`/post-job?declutterOrder=${encodeURIComponent(orderId)}&help=move`} className="link-standard text-sm font-semibold underline underline-offset-2" data-no-helpr-move=""
+          onClick={(e) => { if (underAge) { e.preventDefault(); explain("post"); } }} {...gatedProps("post")}>
           {t("dnh.noTruck")}
         </Link>
       )}

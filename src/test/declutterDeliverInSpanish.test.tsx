@@ -15,6 +15,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { enDeclSell } from "@/lib/i18n/enDeclSell";
 import { esDeclSell } from "@/lib/i18n/esDeclSell";
 
+// DEC-200 (Q1-18): the Deliver screens read the one-time setup fee; none owed here.
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeKnown: () => true, useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0 }));
 vi.mock("@/lib/helprTasks/api", async (orig) => ({
   ...(await orig<object>()),
   fetchMyVehicle: async () => null,

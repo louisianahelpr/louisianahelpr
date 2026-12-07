@@ -33,7 +33,7 @@ import { esPermission } from "@/lib/i18n/esPermission";
 import { enReferral } from "@/lib/i18n/enReferral";
 import { esReferral } from "@/lib/i18n/esReferral";
 
-const KINDS: PermissionKind[] = ["camera", "photos", "location", "declutter_location", "contacts", "notifications", "notifications_home_screen"];
+const KINDS: PermissionKind[] = ["camera", "photos", "location", "declutter_location", "shops_location", "contacts", "notifications", "notifications_home_screen"];
 
 afterEach(() => {
   act(() => __resolveRationale(false));
@@ -59,7 +59,7 @@ async function openSheet(kind: PermissionKind, continueOnly = false) {
 
 describe("FTU-0115: the permission explainer and the referral card speak Spanish", () => {
   it("FTU-0115: every permission kind has its words in English and Spanish (inventory floor)", () => {
-    expect(KINDS.length).toBeGreaterThan(6);
+    expect(KINDS.length).toBeGreaterThan(7);
     for (const k of KINDS) {
       for (const part of ["title", "body", "cta"] as const) {
         const key = `perm.${k}.${part}` as keyof typeof enPermission;

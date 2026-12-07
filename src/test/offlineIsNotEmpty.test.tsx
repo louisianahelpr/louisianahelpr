@@ -58,6 +58,7 @@ const NOT_QUERY_DRIVEN: Record<string, string> = {
   "src/pages/book/BookHelprPage.tsx": "gates on isPending (a read paused offline stays 'Loading this Helpr…'); 'This Helpr isn't available' renders only for a malformed id (no query) or a settled read with no card",
   "src/components/profile/PublicProfileForward.tsx": "gates on isPending (a read paused offline stays the route spinner) and shows a retry on isError; its 'not available' EmptyState renders only for a settled handle_for_user answer of none (share-profile H5, 20261105171316)",
   "src/pages/u/PublicProfilePage.tsx": "gates on isPending (a read paused offline stays 'Loading this profile…'); 'This profile isn't available' renders only for a malformed handle (no query) or a settled read with no profile",
+  "src/components/rentals/listings/ListingEditor.tsx": "its EmptyState is PickAHomeFirst (V-483), drawn only for /rentals/listings/new with no ?unit= or ?sell= in the URL, before any read; its useQuery is the listing being edited, which paused offline has no data and stays the skeleton (ListingUnavailable needs an error or a settled null)",
   "src/components/shops/shopsUi.tsx": "its EmptyState is ShopUnavailable, which ShopView and PublicShopView render only after their own shop read SETTLES (they gate on isPending, so a read paused offline stays the skeleton); shopsUi's own useQuery is the categories list, which never renders it",
 };
 

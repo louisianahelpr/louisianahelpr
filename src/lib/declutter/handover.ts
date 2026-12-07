@@ -346,7 +346,7 @@ export interface OrderProblem {
   other_side_photo_paths?: string[];
   other_side_at?: string | null;
   /** DB-12 (20261030080104): what Louisiana Helpr decided, and when; null while open, absent before it reaches prod. */
-  decision?: "refund_buyer" | "refund_part" | "pay_seller" | "delivery_damage" | null;
+  decision?: "refund_buyer" | "refund_part" | "pay_seller" | "delivery_damage" | "redeliver" | null;
   decided_at?: string | null;
 }
 
@@ -405,6 +405,8 @@ export interface OpenProblem {
   buyer_wants?: ProblemWants | null;
   /** FTU-0820 (20261203201500): when we usually decide, 48 h after it opened; display only. Null on older problems. */
   decide_by?: string | null;
+  /** DEC-569 review: the report's words; a 'system' problem's note says which system problem it is (isCheckProblem, ./checkProblem). */
+  note?: string | null;
 }
 
 /**
@@ -413,13 +415,13 @@ export interface OpenProblem {
  */
 export async function fetchOpenProblems(orderIds: string[]): Promise<OpenProblem[]> {
   if (!orderIds.length) return [];
-  const res = await supabase.from("declutter_problems").select("id, order_id, reporter_side, reason, buyer_wants, decide_by")
+  const res = await supabase.from("declutter_problems").select("id, order_id, reporter_side, reason, buyer_wants, decide_by, note")
     .in("order_id", orderIds).eq("status", "open");
   // F360a: until 20261111204024 is live the column does not exist (42703 / PGRST204 naming buyer_wants); the problems
   // are read as before, without the buyer's choice. Not silent: said here. Any other error is thrown as before.
   if (res.error && /42703|PGRST204/.test(String(res.error.code ?? "")) && /buyer_wants/.test(res.error.message ?? "")) {
     console.warn("[declutter] the buyer's refund-or-swap choice is not readable yet; reading problems without it", res.error);
-    const q = supabase.from("declutter_problems").select("id, order_id, reporter_side, reason, decide_by");
+    const q = supabase.from("declutter_problems").select("id, order_id, reporter_side, reason, decide_by, note");
     return (unwrap(await q.in("order_id", orderIds).eq("status", "open")) ?? []) as OpenProblem[];
   }
   const rows = unwrap(res);
@@ -539,6 +541,17 @@ export async function adminDecideStuckDelivery(problemId: string, fault: "none" 
   const res = await supabase.rpc("declutter_admin_decide_stuck_delivery", { p_problem_id: problemId, p_fault: fault, p_note: note as string });
   const admin = res.error ? await loadAdminRpcErrorCopy() : null;
   return rpcData(res, (e) => admin?.rpcErrorMessage("declutter_admin_decide_stuck_delivery", e) ?? null) as unknown as Record<string, unknown>;
+}
+
+/**
+ * DEC-204 (fix queue Q4-02, 20261207034903): "Send it to another Helpr" after a Helpr's "the seller wasn't there". The
+ * problem closes as 'redeliver', the delivery goes back up for Helprs and the sale goes on; no money moves. Whose fault:
+ * the seller's or nobody's; a strike only on the seller.
+ */
+export async function adminRedeliverProblem(problemId: string, fault: "seller" | "none", strike: boolean, note: string | null): Promise<Record<string, unknown>> {
+  const res = await supabase.rpc("declutter_admin_redeliver_problem", { p_problem_id: problemId, p_fault: fault, p_strike: strike, p_note: note as string });
+  const admin = res.error ? await loadAdminRpcErrorCopy() : null;
+  return rpcData(res, (e) => admin?.rpcErrorMessage("declutter_admin_redeliver_problem", e) ?? null) as unknown as Record<string, unknown>;
 }
 
 /**

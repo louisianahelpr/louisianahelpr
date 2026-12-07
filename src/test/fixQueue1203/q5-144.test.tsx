@@ -17,6 +17,8 @@
  * @mutate src/components/profile/earningsTab/EarningsToolsMenu.tsx |         {hasExportable && (\n          <DropdownMenuItem onSelect={onExportCsv} | {true && (\n          <DropdownMenuItem onSelect={onExportCsv}
  * @mutate supabase/functions/_shared/payDelayNotice.ts | Your pay is kept for you. Tap to fix your payout account.` | Your pay is kept for you. Profile → Payments shows what's needed.`
  * @mutate src/components/money/FeesOwedLine.tsx |     d.kind === "fault" && d.jobTitle ? t("mny.rc.owedFaultJob", { title: d.jobTitle }) : r.label; |     r.label;
+ * @mutate src/components/profile/EarningsTab.tsx | import { useMembershipsOn } from "@/hooks/useMembershipsOn"; | import { useMembershipsOn } from "@/hooks/useMembershipsOn"; import InstantPayoutDialog from "@/components/InstantPayoutDialog";
+ * @mutate src/components/profile/earningsTab/WalletCard.tsx |   onRefresh: () => void; |   onRefresh: () => void; canUseInstantPayout: boolean;
  * @mutate src/components/profile/earningsTab/SpentSection.tsx | to={`/declutter?tab=buying&order=${encodeURIComponent(p.id)}`} | to="/declutter?view=cart"
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -266,8 +268,7 @@ describe("Q5-144", () => {
     helpr.unmount();
     const data: StripePayoutData = { connected: true, payouts_enabled: true, available: [], pending: [], instant_available: [], payouts: [] };
     const wallet = (pendingTotal: number) => rtlRender(
-      <WalletCard stripeData={data} refreshing={false} availableTotal={4_000} pendingTotal={pendingTotal} canUseInstantPayout={false}
-        instantOffered={false} onRefresh={() => {}} onCashOut={() => {}} onUpgrade={() => {}} />,
+      <WalletCard stripeData={data} refreshing={false} availableTotal={4_000} pendingTotal={pendingTotal} onRefresh={() => {}} />,
     );
     const zero = wallet(0);
     expect(zero.container.querySelector("[data-wallet-pending]")).toBeNull();
@@ -320,5 +321,19 @@ describe("Q5-144", () => {
     const receipts = src("src/pages/profile/Receipts.tsx");
     expect(receipts).toContain("detailLink: { to: `/declutter?tab=buying&order=${encodeURIComponent(o.id)}`, label: \"See the order\" }");
     expect(receipts).not.toContain('"/declutter?view=buying"');
+  });
+
+  it("FTU-1376: the retired instant cash-out code no longer ships in the Money page", () => {
+    const tab = src("src/components/profile/EarningsTab.tsx");
+    for (const gone of ["InstantPayoutDialog", "InstantPayoutUpgradeSheet", "canUseInstantPayout", "instantOffered", "setUpgradeOpen", "setPayoutDialogOpen"]) {
+      expect(tab, gone).not.toContain(gone);
+    }
+    const wallet = src("src/components/profile/earningsTab/WalletCard.tsx");
+    for (const gone of ["canUseInstantPayout", "instantOffered", "onUpgrade", "onCashOut", "TIER_PERKS", "instantPayoutFee", "mny.w.instant", "mny.w.subscribe", "mny.w.ready"]) {
+      expect(wallet, gone).not.toContain(gone);
+    }
+    // Control: the files read are the live ones (the wallet still mounts and still draws its balance line).
+    expect(tab).toContain("<WalletCard");
+    expect(wallet).toContain("availableLine(stripeData)");
   });
 });

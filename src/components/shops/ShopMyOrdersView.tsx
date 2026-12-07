@@ -24,6 +24,7 @@ import { StatusBoxes, useStatusFilter } from "@/components/sections/StatusBoxes"
 import { OrderGroup } from "./shopsUi";
 import { BuyerCancelOrder, BuyerCancelPreorder } from "./ShopOrderCancel";
 import ShopCustomRequestsList from "./ShopCustomRequestsList";
+import ShopMyStrikes from "./ShopMyStrikes";
 import { ensureLangLoaded, useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enShopsBrowse";
@@ -56,6 +57,11 @@ function checkoutReturnToast(params: URLSearchParams): { param: "sent" | "bought
   return null;
 }
 
+/** SHO-198: an order made in the last 10 minutes is in the list (the one the buyer just paid for has arrived). */
+function hasRecentOrder(rows: ShopOrder[] | undefined, now: number = Date.now()): boolean {
+  return (rows ?? []).some((o) => now - Date.parse(o.created_at) < 10 * 60_000);
+}
+
 /**
  * The buyer's empty Orders (shops audit 11-10 F16: "Browse shops" is a button, as on Jobs and Declutter, not a
  * plain underlined link). The loading placeholder is this same card, hidden (Q2558).
@@ -84,11 +90,24 @@ export default function ShopMyOrdersView({ embedded = false }: { embedded?: bool
   const paused = useShopsPaused();
   const [params, setParams] = useSearchParams();
   const [withdrawing, setWithdrawing] = useState<ShopOrder | null>(null);
+  // SHO-198 (12-03): Stripe sends the buyer back as soon as they pay, but the order only shows once the webhook marks
+  // it held. For 30 s after that return the list re-reads every 2 s until an order from the last 10 minutes is in it,
+  // and an empty list says the order is on its way instead of "No orders yet". After 30 s: it's taking longer.
+  const [stripeWait, setStripeWait] = useState<"off" | "waiting" | "slow">("off");
+  // Q2-02 review: only an order sent for the shop to accept (?sent=1) puts a hold on the card. A preorder or a
+  // download is charged in full, so its wait never says "card hold" or "only charged if the shop accepts".
+  const [waitIsHold, setWaitIsHold] = useState(true);
   const orders = useQuery({
     queryKey: ["shops", "my-orders", user?.id ?? null],
     queryFn: () => fetchMyOrders(user!.id),
     enabled: !!user?.id,
+    refetchInterval: (q) => (stripeWait === "waiting" && !hasRecentOrder(q.state.data) ? 2000 : false),
   });
+  useEffect(() => {
+    if (stripeWait !== "waiting") return;
+    const id = window.setTimeout(() => setStripeWait("slow"), 30_000);
+    return () => window.clearTimeout(id);
+  }, [stripeWait]);
 
   useEffect(() => {
     const said = checkoutReturnToast(params);
@@ -96,6 +115,10 @@ export default function ShopMyOrdersView({ embedded = false }: { embedded?: bool
     // Stripe's return is a fresh page load: wait for the Spanish words if Spanish is on (resolves at once in English,
     // and falls back to English if they can't load), so the toast never fires in English ahead of them.
     void ensureLangLoaded().then(() => toast.success(t(said.words)));
+    if (said.param !== "paid") {
+      setWaitIsHold(said.words === "shb.ord.sentToast");
+      setStripeWait("waiting");
+    }
     const next = new URLSearchParams(params);
     next.delete(said.param);
     setParams(next, { replace: true });
@@ -134,6 +157,8 @@ export default function ShopMyOrdersView({ embedded = false }: { embedded?: bool
           waiting to be ordered is not buried under the orders or "No orders yet.". */}
       {/* SHO-004: "Shops is paused for now" while the switch is off and this member still has an open order. */}
       <ShopsPausedNotice />
+      {/* SHO-418: a buyer's strikes (the strike notice links here); nothing shows without one. */}
+      <ShopMyStrikes />
       {/* Custom requests need Shops on (shops_my_custom_requests refuses while it is off), so a paused list skips them. */}
       {!paused && <ShopCustomRequestsList side="buyer" />}
       {orders.isError ? (
@@ -147,6 +172,12 @@ export default function ShopMyOrdersView({ embedded = false }: { embedded?: bool
             <NoOrdersYet />
           </div>
           <Skeleton className="absolute inset-0 rounded-2xl" />
+        </div>
+      ) : (orders.data ?? []).length === 0 && stripeWait !== "off" ? (
+        <div data-testid="shop-orders-finishing">
+          <ShopsNotice title={t(stripeWait === "waiting" ? "shb.ord.finishingTitle" : "shb.ord.slowTitle")}>
+            <p>{t(stripeWait === "waiting" ? (waitIsHold ? "shb.ord.finishingBody" : "shb.ord.finishingPaidBody") : (waitIsHold ? "shb.ord.slowBody" : "shb.ord.slowPaidBody"))}</p>
+          </ShopsNotice>
         </div>
       ) : (orders.data ?? []).length === 0 ? (
         <NoOrdersYet />

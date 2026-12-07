@@ -25,4 +25,5 @@ export const esNotifications: Record<keyof typeof enNotifications, string> = {
   "notif.view": "Ver",
   "notif.postAgain": "Publicar de nuevo",
   "notif.settings": "Ajustes de notificaciones",
+  "notif.seeApplicants": "Ver solicitantes",
 };

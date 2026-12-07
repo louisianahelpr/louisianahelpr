@@ -26,6 +26,7 @@ import { esSellForm } from "./esSellForm";
 import { esDeclOffers } from "./esDeclOffers";
 import { esDeclSell } from "./esDeclSell";
 import { esDeliverId } from "./esDeliverId";
+import { esDeliverFee } from "./esDeliverFee";
 import { esDeclPayout } from "./esDeclPayout";
 import { esDeclTop5 } from "./esDeclTop5";
 import { esTodos } from "./esTodos";
@@ -64,6 +65,7 @@ import { esCreateSheets } from "./esCreateSheets";
 import { esSearch } from "./esSearch";
 import { esDeclTodos } from "./esDeclTodos";
 import { esShopOrders } from "./esShopOrders";
+import { esShopWords } from "./esShopWords";
 import { esShopsBrowse } from "./esShopsBrowse";
 
 // The server-written notices' Spanish shapes ride this chunk, so they arrive with the words (language.ts, no flash)
@@ -91,6 +93,7 @@ export const es: Record<MsgKey, string> = {
   ...esDeclOffers,
   ...esDeclSell,
   ...esDeliverId,
+  ...esDeliverFee,
   ...esDeclPayout,
   ...esDeclTop5,
   ...esTodos,
@@ -127,6 +130,7 @@ export const es: Record<MsgKey, string> = {
   ...esSearch,
   ...esDeclTodos,
   ...esShopOrders,
+  ...esShopWords,
   ...esShopsBrowse,
   ...esPermission,
   ...esReferral,
@@ -901,4 +905,26 @@ export const es: Record<MsgKey, string> = {
   "crash.offlineBody": "Vuelva a conectarse e intente de nuevo.",
   "postJob.m.saveCardStripePay": "Stripe la guarda de forma segura. Se cobra cuando usted paga, y para propinas automáticas o trabajos que se repiten si usted los activa.",
   "postJob.m.saveCardRepeatPay": "Un trabajo que se repite guarda su tarjeta: cada visita posterior se cobra a esa tarjeta unos días antes. También se usa para propinas automáticas si usted las activa.",
+  "signup.workSubtitle": "Regístrese para postularse a trabajos pagados en su zona. Después le mostraremos los trabajos abiertos cerca de usted.",
+  "login.alreadyTitle": "Ya inició sesión",
+  "login.alreadyAs": "Inició sesión como {name}",
+  "login.alreadyGoHome": "Ir a Inicio",
+  "login.alreadyNotYou": "¿No es usted? Cerrar sesión",
+  // Fix queue 12-03 Q2-04 (SHO-478).
+  "deleteRefusal.title": "Todavía no puede eliminar su cuenta",
+  "deleteRefusal.shopsBuyer": "Tiene un pedido de Tiendas en curso. Retire un pedido que todavía espera a la tienda, o deje que termine un pedido aceptado. Después podrá eliminar su cuenta.",
+  "deleteRefusal.shopsSeller": "Su tienda tiene un pedido en curso. Acepte o rechace los pedidos nuevos y deje que terminen los pedidos aceptados. Después podrá eliminar su cuenta.",
+  "deleteRefusal.series": "Tiene un trabajo que se repite y sigue activo. Termínelo desde sus publicaciones, o déjelo desde Mis trabajos si usted hace las visitas. Después podrá eliminar su cuenta.",
+  "deleteRefusal.job": "Tiene un trabajo abierto o dinero retenido por uno. Termine o cancele sus trabajos abiertos y deje que se completen los pagos. Después podrá eliminar su cuenta.",
+  "deleteRefusal.declutterHeld": "Tiene una venta de Declutter con dinero retenido hasta que se confirme la entrega. Pida a la otra persona que la confirme, o reporte un problema en el pedido. Después podrá eliminar su cuenta.",
+  "deleteRefusal.moneyOwed": "Todavía hay dinero en camino para usted, como un pago por un trabajo cancelado, una propina o un pago retenido por una disputa bancaria. Podrá eliminar su cuenta cuando se pague o se resuelva.",
+  "deleteRefusal.feeOwed": "Todavía debe dinero de un trabajo o una venta de Declutter reembolsados. Se descuenta de su próximo pago. Podrá eliminar su cuenta cuando esté pagado. Si no viene ningún pago, comuníquese con soporte.",
+  "deleteRefusal.openMyOrders": "Abrir mis pedidos",
+  "deleteRefusal.openShopDashboard": "Abrir el panel de mi tienda",
+  "deleteRefusal.openMyJobs": "Abrir mis trabajos",
+  "deleteRefusal.openDeclutter": "Abrir Declutter",
+  "deleteRefusal.openEarnings": "Abrir mis ganancias",
+  // Q2-04 review.
+  "deleteRefusal.shopPayout": "Todavía se le debe un pago a su tienda por un pedido. Podrá eliminar su cuenta cuando se pague.",
+  "deleteRefusal.declutter": "Tiene una venta o una entrega de Declutter en curso. Deje que termine, o cancélela desde el pedido. Después podrá eliminar su cuenta.",
 };

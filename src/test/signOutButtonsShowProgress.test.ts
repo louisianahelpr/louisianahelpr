@@ -36,7 +36,12 @@ const HOOK = "src/hooks/useSignOutAction.ts";
 //  - useSessionTimeout.ts: automatic, nobody pressed anything.
 //  - useDeleteAccount.ts: the last step of a confirmed deletion, ref-guarded
 //    and run under the delete flow's own state.
+//  - LoginAlreadySignedIn.tsx: useSignedInOnArrival's automatic sign-out when
+//    a session reaching /login still owes its two-step code with no factor to
+//    ask for (V-065 review, fail closed like Login's handleLogin): nobody
+//    pressed anything. Its pressed "Not you? Log out" uses useSignOutAction.
 const NOT_A_LOG_OUT_BUTTON = [
+  "src/components/auth/LoginAlreadySignedIn.tsx",
   "src/hooks/useDeleteAccount.ts",
   "src/hooks/useSessionTimeout.ts",
   "src/pages/auth/Login.tsx",

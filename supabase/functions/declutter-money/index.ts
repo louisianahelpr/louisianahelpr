@@ -294,6 +294,10 @@ class GiftNotCovered extends Error {}
 class ChargeDisputed extends Error {}
 /** DEC-282: the held row's reason (the admin money page and the ops page show it). */
 const DISPUTE_HOLD_REASON = "card dispute open on this order";
+/** DEC-279: the manager's bell notice when their share is sent (Spanish: _shared/noticeEs.ts NOTICE_SHAPES). */
+const MANAGER_SHARE_SENT_TITLE = "Your share was sent";
+const managerShareSentMessage = (cents: number) =>
+  `Your ${dollars(cents)} share of a sale you helped with was sent to your Stripe account. It shows in Money.`;
 /**
  * DEC-281: Stripe refused a transfer drawn on the platform balance because the balance is short (balance_insufficient).
  * Stripe created no transfer, so it is a wait, not a failed try.
@@ -375,10 +379,11 @@ async function tellBuyerRefunded(admin: Db, buyerId: string | null, cents: numbe
 }
 
 /** declutter_payouts_due stops offering a row after 12 tries: the 12th failure pages, so nobody is left unpaid silently. */
-async function pageIfLastTry(p: PayoutDue, why: string): Promise<void> {
+async function pageIfLastTry(p: PayoutDue, why: string, seed: boolean): Promise<void> {
   if (p.attempts + 1 < 12) return;
   await postSlackOpsAlert({
-    kind: "payout_failed", severity: "critical",
+    // DEC-284: a test (seed) seller's give-up goes to the digest, never the owner's channel.
+    kind: "payout_failed", severity: "critical", seed,
     title: "Declutter seller payout gave up",
     // A charge that is not whole (refunded or disputed) must NEVER be paid by hand (lh-money-escrow review of lane J, 3).
     message: /charge is not whole/.test(why)
@@ -458,6 +463,21 @@ serve(async (req) => {
   /** Modes whose platform-key probe already ran this run. */
   const probedModes = new Set<string>();
   const gateSynced = new Set<string>();
+  /**
+   * DEC-284: the payee's profiles.is_seed, the same value payout_payee_wait_seen answers as payee_seed, read once per
+   * payee per run. A seed payee's give-up and once-a-day lines go to the digest (postSlackOpsAlert's seed), never the
+   * owner's channel. An unreadable profile counts as real, so a real payee is never muted by a failed read.
+   */
+  const seedOf = new Map<string, boolean>();
+  const payeeSeed = async (payeeId: string | null): Promise<boolean> => {
+    if (!payeeId) return false;
+    const known = seedOf.get(payeeId);
+    if (known !== undefined) return known;
+    const { data, error } = await admin.from("profiles").select("is_seed").eq("user_id", payeeId).maybeSingle();
+    const seed = !error && (data as { is_seed?: boolean | null } | null)?.is_seed === true;
+    if (!error) seedOf.set(payeeId, seed);
+    return seed;
+  };
   type PayoutKind = "declutter" | "helpr_task" | "shop" | "declutter_manager";
   type SkipKind = PayoutKind | "declutter_refund" | "delivery_refund";
   let waitRpcMissing = false;
@@ -554,8 +574,13 @@ serve(async (req) => {
     await noteWaiting(kind, payoutId, payeeId, amountCents, category, reason);
   };
   /** A problem worth an ops line once a day per key, not a defect on every run. */
-  const onceADay = (key: string, title: string, message: string) =>
-    postSlackOpsAlert({ kind: "custom", severity: "warning", oncePerDayKey: key, title, message });
+  const onceADay = async (key: string, title: string, message: string,
+    about?: { payee: string | null; testMode?: boolean }) =>
+    postSlackOpsAlert({
+      kind: "custom", severity: "warning", oncePerDayKey: key, title, message,
+      // DEC-284 / SHO-259: a test payee's line goes to the digest; a Stripe TEST-mode order's is muted.
+      seed: await payeeSeed(about?.payee ?? null), stripeTestMode: about?.testMode === true,
+    });
   /** A stale "payouts enabled" cache is corrected once per payee per run (the gate's one writer). */
   const resyncGate = async (stripe: Stripe, payeeId: string | null, account: Stripe.Account): Promise<"banned" | null> => {
     if (!payeeId || gateSynced.has(payeeId)) return null;
@@ -592,7 +617,8 @@ serve(async (req) => {
       // account, and the 24-hour bound pages if it never clears.
       out.payout_account_unreadable++;
       await onceADay(`connect-read-transient-${mode}-${accountId}`, "Stripe account reads keep failing",
-        `Reading payout account ${accountId} (${mode}) failed: ${r.message.slice(0, 200)}. Its payouts are retried without using tries.`);
+        `Reading payout account ${accountId} (${mode}) failed: ${r.message.slice(0, 200)}. Its payouts are retried without using tries.`,
+        { payee: payeeId });
       await skipRow(kind, payoutId, payeeId, amountCents, 15, "transient", r.message);
       return false;
     }
@@ -617,7 +643,8 @@ serve(async (req) => {
       refused.add(accountId);
       refusedAccounts.set(mode, refused);
       await onceADay(`connect-read-refused-${mode}-${accountId}`, "A payout account could not be read",
-        `Stripe refused reading payout account ${accountId} (${mode}): ${r.message.slice(0, 200)}. Its payouts wait (no try is used).`);
+        `Stripe refused reading payout account ${accountId} (${mode}): ${r.message.slice(0, 200)}. Its payouts wait (no try is used).`,
+        { payee: payeeId });
       if (refused.size >= 3 && stripe && !probedModes.has(mode)) {
         probedModes.add(mode);
         let keyBroken = false;
@@ -1022,6 +1049,15 @@ serve(async (req) => {
       // 11-07 (lh-silent-failure): the deposit leg of a two-charge payout that is already in Stripe, so a failure of the
       // rest leg is never reported as the whole amount owed (paying that by hand would pay the deposit leg twice).
       let depositLegSent: { id: string; amount: number } | null = null;
+      // SHO-259: the order's Stripe mode, known outside the try so the catch's pages can mute a TEST-mode order.
+      let testOrder = false;
+      try {
+        testOrder = shopOrderMode({ livemode: p.livemode, checkout_session_id: p.checkout_session_id }) === "test";
+      } catch (modeErr) {
+        // A mode that disagrees with its page is refused (and recorded) by the same call inside the try below.
+        console.log(JSON.stringify({ event: "shop_payout_mode_unclear", payout: p.payout_id, detail: caughtMessage(modeErr, "mode") }));
+      }
+      const shopAbout = { payee: p.seller_id, testMode: testOrder };
       try {
         const mode = shopOrderMode({ livemode: p.livemode, checkout_session_id: p.checkout_session_id });
         if (mode) {
@@ -1128,7 +1164,7 @@ serve(async (req) => {
           const { error: restErr } = await admin.rpc("shop_payout_rest_sent", { p_payout_id: p.payout_id, p_transfer_id: restTransfer.id });
           if (restErr) {
             await onceADay(`payout-unrecorded-shop-${p.payout_id}`, "A sent payout could not be recorded",
-              `shop payout ${p.payout_id}: rest transfer ${restTransfer.id} not recorded: ${restErr.message}`.slice(0, 300));
+              `shop payout ${p.payout_id}: rest transfer ${restTransfer.id} not recorded: ${restErr.message}`.slice(0, 300), shopAbout);
             await skipRow("shop", p.payout_id, p.seller_id, p.amount_cents, 15, "record_failed", `rest transfer ${restTransfer.id} not recorded`);
             continue;
           }
@@ -1141,7 +1177,7 @@ serve(async (req) => {
           // The transfer exists; recording it failed. Not at the front of the queue, bounded, and
           // reconciled (never re-sent) next time.
           await onceADay(`payout-unrecorded-shop-${p.payout_id}`, "A sent payout could not be recorded",
-            `shop payout ${p.payout_id}: transfer ${shopTransfer.id} not recorded: ${error.message}`.slice(0, 300));
+            `shop payout ${p.payout_id}: transfer ${shopTransfer.id} not recorded: ${error.message}`.slice(0, 300), shopAbout);
           await skipRow("shop", p.payout_id, p.seller_id, p.amount_cents, 15, "record_failed", `transfer ${shopTransfer.id} not recorded`);
           continue;
         }
@@ -1166,7 +1202,7 @@ serve(async (req) => {
           out.payout_retry_later++;
           console.log(JSON.stringify({ event: "payout_deferred_transient", kind: "shop", payout: p.payout_id, detail: caughtMessage(e, "failed") }));
           await onceADay(`payout-transient-shop-${p.stripe_account_id ?? p.payout_id}`, "Payout steps keep failing",
-            `shop payout ${p.payout_id}: ${caughtMessage(e, "failed")}`.slice(0, 300));
+            `shop payout ${p.payout_id}: ${caughtMessage(e, "failed")}`.slice(0, 300), shopAbout);
           await skipRow("shop", p.payout_id, p.seller_id, p.amount_cents, 15, "transient", caughtMessage(e, "failed"));
           continue;
         }
@@ -1186,6 +1222,7 @@ serve(async (req) => {
           await clearWait("shop", p.payout_id);
           await postSlackOpsAlert({
             kind: "payout_failed", severity: "critical",
+            seed: await payeeSeed(p.seller_id), stripeTestMode: testOrder,
             title: "Shops payout gave up",
             message: /charge is not whole/.test(msg)
               ? `Shop payout ${p.payout_id} (${dollars(p.amount_cents)}, order ${p.order_id}) gave up: the order's charge was refunded or disputed. Do NOT pay the shop by hand; decide the order first. Last reason: ${msg.slice(0, 200)}.`
@@ -1505,7 +1542,7 @@ serve(async (req) => {
         // The transfer exists; recording it failed. Not at the front of the queue, bounded, and
         // reconciled (never re-sent) next time.
         await onceADay(`payout-unrecorded-declutter-${p.payout_id}`, "A sent payout could not be recorded",
-          `payout ${p.payout_id}: transfer ${transfer.id} not recorded: ${error.message}`.slice(0, 300));
+          `payout ${p.payout_id}: transfer ${transfer.id} not recorded: ${error.message}`.slice(0, 300), { payee: p.seller_id });
         await skipRow("declutter", p.payout_id, p.seller_id, p.amount_cents, 15, "record_failed", `transfer ${transfer.id} not recorded`);
         continue;
       }
@@ -1546,7 +1583,7 @@ serve(async (req) => {
         out.payout_retry_later++;
         console.log(JSON.stringify({ event: "payout_deferred_transient", kind: "declutter", payout: p.payout_id, detail: caughtMessage(e, "failed") }));
         await onceADay(`payout-transient-declutter-${p.stripe_account_id ?? p.payout_id}`, "Payout steps keep failing",
-          `declutter payout ${p.payout_id}: ${caughtMessage(e, "failed")}`.slice(0, 300));
+          `declutter payout ${p.payout_id}: ${caughtMessage(e, "failed")}`.slice(0, 300), { payee: p.seller_id });
         await skipRow("declutter", p.payout_id, p.seller_id, p.amount_cents, 15, "transient", caughtMessage(e, "failed"));
         continue;
       }
@@ -1558,7 +1595,7 @@ serve(async (req) => {
       if (error) defects.record(`payout ${p.payout_id}: failure not recorded: ${error.message}`);
       out.payouts_failed++;
       // A failed transfer backs off in SQL and is retried; after the last try it pages.
-      await pageIfLastTry(p, msg);
+      await pageIfLastTry(p, msg, await payeeSeed(p.seller_id));
       if (p.attempts + 1 >= 12) await clearWait("declutter", p.payout_id);
     }
   }
@@ -1636,13 +1673,25 @@ serve(async (req) => {
       });
       if (error) {
         await onceADay(`payout-unrecorded-declutter_manager-${p.payout_id}`, "A sent payout could not be recorded",
-          `manager payout ${p.payout_id}: transfer ${managerTransfer.id} not recorded: ${error.message}`.slice(0, 300));
+          `manager payout ${p.payout_id}: transfer ${managerTransfer.id} not recorded: ${error.message}`.slice(0, 300), { payee: p.manager_id });
         await skipRow("declutter_manager", p.payout_id, p.manager_id, p.amount_cents, 15, "record_failed", `transfer ${managerTransfer.id} not recorded`);
         continue;
       }
       if (existing) out.manager_payouts_reconciled++;
       else out.manager_payouts_sent++;
       await clearWait("declutter_manager", p.payout_id);
+      // DEC-279: the manager was told nothing when their share went out (the seller is emailed above). Once the
+      // transfer is RECORDED: "Your share is on its way" by email, and a bell notice opening Money > Earned, where the
+      // share is now listed. Both best-effort: the money already moved and is recorded.
+      await emailSeller(admin, p.manager_id, p.order_id, "manager_share_sent", p.amount_cents,
+        (step, detail) => console.log(JSON.stringify({ event: "declutter_manager_email", step, ...detail })));
+      if (p.manager_id) {
+        const { error: noticeErr } = await admin.rpc("declutter_notify", {
+          p_user: p.manager_id, p_type: "payment", p_title: MANAGER_SHARE_SENT_TITLE,
+          p_message: managerShareSentMessage(p.amount_cents), p_link: "/profile?tab=earnings", p_other: p.seller_id,
+        });
+        if (noticeErr) console.log(JSON.stringify({ event: "declutter_manager_notice_failed", payout: p.payout_id, error: noticeErr.message }));
+      }
     } catch (e) {
       if (e instanceof GiftNotCovered) {
         defects.record(`manager payout ${p.payout_id}: ${e.message}`.slice(0, 200));
@@ -1680,7 +1729,7 @@ serve(async (req) => {
       out.manager_payouts_failed++;
       if (p.attempts >= 11) {
         await postSlackOpsAlert({
-          kind: "payout_failed", severity: "critical",
+          kind: "payout_failed", severity: "critical", seed: await payeeSeed(p.manager_id),
           title: "Declutter manager payout gave up",
           message: /charge is not whole/.test(msg)
             ? `Manager payout ${p.payout_id} (${dollars(p.amount_cents)}, order ${p.order_id}) gave up: the order's charge was refunded or disputed. Do NOT pay it by hand; decide the order first.`
@@ -1896,7 +1945,7 @@ serve(async (req) => {
       });
       if (error) {
         await onceADay(`payout-unrecorded-helpr_task-${h.payout_id}`, "A sent payout could not be recorded",
-          `helpr payout ${h.payout_id}: transfer ${hTransfer.id} not recorded: ${error.message}`.slice(0, 300));
+          `helpr payout ${h.payout_id}: transfer ${hTransfer.id} not recorded: ${error.message}`.slice(0, 300), { payee: h.helpr_id });
         await skipRow("helpr_task", h.payout_id, h.helpr_id, h.amount_cents, 15, "record_failed", `transfer ${hTransfer.id} not recorded`);
         continue;
       }
@@ -1921,7 +1970,7 @@ serve(async (req) => {
         out.payout_retry_later++;
         console.log(JSON.stringify({ event: "payout_deferred_transient", kind: "helpr_task", payout: h.payout_id, detail: caughtMessage(e, "failed") }));
         await onceADay(`payout-transient-helpr_task-${h.stripe_account_id ?? h.payout_id}`, "Payout steps keep failing",
-          `helpr_task payout ${h.payout_id}: ${caughtMessage(e, "failed")}`.slice(0, 300));
+          `helpr_task payout ${h.payout_id}: ${caughtMessage(e, "failed")}`.slice(0, 300), { payee: h.helpr_id });
         await skipRow("helpr_task", h.payout_id, h.helpr_id, h.amount_cents, 15, "transient", caughtMessage(e, "failed"));
         continue;
       }
@@ -1935,7 +1984,7 @@ serve(async (req) => {
       if (h.attempts + 1 >= 12) {
         await clearWait("helpr_task", h.payout_id);
         await postSlackOpsAlert({
-          kind: "payout_failed", severity: "critical",
+          kind: "payout_failed", severity: "critical", seed: await payeeSeed(h.helpr_id),
           title: "Helpr delivery payout gave up",
           message: /charge is not whole/.test(msg)
             ? `Helpr payout ${h.payout_id} (${dollars(h.amount_cents)}, task ${h.task_id}) gave up: the order's charge was refunded or disputed beyond what was recorded. Do NOT pay the Helpr by hand; decide the order first. Last reason: ${msg.slice(0, 200)}.`

@@ -72,7 +72,7 @@ export function ShopReportPanel({ shop, reportId, content, open: reportOpen, onD
       }
       if (isItem) await api.takeDownShopItem(shop.reported_id, note.trim(), reportId);
       else await api.hideReportedShop(shop.shop_id, note.trim(), reportId);
-      toast(isItem ? "Item taken down. Its owner was told why." : "Shop hidden. Its owner sees your reason.");
+      toast(isItem ? "Item taken down. Its owner was told why." : "Shop hidden. The owner was told why.");
       setDialog(false);
       onDone();
     } catch (err) {

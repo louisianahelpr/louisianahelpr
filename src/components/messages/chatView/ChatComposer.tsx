@@ -5,7 +5,7 @@ import "@/lib/i18n/enScreens";
 import "@/lib/i18n/enMessages";
 import type { Dispatch, SetStateAction } from "react";
 import { Lock, X } from "lucide-react";
-import { QuickReplies } from "@/components/QuickReplies";
+import { ChatQuickReplies } from "./ChatQuickReplies";
 import { RichMessageInput } from "@/components/RichMessageInput";
 import { assertWritable } from "@/hooks/useImpersonation";
 import { Link } from "react-router-dom";
@@ -431,12 +431,16 @@ export function ChatComposer({
           const lastReal = realMessages[realMessages.length - 1];
           if (draft.trim() || lastReal?.sender_id === userId) return null;
           return (
-            <QuickReplies
+            <ChatQuickReplies
+              jobId={activeConvo.jobId}
               onSelect={(msg) => setDraft(msg)}
               // Same read-only-impersonation guard the typed-send path runs.
               onSend={(msg) => { if (!assertWritable()) return; void sendMessage(msg); }}
               audience={activeConvo?.viewerIsPoster ? "poster" : "helper"}
               jobStatus={activeConvo.jobStatus}
+              // JOB-537: the job-step chips are for the Helpr hired on this job (not one only offered it), on its day.
+              hiredHelpr={!!activeConvo.viewerIsAssignedHelper && !activeConvo.viewerIsOfferedHelper && !activeConvo.viewerIsPoster}
+              jobDateNeeded={activeConvo.jobDateNeeded}
               // NOT `wrap`: the attach ("+") sheet these render in is a fixed
               // `w-[300px]` popover (AttachSourceSheet), not a roomy surface —
               // `wrap` there was overflowing into 3+ rows of chips. The

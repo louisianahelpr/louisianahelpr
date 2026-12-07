@@ -195,6 +195,12 @@ describe("job start time — one rule, every surface", () => {
     "src/components/job-card/NoShowDialog.tsx|waitLine":
       "F284: prints when the no-show report OPENS (start + 30 minutes) through noShowOpensLine (src/lib/noShowOpens.ts), " +
       "which words a null start time as 'any time that day ... once the day is over', never 'Flexible' or a blank",
+    "src/components/JobConfirmation.tsx|confirmDeadlineSentence(dateNeeded, startTime)":
+      "JOB-616: prints the CONFIRM-BY deadline (confirmDeadlineMs: before the start, or the night before when there is no " +
+      "start time) through confirmDeadlineSentence (src/components/jobConfirmationWords.ts), which words a null start time " +
+      "as 'the night before', never 'Flexible' or a blank",
+    "src/components/JobConfirmation.tsx|deadlineMs > now.getTime() ? confirmDeadlineSentence(dateNeeded, startTime, now.getTime()) : \"Confirmation is past due — this job is being reposted to other Helprs.\"":
+      "JOB-616: the same confirm-by deadline with its countdown, or the past-due line once it has passed; no start time is printed",
   };
   it("every NOT_A_START_TIME entry still matches a render site", () => {
     const keys = new Set(renderSites().map((s) => `${s.file}|${s.expression}`));

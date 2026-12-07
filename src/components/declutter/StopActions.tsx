@@ -89,10 +89,12 @@ export function StopActions({ stop, userId }: { stop: RouteStop; userId: string 
   // BUY-40: "Picked up" fired the moment a photo was chosen. Like the drop-off, the photo is picked (shown, can be
   // retaken), then sent with its own button.
   const [pickPhoto, setPickPhoto] = useState<File | null>(null);
-  const { pickedUp, delivered, done } = useTaskSteps(stop.task_id, userId, () => setDropPhoto(null));
-  const id = useId();
   // BUY-36: reported as can't finish: the drop-off waits (the server refuses it: delivery_on_hold), except the one retry.
   const view = useQuery({ queryKey: ["helpr-tasks", "view", stop.task_id], queryFn: () => fetchTaskView(stop.task_id), enabled: stop.kind === "pickup" || stop.status === "picked_up", meta: { persist: false } });
+  // DEC-196: handed over to this Helpr, Picked up goes through with location off (the server logs "no location").
+  const handedOver = !!stop.handed_over_at || !!view.data?.handed_over_at;
+  const { pickedUp, delivered, done } = useTaskSteps(stop.task_id, userId, () => setDropPhoto(null), handedOver);
+  const id = useId();
   const onHold = !!view.data?.stuck_stage && view.data.stuck_stage !== "retrying";
   if (stop.kind === "pickup") {
     // Audit 1c #1: Picked up opens 30 minutes before the pickup, or at once after the seller's "Handed over". Only a server

@@ -15,6 +15,9 @@ import { preorderLabel, type ItemPreorder } from "@/lib/shops/preorders";
 import ShopOrderOptions, { QuantityStepper } from "./ShopOrderOptions";
 import { isItemKey, MAX_PER_LINE, maxFor, preorderMax, useShopCart, type ShopQty } from "./shopCart";
 import { shopItemSrc } from "./ShopProfile";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopOrders";
+import { shopWords } from "@/lib/shops/shopWords";
 
 function onlyItem(qty: ShopQty, itemId: string): ShopQty {
   return Object.fromEntries(Object.entries(qty).filter(([k, n]) => isItemKey(k, itemId) && n > 0));
@@ -29,6 +32,7 @@ function ItemSheetBody({ item, options, preorder, orderable, preorders, onDone }
   preorders?: ReadonlyMap<string, ItemPreorder>;
   onDone: () => void;
 }) {
+  const { t } = useLanguage();
   const { qty, setQty } = useShopCart();
   const canOrder = orderable.some((i) => i.id === item.id);
   // Lines of OTHER items already in the order (options included), for the preorder rule.
@@ -55,7 +59,7 @@ function ItemSheetBody({ item, options, preorder, orderable, preorders, onDone }
       <SheetHero title={item.title} />
       <div className="space-y-3 px-1 pb-2" data-testid="shop-item-sheet">
         {photos.length > 0 ? (
-          <ul className="-mx-1 flex snap-x snap-mandatory gap-2 overflow-x-auto px-1" aria-label="Photos">
+          <ul className="-mx-1 flex snap-x snap-mandatory gap-2 overflow-x-auto px-1" aria-label={t("sho.item.photos")}>
             {photos.map((p) => (
               <li key={p.id} className="aspect-square w-[78%] shrink-0 snap-center overflow-hidden rounded-xl bg-muted sm:w-64">
                 <img src={shopItemSrc(p)} alt="" className="h-full w-full object-cover" />
@@ -68,9 +72,9 @@ function ItemSheetBody({ item, options, preorder, orderable, preorders, onDone }
           </div>
         )}
         <div className="space-y-0.5">
-          <p className="text-base font-bold">{options ? `From ${formatItemPrice(item.price_cents)}` : formatItemPrice(item.price_cents)}</p>
+          <p className="text-base font-bold">{options ? t("sho.item.from", { price: formatItemPrice(item.price_cents) }) : formatItemPrice(item.price_cents)}</p>
           <p className="text-ds-11 text-muted-foreground">
-            {SHOP_ITEM_TYPE_LABEL[item.subtype] ?? "Item"} · {preorder ? preorderLabel(preorder) : readinessLabel(item)}
+            {shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? t("sho.item.item"))} · {preorder ? preorderLabel(preorder) : readinessLabel(item)}
           </p>
         </div>
         {item.description.trim() && <p className="whitespace-pre-line break-words text-ds-13">{item.description}</p>}
@@ -82,11 +86,11 @@ function ItemSheetBody({ item, options, preorder, orderable, preorders, onDone }
         )}
         {!canOrder ? (
           <p className="text-ds-13 text-muted-foreground" data-testid="shop-item-sheet-cant">
-            {item.kind === "digital" ? "Buy this download below." : preorder && preorder.open === false ? "Preorders for this are closed." : "Sold out."}
+            {item.kind === "digital" ? t("sho.item.buyBelow") : preorder && preorder.open === false ? t("sho.item.preorderClosed") : t("sho.item.soldOut")}
           </p>
         ) : locked ? (
           <p className="text-ds-13 text-muted-foreground" data-testid="shop-item-sheet-locked">
-            {preorder ? "Preorders are ordered on their own." : "Order this separately from your preorder."}
+            {preorder ? t("sho.sheet.preorderAlone") : t("sho.sheet.notWithPreorder")}
           </p>
         ) : options ? (
           <ul>
@@ -95,7 +99,7 @@ function ItemSheetBody({ item, options, preorder, orderable, preorders, onDone }
           </ul>
         ) : (
           <div className="flex items-center justify-between gap-3">
-            <p className="text-ds-13 font-semibold">How many</p>
+            <p className="text-ds-13 font-semibold">{t("sho.item.howMany")}</p>
             <QuantityStepper label={item.title} max={preorder ? preorderMax(preorder) : maxFor(item)} value={draft[item.id] ?? 0}
               onChange={(n) => setDraft((d) => ({ ...d, [item.id]: n }))} />
           </div>
@@ -104,7 +108,7 @@ function ItemSheetBody({ item, options, preorder, orderable, preorders, onDone }
       {canOrder && !locked && (
         <SheetFooter>
           <SheetPrimaryAction disabled={draftCount === 0 && !inOrder} onClick={add}>
-            {draftCount === 0 && inOrder ? "Remove from order" : inOrder ? "Update order" : "Add to order"}
+            {draftCount === 0 && inOrder ? t("sho.item.remove") : inOrder ? t("sho.item.update") : t("sho.item.add")}
           </SheetPrimaryAction>
         </SheetFooter>
       )}

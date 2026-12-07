@@ -123,51 +123,19 @@ class ErrorBoundary extends React.Component<Props, State> {
       // above this boundary. A routed boundary (resetKey) keeps its card: the nav is still there around it.
       const root = this.props.resetKey === undefined;
 
-      if (root) {
-        return (
-          <main
-            className="min-h-[100dvh] flex flex-col items-center justify-center gap-4 px-6 text-center bg-premium-page"
-            style={{ paddingTop: "max(var(--safe-area-top, 0px), 2rem)", paddingBottom: "max(var(--safe-area-bottom, 0px), 2rem)" }}
-            data-root-error-screen=""
-          >
-            <div
-              className="w-14 h-14 rounded-full flex items-center justify-center"
-              style={{
-                background: "hsl(var(--burnt-sienna) / 0.12)",
-                color: "hsl(var(--burnt-sienna))",
-                border: "0.5px solid hsl(var(--burnt-sienna) / 0.24)",
-                boxShadow: "inset 0 1px 1px 0 rgba(255,255,255,0.55), 0 6px 18px -6px hsl(var(--olivewood) / 0.20)",
-              }}
-            >
-              <AlertTriangle className="h-6 w-6" />
-            </div>
-            <div className="space-y-1.5">
-              <h1
-                className="font-display font-bold leading-tight text-headline-section"
-                style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.025em" }}
-              >
-                {offline ? wordInLang("crash.offlineTitle", "You're offline.") : wordInLang("crash.title", "Something went wrong.")}
-              </h1>
-              <p
-                className="font-sans leading-relaxed max-w-sm mx-auto text-ds-14"
-                style={{ color: "hsl(var(--olivewood) / 0.80)" }}
-              >
-                {offline ? wordInLang("crash.offlineBody", "Reconnect and try again.") : wordInLang("crash.rootBody", "Reload Helpr to keep going. We've logged it.")}
-              </p>
-            </div>
-            <Button variant="primary" onClick={this.handleReset}>
-              <RefreshCw className="h-4 w-4 mr-2" />
-              {wordInLang("crash.reload", "Reload")}
-            </Button>
-            <a href="/" className="text-ds-14 font-semibold underline underline-offset-4" style={{ color: "hsl(var(--ink-deep))" }} data-root-error-home="">
-              {wordInLang("nav.goHome", "Go to Home")}
-            </a>
-          </main>
-        );
-      }
+      // One tree for both (land #5157, Q178: this boundary rides every page's boot, and two copies of the card grew it).
+      // The root screen is a <div>, not <main>: App.tsx owns the one <main> landmark (oneMainLandmark), and its h1
+      // wears the hero size because it is the whole screen (pageTitleOneSize).
+      const Title = root ? "h1" : "h3";
 
       return (
-        <div className="min-h-[300px] flex flex-col items-center justify-center gap-4 p-8 text-center bg-background rounded-2xl">
+        <div
+          className={root
+            ? "min-h-[100dvh] flex flex-col items-center justify-center gap-4 px-6 text-center bg-premium-page"
+            : "min-h-[300px] flex flex-col items-center justify-center gap-4 p-8 text-center bg-background rounded-2xl"}
+          style={root ? { paddingTop: "max(var(--safe-area-top, 0px), 2rem)", paddingBottom: "max(var(--safe-area-bottom, 0px), 2rem)" } : undefined}
+          data-root-error-screen={root ? "" : undefined}
+        >
           <div
             className="w-14 h-14 rounded-full flex items-center justify-center"
             style={{
@@ -180,12 +148,12 @@ class ErrorBoundary extends React.Component<Props, State> {
             <AlertTriangle className="h-6 w-6" />
           </div>
           <div className="space-y-1.5">
-            <h3
-              className="font-display font-bold leading-tight text-headline-section"
+            <Title
+              className={`font-display font-bold leading-tight ${root ? "text-headline-hero" : "text-headline-section"}`}
               style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.025em" }}
             >
               {offline ? wordInLang("crash.offlineTitle", "You're offline.") : wordInLang("crash.title", "Something went wrong.")}
-            </h3>
+            </Title>
             <p
               className="font-sans leading-relaxed max-w-sm mx-auto text-ds-14"
               style={{ color: "hsl(var(--olivewood) / 0.80)" }}
@@ -197,7 +165,7 @@ class ErrorBoundary extends React.Component<Props, State> {
                      shown to a person on /profile?tab=home_history on
                      2026-09-07. The raw error still reaches componentDidCatch
                      and Sentry; the person gets the sentence. */
-                  wordInLang("crash.routedBody", "Tap Try again. We've logged it.")}
+                  root ? wordInLang("crash.rootBody", "Reload Helpr to keep going. We've logged it.") : wordInLang("crash.routedBody", "Tap Try again. We've logged it.")}
             </p>
           </div>
           <Button
@@ -205,8 +173,13 @@ class ErrorBoundary extends React.Component<Props, State> {
             onClick={this.handleReset}
           >
             <RefreshCw className="h-4 w-4 mr-2" />
-            {wordInLang("crash.tryAgain", "Try again")}
+            {root ? wordInLang("crash.reload", "Reload") : <>{wordInLang("crash.tryAgain", "Try again")}</>}
           </Button>
+          {root && (
+            <a href="/" className="text-ds-14 font-semibold underline underline-offset-4" style={{ color: "hsl(var(--ink-deep))" }} data-root-error-home="">
+              {wordInLang("nav.goHome", "Go to Home")}
+            </a>
+          )}
         </div>
       );
     }

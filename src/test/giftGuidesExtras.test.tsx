@@ -187,7 +187,15 @@ describe("gift guides: a pick's photo that fails to load falls back to its initi
     expect(again?.getAttribute("src")).toBe(g.picks[withPhoto].image);
     fireEvent.error(again!);
     expect(row.querySelector("img.gg-thumb")).toBeNull();
-    expect(row.querySelector("[data-gift-letter]")?.textContent).toBe(storeLabel(g.picks[withPhoto]));
+    // V-009: a big store's photo-less tile is a small gift icon, never its name; a Louisiana shop or sponsor keeps its name.
+    const tile = row.querySelector("[data-gift-letter]")!;
+    const p = g.picks[withPhoto];
+    if (p.store === "louisiana" || p.store === "sponsor") expect(tile.textContent).toBe(storeLabel(p));
+    else {
+      expect(tile.hasAttribute("data-gift-nophoto")).toBe(true);
+      expect(tile.querySelector("svg")).not.toBeNull();
+      expect(tile.textContent).toBe("");
+    }
   });
 });
 

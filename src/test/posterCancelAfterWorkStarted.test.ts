@@ -11,9 +11,9 @@
  *   - the app has words for work_started (pointing at Report a problem), and the cancel quote offers no cancel then;
  *   - the no-money cancel notice and the last chance to approve are not System alerts ('warning').
  *
- * @mutate supabase/migrations/20261108200000_poster_cancel_refused_once_work_started.sql | WHERE t.job_id = p_job_id AND t.status IN ('arrived', 'working', 'done')) | WHERE false)
- * @mutate supabase/migrations/20261108200000_poster_cancel_refused_once_work_started.sql | OR j.status::text = 'revision_requested')) | OR j.status::text IN ('revision_requested', 'in_progress')))
- * @mutate supabase/migrations/20261108200000_poster_cancel_refused_once_work_started.sql |     IF public.job_work_started(v_job.id) THEN\n      INSERT INTO public.notifications |     IF false THEN\n      INSERT INTO public.notifications
+ * @mutate supabase/migrations/20261206163413_unverified_arrival_keeps_noshow_and_cancel.sql | WHERE t.job_id = p_job_id AND t.status IN ('working', 'done')) | WHERE false)
+ * @mutate supabase/migrations/20261206163413_unverified_arrival_keeps_noshow_and_cancel.sql | OR j.status::text = 'revision_requested')) | OR j.status::text IN ('revision_requested', 'in_progress')))
+ * @mutate supabase/migrations/20261206163412_helpr_block_waives_cancel_fee.sql |     IF public.job_work_started(v_job.id) THEN\n      INSERT INTO public.notifications |     IF false THEN\n      INSERT INTO public.notifications
  * @mutate supabase/migrations/20261108200000_poster_cancel_refused_once_work_started.sql | CASE WHEN v_helper_cut > 0 THEN 'payment' ELSE 'job_updates' END,\n      '/jobs?job=' | CASE WHEN v_helper_cut > 0 THEN 'payment' ELSE 'warning' END,\n      '/jobs?job='
  * @mutate src/lib/lifecycleErrorCopy.ts |     work_started:\n | 
  * @mutate supabase/functions/_shared/notification-templates.ts |         type: "work_status",\n        link: jobPage(f),\n      };\n    },\n  },\n  arrival_confirmed | type: "warning",\n        link: jobPage(f),\n      };\n    },\n  },\n  arrival_confirmed
@@ -37,11 +37,14 @@ describe("a poster cannot cancel a job the Helpr started (Jobs audit 11-08 #1)",
   });
   it("work = real evidence (on site, tracker step, being fixed, agreed continue day), never in_progress alone", () => {
     const w = flat(body("job_work_started"));
-    expect(w).toContain("j.helper_arrived_at IS NOT NULL OR j.status::text = 'revision_requested'");
+    // JOB-254 (20261206163413): on site = the arrival the SERVER verified, never the Helpr's bare I've arrived claim
+    // (helper_arrived_at, stamped from any distance), which used to take away the poster's Cancel.
+    expect(w).toContain("j.helper_arrival_verified_at IS NOT NULL OR j.status::text = 'revision_requested'");
+    expect(w).not.toMatch(/helper_arrived_at/);
     // Q423: the poster can write poster_confirmed_arrival_at, so it is never evidence in the poster's own cancel.
     expect(w).not.toMatch(/poster_confirmed_arrival_at/);
     expect(pcj).not.toMatch(/poster_confirmed_arrival_at/);
-    expect(w).toContain("t.status IN ('arrived', 'working', 'done')");
+    expect(w).toContain("t.status IN ('working', 'done')"); // JOB-254: 'arrived' needs only the claim
     expect(w).toContain("c.status = 'set'");
     expect(w).not.toMatch(/in_progress/);
     expect(pcj).toContain("IF v_job.is_group_job IS NOT TRUE AND public.job_work_started(v_job.id) THEN RAISE EXCEPTION 'work_started'");
@@ -51,7 +54,7 @@ describe("a poster cannot cancel a job the Helpr started (Jobs audit 11-08 #1)",
   });
   it("a block never settles a worked-on job: the admins decide", () => {
     const b = flat(body("block_user_and_settle"));
-    expect(defs.get("block_user_and_settle")?.file).toMatch(/^20261108200000_/);
+    expect(defs.get("block_user_and_settle")?.file).toMatch(/^20261206163412_/); // JOB-406 restated it (waiver insert)
     const held = b.indexOf("IF public.job_work_started(v_job.id) THEN");
     expect(held).toBeGreaterThan(0);
     expect(held).toBeLessThan(b.indexOf("UPDATE public.jobs SET status = 'cancelled'"));

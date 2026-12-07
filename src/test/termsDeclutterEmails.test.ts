@@ -5,7 +5,7 @@
  * switch are app only; Sales and Refunds receipts are always emailed; the rest email unless turned off.
  *
  * @mutate src/pages/info/legal/TermsSection.tsx | pickups, refunds, price drops and Wanted matches are emailed too | pickups are emailed too
- * @mutate src/pages/info/legal/TermsSection.tsx | Listings and questions come only | Listings, offers and questions come only
+ * @mutate src/pages/info/legal/TermsSection.tsx | Listings come only | Listings and questions come only
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -25,10 +25,11 @@ describe("AUD31-25: the Terms say which Declutter notices are emailed", () => {
     const appOnly = declutterRows.filter((r) => r.noEmailSwitch === APP_ONLY).map((r) => r.label.toLowerCase());
     const optional = declutterRows.filter((r) => !r.noEmailSwitch).map((r) => r.label.toLowerCase());
     // H1 (Declutter buy audit 11-08, 20261108202546): offers, buying & selling, pickups and refunds notices email too.
-    expect(appOnly).toEqual(["listings", "questions"]);
-    expect(sentence).toContain("Listings and questions come only as a push notification and in-app alert.");
-    expect(optional).toEqual(["offers", "buying & selling", "pickups", "refunds", "price drops", "wanted matches"]);
-    expect(sentence).toContain("Offers, buying and selling updates, pickups, refunds, price drops and Wanted matches are emailed too unless you turn their email off in Settings.");
+    // Q1-10 (fix queue 1203): questions and answers are emailed now, through their own switch (email_declutter_questions).
+    expect(appOnly).toEqual(["listings"]);
+    expect(sentence).toContain("Listings come only as a push notification and in-app alert.");
+    expect(optional).toEqual(["offers", "questions", "buying & selling", "pickups", "refunds", "price drops", "wanted matches"]);
+    expect(sentence).toContain("Offers, questions, buying and selling updates, pickups, refunds, price drops and Wanted matches are emailed too unless you turn their email off in Settings.");
     expect(sentence).toContain("always emails your sale, payout and refund receipts");
   });
 });

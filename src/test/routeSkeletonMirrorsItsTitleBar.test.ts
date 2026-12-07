@@ -63,7 +63,7 @@ describe("DashboardRouteSkeleton mirrors the Home dashboard (Q2214)", () => {
     // emblem (flex-1) where a page title would be, the 44px magnifier, then the bell and the avatar
     // (src/test/compactTopRow.test.tsx). Both draw COMPACT_TOP_ROW; no full-width search pill bone any more.
     expect(bar).toMatch(/<header className=\{`\$\{COMPACT_TOP_ROW\} group\/top`\}/);
-    expect(bar).toContain('<div className="flex min-w-0 flex-1 items-center group-has-[[data-search-open]]/top:hidden"><HelprMark size="sm" emblemOnly to="/home" /></div>');
+    expect(bar).toContain('<div className="flex min-w-0 flex-1 items-center group-has-[[data-search-open]]/top:hidden"><HelprMark size="sm" emblemOnly to={logoTo} /></div>');
     expect(bar).toContain('<div data-testid="app-top-bar-search" className="flex min-w-0 shrink-0 justify-end has-[[data-search-open]]:flex-1">{search}</div>');
     // The emblem is 32px tall (HelprMark sm: h-8) and 256x220, so 37px wide.
     expect(read("src/components/HelprMark.tsx")).toContain('const emblemSizeMap = { sm: "h-8",');

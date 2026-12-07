@@ -15,6 +15,7 @@ import { fetchOnlineStatus, isOnline, type OnlineStatus } from "@/lib/helprTasks
 import { takeOnlineFromBadge } from "@/lib/helprTasks/onlineHandoff";
 import { useStickyActionTopRef } from "@/components/ui/stickyActionHeight";
 import { useHasOwnBottomBar } from "@/lib/ownBottomBar";
+import { SELL_ONE_PATH } from "@/lib/declutter/sellChooser";
 
 const ONLINE_STALE_MS = 60_000;
 
@@ -85,7 +86,7 @@ export function dockPillHiddenOn(pathname: string, search: string): boolean {
   const q = new URLSearchParams(search);
   if (q.has("checkout")) return true;
   if (pathname.startsWith("/messages") && q.has("chat")) return true;
-  return pathname === "/declutter/sell" || pathname === "/declutter/settings";
+  return pathname === SELL_ONE_PATH || pathname === "/declutter/settings";
 }
 
 const pill = "inline-flex min-h-9 items-center gap-1.5 rounded-full bg-primary px-3 text-ds-12 font-semibold text-primary-foreground";

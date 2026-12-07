@@ -12,6 +12,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter } from "react-router-dom";
 import type { DeclutterItem } from "@/lib/declutter/api";
 import type { BundleRequest } from "@/lib/declutter/bundleRequest";
 
@@ -22,6 +23,11 @@ const h = vi.hoisted(() => ({
   answerReturns: null as number | null,
 }));
 
+// FTU-0769: BundleAsk reads the buyer's saved card (fetchMyCard); here the buyer has one, so the ask goes as before.
+vi.mock("@/lib/declutter/api", async (orig) => ({
+  ...(await orig<typeof import("@/lib/declutter/api")>()),
+  fetchMyCard: async () => ({ brand: "visa", last4: "4242" }),
+}));
 vi.mock("@/lib/declutter/bundleRequest", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/bundleRequest")>()),
   fetchBundleRequests: async () => h.rows,
@@ -49,7 +55,8 @@ const item = (id: string, title: string, cents: number, status = "live") =>
 
 function wrap(ui: React.ReactNode) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(<QueryClientProvider client={qc}>{ui}</QueryClientProvider>);
+  // FTU-0769: BundleAsk reads the router state (back from the card page), so it renders inside a router.
+  return render(<QueryClientProvider client={qc}><MemoryRouter>{ui}</MemoryRouter></QueryClientProvider>);
 }
 
 describe("Q2268 bundle requests", () => {

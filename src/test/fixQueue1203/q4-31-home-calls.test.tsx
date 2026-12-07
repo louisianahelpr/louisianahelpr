@@ -11,7 +11,7 @@
  * @mutate src/pages/home/homeDashboard/homeMoney.ts |     enabled: false, |     enabled: true,
  * @mutate src/pages/home/homeDashboard/homeMoney.ts |   const salesOn = !!uid && !!opts.withSales && declutterOn; |   const salesOn = !!uid && !!opts.withSales;
  * @mutate src/pages/home/homeDashboard/homeMoney.ts |   const salesHold = salesOn && hasPaidSale(cartQ.data) && salesQ.data === undefined && !salesQ.isError; |   const salesHold = salesOn && salesQ.data === undefined && !salesQ.isError;
- * @mutate src/pages/home/homeDashboard/homeMoney.ts |     sellerPaid ? fetchFeesOwed(uid).catch((): FeeOwed[] => []) : Promise.resolve([] as FeeOwed[]), |     fetchFeesOwed(uid).catch((): FeeOwed[] => []),
+ * @mutate src/pages/home/homeDashboard/homeSalesToSend.ts |     sellerPaid ? fetchFeesOwed(uid).catch((): FeeOwed[] => []) : Promise.resolve([] as FeeOwed[]), |     fetchFeesOwed(uid).catch((): FeeOwed[] => []),
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { renderHook, cleanup, waitFor } from "@testing-library/react";

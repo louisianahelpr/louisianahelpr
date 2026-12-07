@@ -12,7 +12,7 @@
  * @mutate src/pages/info/giftGuides/fun/SantaWishList.tsx |       <AnyStoreAdd person={person} actions={actions} /> |       <AnyStoreAdd person={person} />
  * @mutate src/pages/info/giftGuides/fun/SantaWishList.tsx |   const fromSaved = saved.picks.filter((s) => !person.ideas.some((i) => i.href === s.href)); |   const fromSaved = saved.picks;
  * @mutate src/pages/info/giftGuides/fun/SantaWishList.tsx |   if (!list?.lists?.length) return null; |   if (!list) return null;
- * @mutate src/pages/info/giftGuides/fun/SecretSantaReveal.tsx | {state.r.matchWishList && <SantaTheirList listCode={state.r.matchWishList} />} | {null}
+ * @mutate src/pages/info/giftGuides/fun/SecretSantaReveal.tsx | {state.r.matchWishList && <SantaTheirList listCode={state.r.matchWishList} onDrawn={setTheirDrawn} />} | {null}
  * @mutate src/pages/info/giftGuides/fun/santaWishStore.ts |   if (next !== before) save({ ...cur, [code]: next }); |   save({ ...cur, [code]: next });
  * @mutate src/pages/info/giftGuides/fun/SantaWishList.tsx |   const key = santaKey(code, me); |   const key = code;
  * @mutate src/pages/info/giftGuides/fun/SantaWishList.tsx |       const listCode = made.current?.signature === signature ? made.current.listCode : await shareGiftLists([share]); |       const listCode = await shareGiftLists([share]);

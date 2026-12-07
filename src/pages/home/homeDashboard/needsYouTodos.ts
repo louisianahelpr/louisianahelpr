@@ -4,8 +4,9 @@ import { backoutNoticeApplies, type BackoutNotice } from "@/lib/backoutNotices";
 import type { ShopOrder } from "@/lib/shops/orders";
 import type { CartLine, FreeAskToPick, MyOffer } from "@/lib/declutter/api";
 import type { MyRefundTodo } from "@/lib/declutter/refundRequests";
-import { declutterTodos } from "@/lib/declutter/declutterTodos";
+import { by, declutterTodos } from "@/lib/declutter/declutterTodos";
 import { formatCents } from "@/lib/shops/formatCents";
+import { shopGetsCents } from "@/lib/shops/shopGets";
 import { posterStatusLine, helperStatusLine, type JobStatusLine } from "@/components/job-card/jobStatusLine";
 import { jobStartTarget } from "@/components/job-card/CountdownRows";
 import { jobProgress } from "@/components/tracker/jobProgressState";
@@ -27,6 +28,8 @@ export interface TodoItem {
   action: string;
   /** A real amount tied to the task (rust on Home); omitted when there is none. */
   money?: string;
+  /** SHO-228: how Home labels `money`: "your price" for a shop's order (what the shop gets), else "order total". */
+  moneyLabel?: "yourPrice";
   /**
    * JA-39: the Helpr step the button takes (the Working card's face rule, helperStepRequest.ts): Home leaves the
    * one-shot request and opens the job's Working card, whose tracker presses its OWN button, so every gate (GPS,
@@ -181,10 +184,13 @@ export function deriveNeedsYouTodos(i: NeedsYouInputs, now: number = Date.now())
         id: `s-${o.id}`,
         section: "shops",
         title: o.shop_order_lines?.[0]?.title ? tr("todo.answerOrderFor", { title: o.shop_order_lines[0].title }) : tr("todo.answerOrder"),
-        meta: tr("todo.shopMeta"),
+        // SHO-228: the 24-hour answer deadline ("Your shop · by Fri 9:12 AM"), in the Declutter to-do's own words.
+        meta: Number.isFinite(due) ? `${tr("todo.shopSide")} · ${by(due)}` : tr("todo.shopMeta"),
         to: "/shops/dashboard",
         action: tr("todo.answerOrderAction"),
-        money: formatCents(o.total_cents),
+        // SHO-228: what the shop gets (the order card's own figure), never the buyer's total.
+        money: formatCents(shopGetsCents(o)),
+        moneyLabel: "yourPrice",
       },
     });
   }

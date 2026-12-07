@@ -27,6 +27,8 @@ export const enTodos = {
   "todo.left": "{task} · {time} left",
   "todo.by": "{task} · by {day}",
   // Owner 11-12 seller ID at first payout: needsYouTodos.ts's Home to-do reads these (lander joined them in train 1112-d).
+  // SHO-228: the shop to-do's side, before its "by" deadline.
+  "todo.shopSide": "Your shop",
 } as const;
 
 addEnglish(enTodos);

@@ -56,6 +56,9 @@ import { VehicleForm } from "./DeliverVehicleForm";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { markReviewPrompt } from "@/lib/declutter/reviewPrompt";
 import { sellerPayoutRule } from "@/lib/declutter/sellerPayoutRule";
+import { useDeliverFirstPayFee } from "@/lib/helprTasks/deliverFirstPay";
+import { firstDeliveryPay } from "@/lib/declutter/firstDeliveryPay";
+import { myTaskEndLine } from "./deliveryEndLine";
 import {
   confirmReceived,
   fetchMyDeliveryStrikes,
@@ -288,6 +291,9 @@ function MyTaskCard({ t, userId, tipCents = 0 }: { t: MyTask; userId: string; ti
   // FTU-1262: which strike backing out late would be (the Helpr's own count; a failed read only leaves it out).
   const strikes = useQuery({ queryKey: ["helpr-tasks", "strikes", userId], queryFn: fetchMyDeliveryStrikes, enabled: active && !!userId });
   const v = view.data;
+  // DEC-200: until a payout row exists, say the first delivery payout loses the one-time setup fee (only one does).
+  const { feeCents, feeKnown } = useDeliverFirstPayFee();
+  const feeNote = feeKnown && active && t.payout_status == null && firstDeliveryPay(t.take_home_cents, feeCents).feeTaken;
   const late = backOutCostsStrike(v?.pickup_slot_start);
   const toRoute = (
     <InlineTextButton className="text-left text-ds-13 font-semibold underline" data-task-steps-on-route=""
@@ -303,11 +309,11 @@ function MyTaskCard({ t, userId, tipCents = 0 }: { t: MyTask; userId: string; ti
       {/* DEC-206: no "for you" figure when nothing is sent (the pay covered a debt); once the payout row exists, the
           figure is what it really sends (myTaskPayCents). */}
       <p className="text-sm text-muted-foreground">{SIZE_WORDS[t.size]}{active || (t.status === "confirmed" && t.payout_status !== "nothing_due") ? <> · {formatPrice(myTaskPayCents(t))} for you</> : null}</p>
+      {feeNote && <p className="text-ds-12 text-muted-foreground" data-delivery-setup-fee="">{tl("ddv.q118.feeMine", { fee: formatPrice(feeCents) })}</p>}
       {!active && (
         <p className="text-sm">
-          {t.status === "confirmed"
-            ? confirmedPayLine(t.payout_status)
-            : t.status === "failed" ? "Decided as damaged in delivery. Not paid." : "Closed."}
+          {/* DEC-201: each ending in its own words (helpr_my_tasks end_reason), never "damaged" for all four. */}
+          {myTaskEndLine(t, confirmedPayLine)}
           {/* AUD31-27: every finished row says the day it ended (when the server sends it). */}
           {t.ended_at && <span className="text-muted-foreground" data-task-ended=""> {ENDED_DAY.format(new Date(t.ended_at))}</span>}
         </p>
@@ -470,7 +476,10 @@ export function DeliverView() {
   const intro = <DeliverExplainer />;
   // Q2351: who may deliver is a designed answer (helpr_task_assert_helpr), never an error screen.
   const notYet = deliverNotYet(open.error) ?? deliverNotYet(mine.error);
-  if (notYet) {
+  const inHand = myList.some((t) => t.status === "accepted" || t.status === "picked_up" || t.status === "delivered");
+  // DEC-198: a Helpr who may not take new deliveries (3 Declutter strikes, say) still finishes the ones in hand: the
+  // notice then stands only in place of "Deliveries you can take" (the server still takes every step on those).
+  if (notYet && !inHand) {
     return (
       <div className="space-y-6">
         {intro}
@@ -484,7 +493,6 @@ export function DeliverView() {
   const openList = open.data ?? [];
   const busyRows = counts.data ?? openList;
   const waiting = (counts.data ?? []).reduce((n, r) => n + r.open_count, 0);
-  const inHand = myList.some((t) => t.status === "accepted" || t.status === "picked_up" || t.status === "delivered");
   const yourDeliveries = (
     <section className="space-y-3" aria-label={tr("ddv.mine")} data-your-deliveries="">
       <h2 className="text-base font-semibold">{tr("ddv.mine")}</h2>
@@ -508,23 +516,25 @@ export function DeliverView() {
       {setUp ? <DeliverExplainer collapsed /> : intro}
       {vehicleFirst === true && <VehicleForm userId={userId} />}
       {/* Audit 1122 #145: the switch that brings deliveries to you sits above both lists (under a just-saved first car, which never moves). */}
-      {setUp && <GoOnlineCard userId={userId} where={where} />}
+      {setUp && !notYet && <GoOnlineCard userId={userId} where={where} />}
       {myList.some((t) => t.status === "accepted" || t.status === "picked_up") && <DeliveryRoute userId={userId} where={where} />}
       {/* DEC-214 / FTU-1273: with work in hand, the Helpr's own deliveries sit right under the route, above the open list. */}
       {inHand && yourDeliveries}
       <section className="space-y-3" aria-label={tr("ddv.nearAria")}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-semibold">{tr("ddv.canTake")}</h2>
-          {setUp && (
+          {setUp && !notYet && (
             <Button type="button" variant="outline" size="sm" disabled={locate.isPending} onClick={() => locate.mutate()}>
               {where ? tr("ddv.updateLoc") : tr("ddv.nearest")}
             </Button>
           )}
         </div>
-        {noCar && waiting > 0 && (
+        {!notYet && noCar && waiting > 0 && (
           <p className="text-sm font-semibold" data-open-count="">{waiting === 1 ? tr("ddv.waiting1") : tr("ddv.waitingN", { n: waiting })}</p>
         )}
-        {noCar ? (
+        {notYet ? (
+          <DeliverNotYetNotice code={notYet} />
+        ) : noCar ? (
           <p className="text-sm text-muted-foreground" role="status">{tr("ddv.addCar")}</p>
         ) : open.isError ? (
           <ErrorState variant="inline" title={tr("ddv.loadErr")} body={declutterErrorMessage(open.error)} onRetry={() => void open.refetch()} />

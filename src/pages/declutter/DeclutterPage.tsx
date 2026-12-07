@@ -3,6 +3,7 @@ import { DeclutterHomeSkeleton } from "@/components/declutter/DeclutterSkeletons
 import DeclutterHome from "@/components/declutter/DeclutterHomeEntry";
 import { lazy, Suspense, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { toast } from "sonner";
 import { useFeatureStatus } from "@/hooks/useFeature";
 import { releaseDeclutterShell } from "@/components/declutter/declutterShell";
 import { t } from "@/lib/i18n/language";
@@ -59,7 +60,7 @@ export default function DeclutterPage() {
       // FTU-0716: nothing remembered (private mode, another tab, over 30 minutes): say whether the card saved, and drop
       // ?card so the address no longer carries it.
       const words = t(cardReturn === "saved" ? "decl.cardReturn.saved" : "decl.cardReturn.cancelled");
-      void import("sonner").then((m) => m.toast(words)); // the toaster loads after first paint (DeferredToasters)
+      toast(words); // the build's "sonner" is the queueing facade (sonnerFacade.ts): the toaster loads after first paint
       setParams((p) => { const n = new URLSearchParams(p); n.delete("card"); return n; }, { replace: true });
       return;
     }

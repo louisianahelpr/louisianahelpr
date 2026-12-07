@@ -8,7 +8,7 @@
  * @mutate src/components/sections/SectionTabs.tsx |               {o.value === BROWSE ? tr("tabs.browse") : o.label}\n |               {o.label}\n
  * @mutate src/components/sections/SectionTabs.tsx | label: t.labelKey ? tr(t.labelKey) : t.label, | label: t.label,
  * @mutate src/components/sections/SoonPill.tsx |         {t("soon.short")}\n      </span>\n    );\n  }\n  if (variant === "rail") { |         Soon\n      </span>\n    );\n  }\n  if (variant === "rail") {
- * @mutate src/components/sections/AppTopBar.tsx |       aria-label={settings.labelKey ? tr(settings.labelKey) : settings.label}\n |       aria-label={settings.label}\n
+ * @mutate src/components/sections/AppTopBar.tsx |   const label = settings.labelKey ? tr(settings.labelKey) : settings.label; |   const label = settings.label;
  */
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";

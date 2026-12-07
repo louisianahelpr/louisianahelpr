@@ -17,6 +17,11 @@ import { rpcErrorMessage } from "./rpcErrorCopy";
 import { noteContactRefusal } from "./errors";
 import { louisianaNow } from "./louisianaClock";
 import type { ShopHour } from "./api";
+// SHO-254: orderStatusLabel's one dictionary word (sho.closedByHelprShopPaid) is drawn only by ShopOrderCard, which
+// imports enShopOrders; importing it here would put the order words on Home's lazy shop reads (homeLazyReadsStayLight).
+import { t as tr } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { shopWords } from "./shopWords";
 
 export type CancelPolicy = "until_24h_before_ready" | "until_accept" | "until_handover";
 
@@ -98,8 +103,15 @@ export function buyerPaidCents(o: Pick<ShopOrder, "total_cents" | "setup_fee_cen
 // SHO-191 (12-03): the window ends sooner when the ready date ends first (20261203155133).
 export const ORDER_HOLD_TEXT = "Your card is held, not charged. The shop has 24 hours to accept, or until your ready date ends if that's sooner. Your card is charged only if it does.";
 
-/** The buyer's words for a shop's cancel rule: the preset, and under 'until_handover' the shop's ready-tap choice. */
+/** The buyer's words for a shop's cancel rule, in the member's language (SHO-197). */
 export function cancelPolicyText(policy: CancelPolicy, readyTap: ReadyTapCancel | null | undefined): { label: string; detail: string } {
+  const { label, detail } = cancelPolicyEnglish(policy, readyTap);
+  const rule = policy === "until_handover" ? readyTap ?? "from_day_before" : policy;
+  return { label: shopWords(label), detail: wordInLang(`shw.cancel.${rule}`, detail) };
+}
+
+/** The preset, and under 'until_handover' the shop's ready-tap choice. */
+function cancelPolicyEnglish(policy: CancelPolicy, readyTap: ReadyTapCancel | null | undefined): { label: string; detail: string } {
   if (policy !== "until_handover") return CANCEL_POLICY_TEXT[policy];
   const tap = readyTap ?? "from_day_before";
   return {
@@ -119,6 +131,14 @@ export function louisianaMidnightMs(iso: string): number {
   return Number.NaN;
 }
 
+/** When the refund for cancelling ends under a date rule: the ready date's start in Louisiana, or 24 hours before it
+ * (shop_order_free_cancel_until). NaN for a bad date. */
+export function refundCutoffMs(order: Pick<ShopOrder, "cancel_policy" | "ready_date">): number {
+  // The ready date begins at midnight in Louisiana (shop_order_free_cancel_until), whatever the device's zone.
+  const readyStart = louisianaMidnightMs(order.ready_date.split("T")[0] ?? "");
+  return order.cancel_policy === "until_24h_before_ready" ? readyStart - 24 * 3_600_000 : readyStart;
+}
+
 /** S2-044 (Shops audit 2): the cancel line an order card shows the buyer, or null when there is none to show. An
  * accepted order only shows its rule while the window can still be open: under until_accept it closed at accept,
  * and under the date rules it closed once the cutoff passed (the ready date's start, or 24 hours before it). Then
@@ -128,13 +148,11 @@ export function orderCancelLine(
   now: Date = new Date(),
 ): string | null {
   if ((order.status !== "held" && order.status !== "accepted") || order.handed_over_at) return null;
-  if (order.preorder_item_id) return "You can cancel until the shop marks it ready.";
+  if (order.preorder_item_id) return shopWords("You can cancel until the shop marks it ready.");
   if (order.status === "accepted") {
-    if (order.cancel_policy === "until_accept") return "The free-cancel time ended when the shop accepted.";
-    // The ready date begins at midnight in Louisiana (shop_order_free_cancel_until), whatever the device's zone.
-    const readyStart = louisianaMidnightMs(order.ready_date.split("T")[0] ?? "");
-    const cutoff = order.cancel_policy === "until_24h_before_ready" ? readyStart - 24 * 3_600_000 : readyStart;
-    if (Number.isFinite(cutoff) && now.getTime() >= cutoff) return "The cancel-for-a-refund time has ended.";
+    if (order.cancel_policy === "until_accept") return shopWords("The free-cancel time ended when the shop accepted.");
+    const cutoff = refundCutoffMs(order);
+    if (Number.isFinite(cutoff) && now.getTime() >= cutoff) return shopWords("The cancel-for-a-refund time has ended.");
   }
   return `${cancelPolicyText(order.cancel_policy, order.ready_tap_cancel).label}.`;
 }
@@ -206,6 +224,19 @@ export interface ShopOrder {
   preorder_moved_at?: string | null;
   /** The shop's name (buyer list only); null once the shop is gone or hidden from the buyer. */
   shops?: { name: string } | null;
+  /** SHO-295 (12-03): the order's one app refund (shop_refunds, read by column grant), so the card says what came
+   * back and whether it went through. PostgREST hands a one-to-one embed back as an object; an array is read too. */
+  shop_refunds?: ShopOrderRefund | ShopOrderRefund[] | null;
+}
+
+export interface ShopOrderRefund {
+  refund_cents: number;
+  kept_cents: number;
+  tax_kept_cents: number;
+  status: "pending" | "succeeded" | "failed" | "held_for_review" | "settled_by_hand";
+  executed_at: string | null;
+  fee_policy: "keep_card_fee" | "full_shop_pays_fee" | "full_platform_absorbs";
+  card_fee_cents: number;
 }
 
 export interface OrderTerms {
@@ -229,13 +260,25 @@ const ORDER_COLUMNS =
   "id, buyer_id, seller_id, shop_id, status, close_reason, ready_date, cancel_policy, ready_tap_cancel, note, decline_reason, items_cents, " +
   "premium_cents, tax_cents, total_cents, created_at, held_at, accept_by, accepted_at, captured_at, closed_at, handover_mode, fulfillment, delivery_cents, helpr_unfilled_at, handed_over_at, " +
   "payment_plan, deposit_cents, balance_cents, balance_captured_at, balance_failed_at, preorder_item_id, preorder_moved_at, is_digital, setup_fee_cents, setup_fee_state, " +
-  "shop_order_lines (id, item_id, title, kind, unit_cents, quantity, line_cents, at_buyer)";
+  "shop_order_lines (id, item_id, title, kind, unit_cents, quantity, line_cents, at_buyer), " +
+  // SHO-295 (12-03): every column here is in shop_refunds' authenticated column grant (20261019071055).
+  "shop_refunds (refund_cents, kept_cents, tax_kept_cents, status, executed_at, fee_policy, card_fee_cents)";
+
+/**
+ * SHO-193 (12-03): an order that never reached the shop is not an order to show. Every refusal after the order froze
+ * closes it as 'cancelled' / buyer_cancelled, and an abandoned Stripe page is swept to expired / page_unpaid, both with
+ * no hold. The shop sees only orders that got a hold or were paid; the buyer also sees a hold that came back inside
+ * shop_mark_order_held before held_at was set (its notice links here, with the S031 words for it).
+ */
+export const SHOP_SIDE_REACHED = "held_at.not.is.null,accepted_at.not.is.null";
+export const BUYER_SIDE_REACHED = `${SHOP_SIDE_REACHED},close_reason.in.(day_full,amount_mismatch,order_closed)`;
 
 /** The member's orders as a buyer (newest first); a page that was never paid is not an order to show. */
 export async function fetchMyOrders(userId: string): Promise<ShopOrder[]> {
   const rows = unwrap(
     await supabase.from("shop_orders").select(`${ORDER_COLUMNS}, shops (name)`).eq("buyer_id", userId)
-      .not("status", "in", "(awaiting_hold,superseded)").order("created_at", { ascending: false }).limit(100),
+      .not("status", "in", "(awaiting_hold,superseded)").or(BUYER_SIDE_REACHED)
+      .order("created_at", { ascending: false }).limit(100),
   );
   return (rows ?? []) as unknown as ShopOrder[];
 }
@@ -266,7 +309,8 @@ export const shopDashboardOrdersKey = (uid: string | null) => ["shops", "shop-or
 export async function fetchShopOrders(userId: string): Promise<ShopOrder[]> {
   const rows = unwrap(
     await supabase.from("shop_orders").select(ORDER_COLUMNS).eq("seller_id", userId)
-      .not("status", "in", "(awaiting_hold,superseded)").order("created_at", { ascending: false }).limit(100),
+      .not("status", "in", "(awaiting_hold,superseded)").or(SHOP_SIDE_REACHED)
+      .order("created_at", { ascending: false }).limit(100),
   );
   return (rows ?? []) as unknown as ShopOrder[];
 }
@@ -413,6 +457,8 @@ export async function requestOrder(args: {
   delivery?: { line1: string; line2?: string; city: string; postal_code: string } | null;
   /** Helpr delivery (slice 2): a Helpr delivers, at the price the buyer was shown (refused if it moved). */
   helprCents?: number | null;
+  /** SHO-198 (12-03): told the new order's id (shop-checkout answers it), so the app can read it after the payment page. */
+  onOrderId?: (orderId: string) => void;
 }): Promise<string> {
   const data = await invokeShopCheckout({
     action: "order", shop_id: args.shopId, lines: args.lines, ready_date: args.readyDate, note: args.note,
@@ -422,7 +468,18 @@ export async function requestOrder(args: {
     ...(args.delivery && args.helprCents ? { delivery_by: "helpr", delivery_cents: args.helprCents } : {}),
   });
   if (typeof data.url !== "string" || !data.url) throw new Error("payment_unavailable");
+  if (typeof data.order_id === "string" && data.order_id) args.onOrderId?.(data.order_id);
   return data.url;
+}
+
+/**
+ * SHO-198 (12-03): one of the buyer's own orders' status (RLS: the member's own rows), or null when there is no such
+ * row. Read when the in-app payment page closes, to tell a paid order (held once the webhook lands) from a page the
+ * buyer left without paying (still awaiting_hold).
+ */
+export async function fetchMyOrderStatus(orderId: string): Promise<string | null> {
+  const row = unwrap(await supabase.from("shop_orders").select("status").eq("id", orderId).maybeSingle()) as { status?: string } | null;
+  return typeof row?.status === "string" ? row.status : null;
 }
 
 /**
@@ -572,10 +629,16 @@ const CLOSE_WORDS: Record<string, { buyer: string; shop: string }> = {
   preorder_shop_late: { buyer: "Not ready in time (refunded in full)", shop: "Not marked ready in time (buyer refunded in full)" },
 };
 
-/** "Waiting for the shop", "Accepted", ... in the buyer's (or the shop's) words. */
-export function orderStatusLabel(
+/** "Waiting for the shop", "Accepted", ... in the buyer's (or the shop's) words, in the member's language (SHO-197). */
+export function orderStatusLabel(...args: Parameters<typeof orderStatusWords>): string {
+  return shopWords(orderStatusWords(...args));
+}
+
+function orderStatusWords(
   o: Pick<ShopOrder, "status" | "close_reason" | "captured_at"> & Partial<Pick<ShopOrder, "preorder_item_id">> & { is_digital?: boolean },
   side: "buyer" | "shop" = "buyer",
+  /** SHO-254: the handover's confirmed_how; 'admin' = Louisiana Helpr decided a problem report and paid the shop. */
+  confirmedHow?: "buyer" | "auto" | "admin" | null,
 ): string {
   const closed = o.close_reason ? CLOSE_WORDS[o.close_reason] : undefined;
   // Digital downloads (20261108185110): paid means delivered; nothing is picked up.
@@ -604,7 +667,7 @@ export function orderStatusLabel(
       if (o.close_reason === "amount_mismatch") return "The payment didn't go through (nothing charged)";
       return "Closed (nothing charged)";
     case "cancelled": return o.close_reason === "buyer_cancelled" ? "Withdrawn (nothing charged)" : "Cancelled (nothing charged)";
-    case "handed_over": return "Picked up";
+    case "handed_over": return confirmedHow === "admin" ? tr("sho.closedByHelprShopPaid") : "Picked up";
     case "refunded": return "Refunded";
     case "partially_refunded": return "Partly refunded";
     // Never listed (fetchMyOrders / fetchShopOrders leave them out); worded for completeness.
@@ -659,6 +722,8 @@ export function withClosedForToday<T extends Pick<OrderTerms, "today">>(terms: T
   return { ...terms, closed_for_today: hours ? shopClosedForToday(hours, terms.today, now) : false };
 }
 
+export type ReadyDateProblem = "too_soon" | "too_far" | "closed" | "full";
+
 /**
  * Why a ready date would be refused, in the server's order (ready_date_too_soon,
  * ready_date_too_far, shop_closed_that_day, day_full), or null when it is fine.
@@ -668,7 +733,7 @@ export function readyDateProblem(
   iso: string,
   terms: Pick<OrderTerms, "today" | "last_day" | "open_weekdays" | "full_days" | "closed_for_today">,
   leadDays: number,
-): "too_soon" | "too_far" | "closed" | "full" | null {
+): ReadyDateProblem | null {
   if (iso < earliestReadyDate(terms, leadDays)) return "too_soon";
   if (iso > terms.last_day) return "too_far";
   if (!terms.open_weekdays.includes(new Date(isoToUtc(iso)).getUTCDay())) return "closed";
@@ -676,12 +741,14 @@ export function readyDateProblem(
   return null;
 }
 
-/** The first date the shop can fill this order on, or null when none in its window. */
+/** The first date the shop can fill this order on (SHO-323: on or after `from`, when given), or null when none in its window. */
 export function firstOpenReadyDate(
   terms: Pick<OrderTerms, "today" | "last_day" | "open_weekdays" | "full_days" | "closed_for_today">,
   leadDays: number,
+  from: string | null = null,
 ): string | null {
-  for (let d = earliestReadyDate(terms, leadDays); d <= terms.last_day; d = addDaysIso(d, 1)) {
+  const earliest = earliestReadyDate(terms, leadDays);
+  for (let d = from && from > earliest ? from : earliest; d <= terms.last_day; d = addDaysIso(d, 1)) {
     if (readyDateProblem(d, terms, leadDays) === null) return d;
   }
   return null;

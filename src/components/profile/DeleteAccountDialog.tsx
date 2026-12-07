@@ -6,6 +6,8 @@ import { Link, useInRouterContext, useLocation } from "react-router-dom";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { hapticError } from "@/lib/haptics";
 import { useDeleteReauth } from "@/components/profile/DeleteAccountReauth";
+import { DeleteAccountRefusal } from "@/components/profile/DeleteAccountRefusal";
+import type { DeleteRefusal } from "@/lib/deleteRefusal";
 import { useLanguage } from "@/lib/i18n/language";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -30,6 +32,9 @@ interface DeleteAccountDialogProps {
   accountDeleted: boolean;
   /** Sign out and leave. Fired by the final panel's only button. */
   onAcknowledgeDeleted: () => void;
+  /** SHO-478: the server's refusal (409), shown inside step 2. FTU-0609: in step 1 too (the read-only check when it
+   *  opens), in place of Continue. Optional: null or absent shows nothing. */
+  refusal?: DeleteRefusal | null;
   /**
    * Extra rows for the "Kept, without your name" column.
    *
@@ -270,6 +275,7 @@ export function DeleteAccountDialog({
   accountDeleted,
   onAcknowledgeDeleted,
   extraKeptItems,
+  refusal = null,
 }: DeleteAccountDialogProps) {
   // Delegate, and nothing else. This used to also run
   // `setDeleteConfirmText(""); setDeleteStep(1)` on every close — harmless
@@ -338,11 +344,14 @@ export function DeleteAccountDialog({
         // Olive, not alert: Continue deletes nothing. The ONE alert button in
         // the flow (and in the app, spec v2 §9.26) is step 2's delete.
         primaryLabel={t("deleteAccount.continue")}
+        // FTU-0609: the read-only check already said no, so there is nothing to continue to.
+        primaryHidden={refusal !== null}
         primaryTone="bark"
         primaryHaptic="warning"
         onPrimary={(e) => { e.preventDefault(); setDeleteStep(2); }}
         secondaryLabel={t("deleteAccount.cancel")}
       >
+        {refusal !== null && <DeleteAccountRefusal refusal={refusal} onLeave={() => handleOpenChange(false)} />}
         <WhatHappens />
         <RetentionSummary extraKeptItems={extraKeptItems} />
         <TakeABreak onGo={() => handleOpenChange(false)} />
@@ -362,6 +371,7 @@ export function DeleteAccountDialog({
       setDeleteConfirmText={setDeleteConfirmText}
       deletingAccount={deletingAccount}
       onDelete={onDelete}
+      refusal={refusal}
     />
   );
 }
@@ -374,7 +384,8 @@ function DeleteStepTwo({
   setDeleteConfirmText,
   deletingAccount,
   onDelete,
-}: Pick<DeleteAccountDialogProps, "open" | "onOpenChange" | "setDeleteStep" | "deleteConfirmText" | "setDeleteConfirmText" | "deletingAccount" | "onDelete">) {
+  refusal,
+}: Pick<DeleteAccountDialogProps, "open" | "onOpenChange" | "setDeleteStep" | "deleteConfirmText" | "setDeleteConfirmText" | "deletingAccount" | "onDelete" | "refusal">) {
   // Password, or an emailed code for members without one (A3-I5, owner
   // 2026-10-29). The server refuses without it too (recentSignIn.ts).
   const reauth = useDeleteReauth(deletingAccount);
@@ -402,6 +413,7 @@ function DeleteStepTwo({
           disabled={deletingAccount}
         />
         {reauth.fields}
+        {refusal && <DeleteAccountRefusal refusal={refusal} onLeave={() => onOpenChange(false)} />}
         {/* Plain DialogFooter. `sm:flex-col-reverse sm:space-x-0` pinned
             step 2 of this dialog to a full-width stack on desktop while step 1
             — the BrandConfirmDialog directly before it — went to an inline

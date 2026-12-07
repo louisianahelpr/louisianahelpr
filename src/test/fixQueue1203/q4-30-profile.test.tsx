@@ -15,6 +15,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { blankSqlComments } from "../helpers/blankNonCode";
 import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
+import { jobLocalDateISO } from "../helpers/jobLocalDate";
 
 const rpc = vi.fn();
 const unblockUser = vi.fn(async () => true);
@@ -48,9 +49,9 @@ const review = (feedback: string, side: "helpr" | "poster", rating = 5) => ({
   response_text: null, response_at: null, side,
 });
 const JOB = {
-  id: "j1", title: "Clean the kitchen", category: "cleaning", town: "Lafayette", budget: 120, date_needed: "2026-12-20",
+  id: "j1", title: "Clean the kitchen", category: "cleaning", town: "Lafayette", budget: 120, date_needed: jobLocalDateISO(14),
   pricing_mode: "fixed", urgent_fee: null, is_group_job: false, helpers_needed: null, customer_id: null,
-  helper_fee_flat_cents: null, helper_fee_percent: null,
+  helper_fee_flat_cents: null as number | null, helper_fee_percent: null,
 };
 const base = {
   handle: "lexi-l", name: "Lexi L.", photo_url: null, member_since: "2025-03-01T12:00:00Z", town: "Delcambre",
@@ -96,7 +97,7 @@ describe("Q4-30 FTU-0199: a job's price on a profile is the one Search shows", (
     expect(want(stamped)).not.toBe("$120");
     expect(line("Clean the kitchen")).toBe(`Cleaning · Lafayette · ${want(stamped)}`);
     expect(want(plain)).not.toBe("$80");
-    expect(line("Mow the yard")).toMatch(new RegExp(`· ${want(plain)!.replace("$", "\\$")}$`));
+    expect(line("Mow the yard")).toMatch(new RegExp(`· ${want(plain)!.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")}$`));
     expect(line("Fix the fence")).toMatch(/· Quote$/);
     expect(line("My own job")).toMatch(/· \$120$/);
   });
@@ -119,10 +120,10 @@ describe("Q4-30 FTU-0198: reviews a member got as a poster stay out of Helpr wor
     expect(helprWork.textContent).toContain("Good yard work");
     expect(helprWork.textContent).not.toContain("Paid fast");
     const poster = screen.getByTestId("pp-poster-reviews");
-    expect(poster.querySelector("[data-testid='pp-reviews-title']")?.textContent).toBe("As a poster · 2 reviews");
+    expect(poster.querySelector("[data-testid='pp-reviews-title']")?.textContent).toBe("From jobs posted · 2 reviews");
     expect(poster.textContent).toContain("Paid fast");
     expect(poster.textContent).toContain("Clear job notes");
-    expect(screen.getByTestId("pp-trust").textContent).toBe("4.0 (1 review as a Helpr) · 1 job done");
+    expect(screen.getByTestId("pp-trust").textContent).toBe("4.0 (1 review of their work) · 1 job done");
   });
 
   it("FTU-0198 a member reviewed only as a poster shows no Helpr work and no Helpr rating", async () => {
@@ -131,7 +132,7 @@ describe("Q4-30 FTU-0198: reviews a member got as a poster stay out of Helpr wor
       helpr: { jobs_done: 0, categories: [], review_total: 0, reviews: [] },
       poster: { reviews: [review("Paid fast", "poster")], review_total: 1, avg_rating: 5 },
     });
-    expect((await screen.findByTestId("pp-poster-reviews")).querySelector("[data-testid='pp-reviews-title']")?.textContent).toBe("As a poster · 1 review");
+    expect((await screen.findByTestId("pp-poster-reviews")).querySelector("[data-testid='pp-reviews-title']")?.textContent).toBe("From jobs posted · 1 review");
     expect(screen.queryByRole("heading", { name: "Jobs done" })).toBeNull();
     expect(screen.queryByTestId("pp-trust")).toBeNull();
   });

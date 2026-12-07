@@ -19,7 +19,7 @@
 // @mutate supabase/migrations/20261019042744_shops_public_page.sql |      AND public.shop_state_ok(p_shop_id)\n     AND COALESCE | AND public.feature_enabled_for_user('shops', (SELECT owner_id FROM public.shops WHERE id = p_shop_id)) AND public.shop_state_ok(p_shop_id) AND COALESCE
 // @mutate supabase/migrations/20261019042744_shops_public_page.sql |   SELECT public.feature_enabled_for('shops')\n     AND public.shop_state_ok(p_shop_id); |   SELECT public.feature_enabled_for('shops');
 // @mutate supabase/migrations/20261203192627_shops_social_pages.sql |     'rating', (SELECT rr.rating FROM public.shop_review_rating(v_s.id) rr), |     'rating', (SELECT r.rating FROM public.shop_owner_rating(v_s.owner_id) r),
-// @mutate supabase/migrations/20261105230819_shops_reviews_and_rating.sql | CASE WHEN count(*) >= 3 THEN round(avg(r.stars)::numeric, 1) END | round(avg(r.stars)::numeric, 1)
+// @mutate supabase/migrations/20261206172033_shops_reviews_block_and_one_per_buyer.sql | CASE WHEN count(*) >= 3 THEN round(avg(x.stars)::numeric, 1) END | round(avg(x.stars)::numeric, 1)
 // @mutate supabase/migrations/20261203192627_shops_social_pages.sql | 'review_count', (SELECT CASE WHEN rr.rating IS NULL THEN 0 ELSE rr.review_count END FROM | 'review_count', (SELECT rr.review_count FROM
 // @mutate supabase/functions/shop-photo/index.ts |   const rl = await checkRateLimit(req, | const rl = { allowed: true, retryAfter: 0 }; void (req,
 // @mutate supabase/functions/shop-photo/index.ts |       if (og) {\n | if (false) {\n
@@ -36,8 +36,8 @@
 // @mutate src/pages/shops/ShopPage.tsx |   if (lastAnswer === true) return <ShopView />; |   if (useFeatureStatus("shops").on) return <ShopView />;
 // @mutate supabase/migrations/20261105230819_shops_reviews_and_rating.sql | GRANT EXECUTE ON FUNCTION public.shops_public_shop(uuid) TO anon, authenticated, service_role; | GRANT EXECUTE ON FUNCTION public.shops_public_shop(uuid) TO authenticated, service_role;
 // @mutate supabase/migrations/20261203192627_shops_social_pages.sql |     'storefront', v_s.storefront,\n    'offers_selling', v_s.offers_selling, |     'storefront', v_s.storefront, 'owner_id', v_s.owner_id,\n    'offers_selling', v_s.offers_selling,
-// @mutate api/share.ts |     robots: SHOP_ROBOTS,\n    image: shopImage(shop), |     image: shopImage(shop),
-// @mutate vercel.json | "source": "/shops/(.*)",\n      "headers": [\n        {\n          "key": "X-Robots-Tag",\n          "value": "noindex" | "source": "/shops/(.*)",\n      "headers": [\n        {\n          "key": "X-Robots-Tag",\n          "value": "index"
+// @mutate api/share.ts |     robots: indexable ? SHOP_ROBOTS_OPEN : SHOP_ROBOTS, |     robots: SHOP_ROBOTS_OPEN,
+// @mutate vercel.json | "source": "/shops/:path((?![0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$).*)",\n      "headers": [\n        {\n          "key": "X-Robots-Tag",\n          "value": "noindex" | "source": "/shops/:path((?![0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$).*)",\n      "headers": [\n        {\n          "key": "X-Robots-Tag",\n          "value": "index"
 // @mutate public/robots.txt | Allow: /shops/ | Allow: /shopz/
 // @mutate src/lib/shops/publicShop.ts |     url: shopLink(shop.id), |     url: SHOP_LINK_ORIGIN,
 // @mutate supabase/migrations/20261203192627_shops_social_pages.sql |                  'id', ph.id, 'kind', ph.photo_kind, 'position', ph.position) |                  'id', ph.id, 'kind', ph.photo_kind, 'storage_path', ph.storage_path, 'position', ph.position)
@@ -191,7 +191,8 @@ describe("SH2b: shops_public_shop is the anon read, and only the page's fields",
     expect(body).toContain("'review_count', (SELECT CASE WHEN rr.rating IS NULL THEN 0 ELSE rr.review_count END FROM public.shop_review_rating(v_s.id) rr)");
     const rating = blankSqlComments(defs.get("shop_review_rating")?.stmt ?? "").replace(/\s+/g, " ");
     expect(rating.length).toBeGreaterThan(100);
-    expect(rating).toContain("CASE WHEN count(*) >= 3 THEN round(avg(r.stars)::numeric, 1) END");
+    // SHO-417 (20261206172033): averaged over each buyer's latest review (x is the one-per-buyer subquery).
+    expect(rating).toContain("CASE WHEN count(*) >= 3 THEN round(avg(x.stars)::numeric, 1) END");
     expect(rating).toContain("r.reviewer_side = 'buyer' AND public.shop_review_public(r.id)");
     expect(rating).not.toMatch(/get_public_profile_stats|shop_owner_rating/);
   });
@@ -250,13 +251,16 @@ describe("SH2b: link preview + search engines", () => {
     expect(html).toContain("This shop isn&#39;t available");
   });
 
-  it("vercel.json rewrites shop ids to the card and sends X-Robots-Tag: noindex on /shops/*", () => {
+  // SHO-008 (fix queue 12-03 Q2-04): the header covers every /shops/* path but a shop id; a shop page's own response
+  // (api/share.ts) says noindex itself until Shops is open to everyone (src/test/fixQueue1203/q2-04.test.tsx).
+  it("vercel.json rewrites shop ids to the card and sends X-Robots-Tag: noindex on /shops/* but a shop id", () => {
     const v = JSON.parse(read("vercel.json")) as { rewrites: { source: string; destination: string }[]; headers: { source: string; headers: { key: string; value: string }[] }[] };
     const rw = v.rewrites.find((r) => r.destination === "/api/share?_og=shop&_id=:id");
     expect(rw?.source.startsWith("/shops/:id(")).toBe(true);
     const catchAll = v.rewrites.findIndex((r) => r.destination === "/index.html");
     expect(v.rewrites.indexOf(rw!)).toBeLessThan(catchAll);
-    const h = v.headers.find((x) => x.source === "/shops/(.*)");
+    const SHOPS_NOINDEX = "/shops/:path((?![0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$).*)";
+    const h = v.headers.find((x) => x.source === SHOPS_NOINDEX);
     expect(h?.headers).toContainEqual({ key: "X-Robots-Tag", value: "noindex" });
   });
 
@@ -308,7 +312,7 @@ describe("SH2b: the page never shows a retry for a link that cannot work", () =>
     vi.doMock("@/components/AppPage", () => ({ default: function AppPage() { return null; } }));
     const { default: ShopPage } = await import("@/pages/shops/ShopPage");
     const shown = () => ((ShopPage() as { type: { name: string } }).type.name);
-    expect(shown()).toBe("AppPage"); // pending: nothing paints yet
+    expect(shown()).toBe("ShopPageChecking"); // pending: nothing paints yet (the header and "Loading", SHO-156)
     Object.assign(status, { on: true, settled: true, lastAnswer: true });
     expect(shown()).toBe("ShopView");
     Object.assign(status, { on: false, settled: true, lastAnswer: true }); // refetch ERROR

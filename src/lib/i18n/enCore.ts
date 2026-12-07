@@ -103,4 +103,6 @@ export const enCore = {
   "chunk.stillLoading": "Still loading.",
   "chunk.reloadNow": "Reload now",
   "nav.toDo": "to do", // FTU-0182: a dock or rail to-do badge's name, "3 Jobs to do"
+  // FTU-1530: /become-a-helpr and /become-a-helper land on sign-up with reason=work (vercel.json), then on /browse.
+  "signup.workSubtitle": "Sign up to apply for paid local jobs. Next, we'll show you open jobs near you.",
 } as const;

@@ -54,6 +54,7 @@ vi.mock("@/lib/shops/items", async (orig) => ({ ...(await orig<typeof import("@/
 vi.mock("@/lib/shops/orders", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/orders")>()), fetchCustomOrders: api.fetchCustomOrders }));
 
 import ShopPage from "@/pages/shops/ShopPage";
+import "@/components/shops/ShopView"; // ShopPage loads it on demand (SHO-156): warm, so the first case is not timing its import
 import CustomOrdersPicker from "@/components/shops/ShopCustomOrdersPicker";
 
 const page = (over: Partial<ShopPageData> = {}): ShopPageData => ({

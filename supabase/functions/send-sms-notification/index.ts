@@ -44,6 +44,8 @@ interface Claim {
   phone?: string
   kind?: string
   job_id?: string | null
+  /** SHO-474: a fixed screen for a needs-you text with no job ('/shops/dashboard'), else null. */
+  link?: string | null
   first_text?: boolean
   /** The confirmation's 4-digit code (kind 'confirm' only). */
   code?: string
@@ -116,6 +118,7 @@ serve(async (req) => {
     const body = buildSmsBody({
       kind: claim.kind as SmsKind,
       jobId: claim.job_id,
+      link: claim.link,
       firstText: claim.first_text === true,
       appUrl: getAppUrl(),
       confirmCode: claim.code,

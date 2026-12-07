@@ -15,14 +15,22 @@ export function invalidateTasks(qc: ReturnType<typeof useQueryClient>) {
   void qc.invalidateQueries({ queryKey: ["declutter", "my-cart"] });
 }
 
-export function useTaskSteps(taskId: string, userId: string, onDelivered?: () => void) {
+/**
+ * `handedOver`: the seller tapped "Handed over" for this Helpr (helpr_my_route / helpr_task_view handed_over_at). Then
+ * Picked up goes through with location off (DEC-196, Q1-18): helpr_task_picked_up takes the photo with no location once
+ * the item was handed over to this Helpr and logs "no location". Otherwise a refused location stops it, as before.
+ */
+export function useTaskSteps(taskId: string, userId: string, onDelivered?: () => void, handedOver = false) {
   const qc = useQueryClient();
   const done = (msg: string) => { toast(msg); invalidateTasks(qc); };
   // BUY-40: location first (a refusal uploads nothing), then the photo once per file (a retry reuses it).
   const pickedUpPhoto = useRef<{ file: File; path: string } | null>(null);
   const pickedUp = useMutation({
     mutationFn: async (file: File) => {
-      const where = await currentPosition();
+      const where = await currentPosition().catch((e: unknown) => {
+        if (handedOver) return null;
+        throw e;
+      });
       if (pickedUpPhoto.current?.file !== file) pickedUpPhoto.current = { file, path: await uploadTaskPhoto(userId, taskId, file) };
       await markPickedUp(taskId, pickedUpPhoto.current.path, where);
     },

@@ -53,13 +53,13 @@ const fig = {
 } as unknown as ShopItem;
 
 /** Render the sheet, pick one Fig candle and a day, tap send, and wait for the refusal's toast. */
-async function sendRefused(refusal: Record<string, unknown>) {
+async function sendRefused(refusal: Record<string, unknown>, more = "One more Fig candle", send = "Hold my card and send the order") {
   orders.requestOrder.mockRejectedValueOnce(Object.assign(new Error(String(refusal.message)), refusal));
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(<QueryClientProvider client={qc}><MemoryRouter><ShopOrderSheet shopId="s1" /></MemoryRouter></QueryClientProvider>);
-  fireEvent.click(await screen.findByRole("button", { name: "One more Fig candle" }));
+  fireEvent.click(await screen.findByRole("button", { name: more }));
   fireEvent.click(screen.getByText("day 2026-10-21"));
-  fireEvent.click(screen.getByRole("button", { name: "Hold my card and send the order" }));
+  fireEvent.click(screen.getByRole("button", { name: send }));
   await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(1));
   return toast.error.mock.calls[0] as unknown[];
 }
@@ -107,7 +107,7 @@ describe("SHO-192: the order sheet's refusal toast, as the buyer sees it", () =>
   it("SHO-192: in Spanish the detail and the note hint are in Spanish", async () => {
     setLang("es");
     await act(async () => { await ensureLangLoaded(); });
-    const call = await sendRefused({ message: "out_of_stock", code: "55000", hint: "Only 2 of \"Fig candle\" left." });
+    const call = await sendRefused({ message: "out_of_stock", code: "55000", hint: "Only 2 of \"Fig candle\" left." }, "Uno más de Fig candle", "Retener mi tarjeta y enviar el pedido");
     expect(call).toHaveLength(1);
     expect(String(call[0])).toMatch(/ Solo quedan 2 de "Fig candle"\.$/);
     expect(screen.getByText(esShopsBrowse["shb.ord.noteHint"].replace("{n}", "0").replace("{max}", "500"))).toBeTruthy();

@@ -7,6 +7,9 @@
  * These rows are a record, not an alert: public.error_log_is_record_only (20261103203658) keeps them out of the
  * Slack trigger and the ops-alert ledger, so nothing new reaches the owner. A failed insert is logged, never thrown:
  * the change it records already happened and is correct. Zero imports: the edge harness serves the real module.
+ *
+ * seed-policy: each error_logs row takes its seed flag from the caller (recordConnectChange's isSeed, recordConnectFailure's
+ * test), which tags it seed (the digest, never a page); memberHasJobPayWaiting's jobs read raises no alert at all.
  */
 
 // deno-lint-ignore no-explicit-any
@@ -98,6 +101,29 @@ export const MONEY_HISTORY_SOURCES: ReadonlyArray<{ table: string; member: strin
   { table: "helpr_task_payouts", member: "helpr_id" },
   { table: "provider_payouts", member: "payee_user_id" },
 ];
+
+/** JOB-325 (fix queue 12-3): the jobs.payment_status values where a Helpr's pay for the job is still to be sent. */
+const HELPR_PAY_WAITING = ["escrow", "held", "payout_pending"];
+
+/**
+ * JOB-325: does this Helpr have job pay still to be sent (HELPR_PAY_WAITING)? stripe-connect asks after it clears a
+ * dead payout account, to tell the Helpr why setup is back. Never a gate on setup. The status is checked on the row as
+ * well as in the query. A failed read is logged and answers false: the notice is a courtesy, and the payout run's own
+ * "Payout account required" notice still goes out when the pay is due.
+ */
+export async function memberHasJobPayWaiting(db: Db, userId: string): Promise<boolean> {
+  const { data, error } = await db
+    .from("jobs")
+    .select("id, payment_status")
+    .eq("helper_id", userId)
+    .in("payment_status", HELPR_PAY_WAITING)
+    .limit(1);
+  if (error) {
+    console.error(`[stripe-connect] could not read waiting job pay for ${userId}:`, error.message ?? error);
+    return false;
+  }
+  return ((data ?? []) as { payment_status?: string | null }[]).some((j) => HELPR_PAY_WAITING.includes(String(j.payment_status)));
+}
 
 /**
  * Has this member any money history (MONEY_HISTORY_SOURCES)? Any read that errors, answers oddly or throws (even

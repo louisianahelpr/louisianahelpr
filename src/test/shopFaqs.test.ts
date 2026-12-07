@@ -13,7 +13,7 @@
 // @mutate src/lib/shops/errors.ts |   shop_hidden: "This shop is hidden by Louisiana Helpr right now, so it can't be changed. Contact support.", |   shop_hidden: "Louisiana Helpr hid your shop, so it can't be closed here. Contact support.",
 // @mutate src/components/shops/PublicShopView.tsx |       <ShopFaqs shopId={shop.id} />\n |
 // @mutate src/components/shops/ShopView.tsx |         <ShopFaqs shopId={s.id} />\n |
-// @mutate src/components/shops/ShopOrderSheet.tsx |           <p className="text-ds-11 text-muted-foreground">{ORDER_HOLD_TEXT}</p> |         <p className="text-ds-11 text-muted-foreground">Your card is held, not charged. The shop has 24 hours to accept, or until your ready date ends if that's sooner. Your card is charged only if it does.</p>
+// @mutate src/components/shops/ShopOrderSheet.tsx |           <p className="text-ds-11 text-muted-foreground">{shopWords(ORDER_HOLD_TEXT)}</p> |         <p className="text-ds-11 text-muted-foreground">Your card is held, not charged. The shop has 24 hours to accept, or until your ready date ends if that's sooner. Your card is charged only if it does.</p>
 // @mutate src/lib/shops/faqs.ts |     { key: "cancel", label: "Cancelling", text: cancelPolicyText(p.cancel_policy, p.ready_tap_cancel).label }, |     { key: "cancel", label: "Cancelling", text: "Free to cancel until the shop accepts" },
 // @mutate src/components/shops/PublicShopView.tsx |       {shop.offers_selling && <ShopPolicies shopId={shop.id} />}\n |
 // @mutate src/components/shops/ShopDashboardView.tsx |         <ShopPayoutRow />\n |
@@ -30,8 +30,8 @@
 // @mutate supabase/migrations/20261103141808_q2390_invite_setup_fee_no_show_faqs_return_offer_not_found_is_404.sql | REVOKE ALL ON FUNCTION public.shops_set_my_faqs(jsonb) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.shops_set_my_faqs(jsonb) FROM PUBLIC;
 // @mutate supabase/migrations/20261019072541_shops_faqs.sql | REVOKE ALL ON TABLE public.shop_faqs FROM PUBLIC, anon, authenticated; | GRANT SELECT ON TABLE public.shop_faqs TO anon;
 // @mutate supabase/migrations/20261019072541_shops_faqs.sql |     normalize(p_text, NFKC), |     p_text,
-// @mutate supabase/migrations/20261203192627_shops_social_pages.sql |     v_reason := COALESCE(public.shop_contact_leak_reason(v_spaced), public.shop_contact_leak_reason(v_tight), |     v_reason := COALESCE(NULL, NULL,
-// @mutate supabase/migrations/20261203192627_shops_social_pages.sql |                          public.shop_contact_leak_reason(v_a_spaced), public.shop_contact_leak_reason(v_a_tight)); |                          NULL);
+// @mutate supabase/migrations/20261206180247_shops_items_q2_01.sql |     v_reason := COALESCE(public.shop_contact_leak_reason(v_spaced), public.contact_leak_reason(public.shop_text_clean(v_tight)), |     v_reason := COALESCE(NULL, NULL,
+// @mutate supabase/migrations/20261206180247_shops_items_q2_01.sql |                          public.shop_contact_leak_reason(v_a_spaced), public.contact_leak_reason(public.shop_text_clean(v_a_tight))); |                          NULL);
 // @mutate supabase/migrations/20261019072541_shops_faqs.sql |   v_going_live boolean := TG_OP = 'UPDATE' AND NEW.status = 'live' AND OLD.status IS DISTINCT FROM 'live'; |   v_going_live boolean := false;
 // @mutate supabase/migrations/20261019072541_shops_faqs.sql |     v_reason := public.shop_contact_leak_reason(NEW.description); v_where := 'description'; |     v_reason := public.contact_leak_reason(NEW.description); v_where := 'description';
 // @mutate supabase/migrations/20261019072541_shops_faqs.sql |       IF r.status = 'live' THEN |       IF false THEN
@@ -89,7 +89,9 @@ describe("SH12 FAQs: the server", () => {
     const j = blankSqlComments(joined!.stmt);
     expect(j).toMatch(/string_agg\(f\.question \|\| ' ' \|\| f\.answer, ' ' ORDER BY f\.position\)/);
     expect(j).toMatch(/string_agg\(f\.question \|\| f\.answer, '' ORDER BY f\.position\)/);
-    expect(j).toMatch(/v_reason := COALESCE\(public\.shop_contact_leak_reason\(v_spaced\), public\.shop_contact_leak_reason\(v_tight\),/);
+    // SHO-042 (20261206180247): the no-space join runs only the phone and email filter, so "Lafayette." + "Shop hours"
+    // never reads as a website; the spaced join still runs the whole filter.
+    expect(j).toMatch(/v_reason := COALESCE\(public\.shop_contact_leak_reason\(v_spaced\), public\.contact_leak_reason\(public\.shop_text_clean\(v_tight\)\),/);
   });
 
   it("the shop filter: the app-wide one on cleaned text, plus links, domains, handles and social accounts; the shop profile uses it too", () => {
@@ -180,7 +182,9 @@ describe("SH12 v2 (lead re-review): the shop filter closes the bypasses", () => 
   it("the joined check also reads the questions alone and the answers alone", () => {
     const j = blankSqlComments(defs.get("shop_faqs_check_joined")!.stmt);
     for (const agg of ["string_agg(f.question, ' ' ORDER BY f.position)", "string_agg(f.question, '' ORDER BY f.position)", "string_agg(f.answer, ' ' ORDER BY f.position)", "string_agg(f.answer, '' ORDER BY f.position)"]) expect(j).toContain(agg);
-    for (const v of ["v_spaced", "v_tight", "v_q_spaced", "v_q_tight", "v_a_spaced", "v_a_tight"]) expect(j).toContain(`public.shop_contact_leak_reason(${v})`);
+    for (const v of ["v_spaced", "v_q_spaced", "v_a_spaced"]) expect(j).toContain(`public.shop_contact_leak_reason(${v})`);
+    // SHO-042: the no-space joins catch a phone number or email split across boxes, and nothing else.
+    for (const v of ["v_tight", "v_q_tight", "v_a_tight"]) expect(j).toContain(`public.contact_leak_reason(public.shop_text_clean(${v}))`);
   });
 
   it("social: unambiguous platform names anywhere, ig/snap/threads/tt only in a social context, handles may start with a digit", () => {
@@ -256,7 +260,7 @@ describe("SH12 shop policies: one wording source", () => {
 
   it("the hold sentence is written once (orders.ts), never a second literal", () => {
     const sheet = blankComments(read("src/components/shops/ShopOrderSheet.tsx"));
-    expect(sheet).toMatch(/\{ORDER_HOLD_TEXT\}/);
+    expect(sheet).toMatch(/\{shopWords\(ORDER_HOLD_TEXT\)\}/);
     expect(sheet).not.toMatch(/Your card is held, not charged/);
   });
 });

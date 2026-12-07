@@ -389,8 +389,8 @@ describe("PayoutSetupForm — the gate on resetting the whole payout account", (
  */
 // @mutate src/components/PayoutSetupForm.tsx |               {payoutSources} |               Add a bank once. Every payout from Jobs, Declutter and your shop goes there.
 // @mutate src/components/payouts/payoutSourcesLine.ts |   if (shops) names.push("your shop"); |   names.push("your shop");
-// @mutate src/components/PayoutSetupForm.tsx |   const checking = !!status?.connected && !!status?.details_submitted && !status?.payouts_enabled && (status?.requirements?.length ?? 0) === 0; |   const checking = false;
-// @mutate src/components/PayoutSetupForm.tsx |   const didNotConnect = !!needsMoreInfo && !!status?.details_submitted; |   const didNotConnect = false;
+// @mutate src/components/payouts/payoutAccountState.ts |   const checking = underReview \|\| (connected && submitted && !payoutsOn && due === 0 && (reason === null \|\| reason === "requirements.pending_verification")); |   const checking = false;
+// @mutate src/components/payouts/payoutAccountState.ts |   const didNotConnect = needsMoreInfo && submitted && due > 0; |   const didNotConnect = false;
 // @mutate src/components/PayoutSetupForm.tsx |                 {wordInLang("mny.ps.bankEnding", `Bank ending ${payoutBank.last4}.`, { last4: payoutBank.last4 })} |                 Bank ending.
 // @mutate src/components/PayoutSetupForm.tsx |       {!setupPaused && !isFullyOnboarded && !checking && ( |       {!setupPaused && !isFullyOnboarded && (
 describe("PayoutSetupForm, board 87's four states", () => {

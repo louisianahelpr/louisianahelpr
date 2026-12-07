@@ -366,6 +366,10 @@ const TS_MONEY_TOUCHES: string[] = [
   // Q2170: the admin "Bill the Helpr" button READS whether the ruling is billed yet (no write; the bill is server-side).
   'src/components/admin/helprFault/BillHelprFaultButton.tsx: .select("card_fee_cents")',
   "src/components/admin/helprFault/BillHelprFaultButton.tsx: if (live) setUnbilled({ jobId, value: !error && !!data && data.card_fee_cents == null });",
+  // Q2-02 SHO-295: the Shops order card's refund line READS the recorded refund's fee policy and card fee to say the shop
+  // paid the card fee (shown, never written; the amounts are shop_refund_amounts').
+  'src/components/shops/ShopOrderRefundLine.tsx: words = r.fee_policy === "full_shop_pays_fee" && r.card_fee_cents > 0',
+  'src/components/shops/ShopOrderRefundLine.tsx: ? t("sho.refund.shopFee", { fee: formatCents(r.card_fee_cents) })',
   // Q1929: the buyer's raise panel row TYPE names each raise's card fee (shown, never written).
   "src/lib/declutter/deliveryRaise.ts: card_fee_cents: number;",
   // BUY-2: the buyer's no-Helpr choice row TYPE names the card fee declutter_no_helpr_choice reports (read only, never written;
@@ -379,6 +383,10 @@ const TS_MONEY_TOUCHES: string[] = [
   'src/lib/declutter/purchaseSpend.ts: .from("declutter_orders").select("id, status, total_cents, paid_at").eq("buyer_id", userId).not("paid_at", "is", null), ) ?? []) as PurchaseOrder[]',
   // Declutter reviews (Builder 3c s3): READS the order's two parties to name who is being reviewed; no money column, no write.
   'src/lib/declutter/reviews.ts: .from("declutter_orders").select("buyer_id, seller_id").eq("id", orderId).maybeSingle(), ) as { buyer_id: string | null',
+  // Q2-02 SHO-295: the Shops order row TYPE names the refund's recorded card fee, and ORDER_COLUMNS embeds the order's
+  // shop_refunds rows read-only (RLS: the order's two parties) so both sides see what was refunded; no write.
+  "src/lib/shops/orders.ts: card_fee_cents: number;",
+  'src/lib/shops/orders.ts: "shop_refunds (refund_cents, kept_cents, tax_kept_cents, status, executed_at, fee_policy, card_fee_cents)";',
   // Board 177 Receipts: READS the buyer's own paid orders (total and date) to list what left their card; no fee column, no write.
   // DB-13 (audit 2026-10-30): also the order's item, delivery, shipping and tax amounts for the receipt's lines; still no fee column.
   'src/pages/profile/Receipts.tsx: .from("declutter_orders") .select("id, status, total_cents, paid_at, items_cents, premium_cents, delivery_cents, shipping_cents, tax_cents") .eq("buyer_id", uid!) .not("paid_at", "is", null), ) ?? []) as PaidOrderRow[], })',
@@ -430,6 +438,9 @@ const TS_MONEY_TOUCHES: string[] = [
   // Q1934: the seller payout READS whether the order's damaged-in-delivery refund already went (then it is sent from
   // the platform balance, no source_transaction). No money column, no write.
   'supabase/functions/declutter-money/index.ts: .from("declutter_refunds").select("id") .eq("order_id", p.order_id).eq("reason", "delivery_damage").eq("status", "succeeded").limit(1)',
+  // DEC-281/282 (Q4-32): a card dispute READS which Declutter orders the disputed payment intent paid, to hold their
+  // payouts. It selects only the order ids; no money column, no write, no refund amount.
+  'supabase/functions/stripe-webhook/handlers/_declutterDispute.ts: .from("declutter_orders").select("id").eq("stripe_payment_intent_id", piId)',
   // Q1929 settleRaise: READS the order's buyer to check the raise page's payer. No money column, no write.
   'supabase/functions/stripe-webhook/handlers/declutterCheckout.ts: .from("declutter_orders").select("buyer_id").eq("id", meta.order_id).maybeSingle()',
   'supabase/functions/stripe-webhook/handlers/declutterCheckout.ts: .from("declutter_orders").select("buyer_id, seller_id, handover, items_cents, delivery_cents").eq("id", orderId).maybeSingle()',
@@ -780,15 +791,17 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // 'declutter_refunds' only as a NOTICE KIND (which refund-request reminders count as "needs you"). They write
       // sms_messages status/due_at only; no refund row, amount or fee.
       // S016 (20261112075428, Shops audit 11-12): one more needs-you step (shop_order) dropped at claim when answered; no refund, amount or fee.
-      sms_claim_due: "20261112075428_shops_accept_reminders.sql 885f7853da13a223",
+      // SHO-474 (20261206172242, fix queue Q1-27, read 12-6): the step_done check also covers the stored type 'shops_orders',
+      // and the claim returns the fixed link '/shops/dashboard' for a Shops needs-you text; no refund, amount or fee.
+      sms_claim_due: "20261206172242_shops_accept_reminder_texts.sql 55a058f015c059f0",
       // 20261108200000 (Jobs audit 11-08, lander read): only adds work_status / job_updates to two SMS kind rows; no amount or fee.
-      sms_kind_for: "20261112075428_shops_accept_reminders.sql d598175083bb528a", // F508 (11-10) + S016 (11-12): two more needs-you titles; no money in it
+      sms_kind_for: "20261206172242_shops_accept_reminder_texts.sql 7b506491d716bdcb", // F508 (11-10) + S016 (11-12): two more needs-you titles; SHO-474 (12-6): the same row also matches type 'shops_orders'; no money in it
       // A3-85 (20261102002011, read by Builder 151): deadline reminders for an open offer or refund request; reads the
       // request's answer-by times, writes needs_you_reminder_sends and sends a notice of kind 'declutter_refunds'. No
       // refund row, amount or fee is read or written.
       // Part 3 F197/F198/F193 (20261109224952, Builder 6, 11-09): notice wording only, md5 == LIVE before; no amount (PGlite S1).
       // S016 (20261112075428): one more reminder branch (the shop's answer to a waiting Shops order); no refund, amount or fee.
-      sweep_needs_you_reminders: "20261112075428_shops_accept_reminders.sql 50fdfc13ec1b998d",
+      sweep_needs_you_reminders: "20261206193852_shops_order_reminders_before_quiet_hours.sql 59037e7177078bf4", // SHO-226 (fix queue 12-03 Q2-04): only when a shop order reminder goes (a last call before quiet hours); still no refund
       // Not a refund path: it only NAMES the notice kind 'declutter_refunds' (20261028162048 / 20261028171944), so
       // the touches() test matches it. It maps a notice title to a push switch and records nothing.
       // 20261029194046 restates it verbatim plus two smart-offer titles under declutter_offers; still records nothing.
@@ -939,7 +952,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       declutter_setup_job_fee_debt: "20261103214533_declutter_seller_fault_pays_helpr.sql e3fac1112e34e309",
       // Shops M1: records the card fee Stripe kept when a held order is captured (or the 2.9% + 30c estimate),
       // for a later refund to keep; it records no refund and decides no refund amount.
-      shop_order_captured: "20261112095500_shops_card_fee_without_setup_fee.sql e7584f04ae967a22", // S053 (20261112095500, lh-money-escrow PASS-with-notes on 80006657a1): the recorded card fee is the sale share of Stripe fee x paid / (paid + setup fee), capped at paid; still no refund. Shops H4 setup fee (lh-money-escrow PASS on 0a306f59cb): the card fee it records is Stripe's estimate on total + the one-time setup fee, capped at the order total; it records no refund. Helpr delivery (20261106194913, money review owed): it also opens the Helpr task; still no refund. Digital downloads (20261108185110, reviewed 11-08): the card-fee UPDATE is unchanged and runs before the digital branch, which only sends the two notices and returns; still no refund
+      shop_order_captured: "20261206193851_shops_capture_falls_back_to_pickup.sql 24293c8a4babcfa6", // SHO-257 (20261206193851, fix queue 12-03 Q2-04): when the Helpr task cannot open after the capture, the order becomes a pickup and the delivery price goes back through shop_delivery_refund(o.id, 'no_helpr'), the existing no-Helpr refund of the whole delivery price (owner row 40, as shop_delivery_on_task_event 'unfilled'); the card-fee UPDATE is unchanged and the order's own refund is untouched. 20261204084657 (land #5157 review 12-06): restated byte for byte but one notice word ("Shops > Orders"), the fee math unchanged; S053 (20261112095500, lh-money-escrow PASS-with-notes on 80006657a1): the recorded card fee is the sale share of Stripe fee x paid / (paid + setup fee), capped at paid; still no refund. Shops H4 setup fee (lh-money-escrow PASS on 0a306f59cb): the card fee it records is Stripe's estimate on total + the one-time setup fee, capped at the order total; it records no refund. Helpr delivery (20261106194913, money review owed): it also opens the Helpr task; still no refund. Digital downloads (20261108185110, reviewed 11-08): the card-fee UPDATE is unchanged and runs before the digital branch, which only sends the two notices and returns; still no refund
       // Payout readiness (20261019070737, lander33 pin for the lead's review). None of these decides or changes a refund
       // amount; each touches declutter_refunds only by status / time / review columns:
       // the admin page's list of held rows (a read; shows refund_cents as recorded).
@@ -1132,7 +1145,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       shop_hand_refund_failed: "20261019071055_shops_refunds_cancels_strikes.sql ba27ff33a9f0c110",
       shop_hold_order_for_hand_refund: "20261019071055_shops_refunds_cancels_strikes.sql 1e75907ab8fb3269",
       shop_money_rows_seed: "20261018211820_shops_handover_payout.sql 55e7c11ee19013d2",
-      shop_order_captured: "20261112095500_shops_card_fee_without_setup_fee.sql e7584f04ae967a22", // S053 (20261112095500, lh-money-escrow PASS-with-notes on 80006657a1): the recorded card fee is the sale share of Stripe fee x paid / (paid + setup fee), capped at paid; still no refund. Shops H4 setup fee (lh-money-escrow PASS on 0a306f59cb): the card fee it records is Stripe's estimate on total + the one-time setup fee, capped at the order total; it records no refund. Helpr delivery (20261106194913, money review owed): it also opens the Helpr task; still no refund. Digital downloads (20261108185110, reviewed 11-08): the card-fee UPDATE is unchanged and runs before the digital branch, which only sends the two notices and returns; still no refund
+      shop_order_captured: "20261206193851_shops_capture_falls_back_to_pickup.sql 24293c8a4babcfa6", // SHO-257 (20261206193851, fix queue 12-03 Q2-04): when the Helpr task cannot open after the capture, the order becomes a pickup and the delivery price goes back through shop_delivery_refund(o.id, 'no_helpr'), the existing no-Helpr refund of the whole delivery price (owner row 40, as shop_delivery_on_task_event 'unfilled'); the card-fee UPDATE is unchanged and the order's own refund is untouched. 20261204084657 (land #5157 review 12-06): restated byte for byte but one notice word ("Shops > Orders"), the fee math unchanged; S053 (20261112095500, lh-money-escrow PASS-with-notes on 80006657a1): the recorded card fee is the sale share of Stripe fee x paid / (paid + setup fee), capped at paid; still no refund. Shops H4 setup fee (lh-money-escrow PASS on 0a306f59cb): the card fee it records is Stripe's estimate on total + the one-time setup fee, capped at the order total; it records no refund. Helpr delivery (20261106194913, money review owed): it also opens the Helpr task; still no refund. Digital downloads (20261108185110, reviewed 11-08): the card-fee UPDATE is unchanged and runs before the digital branch, which only sends the two notices and returns; still no refund
       // 11-07 (20261107162454, option B): the order is found by the rest's PaymentIntent too; records a hand refund, no amount.
       shop_record_hand_refund: "20261107162454_shops_custom_two_charge_payout.sql fa8034d933a81b13",
       // 11-07 (20261107162454, option B): a two-charge order's refund row is held for a person (status + reason only; the
@@ -1144,7 +1157,9 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       shop_refund_fee_policy: "20261112220952_shops_preorder_buyer_cancel_full_refund.sql 65c6d12ecddcccb2", // S2-019: + preorder_buyer_cancelled under full_shop_pays_fee (PGlite shopsPreorderBuyerCancelFull). Before: orders 2b: + unpaid_close_tax under keep_card_fee. Preorders (money review owed): + preorder_shop_late / preorder_date_moved / preorder_goal_missed under full_shop_pays_fee; every other reason unchanged
       // Preorders (money review owed): goal missed / 7 days late -> shop_write_refund under full_shop_pays_fee, each order under its lock.
       // Part 3 F197/F198/F193 (20261109224952, Builder 6, 11-09): notice wording only, md5 == LIVE before; no amount (PGlite S1).
-      shop_preorder_sweep: "20261109224952_notices_card_fee_and_our_team.sql d34ec3fa67846652",
+      // SHO-356 (20261206212945, fix queue 12-03 Q2-07; lh-money-escrow review owed): the refund loops are unchanged; the
+      // new last block only clears an ended item's preorder settings, never while one of its orders is open.
+      shop_preorder_sweep: "20261206212945_shops_preorder_options_and_ended_preorders.sql 598e79abc98b11cf",
       // Preorders: the buyer's cancel -> buyer_cancelled (keep_card_fee); preorder_goal_missed / preorder_shop_late / preorder_date_moved (the shop pays) after the sweep's own trigger or a push (money review 11-08).
       // S2-019 (20261112220952): the buyer's own cancel files preorder_buyer_cancelled (full refund, the shop pays the card fee).
       shops_cancel_preorder: "20261112220952_shops_preorder_buyer_cancel_full_refund.sql e1676c8e825d5855", // + the shop notice names the card cost (money review should-fix 1)
@@ -1153,7 +1168,11 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // 11-07 (20261107170121, money review owed): + the deposit's half of a shop-delivers order's delivery (LEAD 11-07); still
       // keep_card_fee with card fee 0 and nothing kept (the deposit's card fee is already kept).
       shop_lapse_tax_done: "20261107170121_shops_custom_balance_buyer_pays.sql b9b0df1cfc175a8c",
-      shop_refund_reversed: "20261019071055_shops_refunds_cancels_strikes.sql df880e58ddff9ccd",
+      // Q2-02 SHO-294 (20261206184543, money review 12-06: status, reversals, review_reason and review_held_at only, never
+      // refund_cents or any amount): a refund Stripe fails a second time, or on a card that can't take refunds, is held for a
+      // person instead of reopened forever. shop_refund_reversed (was 20261019071055 df880e58ddff9ccd) now only calls this
+      // one and touches no refund row itself, so it is no longer read here.
+      shop_refund_reopen_or_hold: "20261206184543_shops_no_show_after_handover_refund_reversal_cap.sql 0f7c279739e474df",
       // 20261030150104 (lead lh-authz-rls approve "refunds ... unchanged"): only the admin alert skips test accounts.
       // Preorders (20261108184654): only "AND so.preorder_item_id IS NULL" added to the scan; refunds unchanged.
       shop_refund_sweep: "20261112200351_shops_card_cost_words.sql 30e775fe81aa5518", // 11-12 S010 leftover (lh-money-escrow PASS-with-notes): only the shop notice words changed; refund via shop_write_refund unchanged
@@ -1165,8 +1184,10 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       shop_write_refund: "20261118060158_shops_refund_tax_on_taxed_base.sql 29b18b00589a5fd0",
       // S001 (20261112074135, lh-money-escrow PASS-with-notes): hiding a shop refunds every charged open order IN FULL as
       // 'shop_removed' (full_shop_pays_fee: the shop pays the card fee) through shop_write_refund; it decides no amount.
-      shops_admin_set_hidden: "20261112074135_shops_hide_refunds_open_orders.sql 761b532181ff736b",
-      shops_admin_queue: "20261205191413_shops_admin_queue_strike_names_payout_waits.sql e274b70dc89b0adc", // SHO-464 (fix queue 12-03 Q5-108): only the strike's member/shop name and the payout's Stripe-setup wait added to the read-only STABLE queue; records no refund
+      shops_admin_set_hidden: "20261206204013_shops_hide_always_tells_owner.sql f79dce7bca8b92d7", // SHO-041 (fix queue 12-03 Q2-06, 20261206204013): restated byte for byte but the owner notice on every hide and on Show again (v_was_hidden); the refund lines are unchanged (PGlite shopsHideTellsOwner: the order step still refunds and declines)
+      shops_admin_queue: "20261206203140_shops_admin_queue_problem_context.sql 20d06be5e7f78046", // SHO-445 (fix queue 12-03 Q2-05): only the problem's buyer name, lines and is_digital added to the read-only STABLE queue (before: SHO-464's names and waits); records no refund
+      // SHO-298 (fix queue 12-03 Q2-05): a read-only STABLE admin preview of shop_refund_amounts' refund_cents for the three dialog reasons; records and sends no refund.
+      shops_admin_refund_preview: "20261206202338_shops_admin_refund_preview.sql e84cb3b2c6c75829",
       shops_admin_record_hand_refund: "20261103142625_q2390_deposit_wanted_dispute_sold_elsewhere_hand_refund_fault_fee_not_found_is_404.sql 7cde81860e51c366",
       // Part 3 F197/F198/F193 (20261109224952, Builder 6, 11-09): notice wording only, md5 == LIVE before; no amount (PGlite S1).
       shops_admin_refund_order: "20261109224952_notices_card_fee_and_our_team.sql 879b8d45f720051c",
@@ -1265,8 +1286,11 @@ const AMOUNT_DEFS: Record<string, string[]> = {
   // refundableCents ceiling (Math.min), so the card fee still never comes back.
   "poster_share": [
     "refundCents",
-    "refundCents = exactAgreed && agreement !== null ? agreement.amountCents + rushBackCents : guaranteePriceOnly ? Math.max(0, Math.min(refundableCents, Math.round(perHelperBudget * 100 * posterShare))) : Math.max(0, Math.round(refundableCents * posterShare))",
+    "refundCents = exactAgreed && agreement !== null ? agreement.amountCents + rushBackCents : guaranteePriceOnly ? Math.max(0, Math.min(flatCeilingCents, priceRefundWithTaxCents({ priceCents: Math.round(perHelperBudget * 100 * posterShare), taxCents: flatTaxCents, taxableCents: flatTaxedPriceCents, }))) : Math.max(0, Math.round(refundableCents * posterShare))",
     "rushBackCents = exactAgreed && agreement !== null ? agreedRushRefundCents(rushCents, agreement.amountCents, agreement.budgetCents) : 0",
+    "flatCeilingCents = Math.min(refundableCents, refundToPayerCents({ capturedCents, actualFeeCents: actualOrEstimatedFeeCents(pi, capturedCents), customerFeeCents: cardCostFeeCents(job), setupFeeCents: setupFeeKeptCents(job), taxCents: visit.taxCents, taxBaseCents: flatBaseCents, taxableCents: visit.taxableCents, }).ceilingCents)",
+    "flatTaxCents = visit.taxCents",
+    "flatTaxedPriceCents = visit.taxableCents",
     "refundableCents = posterBase.ceilingCents",
     "rushCents = Math.round(netUrgentFeeDollars(job.urgent_fee) * 100)",
     "posterBase = refundToPayerCents({ capturedCents, actualFeeCents: pi ? actualOrEstimatedFeeCents(pi, capturedCents) : 0, customerFeeCents: pi ? cardCostFeeCents(job) : 0, setupFeeCents: pi ? setupFeeKeptCents(job) : 0, taxCents: chargeTaxCents, taxableCents: pi ? jobSiteTaxableCents(pi.metadata as Record<string, string> | null) : null, })",

@@ -21,17 +21,28 @@ interface WarningsTabProps {
   onBack: () => void;
 }
 
-// 3-strike system rungs, matching the exact wording of the "Strike System"
-// block in CancellationDialog.tsx (the canonical copy for this ladder):
-//   1st strike — written warning on your account
-//   2nd strike — final warning
-//   3rd strike — 7-day account restriction while an admin reviews it
-import { CANCELLATION_LADDER_RUNGS } from "@/lib/reliabilityLadder";
+// JOB-411 (audit 12-03): each violation type is read on its OWN ladder (accountStanding.ts): the Helpr's late cancels
+// on RELIABILITY_LADDER_RUNGS (4 rungs), the poster's cancels on CANCELLATION_LADDER_RUNGS (3), no-shows on their 2-rung
+// ladder. Each rung is an i18n key (acct.rung*) that accountStanding.ts returns, so Spanish readers get Spanish.
+import { accountStanding } from "@/components/profile/accountStanding";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import "@/lib/i18n/enAccount";
 import { t, useLanguage } from "@/lib/i18n/language";
+import type { MsgKey } from "@/lib/i18n/en";
 
-const STRIKE_LABELS = ["Written warning", "Final warning", "7-day restriction"] as const;
+/** JOB-411: the ladder's name in the hero, and the history pill, per violation type. Unknown types fall back. */
+const LADDER_NAME: Readonly<Record<string, MsgKey>> = {
+  job_denial: "acct.ladderLateCancel",
+  cancel_with_helper: "acct.ladderPosterCancel",
+  no_show: "acct.ladderNoShow",
+  off_platform: "acct.ladderOffApp",
+};
+const TYPE_PILL: Readonly<Record<string, MsgKey>> = {
+  job_denial: "acct.pillLateCancel",
+  cancel_with_helper: "acct.pillPosterCancel",
+  no_show: "acct.pillNoShow",
+  off_platform: "acct.pillOffApp",
+};
 
 /** A warning's action in sentence case ("final_warning" -> "Final warning"), never ALL CAPS (Q2001). */
 function actionLabel(action: string): string {
@@ -43,7 +54,7 @@ export function WarningsTab({ violations, loading: violationsLoading, onBack }: 
   useLanguage();
   // Deep audit 1122 #136: the account's standing page reads Declutter's strikes too (the same rows Declutter's
   // "You have N of 3 strikes" counts), so it never says "No warnings or violations on record" to a member at 1 of 3.
-  const { user } = useCurrentUser();
+  const { user, profile } = useCurrentUser();
   const declutterEnds = useQuery({
     queryKey: ["declutter", "strikes", user?.id ?? "", "ends"],
     queryFn: () => fetchMyActiveStrikeEnds(user!.id),
@@ -51,41 +62,19 @@ export function WarningsTab({ violations, loading: violationsLoading, onBack }: 
   });
   const declutterStrikeEnds = declutterEnds.data ?? [];
   const loading = violationsLoading || (!!user?.id && declutterEnds.isPending);
-  const strikeCount = violations.filter((v) => v.action_taken === "warning" || v.action_taken === "final_warning").length;
-  const hasBan = violations.some((v) => v.action_taken === "permanent_ban");
-  // `temp_ban` is the value that is ACTUALLY written — BanDialog.tsx:175 —
-  // and it is what the admin console reads (adminusers/OverviewTab.tsx:106).
-  // This checked only "suspension" and "temporary_ban", neither of which any
-  // code path in the repo ever writes, so a user WITH a live temp ban saw
-  // "Strike 1 of 3 — a written warning" while the list directly beneath
-  // showed their TEMP BAN. The two older spellings are kept so a legacy row
-  // still resolves, but `temp_ban` is the one that matters.
-  // `pending_ban_review` is the rung ALL FOUR ladders now write at the top —
-  // cancellation, job-denial, off-platform messaging, and (since
-  // 20260831183302) no-show. apply_consequence_ladder converts effect
-  // 'permanent' into 'review' when p_permanent_requires_review is set, and
-  // every wrapper sets it: the account is restricted for 7 days while an admin
-  // decides, never banned automatically.
-  //
-  // This list did not know that value, so a user sitting on a live 7-day
-  // restriction with a ban decision pending read "Strike 2 of 3 — a final
-  // warning" on the one screen that explains what is happening to their
-  // account. Same defect as a job status falling through every branch, on a
-  // trust surface where being wrong is worse.
-  const hasSuspension = violations.some(
-    (v) =>
-      v.action_taken === "temp_ban" ||
-      v.action_taken === "pending_ban_review" ||
-      v.action_taken === "suspension" ||
-      v.action_taken === "temporary_ban",
-  );
-  // Where the account sits on the 3-strike ladder: 1st/2nd strike map
-  // directly to the "warning"/"final_warning" action_taken rows above; the
-  // 3rd strike is the suspension/temporary_ban consequence (a 7-day
-  // restriction), and a permanent ban means the ladder is maxed out. Derived
-  // client-side from the same `violations` rows the history list below
-  // already renders — no new query or backend field.
-  const strikesOf3 = hasBan || hasSuspension ? 3 : Math.min(strikeCount, 3);
+  // JOB-411: the hero reads the rung each ladder recorded (the newest row of each type) and the profile's ban_status,
+  // the same field StrikeBanner reads, so the page and the banner can no longer disagree. A row the ladder writes as
+  // 'none' (the Helpr's 1st late cancel) is a recorded strike; 'temp_ban' and 'pending_ban_review' (the top rung of
+  // every ladder, a 7-day restriction while an admin decides) are the suspended rungs.
+  const standing = accountStanding(violations, profile);
+  const segments = standing.kind === "strike" || standing.kind === "suspended" ? Math.max(standing.of, 1) : 3;
+  const filled = standing.kind === "banned" ? 3 : standing.kind === "good" ? 0 : standing.n;
+  const ladderName = (type: string) => (LADDER_NAME[type] ? t(LADDER_NAME[type]) : type.replace(/_/g, " "));
+  const standingBody = (s: { type: string; nowKey: MsgKey | null; nextKey: MsgKey | null }) =>
+    [
+      s.nowKey ? t("acct.standingNow", { ladder: ladderName(s.type), rung: t(s.nowKey) }) : "",
+      s.nextKey ? t("acct.standingNext", { rung: t(s.nextKey) }) : "",
+    ].filter(Boolean).join(" ");
 
   return (
     <ProfileTabBody>
@@ -155,42 +144,35 @@ export function WarningsTab({ violations, loading: violationsLoading, onBack }: 
                     {body}
                   </p>
                   {showProgress && (
-                    <div className="pt-1 space-y-1.5" role="img" aria-label={t("acct.strikesOf3Label", { n: strikesOf3 })}>
+                    <div className="pt-1 space-y-1.5" role="img" aria-label={segments === 3 ? t("acct.strikesOf3Label", { n: filled }) : t("acct.strikesOfMLabel", { n: filled, m: segments })}>
                       <div className="flex items-center justify-center gap-1.5">
-                        {STRIKE_LABELS.map((label, i) => (
+                        {Array.from({ length: segments }, (_, i) => (
                           <span
-                            key={label}
+                            key={i}
                             className={`h-1.5 w-10 rounded-full transition-colors ${
-                              i < strikesOf3 ? palette.fill : "bg-[hsl(var(--olivewood)/0.15)]"
+                              i < filled ? palette.fill : "bg-[hsl(var(--olivewood)/0.15)]"
                             }`}
                           />
                         ))}
                       </div>
                       {/* Design audit area 09 L13: a 13px sentence-case line (was 11px "0 OF 3 STRIKES" in capitals). */}
                       <p className="text-ds-13 font-semibold" data-strikes-line="" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                        {t("acct.strikesOf3", { n: strikesOf3 })}
+                        {segments === 3 ? t("acct.strikesOf3", { n: filled }) : t("acct.strikesOfM", { n: filled, m: segments })}
                       </p>
                     </div>
                   )}
                 </div>
               );
             };
-            if (hasBan) return renderHero(Shield, "destructive", t("acct.banned"), t("acct.bannedBody"), true);
-            // The rung sentences come from CANCELLATION_LADDER_RUNGS, not from
-            // here. Three surfaces used to hand-type this ladder and all three
-            // were TRUE — which is exactly why it needed a constant rather than
-            // a correction. They were true last time too, and then the RPC moved
-            // and "five strikes is a ban" shipped in front of users for weeks.
-            //
-            // `where` is the rung the account is ON; `next` is what the one
-            // after it costs, which is the part that changes behaviour.
-            const rung = (i: number) => CANCELLATION_LADDER_RUNGS[i]?.replace(/^\S+\s+—\s+/, "") ?? "";
-            if (hasSuspension) return renderHero(AlertTriangle, "orange", t("acct.suspended"), `3rd strike: ${rung(2)}.`, true);
-            if (strikeCount > 0) return renderHero(
-              AlertTriangle, "amber", t("acct.strikeN", { n: strikeCount }),
-              strikeCount === 1
-                ? `1st strike: ${rung(0)}. A 2nd strike is a ${rung(1)}.`
-                : `2nd strike: ${rung(1)}. A 3rd strike means ${rung(2)}.`,
+            if (standing.kind === "banned") return renderHero(Shield, "destructive", t("acct.banned"), t("acct.bannedBody"), true);
+            // The rungs come from accountStanding (keys tied to reliabilityLadder.ts), not from here: three surfaces
+            // used to hand-type a ladder, and "five strikes is a ban" shipped for weeks after the RPC moved.
+            // `nowKey` is the rung the account is ON; `nextKey` is what the one after it costs.
+            if (standing.kind === "suspended") return renderHero(AlertTriangle, "orange", t("acct.suspended"), standing.type ? standingBody(standing) : "", true);
+            if (standing.kind === "strike") return renderHero(
+              AlertTriangle, "amber",
+              standing.type === "no_show" && standing.n === 1 ? t("acct.noShowReported") : t("acct.strikeNOfM", { n: standing.n, m: standing.of }),
+              standingBody(standing),
               true,
             );
             // Design audit area 09 L13: no trailing "Keep it up." (it sat alone on its own line).
@@ -230,7 +212,7 @@ export function WarningsTab({ violations, loading: violationsLoading, onBack }: 
                         {actionLabel(v.action_taken)}
                       </span>
                       <span className="inline-flex items-center px-2 py-0.5 rounded-full text-ds-10 font-medium bg-[hsl(var(--burnt-sienna)/0.1)] text-[hsl(var(--burnt-sienna))] shrink-0">
-                        {v.violation_type.replace(/_/g, " ")}
+                        {TYPE_PILL[v.violation_type] ? t(TYPE_PILL[v.violation_type]) : v.violation_type.replace(/_/g, " ")}
                       </span>
                     </div>
                     <span className="font-sans whitespace-nowrap shrink-0 text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>

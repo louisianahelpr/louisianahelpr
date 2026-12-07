@@ -18,6 +18,8 @@ import "@/lib/i18n/enHome";
 import "@/lib/i18n/enNewMember";
 import { useLanguage } from "@/lib/i18n/language";
 
+// The first-job cards too (land #5160, Q178): only a new member's Home draws them, and this chunk is already on its way.
+export { FirstJobHome } from "./FirstJobHome";
 // The guide rides this chunk too: HomeDashboard loads both with one request, off Home's first load.
 export { GetStartedGuide } from "./GetStartedGuide";
 

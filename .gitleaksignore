@@ -79,3 +79,8 @@ a44a65f3d744888ccfa9709f22975476e9c397a3:supabase/functions/mapkit-token/index.t
 
 # src/components/giftGuidesPromoGate.ts: GIVEAWAY_PROMO_KEY is the localStorage key NAME ("lh-25days-...-closed") for the closed 25 Days strip (FTU-0083, 2026-12-03), not a secret. Renaming the value would reset every member's saved state, so the finding is triaged here.
 f803d70fd00fbaf17740bb05c40fa55e9d3a0e95:src/components/giftGuidesPromoGate.ts:generic-api-key:36
+
+# src/test/fixQueue1203/q1-23.test.tsx: i18n key NAMES ("acct.rungJobDenial2", "acct.rungNoShow1", ...) in the nowKey/nextKey fields of a strike-ladder test's expected object (JOB-411, 2026-12-06). The "Key" field name trips generic-api-key; these are translation-string ids, not secrets.
+c2f760a8a834b923882f1d94a530bc3f37c0f971:src/test/fixQueue1203/q1-23.test.tsx:generic-api-key:104
+c2f760a8a834b923882f1d94a530bc3f37c0f971:src/test/fixQueue1203/q1-23.test.tsx:generic-api-key:105
+c2f760a8a834b923882f1d94a530bc3f37c0f971:src/test/fixQueue1203/q1-23.test.tsx:generic-api-key:114

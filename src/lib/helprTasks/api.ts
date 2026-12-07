@@ -114,6 +114,9 @@ export interface MyTask {
   /** DEC-206 (20261203200820): what the payout row really sends (after any fee debt and the one-time setup fee); null
    *  until the payout row exists. Absent before that migration. */
   amount_cents?: number | null;
+  /** DEC-201 (Q1-18 migration): how a finished task ended, from its close_note; null when none of these. Absent before
+   *  that migration. */
+  end_reason?: "damaged" | "helpr_fault" | "buyer_collected" | "back_with_seller" | "returned_paid" | null;
 }
 
 export interface MyVehicle {
@@ -323,8 +326,9 @@ export async function releaseTask(taskId: string): Promise<{ result: string; str
 }
 
 /** "Picked up": a photo taken at the pickup point (the server checks within 200 m). */
-export async function markPickedUp(taskId: string, photoPath: string, where: { lat: number; lng: number }): Promise<void> {
-  data(await supabase.rpc("helpr_task_picked_up", { p_task_id: taskId, p_photo_path: photoPath, p_lat: where.lat, p_lng: where.lng }), (e) => rpcErrorMessage("helpr_task_picked_up", e));
+/** `where` is null only for a pickup the seller handed over to this Helpr (DEC-196): the server takes it with no location. */
+export async function markPickedUp(taskId: string, photoPath: string, where: { lat: number; lng: number } | null): Promise<void> {
+  data(await supabase.rpc("helpr_task_picked_up", { p_task_id: taskId, p_photo_path: photoPath, p_lat: where?.lat ?? null, p_lng: where?.lng ?? null }), (e) => rpcErrorMessage("helpr_task_picked_up", e));
 }
 
 /**

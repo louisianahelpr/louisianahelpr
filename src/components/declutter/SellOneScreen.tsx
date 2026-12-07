@@ -43,6 +43,7 @@ import { anyNeeded } from "@/lib/declutter/sellerSetupSave";
 // FTU-1232: event names as literals (the analytics freshness guard reads them from each track( call).
 import { track } from "@/lib/analytics";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
+import { WantedAnswerCard, WantedAnswerConfirm } from "./SellWantedAnswer";
 import "@/lib/i18n/enListingParts";
 import "@/lib/i18n/enSellForm";
 import "@/lib/i18n/enListingParts";
@@ -250,6 +251,9 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
     // away ("<- Give it away"): the arrow beside the page's title at every width, the step head below it.
     <AppPage title={tr(form.free ? "sf.giveItAway" : "sf.sellAnItem")} backTo="/declutter?tab=selling" narrow>
       <div className="space-y-6" data-sell-one-screen="">
+        {/* DEC-413: which Wanted post this listing answers; after Post the seller sees the offer and says Send. */}
+        {s.answer && <WantedAnswerCard answer={s.answer} />}
+        {s.answer && <WantedAnswerConfirm answer={s.answer} offer={s.answerOffer} sending={s.answerSending} onSend={(c) => void s.sendAnswer(c)} onSkip={s.skipAnswer} />}
         {s.freeChoice && (
           // Area 06 H1 (11-18): "Give away free" with a priced draft kept on this device asks, never opens the draft.
           <div role="status" className="space-y-3 rounded-[20px] border border-border bg-card p-4" data-sell-free-or-draft="">

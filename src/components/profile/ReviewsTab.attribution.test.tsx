@@ -24,6 +24,7 @@ vi.mock("@/components/help/HelpEntry", () => ({ HelpEntry: () => null })); // It
 vi.mock("@/components/profile/reviewsTab/reviewsAboutYou", async (orig) => ({
   ...(await orig<object>()),
   useDeclutterReviewsAboutYou: () => ({ data: [], isLoading: false }),
+  useShopReviewsAboutYou: () => ({ data: [], isLoading: false }), // SHO-415: ReviewsTab's own Shops read.
 }));
 
 afterEach(cleanup);

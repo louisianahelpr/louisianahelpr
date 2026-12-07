@@ -13,7 +13,7 @@
  * @mutate src/pages/info/GiftGuides.tsx | <GiftGuidesSidebar active={guide} myList={myList \|\| shared} mine={myList} page= | <GiftGuidesSidebar active={guide} myList={myList} mine={myList} page=
  * @mutate src/pages/info/GiftGuides.tsx |   if (rawSlug && rawSlug !== rawSlug.toLowerCase()) return | if (false) return
  * @mutate src/pages/info/giftGuides/GuideSectionHead.tsx | return <h2 className={`gg-sec-title gg-sec-toggle-h gg-sec-${tint}`} id={titleId}>{toggle}</h2>; | return <h3 className={`gg-sec-title gg-sec-toggle-h gg-sec-${tint}`} id={titleId}>{toggle}</h3>;
- * @mutate src/pages/info/giftGuides/GiftGuideCover.tsx |             <h1 id={titleId}><span className="sr-only">{lead}</span>{" "}{title}</h1> |             <h1 id={titleId}>{title}</h1>
+ * @mutate src/pages/info/giftGuides/GiftGuideCover.tsx | <h1 id={titleId}><span className="sr-only">{lead}</span>{" "}<span className="gg-banner-fit" | <h1 id={titleId}><span className="gg-banner-fit"
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";

@@ -62,6 +62,7 @@ const RELY_ON_PARENT = [
   "src/pages/auth/loginForgotNudge.tsx enScreens",
   "src/lib/declutter/sellerDelivery.ts enListingParts", // deliveryTermsLabel: t() runs only when getLang() is "es", and es.ts carries every esListingParts line; English returns literals (fix queue Q4-02, DEC-357)
   "src/lib/shops/handover.ts enShopsBrowse", // payoutText: drawn only by ShopHandoverActions, which imports it (Q178, 12-03)
+  "src/lib/shops/orders.ts enShopOrders", // orderStatusLabel's admin-closed pill (SHO-254): drawn only by ShopOrderCard, which imports it; Home's lazy shop reads reach orders.ts (homeLazyReadsStayLight)
   "src/pages/messages/Messages.tsx enMessages",
   // FTU-0115 (12-03): usePermissionRationaleState's Spanish perm.* words are drawn only by PermissionRationaleDialog,
   // which imports enPermission; the hook sits in Home's first-load chunk (browse-home-shared), so it does not.

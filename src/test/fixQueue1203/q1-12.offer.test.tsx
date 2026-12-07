@@ -232,9 +232,13 @@ describe("Q1-12 review round: FTU-1436 / FTU-1701", () => {
     // A send that goes out clears the draft.
     sheet(sent);
     await screen.findByDisplayValue("Gate code is 4412, see you Tuesday.");
+    expect(readOfferDraft("app-1")?.message).toBe("Gate code is 4412, see you Tuesday.");
     fireEvent.click(screen.getByRole("button", { name: "Hire Andre" }));
-    await waitFor(() => expect(sent).toHaveBeenCalledWith(12, "Gate code is 4412, see you Tuesday."));
-    await waitFor(() => expect(readOfferDraft("app-1")).toBeNull());
+    // The send went out, and then the draft is gone (it was there before the tap).
+    await waitFor(() => {
+      expect(sent).toHaveBeenCalledWith(12, "Gate code is 4412, see you Tuesday.");
+      expect(readOfferDraft("app-1")).toBeNull();
+    });
 
     // Over a day old: dropped.
     sessionStorage.setItem("lh.offerDraft.app-1", JSON.stringify({ message: "old", hours: "4", at: Date.now() - 25 * 60 * 60 * 1000 }));

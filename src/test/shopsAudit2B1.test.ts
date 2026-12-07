@@ -59,9 +59,12 @@ describe("Shops audit 2 (Builder 1)", () => {
     expect(view).not.toMatch(/takesCustom = s\.offers_quotes/);
     const edit = readFileSync("src/components/shops/ShopEditView.tsx", "utf8");
     expect(edit).not.toContain("Quotes for work");
-    expect(edit).toContain("Custom orders (made to order)");
+    // Q2-06 (SHO-045): the box is "Ask you for something custom" in ShopOffersFields; SHO-048: the switch is sent in
+    // the one save call (saveMyShopAll's third argument).
+    expect(readFileSync("src/components/shops/ShopOffersFields.tsx", "utf8")).toContain('<span>{t("shb.edit.quotes")}</span>');
     expect(edit).toContain('offersQuotes: customMode.data ? customMode.data !== "off" : s.offers_quotes,');
-    expect(edit).toContain('await setCustomOrders(form.offersQuotes ? "full_hold" : "off");');
+    expect(edit).toContain('(form.offersQuotes ? "full_hold" : "off") : null;');
+    expect(edit).toContain("}, hours, customOrders);");
   });
   it("S2-037: the shop side reads its own status words", () => {
     const held = { status: "held" as const, close_reason: null, captured_at: null };

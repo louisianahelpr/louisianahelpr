@@ -154,7 +154,7 @@ function RecordClaim() {
   const record = async () => {
     const id = orderId.trim();
     const cents = offerCentsFromInput(amount);
-    if (!UUID.test(id)) return void toast.error("Paste the order id (the long id from the order).");
+    if (!UUID.test(id)) return void toast.error("Paste the full order id. Find an order shows it, with Copy order id.");
     if (!claimRef.trim()) return void toast.error("Enter the claim number from EasyPost or the carrier.");
     if (cents == null) return void toast.error("Enter the amount the claim paid, above $0.");
     if (!note.trim()) return void toast.error("Say what the claim was for.");
@@ -202,7 +202,7 @@ function ReturnLabelRequest() {
 
   const ask = async () => {
     const id = orderId.trim();
-    if (!UUID.test(id)) return void toast.error("Paste the order id (the long id from the order).");
+    if (!UUID.test(id)) return void toast.error("Paste the full order id. Find an order shows it, with Copy order id.");
     if (!note.trim()) return void toast.error("Say why the item should come back.");
     setSaving(true);
     const { data, error } = await supabase.rpc("declutter_admin_request_return_label", { p_order_id: id, p_note: note.trim() });

@@ -12,7 +12,11 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { DatePickerField } from "@/components/DatePickerField";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
 import {
   confirmCottageYear,
   fetchCottageStatus,
@@ -25,6 +29,7 @@ import {
   type ShopItemKind,
 } from "@/lib/shops/items";
 import { quoteCustomRequest } from "@/lib/shops/customRequests";
+import { CUSTOM_ORDER_LEAD_DAYS, earliestReadyDate, fetchOrderTerms, readyDateProblem, type OrderTerms } from "@/lib/shops/orders";
 import { SHOP_ITEM_MAX_PRICE_CENTS, shopsErrorMessage } from "@/lib/shops/errors";
 
 /** The kinds a price can be for (shops_quote_custom_request refuses a rental: S5). */
@@ -40,8 +45,25 @@ export function quoteCents(raw: string): number | null {
   return c > 0 ? c : null;
 }
 
-export default function ShopCustomQuoteForm({ requestId, onDone }: { requestId: string; onDone: () => void }) {
+/** SHO-323: a day the shop can promise: tomorrow to 90 days out, on an open day. A full one is fine (the buyer picks later). */
+function canBeReadyFrom(iso: string, terms: OrderTerms): boolean {
+  const problem = readyDateProblem(iso, terms, CUSTOM_ORDER_LEAD_DAYS);
+  return problem === null || problem === "full";
+}
+
+export default function ShopCustomQuoteForm({ requestId, shopId, wantedDate, onDone }: {
+  requestId: string; shopId: string;
+  /** The buyer's need-by day, where the ready-from day starts. */
+  wantedDate: string | null;
+  onDone: () => void;
+}) {
   const qc = useQueryClient();
+  const { t: words } = useLanguage();
+  // SHO-323 (owner L19): the price comes with the first day it can be ready. The shop's own open days.
+  const terms = useQuery({ queryKey: ["shops", "order-terms", shopId], queryFn: () => fetchOrderTerms(shopId) });
+  const [pickedDay, setPickedDay] = useState<string | null>(null);
+  const readyFrom = pickedDay ?? (wantedDate && terms.data && canBeReadyFrom(wantedDate, terms.data) ? wantedDate : "");
+  const readyFromOk = !!readyFrom && !!terms.data && canBeReadyFrom(readyFrom, terms.data);
   const [kind, setKind] = useState<ShopItemKind>("made");
   const [subtype, setSubtype] = useState<string>(SHOP_ITEM_TYPES.made[0]);
   const [price, setPrice] = useState("");
@@ -60,7 +82,7 @@ export default function ShopCustomQuoteForm({ requestId, onDone }: { requestId: 
   const send = useMutation({
     mutationFn: async () => {
       if (cottageNeedsTick) await confirmCottageYear();
-      await quoteCustomRequest({ requestId, cents: cents as number, note, subtype, statements: need });
+      await quoteCustomRequest({ requestId, cents: cents as number, note, subtype, statements: need, readyFrom });
     },
     onSuccess: () => {
       toast("Price sent. The buyer has 7 days to order it; you then accept the order within 24 hours.");
@@ -74,7 +96,7 @@ export default function ShopCustomQuoteForm({ requestId, onDone }: { requestId: 
   });
 
   const allTicked = need.every((k) => ticked.includes(k));
-  const canSend = priceOk && allTicked && note.length <= NOTE_MAX && !cottageUnknown && !cottageReached
+  const canSend = priceOk && readyFromOk && allTicked && note.length <= NOTE_MAX && !cottageUnknown && !cottageReached
     && (!cottageNeedsTick || underCap) && !send.isPending;
   const id = (s: string) => `quote-${requestId}-${s}`;
 
@@ -120,6 +142,30 @@ export default function ShopCustomQuoteForm({ requestId, onDone }: { requestId: 
         <p id={id("price-help")} className="text-ds-11 text-muted-foreground">
           {`From $1 to ${dollars(SHOP_ITEM_MAX_PRICE_CENTS)}. The buyer's total adds any sales tax.`}
         </p>
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor={id("ready")}>{words("shb.custom.readyFrom")}</Label>
+        {terms.data ? (
+          <DatePickerField
+            id={id("ready")}
+            value={readyFrom}
+            onChange={setPickedDay}
+            min={earliestReadyDate(terms.data, CUSTOM_ORDER_LEAD_DAYS)}
+            isDateDisabled={(iso) => !terms.data || !canBeReadyFrom(iso, terms.data)}
+            placeholder={words("shb.custom.readyFromPick")}
+            aria-describedby={id("ready-help")}
+          />
+        ) : terms.isError ? (
+          <div role="alert" className="space-y-2">
+            <p className="text-ds-13">{shopsErrorMessage(terms.error)}</p>
+            <Button type="button" size="sm" variant="outline" disabled={terms.isFetching} onClick={() => void terms.refetch()}>
+              {words("shb.custom.tryAgain")}
+            </Button>
+          </div>
+        ) : (
+          <Skeleton className="h-11 w-full rounded-xl" role="status" aria-label={words("shb.custom.readyFromLoading")} />
+        )}
+        <p id={id("ready-help")} className="text-ds-11 text-muted-foreground">{words("shb.custom.readyFromHelp")}</p>
       </div>
       <div className="space-y-1.5">
         <Label htmlFor={id("note")}>Note for the buyer (optional)</Label>

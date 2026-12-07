@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -101,8 +102,8 @@ export function EarningsToolsMenu({ onExportPdf, onExportCsv, onNavigatePayment,
 export function TaxDownloadLink({ onClick }: { onClick: () => void }) {
   const { t } = useLanguage();
   return (
-    <button type="button" onClick={onClick} className="link-standard tap-44 text-ds-13 font-semibold pl-[18px]" data-tax-download="">
+    <InlineTextButton onClick={onClick} className="tap-44 text-ds-13 font-semibold pl-[18px]" data-tax-download="">
       {t("mny.taxDownload")}
-    </button>
+    </InlineTextButton>
   );
 }

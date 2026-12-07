@@ -166,7 +166,7 @@ describe("area 02 #4: the Declutter to-dos speak Spanish", () => {
  * #15: the rail's Home row reads Home / Inicio, as the dock.
  * @mutate src/lib/i18n/enCore.ts |   "nav.home": "Home", |   "nav.home": "Dashboard",
  * #16: the rail's badge uses the shared 99+ cap.
- * @mutate src/components/DesktopSidebarNav.tsx |                     {formatUnreadBadge(count)}\n |                     {count > 9 ? "9+" : count}\n
+ * @mutate src/components/DesktopSidebarNav.tsx | \n                    {formatUnreadBadge(count)}\n | \n                    {count > 9 ? "9+" : count}\n
  * #20: the section chips are a two-column grid.
  * @mutate src/pages/home/HomeDashboard.tsx | <div data-section-chips="" className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-1"> | <div data-section-chips="" className="flex flex-wrap gap-2">
  * #23: the money tiles carry a chevron.

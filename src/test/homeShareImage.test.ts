@@ -2,6 +2,7 @@
  * The homepage's link preview (og-image.png) says whose site it is (owner's UI audit 11-09, F075): it was the H mark
  * alone on a plain grey (#F2F3F4-ish) canvas, with no "Louisiana Helpr" and no line. The 11-09 art is the mark,
  * "Louisiana Helpr" and "Louisiana's local partner." on the brand's #F7F5F1, all inside the central square.
+ * The 12-07 art (FTU-0046) adds a third line, "Hire local help · Find work · Buy & sell used items", so a feed preview says what Helpr is.
  *
  * Pins, each read from the real files:
  *   1. the PNG is exactly 1200x630 and its corner pixel is the brand canvas #F7F5F1 (not the old grey);
@@ -9,8 +10,8 @@
  *      new art without a new ?v= (link previewers cache by full URL for weeks) or a new ?v= without new art is red;
  *   3. every reference (index.html og:image + twitter:image, api/og-profile.ts's fallback) uses that one ?v=.
  *
- * @mutate index.html |     <meta property="og:image" content="https://www.louisianahelpr.com/og-image.png?v=h3" /> |     <meta property="og:image" content="https://www.louisianahelpr.com/og-image.png?v=h2" />
- * @mutate api/og-profile.ts | export const OG_PROFILE_FALLBACK = "/og-image.png?v=h3"; | export const OG_PROFILE_FALLBACK = "/og-image.png?v=h2";
+ * @mutate index.html |     <meta property="og:image" content="https://www.louisianahelpr.com/og-image.png?v=h4" /> |     <meta property="og:image" content="https://www.louisianahelpr.com/og-image.png?v=h3" />
+ * @mutate api/og-profile.ts | export const OG_PROFILE_FALLBACK = "/og-image.png?v=h4"; | export const OG_PROFILE_FALLBACK = "/og-image.png?v=h3";
  */
 import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
@@ -22,7 +23,7 @@ const ROOT = resolve(__dirname, "..", "..");
 const read = (f: string) => readFileSync(resolve(ROOT, f));
 
 /** The art and its cache-bust, changed together (bump the ?v= whenever the artwork changes: index.html's comment). */
-const ART = { version: "h3", sha256: "3fac86ebb0624fa883970d5663a733f3f4508172f5454bb8e716baecc12738da" };
+const ART = { version: "h4", sha256: "17999ba571bd863c2d266d666e957667ce000e8225dd2e216a171a53c8e4be89" };
 
 /** Width, height and the top-left pixel's RGB from a PNG (row 0's first pixel is raw under every filter type). */
 function pngInfo(buf: Buffer): { width: number; height: number; corner: string } {

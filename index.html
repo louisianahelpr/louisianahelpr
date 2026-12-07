@@ -256,17 +256,18 @@
          to 624×624 and reproducing the exact thumbnail.
 
          Rules that follow from that, for anyone regenerating this art:
-           • Keep any text INSIDE the central 630×630 square (the 11-09 art's name
-             and line are 580px and 370px wide), so a square crop never slices it.
+           • Keep any text INSIDE the central 630×630 square (the art's name, line
+             and 12-07 third line "Hire local help · Find work · Buy & sell used
+             items" are 580px, 370px and 588px wide), so a square crop never slices it.
            • Never go wider than 1.91:1 again — the extra width is pure crop bait.
            • Anything that must never be clipped belongs inside that centre square.
 
-         The ?v=h3 query (h2 until the 11-09 art) is a deliberate cache bust, not a stray. Facebook, Slack,
+         The ?v=h4 query (h3 until the 12-07 art added the third line, h2 until the 11-09 art) is a deliberate cache bust, not a stray. Facebook, Slack,
          LinkedIn and Apple's LinkPresentation each cache a scraped og:image against
          its full URL for weeks, independent of Cache-Control, so reusing the bare
          /og-image.png path would have kept serving the clipped "Help" tile to
          everyone who had already shared a link. The file at the bare path is the new
-         image too, so any stale scrape self-heals on revalidation. Bump to v=h3 (and
+         image too, so any stale scrape self-heals on revalidation. Bump to v=h5 (and
          so on) whenever the artwork changes.
 
          Exactly ONE og:image, the 1200×630 banner (owner, 10-31: an iMessage preview
@@ -277,11 +278,11 @@
          card. Guard: src/test/oneShareImagePerPage.test.ts. Keep
          og:image:type/width/height/alt immediately after the og:image, since Open
          Graph binds structured sub-properties to the preceding parent by position. -->
-    <meta property="og:image" content="https://www.louisianahelpr.com/og-image.png?v=h3" />
+    <meta property="og:image" content="https://www.louisianahelpr.com/og-image.png?v=h4" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="The Helpr mark — an ornate wrought-iron letter H with a fleur-de-lis at its centre" />
+    <meta property="og:image:alt" content="Louisiana Helpr: hire local help, find work, buy and sell used items" />
     <meta property="og:site_name" content="Louisiana Helpr" />
     <meta property="og:locale" content="en_US" />
 
@@ -295,8 +296,8 @@
     <!-- Deliberately the WIDE banner, not the square: summary_large_image crops to
          2:1, so handing it the 1024×1024 square would shave the top and bottom off
          the H. The banner's centred mark survives that crop untouched. -->
-    <meta name="twitter:image" content="https://www.louisianahelpr.com/og-image.png?v=h3" />
-    <meta name="twitter:image:alt" content="The Helpr mark — an ornate wrought-iron letter H with a fleur-de-lis at its centre" />
+    <meta name="twitter:image" content="https://www.louisianahelpr.com/og-image.png?v=h4" />
+    <meta name="twitter:image:alt" content="Louisiana Helpr: hire local help, find work, buy and sell used items" />
 
     <!-- Site-wide structured data, served statically so non-JS crawlers
          (Bing, social/link-preview bots, LLM crawlers) see Helpr's

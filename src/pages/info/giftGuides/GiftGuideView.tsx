@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { GUIDE_THUMB_SIZES, guideThumbSrc } from "./guideThumbSrc";
 import { Link, useLocation } from "react-router-dom";
-import { ShoppingCart } from "lucide-react";
+import { Gift, ShoppingCart } from "lucide-react";
 import { amazonCartUrl } from "@/lib/retailerCart";
 import { giftGuides as G } from "@/content/giftGuides";
 import { GUIDE_INDEX } from "@/content/giftGuideIndex";
@@ -63,7 +63,8 @@ export { sectionNav };
 
 /**
  * A pick's square thumbnail on the left (52px, lazy, contained on white, sized so nothing shifts), or a white tile with
- * its store's name when it has no photo or the photo fails to load (lead 2026-11-18: never a blank gap).
+ * a small gift icon when it has no photo or the photo fails to load (lead 2026-11-18: never a blank gap; V-009: never the
+ * store's name as big text).
  */
 /** The name a pick's row shows for its store: the brand for a Louisiana shop or a sponsor, else the store's. */
 export const storeLabel = (pick: CatalogPick) =>
@@ -78,8 +79,17 @@ const isShopMyCollection = (href: string) => /^https:\/\/shopmy\.us\/collections
 
 /** A loaded photo narrower than this is a blank pixel or a hotlink placeholder, not a product (owner 11-19: "no images?"). */
 const MIN_PHOTO_WIDTH = 50;
-/** Broken or too small to be a product photo; under a srcset naturalWidth reads at the box's density, so `box` caps the bar (audit 12-1 #56). */
-const photoFailed = (img: HTMLImageElement, box: number) => img.complete && img.naturalWidth < Math.min(box, MIN_PHOTO_WIDTH);
+/** Too small to be a product photo; under a srcset naturalWidth reads at the box's density, so `box` caps the bar (audit 12-1 #56). */
+const tooSmall = (img: HTMLImageElement, box: number) => img.naturalWidth < Math.min(box, MIN_PHOTO_WIDTH);
+/**
+ * Broken, or (a store's photo, no srcset) too small to be a product. V-009 (first-time audit 12-03): a srcset is only
+ * ever our own cutout (guideThumbSrc), and many cutouts are narrower than their "384w"/"480w" labels (Touchland is
+ * 241x400: Vercel never enlarges, so w=384 sends 241 px). The browser divides by the label, so in a 72 px slot that
+ * photo read 241 x 72 / 384 = 45 px and was thrown out for the store's name. Measured on www 12-06: a KPop page loaded at
+ * 1440 then narrowed to 375 (or a full-page screenshot) swapped 22 good photos for "Walmart"/"Target". A cutout only
+ * fails when it did not load at all.
+ */
+const photoFailed = (img: HTMLImageElement, box: number) => img.complete && (img.srcset ? img.naturalWidth === 0 : tooSmall(img, box));
 
 /** `eager`: load the photo at once (the quiz's short result list, owner 11-22: every pick shows its photo). */
 export function PickThumb({ pick, size: sizeProp, eager }: { pick: CatalogPick; size?: number; eager?: boolean }) {
@@ -105,20 +115,21 @@ export function PickThumb({ pick, size: sizeProp, eager }: { pick: CatalogPick; 
       </span>
     );
   }
-  // Lead 2026-11-18: a clean white tile with the store's name ("Amazon", "Walmart"), never a blank gap.
-  const label = storeLabel(pick);
-  const ini = (pick.store === "louisiana" || pick.store === "sponsor") ? letterInitials(label) : "";
-  // V-546: a shop's long name broke mid-word in the phone's small tile ("Photograp / hy"); a phone shows its initials.
-  if (ini) {
-    return (
-      <span className="gg-thumb gg-letter" aria-hidden="true" data-gift-letter="">
-        <span className="gg-letter-full">{label}</span>
-        {/* V-546 review: the initials are drawn from data-ini by CSS, so the tile's text stays the shop's full name. */}
-        <span className="gg-letter-ini" data-gift-letter-ini="" data-ini={ini} />
-      </span>
-    );
-  }
-  return <span className="gg-thumb gg-letter" aria-hidden="true" data-gift-letter="">{label}</span>;
+  // Lead 2026-11-18: never a blank gap. V-009 (first-time audit 12-03): never a store's name as big text either, so a
+  // photo-less gift shows a small gift icon on the white tile; the link still says the store to screen readers. A
+  // Louisiana shop or sponsor with a two-word name keeps its initials on a phone (V-546); its name stays the tile's text
+  // (never drawn, see giftGuidesStyles.ts) for the guide tests.
+  const local = pick.store === "louisiana" || pick.store === "sponsor";
+  const label = local ? storeLabel(pick) : "";
+  const ini = local ? letterInitials(label) : "";
+  return (
+    <span className={ini ? "gg-thumb gg-letter gg-nophoto" : "gg-thumb gg-letter gg-nophoto gg-nophoto-solo"} aria-hidden="true" data-gift-letter="" data-gift-nophoto="">
+      {label && <span className="gg-letter-full">{label}</span>}
+      {/* V-546 review: the initials are drawn from data-ini by CSS, so the tile's text stays the shop's full name. */}
+      {ini && <span className="gg-letter-ini" data-gift-letter-ini="" data-ini={ini} />}
+      <Gift className="gg-letter-icon" />
+    </span>
+  );
 }
 
 /** V-546: "Summar T. Photography" -> "ST"; a one-word name ("TABASCO") gives "" and keeps its full name. */

@@ -57,11 +57,16 @@ import { join } from "node:path";
 import { shopsErrorMessage, SHOPS_ERROR_COPY, SHOPS_ERROR_KEYS } from "@/lib/shops/errors";
 import { enShopsBrowse } from "@/lib/i18n/enShopsBrowse";
 import { esShopsBrowse } from "@/lib/i18n/esShopsBrowse";
+import { enMessages } from "@/lib/i18n/enMessages";
+import { esMessages } from "@/lib/i18n/esMessages";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { noticeInSpanish } from "@/lib/i18n/noticeEs";
 import { blankComments } from "@/test/helpers/blankNonCode";
 import { blankSqlComments } from "@/test/helpers/blankNonCode";
 import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
+// SHO-386 (Q1-25): the shop chat's block refusal keeps its words with the chat (msg.shop.*), so the keyed table spans both.
+const EN_KEYED: Record<string, string> = { ...enShopsBrowse, ...enMessages };
+const ES_KEYED: Record<string, string> = { ...esShopsBrowse, ...esMessages };
 
 const DEFS = effectiveDefs(join(process.cwd(), "supabase/migrations"));
 /** The live body of a SQL function (comments blanked, whitespace folded). */
@@ -167,9 +172,9 @@ describe("SHO-192: shop-checkout refusals reach the buyer in words, never 'Check
       refuse(400, { error: "Off-platform payment intent detected in the note. Keep phone numbers, emails and websites out; Louisiana Helpr does not allow contact details in Shops.", code: "23514", hint: null });
       expect(shopsErrorMessage(await send())).toBe(esShopsBrowse["shb.ord.noteContactRefusal"]);
       for (const [code, key] of Object.entries(SHOPS_ERROR_KEYS)) {
-        expect(shopsErrorMessage(new Error(code)), code).toBe(esShopsBrowse[key]);
+        expect(shopsErrorMessage(new Error(code)), code).toBe(ES_KEYED[key]);
         // The RPC path hands the same English line over as userMessage (rpcErrorCopy): it is re-said too.
-        expect(shopsErrorMessage({ message: code, userMessage: SHOPS_ERROR_COPY[code] }), code).toBe(esShopsBrowse[key]);
+        expect(shopsErrorMessage({ message: code, userMessage: SHOPS_ERROR_COPY[code] }), code).toBe(ES_KEYED[key]);
       }
     } finally {
       __resetLangForTests();
@@ -179,8 +184,9 @@ describe("SHO-192: shop-checkout refusals reach the buyer in words, never 'Check
   it("SHO-192: each Spanish-keyed refusal's English key is exactly the table's line", () => {
     expect(Object.keys(SHOPS_ERROR_KEYS).length).toBeGreaterThan(4);
     for (const [code, key] of Object.entries(SHOPS_ERROR_KEYS)) {
-      expect(enShopsBrowse[key], code).toBe(SHOPS_ERROR_COPY[code]);
-      expect(esShopsBrowse[key], code).not.toBe(enShopsBrowse[key]);
+      expect(EN_KEYED[key], code).toBe(SHOPS_ERROR_COPY[code]);
+      expect(ES_KEYED[key], code).toBeTruthy();
+      expect(ES_KEYED[key], code).not.toBe(EN_KEYED[key]);
     }
     expect(shopsErrorMessage(new Error("ready_date_passed"))).toBe(SHOPS_ERROR_COPY.ready_date_passed);
   });

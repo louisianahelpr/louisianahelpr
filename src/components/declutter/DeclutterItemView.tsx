@@ -68,7 +68,7 @@ import { pagePhoto } from "@/lib/declutter/pagePhoto";
 import { recordItemView } from "@/lib/declutter/itemViews";
 import { ItemViewsCount } from "./ItemViewsCount";
 import { buyerPriceLabel, oneItemTotalDollars } from "./BuyerPrice";
-import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
+import { memberProfilePath, PROFILE_FROM_DECLUTTER } from "@/lib/profileLink/memberProfilePath";
 import { PRICE_PAID, TYPE } from "@/components/ui/designScale";
 import { SellerTrustBadges } from "./SellerTrustBadges";
 import { useAfterPaint } from "./useAfterPaint";
@@ -454,7 +454,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
               <div data-item-seller-meta="" className="flex flex-wrap items-center gap-x-3">
                 <ItemViewsCount sellerId={it.seller_id} itemId={it.id} />
                 {/* Area 06b M9: the seller's own item page has no seller card; a link to the public page buyers see instead. */}
-                <Link to={memberProfilePath(it.seller_id)} data-item-public-page="" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-2">
+                <Link to={memberProfilePath(it.seller_id, { from: PROFILE_FROM_DECLUTTER })} data-item-public-page="" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-2">
                   {t("dsl.item.publicPage")}
                 </Link>
               </div>

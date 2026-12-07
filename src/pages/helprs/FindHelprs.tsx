@@ -26,6 +26,7 @@ import { directoryCardFacts, type DirectoryHelpr, type DirectoryStats } from "./
 import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
 import { wordInLang as w } from "@/lib/i18n/inLang";
 import { useLanguage } from "@/lib/i18n/language";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
 
 /**
  * /helprs — "Find a Helpr" (Q2437, owner-approved 2026-10-27).
@@ -78,6 +79,9 @@ export default function FindHelprs() {
     canonical: "https://www.louisianahelpr.com/helprs",
   });
   useLanguage(); // design audit areas 11-18 #1: re-render when the Spanish words arrive
+  // FTU-0221 (fix queue 1203): find_helprs lists only members with skills; a signed-in member with none is told so.
+  const { profile: me } = useCurrentUser();
+  const meNoSkills = !!me && !(me.skills ?? "").trim();
   const [params, setParams] = useSearchParams();
   const skill = params.get("skill") ?? "";
   const town = params.get("town") ?? "";
@@ -289,6 +293,12 @@ export default function FindHelprs() {
               {w("pub.helprs.showMore", "Show more Helprs")}
             </Button>
           </div>
+        )}
+        {meNoSkills && (
+          <p className="text-center text-ds-13 text-muted-foreground" data-helprs-join="">
+            {w("pub.helprs.joinLead", "Want to show up here?")}{" "}
+            <Link to="/profile?tab=profile&focus=skills" className="font-semibold text-foreground underline underline-offset-2">{w("pub.helprs.joinLink", "Add your skills")}</Link>
+          </p>
         )}
       </div>
     </AppPage>

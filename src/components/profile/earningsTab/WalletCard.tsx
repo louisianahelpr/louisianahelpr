@@ -9,6 +9,7 @@ import {
   INSTANT_PAYOUT_MIN_CENTS,
 } from "@/lib/instantPayoutFee";
 import type { StripePayoutData } from "./types";
+import type { PayoutAccountState } from "@/components/payouts/payoutAccountState";
 import { getLang } from "@/lib/i18n/currentLang";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enMoneyPages";
@@ -62,6 +63,11 @@ interface WalletCardProps {
   onUpgrade: () => void;
   /** FTU-0672: scrolls to the payout account so the not-enabled line can be acted on. */
   onFinishSetup?: () => void;
+  /**
+   * Fix queue 12-3 Q1-21 (FTU-1338 / JOB-324): the payout card's state, so the not-enabled line says what the card
+   * says. Null while unknown: the line stays "One more step".
+   */
+  accountState?: PayoutAccountState | null;
 }
 
 export function WalletCard({
@@ -75,6 +81,7 @@ export function WalletCard({
   onCashOut,
   onUpgrade,
   onFinishSetup,
+  accountState,
 }: WalletCardProps) {
   // The instant tile below draws only with memberships on and an instant balance; the Available line says what
   // happens without it (A3-89).
@@ -105,7 +112,8 @@ export function WalletCard({
           <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`} />
         </Button>
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      {/* FTU-1378: no "$0.00 clearing soon" column; with nothing clearing, Available takes the full width. */}
+      <div className={pendingTotal > 0 ? "grid grid-cols-2 gap-4" : "grid grid-cols-1 gap-4"}>
         <div>
           <div className="flex items-center gap-1.5 mb-1">
             <Banknote className="w-3 h-3 text-primary" />
@@ -137,7 +145,8 @@ export function WalletCard({
             </p>
           )}
         </div>
-        <div className="border-l border-border/40 pl-4">
+        {pendingTotal > 0 && (
+        <div className="border-l border-border/40 pl-4" data-wallet-pending="">
           <div className="flex items-center gap-1.5 mb-1">
             {/* Audit 11-30 #93: a clock, not a spinner (Loader2 read as "still loading"). */}
             <Clock className="w-3 h-3" style={{ color: "hsl(var(--olivewood) / 0.8)" }} aria-hidden />
@@ -151,6 +160,7 @@ export function WalletCard({
             {t("mny.w.clearing")}
           </p>
         </div>
+        )}
       </div>
 
       {/* THE "Released, on its way" ROW MOVED TO <EarningsSummaryCard /> on
@@ -230,10 +240,15 @@ export function WalletCard({
         );
       })()}
 
-      {/* FTU-0672: the payout card's words ("One more step"), and a way to do it from here. */}
-      {!stripeData.payouts_enabled && (
+      {/* FTU-0672: the payout card's words ("One more step"), and a way to do it from here. FTU-1338 / JOB-324: while
+          Stripe checks the bank or reviews the account there is nothing to do, so the line is quiet and has no button. */}
+      {!stripeData.payouts_enabled && accountState?.checking ? (
+        <p className="mt-2 text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-wallet-not-enabled="waiting">
+          {t(accountState.underReview ? "mny.w.reviewWait" : "mny.w.checkingWait")}
+        </p>
+      ) : !stripeData.payouts_enabled && (
         <p className="mt-2 text-ds-11 text-[hsl(var(--destructive-ink))]" data-wallet-not-enabled="">
-          {t("mny.w.notEnabledStep")}
+          {t(accountState?.closedByStripe ? "mny.w.closedStep" : "mny.w.notEnabledStep")}
           {onFinishSetup && (
             <>
               {" "}

@@ -34,7 +34,7 @@ vi.mock("@/components/profile/publicProfile/PublicProfileMemberActions", () => (
   PublicProfileMemberActions: () => <span data-testid="pp-member-actions" />,
 }));
 vi.mock("@/components/profile/publicProfile/PublicJobPhotos", () => ({ PublicJobPhotos: () => null, MyJobPhotosPicker: () => null }));
-vi.mock("@/components/profile/publicProfile/PublicProfileMovingSale", () => ({ PublicProfileMovingSale: () => null }));
+vi.mock("@/components/profile/publicProfile/PublicProfileMovingSale", () => ({ PublicProfileMovingSale: () => null, useMemberHasMovingSale: () => false }));
 vi.mock("@/lib/nativeShare", () => ({ shareNative: vi.fn(async () => "shared") }));
 
 const { default: PublicProfilePage } = await import("@/pages/u/PublicProfilePage");

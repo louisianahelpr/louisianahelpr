@@ -189,7 +189,9 @@ describe("Q5-109 Shops notices, settings and account", () => {
     expect(group).toContain('{t("np.g.Shops")}');
     expect(group).toContain('{t("np.shops.body")}');
     expect(group).not.toMatch(/np\.sh\.(title|body)/);
-    expect(group).toMatch(/get\("show"\) !== "shops"\) return;[\s\S]{0,200}el\.scrollIntoView/);
+    // FTU-0487 (Q1-10) moved the follow-scroll into useShowFollowScroll; the group asks it for ?show=shops.
+    expect(group).toContain('useShowFollowScroll<HTMLDivElement>("shops", shopsOn)');
+    expect(code("src/components/notificationPreferences/useShowFollowScroll.ts")).toMatch(/get\("show"\) !== show\) return;[\s\S]{0,200}el\.scrollIntoView/);
     expect(enNotifPrefs["np.shops.body"]).toBeTruthy();
     expect(esNotifPrefs["np.shops.body"]).toBeTruthy();
     expect(code("src/components/shops/ShopEditView.tsx")).toContain("{myId.data && <ShopNotificationsRow ");

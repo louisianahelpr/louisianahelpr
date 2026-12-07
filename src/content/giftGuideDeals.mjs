@@ -160,6 +160,16 @@ export const DEALS_WORDS = {
    * Nov 30); a deal that already started with no end day says nothing. A one-day deal says "Dec 2 only", not "Dec 2 – Dec 2".
    */
   runs: (start, end, today = louisianaDay(new Date())) => (start && end && start === end ? `${shortDay(start)} only` : start && end ? `${shortDay(start)} – ${shortDay(end)}` : start ? (start > today ? `Starts ${shortDay(start)}` : "") : end ? `Ends ${shortDay(end)}` : ""),
+  /**
+   * V-533 (audit 12-03): what a card on the page shows. A deal ending today says "Ends today" (a one-day deal too: the
+   * Holiday page never says "today only", holidayDealsRename1201), and one with no end day says so instead of nothing,
+   * so a shopper can tell which deals still work.
+   * Otherwise `runs`. Cards only: `runs` stays the day-free words the prerendered data and keys read.
+   */
+  whenShown: (start, end, today = louisianaDay(new Date())) =>
+    end && end === today ? "Ends today" : DEALS_WORDS.runs(start, end, today) || (end ? "" : "No end date listed"),
+  /** V-533: the class a card's dates take when the deal ends today (red ink, giftGuidesStyles.ts). */
+  endsTodayClass: (end, today = louisianaDay(new Date())) => (end && end === today ? " gg-ends-today" : ""),
   shopSmall: "More Louisiana small businesses on Shop Small",
   none: "These deals have ended. Our gift guides are still full of ideas.",
   noneCta: "Browse the gift guides",

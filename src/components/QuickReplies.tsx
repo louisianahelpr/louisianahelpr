@@ -5,6 +5,7 @@ import type { LucideIcon } from "lucide-react";
 import { getLang, t } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enMessages";
+import { isTodayJob } from "@/lib/sameDayJob";
 
 // Audience-specific quick replies. Helpers communicate logistics
 // outbound ("running late", "en route"); posters typically coordinate
@@ -24,8 +25,9 @@ type QuickReply = { label: MsgKey; icon: LucideIcon; message: MsgKey; mode?: "po
 const helperReplies: QuickReply[] = [
   // Area 08 M18 (design audit 11-18): one late reply (5 min, as the in-job chip says; it was 10 here), and the done
   // reply asks the poster to approve, the step the app actually has.
+  // JOB-537: no "Job complete" reply. It sent words in every status, even before a hire, and never marked the job
+  // done; "Mark job done" below opens the real step while the work is under way.
   { label: "msg.qr.late5", icon: Clock, message: "msg.qr.late5.m" },
-  { label: "msg.qr.complete", icon: CheckCircle2, message: "msg.qr.complete.m" },
   { label: "msg.qr.good", icon: ThumbsUp, message: "msg.qr.good.m" },
   { label: "msg.qr.moreInfo", icon: AlertTriangle, message: "msg.qr.moreInfo.m" },
 ];
@@ -54,14 +56,15 @@ const helperSmartRepliesAccepted: QuickReply[] = [
   { label: "msg.qr.late5", icon: Clock, message: "msg.qr.late5.m", mode: "send" },
 ];
 
+// JOB-537: no one-tap "Done" here. It sent "All done! Please check the work and approve it." and left the job in
+// progress, so the poster had nothing to approve; the hired Helpr's "Mark job done" chip opens the real step.
 const helperSmartRepliesInProgress: QuickReply[] = [
   { label: "msg.qr.late5", icon: Clock, message: "msg.qr.late5.m", mode: "send" },
-  { label: "msg.qr.done", icon: CheckCircle2, message: "msg.qr.done.m", mode: "send" },
 ];
 
 const ETA_PRESETS = [5, 10, 15, 20, 30] as const;
 
-interface QuickRepliesProps {
+export interface QuickRepliesProps {
   /** Called when a chip in `populate` mode is tapped — drops the message
    *  into the composer for the user to edit before sending. */
   onSelect: (message: string) => void;
@@ -82,13 +85,27 @@ interface QuickRepliesProps {
    *  roomy surfaces (the composer's "+" sheet) where a fade-clipped last
    *  chip reads as a bug rather than as "scroll for more". */
   wrap?: boolean;
+  /** JOB-537: the viewer is the Helpr hired on this job (not offered, not an applicant). Gates the job-step chips. */
+  hiredHelpr?: boolean;
+  /** JOB-537: the job's date (`jobs.date_needed`, YYYY-MM-DD); On my way shows only on the job day. */
+  jobDateNeeded?: string | null;
+  /** JOB-537: opens the job page, where Mark job done runs the real completion step (rpc_helper_mark_done). */
+  onMarkDone?: () => void;
+  /** JOB-537: sets the job on the way on the server first (helper_mark_on_the_way); true only when it took. */
+  markOnTheWay?: () => Promise<boolean>;
 }
 
-export const QuickReplies = ({ onSelect, onSend, audience = "helper", jobStatus, wrap = false }: QuickRepliesProps) => {
+export const QuickReplies = ({
+  onSelect, onSend, audience = "helper", jobStatus, wrap = false, hiredHelpr = false, jobDateNeeded, onMarkDone, markOnTheWay,
+}: QuickRepliesProps) => {
   const [showEta, setShowEta] = useState(false);
   const replies = audience === "poster" ? posterReplies : helperReplies;
-  // Only helpers get the En-Route flow (posters don't drive to themselves).
-  const showEnRoute = audience === "helper";
+  // JOB-537: On my way is a job step, not words. Only the hired Helpr, on a hired job (not started yet), on its day,
+  // and only when this screen can set the step on the server before the chat line goes out.
+  const showEnRoute =
+    audience === "helper" && hiredHelpr && jobStatus === "accepted" && isTodayJob(jobDateNeeded) && !!markOnTheWay && !!onSend;
+  // JOB-537: Mark job done only while the work is under way, only for the hired Helpr; it opens the job page's step.
+  const showMarkDone = audience === "helper" && hiredHelpr && jobStatus === "in_progress" && !!onMarkDone;
 
   // Status-aware smart-replies — helper side only. Prepended before the
   // generic chips so they're the first thing in the user's tap target.
@@ -112,14 +129,16 @@ export const QuickReplies = ({ onSelect, onSend, audience = "helper", jobStatus,
     onSelect(t(qr.message));
   };
 
-  const pickEnRoute = (minutes: number) => {
+  // JOB-537: the server step first (the poster's tracker, "Time to head out"); the chat line only once it took.
+  const pickEnRoute = async (minutes: number) => {
+    setShowEta(false);
+    if (!markOnTheWay || !onSend || !(await markOnTheWay())) return;
     const arrives = new Date(Date.now() + minutes * 60_000).toLocaleTimeString(getLang() === "es" ? "es-US" : "en-US", {
       hour: "numeric",
       minute: "2-digit",
       hour12: true,
     });
-    onSelect(t("msg.qr.enRoute.m", { minutes, arrives }));
-    setShowEta(false);
+    onSend(t("msg.qr.onWay.m", { minutes, arrives }));
   };
 
   if (showEta) {
@@ -131,7 +150,7 @@ export const QuickReplies = ({ onSelect, onSend, audience = "helper", jobStatus,
             key={m}
             size="sm"
             className="shrink-0 text-ds-11 min-h-[44px] px-3 rounded-full"
-            onClick={() => pickEnRoute(m)}
+            onClick={() => void pickEnRoute(m)}
           >
             {t("msg.qr.min", { m })}
           </Button>
@@ -200,7 +219,19 @@ export const QuickReplies = ({ onSelect, onSend, audience = "helper", jobStatus,
           onClick={() => setShowEta(true)}
         >
           <Navigation className="w-3 h-3" />
-          {t("msg.qr.enRoute")}
+          {t("msg.qr.onMyWay")}
+        </Button>
+      )}
+      {showMarkDone && (
+        <Button
+          variant="outline"
+          size="sm"
+          className="shrink-0 text-ds-11 min-h-[44px] px-2.5 gap-1 rounded-full"
+          style={{ background: "hsl(var(--bark) / 0.14)", border: "1px solid hsl(var(--bark) / 0.45)", color: "hsl(var(--ink-deep))" }}
+          onClick={onMarkDone}
+        >
+          <CheckCircle2 className="w-3 h-3" />
+          {t("msg.qr.markDone")}
         </Button>
       )}
       {replies.map((qr) => (

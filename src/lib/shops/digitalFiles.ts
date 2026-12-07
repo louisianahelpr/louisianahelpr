@@ -9,6 +9,10 @@
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { rpcErrorMessage } from "./rpcErrorCopy";
+import { openExternalUrl } from "@/lib/openExternalUrl";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopOrders";
+import { report } from "@/lib/errorLogger";
 import { DIGITAL_MAX_BYTES, DIGITAL_MAX_FILES, digitalExtFromName } from "../../../supabase/functions/_shared/digitalFileCheck";
 
 export { DIGITAL_MAX_FILES };
@@ -123,6 +127,22 @@ export async function digitalDownloadUrl(fileId: string): Promise<string> {
   const url = String(data.url ?? "");
   if (!url) throw digitalError("file_not_found");
   return url;
+}
+
+/**
+ * SHO-352: open a download link the tap just minted, on every device. iPhone Safari and the app's WKWebView refuse a
+ * window.open made after a network round trip (and with "noopener" it returns null, so the block was silent). Web:
+ * the same tab goes to the link; shop-digital signs it with `download`, so the file is served as an attachment and the
+ * page stays put. App: the in-app browser sheet (Browser.open), with its own Share and Save to Files. A sheet that
+ * fails to open says so. Guard: src/test/fixQueue1203/q1-24.test.tsx.
+ */
+export async function openDigitalDownload(url: string): Promise<void> {
+  try {
+    await openExternalUrl(url);
+  } catch (err) {
+    report(err, { tags: { area: "shops-digital", action: "open-download" } });
+    throw digitalError("download_open_failed", t("sho.dl.openFailed"));
+  }
 }
 
 /** The buyer's billing address for a download's sales tax (sourced to where the buyer lives). */

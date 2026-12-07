@@ -44,6 +44,8 @@ import { shopsErrorMessage } from "@/lib/shops/errors";
 import { buyerHandoverSafety, handoverIntro, handoverWords, isServiceOrder } from "@/lib/shops/handoverWords";
 // The words payoutText and confirmPickup's refusals draw (shb.payout.*, shb.pickupErr.*; src/lib/shops/handover.ts).
 import "@/lib/i18n/enShopsBrowse";
+import "@/lib/i18n/enShopOrders";
+import { t as tr } from "@/lib/i18n/language";
 
 const NOTE_MAX = 500;
 
@@ -176,12 +178,14 @@ export function ShopHandoverActions({ order, side, userId }: { order: ShopOrder;
   );
   const h = handover.data ?? null;
   const busy = ready.isPending || finish.isPending || report.isPending || handedOver.isPending;
-  const porch = order.handover_mode === "porch";
-  const today = louisianaToday();
-  const due = today >= order.ready_date;
   // S015 (Shops audit 11-12): a Helpr-delivered order finishes on the Helpr's drop-off, so the shop has no
   // "Handed over" tap (the server refuses it: helpr_delivers_handover), unless it fell back to pickup.
   const byHelpr = order.fulfillment === "helpr_delivers" && !order.helpr_unfilled_at;
+  // SHO-253 (Shops audit 12-03): the left-out photo rules are for pickup orders only. A delivery or Helpr order is in
+  // person on the server (20261206172127); an older row still marked porch must not show "Take photo and mark ready".
+  const porch = order.handover_mode === "porch" && order.fulfillment === "pickup";
+  const today = louisianaToday();
+  const due = today >= order.ready_date;
   // Preorders (money review 11-08): the ready tap counts only from 14 days before ready-by (the server refuses earlier).
   // S032 (Shops audit 11-12): any other goods order's ready tap counts from the day before its ready date (O2), so an
   // earlier tap is not offered. A service has no ready tap (its "Mark complete" waits for the ready date itself).
@@ -196,8 +200,21 @@ export function ShopHandoverActions({ order, side, userId }: { order: ShopOrder;
 
   if (side === "shop" && order.status === "handed_over") {
     const p = (payouts.data ?? []).find((x) => x.order_id === order.id);
-    if (h?.problem_at) return <p className="text-ds-11 font-semibold" data-testid="shop-handover-problem">The buyer reported a problem. Louisiana Helpr looks at it before anyone is paid.</p>;
-    return p ? <p className="text-ds-11 font-semibold" data-testid="shop-payout-line">{payoutText(p)}</p> : null;
+    // SHO-254 (Shops audit 12-03): only an open problem holds the card. Once Louisiana Helpr paid the shop
+    // (shops_admin_pay_shop: confirmed_how 'admin'; problem_at is never cleared), the payout line shows.
+    if (h?.problem_at && !h.confirmed_at) return <p className="text-ds-11 font-semibold" data-testid="shop-handover-problem">The buyer reported a problem. Louisiana Helpr looks at it before anyone is paid.</p>;
+    const payoutLine = p ? <p className="text-ds-11 font-semibold" data-testid="shop-payout-line">{payoutText(p)}</p> : null;
+    if (h?.confirmed_how !== "admin") return payoutLine;
+    return (
+      <div className="space-y-1">
+        <p className="text-ds-11 text-muted-foreground" data-testid="shop-handover-admin-paid">{tr("sho.adminPaidShop")}</p>
+        {payoutLine}
+      </div>
+    );
+  }
+  // SHO-254: the buyer who reported a problem hears how it ended when Louisiana Helpr paid the shop.
+  if (side === "buyer" && order.status === "handed_over" && h?.confirmed_how === "admin") {
+    return <p className="text-ds-11 font-semibold" data-testid="shop-handover-admin-paid">{tr("sho.adminPaidBuyer")}</p>;
   }
   if (!open) return null;
 

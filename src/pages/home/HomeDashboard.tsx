@@ -35,7 +35,7 @@ import { useArrivalGate } from "@/hooks/useArrivalGate";
 import { PageTitleBar } from "@/components/header/PageTitleBar";
 import { JobProgress } from "@/components/tracker/JobProgress";
 import { PayoutFailedCard } from "@/components/money/payoutFailedOnDemand";
-import { FirstJobHome, useFirstJobState } from "./homeDashboard/FirstJobHome";
+import { useFirstJobState } from "./homeDashboard/firstJobState";
 import { profileHasTown } from "./homeDashboard/profileHasTown";
 import { PosterFirstJobCard, usePosterFirstJob } from "./homeDashboard/PosterFirstJobCard";
 import { HelprsNearYou } from "./homeDashboard/helprsNearYouOnDemand";
@@ -82,6 +82,7 @@ function newMemberBlock<P extends object>(pick: (m: NewMemberBlocks) => Componen
 const NewMemberHome = newMemberBlock((m) => m.NewMemberHome);
 const GetStartedGuide = newMemberBlock((m) => m.GetStartedGuide);
 const NearYouBlock = newMemberBlock((m) => m.NearYouBlock);
+const FirstJobHome = newMemberBlock((m) => m.FirstJobHome);
 
 // The desktop website's greeting: the hours rule and the date line (homeGreetingShell.mjs).
 const greeting = () => greetingFor(new Date(), getLang());

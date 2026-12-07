@@ -104,7 +104,7 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
     if (mode === "ytd") {
       const y = new Date().getFullYear();
       const today = new Date().toISOString().slice(0, 10);
-      return { start: `${y}-01-01`, end: today, label: `${y} Year-to-Date` };
+      return { start: `${y}-01-01`, end: today, label: `${y} so far` };
     }
     if (!customStart || !customEnd) {
       toast.error("Pick both a start and end date.");
@@ -190,10 +190,10 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
     lines.push("");
     lines.push(`TOTAL,,,,,${totGross.toFixed(2)},${totTax.toFixed(2)},${totNet.toFixed(2)}`);
     lines.push("");
-    lines.push(`Helper,${escape(helperName)}`);
+    lines.push(`Name,${escape(helperName)}`);
     lines.push(`Period,${escape(label)}`);
     lines.push(`Generated,${new Date().toISOString()}`);
-    lines.push("Note,Parish tax is collected & remitted by Helpr (marketplace facilitator). Net payout shown before tips.");
+    lines.push("Note,Louisiana Helpr collects and pays the parish sales tax on taxable jobs for you. Net payout does not include tips.");
 
     // WAS `triggerDownload` (createObjectURL + <a download> + click), which is
     // a silent no-op in WKWebView — this button did nothing in the shipped app
@@ -225,10 +225,10 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
     // Header
     doc.setFontSize(20);
     doc.setFont("helvetica", "bold");
-    doc.text("Helpr — Earnings Statement", 40, 50);
+    doc.text("Louisiana Helpr earnings statement", 40, 50);
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
-    doc.text(`Helper: ${helperName}`, 40, 70);
+    doc.text(`Name: ${helperName}`, 40, 70);
     doc.text(`Period: ${label}`, 40, 85);
     doc.text(`Generated: ${new Date().toLocaleDateString("en-US", { dateStyle: "long" })}`, 40, 100);
 
@@ -298,13 +298,13 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
 
         <div className="space-y-4 py-2">
           <div>
-            <label className="text-ds-11 font-semibold text-foreground mb-2 block">Date Range</label>
+            <label className="text-ds-11 font-semibold text-foreground mb-2 block">Date range</label>
             <Select value={mode} onValueChange={(v) => setMode(v as RangeMode)}>
-              <SelectTrigger aria-label="Date Range"><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Date range"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="ytd">Year-to-Date</SelectItem>
-                <SelectItem value="month">Specific Month</SelectItem>
-                <SelectItem value="custom">Custom Range</SelectItem>
+                <SelectItem value="ytd">This year so far</SelectItem>
+                <SelectItem value="month">One month</SelectItem>
+                <SelectItem value="custom">Custom dates</SelectItem>
               </SelectContent>
             </Select>
           </div>

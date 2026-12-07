@@ -4,14 +4,15 @@
  * and from lg every section shows, stacked, exactly as before (the desktop page is unchanged).
  *
  * A tab exists only for a section the page already shows (nothing new is made public): For sale (live listings),
- * Jobs (open jobs), Work (work photos, job photos, skills, jobs done and reviews; always on your own page, which
+ * Reviews (Declutter reviews, DEC-493), Jobs (open jobs), Work (work photos, job photos, skills, jobs done and reviews; always on your own page, which
  * offers "Add work photos"), Looking for (Wanted posts). A section with no tab of its own keeps showing.
  */
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import type { PublicProfile } from "@/lib/profileLink/api";
+import { wordInLang } from "@/lib/i18n/inLang";
 
-export type ProfileTabKey = "sale" | "jobs" | "work" | "wanted";
+export type ProfileTabKey = "sale" | "reviews" | "jobs" | "work" | "wanted";
 export interface ProfileTab {
   key: ProfileTabKey;
   label: string;
@@ -22,6 +23,9 @@ export interface ProfileTab {
 export function profileTabs(p: PublicProfile, opts: { isMe: boolean; skillCount: number }): ProfileTab[] {
   const tabs: ProfileTab[] = [];
   if (p.listings.length > 0) tabs.push({ key: "sale", label: "For sale", count: Math.max(p.listing_count ?? 0, p.listings.length) });
+  // DEC-493: the member's Declutter reviews, right after what they sell.
+  const dcReviews = p.declutter?.review_total ?? 0;
+  if (dcReviews > 0) tabs.push({ key: "reviews", label: wordInLang("pub.pp.tabReviews", "Reviews"), count: dcReviews });
   if (p.jobs.length > 0) tabs.push({ key: "jobs", label: "Jobs", count: Math.max(p.job_count ?? 0, p.jobs.length) });
   const work = (p.portfolio_urls?.length ?? 0) + (p.helpr.jobs_done ?? 0) + p.helpr.reviews.length + (p.poster?.reviews.length ?? 0) + opts.skillCount;
   if (work > 0 || opts.isMe) tabs.push({ key: "work", label: "Work" });
@@ -29,9 +33,23 @@ export function profileTabs(p: PublicProfile, opts: { isMe: boolean; skillCount:
   return tabs;
 }
 
-/** The tab that is showing: the chosen one while it still exists, else the first. */
-export function activeTab(tabs: ProfileTab[], chosen: ProfileTabKey | null): ProfileTabKey | null {
+/**
+ * FTU-0228 (fix queue 1203): the tab a phone opens on before any tap. A member with finished jobs or reviews opens on
+ * Work (a poster from Find a Helpr or a Hire me link came for the reviews, not a grid of items), unless the visitor
+ * came from Declutter (?from=declutter) or the member has a moving sale: those open on For sale, where the sale is.
+ * While the moving-sale answer is not in (null) there is no preference yet, so the first tab shows; for a signed-in
+ * viewer of a member with work, the tab moves once from For sale to Work when the answer lands. Otherwise none: the first tab.
+ */
+export function preferredProfileTab(p: PublicProfile, from: string | null, hasMovingSale: boolean | null = false): ProfileTabKey | null {
+  if (from === "declutter" || hasMovingSale === true) return "sale";
+  if (hasMovingSale === null) return null;
+  return (p.helpr.jobs_done ?? 0) > 0 || p.helpr.reviews.length > 0 ? "work" : null;
+}
+
+/** The tab that is showing: the chosen one while it still exists, else the preferred one when it exists, else the first. */
+export function activeTab(tabs: ProfileTab[], chosen: ProfileTabKey | null, preferred: ProfileTabKey | null = null): ProfileTabKey | null {
   if (chosen && tabs.some((t) => t.key === chosen)) return chosen;
+  if (preferred && tabs.some((t) => t.key === preferred)) return preferred;
   return tabs[0]?.key ?? null;
 }
 

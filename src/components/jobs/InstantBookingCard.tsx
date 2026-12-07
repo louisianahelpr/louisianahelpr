@@ -10,6 +10,8 @@ import { queryKeys } from "@/lib/queryKeys";
 import { BOOKING_ENDED_COPY, declineTimeLeft, declineUntilClock, INSTANT_BOOK_GENERIC_ERROR } from "@/lib/instantBook";
 import { rpcErrorCode, rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { isUnder18Refusal, UNDER_18_APPLY_COPY } from "@/lib/ageGate";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enJobsHelpr";
 
 export type InstantBookingOutcome = "confirmed" | "declined" | "ended" | "booked_now";
 
@@ -35,11 +37,12 @@ export function InstantBookingCard({ jobId, title, declineUntil, now: fixedNow, 
   sticky?: boolean;
 }) {
   const qc = useQueryClient();
+  const { t } = useLanguage();
   const [now, setNow] = useState(() => fixedNow ?? Date.now());
   useEffect(() => {
     if (fixedNow != null) return;
-    const t = window.setInterval(() => setNow(Date.now()), 30_000);
-    return () => window.clearInterval(t);
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
   }, [fixedNow]);
   const [busy, setBusy] = useState<"confirm" | "decline" | null>(null);
   const [confirmDecline, setConfirmDecline] = useState(false);
@@ -81,6 +84,10 @@ export function InstantBookingCard({ jobId, title, declineUntil, now: fixedNow, 
       <div data-instant-outcome={outcome} role="status" className="rounded-2xl border border-border bg-card p-4 space-y-1">
         <p className="flex items-center gap-2 text-ds-15 font-semibold"><Icon className="h-4 w-4 text-primary" aria-hidden /> {c.title}</p>
         <p className="text-ds-14 text-muted-foreground">{c.body}</p>
+        {/* FTU-0542: the 30-minute done floor, said up front, not first met greyed out on site. */}
+        {(outcome === "confirmed" || outcome === "booked_now") && (
+          <p data-done-floor-rule="" className="text-ds-14 text-muted-foreground">{t("jh.ib.doneAfter30")}</p>
+        )}
       </div>
     );
   }
@@ -95,6 +102,7 @@ export function InstantBookingCard({ jobId, title, declineUntil, now: fixedNow, 
             ? <>Can&apos;t make it? Decline by {declineUntilClock(declineUntil)}. No strike, and nothing is charged.</>
             : null}
         </p>
+        <p data-done-floor-rule="" className="text-ds-14 text-muted-foreground">{t("jh.ib.doneAfter30")}</p>
       </div>
       <p data-instant-countdown="" className="flex items-center gap-1.5 rounded-ds-sm px-2 py-1.5 text-ds-13 font-semibold tabular-nums"
         style={{ background: "hsl(var(--amber-tint) / 0.15)", color: "hsl(var(--amber-ink))" }}>

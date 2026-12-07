@@ -342,9 +342,11 @@ describe("Q4-11: Helpr delivery and seller delivers", () => {
     await waitFor(() => expect(line(/\$8 for you/)).toBe(true));
     expect(line(/\$10 for you/)).toBe(false);
     // The server sends it: helpr_my_tasks returns the payout row's amount_cents (PGlite: helprMyTasksPayoutAmount).
-    const mig = src("supabase/migrations/20261203200820_helpr_my_tasks_payout_amount.sql");
-    expect(mig).toContain("ended_at timestamptz, amount_cents integer)");
-    expect(mig).toMatch(/\n\s+p\.amount_cents\n\s+FROM public\.helpr_tasks t/);
+    // The newest definition (Q1-18's 20261206151858 adds end_reason after it).
+    const mig = effectiveDefs(resolve(process.cwd(), "supabase/migrations")).get("helpr_my_tasks")?.stmt ?? "";
+    expect(mig).toContain("ended_at timestamptz, amount_cents integer");
+    expect(mig).toMatch(/\n\s+p\.amount_cents,?\n/);
+    expect(mig).toContain("LEFT JOIN public.helpr_task_payouts p ON p.task_id = t.id");
   });
 
   it("DEC-214: with a delivery in hand, Your deliveries sits above the open list", async () => {

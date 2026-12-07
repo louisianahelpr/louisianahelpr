@@ -100,7 +100,7 @@ import { SMALL_BIZ_CATEGORIES } from "../src/content/giftGuideSmallBiz.mjs";
 import { HOLIDAY_LIGHTS } from "../src/content/holidayHub/lights.mjs";
 import { HOLIDAY_EVENTS } from "../src/content/holidayHub/events.mjs";
 import { louisianaToday } from "../src/content/holidayHub/holidayHub.mjs";
-import { OG_PROFILE_HEIGHT, OG_PROFILE_WIDTH, ogProfileImageUrl } from "../src/lib/ogProfileCard.mjs";
+import { HELPR_TEAM_CARD_NAME, OG_PROFILE_HEIGHT, OG_PROFILE_WIDTH, ogProfileImageUrl, profileCardName } from "../src/lib/ogProfileCard.mjs";
 import { browseShellRowsUrl, browseShellSeedsHiddenUrl, shellRowsWhenSeedsHidden, withBrowseShell } from "../src/lib/browseShellCards.mjs";
 import { declutterGuestPreviewUrl, declutterPhotoPreloadHeader, firstPhotoPaths } from "../src/lib/declutterFirstPhotos.mjs";
 import { shareCardPriceAmount, shareCardPriceLabel } from "../src/lib/declutter/shareCardPrice.mjs";
@@ -1008,7 +1008,9 @@ async function metaForProfile(rawHandle: string, url: string): Promise<Meta | nu
   if (lookup.state === "unknown") return null;
   if (lookup.state === "absent") return unavailableProfileMeta(url);
   const card = lookup.card;
-  const name = clean(card.name, 40) || "A neighbor";
+  // FTU-0218: the support account reads "Louisiana Helpr Support", never its admin's full_name ("Admin").
+  const name = profileCardName(card);
+  const team = name === HELPR_TEAM_CARD_NAME;
   const parts: string[] = [];
   const reviews = Number(card.stats?.review_count ?? 0);
   const avg = card.stats?.avg_rating == null ? NaN : Number(card.stats.avg_rating);
@@ -1022,10 +1024,13 @@ async function metaForProfile(rawHandle: string, url: string): Promise<Meta | nu
   if (open > 0) parts.push(`${open} open job${open === 1 ? "" : "s"}`);
   const skills = profileSkillsLine(card.skills);
   const town = clean(card.town, 60);
-  const lead = skills ? `${skills}${town ? ` in ${town}` : ""}.` : town ? `${name} in ${town} on Louisiana Helpr.` : `See what ${name} posts and does on Louisiana Helpr.`;
+  // FTU-0218: the team account gets a fixed line, never "Louisiana Helpr Support in <the admin's town> on Louisiana Helpr.".
+  const lead = team
+    ? "Questions about Louisiana Helpr? Message our support team."
+    : skills ? `${skills}${town ? ` in ${town}` : ""}.` : town ? `${name} in ${town} on Louisiana Helpr.` : `See what ${name} posts and does on Louisiana Helpr.`;
   return {
-    title: `${name} on Louisiana Helpr`,
-    ogTitle: `${name} on Louisiana Helpr`,
+    title: team ? name : `${name} on Louisiana Helpr`,
+    ogTitle: team ? name : `${name} on Louisiana Helpr`,
     description: clean(`${lead}${parts.length ? ` ${parts.join(" · ")}.` : ""}`, 200),
     // og:url and the canonical name the current handle, not an old one the link still carries (L2).
     url: typeof card.handle === "string" && HANDLE_RE.test(card.handle) ? `${SITE_ORIGIN}/u/${card.handle}` : url,

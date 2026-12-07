@@ -5,9 +5,7 @@ import { Link, useSearchParams } from "react-router-dom";
 // esFrontDoor.ts) and useLanguage() re-renders the form when that dictionary arrives or the language changes.
 import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { useLanguage } from "@/lib/i18n/language";
-import { suggestHelp } from "@/lib/helpSuggestions";
-import { FAQ_SECTIONS } from "./helpCenter/helpCenterContent";
-import { useSpanishHelpSections } from "./support/useSpanishHelpSections";
+import { useGuestHelpSuggestions } from "./support/useSpanishHelpSections";
 import { BugReportAttachments, useBugReportContext } from "@/components/support/BugReportAttachments";
 import { withBugReport } from "@/lib/bugReportContext";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
@@ -117,7 +115,7 @@ function validate(draft: Draft, identified: boolean): Partial<Record<FieldKey, s
   // Required (owner). It was optional, so most tickets arrived with a blank
   // subject line and support had to open each one to know what it was about.
   const subject = draft.subject.trim();
-  if (!subject) errors.subject = wl("fd.sup.err.subject", "Add a short subject so we can triage this.");
+  if (!subject) errors.subject = wl("fd.sup.err.subject", "Add a short subject so we know what it’s about.");
 
   const message = draft.message.trim();
   if (!message) errors.message = wl("fd.sup.err.message", "Tell us what's going on.");
@@ -181,6 +179,8 @@ const Support = () => {
   const [touched, setTouched] = useState<Partial<Record<FieldKey, boolean>>>({});
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
+  // FTU-0962 (audit 12-03): a failed send left only a toast and no other way to reach anyone.
+  const [sendFailed, setSendFailed] = useState(false);
   // AI help before the ticket is sent (owner 2026-11-03, 3:30 PM; B70). Claude answers ONLY from the Help
   // Center (support-ai-answer); the member picks "This answered my question" or "Still send to the team".
   // The ticket is sent unless they say it was answered. Any AI failure just sends the ticket as before.
@@ -188,8 +188,8 @@ const Support = () => {
   // F046: matches for a guest from the subject they type (static Help data; nothing is sent).
   // Walk 12-1 #160: Spanish questions for a Spanish reader. A Spanish section keeps its ENGLISH topic, so each link
   // still opens the Help center's own anchor.
-  const esSections = useSpanishHelpSections(lang);
-  const guestSuggestions = useMemo(() => suggestHelp(draft.subject, esSections ?? FAQ_SECTIONS, 3), [draft.subject, esSections]);
+  // FTU-0957: the same list /help renders, declutter_shipping answers counted (useGuestHelpSuggestions).
+  const guestSuggestions = useGuestHelpSuggestions(draft.subject, lang);
   const [suggestion, setSuggestion] = useState<string | null>(null);
   const [askedKey, setAskedKey] = useState<string | null>(null);
   const [answeredByAi, setAnsweredByAi] = useState(false);
@@ -291,6 +291,7 @@ const Support = () => {
 
     if (error || data?.error) {
       hapticError();
+      setSendFailed(true);
       toast.error(
         data?.error ||
           (error
@@ -303,6 +304,7 @@ const Support = () => {
       return;
     }
 
+    setSendFailed(false);
     setSent(true);
   };
 
@@ -552,6 +554,12 @@ const Support = () => {
                     </>
                   )}
                 </Button>}
+
+                {!suggestion && sendFailed && (
+                  <p className="text-center font-sans text-ds-13 text-foreground" role="status" data-support-send-failed="">
+                    {wl("fd.sup.sendFailedEmail", "Still not sending? Email admin@louisianahelpr.com.")}
+                  </p>
+                )}
 
                 {/* F414 (audit 11-10): nothing on the form said when to expect a reply; the sent screen's promise
                     now also sits under the Send button. */}

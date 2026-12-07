@@ -48,7 +48,7 @@ import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supa
 import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
 import { claudeFetch, claudeJson, type ClaudeImage } from "../_shared/claudeMessages.ts";
 import { fetchModelWithRetry } from "../declutter-ai-draft/modelRetry.ts";
-import { FLOOR_SCHEMA, FLOOR_SYSTEM_PROMPT, OFFER_SCHEMA, OFFER_SYSTEM_PROMPT, REPLY_SCHEMA, REPLY_SYSTEM_PROMPT, floorUserText, offerBoundsCents, offerUserText, replyUserText, sanitizeFloor, sanitizeOffer, sanitizeReply } from "./reply.ts";
+import { FLOOR_SCHEMA, FLOOR_SYSTEM_PROMPT, OFFER_SCHEMA, OFFER_SYSTEM_PROMPT, REPLY_SCHEMA, REPLY_SYSTEM_PROMPT, floorUserText, offerBoundsCents, offerUserText, parseSellerSays, replyUserText, sanitizeFloor, sanitizeOffer, sanitizeReply } from "./reply.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -150,13 +150,15 @@ serve(async (req) => {
     const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY");
     if (!ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY is not configured");
 
+    // FTU-1781: the seller's Yes or No from the answer sheet, when the listing didn't say. Anything else is ignored.
+    const sellerSays = parseSellerSays(body?.sellerSays);
     const userText = replyUserText(q.question, {
       title: item.title,
       description: item.description ?? "",
       category: item.category ?? null,
       conditionStars: item.condition_stars ?? null,
       priceCents: item.current_price_cents ?? null,
-    });
+    }, sellerSays);
     const callModel = async (): Promise<Response> => {
       const ctl = new AbortController();
       const timer = setTimeout(() => ctl.abort(), 25_000);
@@ -178,7 +180,7 @@ serve(async (req) => {
       console.error("[declutter-ai-reply] model error:", response.status, (await response.text()).slice(0, 300));
       return json({ error: "ai_unavailable" }, response.status === 429 ? 429 : 502);
     }
-    const suggestion = sanitizeReply(claudeJson(await response.json()));
+    const suggestion = sanitizeReply(claudeJson(await response.json()), sellerSays);
     if (!suggestion) return json({ error: "ai_unavailable" }, 502);
     return json({ reply: suggestion.reply, needsSeller: suggestion.needsSeller });
   } catch (e) {

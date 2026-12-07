@@ -99,6 +99,18 @@ export function peekSignupRedirectItem(): string | null {
 }
 
 /**
+ * FTU-0140: the job this browser's pending `?redirect=` names (`/jobs/<uuid>`), NOT cleared. Every guest job sign-up
+ * goes to /signup?redirect=/jobs/<id> (never ?job=), so without this the confirm link carried no job and a link opened
+ * in another browser (Facebook's in-app browser to Safari) lost it. Null for any other redirect.
+ */
+export function peekSignupRedirectJob(): string | null {
+  const safe = safeInternalRedirect(safeStorage.getItem(REDIRECT_KEY));
+  if (!safe) return null;
+  const job = /^\/jobs\/([0-9a-f-]{36})$/i.exec(new URL(safe, "https://x.invalid").pathname)?.[1];
+  return job && ITEM_UUID.test(job) ? job.toLowerCase() : null; // a uuid only, as the email hook checks
+}
+
+/**
  * The same idea as the job intent above, one level more general: the exact
  * in-app path the visitor was trying to reach when the signup wall stopped
  * them (`/signup?redirect=/jobs/<id>`).
@@ -188,6 +200,8 @@ export function signupSubtitle(reason: string | null | undefined, redirect: stri
   if (reason === "post") return t("signup.postSubtitle");
   // Owner 11-21: a guest who filled a Declutter listing; it is kept on the device (src/lib/guestSellDraft.ts).
   if (reason === "sell") return t("signup.sellSubtitle");
+  // FTU-1530: /become-a-helpr and /become-a-helper (vercel.json) say why they are here; after sign-up, /browse.
+  if (reason === "work") return t("signup.workSubtitle");
   const safe = safeInternalRedirect(redirect);
   const path = safe ? new URL(safe, "https://x.invalid").pathname : "";
   if (path.startsWith("/declutter/item/")) return t("signup.itemSubtitle");

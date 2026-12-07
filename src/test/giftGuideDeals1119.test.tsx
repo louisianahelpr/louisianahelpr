@@ -15,7 +15,7 @@
  *   - the landing slot Nov 23 through Dec 1, opening the next day still ahead; "Holiday Deals" after Dec 1.
  *
  * @mutate src/content/giftGuideDeals.mjs |   return ends ? ends >= today : today <= RETITLE_AFTER; |   return ends ? ends >= "2000-01-01" : today <= RETITLE_AFTER;
- * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx |   const when = W.runs(deal.starts, ends); |   const when = W.runs(undefined, ends);
+ * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx |   const when = W.whenShown(deal.starts, ends, today); |   const when = W.whenShown(undefined, ends, today);
  * @mutate src/content/giftGuideDeals.mjs |   return [...open, ...past]; |   return DEAL_EVENTS.slice();
  * @mutate src/content/giftGuideDeals.mjs |   return today >= FEATURE_FROM && today <= FEATURE_TO; |   return today <= FEATURE_TO;
  * @mutate src/content/giftGuideDeals.mjs |   return today >= HOLIDAY_DEALS_FROM ? DEALS_WORDS.laterTitle : DEALS_WORDS.title; |   return DEALS_WORDS.title;

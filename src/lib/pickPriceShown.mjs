@@ -52,3 +52,20 @@ export const priceSectionId = (price) => {
   const dollars = shownDollars(price);
   return PRICE_SECTIONS.find((s) => dollars < s.max).id;
 };
+
+/**
+ * Audit 11-30 #106: two YYYY-MM-DD check days as one short span in `locale`: "Nov 21" (same day), "Nov 21–29" (same
+ * month), "Nov 29–Dec 1"; in Spanish "21 nov", "21–29 nov", "29 nov–1 dic".
+ * Here (FTU-1509, audit 12-03; plain ESM, already in the public-page-reads chunk) so the guides' list note (src/content/giftGuides.ts) and their Q&A
+ * (src/lib/guideQa.mjs, which imports only .mjs) say the same days.
+ */
+export function checkedDays(first, last, locale) {
+  const at = (ymd, o) => new Date(`${ymd}T12:00:00Z`).toLocaleDateString(locale, { ...o, timeZone: "UTC" });
+  const md = (ymd) => at(ymd, { month: "short", day: "numeric" }).replace(/\.$/, "");
+  if (first === last) return md(first);
+  if (first.slice(0, 7) === last.slice(0, 7)) {
+    const d = (ymd) => at(ymd, { day: "numeric" });
+    return locale === "en-US" ? `${md(first)}–${d(last)}` : `${d(first)}–${md(last)}`;
+  }
+  return `${md(first)}–${md(last)}`;
+}

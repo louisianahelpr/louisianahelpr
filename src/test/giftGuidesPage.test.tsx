@@ -70,7 +70,7 @@
  * @mutate src/content/giftGuideIndex.ts |   { group: "By store", tint: "green", slug: "store-amazon", title: "Amazon", lead: "shop" }, |   { group: "By store", tint: "green", slug: "store-shopmy", title: "ShopMy", lead: "shop" },\n  { group: "By store", tint: "green", slug: "store-amazon", title: "Amazon", lead: "shop" },
  * @mutate src/content/giftGuideIndex.ts | { group: "By career", tint: "oat", slug: "stay-at-home-parents" | { group: "Life moments", tint: "oat", slug: "stay-at-home-parents"
  * @mutate src/pages/info/giftGuides/GiftGuideTile.tsx |         {g.age && <span className="gg-count">{g.age}</span>} |         <span className="gg-count">{g.age ?? ""}{g.picks.length} picks</span>
- * @mutate src/pages/info/giftGuides/GiftGuideCover.tsx |           <h1 id={titleId}><span className="sr-only">{lead}</span>{" "}{title}</h1>\n        </div> |           <h1 id={titleId}><span className="sr-only">{lead}</span>{" "}{title}</h1>\n          <p className="gg-arch-foot">Louisiana Helpr</p>\n        </div>
+ * @mutate src/pages/info/giftGuides/GiftGuideCover.tsx | {title}</span></h1>\n        </div> | {title}</span></h1>\n          <p className="gg-arch-foot">Louisiana Helpr</p>\n        </div>
  * @mutate src/content/giftGuideCodes.json | {"rank":1,"store":"Muck Boot","code":"TAKE25", | {"rank":8,"store":"Muck Boot US","code":"TAKE25",
  */
 import { KIDS_THEME_GUIDES_1124, THEME_GUIDES_1124, isEndedPage, isLiveGuide } from "@/content/giftGuideLive.mjs";
@@ -556,7 +556,11 @@ describe("gift guides: one guide at /gift-guides/<slug>", () => {
           expect(Number(img?.getAttribute("height"))).toBeGreaterThan(0);
         } else {
           expect(img).toBeNull();
-          expect(a.querySelector("[data-gift-letter]")?.textContent).toBe(storeLabel(g.picks[i!]));
+          // V-009: a big store's tile is a small gift icon, never its name; a Louisiana shop or sponsor keeps its name.
+          const tile = a.querySelector("[data-gift-letter]");
+          const local = g.picks[i!].store === "louisiana" || g.picks[i!].store === "sponsor";
+          expect(tile?.textContent).toBe(local ? storeLabel(g.picks[i!]) : "");
+          if (!local) expect(tile?.querySelector("svg")).not.toBeNull();
         }
       });
       checked += 1;

@@ -304,7 +304,7 @@ export async function fetchConversations(
     // owner decision 2026-09-14). Whether *I* am a job's offeree comes from
     // get_job_offer_targets, which answers only the poster and the offeree.
     // `photos`: the row leads with the job's first photo (F421, owner 11-11: title first, with its photo).
-    supabase.from("jobs").select("id, title, status, customer_id, helper_id, cancelled_by, cancellation_reason, photos").in("id", jobIds),
+    supabase.from("jobs").select("id, title, status, customer_id, helper_id, cancelled_by, cancellation_reason, photos, date_needed").in("id", jobIds),
     getMessageAttachmentSignedUrls(imageThumbPaths),
     getMutedThreadMap(uid, mutePairs),
     fetchActiveBands(otherIds),
@@ -349,7 +349,7 @@ export async function fetchConversations(
       tags: { source: "loadConversations.jobs" },
     });
   }
-  const jobMap = new Map(jobsRes.data?.map((j) => [j.id, { title: j.title, photo: j.photos?.[0] ?? null, status: j.status, expired: jobIsExpiredListing(j), customer_id: j.customer_id, helper_id: j.helper_id, offered_to_helper_id: offerTargets.get(j.id) ?? null }]) || []);
+  const jobMap = new Map(jobsRes.data?.map((j) => [j.id, { title: j.title, photo: j.photos?.[0] ?? null, status: j.status, dateNeeded: j.date_needed ?? null, expired: jobIsExpiredListing(j), customer_id: j.customer_id, helper_id: j.helper_id, offered_to_helper_id: offerTargets.get(j.id) ?? null }]) || []);
 
   // #22: jobs whose row I cannot read and that are not offered to me: am I the hired Helpr there?
   const hiredUnseen = await fetchJobsIAmHiredOn(uid, jobIds.filter((id) => !jobMap.has(id) && offerTargets.get(id) !== uid));
@@ -388,6 +388,7 @@ export async function fetchConversations(
     jobPhotoUrl: jobMap.get(v.jobId)?.photo ?? null,
     jobId: v.jobId,
     jobStatus: jobMap.get(v.jobId)?.status ?? null,
+    jobDateNeeded: jobMap.get(v.jobId)?.dateNeeded ?? null,
     jobExpired: jobMap.get(v.jobId)?.expired ?? false,
     messagingClosesAt: closesAtMap.get(v.jobId) ?? null,
     // Track whether the current user is the poster on this job so the
@@ -450,6 +451,27 @@ export async function fetchConversations(
 /** Audit 11-10 F448: what a chat link addressed to nobody we could talk to says, instead of an empty composer. */
 export const CONVERSATION_NOT_FOUND = "We can't find this conversation.";
 
+/**
+ * JOB-604: what a chat link to someone on the other side of a block says, or null when there is no block. A failed
+ * block read opens the chat as before: enforce_block_on_message_insert still refuses the send, so failing open here
+ * costs a refused send, never a message across a block.
+ */
+async function blockedChatProblem(uid: string, otherId: string): Promise<string | null> {
+  try {
+    const m = await userBlocks();
+    if (!m) return null;
+    const blocked = await m.getBlockedUserIds(uid);
+    if (!blocked.has(otherId)) return null;
+    const rows = (await m.readUserBlockRows(uid)).data ?? [];
+    return rows.some((r) => r.blocker_id === uid && r.blocked_id === otherId)
+      ? wordInLang("msg.blocked.you", "You've blocked this person, so this chat is closed.")
+      : wordInLang("msg.blocked.other", "This chat is closed.");
+  } catch (err) {
+    report(err, { severity: "warning", tags: { source: "buildDeepLinkPlaceholder.blocks" } });
+    return null;
+  }
+}
+
 export async function buildDeepLinkPlaceholder(
   uid: string,
   deepLinkJobId: string,
@@ -459,12 +481,16 @@ export async function buildDeepLinkPlaceholder(
   // other person, a live message box and the wrong price. A thread is one job and one OTHER person; my own id
   // names no conversation, so say so and leave the inbox alone (the caller toasts `problem`).
   if (deepLinkUserId === uid) return { problem: CONVERSATION_NOT_FOUND };
+  // JOB-604: the inbox hides a blocked person's thread, so an old bell row or reminder about them lands here. Never an
+  // empty chat with a live box the server then refuses; say the chat is closed (and who closed it only to the blocker).
+  const blockedProblem = await blockedChatProblem(uid, deepLinkUserId);
+  if (blockedProblem) return { problem: blockedProblem };
   // No existing conversation — fetch profile + job to build a
   // placeholder thread so the user can start messaging.
   const [profileRes, jobRes, closesAtMap, offerTargets, threadTitles] = await Promise.all([
     supabase.rpc("get_safe_profiles", { user_ids: [deepLinkUserId] }),
     // offered_to_helper_id via get_job_offer_targets, as in the list path.
-    supabase.from("jobs").select("id, title, status, customer_id, helper_id, cancelled_by, cancellation_reason").eq("id", deepLinkJobId).maybeSingle(),
+    supabase.from("jobs").select("id, title, status, customer_id, helper_id, cancelled_by, cancellation_reason, date_needed").eq("id", deepLinkJobId).maybeSingle(),
     fetchMessagingClosesAt([deepLinkJobId]),
     fetchJobOfferTargets([deepLinkJobId]),
     fetchMessageThreadJobTitles([deepLinkJobId]),
@@ -520,6 +546,7 @@ export async function buildDeepLinkPlaceholder(
     jobTitle: jobRes.data?.title || threadTitles.get(deepLinkJobId) || "Untitled job",
     jobId: deepLinkJobId,
     jobStatus: jobRes.data?.status ?? null,
+    jobDateNeeded: jobRes.data?.date_needed ?? null,
     jobExpired: jobRes.data ? jobIsExpiredListing(jobRes.data) : false,
     messagingClosesAt: closesAtMap.get(deepLinkJobId) ?? null,
     viewerIsPoster: jobRes.data?.customer_id === uid,

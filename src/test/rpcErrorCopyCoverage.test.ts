@@ -319,6 +319,14 @@ const UNREACHABLE: Allowlist = {
     not_authorized: { reason: `${LADDER_AFTER_CANCEL} The loop calls it only when customer_id = auth.uid().` },
     job_not_cancelled: { reason: `${LADDER_AFTER_CANCEL} It skips a row the UPDATE did not change.` },
   },
+  // SHO-386 (20261206172128): calls block_user_and_settle the same way. Any settlement raises talk_block_shared_job and
+  // rolls back.
+  shops_block_talk_other: {
+    invalid_target: { reason: "the other side is resolved on the server, never the caller (talk_not_found first) and never null" },
+    job_not_found: { reason: LADDER_AFTER_CANCEL },
+    not_authorized: { reason: `${LADDER_AFTER_CANCEL} The loop calls it only when customer_id = auth.uid().` },
+    job_not_cancelled: { reason: `${LADDER_AFTER_CANCEL} It skips a row the UPDATE did not change.` },
+  },
   poster_cancel_job: {
     job_not_cancelled: { reason: LADDER_AFTER_CANCEL },
   },

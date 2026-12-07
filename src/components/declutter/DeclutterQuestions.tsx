@@ -165,6 +165,7 @@ function AnswerSheet({ q, itemId, onClose }: { q: DeclutterQuestion | null; item
             {!answer && (
               <DeclutterSuggestedReply
                 questionId={q.id}
+                question={q.question}
                 sending={send.isPending}
                 onSend={(reply) => send.mutate({ id: q.id, text: reply })}
                 onEdit={(reply) => {

@@ -135,7 +135,7 @@ describe("the Inbox icon: one control, one combined badge", () => {
     // Both bars draw it, and neither draws the bell or the phone's Messages button any more.
     expect(code("src/components/sections/AppTopBar.tsx")).toContain("<TopBarInbox />");
     expect(code("src/components/sections/AppTopBar.tsx")).not.toMatch(/NotificationBell|top-bar-messages|top-bar-bell/);
-    expect(code("src/components/DesktopTopNav.tsx")).toContain("<InboxButton />");
+    expect(code("src/components/DesktopTopNav.tsx")).toContain("<InboxButton showLabel />"); // V-034 (fix queue 1203): "Inbox" beside the tray on desktop
     expect(code("src/components/DesktopTopNav.tsx")).not.toMatch(/NotificationBell/);
   });
 });

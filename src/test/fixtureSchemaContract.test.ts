@@ -126,6 +126,18 @@ const ACKNOWLEDGED: Record<string, string> = {
     "Not a facilitator_threshold_alerts row: the literal is Stripe Identity's verified_outputs.dob ({ year, month, " +
     "day }) in the stripe-idv-webhook mock (FTU-1436 (c)), the verified person's birth date, so 1990 is a real " +
     "value. Same shape as the q4-27 entry above (fix queue Q1-12, 2026-12-06).",
+  "src/test/fixQueue1203/q1-22.test.tsx: feature_switches.audience":
+    "Not a feature_switches row: the literal is QuickReplies' props ({ onSelect, onSend, audience, markOnTheWay }), " +
+    "and audience 'helper' is the chat side the quick replies are for (JOB-537). The shape match picks " +
+    "feature_switches because `audience` is distinctive there (land5160-tests-r1, land #5160, 2026-12-06).",
+  "src/test/fixQueue1203/q1-11.test.ts: jobs.budget":
+    "JOB-455's 'agreed part above the visit's own ceiling' drives execute-dispute-split's visit-ceiling refusal " +
+    "with a $4 recurring visit (443c with 43c tax). `jobs_budget_range` admits no budget below 10, and at $10 or " +
+    "more with Louisiana-size tax the visit ceiling (price + tax - card fee - tax on that fee) sits ABOVE the " +
+    "price (tax beats the 2.9% + 30c fee from about $4 up), so an agreed part of the price cannot reach it: the " +
+    "refusal is a defensive branch no real row reaches. Reshaping the numbers changes the arithmetic under test " +
+    "in a refund path, so it belongs to the money lane, as with create-payment's entry below " +
+    "(land5160-tests-r1, land #5160, 2026-12-06).",
   "src/test/edge/create-payment.test.ts: jobs.budget":
     "The '$0 refund' scenario models a capture consumed entirely by the service " +
     "fee, seeded as budget 0 + customer_fee_amount 2. `jobs_budget_range` has " +

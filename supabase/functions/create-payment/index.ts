@@ -4455,7 +4455,7 @@ serve(async (req) => {
       }
 
       // Helpr Guarantee (owner 2026-10-27): a dispute born of a "Not done right"
-      // request refunds the job price only, fees kept. Quick Refund returns the
+      // request refunds the job price plus its sales tax, fees kept. Quick Refund returns the
       // whole charge, so it is refused here; the admin records a decision and
       // execute-dispute-split applies the price-only rule. Fails closed.
       {
@@ -4466,7 +4466,7 @@ serve(async (req) => {
           const { data: g, error: gErr } = await supabaseAdmin.rpc("guarantee_claim_for_dispute", { p_dispute_id: openDispute.id });
           if (gErr && gErr.code !== "PGRST202") throw new PublicError("Could not read whether this is a Helpr Guarantee dispute. Nothing was moved; try again.");
           if (!gErr && g) {
-            throw new PublicError("This dispute came from a Helpr Guarantee request. Record a decision instead: its refund is the job price only, fees kept.");
+            throw new PublicError("This dispute came from a Helpr Guarantee request. Record a decision instead: its refund is the job price plus its sales tax, fees kept.");
           }
         }
       }

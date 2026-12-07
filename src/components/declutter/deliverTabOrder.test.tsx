@@ -7,7 +7,7 @@
  *     the explainer folds to its title, which opens it again;
  *   - saving the first car never moves the vehicle card (its place is decided by the first read).
  *
- * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {setUp && <GoOnlineCard userId={userId} where={where} />} |       <GoOnlineCard userId={userId} where={where} />
+ * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {setUp && !notYet && <GoOnlineCard userId={userId} where={where} />} |       <GoOnlineCard userId={userId} where={where} />
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {setUp ? <DeliverExplainer collapsed /> : intro} |       {intro}
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {/* Q2435, narrowed by audit DD D2 |       {setUp && <GoOnlineCard userId={userId} where={where} />}{/* Q2435, narrowed by audit DD D2
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {vehicleFirst === true && <VehicleForm userId={userId} />} |
@@ -28,6 +28,8 @@ const state = vi.hoisted(() => ({
   busy: [] as unknown[],
 }));
 
+// DEC-200 (Q1-18): the Deliver screens read the one-time setup fee; none owed here.
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeKnown: () => true, useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0 }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: undefined }) }));
 vi.mock("@/components/payouts/useHiredPayoutPrompt", () => ({ useHiredPayoutPrompt: () => ({ open: false, offer: async () => true, close: () => {} }) }));

@@ -294,6 +294,10 @@ export const enPostJob = {
   "postJob.draftLeftCheckout": "You left checkout before paying. Nothing was charged.",
   // Fix queue 12-03 Q1-14 (FTU-0141): a guest's post opened in a browser that doesn't have it.
   "postJob.resumeNotHere": "We couldn't find your saved post in this browser. It's saved where you started it (for example inside Facebook). Open it there, or start again here.",
+  // Review 12-06 (JOB-100): the save-card row names the automatic charges (one wallet, Q2143) instead of a vague clause.
+  "postJob.m.saveCardStripePay": "Stripe stores it securely. It's charged when you pay, and for automatic tips or repeating jobs if you turn those on.",
+  // Review 12-06 (JOB-100): the repeating-job line names automatic tips instead of "where you turned on automatic charges".
+  "postJob.m.saveCardRepeatPay": "A repeating job saves your card: each later visit is charged to it a few days ahead. It's also used for automatic tips if you turn those on.",
 } as const;
 
 addEnglish(enPostJob);

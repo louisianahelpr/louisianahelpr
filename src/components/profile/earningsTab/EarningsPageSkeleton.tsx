@@ -246,6 +246,36 @@ export function EarningsPayoutSetupSkeleton({ hireAllowed = false }: { hireAllow
   );
 }
 
+/**
+ * The payout card's bones for a member who HAS a Stripe account whose payouts are not on yet (fix queue 12-3 Q1-21,
+ * JOB-327 review). That card sits at the top of Money now, so until PaymentTab settles this holds its slot in the
+ * connected card's shape (the state note, the Stripe button, the reset link, the bank row) instead of an empty slot
+ * the card then pushes everything down from. A skeleton fetches nothing and prints no words: the state is not known yet.
+ */
+export function EarningsPayoutAccountBones() {
+  return (
+    <div aria-hidden data-testid="earnings-payout-account-bones" className="space-y-section">
+      <section className="space-y-2">
+        <div className="rounded-2xl liquid-glass p-card">
+          <div className="space-y-4">
+            <div className="flex items-start gap-3">
+              <Skeleton className="w-5 h-5 shrink-0 mt-0.5 rounded-full" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-5 w-2/3 rounded" />
+                <Skeleton className="h-4 w-full rounded" />
+                <Skeleton className="h-4 w-4/5 rounded" />
+              </div>
+            </div>
+            <Skeleton className="h-14 w-full rounded-ds-md" />
+            <Skeleton className="h-9 w-full rounded-ds-md" />
+            <Skeleton className="h-16 w-full rounded-ds-sm" />
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 /** True when the current URL opens the Earnings tab, so the route-level and
  *  Profile loading skeletons can paint the Earnings silhouette instead of the
  *  Profile landing's. */

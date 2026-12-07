@@ -20,20 +20,18 @@ import {
   digitalReportHoursLeft,
   fetchOrderDigitalFiles,
   fileSizeLabel,
+  openDigitalDownload,
   reportDigitalProblem,
 } from "@/lib/shops/digitalFiles";
 import { shopsErrorMessage } from "@/lib/shops/errors";
+import { fetchHandovers } from "@/lib/shops/handover";
+import { formatShortDate } from "@/lib/format";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopOrders";
 
 export default function ShopDigitalOrder({ order, side }: { order: ShopOrder; side: "buyer" | "shop" }) {
   const paid = !!order.captured_at && (order.status === "accepted" || order.status === "handed_over");
-  if (side === "shop") {
-    return (
-      <p className="text-ds-11 text-muted-foreground" data-testid="shop-digital-order-shop">
-        Digital download. Your price: {formatCents(order.items_cents)}
-        {order.status === "accepted" ? ", 72 hours after the sale unless the buyer reports a problem with the file." : "."}
-      </p>
-    );
-  }
+  if (side === "shop") return <ShopSide order={order} />;
   return (
     <div className="space-y-2" data-testid="shop-digital-order">
       <p className="text-ds-11 text-muted-foreground">
@@ -47,27 +45,62 @@ export default function ShopDigitalOrder({ order, side }: { order: ShopOrder; si
   );
 }
 
+/** SHO-354: the order's handover row (problem_at is set once the buyer reports a problem with the file). */
+function useDigitalHandover(order: ShopOrder) {
+  return useQuery({
+    queryKey: ["shops", "handover", order.id],
+    queryFn: async () => (await fetchHandovers([order.id])).get(order.id) ?? null,
+    enabled: order.status === "accepted",
+  });
+}
+
+function ShopSide({ order }: { order: ShopOrder }) {
+  const { t } = useLanguage();
+  const handover = useDigitalHandover(order);
+  const reported = order.status === "accepted" && !!handover.data?.problem_at;
+  return (
+    <p className="text-ds-11 text-muted-foreground" data-testid="shop-digital-order-shop">
+      Digital download. Your price: {formatCents(order.items_cents)}
+      {reported ? `. ${t("sho.dl.reportedShop")}`
+        : order.status === "accepted" ? ", 72 hours after the sale unless the buyer reports a problem with the file." : "."}
+    </p>
+  );
+}
+
 function BuyerFiles({ order }: { order: ShopOrder }) {
   const qc = useQueryClient();
   const files = useQuery({ queryKey: ["shops", "order-digital-files", order.id], queryFn: () => fetchOrderDigitalFiles(order.id) });
   const open = useMutation({
-    mutationFn: (fileId: string) => digitalDownloadUrl(fileId),
-    // A fresh link each tap: it starts the download in the browser (or the share sheet in the app).
-    onSuccess: (url) => window.open(url, "_blank", "noopener"),
+    // A fresh link each tap (SHO-352): the same tab saves it on the web, the in-app browser sheet opens it in the app.
+    mutationFn: async (fileId: string) => openDigitalDownload(await digitalDownloadUrl(fileId)),
     onError: (err) => toast.error(shopsErrorMessage(err)),
   });
   const hoursLeft = digitalReportHoursLeft(order.captured_at);
   const [reporting, setReporting] = useState(false);
   const [reason, setReason] = useState<"broken" | "not_as_described">("broken");
   const [note, setNote] = useState("");
+  const { t } = useLanguage();
+  const handover = useDigitalHandover(order);
+  const reportedAt = handover.data?.problem_at ?? null;
+  // SHO-354: refresh the queries that draw this card (My orders and its handover row), so the link goes away.
+  const refresh = () => {
+    void qc.invalidateQueries({ queryKey: ["shops", "my-orders"] });
+    void qc.invalidateQueries({ queryKey: ["shops", "handover", order.id] });
+  };
   const report = useMutation({
     mutationFn: () => reportDigitalProblem(order.id, reason, note),
     onSuccess: () => {
       toast("Reported. Louisiana Helpr will look at it before the shop is paid.");
       setReporting(false);
-      void qc.invalidateQueries({ queryKey: ["shops", "orders"] });
+      refresh();
     },
-    onError: (err) => toast.error(shopsErrorMessage(err)),
+    onError: (err) => {
+      toast.error(shopsErrorMessage(err));
+      if ((err as { message?: unknown })?.message === "already_reported") {
+        setReporting(false);
+        refresh();
+      }
+    },
   });
 
   if (files.isError) {
@@ -93,10 +126,15 @@ function BuyerFiles({ order }: { order: ShopOrder }) {
           </li>
         ))}
       </ul>
-      {order.status === "accepted" && hoursLeft > 0 && !reporting && (
+      {order.status === "accepted" && reportedAt && (
+        <p className="text-ds-11 font-semibold" data-testid="shop-digital-reported">
+          {t("sho.dl.reportedBuyer", { date: formatShortDate(reportedAt) })}
+        </p>
+      )}
+      {order.status === "accepted" && hoursLeft > 0 && !reporting && !reportedAt && !handover.isLoading && (
         <InlineTextButton onClick={() => setReporting(true)}>Report a problem with the file</InlineTextButton>
       )}
-      {reporting && (
+      {reporting && !reportedAt && (
         <div className="space-y-2 rounded-xl border border-border p-3" data-testid="shop-digital-report">
           <fieldset className="space-y-1">
             <legend className="text-ds-13 font-medium">What's wrong? ({hoursLeft} hours left to report)</legend>

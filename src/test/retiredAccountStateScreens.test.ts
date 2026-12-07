@@ -35,7 +35,7 @@
  *
  * @mutate src/components/ProtectedRoute.tsx | return <Navigate to="/signup-pending" replace />; | return <Navigate to="/account-pending" replace />;
  * @mutate src/lib/authRedirects.ts |   `${getPublicOrigin()}/signup-pending${ |   `${getPublicOrigin()}/account-pending${
- * @mutate src/pages/auth/Signup.tsx | emailRedirectTo: getSignupConfirmRedirect(peekJobIntent(), peekSignupRedirectItem(), peekSignupResume()), | emailRedirectTo: `${window.location.origin}/signup-pending`,
+ * @mutate src/pages/auth/Signup.tsx | emailRedirectTo: getSignupConfirmRedirect(peekJobIntent() ?? peekSignupRedirectJob(), peekSignupRedirectItem(), peekSignupResume()), | emailRedirectTo: `${window.location.origin}/signup-pending`,
  * @mutate supabase/functions/stripe-idv-webhook/index.ts | idv_failure_reason: "Identity matched a previously removed account.", | idv_failure_reason: "Identity matched a previously removed account.", approval_status: "denied",
  *   (Q288: the mutation that re-admitted 'denied' to 20260923153703's CHECK
  *   is retired; 20260923205943 drops the column, so that CHECK no longer

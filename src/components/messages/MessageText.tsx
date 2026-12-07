@@ -7,7 +7,10 @@ import { Link } from "react-router-dom";
  * can never hand the reader a tappable link off the app. The link is rebuilt from the parsed path, never from the raw
  * text. Guard: src/components/messages/MessageText.test.tsx.
  */
-const OWN_LINK = /(?<![\w/.@-])(?:https?:\/\/)?(?:www\.)?louisianahelpr\.com(?![.-]?\w)(?:\/[^\s<>"']*)?/gi;
+// FTU-0453: no lookbehind. Safari before 16.4 (the iOS app runs on 15.0 and up) cannot parse one, and a regex it
+// cannot parse fails the whole Messages chunk. Group 1 is the character before the address (kept as plain text),
+// group 2 the address itself.
+const OWN_LINK = /(^|[^\w/.@-])((?:https?:\/\/)?(?:www\.)?louisianahelpr\.com(?![.-]?\w)(?:\/[^\s<>"']*)?)/gi;
 const TRAILING_PUNCTUATION = /[.,;:!?)\]]+$/;
 
 /** The in-app path for a link to our own domain, or null when the text is not really one. */
@@ -25,8 +28,8 @@ export function MessageText({ text }: { text: string }) {
   const parts: React.ReactNode[] = [];
   let at = 0;
   for (const m of text.matchAll(OWN_LINK)) {
-    const start = m.index ?? 0;
-    const raw = m[0].replace(TRAILING_PUNCTUATION, "");
+    const start = (m.index ?? 0) + m[1].length;
+    const raw = m[2].replace(TRAILING_PUNCTUATION, "");
     const path = ownLinkPath(raw);
     if (!path) continue;
     parts.push(<Fragment key={`t${start}`}>{text.slice(at, start)}</Fragment>);

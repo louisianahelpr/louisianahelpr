@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { RoundIconButton } from "@/components/ui/RoundIconButton";
+import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { Loader2, ImagePlus, X } from "lucide-react";
 import { MAX_PORTFOLIO } from "./usePortfolio";
 import { t } from "@/lib/i18n/language";
@@ -29,6 +31,9 @@ export function RecentWorkSection({
   handlePortfolioPick,
   removePortfolioAt,
 }: RecentWorkSectionProps) {
+  // FTU-0618 (fix queue 1203): the X removed a photo on one tap. Removing deletes the file from storage at once
+  // (usePortfolio's sweep), so there is nothing to undo afterwards: it asks first instead.
+  const [confirmAt, setConfirmAt] = useState<number | null>(null);
   return (
     <div id={anchorId} className="rounded-2xl liquid-glass p-card space-y-4 scroll-mt-24">
       {/* Titled — the counter used to float alone on the right, so the card
@@ -76,7 +81,7 @@ export function RecentWorkSection({
             />
             <RoundIconButton
               size="sm"
-              onClick={() => removePortfolioAt(i)}
+              onClick={() => setConfirmAt(i)}
               aria-label="Remove this photo"
               className="absolute top-0.5 right-0.5"
               style={{
@@ -111,6 +116,21 @@ export function RecentWorkSection({
           </button>
         )}
       </div>
+      <BrandConfirmDialog
+        open={confirmAt !== null}
+        onOpenChange={(open) => { if (!open) setConfirmAt(null); }}
+        title={t("profile.recentWork.removeTitle")}
+        description={t("profile.recentWork.removeBody")}
+        primaryLabel={t("profile.recentWork.removeYes")}
+        primaryTone="sienna"
+        primaryHaptic="warning"
+        onPrimary={() => {
+          const i = confirmAt;
+          setConfirmAt(null);
+          if (i !== null) removePortfolioAt(i);
+        }}
+        secondaryLabel={t("profile.recentWork.removeKeep")}
+      />
       <input
         ref={portfolioInputRef}
         type="file"

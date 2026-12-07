@@ -19,6 +19,7 @@ import { openExternalUrl } from "@/lib/openExternalUrl";
 import { fetchOrderPickupAddress, fetchOrderServiceAddress } from "@/lib/shops/pickupAddress";
 import { fetchOrderDeliveryAddress, fetchOrderHelprTask, formatDeliveryAddress, reportHelprNoShow } from "@/lib/shops/delivery";
 import { fetchTaskView } from "@/lib/helprTasks/api";
+import { fetchHandovers } from "@/lib/shops/handover";
 import { toast } from "sonner";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { ShopOrderMessageButton } from "./ShopTalk";
@@ -242,6 +243,13 @@ export function ShopOrderCard({
   const delivered = order.fulfillment === "shop_delivers";
   // Helpr delivery (20261106194913): a Helpr picks up at the shop; if none took it, it became a pickup.
   const byHelpr = order.fulfillment === "helpr_delivers" && !order.helpr_unfilled_at;
+  // SHO-254: a finished order Louisiana Helpr closed by paying the shop says so (the handover card's own query key,
+  // so one request per card).
+  const handover = useQuery({
+    queryKey: ["shops", "handover", order.id],
+    queryFn: async () => (await fetchHandovers([order.id])).get(order.id) ?? null,
+    enabled: order.status === "handed_over" && !order.is_digital,
+  });
   // Work done at the buyer's place never needs the shop's private pickup address (shops audit 11-08 #2; the server
   // read, shops_order_pickup_address, refuses it too).
   const atBuyer = order.shop_order_lines.some((l) => l.at_buyer);
@@ -259,7 +267,7 @@ export function ShopOrderCard({
         <p className="min-w-0 font-semibold [overflow-wrap:anywhere]">{heading}</p>
         <p className="shrink-0 text-ds-13 font-semibold">{formatCents(side === "buyer" ? buyerPaidCents(order) : shopGets)}</p>
       </div>
-      <OrderStatusPill text={orderStatusLabel(order, side)} />
+      <OrderStatusPill text={orderStatusLabel(order, side, handover.data?.confirmed_how)} />
       <p className="text-ds-13">{orderDateLine(order)}</p>
       {/* Area 07 L9: the moved-date note is the shared warning notice (it was bold body text). */}
       {order.preorder_item_id && order.preorder_moved_at && order.status === "accepted" && (

@@ -56,7 +56,7 @@ describe("design audit 11-17", () => {
     expect((w.match(/className=\{FIELD_LABEL\}/g) ?? []).length).toBeGreaterThan(3);
     expect(w).toContain('<label className={FIELD_LABEL} htmlFor="wanted-what">');
     expect(w).not.toMatch(/text-ds-15 font-semibold" htmlFor=/);
-    expect(src("src/components/declutter/DeclutterProblemPhotos.tsx")).toContain('<p className="text-ds-13 font-semibold text-foreground/80" data-photos-label={fieldLabel ? "field" : undefined}>{t("dsl.photos.label"');
+    expect(src("src/components/declutter/DeclutterProblemPhotos.tsx")).toContain('<p className="text-ds-13 font-semibold text-foreground/80" data-photos-label={fieldLabel ? "field" : undefined}>{t(fieldLabel ? "dsl.photos.labelWanted" : "dsl.photos.label"');
   });
 
   it("#6: a Declutter thread's Ended pill sits on the second line, never the title line", () => {

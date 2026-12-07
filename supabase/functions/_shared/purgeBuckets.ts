@@ -38,6 +38,10 @@ export const IDENTITY_BUCKETS = [
   "avatars",
   "user-documents",
   "application-attachments",
+  // SHO-476 (fix queue 12-03): a seller's paid-download files, in the PRIVATE shop-digital bucket at
+  // <owner uid>/<item>/<file>.<ext> (20261108182917; a CHECK pins the first segment to the owner). Their
+  // shop_item_files rows CASCADE away with the account, so nothing would point at the objects afterwards.
+  "shop-digital",
 ] as const;
 
 /**

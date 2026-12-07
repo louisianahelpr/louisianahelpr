@@ -3,7 +3,7 @@
  * profile): the area and move-out line, each item's price in rust over its
  * title, and "Share sale" sharing the profile where the sale lives. Never an address.
  *
- * @mutate src/components/declutter/MovingSaleBanner.tsx | url: `${getPublicOrigin()}${memberProfilePath(sellerId)}` | url: getPublicOrigin()
+ * @mutate src/components/declutter/MovingSaleBanner.tsx | url: `${getPublicOrigin()}${memberProfilePath(sellerId, { from: PROFILE_FROM_DECLUTTER })}` | url: getPublicOrigin()
  * Q2269: the seller's sale name and dates; "Follow sale" watches every item (the price-drop alert), never on your own sale.
  * @mutate src/components/declutter/MovingSaleBanner.tsx | {sale.data.saleName ?? "Moving sale"} | Moving sale
  * @mutate src/components/declutter/MovingSaleBanner.tsx |   const canFollow = on && !!user && user.id !== sellerId; |   const canFollow = on && !!user;
@@ -79,7 +79,8 @@ describe("board 164: the moving sale, as a buyer sees it", () => {
     expect(screen.queryByText("$120")).toBeNull();
     expect(list.nextElementSibling?.textContent).toBe("Sofa, 3 seat");
     fireEvent.click(screen.getByRole("button", { name: "Share sale" }));
-    await waitFor(() => expect(shared).toEqual([expect.objectContaining({ url: "https://louisianahelpr.com/user/s1" })]));
+    // FTU-0228 (fix queue 1203): the shared link says it came from Declutter, so a phone opens the page on For sale.
+    await waitFor(() => expect(shared).toEqual([expect.objectContaining({ url: "https://louisianahelpr.com/user/s1?from=declutter" })]));
   });
 
   it("items in different areas: no area in the line", async () => {

@@ -15,6 +15,8 @@ const state = vi.hoisted(() => ({
   toasts: [] as string[],
 }));
 
+// DEC-200 (Q1-18): the Deliver screens read the one-time setup fee; none owed here.
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeKnown: () => true, useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0 }));
 vi.mock("@/components/DateTimeField", () => ({ DateTimeField: () => null }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: (m: string) => state.toasts.push(m), error: vi.fn() }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: undefined }) }));

@@ -42,7 +42,7 @@ import type { DetectedViolation } from "@/lib/messageScanner";
 /** One sentence per rule: what was found, and what to do instead. */
 const EXPLANATION: Record<DetectedViolation["type"], string> = {
   phone_number:
-    "Phone numbers can't be sent through Helpr chat. Arrange everything here — Helpr texts the other person your contact details automatically once a job is confirmed.",
+    "Phone numbers can't be sent in Helpr chat. Keep talking here: this chat stays open through the job day, and the other person is alerted to new messages.",
   email:
     "Email addresses can't be sent through Helpr chat. Keep the conversation in the thread so the whole job stays on one record.",
   payment_app:
@@ -58,7 +58,8 @@ const EXPLANATION: Record<DetectedViolation["type"], string> = {
  * job stage, so nothing here promises numbers "unlock" later.
  */
 export function violationTitle(types: readonly DetectedViolation["type"][]): string {
-  if (types.some((t) => t === "phone_number" || t === "email")) return wordInLang("msg.vd.titlePrivate", "Kept private for now");
+  // JOB-536: not "Kept private for now": nothing ever shares a number later, so the title promises nothing.
+  if (types.some((t) => t === "phone_number" || t === "email")) return wordInLang("msg.vd.titleOn", "Let's keep it on Helpr");
   if (types.includes("payment_app")) return wordInLang("msg.vd.titlePay", "Let's keep payment on Helpr");
   return wordInLang("msg.vd.titleOn", "Let's keep it on Helpr");
 }
@@ -82,7 +83,7 @@ interface ViolationDialogProps {
 const APPLICATION_WHY: Partial<Record<DetectedViolation["type"], { key: string; en: string }>> = {
   phone_number: {
     key: "msg.vd.app.why.phone_number",
-    en: "Phone numbers can't go in your application. Arrange everything here — Helpr texts the other person your contact details automatically once a job is confirmed.",
+    en: "Phone numbers can't go in your application. Once you're hired, you and the person who posted the job can talk on Helpr.",
   },
   email: {
     key: "msg.vd.app.why.email",

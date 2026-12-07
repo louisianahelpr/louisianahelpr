@@ -7,7 +7,7 @@
  * @mutate src/pages/jobs/JobsSettings.tsx | wrappedLabel : t(`jset.${i.key}.label` as MsgKey), | wrappedLabel : i.label,
  * @mutate src/pages/jobs/JobsSettings.tsx | title: t(GROUP_KEYS[gi]), | title: g.title,
  * @mutate src/pages/jobs/JobsSettings.tsx | <AppPage title={t("jobs.settings")} | <AppPage title="Jobs settings"
- * @mutate src/components/profile/profileLanding/jobsSettingsGroups.tsx | href: "/profile?tab=notifications" | href: "/profile?tab=schedule"
+ * @mutate src/components/profile/profileLanding/jobsSettingsGroups.tsx | href: "/profile?tab=notifications&show=job-reminders" | href: "/profile?tab=schedule"
  *
  * Jobs polish #124 (12-02): "When you work" also links to Job reminders (Profile > Notifications), in both languages.
  * The row is named "Notifications", the title of the screen it opens (owner 10-08); its line names the job reminders.
@@ -70,7 +70,8 @@ describe("audit 12-1 #9: /jobs/settings reads Spanish in Spanish", () => {
   it("#124: When you work links to Job reminders (Profile > Notifications), in English and Spanish", async () => {
     const work = JOBS_SETTINGS_GROUPS.find((g) => g.title === "When you work");
     const row = work?.items.find((i) => i.key === "job-reminders");
-    expect(row?.href).toBe("/profile?tab=notifications");
+    // FTU-0487: it opens at the Job reminders group, not the top of the screen.
+    expect(row?.href).toBe("/profile?tab=notifications&show=job-reminders");
     expect(row?.label).toBe("Notifications");
     expect((esJobsSettings as Record<string, string>)["jset.job-reminders.label"]).toBe("Notificaciones");
     expect(draw()).toContain("Choose which job reminders you get");

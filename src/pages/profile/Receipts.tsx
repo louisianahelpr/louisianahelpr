@@ -159,7 +159,7 @@ export function orderReceipts(
         lines,
         chargedCents: charged,
         refundedCents: Math.min(back, charged),
-        detailLink: { to: "/declutter?view=buying", label: "See the order" },
+        detailLink: { to: `/declutter?tab=buying&order=${encodeURIComponent(o.id)}`, label: "See the order" }, // FTU-0699: that order, not the whole Buying list
       };
     });
 }
@@ -390,7 +390,9 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
                 <li key={d.id} className="flex items-center justify-between gap-3">
                   <span className="min-w-0">
                     <span className="block text-ds-14 font-semibold" style={ink}>
-                      {moneyWord(d.kind === "fault" ? "Card cost owed after a ruling on one of your jobs" : "Amount owed from a refunded sale")}
+                      {d.kind === "fault" && d.jobTitle
+                        ? t("mny.rc.owedFaultJob", { title: d.jobTitle })
+                        : moneyWord(d.kind === "fault" ? "Card cost owed after a ruling on one of your jobs" : "Amount owed from a refunded sale")}
                     </span>
                     <span className="block text-ds-12 mt-0.5" style={quiet}>{t("mny.rc.owedFrom")}</span>
                   </span>

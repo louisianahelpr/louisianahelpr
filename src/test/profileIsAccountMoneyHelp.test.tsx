@@ -87,7 +87,8 @@ describe("Jobs settings", () => {
       expect(jobsKeys, k).toContain(k);
     }
     for (const item of JOBS_SETTINGS_GROUPS.flatMap((g) => g.items)) {
-      expect(item.href, item.key).toMatch(/^\/profile\?tab=[a-z_]+$/);
+      // FTU-0487: a row may also say where on its page to open (&show=job-reminders).
+      expect(item.href, item.key).toMatch(/^\/profile\?tab=[a-z_]+(&show=[a-z-]+)?$/);
     }
     expect(JOBS_SETTINGS_GROUPS.flatMap((g) => g.items).find((i) => i.key === "credentials")?.href).toBe("/profile?tab=credentials");
   });

@@ -24,6 +24,8 @@ export const enTracker = {
   // JOB-253 (12-03): the Helpr's toast when they tap Arrived on a job with no map pin (arrivalVerdictMessage).
   "trk.verdict.noPin": "You're checked in. This job's address has no map pin, so your location can't be matched to it.",
   "trk.verdict.thenPoster": "The person who posted this job now taps \"Confirm they've arrived\" so you can start working.",
+  // FTU-0513: under the amber "has to tap Confirm they've arrived" line, the way out when nobody is there.
+  "trk.arrivalWayOut": "We've told {name}. Not there? Message them, or tap More, then Report a problem, and pick \"wasn't there or wouldn't respond\".",
 } as const;
 
 addEnglish(enTracker);

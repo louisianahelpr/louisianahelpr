@@ -230,7 +230,9 @@ const PaymentSuccess = () => {
     navigate("/post-job");
   };
 
-  const handleViewApplicants = () => {
+  const handleViewApplicants = (linkJob = true) => {
+    // `linkJob` false (JOB-097 / FTU-0267 / FTU-0268): a job we haven't confirmed as paid is in no Posted bucket, so
+    // a `?job=` link to it toasted "That job is no longer in Posted." Plain Posts shows a bank payment on its way.
     void hapticLight();
     try {
       safeStorage.removeItem("helpr_last_posted_job_id");
@@ -239,7 +241,7 @@ const PaymentSuccess = () => {
       // just posted. A stale value is read defensively everywhere it is used,
       // and safeStorage already swallows the private-mode throw.
     }
-    if (resolvedJobId) {
+    if (resolvedJobId && linkJob) {
       navigate(`/posts?job=${resolvedJobId}`);
     } else {
       navigate("/posts");
@@ -497,7 +499,7 @@ const PaymentSuccess = () => {
               <Button
                 variant="primary"
                 size="lg"
-                onClick={handleViewApplicants}
+                onClick={() => handleViewApplicants()}
                 className="w-full rounded-full"
               >
                 {/* Q1788: applicants only matter while the job is still open. */}
@@ -539,7 +541,7 @@ const PaymentSuccess = () => {
               <Button
                 variant="primary"
                 size="lg"
-                onClick={confirmState === "not_held" ? handleTryPaymentAgain : handleViewApplicants}
+                onClick={confirmState === "not_held" ? handleTryPaymentAgain : () => handleViewApplicants(false)}
                 className="w-full rounded-full"
               >
                 {/* JOB-097: a bank payment on its way waits in Posts (PendingBankPayments), so it points there. */}

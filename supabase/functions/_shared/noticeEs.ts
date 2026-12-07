@@ -309,7 +309,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['Tap "{q2}" for "{q}". If you haven\'t confirmed 2 hours before it starts, it\'s reposted to other Helprs.', 'Toque "{q2}" para "{q}". Si no confirma 2 horas antes de que empiece, se vuelve a ofrecer a otros Helprs.'],
   ['"{q}" — nobody marked this job done, so our team is reviewing it. The payment stays on hold until a person decides; nothing has been released or refunded.', '"{q}": nadie marcó este trabajo como terminado, así que nuestro equipo lo está revisando. El pago sigue retenido hasta que una persona decida; no se ha liberado ni reembolsado nada.'],
   ['"{q}" — nobody marked this job done, so our team is reviewing it. The payment stays in escrow until a person decides; nothing has been released or refunded.', '"{q}": nadie marcó este trabajo como terminado, así que nuestro equipo lo está revisando. El pago sigue retenido hasta que una persona decida; no se ha liberado ni reembolsado nada.'],
+  // Old wording: kept so rows already saved with it still show in Spanish.
   ['{amount} from "{q}" is ready, but your payout account isn\'t set up yet. Add it in Profile → Payments.', '{amount} de "{q}" ya están listos, pero su cuenta de pagos todavía no está configurada. Agréguela en Perfil → Pagos.'],
+  ['{amount} from "{q}" is ready, but your payout account isn\'t set up yet. Tap to add your bank so we can send it.', '{amount} de "{q}" ya están listos, pero su cuenta de pagos todavía no está configurada. Toque aquí para agregar su banco y se lo enviamos.'],
   ['Someone is checking out "{q}" for {amount}. It\'s held for them for 30 minutes. We\'ll tell you when they pay.', 'Alguien está pagando "{q}" por {amount}. Se le reserva por 30 minutos. Le avisaremos cuando pague.'],
   ['"{q}" and "{q2}" overlap on {any}. Please get one of them rescheduled: open either job and tap "{name}".', '"{q}" y "{q2}" coinciden el {any}. Cambie la fecha de uno de ellos: abra cualquiera de los dos y toque "{name}".'],
   // Builder 1's b1d (lead 11-11, HANDOFF-B1.md): the Declutter seller notices name the buyer ("Ann S. offered $40.00
@@ -439,6 +441,15 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // DEC-285: stripe-connect's cleared-account notice (title and message).
   ["Set up payouts again", "Vuelva a configurar sus pagos"],
   ["Set up payouts again to get paid. Your earlier payout account can no longer be used.", "Vuelva a configurar sus pagos para cobrar. Su cuenta de pagos anterior ya no se puede usar."],
+  // ── Q5-144 (12-03, FTU-0557): pay-delay notice (payDelayNotice.ts), title and both reasons. ──
+  ["Your pay is delayed", "Su pago se retrasó"],
+  ['Your pay for "{q}" is delayed because your payout account can\'t receive money right now. Your pay is kept for you. Tap to fix your payout account.', 'Su pago por "{q}" se retrasó porque su cuenta de pagos no puede recibir dinero ahora. Le guardamos su pago. Toque aquí para arreglar su cuenta de pagos.'],
+  ['Your pay for "{q}" is delayed because we couldn\'t send it. You don\'t need to do anything. We\'re trying again and will tell you when it\'s sent.', 'Su pago por "{q}" se retrasó porque no pudimos enviarlo. No tiene que hacer nada. Lo estamos intentando de nuevo y le avisamos cuando se envíe.'],
+  // JOB-407 (audit 12-03): sweep_no_show_alerts now reaches hired Helprs and their posters (20261206163414).
+  ["Has your Helpr arrived?", "¿Llegó su Helpr?"],
+  ["Did you start this job?", "¿Empezó este trabajo?"],
+  ['"{q}" was scheduled to start at {time}. If your Helpr hasn\'t arrived, message them from the job. If they don\'t come, you can report a no-show now.', '"{q}" estaba programado para empezar a las {time}. Si su Helpr no ha llegado, escríbale desde el trabajo. Si no llega, ya puede reportar que no se presentó.'],
+  ['"{q}" was scheduled to start at {time}. Tap I\'ve arrived when you get there, or message the person who posted it if you\'re delayed.', '"{q}" estaba programado para empezar a las {time}. Toque Ya llegué cuando llegue, o escríbale a quien lo publicó si se va a demorar.'],
 ];
 
 const MONTHS: Record<string, string> = {

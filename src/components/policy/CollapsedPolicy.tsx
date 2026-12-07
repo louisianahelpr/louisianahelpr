@@ -107,6 +107,9 @@ export type PolicyRow = {
    *  Pass when `body` contains text that should be findable but the
    *  caller doesn't want to traverse the rendered tree at runtime. */
   searchText?: string;
+  /** FTU-0312: deep-link slug for this one row (e.g. `/legal?tab=terms#helpr-guarantee`). When the URL hash matches,
+   *  the row opens and scrolls into view; its section lists the slug in `rowAnchors` so it opens first. */
+  anchorId?: string;
 };
 
 /**
@@ -133,11 +136,23 @@ const matches = (query: string, haystack: string) =>
  *  row links to) cannot drift from it. */
 export const policySearchMatches = matches;
 
-export const PolicyRowItem = ({ icon: Icon, title, body, warning, searchText }: PolicyRow) => {
+export const PolicyRowItem = ({ icon: Icon, title, body, warning, searchText, anchorId }: PolicyRow) => {
   const fullText = useContext(PolicyFullTextContext);
   const query = useContext(PolicySearchContext);
   const isSearching = !!query.trim();
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!anchorId) return;
+    const checkHash = () => {
+      if (window.location.hash.replace(/^#/, "") !== anchorId) return;
+      setOpen(true);
+      requestAnimationFrame(() => document.getElementById(anchorId)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    };
+    checkHash();
+    window.addEventListener("hashchange", checkHash);
+    return () => window.removeEventListener("hashchange", checkHash);
+  }, [anchorId]);
 
   const haystack = useMemo(
     () => rowHaystack({ title, searchText, body }),
@@ -150,7 +165,7 @@ export const PolicyRowItem = ({ icon: Icon, title, body, warning, searchText }: 
   if (isSearching && !hit) return null;
   if (fullText) {
     return (
-      <div data-policy-row className="px-3 py-2.5">
+      <div data-policy-row id={anchorId} className="scroll-mt-24 px-3 py-2.5">
         <h3 className="m-0 flex items-center gap-2.5 text-ds-13 font-semibold text-foreground leading-snug">
           <span className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center bg-primary/10 text-primary" data-warning={warning ? "" : undefined}>
             <Icon className="w-3.5 h-3.5" aria-hidden />
@@ -158,7 +173,7 @@ export const PolicyRowItem = ({ icon: Icon, title, body, warning, searchText }: 
           {title}
         </h3>
         {/* V-626: on a phone the body takes the card's whole width (the indent and rule cost about 40px a line). */}
-        <div className="pt-2 text-ds-13 text-muted-foreground space-y-1.5 mt-1 max-w-[72ch] sm:pl-3 sm:border-l-2 border-border/40 sm:ml-5" data-policy-row-body="">
+        <div className="pt-2 text-ds-13 text-foreground space-y-1.5 mt-1 max-w-[72ch] sm:pl-3 sm:border-l-2 border-border/40 sm:ml-5" data-policy-row-body="">
           {body}
         </div>
       </div>
@@ -167,7 +182,7 @@ export const PolicyRowItem = ({ icon: Icon, title, body, warning, searchText }: 
   const effectiveOpen = isSearching ? true : open;
 
   return (
-    <Collapsible open={effectiveOpen} onOpenChange={setOpen}>
+    <Collapsible open={effectiveOpen} onOpenChange={setOpen} id={anchorId} className={anchorId ? "scroll-mt-24" : undefined}>
       <CollapsibleTrigger
         className="group w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-ds-md text-left transition-colors btn-press hover:bg-primary/5 focus-visible:[outline-offset:-2px]"
       >
@@ -196,7 +211,7 @@ export const PolicyRowItem = ({ icon: Icon, title, body, warning, searchText }: 
         />
       </CollapsibleTrigger>
       <CollapsibleContent className="data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up overflow-hidden">
-        <div className="px-3 pt-2 pb-3 text-ds-11 text-muted-foreground space-y-1.5 border-l-2 border-border/40 ml-5 my-1 max-w-[72ch]" data-policy-row-body="">
+        <div className="px-3 pt-2 pb-3 text-ds-11 text-foreground space-y-1.5 border-l-2 border-border/40 ml-5 my-1 max-w-[72ch]" data-policy-row-body="">
           {isSearching ? highlightChildren(body, query) : body}
         </div>
       </CollapsibleContent>
@@ -215,10 +230,12 @@ interface PolicySectionProps {
    *  page scrolls it into view. Rendered as the section's DOM `id` so
    *  browser hash navigation works without extra JS. */
   anchorId?: string;
+  /** FTU-0312: the `anchorId`s of rows inside; a hash naming one opens this section too, so the row can open. */
+  rowAnchors?: readonly string[];
   children: ReactNode;
 }
 
-export const PolicySection = ({ icon: Icon, title, subtitle, warning, defaultOpen = false, anchorId, children }: PolicySectionProps) => {
+export const PolicySection = ({ icon: Icon, title, subtitle, warning, defaultOpen = false, anchorId, rowAnchors, children }: PolicySectionProps) => {
   const fullText = useContext(PolicyFullTextContext);
   const query = useContext(PolicySearchContext);
   const tabLabel = useContext(PolicyTabContext);
@@ -237,11 +254,16 @@ export const PolicySection = ({ icon: Icon, title, subtitle, warning, defaultOpe
   // Collapsible finish its open animation before we scroll, so the final
   // position lands the heading at the top of the viewport rather than
   // mid-animation.
+  const rowAnchorKey = rowAnchors?.join(" ") ?? "";
   useEffect(() => {
-    if (!anchorId) return;
+    if (!anchorId && !rowAnchorKey) return;
     const checkHash = () => {
       const hash = (typeof window !== "undefined" ? window.location.hash : "").replace(/^#/, "");
-      if (hash && hash === anchorId) {
+      if (hash && rowAnchorKey.split(" ").includes(hash)) {
+        setOpen(true);
+        return;
+      }
+      if (anchorId && hash && hash === anchorId) {
         setOpen(true);
         requestAnimationFrame(() => {
           const el = document.getElementById(anchorId);
@@ -252,7 +274,7 @@ export const PolicySection = ({ icon: Icon, title, subtitle, warning, defaultOpe
     checkHash();
     window.addEventListener("hashchange", checkHash);
     return () => window.removeEventListener("hashchange", checkHash);
-  }, [anchorId]);
+  }, [anchorId, rowAnchorKey]);
 
   // A section is "hit" when its own title/subtitle match, OR when at
   // least one PolicyRowItem child matches (the section is the gateway

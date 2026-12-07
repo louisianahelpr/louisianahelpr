@@ -183,7 +183,8 @@ describe("Shops slice 1: hidden, gated, no contact details (20261017061155)", ()
     raised.add("service_address_unusable");
     // H8: shop-checkout's own checks of the at-home address, before the order freezes.
     // Restack (l106 + delivery): an at-home order asks for no delivery (at_buyer_no_delivery), checked there too.
-    for (const code of ["service_address_needed", "invalid_service_address", "at_buyer_no_delivery"]) {
+    // SHO-355 (fix queue 12-03 Q1-24): a service with nothing to hand back takes no delivery (service_no_delivery).
+    for (const code of ["service_address_needed", "invalid_service_address", "at_buyer_no_delivery", "service_no_delivery"]) {
       expect(CHECKOUT).toContain(`error: "${code}"`);
       raised.add(code);
     }
@@ -207,8 +208,15 @@ describe("Shops slice 1: hidden, gated, no contact details (20261017061155)", ()
       "20261203154500_shops_service_has_no_stock.sql": ["service_no_stock"],
       "20261203154755_shops_custom_only_and_setup.sql": ["custom_orders_need_setup"],
       "20261203155133_shops_ready_date_bounds_the_answer.sql": ["ready_date_passed", "accepted_after_ready_date"],
+      // Fix queue 12-03 Q1-24: a download's problem is reported once (SHO-354).
+      "20261206165330_shops_digital_report_once.sql": ["already_reported"],
+      // Fix queue 12-03 Q1-27: no review across a block (SHO-416).
+      "20261206172033_shops_reviews_block_and_one_per_buyer.sql": ["review_blocked"],
       // Fix queue 12-03 Q5-106 SHO-428: a review is refused once the order's 30-day window is shut or a problem is open.
       "20261204071406_shops_reviews_mine_window_and_sent_line.sql": ["review_window_closed"],
+      // Fix queue 12-03 Q1-25 SHO-386: blocking from a shop chat refuses while the two share a job (the job's own Block
+      // shows any fee first).
+      "20261206172128_shops_block_from_talk.sql": ["talk_block_shared_job"],
     };
     for (const [file, codes] of Object.entries(HELPR_FILES)) {
       const sql = blankSqlComments(readFileSync(join(MIG_DIR, file), "utf8"));

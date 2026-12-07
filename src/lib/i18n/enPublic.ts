@@ -220,7 +220,7 @@ export const enPublic = {
   "ln.d.selling": "Log in to see your Declutter listings.",
   "ln.d.any": "Log in to use Declutter.",
   "ln.pageNeeds": "Log in to see that page.",
-  "ln.p.giftClaim": "Log in to claim your gift card. New to Helpr? Choose Create account and the credit is added once you’re in.", // walk 12-1 #65
+  "ln.p.giftClaim": "Log in to claim your gift card. New to Helpr? Choose Create account and use the email address the gift was sent to. The credit is added once you’re in.", // walk 12-1 #65; FTU-0662 names the email
   "ln.sessionLost": "You were signed out on this browser. Log back in and we'll take you right back to where you were.",
   "ln.inactivity": "You were signed out after 30 minutes of inactivity. Log back in to pick up where you left off.",
   "ln.fromSignup": "If that email already has an account, log in below. Forgot your password? Reset it and you'll be back in.",
@@ -261,6 +261,25 @@ export const enPublic = {
   "pub.pp.posterReviewsN": "From jobs posted · {n} reviews",
   "pub.pp.trust1": "{avg} (1 review of their work)",
   "pub.pp.trustN": "{avg} ({n} reviews of their work)",
+  // FTU-0221 (fix queue 1203): a member with no skills learns that skills are what list them here.
+  "pub.helprs.joinLead": "Want to show up here?",
+  "pub.helprs.joinLink": "Add your skills",
+  "pub.reportProfile": "Report this profile", // FTU-0233: a guest's way to flag a profile
+  "pub.ownerStep.skills": "Add your skills so neighbors can find you in Find a Helpr", // FTU-0221: PublicProfileOwnerSteps
+  // DEC-493 (fix queue 1203 Q1-07): Declutter reviews on /u/<handle> (PublicProfileDeclutterReviews).
+  "pub.pp.dcTitle": "Declutter reviews · {n}",
+  "pub.pp.dcFromBuyers": "From buyers",
+  "pub.pp.dcFromSellers": "From sellers",
+  "pub.pp.dcCount1": "1 review",
+  "pub.pp.dcCountN": "{n} reviews",
+  "pub.pp.dcStars1": "1 star · {when}",
+  "pub.pp.dcStarsN": "{n} stars · {when}",
+  "pub.pp.dcSold": "{n} sold",
+  "pub.pp.dcMore": "Show more",
+  "pub.pp.dcReport": "Report",
+  "pub.pp.dcTrust1": "{avg} (1 Declutter review)",
+  "pub.pp.dcTrustN": "{avg} ({n} Declutter reviews)",
+  "pub.pp.tabReviews": "Reviews",
 } as const;
 
 addEnglish(enPublic);

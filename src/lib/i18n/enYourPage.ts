@@ -77,6 +77,8 @@ export const enYourPage = {
   "yp.you.addBasics": "Add a photo and a few words", // FTU-1428: the You card's nudge for an empty profile
   "yp.shareMyProfile": "Share my profile", // Fix queue 1203 FTU-0235: one name for the one link
   "yp.shareMyProfileLink": "Share your profile link", // FTU-0235: the own-profile Share button's spoken name
+  // Fix queue 1203 Q5-116 (FTU-1429): who sees the public profile.
+  "yp.whoSees": "Anyone with the link sees your listings, open jobs, Helpr work and Wanted posts. Never your address.",
 } as const;
 
 addEnglish(enYourPage);

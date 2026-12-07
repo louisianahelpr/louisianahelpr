@@ -8,7 +8,8 @@
  *
  * @mutate api/share.ts |   const selling = profileCount(card.listing_count, card.listings); |   const selling = Array.isArray(card.listings) ? card.listings.length : 0;
  * @mutate api/share.ts |   const open = profileCount(card.job_count, card.jobs); |   const open = Array.isArray(card.jobs) ? card.jobs.length : 0;
- * @mutate api/share.ts |   const lead = skills ? `${skills}${town ? ` in ${town}` : ""}.` : town | const lead = skills ? `${skills}.` : town
+ * @mutate api/share.ts |     : skills ? `${skills}${town ? ` in ${town}` : ""}.` : town |     : skills ? `${skills}.` : town
+ * @mutate api/share.ts |   const lead = team | const lead = false
  * @mutate api/share.ts |   return parts.join(", "); |   return "";
  * @mutate api/share.ts |   return Number.isFinite(n) && n >= 0 ? n : Array.isArray(list) ? list.length : 0; |   return Array.isArray(list) ? list.length : 0;
  */
@@ -51,6 +52,14 @@ describe("the /u link card copy and image size (api/share.ts)", () => {
     answer = { ...BASE, listing_count: 201, job_count: 2, jobs: [{}], town: "Delcambre", skills: "Yard work, Handyman" };
     const { d } = await description();
     expect(d).toBe("Yard work, Handyman in Delcambre. 5.0 stars (1 review) · 1 job done · 201 items for sale · 2 open jobs.");
+  });
+
+  it("FTU-0218: the support account's card has a fixed line, no town and no doubled 'Louisiana Helpr'", async () => {
+    answer = { ...BASE, handle: "helpr-support", name: "Admin", listing_count: 0, listings: [], skills: "", town: "Erath", stats: {}, helpr: { jobs_done: 0 } };
+    const { html, d } = await description();
+    expect(d).toBe("Questions about Louisiana Helpr? Message our support team.");
+    expect(html).not.toContain("Erath");
+    expect(html).not.toContain("Admin");
   });
 
   it("at most three skills; town alone names the member; nothing set keeps the old line", async () => {

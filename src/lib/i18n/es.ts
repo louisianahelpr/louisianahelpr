@@ -26,6 +26,7 @@ import { esSellForm } from "./esSellForm";
 import { esDeclOffers } from "./esDeclOffers";
 import { esDeclSell } from "./esDeclSell";
 import { esDeliverId } from "./esDeliverId";
+import { esDeliverFee } from "./esDeliverFee";
 import { esDeclPayout } from "./esDeclPayout";
 import { esDeclTop5 } from "./esDeclTop5";
 import { esTodos } from "./esTodos";
@@ -91,6 +92,7 @@ export const es: Record<MsgKey, string> = {
   ...esDeclOffers,
   ...esDeclSell,
   ...esDeliverId,
+  ...esDeliverFee,
   ...esDeclPayout,
   ...esDeclTop5,
   ...esTodos,
@@ -899,4 +901,11 @@ export const es: Record<MsgKey, string> = {
   "crash.tryAgain": "Intentar de nuevo",
   "crash.offlineTitle": "Está sin conexión.",
   "crash.offlineBody": "Vuelva a conectarse e intente de nuevo.",
+  "postJob.m.saveCardStripePay": "Stripe la guarda de forma segura. Se cobra cuando usted paga, y para propinas automáticas o trabajos que se repiten si usted los activa.",
+  "postJob.m.saveCardRepeatPay": "Un trabajo que se repite guarda su tarjeta: cada visita posterior se cobra a esa tarjeta unos días antes. También se usa para propinas automáticas si usted las activa.",
+  "signup.workSubtitle": "Regístrese para postularse a trabajos pagados en su zona. Después le mostraremos los trabajos abiertos cerca de usted.",
+  "login.alreadyTitle": "Ya inició sesión",
+  "login.alreadyAs": "Inició sesión como {name}",
+  "login.alreadyGoHome": "Ir a Inicio",
+  "login.alreadyNotYou": "¿No es usted? Cerrar sesión",
 };

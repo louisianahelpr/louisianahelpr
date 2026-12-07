@@ -19,7 +19,7 @@
 // @mutate supabase/migrations/20261019042744_shops_public_page.sql |      AND public.shop_state_ok(p_shop_id)\n     AND COALESCE | AND public.feature_enabled_for_user('shops', (SELECT owner_id FROM public.shops WHERE id = p_shop_id)) AND public.shop_state_ok(p_shop_id) AND COALESCE
 // @mutate supabase/migrations/20261019042744_shops_public_page.sql |   SELECT public.feature_enabled_for('shops')\n     AND public.shop_state_ok(p_shop_id); |   SELECT public.feature_enabled_for('shops');
 // @mutate supabase/migrations/20261203192627_shops_social_pages.sql |     'rating', (SELECT rr.rating FROM public.shop_review_rating(v_s.id) rr), |     'rating', (SELECT r.rating FROM public.shop_owner_rating(v_s.owner_id) r),
-// @mutate supabase/migrations/20261105230819_shops_reviews_and_rating.sql | CASE WHEN count(*) >= 3 THEN round(avg(r.stars)::numeric, 1) END | round(avg(r.stars)::numeric, 1)
+// @mutate supabase/migrations/20261206172033_shops_reviews_block_and_one_per_buyer.sql | CASE WHEN count(*) >= 3 THEN round(avg(x.stars)::numeric, 1) END | round(avg(x.stars)::numeric, 1)
 // @mutate supabase/migrations/20261203192627_shops_social_pages.sql | 'review_count', (SELECT CASE WHEN rr.rating IS NULL THEN 0 ELSE rr.review_count END FROM | 'review_count', (SELECT rr.review_count FROM
 // @mutate supabase/functions/shop-photo/index.ts |   const rl = await checkRateLimit(req, | const rl = { allowed: true, retryAfter: 0 }; void (req,
 // @mutate supabase/functions/shop-photo/index.ts |       if (og) {\n | if (false) {\n
@@ -191,7 +191,8 @@ describe("SH2b: shops_public_shop is the anon read, and only the page's fields",
     expect(body).toContain("'review_count', (SELECT CASE WHEN rr.rating IS NULL THEN 0 ELSE rr.review_count END FROM public.shop_review_rating(v_s.id) rr)");
     const rating = blankSqlComments(defs.get("shop_review_rating")?.stmt ?? "").replace(/\s+/g, " ");
     expect(rating.length).toBeGreaterThan(100);
-    expect(rating).toContain("CASE WHEN count(*) >= 3 THEN round(avg(r.stars)::numeric, 1) END");
+    // SHO-417 (20261206172033): averaged over each buyer's latest review (x is the one-per-buyer subquery).
+    expect(rating).toContain("CASE WHEN count(*) >= 3 THEN round(avg(x.stars)::numeric, 1) END");
     expect(rating).toContain("r.reviewer_side = 'buyer' AND public.shop_review_public(r.id)");
     expect(rating).not.toMatch(/get_public_profile_stats|shop_owner_rating/);
   });

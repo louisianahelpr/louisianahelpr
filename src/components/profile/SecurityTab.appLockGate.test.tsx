@@ -131,11 +131,11 @@ async function renderTab() {
   );
   // The tab holds its placeholder until its sessions and two-step reads have
   // settled (Q169), so the controls exist only after that.
-  await screen.findByRole("switch", { name: "Require Face ID to open Helpr" });
+  await screen.findByRole("switch", { name: "Require Face ID or Touch ID to open Helpr" });
   return r;
 }
 
-const lockSwitch = () => screen.getByRole("switch", { name: "Require Face ID to open Helpr" });
+const lockSwitch = () => screen.getByRole("switch", { name: "Require Face ID or Touch ID to open Helpr" });
 
 beforeEach(() => {
   loginRows = [];

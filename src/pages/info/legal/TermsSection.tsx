@@ -8,7 +8,7 @@ import { PolicyRowItem, PolicySection } from "@/components/policy/CollapsedPolic
 import { jobFeeModelFor, serviceFeeCentsFor } from "@/lib/jobCheckout";
 import { SHARE_JOB_PHOTOS_LABEL } from "@/lib/jobPhotosConsent";
 import { URGENT_FEE_FLOOR_DOLLARS, FORM_1099K_TRANSACTION_THRESHOLD, form1099kGrossLabel, formatDollarsWhole } from "@/lib/moneyLimits";
-import { GUARANTEE_RULES } from "@/lib/guarantee/rules";
+import { GUARANTEE_RULES, GUARANTEE_ROW_ANCHOR } from "@/lib/guarantee/rules";
 import { HideOnSearch, TldrCard, PolicyFooter, TaxGuidanceLine } from "./LegalChrome";
 import { TermsSummaryEs } from "./TermsSummaryEs";
 import { GIFT_CARDS_TERMS_BODY } from "./termsGiftCards";
@@ -127,7 +127,7 @@ export const TermsContent = () => {
       icon={Wallet}
       title="Payment, escrow & fees"
       subtitle="How money moves on the platform"
-      anchorId="payment-escrow-fees"
+      anchorId="payment-escrow-fees" rowAnchors={[GUARANTEE_ROW_ANCHOR]}
     >
       <PolicyRowItem
         icon={DollarSign}
@@ -142,7 +142,7 @@ export const TermsContent = () => {
       />
       <PolicyRowItem
         icon={DollarSign}
-        title="Helpr Guarantee"
+        title="Helpr Guarantee" anchorId={GUARANTEE_ROW_ANCHOR}
         body={
           <>
             <p><strong className="text-foreground">Redo first:</strong> If a one-Helpr job wasn’t done right, the person who posted it can say so in the app within 48 hours of the job being done, with a note and photos, while the Helpr’s pay has not been sent. The Helpr has 48 hours to pick a day to fix it (within 3 days) or say they can’t. The Helpr’s pay for that job is held while the request is open.</p>
@@ -460,7 +460,7 @@ export const TermsContent = () => {
             <p>Before a buyer pays, they see your area name and about how far away the item is; the exact address goes only to the buyer who paid or the Helpr who took the delivery. Listing photos are shown to members, and anyone with a photo’s link can open it; porch, delivery and problem photos stay with the people in that sale and our admins.</p>
             <p>The photos and text of your listing, and room photos when moving out, are sent to our AI provider to draft and check the listing.</p>
             <p>You can’t delete your account while a Declutter sale or delivery is in progress. After you delete it, your Declutter photos are removed, your Declutter strikes stay {idOn ? "tied to your verified ID" : "on record"}, and your finished sales stay visible to the other side with you shown as &ldquo;Former member&rdquo;.</p>
-            <p>Declutter always emails your sale, payout and refund receipts. Offers, buying and selling updates, pickups, refunds, price drops and Wanted matches are emailed too unless you turn their email off in Settings. Listings and questions come only as a push notification and in-app alert.</p>
+            <p>Declutter always emails your sale, payout and refund receipts. Offers, questions, buying and selling updates, pickups, refunds, price drops and Wanted matches are emailed too unless you turn their email off in Settings. Listings come only as a push notification and in-app alert.</p>
             <p>After a handover, buyer and seller can review each other with stars, quick tags and a comment, hidden until both have reviewed or 14 days pass. Declutter reviews count toward the same star rating used for jobs.</p>
           </>
         }

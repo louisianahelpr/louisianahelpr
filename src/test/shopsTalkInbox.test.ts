@@ -61,7 +61,8 @@ describe("Q1947: shop chats in Messages, from an order, and reportable", () => {
 
   it("the screens mount it: the Shops chip lists the chats, the order card has Message, the chat sheet reports", () => {
     expect(src("src/pages/messages/useMessageSections.tsx")).toContain('if (section === "shops" && shopsOn) empty.Lead = ShopTalkLead;');
-    expect(src("src/components/messages/ShopTalkInbox.tsx")).toContain("<ShopTalkFromLink />");
+    // SHO-385 (12-06): the Messages chat sheet sits on the page (useMessageSections.talkSheet), not inside the rows.
+    expect(src("src/pages/messages/useMessageSections.tsx")).toContain("<Suspense fallback={null}><ShopTalkFromLink /></Suspense>");
     expect(src("src/components/shops/ShopOrderCard.tsx")).toContain("{order.buyer_id && <ShopOrderMessageButton orderId={order.id} side={side} />}");
     for (const f of ["src/components/shops/ShopMyOrdersView.tsx", "src/components/shops/ShopDashboardView.tsx"]) {
       expect(src(f), f).toContain("<ShopTalkFromLink />");

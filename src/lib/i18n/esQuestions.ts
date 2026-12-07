@@ -33,4 +33,8 @@ export const esQuestions: Record<keyof typeof enQuestions, string> = {
   "dq.makeOffer": "Hacer oferta",
   "dq.wantDealPlain": " ¿Quiere hacer un trato? Haga una oferta.",
   "dq.previewNote": "Aquí preguntan los compradores. Recibirá un aviso y responderá desde esta página.",
+  "dq.ai.ask": "O toque la respuesta y se la escribimos.",
+  "dq.ai.yes": "Sí",
+  "dq.ai.no": "No",
+  "dq.ai.fromChoice": "Escrita con su respuesta. Revísela antes de enviarla.",
 };

@@ -24,6 +24,10 @@
  * still hold the seeded 'Louisiana Helpr' (an owner-set title survives). Applied 3x after the evening move.
  *   TITLE_MIGRATION=skip node src/test/pglite/giveawayReminders.pglite.mjs # RED: the title stays 'Louisiana Helpr'
  *
+ * 20261206175614 (FTU-1086, FTU-1466): clears entry_url while it still holds the Day 1 post (entries closed Dec 1), so
+ * the /25days button opens the Facebook Page; a link set later survives a replay. Applied 3x.
+ *   ENTRY_MIGRATION=skip node src/test/pglite/giveawayReminders.pglite.mjs # RED: the button keeps the Day 1 post
+ *
  * World: cut-down tables carrying the columns the sweep reads. Stubbed, and said so: is_test_subject = a test_accounts
  * list (its own proof: adminAlertsSkipTestAccounts.pglite.mjs); sponsor_25days_on_for = audience 'everyone', or
  * 'testers' and the member is in a testers list (the real one asks feature_enabled_for_user); auth.uid() = NULL.
@@ -43,6 +47,8 @@ const EVENING = readdirSync(MIG_DIR).find((f) => f.endsWith("_giveaway_reminder_
 if (!EVENING) throw new Error("evening migration not found");
 const TITLE = readdirSync(MIG_DIR).find((f) => f.endsWith("_giveaway_reminder_title_todays_giveaway.sql"));
 if (!TITLE) throw new Error("title migration not found");
+const ENTRY = readdirSync(MIG_DIR).find((f) => f.endsWith("_giveaway_entry_url_drop_day1_post.sql"));
+if (!ENTRY) throw new Error("entry link migration not found");
 
 const MUTANTS = {
   noDedupe: ["      ON CONFLICT (reminder_key, user_id) DO NOTHING\n", "      ON CONFLICT (reminder_key, user_id) DO UPDATE SET sent_at = now()\n"],
@@ -93,7 +99,7 @@ await db.exec(`
   CREATE TABLE public.notifications (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, title text, message text,
     type text, link text, read boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now(),
     CONSTRAINT notifications_type_check CHECK (type IN ('info')));
-  CREATE TABLE public.sponsor_settings (id boolean PRIMARY KEY DEFAULT true CHECK (id), max_per_day integer);
+  CREATE TABLE public.sponsor_settings (id boolean PRIMARY KEY DEFAULT true CHECK (id), max_per_day integer, updated_at timestamptz NOT NULL DEFAULT now());
   INSERT INTO public.sponsor_settings (id) VALUES (true);
   INSERT INTO public.feature_switches VALUES ('sponsor_25days', 'off');
 `);
@@ -215,6 +221,21 @@ const urlOff = await safe(`SELECT public.giveaway_entry_url() AS u`);
 check(Array.isArray(urlOff) && urlOff[0]?.u === null, "giveaway_entry_url answers nothing while the switch is off");
 const bad = await safe(`UPDATE public.sponsor_settings SET entry_url = 'javascript:alert(1)'`);
 check(!!bad.error, "entry_url must be an https link");
+
+// FTU-1086 / FTU-1466: the Day 1 post (closed Dec 1) is cleared, so the button opens the Facebook Page; a link set
+// later is kept on a replay.
+const DAY1 = "https://www.facebook.com/louisianahelpr/posts/pfbid02EW399QM48HBogiXnarYJLTQNSFW4dymDm4S5tswJQ53ksWMP6xjqWCfKV7WU8dn5l";
+await db.exec(`UPDATE public.feature_switches SET audience = 'everyone'`);
+await safe(`UPDATE public.sponsor_settings SET entry_url = '${DAY1}'`);
+if (process.env.ENTRY_MIGRATION !== "skip") {
+  for (let i = 0; i < 3; i++) await db.exec(readFileSync(MIG_DIR + ENTRY, "utf8"));
+}
+const cleared = await safe(`SELECT public.giveaway_entry_url() AS u`);
+check(Array.isArray(cleared) && cleared[0]?.u === null, "the Day 1 post is no longer the entry link (the button falls back to the Facebook Page)");
+await safe(`UPDATE public.sponsor_settings SET entry_url = 'https://www.facebook.com/louisianahelpr/posts/day6'`);
+await db.exec(readFileSync(MIG_DIR + ENTRY, "utf8"));
+const keptUrl = await safe(`SELECT public.giveaway_entry_url() AS u`);
+check(Array.isArray(keptUrl) && keptUrl[0]?.u === "https://www.facebook.com/louisianahelpr/posts/day6", "a link set later keeps its value on a replay");
 
 console.log(failures ? `\n${failures} FAILED` : "\nALL PASS");
 process.exit(failures ? 1 : 0);

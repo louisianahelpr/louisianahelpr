@@ -67,7 +67,7 @@ import { flatFeePercentOf } from "../_shared/helprFlatFee.ts";
 import { netUrgentFeeDollars, actualOrEstimatedFeeCents } from "../_shared/stripeFees.ts";
 import { agreedRushRefundCents } from "../_shared/refundRush.ts";
 import { setupFeeKeptCents, setupFeeKeptReason } from "../_shared/posterFees.ts";
-import { cardCostFeeCents, chargeTaxCentsFor, checkoutChargeTaxCents, jobSiteTaxableCents, refundToPayerCents } from "../_shared/refundAmount.ts";
+import { cardCostFeeCents, chargeTaxableCents, checkoutChargeTaxCents, flatRefundTaxBaseCents, flatRefundTaxKeptCents, jobSiteTaxableCents, jobSiteTaxed, priceRefundWithTaxCents, refundToPayerCents } from "../_shared/refundAmount.ts";
 import { postSlackOpsAlert } from "../_shared/slack-alerts.ts";
 import { writeAdminAudit } from "../_shared/adminAuditLog.ts";
 import { formatExactDollars, formatPayoutDollars, payoutWithheldMetadata, roundPayoutDownCents } from "../_shared/money.ts";
@@ -261,6 +261,11 @@ serve(async (req) => {
       disputeId,
       typeof body.error === "string" ? body.error : `refused with status ${status}`,
     );
+    // JOB-455: both sides were told an agreed refund is on its way. When it
+    // cannot settle on its own (a 4xx refusal that waits for an admin), each
+    // is told once that our team has it. A passing 5xx ("retry") is left to
+    // the sweep's next run, which can settle it with no word to anyone.
+    if (agreement && status < 500) await tellAgreedPartiesTeamFinishes(supabaseAdmin, agreement);
     return json(body, status);
   };
 
@@ -300,6 +305,21 @@ serve(async (req) => {
         403,
       );
     }
+  } else {
+    // JOB-455 (Q2298): an admin's "Retry settlement" of a dispute the two
+    // sides settled by agreement pays EXACTLY the amount agreed, not a share
+    // of the capture. The same server proof the service door reads; none (a
+    // decided dispute that was not an agreement, or a party on a hold) keeps
+    // the admin's recorded split. Fails closed: an unreadable proof moves
+    // nothing.
+    const { data: proof, error: proofErr } = await supabaseAdmin.rpc("refund_agreement_for_dispute", {
+      p_dispute_id: disputeId,
+    });
+    if (proofErr) {
+      console.error(`[execute-dispute-split] agreement proof read failed for dispute ${disputeId} (admin path):`, proofErr);
+      return json({ error: "could not read whether this dispute was settled by agreement — nothing was moved, retry" }, 503);
+    }
+    agreement = parseRefundAgreement(proof, disputeId);
   }
   // ── 1c. A dispute born of a Helpr Guarantee claim (owner 2026-10-27) ──────
   // refunds the poster's share of the JOB PRICE only; the fees are kept (a
@@ -350,7 +370,7 @@ serve(async (req) => {
   const { data: job, error: jobErr } = await supabaseAdmin
     .from("jobs")
     .select(
-      "id, title, status, payment_status, helper_id, customer_id, budget, urgent_fee, helper_fee_percent, helper_fee_flat_cents, is_group_job, helpers_needed, stripe_payment_intent_id, stripe_session_id, onboarding_fee_amount, customer_fee_amount, platform_fee_percent",
+      "id, title, status, payment_status, helper_id, customer_id, budget, urgent_fee, helper_fee_percent, helper_fee_flat_cents, is_group_job, helpers_needed, sales_tax_amount, sales_tax_rate, stripe_payment_intent_id, stripe_session_id, onboarding_fee_amount, customer_fee_amount, platform_fee_percent",
     )
     .eq("id", dispute.job_id)
     .maybeSingle();
@@ -697,6 +717,13 @@ serve(async (req) => {
   // price that is not the job's price, more than the charge can return, or a
   // gift-funded job (how an exact amount divides between the card and the gift
   // is not decided) moves nothing; an admin settles it.
+  // JOB-455: an admin's retry of a GIFT-funded agreed part keeps the admin's
+  // recorded split, as before the admin path read the agreement (how an exact
+  // amount divides between card and gift is not decided; the service door
+  // refuses it below and leaves it to the admin).
+  if (!agreementCaller && agreement !== null && giftAppliedCents > 0 && agreement.amountCents < agreement.budgetCents) {
+    agreement = null;
+  }
   const exactAgreed = agreement !== null && agreement.amountCents < agreement.budgetCents;
   if (exactAgreed && agreement !== null && agreement.budgetCents !== Math.round(perHelperBudget * 100)) {
     return await refuse({ error: "the agreed refund's price is not this job's price — nothing was moved; an admin settles it" }, 409);
@@ -738,7 +765,12 @@ serve(async (req) => {
   // _shared/refundAmount.ts, exactly as admin_refund_dispute computes it: the
   // card cost only (Stripe's real fee, or customer_fee_amount on a job priced
   // with no service fee), never a legacy service fee from a poster who won.
-  const chargeTaxCents = await chargeTaxCentsFor(stripe, pi);
+  // A failed Checkout Session read is null here (lh-money-escrow review of
+  // JOB-455 #1): the share paths keep no tax then, as before, but a flat
+  // refund (an agreed part, a Guarantee price refund) is refused below, since
+  // its amount now depends on the tax.
+  const chargeTaxRead = await checkoutChargeTaxCents(stripe, pi);
+  const chargeTaxCents = chargeTaxRead ?? 0;
   const posterBase = refundToPayerCents({
     capturedCents,
     actualFeeCents: pi ? actualOrEstimatedFeeCents(pi, capturedCents) : 0,
@@ -750,40 +782,96 @@ serve(async (req) => {
   });
   const nonRefundableCents = posterBase.feeKeptCents;
   const refundableCents = posterBase.ceilingCents;
+  // JOB-455: the price the charge's tax was figured on, and what Stripe
+  // spreads a flat refund's tax reversal over (the whole capture, or a
+  // job-site charge's tax transaction total). A Checkout (automatic_tax)
+  // charge prorates over the whole capture, so its rate is tax / (capture -
+  // tax) as in refundToPayerCents; a job-site charge's transaction leaves the
+  // untaxed setup fee out (lh-money-escrow review of JOB-455 #5).
+  const piTaxMetadata = pi ? (pi.metadata as Record<string, string> | null) : null;
+  const chargeTaxedPriceCents = chargeTaxableCents({
+    capturedCents,
+    taxCents: chargeTaxCents,
+    untaxedCents: jobSiteTaxed(piTaxMetadata) ? posterBase.setupKeptCents : 0,
+    taxableCents: jobSiteTaxableCents(piTaxMetadata),
+  });
+  const flatTaxBaseCents = flatRefundTaxBaseCents({
+    metadata: piTaxMetadata,
+    capturedCents,
+    taxCents: chargeTaxCents,
+    taxableCents: chargeTaxedPriceCents,
+  });
   // Helpr Guarantee: the poster's share of the job's PRICE, never more than
   // the charge can return (the same ceiling), and none of the rush or service
-  // fee. A gift-funded or taxed charge is settled by an admin, as on the exact
-  // path: how a price-only amount divides between card and gift, and what tax
-  // the receipt would state (Q1998), are not decided. Nothing moves then.
+  // fee. A gift-funded charge is settled by an admin, as on the exact path:
+  // how a price-only amount divides between card and gift is not decided.
+  // A TAXED charge settles like any other (JOB-455): Q1998 was measured
+  // 2026-11-04 (Stripe Tax reverses a flat partial refund of an automatic_tax
+  // Checkout charge itself, prorated), and stripe-webhook _visitTaxReversal
+  // reverses a job-site (Tax API) charge's tax for each refund. Owner Q2082
+  // (a): only the tax on KEPT parts is kept, so the price share goes back
+  // with the tax charged on it (priceRefundWithTaxCents), capped at what the
+  // charge can return.
   const guaranteePriceOnly = guaranteeClaim && !exactAgreed && posterShare > 0;
   if (guaranteePriceOnly && giftAppliedCents > 0) {
     return await refuse({ error: "a Helpr Guarantee refund on a gift-funded job is settled by an admin — nothing was moved" }, 409);
   }
-  if (guaranteePriceOnly) {
-    const guaranteeTaxCents = pi ? await checkoutChargeTaxCents(stripe, pi) : 0;
-    if (guaranteeTaxCents === null || guaranteeTaxCents > 0) {
-      return await refuse({ error: "a Helpr Guarantee refund on a taxed charge is settled by an admin until Q1998 is checked — nothing was moved" }, 409);
+  // lh-money-escrow review of JOB-455 #1: a flat refund's amount depends on
+  // the charge's tax, so an unread tax never counts as none. A failed
+  // Checkout Session read is a passing 502 (the sweep or the admin retries).
+  // A recurring visit (an off-session charge, metadata type recurring_visit)
+  // has no Checkout Session: its tax is the visit job's own sales_tax_amount
+  // (charge-recurring-visits writes it from Stripe's figure, with
+  // sales_tax_rate over the base Stripe taxed). Re-review #1.
+  let flatTaxCents = chargeTaxCents;
+  let flatTaxedPriceCents = chargeTaxedPriceCents;
+  let flatBaseCents = flatTaxBaseCents;
+  // What a flat refund may return at most: the charge's own ceiling, or on a
+  // taxed visit the ceiling figured with the visit's tax, so the tax on the
+  // kept card fee is kept too (Q2082 (a); re-review #1 of the visit fix).
+  let flatCeilingCents = refundableCents;
+  if ((exactAgreed || guaranteePriceOnly) && pi) {
+    if (chargeTaxRead === null) {
+      return await refuse({ error: "could not read this charge's sales tax — nothing was moved, retry" }, 502);
+    }
+    if (piTaxMetadata?.type === "recurring_visit") {
+      const visit = visitTaxCents(job);
+      if (visit === null) {
+        return await refuse({ error: "this visit's sales tax is not recorded — nothing was moved; an admin settles it" }, 409);
+      }
+      flatTaxCents = visit.taxCents;
+      flatTaxedPriceCents = visit.taxableCents;
+      flatBaseCents = visit.taxCents > 0 && visit.taxableCents > 0 ? Math.min(capturedCents, visit.taxableCents + visit.taxCents) : capturedCents;
+      if (visit.taxCents > 0) {
+        flatCeilingCents = Math.min(refundableCents, refundToPayerCents({
+          capturedCents,
+          actualFeeCents: actualOrEstimatedFeeCents(pi, capturedCents),
+          customerFeeCents: cardCostFeeCents(job),
+          setupFeeCents: setupFeeKeptCents(job),
+          taxCents: visit.taxCents,
+          taxBaseCents: flatBaseCents,
+          // A visit is never gift-reduced: its own taxable price (0 = use the base).
+          taxableCents: visit.taxableCents,
+        }).ceilingCents);
+      }
     }
   }
   const refundCents = exactAgreed && agreement !== null
     ? agreement.amountCents + rushBackCents
     : guaranteePriceOnly
-      ? Math.max(0, Math.min(refundableCents, Math.round(perHelperBudget * 100 * posterShare)))
+      ? Math.max(0, Math.min(flatCeilingCents, priceRefundWithTaxCents({
+        priceCents: Math.round(perHelperBudget * 100 * posterShare),
+        taxCents: flatTaxCents,
+        taxableCents: flatTaxedPriceCents,
+      })))
       : Math.max(0, Math.round(refundableCents * posterShare));
-  // A TAXED charge is not settled on the exact path yet (lh-money-escrow
-  // review of the Q2298 change): how Stripe Tax records a flat partial refund
-  // of an automatic_tax Checkout charge is unchecked (Q1998), so the tax the
-  // poster's receipt would state is not known. Fails closed, as for a gift:
-  // nothing moves and an admin settles it. A tax read that fails is treated
-  // as taxed (checkoutChargeTaxCents is null then, never a silent 0).
-  if (exactAgreed) {
-    const exactTaxCents = pi ? await checkoutChargeTaxCents(stripe, pi) : 0;
-    if (exactTaxCents === null || exactTaxCents > 0) {
-      return await refuse({ error: "an agreed part refund on a taxed charge is settled by an admin until Q1998 (how Stripe Tax records a flat partial refund) is checked — nothing was moved" }, 409);
-    }
-  }
-  if (exactAgreed && refundCents > refundableCents) {
-    return await refuse({ error: `the agreed refund (${refundCents}c) is more than this charge can return (${refundableCents}c) — nothing was moved; an admin settles it` }, 409);
+  // JOB-455: a TAXED charge settles on the exact path too. Q1998 (measured
+  // 2026-11-04): Stripe Tax reverses a flat partial refund of an automatic_tax
+  // Checkout charge on its own, prorated, so the tax still kept is
+  // flatRefundTaxKeptCents below (what the refund notice records).
+  // flatCeilingCents is refundableCents, or lower on a taxed visit (never looser).
+  if (exactAgreed && refundCents > flatCeilingCents) {
+    return await refuse({ error: `the agreed refund (${refundCents}c) is more than this charge can return (${flatCeilingCents}c) — nothing was moved; an admin settles it` }, 409);
   }
 
   // Gift leg. Basis points, not dollars: the amount is computed inside
@@ -2188,9 +2276,13 @@ serve(async (req) => {
         // receipt's total. A gift's share is not on the card at all.
         keptCents: Math.max(0, capturedCents - refundCents),
         // Q2082 (a): the poster's share of the tax kept on the kept card fee.
-        // Q2298: the exact path only ever settles an untaxed charge (a taxed
-        // one is refused above until Q1998), so no tax is kept on it.
-        taxKeptCents: exactAgreed ? 0 : Math.round(posterBase.taxKeptCents * posterShare),
+        // JOB-455: a flat refund (an agreed part, a Helpr Guarantee price
+        // refund) is prorated by Stripe Tax over the charge (a job-site
+        // charge: over its tax transaction's total), so the tax kept is the
+        // charge's tax less that prorated share.
+        taxKeptCents: exactAgreed || guaranteePriceOnly
+          ? flatRefundTaxKeptCents(flatTaxCents, refundCents, flatBaseCents)
+          : Math.round(posterBase.taxKeptCents * posterShare),
         // The Helpr is named only when the decision gave them a share.
         // Q1674: a first job also keeps its one-time $2 setup fee; named last.
         // Owner 2026-10-25: no fee names; the Helpr's share and the one-time setup fee only.
@@ -2259,6 +2351,77 @@ serve(async (req) => {
     resumed: isResume,
   });
 });
+
+/**
+ * JOB-455 (re-review #1): a recurring visit's sales tax, from the visit job's
+ * own row: sales_tax_amount (dollars, Stripe's figure) and the price it was
+ * figured on, tax / sales_tax_rate (the labor, plus the poster fee on a
+ * poster-fee series). A recorded 0 is an untaxed visit. null = not recorded.
+ * An unusable rate gives taxable 0, which refunds the price alone (never more).
+ */
+function visitTaxCents(job: { sales_tax_amount?: number | string | null; sales_tax_rate?: number | string | null }): { taxCents: number; taxableCents: number } | null {
+  if (job.sales_tax_amount === null || job.sales_tax_amount === undefined || job.sales_tax_amount === "") return null;
+  const tax = Math.round(Number(job.sales_tax_amount) * 100);
+  if (!Number.isFinite(tax) || tax < 0) return null;
+  if (tax === 0) return { taxCents: 0, taxableCents: 0 };
+  const rate = Number(job.sales_tax_rate ?? 0);
+  const taxable = Number.isFinite(rate) && rate > 0 && rate <= 1 ? Math.round(tax / rate) : 0;
+  return { taxCents: tax, taxableCents: taxable };
+}
+
+/** JOB-455: the one notice each side of an agreed refund gets when it cannot settle on its own. */
+const AGREED_REFUND_HELD_TITLE = "Our team is finishing this refund";
+const AGREED_REFUND_HELD_MESSAGE = "Our team is finishing this refund. The payment stays on hold until then.";
+
+/**
+ * JOB-455: tell the poster and the Helpr of an agreed refund, ONCE per job,
+ * that our team is finishing it. The sweep hands an agreement out up to three
+ * times and an admin may retry, so a party who already has this notice for
+ * the job is skipped. Never throws: the refusal itself is already recorded.
+ */
+async function tellAgreedPartiesTeamFinishes(admin: AdminClient, agreement: RefundAgreementProof): Promise<void> {
+  try {
+    // lh-money-escrow review of JOB-455 #3: never say the payment is on hold
+    // when it already moved (a retry that lost the race to a settlement, a job
+    // already refunded or released). Unreadable = no notice.
+    const { data: jobRow, error: jobErr } = await admin
+      .from("jobs")
+      .select("payment_status")
+      .eq("id", agreement.jobId)
+      .maybeSingle();
+    if (jobErr) {
+      console.error(`[execute-dispute-split] could not read job ${agreement.jobId} before the held-refund notice:`, jobErr);
+      return;
+    }
+    const held = (jobRow as { payment_status?: string | null } | null)?.payment_status;
+    if (held !== "escrow" && held !== "payout_pending") return;
+    const parties = [agreement.posterId, agreement.helperId];
+    const { data: sent, error: readErr } = await admin
+      .from("notifications")
+      .select("user_id")
+      .eq("job_id", agreement.jobId)
+      .eq("title", AGREED_REFUND_HELD_TITLE)
+      .in("user_id", parties);
+    if (readErr) {
+      console.error(`[execute-dispute-split] could not read earlier held-refund notices for job ${agreement.jobId}:`, readErr);
+      return;
+    }
+    const already = new Set(((sent ?? []) as Array<{ user_id: string }>).map((r) => r.user_id));
+    const rows = parties.filter((id) => !already.has(id)).map((id) => ({
+      user_id: id,
+      job_id: agreement.jobId,
+      title: AGREED_REFUND_HELD_TITLE,
+      message: AGREED_REFUND_HELD_MESSAGE,
+      type: "payment",
+      link: `/jobs/${agreement.jobId}`,
+    }));
+    if (rows.length === 0) return;
+    const { error } = await admin.from("notifications").insert(rows);
+    if (error) console.error(`[execute-dispute-split] held-refund notice insert failed for job ${agreement.jobId}:`, error);
+  } catch (e) {
+    console.error(`[execute-dispute-split] held-refund notice failed for job ${agreement.jobId}:`, e);
+  }
+}
 
 /**
  * Board 141 (Q2272): the other side's RECORDED agreement, as

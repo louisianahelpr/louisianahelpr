@@ -90,10 +90,10 @@ const DesktopTopNav = () => {
           {/* Q2440: shown only while the member is online for deliveries. */}
           <DeliveryOnlinePill placement="header" />
           {/* UX-6: the one Help entry, left of the bell. */}
-          <HelpEntry />
+          <HelpEntry showLabel />
           {/* The INBOX (owner 11-15: "Merge messages and notifications into one, like Vinted does"): one icon, one
               badge, where the bell was. */}
-          <InboxButton />
+          <InboxButton showLabel />
           {/* Board 11: bell, then the member's photo. F086 (owner UI audit 11-09): it opens a small menu (Profile,
               Settings, Log out) instead of going straight to You, so a photo that is a logo (the admin account's) no
               longer reads as a home button. No photo: UserAvatar draws the initials. */}

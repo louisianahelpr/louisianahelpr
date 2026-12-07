@@ -19,6 +19,13 @@
  * @mutate src/components/job-card/JobListPage.tsx |       if (job && !jobIsUnfundedDraft(job)) { |       if (job) {
  * @mutate src/components/job-card/JobListPage.tsx |       toast(`That job is no longer in ${tab === "posted" ? "Posted" : "Working"}.`); |       void tab;
  *
+ * JOB-097 (review 12-06): a job whose bank payment is on its way is 'unpaid' with its PaymentIntent stored, in no
+ * bucket, but Posts shows it (PendingBankPayments). A link to it said "That job is no longer in Posted." right after
+ * the checkout return said it was on its way. It now lands with no notice; a cancelled one still gets the notice.
+ *
+ * @mutate src/components/job-card/JobListPage.tsx |       onList = waitsOnPostsForBank(job); |       void waitsOnPostsForBank;
+ * @mutate src/components/job-card/useManageDeepLink.ts |   !!job && jobAwaitsBankPayment(job); |   !!job;
+ *
  * 2026-10-19 (Q2205): My Posts / My Jobs became Jobs > Posted / Working, which open
  * on EVERY group, so the open-on-the-first-bucket half (and its @mutate on the
  * effect's order) went with the old screens; the notice now names the tab.
@@ -91,6 +98,13 @@ const neverPaidJob = {
   created_at: inDays(-2), date_needed: inDays(3).slice(0, 10), expires_at: inDays(2), budget: 40, category: "yard_work",
 };
 
+/** JOB-097: a bank (ACH) Checkout finished, the bank hasn't settled: 'unpaid' with the PaymentIntent stored. */
+const bankJob = {
+  id: "j-bank", title: "Pressure wash the drive", status: "open", payment_status: "unpaid", customer_id: "poster-1",
+  stripe_payment_intent_id: "pi_ach_1", created_at: inDays(-1), date_needed: inDays(6).slice(0, 10),
+  expires_at: inDays(5), budget: 90, category: "yard_work",
+};
+
 function renderAt(path: string, tab: "posted" | "applied") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
@@ -131,6 +145,28 @@ describe("Q1668: a ?job= link to a job not on the list", () => {
     renderAt("/posts?job=j-open", "posted");
     expect(await screen.findByTestId("posted-tab")).toHaveTextContent("j-open");
     expect(toastShown).not.toHaveBeenCalled();
+  });
+
+  it("JOB-097: a job whose bank payment is on its way lands with no notice (Posts shows it waiting)", async () => {
+    data.postedJobs = [waitingJob, bankJob];
+    renderAt("/posts?job=j-bank", "posted");
+    expect(await screen.findByText(/Bank payment pending/)).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(toastShown).not.toHaveBeenCalled();
+  });
+
+  it("JOB-097: the same by ?highlight=, with no 'isn't paid yet' notice", async () => {
+    data.postedJobs = [waitingJob, bankJob];
+    renderAt("/posts?highlight=j-bank", "posted");
+    expect(await screen.findByText(/Bank payment pending/)).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(toastShown).not.toHaveBeenCalled();
+  });
+
+  it("JOB-097: a cancelled job with a PaymentIntent is not waiting, so it still gets the notice", async () => {
+    data.postedJobs = [waitingJob, { ...bankJob, status: "cancelled" }];
+    renderAt("/posts?job=j-bank", "posted");
+    await waitFor(() => expect(toastShown).toHaveBeenCalledWith("That job is no longer in Posted."));
   });
 
   it("a plain open lists every group, with no notice", async () => {

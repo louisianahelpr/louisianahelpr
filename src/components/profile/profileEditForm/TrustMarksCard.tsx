@@ -4,9 +4,10 @@ import { useNavigate } from "react-router-dom";
 import { Check } from "lucide-react";
 import { identityView } from "@/lib/identityCheck";
 import type { Profile } from "./types";
-import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
-import { PayoutSetupPausedNotice } from "@/components/payouts/PayoutSetupPausedNotice";
+import type { ReactNode } from "react";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
+import { usePayoutSetupBlock, usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
 
 /**
  * Board 41, TRUST MARKS: the three things that make neighbors trust a profile,
@@ -20,6 +21,16 @@ import { wordInLang } from "@/lib/i18n/inLang";
  *   - Payout bank: from profiles.stripe_payouts_enabled: "Added", else "Set up",
  *     which opens Money, where payouts are set up.
  */
+/**
+ * FTU-0619 (fix queue 1203): an unfinished payout bank while setup is not offered. When setup waits on a first hire or
+ * sale the row says so ("Later" alone said nothing), so the notice that used to sit under the list is gone. Setup off
+ * for everyone keeps "Later" (owner 10-25). Asked only on that row, as the notice did.
+ */
+function PayoutLaterState() {
+  useLanguage();
+  return <>{usePayoutSetupBlock() === "needs_hire" ? wordInLang("acct.trust.bankAfterFirst", "After first hire or sale") : "Later"}</>;
+}
+
 export function TrustMarksCard({ profile, phone }: { profile: Profile | null; phone: string }) {
   const navigate = useNavigate();
   const view = identityView(profile?.idv_status);
@@ -56,7 +67,7 @@ export function TrustMarksCard({ profile, phone }: { profile: Profile | null; ph
           aria: wordInLang("pef.trustCredsAddAria", "Add a license or insurance"),
           onClick: () => navigate("/profile?tab=credentials"),
         };
-  const allRows: { key: string; label: string; done: boolean; state: string; aria?: string; onClick?: () => void }[] = [
+  const allRows: { key: string; label: string; done: boolean; state: ReactNode; aria?: string; onClick?: () => void }[] = [
     phone.trim()
       ? { key: "phone", label: "Phone", done: true, state: "Added" }
       : { key: "phone", label: "Phone", done: false, state: "Add", onClick: () => document.getElementById("phone")?.focus() },
@@ -68,7 +79,7 @@ export function TrustMarksCard({ profile, phone }: { profile: Profile | null; ph
     profile?.stripe_payouts_enabled
       ? { key: "bank", label: "Payout bank", done: true, state: "Added" }
       : bankPaused
-        ? { key: "bank", label: "Payout bank", done: false, state: "Later" }
+        ? { key: "bank", label: "Payout bank", done: false, state: <PayoutLaterState /> }
         : { key: "bank", label: "Payout bank", done: false, state: "Set up", onClick: () => navigate("/profile?tab=earnings") },
     credsRow,
   ];
@@ -103,7 +114,6 @@ export function TrustMarksCard({ profile, phone }: { profile: Profile | null; ph
           </li>
         ))}
       </ul>
-      {bankPaused && <PayoutSetupPausedNotice compact className="mt-2" />}
     </div>
   );
 }

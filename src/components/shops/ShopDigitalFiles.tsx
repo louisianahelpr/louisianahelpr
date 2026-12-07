@@ -17,6 +17,7 @@ import {
   digitalDownloadUrl,
   fetchMyDigitalFiles,
   fileSizeLabel,
+  openDigitalDownload,
   removeDigitalFile,
   uploadDigitalFile,
 } from "@/lib/shops/digitalFiles";
@@ -47,8 +48,8 @@ export default function ShopDigitalFiles({ itemId }: { itemId: string }) {
     onSettled: refresh,
   });
   const open = useMutation({
-    mutationFn: (fileId: string) => digitalDownloadUrl(fileId),
-    onSuccess: (url) => window.open(url, "_blank", "noopener"),
+    // A fresh link each tap (SHO-352): the same tab saves it on the web, the in-app browser sheet opens it in the app.
+    mutationFn: async (fileId: string) => openDigitalDownload(await digitalDownloadUrl(fileId)),
     onError: (err) => toast.error(shopsErrorMessage(err)),
   });
 

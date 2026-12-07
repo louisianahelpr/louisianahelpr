@@ -98,7 +98,7 @@ describe("board 117: Wanted near you and I have this", () => {
     // W1: the shared radio cards, in a box that can shrink below its content (min-w-0), so a long title wraps.
     const card = await within(sheet).findByRole("radio", { name: /Blue kids bike/ });
     expect(card.closest("[role=radiogroup]")?.parentElement?.className).toContain("min-w-0");
-    expect(within(sheet).getByRole("link", { name: "List something new for this" })).toHaveAttribute("href", "/declutter/sell?answer=w1&max=3000&what=Kids+bike%2C+16+inch");
+    expect(within(sheet).getByRole("link", { name: "List something new for this" })).toHaveAttribute("href", "/declutter/sell?answer=w1&max=3000&what=Kids+bike%2C+16+inch&who=Lexi+L.");
     fireEvent.click(card);
     const price = within(sheet).getByLabelText("Your price");
     expect(price).toHaveValue("30");
@@ -117,7 +117,7 @@ describe("board 117: Wanted near you and I have this", () => {
     state.listings = [];
     renderIt();
     fireEvent.click(await screen.findByRole("button", { name: "I have this" }));
-    expect(await screen.findByRole("link", { name: "List it now" })).toHaveAttribute("href", "/declutter/sell?answer=w1&max=3000&what=Kids+bike%2C+16+inch");
+    expect(await screen.findByRole("link", { name: "List it now" })).toHaveAttribute("href", "/declutter/sell?answer=w1&max=3000&what=Kids+bike%2C+16+inch&who=Lexi+L.");
     expect(screen.getByText(/it answers Lexi as soon as it's live/)).toBeInTheDocument();
   });
 

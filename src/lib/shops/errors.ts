@@ -186,6 +186,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   delivery_too_far: "That address is farther than this shop delivers. Choose pickup or another address.",
   delivery_outside_louisiana: "Enter a Louisiana address. Shops deliver in Louisiana only.",
   at_buyer_no_delivery: "Work done at your place has nothing to deliver. Choose pickup.",
+  // SHO-355 (fix queue 12-03 Q1-24): a haircut, lesson or lawn job has nothing to deliver (shop-checkout).
+  service_no_delivery: "A service has nothing to deliver. Choose pickup, or order it on its own.",
   delivery_frozen: "This order's delivery can't change now. Start a new order to change it.",
   // Helpr delivery (20261106194913, 20261106223244): a Helpr delivers at Declutter's price for the road miles.
   shop_no_helpr_delivery: "This shop doesn't offer Helpr delivery. Choose pickup.",
@@ -235,6 +237,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   talk_not_found: "This chat isn't available.",
   talk_closed: "This shop isn't on Helpr right now, so the chat is closed.",
   talk_blocked: "You can't message each other because one of you blocked the other.",
+  // SHO-386 (20261206172128): Block from a shop chat when the two share a job (block_user_and_settle would settle it).
+  talk_block_shared_job: "You have a job with this person, so nothing changed. To block them, open that job. You'll see any fee first.",
   invalid_message: "Write a message of up to 1,000 characters.",
   message_rate_limited: "Slow down a little, then send again.",
   // Shops H9 (20261105230819): reviews.
@@ -243,8 +247,12 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   comment_too_long: "Keep the review to 1,000 characters.",
   review_contact_info: "Reviews can't include phone numbers, emails or links.",
   already_reviewed: "You already reviewed this order.",
+  // SHO-354 (fix queue 12-03 Q1-24): a second "Report a problem" on the same download (shops_report_digital_problem).
+  already_reported: "You already reported this. Louisiana Helpr is looking at it.",
   // SHO-428 (20261204071406): reviews close 30 days after the handover and while a problem with the order is open.
   review_window_closed: "Reviews for this order are closed. They close 30 days after the handover, and while a problem with the order is open.",
+  // SHO-416 (20261206172033): a block between the two sides stops reviews.
+  review_blocked: "You can't review each other because one of you blocked the other.",
   // Preorders (20261108184654): the shop's settings.
   preorder_running: "This item has open preorders. You can move the ready-by date once, or change the preorder after they're done.",
   preorder_kind: "Only things you make, home-kitchen food and farm items can be preordered.",
@@ -349,6 +357,11 @@ export const SHOPS_ERROR_KEYS = {
   custom_orders_need_setup: "shb.err.customOrdersNeedSetup",
   service_no_stock: "shb.err.serviceNoStock",
   review_window_closed: "shb.err.reviewWindowClosed",
+  service_no_delivery: "shb.err.serviceNoDelivery",
+  already_reported: "shb.err.alreadyReported",
+  review_blocked: "shb.err.reviewBlocked",
+  // SHO-386 (12-06): the shop chat's block refusal lives with the chat's words (enMessages / esMessages, msg.shop.*).
+  talk_block_shared_job: "msg.shop.blockSharedJob",
 } as const satisfies Record<string, MsgKey>;
 
 /**

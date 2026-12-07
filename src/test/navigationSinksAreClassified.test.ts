@@ -220,8 +220,8 @@ const CLASSIFIED: Record<string, string> = {
   // shop_link_normalize (canonical https://www.instagram.com/, www.facebook.com/ or www.tiktok.com/@ links; the column
   // CHECKs hold the prefixes), and bound only after safeShopLinkHref re-checks that exact shape (lib/shops/links.ts).
   "components/shops/ShopSocialRow.tsx::href": "a shop link that passed safeShopLinkHref (lib/shops/links.ts): only the exact canonical https://www.instagram.com/<handle>, https://www.facebook.com/<name | profile.php?id= | people/> or https://www.tiktok.com/@<handle> shape, else null and no link renders",
-  "components/shops/ShopDigitalFiles.tsx::url": "a signed URL into the private shop-digital bucket, minted by shop-digital (download) for the file's own seller (supabase createSignedUrl, 600 s)",
-  "components/shops/ShopDigitalOrder.tsx::url": "a signed URL into the private shop-digital bucket, minted by shop-digital (download) only after shop_digital_download_path allowed this buyer (supabase createSignedUrl, 600 s)",
+  // SHO-352 (fix queue 12-03 Q1-24): the seller's Open and the buyer's Download both go through openDigitalDownload.
+  "lib/shops/digitalFiles.ts::url": "openDigitalDownload's url: digitalDownloadUrl's signed URL into the private shop-digital bucket, minted by shop-digital (download) only for the file's own seller or a buyer shop_digital_download_path allowed (supabase createSignedUrl with download, 600 s)",
   // Custom orders (20261106205852): the buyer orders the shop's price; the same shop-checkout Stripe page.
   "components/shops/ShopCustomOrderForm.tsx::url": STRIPE_EDGE_URL,
   // Custom orders (50% deposit): payOrderRest() returns shop-checkout's pay-the-rest Checkout session url (server-built).
@@ -229,6 +229,8 @@ const CLASSIFIED: Record<string, string> = {
   "pages/posts/postedJobs/RecurringVisitPayments.tsx::url": STRIPE_EDGE_URL,
   // startCardSave() returns declutter-card's Checkout (setup) session url (server-built).
   "components/declutter/DeclutterOfferPanel.tsx::url": STRIPE_EDGE_URL,
+  // FTU-0769: the bundle ask's card step calls the same startCardSave() (declutter-card's setup session url).
+  "components/declutter/BundleCardStep.tsx::url": STRIPE_EDGE_URL,
   // Phase W (11-27): the hosted half of useCheckoutPage, the page an edge function answered (checkoutPageFrom reads
   // data.url); Declutter's cart Pay (DeclutterTradeViews), the gift card checkout (pages/profile/GiftCard.tsx) and the
   // job tip (TipDialog, CompletionPrompts) open it through here now.

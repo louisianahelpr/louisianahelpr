@@ -49,6 +49,9 @@ const STRIPE_WRITE_LABELS: Array<[label: string, source: string]> = [
   ["Add your bank (with Stripe)", "src/components/PayoutSetupForm.tsx"], // stripe-connect onboard → accounts.create (run 36784893957)
   ["Complete Stripe verification", "src/components/PayoutSetupForm.tsx"], // update_onboarding → accountLinks.create
   ["Manage payouts on Stripe", "src/components/PayoutSetupForm.tsx"], // dashboard → accounts.update + login link
+  ["Fix your bank on Stripe", "src/components/PayoutSetupForm.tsx"], // FTU-0671 / JOB-326: the same dashboard button while a payout failure is open
+  ["Set up a new payout account with Stripe", "src/components/PayoutSetupForm.tsx"], // JOB-324: onboard → freshIfRejected → accounts.create
+  ["Finish with Stripe", "src/components/PayoutSetupForm.tsx"], // JOB-328: update_onboarding → accountLinks.create
   ["Set up payouts", "src/lib/awardGate.ts"], // AwardGateDialog → onboard
   // Q896: these two had no label the gate knew. The trash icon had NO
   // accessible name (the harness saw "<button>", which no RX matches) and

@@ -89,6 +89,13 @@ export const enShopOrders = {
   "shv.parishes": "Parishes served",
   "shv.openAgain": "Open my shop again",
   "shv.pause": "Pause my shop (vacation)",
+  // Fix queue 12-03 Q1-24 (SHO-352, SHO-354): digital downloads.
+  "sho.dl.openFailed": "We couldn't open the download. Try again.",
+  "sho.dl.reportedBuyer": "You reported a problem on {date}. Louisiana Helpr is looking at it, and the shop isn't paid until then.",
+  "sho.dl.reportedShop": "The buyer reported a problem with the file. Louisiana Helpr looks at it before you're paid.",
+  "sho.adminPaidShop": "Louisiana Helpr looked at the buyer's report and paid you.",
+  "sho.adminPaidBuyer": "Louisiana Helpr looked at your report and paid the shop. Questions? Contact support from the Help page.",
+  "sho.closedByHelprShopPaid": "Closed by Louisiana Helpr (shop paid)",
 } as const;
 
 addEnglish(enShopOrders);

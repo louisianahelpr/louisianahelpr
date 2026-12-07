@@ -52,29 +52,33 @@ import { HIRE_PARAM, hireGuestHref, hireOfferPath, hireTargetByHandle } from "@/
 import { isHelprTeam } from "@/lib/helprTeam";
 import { quickListHref, wantedAnswerHref } from "@/lib/declutter/wantedLinks";
 import { PublicProfileReviews, reviewTotal } from "@/components/profile/publicProfile/PublicProfileReviews";
+import { PublicProfileDeclutterReviews, declutterTrustPart } from "@/components/profile/publicProfile/PublicProfileDeclutterReviews";
 import { PublicProfileBlocked } from "@/components/profile/publicProfile/PublicProfileBlocked";
 import { useProfileJobPrice } from "@/components/profile/publicProfile/useProfileJobPrice";
 import { PublicProfileOwnerSteps } from "@/components/profile/publicProfile/PublicProfileOwnerSteps";
 import { PublicProfileSkeleton } from "@/components/profile/publicProfile/PublicProfileSkeleton";
 import { PublicProfileMemberActions } from "@/components/profile/publicProfile/PublicProfileMemberActions";
-import { PublicProfileMovingSale } from "@/components/profile/publicProfile/PublicProfileMovingSale";
+import { PublicProfileMovingSale, useMemberHasMovingSale } from "@/components/profile/publicProfile/PublicProfileMovingSale";
 import { MyJobPhotosPicker, PublicJobPhotos } from "@/components/profile/publicProfile/PublicJobPhotos";
 import { PublicProfileBio } from "@/components/profile/publicProfile/PublicProfileBio";
 import { ProfileGoneActions } from "@/components/profile/publicProfile/ProfileGoneActions";
 import { memberSinceLabel } from "@/lib/declutter/memberSince";
-import { PublicProfileTabs, activeTab, paneHiddenClass, profileTabs, type ProfileTabKey } from "@/components/profile/publicProfile/PublicProfileTabs";
+import { PublicProfileTabs, activeTab, preferredProfileTab, paneHiddenClass, profileTabs, type ProfileTabKey } from "@/components/profile/publicProfile/PublicProfileTabs";
 
 const ROBOTS = "noindex, follow";
 /** L7 (owner 11-05): search engines index a page only when its member turned "Show my profile in search engines" on. */
 const ROBOTS_SHOWN = "index, follow";
 
-/** "4.8 (12 reviews of their work) · 8 jobs done", or "" when there is nothing to say yet. FTU-0198: the stats are the
- *  Helpr side only (20261205181600), and the line says so. */
-function profileTrustLine(p: Pick<PublicProfile, "stats" | "helpr">): string {
+/** "4.8 (12 reviews of their work) · 4.9 (6 Declutter reviews) · 6 sold · 8 jobs done", or "" when there is nothing to say
+ *  yet. FTU-0198: the stats are the Helpr side only (20261205181600), and the line says so. DEC-493: Declutter reviews and sold (20261206142829). */
+function profileTrustLine(p: Pick<PublicProfile, "stats" | "helpr" | "declutter">): string {
   const parts: string[] = [];
   const n = p.stats.review_count ?? 0;
   const avg = Number(p.stats.avg_rating).toFixed(1);
   if (n > 0 && p.stats.avg_rating != null) parts.push(n === 1 ? wordInLang("pub.pp.trust1", `${avg} (1 review of their work)`, { avg }) : wordInLang("pub.pp.trustN", `${avg} (${n} reviews of their work)`, { avg, n }));
+  const dc = declutterTrustPart(p.declutter);
+  if (dc) parts.push(dc);
+  if ((p.declutter?.sold ?? 0) > 0) parts.push(wordInLang("pub.pp.dcSold", `${p.declutter!.sold} sold`, { n: p.declutter!.sold }));
   const done = p.helpr.jobs_done ?? 0;
   if (done > 0) parts.push(`${done} job${done === 1 ? "" : "s"} done`);
   return parts.join(" · ");
@@ -87,7 +91,8 @@ function guestAware(path: string, signedIn: boolean): string {
 
 function Meta({ p, handle }: { p: PublicProfile | null | undefined; handle: string | null }) {
   usePageMeta({
-    title: p ? `${p.name} on Louisiana Helpr` : "Profile — Louisiana Helpr",
+    // FTU-0218: the support account's name already says Louisiana Helpr.
+    title: p ? (isHelprTeam(p.handle) ? p.name : `${p.name} on Louisiana Helpr`) : "Profile — Louisiana Helpr",
     description: p ? `See what ${p.name} posts and does on Louisiana Helpr.` : "A member's profile on Louisiana Helpr.",
     canonical: handle ? profileLinkUrl(handle) : undefined,
     robots: p?.show_in_search === true ? ROBOTS_SHOWN : ROBOTS,
@@ -215,10 +220,12 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
   const posterReviews = p.poster?.reviews ?? [];
   const posterTotal = Math.max(p.poster?.review_total ?? 0, posterReviews.length);
   const jobPrice = useProfileJobPrice();
-  const nothing = p.listings.length + p.jobs.length + p.wanted.length + p.helpr.reviews.length + posterReviews.length + (p.helpr.jobs_done ?? 0) + work.length + skills.length + (p.bio ? 1 : 0) === 0;
+  const nothing = p.listings.length + p.jobs.length + p.wanted.length + p.helpr.reviews.length + posterReviews.length + (p.declutter?.review_total ?? 0) + (p.helpr.jobs_done ?? 0) + work.length + skills.length + (p.bio ? 1 : 0) === 0;
   const tabs = profileTabs(p, { isMe: ctaReady && isMe, skillCount: skills.length });
   const [chosen, setChosen] = useState<ProfileTabKey | null>(null);
-  const active = activeTab(tabs, chosen);
+  const [search] = useSearchParams();
+  const hasMovingSale = useMemberHasMovingSale(p.handle, viewerId, isMe);
+  const active = activeTab(tabs, chosen, preferredProfileTab(p, search.get("from"), hasMovingSale));
   const hide = (key: ProfileTabKey) => paneHiddenClass(tabs, active, key);
   return (
     // M5 (audit 11-05): from 900px the column widens so the shop and work grids are 4 across, not ~100 rows of 2.
@@ -381,6 +388,12 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
               </Button>
             )}
           </Section>
+        </Pane>
+      )}
+
+      {(p.declutter?.review_total ?? 0) > 0 && (
+        <Pane hidden={hide("reviews")}>
+          <PublicProfileDeclutterReviews d={p.declutter!} signedIn={signedIn} className={`rounded-2xl border border-border bg-card p-4 shadow-sm ${PHONE_PLAIN}`} />
         </Pane>
       )}
 
@@ -551,7 +564,21 @@ export default function PublicProfilePage() {
         // FTU-0208: someone you blocked: hidden, with Unblock, as on /user (Q367).
         <PublicProfileBlocked handle={q.data.handle} blockedUserId={q.data.blocked_user_id ?? null} currentUserId={user?.id ?? null} />
       ) : (
-        <ProfileBody p={q.data} signedIn={!!user} isMe={isMe} ctaReady={ctaReady} viewerId={user?.id ?? null} guestShell={guestShell} />
+        <>
+          <ProfileBody p={q.data} signedIn={!!user} isMe={isMe} ctaReady={ctaReady} viewerId={user?.id ?? null} guestShell={guestShell} />
+          {/* FTU-0233 (fix queue 1203): a guest sent a scam profile had no way to flag it (the Report menu is for
+              members). The support form opens on "Report someone" with the page's public handle as the subject. */}
+          {guestShell && (
+            <p className={`${PUBLIC_LINK_COLUMN} pb-8 text-center text-ds-13`} data-testid="pp-guest-report">
+              <Link
+                to={`/support?topic=report_someone&subject=${encodeURIComponent(`Profile @${q.data.handle}`)}`}
+                className="text-muted-foreground underline underline-offset-2"
+              >
+                {wordInLang("pub.reportProfile", "Report this profile")}
+              </Link>
+            </p>
+          )}
+        </>
       )}
     </>
   );

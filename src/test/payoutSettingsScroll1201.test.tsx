@@ -19,11 +19,11 @@ describe("12-1 #7: Payout settings scrolls after the Money tools menu closes", (
     const onNavigatePayment = vi.fn(() => {
       seen.push({
         menuOpen: screen.queryByRole("menu") !== null,
-        gearFocused: document.activeElement === screen.getByRole("button", { name: "Earnings settings" }),
+        gearFocused: document.activeElement === screen.getByRole("button", { name: "Money tools" }),
       });
     });
-    render(<EarningsToolsMenu onExportPdf={() => {}} onExportCsv={() => {}} onNavigatePayment={onNavigatePayment} />);
-    const gear = screen.getByRole("button", { name: "Earnings settings" });
+    render(<EarningsToolsMenu onExportPdf={() => {}} onExportCsv={() => {}} onNavigatePayment={onNavigatePayment} hasExportable />);
+    const gear = screen.getByRole("button", { name: "Money tools" });
     await act(async () => { fireEvent.keyDown(gear, { key: "Enter" }); });
     expect(screen.getByRole("menu")).toBeTruthy();
     await act(async () => { fireEvent.click(screen.getByRole("menuitem", { name: /Payout settings/ })); });
@@ -37,10 +37,10 @@ describe("12-1 #7: Payout settings scrolls after the Money tools menu closes", (
   it("the other items still return focus to the gear (only Payout settings keeps it off)", async () => {
     const onExportCsv = vi.fn();
     const onNavigatePayment = vi.fn();
-    render(<EarningsToolsMenu onExportPdf={() => {}} onExportCsv={onExportCsv} onNavigatePayment={onNavigatePayment} />);
-    const gear = screen.getByRole("button", { name: "Earnings settings" });
+    render(<EarningsToolsMenu onExportPdf={() => {}} onExportCsv={onExportCsv} onNavigatePayment={onNavigatePayment} hasExportable />);
+    const gear = screen.getByRole("button", { name: "Money tools" });
     await act(async () => { fireEvent.keyDown(gear, { key: "Enter" }); });
-    await act(async () => { fireEvent.click(screen.getByRole("menuitem", { name: /Export payouts CSV/ })); });
+    await act(async () => { fireEvent.click(screen.getByRole("menuitem", { name: /Download payouts \(CSV\)/ })); });
     expect(onExportCsv).toHaveBeenCalledTimes(1);
     expect(onNavigatePayment).not.toHaveBeenCalled();
   });

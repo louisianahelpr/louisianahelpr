@@ -118,7 +118,7 @@ describe("the split refunds EXACTLY the agreed part (Q2298)", () => {
   it("an agreed part is the amount itself; an agreed all keeps the full-refund rule", () => {
     expect(src).toContain("const exactAgreed = agreement !== null && agreement.amountCents < agreement.budgetCents;");
     // Helpr Guarantee (owner 2026-10-27): a guarantee dispute's arm sits between the two, price only.
-    expect(src).toContain("const refundCents = exactAgreed && agreement !== null ? agreement.amountCents + rushBackCents : guaranteePriceOnly ? Math.max(0, Math.min(refundableCents, Math.round(perHelperBudget * 100 * posterShare))) : Math.max(0, Math.round(refundableCents * posterShare));");
+    expect(src).toContain("const refundCents = exactAgreed && agreement !== null ? agreement.amountCents + rushBackCents : guaranteePriceOnly ? Math.max(0, Math.min(flatCeilingCents, priceRefundWithTaxCents({ priceCents: Math.round(perHelperBudget * 100 * posterShare), taxCents: flatTaxCents, taxableCents: flatTaxedPriceCents, }))) : Math.max(0, Math.round(refundableCents * posterShare));");
     expect(src).toContain("? (agreement.budgetCents - agreement.amountCents) / 100 : perHelperBudget * helperShare;");
     // Owner 2026-10-21: on an exact agreed part the rush fee comes back in the same share as the price.
     expect(src).toContain("const rushBackCents = exactAgreed && agreement !== null ? agreedRushRefundCents(rushCents, agreement.amountCents, agreement.budgetCents) : 0;");
@@ -127,7 +127,7 @@ describe("the split refunds EXACTLY the agreed part (Q2298)", () => {
   it("fails closed: another price, more than the charge returns, or a gift-funded job moves nothing", () => {
     expect(src).toContain("if (exactAgreed && agreement !== null && agreement.budgetCents !== Math.round(perHelperBudget * 100)) {");
     expect(src).toContain("if (exactAgreed && giftAppliedCents > 0) {");
-    expect(src).toContain("if (exactAgreed && refundCents > refundableCents) {");
+    expect(src).toContain("if (exactAgreed && refundCents > flatCeilingCents) {");
     expect(src).toContain("const giftShareBps = exactAgreed ? 0 :");
   });
 });

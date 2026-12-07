@@ -81,6 +81,8 @@ export interface ShopPage {
   following: boolean;
   mine: boolean;
   sos_number: string | null;
+  /** SHO-037 (20261206172709): where the owner's own number stands; null to anyone else, missing from an older server. */
+  sos_status?: "waiting" | "registered" | "not_found" | null;
   hidden: boolean | null;
   hidden_reason: string | null;
   hours: ShopHour[];

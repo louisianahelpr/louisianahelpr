@@ -5,7 +5,7 @@
  * Measured 2026-10-21: stripe-connect's onboard path reads none of them, and
  * Money shows the connect card to every member Stripe says is not connected.
  *
- * @mutate src/components/profile/EarningsTab.tsx | const showConnect = stripeAnswered && !stripeData?.connected; | const showConnect = stripeAnswered && !stripeData?.connected && !!profile?.idv_status;
+ * @mutate src/components/profile/EarningsTab.tsx | const showConnect = stripeAnswered && (!stripeData?.connected \|\| !stripeData.payouts_enabled); | const showConnect = stripeAnswered && (!stripeData?.connected \|\| !stripeData.payouts_enabled) && !!profile?.idv_status;
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
@@ -23,6 +23,6 @@ describe("payout setup is never gated", () => {
     }
   });
   it("Money shows the connect card to everyone not yet connected", () => {
-    expect(read("src/components/profile/EarningsTab.tsx")).toMatch(/const showConnect = stripeAnswered && !stripeData\?\.connected;/);
+    expect(read("src/components/profile/EarningsTab.tsx")).toMatch(/const showConnect = stripeAnswered && \(!stripeData\?\.connected \|\| !stripeData\.payouts_enabled\);/); // JOB-327: and to anyone whose setup is unfinished
   });
 });

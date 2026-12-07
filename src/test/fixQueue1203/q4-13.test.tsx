@@ -9,7 +9,7 @@
  * @mutate src/pages/info/giftGuides/GiftGuidesPhoneNav.tsx |           setSheet(false);\n |           \n
  * @mutate src/pages/info/giftGuides/DupeLink.tsx |           if (!live) return;\n          setOpen(false); |           void live;
  * @mutate src/pages/info/GiftGuides.tsx |   if (mod === "failed") { |   if (mod === "never") {
- * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |   if (ini) { |   if (false) {
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | {ini && <span className="gg-letter-ini" | {false && <span className="gg-letter-ini"
  */
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { readFileSync } from "node:fs";

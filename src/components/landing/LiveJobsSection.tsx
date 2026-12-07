@@ -91,7 +91,12 @@ export function liveJobDate(d: string | null, locale = "en-US"): string | null {
   return date.toLocaleDateString(locale, { weekday: "short", month: "short", day: "numeric" });
 }
 
-export function LiveJobsSection() {
+/**
+ * FTU-0031: `onNoJobs` is for the landing (LandingBrowseSwitch), which already draws the Declutter grid right under
+ * this section. With it, an empty read draws nothing here and tells the landing, which puts the no-jobs words on its
+ * own grid, so the same six items never show twice. Without it (alone), the Declutter grid shows here as before (D003).
+ */
+export function LiveJobsSection({ onNoJobs }: { onNoJobs?: () => void } = {}) {
   const ref = useRef<HTMLElement>(null);
   const [state, setState] = useState<State>(() => {
     const kept = keptJobs();
@@ -187,8 +192,12 @@ export function LiveJobsSection() {
   const w = (key: string, english: string) => es?.[key] ?? english;
   const priceWords = (price: string) =>
     price === "Get quotes" ? w("landing.live.getQuotes", price) : price === "Name a price" ? w("landing.live.namePrice", price) : price;
+  const noJobs = state.kind === "ok" && state.jobs.length === 0;
+  useEffect(() => {
+    if (noJobs) onNoJobs?.();
+  }, [noJobs, onNoJobs]);
   // D003 (landing design audit 11-10, High): no open job means real Declutter listings here, never an empty card.
-  if (state.kind === "ok" && state.jobs.length === 0) return <FreshDeclutterSection shell={NO_JOBS_DECLUTTER_SHELL} />;
+  if (noJobs) return onNoJobs ? null : <FreshDeclutterSection shell={NO_JOBS_DECLUTTER_SHELL} />;
   // The finished job is the grid's first card (owner 11-09, 10:31 PM: no block of its own), so the row holds it plus
   // the jobs: as many columns as cards (audit 2026-10-28 P5-6: never a half-empty row).
   const cols = 1 + (state.kind === "ok" ? Math.max(1, Math.min(state.jobs.length, LIVE_JOBS_LIMIT)) : LIVE_JOBS_LIMIT);

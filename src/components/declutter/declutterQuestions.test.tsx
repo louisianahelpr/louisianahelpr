@@ -311,12 +311,18 @@ describe("board 162: public questions", () => {
     expect(within(sheet).getByRole("button", { name: "Post answer" })).toBeEnabled();
   });
 
-  it("suggested reply with a blank: Edit only, no Send, and it says why", async () => {
+  // FTU-1781: when the listing doesn't say, the blank draft stays and Edit fills the box with it; a yes-or-no question
+  // ("Will it fit in an SUV?") also offers Yes and No. Nothing is posted either way.
+  it("suggested reply with a blank: Edit only, no Send, it says why, and a yes-or-no question offers Yes and No", async () => {
     suggest.result = { reply: "It is about ___ inches wide.", needsSeller: true };
     const sheet = await openAnswerSheet();
     expect(await within(sheet).findByText("Your listing doesn't say this. Fill in the blank before you post.")).toBeInTheDocument();
+    expect(within(sheet).getByText("It is about ___ inches wide.")).toBeInTheDocument();
     expect(within(sheet).queryByRole("button", { name: "Post this answer" })).toBeNull();
-    expect(within(sheet).getByRole("button", { name: "Edit" })).toBeInTheDocument();
+    expect(within(sheet).getByRole("button", { name: "Yes" })).toBeInTheDocument();
+    expect(within(sheet).getByRole("button", { name: "No" })).toBeInTheDocument();
+    fireEvent.click(within(sheet).getByRole("button", { name: "Edit" }));
+    expect(within(sheet).getByLabelText("Your answer")).toHaveValue("It is about ___ inches wide.");
     expect(calls.answer).toEqual([]);
   });
 

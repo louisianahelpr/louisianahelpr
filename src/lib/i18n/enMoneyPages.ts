@@ -222,6 +222,44 @@ export const enMoneyPages = {
   // DEC-285: a payout account Stripe no longer accepts was cleared, so setup is back.
   "mny.ps.cleared": "Set up payouts again to get paid. Your earlier payout account can no longer be used.",
   "mny.saleChecking": "It goes out as soon as Stripe finishes checking your bank.",
+  // Fix queue 12-3 Q5-144: the Money help box's too-short hint, the payment-problem notice's actions,
+  // and the Money tools menu.
+  "mny.h.tooShort": "Type a few more words (at least 10 letters).",
+  "mny.pp.payAgain": "Pay again",
+  "mny.pp.support": "Helpr support",
+  "mny.tools.label": "Money tools",
+  "mny.tools.taxPdf": "Download for taxes (PDF)",
+  "mny.tools.csv": "Download payouts (CSV)",
+  "mny.tools.print": "Print or save as PDF",
+  "mny.tools.payout": "Payout settings",
+  "mny.tip.notOpen": "Tips aren't open for {name} yet",
+  "mny.tip.waitsOnId": "Tips open once {name} finishes their ID check. The Tip button comes back here when they do.",
+  "mny.tip.thisHelpr": "this Helpr",
+  // Fix queue 12-3 Q5-144 FTU-0702 (range captions) and FTU-0557 (the owed line names the job).
+  "mny.r.weekCaption": "Includes this week's projection",
+  "mny.r.monthCaption": "Set a monthly goal below",
+  "mny.rc.owedFaultJob": "Card cost owed after a ruling on \"{title}\"",
+  "mny.r.weekProjectionBelow": "Your projected pay for this week is below.",
+  "mny.taxDownload": "Download for taxes",
+  // Fix queue 12-3 Q1-21: the payout card's states (JOB-324 closed or under review, JOB-328 Stripe wants more,
+  // JOB-326 a payout that came back).
+  "mny.ps.closedTitle": "Stripe closed this payout account",
+  "mny.ps.closedBody": "Set up a new one so your pay can reach you. Money you earn meanwhile is kept for you.",
+  "mny.ps.newAccount": "Set up a new payout account with Stripe",
+  "mny.ps.reviewTitle": "Stripe is reviewing your account",
+  "mny.ps.reviewBody": "This can take a few days. Money you earn meanwhile is kept for you.",
+  "mny.ps.reviewHelp": "Questions? Talk to a real person",
+  "mny.ps.graceTitle": "Stripe needs one more thing",
+  "mny.ps.graceBody": "Your payouts are on for now. Finish this before Stripe pauses them.",
+  "mny.ps.graceDue": "Due by {date}.",
+  "mny.ps.finishStripe": "Finish with Stripe",
+  "mny.ps.pfBody": "{amount} came back from bank ending {last4}.",
+  "mny.ps.pfBodyNoBank": "{amount} came back from your bank.",
+  "mny.ps.pfFix": "Fix your bank on Stripe so it can be sent again.",
+  // Fix queue 12-3 Q1-21 review (FTU-1338 / JOB-324): the Money wallet's line follows the payout card's state.
+  "mny.w.checkingWait": "Stripe is checking your bank. Nothing to do for now.",
+  "mny.w.reviewWait": "Stripe is reviewing your account. Nothing to do for now.",
+  "mny.w.closedStep": "Stripe closed this payout account.",
 } as const;
 
 addEnglish(enMoneyPages);

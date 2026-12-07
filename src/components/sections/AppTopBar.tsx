@@ -303,17 +303,23 @@ export function AppTopBar({
 export function SectionSettingsButton({ settings }: { settings: { label: string; labelKey?: MsgKey; path: string } }) {
   const navigate = useNavigate();
   const { t: tr } = useLanguage();
+  // V-034 (fix queue 1203): at desktop web width the gear also says what it is, like Help and Inbox in the top bar.
+  // useIsWebDesktop, not an lg: class, so the native WebView on a wide iPad keeps the bare 40px gear.
+  const isWebDesktop = useIsWebDesktop();
+  const label = settings.labelKey ? tr(settings.labelKey) : settings.label;
   return (
     <Button
       type="button"
       variant="ghost"
       size="icon"
-      aria-label={settings.labelKey ? tr(settings.labelKey) : settings.label}
+      aria-label={label}
+      title={label}
       data-testid="section-settings"
       onClick={() => navigate(settings.path, { replace: false })}
-      className={TABS_ROW_ICON_CLASS}
+      className={isWebDesktop ? `${TABS_ROW_ICON_CLASS} !w-auto gap-1.5 px-3` : TABS_ROW_ICON_CLASS}
     >
       <Settings aria-hidden />
+      {isWebDesktop && <span data-top-bar-word="settings" className="text-ds-14 font-semibold">{label}</span>}
     </Button>
   );
 }

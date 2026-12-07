@@ -59,7 +59,7 @@ import ShopPermitSection from "./ShopPermitSection";
 import ShopOpenIntro from "./ShopOpenIntro";
 import ShopEditPhotos from "./ShopEditPhotos";
 import { SuggestCategory } from "@/components/SuggestCategory";
-import { EMPTY, EMPTY_HOURS, FIELD_ORDER, FieldError, type FieldErrors, type FieldKey, fieldOfError, focusField, type Form, invalidProps, validate } from "./shopEditForm";
+import { EMPTY, EMPTY_HOURS, FIELD_ORDER, FieldError, type FieldErrors, type FieldKey, fieldOfError, focusField, type Form, invalidProps, ShopSosStatus, validate } from "./shopEditForm";
 import { linkBoxesFromShop, linkErrorOf, linksOnlyChange, saveLinksIfChanged, withSavedLinks } from "./shopEditForm";
 import { ShopSocialPagesFields } from "./ShopSocialPagesFields";
 
@@ -482,7 +482,7 @@ export default function ShopEditView() {
         <Label htmlFor="shop-sos">Louisiana Secretary of State number (optional)</Label>
         <Input id="shop-sos" value={form.sosNumber} maxLength={20} onChange={(e) => set("sosNumber", e.target.value)} {...invalidProps("sos", errors)} />
         <FieldError field="sos" errors={errors} />
-        <p className="text-ds-11 text-muted-foreground">Once we check it, your shop shows "Registered business". A shop without one is still welcome.</p>
+        <ShopSosStatus status={form.sosNumber.trim() === (shop.data?.sos_number ?? "") ? shop.data?.sos_status : null} />
       </div>
     ) : (
       <Button type="button" variant="outline" size="sm" className="self-start" aria-expanded={false} onClick={() => setShowSos(true)}>

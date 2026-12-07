@@ -267,7 +267,7 @@ export const enDeclutter = {
   "dsl.end.missedRefund": "Cancelled after the buyer paid. They were refunded, and your item is back on sale.",
   "dsl.end.sellerRefundFree": "Cancelled on your side after it was claimed.",
   "dsl.end.sellerRefund": "Cancelled on your side after the buyer paid. They were refunded.",
-  "dsl.end.missedFree": "The buyer didn't pick a pickup in 48 hours.",
+  "dsl.end.missedFree": "The person who claimed it didn't pick a pickup in 48 hours. It's back up.",
   "dsl.end.missed": "The buyer didn't check out in time. Nothing was charged.",
   "dsl.end.calledOff": "You called off the sale. Nothing was charged.",
   "dsl.ho.thanks": "Thanks. The Helpr can mark it picked up now.",
@@ -324,7 +324,7 @@ export const enDeclutter = {
   "decl.meetWhere": "Where you'll meet",
   "decl.card.onHold": "On hold",
   "decl.mv.sellerTools": "Seller tools",
-  "decl.mv.sellerToolsSub": "Shop sale, away mode, trades, and a friend who sells for you",
+  "decl.mv.sellerToolsSub": "Sale on all your listings, away mode, trades, and a friend who sells for you",
   "decl.cardReturn.saved": "Your card is saved. Open the item again to buy it or make an offer.",
   "decl.cardReturn.cancelled": "No card was saved.",
   // DEC-357 (audit 12-03): the item page's line under a rejected or taken-down listing.

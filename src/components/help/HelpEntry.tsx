@@ -1,6 +1,6 @@
 import { useRef, useState, type ComponentType, type ComponentProps } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { LifeBuoy } from "lucide-react";
+import { HelpCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -36,7 +36,11 @@ export function onHelpScreen(pathname: string, search: string): boolean {
  * 2026-10-30, page speed first). If that chunk cannot load, the tap goes straight to the form instead of doing nothing.
  * Guard: src/test/oneHelpEntry.test.tsx.
  */
-export function HelpEntry({ triggerClassName = "h-11 w-11" }: { triggerClassName?: string }) {
+/**
+ * V-034 (fix queue 1203): a lifebuoy alone did not say Help. The icon is a question mark, it carries a tooltip, and the
+ * desktop bar (`showLabel`) writes the word next to it.
+ */
+export function HelpEntry({ triggerClassName = "h-11 w-11", showLabel = false }: { triggerClassName?: string; showLabel?: boolean }) {
   const { user } = useCurrentUser();
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
@@ -77,13 +81,15 @@ export function HelpEntry({ triggerClassName = "h-11 w-11" }: { triggerClassName
         variant="ghost"
         size="iconCompact"
         aria-label={wordInLang("acct.help.title", "Help")}
+        title={wordInLang("acct.help.title", "Help")}
         aria-haspopup="dialog"
         aria-expanded={open}
         data-testid="help-entry"
         onClick={onTap}
-        className={cn("shrink-0 text-muted-foreground hover:text-foreground [&_svg]:size-[22px]", triggerClassName)}
+        className={cn("shrink-0 text-muted-foreground hover:text-foreground [&_svg]:size-[22px]", triggerClassName, showLabel && "!w-auto gap-1.5 px-3")}
       >
-        <LifeBuoy aria-hidden="true" />
+        <HelpCircle aria-hidden="true" />
+        {showLabel && <span data-top-bar-word="help" className="text-ds-14 font-semibold">{wordInLang("acct.help.title", "Help")}</span>}
       </Button>
       {Panel && open && (
         <Panel

@@ -8,7 +8,7 @@ import { useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { functionErrorMessage } from "@/lib/supabaseResult";
+import { functionErrorBody, functionErrorMessage } from "@/lib/supabaseResult";
 import { hapticSuccess } from "@/lib/haptics";
 import { errorToast } from "@/lib/toast";
 import { report } from "@/lib/errorLogger";
@@ -29,6 +29,9 @@ export function useGiftClaimAndReturn({ authLoading, userId }: { authLoading: bo
   // Fire the claim exactly once per token — the effect re-runs as auth settles
   // and as we strip the param, so a ref (not just the param) gates it.
   const claimedTokenRef = useRef<string | null>(null);
+  // FTU-0662: the server refused because the signed-in email isn't the one the gift was sent to (gift_email_mismatch).
+  // The tab shows an inline card saying what to do; the toast alone vanished in seconds.
+  const [wrongEmail, setWrongEmail] = useState(false);
 
 
   // ── Stripe return handling (?gift=success | ?gift=cancelled) ───────────────
@@ -101,11 +104,13 @@ export function useGiftClaimAndReturn({ authLoading, userId }: { authLoading: bo
   const claimGift = useCallback(
     async (claimToken: string) => {
       setClaiming(true);
+      setWrongEmail(false);
       try {
         const { data, error } = await supabase.functions.invoke("claim-gift-card", {
           body: { claim_token: claimToken },
         });
         if (error) {
+          if ((await functionErrorBody(error))?.code === "gift_email_mismatch") setWrongEmail(true);
           throw new Error(await functionErrorMessage(error, "Couldn't claim this gift. Please try again."));
         }
         if (data?.error) throw new Error(data.error);
@@ -168,5 +173,5 @@ export function useGiftClaimAndReturn({ authLoading, userId }: { authLoading: bo
     })();
   }, [searchParams, setSearchParams, authLoading, user?.id, claimGift]);
 
-  return { claiming, claimGift };
+  return { claiming, claimGift, wrongEmail };
 }

@@ -80,16 +80,16 @@ describe("Q2267 Wanted replies (client)", () => {
       expect(readWantedAnswer(new URLSearchParams(`answer=${W}&max=50`))).toBeNull();
       expect(readWantedAnswer(new URLSearchParams(""))).toBeNull();
     });
-    it("a live listing answers at once at the lower of the two prices", async () => {
-      h.queue.push({ data: "o9", error: null });
-      expect(await answerAfterListing(a, "i9", "live", 4500)).toEqual({ kind: "sent", cents: 3000 });
-      expect(h.calls[0]).toEqual(["declutter_wanted_reply", { p_wanted_id: W, p_item_id: "i9", p_amount_cents: 3000 }]);
-      h.queue.push({ data: "o10", error: null });
-      expect(await answerAfterListing(a, "i10", "live", 2000)).toEqual({ kind: "sent", cents: 2000 });
+    // DEC-413 (fix queue 12-03 Q1-26): a live listing no longer answers by itself; the seller is asked first, at most
+    // the lower of the two prices (the sell page's confirm sends it with replyToWanted).
+    it("a live listing asks first, offering at most the lower of the two prices, and sends nothing", () => {
+      expect(answerAfterListing(a, "live", 4500)).toEqual({ kind: "ask", cents: 3000 });
+      expect(answerAfterListing(a, "live", 2000)).toEqual({ kind: "ask", cents: 2000 });
+      expect(h.calls).toEqual([]);
     });
-    it("a listing in review, or a free one, never sends", async () => {
-      expect(await answerAfterListing(a, "i9", "pending_review", 2000)).toEqual({ kind: "checking" });
-      expect(await answerAfterListing(a, "i9", "live", null)).toEqual({ kind: "free" });
+    it("a listing in review, or a free one, never sends", () => {
+      expect(answerAfterListing(a, "pending_review", 2000)).toEqual({ kind: "checking" });
+      expect(answerAfterListing(a, "live", null)).toEqual({ kind: "free" });
       expect(h.calls).toEqual([]);
     });
   });

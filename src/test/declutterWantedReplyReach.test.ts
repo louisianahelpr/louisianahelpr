@@ -13,10 +13,11 @@
  * @mutate supabase/migrations/20261110202142_notice_titles_by_outcome_plain_words.sql |   IF i.status <> 'live' THEN\n    RAISE EXCEPTION 'item_not_available' | IF i.sale_mode <> 'offers' THEN RAISE EXCEPTION 'sale_mode_unavailable'; END IF;\n  IF i.status <> 'live' THEN\n    RAISE EXCEPTION 'item_not_available'
  * @mutate src/lib/declutter/wanted.ts |       .eq("status", "live")\n | .eq("status", "live").eq("sale_mode", "offers")\n
  * @mutate src/components/declutter/useSellFlowState.ts |   const answer = urlItemId ? null : readWantedAnswer(params); |   const answer = readWantedAnswer(params);
- * @mutate src/components/declutter/useSellFlowState.ts |           const out = await answerAfterListing(answer, id, status, form.free ? null : dollarsToCents(form.price)); |           const out = await answerAfterListing(answer, id, "live", form.free ? null : dollarsToCents(form.price));
+ * @mutate src/components/declutter/useSellFlowState.ts |         const out = answerAfterListing(answer, status, form.free ? null : dollarsToCents(form.price)); |         const out = answerAfterListing(answer, "live", form.free ? null : dollarsToCents(form.price));
  *
  * Quick-list (owner 2026-10-30): the shared sell flow answers the post only for a NEW listing made from it, after
- * publishItem, with the status publishItem returned (a listing in review never sends: answerAfterListing).
+ * publishItem, with the status publishItem returned (a listing in review never asks: answerAfterListing). DEC-413:
+ * a live one opens the confirm, and only its Send calls replyToWanted (src/test/fixQueue1203/q1-26-quicklist.test.tsx).
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -63,7 +64,7 @@ describe("declutter_wanted_reply: the listing is near the post, and any live lis
     const src = blankComments(readFileSync(join(ROOT, "src/components/declutter/useSellFlowState.ts"), "utf8"));
     expect(src).toContain("const answer = urlItemId ? null : readWantedAnswer(params);");
     const publish = src.indexOf("const status = await publishItem(id);");
-    const send = src.indexOf("await answerAfterListing(answer, id, status,");
+    const send = src.indexOf("const out = answerAfterListing(answer, status,");
     expect(publish).toBeGreaterThan(0);
     expect(send).toBeGreaterThan(publish);
   });

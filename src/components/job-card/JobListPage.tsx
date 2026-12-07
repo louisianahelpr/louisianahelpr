@@ -13,7 +13,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { useActivityData } from "@/hooks/useActivityData";
 import { ActivityDialogs } from "@/components/job-card/ActivityDialogs";
 import { ActivityOfferDialogs } from "@/components/job-card/ActivityOfferDialogs";
-import { applicantsLinkJobId, notOnPostedCopy, onPostedList, useFollowOpenCard, useManageDeepLink, useOpenWorkingDeepLink, useReviewApplicantsDeepLink } from "./useManageDeepLink";
+import { applicantsLinkJobId, notOnPostedCopy, onPostedList, waitsOnPostsForBank, useFollowOpenCard, useManageDeepLink, useOpenWorkingDeepLink, useReviewApplicantsDeepLink } from "./useManageDeepLink";
 import { useToastClearance } from "@/hooks/useToastClearance";
 import { RecurringVisitPayments } from "@/pages/posts/postedJobs/RecurringVisitPayments";
 import { PendingBankPayments } from "@/pages/posts/postedJobs/PendingBankPayments";
@@ -212,8 +212,8 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
       const job = deepLinkJobId
         ? postedJobs.find((j) => j.id === deepLinkJobId)
         : (highlightJobId ? postedJobs.find((j) => j.id === highlightJobId) : undefined);
-      // A never-paid job is in the raw list but in NO bucket (jobIsUnfundedDraft),
-      // so for this page it is not on the list either (Q1668).
+      // Q1668: a never-paid job is in no bucket; JOB-097: a bank payment on its way shows in PendingBankPayments, so no notice.
+      onList = waitsOnPostsForBank(job);
       if (job && !jobIsUnfundedDraft(job)) {
         onList = true;
         bucket = postedActivityBucket(job, pendingApplicantCounts?.[job.id] ?? 0);

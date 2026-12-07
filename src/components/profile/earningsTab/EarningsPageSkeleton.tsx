@@ -170,7 +170,7 @@ export function EarningsWalletBones({ testId = "earnings-wallet-loading" }: { te
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2.5">
           <Skeleton className="w-9 h-9 rounded-full shrink-0" />
-          <WalletGhost className="font-display font-bold leading-tight text-ds-17">Wallet</WalletGhost>
+          <WalletGhost className="font-display font-bold leading-tight text-ds-17">Your payout balance</WalletGhost>
         </div>
         <div className="h-11 w-11" />
       </div>
@@ -178,14 +178,16 @@ export function EarningsWalletBones({ testId = "earnings-wallet-loading" }: { te
         <div>
           <div className="flex items-center gap-1.5 mb-1"><Skeleton className="w-3 h-3 rounded-sm" /></div>
           <WalletGhost className={amount} style={{ letterSpacing: "-0.02em" }}>$000.00</WalletGhost>
-          <WalletGhost className="font-sans mt-1 text-ds-12">on its way · reaches your bank Mon, Nov 9</WalletGhost>
+          <WalletGhost className="font-sans mt-1 text-ds-12">sent to your bank · arrives Mon, Nov 9</WalletGhost>
         </div>
         <div className="border-l border-border/40 pl-4">
           <div className="flex items-center gap-1.5 mb-1"><Skeleton className="w-3 h-3 rounded-sm" /></div>
           <WalletGhost className={amount} style={{ letterSpacing: "-0.02em" }}>$00.00</WalletGhost>
-          <WalletGhost className="font-sans mt-1 text-ds-12">clearing soon</WalletGhost>
+          <WalletGhost className="font-sans mt-1 text-ds-12">clearing · then ready for your bank</WalletGhost>
         </div>
       </div>
+      {/* FTU-0669 / FTU-1359: WalletCard's how-you-get-paid line, so the card does not grow when it arrives. */}
+      <WalletGhost className="mt-2 text-ds-11">How you get paid: approved job pay shows in On its way, comes here 3 days after approval, then goes to your bank on its own, usually within 2 business days.</WalletGhost>
     </div>
   );
 }

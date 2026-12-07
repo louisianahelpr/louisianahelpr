@@ -72,14 +72,14 @@ export const enMoneyPages = {
   "mny.checkPayouts": "Check your payouts",
   "mny.setUpPayouts": "Set up payouts",
   // Wallet (WalletCard)
-  "mny.w.title": "Wallet",
+  "mny.w.title": "Your payout balance",
   "mny.w.refresh": "Refresh",
   "mny.w.available": "Available",
   "mny.w.pending": "Pending",
-  "mny.w.clearing": "clearing soon",
+  "mny.w.clearing": "clearing · then ready for your bank",
   "mny.w.ready": "ready to pay out",
   "mny.w.afterSetup": "goes to your bank once payout setup is done",
-  "mny.w.onWay": "on its way · reaches your bank {day}",
+  "mny.w.onWay": "sent to your bank · arrives {day}",
   "mny.w.usually": "goes to your bank on its own · usually by {day}",
   "mny.w.owed": "{amount} owed from your last instant payout's fee — it comes out of your next payment",
   "mny.w.instant": "Instant cash out",
@@ -272,6 +272,10 @@ export const enMoneyPages = {
   "mny.rc.postJob": "Post a job",
   "mny.rc.offlineTitle": "You're offline.",
   "mny.rc.offlineBody": "Your receipts will load here as soon as you're back online.",
+  // Fix queue 12-03 Q3-20 (FTU-0669 / FTU-1359 / FTU-1344): the payout balance card says what each amount is.
+  "mny.w.nothingWaiting": "ready for your bank · nothing waiting",
+  "mny.w.howPaid": "How you get paid: approved job pay shows in On its way, comes here {n} days after approval, then goes to your bank on its own, usually within 2 business days.",
+  "mny.w.heldBank": "Held until your bank is fixed",
 } as const;
 
 addEnglish(enMoneyPages);

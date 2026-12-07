@@ -440,7 +440,7 @@ export const FUN_WORDS = {
   revealBrowse: "Browse the gift guides",
   revealNoList: (name: string) => `${name} hasn't shared a wish list yet. Check back later, or browse the guides.`,
   revealMyList: "Your wish list for your Secret Santa",
-  revealMyListHelp: "Type what you'd like or paste a link from any store. We add our links, then send it to your Secret Santa.",
+  revealMyListHelp: "Type what you'd like or paste a link from any store, then tap Send my list to my Santa.",
   revealShareMine: "Send my list to my Santa",
   revealSendUpdate: "Send the update",
   revealListFull: (n: number) => `Your list is full, so ${n === 1 ? "1 saved gift wasn't" : `${n} saved gifts weren't`} added. Remove one to make room.`,

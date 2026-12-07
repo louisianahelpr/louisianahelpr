@@ -148,6 +148,19 @@ export const enJobWorking = {
   "jw.done.payNext": "Approved. Your pay goes out with the next payout.",
   "jw.done.tippedNamed": "{name} tipped you {amount}",
   "jw.done.tipped": "You got a {amount} tip",
+  // Q3-30 (fix queue 12-03): JOB-504 crew spot clock, V-124 quotes explainer, V-125 / V-136 empty tabs.
+  "jw.crewSpotLeft": "left to accept",
+  "jw.crewSpotExpired": "Spot expired",
+  "jw.crewSpotStart": "until the job starts",
+  "jw.crewSpotStarted": "The job has started",
+  "jw.crewSpotNote": "If you don't accept in time, your spot goes to someone else. No strike.",
+  "jw.quotesSectionTitle": "Your quote requests",
+  "jw.quotesNoneTitle": "Not sure what to pay? Ask for quotes.",
+  "jw.quotesNoneBody": "Describe the job, and local people who do this kind of work send you their price. Asking is free, and you don't have to accept any.",
+  "jw.quotesAskButton": "Ask for quotes",
+  "jw.emptyWorkingTitle": "You haven't applied to any jobs yet",
+  "jw.emptyPostedBody": "Need a hand? Post a job, like mowing, moving or cleaning, and local people can offer to do it. You pay when you hire (by card) or when you post (by bank).",
+  "jw.emptyWorkingBody": "Neighbors post paid jobs like moving furniture or yard work. Apply to one and it shows up here, so you can follow it until you're paid.",
 } as const;
 
 addEnglish(enJobWorking);

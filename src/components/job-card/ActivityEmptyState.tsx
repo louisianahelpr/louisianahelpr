@@ -129,7 +129,8 @@ export function ActivityEmptyState({
     : quotesEmpty
     ? wordInLang("jw.emptyQuotesTitle", "Nothing here yet")
     : isLiveEmpty
-    ? (isPosted ? "Nothing posted yet" : "No jobs yet")
+    // V-136 (audit 12-03): "No jobs yet" read as if the site had no jobs at all. It says whose list this is.
+    ? (isPosted ? "Nothing posted yet" : wordInLang("jw.emptyWorkingTitle", "You haven't applied to any jobs yet"))
     : isPosted && !hasSearch && POSTED_EMPTY_TITLE[statusFilter] ? POSTED_EMPTY_TITLE[statusFilter]
     : "No jobs in this view";
   // Cross-tab nudge: posted-empty hints at the helper side, applied-empty
@@ -180,9 +181,11 @@ export function ActivityEmptyState({
     : bucketEmpty
     ? wordInLang("jw.emptyDoneBody", "Jobs move here once they're marked done.")
     : isLiveEmpty
+    // V-125 / V-136 (audit 12-03): say what a job is, who does it and when the money moves (the landing page's own
+    // payment line, hireSteps.ts), so a newcomer has a reason to tap the button.
     ? (isPosted
-        ? "Post a job and Helprs near you can apply."
-        : "Apply to jobs near you.")
+        ? wordInLang("jw.emptyPostedBody", "Need a hand? Post a job, like mowing, moving or cleaning, and local people can offer to do it. You pay when you hire (by card) or when you post (by bank).")
+        : wordInLang("jw.emptyWorkingBody", "Neighbors post paid jobs like moving furniture or yard work. Apply to one and it shows up here, so you can follow it until you're paid."))
     : hasSearch
       ? (searchElsewhereLine
           ? `No matches under ${activeLabel.toLowerCase()} — ${searchElsewhereLine} ${

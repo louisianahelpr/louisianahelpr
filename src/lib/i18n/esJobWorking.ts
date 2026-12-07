@@ -140,4 +140,17 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.done.payNext": "Aprobado. Su pago sale con el próximo pago.",
   "jw.done.tippedNamed": "{name} le dio una propina de {amount}",
   "jw.done.tipped": "Recibió una propina de {amount}",
+  // Q3-30 (fix queue 12-03): JOB-504 crew spot clock, V-124 quotes explainer, V-125 / V-136 empty tabs.
+  "jw.crewSpotLeft": "para aceptar",
+  "jw.crewSpotExpired": "El lugar venció",
+  "jw.crewSpotStart": "para que empiece el trabajo",
+  "jw.crewSpotStarted": "El trabajo ya empezó",
+  "jw.crewSpotNote": "Si no acepta a tiempo, su lugar pasa a otra persona. No cuenta como falta.",
+  "jw.quotesSectionTitle": "Sus pedidos de cotización",
+  "jw.quotesNoneTitle": "¿No sabe cuánto pagar? Pida cotizaciones.",
+  "jw.quotesNoneBody": "Describa el trabajo, y personas de la zona que hacen este tipo de trabajo le mandan su precio. Pedir es gratis, y no tiene que aceptar ninguna.",
+  "jw.quotesAskButton": "Pedir cotizaciones",
+  "jw.emptyWorkingTitle": "Todavía no se ha postulado a ningún trabajo",
+  "jw.emptyPostedBody": "¿Necesita ayuda? Publique un trabajo, como cortar el pasto, mudanzas o limpieza, y personas de la zona pueden ofrecerse a hacerlo. Usted paga al contratar (con tarjeta) o al publicar (por banco).",
+  "jw.emptyWorkingBody": "Los vecinos publican trabajos pagados, como mover muebles o trabajo de jardín. Postúlese a uno y aparece aquí, para que lo siga hasta que le paguen.",
 };

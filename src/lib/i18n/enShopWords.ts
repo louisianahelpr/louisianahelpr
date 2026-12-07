@@ -193,6 +193,8 @@ export const enShopWords = {
   // SHO-036 (12-03): closing a shop is refused while an order, a problem report or a payout is still open.
   "she.shop_has_open_orders": "Finish or decline your open orders before closing your shop.",
   "she.shop_has_unsettled_orders": "A buyer's problem report or a payout is still open. You can close your shop once it is settled.",
+  // SHO-511: the preorder cancel dialog's line (preorderCancelText).
+  "shw.pre.cancelBack": "You get everything you paid back: {amount}. The shop is told.",
 } as const;
 
 addEnglish(enShopWords);

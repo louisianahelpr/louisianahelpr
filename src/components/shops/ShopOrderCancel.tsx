@@ -41,7 +41,7 @@ import { fetchHandovers } from "@/lib/shops/handover";
 import { isServiceOrder } from "@/lib/shops/handoverWords";
 import { cancelPreorder, preorderCancelText } from "@/lib/shops/preorders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
-import { useLanguage } from "@/lib/i18n/language";
+import { t as tr, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopOrders";
 
 const REASON_MAX = 200;
@@ -51,10 +51,10 @@ function louisianaToday(now: number = Date.now()): string {
   return new Date(now).toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
 }
 
-/** The buyer's words for what a cancel does now. */
+/** The buyer's words for what a cancel does now (SHO-511: in the member's language). */
 function cancelQuoteText(q: CancelQuote): string {
-  if (q.unavailable) return "Cancelling a paid order isn't available yet. Please try again in a few minutes.";
-  if (!q.can_cancel) return "This order can't be cancelled any more.";
+  if (q.unavailable) return tr("sho.cx.unavailable");
+  if (!q.can_cancel) return tr("sho.cx.cannot");
   if (q.free) {
     // Builder 1 lane (11-12): shops_order_cancel_quote's refund_cents is shop_refund_amounts' NET refund (after the card
     // cost and its tax), exactly what shop_write_refund writes, so the screen says that exact amount and no cost words.
@@ -62,14 +62,14 @@ function cancelQuoteText(q: CancelQuote): string {
     const refund = q.refund_cents ?? 0;
     const paid = q.paid_cents ?? 0;
     return paid > refund
-      ? `You can still cancel for a refund. You paid ${formatCents(paid)} and get ${formatCents(refund)} back (a small card processing cost isn't refunded). The shop is told not to make it.`
-      : `You can still cancel for a refund. You get ${formatCents(refund)} back. The shop is told not to make it.`;
+      ? tr("sho.cx.freeLess", { paid: formatCents(paid), refund: formatCents(refund) })
+      : tr("sho.cx.free", { refund: formatCents(refund) });
   }
   // A late cancel of a Helpr delivery no Helpr has picked up yet gives the delivery back (refund_cents > 0).
   if ((q.refund_cents ?? 0) > 0) {
-    return `The time to cancel for a refund is over. If you cancel now, you get ${formatCents(q.refund_cents ?? 0)} back for the delivery and the shop is paid for the order.`;
+    return tr("sho.cx.lateDelivery", { refund: formatCents(q.refund_cents ?? 0) });
   }
-  return "The time to cancel for a refund is over. If you cancel now, nothing is refunded and the shop is paid.";
+  return tr("sho.cx.late");
 }
 
 /** Area 07 M14: an accepted, non-preorder order whose cancel-for-a-refund time has passed (orderCancelLine's own answer). */
@@ -96,6 +96,7 @@ function useOpenOrder(order: ShopOrder): { cancellable: boolean; markedReady: bo
 
 export function BuyerCancelOrder({ order }: { order: ShopOrder }) {
   const qc = useQueryClient();
+  useLanguage();
   const [asking, setAsking] = useState(false);
   const [changed, setChanged] = useState(false);
   const { cancellable } = useOpenOrder(order);
@@ -113,9 +114,7 @@ export function BuyerCancelOrder({ order }: { order: ShopOrder }) {
   const cancel = useMutation({
     mutationFn: (expect: "free" | "late") => buyerCancelOrder(order.id, expect),
     onSuccess: ({ refundCents }) => {
-      toast.success(refundCents > 0
-        ? `Order cancelled. ${formatCents(refundCents)} is on its way back to your card.`
-        : "Order cancelled. Nothing is refunded; the shop is paid.");
+      toast.success(refundCents > 0 ? tr("sho.cx.doneBack", { amount: formatCents(refundCents) }) : tr("sho.cx.doneNone"));
       done();
     },
     onError: (err) => {
@@ -138,25 +137,25 @@ export function BuyerCancelOrder({ order }: { order: ShopOrder }) {
   return (
     <>
       <Button type="button" size="sm" variant="outline" onClick={() => { setChanged(false); setAsking(true); }} data-testid="shop-buyer-cancel">
-        {refundOver ? "Cancel order (refund time over)" : "Cancel order"}
+        {refundOver ? tr("sho.cx.buttonOver") : tr("sho.cx.button")}
       </Button>
       <BrandConfirmDialog
         open={asking}
         onOpenChange={(o) => { if (!o) setAsking(false); }}
-        title="Cancel this order?"
-        description={quote.isLoading || !q ? (quote.isError ? shopsErrorMessage(quote.error) : "Checking the shop's cancel terms…") : cancelQuoteText(q)}
-        primaryLabel={cancel.isPending ? "Cancelling…" : q?.can_cancel && !q.free && !(q.refund_cents ?? 0) ? "Cancel without a refund" : "Cancel order"}
+        title={tr("sho.cx.title")}
+        description={quote.isLoading || !q ? (quote.isError ? shopsErrorMessage(quote.error) : tr("sho.cx.checking")) : cancelQuoteText(q)}
+        primaryLabel={cancel.isPending ? tr("sho.cx.cancelling") : q?.can_cancel && !q.free && !(q.refund_cents ?? 0) ? tr("sho.cx.noRefund") : tr("sho.cx.button")}
         primaryTone="sienna"
         primaryDisabled={cancel.isPending || !q?.can_cancel || quote.isFetching}
         onPrimary={(e) => {
           e.preventDefault();
           if (q?.can_cancel) cancel.mutate(q.free ? "free" : "late");
         }}
-        secondaryLabel="Keep it"
+        secondaryLabel={tr("sho.cx.keep")}
       >
         {changed && (
           <p className="text-ds-13 font-semibold" role="alert" data-testid="shop-cancel-terms-changed">
-            The cancel terms for this order changed while you were looking. Here's what happens now.
+            {tr("sho.cx.changed")}
           </p>
         )}
       </BrandConfirmDialog>
@@ -171,14 +170,13 @@ export function BuyerCancelOrder({ order }: { order: ShopOrder }) {
  */
 export function BuyerCancelPreorder({ order }: { order: ShopOrder }) {
   const qc = useQueryClient();
+  useLanguage();
   const [asking, setAsking] = useState(false);
   const { cancellable, markedReady } = useOpenOrder(order);
   const cancel = useMutation({
     mutationFn: () => cancelPreorder(order.id),
     onSuccess: ({ refundCents }) => {
-      toast(refundCents != null
-        ? `Preorder cancelled. ${formatCents(refundCents)} is on its way back to your card.`
-        : "Preorder cancelled. Your refund is on its way back to your card.");
+      toast(refundCents != null ? tr("sho.cx.preDoneBack", { amount: formatCents(refundCents) }) : tr("sho.cx.preDone"));
       setAsking(false);
       void qc.invalidateQueries({ queryKey: ["shops", "my-orders"] });
     },
@@ -191,20 +189,20 @@ export function BuyerCancelPreorder({ order }: { order: ShopOrder }) {
   if (!cancellable || markedReady) return null;
   return (
     <>
-      <Button type="button" size="sm" variant="outline" onClick={() => setAsking(true)}>Cancel preorder</Button>
+      <Button type="button" size="sm" variant="outline" onClick={() => setAsking(true)}>{tr("sho.cx.preButton")}</Button>
       <BrandConfirmDialog
         open={asking}
         onOpenChange={(o) => { if (!o) setAsking(false); }}
-        title="Cancel this preorder?"
+        title={tr("sho.cx.preTitle")}
         description={preorderCancelText(order, louisianaToday())}
-        primaryLabel={cancel.isPending ? "Cancelling…" : "Cancel preorder"}
+        primaryLabel={cancel.isPending ? tr("sho.cx.cancelling") : tr("sho.cx.preButton")}
         primaryTone="sienna"
         primaryDisabled={cancel.isPending}
         onPrimary={(e) => {
           e.preventDefault();
           cancel.mutate();
         }}
-        secondaryLabel="Keep it"
+        secondaryLabel={tr("sho.cx.keep")}
       />
     </>
   );
@@ -232,7 +230,7 @@ export function ShopCancelOrder({ order }: { order: ShopOrder }) {
   const act = useMutation({
     mutationFn: (what: "cancel" | "no_show") => (what === "cancel" ? shopCancelOrder(order.id, reason) : reportNoShow(order.id)),
     onSuccess: (_v, what) => {
-      toast.success(what === "cancel" ? "Order cancelled. The buyer is refunded in full." : "No-show recorded. You are paid for the order.");
+      toast.success(what === "cancel" ? t("sho.cx.shopDone") : t("sho.cx.noShowDone"));
       done();
     },
     onError: (err, what) => {
@@ -259,30 +257,30 @@ export function ShopCancelOrder({ order }: { order: ShopOrder }) {
     <div className="flex flex-wrap gap-2" data-testid="shop-cancel-actions">
       {noShowOpen && (
         <Button type="button" size="sm" variant="outline" disabled={act.isPending} onClick={() => setAsking("no_show")}>
-          {atHome ? t("sho.noShow.homeButton") : "Buyer didn't show"}
+          {atHome ? t("sho.noShow.homeButton") : t("sho.cx.noShowButton")}
         </Button>
       )}
       {/* Area 07 M1 (design audit 11-18): the shop's cancel is a text link, so the stage's one primary leads. */}
       <InlineTextButton className="text-ds-13 underline" disabled={act.isPending} onClick={() => { setReason(""); setRefusal(null); setAsking("cancel"); }} data-testid="shop-seller-cancel">
-        Cancel order
+        {t("sho.cx.button")}
       </InlineTextButton>
       <BrandConfirmDialog
         open={asking === "cancel"}
         onOpenChange={(o) => { if (!o) { setAsking(null); setRefusal(null); } }}
-        title="Cancel this accepted order?"
-        description="The buyer gets everything back. The card processing cost comes out of your next payout, and it counts as a Shops strike (3 strikes pause Shops for you)."
-        primaryLabel={act.isPending ? "Cancelling…" : "Cancel and refund"}
+        title={t("sho.cx.shopTitle")}
+        description={t("sho.cx.shopBody")}
+        primaryLabel={act.isPending ? t("sho.cx.cancelling") : t("sho.cx.shopPrimary")}
         primaryTone="sienna"
         primaryDisabled={act.isPending || reason.length > REASON_MAX}
         onPrimary={(e) => {
           e.preventDefault();
           act.mutate("cancel");
         }}
-        secondaryLabel="Keep the order"
+        secondaryLabel={t("sho.cx.keepOrder")}
       >
         <div className="space-y-1">
-          <Label htmlFor={reasonId}>Tell the buyer why (optional)</Label>
-          <Textarea id={reasonId} value={reason} maxLength={REASON_MAX} onChange={(e) => setReason(e.target.value)} placeholder="Our oven broke" aria-describedby={`${reasonId}-help`} />
+          <Label htmlFor={reasonId}>{t("sho.cx.reasonLabel")}</Label>
+          <Textarea id={reasonId} value={reason} maxLength={REASON_MAX} onChange={(e) => setReason(e.target.value)} placeholder={t("sho.cx.reasonPh")} aria-describedby={`${reasonId}-help`} />
           <p id={`${reasonId}-help`} className="text-ds-12 text-muted-foreground">{t("sho.cancel.reasonHelp")}</p>
           {refusal && <p role="alert" className="text-ds-13 font-semibold" data-testid="shop-cancel-refusal">{refusal}</p>}
         </div>
@@ -290,15 +288,15 @@ export function ShopCancelOrder({ order }: { order: ShopOrder }) {
       <BrandConfirmDialog
         open={asking === "no_show"}
         onOpenChange={(o) => { if (!o) setAsking(null); }}
-        title={atHome ? t("sho.noShow.homeTitle") : "The buyer didn't come?"}
-        description={atHome ? t("sho.noShow.homeBody") : `${isServiceOrder(order) ? "A missed appointment" : "A missed pickup"} counts as a late cancel: you are paid for the order, and the buyer gets a Shops strike. Only report this if they really didn't come.`}
-        primaryLabel={act.isPending ? "Saving…" : "Report a no-show"}
+        title={atHome ? t("sho.noShow.homeTitle") : t("sho.cx.noShowTitle")}
+        description={atHome ? t("sho.noShow.homeBody") : t(isServiceOrder(order) ? "sho.cx.noShowBodyService" : "sho.cx.noShowBody")}
+        primaryLabel={act.isPending ? t("sho.cx.saving") : t("sho.cx.report")}
         primaryDisabled={act.isPending}
         onPrimary={(e) => {
           e.preventDefault();
           act.mutate("no_show");
         }}
-        secondaryLabel="Not now"
+        secondaryLabel={t("sho.cx.notNow")}
       />
     </div>
   );

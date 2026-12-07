@@ -19,6 +19,10 @@
  * @mutate src/lib/shops/shopWords.ts |   return wordInLang(shopWordKey(english), english); |   return english;
  * @mutate src/lib/shops/errors.ts |     const words = wordInLang(`she.${code}`, text); |     const words = text;
  * @mutate src/lib/i18n/es.ts |   ...esShopWords, |
+ * @mutate src/components/shops/ShopOrderCancel.tsx |   if (!q.can_cancel) return tr("sho.cx.cannot"); |   if (!q.can_cancel) return "This order can't be cancelled any more.";
+ * @mutate src/components/shops/ShopOrderCancel.tsx | title={tr("sho.cx.title")} | title="Cancel this order?"
+ * @mutate src/components/shops/ShopOrderCancel.tsx | placeholder={t("sho.cx.reasonPh")} | placeholder="Our oven broke"
+ * @mutate src/lib/shops/preorders.ts |   return wordInLang("shw.pre.cancelBack", `You get everything you paid back: ${formatCents(back)}. The shop is told.`, { amount: formatCents(back) }); |   return `You get everything you paid back: ${formatCents(back)}. The shop is told.`;
  */
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -38,10 +42,13 @@ vi.mock("@/components/DatePickerField", () => ({
 vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeKnown: () => true }));
 const items = vi.hoisted(() => ({ fetchShopItems: vi.fn() }));
 vi.mock("@/lib/shops/items", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/items")>()), ...items }));
-const orders = vi.hoisted(() => ({ fetchOrderTerms: vi.fn(), requestOrder: vi.fn() }));
+const orders = vi.hoisted(() => ({
+  fetchOrderTerms: vi.fn(), requestOrder: vi.fn(), fetchCancelQuote: vi.fn(), buyerCancelOrder: vi.fn(), shopCancelOrder: vi.fn(), reportNoShow: vi.fn(),
+}));
 vi.mock("@/lib/shops/orders", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/orders")>()), ...orders }));
 vi.mock("@/lib/shops/variants", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/variants")>()), fetchItemOptions: async () => new Map() }));
-vi.mock("@/lib/shops/preorders", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/preorders")>()), fetchItemPreorders: async () => new Map() }));
+const preorders = vi.hoisted(() => ({ cancelPreorder: vi.fn() }));
+vi.mock("@/lib/shops/preorders", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/preorders")>()), fetchItemPreorders: async () => new Map(), ...preorders }));
 vi.mock("@/lib/shops/handover", async (orig) => ({
   ...(await orig<typeof import("@/lib/shops/handover")>()), fetchHandoverMode: async () => "porch", fetchHandovers: async () => new Map(),
 }));
@@ -56,7 +63,7 @@ vi.mock("@/components/shops/ShopReport", () => ({ ShopReportItem: () => null }))
 import ShopItemsList from "@/components/shops/ShopItemsList";
 import ShopOrderSheet from "@/components/shops/ShopOrderSheet";
 import ShopReviewOrderBar from "@/components/shops/ShopReviewOrderBar";
-import { ShopCancelOrder } from "@/components/shops/ShopOrderCancel";
+import { BuyerCancelOrder, BuyerCancelPreorder, ShopCancelOrder } from "@/components/shops/ShopOrderCancel";
 import { orderDateLine } from "@/components/shops/ShopOrderCard";
 import { ShopCartProvider } from "@/components/shops/shopCart";
 import { refundTimeLine } from "@/components/shops/shopOrderSheetWords";
@@ -69,6 +76,9 @@ import { deliveryAddressProblem } from "@/lib/shops/delivery";
 import { enShopWords } from "@/lib/i18n/enShopWords";
 import { esShopWords } from "@/lib/i18n/esShopWords";
 import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/language";
+import { enShopOrders } from "@/lib/i18n/enShopOrders";
+import { esShopOrders } from "@/lib/i18n/esShopOrders";
+import { toast } from "sonner";
 
 const EN: Record<string, string> = enShopWords;
 const ES: Record<string, string> = esShopWords;
@@ -325,5 +335,95 @@ describe("SHO-197: checkout in Spanish", () => {
       expect(ES[shopWordKey(s)], s).toBeTruthy();
     }
     expect(orderStatusLabel({ status: "held", close_reason: null, captured_at: null })).toBe("Esperando a la tienda (tarjeta retenida, no cobrada)");
+  });
+});
+
+describe("SHO-511: the cancel dialogs in Spanish (buy path)", () => {
+  const ENGLISH = /\b(the|your|you|order|pick|day|ready|card|shop|cancel|cancelled|refund|refunded|keep|buyer|paid|back|why|report|now|not|with|until|strikes?)\b/i;
+  const readAll = (root: ParentNode) => [
+    ...[...root.querySelectorAll("*")].flatMap((el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent ?? "")),
+    ...[...root.querySelectorAll("[aria-label],[placeholder]")].flatMap((el) => ["aria-label", "placeholder"].map((a) => el.getAttribute(a) ?? "")),
+  ].filter((x) => ENGLISH.test(x));
+  const accepted = (over: Record<string, unknown> = {}, line: Record<string, unknown> = { kind: "made" }) => ({
+    id: "o1", status: "accepted", ready_date: "2026-10-10", captured_at: "2026-10-09T10:00:00Z", handed_over_at: null, closed_at: null,
+    preorder_item_id: null, handover_mode: "in_person", fulfillment: "pickup", cancel_policy: "until_24h_before_ready", ready_tap_cancel: "from_day_before",
+    total_cents: 4000, shop_order_lines: [{ id: "l1", title: "x", quantity: 1, ...line }], ...over,
+  }) as unknown as ShopOrder;
+  const QUOTES = [
+    { unavailable: true, can_cancel: false },
+    { can_cancel: false },
+    { can_cancel: true, free: true, paid_cents: 4000, refund_cents: 3850 },
+    { can_cancel: true, free: true, paid_cents: 4000, refund_cents: 4000 },
+    { can_cancel: true, free: false, refund_cents: 500 },
+    { can_cancel: true, free: false, refund_cents: 0 },
+  ];
+
+  it("SHO-511: the buyer's cancel dialog, every answer it can give, and its toasts", async () => {
+    await spanish();
+    for (const q of QUOTES) {
+      orders.fetchCancelQuote.mockResolvedValue(q);
+      wrap(<BuyerCancelOrder order={accepted()} />);
+      fireEvent.click(await screen.findByTestId("shop-buyer-cancel"));
+      expect(await screen.findByText("¿Cancelar este pedido?")).toBeTruthy();
+      await screen.findByRole("button", { name: "Quedármelo" });
+      await act(async () => { await Promise.resolve(); });
+      expect(screen.queryByText(/^Revisando/), JSON.stringify(q)).toBeNull();
+      expect(readAll(document.body), JSON.stringify(q)).toEqual([]);
+      cleanup();
+    }
+    orders.fetchCancelQuote.mockResolvedValue(QUOTES[2]);
+    orders.buyerCancelOrder.mockResolvedValue({ refundCents: 3850 });
+    wrap(<BuyerCancelOrder order={accepted()} />);
+    fireEvent.click(await screen.findByTestId("shop-buyer-cancel"));
+    expect(await screen.findByText(/^Todavía puede cancelar con devolución\. Usted pagó \$40\.00 y recibe \$38\.50/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar el pedido" }));
+    await vi.waitFor(() => expect(toast.success).toHaveBeenCalledWith("Pedido cancelado. Los $38.50 van de regreso a su tarjeta."));
+  });
+
+  it("SHO-511: the buyer's preorder cancel", async () => {
+    await spanish();
+    preorders.cancelPreorder.mockResolvedValue({ refundCents: null });
+    wrap(<BuyerCancelPreorder order={accepted({ preorder_item_id: "p1" })} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Cancelar la preventa" }));
+    expect(await screen.findByText("¿Cancelar esta preventa?")).toBeTruthy();
+    expect(screen.getByText("Se le devuelve todo lo que pagó: $40.00. Se le avisa a la tienda.")).toBeTruthy();
+    expect(readAll(document.body)).toEqual([]);
+    fireEvent.click(screen.getAllByRole("button", { name: "Cancelar la preventa" }).at(-1)!);
+    await vi.waitFor(() => expect(toast).toHaveBeenCalledWith("Preventa cancelada. Su devolución va de regreso a su tarjeta."));
+  });
+
+  it("SHO-511: the shop's cancel and no-show dialogs", async () => {
+    await spanish();
+    wrap(<ShopCancelOrder order={accepted({}, { kind: "service" })} />);
+    fireEvent.click(await screen.findByRole("button", { name: "El comprador no vino" }));
+    expect(await screen.findByText("¿El comprador no vino?")).toBeTruthy();
+    expect(screen.getByText(/^Una cita perdida cuenta como una cancelación tarde/)).toBeTruthy();
+    expect(readAll(document.body)).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: "Ahora no" }));
+    fireEvent.click(await screen.findByTestId("shop-seller-cancel"));
+    expect(await screen.findByText("¿Cancelar este pedido aceptado?")).toBeTruthy();
+    expect(screen.getByPlaceholderText("Se nos descompuso el horno")).toBeTruthy();
+    expect(readAll(document.body)).toEqual([]);
+  });
+
+  it("SHO-511: English is unchanged, and every cancel key has its Spanish", async () => {
+    orders.fetchCancelQuote.mockResolvedValue(QUOTES[2]);
+    wrap(<BuyerCancelOrder order={accepted()} />);
+    fireEvent.click(await screen.findByTestId("shop-buyer-cancel"));
+    expect(await screen.findByText("You can still cancel for a refund. You paid $40.00 and get $38.50 back (a small card processing cost isn't refunded). The shop is told not to make it.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Keep it" })).toBeTruthy();
+    cleanup();
+    wrap(<BuyerCancelPreorder order={accepted({ preorder_item_id: "p1" })} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel preorder" }));
+    expect(await screen.findByText("You get everything you paid back: $40.00. The shop is told.")).toBeTruthy();
+    const EN_O: Record<string, string> = enShopOrders;
+    const ES_O: Record<string, string> = esShopOrders;
+    const keys = Object.keys(EN_O).filter((k) => k.startsWith("sho.cx."));
+    expect(keys.length).toBeGreaterThan(25);
+    for (const k of keys) {
+      expect(ES_O[k], k).toBeTruthy();
+      expect(ES_O[k], k).not.toBe(EN_O[k]);
+    }
+    expect(ES["shw.pre.cancelBack"]).toBeTruthy();
   });
 });

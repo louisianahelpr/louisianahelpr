@@ -237,6 +237,9 @@ export const enJobsHelpr = {
   "jh.empty.widenTo": "Widen to {miles} mi",
   "jh.empty.allLocations": "Show all locations",
   "jh.empty.anyDistance": "Any distance",
+  // Q3-23 review (FTU-1131): the empty feed's two buttons (EmptyFeedActions.tsx).
+  "jh.empty.postJob": "Post a job",
+  "jh.empty.notifyWhenLands": "Notify me when one lands",
 } as const;
 
 addEnglish(enJobsHelpr);

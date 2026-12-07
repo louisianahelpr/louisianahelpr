@@ -177,6 +177,27 @@ export const enJobWorking = {
   "rv.placeholderPublic": "Add a few words (shown on their profile)",
   "rv.rulesNamed": "{name} won't see your review until they leave theirs, or after 14 days. You can't change it once it's sent.",
   "rv.rules": "They won't see your review until they leave theirs, or after 14 days. You can't change it once it's sent.",
+  // Q3-23 review (FTU-0510 / FTU-0323): the "You're hired" sheet's job day (PaymentHeldDialog.tsx helprDaySteps).
+  // jw.hired.otwDetailId is drawn only while identityCheckOn() is true.
+  "jw.hired.accepted": "You accepted",
+  "jw.hired.today": "Today",
+  "jw.hired.confirmOn": "Confirm the day before {date}",
+  "jw.hired.confirm": "Confirm the day before",
+  "jw.hired.confirmDetail": "It opens on the job card the day before. If you don't confirm, the job is offered to other Helprs.",
+  "jw.hired.otw": "Tap \"I'm on my way\" when you leave",
+  "jw.hired.otwDetailId": "It turns on {hours} hours before the start, once your ID is checked. {name} sees you're coming.",
+  "jw.hired.otwDetail": "It turns on {hours} hours before the start. {name} sees you're coming.",
+  "jw.hired.poster": "The person who posted it",
+  "jw.hired.arrived": "Tap \"I've arrived\"",
+  "jw.hired.arrivedDetail": "{name} confirms it, unless your location already did.",
+  "jw.hired.start": "Add a before photo, then tap Start working",
+  "jw.hired.done": "Add an after photo, then mark it done",
+  "jw.hired.doneDetail": "You can mark it done 30 minutes after you arrive.",
+  "jw.hired.paid": "You get paid",
+  "jw.hired.paidDetail": "{name} has {hours} hours to approve it. You're paid {days} days after that, and your bank shows it within {bizDays} business days.",
+  // Q3-23 review (FTU-0421): the toast after the Job done prompt sends a review.
+  "rv.sentHeld": "Review sent. They'll see it once they review you too, or in 14 days.",
+  "rv.sentLive": "Your reviews are both live now.",
 } as const;
 
 addEnglish(enJobWorking);

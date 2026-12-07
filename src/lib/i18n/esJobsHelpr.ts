@@ -227,4 +227,6 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.empty.widenTo": "Ampliar a {miles} mi",
   "jh.empty.allLocations": "Ver todos los lugares",
   "jh.empty.anyDistance": "Cualquier distancia",
+  "jh.empty.postJob": "Publicar un trabajo",
+  "jh.empty.notifyWhenLands": "Avisarme cuando haya uno",
 };

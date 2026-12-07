@@ -3,6 +3,7 @@ import { JobActionChip, JobStepPrimaryButton } from "@/components/job-card/JobAc
 import { JobStepCard } from "@/components/job-card/JobStepCard";
 import { HelperCancelBookingDialog } from "./HelperCancelBookingDialog";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { FIRST_JOB_DAY_HELP_HREF } from "@/lib/helpSuggestions";
 import { MessageSquare, CalendarX2, CalendarClock, Clock, HelpCircle } from "lucide-react";
 import { RunningLateSheet } from "@/components/job-card/RunningLateSheet";
 import { ScheduleChangeAskDialog, usePendingScheduleChange } from "@/components/schedule/ScheduleChangeControl";
@@ -159,7 +160,7 @@ export function ConfirmedSection({ app, job, userId, initialTracking, navigate }
                 icon={HelpCircle}
                 label={wordInLang("jw.howTheDayWorks", "How the day works")}
                 tone="neutral"
-                onClick={() => navigate("/help#faq-finding-work")}
+                onClick={() => navigate(FIRST_JOB_DAY_HELP_HREF)}
               />,
               <JobActionChip
                 key="cancel"

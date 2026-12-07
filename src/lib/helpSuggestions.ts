@@ -19,6 +19,12 @@ export function helpQuestionAnchor(topic: string, index: number): string {
   return `faq-${helpTopicSlug(topic)}-q${index + 1}`;
 }
 
+/**
+ * FTU-0510 (fix queue 12-03 Q3-23 review): the confirmed card's "How the day works" opens the answer itself, not only
+ * its topic. "Your first job as a Helpr" is the 2nd Finding Work question in both languages (q3-23.test.tsx checks it).
+ */
+export const FIRST_JOB_DAY_HELP_HREF = `/help#${helpQuestionAnchor("Finding Work", 1)}`;
+
 /** Which question (0-based) of the section with anchor `sectionId` the hash targets, or null for none. */
 export function targetedQuestionIndex(hash: string | null, sectionId: string): number | null {
   if (!hash || !hash.startsWith(`${sectionId}-q`)) return null;

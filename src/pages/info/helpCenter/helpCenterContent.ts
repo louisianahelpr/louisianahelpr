@@ -365,7 +365,11 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // FTU-0510 (fix queue 12-03 Q3-23): the job day in one place, the same steps as the "You're hired" sheet
         // (PaymentHeldDialog.tsx helprDaySteps), so a first-time Helpr can plan the day.
         q: "Your first job as a Helpr: how the day works",
-        a: `Confirm the day before on the job card, or the job is offered to other Helprs. "I'm on my way" turns on ${ON_MY_WAY_LEAD_MS / 3_600_000} hours before the job starts, once your ID is checked. When you get there, tap "I've arrived", and the person who posted it confirms it unless your location already did. Add a before photo, then tap Start working. When you finish, add an after photo and mark it done. You can do that 30 minutes after you arrive. They have ${APPROVAL_WINDOW_HOURS} hours to approve it. You're paid ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} days after that, and your bank shows it ${STANDARD_PAYOUT_WINDOW}.`,
+        // Q3-23 review: the ID clause only while the identity_check switch is on (needsIdentityCheck gates On my way
+        // only then); HelpCenter subscribes (useIdentityCheckOnStore) so the getter is re-read.
+        get a() {
+          return `Confirm the day before on the job card, or the job is offered to other Helprs. "I'm on my way" turns on ${ON_MY_WAY_LEAD_MS / 3_600_000} hours before the job starts${identityCheckOn() ? ", once your ID is checked" : ""}. When you get there, tap "I've arrived", and the person who posted it confirms it unless your location already did. Add a before photo, then tap Start working. When you finish, add an after photo and mark it done. You can do that 30 minutes after you arrive. They have ${APPROVAL_WINDOW_HOURS} hours to approve it. You're paid ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} days after that, and your bank shows it ${STANDARD_PAYOUT_WINDOW}.`;
+        },
       },
       {
         q: "When do I get paid?",

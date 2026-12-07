@@ -13,7 +13,13 @@
  * - FTU-0516: the 2-hour reminder names the real path to Directions (More), in both languages.
  * - FTU-0382: a no-show repost whose date has passed says to pick a new date or cancel, and the page drops Share.
  *
- * @mutate src/components/job-card/PaymentHeldDialog.tsx |     { key: "start", label: "Add a before photo, then tap Start working", state: "later" as const }, |
+ * @mutate src/components/job-card/PaymentHeldDialog.tsx |     { key: "start", label: wordInLang("jw.hired.start", "Add a before photo, then tap Start working"), state: "later" as const }, |
+ * @mutate src/components/job-card/PaymentHeldDialog.tsx |       detail: idCheckOn\n | detail: true\n
+ * @mutate src/components/job-card/PaymentHeldDialog.tsx |       label: wordInLang("jw.hired.paid", "You get paid"), |       label: "You get paid",
+ * @mutate src/pages/info/helpCenter/helpCenterContentEs.ts | horas antes del inicio${identityCheckOn() ? ", cuando su identificación ya esté verificada" : ""}. | horas antes del inicio, cuando su identificación ya esté verificada.
+ * @mutate src/components/dashboard/EmptyFeedActions.tsx | secondary={{ label: wordInLang("jh.empty.notifyWhenLands", "Notify me when one lands"), | secondary={{ label: "Notify me when one lands",
+ * @mutate src/components/reviewPanel/reviewLiveNow.ts | wordInLang("rv.sentHeld", "Review sent. They'll see it once they review you too, or in 14 days.") | "Review sent. They'll see it once they review you too, or in 14 days."
+ * @mutate src/lib/helpSuggestions.ts | helpQuestionAnchor("Finding Work", 1) | helpQuestionAnchor("Finding Work", 0)
  * @mutate src/components/job-card/ActivityOfferDialogs.tsx | { actions.hiredPayout?.close(); actions.setPaymentHeldSide("helpr"); } | { actions.hiredPayout?.close(); }
  * @mutate src/components/job-card/ActivityEmptyState.tsx | : wordInLang("jw.empty.workingTitle", "Nothing here yet")) | : "No jobs yet")
  * @mutate src/components/job-card/jobStatusLine.ts |   applied: (n) => inLang("cl.hn.applied", `Waiting for ${n} to pick a Helpr`, { name: n }), |   applied: (n) => `${n} hasn't replied yet`,
@@ -63,9 +69,12 @@ const { enJobsSettings } = await import("@/lib/i18n/enJobsSettings");
 const { esJobsSettings } = await import("@/lib/i18n/esJobsSettings");
 const { JOBS_SETTINGS_GROUPS } = await import("@/components/profile/profileLanding/jobsSettingsGroups");
 const { setLang, ensureLangLoaded, __resetLangForTests } = await import("@/lib/i18n/language");
+const { setIdentityCheckOn } = await import("@/lib/identityCheckSwitch");
+const { EmptyFeedActions } = await import("@/components/dashboard/EmptyFeedActions");
+const { FIRST_JOB_DAY_HELP_HREF } = await import("@/lib/helpSuggestions");
 const { noticeInSpanish } = await import("../../../supabase/functions/_shared/noticeEs");
 
-afterEach(() => { cleanup(); __resetLangForTests(); toastCalls.length = 0; });
+afterEach(() => { cleanup(); __resetLangForTests(); setIdentityCheckOn(false); toastCalls.length = 0; });
 
 const ROOT = resolve(__dirname, "../../..");
 const code = (p: string) => blankComments(readFileSync(resolve(ROOT, p), "utf8"));
@@ -73,6 +82,7 @@ const wrap = (node: ReactNode) => render(<MemoryRouter>{node}</MemoryRouter>);
 
 describe("FTU-0510 / FTU-0323: the 'You're hired' sheet is the whole job day, and every new Helpr sees it", () => {
   it("FTU-0510: walks confirm, On my way (2 hours, ID), arrival, before photo, after photo (30 minutes), approval and pay", () => {
+    setIdentityCheckOn(true);
     render(<PaymentHeldDialog side="helpr" who={{ name: "Dana Guidry", dateNeeded: "2099-03-05", jobId: "j1" }} onClose={() => {}} />);
     const sheet = screen.getByTestId("what-next-sheet");
     const steps = within(sheet).getAllByRole("listitem").map((s) => s.textContent ?? "");
@@ -86,6 +96,50 @@ describe("FTU-0510 / FTU-0323: the 'You're hired' sheet is the whole job day, an
     expect(text).toContain("You can mark it done 30 minutes after you arrive.");
     expect(text).toContain("Dana has 24 hours to approve it. You're paid 3 days after that, and your bank shows it within 2 business days.");
     expect(sheet.textContent).not.toMatch(/—/);
+  });
+
+  const hiredSteps = () => within(screen.getByTestId("what-next-sheet")).getAllByRole("listitem").map((s) => s.textContent ?? "").join(" | ");
+
+  it("FTU-0510 (review): with the identity_check switch off, the sheet promises no ID step", () => {
+    setIdentityCheckOn(false);
+    render(<PaymentHeldDialog side="helpr" who={{ name: "Dana Guidry", dateNeeded: "2099-03-05", jobId: "j1" }} onClose={() => {}} />);
+    const text = hiredSteps();
+    expect(text).toContain("It turns on 2 hours before the start. Dana sees you're coming.");
+    expect(text).not.toMatch(/\bID\b/);
+  });
+
+  it("FTU-0510 (review): in Spanish every step reads Spanish, and the ID clause follows the switch", async () => {
+    await act(async () => { setLang("es"); await ensureLangLoaded(); });
+    setIdentityCheckOn(false);
+    render(<PaymentHeldDialog side="helpr" who={{ name: "Dana Guidry", dateNeeded: null, jobId: "j1" }} onClose={() => {}} />);
+    let text = hiredSteps();
+    expect(text).toContain("Usted aceptó");
+    expect(text).toContain("Confirme el día antes");
+    expect(text).toContain("Se activa 2 horas antes del inicio. Dana ve que usted va en camino.");
+    expect(text).toContain("Toque \"Ya llegué\"");
+    expect(text).toContain("Agregue una foto de antes y toque Empezar a trabajar");
+    expect(text).toContain("Puede marcarlo como hecho 30 minutos después de llegar.");
+    expect(text).toContain("Le pagan");
+    expect(text).toContain("Dana tiene 24 horas para aprobarlo. Se le paga 3 días después, y su banco lo muestra en un plazo de 2 días hábiles.");
+    expect(text).not.toMatch(/identificación|You accepted|Today|Tap |Add a|You get paid|business days|sees you're coming/);
+    cleanup();
+    setIdentityCheckOn(true);
+    render(<PaymentHeldDialog side="helpr" who={{ name: null, dateNeeded: null, jobId: "j1" }} onClose={() => {}} />);
+    text = hiredSteps();
+    expect(text).toContain("Se activa 2 horas antes del inicio, cuando su identificación ya esté verificada. La persona que lo publicó ve que usted va en camino.");
+  });
+
+  it("FTU-0510 (review): Help's answer names the ID step only while the switch is on, in both languages", () => {
+    const en = () => FAQ_SECTIONS.find((s) => s.topic === "Finding Work")!.items.find((i) => i.q.startsWith("Your first job as a Helpr"))!.a;
+    const es = () => FAQ_SECTIONS_ES.find((s) => s.topic === "Finding Work")!.items.find((i) => i.q.startsWith("Su primer trabajo como Helpr"))!.a;
+    setIdentityCheckOn(false);
+    expect(en()).toContain("turns on 2 hours before the job starts. When you get there");
+    expect(en()).not.toMatch(/\bID\b/);
+    expect(es()).toContain("se activa 2 horas antes del inicio. Al llegar");
+    expect(es()).not.toMatch(/identificación/);
+    setIdentityCheckOn(true);
+    expect(en()).toContain("turns on 2 hours before the job starts, once your ID is checked.");
+    expect(es()).toContain("se activa 2 horas antes del inicio, cuando su identificación ya esté verificada.");
   });
 
   it("FTU-0323: closing the payout pop-up opens the 'You're hired' steps", async () => {
@@ -114,7 +168,11 @@ describe("FTU-0510 / FTU-0323: the 'You're hired' sheet is the whole job day, an
     const es = FAQ_SECTIONS_ES.find((s) => s.topic === "Finding Work")!;
     expect(es.items.some((i) => i.q.startsWith("Su primer trabajo como Helpr"))).toBe(true);
     const confirmed = code("src/pages/jobs/appliedJobCard/ConfirmedSection.tsx");
-    expect(confirmed).toContain('navigate("/help#faq-finding-work")');
+    expect(confirmed).toContain("navigate(FIRST_JOB_DAY_HELP_HREF)");
+    // The chip opens the question itself: its anchor is this item's place in Finding Work, in both languages.
+    expect(FIRST_JOB_DAY_HELP_HREF).toBe("/help#faq-finding-work-q2");
+    expect(work.items[1].q).toBe("Your first job as a Helpr: how the day works");
+    expect(es.items[1].q).toBe("Su primer trabajo como Helpr: cómo es el día");
     expect(confirmed).toMatch(/key="how-the-day-works"[\s\S]{0,120}label=\{wordInLang\("jw\.howTheDayWorks", "How the day works"\)\}/);
   });
 });
@@ -157,6 +215,19 @@ describe("FTU-0249 / FTU-0337 / FTU-1131: the empty Posted and Working tabs", ()
     expect(guest).toContain('wordInLang("g.notifyWorkLands", "Notify me when work lands")');
     expect(guest).toContain('wordInLang("g.declutterWhileYouWait", "Browse Declutter while you wait")');
   });
+
+  it("FTU-1131 (review): the Jobs feed's empty buttons read Spanish in Spanish, with no English left", async () => {
+    await act(async () => { setLang("es"); await ensureLangLoaded(); });
+    wrap(<EmptyFeedActions onNotify={vi.fn()} />);
+    expect(screen.getByRole("button", { name: "Publicar un trabajo" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Avisarme cuando haya uno/ })).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/Post a job|Notify me when one lands/);
+    cleanup();
+    __resetLangForTests();
+    wrap(<EmptyFeedActions onNotify={vi.fn()} />);
+    expect(screen.getByRole("button", { name: "Post a job" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Notify me when one lands/ })).toBeTruthy();
+  });
 });
 
 describe("FTU-0325: a pending application", () => {
@@ -185,6 +256,14 @@ describe("FTU-0421: reviews say they are public, held, and final", () => {
     await sayReviewSent("r2");
     expect(toastCalls).toEqual(["Review sent. They'll see it once they review you too, or in 14 days.", "Your reviews are both live now."]);
     expect(code("src/components/CompletionPrompts.tsx")).toContain("if (insertedId) void sayReviewSent(insertedId);");
+  });
+  it("FTU-0421 (review): the toast reads Spanish for a Spanish reader", async () => {
+    await act(async () => { setLang("es"); await ensureLangLoaded(); });
+    reviewRead.visibleAt = "2099-01-01T00:00:00Z";
+    await sayReviewSent("r1");
+    reviewRead.visibleAt = new Date().toISOString();
+    await sayReviewSent("r2");
+    expect(toastCalls).toEqual(["Reseña enviada. La verán cuando le dejen la suya, o en 14 días.", "Sus reseñas ya están publicadas."]);
   });
 });
 
@@ -232,6 +311,7 @@ describe("FTU-0382: a no-show repost whose date has passed", () => {
     expect(code("src/pages/jobs/jobPage/JobPage.tsx")).toContain("!(noShowAt != null && hasJobStarted(job.date_needed, job.start_time ?? null))");
     expect(code("src/pages/jobs/jobPage/JobPageParts.tsx")).toContain("noShowStartPassed: noShowRepostedOn != null && hasJobStarted(job.date_needed, job.start_time ?? null)");
     const dialog = code("src/components/job-card/NoShowDialog.tsx");
-    expect(dialog).toContain("Next, pick a new date so Helprs can see it again, or cancel and get your money back. If you do neither, it's cancelled and refunded in full.");
+    expect(dialog).toContain("Next, pick a new date so Helprs can see it again, or cancel and get your money back. Our team is told.");
+    expect(dialog).not.toContain("If you do neither");
   });
 });

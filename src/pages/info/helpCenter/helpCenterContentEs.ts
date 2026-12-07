@@ -13,6 +13,7 @@
  * fee helpers match on. `topicEs` is the heading shown in Spanish.
  */
 import { identityCheckOn } from "@/lib/identityCheckSwitch";
+import { ON_MY_WAY_LEAD_MS } from "@/lib/onMyWayWindow";
 import {
   APPROVAL_WINDOW_HOURS,
   STANDARD_PAYOUT_DAYS_AFTER_APPROVAL,
@@ -293,7 +294,10 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "Su primer trabajo como Helpr: cómo es el día",
-        a: `Confirme el día antes en la tarjeta del trabajo, o el trabajo se ofrece a otros Helprs. "Voy en camino" se activa 2 horas antes del inicio, cuando su identificación ya esté verificada. Al llegar, toque "Ya llegué", y la persona que lo publicó lo confirma, a menos que su ubicación ya lo haya hecho. Agregue una foto de antes y toque Empezar a trabajar. Al terminar, agregue una foto de después y márquelo como hecho. Puede hacerlo 30 minutos después de llegar. Tienen ${APPROVAL_WINDOW_HOURS} horas para aprobarlo. Se le paga ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} días después, y su banco lo muestra ${STANDARD_PAYOUT_WINDOW_ES}.`,
+        // Q3-23 review: the hours come from ON_MY_WAY_LEAD_MS, and the ID clause shows only while the switch is on.
+        get a() {
+          return `Confirme el día antes en la tarjeta del trabajo, o el trabajo se ofrece a otros Helprs. "Voy en camino" se activa ${ON_MY_WAY_LEAD_MS / 3_600_000} horas antes del inicio${identityCheckOn() ? ", cuando su identificación ya esté verificada" : ""}. Al llegar, toque "Ya llegué", y la persona que lo publicó lo confirma, a menos que su ubicación ya lo haya hecho. Agregue una foto de antes y toque Empezar a trabajar. Al terminar, agregue una foto de después y márquelo como hecho. Puede hacerlo 30 minutos después de llegar. Tienen ${APPROVAL_WINDOW_HOURS} horas para aprobarlo. Se le paga ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} días después, y su banco lo muestra ${STANDARD_PAYOUT_WINDOW_ES}.`;
+        },
       },
       {
         q: "¿Cuándo me pagan?",

@@ -221,6 +221,15 @@ export const enJobsHelpr = {
   "jh.a.statusFailed": "We couldn't load these two switches.",
   "jh.a.tryAgain": "Try again",
   "jh.ib.doneAfter30": "You can mark it done 30 minutes after you arrive.",
+  "jh.offer.generic": "You got a job offer",
+  "jh.offer.directNamed": "{name} offered you this job directly. You didn't need to apply.",
+  "jh.offer.perVisit": "{amount} per visit",
+  "jh.offer.booksEvery": "Accepting books you for every visit.",
+  "jh.offer.ifAccept": "If you accept, you're booked for {when}.",
+  "jh.offer.ifAcceptSeries": "If you accept, you're booked for all {n} visits, starting {when}.",
+  "jh.offer.next": "Next you add your bank and check your ID with Stripe, one time only. The street address shows here once you're booked.",
+  "jh.offer.rules": "You confirm the day before. Cancelling within 24 hours of the start counts as a strike.",
+  "jh.offer.perVisitShort": "/visit",
 } as const;
 
 addEnglish(enJobsHelpr);

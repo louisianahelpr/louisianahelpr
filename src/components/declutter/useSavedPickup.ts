@@ -47,7 +47,7 @@ export function pickupFromPlaces(places: readonly MyPorchPlace[]): SavedPickup |
  * when every read has settled, with the address the last listing would have filled so the caller can tell that from
  * one the seller typed. A failed read is extra help lost: the form asks as it does for a first-timer.
  */
-export function useSavedPickup(userId: string | undefined, apply: (p: SavedPickup, lastAddress: string | null) => void) {
+export function useSavedPickup(userId: string | undefined, apply: (p: SavedPickup, lastAddress: string | null, fromPlaces: boolean) => void) {
   const places = useQuery({ queryKey: MY_PORCH_PLACES_KEY, queryFn: fetchMyPorchPlaces, enabled: !!userId });
   const saved = useQuery({ queryKey: ["declutter", "seller-defaults", userId], queryFn: () => fetchSellerDefaults(userId!), enabled: !!userId });
   const last = useQuery({ queryKey: ["declutter", "last-setup", userId], queryFn: () => fetchLastSetup(userId!), enabled: !!userId, staleTime: 60_000 });
@@ -66,8 +66,8 @@ export function useSavedPickup(userId: string | undefined, apply: (p: SavedPicku
   useEffect(() => {
     if (!settled || applied.current || !pickup) return;
     applied.current = true;
-    applyNow.current(pickup, lastPickup?.address ?? null);
-  }, [settled, pickup, lastPickup]);
+    applyNow.current(pickup, lastPickup?.address ?? null, !!fromPlaces);
+  }, [settled, pickup, lastPickup, fromPlaces]);
   return {
     settled,
     pickup,

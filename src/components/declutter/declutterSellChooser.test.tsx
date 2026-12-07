@@ -16,7 +16,7 @@
  *   7. POST-H17: everything reaches a 375x812 screen: the extra ways are text links in one row, never cards, and every
  *      card's line is at most 50 characters.
  *
- * @mutate src/components/declutter/DeclutterSellChooser.tsx | <Link data-sell-choice="wanted" to={WANTED_POST_PATH} className={MORE_LINK}>Post a Wanted</Link> | <ChoiceCard data-sell-choice="wanted" to={WANTED_POST_PATH} title="Post a Wanted" line="Tell sellers what you're after." />
+ * @mutate src/components/declutter/DeclutterSellChooser.tsx | <Link data-sell-choice="wanted" to={WANTED_POST_PATH} className={MORE_LINK}>{t("dsl.wh.post")}</Link> | <ChoiceCard data-sell-choice="wanted" to={WANTED_POST_PATH} title={t("dsl.wh.post")} line="Tell sellers what you're after." />
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | <button type="button" data-sell-choice="helpr" onClick={() => setExplaining(true)} className={MORE_LINK}>A Helpr lists it</button> | <ChoiceCard data-sell-choice="helpr" onClick={() => setExplaining(true)} title="Have a Helpr list it for me" line="A Helpr photographs and lists it." />
  * @mutate src/components/ui/ChoiceCard.tsx | data-compact={compact ? "" : undefined} {...rest}>\n        {body}\n      </Link> | {...rest}>\n        {body}\n      </Link>
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | line="Photos of everything; we write each one." | line="Add photos of everything, and we write each one of the listings for you."
@@ -181,7 +181,10 @@ describe("What do you want to sell?", () => {
     // Polish audit 11-27 #64: a heading, no colon.
     // @mutate src/components/declutter/DeclutterSellChooser.tsx | text-muted-foreground">More ways</span> | text-muted-foreground">More ways to sell:</span>
     expect(document.querySelector("[data-sell-other]")!.textContent).toMatch(/^More ways(?![: ])/);
-    expect(document.querySelector('[data-sell-choice="wanted"]')!.textContent).toContain("Post a Wanted");
+    // FTU-1305: "Wanted post" or plain words, never the noun "a Wanted".
+    expect(document.querySelector('[data-sell-choice="wanted"]')!.textContent).toBe("Post what you're looking for");
+    // A role query skips anything hidden, so the More ways row must really be on screen.
+    expect(screen.getByRole("link", { name: "Post what you're looking for" }).getAttribute("data-sell-choice")).toBe("wanted");
     fireEvent.click(document.querySelector('[data-sell-choice="helpr"]')!);
     const sheet = await screen.findByRole("dialog");
     for (const t of ["What the Helpr does", "What you do", "What you pay", "Who keeps the sale money", "What doesn't sell"]) expect(within(sheet).getByText(t)).toBeTruthy();

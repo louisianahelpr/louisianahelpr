@@ -50,6 +50,7 @@ const NOT_A_PAGE_HEADER: Record<string, string> = {
   "src/components/dashboard/DashboardBlockedScreen.tsx": "a blocked-account screen in place of the page",
   "src/components/landing/HeroSection.tsx": "the signed-out landing hero (locked)",
   "src/components/sponsor/Sections.tsx": "the public 25 Days sponsor page's hero (owner spec 2026-11-09): a stand-alone page brands open from a link, signed out, with its own design and no app header row",
+  "src/components/sponsor/EntrantAbout.tsx": "the public /25days page's thank-you hero after the giveaways end (FTU-1092): same stand-alone design as Sections.tsx, no app header row",
   "src/pages/sponsor/SponsorPage.tsx": "the same stand-alone 25 Days sponsor page's ended state (FTU-1143, audit 12-3): every old /25days or /sponsor link, signed out, in its own lh25 design with no app header row",
   "src/components/messages/ChatView.tsx": "sr-only conversation heading (the chat's visible title is ChatHeader's name pill)",
   "src/components/declutter/DeclutterItemView.tsx": "sr-only desktop h1 of the item's title (owner 11-20 item page polish); the visible title is the h2 beside Save and Share",

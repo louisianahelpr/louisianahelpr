@@ -298,7 +298,9 @@ describe("/holidays: lights and events in one list", () => {
     expect(ids.filter((id) => eventIds.has(id)).length).toBeGreaterThan(40);
     const headings = [...container.querySelectorAll("h2")].map((h) => h.textContent ?? "");
     expect(headings[0]).toMatch(/^Today, Friday, November 20 \(\d+\)$/);
-    expect(headings[headings.length - 1]).toMatch(/^Dates not announced yet \(\d+\)$/);
+    // V-554 (audit 12-3): the undated light displays, then the undated parades and events, each its own band.
+    expect(headings[headings.length - 2]).toMatch(/^Light displays with no set schedule \(\d+\)$/);
+    expect(headings[headings.length - 1]).toMatch(/^Parades and events, date not posted yet \(\d+\)$/);
     expect(container.querySelector("[data-holiday-count]")!.textContent).toMatch(/^\d+ light displays and \d+ events$/);
     expect(track).toHaveBeenCalledWith("page_view", { page: "holidays" });
   });
@@ -675,8 +677,11 @@ describe("Holiday Hub audit 1121 area 5: cost not listed, undated lights, prices
     expect(tbaLights.length).toBeGreaterThan(40);
     expect(tbaLights.every((i) => isHolidayLight(i))).toBe(true);
     expect((groups.find((g) => g.key === "tba")?.items ?? []).some((i) => isHolidayLight(i))).toBe(false);
-    // Polish audit 11-27 #15: on the page the undated displays and events share one band, "Dates not announced yet".
-    expect(hub().querySelector("#holidays-undated")?.textContent).toContain("Dates not announced yet");
+    // V-554 (audit 12-3, after polish audit 11-27 #15's one band): the undated displays and the undated events each
+    // have their own band, so "not announced" never heads displays that are lit most nights.
+    const page = hub();
+    expect(page.querySelector("#holidays-undated-lights")?.textContent).toContain("Light displays with no set schedule");
+    expect(page.querySelector("#holidays-undated")?.textContent).toContain("Parades and events, date not posted yet");
   });
 
   it("never shows a bare '$' as a price, and never repeats the city in the place line", () => {
@@ -764,33 +769,46 @@ describe("Holiday Hub When: Today and Next 7 days", () => {
  * meant the same thing and every card in them said "Dates TBA" (~15,000px on a phone). One open band, "Dates not
  * announced yet (n)", right after the chosen day's list, of two-line rows (name / area · price · Map · Website), no
  * "Dates TBA" on any row; a When filter (dated by definition) shows none.
- * @mutate src/content/holidayHub/holidayHub.mjs |   undated: "Dates not announced yet", |   undated: "Dates TBA",
- * @mutate src/pages/info/holidays/HolidayHub.tsx |   const undated = undatedItems.length ? [{ key: "undated", day: null, items: undatedItems }] : []; |   const undated = groups.filter((g) => g.key === "lights-tba" \|\| g.key === "tba");
+ * V-554 (audit 12-3): now two such bands, the light displays with no set schedule, then the parades and events with
+ * no date posted yet, each with its own count; together they hold every undated item.
+ * @mutate src/content/holidayHub/holidayHub.mjs |   undated: "Parades and events, date not posted yet", |   undated: "Dates TBA",
+ * @mutate src/pages/info/holidays/HolidayHub.tsx |     ...(undatedLights.length ? [{ key: "undated-lights", day: null, items: undatedLights }] : []), |     ...(undatedLights.length ? [{ key: "undated", day: null, items: undatedLights }] : []),
  * @mutate src/pages/info/holidays/HolidayHub.tsx |       {g.items.map((i) => <HolidayUndatedRow key={i.id} | {g.items.map((i) => <HolidayCard tag={null} key={i.id}
  * @mutate src/pages/info/holidays/HolidayHub.tsx |             {undated.map(section)} |             {null}
- * @mutate src/pages/info/holidays/HolidayHub.tsx | note={W.undatedNote} rows data= | note={W.undatedNote} data=
+ * @mutate src/pages/info/holidays/HolidayHub.tsx | note={g.key === "undated" ? W.undatedNote : W.undatedLightsNote} rows data= | note={g.key === "undated" ? W.undatedNote : W.undatedLightsNote} data=
  */
-describe("Holiday Hub: one undated band of two-line rows (polish audit 11-27 #15)", () => {
-  it("one open band with a count right after the day's list; rows, not cards; no 'Dates TBA' anywhere", () => {
+describe("Holiday Hub: undated bands of two-line rows (polish audit 11-27 #15; V-554 lights and events apart)", () => {
+  it("two open bands with counts right after the day's list (lights, then events); rows, not cards; no 'Dates TBA' anywhere", () => {
     const { container, unmount } = render(<MemoryRouter initialEntries={["/holidays"]}><HolidayHub /></MemoryRouter>);
-    const band = container.querySelector<HTMLElement>("section[data-holiday-undated-section]")!;
-    expect(band).not.toBeNull();
+    const lights = container.querySelector<HTMLElement>('section[data-holiday-undated-section="lights"]')!;
+    const events = container.querySelector<HTMLElement>('section[data-holiday-undated-section="events"]')!;
+    expect(lights).not.toBeNull();
+    expect(events).not.toBeNull();
+    expect(container.querySelectorAll("section[data-holiday-undated-section]").length).toBe(2);
     expect(container.querySelector("section[data-holiday-lights-tba]")).toBeNull();
     expect(container.querySelector("#holidays-tba")).toBeNull();
-    const head = band.querySelector("[data-holiday-section-toggle]")!;
-    expect(head.getAttribute("aria-expanded")).toBe("true");
-    const n = Number(/^Dates not announced yet \((\d+)\)$/.exec(head.textContent ?? "")?.[1]);
-    expect(n).toBeGreaterThan(80);
-    const rows = [...band.querySelectorAll<HTMLElement>("[data-holiday-undated]")];
-    expect(rows.length).toBe(n);
-    expect(band.querySelector("[data-holiday-rows]")).not.toBeNull();
-    for (const r of rows) {
-      expect(r.className, r.getAttribute("data-holiday-item")!).not.toMatch(/rounded|bg-card/);
-      expect(r.querySelectorAll("p").length).toBe(1); // name, then one line
+    const counts: number[] = [];
+    for (const [band, title, light] of [[lights, "Light displays with no set schedule", true], [events, "Parades and events, date not posted yet", false]] as const) {
+      const head = band.querySelector("[data-holiday-section-toggle]")!;
+      expect(head.getAttribute("aria-expanded")).toBe("true");
+      const n = Number(new RegExp(`^${title} \\((\\d+)\\)$`).exec(head.textContent ?? "")?.[1]);
+      expect(n, title).toBeGreaterThan(20);
+      counts.push(n);
+      const rows = [...band.querySelectorAll<HTMLElement>("[data-holiday-undated]")];
+      expect(rows.length).toBe(n);
+      expect(band.querySelector("[data-holiday-rows]")).not.toBeNull();
+      for (const r of rows) {
+        expect(r.className, r.getAttribute("data-holiday-item")!).not.toMatch(/rounded|bg-card/);
+        expect(r.querySelectorAll("p").length).toBe(1); // name, then one line
+        expect(isHolidayLight([...HOLIDAY_LIGHTS, ...HOLIDAY_EVENTS].find((i) => i.id === r.getAttribute("data-holiday-item"))!), r.getAttribute("data-holiday-item")!).toBe(light);
+      }
+      expect(band.textContent).not.toContain("Dates TBA");
+      expect(band.textContent).not.toContain("not announced");
     }
-    expect(band.textContent).not.toContain("Dates TBA");
+    expect(counts[0] + counts[1]).toBeGreaterThan(80);
     const dayList = container.querySelector("section[data-holiday-day-list]")!;
-    expect(band.previousElementSibling).toBe(dayList);
+    expect(lights.previousElementSibling).toBe(dayList);
+    expect(events.previousElementSibling).toBe(lights);
     unmount();
     const week = render(<MemoryRouter initialEntries={["/holidays?when=week"]}><HolidayHub /></MemoryRouter>);
     expect(week.container.querySelector("section[data-holiday-undated-section]")).toBeNull();
@@ -885,7 +903,7 @@ describe("Holiday Hub: the guides' band headers and count style (consistency aud
   it("every section header is a green band button with (n), open on arrival; a tap closes and reopens it", () => {
     const { container } = render(<MemoryRouter initialEntries={["/holidays"]}><HolidayHub /></MemoryRouter>);
     const heads = [...container.querySelectorAll<HTMLElement>("[data-holiday-page] section > h2")];
-    expect(heads.length).toBeGreaterThan(1); // the day's band and "Dates not announced yet" (polish audit 11-27 #15)
+    expect(heads.length).toBeGreaterThan(1); // the day's band and the two undated bands (polish audit 11-27 #15, V-554)
     for (const h of heads) {
       expect(h.className, h.textContent ?? "").toMatch(/\bgg-sec-toggle-h\b.*\bgg-sec-green\b/);
       const b = h.querySelector("button")!;

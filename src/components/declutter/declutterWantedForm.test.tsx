@@ -416,12 +416,12 @@ describe("the Wanted hub", () => {
     expect(await screen.findByRole("button", { name: "Post what you're looking for" })).toBeInTheDocument();
     expect(screen.queryByLabelText("Item"), "the form is not inline").toBeNull();
     expect(screen.getByRole("heading", { name: "Your Wanted posts" })).toBeInTheDocument();
-    expect(await screen.findByText("Each post lasts 30 days, and sellers near you can answer it.")).toBeInTheDocument();
+    expect(await screen.findByText("Post what you want and the most you'd pay. Sellers near you can answer for 30 days.")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Wanted near you" })).toBeInTheDocument();
-    expect(await screen.findByText(/No one near you has posted a Wanted yet/)).toBeInTheDocument();
+    expect(await screen.findByText(/No Wanted posts near you yet/)).toBeInTheDocument();
     // Q2568: each empty is Selling's empty card (icon, title, what shows here).
     expect(screen.getByText("No Wanted posts yet").closest("[data-empty-card]")).not.toBeNull();
-    expect(screen.getByText(/No one near you has posted a Wanted yet/).closest("[data-empty-card]")).not.toBeNull();
+    expect(screen.getByText(/No Wanted posts near you yet/).closest("[data-empty-card]")).not.toBeNull();
   });
 
   // The sell chooser's "Looking for something? Post a Wanted" (owner 2026-10-30) links ?post=1: the form opens at once.
@@ -468,7 +468,7 @@ describe("the Wanted hub", () => {
     expect(within(sheet).queryByRole("switch"), "no 'Let sellers near me reply' switch").toBeNull();
     for (const gone of [/Let sellers near me reply/, /Only you see your post/, /How you'd get it/, /Details/]) expect(within(sheet).queryByText(gone)).toBeNull();
     expect(within(sheet).getByText("Sellers near you see your first name and last initial, what you want and your max price, never your address.")).toBeInTheDocument();
-    expect(within(sheet).getByText("Your Wanted stays up 30 days. You can edit or close it anytime.")).toBeInTheDocument();
+    expect(within(sheet).getByText("Your Wanted post stays up 30 days. You can edit or close it anytime.")).toBeInTheDocument();
     const price = within(sheet).getByLabelText("The most you'd pay for the item (whole dollars, up to $1,000)");
     expect(price.className).toContain("--burnt-sienna");
     fireEvent.change(within(sheet).getByLabelText("Item"), { target: { value: "Kids bike, 16 inch" } });
@@ -537,7 +537,7 @@ describe("audit 11-30 #41: the Wanted hub in Spanish", () => {
       const { container } = open();
       expect(await screen.findByRole("button", { name: "Publique lo que busca" })).toBeTruthy();
       expect(await screen.findByText("Todavía no tiene publicaciones de Se busca")).toBeTruthy();
-      expect(await screen.findByText("Nadie cerca de usted ha publicado un Se busca todavía")).toBeTruthy();
+      expect(await screen.findByText("Todavía no hay publicaciones de Se busca cerca de usted")).toBeTruthy();
       expect(screen.getByText("Sus publicaciones de Se busca")).toBeTruthy();
       expect(screen.getByText("Se busca cerca de usted")).toBeTruthy();
       expect(container.textContent).not.toMatch(/Post what you're looking for|Your Wanted posts|No Wanted posts yet|Wanted near you|No one near you|Each post lasts/);

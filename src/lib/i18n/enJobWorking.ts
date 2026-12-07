@@ -142,6 +142,12 @@ export const enJobWorking = {
   "jw.crewReportAria": "Report a problem. Open a dispute about this job",
   // Q1-29 review (JOB-498): leaving an in_progress crew, where nobody can be hired into the spot.
   "jw.crewLeaveInProgress": "You're taken off this crew and the person who posted it is told now. The rest of the crew carries on.",
+  "jw.done.paidOut": "Paid out {amount} on {day}.",
+  "jw.done.paidOutNoAmount": "Approved and paid out to you.",
+  "jw.done.payGoesOut": "Approved. Your pay goes out {day}.",
+  "jw.done.payNext": "Approved. Your pay goes out with the next payout.",
+  "jw.done.tippedNamed": "{name} tipped you {amount}",
+  "jw.done.tipped": "You got a {amount} tip",
 } as const;
 
 addEnglish(enJobWorking);

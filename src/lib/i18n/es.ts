@@ -944,4 +944,17 @@ export const es: Record<MsgKey, string> = {
   "auth.inAppCopied": "Enlace copiado",
   "auth.inAppCopyFailed": "No pudimos copiar el enlace. Mantenga presionada la dirección para copiarla.",
   "home.loading": "Cargando…",
+  // Fix queue 12-03 Q3-20 (V-292 / V-293 / FTU-0282).
+  "postJob.ret.unknownHeading": "Estamos revisando su pago otra vez",
+  "postJob.ret.unknownNoRefCalm": "Es posible que su pago sí se haya hecho. Solo que no pudimos verlo desde esta página. Por favor no pague otra vez. Revise abajo el trabajo o el artículo que pagó. Si dice Pagado, ya está listo. Si le cobraron y no aparece, contacte a soporte y lo resolvemos.",
+  "postJob.ret.jobIPosted": "Un trabajo que publiqué",
+  "postJob.ret.boughtDeclutter": "Algo que compré (Declutter)",
+  "postJob.ret.seeYourJob": "Ver su trabajo",
+  "postJob.ret.nextTitle": "Qué pasa ahora",
+  "postJob.ret.nextReach": "Enviado a {n} Helprs cerca de usted.",
+  "postJob.ret.nextReachOne": "Enviado a 1 Helpr cerca de usted.",
+  "postJob.ret.nextApply": "Le avisamos en cuanto alguien se postule.",
+  "postJob.ret.nextChoose": "Vea el perfil y las reseñas de cada persona, y chatee antes de contratar.",
+  "postJob.ret.nextHoldReleased": "¿No contrató a nadie? Se libera la retención y no paga nada.",
+  "postJob.ret.nextNeverCharged": "¿No contrató a nadie? Nunca se le cobra a su tarjeta.",
 };

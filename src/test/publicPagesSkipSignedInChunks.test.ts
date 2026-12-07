@@ -20,7 +20,7 @@
  * @mutate vite.config.ts |               priority: 16.7, |               priority: 14,
  * @mutate src/pages/info/giftGuides/GiftGuideHelpr.tsx | import { Link } from "react-router-dom"; | import { Link } from "react-router-dom"; import "@/lib/matchmakerLink";
  * @mutate src/pages/info/giftGuides/GiftGuideHelpr.tsx | new URLSearchParams({ mm: "1", | new URLSearchParams({ mx: "1",
- * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx | import { LOUISIANA_HELPR_FACEBOOK } from "@/content/giftGuideConstants"; | import { sponsorPage } from "@/content/sponsorPage"; const LOUISIANA_HELPR_FACEBOOK = sponsorPage.links.facebookPage;
+ * @mutate src/pages/info/giftGuides/GiftGuideGiveawayCard.tsx | import { LOUISIANA_HELPR_FACEBOOK } from "@/content/giftGuideConstants"; | import { sponsorPage } from "@/content/sponsorPage"; const LOUISIANA_HELPR_FACEBOOK = sponsorPage.links.facebookPage;
  * @mutate vite.config.ts |               name: "sponsor-page-reads", |               name: "sponsor-page-reads-off",
  * @mutate vite.config.ts |               name: "maps-link", |               name: "maps-link-off",
  * @mutate vite.config.ts |               priority: 18 /* rolldown | priority: 16 /* rolldown

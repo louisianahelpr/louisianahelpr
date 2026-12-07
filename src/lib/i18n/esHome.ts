@@ -123,4 +123,6 @@ export const esHome: Record<keyof typeof enHome, string> = {
   "home.cu.soldAt": "Vendido · entréguelo {day} a las {time}",
   "home.cu.soldPorchAt": "Vendido · déjelo afuera para {day} a las {time}",
   "home.c.openJob": "1 trabajo abierto",
+  "home.onWaySince": "En camino desde las {time}",
+  "home.arrivedAt": "Llegó a las {time}",
 };

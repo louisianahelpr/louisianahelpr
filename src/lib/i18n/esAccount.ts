@@ -517,4 +517,16 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "acct.help.getHelpNow": "Obtener ayuda ahora",
   "acct.help.answers": "Buscar una respuesta rápida",
   "acct.help.openFailed": "La ayuda no se abrió. Toque Ayuda para intentarlo otra vez.",
+  // Fix queue 12-03 Q3-20 (FTU-1342).
+  "gc.heroHave": "Tiene {amount} para usar en Louisiana Helpr",
+  "gc.heroUse": "Úselo para contratar a una persona de la zona para una tarea, o para comprar algo en Declutter, nuestra venta de garaje local.",
+  "gc.heroHire": "Contratar ayuda con esto",
+  "gc.heroShop": "Comprar en Declutter",
+  "gc.sendHeading": "Enviar una tarjeta de regalo",
+  "gc.pill.unpaid": "Sin pagar",
+  "gc.unpaidNote": "El pago no se terminó, así que no se cobró nada.",
+  "gc.noteExample": "p. ej. {text}",
+  "gc.needWhoAndAmount": "Elija para quién es y una cantidad para seguir.",
+  "gc.needWho": "Elija para quién es para seguir.",
+  "gc.needAmount": "Elija una cantidad para seguir.",
 };

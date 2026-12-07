@@ -2676,7 +2676,8 @@ serve(async (req) => {
         // offering Tip on that card (useTipReturn, which checks the viewer is the job's poster first).
         ...surfaceRedirects(surface, {
           success_url: buildRedirectUrl(`/posts?tipped=${jobId}&tip_to=${helperId}`, isNative),
-          cancel_url: buildRedirectUrl(`/posts`, isNative),
+          // FTU-0417: backing out of the tip page reopens the same job, never a bare /posts ("Needs you", where a done job never is).
+          cancel_url: buildRedirectUrl(`/posts?job=${jobId}`, isNative),
         }, buildRedirectUrl(`/posts?tipped=${jobId}&tip_to=${helperId}`, false)),
         metadata: { job_id: jobId, tipper_id: user.id, helper_id: helperId, type: "tip" },
       }, {

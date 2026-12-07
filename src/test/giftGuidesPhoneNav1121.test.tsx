@@ -59,7 +59,8 @@ describe("the phone's gift guides menu (owner 11-21; opened by the head row's th
     // The sheet is its own chunk, loaded on the first tap (off the page's critical path).
     const sheet = await screen.findByRole("dialog");
     expect(sheet.hasAttribute("data-gift-menu-sheet")).toBe(true);
-    expect([...sheet.querySelectorAll(".gg-side-h")].map((h) => h.textContent)).toEqual(["Guides", "Deals", "Free printables", "Make it fun", "Louisiana"]);
+    // Fix queue 1203 Q3-11 (FTU-0904): a guest's sheet opens with the "Louisiana Helpr" group (what the site is, four ways in).
+    expect([...sheet.querySelectorAll(".gg-side-h")].map((h) => h.textContent)).toEqual(["Louisiana Helpr", "Guides", "Deals", "Free printables", "Make it fun", "Louisiana"]);
     // Everything the chips held is in the sheet: the guides, the deals days, the printables, and My Wish List.
     // A row's name, without its item count on the right (owner 11-22: "Number on the right"; giftGuideRailCounts1122).
     const names = within(sheet).getAllByRole("link").map((a) => a.textContent!.replace(a.querySelector(".gg-side-n")?.textContent ?? "", ""));

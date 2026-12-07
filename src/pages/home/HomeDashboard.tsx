@@ -421,7 +421,7 @@ function HomeDashboardScreen() {
                 <section data-testid="live-now" aria-label={t("home.liveNow")} className="liquid-glass p-card flex flex-col gap-1.5 border-2 border-primary">
                   <div className="flex items-center justify-between gap-3">
                     <h2 className="text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground">{t("home.liveNow")}</h2>
-                    {started && <span className="text-ds-13 font-semibold text-primary">{t("home.started", { time: started })}</span>}
+                    {started && <span className="text-ds-13 font-semibold text-primary">{t(l.arrived ? "home.arrivedAt" : "home.onWaySince", { time: started })}</span>}
                   </div>
                   <p data-testid="live-now-title" className="text-ds-18 font-bold leading-snug text-foreground line-clamp-2 [overflow-wrap:anywhere]">{l.title}</p>
                   <p className="text-ds-14 text-muted-foreground">{l.side}</p>

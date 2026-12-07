@@ -425,6 +425,11 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['The porch pickup of {any} (order {ref}) is 72 hours past its time with no porch photo and no "I got it". The money is held. See Waiting orders in Admin, Declutter.', 'La recogida en el porche de {any} (pedido {ref}) lleva 72 horas pasada su hora sin foto del porche y sin "Lo recibí". El dinero sigue retenido. Véala en Pedidos en espera, en Admin, Declutter.'],
   ["Pickup is {date} at {time}, at {place}.", "La recogida es el {date} a las {time}, en {place}."],
   ["{any}: Pickup is {date} at {time}, at {place}.", "{any}: la recogida es el {date} a las {time}, en {place}."],
+  // Fix queue 12-03 Q3-22 (20261207174354 FTU-0813): a meetup's booked notice says meeting, not pickup.
+  ["Meeting booked", "Reunión agendada"],
+  ["Meeting time changed", "Cambió la hora de la reunión"],
+  ["The meeting is {date} at {time}.", "La reunión es el {date} a las {time}."],
+  ["{any}: The meeting is {date} at {time}.", "{any}: la reunión es el {date} a las {time}."],
   // ── Shops social pages (12-03; 20261203192627 shops_admin_clear_links). {any} is the admin's reason, carried over
   // as written. Wording from the build spec's EN / ES copy. ──
   ["We took a link off your shop", "Quitamos un enlace de tu tienda"],
@@ -492,6 +497,19 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // JOB-412: auto-expire-jobs tells each applicant an expired listing closed with nobody hired.
   ["This job closed", "Este trabajo se cerró"],
   ['"{q}" closed without anyone being hired. Nothing for you to do. Keep applying.', '"{q}" se cerró sin que contrataran a nadie. No tiene que hacer nada. Siga postulándose.'],
+  // Fix queue 12-03 Q3-22 review. FTU-0469: notify_message_recipient's email for a member's message in a job thread
+  // (20261207173929) names the job. FTU-0451: a job status row's bell and push title.
+  ['{name} sent you a message about "{q}" on Louisiana Helpr. Open the conversation to read it and reply.', '{name} le envió un mensaje sobre "{q}" en Louisiana Helpr. Abra la conversación para leerlo y responder.'],
+  ["Job update", "Novedad del trabajo"],
+  // FTU-0813 (20261207174354): a porch pickup's booked notice, the seller's with the put-it-out line, each with and
+  // without the item in front. {win} is declutter_pickup_when's window ("Sat 12/5, 3–5 PM"); with no window the
+  // server writes the time as {date} at {time}.
+  ["Pickup is {win}. Put it out by then and post the porch photo.", "La recogida es el {win}. Déjelo afuera para entonces y publique la foto del porche."],
+  ["{any}: Pickup is {win}. Put it out by then and post the porch photo.", "{any}: la recogida es el {win}. Déjelo afuera para entonces y publique la foto del porche."],
+  ["Pickup is {date} at {time}. Put it out by then and post the porch photo.", "La recogida es el {date} a las {time}. Déjelo afuera para entonces y publique la foto del porche."],
+  ["{any}: Pickup is {date} at {time}. Put it out by then and post the porch photo.", "{any}: la recogida es el {date} a las {time}. Déjelo afuera para entonces y publique la foto del porche."],
+  ["Pickup is {win}.", "La recogida es el {win}."],
+  ["{any}: Pickup is {win}.", "{any}: la recogida es el {win}."],
 ];
 
 const MONTHS: Record<string, string> = {
@@ -519,6 +537,8 @@ const TOKEN_RE: Record<string, string> = {
 
   // Q4-08 review: a deadline's weekday ("Thu", re-written "jue") and a second clock time in one notice.
   wd: `(${Object.keys(DAYS).join("|")})`, time2: "(\\d{1,2}:\\d{2} [AP]M)",
+  // Q3-22 review (FTU-0813): a porch window as declutter_pickup_when writes it, "Sat 12/5, 3–5 PM" or "Sat 12/5, 3:00 PM".
+  win: "((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) \\d{1,2}/\\d{1,2}, \\d{1,2}(?::\\d{2})?(?: [AP]M)?(?:–\\d{1,2}(?::\\d{2})?)? [AP]M)",
 };
 
 /** "Fri, Nov 6" / "Mon Nov 9" -> "vie 6 nov". */
@@ -576,6 +596,7 @@ export function noticeInSpanish(text: string): string {
       vals[tok] = tok === "date" ? dateInSpanish(m[i + 1]) : m[i + 1];
       if (tok === "day") vals[tok] = dayInSpanish(m[i + 1]);
       if (tok === "wd") vals[tok] = DAYS[m[i + 1]] ?? m[i + 1];
+      if (tok === "win") vals[tok] = m[i + 1].replace(/^\w{3}/, (d) => DAYS[d] ?? d);
     });
     const out = spanish.replace(/\{([a-z0-9]+)\}/g, (all, tok: string, at: number) => {
       const v = vals[tok];

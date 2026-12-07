@@ -23,6 +23,7 @@
 import { inGuideLang } from "./giftGuidesLang";
 import { checkedDays } from "@/lib/pickPriceShown.mjs";
 import codesFile from "@/content/giftGuideCodes.json";
+import type { SponsorGiftType } from "./giftGuideSponsorGiftTypes";
 
 export interface GiftLink {
   label: string;
@@ -468,7 +469,8 @@ const giftGuidesEnglish = {
   cyberMondayRow: (today: boolean) => (today ? "Cyber Monday deals and codes, today" : "Cyber Monday deals and codes"),
   helpr: {
     title: "No time to wrap?",
-    body: "Hire a local Helpr to wrap your gifts, assemble toys or hang the Christmas lights.",
+    // FTU-1505 (fix queue 1203 Q3-11): says what a Helpr is and what posting costs (the same claim as pub.town.free).
+    body: "Hire a local neighbor (a Helpr) to wrap gifts, put toys together or hang the lights. Posting is free and you name your price.",
     cta: "Post a job",
   },
   myListLabel: "My list",
@@ -740,6 +742,57 @@ const giftGuidesEnglish = {
   themeRowHead: "Shop by favorite character",
   /** V-493 (audit 12-3): the themed guides' button back up a long page. */
   backToTop: "Back to top",
+  /**
+   * Fix queue 1203 Q3-11. FTU-0904 / FTU-1497: what Louisiana Helpr is, for a phone visitor who gets no site bar on the
+   * guides (the landing's greeting card, the phone menu sheet and the landing's back arrow). The line after "From
+   * Louisiana Helpr:" is the locked landing subhead word for word (hero.subhead).
+   */
+  greetAbout: "From Louisiana Helpr: Hire help, find work, or buy and sell. One account, real neighbors.",
+  sheetAbout: {
+    title: "Louisiana Helpr",
+    line: "Hire help, find work, or buy and sell. One account, real neighbors.",
+    home: "Home",
+    hire: "Hire help",
+    work: "Find work",
+    declutter: "Buy & sell on Declutter",
+    join: "Join free / Log in",
+    joinSub: "Keep your wish lists on every device",
+  },
+  headBackHome: "Louisiana Helpr home",
+  /** FTU-1505: the "No time to wrap?" card's quiet second link, to the Holiday Hub's jobs page. */
+  helprJobs: "See holiday jobs",
+  /** V-543 / FTU-1504 / FTU-0908: the 25 Days card at the top of the sponsors page says who these businesses are. */
+  sponsorsIntro: "These Louisiana businesses and brands make the 25 Days of Louisiana Giveaways happen. Thank them by shopping local this Christmas.",
+  /** FTU-0908 / V-545: the sponsors page counts sponsors, not gifts. */
+  sponsorCount: (n: number) => `${n} ${n === 1 ? "sponsor" : "sponsors"}`,
+  /** FTU-0908 / V-544: a sponsor row's prize type reads as a prize, not a price. */
+  sponsorPrizeLead: "Giving away: ",
+  /** FTU-0908: a sponsor row with no page of its own says so, so the row doesn't look broken. */
+  sponsorNoSite: "No website yet",
+  /** FTU-1508: under a list someone shared, how to make your own. */
+  sharedOwnHow: "Make your own: tap ♥ on any gift in our guides, then Share.",
+  sharedOwnStart: "Start with gifts for Her",
+  /** FTU-1012: My Wish List shows the gifts saved for other people too. */
+  othersTitle: "Saved for other people",
+  otherRow: (name: string, n: number) => `${name} · ${n} ${n === 1 ? "gift" : "gifts"}`,
+  openPlanner: "Open gift planner",
+  emptyMineOthers: "Nothing saved for you yet. Your gifts for other people are below.",
+  myListsCount: (n: number) => `My lists, ${n} saved`,
+  /** V-526: the gift planner's first screen shows how it works and what a filled-in person looks like. */
+  plannerSteps: ["Add a person", "Set a budget", "Save gifts from the guides and check them off"],
+  plannerExampleTag: "Example",
+  plannerExample: "Mia · budget $50 · 1 of 3 gifts bought",
+  /** V-544 (fix queue 1203 Q3-11): a sponsor row's prize type as the shopper reads it after "Giving away: ". The bare
+   *  "Product" said nothing, so it reads as one of the sponsor's own products. Keyed by the type (giftGuideSponsorGiftTypes.ts). */
+  sponsorPrizeType: {
+    "Gift card": "Gift card",
+    Experience: "Experience",
+    "Photo session": "Photo session",
+    Classes: "Classes",
+    "Wellness sessions": "Wellness sessions",
+    "Gift set": "Gift set",
+    Product: "One of their products",
+  } satisfies Record<SponsorGiftType, string> as Record<string, string>,
 };
 
 /** The words in English: the type the Spanish twin (giftGuidesEs.ts) mirrors. */

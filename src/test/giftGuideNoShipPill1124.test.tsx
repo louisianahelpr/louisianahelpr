@@ -9,7 +9,7 @@
  * draws [data-gift-ship] or any of the old pill's words; no source under src/pages draws the attribute or the class.
  *
  * @mutate src/pages/info/giftGuides/GuidesTop.tsx |         {toolsInRow && tools}\n |         {toolsInRow && tools}\n        <p className="gg-ship" data-gift-ship="">Order by Dec 15 for Christmas delivery</p>\n
- * @mutate src/pages/info/GiftGuides.tsx | : G.itemCount(guide.picks.length)}</p>} | : G.itemCount(guide.picks.length)}</p>}<p data-gift-ship="">By Dec 15</p>
+ * @mutate src/pages/info/GiftGuides.tsx | : guideCountWords(guide.slug, guide.picks.length)}</p>} | : guideCountWords(guide.slug, guide.picks.length)}</p>}<p data-gift-ship="">By Dec 15</p>
  * @mutate src/pages/info/giftGuides/fun/FunPage.tsx |       <GuidesTop backTo="/gift-guides" banner={banner} |       <p>Order by Dec 15 for Christmas delivery</p><GuidesTop backTo="/gift-guides" banner={banner}
  */
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";

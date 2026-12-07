@@ -119,6 +119,28 @@ export const sponsorPage = {
     notFacebook: "This giveaway isn't sponsored or run by Facebook.",
     businessAsk: "Are you a Louisiana business?",
     businessLink: "Become a sponsor →",
+    /**
+     * FTU-1085 (+ FTU-1467, FTU-1685; audit 12-3): the way into the app for someone who came for the giveaway. Body is
+     * the locked landing subhead. Nothing about entering, entries or rules here.
+     */
+    about: {
+      title: "New to Louisiana Helpr?",
+      body: "Louisiana Helpr is a Louisiana website and app. Hire help, find work, or buy and sell. One account, real neighbors.",
+      cards: [
+        { title: "Find local help or work", body: "Jobs posted by neighbors near you.", href: "/browse" },
+        { title: "Buy and sell used things", body: "Declutter: used things for sale near you.", href: "/declutter" },
+        { title: "Holiday gift guides", body: "Gift ideas for her, him and the kids.", href: "/gift-guides" },
+      ],
+      cardLink: "Take a look →",
+      join: "Join Louisiana Helpr",
+      lookAround: "Look around first",
+    },
+    /** FTU-1092 (audit 12-3): the hero once Dec 25 at 7 PM has passed and the switch is still on. */
+    over: {
+      title: "Thank you, Louisiana!",
+      body: "The 2026 giveaways are over. Thank you to every sponsor and everyone who entered.",
+      winners: "See the winners on Facebook",
+    },
   },
 
   trustStrip: [

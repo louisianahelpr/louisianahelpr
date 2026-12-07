@@ -317,7 +317,8 @@ describe("Home", () => {
       const live = await screen.findByTestId("live-now");
       expect(screen.getByTestId("live-now-title").textContent).toBe("Job l");
       expect(live.textContent).toContain("You hired");
-      expect(live.textContent).toContain("Started 2:04 PM");
+      // FTU-1732 (Q3-22): the tracker step, "Arrived 2:04 PM", never "Started" for an arrival.
+      expect(live.textContent).toContain("Arrived 2:04 PM");
       // The one tracker (owner, 2026-10-21; 8 steps 2026-10-22): the same bar and next line as every job surface.
       expect(live.querySelector("[data-job-steps]")?.getAttribute("aria-label")).toMatch(/^Job progress, step 5 of 6: Working, waiting on the other person\./);
       expect(live.querySelector("[data-job-progress-next]")?.textContent).toBe("Your Helpr is working"); // Working has begun: the line matches the bar (workHasBegun, lead 2026-10-31)

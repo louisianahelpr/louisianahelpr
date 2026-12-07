@@ -12,7 +12,7 @@
  * @mutate src/components/profile/earningsTab/EarningsPageSkeleton.tsx |         <div className="h-11 w-11" /> |         <div className="h-9 w-9" />
  * @mutate src/components/profile/earningsTab/EarningsPageSkeleton.tsx |       {withHeader && <MoneyTilesLoading />} | {null}
  * @mutate src/components/profile/earningsTab/EarningsPageSkeleton.tsx |   const amount = "font-sans font-bold tabular-nums leading-none text-ds-28"; |   const amount = "font-sans font-bold tabular-nums leading-tight text-ds-28";
- * @mutate src/components/profile/earningsTab/EarningsPageSkeleton.tsx | >clearing soon</WalletGhost> | >clearing</WalletGhost>
+ * @mutate src/components/profile/earningsTab/EarningsPageSkeleton.tsx | >clearing · then ready for your bank</WalletGhost> | >clearing</WalletGhost>
  * @mutate src/pages/profile/ProfileTabPanels.tsx |           {moneySettled && ( |           {true && (
  * @mutate src/components/profile/EarningsTab.tsx | showPayouts={!!stripeData?.connected \|\| stripeBones} | showPayouts={!!stripeData?.connected}
  * @mutate src/components/profile/EarningsTab.tsx | !money.pending && !stripeLoading && (view | !money.pending && (view
@@ -58,18 +58,19 @@ describe("You › Money: every loading frame is the height of what arrives (Q270
   it("the bones' fixed words are WalletCard's, and the Available line has the on-its-way sentence's shape", () => {
     const ghosts = [...BONES.matchAll(/<WalletGhost[^>]*>\s*([^<]+?)\s*<\/WalletGhost>/g)].map((m) => m[1].trim());
     expect(ghosts.length).toBeGreaterThan(4);
-    expect(ghosts).toContain("Wallet");
-    expect(ghosts).toContain("clearing soon");
+    // Fix queue 12-03 Q3-20 (FTU-1359 / FTU-0669): the card is "Your payout balance" and Pending says what clearing leads to.
+    expect(ghosts).toContain("Your payout balance");
+    expect(ghosts).toContain("clearing · then ready for your bank");
     // Home & account 11-30: WalletCard reads its words from enMoneyPages; the bones carry those English words.
     const wallet = read("components/profile/earningsTab/WalletCard.tsx");
     const words = readFileSync(resolve(__dirname, "..", "lib/i18n/enMoneyPages.ts"), "utf8");
     expect(wallet).toMatch(/>\s*\{t\("mny\.w\.title"\)\}\s*</);
-    expect(words).toContain('"mny.w.title": "Wallet",');
+    expect(words).toContain('"mny.w.title": "Your payout balance",');
     expect(wallet).toMatch(/>\s*\{t\("mny\.w\.clearing"\)\}\s*</);
-    expect(words).toContain('"mny.w.clearing": "clearing soon",');
+    expect(words).toContain('"mny.w.clearing": "clearing · then ready for your bank",');
     expect(wallet).toContain('if (onWay) return tr("mny.w.onWay", { day: dayWords(');
-    expect(words).toContain('"mny.w.onWay": "on its way · reaches your bank {day}",');
-    expect(ghosts.some((g) => /^on its way · reaches your bank [A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}$/.test(g))).toBe(true);
+    expect(words).toContain('"mny.w.onWay": "sent to your bank · arrives {day}",');
+    expect(ghosts.some((g) => /^sent to your bank · arrives [A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}$/.test(g))).toBe(true);
   });
 
   it("the bones hold the refresh button's 44px (iconCompact is h-11) and no action row WalletCard does not draw", () => {

@@ -9,7 +9,7 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
-import { isNotDeployedYet } from "@/lib/seriesDates";
+import { isNotDeployedYet } from "@/lib/notDeployedYet";
 import { loadAdminRpcErrorCopy } from "@/lib/lifecycleErrors";
 import { rpcErrorMessage } from "./donateErrors";
 

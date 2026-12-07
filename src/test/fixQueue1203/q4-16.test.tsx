@@ -22,6 +22,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { blankComments } from "../helpers/blankNonCode";
 import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
+import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 
 const ROOT = resolve(__dirname, "../../..");
 const src = (p: string) => blankComments(readFileSync(resolve(ROOT, p), "utf8"));
@@ -205,14 +206,17 @@ describe("Q4-16 messages and notifications", () => {
   });
 
   it("FTU-0329: a pass on an open job names the poster; 'went with someone else' only once a Helpr holds it", () => {
-    const sql = raw("supabase/migrations/20261203200000_passed_notice_and_offered_helpr_hears_edits.sql");
+    // notify_on_application's newest definition (Q3-22 restated it verbatim, only its application link changed).
+    const sql = raw("supabase/migrations/20261207173930_application_notice_opens_applicants.sql");
     expect(sql).toMatch(/IF job_helper IS NULL THEN[\s\S]*?' passed on your application for "'[\s\S]*?ELSE\s+v_message := 'They went with someone else for "'/);
   });
 });
 
 describe("Q4-129 posting a job", () => {
   it("JOB-054: the Helpr holding a funded direct offer is told of an edit, and the offer window follows the new start", () => {
-    const sql = raw("supabase/migrations/20261203200000_passed_notice_and_offered_helpr_hears_edits.sql");
+    // The newest definition of the edit trigger (its file also held notify_on_application, restated by Q3-22).
+    const sql = effectiveDefs("supabase/migrations").get("jobs_open_edit_tells_applicants")?.stmt ?? "";
+    expect(sql.length).toBeGreaterThan(1000);
     expect(sql).toMatch(/NEW\.direct_offer_status = 'pending' AND NEW\.offered_to_helper_id IS NOT NULL\s+AND public\.job_payment_is_listed\(NEW\.payment_status\)/);
     expect(sql).toContain("NEW.direct_offer_expires_at := LEAST(NEW.direct_offer_expires_at, public.job_offer_cutoff(NEW.date_needed, NEW.start_time));");
   });

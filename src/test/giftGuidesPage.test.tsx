@@ -671,6 +671,10 @@ describe("gift guides: links and disclosures on every view", () => {
         if (href.startsWith("/")) {
           // The one link out of the guides: the Hire-a-Helpr box's pre-filled Post a job (owner 2026-11-18).
           if (href === GIFT_WRAP_JOB_PATH) continue;
+          // Fix queue 1203 Q3-11: the box's "See holiday jobs" (FTU-1505) and the greeting's "From Louisiana Helpr" home
+          // link (FTU-0904), each by its own hook, and only those.
+          if (href === "/holidays/hire-a-helpr" && a.hasAttribute("data-gift-helpr-jobs")) continue;
+          if (href === "/" && a.hasAttribute("data-gift-greet-about")) continue;
           // The menu's Louisiana Holiday Hub entry (owner 11-21: moved from the landing's card to the left panel), and only that.
           if (href === "/holidays" && a.hasAttribute("data-gift-side-holiday-hub")) continue;
           // The menu's printables entries open one part of that page at its top (owner 11-21: "not the middle").

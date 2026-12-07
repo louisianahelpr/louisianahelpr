@@ -6,7 +6,7 @@
  *  - FTU-1371: with no ?view, a member who only spends opens on Spent.
  *
  * @mutate src/components/profile/earningsTab/useMoneyOpenView.ts |     bankScrolledFor.current = location.key; |     return;
- * @mutate src/components/profile/EarningsTab.tsx |       <PayoutFailedCard /> |       {null}
+ * @mutate src/components/profile/EarningsTab.tsx |       <PayoutFailedCard onOpenChange={setOpenFailure} /> |       {null}
  * @mutate src/components/profile/earningsTab/OpenOnSpent.tsx |     onDecide(!earnedAny && spentRows( |     onDecide(false && spentRows(
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";

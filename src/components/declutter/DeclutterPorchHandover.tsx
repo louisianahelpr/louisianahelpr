@@ -170,12 +170,23 @@ export function sellerPickupStep(base: NextStepValue,
   return base;
 }
 
+/**
+ * DEC-179 (deep audit 12-03): the seller reported the buyer missed the pickup (declutter_report_no_show set
+ * buyer_missed_at and cleared the booking). Until a new time is booked the seller's line keeps a note of it, on the card
+ * (PickupStatus) and in the order chat (OrderTalkStep) alike. The buyer's own line is buyerNextStep's (OrderFacts.rebook).
+ */
+export function sellerMissedStep(base: NextStepValue, missedAt: string | null | undefined, slot: string | null, buyer: string | null): NextStepValue {
+  if (!missedAt || slot) return base;
+  return { ...base, body: t("dsl.nx.waitRebook", { buyer: buyer || t("dsl.nx.theBuyer") }) };
+}
+
 export function PickupStatus({
   orderId,
   handover,
   side,
   slot,
   day = null,
+  missedAt = null,
   itemsCents,
   problemOpen = false,
   refunded = false,
@@ -190,6 +201,8 @@ export function PickupStatus({
   slot: string | null;
   /** The porch pickup DAY (yyyy-mm-dd), when one is booked. */
   day?: string | null;
+  /** DEC-179: when the seller reported the buyer missed the pickup (the booking's buyer_missed_at). */
+  missedAt?: string | null;
   /** The items' price: what the seller keeps. */
   itemsCents: number;
   /** Audit 1b D2-2: a problem is open, so the order is on hold and the money is held until Louisiana Helpr decides. */
@@ -250,11 +263,12 @@ export function PickupStatus({
   // the buyer's no-show report open the line is the seller's deadline (as a late delivery's: deliveryStanding); with
   // nothing marked it points at the two buttons below, which show from the same moment (pickupTimeOver).
   const doneWhen = sellerPickupStep(doneWhen1, h.data, { slot_start: slot, pickup_day: day }, { side, handover, at, done });
+  const nextLine = side === "seller" && at === 0 ? sellerMissedStep(doneWhen, missedAt, slot, other.first) : doneWhen; // DEC-179
   return (
     <div className="space-y-2" data-pickup-status={at}>
       <OrderSteps facts={facts} />
       <NextStep className="!text-ds-14" value={refunded && done ? { who: "info", text: REFUNDED_IN_FULL[side] } : problemOpen && !done ? { who: "info", text: problemOnHold() }
-        : side === "seller" && refundAwaitsSeller(refund.data) ? sellerRefundStep(refund.data!) : doneWhen} />
+        : side === "seller" && refundAwaitsSeller(refund.data) ? sellerRefundStep(refund.data!) : nextLine} />
       {part === "all" && money}
     </div>
   );

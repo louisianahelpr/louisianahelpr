@@ -30,7 +30,7 @@ vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: 
 vi.mock("@/components/declutter/OrderTalkStep", () => ({ default: () => null }));
 vi.mock("@/lib/declutter/api", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/api")>()), fetchMyCart: async () => [] }));
 vi.mock("@/lib/declutter/talkRead", () => ({ markTalkRead: async () => undefined }));
-vi.mock("@/lib/declutter/managerMode", () => ({ useManagerLabels: () => ({ data: new Map() }) }));
+vi.mock("@/lib/declutter/managerMode", () => ({ useManagerLabels: () => ({ data: new Map() }), useOrderTalkHelper: () => ({ data: null }) }));
 vi.mock("@/lib/declutter/orderTalk", () => ({
   MY_ORDER_TALKS_KEY: ["declutter", "my-order-talks"],
   fetchOrderTalk: async (id: string) => ({ order_id: id, side: "buyer", open: true, open_until: null, messages: MSGS }),

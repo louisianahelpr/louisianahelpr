@@ -8,7 +8,7 @@
  *   3. Moving out sale: Sell a bunch with a move-out date, only while 'declutter_moving_out' is on for the viewer.
  *   4. Give it away free: the one-screen Sell flow with Free on (?free=1).
  *   5. Have a Helpr list it for me: what that means (HelprListExplainSheet), then Post a job, pre-filled (?sellForMe=1).
- *   6. Post a Wanted: the Wanted form, only while 'declutter_wanted' is on for the viewer.
+ *   6. Post what you're looking for (FTU-1305): the Wanted form, only while 'declutter_wanted' is on for the viewer.
  * Under 18 sees the same notice as the Sell flow (the server refuses selling and buying anyway).
  * Guard: src/components/declutter/declutterSellChooser.test.tsx.
  */
@@ -30,6 +30,8 @@ import { focusSheetItself } from "./focusSheetItself";
 import { Sheet, SheetContent, SheetFooter, SheetHero, SheetSecondaryAction } from "@/components/ui/sheet";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { track } from "@/lib/analytics";
+import { t, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclSell";
 
 /** FTU-1232: which way a seller picked on the chooser (a funnel step; nothing about the item). */
 const picked = (choice: "one" | "bunch" | "free") => () => track("declutter_sell_chooser_pick", { choice });
@@ -59,6 +61,7 @@ function KeptWorkSheet({ open, onClose, bunchTo, bunchLine }: { open: boolean; o
 }
 
 export default function DeclutterSellChooser() {
+  useLanguage(); // FTU-1305: the Wanted link's words are in both languages
   const { underAge } = useAgeGate();
   const movingOut = useFeature("declutter_moving_out");
   const wanted = useFeature("declutter_wanted");
@@ -103,7 +106,7 @@ export default function DeclutterSellChooser() {
               <span className="w-full px-4 pb-1 pt-3 text-ds-13 font-semibold text-muted-foreground">More ways</span>
               {movingOut && <Link data-sell-choice="move" to={SELL_MOVE_PATH} className={MORE_LINK}>Moving sale</Link>}
               <button type="button" data-sell-choice="helpr" onClick={() => setExplaining(true)} className={MORE_LINK}>A Helpr lists it</button>
-              {wanted && <Link data-sell-choice="wanted" to={WANTED_POST_PATH} className={MORE_LINK}>Post a Wanted</Link>}
+              {wanted && <Link data-sell-choice="wanted" to={WANTED_POST_PATH} className={MORE_LINK}>{t("dsl.wh.post")}</Link>}
             </nav>
             <HelprListExplainSheet open={explaining} onClose={() => setExplaining(false)} />
             <KeptWorkSheet open={choosingKept} onClose={() => setChoosingKept(false)} bunchTo={bunchTo} bunchLine={bunchLine} />

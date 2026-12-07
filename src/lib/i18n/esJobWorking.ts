@@ -134,4 +134,10 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.crewReportAria": "Reportar un problema. Abrir una disputa sobre este trabajo",
   // Q1-29 review (JOB-498).
   "jw.crewLeaveInProgress": "Lo sacamos de este equipo y le avisamos ahora a quien lo publicó. El resto del equipo sigue.",
+  "jw.done.paidOut": "Le pagamos {amount} el {day}.",
+  "jw.done.paidOutNoAmount": "Aprobado y pagado.",
+  "jw.done.payGoesOut": "Aprobado. Su pago sale el {day}.",
+  "jw.done.payNext": "Aprobado. Su pago sale con el próximo pago.",
+  "jw.done.tippedNamed": "{name} le dio una propina de {amount}",
+  "jw.done.tipped": "Recibió una propina de {amount}",
 };

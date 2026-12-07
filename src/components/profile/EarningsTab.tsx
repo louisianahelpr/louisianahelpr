@@ -217,6 +217,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   const stripeBones = stripeLoading && hasStripeAccount;
   const payoutsOnHint = payoutAccountReady(profile); // JOB-327 review: while Stripe answers, picks top or floor bones
   const topSlot = showConnect || (stripeBones && !payoutsOnHint);
+  const [openFailure, setOpenFailure] = useState(false); // FTU-1344: told by PayoutFailedCard (its own read)
   const walletAcct = usePayoutAccountState(!!stripeData?.connected && !stripeData.payouts_enabled); // FTU-1338 / JOB-324
   // Which half is on screen, and the scroll to the payout account once its block is in (FTU-1347 / FTU-0671 / FTU-1371).
   const bankBlockReady = !holdBody && (showConnect ? connectSettled : pageReady && stripeAnswered && !!stripeData?.connected);
@@ -272,7 +273,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
           on a failed read. A tile opens its own half of this page: Held opens
           Spent; Coming opens Earned, or the payout account when there is none. */}
       {/* FTU-0671: an open bank payout failure says so here too, above the tiles (renders nothing otherwise). */}
-      <PayoutFailedCard />
+      <PayoutFailedCard onOpenChange={setOpenFailure} />
 
       <HomeMoneyTiles
         money={moneyWithSales}
@@ -334,6 +335,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
           onRefresh={handleRefresh}
           onFinishSetup={scrollToPayoutAccount}
           accountState={walletAcct}
+          openPayoutFailure={openFailure}
         />
       ) : stripeBones ? <EarningsWalletBones /> : null}
 

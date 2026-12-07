@@ -21,16 +21,16 @@ reports coverage against THIS file, not against the route list.
 | Overlay surfaces | **instance** | 270 |
 | — of which hand-rolled, no dialog primitive | instance | 12 (across 10 files) |
 | Toast messages | **call site** | 1335 (across 395 files; itemised with their copy in `docs/audit/toast-inventory.json`) |
-| Multi-step flows — confirmed | flow | 61 |
+| Multi-step flows — confirmed | flow | 62 |
 | Multi-step flows — probable | flow | 40 |
 | Back/next navigation only | flow | 72 |
 | Forms (submittable) | form | 156 |
 | Admin components (components/admin + pages/admin/Admin*) | **file** | 206 |
 | Email templates | **exported template** | 28 |
 | Notification types (defined in notification_type_pref_map) | type | 32 |
-| **Navigable surfaces** (places a person can stand) | mixed | **955** |
+| **Navigable surfaces** (places a person can stand) | mixed | **956** |
 | **Copy surfaces** (strings a person may read) | mixed | **1395** |
-| **Total auditable surface** | mixed | **2350** |
+| **Total auditable surface** | mixed | **2351** |
 
 **Two totals, because they are two different jobs.** A route, a dialog, a form
 step is somewhere a person can *be*, and auditing it means opening it and forcing
@@ -72,7 +72,7 @@ they differ, the reason is understood:
 | Admin `?view=` | 30 | 24 | agree |
 | Overlay surfaces | 270 | 130 | agree within method (script counts every menu instance) |
 | Forms | 156 | ~38 | agree |
-| Confirmed multi-step flows | 61 | 9 | agree; the agent excluded section routers this script still counts |
+| Confirmed multi-step flows | 62 | 9 | agree; the agent excluded section routers this script still counts |
 | Toast messages | 517 | "21 files, not itemised" | **script wins** — the agent undercounted by ~6x |
 
 **The remaining known floor is notification types** — the count below is from
@@ -544,6 +544,7 @@ A strong signal fired (switch on a step variable, an explicit step comparison, a
 | `src/pages/posts/postedJobs/applicantsPanel/ApplicantsStates.tsx` | switch |
 | `src/pages/profile/GiftCard.tsx` | nav-handler, union-state |
 | `src/pages/profile/Receipts.tsx` | compare, nav-handler |
+| `src/pages/sponsor/SponsorPage.tsx` | compare |
 
 ### Probable flows — a union state machine, confirm by opening it
 

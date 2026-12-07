@@ -577,4 +577,5 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.wh.intro2": "Diga lo que quiere y lo más que pagaría. Los vendedores cerca de usted responden con su publicación, y usted escoge. Publicar es gratis. Solo paga si completa la compra.",
   "dsl.wh.nearSub": "Vecinos que buscan algo. ¿Lo tiene? Ofrézcales su publicación.",
   "dsl.nx.waitRebook": "Usted reportó que {buyer} no llegó a recoger. Puede reservar una nueva hora.",
+  "dsl.wr.freeNote": "Los anuncios gratis no pueden responder a una publicación de Se busca, porque no hay precio que ofrecer.",
 };

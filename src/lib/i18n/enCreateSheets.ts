@@ -16,7 +16,7 @@ export const enCreateSheets = {
   "cs.postJob": "Post a job",
   "cs.sellItem": "Sell an item",
   "cs.giveFree": "Give away free",
-  "cs.postWanted": "Post a Wanted",
+  "cs.postWanted": "Post what you're looking for",
   "cs.addProduct": "Add a product or service",
   "cs.openShop": "Open a shop",
   "cs.listRent": "List for rent",

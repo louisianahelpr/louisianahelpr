@@ -174,6 +174,27 @@ export async function manageForSeller(sellerId: string, action: ManageAction, ar
   return out?.result ?? null;
 }
 
+/**
+ * FTU-1147: the first name of the order seller's active manager who has the messages part (so reads this order's
+ * chat), or null (20261207163629). Before the read is on the server (PGRST202) the chat says what it always said.
+ */
+async function fetchOrderTalkHelper(orderId: string): Promise<string | null> {
+  const res = await supabase.rpc("declutter_order_talk_helper", { p_order_id: orderId });
+  if (res.error?.code === "PGRST202") return null;
+  return unwrap(res) ?? null;
+}
+
+/** FTU-1147: asked for the buyer only, and only while manager mode is on for the viewer (as useManagerLabels). */
+export function useOrderTalkHelper(orderId: string, side: string | null | undefined) {
+  const on = useFeature("declutter_manager");
+  return useQuery({
+    queryKey: ["declutter-order-talk-helper", orderId],
+    queryFn: () => fetchOrderTalkHelper(orderId),
+    enabled: on && side === "buyer",
+    staleTime: 60_000,
+  });
+}
+
 /** "Lexi (helping Kaci)" for messages a manager wrote, by message id. */
 async function fetchManagerLabels(kind: "answer" | "order_talk", ids: string[]): Promise<Map<string, string>> {
   if (ids.length === 0) return new Map();

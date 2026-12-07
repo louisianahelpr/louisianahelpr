@@ -21,7 +21,7 @@ import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { fetchMyCart } from "@/lib/declutter/api";
 import { scanMessage } from "@/lib/messageScanner";
-import { useManagerLabels } from "@/lib/declutter/managerMode";
+import { useManagerLabels, useOrderTalkHelper } from "@/lib/declutter/managerMode";
 import { fetchMyOrderTalks, fetchOrderTalk, MY_ORDER_TALKS_KEY, orderTalkPhotoUrl, sendOrderMessage } from "@/lib/declutter/orderTalk";
 import { talkTime } from "@/lib/declutter/talkTime";
 import { dateDividerLabel } from "@/components/messages/chatView/chatViewHelpers";
@@ -101,6 +101,8 @@ function OrderTalkSheet({ orderId, onClose }: { orderId: string; onClose: () => 
   // Manager mode: a message the seller's manager wrote says "Dana (helping Kaci)" to everyone, not "The seller" (nor
   // "You" to the seller: it was sent under her account, but she did not write it).
   const labels = useManagerLabels("order_talk", (talk.data?.messages ?? []).map((m) => m.id));
+  // FTU-1147: "Only you two" is not the whole truth when the seller's manager reads the chat; the buyer is told who.
+  const helper = useOrderTalkHelper(orderId, talk.data?.side).data ?? null;
   const talkRow = talks.data?.find((r) => r.order_id === orderId) ?? null;
   // Walk 3 (12-1) DB3-4: that list holds only chats with a message in them, so the FIRST message went out with no
   // item named (a buyer with 9 porch orders from one seller saw only the pickup line). With no row there, the item
@@ -177,6 +179,7 @@ function OrderTalkSheet({ orderId, onClose }: { orderId: string; onClose: () => 
               {/* Audit 11-10 F390: one short line; a phone number or email is flagged under the box as it is typed. */}
               <span data-order-talk-rule="">{tr("cp.ot.rule")}</span>
               {open && t.open_until ? tr("cp.ot.openUntil", { when: when(t.open_until) }) : ""}
+              {helper && <span data-order-talk-manager="">{tr("cp.ot.manager", { name: helper })}</span>}
             </p>
             {!open && (
               <p className="rounded-xl border border-border bg-card px-3 py-2 text-ds-13 text-foreground" data-order-talk-ended="">

@@ -158,7 +158,7 @@ function IHaveThisSheet({ post, userId, onClose, startItemId = null }: { post: W
               </div>
             )}
             {!mine.isLoading && freeLeftOut && (
-              <p className="text-ds-13 text-muted-foreground" data-wanted-free-note="">Free listings can't answer a Wanted, because there's no price to offer.</p>
+              <p className="text-ds-13 text-muted-foreground" data-wanted-free-note="">{t("dsl.wr.freeNote")}</p>
             )}
             {tooFar.length > 0 && (
               <p className="text-ds-13 text-muted-foreground [overflow-wrap:anywhere]" data-wanted-too-far="">Too far for this post: {tooFar.map((i) => i.title).join(", ")}.</p>

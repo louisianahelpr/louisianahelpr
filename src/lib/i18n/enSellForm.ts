@@ -143,7 +143,7 @@ export const enSellForm = {
   "sf.t.whereFree": "{why} You can choose when it becomes free from Manage listing.",
   "sf.t.sentAt": "Listed and sent at {price}. They have 48 hours to accept.",
   "sf.t.checking": "Listed. We're checking it first; answer their Wanted from Wanted near you once it's live.",
-  "sf.t.freeNoWanted": "Listed for free. A free listing can't answer a Wanted; they can find it in Browse.",
+  "sf.t.freeNoWanted": "Listed for free. A free listing can't answer a Wanted post; they can find it in Browse.",
   "sf.t.answerFailed": "Listed, but the answer wasn't sent: {why}",
   // Ease batch (owner-approved 11-20): a first sale's pickup on the one screen (FirstSalePickup.tsx), and the way out to
   // the other ways to sell.

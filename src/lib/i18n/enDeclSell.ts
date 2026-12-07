@@ -592,6 +592,8 @@ export const enDeclSell = {
   "dsl.wh.nearSub": "Neighbors looking for something. Have it? Tap I have this to offer your listing.",
   // DEC-179 (fix queue 12-03 Q3-15): the seller reported the buyer missed the pickup; the seller's card says so.
   "dsl.nx.waitRebook": "You reported that {buyer} missed the pickup. They can book one new time.",
+  // FTU-1305 review: the reply sheet's free note says "Wanted post", never "a Wanted".
+  "dsl.wr.freeNote": "Free listings can't answer a Wanted post, because there's no price to offer.",
 } as const;
 
 addEnglish(enDeclSell);

@@ -235,7 +235,7 @@ export function DeclutterGuestBrowseJoin() {
   // to something of theirs (F402, below) keeps the full card: there Log in is the main way in.
   // Guard: src/test/phoneCompactBrowse1125.test.tsx.
   // Polish audit 11-27 #5: the signed-out Wanted tab drew a boxed "Log in to see your Wanted posts. New here? [Log in]
-  // [Sign up]". It is one 15px link now, "Log in to post a Wanted"; the header's Join / Log in covers sign-up.
+  // [Sign up]". It is one 15px link now, "Log in to post what you’re looking for" (FTU-1305); the header's Join / Log in covers sign-up.
   if (new URLSearchParams(location.search).get("tab") === "wanted" && !new URLSearchParams(location.search).has("post")) {
     return (
       <p data-guest-join="wanted" className="text-ds-15">

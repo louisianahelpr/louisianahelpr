@@ -7,7 +7,7 @@
  * The job page's link: src/pages/jobs/jobPage/JobPage.test.tsx ("... reviews them in Posted").
  *
  * @mutate src/components/job-card/JobListPage.tsx |   useReviewApplicantsDeepLink(applicantsJobId, postedJobs, actions.loadApplications, onPostedList); |
- * @mutate src/components/job-card/useManageDeepLink.ts |     if (isOnList(job)) void open(job as never); |     void open(job as never);
+ * @mutate src/components/job-card/useManageDeepLink.ts |     if (!isOnList(job)) return;\n |
  * @mutate src/components/job-card/useManageDeepLink.ts |     if (!target \|\| done.current === target) return;\n    const job | if (!target) return;\n    const job
  * @mutate src/components/job-card/JobListPage.tsx |   const applicantsJobId = applicantsLinkJobId(searchParams, defaultTab); |   const applicantsJobId = null;
  * @mutate src/components/job-card/useManageDeepLink.ts |   return params.get("highlight") ?? params.get("job"); |   return params.get("highlight");

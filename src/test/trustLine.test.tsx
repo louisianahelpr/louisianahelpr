@@ -151,7 +151,7 @@ describe("where it shows", () => {
 
   it("on the phone card: the tag right after the name, the distance under the name above the details", () => {
     const panel = code("src/pages/posts/postedJobs/ApplicantsPanel.tsx");
-    expect(panel).toMatch(/\{helperName\}\s*<\/a>\s*<ApplicantNewTag helperId=\{app\.helper_id\}/);
+    expect(panel).toMatch(/\{helperName\}\s*<\/Link>\s*<ApplicantNewTag helperId=\{app\.helper_id\}/); // FTU-0237: a router Link
     expect(panel.indexOf("{distanceBand.label}")).toBeGreaterThan(0);
     expect(panel.indexOf("{distanceBand.label}")).toBeLessThan(panel.indexOf("data-applicant-details"));
   });

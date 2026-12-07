@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import UserAvatar from "@/components/UserAvatar";
 import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
 
@@ -6,7 +7,8 @@ import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
  * candidate whose upload is a flat block NO identity (every blank avatar on prod
  * returns 200, so the initials never showed). See `src/lib/avatarImage.ts`.
  *
- * The <a> keeps the link, the halo ring (top-pick /
+ * FTU-0237: a router <Link>, not a raw <a href> (a full reload of the app that lost the open panel).
+ * The link keeps the halo ring (top-pick /
  * verified) and the 44px tap target; the avatar
  * inside is now the app-wide one. `ring-0` cancels
  * `UserAvatar`'s own hairline so the halo is the
@@ -20,8 +22,8 @@ export function ApplicantAvatarLink({ helperId, avatarUrl, helperName, initials,
   haloColor: string | null;
 }) {
   return (
-    <a
-      href={memberProfilePath(helperId)}
+    <Link
+      to={memberProfilePath(helperId)}
       // The avatar inside is `aria-hidden`, so this label is the
       // link's only accessible name (it had none with a photo before).
       aria-label={`View ${helperName}'s profile`}
@@ -42,6 +44,6 @@ export function ApplicantAvatarLink({ helperId, avatarUrl, helperName, initials,
         className="w-full h-full"
         fallbackClassName="text-ds-14 ring-0"
       />
-    </a>
+    </Link>
   );
 }

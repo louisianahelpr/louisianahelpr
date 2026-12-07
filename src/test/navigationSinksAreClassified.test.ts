@@ -238,10 +238,6 @@ const CLASSIFIED: Record<string, string> = {
   "components/payments/useCheckoutPage.tsx::page.url": STRIPE_EDGE_URL,
   "pages/post-job/useJobSubmit.ts::paymentUrl": STRIPE_EDGE_URL,
   "lib/escrowCheckout.ts::url": STRIPE_EDGE_URL + " (create-payment action escrow, the quote screens' booking)",
-  // --- memberProfilePath(id): always the fixed template `/user/${userId}` (src/lib/profileLink/memberProfilePath.ts), a same-origin path ---
-  "pages/posts/postedJobs/ApplicantsPanel.tsx::memberProfilePath(app.helper_id)": "memberProfilePath(): fixed `/user/` prefix + the applicant's uuid, same-origin path",
-  "pages/posts/postedJobs/applicantsPanel/ApplicantAvatarLink.tsx::memberProfilePath(helperId)": "memberProfilePath(): fixed `/user/` prefix + the applicant's uuid, same-origin path",
-  "pages/posts/postedJobs/applicantsPanel/ApplicantsDesktopTable.tsx::memberProfilePath(app.helper_id)": "memberProfilePath(): fixed `/user/` prefix + the applicant's uuid, same-origin path",
   // --- not a navigation: a <link rel="preload" as="image"> the boot script adds to <head> (B96/B100) ---
   "boot/pathPageRoute.ts::sized(256)": "preloadFirstPhotos(): a fixed https://www.louisianahelpr.com/_vercel/image?url= + an encoded /gift-guides/cutouts/ path matched by CUTOUT (an image preload, never navigated)",
   "boot/pathPageRoute.ts::image": "preloadFirstPhotos(): a pick photo URL from the build-time guide picks JSON, on a <link rel=preload as=image> (an image preload, never navigated)",

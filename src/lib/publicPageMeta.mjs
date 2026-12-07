@@ -327,11 +327,11 @@ export const NOINDEX_PAGE_META = {
   "/sponsor": {
     title: "Become a partner in the 25 Days of Louisiana Giveaways — Helpr",
     description:
-      "Join the giveaways this December and get your brand in front of Louisiana families shopping for the holidays. No fees, no contracts.",
+      "Give a prize this December and get your brand in front of Louisiana families shopping for the holidays. No fees, no contracts.",
     canonical: `${SITE_ORIGIN}/sponsor`,
     ogTitle: "You're invited: 25 Days of Louisiana Giveaways",
     ogDescription:
-      "Join the giveaways this December and get your brand in front of Louisiana families shopping for the holidays. No fees, no contracts.",
+      "Give a prize this December and get your brand in front of Louisiana families shopping for the holidays. No fees, no contracts.",
     robots: NOINDEX_ROBOTS,
   },
   // FTU-0903: Homes is closed behind the hidden 'rentals' switch; a signed-out visitor on an old or shared /rentals link

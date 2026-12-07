@@ -6,6 +6,8 @@
  * @mutate src/content/sponsorPage.ts | title: "Listed on our 25 Days page", body: "Your name and prize on our 25 Days page all month, linked to your page." | title: "Featured on our sponsor wall", body: "Your logo on the 25 Days page all month, linked to your site."
  * @mutate src/components/sponsor/Sections.tsx | <p className="lh25-hosted" data-testid="entrant-hosted-by">{E.hostedBy} <Link to="/" data-lh25-hosted-home="">{E.hostedLink}</Link></p> | {null}
  * @mutate src/content/giftGuideFun1120.ts | Budgets and Bought marks stay private. Gift ideas you type or paste are sent to us so we can find a shop link. | Only you can see this list.
+ * @mutate src/lib/seoBodies.mjs | add gift ideas and mark what you've bought. Free, no sign-up.", | add gift ideas and mark what you've bought. Your planner stays private.",
+ * @mutate src/lib/publicPageMeta.mjs | ogDescription:\n      "Give a prize this December | ogDescription:\n      "Join the giveaways this December
  * @mutate src/pages/info/giftGuides/AnyStoreAdd.tsx |       <p className="gg-price-note" data-anystore-seen="">{WISH.anySeenByUs}</p> | {null}
  * @mutate src/components/sponsor/Sections.tsx | prizes: dedupePrizes([...prizes]) | prizes: [...prizes]
  * @mutate src/content/giftGuideFun1120.ts |   santaLead: "Free, no sign-up. | santaLead: "
@@ -27,7 +29,8 @@ import { dayTileLabel } from "@/components/sponsor/ClaimSection";
 import { dedupePrizes } from "@/lib/sponsor/prizeText";
 import { FUN_WORDS } from "@/content/giftGuideFun1120";
 import { WISH } from "@/content/giftWishList";
-import { PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
+import { NOINDEX_PAGE_META, PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
+import { infoPageBody } from "@/lib/seoBodies.mjs";
 import { giftGuides as G, pickCodeOffer } from "@/content/giftGuides";
 import { giftGuidesEs } from "@/content/giftGuidesEs";
 
@@ -47,6 +50,9 @@ describe("Q3-02: gift guides, 25 Days and Holiday", () => {
     expect(C.finalCta.button).toBe("Donate a prize");
     const words = JSON.stringify({ hero: C.hero, claim: C.claim, finalCta: C.finalCta });
     expect(words).not.toMatch(/join the giveaways/i);
+    const meta = NOINDEX_PAGE_META["/sponsor"];
+    expect(meta.description).toBe(`${C.hero.subhead} No fees, no contracts.`);
+    expect(meta.ogDescription).toBe(meta.description);
   });
 
   it("FTU-1470 FTU-1095: What your brand gets no longer promises a sponsor wall nobody is on", () => {
@@ -67,6 +73,9 @@ describe("Q3-02: gift guides, 25 Days and Holiday", () => {
     expect(FUN_WORDS.plannerLead).not.toMatch(/only you can see/i);
     expect(FUN_WORDS.plannerLead).toContain("Gift ideas you type or paste are sent to us so we can find a shop link.");
     expect(PUBLIC_PAGE_META["/gift-guides/planner"].description).not.toMatch(/private/i);
+    const seoBody = infoPageBody("/gift-guides/planner", null);
+    expect(seoBody).toContain("add gift ideas and mark what you&#39;ve bought. Free, no sign-up.");
+    expect(seoBody).not.toMatch(/private/i);
     expect(WISH.anySeenByUs).toBe("We see what you type or paste here, and the list's first name, so we can add a shop link.");
     expect(code("src/pages/info/giftGuides/AnyStoreAdd.tsx")).toContain("{WISH.anySeenByUs}");
   });

@@ -483,7 +483,7 @@ const INFO_PAGES = {
   "/gift-guides/planner": {
     name: "Gift planner",
     h1: "Holiday gift planner and budget",
-    intro: "List who you're shopping for, set a budget for each person, add gift ideas and mark what you've bought. Your planner stays private.",
+    intro: "List who you're shopping for, set a budget for each person, add gift ideas and mark what you've bought. Free, no sign-up.",
     links: [["/gift-guides", "Holiday gift guides"], ["/gift-guides/swipe", "Swipe to find gifts"]],
   },
   "/gift-guides/draw-names": {

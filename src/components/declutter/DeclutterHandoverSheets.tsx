@@ -221,10 +221,13 @@ export function GotItSheet({
         {porch && <PorchPhotoThumb orderId={orderId} />}
         {porch && <PorchNoPhotoYet orderId={orderId} who={who} />}
         <div className="mt-3">
-          <Note>{free ? t("dhs.gotItFree") : t("dhs.gotItPaid", { who: whoWords(who), Who: WhoWords(who) })}</Note>
+          <Note>{free ? t("dhs.gotItFree2") : t("dhs.gotItPaid", { who: whoWords(who), Who: WhoWords(who) })}</Note>
+          {/* FTU-1148 (fix queue 12-03): this button asks Louisiana Helpr to look (a problem report), not the seller for a
+              refund, so it says what it is for and what happens. */}
+          {!free && <p className="mt-2 text-ds-13 text-muted-foreground" data-got-it-we-look="">{t("dhs.weLook")}</p>}
         </div>
         <SheetFooter>
-          <SheetSecondaryAction onClick={onProblem} disabled={pending}>{t("dhs.notRight")}</SheetSecondaryAction>
+          <SheetSecondaryAction onClick={onProblem} disabled={pending}>{t("dhs.wrongWithIt")}</SheetSecondaryAction>
           <SheetPrimaryAction onClick={onConfirm} disabled={pending}>{t("dhs.gotIt")}</SheetPrimaryAction>
         </SheetFooter>
       </SheetContent>

@@ -1,0 +1,253 @@
+/**
+ * Fix queue 12-03, packet Q3-18 (Declutter: tabs, the buyer's order card, the porch moment, the item page).
+ *
+ * @mutate src/components/declutter/declutterMineItems.ts | { deliver: "decl.mine.deliver", free: "decl.mine.free" } | {}
+ * @mutate src/components/sections/SectionTabs.tsx |               title={o.hint}\n |
+ * @mutate src/components/sections/MySectionSheet.tsx | {i.caption && <span | {false && <span
+ * @mutate src/components/declutter/DeclutterHomeView.tsx | tr(DECLUTTER_MINE_LABELS[l.value] ?? l.labelKey) | tr(l.labelKey)
+ * @mutate src/components/sections/SectionCreateFab.tsx | {round ? <span aria-hidden | {false ? <span aria-hidden
+ * @mutate src/components/declutter/DeclutterHomeView.tsx |         {!returning && <SellingHowSteps />}\n |
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx | const deliverLink = params.get("tab") === "deliver" \|\| params.get("view") === "deliver"; | const deliverLink = false;
+ * @mutate src/components/declutter/DeclutterHandoverViews.tsx | !(view && !cancelled) && <div data-order-talk-row=""> | <div data-order-talk-row="">
+ * @mutate src/components/declutter/BuyingOrders.tsx |             {talk}{details} |             {details}
+ * @mutate src/components/declutter/DeclutterHandoverSheets.tsx | {t("dhs.wrongWithIt")} | {t("dhs.notRight")}
+ * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |   if (porchBuyer && handover.data?.set_out_at) return null;\n |
+ * @mutate src/components/declutter/DeclutterHandoverViews.tsx | trigger={!porchOutBuyer && pickupTimeOver( | trigger={pickupTimeOver(
+ * @mutate src/components/declutter/DeclutterItemView.tsx | {t("ip.totalPickup")} | {null}
+ * @mutate src/components/declutter/ItemPickupBlock.tsx | {t("pb.porchHow")} | {null}
+ */
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { readFileSync } from "node:fs";
+import type { ReactNode } from "react";
+import { blankComments } from "@/test/helpers/blankNonCode";
+
+const hand = vi.hoisted(() => ({ setOutAt: null as string | null }));
+
+vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => false }));
+vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ gate: (_k: string, f: () => void) => f, gatedProps: () => ({}) }) }));
+vi.mock("@/lib/haptics", () => ({ hapticMedium: () => {}, hapticLight: () => {} }));
+vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: undefined }) }));
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeKnown: () => true, useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0 }));
+vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
+vi.mock("@/lib/declutter/handover", async (orig) => ({
+  ...(await orig<typeof import("@/lib/declutter/handover")>()),
+  fetchMyHandover: async (orderId: string) => ({ order_id: orderId, status: "paid", side: "buyer", confirmed_at: null,
+    set_out_at: hand.setOutAt, set_out_photo_path: hand.setOutAt ? "p.jpg" : null, set_out_note: null, picked_up_at: null,
+    no_show_reported_at: null, seller_confirmed_at: null }),
+  handoverPhotoUrl: async (path: string) => `https://signed.test/${path}`,
+  reportNoShow: async () => ({}),
+}));
+
+import { enDeclutter } from "@/lib/i18n/enDeclutter";
+import { esDeclutter } from "@/lib/i18n/esDeclutter";
+import { enDeclBuy } from "@/lib/i18n/enDeclBuy";
+import { esDeclPanels } from "@/lib/i18n/esDeclPanels";
+import { enDeclSell } from "@/lib/i18n/enDeclSell";
+import { esDeclSell } from "@/lib/i18n/esDeclSell";
+import { enItemPage } from "@/lib/i18n/enItemPage";
+import { esItemPage } from "@/lib/i18n/esItemPage";
+import { enDeclPanels } from "@/lib/i18n/enDeclPanels";
+import { SectionTabs } from "@/components/sections/SectionTabs";
+import MySectionSheet from "@/components/sections/MySectionSheet";
+import { SectionCreateFab } from "@/components/sections/SectionCreateFab";
+import { DECLUTTER_MINE_LABELS, DECLUTTER_TAB_CAPTIONS, declutterMineItems } from "@/components/declutter/declutterMineItems";
+import { SellingHowSteps } from "@/components/declutter/SellingHowSteps";
+import { GuestDeliverIntro } from "@/components/declutter/GuestDeliverIntro";
+import { BuyerOrderHead, type BuyerOrderView } from "@/components/declutter/BuyingOrders";
+import type { OrderFacts } from "@/components/declutter/OrderSteps";
+import { GotItSheet } from "@/components/declutter/DeclutterHandoverSheets";
+import { NoShowButton } from "@/components/declutter/DeclutterNoShowAnswer";
+import type { PaidOrder } from "@/components/declutter/paidOrders";
+
+afterEach(() => { cleanup(); hand.setOutAt = null; });
+
+function show(el: ReactNode) {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(<QueryClientProvider client={qc}><MemoryRouter>{el}</MemoryRouter></QueryClientProvider>);
+}
+const code = (f: string) => blankComments(readFileSync(f, "utf8"));
+const HOME = "src/components/declutter/DeclutterHomeView.tsx";
+const CARD = "src/components/declutter/DeclutterHandoverViews.tsx";
+
+/** Words a real person wrote: no em dash, no buzzwords, no exclamation marks (owner 12-3). */
+function plain(s: string) {
+  expect(s).not.toMatch(/—|seamless|effortless|elevate|unlock|empower|journey|!/i);
+}
+
+const lists = [
+  { value: "buying", label: "Buying" },
+  { value: "selling", label: "Selling" },
+  { value: "deliver", label: "Deliver for pay" },
+  { value: "free", label: "Free near you" },
+];
+
+describe("Q3-18 Declutter tabs", () => {
+  it("FTU-0174 FTU-1313: each list says what it holds (menu caption + tab title); the menu's Free and Deliver say they aren't yours", () => {
+    expect(Object.keys(DECLUTTER_TAB_CAPTIONS).sort()).toEqual(["buying", "deliver", "free", "selling", "wanted"]);
+    for (const k of Object.values(DECLUTTER_TAB_CAPTIONS)) {
+      expect(enDeclutter[k as keyof typeof enDeclutter], k).toBeTruthy();
+      expect(esDeclutter[k as keyof typeof esDeclutter], k).toBeTruthy();
+      plain(enDeclutter[k as keyof typeof enDeclutter]);
+    }
+    // The tab row keeps its one word (owner 10-19); only the "My Declutter" menu rows say these lists aren't yours.
+    expect(enDeclutter["decl.tab.deliver"]).toBe("Deliver");
+    expect(DECLUTTER_MINE_LABELS).toEqual({ deliver: "decl.mine.deliver", free: "decl.mine.free" });
+    expect(enDeclutter["decl.mine.deliver"]).toBe("Deliver for pay");
+    expect(esDeclutter["decl.mine.deliver"]).toBe("Entregar por pago");
+    expect(enDeclutter["decl.mine.free"]).toBe("Free near you");
+    expect(esDeclutter["decl.mine.free"]).toBe("Gratis cerca de usted");
+    const items = declutterMineItems(lists.map((l) => ({ ...l, caption: enDeclutter[DECLUTTER_TAB_CAPTIONS[l.value] as keyof typeof enDeclutter] })), 0, () => "");
+    show(<MySectionSheet menu={{ title: "My Declutter", items }} open onOpenChange={() => {}} />);
+    const deliverRow = document.querySelector('[data-mine-item="deliver"]') as HTMLElement;
+    expect(within(deliverRow).getByText("Earn money delivering neighbors' items")).toHaveAttribute("data-mine-caption", "deliver");
+    expect(document.querySelector('[data-mine-caption="free"]')?.textContent).toBe("Free stuff near you");
+    cleanup();
+    render(<MemoryRouter><SectionTabs label="Declutter" value="browse" onChange={() => {}} tabs={[{ value: "wanted", label: "Wanted", hint: "Ask for something you need" }]} /></MemoryRouter>);
+    expect(screen.getByRole("tab", { name: "Wanted" })).toHaveAttribute("title", "Ask for something you need");
+    const src = code(HOME);
+    expect(src).toContain('label: tr(DECLUTTER_MINE_LABELS[l.value] ?? l.labelKey), caption: tr(DECLUTTER_TAB_CAPTIONS[l.value])');
+    expect(src).toContain("hint: tr(DECLUTTER_TAB_CAPTIONS[l.value])");
+  });
+
+  it("FTU-1061: the round Sell button on phone Browse says Sell under the +, same round size", () => {
+    render(<MemoryRouter><SectionCreateFab section="declutter" text="Sell" round /></MemoryRouter>);
+    const fab = screen.getByTestId("section-create-fab");
+    expect(fab.querySelector("[data-fab-word]")?.textContent).toBe("Sell");
+    expect(fab.className).toMatch(/(^|\s)w-12(\s|$)/);
+    expect(fab.className).toMatch(/(^|\s)flex-col(\s|$)/);
+    expect(fab.getAttribute("aria-label")).toBeTruthy();
+    cleanup();
+    render(<MemoryRouter><SectionCreateFab section="declutter" text="Sell" /></MemoryRouter>);
+    expect(screen.getByTestId("section-create-fab").querySelector("[data-fab-word]")).toBeNull();
+  });
+});
+
+describe("Q3-18 Selling and the guest Deliver link", () => {
+  it("FTU-1184: a seller with no sale yet reads how selling works in three steps", () => {
+    render(<SellingHowSteps />);
+    expect(screen.getByRole("heading", { name: "How selling works" })).toBeInTheDocument();
+    const steps = screen.getAllByRole("listitem").map((li) => li.textContent);
+    expect(steps).toHaveLength(3);
+    expect(steps[1]).toContain("You keep your whole price");
+    expect(steps[2]).toContain("24 hours later");
+    for (const k of ["decl.sl.how1", "decl.sl.how2", "decl.sl.how3", "decl.sl.howTitle"] as const) {
+      plain(enDeclutter[k]);
+      expect(esDeclutter[k]).toBeTruthy();
+    }
+    const src = code(HOME);
+    expect(src).toContain("{!returning && <SellingHowSteps />}");
+    expect(src).toContain("{!searching && !anySold && <SellingHowSteps />}");
+  });
+
+  it("FTU-1266: a signed-out Deliver for pay link shows the Deliver explainer with Sign up to deliver and Log in", () => {
+    show(<GuestDeliverIntro />);
+    expect(document.querySelector("[data-deliver-explainer]")).not.toBeNull();
+    const back = encodeURIComponent("/declutter?tab=deliver");
+    expect(screen.getByRole("link", { name: "Sign up to deliver" })).toHaveAttribute("href", `/signup?redirect=${back}`);
+    expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", `/login?redirect=${back}`);
+    expect(esDeclutter["decl.guestDeliver.signUp"]).toBeTruthy();
+    const guest = code("src/components/declutter/DeclutterGuestHome.tsx");
+    expect(guest).toContain('const deliverLink = params.get("tab") === "deliver" || params.get("view") === "deliver";');
+    expect(guest).toContain("{deliverLink && <Suspense fallback={null}><GuestDeliverIntroLazy /></Suspense>}");
+    // Off plain guest Browse's first paint: loaded only for that link.
+    expect(guest).toContain('import("./GuestDeliverIntro")');
+    expect(guest).not.toMatch(/^import .*GuestDeliverIntro/m);
+  });
+});
+
+const facts: OrderFacts = { handover: "pickup_home", side: "buyer", free: false, trade: false, booked: true, done: false, cancelled: false };
+const view = (over: Partial<BuyerOrderView> = {}): BuyerOrderView => ({
+  orderId: "o1", facts, bucket: "needs_you", action: "Book a pickup time", next: { who: "you", text: "Book a pickup time", by: null }, money: "You paid $12.00.", ...over,
+});
+
+describe("Q3-18 the buyer's order card", () => {
+  it("FTU-0811 FTU-1165: Message the seller sits beside Details on the folded card, and leaves the folded body", () => {
+    render(<BuyerOrderHead view={view()} open={false} onOpen={() => {}} onClose={() => {}} talk={<button type="button">Message the seller</button>} />);
+    const details = screen.getByRole("button", { name: "Details" });
+    expect(details.parentElement).toContainElement(screen.getByRole("button", { name: "Message the seller" }));
+    cleanup();
+    render(<BuyerOrderHead view={view({ action: null, bucket: "waiting" })} open={false} onOpen={() => {}} onClose={() => {}} talk={<button type="button">Message the seller</button>} />);
+    expect(screen.getByRole("button", { name: "Details" }).parentElement).toContainElement(screen.getByRole("button", { name: "Message the seller" }));
+    const src = code(CARD);
+    expect(src).toContain("talk={cancelled ? undefined : <OrderTalkButton orderId={order.orderId} side={order.side} trade={trade} quiet />}");
+    expect(src).toContain('!(view && !cancelled) && <div data-order-talk-row="">');
+  });
+
+  it("FTU-0803: in the 24-hour check window the card line and its button use the refund words, outside Details", () => {
+    expect(enDeclBuy["dbuy.nx.checkIt"]).toBe("You have it. Something wrong? Ask for a refund by {when}. After that the sale is final.");
+    const done = view({ facts: { ...facts, done: true, checkOpen: true }, action: null, bucket: "done" });
+    render(<BuyerOrderHead view={done} open={false} onOpen={() => {}} onClose={() => {}} onProblem={() => {}} />);
+    expect(screen.getByRole("button", { name: "Something wrong?" })).toHaveAttribute("data-order-something-wrong");
+    expect(screen.getByRole("button", { name: "Details" })).toHaveAttribute("aria-expanded", "false");
+    expect(code(CARD)).toContain("onProblem={refundRequests && items > 0 ? () => { setOpen(true); goToRefund(); } : undefined}");
+  });
+
+  it("FTU-1148: the I got it sheet's other button says what it is and that we look before anyone is paid", () => {
+    show(<GotItSheet open onOpenChange={() => {}} orderId="o1" porch={false} who="Dana" pending={false} onConfirm={() => {}} onProblem={() => {}} />);
+    expect(screen.getByRole("button", { name: "Something's wrong with it" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Something's not right" })).toBeNull();
+    expect(screen.getByText("We'll look at it before anyone is paid.")).toHaveAttribute("data-got-it-we-look");
+    cleanup();
+    show(<GotItSheet open onOpenChange={() => {}} orderId="o1" porch={false} free who="Dana" pending={false} onConfirm={() => {}} onProblem={() => {}} />);
+    expect(screen.queryByText("We'll look at it before anyone is paid.")).toBeNull();
+    expect(screen.getByText(enDeclBuy["dhs.gotItFree2"])).toBeInTheDocument();
+    for (const k of ["dhs.wrongWithIt", "dhs.weLook", "dhs.gotItFree2"] as const) { plain(enDeclBuy[k]); expect(esDeclPanels[k]).toBeTruthy(); }
+  });
+});
+
+const porchOrder: PaidOrder = { orderId: "o9", side: "buyer", handover: "porch", status: "paid", lines: [{ price_cents: 2000 } as PaidOrder["lines"][number]], deliveryTaskId: null };
+const longAgo = new Date(Date.now() - 3 * 3600_000).toISOString();
+
+describe("Q3-18 the porch pickup moment", () => {
+  it("FTU-1146: once the porch photo is up, no They didn't show; before it the porch buyer's button reads It wasn't put out", async () => {
+    hand.setOutAt = longAgo;
+    show(<NoShowButton order={porchOrder} slotStart={longAgo} who="Dana" />);
+    await waitFor(() => expect(document.querySelector("[data-no-show-button]")).toBeNull());
+    // Give the handover read time to answer, then check again (the button must stay gone, not appear late).
+    await new Promise((r) => setTimeout(r, 30));
+    expect(document.querySelector("[data-no-show-button]")).toBeNull();
+    cleanup();
+    hand.setOutAt = null;
+    show(<NoShowButton order={porchOrder} slotStart={longAgo} who="Dana" />);
+    expect(await screen.findByRole("button", { name: "It wasn't put out" })).toHaveAttribute("data-no-show-button");
+    expect(enDeclBuy["dns.notPutOut"]).toBe("It wasn't put out");
+    expect(esDeclPanels["dns.notPutOut"]).toBeTruthy();
+  });
+
+  it("FTU-1146: one Report a problem, I got it first and full width, the pickup photo an optional quiet line", () => {
+    const src = code(CARD);
+    expect(src).toContain('const porchOutBuyer = order.handover === "porch" && order.side === "buyer" && !!handoverRow.data?.set_out_at;');
+    expect(src).toContain("trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller)}");
+    // The buyer's photo line comes after HandoverPanel (I got it); the seller's porch panel keeps its place before it.
+    const gotIt = src.indexOf("{booking?.slot_start && <HandoverPanel");
+    const buyerPhoto = src.indexOf('{booking?.slot_start && order.handover === "porch" && order.side === "buyer" && <PorchPanel');
+    const sellerPhoto = src.indexOf('{booking?.slot_start && order.handover === "porch" && order.side === "seller" && <PorchPanel');
+    expect(gotIt).toBeGreaterThan(0);
+    expect(buyerPhoto).toBeGreaterThan(gotIt);
+    expect(sellerPhoto).toBeGreaterThan(0);
+    expect(sellerPhoto).toBeLessThan(gotIt);
+    expect(src).toContain('size={porchBuyer ? "md" : "sm"} className={porchBuyer ? "w-full" : undefined}');
+    expect(src).toContain('variant={seller ? (posted ? "outline" : "primary") : "link"}');
+    expect(src).toContain('t("dho.addPickupPhoto")');
+    expect(enDeclSell["dho.addPickupPhoto"]).toBe("Add a pickup photo (optional)");
+    expect(esDeclSell["dho.addPickupPhoto"]).toBeTruthy();
+  });
+});
+
+describe("Q3-18 the item page", () => {
+  it("V-211 V-212: the buyer's price says it is the pickup total, and porch pickup is explained by its hours", () => {
+    expect(enItemPage["ip.totalPickup"]).toBe("That's the total if you pick it up. Delivery costs extra.");
+    expect(esItemPage["ip.totalPickup"]).toBeTruthy();
+    expect(enDeclPanels["pb.porchHow"]).toBe("The seller leaves it on their porch. Pick it up any time in these hours. No need to meet.");
+    expect(esDeclPanels["pb.porchHow"]).toBeTruthy();
+    plain(enItemPage["ip.totalPickup"]);
+    plain(enDeclPanels["pb.porchHow"]);
+    const item = code("src/components/declutter/DeclutterItemView.tsx");
+    expect(item).toContain('{it.current_price_cents > 0 && !isSeller && !boughtByMe && forSale && soldCents === null && <span data-item-total-note=""');
+    const block = code("src/components/declutter/ItemPickupBlock.tsx");
+    expect(block).toContain('{r.way === "porch" && !isSeller && !free && <p className="text-sm text-muted-foreground" data-item-porch-how="">{t("pb.porchHow")}</p>}');
+  });
+});

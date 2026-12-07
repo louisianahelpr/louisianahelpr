@@ -161,6 +161,8 @@ export function ItemPickupBlock({ itemId, sellerId, guest, porchOk, areaLabel, f
               <p className="text-ds-15 [overflow-wrap:anywhere]">{r.title}</p>
               {showWords && <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]" data-item-pickup-words={r.way}>{wayWords(r.way)}</p>}
               {r.hours && <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]" data-item-pickup-hours={r.way}>{cap(r.hours)}</p>}
+              {/* V-212 (fix queue 12-03): what porch pickup means, right by its hours: no meeting, any time in them. */}
+              {r.way === "porch" && !isSeller && !free && <p className="text-sm text-muted-foreground" data-item-porch-how="">{t("pb.porchHow")}</p>}
             </li>
           ))}
         </ul>

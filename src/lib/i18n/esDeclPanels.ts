@@ -672,4 +672,9 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbuy.wn.doorGoDetail": "A la hora que reservó",
   "dbuy.wn.doorBook": "Reserve una hora de recogida",
   "dbuy.wn.doorBookDetail": "En Comprando, entre las horas del vendedor",
+  "dhs.wrongWithIt": "Algo está mal con el artículo",
+  "dhs.weLook": "Lo revisaremos antes de que se le pague a nadie.",
+  "dhs.gotItFree2": "Toque Lo recibí cuando lo tenga. Si algo está mal, toque primero Algo está mal con el artículo.",
+  "dns.notPutOut": "No lo dejaron afuera",
+  "pb.porchHow": "El vendedor lo deja en su porche. Recójalo cuando quiera dentro de este horario. No hace falta verse.",
 };

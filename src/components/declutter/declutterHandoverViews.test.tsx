@@ -588,7 +588,7 @@ describe("Declutter slice 4: paid-order cards", () => {
   // LEAD-PORCH-SR (l41 at 375, seller porch card with an open buyer problem): the photo input's screen-reader label
   // still promised "needed before you can be paid automatically" while the money was held. Both sides, label and hint.
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx |   const payWords = !free && !held; |   const payWords = !free;
-  // @mutate src/components/declutter/DeclutterHandoverViews.tsx | who={who} held={!!problem} /> | who={who} held={false} />
+  // @mutate src/components/declutter/DeclutterHandoverViews.tsx | order.side === "seller" && <PorchPanel order={order} userId={userId} booking={booking} who={who} held={!!problem} /> | order.side === "seller" && <PorchPanel order={order} userId={userId} booking={booking} who={who} held={false} />
   it("LEAD-PORCH-SR: with a problem open, the porch photo's label and hint promise no pay, on either side", async () => {
     // Louisiana's days (FTU-0832: the porch words read Louisiana's calendar, whatever the device's zone; device-local days were red on CI, UTC, from 6 PM Central).
     const day = jobLocalDateISO();
@@ -670,7 +670,7 @@ describe("Declutter slice 4: paid-order cards", () => {
   // Audit 1028 D1-12 (1a-b-pday-booked-p1-375): "I got it" and "Report a problem" sat edge to edge. Two inline buttons
   // that are neighbours in the card's stacked body share one line with no gap, so each action sits in its own block.
   // A wrapper with no box of its own (display: contents, or a fragment) counts as its children.
-  // @mutate src/components/declutter/DeclutterHandoverViews.tsx |   return (\n    <div>\n      <Button type="button" variant="primary" size="sm" disabled={confirm.isPending} |   return (\n    <div style={{ display: "contents" }}>\n      <Button type="button" variant="primary" size="sm" disabled={confirm.isPending}
+  // @mutate src/components/declutter/DeclutterHandoverViews.tsx |   return (\n    <div>\n      <Button type="button" variant="primary" size={porchBuyer ? "md" : "sm"} |   return (\n    <div style={{ display: "contents" }}>\n      <Button type="button" variant="primary" size={porchBuyer ? "md" : "sm"}
   // @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |     <div>\n      <Button type="button" variant={quiet ? "link" : "outline"} size="sm" |     <div style={{ display: "contents" }}>\n      <Button type="button" variant={quiet ? "link" : "outline"} size="sm"
   it("no two action buttons sit edge to edge in the card body, either side (D1-12)", async () => {
     const boxes = (el: Element): Element[] => (getComputedStyle(el).display === "contents" ? [...el.children].flatMap(boxes) : [el]);
@@ -1209,7 +1209,7 @@ describe("boards 159 + 160: handover sheets", () => {
     // VERIFY 11-20: the card mounts with its booking, so "I got it" enables once the card's own handover read answers.
     await waitFor(() => expect(screen.getByRole("button", { name: "I got it" })).toBeEnabled());
     fireEvent.click(screen.getByRole("button", { name: "I got it" }));
-    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Something's not right" }));
+    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Something's wrong with it" }));
     expect(await screen.findByLabelText("What went wrong?")).toBeInTheDocument();
     expect(state.calls).toEqual([]);
   });
@@ -1427,7 +1427,7 @@ describe("#2: the buyer books from the seller's pickup times", () => {
 // order waits for pickup. Its button shows once the booked pickup is over (the "They didn't show" moment: 15 minutes
 // after a booked time, the end of a porch day). The one exception: the place has no pickup times left (LEAD-PLACE-TIMES; was: no pickup days
 // left), so the buyer cannot book at all. The "I got it" sheet's "Something's not right" (the handover itself) still opens the form (159).
-// @mutate src/components/declutter/DeclutterHandoverViews.tsx |  if (!o) setAtHandover(false); }} trigger={pickupTimeOver(booking, Date.now(), porchSeller)} quiet={sellerNextFirst} /> |  if (!o) setAtHandover(false); }} quiet={sellerNextFirst} />
+// @mutate src/components/declutter/DeclutterHandoverViews.tsx |  if (!o) setAtHandover(false); }} trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller)} quiet={sellerNextFirst} /> |  if (!o) setAtHandover(false); }} quiet={sellerNextFirst} />
 // @mutate src/components/declutter/DeclutterPorchDay.tsx |   return !!from && now >= new Date(from).getTime() + 15 * 60_000; |   return !!from && now >= new Date(from).getTime();
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx | noTimes={order.side === "buyer" ? <ProblemForm | noTimes={false ? <ProblemForm
 describe("D2-9: no Report a problem while the order waits for pickup", () => {
@@ -1491,7 +1491,7 @@ describe("D2-9: no Report a problem while the order waits for pickup", () => {
   // no "Report a problem" (the server refuses the no-show until porch_until: declutter_report_no_show); after it, both.
   // @mutate src/components/declutter/DeclutterPorchDay.tsx |   if (porchSeller) { |   if (false) {
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx |   const porchSeller = order.handover === "porch" && order.side === "seller"; |   const porchSeller = false;
-  // @mutate src/components/declutter/DeclutterHandoverViews.tsx | trigger={pickupTimeOver(booking, Date.now(), porchSeller)} quiet= | trigger={pickupTimeOver(booking)} quiet=
+  // @mutate src/components/declutter/DeclutterHandoverViews.tsx | trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller)} quiet= | trigger={!porchOutBuyer && pickupTimeOver(booking)} quiet=
   // @mutate src/components/declutter/DeclutterPorchDay.tsx | const until = booking.porch_until ? new Date(booking.porch_until) : | const until = false ? new Date(booking.porch_until ?? "") :
   // @mutate src/components/declutter/DeclutterPorchOutTime.tsx | {!(booking.porch_until && booking.porch_mode !== "all_day" && !posted) && <p | {<p
   it("Q2627: porch out until a time: the seller's They didn't show and Report a problem wait until it is over", async () => {
@@ -1587,7 +1587,7 @@ describe("D2-11 / D2-8: problem reasons fit the side and the stage", () => {
     // VERIFY 11-20: the card mounts with its booking, so "I got it" enables once the card's own handover read answers.
     await waitFor(() => expect(screen.getByRole("button", { name: "I got it" })).toBeEnabled());
     fireEvent.click(screen.getByRole("button", { name: "I got it" }));
-    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Something's not right" }));
+    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Something's wrong with it" }));
     await screen.findByLabelText("What went wrong?");
     expect(options()).toEqual(["It isn't as described", "It's damaged", "I felt unsafe", "Something else"]);
   });

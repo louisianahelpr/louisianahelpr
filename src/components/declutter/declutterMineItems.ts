@@ -5,12 +5,28 @@
  */
 import type { SectionMineMenu } from "@/components/sections/sectionMine";
 import { SAVED_LIST_PATH } from "./declutterLightActions";
+import type { MsgKey } from "@/lib/i18n/en";
 
-export interface DeclutterMineList { value: string; label: string; count?: number; quiet?: number }
+export interface DeclutterMineList { value: string; label: string; count?: number; quiet?: number; caption?: string }
+
+/**
+ * FTU-0174 / FTU-1313 (fix queue 12-03): what each list holds, in plain words. A caption under each My Declutter row
+ * and the same words as each tab's hover title on desktop, so "Deliver for pay", "Wanted" and "Free" explain themselves.
+ */
+export const DECLUTTER_TAB_CAPTIONS: Record<string, MsgKey> = {
+  buying: "decl.cap.buying",
+  selling: "decl.cap.selling",
+  deliver: "decl.cap.deliver",
+  wanted: "decl.cap.wanted",
+  free: "decl.cap.free",
+};
+
+/** FTU-1313: the menu is "My Declutter", so lists that are not the member's own say so (the tab row keeps its one word). */
+export const DECLUTTER_MINE_LABELS: Record<string, MsgKey> = { deliver: "decl.mine.deliver", free: "decl.mine.free" };
 
 export function declutterMineItems(lists: readonly DeclutterMineList[], savedCount: number, savedLabel: (n: number) => string): SectionMineMenu["items"] {
   return lists.flatMap((l) => {
-    const row = { key: l.value, label: l.label, to: `/declutter?tab=${l.value}`, count: l.count, quiet: l.quiet };
+    const row = { key: l.value, label: l.label, to: `/declutter?tab=${l.value}`, count: l.count, quiet: l.quiet, caption: l.caption };
     return l.value === "buying" && savedCount > 0 ? [row, { key: "saved", label: savedLabel(savedCount), to: SAVED_LIST_PATH }] : [row];
   });
 }

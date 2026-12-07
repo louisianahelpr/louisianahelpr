@@ -87,10 +87,14 @@ export function NoShowButton({ order, slotStart, who, quiet = false }: { order: 
   if (order.side === "seller" && order.handover === "porch" && !handover.data?.set_out_at) {
     return handover.data ? <p className="text-sm text-muted-foreground" data-porch-photo-first="">{t("dns.porchPhotoFirst")}</p> : null;
   }
+  // FTU-1146 (fix queue 12-03): once the porch photo is up the server refuses a buyer's no-show (seller_set_out), so the
+  // button goes; before it, nobody meets on a porch pickup, so it says what went wrong: it wasn't put out.
+  const porchBuyer = order.side === "buyer" && order.handover === "porch";
+  if (porchBuyer && handover.data?.set_out_at) return null;
   return (
     <div>
       <Button type="button" variant={quiet ? "link" : "outline"} size="sm" className={quiet ? "px-0 text-ds-14 font-semibold" : "text-sm font-semibold"} disabled={report.isPending} onClick={() => setAsking(true)} data-no-show-button="">
-        {t("dns.theyDidntShow")}
+        {t(porchBuyer ? "dns.notPutOut" : "dns.theyDidntShow")}
       </Button>
       <NoShowSheet open={asking} onOpenChange={setAsking} side={order.side} who={who} free={order.lines.every((l) => l.price_cents === 0)} pending={report.isPending} onConfirm={() => report.mutate()} />
     </div>

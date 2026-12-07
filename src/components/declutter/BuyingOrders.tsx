@@ -10,7 +10,7 @@
  * A checkout still in the cart is the buyer's to pay, so it counts under Needs you. A read that has not answered yet
  * leaves its fact unknown (false): an order is never filed further along than its rows show.
  */
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { fetchMyCart, fetchMyOffers, type CartLine } from "@/lib/declutter/api";
@@ -474,8 +474,9 @@ export function bucketChips(counts: Record<OrderBucket, number>) {
  * the card (the pickup panel, the address, reporting a problem, the review) opens under "Details", and the next
  * action opens it at that control.
  */
-export function BuyerOrderHead({ view, standing, refundOpen = false, refundOffered = false, open, onOpen, onClose, onAction = onOpen, onProblem, onWasThere }: {
+export function BuyerOrderHead({ view, standing, refundOpen = false, refundOffered = false, open, onOpen, onClose, onAction = onOpen, onProblem, onWasThere, talk }: {
   view: BuyerOrderView; open: boolean; onOpen: () => void; onClose: () => void; /** FTU-0802: "I was there" under the rebook line opens the card's problem form; FTU-1145: so does "I didn't get it" once the seller says it changed hands. */ onWasThere?: () => void;
+  /** FTU-0811: "Message the seller", beside Details (never folded away). */ talk?: ReactNode;
   /** DEC-248: inside the 24 hours to check it, "Something wrong?" opens Details at Ask for a refund. */
   onProblem?: () => void;
   /** F366 (rest): a refund still being worked out; the step bar ends on "Refund asked", never "Done". */
@@ -509,7 +510,7 @@ export function BuyerOrderHead({ view, standing, refundOpen = false, refundOffer
       {lone ? (
         <div className="flex items-center justify-between gap-3" data-order-money-row="">
           <p className="text-ds-13 text-muted-foreground">{view.money ?? ""}</p>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-end gap-x-3">{talk}
             {askRefund && (
               <Button type="button" variant="link" size="sm" className="px-0 text-sm font-semibold underline decoration-current underline-offset-2 text-[color:inherit]" onClick={onProblem} data-order-something-wrong="">
                 {t("dbuy.order.somethingWrong")}
@@ -525,7 +526,7 @@ export function BuyerOrderHead({ view, standing, refundOpen = false, refundOffer
             <Button type="button" variant="primary" size="sm" className="px-5 text-sm font-semibold" onClick={action === SEE_OFFER ? onOpen : onAction} data-next-action="">
               {actionWords(action)}
             </Button>
-            {details}
+            {talk}{details}
           </div>
         </>
       )}

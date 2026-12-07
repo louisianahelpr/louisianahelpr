@@ -959,7 +959,7 @@ describe("the photo-first Declutter item page", () => {
     const first = open();
     expect(await screen.findByRole("heading", { name: "Oak Rocking Chair", level: 2 })).toBeInTheDocument();
     // Owner 11-27 ("One price, fee included"): a buyer reads the total with the fee in it ($40 -> $42.70).
-    expect(document.querySelector("[data-item-price]")?.textContent).toBe("$42.70");
+    expect(document.querySelector("[data-item-base-price]")?.textContent).toBe("$42.70");
     const join = document.querySelector("[data-guest-join]") as HTMLElement;
     // Polish audit 11-27 #5: no second sign-up line under the buttons.
     expect(join).not.toHaveTextContent("Signing up is free");

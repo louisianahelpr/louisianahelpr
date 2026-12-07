@@ -5,7 +5,7 @@
  * "You're selling" line, so the two never disagree.
  *
  * @mutate src/components/declutter/DeclutterHomeView.tsx | quiet: forSale, count: | count:
- * @mutate src/components/declutter/DeclutterHomeView.tsx | l.value === "selling" \|\| l.value === "buying" ? { ...l, countAsDot: true } : l | l
+ * @mutate src/components/declutter/DeclutterHomeView.tsx | ...(l.value === "selling" \|\| l.value === "buying" ? { countAsDot: true } : {}) | ...({})
  * @mutate src/lib/declutter/liveListingCount.ts | i.status === "live" | i.status !== "withdrawn"
  * @mutate src/components/sections/SectionTabs.tsx | {o.countAsDot && o.count !== undefined && o.count > 0 && ( | {false && (
  * @mutate src/pages/home/homeDashboard/useHomeSummary.ts | selling: liveListingCount(items), | selling: items.length,
@@ -68,11 +68,11 @@ describe("Selling tab: how many items are for sale, to-dos as a dot", () => {
     // Owner 11-11 (F363/F396): its to-do dot is the Home To-do Selling count (declutterBadgesReadHomeTodo.test.tsx).
     expect(home).toMatch(/\{ value: "selling", label: "Selling", labelKey: "decl\.tab\.selling", quiet: forSale, count: needsYou\.declutterSelling \}/);
     // Design audit 11-17 #24: Buying's to-dos are the same dot (one count style in the row).
-    expect(home).toContain('const tabDefs = lists.map((l) => l.value === "selling" || l.value === "buying" ? { ...l, countAsDot: true } : l);');
+    expect(home).toContain('const tabDefs = lists.map((l) => ({ ...l, hint: tr(DECLUTTER_TAB_CAPTIONS[l.value]), ...(l.value === "selling" || l.value === "buying" ? { countAsDot: true } : {}) }));');
     expect(home.match(/tabs=\{tabDefs\}/g)?.length, "desktop and (F153) phone rows").toBe(2);
     // The phone sheet's rows are built by declutterMineItems (FTU-1058 added Saved under Buying), from the same lists.
-    expect(home).toContain("items: declutterMineItems(lists.map((l) => ({ ...l, label: tr(l.labelKey) })), savedCount,");
-    expect(code("src/components/declutter/declutterMineItems.ts")).toContain("to: `/declutter?tab=${l.value}`, count: l.count, quiet: l.quiet };");
+    expect(home).toContain('items: declutterMineItems(lists.map((l) => ({ ...l, label: tr(DECLUTTER_MINE_LABELS[l.value] ?? l.labelKey), caption: tr(DECLUTTER_TAB_CAPTIONS[l.value]) })), savedCount,');
+    expect(code("src/components/declutter/declutterMineItems.ts")).toContain("to: `/declutter?tab=${l.value}`, count: l.count, quiet: l.quiet, caption: l.caption };");
     expect(home).toMatch(/const forSale = mineForCount\.data \? liveListingCount\(mineForCount\.data\) : undefined;/);
     expect(code("src/pages/home/homeDashboard/useHomeSummary.ts")).toContain("selling: liveListingCount(items),");
   });

@@ -473,6 +473,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // DEC-285: stripe-connect's cleared-account notice (title and message).
   ["Set up payouts again", "Vuelva a configurar sus pagos"],
   ["Set up payouts again to get paid. Your earlier payout account can no longer be used.", "Vuelva a configurar sus pagos para cobrar. Su cuenta de pagos anterior ya no se puede usar."],
+  // DEC-279: declutter-money's notice to a manager when their share of a sale is sent (title and message).
+  ["Your share was sent", "Se envió su parte"],
+  ["Your {amount} share of a sale you helped with was sent to your Stripe account. It shows in Money.", "Su parte de {amount} de una venta en la que ayudó se envió a su cuenta de Stripe. Aparece en Dinero."],
   // ── Q5-144 (12-03, FTU-0557): pay-delay notice (payDelayNotice.ts), title and both reasons. ──
   ["Your pay is delayed", "Su pago se retrasó"],
   ['Your pay for "{q}" is delayed because your payout account can\'t receive money right now. Your pay is kept for you. Tap to fix your payout account.', 'Su pago por "{q}" se retrasó porque su cuenta de pagos no puede recibir dinero ahora. Le guardamos su pago. Toque aquí para arreglar su cuenta de pagos.'],

@@ -4,7 +4,7 @@ import { report } from "@/lib/errorLogger";
 import { queryKeys } from "@/lib/queryKeys";
 import type { PayoutLedgerRow, StripePayoutData } from "./types";
 import { functionInvokeError, unwrap } from "@/lib/supabaseResult";
-import { fetchMySalePayouts, salePayoutsKey, type SalePayout } from "@/lib/declutter/salePayouts";
+import { earnedSalePayoutsKey, fetchMyEarnedSalePayouts, type SalePayout } from "@/lib/declutter/salePayouts";
 import { useSalesBeforeHandover } from "./useSalesBeforeHandover";
 
 /**
@@ -97,7 +97,8 @@ export function useEarningsData(helperId: string) {
   const { data: payoutLedger = [], isError: ledgerError, isPending: ledgerPending } = useQuery<PayoutLedgerRow[]>(payoutLedgerQuery(helperId));
 
   // A3-56: the member's Declutter sale payouts, which Earned counts beside the job payouts.
-  const sales = useQuery<SalePayout[]>({ queryKey: salePayoutsKey(helperId), queryFn: () => fetchMySalePayouts(helperId), enabled: !!helperId, staleTime: 60_000 });
+  // DEC-279: with a manager's paid shares of the sales they managed (declutter_manager_payouts).
+  const sales = useQuery<SalePayout[]>({ queryKey: earnedSalePayoutsKey(helperId), queryFn: () => fetchMyEarnedSalePayouts(helperId), enabled: !!helperId, staleTime: 60_000 });
   // DEC-293: and the paid sales not handed over yet (no payout row until the handover), for Money's top tile.
   const salesBeforeHandover = useSalesBeforeHandover(helperId, sales.data);
 

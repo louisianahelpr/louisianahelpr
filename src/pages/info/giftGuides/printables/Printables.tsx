@@ -84,7 +84,7 @@ function DownloadCard({ p }: { p: DownloadProduct }) {
         <div className="pr-card-btns" data-printable-links={p.id}>
           {p.files.map((f) => (
             <Button key={f.href} type="button" variant="link" size="inlineTap" className="pr-link" disabled={busy !== null} onClick={() => void get(f.href)} data-printable-download={f.href}>
-              {f.label}{"\u00a0›"}
+              {busy === f.href ? W.downloading : <>{f.label}{"\u00a0›"}</>}
             </Button>
           ))}
           {/* Owner 2026-11-21: the banner says where to print it cheaply (a plain link for now; no affiliate program yet). */}

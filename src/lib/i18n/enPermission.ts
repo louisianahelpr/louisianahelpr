@@ -14,7 +14,7 @@ export const enPermission = {
   "perm.photos.body": "Pick existing photos from your library to show job details, completed work, or your portfolio. Helpr never reads photos you don't pick.",
   "perm.photos.cta": "Choose from library",
   "perm.location.title": "Location",
-  "perm.location.body": "We use your location to show jobs near you, rank them by how close they are, and confirm Helpr arrival. It's only checked while you're using the app, and your most recent location is saved to your profile so nearby jobs still work next time. Other people only ever see a rough distance range, never your exact location.",
+  "perm.location.body": "We use your location to show jobs near you, rank them by how close they are, and confirm Helpr arrival. It's only checked while you're using the app, and your most recent location is saved to your profile so nearby jobs still work next time. While you're on your way to a job, the person who hired you sees where you are on a map until you arrive. The rest of the time, people only see a rough distance, never your exact location.",
   "perm.location.guestBody": "We use your location to show jobs near you and rank them by how close they are. It's only checked while you're using the app. Other people only ever see a rough distance range, never your exact location.",
   "perm.location.cta": "Share location",
   "perm.declutter_location.title": "Location",

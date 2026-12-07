@@ -30,8 +30,8 @@ export const enCreateSheets = {
   "cz.moveDown": "Move {name} down",
   "cz.show": "Show {name}",
   "cz.done": "Done",
-  "cz.inv.jobs": "Hire help or find work",
-  "cz.inv.declutter": "Sell or find a deal",
+  "cz.inv.jobs": "Hire local help, or get paid to help",
+  "cz.inv.declutter": "Buy and sell used stuff with neighbors",
   "cz.inv.shops": "Shop local or open a shop",
   "cz.inv.homes": "Find a place or list one",
 } as const;

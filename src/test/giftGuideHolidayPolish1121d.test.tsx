@@ -39,7 +39,7 @@
  * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx | <Link to={p.path} {...current(p.path)} data-gift-side-printables={p.key}> | <Link to={p.path} data-gift-side-printables={p.key}>
  * @mutate src/pages/info/giftGuides/printables/Printables.tsx | .pr-card-btns button{max-width:100%;height:auto;min-height:44px;white-space:normal;text-align:center} | .pr-card-btns button{max-width:100%}
  * @mutate src/content/printables.ts |     guides: ["gift-wrap-and-cards"], |     guides: ["gift-wrap-and-cards", "her"],
- * @mutate src/content/printables.ts |       { label: "12x18 print", href: "/printables/merry-christmas-red-stripe/merry-christmas-red-stripe-banner-12x18.jpg" },\n |
+ * @mutate src/content/printables.ts |       { label: "Download 12x18 (JPG)", href: "/printables/merry-christmas-red-stripe/merry-christmas-red-stripe-banner-12x18.jpg" },\n |
  * @mutate src/components/giftGuides/PickPrice.tsx | {pick.priceFrom ? G.priceFrom(shownDollars(pick.price)) : G.priceApprox(shownDollars(pick.price))} | {G.priceApprox(shownDollars(pick.price))}
  * @mutate src/content/giftGuideCatalog.ts | ...(p.priceFrom ? { priceFrom: p.priceFrom } : {}) |
  * @mutate src/pages/info/giftGuides/SmallBizFeatureCta.tsx |     window.dispatchEvent(new Event(OPEN_EVENT)); |     void OPEN_EVENT;
@@ -367,7 +367,8 @@ describe("owner 11-21: each printable kind is its own page; none on Her, Him or 
     // Owner 2026-11-21 (relayed): Walgreens posters have no 12 x 24; the 2:1 design is padded to 3:2 so it is not cropped.
     // Owner 2026-11-29: the Thanksgiving banner is over; the first banner shown is now the red stripe Merry Christmas.
     const banner = PRINTABLES.find((p) => p.id === "merry-christmas-red-stripe") as { blurb: string; files: { href: string }[]; printAt?: { href: string } };
-    expect(banner.blurb).toBe("Print it as a 12x18 poster at Walgreens, from about $13, same-day pickup.");
+    // V-539 / FTU-1032 (fix queue Q3-08): free first, then the steps (download the 12x18 file, upload it at Walgreens Photo).
+    expect(banner.blurb).toBe("Free download, no sign-up. For a 12x18 poster, download the 12x18 file, then upload it at Walgreens Photo (about $13, same-day pickup).");
     expect(banner.files.map((f) => f.href)).toEqual(["/printables/merry-christmas-red-stripe/merry-christmas-red-stripe-banner-12x18.jpg", "/printables/merry-christmas-red-stripe/merry-christmas-red-stripe-banner.jpg"]);
     const jpg = readFileSync(resolve(ROOT, "public", banner.files[0].href.slice(1)));
     // JPEG SOF0/SOF2 frame header: height then width, big-endian, after the marker and length.
@@ -381,7 +382,7 @@ describe("owner 11-21: each printable kind is its own page; none on Her, Him or 
     const link = container.querySelector<HTMLAnchorElement>("[data-printable-print-at='merry-christmas-red-stripe']")!;
     expect(link.getAttribute("href")).toBe("https://photo.walgreens.com/store/posters");
     expect(link.target).toBe("_blank");
-    expect(link.textContent).toMatch(/^Print at Walgreens/);
+    expect(link.textContent).toMatch(/^Order a print at Walgreens/);
   });
 });
 

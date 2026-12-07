@@ -552,6 +552,8 @@ export const enAccount = {
   "acct.strikesNoExpiry": "Account strikes don't expire. They stay on your record unless our team takes one off because it was a mistake.",
   "str.notes.placeholder": "e.g. 2 beds, 1 bath. Strip beds, restock coffee.",
   "str.notes.public": "Goes in your public job description. Put door, lockbox or Wi-Fi codes in “Access & parking notes” when you post. Only the Helpr you book sees those.",
+  "acct.help.getHelpNow": "Get help now",
+  "acct.help.answers": "Find a quick answer",
 } as const;
 
 addEnglish(enAccount);

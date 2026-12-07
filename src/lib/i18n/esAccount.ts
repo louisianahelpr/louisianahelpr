@@ -515,4 +515,6 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "acct.strikesNoExpiry": "Las faltas de la cuenta no vencen. Se quedan en su registro a menos que nuestro equipo quite una porque fue un error.",
   "str.notes.placeholder": "Ej.: 2 recámaras, 1 baño. Quitar las sábanas, reponer el café.",
   "str.notes.public": "Esto va en la descripción pública del trabajo. Ponga los códigos de la puerta, la caja de llaves o el Wi-Fi en “Notas de acceso y estacionamiento” al publicar. Solo el Helpr que contrate los ve.",
+  "acct.help.getHelpNow": "Obtener ayuda ahora",
+  "acct.help.answers": "Buscar una respuesta rápida",
 };

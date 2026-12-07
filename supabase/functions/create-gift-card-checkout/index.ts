@@ -423,6 +423,8 @@ serve(async (req) => {
         design_id: designId,
         // FTU-0663: what the sender's list calls a member picked by name (null when the sender typed the email).
         recipient_label: recipientLabel,
+        // FTU-0663: true only for an address the sender typed; get_my_sent_gift_cards shows the sender no other.
+        recipient_email_typed: !recipientIdRaw,
         stripe_session_id: session.id,
       })
       .select("id");

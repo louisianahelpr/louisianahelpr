@@ -257,6 +257,7 @@
     "get_helprs_near_me()": "reviewed 2026-11-04 (Q2008): Helprs near you (20261104062747) client RPC; returns only opted-in (profiles.show_near_you) Helprs in the caller's own parish, name/avatar/active-now only; lh-authz-rls approve on the migration commit.",
     "get_my_reply_latency()": "client",
     "get_my_saved_helpers()": "client",
+    "get_my_sent_gift_cards()": "client",
     "get_neighbor_hire_count(uuid, uuid)": "client",
     "get_off_job_thread_state(uuid, uuid)": "client",
     "get_open_jobs_for_map()": "client",

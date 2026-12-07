@@ -134,6 +134,28 @@ async function gifts(api: APIRequestContext, s: Session, filter: string): Promis
   return (await r.json()) as GiftRow[];
 }
 
+// FTU-0663 (migration 20261207183228): the sender has no gift_cards SELECT branch any more, so the journey's checks on
+// the donor's rows read them with the service key; the donor's own view is get_my_sent_gift_cards.
+async function serverGifts(api: APIRequestContext, filter: string): Promise<GiftRow[]> {
+  const r = await api.get(`${SUPABASE_URL}/rest/v1/gift_cards?select=${GIFT_COLUMNS}&${filter}&order=created_at.asc`, {
+    headers: { apikey: SERVICE_KEY as string, Authorization: `Bearer ${SERVICE_KEY}`, "Content-Type": "application/json" },
+  });
+  expect(r.ok(), `reading gift_cards as the server (${filter}): ${r.status()} ${await r.text()}`).toBe(true);
+  return (await r.json()) as GiftRow[];
+}
+
+async function oneServerGift(api: APIRequestContext, id: string): Promise<GiftRow> {
+  const rows = await serverGifts(api, `id=eq.${id}`);
+  expect(rows, `gift ${id} does not exist`).toHaveLength(1);
+  return rows[0];
+}
+
+async function mySentGifts(api: APIRequestContext, s: Session): Promise<Array<Record<string, unknown>>> {
+  const r = await api.post(`${SUPABASE_URL}/rest/v1/rpc/get_my_sent_gift_cards`, { headers: rest(s), data: {} });
+  expect(r.ok(), `get_my_sent_gift_cards: ${r.status()} ${await r.text()}`).toBe(true);
+  return (await r.json()) as Array<Record<string, unknown>>;
+}
+
 async function oneGift(api: APIRequestContext, s: Session, id: string): Promise<GiftRow> {
   const rows = await gifts(api, s, `id=eq.${id}`);
   expect(rows, `gift ${id} is not readable by this party`).toHaveLength(1);
@@ -284,7 +306,9 @@ test.describe.serial("gift card journey against production", () => {
     }
 
     // Pre-registration: the row exists BEFORE the donor pays, and is inert.
-    const [pending] = await gifts(request, donor, `stripe_session_id=eq.${sessionId}`);
+    const [pending] = await serverGifts(request, `stripe_session_id=eq.${sessionId}`);
+    // FTU-0663: the sender cannot read the row itself (so never the recipient's address by that route).
+    expect(await gifts(request, donor, `stripe_session_id=eq.${sessionId}`)).toHaveLength(0);
     expect(pending, `no pre-registered gift row for ${sessionId}`).toBeTruthy();
     noViolations("pre-registered gift", checkPreRegistered(pending, { donorId: donor.user.id, recipientEmail, faceCents, sessionId, now: t0 }));
 
@@ -292,15 +316,15 @@ test.describe.serial("gift card journey against production", () => {
 
     // --- 2. MINT (the webhook, not the redirect, is what makes the gift) ------
     await expect
-      .poll(async () => (await oneGift(request, donor, pending.id)).payment_status, {
+      .poll(async () => (await oneServerGift(request, pending.id)).payment_status, {
         timeout: 90_000,
         message: "stripe-webhook never completed the gift (payment_status stayed pending)",
       })
       .toBe("paid");
-    const minted = await oneGift(request, donor, pending.id);
+    const minted = await oneServerGift(request, pending.id);
     noViolations("minted gift", checkMinted(minted, { preRegisteredId: pending.id, donorId: donor.user.id, recipientId: recipient.user.id, faceCents, now: t0 }));
     // Exactly one row for this session: the mint completed the pending row in place.
-    expect(await gifts(request, donor, `stripe_session_id=eq.${sessionId}`)).toHaveLength(1);
+    expect(await serverGifts(request, `stripe_session_id=eq.${sessionId}`)).toHaveLength(1);
 
     const donation = await stripeSession(sessionId);
     if (donation) {
@@ -425,7 +449,9 @@ test.describe.serial("gift card journey against production", () => {
     noViolations("consumed gift", checkConsumed(await oneGift(request, recipient, g1.id), await readJob(request, recipient, jobB)));
 
     // The donor's own view agrees: the gift they bought is spent, on the recipient's job.
-    expect((await oneGift(request, donor, g0.id)).status).toBe("redeemed");
+    const donorView = (await mySentGifts(request, donor)).find((g) => g.id === g0.id);
+    expect(donorView?.status).toBe("redeemed");
+    expect(donorView && "claim_token" in donorView).toBe(false);
   });
 
   // The defect this journey found on its first design pass (2026-09-25, code

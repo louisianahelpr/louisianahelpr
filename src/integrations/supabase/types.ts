@@ -5684,6 +5684,7 @@ export type Database = {
           parish: string | null
           payment_status: string
           recipient_email: string | null
+          recipient_email_typed: boolean
           recipient_id: string | null
           recipient_label: string | null
           redeemed_at: string | null
@@ -5715,6 +5716,7 @@ export type Database = {
           parish?: string | null
           payment_status?: string
           recipient_email?: string | null
+          recipient_email_typed?: boolean
           recipient_id?: string | null
           recipient_label?: string | null
           redeemed_at?: string | null
@@ -5746,6 +5748,7 @@ export type Database = {
           parish?: string | null
           payment_status?: string
           recipient_email?: string | null
+          recipient_email_typed?: boolean
           recipient_id?: string | null
           recipient_label?: string | null
           redeemed_at?: string | null
@@ -20790,6 +20793,7 @@ export type Database = {
         Args: { p_anchor: string; p_job_id: string; p_reason: string }
         Returns: boolean
       }
+      get_my_sent_gift_cards: { Args: never; Returns: Json }
       get_my_activity_cores: {
         Args: {
           p_application_columns: string[]

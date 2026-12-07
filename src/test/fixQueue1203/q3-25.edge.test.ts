@@ -10,6 +10,7 @@
  *
  * @mutate supabase/functions/create-gift-card-checkout/index.ts |       ? `A ${exactDollars(amountCents)} Louisiana Helpr gift card for ${recipientLabel}` |       ? `A ${exactDollars(amountCents)} Louisiana Helpr credit for ${recipientEmail}.`
  * @mutate supabase/functions/create-gift-card-checkout/index.ts |         recipient_label: recipientLabel, |         recipient_label: null,
+ * @mutate supabase/functions/create-gift-card-checkout/index.ts |         recipient_email_typed: !recipientIdRaw, |         recipient_email_typed: true,
  * @mutate supabase/functions/create-payment/index.ts |           cancel_url: buildRedirectUrl(`/posts?job=${jobId}`, isNative), |           cancel_url: buildRedirectUrl(`/posts`, isNative),
  */
 import { beforeEach, describe, expect, it } from "vitest";
@@ -71,6 +72,8 @@ describe("FTU-1341 / FTU-0663: a member picked by name never shows the sender th
     expect(insert?.recipient_label).toBe("Jane D.");
     // The claim email still has to reach the member, so the row keeps their address for the server.
     expect(insert?.recipient_email).toBe(PRIVATE_EMAIL);
+    // Round 2: never marked typed, so get_my_sent_gift_cards hands the sender no address for it.
+    expect(insert?.recipient_email_typed).toBe(false);
   });
 
   it("FTU-1341: a typed email: no address in the line item either, and no label", async () => {
@@ -78,6 +81,8 @@ describe("FTU-1341 / FTU-0663: a member picked by name never shows the sender th
     expect(status).toBe(200);
     expect(params?.line_items[0].price_data.product_data.description).toBe("A $25 Louisiana Helpr gift card");
     expect(insert?.recipient_label).toBeNull();
+    // Round 2: the one case the sender's list may show the address: the sender typed it.
+    expect(insert?.recipient_email_typed).toBe(true);
   });
 });
 

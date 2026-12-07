@@ -67,12 +67,13 @@ const noun = KIND_NOUN[kind];
                 ? wordInLang("cred.verifiedUntil", `Verified. Your badge shows on your profile until ${formatShortDate(expiresAt)}.`, { date: formatShortDate(expiresAt) })
                 : wordInLang("cred.verified", "Verified. Your badge shows on your profile.")
               : !on
+            // V-342 (fix queue 12-3 Q3-28): which license counts, which insurance, and that a photo or PDF works.
             ? kind === "license"
-              ? "Hold a professional license? Add it and send it for review to earn the badge."
-              : "Carry professional insurance? Add your Certificate of Insurance (COI) and send it for review to earn the badge."
+              ? wordInLang("cred.licenseIntro", "For trade work like electrical, plumbing, HVAC, roofing or contracting. For example, a Louisiana contractor or trade license. A driver's license doesn't count. Add a photo or PDF.")
+              : wordInLang("cred.insuranceIntro", "General liability insurance: the one-page certificate your insurance agent can email you. Add a photo or PDF.")
             : kind === "license"
-              ? "Attach your professional license, then send it for review to earn the badge."
-              : "Attach your Certificate of Insurance (COI), then send it for review to earn the badge."}
+              ? wordInLang("cred.licenseAttach", "Attach your trade license as a photo or PDF, then send it for review to earn the badge.")
+              : wordInLang("cred.insuranceAttach", "Attach your general liability certificate as a photo or PDF, then send it for review to earn the badge.")}
         </p>
         {/* V-343: show the badge being earned and what it gets you. The search has no licensed filter, so the line
             says only what is true: people hiring see it on your profile. */}

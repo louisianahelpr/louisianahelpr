@@ -350,6 +350,8 @@ export const enScreens = {
   "auth.inAppCopy": "Copy link",
   "auth.inAppCopied": "Link copied",
   "auth.inAppCopyFailed": "Couldn’t copy the link. Press and hold the address to copy it.",
+  // Fix queue 12-03 Q3-28 (FTU-1368): a referral link says a friend sent them and what this is
+  "signup.refSubtitle": "A friend invited you. Louisiana Helpr is where Louisiana neighbors hire help, find work, and buy and sell. You each get $5 once you have both finished a job or a Declutter sale or purchase.",
 } as const;
 
 addEnglish(enScreens);

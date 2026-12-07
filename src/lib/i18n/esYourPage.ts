@@ -74,4 +74,7 @@ export const esYourPage: Record<keyof typeof enYourPage, string> = {
   "yp.you.addName": "Agregue su nombre",
   "yp.giftClose": "Cerrar el aviso de las guías de regalos",
   "yp.giveawayClose": "Cerrar el aviso de los regalos",
+  // Fix queue 12-03 Q3-28 (V-192)
+  "yp.seeMyAccount": "Ver mi cuenta",
+  "yp.yourPublicPage": "Su página pública",
 };

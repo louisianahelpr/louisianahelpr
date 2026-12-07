@@ -405,7 +405,9 @@ const Signup = () => {
   // Subtitles only where they carry information: a reason line (e.g. "Create an account to get alerts"), else the
   // card's default.
   // FTU-0029 (1): the helper install funnel lands on /signup?intent=helper (cppRouting); say what they came for.
+  // FTU-1368 (fix queue 12-3 Q3-28): a friend's referral link says who sent them, what Helpr is and what they get.
   const subtitle = signupSubtitle(searchParams.get("reason"), searchParams.get("redirect"))
+    ?? (searchParams.get("ref")?.trim() ? t("signup.refSubtitle") : undefined)
     ?? (searchParams.get("intent") === "helper" ? t("signup.helperSubtitle") : undefined);
 
   // No `desktopBrandPanel`: the AuthBrandPane (deleted unused 2026-08-25) was only the H emblem, stacked ABOVE the form

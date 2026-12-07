@@ -37,6 +37,8 @@ import { SellerAddressField } from "./SellerAddressField";
 import { NO_CITY_IN_ADDRESS } from "./sellForm";
 import { useExactAddressPoint } from "./useExactAddressPoint";
 import { useSavedPickup } from "./useSavedPickup";
+import "@/lib/i18n/enSellForm";
+import { t as tr } from "@/lib/i18n/language";
 
 
 /** F124: what a first-timer gets without being asked, in plain words, with where to change it. */
@@ -95,7 +97,10 @@ function SetupScreen({ userId, needs, savedWindows }: { userId: string; needs: S
         {needs.times && (
           <section className="space-y-2 rounded-[20px] border border-border bg-card p-4" data-setup-times="">
             <h2 className="text-ds-15 font-semibold text-foreground">When buyers can come</h2>
-            <p className="text-ds-13 text-muted-foreground">Buyers pick one of these times.</p>
+            {/* V-241: with no day picked yet, it says so the same way Declutter settings and Sell do. */}
+            {windows.length === 0
+              ? <p className="text-ds-13 text-muted-foreground" data-setup-no-times="">{tr("sf.fs.setupNoTimes")}</p>
+              : <p className="text-ds-13 text-muted-foreground">Buyers pick one of these times.</p>}
             <PickupTimesEditor windows={windows} setWindows={setWindows} />
           </section>
         )}

@@ -204,4 +204,6 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.wa.send": "Enviar oferta",
   "sf.wa.sendAt": "Enviar a {price}",
   "sf.wa.skip": "No enviar",
+  "sf.fs.timesNone": "Todavía no tiene horarios de recogida. Sugerido:",
+  "sf.fs.setupNoTimes": "Todavía no tiene horarios de recogida.",
 };

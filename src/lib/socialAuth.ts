@@ -73,6 +73,8 @@ export type AccountChoice = AccountChoiceRef & {
   appleCode?: string | null;
   /** App Store 4 (11-11): the name Apple handed over on this sign-in, saved once the account exists. */
   appleName?: string | null;
+  /** FTU-0004: the tap started on the Create account form, so the new account is made with no question. */
+  intent?: "signup";
 };
 
 /** Thrown inside the native path; never escapes signInWithProvider. */
@@ -308,7 +310,7 @@ function accountChoiceFrom(err: unknown): AccountChoiceRef | null {
 // Flow audit 11-23 (A3): each outcome is counted (method only; a cancel and an account choice are not failures).
 export async function signInWithProvider(
   provider: SocialProvider,
-  opts: { redirectTo?: string } = {},
+  opts: { redirectTo?: string; intent?: "signup" } = {},
 ): Promise<SocialSignInResult> {
   const r = await signInWithProviderOnce(provider, opts);
   if (r.kind === "success") track(AhaEvent.LoginSucceeded, { method: provider });
@@ -319,7 +321,7 @@ export async function signInWithProvider(
 
 async function signInWithProviderOnce(
   provider: SocialProvider,
-  opts: { redirectTo?: string },
+  opts: { redirectTo?: string; intent?: "signup" },
 ): Promise<SocialSignInResult> {
   if (isSocialLoginPluginAvailable()) {
     try {
@@ -385,7 +387,7 @@ async function signInWithProviderOnce(
     // OA-018: lets the boot-time capture (oauthRedirectError.ts) recognise a
     // failed round trip and explain it on Login instead of dropping it.
     const redirectTo = opts.redirectTo ?? `${getPublicOrigin()}/home`;
-    markOAuthPending(provider, new URL(redirectTo, getPublicOrigin()).pathname);
+    markOAuthPending(provider, new URL(redirectTo, getPublicOrigin()).pathname, opts.intent);
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
       options: { redirectTo },

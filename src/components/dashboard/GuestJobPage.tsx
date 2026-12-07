@@ -12,6 +12,7 @@
  * Guards: src/test/guestOpensSharedJobLink.test.tsx (the page, its reads, its ways on),
  * src/test/pglite/guestsReadMaskedJobDescription.pglite.mjs (the server-side mask).
  */
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useJobTakeHomeFeeDollars } from "@/hooks/useFirstPayoutFee";
 import { guestFactLabel, guestJobFacts, type GuestJob } from "@/components/dashboard/GuestJobPreview";
@@ -53,6 +54,18 @@ export function GuestJobPage({ job, onSignUp, onBrowse }: {
         <Button type="button" className="w-full" data-guest-sign-up="" onClick={() => onSignUp(job.id)}>
           {wordInLang("pub.job.signUpApply", "Sign up to apply")}
         </Button>
+        {/* FTU-0142: what applying means and how pay works, in the landing's own words (HowItWorksSection "I want to
+            work"), plus a way in for someone who wants help like this. */}
+        <ol data-guest-job-how="" className="space-y-1 pt-1 text-ds-14 text-muted-foreground">
+          <li>{wordInLang("pub.job.how1", "Apply free.")}</li>
+          <li>{wordInLang("pub.job.how2", "Get picked: the person who posted the job picks you, and you accept.")}</li>
+          <li>{wordInLang("pub.job.how3", "Get paid when it’s done: their payment is held safely, then released to you once the work is approved.")}</li>
+        </ol>
+        <p className="text-center">
+          <Link to="/post-job" data-guest-job-post="" className="inline-flex min-h-11 items-center text-ds-13 font-semibold text-primary underline underline-offset-2">
+            {wordInLang("pub.job.needHelp", "Need help like this? Post a job")}
+          </Link>
+        </p>
         {/* Polish audit 11-27 #5: no "Already a member? Log in" under Sign up to apply; the header's Log in covers it. */}
         <p className="text-center">
           <Button type="button" variant="link" size="sm" className="px-1 text-ds-13" data-guest-browse="" onClick={onBrowse}>

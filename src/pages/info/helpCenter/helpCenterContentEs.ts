@@ -201,6 +201,18 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
         q: "¿Puedo hacer cambios en Declutter?",
         a: 'Sí, cuando el vendedor marca una publicación como "Acepta cambios". Ofrezca una de sus propias publicaciones activas a cambio, artículo por artículo: no se paga dinero y no se cobra ningún cargo. El vendedor tiene 48 horas para aceptar o decir que no. Una vez aceptado, cada uno coordina la recogida del artículo del otro dentro de 48 horas, en el porche o en la puerta, según lo que ofrezca esa publicación. Si a cualquiera de los dos se le acaba el tiempo o se echa para atrás antes de reservar una recogida, el cambio termina y nadie recibe una falta. Los artículos gratis no se pueden cambiar.',
       },
+      {
+        q: "¿Qué es un Helpr?",
+        a: "Un vecino de Luisiana que hace trabajos por la app. Cualquier persona de 18 años o más puede serlo: regístrese y luego postúlese a trabajos cerca de usted.",
+      },
+      {
+        q: "¿Cómo funciona contratar?",
+        a: "Publique su trabajo gratis y ponga su precio. Los vecinos se postulan, usted ve quién se postuló y chatea, y luego contrata a quien quiera. Usted paga al contratar (con tarjeta) o al publicar (por banco), y Helpr guarda el dinero hasta que usted apruebe el trabajo.",
+      },
+      {
+        q: "¿Cuánto cuesta?",
+        a: "Unirse, ver los trabajos y publicar un trabajo es gratis. Cualquier cargo se muestra antes de pagar. La página de Tarifas, enlazada al final de cada página, los muestra todos.",
+      },
     ],
   },
   {

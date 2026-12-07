@@ -201,7 +201,7 @@ describe('the text "How it works"', () => {
     const dds = [...document.querySelectorAll("[data-guest-how] dd")].map((d) => d.textContent);
     expect(dds).toEqual([
       "Find work nearby. Get picked. Get paid when it’s done.",
-      "Post what you need. Pick your Helpr. Pay when it’s done.",
+      "Post what you need. Pick your Helpr. Pay safely through Helpr.",
       "Find it or list it. Buy now or make an offer. Hand it over.",
     ]);
     expect(screen.getByText("Buy or sell on Declutter")).toBeTruthy();

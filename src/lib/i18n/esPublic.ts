@@ -255,4 +255,9 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.pp.tabReviews": "Reseñas",
   "footer.taglineLeadShops": "Trabajos, Declutter y Tiendas",
   "footer.shops": "Tiendas",
+  "pub.job.how1": "Postularse es gratis.",
+  "pub.job.how2": "Lo eligen: la persona que publicó el trabajo lo elige a usted, y usted acepta.",
+  "pub.job.how3": "Le pagan cuando esté hecho: su pago se guarda de forma segura y se le entrega a usted cuando se apruebe el trabajo.",
+  "pub.job.needHelp": "¿Necesita ayuda así? Publique un trabajo",
+  "pub.job.payNote": "Unirse es gratis. Su pago se guarda de forma segura y se le entrega a usted cuando se apruebe el trabajo.",
 };

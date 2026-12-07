@@ -246,6 +246,19 @@ export const FAQ_SECTIONS: FaqSection[] = [
         q: "Can I trade on Declutter?",
         a: 'Yes, when the seller marks a listing "Open to trades". Offer one of your own live listings for it, item for item: no money changes hands and no fee is charged. The seller has 48 hours to accept or say no. Once accepted, each of you sets up the pickup of the other\'s item within 48 hours, from the porch or at the door, whichever that listing offers. If either side runs out of time or backs out before a pickup is booked, the trade ends and nobody gets a strike. Free items can\'t be traded.',
       },
+      // FTU-1689: nothing said what a Helpr is, how hiring works or what it costs (the landing's hireSteps.ts words).
+      {
+        q: "What's a Helpr?",
+        a: "A Louisiana neighbor who does jobs through the app. Anyone 18 or older can be one: sign up, then apply to jobs near you.",
+      },
+      {
+        q: "How does hiring work?",
+        a: "Post your job for free and set your price. Neighbors apply, you see who applied and chat, then hire the one you want. You pay when you hire (by card) or when you post (by bank), and Helpr holds the money until you approve the work.",
+      },
+      {
+        q: "What does it cost?",
+        a: "Joining, browsing and posting a job are free. Any fee is shown before you pay. The Fees page, linked at the bottom of every page, lists them all.",
+      },
     ],
   },
   {

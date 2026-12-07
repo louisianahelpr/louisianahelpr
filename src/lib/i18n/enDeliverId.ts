@@ -9,7 +9,7 @@
 import { addEnglish } from "./enRegistry";
 
 export const enDeliverId = {
-  "ddv.q4.howBodyId": "When a neighbor buys an item and picks Helpr delivery, a nearby driver brings it. You pick it up at the seller's, take a photo there, and leave it at the buyer's door with a photo. You need a car (a truck for large items) and a photo ID: Stripe checks it once, with a selfie, when you take your first delivery. Each delivery shows your pay before you take it. Your drive to the pickup isn't paid. Turn on location: the pickup and drop-off photos are checked at the address.",
+  "ddv.q4.howBodyId": "When a neighbor buys an item and picks Helpr delivery, a nearby driver brings it. You pick it up at the seller's, take a photo there, and leave it at the buyer's door with a photo. You need a car (a truck for large items) and a photo ID: Stripe checks it once, with a selfie, when you take your first delivery. Each delivery shows your pay before you take it. Your drive to the pickup isn't paid. Turn on location: the photos at pickup and drop-off are checked at the address.",
 } as const;
 
 addEnglish(enDeliverId);

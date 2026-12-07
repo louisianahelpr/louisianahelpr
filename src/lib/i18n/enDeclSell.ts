@@ -357,7 +357,7 @@ export const enDeclSell = {
   "ddv.payOr": "or",
   "ddv.payLarge": "for a large item. Tips are all yours.",
   "ddv.how": "How deliveries work",
-  "ddv.howBody": "When a neighbor buys an item and picks Helpr delivery, a nearby driver brings it. You pick it up at the seller's, take a photo there, and leave it at the buyer's door with a photo. You need a car, and a truck for large items. Every delivery shows your pay before you take it. Your drive to the pickup isn't paid. Turn on location: the pickup and drop-off photos are checked at the address.",
+  "ddv.howBody": "When a neighbor buys an item and picks Helpr delivery, a nearby driver brings it. You pick it up at the seller's, take a photo there, and leave it at the buyer's door with a photo. You need a car, and a truck for large items. Every delivery shows your pay before you take it. Your drive to the pickup isn't paid. Turn on location: the photos at pickup and drop-off are checked at the address.",
   "ddv.rules": "You can have 2 deliveries taken and not yet picked up at a time. You get a delivery strike if you back out less than 2 hours before the pickup, don't pick it up within 2 hours of the pickup time, can't finish a delivery you picked up because of your vehicle or plans, or an item gets damaged on your watch. Strikes don't go away. The first is a warning, the second is a final warning, and the third puts your whole account under review. Backing out of or missing 3 deliveries in 7 days, even early, pauses new deliveries for a few days.",
   "ddv.v.title": "Your vehicle",
   "ddv.v.reachAll": "With a truck and a second person you can take every size.",

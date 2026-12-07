@@ -26,7 +26,7 @@
  * @mutate src/lib/socialAuth.ts | if (err instanceof AccountChoiceRequired) return { kind: "choose", choice: err.choice }; | void AccountChoiceRequired;
  * @mutate src/lib/oauthRedirectError.ts | if (choice) return hold(loc, hist, query, hash, { provider: pending.provider, | if (false) return hold(loc, hist, query, hash, { provider: pending.provider,
  * @mutate src/components/auth/SocialAuthButtons.tsx | <AccountChoiceDialog choice={choice} | <AccountChoiceDialog choice={null}
- * @mutate src/components/auth/SocialAuthButtons.tsx | onChoose(intent === "signup" ? { ...result.choice, intent } : result.choice); | void result;
+ * @mutate src/components/auth/SocialAuthButtons.tsx | onChoose(result.choice); | void result;
  * @mutate src/components/auth/SocialAuthButtons.tsx | import("@/components/auth/AccountChoiceDialog") | import("@/components/auth/AccountChoiceDialogX")
  * @mutate src/components/auth/SocialAuthButtons.tsx | if (live) failed.current(); | void failed;
  * @mutate src/components/auth/SocialAuthButtons.tsx | markAccountChoiceRetry(); | void 0;
@@ -141,7 +141,7 @@ describe("one account per person: a no-match social sign-in never silently creat
   it("every screen with the social buttons shows the choice, and Login hands it the web refusal", () => {
     const buttons = code("src/components/auth/SocialAuthButtons.tsx");
     expect(buttons).toMatch(/<AccountChoiceDialog choice=\{choice\}/);
-    expect(buttons).toMatch(/case "choose":[\s\S]{0,400}onChoose\(intent === "signup" \? \{ \.\.\.result\.choice, intent \} : result\.choice\)/);
+    expect(buttons).toMatch(/case "choose":[\s\S]{0,120}onChoose\(result\.choice\)/);
     // The dialog code (Radix dialog stack, ~19 KB gz) loads only when the choice
     // is asked: never a static import (it put /login 22 KB over its Q178
     // budget, 2026-10-05), and never React.lazy (a suspended first render is
@@ -162,7 +162,7 @@ describe("one account per person: a no-match social sign-in never silently creat
     expect(buttons).toMatch(/useState\(\(\) => peekAccountChoiceRetry\(\)\)/);
     expect(buttons).toMatch(/if \(retryNote\) clearAccountChoiceRetry\(\);/);
     expect(buttons).toMatch(/\{retryNote && \(/);
-    expect(buttons).toMatch(/useAccountChoiceDialog\(choice !== null && !autoNew, \(\) => \{[\s\S]{0,200}setChoice\(null\)[\s\S]{0,200}toast\.error\(/);
+    expect(buttons).toMatch(/useAccountChoiceDialog\(choice !== null, \(\) => \{[\s\S]{0,200}setChoice\(null\)[\s\S]{0,200}toast\.error\(/);
     expect(code("src/pages/auth/Login.tsx")).toMatch(/<SocialAuthButtons initialChoice=\{accountChoice\} \/>/);
     // Both "I'm new here" and "I already have an account" are offered.
     const dialog = code("src/components/auth/AccountChoiceDialog.tsx");

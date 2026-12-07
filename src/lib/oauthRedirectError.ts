@@ -52,8 +52,6 @@ export type OAuthRedirectError = {
    * person chooses: an existing account, or a new one.
    */
   choice?: AccountChoiceRef;
-  /** FTU-0004: the tap started on the Create account form, so "I'm new here" is already answered. */
-  intent?: "signup";
 };
 
 /** The pending choice the server recorded (public.social_signup_choices). */
@@ -194,14 +192,12 @@ export function socialAuthErrorCopy(
  * marker scoped by time alone captured an expired /reset-password link's
  * error in the same tab).
  */
-export function markOAuthPending(provider: OAuthProvider, path: string, intent?: "signup"): void {
+export function markOAuthPending(provider: OAuthProvider, path: string): void {
   try {
     // Fixed literals only (CodeQL js/clear-text-storage-of-sensitive-data): the
     // provider may have been read back from an OAuth error.
     const safeProvider: OAuthProvider = provider === "apple" ? "apple" : "google";
-    // FTU-0004: a tap from the Create account form is remembered, so its refusal skips the "Is this your first time
-    // here?" question (fixed literal, like the provider).
-    sessionStorage.setItem(PENDING_KEY, JSON.stringify({ provider: safeProvider, path, at: Date.now(), ...(intent === "signup" ? { intent: "signup" } : {}) }));
+    sessionStorage.setItem(PENDING_KEY, JSON.stringify({ provider: safeProvider, path, at: Date.now() }));
   } catch {
     // Silent by design: storage blocked (private mode, site data off). The
     // sign-in still proceeds; only the failure explanation is lost, and the
@@ -209,14 +205,14 @@ export function markOAuthPending(provider: OAuthProvider, path: string, intent?:
   }
 }
 
-function readPending(): { provider: OAuthProvider; path: string; at: number; intent?: "signup" } | null {
+function readPending(): { provider: OAuthProvider; path: string; at: number } | null {
   try {
     const raw = sessionStorage.getItem(PENDING_KEY);
     if (!raw) return null;
-    const v = JSON.parse(raw) as { provider?: unknown; path?: unknown; at?: unknown; intent?: unknown };
+    const v = JSON.parse(raw) as { provider?: unknown; path?: unknown; at?: unknown };
     if ((v.provider !== "apple" && v.provider !== "google") || typeof v.at !== "number") return null;
     if (typeof v.path !== "string" || !v.path.startsWith("/")) return null;
-    return { provider: v.provider, path: v.path, at: v.at, ...(v.intent === "signup" ? { intent: "signup" as const } : {}) };
+    return { provider: v.provider, path: v.path, at: v.at };
   } catch {
     // Silent by design: an unreadable or corrupt marker means "no web OAuth
     // attempt we can vouch for", which is the safe answer — capture skips.
@@ -274,7 +270,7 @@ export function captureOAuthRedirectError(loc: Location = window.location, hist:
   // Q446 first: GoTrue sends the hook's refusal as error=access_denied with
   // no error_code, which the generic map below reads as "declined".
   const choice = parseAccountChoice(description);
-  if (choice) return hold(loc, hist, query, hash, { provider: pending.provider, code: "account_choice", message: ACCOUNT_CHOICE_COPY, choice, ...(pending.intent === "signup" ? { intent: "signup" as const } : {}) });
+  if (choice) return hold(loc, hist, query, hash, { provider: pending.provider, code: "account_choice", message: ACCOUNT_CHOICE_COPY, choice });
   const code = get("error_code") || get("error") || "unspecified";
   const copy = socialAuthErrorCopy(pending.provider, code, description);
   const message = copy ?? `${label(pending.provider)} sign-in didn't work — give it another try?`;

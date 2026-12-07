@@ -19,18 +19,21 @@ export function formatCtDateTime(date: Date | string): string {
 }
 
 /**
- * FTU-1633: when a ban-review case's 7-day restriction lifts, from
- * profiles.auto_suspended_until. Null when there is no end on file.
+ * FTU-1633: when a ban-review case needs a decision, from
+ * profiles.auto_suspended_until. The restriction never lifts on its own while
+ * the case is open (sweep_expired_auto_bans holds it, 20261207233500), so the
+ * label says the decision is due, not that the restriction ends. Null when
+ * there is no end on file.
  */
 export function restrictionEndsLabel(until: string | null | undefined, now: Date = new Date()): string | null {
   if (!until) return null;
   const end = new Date(until);
   if (Number.isNaN(end.getTime())) return null;
   const ms = end.getTime() - now.getTime();
-  if (ms <= 0) return `Restriction ended ${formatCtDateTime(end)}`;
+  if (ms <= 0) return `Past due since ${formatCtDateTime(end)}. The restriction stays on until you decide.`;
   const days = Math.ceil(ms / 86_400_000);
   const inText = days <= 1 ? "in under a day" : `in ${days} days`;
-  return `Restriction ends ${formatCtDateTime(end)} (${inText})`;
+  return `Decide by ${formatCtDateTime(end)} (${inText}). The restriction stays on until you do.`;
 }
 
 /** FTU-1633: soonest restriction end first; cases with no end on file go last. */

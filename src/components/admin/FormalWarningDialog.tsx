@@ -31,6 +31,7 @@ import { formatName } from "@/lib/utils";
 import type { Database } from "@/integrations/supabase/types";
 import { userFacingError } from "@/lib/userFacingError";
 import { functionInvokeError } from "@/lib/supabaseResult";
+import { ALREADY_BANNED_MESSAGE, isBannedStanding } from "@/lib/banStatus";
 
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 
@@ -56,8 +57,12 @@ export function FormalWarningDialog({ profile, onClose, onSuccess }: FormalWarni
     onClose();
   };
 
+  // FTU-1636: a strike never lowers a ban. The server refuses it too
+  // (admin_apply_account_action: already_banned); this says so up front.
+  const banned = isBannedStanding(profile?.ban_status);
+
   const submit = async () => {
-    if (!profile || !note.trim()) return;
+    if (!profile || !note.trim() || banned) return;
     if (inFlight.current) return;
     inFlight.current = true;
     setBusy(true);
@@ -98,6 +103,11 @@ export function FormalWarningDialog({ profile, onClose, onSuccess }: FormalWarni
               This logs a strike, emails {formatName(profile?.full_name)}, and adds it to their violation history.
             </p>
           </DialogBody>
+          {banned && (
+            <p role="alert" className="rounded-ds-sm border border-destructive/30 bg-destructive/10 p-3 text-ds-13 text-destructive-ink">
+              {ALREADY_BANNED_MESSAGE}
+            </p>
+          )}
           <div className="space-y-2">
             <p className="text-ds-11 font-medium text-muted-foreground uppercase tracking-wide">Reason category</p>
             <Select value={category} onValueChange={setCategory}>
@@ -150,7 +160,7 @@ export function FormalWarningDialog({ profile, onClose, onSuccess }: FormalWarni
           </DialogSecondaryAction>
           <DialogPrimaryAction
             onClick={submit}
-            disabled={busy || !note.trim()}
+            disabled={busy || !note.trim() || banned}
           >
             {busy ? "Issuing…" : bypass ? "Issue (No Escalation)" : "Issue Strike"}
           </DialogPrimaryAction>

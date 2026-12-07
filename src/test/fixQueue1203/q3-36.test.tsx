@@ -2,12 +2,17 @@
  * Fix queue 12-03, packet Q3-36 (Admin: AdminBanReview, BanDialog, ActionsTab). One test per finding, each named
  * by its id.
  *
- * @mutate src/components/admin/BanDialog.tsx |           private_note: privateNote.trim(),\n |
+ * @mutate src/components/admin/BanDialog.tsx |           duration_days: parseInt(duration),\n          reason_category: reasonCategory,\n          reason_note: reasonNote.trim(),\n          private_note: privateNote.trim(),\n |           duration_days: parseInt(duration),\n          reason_category: reasonCategory,\n          reason_note: reasonNote.trim(),\n
  * @mutate src/components/admin/BanDialog.tsx | <label htmlFor="ban-member-reason" className="block text-ds-13 font-medium text-foreground">Reason they&rsquo;ll read</label> | <label htmlFor="ban-member-reason" className="block text-ds-13 font-medium text-foreground">Reason note</label>
  * @mutate src/components/admin/AdminBanReview.tsx |             Reason they&rsquo;ll read (shown on their account screen) |             Ban reason
  * @mutate src/components/admin/AdminBanReview.tsx |       return withoutTestRows(collapsed).sort(bySoonestRestrictionEnd); |       return withoutTestRows(collapsed);
  * @mutate src/components/admin/userDetail/ActionsTab.tsx |             disabled={isBannedStanding}\n |
  * @mutate src/components/admin/AdminJobs.tsx | as ${jobStatusLabel(overrideStatus).toLowerCase()}. | as ${overrideStatus}.
+ * @mutate supabase/migrations/20261207233500_ban_review_holds_restriction_and_warning_never_lowers_a_ban.sql |       IF v_case_opened IS NOT NULL THEN | IF false THEN
+ * @mutate supabase/migrations/20261207233500_ban_review_holds_restriction_and_warning_never_lowers_a_ban.sql |       AND p_action IN ('warning', 'formal_warning', 'final_warning', 'suspension')) | AND false)
+ * @mutate supabase/functions/admin-user-actions/index.ts | if (/already_banned/.test(applyErr.message)) return json(409, { error: ALREADY_BANNED_MESSAGE, code: 'already_banned' }) |
+ * @mutate src/components/admin/BanDialog.tsx | !(opt.key === "warning" && warningBlocked) && | true &&
+ * @mutate src/components/admin/FormalWarningDialog.tsx |             disabled={busy \|\| !note.trim() \|\| banned} |             disabled={busy \|\| !note.trim()}
  * @mutate src/pages/home/applyErrorCopy.ts |   "Your account is temporarily restricted. Please try again later.":\n    "You can't apply to jobs for now. Questions? Message our team from Help.",\n |
  */
 import { readFileSync } from "node:fs";
@@ -43,6 +48,9 @@ vi.mock("@/components/admin/RestrictApplicationsDialog", () => ({ RestrictApplic
 vi.mock("@/components/admin/AdminMessageUserDialog", () => ({ AdminMessageUserDialog: () => null }));
 
 import { BanDialog } from "@/components/admin/BanDialog";
+import { FormalWarningDialog } from "@/components/admin/FormalWarningDialog";
+import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
+import { blankSqlComments } from "../helpers/blankNonCode";
 import { ActionsTab } from "@/components/admin/userDetail/ActionsTab";
 import { Tabs } from "@/components/ui/tabs";
 import { bySoonestRestrictionEnd, restrictionEndsLabel } from "@/components/admin/banNoticeCopy";
@@ -104,7 +112,13 @@ describe("Q3-36 admin ban tools", () => {
 
   it("FTU-1633: each case shows when its restriction ends, soonest first", () => {
     const now = new Date("2026-12-07T12:00:00Z");
-    expect(restrictionEndsLabel("2026-12-09T21:00:00Z", now)).toBe("Restriction ends Wed, Dec 9, 3:00 PM CT (in 3 days)");
+    // The restriction holds until an admin decides (sweep below), so the card says when a decision is due.
+    expect(restrictionEndsLabel("2026-12-09T21:00:00Z", now)).toBe(
+      "Decide by Wed, Dec 9, 3:00 PM CT (in 3 days). The restriction stays on until you do.",
+    );
+    expect(restrictionEndsLabel("2026-12-06T21:00:00Z", now)).toBe(
+      "Past due since Sun, Dec 6, 3:00 PM CT. The restriction stays on until you decide.",
+    );
     expect(restrictionEndsLabel(null, now)).toBeNull();
     const rows = [
       { id: "late", restriction_ends_at: "2026-12-12T00:00:00Z" },
@@ -170,6 +184,63 @@ describe("Q3-36 admin ban tools", () => {
     expect(s).toContain("jobStatusLabel(overrideStatus).toLowerCase()");
     expect(s).not.toContain("was set to ${overrideStatus} by an admin");
     expect(s).not.toContain("Job removed by admin");
+  });
+
+  it("FTU-1633: the expiry sweep holds an open ban-review case instead of saying 'open again'", () => {
+    // Behaviour: node src/test/pglite/banReviewHoldsRestriction.pglite.mjs (red on the definitions before it).
+    const defs = effectiveDefs(resolve(root, "supabase/migrations"));
+    const body = blankSqlComments(defs.get("sweep_expired_auto_bans")!.stmt);
+    const hold = body.search(/action_taken\s*=\s*'pending_ban_review'/);
+    const skip = body.search(/IF v_case_opened IS NOT NULL THEN[\s\S]*?CONTINUE;/);
+    const lift = body.search(/SET ban_status = 'active'/);
+    const reopened = body.indexOf("'Your account is open again'");
+    expect(hold).toBeGreaterThan(-1);
+    expect(skip).toBeGreaterThan(hold);
+    expect(lift).toBeGreaterThan(skip);
+    expect(reopened).toBeGreaterThan(skip);
+    expect(body).toContain("'Your pause is still on'");
+  });
+
+  it("FTU-1636: the server refuses a warning or strike on a banned account (already_banned)", () => {
+    const defs = effectiveDefs(resolve(root, "supabase/migrations"));
+    const body = blankSqlComments(defs.get("admin_apply_account_action")!.stmt);
+    expect(body).toMatch(
+      /IN \('banned', 'temp_banned', 'permanently_banned'\)\s+AND p_action IN \('warning', 'formal_warning', 'final_warning', 'suspension'\)\)\s+OR \(v_old = 'permanently_banned' AND p_action = 'temporary'\) THEN\s+RAISE EXCEPTION 'already_banned'/,
+    );
+    // Before the first write.
+    expect(body.indexOf("'already_banned'")).toBeLessThan(body.indexOf("INSERT INTO public.user_bans"));
+    const edge = blankComments(readFileSync(resolve(root, "supabase/functions/admin-user-actions/index.ts"), "utf8"));
+    expect(edge.match(/\/already_banned\/\.test\(applyErr\.message\)/g)?.length).toBe(2);
+    expect(edge).toContain("error: ALREADY_BANNED_MESSAGE, code: 'already_banned'");
+  });
+
+  it.each(["banned", "temp_banned", "permanently_banned"])("FTU-1636: BanDialog offers no Warning on a %s account", (status) => {
+    render(<BanDialog profile={{ ...profile, ban_status: status } as Profile} onClose={vi.fn()} onSuccess={vi.fn()} />);
+    expect(screen.queryByRole("radio", { name: /^Warning$/ })).toBeNull();
+    expect(screen.getByRole("radio", { name: /Perm Ban/ })).toBeInTheDocument();
+    if (status === "permanently_banned") expect(screen.queryByRole("radio", { name: /Temp Ban/ })).toBeNull();
+    else expect(screen.getByRole("radio", { name: /Temp Ban/ })).toBeInTheDocument();
+  });
+
+  it("FTU-1636: BanDialog still offers Warning on an account in good standing", () => {
+    render(<BanDialog profile={{ ...profile, ban_status: "active" } as Profile} onClose={vi.fn()} onSuccess={vi.fn()} />);
+    expect(screen.getByRole("radio", { name: /^Warning$/ })).toBeInTheDocument();
+  });
+
+  it.each(["banned", "temp_banned", "permanently_banned"])("FTU-1636: FormalWarningDialog will not strike a %s account", (status) => {
+    render(<FormalWarningDialog profile={{ ...profile, ban_status: status } as Profile} onClose={vi.fn()} />);
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "This account is already banned. Lift the ban first if you want to warn instead.",
+    );
+    fireEvent.change(screen.getByLabelText(/Note to the member/), { target: { value: "Left the gate open." } });
+    expect(screen.getByRole("button", { name: /Issue Strike/ })).toBeDisabled();
+  });
+
+  it("FTU-1636: FormalWarningDialog still strikes an account in good standing", () => {
+    render(<FormalWarningDialog profile={{ ...profile, ban_status: "active" } as Profile} onClose={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText(/Note to the member/), { target: { value: "Left the gate open." } });
+    expect(screen.getByRole("button", { name: /Issue Strike/ })).not.toBeDisabled();
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("FTU-1658: the applications restriction no longer says 'try again later'", () => {

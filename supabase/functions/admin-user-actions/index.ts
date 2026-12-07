@@ -12,6 +12,7 @@ import { checkRateLimit, rateLimitResponse } from '../_shared/rate-limit.ts'
 import { serve } from "../_shared/buildStamp.ts";
 import { centralDateTimeLabel } from '../_shared/centralDateTime.ts'
 import { STRIKE_RULE } from '../_shared/strikeRule.ts'
+import { ALREADY_BANNED_MESSAGE } from '../_shared/banStatus.ts'
 
 /** A strike email's reason line when the admin left the note blank (F182, owner's message review 11-09). */
 const STRIKE_NO_NOTE_LINE = 'Our team found a break of the community rules. Reply to this email if you\'d like to know more.'
@@ -312,6 +313,8 @@ serve(async (req) => {
             code: 'ban_review_open',
           })
         }
+        // FTU-1636: a warning never lowers a ban; nothing was written.
+        if (/already_banned/.test(applyErr.message)) return json(409, { error: ALREADY_BANNED_MESSAGE, code: 'already_banned' })
         if (/user_not_found/.test(applyErr.message)) return json(404, { error: 'User not found', rejected: true })
         throw new Error(`admin_apply_account_action failed: ${applyErr.message}`)
       }
@@ -763,6 +766,12 @@ serve(async (req) => {
             error: 'This account is under a ban settlement review. Confirm or lift it in the Fraud console first. Nothing was changed.',
             code: 'ban_review_open',
           }), { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+        }
+        // FTU-1636: a strike never lowers or re-dates a ban; nothing was written.
+        if (/already_banned/.test(applyErr.message)) {
+          return new Response(JSON.stringify({ error: ALREADY_BANNED_MESSAGE, code: 'already_banned' }), {
+            status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          })
         }
         throw new Error(`Failed to record the strike: ${applyErr.message}`)
       }

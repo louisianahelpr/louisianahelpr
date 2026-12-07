@@ -35,6 +35,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { requireBiometric } from "@/lib/biometricGate";
 import { userFacingError } from "@/lib/userFacingError";
 import { MEMBER_REASON_MAX, formatCtDateTime } from "@/components/admin/banNoticeCopy";
+import { ALREADY_BANNED_MESSAGE, isBannedStanding } from "@/lib/banStatus";
 
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 type BanType = "warning" | "temporary" | "permanent";
@@ -115,8 +116,18 @@ export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
     ? "permanent"
     : `${duration}d`;
 
+  // FTU-1636: a warning never lowers a ban (any banned standing, the legacy
+  // 'banned' included), and a temporary ban never shortens a permanent one.
+  // The server refuses both too (admin_apply_account_action: already_banned).
+  const warningBlocked = isBannedStanding(profile?.ban_status);
+  const temporaryBlocked = profile?.ban_status === "permanently_banned";
+
   const submit = async () => {
     if (!profile) return;
+    if ((banType === "warning" && warningBlocked) || (banType === "temporary" && temporaryBlocked)) {
+      toast.error(ALREADY_BANNED_MESSAGE);
+      return;
+    }
     const reason = composeReason();
     // Reason is composed (always has at least the category label), but
     // we still require an explicit category pick — if the admin chose
@@ -303,7 +314,7 @@ export function BanDialog({ profile, onClose, onSuccess }: BanDialogProps) {
                   { key: "temporary", label: "Temp Ban", icon: <Clock className="w-4 h-4" />, color: "border-destructive/40 bg-destructive/10" },
                   { key: "permanent", label: "Perm Ban", icon: <Ban className="w-4 h-4" />, color: "border-destructive/60 bg-destructive/20" },
                 ] as const
-              ).map((opt) => (
+              ).filter((opt) => !(opt.key === "warning" && warningBlocked) && !(opt.key === "temporary" && temporaryBlocked)).map((opt) => (
                 <button
                   key={opt.key}
                   role="radio"

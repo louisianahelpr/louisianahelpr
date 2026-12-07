@@ -14,7 +14,7 @@ export const enJobsSettings = {
   "jset.saved_helpers.desc": "Helprs you saved. Offer one a job first",
   "jset.auto-tip.label": "After a job",
   "jset.auto-tip.desc": "Pick an automatic tip, and choose to approve jobs as soon as they’re marked done",
-  "jset.str-settings.label": "Host automation",
+  "jset.str-settings.label": "Airbnb & VRBO cleanings",
   "jset.str-settings.desc": "Get a cleaning job ready to post after each Airbnb / VRBO checkout",
   "jset.pets.label": "My pets",
   "jset.pets.desc": "Share your pets' needs with the sitters and walkers you hire",
@@ -35,7 +35,7 @@ export const enJobsSettings = {
   // FTU-0629: the Wrapped row; its title is the screen's own, "Your 2026 Wrapped" in December and "Your 2026 so far"
   // the rest of the year (TAB_TITLES.wrapped, wrappedSeasonLabel()). Plain words with {year} (designAuditR2):
   // JobsSettings.tsx picks the season's line and fills the year.
-  "jset.wrapped.label": "Your {year} Wrapped",
+  "jset.wrapped.label": "Your {year} year in review",
   "jset.wrapped.labelSoFar": "Your {year} so far",
   "jset.wrapped.desc": "Your year on Helpr: jobs, earnings and reviews",
   // FTU-1434: the first group, holding Schedule (it covers posted and helping jobs).

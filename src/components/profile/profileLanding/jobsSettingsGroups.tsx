@@ -28,7 +28,7 @@ export const JOBS_SETTINGS_GROUPS: { title: string; items: MenuItem[] }[] = [
     items: [
       { key: "saved_helpers", label: "Saved Helprs", icon: <Heart className="w-5 h-5" />, desc: "Helprs you saved. Offer one a job first", tint: SECTION_TINT.work, href: "/profile?tab=saved_helpers" },
       { key: "auto-tip", label: "After a job", icon: <Coins className="w-5 h-5" />, desc: "Pick an automatic tip, and choose to approve jobs as soon as they’re marked done", tint: SECTION_TINT.work, href: "/profile?tab=auto_tip" },
-      { key: "str-settings", label: "Host automation", icon: <Home className="w-5 h-5" />, desc: "Get a cleaning job ready to post after each Airbnb / VRBO checkout", tint: SECTION_TINT.work, href: "/profile?tab=str_settings" },
+      { key: "str-settings", label: TAB_TITLES.str_settings, icon: <Home className="w-5 h-5" />, desc: "Get a cleaning job ready to post after each Airbnb / VRBO checkout", tint: SECTION_TINT.work, href: "/profile?tab=str_settings" },
       { key: "pets", label: "My pets", icon: <PawPrint className="w-5 h-5" />, desc: "Share your pets' needs with the sitters and walkers you hire", tint: SECTION_TINT.work, href: "/profile?tab=pets" },
       { key: "home-history", label: "Home history", icon: <ClipboardList className="w-5 h-5" />, desc: "Every job done at your home, like repairs and cleanings, in one list", tint: SECTION_TINT.work, href: "/profile?tab=home_history" },
     ],

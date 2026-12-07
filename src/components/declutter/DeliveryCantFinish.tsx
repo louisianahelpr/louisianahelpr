@@ -118,6 +118,8 @@ export function HelprCantFinish({ taskId, userId }: { taskId: string; userId: st
   const stage = v.stuck_stage ?? null;
   const picked = REASONS.find((r) => r.value === reason);
   const needsWords = reason === "damaged" || reason === "other";
+  // SHO-252: on a Shops delivery every reason goes to Louisiana Helpr with the money held (no buyer fix, no strike).
+  const shop = v.source_kind === "shop_delivery";
   if (stage === "waiting_fix") {
     // A3-23 (owner 11-01 "next step everywhere"): who it waits on, with the fix deadline, as the shared line.
     return (
@@ -173,10 +175,10 @@ export function HelprCantFinish({ taskId, userId }: { taskId: string; userId: st
           </fieldset>
           {picked && (
             <p className="text-ds-13 text-muted-foreground" data-cant-finish-then="">
-              {[t(picked.then),
-                picked.value === "cant_finish" && strikes.isSuccess ? nextStrikeLine(strikes.data) : null,
-                picked.value === "cant_finish" ? t("ddv.strikeLadder") : null,
-                stage === "retrying" && picked.value !== "cant_finish" && !needsWords ? t("ddv.cf.lastTry") : null,
+              {[t(shop ? "ddv.cf.then.admin" : picked.then),
+                !shop && picked.value === "cant_finish" && strikes.isSuccess ? nextStrikeLine(strikes.data) : null,
+                !shop && picked.value === "cant_finish" ? t("ddv.strikeLadder") : null,
+                !shop && stage === "retrying" && picked.value !== "cant_finish" && !needsWords ? t("ddv.cf.lastTry") : null,
               ].filter(Boolean).join(" ")}
             </p>
           )}

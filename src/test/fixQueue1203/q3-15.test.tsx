@@ -17,7 +17,7 @@
  * @mutate src/components/declutter/BuyingOrders.tsx |         slotStart: slot, missedAt: bookingRow?.buyer_missed_at ?? null, |         slotStart: slot,
  * @mutate src/components/declutter/DeclutterPorchHandover.tsx |   if (!missedAt \|\| slot) return base; |   return base;
  * @mutate src/components/declutter/OrderTalkStep.tsx |     if (at === 0) step = sellerMissedStep(step, b?.buyer_missed_at, b?.slot_start ?? null, other.first); |
- * @mutate src/components/declutter/DeclutterHandoverViews.tsx |  missedAt={booking?.buyer_missed_at ?? null} |
+ * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           missedAt={booking?.buyer_missed_at ?? null}\n |
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -105,7 +105,7 @@ describe("Q3-15", () => {
     expect(esDeclSell["dsl.nx.waitRebook"]).toContain("{buyer}");
     // Wired on the seller's card (PickupStatus gets the booking's buyer_missed_at) and in the order chat.
     expect(code("src/components/declutter/DeclutterHandoverViews.tsx")).toContain("missedAt={booking?.buyer_missed_at ?? null}");
-    expect(code("src/components/declutter/DeclutterPorchHandover.tsx")).toContain("sellerMissedStep(doneWhen2, missedAt, slot, other.first)");
+    expect(code("src/components/declutter/DeclutterPorchHandover.tsx")).toContain("sellerMissedStep(doneWhen, missedAt, slot, other.first)");
     expect(code("src/components/declutter/OrderTalkStep.tsx")).toContain("sellerMissedStep(step, b?.buyer_missed_at, b?.slot_start ?? null, other.first)");
   });
 });

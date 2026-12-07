@@ -262,13 +262,13 @@ export function PickupStatus({
   // Walk 3 DS3-3 (12-1): a booked pickup or meetup whose time has passed kept saying "Have it ready at the door". With
   // the buyer's no-show report open the line is the seller's deadline (as a late delivery's: deliveryStanding); with
   // nothing marked it points at the two buttons below, which show from the same moment (pickupTimeOver).
-  const doneWhen2 = sellerPickupStep(doneWhen1, h.data, { slot_start: slot, pickup_day: day }, { side, handover, at, done });
-  const doneWhen = side === "seller" && at === 0 ? sellerMissedStep(doneWhen2, missedAt, slot, other.first) : doneWhen2;
+  const doneWhen = sellerPickupStep(doneWhen1, h.data, { slot_start: slot, pickup_day: day }, { side, handover, at, done });
+  const nextLine = side === "seller" && at === 0 ? sellerMissedStep(doneWhen, missedAt, slot, other.first) : doneWhen; // DEC-179
   return (
     <div className="space-y-2" data-pickup-status={at}>
       <OrderSteps facts={facts} />
       <NextStep className="!text-ds-14" value={refunded && done ? { who: "info", text: REFUNDED_IN_FULL[side] } : problemOpen && !done ? { who: "info", text: problemOnHold() }
-        : side === "seller" && refundAwaitsSeller(refund.data) ? sellerRefundStep(refund.data!) : doneWhen} />
+        : side === "seller" && refundAwaitsSeller(refund.data) ? sellerRefundStep(refund.data!) : nextLine} />
       {part === "all" && money}
     </div>
   );

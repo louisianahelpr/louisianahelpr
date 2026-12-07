@@ -11,6 +11,7 @@ import type { MsgKey } from "@/lib/i18n/en";
 import { navKey } from "@/lib/i18n/navLabels";
 import { useActivityData } from "@/hooks/useActivityData";
 import { bookedWorkCount } from "@/components/job-card/bookedWork";
+import { SELL_START_PATH } from "@/lib/declutter/sellChooser";
 
 /** What the member reads on each tile (design audit r2 #31); the English labels stay the tiles' ids. */
 const TILE_KEY: Record<string, MsgKey> = {
@@ -55,7 +56,7 @@ const NEXT_STEP: Partial<Record<CountKey, { key: MsgKey; to: string }>> = {
   posted: { key: "yp.you.next.posted", to: "/post-job" },
   working: { key: "yp.you.next.working", to: "/jobs?tab=browse" },
   buying: { key: "yp.you.next.buying", to: "/declutter" },
-  selling: { key: "yp.you.next.selling", to: "/declutter/sell" },
+  selling: { key: "yp.you.next.selling", to: SELL_START_PATH },
 };
 
 /**

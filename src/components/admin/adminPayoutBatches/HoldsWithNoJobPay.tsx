@@ -69,7 +69,7 @@ export function HoldsWithNoJobPay({
   return (
     <AdminCard
       title="Other payout holds"
-      subtitle="These people have a payout hold but no job payout in the queue above. A hold on a Declutter sale names the listing and the order. Look at the listing first, then release the hold to pay the seller."
+      subtitle="These people have a payout hold but no job payout in the queue above. A hold on a Declutter sale names the listing and the order. Look at the listing first, then release the hold to pay the seller. To refund the buyer instead, use Sales waiting on a check in Admin, Declutter."
     >
       {isError && (
         <ErrorState

@@ -105,6 +105,14 @@ const REASON_WORDS: Record<string, string> = {
   other: "Something else",
 };
 
+/**
+ * A problem nobody reported (reporter_side 'system'): the 60-day held sale, or (DEC-569, 20261207102543) a sold
+ * listing that failed its check, sent here by an admin to refund the buyer. Its note starts with the check's words.
+ */
+function systemHeading(note: string): string {
+  return note.startsWith("Our automatic check flagged") ? "Failed its check after it sold · sent by an admin" : "Held 60 days · nobody has said anything";
+}
+
 /** D2-3: a buyer's or seller's problem photo (the private declutter-handover bucket, a signed link). */
 function SidePhoto({ path, alt }: { path: string; alt: string }) {
   const url = useQuery({ queryKey: ["declutter", "problem-photo", path], queryFn: () => handoverPhotoUrl(path), staleTime: 5 * 60_000 });
@@ -177,7 +185,7 @@ function ProblemItem({ row }: { row: ProblemRow }) {
   const noShowAnswered = row.reason === "no_show" && row.reporter_side === "buyer" && !!row.detail?.other_side_note;
   return (
     <li className="rounded-xl border border-border p-3 space-y-2">
-      <p className="font-semibold">{row.reporter_side === "system" ? "Held 60 days · nobody has said anything" : noShowAnswered ? "The seller didn't show · reported by the buyer · the seller answered" : <>{REASON_WORDS[row.reason] ?? row.reason} · reported by the {row.reporter_side === "helpr" ? "Helpr" : row.reporter_side}</>}</p>
+      <p className="font-semibold">{row.reporter_side === "system" ? systemHeading(row.note) : noShowAnswered ? "The seller didn't show · reported by the buyer · the seller answered" : <>{REASON_WORDS[row.reason] ?? row.reason} · reported by the {row.reporter_side === "helpr" ? "Helpr" : row.reporter_side}</>}</p>
       <p className="text-ds-11 text-muted-foreground">Order {row.order_id.slice(0, 8)} · {new Date(row.created_at).toLocaleString()}</p>
       {row.decide_by && (
         <p className={new Date(row.decide_by).getTime() < Date.now() ? "text-ds-11 font-semibold text-destructive-ink" : "text-ds-11 text-muted-foreground"} data-decide-by="">

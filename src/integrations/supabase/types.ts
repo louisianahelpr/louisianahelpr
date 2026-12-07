@@ -18682,6 +18682,33 @@ export type Database = {
           total_cents: number
         }[]
       }
+      declutter_admin_flagged_sales: {
+        Args: { p_include_test?: boolean }
+        Returns: {
+          buyer_name: string
+          flag: string
+          flagged_at: string
+          item_id: string
+          order_id: string
+          order_status: string
+          paid_at: string
+          photo_path: string
+          problem_open: boolean
+          seller_id: string
+          seller_name: string
+          seller_on_hold: boolean
+          title: string
+          total_cents: number
+        }[]
+      }
+      declutter_admin_flagged_sale_looks_fine: {
+        Args: { p_item_id: string }
+        Returns: Json
+      }
+      declutter_admin_flagged_sale_to_problem: {
+        Args: { p_item_id: string }
+        Returns: string
+      }
       declutter_admin_decide_problem: {
         Args: {
           p_decision: string

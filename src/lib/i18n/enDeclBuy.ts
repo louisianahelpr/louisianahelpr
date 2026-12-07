@@ -298,7 +298,7 @@ export const enDeclBuy = {
   "dbk.cancel": "Keep the current time",
   "dbk.pickup": "Pickup",
   "dbk.meeting": "Meeting",
-  "dbk.remind": "We'll remind you 1 hour before. If you miss it, the seller can report a no-show: you get one new time, and a second miss cancels the sale with a strike. 3 strikes pause Declutter for you, and each one goes away after a year.",
+  "dbk.remind": "We'll remind you 1 hour before. If you miss it, the seller can report a no-show: you get one new time. Miss that too and the sale is cancelled: you get the item price back and a strike. 3 strikes pause Declutter for you, and each one goes away after a year.",
   "dbk.movedPickup": "You've already moved this pickup once. Message the seller if the time doesn't work.",
   "dbk.movedMeet": "You've already moved this meeting once. Message the seller if the time doesn't work.",
   "dbk.movePickup": "Move the pickup",

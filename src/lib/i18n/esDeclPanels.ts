@@ -410,7 +410,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbk.cancel": "Dejar la hora actual",
   "dbk.pickup": "Recogida",
   "dbk.meeting": "Encuentro",
-  "dbk.remind": "Le recordaremos 1 hora antes. Si no llega, el vendedor puede reportar una ausencia: usted recibe una nueva hora, y una segunda ausencia cancela la venta y le suma una falta. Con 3 faltas se pausa Declutter para usted, y cada una se borra después de un año.",
+  "dbk.remind": "Le recordaremos 1 hora antes. Si no llega, el vendedor puede reportar una ausencia: usted recibe una nueva hora. Si tampoco llega, se cancela la venta: recibe de vuelta el precio del artículo y una falta. Con 3 faltas se pausa Declutter para usted, y cada una se borra después de un año.",
   "dbk.movedPickup": "Ya cambió esta recogida una vez. Envíe un mensaje al vendedor si la hora no le funciona.",
   "dbk.movedMeet": "Ya cambió este encuentro una vez. Envíe un mensaje al vendedor si la hora no le funciona.",
   "dbk.movePickup": "Cambiar la recogida",

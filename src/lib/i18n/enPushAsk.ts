@@ -36,6 +36,9 @@ export const enPushAsk = {
   "pushAsk.freeAsk.body": "We'll let you know if the giver picks you. We'll also send a few reminders about local giveaways. Turn any of it off in Settings.",
   "pushAsk.wanted.title": "Want a ping when a match is listed?",
   "pushAsk.wanted.body": "We'll let you know when someone lists what you're looking for. We'll also send a few reminders about local giveaways. Turn any of it off in Settings.",
+  // FTU-1573: a saved Declutter search.
+  "pushAsk.search.title": "Want a ping when something new matches?",
+  "pushAsk.search.body": "We'll let you know when someone lists something that matches your search. We'll also send a few reminders about local giveaways. Turn any of it off in Settings.",
 } as const;
 
 addEnglish(enPushAsk);

@@ -380,7 +380,7 @@ describe("Declutter slice 4: paid-order cards", () => {
     fireEvent.change(picker, { target: { value: "2026-10-20T12:00" } });
     const warn = screen.getByTestId("declutter-no-show-warning");
     expect(warn).toHaveTextContent("We'll remind you 1 hour before.");
-    expect(warn).toHaveTextContent("a second miss cancels the sale with a strike");
+    expect(warn).toHaveTextContent("Miss that too and the sale is cancelled: you get the item price back and a strike.");
     expect(warn.textContent).not.toMatch(/\$|fee|refund/i);
     expect(picker.compareDocumentPosition(warn) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getAllByTestId("declutter-no-show-warning")).toHaveLength(1);

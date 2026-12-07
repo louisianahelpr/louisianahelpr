@@ -29,4 +29,6 @@ export const esPushAsk: Record<keyof typeof enPushAsk, string> = {
   "pushAsk.freeAsk.body": "Le avisaremos si quien lo regala lo elige a usted. También le enviaremos algunos recordatorios de sorteos locales. Puede apagar cualquiera en Ajustes.",
   "pushAsk.wanted.title": "¿Quiere un aviso cuando alguien publique lo que busca?",
   "pushAsk.wanted.body": "Le avisaremos cuando alguien publique lo que usted busca. También le enviaremos algunos recordatorios de sorteos locales. Puede apagar cualquiera en Ajustes.",
+  "pushAsk.search.title": "¿Quiere un aviso cuando haya algo nuevo que coincida?",
+  "pushAsk.search.body": "Le avisaremos cuando alguien publique algo que coincida con su búsqueda. También le enviaremos algunos recordatorios de sorteos locales. Puede apagar cualquiera en Ajustes.",
 };

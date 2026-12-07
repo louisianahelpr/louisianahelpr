@@ -13,6 +13,7 @@
  * @mutate src/components/declutter/SellSummaryCard.tsx | title={t("sell.detailsOptional")} | title={t("sell.details")}
  * @mutate src/components/declutter/DeclutterListingDefaults.tsx |           <p className="text-ds-13 text-muted-foreground" data-drop-example=""> |           <p hidden className="text-ds-13 text-muted-foreground" data-drop-example="">
  * @mutate src/lib/declutter/api.ts |   offerPushAfterAction("offered"); |   offerPushAfterAction();
+ * @mutate src/lib/savedSearches.ts |   offerPushAfterAction(d.section === "declutter" ? "search" : undefined); |   offerPushAfterAction();
  * @mutate src/components/declutter/SellPorchPlaces.tsx | <p className="rounded-[14px] bg-muted px-3 py-2.5 text-ds-13 text-foreground" data-pickup-now=""> | <p className="rounded-[14px] border border-border bg-background px-3 py-2.5 text-ds-13 text-foreground" data-pickup-now="">
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -151,12 +152,14 @@ describe("Q3-07 sell screen", () => {
     expect(esDeclPanels["sell.detailsOptional"]).toBe("Detalles (opcional)");
   });
 
-  it("FTU-0845 FTU-0846 FTU-1241 V-226: the price row says listing is free, the seller keeps the price, and how the money comes", () => {
+  it("FTU-0845 FTU-1241 V-226: the price row says listing is free, the seller keeps the price, and how the money comes", () => {
     render(screenTree());
     const line = row("price").querySelector("[data-sell-how-paid]");
     expect(line?.textContent).toBe(enSellForm["sf.howPaid"]);
     expect(enSellForm["sf.howPaid"]).toMatch(/^Free to list/);
-    expect(enSellForm["sf.howPaid"]).toMatch(/bank/);
+    expect(enSellForm["sf.howPaid"]).toMatch(/You add your bank after your first sale/);
+    expect(enSellForm["sf.howPaid"]).toMatch(/about a day after the buyer has the item\.$/);
+    expect(esSellForm["sf.howPaid"]).toMatch(/agrega su banco después de su primera venta/);
     // F328: no fee named on the sell form.
     expect(enSellForm["sf.howPaid"]).not.toMatch(/fee|%/i);
     expect(esSellForm["sf.howPaid"]).toMatch(/^Publicar es gratis/);
@@ -198,7 +201,10 @@ describe("Q3-07 selling settings", () => {
 
   it("FTU-1161: the booking rule says what a strike does, and the seller's no-show line names the strike", () => {
     expect(enDeclBuy["dbk.remind"]).toMatch(/3 strikes pause Declutter for you, and each one goes away after a year\./);
-    expect(enDeclBuy["dbk.remind"]).not.toMatch(/\$|fee|refund/i);
+    // The money half: the existing rule (dhs.ns.secondPaid), told before the buyer books. No fee is named.
+    expect(enDeclBuy["dbk.remind"]).toMatch(/Miss that too and the sale is cancelled: you get the item price back and a strike\./);
+    expect(enDeclBuy["dbk.remind"]).not.toMatch(/\$|fee/i);
+    expect(esDeclPanels["dbk.remind"]).toMatch(/se cancela la venta: recibe de vuelta el precio del artículo y una falta\./);
     expect(enDeclBuy["dhs.ns.againstSeller"]).toBe("If the seller missed it, the strike goes to them, not you.");
     expect(esDeclPanels["dbk.remind"]).toMatch(/Con 3 faltas se pausa Declutter/);
   });
@@ -206,7 +212,7 @@ describe("Q3-07 selling settings", () => {
 
 describe("Q3-07 notifications ask", () => {
   it("FTU-1573: Declutter buyer actions raise the ask with their own words, never the jobs ones", () => {
-    for (const c of ["asked", "offered", "bought", "freeAsk", "wanted"]) {
+    for (const c of ["asked", "offered", "bought", "freeAsk", "wanted", "search"]) {
       const w = pushAskWords(c);
       expect(w, c).not.toBeNull();
       expect(w!.title + w!.body, c).not.toMatch(/\bjobs?\b/i);
@@ -217,5 +223,23 @@ describe("Q3-07 notifications ask", () => {
     for (const c of ["asked", "offered", "freeAsk", "bought"]) expect(api).toContain(`offerPushAfterAction("${c}")`);
     expect(api).not.toMatch(/offerPushAfterAction\(\)/);
     expect(src("src/lib/declutter/wanted.ts")).toContain('offerPushAfterAction("wanted")');
+  });
+
+  it("FTU-1573: a saved Declutter search raises the ask with the search words; a jobs search keeps the general ask", async () => {
+    expect(enPushAsk["pushAsk.search.title"]).toBe("Want a ping when something new matches?");
+    expect(esPushAsk["pushAsk.search.title"]).toMatch(/^¿Quiere un aviso/);
+    vi.resetModules();
+    const offer = vi.fn();
+    vi.doMock("@/hooks/useNotificationPermissionPrompt", () => ({ offerPushAfterAction: offer }));
+    const insert = () => ({ select: async () => ({ data: [{ id: "s1" }], error: null }) });
+    vi.doMock("@/integrations/supabase/client", () => ({ supabase: { from: () => ({ insert }) } }));
+    const { createSavedSearch } = await import("@/lib/savedSearches");
+    const base = { query: "rocker", category: null, minDollars: null, maxDollars: null, radiusMiles: null, origin: null, extras: undefined };
+    await createSavedSearch("u1", { ...base, section: "declutter" } as unknown as Parameters<typeof createSavedSearch>[1], true);
+    expect(offer).toHaveBeenLastCalledWith("search");
+    await createSavedSearch("u1", { ...base, section: "jobs" } as unknown as Parameters<typeof createSavedSearch>[1], true);
+    expect(offer).toHaveBeenLastCalledWith(undefined);
+    vi.doUnmock("@/hooks/useNotificationPermissionPrompt");
+    vi.doUnmock("@/integrations/supabase/client");
   });
 });

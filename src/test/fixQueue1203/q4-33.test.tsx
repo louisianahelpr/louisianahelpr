@@ -30,7 +30,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useState } from "react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
@@ -161,7 +161,17 @@ async function guestFills() {
   fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Oak rocking chair" } });
   fireEvent.click(screen.getByRole("button", { name: "Add price" }));
   fireEvent.change(document.getElementById("sell-price")!, { target: { value: "20" } });
+  pickCategoryAndCondition();
   await waitFor(() => expect(kept()?.photos.length).toBe(1));
+}
+
+/** FTU-0839 (fix queue 12-03 Q3-07): the category and condition are two of the owner's six, asked until the seller picks. */
+function pickCategoryAndCondition() {
+  fireEvent.click(screen.getByRole("button", { name: "Add condition" }));
+  fireEvent.click(within(document.querySelector('[data-summary-row="condition"]') as HTMLElement).getByRole("radio", { name: /Used, some wear/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Add category" }));
+  fireEvent.change(screen.getByLabelText("Search categories"), { target: { value: "other" } });
+  fireEvent.click(document.querySelector('[data-summary-row="category"] [data-category-leaf="other"]') as HTMLElement);
 }
 
 /** The guest's listing, brought back signed in (a member with no pickup place or times: a first sale). */
@@ -338,6 +348,7 @@ describe("Q4-33: listing an item", () => {
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Oak rocking chair" } });
     fireEvent.click(screen.getByRole("button", { name: "Add price" }));
     fireEvent.change(document.getElementById("sell-price")!, { target: { value: "20" } });
+    pickCategoryAndCondition();
     fireEvent.click(screen.getByRole("button", { name: "Sign up to post" }));
     await screen.findByRole("heading", { name: "Create your free account to post" });
     const names = h.events.map((e) => e.event);
@@ -372,6 +383,7 @@ describe("Q4-33: listing an item", () => {
     fireEvent.change(document.getElementById("sell-price")!, { target: { value: "20" } });
     fireEvent.click(screen.getByRole("button", { name: "Add size" }));
     fireEvent.click(await screen.findByRole("radio", { name: "Small (fits in a car)" }));
+    pickCategoryAndCondition();
     fireEvent.click(document.getElementById("sell-tax")!);
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
     await waitFor(() => expect(h.events.map((e) => e.event)).toContain("declutter_sell_published"), { timeout: 4000 });

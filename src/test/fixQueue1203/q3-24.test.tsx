@@ -4,7 +4,7 @@
  * @mutate src/components/profile/earningsTab/SpentSection.tsx |           {t("mny.s.cardsKept")}{" "} |           {t("mny.s.cards")}{" "}
  * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx |   const nothingCaption = placement === "money" ? t("mt.nothingHeading") : t("mt.nothingYet"); |   const nothingCaption = t("mt.nothingYet");
  * @mutate src/lib/payoutSetupPaused.ts | we'll ask for your bank account so you can get paid. Stripe, our payment company, handles the payments."; | we'll set up payouts.";
- * @mutate src/components/profile/EarningsTab.tsx |           {brandNew ? <MoneyNewMemberCard /> : <EarningsSummaryCard | {false ? <MoneyNewMemberCard /> : <EarningsSummaryCard
+ * @mutate src/components/profile/EarningsTab.tsx | : brandNew ? <MoneyNewMemberCard /> : <EarningsSummaryCard | : false ? <MoneyNewMemberCard /> : <EarningsSummaryCard
  * @mutate src/components/profile/earningsTab/EarningsSummaryCard.tsx | {tipCount === 0 ? t("mny.noTips") : tipCount === 1 | {tipCount === 1
  * @mutate src/components/job-card/PaymentHeldDialog.tsx | { key: "still-on", label: wordInLang("jp.wn.dayBefore", "The day before: confirm it's still on") | { key: "still-on", label: "The job day"
  * @mutate src/components/payouts/HiredPayoutSetupDialog.tsx |   const setupPaused = usePayoutSetupPaused() && block !== "needs_hire"; |   const setupPaused = usePayoutSetupPaused();
@@ -118,6 +118,11 @@ describe("Q3-24 money pages", () => {
     expect(PAYOUT_SETUP_NEEDS_HIRE_COPY).toBe("When you're hired for a job or sell something, we'll ask for your bank account so you can get paid. Stripe, our payment company, handles the payments.");
     expect(PAYOUT_SETUP_NEEDS_HIRE_COPY).not.toMatch(/payouts?\b/i);
     expect(readFileSync("supabase/functions/_shared/payoutSetupHire.ts", "utf8")).toContain(`const PAYOUT_SETUP_NEEDS_HIRE_MESSAGE = "${PAYOUT_SETUP_NEEDS_HIRE_COPY}";`);
+    // Review: the same sentence in Spanish, drawn through wordInLang by the notice and the payout-setup skeleton.
+    expect(enMoneyPages["mny.payNeedsHire"]).toBe(PAYOUT_SETUP_NEEDS_HIRE_COPY);
+    expect(esMoneyPages["mny.payNeedsHire"]).toBe("Cuando lo contraten para un trabajo o venda algo, le vamos a pedir su cuenta de banco para que le paguen. Stripe, nuestra empresa de pagos, maneja los pagos.");
+    expect(src("src/components/payouts/PayoutSetupPausedNotice.tsx")).toContain('{wordInLang("mny.payNeedsHire", PAYOUT_SETUP_NEEDS_HIRE_COPY)}');
+    expect(src("src/components/profile/earningsTab/EarningsPageSkeleton.tsx")).toContain('{wordInLang("mny.payNeedsHire", PAYOUT_SETUP_NEEDS_HIRE_COPY)}');
   });
 
   it("V-311: the tax note is two body-size lines capped at 700px, Stripe introduced, no '(IRS)', and an underlined 'Learn more on IRS.gov' link", () => {
@@ -140,15 +145,16 @@ describe("Q3-24 money pages", () => {
 
   it("FTU-1345 FTU-0668 V-314: a brand-new member's Earned half is one card with what the page is for, Find work, Sell something and See fees", () => {
     render(<MemoryRouter><MoneyNewMemberCard /></MemoryRouter>);
-    expect(screen.getByRole("heading", { name: "Money you earn or spend on Louisiana Helpr shows here." })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Money you earn on Louisiana Helpr shows here." })).toBeTruthy();
     expect(screen.getByText("Your earnings show up after your first job or sale.")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Find work near you" }).getAttribute("href")).toBe("/jobs?tab=browse");
     expect(screen.getByRole("link", { name: "Sell something" }).getAttribute("href")).toBe("/declutter/sell");
     expect(screen.getByRole("link", { name: "See fees" }).getAttribute("href")).toBe("/fees");
     // Decided from data (no rows, tips, sales or Stripe account), inside the Earned half's own gate (pageReady).
     const tab = src("src/components/profile/EarningsTab.tsx");
-    expect(tab).toContain("const brandNew = earningsJobs.length === 0 && tips.length === 0 && (salePayouts?.length ?? 0) === 0 && !salesBeforeHandover && !hasStripeAccount;");
-    expect(tab).toContain("{brandNew ? <MoneyNewMemberCard /> : <EarningsSummaryCard");
+    expect(tab).toContain("const brandNew = earningsJobs.length === 0 && tips.length === 0 && salesKnown && (salePayouts?.length ?? 0) === 0 && !salesBeforeHandover && !hasStripeAccount;");
+    expect(tab).toContain("{!salesSettled ? <EarningsSummaryBones /> : brandNew ? <MoneyNewMemberCard /> : <EarningsSummaryCard");
+    // The render proof (sales read pending, then landing) is q3-24-sales-gate.test.tsx.
     const gate = tab.indexOf('{view === "earned" && pageReady && (');
     expect(gate).toBeGreaterThan(0);
     expect(tab.indexOf("<MoneyNewMemberCard />")).toBeGreaterThan(gate);

@@ -9,7 +9,7 @@ import { tierFeePercent, profileHasPerk } from "@/lib/subscriptionTiers";
 import { use1099kBanner } from "@/components/profile/earningsTab/use1099kBanner";
 import { hasPayoutToCelebrate } from "@/components/wallet/payoutCelebrationGate";
 import { EarningsForecastCard } from "@/components/profile/EarningsForecastCard";
-import { EarningsNoAccountHold, EarningsPageSkeleton, EarningsPayoutAccountBones, EarningsPayoutSetupSkeleton, EarningsWalletBones } from "@/components/profile/earningsTab/EarningsPageSkeleton";
+import { EarningsNoAccountHold, EarningsPageSkeleton, EarningsPayoutAccountBones, EarningsPayoutSetupSkeleton, EarningsSummaryBones, EarningsWalletBones } from "@/components/profile/earningsTab/EarningsPageSkeleton";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { HelperStreakBadge, streakShows, useHelperStreak } from "@/components/profile/HelperStreakBadge";
 import { useArrivalGate } from "@/hooks/useArrivalGate";
@@ -115,7 +115,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   // here; Cash out is the standard payout only.
   const membershipsOn = useMembershipsOn();
 
-  const { stripeData, stripeLoading, stripeError, ledgerError, ledgerPending, payoutLedger, refreshing, handleRefresh, salePayouts, salesError, refetchSales, salesBeforeHandover } = useEarningsData(helperId);
+  const { stripeData, stripeLoading, stripeError, ledgerError, ledgerPending, payoutLedger, refreshing, handleRefresh, salePayouts, salesError, refetchSales, salesBeforeHandover, salesSettled, salesKnown } = useEarningsData(helperId);
   // DEC-287: a sale payout waiting while Stripe checks the bank the seller just added says so (no "Set up payouts").
   // DEC-293: the "On its way" tile counts the Declutter payouts still to send, from the same rows as Declutter sales,
   // and the paid sales not handed over yet; the Earned card treats either as a seller's sales.
@@ -140,7 +140,8 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   // CLS 0.54 at 375 was that card arriving late and growing).
   const [connectSettled, setConnectSettled] = useState(false);
   const markConnectSettled = useCallback(() => setConnectSettled(true), []);
-  const pageReady = useArrivalGate(!loading, streakState.settled && !ledgerPending);
+  // Q3-24 review (FTU-1345): and the sales reads, which decide the new-member card, so it never swaps for the summary.
+  const pageReady = useArrivalGate(!loading, streakState.settled && !ledgerPending && salesSettled);
   const hasStripeAccount = !!profile?.stripe_account_id;
   // Q2708: which shape the connect slot's bones take (the connect card, or the not-hired-yet note). The same query
   // PayoutSetupForm reads, so starting it here adds no request and the answer is usually in before the bones paint.
@@ -156,7 +157,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   // falls back to its own bones, as before.
   const noAccountBodyReady = useArrivalGate(
     !loading,
-    !stripeLoading && payoutHireSettled && (!showConnect || connectSettled) && streakState.settled && !ledgerPending,
+    !stripeLoading && payoutHireSettled && (!showConnect || connectSettled) && streakState.settled && !ledgerPending && salesSettled,
   );
   const holdBody = !hasStripeAccount && !noAccountBodyReady;
 
@@ -170,8 +171,9 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   // FTU-1377: anything to download (earned job, sale payout, Stripe payout); with none the download items stay hidden.
   const hasExportable = completedJobs.length > 0 || (salePayouts?.length ?? 0) > 0 || (stripeData?.payouts?.length ?? 0) > 0;
   const feeDue = firstPayoutFeeDueFrom(completedJobs, firstPayoutFee);
-  // Q3-24: no job rows, tips, sales or Stripe account at all (data, never role).
-  const brandNew = earningsJobs.length === 0 && tips.length === 0 && (salePayouts?.length ?? 0) === 0 && !salesBeforeHandover && !hasStripeAccount;
+  // Q3-24: no job rows, tips, sales or Stripe account at all (data, never role). "No sales" only once both sales reads
+  // answered (salesKnown): a failed or unfinished read is not "no sales".
+  const brandNew = earningsJobs.length === 0 && tips.length === 0 && salesKnown && (salePayouts?.length ?? 0) === 0 && !salesBeforeHandover && !hasStripeAccount;
   const inProgressJobs = earningsJobs.filter((j) => j.status === "in_progress");
   // Take-home per job: helperEarnings.ts (a group helper sees only their share,
   // #114). The one-time fee comes off a total only while a payout is still to come (Q753).
@@ -391,8 +393,9 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
           )}
 
           {/* Q3-24 (FTU-1345 / FTU-0668 / V-314): nothing earned, sold or tipped yet, no payout account: one card with what
-              this page is for and the next steps, decided inside this half's own gate (pageReady), so no swap. */}
-          {brandNew ? <MoneyNewMemberCard /> : <EarningsSummaryCard
+              this page is for and the next steps, decided inside this half's own gate (pageReady, which waits on the sales
+              reads). Past the gate's cap with a sales read still out, the card's bones hold the slot until it answers. */}
+          {!salesSettled ? <EarningsSummaryBones /> : brandNew ? <MoneyNewMemberCard /> : <EarningsSummaryCard
             loading={loading}
             range={range}
             onRangeChange={setRange}

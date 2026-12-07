@@ -2,7 +2,8 @@
  * Fix queue 1203, Q1-10 (second pass, 12-07). One test per finding, named by its id.
  * V-241: visual-findings.json. FTU-0664 (same problem: FTU-1343): full-audit-findings-from-journal.json.
  *
- * @mutate src/components/declutter/SellPorchPlaces.tsx |           {noTimes ? t("lp.pp.noTimes") : <> |           {false ? t("lp.pp.noTimes") : <>
+ * @mutate src/components/declutter/SellPorchPlaces.tsx |           {noTimes ? t(lastArea ? "lp.pp.noTimesNext" : "lp.pp.noTimes") : <> |           {false ? t(lastArea ? "lp.pp.noTimesNext" : "lp.pp.noTimes") : <>
+ * @mutate src/components/declutter/SellPorchPlaces.tsx | t(lastArea ? "lp.pp.noTimesNext" : "lp.pp.noTimes") | t("lp.pp.noTimes")
  * @mutate src/components/declutter/FirstSalePickup.tsx | {tr(picked ? "sf.fs.times" : "sf.fs.timesNone")} | {tr("sf.fs.times")}
  * @mutate src/components/declutter/FirstSalePickup.tsx | <PickupTimesEditor windows={windows} setWindows={pickTimes} /> | <PickupTimesEditor windows={windows} setWindows={setWindows} />
  * @mutate src/components/declutter/SellerSetup.tsx |             {windows.length === 0 | {false
@@ -26,6 +27,7 @@ const h = vi.hoisted(() => ({
   windows: [] as { weekday: number; starts_local: string; ends_local: string }[],
   payoutAllowed: false,
   referral: {} as Record<string, unknown>,
+  lastSetup: null as { areaLabel: string } | null,
 }));
 
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
@@ -39,7 +41,7 @@ vi.mock("@/lib/declutter/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/api")>()),
   fetchMyPickupWindows: async () => h.windows,
 }));
-vi.mock("@/lib/declutter/lastSetup", () => ({ fetchLastSetup: async () => null }));
+vi.mock("@/lib/declutter/lastSetup", () => ({ fetchLastSetup: async () => h.lastSetup }));
 vi.mock("@/lib/declutter/sellerDefaults", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/sellerDefaults")>()),
   fetchSellerDefaults: async () => null,
@@ -86,6 +88,7 @@ function wrap(ui: ReactNode) {
 
 beforeEach(() => {
   h.windows = [];
+  h.lastSetup = null;
   h.payoutAllowed = false;
   h.referral = {
     referralCode: "ABC123",
@@ -109,6 +112,14 @@ describe("Q1-10 (12-07)", () => {
     expect((esListingParts as Record<string, string>)["lp.pp.noTimes"]).toMatch(/^Todavía no tiene horarios de recogida/);
   });
 
+  it("V-241: a seller with no times saved who has listed before is told 'your next listing', not 'your first listing'", async () => {
+    h.lastSetup = { areaLabel: "Mid City" };
+    wrap(<SellPorchPlaces card />);
+    await waitFor(() => expect(document.querySelector("[data-pickup-now]")?.textContent).toBe(enListingParts["lp.pp.noTimesNext"]));
+    expect(document.querySelector("[data-pickup-now]")!.textContent).not.toMatch(/first listing/);
+    expect((esListingParts as Record<string, string>)["lp.pp.noTimesNext"]).toMatch(/^Todavía no tiene horarios de recogida\..*próxima publicación/);
+  });
+
   it("V-241: saved times still read as the seller's times (the same line Sell shows)", async () => {
     h.windows = [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, starts_local: "17:00:00", ends_local: "20:00:00" }));
     wrap(<SellPorchPlaces card />);
@@ -116,14 +127,14 @@ describe("Q1-10 (12-07)", () => {
     expect(document.querySelector("[data-pickup-now]")!.textContent).not.toContain(enListingParts["lp.pp.noTimes"]);
   });
 
-  it("V-241: with no pickup times saved, Sell's Pickup box says so and shows every day 5-8 PM only as a suggestion", async () => {
+  it("V-241: with no pickup times saved, Sell's Pickup box says so and says Post will save every day 5-8 PM", async () => {
     wrap(<SellFirstSaleBox />);
     const label = await waitFor(() => {
       const el = document.querySelector("[data-first-sale-times-label]");
       expect(el).not.toBeNull();
       return el!;
     });
-    expect(label.textContent).toBe("No pickup times yet. Suggested:");
+    expect(label.textContent).toBe("No pickup times yet. If you post now, buyers can come:");
     expect(document.querySelector("[data-first-sale-times-line]")!.textContent).toBe("Every day 5:00 PM–8:00 PM");
     expect(document.querySelector("[data-first-sale-times]")!.textContent).not.toContain(enSellForm["sf.fs.times"]);
     // Once the seller changes them, they are the seller's times.

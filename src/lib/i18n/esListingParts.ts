@@ -585,4 +585,5 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.sd.terms.freeOver": "Entrega gratis en pedidos de {over} o más; si no, {rate}",
   "lp.sd.terms.rate": "Entrega por {rate}",
   "lp.pp.noTimes": "Todavía no tiene horarios de recogida. Los elige en su primera publicación, o agregue un lugar de recogida abajo.",
+  "lp.pp.noTimesNext": "Todavía no tiene horarios de recogida. Los elige en su próxima publicación, o agregue un lugar de recogida abajo.",
 };

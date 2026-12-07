@@ -469,5 +469,5 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.share.postPaidNoOffers": "Vendo mi {what} por {price}{where}. Cómprelo aquí: {url}",
   "decl.item.askShort": "Preguntar",
   "decl.mf.addZip": "Agregue su código postal",
-  "decl.mv.noneBoughtHow": "Compre a vecinos cerca de usted. Paga en la app y luego lo recoge o se lo llevan. Guardamos el dinero hasta que lo reciba.",
+  "decl.mv.noneBoughtHow": "Compre a vecinos cerca de usted. Paga en la app y luego lo recoge o se lo llevan. Al vendedor se le paga después de la entrega.",
 };

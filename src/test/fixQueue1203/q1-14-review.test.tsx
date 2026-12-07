@@ -158,7 +158,8 @@ describe("JOB-564: Admin > Jobs hides Remove Job, Manual Override and Refund Pos
   }
 
   it("JOB-564: control: an admin who is not on the job keeps all three", async () => {
-    openDialog(job({}));
+    // In progress, not disputed: Q1-01 (JOB-562 review 2) hides Remove Job on a disputed job (decide it in Disputes).
+    openDialog(job({ status: "in_progress" }));
     await waitFor(() => expect(screen.getByRole("button", { name: /Refund Poster/ })).toBeTruthy());
     // The party read has settled (no line comes), and the buttons are still there.
     await new Promise((r) => setTimeout(r, 0));

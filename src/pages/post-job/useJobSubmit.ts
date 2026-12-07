@@ -42,6 +42,7 @@ import { CONNECTION_TROUBLE_COPY, isNetworkFailure } from "@/lib/networkFailure"
 import { endSentence } from "@/lib/endSentence";
 import { NEVER_PAID_STATUSES } from "@/lib/neverPaidStatuses";
 import { DRAFT_CHECKOUT_JOB_KEY } from "@/hooks/useDraftJob";
+import { expireCancelledCheckout } from "./checkoutCancelReturn";
 import { LISTED_PAYMENT_STATUSES } from "../../../supabase/functions/_shared/listedPaymentStatus";
 
 /** Q1922: a haul-away's items some of which could not be put back on sale after a failed booking. */
@@ -180,6 +181,34 @@ async function jobIsFunded(jobId: string): Promise<boolean | null> {
   } catch (err) {
     report(err, { tags: { source: "PostJob.fundedCheck" }, context: { job_id: jobId } });
     return null;
+  }
+}
+
+/**
+ * FTU-1700 review: create-payment expire_checkout answered "paid" for the job the kept draft was last sent to checkout
+ * for. That answer covers any payment state outside unpaid/abandoned/failed (refunded and cancelled too), and also a
+ * session Stripe completed whose webhook has not landed yet (the row still reads unpaid). Only a draft whose money is
+ * live for it sends the poster there: held or being paid (escrow, held, payout_pending) on a job still going, or a row
+ * that still reads never-paid (the webhook is on its way). A read that fails also counts as live, once: the caller has
+ * already cleared the key, so the next press posts fresh. A refunded, cancelled, released or completed job is over, and
+ * the new job is posted.
+ */
+const LIVE_DRAFT_PAYMENT_STATUSES: readonly string[] = ["escrow", "held", "payout_pending"];
+const CLOSED_JOB_STATUSES: readonly string[] = ["cancelled", "completed"];
+async function priorDraftMoneyIsLive(jobId: string): Promise<boolean> {
+  try {
+    const { data, error } = await supabase.from("jobs").select("payment_status, status").eq("id", jobId).maybeSingle();
+    if (error) {
+      report(error, { tags: { source: "PostJob.priorDraftMoneyIsLive" }, context: { job_id: jobId } });
+      return true;
+    }
+    if (!data) return false;
+    const payment = data.payment_status ?? "unpaid";
+    if ((NEVER_PAID_STATUSES as readonly string[]).includes(payment)) return true;
+    return LIVE_DRAFT_PAYMENT_STATUSES.includes(payment) && !CLOSED_JOB_STATUSES.includes(data.status ?? "");
+  } catch (err) {
+    report(err, { tags: { source: "PostJob.priorDraftMoneyIsLive" }, context: { job_id: jobId } });
+    return true;
   }
 }
 
@@ -743,9 +772,30 @@ export function useJobSubmit(params: UseJobSubmitParams) {
       // checkout (it may be paid at any moment, and the poster's DELETE policy refuses it too);
       // that one stays until its checkout expires, and an unpaid job is never shown in Posts.
       const priorDraftJob = safeStorage.getItem(DRAFT_CHECKOUT_JOB_KEY);
-      if (priorDraftJob && (await cleanupOrphanJob(priorDraftJob, { keptIsExpected: true }))) {
-        safeStorage.removeItem(DRAFT_CHECKOUT_JOB_KEY);
+      let priorGone = !!priorDraftJob && (await cleanupOrphanJob(priorDraftJob, { keptIsExpected: true }));
+      if (priorDraftJob && !priorGone) {
+        // FTU-1700 (audit 12-03): kept because its Checkout Session is still open (the poster used Back on Stripe's
+        // page, not its cancel link, so JOB-049's expire never ran). Posting fresh beside it left two live payment
+        // pages for one job, and the old unpaid row lingered. Close that page first (create-payment expire_checkout,
+        // which answers "paid" for a session that completed, never expiring it), then remove the unpaid row.
+        const closed = await expireCancelledCheckout(priorDraftJob);
+        if (closed === "paid") {
+          // FTU-1700 review: the key is spent either way. Left in place, a job paid and later refunded or cancelled
+          // (PaymentSuccess clears the key only for held money) sent every later post on this device back to it.
+          safeStorage.removeItem(DRAFT_CHECKOUT_JOB_KEY);
+        }
+        if (closed === "paid" && (await priorDraftMoneyIsLive(priorDraftJob))) {
+          // The earlier checkout went through after all: that job is posted. Never a second job and a second charge.
+          attemptRef.current = null;
+          handedOffRef.current = null;
+          setSaving(false);
+          submittingRef.current = false;
+          goToPaidJob(priorDraftJob);
+          return;
+        }
+        if (closed === "expired") priorGone = await cleanupOrphanJob(priorDraftJob, { keptIsExpected: true });
       }
+      if (priorDraftJob && priorGone) safeStorage.removeItem(DRAFT_CHECKOUT_JOB_KEY);
       attemptRef.current = { key: crypto.randomUUID(), sig, jobId: null };
     }
     const attempt = attemptRef.current;

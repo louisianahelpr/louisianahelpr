@@ -38,7 +38,7 @@ vi.mock("@/integrations/supabase/client", () => {
     const read: { table: string; or?: string } = { table };
     state.reads.push(read);
     const b: Record<string, unknown> = {};
-    for (const m of ["select", "ilike", "not", "neq", "in", "order", "limit", "eq"]) b[m] = () => b;
+    for (const m of ["select", "ilike", "not", "neq", "in", "order", "limit", "eq", "is"]) b[m] = () => b;
     b.or = (f: string) => { read.or = f; return b; };
     const out = table === "shops" ? { data: state.shops, error: null, count: state.count } : { data: [], error: null, count: 0 };
     b.then = (res: (v: unknown) => unknown) => Promise.resolve(out).then(res);

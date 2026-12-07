@@ -4,10 +4,13 @@
  *
  *   node src/test/pglite/shopsCloseKeepsReviews.pglite.mjs                    # ALL PASS (migration 3x)
  *   NEW_MIGRATION=skip node src/test/pglite/shopsCloseKeepsReviews.pglite.mjs # RED: the definitions before it
+ *   OWNER_FIX=skip node src/test/pglite/shopsCloseKeepsReviews.pglite.mjs     # RED: without 20261207111018 the owner
+ *                                                                             # still browses and opens a closed shop
  *
  * Close then open again keeps the same shop id, its reviews and its buyer chats. The closed shop shows to no one
  * but its owner (shop_state_ok, shop_state_ok_for, shop_visible_to) and shops_my_shop_id answers NULL. Open custom
- * requests close as 'withdrawn' and each buyer is told; live items come down as 'withdrawn'; photos and followers are
+ * requests close as 'withdrawn' and each buyer is told. The owner too no longer finds it: shops_browse leaves it out and
+ * shops_get_shop refuses it (20261207111018, the review's fix); live items come down as 'withdrawn'; photos and followers are
  * removed as before. Open orders, an open problem report and a pending payout each refuse the close.
  *
  * Stubbed, and said so: tables cut to the columns read (with the real ON DELETE CASCADE / SET NULL foreign keys, so
@@ -24,6 +27,8 @@ const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite
 const MIG_DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
 const THIS = process.env.MIGRATION_PATH ?? MIG_DIR + "20261207103734_shops_close_keeps_reviews.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
+const OWNER_FIX = MIG_DIR + "20261207111018_shops_closed_left_out_for_owner.sql";
+const skipOwnerFix = skip || process.env.OWNER_FIX === "skip";
 let failures = 0;
 const check = (ok, name, detail = "") => { console.log(`${ok ? "PASS" : "FAIL"}  ${name}${!ok && detail ? `  (${detail})` : ""}`); if (!ok) failures++; };
 const U = (n) => `9b0b9b0d-0000-0000-0000-${String(n).padStart(12, "0")}`;
@@ -44,9 +49,10 @@ CREATE TABLE public.shops (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), owner_
   category text, parishes_served text[], area_label text, storefront boolean, pin_lat numeric, pin_lng numeric,
   offers_selling boolean, offers_quotes boolean, sos_number text, sos_verified_at timestamptz, sos_verified_by uuid,
   is_seed boolean NOT NULL DEFAULT false, hidden_at timestamptz, paused boolean NOT NULL DEFAULT false,
+  sos_check_result text, hidden_reason text, instagram_url text, facebook_url text, tiktok_url text,
   created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now());
-CREATE TABLE public.shop_categories (slug text PRIMARY KEY);
-INSERT INTO public.shop_categories VALUES ('bakery');
+CREATE TABLE public.shop_categories (slug text PRIMARY KEY, label text, group_slug text);
+INSERT INTO public.shop_categories VALUES ('bakery', 'Bakery', 'food');
 CREATE TABLE public.profiles (user_id uuid PRIMARY KEY, is_seed boolean DEFAULT false);
 CREATE TABLE public.shop_reviews (id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   shop_id uuid NOT NULL REFERENCES public.shops(id) ON DELETE CASCADE, stars int);
@@ -56,9 +62,11 @@ CREATE TABLE public.shop_custom_requests (id uuid PRIMARY KEY DEFAULT gen_random
   shop_id uuid NOT NULL REFERENCES public.shops(id) ON DELETE CASCADE, buyer_id uuid, status text,
   closed_at timestamptz, updated_at timestamptz);
 CREATE TABLE public.shop_items (id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  shop_id uuid NOT NULL REFERENCES public.shops(id) ON DELETE CASCADE, owner_id uuid, status text, updated_at timestamptz);
+  shop_id uuid NOT NULL REFERENCES public.shops(id) ON DELETE CASCADE, owner_id uuid, status text, updated_at timestamptz, title text);
 CREATE TABLE public.shop_photos (id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  shop_id uuid NOT NULL REFERENCES public.shops(id) ON DELETE CASCADE, owner_id uuid, storage_path text);
+  shop_id uuid NOT NULL REFERENCES public.shops(id) ON DELETE CASCADE, owner_id uuid, storage_path text,
+  photo_kind text DEFAULT 'logo', position int DEFAULT 0);
+CREATE TABLE public.shop_hours (shop_id uuid REFERENCES public.shops(id) ON DELETE CASCADE, weekday int, opens_local time, closes_local time);
 CREATE TABLE public.shop_item_photos (id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   item_id uuid NOT NULL REFERENCES public.shop_items(id) ON DELETE CASCADE, owner_id uuid, storage_path text);
 CREATE TABLE public.shop_follows (user_id uuid, shop_id uuid NOT NULL REFERENCES public.shops(id) ON DELETE CASCADE);
@@ -78,6 +86,11 @@ CREATE FUNCTION public.seed_hidden_for(uuid) RETURNS boolean LANGUAGE sql AS 'SE
 CREATE FUNCTION public.shop_owner_in_good_standing(uuid) RETURNS boolean LANGUAGE sql AS 'SELECT true';
 CREATE FUNCTION public.feature_enabled_for(text) RETURNS boolean LANGUAGE sql AS 'SELECT true';
 CREATE FUNCTION public.feature_enabled_for_user(text, uuid) RETURNS boolean LANGUAGE sql AS 'SELECT true';
+CREATE FUNCTION public.shop_badges(uuid) RETURNS jsonb LANGUAGE sql AS $f$ SELECT '[]'::jsonb $f$;
+CREATE FUNCTION public.shop_owner_rating(uuid) RETURNS TABLE (rating numeric, review_count integer) LANGUAGE sql
+  AS $f$ SELECT NULL::numeric, 0 $f$;
+CREATE FUNCTION public.shop_takes_custom(uuid) RETURNS boolean LANGUAGE sql AS 'SELECT false';
+CREATE FUNCTION public.shop_takes_orders(uuid) RETURNS boolean LANGUAGE sql AS 'SELECT true';
 CREATE FUNCTION public.declutter_notify(p_user uuid, p_type text, p_title text, p_body text, p_link text, p_actor uuid)
   RETURNS void LANGUAGE sql AS $f$ INSERT INTO public.notes VALUES (p_user, p_title, p_body, p_link, p_actor) $f$;
 `);
@@ -90,11 +103,17 @@ await db.exec(fnFrom("20261017061155_shops_profiles.sql", "shops_my_shop_id"));
 await db.exec(fnFrom("20261017061155_shops_profiles.sql", "shops_save_my_shop"));
 await db.exec(fnFrom("20261103083559_shops_declutter_owner_actions_not_found_is_404.sql", "shops_close_my_shop"));
 await db.exec(fnFrom("20261018164442_shops_orders_checkout.sql", "shops_refuse_delete_with_open_orders"));
+await db.exec(fnFrom("20261112203620_shops_browse_searches_item_titles.sql", "shops_browse"));
+await db.exec(fnFrom("20261206213619_shops_get_shop_category_label.sql", "shops_get_shop"));
 await db.exec(`CREATE TRIGGER trg_shops_refuse_delete_with_open_orders BEFORE DELETE ON public.shops
   FOR EACH ROW EXECUTE FUNCTION public.shops_refuse_delete_with_open_orders();`);
 if (!skip) {
   const mig = readFileSync(THIS, "utf8");
   for (let k = 1; k <= 3; k++) await db.exec(mig);
+}
+if (!skipOwnerFix) {
+  const fix = readFileSync(OWNER_FIX, "utf8");
+  for (let k = 1; k <= 3; k++) await db.exec(fix);
 }
 const as = async (uid, sql) => {
   await db.exec(`SELECT set_config('test.uid', '${uid}', false)`);
@@ -130,6 +149,13 @@ try {
   check(/shop_has_unsettled_orders/.test(r3?.error ?? ""), "SHO-036 a payout still pending refuses the close", JSON.stringify(r3));
   await db.exec(`UPDATE public.shop_payouts SET status = 'succeeded'`);
 
+  // Before the close the owner finds their own shop (so the checks after it are not vacuous).
+  const browseIds = async (uid) => { const r = await as(uid, `SELECT id::text FROM public.shops_browse(NULL, NULL)`); return r.error ? r : r.rows.map((x) => x.id); };
+  const ownBefore = await browseIds(OWNER);
+  check(Array.isArray(ownBefore) && ownBefore.includes(SHOP), "before the close the owner's shops_browse lists their shop", JSON.stringify(ownBefore));
+  const getBefore = await one(OWNER, `SELECT public.shops_get_shop('${SHOP}')`);
+  check(getBefore?.id === SHOP && getBefore?.mine === true, "before the close shops_get_shop opens it for the owner (mine)", JSON.stringify(getBefore));
+
   // The close.
   const paths = await one(OWNER, `SELECT public.shops_close_my_shop() AS p`);
   check(Array.isArray(paths) && paths.length === 2, "the close returns the page photo and item photo paths for removal", JSON.stringify(paths));
@@ -158,6 +184,11 @@ try {
   check((await one(BUYER, `SELECT public.shop_state_ok_for('${SHOP}', '${BUYER}')`)) === false, "SHO-036 shop_state_ok_for: its chats are closed to new messages");
   check((await one(OWNER, `SELECT public.shop_visible_to('${SHOP}', '${OWNER}')`)) === true, "the owner still reads their own row");
   check((await one(OWNER, `SELECT public.shops_my_shop_id()`)) === null, "SHO-036 shops_my_shop_id answers NULL, so the app offers Open a shop");
+  // The review's finding: the owner as viewer. shop_visible_to's owner branch still answers true, so each read checks.
+  const ownAfter = await browseIds(OWNER);
+  check(Array.isArray(ownAfter) && !ownAfter.includes(SHOP), "SHO-036 shops_browse leaves the closed shop out of its owner's own list", JSON.stringify(ownAfter));
+  const getAfter = await one(OWNER, `SELECT public.shops_get_shop('${SHOP}')`);
+  check(/shop_not_found/.test(getAfter?.error ?? ""), "SHO-036 shops_get_shop refuses the closed shop to its owner (shop_not_found)", JSON.stringify(getAfter));
   const again = await one(OWNER, `SELECT public.shops_close_my_shop()`);
   check(/shop_not_found/.test(again?.error ?? ""), "closing twice reads as not found", JSON.stringify(again));
 
@@ -169,15 +200,19 @@ try {
     "SHO-036 reopening clears closed_at and the pause the close set");
   check((await one(BUYER, `SELECT public.shop_state_ok('${SHOP}')`)) === true, "the reopened shop shows again");
   check((await one(OWNER, `SELECT public.shops_my_shop_id()`)) === SHOP, "shops_my_shop_id answers the same id");
+  const ownReopened = await browseIds(OWNER);
+  check(Array.isArray(ownReopened) && ownReopened.includes(SHOP), "the reopened shop is back in its owner's shops_browse", JSON.stringify(ownReopened));
+  check((await one(OWNER, `SELECT public.shops_get_shop('${SHOP}')`))?.mine === true, "the reopened shop opens for its owner again");
   // An open shop's own pause is left as it is by a save.
   await db.exec(`UPDATE public.shops SET paused = true WHERE id = '${SHOP}'`);
   await save("Bayou Bakes");
   check(await n(`SELECT count(*) FROM public.shops WHERE id = '${SHOP}' AND paused`) === 1, "a save of an open, paused shop keeps it paused");
 
   const acl = Object.fromEntries((await db.query(`SELECT proname, proacl::text a FROM pg_proc WHERE proname IN
-    ('shops_close_my_shop','shops_my_shop_id','shops_save_my_shop','shop_state_ok','shop_state_ok_for','shop_visible_to')`)).rows.map((x) => [x.proname, x.a]));
-  check(["shops_close_my_shop", "shops_my_shop_id", "shops_save_my_shop"].every((f) => /authenticated=X/.test(acl[f]) && !/anon=/.test(acl[f])),
-    "grants: the three RPCs run for authenticated, never anon", JSON.stringify(acl));
+    ('shops_close_my_shop','shops_my_shop_id','shops_save_my_shop','shop_state_ok','shop_state_ok_for','shop_visible_to',
+     'shops_browse','shops_get_shop')`)).rows.map((x) => [x.proname, x.a]));
+  check(["shops_close_my_shop", "shops_my_shop_id", "shops_save_my_shop", "shops_browse", "shops_get_shop"].every((f) => /authenticated=X/.test(acl[f]) && !/anon=/.test(acl[f])),
+    "grants: the five RPCs run for authenticated, never anon", JSON.stringify(acl));
   check(["shop_state_ok", "shop_state_ok_for", "shop_visible_to"].every((f) => !/authenticated=X/.test(acl[f]) && !/anon=/.test(acl[f]) && /service_role=X/.test(acl[f])),
     "grants: the three helpers stay service_role only", JSON.stringify(acl));
 } catch (e) { check(false, `threw: ${e.message}`); }

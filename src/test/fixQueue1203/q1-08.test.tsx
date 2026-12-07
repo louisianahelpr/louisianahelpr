@@ -2,6 +2,7 @@
  * Fix queue 12-03, packet Q1-08 (Shops: open a shop and edit the shop profile, /shops/mine). One test per finding,
  * each named by its id. SHO-038's server half on a real database (applied 3x, NEW_MIGRATION=skip RED):
  *   src/test/pglite/shopsGetShopTakesOrders.pglite.mjs (shops_get_shop says takes_orders)
+ *   src/test/pglite/shopsCloseKeepsReviews.pglite.mjs (SHO-036 soft close; OWNER_FIX=skip RED: the owner as viewer)
  * Here: the real sections and screens are mounted, with only the data calls stubbed.
  *
  * @mutate src/components/shops/ShopFaqsEditor.tsx |       setRows(sent);\n | \n
@@ -17,7 +18,7 @@
  * @mutate src/components/shops/ShopView.tsx |         {s.mine && <ShopSetupCard shopId={s.id} />}\n | \n
  * @mutate src/components/shops/ShopDashboardView.tsx |         {!paused && <ShopSetupCard shopId={myId.data} />}\n | \n
  * @mutate src/components/shops/ShopEditView.tsx |     document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" }); | void 0;
- * @mutate supabase/migrations/20261206213619_shops_get_shop_category_label.sql |     'takes_orders', public.shop_takes_orders(v_s.id),\n |
+ * @mutate supabase/migrations/20261207111018_shops_closed_left_out_for_owner.sql |     'takes_orders', public.shop_takes_orders(v_s.id),\n |
  * @mutate supabase/migrations/20261204072422_shops_get_shop_takes_orders_via_helper.sql |   SELECT EXISTS (SELECT 1 FROM public.shop_pickup_addresses a WHERE a.shop_id = p_shop_id); |   SELECT true;
  * @mutate supabase/migrations/20261207103734_shops_close_keeps_reviews.sql |   UPDATE public.shops SET closed_at = now(), paused = true, updated_at = now() WHERE id = v_shop.id; |   DELETE FROM public.shops WHERE id = v_shop.id;
  * @mutate supabase/migrations/20261207103734_shops_close_keeps_reviews.sql |        AND s.closed_at IS NULL\n       AND NOT (s.is_seed AND |        AND NOT (s.is_seed AND
@@ -26,6 +27,11 @@
  * @mutate supabase/migrations/20261207103734_shops_close_keeps_reviews.sql |               WHERE o.shop_id = v_shop.id AND h.problem_at IS NOT NULL AND h.confirmed_at IS NULL | WHERE false
  * @mutate src/components/shops/ShopEditView.tsx |         description={t("shb.edit.closeBody")} |         description="Its page, photos and followers are removed. You can open a new shop later."
  * @mutate src/lib/shops/api.ts | .eq("owner_id", userId).is("closed_at", null).maybeSingle() | .eq("owner_id", userId).maybeSingle()
+ * @mutate supabase/migrations/20261207111018_shops_closed_left_out_for_owner.sql |      AND s.closed_at IS NULL\n | \n
+ * @mutate supabase/migrations/20261207111018_shops_closed_left_out_for_owner.sql |   IF v_s.closed_at IS NOT NULL THEN |   IF false THEN
+ * @mutate src/pages/search/SearchPage.tsx |         .is("closed_at", null)\n | \n
+ * @mutate supabase/functions/_shared/noticeEs.ts |   ["Custom order request closed", "Su pedido personalizado se cerró"],\n | \n
+ * @mutate supabase/functions/_shared/noticeEs.ts |   ["{name} closed its shop, so your custom order request is closed. Nothing was charged.", | ["{name} closed its shop.",
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -327,6 +333,31 @@ describe("fix queue 12-03 Q1-08", () => {
     expect(flat("shops_save_my_shop")).toContain("paused = CASE WHEN s.closed_at IS NOT NULL THEN false ELSE s.paused END, closed_at = NULL");
     const api = readFileSync(resolve(ROOT, "src/lib/shops/api.ts"), "utf8");
     expect(api).toContain('.eq("owner_id", userId).is("closed_at", null).maybeSingle()');
+  }, 120_000);
+
+  it("SHO-036 the owner no longer finds their own closed shop: browse, the shop page and search leave it out", () => {
+    const defs = effectiveDefs(resolve(ROOT, "supabase/migrations"));
+    const flat = (fn: string) => blankSqlComments(defs.get(fn)?.stmt ?? "").replace(/\s+/g, " ");
+    const browse = flat("shops_browse");
+    expect(browse.length).toBeGreaterThan(1500);
+    expect(browse).toContain("WHERE public.shop_visible_to(s.id, v_uid) AND s.closed_at IS NULL");
+    const get = flat("shops_get_shop");
+    expect(get.length).toBeGreaterThan(1500);
+    expect(get).toContain("SELECT * INTO v_s FROM public.shops WHERE id = p_shop_id; IF v_s.closed_at IS NOT NULL THEN RAISE EXCEPTION 'shop_not_found' USING ERRCODE = 'PT404'; END IF;");
+    const search = readFileSync(resolve(ROOT, "src/pages/search/SearchPage.tsx"), "utf8");
+    expect(search).toMatch(/\.from\("shops"\)\s*\.select\("id,name,about,category,area_label", \{ count: "exact" \}\)\s*(?:\/\/[^\n]*\n\s*)?\.is\("closed_at", null\)/);
+  }, 120_000);
+
+  it("SHO-036 the buyer's closed-request notice and its title read in Spanish", async () => {
+    const { noticeInSpanish } = await import("@/lib/i18n/noticeEs");
+    expect(noticeInSpanish("Custom order request closed")).toBe("Su pedido personalizado se cerró");
+    expect(noticeInSpanish("Bayou Bakes closed its shop, so your custom order request is closed. Nothing was charged."))
+      .toBe("Bayou Bakes cerró su tienda, así que su pedido personalizado se cerró. No se cobró nada.");
+    // The words the close really writes (its format string, with the shop name filled in).
+    const close = blankSqlComments(effectiveDefs(resolve(ROOT, "supabase/migrations")).get("shops_close_my_shop")?.stmt ?? "");
+    const fmt = close.match(/'(%s closed its shop[^']*)'/)?.[1] ?? "";
+    expect(fmt).toContain("Nothing was charged.");
+    expect(noticeInSpanish(fmt.replace("%s", "Bayou Bakes"))).toBe("Bayou Bakes cerró su tienda, así que su pedido personalizado se cerró. No se cobró nada.");
   }, 120_000);
 
   it("SHO-036 the new refusal has plain words in English and Spanish", async () => {

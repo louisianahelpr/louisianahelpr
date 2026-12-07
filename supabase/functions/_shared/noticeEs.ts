@@ -57,6 +57,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   // SHO-041: shops_admin_set_hidden always tells the owner (20261206204013).
   ["Your shop is hidden", "Su tienda está oculta"],
   ["Your shop is showing again", "Su tienda se muestra de nuevo"],
+  // SHO-036: shops_close_my_shop tells each buyer whose custom order request it closed (20261207103734).
+  ["Custom order request closed", "Su pedido personalizado se cerró"],
   ["Louisiana Helpr hid your shop. Why: {any}. You can still fix its details on My shop. Contact support if you think this is a mistake.", "Louisiana Helpr ocultó su tienda. Motivo: {any}. Todavía puede corregir sus datos en Mi tienda. Contacte a soporte si cree que es un error."],
   ["Louisiana Helpr shows your shop again. Buyers can find it and order.", "Louisiana Helpr volvió a mostrar su tienda. Los compradores pueden encontrarla y hacer pedidos."],
   ["New message from {name}", "Nuevo mensaje de {name}"],
@@ -177,6 +179,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Expired", "Vencido"],
 
   // ── Messages ──
+  // SHO-036: shops_close_my_shop, to each buyer with an open custom order request (20261207103734).
+  ["{name} closed its shop, so your custom order request is closed. Nothing was charged.", "{name} cerró su tienda, así que su pedido personalizado se cerró. No se cobró nada."],
   ['"{q}" was just posted in {place}.', 'Se acaba de publicar "{q}" en {place}.'],
   // SHO-112: shops_notify_item_held (20261206185508), one per word-check sentence, then the photo and 30-day reasons.
   ['"{q}" is waiting for a check. Mentions alcohol (not allowed in Shops). Our team will look at it. Buyers can\'t see it until then.', '"{q}" está esperando una revisión. Menciona alcohol (no se permite en Tiendas). Nuestro equipo lo revisará. Los clientes no lo ven hasta entonces.'],

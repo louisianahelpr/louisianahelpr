@@ -1,5 +1,5 @@
 import { ListRow } from "@/components/ui/ListRow";
-import { useState, useMemo } from "react";
+import { useState, useMemo, type ReactNode } from "react";
 import { Star, Info, ArrowDownWideNarrow, ArrowUpNarrowWide, CalendarClock } from "lucide-react";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import { wordInLang } from "@/lib/i18n/inLang";
@@ -48,6 +48,8 @@ interface ReviewsTabProps {
   onLoadMore?: () => void;
   hasMore?: boolean;
   loadingMore?: boolean;
+  /** FTU-0590 / FTU-1393 (Q3-03): a failed load's error, drawn under the title in place of the list or "No reviews yet". */
+  sectionError?: ReactNode;
 }
 
 type SortKey = "newest" | "highest" | "lowest";
@@ -58,7 +60,7 @@ const sortOptions: { value: SortKey; label: string; icon: typeof Star }[] = [
   { value: "lowest", label: "Lowest first", icon: ArrowUpNarrowWide },
 ];
 
-export function ReviewsTab({ reviews, loading: jobsLoading, avgRating, reviewCount, onBack, onLoadMore, hasMore, loadingMore }: ReviewsTabProps) {
+export function ReviewsTab({ reviews, loading: jobsLoading, avgRating, reviewCount, onBack, onLoadMore, hasMore, loadingMore, sectionError }: ReviewsTabProps) {
   useLanguage(); // Area 04 #3 (11-18): redraw in the reader's language
   const [sortBy, setSortBy] = useState<SortKey>("newest");
   const [filter, setFilter] = useState<AboutYouFilter>("all");
@@ -93,6 +95,7 @@ export function ReviewsTab({ reviews, loading: jobsLoading, avgRating, reviewCou
         title={wordInLang("acct.reviewsTitle", TAB_TITLES.reviews)}
         onBack={onBack}
       />
+      {sectionError}
 
       {/* No zero-state hero. It rendered an empty "— out of 5" card saying
           "No rating yet…" directly above the EmptyState below, which says
@@ -159,7 +162,7 @@ export function ReviewsTab({ reviews, loading: jobsLoading, avgRating, reviewCou
           The overall rating card above is the one number. Individual reviews
           still show their own category rows further down. */}
 
-      {loading ? (reviewCount === 0 ? (
+      {sectionError ? null : loading ? (reviewCount === 0 ? (
         // DATA-AWARE (owner, Q722): the count lands before the list. Zero, or
         // not known yet (reads as 0), draws the same block the tab's chunk
         // fallback drew: since 2026-11-02 (owner) one neutral review row

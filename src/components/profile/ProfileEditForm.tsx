@@ -64,7 +64,7 @@ export function bioCounterText(bio: string): string {
 export function ProfileEditForm({
   profile,
   firstName,
-  lastName,
+  lastName, setFirstName, setLastName,
   phone,
   setPhone,
   location,
@@ -143,7 +143,7 @@ export function ProfileEditForm({
   }
 
   // Dirty check against the saved profile — see isProfileEditDirty.
-  const dirty = isProfileEditDirty({ phone, location, zipCode, bio, skills }, profile);
+  const dirty = isProfileEditDirty({ phone, location, zipCode, bio, skills, ...(setFirstName ? { firstName, lastName } : {}) }, profile);
   // F261a (audit 11-10): leaving with unsaved edits asks first (the save bar shows only once something changed, VN-40).
   // Discard puts the five fields back to the saved profile, so the edits do not wait in the form for the next visit.
   const [confirmDiscard, setConfirmDiscard] = useState(false);
@@ -273,7 +273,7 @@ export function ProfileEditForm({
         <PhotoNameSection
           profile={profile}
           firstName={firstName}
-          lastName={lastName}
+          lastName={lastName} setFirstName={setFirstName} setLastName={setLastName}
           initials={initials}
           avatarUploading={avatarUploading}
           onAvatarUpload={onAvatarUpload}

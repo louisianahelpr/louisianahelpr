@@ -43,8 +43,11 @@ export const STANDING_LADDERS: Readonly<Record<string, Ladder>> = {
 };
 const LADDERS = STANDING_LADDERS;
 
-/** Rows no ladder counts: an Elite member's forgiven strike. */
-const NOT_A_STRIKE = new Set(["forgiven_elite_shield"]);
+/** Rows no ladder counts: an Elite member's forgiven strike, and a case our team closed with no action (FTU-1631). */
+const NOT_A_STRIKE = new Set(["forgiven_elite_shield", "review_dismissed"]);
+/** FTU-0589 (fix queue 12-3 Q3-03): the rating auto-flag writes a 'warning' row for low ratings; it is a note for
+ *  our team to look, not a strike on any ladder, so it never reads "Strike 1 of 3". */
+const NOT_A_LADDER = new Set(["low_ratings"]);
 const SUSPENDED_ACTIONS = new Set(["temp_ban", "pending_ban_review", "suspension", "temporary_ban"]);
 
 type Standing =
@@ -67,12 +70,14 @@ type Placed = { type: string; idx: number; ladder: Ladder; at: number };
 
 export function accountStanding(violations: readonly StandingViolation[], profile: StandingProfile, nowMs = Date.now()): Standing {
   const status = profile?.ban_status ?? null;
-  if (status === "permanently_banned" || violations.some((v) => v.action_taken === "permanent_ban")) return { kind: "banned" };
+  // FTU-1630 (Q3-03): with a profile to read, only ban_status says banned, so a lifted ban no longer reads "Account
+  // banned" from its old row. Without one (not loaded), a permanent_ban row still does.
+  if (profile ? status === "permanently_banned" : violations.some((v) => v.action_taken === "permanent_ban")) return { kind: "banned" };
 
   // The newest row of each type is the rung the server put the account on.
   const newest = new Map<string, StandingViolation>();
   for (const v of violations) {
-    if (NOT_A_STRIKE.has(v.action_taken) || v.action_taken === "permanent_ban") continue;
+    if (NOT_A_STRIKE.has(v.action_taken) || NOT_A_LADDER.has(v.violation_type) || v.action_taken === "permanent_ban") continue;
     const prev = newest.get(v.violation_type);
     if (!prev || (v.created_at ?? "") > (prev.created_at ?? "")) newest.set(v.violation_type, v);
   }

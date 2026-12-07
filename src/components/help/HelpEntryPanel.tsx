@@ -1,5 +1,6 @@
 import { type RefObject } from "react";
-import { LifeBuoy } from "lucide-react";
+import { Compass, LifeBuoy } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverAnchor, PopoverContent, PopoverDismissLayer, PopoverPortal } from "@/components/ui/popover";
 import { SUPPORT_REPLY_PROMISE } from "@/lib/supportTopics";
@@ -39,6 +40,17 @@ export default function HelpEntryPanel({
             Get help now
           </Button>
           <p className="text-ds-13 text-muted-foreground">{SUPPORT_REPLY_PROMISE}</p>
+          {/* FTU-0168 (Q3-03): the nav walkthrough, one tap from Help. Tap-to-start only, never auto-opened. */}
+          <Link
+            to="/home?tour=1"
+            data-testid="help-entry-tour"
+            onClick={onClose}
+            className="inline-flex min-h-11 items-center gap-1.5 text-ds-14 font-semibold underline underline-offset-2"
+            style={{ color: "hsl(var(--bark))" }}
+          >
+            <Compass className="w-4 h-4" aria-hidden="true" />
+            {wordInLang("acct.help.tour", "Take a quick tour")}
+          </Link>
         </div>
       </PopoverContent>
     </Popover>

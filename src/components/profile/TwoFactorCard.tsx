@@ -111,9 +111,9 @@ export function TwoFactorCard() {
                   ? t(verified ? "sec.2faRequired" : "sec.2faOff")
                   : verified
                   // AUD31-72: "sign-in" stays whole; at 360 it split "sign- / in.".
-                  ? <>Required at <span className="whitespace-nowrap">sign-in.</span> Support can remove it.</>
+                  ? <>Required at <span className="whitespace-nowrap">sign-in.</span> Lost your phone? Message us.</>
                   // F456 (audit 11-10): "Authenticator code at sign-in." said the mechanism, not what it adds.
-                  : <>Extra safety: a 6-digit app code when you <span className="whitespace-nowrap">log in.</span></>}
+                  : <>Extra safety: a 6-digit code from an authenticator app when you <span className="whitespace-nowrap">log in.</span></>}
             </p>
           )}
         </div>
@@ -314,6 +314,9 @@ function EnrollDialog({
                 rather than a fallback under the image, so it carries the
                 instruction that used to be implied by the picture. */}
             <div className="flex flex-col items-center gap-2">
+              {/* FTU-0608 / FTU-1423 (fix queue 12-3 Q3-03): which app, that it's optional, and what a lost phone means. */}
+              <p data-tfa-need-app="" className="font-sans text-ds-13 text-center text-foreground">{t("sec.tfaNeedApp")}</p>
+              <p data-tfa-lost-phone="" className="font-sans text-ds-13 text-center text-muted-foreground">{t("sec.tfaLostPhone")}</p>
               <p
                 className="font-sans text-ds-12 text-center"
                 style={{ color: "hsl(var(--olivewood) / 0.85)" }}
@@ -343,7 +346,7 @@ function EnrollDialog({
             <div className="space-y-1.5">
               <Label
                 htmlFor="mfa-code-input"
-                className="text-ds-11 font-sans font-semibold uppercase tracking-[0.06em] text-muted-foreground"
+                className="text-ds-14 font-sans font-semibold text-foreground"
               >
                 {t("sec.2fa.codeLabel")}
               </Label>
@@ -436,7 +439,7 @@ function DisableDialog({
         <div className="space-y-1.5">
           <Label
             htmlFor="mfa-disable-input"
-            className="text-ds-11 font-sans font-semibold uppercase tracking-[0.06em] text-muted-foreground"
+            className="text-ds-14 font-sans font-semibold text-foreground"
           >
             {t("sec.2fa.codeLabel")}
           </Label>

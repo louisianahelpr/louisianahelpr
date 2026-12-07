@@ -19,7 +19,7 @@ import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { queryKeys } from "@/lib/queryKeys";
 import { ProfileTabHeader } from "@/components/profile/ProfileTabHeader";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
-import { CredentialsLoadFailed, credentialsTitle } from "@/components/profile/credentialsTab/CredentialsLoadFailed";
+import { CredentialsLoadFailed, CredentialsLoading, credentialsTitle } from "@/components/profile/credentialsTab/CredentialsLoadFailed";
 import { userFacingError } from "@/lib/userFacingError";
 import { CredentialCard } from "@/components/profile/credentialsTab/CredentialCard";
 import { CredentialsSummaryCard, ReverifyBanner, SendForReviewBar } from "@/components/profile/credentialsTab/CredentialsNotices";
@@ -35,8 +35,8 @@ interface CredentialFields {
   insurance_status: string;
   license_rejection_reason: string | null;
   insurance_rejection_reason: string | null;
-  /** Optional company name off the licence / COI. Public only once verified. */
-  business_name: string | null;
+  business_name: string | null; // Optional company name off the licence / COI. Public only once verified.
+  license_expires_at?: string | null; insurance_expires_at?: string | null; // FTU-0657: the card's "until {date}"
 }
 
 const MAX_BUSINESS_NAME = 80;
@@ -50,7 +50,7 @@ const DOC_EXT_BY_TYPE: Readonly<Record<string, string>> = {
 };
 const MAX_SIZE = 5 * 1024 * 1024;
 const SELECT_COLS =
-  "is_licensed,is_insured,license_url,insurance_url,license_status,insurance_status,license_rejection_reason,insurance_rejection_reason,business_name";
+  "is_licensed,is_insured,license_url,insurance_url,license_status,insurance_status,license_rejection_reason,insurance_rejection_reason,business_name,license_expires_at,insurance_expires_at";
 
 const EMPTY: CredentialFields = {
   is_licensed: false,
@@ -421,8 +421,8 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
     if (anyVerified) toast(wordInLang("cred.savedReview", "Saved. Your badge is back in review while we check the new name."));
   };
 
-  // FTU-1404 (fix queue 12-3 Q4-09): a failed read is unknown, never the empty "Add license" cards.
-  if (loadFailed && !fetched) return <CredentialsLoadFailed onBack={onBack} onRetry={() => { void refetch(); }} />;
+  // FTU-1404 (Q4-09) / FTU-0659 (Q3-03): a failed or unfinished read is unknown, never the empty "Add license" cards.
+  if (!fetched) return loadFailed ? <CredentialsLoadFailed onBack={onBack} onRetry={() => { void refetch(); }} /> : <CredentialsLoading onBack={onBack} />;
 
   return (
     <ProfileTabBody>
@@ -474,7 +474,7 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
 
       <CredentialCard
             kind="license"
-            url={fieldsFor("license").url}
+            url={fieldsFor("license").url} expiresAt={data.license_expires_at ?? null}
             reason={fieldsFor("license").reason}
             state={stateOf("license")}
             draft={drafts.license}
@@ -489,7 +489,7 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
           />
       <CredentialCard
             kind="insurance"
-            url={fieldsFor("insurance").url}
+            url={fieldsFor("insurance").url} expiresAt={data.insurance_expires_at ?? null}
             reason={fieldsFor("insurance").reason}
             state={stateOf("insurance")}
             draft={drafts.insurance}

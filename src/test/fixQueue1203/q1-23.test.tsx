@@ -15,7 +15,7 @@
  * @mutate src/components/profile/accountStanding.ts |   job_denial: {\n    actions: ["none", "warning", "temp_ban", "pending_ban_review"], |   job_denial: THREE_RUNG, _old: {\n    actions: ["none", "warning", "temp_ban", "pending_ban_review"],
  * @mutate src/components/profile/WarningsTab.tsx |       s.nowKey ? t("acct.standingNow", { ladder: ladderName(s.type), rung: t(s.nowKey) }) : "", |       s.nowKey ? t("acct.standingNow", { ladder: ladderName(s.type), rung: s.nowKey }) : "",
  * @mutate src/lib/i18n/esAccount.ts |   "acct.rungJobDenial2": "última advertencia", |   "acct.rungJobDenial2": "final warning",
- * @mutate src/components/profile/WarningsTab.tsx | {TYPE_PILL[v.violation_type] ? t(TYPE_PILL[v.violation_type]) : v.violation_type.replace(/_/g, " ")} | {v.violation_type.replace(/_/g, " ")}
+ * @mutate src/components/profile/WarningsTab.tsx | {typeLabel(v.violation_type)} | {v.violation_type.replace(/_/g, " ")}
  */
 import { describe, expect, it, vi, afterEach } from "vitest";
 import { readFileSync } from "node:fs";

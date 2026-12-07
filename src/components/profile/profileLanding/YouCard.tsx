@@ -88,6 +88,12 @@ export function YouCard({
         <Heading className="max-w-full text-ds-18 font-bold text-foreground leading-tight truncate" title={displayName || t("yp.you.yourProfile")}>
           {displayName || t("yp.you.yourProfile")}
         </Heading>
+        {/* FTU-1388 (Q3-03): no name on file (an Apple sign-up that hid it) gets the way to add one. */}
+        {!displayName.trim() && !!profile && (
+          <InlineTextButton data-testid="you-card-add-name" onClick={openEdit} className="max-w-full text-left text-ds-13 font-medium underline underline-offset-2 mt-0.5" style={{ color: "hsl(var(--bark))" }}>
+            {t("yp.you.addName")}
+          </InlineTextButton>
+        )}
         {facts && <p className="max-w-full text-ds-13 text-muted-foreground truncate mt-0.5" title={facts}>{facts}</p>}
         {needsBasics && (
           <InlineTextButton data-testid="you-card-add-basics" onClick={openEdit} className="max-w-full text-left text-ds-13 font-medium underline underline-offset-2 mt-0.5" style={{ color: "hsl(var(--bark))" }}>

@@ -1,0 +1,276 @@
+/**
+ * Fix queue 12-3, packet Q3-03 (You, profiles, settings: WarningsTab, PhotoNameSection, SupportInline, licenses,
+ * two-step). One test per finding, each named with its id and the repeats merged into it.
+ *
+ * @mutate src/components/profile/accountStanding.ts | const NOT_A_LADDER = new Set(["low_ratings"]); | const NOT_A_LADDER = new Set<string>([]);
+ * @mutate src/components/profile/accountStanding.ts |   if (profile ? status === "permanently_banned" : violations.some((v) => v.action_taken === "permanent_ban")) return { kind: "banned" }; |   if (status === "permanently_banned" \|\| violations.some((v) => v.action_taken === "permanent_ban")) return { kind: "banned" };
+ * @mutate src/components/profile/WarningsTab.tsx |   if (ACTION_LABEL[action]) return t(ACTION_LABEL[action]); |   if (false) return t(ACTION_LABEL[action]);
+ * @mutate src/components/profile/WarningsTab.tsx |       {loadFailed ? ( |       {false ? (
+ * @mutate src/components/profile/WarningsTab.tsx | t("acct.goodBodyDeclutter") : t("acct.goodBody"), false); | t("acct.goodBodyDeclutter") : t("acct.goodBody"), true);
+ * @mutate src/components/profile/WarningsTab.tsx | <Link to="/profile?tab=support&topic=other" | <Link to="/profile?tab=support"
+ * @mutate src/components/profile/profileEditForm/PhotoNameSection.tsx |           {setFirstName && setLastName && ( |           {false && setFirstName && setLastName && (
+ * @mutate src/components/profile/profileEditForm/PhotoNameSection.tsx |               locked={hasIdBadge(profile?.idv_status)} |               locked={false}
+ * @mutate src/components/profile/ReviewsTab.tsx |       {sectionError ? null : loading ? (reviewCount === 0 ? ( |       {loading ? (reviewCount === 0 ? (
+ * @mutate src/components/profile/credentialsTab/CredentialCard.tsx |           {on && !draft && url && state === "review" |           {false && state === "review"
+ * @mutate src/components/profile/CredentialsTab.tsx | : <CredentialsLoading onBack={onBack} />; | : null;
+ * @mutate src/components/profile/credentialsTab/credentialKinds.ts |   insurance: "insurance",\n}; |   insurance: "COI",\n};
+ */
+import { describe, expect, it, vi, afterEach } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter } from "react-router-dom";
+import type { ReactNode } from "react";
+import { blankComments } from "../helpers/blankNonCode";
+import { __resetLangForTests } from "@/lib/i18n/language";
+import { enAccount } from "@/lib/i18n/enAccount";
+import { esAccount } from "@/lib/i18n/esAccount";
+import { enYourPage } from "@/lib/i18n/enYourPage";
+import { esYourPage } from "@/lib/i18n/esYourPage";
+
+const profileBox = vi.hoisted(() => ({ value: null as { ban_status?: string | null; auto_suspended_until?: string | null } | null }));
+vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: profileBox.value }) }));
+vi.mock("@/lib/declutter/strikes", () => ({
+  fetchMyActiveStrikeEnds: vi.fn(async () => []),
+  fetchMyActiveStrikes: vi.fn(async () => 0),
+}));
+
+import { WarningsTab, memberNote } from "@/components/profile/WarningsTab";
+import { accountStanding } from "@/components/profile/accountStanding";
+import { ReviewsTab } from "@/components/profile/ReviewsTab";
+import { PhotoNameSection } from "@/components/profile/profileEditForm/PhotoNameSection";
+import { isProfileEditDirty } from "@/components/profile/profileEditForm/isProfileEditDirty";
+import { YouCard } from "@/components/profile/profileLanding/YouCard";
+import { CredentialCard } from "@/components/profile/credentialsTab/CredentialCard";
+import { CredentialsLoading } from "@/components/profile/credentialsTab/CredentialsLoadFailed";
+import { KIND_NOUN, KIND_NOUN_TITLE } from "@/components/profile/credentialsTab/credentialKinds";
+import type { Profile } from "@/pages/profile/types";
+
+const ROOT = resolve(__dirname, "../../..");
+const code = (p: string) => blankComments(readFileSync(resolve(ROOT, p), "utf8"));
+
+afterEach(() => {
+  cleanup();
+  profileBox.value = null;
+  __resetLangForTests();
+});
+
+function wrap(ui: ReactNode) {
+  return render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter>{ui}</MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+type Row = { id: string; violation_type: string; description: string | null; action_taken: string; created_at: string | null; job_id: string | null };
+const row = (over: Partial<Row>): Row => ({ id: Math.random().toString(36).slice(2), violation_type: "job_denial", description: null, action_taken: "none", created_at: "2026-11-20T12:00:00Z", job_id: null, ...over });
+
+describe("Q3-03 You, profiles, settings", () => {
+  it("FTU-0587 / FTU-1389 / FTU-1630 / FTU-1391: the standing page follows ban_status, speaks plainly, and has a way to ask", async () => {
+    // (FTU-0587, built by JOB-411) a backed-out job's 1st strike is stored 'none': never "Good standing".
+    profileBox.value = { ban_status: "active", auto_suspended_until: null };
+    wrap(<WarningsTab violations={[row({})]} loading={false} onBack={() => {}} />);
+    expect(await screen.findByText(/Strike 1 of 4/)).toBeTruthy();
+    expect(screen.queryByText("Good standing")).toBeNull();
+    // FTU-1391: the chip reads "Recorded", not the raw "None".
+    expect(screen.getByText("Recorded")).toBeTruthy();
+    expect(screen.queryByText("None")).toBeNull();
+    // FTU-1389: a strike has "Think this is a mistake?" linking to Support's Other topic.
+    const appeal = screen.getByRole("link", { name: "Tell us what happened" });
+    expect(appeal.getAttribute("href")).toBe("/profile?tab=support&topic=other");
+    // FTU-0610 / FTU-1391: what counts as a strike, with the community rules one tap away.
+    expect(screen.getByText(/What counts as a strike: backing out of a job you accepted/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Community rules" }).getAttribute("href")).toBe("/rules");
+    cleanup();
+
+    // FTU-1630 (b): a lifted permanent ban (ban_status active) no longer reads "Account banned" from its old row.
+    expect(accountStanding([row({ action_taken: "permanent_ban", violation_type: "admin_action" })], { ban_status: "active" }).kind).not.toBe("banned");
+    expect(accountStanding([row({ action_taken: "permanent_ban", violation_type: "admin_action" })], null).kind).toBe("banned");
+    expect(accountStanding([], { ban_status: "permanently_banned" }).kind).toBe("banned");
+
+    // FTU-1391: a member in good standing gets no "0 of 3 strikes" meter and no appeal line.
+    profileBox.value = { ban_status: "active" };
+    const good = wrap(<WarningsTab violations={[]} loading={false} onBack={() => {}} />);
+    expect(await screen.findByText("Good standing")).toBeTruthy();
+    expect(good.container.querySelector("[data-strikes-line]")).toBeNull();
+    expect(good.container.querySelector("[data-warnings-appeal]")).toBeNull();
+  });
+
+  it("FTU-0589 / FTU-1631: history shows plain words, member-facing notes only, and low ratings are not a strike", async () => {
+    const lowRatings = row({ violation_type: "low_ratings", action_taken: "warning", description: "User auto-flagged: 3 ratings of 2 stars or lower in 30 days" });
+    // Low ratings: no "Strike 1 of 3", and the member reads a plain sentence, not the admin note.
+    expect(accountStanding([lowRatings], { ban_status: "active" }).kind).toBe("good");
+    expect(memberNote(lowRatings)).toBe(enAccount["acct.lowRatingsBody"]);
+    // An admin strike's stored "[slug] note (bypass: …)" shows only the note.
+    expect(memberNote(row({ violation_type: "admin_warning", description: "[harassment] Please keep messages kind. (bypass: previous strike forgiven)" }))).toBe("Please keep messages kind.");
+    // A case our team closed counts for nothing.
+    expect(accountStanding([row({ violation_type: "admin_action", action_taken: "review_dismissed" })], { ban_status: "active" }).kind).toBe("good");
+
+    profileBox.value = { ban_status: "temp_banned", auto_suspended_until: "2099-01-01T00:00:00Z" };
+    const view = wrap(
+      <WarningsTab
+        violations={[
+          row({ id: "a", action_taken: "pending_ban_review", created_at: "2026-11-21T12:00:00Z" }),
+          row({ id: "b", violation_type: "admin_warning", action_taken: "warning", description: "[spam] Stop posting the same ad." }),
+          row({ id: "c", violation_type: "admin_action", action_taken: "review_dismissed" }),
+          lowRatings,
+        ]}
+        loading={false}
+        onBack={() => {}}
+      />,
+    );
+    expect(await screen.findByText("Restricted while we review")).toBeTruthy();
+    expect(screen.getAllByText("From our team").length).toBe(2);
+    expect(screen.getByText("Closed, no action")).toBeTruthy();
+    expect(screen.getByText("Low ratings")).toBeTruthy();
+    expect(screen.getByText("Stop posting the same ad.")).toBeTruthy();
+    const text = view.container.textContent ?? "";
+    for (const raw of ["Pending ban review", "Temp ban", "admin warning", "admin action", "low ratings", "Review dismissed", "[spam]", "auto-flagged"]) {
+      expect(text, raw).not.toContain(raw);
+    }
+  });
+
+  it("FTU-0590 / FTU-1390 / FTU-0610 / FTU-1393: a failed load shows only the error, under the tab's title", async () => {
+    profileBox.value = { ban_status: "active" };
+    const retry = vi.fn();
+    const view = wrap(<WarningsTab violations={[]} loading={false} loadFailed onRetry={retry} onBack={() => {}} />);
+    expect(await screen.findByText(enAccount["acct.loadErrorTitle"])).toBeTruthy();
+    expect(screen.queryByText("Good standing")).toBeNull();
+    expect(screen.queryByText(/strikes/)).toBeNull();
+    // Under the title, not above it.
+    const html = view.container.innerHTML;
+    expect(html.indexOf(enAccount["acct.warningsTitle"])).toBeGreaterThan(-1);
+    expect(html.indexOf(enAccount["acct.warningsTitle"])).toBeLessThan(html.indexOf(enAccount["acct.loadErrorTitle"]));
+    fireEvent.click(screen.getByRole("button", { name: /Try again/ }));
+    expect(retry).toHaveBeenCalled();
+    cleanup();
+
+    // Reviews: the error replaces "No reviews yet" and sits under the title.
+    const reviews = wrap(<ReviewsTab reviews={[]} loading={false} avgRating={null} reviewCount={0} onBack={() => {}} sectionError={<p role="alert">Couldn't load your reviews.</p>} />);
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expect(reviews.container.textContent).not.toMatch(/No reviews yet/);
+
+    // The panels hand each error to its tab instead of drawing it above the tab's header.
+    const panels = code("src/pages/profile/ProfileTabPanels.tsx");
+    expect(panels).toContain("loadFailed={violationsQuery.isError}");
+    expect(panels).toMatch(/sectionError=\{reviewsQuery\.isError \? <ProfileSectionError/);
+    expect(panels).toMatch(/sectionError=\{earningsQuery\.isError \? <ProfileSectionError/);
+    expect(panels).not.toMatch(/\{(violations|reviews|earnings)Query\.isError && \(/);
+    expect(code("src/components/profile/EarningsTab.tsx")).toMatch(/<\/ProfileTabHeader>|\/>\s*\{sectionError\}/);
+  });
+
+  it("FTU-1388 / FTU-0598: the name can be added or fixed, locks only once verified, and the You card never shows the email", () => {
+    const setFirst = vi.fn();
+    const setLast = vi.fn();
+    const base = { user_id: "u1", avatar_url: null, idv_status: null } as unknown as Profile;
+    render(
+      <MemoryRouter>
+        <PhotoNameSection profile={base} firstName="" lastName="" setFirstName={setFirst} setLastName={setLast} initials="" avatarUploading={false} onAvatarUpload={vi.fn()} />
+      </MemoryRouter>,
+    );
+    fireEvent.change(screen.getByLabelText("First name"), { target: { value: "Annette" } });
+    fireEvent.change(screen.getByLabelText("Last name"), { target: { value: "Prejean" } });
+    expect(setFirst).toHaveBeenCalledWith("Annette");
+    expect(setLast).toHaveBeenCalledWith("Prejean");
+    expect((screen.getByLabelText("First name") as HTMLInputElement).readOnly).toBe(false);
+    cleanup();
+
+    // Verified by the ID check: read-only, with how to change it.
+    render(
+      <MemoryRouter>
+        <PhotoNameSection profile={{ ...base, idv_status: "verified" } as Profile} firstName="Eli" lastName="Hebert" setFirstName={setFirst} setLastName={setLast} initials="EH" avatarUploading={false} onAvatarUpload={vi.fn()} />
+      </MemoryRouter>,
+    );
+    expect((screen.getByLabelText("First name") as HTMLInputElement).readOnly).toBe(true);
+    expect(screen.getByRole("link", { name: enAccount["pef.nameLocked"] }).getAttribute("href")).toBe("/profile?tab=support");
+    cleanup();
+
+    // The Save bar wakes for a name edit, and not for the same name.
+    const saved = { phone: null, location: null, zip_code: null, bio: null, skills: null, full_name: "Eli Hebert" } as unknown as Profile;
+    const same = { phone: "", location: "", zipCode: "", bio: "", skills: "" };
+    expect(isProfileEditDirty({ ...same, firstName: "Eli", lastName: "Hebert" }, saved)).toBe(false);
+    expect(isProfileEditDirty({ ...same, firstName: "Ely", lastName: "Hebert" }, saved)).toBe(true);
+    // Every layer passes the setters down to the fields.
+    expect(code("src/pages/profile/Profile.tsx")).toMatch(/setFirstName=\{setFirstName\} setLastName=\{setLastName\}/);
+    expect(code("src/pages/profile/ProfileTabPanels.tsx")).toMatch(/setFirstName=\{setFirstName\}\s+setLastName=\{setLastName\}/);
+    expect(code("src/components/profile/ProfileEditForm.tsx")).toMatch(/<PhotoNameSection[\s\S]{0,200}setFirstName=\{setFirstName\} setLastName=\{setLastName\}/);
+    // No name: the You card says "Add your name", never the email's first half.
+    expect(code("src/pages/profile/Profile.tsx")).not.toMatch(/email\.split\("@"\)/);
+    render(
+      <MemoryRouter>
+        <YouCard profile={{ ...base, bio: "Hi", avatar_url: "x" } as Profile} userId="u1" displayName="" avgRating={null} reviewCount={0} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByTestId("you-card-add-name").textContent).toBe("Add your name");
+    expect(enYourPage["yp.you.addName"]).toBe("Add your name");
+    expect(esYourPage["yp.you.addName"]).toBe("Agregue su nombre");
+  });
+
+  it("FTU-0168: the tour row says 'Take a quick tour' and Help's panel opens it too", () => {
+    expect(enAccount["acct.help.tour"]).toBe("Take a quick tour");
+    expect(esAccount["acct.help.tour"]).toBe("Ver un recorrido rápido");
+    expect(code("src/components/profile/SupportInline.tsx")).not.toContain("Take the tour again");
+    const panel = code("src/components/help/HelpEntryPanel.tsx");
+    expect(panel).toMatch(/to="\/home\?tour=1"[\s\S]{0,300}onClick=\{onClose\}[\s\S]{0,400}wordInLang\("acct\.help\.tour"/);
+  });
+
+  it("FTU-0657 / FTU-0659: a sent license says in review or verified until a date, and loading never shows Add license", () => {
+    const props = {
+      kind: "license" as const,
+      url: "u1/license.pdf",
+      reason: null,
+      draft: undefined,
+      on: true,
+      removing: false,
+      addInputRefs: { current: {} },
+      attachDoc: () => true,
+      setIntent: () => {},
+      discardDraft: () => {},
+      openDoc: () => {},
+      setPullBack: () => {},
+    };
+    const review = render(<CredentialCard {...props} state="review" />);
+    expect(review.container.textContent).toMatch(/Sent\. In review\. We usually check it within one business day\./);
+    expect(review.container.textContent).not.toMatch(/Attach your professional license, then send it/);
+    cleanup();
+    const verified = render(<CredentialCard {...props} state="verified" expiresAt="2027-03-01T12:00:00Z" />);
+    expect(verified.container.textContent).toMatch(/Verified\. Your badge shows on your profile until Mar 1, 2027\./);
+    cleanup();
+
+    const loading = render(<MemoryRouter><CredentialsLoading onBack={() => {}} /></MemoryRouter>);
+    expect(loading.container.querySelector("[data-credentials-loading]")).not.toBeNull();
+    expect(loading.container.textContent).not.toMatch(/Add license|Add insurance/);
+    const tab = code("src/components/profile/CredentialsTab.tsx");
+    expect(tab).toContain("if (!fetched) return loadFailed ? <CredentialsLoadFailed");
+    expect(tab).toContain(": <CredentialsLoading onBack={onBack} />;");
+    expect(tab).toContain("license_expires_at,insurance_expires_at");
+  });
+
+  it("FTU-0658 / FTU-1403: the license page says what a license opens, that insurance alone opens nothing, and drops 'COI'", () => {
+    const why = enAccount["cred.whyItMatters"];
+    expect(why).toContain('"Licensed pros only"');
+    expect(why).toContain('"Licensed & insured only"');
+    expect(why).toContain("Insurance alone doesn't open either.");
+    expect(esAccount["cred.whyItMatters"]).toContain("Solo profesionales con licencia");
+    expect(code("src/components/profile/credentialsTab/CredentialsNotices.tsx")).toContain('wordInLang("cred.whyItMatters"');
+    expect(code("src/components/profile/credentialsTab/CredentialsNotices.tsx")).not.toContain("Proof of license and insurance earns verified badges");
+    expect(KIND_NOUN.insurance).toBe("insurance");
+    expect(KIND_NOUN_TITLE.insurance).toBe("Insurance");
+  });
+
+  it("FTU-0608 / FTU-1423: two-step names the authenticator app, says it's optional, and warns about a lost phone", () => {
+    const card = code("src/components/profile/TwoFactorCard.tsx");
+    expect(card).toContain('t("sec.tfaNeedApp")');
+    expect(card).toContain('t("sec.tfaLostPhone")');
+    expect(card).toContain("a 6-digit code from an authenticator app when you");
+    expect(card).not.toContain("Support can remove it");
+    expect(card).not.toMatch(/uppercase tracking-\[0\.06em\]/);
+    expect(enAccount["sec.tfaNeedApp"]).toMatch(/Google Authenticator/);
+    expect(enAccount["sec.tfaNeedApp"]).toMatch(/optional/);
+    expect(enAccount["sec.tfaLostPhone"]).toMatch(/lose your phone/);
+    expect(enAccount["sec.2faRequired"]).not.toMatch(/Support can remove/);
+    expect(esAccount["sec.2faRequired"]).not.toMatch(/Soporte puede quitarla/);
+  });
+});

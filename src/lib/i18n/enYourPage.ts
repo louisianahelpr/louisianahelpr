@@ -79,6 +79,7 @@ export const enYourPage = {
   "yp.shareMyProfileLink": "Share your profile link", // FTU-0235: the own-profile Share button's spoken name
   // Fix queue 1203 Q5-116 (FTU-1429): who sees the public profile.
   "yp.whoSees": "Anyone with the link sees your listings, open jobs, Helpr work and Wanted posts. Never your address.",
+  "yp.you.addName": "Add your name", // FTU-1388: no name on file shows this, never the email's first half
 } as const;
 
 addEnglish(enYourPage);

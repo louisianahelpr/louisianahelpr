@@ -87,7 +87,7 @@ const PayoutCelebration = lazy(() => import("@/components/wallet/PayoutCelebrati
 const EarningsBreakdownCharts = lazy(() => import("@/components/profile/EarningsBreakdownCharts").then(m => ({ default: m.EarningsBreakdownCharts })));
 const PaymentTab = lazy(() => import("@/components/PaymentTab").then(m => ({ default: m.PaymentTab })));
 
-export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, helperName, onSettled }: EarningsTabProps) {
+export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, helperName, onSettled, sectionError }: EarningsTabProps) {
   const navigate = useNavigate();
   const { t } = useLanguage();
   const { user, profile } = useCurrentUser();
@@ -241,6 +241,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
           />
         }
       />
+      {sectionError}
       {/* Hidden controlled export dialog (PDF + CSV by date range) */}
       <EarningsExport
         helperId={helperId}

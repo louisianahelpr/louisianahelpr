@@ -171,6 +171,7 @@ const CLASSIFIED: Record<string, string> = {
   // Louisiana Holiday Hub (owner-approved 2026-11-20): "Open in Maps" on a public light display or event.
   "pages/info/holidays/holidayParts.tsx::maps": MAPS + " (holidayMapsQuery(item): the place's name and address from src/content/holidayHub)",
   "pages/info/holidays/holidayParts.tsx::site": "openableDocumentUrl(item.url) (src/lib/storagePath.ts): the organizer's own https:// page from src/content/holidayHub, or null (the link renders only when non-null)",
+  "pages/info/holidays/holidayParts.tsx::listing": "openableDocumentUrl(item.source) (src/lib/storagePath.ts): a published https:// listing from src/content/holidayHub (V-556), or null (the link renders only when non-null)",
   // Declutter share-fb (Train D): window.open / openExternalUrl of the Facebook sharer for a listing.
   "components/declutter/DeclutterShareCard.tsx::facebookShareUrl(url)": "facebookShareUrl() (src/lib/declutter/listingShare.ts, Declutter boost 2026-11-20): a fixed https://www.facebook.com/sharer/sharer.php?u= prefix + encodeURIComponent(listingLink(id)), our own /declutter/item/<id> page",
   "components/declutter/DeclutterPickupDayCard.tsx::s.map": "meetupMapUrl() (fixed https://maps.apple.com prefix, Number() coordinates, encodeURIComponent(name)) or mapsSearchUrl() (src/lib/mapsLink.ts, encodeURIComponent(address))",
@@ -237,10 +238,6 @@ const CLASSIFIED: Record<string, string> = {
   "components/payments/useCheckoutPage.tsx::page.url": STRIPE_EDGE_URL,
   "pages/post-job/useJobSubmit.ts::paymentUrl": STRIPE_EDGE_URL,
   "lib/escrowCheckout.ts::url": STRIPE_EDGE_URL + " (create-payment action escrow, the quote screens' booking)",
-  // --- memberProfilePath(id): always the fixed template `/user/${userId}` (src/lib/profileLink/memberProfilePath.ts), a same-origin path ---
-  "pages/posts/postedJobs/ApplicantsPanel.tsx::memberProfilePath(app.helper_id)": "memberProfilePath(): fixed `/user/` prefix + the applicant's uuid, same-origin path",
-  "pages/posts/postedJobs/applicantsPanel/ApplicantAvatarLink.tsx::memberProfilePath(helperId)": "memberProfilePath(): fixed `/user/` prefix + the applicant's uuid, same-origin path",
-  "pages/posts/postedJobs/applicantsPanel/ApplicantsDesktopTable.tsx::memberProfilePath(app.helper_id)": "memberProfilePath(): fixed `/user/` prefix + the applicant's uuid, same-origin path",
   // --- not a navigation: a <link rel="preload" as="image"> the boot script adds to <head> (B96/B100) ---
   "boot/pathPageRoute.ts::sized(256)": "preloadFirstPhotos(): a fixed https://www.louisianahelpr.com/_vercel/image?url= + an encoded /gift-guides/cutouts/ path matched by CUTOUT (an image preload, never navigated)",
   "boot/pathPageRoute.ts::image": "preloadFirstPhotos(): a pick photo URL from the build-time guide picks JSON, on a <link rel=preload as=image> (an image preload, never navigated)",

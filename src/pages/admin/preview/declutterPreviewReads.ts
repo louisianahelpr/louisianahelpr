@@ -7,7 +7,7 @@
  * src/pages/admin/preview/declutterPreviewReads.test.ts.
  */
 export const DECLUTTER_PREVIEW_READ_RPCS: ReadonlySet<string> = new Set([
-  "declutter_admin_open_problems", "declutter_admin_pending_items", "declutter_admin_problem_case",
+  "declutter_admin_flagged_sales", "declutter_admin_open_problems", "declutter_admin_orders", "declutter_admin_pending_items", "declutter_admin_problem_case",
   "declutter_admin_problem_talk", "declutter_admin_reported_items", "declutter_admin_reported_questions",
   "declutter_admin_reported_reviews", "declutter_admin_reported_wanted", "declutter_admin_waiting_orders", "declutter_auto_free_days_state",
   "declutter_bundle_applies", "declutter_bundle_preview", "declutter_bundle_rule", "declutter_bundle_sellers",

@@ -8,8 +8,9 @@ import { jobStartDateTime } from "@/lib/dateUtils";
 import { anyTimeFaceOpensAt } from "@/lib/anyTimeThatDay";
 import { doneFloorNote } from "@/lib/doneFloor";
 
-/** How long before the start the face offers "I'm on my way" (owner, 2026-10-23: 3 hours). */
-export const ON_MY_WAY_LEAD_MS = 3 * 60 * 60 * 1000;
+/** How long before the start the face offers "I'm on my way": the server's and the tracker's 2 hours (FTU-1729). */
+import { ON_MY_WAY_LEAD_MS } from "@/lib/onMyWayWindow";
+export { ON_MY_WAY_LEAD_MS };
 
 /** The card lines that say work has started (helperProgress' workUnderway): the next tap is Mark it done. */
 const WORK_UNDERWAY: ReadonlySet<string> = new Set<HelperWait>(["working", "after_photo", "overdue_unfinished", "overdue_after_photo"]);
@@ -52,9 +53,9 @@ export function helperFaceNextStep(
   if (wait === "arrival_unconfirmed" || wait === "overdue_arrival_unconfirmed") return null;
   if (!job.helper_dayof_confirmed_at || job.helper_completed_at) return null;
   if (!job.helper_on_the_way_at) {
-    // "I'm on my way" on the face from 3 hours before the start (owner, 2026-10-23, card critique item 3): a day
-    // early it invited a tap that tells the poster the Helpr has left. Before that the face keeps "Manage job"
-    // (the open card's tracker still offers the step, its gates unchanged).
+    // "I'm on my way" on the face only once the step is open (owner, 2026-10-23, card critique item 3: a day early
+    // it invited a tap that tells the poster the Helpr has left). FTU-1729: that is the server's 2 hours, never 3,
+    // or the button opened a greyed-out copy of itself. Before that the face keeps "Manage job".
     // Q2588: no start time is "any time that day": the face offers it from 8:00 AM on the day, never 9 PM the night before.
     if (!job.start_time) {
       const from = anyTimeFaceOpensAt(job.date_needed);

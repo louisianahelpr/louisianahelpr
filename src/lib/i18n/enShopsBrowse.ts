@@ -403,6 +403,11 @@ export const enShopsBrowse = {
   "shb.edit.pausedOpen": "You can't open a shop while Shops is paused for you. The date it opens again is at the top.",
   "shb.edit.pausedSave": "You can't change your shop while Shops is paused for you. Orders you already have still need to be finished.",
   "shb.unsaved.items": "Items",
+  // SHO-036 (12-03): closing is a soft close now, so the confirm says what stays.
+  "shb.edit.closeBody": "Your shop page and items come down and followers are removed. Your reviews and messages are kept, and come back if you open again.",
+  // SHO-036 review: a custom request the shop's close withdrew, on each side's list.
+  "shb.custom.shopClosedBuyer": "The shop closed",
+  "shb.custom.shopClosedShop": "Closed when you closed your shop",
 } as const;
 
 addEnglish(enShopsBrowse);

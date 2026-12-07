@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useFeature } from "@/hooks/useFeature";
 import { decideByWords } from "@/lib/declutter/decideBy";
 import { adminDecideDeliveryDamage, adminDecideStuckDelivery, adminDecideProblem, fetchOpenProblemsWithDetail, handoverPhotoUrl, withDecideBy, type AdminProblem, type AdminProblemDetail } from "@/lib/declutter/handover";
+import { isCheckProblem } from "@/lib/declutter/checkProblem";
 import { offerCentsFromInput } from "@/lib/declutter/refundRequests";
 import { photoPublicUrl } from "@/lib/declutter/api";
 import { squarePhotoUrl, THUMB_PHOTO_PX } from "@/lib/declutter/photoSizes";
@@ -17,6 +18,7 @@ import { AdminCard } from "../AdminViewShell";
 import { fetchProblemCase } from "@/lib/declutter/adminProblemCase";
 import { HelprPhoto, ProblemCaseView } from "./DeclutterProblemCase";
 import { ProblemTalk } from "./DeclutterProblemTalk";
+import { DeclutterRedeliver } from "./DeclutterRedeliver";
 import { NativeSelect } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -104,6 +106,15 @@ const REASON_WORDS: Record<string, string> = {
   other: "Something else",
 };
 
+/**
+ * A problem nobody reported (reporter_side 'system'): the 60-day held sale, or (DEC-569, 20261207102543) a sold
+ * listing that failed its check, sent here by an admin to refund the buyer. Its note's opening words say which
+ * (CHECK_PROBLEM_NOTE_START); the flag itself is on the Sales waiting on a check row, never in the note.
+ */
+function systemHeading(note: string): string {
+  return isCheckProblem({ reporter_side: "system", note }) ? "Failed its check after it sold · sent by an admin" : "Held 60 days · nobody has said anything";
+}
+
 /** D2-3: a buyer's or seller's problem photo (the private declutter-handover bucket, a signed link). */
 function SidePhoto({ path, alt }: { path: string; alt: string }) {
   const url = useQuery({ queryKey: ["declutter", "problem-photo", path], queryFn: () => handoverPhotoUrl(path), staleTime: 5 * 60_000 });
@@ -176,14 +187,17 @@ function ProblemItem({ row }: { row: ProblemRow }) {
   const noShowAnswered = row.reason === "no_show" && row.reporter_side === "buyer" && !!row.detail?.other_side_note;
   return (
     <li className="rounded-xl border border-border p-3 space-y-2">
-      <p className="font-semibold">{row.reporter_side === "system" ? "Held 60 days · nobody has said anything" : noShowAnswered ? "The seller didn't show · reported by the buyer · the seller answered" : <>{REASON_WORDS[row.reason] ?? row.reason} · reported by the {row.reporter_side === "helpr" ? "Helpr" : row.reporter_side}</>}</p>
-      <p className="text-ds-11 text-muted-foreground">Order {row.order_id.slice(0, 8)} · {new Date(row.created_at).toLocaleString()}</p>
+      <p className="font-semibold">{row.reporter_side === "system" ? systemHeading(row.note) : noShowAnswered ? "The seller didn't show · reported by the buyer · the seller answered" : <>{REASON_WORDS[row.reason] ?? row.reason} · reported by the {row.reporter_side === "helpr" ? "Helpr" : row.reporter_side}</>}</p>
+      <p className="text-ds-11 text-muted-foreground"><a href={`/admin?view=declutter&find=${encodeURIComponent(row.order_id)}`} className="link-standard">Order {row.order_id.slice(0, 8)}</a> · {new Date(row.created_at).toLocaleString()}</p>
       {row.decide_by && (
         <p className={new Date(row.decide_by).getTime() < Date.now() ? "text-ds-11 font-semibold text-destructive-ink" : "text-ds-11 text-muted-foreground"} data-decide-by="">
           {new Date(row.decide_by).getTime() < Date.now() ? "Overdue · " : ""}Decide by {decideByWords(row.decide_by)}
         </p>
       )}
       <p className="text-ds-13 whitespace-pre-line [overflow-wrap:anywhere]">{row.note}</p>
+      {/* DEC-569 review: the note both sides read has no flag in it, and deciding here never lifts the check's payout
+          hold (declutter_admin_decide_problem does not touch payout_holds), which freezes all the seller's pay. */}
+      {isCheckProblem(row) && <p className="text-ds-11 text-muted-foreground" data-check-hold-note="">The check's flag is on Sales waiting on a check, below. Deciding here doesn't lift the seller's payout hold, and it holds all their pay, Helpr jobs too. Lift it in Payouts, Other payout holds, once you're done.</p>}
       {row.detail ? <ProblemDetail d={row.detail} /> : null}
       {/* AL-4: the order's steps and both sides' handover photos, side by side with their times and places. */}
       {row.detail ? <ProblemCaseView problemId={row.id} d={row.detail} /> : null}
@@ -268,6 +282,10 @@ function ProblemItem({ row }: { row: ProblemRow }) {
             <p className="text-ds-11 text-destructive-ink" role="alert">Enter an amount above $0 and below the item price{itemsCents ? ` (${formatPrice(itemsCents)})` : ""}.</p>
           ) : null}
         </div>
+      )}
+      {/* DEC-204: a Helpr's "the seller wasn't there" on a delivery not picked up yet can go to another Helpr. */}
+      {row.reporter_side === "helpr" && row.reason === "no_show" && helprNeverPickedUp && (
+        <DeclutterRedeliver problemId={row.id} fault={fault} strike={strike} note={note.trim() || null} busy={decide.isPending} />
       )}
       {/* BUY-36: a delivery the Helpr still has and can't finish is decided by fault. */}
       {helprHasIt && !falseOn && (

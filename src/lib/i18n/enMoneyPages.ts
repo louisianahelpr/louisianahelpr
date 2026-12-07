@@ -260,6 +260,9 @@ export const enMoneyPages = {
   "mny.w.checkingWait": "Stripe is checking your bank. Nothing to do for now.",
   "mny.w.reviewWait": "Stripe is reviewing your account. Nothing to do for now.",
   "mny.w.closedStep": "Stripe closed this payout account.",
+  // DEC-279: a manager's share of a sale they managed, in Money > Earned.
+  "mny.shareOf": "Your share of {name}'s sale",
+  "mny.shareOfSale": "Your share of a sale",
 } as const;
 
 addEnglish(enMoneyPages);

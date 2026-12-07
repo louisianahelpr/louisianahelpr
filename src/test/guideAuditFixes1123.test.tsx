@@ -177,7 +177,6 @@ describe("3. an embargoed code stays off every page until its day (content #5, #
 });
 
 describe("4. Holiday Hub days with gaps (content #20, interactive I1, I7)", () => {
-  const byId = (id: string) => HOLIDAY_EVENTS.find((e) => e.id === id)!;
   it("Cookies With Santa is on Sat Nov 21 and Sat Dec 12 only; every gapped event lists on its own days", () => {
     const on = (day: string) => holidayItemsOn(HOLIDAY_EVENTS, day).map((e) => e.id);
     expect(on("2026-11-23")).not.toContain("E163");
@@ -185,7 +184,8 @@ describe("4. Holiday Hub days with gaps (content #20, interactive I1, I7)", () =
     expect(on("2026-12-24")).not.toContain("E068");
     expect(on("2026-12-23")).toContain("E068");
     const gapped = HOLIDAY_EVENTS.filter((e) => e.days?.length);
-    expect(gapped.length).toBeGreaterThan(8);
+    // V-556 (review 12-7): gapped cards with no page showing a 2026 date moved to the undated list (E007, E035, E037); 7 remain.
+    expect(gapped.length).toBeGreaterThan(5);
     for (const e of gapped) {
       expect(e.days![0], e.id).toBe(e.start);
       expect(e.days![e.days!.length - 1], e.id).toBe(e.end);
@@ -197,13 +197,16 @@ describe("4. Holiday Hub days with gaps (content #20, interactive I1, I7)", () =
   });
 
   it("the calendar file has one entry per run of days and a readable name", () => {
-    const ics = holidayIcs(byId("E007"), new Date("2026-11-23T18:00:00Z"))!;
+    // A two-run item like the library's Santa days (Nov 23-24 and Dec 21); the card itself moved to the undated list 12-7
+    // (V-556, its site has no page for this year yet), so the shape is written out here.
+    const twoRuns = { id: "E007", name: "Santa Claus is Coming to Town (Lafayette Public Library)", start: "2026-11-23", end: "2026-12-21", days: ["2026-11-23", "2026-11-24", "2026-12-21"], tba: false, hours: "Varies", address: "Main, North, South, East and West Regional libraries", city: "Lafayette", url: null, note: null };
+    const ics = holidayIcs(twoRuns, new Date("2026-11-23T18:00:00Z"))!;
     expect(ics.match(/BEGIN:VEVENT/g)?.length).toBe(2);
     expect(ics).toContain("DTSTART;VALUE=DATE:20261123");
     expect(ics).toContain("DTEND;VALUE=DATE:20261125");
     expect(ics).toContain("DTSTART;VALUE=DATE:20261221");
     expect(ics).toContain("UID:E007-2@louisianahelpr.com");
-    expect(holidayIcsName(byId("E007"))).toBe("santa-claus-is-coming-to-town-lafayette-public-library.ics");
+    expect(holidayIcsName(twoRuns)).toBe("santa-claus-is-coming-to-town-lafayette-public-library.ics");
     expect(holidayIcsName({ id: "E068", name: "Réveillon at The Grill Room, Windsor Court" })).toBe("reveillon-at-the-grill-room-windsor-court.ics");
   });
 });

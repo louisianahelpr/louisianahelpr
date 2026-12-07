@@ -653,12 +653,18 @@ export const RPC_ERROR_COPY = {
     // Q1244 (20261005062746): no open/withdraw loop on one job.
     dispute_refile_cooldown: "You withdrew a dispute on this job recently. Wait before filing again: 10 minutes after your first withdrawal, an hour after the second, a full day after that. Or message the other party.",
   },
-  // DisputeTimelineDialog — adding evidence to a dispute an admin re-opened.
+  // DisputeTimelineDialog — adding evidence to an open dispute, from either side (JOB-456).
   rpc_add_dispute_evidence: {
     dispute_evidence_empty: "Attach between one and ten photos, then try again.",
     dispute_evidence_invalid_url: "Only photos you uploaded to this dispute can be attached. Remove that photo and try again.",
     dispute_evidence_limit: "This dispute already holds as much evidence as it can take, so no more photos can be added.",
     dispute_evidence_not_allowed: "This dispute isn't taking new evidence any more — it may already have been decided. Refresh to see where it stands.",
+  },
+  // DisputeAnswerBox (JOB-456, 20261207105243): the poster's side on a dispute they did not file.
+  rpc_answer_dispute: {
+    dispute_answer_length: "Write your side in 1000 characters or fewer.",
+    dispute_answer_not_open: "This dispute is no longer open. Refresh to see where it stands.",
+    dispute_answer_own_dispute: "You opened this dispute, so your words are already on it.",
   },
   // Shops (docs/specs/local-shops-prep.md): the shops_* RPCs keep their words in
   // src/lib/shops/rpcErrorCopy.ts (SHOPS_RPC_ERROR_COPY), loaded only with the

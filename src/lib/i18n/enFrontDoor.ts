@@ -14,7 +14,7 @@ export const enFrontDoor = {
   "fd.pend.yourEmail": "your email",
   "fd.pend.sentTail": ". Tap the link in it to confirm your account.",
   "fd.pend.step1": "Open the email we sent.",
-  "fd.pend.step2": "Tap the link. We’ll sign you in here.",
+  "fd.pend.step2": "Tap the link. It signs you in wherever it opens.",
   "fd.pend.step2Other": "Opened it on another device? Log in below.",
   "fd.pend.step3": "You’re in.",
   "fd.pend.didntGet": "Didn’t get it?",
@@ -333,7 +333,7 @@ export const enFrontDoor = {
   // Fix queue 1203 Q5-121 (audit 12-3).
   "fd.reset.signedInAs": "You’re logged in as {email}. To change this account’s password, use You › Settings › Account and security.",
   "fd.unsub.manageLink": "You › Notifications",
-  "fd.pend.step2OtherLead": "Opened it on another device?",
+  "fd.pend.step2OtherLead": "Opened it in another browser or app?",
   "fd.pend.step2OtherLink": "Log in here",
   "fd.sup.replyInApp": "We reply in Messages (Louisiana Helpr Team) and by email. We usually answer within a few hours.",
   "fd.sup.replyToEmail": "We reply by email to {email}. We usually answer within a few hours.",

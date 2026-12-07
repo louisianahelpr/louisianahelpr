@@ -583,6 +583,9 @@ export const enDeclSell = {
   "ddv.q118.endReturnedFailed": "Taken back to the seller. Your pay for the trip didn't go through yet. Check that your payout account is set up.",
   "ddv.q118.endReturnedNothingDue": "Taken back to the seller. This pay covered what you owed, so nothing is sent.",
   "ddv.q118.endReturnedHeld": "Taken back to the seller. Your pay is on hold while our team checks something.",
+  "dpr.dec.redeliver.buyer": "The sale goes ahead, and the delivery is back up for another Helpr. Your money waits until it's delivered.",
+  "dpr.dec.redeliver.seller": "The sale goes ahead with another Helpr. You'll be told the new pickup time.",
+  "dpr.systemCheck": "Our team is taking a second look at this item before the sale goes ahead.",
 } as const;
 
 addEnglish(enDeclSell);

@@ -1862,13 +1862,18 @@ serve(async (req) => {
           }
           if ((onCrew ?? []).length > 0) throw new PublicError("Another admin must approve a job you are part of.");
         }
+        // JOB-566 (fix queue 12-03): an open request, or one an admin closed with Mark reviewed (resolution
+        // 'reviewed', which moves no money). Mark reviewed used to end the admin's way to pay the Helpr, while
+        // money-reconciliation's reviewed_approval_still_held still says to approve it from the approval queue.
+        // A request closed by an approval ('approved_for_poster') is never approved twice. The checks below
+        // (the Helpr's done, the poster's "not done" and their 72 hours) apply the same either way.
         const { data: esc, error: escErr } = await supabaseAdmin
-          .from("job_approval_escalations").select("job_id").eq("job_id", jobId).is("resolved_at", null).maybeSingle();
+          .from("job_approval_escalations").select("job_id, resolved_at, resolution").eq("job_id", jobId).maybeSingle();
         if (escErr) {
           console.error("[create-payment] release forPoster escalation read failed:", escErr.message);
           throw new PublicError("We couldn't check this job's support request right now, so nothing was approved. Try again in a minute.");
         }
-        if (!esc) throw new PublicError("This job isn't waiting on Helpr support, so it can't be approved on behalf of the person who posted it.");
+        if (!esc || (esc.resolved_at != null && esc.resolution !== "reviewed")) throw new PublicError("This job isn't waiting on Helpr support, so it can't be approved on behalf of the person who posted it.");
         if (!job.helper_completed_at) throw new PublicError("The Helpr hasn't marked this job done, so there is nothing to approve yet.");
         // The person who posted it sent the work back and the fix is not delivered yet: their "not done" stands
         // (lh-money-escrow review must-fix 1). The same rule is still_waiting in admin_approval_escalation_queue.
@@ -2278,7 +2283,8 @@ serve(async (req) => {
         const { data: closed, error: closeErr } = await supabaseAdmin
           .from("job_approval_escalations")
           .update({ resolved_at: new Date().toISOString(), resolved_by: user.id, resolution: "approved_for_poster" })
-          .eq("job_id", job.id).is("resolved_at", null).select("job_id");
+          // Open, or closed with Mark reviewed (JOB-566): either way it now says it was approved.
+          .eq("job_id", job.id).or("resolved_at.is.null,resolution.eq.reviewed").select("job_id");
         if (closeErr || !closed || closed.length === 0) {
           console.error(`[create-payment] approval escalation for job ${job.id} not closed:`, closeErr?.message ?? "matched 0 rows");
           await postSlackOpsAlert({

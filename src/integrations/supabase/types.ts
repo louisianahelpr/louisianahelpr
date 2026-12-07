@@ -5221,6 +5221,8 @@ export type Database = {
           job_id: string
           opener_id: string | null
           payout_split: Json | null
+          poster_answer: string | null
+          poster_answered_at: string | null
           reason: string
           status: string
         }
@@ -5246,6 +5248,8 @@ export type Database = {
           job_id: string
           opener_id?: string | null
           payout_split?: Json | null
+          poster_answer?: string | null
+          poster_answered_at?: string | null
           reason: string
           status?: string
         }
@@ -5271,6 +5275,8 @@ export type Database = {
           job_id?: string
           opener_id?: string | null
           payout_split?: Json | null
+          poster_answer?: string | null
+          poster_answered_at?: string | null
           reason?: string
           status?: string
         }
@@ -14030,6 +14036,7 @@ export type Database = {
         Row: {
           buyer_id: string
           closed_at: string | null
+          closed_reason: string | null
           order_id: string | null
           created_at: string
           description: string
@@ -14052,6 +14059,7 @@ export type Database = {
         Insert: {
           buyer_id: string
           closed_at?: string | null
+          closed_reason?: string | null
           order_id?: string | null
           created_at?: string
           description: string
@@ -14074,6 +14082,7 @@ export type Database = {
         Update: {
           buyer_id?: string
           closed_at?: string | null
+          closed_reason?: string | null
           order_id?: string | null
           created_at?: string
           description?: string
@@ -15674,6 +15683,7 @@ export type Database = {
           area_label: string
           cancel_policy: string
           category: string
+          closed_at: string | null
           created_at: string
           custom_orders: string
           daily_order_cap: number | null
@@ -15712,6 +15722,7 @@ export type Database = {
           area_label: string
           cancel_policy?: string
           category: string
+          closed_at?: string | null
           created_at?: string
           custom_orders?: string
           daily_order_cap?: number | null
@@ -15750,6 +15761,7 @@ export type Database = {
           area_label?: string
           cancel_policy?: string
           category?: string
+          closed_at?: string | null
           created_at?: string
           custom_orders?: string
           daily_order_cap?: number | null
@@ -17715,6 +17727,15 @@ export type Database = {
         Returns: Json
       }
       admin_ban_settlement_reviews: { Args: never; Returns: Json }
+      admin_cancel_job: {
+        Args: {
+          p_expected_status: string
+          p_job_id: string
+          p_reason: string
+          p_removal: boolean
+        }
+        Returns: undefined
+      }
       admin_booking_sources: {
         Args: never
         Returns: {
@@ -18672,6 +18693,58 @@ export type Database = {
           seller_name: string
           total_cents: number
         }[]
+      }
+      declutter_admin_orders: {
+        Args: { p_include_test?: boolean; p_query: string }
+        Returns: {
+          buyer_id: string
+          buyer_name: string
+          created_at: string
+          handover: string
+          items: string
+          order_id: string
+          paid_at: string
+          payout_cents: number
+          payout_sent_at: string
+          payout_status: string
+          payout_transfer_id: string
+          problem_decision: string
+          problem_status: string
+          refund_status: string
+          refunded_at: string
+          refunded_cents: number
+          seller_id: string
+          seller_name: string
+          status: string
+          total_cents: number
+        }[]
+      }
+      declutter_admin_flagged_sales: {
+        Args: { p_include_test?: boolean }
+        Returns: {
+          buyer_name: string
+          flag: string
+          flagged_at: string
+          item_id: string
+          order_id: string
+          order_status: string
+          paid_at: string
+          photo_path: string
+          problem_open: boolean
+          seller_id: string
+          seller_name: string
+          seller_on_hold: boolean
+          title: string
+          total_cents: number
+        }[]
+      }
+      declutter_admin_flagged_sale_looks_fine: {
+        Args: { p_item_id: string }
+        Returns: Json
+      }
+      declutter_admin_flagged_sale_to_problem: {
+        Args: { p_item_id: string }
+        Returns: string
       }
       declutter_admin_decide_problem: {
         Args: {
@@ -21617,6 +21690,7 @@ export type Database = {
           full_name: string
           helper_id: string
           hourly_rate: number
+          job_categories: string[]
           last_job_at: string
           parish: string
           private_note: string
@@ -21958,6 +22032,7 @@ export type Database = {
       helpr_task_returned: { Args: { p_lat: number; p_lng: number; p_photo_path: string; p_task_id: string }; Returns: Json }
       helpr_task_seller_return_answer: { Args: { p_back: boolean; p_note: string; p_task_id: string }; Returns: Json }
       declutter_admin_decide_stuck_delivery: { Args: { p_fault: string; p_note: string; p_problem_id: string }; Returns: Json }
+      declutter_admin_redeliver_problem: { Args: { p_fault: string; p_note: string; p_problem_id: string; p_strike: boolean }; Returns: Json }
       declutter_delivery_return_finish: { Args: { p_task: string }; Returns: Json }
       helpr_task_items: { Args: { p_kind: string; p_source: string }; Returns: Json }
       helpr_task_give_job_strike: { Args: { p_description: string; p_task: string; p_type: string; p_user: string }; Returns: Json }
@@ -23479,6 +23554,10 @@ export type Database = {
       rpc_add_dispute_evidence: {
         Args: { _dispute_id: string; _evidence_urls: string[] }
         Returns: string[]
+      }
+      rpc_answer_dispute: {
+        Args: { _job_id: string; _text: string }
+        Returns: string
       }
       rpc_answer_refund_request: {
         Args: {

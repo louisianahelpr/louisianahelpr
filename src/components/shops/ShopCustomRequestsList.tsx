@@ -32,6 +32,8 @@ const STATUS_WORDS: Record<CustomRequest["status"], { buyer: string; shop: strin
   lapsed: { buyer: "The shop didn't answer in time", shop: "Not answered in time" },
 };
 const OPEN = new Set<CustomRequest["status"]>(["requested", "quoted"]);
+/** SHO-036 review: a request the shop's close withdrew (20261207112408) never reads as the buyer's own withdraw. */
+const closedByShop = (r: CustomRequest) => r.status === "withdrawn" && r.closed_reason === "shop_closed";
 
 function dayText(iso: string): string {
   return parseLocalDate(iso.slice(0, 10)).toLocaleDateString(undefined, { month: "long", day: "numeric" });
@@ -85,7 +87,7 @@ export default function ShopCustomRequestsList({ side }: { side: "buyer" | "shop
         {r.quote_cents !== null && <p className="shrink-0 text-ds-13 font-semibold">{formatCents(r.quote_cents)}</p>}
       </div>
       <p className="text-ds-11 text-muted-foreground">
-        {STATUS_WORDS[r.status][side]}
+        {closedByShop(r) ? t(side === "buyer" ? "shb.custom.shopClosedBuyer" : "shb.custom.shopClosedShop") : STATUS_WORDS[r.status][side]}
         {r.status === "quoted" && r.expires_at ? `, good until ${dayText(r.expires_at)}` : ""}
         {r.status === "requested" ? answerByText(r.created_at, side) : ""}
       </p>

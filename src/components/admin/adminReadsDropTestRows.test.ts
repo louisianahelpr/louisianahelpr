@@ -51,6 +51,7 @@ const NO_TEST_ROWS: Record<string, string> = {
   [`${A}AdminGrowthLinks.tsx`]: "admin_booking_sources drops every test Helpr and poster on the server (20261030013347)",
   [`${A}AdminExport.tsx`]: "CSV downloads, not a screen: each row carries a Test column (adminSeedEveryView.test.ts 'export')",
   [`${A}adminDisputes/settlementEscapes.ts`]: "writes only (settle / escape RPCs on a dispute already on screen)",
+  [`${A}adminJobs/adminCancelJob.ts`]: "writes only (admin_cancel_job on the one job already on screen, JOB-562)",
   [`${A}adminJobs/EndSeriesSection.tsx`]: "acts on the one series of a job already on screen (rpc_admin_end_recurring_series)",
   [`${A}adminJobs/notifyJobParty.ts`]: "writes a notice to a party of a job already on screen",
   [`${A}adminJobs/useApplicantCounts.ts`]: "head-only counts of applications for the job ids AdminJobs already filtered",

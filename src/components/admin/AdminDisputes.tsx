@@ -195,7 +195,7 @@ const AdminDisputes = () => {
       const BASE_COLUMNS =
         "id, job_id, opener_id, reason, evidence_urls, status, created_at, decided_at, decided_by, decision_text, payout_split";
       const EXECUTION_COLUMNS =
-        "execution_status, executed_at, execution_transfer_id, execution_refund_id, execution_helper_cents, execution_refund_cents, execution_error, helper_response";
+        "execution_status, executed_at, execution_transfer_id, execution_refund_id, execution_helper_cents, execution_refund_cents, execution_error, helper_response, poster_answer";
       const readRecords = (columns: string) =>
         supabase.from("disputes").select(columns).in("job_id", allJobIds);
 

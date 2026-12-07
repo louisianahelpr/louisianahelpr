@@ -173,6 +173,8 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   payout_not_found: "This payout isn't available.",
   invalid_reason: "Keep the reason under 200 characters.",
   shop_has_open_orders: "Finish or decline your open orders before closing your shop.",
+  // SHO-036 (20261207103734): a soft close waits for an open problem report or payout.
+  shop_has_unsettled_orders: "A buyer's problem report or a payout is still open. You can close your shop once it is settled.",
   too_many_order_requests: "You've started a lot of orders in the last hour. Wait a while and try again.",
   // M1b part 2 (20261018210400): the private pickup address.
   invalid_pickup_address: "Enter the street and city where buyers pick up.",

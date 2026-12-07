@@ -10,6 +10,7 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
+import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { fetchMyPayouts, type MyPayout } from "@/lib/declutter/payoutReads";
 import { payoutWentOut } from "@/lib/declutter/payoutWords";
 import { t as tr } from "@/lib/i18n/language";
@@ -24,7 +25,14 @@ import "@/lib/i18n/enMoneyPages";
  * `title` is the row's short English label ("Desk and 2 more", "Declutter sale"); `items` (Q4-31 review, DEC-293) is
  * every item title of the sale as the seller wrote it, blanks left out, for words that count or name items themselves.
  */
-export type SalePayout = MyPayout & { title: string; line_at?: string | null; items?: string[] };
+export type SalePayout = MyPayout & {
+  title: string; line_at?: string | null; items?: string[];
+  /**
+   * DEC-279: set only on a manager's share of a sale they managed (declutter_manager_payouts): the seller's first name,
+   * "" when it is not readable. Absent on the member's own sale payouts.
+   */
+  share_of?: string;
+};
 
 /** The days declutter_my_cart keeps a closed line (c.created_at > now() - interval '30 days', 20261112054500). */
 export const SELLING_CART_DAYS = 30;
@@ -65,6 +73,48 @@ export async function fetchMySalePayouts(userId: string): Promise<SalePayout[]> 
 }
 
 export const salePayoutsKey = (userId: string) => ["declutter", "sale-payouts", userId] as const;
+
+/** DEC-279: Money > Earned's rows. Under salePayoutsKey, so whatever refreshes the sale payouts refreshes these too. */
+export const earnedSalePayoutsKey = (userId: string) => [...salePayoutsKey(userId), "with-shares"] as const;
+
+type ManagerPayoutRow = { order_id: string; seller_id: string | null; amount_cents: number; status: MyPayout["status"]; executed_at: string | null };
+
+/**
+ * DEC-279: a manager's paid shares (declutter_manager_payouts, RLS: the manager reads their own rows) were never in
+ * Money > Earned, so the list and its total left out money the manager was sent. Each share is a row "Share of Dana's
+ * sale", counted by salesEarnedIn like a sale payout. The manager cannot read the seller's cart lines, so the row names
+ * the seller (declutter_my_manager_grants), not the items. Only Money > Earned reads these: the sold card and the payout
+ * prompt stay about the member's own sales.
+ */
+async function fetchMyManagerSharePayouts(userId: string): Promise<SalePayout[]> {
+  const rows = (unwrap(
+    await supabase.from("declutter_manager_payouts").select("order_id, seller_id, amount_cents, status, executed_at").eq("manager_id", userId),
+  ) ?? []) as ManagerPayoutRow[];
+  const shares = rows.filter((r) => r.status !== "nothing_due");
+  if (shares.length === 0) return [];
+  const names = new Map<string, string>();
+  const grants = await supabase.rpc("declutter_my_manager_grants");
+  if (grants.error) {
+    // Not silent: the rows still show and count, only the seller's name is left out.
+    console.warn("[declutter] manager grants unreadable; share rows without the seller's name", rpcErrorMessage("declutter_my_manager_grants", grants.error) ?? grants.error);
+  } else {
+    for (const g of (grants.data ?? []) as { role?: string; seller_id?: string; seller_first_name?: string | null }[]) {
+      if (g.role === "manager" && g.seller_id && (g.seller_first_name ?? "").trim()) names.set(g.seller_id, (g.seller_first_name ?? "").trim());
+    }
+  }
+  return shares.map((r) => ({
+    order_id: r.order_id, items_cents: 0, delivery_cents: 0, refunded_cents: 0, debt_cents: 0,
+    amount_cents: r.amount_cents, status: r.status, executed_at: r.executed_at,
+    title: "Share of a sale", line_at: null, items: [], share_of: (r.seller_id && names.get(r.seller_id)) || "",
+  }));
+}
+
+/** DEC-279: the member's own sale payouts and their manager shares, newest sent first (Money > Earned). */
+export async function fetchMyEarnedSalePayouts(userId: string): Promise<SalePayout[]> {
+  const [own, shares] = await Promise.all([fetchMySalePayouts(userId), fetchMyManagerSharePayouts(userId)]);
+  if (shares.length === 0) return own;
+  return [...own, ...shares].sort((a, b) => Date.parse(b.executed_at ?? "9999") - Date.parse(a.executed_at ?? "9999"));
+}
 
 /** The sales Earned counts for a range: payouts sent on or after `sinceMs` (null = all time). */
 export function salesEarnedIn(rows: SalePayout[], sinceMs: number | null): { cents: number; count: number } {

@@ -513,4 +513,6 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "acct.rungTopPause": "pausa de 7 días mientras decidimos si cerramos su cuenta para siempre",
   "acct.finalBody": "Una falta más significa una suspensión de 7 días.",
   "acct.strikesNoExpiry": "Las faltas de la cuenta no vencen. Se quedan en su registro a menos que nuestro equipo quite una porque fue un error.",
+  "acct.help.getHelpNow": "Obtener ayuda ahora",
+  "acct.help.answers": "Buscar una respuesta rápida",
 };

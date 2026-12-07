@@ -144,7 +144,7 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.empty.postedTitle": "Todavía no ha publicado nada",
   "jw.empty.workingTitle": "Todavía no hay nada aquí",
   "jw.empty.postedBody": "Publique el trabajo y su precio. Los Helprs cercanos aplican y usted escoge uno. Guardamos su pago hasta que esté hecho.",
-  "jw.empty.workingBody": "Aquí aparecen los trabajos a los que aplica, los que le ofrecen y en los que lo contratan.",
+  "jw.empty.workingBody": "Aquí aparecen los trabajos a los que se postula, los que le ofrecen y en los que lo contratan.",
   "jw.empty.viewTitle": "No hay trabajos en esta vista",
   "jw.empty.bucket.needs_you": "Nada lo necesita ahora",
   "jw.empty.bucket.waiting": "Nada en espera",

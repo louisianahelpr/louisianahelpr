@@ -16,7 +16,7 @@
  * @mutate supabase/migrations/20261111194802_thread_notices_name_the_job.sql |   IF v_email_on THEN |   IF false THEN
  * @mutate supabase/migrations/20261111194802_thread_notices_name_the_job.sql |        AND (tm.mute_until IS NULL OR tm.mute_until > now())\n |
  * @mutate src/components/notificationPreferences/constants.tsx | email_job_updates: true, email_messages: true, | email_job_updates: true, email_messages: false,
- * @mutate src/components/NotificationPreferences.tsx |             <MessagePreviewRow | <div
+ * @mutate src/components/notificationPreferences/MainRowGroups.tsx |           <MessagePreviewRow | <div
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -77,7 +77,9 @@ describe("new-message alerts: email, throttle, preview switch, mute (Messages au
     const constants = blankComments(readFileSync("src/components/notificationPreferences/constants.tsx", "utf8"));
     expect(constants).toMatch(/email_messages: true,/);
     expect(constants).toMatch(/message_preview: true,/);
-    const screen = blankComments(readFileSync("src/components/NotificationPreferences.tsx", "utf8"));
+    // V-358 review (Q3-16): the main rows moved to MainRowGroups.tsx, which NotificationPreferences draws.
+    expect(blankComments(readFileSync("src/components/NotificationPreferences.tsx", "utf8"))).toMatch(/<MainRowGroups /);
+    const screen = blankComments(readFileSync("src/components/notificationPreferences/MainRowGroups.tsx", "utf8"));
     expect(screen).toMatch(/<MessagePreviewRow/);
     expect(screen).toMatch(/toggle\("message_preview"\)/);
   });

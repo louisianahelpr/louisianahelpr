@@ -193,6 +193,10 @@ export const enNotifPrefs = {
   "np.summary.someOff": "You turned off {n} alerts below.",
   "np.summary.turnOnPush": "Turn on alerts below so you don't miss a job.",
   "np.summary.allOnButPush": "Every switch below is on.",
+  // V-358 review (Q3-16): a group header's count, beside its name.
+  "np.grp.allOn": "All on",
+  "np.grp.off": "{n} off",
+  "np.grp.oneOff": "1 off",
 } as const;
 
 addEnglish(enNotifPrefs);

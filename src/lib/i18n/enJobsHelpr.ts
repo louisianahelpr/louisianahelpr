@@ -231,7 +231,6 @@ export const enJobsHelpr = {
   "jh.offer.rules": "You confirm the day before. Cancelling within 24 hours of the start counts as a strike.",
   "jh.offer.perVisitShort": "/visit",
   // Q3-32 (fix queue 1203)
-  "jh.cancel.cardPartKept": "A small part of a card payment can't be refunded.",
   "jh.browseIntro.lead": "Get paid for odd jobs near you, or hire a local hand for yours.",
   "jh.browseIntro.how": "Apply free. If you're picked, you accept the offer, do the job, and get paid 3 days after the job is approved.",
   "jh.browseIntro.howLink": "How it works",

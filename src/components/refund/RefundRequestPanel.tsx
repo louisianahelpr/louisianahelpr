@@ -92,8 +92,8 @@ function RefundRequestPanelOpen({
   if (askedOfMe && dueOpen) {
     line = (
       <>
-        {other} asked for <Money cents={request.amount_cents} /> back: “{request.reason}” Answer by {answerByLabel(request.answer_by)}, or our
-        team decides.
+        {other} asked for <Money cents={request.amount_cents} /> back: “{request.reason}” Answer by {answerByLabel(request.answer_by)}, or Helpr
+        support decides.
       </>
     );
   } else if (asked && request.status === "open") {
@@ -136,14 +136,14 @@ function RefundRequestPanelOpen({
     );
   } else if (isWaiting(request) && request.status === "declined") {
     line = asked ? (
-      <>{other} didn't agree to the refund. Our team will decide; the payment stays on hold until then.</>
+      <>{other} didn't agree to the refund. Helpr support will decide; the payment stays on hold until then.</>
     ) : (
-      <>You didn't agree to the refund. Our team will decide; the payment stays on hold until then.</>
+      <>You didn't agree to the refund. Helpr support will decide; the payment stays on hold until then.</>
     );
   } else if (request.status === "finish_offered" && !settled) {
     line = asked ? (
       <>
-        {other} offered to come back and finish instead of a refund. Accept the new time on this job, or decline it and our team
+        {other} offered to come back and finish instead of a refund. Accept the new time on this job, or decline it and Helpr support
         will decide. The payment stays on hold until then.
       </>
     ) : (

@@ -463,7 +463,7 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
         legacyBanned
           ? "No-show reported — this Helpr has been banned for repeated no-shows."
           : restricted
-            ? `No-show reported — the Helpr is restricted for 7 days while an admin reviews it. ${NO_SHOW_NEXT}`
+            ? `No-show reported — the Helpr is restricted for 7 days while Helpr support reviews it. ${NO_SHOW_NEXT}`
             : `No-show reported — the Helpr has been warned. ${NO_SHOW_NEXT}`,
       );
       refresh();

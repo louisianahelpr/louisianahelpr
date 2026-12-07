@@ -1,4 +1,5 @@
 import { Users } from "lucide-react";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * "👥 3" — how many Helprs the job needs, as ONE component for every surface
@@ -38,6 +39,7 @@ export function openCrewSpots(size: number | null | undefined, spotsOpen: number
 export function JobHelprsChip({
   helpersNeeded,
   spotsOpen,
+  perPerson = false,
   className = "gap-1.5",
   iconClassName = "w-3 h-3",
 }: {
@@ -49,6 +51,13 @@ export function JobHelprsChip({
    * re-listed for that spot only. Omitted (or equal to the size): the size.
    */
   spotsOpen?: number | null;
+  /**
+   * FTU-0360 (fix queue 1203): the Browse card's figure is one person's share on a crew, so the chip adds
+   * "pay is per person" (the same words as the job sheet's Helprs tile). Only where the card shows that share
+   * (JobPrice divides by the crew size unless it shows the poster's whole budget). Shown from 400px up, where the
+   * one-line row has room (the same width the Recurring chip waits for); a screen reader always hears it.
+   */
+  perPerson?: boolean;
   /** Gap + any outer margin. Supplied by the row so it matches its siblings. */
   className?: string;
   iconClassName?: string;
@@ -73,6 +82,11 @@ export function JobHelprsChip({
           <span className="font-sans font-medium">{count}</span>
           <span className="sr-only"> Helprs needed</span>
         </>
+      )}
+      {perPerson && count > 1 && (
+        <span data-crew-pay-per-person="" className="font-sans sr-only [@media(min-width:400px)]:not-sr-only">
+          {` · ${wordInLang("jh.pay.perPerson", "pay is per person")}`}
+        </span>
       )}
     </span>
   );

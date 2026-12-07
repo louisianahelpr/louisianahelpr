@@ -354,7 +354,7 @@ export const DisputeTimelineDialog = ({
             execute-dispute-split stamped. Left out (truth rule): a "decide
             by" date (the 72-hour clock is an auto-settle time, not a promise
             to decide), card digits and bank timing (not stored for jobs), a
-            named staff member (lead 10-21: members see "Helpr Support"),
+            named staff member (lead 10-21: members see "Helpr support"),
             and "ask for a second look" (only an admin can reopen). */}
         <DialogHero title={loadError ? "Dispute" : decidedAt ? "Decision" : withdrawn ? "Withdrawn" : "Under review"} />
 
@@ -385,7 +385,7 @@ export const DisputeTimelineDialog = ({
                 {decidedAt ? ` · decided ${format(new Date(decidedAt), "MMM d")}` : ""}
                 {" · "}
                 {isAdminReopened(dispute)
-                  ? "re-opened by our team for a new decision"
+                  ? "re-opened by Helpr support for a new decision"
                   : dispute && dispute.opener_id === null
                     // No opener and not a re-open: the filer's account is gone.
                     ? "filed on this job"

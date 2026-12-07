@@ -14,8 +14,7 @@ import {
   RecommendedJobCardSkeleton,
 } from "@/components/ui/skeletons/JobCardSkeleton";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getCachedUserLocation } from "@/hooks/useUserLocation";
-import { useProfileFallbackLocation } from "@/hooks/useProfileFallbackLocation";
+import { resolveBrowseLoc } from "@/hooks/useProfileFallbackLocation";
 import { compareJobsBySortMode } from "@/lib/smartSort";
 import { useNotifyWhenWorkLands } from "@/hooks/useNotifyWhenWorkLands";
 import { openJobFromPin } from "@/components/browseMap/openJobFromPin";
@@ -80,7 +79,7 @@ export function BrowseTasksFeed({
   setHoveredJobId,
   exclusions,
   mapRefreshKey,
-  profileLocation,
+  profileLoc,
 }: BrowseTasksFeedProps) {
   // Personalize the signed-in empty state — greet by first name instead of
   // the generic "neighbor" the guest screen uses. Falls back to "neighbor"
@@ -92,12 +91,8 @@ export function BrowseTasksFeed({
   // we never re-prompt just to render a distance pill. Passing primitives
   // down (not the full GeoState object) keeps SwipeableJobCard's memo
   // stable across unrelated dashboard re-renders.
-  const filterLoc = filters.userLoc?.status === "ready"
-    ? { lat: filters.userLoc.lat, lng: filters.userLoc.lng }
-    : null;
-  // FTU-0355: else the account's own ZIP/parish/stored point, with no device prompt (useProfileFallbackLocation).
-  const profileLoc = useProfileFallbackLocation(profileLocation);
-  const fallbackLoc = filterLoc ?? getCachedUserLocation() ?? profileLoc;
+  // FTU-0355: else the account's own ZIP/parish/stored point, with no device prompt (resolved in Dashboard, shared with the sheet).
+  const fallbackLoc = resolveBrowseLoc(filters.userLoc, profileLoc);
   const userLat = fallbackLoc?.lat ?? null;
   const userLng = fallbackLoc?.lng ?? null;
   const notifyWhenWorkLands = useNotifyWhenWorkLands();

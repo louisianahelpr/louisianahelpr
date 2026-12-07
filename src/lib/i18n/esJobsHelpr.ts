@@ -222,7 +222,6 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.offer.rules": "Usted confirma el día antes. Cancelar dentro de las 24 horas antes del inicio cuenta como una falta.",
   "jh.offer.perVisitShort": "/visita",
   // Q3-32 (fix queue 1203)
-  "jh.cancel.cardPartKept": "Una pequeña parte de un pago con tarjeta no se puede reembolsar.",
   "jh.browseIntro.lead": "Gane dinero con trabajitos cerca de usted, o contrate a alguien de la zona para los suyos.",
   "jh.browseIntro.how": "Postularse es gratis. Si lo eligen, usted acepta la oferta, hace el trabajo y recibe el pago 3 días después de que se apruebe el trabajo.",
   "jh.browseIntro.howLink": "Cómo funciona",

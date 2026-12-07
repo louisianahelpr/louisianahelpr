@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { deriveFallbackLocation } from "@/hooks/useUserLocation";
+import { deriveFallbackLocation, getCachedUserLocation, type GeoState } from "@/hooks/useUserLocation";
 
 /** The profile fields a no-prompt position is read from (the shape deriveFallbackLocation takes). */
 export type ProfilePlace = {
@@ -44,4 +44,18 @@ export function useProfileFallbackLocation(profile: ProfilePlace | null | undefi
     };
   }, [hasProfile, lat, lng, zip, parish]);
   return loc;
+}
+
+/**
+ * FTU-0355: the one position Jobs > Browse measures from, used by the feed cards AND the job sheet's Where tile, so a
+ * card that says "~12 mi" opens a sheet that says it too: the Distance chip's fix, else a fix an earlier screen
+ * cached, else the account's own place (useProfileFallbackLocation, resolved once in Dashboard).
+ */
+export function resolveBrowseLoc(
+  userLoc: GeoState | null | undefined,
+  profileLoc: { lat: number; lng: number } | null | undefined,
+): { lat: number; lng: number } | null {
+  const filterLoc = userLoc?.status === "ready" ? { lat: userLoc.lat, lng: userLoc.lng } : null;
+  const fallbackLoc = filterLoc ?? getCachedUserLocation() ?? profileLoc ?? null;
+  return fallbackLoc ? { lat: fallbackLoc.lat, lng: fallbackLoc.lng } : null;
 }

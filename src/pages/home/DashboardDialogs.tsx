@@ -1,5 +1,6 @@
 import { Suspense, useState, type Dispatch, type SetStateAction } from "react";
 import type { EnrichedJob } from "@/components/dashboard/types";
+import { resolveBrowseLoc } from "@/hooks/useProfileFallbackLocation";
 import type { useDashboardData } from "@/hooks/useDashboardData";
 import type { useDashboardFilters } from "@/hooks/useDashboardFilters";
 import { ApplicationSentDialog, ApplyBody, ApplyConfirmDialog, BirthdayPopup, JobDetailDialog, QuickApplyHandler, ReportDialog } from "./dashboardLazyParts";
@@ -29,6 +30,7 @@ export function DashboardDetailSheet({
   savedJobIds,
   handleToggleSave,
   userLoc,
+  profileLoc,
   userId,
   setConfirmApplyJobId,
   closeDetailJob,
@@ -44,6 +46,8 @@ export function DashboardDetailSheet({
   savedJobIds: Set<string>;
   handleToggleSave: ReturnType<typeof useSaveJob>["handleToggleSave"];
   userLoc: ReturnType<typeof useDashboardFilters>["userLoc"];
+  /** FTU-0355: the account's own place, so the sheet's Where tile shows the same "~N mi" as the card. */
+  profileLoc?: { lat: number; lng: number } | null;
   userId: string | undefined;
   setConfirmApplyJobId: ApplyFlow["setConfirmApplyJobId"];
   closeDetailJob: DetailJob["closeDetailJob"];
@@ -53,6 +57,7 @@ export function DashboardDetailSheet({
   openDetailJob: DetailJob["openDetailJob"];
   applyFieldProps: ApplyFieldProps;
 }) {
+  const browseLoc = resolveBrowseLoc(userLoc, profileLoc);
   return (
     <Suspense fallback={null}>
       <JobDetailDialog
@@ -61,8 +66,8 @@ export function DashboardDetailSheet({
         allJobs={allJobs}
         isSaved={detailJob ? savedJobIds.has(detailJob.id) : false}
         onToggleSave={handleToggleSave}
-        userLat={userLoc?.status === "ready" ? userLoc.lat : null}
-        userLng={userLoc?.status === "ready" ? userLoc.lng : null}
+        userLat={browseLoc?.lat ?? null}
+        userLng={browseLoc?.lng ?? null}
         /* Dismissing the sheet abandons the apply too. Without clearing
            the pending id, closing from the apply step left
            confirmApplyJobId set with no detail sheet to host it — and the

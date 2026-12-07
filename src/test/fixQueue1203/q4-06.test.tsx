@@ -84,7 +84,7 @@ describe("Q4-06 copy", () => {
     expect(enJobsHelpr["jh.ap.addrAfterAccept"]).toBe("You'll get the street address after you accept the job.");
     expect(esJobsHelpr["jh.ap.addrAfterAccept"]).toBe("Recibirá la dirección después de aceptar el trabajo.");
     const sent = src("src/components/dashboard/ApplicationSentDialog.tsx");
-    expect(sent).toContain("You can message them, and you get the street address once you accept");
+    expect(sent).toContain("Once you accept, you get the street address and can message them.");
     expect(sent).not.toContain("You get the address and can message about the job");
     expect(src("src/components/dashboard/applyConfirmDialog/ApplyBody.tsx")).toMatch(/wordInLang\("jh\.ap\.addrAfterAccept"/);
     expect(enJobWorking["jw.dayPassed"]).toBe("The day passed without a confirm. Message {name} to sort out what happens next.");

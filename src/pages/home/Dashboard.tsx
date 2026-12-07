@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect, useMemo, useRef, type ReactNode } fro
 import { readStoredFeedDensity, type FeedDensity } from "@/components/dashboard/feedDensity";
 
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
+import { useProfileFallbackLocation } from "@/hooks/useProfileFallbackLocation";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useBoostReturn } from "./useBoostReturn";
 import { PageScaffold } from "@/components/ui/PageScaffold";
@@ -95,6 +96,8 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
     fetchNextPage, hasNextPage, isFetchingNextPage,
     appliedJobIds, blockedUserIds, jobsUpdatedAt,
   } = useDashboardData();
+  // FTU-0355: the account's own place, one position for the feed cards and the job sheet (no device prompt).
+  const profileLoc = useProfileFallbackLocation(profile);
 
   // Sentinel for infinite scroll (see useLoadMoreSentinel).
   const loadMoreRef = useLoadMoreSentinel({
@@ -487,7 +490,7 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
                     density={density}
                     filters={filters}
                     user={user}
-                    profileLocation={profile}
+                    profileLoc={profileLoc}
                     allJobs={allJobs}
                     loadError={loadError}
                     offline={feedOfflineEmpty}
@@ -545,7 +548,7 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
       {detailJob && (
         <DashboardDetailSheet
           detailJob={detailJob} effectiveFee={effectiveFee} allJobs={allJobs} savedJobIds={savedJobIds} handleToggleSave={handleToggleSave}
-          userLoc={filters.userLoc} userId={user?.id} setConfirmApplyJobId={setConfirmApplyJobId} closeDetailJob={closeDetailJob}
+          userLoc={filters.userLoc} profileLoc={profileLoc} userId={user?.id} setConfirmApplyJobId={setConfirmApplyJobId} closeDetailJob={closeDetailJob}
           handleApplyRequest={handleApplyRequest} handleApplyConfirm={handleApplyConfirm} setReportJobId={setReportJobId} openDetailJob={openDetailJob}
           applyFieldProps={applyFieldProps}
         />

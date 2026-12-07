@@ -147,7 +147,7 @@ export function DisputeDecisionCard({
               {/* A person decided (decided_by set) or the 72-hour policy
                   did (auto-resolve-disputes, decided_by null). Never a
                   staff name (lead 10-21). */}
-              <span className="text-muted-foreground">{dispute?.decided_by ? <>— Helpr Support</> : <>— Helpr</>}</span>
+              <span className="text-muted-foreground">{dispute?.decided_by ? <>— Helpr support</> : <>— Helpr</>}</span>
             </p>
           )}
         </div>

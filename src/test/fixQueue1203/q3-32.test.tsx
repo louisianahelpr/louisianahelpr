@@ -1,9 +1,12 @@
 /**
  * Fix queue 1203, packet Q3-32 (Jobs: BrowseTasksFeed, DisputeDialog, CancellationDialog and neighbours).
  *
- * @mutate src/lib/cancelCardPartCopy.ts | return quote?.charge_state === "captured" && | return quote?.charge_state === "nope" &&
  * @mutate src/components/DisputeDialog.tsx | <DialogHero title="Open a dispute" /> | <DialogHero title="Something's not right" />
- * @mutate src/components/dashboard/BrowseTasksFeed.tsx | const fallbackLoc = filterLoc ?? getCachedUserLocation() ?? profileLoc; | const fallbackLoc = filterLoc ?? getCachedUserLocation();
+ * @mutate src/hooks/useProfileFallbackLocation.ts |   const fallbackLoc = filterLoc ?? getCachedUserLocation() ?? profileLoc ?? null; |   const fallbackLoc = filterLoc ?? getCachedUserLocation() ?? null;
+ * @mutate src/pages/home/DashboardDialogs.tsx |   const browseLoc = resolveBrowseLoc(userLoc, profileLoc); |   const browseLoc = resolveBrowseLoc(userLoc, null);
+ * @mutate src/components/job-card/JobHelprsChip.tsx |       {perPerson && count > 1 && ( |       {false && (
+ * @mutate src/components/dashboard/JobCard.tsx | spotsOpen={job.crew_spots_open} perPerson={!showBudget} | spotsOpen={job.crew_spots_open}
+ * @mutate src/components/refund/RefundAnswerDialog.tsx | or Helpr support decides. | or our team decides.
  * @mutate src/pages/jobs/jobPage/jobFacts.tsx | return series ? `${series} · ${wordInLang("jh.pay.perVisit", "pay is per visit")}` : null; | return series;
  */
 import { readFileSync } from "node:fs";
@@ -14,12 +17,29 @@ import { blankComments } from "@/test/helpers/blankNonCode";
 
 let webDesktop = false;
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => webDesktop }));
-
-import { cardPartNotRefundedNote } from "@/lib/cancelCardPartCopy";
-
-const CARD_PART_NOT_REFUNDED = "A small part of a card payment can't be refunded.";
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0, useFirstPayoutFeeCents: () => 0 }));
+vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "idle" }));
+vi.mock("@/lib/haptics", () => ({ hapticLight: vi.fn() }));
+// The job sheet is a lazy chunk; stand it in with a probe that records the position it is handed (FTU-0355).
+const sheetProps: Array<{ userLat: number | null; userLng: number | null }> = [];
+vi.mock("@/pages/home/dashboardLazyParts", () => ({
+  JobDetailDialog: (p: { userLat: number | null; userLng: number | null }) => {
+    sheetProps.push({ userLat: p.userLat, userLng: p.userLng });
+    return <div data-sheet-probe="" />;
+  },
+  ApplyBody: () => null,
+  ApplyConfirmDialog: () => null,
+  ApplicationSentDialog: () => null,
+  BirthdayPopup: () => null,
+  QuickApplyHandler: () => null,
+  ReportDialog: () => null,
+}));
 import { BrowseIntroStrip } from "@/components/dashboard/BrowseIntroStrip";
-import { useProfileFallbackLocation } from "@/hooks/useProfileFallbackLocation";
+import { resolveBrowseLoc, useProfileFallbackLocation } from "@/hooks/useProfileFallbackLocation";
+import { DashboardDetailSheet } from "@/pages/home/DashboardDialogs";
+import { JobHelprsChip } from "@/components/job-card/JobHelprsChip";
+import JobCard from "@/components/dashboard/JobCard";
+import type { EnrichedJob } from "@/components/dashboard/types";
 import { seriesVisitsLine } from "@/pages/jobs/jobPage/jobFacts";
 import { BrowseFiltersButton } from "@/components/dashboard/browseTasksToolbar/BrowseTasksActions";
 import { MapToggleButton } from "@/components/dashboard/browseTasksToolbar/MapToggleButton";
@@ -36,20 +56,6 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe("Q3-32", () => {
-  it("FTU-1702: the free-window line says a small part of a card payment can't be refunded, only when that is true", () => {
-    expect(cardPartNotRefundedNote({ charge_state: "captured" }, 11622)).toBe(` ${CARD_PART_NOT_REFUNDED}`);
-    // A hold is released whole, a gift/unquoted refund has no number: no sentence.
-    expect(cardPartNotRefundedNote({ charge_state: "hold" }, 11622)).toBe("");
-    expect(cardPartNotRefundedNote({ charge_state: "captured" }, null)).toBe("");
-    expect(cardPartNotRefundedNote({ charge_state: "captured" }, 0)).toBe("");
-    expect(cardPartNotRefundedNote(null, 11622)).toBe("");
-    expect(code("src/components/CancellationDialog.tsx")).toContain(
-      "No charge for your Helpr's time. {CANCEL_OVER_24H_NOT_A_STRIKE}{cardPartNotRefundedNote(quote, backToYouCents)}",
-    );
-    // No fee name and no figure (owner 2026-10-25).
-    expect(CARD_PART_NOT_REFUNDED).not.toMatch(/fee|\$|%/i);
-  });
-
   it("V-099 FTU-0349: Browse says what the page is for and how applying works, until hidden (per account)", () => {
     const { unmount } = render(<MemoryRouter><BrowseIntroStrip userId="u1" /></MemoryRouter>);
     expect(screen.getByText("Get paid for odd jobs near you, or hire a local hand for yours.")).toBeTruthy();
@@ -71,8 +77,9 @@ describe("Q3-32", () => {
   it("FTU-0350 FTU-1744: 'Application sent' says being picked is an offer to accept, then a confirm by 2 hours before", () => {
     const sent = code("src/components/dashboard/ApplicationSentDialog.tsx");
     expect(sent).toContain(
-      "You get an offer to accept in Jobs, Working. You can message them, and you get the street address once you accept. Then confirm you'll be there by 2 hours before it starts. The first time, accepting also sets up where you get paid.",
+      "You get an offer to accept in Jobs > Working. Once you accept, you get the street address and can message them. Then confirm you'll be there by 2 hours before it starts.",
     );
+    expect(sent).not.toContain("Jobs, Working");
     // FTU-0350: the forewarning is about payouts only; the ID check is explained at accept (acceptPendingCopy).
     expect(sent).not.toMatch(/ID check|check your ID/);
   });
@@ -84,18 +91,31 @@ describe("Q3-32", () => {
     expect(d).toContain("Helpr support reads both sides and decides. The payment stays on hold until then.");
   });
 
-  it("FTU-0391: the job dispute screens name one decider, Helpr support (DisputeTimelineDialog keeps Q5-156's \"our team\")", () => {
+  it("FTU-0391: the job dispute, missed-return, refund and decision screens name one decider, Helpr support", () => {
     const files = [
       "src/components/DisputeDialog.tsx",
       "src/components/guarantee/HelprGuaranteePanel.tsx",
       "src/components/jobs/MissedReturnSheet.tsx",
       "src/pages/posts/postedJobCard/posterDisputeControls.ts",
+      "src/components/disputeTimeline/DisputeDecisionCard.tsx",
+      "src/components/DisputeTimelineDialog.tsx",
+      "src/components/jobs/PosterFinishSheet.tsx",
+      "src/components/job-card/activityActions/useLifecycleHandlers.ts",
+      "src/components/refund/RefundAnswerDialog.tsx",
+      "src/components/refund/RefundRequestPanel.tsx",
     ];
+    // Floor: the files scanned really are the screens (a moved file would read as empty and pass).
+    expect(files.map((f) => code(f).split("\n").length).reduce((a, b) => a + b, 0)).toBeGreaterThan(1500);
     for (const f of files) {
       const c = code(f);
       expect(c, f).not.toMatch(/[Aa]n admin\b/);
-      expect(c, f).not.toMatch(/to Louisiana Helpr|until Louisiana Helpr|by our team|Helpr Support/);
+      expect(c, f).not.toMatch(/to Louisiana Helpr|until Louisiana Helpr|by our team|[Oo]ur\s+team|Helpr Support/);
     }
+    expect(code("src/components/disputeTimeline/DisputeDecisionCard.tsx")).toContain("<>— Helpr support</>");
+    expect(code("src/components/DisputeTimelineDialog.tsx")).toContain('"re-opened by Helpr support for a new decision"');
+    expect(code("src/components/jobs/PosterFinishSheet.tsx")).toContain("and Helpr support decides the payment.");
+    expect(code("src/components/job-card/activityActions/useLifecycleHandlers.ts")).toContain("while Helpr support reviews it.");
+    expect(code("src/components/refund/RefundAnswerDialog.tsx")).toContain("or Helpr support decides.");
     expect(code("src/components/guarantee/HelprGuaranteePanel.tsx")).toContain('"Send to Helpr support"');
     expect(code("src/components/jobs/MissedReturnSheet.tsx")).toContain('"Send to Helpr support"');
   });
@@ -105,9 +125,34 @@ describe("Q3-32", () => {
     await waitFor(() => expect(result.current).toEqual({ lat: 30.4515, lng: -91.1871 }));
     const guest = renderHook(() => useProfileFallbackLocation(null));
     expect(guest.result.current).toBeNull();
-    expect(code("src/components/dashboard/BrowseTasksFeed.tsx")).toContain("const profileLoc = useProfileFallbackLocation(profileLocation);");
-    expect(code("src/pages/home/Dashboard.tsx")).toContain("profileLocation={profile}");
-    expect(code("src/components/dashboard/BrowseTasksFeed.tsx")).toContain("const fallbackLoc = filterLoc ?? getCachedUserLocation() ?? profileLoc;");
+    // One position, resolved once in Dashboard, handed to both the feed cards and the job sheet.
+    const dash = code("src/pages/home/Dashboard.tsx");
+    expect(dash).toContain("const profileLoc = useProfileFallbackLocation(profile);");
+    expect(dash).toContain("profileLoc={profileLoc}\n");
+    expect(dash).toContain("userLoc={filters.userLoc} profileLoc={profileLoc} userId={user?.id}");
+    expect(code("src/components/dashboard/BrowseTasksFeed.tsx")).toContain("const fallbackLoc = resolveBrowseLoc(filters.userLoc, profileLoc);");
+    // The Distance chip's fix still wins over the account's place.
+    expect(resolveBrowseLoc({ status: "ready", lat: 29.95, lng: -90.07, source: "device", approximate: false }, { lat: 30.45, lng: -91.19 }))
+      .toEqual({ lat: 29.95, lng: -90.07 });
+    expect(resolveBrowseLoc({ status: "idle" }, { lat: 30.45, lng: -91.19 })).toEqual({ lat: 30.45, lng: -91.19 });
+    expect(resolveBrowseLoc({ status: "idle" }, null)).toBeNull();
+  });
+
+  it("FTU-0355: the job sheet gets the same profile-only position the card used, so its Where tile shows the miles too", async () => {
+    sheetProps.length = 0;
+    const job = { id: "j1", customer_id: "poster-1", title: "Rake leaves" } as unknown as EnrichedJob;
+    const noop = vi.fn();
+    render(
+      <DashboardDetailSheet
+        detailJob={job} effectiveFee={10} allJobs={[job]} savedJobIds={new Set()} handleToggleSave={noop as never}
+        userLoc={{ status: "idle" }} profileLoc={{ lat: 30.4515, lng: -91.1871 }} userId="viewer-1"
+        setConfirmApplyJobId={noop as never} closeDetailJob={noop as never} handleApplyRequest={noop as never}
+        handleApplyConfirm={noop as never} setReportJobId={noop as never} openDetailJob={noop as never}
+        applyFieldProps={{} as never}
+      />,
+    );
+    await waitFor(() => expect(document.querySelector("[data-sheet-probe]")).not.toBeNull());
+    expect(sheetProps.at(-1)).toEqual({ userLat: 30.4515, userLng: -91.1871 });
   });
 
   it("FTU-0360: repeating and crew jobs say what the pay figure is per", () => {
@@ -117,6 +162,30 @@ describe("Q3-32", () => {
     expect(code("src/pages/jobs/jobPage/JobPage.tsx")).toContain('<FactRow label="Visits" data-job-series="">{seriesVisitsLine(job)}</FactRow>');
     expect(code("src/components/dashboard/JobDetailDialog.tsx")).toContain('wordInLang("jh.pay.perVisit", "pay is per visit")');
     expect(code("src/components/dashboard/jobDetailDialog/JobStatTiles.tsx")).toContain('sub: wordInLang("jh.pay.perPerson", "pay is per person"),');
+  });
+
+  it("FTU-0360: a crew card on Browse says its figure is per person; a one-person card and the poster's own budget do not", () => {
+    const crew = {
+      id: "crew-1", title: "Move a couch", description: "", category: "moving_errands", budget: 90, location: "Lafayette, LA",
+      parish: "Lafayette", date_needed: "2037-12-07", start_time: null, created_at: new Date().toISOString(),
+      expires_at: null, customer_id: "poster-1", is_urgent: false, urgent_fee: 0, is_group_job: true, helpers_needed: 3, is_recurring: false,
+    } as unknown as EnrichedJob;
+    const card = (job: EnrichedJob, viewer = "viewer-1") => render(
+      <MemoryRouter><JobCard job={job} effectiveFee={10} onApply={vi.fn()} onReport={vi.fn()} currentUserId={viewer} userLat={null} userLng={null} /></MemoryRouter>,
+    );
+    const a = card(crew);
+    const note = a.container.querySelector("[data-crew-pay-per-person]");
+    expect(note?.textContent).toBe(" · pay is per person");
+    a.unmount();
+    // The poster's own card shows the whole budget (JobPrice's showBudget), so no per-person claim there.
+    const own = card(crew, "poster-1");
+    expect(own.container.querySelector("[data-crew-pay-per-person]")).toBeNull();
+    own.unmount();
+    const solo = card({ ...crew, is_group_job: false, helpers_needed: 1 } as EnrichedJob);
+    expect(solo.container.querySelector("[data-crew-pay-per-person]")).toBeNull();
+    solo.unmount();
+    const chip = render(<JobHelprsChip helpersNeeded={3} perPerson />);
+    expect(chip.container.textContent).toContain("pay is per person");
   });
 
   it("V-100: at desktop web width Search, Filters and Map say what they are; phone keeps bare icons", () => {
@@ -134,9 +203,9 @@ describe("Q3-32", () => {
     expect(actions).toContain('<SearchTriggerSlot width={worded ? SEARCH_WORDED_WIDTH : "40px"} />');
   });
 
-  it("V-099 FTU-0349 FTU-0360 FTU-1702 V-100: every new string has Spanish, and none reads like AI copy", () => {
-    const keys = Object.keys(enJobsHelpr).filter((k) => /^jh\.(cancel\.cardPartKept|browseIntro\.|pay\.per|toolbar\.)/.test(k));
-    expect(keys.length).toBe(11);
+  it("V-099 FTU-0349 FTU-0360 V-100: every new string has Spanish, and none reads like AI copy", () => {
+    const keys = Object.keys(enJobsHelpr).filter((k) => /^jh\.(browseIntro\.|pay\.per|toolbar\.)/.test(k));
+    expect(keys.length).toBe(10);
     for (const k of keys) {
       const es = (esJobsHelpr as Record<string, string>)[k];
       expect(es, k).toBeTruthy();

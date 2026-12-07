@@ -1,5 +1,6 @@
 import { AppTopBar } from "@/components/sections/AppTopBar";
 import { SectionBoundary } from "@/components/SectionBoundary";
+import { wordInLang } from "@/lib/i18n/inLang";
 import type { ProfileLandingProps } from "./profileLanding/types";
 import { YouCard } from "./profileLanding/YouCard";
 import { YouMenu } from "./profileLanding/YouMenu";
@@ -49,7 +50,7 @@ export function ProfileLanding({
           src/test/identityNeverGatesPostOrAward.test.ts. */}
       {/* Contained (#185): a payout-status failure, even a crash, stays in
           this slot; the rest of the page is still usable. */}
-      <SectionBoundary label="your payout status">
+      <SectionBoundary label={wordInLang("sys.sect.payoutStatus", "your payout status")}>
         <PayoutSlot onSetUp={() => onSelectTab("payment")} />
       </SectionBoundary>
 

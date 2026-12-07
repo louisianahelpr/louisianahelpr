@@ -33,7 +33,7 @@ import { readPushDeviceCount } from "./notificationPreferences/pushDeviceCount";
 import { QuietHoursCard } from "./notificationPreferences/QuietHoursCard";
 import { SavedHelprNudgeCard } from "./notificationPreferences/SavedHelprNudgeCard";
 import { TestSendCard } from "./notificationPreferences/TestSendCard";
-import { NotificationSummary, offSwitchCount } from "./notificationPreferences/NotificationSummary";
+import { NotificationSummary, summaryOffCount } from "./notificationPreferences/NotificationSummary";
 
 /**
  * `textAlerts`: the Text alerts card (SmsAlertsCard). M11 (owner 11-16: "ask for PUSH notifications before TEXT
@@ -348,7 +348,7 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
     <>
     {/* M11 (owner 11-16): push first, as its own titled section with a full-width button, while no phone or browser
         is registered; then the Text alerts card; then the switches. */}
-    {!loadFailed && <NotificationSummary off={offSwitchCount(prefs, rows, shownOn)} noPushDevice={pushTokenCount === 0} />}
+    {!loadFailed && <NotificationSummary off={summaryOffCount(prefs, columns, shownOn)} noPushDevice={pushTokenCount === 0} />}
     {!loadFailed && pushTokenCount === 0 && <PushDeviceHint />}
     {textAlerts}
     {/* Area 08 M16: overflow-clip, not overflow-hidden, so the App / Email header below can stick (a hidden overflow

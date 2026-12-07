@@ -182,5 +182,6 @@ export const esNotifPrefs: Record<keyof typeof enNotifPrefs, string> = {
   "np.summary.allOn": "Ya está listo. No tiene que cambiar nada abajo.",
   "np.summary.oneOff": "Apagó 1 alerta de abajo.",
   "np.summary.someOff": "Apagó {n} alertas de abajo.",
-  "np.summary.turnOnPush": "Active las alertas arriba para no perderse ningún trabajo.",
+  "np.summary.turnOnPush": "Active las alertas abajo para no perderse ningún trabajo.",
+  "np.summary.allOnButPush": "Todos los interruptores de abajo están encendidos.",
 };

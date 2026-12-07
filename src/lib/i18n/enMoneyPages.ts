@@ -274,7 +274,7 @@ export const enMoneyPages = {
   "mny.rc.offlineBody": "Your receipts will load here as soon as you're back online.",
   // Fix queue 12-03 Q3-20 (FTU-0669 / FTU-1359 / FTU-1344): the payout balance card says what each amount is.
   "mny.w.nothingWaiting": "ready for your bank · nothing waiting",
-  "mny.w.howPaid": "How you get paid: approved job pay shows in On its way, comes here {n} days after approval, then goes to your bank on its own, usually within 2 business days.",
+  "mny.w.howPaid": "How you get paid: approved job pay shows in On its way, comes here {n} days after approval, then goes to your bank on its own, usually within {bankDays} business days.",
   "mny.w.heldBank": "Held until your bank is fixed",
   "mny.tip.title": "Thank-you tip",
   "mny.tip.notFound": "We can't find this tip payment",

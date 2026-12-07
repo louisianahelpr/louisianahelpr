@@ -137,6 +137,12 @@ const UNREACHABLE: Allowlist = {
     feature_disabled: { reason: "no code's words at this site: a failed read shows no badge on the seller card" },
     not_authenticated: { reason: ANON_REVOKED },
   },
+  // FTU-1147 (20261207163629): useOrderTalkHelper asks only while declutter_manager is on for the viewer, and the order
+  // chat reads `.data ?? null`: a failed read (a mid-session switch-off included) leaves the chat's own rule line without
+  // the "{name} helps the seller" line, so no code's words exist at that site.
+  declutter_order_talk_helper: {
+    feature_disabled: { reason: "no code's words at this site: a failed read leaves the order chat's rule line without the manager line (DeclutterOrderTalk reads .data ?? null)" },
+  },
   // Q2104 (20261106170629): fetchShopOrderBuyerNames feeds the Shop dashboard's card headings ("New order from Ana");
   // a failed read leaves the plain heading ("New order") and the orders still show, so no code's words exist there.
   // Q2110 (20261111011855): fetchMyShopStrikes feeds ShopMyStrikes, which renders nothing on an empty or failed read,

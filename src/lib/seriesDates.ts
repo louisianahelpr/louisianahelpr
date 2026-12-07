@@ -13,9 +13,6 @@ import { isNotDeployedYet } from "@/lib/notDeployedYet";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { isPosterIdRefusal, openPosterIdCheckFor, posterIdAtOfferCopy } from "@/lib/posterIdAtOffer";
 
-/** A relation, column or RPC the database does not have yet: src/lib/notDeployedYet.ts. */
-export { isNotDeployedYet };
-
 /**
  * Who holds each visit date of a recurring series (20260927012806,
  * docs/OPEN.md Q407 (5)/(6)).

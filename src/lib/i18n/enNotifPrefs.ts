@@ -191,7 +191,8 @@ export const enNotifPrefs = {
   "np.summary.allOn": "You're all set. Nothing below needs changing.",
   "np.summary.oneOff": "You turned off 1 alert below.",
   "np.summary.someOff": "You turned off {n} alerts below.",
-  "np.summary.turnOnPush": "Turn on alerts above so you don't miss a job.",
+  "np.summary.turnOnPush": "Turn on alerts below so you don't miss a job.",
+  "np.summary.allOnButPush": "Every switch below is on.",
 } as const;
 
 addEnglish(enNotifPrefs);

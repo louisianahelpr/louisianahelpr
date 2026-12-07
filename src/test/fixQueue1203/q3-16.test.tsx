@@ -49,11 +49,12 @@ import { es } from "@/lib/i18n/es";
 import { noticeInSpanish } from "@/lib/i18n/noticeEs";
 import { mainInboxEmptyBody, SECTION_INBOX_EMPTY } from "@/components/messages/messageSections";
 import { inboxIconTab } from "@/components/inbox/inboxTab";
-import { foldByJob, JOBS_POSTED_HREF } from "@/components/notificationPanel/notificationPanelHelpers";
+import { foldByJob, isJobPostedBroadcast, JOBS_POSTED_HREF } from "@/components/notificationPanel/notificationPanelHelpers";
 import { JobFoldToggle } from "@/components/notificationPanel/JobFoldToggle";
 import { NotificationListEmpty, NotificationLoadFailed } from "@/components/notificationPanel/NotificationListStates";
 import { PushDeviceHint } from "@/components/notificationPreferences/PushDeviceHint";
-import { NotificationSummary, offSwitchCount } from "@/components/notificationPreferences/NotificationSummary";
+import { NotificationSummary, offSwitchCount, summaryOffCount } from "@/components/notificationPreferences/NotificationSummary";
+import { ALL_PRESENT } from "@/components/notificationPreferences/deployLagColumns";
 import { defaultPrefs, rows } from "@/components/notificationPreferences/constants";
 import type { Notification } from "@/components/notificationPanel/types";
 import type { Prefs } from "@/components/notificationPreferences/types";
@@ -130,6 +131,31 @@ describe("Q3-16 Notifications list", () => {
     const single = foldByJob([note()], "today");
     expect(single[0].jobsPosted).toBeUndefined();
     expect(single[0].n.title).toBe("New job posted");
+  });
+
+  it("FTU-0486 review: only the statewide New job posted broadcast folds; a delivery offer, saved-search alert and parish digest stay their own rows", () => {
+    const a = note({ link: "/home?job=job-a" }), b = note({ link: "/home?job=job-b" });
+    const offer = note({ title: "New delivery near you", message: "A Declutter delivery near you is open.", link: "/declutter?view=deliver", job_id: null });
+    const saved = note({ title: "New job matches your saved search", link: "/home?job=job-x", job_id: null });
+    const digest = note({ title: "New jobs in Lafayette Parish", link: "/jobs?tab=browse", job_id: null });
+    const out = foldByJob([a, offer, b, saved, digest], "today");
+    expect(out.length).toBe(4);
+    expect(out[0].jobsPosted).toBe(true);
+    expect(out[0].n.title).toBe("2 new jobs posted");
+    expect(out[0].more.map((m) => m.id)).toEqual([a.id, b.id]);
+    // The offer is its own row, with its own link to the delivery, not hidden behind Show all.
+    expect(out[1].n).toBe(offer);
+    expect(out[1].n.link).toBe("/declutter?view=deliver");
+    expect(out[1].jobsPosted).toBeUndefined();
+    expect(out[2].n).toBe(saved);
+    expect(out[3].n).toBe(digest);
+    // A delivery offer that ever carried a job id still never folds.
+    expect(isJobPostedBroadcast({ type: "job_match", job_id: "j", link: "/declutter?view=deliver" })).toBe(false);
+    expect(isJobPostedBroadcast({ type: "job_match", job_id: "j", link: "/home?job=j" })).toBe(true);
+    // One broadcast plus one offer: nothing folds, both stay actionable rows.
+    const pair = foldByJob([note({ link: "/home?job=j1" }), offer], "today");
+    expect(pair.map((r) => r.jobsPosted)).toEqual([undefined, undefined]);
+    expect(pair[1].n).toBe(offer);
   });
 
   it("FTU-0486: the folded row opens with Show all {n}, in both languages", async () => {
@@ -214,17 +240,39 @@ describe("Q3-16 Notification settings", () => {
     expect(panels).toMatch(/<p data-testid="notif-prefs-intro" className="mb-2 text-ds-13 text-muted-foreground">\{wordInLang\("np\.intro", "Everything always shows in your Inbox\./);
   });
 
-  it("V-358: one line under the title says all set, or how many the member turned off, and to turn alerts on above", () => {
+  it("V-358: one line under the title says all set, or how many the member turned off, and to turn alerts on below", () => {
     // A new account (every default) is all set; Helpr on the way by email starts off for everyone and is not counted.
     expect(offSwitchCount(defaultPrefs, rows, (k) => defaultPrefs[k] === true)).toBe(0);
     const off: Prefs = { ...defaultPrefs, reviews: false, email_reviews: false, push_enabled: false };
     expect(offSwitchCount(off, rows, (k) => off[k] === true)).toBe(3);
+    // No push device: the push card below needs the member, so the line never says nothing below needs changing.
     render(<NotificationSummary off={0} noPushDevice />);
-    expect(screen.getByTestId("notif-summary").textContent).toBe("You're all set. Nothing below needs changing. Turn on alerts above so you don't miss a job.");
+    expect(screen.getByTestId("notif-summary").textContent).toBe("Every switch below is on. Turn on alerts below so you don't miss a job.");
+    cleanup();
+    render(<NotificationSummary off={0} noPushDevice={false} />);
+    expect(screen.getByTestId("notif-summary").textContent).toBe("You're all set. Nothing below needs changing.");
     cleanup();
     render(<NotificationSummary off={3} noPushDevice={false} />);
     expect(screen.getByTestId("notif-summary").textContent).toBe("You turned off 3 alerts below.");
-    expect(src("src/components/NotificationPreferences.tsx")).toContain("<NotificationSummary off={offSwitchCount(prefs, rows, shownOn)} noPushDevice={pushTokenCount === 0} />");
+    expect(enNotifPrefs["np.summary.turnOnPush"]).toBe("Turn on alerts below so you don't miss a job.");
+    expect(esNotifPrefs["np.summary.turnOnPush"]).toBe("Active las alertas abajo para no perderse ningún trabajo.");
+    expect(esNotifPrefs["np.summary.allOnButPush"]).toBeTruthy();
+    for (const v of [enNotifPrefs, esNotifPrefs].flatMap((m) => Object.entries(m)).filter(([k]) => k.startsWith("np.summary.")).map(([, v]) => v)) {
+      expect(v).not.toMatch(/above|arriba/);
+    }
+    expect(src("src/components/NotificationPreferences.tsx")).toContain("<NotificationSummary off={summaryOffCount(prefs, columns, shownOn)} noPushDevice={pushTokenCount === 0} />");
+    // The summary line comes before the push card on the page.
+    const page = src("src/components/NotificationPreferences.tsx");
+    expect(page.indexOf("<NotificationSummary")).toBeLessThan(page.indexOf("<PushDeviceHint"));
+  });
+
+  it("V-358 review: Declutter, Shops, Job reminders and quote reminders switches count too", () => {
+    expect(summaryOffCount(defaultPrefs, ALL_PRESENT, (k) => defaultPrefs[k] === true)).toBe(0);
+    const off: Prefs = { ...defaultPrefs, declutter_offers: false, email_shops_orders: false, remind_two_hours: false, email_quote_reminders: false };
+    expect(summaryOffCount(off, ALL_PRESENT, (k) => off[k] === true)).toBe(4);
+    // A group whose columns are not deployed yet is not shown, so its switches are not counted.
+    const noDeclutter = { ...ALL_PRESENT, declutter_offers: false };
+    expect(summaryOffCount(off, noDeclutter, (k) => off[k] === true)).toBe(3);
   });
 
   it("FTU-0489 V-363: every main row says what it sends, in both languages; strikes and Declutter are explained", () => {

@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-07T15:11:20.754Z",
-  "guards": 4944,
-  "registered": 4934,
+  "generated": "2026-12-07T18:20:27.290Z",
+  "guards": 4962,
+  "registered": 4952,
   "unregistered": [
     "src/lib/categorySuggestions.test.ts",
     "src/lib/celebrate.test.ts",
@@ -30,6 +30,7 @@
     "src/test/fixQueue1203/q1-05.checkProblemNote.test.tsx",
     "src/test/fixQueue1203/q1-11.test.ts",
     "src/test/fixQueue1203/q1-11.test.tsx",
+    "src/test/fixQueue1203/q1-24-at-buyer.test.tsx",
     "src/test/fixQueue1203/q1-24.test.tsx",
     "src/test/fixQueue1203/q1-25-messages.test.tsx",
     "src/test/fixQueue1203/q1-26.test.tsx",

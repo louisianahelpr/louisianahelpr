@@ -338,6 +338,6 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.pend.oneMoreTapTitle": "Un toque más",
   "fd.confirm.oneMoreTap": "Toque el botón para terminar de confirmar su correo.",
   // Q3-40 review (12-7).
-  "fd.unsub.stopDone": "Listo. Ya no recibirá más correos de Louisiana Helpr.",
+  "fd.unsub.stopDone": "Listo. Dejaremos de enviar correos a esa dirección.",
   "fd.pend.backToJob": "Luego lo llevamos de vuelta al trabajo que eligió.",
 };

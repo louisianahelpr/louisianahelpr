@@ -222,8 +222,9 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
                         "Helpr" wordmark); no "Helpr · LA" lockup on the sheet. */}
                     <HelprMark size="md" emblemOnly />
                     <h2 className="font-sans font-bold mt-3 text-ds-20 leading-tight" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.02em" }}>Work and earnings record</h2>
-                    {/* Fix queue 1203 V-421: says what this is and who would read it. */}
-                    <p data-work-record-what="" className="font-sans text-ds-13 mt-1 max-w-prose" style={{ color: "hsl(var(--ink-deep))" }}>{wordInLang("acct.workRecordWhat", WORK_RECORD_WHAT)}</p>
+                    {/* Fix queue 1203 V-421: says what this is and who would read it. It speaks to the member, so
+                        data-print-hide keeps it off the printed record the landlord or employer reads. */}
+                    <p data-work-record-what="" data-print-hide className="font-sans text-ds-13 mt-1 max-w-prose" style={{ color: "hsl(var(--ink-deep))" }}>{wordInLang("acct.workRecordWhat", WORK_RECORD_WHAT)}</p>
                     <p className="font-sans text-ds-12 mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
                       Generated {today}
                     </p>

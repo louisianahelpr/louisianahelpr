@@ -27,7 +27,10 @@ vi.mock("@/hooks/useCurrentUser", () => ({
 }));
 vi.mock("@/integrations/supabase/client", () => {
   const b: Record<string, unknown> = {};
-  for (const op of ["select", "eq", "order", "limit"]) b[op] = () => b;
+  // V-369: PayoutHistoryEmpty reads the section prefs row (useOpenActivitySections -> useSectionPrefs), so the
+  // chain also needs is/in and a maybeSingle that answers "no row".
+  for (const op of ["select", "eq", "is", "in", "order", "limit"]) b[op] = () => b;
+  b.maybeSingle = () => Promise.resolve({ data: null, error: null });
   b.then = (resolve: (v: unknown) => unknown) => Promise.resolve({ data: [], error: null }).then(resolve);
   return {
     supabase: {

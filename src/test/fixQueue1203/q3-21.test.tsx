@@ -7,6 +7,9 @@
  * @mutate src/components/profile/profileLanding/YourActivity.tsx |       {allEmpty ? <ActivityGetStarted | {false ? <ActivityGetStarted
  * @mutate src/components/profile/profileLanding/YourActivity.tsx |   Posted: "yp.you.tile.postedMine", |   Posted: "yp.you.tile.posted",
  * @mutate src/components/HelperAvailability.tsx | is_available: i !== 0 && i !== 6, start_time | is_available: true, start_time
+ * @mutate src/components/profile/profileLanding/ActivityGetStarted.tsx |         {jobsOpen && ( |         {true && (
+ * @mutate src/components/profile/profileLanding/YourActivity.tsx | const allEmpty = (jobsOpen \|\| declutterOpen) && | const allEmpty =
+ * @mutate src/pages/profile/WorkRecord.tsx | <p data-work-record-what="" data-print-hide className | <p data-work-record-what="" className
  * @mutate src/pages/profile/PayoutHistory.tsx |       ) : payouts.length === 0 ? (\n        <PayoutHistoryEmpty /> |       ) : payouts.length === 0 ? (\n        null
  * @mutate src/pages/profile/PayoutHistoryEmpty.tsx |           {declutterOpen && ( |           {true && (
  * @mutate src/pages/profile/PayoutHistoryEmpty.tsx | <span>{t("mny.ph.needsHire")}</span> | <span>{"You'll set up payouts once you're hired or make your first sale."}</span>
@@ -25,13 +28,22 @@ vi.mock("@/hooks/useCurrentUser", () => ({
   useCurrentUser: () => ({ user: { id: "u1", email: null, identities: [] }, profile: null, isAdmin: false, loading: false, refresh: vi.fn() }),
 }));
 vi.mock("@/pages/post-job/useSavedJobAddress", () => ({ useSavedJobAddress: () => ({ savedAddress: null, otherSavedAddresses: [] }) }));
-vi.mock("@/components/landing/useSectionsOpen", async (orig) => ({ ...(await orig<object>()), useOpenToEveryoneAnswer: () => null }));
-const feature = vi.hoisted(() => ({ declutter: true }));
-vi.mock("@/hooks/useFeature", () => ({ useFeature: (k: string) => k === "declutter" && feature.declutter }));
+const openToEveryone = vi.hoisted(() => ({ set: null as Set<string> | null }));
+vi.mock("@/components/landing/useSectionsOpen", async (orig) => ({ ...(await orig<object>()), useOpenToEveryoneAnswer: () => openToEveryone.set }));
+const feature = vi.hoisted(() => ({ declutter: true, shops: false }));
+vi.mock("@/hooks/useFeature", () => ({ useFeature: (k: string) => (k === "declutter" && feature.declutter) || (k === "shops" && feature.shops) }));
 vi.mock("@/hooks/useDarkMode", () => ({ useDarkMode: () => ({ theme: "system" }) }));
+const hiddenSections = vi.hoisted(() => ({ keys: [] as string[] }));
 vi.mock("@/components/sections/useSectionPrefs", async () => {
   const { SECTIONS } = await import("@/components/sections/sectionsConfig");
-  return { KEEP_ONE_OPEN_TOAST: "Keep one", useSectionPrefs: () => ({ visible: SECTIONS, prefs: { order: SECTIONS.map((s) => s.key), hidden: [] }, setHidden: vi.fn(() => true) }) };
+  return {
+    KEEP_ONE_OPEN_TOAST: "Keep one",
+    useSectionPrefs: () => ({
+      visible: SECTIONS.filter((s) => !hiddenSections.keys.includes(s.key)),
+      prefs: { order: SECTIONS.map((s) => s.key), hidden: hiddenSections.keys },
+      setHidden: vi.fn(() => true),
+    }),
+  };
 });
 const summary = vi.hoisted(() => ({ counts: { posted: 0, working: 0, selling: 0, shopOrders: 0, buying: 0 } as Record<string, number> }));
 vi.mock("@/hooks/useActivityData", () => ({ useActivityData: () => ({ appliedApps: [] }) }));
@@ -99,6 +111,9 @@ afterEach(() => {
   summary.counts = { posted: 0, working: 0, selling: 0, shopOrders: 0, buying: 0 };
   block.value = null;
   feature.declutter = true;
+  hiddenSections.keys = [];
+  feature.shops = false;
+  openToEveryone.set = null;
   payouts.data = { connected: true, payouts_enabled: true, available: [], pending: [], payouts: [] };
   __resetLangForTests();
 });
@@ -164,6 +179,24 @@ describe("Fix queue 1203 Q3-21: You pages say what they are and what to do next"
     expect(document.querySelector('[data-activity-tile="jobs:Posted"] [data-activity-chevron]')).toBeTruthy();
     expect(document.querySelector('[data-activity-tile="jobs:Working"] [data-activity-chevron]')).toBeNull();
     bothLanguages(enYourPage, esYourPage, ["yp.you.start.title", "yp.you.start.body", "yp.you.start.post", "yp.you.start.find", "yp.you.start.sell"]);
+  });
+
+  it("V-303 review: with Jobs switched off in Settings, the Get started card does not push Jobs; with nothing it can offer, the tiles stay", () => {
+    hiddenSections.keys = ["jobs"];
+    render(<MemoryRouter><YourActivity /><Where /></MemoryRouter>);
+    const card = screen.getByTestId("you-activity-get-started");
+    expect(within(card).queryByRole("button", { name: "Need help? Post a job" })).toBeNull();
+    expect(within(card).queryByRole("button", { name: "Want to earn? Find jobs near you" })).toBeNull();
+    fireEvent.click(within(card).getByRole("button", { name: "Selling stuff? List an item" }));
+    expect(path).toBe("/declutter/sell");
+    cleanup();
+    // Only Shops open (Jobs and Declutter switched off), every count 0: the card would have no button, so the tiles stay.
+    hiddenSections.keys = ["jobs", "declutter"];
+    feature.shops = true;
+    openToEveryone.set = new Set(["declutter", "shops"]);
+    render(<MemoryRouter><YourActivity /></MemoryRouter>);
+    expect(document.querySelectorAll('[data-activity-tile^="shops:"]').length).toBeGreaterThan(0);
+    expect(screen.queryByTestId("you-activity-get-started")).toBeNull();
   });
 
   it("V-337 V-339: a never-saved week starts with weekends off, says what the hours are for, and says which changes need Save", async () => {
@@ -261,6 +294,8 @@ describe("Fix queue 1203 Q3-21: You pages say what they are and what to do next"
     expect(page).toMatch(/>Work and earnings record<\/h2>[\s{}]*<p data-work-record-what=""[^>]*>\{wordInLang\("acct\.workRecordWhat", WORK_RECORD_WHAT\)\}<\/p>/);
     render(<WorkRecordReserve />);
     expect(screen.getByText(what)).toBeTruthy();
+    // V-421 review: the line speaks to the member, so it stays off the printed record (data-print-hide).
+    expect(page).toMatch(/<p data-work-record-what="" data-print-hide /);
     bothLanguages(enAccount, esAccount, ["acct.workRecordWhat"]);
     expect(enAccount["acct.workRecordWhat" as keyof typeof enAccount]).toBe(what);
   });

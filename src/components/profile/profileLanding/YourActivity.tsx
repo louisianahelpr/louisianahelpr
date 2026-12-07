@@ -100,13 +100,16 @@ export function YourActivity() {
   const hint = open.map((s) => SECTION_HINT[s.key]).filter((k): k is MsgKey => !!k).map((k) => tr(k)).join(" ");
   // V-303: every count this member has has answered 0 (none still loading): a Get started card, not "None yet" tiles.
   const countTiles = open.flatMap((s) => ACTIVITY_TILES[s.key]).filter((t) => t.count);
-  const allEmpty = countTiles.length > 0 && countTiles.every((t) => t.count && summary.countsKnown?.[t.count] && !(counts[t.count] ?? 0));
+  const jobsOpen = open.some((s) => s.key === "jobs");
+  const declutterOpen = open.some((s) => s.key === "declutter");
+  // V-303 review: the card only offers open sections, so with neither Jobs nor Declutter open the tiles stay.
+  const allEmpty = (jobsOpen || declutterOpen) && countTiles.length > 0 && countTiles.every((t) => t.count && summary.countsKnown?.[t.count] && !(counts[t.count] ?? 0));
 
   return (
     <section aria-label={tr("yp.you.activity")} className="flex flex-col gap-2" data-testid="you-activity">
       <h2 className="px-1 text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground">{tr("yp.you.activity")}</h2>
       {hint && <p data-testid="you-activity-hint" className="px-1 text-ds-13 text-muted-foreground">{hint}</p>}
-      {allEmpty ? <ActivityGetStarted declutterOpen={open.some((s) => s.key === "declutter")} /> : (
+      {allEmpty ? <ActivityGetStarted jobsOpen={jobsOpen} declutterOpen={declutterOpen} /> : (
       /* Every row is one height (auto-rows-fr). */
       <div className="grid grid-cols-2 auto-rows-fr gap-2.5">
         {open.flatMap((s) =>

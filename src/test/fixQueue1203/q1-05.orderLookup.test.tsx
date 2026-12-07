@@ -12,7 +12,7 @@
  *
  * @mutate src/components/admin/AdminDeclutter.tsx |       <DeclutterOrderLookupCard includeTest={showTest} /> |       {null}
  * @mutate src/components/admin/settings/DeclutterOrderLookupCard.tsx |   const [query, setQuery] = useState(() => linkedFind().trim()); |   const [query, setQuery] = useState("");
- * @mutate src/components/admin/settings/DeclutterOrderLookupCard.tsx |     if (await copyToClipboard(o.order_id)) toast.success("Order id copied."); |     if (await copyToClipboard(o.order_id.slice(0, 8))) toast.success("Order id copied.");
+ * @mutate src/components/admin/settings/DeclutterOrderLookupCard.tsx |     if (await copyToClipboard(o.order_id)) toast("Order id copied."); |     if (await copyToClipboard(o.order_id.slice(0, 8))) toast("Order id copied.");
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx | <a href={`/admin?view=declutter&find=${encodeURIComponent(row.order_id)}`} className="link-standard">Order {row.order_id.slice(0, 8)}</a> | Order {row.order_id.slice(0, 8)}
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
@@ -24,8 +24,9 @@ import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 import { DeclutterOrderLookupCard } from "@/components/admin/settings/DeclutterOrderLookupCard";
 
 const toastError = vi.fn();
+const toastShow = vi.fn();
 const toastSuccess = vi.fn();
-vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: (...a: unknown[]) => toastError(...a), success: (...a: unknown[]) => toastSuccess(...a) }) }));
+vi.mock("sonner", () => ({ toast: Object.assign((...a: unknown[]) => toastShow(...a), { error: (...a: unknown[]) => toastError(...a), success: (...a: unknown[]) => toastSuccess(...a) }) }));
 const rpcMock = vi.fn();
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: (...args: unknown[]) => rpcMock(...args) } }));
 const copied: string[] = [];
@@ -50,6 +51,7 @@ function renderCard() {
 beforeEach(() => {
   rpcMock.mockReset();
   toastError.mockReset();
+  toastShow.mockReset();
   toastSuccess.mockReset();
   copied.length = 0;
   rpcMock.mockImplementation(async (fn: string) => (fn === "declutter_admin_orders" ? { data: [order()], error: null } : { data: null, error: null }));
@@ -75,7 +77,7 @@ describe("DEC-570: an admin can look up a Declutter order", () => {
     expect(within(li).getByRole("link", { name: "Marie" }).getAttribute("href")).toBe(`/admin?view=people&user=${SELLER}`);
     fireEvent.click(within(li).getByRole("button", { name: "Copy order id" }));
     await waitFor(() => expect(copied).toEqual([ORDER]));
-    expect(toastSuccess).toHaveBeenCalledWith("Order id copied.");
+    expect(toastShow).toHaveBeenCalledWith("Order id copied.");
   });
 
   it("DEC-570: an order with no refund or payout says so; a 1-character search reads nothing", async () => {

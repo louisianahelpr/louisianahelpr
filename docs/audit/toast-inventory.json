@@ -1,25 +1,25 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1323,
-    "files": 392,
-    "rendering": 1243,
-    "suppressedByPolicy": 80,
+    "calls": 1330,
+    "files": 394,
+    "rendering": 1254,
+    "suppressedByPolicy": 76,
     "byKind": {
-      "confirmConsequential": 36,
+      "confirmConsequential": 38,
       "errorToast": 15,
       "successToast": 9,
-      "toast": 281,
-      "toast.error": 865,
+      "toast": 286,
+      "toast.error": 869,
       "toast.loading": 1,
       "toast.message": 1,
-      "toast.success": 87,
+      "toast.success": 83,
       "toast.warning": 28
     },
     "copyPiecesByForm": {
-      "literal": 426,
+      "literal": 430,
       "template": 96,
-      "dynamic": 861,
+      "dynamic": 864,
       "jsx": 0
     }
   },
@@ -953,7 +953,7 @@
     },
     {
       "file": "src/components/ReferralSection.tsx",
-      "line": 76,
+      "line": 81,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -963,7 +963,7 @@
     },
     {
       "file": "src/components/ReferralSection.tsx",
-      "line": 89,
+      "line": 94,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -994,7 +994,7 @@
     },
     {
       "file": "src/components/ReferralSection.tsx",
-      "line": 161,
+      "line": 166,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -1004,7 +1004,7 @@
     },
     {
       "file": "src/components/ReferralSection.tsx",
-      "line": 173,
+      "line": 178,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -4089,8 +4089,98 @@
       "renders": true
     },
     {
+      "file": "src/components/admin/settings/DeclutterFlaggedSalesCard.tsx",
+      "line": 88,
+      "kind": "toast.error",
+      "title": {
+        "form": "literal",
+        "text": "Hold lifted, but Stripe automatic payouts could not be switched back on yet. It tries again every 10 minutes and ops has been alerted."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/settings/DeclutterFlaggedSalesCard.tsx",
+      "line": 93,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "r.released ? \"Approved. The seller's hold is lifted.\" : r.still_on_hold ? \"Approved. The seller still has a payout hold: see Payouts.\" : \"Approved.\"",
+        "branches": [
+          {
+            "form": "literal",
+            "text": "Approved. The seller's hold is lifted."
+          },
+          {
+            "form": "dynamic",
+            "text": "r.still_on_hold ? \"Approved. The seller still has a payout hold: see Payouts.\" : \"Approved.\"",
+            "branches": [
+              {
+                "form": "literal",
+                "text": "Approved. The seller still has a payout hold: see Payouts."
+              },
+              {
+                "form": "literal",
+                "text": "Approved."
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/settings/DeclutterFlaggedSalesCard.tsx",
+      "line": 96,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "declutterErrorMessage(e)"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/settings/DeclutterFlaggedSalesCard.tsx",
+      "line": 102,
+      "kind": "toast",
+      "title": {
+        "form": "literal",
+        "text": "Sent to Problems. Pick whose fault it was and refund the buyer there."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/settings/DeclutterFlaggedSalesCard.tsx",
+      "line": 105,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "declutterErrorMessage(e)"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/settings/DeclutterOrderLookupCard.tsx",
+      "line": 59,
+      "kind": "toast",
+      "title": {
+        "form": "literal",
+        "text": "Order id copied."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/settings/DeclutterOrderLookupCard.tsx",
+      "line": 60,
+      "kind": "toast.error",
+      "title": {
+        "form": "literal",
+        "text": "Couldn't copy. Select the id and copy it by hand."
+      },
+      "renders": true
+    },
+    {
       "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
-      "line": 154,
+      "line": 164,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -4138,27 +4228,27 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
-      "line": 157,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "declutterErrorMessage(err)"
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
-      "line": 162,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "declutterErrorMessage(err)"
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
       "line": 167,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "declutterErrorMessage(err)"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
+      "line": 172,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "declutterErrorMessage(err)"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
+      "line": 177,
       "kind": "toast.success",
       "title": {
         "form": "literal",
@@ -4168,7 +4258,7 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
-      "line": 170,
+      "line": 180,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -4179,12 +4269,12 @@
     {
       "file": "src/components/admin/settings/DeclutterRedeliver.tsx",
       "line": 25,
-      "kind": "toast.success",
+      "kind": "toast",
       "title": {
         "form": "literal",
         "text": "Decided: it goes to another Helpr. The sale goes on."
       },
-      "renders": false
+      "renders": true
     },
     {
       "file": "src/components/admin/settings/DeclutterRedeliver.tsx",
@@ -4272,7 +4362,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Paste the order id (the long id from the order)."
+        "text": "Paste the full order id. Find an order shows it, with Copy order id."
       },
       "renders": true
     },
@@ -4392,7 +4482,7 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "Paste the order id (the long id from the order)."
+        "text": "Paste the full order id. Find an order shows it, with Copy order id."
       },
       "renders": true
     },
@@ -9496,7 +9586,7 @@
     },
     {
       "file": "src/components/declutter/SellerSetup.tsx",
-      "line": 74,
+      "line": 76,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10318,12 +10408,12 @@
     {
       "file": "src/components/disputeTimeline/DisputeAnswerBox.tsx",
       "line": 68,
-      "kind": "toast.success",
+      "kind": "toast",
       "title": {
         "form": "dynamic",
         "text": "t(\"jw.dispute.sideSent\")"
       },
-      "renders": false
+      "renders": true
     },
     {
       "file": "src/components/documents/DocumentViewer.tsx",
@@ -14293,7 +14383,7 @@
     },
     {
       "file": "src/components/shops/ShopCustomRequestsList.tsx",
-      "line": 60,
+      "line": 62,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -14313,7 +14403,7 @@
     },
     {
       "file": "src/components/shops/ShopCustomRequestsList.tsx",
-      "line": 61,
+      "line": 63,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14623,7 +14713,7 @@
     },
     {
       "file": "src/components/shops/ShopHandoverActions.tsx",
-      "line": 87,
+      "line": 103,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14633,7 +14723,7 @@
     },
     {
       "file": "src/components/shops/ShopHandoverActions.tsx",
-      "line": 93,
+      "line": 109,
       "kind": "toast.success",
       "title": {
         "form": "literal",
@@ -14643,7 +14733,7 @@
     },
     {
       "file": "src/components/shops/ShopHandoverActions.tsx",
-      "line": 99,
+      "line": 115,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -14653,7 +14743,7 @@
     },
     {
       "file": "src/components/shops/ShopHandoverActions.tsx",
-      "line": 108,
+      "line": 124,
       "kind": "toast.success",
       "title": {
         "form": "literal",
@@ -14663,7 +14753,7 @@
     },
     {
       "file": "src/components/shops/ShopHandoverActions.tsx",
-      "line": 117,
+      "line": 133,
       "kind": "toast.success",
       "title": {
         "form": "literal",
@@ -14673,7 +14763,7 @@
     },
     {
       "file": "src/components/shops/ShopHandoverActions.tsx",
-      "line": 132,
+      "line": 148,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15210,8 +15300,8 @@
     },
     {
       "file": "src/components/shops/ShopPauseRow.tsx",
-      "line": 26,
-      "kind": "toast.success",
+      "line": 29,
+      "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
         "text": "paused ? t(\"shv.pausedToast\") : t(\"shb.dash.openedAgain\")",
@@ -15226,11 +15316,11 @@
           }
         ]
       },
-      "renders": false
+      "renders": true
     },
     {
       "file": "src/components/shops/ShopPauseRow.tsx",
-      "line": 30,
+      "line": 33,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15240,17 +15330,17 @@
     },
     {
       "file": "src/components/shops/ShopPausedBanner.tsx",
-      "line": 24,
-      "kind": "toast.success",
+      "line": 26,
+      "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
         "text": "t(\"shb.dash.openedAgain\")"
       },
-      "renders": false
+      "renders": true
     },
     {
       "file": "src/components/shops/ShopPausedBanner.tsx",
-      "line": 27,
+      "line": 29,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -19191,7 +19281,7 @@
     },
     {
       "file": "src/pages/posts/PostedJobsTab.tsx",
-      "line": 322,
+      "line": 324,
       "kind": "toast",
       "title": {
         "form": "dynamic",

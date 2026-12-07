@@ -518,6 +518,9 @@ export default function SearchPage() {
             <SearchHelprsSeeAll category={helprs.category} href={helprsHref} />
           </div>
         )}
+        {q && section === "all" && helprs.refusal && (
+          <p className="font-sans text-ds-13 text-muted-foreground px-1" data-search-helprs-refusal="">{helprs.refusal}</p>
+        )}
 
         {q && shopsOn && shopCount > 0 && show("shops") && (
           <Group title={t("nav.shops")} count={shopCount} onSeeAll={section === "all" ? () => (shopCount > MAX_ROWS ? navigate(shopsHref) : setSection("shops")) : undefined}>

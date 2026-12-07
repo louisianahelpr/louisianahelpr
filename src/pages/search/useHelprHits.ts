@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
+import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { categoriesMatchingSearch, skillChipLabel, type JobCategory } from "@/lib/jobCategories";
 import type { DirectoryHelpr, DirectoryStats } from "@/pages/helprs/findHelprsModel";
 
@@ -55,5 +56,8 @@ export function useHelprHits(q: string) {
       return helprs.map((helpr) => ({ helpr, stats: stats.get(helpr.user_id) }));
     },
   });
-  return { category, on: !!skill, query };
+  // A refusal find_helprs has words for (account_restricted, search_too_long) is said where the Helprs would be, as
+  // Find a Helpr says it; any other failure hides the group and leaves the rest of the search standing.
+  const refusal = query.isError ? rpcErrorMessage("find_helprs", query.error) : null;
+  return { category, on: !!skill, query, refusal };
 }

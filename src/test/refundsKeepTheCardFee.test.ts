@@ -821,7 +821,10 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // Re-pinned (Q4-31 DEC-294, 12-06): 20261206124327 restates 20261203234500 verbatim plus two titles ('Your payout was sent'
       // under declutter_sales, 'Someone wants your free item' under declutter_listings), checked by a line diff; still a
       // title-to-kind map, no amount.
-      declutter_notice_type: "20261206124327_declutter_payout_sent_notice_kind.sql 69b5a1f886b393c7",
+      // Re-pinned (Q3-22 review FTU-0813, 12-07): 20261207200500 restates 20261206124327 verbatim plus two titles
+      // ('Meeting booked', 'Meeting time changed' under declutter_pickups), checked by a line diff; still a title-to-kind
+      // map, no amount.
+      declutter_notice_type: "20261207200500_declutter_meeting_notices_are_pickups.sql 15f0af2a117a6d11",
       // Q2307 (20261021204947), reviewed: a payment on an order a party has left is refunded in full as 'order_closed'
       // (full_platform_absorbs: nobody at the table did anything wrong); a replay answers the same refund row, and the
       // payment that already paid a settled order answers already_paid (money re-review R1).

@@ -46,7 +46,7 @@
  * @mutate supabase/migrations/20261203175351_manager_share_waits_unless_gave_up.sql | WHERE rh.order_id = m.order_id AND rh.status = 'held_for_review'\n                      AND rh.stripe_payment_intent_id IS NOT DISTINCT FROM o.stripe_payment_intent_id AND rh.reason <> 'delivery_damage')\n     AND NOT EXISTS (SELECT 1 FROM public.user_blocks | WHERE rh.order_id = m.order_id AND false)\n     AND NOT EXISTS (SELECT 1 FROM public.user_blocks
  * @mutate supabase/functions/declutter-money/index.ts |     admin.rpc("declutter_payouts_due", { p_limit: BATCH }), |     admin.from("declutter_payouts").select("*"),
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {refundRequests && items > 0 && ( |           {true && items > 0 && (
- * @mutate src/components/declutter/DeclutterRefundRequest.tsx | returns it and gets ${refundDollars(v.full_refund_cents)} back | returns it and gets ${refundDollars(v.items_cents + 130)} back
+ * @mutate src/components/declutter/DeclutterRefundRequest.tsx | : t(v.delivery_kept_cents > 0 ? "drf.fullSubItem" : "drf.fullSubAll", { who: cap(who), amount: refundDollars(v.full_refund_cents) }), | : t(v.delivery_kept_cents > 0 ? "drf.fullSubItem" : "drf.fullSubAll", { who: cap(who), amount: refundDollars(v.items_cents + 130) }),
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -180,7 +180,8 @@ describe("Declutter refunds after the handover (board 141, 20261026155251)", () 
     expect(VIEWS).toMatch(/useFeature\("declutter_refund_requests"\)/);
     // #6: never on a free claim (nothing was paid, nothing to refund).
     expect(VIEWS).toMatch(/\{refundRequests && items > 0 && \(/);
-    expect(PANEL).toMatch(/gets \$?\{refundDollars\(v\.full_refund_cents\)\} back/);
+    // DEC-230: the words moved to drf.fullSub* (enDeclRefund.ts); the amount passed in is still the server's full refund.
+    expect(PANEL).toMatch(/"drf\.fullSubAll", \{ who: cap\(who\), amount: refundDollars\(v\.full_refund_cents\) \}/);
     expect(PANEL, "no refund arithmetic on screen").not.toMatch(/items_cents\s*[+*-]|full_refund_cents\s*[+*-]/);
   });
 });

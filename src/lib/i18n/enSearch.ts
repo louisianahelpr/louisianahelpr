@@ -54,6 +54,9 @@ export const enSearch = {
   "srch.startDeclutter": "Used items for sale",
   "srch.startHire": "Hire a Helpr",
   "srch.hireChipAria": "Hire a Helpr for {skill}",
+  // DEC-035 / FTU-0209: the save-search sheet's "In the app" line says what happens, and where to turn it off.
+  "srch.ss.appDecl": "A notice in the app when something new matches. Turn these off in Settings › Notifications › Wanted and saved searches.",
+  "srch.ss.appJobs": "A notice in the app when a new job matches. Turn these off in Settings › Notifications › New job alerts.",
 } as const;
 
 addEnglish(enSearch);

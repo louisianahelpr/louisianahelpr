@@ -12,7 +12,7 @@
  *
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |       toast(t("dho.done")); |       toast.success(t("dho.done"));
  * @mutate src/components/declutter/DeclutterProblemSides.tsx |       toast(tNow("dpr.takenBackToast")); |       toast.info(tNow("dpr.takenBackToast"));
- * @mutate src/components/declutter/DeclutterRefundRequest.tsx |     onSuccess: () => { toast("Refund sent. The buyer is told."); | onSuccess: () => { toast.success("Refund sent. The buyer is told.");
+ * @mutate src/components/declutter/DeclutterRefundRequest.tsx |     onSuccess: () => { toast(t("drf.refundSent")); | onSuccess: () => { toast.success(t("drf.refundSent"));
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

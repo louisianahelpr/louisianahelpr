@@ -64,6 +64,7 @@ import { esJobsHelpr } from "./esJobsHelpr";
 import { esCreateSheets } from "./esCreateSheets";
 import { esSearch } from "./esSearch";
 import { esDeclTodos } from "./esDeclTodos";
+import { esDeclRefund } from "./esDeclRefund";
 import { esShopOrders } from "./esShopOrders";
 import { esShopWords } from "./esShopWords";
 import { esShopsBrowse } from "./esShopsBrowse";
@@ -134,6 +135,7 @@ export const es: Record<MsgKey, string> = {
   ...esShopWords,
   ...esShopsBrowse,
   ...esShopEdit,
+  ...esDeclRefund,
   ...esPermission,
   ...esReferral,
   "chat.back": "Volver a las conversaciones",

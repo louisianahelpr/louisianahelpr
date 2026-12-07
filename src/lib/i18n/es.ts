@@ -202,7 +202,7 @@ export const es: Record<MsgKey, string> = {
   "nav.declutter": "Declutter",
   "nav.shops": "Tiendas",
   "nav.homes": "Casas",
-  "nav.create": "Crear",
+  "nav.create": "Publicar o vender",
   "nav.primary": "Principal",
   "nav.bottom": "Navegación inferior",
   "nav.comingSoon": "{label}, muy pronto",

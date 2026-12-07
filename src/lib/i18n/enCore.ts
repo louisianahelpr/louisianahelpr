@@ -43,7 +43,7 @@ export const enCore = {
   "nav.declutter": "Declutter",
   "nav.shops": "Shops",
   "nav.homes": "Homes",
-  "nav.create": "Create",
+  "nav.create": "Post or sell",
   "nav.primary": "Primary",
   "nav.bottom": "Bottom navigation",
   "nav.comingSoon": "{label}, coming soon",

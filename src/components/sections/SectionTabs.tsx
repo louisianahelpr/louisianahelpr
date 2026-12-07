@@ -186,7 +186,7 @@ export function SectionTabs<T extends string>({
               )}
               {o.countAsDot && o.count !== undefined && o.count > 0 && (
                 <>
-                  <span data-testid="tab-todo-dot" aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[hsl(var(--burnt-sienna))]" />
+                  <span data-testid="tab-todo-dot" aria-hidden title={tr("tabs.nToDo", { n: o.count })} className="h-2 w-2 shrink-0 rounded-full bg-[hsl(var(--burnt-sienna))]" />
                   <span className="sr-only">{tr("tabs.nToDo", { n: o.count })}</span>
                 </>
               )}

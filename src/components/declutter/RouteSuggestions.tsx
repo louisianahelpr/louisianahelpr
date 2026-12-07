@@ -13,8 +13,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { offerPushAfterAction } from "@/hooks/useNotificationPermissionPrompt";
-import { useHiredPayoutPrompt } from "@/components/payouts/useHiredPayoutPrompt";
-import { HiredPayoutSetupDialog } from "@/components/payouts/HiredPayoutSetupDialog";
+import { useDeliverPayoutOffer } from "./DeliverPayoutPrompt";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice } from "@/lib/declutter/distance";
 import { acceptTask, fetchRouteSuggestions, idSheetOpened, type RouteSuggestion } from "@/lib/helprTasks/api";
@@ -32,7 +31,8 @@ const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short
 function SuggestionRow({ s, onTaken }: { s: RouteSuggestion; onTaken: () => void }) {
   const qc = useQueryClient();
   const { user } = useCurrentUser();
-  const hiredPayout = useHiredPayoutPrompt();
+  // FTU-1271: the prompt is the Deliver tab's (DeliverPayoutPromptHost), so it outlives this row.
+  const hiredPayout = useDeliverPayoutOffer();
   const { feeCents, feeKnown } = useDeliverFirstPayFee();
   const pay = firstDeliveryPay(s.take_home_cents, feeCents);
   const take = useMutation({
@@ -64,7 +64,7 @@ function SuggestionRow({ s, onTaken }: { s: RouteSuggestion; onTaken: () => void
         disabled={take.isPending} onClick={() => take.mutate()}>
         {take.isPending ? "Adding…" : "Add to my route"}
       </Button>
-      {hiredPayout.open && <HiredPayoutSetupDialog open kind="delivery" onOpenChange={(o) => { if (!o) hiredPayout.close(); }} />}
+      {hiredPayout.dialog}
     </li>
   );
 }

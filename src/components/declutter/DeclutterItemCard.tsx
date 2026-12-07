@@ -112,6 +112,9 @@ export function ItemCard({ item, photoPath, miles, approximate, save: saveProp, 
   // Audit 11-10 F321: the short form ("3 mi", "About 1 mi"), so the condition beside it is not cut to "Lightly u...".
   const { t } = useLanguage();
   const away = milesLabelShort(miles, approximate)?.replace(/^Under /, `${t("decl.card.under")} `).replace(/^About /, `${t("decl.card.about")} `) ?? null;
+  // V-199 (fix queue 12-03 Q3-19): with no distance (a guest, or no location yet) the card names the item's area
+  // ("Like new · Lafayette"), so it never reads as anywhere in the state.
+  const areaOnly = away ? null : (item.area_label ?? "").trim() || null;
   const condition = CONDITION_LABEL[item.condition_stars] ? t(`decl.cond.${item.condition_stars}` as MsgKey) : null;
   // A photo that fails to load drops out, leaving the icon under it (never a blank tile). The card-sized thumbnail
   // comes first (owner 10-31: pictures were slow while scrolling); if it fails, the full photo; then the icon.
@@ -193,13 +196,15 @@ export function ItemCard({ item, photoPath, miles, approximate, save: saveProp, 
       <span className="block min-w-0 px-0.5 pt-2">
         {/* Owner 11-20 #7: the title shows in smart title case (display only). Site polish A5: two lines, then an ellipsis. */}
         <span data-card-title className="line-clamp-2 break-words text-ds-13 font-semibold leading-snug" title={displayTitle(item.title)}>{displayTitle(item.title)}</span>
-        {(condition || away) && (
+        {(condition || away || areaOnly) && (
           // "Like new · 16 mi" on ONE line. #45 (deep audit 2026-10-28): the distance always shows whole (it never
           // shrinks); the condition gives way first.
-          <span data-card-place="" className="hidden min-w-0 text-ds-11 text-muted-foreground lg:flex" title={[condition, away].filter(Boolean).join(" · ")}>
+          <span data-card-place="" className="hidden min-w-0 text-ds-11 text-muted-foreground lg:flex" title={[condition, away ?? areaOnly].filter(Boolean).join(" · ")}>
             {condition && <span data-card-condition={item.condition_stars} title={condition} className="min-w-0 truncate">{condition}</span>}
             {condition && away && <span data-card-sep="" className="shrink-0 whitespace-pre"> · </span>}
             {away && <span data-card-away className="shrink-0 whitespace-nowrap">{away}</span>}
+            {condition && areaOnly && <span className="shrink-0 whitespace-pre" data-card-sep=""> · </span>}
+            {areaOnly && <span data-card-area="" className="min-w-0 truncate" title={areaOnly}>{areaOnly}</span>}
           </span>
         )}
         {/* Owner 11-27 (polish audit #2, "One price, fee included"): ONE bold price, the buyer's total with the fee in
@@ -223,6 +228,7 @@ export function ItemCard({ item, photoPath, miles, approximate, save: saveProp, 
               you says "see how far each item is". Below lg the short distance ends the price line (still two lines
               under the photo, owner 11-14); from lg it is in the condition line above. Only when a distance is known. */}
           {away && <span data-card-away-phone="" className="ml-auto shrink-0 whitespace-nowrap text-ds-11 text-muted-foreground lg:hidden">{away}</span>}
+          {areaOnly && <span data-card-area-phone="" className="ml-auto min-w-0 max-w-[55%] truncate whitespace-nowrap text-ds-11 text-muted-foreground lg:hidden" title={areaOnly}>{areaOnly}</span>}
         </span>
       </span>
       {/* D-NEW12 (lead 2026-10-30): the seller has a bundle discount on. Under the text, never a second photo tag.

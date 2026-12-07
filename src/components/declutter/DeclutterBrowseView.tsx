@@ -413,7 +413,8 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
             {/* Owner 11-21 (desktop header): the row keeps the count, then two plain icons: search (opens into the field,
                 and stays open while it holds words) and Filters, which now holds the categories and "Use my location". */}
             <InlineListSearch value={query} onChange={setQuery} label={t("decl.searchItems")} />
-            <FiltersIconButton plain open={filtersOpen} count={filterCount} buttonRef={filtersButtonRef} onClick={() => setFiltersOpen((o) => !o)} />
+            {/* V-201: on desktop the sliders carry the word "Filters" (search stays an icon, owner 11-21). */}
+            <FiltersIconButton plain word={t("decl.filters")} open={filtersOpen} count={filterCount} buttonRef={filtersButtonRef} onClick={() => setFiltersOpen((o) => !o)} />
             {member && <MapToggleButton visible={mapVisible} onToggle={toggleMap} disabled={items.isError} />}
           </div>
         ),

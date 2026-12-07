@@ -215,6 +215,12 @@ export const enJobWorking = {
   "jw.quotesEmptyNoneTitle": "No quote requests yet",
   "jw.quotesEmptyNoneBody": "Not sure what to pay? Ask for quotes. Describe the job, and local people who do this kind of work send you their price. Asking is free, and you don't have to accept any.",
   "jw.quotesEmptyPostJob": "Post a job",
+  // Fix queue 1203 Q3-33 (FTU-0514, V-112): the hired Helpr's page menu and the line under Apply.
+  "jw.page.directions": "Directions",
+  "jw.page.runningLate": "Running late",
+  "jw.page.reportProblem": "Report a problem",
+  "jw.page.applyNext": "Free to apply. The person who posted it picks who to hire, and we'll let you know if it's you.",
+  "jw.page.applyNextName": "Free to apply. {name} picks who to hire, and we'll let you know if it's you.",
 } as const;
 
 addEnglish(enJobWorking);

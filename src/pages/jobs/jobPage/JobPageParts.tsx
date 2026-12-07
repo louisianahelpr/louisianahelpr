@@ -239,7 +239,7 @@ function lateBy(job: Pick<JobPageRow, "cancelled_at" | "date_needed" | "start_ti
 }
 
 /** The Helpr's take-home and the words that go with it (one computation: takeHomeOneComputation.test.ts). */
-function useHelprMoney(job: JobPageRow, noShow = false) {
+export function useHelprMoney(job: JobPageRow, noShow = false) {
   const noPay = helprNoPayWords(job, noShow);
   // JA-29: during a dispute the money is held, not theirs yet.
   const disputed = job.status === "disputed" || !!job.has_active_dispute;
@@ -391,7 +391,9 @@ export function HiredPetCare({ job, userId }: { job: JobPageRow; userId: string 
 export function PostedBy({ posterId }: { posterId: string }) {
   const { t } = useLanguage();
   return (
-    <section aria-label={t("jobPage.postedBy")}>
+    <section aria-labelledby="job-page-posted-by">
+      {/* V-111 (fix queue 1203): say who this person is to the job, at every width. */}
+      <h2 id="job-page-posted-by" data-posted-by-heading="" className="mb-1.5 text-ds-13 font-medium text-muted-foreground">{t("jobPage.postedBy")}</h2>
       <DeclutterSellerCard sellerId={posterId} noun="poster" seeLabel={t("jobPage.seePoster")} />
     </section>
   );

@@ -32,10 +32,26 @@ export function GuestJobPage({ job, onSignUp, onBrowse }: {
   // A guest has no profile, so this is 0 for them, exactly as on the card's chip.
   const facts = guestJobFacts(job, useJobTakeHomeFeeDollars());
   const details = job.description?.trim() ?? "";
+  // V-110 (fix queue 1203): the pay is the first thing, big, with how it is paid; the table keeps the other facts.
+  const pay = facts.find((f) => f.label === "Pay") ?? null;
   return (
     <article data-guest-job-page="" className="space-y-5">
+      {/* V-109 (fix queue 1203): a first-timer is told what this site is and how its jobs work. */}
+      <p data-guest-job-intro="" className="rounded-xl border border-border bg-muted/40 px-3 py-2 text-ds-14 text-foreground">
+        {wordInLang("pub.job.guestIntro", "Louisiana Helpr is a local job board. People in Louisiana post paid jobs, people nearby apply, and the pay goes through the app.")}{" "}
+        <Link to="/#how-it-works" className="font-semibold underline underline-offset-2">{wordInLang("pub.pp.howItWorks", "How it works")}</Link>
+      </p>
+      {pay && (
+        <div data-guest-job-pay="" className="space-y-1">
+          <p className="text-ds-14 text-muted-foreground">{guestFactLabel(pay.label)}</p>
+          <p className="text-ds-24 font-bold tabular-nums leading-none text-foreground">{pay.value}</p>
+          <p data-guest-job-pay-explainer="" className="text-ds-13 text-muted-foreground">
+            {wordInLang("pub.job.payNote", "Joining is free. Their payment is held safely and released to you once the work is approved.")}
+          </p>
+        </div>
+      )}
       <dl className="border-y border-border">
-        {facts.map((f) => (
+        {facts.filter((f) => f !== pay).map((f) => (
           <div key={f.label} className="flex items-baseline justify-between gap-4 border-b border-border py-2 last:border-b-0">
             <dt className="shrink-0 text-ds-14 text-muted-foreground">{guestFactLabel(f.label)}</dt>
             <dd className="min-w-0 text-right text-ds-14 font-semibold text-foreground [overflow-wrap:anywhere]">{f.value}</dd>

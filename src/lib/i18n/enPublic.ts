@@ -308,6 +308,7 @@ export const enPublic = {
   "pub.helprs.countOne": "1 Helpr",
   "pub.helprs.countIn": "{n} Helprs in {town}",
   "pub.helprs.countOneIn": "1 Helpr in {town}",
+  "pub.job.guestIntro": "Louisiana Helpr is a local job board. People in Louisiana post paid jobs, people nearby apply, and the pay goes through the app.", // V-109
 } as const;
 
 addEnglish(enPublic);

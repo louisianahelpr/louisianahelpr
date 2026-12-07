@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-07T18:20:27.290Z",
-  "guards": 4962,
-  "registered": 4952,
+  "generated": "2026-12-07T19:22:08.010Z",
+  "guards": 4971,
+  "registered": 4961,
   "unregistered": [
     "src/lib/categorySuggestions.test.ts",
     "src/lib/celebrate.test.ts",
@@ -35,6 +35,7 @@
     "src/test/fixQueue1203/q1-25-messages.test.tsx",
     "src/test/fixQueue1203/q1-26.test.tsx",
     "src/test/fixQueue1203/q2-06.test.tsx",
+    "src/test/fixQueue1203/q3-15.test.tsx",
     "src/test/fixQueue1203/q4-03.test.tsx",
     "src/test/fixQueue1203/q4-06.test.tsx",
     "src/test/fixQueue1203/q4-14.test.tsx",
@@ -64,6 +65,12 @@
       "why": [
         "blocked (literal declared in this file) is both input and oracle",
         "all (literal declared in this file) is both input and oracle"
+      ]
+    },
+    {
+      "file": "src/test/fixQueue1203/q3-15.test.tsx",
+      "why": [
+        "lines (literal declared in this file) is both input and oracle"
       ]
     },
     {

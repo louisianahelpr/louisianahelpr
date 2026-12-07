@@ -40,12 +40,15 @@ import { PREFILL_OPENS_DETAILS } from "@/pages/post-job/usePrefillOpensDetails";
 import { openPriceSections } from "./helpers/openPriceSections";
 
 /**
- * A guide card's heart now asks for whom (owner 2026-11-21, saveForPeople): tap it, then "Me" (My Wish List), then
- * Done. A heart tapped before the picker has loaded opens it once it loads (FTU-1016, review 12-4), never saving
- * straight to the wish list, so the picker is waited for.
+ * A guide card's heart saves the gift to My Wish List at once, every time (fix queue 1203 Q4-13, FTU-0906 / FTU-1499:
+ * one heart, one job; it used to ask for whom, and Done with no row picked saved nothing). The picker for other people
+ * is one tap away on the note ("Save for someone else") or on a filled heart, so taking a gift off goes through it:
+ * a filled heart opens the picker, then "Me" takes it off My Wish List.
  */
 const tapHeart = async (heart: Element) => {
+  const filled = heart.getAttribute("aria-pressed") === "true";
   fireEvent.click(heart);
+  if (!filled) return;
   const me = await waitFor(() => {
     const m = document.querySelector("[data-savefor-me]");
     expect(m).not.toBeNull();

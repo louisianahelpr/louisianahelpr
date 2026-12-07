@@ -126,6 +126,20 @@ export function requestSaveFor(item: SaveItem): boolean {
   notify();
   return true;
 }
+/** True while a picker is on the page (the heart's note then offers "Save for someone else"). */
+export const hasSaveForHost = () => hosts > 0;
+/**
+ * Fix queue 1203 Q4-13 (FTU-0906, FTU-1499): one heart, one job. A tap on an empty heart saves the gift to My Wish
+ * List and shows the note, every time, before and after the picker loads (it used to open the picker by itself once
+ * its chunk arrived, so the same heart did two things a few seconds apart). The picker is one tap away on the note's
+ * "Save for someone else" (heartTapped keeps the gift), and never opens by itself after a save. A tap on a filled heart
+ * opens the picker to change who has it, or, with no picker, takes the gift off My Wish List. `toggleMe` is togglePick
+ * for this gift; `tapped` is heartTapped.
+ */
+export function heartTap(item: SaveItem, filled: boolean, toggleMe: () => "added" | "removed" | "full", tapped: (r: "added" | "removed" | "full", quiet?: boolean, item?: SaveItem) => void) {
+  if (filled && requestSaveFor(item)) return;
+  tapped(toggleMe(), false, item);
+}
 export const closeSaveFor = () => {
   request = null;
   notify();

@@ -793,6 +793,17 @@ const giftGuidesEnglish = {
     "Gift set": "Gift set",
     Product: "One of their products",
   } satisfies Record<SponsorGiftType, string> as Record<string, string>,
+  /** Q4-13 (FTU-0906, FTU-1499): on the heart's "Saved" note, opens Save for someone for the gift just saved. */
+  saveForOther: "Save for someone else",
+  saveForOtherShort: "For someone else",
+  /**
+   * Fix queue 1203 Q4-13 (V-548): a sponsor shown by a person's name (owner 11-19) says what the prize actually is, so
+   * "Giving away: Gift card" next to a name doesn't read like an ad. Keyed by the row's name in 25-days-sponsors.json;
+   * the words come from that row's gift and the lineup's prize (sponsorPage.ts).
+   */
+  sponsorPrizeNamed: {
+    "Tevin Lewis, District 2 Alderman": "A gift card to Shucks",
+  } as Record<string, string>,
 };
 
 /** The words in English: the type the Spanish twin (giftGuidesEs.ts) mirrors. */

@@ -48,6 +48,34 @@ export const ROLE_COPY_ALLOWLIST: readonly RoleCopyException[] = [
     reason:
       "admin-only pages (the stage previews at /admin/preview/*, behind AdminRoute): the operator picks which seat of a made-up job to view (\"Poster\" / \"Helpr\", \"Late cancel by poster\"); no ordinary user reads them, as src/components/admin/ above.",
   },
+  // JOB-562 (deep audit 12-03, fix queue Q1-01): Admin > Jobs' Remove Job / Manual Override copy moved into the
+  // dictionary for Spanish, so it left src/components/admin/ (above) by path but is still read only there
+  // (RemoveJobDialog, StatusOverrideDialog, JobDetailDialog, adminCancelJob's error map).
+  {
+    file: "src/lib/i18n/enJobPoster.ts",
+    text: "Refund Poster.",
+    reason: "admin-only (Admin > Jobs, jp.adminNoCancelPaid / jp.adminCancelPaid / jp.adminOverrideRefundNote): \"Refund Poster\" is the name of the admin button to use instead, as create-payment's \"Use Refund Poster instead\" below.",
+  },
+  {
+    file: "src/lib/i18n/esJobPoster.ts",
+    text: "Refund Poster.",
+    reason: "admin-only Spanish of the jp.admin* lines above; \"Refund Poster\" is the admin button's name, which is not translated.",
+  },
+  {
+    file: "src/lib/i18n/enJobPoster.ts",
+    text: "The poster is refunded within the hour",
+    reason: "admin-only (jp.adminRemoveRefund, Remove Job on a paid job): operators triage by which side of the job money goes to, as src/components/admin/ above.",
+  },
+  {
+    file: "src/lib/i18n/enJobPoster.ts",
+    text: "The hold on the poster's card is let go",
+    reason: "admin-only (jp.adminRemoveHold, Remove Job on a held card): names the side whose card hold is released, as src/components/admin/ above.",
+  },
+  {
+    file: "src/lib/i18n/enJobPoster.ts",
+    text: "It goes to the poster.",
+    reason: "admin-only (jp.adminCancelReason, admin_cancel_job's reason_required): tells the operator which side reads the reason, as src/components/admin/ above.",
+  },
   {
     file: "src/pages/info/legal/",
     reason:

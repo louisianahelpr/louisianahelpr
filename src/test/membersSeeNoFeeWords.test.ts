@@ -187,6 +187,11 @@ export const MEMBER_FEE_COPY_ALLOWED: Record<string, string> = {
   // screen draws them only where it draws the English (moneyWord keys by the English it already shows).
   "src/lib/i18n/enMoneyPages.ts::Service fee": "lookup row for Receipts.tsx's allowed \"Service fee\" line (owner 2026-11-11 F380): moneyWord() swaps that English for its Spanish, it adds no new place the words show",
   "src/lib/i18n/enMoneyPages.ts::Card processing cost isn't refunded.": "owner decision 2026-11-09 (UI audit F089): lookup row for refundWords' CARD_COST_NOT_REFUNDED, shown in Spanish by moneyWord() where Receipts already shows the English",
+  // JOB-562 (fix queue 12-03 Q1-01): Admin > Jobs' Remove Job / Manual Override copy moved into the dictionary for Spanish;
+  // still drawn only by src/components/admin/adminJobs/ (RemoveJobDialog's jp.adminRemoveRefund, StatusOverrideDialog's
+  // jp.adminOverrideRefundNote), which this scan leaves out as admin by path.
+  "src/lib/i18n/enJobPoster.ts::The poster is refunded within the hour, with no cancellation fee. The service fee, card fee and any setup fee aren't refunded.": "staff text: admin only (Admin > Jobs, Remove Job on a paid job, jp.adminRemoveRefund); tells the operator what the refund keeps, no member reads it",
+  "src/lib/i18n/enJobPoster.ts::Cancel refunds a paid poster within the hour, with no cancellation fee. Don't also use Refund Poster.": "staff text: admin only (Admin > Jobs, Manual Override, jp.adminOverrideRefundNote); no member reads it",
   "src/pages/profile/Receipts.tsx::Service fee": `${OWNER_1111_RECEIPT_FEE}: the opened Declutter receipt's "Service fee" line, the order's premium_cents (the figure checkout charged)`,
   "src/components/TipCostBreakdown.tsx::Service fee": `${OWNER_1111_TIP_SHEET_FEE}: the tip sheet's "Service fee" row, tipChargeBreakdown's feeCents (the figure create-payment adds to the tip)`,
   "src/components/TipCostBreakdown.tsx::Includes a small Louisiana Helpr service fee.": "owner decision 2026-10-28 (#20, \"Words only\"; F30, lead): the tip's You pay total says it includes a service fee, with no name of a rate and no number",

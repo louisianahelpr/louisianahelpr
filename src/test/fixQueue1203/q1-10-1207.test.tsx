@@ -49,6 +49,9 @@ vi.mock("@/lib/declutter/sellerDefaults", async (orig) => ({
 vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ underAge: false }) }));
 vi.mock("@/components/AppPage", () => ({ default: ({ title, children }: { title: string; children: ReactNode }) => <main><h1>{title}</h1>{children}</main> }));
 vi.mock("@/hooks/usePayoutSetupHireAllowed", () => ({ usePayoutSetupHireAllowed: () => h.payoutAllowed }));
+// ReferralSection reads usePayoutSetupPaused() (the hire answer and the payout_setup switch); with the switch on it is
+// exactly "not allowed by the server yet".
+vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => !h.payoutAllowed, usePayoutSetupBlock: () => (h.payoutAllowed ? null : "needs_hire") }));
 vi.mock("@/hooks/useReferralData", () => ({
   useReferralData: () => ({ data: h.referral, isLoading: false, isError: false, refetch: vi.fn() }),
 }));

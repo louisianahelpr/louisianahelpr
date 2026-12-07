@@ -2,6 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { t } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enJobPoster";
+import { rpcErrorCode } from "@/components/admin/adminRpcErrorCopy";
 
 /** What admin_cancel_job's refusals mean, in words an admin can act on (JOB-562): raised code -> i18n key. */
 const REFUSALS: Record<string, MsgKey> = {
@@ -27,8 +28,9 @@ export async function adminCancelJob(args: { jobId: string; expectedStatus: stri
     p_removal: args.removal,
   });
   if (!error) return;
-  const code = Object.keys(REFUSALS).find((k) => (error.message ?? "").includes(k));
-  throw new Error(t(code ? REFUSALS[code] : "jp.adminCancelFailed"));
+  // The refusal's code, read through the admin copy table (rpcErrorCopyCoverage); its words in the admin's language.
+  const code = rpcErrorCode("admin_cancel_job", error);
+  throw new Error(t(code && code in REFUSALS ? REFUSALS[code] : "jp.adminCancelFailed"));
 }
 
 /**

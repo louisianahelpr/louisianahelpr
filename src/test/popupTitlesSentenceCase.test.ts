@@ -13,7 +13,7 @@
  * @mutate src/components/profile/AvatarCropDialogView.tsx | "Position your photo" | "Position Your Photo"
  * @mutate src/components/PhotoProof.tsx | "After"} photos`} | "After"} Photos`}
  * @mutate src/lib/i18n/enMessages.ts | "msg.editTitle": "Edit message", | "msg.editTitle": "Edit Message",
- * @mutate src/components/profile/earningsTab/InstantPayoutUpgradeSheet.tsx | "Unlock instant cash out" | "Unlock Instant Cash out"
+ * @mutate src/components/admin/AdminApprovalEscalations.tsx | title="Mark this reviewed?" | title="Mark This Reviewed?"
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -25,9 +25,10 @@ import { en } from "@/lib/i18n/en";
  * Every popup or sheet TITLE primitive (lead 2026-10-21: DialogHero, then
  * BrandConfirmDialog, SheetHero, WhatNextSheet, SignOutConfirmDialog and the
  * sheets that take a `title`). Exact: a new primitive with a title prop is
- * added here, and the inventory count below moves with it.
+ * added here, and the inventory count below moves with it. ProUpgradeSheet left the list on 2026-12-07: the
+ * component is deleted (memberships retired, FTU-1376 dropped its last caller, InstantPayoutUpgradeSheet).
  */
-const PRIMITIVES = ["DialogHero", "SheetHero", "BrandConfirmDialog", "WhatNextSheet", "SignOutConfirmDialog", "FilterSheet", "ChoiceSheet", "ProUpgradeSheet"];
+const PRIMITIVES = ["DialogHero", "SheetHero", "BrandConfirmDialog", "WhatNextSheet", "SignOutConfirmDialog", "FilterSheet", "ChoiceSheet"];
 
 const files = execFileSync("git", ["grep", "-lE", `<(${PRIMITIVES.join("|")})`, "--", "src"], { encoding: "utf8" })
   .split("\n").filter((f) => f && /\.tsx$/.test(f) && !/\.test\./.test(f));
@@ -230,7 +231,9 @@ describe("every pop-up title is sentence case", () => {
     // 257 (fix queue 12-3 Q2-08, SHO-196): +1 "Couldn't do the work?" (ShopOrderCancel, an at-home service's no-show).
     // 260 (land #5169, measured 12-7): +1 "Mark this reviewed?" (AdminApprovalEscalations, fix queue 12-3 Q1-01 JOB-566)
     // and +2 "Refund the buyer?" / "Pay the seller?" (DeclutterFlaggedSalesCard's BrandConfirmDialog branches, Q1-05).
-    expect(all.length).toBe(260);
+    // 259 (land #5169, 12-7): -1 "Unlock instant cash out" (InstantPayoutUpgradeSheet and ProUpgradeSheet deleted as
+    // dead files once FTU-1376 took the instant cash-out code off the Money page; knip "Unused files").
+    expect(all.length).toBe(259);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

@@ -9,6 +9,10 @@
  *   FTU-0988: the Deliver explainer says the miles are seller to buyer, that the drive to the pickup is unpaid, and
  *     that location is needed for the photo checks.
  *   V-238: Set up selling with saved times shows them (read only, with Change), so "where and when" is both answered.
+ *     Review: no hard-coded English heading over it (it had no Spanish and said the same thing twice).
+ *   FTU-0814 (review): the seller's "Buyer paid" bell notice (declutter_mark_order_paid, newest restated in
+ *     20261207234000) says the 24 hours too, in English and Spanish. Backend proof:
+ *     src/test/pglite/q338PaidNotice24Hours.pglite.mjs (3x replay, RED with NEW_MIGRATION=skip).
  *   V-239: the times picker shows the hours before a day is picked; the first day picked takes them.
  *
  * Stripe is LIVE on prod: the edge part runs the REAL stripe-webhook source through the edge harness with Stripe and
@@ -21,6 +25,9 @@
  * @mutate src/components/declutter/DeclutterPickupTimes.tsx |       const range = ws[0] ? { starts: ws[0].starts, ends: ws[0].ends } : firstRange; |       const range = ws[0] ? { starts: ws[0].starts, ends: ws[0].ends } : DEFAULT_RANGE;
  * @mutate src/components/declutter/DeclutterPickupTimes.tsx |           <RangeRow idBase="pw-first" w={firstRange} onChange={setFirstRange} /> |
  * @mutate src/lib/i18n/enDeclSell.ts | "ddv.payA": "A {miles}-mile trip (seller to buyer) pays you", | "ddv.payA": "A {miles}-mile trip pays you",
+ * @mutate supabase/migrations/20261207234000_declutter_paid_notice_24_hours.sql | %sYou''re paid 24 hours after the handover.' | %sYou get paid after the handover.'
+ * @mutate supabase/functions/_shared/noticeEs.ts | 'El comprador pagó {amount} por "{q}". Le pagamos 24 horas después de la entrega.' | 'The buyer paid {amount} for "{q}". You\'re paid 24 hours after the handover.'
+ * @mutate src/components/declutter/SellerSetup.tsx | data-setup-saved-times="">\n | data-setup-saved-times="">\n            <h2>When buyers can come</h2>\n
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -38,6 +45,10 @@ import { esDeclSell } from "@/lib/i18n/esDeclSell";
 import { enDeliverId } from "@/lib/i18n/enDeliverId";
 import { esDeliverId } from "@/lib/i18n/esDeliverId";
 import type { PickupWindow } from "@/lib/declutter/api";
+import { resolve } from "node:path";
+import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
+import { blankSqlComments } from "../helpers/blankNonCode";
+import { noticeInSpanish } from "@/lib/i18n/noticeEs";
 
 const state = vi.hoisted(() => ({
   places: [] as unknown[],
@@ -139,6 +150,17 @@ describe("Q3-38 edge: the seller's \"You sold\" email", () => {
 });
 
 describe("Q3-38 copy", () => {
+  it("FTU-0814: the seller's \"Buyer paid\" notice says the 24 hours, in English and Spanish", () => {
+    const defs = effectiveDefs(resolve(__dirname, "../../../supabase/migrations"));
+    expect(defs.size).toBeGreaterThan(500);
+    const paid = blankSqlComments(defs.get("declutter_mark_order_paid")?.stmt ?? "");
+    expect(paid).toContain("format('The buyer paid %s for %s. %sYou''re paid 24 hours after the handover.'");
+    const stale = [...defs].filter(([, d]) => blankSqlComments(d.stmt).includes("You get paid after the handover.")).map(([fn]) => fn);
+    expect(stale).toEqual([]);
+    expect(noticeInSpanish('The buyer paid $30 for "Lamp". You\'re paid 24 hours after the handover.'))
+      .toBe('El comprador pagó $30 por "Lamp". Le pagamos 24 horas después de la entrega.');
+  });
+
   it("FTU-0814: the paid card's money line says the 24 hours, in English and Spanish", () => {
     expect(enDeclSell["dsl.youGetAfter"]).toBe("You get {amount}{parts} 24 hours after the handover, if the buyer reports no problem.");
     expect(esDeclSell["dsl.youGetAfter"]).toMatch(/24 horas después de la entrega/);
@@ -148,7 +170,7 @@ describe("Q3-38 copy", () => {
     expect(enDeclSell["ddv.payA"]).toBe("A {miles}-mile trip (seller to buyer) pays you");
     expect(esDeclSell["ddv.payA"]).toMatch(/del vendedor al comprador/);
     for (const body of [enDeclSell["ddv.howBody"], enDeliverId["ddv.q4.howBodyId"]]) {
-      expect(body).toMatch(/Your drive to the pickup isn't paid\. Turn on location: the pickup and drop-off photos are checked at the address\./);
+      expect(body).toMatch(/Your drive to the pickup isn't paid\. Turn on location: the photos at pickup and drop-off are checked at the address\./);
       expect(body).not.toMatch(/—/);
     }
     for (const body of [esDeclSell["ddv.howBody"], esDeliverId["ddv.q4.howBodyId"]]) {
@@ -171,6 +193,9 @@ describe("Q3-38 Set up selling's times", () => {
     expect(saved).not.toBeNull();
     expect(saved?.querySelector("[data-setup-saved-times-line]")?.textContent).toBe("Saturdays 9:00 AM–12:00 PM");
     expect(screen.getByRole("link", { name: "Change" }).getAttribute("href")).toBe("/declutter/settings");
+    // Review: one line, from the i18n keys only: no hard-coded English heading repeating it.
+    expect(saved?.querySelector("h1, h2, h3")).toBeNull();
+    expect(saved?.textContent).toBe("Buyers can come: Saturdays 9:00 AM–12:00 PM Change");
   });
 
   it("V-239: the hours show before a day is picked, and the first day picked takes them", () => {

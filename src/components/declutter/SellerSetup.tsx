@@ -108,7 +108,6 @@ function SetupScreen({ userId, needs, savedWindows }: { userId: string; needs: S
             sees them here too (read only, changed in Declutter settings), not only the address. */}
         {!needs.times && savedWindows.length > 0 && (
           <section className="space-y-2 rounded-[20px] border border-border bg-card p-4" data-setup-saved-times="">
-            <h2 className="text-ds-15 font-semibold text-foreground">When buyers can come</h2>
             <p className="text-ds-14 text-foreground [overflow-wrap:anywhere]">
               <span className="font-semibold">{tr("sf.fs.times")}</span> <span data-setup-saved-times-line="">{daysAndHours(savedWindows)}</span>{" "}
               <Link to="/declutter/settings" className="font-semibold text-[hsl(var(--sage-ink))] underline underline-offset-2" data-setup-saved-times-change="">{tr("sf.fs.change")}</Link>

@@ -121,7 +121,11 @@ describe("Q3-11: gift guides, 25 Days and Holiday", () => {
     // FTU-0908 (3) / V-544: every prize type reads "Giving away: <type>", never a bare word in the price slot.
     const prizes = [...c.querySelectorAll<HTMLElement>("[data-gift-prize]")];
     expect(prizes.length).toBe(Object.keys(SPONSOR_GIFT_TYPES).length);
-    for (const p of prizes) expect(p.textContent).toMatch(/^Giving away: (Gift card|Experience|Photo session|Classes|Wellness sessions|Gift set|One of their products)$/);
+    // Q4-13 (V-548): the one sponsor shown by a person's name says the prize itself.
+    for (const p of prizes) {
+      if (p.closest("[data-gift-pick]")!.textContent!.includes("Tevin Lewis, District 2 Alderman")) expect(p.textContent).toBe("Giving away: A gift card to Shucks");
+      else expect(p.textContent).toMatch(/^Giving away: (Gift card|Experience|Photo session|Classes|Wellness sessions|Gift set|One of their products)$/);
+    }
     expect(giftGuidesEs.sponsorPrizeLead).toBe("Regala: ");
     expect(giftGuidesEs.sponsorCount?.(2)).toBe("2 patrocinadores");
   });

@@ -82,7 +82,8 @@ async function order({ buyer = BUYER, seller = SELLER, status = "paid", title = 
 const ids = (r) => (Array.isArray(r) ? r.map((x) => x.order_id) : []);
 
 const chair = await order();
-await q(`INSERT INTO public.declutter_refunds (order_id, refund_cents, status, executed_at) VALUES ($1, 1000, 'succeeded', '2026-12-05T10:00:00Z'), ($1, 500, 'pending', NULL)`, [chair]);
+// Explicit created_at: two rows in one INSERT can share a clock_timestamp() tick, and the tie then falls to the random id.
+await q(`INSERT INTO public.declutter_refunds (order_id, refund_cents, status, created_at, executed_at) VALUES ($1, 1000, 'succeeded', '2026-12-05T09:00:00Z', '2026-12-05T10:00:00Z'), ($1, 500, 'pending', '2026-12-06T09:00:00Z', NULL)`, [chair]);
 await q(`INSERT INTO public.declutter_problems (order_id, status, decision) VALUES ($1, 'decided', 'refund_part')`, [chair]);
 const lamp = await order({ status: "handed_over", title: "Brass lamp" });
 await q(`INSERT INTO public.declutter_payouts (order_id, status, amount_cents, stripe_transfer_id, executed_at) VALUES ($1, 'succeeded', 2500, 'tr_123', '2026-12-06T09:00:00Z')`, [lamp]);

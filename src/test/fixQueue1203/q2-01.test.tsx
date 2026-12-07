@@ -1,6 +1,6 @@
 /**
- * Fix queue 12-03, packet Q2-01: Shops items, owner side (SHO-042, SHO-110, SHO-111, SHO-112, SHO-113). DEC-284 and
- * SHO-259 are in q2-01.edge.test.ts.
+ * Fix queue 12-03, packet Q2-01: Shops items, owner side (SHO-042, SHO-110, SHO-111, SHO-112, SHO-113, SHO-115). DEC-284
+ * and SHO-259 are in q2-01.edge.test.ts.
  *
  * The SQL is proved in src/test/pglite/shopsItemsQ201.pglite.mjs (65 PASS; NEW_MIGRATION=skip -> 41 FAIL). This file
  * holds the screens and pins the newest SQL definitions (effectiveDefs reads what the migrations leave live).
@@ -22,6 +22,8 @@
  * @mutate src/components/shops/ShopItemHeldNotice.tsx | toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { | toLocaleDateString("en-US", {
  * @mutate supabase/migrations/20261206185508_shops_item_held_notice.sql |     PERFORM public.shops_notify_item_held(p_item_id); |     NULL;
  * @mutate supabase/migrations/20261206180247_shops_items_q2_01.sql |       PERFORM public.shops_notify_item_held(p_item_id); |       NULL;
+ * @mutate src/components/shops/ShopEditView.tsx | categoryGroups(pickableCategories(categories.data, shop.data?.category)) | categoryGroups(categories.data)
+ * @mutate src/components/shops/shopsUi.tsx | export const CATEGORIES_NOT_OPEN_YET: ReadonlySet<string> = new Set(["bounce_houses"]); | export const CATEGORIES_NOT_OPEN_YET: ReadonlySet<string> = new Set([]);
  * @mutate supabase/migrations/20261206180247_shops_items_q2_01.sql |   v := regexp_replace(v, '\m(i\|we\|you\|they) used\M', ' ', 'g'); |   v := regexp_replace(v, '\m(i\|we\|you\|they\|is\|was\|been\|only) used\M', ' ', 'g');
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -51,6 +53,8 @@ vi.mock("@/lib/shops/variants", async (orig) => ({ ...(await orig<typeof import(
 
 import ShopItemEditor from "@/components/shops/ShopItemEditor";
 import ShopItemOptionsEditor from "@/components/shops/ShopItemOptionsEditor";
+import { categoryGroups, pickableCategories } from "@/components/shops/shopsUi";
+import type { ShopCategory } from "@/lib/shops/api";
 import ShopItemHeldNotice, { toastWhyHeld } from "@/components/shops/ShopItemHeldNotice";
 import { itemFieldOfError } from "@/components/shops/shopItemEditorInputs";
 import { __resetLangForTests, ensureLangLoaded, setLang, t } from "@/lib/i18n/language";
@@ -288,5 +292,29 @@ describe("SHO-111: the definer allowlist names the signatures this migration gra
     expect(why).toContain("hold_until");
     expect(why).toContain("never ai_flag_reason");
     expect(why).not.toContain("never the check reasons");
+  });
+});
+
+describe("SHO-115: Bounce houses is not offered while nothing in it can be listed", () => {
+  const cats: ShopCategory[] = [
+    { slug: "party_rentals", group_slug: "events_party", group_label: "Events and party", label: "Party rentals", position: 406 },
+    { slug: "bounce_houses", group_slug: "events_party", group_label: "Events and party", label: "Bounce houses", position: 407 },
+    { slug: "tables_chairs_tents", group_slug: "events_party", group_label: "Events and party", label: "Tables, chairs and tents", position: 408 },
+  ];
+  const labels = (keep?: string | null) => categoryGroups(pickableCategories(cats, keep)).flatMap((g) => g.items.map((c) => c.label));
+
+  it("SHO-115: a new shop's category picker leaves out Bounce houses (every rental must tick 'not an inflatable')", () => {
+    expect(labels()).toEqual(["Party rentals", "Tables, chairs and tents"]);
+    expect(labels("party_rentals")).not.toContain("Bounce houses");
+    // A shop that already chose it keeps it, so its saved category is still shown and saving doesn't move it.
+    expect(labels("bounce_houses")).toContain("Bounce houses");
+    // Nothing else is dropped.
+    expect(pickableCategories(cats, null)).toHaveLength(cats.length - 1);
+  });
+
+  it("SHO-115: the shop form's picker is built from the pickable list, keeping the shop's saved category", () => {
+    const src = blankComments(readFileSync(join(ROOT, "src/components/shops/ShopEditView.tsx"), "utf8"));
+    expect(src).toContain("categoryGroups(pickableCategories(categories.data, shop.data?.category))");
+    expect(src).not.toMatch(/categoryGroups\(categories\.data\)/);
   });
 });

@@ -21,6 +21,8 @@
  * @mutate src/pages/jobs/jobPage/reviewTimeLeft.ts | return t("jl.approveLeftV2", | return t("jl.approveLeft",
  * @mutate supabase/functions/_shared/noticeEs.ts | ['Your Helpr marked it done on "{q}" and we haven\'t heard from you. | ['Your Helpr marked it done on "{q}" and we have not heard from you.
  * @mutate src/pages/posts/postedJobCard/steps/DisputedStep.tsx | ariaLabel="Close and release: close this dispute | ariaLabel="Close this dispute
+ * @mutate e2e/journeys/02-marketplace.spec.ts | await pp.getByRole("button", { name: /^Send to / }).click(); | await pp.getByRole("button", { name: "Send revision request" }).click();
+ * @mutate e2e/happy-path/state-matrix/stateMatrix.ts | Close and release + Ask support to decide row visible | Resolve & Pay + Escalate row visible
  * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantsCompareCard.tsx |                 variant="outline" |                 variant={a === picked[0] ? "primary" : "outline"}
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -185,6 +187,13 @@ describe("Q3-12", () => {
     expect(sheet).toContain("{submitting ? \"Sending…\" : `Send to ${whoMid}`}");
     expect(sheet).toContain("Payment stays held until you tap Approve and release.");
     expect(sheet).not.toMatch(/Send revision request|until you mark it complete/);
+    // The nightly journey clicks the sheet's real button, and the state matrix names the real dispute buttons.
+    const journey = src("e2e/journeys/02-marketplace.spec.ts");
+    expect(journey).toContain('await pp.getByRole("button", { name: /^Send to / }).click();');
+    expect(journey).not.toContain("Send revision request");
+    const matrix = src("e2e/happy-path/state-matrix/stateMatrix.ts");
+    expect(matrix).toContain("Close and release + Ask support to decide row visible");
+    expect(matrix).not.toContain("Resolve & Pay + Escalate");
     const progress = src("src/pages/posts/postedJobCard/steps/InProgressStep.tsx");
     expect(progress).toContain("If something's wrong, tap Something's not right now.");
     expect(progress).not.toMatch(/Request a revision now/);

@@ -5,8 +5,11 @@
 -- only decide a problem, and only members open problems. Nothing listed the sale itself either.
 --
 -- Admin > Declutter gets a "Sales waiting on a check" card fed by three admin-only functions:
---   declutter_admin_flagged_sales(p_include_test)  read: every reserved or sold listing whose check flagged it (or
---       never finished) with no admin approval since, on a paid or handed-over order. Test data left out by default.
+--   declutter_admin_flagged_sales(p_include_test)  read: every reserved, sold or completed listing whose check flagged
+--       it (or never finished) with no admin approval since, on a paid or handed-over order. Test data left out by
+--       default. 'completed' (DEC-569 review): declutter_complete_handover (20261120184430) moves the order to
+--       'handed_over' and its items from 'sold' to 'completed', and nothing stops the handover while the check's hold
+--       is on, so a handed-over sale is the usual case. All three functions accept the same three item states.
 --   declutter_admin_flagged_sale_looks_fine(p_item_id)  "Looks fine: pay the seller": marks the listing approved
 --       (admin_approved_at, the same column the held-listing review sets) and, when the seller's hold is this
 --       check's hold and no other flagged sale of theirs is waiting, lifts it through admin_release_payout_hold
@@ -51,7 +54,7 @@ BEGIN
       JOIN public.declutter_orders o ON o.id = line.order_id
       LEFT JOIN public.profiles bp ON bp.user_id = o.buyer_id
       LEFT JOIN public.profiles sp ON sp.user_id = i.seller_id
-     WHERE i.status IN ('reserved', 'sold')
+     WHERE i.status IN ('reserved', 'sold', 'completed')
        AND pv.ai_flag_reason IS NOT NULL
        AND (i.admin_approved_at IS NULL OR i.admin_approved_at < pv.ai_checked_at)
        AND o.status IN ('paid', 'handed_over')
@@ -97,7 +100,7 @@ BEGIN
     RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501', HINT = 'Another admin must decide a sale you are part of.';
   END IF;
   -- Already cleared (another admin, or a second tap): the end state is the one asked for.
-  IF v_item.ai_flag_reason IS NULL OR v_item.status NOT IN ('reserved', 'sold')
+  IF v_item.ai_flag_reason IS NULL OR v_item.status NOT IN ('reserved', 'sold', 'completed')
      OR (v_item.admin_approved_at IS NOT NULL AND v_item.admin_approved_at >= v_item.ai_checked_at) THEN
     RETURN jsonb_build_object('result', 'not_waiting', 'released', false, 'seller_id', v_item.seller_id);
   END IF;
@@ -118,7 +121,7 @@ BEGIN
        ORDER BY c.created_at DESC LIMIT 1
     ) line ON true
     JOIN public.declutter_orders o ON o.id = line.order_id
-   WHERE i.seller_id = v_item.seller_id AND i.id <> p_item_id AND i.status IN ('reserved', 'sold')
+   WHERE i.seller_id = v_item.seller_id AND i.id <> p_item_id AND i.status IN ('reserved', 'sold', 'completed')
      AND pv.ai_flag_reason IS NOT NULL AND (i.admin_approved_at IS NULL OR i.admin_approved_at < pv.ai_checked_at)
      AND o.status IN ('paid', 'handed_over');
   SELECT h.reason INTO v_hold FROM public.payout_holds h WHERE h.helper_id = v_item.seller_id;
@@ -170,7 +173,7 @@ BEGIN
   IF v_problem IS NOT NULL THEN
     RETURN v_problem;
   END IF;
-  IF o.status NOT IN ('paid', 'handed_over') OR v_item.ai_flag_reason IS NULL OR v_item.status NOT IN ('reserved', 'sold')
+  IF o.status NOT IN ('paid', 'handed_over') OR v_item.ai_flag_reason IS NULL OR v_item.status NOT IN ('reserved', 'sold', 'completed')
      OR (v_item.admin_approved_at IS NOT NULL AND v_item.admin_approved_at >= v_item.ai_checked_at) THEN
     RAISE EXCEPTION 'not_waiting' USING ERRCODE = '55000', HINT = 'This sale is not waiting on a check anymore.';
   END IF;

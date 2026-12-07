@@ -30,7 +30,7 @@ let fail = 0;
 const ok = (cond, msg) => { if (cond) { pass++; console.log(`PASS ${msg}`); } else { fail++; console.log(`FAIL ${msg}`); } };
 
 const id = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
-const [BUYER, SELLER, ADMIN1, ADMIN2, TESTER, SELLER2, SELLER3] = [1, 2, 3, 4, 5, 6, 7].map(id);
+const [BUYER, SELLER, ADMIN1, ADMIN2, TESTER, SELLER2, SELLER3, SELLER4] = [1, 2, 3, 4, 5, 6, 7, 8].map(id);
 
 const db = new PGlite();
 await db.exec(`
@@ -89,7 +89,7 @@ BEGIN
   END IF;
   RETURN v_found;
 END; $fn$;
-INSERT INTO public.profiles (user_id, full_name) VALUES ('${BUYER}', 'Annie Buyer'), ('${SELLER}', 'Sam Seller'), ('${TESTER}', 'Test Person'), ('${SELLER2}', 'Rita Other'), ('${SELLER3}', 'Lou Lamp');
+INSERT INTO public.profiles (user_id, full_name) VALUES ('${BUYER}', 'Annie Buyer'), ('${SELLER}', 'Sam Seller'), ('${TESTER}', 'Test Person'), ('${SELLER2}', 'Rita Other'), ('${SELLER3}', 'Lou Lamp'), ('${SELLER4}', 'Dot Done');
 INSERT INTO public.user_roles VALUES ('${ADMIN1}', 'admin'), ('${ADMIN2}', 'admin'), ('${BUYER}', 'user');
 INSERT INTO public.test_list VALUES ('${TESTER}');
 `);
@@ -125,7 +125,9 @@ const ids = (rows) => (Array.isArray(rows) ? rows.map((r) => r.item_id) : []);
 // The list.
 const a = await sale();
 await hold(SELLER, CHECK_HOLD);
-const handed = await sale({ title: "Lamp", seller: SELLER3, orderStatus: "handed_over", flag: "The automatic check didn't finish." });
+// DEC-569 review: declutter_complete_handover (20261120184430) moves the order to 'handed_over' AND the item from 'sold'
+// to 'completed'. That is the only handed-over state prod has, so the proof seeds exactly that.
+const handed = await sale({ title: "Lamp", seller: SELLER3, itemStatus: "completed", orderStatus: "handed_over", flag: "The automatic check didn't finish." });
 const approved = await sale({ title: "Rug", approvedAfter: true });
 const clean = await sale({ title: "Mirror", flag: null });
 const live = await sale({ title: "Chair", itemStatus: "live" });
@@ -179,7 +181,25 @@ const s2held = await q(`SELECT count(*)::int AS n FROM public.payout_holds WHERE
 ok(j3?.result === "cleared" && j3.released === false && j3.still_on_hold === true && s2held[0].n === 1,
    "DEC-569 Looks fine never lifts an admin's own hold");
 
-// Refund the buyer -> a problem.
+// DEC-569 review: Looks fine on a handed-over sale (item 'completed'). Its waiting sale keeps the hold on while
+// another sale is cleared, and clearing it last lifts the check's hold.
+const done4 = await sale({ title: "Crib", seller: SELLER4, itemStatus: "completed", orderStatus: "handed_over" });
+const paid4 = await sale({ title: "Stroller", seller: SELLER4 });
+await hold(SELLER4, CHECK_HOLD);
+r = await as(ADMIN1, `SELECT public.declutter_admin_flagged_sale_looks_fine($1) AS j`, [paid4.iid]);
+const j4 = Array.isArray(r) ? r[0].j : r;
+ok(j4?.result === "cleared" && j4.released === false && j4.still_on_hold === true,
+   `DEC-569 review: a handed-over (completed) flagged sale of the seller still waiting keeps the hold (${JSON.stringify(j4)})`);
+r = await as(ADMIN1, `SELECT public.declutter_admin_flagged_sale_looks_fine($1) AS j`, [done4.iid]);
+const j5 = Array.isArray(r) ? r[0].j : r;
+const s4held = await q(`SELECT count(*)::int AS n FROM public.payout_holds WHERE helper_id = $1`, [SELLER4]);
+const s4ok = await q(`SELECT admin_approved_at IS NOT NULL AS ok FROM public.declutter_items WHERE id = $1`, [done4.iid]);
+ok(j5?.result === "cleared" && j5.released === true && s4held[0].n === 0 && s4ok[0]?.ok === true,
+   `DEC-569 review: Looks fine approves a handed-over (completed) sale and lifts the hold (${JSON.stringify(j5)})`);
+rows = await list();
+ok(Array.isArray(rows) && !ids(rows).includes(done4.iid) && !ids(rows).includes(paid4.iid), "DEC-569 review: both cleared sales leave the list");
+
+// Refund the buyer -> a problem (on the handed-over sale, item 'completed').
 r = await as(BUYER, `SELECT public.declutter_admin_flagged_sale_to_problem($1) AS p`, [handed.iid]);
 ok(/not_admin/.test(r?.error ?? ""), "DEC-569 Refund the buyer: a member is refused");
 await q(`INSERT INTO public.user_roles VALUES ($1, 'admin')`, [BUYER]);

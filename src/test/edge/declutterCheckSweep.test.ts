@@ -182,7 +182,8 @@ describe("(b, c) the service key runs the sweep; the seller comes from the claim
 describe("(d, e) the SQL, newest definitions", () => {
   it("reads the newest definitions (floor)", () => {
     // Part 3 F197/F193 (20261109224952) restated it from LIVE, wording only. (declutter_hold_unchecked_listings only)
-    expect(newestFunction("declutter_hold_unchecked_listings").file).toContain("20261109224952");
+    // DEC-569 review (20261207110215) restated it word for word; only the admin alert's link moved to Admin > Declutter.
+    expect(newestFunction("declutter_hold_unchecked_listings").file).toContain("20261207110215");
     expect(newestFunction("declutter_check_sweep_claim").file).toContain("20261101031241");
   });
 

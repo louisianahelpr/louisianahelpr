@@ -1,6 +1,7 @@
 import type { Ref } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * The Filters square at the end of the desktop tabs row, for a Browse whose filter state is not Jobs'
@@ -26,7 +27,8 @@ export function FiltersIconButton({
   onClick: () => void;
   buttonRef?: Ref<HTMLButtonElement>;
   plain?: boolean;
-  /** V-201 (fix queue 12-03 Q3-19): a visible word beside the sliders ("Filters"), so the icon says what it does. */
+  /** V-201 (fix queue 12-03 Q3-19): a visible word beside the sliders ("Filters"), so the icon says what it does. The
+   *  spoken name is in the reader's language too (section.filters / section.filtersActive), so it holds the word. */
   word?: string;
 }) {
   const on = open || count > 0;
@@ -42,7 +44,7 @@ export function FiltersIconButton({
       variant="ghost"
       size={word ? "sm" : "iconCompact"}
       onClick={onClick}
-      aria-label={count > 0 ? `Filters (${count} active)` : "Filters"}
+      aria-label={count > 0 ? wordInLang("section.filtersActive", `Filters (${count} active)`, { n: count }) : wordInLang("section.filters", "Filters")}
       aria-expanded={open}
       data-filters-plain={plain ? "" : undefined}
       className={`relative shrink-0 ${word ? "gap-1.5 px-2" : ""} btn-press focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))] ${look}`}

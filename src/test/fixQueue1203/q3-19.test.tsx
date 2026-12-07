@@ -9,6 +9,7 @@
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   return <DeliverPayoutPromptHost><DeliverViewBody /></DeliverPayoutPromptHost>; |   return <DeliverViewBody />;
  * @mutate src/components/declutter/DeclutterItemCard.tsx |   const areaOnly = away ? null : (item.area_label ?? "").trim() \|\| null; |   const areaOnly = null as string \| null;
  * @mutate src/components/dashboard/browseTasksToolbar/FiltersIconButton.tsx |       {word && <span data-filters-word="" | {false && <span data-filters-word=""
+ * @mutate src/components/dashboard/browseTasksToolbar/FiltersIconButton.tsx | wordInLang("section.filters", "Filters") | "Filters"
  * @mutate src/components/sections/SectionTabs.tsx | aria-hidden title={tr("tabs.nToDo", { n: o.count })} className="h-2 w-2 | aria-hidden className="h-2 w-2
  * @mutate src/components/sections/SectionTabs.tsx |               title={title}\n |
  * @mutate src/components/sections/SectionTabs.tsx |               aria-description={o.hint}\n |
@@ -90,7 +91,7 @@ import { ItemCard } from "@/components/declutter/DeclutterItemCard";
 import { FiltersIconButton } from "@/components/dashboard/browseTasksToolbar/FiltersIconButton";
 import { SectionTabs } from "@/components/sections/SectionTabs";
 import { FreeTabIntro, withTabHints } from "@/components/declutter/declutterTabRow";
-import { t as tEn } from "@/lib/i18n/language";
+import { t as tEn, setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { enDeclBrowse } from "@/lib/i18n/enDeclBrowse";
 import { esDeclutter } from "@/lib/i18n/esDeclutter";
 import type { DeclutterItem } from "@/lib/declutter/api";
@@ -100,6 +101,10 @@ import { esDeclSell } from "@/lib/i18n/esDeclSell";
 import { enCore } from "@/lib/i18n/enCore";
 import { es } from "@/lib/i18n/es";
 import { enGuest } from "@/lib/i18n/enGuest";
+import { enCreateSheets } from "@/lib/i18n/enCreateSheets";
+import { esCreateSheets } from "@/lib/i18n/esCreateSheets";
+import { enNewMember } from "@/lib/i18n/enNewMember";
+import { esNewMember } from "@/lib/i18n/esNewMember";
 
 function show(el: ReactNode) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -211,9 +216,27 @@ describe("Q3-19: Declutter delivery and Browse", () => {
     expect(document.querySelector("[data-card-away]")).not.toBeNull();
   });
 
-  it("V-201: the desktop Filters control says 'Filters' in words beside the sliders", () => {
-    render(<FiltersIconButton plain word="Filters" open={false} count={0} onClick={() => undefined} />);
+  it("V-201: the desktop Filters control says 'Filters' in words beside the sliders", async () => {
+    const first = render(<FiltersIconButton plain word="Filters" open={false} count={0} onClick={() => undefined} />);
     expect(document.querySelector("[data-filters-word]")?.textContent).toBe("Filters");
+    // The spoken name holds the visible word (WCAG 2.5.3): a Spanish reader sees "Filtros" and hears "Filtros".
+    expect(screen.getByRole("button").getAttribute("aria-label")).toBe("Filters");
+    first.unmount();
+    setLang("es");
+    await ensureLangLoaded();
+    try {
+      const word = tEn("decl.filters");
+      expect(word).toBe("Filtros");
+      const es0 = render(<FiltersIconButton plain word={word} open={false} count={0} onClick={() => undefined} />);
+      expect(screen.getByRole("button").getAttribute("aria-label")).toBe("Filtros");
+      es0.unmount();
+      render(<FiltersIconButton plain word={word} open={false} count={2} onClick={() => undefined} />);
+      const label = screen.getByRole("button").getAttribute("aria-label") ?? "";
+      expect(label).toContain("Filtros");
+      expect(label).toContain("2");
+    } finally {
+      __resetLangForTests();
+    }
     expect(src("src/components/declutter/DeclutterBrowseView.tsx")).toMatch(/<FiltersIconButton plain word=\{t\("decl\.filters"\)\}/);
   });
 
@@ -267,6 +290,11 @@ describe("Q3-19: Declutter delivery and Browse", () => {
   it("V-019: the Create button says what it starts", () => {
     expect(enCore["nav.create"]).toBe("Post or sell");
     expect(es["nav.create"]).toBe("Publicar o vender");
+    // Nothing else still sends people to a button called "Create" (owner: nothing stale).
+    expect(enCreateSheets["cz.howTo"]).toBe("Use the arrows to reorder. Hidden sections leave Home, the bottom bar and Post or sell. Nothing is deleted.");
+    expect(esCreateSheets["cz.howTo"]).toBe("Use las flechas para cambiar el orden. Las secciones ocultas salen de Inicio, de la barra de abajo y de Publicar o vender. No se borra nada.");
+    expect(enNewMember["home.gs.tourSub"]).toBe("See where Jobs, Declutter, Post or sell and your messages are.");
+    expect(esNewMember["home.gs.tourSub"]).toBe("Vea dónde están Trabajos, Declutter, Publicar o vender y sus mensajes.");
   });
 
   it("V-205: the signed-out Wanted line is plain words, styled as a link (already fixed by FTU-1305)", () => {

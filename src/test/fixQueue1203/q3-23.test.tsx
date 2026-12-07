@@ -131,8 +131,8 @@ describe("FTU-0510 / FTU-0323: the 'You're hired' sheet is the whole job day, an
   });
 
   it("FTU-0510 (review): Help's answer names the ID step only while the switch is on, in both languages", () => {
-    const en = () => FAQ_SECTIONS.find((s) => s.topic === "Finding Work")!.items.find((i) => i.q.startsWith("Your first job as a Helpr"))!.a;
-    const es = () => FAQ_SECTIONS_ES.find((s) => s.topic === "Finding Work")!.items.find((i) => i.q.startsWith("Su primer trabajo como Helpr"))!.a;
+    const en = () => FAQ_SECTIONS.find((s) => s.topic === "Finding Work")!.items.find((i) => i.q.startsWith("Your first job:"))!.a;
+    const es = () => FAQ_SECTIONS_ES.find((s) => s.topic === "Finding Work")!.items.find((i) => i.q.startsWith("Su primer trabajo:"))!.a;
     setIdentityCheckOn(false);
     expect(en()).toContain("turns on 2 hours before the job starts. When you get there");
     expect(en()).not.toMatch(/\bID\b/);
@@ -161,19 +161,19 @@ describe("FTU-0510 / FTU-0323: the 'You're hired' sheet is the whole job day, an
     expect(elses.length).toBe(2);
   });
 
-  it("FTU-0510: Help has 'Your first job as a Helpr' in both languages, and the confirmed card links to it", () => {
+  it("FTU-0510: Help has 'Your first job: how the day works' in both languages, and the confirmed card links to it", () => {
     const work = FAQ_SECTIONS.find((s) => s.topic === "Finding Work")!;
-    const q = work.items.find((i) => i.q.startsWith("Your first job as a Helpr"));
+    const q = work.items.find((i) => i.q.startsWith("Your first job:"));
     expect(q?.a).toContain("2 hours before the job starts");
     expect(q?.a).toContain("30 minutes after you arrive");
     const es = FAQ_SECTIONS_ES.find((s) => s.topic === "Finding Work")!;
-    expect(es.items.some((i) => i.q.startsWith("Su primer trabajo como Helpr"))).toBe(true);
+    expect(es.items.some((i) => i.q.startsWith("Su primer trabajo:"))).toBe(true);
     const confirmed = code("src/pages/jobs/appliedJobCard/ConfirmedSection.tsx");
     expect(confirmed).toContain("navigate(FIRST_JOB_DAY_HELP_HREF)");
     // The chip opens the question itself: its anchor is this item's place in Finding Work, in both languages.
     expect(FIRST_JOB_DAY_HELP_HREF).toBe("/help#faq-finding-work-q2");
-    expect(work.items[1].q).toBe("Your first job as a Helpr: how the day works");
-    expect(es.items[1].q).toBe("Su primer trabajo como Helpr: cómo es el día");
+    expect(work.items[1].q).toBe("Your first job: how the day works");
+    expect(es.items[1].q).toBe("Su primer trabajo: cómo es el día");
     expect(confirmed).toMatch(/key="how-the-day-works"[\s\S]{0,120}label=\{wordInLang\("jw\.howTheDayWorks", "How the day works"\)\}/);
   });
 });

@@ -21,7 +21,7 @@
  * @mutate src/components/shops/ShopEditView.tsx |  placeholder={t("sed.aboutPlaceholder")} |
  * @mutate src/components/shops/ShopOffersFields.tsx | {t("shb.edit.quotesServicesHint")} | {t("shb.edit.quotesHint")}
  * @mutate src/components/shops/ShopDashboardView.tsx | {` ${tr("shb.dash.welcomeCardFee")}`} | {""}
- * @mutate src/components/shops/ShopDashboardView.tsx | setupFeeKnown && setupFeeCents > 0 && idCheck.settled && idCheck.on | setupFeeKnown && setupFeeCents > 0
+ * @mutate src/hooks/useSellerSetupFeeDue.ts | due: known && cents > 0 && idCheck.settled && idCheck.on, | due: known && cents > 0,
  * @mutate src/components/shops/ShopDashboardView.tsx |         <li>{tr(setupPaused ? "shb.dash.welcomePaidPaused" : "shb.dash.welcomePaid")}</li>\n |
  * @mutate src/components/shops/ShopHoursFields.tsx | {t("sed.hours")} <OptionalMark /> | {t("sed.hours")}
  * @mutate src/components/shops/ShopEditView.tsx | <Label htmlFor="shop-about">{t("sed.about")} <OptionalMark /></Label> | <Label htmlFor="shop-about">{t("sed.about")}</Label><OptionalMark />

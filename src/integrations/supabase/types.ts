@@ -18673,6 +18673,31 @@ export type Database = {
           total_cents: number
         }[]
       }
+      declutter_admin_orders: {
+        Args: { p_include_test?: boolean; p_query: string }
+        Returns: {
+          buyer_id: string
+          buyer_name: string
+          created_at: string
+          handover: string
+          items: string
+          order_id: string
+          paid_at: string
+          payout_cents: number
+          payout_sent_at: string
+          payout_status: string
+          payout_transfer_id: string
+          problem_decision: string
+          problem_status: string
+          refund_status: string
+          refunded_at: string
+          refunded_cents: number
+          seller_id: string
+          seller_name: string
+          status: string
+          total_cents: number
+        }[]
+      }
       declutter_admin_flagged_sales: {
         Args: { p_include_test?: boolean }
         Returns: {

@@ -6,7 +6,7 @@ Items for areas that have not launched (Homes / Rentals, Quotes, Shops) live in 
 **Open work — start here** (Q58). docs/OPEN.md is the ONE open-work list.
 Numbers for everything we test: **[docs/SCOREBOARD.md](SCOREBOARD.md)**.
 
-- **Open: 99** (30 to do, 69 fixed with protection pending; 2253 done). Feeds mirrored in: 70 from the alert ledger, 3 from alert issues (ONE "Fix the test robots" item lists all 16 red overnight checks), 0 from the audit bus (`node scripts/open-sync-trackers.mjs`).
+- **Open: 99** (29 to do, 70 fixed with protection pending; 2253 done). Feeds mirrored in: 70 from the alert ledger, 3 from alert issues (ONE "Fix the test robots" item lists all 16 red overnight checks), 0 from the audit bus (`node scripts/open-sync-trackers.mjs`).
 - **Launch list: 0 left of 34** (0 to do, 0 fixed awaiting proof; owner-approved 2026-10-05). Only these hold TestFlight and launch; see LAUNCH LIST below.
 <!-- live: carried forward verbatim offline; refreshed by node scripts/scoreboard.mjs --write -->
 - **Workflows on main:** 16 red, 11 stale, 4 unknown, 50 green of 81 — [SCOREBOARD](SCOREBOARD.md). _(2026-12-07T01:12Z)_

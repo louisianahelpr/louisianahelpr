@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { report } from "@/lib/errorLogger";
+import { isMissingRpcNamed } from "@/lib/missingRpc";
 import type { GiftCardRow } from "./types";
 import { isUnpaidCheckout } from "./unpaidCheckout";
 
@@ -11,16 +12,34 @@ import { isUnpaidCheckout } from "./unpaidCheckout";
  * must read as a failure, never as "nothing here yet".
  */
 
+// Only while 20261207183228 is not live yet (the web can ship before db-deploy): the old direct read, never naming
+// recipient_email or claim_token, so even then no address the sender didn't type reaches the browser. A typed gift
+// says "your recipient" for that window.
+const SENT_FALLBACK_COLUMNS =
+  "id, donor_id, recipient_id, amount, status, payment_status, message, category, parish, job_id, expires_at, created_at, redeemed_at, occasion, design_id";
+
+/**
+ * FTU-0663 / FTU-1341: the sender's rows come from get_my_sent_gift_cards (newest first). It hands back
+ * recipient_email only when the sender typed it, so a member picked by name never reaches this browser by address;
+ * the sender has no gift_cards SELECT branch any more (migration 20261207183228).
+ */
+async function readSentRows(userId: string): Promise<GiftCardRow[]> {
+  const res = await supabase.rpc("get_my_sent_gift_cards");
+  if (!res.error) return ((res.data ?? []) as unknown) as GiftCardRow[];
+  if (!isMissingRpcNamed(res.error, "get_my_sent_gift_cards")) throw res.error;
+  return unwrap(
+    await supabase
+      .from("gift_cards" as never)
+      .select(SENT_FALLBACK_COLUMNS)
+      .eq("donor_id", userId)
+      .order("created_at", { ascending: false }),
+  ) as unknown as GiftCardRow[];
+}
+
 /** Gift cards I sent, newest first. */
 export async function fetchSentGiftCards(userId: string): Promise<GiftCardRow[]> {
   try {
-    const rows = unwrap(
-      await supabase
-        .from("gift_cards" as never)
-        .select("*")
-        .eq("donor_id", userId)
-        .order("created_at", { ascending: false }),
-    ) as GiftCardRow[];
+    const rows = await readSentRows(userId);
     // FTU-0663: a claimed gift names its recipient as "First L." (get_safe_profiles), not by an email the sender may
     // never have typed. Cosmetic: a failed lookup keeps the rows (CreditCard then says "your recipient").
     const recipientIds = [...new Set(rows.map((r) => r.recipient_id).filter((id): id is string => !!id))];

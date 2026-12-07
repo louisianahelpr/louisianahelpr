@@ -1,6 +1,7 @@
 /**
  * Fix queue 1203, packet Q3-25 (money: gift cards and tips), UI half. Edge half: q3-25.edge.test.ts. The new column
- * (gift_cards.recipient_label) is proved in PGlite: src/test/pglite/giftCardRecipientLabel.pglite.mjs.
+ * (gift_cards.recipient_label) is proved in PGlite: src/test/pglite/giftCardRecipientLabel.pglite.mjs; the sender's
+ * masked list (get_my_sent_gift_cards, no donor RLS branch) in src/test/pglite/giftCardSenderListMasksEmail.pglite.mjs.
  *
  * Red before (origin/train/ftux-1203 53907940df):
  *   V-345      an unpaid checkout (status 'expired', payment 'abandoned') read "Expired" under "Never expires", and the
@@ -11,6 +12,8 @@
  *
  * @mutate src/pages/profile/giftCards/unpaidCheckout.ts | return row.status === "expired" && | return false &&
  * @mutate src/pages/profile/giftCards/CreditCard.tsx |   const sentTo = credit.recipient_label |   const sentTo = credit.recipient_email ?? credit.recipient_label
+ * @mutate src/pages/profile/giftCards/giftCardQueries.ts |   const res = await supabase.rpc("get_my_sent_gift_cards"); |   const res = { error: { code: "PGRST202", message: "", hint: null }, data: null };
+ * @mutate src/pages/profile/giftCards/giftCardQueries.ts |       .select(SENT_FALLBACK_COLUMNS) |       .select("*")
  * @mutate src/pages/profile/giftCards/giftCardQueries.ts | ) as GiftCardRow[]).filter((r) => !isUnpaidCheckout(r)); | ) as GiftCardRow[]);
  */
 import { readFileSync } from "node:fs";
@@ -20,12 +23,23 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import type { ReactNode } from "react";
 
-const db = vi.hoisted(() => ({ giftRows: [] as unknown[], people: [] as Array<{ user_id: string; full_name: string }> }));
+const db = vi.hoisted(() => ({
+  giftRows: [] as unknown[],
+  people: [] as Array<{ user_id: string; full_name: string }>,
+  fromTables: [] as string[],
+  selects: [] as string[],
+  rpcs: [] as string[],
+  sentRpcMissing: false,
+}));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
-    from: () => {
+    from: (table: string) => {
+      db.fromTables.push(table);
       const chain = {
-        select: () => chain,
+        select: (cols: string) => {
+          db.selects.push(cols);
+          return chain;
+        },
         eq: () => chain,
         or: () => chain,
         maybeSingle: async () => ({ data: null, error: null }),
@@ -33,8 +47,17 @@ vi.mock("@/integrations/supabase/client", () => ({
       };
       return chain;
     },
-    rpc: (_fn: string, args: { user_ids: string[] }) =>
-      Promise.resolve({ data: db.people.filter((p) => args.user_ids.includes(p.user_id)), error: null }),
+    rpc: (fn: string, args?: { user_ids: string[] }) => {
+      db.rpcs.push(fn);
+      if (fn === "get_my_sent_gift_cards") {
+        return Promise.resolve(
+          db.sentRpcMissing
+            ? { data: null, error: { code: "PGRST202", message: "Could not find the function public.get_my_sent_gift_cards", hint: null } }
+            : { data: db.giftRows, error: null },
+        );
+      }
+      return Promise.resolve({ data: db.people.filter((p) => (args?.user_ids ?? []).includes(p.user_id)), error: null });
+    },
   },
 }));
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
@@ -59,6 +82,10 @@ const row = (over: Partial<GiftCardRow>): GiftCardRow => ({
 beforeEach(() => {
   db.giftRows = [];
   db.people = [];
+  db.fromTables = [];
+  db.selects = [];
+  db.rpcs = [];
+  db.sentRpcMissing = false;
 });
 
 describe("V-345: an unpaid checkout never reads Expired", () => {
@@ -104,6 +131,24 @@ describe("FTU-0663: the sender's list never shows a picked member's email", () =
   it("FTU-0663: a claimed gift whose name can't be read says your recipient, not the email", () => {
     render(<CreditCard credit={row({ recipient_id: "r1" })} perspective="sent" currentUserId="me" />);
     expect(screen.getByText("to your recipient")).toBeTruthy();
+  });
+
+  it("FTU-0663 / FTU-1341: the sender's list comes from get_my_sent_gift_cards, never a direct gift_cards read", async () => {
+    db.giftRows = [row({ recipient_email: null, recipient_label: "Jane D." })];
+    const rows = await fetchSentGiftCards("me");
+    expect(db.rpcs).toContain("get_my_sent_gift_cards");
+    expect(db.fromTables).not.toContain("gift_cards");
+    expect(rows[0].recipient_label).toBe("Jane D.");
+  });
+
+  it("FTU-0663 / FTU-1341: before the RPC is live, the fallback read never asks for the email or the claim token", async () => {
+    db.sentRpcMissing = true;
+    db.giftRows = [row({ recipient_email: null, claim_token: null })];
+    const rows = await fetchSentGiftCards("me");
+    expect(rows).toHaveLength(1);
+    expect(db.fromTables).toEqual(["gift_cards"]);
+    expect(db.selects).toHaveLength(1);
+    expect(db.selects[0]).not.toMatch(/\*|recipient_email|claim_token/);
   });
 
   it("FTU-0663: control: an email the sender typed themselves still shows", () => {

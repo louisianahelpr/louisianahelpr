@@ -16,7 +16,8 @@
  *
  * `match`: `under` (shown dollars < under), `atLeast` (shown dollars >= atLeast), `types` (the pick's import type is one
  * of these), `ages` (a Kids age band the maker's age covers, giftGuideKidsFilter.ts ageBands), `louisiana` (a Louisiana
- * brand or a Louisiana word in the name). Several keys narrow (AND).
+ * brand or a Louisiana word in the name), `notTypes` / `notWords` (leave out a pick of one of these types, or whose name
+ * matches; V-496). Several keys narrow (AND).
  */
 
 import { SEARCH_PAGE_GUIDES } from "./guideSearchIndex.mjs";
@@ -38,6 +39,16 @@ const GROOMING = ["grooming", "skincare", "soap", "body-wash", "shave", "lotion"
 const KIDS_OUTDOOR = ["backyard-play", "outdoor", "ride-on", "scooter", "sports", "fishing", "binoculars", "rocket", "blaster"];
 const KIDS_CRAFT = ["craft", "art", "slime", "hair-crayons", "putty", "sensory-sand"];
 const KIDS_TECH = ["camera", "audio", "karaoke", "game-console", "digital-pet", "walkie-talkie", "watch", "projector-flashlight"];
+
+/**
+ * V-496 / V-521 (fix queue 1203 Q3-13): the coworker and Secret Santa pages are office gifts, so they leave out what
+ * nobody hands a coworker: hunting and fishing gear, tools, leggings and sleep pants, wrapping supplies (not a gift),
+ * and a few personal items by name. The picks stay on Her and Him; only these two views skip them.
+ */
+const NOT_FOR_THE_OFFICE = {
+  types: ["hunting", "fishing", "knife", "tool", "pants", "pajamas", "gift-wrap"],
+  words: /\b(acne|antiperspirant|deodorant|better than sex|dude wipes|things i love about you|crab boil)\b/i,
+};
 
 /** Every search page's words, in the order the "Popular searches" lists show them (its guides: guideSearchIndex.mjs). */
 const DEFS = [
@@ -118,7 +129,7 @@ const DEFS = [
   { slug: "grilling-gifts-for-dad", lead: "gifts for dad", name: "Grilling & Cooking", h1: "Grilling gifts for dad", match: { types: GRILLING },
     title: "Grilling gifts for dad 2026: cast iron & seasoning | Louisiana Helpr",
     description: "Grilling and cooking gifts for dad: cast iron, seasonings, a Cajun cookbook and outdoor cooking gear from our Gifts for Him guide.",
-    intro: "The grilling, cast iron and cooking gifts on our Gifts for Him guide, for the dad who runs the pit. Each one links to the store." },
+    intro: "These grilling, cast iron and cooking gifts from our Gifts for Him guide are for the dad who runs the pit. Each one links to the store." },
   { slug: "gifts-for-husband", lead: "gifts for husband", name: "Classic Style", h1: "Classic style gifts for your husband", match: { types: STYLE_HIM },
     title: "Gifts for husband 2026: wallets, boots & style | Louisiana Helpr",
     description: "Classic style gifts for your husband or boyfriend: wallets, belts, cufflinks, boots and shirts from our Gifts for Him guide.",
@@ -126,7 +137,7 @@ const DEFS = [
   { slug: "grooming-gifts-for-men", lead: "grooming gifts", name: "For Men", h1: "Grooming gifts for men", match: { types: GROOMING },
     title: "Grooming gifts for men 2026: skincare & shave | Louisiana Helpr",
     description: "Grooming gifts for men: skincare, soap, shave and travel kits from our Gifts for Him guide, each with its price and a store link.",
-    intro: "The grooming, skincare and shave gifts on our Gifts for Him guide. Each one shows its price and links straight to the store." },
+    intro: "These are the grooming, skincare and shave gifts from our Gifts for Him guide. Each one shows its price and links to the store." },
   { slug: "louisiana-gifts-for-him", lead: "louisiana gifts", name: "For Him", h1: "Louisiana gifts for him", match: { louisiana: true },
     title: "Louisiana gifts for him 2026: Cajun, LSU & NOLA | Louisiana Helpr",
     description: "Louisiana Christmas gifts for him: LSU, Saints, Cajun seasoning and New Orleans picks from our Gifts for Him guide.",
@@ -135,23 +146,23 @@ const DEFS = [
   { slug: "gifts-for-toddlers", lead: "gifts for toddlers", name: "Ages 0–2", h1: "Gifts for babies and toddlers (ages 0–2)", match: { ages: ["baby"] },
     title: "Gifts for toddlers 2026: baby & 1-2 year olds | Louisiana Helpr",
     description: "Christmas gifts for babies and toddlers up to age 2, by the age the maker lists, from our Gifts for Kids guide.",
-    intro: "The gifts on our Gifts for Kids guide whose maker recommends them for ages 0 to 2. Each one shows its price and links to the store." },
+    intro: "These are the gifts from our Gifts for Kids guide that the maker says are right for ages 0 to 2. Each one shows its price and links to the store." },
   { slug: "gifts-for-kids-ages-3-5", lead: "gifts for kids", name: "Ages 3–5", h1: "Gifts for kids ages 3–5", match: { ages: ["3-5"] },
     title: "Gifts for kids ages 3-5: Christmas 2026 ideas | Louisiana Helpr",
     description: "Christmas gifts for preschoolers ages 3 to 5, by the age the maker lists, from our Gifts for Kids guide.",
-    intro: "The gifts on our Gifts for Kids guide whose maker recommends them for ages 3 to 5. Each one shows its price and links to the store." },
+    intro: "These are the gifts from our Gifts for Kids guide that the maker says are right for ages 3 to 5. Each one shows its price and links to the store." },
   { slug: "gifts-for-kids-ages-6-8", lead: "gifts for kids", name: "Ages 6–8", h1: "Gifts for kids ages 6–8", match: { ages: ["6-8"] },
     title: "Gifts for kids ages 6-8: Christmas 2026 ideas | Louisiana Helpr",
     description: "Christmas gifts for kids ages 6 to 8, by the age the maker lists, from our Gifts for Kids guide, each with its price.",
-    intro: "The gifts on our Gifts for Kids guide whose maker recommends them for ages 6 to 8. Each one shows its price and links to the store." },
+    intro: "These are the gifts from our Gifts for Kids guide that the maker says are right for ages 6 to 8. Each one shows its price and links to the store." },
   { slug: "gifts-for-kids-ages-9-12", lead: "gifts for kids", name: "Ages 9–12", h1: "Gifts for kids ages 9–12", match: { ages: ["9-12"] },
     title: "Gifts for kids ages 9-12 & tweens: Christmas 2026 | Louisiana Helpr",
     description: "Christmas gifts for kids and tweens ages 9 to 12, by the age the maker lists, from our Gifts for Kids guide.",
-    intro: "The gifts on our Gifts for Kids guide whose maker recommends them for ages 9 to 12. Each one shows its price and links to the store." },
+    intro: "These are the gifts from our Gifts for Kids guide that the maker says are right for ages 9 to 12. Each one shows its price and links to the store." },
   { slug: "gifts-for-teens", lead: "gifts for teens", name: "Ages 13+", h1: "Gifts for teens", match: { ages: ["teens"] },
     title: "Gifts for teens 2026: Christmas ideas for 13+ | Louisiana Helpr",
     description: "Christmas gifts for teens 13 and up, by the age the maker lists, from our Gifts for Kids guide, each with its price.",
-    intro: "The gifts on our Gifts for Kids guide whose maker recommends them for teens. Each one shows its price and links to the store." },
+    intro: "These are the gifts from our Gifts for Kids guide that the maker says are right for teens. Each one shows its price and links to the store." },
   { slug: "kids-gifts-under-25", lead: "kids gifts", name: "Under $25", h1: "Kids gifts under $25", match: { under: 25 },
     title: "Kids gifts under $25: Christmas 2026 ideas | Louisiana Helpr",
     description: "Christmas gifts for kids under $25: books, crafts, plush and stocking stuffers from our Gifts for Kids guide, each with its price.",
@@ -177,14 +188,14 @@ const DEFS = [
     title: "Stocking stuffers under $10: 2026 ideas for all | Louisiana Helpr",
     description: "Stocking stuffers under $10 for her, him and kids, from our three gift guides, each with its price and a link to the store.",
     intro: "Every gift under $10 on our Gifts for Her, Gifts for Him and Gifts for Kids guides, in one list. Each one links to the store." },
-  { slug: "secret-santa-gifts-under-25", lead: "secret santa gifts", name: "Under $25", h1: "Secret Santa and white elephant gifts under $25", match: { under: 25 },
+  { slug: "secret-santa-gifts-under-25", lead: "secret santa gifts", name: "Under $25", h1: "Secret Santa and white elephant gifts under $25", match: { under: 25, notTypes: NOT_FOR_THE_OFFICE.types, notWords: NOT_FOR_THE_OFFICE.words },
     title: "Secret Santa & white elephant gifts under $25 | Louisiana Helpr",
     description: "Secret Santa and white elephant gifts under $25 for coworkers, friends and family, from our Her and Him guides, each with its price.",
-    intro: "Every gift under $25 on our Gifts for Her and Gifts for Him guides, for the office Secret Santa or a white elephant swap." },
-  { slug: "gifts-for-coworkers-under-15", lead: "gifts for coworkers", name: "Under $15", h1: "Gifts for coworkers under $15", match: { under: 15 },
+    intro: "These gifts under $25 from our Gifts for Her and Gifts for Him guides work for an office Secret Santa or a white elephant swap." },
+  { slug: "gifts-for-coworkers-under-15", lead: "gifts for coworkers", name: "Under $15", h1: "Gifts for coworkers under $15", match: { under: 15, notTypes: NOT_FOR_THE_OFFICE.types, notWords: NOT_FOR_THE_OFFICE.words },
     title: "Gifts for coworkers under $15: Christmas 2026 | Louisiana Helpr",
     description: "Small Christmas gifts for coworkers under $15, from our Gifts for Her and Gifts for Him guides, each with its price and store link.",
-    intro: "Every gift under $15 on our Gifts for Her and Gifts for Him guides, easy to pick up for the whole office. Each links to the store." },
+    intro: "Office-friendly gifts under $15, picked from our Gifts for Her and Gifts for Him guides. Each one links to the store." },
   { slug: "louisiana-christmas-gifts", lead: "louisiana", name: "Christmas Gifts", h1: "Louisiana Christmas gifts", match: { louisiana: true },
     title: "Louisiana Christmas gifts 2026: Cajun, LSU & NOLA | Louisiana Helpr",
     description: "Louisiana Christmas gifts for her, him and kids: Cajun books, LSU and Saints gear, New Orleans jewelry and Louisiana food gifts.",

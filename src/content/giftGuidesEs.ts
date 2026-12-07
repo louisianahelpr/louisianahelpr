@@ -146,8 +146,8 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   cyberMondayRow: (today: boolean) => (today ? "Ofertas y códigos de Cyber Monday, hoy" : "Ofertas y códigos de Cyber Monday"),
   helpr: {
     title: "¿No tiene tiempo para envolver?",
-    body: "Contrate a un vecino de la zona (un Helpr) para envolver regalos, armar juguetes o colgar las luces. Publicar es gratis y usted pone el precio.",
-    cta: "Publicar un trabajo",
+    body: "Contrate a un vecino de la zona (un Helpr) para envolver sus regalos. Publicar es gratis y usted pone el precio.",
+    cta: "Publicar un trabajo de envolver regalos",
   },
   myListLabel: "Mi lista",
   myListEmpty: "Toque un corazón en cualquier guía o regalo para guardarlo aquí.",
@@ -275,4 +275,7 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
     "Gift set": "Set de regalos",
     Product: "Uno de sus productos",
   },
+  searchStockingSection: "Menos de $10",
+  priceSectionTo: (lo: number, hi: number) => `$${lo}–$${hi}`,
+  kidAgeLine: (min: number, max?: number) => (max === undefined ? `${min} años o más` : `De ${min} a ${max} años`),
 };

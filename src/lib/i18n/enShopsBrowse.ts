@@ -549,6 +549,8 @@ export const enShopsBrowse = {
   "shb.faqs.loadFailed": "We couldn't load this shop's questions.",
   "shb.flyer.order": "Order and message us on Louisiana Helpr",
   "shb.flyer.search": "Or search \"{name}\" in the app",
+  "shb.soon.browseJobs": "Browse Jobs",
+  "shb.soon.browseDeclutter": "Browse Declutter",
 } as const;
 
 addEnglish(enShopsBrowse);

@@ -3,7 +3,7 @@
  * (docs/specs/local-shops-prep.md; migration 20261017061155_shops_profiles).
  * Plain words only: no codes reach the member.
  */
-import { t, useLanguage } from "@/lib/i18n/language";
+import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { BadgeCheck, FileCheck2, IdCard, Landmark, ShieldCheck, Star, Store } from "lucide-react";
@@ -218,9 +218,15 @@ function ShopsOpensSoon({ title, backTo, sectionRoot }: { title: string; backTo?
       title={tr("soon.full")} /* the menu's word, F139 (owner's UI audit 11-09) */
       body={tr("shb.soonBody")}
       action={
-        <Button asChild variant="outline" size="sm">
-          <Link to="/home">{t("nav.goHome")}</Link>
-        </Button>
+        // FTU-0897: the same two ways on as Homes' Coming soon, so the two closed sections read as siblings.
+        <div className="flex flex-wrap justify-center gap-2" data-shops-soon-links="">
+          <Button asChild variant="outline" size="sm">
+            <Link to="/jobs">{tr("shb.soon.browseJobs")}</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link to="/declutter">{tr("shb.soon.browseDeclutter")}</Link>
+          </Button>
+        </div>
       }
     />
   );

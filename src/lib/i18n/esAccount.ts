@@ -515,4 +515,5 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "acct.strikesNoExpiry": "Las faltas de la cuenta no vencen. Se quedan en su registro a menos que nuestro equipo quite una porque fue un error.",
   "acct.help.getHelpNow": "Obtener ayuda ahora",
   "acct.help.answers": "Buscar una respuesta rápida",
+  "acct.help.openFailed": "La ayuda no se abrió. Toque Ayuda para intentarlo otra vez.",
 };

@@ -522,4 +522,6 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.faqs.loadFailed": "No pudimos cargar las preguntas de esta tienda.",
   "shb.flyer.order": "Haga su pedido y escríbanos en Louisiana Helpr",
   "shb.flyer.search": "O busque \"{name}\" en la app",
+  "shb.soon.browseJobs": "Ver Trabajos",
+  "shb.soon.browseDeclutter": "Ver Declutter",
 };

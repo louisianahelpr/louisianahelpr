@@ -28,6 +28,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { safeStorage } from "@/lib/safeStorage";
 import { fetchDropStates, fetchDroppedIntoBudget, fetchItemWays, fetchLiveItems, fetchMapPins, fetchPhotos, fetchWatching, type DeclutterItem } from "@/lib/declutter/api";
 import { useWatchToggle } from "./useWatchToggle";
+import { SectionNewcomerSubtitle } from "@/components/sections/sectionNewcomerLazy";
 import { fetchSaveCounts, shownSaves } from "@/lib/declutter/saveCounts";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { DISTANCE_CHOICES, nearestFirst } from "@/lib/declutter/distance";
@@ -571,8 +572,10 @@ export function DeclutterBrowse({ userId, chrome, top, fab, after }: { userId: s
   }
 
   const head = chrome(header);
+  // FTU-0167: Browse says what Declutter is until this member has listed or bought (lazy chunk, off first paint).
+  const newcomer = member ? <SectionNewcomerSubtitle section="declutter" /> : undefined;
   return (
-    <SectionScreen section="declutter" title="Declutter" globalSearch={false} search={head.search} mine={head.mine} fab={fab} tabs={head.tabs} homeBack={!member}>
+    <SectionScreen section="declutter" title="Declutter" subtitle={newcomer} globalSearch={false} search={head.search} mine={head.mine} fab={fab} tabs={head.tabs} homeBack={!member}>
       <div ref={fill.ref} className="contents" />
       {top}
       <div ref={resultsTopRef} data-browse-results-top="" className="scroll-mt-28" aria-hidden />

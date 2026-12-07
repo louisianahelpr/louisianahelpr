@@ -552,6 +552,7 @@ export const enAccount = {
   "acct.strikesNoExpiry": "Account strikes don't expire. They stay on your record unless our team takes one off because it was a mistake.",
   "acct.help.getHelpNow": "Get help now",
   "acct.help.answers": "Find a quick answer",
+  "acct.help.openFailed": "Help didn't open. Tap Help to try again.",
 } as const;
 
 addEnglish(enAccount);

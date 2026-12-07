@@ -41,6 +41,7 @@ export function SectionScreen({
   showAdd = true,
   add,
   homeBack = false,
+  subtitle,
   children,
 }: {
   /**
@@ -50,6 +51,8 @@ export function SectionScreen({
    * Browse passes it. BackButton already loads with AppTopBar (PageTitleBar draws it), so it costs /home nothing.
    */
   homeBack?: boolean;
+  /** FTU-0167: drawn under the top bar's title row (AppTopBar `subtitle`). */
+  subtitle?: ReactNode;
   /** A section screen (not Home): draws the Explore header (chips row, tabs, search) above the scroll column. */
   section?: SectionKey;
   /** Omit on Home: the logo shows instead. */
@@ -102,7 +105,7 @@ export function SectionScreen({
         {section && (
           // py/gap = JobsSection's header stack (section-shell-alignment): the bar, 4px, the tabs, 4px, the search.
           <div data-explore-header="" className="explore-header page-measure w-full shrink-0 flex flex-col gap-1">
-            <AppTopBar title={title} explore section={section} search={barSearch} mine={mine} showAdd={showAdd} add={add} backHome={guestFrame && homeBack} />
+            <AppTopBar title={title} explore section={section} search={barSearch} mine={mine} showAdd={showAdd} add={add} backHome={guestFrame && homeBack} subtitle={subtitle} />
             {tabs}
             {globalSearch && <ExploreSearchEntry />}
           </div>
@@ -111,7 +114,7 @@ export function SectionScreen({
   );
   const content = (
         <>
-          {!section && <AppTopBar title={title} search={search} mine={mine} />}
+          {!section && <AppTopBar title={title} search={search} mine={mine} subtitle={subtitle} />}
           <div className={`flex min-h-full flex-col gap-4 pt-1 ${fab ? "pb-[88px]" : "pb-6"}`}>
             <HeaderSearchSlot.Provider value={slotted ? slotEl : null}>{children}</HeaderSearchSlot.Provider>
           </div>

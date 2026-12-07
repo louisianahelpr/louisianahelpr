@@ -24,7 +24,7 @@
  * @mutate src/components/declutter/DeclutterHomeView.tsx |   const sellingQ = mineSearch.tab === view ? mineSearch.q : ""; |   const sellingQ = mineSearch.q;
  * @mutate src/components/declutter/DeclutterHomeView.tsx | : <ExploreSearchEntry variant="icon" /> } | : <ExploreSearchEntry /> }
  * @mutate src/components/declutter/DeclutterHomeView.tsx | : <ExploreSearchEntry variant="icon" /> } | : undefined }
- * @mutate src/components/declutter/DeclutterBrowseView.tsx | <SectionScreen section="declutter" title="Declutter" globalSearch={false} | <SectionScreen section="declutter" title="Declutter"
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx | title="Declutter" subtitle={newcomer} globalSearch={false} | title="Declutter" subtitle={newcomer}
  * @mutate src/components/declutter/DeclutterHomeView.tsx |                   <p data-listing-status={item.status} title={statusLine}\n |                   <p data-listing-status={item.status}>{sellerStatusLabel(item)}</p><p data-listing-status={item.status} title={statusLine}\n
  * @mutate src/components/declutter/DeclutterMineViews.tsx | pb-1 pl-3 pr-10 [mask-image:linear-gradient(to_right,#000_calc(100%-40px),transparent)] | pb-1 px-3
  * @mutate src/components/declutter/DeclutterMineViews.tsx | pb-1 pl-3 pr-10 [mask-image:linear-gradient(to_right,#000_calc(100%-40px),transparent)] | pb-1 pl-3 pr-3 [mask-image:linear-gradient(to_right,#000_calc(100%-40px),transparent)]

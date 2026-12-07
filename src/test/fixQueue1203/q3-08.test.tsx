@@ -8,6 +8,9 @@
  * @mutate src/components/help/HelpEntryPanel.tsx | {wordInLang("acct.help.getHelpNow", "Get help now")} | Get help now
  * @mutate src/components/rentals/rentalsUi.tsx |             <Link to="/jobs">{t("homes.soon.browseJobs")}</Link> |             <Link to="/home">{t("homes.soon.browseJobs")}</Link>
  * @mutate src/components/rentals/rentalsUi.tsx |       title={t("soon.full")} |       title="Coming soon"
+ * @mutate src/lib/i18n/enRentalsGate.ts | apartment to rent from its local owner | apartment to rent or buy from its local owner
+ * @mutate src/components/shops/shopsUi.tsx |             <Link to="/jobs">{tr("shb.soon.browseJobs")}</Link> |             <Link to="/home">{tr("nav.goHome")}</Link>
+ * @mutate src/components/shops/shopsUi.tsx |             <Link to="/declutter">{tr("shb.soon.browseDeclutter")}</Link> |             <Link to="/home">{tr("shb.soon.browseDeclutter")}</Link>
  * @mutate src/pages/info/giftGuides/printables/Printables.tsx | {busy === f.href ? W.downloading : <>{f.label}{"\u00a0›"}</>} | {f.label}{"\u00a0›"}
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -25,7 +28,7 @@ import { enCreateSheets } from "@/lib/i18n/enCreateSheets";
 import { esCreateSheets } from "@/lib/i18n/esCreateSheets";
 
 const st = vi.hoisted(() => ({ rentals: false }));
-vi.mock("@/hooks/useFeature", () => ({ useFeature: () => st.rentals }));
+vi.mock("@/hooks/useFeature", () => ({ useFeature: () => st.rentals, useFeatureStatus: () => ({ on: st.rentals, settled: true, lastAnswer: st.rentals, failed: false, tryAgain: () => undefined }) }));
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: null, isReady: true }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: null, isAdmin: false }) }));
 vi.mock("@/pages/home/homeDashboard/homeMoney", () => ({ useHomeMoney: () => ({ coming: null, held: null }) }));
@@ -47,6 +50,7 @@ vi.mock("@/components/AppPage", () => ({
 }));
 
 import { RentalsGate } from "@/components/rentals/rentalsUi";
+import { ShopsGate } from "@/components/shops/shopsUi";
 import { HelpEntry } from "@/components/help/HelpEntry";
 import Printables from "@/pages/info/giftGuides/printables/Printables";
 import { PRINTABLES } from "@/content/printables";
@@ -122,11 +126,36 @@ describe("Q3-08", () => {
   it("FTU-0897: Homes' Coming soon screen says what Homes is and offers Browse Jobs and Browse Declutter, never Go to Home", () => {
     wrap(<RentalsGate sectionRoot skeleton={<p>loading</p>}><p>inside</p></RentalsGate>);
     expect(screen.getByText("Coming soon")).toBeTruthy();
-    expect(screen.getByText(/^Homes is where you'll find a house or apartment to rent or buy from its local owner, or list your own\. It opens soon\./)).toBeTruthy();
+    expect(screen.getByText(/^Homes is where you'll find a house or apartment to rent from its local owner, or list your own\. It opens soon\./)).toBeTruthy();
     expect(screen.getByRole("link", { name: "Browse Jobs" }).getAttribute("href")).toBe("/jobs");
     expect(screen.getByRole("link", { name: "Browse Declutter" }).getAttribute("href")).toBe("/declutter");
     expect(screen.queryByRole("link", { name: "Go to Home" })).toBeNull();
     expect(code("src/components/rentals/rentalsUi.tsx")).not.toMatch(/Go to Dashboard/);
+    // Homes is rentals (docs/specs/landlord-hub-prep.md row 1): nothing promises buying a home.
+    expect(screen.queryByText(/rent or buy/)).toBeNull();
+  });
+
+  it("FTU-0897: Shops' Coming soon offers the same Browse Jobs and Browse Declutter as Homes, never Go to Home (both gates siblings)", () => {
+    wrap(<ShopsGate title="Shops" skeleton={<p>loading</p>}><p>inside</p></ShopsGate>, "/shops");
+    expect(screen.getByText("Coming soon")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Browse Jobs" }).getAttribute("href")).toBe("/jobs");
+    expect(screen.getByRole("link", { name: "Browse Declutter" }).getAttribute("href")).toBe("/declutter");
+    expect(screen.queryByRole("link", { name: "Go to Home" })).toBeNull();
+    cleanup();
+    wrap(<RentalsGate sectionRoot skeleton={<p>loading</p>}><p>inside</p></RentalsGate>);
+    expect(screen.getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([["Browse Jobs", "/jobs"], ["Browse Declutter", "/declutter"]]);
+  });
+
+  it("FTU-0897: in Español both gates say Ver Trabajos and Ver Declutter, and Homes only rents", async () => {
+    setLang("es");
+    await ensureLangLoaded();
+    wrap(<ShopsGate title="Tiendas" skeleton={<p>loading</p>}><p>inside</p></ShopsGate>, "/shops");
+    expect(screen.getByRole("link", { name: "Ver Trabajos" }).getAttribute("href")).toBe("/jobs");
+    expect(screen.getByRole("link", { name: "Ver Declutter" }).getAttribute("href")).toBe("/declutter");
+    cleanup();
+    wrap(<RentalsGate sectionRoot skeleton={<p>loading</p>}><p>inside</p></RentalsGate>);
+    expect(screen.getByText(/^En Casas va a encontrar una casa o un apartamento para alquilar directamente a su dueño local, o publicar el suyo\./)).toBeTruthy();
+    expect(screen.queryByText(/comprar directamente/)).toBeNull();
   });
 
   it("FTU-0900: in Español the Homes gate is Spanish: Casas, Muy pronto, its line and both buttons", async () => {

@@ -1,4 +1,5 @@
 import type { OpenProblem, ProblemReason } from "@/lib/declutter/handover";
+import { isCheckProblem } from "@/lib/declutter/checkProblem";
 import type { MsgKey } from "@/lib/i18n/en";
 import { t, useLanguage } from "@/lib/i18n/language";
 import { decideByWords } from "@/lib/declutter/decideBy";
@@ -60,8 +61,9 @@ export function ProblemOpenNote({ problem, side, answered = false, delivery = fa
   // A buyer's no-show report the seller answered (declutter_answer_no_show): whose report it is, and who answered it.
   const noShowByBuyer = problem.reporter_side === "buyer" && problem.reason === "no_show";
   const noShowAnswered = answered && noShowByBuyer;
-  // Nobody's report: a sale held 60 days with nobody speaking (20261031004529).
-  const reported = problem.reporter_side === "system" ? t("dpr.system")
+  // Nobody's report: a sale held 60 days with nobody speaking (20261031004529), or (DEC-569 review) a sold listing an
+  // admin sent to Problems after its check, which has its own words and never says "60 days".
+  const reported = problem.reporter_side === "system" ? (isCheckProblem(problem) ? t("dpr.systemCheck") : t("dpr.system"))
     : noShowAnswered ? noShowAnsweredWords(side, delivery)
     : noShowByBuyer ? noShowWords(side, delivery)
     // Area 06 L11 (11-18): "Something else, reported by you." read oddly; a report with no named reason says who reported it.

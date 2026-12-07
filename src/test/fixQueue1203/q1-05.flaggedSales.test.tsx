@@ -120,7 +120,7 @@ describe("DEC-569: a sold listing that failed its check can be paid or refunded 
     expect(admin).toMatch(/<DeclutterFlaggedSalesCard includeTest=\{showTest\} \/>/);
     const problems = blankComments(readFileSync("src/components/admin/settings/DeclutterProblemsCard.tsx", "utf8"));
     expect(problems).toContain('{row.reporter_side === "system" ? systemHeading(row.note) :');
-    expect(problems).toContain('note.startsWith("Our automatic check flagged") ? "Failed its check after it sold · sent by an admin"');
+    expect(problems).toContain('isCheckProblem({ reporter_side: "system", note }) ? "Failed its check after it sold · sent by an admin"');
     const holds = readFileSync("src/components/admin/adminPayoutBatches/HoldsWithNoJobPay.tsx", "utf8");
     expect(holds).toContain("To refund the buyer instead, use Sales waiting on a check in Admin, Declutter.");
   });
@@ -137,8 +137,9 @@ describe("DEC-569: a sold listing that failed its check can be paid or refunded 
     const toProblem = def("declutter_admin_flagged_sale_to_problem");
     expect(toProblem).toMatch(/INSERT INTO public\.declutter_problems[\s\S]*VALUES \(o\.id, NULL, 'system', 'other',/);
     expect(toProblem).toMatch(/ON CONFLICT \(order_id\) WHERE status = 'open' DO NOTHING/);
-    // The same note the Problems card heading reads.
-    expect(toProblem).toContain("Our automatic check flagged");
+    // The same note the Problems card heading reads (CHECK_PROBLEM_NOTE_START), with no flag in it (DEC-569 review).
+    expect(toProblem).toContain("'Louisiana Helpr is taking a second look at this item before the sale goes ahead.");
+    expect(toProblem).not.toMatch(/INSERT INTO public\.declutter_problems[\s\S]{0,400}ai_flag_reason[\s\S]{0,200}RETURNING id INTO v_problem/);
     const fine = def("declutter_admin_flagged_sale_looks_fine");
     expect(fine).toMatch(/IF v_others = 0 AND v_hold LIKE 'Declutter: the automatic check%' THEN\s+v_released := COALESCE\(public\.admin_release_payout_hold\(v_item\.seller_id\), false\);/);
     expect(fine).toMatch(/v_uid IN \(v_item\.seller_id, v_order\.buyer_id\)/);

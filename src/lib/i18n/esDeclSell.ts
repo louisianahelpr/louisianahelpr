@@ -572,4 +572,5 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "ddv.q118.endReturnedHeld": "Se le devolvió al vendedor. Su pago está en espera mientras nuestro equipo revisa algo.",
   "dpr.dec.redeliver.buyer": "La venta sigue, y la entrega vuelve a estar disponible para otro Helpr. Su dinero espera hasta que se entregue.",
   "dpr.dec.redeliver.seller": "La venta sigue con otro Helpr. Le avisaremos la nueva hora de recogida.",
+  "dpr.systemCheck": "Nuestro equipo está revisando este artículo otra vez antes de que siga la venta.",
 };

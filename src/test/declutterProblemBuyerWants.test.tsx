@@ -11,7 +11,7 @@
  * @mutate src/components/declutter/DeclutterProblemForm.tsx | const asksWants = side === "buyer" && !!reason && WANTS_REASONS.includes(reason); | const asksWants = false;
  * @mutate src/components/declutter/DeclutterProblemForm.tsx | const WANTS_REASONS: readonly ProblemReason[] = ["damaged", "not_as_described", "other"]; | const WANTS_REASONS: readonly ProblemReason[] = ["damaged", "not_as_described", "other", "safety"];
  * @mutate src/components/declutter/DeclutterProblemOpen.tsx | {problem.reporter_side === "buyer" && problem.buyer_wants && ( | {false && (
- * @mutate src/lib/declutter/handover.ts | .select("id, order_id, reporter_side, reason, buyer_wants, decide_by") | .select("id, order_id, reporter_side, reason, decide_by")
+ * @mutate src/lib/declutter/handover.ts | .select("id, order_id, reporter_side, reason, buyer_wants, decide_by, note") | .select("id, order_id, reporter_side, reason, decide_by, note")
  */
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -81,7 +81,7 @@ describe("F360a: Refund me or Swap / fix it", () => {
   });
 
   it("the open-problems read asks for the column; the migration is buyer-only and grants no UPDATE", () => {
-    expect(code("src/lib/declutter/handover.ts")).toContain('.from("declutter_problems").select("id, order_id, reporter_side, reason, buyer_wants, decide_by")');
+    expect(code("src/lib/declutter/handover.ts")).toContain('.from("declutter_problems").select("id, order_id, reporter_side, reason, buyer_wants, decide_by, note")');
     const sql = readFileSync(resolve(REPO, "supabase/migrations/20261111204024_declutter_problem_buyer_wants.sql"), "utf8");
     expect(sql).toContain("p.reporter_id IS DISTINCT FROM v_uid OR p.reporter_side <> 'buyer'");
     expect(sql).toContain("REVOKE ALL ON FUNCTION public.declutter_problem_set_wants(uuid, text) FROM PUBLIC, anon;");

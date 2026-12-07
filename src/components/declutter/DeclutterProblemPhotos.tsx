@@ -14,6 +14,7 @@ import { FallbackImg } from "./FallbackImg";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclRefund";
 
 /** Adds the chosen files to `current`, keeping at most PROBLEM_PHOTO_MAX and only images. */
 export function addProblemPhotos(current: File[], chosen: FileList | File[] | null): File[] {
@@ -43,8 +44,8 @@ export function ProblemPhotoPicker({ files, onChange, disabled = false, fieldLab
       <ul className="flex flex-wrap gap-2">
         {previews.map((src, i) => (
           <li key={src} className="relative h-20 w-20">
-            <FallbackImg src={src} alt={`Photo ${i + 1}`} className="h-full w-full rounded-xl bg-photo-empty object-cover" />
-            <Button type="button" variant="ghost" size="iconCompact" aria-label={`Remove photo ${i + 1}`} disabled={disabled}
+            <FallbackImg src={src} alt={t("drf.photo.n", { n: i + 1 })} className="h-full w-full rounded-xl bg-photo-empty object-cover" />
+            <Button type="button" variant="ghost" size="iconCompact" aria-label={t("drf.photo.remove", { n: i + 1 })} disabled={disabled}
               className="absolute -right-2 -top-2 [&_svg]:size-4"
               onClick={() => onChange(files.filter((_, j) => j !== i))}>
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-background/90 text-foreground shadow" aria-hidden>
@@ -58,7 +59,7 @@ export function ProblemPhotoPicker({ files, onChange, disabled = false, fieldLab
             <AddPhotoTile disabled={disabled} onClick={() => document.getElementById(id)?.click()}
               className="gap-1 text-ds-12 font-semibold text-[hsl(var(--bark))] dark:text-foreground">
               <Camera className="h-5 w-5" aria-hidden />
-              Add a photo
+              {t("drf.photo.add")}
             </AddPhotoTile>
           </li>
         )}

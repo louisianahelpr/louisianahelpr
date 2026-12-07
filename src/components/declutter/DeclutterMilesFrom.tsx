@@ -75,6 +75,26 @@ export function DeclutterNearYou({ ask, maxMiles, closest, onChange }: { ask: Or
 }
 
 /**
+ * DEC-003: when the cards' miles come from a ZIP code, a saved place or the parish (not the device), Browse says from
+ * where ("Miles from 70501"), with Change (opens Filters at Distance), so "12 mi" is never a mystery. The device case is
+ * DeclutterNearYou's; with no position at all the cards name the town instead. Guard: src/test/fixQueue1203/q3-42.test.tsx.
+ */
+export function DeclutterMilesOrigin({ ask, onChange }: { ask: OriginAsk; onChange: () => void }) {
+  useLanguage();
+  const { origin } = ask;
+  if (origin.status !== "ready" || origin.source === "device" || ask.fromSavedSearch === true) return null;
+  return (
+    <div data-miles-origin={origin.source} className="flex min-h-11 items-center gap-1.5 text-ds-13 text-muted-foreground">
+      <MapPin className="h-4 w-4 shrink-0" aria-hidden />
+      <span className="min-w-0">{milesFromWords(ask)}</span>
+      <Button type="button" variant="link" size="sm" data-miles-origin-change="" className="shrink-0 px-1 text-ds-13 font-semibold" onClick={onChange}>
+        {t("decl.loc.change")}
+      </Button>
+    </div>
+  );
+}
+
+/**
  * DEC-010: a saved search opened from its row measures "within N mi" from where it was saved, so the page says so, with
  * Use my location beside it. With a distance in the link and no position at all, the distance is not silently dropped:
  * the line says what would turn it on. Nothing otherwise. Guard: src/test/fixQueue1203/q4-43.test.tsx.

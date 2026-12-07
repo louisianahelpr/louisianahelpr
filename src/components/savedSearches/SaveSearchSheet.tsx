@@ -6,6 +6,8 @@ import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction } from 
 import { Switch } from "@/components/ui/switch";
 import { report } from "@/lib/errorLogger";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enSearch";
 import { createSavedSearch, extrasAsColumns, fetchSavedSearches, sameSearch, savedSearchSaveError, defaultName, filterWords, SECTION_LABEL, type SavedSearchSection, type SearchDraft } from "@/lib/savedSearches";
 
 export const SAVED_SEARCHES_KEY = ["saved-searches"] as const;
@@ -36,6 +38,7 @@ export function SaveSearchSheet({
   onSaved?: (d: SearchDraft) => void;
 }) {
   const qc = useQueryClient();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [section, setSection] = useState<SavedSearchSection>(draft.section);
   const [email, setEmail] = useState(true);
@@ -122,9 +125,10 @@ export function SaveSearchSheet({
           <div className="flex items-center gap-3 px-4 py-3 min-h-[56px] border-b border-border">
             <span className="flex-1 min-w-0">
               <span className="block font-sans font-semibold text-ds-15">In the app</span>
-              {/* Q2464: a Declutter search alerts as Wanted matches (deliver_saved_search_item_alerts); a Jobs search as New job alerts (FTU-0487 renamed the row). */}
+              {/* Q2464: a Declutter search alerts as Wanted matches (deliver_saved_search_item_alerts); a Jobs search as New job alerts (FTU-0487 renamed the row).
+                  DEC-035 / FTU-0209: the line says what happens and names the Settings row by its real name. */}
               <span className="block font-sans text-ds-13 text-muted-foreground">
-                {section === "declutter" ? "Follows Wanted matches in your notification settings" : "Follows New job alerts in your notification settings"}
+                {section === "declutter" ? t("srch.ss.appDecl") : t("srch.ss.appJobs")}
               </span>
             </span>
             <span className="font-sans font-semibold text-ds-13 text-muted-foreground">On</span>

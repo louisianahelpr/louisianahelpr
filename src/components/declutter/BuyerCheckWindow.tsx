@@ -12,6 +12,8 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchMyHandover } from "@/lib/declutter/handover";
 import { checkWindowEnds, orderWhen } from "@/lib/declutter/timeLeft";
 import { ProblemForm } from "./DeclutterProblemForm";
+import { t, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclRefund";
 
 /** When the buyer's 24 hours end, from the handover row (the same key the order card reads); null once over. */
 export function useBuyerCheckWindow(orderId: string, enabled: boolean): string | null {
@@ -20,12 +22,13 @@ export function useBuyerCheckWindow(orderId: string, enabled: boolean): string |
 }
 
 export function BuyerCheckWindow({ orderId }: { orderId: string }) {
+  useLanguage();
   const endsAt = useBuyerCheckWindow(orderId, true);
   if (!endsAt) return null;
   return (
     <div className="space-y-2 border-t border-border pt-3" data-check-window="">
-      <p className="text-sm font-semibold">Check it over: you can report a problem until {orderWhen(endsAt)}.</p>
-      <p className="text-ds-12 text-muted-foreground">After that the sale is final and the seller is paid.</p>
+      <p className="text-sm font-semibold">{t("drf.check.until", { when: orderWhen(endsAt) })}</p>
+      <p className="text-ds-12 text-muted-foreground">{t("drf.check.final")}</p>
       <ProblemForm orderId={orderId} side="buyer" stage="handover" />
     </div>
   );

@@ -6,22 +6,22 @@
  *
  * Deep audit 2026-10-28 B-5 (#5): the full refund is less than the payment (the card network keeps its part); the buyer
  * is told why in words wherever that amount is shown, with no fee name or figure (membersSeeNoFeeWords scans the copy).
- * @mutate src/components/declutter/DeclutterRefundRequest.tsx | .{reason === "not_received" ? "" : <> <span data-full-refund-why="">{fullRefundWhy(v.delivery_kept_cents)}</span></>}{" "} | .{" "}
- * @mutate src/components/declutter/DeclutterRefundRequest.tsx | .{reason === "not_received" ? "" : <> <span data-full-refund-why="">{fullRefundWhy(v.delivery_kept_cents)}</span></>}{" "} | .{reason === "not_received" ? "" : <> <span data-full-refund-why="">{FULL_REFUND_WHY}</span></>}{" "}
- * @mutate src/components/declutter/DeclutterRefundRequest.tsx | const fullRefundWhy = (deliveryKeptCents: number) => (deliveryKeptCents > 0 ? FULL_REFUND_WHY_ITEM : FULL_REFUND_WHY); | const fullRefundWhy = (deliveryKeptCents: number) => (deliveryKeptCents > 0 ? FULL_REFUND_WHY : FULL_REFUND_WHY);
- * @mutate src/components/declutter/DeclutterRefundRequest.tsx | {cap(who)} agreed to refund you {refundDollars(v.full_refund_cents)}. <span data-full-refund-why="">{fullRefundWhy(v.delivery_kept_cents)}</span> | {cap(who)} agreed to refund you {refundDollars(v.full_refund_cents)}.
- * @mutate src/components/declutter/DeclutterRefundRequest.tsx | {cap(who)} agreed to refund you {refundDollars(v.full_refund_cents)}. <span data-full-refund-why="">{fullRefundWhy(v.delivery_kept_cents)}</span> | {cap(who)} agreed to refund you {refundDollars(v.full_refund_cents)}. <span data-full-refund-why="">{FULL_REFUND_WHY}</span>
+ * @mutate src/components/declutter/DeclutterRefundRequest.tsx | {reason === "not_received" ? "" : <> <span data-full-refund-why="">{fullRefundWhy(v.delivery_kept_cents)}</span></>}{" "} | {" "}
+ * @mutate src/components/declutter/DeclutterRefundRequest.tsx | {reason === "not_received" ? "" : <> <span data-full-refund-why="">{fullRefundWhy(v.delivery_kept_cents)}</span></>}{" "} | {reason === "not_received" ? "" : <> <span data-full-refund-why="">{t("drf.fullWhy")}</span></>}{" "}
+ * @mutate src/components/declutter/DeclutterRefundRequest.tsx | const fullRefundWhy = (deliveryKeptCents: number) => t(deliveryKeptCents > 0 ? "drf.fullWhyItem" : "drf.fullWhy"); | const fullRefundWhy = (deliveryKeptCents: number) => t(deliveryKeptCents > 0 ? "drf.fullWhy" : "drf.fullWhy");
+ * @mutate src/components/declutter/DeclutterRefundRequest.tsx | amount: refundDollars(v.full_refund_cents) })} <span data-full-refund-why="">{fullRefundWhy(v.delivery_kept_cents)}</span> | amount: refundDollars(v.full_refund_cents) })}
+ * @mutate src/components/declutter/DeclutterRefundRequest.tsx | amount: refundDollars(v.full_refund_cents) })} <span data-full-refund-why="">{fullRefundWhy(v.delivery_kept_cents)}</span> | amount: refundDollars(v.full_refund_cents) })} <span data-full-refund-why="">{t("drf.fullWhy")}</span>
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |   const [amount, setAmount] = useState(""); |   const [amount, setAmount] = useState("10");
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |       return answerRefund(r?.id ?? "", choice ?? "decline", choice === "part" ? offerCents : null, choice === "full" ? "" : sideNote, paths); |       return answerRefund(r?.id ?? "", choice ?? "decline", offerCents, choice === "full" ? "" : sideNote, paths);
  * A3-74 (audit 11-01; lead 11-01 48 h): the seller's optional words on a part offer or a no; the buyer reads them; both
  * sides are told when Louisiana Helpr usually decides. Server: src/test/pglite/declutterRefundSellerSide.pglite.mjs.
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx | choice === "part" ? offerCents : null, choice === "full" ? "" : sideNote, paths); | choice === "part" ? offerCents : null, "", paths);
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |       {(choice === "part" \|\| choice === "decline") && ( |       {false && (
- * @mutate src/components/declutter/DeclutterRefundRequest.tsx | We decide and tell you both.{decidesBy(r.decide_by)}</p>; | We decide and tell you both.</p>;
- * @mutate src/components/declutter/DeclutterRefundRequest.tsx | Your payout waits until we decide.{decidesBy(r.decide_by)}</p>; | Your payout waits until we decide.</p>;
- * @mutate src/components/declutter/DeclutterRefundRequest.tsx | You keep the item.</p>\n          <SellerSideShown note={r.seller_note} photos={r.seller_photo_paths} who={who} /> | You keep the item.</p>
- * @mutate src/components/declutter/DeclutterRefundRequest.tsx | , and we decide.` : ""}\n          </p>\n          <SellerSideShown note={r.seller_note} photos={r.seller_photo_paths} who={who} /> | , and we decide.` : ""}\n          </p>
- * @mutate src/lib/declutter/decideBy.ts | We usually decide within 2 days (by ${decideByWords(decideBy)}). | We decide soon.
+ * @mutate src/components/declutter/DeclutterRefundRequest.tsx | {t("drf.toAdmin")}{decidesBy(r.decide_by)}</p>; | {t("drf.toAdmin")}</p>;
+ * @mutate src/components/declutter/DeclutterRefundRequest.tsx | {t("drf.toAdminSeller")}{decidesBy(r.decide_by)}</p>; | {t("drf.toAdminSeller")}</p>;
+ * @mutate src/components/declutter/DeclutterRefundRequest.tsx | amount: refundDollars(r.offer_cents ?? 0) })}</p>\n          <SellerSideShown note={r.seller_note} photos={r.seller_photo_paths} who={who} /> | amount: refundDollars(r.offer_cents ?? 0) })}</p>
+ * @mutate src/components/declutter/DeclutterRefundRequest.tsx | : ""}\n          </p>\n          <SellerSideShown note={r.seller_note} photos={r.seller_photo_paths} who={who} /> | : ""}\n          </p>
+ * @mutate src/lib/i18n/enDeclRefund.ts | "drf.decideBy": "We usually decide within 2 days (by {when}).", | "drf.decideBy": "We decide soon.",
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |           {v.can_report && problemForm} |           {problemForm}
  * D2-5 (audit 1b #5): a request Louisiana Helpr decided says so on both sides, never "is looking" or "said no".
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |       if (r.admin_decided) return <p | if (false) return <p
@@ -34,8 +34,8 @@
  * BUY-27: the seller answers with the buyer's photos in front of them; the form uploaded them and nothing showed them.
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |       <ProblemPhotos paths={r.photo_paths ?? []} />\n |
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx | const amountInput = `${input} max-w-[12rem]`; | const amountInput = input;
- * @mutate src/components/declutter/DeclutterRefundRequest.tsx |           label="What's wrong?" |           label="Reason"
- * @mutate src/components/declutter/DeclutterRefundRequest.tsx |         label="Your answer" |         label="Answer"
+ * @mutate src/components/declutter/DeclutterRefundRequest.tsx |           label={t("drr.whatsWrong")} |           label="Reason"
+ * @mutate src/components/declutter/DeclutterRefundRequest.tsx |         label={t("drf.yourAnswer")} |         label="Answer"
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |           onChange={(k, via) => { if (via === "click") hapticLight(); setReason(k as RefundReason); }} |           onChange={() => undefined}
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -119,8 +119,8 @@ beforeEach(() => {
 });
 
 // Audit 2026-10-30 DB-11: "Take it back" ended the refund request in one tap, with no word on what follows.
-// @mutate src/components/declutter/DeclutterRefundRequest.tsx | disabled={withdraw.isPending} onClick={() => setConfirmWithdraw(true)}>Cancel my refund request</Button> | disabled={withdraw.isPending} onClick={() => withdraw.mutate()}>Cancel my refund request</Button>
-// @mutate src/components/declutter/DeclutterRefundRequest.tsx |             {`${cap(who)} is told, and is paid once the sale is final. You can't ask for a refund on this sale again.`} |             {""}
+// @mutate src/components/declutter/DeclutterRefundRequest.tsx | disabled={withdraw.isPending} onClick={() => setConfirmWithdraw(true)}>{t("drf.cancelReq")}</Button> | disabled={withdraw.isPending} onClick={() => withdraw.mutate()}>{t("drf.cancelReq")}</Button>
+// @mutate src/components/declutter/DeclutterRefundRequest.tsx |             {t("drf.withdrawBody", { who: cap(who) })} |             {""}
 async function sendAnswer() {
   fireEvent.click(screen.getByRole("button", { name: "Send answer" }));
   const sheet = await screen.findByRole("dialog");
@@ -318,7 +318,7 @@ describe("DeclutterRefundPanel", () => {
   it("F395: the seller's Refund in full says why the amount is less than the payment", async () => {
     show({ ...BASE, side: "seller", can_ask: false, can_report: false, request: REQ });
     // Area 06 L10 (11-18): one short line that says what the amount is.
-    // @mutate src/components/declutter/DeclutterRefundRequest.tsx | back once you have it (${v.delivery_kept_cents > 0 | back once you have it. (${v.delivery_kept_cents > 0
+    // @mutate src/lib/i18n/enDeclRefund.ts | back once you have it (what they paid for the item, | back once you have it. (what they paid for the item,
     const sub = await screen.findByText(/returns it and gets \$41\.20 back once you have it/);
     expect(sub.textContent).toContain("returns it and gets $41.20 back once you have it (what they paid, less the card network's small part). You get no payout.");
   });
@@ -364,8 +364,8 @@ describe("DeclutterRefundPanel", () => {
   // Audit BUY-32: "Bring the item back to The seller's pickup address".
   // @mutate src/components/declutter/DeclutterRefundRequest.tsx | <DeclutterReturnBuyer v={v} who={who} /> | <DeclutterReturnBuyer v={v} who={who.toUpperCase()} />
   // @mutate src/components/declutter/DeclutterRefundRequest.tsx | <DeclutterReturnSellerInfo v={v} who={who} /> | <DeclutterReturnSellerInfo v={v} who={who.toUpperCase()} />
-  // @mutate src/components/declutter/DeclutterRefundReturn.tsx | <p className="text-sm">{cap(who)} will come for it | <p className="text-sm">{who} will come for it
-  // @mutate src/components/declutter/DeclutterRefundReturn.tsx | data-return-drop-off="">{cap(who)} brings it to | data-return-drop-off="">{who} brings it to
+  // @mutate src/components/declutter/DeclutterRefundReturn.tsx | t("drt.willCome", { who: cap(who) }) | t("drt.willCome", { who })
+  // @mutate src/components/declutter/DeclutterRefundReturn.tsx | t("drt.sellerBrings", { who: cap(who) }) | t("drt.sellerBrings", { who })
   describe("BUY-32: the other person's name is capitalised only at the start of a sentence", () => {
     const back = { status: "returning" as const, return_by: "2026-10-26T18:00:00Z" };
     it("buyer, a drop-off: mid-sentence stays lower case", async () => {
@@ -405,7 +405,7 @@ describe("DeclutterRefundPanel", () => {
   });
 
   // Audit 12-1 #143: the seller's declined card speaks as "we".
-  // @mutate src/components/declutter/DeclutterRefundRequest.tsx | {cap(who)} can still ask us to decide.</p>; | {cap(who)} can still ask Louisiana Helpr to decide.</p>;
+  // @mutate src/lib/i18n/enDeclRefund.ts | {who} can still ask us to decide.", | {who} can still ask Louisiana Helpr to decide.",
   it("seller: after saying no, the card says the buyer can still ask us to decide (audit 12-1 #143)", async () => {
     show({ ...BASE, side: "seller", can_ask: false, can_report: false, request: { ...REQ, status: "declined", declined_at: "2026-10-23T19:00:00Z", report_until: "2026-10-24T19:00:00Z" } });
     expect(await screen.findByText("You said no to the refund. Nikki can still ask us to decide.")).toBeTruthy();
@@ -425,7 +425,7 @@ describe("DeclutterRefundPanel", () => {
 
   // #3558 answer 2 (owner 2026-10-23): a full refund waits for the item; only the seller's "I got it back" sends it.
   // Money review 2026-10-27: the tap asks once before the irreversible refund.
-  // @mutate src/components/declutter/DeclutterRefundRequest.tsx |         <Button type="button" variant="primary" size="sm" disabled={back.isPending} onClick={() => setConfirmBack(true)}>I got it back</Button> |
+  // @mutate src/components/declutter/DeclutterRefundRequest.tsx |         <Button type="button" variant="primary" size="sm" disabled={back.isPending} onClick={() => setConfirmBack(true)}>{t("drf.gotBack")}</Button> |
   // @mutate src/components/declutter/DeclutterRefundRequest.tsx |           onConfirm={() => back.mutate(undefined, { onSettled: () => setConfirmBack(false) })} |           onConfirm={() => setConfirmBack(false)}
   it("seller: a full refund agreed waits for the item; I got it back asks once, then sends it", async () => {
     show({ ...BASE, side: "seller", can_ask: false, can_report: false, request: { ...REQ, status: "returning", return_by: "2026-10-26T18:00:00Z" } });
@@ -485,9 +485,9 @@ describe("DeclutterRefundPanel", () => {
 
 // A3-20 (audit 11-01): the refund panel used its own sentences; now the shared NextStep line on both sides, deadline
 // after the dot. A3-79: the buyer returning an item is told to bring it back and by when (return_deadline).
-// @mutate src/components/declutter/DeclutterRefundRequest.tsx | <NextStep value={{ who: "you", text: "Answer the refund request", by: at(r.answer_by) }} /> | {null}
-// @mutate src/components/declutter/DeclutterRefundRequest.tsx | <NextStep value={{ who: "them", text: `Waiting on ${who} to answer your refund request`, by: at(r.answer_by) }} /> | {null}
-// @mutate src/components/declutter/DeclutterRefundRequest.tsx | <NextStep value={{ who: "you", text: "Take the offer or ask Louisiana Helpr to decide", by: r.offer_answer_by ? at(r.offer_answer_by) : null }} /> | {null}
+// @mutate src/components/declutter/DeclutterRefundRequest.tsx | <NextStep value={{ who: "you", text: t("drf.answerStep"), by: at(r.answer_by) }} /> | {null}
+// @mutate src/components/declutter/DeclutterRefundRequest.tsx | <NextStep value={{ who: "them", text: t("drf.waitingAnswer", { who }), by: at(r.answer_by) }} /> | {null}
+// @mutate src/components/declutter/DeclutterRefundRequest.tsx | <NextStep value={{ who: "you", text: t("drf.offerStep"), by: r.offer_answer_by ? at(r.offer_answer_by) : null }} /> | {null}
 // @mutate src/components/declutter/DeclutterRefundRequest.tsx |           <NextStep value={returnStep(r, who)} /> | {null}
 // @mutate src/components/declutter/DeclutterRefundRequest.tsx |   if (r.return_way === "drop_off" && r.return_dropped_off_at) return | if (false) return
 // A3-22 (audit 11-01): the seller's side of a return in the shared line too.

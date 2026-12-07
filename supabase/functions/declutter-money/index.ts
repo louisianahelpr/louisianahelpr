@@ -333,12 +333,24 @@ async function giftCovers(stripe: Stripe, o: {
   }
 }
 
+/** The refunded order's items in words ("Lamp", "Lamp and 2 more items"), from the SQL the sale notices use; null if unreadable. */
+async function refundedItemsNamed(admin: Db, orderId: string | null): Promise<string | null> {
+  if (!orderId) return null;
+  try {
+    const { data, error } = await admin.rpc("declutter_order_items_named", { p_order_id: orderId });
+    return !error && typeof data === "string" && data.trim() !== "" ? data.trim() : null;
+  } catch (e) {
+    console.log(JSON.stringify({ event: "declutter_refund_items_unreadable", detail: caughtMessage(e, "items unreadable") }));
+    return null;
+  }
+}
+
 /**
  * Best-effort money email (row 44). Never throws: the money already moved.
  * A receipt, so it always goes: no notification switch gates it (Q2466, lead 2026-11-01). Settings' Declutter Refunds
  * row shows "Refund receipts are always emailed" instead of an Email switch, and the Terms say the same.
  */
-async function tellBuyerRefunded(admin: Db, buyerId: string | null, cents: number, giftCents = 0): Promise<void> {
+async function tellBuyerRefunded(admin: Db, buyerId: string | null, cents: number, giftCents = 0, orderId: string | null = null): Promise<void> {
   if (!buyerId) return;
   try {
     const { data: profile, error } = await admin.from("profiles").select("email, full_name").eq("user_id", buyerId).maybeSingle();
@@ -358,17 +370,23 @@ async function tellBuyerRefunded(admin: Db, buyerId: string | null, cents: numbe
     // F154 (owner's message review 11-09): this was the one raw, unbranded <p> left among the Declutter money emails.
     // It now uses the same branded notice email as the webhook's refund (declutterEmailParts: brand header, greeting,
     // button, sign-off, settings footer), with the same words and the same link.
+    // DEC-270 / FTU-0815: the email names the item ("Your refund for Lamp") and opens that order, so a buyer with two
+    // orders knows which one it is. The refund is on a purchase, not in the cart. Unreadable names keep the old title.
+    const items = await refundedItemsNamed(admin, orderId);
+    const title = items
+      ? (es ? `Su reembolso por ${items}` : `Your refund for ${items}`)
+      : (es ? "Su reembolso de Declutter" : "Your Declutter refund");
     const { html, text } = await declutterEmailParts({
-      title: es ? "Su reembolso de Declutter" : "Your Declutter refund",
+      title,
       message: body,
-      path: "/declutter?tab=buying",
-      actionLabel: es ? "Abrir Comprando" : "Open your Declutter cart",
+      path: orderId ? `/declutter?tab=buying&order=${encodeURIComponent(orderId)}` : "/declutter?tab=buying",
+      actionLabel: es ? "Ver su pedido" : "See your order",
       fullName: (profile as { full_name?: string | null } | null)?.full_name,
       lang,
     });
     await queueEmail(admin, {
       to,
-      subject: es ? "Su reembolso de Declutter" : "Your Declutter refund",
+      subject: title,
       templateName: "declutter_refund",
       html,
       text,
@@ -1361,7 +1379,7 @@ serve(async (req) => {
           continue;
         }
         out.refunds_sent++;
-        await tellBuyerRefunded(admin, r.buyer_id, 0, giftCents);
+        await tellBuyerRefunded(admin, r.buyer_id, 0, giftCents, r.order_id);
         continue;
       }
       const client = await refundClient(r);
@@ -1432,7 +1450,7 @@ serve(async (req) => {
       }
       // The queue only offers rows not yet succeeded, so this run is the one that recorded the refund:
       // tell the buyer now, whether this run created it or adopted one the webhook did not record.
-      await tellBuyerRefunded(admin, r.buyer_id, cardCents, giftCents);
+      await tellBuyerRefunded(admin, r.buyer_id, cardCents, giftCents, r.order_id);
     } catch (e) {
       if (isPartyRefusal(e)) {
         out.mixed_parties++;
@@ -2043,7 +2061,7 @@ serve(async (req) => {
           continue;
         }
         out.delivery_refunds_sent++;
-        await tellBuyerRefunded(admin, d.buyer_id, 0, dGift);
+        await tellBuyerRefunded(admin, d.buyer_id, 0, dGift, d.order_id);
         continue;
       }
       const piId = d.payment_intent_id;
@@ -2092,7 +2110,7 @@ serve(async (req) => {
       }
       if (adopted) out.delivery_refunds_reconciled++;
       else out.delivery_refunds_sent++;
-      await tellBuyerRefunded(admin, d.buyer_id, d.refund_cents, dGift);
+      await tellBuyerRefunded(admin, d.buyer_id, d.refund_cents, dGift, d.order_id);
     } catch (e) {
       if (isPartyRefusal(e)) {
         out.mixed_parties++;
@@ -2179,7 +2197,7 @@ serve(async (req) => {
       }
       if (adopted) out.raise_refunds_reconciled++;
       else out.raise_refunds_sent++;
-      await tellBuyerRefunded(admin, x.buyer_id, x.refund_cents);
+      await tellBuyerRefunded(admin, x.buyer_id, x.refund_cents, 0, x.order_id);
     } catch (e) {
       if (isPartyRefusal(e)) {
         out.mixed_parties++;

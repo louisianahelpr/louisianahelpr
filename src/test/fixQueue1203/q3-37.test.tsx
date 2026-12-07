@@ -262,7 +262,9 @@ describe("Q3-37 DEC-391 / FTU-0710 / FTU-0711 / FTU-1304 / FTU-1075 / FTU-1329: 
 
   it("DEC-391 / FTU-1304: on Free the floating pill reads Give away and opens Sell with Free on; strings in both languages", async () => {
     const home = blankComments(readFileSync(resolve(__dirname, "../../components/declutter/DeclutterHomeView.tsx"), "utf8"));
-    expect(home).toContain('view === "free" ? <SectionCreateFab section="declutter" add={{ label: t("decl.fv.giveAwayFab"), path: SELL_FREE_PATH }} />');
+    // One SectionCreateFab (audit1110BuilderOneEasy pins `const fab = desktop || ownMainButton ? undefined : <SectionCreateFab`); on Free it
+    // drops the "Sell" text and takes the Give away label + Sell-with-Free path instead.
+    expect(home).toMatch(/const fab = desktop \|\| ownMainButton \? undefined : <SectionCreateFab section="declutter" text=\{view === "free" \? undefined : t\("decl\.hv\.sell"\)\} add=\{view === "free" \? \{ label: t\("decl\.fv\.giveAwayFab"\), path: SELL_FREE_PATH \} : undefined\}/);
     const { enDeclutter } = await import("@/lib/i18n/enDeclutter");
     const { enDeclBrowse } = await import("@/lib/i18n/enDeclBrowse");
     const { esDeclutter } = await import("@/lib/i18n/esDeclutter");

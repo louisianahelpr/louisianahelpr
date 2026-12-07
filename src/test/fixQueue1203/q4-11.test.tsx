@@ -386,7 +386,7 @@ describe("Q4-11: Helpr delivery and seller delivers", () => {
     show(<OrderDeliveryPanel taskId="t1" side="seller" orderId="o1" problemForm />);
     const handed = await screen.findByRole("button", { name: "Handed over" });
     expect(handed.className).toMatch(/bg-primary|primary/);
-    expect(screen.getByText("Hand it to Yusef at the pickup, then tap Handed over.")).toBeInTheDocument();
+    expect(screen.getByText("Hand it to Yusef at your door, or leave it out on your porch for them before then. If you hand it over in person, tap Handed over.")).toBeInTheDocument();
     const row = document.querySelector<HTMLElement>("[data-seller-delivery-actions]")!;
     expect(row.className).toContain("flex-wrap");
     for (const name of ["Move pickup time", "Message the Helpr and buyer"]) {

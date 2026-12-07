@@ -69,7 +69,7 @@ describe("TRUST MARKS (board 41)", () => {
     inRouter(<TrustMarksCard profile={P({ idv_status: "verified", stripe_payouts_enabled: true })} phone="(337) 555-0142" />);
     expect(text()).toContain("PhoneAdded");
     expect(text()).toContain("Photo IDVerified");
-    expect(text()).toContain("Payout bankAdded");
+    expect(text()).toContain("Bank for getting paidAdded"); // V-375 (fix queue 12-3 Q3-28): was "Payout bank"
   });
 
   it("nothing done: each row is its next step", () => {
@@ -104,7 +104,7 @@ describe("the edit form (board 41)", () => {
     expect(screen.getByLabelText("Area")).toBeInTheDocument();
     expect(text()).toContain("Shown as an area, never your address.");
     expect(screen.getByText("I can help with")).toBeInTheDocument();
-    expect(text()).toContain("Trust marks");
+    expect(text()).toContain("Checks on your account"); // V-375: was "Trust marks"
   });
 
   it("Preview opens the profile as neighbors see it", () => {

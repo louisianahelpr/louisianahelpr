@@ -18,6 +18,9 @@ export const enReferral = {
   "referral.too_late": "Codes can be added within {n} days of joining.",
   "referral.invalid": "Enter the code your friend shared.",
   "referral.failed": "That didn't go through. Check your connection and try again.",
+  // Fix queue 12-03 Q3-28 (FTU-0685): the $5 rule is said once, in the code card above
+  "referral.bodyOne": "Got a code from a friend? Add it in the next {n} day.",
+  "referral.bodyMany": "Got a code from a friend? Add it in the next {n} days.",
 } as const;
 
 addEnglish(enReferral);

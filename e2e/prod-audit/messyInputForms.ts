@@ -432,7 +432,16 @@ export const FORMS: FormSpec[] = [
   // Owner 11-08 (the Vinted header): on a phone Browse's field is the top bar's "Search Declutter" (SectionSearchBar,
   // shared with Jobs; Shops and Homes portal their SectionSearchRow into the same bar).
   { name: "declutter-search", url: "/declutter", as: "helper", prepare: openSearch, covers: ["src/components/sections/SectionSearchRow.tsx", "src/components/declutter/DeclutterBrowseBar.tsx", "src/components/sections/SectionSearchBar.tsx"] },
-  { name: "complete-profile", url: "/complete-profile", as: "incomplete", covers: ["src/pages/auth/CompleteProfile.tsx", "src/components/postjob/CityAutocomplete.tsx"] },
+  // FTU-0114: City, ZIP and About sit behind "Add more (optional)" until opened (or until one holds a value), so the
+  // sweep opens it first; otherwise CityAutocomplete, which this entry covers, is never on screen to judge.
+  {
+    name: "complete-profile", url: "/complete-profile", as: "incomplete",
+    prepare: async (page) => {
+      const more = page.locator("[data-profile-add-more]").first();
+      if (await more.isVisible().catch(() => false)) await more.click();
+    },
+    covers: ["src/pages/auth/CompleteProfile.tsx", "src/components/postjob/CityAutocomplete.tsx"],
+  },
   { name: "profile-edit", url: "/profile?tab=profile", as: "helper", covers: ["src/components/profile/ProfileEditForm.tsx", "src/components/profile/profileEditForm/PhotoNameSection.tsx"] },
   { name: "profile-support", url: "/profile?tab=support", as: "helper", covers: ["src/components/profile/SupportInline.tsx"] },
   { name: "gift-card", url: "/profile?tab=gift_card", as: "poster", covers: ["src/pages/profile/GiftCard.tsx", "src/pages/profile/giftCards/GiftNoteField.tsx"] },

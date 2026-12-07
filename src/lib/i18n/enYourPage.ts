@@ -83,6 +83,9 @@ export const enYourPage = {
   // Fix queue Q3-05 FTU-0081: the promo banner's close button, read aloud.
   "yp.giftClose": "Close the gift guides banner",
   "yp.giveawayClose": "Close the giveaway banner",
+  // Fix queue 12-03 Q3-28 (V-192)
+  "yp.seeMyAccount": "See my account",
+  "yp.yourPublicPage": "Your public page",
 } as const;
 
 addEnglish(enYourPage);

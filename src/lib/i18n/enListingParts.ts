@@ -598,6 +598,8 @@ export const enListingParts = {
   "lp.pp.noTimesNext": "No pickup times yet. You pick them on your next listing, or add a pickup place below.",
   // V-248: the price-drop choices as dollars, for a $20 item.
   "lp.ld.dropExample": "Example: a {price} item goes to {first} the first evening and never goes below {lowest}.",
+  "lp.sr.dropsStartDollars": "Your price drops {step} each evening it doesn't sell, never below {floor}",
+  "lp.sr.dropsFloorDollars": "{step} less each evening, lowest {floor}",
 } as const;
 
 addEnglish(enListingParts);

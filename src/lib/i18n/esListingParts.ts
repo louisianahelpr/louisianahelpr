@@ -587,4 +587,6 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.pp.noTimes": "Todavía no tiene horarios de recogida. Los elige en su primera publicación, o agregue un lugar de recogida abajo.",
   "lp.pp.noTimesNext": "Todavía no tiene horarios de recogida. Los elige en su próxima publicación, o agregue un lugar de recogida abajo.",
   "lp.ld.dropExample": "Ejemplo: un artículo de {price} baja a {first} la primera tarde y nunca baja de {lowest}.",
+  "lp.sr.dropsStartDollars": "Su precio baja {step} cada tarde que no se vende, nunca a menos de {floor}",
+  "lp.sr.dropsFloorDollars": "{step} menos cada tarde, mínimo {floor}",
 };

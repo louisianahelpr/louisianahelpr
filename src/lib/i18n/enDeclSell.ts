@@ -594,6 +594,11 @@ export const enDeclSell = {
   "dsl.nx.waitRebook": "You reported that {buyer} missed the pickup. They can book one new time.",
   // FTU-1305 review: the reply sheet's free note says "Wanted post", never "a Wanted".
   "dsl.wr.freeNote": "Free listings can't answer a Wanted post, because there's no price to offer.",
+  "dsl.mgr.sellFor": "Sell {seller}'s {title} for {price}?",
+  "dsl.mgr.sellBody": "\"{title}\": every other offer on it closes, and the buyer gets 24 hours to pay.",
+  "dsl.mgr.noBody": "\"{title}\": this offer ends, and the buyer is told it's a no.",
+  "dsl.mgr.canOffers": "{name} can accept or decline offers for you.",
+  "dsl.mgr.canMessages": "{name} can answer buyers' questions for you.",
 } as const;
 
 addEnglish(enDeclSell);

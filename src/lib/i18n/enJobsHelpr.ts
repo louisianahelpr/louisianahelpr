@@ -81,7 +81,7 @@ export const enJobsHelpr = {
   "jh.a.nearYouHint": "Neighbors in your parish see your photo, first name and when you're available now, on Home. Never your address.",
   "jh.r.outOf5": "out of 5",
   "jh.r.noneTitle": "No reviews yet",
-  "jh.r.noneBody": "People you work for can rate you after each job.",
+  "jh.r.noneBody": "After a job or a Declutter sale, the other person can rate you. Reviews show here once you've both reviewed, or after 14 days.",
   "jh.r.how": "How reviews work",
   "jh.r.howTitle": "Everyone who hires you leaves one overall rating.",
   "jh.r.overall": "Overall",
@@ -230,6 +230,16 @@ export const enJobsHelpr = {
   "jh.offer.next": "Next you add your bank and check your ID with Stripe, one time only. The street address shows here once you're booked.",
   "jh.offer.rules": "You confirm the day before. Cancelling within 24 hours of the start counts as a strike.",
   "jh.offer.perVisitShort": "/visit",
+  // Fix queue 12-03 Q3-23 (FTU-1131): the Jobs feed's empty state.
+  "jh.empty.noOpenJobs": "No open jobs right now.",
+  "jh.empty.noBoosted": "No boosted jobs right now. Clear the filter to see all open work.",
+  "jh.empty.newJobsShowUp": "New jobs show up here as people post them.",
+  "jh.empty.widenTo": "Widen to {miles} mi",
+  "jh.empty.allLocations": "Show all locations",
+  "jh.empty.anyDistance": "Any distance",
+  // Q3-23 review (FTU-1131): the empty feed's two buttons (EmptyFeedActions.tsx).
+  "jh.empty.postJob": "Post a job",
+  "jh.empty.notifyWhenLands": "Notify me when one lands",
 } as const;
 
 addEnglish(enJobsHelpr);

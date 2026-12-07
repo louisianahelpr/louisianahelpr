@@ -957,4 +957,11 @@ export const es: Record<MsgKey, string> = {
   "postJob.ret.nextChoose": "Vea el perfil y las reseñas de cada persona, y chatee antes de contratar.",
   "postJob.ret.nextHoldReleased": "¿No contrató a nadie? Se libera la retención y no paga nada.",
   "postJob.ret.nextNeverCharged": "¿No contrató a nadie? Nunca se le cobra a su tarjeta.",
+  // Fix queue 12-03 Q3-28 (FTU-1368)
+  "signup.refSubtitle": "Un amigo lo invitó. En Louisiana Helpr los vecinos de Luisiana contratan ayuda, encuentran trabajo y compran y venden. Cada uno recibe $5 cuando los dos hayan terminado un trabajo o una venta o compra en Declutter.",
+  // Fix queue 12-03 Q3-35 (FTU-0114)
+  "profileGate.titleName": "Agregue su nombre",
+  "profileGate.introName": "Los vecinos ven su nombre en sus publicaciones, anuncios y mensajes. Todo lo demás aquí es opcional.",
+  "profileGate.introRest": "Un paso rápido y listo.",
+  "profileGate.addMore": "Agregar más (opcional)",
 };

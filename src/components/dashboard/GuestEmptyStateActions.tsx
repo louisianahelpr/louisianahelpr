@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * The guest /browse empty state's way forward (moved out of DashboardGuest,
@@ -38,10 +39,10 @@ export function GuestEmptyStateActions({
     return nearbyActive ? (
       <div className="flex flex-col items-center gap-2 sm:flex-row sm:gap-3">
         <Button type="button" variant="link" size="sm" onClick={onWiden}>
-          Widen to {nextMiles} mi
+          {wordInLang("jh.empty.widenTo", `Widen to ${nextMiles} mi`, { miles: nextMiles })}
         </Button>
         <Button type="button" variant="link" size="sm" className="text-muted-foreground" onClick={onShowAllLocations}>
-          Show all locations
+          {wordInLang("jh.empty.allLocations", "Show all locations")}
         </Button>
       </div>
     ) : (
@@ -71,11 +72,11 @@ export function GuestEmptyStateActions({
         onClick={onNotify}
         className="px-5 text-ds-16 font-semibold"
       >
-        Notify me when work lands
+        {wordInLang("g.notifyWorkLands", "Notify me when work lands")}
       </Button>
       {onDeclutter && (
         <Button type="button" variant="link" size="sm" className="text-muted-foreground" onClick={onDeclutter}>
-          Browse Declutter while you wait
+          {wordInLang("g.declutterWhileYouWait", "Browse Declutter while you wait")}
         </Button>
       )}
     </div>

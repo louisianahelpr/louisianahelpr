@@ -583,4 +583,6 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbuy.nx.rebook": "El vendedor dice que usted no llegó a recoger. Puede reservar una nueva hora. Si falta otra vez, la venta se cancela con una falta.",
   "dbuy.nx.rebookFree": "Quien lo regala dice que usted no llegó a recoger. Puede elegir una nueva hora. Si falta otra vez, vuelve a publicarse, recibe una falta y no puede pedir artículos gratis por 30 días.",
   "dbuy.nx.wasThere": "Yo sí fui",
+  "pb.words.porch": "El vendedor lo deja en su porche u otro lugar seguro. No hace falta verse.",
+  "pb.words.pickup_home": "Usted lo recoge en la puerta del vendedor.",
 };

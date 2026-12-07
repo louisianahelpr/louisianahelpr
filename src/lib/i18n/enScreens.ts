@@ -350,6 +350,13 @@ export const enScreens = {
   "auth.inAppCopy": "Copy link",
   "auth.inAppCopied": "Link copied",
   "auth.inAppCopyFailed": "Couldn’t copy the link. Press and hold the address to copy it.",
+  // Fix queue 12-03 Q3-28 (FTU-1368): a referral link says a friend sent them and what this is
+  "signup.refSubtitle": "A friend invited you. Louisiana Helpr is where Louisiana neighbors hire help, find work, and buy and sell. You each get $5 once you have both finished a job or a Declutter sale or purchase.",
+  // Fix queue 12-03 Q3-35 (FTU-0114): the form shows when the member taps post, sell or message with no name on file
+  "profileGate.titleName": "Add your name",
+  "profileGate.introName": "Neighbors see your name on your posts, listings and messages. Everything else here is optional.",
+  "profileGate.introRest": "One quick step and you're done.",
+  "profileGate.addMore": "Add more (optional)",
 } as const;
 
 addEnglish(enScreens);

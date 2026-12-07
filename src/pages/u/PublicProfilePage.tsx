@@ -505,7 +505,7 @@ export default function PublicProfilePage() {
         <Button asChild className="btn-grad-primary rounded-full">
           {ownHiddenEmail
             ? <Link to="/profile?tab=security">{t("yp.hiddenEmailAction")}</Link>
-            : <Link to="/profile">{t("yp.goToProfile")}</Link>}
+            : <Link to="/profile">{t("yp.seeMyAccount")}</Link>}
         </Button>
       }
     />
@@ -524,7 +524,8 @@ export default function PublicProfilePage() {
   const memberActions = user && q.data && ctaReady && !isMe && !q.data.blocked_by_me
     ? <PublicProfileMemberActions handle={q.data.handle} name={q.data.name} currentUserId={user.id} />
     : null;
-  const title = q.data?.name ?? "Profile";
+  // V-192 (fix queue 12-3 Q3-28): your own hidden page is titled as your public page, not "Profile".
+  const title = q.data?.name ?? (ownHidden ? t("yp.yourPublicPage") : "Profile");
   // V-177: once the card paints the name under the photo (every width now), the title row paints none of its own.
   const desktopHidesTitle = !!q.data;
   const body = (

@@ -332,7 +332,7 @@ export const enAccount = {
   // Audit 12-1 #46 (rest): Referrals (wording only; the $5 rule, the cap and cash-out are unchanged).
   "ref.ruleA": "When a friend joins with your code, ",
   "ref.ruleB": "you each get $5",
-  "ref.ruleC": " once you have both finished a job or a Declutter sale or purchase, up to $25 in referral credits.",
+  "ref.ruleC": " once you have both finished a job or a Declutter sale or purchase. Up to $25 total, paid to your bank.",
   "ref.yourCode": "Your referral code",
   "ref.share": "Share",
   "ref.text": "Text",
@@ -566,6 +566,21 @@ export const enAccount = {
   "gc.needWhoAndAmount": "Choose who it's for and an amount to continue.",
   "gc.needWho": "Choose who it's for to continue.",
   "gc.needAmount": "Pick an amount to continue.",
+  // Fix queue 12-03 Q3-28 (V-384 FTU-0685 FTU-1361 FTU-1368 FTU-0631 V-342 V-375)
+  "ref.step3b": "When you have both finished a job, a sale or a purchase, you each get $5",
+  "ref.cashOutTitle2": "Cash out to your bank",
+  "ref.toBank": "${amount} to your bank, through your payout account",
+  "ref.shareText": "Join me on Louisiana Helpr: hire help, find work, or buy and sell locally. Use my code {code} and we each get $5 once we have both done a job or a Declutter sale or purchase.",
+  "sh.saved.emptyBody": "Tap the heart on any Helpr's profile to save them here. Then tap Offer a job to send them a job first, for a time you choose.",
+  "sh.saved.offerNote": "Offer a job sends it to that Helpr first, for a time you choose.",
+  "cred.optionalFree": "Optional and free. We usually check it {sla}.",
+  "cred.licenseIntro": "For trade work like electrical, plumbing, HVAC, roofing or contracting. For example, a Louisiana contractor or trade license. A driver's license doesn't count. Add a photo or PDF.",
+  "cred.licenseAttach": "Attach your trade license as a photo or PDF, then send it for review to earn the badge.",
+  "cred.insuranceIntro": "General liability insurance: the one-page certificate your insurance agent can email you. Add a photo or PDF.",
+  "cred.insuranceAttach": "Attach your general liability certificate as a photo or PDF, then send it for review to earn the badge.",
+  "pef.trustHeading": "Checks on your account",
+  "pef.trustBadges": "A checked ID, license or insurance shows as a badge on your profile, so neighbors know you're real.",
+  "pef.trustBank": "Bank for getting paid",
 } as const;
 
 addEnglish(enAccount);

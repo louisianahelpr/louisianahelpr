@@ -304,6 +304,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['You got a {n}-star review for "{q}".', 'Recibió una reseña de {n} estrellas por "{q}".'],
   ['{name} picked you for "{q}". Next: accept by {any}, or the offer expires.', '{name} lo eligió para "{q}". Siguiente: acepte antes de {any}, o la oferta vence.'],
   ['"{q}" starts at {time} at {place}. Tap for directions.', '"{q}" empieza a las {time} en {place}. Toque para ver cómo llegar.'],
+  // FTU-0516 (fix queue 12-03 Q3-23): the 2-hour reminder names the real path to Directions (20261207230000).
+  ['"{q}" starts at {time} at {place}. Tap to open the job, then More, then Directions.', '"{q}" empieza a las {time} en {place}. Toque para abrir el trabajo, luego Más, luego Cómo llegar.'],
+  ['"{q}" starts at {time}. Tap to open the job, then More, then Directions.', '"{q}" empieza a las {time}. Toque para abrir el trabajo, luego Más, luego Cómo llegar.'],
   ['{name} comes back to finish "{q}" today at {time}.', '{name} regresa hoy a las {time} para terminar "{q}".'],
   ['Your payout for "{q}" has been released to your account.', 'Su pago por "{q}" se liberó a su cuenta.'],
   ['Your offer on "{q}" was declined. Nothing was charged.', 'Su oferta por "{q}" fue rechazada. No se cobró nada.'],

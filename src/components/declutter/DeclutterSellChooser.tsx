@@ -32,6 +32,7 @@ import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { track } from "@/lib/analytics";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enSellForm";
 
 /** FTU-1232: which way a seller picked on the chooser (a funnel step; nothing about the item). */
 const picked = (choice: "one" | "bunch" | "free") => () => track("declutter_sell_chooser_pick", { choice });
@@ -105,7 +106,7 @@ export default function DeclutterSellChooser() {
                   heading, so no colon. */}
               <span className="w-full px-4 pb-1 pt-3 text-ds-13 font-semibold text-muted-foreground">More ways</span>
               {movingOut && <Link data-sell-choice="move" to={SELL_MOVE_PATH} className={MORE_LINK}>Moving sale</Link>}
-              <button type="button" data-sell-choice="helpr" onClick={() => setExplaining(true)} className={MORE_LINK}>A Helpr lists it</button>
+              <button type="button" data-sell-choice="helpr" onClick={() => setExplaining(true)} className={MORE_LINK}>{t("sf.hl.title")}</button>
               {wanted && <Link data-sell-choice="wanted" to={WANTED_POST_PATH} className={MORE_LINK}>{t("dsl.wh.post")}</Link>}
             </nav>
             <HelprListExplainSheet open={explaining} onClose={() => setExplaining(false)} />

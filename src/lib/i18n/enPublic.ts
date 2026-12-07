@@ -302,6 +302,14 @@ export const enPublic = {
   "pub.pp.tabJobsPosted": "Jobs posted",
   "pub.pp.tabWorkReviews": "Work and reviews",
   "pub.pp.tabWork": "Work",
+  // V-165 / V-166 (fix queue 12-03): Find a Helpr's profile link and list count.
+  "pub.helprs.seeProfile": "See profile and reviews",
+  "pub.helprs.count": "{n} Helprs",
+  "pub.helprs.countOne": "1 Helpr",
+  "pub.helprs.countIn": "{n} Helprs in {town}",
+  "pub.helprs.countOneIn": "1 Helpr in {town}",
+  "pub.job.guestIntro": "Louisiana Helpr is a local job board. People in Louisiana post paid jobs, people nearby apply, and the pay goes through the app.", // V-109
+  "pub.job.payTakeHome": "What you take home for this job.", // V-110
 } as const;
 
 addEnglish(enPublic);

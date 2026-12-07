@@ -11,7 +11,7 @@ export const enJobsSettings = {
   "jset.group.post": "When you post",
   "jset.group.work": "When you work",
   "jset.saved_helpers.label": "Saved Helprs",
-  "jset.saved_helpers.desc": "Rebook favorites with a direct offer",
+  "jset.saved_helpers.desc": "Helprs you saved. Offer one a job first",
   "jset.auto-tip.label": "After a job",
   "jset.auto-tip.desc": "Pick an automatic tip, and choose to approve jobs as soon as they’re marked done",
   "jset.str-settings.label": "Host automation",
@@ -23,7 +23,7 @@ export const enJobsSettings = {
   "jset.schedule.label": "Schedule",
   "jset.schedule.desc": "Jobs you posted and jobs you're helping on",
   "jset.availability.label": "Availability",
-  "jset.availability.desc": "Weekly hours & the available-now signal",
+  "jset.availability.desc": "Your weekly hours and 'Available right now'",
   "jset.instant-book.label": "Instant book",
   "jset.instant-book.desc": "Let people book you now, at your lowest price (private)",
   "jset.credentials.label": "Licenses & insurance",
@@ -40,6 +40,8 @@ export const enJobsSettings = {
   "jset.wrapped.desc": "Your year on Helpr: jobs, earnings and reviews",
   // FTU-1434: the first group, holding Schedule (it covers posted and helping jobs).
   "jset.group.both": "All your jobs",
+  // FTU-0628 (fix queue 12-03 Q3-23): one line under the title says what the page is for.
+  "jset.intro": "Tools for the jobs you post and the jobs you do. All optional.",
 } as const;
 
 addEnglish(enJobsSettings);

@@ -273,4 +273,11 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.pp.tabJobsPosted": "Trabajos publicados",
   "pub.pp.tabWorkReviews": "Trabajo y reseñas",
   "pub.pp.tabWork": "Trabajo",
+  "pub.helprs.seeProfile": "Ver perfil y reseñas",
+  "pub.helprs.count": "{n} Helprs en la lista",
+  "pub.helprs.countOne": "1 Helpr en la lista",
+  "pub.helprs.countIn": "{n} Helprs en {town}",
+  "pub.helprs.countOneIn": "1 Helpr en {town}",
+  "pub.job.guestIntro": "Louisiana Helpr es una bolsa de trabajo local. Gente de Luisiana publica trabajos pagados, personas cercanas se postulan y el pago pasa por la app.",
+  "pub.job.payTakeHome": "Lo que usted recibe por este trabajo.",
 };

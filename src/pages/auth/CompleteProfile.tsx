@@ -92,6 +92,8 @@ const CompleteProfile = ({ next }: { next?: string } = {}) => {
   const ageBoxShown = user?.app_metadata?.provider !== "email";
   // App Store 4 (11-11): never ask an Apple sign-in for a name (socialAuth saves Apple's; Profile can add one).
   const nameAsked = !isAppleAccount(user);
+  // FTU-0114 (fix queue 12-03 Q3-35): City, ZIP and About wait behind "Add more (optional)"; open once tapped or focused.
+  const [moreOpen, setMoreOpen] = useState(false);
   const [location, setLocation] = useState("");
   // Optional — mirrors the same field on Signup.tsx's email path (S-001).
   const [zipCode, setZipCode] = useState("");
@@ -356,9 +358,9 @@ const CompleteProfile = ({ next }: { next?: string } = {}) => {
                 letterSpacing: "-0.025em",
               }}
             >
-              {t("profileGate.title")}
+              {t(nameAsked && !providerGaveName ? "profileGate.titleName" : "profileGate.title")}
             </h1>
-            <CompleteProfileIntro />
+            <CompleteProfileIntro nameShown={nameAsked && !providerGaveName} />
           </div>
 
           <form
@@ -420,6 +422,11 @@ const CompleteProfile = ({ next }: { next?: string } = {}) => {
             {/* City takes what is left; ZIP is a fixed 7rem so five digits
                 plus the valid ✓ fit at 320-430 (a third of the row was 85px at 375,
                 and with the check's padding the value read "705", 2026-09-12). */}
+            {!(moreOpen || location || zipCode || bio) ? (
+              <Button type="button" variant="link" className="h-11 px-0 font-semibold" aria-expanded={false} onClick={() => setMoreOpen(true)} data-profile-add-more="">
+                {t("profileGate.addMore")}
+              </Button>
+            ) : (<div className="space-y-5" onFocusCapture={() => setMoreOpen(true)} data-profile-more="">
             <div className="grid grid-cols-[minmax(0,1fr)_7rem] gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="city">{t("signup.city")} <span className="font-normal text-muted-foreground">{t("signup.optional")}</span></Label>
@@ -499,6 +506,7 @@ const CompleteProfile = ({ next }: { next?: string } = {}) => {
                 {t("profileGate.bioLater")}
               </p>
             </div>
+            </div>)}
 
             {/* aria-labelledby, NOT the wrapping <label> alone — same reason
                 as SignupStep1's consent row: Radix renders Checkbox as

@@ -25,7 +25,7 @@ import { safeScopeVideoUrl } from "@/lib/scopeVideo";
 import { DeclutterGallery } from "@/components/declutter/DeclutterGallery";
 import { getCategoryIcon } from "@/lib/categoryIcons";
 import { getCity } from "@/lib/locationUtils";
-import { formatJobDate } from "@/lib/dateUtils";
+import { formatJobDate, hasJobStarted } from "@/lib/dateUtils";
 import { FactRow, whenLine } from "./jobFacts";
 import { jobEyebrow } from "./jobEyebrow";
 import { useJobPage, useMyInstantBooking, useOfferedToMe, useOwesReview } from "./useJobPage";
@@ -47,16 +47,17 @@ import { canLeaveSeries, HiredSeriesSection, useJobSeriesState, withLeaveSeries 
 import { NoApplicantsYet } from "./NoApplicantsYet";
 import { HelprGuaranteePanel } from "@/components/guarantee/HelprGuaranteePanel";
 import { jobPageViewerState } from "./viewerState";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/queryKeys";
 import { lazy, Suspense, useState } from "react";
-import { fetchJobOfferTargets } from "@/lib/jobOfferTargets";
+import { usePosterHelperId } from "./usePosterHelperId";
 import { HIDE_WHEN_BLANK } from "./blankCard";
 import { posterStatusLine } from "@/components/job-card/jobStatusLine";
 import type { Job } from "@/components/job-card/activityConstants";
 import { usePageConfirmArrival } from "./usePageConfirmArrival";
 import { usePageMarkFixDone } from "./usePageMarkFixDone";
 import { hiredHelprFace } from "./hiredHelprFace";
+import { ApplyNextLine, HelprPayoutHeldNotice, useHelprPageMore } from "./hiredPageMore";
 
 import { HAS_HELPR, usePosterPageActions } from "./posterPageActions";
 import { usePosterPageFlows } from "./usePosterPageFlows";
@@ -124,13 +125,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   // The hired Helpr's first name, off the card the poster's Message button reads (posterPageActions), so the tracker
   // names who the page names: "Eli is working" (B49, 10-31). JA-49 (B107): a direct offer out names the OFFERED Helpr
   // (no helper_id yet; offered_to_helper_id is not selectable, so the poster reads get_job_offer_targets, as Messages does).
-  const offerPending = isPoster && q.data?.job.status === "open" && q.data?.job.direct_offer_status === "pending";
-  const offerTarget = useQuery({
-    queryKey: ["job-offer-target", id],
-    queryFn: async () => (await fetchJobOfferTargets([id])).get(id) ?? null,
-    enabled: !!offerPending,
-  });
-  const helperId = isPoster ? q.data?.job.helper_id ?? (offerPending ? offerTarget.data ?? null : null) : null;
+  const helperId = usePosterHelperId(id, isPoster, q.data?.job);
   const { card: helperCard, first: helperFirst } = useMemberCard(helperId);
   // Q2693: the Helpr who cancelled (their closed application), named as the page names people ("Eli cancelled ...").
   const cancelledHelprId = isPoster && q.data?.job.status === "open" ? applicants.data?.helprCancelled?.helperId ?? null : null;
@@ -154,6 +149,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   const [leaveOpen, setLeaveOpen] = useState(false);
   const sos = useHelprSos(q.data?.job, !isPoster, onCrew ? crewSlot.data ?? null : undefined); // #71; JOB-257 crew slot
   const helprExits = useHelprPageExits({ job: q.data?.job, userId, hired: !isPoster, onCancelled: () => navigate("/jobs") });
+  const helprMore = useHelprPageMore({ job: q.data?.job, userId, hired: !isPoster, posterName: posterCard.data?.name ?? "", onChanged: () => void q.refetch() }); // FTU-0514
   const arrival = usePageConfirmArrival(isPoster ? q.data?.job : null, helperFirst ?? "");
   // Q2668: the hired Helpr's "Mark it done" on a job sent back for a fix (the Working card's own resolve_revision).
   const fixDone = usePageMarkFixDone(isPoster ? null : id, posterFirst, () => void q.refetch());
@@ -299,9 +295,10 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
     const lead: RowAction = faceIs === "message" && msg ? msg
       : faceIs === "working" ? { ...work, label: doneLocked ? work.label : hiredFace.label }
       : { key: "step", label: hiredFace.label, go: hiredFace.onClick, disabled: !!hiredFace.disabled };
-    // No Open in Jobs on a cancelled job (L27 JA-F2), a paid one (F287) or one awaiting approval (polish 11-27 #112).
+    // No Open in Jobs on a cancelled job (L27 JA-F2), a paid one (F287) or one awaiting approval (polish 11-27 #112);
+    // FTU-1737: nor beside a live tracker step (face.step), which opens the Working card itself (JA-18).
     const waitingApproval = !!job.helper_completed_at && !job.poster_completed_at;
-    const extras = [faceIs === "step" ? seeCase : null, msg, job.status === "cancelled" || job.payment_status === "released" || waitingApproval ? null : work, ...helprExits.actions, sos.action].filter((a): a is RowAction => !!a && a.key !== lead.key);
+    const extras = [faceIs === "step" ? seeCase : null, msg, (faceIs === "step" && !!hiredFace.step && !hiredFace.disabled) || job.status === "cancelled" || job.payment_status === "released" || waitingApproval ? null : work, ...helprExits.actions, ...helprMore.actions, sos.action].filter((a): a is RowAction => !!a && a.key !== lead.key);
     // Continue another day: a set day the Helpr has not confirmed leads; "Not finished? Set a day" sits with the others.
     // A3-44: "Leave series" joins More options only when that makes 2+ items (owner 5:42 PM); else it stays a link.
     const leaveAction: RowAction = { key: "leave-series", label: "Leave series", go: () => setLeaveOpen(true), danger: true };
@@ -370,7 +367,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   // or a Helpr's cancel keeps the steps card, which says so), and its Copy link is the page's one share (L23).
   const noApplicantsCard = isPoster && open && !offerOut && (job.payment_status === "escrow" || job.payment_status === "held") && !applicants.isLoading && !!applicants.data && total === 0;
   const cardIsStatus = noApplicantsCard && !noShowAt && !helprCancelled;
-  const canShare = open && !jobIsUnfundedDraft(job);
+  const canShare = open && !jobIsUnfundedDraft(job) && !(noShowAt != null && hasJobStarted(job.date_needed, job.start_time ?? null)); // FTU-0382: nobody can apply to a past date
   const share = canShare && !menuShare.inMenu && !noApplicantsCard ? <JobHeaderShare job={job} /> : null;
   // The review window, IN the next-step line (owner 11-01: "Next: approve Yusef's work · 23h 52m left, then Helpr
   // support steps in"); nothing releases on a timer (owner 2026-10-23), so the words say who steps in.
@@ -378,8 +375,8 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   const approveBy = isPoster && posterWait === "approve" && !instantRelease ? approveDeadlineMs(job) : null;
   const approveLeft = approveBy == null ? null : reviewTimeLeft(approveBy);
   const posterDetails = job.description?.trim() ?? "";
-  // On a phone the details read two lines with "Show more" (mockup 5); a short one has nothing more to show.
-  const detailsLong = posterDetails.length > 90 || posterDetails.includes("\n");
+  // V-114: on a phone the details read up to eight lines, then "Show more"; a short one shows in full.
+  const detailsLong = posterDetails.length > 320 || posterDetails.split("\n").length > 8;
   const helprPrice = isPoster || closedToMe ? null : <HelprPrice job={job} noShow={myApplication.data?.closed_reason === "no_show"} />;
   // Q2599 (owner 11-02, mockup 4 overruled here): the price is in the header row at EVERY width, beside the title
   // block as on a phone; never a separate "Job price" / "Your pay" box in the side card at computer size.
@@ -442,12 +439,12 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
               <section aria-labelledby="job-page-details" className={`${CARD} p-4 lg:p-5`}>
                 <h2 id="job-page-details" className="text-ds-16 font-semibold">{t("jobPage.details")}</h2>
                 <p data-details-text="" data-clamped={detailsLong && !detailsOpen ? "" : undefined}
-                  className={`mt-1.5 whitespace-pre-line text-ds-15 leading-relaxed [overflow-wrap:anywhere] ${detailsLong && !detailsOpen ? "line-clamp-2 lg:line-clamp-none" : ""}`}>
+                  className={`mt-1.5 whitespace-pre-line text-ds-15 leading-relaxed [overflow-wrap:anywhere] ${detailsLong && !detailsOpen ? "line-clamp-[8] lg:line-clamp-none" : ""}`}>
                   {posterDetails}
                 </p>
                 {detailsLong && (
                   <Button type="button" variant="link" data-details-more="" aria-expanded={detailsOpen} onClick={() => setDetailsOpen((v) => !v)}
-                    size="sm" className="mt-1 px-0 text-ds-15 font-semibold lg:hidden">
+                    size="sm" className="mt-1 px-0 text-ds-15 font-normal lg:hidden">
                     {detailsOpen ? t("jobPage.showLess") : t("jobPage.showMore")}
                   </Button>
                 )}
@@ -473,7 +470,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
               : !isPoster && onCrew ? crewMemberLine(crewSlot.data, job.status, posterFirst, jobIsOverdue(job)) : null)} />
           {/* JA-34 (audit 11-01): the card's own clock ("28m until the job starts"), so the page knows what its card knows. */}
           {(isPoster || isHired) && job.status === "accepted" && <CountdownRows variant="bare" clocks={collapsedClocks({ ...job, status: job.status }, isPoster)} />}
-          {repost.inline}
+          {repost.inline}{isHired && <HelprPayoutHeldNotice job={job} hired />}{/* FTU-1738 */}
         </section>
         )}
         {noApplicantsCard && <NoApplicantsYet job={job} onBoost={posterFlows.canBoost && !jobIsUnfundedDraft(job) ? posterFlows.boost : null} />}
@@ -549,12 +546,12 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
             {/* Owner pick 11-08 (JP2): "Something's not right" and "Not finished? Set a day" are in the "..." menu. */}
             {isPoster && !repost.hideRow && posterActions.row(continueDay.posterLead ?? posterStep ?? posterFinish.lead ?? (seeCase ? { label: seeCase.label, go: seeCase.go } : undefined), [
               ...continueDay.posterExtras,
-              // Area 03 H1: on a no-show the release is a menu row, never the lead.
-              ...(noShowLead && posterFinish.lead ? [{ key: "finish", label: t("jp.markDoneRelease"), go: posterFinish.lead.go, disabled: posterFinish.lead.disabled, inMenu: true }] : []),
+              // Area 03 H1: on a no-show the release is a menu row, never the lead; FTU-0381: nor while the job is under way.
+              ...(posterFinish.inMenu ? [{ key: "finish", label: t("jp.markDoneRelease"), go: posterFinish.inMenu.go, disabled: posterFinish.inMenu.disabled, inMenu: true }] : []),
               ...(posterActions.notRight ? [{ key: "not-right", label: NOT_RIGHT_LABEL, go: posterActions.notRight, inMenu: true }] : []),
               ...(continueDay.setDay ? [continueDay.setDay] : []),
             ], { noCardSteps: continueDay.doneAhead, menuHost })}
-            {continueDay.sheet}{continueDay.missedSheet}{posterFinish.sheet}{hiredFace && helprExits.dialogs}
+            {continueDay.sheet}{continueDay.missedSheet}{posterFinish.sheet}{hiredFace && helprExits.dialogs}{hiredFace && helprMore.dialogs}
             {isPoster && posterActions.panel}
             {hiredRow}
             {/* The one button (Apply, View application, Open in Jobs, Browse jobs) in the same sticky bar (JP2). */}
@@ -569,6 +566,8 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
             {isHired && isSellForMeJob(job.category) && !job.helper_completed_at && hiredFace && (
               <p data-sell-for-me-done-note="" className="text-center text-ds-13 text-muted-foreground">{SELL_FOR_ME_DONE_NOTE}</p>
             )}
+            {/* V-112: under Apply, that it is free and what happens next. */}
+            {primary && viewer.action.kind === "apply" && canApply && <ApplyNextLine posterFirst={posterFirst} />}
             {/* Not beside an instant booking's "You're booked" (B80), nor to a Helpr already offered it (JA-50). */}
             {!isPoster && !isHired && !closedToMe && !instantUntil && viewer.action.kind !== "see_offer" && <p className="text-ds-13 text-muted-foreground">{t("jw.page.addrLater")}</p>}
           </section>

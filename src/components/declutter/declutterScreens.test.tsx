@@ -49,6 +49,8 @@ const state = {
 // Q2268: the bundle-request reads (no request here).
 // The Selling tab's "Your page" link reads the member's handle (its own test: src/test/yourPageLink.test.tsx).
 // Owner 11-11 ~3:25 PM: declutter_my_setup_fee not deployed in these specs (PGRST202): the client's own fee reading.
+// FTU-0167 (fix queue 12-03): the newcomer line under the bar reads Supabase; this suite is about other things.
+vi.mock("@/components/sections/sectionNewcomerLazy", () => ({ SectionNewcomerSubtitle: () => null }));
 // Flow audit 11-23: the sell flow now sends declutter_post_* analytics events; keep them off the network.
 // DEC-289 (fix queue 12-03): the seller's open fee debts and manager shares are read for "You get"; none here.
 vi.mock("@/components/money/payoutProblems", async (orig) => ({ ...(await orig<object>()), useFeesOwed: () => ({ data: [] }) }));

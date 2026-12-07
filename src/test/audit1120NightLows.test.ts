@@ -55,8 +55,9 @@ describe("audit 11-20 night quick Lows", () => {
 
   it("28: the buttons that go to /home say Go to Home (translated), not Go to Dashboard", () => {
     // rentalsUi.tsx left this list with FTU-0897 (fix queue Q3-08): its gate has no /home button now (Browse Jobs and
-    // Browse Declutter); src/test/fixQueue1203/q3-08.test.tsx pins that it never says Go to Dashboard either.
-    for (const f of ["src/pages/auth/ResetPassword.tsx", "src/pages/post-job/GoToDashboardButton.tsx", "src/components/shops/shopsUi.tsx"]) {
+    // Browse Declutter); src/test/fixQueue1203/q3-08.test.tsx pins that it never says Go to Dashboard either. shopsUi.tsx
+    // left with it (FTU-0897 review): Shops' Coming soon offers the same two buttons, so the two gates are siblings.
+    for (const f of ["src/pages/auth/ResetPassword.tsx", "src/pages/post-job/GoToDashboardButton.tsx"]) {
       const src = readSource(f);
       expect(src, f).toContain('t("nav.goHome")');
       expect(src, f).not.toContain("Go to Dashboard\n");

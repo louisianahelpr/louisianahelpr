@@ -4,6 +4,7 @@
  * @mutate src/components/QuickReplies.tsx |   const showSmartReplies = audience === "helper" && hiredHelpr && !!onSend; |   const showSmartReplies = audience === "helper" && !!onSend;
  * @mutate src/components/QuickReplies.tsx |               (jobStatus === "accepted" \|\| jobStatus === "assigned") && |               true &&
  * @mutate src/components/QuickReplies.tsx |             (hiredHelpr && |             (true &&
+ * @mutate src/components/QuickReplies.tsx | const helperSmartRepliesInProgress: QuickReply[] = []; | const helperSmartRepliesInProgress: QuickReply[] = [{ label: "msg.qr.late5", icon: Clock, message: "msg.qr.late5.m", mode: "send" }];
  * @mutate src/components/SosShareButton.tsx |       sub={wordInLang("cp.sosTalkSubBoth", "Our team reads every message. The other person on the job doesn't see it.")} |       sub="Our team reads every message. This doesn't message your Helpr."
  * @mutate src/components/SosShareButton.tsx |       note={wordInLang("cp.sosReplyPromise", "We usually answer within a few hours.")}\n |
  * @mutate src/components/HelperAvailability.tsx | const dayShort = (i: number) => wordInLang(`jh.a.dayShort.${i}`, DAYS[i].slice(0, 3)); | const dayShort = (i: number) => DAYS[i].slice(0, 3);
@@ -76,12 +77,16 @@ describe("FTU-0454: quick replies never stand in for a job step", () => {
     }
   });
 
-  it("FTU-0454: the hired Helpr sees Running 5 min late once while the work is under way (no duplicate chip)", () => {
+  it("FTU-0454: the hired Helpr gets no late chip once the work is under way (they are already there), only Mark job done", () => {
     render(<QuickReplies onSelect={vi.fn()} onSend={vi.fn()} audience="helper" jobStatus="in_progress" hiredHelpr onMarkDone={vi.fn()} />);
-    expect(screen.getAllByText("Running 5 min late")).toHaveLength(1);
+    expect(screen.queryByText("Running 5 min late")).toBeNull();
     expect(screen.getByRole("button", { name: /Mark job done/ })).toBeTruthy();
     expect(screen.queryByText("Job complete")).toBeNull();
     expect(screen.queryByText("Done")).toBeNull();
+    cleanup();
+    // No one-tap row (onSend missing) must not bring the drafting copy back during the job either.
+    render(<QuickReplies onSelect={vi.fn()} audience="helper" jobStatus="in_progress" hiredHelpr />);
+    expect(screen.queryByText("Running 5 min late")).toBeNull();
   });
 
   it("FTU-0454: a hired Helpr whose job is finished or cancelled gets no late chip; hired and not started keeps one", () => {

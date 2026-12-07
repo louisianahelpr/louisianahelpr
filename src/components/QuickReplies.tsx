@@ -58,9 +58,8 @@ const helperSmartRepliesAccepted: QuickReply[] = [
 
 // JOB-537: no one-tap "Done" here. It sent "All done! Please check the work and approve it." and left the job in
 // progress, so the poster had nothing to approve; the hired Helpr's "Mark job done" chip opens the real step.
-const helperSmartRepliesInProgress: QuickReply[] = [
-  { label: "msg.qr.late5", icon: Clock, message: "msg.qr.late5.m", mode: "send" },
-];
+// FTU-0454: no late chip either. A job turns in_progress when the Helpr arrives, so they are not running late.
+const helperSmartRepliesInProgress: QuickReply[] = [];
 
 const ETA_PRESETS = [5, 10, 15, 20, 30] as const;
 
@@ -77,9 +76,9 @@ export interface QuickRepliesProps {
   /** Whose perspective the chips are written from. Default "helper" (legacy). */
   audience?: "helper" | "poster";
   /** Current `jobs.status` for the open thread. Drives which smart-
-   *  reply set is prepended (#15): "accepted" → On my way / Running 5
-   *  min late; "in_progress" → Running 5 min late / Done. Other
-   *  statuses fall through to the generic audience replies only. */
+   *  reply set is prepended (#15): "accepted" → Running 5 min late
+   *  (hired Helpr only); "in_progress" → none (Mark job done is its own
+   *  chip). Other statuses fall through to the generic audience replies only. */
   jobStatus?: string | null;
   /** Wrap onto multiple lines instead of scrolling horizontally. Set on
    *  roomy surfaces (the composer's "+" sheet) where a fade-clipped last

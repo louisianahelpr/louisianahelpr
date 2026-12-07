@@ -26,6 +26,7 @@ import { ACCOUNT_CHOICE_RETRY_COPY, clearAccountChoiceRetry, markAccountChoiceRe
 // Type only: erased from the bundle, so the dialog code still loads on demand.
 import type { AccountChoiceDialog as AccountChoiceDialogComponent } from "@/components/auth/AccountChoiceDialog";
 import {
+  continueAsNewAccount,
   signInWithProvider,
   type AccountChoice,
   type SocialProvider,
@@ -88,14 +89,53 @@ interface SocialAuthButtonsProps {
   // Q446: a web sign-in that came back needing the one-account choice
   // (Login reads it from the redirect, oauthRedirectError.ts).
   initialChoice?: AccountChoice | null;
+  // FTU-0004: "signup" on the Create account form. A tap there already answered "Is this your first time here?", so a
+  // refusal (no account for this Apple/Google sign-in) makes the account at once, with no dialog.
+  intent?: "signup";
 }
 
 export function SocialAuthButtons({
   redirectTo,
   initialChoice = null,
+  intent,
 }: SocialAuthButtonsProps) {
   // Q446: the one-account question, from a native refusal or the web redirect.
   const [choice, setChoice] = useState<AccountChoice | null>(initialChoice);
+  const navigate = useNavigate();
+  const { t } = useLanguage();
+  // FTU-0004: a choice from a Create account tap is never asked; it goes straight to "I'm new here".
+  const autoNew = choice?.intent === "signup";
+  const autoStarted = useRef<string | null>(null);
+  useEffect(() => {
+    if (!choice || choice.intent !== "signup" || autoStarted.current === choice.choiceId) return;
+    autoStarted.current = choice.choiceId;
+    void continueAsNewAccount(choice, { redirectTo }).then((result) => {
+      switch (result.kind) {
+        case "success":
+          setChoice(null);
+          navigate(redirectTo ? new URL(redirectTo, window.location.origin).pathname : "/home", { replace: true });
+          return;
+        case "redirecting":
+          return; // the browser is leaving for the provider
+        case "choose":
+          // A second refusal: ask after all (no intent, so the dialog opens).
+          setChoice({ ...result.choice, intent: undefined });
+          return;
+        case "marked":
+          setChoice(null);
+          toast(t("auth.signupTapAgain"), { id: "account-choice" });
+          return;
+        case "cancelled":
+          setChoice(null);
+          return;
+        case "error":
+          hapticError();
+          setChoice(null);
+          toast.error(userFacingError(result.message, t("auth.signupTapAgain")), { id: "account-choice" });
+          return;
+      }
+    });
+  }, [choice, redirectTo, navigate, t]);
   // Back after a reload that lost the question (see src/lib/accountChoiceRetry.ts).
   // Peek in the initializer, clear after commit: a discarded first render
   // must not consume the note (it did on /signup, seen in a browser 2026-10-05).
@@ -103,7 +143,7 @@ export function SocialAuthButtons({
   useEffect(() => {
     if (retryNote) clearAccountChoiceRetry();
   }, [retryNote]);
-  const AccountChoiceDialog = useAccountChoiceDialog(choice !== null, () => {
+  const AccountChoiceDialog = useAccountChoiceDialog(choice !== null && !autoNew, () => {
     // The note the hook wrote stays: recovery may still reload this page
     // (its later attempts wait 5-40 s), and then it is the only message left.
     setChoice(null);
@@ -137,11 +177,11 @@ export function SocialAuthButtons({
         </p>
       )}
       <div className="flex flex-col gap-4">
-        <SocialAuthButton provider="apple" redirectTo={redirectTo} onChoose={setChoice} />
+        <SocialAuthButton provider="apple" redirectTo={redirectTo} intent={intent} onChoose={setChoice} />
         {/* 11-07: Google refuses sign-in inside Facebook's and Instagram's built-in browser (a shared post opens
             there), so the button would only fail; say how to use Google instead. */}
-        {isSocialInAppBrowser() ? <GoogleInAppNote /> : <SocialAuthButton provider="google" redirectTo={redirectTo} onChoose={setChoice} />}
-        {choice && AccountChoiceDialog && (
+        {isSocialInAppBrowser() ? <GoogleInAppNote /> : <SocialAuthButton provider="google" redirectTo={redirectTo} intent={intent} onChoose={setChoice} />}
+        {choice && !autoNew && AccountChoiceDialog && (
           <AccountChoiceDialog choice={choice} onDone={() => setChoice(null)} onChoice={setChoice} redirectTo={redirectTo} />
         )}
       </div>
@@ -152,10 +192,11 @@ export function SocialAuthButtons({
 interface SocialAuthButtonProps {
   provider: SocialProvider;
   redirectTo?: string;
+  intent?: "signup";
   onChoose: (choice: AccountChoice) => void;
 }
 
-function SocialAuthButton({ provider, redirectTo, onChoose }: SocialAuthButtonProps) {
+function SocialAuthButton({ provider, redirectTo, intent, onChoose }: SocialAuthButtonProps) {
   const [loading, setLoading] = useState(false);
   // Prod 12-01: Apple's error 1000 (no Apple Account on this iPhone) stays on screen, not only in a toast.
   const [unavailable, setUnavailable] = useState(false);
@@ -171,7 +212,7 @@ function SocialAuthButton({ provider, redirectTo, onChoose }: SocialAuthButtonPr
   const handleClick = async () => {
     setLoading(true);
     setUnavailable(false);
-    const result: SocialSignInResult = await signInWithProvider(provider, { redirectTo });
+    const result: SocialSignInResult = await signInWithProvider(provider, { redirectTo, intent });
 
     switch (result.kind) {
       case "success": {
@@ -188,9 +229,10 @@ function SocialAuthButton({ provider, redirectTo, onChoose }: SocialAuthButtonPr
         // doesn't tap twice. No setLoading(false).
         return;
       case "choose":
-        // Q446: no account matched and none was made. Ask before creating.
+        // Q446: no account matched and none was made. Ask before creating, unless the tap came from Create account
+        // (FTU-0004: the parent then makes the account with no question).
         setLoading(false);
-        onChoose(result.choice);
+        onChoose(intent === "signup" ? { ...result.choice, intent } : result.choice);
         return;
       case "cancelled":
         // Per memory rule "warm copy + hapticError on secondary error
@@ -262,10 +304,26 @@ function SocialAuthButton({ provider, redirectTo, onChoose }: SocialAuthButtonPr
 
 function GoogleInAppNote() {
   const { t } = useLanguage();
+  // FTU-0019: saying Google won't work here was not enough; the person also needs the way out of Facebook's browser
+  // (an email sign-up started here finishes in another browser, where the waiting page and drafts are not).
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      toast(t("auth.inAppCopied"), { id: "in-app-copy" });
+    } catch (err) {
+      // No clipboard in this web view (or it was refused): say how to copy by hand.
+      report(err, { severity: "info", tags: { area: "auth", op: "inAppCopyLink" } });
+      toast.error(t("auth.inAppCopyFailed"), { id: "in-app-copy" });
+    }
+  };
   return (
-    <p data-google-in-app="" className="text-center text-ds-13 font-sans text-muted-foreground">
-      {t("auth.googleInApp")}
-    </p>
+    <div data-in-app-help="" className="space-y-2 text-center text-ds-13 font-sans text-muted-foreground">
+      <p data-in-app-way-out="">{t("auth.inAppWayOut")}</p>
+      <Button type="button" variant="outline" size="sm" className="min-h-11 rounded-full" data-in-app-copy="" onClick={() => void copyLink()}>
+        {t("auth.inAppCopy")}
+      </Button>
+      <p data-google-in-app="">{t("auth.googleInApp")}</p>
+    </div>
   );
 }
 

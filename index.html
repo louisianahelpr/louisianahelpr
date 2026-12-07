@@ -76,7 +76,7 @@
          (scripts/check-csp-inline-scripts.mjs). Never add inline on*= handlers
          or javascript: URLs; use addEventListener. -->
 
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' capacitor: ionic:; script-src 'self' 'sha256-gqGU6r9HbrUIpdPthhuPeXU+B2zcmZT1aAmpD4gchlU=' 'sha256-duvv7l/N2Dk2UPVHhqWrbfpf01OVN8op3f3mHhD90C4=' 'sha256-iM0f4+aBKl+E/kyF/rtYvwGr3DReX7pZBVOsJTHp8Hs=' 'sha256-NByppv3yJ4WvvZjmskCWAVrj9sFQjiiM8c8DsK/1x3c=' 'sha256-tOgkAt/SMBr74KOk0t7kmxkrjmJKHDuMUfyp42ar0/M=' 'sha256-2S0qe1zQ/nQ/QDhyix/ub0TbuJHtjeNaYGWKovqksiQ=' 'sha256-CbEGrNu6BDtMCiQLuKHO44H53X3Ni5Dhhjg6qhZnPok=' 'sha256-y1aXsC/o/rpfCYQZRJULEaEnE7AxBaPaSve8/k2wUC4=' 'sha256-4MuTiLIkqRi1pnJ8C/PEYCMacyyBNy6I6F+KF3qIo5k=' 'sha256-ldDEb7cz2Q5EmRdHpOg+df/dED81vDhVRuFf5p38GOM=' 'sha256-mTnxF+2o2IOA+O6CdKvNm9CyJlzgk3lwnFgCnXpeBq8=' 'sha256-mXzjFAGnA1dwp+Ou2J829maiDDK+MJQu6JjEz+EUVaw=' 'sha256-y6aFXodIjzQ1oBnBnfRU4A587k5dKqrsMiv3dZYq0Yk=' 'sha256-CNL6CFgEbleCRr+8NMiY+WUFWOKxd+yxCbeOhrHTGYE=' https://cdn.apple-mapkit.com https://js.stripe.com https://*.stripe.com https://challenges.cloudflare.com https://us-assets.i.posthog.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https: capacitor: ionic:; media-src 'self' blob: https:; connect-src 'self' https://www.louisianahelpr.com https://*.apple-mapkit.com https://nominatim.openstreetmap.org https://api.pwnedpasswords.com https://*.supabase.co wss://*.supabase.co https://api.stripe.com https://*.stripe.com https://*.ingest.us.sentry.io https://*.sentry.io https://us.i.posthog.com https://us-assets.i.posthog.com https://va.vercel-scripts.com; frame-src https://challenges.cloudflare.com https://js.stripe.com https://*.stripe.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' capacitor: ionic:; script-src 'self' 'sha256-gqGU6r9HbrUIpdPthhuPeXU+B2zcmZT1aAmpD4gchlU=' 'sha256-duvv7l/N2Dk2UPVHhqWrbfpf01OVN8op3f3mHhD90C4=' 'sha256-iM0f4+aBKl+E/kyF/rtYvwGr3DReX7pZBVOsJTHp8Hs=' 'sha256-NByppv3yJ4WvvZjmskCWAVrj9sFQjiiM8c8DsK/1x3c=' 'sha256-6Karx/ePE1/FCSE/fT4lOPJ/lzCnMAbM6VS3DrxJpX8=' 'sha256-2S0qe1zQ/nQ/QDhyix/ub0TbuJHtjeNaYGWKovqksiQ=' 'sha256-CbEGrNu6BDtMCiQLuKHO44H53X3Ni5Dhhjg6qhZnPok=' 'sha256-y1aXsC/o/rpfCYQZRJULEaEnE7AxBaPaSve8/k2wUC4=' 'sha256-4MuTiLIkqRi1pnJ8C/PEYCMacyyBNy6I6F+KF3qIo5k=' 'sha256-ldDEb7cz2Q5EmRdHpOg+df/dED81vDhVRuFf5p38GOM=' 'sha256-mTnxF+2o2IOA+O6CdKvNm9CyJlzgk3lwnFgCnXpeBq8=' 'sha256-mXzjFAGnA1dwp+Ou2J829maiDDK+MJQu6JjEz+EUVaw=' 'sha256-y6aFXodIjzQ1oBnBnfRU4A587k5dKqrsMiv3dZYq0Yk=' 'sha256-CNL6CFgEbleCRr+8NMiY+WUFWOKxd+yxCbeOhrHTGYE=' https://cdn.apple-mapkit.com https://js.stripe.com https://*.stripe.com https://challenges.cloudflare.com https://us-assets.i.posthog.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https: capacitor: ionic:; media-src 'self' blob: https:; connect-src 'self' https://www.louisianahelpr.com https://*.apple-mapkit.com https://nominatim.openstreetmap.org https://api.pwnedpasswords.com https://*.supabase.co wss://*.supabase.co https://api.stripe.com https://*.stripe.com https://*.ingest.us.sentry.io https://*.sentry.io https://us.i.posthog.com https://us-assets.i.posthog.com https://va.vercel-scripts.com; frame-src https://challenges.cloudflare.com https://js.stripe.com https://*.stripe.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';">
 
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
@@ -627,15 +627,27 @@
           var paint = function () {
             var el = document.getElementById("boot-loader");
             if (!el) return;
+            // FTU-1127 (same problem FTU-1625): the card's fixed #2E2F22 ink sat on the dark boot ground (about
+            // 1.2:1) for a phone in dark mode. Dark reads the dark --olivewood ink and the dark --bark action pair.
+            var dark = document.documentElement.getAttribute("data-theme") === "dark";
+            var es = false;
+            try { es = localStorage.getItem("helpr_lang") === "es"; } catch (e) { /* storage blocked: English */ }
+            var native = false;
+            try { native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { /* web */ }
+            var ink = dark ? "#F1EEE7" : "#2E2F22";
+            var title = offline ? (es ? "No tiene conexi\u00f3n." : "You're offline.") : (es ? "Helpr no pudo cargar." : "Helpr couldn't load.");
+            var body = offline ? (es ? "Vuelva a conectarse e int\u00e9ntelo otra vez." : "Reconnect and try again.") : (es ? "Ya lo anotamos. Int\u00e9ntelo otra vez." : "We've logged it. Please try again.");
+            var mail = "admin@louisianahelpr.com";
             el.setAttribute("role", "alert");
-            el.setAttribute("aria-label", offline ? "You're offline." : "Helpr couldn't load.");
+            el.setAttribute("aria-label", title);
             el.innerHTML =
-              '<div style="max-width:320px;padding:24px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,sans-serif;color:#2E2F22">' +
-              '<h1 style="margin:0 0 8px;font-size:22px;font-weight:700;line-height:1.25">' +
-              (offline ? "You're offline." : "Helpr couldn't load.") + "</h1>" +
-              '<p style="margin:0 0 20px;font-size:15px;line-height:1.5;opacity:.8">' +
-              (offline ? "Reconnect and try again." : "We've logged it. Check your connection and try again.") + "</p>" +
-              '<button type="button" id="boot-retry" style="min-height:44px;padding:0 22px;border:0;border-radius:12px;background:#2E2F22;color:#fff;font-size:15px;font-weight:600;cursor:pointer">Try Again</button>' +
+              '<div style="max-width:320px;padding:24px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,sans-serif;color:' + ink + '">' +
+              '<div class="boot-h" style="margin:0 auto 16px"></div>' +
+              '<h1 style="margin:0 0 8px;font-size:22px;font-weight:700;line-height:1.25">' + title + "</h1>" +
+              '<p style="margin:0 0 20px;font-size:15px;line-height:1.5;opacity:.8">' + body + "</p>" +
+              '<button type="button" id="boot-retry" style="min-height:44px;padding:0 22px;border:0;border-radius:12px;background:' + (dark ? "#A9AD86" : "#2E2F22") + ";color:" + (dark ? "#1C1A17" : "#fff") + ';font-size:15px;font-weight:600;cursor:pointer">' + (es ? "Intentar otra vez" : "Try again") + "</button>" +
+              '<p style="margin:16px 0 0;font-size:13px;line-height:1.5;opacity:.8">' + (es ? "\u00bfSigue sin cargar? " : "Still stuck? ") +
+              (native ? mail : '<a href="mailto:' + mail + '" style="color:inherit;text-decoration:underline">' + (es ? "Escr\u00edbanos" : "Email us") + "</a>") + "</p>" +
               "</div>";
             var b = document.getElementById("boot-retry");
             if (b) b.addEventListener("click", reloadFresh);
@@ -772,8 +784,31 @@
           if (unfinished().length) return;
           stallCheck(true);
         }
+        // FTU-1126: a slow download sat on a wordless H for the full STALL_MS. At EARLY_MS, still on the boot screen
+        // with downloads unfinished (earlyCheck's own test), say so and offer the same fresh reload. The 20 s
+        // automatic reload is unchanged.
+        function slowHint() {
+          if (fired || booted() || document.readyState === "loading") return;
+          if (!unfinished().length) return;
+          var foot = document.querySelector("#boot-loader .boot-foot");
+          if (!foot || document.getElementById("boot-reload")) return;
+          var es = false;
+          try { es = localStorage.getItem("helpr_lang") === "es"; } catch (e) { /* storage blocked: English */ }
+          var p = document.createElement("p");
+          p.className = "boot-slow";
+          p.setAttribute("role", "status");
+          p.appendChild(document.createTextNode(es ? "Sigue cargando\u2026 \u00bfconexi\u00f3n lenta? " : "Still loading\u2026 slow connection? "));
+          var a = document.createElement("a");
+          a.href = "";
+          a.id = "boot-reload";
+          a.textContent = es ? "Recargar" : "Reload";
+          a.addEventListener("click", function (ev) { ev.preventDefault(); reloadFresh(); });
+          p.appendChild(a);
+          foot.insertBefore(p, foot.firstChild);
+        }
         stallRecoveredCheck(STALL_MS / 500);
         setTimeout(earlyCheck, EARLY_MS);
+        setTimeout(slowHint, EARLY_MS);
         setTimeout(stallCheck, STALL_MS);
       })();
     </script>
@@ -1349,6 +1384,18 @@
       }
       #boot-loader .boot-foot p {
         margin: 0;
+      }
+      #boot-loader .boot-slow {
+        margin-bottom: 8px;
+        font-weight: 500;
+        font-size: 14px;
+      }
+      #boot-loader .boot-slow a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        color: inherit;
+        text-decoration: underline;
       }
       #boot-loader .boot-links {
         margin-top: 4px;

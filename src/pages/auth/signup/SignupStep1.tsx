@@ -462,7 +462,7 @@ export function SignupStep1({
       {SOCIAL_SIGN_IN_ENABLED && (
         <>
           <OrRule />
-          <SocialAuthButtons />
+          <SocialAuthButtons intent="signup" />
         </>
       )}
 

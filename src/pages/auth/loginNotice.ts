@@ -43,7 +43,8 @@ export function loginNotice(o: {
   reason?: string | null;
 }) {
   const declutterPage = o.bouncedFromGatedRoute ? gatedPageNotice(o.redirect, o.reason) : null;
-  const accountChoice = o.oauthError?.choice ? { ...o.oauthError.choice, provider: o.oauthError.provider } : null;
+  // FTU-0004: a refusal from a Create account tap carries its intent, so SocialAuthButtons makes the account at once.
+  const accountChoice = o.oauthError?.choice ? { ...o.oauthError.choice, provider: o.oauthError.provider, ...(o.oauthError.intent === "signup" ? { intent: "signup" as const } : {}) } : null;
   const connectName = o.connect === "apple" ? "Apple" : o.connect === "google" ? "Google" : o.connect === "any" ? "Apple or Google" : null;
   const notice =
     o.oauthError && !accountChoice

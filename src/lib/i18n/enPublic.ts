@@ -280,6 +280,12 @@ export const enPublic = {
   "pub.pp.dcTrust1": "{avg} (1 Declutter review)",
   "pub.pp.dcTrustN": "{avg} ({n} Declutter reviews)",
   "pub.pp.tabReviews": "Reviews",
+  // FTU-0142: the shared-job page says what applying means and how pay works.
+  "pub.job.how1": "Apply free.",
+  "pub.job.how2": "Get picked: the person who posted the job picks you, and you accept.",
+  "pub.job.how3": "Get paid when it’s done: their payment is held safely, then released to you once the work is approved.",
+  "pub.job.needHelp": "Need help like this? Post a job",
+  "pub.job.payNote": "Joining is free. Their payment is held safely and released to you once the work is approved.",
 } as const;
 
 addEnglish(enPublic);

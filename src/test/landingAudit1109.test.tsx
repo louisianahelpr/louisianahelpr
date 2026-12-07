@@ -71,7 +71,7 @@ describe("landing UI audit 2026-11-09", () => {
     // D005 (11-10): the open pair as cards (LANDING_CARD_KEYS), the rest in one line.
     expect(container.querySelectorAll("[data-section]").length).toBe(LANDING_CARD_KEYS.length);
     const card = container.querySelector('[data-section="declutter"]') as HTMLElement;
-    expect(card.textContent).toContain("Sell to neighbors or find a deal. Offers and checkout are built in.");
+    expect(card.textContent).toContain("Buy and sell used things with Louisiana neighbors, like a garage sale on your phone. Offers and checkout are built in.");
     expect(container.textContent).not.toMatch(/happen in the app/);
     unmount();
   });

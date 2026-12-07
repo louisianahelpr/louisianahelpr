@@ -23,9 +23,10 @@ export const AUTH_EMAIL_SUBJECTS: Record<EmailLang, Record<string, string>> = {
     invite: "You've been invited to Louisiana Helpr",
     magiclink: 'Your Louisiana Helpr code',
     recovery: 'Reset your Louisiana Helpr password',
-    email_change: 'Confirm your new email',
-    email_change_current: 'Email change requested',
-    email_change_new: 'Confirm your new email',
+    // FTU-0564: the email-change subjects name Louisiana Helpr too (F188).
+    email_change: 'Confirm your new email for Louisiana Helpr',
+    email_change_current: 'Louisiana Helpr: email change requested',
+    email_change_new: 'Confirm your new email for Louisiana Helpr',
     reauthentication: 'Your confirmation code',
   },
   es: {
@@ -33,9 +34,9 @@ export const AUTH_EMAIL_SUBJECTS: Record<EmailLang, Record<string, string>> = {
     // Invite mail goes to someone with no account and no language yet: it stays English (no Spanish key).
     magiclink: 'Su código de Louisiana Helpr',
     recovery: 'Restablezca su contraseña de Louisiana Helpr',
-    email_change: 'Confirme su nuevo correo',
-    email_change_current: 'Se pidió un cambio de correo',
-    email_change_new: 'Confirme su nuevo correo',
+    email_change: 'Confirme su nuevo correo de Louisiana Helpr',
+    email_change_current: 'Louisiana Helpr: se pidió un cambio de correo',
+    email_change_new: 'Confirme su nuevo correo de Louisiana Helpr',
     reauthentication: 'Su código de confirmación',
   },
 }
@@ -49,8 +50,16 @@ export const SIGNUP_WORDS = {
   en: {
     preheader: 'Confirm your email to get started on Louisiana Helpr',
     heading: 'Confirm your email',
-    body: 'Tap the button below to confirm your email and finish setting up your Louisiana Helpr account.',
+    // FTU-0564: say what Louisiana Helpr is before asking for the tap.
+    body: 'Thanks for joining Louisiana Helpr, where neighbors hire help, find work, and buy and sell. Tap the button below to confirm your email and finish setting up your Louisiana Helpr account.',
     button: 'Confirm my email',
+    // FTU-0027: the link as text, for when the button doesn't show or tap.
+    backup: "Button not working? Copy this link into your browser:",
+    // FTU-0559: what a new member can do first, in every sign-up email.
+    canDoTitle: 'What you can do',
+    canDoHire: "Need a hand? Post a job and set your price. Pay by card and you're only charged when you hire.",
+    canDoWork: 'Want work? Browse jobs near you and apply. The pay is held safely and paid out once the work is approved.',
+    canDoSell: 'Got stuff to sell? List it on Declutter with a photo and a garage-sale price.',
     idNote:
       "Confirming takes a moment and you're in. We'll only ask for an ID check the first time you post a job, take a job, list an item or buy one.",
     footer: "If you didn't create an account on Louisiana Helpr, you can safely ignore this email.",
@@ -58,8 +67,13 @@ export const SIGNUP_WORDS = {
   es: {
     preheader: 'Confirme su correo para empezar en Louisiana Helpr',
     heading: 'Confirme su correo',
-    body: 'Toque el botón de abajo para confirmar su correo y terminar de crear su cuenta de Louisiana Helpr.',
+    body: 'Gracias por unirse a Louisiana Helpr, donde los vecinos contratan ayuda, encuentran trabajo y compran y venden. Toque el botón de abajo para confirmar su correo y terminar de crear su cuenta de Louisiana Helpr.',
     button: 'Confirmar mi correo',
+    backup: '¿El botón no funciona? Copie este enlace en su navegador:',
+    canDoTitle: 'Lo que puede hacer',
+    canDoHire: '¿Necesita ayuda? Publique un trabajo y ponga su precio. Si paga con tarjeta, solo se le cobra cuando contrata.',
+    canDoWork: '¿Busca trabajo? Vea los trabajos cerca de usted y aplique. El pago se retiene de forma segura y se le paga cuando se aprueba el trabajo.',
+    canDoSell: '¿Tiene cosas que vender? Publíquelas en Declutter con una foto y un precio de venta de garaje.',
     idNote:
       'Confirmar toma un momento y ya está dentro. Solo le pediremos una verificación de identidad la primera vez que publique un trabajo, acepte un trabajo, publique un artículo o compre uno.',
     footer: 'Si no creó una cuenta en Louisiana Helpr, puede ignorar este correo.',
@@ -72,6 +86,7 @@ export const RECOVERY_WORDS = {
     heading: 'Reset your password',
     body: 'We got a request to reset your password. Tap the button below to choose a new password.',
     button: 'Choose a new password',
+    backup: "Button not working? Copy this link into your browser:",
     // Owner 11-17 (reset mail in Gmail spam): a real second sentence, so the body is more than one line and a link.
     once:
       'This link works one time. We sent it because a password reset was asked for on the Louisiana Helpr account that uses this email address.',
@@ -82,6 +97,7 @@ export const RECOVERY_WORDS = {
     heading: 'Restablezca su contraseña',
     body: 'Recibimos una solicitud para restablecer su contraseña. Toque el botón de abajo para elegir una nueva.',
     button: 'Elegir una nueva contraseña',
+    backup: '¿El botón no funciona? Copie este enlace en su navegador:',
     once:
       'Este enlace funciona una sola vez. Lo enviamos porque se pidió restablecer la contraseña de la cuenta de Louisiana Helpr que usa este correo.',
     footer: 'Si no pidió restablecer su contraseña, puede ignorar este correo. Su contraseña no cambiará.',

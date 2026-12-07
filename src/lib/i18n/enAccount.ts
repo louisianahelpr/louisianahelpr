@@ -596,6 +596,10 @@ export const enAccount = {
   "acct.wr.footIdChecked": "This member's ID was checked by Stripe, our secure payment partner.",
   "acct.wr.footIdNot": "This member's ID has not been checked yet. ID checks are done by Stripe, our secure payment partner.",
   "acct.wr.footAbout": "Louisiana Helpr is a Louisiana app where neighbors hire each other for everyday jobs. Questions:",
+  // Fix queue 1203 V-402: one outline pill per row action on Account and security.
+  "sec.changeEmail": "Change email",
+  "sec.changePassword": "Change password",
+  "sim.connect": "Connect",
 } as const;
 
 addEnglish(enAccount);

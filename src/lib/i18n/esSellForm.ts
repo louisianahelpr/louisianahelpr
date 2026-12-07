@@ -212,4 +212,8 @@ export const esSellForm: Record<keyof typeof enSellForm, string> = {
   "sf.pickConditionFree": "Elija el estado, para que quien lo recoja sepa qué esperar.",
   "sf.howPaid": "Publicar es gratis y usted recibe su precio completo. Los compradores pagan en la app. Si todavía no agregó su banco, se lo pedimos después de su primera venta. Le enviamos su dinero como un día después de que el comprador tenga el artículo.",
   "sf.gu.aiOffer": "Cree una cuenta gratis y escribimos esta publicación con su foto. Sus fotos se quedan en este dispositivo.",
+  "sf.fs.porchMeans": "Recogida en el porche: usted lo deja afuera en esta dirección y el comprador lo recoge. Solo el comprador que paga recibe la dirección.",
+  "sf.fs.safeSpotAsk": "¿Prefiere verse en un lugar público?",
+  "sf.fs.safeSpotLink": "Elija un lugar seguro para verse",
+  "sf.hl.hireBody": "Vienen a su casa, toman las fotos y escriben los anuncios en la app por usted. Usted aprueba cada uno antes de que salga a la venta. Usted decide cuánto les paga.",
 };

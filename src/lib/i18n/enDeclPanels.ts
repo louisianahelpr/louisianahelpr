@@ -115,6 +115,8 @@ export const enDeclPanels = {
   "drr.sellerGetting": "The buyer is getting {amount} back.",
   "dbuy.step.Checking it": "Checking it",
   "dp.dropRuleBuyer": "Each evening it can drop about {pct}% until it reaches a price the seller chose.",
+  "pb.words.porch": "The seller leaves it on their porch or another safe place. No need to meet.",
+  "pb.words.pickup_home": "You pick it up at the seller's door.",
 } as const;
 
 addEnglish(enDeclPanels);

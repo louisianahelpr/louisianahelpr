@@ -105,7 +105,7 @@ export default function DeclutterSellChooser() {
                   heading, so no colon. */}
               <span className="w-full px-4 pb-1 pt-3 text-ds-13 font-semibold text-muted-foreground">More ways</span>
               {movingOut && <Link data-sell-choice="move" to={SELL_MOVE_PATH} className={MORE_LINK}>Moving sale</Link>}
-              <button type="button" data-sell-choice="helpr" onClick={() => setExplaining(true)} className={MORE_LINK}>A Helpr lists it</button>
+              <button type="button" data-sell-choice="helpr" onClick={() => setExplaining(true)} className={MORE_LINK}>Have a Helpr list it</button>
               {wanted && <Link data-sell-choice="wanted" to={WANTED_POST_PATH} className={MORE_LINK}>{t("dsl.wh.post")}</Link>}
             </nav>
             <HelprListExplainSheet open={explaining} onClose={() => setExplaining(false)} />

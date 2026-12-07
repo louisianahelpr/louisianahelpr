@@ -12,6 +12,8 @@ import { sellForMePostJobPath } from "@/lib/declutter/sellForMe";
 import { focusSheetItself } from "./focusSheetItself";
 
 export const HELPR_LIST_ROWS: readonly { title: string; line: string }[] = [
+  // FTU-1235 (fix queue 12-03): a newcomer from Facebook doesn't know what a Helpr is, so the sheet says it first.
+  { title: "Who helps", line: "A local Helpr: someone near you that you hire and pay through Louisiana Helpr, like any job." },
   { title: "What the Helpr does", line: "Comes to you and helps take the photos and write the listings." },
   // Audit 11-10 F325 (owner POST-H3, 10-31): the Helpr writes the listings in the app for the seller's account and the
   // seller approves each before it goes on sale (SELL_FOR_ME_NO_ACCOUNT_LINE says the same in the job). No login is shared.
@@ -28,7 +30,7 @@ export function HelprListExplainSheet({ open, onClose }: { open: boolean; onClos
     <Sheet open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
       <SheetContent side="bottom" floor={!webDesktop} onOpenAutoFocus={focusSheetItself}
         className={`bg-premium-page max-h-[90dvh] overflow-y-auto ${webDesktop ? "sm:max-w-[520px]" : ""}`} data-helpr-explain="">
-        <SheetHero title="How a Helpr helps you list" />
+        <SheetHero title="How having a Helpr list it works" />
         <dl className="mt-2 space-y-3">
           {HELPR_LIST_ROWS.map((r) => (
             <div key={r.title}>

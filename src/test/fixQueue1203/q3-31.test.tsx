@@ -1,0 +1,151 @@
+/**
+ * Fix queue 1203 Q3-31 (Declutter: first sale pickup, manager acts for a seller, item pickup words, Have a Helpr list
+ * it). One test per finding, named with its id.
+ *
+ * @mutate src/components/declutter/FirstSalePickup.tsx |       {needs.defaults && !form.free && ( |       {false && (
+ * @mutate src/components/declutter/ManagerActForSeller.tsx | onClick={() => setAsking("accept")}>{t("dof.accept")} | onClick={() => answer.mutate("accept")}>{t("dof.accept")}
+ * @mutate src/components/declutter/ManagerActForSeller.tsx | onClick={() => setAsking("decline")}>{t("dof.sayNo")} | onClick={() => answer.mutate("decline")}>{t("dof.sayNo")}
+ * @mutate src/components/declutter/ManagerPanel.tsx | g.can_offers && t("dsl.mgr.canOffers", { name }), | false,
+ * @mutate src/components/declutter/ItemPickupBlock.tsx |   const showWords = !free && !isSeller; |   const showWords = false;
+ * @mutate src/components/declutter/SellingSettingsRows.tsx |   if (price < SMALL_PRICE_CENTS) { |   if (false) {
+ * @mutate src/components/declutter/HelprListExplainSheet.tsx | <SheetHero title="How having a Helpr list it works" /> | <SheetHero title="How a Helpr helps you list" />
+ */
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import type { ReactNode } from "react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
+const h = vi.hoisted(() => ({ managed: [] as unknown[][], ways: ["porch", "meetup"] as string[] }));
+
+vi.mock("@/components/declutter/SellerAddressField", () => ({ SellerAddressField: () => <input aria-label="address" /> }));
+vi.mock("@/components/declutter/AddressNeedsExactSpot", () => ({ AddressNeedsExactSpot: () => null }));
+vi.mock("@/lib/declutter/managerMode", async (orig) => ({
+  ...(await orig<object>()),
+  manageForSeller: async (...a: unknown[]) => { h.managed.push(a); return {}; },
+}));
+vi.mock("@/lib/declutter/api", async (orig) => ({
+  ...(await orig<object>()),
+  fetchItemHandovers: async () => h.ways,
+  fetchSellerCard: async () => ({ name: "Dana R" }),
+  fetchGuestSellerFirstName: async () => "Dana",
+}));
+
+import { FirstSalePickup } from "@/components/declutter/FirstSalePickup";
+import type { SellFlow } from "@/components/declutter/useSellFlowState";
+import { ManagerActForSeller } from "@/components/declutter/ManagerActForSeller";
+import { managedByWords } from "@/components/declutter/ManagerPanel";
+import { ItemPickupBlock } from "@/components/declutter/ItemPickupBlock";
+import { dropsValue } from "@/components/declutter/SellingSettingsRows";
+import { HelprListExplainSheet, HELPR_LIST_ROWS } from "@/components/declutter/HelprListExplainSheet";
+import { enSellForm } from "@/lib/i18n/enSellForm";
+import { esSellForm } from "@/lib/i18n/esSellForm";
+import { enDeclPanels } from "@/lib/i18n/enDeclPanels";
+import { esDeclPanels } from "@/lib/i18n/esDeclPanels";
+import { enDeclSell } from "@/lib/i18n/enDeclSell";
+import { esDeclSell } from "@/lib/i18n/esDeclSell";
+import { enListingParts } from "@/lib/i18n/enListingParts";
+import { esListingParts } from "@/lib/i18n/esListingParts";
+import type { ManagedOverview, ManagerGrant } from "@/lib/declutter/managerMode";
+
+const SRC = join(__dirname, "..", "..");
+const wrap = (ui: ReactNode) => render(
+  <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <MemoryRouter>{ui}</MemoryRouter>
+  </QueryClientProvider>,
+);
+
+afterEach(() => { cleanup(); h.managed = []; });
+
+describe("Q3-31", () => {
+  it("FTU-1228: a first listing says what porch pickup means and links to a safe meeting spot", () => {
+    const s = {
+      form: { pickupAddress: "", areaLabel: "", free: false },
+      set: () => {}, place: { inexact: false, locating: false, shareMyLocation: () => {} }, windows: [], setWindows: () => {},
+    } as unknown as SellFlow;
+    wrap(<FirstSalePickup s={s} needs={{ pickup: true, times: false, defaults: true }} problem={null} />);
+    const box = document.querySelector("[data-first-sale-porch]") as HTMLElement;
+    expect(box.textContent).toContain("Porch pickup: you leave it outside at this address and the buyer picks it up. Only the buyer who pays gets the address.");
+    const link = within(box).getByRole("link", { name: "Choose a safe meeting spot" });
+    expect(link.getAttribute("href")).toBe("/declutter/settings?from=sell");
+    // Normal text, not the muted 13px line it used to hide in.
+    expect(box.querySelector("p")!.className).toContain("text-foreground");
+    for (const k of ["sf.fs.porchMeans", "sf.fs.safeSpotAsk", "sf.fs.safeSpotLink"] as const) {
+      expect(enSellForm[k]).toBeTruthy();
+      expect(esSellForm[k as keyof typeof esSellForm]).toBeTruthy();
+    }
+  });
+
+  it("FTU-0847: under $20 the drop is said in dollars (the whole-dollar rounding), never as a small percent", () => {
+    expect(dropsValue({ free: false, price: "8", floor: "4", drops: true, dropPct: 5 }, true)).toBe("Your price drops $1 each evening it doesn't sell, never below $4");
+    expect(dropsValue({ free: false, price: "8", floor: "4", drops: true, dropPct: 5 })).toBe("$1 less each evening, lowest $4");
+    // A bigger price keeps the percent (the rounding is small there).
+    expect(dropsValue({ free: false, price: "40", floor: "20", drops: true, dropPct: 5 }, true)).toBe("Your price drops 5% each evening it doesn't sell, never below $20");
+    expect(esListingParts["lp.sr.dropsStartDollars" as keyof typeof esListingParts]).toBeTruthy();
+    expect(enListingParts["lp.sr.dropsFloorDollars"]).toBeTruthy();
+  });
+
+  it("FTU-1181 FTU-0876: the manager's Accept and Say no each ask first; the seller's line follows the parts", async () => {
+    const g = { seller_id: "k1", seller_first_name: "Kaci" } as ManagerGrant;
+    const o = {
+      parts: { list: false, prices: false, offers: true, messages: false, pickups: false },
+      items: [{ id: "i1", title: "Lamp", status: "live", price_cents: 4000, updated_at: "", photo_path: null }],
+      offers: [{ id: "f1", item_id: "i1", amount_cents: 3000, awaiting: "seller", respond_by: "", buyer_first_name: "Ben" }],
+      questions: [], orders: [],
+    } as unknown as ManagedOverview;
+    wrap(<ManagerActForSeller g={g} o={o} refresh={() => {}} />);
+    const row = document.querySelector("[data-act-offer='f1']") as HTMLElement;
+    fireEvent.click(within(row).getByRole("button", { name: "Accept" }));
+    expect(h.managed).toEqual([]);
+    const sheet = await waitFor(() => { const el = document.querySelector("[data-confirm-sheet='manager-accept-offer']"); if (!el) throw new Error("no sheet"); return el as HTMLElement; });
+    expect(sheet.textContent).toContain("Sell Kaci's Lamp for $30?");
+    expect(sheet.textContent).toContain("\"Lamp\": every other offer on it closes, and the buyer gets 24 hours to pay.");
+    fireEvent.click(within(sheet).getByRole("button", { name: "Not now" }));
+    expect(h.managed).toEqual([]);
+    fireEvent.click(within(row).getByRole("button", { name: "Say no" }));
+    const no = await waitFor(() => { const el = document.querySelector("[data-confirm-sheet='manager-decline-offer']"); if (!el) throw new Error("no sheet"); return el as HTMLElement; });
+    expect(no.textContent).toContain("Say no to $30?");
+    expect(h.managed).toEqual([]);
+    fireEvent.click(within(no).getByRole("button", { name: "Say no" }));
+    await waitFor(() => expect(h.managed).toEqual([["k1", "respond_offer", { offer_id: "f1", action: "decline" }]]));
+
+    expect(managedByWords({ manager_first_name: "Dana", can_offers: false, can_messages: false })).toBe("Dana can't put a new listing up. You approve each one first.");
+    expect(managedByWords({ manager_first_name: "Dana", can_offers: true, can_messages: true }))
+      .toBe("Dana can't put a new listing up. You approve each one first. Dana can accept or decline offers for you. Dana can answer buyers' questions for you.");
+    for (const k of ["dsl.mgr.sellFor", "dsl.mgr.sellBody", "dsl.mgr.noBody", "dsl.mgr.canOffers", "dsl.mgr.canMessages"] as const) {
+      expect(enDeclSell[k]).toBeTruthy();
+      expect(esDeclSell[k as keyof typeof esDeclSell]).toBeTruthy();
+    }
+  });
+
+  it("FTU-0777 FTU-1765: the item page says what porch pickup and a safe spot mean, under each way", async () => {
+    wrap(<ItemPickupBlock itemId="it1" sellerId="u2" guest={false} porchOk areaLabel="Lafayette" free={false} isSeller={false} showAddressNote readTimes={false} />);
+    await waitFor(() => expect(document.querySelector("[data-item-pickup-words='meetup']")).not.toBeNull());
+    expect(document.querySelector("[data-item-pickup-words='porch']")!.textContent).toBe("The seller leaves it on their porch or another safe place. No need to meet.");
+    expect(document.querySelector("[data-item-pickup-words='meetup']")!.textContent).toBe(enDeclPanels["ho.words.meetup"]);
+    // The address is still said once, at the end.
+    expect(document.querySelector("[data-item-address-note]")!.textContent).toBe("Exact address after you pay");
+    expect(esDeclPanels["pb.words.porch" as keyof typeof esDeclPanels]).toBeTruthy();
+    cleanup();
+    // The seller's own view gets no buyer explanation.
+    wrap(<ItemPickupBlock itemId="it1" sellerId="u2" guest={false} porchOk areaLabel="Lafayette" free={false} isSeller showAddressNote readTimes={false} />);
+    await waitFor(() => expect(document.querySelector("[data-pickup-way='porch']")).not.toBeNull());
+    expect(document.querySelector("[data-item-pickup-words]")).toBeNull();
+  });
+
+  it("FTU-1235: one name, 'Have a Helpr list it', the sheet says who a Helpr is, and the hire line matches the flow", () => {
+    wrap(<HelprListExplainSheet open onClose={() => {}} />);
+    expect(screen.getByText("How having a Helpr list it works")).toBeTruthy();
+    expect(HELPR_LIST_ROWS[0]).toEqual({ title: "Who helps", line: "A local Helpr: someone near you that you hire and pay through Louisiana Helpr, like any job." });
+    const chooser = readFileSync(join(SRC, "components/declutter/DeclutterSellChooser.tsx"), "utf8");
+    expect(chooser).toContain(">Have a Helpr list it</button>");
+    expect(chooser).not.toContain("A Helpr lists it");
+    const sifm = readFileSync(join(SRC, "components/declutter/SellItForMe.tsx"), "utf8");
+    expect(sifm).toContain('t("sf.hl.hireBody")');
+    expect(sifm).not.toContain('t("sf.sifm.hireBody")');
+    expect(enSellForm["sf.hl.hireBody"]).toBe("They come over, take the photos and write the listings in the app for you. You approve each one before it goes on sale. You set what you pay them.");
+    expect(esSellForm["sf.hl.hireBody" as keyof typeof esSellForm]).toMatch(/aprueba cada uno/);
+  });
+});

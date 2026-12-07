@@ -5,7 +5,7 @@
  * @mutate src/App.tsx |       <Route path="/hire/:service/:town" element={<RouteErrorBoundary>{routeEl(<PageTransition><HireTownPage /></PageTransition>)}</RouteErrorBoundary>} /> |
  * F063: the 760px column and the chips.
  * @mutate src/pages/info/HireTownPage.tsx | const TOWN_COLUMN = NARROW_COLUMN; | const TOWN_COLUMN = "page-measure";
- * @mutate src/pages/info/HireTownPage.tsx | <li key={t.slug}><Button asChild variant="outline" size="sm" className="font-semibold tracking-normal"><Link to={townPagePath(service, t)}>{serviceIn(service, t.name)}</Link></Button></li> | <li key={t.slug}><Link className="link-standard text-ds-15" to={townPagePath(service, t)}>{serviceIn(service, t.name)}</Link></li>
+ * @mutate src/pages/info/HireTownPage.tsx | <li key={t.slug}><Button asChild variant="outline" size="sm" className="font-semibold tracking-normal"><Link to={townPagePath(service, t)} aria-label={serviceIn(service, t.name)}>{t.name}</Link></Button></li> | <li key={t.slug}><Link className="link-standard text-ds-15" to={townPagePath(service, t)} aria-label={serviceIn(service, t.name)}>{t.name}</Link></li>
  * @mutate src/pages/info/HireTownPage.tsx |   if (category) return <Navigate replace to={helprsFor(category, townSlug)} />; |   if (category) return <NotFound />;
  * @mutate src/pages/info/HireTownPage.tsx |   return (JOB_CATEGORY_VALUES as readonly string[]).includes(value) ? value : null; |   return value \|\| null;
  * @mutate src/pages/info/HireTownPage.tsx |   if (!page) return <NotFound />; |   if (!page) return <TownPage service={TOWN_PAGE_SERVICES[0]} town={TOWN_PAGE_TOWNS[0]} />;
@@ -82,14 +82,15 @@ describe("OPS-4: town + service pages", () => {
     expect(allTownPagePaths().length).toBeGreaterThan(20);
   });
 
-  it("/hire/handyman/baton-rouge: its own title, description and canonical; one way to post; links to the other towns and services", () => {
+  it("/hire/handyman/baton-rouge: its own title, description and canonical; one way to post; links to the other services (no far towns)", () => {
     at("/hire/handyman/baton-rouge");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Handyman in Baton Rouge");
     expect(meta[0]).toMatchObject({ title: "Handyman in Baton Rouge, LA — Helpr", canonical: "https://www.louisianahelpr.com/hire/handyman/baton-rouge" });
     expect(meta[0].description).toMatch(/Baton Rouge/);
     // Audit 11-21 (P0, owner 11-20/21): a guest starts the post itself and signs up at the end.
     expect(screen.getByRole("link", { name: "Post a job" })).toHaveAttribute("href", "/post-job?mm=1&cat=handyman&town=Baton+Rouge");
-    expect(screen.getByRole("link", { name: "Handyman in Lafayette" })).toHaveAttribute("href", "/hire/handyman/lafayette");
+    // V-156 (fix queue Q3-17): only nearby towns are listed, and none of the Acadiana towns is near Baton Rouge.
+    expect(screen.queryByRole("link", { name: "Handyman in Lafayette" })).toBeNull();
     expect(screen.getByRole("link", { name: "Cleaning in Baton Rouge" })).toHaveAttribute("href", "/hire/cleaning/baton-rouge");
     expect(screen.queryByRole("link", { name: "Handyman in Baton Rouge" })).toBeNull();
     // Nothing shown at zero: the page carries no count at all.

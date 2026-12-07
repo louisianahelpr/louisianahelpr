@@ -1,5 +1,5 @@
 import { useLocation, useNavigate, Link } from "react-router-dom";
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { report } from "@/lib/errorLogger";
@@ -12,6 +12,12 @@ import { Input } from "@/components/ui/input";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { heroSearchTargets } from "@/components/landing/heroSearch";
 import { suggestFor } from "@/lib/notFoundSuggest";
+import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
+import { guestHasLandingPage } from "@/lib/guestHasLandingPage";
+import { optionalLazy } from "@/lib/optionalLazy";
+
+/** FTU-1122: the guest top row, loaded only for a signed-out phone visitor (a failed load just draws no bar). */
+const AppTopBar = optionalLazy(() => import("@/components/sections/AppTopBar").then((m) => ({ default: m.AppTopBar })), "NotFoundAppTopBar");
 
 /**
  * NotFound — the catch-all `path="*"` route.
@@ -120,6 +126,10 @@ const NotFound = () => {
   const { user } = useAuthReady();
   const [query, setQuery] = useState("");
   const searchLabel = w("hero.searchLabel", "Search jobs and Declutter");
+  // FTU-1122/FTU-1615 (audit 12-03): a signed-out phone visitor (in-app look, no dock, no footer) gets the guest
+  // /browse top row: the H emblem and Join / Log in. Members and the desktop browser keep what they had.
+  const isWebDesktop = useIsWebDesktop();
+  const guestPhone = !user && !isWebDesktop;
 
   useEffect(() => {
     if (meant !== null) {
@@ -151,6 +161,7 @@ const NotFound = () => {
     // Not a bespoke "Helpr · LA" wordmark over a giant "404" (audit 2026-10-21), and since walk 12-1 #97/#171 not the
     // EmptyState card either: plain words and one way home.
     <PublicLayout phoneAppChrome>
+      {guestPhone && <div className="px-5" data-not-found-guest-bar=""><Suspense fallback={null}><AppTopBar desktopGap={false} backHome={guestHasLandingPage()} /></Suspense></div>}
       <div className="flex justify-center px-5 py-12 sm:py-20" data-testid="not-found">
         {/* Walk 12-1 #97 / #171 (11-30 #61's fix, finished): no card frame and no circled icon. A plain heading, one line,
             one 48px "Go home" and one quiet link row. The heading is the page's one h1 and says "Page not found", so
@@ -158,6 +169,12 @@ const NotFound = () => {
         <div className="w-full max-w-[440px] flex flex-col items-center text-center" data-not-found-body="">
           <h1 className="font-sans font-bold leading-tight break-words [text-wrap:balance] text-headline-hero" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}>{copy.title}</h1>
           <p className="mt-2 font-sans text-ds-15 leading-relaxed max-w-[26rem] break-words [text-wrap:balance]" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>{copy.body}</p>
+          {/* FTU-1616 (audit 12-03): for many first-timers this is the first screen they see, so say what the site is. */}
+          {!user && (
+            <p className="mt-2 font-sans text-ds-15 leading-relaxed max-w-[26rem] break-words [text-wrap:balance]" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-not-found-what="">
+              {`Louisiana Helpr: ${w("hero.subhead", "Hire help, find work, or buy and sell. One account, real neighbors.")}`}
+            </p>
+          )}
           {didYouMean && (
             <p className="mt-3 font-sans text-ds-15" style={{ color: "hsl(var(--ink-deep))" }} data-not-found-did-you-mean="">
               {w("signup.didYouMean", "Did you mean")}{" "}
@@ -175,9 +192,12 @@ const NotFound = () => {
             <nav aria-label={w("pub.notFoundMore", "More places")} className="flex flex-wrap items-center justify-center text-ds-14 font-semibold" data-not-found-quick-links="">
               <Link to="/browse" className="inline-flex min-h-11 items-center px-2" style={{ color: "hsl(var(--bark))" }}>{w("pub.jobsLink", "Jobs")}</Link>
               <span aria-hidden className="text-muted-foreground">·</span>
-              <Link to="/declutter" className="inline-flex min-h-11 items-center px-2" style={{ color: "hsl(var(--bark))" }}>Declutter</Link>
+              <Link to="/declutter" className="inline-flex min-h-11 items-center px-2" style={{ color: "hsl(var(--bark))" }}>{w("pub.nf.declutterLink", "Declutter (buy and sell)")}</Link>
               <span aria-hidden className="text-muted-foreground">·</span>
               <Link to="/gift-guides" className="inline-flex min-h-11 items-center px-2" style={{ color: "hsl(var(--bark))" }}>{w("pub.giftGuides", "Gift guides")}</Link>
+              {/* FTU-1135/FTU-1559: a way to ask for help with the link they followed (no footer on a phone). */}
+              <span aria-hidden className="text-muted-foreground">·</span>
+              <Link to="/help" className="inline-flex min-h-11 items-center px-2" style={{ color: "hsl(var(--bark))" }} data-not-found-help="">{w("pub.nf.helpLink", "Help")}</Link>
             </nav>
             <form
               role="search"

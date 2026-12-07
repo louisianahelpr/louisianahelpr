@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import PublicLayout from "@/components/marketing/PublicLayout";
 import PageHeader from "@/components/PageHeader";
 import { PUBLIC_CONTAINER } from "@/lib/publicContainer";
+import { GuestJoinCard } from "@/components/marketing/GuestJoinCard";
 
 interface PublicHeaderPageProps {
   title: string;
@@ -118,6 +119,8 @@ export function PublicHeaderPage({
         {hideHeader ? null : headerWrapperClassName ? <div className={headerWrapperClassName}>{header}</div> : header}
         <div className={`px-5 sm:px-8 lg:px-12 ${bottomPaddingClassName}`}>
           {children}
+          {/* FTU-0939: a signed-out phone visitor's way to log in or join on the in-app-look pages. */}
+          {phoneAppChrome && <GuestJoinCard />}
         </div>
       </div>
     </PublicLayout>

@@ -3,6 +3,7 @@ import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { raceVisibleDeadline } from "@/lib/visibleDeadline";
+import { wordInLang as wl } from "@/lib/i18n/inLang";
 
 // /support's AI help (owner 2026-11-03, B70), out of Support.tsx so the page stays under the 600-line ratchet.
 
@@ -37,10 +38,15 @@ export async function askSupportAiWithin(subject: string, message: string, ms = 
   return raceVisibleDeadline(askSupportAi(subject, message), ms, "support AI answer late").catch(() => null);
 }
 
-/** FTU-0948: topics only a person can handle, and a subject a screen filled in (Get help now, a suspension appeal). */
-const NO_AI_TOPICS: readonly string[] = ["report_someone", "login"];
+/**
+ * FTU-0948: a subject a screen filled in (Get help now, a suspension appeal) goes straight to a person.
+ * FTU-1531 (audit 12-03): the AI looks only at questions the Help center can answer. A report about someone, a bug
+ * report, a suggestion, a lockout or "something else" always goes to the team, so a safety report is never one tap
+ * ("That answered it") from being dropped.
+ */
+const AI_TOPICS: readonly string[] = ["message", "declutter_order", "job", "payments", "other"];
 export function skipsAiCheck(topic: string, prefilledSubject: string): boolean {
-  return NO_AI_TOPICS.includes(topic) || prefilledSubject.trim().length > 0;
+  return !AI_TOPICS.includes(topic) || prefilledSubject.trim().length > 0;
 }
 
 /**
@@ -61,7 +67,10 @@ export async function askSupportAiOutcome(subject: string, message: string): Pro
   }
 }
 
-/** The suggested answer, with "This answered my question" and "Still send to the team". */
+/**
+ * The suggested answer. FTU-1538 (audit 12-03): it says first that the message has not been sent yet, the buttons say
+ * what each one does to the message, and every word follows the reader's language (fd.sup.ai.*).
+ */
 export function AiSuggestion({ suggestion, sending, onAnswered, onSend }: {
   suggestion: string;
   sending: boolean;
@@ -71,26 +80,29 @@ export function AiSuggestion({ suggestion, sending, onAnswered, onSend }: {
   return (
     <div
       role="region"
-      aria-label="Suggested answer"
+      aria-label={wl("fd.sup.ai.region", "Suggested answer")}
       className="rounded-xl border border-border/60 p-4 space-y-3"
       style={{ background: "hsl(var(--burnt-sienna) / 0.06)" }}
     >
+      <p className="font-sans text-ds-13 font-semibold" style={{ color: "hsl(var(--ink-deep))" }} data-support-ai-unsent="">
+        {wl("fd.sup.ai.notSent", "Your message hasn’t been sent yet.")}
+      </p>
       <p className="flex items-center gap-1.5 font-sans text-ds-11 font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>
         <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-        This might answer it, from our Help center
+        {wl("fd.sup.ai.heading", "This might answer it, from our Help center")}
       </p>
       <p className="font-sans text-ds-13 leading-relaxed whitespace-pre-wrap" style={{ color: "hsl(var(--ink-deep))" }}>
         {suggestion}
       </p>
       <p className="font-sans text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-        Written by our AI assistant. It can&apos;t see your account or change anything.
+        {wl("fd.sup.ai.disclaimer", "Written by our AI assistant. It can’t see your account or change anything.")}
       </p>
       <div className="flex flex-col sm:flex-row gap-2">
         <Button type="button" variant="outline" className="flex-1" onClick={onAnswered} disabled={sending}>
-          This answered my question
+          {wl("fd.sup.ai.answered", "That answered it, don’t send")}
         </Button>
         <Button type="button" variant="primary" className="flex-1" onClick={onSend} disabled={sending}>
-          Still send to the team
+          {wl("fd.sup.ai.send", "Send my message to the team")}
         </Button>
       </div>
     </div>

@@ -347,4 +347,17 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.ban.replyByEmail": "Nuestra respuesta le llega por correo a la dirección de su cuenta.",
   // FTU-0002 (12-8).
   "fd.pend.confirmedInApp": "Correo confirmado. Ya inició sesión.",
+  "fd.sup.subjectPh": "Unas palabras, como: No me ha llegado mi pago",
+  "fd.sup.ai.region": "Respuesta sugerida",
+  "fd.sup.ai.notSent": "Su mensaje todavía no se ha enviado.",
+  "fd.sup.ai.heading": "Esto podría responderle, de nuestro Centro de ayuda",
+  "fd.sup.ai.disclaimer": "Escrito por nuestro asistente de IA. No puede ver su cuenta ni cambiar nada.",
+  "fd.sup.ai.answered": "Ya me respondió, no enviar",
+  "fd.sup.ai.send": "Enviar mi mensaje al equipo",
+  "fd.help.morePages": "Más páginas",
+  "fd.help.linkSafety": "Seguridad",
+  "fd.help.linkFees": "Tarifas",
+  "fd.help.linkRules": "Reglas de la comunidad",
+  "fd.help.linkTerms": "Términos",
+  "fd.help.linkPrivacy": "Privacidad",
 };

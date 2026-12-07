@@ -1,7 +1,7 @@
 /**
  * OPS-4 (owner approved 10-29): a town + service page for Google, /hire/<service>/<town> ("Handyman in Baton Rouge").
  * What Louisiana Helpr does for that job in that town, in the landing's own true words, one way to post the job, and
- * links to the same service in the other towns and the other services in this town. No counts, so nothing reads "0"
+ * links to the same service in the nearby towns and the other services in this town (V-156). No counts, so nothing reads "0"
  * in a town with no Helprs yet (lead 10-31: nothing shown at zero). Data: src/lib/townPages.mjs.
  * Guard: src/pages/info/hireTownPage.test.tsx.
  */
@@ -63,6 +63,16 @@ function serviceIn(s: TownPageService, townName: string): string {
   return wordInLang("pub.town.svcIn", `${name} in ${townName}`, { service: name, town: townName });
 }
 
+/**
+ * V-156 (audit 12-03): "nearby" means the same part of the state. The four Acadiana towns sit within about 25 miles of
+ * each other; Baton Rouge is about 55 miles from Lafayette and is never listed as "nearby" for them (nor they for it).
+ */
+const ACADIANA_TOWNS: readonly string[] = ["lafayette", "new-iberia", "delcambre", "abbeville"];
+function nearbyTowns(town: TownPageTown): TownPageTown[] {
+  const inAcadiana = ACADIANA_TOWNS.includes(town.slug);
+  return TOWN_PAGE_TOWNS.filter((t) => t.slug !== town.slug && ACADIANA_TOWNS.includes(t.slug) === inAcadiana);
+}
+
 /** The landing's three hiring steps (hireSteps.ts), by the landing's own keys, so both say the same in Spanish too. */
 const HIRE_STEP_KEYS = ["hire1", "hire2", "hire3"] as const;
 
@@ -80,6 +90,8 @@ function TownPage({ service, town }: { service: TownPageService; town: TownPageT
   // Audit 11-21 (P0, owner 11-20/21): a guest starts the post and signs up at the end, like /helprs' Offer a job.
   const post = form;
   const ink = { color: "hsl(var(--ink-deep))" };
+  const nearby = nearbyTowns(town);
+  const serviceName = wordInLang(`pub.town.svc.${service.category}`, service.pageLabel ?? service.label);
   return (
     // F063 (owner UI audit 11-09): the page is a ~760px column, centred, title included (the header's max width is the
     // column plus the shell's own side padding at each breakpoint, px-5 / sm:px-8 / lg:px-12, so their left edges meet).
@@ -143,17 +155,28 @@ function TownPage({ service, town }: { service: TownPageService; town: TownPageT
             <Link to="/safety" className="font-semibold underline underline-offset-2" style={ink}>{wordInLang("pub.town.safetyLink", "How we keep it safe")}</Link>
           </p>
         </section>
-        <nav aria-labelledby="town-more" className="space-y-3">
-          <h2 id="town-more" className="text-ds-17 font-semibold" style={ink}>{wordInLang("pub.town.moreNear", "More near you")}</h2>
-          {/* F063: chips, not a run-on line of small links. */}
-          <ul className="flex flex-wrap gap-2" data-town-more="towns">
-            {TOWN_PAGE_TOWNS.filter((t) => t.slug !== town.slug).map((t) => (
-              <li key={t.slug}><Button asChild variant="outline" size="sm" className="font-semibold tracking-normal"><Link to={townPagePath(service, t)}>{serviceIn(service, t.name)}</Link></Button></li>
-            ))}
-          </ul>
+        {/* V-156 (audit 12-03): two labelled groups, short chips that sit side by side on a phone, and only towns that
+            really are nearby (no group at all when there are none, so nothing reads empty). */}
+        {nearby.length > 0 && (
+          <nav aria-labelledby="town-more-towns" className="space-y-3">
+            <h2 id="town-more-towns" className="text-ds-17 font-semibold" style={ink}>
+              {wordInLang("pub.town.nearTowns", `${serviceName} in nearby towns`, { service: serviceName })}
+            </h2>
+            {/* F063: chips, not a run-on line of small links. */}
+            <ul className="flex flex-wrap gap-2" data-town-more="towns">
+              {nearby.map((t) => (
+                <li key={t.slug}><Button asChild variant="outline" size="sm" className="font-semibold tracking-normal"><Link to={townPagePath(service, t)} aria-label={serviceIn(service, t.name)}>{t.name}</Link></Button></li>
+              ))}
+            </ul>
+          </nav>
+        )}
+        <nav aria-labelledby="town-more-services" className="space-y-3">
+          <h2 id="town-more-services" className="text-ds-17 font-semibold" style={ink}>
+            {wordInLang("pub.town.otherHelp", `Other help in ${town.name}`, { town: town.name })}
+          </h2>
           <ul className="flex flex-wrap gap-2" data-town-more="services">
             {TOWN_PAGE_SERVICES.filter((s) => s.slug !== service.slug).map((s) => (
-              <li key={s.slug}><Button asChild variant="outline" size="sm" className="font-semibold tracking-normal"><Link to={townPagePath(s, town)}>{serviceIn(s, town.name)}</Link></Button></li>
+              <li key={s.slug}><Button asChild variant="outline" size="sm" className="font-semibold tracking-normal"><Link to={townPagePath(s, town)} aria-label={serviceIn(s, town.name)}>{wordInLang(`pub.town.svc.${s.category}`, s.pageLabel ?? s.label)}</Link></Button></li>
             ))}
           </ul>
         </nav>

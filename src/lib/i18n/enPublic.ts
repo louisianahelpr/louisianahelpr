@@ -352,6 +352,34 @@ export const enPublic = {
   "pub.pp.bioReach": "To reach {first}, tap Hire me and send a job offer. Once it’s sent, you can message each other about the job.",
   "pub.pp.jobsFeeNote": "Pay shown is what you’d take home after fees, the same as on the Jobs list.",
   "pub.pp.feesLink": "What are the fees?",
+  // Fix queue Q3-17 (audit 12-03). FTU-0923: the Safety page's what-to-do cards.
+  "safety.beforeHire": "Before you hire, read the Helpr’s reviews and the jobs they’ve finished, and keep every message in the app.",
+  "safety.atHome": "When someone comes to your home, tap Confirm they’ve arrived once they’re there. Put valuables and pets away, and you don’t have to be home alone. On an active job, the SOS button can call 911, share your location or reach our team.",
+  "safety.meetSafe": "On Declutter, pick Porch pickup or Meet at a safe spot, a busy public place. Never pay or take payment outside the app.",
+  "safety.scams": "Watch for scams. If someone asks you to pay by Venmo, Cash App, Zelle, gift card or check, or to text outside the app, don’t. Report them.",
+  "safety.reportBlock": "To report someone, tap Report on the job, their profile or the message. To block them, open their profile, tap the three dots (⋮), then Block user. We never tell them who reported them.",
+  "safety.danger": "In danger right now?",
+  "safety.call911": "Call 911",
+  "safety.moreHelp": "More help",
+  "safety.rulesLink": "Community rules",
+  "safety.helpLink": "Help center",
+  "safety.supportLink": "Contact support",
+  // FTU-1616 / FTU-1135: the 404's link row.
+  "pub.nf.declutterLink": "Declutter (buy and sell)",
+  "pub.nf.helpLink": "Help",
+  // V-156: the town page's two "more" groups.
+  "pub.town.nearTowns": "{service} in nearby towns",
+  "pub.town.otherHelp": "Other help in {town}",
+  // V-649 / V-651 / FTU-0940: /sms-opt-in.
+  "pub.sms.what": "Get a text when a neighbor messages you, makes an offer, or something changes with your job. We don’t charge for texts. Your phone plan’s normal message and data rates may apply. Reply STOP any time to turn them off.",
+  "pub.sms.loginButton": "Log in to turn on text alerts",
+  "pub.sms.newHere": "New here?",
+  "pub.sms.joinFree": "Join free",
+  "pub.sms.popup": "We may also show the same box once, in a pop-up titled “Add your phone so you don’t miss updates” (or “Turn on texts so you don’t miss updates”), after you post your first job, after you’re hired for the first time, or on Home if your profile has a phone number. It’s the same unticked box with the same words. Closing it or tapping Not now turns nothing on.",
+  // FTU-0939: the closing card for a signed-out phone visitor (GuestJoinCard).
+  "pub.guestJoin.lead": "New to Louisiana Helpr?",
+  "pub.guestJoin.join": "Join free",
+  "pub.guestJoin.login": "Log in",
 } as const;
 
 addEnglish(enPublic);

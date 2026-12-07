@@ -12,8 +12,8 @@
  * @mutate src/components/declutter/DeliveryLiveMap.tsx |   const paused = !pos.data; |   const paused = false;
  * @mutate src/lib/i18n/enDeclSell.ts |  they stop seeing you while you're in another maps app. |
  * Paused (lead 11-01): "Message <Helpr>" opens the delivery's own chat.
- * @mutate src/components/declutter/DeliveryLiveMap.tsx |       {paused && <DeliveryTalkButton taskId={taskId} label={`Message ${who}`} />} |
- * @mutate src/components/declutter/DeliveryTalk.tsx | onClick={() => setOpen(true)}>{label}</Button> | onClick={() => setOpen(false)}>{label}</Button>
+ * @mutate src/components/declutter/DeliveryLiveMap.tsx |       {paused && <DeliveryTalkButton taskId={taskId} label={t("ddw.live.message", { who })} />} |
+ * @mutate src/components/declutter/DeliveryTalk.tsx | onClick={() => setOpen(true)}>{label ?? tr("ddw.talk.title")}</Button> | onClick={() => setOpen(false)}>{label ?? tr("ddw.talk.title")}</Button>
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";

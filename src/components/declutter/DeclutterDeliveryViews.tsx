@@ -49,13 +49,13 @@ import { formatPrice } from "@/lib/declutter/distance";
 import { currentPosition } from "@/lib/declutter/position";
 import { BusyAreasCard } from "@/components/busyAreas/BusyAreasCard";
 import { DeliverExplainer } from "./DeclutterDeliverExplainer";
-import { OpenTaskRow, SIZE_WORDS } from "./DeliverOpenTaskRow";
+import { OpenTaskRow, sizeWords } from "./DeliverOpenTaskRow";
 import { t as tl, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclDeliver";
 import { VehicleForm } from "./DeliverVehicleForm";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { markReviewPrompt } from "@/lib/declutter/reviewPrompt";
-import { sellerPayoutRule } from "@/lib/declutter/sellerPayoutRule";
 import { useDeliverFirstPayFee } from "@/lib/helprTasks/deliverFirstPay";
 import { firstDeliveryPay } from "@/lib/declutter/firstDeliveryPay";
 import { myTaskEndLine } from "./deliveryEndLine";
@@ -73,7 +73,7 @@ import {
 } from "@/lib/helprTasks/api";
 
 
-const DELIVERY_STEPS = ["Booked", "Picked up", "Delivered"] as const;
+const deliverySteps = () => [tl("ddw.step.booked"), tl("ddw.step.picked"), tl("ddw.step.delivered")];
 const DELIVERY_STEP: Partial<Record<TaskView["status"], number>> = { accepted: 0, picked_up: 1, delivered: 2, confirmed: 2 };
 const clock = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
@@ -114,7 +114,7 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
     onSettled: () => setAskGot(false),
     onSuccess: () => {
       markReviewPrompt(orderId);
-      toast("Delivery done. Enjoy your item.");
+      toast(tl("ddw.v.done"));
       invalidateTasks(qc);
       void qc.invalidateQueries({ queryKey: ["declutter", "handover", orderId] });
     },
@@ -123,12 +123,12 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
   const mayAsk = askOnOpen && !tipOnly && side === "buyer" && (task.data?.status === "picked_up" || task.data?.status === "delivered");
   useEffect(() => { if (mayAsk) setAskGot(true); }, [mayAsk]);
   if (task.isError) {
-    return <ErrorState variant="inline" title="We couldn't load this delivery." body={declutterErrorMessage(task.error)} onRetry={() => void task.refetch()} />;
+    return <ErrorState variant="inline" title={tr("ddw.v.loadErr")} body={declutterErrorMessage(task.error)} onRetry={() => void task.refetch()} />;
   }
-  if (task.isLoading || !task.data) return tipOnly ? null : <p className="text-sm text-muted-foreground" role="status">Loading the delivery…</p>;
+  if (task.isLoading || !task.data) return tipOnly ? null : <p className="text-sm text-muted-foreground" role="status">{tr("ddw.v.loading")}</p>;
   const v = task.data;
   if (tipOnly) return side === "buyer" && v.status === "confirmed" ? <DeliveryTipPanel taskId={taskId} helprFirstName={v.helpr_first_name} /> : null;
-  const who = v.helpr_first_name ?? "Your Helpr";
+  const who = v.helpr_first_name ?? tr("ddw.yourHelpr");
   let line: string;
   if (v.status === "open") {
     line = side === "buyer"
@@ -137,32 +137,32 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
       : tl("ddv.q4.sellerFinding", { when: when(v.open_until) });
   } else if (v.status === "accepted" && v.pickup_slot_start) {
     line = side === "buyer"
-      ? `${who} picks it up from the seller ${when(v.pickup_slot_start)}.`
-      : `${who} picks it up ${when(v.pickup_slot_start)}. Have it ready.`;
+      ? tr("ddw.v.buyerAccepted", { who, when: when(v.pickup_slot_start) })
+      : tr("ddw.v.sellerAccepted", { who, when: when(v.pickup_slot_start) });
   } else if (v.status === "picked_up") {
     // Audit 1c #1: without the seller's "Handed over" the seller reads it as the Helpr's word.
     line = side === "buyer"
-      ? stillInHandLine(who, v.picked_up_at) ?? `${who} has your item and is on the way.`
+      ? stillInHandLine(who, v.picked_up_at) ?? tr("ddw.v.onTheWay", { who })
       : v.handed_over_at
         // DEC-212: the seller's one payout rule for a Helpr delivery, not "when the buyer has it".
         ? tl("ddv.q4.sellerPicked", { who, rule: tl("ddv.q4.ruleDelivery") })
         : tl("ddv.q4.sellerSaysPicked", { who, rule: tl("ddv.q4.ruleDelivery") });
   } else if (v.status === "delivered" && v.delivered_at) {
     line = side === "buyer"
-      ? `${who} left it at your drop-off address ${when(v.delivered_at)}. Tap "I got it". If something is wrong, report a problem before it confirms itself ${when(new Date(new Date(v.delivered_at).getTime() + 24 * 3_600_000).toISOString())}.`
+      ? tr("ddw.v.buyerDelivered", { who, when: when(v.delivered_at), by: when(new Date(new Date(v.delivered_at).getTime() + 24 * 3_600_000).toISOString()) })
       // LEAD-DOOR-PAYLINE: the seller's rule for a Helpr delivery (sellerPayoutRule): "after 24 hours" was a day early.
-      : `${who} left it at the buyer's address. ${sellerPayoutRule("delivery")}`;
+      : tr("ddw.v.sellerDelivered", { who, rule: tr("ddv.q4.ruleDelivery") });
   } else if (v.status === "confirmed") {
-    line = "Delivered.";
+    line = tr("ddw.v.delivered");
   } else if (v.status === "unfilled") {
-    line = "No Helpr took this delivery. What you paid for delivery was refunded.";
+    line = tr("ddw.v.unfilled");
   } else if (v.status === "failed") {
     // BUY-45: the buyer read only "This delivery was closed" (declutter_admin_decide_delivery_damage: decided as damaged).
-    line = side === "buyer" ? "Louisiana Helpr decided this delivery as damaged on the way. What happens to your money shows on this order." : "Louisiana Helpr decided this delivery as damaged on the way.";
+    line = side === "buyer" ? tr("ddw.v.failedBuyer") : tr("ddw.v.failedSeller");
   } else if (v.status === "cancelled") {
-    line = side === "buyer" ? "This delivery was cancelled. What happens to your money shows on this order." : "This delivery was cancelled.";
+    line = side === "buyer" ? tr("ddw.v.cancelledBuyer") : tr("ddw.v.cancelledSeller");
   } else {
-    line = "This delivery was closed.";
+    line = tr("ddw.v.closed");
   }
   // BUY-36: where a delivery the Helpr can't finish stands replaces the line above.
   const cantFinish = v.status === "picked_up" ? cantFinishLine(v, side, who) : null;
@@ -179,21 +179,21 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
   const at = DELIVERY_STEP[v.status];
   // Each real step, with its own time, as a centred progress note (spec §3 status bubbles).
   const events = [
-    v.accepted_at && { key: "a", text: `${who} took the delivery`, at: v.accepted_at },
-    v.picked_up_at && { key: "p", text: side === "seller" && !v.handed_over_at ? `${who} says it was picked up` : `${who} picked it up from the seller`, at: v.picked_up_at },
-    v.delivered_at && { key: "d", text: `${who} left it at the drop-off`, at: v.delivered_at },
+    v.accepted_at && { key: "a", text: tr("ddw.v.evTook", { who }), at: v.accepted_at },
+    v.picked_up_at && { key: "p", text: tr(side === "seller" && !v.handed_over_at ? "ddw.v.evSaysPicked" : "ddw.v.evPicked", { who }), at: v.picked_up_at },
+    v.delivered_at && { key: "d", text: tr("ddw.v.evLeft", { who }), at: v.delivered_at },
   ].filter(Boolean) as { key: string; text: string; at: string }[];
   return (
     <div className="space-y-3">
       {/* Area 06 M11 (design audit 11-18): the order card's head already names the item, so the delivery panel inside it
           says only the route and size (the title was repeated). */}
-      <p className="text-ds-13 text-muted-foreground" data-delivery-route="">{v.pickup_area} to {v.dropoff_area} · {SIZE_WORDS[v.size]}</p>
+      <p className="text-ds-13 text-muted-foreground" data-delivery-route="">{tr("ddw.v.routeLine", { from: v.pickup_area, to: v.dropoff_area, size: sizeWords(v.size) })}</p>
       {/* FTU-1163: inside the order card the head's one line says where it stands (deliveryHeadStep carries the
           deadline, the can't-finish words and the self-confirm time), so no second tracker and no second line here. */}
-      {at !== undefined && !inCard && <StepTracker steps={DELIVERY_STEPS} at={at} />}
+      {at !== undefined && !inCard && <StepTracker steps={deliverySteps()} at={at} />}
       {!inCard && <p className="text-sm">{line}</p>}
       {events.length > 0 && (
-        <ul className="flex flex-col items-center gap-1.5" aria-label="What happened">
+        <ul className="flex flex-col items-center gap-1.5" aria-label={tr("ddw.v.happened")}>
           {events.map((e) => (
             <li key={e.key} className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-ds-12 text-foreground">
               <Check className="h-3.5 w-3.5 text-primary" aria-hidden />
@@ -211,7 +211,7 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
       {side === "buyer" && v.status === "confirmed" && <DeliveryTipPanel taskId={taskId} helprFirstName={v.helpr_first_name} />}
       {canConfirm && (
         <Button type="button" variant="primary" size="sm" disabled={gotIt.isPending} onClick={() => setAskGot(true)}>
-          I got it
+          {tr("ddw.v.gotIt")}
         </Button>
       )}
       {!sellerPickup && ["accepted", "picked_up", "delivered"].includes(v.status) && <DeliveryTalkButton taskId={taskId} />}
@@ -237,9 +237,9 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
       ) : (
         problemForm && <ProblemForm orderId={orderId} side={side} stage="delivery" trigger={deliveryProblemTimeCame(v)} />
       )}
-      <ConfirmSheet open={askGot} title="Do you have it?" confirmLabel="I got it" pending={gotIt.isPending}
+      <ConfirmSheet open={askGot} title={tr("ddw.v.haveIt")} confirmLabel={tr("ddw.v.gotIt")} pending={gotIt.isPending}
         onConfirm={() => gotIt.mutate()} onClose={() => setAskGot(false)} testId="delivery-got-it">
-        {collecting ? "Tapping I got it pays the seller. The Helpr isn't paid, and you get back what you paid for the delivery." : tl("ddv.q4.gotItBody")}
+        {collecting ? tr("ddw.v.collectBody") : tl("ddv.q4.gotItBody")}
       </ConfirmSheet>
     </div>
   );
@@ -253,6 +253,7 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
 function DeliveryPayoutHeld({ tasks }: { tasks: MyTask[] }) {
   const { profile } = useCurrentUser();
   const setupPaused = usePayoutSetupPaused();
+  useLanguage();
   // Pay still to come: a delivery in hand, or a confirmed one whose payout has not gone out.
   const owed = tasks.some((t) => ["accepted", "picked_up", "delivered"].includes(t.status)
     || (t.status === "confirmed" && t.payout_status !== "succeeded" && t.payout_status !== "nothing_due"));
@@ -262,9 +263,9 @@ function DeliveryPayoutHeld({ tasks }: { tasks: MyTask[] }) {
     return <PayoutSetupPausedNotice />;
   }
   return (
-    <DeclutterNotice title="Set up payouts to get paid for your deliveries.">
-      Your delivery pay is held until your payout account is ready.{" "}
-      <Link to="/profile?tab=payment" className="underline font-semibold">Set up payouts</Link>
+    <DeclutterNotice title={tl("ddw.v.payTitle")}>
+      {tl("ddw.v.payBody")}{" "}
+      <Link to="/profile?tab=payment" className="underline font-semibold">{tl("ddw.v.payLink")}</Link>
     </DeclutterNotice>
   );
 }
@@ -285,7 +286,7 @@ function MyTaskCard({ t, userId, tipCents = 0 }: { t: MyTask; userId: string; ti
   const backOut = useMutation({
     mutationFn: () => releaseTask(t.task_id),
     onSettled: () => setAsk(null),
-    onSuccess: (r) => done(r.strike ? "You backed out less than 2 hours before the pickup, so you got a delivery strike." : "You backed out. Another Helpr can take it."),
+    onSuccess: (r) => done(r.strike ? tr("ddw.v.boStrike") : tr("ddw.v.boFree")),
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
   // FTU-1262: which strike backing out late would be (the Helpr's own count; a failed read only leaves it out).
@@ -297,9 +298,9 @@ function MyTaskCard({ t, userId, tipCents = 0 }: { t: MyTask; userId: string; ti
   const late = backOutCostsStrike(v?.pickup_slot_start);
   const toRoute = (
     <InlineTextButton className="text-left text-ds-13 font-semibold underline" data-task-steps-on-route=""
-      onClick={() => document.querySelector('[aria-label="Your route"]')?.scrollIntoView({ block: "start" })}>
+      onClick={() => document.querySelector("[data-your-route]")?.scrollIntoView({ block: "start" })}>
       {/* DEC-226: once it is picked up, the drop-off steps and "I can't deliver this" live on the route stop only. */}
-      {v?.status === "picked_up" ? tl("ddv.q4.stepsOnRoute") : "Take the photo at this stop on your route"}
+      {v?.status === "picked_up" ? tl("ddv.q4.stepsOnRoute") : tr("ddw.v.photoOnRoute")}
     </InlineTextButton>
   );
   return (
@@ -308,7 +309,7 @@ function MyTaskCard({ t, userId, tipCents = 0 }: { t: MyTask; userId: string; ti
       {/* AUD31-27: a delivery that ended unpaid (closed, unfilled, damaged) promises no pay; the line under says why. */}
       {/* DEC-206: no "for you" figure when nothing is sent (the pay covered a debt); once the payout row exists, the
           figure is what it really sends (myTaskPayCents). */}
-      <p className="text-sm text-muted-foreground">{SIZE_WORDS[t.size]}{active || (t.status === "confirmed" && t.payout_status !== "nothing_due") ? <> · {formatPrice(myTaskPayCents(t))} for you</> : null}</p>
+      <p className="text-sm text-muted-foreground">{sizeWords(t.size)}{active || (t.status === "confirmed" && t.payout_status !== "nothing_due") ? <> · {tr("ddw.v.forYou", { price: formatPrice(myTaskPayCents(t)) })}</> : null}</p>
       {feeNote && <p className="text-ds-12 text-muted-foreground" data-delivery-setup-fee="">{tl("ddv.q118.feeMine", { fee: formatPrice(feeCents) })}</p>}
       {!active && (
         <p className="text-sm">
@@ -320,31 +321,31 @@ function MyTaskCard({ t, userId, tipCents = 0 }: { t: MyTask; userId: string; ti
       )}
       {/* Deep audit #40: after the drop-off photo the card said nothing until the buyer confirmed. */}
       {t.status === "delivered" && (
-        <div role="status" data-task-delivered=""><NextStep className="!text-sm" value={{ who: "them", text: "Delivered. Waiting for the buyer to confirm it arrived." }} /></div>
+        <div role="status" data-task-delivered=""><NextStep className="!text-sm" value={{ who: "them", text: tr("ddw.v.waitBuyer") }} /></div>
       )}
       {/* Q2453: the buyer's tip, all of it the Helpr's (Stripe sends it straight to their account). */}
-      {tipCents > 0 && <p className="text-sm">The buyer tipped you {formatPrice(tipCents)}.</p>}
+      {tipCents > 0 && <p className="text-sm">{tr("ddw.v.tipped", { tip: formatPrice(tipCents) })}</p>}
       {active && view.isError && <p className="text-sm" role="alert">{declutterErrorMessage(view.error)}</p>}
       {active && v && (
         <>
           {/* The shared next-step line (owner 11-01 12:02 PM), with the pickup time; the steps are on the route (toRoute). */}
           {!v.problem_open && v.status === "accepted" && (
             // SHO-288: on a shop delivery the pickup party is the shop.
-            <NextStep className="!text-sm" value={{ who: "you", text: v.source_kind === "shop_delivery" ? tl("ddv.shop.pickItUp") : "Pick it up from the seller", by: v.pickup_slot_start ? when(v.pickup_slot_start) : null }} />
+            <NextStep className="!text-sm" value={{ who: "you", text: v.source_kind === "shop_delivery" ? tl("ddv.shop.pickItUp") : tr("ddw.v.pickFromSeller"), by: v.pickup_slot_start ? when(v.pickup_slot_start) : null }} />
           )}
           {v.status === "picked_up" && !v.stuck_stage && (
-            <NextStep className="!text-sm" value={{ who: "you", text: "Take it to the buyer and tap Left at the door" }} />
+            <NextStep className="!text-sm" value={{ who: "you", text: tr("ddw.v.takeToBuyer") }} />
           )}
-          {v.pickup_slot_start && <p className="text-sm">Pickup: <span className="font-medium">{when(v.pickup_slot_start)}</span></p>}
-          {v.pickup_address && <p className="text-sm">Pick up at: <span className="font-medium">{v.pickup_address}</span></p>}
-          {v.dropoff_address && <p className="text-sm">Deliver to: <span className="font-medium">{v.dropoff_address}</span></p>}
+          {v.pickup_slot_start && <p className="text-sm">{tr("ddw.v.pickup")} <span className="font-medium">{when(v.pickup_slot_start)}</span></p>}
+          {v.pickup_address && <p className="text-sm">{tr("ddw.v.pickAt")} <span className="font-medium">{v.pickup_address}</span></p>}
+          {v.dropoff_address && <p className="text-sm">{tr("ddw.v.deliverTo")} <span className="font-medium">{v.dropoff_address}</span></p>}
           {/* Audit 1c #4: after "The seller wasn't there" (or any problem on the sale) the steps wait for the decision. */}
           {v.status === "accepted" && v.problem_open && (
-            <p className="text-sm font-semibold" role="status" data-task-held="">Reported. Louisiana Helpr is deciding.</p>
+            <p className="text-sm font-semibold" role="status" data-task-held="">{tr("ddw.v.reported")}</p>
           )}
           {v.status === "accepted" && !v.problem_open && (
             <>
-              {v.handed_over_at && <p className="text-sm" data-task-handed-over="">{v.source_kind === "shop_delivery" ? tl("ddv.shop.handedOver") : "The seller says they handed it over."}</p>}
+              {v.handed_over_at && <p className="text-sm" data-task-handed-over="">{v.source_kind === "shop_delivery" ? tl("ddv.shop.handedOver") : tr("ddw.v.sellerHanded")}</p>}
               {toRoute}
               <div className="flex flex-wrap gap-2">
                 <Button type="button" variant="outline" size="sm" disabled={backOut.isPending}
@@ -394,13 +395,13 @@ export function confirmedPayLine(status: MyTask["payout_status"]): string {
     case "settled_by_hand":
       return tl("ddv.q4.paidDone");
     case "failed":
-      return "Delivered. Your pay didn't go through yet. Check that your payout account is set up.";
+      return tl("ddw.v.payFailed");
     case "nothing_due":
       return tl("ddv.q4.payNothingDue");
     case "held_for_review":
       return tl("ddv.q4.payHeld");
     default:
-      return "Delivered. Your pay is on its way.";
+      return tl("ddw.v.payComing");
   }
 }
 

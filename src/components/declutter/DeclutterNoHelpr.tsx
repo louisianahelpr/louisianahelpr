@@ -22,7 +22,8 @@ import { useAgeGate } from "@/hooks/useAgeGate";
 import { useFeature } from "@/hooks/useFeature";
 import { fetchSetupHelpr, setupKindsFor } from "@/lib/declutter/setupHelpr";
 import "@/lib/i18n/enDeclBuy";
-import { t } from "@/lib/i18n/language";
+import { t, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclDeliver";
 
 const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
@@ -35,7 +36,7 @@ export function NoHelprChoice({ orderId }: { orderId: string }) {
     mutationFn: () => cancelAfterNoHelpr(orderId),
     onSettled: () => setAsking(false),
     onSuccess: () => {
-      toast("Sale cancelled. Your refund is on its way.");
+      toast(t("ddw.nh.cancelled"));
       void qc.invalidateQueries({ queryKey: ["declutter"] });
     },
     onError: (err) => toast.error(declutterErrorMessage(err)),
@@ -79,6 +80,7 @@ export function NoHelprChoice({ orderId }: { orderId: string }) {
 /** `quiet` (DEC-215): a text button in the seller card's one row of secondary actions. */
 export function HelprNoShowReportButton({ orderId, taskId, slotStart, who, quiet = false }: { orderId: string; taskId: string; slotStart: string; who: string; quiet?: boolean }) {
   const qc = useQueryClient();
+  useLanguage();
   const report = useQuery({ queryKey: ["helpr-tasks", "no-show", taskId], queryFn: () => fetchHelprNoShowReport(taskId) });
   const [asking, setAsking] = useState(false);
   const send = useMutation({
@@ -93,10 +95,10 @@ export function HelprNoShowReportButton({ orderId, taskId, slotStart, who, quiet
     return (
       <p role="status" className="basis-full rounded-xl border border-border px-3 py-2 text-ds-13" data-helpr-no-show-told="">
         {r.answered_at
-          ? `${who} answered your report. Louisiana Helpr looks at both sides. The buyer's money stays held until then.`
+          ? t("ddw.nh.answered", { who })
           : r.settled_at
-            ? `${who} didn't answer, so they got a strike and the delivery went back up for another Helpr.`
-            : `You told us ${who} didn't come. They have until ${when(r.answer_by)} to answer. If they don't, they get a strike and another Helpr can take it. The buyer's money stays held.`}
+            ? t("ddw.nh.noAnswer", { who })
+            : t("ddw.nh.told", { who, when: when(r.answer_by) })}
       </p>
     );
   }
@@ -104,12 +106,11 @@ export function HelprNoShowReportButton({ orderId, taskId, slotStart, who, quiet
   return (
     <div>
       <Button type="button" variant={quiet ? "link" : "outline"} size="sm" className={quiet ? "px-0 text-ds-14 font-semibold" : "text-sm font-semibold"} disabled={send.isPending} onClick={() => setAsking(true)}>
-        The Helpr didn't come
+        {t("ddw.nh.btn")}
       </Button>
-      <ConfirmSheet open={asking} title="The Helpr didn't come?" confirmLabel="Tell them" pending={send.isPending}
+      <ConfirmSheet open={asking} title={t("ddw.nh.q")} confirmLabel={t("ddw.nh.tellThem")} pending={send.isPending}
         onConfirm={() => send.mutate()} onClose={() => setAsking(false)} testId="helpr-no-show-report">
-        We tell {who} now. They have 24 hours to answer. If they don't, they get a strike and another Helpr can take it.
-        {" "}The buyer's money stays held.
+        {t("ddw.nh.body", { who })}
       </ConfirmSheet>
     </div>
   );
@@ -118,6 +119,7 @@ export function HelprNoShowReportButton({ orderId, taskId, slotStart, who, quiet
 /** The Helpr's side: the seller's report and the 24 hours to answer. */
 export function HelprNoShowAnswer({ taskId, sourceKind, userId }: { taskId: string; sourceKind?: string; userId?: string }) {
   const qc = useQueryClient();
+  useLanguage();
   const photoId = useId();
   const report = useQuery({ queryKey: ["helpr-tasks", "no-show", taskId], queryFn: () => fetchHelprNoShowReport(taskId) });
   const [note, setNote] = useState("");
@@ -139,27 +141,26 @@ export function HelprNoShowAnswer({ taskId, sourceKind, userId }: { taskId: stri
   const r = report.data;
   if (!r || r.settled_at) return null;
   if (r.answered_at) {
-    return <p role="status" className="text-sm" data-helpr-no-show-answered="">You answered. Louisiana Helpr looks at both sides and tells you what it decides.</p>;
+    return <p role="status" className="text-sm" data-helpr-no-show-answered="">{t("ddw.nh.youAnswered")}</p>;
   }
   const noteId = `helpr-no-show-answer-${taskId}`;
   return (
     <div className="space-y-2 rounded-xl border border-border px-3 py-2" data-helpr-no-show-answer="">
-      <p className="text-ds-14 font-semibold">{sourceKind === "shop_delivery" ? "The shop" : "The seller"} says you didn't come.</p>
+      <p className="text-ds-14 font-semibold">{sourceKind === "shop_delivery" ? t("ddw.nh.shopSays") : t("ddw.nh.sellerSays")}</p>
       <p className="text-ds-13 text-muted-foreground">
-        Answer by {when(r.answer_by)}. If you don't, you get a strike and the delivery goes to another Helpr. If you answer,
-        Louisiana Helpr looks at both sides, and no one gets a strike until they decide.
+        {t("ddw.nh.answerBy", { when: when(r.answer_by) })}
       </p>
-      <label htmlFor={noteId} className="block text-xs font-medium">What happened? Say when you got there.</label>
+      <label htmlFor={noteId} className="block text-xs font-medium">{t("ddw.nh.whatHappened")}</label>
       <Textarea id={noteId} rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} className="w-full rounded-2xl border border-input glass-field px-3 py-2 text-ds-15" />
       {userId && (
         <>
-          <label htmlFor={photoId} className="block text-xs font-medium">A photo taken where you are (optional)</label>
+          <label htmlFor={photoId} className="block text-xs font-medium">{t("ddw.nh.photo")}</label>
           <PhotoPickButton id={photoId} picked={photo} disabled={answer.isPending} onPick={setPhoto} />
         </>
       )}
       {failed && <p role="alert" className="text-sm text-destructive-ink">{failed}</p>}
       <Button type="button" variant="primary" size="sm" className="text-sm font-semibold" disabled={answer.isPending || !note.trim()} onClick={() => answer.mutate()}>
-        I was there
+        {t("ddw.nh.wasThere")}
       </Button>
     </div>
   );

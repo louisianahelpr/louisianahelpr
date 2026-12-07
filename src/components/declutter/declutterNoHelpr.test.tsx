@@ -9,7 +9,7 @@
  * @mutate src/components/declutter/DeclutterNoHelpr.tsx |   if (!r \|\| r.settled_at) return null; |   if (!r) return null;
  * Shops (20261106211136): a shop delivery's answer goes to shop_helpr_answer_no_show and names "the shop".
  * @mutate src/components/declutter/DeclutterNoHelpr.tsx |       return answerHelprNoShow(taskId, note.trim(), sourceKind, photoPath); |       return answerHelprNoShow(taskId, note.trim(), undefined, photoPath);
- * @mutate src/components/declutter/DeclutterNoHelpr.tsx | {sourceKind === "shop_delivery" ? "The shop" : "The seller"} says | The seller says
+ * @mutate src/components/declutter/DeclutterNoHelpr.tsx | {sourceKind === "shop_delivery" ? t("ddw.nh.shopSays") : t("ddw.nh.sellerSays")} | {t("ddw.nh.sellerSays")}
  * The Helpr's optional answer photo (live camera, uploaded once per file) goes with the answer (20261107035259).
  * @mutate src/components/declutter/DeclutterNoHelpr.tsx |       return answerHelprNoShow(taskId, note.trim(), sourceKind, photoPath); |       return answerHelprNoShow(taskId, note.trim(), sourceKind, null);
  * @mutate src/components/declutter/DeclutterNoHelpr.tsx |       if (photo && userId && uploaded.current?.file !== photo) uploaded | if (photo && userId) uploaded

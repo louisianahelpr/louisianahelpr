@@ -11,11 +11,11 @@
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   } else if (v.status === "failed") { |   } else if (v.status === "failed_never") {
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   } else if (v.status === "cancelled") { |   } else if (v.status === "cancelled_never") {
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |           {v.status === "picked_up" && toRoute} |           {null}
- * @mutate src/components/declutter/DeliveryCantFinish.tsx |  ariaLabel="The right address" plainWithoutMapKit keepListInView /> |  ariaLabel="The right address" />
+ * @mutate src/components/declutter/DeliveryCantFinish.tsx |  ariaLabel={t("ddw.cf.rightAddrAria")} plainWithoutMapKit keepListInView /> |  ariaLabel={t("ddw.cf.rightAddrAria")} />
  * @mutate src/components/ui/NativeRadio.tsx | className={`h-4 w-4 min-h-0 min-w-0 | className={`h-4 w-4
  * @mutate src/components/declutter/DeliveryCantFinish.tsx |       {!chosen && ( |       {false && (
- * @mutate src/components/declutter/DeliveryCantFinish.tsx | text: "Waiting on the buyer to fix it", by: v.stuck_fix_by ? `by ${when(v.stuck_fix_by)}` : null | text: "Waiting on the buyer to fix it", by: null
- * @mutate src/components/declutter/DeliveryCantFinish.tsx | text: `Tell ${who} how to finish the delivery`, | text: "",
+ * @mutate src/components/declutter/DeliveryCantFinish.tsx | text: t("ddw.cf.waitFix"), by: v.stuck_fix_by ? t("ddw.by", { when: when(v.stuck_fix_by) }) : null | text: t("ddw.cf.waitFix"), by: null
+ * @mutate src/components/declutter/DeliveryCantFinish.tsx | text: t("ddw.cf.tellHow", { who }), | text: "",
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | { accepted: 0, picked_up: 1, delivered: 2, confirmed: 2 } | { accepted: 0, picked_up: 1, delivered: 1, confirmed: 2 }
  * @mutate src/lib/declutter/stillInHand.ts |   if (!pickedUpAt \|\| !heldPastADay(pickedUpAt)) return null; |   if (true) return null;
  * Shops Helpr delivery (20261106203016): a shop task's times start at its ready date, the bound accept checks.
@@ -426,7 +426,7 @@ describe("DeliverView (the Helpr's screen)", () => {
     expect(screen.getByText("To the buyer · about 9 miles")).toBeInTheDocument();
     expect(screen.getByText("$26.20")).toBeInTheDocument();
     // BUY-38: the drop-off follows helpr_task_dropoff_shows_at, so "unlock when you accept" was untrue for a first delivery.
-    // @mutate src/components/declutter/DeliverOpenTaskRow.tsx | <p className="text-ds-12 text-muted-foreground">{DELIVERY_ADDRESSES_SHOW}</p> | <p className="text-ds-12 text-muted-foreground">Exact addresses unlock when you accept.</p>
+    // @mutate src/components/declutter/DeliverOpenTaskRow.tsx | <p className="text-ds-12 text-muted-foreground">{tl("ddw.addresses")}</p> | <p className="text-ds-12 text-muted-foreground">Exact addresses unlock when you accept.</p>
     expect(screen.getByText("The pickup address shows when you accept. The drop-off shows 2 hours before the pickup time, or at once after your first finished delivery.")).toBeInTheDocument();
     expect(screen.queryByText(/unlock when you accept/)).toBeNull();
     // FTU-1272: the times fold behind one button.

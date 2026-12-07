@@ -4,6 +4,11 @@
  *
  * @mutate src/content/guideSearchView.ts |   if (m.notTypes && pick.type && m.notTypes.includes(pick.type)) return false; |
  * @mutate src/content/guideSearchView.ts |   if (m.notWords && m.notWords.test(pick.name)) return false; |
+ * @mutate src/content/guideSearchPages.mjs | "pajamas", "loungewear", "sports-bra", "trail-camera", "gift-wrap"] | "pajamas", "gift-wrap"]
+ * @mutate src/content/guideSearchPages.mjs | crab boil\|joggers\|undershirt)\b/i | crab boil)\b/i
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | (guide.slug === "kids" ? pajamasLater(ownerAddsFirst(ordered)) : ownerAddsFirst(ordered)) | ownerAddsFirst(ordered)
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | {themed ? <><span className="sr-only">{themed.prefix}</span>{themed.shown}</> : needs ? needs.base : pick.name} | {needs ? needs.base : pick.name}
+ * @mutate src/pages/info/giftGuides/kidAgeLine.ts |   if (tag.ageMin > 0 && tag.ageMin < 2 && !Number.isInteger(tag.ageMin)) { |   if (false) {
  * @mutate src/content/guideSearchView.ts |     if (g === "kids" && p.type === "pajamas" && ++kidsPajamas > SEARCH_KIDS_PAJAMA_CAP) return false; |
  * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | .gg .gg-list:not(.gg-top10)>:where([data-gift-pick]) .gg-nm-name{font-size:15px;line-height:1.3;-webkit-line-clamp:3} | .gg .gg-list:not(.gg-top10)>:where([data-gift-pick]) .gg-nm-name{font-size:15px;line-height:1.3;-webkit-line-clamp:2}
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |           {age && <small className="gg-nm-needs" data-gift-age="">{age}</small>} |
@@ -30,7 +35,8 @@ import kidTagsFile from "@/content/giftGuideKidsTags.json";
 import { GiftGuideView } from "@/pages/info/giftGuides/GiftGuideView";
 import { GiftGuideHelpr, GIFT_WRAP_JOB_PATH } from "@/pages/info/giftGuides/GiftGuideHelpr";
 import { GIFT_GUIDES_CSS } from "@/pages/info/giftGuides/giftGuidesStyles";
-import { byShownPrice } from "@/pages/info/giftGuides/guideSections";
+import { byShownPrice, KIDS_GUIDE_PAJAMAS_FIRST, pajamasLater } from "@/pages/info/giftGuides/guideSections";
+import { themeNameSplit } from "@/pages/info/giftGuides/themeNamePrefix";
 import { kidAgeLine } from "@/pages/info/giftGuides/kidAgeLine";
 import { resetGiftListForTests } from "@/pages/info/giftGuides/giftList";
 
@@ -64,7 +70,7 @@ const sectionDollars = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>("
   dollars: [...s.querySelectorAll("[data-gift-price]")].map((p) => Number((p.textContent ?? "").replace(/^(~|from )\$/, ""))),
 }));
 
-const NOT_AT_WORK = /Acne|Antiperspirant|Gun Clean|Leggings|Sleep Pants|Better Than Sex|Face Paint|Screw Extractor|PowerBait|Spinnerbait|Crab Boil|DUDE Wipes|Hunting Knife|Things I Love About You|Gift Bags|Gift Tags/i;
+const NOT_AT_WORK = /Acne|Antiperspirant|Gun Clean|Leggings|Sleep Pants|Better Than Sex|Face Paint|Screw Extractor|PowerBait|Spinnerbait|Crab Boil|DUDE Wipes|Hunting Knife|Things I Love About You|Gift Bags|Gift Tags|Joggers|Sports Bra|Undershirt|Trail Camera/i;
 
 describe("Q3-13: gift guides", () => {
   it("V-496 V-521: the coworker and Secret Santa pages leave out personal, hunting and fishing items; the guides keep them", () => {
@@ -72,11 +78,15 @@ describe("Q3-13: gift guides", () => {
       const picks = picksOf(slug);
       expect(picks.length, slug).toBeGreaterThan(20); // still a real list (coworkers 50+, Secret Santa 100+ after the cut)
       expect(picks.filter((p) => NOT_AT_WORK.test(p.name)).map((p) => p.name), slug).toEqual([]);
-      expect(picks.filter((p) => ["hunting", "fishing", "gift-wrap", "pants"].includes(p.type ?? "")).map((p) => p.name), slug).toEqual([]);
+      expect(picks.filter((p) => ["hunting", "fishing", "gift-wrap", "pants", "loungewear", "sports-bra", "trail-camera"].includes(p.type ?? "")).map((p) => p.name), slug).toEqual([]);
     }
     // Vacuity: the items are really on Her and Him (and under $25), so the views are what drops them.
     const herHim = [...(guideBySlug("her")?.picks ?? []), ...(guideBySlug("him")?.picks ?? [])];
     expect(herHim.filter((p) => NOT_AT_WORK.test(p.name)).length).toBeGreaterThan(10);
+    // Review: the joggers, sports bra, undershirt pack and trail camera are each on Her or Him under $25.
+    for (const re of [/Fleece Joggers/, /Sports Bra/, /Undershirt Pack/, /Trail Camera/]) {
+      expect(herHim.some((p) => re.test(p.name) && (p.price ?? 99) < 25), String(re)).toBe(true);
+    }
     // A plain office gift stays.
     expect(picksOf("gifts-for-coworkers-under-15").some((p) => /hand warmer|playing cards|lip balm|mug/i.test(p.name))).toBe(true);
     expect(searchPageBySlug("gifts-for-coworkers-under-15")!.intro).toMatch(/^Office-friendly gifts under \$15/);
@@ -121,7 +131,7 @@ describe("Q3-13: gift guides", () => {
     const c = await renderSearch("arts-and-crafts-gifts-for-kids", "low", tags);
     const ages = [...c.querySelectorAll("[data-gift-age]")].map((e) => e.textContent ?? "");
     expect(ages.length).toBeGreaterThan(5);
-    for (const a of ages) expect(a).toMatch(/^Ages \d+(\.\d)?(\+|–\d+)$/);
+    for (const a of ages) expect(a).toMatch(/^(Ages \d+(\+|–\d+)|\d+ months and up|\d+ to \d+ months|\d+ months to \d+ years)$/);
     cleanup();
     // Without the tags (a Her page) no card gets one.
     const her = await renderSearch("gifts-for-her-under-25", "low", null);
@@ -194,6 +204,92 @@ describe("Q3-13: gift guides", () => {
     const rows = [{ price: 35, n: "a" }, { price: 25.2, n: "b" }, { price: 34.6, n: "c" }, { price: 35.4, n: "d" }] as (Partial<CatalogPick> & { n: string })[];
     expect(byShownPrice(rows, "low").map((r) => r.n)).toEqual(["b", "a", "c", "d"]);
     expect(byShownPrice(rows, "high").map((r) => r.n)).toEqual(["a", "c", "d", "b"]);
+  });
+
+  it("V-013 (review): the Kids guide keeps every pick but opens each section on at most 3 pajama sets", async () => {
+    const kidsGuide = guideBySlug("kids")!;
+    const typeOf = new Map(kidsGuide.picks.map((p) => [p.name, p.type]));
+    const isPj = (name: string) => ["pajamas", "kids-pajamas"].includes(typeOf.get(name) ?? "");
+    // Vacuity: the Kids guide's cheapest picks really are a pajama wall (24 of the first 51 on 2026-12-07).
+    const cheap = byShownPrice(kidsGuide.picks.filter((p) => (p.price ?? 99) < 10), "low");
+    expect(cheap.slice(0, 15).filter((p) => isPj(p.name)).length).toBeGreaterThan(KIDS_GUIDE_PAJAMAS_FIRST);
+    for (const order of ["top", "low", "high"] as const) {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-12-01T18:00:00Z"));
+      let c!: HTMLElement;
+      await act(async () => {
+        c = render(<MemoryRouter initialEntries={["/gift-guides/kids"]}><GiftGuideView guide={kidsGuide} order={order} ageTags={tags} /></MemoryRouter>).container;
+      });
+      const names = (root: ParentNode) => [...root.querySelectorAll("[data-gift-pick] .gg-nm-name")].map((e) => e.textContent ?? "");
+      const all = names(c);
+      expect(all.length, order).toBeGreaterThan(200);
+      expect(all.slice(0, 15).filter(isPj).length, order).toBeLessThanOrEqual(KIDS_GUIDE_PAJAMAS_FIRST);
+      const secs = [...c.querySelectorAll<HTMLElement>("section[data-gift-section]")];
+      expect(secs.length, order).toBeGreaterThan(3);
+      for (const sec of secs) expect(names(sec).slice(0, 15).filter(isPj).length, `${order} ${sec.getAttribute("data-gift-section")}`).toBeLessThanOrEqual(KIDS_GUIDE_PAJAMAS_FIRST);
+      // Every pajama set is still on the guide (moved, not removed).
+      expect(all.filter(isPj).length, order).toBeGreaterThan(20);
+      cleanup();
+      vi.useRealTimers();
+    }
+    // The unit: within a section, pajamas after the 3rd go to that section's end in their order; other sections untouched.
+    const rows = [
+      { n: "a", sectionId: "s", type: "pajamas" }, { n: "b", sectionId: "s", type: "pajamas" }, { n: "c", sectionId: "s", type: "kids-pajamas" },
+      { n: "d", sectionId: "s", type: "pajamas" }, { n: "e", sectionId: "s", type: "toy" }, { n: "f", sectionId: "t", type: "pajamas" },
+    ];
+    expect(pajamasLater(rows).map((r) => r.n)).toEqual(["a", "b", "c", "e", "d", "f"]);
+  });
+
+  it("V-014 (review): theme guide rows drop the theme words their names start with; screen readers still hear the full name", async () => {
+    const shownText = (el: Element) => { const k = el.cloneNode(true) as Element; k.querySelectorAll(".sr-only").forEach((s) => s.remove()); return (k.textContent ?? "").trim(); };
+    for (const [slug, title] of [["monster-jam", /^Monster Jam\b/i], ["melissa-and-doug", /^Melissa (&|and) Doug\b/i], ["hot-wheels", /^Hot Wheels\b/i], ["kpop-demon-hunters", /^KPop Demon Hunters\b/i]] as const) {
+      const guide = guideBySlug(slug)!;
+      // Vacuity: most of the guide's names do start with the theme.
+      expect(guide.picks.filter((p) => title.test(p.name)).length, slug).toBeGreaterThan(50);
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-12-01T18:00:00Z"));
+      let c!: HTMLElement;
+      await act(async () => {
+        c = render(<MemoryRouter initialEntries={[`/gift-guides/${slug}`]}><GiftGuideView guide={guide} order="low" /></MemoryRouter>).container;
+      });
+      const nameEls = [...c.querySelectorAll("[data-gift-pick] .gg-nm-name")];
+      expect(nameEls.length, slug).toBeGreaterThan(50);
+      // Only a collab name keeps its theme ("Monster Jam x Captain America ..."): dropping it would leave "x Captain America".
+      const kept = nameEls.map(shownText).filter((t) => title.test(t));
+      // and so does a name whose rest starts in lower case ("KPop Demon Hunters: the Official Poster Book"), so the shown
+      // text plus the screen-reader prefix is always the exact name.
+      expect(kept.filter((t) => !/^[\s:,–-]*((and|&|or|x|with|vs\.?)\s|[a-z])/.test(t.replace(title, ""))), slug).toEqual([]);
+      expect(kept.length, slug).toBeLessThan(nameEls.length / 10);
+      // The full name is still the text a screen reader reads.
+      expect(nameEls.filter((e) => title.test((e.textContent ?? "").replace(/^\d+\. /, ""))).length, slug).toBeGreaterThan(50);
+      cleanup();
+      vi.useRealTimers();
+    }
+    expect(themeNameSplit("lego", "LEGO Star Wars X-Wing Fighter")).toEqual({ prefix: "LEGO ", shown: "Star Wars X-Wing Fighter" });
+    expect(themeNameSplit("bluey", "Bluey and Bingo Plush Set")).toBeNull();
+    expect(themeNameSplit("kpop-demon-hunters", "KPop Demon Hunters: the Official Poster Book")).toBeNull();
+    expect(themeNameSplit("melissa-and-doug", "Melissa & Doug Wooden Pizza Set")).toEqual({ prefix: "Melissa & Doug ", shown: "Wooden Pizza Set" });
+    expect(themeNameSplit("bluey", "Bluey Plush")).toBeNull(); // one word left is too little to read as a name
+    expect(themeNameSplit("kids", "LEGO Star Wars X-Wing Fighter")).toBeNull();
+    expect(themeNameSplit(undefined, "Monster Jam Grave Digger Truck")).toBeNull();
+  });
+
+  it("Q3-13 review: a part-year age reads in months in both languages, never '1.5'", () => {
+    expect(kidAgeLine({ href: "https://walmrt.us/4tC21ov", type: "toy" }, tags)).toBe("18 months and up");
+    expect(kidAgeLine({ href: "https://walmrt.us/4jpdmER", type: "toy" }, tags)).toBe("18 months to 5 years");
+    expect(kidAgeLine({ href: "https://go.shopmy.us/p-108632592", type: "toy" }, tags)).toBe("3 to 6 months");
+    expect(G.kidAgeMonths(18)).toBe("18 months and up");
+    expect(giftGuidesEs.kidAgeMonths?.(18)).toBe("Desde 18 meses");
+    expect(giftGuidesEs.kidAgeMonths?.(3, 6)).toBe("De 3 a 6 meses");
+    expect(giftGuidesEs.kidAgeMonthsTo?.(18, 5)).toBe("De 18 meses a 5 años");
+    // Whole years keep the short form.
+    expect(kidAgeLine({ href: "https://www.amazon.com/dp/B0FVX689L4", type: "book" }, tags)).toBe("Ages 6–12");
+    // No tagged kid gift anywhere shows a decimal age.
+    for (const key of Object.keys(tags)) {
+      const href = key.startsWith("amazon:") ? `https://www.amazon.com/dp/${key.slice(7)}` : `https://${key}`;
+      const line = kidAgeLine({ href, type: "toy" }, tags);
+      if (line) expect(line, key).not.toMatch(/\d\.\d/);
+    }
   });
 
   it("Q3-13 copy: the new words read plain (no em dash) in both languages", () => {

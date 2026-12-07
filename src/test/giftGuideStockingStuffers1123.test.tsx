@@ -35,6 +35,7 @@ import { guideBySlug, loadGuidePicks } from "@/content/giftGuideCatalog";
 import { catalogGuideQa, toQaPick } from "@/lib/guideQa.mjs";
 import { PRICE_SECTIONS, pickPriceShown, priceSectionId } from "@/lib/pickPriceShown.mjs";
 import { pickAnchor } from "@/content/giftGuidePickAnchor";
+import { pajamasLater } from "@/pages/info/giftGuides/guideSections";
 import { her1121Picks } from "../../scripts/giftGuideHer1121.mjs";
 import { him1121Picks, kids1121Picks } from "../../scripts/giftGuideHimKids1121.mjs";
 import { existsSync } from "node:fs";
@@ -116,7 +117,9 @@ describe("Her, Him and Kids open with Stocking stuffers under $10", () => {
       expect(first.textContent).toContain(`(${want.length})`);
       expect(first.querySelector("[aria-expanded]")?.getAttribute("aria-expanded")).toBe("true");
       const rows = [...first.querySelectorAll("li[data-gift-pick]")].map((li) => li.id);
-      expect(rows).toEqual(want.map((p) => pickAnchor(p.name)));
+      // V-013 (fix queue 1203 Q3-13 review): on Kids, pajama sets past the first 3 close the section, cheapest first too.
+      const shown = slug === "kids" ? pajamasLater(want.map((p) => ({ ...p, sectionId: "stocking-stuffers" }))) : want;
+      expect(rows).toEqual(shown.map((p) => pickAnchor(p.name)));
       // Nothing under $10 is left in a later section, and the section after it is Under $25.
       const later = [...container.querySelectorAll("section.gg-sec")].slice(1);
       expect(later[0].id).toBe("gg-sec-under-25");

@@ -42,13 +42,15 @@ import her from "@/content/giftGuidePicks/her.json";
 import him from "@/content/giftGuidePicks/him.json";
 import kids from "@/content/giftGuidePicks/kids.json";
 import { openPriceSections, sectionTitle } from "./helpers/openPriceSections";
+import { pajamasLater } from "@/pages/info/giftGuides/guideSections";
+import { priceSectionId } from "@/lib/pickPriceShown.mjs";
 
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
 });
 
-type Row = { name: string; href: string; store?: string; price?: number; priceRank?: number | null; rels?: string[] };
+type Row = { name: string; href: string; store?: string; price?: number; priceRank?: number | null; rels?: string[]; type?: string };
 const CHUNKS: Record<string, Row[]> = { her: her.picks as Row[], him: him.picks as Row[], kids: kids.picks as Row[] };
 const isAmazon = (href: string) => /(^|\.)amazon\.com$/.test(new URL(href).hostname);
 /** Owner 11-23 ("Under 10"): a card that reads under $10 sits in the first section, "Stocking stuffers under $10". */
@@ -59,6 +61,13 @@ const pageOrder = <T extends Pick<Row, "price">>(lowToHigh: T[], high: boolean) 
   const rest = lowToHigh.filter((r) => !isStocking(r));
   return [...stocking, ...(high ? [...rest].reverse() : rest)];
 };
+
+/**
+ * V-013 (fix queue 1203 Q3-13 review): on the Kids guide each price section shows 3 pajama sets at most before its other
+ * gifts; the rest close the section, in price order (GiftGuideView pajamasLater). Her and Him are unchanged.
+ */
+const kidsPajamasLater = <T extends Pick<Row, "price" | "type">>(slug: string, rows: T[]): T[] =>
+  slug === "kids" ? pajamasLater(rows.map((r) => ({ r, sectionId: priceSectionId(r.price), type: r.type }))).map((x) => x.r) : rows;
 
 const renderAt = (url: string) =>
   render(
@@ -141,13 +150,13 @@ describe("the sort control on the page (owner 11-21)", () => {
     expect(checked()).toEqual([G.sortTop]);
     const base = slug === "mom" ? "her" : slug === "dad" ? "him" : slug;
     const rows = CHUNKS[base].filter((r) => base === slug || r.rels?.includes(slug));
-    const expected = rows.map((r) => r.name);
+    const expected = kidsPajamasLater(base, rows).map((r) => r.name);
     expect(expected.length, slug).toBeGreaterThan(5);
     expect(shownNames(container)).toEqual(expected);
     choose(G.sortHighLow);
     expect(checked()).toEqual([G.sortHighLow]);
     // The stocking stuffers stay first, cheapest first (owner 11-23); everything after them runs high to low.
-    expect(shownNames(container)).toEqual(pageOrder(rows, true).map((r) => r.name));
+    expect(shownNames(container)).toEqual(kidsPajamasLater(base, pageOrder(rows, true)).map((r) => r.name));
     choose(G.sortLowHigh);
     expect(checked()).toEqual([G.sortLowHigh]);
     expect(shownNames(container)).toEqual(expected);
@@ -192,7 +201,12 @@ describe("price sections (owner 11-21: \"they all need to be sorted in sections 
     count: sec.querySelector("[data-gift-section-count]")?.textContent ?? "",
     labelled: sec.getAttribute("aria-labelledby") === sec.querySelector("h2")?.id,
     dollars: [...sec.querySelectorAll("[data-gift-price]")].map((p) => Number(p.textContent!.replace(/^(~|from )\$/, ""))),
+    names: [...sec.querySelectorAll("[data-gift-pick] .gg-nm-name")].map((n) => n.textContent ?? ""),
   }));
+  /** A section's dollars in the order the page should show them: by price (`dir`), then (Kids) pajamas past 3 at its end. */
+  const typeOf = (slug: string, name: string) => CHUNKS[slug].find((r) => r.name === name || r.name.startsWith(`${name} (needs`))?.type;
+  const wantDollars = (slug: string, x: { dollars: number[]; names: string[] }, dir: (a: number, b: number) => number) =>
+    kidsPajamasLater(slug, x.dollars.map((price, i) => ({ price, type: typeOf(slug, x.names[i]) })).sort((a, b) => dir(a.price, b.price))).map((r) => r.price);
   it.each(["him", "kids", "her"])("/gift-guides/%s: Under $25, $25 to $50, $50 to $75, $75 to $100, $100 and up, each labelled with its count; reversed high to low", async (slug) => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-12-01T18:00:00Z")); // the newest check day (12-01: the price sweep, scripts/giftGuidePrices1201.mjs; was 11-29: the Amazon -> Walmart switch, scripts/giftGuideWalmart1129.mjs; was 11-26: her Walmart carousel picks, HER_OWNER_1126_ROWS / KIDS_OWNER_1126_ROWS; was 11-25, the Festive Factory puzzle, and 11-24, the switches and Macy's adds)
@@ -213,7 +227,7 @@ describe("price sections (owner 11-21: \"they all need to be sorted in sections 
       expect(x.labelled, x.title).toBe(true);
       expect(x.count, x.title).toBe(` (${x.dollars.length})`);
       for (const d of x.dollars) expect(d >= bounds[x.title][0] && d <= bounds[x.title][1], `${x.title}: ${d}`).toBe(true);
-      expect(x.dollars, x.title).toEqual([...x.dollars].sort((a, b) => a - b));
+      expect(x.dollars, x.title).toEqual(wantDollars(slug, x, (a, b) => a - b));
     }
     choose(G.sortHighLow);
     // Every "Show more" (50 at a time; Him holds 141 of her saves since 11-21).
@@ -221,7 +235,7 @@ describe("price sections (owner 11-21: \"they all need to be sorted in sections 
     const high = sections(container);
     // High to low: the stocking stuffers stay first and cheapest first; the other sections reverse.
     expect(high.map((x) => x.title), slug).toEqual([STOCKING, ...low.slice(1).map((x) => x.title).reverse()]);
-    for (const x of high) expect(x.dollars, x.title).toEqual([...x.dollars].sort((a, b) => (x.title === STOCKING ? a - b : b - a)));
+    for (const x of high) expect(x.dollars, x.title).toEqual(wantDollars(slug, x, (a, b) => (x.title === STOCKING ? a - b : b - a)));
     expect(high.reduce((n, x) => n + x.dollars.length, 0)).toBe(CHUNKS[slug].length);
     // Counts per band, measured 2026-11-21 from the shown (rounded) prices (all of her saves: Him 150 with her LSU picks, Kids 81, Her 47): exact, so a moved boundary shows.
     const COUNTS: Record<string, Record<string, number>> = {

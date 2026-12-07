@@ -9,7 +9,7 @@
  * @mutate scripts/giftGuideHer1121.mjs |   return rankByPrice(onSale1201(rows.map(walmartRow1129).map(swapRow1201)).map(withPrice1126).map(withPrice1201)).map(({ row: r, priceRank }) => { |   return rankByPrice(onSale1201(rows.map(walmartRow1129).map(swapRow1201)).map(withPrice1201)).map(({ row: r, priceRank }) => {
  * @mutate scripts/giftGuidePrices1126.mjs |   B0HJ9ZJ8KM: 10.99, |   B0HJ9ZJ8KM: 6.99,
  * @mutate src/content/giftGuideOwnerOrder.ts |     out.push(...run.filter((p) => p.ownerAdd), ...run.filter((p) => !p.ownerAdd)); |     out.push(...run);
- * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |   const picks = sortable ? ownerAddsFirst(ordered) : ordered; |   const picks = ordered;
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |   const picks = sortable ? (guide.slug === "kids" ? pajamasLater(ownerAddsFirst(ordered)) : ownerAddsFirst(ordered)) : ordered; |   const picks = sortable ? (guide.slug === "kids" ? pajamasLater(ordered) : ordered) : ordered;
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -104,7 +104,8 @@ describe("owner picks first in each price section (themed guides)", () => {
   });
   it("the page applies it to the sectioned list", () => {
     const src = blankComments(readFileSync("src/pages/info/giftGuides/GiftGuideView.tsx", "utf8"));
-    expect(src).toContain("const picks = sortable ? ownerAddsFirst(ordered) : ordered;");
+    // V-013 (fix queue 1203 Q3-13 review): on Kids, pajamasLater runs over the owner-first order.
+    expect(src).toContain('const picks = sortable ? (guide.slug === "kids" ? pajamasLater(ownerAddsFirst(ordered)) : ownerAddsFirst(ordered)) : ordered;');
   });
   it.each([...KIDS_THEME_GUIDES_1124])("%s: the chunk marks the owner's own rows ownerAdd, and only those", (slug) => {
     const { rows } = JSON.parse(readFileSync(`scripts/gift-guide-themes/${slug}.json`, "utf8")) as { rows: (P & { ownerAdd?: boolean })[] };

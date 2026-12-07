@@ -11,13 +11,19 @@
  * so instead and scrolls itself into view.
  */
 import { useEffect, useRef, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { fetchMyJobQuotes, fetchMyQuoteRequests, type MyQuoteRequest } from "@/lib/quotes/api";
 import { QUOTE_HOMES } from "@/lib/quotes/homes";
 import { QuotesNotice, REQUEST_STATUS_LABEL, dayLabel, timeLeft } from "@/components/quotes/quotesUi";
 import { MyQuoteCard } from "@/components/quotes/MyQuoteCard";
+import { BarkPillButton } from "@/components/ui/BarkPillButton";
+import { useAgeGate } from "@/hooks/useAgeGate";
+import { wordInLang } from "@/lib/i18n/inLang";
+
+/** V-124 (audit 12-03): Post a job with Get quotes already picked (usePostJobForm reads ?price=quotes). */
+export const ASK_FOR_QUOTES_PATH = "/post-job?price=quotes";
 
 function RequestRow({ r }: { r: MyQuoteRequest }) {
   const left = r.status === "open" ? timeLeft(r.quotes_close_at) : "";
@@ -48,7 +54,9 @@ function Section({ title, focus, className = "", children }: { title: string; fo
   }, [focus]);
   return (
     <section ref={ref} aria-label={title} className={`mb-4 ${className}`} data-job-list-quotes>
-      <h2 className="mb-2 text-sm font-semibold text-foreground">{title}</h2>
+      {/* V-131 (audit 12-03): a link that asked for quotes (?quotes=1, the old /quotes) lands under a big "Jobs"
+          title; the quotes heading is set at section size there, so it is clear they landed in the right place. */}
+      <h2 className={focus ? "mb-2 font-display font-bold text-headline-section text-foreground" : "mb-2 text-sm font-semibold text-foreground"} data-quotes-heading={focus ? "focus" : undefined}>{title}</h2>
       {children}
     </section>
   );
@@ -63,19 +71,31 @@ function PosterRequests({ focus, className, postedEmpty = false }: { focus: bool
     // V-132 (audit 12-03): with nothing posted either, the page's one empty state says both (ActivityEmptyState);
     // a second empty box above it, 400px apart, read as something that failed to load.
     if (postedEmpty) return null;
-    return (
-      <Section title="Your quote requests" focus={focus} className={className}>
-        <QuotesNotice title="You haven't asked for quotes yet">
-          Not sure what a job should cost? On Post a Job's Budget step, pick Get quotes and local members send you their price.
-        </QuotesNotice>
-      </Section>
-    );
+    return <NoRequestsYet focus={focus} className={className} />;
   }
   return (
     <Section title="Your quote requests" focus={focus} className={className}>
       <ul className="space-y-list">
         {q.data.map((r) => <RequestRow key={r.id} r={r} />)}
       </ul>
+    </Section>
+  );
+}
+
+/** V-124 (audit 12-03): what a quote is, that asking costs nothing, and the button that asks. */
+function NoRequestsYet({ focus, className }: { focus: boolean; className?: string }) {
+  const navigate = useNavigate();
+  const { gate, gatedProps } = useAgeGate();
+  return (
+    <Section title={wordInLang("jw.quotesSectionTitle", "Your quote requests")} focus={focus} className={className}>
+      <QuotesNotice title={wordInLang("jw.quotesNoneTitle", "Not sure what to pay? Ask for quotes.")}>
+        <p data-quotes-explainer="">
+          {wordInLang("jw.quotesNoneBody", "Describe the job, and local people who do this kind of work send you their price. Asking is free, and you don't have to accept any.")}
+        </p>
+        <BarkPillButton className="mt-3" onClick={gate("post", () => navigate(ASK_FOR_QUOTES_PATH))} {...gatedProps("post")}>
+          {wordInLang("jw.quotesAskButton", "Ask for quotes")}
+        </BarkPillButton>
+      </QuotesNotice>
     </Section>
   );
 }

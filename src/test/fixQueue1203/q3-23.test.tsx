@@ -21,7 +21,7 @@
  * @mutate src/components/reviewPanel/reviewLiveNow.ts | wordInLang("rv.sentHeld", "Review sent. They'll see it once they review you too, or in 14 days.") | "Review sent. They'll see it once they review you too, or in 14 days."
  * @mutate src/lib/helpSuggestions.ts | helpQuestionAnchor("Finding Work", 1) | helpQuestionAnchor("Finding Work", 0)
  * @mutate src/components/job-card/ActivityOfferDialogs.tsx | { actions.hiredPayout?.close(); actions.setPaymentHeldSide("helpr"); } | { actions.hiredPayout?.close(); }
- * @mutate src/components/job-card/ActivityEmptyState.tsx | : wordInLang("jw.empty.workingTitle", "Nothing here yet")) | : "No jobs yet")
+ * @mutate src/components/job-card/ActivityEmptyState.tsx | : wordInLang("jw.emptyWorkingTitle", "You haven't applied to any jobs yet")) | : "No jobs yet")
  * @mutate src/components/job-card/jobStatusLine.ts |   applied: (n) => inLang("cl.hn.applied", `Waiting for ${n} to pick a Helpr`, { name: n }), |   applied: (n) => `${n} hasn't replied yet`,
  * @mutate src/components/tracker/jobNextStep.ts |     if (o.noShowRepostedOn != null && o.noShowStartPassed) return | if (false) return
  * @mutate src/components/reviewPanel/ReviewQuestionCard.tsx |         placeholder={wordInLang("rv.placeholderPublic", "Add a few words (shown on their profile)")} |         placeholder="Add a few words (optional)"
@@ -183,18 +183,19 @@ describe("FTU-0249 / FTU-0337 / FTU-1131: the empty Posted and Working tabs", ()
       onRetry={vi.fn()} onNavigate={vi.fn()} />,
   );
 
-  it("FTU-0249: Posted says how hiring works (price, Helprs apply, you pick, payment held)", () => {
+  it("FTU-0249: Posted says how hiring works (what a job is, who does it, when you pay)", () => {
     empty("posted");
     expect(screen.getByText("Nothing posted yet")).toBeTruthy();
-    expect(screen.getByText("Post the job and your price. Helprs near you apply and you pick one. We hold your payment until it's done.")).toBeTruthy();
+    // Q3-30 (V-125 / V-136) rewrote the body: what a job is, who does it, when the money moves.
+    expect(screen.getByText("Need a hand? Post a job, like mowing, moving or cleaning, and local people can offer to do it. You pay when you hire (by card) or when you post (by bank).")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Post a job" })).toBeTruthy();
   });
 
   it("FTU-0337: Working says what collects there, not 'No jobs yet'", () => {
     empty("applied");
     expect(screen.queryByText("No jobs yet")).toBeNull();
-    expect(screen.getByText("Nothing here yet")).toBeTruthy();
-    expect(screen.getByText("Jobs you apply to, get offered, or are hired for show up here.")).toBeTruthy();
+    expect(screen.getByText("You haven't applied to any jobs yet")).toBeTruthy(); // V-136 (Q3-30)
+    expect(screen.getByText(/^Neighbors post paid jobs like moving furniture or yard work\./)).toBeTruthy();
   });
 
   it("FTU-1131: in Spanish the panel, the Jobs feed's and the guest's empty words have no English left", async () => {
@@ -204,9 +205,9 @@ describe("FTU-0249 / FTU-0337 / FTU-1131: the empty Posted and Working tabs", ()
     expect(screen.getByRole("button", { name: "Publicar un trabajo" })).toBeTruthy();
     cleanup();
     empty("applied");
-    expect(screen.getByText("Todavía no hay nada aquí")).toBeTruthy();
+    expect(screen.getByText("Todavía no se ha postulado a ningún trabajo")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Ver trabajos" })).toBeTruthy();
-    expect(document.body.textContent).not.toMatch(/Browse jobs|Nothing here yet|Jobs you apply/);
+    expect(document.body.textContent).not.toMatch(/Browse jobs|You haven't applied|Neighbors post/);
     expect(esJobsHelpr["jh.empty.newJobsShowUp"]).toBe("Los trabajos nuevos aparecen aquí a medida que se publican.");
     const feed = code("src/components/dashboard/BrowseTasksFeed.tsx");
     expect(feed).toContain('"New jobs show up here as people post them.": "jh.empty.newJobsShowUp"');

@@ -1116,6 +1116,9 @@ export function helperDeadline(id: HelperWait, job: Job, posterInstantRelease = 
       return offerDeadline(job, "left to answer");
     case "confirm_booking":
       return columnDeadline("response_deadline", job.response_deadline, "left to confirm", "Confirm window passed");
+    case "confirm_spot":
+      // JOB-504: a crew spot's answer-by (the member's own row, laid on the job by withCrewSlotStamps).
+      return columnDeadline("response_deadline", job.response_deadline, "left to accept", "Spot expired");
     case "revision":
       return columnDeadline("revision_deadline", job.revision_deadline, "left to send the fix", "Fix deadline passed");
     case "confirm_day":

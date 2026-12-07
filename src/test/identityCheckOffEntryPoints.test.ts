@@ -37,7 +37,7 @@
  * @mutate supabase/migrations/20261025162003_payout_after_hire.sql |             CASE WHEN public.feature_enabled_for_user('identity_check', p.user_id)\n                       AND NOT public.identity_is_verified | CASE WHEN NOT public.identity_is_verified
  * @mutate src/lib/identityCheck.ts |   if (!identityCheckOn()) return false;\n  // The sheet's code did not load on this page: false too, so the caller says something. |   // The sheet's code did not load on this page: false too, so the caller says something.
  * @mutate src/lib/awardGate.ts |   if (identityCheckOn() && !hasIdBadge(profile.idv_status)) missing.push("stripe_id"); |   if (!hasIdBadge(profile.idv_status)) missing.push("stripe_id");
- * @mutate src/components/job-card/ActivityEmptyState.tsx | your price. Helprs near you apply | your price. ID-verified Helprs near you apply
+ * @mutate src/components/job-card/ActivityEmptyState.tsx | and local people can offer to do it. You pay | and ID-verified local people can offer to do it. You pay
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts | Other categories are open to any Helpr. | Other categories are open to any verified Helpr.
  * @mutate src/components/job-card/PaymentHeldDialog.tsx |   const idCheckOn = useIdentityCheckOnStore(); |   const idCheckOn = true;
  * @mutate supabase/functions/stripe-idv-start/index.ts |       p_key: "identity_check",\n      p_user_id: user.id, |       p_key: "other_switch",\n      p_user_id: user.id,

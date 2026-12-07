@@ -92,7 +92,7 @@ describe("JOB-217 / FTU-0319: the real empty Working tab offers the other ways t
     h.apps = [];
     h.share.mockClear(); h.notify.mockClear();
     renderWorking();
-    expect(await screen.findByText("Nothing here yet")).toBeInTheDocument(); // FTU-0337 (Q3-23): the empty Working title
+    expect(await screen.findByText("You haven't applied to any jobs yet")).toBeInTheDocument(); // V-136 (Q3-30)
     expect(screen.queryByTestId("applied-tab")).toBeNull(); // the page draws ActivityEmptyState, never AppliedJobsTab
     expect(screen.getByRole("button", { name: "Browse jobs" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Share your page" }));
@@ -128,7 +128,7 @@ describe("JOB-202 / FTU-0316: a closed application stays on the real Working pag
     h.tabProps = [];
     renderWorking();
     expect((await screen.findByTestId("applied-tab")).textContent).toBe("app-rejected");
-    expect(screen.queryByText("Nothing here yet")).toBeNull();
+    expect(screen.queryByText("You haven't applied to any jobs yet")).toBeNull(); // V-136 (Q3-30)
     expect(h.tabProps[h.tabProps.length - 1].groupByStatus).toBe(true);
   });
 

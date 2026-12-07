@@ -133,8 +133,8 @@ export function ActivityEmptyState({
     : quotesEmpty
     ? wordInLang("jw.emptyQuotesTitle", "Nothing here yet")
     : isLiveEmpty
-    // FTU-0337: an empty Working says what will collect here, not "No jobs yet".
-    ? (isPosted ? wordInLang("jw.empty.postedTitle", "Nothing posted yet") : wordInLang("jw.empty.workingTitle", "Nothing here yet"))
+    // FTU-0337 / V-136 (audit 12-03): "No jobs yet" read as if the site had no jobs at all. It says whose list this is.
+    ? (isPosted ? wordInLang("jw.empty.postedTitle", "Nothing posted yet") : wordInLang("jw.emptyWorkingTitle", "You haven't applied to any jobs yet"))
     : isPosted && !hasSearch && POSTED_EMPTY_TITLE[statusFilter] ? POSTED_EMPTY_TITLE[statusFilter]
     : wordInLang("jw.empty.viewTitle", "No jobs in this view");
   // Cross-tab nudge: posted-empty hints at the helper side, applied-empty
@@ -185,11 +185,11 @@ export function ActivityEmptyState({
     : bucketEmpty
     ? wordInLang("jw.emptyDoneBody", "Jobs move here once they're marked done.")
     : isLiveEmpty
-    // FTU-0249: a first-time poster learns how hiring works here: price, Helprs apply, you pick, the money is held.
-    // Three lines at 375 (MAIN_TAB_EMPTY_BODY_LINES, Q1558).
+    // FTU-0249 / V-125 / V-136 (audit 12-03): say what a job is, who does it and when the money moves (the landing page's own
+    // payment line, hireSteps.ts), so a newcomer has a reason to tap the button.
     ? (isPosted
-        ? wordInLang("jw.empty.postedBody", "Post the job and your price. Helprs near you apply and you pick one. We hold your payment until it's done.")
-        : wordInLang("jw.empty.workingBody", "Jobs you apply to, get offered, or are hired for show up here."))
+        ? wordInLang("jw.emptyPostedBody", "Need a hand? Post a job, like mowing, moving or cleaning, and local people can offer to do it. You pay when you hire (by card) or when you post (by bank).")
+        : wordInLang("jw.emptyWorkingBody", "Neighbors post paid jobs like moving furniture or yard work. Apply to one and it shows up here, so you can follow it until you're paid."))
     : hasSearch
       ? (searchElsewhereLine
           ? wordInLang("jw.empty.searchElsewhere", `No matches under ${activeLabel.toLowerCase()}. ${searchElsewhereLine} ${

@@ -50,7 +50,7 @@ import {
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { fetchCustomOrders } from "@/lib/shops/orders";
 import { fetchShopItems } from "@/lib/shops/items";
-import { categoryGroups, useShopCategories } from "./shopsUi";
+import { categoryGroups, pickableCategories, useShopCategories } from "./shopsUi";
 import { ShopOffersFields } from "./ShopOffersFields";
 import { ShopHoursFields } from "./ShopHoursFields";
 import { ShopEditNotices, useShopsPausedForMe } from "./ShopEditNotices";
@@ -211,7 +211,7 @@ export default function ShopEditView() {
     document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" });
   }, [pageReady, location.hash]);
 
-  const groups = useMemo(() => categoryGroups(categories.data), [categories.data]);
+  const groups = useMemo(() => categoryGroups(pickableCategories(categories.data, shop.data?.category)), [categories.data, shop.data?.category]);
   const FIELD_OF_FORM_KEY: Partial<Record<keyof Form, FieldKey>> = {
     name: "name", category: "category", about: "about", areaLabel: "area", offersSelling: "offers", offersQuotes: "offers",
     parishes: "parishes", hours: "hours", sosNumber: "sos", instagram: "instagram", facebook: "facebook", tiktok: "tiktok",

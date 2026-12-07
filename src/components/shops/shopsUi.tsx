@@ -38,6 +38,17 @@ export function categoryLabel(categories: ShopCategory[] | undefined, slug: stri
   return categories?.find((c) => c.slug === slug)?.label ?? "Other";
 }
 
+/**
+ * SHO-115: categories a new shop can't pick yet. Every rental must tick "It is not a bounce house or another
+ * inflatable" (src/lib/shops/items.ts), so a Bounce houses shop has nothing it can list until inflatables are allowed
+ * with a checked registration. A shop that already chose one keeps it (keep), so its saved category still shows.
+ */
+export const CATEGORIES_NOT_OPEN_YET: ReadonlySet<string> = new Set(["bounce_houses"]);
+
+export function pickableCategories(categories: ShopCategory[] | undefined, keep?: string | null): ShopCategory[] | undefined {
+  return categories?.filter((c) => !CATEGORIES_NOT_OPEN_YET.has(c.slug) || c.slug === keep);
+}
+
 /** Category groups in the owner's order. */
 export function categoryGroups(categories: ShopCategory[] | undefined): { slug: string; label: string; items: ShopCategory[] }[] {
   const out: { slug: string; label: string; items: ShopCategory[] }[] = [];

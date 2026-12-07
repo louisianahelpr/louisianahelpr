@@ -246,7 +246,7 @@ describe("Q3-18 the item page", () => {
     plain(enItemPage["ip.totalPickup"]);
     plain(enDeclPanels["pb.porchHow"]);
     const item = code("src/components/declutter/DeclutterItemView.tsx");
-    expect(item).toContain('{it.current_price_cents > 0 && !isSeller && !boughtByMe && forSale && soldCents === null && <span data-item-total-note=""');
+    expect(item).toContain('{it.current_price_cents > 0 && !isSeller && !boughtByMe && forSale && soldCents === null && <span data-item-total-note="" className="mt-0.5 text-ds-13 font-medium text-muted-foreground">{t("ip.totalPickup")}</span>}');
     const block = code("src/components/declutter/ItemPickupBlock.tsx");
     expect(block).toContain('{r.way === "porch" && !isSeller && !free && <p className="text-sm text-muted-foreground" data-item-porch-how="">{t("pb.porchHow")}</p>}');
   });

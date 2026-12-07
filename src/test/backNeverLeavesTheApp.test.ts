@@ -20,6 +20,7 @@ const GUARDED_OTHERWISE: Record<string, string> = {
   "src/pages/home/useGuestJobSheet.ts": "closeDetailJob pops only the ?job= entry openDetailJob pushed itself (isSheetEntry(location.state)), else drops the param in place (F260u)",
   "src/pages/post-job/usePostStepHistory.ts": "pops only entries the post flow pushed on the same page (postStepFromHistory(location.state) === depth); a forward POP returns to the entry it was pushed from",
   "src/components/shops/ShopTalk.tsx": "closing the chat sheet pops only the ?talk= entry this app pushed itself (location.state.talkPushed, SHO-410); a sheet opened from a link drops the param in place",
+  "src/components/job-card/useManageDeepLink.ts": "FTU-0237: the Applicants panel pops only when its history entry carries PANEL_BACK router state, which a tap sets on the step it pushes itself and a link sets only when hasInAppHistory(location.key) said an in-app entry is behind it; otherwise it drops ?panel= in place",
   "src/pages/profile/useProfileTabNav.ts": "backTo pops only when the entry right under the current one is a tab this visit pushed itself (entries ref: e[e.length - 2] === target, FTU-0591); otherwise it sets the tab; backFromTab's own navigate(-1) asks hasInAppHistory()",
 };
 

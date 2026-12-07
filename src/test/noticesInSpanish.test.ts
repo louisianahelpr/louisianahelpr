@@ -159,7 +159,8 @@ describe("F260q: server-written notices in Spanish", () => {
     const view = blankComments(readFileSync("src/components/NotificationPanelView.tsx", "utf8"));
     expect(view).toContain('(lang === "es" ? noticeInSpanish(text) : plainNoticeWords(text))'); // Q3-46 V-282: English gets everyday words
     // Q3-46 V-282 review: the English title is read with its message ("Checkout closed" means two things).
-    expect(view).toContain('{lang === "es" ? noticeInSpanish(n.title) : plainNoticeTitle(n.title, n.message)}');
+    expect(view).toContain('const sayTitle = (n: Notification) => (lang === "es" ? noticeInSpanish(n.title) : plainNoticeTitle(n.title, n.message));');
+    expect(view).toContain("{sayTitle(n)}");
     expect(view).toContain("<NotificationMessage text={say(n.message)} />");
   });
 

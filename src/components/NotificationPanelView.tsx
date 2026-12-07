@@ -78,6 +78,8 @@ export function NotificationPanelView({
   const { t, lang } = useLanguage();
   // F260q (owner 11-11): the server writes notices in English; Spanish readers see the known shapes re-written (noticeEs.ts).
   const say = (text: string) => (lang === "es" ? noticeInSpanish(text) : plainNoticeWords(text)); // V-282: everyday words
+  // V-282: a title can read differently by its message ("Checkout closed" vs "Time ran out to pay"), so it has its own helper.
+  const sayTitle = (n: Notification) => (lang === "es" ? noticeInSpanish(n.title) : plainNoticeTitle(n.title, n.message));
   // Polish audit 11-27 #13: the Inbox list's end clears the floating dock where it is painted (hidden on the desktop
   // website), as the tab panel's own padding did before the list became the page's one scroll.
   const isWebDesktop = useIsWebDesktop();
@@ -384,7 +386,7 @@ export function NotificationPanelView({
                                 }}
                               >
                                 {!n.read && <span className="sr-only">{t("notif.unreadDot")}, </span>}
-                                {lang === "es" ? noticeInSpanish(n.title) : plainNoticeTitle(n.title, n.message)}
+                                {sayTitle(n)}
                               </p>
                               {/* Polish audit 11-27 #13: the time ends the title line (12px grey), not a line of its own. */}
                               <span data-notif-time="" className="shrink-0 self-start font-sans text-ds-12 tabular-nums" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>

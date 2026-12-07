@@ -45,10 +45,17 @@ describe("Q3-46 messages and notifications", () => {
 
   it("V-259: status chips are coloured by meaning (done green, going amber, dispute red, over grey)", async () => {
     const { messageStatusChipFor, MESSAGE_STATUS_CHIP } = await import("@/components/messages/messageStatusChip");
-    expect(messageStatusChipFor("completed").text).toContain("--success-ink");
-    expect(messageStatusChipFor("paid").text).toContain("--success-ink");
-    for (const s of ["open", "in_progress", "revision_requested"]) expect(messageStatusChipFor(s).text).toContain("--amber-ink");
+    // Review fix: the meaning sits in the background tint; done/going words stay on the neutral ink so the olive
+    // unread mark stays 60+ RGB from the chip text (unreadRowIsLegible.test.tsx guards that distance).
+    expect(messageStatusChipFor("completed").bg).toContain("--success-ink");
+    expect(messageStatusChipFor("paid").bg).toContain("--success-ink");
+    for (const s of ["open", "in_progress", "revision_requested"]) expect(messageStatusChipFor(s).bg).toContain("--amber-tint");
+    for (const s of ["completed", "open", "in_progress"]) expect(messageStatusChipFor(s).text).toBe(MESSAGE_STATUS_CHIP.text);
     expect(messageStatusChipFor("disputed").text).toContain("--alert-ink");
+    expect(messageStatusChipFor("disputed").bg).toContain("--alert-ink");
+    // Each meaning has its own tint, distinct from the grey "over" chip.
+    const tints = new Set(["completed", "open", "disputed", "cancelled"].map((s) => messageStatusChipFor(s).bg));
+    expect(tints.size).toBe(4);
     expect(messageStatusChipFor("cancelled")).toBe(MESSAGE_STATUS_CHIP);
     expect(messageStatusChipFor(null)).toBe(MESSAGE_STATUS_CHIP);
     // Never rust (money only) and never the bare alert fill as text.

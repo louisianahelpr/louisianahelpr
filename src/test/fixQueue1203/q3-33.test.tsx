@@ -326,7 +326,11 @@ describe("Q3-33 guest page and words", () => {
     const pay = document.querySelector("[data-guest-job-pay]") as HTMLElement;
     expect(pay.textContent).toMatch(/^Pay\$\d+/);
     expect(pay.querySelector(".text-ds-24")?.textContent).toMatch(/^\$\d+$/);
-    expect(pay.querySelector("[data-guest-job-pay-explainer]")?.textContent).toContain("released to you once the work is approved");
+    expect(pay.querySelector("[data-guest-job-pay-explainer]")?.textContent).toBe("What you take home for this job.");
+    // V-110 review: the pay line does not repeat how1/how3; "held safely" is said once on the page.
+    const page = document.querySelector("[data-guest-job-page]") as HTMLElement;
+    expect(page.textContent?.match(/held safely/g) ?? []).toHaveLength(1);
+    expect(page.textContent?.match(/Joining is free/g) ?? []).toHaveLength(0);
     // Pay comes before the facts table and is not repeated in it.
     const dl = document.querySelector("[data-guest-job-page] dl") as HTMLElement;
     expect(pay.compareDocumentPosition(dl) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -343,5 +347,7 @@ describe("Q3-33 guest page and words", () => {
     expect(enPublic["pub.job.guestIntro"]).toBeTruthy();
     expect(esPublic["pub.job.guestIntro"]).toBeTruthy();
     expect(`${enPublic["pub.job.guestIntro"]}${esPublic["pub.job.guestIntro"]}`).not.toMatch(/—/);
+    expect(enPublic["pub.job.payTakeHome"]).toBe("What you take home for this job.");
+    expect(esPublic["pub.job.payTakeHome"]).toBe("Lo que usted recibe por este trabajo.");
   });
 });

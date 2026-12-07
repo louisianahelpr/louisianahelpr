@@ -279,4 +279,5 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.helprs.countIn": "{n} Helprs en {town}",
   "pub.helprs.countOneIn": "1 Helpr en {town}",
   "pub.job.guestIntro": "Louisiana Helpr es una bolsa de trabajo local. Gente de Luisiana publica trabajos pagados, personas cercanas se postulan y el pago pasa por la app.",
+  "pub.job.payTakeHome": "Lo que usted recibe por este trabajo.",
 };

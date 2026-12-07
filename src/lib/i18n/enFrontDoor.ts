@@ -346,6 +346,23 @@ export const enFrontDoor = {
   "fd.sup.sendFailedEmail": "Still not sending? Email admin@louisianahelpr.com.",
   "fd.help.intro": "Louisiana Helpr lets you hire a local person for odd jobs (yard work, moving, cleaning) and buy or sell used things near you. Here’s how it works and what it costs.",
   "fd.sup.forgotReset": "Forgot your password? Reset it here",
+  // Fix queue 1203 Q3-40 (audit 12-3).
+  "fd.unsub.badBodyStop": "This unsubscribe link has expired, but you can still stop emails below.",
+  "fd.unsub.stopAll": "Stop all emails",
+  "fd.unsub.logInChoose": "Log in to choose which emails you get",
+  "fd.pend.confirmedHere": "Email confirmed. You’re logged in here. Started in the Louisiana Helpr app or another window? Open it and tap Log in.",
+  "fd.pend.changeIt": "Change it",
+  "fd.pend.step1From": "Open the email from Louisiana Helpr.",
+  "fd.pend.step1Find": "It’s from noreply@louisianahelpr.com, subject “Confirm your email for Louisiana Helpr”. Not there? Check Spam or Promotions.",
+  "fd.pend.step3Then": "Then you’re in: post, apply, buy or sell.",
+  "fd.pend.confirmedQ": "Confirmed?",
+  "fd.pend.stillNothingShort": "Still nothing?",
+  "fd.pend.openGmail": "Open Gmail",
+  "fd.pend.openOutlook": "Open Outlook",
+  "fd.pend.openYahoo": "Open Yahoo Mail",
+  "fd.pend.openICloud": "Open iCloud Mail",
+  "fd.pend.oneMoreTapTitle": "One more tap",
+  "fd.confirm.oneMoreTap": "Tap the button to finish confirming your email.",
 } as const;
 
 addEnglish(enFrontDoor);

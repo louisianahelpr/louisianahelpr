@@ -284,7 +284,7 @@ const CompleteProfile = ({ next }: { next?: string } = {}) => {
   if (user && !profile) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-premium-page px-5">
-        <CheckingProfileCard signingOut={signingOut} onSignOut={() => { void signOut({ after: () => navigate("/login", { replace: true }) }); }} t={t} />
+        <CheckingProfileCard signingOut={signingOut} onSignOut={() => { void signOut({ after: () => navigate("/login", { replace: true }) }); }} onRetry={() => void refresh()} t={t} />
         {deleteDialog}
       </div>
     );

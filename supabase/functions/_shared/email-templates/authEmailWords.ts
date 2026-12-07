@@ -49,7 +49,8 @@ export const SIGNUP_WORDS = {
   en: {
     preheader: 'Confirm your email to get started on Louisiana Helpr',
     heading: 'Confirm your email',
-    body: 'Tap the button below to confirm your email and finish setting up your Louisiana Helpr account.',
+    // FTU-0014 (audit 12-3): the link opens a page that needs one more tap; the email says so.
+    body: 'Tap the button below, then tap Confirm my email on the page that opens.',
     button: 'Confirm my email',
     idNote:
       "Confirming takes a moment and you're in. We'll only ask for an ID check the first time you post a job, take a job, list an item or buy one.",
@@ -58,7 +59,7 @@ export const SIGNUP_WORDS = {
   es: {
     preheader: 'Confirme su correo para empezar en Louisiana Helpr',
     heading: 'Confirme su correo',
-    body: 'Toque el botón de abajo para confirmar su correo y terminar de crear su cuenta de Louisiana Helpr.',
+    body: 'Toque el botón de abajo y luego toque Confirmar mi correo en la página que se abre.',
     button: 'Confirmar mi correo',
     idNote:
       'Confirmar toma un momento y ya está dentro. Solo le pediremos una verificación de identidad la primera vez que publique un trabajo, acepte un trabajo, publique un artículo o compre uno.',

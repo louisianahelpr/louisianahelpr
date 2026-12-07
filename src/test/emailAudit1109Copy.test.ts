@@ -112,7 +112,7 @@ describe("email copy, owner's message review 11-09", () => {
     const has: Array<[string, string[], string[]]> = [
       // F260q: the account emails' words moved to authEmailWords.ts (English + Spanish); the templates render them.
       ["signup.tsx", ["{w.heading}", "label={w.button}", "{w.idNote}"], ["mailto:", "<Link", "Verify My Email"]],
-      ["authEmailWords.ts", ["heading: 'Confirm your email'", "button: 'Confirm my email'", "finish setting up your Louisiana Helpr account.",
+      ["authEmailWords.ts", ["heading: 'Confirm your email'", "button: 'Confirm my email'", "then tap Confirm my email on the page that opens.",
         "first time you post a job, take a job, list an item or buy one.", "heading: 'Reset your password'",
         "Tap the button below to choose a new password.", "button: 'Choose a new password'", "heading: 'Your confirmation code'",
         "heading: 'Confirm your email change'", "button: 'Confirm the change'", "heading: 'Your Louisiana Helpr code'"],

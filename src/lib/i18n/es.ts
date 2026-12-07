@@ -976,4 +976,9 @@ export const es: Record<MsgKey, string> = {
   "postJob.f.unitOnce": "Por todo el trabajo, no por hora.",
   "postJob.ctaPerVisit": "por visita",
   "postJob.f.unitVisitsPaidEach": "{n} visitas × ${price} = ${total} de mano de obra, antes de cargos. Paga una visita a la vez, no todo junto.",
+  // FTU-0111 (audit 12-3).
+  "profileGate.settingUp": "Preparando su cuenta",
+  "profileGate.settingUpBody": "Esto toma unos segundos.",
+  "profileGate.slow": "Esto está tardando más de lo normal.",
+  "profileGate.tryAgain": "Intentar otra vez",
 };

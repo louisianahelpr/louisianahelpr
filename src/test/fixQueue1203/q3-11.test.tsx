@@ -134,7 +134,7 @@ describe("Q3-11: gift guides, 25 Days and Holiday", () => {
       </MemoryRouter>,
     ).container;
     const shown = [...c.querySelectorAll<HTMLElement>("[data-gift-type]")].map((t) => t.textContent ?? "");
-    // 10 rows read "Session" and 19 "Product" on the branch before this fix (counted in giftGuideSponsorGiftTypes.ts).
+    // 10 rows read "Session" and 19 "Product" on the branch before this fix (counted 2026-12-07 in giftGuideSponsorGiftTypes.ts).
     expect(shown.length).toBeGreaterThan(60);
     for (const t of shown) {
       expect(t).not.toMatch(/^\s*(Product|Session|Sessions)\s*$/i);

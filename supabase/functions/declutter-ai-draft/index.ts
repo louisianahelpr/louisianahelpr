@@ -813,7 +813,9 @@ async function photosDraft(req: Request, anon: Client, body: Record<string, unkn
  * Declutter listing's photos (30 an hour), in its own bucket, counted after the gates so a refused caller spends nothing.
  */
 async function shopPhotosDraft(req: Request, admin: Client, userId: string, body: Record<string, unknown>): Promise<Response> {
-  const { data: shop, error: shopErr } = await admin.from("shops").select("id").eq("owner_id", userId).maybeSingle();
+  const { data: shop, error: shopErr } = await admin.from("shops").select("id").eq("owner_id", userId)
+    // SHO-036 review: a closed shop is no shop (shops_my_shop_id answers NULL), so its owner spends no AI call on it.
+    .is("closed_at", null).maybeSingle();
   if (shopErr) {
     console.error("[declutter-ai-draft] shop photos-draft shop read failed:", shopErr.message);
     return json({ error: "ai_unavailable" }, 500);

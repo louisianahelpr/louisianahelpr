@@ -14036,6 +14036,7 @@ export type Database = {
         Row: {
           buyer_id: string
           closed_at: string | null
+          closed_reason: string | null
           order_id: string | null
           created_at: string
           description: string
@@ -14058,6 +14059,7 @@ export type Database = {
         Insert: {
           buyer_id: string
           closed_at?: string | null
+          closed_reason?: string | null
           order_id?: string | null
           created_at?: string
           description: string
@@ -14080,6 +14082,7 @@ export type Database = {
         Update: {
           buyer_id?: string
           closed_at?: string | null
+          closed_reason?: string | null
           order_id?: string | null
           created_at?: string
           description?: string

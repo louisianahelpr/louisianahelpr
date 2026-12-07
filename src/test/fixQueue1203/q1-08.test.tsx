@@ -2,7 +2,8 @@
  * Fix queue 12-03, packet Q1-08 (Shops: open a shop and edit the shop profile, /shops/mine). One test per finding,
  * each named by its id. SHO-038's server half on a real database (applied 3x, NEW_MIGRATION=skip RED):
  *   src/test/pglite/shopsGetShopTakesOrders.pglite.mjs (shops_get_shop says takes_orders)
- *   src/test/pglite/shopsCloseKeepsReviews.pglite.mjs (SHO-036 soft close; OWNER_FIX=skip RED: the owner as viewer)
+ *   src/test/pglite/shopsCloseKeepsReviews.pglite.mjs (SHO-036 soft close; OWNER_FIX=skip RED: the owner as viewer;
+ *   REASON_FIX=skip RED: a request the close withdrew reads as the buyer's own)
  * Here: the real sections and screens are mounted, with only the data calls stubbed.
  *
  * @mutate src/components/shops/ShopFaqsEditor.tsx |       setRows(sent);\n | \n
@@ -20,11 +21,16 @@
  * @mutate src/components/shops/ShopEditView.tsx |     document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" }); | void 0;
  * @mutate supabase/migrations/20261207111018_shops_closed_left_out_for_owner.sql |     'takes_orders', public.shop_takes_orders(v_s.id),\n |
  * @mutate supabase/migrations/20261204072422_shops_get_shop_takes_orders_via_helper.sql |   SELECT EXISTS (SELECT 1 FROM public.shop_pickup_addresses a WHERE a.shop_id = p_shop_id); |   SELECT true;
- * @mutate supabase/migrations/20261207103734_shops_close_keeps_reviews.sql |   UPDATE public.shops SET closed_at = now(), paused = true, updated_at = now() WHERE id = v_shop.id; |   DELETE FROM public.shops WHERE id = v_shop.id;
+ * @mutate supabase/migrations/20261207112408_shops_close_request_reason.sql |   UPDATE public.shops SET closed_at = now(), paused = true, updated_at = now() WHERE id = v_shop.id; |   DELETE FROM public.shops WHERE id = v_shop.id;
  * @mutate supabase/migrations/20261207103734_shops_close_keeps_reviews.sql |        AND s.closed_at IS NULL\n       AND NOT (s.is_seed AND |        AND NOT (s.is_seed AND
  * @mutate supabase/migrations/20261207103734_shops_close_keeps_reviews.sql |     closed_at = NULL,\n | \n
  * @mutate supabase/migrations/20261207103734_shops_close_keeps_reviews.sql | WHERE owner_id = v_uid AND closed_at IS NULL); | WHERE owner_id = v_uid);
- * @mutate supabase/migrations/20261207103734_shops_close_keeps_reviews.sql |               WHERE o.shop_id = v_shop.id AND h.problem_at IS NOT NULL AND h.confirmed_at IS NULL | WHERE false
+ * @mutate supabase/migrations/20261207112408_shops_close_request_reason.sql |               WHERE o.shop_id = v_shop.id AND h.problem_at IS NOT NULL AND h.confirmed_at IS NULL | WHERE false
+ * @mutate supabase/migrations/20261207112408_shops_close_request_reason.sql | SET status = 'withdrawn', closed_reason = 'shop_closed', closed_at = now() | SET status = 'withdrawn', closed_at = now()
+ * @mutate supabase/migrations/20261207112408_shops_close_request_reason.sql |                  'closed_reason', r.closed_reason) AS j |                  'closed_at', r.closed_at) AS j
+ * @mutate supabase/migrations/20261207112408_shops_close_request_reason.sql | SET status = 'withdrawn', live_at = NULL, updated_at = now() | SET status = 'withdrawn', updated_at = now()
+ * @mutate src/components/shops/ShopCustomRequestsList.tsx | r.status === "withdrawn" && r.closed_reason === "shop_closed"; | false;
+ * @mutate supabase/functions/declutter-ai-draft/index.ts |     .is("closed_at", null).maybeSingle(); |     .maybeSingle();
  * @mutate src/components/shops/ShopEditView.tsx |         description={t("shb.edit.closeBody")} |         description="Its page, photos and followers are removed. You can open a new shop later."
  * @mutate src/lib/shops/api.ts | .eq("owner_id", userId).is("closed_at", null).maybeSingle() | .eq("owner_id", userId).maybeSingle()
  * @mutate supabase/migrations/20261207111018_shops_closed_left_out_for_owner.sql |      AND s.closed_at IS NULL\n | \n
@@ -84,6 +90,12 @@ const pick = vi.hoisted(() => ({
 vi.mock("@/lib/shops/pickupAddress", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/pickupAddress")>()), ...pick }));
 vi.mock("@/lib/shops/delivery", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/delivery")>()), savePickupPoint: vi.fn(async () => undefined) }));
 vi.mock("@/lib/shops/permits", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/permits")>()), fetchMyPermits: vi.fn(async () => []) }));
+// SHO-036 review: the custom-requests list reads canned rows when a case sets them; otherwise the real call.
+const cr = vi.hoisted(() => ({ rows: null as unknown[] | null }));
+vi.mock("@/lib/shops/customRequests", async (orig) => {
+  const real = await orig<typeof import("@/lib/shops/customRequests")>();
+  return { ...real, fetchMyCustomRequests: () => (cr.rows ? Promise.resolve(cr.rows) : real.fetchMyCustomRequests()) };
+});
 const items = vi.hoisted(() => ({ fetchShopItems: vi.fn(async () => [] as ShopItem[]) }));
 vi.mock("@/lib/shops/items", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/items")>()), ...items }));
 
@@ -99,6 +111,7 @@ vi.mock("@/components/shops/ShopReviewOrderBar", () => ({ default: () => <p>Revi
 vi.mock("@/components/shops/ShopDigitalBuy", () => ({ default: () => <p>Digital buy</p> }));
 vi.mock("@/components/shops/ShopCustomRequestSheet", () => ({ default: () => null }));
 
+import ShopCustomRequestsList from "@/components/shops/ShopCustomRequestsList";
 import ShopFaqsEditor from "@/components/shops/ShopFaqsEditor";
 import ShopPickupAddressSection from "@/components/shops/ShopPickupAddressSection";
 import ShopPermitSection from "@/components/shops/ShopPermitSection";
@@ -323,7 +336,7 @@ describe("fix queue 12-03 Q1-08", () => {
     expect(close.length).toBeGreaterThan(1500);
     expect(close).not.toMatch(/DELETE FROM public\.shops\b/);
     expect(close).toContain("UPDATE public.shops SET closed_at = now(), paused = true");
-    expect(close).toContain("SET status = 'withdrawn', closed_at = now(), updated_at = now() WHERE shop_id = v_shop.id AND status IN ('requested', 'quoted')");
+    expect(close).toContain("SET status = 'withdrawn', closed_reason = 'shop_closed', closed_at = now(), updated_at = now() WHERE shop_id = v_shop.id AND status IN ('requested', 'quoted')");
     expect(close).toContain("'Custom order request closed'");
     expect(close).toContain("RAISE EXCEPTION 'shop_has_open_orders'");
     expect(close).toContain("WHERE o.shop_id = v_shop.id AND h.problem_at IS NOT NULL AND h.confirmed_at IS NULL");
@@ -333,6 +346,45 @@ describe("fix queue 12-03 Q1-08", () => {
     expect(flat("shops_save_my_shop")).toContain("paused = CASE WHEN s.closed_at IS NOT NULL THEN false ELSE s.paused END, closed_at = NULL");
     const api = readFileSync(resolve(ROOT, "src/lib/shops/api.ts"), "utf8");
     expect(api).toContain('.eq("owner_id", userId).is("closed_at", null).maybeSingle()');
+  }, 120_000);
+
+  it("SHO-036 a request the shop's close withdrew says the shop closed, on both sides, never 'you withdrew it'", async () => {
+    const defs = effectiveDefs(resolve(ROOT, "supabase/migrations"));
+    const flat = (fn: string) => blankSqlComments(defs.get(fn)?.stmt ?? "").replace(/\s+/g, " ");
+    expect(flat("shops_close_my_shop")).toContain("UPDATE public.shop_items SET status = 'withdrawn', live_at = NULL, updated_at = now()");
+    const mine = flat("shops_my_custom_requests");
+    expect(mine.length).toBeGreaterThan(800);
+    expect(mine).toContain("'closed_reason', r.closed_reason");
+    const edge = readFileSync(resolve(ROOT, "supabase/functions/declutter-ai-draft/index.ts"), "utf8");
+    expect(edge).toMatch(/\.from\("shops"\)\.select\("id"\)\.eq\("owner_id", userId\)\s*(?:\/\/[^\n]*\n\s*)?\.is\("closed_at", null\)\.maybeSingle\(\)/);
+    const row = (id: string, role: "buyer" | "shop", closed_reason: string | null) => ({
+      id, shop_id: "s1", shop_name: "Bayou Bakes", role, description: `Ask ${id}`, wanted_date: null, payment_plan: "full_hold",
+      status: "withdrawn", quote_cents: null, quote_note: null, quoted_at: null, expires_at: null, created_at: "2026-12-01T12:00:00Z", closed_reason,
+    });
+    cr.rows = [row("b1", "buyer", "shop_closed"), row("b2", "buyer", null), row("s1", "shop", "shop_closed"), row("s2", "shop", null)];
+    try {
+      const buyer = mount(<ShopCustomRequestsList side="buyer" />);
+      const bCards = await screen.findAllByTestId("shop-custom-request", {}, { timeout: 8000 });
+      expect(bCards).toHaveLength(2);
+      expect(bCards[0].textContent).toContain(enShopsBrowse["shb.custom.shopClosedBuyer"]);
+      expect(bCards[0].textContent).not.toContain("You withdrew it");
+      expect(bCards[1].textContent).toContain("You withdrew it");
+      buyer.unmount();
+      mount(<ShopCustomRequestsList side="shop" />);
+      const sCards = await screen.findAllByTestId("shop-custom-request", {}, { timeout: 8000 });
+      expect(sCards).toHaveLength(2);
+      expect(sCards[0].textContent).toContain(enShopsBrowse["shb.custom.shopClosedShop"]);
+      expect(sCards[0].textContent).not.toContain("The buyer withdrew it");
+      expect(sCards[1].textContent).toContain("The buyer withdrew it");
+    } finally {
+      cr.rows = null;
+    }
+    expect(enShopsBrowse["shb.custom.shopClosedBuyer"]).toBe("The shop closed");
+    expect(enShopsBrowse["shb.custom.shopClosedShop"]).toBe("Closed when you closed your shop");
+    for (const k of ["shb.custom.shopClosedBuyer", "shb.custom.shopClosedShop"] as const) {
+      expect((esShopsBrowse as Record<string, string>)[k], k).toBeTruthy();
+      expect((esShopsBrowse as Record<string, string>)[k]).not.toBe(enShopsBrowse[k]);
+    }
   }, 120_000);
 
   it("SHO-036 the owner no longer finds their own closed shop: browse, the shop page and search leave it out", () => {

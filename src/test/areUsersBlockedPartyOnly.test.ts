@@ -220,6 +220,9 @@ const EXPECTED_CALLERS = [
   "shop_mark_order_held",
   "shop_orders_custom_request_reopen", // S2-020 (20261112224850): a trigger; (the request's buyer, its shop's owner), two parties
   "shops_accept_order",
+  // SHO-036 (20261207103734, restated 20261207112408): the soft close tells each open request's buyer, skipping a
+  // blocked pair with are_users_blocked(r.buyer_id, v_uid); v_uid := auth.uid() is the shop's owner, always a party.
+  "shops_close_my_shop",
   // Shops custom orders (20261106202917, 20261106205852): send/quote/order pass v_uid := auth.uid() vs the
   // shop's owner or the request's buyer; decline and my_custom_requests pass (the request's buyer, its shop's
   // owner) only for a caller who is one of the two (decline refuses anyone else; the list filters on the caller).

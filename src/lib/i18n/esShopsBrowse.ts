@@ -382,4 +382,6 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.edit.pausedSave": "No puede cambiar su tienda mientras Tiendas está en pausa para usted. Los pedidos que ya tiene todavía hay que terminarlos.",
   "shb.unsaved.items": "Artículos",
   "shb.edit.closeBody": "Su página y sus artículos se quitan y sus seguidores se borran. Sus reseñas y mensajes se guardan, y vuelven si abre su tienda otra vez.",
+  "shb.custom.shopClosedBuyer": "La tienda cerró",
+  "shb.custom.shopClosedShop": "Se cerró cuando usted cerró su tienda",
 };

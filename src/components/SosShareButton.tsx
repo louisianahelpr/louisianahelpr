@@ -4,6 +4,7 @@ import { RoundIconButton } from "@/components/ui/RoundIconButton";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { useState } from "react";
 import { t } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enChatParts";
 import type React from "react";
 import { useInRouterContext, useNavigate } from "react-router-dom";
@@ -397,8 +398,10 @@ function TalkToHelprButton({ disabled, onClick }: { disabled: boolean; onClick: 
       onClick={onClick}
       disabled={disabled}
       icon={<MessageCircle className="w-5 h-5" />}
-      title="Talk to Helpr"
-      sub="A real person reads every message"
+      // FTU-0383: "Helpr" alone is the worker everywhere else, so a poster afraid of theirs read this row as messaging
+      // them. It names the team and says it does not reach the Helpr.
+      title={wordInLang("cp.sosTalk", "Talk to Louisiana Helpr support")}
+      sub={wordInLang("cp.sosTalkSub", "Our team reads every message. This doesn't message your Helpr.")}
     />
   );
 }

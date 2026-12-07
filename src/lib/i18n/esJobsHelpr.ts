@@ -229,4 +229,11 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.empty.anyDistance": "Cualquier distancia",
   "jh.empty.postJob": "Publicar un trabajo",
   "jh.empty.notifyWhenLands": "Avisarme cuando haya uno",
+  "jh.a.heading": "Su horario semanal",
+  "jh.a.purpose": "Lo usa el filtro “En mis horas” cuando busca trabajos.",
+  "jh.a.unsavedEdits": "Cambios sin guardar",
+  "jh.a.leaveTitle": "¿Salir sin guardar su horario?",
+  "jh.a.leaveBody": "Los cambios a su horario semanal todavía no se han guardado.",
+  "jh.a.leave": "Salir",
+  "jh.a.stay": "Seguir editando",
 };

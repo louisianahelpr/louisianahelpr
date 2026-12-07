@@ -600,6 +600,8 @@ export const enListingParts = {
   "lp.ld.dropExample": "Example: a {price} item goes to {first} the first evening and never goes below {lowest}.",
   "lp.sr.dropsStartDollars": "Your price drops {step} each evening it doesn't sell, never below {floor}",
   "lp.sr.dropsFloorDollars": "{step} less each evening, lowest {floor}",
+  // Fix queue 12-03 Q3-38 (V-239): the hours show before a day is picked
+  "lp.pt.firstHours": "Hours for the days you pick:",
 } as const;
 
 addEnglish(enListingParts);

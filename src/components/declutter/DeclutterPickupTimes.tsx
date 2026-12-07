@@ -133,14 +133,19 @@ export function PickupTimesEditor({ windows, setWindows }: { windows: PickupWind
   const [perDay, setPerDay] = useState(() => !sameHoursEveryDay(windows));
   const days = [...new Set(windows.map((w) => w.weekday))].sort((a, b) => a - b);
   const shared = windows[0] ?? { weekday: 0, ...DEFAULT_RANGE };
+  // V-239 (fix queue 12-03, Q3-38): with no day picked the hours still show (and can be changed), so "when" is answered
+  // in full before a day is tapped; the first day picked takes them. Removing the last day keeps its hours here.
+  const [firstRange, setFirstRange] = useState(DEFAULT_RANGE);
 
-  const toggleDay = (d: number) =>
+  const toggleDay = (d: number) => {
+    if (windows.length > 0 && windows.every((w) => w.weekday === d)) setFirstRange({ starts: windows[0].starts, ends: windows[0].ends });
     setWindows((ws) => {
       if (ws.some((w) => w.weekday === d)) return ws.filter((w) => w.weekday !== d);
       if (ws.length >= MAX_WINDOWS) return ws;
-      const range = ws[0] ? { starts: ws[0].starts, ends: ws[0].ends } : DEFAULT_RANGE;
+      const range = ws[0] ? { starts: ws[0].starts, ends: ws[0].ends } : firstRange;
       return [...ws, { weekday: d, ...range }].sort(byDayThenStart);
     });
+  };
   const setShared = (r: { starts: string; ends: string }) => setWindows((ws) => ws.map((w) => ({ ...w, starts: r.starts, ends: r.ends })));
   const chooseSameHours = () => {
     setPerDay(false);
@@ -161,7 +166,11 @@ export function PickupTimesEditor({ windows, setWindows }: { windows: PickupWind
       </fieldset>
 
       {days.length === 0 ? (
-        <p className="text-ds-13 text-muted-foreground" data-no-days="">{t("lp.pt.noDays")}</p>
+        <div className="space-y-1" data-first-hours="">
+          <p className="text-ds-13 text-muted-foreground" data-no-days="">{t("lp.pt.noDays")}</p>
+          <p className="text-ds-13 text-muted-foreground">{t("lp.pt.firstHours")}</p>
+          <RangeRow idBase="pw-first" w={firstRange} onChange={setFirstRange} />
+        </div>
       ) : (
         <>
           {/* The shared glossy control (segmentedControlInvariant), not a hand-painted pair. */}

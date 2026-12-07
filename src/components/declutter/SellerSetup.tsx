@@ -31,7 +31,7 @@ import { fetchMyPickupWindows, type PickupWindow } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { anyNeeded, saveSellerSetup, setupNeeds, type SetupNeeds } from "@/lib/declutter/sellerSetupSave";
 import { AddressNeedsExactSpot } from "./AddressNeedsExactSpot";
-import { PickupTimesEditor, pickupWindowsProblem } from "./DeclutterPickupTimes";
+import { PickupTimesEditor, daysAndHours, pickupWindowsProblem } from "./DeclutterPickupTimes";
 import { DeclutterSellSkeleton } from "./DeclutterSkeletons";
 import { SellerAddressField } from "./SellerAddressField";
 import { NO_CITY_IN_ADDRESS } from "./sellForm";
@@ -102,6 +102,17 @@ function SetupScreen({ userId, needs, savedWindows }: { userId: string; needs: S
               ? <p className="text-ds-13 text-muted-foreground" data-setup-no-times="">{tr("sf.fs.setupNoTimes")}</p>
               : <p className="text-ds-13 text-muted-foreground">Buyers pick one of these times.</p>}
             <PickupTimesEditor windows={windows} setWindows={setWindows} />
+          </section>
+        )}
+        {/* V-238 (fix queue 12-03, Q3-38): the intro says "where and when", so a seller whose times are already saved
+            sees them here too (read only, changed in Declutter settings), not only the address. */}
+        {!needs.times && savedWindows.length > 0 && (
+          <section className="space-y-2 rounded-[20px] border border-border bg-card p-4" data-setup-saved-times="">
+            <h2 className="text-ds-15 font-semibold text-foreground">When buyers can come</h2>
+            <p className="text-ds-14 text-foreground [overflow-wrap:anywhere]">
+              <span className="font-semibold">{tr("sf.fs.times")}</span> <span data-setup-saved-times-line="">{daysAndHours(savedWindows)}</span>{" "}
+              <Link to="/declutter/settings" className="font-semibold text-[hsl(var(--sage-ink))] underline underline-offset-2" data-setup-saved-times-change="">{tr("sf.fs.change")}</Link>
+            </p>
           </section>
         )}
         {needs.defaults && (

@@ -536,10 +536,10 @@ describe("Declutter slice 4: paid-order cards", () => {
     // LEAD-DOOR-PAYLINE: said once, in the money note, with the owner's 10-30 rule; never "24 hours after you tap Picked up".
     // Q2634 (owner 11-02): one line; the rule, word for word, under Details.
     // @mutate src/components/declutter/DeclutterPorchHandover.tsx | {ruleOpen && <span className="mt-1 block" data-payout-rule=""> | {true && <span className="mt-1 block" data-payout-rule="">
-    // @mutate src/lib/i18n/enDeclSell.ts | "dsl.youGetAfter": "You get {amount}{parts} after the handover.", | "dsl.youGetAfter": "You get {amount}{parts}. Paid after you tap Picked up.",
+    // @mutate src/lib/i18n/enDeclSell.ts | "dsl.youGetAfter": "You get {amount}{parts} 24 hours after the handover, if the buyer reports no problem.", | "dsl.youGetAfter": "You get {amount}{parts}. Paid after you tap Picked up.",
     // @mutate src/components/declutter/DeclutterPorchHandover.tsx | onClick={() => setRuleOpen((o) => !o)}> | onClick={() => undefined}>
     // @mutate src/components/declutter/DeclutterPorchHandover.tsx | <InlineTextButton className="font-semibold underline underline-offset-2" aria-expanded={ruleOpen} | <InlineTextButton aria-expanded={ruleOpen}
-    expect((await screen.findByText(/^You get/)).textContent).toBe("You get $40 after the handover. Details");
+    expect((await screen.findByText(/^You get/)).textContent).toBe("You get $40 24 hours after the handover, if the buyer reports no problem. Details");
     // It reads as a control: underlined, as the other in-line text links on Declutter cards ("How it works").
     expect(document.querySelector("[data-payout-details]")!.className).toMatch(/\bunderline\b/);
     expect(await openPayoutRule()).toBe('You\'re paid 24 hours after the buyer taps "I got it", unless they ask for a refund. If you tap "Picked up" and the buyer says nothing, you\'re paid about 48 hours later. Tap "Picked up" after the handover so you get paid.');
@@ -893,7 +893,7 @@ describe("Declutter slice 4: paid-order cards", () => {
     // Deep audit #31: one payout rule, the live one, never "when the buyer marks it". LEAD-DOOR-PAYLINE: the porch rule.
     // @mutate src/components/declutter/DeclutterPorchHandover.tsx | {sellerPayoutRule(kind)} | You're paid when the buyer marks it picked up.
     // VERIFY 11-20: a paid card mounts once its booking is in, so its own money read starts then (wait for it).
-    expect((await screen.findByText(/You get/)).textContent).toBe("You get $40 after the handover. Details");
+    expect((await screen.findByText(/You get/)).textContent).toBe("You get $40 24 hours after the handover, if the buyer reports no problem. Details");
     expect(await openPayoutRule()).toBe('You\'re paid 24 hours after the buyer taps "I got it" or takes their pickup photo, unless they ask for a refund. If the buyer says nothing, you\'re paid about 48 hours after the later of the pickup time and your porch photo. With no porch photo, the money stays held until the buyer confirms.');
   });
 
@@ -1871,7 +1871,7 @@ describe("DC-16: one sale card on the seller's side, every handover kind", () =>
       expect(el).not.toBeNull();
       return el as HTMLElement;
     });
-    await waitFor(() => expect(document.querySelector("[data-money-note]")?.textContent).toMatch(/^You get \$[\d.]+.* after the handover\. Details$/));
+    await waitFor(() => expect(document.querySelector("[data-money-note]")?.textContent).toMatch(/^You get \$[\d.]+.* 24 hours after the handover, if the buyer reports no problem\. Details$/));
     expect(await openPayoutRule()).toMatch(/^You're paid 24 hours after the buyer taps "I got it"/);
     return steps;
   };
@@ -1918,7 +1918,7 @@ describe("DC-16: one sale card on the seller's side, every handover kind", () =>
     state.sd = { order_id: "o1", side: "seller", order_status: "paid", status: "booked", slot_start: "2026-10-31T14:00:00Z", slot_end: "2026-10-31T15:00:00Z", delivered_at: null, delivery_cents: 1000 };
     show([line({ handover: "seller_delivery", my_side: "seller", price_cents: 4500, delivery_cents: 1000 })]);
     const note = await screen.findByText(/^You get/);
-    expect(note.textContent).toMatch(/^You get \$55 \(\$45 \+ \$10 delivery\) after the handover\./);
+    expect(note.textContent).toMatch(/^You get \$55 \(\$45 \+ \$10 delivery\) 24 hours after the handover, if the buyer reports no problem\./);
     expect(await openPayoutRule()).toMatch(/^You're paid 24 hours after the buyer taps "I got it"/);
   });
 
@@ -1929,7 +1929,7 @@ describe("DC-16: one sale card on the seller's side, every handover kind", () =>
     state.sd = { order_id: "o1", side: "seller", order_status: "paid", status: "booked", slot_start: "2026-10-31T14:00:00Z", slot_end: "2026-10-31T15:00:00Z", delivered_at: null, delivery_cents: 1000 };
     show([line({ handover: "seller_delivery", my_side: "seller", price_cents: 4500, delivery_cents: 1000 })]);
     const note = await screen.findByText(/^You get/);
-    expect(note.textContent).toMatch(/^You get \$55 \(\$45 \+ \$10 delivery\) after the handover\./);
+    expect(note.textContent).toMatch(/^You get \$55 \(\$45 \+ \$10 delivery\) 24 hours after the handover, if the buyer reports no problem\./);
     expect(note.textContent).not.toMatch(/fee/i);
   });
 

@@ -162,3 +162,28 @@ const GOOD_MONEY_GLYPH: ReadonlyArray<[RegExp, React.ReactNode]> = [
 
 export const goodMoneyGlyph = (title: string): React.ReactNode | null =>
   GOOD_MONEY_GLYPH.find(([re]) => re.test(title))?.[1] ?? null;
+
+/**
+ * V-282 (visual audit 12-3): the stored notices lean on the app's own terms ("Your Helpr is paid", "the hold on your
+ * card was released", "you get no strike", "· porch", "Checkout closed", "Earnings tab"), so a first-timer could not
+ * tell whether they were charged, penalized or had to act. The English list shows them in everyday words. MATCHES
+ * STORED TEXT (create-payment, cardHoldCopy, the Declutter notices); Spanish readers get noticeEs.ts's own words, and a
+ * notice none of these match is shown exactly as written.
+ */
+const PLAIN_NOTICE_WORDS: ReadonlyArray<[RegExp, string]> = [
+  [/^Checkout closed$/, "Time ran out to pay"],
+  [/\bEvery Helpr on your crew is paid\b/g, "Everyone on your crew gets paid"],
+  [/\bYour Helpr is paid\b/g, "The person who did your job gets paid"],
+  [/\bthe hold on your card was released\b/g, "the money we set aside on your card is back with you"],
+  [/\b[Yy]ou get no strike\./g, "No penalty."],
+  [/\band you get no strike\b/g, "and there's no penalty"],
+  [/\bThis isn't a strike\./g, "No penalty."],
+  [/\bNo strike\./g, "No penalty."],
+  [/\bno strike\b/g, "no penalty"],
+  [/ · porch\b/g, " · Porch pickup"],
+  [/ in your profile's Earnings tab\b/g, " in You › Money"],
+  [/\bchoose your pickup time in Buying\./g, "choose your pickup time."],
+];
+
+export const plainNoticeWords = (text: string): string =>
+  PLAIN_NOTICE_WORDS.reduce((out, [re, plain]) => out.replace(re, plain), text);

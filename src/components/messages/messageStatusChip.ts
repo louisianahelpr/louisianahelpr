@@ -5,3 +5,23 @@
  * in sienna. The label still comes from the canonical jobStatusLabel.
  */
 export const MESSAGE_STATUS_CHIP = { text: "hsl(var(--foreground))", bg: "hsl(var(--foreground) / 0.07)" } as const;
+
+/**
+ * V-259 (visual audit 12-3): every status wore the same grey, so a dispute looked like a finished job. The chip now
+ * says what the status means at a glance, from tokens that already exist in both themes (no new colours, no rust):
+ * green when it's done or paid, amber while the work is still going (or waits on someone), the alert red for a
+ * dispute, and the old neutral grey once it's over (cancelled, expired, refunded, ended). The label is unchanged.
+ */
+export type StatusChipPalette = { text: string; bg: string };
+const DONE_CHIP: StatusChipPalette = { text: "hsl(var(--success-ink))", bg: "hsl(var(--success-ink) / 0.12)" };
+const GOING_CHIP: StatusChipPalette = { text: "hsl(var(--amber-ink))", bg: "hsl(var(--amber-tint) / 0.16)" };
+const DISPUTE_CHIP: StatusChipPalette = { text: "hsl(var(--alert-ink))", bg: "hsl(var(--alert-ink) / 0.12)" };
+const STATUS_CHIP_BY_MEANING: Readonly<Record<string, StatusChipPalette>> = {
+  completed: DONE_CHIP, paid: DONE_CHIP, handed_over: DONE_CHIP,
+  open: GOING_CHIP, assigned: GOING_CHIP, accepted: GOING_CHIP, in_progress: GOING_CHIP,
+  pending_approval: GOING_CHIP, revision_requested: GOING_CHIP,
+  disputed: DISPUTE_CHIP,
+};
+export function messageStatusChipFor(status: string | null | undefined): StatusChipPalette {
+  return (status && STATUS_CHIP_BY_MEANING[status]) || MESSAGE_STATUS_CHIP;
+}

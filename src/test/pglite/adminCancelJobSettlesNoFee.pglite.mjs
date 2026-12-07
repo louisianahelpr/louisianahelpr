@@ -37,7 +37,7 @@ const MUTANTS = {
   // The compare-and-set on the status the admin saw is gone.
   noCas: ["  IF v_job.status IS DISTINCT FROM p_expected_status THEN", "  IF false THEN"],
   // The reason check is left at two reasons (the insert would fail).
-  oldCheck: ["CHECK (reason IN ('id_check', 'payee_frozen', 'admin_removed'))", "CHECK (reason IN ('id_check', 'payee_frozen'))"],
+  oldCheck: ["CHECK (reason IN ('id_check', 'payee_frozen', 'helpr_blocked', 'admin_removed'))", "CHECK (reason IN ('id_check', 'payee_frozen'))"],
   // No server audit row.
   noAudit: ["  INSERT INTO public.admin_audit_log (admin_id, action, target_type, target_id, details)\n  VALUES (v_uid, CASE", "  PERFORM (v_uid, CASE"],
   // Left executable by anon.

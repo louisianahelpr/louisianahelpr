@@ -7,7 +7,7 @@
  *  - "Mark reviewed" calls resolve_approval_escalation and never says success on `false`.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 
@@ -89,6 +89,8 @@ describe("AdminApprovalEscalations", () => {
       name === "admin_approval_escalation_queue" ? { data: [row()], error: null } : { data: false, error: null });
     mount();
     fireEvent.click(await screen.findByRole("button", { name: "Mark reviewed" }));
+    // JOB-566: Mark reviewed is confirmed first; the dialog's own button records it.
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Mark reviewed" }));
     await waitFor(() => expect(rpcMock).toHaveBeenCalledWith("resolve_approval_escalation", { p_job_id: "job-1" }));
     await waitFor(() => expect(toastMock).toHaveBeenCalledWith("Already cleared — someone got to this one first."));
     expect(toastMock.success).not.toHaveBeenCalled();

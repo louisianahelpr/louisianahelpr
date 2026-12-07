@@ -441,7 +441,7 @@ serve(async (req) => {
       reviewedApprovalStillHeld: new Check(
         "reviewed_approval_still_held",
         "info",
-        `A live job (not cancelled or completed, no active dispute) still holds escrow more than ${REVIEWED_APPROVAL_DAYS} days after the Helpr marked it done, the poster never approved, and no approval escalation is open (an admin marked it reviewed, or none was filed). Nothing else re-checks it. Approve it for the poster (Admin -> approval queue), or ask the poster and Helpr.`,
+        `A live job (not cancelled or completed, no active dispute) still holds escrow more than ${REVIEWED_APPROVAL_DAYS} days after the Helpr marked it done, the poster never approved, and no approval escalation is open (an admin marked it reviewed, or none was filed). Nothing else re-checks it. If an admin marked it reviewed, approve it for the poster (Admin -> Stuck Jobs -> Waiting on the poster's approval -> Including reviewed). Otherwise ask the poster and Helpr.`,
       ),
       feeNoHelper: new Check(
         "cancellation_fee_without_helper",

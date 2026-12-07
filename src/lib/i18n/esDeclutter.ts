@@ -481,7 +481,7 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.mine.free": "Gratis cerca de usted",
   "decl.sl.how1": "Publíquelo gratis: fotos, un precio y cómo lo pueden recibir.",
   "decl.sl.how2": "El comprador paga en la app. Usted se queda con todo su precio y el comprador paga una pequeña tarifa aparte.",
-  "decl.sl.how3": "Entréguelo. Su dinero se envía 24 horas después. Configura los pagos en su primera venta.",
+  "decl.sl.how3": "Entréguelo. Su dinero se envía 24 horas después. Configure sus pagos en su primera venta.",
   "decl.sl.howTitle": "Cómo funciona vender",
   "decl.guestDeliver.signUp": "Regístrese para entregar",
   "decl.guestDeliver.logIn": "Iniciar sesión",

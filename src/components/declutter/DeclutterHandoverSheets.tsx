@@ -15,7 +15,7 @@
  * Board 159's "Where exactly?" note (Q2266, migration 20261021023158): optional, sent with the photo, shown
  * to the buyer under it (the buyer reads it only on a paid order). Names, never pronouns.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBuy";
 import { orderClock } from "@/lib/declutter/timeLeft";
@@ -201,11 +201,14 @@ export function GotItSheet({
   pending,
   onConfirm,
   onProblem,
+  photo,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   orderId: string;
   porch: boolean;
+  /** FTU-1146: a paid porch buyer's optional pickup photo (GotItPickupPhoto), sent in place of the plain confirm. */
+  photo?: ReactNode;
   /** #6: a free claim: no refund window, nobody is paid. */
   free?: boolean;
   /** The seller's first name, or "the seller". */
@@ -226,6 +229,7 @@ export function GotItSheet({
               refund, so it says what it is for and what happens. */}
           {!free && <p className="mt-2 text-ds-13 text-muted-foreground" data-got-it-we-look="">{t("dhs.weLookTap")}</p>}
         </div>
+        {photo}
         <SheetFooter>
           <SheetSecondaryAction onClick={onProblem} disabled={pending}>{t("dhs.wrongWithIt")}</SheetSecondaryAction>
           <SheetPrimaryAction onClick={onConfirm} disabled={pending}>{t("dhs.gotIt")}</SheetPrimaryAction>

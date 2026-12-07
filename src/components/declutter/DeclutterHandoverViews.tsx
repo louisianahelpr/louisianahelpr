@@ -61,7 +61,8 @@ import { DeclutterReviewForm } from "./DeclutterReviewForm";
 import { BuyerCheckWindow } from "./BuyerCheckWindow";
 import { CancelledOrderNote } from "./CancelledOrderNote";
 import { markReviewPrompt } from "@/lib/declutter/reviewPrompt";
-import { GotItSheet, GotItWaitsForPorchPhoto, PickedUpPhotoSheet, PickedUpSheet, PutItOutSheet } from "./DeclutterHandoverSheets";
+import { GotItSheet, GotItWaitsForPorchPhoto, PickedUpSheet, PutItOutSheet } from "./DeclutterHandoverSheets";
+import { GotItPickupPhoto } from "./GotItPickupPhoto";
 import { MeetupPanel } from "./DeclutterMeetup";
 import { noShowFrom, pickupTimeOver, porchDayIsNow, PorchDayPanel, porchPhotoDay } from "./DeclutterPorchDay";
 import { OrderPorchPlace } from "./DeclutterPorchPlaces";
@@ -359,7 +360,6 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
           {order.handover === "porch" && <PorchOutPhoto orderId={order.orderId} side={order.side} onProblem={problem ? undefined : () => { setAtHandover(true); setProblemOpen(true); }} />}
           {booking?.slot_start && order.handover === "porch" && order.side === "seller" && <PorchPanel order={order} userId={userId} booking={booking} who={who} held={!!problem} />}
           {booking?.slot_start && <HandoverPanel order={order} userId={userId} slotStart={booking.slot_start} askGot={askGot ? askFor?.n ?? 0 : 0} anyProblem={!!problem} who={who} problemOpen={!!problem && problem.reporter_side !== "system"} onProblem={() => { setAtHandover(true); setProblemOpen(true); }} />}
-          {booking?.slot_start && order.handover === "porch" && order.side === "buyer" && <PorchPanel order={order} userId={userId} booking={booking} who={who} held={!!problem} />}
           {/* Polish audit 11-27 #12: on the seller's open pickup sale, They didn't show and Report a problem join Message the
               buyer in ONE row of text buttons (SellerAfterActions), each with its own rules unchanged. */}
           {(() => {
@@ -497,6 +497,7 @@ function HandoverPanel({ order, userId, slotStart, askGot = 0, anyProblem, who, 
         pending={confirm.isPending}
         onConfirm={() => confirm.mutate()}
         onProblem={() => { setAsking(false); onProblem(); }}
+        photo={porchBuyer && !free ? <GotItPickupPhoto orderId={order.orderId} userId={userId} who={who} held={anyProblem} onDone={() => setAsking(false)} /> : undefined}
       />
     </div>
   );
@@ -513,20 +514,16 @@ function PorchPanel({ order, userId, booking, who, held }: { order: PaidOrder; u
   // Audit 1028 D1-5: once the seller's porch photo is in, the card stops asking for it (a retake stays possible).
   // D1-4: before the booked day the server refuses the photo (porch_day_not_yet), so the card says the day instead.
   // The same handover row and key PorchOutPhoto reads.
-  const seller = order.side === "seller";
-  // BUY-5: the buyer's side reads it too (HandoverPanel already does, same key): the pickup photo waits like "I got it".
+  // FTU-1146 (Q3-18 review): the seller's only. A porch buyer's pickup photo sits inside the "I got it" sheet
+  // (GotItPickupPhoto), so "I got it" is the buyer card's one way to finish the sale.
   const handoverRow = useQuery({ queryKey: ["declutter", "handover", order.orderId], queryFn: () => fetchMyHandover(order.orderId) });
-  const posted = seller && !!handoverRow.data?.set_out_at;
+  const posted = !!handoverRow.data?.set_out_at;
   // Q2626: a porch TIME counts too: its day is the slot's (porchPhotoDay, the server's rule).
   const photoDay = porchPhotoDay(booking);
-  const notYet = seller && !posted && !!photoDay && !porchDayIsNow(photoDay);
-  // BUY-5/BUY-17: the buyer's pickup photo finishes the sale like "I got it", so it waits for the porch photo whatever
-  // the day, the same rule as HandoverPanel's porchReady (porch_photo_not_in on the server, 20261103202118).
-  const buyerWaits = !seller && !handoverRow.data?.set_out_at;
-  const [shot, setShot] = useState<File | null>(null);
+  const notYet = !posted && !!photoDay && !porchDayIsNow(photoDay);
   const photo = useMutation({
     mutationFn: async ({ file, note }: { file: File; note?: string }) => {
-      // Both sides' porch photos are taken at the address (the seller's since 20261028235709).
+      // The seller's porch photo is taken at the address (since 20261028235709).
       const where = await currentPosition();
       const path = await uploadHandoverPhoto(userId, order.orderId, file);
       const r = await porchPhoto(order.orderId, path, where);
@@ -534,7 +531,7 @@ function PorchPanel({ order, userId, booking, who, held }: { order: PaidOrder; u
       // Always sent with a seller's photo, even empty: a retake must never leave the old note under the new photo
       // (lh-authz-rls review of Q2266 #1; an empty note clears it on the server).
       let noteProblem: string | null = null;
-      if (r.result === "set_out" && order.side === "seller") {
+      if (r.result === "set_out") {
         try {
           if ((await porchNote(order.orderId, note ?? "")) === "not_deployed" && note) noteProblem = t("dho.noteNotYet");
         } catch (err) {
@@ -547,11 +544,7 @@ function PorchPanel({ order, userId, booking, who, held }: { order: PaidOrder; u
     },
     onSuccess: (r) => {
       setPreview(null);
-      setShot(null);
       if (r.result === "set_out") toast(r.noteProblem ? t("dho.leftOnPorchNote", { note: r.noteProblem }) : t("dho.leftOnPorch"));
-      else if (free) toast(t("dho.pickedFree"));
-      else if (r.paid === false) toast(t("dho.pickedHeld"));
-      else toast(t("dho.pickedRefund"));
       invalidate(qc, order.orderId);
     },
     onError: (err) => toast.error(declutterErrorMessage(err)),
@@ -560,41 +553,34 @@ function PorchPanel({ order, userId, booking, who, held }: { order: PaidOrder; u
   return (
     <div className="space-y-2">
       {/* A porch DAY is out all that day: no "out until" (owner 2026-10-28). A time booked before keeps it. */}
-      {order.side === "seller" && !booking.pickup_day && <PorchOutTime orderId={order.orderId} booking={booking} posted={posted} />}
-      {buyerWaits ? null : notYet ? (
+      {!booking.pickup_day && <PorchOutTime orderId={order.orderId} booking={booking} posted={posted} />}
+      {notYet ? (
         // Night audit sold states #3: the card's status line already says "Put it out <day> and post the porch photo";
         // this one says only what is not there yet.
         <p className="text-sm" data-porch-not-yet="">{t("dho.porchNotYet", { day: onDay(photoDay as string) })}</p>
       ) : (<>
       <label htmlFor={fileId} className="sr-only">
-        {t(order.side === "seller" ? (payWords ? "dho.sr.sellerPay" : "dho.sr.seller") : (payWords ? "dho.sr.buyerPay" : "dho.sr.buyer"))}
+        {t(payWords ? "dho.sr.sellerPay" : "dho.sr.seller")}
       </label>
       {/* The shops' handover pattern (ShopHandoverActions): a hidden camera input opened by a real button. */}
       <HiddenFileInput id={fileId} accept="image/*" capture="environment" tabIndex={-1} disabled={photo.isPending}
-        onChange={(e) => { const f = e.target.files?.[0]; if (f) { if (order.side === "seller") setPreview(f); else setShot(f); } e.target.value = ""; }} />
-      <Button type="button" variant={seller ? (posted ? "outline" : "primary") : "link"} size="sm" className={seller ? undefined : "px-0 text-ds-14 font-semibold"} disabled={photo.isPending}
-        onClick={() => document.getElementById(fileId)?.click()} data-pickup-photo-button={seller ? undefined : ""}>
-        {photo.isPending ? t("dho.saving") : seller ? (posted ? t("dho.retake") : t("dho.takePorch")) : t("dho.addPickupPhoto")}
+        onChange={(e) => { const f = e.target.files?.[0]; if (f) setPreview(f); e.target.value = ""; }} />
+      <Button type="button" variant={posted ? "outline" : "primary"} size="sm" disabled={photo.isPending} onClick={() => document.getElementById(fileId)?.click()}>
+        {photo.isPending ? t("dho.saving") : posted ? t("dho.retake") : t("dho.takePorch")}
       </Button>
       {!posted && (
         <p className="text-ds-12 text-muted-foreground">
-          {t(order.side === "seller" ? (payWords ? "dho.hint.sellerPay" : "dho.hint.seller") : (payWords ? "dho.hint.buyerPay" : "dho.hint.buyer"))}
+          {t(payWords ? "dho.hint.sellerPay" : "dho.hint.seller")}
         </p>
       )}
-      {!seller && (
-        <PickedUpPhotoSheet file={shot} who={who} free={free} pending={photo.isPending}
-          onSend={(f) => photo.mutate({ file: f })} onRetake={() => document.getElementById(fileId)?.click()} onClose={() => setShot(null)} />
-      )}
-      {order.side === "seller" && (
-        <PutItOutSheet
-          file={preview}
-          who={who}
-          pending={photo.isPending}
-          onSend={(f, note) => photo.mutate({ file: f, note })}
-          onRetake={() => document.getElementById(fileId)?.click()}
-          onClose={() => setPreview(null)}
-        />
-      )}
+      <PutItOutSheet
+        file={preview}
+        who={who}
+        pending={photo.isPending}
+        onSend={(f, note) => photo.mutate({ file: f, note })}
+        onRetake={() => document.getElementById(fileId)?.click()}
+        onClose={() => setPreview(null)}
+      />
       </>)}
     </div>
   );

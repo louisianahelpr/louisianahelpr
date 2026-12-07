@@ -13,7 +13,13 @@
  * @mutate src/components/declutter/DeclutterHandoverSheets.tsx | {t("dhs.wrongWithIt")} | {t("dhs.notRight")}
  * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |   if (porchBuyer && handover.data?.set_out_at) return null;\n |
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx | trigger={!porchOutBuyer && pickupTimeOver( | trigger={pickupTimeOver(
- * @mutate src/components/declutter/DeclutterItemView.tsx | {t("ip.totalPickup")} | {null}
+ * @mutate src/components/declutter/ItemTotalPickupNote.tsx | {t("ip.totalPickup")} | {null}
+ * @mutate src/components/declutter/ItemTotalPickupNote.tsx |   return ways.includes("porch") || ways.includes("meetup"); |   return true;
+ * @mutate src/components/declutter/DeclutterHandoverViews.tsx |         photo={porchBuyer && !free ? <GotItPickupPhoto | photo={false ? <GotItPickupPhoto
+ * @mutate src/components/declutter/DeclutterHandoverSheets.tsx |         {photo}\n |
+ * @mutate src/components/declutter/GotItPickupPhoto.tsx |       onDone();\n |
+ * @mutate src/components/declutter/GotItPickupPhoto.tsx | {t(held ? "dho.hint.buyer" : "dho.hint.buyerPay")} | {t("dho.hint.buyerPay")}
+ * @mutate src/lib/i18n/esDeclutter.ts | Configure sus pagos | Configura los pagos
  * @mutate src/components/declutter/ItemPickupBlock.tsx | {t(r.hours ? "pb.porchHow" : "pb.porchHowNoHours")} | {null}
  * @mutate src/components/declutter/ItemPickupBlock.tsx | {t(r.hours ? "pb.porchHow" : "pb.porchHowNoHours")} | {t("pb.porchHow")}
  * @mutate src/components/declutter/BuyingOrders.tsx | && place && <div data-order-head-place=""> | && false && <div data-order-head-place="">
@@ -31,7 +37,7 @@ import { readFileSync } from "node:fs";
 import type { ReactNode } from "react";
 import { blankComments } from "@/test/helpers/blankNonCode";
 
-const hand = vi.hoisted(() => ({ setOutAt: null as string | null, places: [] as unknown[] }));
+const hand = vi.hoisted(() => ({ setOutAt: null as string | null, places: [] as unknown[], ways: ["porch"] as string[] | null, calls: [] as string[] }));
 
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => false }));
 vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ gate: (_k: string, f: () => void) => f, gatedProps: () => ({}) }) }));
@@ -47,10 +53,14 @@ vi.mock("@/lib/declutter/handover", async (orig) => ({
   handoverPhotoUrl: async (path: string) => `https://signed.test/${path}`,
   reportNoShow: async () => ({}),
   fetchItemPickupWindows: async () => [],
+  uploadHandoverPhoto: async () => { hand.calls.push("upload"); return "u1/declutter/handover/o1/pick.jpg"; },
+  porchPhoto: async () => { hand.calls.push("porch_photo"); return { result: "picked_up", paid: true }; },
+  confirmHandover: async () => { hand.calls.push("confirm"); return {}; },
 }));
+vi.mock("@/lib/declutter/position", () => ({ currentPosition: async () => ({ lat: 30.45, lng: -91.15 }) }));
 vi.mock("@/lib/declutter/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/api")>()),
-  fetchItemHandovers: async () => ["porch"],
+  fetchItemHandovers: async () => { hand.calls.push("ways"); return hand.ways; },
 }));
 vi.mock("@/lib/declutter/porchPlaces", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/porchPlaces")>()),
@@ -75,11 +85,13 @@ import { GuestDeliverIntro } from "@/components/declutter/GuestDeliverIntro";
 import { BuyerOrderHead, type BuyerOrderView } from "@/components/declutter/BuyingOrders";
 import type { OrderFacts } from "@/components/declutter/OrderSteps";
 import { GotItSheet } from "@/components/declutter/DeclutterHandoverSheets";
+import { GotItPickupPhoto } from "@/components/declutter/GotItPickupPhoto";
+import { ItemTotalPickupNote, offersPickup } from "@/components/declutter/ItemTotalPickupNote";
 import { NoShowButton } from "@/components/declutter/DeclutterNoShowAnswer";
 import { ItemPickupBlock } from "@/components/declutter/ItemPickupBlock";
 import type { PaidOrder } from "@/components/declutter/paidOrders";
 
-afterEach(() => { cleanup(); hand.setOutAt = null; hand.places = []; });
+afterEach(() => { cleanup(); hand.setOutAt = null; hand.places = []; hand.ways = ["porch"]; hand.calls = []; });
 
 function show(el: ReactNode) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -154,6 +166,8 @@ describe("Q3-18 Selling and the guest Deliver link", () => {
       plain(enDeclutter[k]);
       expect(esDeclutter[k]).toBeTruthy();
     }
+    // Q3-18 review: the strip speaks to usted with commands, this last sentence too.
+    expect(esDeclutter["decl.sl.how3"]).toBe("Entréguelo. Su dinero se envía 24 horas después. Configure sus pagos en su primera venta.");
     const src = code(HOME);
     expect(src).toContain("{!returning && <SellingHowSteps />}");
     expect(src).toContain("{!searching && !anySold && <SellingHowSteps />}");
@@ -295,27 +309,77 @@ describe("Q3-18 the porch pickup moment", () => {
     expect(esDeclPanels["dns.notPutOut"]).toBeTruthy();
   });
 
-  it("FTU-1146: one Report a problem, I got it first and full width, the pickup photo an optional quiet line", () => {
+  it("FTU-1146: one Report a problem, I got it first and full width; the card has no pickup photo of its own", () => {
     const src = code(CARD);
     expect(src).toContain('const porchOutBuyer = order.handover === "porch" && order.side === "buyer" && !!handoverRow.data?.set_out_at;');
     expect(src).toContain("trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller)}");
-    // The buyer's photo line comes after HandoverPanel (I got it); the seller's porch panel keeps its place before it.
-    const gotIt = src.indexOf("{booking?.slot_start && <HandoverPanel");
-    const buyerPhoto = src.indexOf('{booking?.slot_start && order.handover === "porch" && order.side === "buyer" && <PorchPanel');
-    const sellerPhoto = src.indexOf('{booking?.slot_start && order.handover === "porch" && order.side === "seller" && <PorchPanel');
-    expect(gotIt).toBeGreaterThan(0);
-    expect(buyerPhoto).toBeGreaterThan(gotIt);
-    expect(sellerPhoto).toBeGreaterThan(0);
-    expect(sellerPhoto).toBeLessThan(gotIt);
     expect(src).toContain('size={porchBuyer ? "md" : "sm"} className={porchBuyer ? "w-full" : undefined}');
-    expect(src).toContain('variant={seller ? (posted ? "outline" : "primary") : "link"}');
-    expect(src).toContain('t("dho.addPickupPhoto")');
+    // The porch panel on the card is the seller's only: no buyer PorchPanel, and it has no pickup photo button.
+    expect(src).toContain('{booking?.slot_start && order.handover === "porch" && order.side === "seller" && <PorchPanel');
+    expect(src).not.toMatch(/order\.side === "buyer" && <PorchPanel/);
+    expect(src).not.toContain("data-pickup-photo-button");
+    expect(src).not.toContain("dho.addPickupPhoto");
+    // The paid porch buyer's photo goes inside the "I got it" sheet.
+    expect(src).toContain("photo={porchBuyer && !free ? <GotItPickupPhoto orderId={order.orderId} userId={userId} who={who} held={anyProblem} onDone={() => setAsking(false)} /> : undefined}");
     expect(enDeclSell["dho.addPickupPhoto"]).toBe("Add a pickup photo (optional)");
     expect(esDeclSell["dho.addPickupPhoto"]).toBeTruthy();
+  });
+
+  it("FTU-1146: the pickup photo link sits inside the I got it sheet with its hint, and sending it finishes the sale in place of the confirm", async () => {
+    hand.setOutAt = new Date().toISOString();
+    const done = vi.fn();
+    const confirm = vi.fn();
+    show(<GotItSheet open onOpenChange={() => {}} orderId="o1" porch who="Dana" pending={false} onConfirm={confirm} onProblem={() => {}}
+      photo={<GotItPickupPhoto orderId="o1" userId="u1" who="Dana" held={false} onDone={done} />} />);
+    const sheet = document.querySelector("[data-got-it-sheet]") as HTMLElement;
+    const link = within(sheet).getByRole("button", { name: "Add a pickup photo (optional)" });
+    expect(link).toHaveAttribute("data-pickup-photo-button", "");
+    expect(sheet.querySelector("[data-pickup-photo-button]")).toBe(link);
+    expect(within(sheet).getByText(enDeclSell["dho.hint.buyerPay"])).toBeInTheDocument();
+    const input = within(sheet).getByLabelText(enDeclSell["dho.sr.buyerPay"]) as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [new File(["x"], "pick.jpg", { type: "image/jpeg" })] } });
+    const preview = await waitFor(() => { const el = document.querySelector("[data-picked-up-photo]"); expect(el).not.toBeNull(); return el as HTMLElement; });
+    expect(hand.calls).toEqual([]);
+    fireEvent.click(within(preview).getByRole("button", { name: "Send photo · I have it" }));
+    await waitFor(() => expect(done).toHaveBeenCalledTimes(1));
+    expect(hand.calls).toEqual(["upload", "porch_photo"]);
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
+  it("FTU-1146: a held order's photo hint never says it pays the seller", () => {
+    hand.setOutAt = new Date().toISOString();
+    show(<GotItSheet open onOpenChange={() => {}} orderId="o1" porch who="Dana" pending={false} onConfirm={() => {}} onProblem={() => {}}
+      photo={<GotItPickupPhoto orderId="o1" userId="u1" who="Dana" held onDone={() => {}} />} />);
+    const sheet = document.querySelector("[data-got-it-sheet]") as HTMLElement;
+    expect(within(sheet).getByText(enDeclSell["dho.hint.buyer"])).toBeInTheDocument();
+    expect(sheet.textContent).not.toContain(enDeclSell["dho.hint.buyerPay"]);
   });
 });
 
 describe("Q3-18 the item page", () => {
+  it("V-211 review: the pickup-total note shows only when the item offers a pickup way", async () => {
+    expect(offersPickup(undefined)).toBe(false);
+    expect(offersPickup(null)).toBe(true);
+    expect(offersPickup([])).toBe(false);
+    expect(offersPickup(["delivery"])).toBe(false);
+    expect(offersPickup(["seller_delivery", "delivery"])).toBe(false);
+    expect(offersPickup(["porch"])).toBe(true);
+    expect(offersPickup(["meetup", "delivery"])).toBe(true);
+    for (const [ways, shows] of [[["porch"], true], [["meetup"], true], [null, true], [[], false], [["delivery"], false], [["seller_delivery"], false]] as const) {
+      hand.ways = ways === null ? null : [...ways];
+      const v = show(<ItemTotalPickupNote itemId="i1" />);
+      if (shows) expect(await screen.findByText("That's the total if you pick it up. Delivery costs extra.")).toHaveAttribute("data-item-total-note", "");
+      else {
+        // The ways were read and the render settled; still no note.
+        await waitFor(() => expect(hand.calls).toContain("ways"));
+        await new Promise((r) => setTimeout(r, 0));
+        expect(document.querySelector("[data-item-total-note]"), JSON.stringify(ways)).toBeNull();
+      }
+      v.unmount();
+      hand.calls = [];
+    }
+  });
+
   it("V-211 V-212: the buyer's price says it is the pickup total, and porch pickup is explained by its hours", () => {
     expect(enItemPage["ip.totalPickup"]).toBe("That's the total if you pick it up. Delivery costs extra.");
     expect(esItemPage["ip.totalPickup"]).toBeTruthy();
@@ -324,7 +388,7 @@ describe("Q3-18 the item page", () => {
     plain(enItemPage["ip.totalPickup"]);
     plain(enDeclPanels["pb.porchHow"]);
     const item = code("src/components/declutter/DeclutterItemView.tsx");
-    expect(item).toContain('{it.current_price_cents > 0 && !isSeller && !boughtByMe && forSale && soldCents === null && <span data-item-total-note="" className="mt-0.5 text-ds-13 font-medium text-muted-foreground">{t("ip.totalPickup")}</span>}');
+    expect(item).toContain("{it.current_price_cents > 0 && !isSeller && !boughtByMe && forSale && soldCents === null && <ItemTotalPickupNote itemId={itemId} />}");
     const block = code("src/components/declutter/ItemPickupBlock.tsx");
     expect(block).toContain('{r.way === "porch" && !isSeller && !free && <p className="text-sm text-muted-foreground" data-item-porch-how="">{t(r.hours ? "pb.porchHow" : "pb.porchHowNoHours")}</p>}');
     // V-212 review: with no hours line (still loading, or the seller saved none), the words never say "these hours".

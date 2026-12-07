@@ -58,6 +58,7 @@ import { DeclutterQuestions } from "./DeclutterQuestions";
 import { DeclutterGuestAskReport, DeclutterGuestFreeHow, DeclutterGuestJoin, DeclutterGuestSeller, DeclutterSignedOutOwner, useSignedOutOwner } from "./DeclutterGuest";
 import { ItemPickupBlock } from "./ItemPickupBlock";
 import { ItemHeaderPrice } from "./ItemHeaderPrice";
+import { ItemTotalPickupNote } from "./ItemTotalPickupNote";
 import { PriceDropBanner } from "./DeclutterPriceDrop";
 import { nextPriceDrop, sellerStateStopsDrops } from "@/lib/declutter/priceDrop";
 import { shareListing } from "./DeclutterShareCard";
@@ -375,8 +376,8 @@ export default function ItemView({ itemId }: { itemId: string }) {
                 ) : (
                   <span className="text-ds-28 font-bold tabular-nums text-[hsl(var(--burnt-sienna))]">{buyerPriceLabel(it.current_price_cents)}</span>
                 )}
-                {/* V-211 (fix queue 12-03): the buyer's one price is the whole pickup total (BuyerPrice.tsx); say so once, quietly. */}
-                {it.current_price_cents > 0 && !isSeller && !boughtByMe && forSale && soldCents === null && <span data-item-total-note="" className="mt-0.5 text-ds-13 font-medium text-muted-foreground">{t("ip.totalPickup")}</span>}
+                {/* V-211 (fix queue 12-03): the buyer's one price is the whole pickup total (BuyerPrice.tsx); said once, quietly, only when a pickup way is offered. */}
+                {it.current_price_cents > 0 && !isSeller && !boughtByMe && forSale && soldCents === null && <ItemTotalPickupNote itemId={itemId} />}
                 {/* Area 06b M9: the seller reads who pays the total ("Buyers pay $26.95 with the fee"), not a bare "incl. fee". */}
                 {it.current_price_cents > 0 && isSeller && forSale && (
                   <span data-item-buyers-pay="" className="mt-0.5 text-ds-13 font-medium tabular-nums text-muted-foreground">

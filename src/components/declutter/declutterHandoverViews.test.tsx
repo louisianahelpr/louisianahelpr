@@ -177,6 +177,16 @@ async function openPayoutRule(): Promise<string> {
   return (await waitFor(() => { const el = document.querySelector("[data-payout-rule]"); expect(el).not.toBeNull(); return el as HTMLElement; })).textContent ?? "";
 }
 
+/** Taps the card's "I got it" until its sheet is open (a lazy panel loading can remount the card under the first tap). */
+async function openGotIt(): Promise<HTMLElement> {
+  return waitFor(() => {
+    const open = document.querySelector("[data-got-it-sheet]");
+    if (!open) fireEvent.click(screen.getByRole("button", { name: "I got it" }));
+    expect(document.querySelector("[data-got-it-sheet]")).not.toBeNull();
+    return document.querySelector("[data-got-it-sheet]") as HTMLElement;
+  });
+}
+
 function show(cart: unknown[]) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(<MemoryRouter><QueryClientProvider client={qc}><PaidOrdersSection cart={cart as never} /></QueryClientProvider></MemoryRouter>);
@@ -576,13 +586,20 @@ describe("Declutter slice 4: paid-order cards", () => {
     expect(screen.queryByRole("button", { name: "Picked up" })).toBeNull();
   });
 
-  it("porch: the buyer is told the \"Picked up\" photo pays the seller (row 99), and can tap \"I got it\" instead", async () => {
+  // FTU-1146 (Q3-18 review): "I got it" is the porch buyer card's one way to finish; the pickup photo is inside its sheet.
+  // The porch card's lazy panels can remount it while they load, so the tap repeats until the sheet is open.
+  it("porch: the buyer taps \"I got it\"; its sheet offers the pickup photo and says it pays the seller (row 99)", async () => {
     // BUY-17 (owner 11-03): the buyer's "I got it" on a porch pickup waits for the seller's porch photo; it is in.
     state.bookings = [slot(60)];
     state.handover = { set_out_at: new Date().toISOString(), set_out_photo_path: "s1/declutter/handover/o1/out.jpg" };
     show([line({ handover: "porch" })]);
-    expect(await screen.findByLabelText(/this pays the seller/)).toBeInTheDocument();
-    expect(await screen.findByRole("button", { name: "I got it" })).toBeInTheDocument();
+    await screen.findByRole("button", { name: "I got it" });
+    expect(screen.queryByLabelText(/this pays the seller/)).toBeNull();
+    expect(document.querySelector("[data-pickup-photo-button]")).toBeNull();
+    const sheet = await openGotIt();
+    expect(sheet).toHaveAttribute("data-got-it-sheet", "");
+    expect(within(sheet).getByLabelText(/this pays the seller/)).toBeInTheDocument();
+    expect(within(sheet).getByRole("button", { name: "Add a pickup photo (optional)" })).toHaveAttribute("data-pickup-photo-button", "");
   });
 
   // LEAD-PORCH-SR (l41 at 375, seller porch card with an open buyer problem): the photo input's screen-reader label
@@ -609,9 +626,12 @@ describe("Declutter slice 4: paid-order cards", () => {
       state.bookings = [slot(60)];
       // BUY-17: the buyer's pickup photo waits for the seller's porch photo; it is in.
       state.handover = { set_out_at: new Date().toISOString(), set_out_photo_path: "s1/declutter/handover/o1/out.jpg" };
+      // FTU-1146: the buyer's photo is inside the "I got it" sheet; a member's open problem hides "I got it" (problem_open),
+      // so the held case is a system hold, where "I got it" stays.
       for (const held of [false, true]) {
-        state.problems = held ? [{ id: "p9", order_id: "o1", reporter_side: "seller", reason: "no_show" }] : [];
+        state.problems = held ? [{ id: "p9", order_id: "o1", reporter_side: "system", reason: "no_show" }] : [];
         const v = show([line({ handover: "porch" })]);
+        await openGotIt();
         await screen.findByLabelText(/^Photo when you pick it up/);
         await waitFor(() => expect(!!screen.queryByLabelText(/this pays the seller/)).toBe(!held));
         expect(!!screen.queryByText(/they're paid 24 hours later/)).toBe(!held);
@@ -627,28 +647,31 @@ describe("Declutter slice 4: paid-order cards", () => {
 
   // BUY-5 (buying audit 10-30 #5): the buyer's pickup photo was offered days early and finished the sale the
   // moment a photo was chosen. It now waits like "I got it" and shows a preview with Retake before sending.
-  // @mutate src/components/declutter/DeclutterHandoverViews.tsx |      {buyerWaits ? null : notYet ? ( |      {notYet ? (
-  // @mutate src/components/declutter/DeclutterHandoverViews.tsx | if (order.side === "seller") setPreview(f); else setShot(f); } | if (order.side === "seller") setPreview(f); else photo.mutate({ file: f }); }
+  // FTU-1146: the photo lives in the "I got it" sheet, which opens only once the porch photo is in (porchReady).
+  // @mutate src/components/declutter/DeclutterHandoverViews.tsx |   if (!porchReady) {\n    return <GotItWaitsForPorchPhoto orderId={order.orderId} />;\n  } |   if (false) {\n    return <GotItWaitsForPorchPhoto orderId={order.orderId} />;\n  }
+  // @mutate src/components/declutter/GotItPickupPhoto.tsx | if (f) setShot(f); | if (f) photo.mutate(f);
   it("BUY-5: before the pickup day and the porch photo, no pickup photo is offered", async () => {
     state.bookings = [slot(-60 * 72)];
     show([line({ handover: "porch" })]);
     expect(await screen.findByText(/You can tap "I got it" once the seller posts the porch photo/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Take your pickup photo" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Add a pickup photo (optional)" })).toBeNull();
     expect(screen.queryByLabelText(/this pays the seller/)).toBeNull();
   });
 
-  it("BUY-5: the pickup photo shows first, Retake or Send; only Send uploads it", async () => {
+  it("BUY-5: the pickup photo shows first, Retake or Send; only Send uploads it, in place of the plain I got it", async () => {
     state.bookings = [slot(60)];
     state.handover = { set_out_at: new Date().toISOString(), set_out_photo_path: "s1/declutter/handover/o1/out.jpg" };
     show([line({ handover: "porch" })]);
-    const input = (await screen.findByLabelText(/this pays the seller/)) as HTMLInputElement;
+    const gotItSheet = await openGotIt();
+    const input = within(gotItSheet).getByLabelText(/this pays the seller/) as HTMLInputElement;
     fireEvent.change(input, { target: { files: [new File(["x"], "pick.jpg", { type: "image/jpeg" })] } });
-    const sheet = await screen.findByRole("dialog");
+    const sheet = await waitFor(() => { const el = document.querySelector("[data-picked-up-photo]"); expect(el).not.toBeNull(); return el as HTMLElement; });
     expect(sheet).toHaveTextContent("Picked up?");
     expect(sheet).toHaveTextContent("They're paid 24 hours later, unless you report a problem.");
     expect(state.calls.filter((c) => c[0] === "porch_photo")).toEqual([]);
     fireEvent.click(within(sheet).getByRole("button", { name: "Send photo · I have it" }));
     await waitFor(() => expect(state.calls.filter((c) => c[0] === "porch_photo").length).toBe(1));
+    expect(state.calls.filter((c) => c[0] === "confirm")).toEqual([]);
   });
 
   it("\"They didn't show\" appears only 15 minutes after the booked time (row 94)", async () => {
@@ -1248,7 +1271,7 @@ describe("boards 159 + 160: handover sheets", () => {
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx | who={who} free={free} pending={pickedUp.isPending} | who={who} pending={pickedUp.isPending}
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {refundRequests && items > 0 && ( |           {refundRequests && (
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {order.side === "seller" && payout && items > 0 && !((holdUnknown | {order.side === "seller" && payout && !((holdUnknown
-// @mutate src/components/declutter/DeclutterHandoverViews.tsx | (payWords ? "dho.hint.buyerPay" : "dho.hint.buyer"))} | ("dho.hint.buyerPay"))}
+// @mutate src/components/declutter/DeclutterHandoverViews.tsx | {t(payWords ? "dho.hint.sellerPay" : "dho.hint.seller")} | {t("dho.hint.sellerPay")}
 // @mutate src/components/declutter/DeclutterPorchHandover.tsx |   const paid = free ? t("dsl.nx.claimed") : t("dsl.nx.paid"); |   const paid = false ? t("dsl.nx.claimed") : t("dsl.nx.paid");
 describe("#6: a free claim never reads like a paid order", () => {
   // No leading \b: textContent runs the step labels together ("DonePaid").

@@ -7,10 +7,10 @@
  * Here: the real sections and screens are mounted, with only the data calls stubbed.
  *
  * @mutate src/components/shops/ShopFaqsEditor.tsx |       setRows(sent);\n | \n
- * @mutate src/components/shops/ShopFaqsEditor.tsx |   useReportUnsaved("Questions buyers ask", loaded && !sameFaqs(cleanFaqs(rows), cleanFaqs(current.data ?? []))); |   useReportUnsaved("Questions buyers ask", loaded && JSON.stringify(rows) !== JSON.stringify(current.data ?? []));
+ * @mutate src/components/shops/ShopFaqsEditor.tsx |   useReportUnsaved(t("sed.faq.title"), loaded && !sameFaqs(cleanFaqs(rows), cleanFaqs(current.data ?? []))); |   useReportUnsaved(t("sed.faq.title"), loaded && JSON.stringify(rows) !== JSON.stringify(current.data ?? []));
  * @mutate src/components/shops/ShopFaqsEditor.tsx |       showSaved(n === 0 ? t("shb.faqs.removed") : t("shb.faqs.saved")); | void n;
  * @mutate src/components/shops/ShopPickupAddressSection.tsx |       const sent = { line1: line1.trim(), line2: line2.trim(), city: city.trim(), postal_code: zip.trim() }; |       const sent = { line1, line2, city, postal_code: zip.trim() };
- * @mutate src/components/shops/ShopPermitSection.tsx |   useReportUnsaved(t("shb.unsaved.permit"), !!file \|\| expires !== ""); | void file;
+ * @mutate src/components/shops/ShopPermitSection.tsx |   useReportUnsaved(tp("shb.unsaved.permit"), !!file \|\| expires !== ""); | void file;
  * @mutate src/components/shops/ShopEditView.tsx |     if (saved && area === saved.area_label.trim() && form.storefront === saved.storefront | if (false
  * @mutate src/components/shops/ShopEditView.tsx |     if (found.status === "unavailable") { |     if (false) {
  * @mutate src/components/shops/ShopSetupCard.tsx |   if (steps.every((s) => s.done)) return null; | void 0;

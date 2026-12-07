@@ -540,6 +540,13 @@ export const enShopsBrowse = {
   "shb.group.local_pros": "Local pros",
   "shb.group.outdoors": "Outdoors",
   "shb.group.other": "Other",
+  // SHO-049 (fix queue 12-03): the shop page's Storefront line, logo, Questions card and flyer in the member's language.
+  "shb.profile.storefront": "Storefront",
+  "shb.profile.logoAlt": "{name} logo",
+  "shb.faqs.title": "Questions",
+  "shb.faqs.loadFailed": "We couldn't load this shop's questions.",
+  "shb.flyer.order": "Order and message us on Louisiana Helpr",
+  "shb.flyer.search": "Or search \"{name}\" in the app",
 } as const;
 
 addEnglish(enShopsBrowse);

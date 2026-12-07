@@ -8,6 +8,8 @@
 import { Button } from "@/components/ui/button";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { shopPhotoUrl, type ShopPhotoKind } from "@/lib/shops/api";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopEdit";
 
 function PhotoPicker({ label, kind, onPick, busy }: { label: string; kind: ShopPhotoKind; onPick: (k: ShopPhotoKind, f: File) => void; busy: boolean }) {
   return (
@@ -37,14 +39,15 @@ export default function ShopEditPhotos({ photos, busy: working, lockedNote = nul
   onAdd: (kind: ShopPhotoKind, file: File) => void;
   onRemove: (photoId: string) => void;
 }) {
+  const { t } = useLanguage();
   const busy = working || !!lockedNote;
   return (
     <section id="photos" className="scroll-mt-20 space-y-2" aria-labelledby="shop-edit-photos">
-      <h2 id="shop-edit-photos" className="text-ds-13 font-medium">Logo, cover and photos</h2>
+      <h2 id="shop-edit-photos" className="text-ds-13 font-medium">{t("sed.photos")}</h2>
       <div className="flex flex-wrap gap-2">
-        <PhotoPicker label="Choose logo" kind="logo" busy={busy} onPick={onAdd} />
-        <PhotoPicker label="Choose cover" kind="cover" busy={busy} onPick={onAdd} />
-        <PhotoPicker label="Add a photo" kind="gallery" busy={busy} onPick={onAdd} />
+        <PhotoPicker label={t("sed.chooseLogo")} kind="logo" busy={busy} onPick={onAdd} />
+        <PhotoPicker label={t("sed.chooseCover")} kind="cover" busy={busy} onPick={onAdd} />
+        <PhotoPicker label={t("sed.addPhoto")} kind="gallery" busy={busy} onPick={onAdd} />
       </div>
       {lockedNote && <p className="text-ds-11 text-muted-foreground" data-testid="shop-photos-locked">{lockedNote}</p>}
       {photos.length > 0 && (
@@ -53,7 +56,7 @@ export default function ShopEditPhotos({ photos, busy: working, lockedNote = nul
             <li key={p.id} className="relative aspect-square overflow-hidden rounded-xl bg-muted">
               <img src={shopPhotoUrl(p.storage_path)} alt="" className="h-full w-full object-cover" />
               <span className="absolute left-1 top-1 rounded bg-background/90 px-1.5 text-ds-11">
-                {p.kind === "logo" ? "Logo" : p.kind === "cover" ? "Cover" : "Photo"}
+                {p.kind === "logo" ? t("sed.logo") : p.kind === "cover" ? t("sed.cover") : t("sed.photo")}
               </span>
               <Button
                 type="button"
@@ -63,7 +66,7 @@ export default function ShopEditPhotos({ photos, busy: working, lockedNote = nul
                 disabled={working || removeLocked}
                 onClick={() => onRemove(p.id)}
               >
-                Remove
+                {t("sed.remove")}
               </Button>
             </li>
           ))}

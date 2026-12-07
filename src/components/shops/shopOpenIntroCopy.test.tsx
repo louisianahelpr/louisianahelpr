@@ -9,9 +9,9 @@
  * Shops audit 11-08 #9: it also says, before the form, that the one-time setup fee comes out of the first payout.
  * No ID check for Shops (owner 2026-11-20), so the intro never mentions one.
  *
- * @mutate src/components/shops/ShopOpenIntro.tsx |       {" "}Payouts come later, when you make your first sale |       {" "}You need payouts set up first
- * @mutate src/components/shops/ShopOpenIntro.tsx |       {" "}Payouts come later | {" "}Before your first item goes live you verify your ID once (about 2 minutes).{" "}Payouts come later
- * @mutate src/components/shops/ShopOpenIntro.tsx |         ? `, and a one-time ${feeCents ? `${dollars(feeCents)} ` : ""}account setup fee comes out of your first payout.` |         ? "."
+ * @mutate src/components/shops/ShopOpenIntro.tsx | t("sed.introPayoutsFee", { fee: dollars(feeCents) }) | "You need payouts set up first."
+ * @mutate src/components/shops/ShopOpenIntro.tsx |       {t("sed.intro")} |       {t("sed.intro")}{" "}Before your first item goes live you verify your ID once (about 2 minutes).
+ * @mutate src/components/shops/ShopOpenIntro.tsx | t("sed.introPayoutsFee", { fee: dollars(feeCents) }) | t("sed.introPayouts")
  */
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";

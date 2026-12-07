@@ -271,9 +271,9 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   // Fix queue 12-03 Q1-27 (SHO-416).
   "shb.err.reviewBlocked": "No se pueden dejar reseñas porque uno de los dos bloqueó al otro.",
   // Fix queue 12-03 Q1-27 (SHO-037).
-  "shb.sos.hint": "Cuando lo revisemos, su tienda mostrará \"Registered business\". Una tienda sin número también es bienvenida.",
-  "shb.sos.waiting": "Esperando revisión. Cuando lo revisemos, su tienda mostrará \"Registered business\".",
-  "shb.sos.registered": "Revisado. Su tienda muestra \"Registered business\".",
+  "shb.sos.hint": "Cuando lo revisemos, su tienda mostrará \"Negocio registrado\". Una tienda sin número también es bienvenida.",
+  "shb.sos.waiting": "Esperando revisión. Cuando lo revisemos, su tienda mostrará \"Negocio registrado\".",
+  "shb.sos.registered": "Revisado. Su tienda muestra \"Negocio registrado\".",
   "shb.sos.notFound": "No encontramos este número en el sitio del Secretario de Estado de Luisiana. Revíselo y guarde de nuevo.",
   // Fix queue 12-03 Q2-01 (SHO-110, SHO-111).
   "shb.err.rentalNoStock": "Un alquiler regresa después de cada reserva, así que no tiene cantidad que guardar.",
@@ -364,7 +364,7 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.custom.shopReadyFrom": "La tienda puede tenerlo listo desde el {date}. Los días en gris están cerrados o llenos.",
   "shb.custom.tooSoon": "Elija el {date} o después.",
   "shb.edit.storefront": "Tengo un local donde la gente puede entrar",
-  "shb.edit.storefrontHint": "Su página dice \"Storefront\" junto a su pueblo. Su dirección sigue privada hasta que acepte un pedido.",
+  "shb.edit.storefrontHint": "Su página dice \"Local abierto al público\" junto a su pueblo. Su dirección sigue privada hasta que acepte un pedido.",
   "shb.edit.offersLegend": "Lo que pueden hacer los compradores",
   "shb.edit.selling": "Comprar de su lista de precios",
   "shb.edit.sellingHint": "Cosas que usted hace o cultiva, o un servicio o alquiler a precio fijo, como un king cake, una vela o cortar un patio.",
@@ -515,4 +515,10 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.group.local_pros": "Profesionales locales",
   "shb.group.outdoors": "Al aire libre",
   "shb.group.other": "Otro",
+  "shb.profile.storefront": "Local abierto al público",
+  "shb.profile.logoAlt": "Logo de {name}",
+  "shb.faqs.title": "Preguntas",
+  "shb.faqs.loadFailed": "No pudimos cargar las preguntas de esta tienda.",
+  "shb.flyer.order": "Haga su pedido y escríbanos en Louisiana Helpr",
+  "shb.flyer.search": "O busque \"{name}\" en la app",
 };

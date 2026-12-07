@@ -6,7 +6,9 @@
  * V-124 (audit 12-03) replaced the step directions with a button that opens Post a job with Get quotes already picked
  * (?price=quotes, read by usePostJobForm), so the empty state no longer names a step at all: it must name none
  * wrongly, and its button must land on the Get quotes choice.
- * @mutate src/components/quotes/JobListQuotes.tsx | export const ASK_FOR_QUOTES_PATH = "/post-job?price=quotes"; | export const ASK_FOR_QUOTES_PATH = "/post-job";
+ * The path lives in src/lib/quotes/homes.ts (Q3-30 review) so the no-posts empty state (ActivityEmptyState) asks the
+ * same way, without the old "Pick Get quotes on the Budget step" line.
+ * @mutate src/lib/quotes/homes.ts | export const ASK_FOR_QUOTES_PATH = "/post-job?price=quotes"; | export const ASK_FOR_QUOTES_PATH = "/post-job";
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -24,8 +26,11 @@ describe("/quotes' empty state names the step Get quotes is on (F140)", () => {
     expect(quotes).not.toMatch(/On Post a Job,? pick Get quotes/);
     expect(en["postJob.rail.budget"]).toBe("Budget");
     // The button opens the form on the Get quotes choice, which the form reads from the URL.
-    expect(quotes).toContain('export const ASK_FOR_QUOTES_PATH = "/post-job?price=quotes";');
+    expect(read("src/lib/quotes/homes.ts")).toContain('export const ASK_FOR_QUOTES_PATH = "/post-job?price=quotes";');
     expect(quotes).toContain("navigate(ASK_FOR_QUOTES_PATH)");
+    const empty = read("src/components/job-card/ActivityEmptyState.tsx");
+    expect(empty).toContain("onNavigate(ASK_FOR_QUOTES_PATH)");
+    expect(empty).not.toMatch(/Budget step/);
     expect(read("src/pages/post-job/usePostJobForm.ts")).toContain('searchParams.get("price") === "quotes" ? "quotes" : "price"');
   });
 

@@ -9,6 +9,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import { EmptyJobsWaysOut } from "@/pages/jobs/EmptyJobsWaysOut";
 import { Button } from "@/components/ui/button";
 import { jobAwaitsBankPayment } from "@/lib/pendingBankPayment";
+import { ASK_FOR_QUOTES_PATH } from "@/lib/quotes/homes";
 
 
 /** Area 03 L13: each empty Posted bucket's own title (the chip's word). */
@@ -127,7 +128,8 @@ export function ActivityEmptyState({
   const title = bankPending
     ? wordInLang("jw.bankPendingTitle", "Your job is almost posted")
     : quotesEmpty
-    ? wordInLang("jw.emptyQuotesTitle", "Nothing here yet")
+    // V-131 (Q3-30 review): a quotes link with no posts names quotes, not "Nothing here yet".
+    ? wordInLang("jw.quotesEmptyNoneTitle", "No quote requests yet")
     : isLiveEmpty
     // V-136 (audit 12-03): "No jobs yet" read as if the site had no jobs at all. It says whose list this is.
     ? (isPosted ? "Nothing posted yet" : wordInLang("jw.emptyWorkingTitle", "You haven't applied to any jobs yet"))
@@ -177,7 +179,8 @@ export function ActivityEmptyState({
   const body = bankPending
     ? wordInLang("jw.bankPendingBody", "It goes live for Helprs as soon as your bank payment arrives, usually within 4 business days. Nothing else to do.")
     : quotesEmpty
-    ? wordInLang("jw.emptyQuotesBody", "Post a job to hire help. Not sure what to pay? Pick Get quotes on the Budget step.")
+    // V-124 (Q3-30 review): what a quote is and that asking is free, not the "Budget step" insider words.
+    ? wordInLang("jw.quotesEmptyNoneBody", "Not sure what to pay? Ask for quotes. Describe the job, and local people who do this kind of work send you their price. Asking is free, and you don't have to accept any.")
     : bucketEmpty
     ? wordInLang("jw.emptyDoneBody", "Jobs move here once they're marked done.")
     : isLiveEmpty
@@ -251,6 +254,17 @@ export function ActivityEmptyState({
               <HideSectionCreateFab />
               <Button type="button" variant="outline" onClick={ageGate("post", () => onNavigate("/post-job"))} {...ageGatedProps("post")}>
                 {wordInLang("jw.bankPendingPostAnother", "Post another job")}
+              </Button>
+            </>
+          ) : quotesEmpty ? (
+            /* V-124: the first-timer who came for quotes gets the button that asks; Post a job stays next to it. */
+            <>
+              <HideSectionCreateFab />
+              <BarkPillButton onClick={ageGate("post", () => onNavigate(ASK_FOR_QUOTES_PATH))} {...ageGatedProps("post")}>
+                {wordInLang("jw.quotesAskButton", "Ask for quotes")}
+              </BarkPillButton>
+              <Button type="button" variant="outline" onClick={ageGate("post", () => onNavigate("/post-job"))} {...ageGatedProps("post")}>
+                {wordInLang("jw.quotesEmptyPostJob", "Post a job")}
               </Button>
             </>
           ) : bucketEmpty && workingDoneCount > 0 ? (

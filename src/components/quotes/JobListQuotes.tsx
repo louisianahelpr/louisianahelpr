@@ -15,15 +15,15 @@ import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { fetchMyJobQuotes, fetchMyQuoteRequests, type MyQuoteRequest } from "@/lib/quotes/api";
-import { QUOTE_HOMES } from "@/lib/quotes/homes";
+import { ASK_FOR_QUOTES_PATH, QUOTE_HOMES } from "@/lib/quotes/homes";
 import { QuotesNotice, REQUEST_STATUS_LABEL, dayLabel, timeLeft } from "@/components/quotes/quotesUi";
 import { MyQuoteCard } from "@/components/quotes/MyQuoteCard";
 import { BarkPillButton } from "@/components/ui/BarkPillButton";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { wordInLang } from "@/lib/i18n/inLang";
 
-/** V-124 (audit 12-03): Post a job with Get quotes already picked (usePostJobForm reads ?price=quotes). */
-export const ASK_FOR_QUOTES_PATH = "/post-job?price=quotes";
+/** V-124 (audit 12-03): Post a job with Get quotes already picked (lives in homes.ts so the empty state can use it). */
+export { ASK_FOR_QUOTES_PATH };
 
 function RequestRow({ r }: { r: MyQuoteRequest }) {
   const left = r.status === "open" ? timeLeft(r.quotes_close_at) : "";
@@ -53,10 +53,17 @@ function Section({ title, focus, className = "", children }: { title: string; fo
     if (focus) ref.current?.scrollIntoView?.({ block: "start" });
   }, [focus]);
   return (
-    <section ref={ref} aria-label={title} className={`mb-4 ${className}`} data-job-list-quotes>
+    <section
+      ref={ref}
+      aria-label={title}
+      // V-131: the section a quotes link asked for is tinted and ringed, so it stands out from the job list.
+      className={focus ? `mb-4 rounded-2xl bg-primary/5 p-3 ring-1 ring-primary/20 ${className}` : `mb-4 ${className}`}
+      data-job-list-quotes
+      data-quotes-highlight={focus ? "" : undefined}
+    >
       {/* V-131 (audit 12-03): a link that asked for quotes (?quotes=1, the old /quotes) lands under a big "Jobs"
-          title; the quotes heading is set at section size there, so it is clear they landed in the right place. */}
-      <h2 className={focus ? "mb-2 font-display font-bold text-headline-section text-foreground" : "mb-2 text-sm font-semibold text-foreground"} data-quotes-heading={focus ? "focus" : undefined}>{title}</h2>
+          title; the quotes heading is set at the page-title size there, so it is clear they landed in the right place. */}
+      <h2 className={focus ? "mb-2 text-page-title" : "mb-2 text-sm font-semibold text-foreground"} data-quotes-heading={focus ? "focus" : undefined}>{title}</h2>
       {children}
     </section>
   );

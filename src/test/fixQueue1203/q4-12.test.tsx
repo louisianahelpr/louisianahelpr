@@ -248,12 +248,14 @@ describe("Q4-12: crew jobs and repeating jobs", () => {
       <ActivityEmptyState tab="posted" loadError={false} postedJobsCount={0} appliedAppsCount={0} statusFilter="all"
         hasSearch={false} onRetry={() => {}} onNavigate={() => {}} noQuoteRequests />,
     );
-    expect(screen.getByText("Nothing here yet")).toBeTruthy();
-    expect(screen.getByText(/Not sure what to pay\? Pick Get quotes on the Budget step\./)).toBeTruthy();
+    // Q3-30 review (V-124 / V-131): the one empty state names quotes and explains them, with no "Budget step" words.
+    expect(screen.getByText("No quote requests yet")).toBeTruthy();
+    expect(screen.getByText(/Not sure what to pay\? Ask for quotes\. Describe the job/)).toBeTruthy();
+    expect(screen.queryAllByText(/Your quote requests/)).toHaveLength(0);
     unmount();
     expect(read("src/components/quotes/JobListQuotes.tsx")).toMatch(/if \(!focus\) return null;\s*if \(postedEmpty\) return null;/);
     expect(read("src/components/job-card/JobListPage.tsx")).toMatch(/postedEmpty=\{tab === "posted" && postedCounts\.all === 0\}/);
-    expect(enJobWorking["jw.emptyQuotesTitle"]).toBe("Nothing here yet");
-    expect(esJobWorking["jw.emptyQuotesTitle"]).toBeTruthy();
+    expect(enJobWorking["jw.quotesEmptyNoneTitle"]).toBe("No quote requests yet");
+    expect(esJobWorking["jw.quotesEmptyNoneTitle"]).toBeTruthy();
   });
 });

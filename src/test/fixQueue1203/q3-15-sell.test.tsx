@@ -15,7 +15,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // FTU-1232: the sell screen records its steps; never sent from a unit test.
 vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<object>()), track: () => {} }));
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
@@ -107,8 +107,6 @@ vi.mock("@/lib/declutter/api", () => ({
 import DeclutterSellPage from "@/pages/declutter/DeclutterSellPage";
 import { featureSwitchBatchKey } from "@/lib/featureSwitchQuery";
 
-/** A settings row's value in the listing summary (owner 2026-11-01): "drops", "free" or "pickup". */
-const settingsValue = (id: string) => document.querySelector(`[data-settings-row="${id}"] [data-settings-value]`)?.textContent ?? null;
 
 function open(entry = "/declutter/sell") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -128,7 +126,6 @@ function open(entry = "/declutter/sell") {
 
 const jpg = (name: string) => new File(["x"], name, { type: "image/jpeg" });
 const addPhotos = (...names: string[]) => fireEvent.change(document.getElementById("sell-files")!, { target: { files: names.map(jpg) } });
-const rowValue = (field: string) => document.querySelector(`[data-summary-row="${field}"] [data-summary-value]`)?.textContent ?? null;
 const savedMeta = () => h.disk.get("lh-sell-one-v1") as { form: { title: string }; createdId: string | null } | undefined;
 
 async function startAndEdit() {

@@ -182,7 +182,7 @@ const Support = () => {
   // FTU-0962 (audit 12-03): a failed send left only a toast and no other way to reach anyone.
   const [sendFailed, setSendFailed] = useState(false);
   // AI help before the ticket is sent (owner 2026-11-03, 3:30 PM; B70). Claude answers ONLY from the Help
-  // Center (support-ai-answer); the member picks "This answered my question" or "Still send to the team".
+  // Center (support-ai-answer); the member picks "That answered it, don’t send" or "Send my message to the team".
   // The ticket is sent unless they say it was answered. Any AI failure just sends the ticket as before.
   const aiOn = useFeature("ai_support_answers");
   // F046: matches for a guest from the subject they type (static Help data; nothing is sent).
@@ -486,6 +486,7 @@ const Support = () => {
                     value={draft.subject}
                     onChange={(e) => set("subject", e.target.value)}
                     onBlur={() => markTouched("subject")}
+                    placeholder={wl("fd.sup.subjectPh", "A few words, like: My payout hasn’t arrived")} // V-645: what goes here, not the topic again
                     aria-invalid={!!showError("subject")}
                     aria-describedby={showError("subject") ? "support-subject-error" : undefined}
                     className="mt-1.5"

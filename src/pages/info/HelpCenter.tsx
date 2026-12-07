@@ -334,6 +334,15 @@ export function filterFaqSections(sections: readonly FaqSection[], query: string
 
 // ─── HelpCenter ───────────────────────────────────────────────────────────────
 
+/** FTU-0939: the public pages the Help center links at its foot, above Contact support. */
+const HELP_PAGE_LINKS: ReadonlyArray<readonly [string, string, string]> = [
+  ["/safety", "fd.help.linkSafety", "Safety"],
+  ["/fees", "fd.help.linkFees", "Fees"],
+  ["/rules", "fd.help.linkRules", "Community rules"],
+  ["/terms", "fd.help.linkTerms", "Terms"],
+  ["/privacy", "fd.help.linkPrivacy", "Privacy"],
+];
+
 const HelpCenter = () => {
   const hash = useHashTarget();
   const es = useHelpEs();
@@ -463,6 +472,15 @@ const HelpCenter = () => {
               similar to legals". No right-hand slot here (owner): the policy
               tabs use it for their revision date, and the Help Center has no
               equivalent fact to put there. */}
+          {/* FTU-0939 (audit 12-03): the Help center never linked the other public pages; on a phone it was the only way. */}
+          <nav aria-label={wl("fd.help.morePages", "More pages")} className="flex flex-wrap items-center justify-center font-sans text-ds-14 font-semibold" data-help-page-links="">
+            {HELP_PAGE_LINKS.map(([to, key, en], i) => (
+              <span key={to} className="inline-flex items-center">
+                {i > 0 && <span aria-hidden className="text-muted-foreground">·</span>}
+                <Link to={to} className="inline-flex min-h-11 items-center px-2" style={{ color: "hsl(var(--bark))" }}>{wl(key, en)}</Link>
+              </span>
+            ))}
+          </nav>
           <PolicyFooter cta />
           {/* Owner, 2026-10-07 (Q1028): "Report a bug" opens the support form on
               "Something's not working", which attaches the screen, route,

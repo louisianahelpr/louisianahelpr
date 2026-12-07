@@ -100,13 +100,13 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe("Holiday Hub data: public fields only, the dates_tbc rule", () => {
-  // V-556 (review 12-7): 21 dated events with no page showing a 2026 date were dropped, and Land of Lights (L077) moved
-  // to the undated list.
-  it("holds every display and event the research found and we could check (82 lights, 151 events; 58 and 44 TBA)", () => {
+  // V-556 (review 12-7): 21 events and Land of Lights (L077) had no page showing a 2026 date, so they moved to the
+  // undated list (tba) and keep no date.
+  it("holds every display and event the research found (82 lights, 172 events; 58 and 65 TBA)", () => {
     expect(HOLIDAY_LIGHTS.length).toBe(82);
-    expect(HOLIDAY_EVENTS.length).toBe(151);
+    expect(HOLIDAY_EVENTS.length).toBe(172);
     expect(HOLIDAY_LIGHTS.filter((l) => l.tba).length).toBe(58);
-    expect(HOLIDAY_EVENTS.filter((e) => e.tba).length).toBe(44);
+    expect(HOLIDAY_EVENTS.filter((e) => e.tba).length).toBe(65);
   });
 
   it("no research field and no source note reaches the app", () => {

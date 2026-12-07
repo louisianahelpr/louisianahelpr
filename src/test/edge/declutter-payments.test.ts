@@ -338,7 +338,7 @@ describe("stripe-webhook: Declutter order paid", () => {
   // F260q (owner 11-11 "Spanish everything"): a seller who picked Spanish (profiles.language 'es') reads "You sold" in
   // Spanish, button and the email's own words too; the amounts are the same figures.
   // @mutate supabase/functions/_shared/declutterSellerEmail.ts | !langErr && (langRow as { language?: string \| null } \| null)?.language === "es" ? "es" : "en"; | "en" as "en" \| "es";
-  // @mutate supabase/functions/_shared/declutterSellerEmail.ts |       title: subject, message: body, path: "/declutter?tab=selling", actionLabel, fullName, lang, |       title: subject, message: body, path: "/declutter?tab=selling", actionLabel, fullName,
+  // @mutate supabase/functions/_shared/declutterSellerEmail.ts | : "/declutter?tab=selling", actionLabel, fullName, lang, | : "/declutter?tab=selling", actionLabel, fullName,
   it("F260q: a Spanish seller's \"You sold\" email is in Spanish, with the same amounts", async () => {
     scenario.rpc.declutter_order_items_named = '"Lamp"';
     await deliver({ result: "paid" }, { orderRow: { buyer_id: BUYER, seller_id: SELLER, items_cents: 4500, delivery_cents: 1000, handover: "seller_delivery" }, sellerEmail: "seller@test.dev", sellerLang: "es" });

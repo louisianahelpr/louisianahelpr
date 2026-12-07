@@ -120,7 +120,11 @@ describe("Q3-48", () => {
     expect(src).toContain('<Link to="/declutter" data-buying-empty-browse="">{t("decl.mv.findBrowse")}</Link>');
     expect(src).toContain('{t("decl.mv.noneBoughtHow")}');
     expect(src).not.toContain("DeclutterNotice");
-    expect(enDeclutter["decl.mv.noneBoughtHow"]).toBe("Buy from neighbors near you. You pay in the app, then pick it up or have it brought to you. We hold the money until you get it.");
+    expect(enDeclutter["decl.mv.noneBoughtHow"]).toBe("Buy from neighbors near you. You pay in the app, then pick it up or have it brought to you. The seller is paid after the handover.");
+    // FTU-1149: the seller can be paid ~48 h after their own handover tap, so never promise money is held until the buyer has it.
+    expect(enDeclutter["decl.mv.noneBoughtHow"]).not.toMatch(/hold the money|until you get it/i);
+    expect(esDeclutter["decl.mv.noneBoughtHow"]).toBe("Compre a vecinos cerca de usted. Paga en la app y luego lo recoge o se lo llevan. Al vendedor se le paga después de la entrega.");
+    expect(esDeclutter["decl.mv.noneBoughtHow"]).not.toMatch(/guardamos el dinero|hasta que lo reciba/i);
     expect(esDeclutter["decl.mv.noneBoughtHow"]).toBeTruthy();
     expect(esDeclutter["decl.mv.noneBoughtHow"]).not.toBe(enDeclutter["decl.mv.noneBoughtHow"]);
   });

@@ -145,8 +145,8 @@ export const enShopsBrowse = {
   "shb.dash.reason": "Reason for the buyer (optional)",
   "shb.dash.reasonExample": "Booked up that day",
   "shb.dash.noShop": "You don't have a shop yet.",
-  "shb.dash.noShopBody": "Open a free shop for your business or the things you make. Its orders show here.",
-  "shb.dash.noShopShort": "Open a free shop and its orders show here.",
+  "shb.dash.noShopBody": "Once you open, orders from buyers will show up here.",
+  "shb.dash.noShopShort": "Sell what you make to neighbors near you. Once you open, your orders show up here.",
   "shb.dash.toSettings": "Shop settings",
   "shb.set.handover": "Pickup and delivery",
   "shb.set.handoverSub": "Buyers pick up from you unless you change it.",
@@ -551,6 +551,15 @@ export const enShopsBrowse = {
   "shb.flyer.search": "Or search \"{name}\" in the app",
   "shb.soon.browseJobs": "Browse Jobs",
   "shb.soon.browseDeclutter": "Browse Declutter",
+  // Fix queue 12-03 Q3-26 (V-458, V-461): the no-shop dashboard is a short welcome that says what, what it costs and how.
+  "shb.dash.welcomeTitle": "Sell what you make to neighbors near you",
+  "shb.dash.welcomeWhat": "Cakes, crafts, plants, gifts: anything you make or sell locally.",
+  "shb.dash.welcomeFree": "Free to open. Payouts start with your first sale.",
+  "shb.dash.welcomeHow": "Buyers order and message you in the app. You choose pickup or delivery.",
+  // FTU-0884, FTU-1593, FTU-0889: a guest on a shared shop link while ordering isn't open to everyone yet.
+  "shb.pub.join": "Join Louisiana Helpr free",
+  "shb.pub.whatIsBefore": "On",
+  "shb.pub.whatIsAfter": "you can hire help, find work, or buy and sell. One account, real neighbors.",
 } as const;
 
 addEnglish(enShopsBrowse);

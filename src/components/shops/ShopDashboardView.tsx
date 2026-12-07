@@ -398,18 +398,19 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
 /** No shop yet. `placeholder`: the loading copy, which must not hide the floating "Open a shop" meanwhile. */
 function NoShopYet({ embedded, placeholder = false }: { embedded: boolean; placeholder?: boolean }) {
   const navigate = useNavigate();
-  return embedded ? (
-    <ShopsNotice title={tr("shb.dash.noShop")}>
-      <p>{tr("shb.dash.noShopBody")}</p>
+  // V-458 / V-461: a short welcome that says what sells here, what it costs and how buyers get it, on the Shop tab and
+  // on /shops/dashboard alike, with one large "Open a shop".
+  return (
+    <ShopsNotice title={tr("shb.dash.welcomeTitle")}>
+      <ul className="list-disc space-y-1 pl-5" data-testid="shop-welcome-points">
+        <li>{tr("shb.dash.welcomeWhat")}</li>
+        <li>{tr("shb.dash.welcomeFree")}</li>
+        <li>{tr("shb.dash.welcomeHow")}</li>
+      </ul>
+      <p className="mt-2">{tr("shb.dash.noShopBody")}</p>
       {/* Its own "Open a shop" is here: the floating one steps aside (owner via the lead, 11-08). */}
-      {!placeholder && <HideSectionCreateFab />}
+      {embedded && !placeholder && <HideSectionCreateFab />}
       <SectionActionPill className="mt-3" onClick={() => navigate("/shops/mine")}>{tr("shb.openShop")}</SectionActionPill>
-    </ShopsNotice>
-  ) : (
-    <ShopsNotice title={tr("shb.dash.noShop")}>
-      <p>
-        {tr("shb.dash.noShopShort")} <Link to="/shops/mine" className="underline">{tr("shb.openShop")}</Link>
-      </p>
     </ShopsNotice>
   );
 }

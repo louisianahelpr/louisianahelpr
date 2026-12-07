@@ -534,7 +534,7 @@ describe("/shops/dashboard", () => {
 
   it("a member with no shop is told so", async () => {
     renderAt("/shops/dashboard", "/shops/dashboard", <ShopDashboardPage />);
-    expect(await screen.findByText("You don't have a shop yet.")).toBeTruthy();
+    expect(await screen.findByText("Sell what you make to neighbors near you")).toBeTruthy();
     expect(orders.fetchShopOrders).not.toHaveBeenCalled();
   });
 });

@@ -70,6 +70,7 @@ import { SuggestCategory } from "@/components/SuggestCategory";
 import { EMPTY, EMPTY_HOURS, FIELD_ORDER, FieldError, type FieldErrors, type FieldKey, fieldOfError, focusField, type Form, invalidProps, ShopSosStatus, validate } from "./shopEditForm";
 import { linkBoxesFromShop, linkErrorOf, linksOnlyChange, saveLinksIfChanged, withSavedLinks } from "./shopEditForm";
 import { ShopSocialPagesFields } from "./ShopSocialPagesFields";
+import { OptionalMark } from "./OptionalMark";
 
 /**
  * Builder 1 Shops pass (11-10): at 1440 every field on /shops/mine ran the full ~1600px column (a one-word town in a
@@ -374,11 +375,12 @@ export default function ShopEditView() {
       <ShopCategoryQuickPick id="shop-category" value={form.category} onChange={(slug) => set("category", slug)} groups={groups}
         invalid={!!errors.category} describedBy={errors.category ? "shop-category-error" : undefined} />
       <FieldError field="category" errors={errors} />
+      <p className="text-ds-11 text-muted-foreground">{t("sed.categoryHint")}</p>
       <SuggestCategory area="shops" />
     </div>
     <div className="space-y-1.5">
-      <Label htmlFor="shop-about">{t("sed.about")}</Label>
-      <Textarea id="shop-about" value={form.about} maxLength={2000} rows={5} onChange={(e) => set("about", e.target.value)} {...invalidProps("about", errors)} />
+      <p className="flex items-baseline gap-1"><Label htmlFor="shop-about">{t("sed.about")}</Label><OptionalMark /></p>
+      <Textarea id="shop-about" value={form.about} maxLength={2000} rows={5} placeholder={t("sed.aboutPlaceholder")} onChange={(e) => set("about", e.target.value)} {...invalidProps("about", errors)} />
       <FieldError field="about" errors={errors} />
       <p className="text-ds-11 text-muted-foreground">{t("sed.aboutHint")}</p>
     </div>
@@ -393,7 +395,7 @@ export default function ShopEditView() {
     <ShopOffersFields form={form} set={set} errors={errors} savedSelling={!!(myId.data && shop.data?.offers_selling)}
       liveItems={liveItems} needsSetup={shop.data?.takes_custom === false} />
     <fieldset id="shop-parishes" tabIndex={-1} className="space-y-2" {...invalidProps("parishes", errors)}>
-      <legend className="text-ds-13 font-medium">{t("sed.parishes")}</legend>
+      <legend className="text-ds-13 font-medium">{t("sed.parishes")} <OptionalMark /></legend>
       {form.parishes.length > 0 ? (
         <ul className="flex flex-wrap gap-2" aria-label={t("sed.parishesPicked")}>
           {form.parishes.map((name) => (
@@ -439,9 +441,13 @@ export default function ShopEditView() {
         <ShopSosStatus status={form.sosNumber.trim() === (shop.data?.sos_number ?? "") ? shop.data?.sos_status : null} />
       </div>
     ) : (
-      <Button type="button" variant="outline" size="sm" className="self-start" aria-expanded={false} onClick={() => setShowSos(true)}>
-        {t("sed.sosAsk")}
-      </Button>
+      // V-469: a plain text link that says the number is optional, with what it does and who it is for.
+      <div className="space-y-0.5">
+        <button type="button" className="link-standard min-h-11 text-left text-ds-13 font-semibold" aria-expanded={false} onClick={() => setShowSos(true)}>
+          {t("sed.sosAsk")}
+        </button>
+        <p className="text-ds-11 text-muted-foreground">{t("sed.sosHelp")}</p>
+      </div>
     )}
     {myId.data && (
       <ShopEditPhotos photos={photos} busy={busy} lockedNote={lockedNote} removeLocked={hidden} onAdd={(kind, file) => photo.mutate({ kind, file })} onRemove={(id) => unphoto.mutate(id)} />
@@ -450,6 +456,7 @@ export default function ShopEditView() {
     <Button type="submit" className="btn-grad-primary w-full" disabled={save.isPending || paused || (!!myId.data && !mainDirty)}>
       {save.isPending ? t("sed.saving") : myId.data ? t("sed.save") : t("sed.open")}
     </Button>
+    {!myId.data && !paused && <p className="text-ds-11 text-muted-foreground" data-testid="shop-open-next">{t("sed.openNext")}</p>}
     {paused && <p className="text-ds-13 text-muted-foreground" data-testid="shop-save-paused">{t(myId.data ? "shb.edit.pausedSave" : "shb.edit.pausedOpen")}</p>}
     {formError && <p className="text-ds-13 text-destructive-ink" role="alert">{formError}</p>}
     {stillUnsaved && dirtySections.length > 0 && (

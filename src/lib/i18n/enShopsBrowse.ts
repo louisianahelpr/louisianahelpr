@@ -540,6 +540,8 @@ export const enShopsBrowse = {
   "shb.group.local_pros": "Local pros",
   "shb.group.outdoors": "Outdoors",
   "shb.group.other": "Other",
+  // SHO-358: outside the US App Store the app sells no download (App Review 3.1.1(a)); no link, no button.
+  "shb.items.notInApp": "Downloads aren't sold in the app.",
 } as const;
 
 addEnglish(enShopsBrowse);

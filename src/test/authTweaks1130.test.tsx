@@ -4,14 +4,14 @@
  * are not met."
  *
  * Held here, rendered (English and Spanish):
- *  1. Both cards: the H, then the one line ("Welcome back, neighbor." / "One account to hire help, ..."), then the
+ *  1. Both cards: the H, then the one line ("Welcome, neighbor." / "One account to hire help, ..."), then the
  *     Log in | Create account tabs, then the form.
  *  2. Create account carries no "We may email once" line; the Privacy Policy's Unfinished sign-up paragraph is where
  *     that one reminder is disclosed (signupLeads.test.ts pins the paragraph).
  *  3. The password list shows only the rules still unmet: all five before typing, none visible once all are met; the
  *     polite live region stays mounted. The rules themselves (PASSWORD_RULES) are unchanged.
  *
- * @mutate src/pages/auth/Login.tsx |             <p className="text-ds-14 text-muted-foreground">{t("login.welcome")}</p>\n | \n
+ * @mutate src/pages/auth/Login.tsx | : t("login.welcomeNew")}</p> | : ""}</p>
  * @mutate src/pages/auth/signup/SignupStep1.tsx |         <p className="text-ds-14 text-muted-foreground">{subtitle ?? t("signup.subtitle")}</p>\n | \n
  * @mutate src/components/auth/PasswordRuleList.tsx | const unmet = PASSWORD_RULES.filter((r) => !r.test(password)); | const unmet = PASSWORD_RULES.filter((r) => r.test(password) \|\| !r.test(password));
  * @mutate src/components/auth/PasswordRuleList.tsx |       <div data-password-rules="" aria-live="polite" className="col-start-1 row-start-1"> |       <div data-password-rules="" aria-live="polite" className={unmet.length > 0 ? "col-start-1 row-start-1" : "sr-only"}>
@@ -58,7 +58,7 @@ describe.each([
   });
 
   it.each([
-    ["/login", Login, "login-card-head", words["login.welcome"]],
+    ["/login", Login, "login-card-head", words["login.welcomeNew"]],
     ["/signup", Signup, "signup-card-head", words["signup.subtitle"]],
   ] as const)("%s: the H, then the one line, then the tabs, then the form", (path, Page, head, line) => {
     const { container } = render(wrap(<Page />, path));

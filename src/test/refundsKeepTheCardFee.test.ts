@@ -366,6 +366,9 @@ const TS_MONEY_TOUCHES: string[] = [
   // Q2170: the admin "Bill the Helpr" button READS whether the ruling is billed yet (no write; the bill is server-side).
   'src/components/admin/helprFault/BillHelprFaultButton.tsx: .select("card_fee_cents")',
   "src/components/admin/helprFault/BillHelprFaultButton.tsx: if (live) setUnbilled({ jobId, value: !error && !!data && data.card_fee_cents == null });",
+  // FTU-0167 (fix queue 12-03 Q3-08): Browse's newcomer line COUNTS the member's own Declutter orders (head-only, id) to
+  // tell whether they have used the section; no money column, no write.
+  'src/components/sections/sectionUsed.ts: .from("declutter_orders").select("id", head).eq("buyer_id", userId), ])',
   // Q2-02 SHO-295: the Shops order card's refund line READS the recorded refund's fee policy and card fee to say the shop
   // paid the card fee (shown, never written; the amounts are shop_refund_amounts').
   'src/components/shops/ShopOrderRefundLine.tsx: words = r.fee_policy === "full_shop_pays_fee" && r.card_fee_cents > 0',
@@ -387,6 +390,9 @@ const TS_MONEY_TOUCHES: string[] = [
   // shop_refunds rows read-only (RLS: the order's two parties) so both sides see what was refunded; no write.
   "src/lib/shops/orders.ts: card_fee_cents: number;",
   'src/lib/shops/orders.ts: "shop_refunds (refund_cents, kept_cents, tax_kept_cents, status, executed_at, fee_policy, card_fee_cents)";',
+  // FTU-0070 (fix queue 12-03 Q3-05): Get started's buying step COUNTS the member's own paid Declutter orders (head-only,
+  // id) to tick itself; no money column, no write.
+  'src/pages/home/homeDashboard/GetStartedGuide.tsx: .from("declutter_orders").select("id", head).eq("buyer_id", id).not("paid_at", "is", null)) > 0 : false',
   // Board 177 Receipts: READS the buyer's own paid orders (total and date) to list what left their card; no fee column, no write.
   // DB-13 (audit 2026-10-30): also the order's item, delivery, shipping and tax amounts for the receipt's lines; still no fee column.
   'src/pages/profile/Receipts.tsx: .from("declutter_orders") .select("id, status, total_cents, paid_at, items_cents, premium_cents, delivery_cents, shipping_cents, tax_cents") .eq("buyer_id", uid!) .not("paid_at", "is", null), ) ?? []) as PaidOrderRow[], })',

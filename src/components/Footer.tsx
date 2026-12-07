@@ -1,5 +1,5 @@
 import { Apple } from "lucide-react";
-import { Suspense, useEffect } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import HelprMark from "@/components/HelprMark";
 import { useAuthReady } from "@/hooks/useAuthReady";
@@ -13,6 +13,9 @@ import { useGuestSpanish } from "@/components/landing/useGuestSpanish";
 // F260q (owner 11-11): the English / Español switch for signed-out visitors, in its own chunk so the landing's first
 // paint carries none of the i18n modules (the footer is below the fold).
 const LanguageToggle = optionalLazy(() => import("@/components/LanguageToggle").then((m) => ({ default: m.LanguageToggle })), "LanguageToggle");
+
+// SHO-019: is Shops open to everyone? Its own chunk, asked only once the footer is near the screen (never first paint).
+const FooterShopsCheck = optionalLazy(() => import("@/components/FooterShopsCheck"), "FooterShopsCheck");
 
 // Inline Facebook glyph — lucide-react v1.x removed brand icons including
 // `Facebook`. Inlining the standard "f" mark keeps the social link working
@@ -105,6 +108,21 @@ const Footer = (_props: { landing?: boolean } = {}) => {
      module, so warming /legal leaves the other three free. */
   useEffect(() => prefetchRoutesWhenIdle(["/legal", "/help"]), []);
 
+  // SHO-019: the tagline and Explore name Shops once it is open to everyone; until that is known they read as before.
+  const footer = useRef<HTMLElement>(null);
+  const [near, setNear] = useState(false);
+  const [shopsOpen, setShopsOpen] = useState(false);
+  const onShopsOpen = useCallback(() => setShopsOpen(true), []);
+  useEffect(() => {
+    const el = footer.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) setNear(true);
+    }, { rootMargin: "400px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [user]);
+
   // NO footer on any signed-in screen (owner, 2026-10-06, a footer under the
   // signed-in /payment-success page). Decided here, in the one component, so
   // every shell that mounts it (AuthShell, PublicLayout) follows; the hooks
@@ -114,6 +132,7 @@ const Footer = (_props: { landing?: boolean } = {}) => {
   return (
   <footer
     data-site-footer=""
+    ref={footer}
     className="px-5 sm:px-8 lg:px-12 relative border-t border-[hsl(var(--olivewood))]/15"
     style={{
       backgroundColor: "rgba(255, 255, 255, 0.08)",
@@ -122,6 +141,11 @@ const Footer = (_props: { landing?: boolean } = {}) => {
       color: "hsl(var(--olivewood))",
     }}
   >
+    {near && (
+      <Suspense fallback={null}>
+        <FooterShopsCheck onOpen={onShopsOpen} />
+      </Suspense>
+    )}
     {/* Design audit 11-17 #16: every public page's footer sits on the same 72rem column as its content (it was the
         landing's only, so at 1440 the footer started at 48 px and the page at 144 px). */}
     <div className="page-measure max-w-6xl pt-6 md:pt-8 pb-2">
@@ -148,8 +172,8 @@ const Footer = (_props: { landing?: boolean } = {}) => {
               into two short lines instead of one long one that pushes the
               link columns around. */}
           <p className="text-ds-13 text-[hsl(var(--olivewood))]/80 max-w-xs leading-relaxed">
-            {/* L036 (landing audit 11-09): only the sections open today (Shops and Homes are Coming soon). */}
-            {w("footer.taglineLead", "Jobs and Declutter")}
+            {/* L036 (landing audit 11-09): only the sections open today. SHO-019: Shops joins once it is open to everyone. */}
+            {shopsOpen ? w("footer.taglineLeadShops", "Jobs, Declutter and Shops") : w("footer.taglineLead", "Jobs and Declutter")}
             <br />
             {w("footer.taglineTail", "for Louisiana.")}
           </p>
@@ -202,6 +226,13 @@ const Footer = (_props: { landing?: boolean } = {}) => {
                 Declutter
               </Link>
             </li>
+            {shopsOpen && (
+              <li>
+                <Link to="/shops" className={FOOTER_LINK}>
+                  {w("footer.shops", "Shops")}
+                </Link>
+              </li>
+            )}
             <li>
               {/* L035 (landing audit 11-09): the Helpr directory (open to guests, F071) had no link from the landing or
                   the footer. */}

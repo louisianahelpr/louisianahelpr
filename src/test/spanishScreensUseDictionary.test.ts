@@ -164,6 +164,8 @@ const CONVERTED = [
   "src/components/shops/ShopCustomOrdersPicker.tsx",
   "src/components/shops/ShopCancelPolicyPicker.tsx",
   "src/components/shops/shopSettingsUi.tsx",
+  // SHO-511 (fix queue 12-03, buy-path slice): the cancel dialogs, buyer and shop (sho.cx.* in enShopOrders.ts).
+  "src/components/shops/ShopOrderCancel.tsx",
   // Audit 11-30 High #8: You › Money (enMoneyPages.ts), Account and security's cards (sec.* in enAccount.ts) and the
   // Notifications rows (np.* in enNotifPrefs.ts). homeAccountInSpanish1130.test.tsx renders them in Spanish.
   "src/components/profile/earningsTab/MoneyViewSwitcher.tsx",
@@ -187,10 +189,6 @@ const ALLOWED: Record<string, string[]> = {
   "src/components/notificationPreferences/SmsAlertsCard.tsx": ["YES"],
   // Audit 11-30 High #8: the subject MoneyHelp sends the Help Center helper (so the answer is about money), never shown.
   "src/components/money/MoneyHelp.tsx": ["How does this work? (payments, payouts, fees and refunds)"],
-  // Area 07 H1: the share sheet's cancel error name (DOMException), never shown.
-  // "Shops" is the section's header, which ShopsPage's loading frame draws word for word (sectionLoadingHeaderIsSettled);
-  // both move to t() together, in a follow-up (the dock already says "Tiendas").
-  "src/components/shops/ShopsHomeView.tsx": ["Shops"],
   // The time zone the review dates are read in (Intl), not words.
   "src/components/shops/ShopReviews.tsx": ["America/Chicago"],
   // A report tag (ReportErrorScreen source), never shown.
@@ -204,6 +202,8 @@ const ALLOWED: Record<string, string[]> = {
   // The heading value the category list is keyed by (HEADING_KEY maps it to its words).
   "src/components/declutter/CategoryDrillDown.tsx": ["Hobbies and fun"],
   "src/pages/home/HomeDashboard.tsx": ["SmsPhonePrompt"],
+  // The English / Español line's optionalLazy source tag (a report tag, never shown; land #5177 moved it out of /login's first paint).
+  "src/pages/auth/Login.tsx": ["LanguageToggle"],
   "src/components/messages/ConversationList.tsx": ["Escape"],
   "src/components/messages/ConversationRow.tsx": ["Louisiana Helpr Team", "Enter", "Spacebar", "ConversationRow"],
   "src/components/messages/chatView/ChatTimeline.tsx": ["ChatTimeline"],
@@ -224,6 +224,7 @@ const ALLOWED: Record<string, string[]> = {
   "src/components/declutter/DeclutterFreeClaim.tsx": ["America/Chicago", "America/Chicago"],
   "src/components/declutter/FreeAskSheet.tsx": ["America/Chicago"],
   "src/components/shops/ShopOrderCard.tsx": ["America/Chicago"],
+  "src/components/shops/ShopOrderCancel.tsx": ["America/Chicago"],
   // SHO-192: the server's English hints, compared, never shown (the member reads tr()).
   "src/components/shops/ShopOrderSheet.tsx": ["The shop has closed for today. Pick another day."],
   "src/components/declutter/ItemPickupBlock.tsx": ["Pickup times", "Pickup and meetup times", "Meetup times", "Pickup and meetup times"],

@@ -22,7 +22,7 @@
  * @mutate src/components/shops/ShopItemEditor.tsx | toast.success(next === "live" ? "Saved. It's still on your shop." : | toast.success(next === "nope" ? "Saved. It's still on your shop." :
  * @mutate src/components/shops/ShopItemsSection.tsx |       ) : items.isError && !items.data ? ( |       ) : items.isError ? (
  * @mutate src/components/shops/ShopItemsSection.tsx |           <Button type="button" variant="outline" size="sm" onClick={() => void items.refetch()} disabled={items.isFetching}> |           <Button type="button" variant="outline" size="sm" onClick={() => undefined} disabled={items.isFetching}>
- * @mutate src/components/shops/ShopItemsSection.tsx |             <p className="text-ds-13">This item isn't available any more.</p> |             <p className="text-ds-13">Loading…</p>
+ * @mutate src/components/shops/ShopItemsSection.tsx |             <p className="text-ds-13">{t("sed.it.gone")}</p> |             <p className="text-ds-13">Loading…</p>
  * @mutate src/components/shops/ShopItemsSection.tsx |         ) : items.isError ? (\n          // A reload that failed | ) : false ? (\n          // A reload that failed
  * @mutate src/components/shops/ShopItemsSection.tsx |           {items.isError ? (\n            // The list on screen | {false ? (\n            // The list on screen
  * @mutate src/components/shops/ShopItemEditor.tsx |         {d.readyNow && !hasOptions && ( |         {d.readyNow && (
@@ -49,7 +49,7 @@
  * @mutate src/components/shops/ShopProfile.tsx |                 {item.home_kitchen && ( |                 {false && (
  * @mutate src/components/shops/ShopItemEditor.tsx |         {serviceTypeHint(d.kind, d.subtype) && ( |         {false && (
  * @mutate src/components/shops/ShopItemEditor.tsx |     mutationFn: (v: boolean) => setShopItemAtBuyer(id as string, v), |     mutationFn: (v: boolean) => setShopItemAtBuyer(id as string, !v),
- * @mutate src/components/shops/ShopItemEditor.tsx |       {id && item?.kind === "service" && item.subtype === "fabric_cleaning" && d.subtype === "fabric_cleaning" && ( |       {id && item?.kind === "service" && d.subtype === "fabric_cleaning" && (
+ * @mutate src/components/shops/ShopItemEditor.tsx |       {id && item?.kind === "service" && d.kind === "service" && ( |       {id && item?.kind === "service" && (
  * @mutate src/components/shops/ShopProfile.tsx |       {anyHomeKitchen && ( |       {false && (
  * @mutate src/components/shops/ShopProfile.tsx |                     <span className="sr-only">{HOME_KITCHEN_NOTICE}</span>\n |
  */
@@ -344,20 +344,22 @@ describe("ShopItemsReviewCard (admin)", () => {
 describe("ShopItemEditor", () => {
   // Lead 11-05 (after H8's money review): a repair listed under a general service type would go untaxed, so the
   // Type picker says where a repair belongs, under the general types only.
-  // H8 (b): only a saved carpet or furniture cleaning item asks where the work is done, and saves the answer at once.
-  it("a cleaning item asks where the work is done and saves it; other types never ask", async () => {
+  // H8 (b), SHO-353 (fix queue 12-03 Q1-24): every saved service asks where the work is done and saves the answer at
+  // once (it was carpet or furniture cleaning only); nothing that is not a service asks.
+  it("a service item asks where the work is done and saves it; other kinds never ask", async () => {
     api.setShopItemAtBuyer.mockResolvedValue(undefined);
     const { unmount } = renderWith(<ShopItemEditor ownerId="u1" item={item({ status: "live", kind: "service", subtype: "fabric_cleaning", at_buyer: false })} onCreated={() => {}} onDone={() => {}} />);
     const where = screen.getByLabelText("Where do you do this work?") as HTMLSelectElement;
     expect(where.value).toBe("shop");
     fireEvent.change(where, { target: { value: "buyer" } });
     await waitFor(() => expect(api.setShopItemAtBuyer).toHaveBeenCalledWith("it1", true));
-    // Switching the unsaved type away hides it (the saved type decides once saved).
+    // A repair is a service too, so the question stays; switching the unsaved kind away from a service hides it.
     fireEvent.change(screen.getByLabelText("Type"), { target: { value: "item_repair" } });
+    expect(screen.getByLabelText("Where do you do this work?")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("What kind of item"), { target: { value: "made" } });
     expect(screen.queryByLabelText("Where do you do this work?")).toBeNull();
     unmount();
-    renderWith(<ShopItemEditor ownerId="u1" item={item({ status: "live", kind: "service", subtype: "item_repair" })} onCreated={() => {}} onDone={() => {}} />);
-    fireEvent.change(screen.getByLabelText("Type"), { target: { value: "fabric_cleaning" } });
+    renderWith(<ShopItemEditor ownerId="u1" item={item({ status: "live", kind: "made", subtype: "candles" })} onCreated={() => {}} onDone={() => {}} />);
     expect(screen.queryByLabelText("Where do you do this work?")).toBeNull();
   });
 

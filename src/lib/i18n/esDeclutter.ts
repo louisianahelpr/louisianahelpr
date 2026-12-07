@@ -393,7 +393,7 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.bundle.label": "Descuento por paquete",
   "decl.bundle.off": "Desactivado",
   "decl.bundle.pct": "Compre 2+, {p}% menos",
-  "decl.bundle.applies": "Se aplica a todas sus publicaciones",
+  "decl.bundle.applies": "Este es distinto: cuenta para todas sus publicaciones, también las que ya están a la venta",
   "decl.bundle.note": "Cuando un comprador lleva 2 o más de sus artículos en un mismo pago, cada uno tiene este descuento. Nunca por debajo del precio más bajo que usted fijó para un artículo.",
   "decl.bundle.loadFailed": "No pudimos cargar su descuento por paquete.",
   "decl.ofa.heading": "Publicaciones ya activas",
@@ -460,4 +460,6 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.pay.stopped": "El pago se detuvo. Escriba a Soporte",
   "decl.pay.needsBank": "Agregue su banco para recibir este pago",
   "decl.pay.after48": "Se paga en unas 48 horas si el comprador no dice nada",
+  "section.filters": "Filtros",
+  "section.filtersActive": "Filtros ({n} activos)",
 };

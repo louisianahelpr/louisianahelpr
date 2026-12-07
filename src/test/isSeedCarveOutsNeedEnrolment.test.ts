@@ -347,6 +347,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   shop_state_ok_for: "hides", // SHO-002 (20261203154420): shop_state_ok for the chat RPCs; a test shop stays hidden unless seed_hidden_for(viewer) is false (an enrolled test account); gates no money
   shops_admin_queue: "tags",
   shops_admin_paperwork: "tags", // 20261110195956 (Q1952): each permit / registration row says is_seed; the admin card drops them
+  shops_admin_directory: "hides", // SHO-444 (fix queue 12-03 Q2-05, 20261207121604): the admin shop/order directory leaves out test shops, orders and members, and each row still says is_seed; admin-only, read-only, gates no money
   shops_submit_permit: "tags", // 20261110195956 (Q1952): the permit copies its shop's is_seed
   shops_request_order: "tags",
   shops_request_digital_order: "tags", // 20261108185110 (Shops digital downloads): the order line copies its order's is_seed

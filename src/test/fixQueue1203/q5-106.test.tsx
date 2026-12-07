@@ -175,6 +175,8 @@ describe("SHO-426: permit edge cases", () => {
   it("SHO-426 the date input starts at today and the turn-down line has one period", () => {
     const src = read("src/components/shops/ShopPermitSection.tsx");
     expect(src).toContain('type="date" className="min-w-0" min={todayIso()}');
-    expect(src).toContain('.trim().replace(/\\.+$/, "")}. Send a new copy below.');
+    // SHO-049: the line is enShopEdit's sed.pm.rejected ("...: {note}. Send a new copy below."), the note's own periods trimmed.
+    expect(src).toContain('.trim().replace(/\\.+$/, "") });');
+    expect(read("src/lib/i18n/enShopEdit.ts")).toContain('"sed.pm.rejected": "We couldn\'t check it: {note}. Send a new copy below."');
   });
 });

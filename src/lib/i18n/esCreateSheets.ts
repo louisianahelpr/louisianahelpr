@@ -27,8 +27,8 @@ export const esCreateSheets: Record<keyof typeof enCreateSheets, string> = {
   "cz.moveDown": "Bajar {name}",
   "cz.show": "Mostrar {name}",
   "cz.done": "Listo",
-  "cz.inv.jobs": "Contrate ayuda o encuentre trabajo",
-  "cz.inv.declutter": "Venda o encuentre una oferta",
+  "cz.inv.jobs": "Contrate ayuda local, o gane dinero ayudando",
+  "cz.inv.declutter": "Compre y venda cosas usadas con sus vecinos",
   "cz.inv.shops": "Compre local o abra una tienda",
   "cz.inv.homes": "Encuentre un lugar o publique uno",
 } as const;

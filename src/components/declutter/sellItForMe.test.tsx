@@ -68,7 +68,6 @@ vi.mock("@/lib/shops/api", () => ({
     if (state.fail) throw Object.assign(new Error("Failed to fetch"), { userMessage: "We couldn't reach Louisiana Helpr. Try again." });
     return state.shops;
   },
-  fetchShopCardExtras: async (ids: string[]) => new Map(ids.map((id) => [id, { cover_path: null, hours: [] }])),
   fetchShopCategories: async () => [
     { slug: "declutter_estate_sales", group_slug: "home_services", group_label: "Home services", label: "Declutter and estate sale services", position: 211 },
   ],
@@ -123,7 +122,7 @@ describe("Sell it for me: the entry", () => {
     show();
     const entry = screen.getByTestId("sell-it-for-me-entry");
     expect(entry).toHaveTextContent("Sell it for me");
-    expect(entry).toHaveTextContent("Too busy? Get help photographing and listing your stuff");
+    expect(entry).toHaveTextContent("A local Helpr comes over and helps take the photos and write the listings. You set what you pay them.");
   });
 
   it("is not there when the declutter switch is off for the viewer", () => {

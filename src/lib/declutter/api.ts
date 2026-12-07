@@ -706,7 +706,7 @@ export async function setWatch(itemId: string, watch: boolean): Promise<string> 
 export async function askQuestion(itemId: string, question: string): Promise<string> {
   const id = rpcData(await supabase.rpc("declutter_ask_question", { p_item_id: itemId, p_question: question }), (e) => rpcErrorMessage("declutter_ask_question", e)) as string;
   // PUSH-REACH: the seller's answer to a question is what the asker waits for; the website's push ask.
-  offerPushAfterAction();
+  offerPushAfterAction("asked"); // FTU-1573: its own words, not the jobs ones
   return id;
 }
 
@@ -1497,7 +1497,7 @@ export async function makeOffer(itemId: string, amountCents: number): Promise<st
   const offerId = rpcData(await supabase.rpc("declutter_make_offer", { p_item_id: itemId, p_amount_cents: amountCents }), (e) => rpcErrorMessage("declutter_make_offer", e)) as string;
   track(AhaEvent.DeclutterOfferSent, { item_id: itemId }); // flow audit 11-23 (A2)
   // PUSH-REACH: the seller's answer is what the buyer waits for; the website's push ask.
-  offerPushAfterAction();
+  offerPushAfterAction("offered"); // FTU-1573: its own words, not the jobs ones
   return offerId;
 }
 
@@ -1536,7 +1536,7 @@ export async function requestFree(itemId: string): Promise<string> {
     },
   ) as string;
   // PUSH-REACH: being picked for a free item starts a 48-hour pickup clock; the website's push ask.
-  offerPushAfterAction();
+  offerPushAfterAction("freeAsk"); // FTU-1573: its own words, not the jobs ones
   return id;
 }
 
@@ -1566,7 +1566,7 @@ export async function requestFreeAt(itemId: string, pickupAt: string): Promise<s
     },
   ) as string;
   // PUSH-REACH: the giver's pick (with the time already chosen) is what the asker waits for; the website's push ask.
-  offerPushAfterAction();
+  offerPushAfterAction("freeAsk"); // FTU-1573: its own words, not the jobs ones
   return id;
 }
 
@@ -1684,7 +1684,7 @@ export async function buyNow(itemId: string, seenPriceCents: number): Promise<st
   ) as string;
   track(AhaEvent.DeclutterCartAdded, { item_id: itemId, via: "buy_now" }); // flow audit 11-23 (A2): held into the cart
   // PUSH-REACH: pickup and the seller's messages follow a buy; the website's push ask.
-  offerPushAfterAction();
+  offerPushAfterAction("bought"); // FTU-1573: its own words, not the jobs ones
   return held;
 }
 

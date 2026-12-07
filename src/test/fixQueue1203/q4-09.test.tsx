@@ -5,7 +5,7 @@
  * @mutate src/components/profile/ProfileEditForm.tsx |     if (dirty) setConfirmPreview(true);\n    else navigate | navigate
  * @mutate src/components/profile/ProfileEditForm.tsx |     if (!dirty && profile?.user_id) navigate(memberProfilePath(profile.user_id)); |     if (profile?.user_id) navigate(memberProfilePath(profile.user_id));
  * @mutate src/components/profile/ProfileEditForm.tsx |   if (n === 0) return wordInLang("pef.bioHint", "A sentence or two works best"); |   if (n < 20) return `At least 20 characters (${20 - n} to go)`;
- * @mutate src/components/profile/CredentialsTab.tsx |   if (loadFailed && !fetched) return | if (false) return
+ * @mutate src/components/profile/CredentialsTab.tsx |   if (!fetched) return loadFailed ? |   if (!fetched) return false ?
  * @mutate src/components/profile/credentialsTab/CredentialsLoadFailed.tsx | export const credentialsTitle = () => wordInLang("jset.credentials.label", TAB_TITLES.credentials); | export const credentialsTitle = () => "Licensed & Insured";
  * @mutate src/components/profile/LegalTab.tsx |         title={wordInLang("settings.legal", TAB_TITLES.legal)} |         title="Legal &amp; policies"
  * @mutate src/components/profile/AvailabilityTab.tsx |         if (!data) {\n          setTodaysHours({ kind: "unsaved" }); |         if (false) {\n          setTodaysHours({ kind: "unsaved" });

@@ -135,7 +135,7 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   },
   giveaways: {
     title: "25 Días de sorteos de Luisiana",
-    body: "Gratis para participar: un sorteo nuevo de Luisiana cada día, del 1 al 25 de diciembre. Cómo participar está en nuestra publicación de Facebook.",
+    body: "Gratis para participar. Gane regalos de negocios y marcas locales, con un sorteo nuevo cada día del 1 al 25 de diciembre. Cómo participar está en nuestra publicación de Facebook.",
     cta: "Cómo participar en Facebook",
     notFacebook: "Este sorteo no está patrocinado ni organizado por Facebook.",
     startsTomorrow: "Empieza mañana, 1 de dic.",
@@ -188,6 +188,8 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
   loadRetry: "Intentar de nuevo",
   sectionNavLabel: "Ir a una sección",
   codeChip: (code: string) => `Código ${code}`,
+  // V-028: the offer text in the codes file is English, so the Spanish chip names the code only.
+  codeChipOffer: (code: string) => `Código ${code}`,
   backOnChip: (d: string) => `Vuelve el ${day(d)}`,
   budgetLabel: "Presupuesto",
   budgetAll: "Cualquier precio",

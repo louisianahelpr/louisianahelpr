@@ -63,8 +63,9 @@ const COPY: Record<PermissionKind, RationaleCopy> = {
     // consequences — so this sentence and NSLocationWhenInUseUsageDescription
     // move whenever the write path does. The last clause is a promise the
     // database keeps: get_helper_distances_from_job returns a BAND, never a
-    // distance (migration 20260907051731).
-    body: "We use your location to show jobs near you, rank them by how close they are, and confirm Helpr arrival. It's only checked while you're using the app, and your most recent location is saved to your profile so nearby jobs still work next time. Other people only ever see a rough distance range, never your exact location.",
+    // distance (migration 20260907051731). FTU-1730: except en route, when the poster's TrackingMap follows the
+    // Helpr's live job_tracking pin (OnTheWayNow.tsx), so the sheet says so instead of "never your exact location".
+    body: "We use your location to show jobs near you, rank them by how close they are, and confirm Helpr arrival. It's only checked while you're using the app, and your most recent location is saved to your profile so nearby jobs still work next time. While you're on your way to a job, the person who hired you sees where you are on a map until you arrive. The rest of the time, people only see a rough distance, never your exact location.",
     guestBody: "We use your location to show jobs near you and rank them by how close they are. It's only checked while you're using the app. Other people only ever see a rough distance range, never your exact location.",
     cta: "Share location",
   },

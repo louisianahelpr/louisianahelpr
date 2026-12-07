@@ -64,6 +64,10 @@ export const ADMIN_RPC_ERROR_COPY = {
     admin_only: "Only admins can see refund amounts.",
     order_not_found: "This order isn't available any more. Refresh the list.",
   },
+  // SHO-444 (20261207121604): Find a shop or order, and the Recent orders list.
+  shops_admin_directory: {
+    admin_only: "Only admins can look up shops and orders.",
+  },
   shops_admin_pay_shop: {
     admin_only: "Only admins can decide a Shops order.",
     invalid_note: "Add a note of up to 500 characters. Other admins see it.",

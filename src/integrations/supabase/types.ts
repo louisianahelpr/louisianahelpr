@@ -23686,6 +23686,10 @@ export type Database = {
         Args: { _helper_id: string; _job_id: string }
         Returns: Json
       }
+      rpc_poster_remove_crew_member: {
+        Args: { _job_id: string; _slot_id: string }
+        Returns: Json
+      }
       rpc_poster_report_member_no_show: {
         Args: { _job_id: string; _member_id: string }
         Returns: Json
@@ -24335,6 +24339,10 @@ export type Database = {
       shops_order_cancel_quote: { Args: { p_order_id: string }; Returns: Json }
       shops_admin_queue: { Args: never; Returns: Json }
       shops_admin_refund_preview: { Args: { p_order_id: string }; Returns: Json }
+      shops_admin_directory: {
+        Args: { p_hidden_only?: boolean; p_search?: string }
+        Returns: Json
+      }
       shops_admin_pay_shop: { Args: { p_note: string; p_order_id: string }; Returns: Json }
       shops_admin_remove_strike: { Args: { p_note: string; p_strike_id: string }; Returns: Json }
       shops_admin_give_strike: {
@@ -24499,6 +24507,10 @@ export type Database = {
           area_label: string
           badges: Json
           category: string
+          category_label: string
+          cover_path: string
+          group_slug: string
+          hours: Json
           id: string
           logo_path: string
           miles: number

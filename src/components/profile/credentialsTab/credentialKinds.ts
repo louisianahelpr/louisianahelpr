@@ -37,17 +37,17 @@ export interface Draft {
  */
 export type CredState = "off" | "empty" | "attached" | "review" | "verified" | "rejected";
 
-// Sentence-position nouns ("Your license is attached."). Insurance is
-// "COI" — the card's own body copy introduces the acronym, and the long
-// form truncated the view link at 375 ("View the insurance certificat…").
+// Sentence-position nouns ("Your license is attached."). FTU-1403 (fix queue 12-3 Q3-03): insurance is "insurance",
+// not the jargon "COI" (the card body keeps its one "Certificate of Insurance" expansion). The long form
+// "insurance certificate" truncated the view link at 375, so it stays one word.
 export const KIND_NOUN: Record<Kind, string> = {
   license: "license",
-  insurance: "COI",
+  insurance: "insurance",
 };
-// Control-position nouns — buttons and links are Title Case.
+// Control-position nouns.
 export const KIND_NOUN_TITLE: Record<Kind, string> = {
   license: "License",
-  insurance: "COI",
+  insurance: "Insurance",
 };
 
 export const formatBytes = (n: number) =>

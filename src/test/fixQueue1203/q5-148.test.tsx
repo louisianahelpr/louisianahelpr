@@ -3,7 +3,7 @@
  * Selling, porch handover, offer trade). One test per finding, each named with its id; copy-only and style-only
  * findings share a test named with all their ids.
  *
- * @mutate src/components/rentals/rentalsUi.tsx | <SectionScreen section="homes" title="Homes" globalSearch={false} search={null} showAdd={false}> | <SectionScreen section="homes" title="Homes" globalSearch={false} search={null}>
+ * @mutate src/components/rentals/rentalsUi.tsx | <SectionScreen section="homes" title={t("nav.homes")} globalSearch={false} search={null} showAdd={false}> | <SectionScreen section="homes" title={t("nav.homes")} globalSearch={false} search={null}>
  * @mutate src/components/sections/SectionScreen.tsx | usePageTitle(`${title ?? "Home"} — Helpr`); | usePageTitle(`${title ?? "Dashboard"} — Helpr`);
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |   usePageTitle("Declutter: used things for sale near you — Helpr");\n |
  * @mutate src/components/support/BugReportAttachments.tsx | : i.label === "App build" ? plainAppVersion(context.platform, BUILT_AT) : i.value}</dd> | : i.value}</dd>

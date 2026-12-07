@@ -33,7 +33,7 @@ export const enSellForm = {
   "sf.postWithOne": "Post with 1 photo",
   "sf.postWith": "Post with {n} photos",
   "sf.notPosted": "Not posted yet: {problem} Fix what's marked above, then post.",
-  "sf.stillWriting": "Still writing your listing. It posts when that's done.",
+  "sf.stillWriting": "Still writing your listing. Check it when it's done, then post.",
   "sf.dontPostYet": "Don't post yet",
   "sf.posting": "Posting your listing…",
   "sf.yourItem": "Your item",
@@ -182,7 +182,7 @@ export const enSellForm = {
   "sf.tipFree": "Good photos",
   "sf.tipBody": "Daylight, a plain background, and one close-up of any wear. Take your own. Location data is removed from every photo before it’s uploaded.",
   "sf.sifm.title": "Sell it for me",
-  "sf.sifm.sub": "Too busy? Get help photographing and listing your stuff",
+  "sf.sifm.sub": "A local Helpr comes over and helps take the photos and write the listings. You set what you pay them.",
   "sf.sifm.pick": "Pick who helps. It's your choice.",
   "sf.sifm.hire": "Hire a local Helpr",
   "sf.sifm.hireBody": "They come over, take the photos and write the listings with you. You post them from your account. You set the price.",
@@ -220,6 +220,14 @@ export const enSellForm = {
   "sf.wa.skip": "Don't send",
   "sf.fs.timesNone": "No pickup times yet. If you post now, buyers can come:",
   "sf.fs.setupNoTimes": "No pickup times yet.",
+  // FTU-0838: after the AI finishes, the seller checks the listing and taps Post it again (it never posts by itself).
+  "sf.checkWritten": "We wrote it. Check the title and price, then tap Post it.",
+  // FTU-0839: the category and condition are asked, never taken from the starting values.
+  "sf.pickCategory": "Pick a category.",
+  "sf.pickCondition": "Pick the condition, so buyers know what to expect.",
+  "sf.pickConditionFree": "Pick the condition, so the person picking it up knows what to expect.",
+  // FTU-0845 / V-226 / FTU-1241: free to list, and how and when the money comes. No fee named (F328).
+  "sf.howPaid": "Free to list, and you keep your whole price. Buyers pay in the app. If your bank isn't set up yet, we ask for it after your first sale. We send your money about a day after the buyer has the item.",
 } as const;
 
 addEnglish(enSellForm);

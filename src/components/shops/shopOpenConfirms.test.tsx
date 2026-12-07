@@ -9,7 +9,7 @@
  * Drives the REAL sonner store with the policy applied, as main.tsx does at
  * boot, so a confirmation that cannot render fails here.
  *
- * @mutate src/components/shops/ShopEditView.tsx |       else confirmConsequential("Your shop is open."); |       else toast.success("Your shop is open.");
+ * @mutate src/components/shops/ShopEditView.tsx |       else confirmConsequential(t("sed.opened")); |       else toast.success(t("sed.opened"));
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";

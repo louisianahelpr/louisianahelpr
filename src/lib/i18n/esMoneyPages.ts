@@ -236,4 +236,13 @@ export const esMoneyPages: Record<keyof typeof enMoneyPages, string> = {
   "mny.w.closedStep": "Stripe cerró esta cuenta de pagos.",
   "mny.shareOf": "Su parte de la venta de {name}",
   "mny.shareOfSale": "Su parte de una venta",
+  "mny.rc.intro": "Los trabajos que pagó y las cosas que compró, cada uno con su recibo.",
+  "mny.rc.kindJob": "Trabajo pagado",
+  "mny.rc.kindTip": "Propina",
+  "mny.rc.kindBought": "Comprado",
+  "mny.rc.emptyTitle": "Aún no hay recibos",
+  "mny.rc.emptyBody": "Cuando pague un trabajo o compre algo en Declutter (nuestra venta de garaje local), su recibo aparece aquí.",
+  "mny.rc.postJob": "Publicar un trabajo",
+  "mny.rc.offlineTitle": "No tiene conexión.",
+  "mny.rc.offlineBody": "Sus recibos aparecerán aquí en cuanto vuelva a tener conexión.",
 };

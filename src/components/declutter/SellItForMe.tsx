@@ -15,7 +15,7 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { ChevronRight, HandHelping, UserRound } from "lucide-react";
+import { Camera, ChevronRight, UserRound } from "lucide-react";
 import { Sheet, SheetContent, SheetHero } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ListRow } from "@/components/ui/ListRow";
@@ -23,12 +23,12 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { SectionActionPill } from "@/components/ui/SectionActionPill";
 import { useFeature } from "@/hooks/useFeature";
 import { useAgeGate } from "@/hooks/useAgeGate";
-import { browseShops, fetchShopCardExtras } from "@/lib/shops/api";
+import { browseShops } from "@/lib/shops/api";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { openShopTalk } from "@/lib/shops/talk";
 import { SELL_FOR_ME_SHOP_CATEGORY } from "@/lib/declutter/sellForMe";
 import { ShopBrowseCard } from "@/components/shops/ShopBrowseCard";
-import { categoryLabel, useShopCategories } from "@/components/shops/shopsUi";
+import { categoryLabel } from "@/components/shops/shopsUi";
 import { useDeclutterOrigin } from "./useDeclutterOrigin";
 import { focusSheetItself } from "./focusSheetItself";
 import { HelprListExplainSheet } from "./HelprListExplainSheet";
@@ -62,7 +62,8 @@ export function SellItForMeEntry() {
   return (
     <>
       <ListRow className={ROW} onClick={tap} data-testid="sell-it-for-me-entry" {...(shopsOn ? {} : gatedProps("post"))}>
-        <HandHelping className="h-5 w-5 shrink-0" aria-hidden />
+        {/* V-231: a camera says what the helper comes to do (photos and listings). */}
+        <Camera className="h-5 w-5 shrink-0" aria-hidden />
         <span className="flex-1 min-w-0">
           <span className="block font-semibold text-sm">{t("sf.sifm.title")}</span>
           <span className="block text-xs text-muted-foreground">{t("sf.sifm.sub")}</span>
@@ -122,20 +123,14 @@ function LocalBusinesses() {
   const { t } = useLanguage();
   const { origin } = useDeclutterOrigin();
   const from = origin.status === "ready" ? { lat: origin.lat, lng: origin.lng } : null;
-  const categories = useShopCategories();
   const shops = useQuery({
     queryKey: ["shops", "browse", from?.lat ?? null, from?.lng ?? null, "category", SELL_FOR_ME_SHOP_CATEGORY],
     queryFn: () => browseShops({ lat: from?.lat ?? null, lng: from?.lng ?? null, category: SELL_FOR_ME_SHOP_CATEGORY }),
     enabled: origin.status !== "pending",
   });
   const list = (shops.data ?? []).slice(0, MAX_SHOPS);
-  const ids = list.map((s) => s.id);
-  const extras = useQuery({
-    queryKey: ["shops", "browse-extras", ids.join(",")],
-    queryFn: () => fetchShopCardExtras(ids),
-    enabled: shops.isSuccess && ids.length > 0,
-  });
-  const loading = origin.status === "pending" || shops.isLoading || categories.isLoading || (ids.length > 0 && extras.isLoading);
+  // SHO-011: the card's cover, hours, category name and group come with the row.
+  const loading = origin.status === "pending" || shops.isLoading;
   const navigate = useNavigate();
   // Q1947: "Request a quote" opens (or makes) the member's one chat with that business, on its shop page, with the
   // quote line started in the message box (?ask=quote; ShopTalk.tsx quoteDraft, msg.shop.quoteDraft).
@@ -143,7 +138,6 @@ function LocalBusinesses() {
     mutationFn: (shopId: string) => openShopTalk(shopId),
     onSuccess: (talkId, shopId) => navigate(`/shops/${shopId}?talk=${talkId}&ask=quote`),
   });
-  const group = categories.data?.find((c) => c.slug === SELL_FOR_ME_SHOP_CATEGORY)?.group_slug ?? null;
   // Audit 11-30 #86 (sell-forme-375-1.png): with no business offering this near the member, the heading "Or ask a local
   // business" sat over an empty "none yet" card. Then the section is not drawn: the sheet's one choice is the Helpr.
   // A failed read still shows its error with Try again.
@@ -168,7 +162,7 @@ function LocalBusinesses() {
         <ul className="grid gap-x-4 gap-y-6 sm:grid-cols-2">
           {list.map((s) => (
             <li key={s.id} className="min-w-0 space-y-2" data-testid="sell-for-me-shop">
-              <ShopBrowseCard shop={s} category={categoryLabel(categories.data, s.category)} group={group} extras={extras.data?.get(s.id)} />
+              <ShopBrowseCard shop={s} category={s.category_label ?? categoryLabel(undefined, s.category)} group={s.group_slug ?? null} />
               <div className="flex items-center gap-2 px-0.5">
                 <SectionActionPill
                   variant="outline"

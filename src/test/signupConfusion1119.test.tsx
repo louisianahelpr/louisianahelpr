@@ -113,7 +113,7 @@ describe("signup-confusion 11-19: a new visitor on Log in is shown the way to Cr
     expect(login.getAttribute("aria-selected")).toBe("true");
     expect(signup.getAttribute("aria-selected")).toBe("false");
     // Owner 11-30: the welcome line sits above the switch; the switch comes right before the form.
-    const welcome = screen.getByText("Welcome back, neighbor.");
+    const welcome = screen.getByText("Welcome, neighbor.");
     expect(welcome.compareDocumentPosition(tabs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(tabs.compareDocumentPosition(container.querySelector("#email")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.change(container.querySelector("#email")!, { target: { value: "charles@example.com" } });

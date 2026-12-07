@@ -72,7 +72,7 @@ export function HelpEntry({ triggerClassName = "h-11 w-11", showLabel = false }:
         },
         (err: unknown) => {
           // The panel came back empty and no reload followed: say so, and the next tap tries again.
-          if (err instanceof ModuleUnavailableError) toast.error("Help didn't open. Tap Help to try again.");
+          if (err instanceof ModuleUnavailableError) toast.error(wordInLang("acct.help.openFailed", "Help didn't open. Tap Help to try again."));
           else goSupport();
         },
       );

@@ -58,7 +58,7 @@ describe("Log in matches board 37", () => {
     // The words come from the dictionary (Spanish option, 2026-10-29); English is en.ts.
     expect(src).toContain('>{t("login.title")}</h1>');
     expect(en["login.title"]).toBe("Log in");
-    expect(src).toContain('{t("login.welcome")}');
+    expect(src).toContain('{returningHere || timedOut ? t("login.welcome")');
     expect(en["login.welcome"]).toBe("Welcome back, neighbor.");
     expect(src).not.toMatch(/<HelprMark(?![^>]*emblemOnly)/);
   });

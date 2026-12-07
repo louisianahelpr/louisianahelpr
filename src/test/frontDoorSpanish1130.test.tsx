@@ -117,12 +117,15 @@ describe("front door in Spanish (audit 11-30 High #1)", () => {
   });
 
   it("Reset password: Spanish, with the language switch", async () => {
+    // V-075: a bare visit draws Forgot password; an address with a fragment that is not a session draws this panel.
+    window.location.hash = "#x";
     const { container } = at(<ResetPassword />, "/reset-password");
     await waitFor(() => expect(container.textContent).toContain(es["fd.reset.openLink"]));
     expect(container.textContent).toContain(es["fd.reset.title"]);
     expect(container.textContent).toContain(es["fd.reset.back"]);
     expect(container.querySelector("[data-reset-language]")).not.toBeNull();
     for (const english of ["Reset your password", "Open the reset link", "Back to log in"]) expect(container.textContent).not.toContain(english);
+    window.history.replaceState(null, "", "/");
   });
 
   it("Check your email: Spanish", async () => {

@@ -133,6 +133,15 @@ export const enJobWorking = {
   "jw.dispute.posterSaid": "The person who posted it said:",
   "jw.dispute.addSideAndPhotos": "Add your side and photos",
   "jw.dispute.addPhotos": "Add photos",
+  // Fix queue 12-03 Q1-29 (JOB-498): a crew member's "I'm on my way" is greyed until 2 hours before the start.
+  "jw.crewTurnsOnAt": "This button turns on at {time}",
+  "jw.crewTurnsOnAtDay": "This button turns on at {time} on {day}",
+  "jw.crewTurnsOnDay": "This button turns on {day}",
+  // Fix queue 12-03 Q1-29 (FTU-0512): a crew member's Report a problem, in More.
+  "jw.crewReport": "Report a problem",
+  "jw.crewReportAria": "Report a problem. Open a dispute about this job",
+  // Q1-29 review (JOB-498): leaving an in_progress crew, where nobody can be hired into the spot.
+  "jw.crewLeaveInProgress": "You're taken off this crew and the person who posted it is told now. The rest of the crew carries on.",
 } as const;
 
 addEnglish(enJobWorking);

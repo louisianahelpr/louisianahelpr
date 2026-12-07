@@ -116,3 +116,28 @@ export function problemWhoAndWhat(p: { buyer_name?: string | null; lines?: Probl
   const who = `Bought by ${p.buyer_name?.trim() || "a member with no name"}`;
   return items ? `${who}: ${items}` : who;
 }
+
+/** SHO-444 (20261207121604): a shop's state in Find a shop or order. */
+export const SHOP_STATE_WORDS: Record<string, string> = {
+  open: "Open", paused: "Paused by the owner", closed: "Closed by the owner", hidden: "Hidden by an admin",
+};
+
+/** SHO-444: an order's status for an admin, in words (Recent orders and order search). */
+const ADMIN_ORDER_WORDS: Record<string, string> = {
+  awaiting_hold: "Payment page not finished", held: "Waiting for the shop to answer (card held)",
+  declined: "Declined by the shop", expired: "Closed, nothing charged", cancelled: "Cancelled",
+  superseded: "Replaced by a newer order", handed_over: "Handed over", refunded: "Refunded",
+  partially_refunded: "Partly refunded",
+};
+export function adminOrderStatusWords(o: { status: string; captured_at?: string | null; is_digital?: boolean | null }): string {
+  if (o.status === "accepted") return o.captured_at ? (o.is_digital ? "Sold, paid" : "Accepted and paid") : "Accepted, card being charged";
+  if (o.status === "handed_over" && o.is_digital) return "Sold and paid out";
+  return ADMIN_ORDER_WORDS[o.status] ?? o.status.replace(/_/g, " ");
+}
+
+/** SHO-444: "Tue, Dec 9, 4:10 PM" for a timestamp, or the raw value when it can't be read. */
+export function whenWords(at: string): string {
+  const d = new Date(at);
+  return Number.isNaN(d.getTime()) ? at
+    : d.toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+}

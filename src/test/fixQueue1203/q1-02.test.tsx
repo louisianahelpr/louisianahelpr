@@ -273,8 +273,10 @@ describe("SHO-068: a download's buyer never reads the shop's pickup address", ()
     expect(buyer).toBeGreaterThan(0);
     expect(b.indexOf("AND NOT o.is_digital", buyer)).toBeGreaterThan(buyer);
     expect(DEFS.get("shops_order_pickup_address")?.file).toBe("20261203154334_shops_pickup_address_not_for_downloads.sql");
+    // SHO-049: the sentence lives in enShopEdit.ts (and Spanish), drawn by the section through its key.
     const copy = readFileSync(join(process.cwd(), "src/components/shops/ShopPickupAddressSection.tsx"), "utf8");
-    expect(copy).toContain("or once they pay for a preorder");
+    expect(copy).toContain('{t("sed.pk.help")}');
+    expect(readFileSync(join(process.cwd(), "src/lib/i18n/enShopEdit.ts"), "utf8")).toMatch(/"sed\.pk\.help": "[^"]*or once they pay for a preorder/);
   });
 });
 

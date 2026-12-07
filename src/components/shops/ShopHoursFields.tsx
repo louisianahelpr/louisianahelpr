@@ -7,6 +7,16 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { WEEKDAYS } from "./shopsUi";
+import { getLang, useLanguage } from "@/lib/i18n/language";
+import type { MsgKey } from "@/lib/i18n/en";
+import "@/lib/i18n/enShopEdit";
+import "@/lib/i18n/enShopsBrowse";
+
+/** SHO-049: day `i` (0 = Sunday) in the member's language (shb.day.*); mid-sentence a Spanish day is lower case. */
+function weekdayName(t: (k: MsgKey) => string, i: number, midSentence = false): string {
+  const w = t(`shb.day.${i}` as MsgKey);
+  return midSentence && getLang() === "es" ? w.charAt(0).toLowerCase() + w.slice(1) : w;
+}
 import { FieldError, type FieldErrors, type Form, invalidProps } from "./shopEditForm";
 
 export function ShopHoursFields({ hours, isNew, errors, onChange }: {
@@ -15,17 +25,19 @@ export function ShopHoursFields({ hours, isNew, errors, onChange }: {
   errors: FieldErrors;
   onChange: (hours: Form["hours"]) => void;
 }) {
+  const { t } = useLanguage();
   return (
     <fieldset id="shop-hours" tabIndex={-1} className="space-y-2" {...invalidProps("hours", errors)}>
-      <legend className="text-ds-13 font-medium">Open days and hours</legend>
-      {isNew && <p className="text-ds-11 text-muted-foreground">Set to Monday to Friday, 9 to 5. Change any day that's different.</p>}
-      {WEEKDAYS.map((day, i) => {
+      <legend className="text-ds-13 font-medium">{t("sed.hours")}</legend>
+      {isNew && <p className="text-ds-11 text-muted-foreground">{t("sed.hoursNew")}</p>}
+      {WEEKDAYS.map((key, i) => {
         const h = hours[i];
+        const day = weekdayName(t, i);
         // S023 (Shops audit 11-12): at 375 the "to" time wrapped to its own line under the checkbox and the clock
         // icons were clipped by the fixed w-32 fields. Phone: the day on its line, then ONE row "opens to closes"
         // whose two fields share the width. sm and up: day and times on one row, as before.
         return (
-          <div key={day} className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2" data-testid="shop-hours-day">
+          <div key={key} className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2" data-testid="shop-hours-day">
             <div className="flex items-center gap-2 sm:w-32">
               <Checkbox
                 id={`open-${i}`}
@@ -38,15 +50,15 @@ export function ShopHoursFields({ hours, isNew, errors, onChange }: {
               <div className="flex min-w-0 items-center gap-2" data-testid="shop-hours-times">
                 <Input
                   type="time"
-                  aria-label={`${day} opens`}
+                  aria-label={t("sed.dayOpens", { day })}
                   className="min-w-0 flex-1 sm:w-36 sm:flex-none"
                   value={h.opens}
                   onChange={(e) => onChange({ ...hours, [i]: { ...h, opens: e.target.value } })}
                 />
-                <span className="text-ds-13 text-muted-foreground">to</span>
+                <span className="text-ds-13 text-muted-foreground">{t("sed.to")}</span>
                 <Input
                   type="time"
-                  aria-label={`${day} closes`}
+                  aria-label={t("sed.dayCloses", { day })}
                   className="min-w-0 flex-1 sm:w-36 sm:flex-none"
                   value={h.closes}
                   onChange={(e) => onChange({ ...hours, [i]: { ...h, closes: e.target.value } })}
@@ -72,7 +84,7 @@ export function ShopHoursFields({ hours, isNew, errors, onChange }: {
             data-testid="shop-hours-copy"
             onClick={() => onChange(Object.fromEntries(Object.entries(hours).map(([d, h]) => [d, h.open ? { ...h, opens: src.opens, closes: src.closes } : h])))}
           >
-            Copy {WEEKDAYS[from]}'s hours to all open days
+            {t("sed.copyHours", { day: weekdayName(t, from, true) })}
           </Button>
         );
       })()}

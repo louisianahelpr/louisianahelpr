@@ -130,6 +130,7 @@ import { esDeclutter } from "@/lib/i18n/esDeclutter";
 import { newestFunction } from "../helpers/parityReaders";
 import { blankSqlComments } from "../helpers/blankNonCode";
 import { esListingParts } from "@/lib/i18n/esListingParts";
+import { pickCategoryAndCondition } from "../helpers/sellCategoryCondition";
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
@@ -161,6 +162,7 @@ async function guestFills() {
   fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Oak rocking chair" } });
   fireEvent.click(screen.getByRole("button", { name: "Add price" }));
   fireEvent.change(document.getElementById("sell-price")!, { target: { value: "20" } });
+  pickCategoryAndCondition();
   await waitFor(() => expect(kept()?.photos.length).toBe(1));
 }
 
@@ -338,6 +340,7 @@ describe("Q4-33: listing an item", () => {
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Oak rocking chair" } });
     fireEvent.click(screen.getByRole("button", { name: "Add price" }));
     fireEvent.change(document.getElementById("sell-price")!, { target: { value: "20" } });
+    pickCategoryAndCondition();
     fireEvent.click(screen.getByRole("button", { name: "Sign up to post" }));
     await screen.findByRole("heading", { name: "Create your free account to post" });
     const names = h.events.map((e) => e.event);
@@ -372,6 +375,7 @@ describe("Q4-33: listing an item", () => {
     fireEvent.change(document.getElementById("sell-price")!, { target: { value: "20" } });
     fireEvent.click(screen.getByRole("button", { name: "Add size" }));
     fireEvent.click(await screen.findByRole("radio", { name: "Small (fits in a car)" }));
+    pickCategoryAndCondition();
     fireEvent.click(document.getElementById("sell-tax")!);
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
     await waitFor(() => expect(h.events.map((e) => e.event)).toContain("declutter_sell_published"), { timeout: 4000 });

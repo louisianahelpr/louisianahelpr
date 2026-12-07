@@ -93,7 +93,8 @@ export function CredentialsSummaryCard({
             Professional credentials
           </h2>
           <p className="font-sans mt-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            Proof of license and insurance earns verified badges on your profile.
+            {/* FTU-0658 / FTU-1403 (fix queue 12-3 Q3-03): what a license opens, and that insurance alone opens nothing. */}
+            {wordInLang("cred.whyItMatters", "Some trade jobs, like electrical or plumbing, are open only to licensed pros. A verified license lets you apply to \"Licensed pros only\" jobs. License plus insurance also opens \"Licensed & insured only\" jobs. Insurance alone doesn't open either. Badges last until the expiry date on your document.")}
           </p>
         </div>
       </div>

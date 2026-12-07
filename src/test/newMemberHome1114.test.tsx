@@ -98,6 +98,7 @@ describe("3. the Help tour points at today's chrome (owner 11-14)", () => {
     expect(TARGETS.home[0]).toBe('[data-dock-tab="/home"]');
     expect(TARGETS.jobs[0]).toBe('[data-dock-tab="/jobs"]');
     expect(TARGETS.declutter[0]).toBe('[data-dock-tab="/declutter"]');
+    expect(TARGETS.shops).toEqual(['[data-dock-tab="/shops"]', '[data-sidebar-item="/shops"]']);
     // The chrome really carries those hooks.
     expect(src("src/components/sections/AppTopBar.tsx")).toContain("<TopBarInbox />");
     expect(src("src/components/inbox/InboxButton.tsx")).toContain('data-testid="top-bar-inbox"');
@@ -117,6 +118,11 @@ describe("3. the Help tour points at today's chrome (owner 11-14)", () => {
     expect(tourSteps(["earn"], true)[1].text).toBe("Find jobs near you and apply here");
     // Declutter closed: never a mark for it.
     expect(tourSteps(["sell"], false).map((s) => s.target)).toEqual(["home", "jobs", "create", "messages"]);
+    // SHO-010: Shops, once it is listed for the member, has its own mark after Declutter's and Create names it too.
+    const shops = tourSteps([], true, false, true);
+    expect(shops.map((s) => s.target)).toEqual(["home", "jobs", "declutter", "shops", "create", "messages"]);
+    expect(shops[3].text).toBe("Order from local shops, or open your own, here");
+    expect(shops[4].text).toBe("Post a job, sell an item or open a shop");
     // Phone: Money and settings under the photo; desktop: under You.
     expect(none[4].text).toContain("your photo");
     expect(tourSteps([], true, true)[4].text).toContain("under You");
@@ -208,7 +214,8 @@ describe("1. a new member's Home leads with real things near them (owner 11-14)"
       user_blocks: [{ blocker_id: "s-blocked", blocked_id: "me" }],
     };
     render(wrap(<ForSaleNearYou userId="me" />));
-    expect(await screen.findByText("For sale near you")).toBeTruthy();
+    // FTU-0069 (fix queue Q3-05): no place known here, so the row is "New on Declutter", never "near you".
+    expect(await screen.findByText("New on Declutter")).toBeTruthy();
     expect(screen.getByText("Oak rocking chair")).toBeTruthy();
     expect(document.querySelector('a[href="/declutter/item/i1"]')).not.toBeNull();
     // Owner 11-27 ("One price, fee included"): $40 shows as the buyer's total, $42.70.
@@ -255,7 +262,8 @@ describe("1. a new member's Home leads with real things near them (owner 11-14)"
     const nm = src("src/pages/home/homeDashboard/NewMemberHome.tsx");
     expect(nm).toContain('const ForSaleNearYou = lazy(() => import("./ForSaleNearYou"));');
     expect(nm).not.toMatch(/^import .*ForSaleNearYou/m);
-    expect(nm).toMatch(/className="flex flex-col gap-section">\s*\{guide\}\s*<JobsNearYouList/);
+    // FTU-0070 (fix queue Q3-05): with fewer than three open jobs the items strip comes before the jobs strip.
+    expect(nm).toMatch(/className="flex flex-col gap-section">\s*\{guide\}\s*\{fewJobs && forSale\}[\s\S]*<JobsNearYouList[\s\S]*\{!fewJobs && forSale\}/);
     expect(nm).not.toContain("WelcomeCard");
   });
 });

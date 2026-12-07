@@ -28,6 +28,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+// FTU-0167 (fix queue 12-03): the newcomer line under the bar reads Supabase; this suite is about other things.
+vi.mock("@/components/sections/sectionNewcomerLazy", () => ({ SectionNewcomerSubtitle: () => null }));
 // The account's Customize row (useSectionPrefs, Q2199) is data, not what this spec measures: answered locally
 // (no row yet, saves accepted); the device copy and the hook's own rules stay real.
 vi.mock("@/lib/sectionPrefsRow", () => ({

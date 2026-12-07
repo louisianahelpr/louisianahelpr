@@ -49,6 +49,11 @@ export function SellYouGet({ priceCents }: { priceCents: number }) {
   );
 }
 
+/** FTU-0845 / V-226 / FTU-1241: free to list, the seller keeps the whole price, and how and when the money comes. No fee named. */
+export function SellHowPaid() {
+  return <p className="text-ds-13 text-muted-foreground" data-sell-how-paid="">{t("sf.howPaid")}</p>;
+}
+
 /** The big price box with its $1 steppers. */
 export function SellPriceInput({ s }: { s: SellFlow }) {
   const { form, set, priceCents } = s;

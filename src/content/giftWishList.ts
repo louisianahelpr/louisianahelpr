@@ -137,6 +137,8 @@ export const WISH = {
   anyAddedLink: (gift: string) => `Added ${gift}. We'll make our own link for it soon.`,
   anyAddedIdea: (gift: string) => `Added ${gift}. We'll look for a link for it.`,
   anyQueueFailed: "Added. We couldn't send it to look for our link just now.",
+  /** FTU-1013 (audit 12-3): under the box, what we see (wish_link_request_add sends the words, the link and the list's name). */
+  anySeenByUs: "We see what you type or paste here, and the list's first name, so we can add a shop link.",
   sharedAnySoon: "No shop link yet. Find it at any store.",
   anyBadLink: "Paste a link that starts with https://, or type an idea.",
   anyClosest: "Closest from our guides:",

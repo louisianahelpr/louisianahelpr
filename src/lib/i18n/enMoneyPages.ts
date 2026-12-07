@@ -263,6 +263,15 @@ export const enMoneyPages = {
   // DEC-279: a manager's share of a sale they managed, in Money > Earned.
   "mny.shareOf": "Your share of {name}'s sale",
   "mny.shareOfSale": "Your share of a sale",
+  "mny.rc.intro": "Jobs you paid for and things you bought, with a receipt for each.",
+  "mny.rc.kindJob": "Paid job",
+  "mny.rc.kindTip": "Tip",
+  "mny.rc.kindBought": "Bought",
+  "mny.rc.emptyTitle": "No receipts yet",
+  "mny.rc.emptyBody": "When you pay for a job or buy something in Declutter (our local garage sale), your receipt shows up here.",
+  "mny.rc.postJob": "Post a job",
+  "mny.rc.offlineTitle": "You're offline.",
+  "mny.rc.offlineBody": "Your receipts will load here as soon as you're back online.",
 } as const;
 
 addEnglish(enMoneyPages);

@@ -6,6 +6,9 @@ export interface ProfileEditFormProps {
   profile: Profile | null;
   firstName: string;
   lastName: string;
+  /** FTU-1388 (Q3-03): the name fields' setters. Profile.tsx's handleSave writes full_name from the two fields. */
+  setFirstName?: (v: string) => void;
+  setLastName?: (v: string) => void;
   phone: string;
   setPhone: (v: string) => void;
   location: string;

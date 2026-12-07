@@ -30,7 +30,7 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.reset.title": "Restablecer su contraseña",
   "fd.reset.setNew": "Cree una contraseña nueva",
   "fd.reset.done": "Contraseña actualizada.",
-  "fd.reset.doneBody": "Su contraseña nueva ya está activa. Su sesión sigue abierta en este dispositivo. Lo llevamos al inicio.",
+  "fd.reset.doneBody": "Su contraseña nueva ya está lista y tiene la sesión abierta en este sitio web. ¿Usa la aplicación de Louisiana Helpr? Ábrala e inicie sesión con su contraseña nueva.",
   "fd.reset.othersOut": "En cualquier otro lugar donde tenía la sesión abierta, le pedirán la contraseña nueva la próxima vez.",
   "fd.reset.othersNotOut": "No pudimos cerrar la sesión en sus otros dispositivos. Use “Cerrar sesión en todos lados” en Perfil › Ajustes › Cuenta y seguridad.",
   "fd.reset.checking": "Revisando su enlace para restablecer…",
@@ -318,4 +318,6 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.legal.onThisPage": "En esta página",
   "fd.legal.backToTop": "Volver arriba",
   "fd.sup.sendFailedEmail": "¿Sigue sin enviarse? Escriba a admin@louisianahelpr.com.",
+  "fd.help.intro": "Louisiana Helpr le permite contratar a una persona de la zona para trabajos sueltos (patio, mudanzas, limpieza) y comprar o vender cosas usadas cerca de usted. Aquí le explicamos cómo funciona y cuánto cuesta.",
+  "fd.sup.forgotReset": "¿Olvidó su contraseña? Cámbiela aquí",
 };

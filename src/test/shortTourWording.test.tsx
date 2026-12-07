@@ -51,7 +51,7 @@ describe("the short tour (Help's replay)", () => {
     expect(read("pages/home/HomeDashboard.tsx")).toContain("<TourReplayHost userId={user?.id} onActiveChange={setTourActive} />");
     expect(existsSync(resolve(__dirname, "../components/OnboardingTour.tsx"))).toBe(false);
     expect(read("pages/home/Dashboard.tsx")).not.toMatch(/OnboardingTour|FirstRun|ShortTour/);
-    expect(read("components/profile/SupportInline.tsx")).toMatch(/to="\/home\?tour=1"[\s\S]{0,900}Take the tour again/);
+    expect(read("components/profile/SupportInline.tsx")).toMatch(/to="\/home\?tour=1"[\s\S]{0,900}Take a quick tour/); // FTU-0168
     expect(read("components/tour/ShortTour.tsx")).not.toMatch(/setHidden|--burnt-sienna|--accent|--money/);
   });
 });

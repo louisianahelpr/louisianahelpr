@@ -78,7 +78,7 @@ import { refuseUnconfirmedEmail } from "../_shared/requireConfirmedEmail.ts";
 import { refuseStaleTerms } from "../_shared/requireCurrentTerms.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
 import { buildRedirectUrl, isNativeRequest } from "../_shared/appUrl.ts";
-import { SHOP_KIND_TAX_CODE, shopTaxCode, splitBuyerFeeByTaxCode } from "../_shared/shopTaxCodes.ts";
+import { SHOP_KIND_TAX_CODE, shopTaxCode, shopZeroTaxLines, splitBuyerFeeByTaxCode } from "../_shared/shopTaxCodes.ts";
 import { threeDSecureOptions } from "../_shared/threeDSecure.ts";
 import { NONTAXABLE_TAX_CODE } from "../_shared/salesTax.ts";
 import { storedStripeCustomer, withStoredWalletCustomer } from "../_shared/stripeCustomer.ts";
@@ -160,6 +160,11 @@ type OrderMoneyRow = {
 };
 /** The Stripe page's words for a preorder: charged now, in full. */
 const PREORDER_PAGE_TEXT = "This is a preorder. You're charged now, in full. If it is refunded, you get your money back on this card.";
+/**
+ * SHO-199: an ordinary order's Stripe page. Its button says "Pay", but the card is only held. The order sheet's own
+ * words (ORDER_HOLD_TEXT, src/lib/shops/orders.ts); src/test/fixQueue1203/q2-10.test.ts holds the two equal.
+ */
+const HOLD_PAGE_TEXT = "Your card is held, not charged. The shop has 24 hours to accept, or until your ready date ends if that's sooner. Your card is charged only if it does.";
 
 /** A preorder is ONE item: [{ item_id, quantity }]. */
 function preorderLineFrom(raw: unknown): { item_id: string; quantity: number } | null {
@@ -200,7 +205,7 @@ async function stripeModeForOrder(
 /** The shop's private pickup address as a Stripe Tax address (the place a pickup sale is sourced to). */
 type PickupTaxAddress = { line1: string; line2?: string; city: string; state: string; postal_code: string; country: "US" };
 
-/** H8 (b): the buyer's Louisiana service address, for carpet or furniture cleaning done at their place. */
+/** H8 (b), SHO-353: the buyer's Louisiana service address, for any service done at their place. */
 type ServiceAddress = { line1: string; city: string; postal_code: string };
 
 /**
@@ -274,11 +279,31 @@ async function shopOrderTax(
       ...feeParts.map((p, i) => ({ amount: p.cents, reference: `service_fee_${i + 1}`, tax_behavior: "exclusive" as const, tax_code: p.tax_code })),
     ],
     customer_details: { address, address_source: addressSource },
+    // SHO-513: each line's own tax, for the $0 check below.
+    expand: ["line_items"],
   }, { idempotencyKey: `shop-tax-${orderId}` });
   // A missing figure is never read as $0 (Number(null) is 0: an untaxed charge).
   const cents = typeof calc.tax_amount_exclusive === "number" ? calc.tax_amount_exclusive : NaN;
   if (typeof calc.id !== "string" || !calc.id.startsWith("taxcalc_") || !Number.isInteger(cents) || cents < 0) {
     throw new Error(`tax calculation for order ${orderId} returned no usable figure`);
+  }
+  // SHO-513: a $0 on goods Louisiana taxes is money the app owes and did not collect, so ops hears about it (Jobs'
+  // taxable-zero-tax alert, for Shops). The order still goes through. postSlackOpsAlert never throws.
+  const lineTax = new Map((calc.line_items?.data ?? []).map((l) => [l.reference, l.amount_tax]));
+  const zero = shopZeroTaxLines(lines, address.state, cents, lines.map((_, i) => lineTax.get(`line_${i + 1}`)));
+  if (zero.taxed.length + zero.other.length > 0) {
+    const calcMode: StripeMode = calc.livemode === false ? "test" : "live";
+    console.warn(JSON.stringify({ event: "shop_zero_tax", order: orderId, calculation: calc.id, mode: calcMode, taxed: zero.taxed, other: zero.other }));
+    if (zero.taxed.length > 0) {
+      await postSlackOpsAlert({
+        kind: "custom", severity: "warning", oncePerDayKey: `shop-taxable-zero-tax:${calcMode}`,
+        title: "Taxable Shops order charged $0 Louisiana sales tax",
+        message: "Stripe Tax returned $0 on a Shops line Louisiana taxes. Check Stripe Tax > Registrations for Louisiana in this mode.",
+        fields: { Order: orderId, Calculation: calc.id, Lines: zero.taxed.join(", "), Mode: calcMode },
+        // Test data never reaches the owner (11-04).
+        stripeTestMode: calcMode === "test",
+      });
+    }
   }
   return { calculationId: calc.id, cents };
 }
@@ -403,7 +428,9 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
       console.error(`[shop-checkout] item read failed: ${atErr.message}`);
       return json({ error: TRY_AGAIN }, 503);
     }
-    const atHome = ((atRows ?? []) as Array<{ subtype: string; at_buyer: boolean }>).some((r) => r.at_buyer && r.subtype === "fabric_cleaning");
+    // SHO-353: any service the shop does at the buyer's place (was carpet or furniture cleaning only), the same rule as
+    // the line snapshot (shop_order_line_snapshot_tax_kind, 20261207114756).
+    const atHome = ((atRows ?? []) as Array<{ kind?: string; at_buyer: boolean }>).some((r) => r.at_buyer && r.kind === "service");
     if (atHome && askedLines.length > 1) return json({ error: "service_at_buyer_alone" }, 409);
     if (atHome && !serviceAddress) return json({ error: "service_address_needed" }, 400);
     // Restack (l106 + delivery): work done at the buyer's place has nothing to deliver.
@@ -791,6 +818,7 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
         custom_text: { submit: { message: "Half is charged when the shop accepts. The rest is charged to this card on the ready date." } },
       } : {}),
       ...(preorderLine ? { custom_text: { submit: { message: PREORDER_PAGE_TEXT } } } : {}),
+      ...(!depositPlan && !preorderLine ? { custom_text: { submit: { message: HOLD_PAGE_TEXT } } } : {}),
       // Q202: 3D Secure from $300 up (the whole charge, tax included).
       payment_method_options: threeDSecureOptions(chargedCents - giftCents),
       expires_at: expiresAt,

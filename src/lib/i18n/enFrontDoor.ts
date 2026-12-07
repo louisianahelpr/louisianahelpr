@@ -37,7 +37,7 @@ export const enFrontDoor = {
   "fd.reset.title": "Reset your password",
   "fd.reset.setNew": "Set a new password",
   "fd.reset.done": "Password updated.",
-  "fd.reset.doneBody": "Your new password is active. You’re still signed in on this device. Taking you home.",
+  "fd.reset.doneBody": "Your new password is set, and you’re logged in on this website. Using the Louisiana Helpr app? Open it and log in with your new password.",
   "fd.reset.othersOut": "Anywhere else you were signed in will ask for the new password next time.",
   "fd.reset.othersNotOut": "We couldn’t log out your other devices. Use “Log out everywhere” in You › Settings › Account and security.",
   "fd.reset.checking": "Checking your reset link…",
@@ -344,6 +344,8 @@ export const enFrontDoor = {
   "fd.legal.onThisPage": "On this page",
   "fd.legal.backToTop": "Back to top",
   "fd.sup.sendFailedEmail": "Still not sending? Email admin@louisianahelpr.com.",
+  "fd.help.intro": "Louisiana Helpr lets you hire a local person for odd jobs (yard work, moving, cleaning) and buy or sell used things near you. Here’s how it works and what it costs.",
+  "fd.sup.forgotReset": "Forgot your password? Reset it here",
 } as const;
 
 addEnglish(enFrontDoor);

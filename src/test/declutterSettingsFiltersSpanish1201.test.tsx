@@ -41,7 +41,7 @@ const show = () =>
     </QueryClientProvider>,
   );
 
-const ENGLISH = ["Bundle discount", "Applies to all your listings", "When a buyer takes 2 or more", "Listings already up", "Turn offers on for all 2 now", "Turn offers off for all 2 now", "Show 21 items", "Offers are on for"];
+const ENGLISH = ["Bundle discount", "This one is different: it counts for every listing you have", "When a buyer takes 2 or more", "Listings already up", "Turn offers on for all 2 now", "Turn offers off for all 2 now", "Show 21 items", "Offers are on for"];
 
 describe("Declutter settings and the Filters sheet follow the member's language (audit 12-1 #40, #41)", () => {
   afterEach(() => {
@@ -74,7 +74,7 @@ describe("Declutter settings and the Filters sheet follow the member's language 
     await findByText("Activar las ofertas en las 2 ahora");
     const text = container.textContent ?? "";
     for (const w of ENGLISH) expect(text, w).not.toContain(w);
-    for (const w of ["Descuento por paquete", "Se aplica a todas sus publicaciones", "Publicaciones ya activas", "Desactivar las ofertas en las 2 ahora", "Ver 21 artículos", "Las ofertas están activas en 1 de 2 publicaciones."]) {
+    for (const w of ["Descuento por paquete", "Este es distinto: cuenta para todas sus publicaciones", "Publicaciones ya activas", "Desactivar las ofertas en las 2 ahora", "Ver 21 artículos", "Las ofertas están activas en 1 de 2 publicaciones."]) {
       expect(text, w).toContain(w);
     }
   });

@@ -6,7 +6,7 @@
  * @mutate src/pages/auth/Signup.tsx | <div className="flex justify-center pt-3" data-signup-language=""> | <div className="hidden" data-signup-language="">
  * @mutate src/pages/auth/ForgotPassword.tsx |       <div className="flex justify-center pt-3" data-forgot-language=""> |       <div className="hidden" data-forgot-language="">
  * @mutate src/pages/info/NotFound.tsx | <Link to="/declutter" className= | <Link to="/" className=
- * @mutate src/pages/info/helpCenter/helpCenterContent.ts |   { label: "Getting Started", desc: "New to Helpr? Start here." },\n  { label: "Declutter", | { label: "Getting Started", desc: "New to Helpr? Start here." },\n  { label: "Declutterx",
+ * @mutate src/pages/info/helpCenter/helpCenterContent.ts |   { label: "Getting Started", desc: "New to Louisiana Helpr? Start here." },\n  { label: "Declutter", | { label: "Getting Started", desc: "New to Louisiana Helpr? Start here." },\n  { label: "Declutterx",
  * @mutate src/pages/profile/HelperAnalytics.tsx | return <Navigate to="/profile?tab=earnings" replace />; | return <Navigate to="/profile?tab=analytics" replace />;
  * @mutate src/components/profile/subscriptionTab/MembershipFootnotes.tsx |           {wordInLang("acct.mb.backToAccount", "Back to my account")}\n |           \n
  * @mutate src/components/profile/ProfileEditForm.tsx | Looks good · {bio.trim().length} characters | Looks good

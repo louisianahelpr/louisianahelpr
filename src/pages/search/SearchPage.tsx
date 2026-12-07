@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { hasInAppHistory } from "@/lib/inAppHistory";
 import { useQuery } from "@tanstack/react-query";
-import { Search, Store, X, type LucideIcon } from "lucide-react";
+import { Search, X, type LucideIcon } from "lucide-react";
 import AppPage from "@/components/AppPage";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -38,6 +38,8 @@ import { browseDestinationFor } from "@/lib/browseDestination";
 import { jobSearchOr, type SearchSection } from "./searchQuery";
 import { SearchStart } from "./SearchStart";
 import { pushRecentSearch } from "@/lib/searchHistory";
+import { SHOP_HITS_MAX, useShopHits } from "./useShopHits";
+import { shopGroupIcon } from "@/lib/shops/categoryIcons";
 import { searchJobPrice, type PricedJobHit } from "./searchJobPrice";
 import { useJobTakeHomeFeeDollars } from "@/hooks/useFirstPayoutFee";
 import { tierFeePercent } from "@/lib/subscriptionTiers";
@@ -55,9 +57,8 @@ export const SEARCH_AS_YOU_TYPE_MS = 300;
  * the same visibility rules as Jobs Browse), Declutter from `declutter_items`
  * (live or reserved, RLS and the 'declutter' switch decide, as on Declutter
  * Browse). Counts are the database's exact counts, shown only when > 0.
- * Shops (Q2725) from `shops` once its switch is on for a SIGNED-IN member
- * (RLS shop_publicly_visible: not hidden, owner not banned, no test shop while
- * seeds are hidden; anon has no read, so a guest is not searched there).
+ * Shops (Q2725) once its switch is on for a SIGNED-IN member (a guest is refused),
+ * through Shops Browse's own search, shops_browse (SHO-015, useShopHits.ts).
  * Shops and Homes read "Coming soon" while their switch is off for this
  * member; nothing there is searched until it opens.
  *
@@ -138,36 +139,6 @@ function useItemHits(q: string, on: boolean) {
       const titleRank = (it: ItemHit) => searchWordRank(q, it.title);
       const rest = all.filter((it) => !seen.has(it.id) && matchesSearch(q, it));
       const rows = [...byTitle.sort((a, b) => titleRank(a) - titleRank(b)), ...rest.sort((a, b) => searchWordRank(q, `${a.title} ${a.description ?? ""}`) - searchWordRank(q, `${b.title} ${b.description ?? ""}`))].slice(0, MAX_ROWS);
-      const total = res.count ?? 0;
-      return { rows, count: total <= all.length ? rows.length : total };
-    },
-  });
-}
-
-type ShopHit = { id: string; name: string; about: string | null; category: string | null; area_label: string | null };
-
-/**
- * Q2725: shops whose name, about or category has every word (the Declutter rule, searchMatch.ts), name hits first.
- * Signed-in members only: shops is readable by `authenticated` under shop_publicly_visible, never by anon.
- */
-function useShopHits(q: string, on: boolean) {
-  return useQuery({
-    queryKey: ["search", "shops", q],
-    enabled: on && q.length > 0,
-    staleTime: 30_000,
-    queryFn: async () => {
-      const res = await supabase
-        .from("shops")
-        .select("id,name,about,category,area_label", { count: "exact" })
-        // SHO-036: a closed shop is kept (its reviews stay) but never found, not even by its owner (RLS lets them read it).
-        .is("closed_at", null)
-        .or(searchOrFilter(q, ["name", "about", "category"]) ?? "name.ilike.*")
-        .order("created_at", { ascending: false })
-        .limit(MAX_ROWS);
-      const all = (unwrap(res) ?? []) as ShopHit[];
-      const asItem = (s: ShopHit) => ({ title: s.name, description: s.about, category: s.category });
-      const nameHit = (s: ShopHit) => (matchesSearch(q, { title: s.name }) ? 0 : 1);
-      const rows = all.filter((s) => matchesSearch(q, asItem(s))).sort((a, b) => nameHit(a) - nameHit(b));
       const total = res.count ?? 0;
       return { rows, count: total <= all.length ? rows.length : total };
     },
@@ -368,16 +339,19 @@ export default function SearchPage() {
   const cover = firstPhotos(photos.data ?? []);
   const jobCount = jobs.data?.count ?? 0;
   const itemCount = declutterOn ? items.data?.count ?? 0 : 0;
-  const shopCount = shopsOn ? shopHits.data?.count ?? 0 : 0;
+  const shopCount = shopsOn ? shopHits.data?.length ?? 0 : 0;
+  // One Browse page is the most shops_browse answers, so a full one is "60+".
+  const shopCountLabel = shopCount >= SHOP_HITS_MAX ? `${SHOP_HITS_MAX}+` : shopCount;
+  const shopsHref = `/shops?q=${encodeURIComponent(q)}`;
   // isPending, not isLoading: a read paused offline stays loading, never the empty state (Q571).
   const loading = !switchesSettled || jobs.isPending || (declutterOn && items.isPending) || (shopsOn && shopHits.isPending);
   const failed = jobs.isError || (declutterOn && items.isError) || (shopsOn && shopHits.isError);
   const qs = `${SEARCH_PARAM}=${encodeURIComponent(q)}`;
-  const chips: { key: SearchSection; label: string; count?: number }[] = [
+  const chips: { key: SearchSection; label: string; count?: number | string }[] = [
     { key: "all", label: t("srch.all") },
     ...(jobCount > 0 ? [{ key: "jobs" as const, label: t("nav.jobs"), count: jobCount }] : []),
     ...(itemCount > 0 ? [{ key: "declutter" as const, label: t("nav.declutter"), count: itemCount }] : []),
-    ...(shopCount > 0 ? [{ key: "shops" as const, label: t("nav.shops"), count: shopCount }] : []),
+    ...(shopCount > 0 ? [{ key: "shops" as const, label: t("nav.shops"), count: shopCountLabel }] : []),
   ];
   const show = (s: SearchSection) => section === "all" || section === s;
   // Audit 11-21 (P15): Declutter always sat above Jobs ("clean": 70 items over the cleaning job). Jobs leads whenever a
@@ -518,9 +492,9 @@ export default function SearchPage() {
         {jobsFirst ? declutterGroup : jobsGroup}
 
         {q && shopsOn && shopCount > 0 && show("shops") && (
-          <Group title={t("nav.shops")} count={shopCount} onSeeAll={section === "all" ? () => setSection("shops") : undefined}>
-            {shopHits.data!.rows.slice(0, section === "all" ? PER_SECTION : MAX_ROWS).map((s) => (
-              <Row key={s.id} to={`/shops/${s.id}`} title={s.name} sub={s.area_label} thumb={<Thumb icon={Store} seed={s.category} />} />
+          <Group title={t("nav.shops")} count={shopCount} onSeeAll={section === "all" ? () => (shopCount > MAX_ROWS ? navigate(shopsHref) : setSection("shops")) : undefined}>
+            {shopHits.data!.slice(0, section === "all" ? PER_SECTION : MAX_ROWS).map((s) => (
+              <Row key={s.id} to={`/shops/${s.id}`} title={s.name} sub={[s.category_label, s.area_label].filter(Boolean).join(" · ") || null} thumb={<Thumb photo={s.logo_path ?? s.cover_path} icon={shopGroupIcon(s.group_slug)} seed={s.group_slug ?? null} />} />
             ))}
           </Group>
         )}
@@ -534,6 +508,12 @@ export default function SearchPage() {
         {q && section === "declutter" && itemCount > MAX_ROWS && (
           <Link to={`/declutter?q=${encodeURIComponent(q)}`} data-search-see-all-declutter="" className="block text-center font-sans font-semibold text-ds-13 min-h-[44px] leading-[44px]" style={{ color: "hsl(var(--bark))" }}>
             {t("srch.seeAllDeclutter", { n: itemCount })}
+          </Link>
+        )}
+
+        {q && section === "shops" && shopCount > MAX_ROWS && (
+          <Link to={shopsHref} className="block text-center font-sans font-semibold text-ds-13 min-h-[44px] leading-[44px]" style={{ color: "hsl(var(--bark))" }}>
+            {t("srch.seeAllShops", { n: shopCountLabel })}
           </Link>
         )}
 

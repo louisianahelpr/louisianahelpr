@@ -19,7 +19,8 @@ import { shopWords } from "@/lib/shops/shopWords";
 import { publicPhotoUrl } from "@/lib/shops/publicShop";
 import { ShopBadgeList, ShopRating, WEEKDAYS } from "./shopsUi";
 import { fmtTime, louisianaNow, openStatus } from "@/lib/shops/hours";
-import { useLanguage } from "@/lib/i18n/language";
+import { t as tr, useLanguage } from "@/lib/i18n/language";
+import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enShopsBrowse";
 import type { ShopLinks } from "@/lib/shops/links";
 import { ShopSocialRow } from "./ShopSocialRow";
@@ -35,8 +36,9 @@ export function shopItemSrc(p: ItemPhoto): string {
   return p.storage_path ? itemPhotoUrl(p.storage_path) : publicPhotoUrl(p.id, "item", 320);
 }
 
+// SHO-014: "9 AM to 5 PM" / "9 AM a 5 PM" in the member's language.
 function hoursText(h: { opens: string; closes: string }): string {
-  return `${fmtTime(h.opens)} to ${fmtTime(h.closes)}`;
+  return tr("shb.hours.range", { opens: fmtTime(h.opens), closes: fmtTime(h.closes) });
 }
 
 function OpenNowPill({ hours }: { hours: ShopHour[] }) {
@@ -98,6 +100,7 @@ export function ShopHero(props: {
   /** A small round control over the cover's top-right corner (the public page's Share, Airbnb-style). */
   coverAction?: ReactNode;
 }) {
+  const { t } = useLanguage();
   const cover = props.photos.find((p) => p.kind === "cover");
   const logo = props.photos.find((p) => p.kind === "logo");
   return (
@@ -109,7 +112,7 @@ export function ShopHero(props: {
       <div className="relative px-4 pb-4">
         <div className="-mt-10 mb-2 flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border-4 border-card bg-muted shadow-md">
           {logo ? (
-            <img src={shopSrc(logo, 160)} alt={`${props.name} logo`} className="h-full w-full object-cover" />
+            <img src={shopSrc(logo, 160)} alt={t("shb.profile.logoAlt", { name: props.name })} className="h-full w-full object-cover" />
           ) : (
             <Store className="h-8 w-8 text-muted-foreground" aria-hidden />
           )}
@@ -120,7 +123,7 @@ export function ShopHero(props: {
         <p className="mt-0.5 text-ds-13 font-medium text-primary">{props.categoryLabel}</p>
         <p className="mt-1 flex items-center gap-1 text-ds-13 text-muted-foreground">
           <MapPin className="h-4 w-4 shrink-0" aria-hidden />
-          <span className="min-w-0 break-words">{props.areaLabel}{props.storefront ? " · Storefront" : ""}</span>
+          <span className="min-w-0 break-words">{props.areaLabel}{props.storefront ? ` · ${t("shb.profile.storefront")}` : ""}</span>
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <OpenNowPill hours={props.hours} />
@@ -148,8 +151,8 @@ export function ShopHoursCard({ hours }: { hours: ShopHour[] }) {
           const isToday = i === today;
           return (
             <div key={day} className="contents">
-              <dt className={isToday ? "font-semibold text-foreground" : "text-muted-foreground"}>{day}</dt>
-              <dd className={`text-right ${isToday ? "font-semibold" : ""}`}>{slots.length ? slots.map(hoursText).join(", ") : "Closed"}</dd>
+              <dt className={isToday ? "font-semibold text-foreground" : "text-muted-foreground"}>{t(`shb.day.${i}` as MsgKey)}</dt>
+              <dd className={`text-right ${isToday ? "font-semibold" : ""}`}>{slots.length ? slots.map(hoursText).join(", ") : t("shb.hours.closed")}</dd>
             </div>
           );
         })}

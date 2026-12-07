@@ -229,11 +229,16 @@ describe("every pop-up title is sentence case", () => {
     // back to the train's, the parser read 254, so the train was red); +1 "Block {name}?" (ShopTalk's block confirm).
     // 256 (fix queue 12-3 Q2-02, SHO-069, measured 12-6): +1 "Pause your shop?" (ShopPauseRow's BrandConfirmDialog).
     // 257 (fix queue 12-3 Q2-08, SHO-196): +1 "Couldn't do the work?" (ShopOrderCancel, an at-home service's no-show).
+    // 262 (fix queue 12-3 Q2-05, SHO-444, measured 12-7): train/ftux-1203 reads 260 (with this branch's AdminShopsHide.tsx
+    // out of the index the parser read 260, so the train was red by 3); +2 "Show {shop} again?" and "Hide {shop}?"
+    // (AdminShopsHide's BrandConfirmDialog, Admin > Shops orders).
     // 260 (land #5169, measured 12-7): +1 "Mark this reviewed?" (AdminApprovalEscalations, fix queue 12-3 Q1-01 JOB-566)
     // and +2 "Refund the buyer?" / "Pay the seller?" (DeclutterFlaggedSalesCard's BrandConfirmDialog branches, Q1-05).
     // 259 (land #5169, 12-7): -1 "Unlock instant cash out" (InstantPayoutUpgradeSheet and ProUpgradeSheet deleted as
     // dead files once FTU-1376 took the instant cash-out code off the Money page; knip "Unused files").
-    expect(all.length).toBe(259);
+    // 261 (merge main after land #5169 into train/ftux-1203, 12-7): the train's 262 already held the three land #5169
+    // titles above; -1 "Unlock instant cash out" (ProUpgradeSheet and InstantPayoutUpgradeSheet deleted on main).
+    expect(all.length).toBe(261);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

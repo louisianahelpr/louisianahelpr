@@ -129,6 +129,9 @@ describe("Q341: applicant list and counters share ONE blocked filter", () => {
         "src/pages/home/useApplyFlow.ts",
         // Owner 11-14 Get started guide: a head-only count of the member's OWN applications (helper_id = self), to tick "Apply to a job".
         "src/pages/home/homeDashboard/GetStartedGuide.tsx",
+        // FTU-0167 (fix queue 12-03 Q3-08): Browse's newcomer line, a head-only count of the member's OWN applications
+        // (helper_id = self) to tell whether they have used Jobs; no applicant list.
+        "src/components/sections/sectionUsed.ts",
         // Board 2's pinned deal card: ONE row, the thread's Helpr's own status on
         // this job (the poster's own job or the Helpr's own row; RLS decides).
         "src/components/messages/chatView/DealCard.tsx",

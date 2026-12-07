@@ -39,6 +39,8 @@ export const enSearch = {
   "srch.savedPill": "Search saved",
   "srch.seeAllDeclutter": "See all {n} in Declutter",
   "srch.onHold": "On hold",
+  // SHO-015: past 20 shops, the way on to Shops Browse with the same words.
+  "srch.seeAllShops": "See all {n} in Shops",
 } as const;
 
 addEnglish(enSearch);

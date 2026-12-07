@@ -10,8 +10,8 @@
  * @mutate src/pages/auth/loginNotice.ts |   ["/home", "Log in to see your Home."], |   ["/home", "Your home page needs an account."],
  * @mutate src/pages/auth/loginNotice.ts |   if (url.pathname.startsWith("/declutter/item/")) return "Log in to see this item."; |   if (url.pathname.startsWith("/declutter/item/")) return "That's an item for sale on Declutter.";
  * @mutate src/pages/auth/loginNotice.ts |   if (returning) return returning; |   if (returning) return `${returning} We'll take you straight back to it.`;
- * @mutate src/pages/auth/Login.tsx | <p className={`text-ds-14 leading-snug mb-4 text-center ${oauthError | <p className={`text-ds-13 leading-snug mb-4 px-4 py-3 rounded-2xl border ${oauthError
- * @mutate src/pages/auth/Login.tsx |           {loginNoticeInLang(notice)}\n        </p> |           {loginNoticeInLang(notice)} <Link to={signupHref}>{t("login.createAccount")}</Link>\n        </p>
+ * @mutate src/pages/auth/Login.tsx | <p className={`text-ds-15 font-semibold leading-snug text-center ${oauthError | <p className={`text-ds-13 leading-snug mb-4 px-4 py-3 rounded-2xl border ${oauthError
+ * @mutate src/pages/auth/Login.tsx | {loginNoticeInLang(notice)} | {loginNoticeInLang(notice)} <Link to={signupHref}>{t("login.createAccount")}</Link>
  * @mutate src/pages/auth/signup/SignupStep1.tsx |         <h1 className="sr-only">{t("signup.title")}</h1> |         <h1 className="text-page-title text-foreground max-[479px]:sr-only">{t("signup.title")}</h1>
  * @mutate src/pages/auth/signup/SignupStep1.tsx |       {/* Polish audit 11-27 #4: no "Already have an account? Log in" line | <p>{t("signup.haveAccount")}</p>{/* x
  * @mutate src/components/ProtectedRoute.tsx |     if (!lostMidUse && location.pathname === "/jobs" && !location.search && !hadSessionOnThisBrowser()) return | if (false) return
@@ -72,14 +72,14 @@ describe("Login notice: one short 'Log in to …' line for every gated page (pol
     expect(en["ln.logBackIn"]).toBeUndefined();
   });
 
-  it("Login draws the notice as one plain 14px grey line with no link, and no sign-up footer", () => {
+  it("Login draws the notice as one plain 16px line with no box or link, inside the card (V-062), and no sign-up footer", () => {
     const login = src("src/pages/auth/Login.tsx");
     const at = login.indexOf("data-login-notice=\"\"");
     expect(at).toBeGreaterThan(0);
     const open = login.lastIndexOf("<p", at);
     const close = login.indexOf("</p>", at);
     const block = login.slice(open, close);
-    expect(block).toContain('className={`text-ds-14 leading-snug mb-4 text-center ${oauthError ? "text-[hsl(var(--destructive-ink))]" : "text-muted-foreground"}`}');
+    expect(block).toContain('className={`text-ds-15 font-semibold leading-snug text-center ${oauthError ? "text-[hsl(var(--destructive-ink))]" : "text-foreground"}`}');
     expect(block).not.toMatch(/<Link|rounded|border|<svg|Info|Clock/);
     expect(login).not.toContain("data-login-new-here");
     expect(login).not.toContain("data-login-lead-signup");

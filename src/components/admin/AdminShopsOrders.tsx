@@ -52,6 +52,8 @@ import { shopsErrorMessage } from "@/lib/shops/errors";
 import { taskPhotoUrl } from "@/lib/helprTasks/photoUrl";
 import { isShopProblemPhotoPath, readyPhotoUrl } from "@/lib/shops/handover";
 import ShopsPaperworkCard from "./ShopsPaperworkCard";
+import AdminShopsDirectory from "./AdminShopsDirectory";
+import { ShopVisibilityButton } from "./AdminShopsHide";
 import { ShopItemsReviewCard } from "./settings/ShopItemsReviewCard";
 import { useSinglePhotoViewer } from "@/components/useInAppPhotoViewer";
 import { HELD_FOR_REVIEW_ID } from "./adminPayoutBatches/heldReason";
@@ -275,12 +277,15 @@ export default function AdminShopsOrders() {
   // Q1952: permits and Secretary of State numbers (the paperwork part of the one Shops queue, L73). One element for
   // both returns below.
   const paperwork = <ShopsPaperworkCard />;
+  // SHO-444: find any shop or order, hidden shops and Show again, and the last 50 orders (where the "New Shops order" bell lands).
+  const directory = <AdminShopsDirectory onRecord={recordFor} />;
   // SHO-462: with no queue read, the four queue cards would read as "all clear". Show only the notice and the
   // Paperwork card (it has its own not-deployed check).
   if (q.notDeployed) {
     return (
       <AdminViewShell>
         {notDeployedNotice}
+        {directory}
         {paperwork}
       </AdminViewShell>
     );
@@ -321,6 +326,7 @@ export default function AdminShopsOrders() {
                   <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "refund", orderId: p.order_id, about })}>Refund…</Button>
                   <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "give_strike", orderId: p.order_id, side: "shop", about })}>Strike the shop</Button>
                   <Button type="button" size="sm" variant="outline" onClick={() => open({ kind: "give_strike", orderId: p.order_id, side: "buyer", about })}>Strike the buyer</Button>
+                  {p.shop_id && <ShopVisibilityButton shopId={p.shop_id} shopName={p.shop_name} hidden={false} />}
                 </div>
               </li>
               );
@@ -328,6 +334,8 @@ export default function AdminShopsOrders() {
           </ul>
         )}
       </AdminCard>
+
+      {directory}
 
       {/* SHO-443 / SHO-459: items the photo or word check held, in the one Shops queue (spec L73), after Problems. */}
       <ShopItemsReviewCard />

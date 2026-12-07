@@ -387,8 +387,10 @@ function isStateToggle({ meta = {}, label = "" }) {
  * "Bill the Helpr" (J4 Helpr at fault, BillHelprFaultButton) bills a card fee.
  * "Clear $X" (Q1928, DeclutterAmountsOwed) waives what a member still owes; "Clear search" stays a plain press.
  * "Check this id in Stripe" (held payout settle, HeldForReview) writes an admin_audit_log row via admin-settle-ref-lookup.
+ * "Hide shop" / "Show again" (SHO-444, AdminShopsHide, 2026-12-07) call shops_admin_set_hidden: a live shop leaves
+ * /shops for every buyer, or a hidden one comes back.
  */
-export const ADMIN_WRITE_RX = /\b(dismiss|investigat\w*|assign\w*|unassign|add|grant|escalate|reopen|archive|unarchive|verify|reject|warn|freeze|unfreeze|override|flag|unflag|retry|resend|end series|set to|bill|clear(?! search\b)|check this id|record claim|request a return label|suggest a reply|check twilio|health alerts)\b/i;
+export const ADMIN_WRITE_RX = /\b(dismiss|investigat\w*|assign\w*|unassign|add|grant|escalate|reopen|archive|unarchive|verify|reject|warn|freeze|unfreeze|override|flag|unflag|retry|resend|end series|set to|bill|clear(?! search\b)|check this id|record claim|request a return label|hide shop|show again|suggest a reply|check twilio|health alerts)\b/i;
 /**
  * THE APP SAYS IT IS THE COMMIT (2026-10-17). DialogPrimaryAction inside a
  * confirm (role="alertdialog": every BrandConfirmDialog) and every

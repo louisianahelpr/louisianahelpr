@@ -10,7 +10,7 @@ import { EmptyJobsWaysOut } from "@/pages/jobs/EmptyJobsWaysOut";
 import { Button } from "@/components/ui/button";
 import { jobAwaitsBankPayment } from "@/lib/pendingBankPayment";
 import { ASK_FOR_QUOTES_PATH } from "@/lib/quotes/homes";
-
+import { clearSearchLabel } from "@/components/job-card/activityEmptyWords";
 
 /** Area 03 L13: each empty Posted bucket's own title (the chip's word). */
 const POSTED_EMPTY_TITLE_EN: Record<string, string> = {
@@ -280,7 +280,7 @@ export function ActivityEmptyState({
               {wordInLang("jw.empty.show", `Show ${searchJumpTo.label} (${searchMatchCounts?.[searchJumpTo.key] ?? 0})`, { label: searchJumpTo.label, n: searchMatchCounts?.[searchJumpTo.key] ?? 0 })}
             </BarkPillButton>
           ) : hasSearch && onClearSearch ? (
-            <BarkPillButton onClick={onClearSearch}>{wordInLang("jw.empty.clearSearch", "Clear search")}</BarkPillButton>
+            <BarkPillButton onClick={onClearSearch}>{clearSearchLabel()}</BarkPillButton>
           ) : !isLiveEmpty && jumpTo && onSelectStatusFilter ? (
             <BarkPillButton onClick={() => onSelectStatusFilter(jumpTo.key)}>
               {wordInLang("jw.empty.show", `Show ${jumpTo.label} (${statusCounts?.[jumpTo.key] ?? 0})`, { label: jumpTo.label, n: statusCounts?.[jumpTo.key] ?? 0 })}

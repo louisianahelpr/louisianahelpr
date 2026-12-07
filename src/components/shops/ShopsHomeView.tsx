@@ -41,7 +41,7 @@ import { Button } from "@/components/ui/button";
 import { ShopBrowseCard } from "./ShopBrowseCard";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { useDeclutterOrigin } from "@/components/declutter/useDeclutterOrigin";
-import { categoryGroups, categoryLabel, useShopCategories } from "./shopsUi";
+import { categoryGroups, categoryLabel, useShopCategories, useShopsPaused } from "./shopsUi";
 import { BrowseEndCard } from "@/components/sections/BrowseEndCard";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
@@ -130,9 +130,12 @@ export default function ShopsHomeView() {
   const [tab, setTab] = useSectionTab(SHOPS_TAB_VALUES);
   const desktop = useIsWebDesktop();
   const shopToDo = useNeedsYouCounts(useAuthReady().user?.id).shops;
-  const myShop = useQuery({ queryKey: ["shops", "mine"], queryFn: fetchMyShopId });
-  const known = myShop.isSuccess || myShop.isError;
-  const add = myShop.data ? ADD_AN_ITEM : undefined;
+  // SHO-004 review: while Shops is paused (ShopsGate let an open order through) shops_my_shop_id refuses and no new
+  // shop or item can start, so neither "+ Open a shop" nor "+ Add an item" is offered, and the refusing read is not asked.
+  const paused = useShopsPaused();
+  const myShop = useQuery({ queryKey: ["shops", "mine"], queryFn: fetchMyShopId, enabled: !paused });
+  const known = !paused && (myShop.isSuccess || myShop.isError);
+  const add = !paused && myShop.data ? ADD_AN_ITEM : undefined;
   // PHONE (owner 11-08, the Vinted header): Browse's "Search shops" row draws itself in the bar (searchSlot) beside
   // the bell and the photo; Orders and Shop live in "My Shops" under the photo, and a list names itself with the way
   // back to Browse; "+ Open a shop" floats. DESKTOP keeps its tabs row.

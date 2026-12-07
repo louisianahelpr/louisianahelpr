@@ -312,6 +312,17 @@ describe("Q3-05", () => {
     expect(es["home.cu.soldPorchAt"]).toContain("{day}");
   });
 
+  it("FTU-0069 (review): one open job reads 1 open job, in English and in Spanish", async () => {
+    setLang("en");
+    expect(sectionCardLines({ jobs: null, declutter: null }, 0, { jobs: 1 }).jobs).toBe("1 open job");
+    expect(sectionCardLines({ jobs: null, declutter: null }, 0, { jobs: 3 }).jobs).toBe("3 open jobs");
+    setLang("es");
+    await ensureLangLoaded();
+    expect(sectionCardLines({ jobs: null, declutter: null }, 0, { jobs: 1 }).jobs).toBe("1 trabajo abierto");
+    expect(sectionCardLines({ jobs: null, declutter: null }, 0, { jobs: 3 }).jobs).toBe("3 trabajos abiertos");
+    setLang("en");
+  });
+
   it("FTU-0081: Home's waiting words, loading line and banner close read Spanish in Español", async () => {
     const job = { id: "j1", title: "Rake leaves", status: "open", helper_id: null } as never;
     const apps = [{ id: "a1", status: "pending", helper_id: "me", posterName: "Travis Broussard", job }] as never;

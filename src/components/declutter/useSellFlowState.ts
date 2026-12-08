@@ -69,6 +69,7 @@ import { useSellerDefaultsPrefill } from "./useSellerDefaultsPrefill";
 import { useSellSaved, type SellOneWork } from "./useSellSaved";
 import { GUEST_SELLER } from "@/lib/declutter/bunchSaved";
 import { guestSellSignupUrl } from "@/lib/guestSellDraft";
+import { wantsDraftResume } from "@/lib/guestPostDraft";
 import { offersOffAfterPublish, offersOffOnDraft } from "@/lib/declutter/offersOnPost";
 import { tradesOnIfChosen } from "@/lib/declutter/tradesOnPost";
 import { DEFAULT_DROP_PCT, dropPctOf } from "@/lib/declutter/priceDrop";
@@ -323,7 +324,9 @@ export function useSellFlowState(urlItemId: string | null) {
     setCategoryKnown(back.categoryKnown ?? back.form.category !== "other");
     setConditionKnown(back.conditionKnown ?? back.sizeKnown === true);
     ai.remember(back.aiMemory ?? null, back.held.length);
-    setBroughtBack(back.form.title.trim() ? "written" : "unwritten");
+    // DEC-322: back from a guest's sign-up, the writer never read these photos, so it runs now even over a typed title
+    // (it fills only what the seller left empty), and Post then marks only what is still missing.
+    setBroughtBack(back.form.title.trim() && !(wantsDraftResume(params) && !back.aiMemory) ? "written" : "unwritten");
     setForm(back.form);
     setCoords(back.coords);
     setWays(back.ways);

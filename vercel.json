@@ -31,6 +31,31 @@
       "permanent": true
     },
     {
+      "source": "/jobs/new",
+      "destination": "/post-job",
+      "permanent": false
+    },
+    {
+      "source": "/jobs/post",
+      "destination": "/post-job",
+      "permanent": false
+    },
+    {
+      "source": "/job/new",
+      "destination": "/post-job",
+      "permanent": false
+    },
+    {
+      "source": "/new-job",
+      "destination": "/post-job",
+      "permanent": false
+    },
+    {
+      "source": "/post-a-job",
+      "destination": "/post-job",
+      "permanent": false
+    },
+    {
       "source": "/shop-small/:path*",
       "destination": "/gift-guides",
       "permanent": true

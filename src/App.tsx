@@ -385,6 +385,12 @@ const AnimatedRoutes = forwardRef<HTMLDivElement>((_props, _ref) => {
       <Route path="/search" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute allowGuest><SearchPage /></ProtectedRoute>)}</RouteErrorBoundary>} />
       {/* Q2437: Find a Helpr (browse by skill and town, offer a job at your price). */}
       <Route path="/helprs" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute allowGuest><FindHelprs /></ProtectedRoute>)}</RouteErrorBoundary>} />
+      {/* Exec review E1 (12-7): guessed post-a-job URLs matched /jobs/:id and showed "This job isn't available". Static segments rank above :id. vercel.json redirects the same paths on the server. */}
+      <Route path="/jobs/new" element={<Navigate to="/post-job" replace />} />
+      <Route path="/jobs/post" element={<Navigate to="/post-job" replace />} />
+      <Route path="/job/new" element={<Navigate to="/post-job" replace />} />
+      <Route path="/new-job" element={<Navigate to="/post-job" replace />} />
+      <Route path="/post-a-job" element={<Navigate to="/post-job" replace />} />
       <Route path="/jobs/settings" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute><PageTransition><JobsSettings /></PageTransition></ProtectedRoute>)}</RouteErrorBoundary>} />
       <Route path="/jobs/:id" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute allowGuest><PageTransition><JobDetail /></PageTransition></ProtectedRoute>)}</RouteErrorBoundary>} />
       {/* Guest "home dashboard" — what iOS native users see before signing up.

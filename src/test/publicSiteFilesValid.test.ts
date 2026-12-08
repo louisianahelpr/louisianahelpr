@@ -173,6 +173,9 @@ describe("vercel.json redirects", () => {
   it("no doorway redirect shadows a real app route", () => {
     const app = read("src/App.tsx");
     for (const r of config.redirects.filter((x) => !x.has)) {
+      // Exec review E1 (12-7): an App.tsx <Navigate> to the SAME destination is the in-app twin of the
+      // redirect (in-app links skip vercel.json), not a real page the redirect hides.
+      if (app.includes(`path="${r.source}" element={<Navigate to="${r.destination}" replace />}`)) continue;
       expect(app.includes(`path="${r.source}"`), `${r.source} is also an App.tsx route`).toBe(false);
     }
   });

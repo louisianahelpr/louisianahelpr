@@ -8,7 +8,11 @@
  *
  * @mutate src/lib/lazyWithPreload.ts | () => loaded ?? Lazy | () => Lazy
  * @mutate src/lib/lazyWithPreload.ts | loaded = mod.default; | void mod;
- * @mutate src/App.tsx | = { "/jobs": JobsPage }; | = {};
+ * @mutate src/App.tsx | "/jobs": JobsPage, | "/jobsx": JobsPage,
+ * Exec review 12-07 E2: /fees, /safety, /support and /helprs were cold routes that drew the blank fallback first.
+ * @mutate src/App.tsx | "/fees": Fees, | "/feesx": Fees,
+ * @mutate src/App.tsx | "/helprs": { preload: () => (ProtectedRoute.preload(), FindHelprs.preload()) }, | "/helprs": { preload: () => FindHelprs.preload() },
+ * @mutate src/App.tsx | if (document.querySelector("#root[data-lh-404]")) NotFound.preload(); | void NotFound;
  * @mutate src/App.tsx | "$1")]?.preload(); | "$1")];
  */
 import { describe, expect, it } from "vitest";
@@ -42,12 +46,25 @@ describe("lazyWithPreload", () => {
     expect(screen.getByText("later")).toBeTruthy();
   });
 
-  it("App.tsx starts the cold /jobs page's import as the file runs", () => {
+  it("App.tsx starts the cold route's page import as the file runs", () => {
     const app = blankComments(readFileSync(resolve(__dirname, "../App.tsx"), "utf8"));
     const lazies = app.match(/= lazyWithPreload\(/g) ?? [];
     // Inventory floor: the file really is the router (57 lazy pages on 2026-11-15).
     expect(lazies.length).toBeGreaterThan(40);
-    expect(app).toMatch(/const COLD_ROUTE_PAGES: Record<string, \{ preload: \(\) => void \}> = \{ "\/jobs": JobsPage \};/);
+    const block = /const COLD_ROUTE_PAGES: Record<string, \{ preload: \(\) => void \}> = \{([\s\S]*?)\n\};/.exec(app)?.[1] ?? "";
+    const rows = Object.fromEntries([...block.matchAll(/"(\/[\w-]+)": (.+?),?$/gm)].map((m) => [m[1], m[2]]));
+    // Exec review 12-07 E2 (live, cold, unthrottled): /fees, /safety, /support and /helprs drew a white screen first.
+    expect(rows).toEqual({
+      "/jobs": "JobsPage",
+      "/fees": "Fees",
+      "/safety": "Safety",
+      "/support": "Support",
+      // /helprs sits inside ProtectedRoute (allowGuest): a plain lazy() gate would still suspend the first render.
+      "/helprs": "{ preload: () => (ProtectedRoute.preload(), FindHelprs.preload()) }",
+    });
+    expect(app).toMatch(/const ProtectedRoute = lazyWithPreload\(\(\) => import\("\.\/components\/ProtectedRoute"\)\);/);
     expect(app).toMatch(/COLD_ROUTE_PAGES\[window\.location\.pathname\.replace\([^\n]*\)\]\?\.preload\(\);/);
+    // The 404 page: no path names it, so api/share.ts marks #root (src/boot/routePreload.coldInfoPages.test.ts).
+    expect(app).toMatch(/if \(document\.querySelector\("#root\[data-lh-404\]"\)\) NotFound\.preload\(\);/);
   });
 });

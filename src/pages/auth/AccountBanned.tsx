@@ -294,7 +294,9 @@ const AccountBanned = () => {
           {/* FTU-0023: the appeal is the line that matters most here, so it is body size (it was 11px), and it says when we answer. */}
           <p className="text-ds-13 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-ban-appeal="">
             {wordInLang("fd.ban.appealLine", "If you think we got this wrong, contact our team with your account email and we’ll look again.")}{" "}
-            {wordInLang("fd.ban.replyPromise", SUPPORT_REPLY_PROMISE)}
+            {wordInLang("fd.ban.replyPromise", SUPPORT_REPLY_PROMISE)}{" "}
+            {/* FTU-1542: the app is closed to them, so the answer comes by email. */}
+            {wordInLang("fd.ban.replyByEmail", "Our reply comes by email to your account address.")}
           </p>
         </div>
 

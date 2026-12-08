@@ -343,4 +343,6 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   // Q3-40 review (12-7).
   "fd.unsub.stopDone": "Listo. Dejaremos de enviar correos a esa dirección.",
   "fd.pend.backToJob": "Luego lo llevamos de vuelta al trabajo que eligió.",
+  // FTU-1542 (12-7).
+  "fd.ban.replyByEmail": "Nuestra respuesta le llega por correo a la dirección de su cuenta.",
 };

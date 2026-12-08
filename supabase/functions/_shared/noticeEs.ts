@@ -25,6 +25,10 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Job cancelled", "Trabajo cancelado"],
   ["Payment secured", "Pago asegurado"],
   ["Payment secured in escrow", "Pago asegurado y retenido"],
+  // FTU-0755 / FTU-1638 (12-7): admin notices.
+  ["Please retake your ID photos", "Vuelva a tomar las fotos de su identificación"],
+  ["We couldn't read your last ID photos. Stripe will ask for a new photo of your ID and a selfie.", "No pudimos leer sus últimas fotos de identificación. Stripe le pedirá una foto nueva de su identificación y una selfie."],
+  ["A warning from our team (no strike added)", "Una advertencia de nuestro equipo (sin falta agregada)"],
   ["{name} accepted your offer", "{name} aceptó su oferta"],
   ["{name} marked the job complete", "{name} marcó el trabajo como terminado"],
   ["Job complete", "Trabajo terminado"],

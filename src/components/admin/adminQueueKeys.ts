@@ -5,7 +5,7 @@
  * list without importing the screen itself. One key, one list, one number:
  * the nav badge, the Priority Alert and the pill all show its length.
  */
-export type SupportQueueFilter = "pending" | "resolved" | "all";
+export type SupportQueueFilter = "pending" | "resolved" | "dismissed" | "all";
 export const supportQueueKey = (filter: SupportQueueFilter) => ["admin-support", filter] as const;
 
 export type ReportQueueFilter = "pending" | "investigating" | "resolved" | "dismissed" | "all";

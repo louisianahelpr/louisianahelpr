@@ -113,6 +113,12 @@ export function ItemCard({ item, photoPath, miles, approximate, save: saveProp, 
   const { t } = useLanguage();
   const away = milesLabelShort(miles, approximate)?.replace(/^Under /, `${t("decl.card.under")} `).replace(/^About /, `${t("decl.card.about")} `) ?? null;
   const condition = CONDITION_LABEL[item.condition_stars] ? t(`decl.cond.${item.condition_stars}` as MsgKey) : null;
+  // Exec review 12-07 E9: a visitor with no location saw no place at all on a card ("Lightly used", "$89.95"). The
+  // item's town (area_label, already in the browse columns) fills the slot; the distance still wins when known.
+  const town = away ? null : item.area_label?.trim() || null;
+  const place = away ?? town;
+  // A distance always shows whole; a town gives way (truncates) like the condition does.
+  const townFit = "min-w-0 max-w-[60%] truncate";
   // A photo that fails to load drops out, leaving the icon under it (never a blank tile). The card-sized thumbnail
   // comes first (owner 10-31: pictures were slow while scrolling); if it fails, the full photo; then the icon.
   const [photoStage, setPhotoStage] = useState<PhotoStage>("card");
@@ -193,13 +199,14 @@ export function ItemCard({ item, photoPath, miles, approximate, save: saveProp, 
       <span className="block min-w-0 px-0.5 pt-2">
         {/* Owner 11-20 #7: the title shows in smart title case (display only). Site polish A5: two lines, then an ellipsis. */}
         <span data-card-title className="line-clamp-2 break-words text-ds-13 font-semibold leading-snug" title={displayTitle(item.title)}>{displayTitle(item.title)}</span>
-        {(condition || away) && (
+        {(condition || place) && (
           // "Like new · 16 mi" on ONE line. #45 (deep audit 2026-10-28): the distance always shows whole (it never
-          // shrinks); the condition gives way first.
-          <span data-card-place="" className="hidden min-w-0 text-ds-11 text-muted-foreground lg:flex" title={[condition, away].filter(Boolean).join(" · ")}>
+          // shrinks); the condition gives way first. With no distance the town shows ("Like new · Lafayette", E9).
+          <span data-card-place="" className="hidden min-w-0 text-ds-11 text-muted-foreground lg:flex" title={[condition, place].filter(Boolean).join(" · ")}>
             {condition && <span data-card-condition={item.condition_stars} title={condition} className="min-w-0 truncate">{condition}</span>}
-            {condition && away && <span data-card-sep="" className="shrink-0 whitespace-pre"> · </span>}
+            {condition && place && <span data-card-sep="" className="shrink-0 whitespace-pre"> · </span>}
             {away && <span data-card-away className="shrink-0 whitespace-nowrap">{away}</span>}
+            {town && <span data-card-town="" className={townFit}>{town}</span>}
           </span>
         )}
         {/* Owner 11-27 (polish audit #2, "One price, fee included"): ONE bold price, the buyer's total with the fee in
@@ -221,8 +228,10 @@ export function ItemCard({ item, photoPath, miles, approximate, save: saveProp, 
           )}
           {/* Deep audit 11-22 #17: phone cards never showed distance, though Free promises "Miles from 70501" and Near
               you says "see how far each item is". Below lg the short distance ends the price line (still two lines
-              under the photo, owner 11-14); from lg it is in the condition line above. Only when a distance is known. */}
+              under the photo, owner 11-14); from lg it is in the condition line above. With no distance known, the
+              item's town shows there instead (exec review 12-07 E9). */}
           {away && <span data-card-away-phone="" className="ml-auto shrink-0 whitespace-nowrap text-ds-11 text-muted-foreground lg:hidden">{away}</span>}
+          {town && <span data-card-town-phone="" className={`ml-auto ${townFit} text-ds-11 text-muted-foreground lg:hidden`}>{town}</span>}
         </span>
       </span>
       {/* D-NEW12 (lead 2026-10-30): the seller has a bundle discount on. Under the text, never a second photo tag.

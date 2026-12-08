@@ -141,9 +141,12 @@ export function refundTookItBack(request: RefundTookItBack | null | undefined): 
 export interface MyRefundTodo {
   request_id: string;
   order_id: string;
-  /** "seller": an open request to answer (by answer_by). "buyer": a part offer to answer (by offer_answer_by). */
+  /**
+   * "seller": an open request to answer (by answer_by). "buyer": a part offer to answer (by offer_answer_by).
+   * DEC-243 "returning": the item coming back waits on this side (due at the return's backstop).
+   */
   my_side: "buyer" | "seller";
-  status: "open" | "offered";
+  status: "open" | "offered" | "returning";
   due_at: string;
   title: string | null;
   item_count: number;

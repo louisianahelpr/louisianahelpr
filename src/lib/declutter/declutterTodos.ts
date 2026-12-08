@@ -105,16 +105,20 @@ export function declutterTodos(
     if (ordersWithRow.has(r.order_id)) continue;
     const what = r.title ? (r.item_count > 1 ? w("dt.more", `${r.title} + ${r.item_count - 1} more`, { title: r.title, n: r.item_count - 1 }) : r.title) : w("dt.yourOrder", "your order");
     ordersWithRow.add(r.order_id);
+    // DEC-243: a return waiting on this side (the seller confirms or collects; the buyer drops off or sends the address).
+    const returning = r.status === "returning";
     out.push({
       due,
       waiting: true,
       item: {
         id: `dr-${r.request_id}`,
         section: "declutter",
-        title: seller ? w("dt.refundReq", "Answer a refund request") : w("dt.refundOffer", "Answer the seller's refund offer"),
+        title: returning
+          ? (seller ? w("dt.returnSeller", "Get the item back and confirm it") : w("dt.returnBuyer", "Finish your part of the return"))
+          : seller ? w("dt.refundReq", "Answer a refund request") : w("dt.refundOffer", "Answer the seller's refund offer"),
         meta: `${side(seller)} · ${what} · ${by(due)}`,
         to: `/declutter?tab=${seller ? "selling" : "buying"}`,
-        action: seller ? w("dt.answerReq", "Answer request") : w("dt.answerOffer", "Answer offer"),
+        action: returning ? w("dt.openReturn", "Open return") : seller ? w("dt.answerReq", "Answer request") : w("dt.answerOffer", "Answer offer"),
       },
     });
   }

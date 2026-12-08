@@ -157,4 +157,12 @@ export const esDeclRefund: Record<keyof typeof enDeclRefund | keyof typeof enRef
   "drt.label.tracking": "Rastreo de la devolución",
   "drt.label.print": "Imprimir etiqueta de devolución",
   "drf.cx.feeDebt": "Como la venta no se hizo por su parte, se descuentan {amount} de su próximo pago de Declutter.",
+  // FTU-0818 / FTU-1166 / DEC-253.
+  "drt.dropQ": "¿Lo entregó?",
+  "drt.dropTells": "Con esta foto, {who} sabe que ya lo tiene de vuelta. Su reembolso se envía cuando {who} lo confirme.",
+  "drt.dropAlt": "El artículo donde lo dejó",
+  "drt.dropRetake": "Tomarla otra vez",
+  "drt.dropSend": "Enviar foto · ya lo devolví",
+  "drt.dropFrom": "Puede entregarlo desde el {day}.",
+  "drt.dropWhere": "Tome la foto en la dirección de {who}. Revisamos su ubicación, así que permítala cuando se lo pida.",
 };

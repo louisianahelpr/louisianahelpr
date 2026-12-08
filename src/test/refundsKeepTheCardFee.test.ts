@@ -807,7 +807,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // Fix queue 1203 Q4-10 DEC-137 (20261203191951): restated with ONE more read-only branch, the caller's own EXPIRED order
       // with no payment intent, summing its pending/succeeded/settled-by-hand declutter_refunds (a payment recorded after
       // the order closed). Still writes nothing; decides no amount or fee. PGlite: declutterRefundedCentsLatePay.pglite.mjs.
-      declutter_my_refunded_cents: "20261203191951_declutter_refunded_cents_late_pay.sql 06e8404a0fe7ce7a",
+      declutter_my_refunded_cents: "20261209171446_q4_46_declutter_refund_reads_and_notices.sql c8a0c32530d0c094", // DEC-233 (fix queue 12-03 Q4-46): a read; also counts a gift-only order's refund; records none
       // Q1928 gap 1 (20261102065446, lead PASS 067e16c1a5): the admin's read of a member's Declutter fee debts (names
       // declutter_refunds only to label each debt's reason) and the admin waiver, which clears a debt's REMAINING
       // amount under consume_fee_debt's lock. Neither records a refund nor decides a refund amount or fee.
@@ -826,15 +826,15 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // S016 (20261112075428, Shops audit 11-12): one more needs-you step (shop_order) dropped at claim when answered; no refund, amount or fee.
       // SHO-474 (20261206172242, fix queue Q1-27, read 12-6): the step_done check also covers the stored type 'shops_orders',
       // and the claim returns the fixed link '/shops/dashboard' for a Shops needs-you text; no refund, amount or fee.
-      sms_claim_due: "20261206172242_shops_accept_reminder_texts.sql 55a058f015c059f0",
+      sms_claim_due: "20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql a4a9f749e5c61dad", // DEC-242 (fix queue 12-03 Q4-46): texts the return and no-show answer reminders; no refund
       // 20261108200000 (Jobs audit 11-08, lander read): only adds work_status / job_updates to two SMS kind rows; no amount or fee.
-      sms_kind_for: "20261206172242_shops_accept_reminder_texts.sql 7b506491d716bdcb", // F508 (11-10) + S016 (11-12): two more needs-you titles; SHO-474 (12-6): the same row also matches type 'shops_orders'; no money in it
+      sms_kind_for: "20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql 781a58578831d976", // DEC-242 (fix queue 12-03 Q4-46): texts the return and no-show answer reminders; no refund
       // A3-85 (20261102002011, read by Builder 151): deadline reminders for an open offer or refund request; reads the
       // request's answer-by times, writes needs_you_reminder_sends and sends a notice of kind 'declutter_refunds'. No
       // refund row, amount or fee is read or written.
       // Part 3 F197/F198/F193 (20261109224952, Builder 6, 11-09): notice wording only, md5 == LIVE before; no amount (PGlite S1).
       // S016 (20261112075428): one more reminder branch (the shop's answer to a waiting Shops order); no refund, amount or fee.
-      sweep_needs_you_reminders: "20261206193852_shops_order_reminders_before_quiet_hours.sql 59037e7177078bf4", // SHO-226 (fix queue 12-03 Q2-04): only when a shop order reminder goes (a last call before quiet hours); still no refund
+      sweep_needs_you_reminders: "20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql 29027f5f31aaccb2", // DEC-242 / DEC-461 (fix queue 12-03 Q4-46): no-show and return reminders, refs on each notice; still no refund
       // Not a refund path: it only NAMES the notice kind 'declutter_refunds' (20261028162048 / 20261028171944), so
       // the touches() test matches it. It maps a notice title to a push switch and records nothing.
       // 20261029194046 restates it verbatim plus two smart-offer titles under declutter_offers; still records nothing.
@@ -950,7 +950,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // order's own payment held for review (not delivery_damage) holds the payout. Reads declutter_refunds' status only.
       declutter_payouts_due: "20261111211749_declutter_payout_waits_for_held_refund.sql 4b5b891fd69f5c69",
       // Board 141: reads what a full refund would return (keep_card_fee's own formula, for the screen); writes nothing.
-      declutter_full_refund_cents: "20261026155251_declutter_refund_requests.sql c6fc4e29fa827449",
+      declutter_full_refund_cents: "20261209171446_q4_46_declutter_refund_reads_and_notices.sql b7264ad70cbcd95e", // DEC-234 (fix queue 12-03 Q4-46): the shown amount now equals declutter_record_refund's keep_card_fee result; records none
       // Board 141: a party's view of the refund request; reads the settled refund row's amount and status only.
       // D2-5 (20261029224147): + admin_decided (the request ended with an admin decision); still reads the settled refund row's amount and status only.
       // D2-3 (20261029225634): + the request's photo_paths; still reads the settled refund row's amount and status only.

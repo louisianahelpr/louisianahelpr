@@ -161,6 +161,15 @@ export const enDeclRefund = {
   "drt.label.print": "Print return label",
   // Q4-18 DEC-174: a seller-fault cancel leaves the card fee as the seller's debt (declutter_seller_fee_debts).
   "drf.cx.feeDebt": "Since the sale fell through on your side, {amount} comes out of your next Declutter payout.",
+  // FTU-0818 / FTU-1166: the return drop-off photo is checked in a sheet before it is sent.
+  "drt.dropQ": "Dropped it off?",
+  "drt.dropTells": "This photo tells {who} it's back. Your refund is sent once {who} confirms.",
+  "drt.dropAlt": "The item where you left it",
+  "drt.dropRetake": "Retake",
+  "drt.dropSend": "Send photo · it's back",
+  // DEC-253: the drop-off photo waits for the seller's day, and says the location is checked.
+  "drt.dropFrom": "You can drop it off from {day}.",
+  "drt.dropWhere": "Take the photo at {who}'s address. We check your location, so allow it when asked.",
 } as const;
 
 addEnglish(enDeclRefund);

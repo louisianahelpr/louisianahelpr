@@ -307,7 +307,7 @@ jobs:
           ROLLBACK;
           SQL
           )
-          if ! echo "$CANARY" | grep -q "^zz_rowtype_canary(zz_rowtype_canary_t) zz_rowtype_canary_t authenticated$"; then
+          if ! grep -q "^zz_rowtype_canary(zz_rowtype_canary_t) zz_rowtype_canary_t authenticated$" <<<"$CANARY"; then
             echo "::error::the check did not flag its canary (got: ${CANARY:-no rows}) — it cannot fail here, so a clean answer would mean nothing"
             exit 1
           fi
@@ -345,7 +345,7 @@ jobs:
           ROLLBACK;
           SQL
           )
-          if ! echo "$CANARY" | grep -q "^zz_unscoped_canary(uuid)|authenticated|f$"; then
+          if ! grep -q "^zz_unscoped_canary(uuid)|authenticated|f$" <<<"$CANARY"; then
             echo "::error::the inventory did not flag its unscoped canary — it cannot fail here, so a clean answer would mean nothing"
             exit 1
           fi

@@ -20,6 +20,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { savedSellWork } from "@/lib/declutter/bunchSaved";
 import AppPage from "@/components/AppPage";
 import { ChoiceCard } from "@/components/ui/ChoiceCard";
+import { ListRow } from "@/components/ui/ListRow";
 import { SPACE } from "@/components/ui/designScale";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { useFeature } from "@/hooks/useFeature";
@@ -123,9 +124,9 @@ export default function DeclutterSellChooser() {
               {movingOut && <Link data-sell-choice="move" to={SELL_MOVE_PATH} className={MORE_LINK}><MoreText title={t("dsc.more.move")} line={t("dsc.more.moveLine")} /></Link>}
               <button type="button" data-sell-choice="helpr" onClick={() => setExplaining(true)} className={MORE_LINK}><MoreText title={t("sf.hl.title")} line={t("dsc.more.helprLine")} /></button>
               {manager && (
-                <button type="button" data-sell-choice="friend" aria-expanded={friend} onClick={() => setFriend((o) => !o)} className={MORE_LINK}>
+                <ListRow variant="flush" data-sell-choice="friend" aria-expanded={friend} onClick={() => setFriend((o) => !o)} className={MORE_LINK}>
                   <MoreText title={t("dsc.more.friend")} line={t("dsc.more.friendLine")} />
-                </button>
+                </ListRow>
               )}
               {wanted && <Link data-sell-choice="wanted" to={WANTED_POST_PATH} className={MORE_LINK}><MoreText title={t("dsl.wh.post")} line={t("dsc.more.wantedLine")} /></Link>}
             </nav>

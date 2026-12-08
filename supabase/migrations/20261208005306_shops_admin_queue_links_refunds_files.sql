@@ -1018,6 +1018,7 @@ DECLARE
   v_n    integer;
   v_who  record;  -- NEW (SHO-457)
   v_area text;    -- NEW (SHO-457)
+  v_msg  text;    -- NEW (SHO-457)
 BEGIN
   PERFORM public.require_feature('suggest_category');
   IF v_uid IS NULL OR NOT COALESCE(public.has_role(v_uid, 'admin'::app_role), false) THEN
@@ -1065,11 +1066,17 @@ BEGIN
        AND s.status = v_to AND s.reviewed_by = v_uid AND s.reviewed_at = now()
        AND s.user_id IS NOT NULL AND NOT COALESCE(public.is_test_subject(s.user_id), false)
   LOOP
-    PERFORM public.declutter_notify(v_who.user_id, 'info', 'About your category idea',
-      CASE WHEN p_approve
-        THEN format('Thanks for your idea. We''re adding "%s" to %s categories in an upcoming update.', v_row.suggestion, v_area)
-        ELSE format('Thanks for suggesting "%s". We''re not adding it right now.', v_row.suggestion) END,
-      CASE v_row.suggested_in WHEN 'jobs' THEN '/jobs' WHEN 'declutter' THEN '/declutter' ELSE '/shops' END);
+    v_msg := CASE WHEN p_approve
+      THEN format('Thanks for your idea. We''re adding "%s" to %s categories in an upcoming update.', v_row.suggestion, v_area)
+      ELSE format('Thanks for suggesting "%s". We''re not adding it right now.', v_row.suggestion) END;
+    -- A Declutter idea is filed under the Declutter listings switch by name (declutterNoticeKinds.test.ts); a Jobs or
+    -- Shops idea keeps 'info' and its own screen's link (declutter_notice_type files a /shops link under Shops).
+    IF v_row.suggested_in = 'declutter' THEN
+      PERFORM public.declutter_notify(v_who.user_id, 'declutter_listings', 'About your category idea', v_msg, '/declutter');
+    ELSE
+      PERFORM public.declutter_notify(v_who.user_id, 'info', 'About your category idea', v_msg,
+        CASE v_row.suggested_in WHEN 'jobs' THEN '/jobs' ELSE '/shops' END);
+    END IF;
   END LOOP;
 
   INSERT INTO public.admin_audit_log (admin_id, action, target_type, target_id, details)

@@ -7,7 +7,7 @@
  * The tests here pin the migrations' text and the client halves.
  *
  * @mutate supabase/migrations/20261206163412_helpr_block_waives_cancel_fee.sql |     IF v_helpr_blocks THEN\n      INSERT INTO public.job_cancel_id_waivers | IF false THEN\n      INSERT INTO public.job_cancel_id_waivers
- * @mutate supabase/migrations/20261206163413_unverified_arrival_keeps_noshow_and_cancel.sql |   IF v_verified_at IS NOT NULL OR v_poster_confirmed_at IS NOT NULL OR v_helper_completed_at IS NOT NULL THEN |   IF v_arrived_at IS NOT NULL OR v_helper_completed_at IS NOT NULL THEN
+ * @mutate supabase/migrations/20261208010500_q4_25_notices_say_what_happened.sql |   IF v_verified_at IS NOT NULL OR v_poster_confirmed_at IS NOT NULL OR v_helper_completed_at IS NOT NULL THEN |   IF v_arrived_at IS NOT NULL OR v_helper_completed_at IS NOT NULL THEN
  * @mutate src/pages/posts/postedJobCard/steps/InProgressStep.tsx |     !arrivalEstablished(job) && |     !job.helper_arrived_at &&
  * @mutate supabase/migrations/20261206163414_no_show_alert_reaches_hired_helpr.sql |       AND j.status IN ('accepted', 'in_progress') |       AND j.status = 'accepted'
  * @mutate src/components/notificationPanel/quickActions.ts |     return { label: seeApplicantsLabel, href: destinationOf(n) ?? "/posts" }; |     return { label: postAgainLabel, href: "/post-job" };
@@ -24,6 +24,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { blankComments, blankSqlComments } from "../helpers/blankNonCode";
+import { newestFunction } from "../helpers/parityReaders";
 import { quickActionFor } from "@/components/notificationPanel/quickActions";
 import { accountStanding, STANDING_LADDERS } from "@/components/profile/accountStanding";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
@@ -223,13 +224,17 @@ describe("Q1-23 cancellations, no-shows and expired listings", () => {
   });
 
   it("JOB-254: a bare I've arrived claim no longer takes away the poster's No-show or Cancel", () => {
-    const m = sql("supabase/migrations/20261206163413_unverified_arrival_keeps_noshow_and_cancel.sql");
+    // The newest job_work_started (JOB-254's file), read by name so a later restatement is followed.
+    const jws = newestFunction("job_work_started").file;
+    const m = sql(jws.includes("/") ? jws : `supabase/migrations/${jws}`);
     const started = m.slice(m.indexOf("CREATE OR REPLACE FUNCTION public.job_work_started"), m.indexOf("CREATE OR REPLACE FUNCTION public.report_helper_no_show"));
     expect(started).toContain("j.helper_arrival_verified_at IS NOT NULL");
     expect(started).not.toContain("poster_confirmed_arrival_at"); // Q423: the poster's own tap is never evidence in their cancel
     expect(started).not.toContain("helper_arrived_at");
     expect(started).toContain("t.status IN ('working', 'done')");
-    const report = m.slice(m.indexOf("CREATE OR REPLACE FUNCTION public.report_helper_no_show"));
+    // Q4-25 (20261208010500) restates report_helper_no_show with only its warning words changed: read the newest.
+    const n = sql("supabase/migrations/20261208010500_q4_25_notices_say_what_happened.sql");
+    const report = n.slice(n.indexOf("CREATE OR REPLACE FUNCTION public.report_helper_no_show"), n.indexOf("CREATE OR REPLACE FUNCTION public.declutter_save_card"));
     expect(report).toContain("IF v_verified_at IS NOT NULL OR v_poster_confirmed_at IS NOT NULL OR v_helper_completed_at IS NOT NULL THEN");
     expect(report).not.toMatch(/IF v_arrived_at IS NOT NULL OR/);
     // GUARD 0b is kept.

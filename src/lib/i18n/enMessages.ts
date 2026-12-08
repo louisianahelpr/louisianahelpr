@@ -322,6 +322,10 @@ export const enMessages = {
   "msg.shop.close": "Close",
   "msg.shop.sending": "Sending…",
   "msg.shop.send": "Send",
+  // FTU-0457: the inbox menu selects conversations, not messages.
+  "msg.selectConversations": "Select conversations",
+  // FTU-0475: the inbox reads only the newest messages for now.
+  "msg.olderNotShown": "Older conversations aren't shown here yet.",
 } as const;
 
 addEnglish(enMessages);

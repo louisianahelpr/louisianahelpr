@@ -1,3 +1,4 @@
+import { INBOX_MESSAGE_WINDOW, markInboxWindow } from "./inboxWindow";
 import { jobIsExpiredListing } from "@/lib/expiredListingInThread";
 import type { MutableRefObject } from "react";
 import { formatName } from "@/lib/utils";
@@ -224,7 +225,7 @@ export async function fetchConversations(
       .select("*")
       .or(`sender_id.eq.${uid},receiver_id.eq.${uid}`)
       .order("created_at", { ascending: false })
-      .limit(200),
+      .limit(INBOX_MESSAGE_WINDOW),
     unreadRowsQuery(uid, "*"),
   ]);
 
@@ -232,6 +233,8 @@ export async function fetchConversations(
   // A team-thread row's NULL job becomes its `team:<user>` key here, once, so
   // the grouping below treats it like any other thread (src/lib/teamThread.ts).
   const windowRows = unwrap(msgsRes) ?? [];
+  // FTU-0475: a full window means older threads may be missing; the list says so (inboxWindow.ts).
+  markInboxWindow(windowRows.length >= INBOX_MESSAGE_WINDOW);
   const seen = new Set(windowRows.map((m) => m.id));
   const olderUnread = (unwrap(unreadRes) as unknown as typeof windowRows | null ?? []).filter((m) => !seen.has(m.id));
   const msgs = [...windowRows, ...olderUnread]

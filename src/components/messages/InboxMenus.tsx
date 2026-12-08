@@ -2,7 +2,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import { RoundIconButton } from "@/components/ui/RoundIconButton";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enScreens";
-import { Archive, Check, CheckSquare, ListFilter, Menu, Pin } from "lucide-react";
+import { Check, CheckSquare, ListFilter, Menu, Pin } from "lucide-react";
 import "@/lib/i18n/enMessages";
 import {
   DropdownMenu,
@@ -22,11 +22,6 @@ export interface InboxViewItemsProps {
   canSelect: boolean;
   onSelect: () => void;
   onPinned: () => void;
-  /** Also refetches: allConversations is capped to the 200 most recent messages
-      across every thread (fetchConversations), so a thread archived long ago (or
-      before this device's cache was populated) needs a fresh fetch to resolve.
-      Still not a guarantee for very old archives. */
-  onRecentlyDeleted: () => void;
 }
 
 /* Both views are wired to real data: Pinned reads the existing swipe-to-pin
@@ -38,22 +33,21 @@ export interface InboxViewItemsProps {
    no owner-approved design for what "status" means for a two-party thread
    (unlike Activity's single-sided job status), so a toast-only entry was pure
    dead-end UI. Re-add if/when that's designed. */
-function InboxViewItems({ canSelect, onSelect, onPinned, onRecentlyDeleted }: InboxViewItemsProps) {
+/* FTU-0457 (first-time user audit 12-03): the menu offered "Archived" too, beside the Archived chip (owner-approved
+   2026-11-20) that is always on the row. One way in now: the chip. And "Select messages" selected conversations, so it
+   says so. */
+function InboxViewItems({ canSelect, onSelect, onPinned }: InboxViewItemsProps) {
   return (
     <>
       {canSelect && (
         <DropdownMenuItem onClick={onSelect}>
           <CheckSquare className="w-4 h-4 mr-2" />
-          {wordInLang("msg.selectMessages", "Select messages")}
+          {wordInLang("msg.selectConversations", "Select conversations")}
         </DropdownMenuItem>
       )}
       <DropdownMenuItem onClick={onPinned}>
         <Pin className="w-4 h-4 mr-2" />
         {wordInLang("msg.pinned", "Pinned")}
-      </DropdownMenuItem>
-      <DropdownMenuItem onClick={onRecentlyDeleted}>
-        <Archive className="w-4 h-4 mr-2" />
-        {t("msg.viewDeleted")}
       </DropdownMenuItem>
     </>
   );

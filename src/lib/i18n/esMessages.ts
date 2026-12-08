@@ -311,4 +311,6 @@ export const esMessages: Record<keyof typeof enMessages, string> = {
   "msg.shop.close": "Cerrar",
   "msg.shop.sending": "Enviando…",
   "msg.shop.send": "Enviar",
+  "msg.selectConversations": "Seleccionar conversaciones",
+  "msg.olderNotShown": "Las conversaciones más antiguas todavía no se muestran aquí.",
 };

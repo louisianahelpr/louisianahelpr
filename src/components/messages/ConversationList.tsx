@@ -203,9 +203,8 @@ export function ConversationList({
     </button>
   );
 
-  /* The views both menus open (InboxMenus.tsx); Recently Deleted refetches on open (see onRecentlyDeleted there). */
-  const inboxViewItems = { canSelect: hasThreads, onSelect: enterSelectMode, onPinned: () => setInboxFilter("pinned"),
-    onRecentlyDeleted: () => { setInboxFilter("recentlyDeleted"); if (userId) void loadConversations(userId); } };
+  /* The views both menus open (InboxMenus.tsx). FTU-0457: the archive is the Archived chip's, not a menu item too. */
+  const inboxViewItems = { canSelect: hasThreads, onSelect: enterSelectMode, onPinned: () => setInboxFilter("pinned") };
 
   /* Everything in the cluster that is NOT the magnifier. Stays mounted in both
      states — see the `expandingSearch` contract on ScreenHeaderRow. */

@@ -35,6 +35,7 @@ function InboxLeadOr({ lead: LeadPanel, children }: { lead: InboxLeadPanel | nul
   return LeadPanel ? <LeadPanel empty={children} /> : <>{children}</>;
 }
 import { THREAD_AGE_OUT_DAYS } from "./threadAgeOut";
+import { inboxWindowFull } from "@/pages/messages/messagesData/inboxWindow";
 
 /**
  * The inbox list body (Q806 god-component split, 11-05): loading / error / empty states, the hidden-unread bar,
@@ -237,6 +238,13 @@ export function ConversationListBody({
               {agedOutCount === 1
                 ? `1 finished conversation is older than ${THREAD_AGE_OUT_DAYS} days and is tucked away. It's still here — search for the person or the job to open it.`
                 : `${agedOutCount} finished conversations are older than ${THREAD_AGE_OUT_DAYS} days and are tucked away. They're still here — search for the person or the job to open one.`}
+            </p>
+          )}
+          {/* FTU-0475: the inbox reads only the newest messages, so a very old thread can be missing. Said plainly
+              until the list pages its threads from the server. */}
+          {!loading && !searchQuery.trim() && inboxWindowFull() && (
+            <p data-inbox-window-note="" className="font-sans text-ds-12 leading-snug px-3 py-2" style={{ color: "hsl(var(--olivewood) / 0.7)" }}>
+              {t("msg.olderNotShown")}
             </p>
           )}
           {/* ── THE HIDDEN-UNREAD BANNER ────────────────────────────────────

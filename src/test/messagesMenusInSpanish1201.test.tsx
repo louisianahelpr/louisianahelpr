@@ -37,7 +37,7 @@ describe("audit 12-1 #53: chat and inbox menus in Spanish", () => {
   });
 
   it("every new word has a Spanish twin with the same blanks", () => {
-    const keys = Object.keys(enMessages).filter((k) => /^msg\.(mt|vd|tab)\.|^msg\.(blockUser|selectMessages|pinned)$/.test(k));
+    const keys = Object.keys(enMessages).filter((k) => /^msg\.(mt|vd|tab)\.|^msg\.(blockUser|selectMessages|selectConversations|pinned)$/.test(k));
     expect(keys.length).toBeGreaterThan(30);
     for (const k of keys) {
       const w = (esMessages as Record<string, string>)[k];
@@ -80,7 +80,7 @@ describe("audit 12-1 #53: chat and inbox menus in Spanish", () => {
     expect(header).toContain('wordInLang("msg.mt.muteItem", "Mute notifications…")');
     expect(header).toContain('wordInLang("msg.blockUser", "Block user")');
     const menus = src("src/components/messages/InboxMenus.tsx");
-    expect(menus).toContain('wordInLang("msg.selectMessages", "Select messages")');
+    expect(menus).toContain('wordInLang("msg.selectConversations", "Select conversations")'); // FTU-0457
     expect(menus).toContain('wordInLang("msg.pinned", "Pinned")');
     expect(menus).toContain("wordInLang(`msg.tab.${key}`, INBOX_TAB_LABEL[key])");
   });

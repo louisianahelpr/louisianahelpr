@@ -15,7 +15,7 @@ reports coverage against THIS file, not against the route list.
 | Surface class | Unit | Count |
 |---|---|---:|
 | Routes (non-redirect) | route | 80 |
-| Redirect-only routes | route | 5 |
+| Redirect-only routes | route | 10 |
 | `?tab=` variants | variant | 35 |
 | `?view=` variants | variant | 30 |
 | Overlay surfaces | **instance** | 272 |
@@ -28,9 +28,9 @@ reports coverage against THIS file, not against the route list.
 | Admin components (components/admin + pages/admin/Admin*) | **file** | 208 |
 | Email templates | **exported template** | 28 |
 | Notification types (defined in notification_type_pref_map) | type | 32 |
-| **Navigable surfaces** (places a person can stand) | mixed | **962** |
+| **Navigable surfaces** (places a person can stand) | mixed | **967** |
 | **Copy surfaces** (strings a person may read) | mixed | **1401** |
-| **Total auditable surface** | mixed | **2363** |
+| **Total auditable surface** | mixed | **2368** |
 
 **Two totals, because they are two different jobs.** A route, a dialog, a form
 step is somewhere a person can *be*, and auditing it means opening it and forcing
@@ -68,7 +68,7 @@ they differ, the reason is understood:
 | Class | This script | Independent agent | Status |
 |---|---|---|---|
 | Real routes | 80 | 34 | agree |
-| Redirect-only routes | 5 | 14 | agree |
+| Redirect-only routes | 10 | 14 | agree |
 | Admin `?view=` | 30 | 24 | agree |
 | Overlay surfaces | 272 | 130 | agree within method (script counts every menu instance) |
 | Forms | 157 | ~38 | agree |
@@ -169,6 +169,11 @@ database and `lh-notifications` must correct it from there.
 - [ ] `/settings`
 - [ ] `/profile/security`
 - [ ] `/quotes`
+- [ ] `/jobs/new`
+- [ ] `/jobs/post`
+- [ ] `/job/new`
+- [ ] `/new-job`
+- [ ] `/post-a-job`
 
 ## `?tab=` variants
 

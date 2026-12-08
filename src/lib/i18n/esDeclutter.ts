@@ -471,4 +471,5 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.mf.addZip": "Agregue su código postal",
   "decl.mv.noneBoughtHow": "Compre a vecinos cerca de usted. Paga en la app y luego lo recoge o se lo llevan. Al vendedor se le paga después de la entrega.",
   "decl.item.deliveredAlone": "¿Lo quiere a domicilio? Un Helpr de la zona se lo puede llevar, con precio según el tamaño:",
+  "decl.item.heldListPrice": "Precio de lista ",
 };

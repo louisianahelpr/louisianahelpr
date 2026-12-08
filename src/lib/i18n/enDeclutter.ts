@@ -345,6 +345,7 @@ export const enDeclutter = {
   "decl.mv.noneBoughtHow": "Buy from neighbors near you. You pay in the app, then pick it up or have it brought to you. The seller is paid after the handover.",
   // FTU-1053 (fix queue 1203, Q4-44): on a phone the buy buttons are a bar at the bottom, so this line reads on its own.
   "decl.item.deliveredAlone": "Want it delivered? A local Helpr can bring it, priced by size:",
+  "decl.item.heldListPrice": "List price ", // DEC-051 (Q4-44): read before the struck list price beside the held offer price
 } as const;
 
 addEnglish(enDeclutter);

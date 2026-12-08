@@ -11,7 +11,6 @@ import { PRICE_PAID, TYPE } from "@/components/ui/designScale";
 import { useLanguage } from "@/lib/i18n/language";
 import { buyerPriceLabel, oneItemTotalDollars } from "./BuyerPrice";
 import { myHoldOn } from "./DeclutterYourOffer";
-import "@/lib/i18n/enItemPage";
 import "@/lib/i18n/enDeclutter";
 
 export function ItemHeaderPrice({ it, isSeller, dropped, signedIn }: { it: DeclutterItem; isSeller: boolean; dropped: boolean; signedIn: boolean }) {
@@ -25,7 +24,7 @@ export function ItemHeaderPrice({ it, isSeller, dropped, signedIn }: { it: Declu
       <span data-item-base-price="" data-item-held-price="" className={`${TYPE.xl} ${PRICE_PAID}`}>
         {oneItemTotalDollars(heldCents)}
         <span className="ml-2 text-ds-13 font-medium tabular-nums text-muted-foreground">
-          <span className="sr-only">{t("ip.heldListPrice")}</span>
+          <span className="sr-only">{t("decl.item.heldListPrice")}</span>
           <s aria-hidden data-item-held-list-price="">{buyerPriceLabel(it.current_price_cents)}</s>
         </span>
       </span>

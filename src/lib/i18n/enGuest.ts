@@ -13,6 +13,9 @@ export const enGuest = {
   "g.makeOffer": "Make offer",
   "g.buyNow": "Buy now",
   "g.signUpAsk": "Sign up to ask for it",
+  // Exec review 12-07 E10: a guest on a free item (DeclutterGuestFreeHow).
+  "g.freeHow": "Free to ask. {giver} picks who gets it, so it’s not first come, first served.",
+  "g.theGiver": "The giver",
   "g.trades": "Log in and list an item to offer a trade.",
   "g.want.offer": "Log in to see your offer",
   "g.want.order": "Log in to see your order",

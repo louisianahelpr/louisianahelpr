@@ -55,7 +55,7 @@ import { DeclutterMovingSaleNote } from "./DeclutterMovingSaleNote";
 import { DeclutterItemRows, NewestItemsRow, SoldItemCard } from "./DeclutterItemRows";
 import { BundleLine, BundleSaveBox, useBundleSummary } from "./DeclutterBundleRow";
 import { DeclutterQuestions } from "./DeclutterQuestions";
-import { DeclutterGuestAskReport, DeclutterGuestJoin, DeclutterGuestSeller, DeclutterSignedOutOwner, useSignedOutOwner } from "./DeclutterGuest";
+import { DeclutterGuestAskReport, DeclutterGuestFreeHow, DeclutterGuestJoin, DeclutterGuestSeller, DeclutterSignedOutOwner, useSignedOutOwner } from "./DeclutterGuest";
 import { ItemPickupBlock } from "./ItemPickupBlock";
 import { PriceDropBanner } from "./DeclutterPriceDrop";
 import { nextPriceDrop, sellerStateStopsDrops } from "@/lib/declutter/priceDrop";
@@ -395,6 +395,8 @@ export default function ItemView({ itemId }: { itemId: string }) {
                 <span data-item-trades="" className="inline-flex items-center rounded-full border border-border bg-card px-3 py-1 text-ds-13 font-medium text-foreground">{t("decl.card.trades")}</span>
               )}
               </div>
+              {/* Exec review 12-07 E10: a guest on a free item reads that asking is a request and the giver picks. */}
+              {free && canAct && !user && !signedOutOwner && <DeclutterGuestFreeHow itemId={it.id} />}
             </div>
             {/* Owner 11-20 #5: one tidy row of small icon + words under the condition chip, in place of three stacked
                 lines in three styles: Buyer protection (its words open under the row), the place with porch pickup, and

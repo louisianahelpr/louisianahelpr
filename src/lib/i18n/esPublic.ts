@@ -88,6 +88,8 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.helprs.loadFailed": "No pudimos cargar los Helprs.",
   "pub.helprs.moreSkills": "Más oficios",
   "pub.helprs.fewerSkills": "Menos oficios",
+  "pub.helprs.moreCardSkills": "+{n} más",
+  "pub.helprs.fewerCardSkills": "Menos",
   "pub.helprs.showMore": "Ver más Helprs",
   "pub.retryBody": "Intente de nuevo. Si sigue igual, el problema es nuestro, no suyo.",
   "pub.jobsLoadFailed": "No pudimos cargar los trabajos.",

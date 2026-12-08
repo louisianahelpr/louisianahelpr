@@ -1195,7 +1195,7 @@ describe("the photo-first Declutter item page", () => {
     });
 
     // #3: a photo whose shape is not the 4:3 frame (a tall one) sits on its own blurred, darkened copy, not grey bars.
-    // @mutate src/components/declutter/DeclutterGallery.tsx |     const off = w > 0 && h > 0 && Math.abs(w / h - FRAME_RATIO) / FRAME_RATIO > 0.03; |     const off = false;
+    // @mutate src/components/declutter/DeclutterGallery.tsx |     const off = w > 0 && h > 0 && Math.abs(w / h - frame) / frame > 0.03; |     const off = false;
     // @mutate src/components/declutter/DeclutterGallery.tsx |                 onLoad={measure(url)}\n |
     it("#3: a portrait photo gets the blurred backdrop from sm (shown whole); a 4:3 photo gets none", async () => {
       state.photos = [0, 1].map((i) => ({ id: `p${i}`, item_id: ID, storage_path: `a/${i}.jpg`, position: i }));

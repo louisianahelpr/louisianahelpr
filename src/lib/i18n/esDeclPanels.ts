@@ -578,6 +578,8 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbuy.nx.wasThere": "Yo sí fui",
   "pb.words.porch": "El vendedor lo deja en su porche u otro lugar seguro. No hace falta verse.",
   "pb.words.pickup_home": "Usted lo recoge en la puerta del vendedor.",
+  "pb.waysError": "No pudimos cargar cómo puede recibirlo.",
+  "pb.deliveryPriced": "Precio según el tamaño y las millas por carretera.",
   // FTU-0825 (fix queue 12-03 Q3-43)
   "dpd.onWaySent": "El vendedor sabe que va en camino.",
   "dpd.onWay": "Voy en camino",

@@ -253,7 +253,7 @@ export function DeclutterQuestions({
     mutationFn: (text: string) => askQuestion(itemId, text),
     onSuccess: () => {
       setQuestion("");
-      toast(t("dq.questionPosted"));
+      toast(t("dq.questionPostedTold"));
       void qc.invalidateQueries({ queryKey: ["declutter", "questions", itemId] });
     },
   });

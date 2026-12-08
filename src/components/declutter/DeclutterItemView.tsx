@@ -239,7 +239,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
   // never an all-in total a member reads as the delivery charge ("from $70.20" on a $40 chair).
   const deliveredLine = canAct && !free ? (
     <div data-item-delivered="" className="space-y-1">
-      <p className="text-sm text-muted-foreground">{t("decl.item.delivered")}</p>
+      <p className="text-sm text-muted-foreground">{t("decl.item.deliveredAlone")}</p>
       <DeliveryPriceList quote={null} size={it.delivery_size} />
     </div>
   ) : null;
@@ -251,7 +251,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
     {canAct && user && !free && it.status === "live" && <Suspense fallback={null}><OfferTradeButton item={it} userId={user.id} /></Suspense>}
     {/* BUY-16: a guest signs up (or logs in) to buy, offer or ask, and comes back here. */}
     {signedOutOwner && <DeclutterSignedOutOwner />}
-    {canAct && !user && !signedOutOwner && <DeclutterGuestJoin free={free} offers={it.accepts_offers !== false} trades={!free && it.accepts_trades === true} footer={deliveredLine} />}
+    {canAct && !user && !signedOutOwner && <DeclutterGuestJoin free={free} offers={it.accepts_offers !== false} reserved={it.status === "reserved"} trades={!free && it.accepts_trades === true} footer={deliveredLine} />}
   </>);
   const urls = (photos.data ?? []).map((p) => photoPublicUrl(p.storage_path));
   // B67 (DECL-ITEM-SPEED): the frame shows a resized WebP (462 -> 124 KB measured on a live photo), the viewer the original.
@@ -559,6 +559,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
             sellerId={it.seller_id}
             guest={!user}
             porchOk={it.porch_ok !== false}
+            deliveryAlways={canAct && !free}
             areaLabel={it.area_label}
             free={free}
             isSeller={isSeller}

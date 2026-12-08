@@ -343,6 +343,8 @@ export const enDeclutter = {
   "decl.item.askShort": "Ask",
   // Fix queue 12-03 Q3-48 FTU-1149 / FTU-1078: Buying's never-bought empty card says how buying works.
   "decl.mv.noneBoughtHow": "Buy from neighbors near you. You pay in the app, then pick it up or have it brought to you. The seller is paid after the handover.",
+  // FTU-1053 (fix queue 1203, Q4-44): on a phone the buy buttons are a bar at the bottom, so this line reads on its own.
+  "decl.item.deliveredAlone": "Want it delivered? A local Helpr can bring it, priced by size:",
 } as const;
 
 addEnglish(enDeclutter);

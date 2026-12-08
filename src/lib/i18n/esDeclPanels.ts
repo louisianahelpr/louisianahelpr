@@ -683,6 +683,6 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dpk.w.giver": "Las horas de recogida de quien lo regala",
   "dbuy.end.saleCancelledBack": "Esta venta se canceló. {amount} le vuelve por donde pagó.",
   "dbuy.end.saleCancelledByBack": "El vendedor canceló esta venta. {amount} le vuelve por donde pagó.",
-  "dbuy.end.saleCancelledBackStruck": "No llegó a recoger, así que esta venta se canceló. {amount} le vuelve por donde pagó. La comisión no se devuelve, y esto contó como una falta.",
+  "dbuy.end.saleCancelledBackStruck": "No llegó a recoger, así que esta venta se canceló. {amount} le vuelve por donde pagó. Esto contó como una falta.",
   "dbuy.nx.byStrike": "Si no reserva una hora para entonces, el pedido se cancela y cuenta como una falta.",
 };

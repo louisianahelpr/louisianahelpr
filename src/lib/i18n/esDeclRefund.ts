@@ -156,5 +156,5 @@ export const esDeclRefund: Record<keyof typeof enDeclRefund | keyof typeof enRef
   "drt.label.how": "Imprima la etiqueta, péguela al paquete y déjelo en el correo. Usted no la paga.",
   "drt.label.tracking": "Rastreo de la devolución",
   "drt.label.print": "Imprimir etiqueta de devolución",
-  "drf.cx.feeDebt": "La comisión de tarjeta de {amount} se descuenta de su próximo pago de Declutter.",
+  "drf.cx.feeDebt": "{amount} de esta venta se descuenta de su próximo pago de Declutter.",
 };

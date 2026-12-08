@@ -176,20 +176,33 @@ const GiftPlanner = lazyWithPreload(() => import("./pages/info/giftGuides/fun/Gi
 const Printables = lazyWithPreload(() => import("./pages/info/giftGuides/printables/Printables"));
 const LegalFullText = lazyWithPreload(() => import("./pages/info/LegalFullText"));
 const Support = lazyWithPreload(() => import("./pages/info/Support"));
+// lazyWithPreload so a cold /helprs takes it at once (COLD_ROUTE_PAGES); a plain lazy() suspended its first render.
+const ProtectedRoute = lazyWithPreload(() => import("./components/ProtectedRoute"));
 /**
  * A cold load's own page starts its import HERE, as this file runs, so the import has answered before the first render
  * and lazyWithPreload draws the page as itself: no route fallback, no retry for React to hold 500 ms (Builder 2,
  * 11-15; cwv-lab signed-in /jobs, Slow 4G + 4x, 375). The entry has already downloaded the chunk (routePreload.ts), so
  * this only takes the module. Only routes measured faster are listed. Guard: src/lib/lazyWithPreload.test.tsx.
  */
-const COLD_ROUTE_PAGES: Record<string, { preload: () => void }> = { "/jobs": JobsPage };
-if (typeof window !== "undefined") COLD_ROUTE_PAGES[window.location.pathname.replace(/(.)\/+$/, "$1")]?.preload();
+const COLD_ROUTE_PAGES: Record<string, { preload: () => void }> = {
+  "/jobs": JobsPage,
+  // Exec review 12-07 E2: these drew the blank route fallback (a white screen) on a cold load, 0.2-1.4 s live.
+  "/fees": Fees,
+  "/safety": Safety,
+  "/support": Support,
+  "/helprs": { preload: () => (ProtectedRoute.preload(), FindHelprs.preload()) },
+};
+if (typeof window !== "undefined") {
+  COLD_ROUTE_PAGES[window.location.pathname.replace(/(.)\/+$/, "$1")]?.preload();
+  // The 404 page: api/share.ts marks an unknown address's #root (no path names it); the entry already started it.
+  if (document.querySelector("#root[data-lh-404]")) NotFound.preload();
+}
 // The gift guides and the Holiday Hub, keyed by pattern (guide speed 1124; src/boot/coldPatternPages.ts).
 preloadColdPatternPage([[COLD_GUIDE_PAGE, GiftGuides], [COLD_HUB_PAGE, HolidayHub]]);
 
 // Lazy load less-critical global components and the route wrappers.
 const StrikeBanner = optionalLazy(() => import("./components/StrikeBanner"), "StrikeBanner");
-const ProtectedRoute = lazy(() => import("./components/ProtectedRoute"));
+
 // B90: Admin's page chunk starts WITH its gate, not a round later (AdminRoute still decides; see boot/profileRoute.ts).
 const AdminRoute = lazy(() => (Admin.preload(), import("./components/AdminRoute")));
 

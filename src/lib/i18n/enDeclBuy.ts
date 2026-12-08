@@ -454,7 +454,7 @@ export const enDeclBuy = {
   "dso.moveOnce": "You can ask for a new time once.",
   // DEC-211 / FTU-0985 / FTU-1164 (audit 12-03): the buyer's choice after no Helpr took the delivery (DeclutterNoHelpr).
   "dnh.title": "No Helpr took your delivery.",
-  "dnh.body": "The {delivery} you paid for delivery is coming back to your card. Now book a time to pick it up at the seller's home by {date}, or cancel the sale. Once you book a time, the sale goes ahead.",
+  "dnh.body": "The {delivery} you paid for delivery is coming back to you the way you paid. Now book a time to pick it up at the seller's home by {date}, or cancel the sale. Once you book a time, the sale goes ahead.",
   "dnh.noTruck": "No truck? Book a Helpr to move it",
   "dnh.cancelBtn": "Cancel and get {refund} back",
   "dnh.sheetTitle": "Cancel this sale?",

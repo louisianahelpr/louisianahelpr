@@ -108,7 +108,7 @@ describe("the buyer's checkout and order cards follow the member's language, at 
     // Dates in Spanish ("15 nov"), not "Nov 15".
     expect(text).not.toMatch(/Nov\s15/);
     expect(refundStanding("declined")).toBe("Entregado. El vendedor rechazó su reembolso.");
-    expect(refundStanding("agreed", false, { refund_cents: 2000, refund_status: "succeeded" } as never)).toBe("Reembolso parcial: $20 de vuelta a su tarjeta.");
+    expect(refundStanding("agreed", false, { refund_cents: 2000, refund_status: "succeeded" } as never)).toBe("Reembolso parcial: $20 de vuelta a usted."); // FTU-1155: a part refund may go back to a gift balance
     expect(giftSplitWords(null)).toBe("Su tarjeta de regalo paga primero. Lo que falte va a su tarjeta.");
   });
 

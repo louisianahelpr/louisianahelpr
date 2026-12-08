@@ -572,7 +572,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dp.dropRuleBuyer": "Cada tarde puede bajar cerca de un {pct}% hasta llegar a un precio que eligió el vendedor.",
   "dso.moveOnce": "Puede pedir una hora nueva una sola vez.",
   "dnh.title": "Ningún Helpr tomó su entrega.",
-  "dnh.body": "Los {delivery} que pagó por la entrega vuelven a su tarjeta. Ahora reserve una hora para recogerlo en la casa del vendedor antes del {date}, o cancele la venta. Cuando reserve una hora, la venta sigue adelante.",
+  "dnh.body": "Los {delivery} que pagó por la entrega le vuelven por donde pagó. Ahora reserve una hora para recogerlo en la casa del vendedor antes del {date}, o cancele la venta. Cuando reserve una hora, la venta sigue adelante.",
   "dnh.noTruck": "¿No tiene camioneta? Reserve un Helpr para moverlo",
   "dnh.cancelBtn": "Cancelar y recibir {refund}",
   "dnh.sheetTitle": "¿Cancelar esta venta?",

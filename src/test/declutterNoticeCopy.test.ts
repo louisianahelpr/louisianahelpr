@@ -11,7 +11,7 @@
  * src/test/pglite/declutterNoticeCopy.pglite.mjs (BEFORE on prod's bodies, 3x replay, 6 planted defects RED).
  */
 // @mutate supabase/migrations/20261205191740_credential_rejection_reason_and_test_counterpart_guard.sql |           public.declutter_price_words(public.declutter_notice_names_item(p_user, p_other, v_link, p_message)), v_link); |           public.declutter_notice_names_item(p_user, p_other, v_link, p_message), v_link);
-// @mutate supabase/migrations/20261208003100_declutter_seller_paid_names_buyer_bank_first.sql | CASE WHEN v_payouts_on THEN '/declutter?view=selling' ELSE '/profile?tab=payment' END, o.buyer_id); | CASE WHEN v_payouts_on THEN '/declutter?view=offers' ELSE '/profile?tab=payment' END, o.buyer_id);
+// @mutate supabase/migrations/20261208003200_declutter_seller_paid_bank_line_no_promise.sql | CASE WHEN v_payouts_on THEN '/declutter?view=selling' ELSE '/profile?tab=payment' END, o.buyer_id); | CASE WHEN v_payouts_on THEN '/declutter?view=offers' ELSE '/profile?tab=payment' END, o.buyer_id);
 import { describe, it, expect } from "vitest";
 import { resolve } from "node:path";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";

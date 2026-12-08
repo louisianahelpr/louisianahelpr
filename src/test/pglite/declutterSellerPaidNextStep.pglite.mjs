@@ -15,6 +15,13 @@
  *   AFTER   the buyer is named (member_display_name) unless declutter_names_hidden; a seller whose
  *           profiles.stripe_payouts_enabled is not true reads the add-your-bank line and the bell opens /profile?tab=payment.
  *   NEW_MIGRATION=skip2 node src/test/pglite/declutterSellerPaidNextStep.pglite.mjs  # RED for part 2 alone
+ *
+ * Part 3, the DEC-135 second review (20261208003200_declutter_seller_paid_bank_line_no_promise.sql, run 3x over 20261208003100):
+ *   BEFORE  the bank line says "so your money goes out right after the handover." right after "You're paid 24 hours after
+ *           the handover." (and a first payout to a new bank can take 7 to 14 days, DEC-295).
+ *   AFTER   "Add your bank with Stripe now (about 5 minutes) so nothing holds up your payout."; the body is otherwise
+ *           20261208003100's byte for byte.
+ *   NEW_MIGRATION=skip3 node src/test/pglite/declutterSellerPaidNextStep.pglite.mjs  # RED for part 3 alone
  *   member_display_name and declutter_names_hidden are the real newest definitions, read from the migrations.
  *
  * World and stubs: the same as src/test/pglite/q338PaidNotice24Hours.pglite.mjs (declutter_notify writes a row,
@@ -33,6 +40,9 @@ const NEW_FILE2 = "20261208003100_declutter_seller_paid_names_buyer_bank_first.s
 const RED = process.env.NEW_MIGRATION === "skip";
 // NEW_MIGRATION=skip2: only part 2's migration is left out (its AFTER checks run on 20261208002317; expect FAILs).
 const RED2 = RED || process.env.NEW_MIGRATION === "skip2";
+const NEW_FILE3 = "20261208003200_declutter_seller_paid_bank_line_no_promise.sql";
+// NEW_MIGRATION=skip3: only part 3's migration is left out (its AFTER checks run on 20261208003100; expect FAILs).
+const RED3 = RED2 || process.env.NEW_MIGRATION === "skip3";
 if (RED) console.log("NEW_MIGRATION=skip: the AFTER checks run on the previous definition (expect FAILs)");
 
 /** The newest CREATE [OR REPLACE] FUNCTION public.<name>( in migrations sorting before `before` (any dollar tag). */
@@ -154,6 +164,7 @@ check(newBody.startsWith(prevBody.slice(0, prevBody.indexOf("  PERFORM public.de
   && newBody.length > prevBody.length && newBody.includes("CHANGED (DEC-135)"),
   "[after] the body is the previous one with one block added before the notices, nothing else");
 // ── Part 2: the DEC-135 review, over 20261208002317 ──
+// The 20261208003100 wording, checked here as that migration wrote it; part 3 below replaces it.
 const BANK = " Add your bank with Stripe now (about 5 minutes) so your money goes out right after the handover.";
 const DELIVERY = 'paid $30 for "Lamp". A Helpr picks it up from you and brings it to them. Open Selling to see when. You\'re paid 24 hours after the handover.';
 const b2 = await sellerNotice(false, "delivery");
@@ -193,6 +204,29 @@ const newStart = newBody2.indexOf("  -- CHANGED (DEC-135 review): name the buyer
 const newEnd = newBody2.indexOf("  PERFORM public.declutter_claim_setup_fee", newStart);
 const rebuilt = newStart < 0 ? "" : (newBody2.slice(0, newStart) + oldSeller + newBody2.slice(newEnd)).replace(DECL_ADD, "");
 check(!RED2 && rebuilt === prevBody2, "[after, part 2] the body is 20261208002317's with only the declarations and the seller's notice changed");
+
+// ── Part 3: the DEC-135 second review, over 20261208003100 ──
+const BANK3 = " Add your bank with Stripe now (about 5 minutes) so nothing holds up your payout.";
+await db.query(`update public.profiles set full_name = 'Nikki Broussard' where user_id = $1`, [BUYER]);
+await db.query(`update public.profiles set stripe_payouts_enabled = false where user_id = $1`, [SELLER]);
+const prevBody3 = await body();
+const mig3 = readFileSync(MIG_DIR + NEW_FILE3, "utf8");
+for (let i = 0; i < (RED3 ? 0 : 3); i++) {
+  try { await db.exec(mig3); check(true, `part 3: the migration applies (run ${i + 1} of 3)`); } catch (e) { check(false, `part 3: the migration applies (run ${i + 1} of 3): ${e.message}`); }
+}
+a = await sellerNotice(false, "delivery");
+check(a.r?.result === "paid" && a.m === `Nikki B. ${DELIVERY}${BANK3}` && a.link === "/profile?tab=payment",
+  `DEC-135 second review [after] the bank line makes no timing promise: "${a.m}" -> ${a.link}`);
+check(!(a.m ?? "").includes("right after the handover"), `DEC-135 second review [after] no "right after the handover": "${a.m}"`);
+a = await sellerNotice(true, "porch");
+check(a.m === `Nikki B. paid $30 for "Lamp". Pickup: Sat, Dec 12 at 9:00 AM. Once it's out, post a photo of it from Selling. That photo is how you get paid. You're paid 24 hours after the handover.${BANK3}`,
+  `DEC-135 second review [after] a porch seller with no bank: "${a.m}"`);
+await db.query(`update public.profiles set stripe_payouts_enabled = true where user_id = $1`, [SELLER]);
+a = await sellerNotice(false, "delivery");
+check(a.m === `Nikki B. ${DELIVERY}` && a.link === "/declutter?view=selling", `DEC-135 second review [after] payouts on: no bank line: "${a.m}" -> ${a.link}`);
+const newBody3 = await body();
+check(!RED3 && newBody3 === prevBody3.replace(BANK, BANK3) && newBody3 !== prevBody3,
+  "[after, part 3] the body is 20261208003100's with only the bank sentence changed");
 
 const g = (await db.query(`select has_function_privilege('anon', p, 'execute') a, has_function_privilege('authenticated', p, 'execute') b,
   has_function_privilege('service_role', p, 'execute') s

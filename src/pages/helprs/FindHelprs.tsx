@@ -8,6 +8,7 @@ import AppPage from "@/components/AppPage";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import UserAvatar from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { OfflineEmptyState } from "@/components/ui/OfflineEmptyState";
 import { ChoicePill } from "@/components/ui/ChoicePill";
@@ -289,10 +290,10 @@ export default function FindHelprs() {
                           {/* Exec review 12-07 E8: "+8 more" was plain text with nothing to tap; it opens the rest. */}
                           {f.moreSkills > 0 && (
                             <li>
-                              <button type="button" className="tap-44 px-1 py-0.5 text-ds-12 font-semibold text-foreground underline underline-offset-2"
+                              <InlineTextButton className="tap-44 px-1 py-0.5 text-ds-12 font-semibold text-foreground underline decoration-current underline-offset-2"
                                 aria-expanded={skillsOpen} onClick={() => toggleSkills(h.user_id)} data-helpr-more-skills="">
                                 {skillsOpen ? w("pub.helprs.fewerCardSkills", "Fewer") : w("pub.helprs.moreCardSkills", "+{n} more", { n: f.moreSkills }).replace("{n}", String(f.moreSkills))}
-                              </button>
+                              </InlineTextButton>
                             </li>
                           )}
                         </ul>

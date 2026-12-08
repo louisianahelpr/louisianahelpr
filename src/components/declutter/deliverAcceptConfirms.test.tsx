@@ -113,7 +113,7 @@ describe("Deliver: accepting confirms, and asks nothing more of the taken task (
   it("Save says Vehicle saved on the form; changing a box clears it", async () => {
     show();
     const save = await screen.findByRole("button", { name: "Save" });
-    const car = screen.getByRole("checkbox", { name: "I have a car" });
+    const car = screen.getByRole("checkbox", { name: "I have a car, SUV or minivan" });
     // Q2584: Save is pressable only once a box changes, so change one first.
     const before = car.getAttribute("aria-checked");
     fireEvent.click(car);
@@ -133,7 +133,7 @@ describe("Deliver: accepting confirms, and asks nothing more of the taken task (
     show();
     await screen.findByRole("button", { name: "Save" });
     let n = 0;
-    for (const name of ["I have a car", "I have a truck"]) {
+    for (const name of ["I have a car, SUV or minivan", "I have a pickup truck (for large items)"]) {
       expect(screen.getByRole("checkbox", { name })).toBeInTheDocument();
       n++;
     }

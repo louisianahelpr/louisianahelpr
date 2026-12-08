@@ -24,6 +24,7 @@ import { loginUrlFor } from "@/lib/jobIntent";
 import {
   pendingEmailTypo,
   PASSWORD_MIN_LENGTH,
+  NEW_PASSWORD_RULES,
   unmetPasswordRules,
 } from "./signupHelpers";
 import { PasswordStrengthMeter } from "@/components/auth/PasswordStrengthMeter";
@@ -329,7 +330,7 @@ export function SignupStep1({
           <Label htmlFor="password" className={labelCls}>{t("login.password")}</Label>
           <div className="relative">
             <Input ref={passwordRef} id="password" type={showPassword ? "text" : "password"} enterKeyHint="next" value={password} onChange={(e) => setPassword(e.target.value)} onKeyDown={onPasswordKeyDown} onKeyUp={trackCaps} required minLength={PASSWORD_MIN_LENGTH} aria-invalid={passwordError} aria-describedby={passwordError ? "signup-password-error" : undefined}
-              className={`${inputCls} pr-10 ${passwordError ? "!border-destructive focus-visible:!border-destructive" : ""}`} autoComplete="new-password" />
+              className={`${inputCls} pr-10 ${passwordError ? "!border-destructive focus-visible:!border-destructive" : ""}`} autoComplete="new-password" {...{ passwordrules: NEW_PASSWORD_RULES }} />
             <Button type="button" variant="ghost" size="iconCompact" onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? t("login.hidePassword") : t("login.showPassword")} className="absolute right-0 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground [&_svg]:size-4">
               {showPassword ? <EyeOff /> : <Eye />}

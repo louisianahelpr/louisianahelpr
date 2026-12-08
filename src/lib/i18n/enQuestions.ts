@@ -31,7 +31,7 @@ export const enQuestions = {
   "dq.askLabel": "Ask a question",
   "dq.placeholder": "Ask about size, condition…",
   "dq.ask": "Ask",
-  "dq.rules": "Everyone can see questions and answers. Contact info is not allowed.",
+  "dq.rules": "Everyone can see questions and answers. Contact info is not allowed. After you buy, you can message the seller privately.",
   "dq.wantDeal": " Want to make a deal? ",
   "dq.makeOffer": "Make offer",
   "dq.wantDealPlain": " Want to make a deal? Make an offer.",

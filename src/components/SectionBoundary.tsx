@@ -141,7 +141,7 @@ class SectionErrorBoundary extends React.Component<
             >
               {/* No "Update ready" — see RouteErrorBoundary. A section that
                   failed to load says so, whatever the cause. */}
-              {`Couldn't load ${this.props.label}.`}
+              {wordInLang("sys.sect.couldntLoad", `Couldn't load ${this.props.label}.`, { label: this.props.label })}
             </p>
             <p
               className="font-sans mt-0.5 text-ds-12"
@@ -168,7 +168,7 @@ class SectionErrorBoundary extends React.Component<
                 className="h-11 text-ds-13"
               >
                 <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
-                Try again
+                {wordInLang("crash.tryAgain", "Try again")}
               </Button>
             </div>
           </div>

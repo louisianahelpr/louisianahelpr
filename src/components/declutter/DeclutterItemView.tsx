@@ -11,7 +11,7 @@
  */
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ChevronDown, Clock, Heart, MapPin, MessageCircle, Share2, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ChevronDown, Clock, Heart, MapPin, MessageCircleQuestion, Share2, ShieldCheck } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import AppPage from "@/components/AppPage";
 import { Button } from "@/components/ui/button";
@@ -520,10 +520,12 @@ export default function ItemView({ itemId }: { itemId: string }) {
               sellerId={it.seller_id}
               // Owner pick 1 (11-08): Message moved off the action stack to the seller row. Declutter has no messaging
               // before a sale (lead 11-07: no new messaging path), so it opens the public Questions box, as "Ask the
-              // seller" did.
+              // seller" did. FTU-0471 (Q3-44): a question bubble plus the word "Ask", so a sighted buyer never reads it as a
+              // private chat.
               action={canAct && !preview ? (
-                <Button type="button" variant="outline" size="iconMd" aria-label={t("decl.item.messageSeller")} data-ask-seller="" className="shrink-0 rounded-full" onClick={askSeller}>
-                  <MessageCircle className="h-5 w-5" aria-hidden />
+                <Button type="button" variant="outline" size="sm" aria-label={t("decl.item.messageSeller")} data-ask-seller="" className="shrink-0 gap-1.5 rounded-full" onClick={askSeller}>
+                  <MessageCircleQuestion className="h-5 w-5" aria-hidden />
+                  <span>{t("decl.item.askShort")}</span>
                 </Button>
               ) : null}
               extra={<>

@@ -14,6 +14,8 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchLivePosition, type LivePosition } from "@/lib/helprTasks/api";
 import { DeliveryTalkButton } from "./DeliveryTalk";
+import { t, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclDeliver";
 
 const TrackingMap = lazy(() => import("@/components/TrackingMap").then((m) => ({ default: m.TrackingMap })));
 
@@ -22,21 +24,22 @@ const POLL_MS = 15_000;
 
 /** "about 12 min away" (the server's rough ETA: road miles at 30 mph, straight to this stop). */
 export function etaWords(minutes: number): string {
-  if (minutes <= 1) return "almost there";
-  if (minutes < 60) return `about ${minutes} min away`;
+  if (minutes <= 1) return t("ddw.eta.almost");
+  if (minutes < 60) return t("ddw.eta.min", { m: minutes });
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
-  return `about ${h} h${m ? ` ${m} min` : ""} away`;
+  return m ? t("ddw.eta.hm", { h, m }) : t("ddw.eta.h", { h });
 }
 
 /** A3-61: "Yusef's location paused · last seen 3 min ago". */
 function pausedWords(who: string, lastAt: string, now: number): string {
   const min = Math.max(1, Math.round((now - Date.parse(lastAt)) / 60_000));
-  return `${who}'s location paused · last seen ${min} min ago`;
+  return t("ddw.live.paused", { who, min });
 }
 
 export function DeliveryLiveMap({ taskId, side, status, who }: { taskId: string; side: "buyer" | "seller"; status: string; who: string }) {
   // The seller's phase is accepted (until Picked up), the buyer's is picked_up (until delivered).
+  useLanguage();
   const live = (side === "seller" && status === "accepted") || (side === "buyer" && status === "picked_up");
   const pos = useQuery({
     queryKey: ["helpr-tasks", "live-position", taskId],
@@ -56,18 +59,18 @@ export function DeliveryLiveMap({ taskId, side, status, who }: { taskId: string;
   const line = paused
     ? pausedWords(who, p.updated_at, pos.dataUpdatedAt || Date.now())
     : side === "seller"
-      ? `${who} is on the way to pick it up, ${etaWords(p.eta_minutes)}.`
-      : `${who} is on the way with your item, ${etaWords(p.eta_minutes)}.`;
+      ? t("ddw.live.toPickup", { who, eta: etaWords(p.eta_minutes) })
+      : t("ddw.live.withItem", { who, eta: etaWords(p.eta_minutes) });
   return (
-    <section className="space-y-2" aria-label={`Where ${who} is now`}>
+    <section className="space-y-2" aria-label={t("ddw.live.aria", { who })}>
       <p className="text-ds-15 font-semibold" aria-live="polite">{line}</p>
-      {paused && <p className="text-ds-13 text-muted-foreground">When last seen, {etaWords(p.eta_minutes)}. It comes back when {who} opens Louisiana Helpr again.</p>}
-      {paused && <DeliveryTalkButton taskId={taskId} label={`Message ${who}`} />}
+      {paused && <p className="text-ds-13 text-muted-foreground">{t("ddw.live.lastSeen", { who, eta: etaWords(p.eta_minutes) })}</p>}
+      {paused && <DeliveryTalkButton taskId={taskId} label={t("ddw.live.message", { who })} />}
       <Suspense fallback={<div className="h-[180px] w-full rounded-2xl bg-muted" aria-hidden />}>
         <TrackingMap helperLat={p.lat} helperLng={p.lng} destLat={p.dest_lat} destLng={p.dest_lng} />
       </Suspense>
       <p className="text-ds-12 text-muted-foreground">
-        {side === "seller" ? "Shown until it's picked up." : "Shown until it's delivered."} If {who} has other stops first, it may take longer.
+        {side === "seller" ? t("ddw.live.untilPicked") : t("ddw.live.untilDelivered")} {t("ddw.live.longer", { who })}
       </p>
     </section>
   );

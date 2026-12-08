@@ -13,18 +13,21 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { fetchDeliveryTalk, sendDeliveryMessage, type TalkSide } from "@/lib/helprTasks/talk";
 import { focusSheetItself } from "./focusSheetItself";
 import { Textarea } from "@/components/ui/textarea";
+import { t as tr, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclDeliver";
 
 const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
-const WHO: Record<TalkSide, string> = { helpr: "The Helpr", buyer: "The buyer", seller: "The seller" };
+const WHO: Record<TalkSide, "ddw.talk.helpr" | "ddw.talk.buyer" | "ddw.talk.seller"> = { helpr: "ddw.talk.helpr", buyer: "ddw.talk.buyer", seller: "ddw.talk.seller" };
 
 /** `label`: the paused live map names the Helpr ("Message Yusef"); the same delivery chat either way. */
 /** `quiet` (DEC-215): a text button in the seller card's one row of secondary actions. */
-export function DeliveryTalkButton({ taskId, label = "Message about this delivery", quiet = false }: { taskId: string; label?: string; quiet?: boolean }) {
+export function DeliveryTalkButton({ taskId, label, quiet = false }: { taskId: string; label?: string; quiet?: boolean }) {
+  useLanguage();
   const [open, setOpen] = useState(false);
   return (
     <>
       {/* Area 06 M11 (11-18): the same size as the order card's Message button beside it (they were mismatched). */}
-      <Button type="button" variant={quiet ? "link" : "outline"} size="sm" className={quiet ? "px-0 text-ds-14 font-semibold" : "rounded-full"} onClick={() => setOpen(true)}>{label}</Button>
+      <Button type="button" variant={quiet ? "link" : "outline"} size="sm" className={quiet ? "px-0 text-ds-14 font-semibold" : "rounded-full"} onClick={() => setOpen(true)}>{label ?? tr("ddw.talk.title")}</Button>
       {open && <DeliveryTalkSheet taskId={taskId} onClose={() => setOpen(false)} />}
     </>
   );
@@ -32,6 +35,7 @@ export function DeliveryTalkButton({ taskId, label = "Message about this deliver
 
 function DeliveryTalkSheet({ taskId, onClose }: { taskId: string; onClose: () => void }) {
   const webDesktop = useIsWebDesktop();
+  useLanguage();
   const qc = useQueryClient();
   const key = ["declutter", "delivery-talk", taskId] as const;
   const talk = useQuery({ queryKey: key, queryFn: () => fetchDeliveryTalk(taskId), refetchInterval: 15_000 });
@@ -47,23 +51,23 @@ function DeliveryTalkSheet({ taskId, onClose }: { taskId: string; onClose: () =>
     <Sheet open onOpenChange={(o) => { if (!o) onClose(); }}>
       <SheetContent side="bottom" floor={!webDesktop} onOpenAutoFocus={focusSheetItself}
         className={`bg-premium-page max-h-[90dvh] overflow-y-auto ${webDesktop ? "sm:max-w-[520px]" : ""}`} data-delivery-talk="">
-        <SheetHero title="Message about this delivery" />
+        <SheetHero title={tr("ddw.talk.title")} />
         {talk.isError ? (
-          <ErrorState variant="inline" title="We couldn't load this chat." body={declutterErrorMessage(talk.error)} onRetry={() => void talk.refetch()} />
+          <ErrorState variant="inline" title={tr("ddw.talk.loadErr")} body={declutterErrorMessage(talk.error)} onRetry={() => void talk.refetch()} />
         ) : talk.isPending || !t ? (
-          <p className="mt-2 text-ds-14 text-muted-foreground">Loading…</p>
+          <p className="mt-2 text-ds-14 text-muted-foreground">{tr("ddw.loadingShort")}</p>
         ) : (
           <div className="mt-2 space-y-3">
             <p className="rounded-xl px-3 py-2 text-ds-13 text-foreground" style={{ background: "hsl(var(--burnt-sienna) / 0.08)" }}>
-              The Helpr, the buyer and the seller can all read this. Keep phone numbers, emails and payment out of the chat.
-              {!t.open ? " This chat has ended." : ""}
+              {tr("ddw.talk.note")}
+              {!t.open ? ` ${tr("ddw.talk.ended")}` : ""}
             </p>
-            <ol className="space-y-2" aria-label="Messages">
-              {t.messages.length === 0 && <li className="text-ds-13 text-muted-foreground">No messages yet.</li>}
+            <ol className="space-y-2" aria-label={tr("ddw.talk.messages")}>
+              {t.messages.length === 0 && <li className="text-ds-13 text-muted-foreground">{tr("ddw.talk.none")}</li>}
               {t.messages.map((m) => (
                 <li key={m.id} className={`flex ${m.mine ? "justify-end" : "justify-start"}`}>
                   <div className={`max-w-[85%] rounded-2xl px-3 py-2 ${m.mine ? "bg-[hsl(var(--bark)/0.1)]" : "border border-border bg-card"}`}>
-                    <p className="text-ds-12 font-semibold text-muted-foreground">{m.mine ? "You" : WHO[m.side]} · {when(m.created_at)}</p>
+                    <p className="text-ds-12 font-semibold text-muted-foreground">{m.mine ? tr("ddw.talk.you") : tr(WHO[m.side])} · {when(m.created_at)}</p>
                     <p className="whitespace-pre-wrap break-words text-ds-14 text-foreground">{m.body}</p>
                   </div>
                 </li>
@@ -71,7 +75,7 @@ function DeliveryTalkSheet({ taskId, onClose }: { taskId: string; onClose: () =>
             </ol>
             {t.open && (
               <form id={formId} className="space-y-2" onSubmit={(e) => { e.preventDefault(); if (draft.trim()) send.mutate(); }}>
-                <label htmlFor={`delivery-talk-${taskId}`} className="block text-ds-13 font-medium">Message</label>
+                <label htmlFor={`delivery-talk-${taskId}`} className="block text-ds-13 font-medium">{tr("ddw.talk.message")}</label>
                 <Textarea id={`delivery-talk-${taskId}`} className="min-h-20 w-full rounded-xl border border-input bg-background px-3 py-2 text-ds-14"
                   maxLength={1000} value={draft} onChange={(e) => setDraft(e.target.value)} />
               </form>
@@ -79,10 +83,10 @@ function DeliveryTalkSheet({ taskId, onClose }: { taskId: string; onClose: () =>
           </div>
         )}
         <SheetFooter className="mt-4">
-          <SheetSecondaryAction onClick={onClose}>Close</SheetSecondaryAction>
+          <SheetSecondaryAction onClick={onClose}>{tr("ddw.close")}</SheetSecondaryAction>
           {t?.open && (
             <SheetPrimaryAction type="submit" form={formId} disabled={send.isPending || draft.trim().length === 0}>
-              {send.isPending ? "Sending…" : "Send"}
+              {send.isPending ? tr("ddw.talk.sending") : tr("ddw.talk.send")}
             </SheetPrimaryAction>
           )}
         </SheetFooter>

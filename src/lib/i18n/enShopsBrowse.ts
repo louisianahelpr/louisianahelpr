@@ -574,6 +574,20 @@ export const enShopsBrowse = {
   "shb.dash.welcomePaidPaused": "We send your money to your bank after the buyer gets their order. Payout setup is paused for now, and we'll let you know when it's back.",
   // Q3-26 review (V-466): the custom box's hint names services, so a cleaner sees how a job with no set price sells.
   "shb.edit.quotesServicesHint": "Buyers tell you what they need, like a house cleaning or a yard job, and you send a price. You choose how they pay on your Shop tab.",
+  // Q3-47 (V-437): the one line under the Shops title on Browse.
+  "shb.subtitle": "Order ahead from Louisiana makers and small businesses near you.",
+  // Q3-47 (V-445): a dead shop link; a visitor whose button goes to Declutter is not told to find another shop.
+  "shb.un.bodyGuest": "The shop may have closed, or the link may be wrong.",
+  "shb.un.pageTitle": "Shop not found",
+  // Q3-47 (V-451): the item card's button adds the item to the one order below.
+  "shb.items.addToOrder": "Add to order",
+  "shb.items.addToOrderAria": "Add {title} to your order",
+  // Q3-47 (V-449, V-450): the pickup box on the order form.
+  "shb.hand.head": "Pickup and buyer protection",
+  "shb.hand.spot": "Pickup spot: {area}. You'll see the exact address on your order once the shop accepts.",
+  "shb.hand.spotNoArea": "You'll see the exact pickup address on your order once the shop accepts.",
+  "shb.hand.in_person": "Pick up from the shop on the day you chose. Once you have it, tap \"I got it\" on your order. Didn't get it? Tell us within 48 hours and the shop isn't paid while we sort it out.",
+  "shb.hand.porch": "The shop leaves your order out and sends you a photo. Once you have it, tap \"I got it\" on your order. Didn't get it? Tell us within 48 hours of the photo (or of the start of your day, if that's later) and the shop isn't paid while we sort it out.",
 } as const;
 
 addEnglish(enShopsBrowse);

@@ -12,7 +12,7 @@
  *
  * @mutate src/pages/profile/Profile.tsx | rentalsSwitch.settled && lateReadsSettled); | rentalsSwitch.settled);
  * @mutate src/components/profile/ProfileLanding.tsx |  knownHandle={profile?.handle} /> | />
- * @mutate src/components/profile/profileLanding/YourActivity.tsx | t.count ? " min-h-[3em] sm:min-h-0" : "" | ""
+ * @mutate src/components/profile/profileLanding/YourActivity.tsx | t.count ? " min-h-[4.1em] sm:min-h-0" : "" | ""
  * @mutate src/pages/profile/useLandingLateReads.ts |   const pageSettled = !handle \|\| !page.isPending; |   const pageSettled = true;
  * @mutate src/pages/profile/useLandingLateReads.ts |   const openSettled = !previewPossible \|\| open.settled; |   const openSettled = true;
  *
@@ -20,7 +20,7 @@
  * heights (count rows 89.9, Shops preview 115.9, Homes preview 91.9 px). The grid's rows are one height, and a preview
  * count tile keeps its count room (without it "Orders · 9 open" wrapped and grew every row 91.9 -> 115.9 px).
  * @mutate src/components/profile/profileLanding/YourActivity.tsx | grid grid-cols-2 auto-rows-fr gap-2.5 | grid grid-cols-2 gap-2.5
- * @mutate src/components/profile/profileLanding/YourActivity.tsx | t.count ? " min-h-[3em] sm:min-h-0" : "" | t.count && !preview ? " min-h-[3em] sm:min-h-0" : ""
+ * @mutate src/components/profile/profileLanding/YourActivity.tsx | t.count ? " min-h-[4.1em] sm:min-h-0" : "" | t.count && !preview ? " min-h-[4.1em] sm:min-h-0" : ""
  */
 import { readFileSync } from "node:fs";
 import type { ReactNode } from "react";
@@ -90,7 +90,7 @@ describe("the You landing waits for its late answers (F260a)", () => {
 
   it("a tile that can carry a count keeps two lines on a phone", () => {
     const tiles = blankComments(readFileSync("src/components/profile/profileLanding/YourActivity.tsx", "utf8"));
-    expect(tiles).toContain('t.count ? " min-h-[3em] sm:min-h-0" : ""');
+    expect(tiles).toContain('t.count ? " min-h-[4.1em] sm:min-h-0" : ""');
     // No preview tile any more: a section not open to everyone is not listed (owner 2026-11-17), so no PreviewPill.
     expect(tiles).not.toContain("PreviewPill");
     // One height for every tile, preview or not, with or without a count (b2-tiles-1115).

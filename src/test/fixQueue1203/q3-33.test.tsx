@@ -38,11 +38,14 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { JobPageRow } from "@/pages/jobs/jobPage/useJobPage";
+import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
 import { todayLocalISO } from "@/lib/dateUtils";
 
 const POSTER = "11111111-1111-1111-1111-111111111111";
 const HELPR = "22222222-2222-2222-2222-222222222222";
-const today = todayLocalISO();
+// The job's day in Central (job days resolve there, src/test/helpers/jobLocalDate.ts): a device-local today was a
+// future day on CI (UTC) every evening from 6 PM Central, so "the start passed" did not hold.
+const today = jobLocalDateISO();
 const JOB = vi.hoisted(() => ({} as Record<string, unknown>));
 const S = vi.hoisted(() => ({ me: "", isPoster: true, party: true, profile: null as Record<string, unknown> | null, app: null as Record<string, unknown> | null }));
 const base = (): Record<string, unknown> => ({
@@ -167,18 +170,16 @@ describe("Q3-33 poster", () => {
   });
 
   it("FTU-0381: a job past its scheduled end by the stalled grace leads with Mark done and release", async () => {
-    const past = new Date(Date.now() - 3 * 86_400_000);
-    renderPage("poster", { date_needed: todayLocalISO(past) });
+    renderPage("poster", { date_needed: jobLocalDateISO(-3) });
     const { row } = await waitFor(() => { const r = rowAndMenu(); expect(r.row).toContain("Mark done and release"); return r; });
     expect(row[row.length - 1]).toBe("Mark done and release");
   });
 
   it("FTU-0381: a job whose estimated hours run past now is not stuck yet: the release stays in More options", async () => {
     // The same three-days-ago job as above leads with the release; 200 estimated hours put its end days ahead.
-    const past = new Date(Date.now() - 3 * 86_400_000);
     // The page's party read carries the column (the reads are stubbed here).
     expect(readFileSync(resolve(__dirname, "../../pages/jobs/jobPage/useJobPage.ts"), "utf8")).toMatch(/const PARTY_COLUMNS =[^;]*\bestimated_hours\b/);
-    renderPage("poster", { date_needed: todayLocalISO(past), estimated_hours: 200 });
+    renderPage("poster", { date_needed: jobLocalDateISO(-3), estimated_hours: 200 });
     await waitFor(() => expect(document.querySelector("[data-job-row]")).toBeTruthy());
     const { row, menu } = rowAndMenu();
     expect(row).not.toContain("Mark done and release");
@@ -188,7 +189,9 @@ describe("Q3-33 poster", () => {
 
 describe("Q3-33 hired Helpr", () => {
   it("FTU-1737 FTU-0514: before I'm on my way, Message sits beside the step (no Open in Jobs); More options has Directions and Running late", async () => {
-    renderPage("helpr", { status: "accepted", helper_on_the_way_at: null, helper_arrived_at: null, poster_confirmed_arrival_at: null, poster_confirmed_working_at: null, start_time: "23:59" });
+    // Running late reads the device's own today (canSayLate: todayLocalISO, as ConfirmedSection does), so these two
+    // Helpr cases date the job on the device's day; 23:59 Central that day is still ahead in any zone at or east of it.
+    renderPage("helpr", { status: "accepted", helper_on_the_way_at: null, helper_arrived_at: null, poster_confirmed_arrival_at: null, poster_confirmed_working_at: null, start_time: "23:59", date_needed: todayLocalISO() });
     await waitFor(() => expect(document.querySelector("[data-job-row]")).toBeTruthy());
     const { row, menu } = rowAndMenu();
     expect([...row, ...menu]).not.toContain("Open in Jobs");
@@ -199,7 +202,7 @@ describe("Q3-33 hired Helpr", () => {
   });
 
   it("FTU-0514: once on the way, More options has Report a problem (the dispute dialog) and Directions", async () => {
-    renderPage("helpr", { status: "accepted", helper_arrived_at: null, poster_confirmed_arrival_at: null, poster_confirmed_working_at: null, start_time: "23:59" });
+    renderPage("helpr", { status: "accepted", helper_arrived_at: null, poster_confirmed_arrival_at: null, poster_confirmed_working_at: null, start_time: "23:59", date_needed: todayLocalISO() });
     await waitFor(() => expect(document.querySelector("[data-job-row]")).toBeTruthy());
     const { menu } = rowAndMenu();
     expect(menu).toEqual(expect.arrayContaining(["Directions", "Running late", "Report a problem"]));

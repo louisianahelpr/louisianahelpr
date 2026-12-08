@@ -1,11 +1,12 @@
 {
-  "generated": "2026-12-07T19:34:04.801Z",
-  "guards": 4971,
-  "registered": 4961,
+  "generated": "2026-12-08T03:30:45.439Z",
+  "guards": 4999,
+  "registered": 4988,
   "unregistered": [
     "src/lib/categorySuggestions.test.ts",
     "src/lib/celebrate.test.ts",
     "src/lib/rentals/rentReceipt.test.ts",
+    "src/test/fixQueue1203/q3-49.test.ts",
     "src/test/fixQueue1203/q4-45.test.tsx",
     "src/test/fixQueue1203/q5-105.test.tsx",
     "src/test/fixQueue1203/q5-139.test.tsx",
@@ -36,6 +37,7 @@
     "src/test/fixQueue1203/q1-26.test.tsx",
     "src/test/fixQueue1203/q2-06.test.tsx",
     "src/test/fixQueue1203/q3-15.test.tsx",
+    "src/test/fixQueue1203/q3-45.test.tsx",
     "src/test/fixQueue1203/q4-03.test.tsx",
     "src/test/fixQueue1203/q4-06.test.tsx",
     "src/test/fixQueue1203/q4-14.test.tsx",

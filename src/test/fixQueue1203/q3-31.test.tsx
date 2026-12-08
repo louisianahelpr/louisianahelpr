@@ -12,7 +12,7 @@
  * @mutate src/components/declutter/HelprListExplainSheet.tsx | const rows = [{ title: t("sf.hl.whoTitle"), line: t("sf.hl.whoLine") }, ...HELPR_LIST_ROWS]; | const rows = [{ title: "Who helps", line: "A local Helpr." }, ...HELPR_LIST_ROWS];
  * @mutate src/components/declutter/SellItForMe.tsx | <SheetHero title={t("sf.hl.title")} /> | <SheetHero title={t("sf.sifm.title")} />
  * @mutate src/components/declutter/SellItForMe.tsx | {t("sf.hl.title")}</span> | {t("sf.sifm.title")}</span>
- * @mutate src/components/declutter/DeclutterSellChooser.tsx | className={MORE_LINK}>{t("sf.hl.title")}</button> | className={MORE_LINK}>Have a Helpr list it</button>
+ * @mutate src/components/declutter/DeclutterSellChooser.tsx | <MoreText title={t("sf.hl.title")} | <MoreText title="Have a Helpr list it"
  * @mutate src/components/declutter/FirstSalePickup.tsx | {tr(needs.pickup ? "sf.fs.porchMeansShort" : "sf.fs.porchMeans")} | {tr("sf.fs.porchMeans")}
  * @mutate src/components/declutter/FirstSalePickup.tsx |           {form.free && `${tr("sf.fs.porchShort")} `}{tr("sf.fs.settingsAsk")}{" "} |           {tr("sf.fs.defaultsPorch")}{" "}
  */
@@ -177,7 +177,7 @@ describe("Q3-31", () => {
     // One name everywhere: the chooser, the sell form's row and its sheet all read sf.hl.title.
     expect(enSellForm["sf.hl.title"]).toBe("Have a Helpr list it");
     const chooser = blankComments(readFileSync(join(SRC, "components/declutter/DeclutterSellChooser.tsx"), "utf8"));
-    expect(chooser).toContain('className={MORE_LINK}>{t("sf.hl.title")}</button>');
+    expect(chooser).toContain('<MoreText title={t("sf.hl.title")}');
     expect(chooser).not.toContain("A Helpr lists it");
     expect(chooser).not.toMatch(/>\s*Have a Helpr list it\s*</);
     const sifm = blankComments(readFileSync(join(SRC, "components/declutter/SellItForMe.tsx"), "utf8"));

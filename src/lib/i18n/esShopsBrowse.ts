@@ -540,4 +540,15 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   "shb.dash.welcomePaid": "Le mandamos su dinero al banco después de que el comprador recibe su pedido. Usted configura los pagos una sola vez en Ajustes.",
   "shb.dash.welcomePaidPaused": "Le mandamos su dinero al banco después de que el comprador recibe su pedido. La configuración de pagos está en pausa por ahora, y le avisaremos cuando vuelva.",
   "shb.edit.quotesServicesHint": "El comprador le dice lo que necesita, como una limpieza de casa o un trabajo de jardín, y usted le manda un precio. Usted elige cómo pagan en su pestaña Tienda.",
+  // Q3-47 (V-437, V-445, V-451, V-449, V-450).
+  "shb.subtitle": "Haga su pedido a artesanos y pequeños negocios de Luisiana cerca de usted.",
+  "shb.un.bodyGuest": "Puede que la tienda haya cerrado, o que el enlace esté mal.",
+  "shb.un.pageTitle": "No encontramos la tienda",
+  "shb.items.addToOrder": "Agregar al pedido",
+  "shb.items.addToOrderAria": "Agregar {title} a su pedido",
+  "shb.hand.head": "Recogida y protección del comprador",
+  "shb.hand.spot": "Lugar de recogida: {area}. Verá la dirección exacta en su pedido cuando la tienda lo acepte.",
+  "shb.hand.spotNoArea": "Verá la dirección exacta de recogida en su pedido cuando la tienda lo acepte.",
+  "shb.hand.in_person": "Recoja su pedido en la tienda el día que eligió. Cuando lo tenga, toque \"Lo recibí\" en su pedido. ¿No lo recibió? Avísenos dentro de 48 horas y no se le paga a la tienda mientras lo resolvemos.",
+  "shb.hand.porch": "La tienda deja su pedido afuera y le manda una foto. Cuando lo tenga, toque \"Lo recibí\" en su pedido. ¿No lo recibió? Avísenos dentro de 48 horas después de la foto (o del comienzo de su día, si eso es más tarde) y no se le paga a la tienda mientras lo resolvemos.",
 };

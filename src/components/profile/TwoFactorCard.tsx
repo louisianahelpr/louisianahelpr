@@ -68,9 +68,8 @@ export function TwoFactorCard() {
           It now sits directly beneath the title, where the email address sits
           on the first card.
 
-          The "Off" pill is gone — a pill reading "Off" beside a button reading
-          "Turn on" is the same fact twice. The "On" pill stays: that one is a
-          state worth advertising, and "Turn off" is the action, not the state. */}
+          The "Off" pill is back (fix queue 1203 V-403): a first-time reader
+          could not tell the state from a lone "Turn on" button. */}
       <div className="flex items-center gap-2">
         <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
           <ShieldCheck className="w-4 h-4 text-primary" />
@@ -113,10 +112,17 @@ export function TwoFactorCard() {
                   // AUD31-72: "sign-in" stays whole; at 360 it split "sign- / in.".
                   ? <>Required at <span className="whitespace-nowrap">sign-in.</span> Lost your phone? Message us.</>
                   // F456 (audit 11-10): "Authenticator code at sign-in." said the mechanism, not what it adds.
-                  : <>Extra safety: a 6-digit code from an authenticator app when you <span className="whitespace-nowrap">log in.</span></>}
+                  // Fix queue 1203 V-403: says which app (free, on your phone) and how long setup takes.
+                  : <>Extra safety: a 6-digit code from an authenticator app when you <span className="whitespace-nowrap">log in.</span> That&rsquo;s a free app for your phone, like Google Authenticator. Setup takes about 2 minutes.</>}
             </p>
           )}
         </div>
+        {/* Fix queue 1203 V-403: a gray "Off" pill, so the state shows before the Turn on button is read. */}
+        {!isLoading && !isError && !verified && (
+          <span data-two-factor-off="" className="shrink-0 text-ds-11 font-semibold px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+            {t("sec.off")}
+          </span>
+        )}
         {!isLoading && !isError && verified && (
           <span
             className="shrink-0 text-ds-11 font-semibold px-2 py-0.5 rounded-full"

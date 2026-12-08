@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { WifiOff, RefreshCw } from "lucide-react";
 import { useOnlineStatus } from "@/lib/useOnlineStatus";
 import { useSetOfflineBannerOffset } from "@/lib/offlineBannerLayout";
@@ -121,12 +122,12 @@ const OfflineBanner = () => {
         {showStale ? (
           <>
             <RefreshCw className="w-3.5 h-3.5" />
-            Live updates paused. Reconnecting…
+            {wordInLang("sys.offline.paused", "Live updates paused. Reconnecting…")}
           </>
         ) : (
           <>
             <WifiOff className="w-3.5 h-3.5" />
-            You're offline. Reconnect to load anything new.
+            {wordInLang("sys.offline.banner", "You're offline. Reconnect to load anything new.")}
           </>
         )}
       </div>

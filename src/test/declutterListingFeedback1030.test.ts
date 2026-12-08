@@ -83,7 +83,9 @@ describe("the four statements, one box, on every sell form", () => {
     const users = files.filter((f) => /<TaxStatementsCheck\b/.test(code(`${dir}/${f}`))).sort();
     expect(users.length).toBeGreaterThan(3);
     // ManagerWaitingForOk: the seller's OK on a listing a manager wrote for them (manager mode) is a sell form too.
-    expect(users).toEqual(["BunchDraftsSection.tsx", "DeclutterBunchListStep.tsx", "DeclutterEditListing.tsx", "ListedForYouCard.tsx", "ManagerWaitingForOk.tsx", "SellFormParts.tsx"]);
+    // Q3-37 (DEC-537): ListedForYouCard and ManagerWaitingForOk share ApprovalStatements, which holds the box.
+    expect(users).toEqual(["ApprovalStatements.tsx", "BunchDraftsSection.tsx", "DeclutterBunchListStep.tsx", "DeclutterEditListing.tsx", "SellFormParts.tsx"]);
+    for (const f of ["ListedForYouCard.tsx", "ManagerWaitingForOk.tsx"]) expect(code(`${dir}/${f}`), f).toMatch(/<ApprovalStatements\b/);
   });
 
   it("all four statements stay, word for word, above one tick", () => {

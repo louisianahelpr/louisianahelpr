@@ -36,6 +36,13 @@ export const SignupEmail = ({
       <Heading className="e-h1" style={h1}>{w.heading}</Heading>
       <Text className="e-text" style={text}>{w.body}</Text>
       <BrandButton href={confirmationUrl} label={w.button} />
+      {/* FTU-0027: the link as plain text for a mail app that hides or breaks the button. */}
+      <Text className="e-text" style={{ ...text, fontSize: '13px', wordBreak: 'break-all' }}>{w.backup} {confirmationUrl}</Text>
+      {/* FTU-0559: every email sign-up learns what the app is for and what to do first. */}
+      <Text className="e-text" style={{ ...text, fontWeight: 'bold', margin: '0 0 8px' }}>{w.canDoTitle}</Text>
+      <Text className="e-text" style={{ ...text, margin: '0 0 8px' }}>{w.canDoHire}</Text>
+      <Text className="e-text" style={{ ...text, margin: '0 0 8px' }}>{w.canDoWork}</Text>
+      <Text className="e-text" style={text}>{w.canDoSell}</Text>
       {/* This line used to read: "Once verified, our team will review your
           profile and ID. This usually takes 24–48 hours. We'll email you when
           you're approved!"

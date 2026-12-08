@@ -160,11 +160,13 @@ describe("change email: the same address is refused, a waiting change is said on
 
 /**
  * Polish audit 11-27 #70 (home-account/tab-security--in-390--1.png): the address split "helpr-e2e-poster- / 0902@…"
- * beside a big outline "Change" pill. "Change" is now a text link on the title's line, so the address has the card's
- * whole width under it (the AUD31-72 wrap rule, memberEmailsNeverSplitMidWord, still applies).
- * @mutate src/components/profile/SecurityTab.tsx |                 variant="link"\n                data-security-email-change="" |                 variant="outline"\n                data-security-email-change=""
+ * beside a big outline "Change" pill. The control sits on the title's line, so the address has the card's whole width
+ * under it (the AUD31-72 wrap rule, memberEmailsNeverSplitMidWord, still applies). Fix queue 1203 V-402 (12-03 visual
+ * audit, later than #70): every row action on this page is the one outline pill, so "Change email" is that pill, kept
+ * on the title's line.
+ * @mutate src/components/profile/SecurityTab.tsx |                 variant="outline"\n                data-security-email-change="" |                 variant="link"\n                data-security-email-change=""
  */
-describe("Account and security: Change is a text link on the title line (polish audit 11-27 #70)", () => {
+describe("Account and security: Change email sits on the title line (polish audit 11-27 #70, V-402)", () => {
   it("the Change control shares the title's row, and the address sits below that row, not beside the control", async () => {
     renderTab();
     const btn = await screen.findByRole("button", { name: "Change email address" });
@@ -174,19 +176,21 @@ describe("Account and security: Change is a text link on the title line (polish 
     expect(row.textContent).not.toContain("helper@example.com");
     const address = screen.getByText("helper@example.com");
     expect(address.parentElement).toBe(row.parentElement);
-    // A text link, not the outline pill (no border class on it).
-    expect(btn.className).not.toMatch(/\bborder-/);
-    expect(btn.className).toMatch(/\blink-standard\b/);
+    // V-402: the outline pill, not a text link.
+    expect(btn.className).toMatch(/\bborder-/);
+    expect(btn.className).not.toMatch(/\blink-standard\b/);
+    expect(btn.textContent?.trim()).toBe("Change email");
   });
 
-  // @mutate src/components/profile/SignInMethodsCard.tsx |                     variant="link"\n                    className="shrink-0 px-0 text-ds-15 font-semibold text-[hsl(var(--bark))]" |                     variant="outline"\n                    className="shrink-0"
-  it("Connect Apple / Connect Google are text links too, not outline pills", async () => {
+  // @mutate src/components/profile/SignInMethodsCard.tsx |                     variant="outline"\n                    className="shrink-0"\n                    data-sign-in-connect={p} |                     variant="link"\n                    className="shrink-0"\n                    data-sign-in-connect={p}
+  it("V-402: Connect Apple / Connect Google are the same outline pill, each labelled Connect", async () => {
     renderTab();
     const connects = await screen.findAllByRole("button", { name: /^Connect (Apple|Google)$/ });
     expect(connects.length).toBeGreaterThan(1);
     for (const c of connects) {
-      expect(c.className).toMatch(/\blink-standard\b/);
-      expect(c.className).not.toMatch(/\bborder-/);
+      expect(c.className).not.toMatch(/\blink-standard\b/);
+      expect(c.className).toMatch(/\bborder-/);
+      expect(c.textContent?.trim()).toBe("Connect");
     }
   });
 });

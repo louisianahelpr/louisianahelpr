@@ -12,6 +12,7 @@ import { itemPriceLabel } from "@/lib/declutter/distance";
 import { fetchListedForMe, LISTED_FOR_ME_KEY } from "@/lib/declutter/listForSeller";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclutter";
+import { useFeature } from "@/hooks/useFeature";
 
 // Q178 (12-03 train): the approval card's code (its pickup times, the Select, the sell-form and list-for-seller words)
 // loads only when a Helpr-written listing waits for this seller. Static, it put ~23 KB gz on every Selling and Buying
@@ -21,6 +22,16 @@ export function ListedForYouCard({ userId }: { userId: string }) {
   const { data: rows = [] } = useQuery({ queryKey: LISTED_FOR_ME_KEY, queryFn: fetchListedForMe });
   if (rows.length === 0) return null;
   return <Suspense fallback={null}><ListedForYouCardBody userId={userId} /></Suspense>;
+}
+
+// Q178 (fix queue 12-03 Q3-43, FTU-1260): the sell chooser draws ManagerPanelGate too, so the gate became a chunk of
+// its own, statically on every Selling and Buying first load (+1.3 KB gz; Buying 579 against 548 + 5%). Selling loads
+// it from here instead, and still only while the declutter_manager switch is on for the viewer.
+const ManagerPanelGateBody = lazy(() => import("./ManagerPanelGate").then((m) => ({ default: m.ManagerPanelGate })));
+export function ManagerPanelGate({ only }: { only: "status" | "setup" }) {
+  const on = useFeature("declutter_manager");
+  if (!on) return null;
+  return <Suspense fallback={null}><ManagerPanelGateBody only={only} /></Suspense>;
 }
 
 export const SOLD = new Set<DeclutterItem["status"]>(["sold", "completed"]);

@@ -141,3 +141,48 @@ export function whenWords(at: string): string {
   return Number.isNaN(d.getTime()) ? at
     : d.toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 }
+
+/** SHO-453 (20261208005306): who opened a problem, as shops_admin_queue says it. Older servers send none (= buyer). */
+export type ProblemSource = "buyer" | "helpr_answer" | "no_confirm_60d" | "download";
+
+/** The Helpr's answer note opens with the app's own words (shop_helpr_answer_no_show); only the rest is the Helpr's. */
+const HELPR_ANSWER_PREFIX = "The Helpr answers the shop's \"didn't come\" report: ";
+
+/**
+ * SHO-453: the problem's second line. `lead` says who opened it and when; `quote` is only words a person wrote, never
+ * the app's own sentence (the 60-day sweep's note read as if the buyer wrote it).
+ */
+export function problemSourceWords(p: { problem_source?: ProblemSource | null; problem_note: string; problem_at: string }): { lead: string; quote: string | null } {
+  const when = whenWords(p.problem_at);
+  if (p.problem_source === "no_confirm_60d") return { lead: "Opened by the app: nobody confirmed this order for 60 days.", quote: null };
+  if (p.problem_source === "helpr_answer") {
+    const note = p.problem_note.startsWith(HELPR_ANSWER_PREFIX) ? p.problem_note.slice(HELPR_ANSWER_PREFIX.length) : p.problem_note;
+    return { lead: `A Helpr answered the shop's "didn't come" report ${when}:`, quote: note };
+  }
+  if (p.problem_source === "download") return { lead: `The buyer reported a download problem ${when}:`, quote: p.problem_note };
+  return { lead: `The buyer reported ${when}:`, quote: p.problem_note };
+}
+
+/** SHO-453: " · waiting 3 days" since the problem opened, or " · opened today". */
+export function waitingWords(since: string, now: number = Date.now()): string {
+  const t = new Date(since).getTime();
+  if (Number.isNaN(t)) return "";
+  const days = Math.floor((now - t) / 86_400_000);
+  if (days < 1) return " · opened today";
+  return days === 1 ? " · waiting 1 day" : ` · waiting ${days} days`;
+}
+
+/** SHO-447: what an unfinished refund is doing and what to do about it. The money job stops after 12 tries. */
+const REFUND_MAX_TRIES = 12;
+export function refundStateWords(r: { status: string; attempts: number; next_attempt_at?: string | null }): string {
+  if (r.status === "held_for_review") return "Held: decide it in";
+  if (r.attempts >= REFUND_MAX_TRIES) return "Stopped: refund it in Stripe, then use Record a refund made in Stripe below.";
+  const tried = r.attempts === 0 ? "not tried yet" : r.attempts === 1 ? "tried once" : `tried ${r.attempts} times`;
+  const next = r.next_attempt_at ? `, next try ${whenWords(r.next_attempt_at)}` : "";
+  return `Stripe hasn't confirmed it; ${tried}${next}.`;
+}
+
+/** SHO-447: "Fig Shop · Tom Hebert" for a refund row, or what is known of it. */
+export function refundWho(r: { shop_name?: string | null; buyer_name?: string | null }): string {
+  return `${r.shop_name?.trim() || "A shop"} · ${r.buyer_name?.trim() || "a member with no name"}`;
+}

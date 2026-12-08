@@ -49,10 +49,10 @@ export const enMoneyPages = {
   "mny.h.example": "For example: when do I get paid after a job?",
   "mny.h.asking": "Asking…",
   "mny.h.askBtn": "Ask",
-  "mny.h.byAi": "Written by our AI assistant from our Help Center. It can't see your account or change anything.",
+  "mny.h.byAi": "Written by our AI assistant from our Help center. It can't see your account or change anything.",
   "mny.h.noAnswer": "Couldn't get an answer right now. Try again, or",
   "mny.h.contact": "contact support",
-  "mny.h.notFound": "We couldn't find that in our Help Center.",
+  "mny.h.notFound": "We couldn't find that in our Help center.",
   "mny.h.askTeam": "Ask our team",
   // The two record rows (MoneyRecordRows)
   "mny.payoutHistory": "Payout history",
@@ -279,6 +279,11 @@ export const enMoneyPages = {
   "mny.tip.title": "Thank-you tip",
   "mny.tip.notFound": "We can't find this tip payment",
   "mny.tip.seeMoney": "See my money",
+  // FTU-0681 (Q3-39): Money's gift card and referral rows (MoneyRecordRows).
+  "mny.giftCards": "Gift cards",
+  "mny.giftCardsSub": "Send one, or use one sent to you",
+  "mny.referrals": "Referrals",
+  "mny.referralsSub": "Your code and $5 credits",
 } as const;
 
 addEnglish(enMoneyPages);

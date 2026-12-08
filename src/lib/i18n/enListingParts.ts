@@ -198,7 +198,7 @@ export const enListingParts = {
   "lp.ld.saved": "Listing defaults saved.",
   "lp.ld.savedStop1": "Listing defaults saved. 1 listing no longer offers your delivery. If that was its only way, buyers pick it up instead.",
   "lp.ld.savedStopN": "Listing defaults saved. {n} listings no longer offer your delivery. Any with no other way are now pickup.",
-  "lp.ld.intro": "These are filled in for you on each new item. You can change them any time. Items already posted won't change.",
+  "lp.ld.intro": "These are filled in for you on each new item. Items already posted keep what they have, unless a choice below says it changes all your listings.",
   "lp.ld.waysHead": "How buyers can get it",
   "lp.ld.deliverOff": "Your listings stop offering delivery; orders already placed are kept.",
   "lp.ld.save": "Save",

@@ -11,9 +11,9 @@
  * @mutate src/components/declutter/DeliveryLiveMap.tsx |   const p = pos.data ?? last; |   const p = pos.data;
  * @mutate src/components/declutter/DeliveryLiveMap.tsx |   const paused = !pos.data; |   const paused = false;
  * @mutate src/lib/i18n/enDeclSell.ts |  they stop seeing you while you're in another maps app. |
- * Paused (lead 11-01): "Message <Helpr>" opens the delivery's own chat.
- * @mutate src/components/declutter/DeliveryLiveMap.tsx |       {paused && <DeliveryTalkButton taskId={taskId} label={t("ddw.live.message", { who })} />} |
- * @mutate src/components/declutter/DeliveryTalk.tsx | onClick={() => setOpen(true)}>{label ?? tr("ddw.talk.title")}</Button> | onClick={() => setOpen(false)}>{label ?? tr("ddw.talk.title")}</Button>
+ * Paused: the card's own delivery-chat button sits under the map, so the map adds no second one (FTU-0981).
+ * @mutate src/components/declutter/DeliveryLiveMap.tsx |       {paused && <p className="text-ds-13 text-muted-foreground">{t("ddw.live.lastSeen" |       {paused && <button type="button">Message Yusef</button>}{paused && <p className="text-ds-13 text-muted-foreground">{t("ddw.live.lastSeen"
+ * @mutate src/components/declutter/DeliveryTalk.tsx | onClick={() => setOpen(true)}>{label ?? (side ? tr(TALK_LABEL[side]) : tr("ddw.talk.title"))}</Button> | onClick={() => setOpen(false)}>{label ?? (side ? tr(TALK_LABEL[side]) : tr("ddw.talk.title"))}</Button>
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -47,6 +47,7 @@ vi.mock("@/lib/helprTasks/talk", () => ({
 
 import { DeliveryLiveMap, etaWords } from "./DeliveryLiveMap";
 import DeliveryRouteMap from "./DeliveryRouteMap";
+import { DeliveryTalkButton } from "./DeliveryTalk";
 
 const wrap = (ui: React.ReactNode) => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>);
 const POS = { lat: 30.05, lng: -91.8, dest_lat: 30.07, dest_lng: -91.75, eta_minutes: 12, updated_at: new Date().toISOString() };
@@ -90,8 +91,12 @@ describe("the seller's and the buyer's live map", () => {
     expect(await screen.findByText(/^Yusef's location paused · last seen [34] min ago$/)).toBeTruthy();
     expect(screen.getByText("When last seen, about 12 min away. It comes back when Yusef opens Louisiana Helpr again.")).toBeTruthy();
     expect(screen.getByTestId("tracking-map").textContent).toBe("30.05->30.07");
-    // Lead 11-01: paused, the viewer can message the Helpr in the delivery's chat.
-    fireEvent.click(screen.getByRole("button", { name: "Message Yusef" }));
+    // FTU-0981: paused, the map adds no second button to the delivery chat; the card's own button is the one way in.
+    expect(screen.queryByRole("button", { name: /Message/ })).toBeNull();
+  });
+  it("FTU-0981: the card's delivery-chat button (the one way in) opens the chat", async () => {
+    wrap(<DeliveryTalkButton taskId="t1" side="buyer" />);
+    fireEvent.click(screen.getByRole("button", { name: "Message the Helpr and seller" }));
     expect(await screen.findByRole("dialog")).toBeTruthy();
   });
   it("live (not paused): no extra Message button on the map", async () => {

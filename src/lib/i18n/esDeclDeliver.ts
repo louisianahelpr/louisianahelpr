@@ -278,4 +278,7 @@ export const esDeclDeliver: Record<keyof typeof enDeclDeliver, string> = {
   "ddw.move.fallback": "Escríbale al Helpr para acordar otra hora.",
   "ddw.move.keep": "Dejar la hora",
   "ddw.move.to": "Cambiar a esta hora",
+  "ddw.talk.btnBuyer": "Escribirle al Helpr y al vendedor",
+  "ddw.talk.btnSeller": "Escribirle al Helpr y al comprador",
+  "ddw.talk.btnHelpr": "Escribirle al comprador y al vendedor",
 };

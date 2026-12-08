@@ -289,6 +289,10 @@ export const enDeclDeliver = {
   "ddw.move.fallback": "Message the Helpr to agree a new time.",
   "ddw.move.keep": "Keep the time",
   "ddw.move.to": "Move to this time",
+  // FTU-0981: the delivery chat's button names the two other people in it (all three read it).
+  "ddw.talk.btnBuyer": "Message the Helpr and seller",
+  "ddw.talk.btnSeller": "Message the Helpr and buyer",
+  "ddw.talk.btnHelpr": "Message the buyer and seller",
 } as const;
 
 addEnglish(enDeclDeliver);

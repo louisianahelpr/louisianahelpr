@@ -173,6 +173,43 @@ describe("Q4-42 member hears back", () => {
     expect(code("src/components/admin/SupportReply.tsx")).toMatch(/setText\(openText\);\s*setResolve\(canResolve\);\s*setOpen\(true\);/);
   });
 
+  it("FTU-1645 (review): the closing note promises nothing the app doesn't do", () => {
+    expect(SUPPORT_CLOSE_DRAFT).not.toMatch(/reopen/i);
+    expect(SUPPORT_CLOSE_DRAFT).toBe("Thanks for writing in. We've closed this request. If you still need help, just write back and we'll pick it up.");
+  });
+
+  it("FTU-1645 (review): a drafted Dismiss stays dismissed after the send, and spam can still close quietly", () => {
+    const close = vi.fn();
+    const { result } = renderHook(() => useSupportCloseDraft({ replyCount: () => 0, close }));
+    expect(result.current.closeLabel("t1", "dismissed")).toBe("Dismiss");
+    act(() => result.current.closeOrDraft("t1", true, "dismissed"));
+    expect(result.current.closeLabel("t1", "dismissed")).toBe("Dismiss without reply");
+    expect(result.current.closeLabel("t2", "resolved")).toBe("Resolve");
+    // The send closed it as resolved: the hook moves it to dismissed.
+    act(() => result.current.afterSent("t1", true));
+    expect(close).toHaveBeenCalledWith("t1", "dismissed");
+    expect(result.current.openWithFor("t1")).toBeUndefined();
+    // Unticked "Mark resolved": nothing is closed behind the admin's back.
+    close.mockClear();
+    act(() => result.current.closeOrDraft("t4", true, "dismissed"));
+    act(() => result.current.afterSent("t4", false));
+    expect(close).not.toHaveBeenCalled();
+    // A drafted Resolve needs nothing more after the send.
+    act(() => result.current.closeOrDraft("t5", true, "resolved"));
+    act(() => result.current.afterSent("t5", true));
+    expect(close).not.toHaveBeenCalled();
+    // Spam: press Dismiss, then "Dismiss without reply" closes with no message.
+    act(() => result.current.closeOrDraft("t6", true, "dismissed"));
+    act(() => result.current.closeOrDraft("t6", true, "dismissed"));
+    expect(close).toHaveBeenCalledWith("t6", "dismissed");
+    expect(result.current.openWithFor("t6")).toBeUndefined();
+    const support = code("src/components/admin/AdminSupport.tsx");
+    expect(support).toContain("onSent={(closed) => { afterReply(); afterSent(ticket.id, closed); }}");
+    expect(support).toContain('{closeLabel(ticket.id, "dismissed")}');
+    expect(support).toContain('{closeLabel(ticket.id, "resolved")}');
+    expect(code("src/components/admin/SupportReply.tsx")).toContain('onSent((result.resolve ?? (result.resolved ? "resolved" : "")) === "resolved");');
+  });
+
   it("FTU-1657: Mark Reviewed messages both sides in their team thread, and the row links to message them", () => {
     expect(stalledReviewNote("Mow the lawn")).toBe('Our team is looking at "Mow the lawn". Your money is safe while we sort it out. We\'ll message you here with what happens next.');
     const src = code("src/components/admin/AdminStalledJobs.tsx");

@@ -162,7 +162,8 @@ export function SupportReplyComposer({
   disabledReason?: string;
   /** A guest's ticket: no account to tell in the app. */
   byEmailOnly?: boolean;
-  onSent: () => void;
+  /** `closed` = this send marked the ticket resolved (FTU-1645 uses it to keep a drafted Dismiss as dismissed). */
+  onSent: (closed?: boolean) => void;
   /** FTU-1645: open with this text and "Mark resolved" ticked (each new nonce reopens it). */
   openWith?: { text: string; nonce: number };
 }) {
@@ -216,7 +217,7 @@ export function SupportReplyComposer({
       else toast.warning(outcome.text);
       setText("");
       setOpen(false);
-      onSent();
+      onSent((result.resolve ?? (result.resolved ? "resolved" : "")) === "resolved");
     } catch (err) {
       // No "nothing was sent" here: a dropped connection can lose the answer to
       // a reply that DID go out, and sending again would mail the member twice

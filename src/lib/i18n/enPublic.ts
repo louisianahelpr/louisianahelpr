@@ -22,6 +22,7 @@ export const enPublic = {
   "footer.rules": "Rules",
   "footer.privacy": "Privacy",
   "footer.follow": "Follow",
+  "footer.getApp": "Get the app",
   "footer.appStore": "Download Helpr on the App Store (opens in a new tab)",
   "footer.appStoreTitle": "Download on the App Store",
   "footer.facebook": "Follow us on Facebook (opens in a new tab)",

@@ -17,6 +17,7 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "footer.rules": "Reglas",
   "footer.privacy": "Privacidad",
   "footer.follow": "Síganos",
+  "footer.getApp": "Descargue la app",
   "footer.appStore": "Descargue Helpr en el App Store (se abre en una pestaña nueva)",
   "footer.appStoreTitle": "Descargar en el App Store",
   "footer.facebook": "Síganos en Facebook (se abre en una pestaña nueva)",

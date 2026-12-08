@@ -322,8 +322,10 @@ const Footer = (_props: { landing?: boolean } = {}) => {
           </ul>
         </div>
 
-        {/* Follow — App Store icon (download) + Facebook + Instagram (socials).
-            Compact squircle chips, one row. */}
+        {/* Follow — Facebook + Instagram (socials), compact round chips in one row. Exec review 12-07 E6: the App
+            Store link sat in this row as a third identical chip, so a sighted visitor read an Apple logo under "Follow"
+            as an Apple social account (the download meaning was only in its aria-label and hover title). It now has its
+            own "Get the app" heading below, and its pill SAYS "App Store". Guard: src/test/footerGetTheApp1207.test.tsx. */}
         <div className="min-[620px]:col-span-3">
           <h2
             className="text-ds-11 font-semibold mb-3 uppercase tracking-[0.18em]"
@@ -340,22 +342,7 @@ const Footer = (_props: { landing?: boolean } = {}) => {
               the circles `rounded-full` implies. Height was never the problem —
               width was being taken away. */}
           <div className="flex items-center gap-2.5">
-            {/* The App Store chip was hidden while the listing 404'd (owner,
-                2026-10-04, Q1124); it is back since Apple released 1.0.4 on
-                2026-11-19 (Q1289). Facebook and Instagram are both real,
-                clickable accounts. */}
-            {APP_STORE_LISTING_LIVE && (
-              <a
-                href={APP_STORE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[hsl(var(--olivewood))] text-[hsl(var(--parchment))] shadow-sm transition-all duration-300 ease-out hover:brightness-110"
-                aria-label={w("footer.appStore", "Download Helpr on the App Store (opens in a new tab)")}
-                title={w("footer.appStoreTitle", "Download on the App Store")}
-              >
-                <Apple className="h-[18px] w-[18px]" fill="currentColor" />
-              </a>
-            )}
+            {/* Facebook and Instagram are both real, clickable accounts. */}
             <a
               href={FACEBOOK_URL}
               target="_blank"
@@ -380,6 +367,31 @@ const Footer = (_props: { landing?: boolean } = {}) => {
               <Instagram className="h-[18px] w-[18px] transition-transform duration-300 group-hover:scale-110" />
             </a>
           </div>
+          {/* The App Store link was hidden while the listing 404'd (owner, 2026-10-04, Q1124); it is back since Apple
+              released 1.0.4 on 2026-11-19 (Q1289). Its visible "App Store" is in its name (WCAG 2.5.3), and the pill
+              is short enough for the narrowest Follow column (about 133px at 620). */}
+          {APP_STORE_LISTING_LIVE && (
+            <>
+              <h2
+                className="mt-5 text-ds-11 font-semibold mb-3 uppercase tracking-[0.18em]"
+                style={{ color: "hsl(var(--muted-foreground))" }}
+              >
+                {w("footer.getApp", "Get the app")}
+              </h2>
+              <a
+                href={APP_STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-footer-app-store=""
+                className="group inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[hsl(var(--olivewood))] px-4 text-ds-13 font-semibold text-[hsl(var(--parchment))] shadow-sm transition-all duration-300 ease-out hover:brightness-110"
+                aria-label={w("footer.appStore", "Download Helpr on the App Store (opens in a new tab)")}
+                title={w("footer.appStoreTitle", "Download on the App Store")}
+              >
+                <Apple aria-hidden className="h-[18px] w-[18px] shrink-0" fill="currentColor" />
+                App Store
+              </a>
+            </>
+          )}
         </div>
       </div>
 

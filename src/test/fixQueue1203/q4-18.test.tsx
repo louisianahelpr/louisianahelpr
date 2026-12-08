@@ -55,6 +55,7 @@ import { esChatParts } from "@/lib/i18n/esChatParts";
 import { enMessages } from "@/lib/i18n/enMessages";
 import { esMessages } from "@/lib/i18n/esMessages";
 import { t } from "@/lib/i18n/language";
+import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
 
 const read = (path: string) => blankComments(readFileSync(resolve(process.cwd(), path), "utf8"));
 
@@ -83,7 +84,12 @@ describe("Q4-18: after payment", () => {
     booking: { order_id: "p", slot_start: null, slot_end: null, porch_mode: null, porch_until: null, ...over },
     onWay: false,
   });
-  const todayAt = (h: number) => { const d = new Date(); d.setHours(h, 0, 0, 0); return d.toISOString(); };
+  // h o'clock (CST, UTC-6; an hour later in CDT, still the same day) on Louisiana's today: timeWords reads the Central day
+  // (FTU-0832), so a device-local "today" was another day on CI (UTC) every evening from 6 PM Central.
+  const todayAt = (h: number) => {
+    const [y, m, d] = jobLocalDateISO().split("-").map(Number);
+    return new Date(Date.UTC(y, m - 1, d, h + 6)).toISOString();
+  };
 
   it("DEC-178 / FTU-1153: a porch window booked today reads 'Today, 3–5 PM', never 'Today, any time'", () => {
     expect(clockOnlyWords("2026-11-07T21:00:00Z", "2026-11-07T23:00:00Z")).toBe("3–5 PM");

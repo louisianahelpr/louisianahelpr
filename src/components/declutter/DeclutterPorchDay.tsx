@@ -37,6 +37,23 @@ function louisianaDayKey(now: Date): string {
   return now.toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
 }
 
+/**
+ * The end of a Louisiana day ("2026-10-29" -> 2026-10-30 00:00 Central, CST or CDT), as the server ends a porch day
+ * (declutter_report_no_show: the Louisiana date + 1). FTU-0832: the device's own midnight put "They didn't show" on a
+ * "Today" card on a phone set to another zone (and on CI, in UTC, every evening from 6 PM Central).
+ */
+function louisianaDayEnd(day: string): Date {
+  const next = localDay(day);
+  next.setDate(next.getDate() + 1);
+  const key = todayKey(next);
+  const [y, m, d] = key.split("-").map(Number);
+  for (const h of [5, 6]) {
+    const at = new Date(Date.UTC(y, m - 1, d, h));
+    if (louisianaDayKey(at) === key && louisianaDayKey(new Date(at.getTime() - 1)) !== key) return at;
+  }
+  return new Date(Date.UTC(y, m - 1, d, 6));
+}
+
 const capital = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
 
 /** Louisiana's today or tomorrow, else null: callers that put the day inside a sentence say it in lower case. */
@@ -90,14 +107,11 @@ export function porchPhotoDay(booking: { pickup_day?: string | null; slot_start?
 export function noShowFrom(booking: Pick<MyBooking, "slot_start" | "pickup_day"> & { porch_until?: string | null }, porchSeller = false): string | null {
   if (!booking.slot_start) return null;
   if (porchSeller) {
-    const s = new Date(booking.slot_start);
-    const until = booking.porch_until ? new Date(booking.porch_until) : new Date(s.getFullYear(), s.getMonth(), s.getDate() + 1);
+    const until = booking.porch_until ? new Date(booking.porch_until) : louisianaDayEnd(louisianaDayKey(new Date(booking.slot_start)));
     return new Date(until.getTime() - 15 * 60_000).toISOString();
   }
   if (!booking.pickup_day) return booking.slot_start;
-  const d = localDay(booking.pickup_day);
-  const end = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
-  return new Date(end.getTime() - 15 * 60_000).toISOString();
+  return new Date(louisianaDayEnd(booking.pickup_day).getTime() - 15 * 60_000).toISOString();
 }
 
 /**

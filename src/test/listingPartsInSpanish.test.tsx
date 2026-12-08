@@ -122,7 +122,7 @@ describe("the listing-setting parts follow the member's language (F260q)", () =>
     expect(screen.getByText(esListingParts["lp.afLabel"])).toBeTruthy();
     expect(screen.getByRole("option", { name: "Nunca hacerlo gratis" })).toBeTruthy();
     expect(screen.getByRole("option", { name: "14 días" })).toBeTruthy();
-    expect(screen.getByText("Esto gana sobre un precio detenido: el día 14 es gratis.")).toBeTruthy();
+    expect(screen.getByText("Esto pasa aunque haya apagado las bajadas de precio: el día 14 es gratis.")).toBeTruthy();
     expect(screen.getAllByText("Si no se vende").length).toBeGreaterThan(0);
     expect(screen.getAllByText(/La primera bajada llega cuando lleva 12 horas publicado\. Nunca baja de \$20/).length).toBeGreaterThan(0);
     expect(screen.getByText("Bajar el precio con el tiempo")).toBeTruthy();

@@ -5,7 +5,6 @@
  * the order card's refund panels. Importing this file registers them with t() (enRegistry.ts). Spanish: esDeclRefund.ts.
  */
 import { addEnglish } from "./enRegistry";
-import { enRefundedInFull } from "./enDeclPanels";
 
 export const enDeclRefund = {
   "drf.reason.not_as_described": "Not as described",
@@ -100,8 +99,8 @@ export const enDeclRefund = {
   "drf.youNoAnswerPayout": "If you don't answer by then, Louisiana Helpr decides. Your payout waits until then.",
   "drf.decideLate": "This is taking longer than usual; we'll message you both.",
   "drf.decideBy": "We usually decide within 2 days (by {when}).",
-  // drf.inFull.*: in enDeclPanels.ts, which the order cards already load (Q178).
-  ...enRefundedInFull,
+  // drf.inFull.*: in enDeclPanels.ts (enRefundedInFull), which the order cards already load (Q178); a dictionary imports
+  // nothing but the registry (designAuditR2), so they are not spread in here. Their Spanish stays in esDeclRefund.ts.
   "drf.side.why": "Why? (optional)",
   "drf.side.yours": "If it goes to Louisiana Helpr, this is your side.",
   "drf.side.says": "{who} says: “{note}”",

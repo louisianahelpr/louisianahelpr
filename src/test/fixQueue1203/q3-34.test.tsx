@@ -24,7 +24,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitForElementToBeRemoved } from "@testing-library/react";
 import { Link, MemoryRouter } from "react-router-dom";
 import { blankComments } from "@/test/helpers/blankNonCode";
 
@@ -161,10 +161,13 @@ describe("FTU-0654 / FTU-1401: weekly hours say what they do and hold unsaved ed
     fireEvent.click(screen.getByRole("link", { name: "Browse" }));
     expect(await screen.findByText("Leave without saving your hours?")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Keep editing" }));
-    await waitFor(() => expect(screen.queryByText("Leave without saving your hours?")).toBeNull());
+    // The question found open above closes on Keep editing, and the edits stay unsaved.
+    expect(screen.queryByText("Leave without saving your hours?")).toBeNull();
+    expect(screen.getByText("Unsaved changes")).toBeTruthy();
+    // waitForElementToBeRemoved fails if the line was never there, so this cannot pass on a first paint.
     // Saving clears it.
     fireEvent.click(screen.getByRole("button", { name: "Save availability" }));
-    await waitFor(() => expect(screen.queryByText("Unsaved changes")).toBeNull());
+    await waitForElementToBeRemoved(() => screen.queryByText("Unsaved changes"));
     for (const k of ["jh.a.heading", "jh.a.purpose", "jh.a.unsavedEdits", "jh.a.leaveTitle", "jh.a.leaveBody", "jh.a.leave", "jh.a.stay"] as const) {
       expect(esJobsHelpr[k], k).toBeTruthy();
       expect(esJobsHelpr[k], k).not.toBe(enJobsHelpr[k]);

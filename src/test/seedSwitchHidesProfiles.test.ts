@@ -5,7 +5,7 @@
 // @mutate supabase/migrations/20261101160649_store_reviewer_sees_no_seed_data.sql |           WHERE me.user_id = p_user_id AND me.is_seed IS TRUE\n            AND EXISTS (SELECT 1 FROM public.test_accounts t WHERE t.user_id = me.user_id) |           WHERE me.user_id = p_user_id AND me.is_seed IS TRUE
 // @mutate supabase/migrations/20261104084501_apply_and_notices_read_date_window.sql | AND public.seed_hidden_for(NEW.helper_id) THEN | AND public.seed_jobs_hidden_publicly() THEN
 // @mutate supabase/migrations/20261007033530_seed_switch_hides_test_profiles.sql | GRANT EXECUTE ON FUNCTION public.seed_hidden_for(uuid) TO service_role; | GRANT EXECUTE ON FUNCTION public.seed_hidden_for(uuid) TO authenticated, service_role;
-// @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql | NOT is_seed OR NOT public.seed_hidden_in_discovery() | NOT is_seed OR NOT public.seed_jobs_hidden_publicly()
+// @mutate supabase/migrations/20261208051500_guests_get_no_job_photos_after_text_mask.sql | NOT is_seed OR NOT public.seed_hidden_in_discovery() | NOT is_seed OR NOT public.seed_jobs_hidden_publicly()
 //
 // Q552 (owner, 2026-10-07: "hide test profiles and test jobs NOW"): the launch
 // switch hides test ACCOUNTS too. The four profile read functions are held to

@@ -9,7 +9,7 @@
 
 /**
  * `latitude, longitude` are the view's MASKED coordinates (20260903031231). No `photos` or `scope_video_url`: a guest
- * gets neither (JOB-014, 20261208034544; the view returns NULL to anon), so the guest card draws the category picture.
+ * gets neither (JOB-014, 20261208051500; the view returns NULL to anon), so the guest card draws the category picture.
  */
 export const GUEST_JOBS_SELECT =
   "id, title, description, category, budget, date_needed, location, latitude, longitude, customer_id, status, created_at, updated_at, is_urgent, urgent_fee, is_flexible_schedule, date_window_end, is_recurring, is_group_job, helpers_needed, estimated_hours, materials_note, boosted_at, boost_expires_at, expires_at, start_time, recurrence_interval, recurrence_end_date, parent_job_id, payment_status, pricing_mode, credential_tier, parish, helper_fee_flat_cents, helper_fee_percent";

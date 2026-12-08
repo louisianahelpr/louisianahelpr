@@ -11,7 +11,7 @@
  * src/test/pglite/guestsReadMaskedJobText.pglite.mjs runs the masks themselves.
  *
  * @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql | 'title', CASE WHEN (SELECT auth.uid()) IS NULL THEN public.mask_guest_contact(j.title) ELSE j.title END, | 'title', j.title,
- * @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql |     CASE WHEN customer_id = auth.uid() THEN materials_note ELSE public.mask_guest_contact(materials_note) END AS materials_note, |     materials_note,
+ * @mutate supabase/migrations/20261208051500_guests_get_no_job_photos_after_text_mask.sql |     CASE WHEN customer_id = auth.uid() THEN materials_note ELSE public.mask_guest_contact(materials_note) END AS materials_note, |     materials_note,
  * @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql |     public.mask_guest_contact(j.title) AS title, |     j.title AS title,
  * @mutate supabase/migrations/20261114234033_guests_read_masked_job_text.sql |           '[email hidden]', 'g'), |           '', 'g'),
  */

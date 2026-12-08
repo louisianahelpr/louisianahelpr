@@ -30,7 +30,7 @@ import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 // @mutate supabase/migrations/20261104084501_apply_and_notices_read_date_window.sql |      AND NOT (v_job.status = 'accepted' AND COALESCE(public.crew_spots_open(NEW.job_id), 0) > 0) THEN |      THEN
 // @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql |           OR (j.status = 'accepted' AND j.is_group_job IS TRUE AND public.crew_spots_open(j.id) > 0)\n | \n
 // @mutate supabase/migrations/20261007073145_crew_block_fee_ledger.sql | GRANT EXECUTE ON FUNCTION public.crew_spots_open(uuid) TO service_role; | GRANT EXECUTE ON FUNCTION public.crew_spots_open(uuid) TO anon, authenticated, service_role;
-// @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql | WHEN is_group_job IS NOT TRUE OR parent_job_id IS NOT NULL THEN 0 WHEN status = 'open'::job_status OR (status = 'accepted'::job_status AND (CASE WHEN start_time IS NULL THEN ((date_needed + 1)::timestamp without time zone AT TIME ZONE 'America/Chicago') ELSE ((date_needed + start_time) AT TIME ZONE 'America/Chicago') END) > (now() + '00:15:00'::interval)) THEN GREATEST(0, COALESCE(helpers_needed, 1) - (SELECT count(*)::integer AS count FROM group_job_helpers g WHERE g.job_id = jobs.id) - (SELECT count(*)::integer AS count FROM crew_block_fees b WHERE b.job_id = jobs.id)) ELSE 0 END) > 0)) | WHEN is_group_job IS NOT TRUE THEN 0 WHEN status = 'open'::job_status OR status = 'accepted'::job_status THEN GREATEST(0, COALESCE(helpers_needed, 1) - (SELECT count(*)::integer AS count FROM group_job_helpers g WHERE g.job_id = jobs.id) - (SELECT count(*)::integer AS count FROM crew_block_fees b WHERE b.job_id = jobs.id)) ELSE 0 END) > 0))
+// @mutate supabase/migrations/20261208051500_guests_get_no_job_photos_after_text_mask.sql | WHEN is_group_job IS NOT TRUE OR parent_job_id IS NOT NULL THEN 0 WHEN status = 'open'::job_status OR (status = 'accepted'::job_status AND (CASE WHEN start_time IS NULL THEN ((date_needed + 1)::timestamp without time zone AT TIME ZONE 'America/Chicago') ELSE ((date_needed + start_time) AT TIME ZONE 'America/Chicago') END) > (now() + '00:15:00'::interval)) THEN GREATEST(0, COALESCE(helpers_needed, 1) - (SELECT count(*)::integer AS count FROM group_job_helpers g WHERE g.job_id = jobs.id) - (SELECT count(*)::integer AS count FROM crew_block_fees b WHERE b.job_id = jobs.id)) ELSE 0 END) > 0)) | WHEN is_group_job IS NOT TRUE THEN 0 WHEN status = 'open'::job_status OR status = 'accepted'::job_status THEN GREATEST(0, COALESCE(helpers_needed, 1) - (SELECT count(*)::integer AS count FROM group_job_helpers g WHERE g.job_id = jobs.id) - (SELECT count(*)::integer AS count FROM crew_block_fees b WHERE b.job_id = jobs.id)) ELSE 0 END) > 0))
 
 const ROOT = resolve(__dirname, "../..");
 const MIGRATIONS = resolve(ROOT, "supabase/migrations");
@@ -74,8 +74,9 @@ const HIDE_BLOCKED = "20261115063613_ranked_jobs_hide_blocked_keep_guest_mask.sq
 const HIDE_BLOCKED_MORE = "20261115064940_teaser_profile_instant_match_hide_blocked.sql";
 // FTU-1740 (fix queue 12-03): get_ranked_open_jobs restated with two far distance bands; crew spots unchanged.
 const FAR_BANDS = "20261203214603_ranked_jobs_far_distance_bands.sql";
-// JOB-014 (fix queue 12-03 Q4-36 review): get_ranked_open_jobs restated so a no-session caller gets no photos; crew spots unchanged.
-const RANKED_NO_GUEST_PHOTOS = "20261208041400_ranked_jobs_guests_get_no_photos.sql";
+// JOB-014 (fix queue 12-03 Q4-36 review): the browse view and get_ranked_open_jobs restated from JOB-154 so a no-session
+// caller gets no photos (nor the view's scope video); crew spots unchanged.
+const GUESTS_NO_PHOTOS = "20261208051500_guests_get_no_job_photos_after_text_mask.sql";
 // JOB-007 (fix queue 12-03 Q4-35): the map restated to return the description.
 const MAP_DESCRIPTION = "20261204004751_job_alerts_take_home_and_map_description.sql";
 // JOB-154 (fix queue 12-03 Q4-38): the browse view, ranked feed, map and applications reader restated to mask the
@@ -107,7 +108,7 @@ describe("Q1409: a booked crew's free spot is re-listed until its start", () => 
   });
 
   it.each(Object.entries(TAKES_APPLICANTS))("%s reads crew_spots_open", (fn, rule) => {
-    expect([THIS, RESTATED, SEED_SWITCH, LISTING_START, UNDER_18, FEE_STAMP, MEMBERSHIPS, FEE_PERCENT, CARD_HOLD, DATE_WINDOW, DATE_WINDOW_APPLY, PRIVATE_COLUMNS, MAP_AREA_PIN, GUEST_DESCRIPTION, GUEST_TEXT, HIDE_BLOCKED, HIDE_BLOCKED_MORE, FAR_BANDS, MAP_DESCRIPTION, JOB_TEXT_MASKED], `${fn} is not the Q1409 definition or its Q1411/Q552/Q1401/Q1586/Q1839/Q1848/Q2400/Q2399/Q2408/Q2742/map-area-pin/F268a/F268a-text/hide-blocked/far-bands/map-description/job-text-masked restatement`).toContain(EFFECTIVE.get(fn)?.file);
+    expect([THIS, RESTATED, SEED_SWITCH, LISTING_START, UNDER_18, FEE_STAMP, MEMBERSHIPS, FEE_PERCENT, CARD_HOLD, DATE_WINDOW, DATE_WINDOW_APPLY, PRIVATE_COLUMNS, MAP_AREA_PIN, GUEST_DESCRIPTION, GUEST_TEXT, HIDE_BLOCKED, HIDE_BLOCKED_MORE, FAR_BANDS, MAP_DESCRIPTION, JOB_TEXT_MASKED, GUESTS_NO_PHOTOS], `${fn} is not the Q1409 definition or its Q1411/Q552/Q1401/Q1586/Q1839/Q1848/Q2400/Q2399/Q2408/Q2742/map-area-pin/F268a/F268a-text/hide-blocked/far-bands/map-description/job-text-masked/guests-no-photos restatement`).toContain(EFFECTIVE.get(fn)?.file);
     expect(body(fn).replace(/\s+/g, " ")).toContain(rule.replace(/\s+/g, " "));
   });
 
@@ -138,7 +139,7 @@ describe("Q1409: a booked crew's free spot is re-listed until its start", () => 
   it("open_jobs_browse lists the re-listed spot, counts it INLINE (the same rule), and stays a definer view", () => {
     const newestView = readdirSync(MIGRATIONS).filter((f) => f.endsWith(".sql")).sort()
       .filter((f) => /CREATE OR REPLACE VIEW public\.open_jobs_browse/.test(blankSqlComments(readFileSync(resolve(MIGRATIONS, f), "utf8")))).pop();
-    expect([PRIVATE, RESTATED, SEED_SWITCH, "20261007062739_open_jobs_browse_seed_switch_plus_materials_note.sql", BLOCK_FEE, LISTING_START, "20261015034054_open_jobs_browse_fee_stamp.sql", FEE_PERCENT, CARD_HOLD, SCOPE_VIDEO, "20261031000945_guests_get_no_poster_id_or_street.sql", "20261104074500_browse_reads_date_window.sql", GUEST_DESCRIPTION, GUEST_TEXT, "20261120221545_browse_and_detail_change_address_after_accept.sql" /* owner 11-20: location masked for the offeree too */, JOB_TEXT_MASKED]).toContain(newestView);
+    expect([PRIVATE, RESTATED, SEED_SWITCH, "20261007062739_open_jobs_browse_seed_switch_plus_materials_note.sql", BLOCK_FEE, LISTING_START, "20261015034054_open_jobs_browse_fee_stamp.sql", FEE_PERCENT, CARD_HOLD, SCOPE_VIDEO, "20261031000945_guests_get_no_poster_id_or_street.sql", "20261104074500_browse_reads_date_window.sql", GUEST_DESCRIPTION, GUEST_TEXT, "20261120221545_browse_and_detail_change_address_after_accept.sql" /* owner 11-20: location masked for the offeree too */, JOB_TEXT_MASKED, GUESTS_NO_PHOTOS]).toContain(newestView);
     const sql = readFileSync(resolve(MIGRATIONS, newestView as string), "utf8");
     const at = sql.indexOf("CREATE OR REPLACE VIEW public.open_jobs_browse");
     // The view statement only: up to its `$v$;` (a DO-wrapped restatement) or its own `;` (a plain one, which may

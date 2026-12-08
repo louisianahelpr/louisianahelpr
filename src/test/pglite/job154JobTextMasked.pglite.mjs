@@ -10,6 +10,7 @@
  * The "before" is each object's newest definition: open_jobs_browse (20261120221545), get_ranked_open_jobs
  * (20261203214603), get_open_jobs_for_map (20261204004751), get_jobs_for_my_applications (20261105102419),
  * mask_guest_contact (20261114234033), job_offer_cutoff (newest). Other helpers are stubbed.
+ * GREEN also replays the later restatement of the view and the ranked feed (20261208051500, JOB-014) on top.
  */
 import { readFileSync } from "node:fs";
 import os from "node:os";
@@ -19,6 +20,7 @@ const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite
 const MIGDIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
 const read = (f) => readFileSync(MIGDIR + f, "utf8");
 const NEW = read("20261208035957_job_text_masked_for_everyone_but_the_poster.sql");
+const LATER = "20261208051500_guests_get_no_job_photos_after_text_mask.sql";
 const MODE = process.env.NEW_MIGRATION ?? "";
 if (MODE) console.log(`NEW_MIGRATION=${MODE}: running against the state before it (expect FAILs)`);
 
@@ -112,6 +114,12 @@ const before = { cols: await cols(), shape: await shape() };
 let applied = 0;
 if (!MODE) for (let i = 0; i < 3; i++) { await db.exec(NEW); applied++; }
 check("the migration applies three times", applied === 3, `applied ${applied}`);
+// Replay order: JOB-014 (20261208051500, fix queue 12-03 Q4-36) restates open_jobs_browse and get_ranked_open_jobs
+// after this file, changing only the guest photos and scope video. It runs on top, so every check below also proves the
+// newest definitions keep JOB-154's masking.
+let laterApplied = 0;
+if (!MODE) for (let i = 0; i < 3; i++) { await db.exec(read(LATER)); laterApplied++; }
+check("the later restatement (JOB-014) applies three times on top", MODE ? true : laterApplied === 3, `applied ${laterApplied}`);
 
 async function as(role, sql, sub = "") {
   await db.exec(`SET ROLE ${role}; SELECT set_config('request.jwt.claim.sub', '${sub}', false);`);

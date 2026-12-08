@@ -24,7 +24,10 @@
 // @mutate src/lib/guestJobsQuery.ts |  customer_id, status, |  customer_id, photos, status,
 // @mutate supabase/migrations/20261208041401_saved_search_jobs_centroid_and_category_words.sql | COALESCE(s.origin_lng, p.longitude), v_job_lat, v_job_lng) <= s.radius_miles | COALESCE(s.origin_lng, p.longitude), NEW.latitude, NEW.longitude) <= s.radius_miles
 // @mutate supabase/migrations/20261208041401_saved_search_jobs_centroid_and_category_words.sql | ('pressure_washing', 'Pressure washing'), ('other', 'Other')\n          ) AS cat | ('other', 'Other')\n          ) AS cat
-// @mutate supabase/migrations/20261208041400_ranked_jobs_guests_get_no_photos.sql |     CASE WHEN (SELECT auth.uid()) IS NULL THEN NULL::text[] ELSE photos END AS photos, |     photos,
+// @mutate supabase/migrations/20261208051500_guests_get_no_job_photos_after_text_mask.sql |     CASE WHEN (SELECT auth.uid()) IS NULL THEN NULL::text[] ELSE photos END AS photos, |     photos,
+// @mutate supabase/migrations/20261208051500_guests_get_no_job_photos_after_text_mask.sql |     CASE WHEN CURRENT_USER = 'anon'::name THEN NULL::text[] ELSE photos END AS photos, |     photos,
+// @mutate supabase/migrations/20261208051500_guests_get_no_job_photos_after_text_mask.sql |     CASE WHEN customer_id = auth.uid() THEN description ELSE public.mask_guest_contact(description) END AS description, |     CASE WHEN CURRENT_USER = 'anon'::name THEN public.mask_guest_contact(description) ELSE description END AS description,
+// @mutate supabase/migrations/20261208051500_guests_get_no_job_photos_after_text_mask.sql |     public.mask_guest_contact(special_requirements) AS special_requirements, created_at, |     CASE WHEN (SELECT auth.uid()) IS NULL THEN public.mask_guest_contact(special_requirements) ELSE special_requirements END AS special_requirements, created_at,
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { render, screen, renderHook, act, cleanup, fireEvent } from "@testing-library/react";
@@ -327,20 +330,31 @@ describe("Q4-36 Jobs Browse, crew and series", () => {
   it("JOB-014: a guest gets no job photos or scope video (view, guest select, boot prefetch); the card shows the category picture", () => {
     expect(GUEST_JOBS_SELECT).not.toMatch(/\bphotos\b|scope_video_url/);
     expect(code("src/boot/guestJobsPrefetch.ts")).not.toMatch(/\bphotos\b|scope_video_url/);
-    const file = "supabase/migrations/20261208034544_guests_get_no_job_photos.sql";
+    const file = "supabase/migrations/20261208051500_guests_get_no_job_photos_after_text_mask.sql";
     const sql = blankSqlComments(readFileSync(file, "utf8"));
     expect(sql).toContain("CASE WHEN CURRENT_USER = 'anon'::name THEN NULL::text[] ELSE photos END AS photos,");
     expect(sql).toContain("CASE WHEN CURRENT_USER = 'anon'::name THEN NULL::text ELSE scope_video_url END AS scope_video_url,");
     // It is the newest definition of the view.
     const newest = readdirSync("supabase/migrations").filter((f) => f.endsWith(".sql")).sort()
       .filter((f) => /CREATE\s+OR\s+REPLACE\s+VIEW\s+public\.open_jobs_browse\b/i.test(blankSqlComments(readFileSync(`supabase/migrations/${f}`, "utf8")))).pop();
-    expect(newest).toBe("20261208034544_guests_get_no_job_photos.sql");
+    expect(newest).toBe("20261208051500_guests_get_no_job_photos_after_text_mask.sql");
+    // Restated from JOB-154 (20261208035957), so its text masking survives: only the poster reads their own words.
+    const viewSql = sql.slice(sql.indexOf("CREATE OR REPLACE VIEW public.open_jobs_browse"), sql.indexOf("CREATE OR REPLACE FUNCTION public.get_ranked_open_jobs"));
+    for (const col of ["title", "description", "special_requirements", "materials_note"]) {
+      expect(viewSql).toContain(`CASE WHEN customer_id = auth.uid() THEN ${col} ELSE public.mask_guest_contact(${col}) END AS ${col},`);
+    }
+    expect(viewSql).not.toMatch(/CURRENT_USER = 'anon'::name THEN public\.mask_guest_contact/);
     // The anon-granted ranked RPC is masked the same way (proved in the same PGlite file), in its newest definition.
     const ranked = effectiveDefs("supabase/migrations").get("get_ranked_open_jobs")!;
-    expect(ranked.file).toBe("20261208041400_ranked_jobs_guests_get_no_photos.sql");
+    expect(ranked.file).toBe("20261208051500_guests_get_no_job_photos_after_text_mask.sql");
     const rankedOut = blankSqlComments(ranked.stmt);
     expect(rankedOut).toContain("CASE WHEN (SELECT auth.uid()) IS NULL THEN NULL::text[] ELSE photos END AS photos,");
     expect(rankedOut).not.toMatch(/estimated_hours, photos,/);
+    // JOB-154 kept: the ranked feed never lists the caller's own jobs, so its text is masked for every caller.
+    expect(rankedOut).toContain("SELECT id, public.mask_guest_contact(title) AS title,");
+    expect(rankedOut).toContain("public.mask_guest_contact(description) AS description,");
+    expect(rankedOut).toContain("public.mask_guest_contact(special_requirements) AS special_requirements, created_at,");
+    expect(rankedOut).not.toMatch(/auth\.uid\(\)\) IS NULL THEN public\.mask_guest_contact/);
     render(wrap(
       <JobCard job={job("g", { photos: undefined })} variant="guest" effectiveFee={12} currentUserId={undefined} showApply onApply={() => {}}
         onReport={() => {}} onSelect={() => {}} onToggleSave={() => {}} index={0} />,

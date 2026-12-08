@@ -1,15 +1,90 @@
--- Fix queue 12-03 Q4-36 review (JOB-014; Jobs small call Q19, built as recommended): guests see the category picture,
--- members see the photos. 20261208034544 masked photos for anon on open_jobs_browse, but get_ranked_open_jobs (SECURITY
--- DEFINER, EXECUTE granted to anon) still handed j.photos to a caller with no session, so an anonymous REST read of
--- /rest/v1/rpc/get_ranked_open_jobs still listed every open job's photos.
+-- Fix queue 12-03 Q4-36 / JOB-014 (Jobs small call Q19, built as recommended: "guests see the category picture, and
+-- members see the photos"). open_jobs_browse and get_ranked_open_jobs handed a signed-out reader (REST as anon, and the
+-- guest /browse card) every job photo, and the view also its scope video. A photo of a home can show its house number
+-- ("street address never public"). For a guest those columns now come back NULL; the guest card draws the category
+-- picture instead.
 --
--- Change: restated verbatim from its NEWEST definition, 20261203214603_ranked_jobs_far_distance_bands.sql, with ONLY the
--- photos output column changed to CASE WHEN (SELECT auth.uid()) IS NULL THEN NULL::text[] ELSE photos END. The
--- signature, RETURNS TABLE (same columns, order and types), body, ORDER BY, grants and COMMENT are kept exactly.
---
--- Proof: src/test/pglite/q436GuestsGetNoJobPhotos.pglite.mjs (applied 3x; NEW_MIGRATION=skip is red).
--- REPLAY-SAFETY: CREATE OR REPLACE FUNCTION with the same signature; REVOKE/GRANT/COMMENT are idempotent.
+-- Both are restated verbatim from their NEWEST definition, 20261208035957_job_text_masked_for_everyone_but_the_poster.sql
+-- (JOB-154), with ONLY these columns changed:
+--   1. open_jobs_browse: photos and scope_video_url read NULL when CURRENT_USER = 'anon'. JOB-154's text masking
+--      (CASE WHEN customer_id = auth.uid() ...) is kept as is. Same columns, order, types and rows; still a definer view;
+--      grants restated.
+--   2. get_ranked_open_jobs: photos reads NULL when (SELECT auth.uid()) IS NULL. JOB-154's always-masked title,
+--      description and special_requirements are kept. Signature, columns, order, grants and COMMENT kept.
+-- Replay-safe: CREATE OR REPLACE throughout; REVOKE/GRANT/COMMENT are idempotent.
+-- Proof: node src/test/pglite/q436GuestsGetNoJobPhotos.pglite.mjs (RED with NEW_MIGRATION=skip, 3x apply).
 
+-- 1. open_jobs_browse
+CREATE OR REPLACE VIEW public.open_jobs_browse
+WITH (security_invoker = false)
+AS
+ SELECT id,
+    -- CHANGED (JOB-154): the poster reads their own words. Everyone else (members too, not only anon) reads them masked.
+    CASE WHEN customer_id = auth.uid() THEN title ELSE public.mask_guest_contact(title) END AS title,
+    CASE WHEN customer_id = auth.uid() THEN description ELSE public.mask_guest_contact(description) END AS description,
+    category,
+    budget,
+    date_needed,
+        -- CHANGED (owner 2026-11-20, 20261120205350): never the street, the offeree included, the town for everyone.
+        mask_job_location(location) AS location,
+    is_urgent,
+    urgent_fee,
+    is_flexible_schedule,
+    is_recurring,
+    is_group_job,
+    helpers_needed,
+    estimated_hours,
+    start_time,
+    -- CHANGED (JOB-014): a guest reads no job photos (they can show a house number). Members still do.
+    CASE WHEN CURRENT_USER = 'anon'::name THEN NULL::text[] ELSE photos END AS photos,
+    CASE WHEN customer_id = auth.uid() THEN special_requirements ELSE public.mask_guest_contact(special_requirements) END AS special_requirements,
+    status,
+    created_at,
+    updated_at,
+    boosted_at,
+    boost_expires_at,
+    expires_at,
+    recurrence_interval,
+    recurrence_end_date,
+    parent_job_id,
+    payment_status,
+    CASE WHEN CURRENT_USER = 'anon'::name THEN '00000000-0000-0000-0000-000000000000'::uuid ELSE customer_id END AS customer_id,
+        CASE
+            WHEN customer_id = auth.uid() OR offered_to_helper_id = auth.uid() THEN offered_to_helper_id
+            ELSE NULL::uuid
+        END AS offered_to_helper_id,
+    direct_offer_status,
+    direct_offer_expires_at,
+    ( SELECT count(*)::integer AS count
+           FROM applications a
+          WHERE a.job_id = jobs.id) AS applicant_count,
+    pricing_mode,
+    round(latitude, 2) AS latitude,
+    round(longitude, 2) AS longitude,
+    parish,
+    credential_tier,
+    require_photo_proof,
+    recurrence_days,
+    recurrence_weeks,
+    series_split_ok,
+        CASE
+            WHEN is_group_job IS TRUE THEN (CASE WHEN is_group_job IS NOT TRUE OR parent_job_id IS NOT NULL THEN 0 WHEN status = 'open'::job_status OR (status = 'accepted'::job_status AND (CASE WHEN start_time IS NULL THEN ((date_needed + 1)::timestamp without time zone AT TIME ZONE 'America/Chicago') ELSE ((date_needed + start_time) AT TIME ZONE 'America/Chicago') END) > (now() + '00:15:00'::interval)) THEN GREATEST(0, COALESCE(helpers_needed, 1) - (SELECT count(*)::integer AS count FROM group_job_helpers g WHERE g.job_id = jobs.id) - (SELECT count(*)::integer AS count FROM crew_block_fees b WHERE b.job_id = jobs.id)) ELSE 0 END)
+            ELSE NULL::integer
+        END AS crew_spots_open,
+    CASE WHEN customer_id = auth.uid() THEN materials_note ELSE public.mask_guest_contact(materials_note) END AS materials_note,
+    helper_fee_flat_cents,
+    helper_fee_percent,
+    -- CHANGED (JOB-014): nor the scope video.
+    CASE WHEN CURRENT_USER = 'anon'::name THEN NULL::text ELSE scope_video_url END AS scope_video_url,
+    date_window_end
+   FROM jobs
+  WHERE (status = 'open'::job_status OR (status = 'accepted'::job_status AND is_group_job IS TRUE AND (CASE WHEN is_group_job IS NOT TRUE OR parent_job_id IS NOT NULL THEN 0 WHEN status = 'open'::job_status OR (status = 'accepted'::job_status AND (CASE WHEN start_time IS NULL THEN ((date_needed + 1)::timestamp without time zone AT TIME ZONE 'America/Chicago') ELSE ((date_needed + start_time) AT TIME ZONE 'America/Chicago') END) > (now() + '00:15:00'::interval)) THEN GREATEST(0, COALESCE(helpers_needed, 1) - (SELECT count(*)::integer AS count FROM group_job_helpers g WHERE g.job_id = jobs.id) - (SELECT count(*)::integer AS count FROM crew_block_fees b WHERE b.job_id = jobs.id)) ELSE 0 END) > 0)) AND parent_job_id IS NULL AND (date_needed IS NULL OR (CASE WHEN start_time IS NULL THEN ((COALESCE(date_window_end, date_needed) + 1)::timestamp without time zone AT TIME ZONE 'America/Chicago') ELSE ((COALESCE(date_window_end, date_needed) + start_time) AT TIME ZONE 'America/Chicago') END) > now()) AND customer_id IS NOT NULL AND (payment_status = ANY (ARRAY['escrow'::text, 'payout_pending'::text, 'released'::text, 'held'::text])) AND (offered_to_helper_id IS NULL OR (direct_offer_status = ANY (ARRAY['declined'::text, 'expired'::text])) OR offered_to_helper_id = auth.uid()) AND (created_at <= early_access_cutoff() OR customer_id = auth.uid() OR offered_to_helper_id = auth.uid()) AND (NOT is_seed OR NOT public.seed_hidden_in_discovery()) AND (COALESCE(credential_tier, 0) = 0 OR customer_id = auth.uid() OR COALESCE(( SELECT my_credential_tier() AS my_credential_tier), 0) >= credential_tier) AND (NOT (EXISTS ( SELECT 1 FROM ban_settlement_queue q WHERE q.user_id = jobs.customer_id AND q.review_state = 'open'::text)));
+
+-- open_jobs_browse's grants, as 20261120221545 states them.
+REVOKE ALL ON public.open_jobs_browse FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON public.open_jobs_browse TO anon, authenticated;
+
+-- 2. get_ranked_open_jobs
 CREATE OR REPLACE FUNCTION public.get_ranked_open_jobs(p_limit integer DEFAULT 20, p_offset integer DEFAULT 0, p_include_seed boolean DEFAULT true, p_lat numeric DEFAULT NULL::numeric, p_lng numeric DEFAULT NULL::numeric, p_max_miles numeric DEFAULT NULL::numeric)
  RETURNS TABLE(id uuid, title text, description text, category job_category, budget numeric, date_needed date, start_time time without time zone, location text, parish text, is_urgent boolean, urgent_fee numeric, is_flexible_schedule boolean, is_recurring boolean, recurrence_interval text, is_group_job boolean, helpers_needed integer, estimated_hours numeric, photos text[], special_requirements text, created_at timestamp with time zone, expires_at timestamp with time zone, boosted_at timestamp with time zone, boost_expires_at timestamp with time zone, parish_match boolean, rank_score numeric, pricing_mode text, distance_band text, helper_fee_flat_cents integer, helper_fee_percent numeric, date_window_end date)
  LANGUAGE sql
@@ -104,14 +179,17 @@ AS $function$
       )
   )
   -- F268a: a caller with no session (anon over REST) gets the guest copy, as from open_jobs_browse.
-  SELECT id, CASE WHEN (SELECT auth.uid()) IS NULL THEN public.mask_guest_contact(title) ELSE title END AS title,
-    CASE WHEN (SELECT auth.uid()) IS NULL THEN public.mask_guest_contact(description) ELSE description END AS description, category, budget, date_needed, start_time,
+  -- CHANGED (JOB-154): members too. The poster's own jobs never come back here (customer_id <> auth.uid() above),
+  -- so every caller reads the masked copy.
+  SELECT id, public.mask_guest_contact(title) AS title,
+    public.mask_guest_contact(description) AS description, category, budget, date_needed, start_time,
     public.mask_job_location(location) AS location, parish, is_urgent, urgent_fee,
     is_flexible_schedule, is_recurring, recurrence_interval, is_group_job,
     helpers_needed, estimated_hours,
-    -- JOB-014: a caller with no session gets no job photos (the card draws the category picture), as from open_jobs_browse.
+    -- CHANGED (JOB-014): a caller with no session gets no job photos (the card draws the category picture), as from
+    -- open_jobs_browse.
     CASE WHEN (SELECT auth.uid()) IS NULL THEN NULL::text[] ELSE photos END AS photos,
-    CASE WHEN (SELECT auth.uid()) IS NULL THEN public.mask_guest_contact(special_requirements) ELSE special_requirements END AS special_requirements, created_at,
+    public.mask_guest_contact(special_requirements) AS special_requirements, created_at,
     expires_at, boosted_at, boost_expires_at, parish_match,
     -- rank_score WITHOUT the distance term, so distance cannot be recovered
     -- by subtraction.
@@ -167,3 +245,4 @@ COMMENT ON FUNCTION public.get_ranked_open_jobs(integer, integer, boolean, numer
   'publishes — so probing p_lat/p_lng for band boundaries cannot resolve a job '
   'more precisely than the app already discloses. distance_band is a band, '
   'never a number.';
+

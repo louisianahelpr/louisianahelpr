@@ -29,7 +29,7 @@
  * @mutate src/components/jobs/InstantBookPanel.tsx |       if (isPosterIdRefusal(e)) void openPosterIdCheckFor(e);\n |
  * @mutate supabase/migrations/20261207230000_start_reminder_directions_in_more.sql |              CASE WHEN j.helper_confirmed_at IS NOT NULL THEN j.location ELSE public.mask_job_location(j.location) END AS location, |              j.location,
  * @mutate supabase/migrations/20261207230000_start_reminder_directions_in_more.sql |              CASE WHEN g.helper_confirmed_at IS NOT NULL THEN j.location ELSE public.mask_job_location(j.location) END, |              j.location,
- * @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql | the town for everyone.\n        mask_job_location(location) AS location, | the town for everyone.\n        CASE WHEN offered_to_helper_id = auth.uid() THEN location ELSE mask_job_location(location) END AS location,
+ * @mutate supabase/migrations/20261208051500_guests_get_no_job_photos_after_text_mask.sql | the town for everyone.\n        mask_job_location(location) AS location, | the town for everyone.\n        CASE WHEN offered_to_helper_id = auth.uid() THEN location ELSE mask_job_location(location) END AS location,
  * @mutate supabase/migrations/20261120221545_browse_and_detail_change_address_after_accept.sql |                                 WHERE j.id = r.job_id AND j.helper_id = auth.uid() AND j.helper_confirmed_at IS NOT NULL) |                                 WHERE j.id = r.job_id AND j.helper_id = auth.uid())
  * @mutate src/pages/post-job/PostJob.tsx |       {form.step === "entry" ? ( |       {needsIdentityCheck(null) ? <span>Verify your ID to post</span> : form.step === "entry" ? (
  */

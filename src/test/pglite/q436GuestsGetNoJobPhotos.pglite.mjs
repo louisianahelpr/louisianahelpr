@@ -1,18 +1,21 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261208034544_guests_get_no_job_photos (fix queue 12-03 Q4-36, JOB-014; Jobs small call Q19 built
- * as recommended): open_jobs_browse returns NULL photos and scope_video_url to anon, and nothing else changes: the
- * same columns in the same order and types, the same rows for anon and for a member, a member still reads the photos
- * and the video, still a definer view, SELECT for anon + authenticated and nothing more.
+ * PGlite proof for 20261208051500_guests_get_no_job_photos_after_text_mask (fix queue 12-03 Q4-36, JOB-014; Jobs small
+ * call Q19 built as recommended): open_jobs_browse returns NULL photos and scope_video_url to anon, and nothing else
+ * changes: the same columns in the same order and types, the same rows for anon and for a member, a member still reads
+ * the photos and the video, JOB-154's text masking still holds (only the poster reads their own words), still a definer
+ * view, SELECT for anon + authenticated and nothing more.
  *
  *   node src/test/pglite/q436GuestsGetNoJobPhotos.pglite.mjs                    # AFTER: migration applied 3x
  *   NEW_MIGRATION=skip node src/test/pglite/q436GuestsGetNoJobPhotos.pglite.mjs # RED: the state before it
  *
- * The "before" view is its newest definition (20261120221545). Helpers it calls are stubbed permissive.
+ * The "before" view is its newest definition (20261208035957, JOB-154). Helpers it calls are stubbed permissive, except
+ * mask_guest_contact, which hides digits so the JOB-154 masking can be seen.
  *
  * Review follow-up (JOB-014): the same rule for get_ranked_open_jobs, the anon-granted SECURITY DEFINER RPC
- * (20261208041400): a caller with no session gets NULL photos, a signed-in caller the real ones, same columns and
- * grants. Its "before" is the newest definition, 20261203214603; schema and stubs are rankedJobsFarBands.pglite.mjs's.
+ * (same file): a caller with no session gets NULL photos, a signed-in caller the real ones, the text stays masked for
+ * every caller (JOB-154), same columns and grants. Its "before" is the newest definition, 20261208035957; schema and
+ * stubs are rankedJobsFarBands.pglite.mjs's.
  */
 import { readFileSync } from "node:fs";
 import os from "node:os";
@@ -21,7 +24,13 @@ const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const read = (rel) => readFileSync(new URL(rel, import.meta.url).pathname, "utf8");
 const MIGDIR = "../../../supabase/migrations/";
-const NEW = read(`${MIGDIR}20261208034544_guests_get_no_job_photos.sql`);
+const NEW_FILE = read(`${MIGDIR}20261208051500_guests_get_no_job_photos_after_text_mask.sql`);
+const SPLIT = NEW_FILE.indexOf("-- 2. get_ranked_open_jobs");
+if (SPLIT < 0) throw new Error("section 2 marker not found");
+// Section 1 (the view and its grants) runs in the view database, section 2 (the RPC) in the RPC database.
+const NEW = NEW_FILE.slice(0, SPLIT);
+const RPC_NEW = NEW_FILE.slice(SPLIT);
+const JOB154 = "20261208035957_job_text_masked_for_everyone_but_the_poster.sql";
 const MODE = process.env.NEW_MIGRATION ?? "";
 if (MODE) console.log(`NEW_MIGRATION=${MODE}: running against the state before JOB-014 (expect FAILs)`);
 
@@ -68,29 +77,31 @@ CREATE FUNCTION public.early_access_cutoff() RETURNS timestamptz LANGUAGE sql AS
 CREATE FUNCTION public.seed_hidden_in_discovery() RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
 CREATE FUNCTION public.mask_job_location(l text) RETURNS text LANGUAGE sql AS $$ SELECT split_part(l, ',', 2) $$;
 CREATE FUNCTION public.my_credential_tier() RETURNS integer LANGUAGE sql AS $$ SELECT 0 $$;
-CREATE FUNCTION public.mask_guest_contact(t text) RETURNS text LANGUAGE sql AS $$ SELECT t $$;
+CREATE FUNCTION public.mask_guest_contact(t text) RETURNS text LANGUAGE sql AS $$ SELECT regexp_replace(t, '[0-9]+', '#', 'g') $$;
 `);
 // BEFORE: the view's newest definition, with its grants, as live.
-await db.exec(cutView("20261120221545_browse_and_detail_change_address_after_accept.sql"));
+await db.exec(cutView(JOB154));
 await db.exec(`REVOKE ALL ON public.open_jobs_browse FROM PUBLIC, anon, authenticated; GRANT SELECT ON public.open_jobs_browse TO anon, authenticated;`);
 
 const P = "71c56dfb-b326-4010-b960-b18dd3966e7f";
+const ME = "a0000000-0000-4000-8000-000000000001";
+const ADDR = "Come to 412 Bayou Rd";
 const PHOTO = "https://example.test/job-photos/front-porch-412.jpg";
 const VIDEO = "https://example.test/job-photos/scope-video.mp4";
 await db.exec(`
-  INSERT INTO public.jobs (id, title, customer_id, photos, scope_video_url) VALUES
-    ('10000000-0000-4000-8000-000000000001', 'with-media', '${P}', ARRAY['${PHOTO}'], '${VIDEO}'),
-    ('10000000-0000-4000-8000-000000000002', 'no-media', '${P}', NULL, NULL);`);
+  INSERT INTO public.jobs (id, title, description, customer_id, photos, scope_video_url) VALUES
+    ('10000000-0000-4000-8000-000000000001', 'with-media', '${ADDR}', '${P}', ARRAY['${PHOTO}'], '${VIDEO}'),
+    ('10000000-0000-4000-8000-000000000002', 'no-media', '${ADDR}', '${P}', NULL, NULL);`);
 
 const cols = async () =>
   (await db.query(`SELECT column_name || ' ' || data_type c FROM information_schema.columns WHERE table_name = 'open_jobs_browse' ORDER BY ordinal_position`)).rows.map((r) => r.c);
-async function rowsAs(role, sql) {
-  await db.exec(`SET ROLE ${role}`);
+async function rowsAs(role, sql, sub = null) {
+  await db.exec(`RESET ROLE; SET request.jwt.claim.sub = '${sub ?? ""}'; SET ROLE ${role};`);
   try { return (await db.query(sql)).rows; } finally { await db.exec("RESET ROLE"); }
 }
 const ROWS = "SELECT id, title, location, budget, customer_id FROM public.open_jobs_browse ORDER BY id";
 const MEDIA = "SELECT title, photos, scope_video_url FROM public.open_jobs_browse ORDER BY id";
-const before = { cols: await cols(), anon: JSON.stringify(await rowsAs("anon", ROWS)), auth: JSON.stringify(await rowsAs("authenticated", ROWS)) };
+const before = { cols: await cols(), anon: JSON.stringify(await rowsAs("anon", ROWS)), auth: JSON.stringify(await rowsAs("authenticated", ROWS, ME)) };
 
 let applied = 0;
 if (!MODE) for (let i = 0; i < 3; i++) { await db.exec(NEW); applied++; }
@@ -98,11 +109,18 @@ check("the migration applies three times", applied === 3, `applied ${applied}`);
 
 check("the same columns, order and types", JSON.stringify(await cols()) === JSON.stringify(before.cols));
 check("anon sees the same rows", JSON.stringify(await rowsAs("anon", ROWS)) === before.anon, before.anon.slice(0, 90));
-check("authenticated sees the same rows", JSON.stringify(await rowsAs("authenticated", ROWS)) === before.auth);
+check("authenticated sees the same rows", JSON.stringify(await rowsAs("authenticated", ROWS, ME)) === before.auth);
+const TEXT = "SELECT description FROM public.open_jobs_browse ORDER BY id";
+const memberText = await rowsAs("authenticated", TEXT, ME);
+check("JOB-154 kept: a member who is not the poster reads the job text masked",
+  memberText.length === 2 && memberText.every((r) => r.description === "Come to # Bayou Rd"), JSON.stringify(memberText));
+const posterText = await rowsAs("authenticated", TEXT, P);
+check("JOB-154 kept: the poster reads their own words",
+  posterText.length === 2 && posterText.every((r) => r.description === ADDR), JSON.stringify(posterText));
 const anonMedia = await rowsAs("anon", MEDIA);
 check("JOB-014: a guest (anon) reads no photos and no scope video",
   anonMedia.length === 2 && anonMedia.every((r) => r.photos === null && r.scope_video_url === null), JSON.stringify(anonMedia).slice(0, 160));
-const authMedia = Object.fromEntries((await rowsAs("authenticated", MEDIA)).map((r) => [r.title, r]));
+const authMedia = Object.fromEntries((await rowsAs("authenticated", MEDIA, ME)).map((r) => [r.title, r]));
 check("a member still reads the photos and the video",
   JSON.stringify(authMedia["with-media"]?.photos) === JSON.stringify([PHOTO]) && authMedia["with-media"]?.scope_video_url === VIDEO
     && authMedia["no-media"]?.photos === null, JSON.stringify(authMedia).slice(0, 160));
@@ -112,8 +130,7 @@ const g = (await db.query(`SELECT has_table_privilege('anon','public.open_jobs_b
   has_table_privilege('anon','public.open_jobs_browse','INSERT,UPDATE,DELETE') w, has_table_privilege('authenticated','public.open_jobs_browse','INSERT,UPDATE,DELETE') x`)).rows[0];
 check("anon + authenticated keep SELECT and gain nothing", g.a && g.b && !g.w && !g.x, JSON.stringify(g));
 
-// ---- get_ranked_open_jobs (20261208041400) ----
-const RPC_NEW = read(`${MIGDIR}20261208041400_ranked_jobs_guests_get_no_photos.sql`);
+// ---- get_ranked_open_jobs (same file, section 2) ----
 function cutFn(file, name) {
   const sql = read(MIGDIR + file);
   const m = [...sql.matchAll(new RegExp(`CREATE\\s+(?:OR\\s+REPLACE\\s+)?FUNCTION\\s+public\\.${name}\\s*\\(`, "gi"))].at(-1);
@@ -154,12 +171,12 @@ CREATE FUNCTION public.miles_between(a numeric, b numeric, c numeric, d numeric)
 CREATE FUNCTION public.feature_enabled_for_user(k text, u uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
 CREATE FUNCTION public.crew_spots_open(j uuid) RETURNS integer LANGUAGE sql AS $$ SELECT 0 $$;
 CREATE FUNCTION public.mask_job_location(l text) RETURNS text LANGUAGE sql AS $$ SELECT l $$;
-CREATE FUNCTION public.mask_guest_contact(t text) RETURNS text LANGUAGE sql AS $$ SELECT t $$;
+CREATE FUNCTION public.mask_guest_contact(t text) RETURNS text LANGUAGE sql AS $$ SELECT regexp_replace(t, '[0-9]+', '#', 'g') $$;
 GRANT EXECUTE ON FUNCTION public.mask_guest_contact(text) TO anon, authenticated, service_role;
 `);
 await rdb.exec(cutFn("20261005184940_offer_deadline_before_start.sql", "job_offer_cutoff"));
 // BEFORE: the newest definition, as live (Supabase's PUBLIC default emulated, so the REVOKE has to bite).
-await rdb.exec(cutFn("20261203214603_ranked_jobs_far_distance_bands.sql", "get_ranked_open_jobs"));
+await rdb.exec(cutFn(JOB154, "get_ranked_open_jobs"));
 await rdb.exec(`GRANT EXECUTE ON FUNCTION public.get_ranked_open_jobs(integer, integer, boolean, numeric, numeric, numeric) TO PUBLIC, anon, authenticated, service_role;`);
 const rpcCols = async () => (await rdb.query(`SELECT pg_get_function_result('public.get_ranked_open_jobs(integer, integer, boolean, numeric, numeric, numeric)'::regprocedure) r`)).rows[0].r;
 const rpcColsBefore = await rpcCols();
@@ -167,15 +184,14 @@ let rpcApplied = 0;
 if (!MODE) for (let i = 0; i < 3; i++) { await rdb.exec(RPC_NEW); rpcApplied++; }
 check("RPC: the migration applies three times", rpcApplied === 3, `applied ${rpcApplied}`);
 check("RPC: the same RETURNS TABLE (columns, order, types)", (await rpcCols()) === rpcColsBefore);
-const ME = "a0000000-0000-4000-8000-000000000001";
 await rdb.exec(`
-  INSERT INTO public.jobs (id, title, customer_id, photos) VALUES
-    ('20000000-0000-4000-8000-000000000001', 'with-media', '${P}', ARRAY['${PHOTO}']),
-    ('20000000-0000-4000-8000-000000000002', 'no-media', '${P}', NULL);`);
+  INSERT INTO public.jobs (id, title, description, customer_id, photos) VALUES
+    ('20000000-0000-4000-8000-000000000001', 'with-media', '${ADDR}', '${P}', ARRAY['${PHOTO}']),
+    ('20000000-0000-4000-8000-000000000002', 'no-media', '${ADDR}', '${P}', NULL);`);
 async function rpcAs(role, sub) {
   await rdb.exec(`RESET ROLE; SET request.jwt.claim.sub = '${sub ?? ""}'; SET ROLE ${role};`);
   try {
-    return (await rdb.query(`SELECT title, photos FROM public.get_ranked_open_jobs(50, 0, true, NULL, NULL, NULL) ORDER BY title`)).rows;
+    return (await rdb.query(`SELECT title, description, photos FROM public.get_ranked_open_jobs(50, 0, true, NULL, NULL, NULL) ORDER BY title`)).rows;
   } finally { await rdb.exec("RESET ROLE"); }
 }
 const rpcAnon = await rpcAs("anon", null);
@@ -184,6 +200,9 @@ check("JOB-014 RPC: a caller with no session (anon over REST) reads no photos",
 const rpcMember = Object.fromEntries((await rpcAs("authenticated", ME)).map((r) => [r.title, r]));
 check("RPC: a signed-in caller still reads the real photos",
   JSON.stringify(rpcMember["with-media"]?.photos) === JSON.stringify([PHOTO]) && rpcMember["no-media"]?.photos === null,
+  JSON.stringify(rpcMember).slice(0, 160));
+check("JOB-154 kept, RPC: a signed-in caller reads the job text masked",
+  Object.values(rpcMember).length === 2 && Object.values(rpcMember).every((r) => r.description === "Come to # Bayou Rd"),
   JSON.stringify(rpcMember).slice(0, 160));
 const racl = (await rdb.query(`SELECT proacl::text AS acl, prosecdef FROM pg_proc WHERE oid = 'public.get_ranked_open_jobs(integer, integer, boolean, numeric, numeric, numeric)'::regprocedure`)).rows[0];
 check("RPC: still SECURITY DEFINER", racl.prosecdef === true);

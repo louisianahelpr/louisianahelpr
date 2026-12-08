@@ -12,7 +12,7 @@
  *   (D) the Review step plays the picked clip; the browse sheet and the job page draw the shared player
  *       (the job page's render test is in src/pages/jobs/jobPage/JobPage.test.tsx).
  *
- * @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql |     helper_fee_percent,\n    scope_video_url,\n    date_window_end\n   FROM jobs |     helper_fee_percent,\n    date_window_end\n   FROM jobs
+ * @mutate supabase/migrations/20261208051500_guests_get_no_job_photos_after_text_mask.sql |     CASE WHEN CURRENT_USER = 'anon'::name THEN NULL::text ELSE scope_video_url END AS scope_video_url,\n    date_window_end\n   FROM jobs |     date_window_end\n   FROM jobs
  * @mutate src/lib/jobColumns.ts | ["helper_fee_percent", "scope_video_url", "date_window_end"] as const; | ["helper_fee_percent", "date_window_end"] as const;
  * @mutate src/hooks/useDashboardData.ts | "id, title, description, scope_video_url, | "id, title, description,
  * @mutate src/pages/jobs/jobPage/useJobPage.ts | const BASE_COLUMNS =\n  "id, title, description, scope_video_url, | const BASE_COLUMNS =\n  "id, title, description,

@@ -192,14 +192,14 @@ export function BrowseTasksToolbar({
           The <h1> is NOT dropped with it: a screen with zero headings is an
           a11y defect, so the sr-only heading renders on its own in the
           collapsed case and keeps the document structure the row gave. */}
-      {/* No more visible "Filtered · N active" eyebrow, and no separate
-          "Active filters" chip recap row below (owner: redundant — the
-          selected category already stays visually highlighted in the
-          one-tap category row right below, and every other active filter
-          is one tap away in the filter sheet, which already shows its own
-          "Clear All"). The heading itself stays sr-only either way; this
-          screen has no visible title by design ("home will not have a
-          title just the H logo"). */}
+      {/* No visible "Filtered · N active" eyebrow here. The older call for
+          no "Active filters" recap row at all is replaced: Q20 (Jobs small
+          call, 12-03, built as recommended) shows one removable pill per
+          active filter plus Clear all, on phone and desktop, in
+          JobActiveFilters (mounted by the dashboard, not this toolbar).
+          The heading itself stays sr-only either way; this screen has no
+          visible title by design ("home will not have a title just the H
+          logo"). */}
       {renderHeading && <h1 className="sr-only">{headingTitle}</h1>}
 
       {/* NIGHT-SAVEDS1-SS-4: the Saved searches empty state says "Search in Jobs or Declutter, then tap Save this

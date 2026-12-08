@@ -1,10 +1,10 @@
 /**
- * Exec review 12-07 E14: at 1440 the Declutter item photo sat in a 4:3 (landscape) frame, so a portrait phone photo
+ * Exec review 12-07 E14 (measured 2026-12-07): at 1440 the Declutter item photo sat in a 4:3 (landscape) frame, so a portrait phone photo
  * was a thin strip in blurred fill (measured live: a 680x1813 photo about 185px wide in a 653x490 frame). From lg the
  * frame is 4:5, like the lg Browse card, as tall as fits beside the sticky details and never wider than the column;
  * the phone keeps its square and the tablet its 4:3. The owner's blurred backdrop (11-20 #3) stays, and a photo is
  * compared with the frame's DRAWN shape, so a 4:5 photo in the 4:5 frame gets no backdrop.
- * Headless Chromium on the compiled classes (static page, no app): 1440x900 frame 560x700, a 3:4 photo fills 94% of
+ * Headless Chromium on the compiled classes (static page, no app, 2026-12-07): 1440x900 frame 560x700, a 3:4 photo fills 94% of
  * its width (56% in the old 635x476 frame).
  *
  * @mutate src/components/declutter/itemPhotoFrame.ts |  lg:mx-auto lg:aspect-[4/5] lg:h-[min(calc(100dvh-200px),125cqw)] lg:w-auto lg:max-w-full lg:max-h-none bg-photo-empty" | bg-photo-empty"

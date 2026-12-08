@@ -274,14 +274,16 @@ const REFUND_SITES: Array<{ file: string; key: string; kind: Kind; why: string; 
         "payment_intent_id: piId, refund_cents: d.refund_cents, attempts: d.attempts, livemode: null,",
         "amount: d.refund_cents,",
         "message: `Stripe answered ${dRefund.status} for ${part} refund ${d.delivery_refund_id} (${dollars(d.refund_cents)}, order ${d.order_id}). ${d.attempts + 1 >= 12 ? \"That was the last try: refund it by hand.\" : \"It will be retried with back-off.\"}`,",
-        "await tellBuyerRefunded(admin, d.buyer_id, d.refund_cents, dGift);",
+        // DEC-270 / FTU-0815 (Q3-42): the buyer's refund email also gets the order id, for its title (the items) and
+        // its link to that order; the amount it states is unchanged.
+        "await tellBuyerRefunded(admin, d.buyer_id, d.refund_cents, dGift, d.order_id);",
         // Q1929, step 4b: a raise refund's page text, the mode resolver's input, the amount it sends (the raise row's
         // refund_cents, decided in SQL) and the buyer's email. None writes a refund_cents.
         "`Raise ${x.raise_id} (${dollars(x.refund_cents)} to the buyer of order ${x.order_id}, payment ${x.payment_intent_id}) was not refunded: ${stuck}. Refund it by hand in Stripe; the refund settles the raise.`);",
         "payment_intent_id: x.payment_intent_id, refund_cents: x.refund_cents, attempts: x.attempts, livemode: x.livemode,",
         "amount: x.refund_cents,",
         "message: `Stripe answered ${xRefund.status} for raise refund ${x.raise_id} (${dollars(x.refund_cents)}, order ${x.order_id}). ${x.attempts + 1 >= 12 ? \"That was the last try: refund it by hand.\" : \"It will be retried with back-off.\"}`,",
-        "await tellBuyerRefunded(admin, x.buyer_id, x.refund_cents);",
+        "await tellBuyerRefunded(admin, x.buyer_id, x.refund_cents, 0, x.order_id);",
       ],
     },
   },

@@ -1,5 +1,5 @@
 /**
- * Fix queue 12-03 Q3-43: Manage listing (FTU-0853, its repeat FTU-1195, and FTU-1776). About 16 rows sat in one sheet,
+ * Fix queue 12-03 Q3-43: Manage listing (FTU-0853, its repeat FTU-1195, and FTU-1776). At the 2026-12-03 audit, about 16 rows sat in one sheet,
  * with trades, make-it-free and haul-away under "Price", and coined words ("savers", "a stopped price"). The everyday
  * rows (Price, Listing) now show first; offers and trades, if it doesn't sell, and delivery sit under "Selling extras".
  *

@@ -42,6 +42,7 @@ import { BuyerOrderHead, EndedLine, buyerNextAction, buyerNextStep, buyerOrderFa
 import { orderBucket, orderWaitsOnYou, type OrderFacts } from "@/components/declutter/OrderSteps";
 import type { CartLine } from "@/lib/declutter/api";
 import { enDeclRefund } from "@/lib/i18n/enDeclRefund";
+import { enRefundedInFull } from "@/lib/i18n/enDeclPanels";
 import { REFUNDED_IN_FULL } from "@/lib/declutter/refundRequests";
 import { esDeclRefund } from "@/lib/i18n/esDeclRefund";
 import { enDeclSell } from "@/lib/i18n/enDeclSell";
@@ -215,7 +216,7 @@ describe("FTU-1155: a refund that went back to a gift balance is never called a 
     }
     expect(enDeclBuy["dbuy.end.paidLate"]).toBe("Paid after the hold ended, so {amount} is coming back to you the way you paid.");
     expect(enDeclBuy["dbuy.end.paidCalledOff"]).toBe("The seller called off the sale. {amount} is coming back to you the way you paid.");
-    expect(enDeclRefund["drf.inFull.buyer"]).toBe("Refunded in full. It goes back the way you paid.");
+    expect(enRefundedInFull["drf.inFull.buyer"]).toBe("Refunded in full. It goes back the way you paid.");
     expect(esDeclRefund["drf.inFull.buyer"]).toBe("Reembolsado completo. Vuelve por donde pagó.");
     expect(REFUNDED_IN_FULL.buyer).not.toMatch(/your card/);
     expect(enDeclBuy["dbuy.cx.statement"]).toBe(" It goes back the way you paid: gift card money to your gift balance, card money to your card in 5-10 business days.");

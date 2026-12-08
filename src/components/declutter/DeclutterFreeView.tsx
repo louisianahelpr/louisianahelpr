@@ -98,7 +98,7 @@ export function FreeView({ userId }: { userId: string }) {
       {near.length > 0 && <ul className={DECLUTTER_GRID} data-testid="declutter-free-list">{near.map(card)}</ul>}
       {far.length > 0 && (
         <>
-          <h2 className="text-ds-14 font-semibold text-muted-foreground" data-free-farther="">{t("decl.fv.farther")}</h2>
+          <h2 className="text-base font-semibold text-muted-foreground" data-free-farther="">{t("decl.fv.farther")}</h2>
           <ul className={DECLUTTER_GRID} data-testid={near.length > 0 ? "declutter-free-farther" : "declutter-free-list"}>{far.map(card)}</ul>
         </>
       )}

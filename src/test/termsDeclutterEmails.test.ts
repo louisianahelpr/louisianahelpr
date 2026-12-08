@@ -28,7 +28,8 @@ describe("AUD31-25: the Terms say which Declutter notices are emailed", () => {
     // Q1-10 (fix queue 1203): questions and answers are emailed now, through their own switch (email_declutter_questions).
     expect(appOnly).toEqual(["listings"]);
     expect(sentence).toContain("Listings come only as a push notification and in-app alert.");
-    expect(optional).toEqual(["offers", "questions", "buying & selling", "pickups", "refunds", "price drops", "wanted matches"]);
+    // DEC-035 (fix queue 1203): the "Wanted matches" row is now "Wanted and saved searches" (the save-search sheet names it).
+    expect(optional).toEqual(["offers", "questions", "buying & selling", "pickups", "refunds", "price drops", "wanted and saved searches"]);
     expect(sentence).toContain("Offers, questions, buying and selling updates, pickups, refunds, price drops and Wanted matches are emailed too unless you turn their email off in Settings.");
     expect(sentence).toContain("always emails your sale, payout and refund receipts");
   });

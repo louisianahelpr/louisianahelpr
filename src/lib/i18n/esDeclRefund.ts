@@ -1,7 +1,9 @@
 /** Spanish for enDeclRefund.ts (DEC-230 / FTU-0824): the refund, return, seller-side, check-window, cancelled and return-label panels. */
 import type { enDeclRefund } from "./enDeclRefund";
+import type { enRefundedInFull } from "./enDeclPanels";
 
-export const esDeclRefund: Record<keyof typeof enDeclRefund, string> = {
+// drf.inFull.* are English in enDeclPanels.ts (enRefundedInFull, Q178); their Spanish stays here with the refund set.
+export const esDeclRefund: Record<keyof typeof enDeclRefund | keyof typeof enRefundedInFull, string> = {
   "drf.reason.not_as_described": "No es como se describió",
   "drf.reason.damaged": "Llegó dañado",
   "drf.reason.not_received": "Nunca lo recibí",

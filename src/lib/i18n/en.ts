@@ -27,7 +27,7 @@ import { enNotifPrefs } from "./enNotifPrefs";
 import { enOffer } from "./enOffer";
 import { enFree } from "./enFree";
 import { enQuestions } from "./enQuestions";
-import { enDeclPanels } from "./enDeclPanels";
+import { enDeclPanels, enRefundedInFull } from "./enDeclPanels";
 import { enSellSummary } from "./enSellSummary";
 import { enSellForm } from "./enSellForm";
 import { enOfferTrade } from "./enOfferTrade";
@@ -84,6 +84,6 @@ import { enRentalsGate } from "./enRentalsGate";
 import { enDeclDeliver } from "./enDeclDeliver";
 
 /** The whole dictionary (boot words + screen words). Tests and es.ts's type read it; app code calls t(). */
-export const en = { ...enCore, ...enScreens, ...enPostJob, ...enJobs, ...enJobCard, ...enPublic, ...enLanding, ...enNotifications, ...enDeclutter, ...enHome, ...enNewMember, ...enSettings, ...enMessages, ...enOffer, ...enFree, ...enQuestions, ...enDeclPanels, ...enSections, ...enDeclBrowse, ...enSellSummary, ...enOfferTrade, ...enFreeAsk, ...enMoneyTiles, ...enChatEvents, ...enSellForm, ...enDeclOffers, ...enTodos, ...enListingParts, ...enTracker, ...enPorchPlaces, ...enSellingNow, ...enYourPage, ...enHomeMore, ...enJobSteps, ...enNextStep, ...enJobLines, ...enCardLines, ...enDeclErrors, ...enSellerDeliveryErrors, ...enAiDraft, ...enListForSeller, ...enJobsHelpr, ...enSuggest, ...enItemPage, ...enJobCats, ...enGuest, ...enReport, ...enCreateSheets, ...enSearch, ...enDeclTodos, ...enJobPoster, ...enShopOrders, ...enShopsBrowse, ...enChatParts, ...enNotifPrefs, ...enAccount, ...enDeclSell, ...enDeliverId, ...enDeliverFee, ...enDeclPayout, ...enDeclBuy, ...enDeclTop5, ...enVerify, ...enPushAsk, ...enFrontDoor, ...enMoneyPages, ...enIdentity, ...enJobsSettings, ...enJobWorking, ...enRentalsGate, ...enPermission, ...enReferral, ...enShopWords, ...enShopEdit, ...enDeclRefund, ...enDeclDeliver } as const;
+export const en = { ...enCore, ...enScreens, ...enPostJob, ...enJobs, ...enJobCard, ...enPublic, ...enLanding, ...enNotifications, ...enDeclutter, ...enHome, ...enNewMember, ...enSettings, ...enMessages, ...enOffer, ...enFree, ...enQuestions, ...enDeclPanels, ...enSections, ...enDeclBrowse, ...enSellSummary, ...enOfferTrade, ...enFreeAsk, ...enMoneyTiles, ...enChatEvents, ...enSellForm, ...enDeclOffers, ...enTodos, ...enListingParts, ...enTracker, ...enPorchPlaces, ...enSellingNow, ...enYourPage, ...enHomeMore, ...enJobSteps, ...enNextStep, ...enJobLines, ...enCardLines, ...enDeclErrors, ...enSellerDeliveryErrors, ...enAiDraft, ...enListForSeller, ...enJobsHelpr, ...enSuggest, ...enItemPage, ...enJobCats, ...enGuest, ...enReport, ...enCreateSheets, ...enSearch, ...enDeclTodos, ...enJobPoster, ...enShopOrders, ...enShopsBrowse, ...enChatParts, ...enNotifPrefs, ...enAccount, ...enDeclSell, ...enDeliverId, ...enDeliverFee, ...enDeclPayout, ...enDeclBuy, ...enDeclTop5, ...enVerify, ...enPushAsk, ...enFrontDoor, ...enMoneyPages, ...enIdentity, ...enJobsSettings, ...enJobWorking, ...enRentalsGate, ...enPermission, ...enReferral, ...enShopWords, ...enShopEdit, ...enDeclRefund, ...enRefundedInFull, ...enDeclDeliver } as const;
 
 export type MsgKey = keyof typeof en;

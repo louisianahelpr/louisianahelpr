@@ -3,7 +3,7 @@
  * signed-out guest on phone web at /jobs/<id> gets AppShell (its own fixed scroll frame), the same look as the app. But
  * useAppShellViewport lifted the html.app-shell lock for that guest ("/jobs/" is in GUEST_PUBLIC_FRAME_ROUTES), even
  * where the page drew AppShell: AppShell without the lock is the iOS ghosting / broken-scroll bug the hook's comments
- * describe. Now the lock stays on below the wide desktop browser, and at 1280 the page keeps the public frame and the
+ * describe. Now the lock stays on below the wide desktop browser, and at 1280px the page keeps the public frame and the
  * window scrolls.
  *
  * This renders the REAL JobDetail, signed out, together with the REAL useAppShellViewport, at 375 on phone web and in

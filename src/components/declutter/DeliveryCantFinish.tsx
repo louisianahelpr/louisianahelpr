@@ -40,7 +40,7 @@ const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short
 
 /**
  * The reasons and what each leads to, in the member's language (FTU-1262 / DEC-199, fix queue 12-03 Q1-07: the sheet was
- * English with one translated sentence after it). Words in enDeclSell/esDeclSell ddv.cf.l.* and ddv.cf.then.*.
+ * English with one translated sentence after it). Words in enDeclDeliver/esDeclDeliver ddv.cf.l.* and ddv.cf.then.*.
  */
 type ThenKey = "ddv.cf.then.fix" | "ddv.cf.then.cant_finish" | "ddv.cf.then.admin";
 const REASONS: { value: CantFinishReason; then: ThenKey }[] = [

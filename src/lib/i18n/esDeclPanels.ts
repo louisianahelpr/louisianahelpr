@@ -3,8 +3,9 @@ import type { enDeclPanels } from "./enDeclPanels";
 import type { enSellSummary } from "./enSellSummary";
 import type { enOfferTrade } from "./enOfferTrade";
 import type { enDeclBuy } from "./enDeclBuy";
+import type { enBoughtWhatNext } from "./enBoughtWhatNext";
 
-export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSellSummary | keyof typeof enOfferTrade | keyof typeof enDeclBuy, string> = {
+export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSellSummary | keyof typeof enOfferTrade | keyof typeof enDeclBuy | keyof typeof enBoughtWhatNext, string> = {
   "dp.timeUp": "se acabó el tiempo",
   "dp.daysLeft": "quedan {n} días",
   "dp.hourLeft": "queda 1 hora",
@@ -571,14 +572,6 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbuy.end.struck": "Esto contó como una falta.",
   "dp.dropRuleBuyer": "Cada tarde puede bajar cerca de un {pct}% hasta llegar a un precio que eligió el vendedor.",
   "dso.moveOnce": "Puede pedir una hora nueva una sola vez.",
-  "dnh.title": "Ningún Helpr tomó su entrega.",
-  "dnh.body": "Los {delivery} que pagó por la entrega le vuelven por donde pagó. Ahora reserve una hora para recogerlo en la casa del vendedor antes del {date}, o cancele la venta. Cuando reserve una hora, la venta sigue adelante.",
-  "dnh.noTruck": "¿No tiene camioneta? Reserve un Helpr para moverlo",
-  "dnh.cancelBtn": "Cancelar y recibir {refund}",
-  "dnh.sheetTitle": "¿Cancelar esta venta?",
-  "dnh.sheetConfirm": "Cancelar la venta",
-  "dnh.sheetKeep": "Seguir con la venta",
-  "dnh.sheetBody": "Recibe {refund}: lo que pagó por el artículo, menos el costo de la tarjeta. Los {delivery} que pagó por la entrega ya vienen de vuelta. No recibe ninguna falta. El artículo vuelve a estar a la venta.",
   "sell.detailsOptional": "Detalles (opcional)",
   "dbuy.nx.rebook": "El vendedor dice que usted no llegó a recoger. Puede reservar una nueva hora. Si falta otra vez, la venta se cancela con una falta.",
   "dbuy.nx.rebookFree": "Quien lo regala dice que usted no llegó a recoger. Puede elegir una nueva hora. Si falta otra vez, vuelve a publicarse, recibe una falta y no puede pedir artículos gratis por 30 días.",

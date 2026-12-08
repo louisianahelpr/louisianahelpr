@@ -238,6 +238,7 @@ describe("Q4-28: loading, banners, the ID line and legal rows", () => {
     render(<ErrorBoundary><Boom /></ErrorBoundary>);
     expect(screen.getByRole("heading", { level: 1, name: "We couldn’t load this page." })).toBeInTheDocument();
     expect(screen.getByText("Reload Helpr to keep going. We’ve logged it.")).toBeInTheDocument();
+    expect(enScreens["crash.title"]).toBe("We couldn’t load this page.");
     expect(es["crash.title"]).toBe("No pudimos cargar esta página.");
     for (const words of [enScreens["crash.rootBody"], enScreens["crash.title"], enScreens["crash.offlineTitle"], enPublic["sys.sect.couldntLoad"]]) {
       expect(words).not.toMatch(/'/);

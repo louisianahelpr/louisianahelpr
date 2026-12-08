@@ -821,6 +821,8 @@ export const RPC_ERROR_COPY = {
     not_authenticated: DC.not_authenticated,
     not_handed_over: DC.not_handed_over,
     review_contact_info: DC.review_contact_info,
+    review_window_closed: DC.review_window_closed,
+    sale_refunded: DC.sale_refunded,
   },
   declutter_porch_photo: {
     account_restricted: DC.account_restricted,

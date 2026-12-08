@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { functionErrorMessage, unwrap } from "@/lib/supabaseResult";
 import { loadAdminRpcErrorCopy, rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
+import { wordInLang } from "@/lib/i18n/inLang";
 import type { ShipOptions, ShipPreset } from "@/lib/declutter/shipOptions";
 import { blobToBase64, cleanListingPhoto, listingPhotoPath, LISTING_PHOTO_UPLOAD_TYPES } from "@/lib/declutter/photos";
 import { AI_DRAFT_PHOTOS } from "@/lib/declutter/photoRules";
@@ -684,7 +685,8 @@ export async function fetchSellerPickupCount(sellerId: string): Promise<number> 
 
 /** "1 pickup" / "12 pickups". */
 export function pickupsLabel(n: number): string {
-  return `${n} pickup${n === 1 ? "" : "s"}`;
+  // DEC-503 (Q4-34): in the reader's language; the English is written here so this module loads no word table.
+  return n === 1 ? wordInLang("dcr.pickups.one", "1 pickup") : wordInLang("dcr.pickups.many", `${n} pickups`, { n });
 }
 
 /**

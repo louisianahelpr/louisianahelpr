@@ -630,6 +630,10 @@ export const enDeclSell = {
   "ddv.q11.cfChoose": "It's back with the seller. Choose what happens by {by}, or Louisiana Helpr decides.",
   "ddv.q11.cfCollectBuyer": "You're collecting it from {who}: \"{note}\". Tap \"I got it\" once you have it.",
   "ddv.q11.cfCollectSeller": "The buyer is collecting it from the Helpr.",
+  // DEC-506 (Q4-34): past 3 strikes the title says the real number, and the paused notice gives the day Declutter opens.
+  "dsl.strike.many": "You have {n} strikes.",
+  "dsl.strike.opensOn": "Declutter opens again for you on {date}, when you're back under 3 strikes. Each strike goes away 1 year after you got it.",
+  "dsl.strike.pausedUnder3": "Declutter is paused for you until you're back under 3 strikes. Each strike goes away 1 year after you got it.",
 } as const;
 
 addEnglish(enDeclSell);

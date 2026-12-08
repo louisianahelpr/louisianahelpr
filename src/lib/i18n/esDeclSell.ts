@@ -610,4 +610,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "ddv.q11.cfChoose": "Ya está de vuelta con el vendedor. Escoja qué pasa antes del {by}, o Louisiana Helpr decide.",
   "ddv.q11.cfCollectBuyer": "Usted lo va a buscar donde {who}: \"{note}\". Toque \"Lo recibí\" cuando lo tenga.",
   "ddv.q11.cfCollectSeller": "El comprador lo va a buscar donde el Helpr.",
+  "dsl.strike.many": "Tiene {n} faltas.",
+  "dsl.strike.opensOn": "Declutter se vuelve a abrir para usted el {date}, cuando tenga menos de 3 faltas. Cada falta se borra 1 año después de recibirla.",
+  "dsl.strike.pausedUnder3": "Declutter está pausado para usted hasta que tenga menos de 3 faltas. Cada falta se borra 1 año después de recibirla.",
 };

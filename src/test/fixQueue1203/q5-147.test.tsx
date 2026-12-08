@@ -149,7 +149,7 @@ describe("Q5-147", () => {
     boom = true;
     offline = true;
     renderBroken();
-    expect(screen.getByText("You're offline.")).toBeTruthy();
+    expect(screen.getByText("You’re offline.")).toBeTruthy();
     expect((screen.getByRole("button", { name: /Try again/ }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByText("Waiting for a connection…")).toBeTruthy();
     expect(connSubs.size).toBe(1);

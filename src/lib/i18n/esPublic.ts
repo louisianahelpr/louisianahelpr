@@ -298,4 +298,10 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "sys.sect.conversations": "la lista de conversaciones",
   "sys.sect.thisConversation": "esta conversación",
   "sys.sect.payoutStatus": "el estado de sus pagos",
+  // Fix queue 1203 V-189: empty sections on someone else's desktop profile.
+  "pub.pp.emptySaleTitle": "En venta",
+  "pub.pp.emptySale": "{First} no tiene nada en venta por ahora.",
+  "pub.pp.emptyJobs": "{First} no tiene trabajos abiertos por ahora.",
+  "pub.pp.emptyReviewsTitle": "Reseñas",
+  "pub.pp.emptyReviews": "Todavía no hay reseñas. {First} está empezando aquí.",
 };

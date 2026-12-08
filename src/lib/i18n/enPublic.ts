@@ -331,6 +331,12 @@ export const enPublic = {
   "sys.sect.conversations": "conversations",
   "sys.sect.thisConversation": "this conversation",
   "sys.sect.payoutStatus": "your payout status",
+  // Fix queue 1203 V-189: empty sections on someone else's desktop profile.
+  "pub.pp.emptySaleTitle": "For sale",
+  "pub.pp.emptySale": "{First} has nothing for sale right now.",
+  "pub.pp.emptyJobs": "No open jobs from {first} right now.",
+  "pub.pp.emptyReviewsTitle": "Reviews",
+  "pub.pp.emptyReviews": "No reviews yet. {First} is new here.",
 } as const;
 
 addEnglish(enPublic);

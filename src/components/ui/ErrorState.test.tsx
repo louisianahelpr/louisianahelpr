@@ -19,7 +19,7 @@ beforeEach(() => {
 describe("ErrorState", () => {
   it("renders the default error copy", () => {
     render(<ErrorState />);
-    expect(screen.getByText("We couldn't load this.")).toBeInTheDocument();
+    expect(screen.getByText("We couldn’t load this.")).toBeInTheDocument();
   });
 
   it("renders custom title / body when supplied", () => {
@@ -127,7 +127,7 @@ describe("ErrorState offline (F280a)", () => {
     try {
       const onRetry = vi.fn();
       render(<ErrorState onRetry={onRetry} />);
-      expect(screen.getByText("You're offline. This reloads as soon as you're back.")).toBeInTheDocument();
+      expect(screen.getByText("You’re offline. This reloads as soon as you’re back.")).toBeInTheDocument();
       expect(document.body.textContent).not.toMatch(/our end/);
       act(() => setConnectivity(true));
       expect(onRetry).toHaveBeenCalledTimes(1);

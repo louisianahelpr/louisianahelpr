@@ -220,9 +220,12 @@ export function IdentityCheckHost() {
         }
         throw new Error(await functionErrorMessage(error, t("idv.err.startShort")));
       }
-      // FTU-0746: Stripe already has this check (the webhook is late): show that, never a second session.
+      // FTU-0746: Stripe already has this check (the webhook is late): show that, never a second session. No
+      // override: the view follows the profile ('pending' reads as checking while backFromStripe), so the 3 s
+      // re-read turns it to verified the moment the webhook lands.
       if (data?.processing) {
-        setOverride("checking");
+        setOverride(null);
+        setBackFromStripe(true);
         void refresh();
         return;
       }

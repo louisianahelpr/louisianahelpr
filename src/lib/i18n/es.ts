@@ -923,7 +923,7 @@ export const es: Record<MsgKey, string> = {
   "rent.pickHomeTitle": "Primero elija una casa",
   "rent.pickHomeBody": "Cada anuncio empieza con una de sus casas. Vaya a Casas y toque \"List this unit for rent\".",
   "rent.backToHomes": "Volver a Casas",
-  "crash.title": "Algo salió mal.",
+  "crash.title": "No pudimos cargar esta página.",
   "crash.tryAgain": "Intentar de nuevo",
   "crash.offlineTitle": "Está sin conexión.",
   "crash.offlineBody": "Vuelva a conectarse e intente de nuevo.",

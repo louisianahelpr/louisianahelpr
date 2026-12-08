@@ -77,12 +77,12 @@ type Boundary = { file: string; card: RegExp; wrap: (child: ReactNode) => ReactE
 const BOUNDARIES: Boundary[] = [
   {
     file: "src/components/ErrorBoundary.tsx",
-    card: /Something went wrong\.|You're offline/,
+    card: /We couldn’t load this page\.|You’re offline/,
     wrap: (c) => <ErrorBoundary>{c}</ErrorBoundary>,
   },
   {
     file: "src/components/SectionBoundary.tsx",
-    card: /Couldn't load recommended jobs/,
+    card: /Couldn’t load recommended jobs/,
     wrap: (c) => <SectionBoundary label="recommended jobs">{c}</SectionBoundary>,
   },
   {

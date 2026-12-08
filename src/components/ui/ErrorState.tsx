@@ -35,8 +35,8 @@ interface ErrorStateProps {
 
 /** FTU-1609: one plain voice for "something failed": no em dash, no "Tap" (wrong on desktop), no joke. */
 const DEFAULT_BODY = "Try again. If it keeps happening, it’s on our end.";
-const OFFLINE_BODY = "You're offline. This reloads as soon as you're back.";
-const OFFLINE_BODY_NO_RETRY = "You're offline. Reconnect to load this.";
+const OFFLINE_BODY = "You’re offline. This reloads as soon as you’re back.";
+const OFFLINE_BODY_NO_RETRY = "You’re offline. Reconnect to load this.";
 
 /**
  * ErrorState — a thin specialization of EmptyState for failed data
@@ -47,7 +47,7 @@ const OFFLINE_BODY_NO_RETRY = "You're offline. Reconnect to load this.";
  * Like EmptyState, the caller supplies the flex wrapper that sizes it.
  */
 export function ErrorState({
-  title = "We couldn't load this.",
+  title = "We couldn’t load this.",
   // Default body avoids blaming the user's connection — many of the
   // failures we see in error_logs are server-side (RLS regressions, RPC
   // grant misses, edge-function timeouts), so "check your connection" sent

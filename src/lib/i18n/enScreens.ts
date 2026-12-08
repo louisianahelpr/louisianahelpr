@@ -312,7 +312,7 @@ export const enScreens = {
   "signup.helperSubtitle": "Sign up to find paid work near you.",
   "deleteAccount.erasedListings": "Your Declutter listings, Wanted posts and shop come down",
   // FTU-1121 (audit 12-03): the app-wide crash screen (ErrorBoundary). Its button reloads, so it says Reload.
-  "crash.rootBody": "Reload Helpr to keep going. We've logged it.",
+  "crash.rootBody": "Reload Helpr to keep going. We’ve logged it.",
   "crash.reload": "Reload",
   "crash.routedBody": "Try again. We’ve logged it.",
   // V-483 (visual audit 12-03): /rentals/listings/new with no home named.
@@ -320,9 +320,9 @@ export const enScreens = {
   "rent.pickHomeBody": "Every listing starts from one of your homes. Go to Homes and tap \"List this unit for rent\".",
   "rent.backToHomes": "Back to Homes",
   // FTU-1121 (audit 12-03): the crash screens' title, routed button and offline words, so a Spanish reader sees no English.
-  "crash.title": "Something went wrong.",
+  "crash.title": "We couldn’t load this page.", // FTU-1609: the same words as the route card (core.routeErr.title)
   "crash.tryAgain": "Try again",
-  "crash.offlineTitle": "You're offline.",
+  "crash.offlineTitle": "You’re offline.",
   "crash.offlineBody": "Reconnect and try again.",
   // V-065: /login for someone already signed in (LoginAlreadySignedIn).
   "login.alreadyTitle": "You’re already logged in",

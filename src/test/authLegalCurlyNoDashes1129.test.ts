@@ -12,6 +12,8 @@
  * @mutate src/pages/info/legal/PrivacySection.tsx | <li><strong className="text-foreground">Sentry</strong>: crash | <li><strong className="text-foreground">Sentry</strong> — crash
  * @mutate src/pages/auth/Unsubscribe.tsx | "You’re unsubscribed" | "You're unsubscribed"
  * @mutate src/pages/info/legal/TermsSection.tsx | We don’t give tax advice; | We don&apos;t give tax advice;
+ * @mutate src/components/ErrorBoundary.tsx | "Reload Helpr to keep going. We’ve logged it." | "Reload Helpr to keep going. We've logged it."
+ * @mutate src/components/SectionBoundary.tsx | `Couldn’t load ${this.props.label}.` | `Couldn't load ${this.props.label}.`
  */
 import { readFileSync } from "node:fs";
 import { readdirSync } from "./helpers/trackedFiles";
@@ -24,6 +26,11 @@ const FILES = [
   ...DIRS.flatMap((d) => readdirSync(d).filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f)).map((f) => join(d, f))),
   "src/pages/info/Legal.tsx",
   "src/pages/info/NotFound.tsx",
+  // FTU-1609: every "something failed" surface speaks with the same apostrophe.
+  "src/components/RouteErrorBoundary.tsx",
+  "src/components/ErrorBoundary.tsx",
+  "src/components/SectionBoundary.tsx",
+  "src/components/ui/ErrorState.tsx",
 ];
 /** Kept on purpose: the browser tab title pattern used site-wide. */
 const KEPT_DASH = new Set(["Not found — Helpr"]);

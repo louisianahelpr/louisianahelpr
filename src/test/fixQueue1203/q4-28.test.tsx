@@ -7,8 +7,13 @@
  * @mutate src/components/RouteErrorBoundary.tsx |   const onGoHome = () => (location.pathname === target ? window.location.assign(target) : navigate(target)); |   const onGoHome = () => navigate(target);
  * @mutate src/components/RouteErrorBoundary.tsx |     if (!this.props.guest) return card; |     return card;
  * @mutate src/components/RouteErrorBoundary.tsx |     if (this.state.reloadInstead) { |     if (false) {
+ * @mutate src/components/ErrorBoundary.tsx |     if (this.lastReset !== null && Date.now() - this.lastReset < RETRY_WINDOW_MS && !this.state.reloadInstead) { |     if (false) {
+ * @mutate src/components/ErrorBoundary.tsx |     window.location.assign("/support?topic=report"); |     window.location.assign("/support");
+ * @mutate src/components/ErrorBoundary.tsx |           {!root && ( |           {false && (
+ * @mutate src/lib/i18n/enScreens.ts |   "crash.title": "We couldn’t load this page.", |   "crash.title": "Something went wrong.",
+ * @mutate index.html | "Helpr didn\u2019t load." | "Helpr couldn't load."
  * @mutate src/components/ui/ErrorState.tsx | const DEFAULT_BODY = "Try again. If it keeps happening, it’s on our end."; | const DEFAULT_BODY = "Tap Try again. If it sticks, our end is having a hiccup — not yours.";
- * @mutate src/components/marketing/FaqRow.tsx |             {a.split(/\n{2,}/).map((part) => ( |             {[a].map((part) => (
+ * @mutate src/components/marketing/FaqRow.tsx | .map((part) => ( | .slice(0, 1).concat(a).slice(1).map((part) => (
  * @mutate src/pages/info/HelpCenter.tsx | defaultOpen={n === targetedQuestion \|\| searching} | defaultOpen={n === targetedQuestion}
  * @mutate src/components/policy/CollapsedPolicy.tsx | px-3 pt-2 pb-3 text-ds-13 | px-3 pt-2 pb-3 text-ds-11
  * @mutate src/components/SkeletonLoaders.tsx |         <JobCardSkeleton key={i} /> |         <div key={i} className="rounded-2xl h-[104px]" />
@@ -43,6 +48,7 @@ import { FAQ_SECTIONS } from "@/pages/info/helpCenter/helpCenterContent";
 import { FAQ_SECTIONS_ES } from "@/pages/info/helpCenter/helpCenterContentEs";
 import { enCore } from "@/lib/i18n/enCore";
 import { enScreens } from "@/lib/i18n/enScreens";
+import { enPublic } from "@/lib/i18n/enPublic";
 import { es } from "@/lib/i18n/es";
 
 const Boom = () => {
@@ -130,6 +136,47 @@ describe("Q4-28: the route error card", () => {
   });
 });
 
+describe("Q4-28: the routed crash card (ErrorBoundary, RoutedBoundary's fallback)", () => {
+  it("FTU-1606: Try again that crashes again within 30 s turns into Reload page, which reloads for real", () => {
+    render(<ErrorBoundary resetKey="/browse"><Boom /></ErrorBoundary>);
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    const again = screen.getByRole("button", { name: "Reload page" });
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+    fireEvent.click(again);
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("FTU-1606: a crash long after Try again (over 30 s) is a new problem, so the button stays Try again", () => {
+    let now = 1_000_000;
+    vi.spyOn(Date, "now").mockImplementation(() => now);
+    let throwNow = false;
+    const Later = () => {
+      if (throwNow) throw new Error("later");
+      return <p>PAGE OK</p>;
+    };
+    const Flaky = ({ first }: { first: boolean }) => (first ? <Boom /> : <Later />);
+    const { rerender } = render(<ErrorBoundary resetKey="/browse"><Flaky first /></ErrorBoundary>);
+    rerender(<ErrorBoundary resetKey="/browse"><Flaky first={false} /></ErrorBoundary>);
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(screen.getByText("PAGE OK")).toBeInTheDocument();
+    now += 31_000;
+    throwNow = true;
+    rerender(<ErrorBoundary resetKey="/browse"><Flaky first={false} /></ErrorBoundary>);
+    expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Reload page" })).toBeNull();
+  });
+
+  it("FTU-1606: Still stuck? opens Support's report form; the whole-app screen keeps its own Reload and Go to Home", () => {
+    render(<ErrorBoundary resetKey="/browse"><Boom /></ErrorBoundary>);
+    fireEvent.click(screen.getByRole("button", { name: "Still stuck? Tell us what happened" }));
+    expect(assign).toHaveBeenCalledWith("/support?topic=report");
+    cleanup();
+    render(<ErrorBoundary><Boom /></ErrorBoundary>);
+    expect(screen.queryByRole("button", { name: "Still stuck? Tell us what happened" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Reload" })).toBeInTheDocument();
+  });
+});
+
 describe("Q4-28: loading, banners, the ID line and legal rows", () => {
   it("FTU-1614: members' Browse loading draws the feed's flat row bones, not four rounded boxes", () => {
     const { container } = render(<DashboardSkeleton />);
@@ -182,6 +229,24 @@ describe("Q4-28: loading, banners, the ID line and legal rows", () => {
     }
     expect(es["core.errStateBody"]).toBe("Intente de nuevo. Si sigue pasando, el problema es nuestro.");
     expect(es["crash.routedBody"]).not.toMatch(/Toque/);
+  });
+
+  it("FTU-1609: every crash card has the route card's words in an h1, and every failed-load line uses the curly apostrophe", () => {
+    render(<ErrorBoundary resetKey="/x"><Boom /></ErrorBoundary>);
+    expect(screen.getByRole("heading", { level: 1, name: "We couldn’t load this page." })).toBeInTheDocument();
+    cleanup();
+    render(<ErrorBoundary><Boom /></ErrorBoundary>);
+    expect(screen.getByRole("heading", { level: 1, name: "We couldn’t load this page." })).toBeInTheDocument();
+    expect(screen.getByText("Reload Helpr to keep going. We’ve logged it.")).toBeInTheDocument();
+    expect(es["crash.title"]).toBe("No pudimos cargar esta página.");
+    for (const words of [enScreens["crash.rootBody"], enScreens["crash.title"], enScreens["crash.offlineTitle"], enPublic["sys.sect.couldntLoad"]]) {
+      expect(words).not.toMatch(/'/);
+    }
+    // The boot screen (index.html's watchdog, before any bundle) speaks the same way.
+    const html = readFileSync(resolve(process.cwd(), "index.html"), "utf8");
+    expect(html).toContain('"Helpr didn\\u2019t load."');
+    expect(html).toContain('"We\\u2019ve been told. Try again in a moment."');
+    expect(html).not.toMatch(/Helpr couldn't load|We've logged it\. Please try again/);
   });
 });
 

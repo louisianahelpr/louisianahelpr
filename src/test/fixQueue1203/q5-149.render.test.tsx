@@ -5,7 +5,7 @@
  * Terms, opened, not the top of the legal page.
  *
  * @mutate src/lib/helpSuggestions.ts | href: `/help#${helpQuestionAnchor(sec.topic, i)}` | href: `/help#faq-${helpTopicSlug(sec.topic)}`
- * @mutate src/pages/info/HelpCenter.tsx | defaultOpen={n === targetedQuestion} | defaultOpen={false}
+ * @mutate src/pages/info/HelpCenter.tsx | defaultOpen={n === targetedQuestion \|\| searching} | defaultOpen={false}
  * @mutate src/pages/info/HelpCenter.tsx |             const n = found >= 0 ? found : i; |             const n = i;
  * @mutate src/pages/info/support/useSpanishHelpSections.ts | esSections ?? (shippingOn ? withDeclutterShipping(FAQ_SECTIONS) : FAQ_SECTIONS) | esSections ?? FAQ_SECTIONS
  * @mutate src/lib/helpSuggestions.ts |   return text.normalize("NFD").replace(/\p{M}+/gu, "").toLowerCase(); |   return text.toLowerCase();

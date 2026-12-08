@@ -67,7 +67,7 @@ BEGIN
       jsonb_build_object(
         -- V-278: says what happened, what it looked like, and counts the warning (no em dash).
         'title', 'We hid your message',
-        'message', 'It looked like a phone number, email or a plan to pay outside Louisiana Helpr, so the other person can''t see it. Keep chatting and paying here so your money stays protected. This is your first warning. A second one is your final warning.'),
+        'message', 'Your message was hidden from the other person because it looked like a phone number, email or a plan to pay outside Louisiana Helpr. Keep chatting and paying here so your money stays protected. This is your first warning. A second one is your final warning.'),
       jsonb_build_object(
         'title', 'Final warning',
         'message', 'Your message was hidden from the other person. That is your second flagged message; one more and your account is restricted for 7 days while an admin reviews it.'),
@@ -81,7 +81,7 @@ BEGIN
       jsonb_build_object(
         -- V-278: the same, for a send the app refused.
         'title', 'Your message wasn''t sent',
-        'message', 'That message wasn''t sent because it looked like a phone number, email or a plan to pay outside Louisiana Helpr. Keep chatting and paying here so your money stays protected. This is your first warning. A second one is your final warning.'),
+        'message', 'Your message was blocked because it looked like a phone number, email or a plan to pay outside Louisiana Helpr. Keep chatting and paying here so your money stays protected. This is your first warning. A second one is your final warning.'),
       jsonb_build_object(
         'title', 'Final warning',
         'message', 'This is your second blocked message. One more and your account is restricted for 7 days while an admin reviews it.'),

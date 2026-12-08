@@ -53,17 +53,15 @@ function InboxViewItems({ canSelect, onSelect, onPinned }: InboxViewItemsProps) 
   );
 }
 
-/* Hamburger — the OVERFLOW MENU, not the disclosure. It opens Select
-   messages / Pinned / Recently Deleted: one bulk action and two views onto
-   data the three tabs do not cover. It stays exactly as it was — the chevron
-   beside it is an addition, not a replacement — because Recently deleted is
-   the only route back to a thread you have hidden.
+/* Hamburger: the OVERFLOW MENU, not the disclosure. It opens Select
+   conversations and Pinned: one bulk action and one view onto data the tabs
+   do not cover. The way back to a thread you archived is the Archived chip on
+   the section row (FTU-0457), which opens the archive and reads the inbox
+   again (useArchivedRefetch).
 
-   Deliberately NOT gated on hasThreads: Pinned/Recently Deleted look at
-   DIFFERENT data than what is currently showing, so an empty "All" must not
-   strand the user unable to reach either. (Concretely: archive the one thread
-   you have and the inbox goes empty — hiding this would make restoring that
-   thread permanently unreachable through the UI.) */
+   Deliberately NOT gated on hasThreads: Pinned looks at DIFFERENT data than
+   what is currently showing, so an empty "All" must not strand the user
+   unable to reach it. */
 export function InboxOptionsMenu({
   triggerClassName,
   iconClassName,

@@ -9,16 +9,23 @@
  *   create-notification template alike (so an older app's call is still an exact duplicate).
  * V-284: "Card saved" names the card and is not sent again for the same card.
  * FTU-0457: the inbox menu no longer offers a second "Archived" (the chip is the way in) and says "Select conversations".
- * FTU-0475: when the inbox's newest-messages window comes back full, the list says older conversations aren't shown yet.
+ * FTU-0475: when the inbox's newest-messages window comes back full, the list says older conversations aren't shown yet,
+ *   under search results too; opening the Archived chip reads the inbox again (useArchivedRefetch), as the removed
+ *   menu item did.
+ * FTU-0457 review: the hamburger's comment no longer claims it opens Recently Deleted or is the only way back.
  *
  * @mutate supabase/migrations/20261208010500_q4_25_notices_say_what_happened.sql | 'title', 'We hid your message', | 'title', 'Warning — keep it on Helpr',
  * @mutate supabase/migrations/20261208010500_q4_25_notices_say_what_happened.sql |   IF v_prev_pm IS NOT DISTINCT FROM p_payment_method THEN\n    RETURN;\n  END IF;\n | \n
  * @mutate supabase/functions/_shared/notification-templates.ts | : `The poster reported that you didn't show up for "${jobTitle(f)}". | : `You received a no-show warning for "${jobTitle(f)}".
  * @mutate src/components/messages/InboxMenus.tsx |           {wordInLang("msg.selectConversations", "Select conversations")} |           {wordInLang("msg.selectMessages", "Select messages")}
  * @mutate src/pages/messages/messagesData/loadConversations.ts |   markInboxWindow(windowRows.length >= INBOX_MESSAGE_WINDOW); |   markInboxWindow(false);
- * @mutate src/components/messages/ConversationListBody.tsx |           {!loading && !searchQuery.trim() && inboxWindowFull() && ( |           {false && (
+ * @mutate src/components/messages/ConversationListBody.tsx |           {!loading && inboxWindowFull() && ( |           {!loading && !searchQuery.trim() && inboxWindowFull() && (
+ * @mutate src/pages/messages/useArchivedRefetch.ts |     if (opened && userId) void loadConversations(userId); |     if (false) void loadConversations(userId ?? "");
+ * @mutate src/components/messages/useConversationListState.ts |   useArchivedRefetch(archivedView, userId, loadConversations); |   void 0;
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { renderHook } from "@testing-library/react";
+import { useArchivedRefetch } from "@/pages/messages/useArchivedRefetch";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
@@ -58,9 +65,15 @@ describe("Q4-25: notices that say what happened", () => {
     // Spanish for the new words.
     expect(noticeInSpanish("We hid your message")).toBe("Ocultamos su mensaje");
     expect(noticeInSpanish("Your message wasn't sent")).toBe("Su mensaje no se envió");
-    const first = /'message', '(It looked like[^']*(?:''[^']*)*)'/.exec(b)?.[1].replace(/''/g, "'") ?? "";
+    const first = /'message', '(Your message was hidden from the other person because it looked like[^']*(?:''[^']*)*)'/.exec(b)?.[1].replace(/''/g, "'") ?? "";
     expect(first.length).toBeGreaterThan(100);
-    expect(noticeInSpanish(first)).toMatch(/^Parecía un número de teléfono/);
+    expect(noticeInSpanish(first)).toMatch(/^Su mensaje se ocultó a la otra persona porque parecía un número de teléfono/);
+    const refused = /'message', '(Your message was blocked because it looked like[^']*(?:''[^']*)*)'/.exec(b)?.[1].replace(/''/g, "'") ?? "";
+    expect(refused.length).toBeGreaterThan(100);
+    expect(noticeInSpanish(refused)).toMatch(/^Su mensaje fue bloqueado porque parecía un número de teléfono/);
+    // V-278 review: the shared parity guards need "hidden from the other person" / "blocked", with no '' escape.
+    expect(first).not.toContain("'");
+    expect(refused).not.toContain("'");
   });
 
   it("FTU-0545 the no-show warning says who reported it, what it means and how to answer, the same in SQL and the template", () => {
@@ -104,6 +117,14 @@ describe("Q4-25: the inbox", () => {
     expect(read("src/pages/messages/useMessageSections.tsx")).toContain('{ value: "archived", label: t("msg.filterArchived") }');
   });
 
+  it("FTU-0457 the hamburger's note names the Archived chip as the way back, not Recently Deleted", () => {
+    const raw = read("src/components/messages/InboxMenus.tsx");
+    const note = raw.slice(raw.indexOf("/* Hamburger"), raw.indexOf("export function InboxOptionsMenu"));
+    expect(note.length).toBeGreaterThan(100);
+    expect(note).not.toMatch(/Recently Deleted|Recently deleted|only route back/);
+    expect(note).toContain("Archived chip");
+  });
+
   it("FTU-0475 a full inbox window is recorded and said under the list", () => {
     markInboxWindow(true);
     expect(inboxWindowFull()).toBe(true);
@@ -114,9 +135,34 @@ describe("Q4-25: the inbox", () => {
     expect(loader).toContain(".limit(INBOX_MESSAGE_WINDOW)");
     expect(loader).toContain("markInboxWindow(windowRows.length >= INBOX_MESSAGE_WINDOW);");
     const list = blankComments(read("src/components/messages/ConversationListBody.tsx"));
-    expect(list).toContain("{!loading && !searchQuery.trim() && inboxWindowFull() && (");
+    // Under search results too: the window drops old threads out of search as well as out of the list.
+    expect(list).toContain("{!loading && inboxWindowFull() && (");
+    expect(list).not.toContain("!searchQuery.trim() && inboxWindowFull()");
     expect(list).toContain('{t("msg.olderNotShown")}');
     expect(enMessages["msg.olderNotShown"]).toBe("Older conversations aren't shown here yet.");
     expect(esMessages["msg.olderNotShown"]).toBe("Las conversaciones más antiguas todavía no se muestran aquí.");
+  });
+
+  it("FTU-0475 opening the Archived chip reads the inbox again, once per opening", () => {
+    const load = vi.fn(async () => undefined);
+    const { rerender } = renderHook(({ on, uid }: { on: boolean; uid: string | null }) => useArchivedRefetch(on, uid, load), {
+      initialProps: { on: false, uid: "u1" },
+    });
+    expect(load).not.toHaveBeenCalled();
+    rerender({ on: true, uid: "u1" });
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(load).toHaveBeenCalledWith("u1");
+    rerender({ on: true, uid: "u1" });
+    expect(load).toHaveBeenCalledTimes(1);
+    rerender({ on: false, uid: "u1" });
+    rerender({ on: true, uid: "u1" });
+    expect(load).toHaveBeenCalledTimes(2);
+    // Signed out: nothing to read.
+    rerender({ on: false, uid: null });
+    rerender({ on: true, uid: null });
+    expect(load).toHaveBeenCalledTimes(2);
+    // And the inbox list wires it to the chip's view (archivedView is section === "archived", Messages.tsx).
+    expect(blankComments(read("src/components/messages/useConversationListState.ts"))).toContain("useArchivedRefetch(archivedView, userId, loadConversations);");
+    expect(read("src/pages/messages/Messages.tsx")).toContain("archivedView={inbox.archivedView}");
   });
 });

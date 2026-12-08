@@ -84,7 +84,7 @@ for (let i = 1; i <= 3; i++) await asUser(H, `SELECT public.message_violation_la
 const flagged = await notices(H);
 ok(flagged.length === 3, "three flagged messages, three notices", JSON.stringify(flagged.map((n) => n.title)));
 ok(flagged[0]?.title === "We hid your message", "V-278 the first notice says what happened", flagged[0]?.title);
-ok(/phone number, email or a plan to pay outside Louisiana Helpr/.test(flagged[0]?.message ?? ""), "V-278 it says what it looked like", flagged[0]?.message);
+ok(/^Your message was hidden from the other person because it looked like a phone number, email or a plan to pay outside Louisiana Helpr/.test(flagged[0]?.message ?? ""), "V-278 it says what it looked like", flagged[0]?.message);
 ok(/This is your first warning\. A second one is your final warning\.$/.test(flagged[0]?.message ?? ""), "V-278 it counts the warning", flagged[0]?.message);
 ok(!flagged.some((n) => /—/.test(n.title + n.message)), "V-278 no em dash in any rung", JSON.stringify(flagged));
 ok(flagged[1]?.title === "Final warning" && flagged[2]?.title === "Account restricted for 7 days", "the ladder still escalates (rungs unchanged)", JSON.stringify(flagged.map((n) => n.title)));
@@ -92,7 +92,7 @@ ok((await db.query(`SELECT ban_status FROM public.profiles WHERE user_id = '${H}
 await db.exec(`DELETE FROM public.notifications; DELETE FROM public.user_violations; UPDATE public.profiles SET ban_status = NULL, auto_suspended_until = NULL;`);
 await asUser(H, `SELECT public.message_violation_ladder('Off-platform contact attempt', 'my number', false)`);
 const blocked = (await notices(H))[0];
-ok(blocked?.title === "Your message wasn't sent" && /^That message wasn't sent because it looked like a phone number/.test(blocked?.message ?? ""),
+ok(blocked?.title === "Your message wasn't sent" && /^Your message was blocked because it looked like a phone number/.test(blocked?.message ?? ""),
   "V-278 a refused send says it wasn't sent, and why", JSON.stringify(blocked));
 await db.exec(`DELETE FROM public.notifications; DELETE FROM public.user_violations; UPDATE public.profiles SET ban_status = NULL;`);
 

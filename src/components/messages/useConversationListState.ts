@@ -23,6 +23,7 @@ import { serverNow } from "@/lib/messagingLockout";
 import { isThreadAgedOut } from "./threadAgeOut";
 // The Active tab's predicate and its job states (LIVE_JOB_STATUSES) live there.
 import { isLiveThread } from "./liveThread";
+import { useArchivedRefetch } from "@/pages/messages/useArchivedRefetch";
 import type { ConversationListProps } from "./conversationListProps";
 
 // Cap the rendered list; "Show all" reveals the rest. The virtualizer
@@ -574,6 +575,9 @@ export function useConversationListState({
   const { cachedHiddenUnread, dismissedHiddenUnread, dismissHiddenUnread } = useHiddenUnreadBarMarks(
     userId, hiddenUnreadCount, loading, inboxTab === "active" && !searchQuery.trim(),
   );
+
+  // FTU-0475: opening the Archived chip reads the inbox again (the removed menu item did; see useArchivedRefetch).
+  useArchivedRefetch(archivedView, userId, loadConversations);
 
   // Pull-to-refresh: swiping down on the list re-runs loadConversations.
   const { containerRef, pullDistance, refreshing, isPulling, canTrigger } = usePullToRefresh({

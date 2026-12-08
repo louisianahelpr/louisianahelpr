@@ -24,6 +24,7 @@ import { inboxItemKey, mixInboxItems, visibleOrderTalks } from "./inboxItems";
 import { RestoreConversationButton } from "./RestoreConversationButton";
 import { SwipeableConversationRow } from "./SwipeableConversationRow";
 import { ConversationRowMenu } from "./ConversationRowMenu";
+import { ConversationRowLongPress } from "./ConversationRowLongPress";
 import { posterJobsWithManyThreads } from "./posterJobsWithManyThreads";
 import { HiddenUnreadBar } from "./HiddenUnreadBar";
 import { pinnedKey } from "@/lib/pinnedConversations";
@@ -462,7 +463,12 @@ export function ConversationListBody({
                           onDeleteForMe={onDeleteForMe ? () => onDeleteForMe(c) : undefined}
                           onTogglePin={c.otherUserId === null ? undefined : () => handleTogglePin(c)}
                         >
-                          {row}
+                          {isWebDesktop ? row : (
+                            // FTU-0464: a long press on a phone opens Pin / Archive / Delete for me.
+                            <ConversationRowLongPress convo={c} isPinned={pinned} onTogglePin={c.otherUserId === null ? undefined : handleTogglePin} onArchive={handleArchive} onDeleteForMe={onDeleteForMe}>
+                              {row}
+                            </ConversationRowLongPress>
+                          )}
                         </SwipeableConversationRow>
                       );
                     }}

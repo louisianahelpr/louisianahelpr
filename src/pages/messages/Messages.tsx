@@ -393,7 +393,7 @@ const Messages = () => {
       .from("messages")
       .update({ content: trimmed })
       .eq("id", messageId)
-      .select("id, edited_at");
+      .select("id, edited_at, flagged_hidden");
     if (error || !data || data.length === 0) {
       hapticError();
       toast.error(t("msg.editFailed"));
@@ -401,7 +401,7 @@ const Messages = () => {
     }
     const editedAt = data[0].edited_at ?? new Date().toISOString();
     const updated = messages.map((m) =>
-      m.id === messageId ? { ...m, content: trimmed, edited_at: editedAt } : m,
+      m.id === messageId ? { ...m, content: trimmed, edited_at: editedAt, flagged_hidden: data[0].flagged_hidden ?? m.flagged_hidden } : m,
     );
     setMessages(updated);
     // Mirror deleteMessage: only the thread's latest real message drives

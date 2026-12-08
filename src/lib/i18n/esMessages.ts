@@ -311,4 +311,5 @@ export const esMessages: Record<keyof typeof enMessages, string> = {
   "msg.shop.close": "Cerrar",
   "msg.shop.sending": "Enviando…",
   "msg.shop.send": "Enviar",
+  "msg.vd.l.contact": "Parece información de contacto",
 };

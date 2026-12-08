@@ -322,6 +322,7 @@ export const enMessages = {
   "msg.shop.close": "Close",
   "msg.shop.sending": "Sending…",
   "msg.shop.send": "Send",
+  "msg.vd.l.contact": "Looks like contact info",
 } as const;
 
 addEnglish(enMessages);

@@ -14,6 +14,10 @@
  * @mutate supabase/migrations/20261203212205_open_job_move_needs_two_hours.sql |   BEFORE UPDATE OF date_needed, start_time, date_window_end ON public.jobs |   BEFORE UPDATE OF title ON public.jobs
  * @mutate src/components/messages/chatView/DealCard.tsx |   if (keyboardOpen && !shownOverKeyboard) { |   if (false) {
  * @mutate src/components/messages/posterJobsWithManyThreads.ts | .filter(([, n]) => n > 1) | .filter(([, n]) => n > 99)
+ * @mutate src/lib/messageScanner.ts | const hints = contactType ? content.match(CONTACT_HINT_PHRASES) : null; | const hints = null as RegExpMatchArray | null;
+ * @mutate src/components/messages/ChatView.tsx |     if (violations.length > 0) { setEditViolations(violations); return; } |     void violations;
+ * @mutate src/components/richMessageInput/ComposerField.tsx |         if (!desktop || e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return; |         if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+ * @mutate src/components/messages/ConversationRowLongPress.tsx |         if (!fired.current) return; |         return;
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react";
@@ -257,5 +261,107 @@ describe("Q4-129 posting a job", () => {
     expect(sql).toContain("IF NEW.status IS DISTINCT FROM 'open' OR NEW.helper_id IS NOT NULL THEN");
     expect(sql).toContain("IF public.is_server_context() THEN");
     expect(sql).toMatch(/v_start < now\(\) \+ interval '2 hours' THEN\s+RAISE EXCEPTION 'job_start_too_soon'/);
+  });
+});
+
+describe("Fix queue 1203 Q4-16, second pass (12-07)", () => {
+  beforeEach(() => {
+    cleanup();
+    desktop.on = true;
+  });
+
+  it("FTU-0461: friendly phrases like 'hit me up' or 'my email' are not called a payment dodge; beside a number they read as contact info", async () => {
+    const { scanMessage } = await import("@/lib/messageScanner");
+    for (const ok of ["hit me up when you're close", "dm me when you're outside", "I didn't get my email confirmation", "te paso mi número"]) {
+      expect(scanMessage(ok), ok).toEqual([]);
+    }
+    const v = scanMessage("hit me up 504-555-0100");
+    expect(v.map((x) => [x.type, x.match, x.label])).toEqual([
+      ["phone_number", "504-555-0100", "Phone number detected"],
+      ["phone_number", "hit me up", "Looks like contact info"],
+    ]);
+    expect(scanMessage("dm me jane@example.com").some((x) => x.type === "email" && x.label === "Looks like contact info")).toBe(true);
+    // Real off-app talk still warns as before.
+    expect(scanMessage("skip the fee").map((x) => x.label)).toEqual(["Asking to pay outside Helpr"]);
+    // The label is translated.
+    const { enMessages } = await import("@/lib/i18n/enMessages");
+    const { esMessages } = await import("@/lib/i18n/esMessages");
+    expect(enMessages["msg.vd.l.contact"]).toBe("Looks like contact info");
+    expect((esMessages as Record<string, string>)["msg.vd.l.contact"]).toBe("Parece información de contacto");
+    // Server half (real Postgres proof: src/test/pglite/contactLeakDmMeHitMeUp.pglite.mjs, 3 FAIL with NEW_MIGRATION=skip).
+    const sql = src("supabase/migrations/20261208121604_contact_leak_dm_me_hit_me_up_not_payment.sql");
+    expect(sql).toContain("RETURN 'Off-platform payment intent detected'");
+    expect(sql).not.toContain("\\mdm me\\M");
+    expect(sql).not.toContain("\\mhit me up\\M");
+    expect(sql).toContain("\\mtelegram\\M|\\mcontact me at\\M");
+  });
+
+  it("FTU-0460: an edit runs the contact check before it is saved, and the sender sees when the server hid an edit", () => {
+    const view = src("src/components/messages/ChatView.tsx");
+    const save = view.slice(view.indexOf("const saveEdit = async"), view.indexOf("await onEditMessage("));
+    expect(save).toContain("const violations = scanMessage(editDraft);");
+    expect(save).toContain("if (violations.length > 0) { setEditViolations(violations); return; }");
+    expect(view).toContain("<ViolationDialog violations={editViolations}");
+    const page = src("src/pages/messages/Messages.tsx");
+    expect(page).toContain('.select("id, edited_at, flagged_hidden")');
+    expect(page).toContain("flagged_hidden: data[0].flagged_hidden ?? m.flagged_hidden");
+  });
+
+  it("FTU-0459: the composer is a growing textarea; Enter sends on a computer, adds a line on a phone", async () => {
+    const { ComposerField } = await import("@/components/richMessageInput/ComposerField");
+    const onSendKey = vi.fn();
+    const { unmount } = render(<ComposerField aria-label="Type a message" value="" onChange={() => {}} onSendKey={onSendKey} />);
+    const box = screen.getByRole("textbox", { name: "Type a message" });
+    expect(box.tagName).toBe("TEXTAREA");
+    expect(box.getAttribute("rows")).toBe("1");
+    expect(box.className).toMatch(/\bmin-h-11\b/);
+    expect(box.className).toMatch(/\bmax-h-32\b/);
+    fireEvent.keyDown(box, { key: "Enter", shiftKey: true });
+    expect(onSendKey).not.toHaveBeenCalled();
+    fireEvent.keyDown(box, { key: "Enter" });
+    expect(onSendKey).toHaveBeenCalledTimes(1);
+    unmount();
+    desktop.on = false;
+    render(<ComposerField aria-label="Type a message" value="" onChange={() => {}} onSendKey={onSendKey} />);
+    fireEvent.keyDown(screen.getByRole("textbox", { name: "Type a message" }), { key: "Enter" });
+    expect(onSendKey).toHaveBeenCalledTimes(1);
+    expect(src("src/components/RichMessageInput.tsx")).toContain("<ComposerField");
+  });
+
+  it("FTU-0464: a long press on a phone row opens Pin, Archive and Delete for me, and never also opens the thread", async () => {
+    vi.useFakeTimers();
+    try {
+      const { ConversationRowLongPress } = await import("@/components/messages/ConversationRowLongPress");
+      const convo = { jobId: "j1", otherUserId: "u2", otherUserName: "Ana C." } as never;
+      const onTogglePin = vi.fn();
+      const onArchive = vi.fn();
+      const onDeleteForMe = vi.fn();
+      const openThread = vi.fn();
+      render(
+        <ConversationRowLongPress convo={convo} isPinned={false} onTogglePin={onTogglePin} onArchive={onArchive} onDeleteForMe={onDeleteForMe}>
+          <button type="button" onClick={openThread}>Ana C.</button>
+        </ConversationRowLongPress>,
+      );
+      const row = screen.getByRole("button", { name: "Ana C." });
+      fireEvent.touchStart(row, { touches: [{ clientX: 10, clientY: 10 }] });
+      vi.advanceTimersByTime(600);
+      fireEvent.touchEnd(row);
+      fireEvent.click(row);
+      expect(openThread).not.toHaveBeenCalled();
+      vi.useRealTimers();
+      const sheet = await screen.findByTestId("conversation-row-sheet");
+      expect(sheet.textContent).toContain("Pin");
+      expect(sheet.textContent).toContain("Archive");
+      expect(sheet.textContent).toContain("Delete for me");
+      fireEvent.click(screen.getByRole("button", { name: "Pin" }));
+      expect(onTogglePin).toHaveBeenCalledWith(convo);
+      // A plain tap still opens the thread.
+      fireEvent.click(row);
+      expect(openThread).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+    const body = src("src/components/messages/ConversationListBody.tsx");
+    expect(body).toMatch(/\{isWebDesktop \? row : \(\s*<ConversationRowLongPress/);
   });
 });

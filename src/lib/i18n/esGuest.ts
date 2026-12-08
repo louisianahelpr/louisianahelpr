@@ -31,4 +31,6 @@ export const esGuest: Record<keyof typeof enGuest, string> = {
   "g.reservedTitle": "Alguien está comprando este artículo.",
   "g.reservedBody": "Si no paga a tiempo, vuelve a estar a la venta. Regístrese gratis para guardarlo y enterarse si pasa.",
   "g.reservedSignUp": "Regístrese gratis",
+  "g.reservedFreeTitle": "Quien lo regala ya eligió a alguien para este artículo.",
+  "g.reservedFreeBody": "Si esa persona no elige una hora de recogida a tiempo, vuelve a estar gratis. Regístrese gratis para guardarlo y enterarse si pasa.",
 };

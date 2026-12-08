@@ -60,6 +60,7 @@ vi.mock("@/lib/declutter/api", async (orig) => ({
   fetchItem: () => (st.itemHangs ? new Promise(() => undefined) : Promise.resolve(st.item)),
   fetchPhotos: () => { st.photoReads++; return st.photosFail ? Promise.reject(new Error("network")) : Promise.resolve(st.photos); },
   fetchWatching: async () => new Set<string>(),
+  fetchMyCart: async () => [], // DEC-051 (Q4-44): the header price reads the viewer's hold on a reserved item
   fetchItemDropState: async () => null,
   fetchManageState: async () => null,
   fetchMyItemReview: async () => null,

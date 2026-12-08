@@ -146,10 +146,11 @@ export function DeclutterGuestJoin({ free, offers = true, trades = false, footer
   const signup = `/signup?redirect=${here(location)}`;
   // DEC-054 (fix queue 1203, Q4-44): someone is checking out. A member reads "Someone is buying this item." (OfferPanel),
   // so a guest does too, with no Buy or Offer button that would send them through sign-up for an item they can't buy.
+  // A free item the giver already picked someone for reads like the members' free.pickedSomeone words, not "buying".
   if (reserved) {
     return (
       <section data-guest-join="reserved" className="space-y-3">
-        <Notice title={gw("g.reservedTitle")}>{gw("g.reservedBody")}</Notice>
+        <Notice title={gw(free ? "g.reservedFreeTitle" : "g.reservedTitle")}>{gw(free ? "g.reservedFreeBody" : "g.reservedBody")}</Notice>
         <Button asChild variant="outline" size="wrap" className="rounded-full px-3">
           <Link to={signup} data-guest-reserved-signup="">{gw("g.reservedSignUp")}</Link>
         </Button>

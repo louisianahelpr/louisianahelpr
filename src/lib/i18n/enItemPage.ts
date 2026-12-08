@@ -52,6 +52,7 @@ export const enItemPage = {
   "ip.reviewIt": "Review it",
   "ip.seeSale": "See the sale",
   "ip.helpPendingApproval": "Your Helpr listed this for you. Check it and approve it to put it up for sale.",
+  "ip.heldListPrice": "List price ", // DEC-051 (Q4-44): read before the struck list price beside the held offer price
 } as const;
 
 addEnglish(enItemPage);

@@ -127,6 +127,11 @@ const UNSWEPT_ROUTES: Record<string, string> = {
   "/holidays/events": "2026-11-21 (Holiday Hub on one page): HolidayLegacyRedirect, a <Navigate> to /holidays?what=events, which the `holidays` row sweeps; it paints nothing itself.",
   "/settings": "F415 (audit 11-10): a <Navigate> to /profile?tab=settings, which the Profile rows sweep; it paints nothing itself.",
   "/profile/security": "F455 (audit 11-10): a <Navigate> to /profile?tab=security, which the Profile rows sweep; it paints nothing itself.",
+  "/jobs/new": "Exec review E1 (owner 12-7, \"fix what Muse found\"): a <Navigate> to /post-job, which the `post-job` row sweeps; it paints nothing itself.",
+  "/jobs/post": "Exec review E1 (owner 12-7, \"fix what Muse found\"): a <Navigate> to /post-job, which the `post-job` row sweeps; it paints nothing itself.",
+  "/job/new": "Exec review E1 (owner 12-7, \"fix what Muse found\"): a <Navigate> to /post-job, which the `post-job` row sweeps; it paints nothing itself.",
+  "/new-job": "Exec review E1 (owner 12-7, \"fix what Muse found\"): a <Navigate> to /post-job, which the `post-job` row sweeps; it paints nothing itself.",
+  "/post-a-job": "Exec review E1 (owner 12-7, \"fix what Muse found\"): a <Navigate> to /post-job, which the `post-job` row sweeps; it paints nothing itself.",
 };
 
 /** The element source for a given `path=`, so an excuse can be verified. */

@@ -538,6 +538,11 @@
       "source": "/post-job",
       "destination": "/index.html"
     },
+    { "destination": "/index.html", "source": "/jobs/new" },
+    { "destination": "/index.html", "source": "/jobs/post" },
+    { "destination": "/index.html", "source": "/job/new" },
+    { "destination": "/index.html", "source": "/new-job" },
+    { "destination": "/index.html", "source": "/post-a-job" },
     {
       "source": "/jobs",
       "destination": "/index.html"

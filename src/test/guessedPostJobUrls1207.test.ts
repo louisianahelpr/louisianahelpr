@@ -38,10 +38,13 @@ describe("vercel.json sends guessed post-job URLs to /post-job", () => {
     expect(hit[0].permanent).toBe(false);
   });
 
-  it("the redirects sit in `redirects` (evaluated before the /jobs/:id rewrite), never as rewrites", () => {
+  it("the redirects sit in `redirects` (evaluated before the /jobs/:id rewrite); a rewrite of the path only serves the app shell", () => {
     expect(vercel.rewrites.some((r) => r.source === "/jobs/:id")).toBe(true);
+    // unknownUrlsAnswer404 gives every App.tsx route its own /index.html rewrite; the redirect still runs first, and a
+    // rewrite to anything else (the job share card) would bring the old bug back.
     for (const path of GUESSED) {
-      expect(vercel.rewrites.some((r) => r.source === path)).toBe(false);
+      const rw = vercel.rewrites.filter((r) => r.source === path);
+      expect(rw.map((r) => r.destination)).toEqual(["/index.html"]);
     }
     // No earlier unconditioned catch-all redirect swallows them first.
     for (const path of GUESSED) {

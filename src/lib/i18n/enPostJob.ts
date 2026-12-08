@@ -324,6 +324,8 @@ export const enPostJob = {
   "postJob.f.unitOnce": "For the whole job, not per hour.",
   "postJob.ctaPerVisit": "a visit",
   "postJob.f.unitVisitsPaidEach": "{n} visits × ${price} = ${total} in labor, before fees. You pay one visit at a time, not all at once.",
+  // Fix queue 12-03 Q4-37 review (JOB-516): the More options line for jobs with no crew choice (rentals, repairs).
+  "postJob.more.subNoCrew": "Optional: repeat it weekly, pets, access and parking notes.",
 } as const;
 
 addEnglish(enPostJob);

@@ -991,4 +991,6 @@ export const es: Record<MsgKey, string> = {
   // Fix queue 12-03 Q4-14 review: appended, never reworded.
   "login.tooManyTries": "Demasiados intentos. Espere {minutes} min, o restablezca su contraseña ahora.",
   "signup.pleaseWait": "Espere {seconds} s y vuelva a intentarlo.",
+  // Fix queue 12-03 Q4-37 review (JOB-516): appended, never reworded.
+  "postJob.more.subNoCrew": "Opcional: repetirlo cada semana, mascotas, notas de acceso y estacionamiento.",
 };

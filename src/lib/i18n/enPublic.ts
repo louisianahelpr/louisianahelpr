@@ -323,7 +323,7 @@ export const enPublic = {
   "sys.status.nothingIn": "Nothing in {label} right now",
   "sys.status.seeAll": "See all",
   "sys.scrollTop": "Scroll to top",
-  "sys.sect.couldntLoad": "Couldn't load {label}.",
+  "sys.sect.couldntLoad": "Couldn’t load {label}.",
   // FTU-1130 / FTU-1610 review: the member-facing section names that fill {label} above.
   "sys.sect.yourPosts": "your posts",
   "sys.sect.yourJobs": "your jobs",

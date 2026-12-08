@@ -182,9 +182,23 @@ serve(async (req) => {
         previousReadable = true;
         previousStatus = existing.status;
         // FTU-0746 / FTU-1458: the member just submitted and the processing/verified webhook has not landed, so the
-        // profile still says 'pending'. Stripe has the check: say so, before any claim. Without this the claim hit
+        // profile still says 'pending'. Stripe has the check: say so (or record it, when verified), before any claim. Without this the claim hit
         // attempt_limit_reached and the stranded-pending branch below moved a submitted check to manual review.
-        if (profile.idv_status === "pending" && (existing.status === "processing" || existing.status === "verified")) {
+        // A VERIFIED session for this member whose webhook was lost is recorded here, like the not_started branch
+        // below, so the member is never left on "Stripe is checking" with nothing left to move it. A verified session
+        // naming someone else falls through to the old path (claim, then manual review), so a person sees it.
+        if (profile.idv_status === "pending" && existing.status === "verified" && existing.metadata?.user_id === user.id) {
+          const { data: recorded, error: recordErr } = await supabaseAdmin.from("profiles")
+            .update({ idv_status: "verified", idv_failure_reason: null })
+            .eq("user_id", user.id).eq("idv_status", "pending").select("user_id");
+          if (recordErr) throw new Error(`recording a verified session failed: ${recordErr.message}`);
+          // No row moved: the webhook got there first (or moved it on), so the client re-reads the profile.
+          return new Response(JSON.stringify((recorded?.length ?? 0) > 0 ? { alreadyVerified: true } : { processing: true }), {
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+            status: 200,
+          });
+        }
+        if (profile.idv_status === "pending" && existing.status === "processing") {
           return new Response(JSON.stringify({ processing: true }), {
             headers: { ...corsHeaders, "Content-Type": "application/json" },
             status: 200,

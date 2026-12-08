@@ -47,9 +47,17 @@ interface State {
   error: Error | null;
   /** True while a stale-chunk recovery reload is starting or scheduled (Q286). */
   recovering?: boolean;
+  /** FTU-1606: Try again already failed here, so the routed card's button reloads the page instead. */
+  reloadInstead?: boolean;
 }
 
+/** FTU-1606: a second crash this soon after Try again means the re-render cannot fix it; offer a real reload. */
+const RETRY_WINDOW_MS = 30_000;
+
 class ErrorBoundary extends React.Component<Props, State> {
+  /** FTU-1606: when Try again last cleared a crash on the routed card. */
+  private lastReset: number | null = null;
+
   constructor(props: Props) {
     super(props);
     this.state = { hasError: false, error: null };
@@ -64,6 +72,10 @@ class ErrorBoundary extends React.Component<Props, State> {
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     // Q2705 B: an error card at /home must not sit under the HTML-drawn Home skeleton.
     dropHomeShell();
+    // FTU-1606: the same page broke again right after Try again (same cached data, same crash).
+    if (this.lastReset !== null && Date.now() - this.lastReset < RETRY_WINDOW_MS && !this.state.reloadInstead) {
+      this.setState({ reloadInstead: true });
+    }
     // A recovery reload is already leaving this page: whatever broke meanwhile
     // is a symptom of it. No card, no report.
     if (isRecoveryReloadInFlight()) {
@@ -94,7 +106,8 @@ class ErrorBoundary extends React.Component<Props, State> {
     // crash on one page doesn't trap the user — navigating elsewhere
     // renders a working tree under this still-mounted boundary.
     if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
-      this.setState({ hasError: false, error: null, recovering: false });
+      this.lastReset = null;
+      this.setState({ hasError: false, error: null, recovering: false, reloadInstead: false });
     }
   }
 
@@ -108,7 +121,18 @@ class ErrorBoundary extends React.Component<Props, State> {
       void hardReloadBypassCache();
       return;
     }
+    // FTU-1606: a second try that crashed again reloads the page for real.
+    if (this.state.reloadInstead) {
+      window.location.reload();
+      return;
+    }
+    this.lastReset = Date.now();
     this.setState({ hasError: false, error: null });
+  };
+
+  /** FTU-1606: a way to a person when the buttons don't help. No router here (the class has no navigate). */
+  handleReport = () => {
+    window.location.assign("/support?topic=report");
   };
 
   render() {
@@ -125,8 +149,8 @@ class ErrorBoundary extends React.Component<Props, State> {
 
       // One tree for both (land #5157, Q178: this boundary rides every page's boot, and two copies of the card grew it).
       // The root screen is a <div>, not <main>: App.tsx owns the one <main> landmark (oneMainLandmark), and its h1
-      // wears the hero size because it is the whole screen (pageTitleOneSize).
-      const Title = root ? "h1" : "h3";
+      // wears the hero size because it is the whole screen (pageTitleOneSize). FTU-1609: the routed card's title is
+      // an h1 too, like the route card (RouteErrorBoundary), so every crash card reads and looks alike.
 
       return (
         <div
@@ -148,12 +172,12 @@ class ErrorBoundary extends React.Component<Props, State> {
             <AlertTriangle className="h-6 w-6" />
           </div>
           <div className="space-y-1.5">
-            <Title
+            <h1
               className={`font-display font-bold leading-tight ${root ? "text-headline-hero" : "text-headline-section"}`}
               style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.025em" }}
             >
-              {offline ? wordInLang("crash.offlineTitle", "You're offline.") : wordInLang("crash.title", "Something went wrong.")}
-            </Title>
+              {offline ? wordInLang("crash.offlineTitle", "You’re offline.") : wordInLang("crash.title", "We couldn’t load this page.")}
+            </h1>
             <p
               className="font-sans leading-relaxed max-w-sm mx-auto text-ds-14"
               style={{ color: "hsl(var(--olivewood) / 0.80)" }}
@@ -165,7 +189,7 @@ class ErrorBoundary extends React.Component<Props, State> {
                      shown to a person on /profile?tab=home_history on
                      2026-09-07. The raw error still reaches componentDidCatch
                      and Sentry; the person gets the sentence. */
-                  root ? wordInLang("crash.rootBody", "Reload Helpr to keep going. We've logged it.") : wordInLang("crash.routedBody", "Try again. We’ve logged it.")}
+                  root ? wordInLang("crash.rootBody", "Reload Helpr to keep going. We’ve logged it.") : wordInLang("crash.routedBody", "Try again. We’ve logged it.")}
             </p>
           </div>
           <Button
@@ -173,8 +197,15 @@ class ErrorBoundary extends React.Component<Props, State> {
             onClick={this.handleReset}
           >
             <RefreshCw className="h-4 w-4 mr-2" />
-            {root ? wordInLang("crash.reload", "Reload") : <>{wordInLang("crash.tryAgain", "Try again")}</>}
+            {root
+              ? wordInLang("crash.reload", "Reload")
+              : this.state.reloadInstead ? wordInLang("core.reloadPage", "Reload page") : <>{wordInLang("crash.tryAgain", "Try again")}</>}
           </Button>
+          {!root && (
+            <Button type="button" variant="link" size="sm" data-crash-report="" className="text-ds-13" onClick={this.handleReport}>
+              {wordInLang("core.stillStuck", "Still stuck? Tell us what happened")}
+            </Button>
+          )}
           {root && (
             <a href="/" className="text-ds-14 font-semibold underline underline-offset-4" style={{ color: "hsl(var(--ink-deep))" }} data-root-error-home="">
               {wordInLang("nav.goHome", "Go to Home")}

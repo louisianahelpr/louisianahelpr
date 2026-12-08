@@ -134,7 +134,7 @@ describe("every error surface reports with a screen tag", () => {
   it("ErrorBoundary", () => {
     silence();
     render(<ErrorBoundary><Boom /></ErrorBoundary>);
-    expect(screen.getByText(/Something went wrong\./)).toBeTruthy();
+    expect(screen.getByText(/We couldn’t load this page\./)).toBeTruthy();
     const tags = reportedTags();
     expect(tags.source).toBe("ErrorBoundary");
     expect(tags.kind).toBe(USER_ERROR_SCREEN);
@@ -151,7 +151,7 @@ describe("every error surface reports with a screen tag", () => {
   it("SectionBoundary", () => {
     silence();
     render(<SectionBoundary label="recommended jobs"><Boom /></SectionBoundary>);
-    expect(screen.getByText(/Couldn't load recommended jobs/)).toBeTruthy();
+    expect(screen.getByText(/Couldn’t load recommended jobs/)).toBeTruthy();
     const tags = reportedTags();
     expect(tags.source).toBe("SectionBoundary");
     expect(tags.kind).toBe(USER_ERROR_SCREEN);

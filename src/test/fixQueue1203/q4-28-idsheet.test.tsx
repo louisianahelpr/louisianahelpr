@@ -4,21 +4,24 @@
  * Back from Stripe (?idv=complete) before the webhook lands, the profile still says 'pending' and the sheet said
  * "Finish your ID check" with Continue. Now a 'pending' check on Stripe's return reads as "Stripe is checking your ID",
  * the open sheet re-reads every 3 s while Stripe is checking, and the server's { processing: true } answer shows the
- * checking view.
+ * checking view and keeps re-reading, so it turns to verified once the webhook lands (no override pins it).
  *
- * @mutate src/components/identity/IdentityCheckSheet.tsx |       setBackFromStripe(true); |
+ * @mutate src/components/identity/IdentityCheckSheet.tsx |     if (back) {\n      setBackFromStripe(true); |     if (back) {
  * @mutate src/components/identity/IdentityCheckSheet.tsx |       void refresh();\n      if (ticks >= IDV_POLL_TICKS) | \n      if (ticks >= IDV_POLL_TICKS)
  * @mutate src/components/identity/IdentityCheckSheet.tsx |       if (data?.processing) { |       if (false) {
+ * @mutate src/components/identity/IdentityCheckSheet.tsx |         setOverride(null);\n        setBackFromStripe(true); |         setOverride("checking");
  */
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setIdentityCheckOn } from "@/lib/identityCheckSwitch";
 
+/** Re-renders every mounted useCurrentUser, the way the real hook does when refresh() reads a new profile. */
+const profileListeners = new Set<() => void>();
 const state = {
   profile: { idv_status: "pending" as string | null, updated_at: null as string | null },
   invoke: vi.fn(),
-  refresh: vi.fn(async () => {}),
+  refresh: vi.fn(async () => { profileListeners.forEach((f) => f()); }),
 };
 
 vi.mock("@/integrations/supabase/client", () => {
@@ -39,9 +42,20 @@ vi.mock("@/integrations/supabase/client", () => {
 });
 const stableUser = { id: "u1" };
 const stableRefresh = () => state.refresh();
-vi.mock("@/hooks/useCurrentUser", () => ({
-  useCurrentUser: () => ({ user: stableUser, profile: state.profile, refresh: stableRefresh }),
-}));
+vi.mock("@/hooks/useCurrentUser", async () => {
+  const React = await import("react");
+  return {
+    useCurrentUser: () => {
+      const [, rerender] = React.useReducer((n: number) => n + 1, 0);
+      React.useEffect(() => {
+        const f = () => rerender();
+        profileListeners.add(f);
+        return () => { profileListeners.delete(f); };
+      }, []);
+      return { user: stableUser, profile: state.profile, refresh: stableRefresh };
+    },
+  };
+});
 vi.mock("@/lib/openExternalUrl", () => ({ openExternalUrl: vi.fn(async () => {}) }));
 vi.mock("@/lib/nativeInit", () => ({ isNativePlatform: false }));
 vi.mock("@/lib/errorLogger", () => ({ report: () => {} }));
@@ -53,6 +67,7 @@ import { closeIdentityCheck, openIdentityCheck } from "@/lib/identityCheck";
 
 const CHECKING = "Stripe is checking your ID";
 const CONTINUE = "Finish your ID check";
+const VERIFIED = "Your ID is verified";
 
 beforeEach(() => {
   setIdentityCheckOn(true);
@@ -109,5 +124,21 @@ describe("FTU-0746 / FTU-1458: the ID sheet right after Stripe", () => {
     fireEvent.click(screen.getByRole("button", { name: "Continue with Stripe" }));
     await act(async () => { await Promise.resolve(); await Promise.resolve(); });
     expect(screen.getByText(CHECKING)).toBeTruthy();
+  });
+
+  it("FTU-0746: after a processing answer, the sheet moves to verified on its own once the profile says verified", async () => {
+    vi.useFakeTimers();
+    state.invoke.mockResolvedValue({ data: { processing: true }, error: null });
+    renderAt("/jobs");
+    act(() => { openIdentityCheck("general"); });
+    await act(async () => { await Promise.resolve(); });
+    fireEvent.click(screen.getByRole("button", { name: "Continue with Stripe" }));
+    await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+    expect(screen.getByText(CHECKING)).toBeTruthy();
+    // The webhook lands.
+    state.profile = { idv_status: "verified", updated_at: null };
+    await act(async () => { vi.advanceTimersByTime(3_000); await Promise.resolve(); });
+    expect(screen.getByText(VERIFIED)).toBeTruthy();
+    expect(screen.queryByText(CHECKING)).toBeNull();
   });
 });

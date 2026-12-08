@@ -166,7 +166,7 @@ const SERVER_STRIKES = [
   "just cashapp me",
   "zelle is fine",
   "cash only please",
-  "dm me when you can",
+  "dm me on whatsapp",
   "skip the fee and pay outside",
 ];
 

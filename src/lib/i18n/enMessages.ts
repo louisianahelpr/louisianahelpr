@@ -295,6 +295,7 @@ export const enMessages = {
   "msg.notifWaitingOne": "You have 1 new notification.",
   "msg.notifWaitingN": "You have {n} new notifications.",
   "msg.seeNotifications": "See notifications",
+  "msg.vd.l.contact": "Looks like contact info",
 } as const;
 
 addEnglish(enMessages);

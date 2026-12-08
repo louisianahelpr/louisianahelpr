@@ -44,8 +44,17 @@ const PAYMENT_APPS = /\b(venmo|cashapp|cash\s*app|zelle|paypal|apple\s*pay|googl
 // server stopped refusing it the same day. They warn only beside a phone
 // number or email (CALL_ME_PHRASES below). `mi número` / `mi correo` warn like
 // `my number` / `my email` (client-only, same reason as above).
-const DIRECT_PAY_PHRASES = /\b(pay\s*me\s*direct|off\s*the\s*app|outside\s*the\s*app|whatsapp|telegram|my\s*number|my\s*email|mi\s*n[uú]mero|mi\s*correo|dm\s*me|hit\s*me\s*up|contact\s*me\s*at|reach\s*me\s*at|send\s*money\s*to|pay\s*outside|skip\s*the\s*fee|avoid\s*the\s*fee|cash\s*only|in\s*cash)\b/gi;
+//
+// FTU-0461 (audit 12-03): `my number`, `my email`, `mi número`, `mi correo`,
+// `dm me` and `hit me up` left this list. On their own they are ordinary talk
+// ("hit me up when you're close", "I didn't get my email confirmation"), and
+// labelling them "Asking to pay outside Helpr" accused a neighbour of a
+// payment dodge. They now warn only beside a phone number or email
+// (CONTACT_HINT_PHRASES), labelled "Looks like contact info". The server's
+// contact_leak_reason dropped `dm me` / `hit me up` in the same commit.
+const DIRECT_PAY_PHRASES = /\b(pay\s*me\s*direct|off\s*the\s*app|outside\s*the\s*app|whatsapp|telegram|contact\s*me\s*at|reach\s*me\s*at|send\s*money\s*to|pay\s*outside|skip\s*the\s*fee|avoid\s*the\s*fee|cash\s*only|in\s*cash)\b/gi;
 const CALL_ME_PHRASES = /\b(text\s*me|call\s*me|ll[aá]mame|escr[ií]beme|m[aá]ndame\s+un\s+mensaje)\b/gi;
+const CONTACT_HINT_PHRASES = /\b(my\s*number|my\s*email|mi\s*n[uú]mero|mi\s*correo|dm\s*me|hit\s*me\s*up)\b/gi;
 
 // Normalize fullwidth digits (U+FF10-U+FF19) to ASCII so they can't evade the
 // phone regex — mirrors the server-side translate(). (F-TRUST-02)
@@ -104,6 +113,13 @@ export function scanMessage(content: string): DetectedViolation[] {
   const callMe = hasContact ? content.match(CALL_ME_PHRASES) : null;
   if (callMe) {
     callMe.forEach((m) => violations.push({ type: "direct_pay", match: m.trim(), label: "Asking to call" }));
+  }
+  // FTU-0461: "my number" / "dm me" beside the number or email it points to.
+  // Typed as that contact detail, so the dialog explains the contact rule, not a payment dodge.
+  const contactType = violations.find((v) => v.type === "phone_number" || v.type === "email")?.type;
+  const hints = contactType ? content.match(CONTACT_HINT_PHRASES) : null;
+  if (contactType && hints) {
+    hints.forEach((m) => violations.push({ type: contactType, match: m.trim(), label: "Looks like contact info" }));
   }
 
   return violations;

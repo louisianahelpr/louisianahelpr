@@ -285,4 +285,5 @@ export const esMessages: Record<keyof typeof enMessages, string> = {
   "msg.notifWaitingOne": "Tiene 1 notificación nueva.",
   "msg.notifWaitingN": "Tiene {n} notificaciones nuevas.",
   "msg.seeNotifications": "Ver notificaciones",
+  "msg.vd.l.contact": "Parece información de contacto",
 };

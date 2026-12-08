@@ -52,8 +52,6 @@ import { DeclutterGuestBrowseJoin, DeclutterGuestJoin } from "@/components/declu
 import { ReservedForYou } from "@/components/declutter/DeclutterYourOffer";
 import { ItemHeaderPrice } from "@/components/declutter/ItemHeaderPrice";
 import type { DeclutterItem } from "@/lib/declutter/api";
-import { enItemPage } from "@/lib/i18n/enItemPage";
-import { esItemPage } from "@/lib/i18n/esItemPage";
 import { ItemPickupBlock } from "@/components/declutter/ItemPickupBlock";
 import { OLD_DECLUTTER_VIEWS } from "@/lib/declutter/tabs";
 import { ITEM_PAGE_QUERY_HEADS, ITEM_PAGE_STALE_MS, keepOrderReadsFresh, refusedForItemState } from "@/lib/declutter/orderFreshness";
@@ -159,8 +157,8 @@ describe("Q4-44", () => {
     expect(head?.firstChild?.textContent).toBe("$21.70");
     const struck = head?.querySelector("s");
     expect(struck?.textContent).toBe("$26.95");
-    expect(struck?.closest("span")?.textContent).toContain(enItemPage["ip.heldListPrice"]);
-    expect(esItemPage["ip.heldListPrice"]).toBe("Precio de lista ");
+    expect(struck?.closest("span")?.textContent).toContain(enDeclutter["decl.item.heldListPrice"]);
+    expect(esDeclutter["decl.item.heldListPrice"]).toBe("Precio de lista ");
     cleanup();
     // Someone else's hold (no line of mine) or the full price keeps the plain list price.
     h.cart = [{ item_id: "i1", seller_id: "s1", my_side: "buyer", status: "in_cart", price_cents: 2500, source: "buy" }];

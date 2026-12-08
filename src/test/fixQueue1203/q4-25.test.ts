@@ -1,11 +1,11 @@
 /**
  * Fix queue 1203, packet Q4-25 (Messages and notifications), the findings the 12-3 build left open.
  * One test per finding, named with its id. Behaviour in real Postgres: src/test/pglite/q4-25Notices.pglite.mjs
- * (20261208010500: 19 PASS; NEW_MIGRATION=skip shows 9 FAIL).
+ * (20261208010500: 22 PASS; NEW_MIGRATION=skip shows 11 FAIL).
  *
  * V-278: the first off-platform warning says what it looked like and counts itself ("This is your first warning."),
  *   with no em dash; the ladder (three rungs, 7-day review) is unchanged.
- * FTU-0545: the no-show warning says the poster reported it, what it means and how to answer, in the SQL notice and the
+ * FTU-0545: the no-show warning says the person who posted the job reported it, what it means and how to answer, in the SQL notice and the
  *   create-notification template alike (so an older app's call is still an exact duplicate).
  * V-284: "Card saved" names the card and is not sent again for the same card.
  * FTU-0457: the inbox menu no longer offers a second "Archived" (the chip is the way in) and says "Select conversations".
@@ -15,8 +15,10 @@
  * FTU-0457 review: the hamburger's comment no longer claims it opens Recently Deleted or is the only way back.
  *
  * @mutate supabase/migrations/20261208010500_q4_25_notices_say_what_happened.sql | 'title', 'We hid your message', | 'title', 'Warning — keep it on Helpr',
- * @mutate supabase/migrations/20261208010500_q4_25_notices_say_what_happened.sql |   IF v_prev_pm IS NOT DISTINCT FROM p_payment_method THEN\n    RETURN;\n  END IF;\n | \n
- * @mutate supabase/functions/_shared/notification-templates.ts | : `The poster reported that you didn't show up for "${jobTitle(f)}". | : `You received a no-show warning for "${jobTitle(f)}".
+ * @mutate supabase/migrations/20261208010500_q4_25_notices_say_what_happened.sql |   IF v_prev_pm IS NOT DISTINCT FROM p_payment_method\n |   IF false\n
+ * @mutate supabase/migrations/20261208010500_q4_25_notices_say_what_happened.sql |      OR (p_last4 ~ '^[0-9]{4}$' AND v_prev_last4 = p_last4 |      OR (false AND v_prev_last4 = p_last4
+ * @mutate supabase/functions/_shared/notification-templates.ts | A second no-show report from a different person who posted a job restricts | A second no-show report from a different poster restricts
+ * @mutate supabase/functions/_shared/notification-templates.ts | : `The person who posted the job reported that you didn't show up for "${jobTitle(f)}". | : `You received a no-show warning for "${jobTitle(f)}".
  * @mutate src/components/messages/InboxMenus.tsx |           {wordInLang("msg.selectConversations", "Select conversations")} |           {wordInLang("msg.selectMessages", "Select messages")}
  * @mutate src/pages/messages/messagesData/loadConversations.ts |   markInboxWindow(windowRows.length >= INBOX_MESSAGE_WINDOW); |   markInboxWindow(false);
  * @mutate src/components/messages/ConversationListBody.tsx |           {!loading && inboxWindowFull() && ( |           {!loading && !searchQuery.trim() && inboxWindowFull() && (
@@ -83,20 +85,23 @@ describe("Q4-25: notices that say what happened", () => {
       noShowAction: "warning",
     } as unknown as Parameters<typeof NOTIFICATION_TEMPLATES.no_show_reported.build>[0]);
     const msg = built?.message ?? "";
-    expect(msg).toBe('The poster reported that you didn\'t show up for "Mow two lawns". This is a final warning on your account. A second no-show report from a different poster restricts your account for 7 days. If you were there, email admin@louisianahelpr.com and tell us what happened.');
+    expect(msg).toBe('The person who posted the job reported that you didn\'t show up for "Mow two lawns". This is a final warning on your account. A second no-show report from a different person who posted a job restricts your account for 7 days. If you were there, email admin@louisianahelpr.com and tell us what happened.');
     const [before, after] = msg.split("Mow two lawns");
     const sq = (s: string) => `'${s.replace(/'/g, "''")}'`;
     expect(body("report_helper_no_show")).toContain(`ELSE ${sq(before)} || COALESCE(NULLIF(btrim(v_job_title), ''), 'your job') || ${sq(after)} END`);
     // It matches the ladder: a first report is a final warning; a second from a different poster restricts for 7 days.
     expect(NO_SHOW_LADDER_SENTENCE).toMatch(/first report is a final warning, and a second one from a different person who posted a job restricts their account for 7 days/);
+    // No back-office word: "poster" is never shown to the Helpr.
+    expect(msg).not.toMatch(/\bposter\b/i);
     expect(noticeInSpanish(msg)).toMatch(/^La persona que publicó el trabajo reportó que usted no se presentó a "Mow two lawns"\./);
   });
 
   it("V-284 Card saved names the card and is not sent again for the same card", () => {
     const b = body("declutter_save_card");
-    expect(b).toContain("SELECT payment_method_id INTO v_prev_pm FROM public.declutter_buyer_cards WHERE user_id = p_user;");
-    expect(b.indexOf("SELECT payment_method_id INTO v_prev_pm")).toBeLessThan(b.indexOf("INSERT INTO public.declutter_buyer_cards"));
-    expect(b).toMatch(/IF v_prev_pm IS NOT DISTINCT FROM p_payment_method THEN\s+RETURN;/);
+    expect(b).toContain("SELECT payment_method_id, lower(brand), last4 INTO v_prev_pm, v_prev_brand, v_prev_last4");
+    expect(b.indexOf("INTO v_prev_pm, v_prev_brand, v_prev_last4")).toBeLessThan(b.indexOf("INSERT INTO public.declutter_buyer_cards"));
+    // Stripe makes a new pm_ id each time the same card is typed into a new Checkout: same brand + last 4 is the same card.
+    expect(b).toMatch(/IF v_prev_pm IS NOT DISTINCT FROM p_payment_method\s+OR \(p_last4 ~ '\^\[0-9\]\{4\}\$' AND v_prev_last4 = p_last4\s+AND v_prev_brand IS NOT DISTINCT FROM lower\(left\(p_brand, 20\)\)\) THEN\s+RETURN;/);
     expect(b).toContain("'We saved your ' || v_brand || ' ending in ' || p_last4 || ' so your next Declutter buy is quicker.");
     const tail = " so your next Declutter buy is quicker. It's only charged when you tap Pay, or for automatic tips or repeating jobs if you turn those on.";
     expect(noticeInSpanish(`We saved your Visa ending in 4242${tail}`)).toMatch(/^Guardamos su Visa que termina en 4242 para que/);

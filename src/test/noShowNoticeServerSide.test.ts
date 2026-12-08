@@ -10,7 +10,7 @@
  *     call is an exact duplicate the server drops instead of a second notice;
  *   - the app no longer sends it; a recurring visit's date is released for the no-show Helpr.
  *
- * @mutate supabase/migrations/20261208010500_q4_25_notices_say_what_happened.sql |          ELSE 'The poster reported that you didn''t show up for "' |          ELSE 'You got a no-show warning for "'
+ * @mutate supabase/migrations/20261208010500_q4_25_notices_say_what_happened.sql |          ELSE 'The person who posted the job reported that you didn''t show up for "' |          ELSE 'You got a no-show warning for "'
  * @mutate supabase/migrations/20261208010500_q4_25_notices_say_what_happened.sql |     CASE WHEN v_result->>'action' = 'pending_ban_review' THEN 'warning' ELSE 'job_updates' END, |     'warning',
  * @mutate supabase/functions/_shared/notification-templates.ts |         type: legacyBanned \|\| restricted ? "warning" : "job_updates", |         type: "warning",
  * @mutate supabase/migrations/20261208010500_q4_25_notices_say_what_happened.sql |   IF v_parent_job_id IS NOT NULL THEN\n    v_released | IF false THEN\n    v_released

@@ -6,12 +6,12 @@
 --   unchanged: the same three rungs, effects, admin alert and 7-day review.
 --   message_violation_ladder restated from its newest definition (20260915030321); only the copy marked V-278 changes.
 -- FTU-0545 (first-time user audit): a Helpr's no-show warning said only "You received a no-show warning". It now says
---   the poster reported it, what it means (a final warning; a second report from a different poster restricts the
---   account for 7 days, the ladder below and NO_SHOW_LADDER_SENTENCE) and how to answer it. The create-notification
+--   the person who posted the job reported it, what it means (a final warning; a second report from a different person who posted a job
+--   restricts the account for 7 days, the ladder below and NO_SHOW_LADDER_SENTENCE) and how to answer it. The create-notification
 --   'no_show_reported' template carries the same words, so an older app's call is still an exact duplicate.
 --   report_helper_no_show restated from its newest definition (20261206163413); only the warning text changes.
 -- V-284 (visual audit 12-3): the "Card saved" notice names the card ("Visa ending in 4242") and is not sent again when
---   the same card is saved again. declutter_save_card restated from its newest definition (20261204083605); only the
+--   the same card is saved again (the same pm_ id, or the same brand and last 4 under a new pm_ id). declutter_save_card restated from its newest definition (20261204083605); only the
 --   notice part (marked V-284) changes. The card row, wallet claim and grants are as before.
 --
 -- MONEY: none moved. No policy changes: only notice words, and one fewer duplicate notice.
@@ -336,7 +336,7 @@ BEGIN
     CASE WHEN v_result->>'action' = 'pending_ban_review'
          THEN 'A second no-show was reported against you. Your account is restricted for 7 days while an admin reviews it. If you think this is wrong, email admin@louisianahelpr.com.'
          -- FTU-0545: the warning says who reported it, what it means and how to answer it (same words as the template).
-         ELSE 'The poster reported that you didn''t show up for "' || COALESCE(NULLIF(btrim(v_job_title), ''), 'your job') || '". This is a final warning on your account. A second no-show report from a different poster restricts your account for 7 days. If you were there, email admin@louisianahelpr.com and tell us what happened.' END,
+         ELSE 'The person who posted the job reported that you didn''t show up for "' || COALESCE(NULLIF(btrim(v_job_title), ''), 'your job') || '". This is a final warning on your account. A second no-show report from a different person who posted a job restricts your account for 7 days. If you were there, email admin@louisianahelpr.com and tell us what happened.' END,
     CASE WHEN v_result->>'action' = 'pending_ban_review' THEN 'warning' ELSE 'job_updates' END,
     '/profile?tab=warnings',
     p_job_id
@@ -370,13 +370,18 @@ CREATE OR REPLACE FUNCTION public.declutter_save_card(p_user uuid, p_customer te
 AS $function$
 DECLARE
   v_prev_pm text;
+  v_prev_brand text;
+  v_prev_last4 text;
   v_brand text;
 BEGIN
   IF p_user IS NULL OR NOT EXISTS (SELECT 1 FROM auth.users u WHERE u.id = p_user) THEN
     RAISE EXCEPTION 'user_not_found' USING ERRCODE = 'PT404';
   END IF;
   -- V-284: the card that was saved before this call, so saving the same card again sends no second "Card saved".
-  SELECT payment_method_id INTO v_prev_pm FROM public.declutter_buyer_cards WHERE user_id = p_user;
+  -- Stripe makes a new pm_ id each time a buyer types the same card into a new Checkout, so the brand and last 4
+  -- are read too.
+  SELECT payment_method_id, lower(brand), last4 INTO v_prev_pm, v_prev_brand, v_prev_last4
+    FROM public.declutter_buyer_cards WHERE user_id = p_user;
   INSERT INTO public.declutter_buyer_cards (user_id, stripe_customer_id, payment_method_id, brand, last4, card_mode, saved_at)
   VALUES (p_user, p_customer, p_payment_method, left(p_brand, 20),
           CASE WHEN p_last4 ~ '^[0-9]{4}$' THEN p_last4 END, p_mode, now())
@@ -400,7 +405,11 @@ BEGIN
   -- DEC-150: no "automatic charges" a Declutter buyer never set up; it names the two Jobs features that charge on their own.
   -- V-284 (visual audit 12-3): three identical "Card saved" rows read like a security problem. The notice names the
   -- card ("Visa ending in 4242") when Stripe gave its last 4, and the same card saved again sends nothing new.
-  IF v_prev_pm IS NOT DISTINCT FROM p_payment_method THEN
+  -- Same card: the same pm_ id, or the same brand and last 4 under a new pm_ id. (A NULL p_payment_method never
+  -- gets here: declutter_buyer_cards.payment_method_id is NOT NULL, so the insert above refuses it.)
+  IF v_prev_pm IS NOT DISTINCT FROM p_payment_method
+     OR (p_last4 ~ '^[0-9]{4}$' AND v_prev_last4 = p_last4
+         AND v_prev_brand IS NOT DISTINCT FROM lower(left(p_brand, 20))) THEN
     RETURN;
   END IF;
   v_brand := CASE lower(COALESCE(p_brand, ''))

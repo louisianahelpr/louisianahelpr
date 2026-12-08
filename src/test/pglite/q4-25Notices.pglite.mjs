@@ -8,7 +8,8 @@
  * V-278: message_violation_ladder's first rung says what it looked like and counts itself, with no em dash; the
  *   second and third rungs still escalate (the REAL apply_consequence_ladder, newest definition, runs underneath).
  * FTU-0545: report_helper_no_show's warning says who reported it, what it means and how to answer it.
- * V-284: declutter_save_card's notice names the card, and the same card saved again sends no second notice.
+ * V-284: declutter_save_card's notice names the card, and the same card saved again (same pm_ id, or same brand and
+ *   last 4 under a new pm_ id) sends no second notice.
  * pglite from ~/.lh-pglite (not a dependency, CLAUDE.md).
  */
 import { PGlite, readMigration, newestFunctionSql } from "./seriesWorld.mjs";
@@ -105,7 +106,7 @@ await db.exec(`INSERT INTO public.applications VALUES ('${J}', '${H}', 'accepted
 const r = await asUser(P, `SELECT public.report_helper_no_show('${J}')`);
 ok(r.ok, "the poster's no-show report goes through", r.err);
 const ns = (await notices(H))[0];
-ok(ns?.message === 'The poster reported that you didn\'t show up for "Mow two lawns". This is a final warning on your account. A second no-show report from a different poster restricts your account for 7 days. If you were there, email admin@louisianahelpr.com and tell us what happened.',
+ok(ns?.message === 'The person who posted the job reported that you didn\'t show up for "Mow two lawns". This is a final warning on your account. A second no-show report from a different person who posted a job restricts your account for 7 days. If you were there, email admin@louisianahelpr.com and tell us what happened.',
   "FTU-0545 the warning says who, what it means and how to answer", ns?.message);
 ok(ns?.title === "⚠️ No-show warning", "the title is unchanged", ns?.title);
 ok((await db.query(`SELECT status FROM public.jobs WHERE id = '${J}'`)).rows[0].status === "open", "unchanged: the job reopens");
@@ -120,13 +121,26 @@ let cards = await notices(B);
 ok(cards.length === 1, "V-284 the same card saved three times sends one notice", String(cards.length));
 ok(cards[0]?.message === "We saved your Visa ending in 4242 so your next Declutter buy is quicker. It's only charged when you tap Pay, or for automatic tips or repeating jobs if you turn those on.",
   "V-284 the notice names the card", cards[0]?.message);
+// Stripe makes a new pm_ id each time the same card is typed into a new Checkout: same brand + last 4 is the same card.
+await db.exec(`SET ROLE service_role`);
+await db.query(`SELECT public.declutter_save_card('${B}', 'cus_TESTb1', 'pm_1b', 'visa', '4242', 'test')`);
+await db.query(`SELECT public.declutter_save_card('${B}', 'cus_TESTb1', 'pm_1c', 'Visa', '4242', 'test')`);
+await db.exec(`RESET ROLE`);
+cards = await notices(B);
+ok(cards.length === 1, "V-284 the same Visa 4242 under new pm_ ids sends no second notice", JSON.stringify(cards.map((c) => c.message.slice(0, 40))));
+ok((await db.query(`SELECT payment_method_id FROM public.declutter_buyer_cards WHERE user_id = '${B}'`)).rows[0]?.payment_method_id === "pm_1c", "unchanged: the newest pm_ id is still stored");
+await db.exec(`SET ROLE service_role`);
+await db.query(`SELECT public.declutter_save_card('${B}', 'cus_TESTb1', 'pm_1d', 'mastercard', '4242', 'test')`);
+await db.exec(`RESET ROLE`);
+cards = await notices(B);
+ok(cards.length === 2 && cards[1]?.message.startsWith("We saved your Mastercard ending in 4242 so"), "same last 4, different brand: a new notice", JSON.stringify(cards[1]));
 await db.exec(`SET ROLE service_role`);
 await db.query(`SELECT public.declutter_save_card('${B}', 'cus_TESTb1', 'pm_2', 'amex', '0005', 'test')`);
 await db.query(`SELECT public.declutter_save_card('${B}', 'cus_TESTb1', 'pm_3', NULL, NULL, 'test')`);
 await db.exec(`RESET ROLE`);
 cards = await notices(B);
-ok(cards.length === 3 && cards[1]?.message.startsWith("We saved your American Express ending in 0005 so"), "a different card is a new notice, named", JSON.stringify(cards[1]));
-ok(cards[2]?.message.startsWith("We saved this card so your next Declutter buy is quicker."), "no last 4: the plain notice", cards[2]?.message);
+ok(cards.length === 4 && cards[2]?.message.startsWith("We saved your American Express ending in 0005 so"), "a different card is a new notice, named", JSON.stringify(cards[2]));
+ok(cards[3]?.message.startsWith("We saved this card so your next Declutter buy is quicker."), "no last 4: the plain notice", cards[3]?.message);
 ok((await db.query(`SELECT payment_method_id FROM public.declutter_buyer_cards WHERE user_id = '${B}'`)).rows[0]?.payment_method_id === "pm_3", "unchanged: the newest card is stored");
 ok((await db.query(`SELECT stripe_customer_id FROM public.stripe_customers WHERE user_id = '${B}' AND wallet_mode = 'test'`)).rows[0]?.stripe_customer_id === "cus_TESTb1", "unchanged: the wallet claim");
 

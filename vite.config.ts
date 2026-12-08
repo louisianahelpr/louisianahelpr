@@ -1298,6 +1298,17 @@ export default defineConfig(({ mode, command }) => ({
               minSize: 0,
               includeDependenciesRecursively: false /* deps stay where they are, as in signed-in-shared */,
             },
+            // The scanner-safe confirm link rules (supabase/functions/_shared/confirmLink.ts, ~9 KB raw, zero imports):
+            // as a supabase/functions file, shared-late took it, so /login downloaded it though only /signup,
+            // /signup-pending and signupResume.ts read it. Its own chunk (land #5187, 2026-12-07: /login sat 0.05 KB
+            // over its critical-path budget).
+            {
+              name: "confirm-link",
+              test: /[\\/]supabase[\\/]functions[\\/]_shared[\\/]confirmLink\.ts$/,
+              priority: 20,
+              minSize: 0,
+              includeDependenciesRecursively: false /* deps stay where they are, as in signed-in-shared */,
+            },
             // The Shops item and digital-file checks (supabase/functions/declutter-ai-draft/shopItemSanitize.ts and
             // supabase/functions/_shared/digitalFileCheck.ts, ~12 KB): as supabase/functions files, shared-late (every
             // route's boot) took them, though only src/lib/shops/items.ts and digitalFiles.ts read them. Their own

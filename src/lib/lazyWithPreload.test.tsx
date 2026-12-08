@@ -64,7 +64,7 @@ describe("lazyWithPreload", () => {
     });
     expect(app).toMatch(/const ProtectedRoute = lazyWithPreload\(\(\) => import\("\.\/components\/ProtectedRoute"\)\);/);
     expect(app).toMatch(/COLD_ROUTE_PAGES\[window\.location\.pathname\.replace\([^\n]*\)\]\?\.preload\(\);/);
-    // The 404 page: no path names it, so api/share.ts marks #root (src/boot/routePreload.coldInfoPages.test.ts).
+    // The Not Found page: no path names it, so api/share.ts marks #root (src/boot/routePreload.coldInfoPages.test.ts).
     expect(app).toMatch(/if \(document\.querySelector\("#root\[data-lh-404\]"\)\) NotFound\.preload\(\);/);
   });
 });

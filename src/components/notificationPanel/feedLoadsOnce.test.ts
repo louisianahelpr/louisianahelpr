@@ -17,7 +17,7 @@ const calls = { n: 0, fail: false };
 vi.mock("@/integrations/supabase/client", () => {
   const chain = () => {
     const q: Record<string, unknown> = {};
-    for (const k of ["select", "eq", "neq", "order"]) q[k] = () => q;
+    for (const k of ["select", "eq", "neq", "or", "order"]) q[k] = () => q;
     q.limit = async () => (calls.fail ? { data: null, error: { message: "boom" } } : { data: [], error: null });
     q.then = undefined;
     return q;

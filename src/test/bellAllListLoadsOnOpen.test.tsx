@@ -51,6 +51,7 @@ vi.mock("@/integrations/supabase/client", () => {
     q.select = () => q;
     q.order = () => q;
     q.neq = () => q;
+    q.or = () => q;
     q.eq = (col: string, v: unknown) => { if (col === "read" && v === false) unread = true; return q; };
     q.limit = async () => {
       if (unread) {

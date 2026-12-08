@@ -28,6 +28,7 @@ vi.mock("@/integrations/supabase/client", () => {
     q.eq = (col: string, v: unknown) => { if (col === "read" && v === false) unread.v = true; return q; };
     q.order = () => q;
     q.neq = () => q;
+    q.or = () => q;
     const answer = () => ({
       data: [],
       error: null,

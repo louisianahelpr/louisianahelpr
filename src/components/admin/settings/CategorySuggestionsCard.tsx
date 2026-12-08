@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useFeature } from "@/hooks/useFeature";
 import {
   fetchCategorySuggestions,
+  markCategorySuggestionAdded,
   reviewCategorySuggestion,
   suggestionErrorMessage,
   type CategorySuggestionRow,
@@ -18,8 +19,10 @@ import { Input } from "@/components/ui/input";
  * shows the words, where it was suggested (Jobs, Declutter or Shops), who sent it and
  * how many people asked for the same thing. Approve or decline resolves every
  * pending suggestion with the same words in that area at once
- * (admin_review_category_suggestion, audited). Approved suggestions are the
- * list the next category release adds from. Shown only while the
+ * (admin_review_category_suggestion, audited), and SHO-457 (20261208005306) tells
+ * each member either way. Approved suggestions are listed under "Approved, not
+ * added yet", the list the next category release adds from; "Added" takes one off
+ * it (admin_mark_category_suggestion_added). Shown only while the
  * 'suggest_category' switch reaches this admin; it lives beside that switch.
  */
 const AREA_LABEL: Record<CategorySuggestionRow["area"], string> = { jobs: "Jobs", declutter: "Declutter", shops: "Shops" };
@@ -59,6 +62,27 @@ function SuggestionItem({ row }: { row: CategorySuggestionRow }) {
   );
 }
 
+/** SHO-457: an approved suggestion waiting to go into the app, with "Added" once it is in. */
+function ApprovedItem({ row }: { row: CategorySuggestionRow }) {
+  const qc = useQueryClient();
+  const added = useMutation({
+    mutationFn: () => markCategorySuggestionAdded(row.id),
+    onSuccess: () => {
+      toast.success("Marked added.");
+      void qc.invalidateQueries({ queryKey: ["category-suggestions"] });
+    },
+    onError: (err) => toast.error(suggestionErrorMessage(err)),
+  });
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border p-3">
+      <span className="min-w-0 break-words text-sm">
+        <span className="font-semibold">{row.suggestion}</span> · {AREA_LABEL[row.area] ?? row.area}
+      </span>
+      <Button variant="outline" size="sm" onClick={() => added.mutate()} disabled={added.isPending}>Added</Button>
+    </li>
+  );
+}
+
 export function CategorySuggestionsCard() {
   const on = useFeature("suggest_category");
   const pending = useQuery({
@@ -67,9 +91,15 @@ export function CategorySuggestionsCard() {
     queryFn: async () => withoutTestRows(await fetchCategorySuggestions("pending")),
     enabled: on,
   });
+  const approved = useQuery({
+    queryKey: ["category-suggestions", "approved"],
+    queryFn: async () => withoutTestRows(await fetchCategorySuggestions("approved")),
+    enabled: on,
+  });
   if (!on) return null;
+  const toAdd = approved.data ?? [];
   return (
-    <AdminCard title="Category suggestions" subtitle="Categories people asked for. Approved ones are added in the next update.">
+    <AdminCard title="Category suggestions" subtitle="Categories members asked for. Approve one to put it on the list to add. The member is told either way.">
       {pending.isError ? (
         <p className="text-sm" role="alert">{suggestionErrorMessage(pending.error)}</p>
       ) : pending.isLoading ? (
@@ -80,6 +110,15 @@ export function CategorySuggestionsCard() {
         <ul className="space-y-3">
           {(pending.data ?? []).map((row) => <SuggestionItem key={row.id} row={row} />)}
         </ul>
+      )}
+      {approved.isError && <p className="mt-4 text-sm" role="alert">{suggestionErrorMessage(approved.error)}</p>}
+      {toAdd.length > 0 && (
+        <section className="mt-4 space-y-2" aria-label="Approved, not added yet">
+          <h3 className="text-sm font-semibold">Approved, not added yet</h3>
+          <ul className="space-y-2">
+            {toAdd.map((row) => <ApprovedItem key={row.id} row={row} />)}
+          </ul>
+        </section>
       )}
     </AdminCard>
   );

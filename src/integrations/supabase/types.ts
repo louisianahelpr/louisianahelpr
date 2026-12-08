@@ -585,6 +585,8 @@ export type Database = {
       }
       category_suggestions: {
         Row: {
+          added_at: string | null
+          added_by: string | null
           admin_note: string | null
           created_at: string
           id: string
@@ -597,6 +599,8 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          added_at?: string | null
+          added_by?: string | null
           admin_note?: string | null
           created_at?: string
           id?: string
@@ -609,6 +613,8 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          added_at?: string | null
+          added_by?: string | null
           admin_note?: string | null
           created_at?: string
           id?: string
@@ -17814,6 +17820,10 @@ export type Database = {
           suggestion: string
         }[]
       }
+      admin_mark_category_suggestion_added: {
+        Args: { p_id: string }
+        Returns: number
+      }
       admin_list_feature_switches: {
         Args: never
         Returns: {
@@ -24373,6 +24383,7 @@ export type Database = {
           is_seed: boolean
           item_id: string
           kind: string
+          option_names: string[]
           owner_id: string
           owner_last_rejected_at: string
           owner_last_rejection_note: string
@@ -24384,6 +24395,7 @@ export type Database = {
           subtype: string
           text_flag_reason: string
           title: string
+          variants: Json
         }[]
       }
       shops_submit_permit: {

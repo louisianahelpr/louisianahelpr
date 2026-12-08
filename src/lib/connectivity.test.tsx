@@ -168,7 +168,7 @@ describe("full-page error screens say offline only when it is confirmed", () => 
       </MemoryRouter>,
     );
     expect(screen.getByText("We couldn’t load this page.")).toBeTruthy();
-    expect(screen.queryByText("You're offline.")).toBeNull();
+    expect(screen.queryByText("You’re offline.")).toBeNull();
   });
 
   it("RouteErrorBoundary: offline confirmed -> 'You're offline.'", async () => {
@@ -181,7 +181,7 @@ describe("full-page error screens say offline only when it is confirmed", () => 
         <RouteErrorBoundary><Boom /></RouteErrorBoundary>
       </MemoryRouter>,
     );
-    expect(screen.getByText("You're offline.")).toBeTruthy();
+    expect(screen.getByText("You’re offline.")).toBeTruthy();
   });
 
   it("ErrorBoundary: onLine=false, probe OK -> not 'You're offline.'", async () => {
@@ -189,8 +189,8 @@ describe("full-page error screens say offline only when it is confirmed", () => 
     await goOfflineEvent();
     await tick();
     render(<ErrorBoundary><Boom /></ErrorBoundary>);
-    expect(screen.queryByText("You're offline.")).toBeNull();
-    expect(screen.getByText("Something went wrong.")).toBeTruthy();
+    expect(screen.queryByText("You’re offline.")).toBeNull();
+    expect(screen.getByText("We couldn’t load this page.")).toBeTruthy();
   });
 
   it("ErrorBoundary: offline confirmed -> 'You're offline.'", async () => {
@@ -199,7 +199,7 @@ describe("full-page error screens say offline only when it is confirmed", () => 
     await goOfflineEvent();
     await screen.findByText(BANNER);
     render(<ErrorBoundary><Boom /></ErrorBoundary>);
-    expect(screen.getByText("You're offline.")).toBeTruthy();
+    expect(screen.getByText("You’re offline.")).toBeTruthy();
   });
 });
 

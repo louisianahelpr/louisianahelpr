@@ -18489,6 +18489,7 @@ export type Database = {
         Args: { p_other: string }
         Returns: string
       }
+      declutter_order_other_first_name: { Args: { p_order_id: string }; Returns: string }
       declutter_order_pickup_windows: {
         Args: { p_order_id: string }
         Returns: {
@@ -18656,6 +18657,7 @@ export type Database = {
           answered_at: string
           body: string
           kind: string
+          photo_path: string
           removed: boolean
           said_at: string
           side: string

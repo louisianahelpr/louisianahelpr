@@ -14,14 +14,14 @@
  *   3. the chat is the order's own: that buyer and seller, opened from its first cart line to the payment;
  *   4. every question on its items, removed ones included and marked (the history is kept);
  *   5. never PUBLIC or anon.
- * @mutate supabase/migrations/20261103061500_homes_declutter_helpr_reads_not_found_is_404.sql |   IF NOT public.has_role((SELECT auth.uid()), 'admin'::public.app_role) THEN | IF false THEN
- * @mutate supabase/migrations/20261103061500_homes_declutter_helpr_reads_not_found_is_404.sql | CASE WHEN m.sender_id = t.buyer_id THEN 'buyer' ELSE 'seller' END AS side, | m.sender_id::text AS side,
- * @mutate supabase/migrations/20261103061500_homes_declutter_helpr_reads_not_found_is_404.sql | AND t.opened_at >= COALESCE(v_from, v_order.created_at) |
- * @mutate supabase/migrations/20261103061500_homes_declutter_helpr_reads_not_found_is_404.sql |          WHERE q.item_id IN | WHERE q.removed_at IS NULL AND q.item_id IN
- * @mutate supabase/migrations/20261103061500_homes_declutter_helpr_reads_not_found_is_404.sql | REVOKE ALL ON FUNCTION public.declutter_admin_problem_talk(uuid) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.declutter_admin_problem_talk(uuid) FROM PUBLIC;
+ * @mutate supabase/migrations/20261208010100_declutter_admin_problem_talk_photo.sql |   IF NOT public.has_role((SELECT auth.uid()), 'admin'::public.app_role) THEN | IF false THEN
+ * @mutate supabase/migrations/20261208010100_declutter_admin_problem_talk_photo.sql | CASE WHEN m.sender_id = t.buyer_id THEN 'buyer' ELSE 'seller' END AS side, | m.sender_id::text AS side,
+ * @mutate supabase/migrations/20261208010100_declutter_admin_problem_talk_photo.sql | AND t.opened_at >= COALESCE(v_from, v_order.created_at) |
+ * @mutate supabase/migrations/20261208010100_declutter_admin_problem_talk_photo.sql |          WHERE q.item_id IN | WHERE q.removed_at IS NULL AND q.item_id IN
+ * @mutate supabase/migrations/20261208010100_declutter_admin_problem_talk_photo.sql | REVOKE ALL ON FUNCTION public.declutter_admin_problem_talk(uuid) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.declutter_admin_problem_talk(uuid) FROM PUBLIC;
  *   6. the chat after payment (D2-1, 20261030042545): that order's only, as the side kept on each message.
- * @mutate supabase/migrations/20261103061500_homes_declutter_helpr_reads_not_found_is_404.sql |          WHERE ot.order_id = v_order.id |          WHERE true
- * @mutate supabase/migrations/20261103061500_homes_declutter_helpr_reads_not_found_is_404.sql |                om.sender_side, |                om.sender_id::text,
+ * @mutate supabase/migrations/20261208010100_declutter_admin_problem_talk_photo.sql |          WHERE ot.order_id = v_order.id |          WHERE true
+ * @mutate supabase/migrations/20261208010100_declutter_admin_problem_talk_photo.sql |                om.sender_side, |                om.sender_id::text,
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
@@ -37,8 +37,9 @@ const grants = blankSqlComments(def ? readFileSync(join(MIG, def.file.split("/")
 
 describe("AL-6: an admin reads a reported problem's chat and questions, as sides only", () => {
   it("reads the newest definition (floor)", () => {
-    // Restated by Q2390 packet 13 (20261103061500, ERRCODE-only) with every line and its grants kept.
-    expect(def?.file ?? "").toContain("20261103061500_homes_declutter_helpr_reads_not_found_is_404.sql");
+    // Restated by Q2390 packet 13 (20261103061500, ERRCODE-only), then by fix queue 12-03 Q4-18 DEC-168
+    // (20261208010100, + photo_path), each with every line and its grants kept.
+    expect(def?.file ?? "").toContain("20261208010100_declutter_admin_problem_talk_photo.sql");
     expect(flat.length).toBeGreaterThan(900);
   });
 
@@ -50,7 +51,7 @@ describe("AL-6: an admin reads a reported problem's chat and questions, as sides
 
   it("returns a side, the words and the times, nothing that names a person", () => {
     const table = /RETURNS TABLE\((.*?)\) LANGUAGE/.exec(flat)?.[1] ?? "";
-    expect(table.split(",").map((c) => c.trim().split(" ")[0])).toEqual(["kind", "side", "body", "said_at", "answer", "answered_at", "removed"]);
+    expect(table.split(",").map((c) => c.trim().split(" ")[0])).toEqual(["kind", "side", "body", "said_at", "answer", "answered_at", "removed", "photo_path"]);
     expect(flat).toContain("CASE WHEN m.sender_id = t.buyer_id THEN 'buyer' ELSE 'seller' END AS side,");
     expect(flat).toContain("CASE WHEN q.asker_id = v_order.buyer_id THEN 'buyer' ELSE 'another_member' END,");
     expect(flat).not.toMatch(/full_name|member_display_name|email|address/);
@@ -68,7 +69,7 @@ describe("AL-6: an admin reads a reported problem's chat and questions, as sides
 
   // D2-1 leftover (lead-approved 2026-10-30, 20261030042545): the chat after payment, that order's only, as sides.
   it("the chat after payment: that order's own messages, each as the side kept on it", () => {
-    expect(flat).toContain("SELECT 'order_chat'::text, om.sender_side, om.body, om.created_at, NULL::text, NULL::timestamptz, false, om.id FROM public.declutter_order_talks ot JOIN public.declutter_order_talk_messages om ON om.talk_id = ot.id WHERE ot.order_id = v_order.id");
+    expect(flat).toContain("SELECT 'order_chat'::text, om.sender_side, om.body, om.created_at, NULL::text, NULL::timestamptz, false, om.id, om.photo_path FROM public.declutter_order_talks ot JOIN public.declutter_order_talk_messages om ON om.talk_id = ot.id WHERE ot.order_id = v_order.id");
     expect(flat).not.toMatch(/om\.sender_id/);
   });
 

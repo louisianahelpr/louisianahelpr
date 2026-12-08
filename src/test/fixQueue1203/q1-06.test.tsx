@@ -16,9 +16,9 @@
  * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql |                               OR h.missed_set_out_photo_path = p_name)) | ))
  * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql |     IF p_reason = 'buyer_no_show' AND o.buyer_id IS NOT NULL\n | IF false\n
  * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql | DROP TRIGGER IF EXISTS trg_declutter_orders_free_pause_on_no_show ON public.declutter_orders; |
- * @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |              ELSE format('The buyer comes for %s at %s %s, at %s. Have it ready at the door.', v_what, v_at, v_day, v_place) END, |              ELSE format('The buyer comes for %s at %s %s. Have it ready at the door.', v_what, v_at, v_day) END,
- * @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |        AND public.declutter_pickup_anchor(b.slot_start, b.pickup_day) + interval '72 hours' <= now() |        AND false
- * @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |        AND o.is_seed IS NOT TRUE\n |
+ * @mutate supabase/migrations/20261208010000_declutter_reminders_meetup_open_the_order.sql |              ELSE format('The buyer comes for %s at %s %s, at %s. Have it ready at the door.', v_what, v_at, v_day, v_place) END, |              ELSE format('The buyer comes for %s at %s %s. Have it ready at the door.', v_what, v_at, v_day) END,
+ * @mutate supabase/migrations/20261208010000_declutter_reminders_meetup_open_the_order.sql |        AND public.declutter_pickup_anchor(b.slot_start, b.pickup_day) + interval '72 hours' <= now() |        AND false
+ * @mutate supabase/migrations/20261208010000_declutter_reminders_meetup_open_the_order.sql |        AND o.is_seed IS NOT TRUE\n |
  * @mutate supabase/migrations/20261203191532_declutter_no_open_times_no_strike.sql |         IF public.declutter_order_had_open_slot(o.id) THEN |         IF true THEN
  * @mutate supabase/migrations/20261203222802_declutter_open_slot_counts_times_from_their_save.sql |        AND (v_live_from IS NULL OR s.t >= v_live_from)); |        );
  * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |   if (order.side === "seller" && order.handover === "porch" && !handover.data?.set_out_at) { |   if (false) {
@@ -26,8 +26,8 @@
  * @mutate src/components/declutter/DeclutterPickupWindows.tsx |       : noTimes ? t("dbuy.time.noneOpen")\n | \n
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {order.handover === "pickup_home" && order.side === "seller" && <OrderPorchPlace | {false && <OrderPorchPlace
  * @mutate src/components/declutter/DeclutterPorchPlaces.tsx |       {door ? t("ppk.doorPlace") : t("ppk.orderPlace")} |       {t("ppk.orderPlace")}
- * @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |       PERFORM public.declutter_notice_ref(q.id);\n |
- * @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |         '/admin?view=declutter&order=' \|\| q.id::text); |         '/admin');
+ * @mutate supabase/migrations/20261208010000_declutter_reminders_meetup_open_the_order.sql |       PERFORM public.declutter_notice_ref(q.id);\n |
+ * @mutate supabase/migrations/20261208010000_declutter_reminders_meetup_open_the_order.sql |         '/admin?view=declutter&order=' \|\| q.id::text); |         '/admin');
  * @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |        AND h.seller_confirmed_at IS NULL AND h.no_show_reported_at IS NULL |        AND h.no_show_reported_at IS NULL
  * @mutate supabase/migrations/20261203201746_declutter_admin_problem_keeps_missed_porch_photo.sql |            h.missed_set_out_photo_path\n |            NULL::text\n
  * @mutate supabase/migrations/20261207174354_declutter_booked_notice_names_the_item.sql |            CASE WHEN v_place IS NULL THEN '' ELSE ', at ' \|\| v_place END, |            '',

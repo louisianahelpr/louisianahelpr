@@ -17,6 +17,8 @@ export interface ProblemTalkRow {
   answer: string | null;
   answered_at: string | null;
   removed: boolean;
+  /** DEC-168 (20261208010100): an order-chat message's photo; null for words only and for the other kinds. */
+  photo_path?: string | null;
 }
 
 /** The chat and the questions for one problem, oldest first. Null before the read is on the server (PGRST202). */

@@ -15,6 +15,8 @@ import { useQuery } from "@tanstack/react-query";
 import type { DeclutterItem } from "@/lib/declutter/api";
 import { myItemsQuery } from "./myItemsQuery";
 import { ReopenListingButton } from "./DeclutterReopenListing";
+import { fetchOrderFeeDebts } from "@/lib/declutter/orderFeeDebts";
+import { formatPrice } from "@/lib/declutter/formatPrice";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBuy";
 import "@/lib/i18n/enDeclRefund";
@@ -31,10 +33,13 @@ function cancelledListingWords(items: readonly Pick<DeclutterItem, "status">[]):
   return parts.length > 0 ? parts.join(" ") : null;
 }
 
-export function CancelledOrderNote({ side, userId = "", itemIds = [] }: { side: "buyer" | "seller"; userId?: string; itemIds?: readonly (string | null)[] }) {
+export function CancelledOrderNote({ side, userId = "", itemIds = [], orderId = "" }: { side: "buyer" | "seller"; userId?: string; itemIds?: readonly (string | null)[]; orderId?: string }) {
   useLanguage();
   const ids = itemIds.filter((id): id is string => !!id);
   const mine = useQuery({ ...myItemsQuery(userId), enabled: side === "seller" && !!userId && ids.length > 0 });
+  // DEC-174: a cancel on the seller's side leaves the card fee as their debt; the note says it comes out of the next payout.
+  const debt = useQuery({ queryKey: ["declutter", "order-fee-debts", userId, orderId], queryFn: () => fetchOrderFeeDebts(userId, [orderId]), enabled: side === "seller" && !!userId && !!orderId });
+  const owed = debt.data?.get(orderId) ?? 0;
   if (side === "buyer") {
     // FTU-0833: the head line already says it was cancelled and refunded; this only adds what it means for the buyer.
     return <p className="text-sm text-muted-foreground" data-cancelled-order="">{t("dbuy.cancelled.nothing")}</p>;
@@ -44,7 +49,7 @@ export function CancelledOrderNote({ side, userId = "", itemIds = [] }: { side: 
   const down = items.filter((i) => i.status === "withdrawn");
   return (
     <div className="space-y-2" data-cancelled-order="">
-      <p className="text-sm text-muted-foreground">{t("drf.cx.sellerNote")}{listing ? ` ${listing}` : ""}</p>
+      <p className="text-sm text-muted-foreground">{t("drf.cx.sellerNote")}{listing ? ` ${listing}` : ""}{owed > 0 ? ` ${t("drf.cx.feeDebt", { amount: formatPrice(owed) })}` : ""}</p>
       {down.length > 0 && (
         <div className="flex flex-wrap gap-2" data-cancelled-relist="">
           {down.map((i) => <ReopenListingButton key={i.id} itemId={i.id} quiet />)}

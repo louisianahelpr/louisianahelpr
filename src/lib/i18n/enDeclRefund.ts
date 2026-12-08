@@ -159,6 +159,8 @@ export const enDeclRefund = {
   "drt.label.how": "Print the label, tape it to the package and drop it at the post office. You don't pay for it.",
   "drt.label.tracking": "Return tracking",
   "drt.label.print": "Print return label",
+  // Q4-18 DEC-174: a seller-fault cancel leaves the card fee as the seller's debt (declutter_seller_fee_debts).
+  "drf.cx.feeDebt": "The {amount} card fee for it comes out of your next Declutter payout.",
 } as const;
 
 addEnglish(enDeclRefund);

@@ -529,6 +529,11 @@ export const enDeclBuy = {
   "dhs.nothingOnPorch": "Nothing on the porch?",
   // FTU-1782 (Q5-143): a free claim picks from the giver's times, not a seller's.
   "dpk.w.giver": "The giver's pickup times",
+  // Q4-18 DEC-174: an ended paid sale says what comes back. DEC-164: the book-by line says what missing it means.
+  "dbuy.end.saleCancelledBack": "This sale was cancelled. {amount} is coming back to you the way you paid.",
+  "dbuy.end.saleCancelledByBack": "The seller cancelled this sale. {amount} is coming back to you the way you paid.",
+  "dbuy.end.saleCancelledBackStruck": "You missed the pickup, so this sale was cancelled. {amount} is coming back to you the way you paid. The fee isn't refunded, and this counted as a strike.",
+  "dbuy.nx.byStrike": "If no time is booked by then, the order is cancelled and it counts as a strike.",
 } as const;
 
 addEnglish(enDeclBuy);

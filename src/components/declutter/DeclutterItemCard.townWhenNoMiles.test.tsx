@@ -18,7 +18,7 @@ const item = (area_label: string | null) => ({
 }) as never;
 
 const card = (area_label: string | null, miles: number | null) =>
-  render(<MemoryRouter><ItemCard item={item(area_label)} photoPath={null} miles={miles} approximate={false} /></MemoryRouter>).container;
+  render(<MemoryRouter><ItemCard item={item(area_label)} photoPath={undefined} miles={miles} approximate={false} /></MemoryRouter>).container;
 
 describe("E9 a Declutter card says where the item is", () => {
   it("no distance: the town shows on the desktop line and the phone price line", () => {

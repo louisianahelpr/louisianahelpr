@@ -25,11 +25,16 @@ export type JobPillFilters = {
   /** The picked radius, and whether it is really narrowing the feed (a radius with no position keeps every job). */
   nearbyMiles: number | null; nearbyApplied: boolean; setLocationFilter: (v: string) => void;
   jobWhen: string; setJobWhen: (v: string) => void;
+  /** The listing-closing window (`?exp=`, set only by a saved or shared link now). It narrows the feed, so it gets a pill. */
+  expiresWithin: string; setExpiresWithin: (v: string) => void;
   urgentOnly: boolean; setUrgentOnly: (v: boolean) => void;
   boostedOnly: boolean; setBoostedOnly: (v: boolean) => void;
   matchAvailability: boolean; setMatchAvailability: (v: boolean) => void;
   clearFilters: () => void;
 };
+
+/** The windows useDashboardFilters understands; any other `?exp=` value still keeps only jobs with a closing date. */
+const CLOSES_WITHIN: Record<string, string> = { "24h": "Closes within 24 hours", "3d": "Closes within 3 days", "7d": "Closes within 7 days" };
 
 type Pill = { key: string; label: string; clear: () => void };
 
@@ -41,6 +46,14 @@ export function jobFilterPills(f: JobPillFilters): Pill[] {
   }
   const when = JOB_WHEN_OPTIONS.find((o) => o.value && o.value === f.jobWhen);
   if (when) pills.push({ key: "when", label: wordInLang(`jh.f.when.${when.value}`, when.label), clear: () => f.setJobWhen("") });
+  if (f.expiresWithin) {
+    const closes = CLOSES_WITHIN[f.expiresWithin];
+    pills.push({
+      key: "closes",
+      label: closes ? wordInLang(`jh.f.closesWithin.${f.expiresWithin}`, closes) : wordInLang("jh.f.closesWithin.other", "Has a closing date"),
+      clear: () => f.setExpiresWithin(""),
+    });
+  }
   if (f.urgentOnly) pills.push({ key: "urgent", label: wordInLang("jh.f.urgent", "Urgent jobs"), clear: () => f.setUrgentOnly(false) });
   if (f.boostedOnly) pills.push({ key: "boosted", label: wordInLang("jh.f.boosted", "Boosted jobs"), clear: () => f.setBoostedOnly(false) });
   if (f.matchAvailability) pills.push({ key: "hours", label: wordInLang("jh.f.myHours", "During my hours"), clear: () => f.setMatchAvailability(false) });

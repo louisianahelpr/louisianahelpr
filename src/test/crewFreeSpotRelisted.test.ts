@@ -74,6 +74,8 @@ const HIDE_BLOCKED = "20261115063613_ranked_jobs_hide_blocked_keep_guest_mask.sq
 const HIDE_BLOCKED_MORE = "20261115064940_teaser_profile_instant_match_hide_blocked.sql";
 // FTU-1740 (fix queue 12-03): get_ranked_open_jobs restated with two far distance bands; crew spots unchanged.
 const FAR_BANDS = "20261203214603_ranked_jobs_far_distance_bands.sql";
+// JOB-014 (fix queue 12-03 Q4-36 review): get_ranked_open_jobs restated so a no-session caller gets no photos; crew spots unchanged.
+const RANKED_NO_GUEST_PHOTOS = "20261208041400_ranked_jobs_guests_get_no_photos.sql";
 // JOB-007 (fix queue 12-03 Q4-35): the map restated to return the description.
 const MAP_DESCRIPTION = "20261204004751_job_alerts_take_home_and_map_description.sql";
 // JOB-154 (fix queue 12-03 Q4-38): the browse view, ranked feed, map and applications reader restated to mask the

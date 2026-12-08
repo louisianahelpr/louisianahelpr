@@ -15,7 +15,7 @@
  * `.is("parent_job_id", null)`.
  *
  * @mutate supabase/migrations/20261104084501_apply_and_notices_read_date_window.sql |     AND p_job.parent_job_id IS NULL |     AND true
- * @mutate supabase/migrations/20261208034545_saved_search_jobs_radius_from_origin.sql |     OR NEW.parent_job_id IS NOT NULL |     OR false
+ * @mutate supabase/migrations/20261208041401_saved_search_jobs_centroid_and_category_words.sql |     OR NEW.parent_job_id IS NOT NULL |     OR false
  * @mutate supabase/functions/instant-job-match/index.ts |       .is("parent_job_id", null) |       .limit(1000)
  * @mutate supabase/migrations/20261207103734_shops_close_keeps_reviews.sql |        AND NOT (s.is_seed AND public.seed_jobs_hidden_publicly()) |        AND NOT (s.is_seed AND public.seed_jobs_hidden_publicly()) AND NOT EXISTS (SELECT 1 FROM public.jobs)
  */

@@ -9,6 +9,10 @@
  *   NEW_MIGRATION=skip node src/test/pglite/q436GuestsGetNoJobPhotos.pglite.mjs # RED: the state before it
  *
  * The "before" view is its newest definition (20261120221545). Helpers it calls are stubbed permissive.
+ *
+ * Review follow-up (JOB-014): the same rule for get_ranked_open_jobs, the anon-granted SECURITY DEFINER RPC
+ * (20261208041400): a caller with no session gets NULL photos, a signed-in caller the real ones, same columns and
+ * grants. Its "before" is the newest definition, 20261203214603; schema and stubs are rankedJobsFarBands.pglite.mjs's.
  */
 import { readFileSync } from "node:fs";
 import os from "node:os";
@@ -107,6 +111,84 @@ check("still a definer view (security_invoker=false)", JSON.stringify(opts ?? []
 const g = (await db.query(`SELECT has_table_privilege('anon','public.open_jobs_browse','SELECT') a, has_table_privilege('authenticated','public.open_jobs_browse','SELECT') b,
   has_table_privilege('anon','public.open_jobs_browse','INSERT,UPDATE,DELETE') w, has_table_privilege('authenticated','public.open_jobs_browse','INSERT,UPDATE,DELETE') x`)).rows[0];
 check("anon + authenticated keep SELECT and gain nothing", g.a && g.b && !g.w && !g.x, JSON.stringify(g));
+
+// ---- get_ranked_open_jobs (20261208041400) ----
+const RPC_NEW = read(`${MIGDIR}20261208041400_ranked_jobs_guests_get_no_photos.sql`);
+function cutFn(file, name) {
+  const sql = read(MIGDIR + file);
+  const m = [...sql.matchAll(new RegExp(`CREATE\\s+(?:OR\\s+REPLACE\\s+)?FUNCTION\\s+public\\.${name}\\s*\\(`, "gi"))].at(-1);
+  const open = /\bAS\s+(\$\w*\$)/i.exec(sql.slice(m.index));
+  const bodyStart = m.index + open.index + open[0].length;
+  const close = sql.indexOf(open[1], bodyStart);
+  return sql.slice(m.index, sql.indexOf(";", close) + 1);
+}
+const rdb = new PGlite();
+await rdb.exec(`
+CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
+CREATE SCHEMA auth;
+CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+GRANT USAGE ON SCHEMA auth TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION auth.uid() TO anon, authenticated, service_role;
+CREATE TYPE public.job_status AS ENUM ('open', 'accepted', 'in_progress', 'completed', 'cancelled');
+CREATE TYPE public.job_category AS ENUM ('cleaning', 'yard');
+CREATE TABLE public.jobs (
+  id uuid PRIMARY KEY, title text, description text, category public.job_category DEFAULT 'yard', budget numeric DEFAULT 50,
+  date_needed date, start_time time, date_window_end date, location text DEFAULT 'Lafayette, LA', parish text,
+  is_urgent boolean DEFAULT false, urgent_fee numeric, is_flexible_schedule boolean DEFAULT false,
+  is_recurring boolean DEFAULT false, recurrence_interval text, is_group_job boolean DEFAULT false,
+  helpers_needed int DEFAULT 1, estimated_hours numeric, photos text[], special_requirements text,
+  status public.job_status DEFAULT 'open', created_at timestamptz DEFAULT now() - interval '1 day',
+  expires_at timestamptz, boosted_at timestamptz, boost_expires_at timestamptz, parent_job_id uuid,
+  payment_status text DEFAULT 'escrow', customer_id uuid, offered_to_helper_id uuid, direct_offer_status text,
+  pricing_mode text, latitude numeric DEFAULT 30.22, longitude numeric DEFAULT -92.02, credential_tier int DEFAULT 0,
+  is_seed boolean DEFAULT false, helper_fee_flat_cents integer, helper_fee_percent numeric, zip_code text
+);
+CREATE TABLE public.profiles (user_id uuid, parish text, latitude numeric, longitude numeric, subscription_tier text,
+  subscription_expires_at timestamptz);
+CREATE TABLE public.ban_settlement_queue (user_id uuid, review_state text);
+CREATE TABLE public.user_blocks (id uuid DEFAULT gen_random_uuid() PRIMARY KEY, blocker_id uuid NOT NULL, blocked_id uuid NOT NULL);
+CREATE FUNCTION public.early_access_cutoff() RETURNS timestamptz LANGUAGE sql AS $$ SELECT now() $$;
+CREATE FUNCTION public.seed_hidden_in_discovery() RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
+CREATE FUNCTION public.get_user_credential_tier(u uuid) RETURNS integer LANGUAGE sql AS $$ SELECT 0 $$;
+CREATE FUNCTION public.miles_between(a numeric, b numeric, c numeric, d numeric) RETURNS numeric LANGUAGE sql AS $$ SELECT CASE WHEN c IS NULL THEN NULL ELSE abs(a - c) * 100 END $$;
+CREATE FUNCTION public.feature_enabled_for_user(k text, u uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
+CREATE FUNCTION public.crew_spots_open(j uuid) RETURNS integer LANGUAGE sql AS $$ SELECT 0 $$;
+CREATE FUNCTION public.mask_job_location(l text) RETURNS text LANGUAGE sql AS $$ SELECT l $$;
+CREATE FUNCTION public.mask_guest_contact(t text) RETURNS text LANGUAGE sql AS $$ SELECT t $$;
+GRANT EXECUTE ON FUNCTION public.mask_guest_contact(text) TO anon, authenticated, service_role;
+`);
+await rdb.exec(cutFn("20261005184940_offer_deadline_before_start.sql", "job_offer_cutoff"));
+// BEFORE: the newest definition, as live (Supabase's PUBLIC default emulated, so the REVOKE has to bite).
+await rdb.exec(cutFn("20261203214603_ranked_jobs_far_distance_bands.sql", "get_ranked_open_jobs"));
+await rdb.exec(`GRANT EXECUTE ON FUNCTION public.get_ranked_open_jobs(integer, integer, boolean, numeric, numeric, numeric) TO PUBLIC, anon, authenticated, service_role;`);
+const rpcCols = async () => (await rdb.query(`SELECT pg_get_function_result('public.get_ranked_open_jobs(integer, integer, boolean, numeric, numeric, numeric)'::regprocedure) r`)).rows[0].r;
+const rpcColsBefore = await rpcCols();
+let rpcApplied = 0;
+if (!MODE) for (let i = 0; i < 3; i++) { await rdb.exec(RPC_NEW); rpcApplied++; }
+check("RPC: the migration applies three times", rpcApplied === 3, `applied ${rpcApplied}`);
+check("RPC: the same RETURNS TABLE (columns, order, types)", (await rpcCols()) === rpcColsBefore);
+const ME = "a0000000-0000-4000-8000-000000000001";
+await rdb.exec(`
+  INSERT INTO public.jobs (id, title, customer_id, photos) VALUES
+    ('20000000-0000-4000-8000-000000000001', 'with-media', '${P}', ARRAY['${PHOTO}']),
+    ('20000000-0000-4000-8000-000000000002', 'no-media', '${P}', NULL);`);
+async function rpcAs(role, sub) {
+  await rdb.exec(`RESET ROLE; SET request.jwt.claim.sub = '${sub ?? ""}'; SET ROLE ${role};`);
+  try {
+    return (await rdb.query(`SELECT title, photos FROM public.get_ranked_open_jobs(50, 0, true, NULL, NULL, NULL) ORDER BY title`)).rows;
+  } finally { await rdb.exec("RESET ROLE"); }
+}
+const rpcAnon = await rpcAs("anon", null);
+check("JOB-014 RPC: a caller with no session (anon over REST) reads no photos",
+  rpcAnon.length === 2 && rpcAnon.every((r) => r.photos === null), JSON.stringify(rpcAnon).slice(0, 160));
+const rpcMember = Object.fromEntries((await rpcAs("authenticated", ME)).map((r) => [r.title, r]));
+check("RPC: a signed-in caller still reads the real photos",
+  JSON.stringify(rpcMember["with-media"]?.photos) === JSON.stringify([PHOTO]) && rpcMember["no-media"]?.photos === null,
+  JSON.stringify(rpcMember).slice(0, 160));
+const racl = (await rdb.query(`SELECT proacl::text AS acl, prosecdef FROM pg_proc WHERE oid = 'public.get_ranked_open_jobs(integer, integer, boolean, numeric, numeric, numeric)'::regprocedure`)).rows[0];
+check("RPC: still SECURITY DEFINER", racl.prosecdef === true);
+check("RPC: anon, authenticated and service_role may EXECUTE; PUBLIC may not",
+  ["anon=X", "authenticated=X", "service_role=X"].every((g) => racl.acl.includes(g)) && !/[{,]=X/.test(racl.acl), racl.acl);
 
 console.log(failures ? `\n${failures} FAILED` : "\nALL PASS");
 process.exit(failures ? 1 : 0);

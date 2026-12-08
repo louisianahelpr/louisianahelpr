@@ -115,7 +115,10 @@ export function useDrivingTime(
     }
     setMinutes(commuteEstimate(miles, heuristicMinutes(miles)));
 
+    // JOB-022: a card that hides its drive time keeps the heuristic, even when another screen already
+    // loaded MapKit (useMapKitJs still reports the shared "ready" status with enabled=false).
     if (
+      !precise ||
       mapKitStatus !== "ready" ||
       originLat == null || originLng == null ||
       destLat == null || destLng == null
@@ -169,7 +172,7 @@ export function useDrivingTime(
     return () => {
       cancelled = true;
     };
-  }, [mapKitStatus, originLat, originLng, destLat, destLng, miles]);
+  }, [precise, mapKitStatus, originLat, originLng, destLat, destLng, miles]);
 
   return minutes;
 }

@@ -1,7 +1,7 @@
 // Fix queue 12-03, Q4-36: Jobs Browse filters, crew jobs and repeating jobs.
 //
 // One test per finding, each named with its id. The SQL halves are proved in PGlite (3x, and red on the previous
-// definitions with NEW_MIGRATION=skip): JOB-014 src/test/pglite/q436GuestsGetNoJobPhotos.pglite.mjs, JOB-009
+// definitions with NEW_MIGRATION=skip): JOB-014 src/test/pglite/q436GuestsGetNoJobPhotos.pglite.mjs (view and ranked RPC), JOB-009
 // src/test/pglite/q436SavedSearchOrigin.pglite.mjs. Here they read the NEWEST definitions.
 //
 // @mutate src/components/dashboard/browseTasksToolbar/BrowseTasksActions.tsx |       type="button"\n      variant="ghost"\n      size="iconCompact"\n      onClick={() => { filters.setFiltersOpen | variant="ghost"\n      size="iconCompact"\n      onClick={() => { filters.setFiltersOpen
@@ -9,8 +9,10 @@
 // @mutate src/components/dashboard/JobsEndCard.tsx |       footnote={<OwnOpenJobsNote userId={userId} />} |
 // @mutate src/pages/home/useDashboardSideQueries.ts |     if (!feedComplete \|\| allJobs.length === 0 | if (allJobs.length === 0
 // @mutate src/hooks/useDrivingTime.ts |       precise && originLat != null |       originLat != null
+// @mutate src/hooks/useDrivingTime.ts |       !precise \|\|\n      mapKitStatus !== "ready" \|\| |       mapKitStatus !== "ready" \|\|
 // @mutate src/components/dashboard/JobActiveFilters.tsx |   if (filters) pills.push(...jobFilterPills(filters)); |
 // @mutate src/components/dashboard/JobActiveFilters.tsx |       {filters && pills.length >= 2 && ( |       {false && (
+// @mutate src/components/dashboard/JobActiveFilters.tsx |   if (f.expiresWithin) { |   if (false) {
 // @mutate src/components/dashboard/JobFilters.tsx |           {approximate\n            ? | {false\n            ?
 // @mutate src/components/dashboard/JobsSaveSearchRow.tsx |   if (!on \|\| !user) return noLocation; |   if (!on \|\| !user) return null;
 // @mutate src/hooks/useDashboardFilters.ts |   const userLoc = useUserLocation(nearbyMiles !== null, "location", locationAttempt); |   const userLoc = useUserLocation(nearbyMiles !== null, "location", 0);
@@ -20,6 +22,9 @@
 // @mutate src/components/dashboard/jobDetailDialog/JobDetailTitleRow.tsx |   if (!job.is_recurring) return null; |   return null;
 // @mutate src/components/dashboard/jobDetailDialog/JobStatTiles.tsx |                 sub: wordInLang("jh.crew.split", "Pay is split"), |                 sub: null,
 // @mutate src/lib/guestJobsQuery.ts |  customer_id, status, |  customer_id, photos, status,
+// @mutate supabase/migrations/20261208041401_saved_search_jobs_centroid_and_category_words.sql | COALESCE(s.origin_lng, p.longitude), v_job_lat, v_job_lng) <= s.radius_miles | COALESCE(s.origin_lng, p.longitude), NEW.latitude, NEW.longitude) <= s.radius_miles
+// @mutate supabase/migrations/20261208041401_saved_search_jobs_centroid_and_category_words.sql | ('pressure_washing', 'Pressure washing'), ('other', 'Other')\n          ) AS cat | ('other', 'Other')\n          ) AS cat
+// @mutate supabase/migrations/20261208041400_ranked_jobs_guests_get_no_photos.sql |     CASE WHEN (SELECT auth.uid()) IS NULL THEN NULL::text[] ELSE photos END AS photos, |     photos,
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { render, screen, renderHook, act, cleanup, fireEvent } from "@testing-library/react";
@@ -32,6 +37,7 @@ import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
 
 const mapKitCalls: { enabled?: boolean }[] = [];
+const mapKitState: { status: string } = { status: "idle" };
 const locationAttempts: number[] = [];
 const locState: { value: unknown } = { value: { status: "idle" } };
 
@@ -43,7 +49,7 @@ vi.mock("@/lib/haptics", () => ({
 }));
 vi.mock("@/hooks/useProfile", () => ({ useProfile: () => ({ data: null }) }));
 vi.mock("@/hooks/useMapKitJs", () => ({
-  useMapKitJs: (o: { enabled?: boolean } = {}) => { mapKitCalls.push(o); return "idle"; },
+  useMapKitJs: (o: { enabled?: boolean } = {}) => { mapKitCalls.push(o); return mapKitState.status; },
 }));
 vi.mock("@/hooks/useUserLocation", () => ({
   useUserLocation: (_enabled: boolean, _why?: string, attempt = 0) => { locationAttempts.push(attempt); return locState.value; },
@@ -69,6 +75,7 @@ import { JobStatTiles } from "@/components/dashboard/jobDetailDialog/JobStatTile
 import { GUEST_JOBS_SELECT } from "@/lib/guestJobsQuery";
 import { enJobsHelpr } from "@/lib/i18n/enJobsHelpr";
 import { esJobsHelpr } from "@/lib/i18n/esJobsHelpr";
+import { JOB_CATEGORY_LABELS } from "@/lib/jobCategories";
 
 const code = (p: string) => blankComments(readFileSync(p, "utf8"));
 
@@ -103,6 +110,7 @@ function wrap(children: ReactNode) {
 
 beforeEach(() => {
   mapKitCalls.length = 0;
+  mapKitState.status = "idle";
   locationAttempts.length = 0;
   locState.value = { status: "idle" };
   localStorage.clear();
@@ -173,10 +181,41 @@ describe("Q4-36 Jobs Browse, crew and series", () => {
     expect(result.current).toBeGreaterThan(0);
   });
 
+  it("JOB-022: once another screen has loaded MapKit, 25 feed cards still never ask Apple for a route", () => {
+    mapKitState.status = "ready";
+    const route = vi.fn();
+    const Directions = vi.fn(function Directions(this: { route: typeof route }) { this.route = route; });
+    const Coordinate = vi.fn(function Coordinate() {});
+    const w = window as unknown as { mapkit?: unknown };
+    const prev = w.mapkit;
+    w.mapkit = { Directions, Coordinate };
+    try {
+      render(wrap(
+        <>
+          {Array.from({ length: 25 }, (_, i) => (
+            <JobCard key={i} job={job(`r${i}`, { latitude: 30.3 + i / 1000, longitude: -92.1 })} effectiveFee={10} currentUserId="viewer"
+              showApply onApply={() => {}} onReport={() => {}} onSelect={() => {}} onToggleSave={() => {}} index={i}
+              userLat={30.35} userLng={-92.15} />
+          ))}
+        </>,
+      ));
+      expect(mapKitCalls.length).toBeGreaterThanOrEqual(25);
+      expect(Directions).not.toHaveBeenCalled();
+      expect(route).not.toHaveBeenCalled();
+      cleanup();
+      // Control: the job detail's Where tile (precise) does ask for a route with the same mock.
+      renderHook(() => useDrivingTime(30.45, -92.25, 30.42, -92.22, 3));
+      expect(route).toHaveBeenCalledTimes(1);
+    } finally {
+      w.mapkit = prev;
+    }
+  });
+
   const pillFilters = (over: Partial<JobPillFilters> = {}): JobPillFilters => ({
     minBudget: "50", setMinBudget: vi.fn(), maxBudget: "150", setMaxBudget: vi.fn(),
     nearbyMiles: 10, nearbyApplied: true, setLocationFilter: vi.fn(),
     jobWhen: "today", setJobWhen: vi.fn(),
+    expiresWithin: "24h", setExpiresWithin: vi.fn(),
     urgentOnly: true, setUrgentOnly: vi.fn(), boostedOnly: true, setBoostedOnly: vi.fn(),
     matchAvailability: true, setMatchAvailability: vi.fn(),
     clearFilters: vi.fn(),
@@ -188,17 +227,22 @@ describe("Q4-36 Jobs Browse, crew and series", () => {
     const onClearSaved = vi.fn();
     render(<JobActiveFilters category="yard" onClearCategory={vi.fn()} savedOn onClearSaved={onClearSaved} filters={f} />);
     const keys = Array.from(document.querySelectorAll("[data-active-filter]")).map((el) => el.getAttribute("data-active-filter"));
-    expect(keys).toEqual(["category", "price", "distance", "when", "urgent", "boosted", "hours", "saved", "clear-all"]);
+    expect(keys).toEqual(["category", "price", "distance", "when", "closes", "urgent", "boosted", "hours", "saved", "clear-all"]);
     const label = (k: string) => (document.querySelector(`[data-active-filter="${k}"]`) as HTMLElement).textContent;
     expect(label("price")).toBe("$50 – $150");
     expect(label("distance")).toBe("Within 10 mi");
     expect(label("when")).toBe("Today");
     expect(label("hours")).toBe("During my hours");
+    expect(label("closes")).toBe("Closes within 24 hours");
     fireEvent.click(screen.getByRole("button", { name: "Remove filter: Urgent jobs" }));
     expect(f.setUrgentOnly).toHaveBeenCalledWith(false);
-    for (const other of [f.setBoostedOnly, f.setMatchAvailability, f.setJobWhen, f.setLocationFilter, f.setMinBudget, f.clearFilters, onClearSaved]) {
+    for (const other of [f.setBoostedOnly, f.setMatchAvailability, f.setJobWhen, f.setExpiresWithin, f.setLocationFilter, f.setMinBudget, f.clearFilters, onClearSaved]) {
       expect(other).not.toHaveBeenCalled();
     }
+    // The "?exp=" window (only a saved or shared link sets it now) is a pill too, and clears only itself.
+    fireEvent.click(screen.getByRole("button", { name: "Remove filter: Closes within 24 hours" }));
+    expect(f.setExpiresWithin).toHaveBeenCalledWith("");
+    expect(f.setJobWhen).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: /Remove filter: \$50/ }));
     expect(f.setMinBudget).toHaveBeenCalledWith("");
     expect(f.setMaxBudget).toHaveBeenCalledWith("");
@@ -206,8 +250,12 @@ describe("Q4-36 Jobs Browse, crew and series", () => {
     expect(f.clearFilters).toHaveBeenCalledTimes(1);
     cleanup();
     // A radius that is not running (no position) is not a pill; one pill alone gets no Clear all.
-    render(<JobActiveFilters category={null} onClearCategory={vi.fn()} filters={pillFilters({ minBudget: "", maxBudget: "", nearbyApplied: false, jobWhen: "", boostedOnly: false, matchAvailability: false })} />);
+    render(<JobActiveFilters category={null} onClearCategory={vi.fn()} filters={pillFilters({ minBudget: "", maxBudget: "", nearbyApplied: false, jobWhen: "", expiresWithin: "", boostedOnly: false, matchAvailability: false })} />);
     expect(Array.from(document.querySelectorAll("[data-active-filter]")).map((el) => el.getAttribute("data-active-filter"))).toEqual(["urgent"]);
+    cleanup();
+    // An unknown "?exp=" value still keeps only jobs with a closing date, so it still shows.
+    render(<JobActiveFilters category={null} onClearCategory={vi.fn()} filters={pillFilters({ minBudget: "", maxBudget: "", nearbyApplied: false, jobWhen: "", expiresWithin: "2w", urgentOnly: false, boostedOnly: false, matchAvailability: false })} />);
+    expect((document.querySelector('[data-active-filter="closes"]') as HTMLElement).textContent).toBe("Has a closing date");
     // Phone and desktop both pass the whole filter state.
     const dash = code("src/pages/home/Dashboard.tsx");
     expect(dash).toContain("category={filters.selectedCategory} onClearCategory={() => filters.setSelectedCategory(null)} filters={filters} />");
@@ -240,7 +288,7 @@ describe("Q4-36 Jobs Browse, crew and series", () => {
     expect(Math.max(...locationAttempts)).toBe(before + 1);
   });
 
-  it("JOB-009: both Jobs save paths send where the search was made, and the SQL measures from it", () => {
+  it("JOB-009: both Jobs save paths send where the search was made; the SQL measures from it to the job's point and matches category words", () => {
     const ready = (source: string) => ({ status: "ready", lat: 30.2241, lng: -92.0198, source, approximate: source !== "device" });
     expect(savedSearchOrigin({ nearbyApplied: true, userLoc: ready("device") as never })).toEqual({ lat: 30.2241, lng: -92.0198 });
     expect(savedSearchOrigin({ nearbyApplied: true, userLoc: ready("parish") as never })).toBeNull();
@@ -251,12 +299,29 @@ describe("Q4-36 Jobs Browse, crew and series", () => {
     const defs = effectiveDefs("supabase/migrations");
     for (const fn of ["notify_saved_searches_on_new_job", "saved_search_new_counts"]) {
       const d = defs.get(fn)!;
-      expect(d.file).toBe("20261208034545_saved_search_jobs_radius_from_origin.sql");
+      expect(d.file).toBe("20261208041401_saved_search_jobs_centroid_and_category_words.sql");
       const sql = blankSqlComments(d.stmt);
       const jobs = fn === "saved_search_new_counts" ? sql.slice(sql.indexOf("WHEN 'jobs'"), sql.indexOf("WHEN 'declutter'")) : sql;
-      expect(jobs).toMatch(/miles_between\(COALESCE\(s\.origin_lat, p\.latitude\), COALESCE\(s\.origin_lng, p\.longitude\), (NEW|j)\.latitude, (NEW|j)\.longitude\) <= s\.radius_miles/);
+      // Review (a): from the search's origin to the job's point (its address, else its ZIP or parish centroid).
+      expect(jobs).toMatch(/miles_between\(COALESCE\(s\.origin_lat, p\.latitude\), COALESCE\(s\.origin_lng, p\.longitude\), (v_job_lat, v_job_lng|pt\.lat, pt\.lng)\) <= s\.radius_miles/);
       expect(jobs).not.toMatch(/miles_between\(p\.latitude, p\.longitude/);
+      expect(jobs).toMatch(/FROM public\.job_area_centroid\((NEW\.id|j\.id)\) c/);
+      // Review (b): the query also matches the category's shown name, with the app's own label table.
+      const values = jobs.slice(jobs.indexOf("(VALUES"), jobs.indexOf(") AS cat(value, label)"));
+      const pairs = Object.fromEntries([...values.matchAll(/\('([a-z_]+)', '([^']+)'\)/g)].map((m) => [m[1], m[2]]));
+      expect(Object.keys(pairs).length).toBeGreaterThan(20);
+      expect(pairs).toEqual(JOB_CATEGORY_LABELS);
+      expect(jobs).toMatch(/WHERE cat\.value = (NEW|j)\.category::text AND strpos\(lower\(cat\.label\), lower\(btrim\(s\.query\)\)\) > 0/);
     }
+    // The centroid helper is get_open_jobs_for_map's point (ZIP, else parish middle) and is server-only.
+    const centroid = defs.get("job_area_centroid")!;
+    expect(centroid.file).toBe("20261208041401_saved_search_jobs_centroid_and_category_words.sql");
+    const csql = blankSqlComments(centroid.stmt);
+    expect(csql).toContain("WHERE z.zip_code = left(regexp_replace(j.zip_code, '\\D', '', 'g'), 5)");
+    expect(csql).toContain("WHERE lower(z.parish) = lower(btrim(regexp_replace(j.parish, '\\s+Parish\\s*$', '', 'i')))");
+    const mig = blankSqlComments(readFileSync(`supabase/migrations/${centroid.file}`, "utf8"));
+    expect(mig).toContain("REVOKE ALL ON FUNCTION public.job_area_centroid(uuid) FROM PUBLIC, anon, authenticated;");
+    expect(mig).not.toMatch(/GRANT EXECUTE ON FUNCTION public\.job_area_centroid\(uuid\) TO [^;]*\b(anon|authenticated)\b/);
   });
 
   it("JOB-014: a guest gets no job photos or scope video (view, guest select, boot prefetch); the card shows the category picture", () => {
@@ -270,6 +335,12 @@ describe("Q4-36 Jobs Browse, crew and series", () => {
     const newest = readdirSync("supabase/migrations").filter((f) => f.endsWith(".sql")).sort()
       .filter((f) => /CREATE\s+OR\s+REPLACE\s+VIEW\s+public\.open_jobs_browse\b/i.test(blankSqlComments(readFileSync(`supabase/migrations/${f}`, "utf8")))).pop();
     expect(newest).toBe("20261208034544_guests_get_no_job_photos.sql");
+    // The anon-granted ranked RPC is masked the same way (proved in the same PGlite file), in its newest definition.
+    const ranked = effectiveDefs("supabase/migrations").get("get_ranked_open_jobs")!;
+    expect(ranked.file).toBe("20261208041400_ranked_jobs_guests_get_no_photos.sql");
+    const rankedOut = blankSqlComments(ranked.stmt);
+    expect(rankedOut).toContain("CASE WHEN (SELECT auth.uid()) IS NULL THEN NULL::text[] ELSE photos END AS photos,");
+    expect(rankedOut).not.toMatch(/estimated_hours, photos,/);
     render(wrap(
       <JobCard job={job("g", { photos: undefined })} variant="guest" effectiveFee={12} currentUserId={undefined} showApply onApply={() => {}}
         onReport={() => {}} onSelect={() => {}} onToggleSave={() => {}} index={0} />,
@@ -313,7 +384,8 @@ describe("Q4-36 Jobs Browse, crew and series", () => {
   });
 
   it("JOB-015 JOB-019 JOB-518 JOB-519: every new string is in English and Spanish, with no em dash", () => {
-    const keys = ["jh.f.withinPill", "jh.f.approxArea", "jh.f.within", "jh.f.noLocationLine", "jh.f.tryAgain", "jh.crew.label", "jh.crew.split", "jh.crew.note", "jh.series.eachVisitN", "jh.series.eachVisit"] as const;
+    const keys = ["jh.f.withinPill", "jh.f.approxArea", "jh.f.within", "jh.f.noLocationLine", "jh.f.tryAgain", "jh.crew.label", "jh.crew.split", "jh.crew.note", "jh.series.eachVisitN", "jh.series.eachVisit",
+      "jh.f.closesWithin.24h", "jh.f.closesWithin.3d", "jh.f.closesWithin.7d", "jh.f.closesWithin.other"] as const;
     const en = enJobsHelpr as Record<string, string>;
     const es = esJobsHelpr as Record<string, string>;
     for (const k of keys) {

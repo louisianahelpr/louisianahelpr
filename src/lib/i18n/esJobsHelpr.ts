@@ -277,4 +277,9 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.crew.note": "Cada uno marca su llegada y cobra por su cuenta.",
   "jh.series.eachVisitN": "por cada visita · {n} visitas",
   "jh.series.eachVisit": "por cada visita",
+  // Fix queue 12-03 Q4-36 review (JOB-015): the "?exp=" filter's pill.
+  "jh.f.closesWithin.24h": "Cierra en 24 horas o menos",
+  "jh.f.closesWithin.3d": "Cierra en 3 días o menos",
+  "jh.f.closesWithin.7d": "Cierra en 7 días o menos",
+  "jh.f.closesWithin.other": "Tiene fecha de cierre",
 };

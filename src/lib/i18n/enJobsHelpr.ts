@@ -292,6 +292,11 @@ export const enJobsHelpr = {
   "jh.crew.note": "Each of you checks in and is paid on your own.",
   "jh.series.eachVisitN": "for each visit · {n} visits",
   "jh.series.eachVisit": "for each visit",
+  // Fix queue 12-03 Q4-36 review (JOB-015): the "?exp=" filter's pill.
+  "jh.f.closesWithin.24h": "Closes within 24 hours",
+  "jh.f.closesWithin.3d": "Closes within 3 days",
+  "jh.f.closesWithin.7d": "Closes within 7 days",
+  "jh.f.closesWithin.other": "Has a closing date",
 } as const;
 
 addEnglish(enJobsHelpr);

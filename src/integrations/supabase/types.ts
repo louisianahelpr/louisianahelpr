@@ -20966,6 +20966,13 @@ export type Database = {
         Args: { p_date_needed: string; p_start_time: string }
         Returns: string
       }
+      job_area_centroid: {
+        Args: { p_job_id: string }
+        Returns: {
+          lat: number
+          lng: number
+        }[]
+      }
       choose_new_social_account: {
         Args: { p_choice: string }
         Returns: boolean

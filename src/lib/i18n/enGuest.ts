@@ -36,8 +36,11 @@ export const enGuest = {
   "g.want.deliver": "Log in to see your deliveries", // DEC-012 (Q4-44): a signed-out ?tab=deliver / ?view=deliver link
   // DEC-054 (Q4-44): a guest on a reserved item (someone is checking out), the members' words plus the way in.
   "g.reservedTitle": "Someone is buying this item.",
-  "g.reservedBody": "If they don't check out in time, it goes back up for sale. Sign up free to save it and hear if it does.",
+  "g.reservedBody": "If they don’t check out in time, it goes back up for sale. Sign up free to save it and hear if it does.",
   "g.reservedSignUp": "Sign up free",
+  // DEC-054 follow-up (Q4-44): the same guest card on a free item the giver picked someone for (members: free.pickedSomeone).
+  "g.reservedFreeTitle": "The giver picked someone for this item.",
+  "g.reservedFreeBody": "If they don’t choose a pickup in time, it’s free again. Sign up free to save it and hear if it does.",
 } as const;
 
 addEnglish(enGuest);

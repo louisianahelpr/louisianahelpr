@@ -9,6 +9,9 @@
  * @mutate src/components/declutter/DeclutterGuest.tsx |   if (view === "deliver" \|\| q.get("tab") === "deliver") return gw("g.want.deliver"); |
  * @mutate src/components/declutter/DeclutterGuest.tsx |   if (reserved) { |   if (false) {
  * @mutate src/components/declutter/DeclutterItemView.tsx |  reserved={it.status === "reserved"} trades= |  trades=
+ * @mutate src/components/declutter/DeclutterGuest.tsx | gw(free ? "g.reservedFreeTitle" : "g.reservedTitle")}>{gw(free ? "g.reservedFreeBody" : "g.reservedBody")} | gw("g.reservedTitle")}>{gw("g.reservedBody")}
+ * @mutate src/components/declutter/ItemHeaderPrice.tsx |   if (heldCents !== null) { |   if (false) {
+ * @mutate src/components/declutter/DeclutterItemView.tsx | <ItemHeaderPrice it={it} isSeller={isSeller} dropped={dropped} signedIn={!!user} /> | <span data-item-base-price="">{buyerPriceLabel(it.current_price_cents)}</span>
  * @mutate src/components/declutter/DeclutterYourOffer.tsx |       {!free && !trade && line.price_cents > 0 && ( |       {false && (
  * @mutate src/components/declutter/ItemPickupBlock.tsx |   if (ways.isPending \|\| ways.isError) { |   if (false) {
  * @mutate src/components/declutter/ItemPickupBlock.tsx |   if (deliveryAlways && !free && !rows.some((r) => r.way === "delivery")) |   if (false)
@@ -27,6 +30,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 const h = vi.hoisted(() => ({
   ways: ["porch"] as string[] | null,
   waysMode: "ok" as "ok" | "pending" | "error",
+  cart: [] as unknown[],
 }));
 
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => false }));
@@ -35,6 +39,7 @@ vi.mock("@/lib/declutter/api", async (orig) => ({
   fetchItemHandovers: () =>
     h.waysMode === "pending" ? new Promise(() => {}) : h.waysMode === "error" ? Promise.reject(new Error("boom")) : Promise.resolve(h.ways),
   fetchItemPickupPlaces: async () => [],
+  fetchMyCart: async () => h.cart,
   fetchSellerCard: async () => ({ name: "Dana R" }),
   fetchGuestSellerFirstName: async () => "Dana",
 }));
@@ -45,6 +50,10 @@ import { blankComments } from "@/test/helpers/blankNonCode";
 import { appendRef } from "@/lib/nativePush";
 import { DeclutterGuestBrowseJoin, DeclutterGuestJoin } from "@/components/declutter/DeclutterGuest";
 import { ReservedForYou } from "@/components/declutter/DeclutterYourOffer";
+import { ItemHeaderPrice } from "@/components/declutter/ItemHeaderPrice";
+import type { DeclutterItem } from "@/lib/declutter/api";
+import { enItemPage } from "@/lib/i18n/enItemPage";
+import { esItemPage } from "@/lib/i18n/esItemPage";
 import { ItemPickupBlock } from "@/components/declutter/ItemPickupBlock";
 import { OLD_DECLUTTER_VIEWS } from "@/lib/declutter/tabs";
 import { ITEM_PAGE_QUERY_HEADS, ITEM_PAGE_STALE_MS, keepOrderReadsFresh, refusedForItemState } from "@/lib/declutter/orderFreshness";
@@ -68,7 +77,7 @@ const wrap = (ui: ReactNode, url = "/declutter/item/i1") => render(
   </QueryClientProvider>,
 );
 
-afterEach(() => { cleanup(); h.ways = ["porch"]; h.waysMode = "ok"; });
+afterEach(() => { cleanup(); h.ways = ["porch"]; h.waysMode = "ok"; h.cart = []; });
 
 const block = (over: Partial<Parameters<typeof ItemPickupBlock>[0]> = {}) => (
   <ItemPickupBlock itemId="i1" sellerId="s1" guest={false} porchOk={false} areaLabel="Lafayette" free={false} isSeller={false}
@@ -119,7 +128,7 @@ describe("Q4-44", () => {
     expect(document.querySelector("[data-guest-buy]")).toBeNull();
     expect(document.querySelector("[data-guest-offer]")).toBeNull();
     expect(screen.getByText("Someone is buying this item.")).toBeInTheDocument();
-    expect(screen.getByText("If they don't check out in time, it goes back up for sale. Sign up free to save it and hear if it does.")).toBeInTheDocument();
+    expect(screen.getByText("If they don’t check out in time, it goes back up for sale. Sign up free to save it and hear if it does.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Sign up free" })).toHaveAttribute("href", "/signup?redirect=" + encodeURIComponent("/declutter/item/i1"));
     cleanup();
     // A live item keeps the real buttons.
@@ -127,6 +136,38 @@ describe("Q4-44", () => {
     expect(document.querySelector("[data-guest-buy]")).not.toBeNull();
     expect(code("src/components/declutter/DeclutterItemView.tsx")).toContain('reserved={it.status === "reserved"} trades=');
     expect(esGuest["g.reservedTitle"]).toBe("Alguien está comprando este artículo.");
+  });
+
+  it("DEC-054 follow-up: a guest on a free item the giver picked someone for reads the members' free words, never 'buying'", () => {
+    wrap(<DeclutterGuestJoin free reserved />);
+    expect(screen.getByText("The giver picked someone for this item.")).toBeInTheDocument();
+    expect(screen.getByText("If they don’t choose a pickup in time, it’s free again. Sign up free to save it and hear if it does.")).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/buying/i);
+    expect(screen.getByRole("link", { name: "Sign up free" })).toBeInTheDocument();
+    expect(document.querySelector("[data-guest-buy]")).toBeNull();
+    expect(esGuest["g.reservedFreeTitle"]).toBe("Quien lo regala ya eligió a alguien para este artículo.");
+    expect(esGuest["g.reservedFreeBody"]).toMatch(/^Si esa persona no elige una hora de recogida a tiempo, vuelve a estar gratis\. /);
+    expect(enGuest["g.reservedFreeTitle"]).toBe("The giver picked someone for this item.");
+  });
+
+  it("DEC-051: the item page header shows the held price (an accepted $20 offer on a $25 item is $21.70), the list price struck", async () => {
+    const item = { id: "i1", status: "reserved", current_price_cents: 2500, price_cents: 2500 } as unknown as DeclutterItem;
+    h.cart = [{ item_id: "i1", seller_id: "s1", my_side: "buyer", status: "in_cart", price_cents: 2000, source: "offer" }];
+    wrap(<ItemHeaderPrice it={item} isSeller={false} dropped={false} signedIn />);
+    await waitFor(() => expect(document.querySelector("[data-item-held-price]")).not.toBeNull());
+    const head = document.querySelector("[data-item-base-price]");
+    expect(head?.firstChild?.textContent).toBe("$21.70");
+    const struck = head?.querySelector("s");
+    expect(struck?.textContent).toBe("$26.95");
+    expect(struck?.closest("span")?.textContent).toContain(enItemPage["ip.heldListPrice"]);
+    expect(esItemPage["ip.heldListPrice"]).toBe("Precio de lista ");
+    cleanup();
+    // Someone else's hold (no line of mine) or the full price keeps the plain list price.
+    h.cart = [{ item_id: "i1", seller_id: "s1", my_side: "buyer", status: "in_cart", price_cents: 2500, source: "buy" }];
+    wrap(<ItemHeaderPrice it={item} isSeller={false} dropped={false} signedIn />);
+    await waitFor(() => expect(document.querySelector("[data-item-base-price]")?.textContent).toBe("$26.95"));
+    expect(document.querySelector("[data-item-held-price]")).toBeNull();
+    expect(code("src/components/declutter/DeclutterItemView.tsx")).toContain("<ItemHeaderPrice it={it} isSeller={isSeller} dropped={dropped} signedIn={!!user} />");
   });
 
   it("DEC-051: Reserved for you shows the agreed price (an accepted $20 offer is $21.70), never on a free item", () => {

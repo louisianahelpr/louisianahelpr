@@ -32,7 +32,7 @@ import {
 } from "@/lib/declutter/api";
 import { bootRead } from "@/lib/declutter/itemPrefetchTake";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
-import { formatPrice, milesBetween, milesLabel, itemPriceLabel } from "@/lib/declutter/distance";
+import { formatPrice, milesBetween, milesLabel } from "@/lib/declutter/distance";
 import { DeliveryPriceList } from "./DeliveryPriceList";
 import {
   CATEGORY_LABEL,
@@ -57,6 +57,7 @@ import { BundleLine, BundleSaveBox, useBundleSummary } from "./DeclutterBundleRo
 import { DeclutterQuestions } from "./DeclutterQuestions";
 import { DeclutterGuestAskReport, DeclutterGuestJoin, DeclutterGuestSeller, DeclutterSignedOutOwner, useSignedOutOwner } from "./DeclutterGuest";
 import { ItemPickupBlock } from "./ItemPickupBlock";
+import { ItemHeaderPrice } from "./ItemHeaderPrice";
 import { PriceDropBanner } from "./DeclutterPriceDrop";
 import { nextPriceDrop, sellerStateStopsDrops } from "@/lib/declutter/priceDrop";
 import { shareListing } from "./DeclutterShareCard";
@@ -369,15 +370,8 @@ export default function ItemView({ itemId }: { itemId: string }) {
                   // DEC-057: the buyer's own bought item shows the list price muted, never as what they paid.
                   <span data-item-listed-at="" className="text-ds-15 font-medium tabular-nums text-muted-foreground">{t("ip.listedAt", { price: buyerPriceLabel(it.current_price_cents) })}</span>
                 ) : it.current_price_cents > 0 ? (
-                  <span data-item-base-price="" className={`${TYPE.xl} ${PRICE_PAID}`}>
-                    {isSeller ? itemPriceLabel(it.current_price_cents) : buyerPriceLabel(it.current_price_cents)}
-                    {dropped && (
-                      <span className="ml-2 text-ds-13 font-medium tabular-nums text-muted-foreground">
-                        <span className="sr-only">{t("decl.card.wasPrice")}</span>
-                        <s aria-hidden>{isSeller ? formatPrice(it.price_cents) : buyerPriceLabel(it.price_cents)}</s>
-                      </span>
-                    )}
-                  </span>
+                  // DEC-051: a buyer holding it at an accepted lower offer sees that price, the list price struck.
+                  <ItemHeaderPrice it={it} isSeller={isSeller} dropped={dropped} signedIn={!!user} />
                 ) : (
                   <span className="text-ds-28 font-bold tabular-nums text-[hsl(var(--burnt-sienna))]">{buyerPriceLabel(it.current_price_cents)}</span>
                 )}

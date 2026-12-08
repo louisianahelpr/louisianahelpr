@@ -108,11 +108,17 @@ const listHeldFor = (userId: string) => {
 /* The unread page. `count: "exact"` rides on this read (Content-Range), so
    the badge's total needs no third request (Q104 budget, release gate
    2026-11-01). Shared by the badge load and the full list load. */
+/* JOB-544: a chat message is counted once, by Messages (unread threads). Its type 'message' notice (and the
+   'Unread message' reminder) stays off the bell's list and count, or one message showed as 2 on the Inbox icon,
+   the app badge and the Declutter bell. */
+export const BELL_SKIPS_TYPE = "message";
+
 const unreadPage = (userId: string) =>
   supabase
     .from("notifications")
     .select("*", { count: "exact" })
     .eq("user_id", userId)
+    .neq("type", BELL_SKIPS_TYPE)
     .eq("read", false)
     .order("created_at", { ascending: false })
     .limit(50);
@@ -145,6 +151,7 @@ const loadOnce = async (userId: string) => {
       .from("notifications")
       .select("*")
       .eq("user_id", userId)
+      .neq("type", BELL_SKIPS_TYPE)
       .order("created_at", { ascending: false })
       .limit(50),
     unreadPage(userId),
@@ -289,6 +296,11 @@ function openFeed(userId: string): Feed {
     (payload) => {
       if (!stillBound(userId)) return;
       const n = payload.new as Notification;
+      // JOB-544: a message notice still chimes, but Messages counts it, not the bell.
+      if (n.type === BELL_SKIPS_TYPE) {
+        for (const l of [...arrivalListeners]) l(n);
+        return;
+      }
       let added = false;
       // A realtime INSERT can race the initial fetch (both carry the row), so
       // dedupe on id; the total moves inside the dedupe branch so a row that

@@ -14,7 +14,7 @@ vi.mock("@/integrations/supabase/client", () => {
   const chain = () => {
     const q: Record<string, unknown> = { head: false };
     q.select = (_c: string, o?: { head?: boolean }) => { q.head = !!o?.head; return q; };
-    for (const k of ["eq", "order"]) q[k] = () => q;
+    for (const k of ["eq", "neq", "order"]) q[k] = () => q;
     q.limit = async () => ({ data: [{ id: "n1", user_id: U, created_at: "2026-11-01T17:00:00Z", read: false }], error: null });
     // The HEAD count is awaited directly: it never settles (the stalled request).
     q.then = (res: (v: unknown) => void) => { if (!q.head) res({ data: [], error: null }); };

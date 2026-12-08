@@ -79,7 +79,7 @@ export const enNotifPrefs = {
   "np.jr.desc": "Reminders about jobs you're booked on. Each switch covers app, email and text. The ones a job can't work without are always on.",
   "np.jr.loadFailed": "We couldn't load your job reminders.",
   "np.jr.alwaysOn": "Always on",
-  "np.footer.safety": "Safety alerts come under Account and safety alerts. Dispute alerts come under Changes to my jobs.",
+  "np.footer.safety": "Dispute and cancellation alerts come under Changes to my jobs.",
   "np.footer.auth": "Password and sign-in emails always send.",
   // Audit 11-30 High #8: the push card, the message-text row, the Saved Helpr / quote rows and the Declutter group head.
   "np.push.title": "Push notifications",

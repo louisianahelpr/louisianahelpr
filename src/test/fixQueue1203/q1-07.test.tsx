@@ -53,6 +53,8 @@ import { BuyerCantFinishPanel, HelprCantFinish, nextStrikeLine, SellerReturnPane
 import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/language";
 import { ReviewsSection } from "@/pages/user/ReviewsSection";
 import { enDeclSell } from "@/lib/i18n/enDeclSell";
+import { enDeclDeliver } from "@/lib/i18n/enDeclDeliver";
+import { esDeclDeliver } from "@/lib/i18n/esDeclDeliver";
 import { esDeclSell } from "@/lib/i18n/esDeclSell";
 import { enPublic } from "@/lib/i18n/enPublic";
 import { esPublic } from "@/lib/i18n/esPublic";
@@ -112,10 +114,10 @@ describe("fix queue 12-03 Q1-07", () => {
 
   it("DEC-202: the seller's 'I have it back' sheet says the sale is cancelled only when it is", () => {
     expect(body("helpr_task_view")).toContain("'stuck_choice', CASE WHEN v_role IN ('helpr', 'customer', 'pickup_contact') THEN t.stuck_choice END");
-    expect(sellerBackOutcome({ stuck_fault: "none", stuck_choice: null })).toBe(enDeclSell["ddv.cf.backCancelled"]);
-    expect(sellerBackOutcome({ stuck_fault: "helpr", stuck_choice: "refund" })).toBe(enDeclSell["ddv.cf.backCancelled"]);
-    expect(sellerBackOutcome({ stuck_fault: "helpr", stuck_choice: "repost" })).toBe(enDeclSell["ddv.cf.backReposted"]);
-    expect(sellerBackOutcome({ stuck_fault: "helpr", stuck_choice: null })).toBe(enDeclSell["ddv.cf.backBuyerChooses"]);
+    expect(sellerBackOutcome({ stuck_fault: "none", stuck_choice: null })).toBe(enDeclDeliver["ddv.cf.backCancelled"]);
+    expect(sellerBackOutcome({ stuck_fault: "helpr", stuck_choice: "refund" })).toBe(enDeclDeliver["ddv.cf.backCancelled"]);
+    expect(sellerBackOutcome({ stuck_fault: "helpr", stuck_choice: "repost" })).toBe(enDeclDeliver["ddv.cf.backReposted"]);
+    expect(sellerBackOutcome({ stuck_fault: "helpr", stuck_choice: null })).toBe(enDeclDeliver["ddv.cf.backBuyerChooses"]);
 
     wrap(<SellerReturnPanel taskId="t1" who="Yusef" view={task({ stuck_stage: "returned", stuck_fault: "helpr", stuck_choice: "repost" })} />);
     fireEvent.click(screen.getByRole("button", { name: "I have it back" }));
@@ -219,7 +221,7 @@ describe("fix queue 12-03 Q1-07", () => {
     fireEvent.click(await screen.findByRole("radio", { name: "Mi vehículo se descompuso, o no puedo terminarla yo" }));
     const then = document.querySelector("[data-cant-finish-then]");
     await waitFor(() => expect(then?.textContent).toContain("Esta sería su segunda falta de entrega."));
-    expect(then?.textContent).toBe([esDeclSell["ddv.cf.then.cant_finish"], esDeclSell["ddv.strikeNext2"], esDeclSell["ddv.strikeLadder"]].join(" "));
+    expect(then?.textContent).toBe([esDeclDeliver["ddv.cf.then.cant_finish"], esDeclSell["ddv.strikeNext2"], esDeclSell["ddv.strikeLadder"]].join(" "));
     const sheet = screen.getByRole("dialog");
     expect(sheet.textContent).toContain("¿Qué se lo impide?");
     expect(sheet.textContent).not.toMatch(/What's stopping|My vehicle|Anything to add|delivery strike/);

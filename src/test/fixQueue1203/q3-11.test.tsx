@@ -8,7 +8,7 @@
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |       {guide.slug === SPONSORS_PAGE && <GiveawayCard day={giveawayDayLine(louisianaToday(new Date()), Date.now())} sponsorsPage />} | {null}
  * @mutate src/pages/info/giftGuides/guideItemCount.ts | (slug === "25-days-sponsors" ? G.sponsorCount(n) : G.itemCount(n)) | G.itemCount(n)
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | <small className="gg-nm-meta" data-gift-prize="">{G.sponsorPrizeLead}<span | <small className="gg-nm-meta" data-gift-prize=""><span
- * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | data-gift-type="">{G.sponsorPrizeType[giftType] ?? giftType}</span> | data-gift-type="">{giftType}</span>
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | data-gift-type="">{G.sponsorPrizeNamed[pick.name] ?? G.sponsorPrizeType[giftType] ?? giftType}</span> | data-gift-type="">{giftType}</span>
  * @mutate src/content/giftGuideSponsorGiftTypes.ts |   "GoodWolf Power Yoga": "Classes", |   "GoodWolf Power Yoga": "Gift card",
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |           {toOurPage && <small className="gg-nm-meta gg-nm-note" data-gift-no-site="">{G.sponsorNoSite}</small>} | {null}
  * @mutate src/pages/info/giftGuides/GiftGuideHelpr.tsx |         <Link to="/holidays/hire-a-helpr" className="gg-helpr-link gg-helpr-sub" data-gift-helpr-jobs="">{G.helprJobs} ›</Link> | {null}

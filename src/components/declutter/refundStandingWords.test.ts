@@ -9,7 +9,7 @@
  * @mutate src/components/declutter/BuyingOrders.tsx | return request.refund_status === "succeeded" ? t("dbuy.rf.partGot", { amount: back }) : t("dbuy.rf.partOnWay", { amount: back }); | return t("dbuy.rf.partGot", { amount: back });
  * @mutate src/components/declutter/BuyingOrders.tsx | if (status === "agreed" && !inFull && request?.refund_cents) { | if (false) {
  * @mutate src/components/declutter/BuyingOrders.tsx | case "open": return request?.answer_by | case "open": return null && request?.answer_by
- * @mutate src/lib/i18n/enDeclRefund.ts |   "drf.inFull.buyer": "Refunded in full. It goes back the way you paid.", |   "drf.inFull.buyer": "Refunded in full to your card.",
+ * @mutate src/lib/i18n/enDeclPanels.ts |   "drf.inFull.buyer": "Refunded in full. It goes back the way you paid.", |   "drf.inFull.buyer": "Refunded in full to your card.",
  */
 import { describe, expect, it } from "vitest";
 import { refundStanding } from "./BuyingOrders";

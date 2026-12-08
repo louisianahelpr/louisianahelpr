@@ -121,6 +121,9 @@ const NOT_AN_ENTRY_POINT: Readonly<Record<string, string>> = {
   "src/lib/i18n/enShopsBrowse.ts": "Shops words; shb.dash.welcomePaid (\"You set up payouts once in Settings\") is drawn only by ShopDashboardView's NoShopYet welcome, which reads usePayoutSetupBlock() and says shb.dash.welcomePaidPaused instead while setup is paused; it links nowhere",
   // Fix queue 12-03 Q4-11 (FTU-1269): the Deliver screen's English moved out of DeclutterDeliveryViews into its dictionary.
   "src/lib/i18n/enDeclDeliver.ts": "Declutter delivery words; ddw.v.payTitle / ddw.v.payLink are drawn only by DeclutterDeliveryViews' DeliveryPayoutHeld, which reads usePayoutSetupPaused() and shows PayoutSetupPausedNotice instead while setup is paused",
+  // Fix queue 12-03 V-281: the bell's payout reminders got a "Set up payouts" pill.
+  "src/components/notificationPanel/quickActions.ts": "picks the bell row's pill; SET_UP_PAYOUTS_LABEL is drawn only by NotificationPanelView, which wraps that pill in PayoutSetupPillGate (reads usePayoutSetupPaused() and draws no pill while setup is not offered)",
+  "src/lib/i18n/enNotifications.ts": "the bell's words; notif.setUpPayouts is drawn only by NotificationPanelView's payout pill, which sits inside PayoutSetupPillGate (reads usePayoutSetupPaused() and draws no pill while setup is not offered)",
   "src/lib/payoutSetupPaused.ts": "the notices' own words (\"You'll set up payouts when you're hired\"): they replace setup, they send nobody to it",
 };
 

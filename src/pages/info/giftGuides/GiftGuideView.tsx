@@ -449,7 +449,8 @@ function GiftGuideList({ guide, order = "top", failed, onRetry, filter }: { guid
           <InlineTextButton onClick={kids.onClear} data-gift-kids-clear="">{G.kidsClear}</InlineTextButton>
         </p>
       )}
-      {sortable && <PriceJumpNav slug={guide.slug} sections={[...sectionCount.keys()].map((id) => ({ id, title: G.priceSection[id as keyof typeof G.priceSection] ?? id }))} onJump={(id) => { setFlipped(new Set()); settleScroll(`gg-sec-${id}`, "start"); }} />}
+      {/* Owner 11-24 (giftGuideThemeLayout1124): a themed guide has no "Jump to a section" row; Her, Him and Kids do (V-030). */}
+      {sortable && !isThemeGuide(guide.slug) && <PriceJumpNav slug={guide.slug} sections={[...sectionCount.keys()].map((id) => ({ id, title: G.priceSection[id as keyof typeof G.priceSection] ?? id }))} onJump={(id) => { setFlipped(new Set()); settleScroll(`gg-sec-${id}`, "start"); }} />}
       {draw(0, upTo)}
       <PricesAsOf picks={picks.slice(0, upTo)} />
       <PrimeTrialLink picks={picks.slice(0, upTo)} />

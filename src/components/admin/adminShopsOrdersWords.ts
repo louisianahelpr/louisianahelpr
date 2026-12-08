@@ -173,7 +173,7 @@ export function waitingWords(since: string, now: number = Date.now()): string {
 }
 
 /** SHO-447: what an unfinished refund is doing and what to do about it. The money job stops after 12 tries. */
-export const REFUND_MAX_TRIES = 12;
+const REFUND_MAX_TRIES = 12;
 export function refundStateWords(r: { status: string; attempts: number; next_attempt_at?: string | null }): string {
   if (r.status === "held_for_review") return "Held: decide it in";
   if (r.attempts >= REFUND_MAX_TRIES) return "Stopped: refund it in Stripe, then use Record a refund made in Stripe below.";

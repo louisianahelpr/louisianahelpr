@@ -586,7 +586,6 @@ export type Database = {
       category_suggestions: {
         Row: {
           added_at: string | null
-          added_by: string | null
           admin_note: string | null
           created_at: string
           id: string
@@ -600,7 +599,6 @@ export type Database = {
         }
         Insert: {
           added_at?: string | null
-          added_by?: string | null
           admin_note?: string | null
           created_at?: string
           id?: string
@@ -614,7 +612,6 @@ export type Database = {
         }
         Update: {
           added_at?: string | null
-          added_by?: string | null
           admin_note?: string | null
           created_at?: string
           id?: string

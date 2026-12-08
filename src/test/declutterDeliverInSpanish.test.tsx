@@ -14,6 +14,8 @@ import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { enDeclSell } from "@/lib/i18n/enDeclSell";
 import { esDeclSell } from "@/lib/i18n/esDeclSell";
+import { enDeclDeliver } from "@/lib/i18n/enDeclDeliver";
+import { esDeclDeliver } from "@/lib/i18n/esDeclDeliver";
 
 // DEC-200 (Q1-18): the Deliver screens read the one-time setup fee; none owed here.
 vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeKnown: () => true, useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0 }));
@@ -64,6 +66,14 @@ describe("audit 11-30 #41: the Deliver tab in Spanish", () => {
       const es = (esDeclSell as Record<string, string>)[k];
       expect(es, k).toBeTruthy();
       if (!/^(Save|or)$/.test((enDeclSell as Record<string, string>)[k])) expect(es, k).not.toBe((enDeclSell as Record<string, string>)[k]);
+    }
+    // The back-out sheet and the can't-finish form (ddv.bo.*, ddv.cf.*) moved to enDeclDeliver (land #5196, Q178).
+    const deliverKeys = Object.keys(enDeclDeliver).filter((k) => k.startsWith("ddv."));
+    expect(deliverKeys.length).toBeGreaterThan(20);
+    for (const k of deliverKeys) {
+      const es = (esDeclDeliver as Record<string, string>)[k];
+      expect(es, k).toBeTruthy();
+      if (!/^(Save|or)$/.test((enDeclDeliver as Record<string, string>)[k])) expect(es, k).not.toBe((enDeclDeliver as Record<string, string>)[k]);
     }
   });
 

@@ -23,6 +23,7 @@ import { DaySection } from "@/components/notificationPanel/DaySection";
 import { NotificationTrigger } from "@/components/notificationPanel/NotificationTrigger";
 import { NotificationMessage } from "@/components/notificationPanel/NotificationMessage";
 import { quickActionFor, CHOOSE_PICKUP_LABEL, SET_UP_PAYOUTS_LABEL } from "@/components/notificationPanel/quickActions";
+import { PayoutSetupPillGate } from "@/components/notificationPanel/PayoutSetupPillGate";
 import type { NotificationPanelModel } from "./NotificationPanel";
 import { useLanguage } from "@/lib/i18n/language";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
@@ -412,7 +413,7 @@ export function NotificationPanelView({
                               const action = quickActionFor(n, destinationOf, t("notif.postAgain"), t("notif.seeApplicants"));
                               const actions: { label: string; href: string }[] = action ? [{ ...action, label: action.label === CHOOSE_PICKUP_LABEL ? t("notif.choosePickup") : action.label === SET_UP_PAYOUTS_LABEL ? t("notif.setUpPayouts") : action.label }] : []; // V-281
                               if (actions.length === 0) return null;
-                              return (
+                              const pills = (
                                 <div className="flex gap-1.5 mt-1.5">
                                   {actions.map((a) => (
                                     <button
@@ -436,6 +437,8 @@ export function NotificationPanelView({
                                   ))}
                                 </div>
                               );
+                              // The payout pill is an entry point to payout setup: shown only while setup is offered (PayoutSetupPillGate).
+                              return action?.label === SET_UP_PAYOUTS_LABEL ? <PayoutSetupPillGate>{pills}</PayoutSetupPillGate> : pills;
                             })()}
                             <JobFoldToggle more={more} open={openFolds.has(n.id)} onToggle={() => setOpenFolds((was) => { const next = new Set(was); if (!next.delete(n.id)) next.add(n.id); return next; })} />
                           </div>

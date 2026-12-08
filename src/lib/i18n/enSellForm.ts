@@ -246,6 +246,8 @@ export const enSellForm = {
   "sf.gu.body2": "Your listing is saved in this browser. Sign up and confirm your email, then come back here in this same browser to post it.",
   // Fix queue 12-03 Q4-33 (DEC-322): a guest with photos and nothing typed signs up and the writer fills it in
   "sf.gu.ctaWrite": "Sign up and we'll write it",
+  // Q4-33 review (DEC-322): the guest note no longer says to fill it in by hand; it matches "Sign up and we'll write it"
+  "sf.gu.aiNote2": "Add your photos and sign up. We'll write the rest from them, and you can change anything before it posts.",
 } as const;
 
 addEnglish(enSellForm);

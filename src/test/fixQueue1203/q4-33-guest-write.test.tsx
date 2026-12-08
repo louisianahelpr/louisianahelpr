@@ -8,6 +8,7 @@
  *
  * @mutate src/components/declutter/SellOneScreen.tsx |   if (s.isGuest && s.photoTotal >= 1) return out; |   void 0;
  * @mutate src/components/declutter/SellOneScreen.tsx | const guestCta = s.photoTotal >= 1 && !form.title.trim() ? "sf.gu.ctaWrite" : "sf.gu.cta"; | const guestCta = "sf.gu.cta";
+ * @mutate src/components/declutter/SellSummaryCard.tsx | {s.isGuest ? t("sf.gu.aiNote2") | {s.isGuest ? t("sf.gu.aiNote")
  * @mutate src/components/declutter/useSellFlowState.ts | setBroughtBack(back.form.title.trim() && !(wantsDraftResume(params) && !back.aiMemory) ? "written" : "unwritten"); | setBroughtBack(back.form.title.trim() ? "written" : "unwritten");
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -169,6 +170,29 @@ describe("Q4-33 DEC-322", () => {
     await waitFor(() => expect(rowValue("price")).toMatch(/25/));
     expect(rowValue("title")).toBe("Grandma's oak chair");
     expect(rowValue("description")).toMatch(/Solid oak/);
+  });
+
+  it("DEC-322: a guest with a photo is never told to fill in the details by hand; the note says sign-up writes it", async () => {
+    open();
+    await screen.findByRole("heading", { name: "Show it off" });
+    addPhotos("a.jpg");
+    await waitFor(() => expect(offer()).not.toBeNull());
+    expect(screen.queryByText(/Fill in the details yourself/)).toBeNull();
+    // Even after "Fill it in myself" opens the rows, the note matches "Sign up and we'll write it".
+    fireEvent.click(screen.getByRole("button", { name: "Fill it in myself" }));
+    expect(screen.queryByText(/Fill in the details yourself/)).toBeNull();
+    expect(screen.getByText("Add your photos and sign up. We'll write the rest from them, and you can change anything before it posts.")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Oak chair" } });
+    expect(screen.queryByText(/Fill in the details yourself/)).toBeNull();
+    expect(h.calls).toEqual([]);
+  });
+
+  it("DEC-322: the new guest note is in English and Spanish, plain, with no dash", async () => {
+    const { enSellForm } = await import("@/lib/i18n/enSellForm");
+    const { esSellForm } = await import("@/lib/i18n/esSellForm");
+    const es = (esSellForm as Record<string, string>)["sf.gu.aiNote2"];
+    expect(es).toBeTruthy();
+    for (const w of [enSellForm["sf.gu.aiNote2"], es]) expect(w).not.toMatch(/[\u2013\u2014!]/);
   });
 
   it("DEC-322: the new button words are in English and Spanish, plain, with no dash", async () => {

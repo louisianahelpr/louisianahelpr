@@ -140,7 +140,7 @@ const kept = () => h.disk.get(SELL_ONE_KEY) as Kept | undefined;
 async function guestFillsAndAsksToPost() {
   open();
   await screen.findByRole("heading", { name: "Show it off" });
-  expect(screen.getByText(/Fill in the details yourself for now/)).toBeInTheDocument();
+  expect(screen.getByText(/Add your photos and sign up\. We.ll write the rest/)).toBeInTheDocument();
   addPhotos("a.jpg", "b.jpg");
   fireEvent.click(screen.getByRole("button", { name: "Add title" }));
   fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Oak rocking chair" } });

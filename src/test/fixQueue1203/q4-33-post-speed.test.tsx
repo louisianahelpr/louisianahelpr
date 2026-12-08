@@ -203,12 +203,21 @@ describe("Q4-33 DEC-319", () => {
     const slow = async () => { inFlight++; most = Math.max(most, inFlight); await new Promise((r) => setTimeout(r, 5)); inFlight--; };
     const sd = await import("@/lib/declutter/sellerDefaults");
     const api = await import("@/lib/declutter/api");
-    const spyD = vi.spyOn(sd, "saveSellerDefaults").mockImplementation(async () => { await slow(); return true; });
+    // Q4-33 review: the Post tests above end with a "remember these choices" save for user u1 that is not waited for
+    // (void prefs.rememberChoices), and under load it lands after these spies go in. This test uses its own user and
+    // counts (and times) only its own saves, so a late save from an earlier test can never change the result.
+    const me = "setup-u";
+    const spyD = vi.spyOn(sd, "saveSellerDefaults").mockImplementation(async (id: string) => { if (id === me) await slow(); return true; });
     const spyW = vi.spyOn(api, "setPickupWindows").mockImplementation(async () => { await slow(); return 1; });
-    const qc = new QueryClient();
-    await saveSellerSetup({ userId: "u1", needs: { pickup: false, times: true, defaults: true }, address: "", area: "", locate: async () => ({ lat: 0, lng: 0 }), windows: h.windows.map((w) => ({ weekday: w.weekday, start: "09:00", end: "12:00" })) as never, savedWindows: [], qc });
-    expect(spyD).toHaveBeenCalledTimes(1);
-    expect(spyW).toHaveBeenCalledTimes(1);
-    expect(most).toBe(2);
+    try {
+      const qc = new QueryClient();
+      await saveSellerSetup({ userId: me, needs: { pickup: false, times: true, defaults: true }, address: "", area: "", locate: async () => ({ lat: 0, lng: 0 }), windows: h.windows.map((w) => ({ weekday: w.weekday, start: "09:00", end: "12:00" })) as never, savedWindows: [], qc });
+      expect(spyD.mock.calls.filter(([id]) => id === me)).toHaveLength(1);
+      expect(spyW).toHaveBeenCalledTimes(1);
+      expect(most).toBe(2);
+    } finally {
+      spyD.mockRestore();
+      spyW.mockRestore();
+    }
   });
 });

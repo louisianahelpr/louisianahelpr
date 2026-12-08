@@ -163,7 +163,7 @@ describe("Q1-12", () => {
       unmount();
       render(<ErrorBoundary resetKey="/x"><Boom /></ErrorBoundary>);
       expect(screen.getByRole("heading", { level: 3 }).textContent).toBe("Algo salió mal.");
-      expect(screen.getByText("Toque Intentar de nuevo. Ya lo anotamos.")).toBeTruthy();
+      expect(screen.getByText("Intente de nuevo. Ya lo anotamos.")).toBeTruthy();
       expect(screen.getByRole("button", { name: "Intentar de nuevo" })).toBeTruthy();
       expect(document.body.textContent).not.toMatch(/Something went|Try again/);
     } finally {

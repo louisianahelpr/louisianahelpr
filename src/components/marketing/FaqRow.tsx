@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { Link } from "react-router-dom";
 import { ListRow } from "@/components/ui/ListRow";
 
 /**
@@ -15,9 +16,13 @@ const FaqRow = ({
   a,
   defaultOpen = false,
   id,
+  links,
 }: {
   q: string;
+  /** FTU-1548: a blank line (\n\n) starts a new short paragraph, so a long answer is not one wall of text. */
   a: string;
+  /** FTU-1548: the screens the answer names, drawn as text links under it. */
+  links?: ReadonlyArray<{ label: string; to: string }>;
   defaultOpen?: boolean;
   /** Anchor id (HelpCenter: faq-<topic>-q<n>), so a link can land on this one question. */
   id?: string;
@@ -55,12 +60,26 @@ const FaqRow = ({
       </ListRow>
       {open && (
         <div className="pb-5 sm:pb-6 pr-8">
-          <p
-            className="font-sans text-ds-14 sm:text-ds-15 leading-relaxed"
-            style={{ color: "hsl(var(--olivewood) / 0.9)" }}
-          >
-            {a}
-          </p>
+          <div className="space-y-3" data-faq-answer="">
+            {a.split(/\n{2,}/).map((part) => (
+              <p
+                key={part}
+                className="font-sans text-ds-14 sm:text-ds-15 leading-relaxed"
+                style={{ color: "hsl(var(--olivewood) / 0.9)" }}
+              >
+                {part}
+              </p>
+            ))}
+          </div>
+          {links && links.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1" data-faq-links="">
+              {links.map((l) => (
+                <Link key={l.to} to={l.to} className="inline-flex min-h-11 items-center font-sans font-semibold text-ds-14 text-primary underline underline-offset-2">
+                  {l.label}
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -65,9 +65,10 @@ export default function StrikeBanner() {
           <div className="max-w-6xl mx-auto px-4 py-2.5 flex items-center gap-2 text-ds-13">
             <ShieldAlert className="w-4 h-4 shrink-0" />
             <span className="flex-1">
-              <strong>{wl("fd.strike.suspended", "Account suspended")}</strong> {wl("fd.strike.until", `until ${untilWords}. You cannot post or accept jobs.`, { when: untilWords })}
+              <strong>{wl("fd.strike.suspended", "Account suspended")}</strong> {wl("fd.strike.untilLocked", `until ${untilWords}. You can’t use your account until then.`, { when: untilWords })}
             </span>
-            <Link to="/profile?tab=warnings" className="underline text-ds-11 whitespace-nowrap">{wl("fd.strike.details", "Details")}</Link>
+            {/* FTU-1651: /profile?tab=warnings sends a suspended member to /account-banned anyway; go there directly. */}
+            <Link to="/account-banned" className="underline text-ds-11 whitespace-nowrap">{wl("fd.strike.details", "Details")}</Link>
           </div>
         </div>
       );

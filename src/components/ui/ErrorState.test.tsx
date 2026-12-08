@@ -131,7 +131,7 @@ describe("ErrorState offline (F280a)", () => {
       expect(document.body.textContent).not.toMatch(/our end/);
       act(() => setConnectivity(true));
       expect(onRetry).toHaveBeenCalledTimes(1);
-      expect(screen.getByText(/our end is having a hiccup/)).toBeInTheDocument();
+      expect(screen.getByText("Try again. If it keeps happening, it’s on our end.")).toBeInTheDocument();
     } finally {
       setConnectivity(true);
     }
@@ -141,6 +141,6 @@ describe("ErrorState offline (F280a)", () => {
     const onRetry = vi.fn();
     render(<ErrorState onRetry={onRetry} />);
     expect(onRetry).not.toHaveBeenCalled();
-    expect(screen.getByText(/our end is having a hiccup/)).toBeInTheDocument();
+    expect(screen.getByText("Try again. If it keeps happening, it’s on our end.")).toBeInTheDocument();
   });
 });

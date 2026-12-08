@@ -54,6 +54,8 @@ function useCreateRows(open: boolean) {
   const isOn = useSectionIsOn();
   const isPreview = useSectionIsPreview();
   const shopsOn = useFeature("shops");
+  // FTU-0175: the Declutter page opens ?tab=wanted only while this switch is on; never offer a button into nothing.
+  const wantedOn = useFeature("declutter_wanted");
   // The Shops data code loads with this query (only when Shops is on), not with the dock on every screen (/home cut).
   // Asked only while the sheet is OPEN (Q104, loading-states-refresh 42123572431: shops_my_shop_id x92, one per phone
   // page load, because the phone dock keeps this sheet mounted closed). The desktop rail mounts it only when open, so
@@ -65,7 +67,7 @@ function useCreateRows(open: boolean) {
     declutter: [
       { label: t("cs.sellItem"), path: SELL_START_PATH },
       { label: t("cs.giveFree"), path: SELL_FREE_PATH },
-      { label: t("cs.postWanted"), path: WANTED_POST_PATH },
+      ...(wantedOn ? [{ label: t("cs.postWanted"), path: WANTED_POST_PATH }] : []),
     ],
     shops: [{ label: hasShop ? t("cs.addProduct") : t("cs.openShop"), path: "/shops/mine" }],
     homes: [{ label: t("cs.listRent"), path: "/rentals?tab=own&add=1" }],

@@ -165,7 +165,7 @@ class ErrorBoundary extends React.Component<Props, State> {
                      shown to a person on /profile?tab=home_history on
                      2026-09-07. The raw error still reaches componentDidCatch
                      and Sentry; the person gets the sentence. */
-                  root ? wordInLang("crash.rootBody", "Reload Helpr to keep going. We've logged it.") : wordInLang("crash.routedBody", "Tap Try again. We've logged it.")}
+                  root ? wordInLang("crash.rootBody", "Reload Helpr to keep going. We've logged it.") : wordInLang("crash.routedBody", "Try again. We’ve logged it.")}
             </p>
           </div>
           <Button

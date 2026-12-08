@@ -370,6 +370,12 @@ export const enFrontDoor = {
   // Q3-40 review (12-7).
   "fd.unsub.stopDone": "Got it. We’ll stop all emails to that address.",
   "fd.pend.backToJob": "Then we’ll take you back to the job you picked.",
+  // FTU-1651: a suspension locks the whole signed-in app, not only posting and accepting.
+  "fd.strike.untilLocked": "until {when}. You can’t use your account until then.",
+  // FTU-1548: text links under a Help answer that names a screen.
+  "fd.help.linkSecurity": "Account and security",
+  "fd.help.linkReceipts": "Receipts",
+  "fd.help.linkSupport": "Contact support",
 } as const;
 
 addEnglish(enFrontDoor);

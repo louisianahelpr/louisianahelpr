@@ -107,4 +107,9 @@ export const enCore = {
   "signup.workSubtitle": "Sign up to apply for paid local jobs. Next, we'll show you open jobs near you.",
   // Fix queue Q3-05 FTU-0081: the Home skeleton's screen-reader line.
   "home.loading": "Loading…",
+  // FTU-1606: the route error card (RouteErrorBoundary, on the boot path) after Try again crashed again, and its way to a person.
+  "core.reloadPage": "Reload page",
+  "core.stillStuck": "Still stuck? Tell us what happened",
+  // FTU-1609: ErrorState's default line, one plain voice for every failed load.
+  "core.errStateBody": "Try again. If it keeps happening, it’s on our end.",
 } as const;

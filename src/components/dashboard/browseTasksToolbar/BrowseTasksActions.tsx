@@ -175,6 +175,9 @@ export function BrowseFiltersButton({ filters, filtersButtonRef }: Pick<BrowseTa
   return (
     <Button
       ref={filtersButtonRef}
+      // JOB-024: never the search form's submit button. Inside SectionSearchBar's <form>, a typeless button made
+      // Enter on the phone keyboard open the Filters sheet over the results.
+      type="button"
       variant="ghost"
       size="iconCompact"
       onClick={() => { filters.setFiltersOpen(!filters.filtersOpen); if (filters.searchOpen) filters.setSearchOpen(false); }}

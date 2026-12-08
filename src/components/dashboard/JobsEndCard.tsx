@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { BrowseEndCard } from "@/components/sections/BrowseEndCard";
+import { OwnOpenJobsNote } from "@/components/dashboard/OwnOpenJobsNote";
 
 type AlertPrefs = { job_matches?: boolean | null; push_enabled?: boolean | null } | null;
 
@@ -53,6 +54,9 @@ export function JobsEndCard({ userId, nearby, narrowed, onWiden, widenLabel, onA
       widenLabel={widenLabel}
       title={says.title}
       onAlerts={says.showAlerts ? () => void onAlerts().then(() => qc.invalidateQueries({ queryKey: alertsKey(userId) })) : undefined}
+      // JOB-018: Browse leaves out the viewer's own jobs, so a poster who scrolls a full feed looking for the job they
+      // just posted is told where it is (the note counts their open jobs itself and draws nothing at 0).
+      footnote={<OwnOpenJobsNote userId={userId} />}
     />
   );
 }

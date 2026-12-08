@@ -4,6 +4,7 @@ import { netAfterFirstPayoutFee } from "@/lib/firstPayoutFee";
 import { type FlatFeeStamp, helprFlatFeeCents, isFlatFeeJob, isGiveawayFixedPayJob } from "@/lib/helprFlatFee";
 import { useJobTakeHomeFeeDollars } from "@/hooks/useFirstPayoutFee";
 import { MoneyAmount, MONEY_CHIP_SURFACE, MONEY_CHIP_SURFACE_LG } from "@/components/job/MoneyChip";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 export interface JobPriceProps {
   /** Gross posted budget (the customer's total). */
@@ -49,6 +50,8 @@ export interface JobPriceProps {
    * `sm` so nothing there changes size.
    */
   size?: "sm" | "lg";
+  /** `chip` only. JOB-518: a repeating job's price is for each visit, so the chip says "/visit" under the figure. */
+  perVisit?: boolean;
 }
 
 /**
@@ -112,6 +115,7 @@ export function JobPrice({
   showBudget = false,
   className,
   size = "sm",
+  perVisit = false,
 }: JobPriceProps) {
   // Q753: a viewer who has not paid the one-time setup fee loses it from their
   // first payout, so the chip and the detail pill must not read higher.
@@ -162,6 +166,9 @@ export function JobPrice({
     return (
       <div className={chipClass} style={chipSurface}>
         {amountNode}
+        {perVisit && (
+          <span data-per-visit="" className="font-sans text-ds-11 font-medium leading-none">{wordInLang("jh.offer.perVisitShort", "/visit")}</span>
+        )}
         {/* Owner 2026-11-27 (signed-out Jobs list at 390): "Remove after fees from the money part." The figure stands
             alone on the list row and in the job pop-up, replacing 11-22's small "after fees" label here.
             Guard: src/test/jobRowsPriceAlone1127.test.tsx. */}

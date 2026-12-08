@@ -10,12 +10,17 @@ import type { EnrichedJob } from "@/components/dashboard/types";
 type UseDashboardSideQueriesArgs = {
   userId: string | undefined;
   allJobs: EnrichedJob[];
+  /**
+   * JOB-004: true only once every page of the feed is loaded (`!hasNextPage`). The prune below keeps only dismissed ids
+   * it can see in allJobs, so running it over page 1 alone wiped every dismissal of a job further down the feed.
+   */
+  feedComplete?: boolean;
 };
 
 // Secondary dashboard data — the assorted read-only queries and the
 // saved/dismissed job-id state that hang off the dashboard but aren't part of
 // the primary feed pipeline (useDashboardData) or the apply flow.
-export function useDashboardSideQueries({ userId, allJobs }: UseDashboardSideQueriesArgs) {
+export function useDashboardSideQueries({ userId, allJobs, feedComplete = false }: UseDashboardSideQueriesArgs) {
   const [savedJobIds, setSavedJobIds] = useState<Set<string>>(new Set());
 
   // Inactive subscriber nudge — if a paid helper hasn't applied to
@@ -36,9 +41,9 @@ export function useDashboardSideQueries({ userId, allJobs }: UseDashboardSideQue
   // Prune stale dismissed IDs that no longer correspond to any live job.
   // Stops the "I dismissed this 6 months ago and now it's silently hiding
   // a new feed" failure mode AND keeps localStorage from growing forever.
-  // Runs once `allJobs` is populated.
+  // Runs once `allJobs` is populated AND complete: a job not on the loaded pages may still be live further down (JOB-004).
   useEffect(() => {
-    if (allJobs.length === 0 || dismissedJobIds.size === 0) return;
+    if (!feedComplete || allJobs.length === 0 || dismissedJobIds.size === 0) return;
     const liveIds = new Set(allJobs.map((j) => j.id));
     const pruned = new Set<string>();
     let didPrune = false;
@@ -54,7 +59,7 @@ export function useDashboardSideQueries({ userId, allJobs }: UseDashboardSideQue
       safeStorage.setItem("helpr_dismissed_jobs", JSON.stringify([...pruned]));
     }
 
-  }, [allJobs.length]);
+  }, [allJobs.length, feedComplete]);
 
   // Load saved job IDs — cached via React Query so the lookup isn't
   // re-run on every Dashboard mount. The result seeds the local

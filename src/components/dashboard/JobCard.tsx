@@ -129,8 +129,8 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
   // The same figure without the typographic "~" — see the aria-label below.
   const spokenDistance = distanceLabel?.replace(/^~/, "") ?? null;
 
-  // Driving-time estimate — MapKit Directions when ready, heuristic
-  // otherwise. Combined with the distance pill below to read "12 min ·
+  // Driving-time estimate: the miles heuristic only (the detail's Where
+  // tile asks MapKit for a real route). Combined with the distance pill below to read "12 min ·
   // 4.5 mi" instead of just distance, which is more useful for a helpr
   // deciding whether a job is worth the drive.
   const drivingMinutes = useDrivingTime(
@@ -138,7 +138,7 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
     userLng,
     destCentroid?.lat ?? null,
     destCentroid?.lng ?? null,
-    distanceMiles,
+    distanceMiles, { precise: false }, // JOB-022: heuristic only, no MapKit script, token or route per card
   );
   const drivingLabel = formatDrivingLabel(drivingMinutes);
 
@@ -295,7 +295,7 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
             urgentFee={job.urgent_fee ?? 0}
             helpersNeeded={helpersCount} jobStatus={job.status}
             feeStamp={job}
-            showBudget={showBudget}
+            showBudget={showBudget} perVisit={!!job.is_recurring} // JOB-518: a series price is for each visit
             variant="chip"
             className="shrink-0 self-start"
           />
@@ -502,20 +502,14 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
               />
             )}
             {job.is_recurring && (
-              // Lowest-priority chip on the row, so it carries the widest
-              // guard: hidden below 400px. It was 360px, which was measured
-              // to be too low — at 375px a recurring GROUP job put
-              // "⟳ Weekly" past the right edge of the clipped row, so the
-              // chip was rendering into nothing on the exact phone width it
-              // was supposed to be safe on. "Recurring" is the least
-              // decision-relevant item here (it does not change what the job
-              // is, where, when, or what it pays) and it is the longest, so
-              // it is the right thing to drop first.
+              // Lowest-priority chip on the row. Below 400px the words drop (at 375 "⟳ Weekly" ran past the clipped
+              // row's edge) but the icon stays, about 12px (JOB-518): without it a 12-visit series looked exactly like
+              // a one-off. The words are still read out there.
               <>
                 {!row && <span className="shrink-0 opacity-30 hidden [@media(min-width:400px)]:inline">·</span>}
-                <span className="shrink-0 hidden [@media(min-width:400px)]:flex items-center gap-1">
-                  <Repeat className={row ? JOB_ROW_META_ICON : "w-2.5 h-2.5 shrink-0"} />
-                  <span className="font-sans">
+                <span className="shrink-0 flex items-center gap-1" data-job-repeats="">
+                  <Repeat className={row ? JOB_ROW_META_ICON : "w-2.5 h-2.5 shrink-0"} aria-hidden />
+                  <span className="font-sans sr-only [@media(min-width:400px)]:not-sr-only">
                     {seriesSummary(job) ?? formatRecurrenceInterval(job.recurrence_interval)}
                   </span>
                 </span>

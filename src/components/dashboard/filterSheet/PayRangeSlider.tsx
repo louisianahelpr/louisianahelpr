@@ -1,6 +1,9 @@
 import { hapticLight } from "@/lib/haptics";
 import "@/lib/i18n/enJobsHelpr";
 import { t } from "@/lib/i18n/language";
+import { TOP, toNumber, payRangeLabel } from "@/components/dashboard/filterSheet/payRange";
+
+export { payRangeLabel };
 
 /**
  * Board 24 "Price": a two-thumb range over the SAME min/max budget state the
@@ -13,19 +16,6 @@ import { t } from "@/lib/i18n/language";
  * what the caption says; a Helpr's card shows take-home after the fee.
  */
 const STEP = 5;
-const TOP = 300;
-
-function toNumber(raw: string, fallback: number): number {
-  const n = parseFloat(raw);
-  return Number.isFinite(n) ? n : fallback;
-}
-
-export function payRangeLabel(minBudget: string, maxBudget: string): string {
-  if (!minBudget && !maxBudget) return t("jh.f.anyPrice");
-  const lo = `$${toNumber(minBudget, 0)}`;
-  if (!maxBudget) return `${lo}+`;
-  return `${lo} – $${toNumber(maxBudget, TOP)}`;
-}
 
 export function PayRangeSlider({
   minBudget, setMinBudget, maxBudget, setMaxBudget,

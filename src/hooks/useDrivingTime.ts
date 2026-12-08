@@ -86,14 +86,21 @@ export function useDrivingTime(
   destLat: number | null | undefined,
   destLng: number | null | undefined,
   miles: number | null,
+  /**
+   * JOB-022: `precise: false` never turns on MapKit and never asks for a route; the minutes are the heuristic alone.
+   * JobCard passes it: below 430px the card hides its drive time, so every phone paid for Apple's script, the
+   * mapkit-token call and a route per card just for an aria-label. The job detail's Where tile keeps real routes.
+   */
+  opts: { precise?: boolean } = {},
 ): number | null {
+  const precise = opts.precise !== false;
   // MapKit is only asked for when a route could come back and be shown. Every
   // JobCard calls this, so a visitor with no location (every guest on /browse)
   // downloaded Apple's script and an edge-minted token for a route the effect
   // below would never request (Lighthouse run 41080594282, 2026-10-30).
   const mapKitStatus = useMapKitJs({
     enabled:
-      originLat != null && originLng != null && destLat != null && destLng != null && isCommutableDistance(miles),
+      precise && originLat != null && originLng != null && destLat != null && destLng != null && isCommutableDistance(miles),
   });
   const [minutes, setMinutes] = useState<number | null>(() =>
     miles == null ? null : commuteEstimate(miles, heuristicMinutes(miles)),

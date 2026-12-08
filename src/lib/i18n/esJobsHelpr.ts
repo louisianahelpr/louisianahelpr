@@ -266,4 +266,15 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.a.saveHint": "Toque Guardar disponibilidad para guardar su horario semanal. Disponible ahora y Mostrarme en Helprs cerca de usted se guardan en cuanto los cambia.",
   "jh.ap.payoutLater": "Cuando acepte su primer trabajo, va a configurar dónde recibir su pago.",
   "jh.a.startsAtTurnOn": "Actívelo para decir que puede tomar un trabajo hoy. Se apaga solo a las {time}.",
+  // Fix queue 12-03 Q4-36 (JOB-015, JOB-019, JOB-519, JOB-518).
+  "jh.f.withinPill": "Hasta {n} mi",
+  "jh.f.approxArea": "Medido desde el centro de su parroquia. Permita la ubicación para una distancia exacta.",
+  "jh.f.within": "Trabajos a {n} mi de usted o menos",
+  "jh.f.noLocationLine": "No podemos ver su ubicación, así que esta lista muestra todas las distancias.",
+  "jh.f.tryAgain": "Intentar de nuevo",
+  "jh.crew.label": "Equipo",
+  "jh.crew.split": "El pago se divide",
+  "jh.crew.note": "Cada uno marca su llegada y cobra por su cuenta.",
+  "jh.series.eachVisitN": "por cada visita · {n} visitas",
+  "jh.series.eachVisit": "por cada visita",
 };

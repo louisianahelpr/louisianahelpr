@@ -36,6 +36,8 @@ export interface JobFilterSectionsArgs {
   setLocationFilter?: (v: string) => void;
   userLocStatus?: "idle" | "loading" | "ready" | "error";
   userLocMessage?: string;
+  /** JOB-019: the radius runs from a parish centre (useDashboardFilters' nearbyApproximate). */
+  userLocApproximate?: boolean;
   /* ---- "During my hours" row (omit together with showAvailability={false}) ---- */
   matchAvailability?: boolean;
   setMatchAvailability?: (v: boolean) => void;
@@ -97,7 +99,7 @@ export function buildJobFilterSections(args: JobFilterSectionsArgs): FilterSheet
     matchAvailability = false, setMatchAvailability, hasAvailability = false,
     boostedOnly, setBoostedOnly,
     urgentOnly, setUrgentOnly,
-    userLocStatus, userLocMessage,
+    userLocStatus, userLocMessage, userLocApproximate,
     savedOnly = false, onToggleSavedOnly, savedCount = 0,
     wantsQuotes = false, onToggleWantsQuotes, showAvailability = true,
     showNearby = true,
@@ -158,6 +160,7 @@ export function buildJobFilterSections(args: JobFilterSectionsArgs): FilterSheet
           setLocationFilter={setLocationFilter}
           status={userLocStatus}
           message={userLocMessage}
+          approximate={userLocApproximate}
         />
       ),
     });

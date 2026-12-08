@@ -10,7 +10,7 @@ import { signupUrlFor } from "@/lib/jobIntent";
 import { hapticLight } from "@/lib/haptics";
 import type { BrowseTasksToolbarProps } from "./browseTasksToolbar/types";
 import { BrowseViewToggle } from "./browseTasksToolbar/BrowseViewToggle";
-import { JobsSaveSearchRow } from "./JobsSaveSearchRow";
+import { JobsSaveSearchRow, savedSearchOrigin } from "./JobsSaveSearchRow";
 
 // SS-4's pill loads on demand (JobsSaveSearchRow.tsx; a static import put it in the entry chunk's preload list, Q178).
 // The filter sheet loads on demand too. It is closed on every first paint, yet its static import put FilterSheet,
@@ -297,6 +297,7 @@ export function BrowseTasksToolbar({
                 signupHref: user ? undefined : signupUrlFor("/browse"),
                 userLocStatus: filters.userLoc?.status,
                 userLocMessage: filters.userLoc?.status === "error" ? filters.userLoc.message : undefined,
+                userLocApproximate: filters.nearbyApproximate,
                 // Saved Searches OPENS a dialog — it is an action, not a filter,
                 // but it used to sit alone in the sheet footer, disconnected
                 // from every section above it. Folded into "Show only" (the
@@ -353,6 +354,7 @@ export function BrowseTasksToolbar({
             // and dropped the words — and re-applying it silently widened the
             // feed to every category of job under $200.
             searchQuery: filters.searchQuery,
+            origin: savedSearchOrigin(filters),
           }}
           onApplySearch={(saved) => {
             // Restore EVERY dimension the search was saved with. Anything left

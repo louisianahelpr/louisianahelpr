@@ -281,6 +281,17 @@ export const enJobsHelpr = {
   "jh.ap.payoutLater": "When you accept your first job, you'll set up where to get paid.",
   // Fix queue 1203 V-338: what the Available right now switch does before today's hours start.
   "jh.a.startsAtTurnOn": "Turn on to say you can take a job today. It turns off on its own at {time}.",
+  // Fix queue 12-03 Q4-36 (JOB-015, JOB-019, JOB-519, JOB-518).
+  "jh.f.withinPill": "Within {n} mi",
+  "jh.f.approxArea": "Measured from the middle of your parish. Allow location for an exact distance.",
+  "jh.f.within": "Showing jobs within {n} mi of you",
+  "jh.f.noLocationLine": "We can't see your location, so this list shows every distance.",
+  "jh.f.tryAgain": "Try again",
+  "jh.crew.label": "Crew",
+  "jh.crew.split": "Pay is split",
+  "jh.crew.note": "Each of you checks in and is paid on your own.",
+  "jh.series.eachVisitN": "for each visit · {n} visits",
+  "jh.series.eachVisit": "for each visit",
 } as const;
 
 addEnglish(enJobsHelpr);

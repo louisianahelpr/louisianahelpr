@@ -112,8 +112,9 @@ export function SectionSearchBar(props: { noun: string; home: string } & (FieldP
     iconOnClose.current = true;
     setOpened(false);
   };
+  // JOB-024: Enter (the keyboard's Search key) only drops the keyboard; the results stay and no sheet opens.
   return (
-    <form role="search" aria-label={label} data-section-search-bar="" data-open="" data-search-open="" onSubmit={(e) => e.preventDefault()}
+    <form role="search" aria-label={label} data-section-search-bar="" data-open="" data-search-open="" onSubmit={(e) => { e.preventDefault(); inputRef.current?.blur(); }}
       className={`${BAR} focus-within:ring-2 focus-within:ring-ring`}>
       <Search className="h-[18px] w-[18px] shrink-0 text-muted-foreground" aria-hidden />
       <span className="relative flex min-w-0 flex-1 items-center">

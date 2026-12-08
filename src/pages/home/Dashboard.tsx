@@ -126,7 +126,7 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
   // look through and step back out of, not a layout preference.
   const {
     savedJobIds, setSavedJobIds, dismissedJobIds, setDismissedJobIds, savedRead,
-  } = useDashboardSideQueries({ userId: user?.id, allJobs });
+  } = useDashboardSideQueries({ userId: user?.id, allJobs, feedComplete: !hasNextPage && !loading });
   const [savedOnly, setSavedOnly] = useState(false);
   const toggleSavedOnly = useCallback(() => setSavedOnly((v) => !v), []);
   const clearSavedOnly = useCallback(() => setSavedOnly(false), []);
@@ -304,7 +304,7 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
     <div ref={desktopStripRef} data-feed-strip="" className="flex items-center gap-1 shrink-0 pb-0.5">
       {/* FTU-0357: what is ON shows here on desktop too ("Saved ×"), so a narrowed list says why. */}
       <JobActiveFilters savedOn={savedOnly} onClearSaved={toggleSavedOnly}
-        category={filters.selectedCategory} onClearCategory={() => filters.setSelectedCategory(null)} />
+        category={filters.selectedCategory} onClearCategory={() => filters.setSelectedCategory(null)} filters={filters} />
       {filters.searchOpen && (
         <BrowseSearchBar filters={filters} className="ml-auto" />
       )}
@@ -334,7 +334,7 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
      removable chips ("Home ×", "Saved ×"), nothing at all while nothing is on. Guard: src/test/phoneCompactBrowse1125.test.tsx. */
   const phoneBrowseChips = isWebDesktop ? undefined : (
     <JobActiveFilters category={filters.selectedCategory} onClearCategory={() => filters.setSelectedCategory(null)}
-      savedOn={savedOnly} onClearSaved={toggleSavedOnly} />
+      filters={filters} savedOn={savedOnly} onClearSaved={toggleSavedOnly} />
   );
 
   const embeddedTitle = (

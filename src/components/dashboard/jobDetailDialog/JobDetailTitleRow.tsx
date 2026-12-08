@@ -3,6 +3,18 @@ import { Button } from "@/components/ui/button";
 import type { EnrichedJob } from "../types";
 import { JobPrice } from "../JobPrice";
 import { JobPriceTakeHome } from "../helprTakeHome";
+import { seriesVisitCount } from "@/lib/format";
+import { wordInLang } from "@/lib/i18n/inLang";
+
+/** JOB-518: under a repeating job's pay, "for each visit · 12 visits", so a Helpr never reads one visit's pay as the whole series. */
+function SeriesPerVisitNote({ job }: { job: EnrichedJob }) {
+  if (!job.is_recurring) return null;
+  const n = seriesVisitCount(job);
+  const line = n != null && n > 1
+    ? wordInLang("jh.series.eachVisitN", `for each visit · ${n} visits`, { n })
+    : wordInLang("jh.series.eachVisit", "for each visit");
+  return <p data-series-per-visit="" className="mt-1 text-right font-sans text-ds-12 text-muted-foreground">{line}</p>;
+}
 
 /* Moved verbatim from JobDetailDialog.tsx (Q806 god-component ratchet, a pure move: the sheet's DOM is byte-identical). */
 
@@ -95,6 +107,7 @@ export function JobDetailTitleRow({ hero, job, viewerUserId, descExpanded, setDe
           {viewerUserId && viewerUserId !== job.customer_id && (
             <div className="shrink-0 self-start pt-0.5" data-job-sheet-pay="">
               <JobPriceTakeHome job={job} bare />
+              <SeriesPerVisitNote job={job} />
             </div>
           )}
           {!(viewerUserId && viewerUserId !== job.customer_id) && (
@@ -107,6 +120,7 @@ export function JobDetailTitleRow({ hero, job, viewerUserId, descExpanded, setDe
               urgentFee={job.urgent_fee ?? 0}
               helpersNeeded={helpers} jobStatus={job.status} feeStamp={job} showBudget={!!viewerUserId && viewerUserId === job.customer_id} // J1: own job = the price set
             />
+            <SeriesPerVisitNote job={job} />
           </div>
           )}
         </div>

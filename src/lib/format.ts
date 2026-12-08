@@ -217,3 +217,11 @@ export function seriesSummary(job: SeriesFields): string | null {
   const until = last ? ` until ${formatShortDate(last)}` : "";
   return `${label}${count}${until}`;
 }
+
+/** JOB-518: how many visits a day-set series has (the same rule as seriesSummary), or null for a one-time job. */
+export function seriesVisitCount(job: SeriesFields): number | null {
+  const days = job.recurrence_days ?? [];
+  if (!job.date_needed || days.length === 0) return null;
+  const n = recurringVisitDates(job.date_needed, days, job.recurrence_weeks ?? 0).length;
+  return n > 0 ? n : null;
+}

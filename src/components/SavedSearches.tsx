@@ -81,6 +81,8 @@ interface Props {
     locationFilter: string;
     /** The browse search box (`?q=`), matched against title + description. */
     searchQuery: string;
+    /** JOB-009: the device position the radius ran from; saved so alerts and "N new" measure from it too. */
+    origin?: { lat: number; lng: number } | null;
   };
   userId: string;
   /** Called when the user clicks an existing saved search to apply it */
@@ -243,6 +245,10 @@ export function SavedSearches({
             location_keyword: null,
             query: currentFilters.searchQuery.trim() || null,
             notify_enabled: true,
+            // JOB-009: rounded to 2 places (about a mile), as createSavedSearch saves it; only with a radius.
+            ...(currentFilters.origin && parseNearbyFilter(currentFilters.locationFilter)
+              ? { origin_lat: Math.round(currentFilters.origin.lat * 100) / 100, origin_lng: Math.round(currentFilters.origin.lng * 100) / 100 }
+              : {}),
           })
           // Required by unwrapMutation: without it the affected-row count is
           // invisible and a silently-rejected insert reads as a success.

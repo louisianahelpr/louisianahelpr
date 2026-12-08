@@ -41,6 +41,8 @@ interface JobStatTilesProps {
    targets. */
 export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel }: JobStatTilesProps) => {
   const [showMap, setShowMap] = useState(false);
+  const isCrew = !!job.is_group_job && (job.helpers_needed ?? 0) > 1;
+  const crewLabel = wordInLang("jh.crew.label", "Crew");
   // auto-rows-fr + the last-child span keeps the final tile from sitting as a
   // lone full-width slab. With an ODD tile count (5 here: Where, Date, Time,
   // Estimated, Closes) a plain 2-col grid strands the last one; spanning it
@@ -154,19 +156,21 @@ export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel }: JobStat
           // It's a fact that changes the math a helper is reading right
           // above — the payout is the budget SPLIT this many ways — so it
           // belongs beside where/when, not buried in a status pill.
-          ...(job.is_group_job && (job.helpers_needed ?? 0) > 1
+          ...(isCrew
             ? [(() => {
                 // Q1464: a re-listed crew (Q1409) says its open spots, as the
                 // browse chip does, not the crew's size.
                 const open = openCrewSpots(job.helpers_needed, job.crew_spots_open);
                 return {
                 Icon: Users,
-                label: "Helprs",
+                // JOB-519: "Helprs" / "3 Helprs" explained nothing. It is a crew: the pay is split, and the line under
+                // this row says each member checks in and is paid on their own (no lead).
+                label: crewLabel,
                 // A bare number reads fine next to "Abbeville"/"Sat, Aug 29"
                 // (both nouns), but a bare "3" answers no visible question —
                 // the word makes it self-contained.
                 value: open != null ? `${open} spot${open === 1 ? "" : "s"} open` : `${job.helpers_needed} Helprs`,
-                sub: null,
+                sub: wordInLang("jh.crew.split", "Pay is split"),
                 href: null,
                 onClick: undefined,
                 expanded: undefined,
@@ -198,9 +202,9 @@ export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel }: JobStat
               }]
             : []),
         ];
-        // Where / Date / Time / Helprs are the compact row; the optional
+        // Where / Date / Time / Crew are the compact row; the optional
         // Estimated / Closes entries stay as tiles below it.
-        const ROW_LABELS = ["Where", "Date", "Time", "Helprs"];
+        const ROW_LABELS = ["Where", "Date", "Time", crewLabel];
         const rowItems = tiles.filter((t) => ROW_LABELS.includes(t.label));
         const tileItems = tiles.filter((t) => !ROW_LABELS.includes(t.label));
 
@@ -291,6 +295,11 @@ export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel }: JobStat
         return (
           <>
             {compactRow}
+            {isCrew && (
+              <p data-crew-note="" className="font-sans text-ds-13 text-muted-foreground">
+                {wordInLang("jh.crew.note", "Each of you checks in and is paid on your own.")}
+              </p>
+            )}
             {/* Replaces the old external-maps link — tapping "Where" reveals
                 the pin IN this sheet instead of leaving the page. */}
             {showMap && job.location ? <JobLocationPreview address={job.location} /> : null}

@@ -68,9 +68,10 @@ describe("A2-B6: a job's scope video travels with its photos", () => {
         if (/\bphotos\b/.test(m[2]) && /\bhelper_fee_percent\b/.test(m[2])) lists.push({ file, text: m[2] });
       }
     }
-    // useDashboardData, fetchJobForPin, QuickApplyHandler, guestJobsQuery, guestJobsPrefetch, useJobPage x2.
+    // useDashboardData, fetchJobForPin, QuickApplyHandler, useJobPage x2, and one more (6 measured 12-07).
     // (JobDetail left 10-31, JOBS-29: a guest's shared-link read is title, category, budget and town only.)
-    expect(lists.length, "photo-carrying job lists").toBeGreaterThan(6);
+    // (guestJobsQuery and guestJobsPrefetch left 12-07, JOB-014: a guest reads no photos and no scope video.)
+    expect(lists.length, "photo-carrying job lists").toBeGreaterThan(5);
     expect(lists.filter((l) => !/\bscope_video_url\b/.test(l.text)).map((l) => `${l.file}: ${l.text.slice(0, 50)}`)).toEqual([]);
   });
 

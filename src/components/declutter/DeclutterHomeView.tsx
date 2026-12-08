@@ -162,7 +162,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
   const openNudge = (id: string) => { setSuggestDrop(true); setManagingId(id); };
   usePriceNudgeLink(mine.data, openNudge);
   // FTU-0867 / FTU-1204: To do's "drops" row opens the first nudged listing; on the whole tab the To do card carries it.
-  const todoShowsNudge = useSellingNudge(mine.data, myDrops, mineIds.length, openNudge);
+  const nudge = useSellingNudge(mine.data, myDrops, mineIds.length, openNudge);
   // #18: "Take this item off sale?" asks in the app (ConfirmSheet), never window.confirm.
   const [asking, setAsking] = useState<DeclutterItem | null>(null);
   const takeDown = useMutation({
@@ -236,7 +236,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
       {haulOn && !haul.isError && <HaulAwayTooSoonTip rows={haul.data?.rows ?? []} isFree={(id) => freeIds.has(id)} />}
       {/* Polish audit 11-27 #11: the "drop the price?" nudge once above the list, not on every row. */}
       {!searching && !anySold && <SellingHowSteps />}
-      {!searching && <PriceNudgeSummary due={priceNudgeItems(list, myDrops.data)} onOpen={openNudge} hidden={todoShowsNudge} />}
+      {!searching && <PriceNudgeSummary due={priceNudgeItems(list, myDrops.data, nudge.ids)} onOpen={openNudge} hidden={nudge.onWholeTab} />}
       {/* Board 26: one card of rows; each row = thumb (the Browse card's photo or category icon), title, ONE status
           line, the price in money ink; the actions sit at the row's right end from sm up (owner 2026-10-28). */}
       <ul className="divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card" data-selling-list="">

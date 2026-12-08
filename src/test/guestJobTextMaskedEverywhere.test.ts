@@ -11,7 +11,8 @@
  * src/test/pglite/guestsReadMaskedJobText.pglite.mjs runs the masks themselves.
  *
  * @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql | 'title', CASE WHEN (SELECT auth.uid()) IS NULL THEN public.mask_guest_contact(j.title) ELSE j.title END, | 'title', j.title,
- * @mutate supabase/migrations/20261120221545_browse_and_detail_change_address_after_accept.sql |     CASE WHEN CURRENT_USER = 'anon'::name THEN public.mask_guest_contact(materials_note) ELSE materials_note END AS materials_note, |     materials_note,
+ * @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql |     CASE WHEN customer_id = auth.uid() THEN materials_note ELSE public.mask_guest_contact(materials_note) END AS materials_note, |     materials_note,
+ * @mutate supabase/migrations/20261208035957_job_text_masked_for_everyone_but_the_poster.sql |     public.mask_guest_contact(j.title) AS title, |     j.title AS title,
  * @mutate supabase/migrations/20261114234033_guests_read_masked_job_text.sql |           '[email hidden]', 'g'), |           '', 'g'),
  */
 import { readdirSync, readFileSync } from "node:fs";
@@ -53,13 +54,16 @@ describe("a guest never reads contact details typed into a job (F268a follow-up)
 
   it("each reads the title through mask_guest_contact for a caller with no session", () => {
     const raw = readers.filter((r) => {
-      // ranked reads j.title into a CTE and masks the CTE's title on the way out.
-      const masked = /auth\.uid\(\)\)?\s+IS\s+NULL\s+THEN\s+public\.mask_guest_contact\((?:j\.)?title\)/i.test(r.body);
+      // ranked reads j.title into a CTE and masks the CTE's title on the way out. JOB-154 (20261208035957): ranked and
+      // the map mask the title for EVERY caller (they never list the caller's own jobs), which covers a guest too.
+      const masked = /auth\.uid\(\)\)?\s+IS\s+NULL\s+THEN\s+public\.mask_guest_contact\((?:j\.)?title\)/i.test(r.body)
+        || /(?:SELECT\s+id,|,)\s*public\.mask_guest_contact\((?:j\.)?title\)\s+AS\s+title\b/i.test(r.body);
       return !masked;
     });
     expect(raw.map((r) => `${r.name} (${r.file})`), "anon-callable job readers that hand a guest the raw title").toEqual([]);
   });
 
+  // JOB-154 (20261208035957): masked for everyone but the poster, which is anon and every member who did not post it.
   it("open_jobs_browse masks every free-text field for anon", () => {
     let view = "";
     for (const f of files) {
@@ -69,7 +73,7 @@ describe("a guest never reads contact details typed into a job (F268a follow-up)
     }
     expect(view.length).toBeGreaterThan(1000);
     for (const col of ["title", "description", "special_requirements", "materials_note"]) {
-      expect(view, col).toContain(`CASE WHEN CURRENT_USER = 'anon'::name THEN public.mask_guest_contact(${col}) ELSE ${col} END AS ${col}`);
+      expect(view, col).toContain(`CASE WHEN customer_id = auth.uid() THEN ${col} ELSE public.mask_guest_contact(${col}) END AS ${col}`);
     }
   });
 

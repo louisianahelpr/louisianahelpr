@@ -2,7 +2,7 @@ import { ApplicantIdNote } from "./applicantsPanel/ApplicantIdNote";
 import { ApplicantMoreMenu } from "./applicantsPanel/ApplicantMoreMenu";
 import { jobDayLabel } from "@/lib/jobDateWindow";
 import { ApplicantSuggestedTime } from "./applicantsPanel/ApplicantSuggestedTime";
-import { Fragment, useState, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { formatName } from "@/lib/utils";
@@ -29,30 +29,12 @@ import { MessageApplicantButton, canMessageApplicant } from "@/components/jobs/M
 import { ApplicantAvailableNow } from "./applicantsPanel/ApplicantAvailableNow";
 import { ApplicantNeighborHires } from "./applicantsPanel/ApplicantNeighborHires";
 import { ApplicantPrivateNote } from "./applicantsPanel/ApplicantPrivateNote";
+import { ApplicantNote } from "./applicantsPanel/ApplicantNote";
 import { ApplicantsDesktopTable, useApplicantsTable } from "./applicantsPanel/ApplicantsDesktopTable";
 import { ApplicantsNextStep } from "./applicantsPanel/ApplicantsNextStep";
 import type { ApplicantsPanelProps } from "./applicantsPanel/applicantsPanelProps";
 import { useEscapeClosesApplicants } from "./applicantsPanel/useEscapeClosesApplicants";
 import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
-
-/** Trust signals include a raw rating string like "4.9★" (applicantScoring.ts),
-    which a screen reader reads literally as "black star" — meaningless next to
-    the number. The glyph is decorative (the number already carries the
-    information), so it's hidden from assistive tech and an sr-only "stars"
-    gives the row an accessible name; sighted users still see "4.9★" exactly
-    as before. Non-rating signals (job counts, repeat-hire %, etc.) render
-    unchanged. */
-function renderTrustSignal(signal: string) {
-  const ratingMatch = /^(\d+(?:\.\d+)?)★$/.exec(signal);
-  if (!ratingMatch) return signal;
-  return (
-    <>
-      {ratingMatch[1]}
-      <span aria-hidden="true">★</span>
-      <span className="sr-only"> stars</span>
-    </>
-  );
-}
 
 export function ApplicantsPanel({
   selectedJob,
@@ -258,7 +240,7 @@ export function ApplicantsPanel({
                     onDecline={(a) => { setDeclineTarget(a); setDeclineNote(""); setDeclineReason(null); }} />
                 )}
                 {/* Applicant cards (below 1280px) */}
-                {!wide && sortedApplications.slice(0, shown).map(({ app, signals, neighborCount, distanceBand, promotedByTier }) => {
+                {!wide && sortedApplications.slice(0, shown).map(({ app, neighborCount, distanceBand, promotedByTier }) => {
                   const helperTier = (app.profiles?.subscription_tier ?? "free") as string;
                   // Derived from the shared badge table, so Plus gets the same
                   // halo as Pro instead of none at all (CC-019).
@@ -267,9 +249,6 @@ export function ApplicantsPanel({
                   const helperName = formatName(app.profiles?.full_name, "Helpr");
                   const helperInitials = helperInitialsFrom(helperName);
                   const isTopPick = applicantSort === "recommended" && app.helper_id === topHelperIdByScore && applications.length > 1;
-                  // Show up to 3 trust signals as inline text (scoring signals
-                  // already include the neighbor signal when neighborCount > 0)
-                  const visibleSignals = signals.slice(0, 3);
 
                   return (
                     <div key={app.id}>
@@ -438,20 +417,8 @@ export function ApplicantsPanel({
                               they were squeezed into the column beside the icons). `order-1` puts them above a
                               pending phone card's Hire row (`order-2`), which also sits in this wrapping row. */}
                           <div className="basis-full min-w-0 order-1" data-applicant-details="">
-                              {/* Trust signals row */}
-                              {visibleSignals.length > 0 && (
-                                <p
-                                  className="font-sans mt-0.5 leading-snug text-ds-12"
-                                  style={{ color: "hsl(var(--olivewood) / 0.80)" }}
-                                >
-                                  {visibleSignals.map((s, i) => (
-                                    <Fragment key={i}>
-                                      {i > 0 && " · "}
-                                      {renderTrustSignal(s)}
-                                    </Fragment>
-                                  ))}
-                                </p>
-                              )}
+                              {/* FTU-0239: no scoring-signals line here. It said the rating, jobs and repeat hires a second
+                                  time, with numbers that didn't match the trust line. The signals still rank the list. */}
                               <ApplicantTrustLine helperId={app.helper_id} helperIds={applications.map((a) => a.helper_id)} />
                               {/* The bid pill and inline counter-offer form used
                                   to sit here, on accept_bids jobs only. Bidding
@@ -499,12 +466,7 @@ export function ApplicantsPanel({
                                     Keep the conversation on Helpr so your payment stays protected.
                                   </p>
                                 ) : (
-                                  <p
-                                    className="font-sans text-ds-13 leading-snug line-clamp-2 mt-1"
-                                    style={{ color: "hsl(var(--ink-deep) / 0.72)" }}
-                                  >
-                                    "{app.message}"
-                                  </p>
+                                  <ApplicantNote message={app.message ?? ""} quoted clampClass="line-clamp-2" className="font-sans text-ds-13 leading-snug mt-1" />
                                 )
                               )}
                           </div>

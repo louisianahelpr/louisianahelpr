@@ -133,10 +133,10 @@ describe("Q4-18 second pass: the card and the admin case", () => {
     shown.unmount();
   });
 
-  it("DEC-174: the seller's cancelled note and ended row say the card fee comes out of the next payout", async () => {
+  it("DEC-174: the seller's cancelled note and ended row say the amount owed comes out of the next payout", async () => {
     state.debts = new Map([["o1", 310]]);
     render(wrap(<CancelledOrderNote side="seller" userId="s1" orderId="o1" itemIds={["i1"]} />));
-    expect(await screen.findByText(/The \$3\.10 card fee for it comes out of your next Declutter payout\./)).toBeTruthy();
+    expect(await screen.findByText(/\$3\.10 for it comes out of your next Declutter payout\./)).toBeTruthy();
     cleanup();
     const line = {
       line_id: "l1", item_id: "i1", item_title: "Wicker basket", my_side: "seller", seller_id: "s1", price_cents: 2000,
@@ -144,10 +144,10 @@ describe("Q4-18 second pass: the card and the admin case", () => {
       premium_cents: 150, total_cents: 2150, porch_ok: true,
     } as unknown as CartLine;
     render(wrap(<ul><EndedSaleRows lines={[line]} /></ul>));
-    expect(await screen.findByText(/The \$3\.10 card fee for it comes out of your next Declutter payout\./)).toBeTruthy();
+    expect(await screen.findByText(/\$3\.10 for it comes out of your next Declutter payout\./)).toBeTruthy();
   });
 
-  it("DEC-174: a refunded paid order's ended line says how much comes back, and a no-show says the fee and the strike", () => {
+  it("DEC-174: a refunded paid order's ended line says how much comes back, and a no-show says the strike", () => {
     const line = {
       line_id: "l1", item_id: "i1", item_title: "Wicker basket", my_side: "buyer", seller_id: "s1", price_cents: 2000,
       status: "missed", checkout_by: null, order_id: "o1", order_status: "refunded", handover: "porch",
@@ -156,7 +156,8 @@ describe("Q4-18 second pass: the card and the admin case", () => {
     const { container, rerender } = render(<ul><EndedLine line={line} back={2000} /></ul>);
     expect(container.textContent).toContain("This sale was cancelled. $20 is coming back to you the way you paid.");
     rerender(<ul><EndedLine line={line} back={2000} struck /></ul>);
-    expect(container.textContent).toContain("The fee isn't refunded, and this counted as a strike.");
+    expect(container.textContent).toContain("is coming back to you the way you paid. This counted as a strike.");
+    expect(container.textContent).not.toMatch(/fee/i);
     rerender(<ul><EndedLine line={{ ...line, status: "cancelled_by_seller" }} back={2150} /></ul>);
     expect(container.textContent).toContain("The seller cancelled this sale. $21.50 is coming back to you the way you paid.");
   });
@@ -173,6 +174,9 @@ describe("Q4-18 second pass: the card and the admin case", () => {
         expect(es[k], k).toBeTruthy();
         expect(es[k]).not.toBe(en[k]);
         expect(en[k]).not.toMatch(/—|!/);
+        // Owner 2026-10-25: members never see a fee name, only the amount.
+        expect(en[k], k).not.toMatch(/\bfees?\b/i);
+        expect(es[k], k).not.toMatch(/comisi[oó]n|tarifa|cargo/i);
       }
     }
   });

@@ -70,12 +70,12 @@ function show(ended: CartLine[], back: Map<string, number>) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(<MemoryRouter><QueryClientProvider client={qc}><BuyingDash todo={null} /></QueryClientProvider></MemoryRouter>);
 }
-const STRUCK = "The fee isn't refunded, and this counted as a strike.";
+const STRUCK = "the way you paid. This counted as a strike.";
 const rowOf = (c: HTMLElement, title: string) => [...c.querySelectorAll("[data-ended-line]")].find((li) => li.textContent?.includes(title));
 
 afterEach(() => { cleanup(); db.rows = []; });
 
-describe("DEC-174: a paid order closed as the buyer's no-show says the fee and the strike on the Buying tab", () => {
+describe("DEC-174: a paid order closed as the buyer's no-show says the amount back and the strike on the Buying tab", () => {
   it("both lines of the no-show order say it, read from the order's 'not_picked_up' strike; a no-fault close does not", async () => {
     // o1 (two lines) was closed as the buyer's no-show: one strike, saved against its first line l1.
     // o2 was closed with no fault (admin_no_fault): its line is 'missed' and refunded too, with no strike.

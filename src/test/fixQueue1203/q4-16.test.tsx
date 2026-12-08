@@ -14,9 +14,9 @@
  * @mutate supabase/migrations/20261203212205_open_job_move_needs_two_hours.sql |   BEFORE UPDATE OF date_needed, start_time, date_window_end ON public.jobs |   BEFORE UPDATE OF title ON public.jobs
  * @mutate src/components/messages/chatView/DealCard.tsx |   if (keyboardOpen && !shownOverKeyboard) { |   if (false) {
  * @mutate src/components/messages/posterJobsWithManyThreads.ts | .filter(([, n]) => n > 1) | .filter(([, n]) => n > 99)
- * @mutate src/lib/messageScanner.ts | const hints = contactType ? content.match(CONTACT_HINT_PHRASES) : null; | const hints = null as RegExpMatchArray | null;
+ * @mutate src/lib/messageScanner.ts | const hints = contactType ? content.match(CONTACT_HINT_PHRASES) : null; | const hints = contactType ? null : null;
  * @mutate src/components/messages/ChatView.tsx |     if (violations.length > 0) { setEditViolations(violations); return; } |     void violations;
- * @mutate src/components/richMessageInput/ComposerField.tsx |         if (!desktop || e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return; |         if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+ * @mutate src/components/richMessageInput/ComposerField.tsx |         e.preventDefault();\n        onSendKey(); |         e.preventDefault();
  * @mutate src/components/messages/ConversationRowLongPress.tsx |         if (!fired.current) return; |         return;
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";

@@ -374,7 +374,7 @@ const AdminSupport = () => {
     setUpdating(null);
   };
 
-  const { closeOrDraft, openWithFor } = useSupportCloseDraft({ replyCount: (id) => (replies.isError || repliesPending(id) ? null : repliesFor(id).length), close: (id, status) => void updateStatus(id, status) });
+  const { closeOrDraft, openWithFor, afterSent, closeLabel } = useSupportCloseDraft({ replyCount: (id) => (replies.isError || repliesPending(id) ? null : repliesFor(id).length), close: (id, status) => void updateStatus(id, status) });
   return (
     <AdminViewShell>
       {/* Real Title Case text rather than CSS `capitalize` over the lowercase
@@ -526,7 +526,7 @@ const AdminSupport = () => {
                   canResolve={ticket.status === "pending"}
                   byEmailOnly={!!guest}
                   disabledReason={ticket.reporter_id || guest ? undefined : "This member deleted their account, so there is no one to reply to."}
-                  onSent={afterReply}
+                  onSent={(closed) => { afterReply(); afterSent(ticket.id, closed); }}
                   openWith={openWithFor(ticket.id)}
                 />
 
@@ -538,14 +538,14 @@ const AdminSupport = () => {
                       onClick={() => closeOrDraft(ticket.id, !!ticket.reporter_id || !!guest, "dismissed")}
                       disabled={updating === ticket.id}
                     >
-                      Dismiss
+                      {closeLabel(ticket.id, "dismissed")}
                     </Button>
                     <Button
                       size="sm"
                       onClick={() => closeOrDraft(ticket.id, !!ticket.reporter_id || !!guest, "resolved")}
                       disabled={updating === ticket.id}
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Resolve
+                      <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> {closeLabel(ticket.id, "resolved")}
                     </Button>
                   </div>
                 )}

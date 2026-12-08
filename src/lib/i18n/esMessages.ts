@@ -286,4 +286,8 @@ export const esMessages: Record<keyof typeof enMessages, string> = {
   "msg.notifWaitingN": "Tiene {n} notificaciones nuevas.",
   "msg.seeNotifications": "Ver notificaciones",
   "msg.vd.l.contact": "Parece información de contacto",
+  "msg.dc.reviewApp": "Revisar la solicitud de {first}",
+  "msg.dc.reviewTheirApp": "Revisar su solicitud",
+  "msg.nonePinnedPhone": "No hay conversaciones fijadas. Mantenga presionada una y toque Fijar. También puede deslizarla a la derecha.",
+  "msg.noneHiddenPhone": "No hay nada archivado. Mantenga presionada una conversación y toque Archivar, o deslícela a la izquierda. Puede recuperarla cuando quiera.",
 };

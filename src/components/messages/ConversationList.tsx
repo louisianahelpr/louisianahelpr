@@ -58,7 +58,7 @@ export function ConversationList({
   inboxLead = null,
   archivedView = false,
   onArchivedViewChange,
-  onDeleteForMe,
+  onDeleteForMe, rowMute,
 }: ConversationListProps) {
   const {
     navigate, isWebDesktop, searchOnOwnLine, showAllConvos, setShowAllConvos, selectMode, selectedKeys,
@@ -532,7 +532,7 @@ export function ConversationList({
       openConvo={openConvo}
       toggleSelect={toggleSelect}
       handleArchive={handleArchive}
-      onDeleteForMe={onDeleteForMe}
+      onDeleteForMe={onDeleteForMe} rowMute={rowMute}
       handleTogglePin={handleTogglePin}
       setShowAllConvos={setShowAllConvos}
       hasThreads={hasThreads}

@@ -561,4 +561,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "sec.changeEmail": "Cambiar correo",
   "sec.changePassword": "Cambiar contraseña",
   "sim.connect": "Conectar",
+  // Fix queue 1203 FTU-0679 / FTU-1370: the gift recipient search tells two people with one name apart.
+  "gc.rp.since": "desde {date}",
+  "gc.rp.checkPerson": "Revise que sea la persona correcta antes de pagar.",
 };

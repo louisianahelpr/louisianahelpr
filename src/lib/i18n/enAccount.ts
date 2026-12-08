@@ -600,6 +600,9 @@ export const enAccount = {
   "sec.changeEmail": "Change email",
   "sec.changePassword": "Change password",
   "sim.connect": "Connect",
+  // Fix queue 1203 FTU-0679 / FTU-1370: the gift recipient search tells two people with one name apart.
+  "gc.rp.since": "since {date}",
+  "gc.rp.checkPerson": "Check it's the right person before you pay.",
 } as const;
 
 addEnglish(enAccount);

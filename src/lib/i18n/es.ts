@@ -239,7 +239,7 @@ export const es: Record<MsgKey, string> = {
   "login.differentAccount": "Usar otra cuenta",
   "login.confirmEmailFirst": "Confirme su correo primero. El enlace está en su bandeja de entrada.",
   "login.mfaCheckFailed": "No pudimos verificar su configuración de seguridad. ¿Lo intenta de nuevo?",
-  "login.tooManyAttempts": "Demasiados intentos. Espere {minutes} min, o restablezca su contraseña ahora.",
+  "login.tooManyAttempts": "Demasiados intentos. Inténtelo de nuevo en {minutes} min.",
   "login.mfaWrongCode": "Ese código no coincide. Revise su app e inténtelo de nuevo.",
   "login.noMatch": "Ese correo y esa contraseña no coinciden con ninguna cuenta.",
   "login.newToHelpr": "¿Es nuevo en Louisiana Helpr?",
@@ -318,7 +318,7 @@ export const es: Record<MsgKey, string> = {
   "signup.emailToast": "Escriba su correo electrónico.",
   "signup.termsToast": "Marque la casilla para aceptar los términos y las reglas de la plataforma.",
   "signup.ageToast": "Marque la casilla para confirmar que tiene 18 años o más.",
-  "signup.tooManyAttempts": "Espere {seconds} s y vuelva a intentarlo.",
+  "signup.tooManyAttempts": "Demasiados intentos. Inténtelo de nuevo en {seconds} s.",
   "signup.passwordPwned": "Esta contraseña ha aparecido en {count} filtraciones de datos conocidas. Por favor, elija otra contraseña.",
   "signup.finishFailed": "No pudimos terminar de configurar su perfil.",
   "signup.accountCreatedConfirm": "Su cuenta ya está creada: confirme su correo electrónico y luego inicie sesión para terminar.",
@@ -986,4 +986,7 @@ export const es: Record<MsgKey, string> = {
   "profileGate.settingUpBody": "Esto toma unos segundos.",
   "profileGate.slow": "Esto está tardando más de lo normal.",
   "profileGate.tryAgain": "Intentar otra vez",
+  // Fix queue 12-03 Q4-14 review: appended, never reworded.
+  "login.tooManyTries": "Demasiados intentos. Espere {minutes} min, o restablezca su contraseña ahora.",
+  "signup.pleaseWait": "Espere {seconds} s y vuelva a intentarlo.",
 };

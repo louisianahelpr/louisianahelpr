@@ -200,7 +200,7 @@ const Signup = () => {
     if (elapsed < SIGNUP_COOLDOWN_MS) {
       const secsLeft = Math.ceil((SIGNUP_COOLDOWN_MS - elapsed) / 1000);
       hapticError();
-      setFormError(t("signup.tooManyAttempts", { seconds: secsLeft }));
+      setFormError(t("signup.pleaseWait", { seconds: secsLeft }));
       setLoading(false);
       return;
     }

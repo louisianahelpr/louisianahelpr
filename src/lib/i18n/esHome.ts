@@ -31,7 +31,7 @@ export const esHome: Record<keyof typeof enHome, string> = {
   "home.comingUpFailedBody": "Revise su conexión e intente de nuevo.",
   "home.comingUp": "Lo que viene",
   "home.nothingElse": "No hay nada más reservado.",
-  "home.nothingYet": "Todavía no hay nada reservado.",
+  "home.nothingYet": "Todavía no hay nada programado.",
   "home.cu.postJob": "Publicar un trabajo",
   "home.cu.findWork": "Buscar trabajo",
   "home.yourSections": "Sus secciones",
@@ -125,4 +125,5 @@ export const esHome: Record<keyof typeof enHome, string> = {
   "home.c.openJob": "1 trabajo abierto",
   "home.onWaySince": "En camino desde las {time}",
   "home.arrivedAt": "Llegó a las {time}",
+  "home.cu.sellItem": "Vender algo",
 };

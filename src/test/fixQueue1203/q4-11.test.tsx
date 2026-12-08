@@ -17,6 +17,12 @@
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {!inCard && <p className="text-sm">{line}</p>} |       {<p className="text-sm">{line}</p>}
  * @mutate src/lib/declutter/deliveryHeadStep.ts |   if (task.status === "open" && task.open_until) return | if (false) return
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   return t.payout_status != null && typeof t.amount_cents === "number" ? t.amount_cents : t.take_home_cents; |   return t.take_home_cents;
+ * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |               {tl("ddw.open.accept")} |               Accept delivery
+ * @mutate src/components/declutter/GoOnlineCard.tsx | <h2 className="text-base font-semibold">{tl("ddw.on.title")}</h2> | <h2 className="text-base font-semibold">Go online for deliveries</h2>
+ * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |     line = tr("ddw.v.unfilled"); |     line = "No Helpr took this delivery. What you paid for delivery was refunded.";
+ * @mutate src/components/declutter/DeliveryRoute.tsx | <h2 className="text-base font-semibold">{t("ddw.route.title")}</h2> | <h2 className="text-base font-semibold">Your route</h2>
+ * @mutate src/lib/declutter/cantFinishWords.ts |       return t("ddv.q11.cfRetry", { who }); |       return `${who} is trying the delivery once more.`;
+ * @mutate src/components/declutter/DeliveryTalk.tsx | <SheetHero title={tr("ddw.talk.title")} /> | <SheetHero title="Message about this delivery" />
  * @mutate src/components/declutter/BuyingOrders.tsx | view.facts.handover === "delivery" && !view.facts.cancelled && !view.facts.done && orderStepAt(view.facts) <= 1 && <p | false && <p
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -107,6 +113,10 @@ import { esIdentity } from "@/lib/i18n/esIdentity";
 import { setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
 import { sellerPayoutRule } from "@/lib/declutter/sellerPayoutRule";
 import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
+import { enDeclDeliver } from "@/lib/i18n/enDeclDeliver";
+import { esDeclDeliver } from "@/lib/i18n/esDeclDeliver";
+import ts from "typescript";
+import { cantFinishLine } from "@/lib/declutter/cantFinishWords";
 
 const realAcceptTask = (api as unknown as { realAcceptTask: typeof api.acceptTask }).realAcceptTask;
 
@@ -465,6 +475,7 @@ describe("Q4-62: Helpr delivery and seller delivers (part 2)", () => {
     const opts = vi.mocked(toast.success).mock.calls[0][1] as unknown as { action: { onClick: () => void } };
     const route = document.createElement("section");
     route.setAttribute("aria-label", "Your route");
+    route.setAttribute("data-your-route", "");
     const scrolled = vi.fn();
     route.scrollIntoView = scrolled;
     document.body.appendChild(route);
@@ -486,6 +497,147 @@ describe("Q4-62: Helpr delivery and seller delivers (part 2)", () => {
       expect(esDeclSell[k], k).toBeTruthy();
       expect(enDeclSell[k], k).not.toMatch(/—/);
       expect(esDeclSell[k], k).not.toMatch(/—/);
+    }
+  });
+});
+
+/**
+ * FTU-0990 + FTU-1269 (Q4-11): the Deliver tab and the delivery cards were half translated. Only the explainer, vehicle
+ * form and list headings were in the dictionaries; every step after them was hard-coded English. The words now come
+ * from enDeclDeliver / esDeclDeliver (and enDeclSell's ddv.q11.* for the shared line helpers).
+ */
+const DELIVERY_FILES = [
+  "src/components/declutter/DeclutterDeliveryViews.tsx",
+  "src/components/declutter/DeliverOpenTaskRow.tsx",
+  "src/components/declutter/GoOnlineCard.tsx",
+  "src/components/declutter/DeliveryRoute.tsx",
+  "src/components/declutter/DeliveryRouteMap.tsx",
+  "src/components/declutter/StopActions.tsx",
+  "src/components/declutter/RouteSuggestions.tsx",
+  "src/components/declutter/DeliveryCantFinish.tsx",
+  "src/components/declutter/DeclutterNoHelpr.tsx",
+  "src/components/declutter/DeliveryRaisePanel.tsx",
+  "src/components/declutter/DeliveryTipPanel.tsx",
+  "src/components/declutter/DeliveryTalk.tsx",
+  "src/components/declutter/DeliveryLiveMap.tsx",
+  "src/components/declutter/DeclutterAddHelpr.tsx",
+  "src/components/declutter/DeliveryTaskPhotos.tsx",
+  "src/components/declutter/useTaskSteps.ts",
+  "src/components/declutter/SellerMoveHelprPickup.tsx",
+  "src/lib/declutter/cantFinishWords.ts",
+  "src/lib/declutter/stillInHand.ts",
+];
+
+/** Attributes a member reads or hears; their plain strings are always English left behind. */
+const USER_ATTRS = new Set(["title", "label", "aria-label", "ariaLabel", "confirmLabel", "cancelLabel", "placeholder", "alt"]);
+/** Attributes that never carry words (styling, ids, routes). */
+const CODE_ATTRS = /^(className|data-|id$|htmlFor|to$|href|testId|variant|size|type|key|role|inputMode|target|rel|name|side|stage|aria-labelledby|aria-describedby)/;
+
+/** Looks like a sentence or a phrase: mostly plain words, at least two of them. */
+function prose(s: string): boolean {
+  const words = s.trim().split(/\s+/).filter(Boolean);
+  if (words.length < 2 || /[{}<>=;]/.test(s)) return false;
+  const plain = words.filter((w) => /^["'(]?[A-Za-z][A-Za-z']*[.,?!:)"']*$/.test(w) || w === "X");
+  return plain.filter((w) => w !== "X").length >= 2 && plain.length / words.length >= 0.6;
+}
+
+/** Hard-coded English a member would read: JSX text, user-facing attributes, and sentence strings and templates. */
+function englishLeft(source: string, file = "x.tsx"): string[] {
+  const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, file.endsWith(".ts") ? ts.ScriptKind.TS : ts.ScriptKind.TSX);
+  const hits: string[] = [];
+  const skipped = (n: ts.Node): boolean => {
+    for (let p: ts.Node | undefined = n.parent; p; p = p.parent) {
+      if (ts.isImportDeclaration(p) || ts.isExportDeclaration(p)) return true;
+      if (ts.isJsxAttribute(p)) return CODE_ATTRS.test(p.name.getText(sf));
+      if (ts.isCallExpression(p) && /^(console\.\w+|t|tl|tr|tw)$/.test(p.expression.getText(sf))) return true;
+      if (ts.isNewExpression(p) && p.expression.getText(sf) === "Error") return true;
+      if (ts.isPropertyAssignment(p) && /^(queryKey|meta)$/.test(p.name.getText(sf))) return true;
+    }
+    return false;
+  };
+  const visit = (n: ts.Node) => {
+    if (ts.isJsxText(n)) {
+      const s = n.getText(sf).trim();
+      if (/[A-Za-z]{2,}/.test(s)) hits.push(s);
+    } else if (ts.isJsxAttribute(n) && USER_ATTRS.has(n.name.getText(sf)) && n.initializer && ts.isStringLiteral(n.initializer) && /[A-Za-z]{2,}/.test(n.initializer.text)) {
+      hits.push(n.initializer.text);
+    } else if ((ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) && !ts.isJsxAttribute(n.parent) && prose(n.text) && !skipped(n)) {
+      hits.push(n.text);
+    } else if (ts.isTemplateExpression(n)) {
+      const text = [n.head.text, ...n.templateSpans.map((sp) => ` X ${sp.literal.text}`)].join("");
+      if (prose(text) && !skipped(n)) hits.push(text);
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(sf);
+  return hits;
+}
+
+describe("Q4-11: the delivery flow reads Spanish in Spanish (FTU-0990 + FTU-1269)", () => {
+  it("FTU-0990 + FTU-1269: no hard-coded English is left in the delivery screens and their line helpers", () => {
+    // The scanner itself catches each shape it looks for.
+    expect(englishLeft('const a = <p className="x">Your route</p>;')).toEqual(["Your route"]);
+    expect(englishLeft('toast("Picked up. The buyer is told.");')).toHaveLength(1);
+    expect(englishLeft("const f = (who: string) => `${who} is trying the delivery once more.`;")).toHaveLength(1);
+    expect(englishLeft('const a = <ErrorState title="Retry" />;')).toEqual(["Retry"]);
+    expect(englishLeft('const a = <p className="text-sm font-semibold">{t("ddw.route.title")}</p>;')).toEqual([]);
+    expect(englishLeft('const pill = "inline-flex min-h-9 items-center gap-1.5 rounded-full";')).toEqual([]);
+    expect(DELIVERY_FILES.length).toBeGreaterThan(15);
+    const left = DELIVERY_FILES.flatMap((f) => englishLeft(src(f), f).map((h) => `${f}: ${h}`));
+    expect(left).toEqual([]);
+  });
+
+  it("FTU-0990 + FTU-1269: every delivery word has a Spanish twin, in plain words", () => {
+    const keys = Object.keys(enDeclDeliver) as (keyof typeof enDeclDeliver)[];
+    expect(keys.length).toBeGreaterThan(200);
+    const same: string[] = [];
+    for (const k of keys) {
+      expect(esDeclDeliver[k], k).toBeTruthy();
+      expect(`${enDeclDeliver[k]} ${esDeclDeliver[k]}`, k).not.toMatch(/—/);
+      // Every {name} the English fills is filled in the Spanish too.
+      const vars = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join(",");
+      expect(vars(esDeclDeliver[k]), k).toBe(vars(enDeclDeliver[k]));
+      if (enDeclDeliver[k].length > 8 && esDeclDeliver[k] === enDeclDeliver[k]) same.push(k);
+    }
+    expect(same).toEqual([]);
+    const q11 = Object.keys(enDeclSell).filter((k) => k.startsWith("ddv.q11.")) as (keyof typeof enDeclSell)[];
+    expect(q11.length).toBeGreaterThan(10);
+    for (const k of q11) expect(esDeclSell[k], k).toBeTruthy();
+  });
+
+  it("FTU-0990 + FTU-1269: a Spanish Helpr reads the open delivery card in Spanish, from its label to Accept", async () => {
+    state.open = [OPEN];
+    try {
+      setLang("es");
+      await act(async () => { await ensureLangLoaded(); });
+      const { container } = show(<DeliverView />);
+      await screen.findByText("Lamp");
+      expect(screen.getByText(esDeclDeliver["ddw.open.kind"])).toBeInTheDocument();
+      expect(screen.getByText(esDeclDeliver["ddw.size.small"])).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: esDeclSell["ddv.q4.chooseTime"] }));
+      expect(await screen.findByRole("button", { name: esDeclDeliver["ddw.open.accept"] })).toBeInTheDocument();
+      const text = `${container.textContent ?? ""} ${Array.from(container.querySelectorAll("[aria-label]")).map((e) => e.getAttribute("aria-label")).join(" ")}`;
+      const english = Object.values(enDeclDeliver).filter((s) => s.length >= 8 && !s.includes("{"));
+      expect(english.filter((s) => text.includes(s))).toEqual([]);
+      expect(text).not.toMatch(/Accept delivery|Helpr delivery|What you're carrying|Pick up by/);
+    } finally {
+      __resetLangForTests();
+    }
+  });
+
+  it("FTU-0990 + FTU-1269: a Spanish buyer reads the booked delivery panel and the can't-finish line in Spanish", async () => {
+    state.view = { ...VIEW, status: "accepted", pickup_slot_start: "2099-10-20T15:00:00Z", accepted_at: "2099-10-19T15:00:00Z", helpr_first_name: "Yusef" };
+    try {
+      setLang("es");
+      await act(async () => { await ensureLangLoaded(); });
+      const { container } = show(<OrderDeliveryPanel taskId="t1" side="buyer" orderId="o1" />);
+      expect(await screen.findByText(/^Yusef lo recoge donde el vendedor el /)).toBeInTheDocument();
+      expect(screen.getByText(/^Yusef tomó la entrega/)).toBeInTheDocument();
+      expect(container.textContent).not.toMatch(/picks it up|took the delivery|Large \(needs a truck\)/);
+      const line = cantFinishLine({ ...(VIEW as unknown as TaskView), stuck_stage: "retrying" } as TaskView, "buyer", "Yusef");
+      expect(line).toBe("Yusef está intentando la entrega una vez más.");
+    } finally {
+      __resetLangForTests();
     }
   });
 });

@@ -258,6 +258,10 @@ const POSTER_FIXTURES: Record<
   crew_overdue: {
     job: job({ status: "in_progress", helper_id: null, is_group_job: true, date_needed: YESTERDAY }),
   },
+  /* JOB-502: a member waits on the poster's Confirm arrived / Confirm work (the server's crew_poster_move_due). */
+  crew_confirm: {
+    job: job({ status: "in_progress", helper_id: null, is_group_job: true, date_needed: TODAY, crew_poster_move_due: true }),
+  },
   approve: {
     job: job({
       status: "in_progress", helper_id: HELPER, date_needed: TODAY,

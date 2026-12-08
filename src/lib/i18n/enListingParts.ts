@@ -26,7 +26,7 @@ export const enListingParts = {
   "lp.afNever": "It won't become free on its own.",
   "lp.afExplainer": "If it hasn't sold by day {n}, it becomes free: people nearby ask for it, you pick who gets it, and they pick it up from your porch. Already past day {n}? It becomes free tonight.",
   "lp.afSaved": "If it hasn't sold by day {n}, it becomes free.",
-  "lp.afWins": "This wins over a stopped price: on day {n} it's free.",
+  "lp.afWins": "This happens even if you turned price drops off: on day {n} it's free.",
   "lp.life": "30 days. If it hasn't sold, it goes back up by itself up to 3 more times (about 4 months). We'll remind you before each round ends.",
   "lp.lifeKeepUp": "Until it sells. We put it back up every 30 days, so you don't have to.",
   "lp.dropsSwitch": "Lower the price over time",
@@ -600,6 +600,13 @@ export const enListingParts = {
   "lp.ld.dropExample": "Example: a {price} item goes to {first} the first evening and never goes below {lowest}.",
   "lp.sr.dropsStartDollars": "Your price drops {step} each evening it doesn't sell, never below {floor}",
   "lp.sr.dropsFloorDollars": "{step} less each evening, lowest {floor}",
+  // Fix queue 12-03 Q3-38 (V-239): the hours show before a day is picked
+  "lp.pt.firstHours": "Hours for the days you pick:",
+  // FTU-0853 / FTU-1776 (fix queue 12-03 Q3-43): Manage listing regrouped, the less-used rows under Selling extras.
+  "lp.m.gOffers": "Offers and trades",
+  "lp.m.gUnsold": "If it doesn't sell",
+  "lp.m.extras": "Selling extras",
+  "lp.m.extrasBody": "Offers, trades, what happens if it doesn't sell, and delivery.",
 } as const;
 
 addEnglish(enListingParts);

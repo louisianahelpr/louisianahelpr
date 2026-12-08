@@ -7,6 +7,7 @@ import { formatShortDate, formatTimestamp } from "@/lib/format";
 import { useQuery } from "@tanstack/react-query";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { fetchMyActiveStrikeEnds } from "@/lib/declutter/strikes";
+import { strikeNoteForMember } from "@/components/profile/strikeNote";
 
 type Violation = {
   id: string;
@@ -89,8 +90,7 @@ function typeLabel(type: string): string {
  */
 export function memberNote(v: Pick<Violation, "violation_type" | "description">): string | null {
   if (v.violation_type === "low_ratings") return t("acct.lowRatingsBody");
-  const note = (v.description ?? "").replace(/^\s*\[[^\]]*\]\s*/, "").replace(/\s*\(bypass:[^)]*\)\s*$/, "").trim();
-  return note || null;
+  return strikeNoteForMember(v.description);
 }
 
 export function WarningsTab({ violations, loading: violationsLoading, onBack, loadFailed = false, onRetry }: WarningsTabProps) {

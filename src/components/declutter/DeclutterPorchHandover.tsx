@@ -35,7 +35,7 @@ import { formatPrice } from "@/lib/declutter/distance";
 import { OrderSteps, orderStepAt, type OrderFacts } from "./OrderSteps";
 import { NextStep, type NextStepValue } from "@/components/ui/NextStep";
 import { useMyPaidCents } from "./useMyPaidCents";
-import { pickupTimeOver, porchDayIsNow, porchDayWords, porchPhotoDay } from "./DeclutterPorchDay";
+import { pickupTimeOver, porchDayIsNow, porchDayNear, porchDayWords, porchPhotoDay } from "./DeclutterPorchDay";
 import { problemOnHold } from "./DeclutterProblemOpen";
 import { GOOD_NEWS_NOTE } from "./goodNews";
 import { REFUNDED_IN_FULL } from "@/lib/declutter/refundRequests";
@@ -78,8 +78,9 @@ export function useMyHandover(orderId: string) {
  */
 /** "today", "tomorrow", "on Thu, Oct 30". */
 export function onDay(day: string): string {
-  const w = porchDayWords(day);
-  return w === "Today" ? t("dho.today") : w === "Tomorrow" ? t("dho.tomorrow") : t("dho.onDay", { day: w });
+  // FTU-0825: porchDayWords now speaks the member's language, so today/tomorrow are told apart by the day, not the word.
+  const near = porchDayNear(day);
+  return near === "today" ? t("dho.today") : near === "tomorrow" ? t("dho.tomorrow") : t("dho.onDay", { day: porchDayWords(day) });
 }
 
 /** A3-18 (lead 11-01 5:01 PM): the checkout time once booked ("Sat 11/2, 3–5 PM"), or "by <book_by>" while nothing is. */

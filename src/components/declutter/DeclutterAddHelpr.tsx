@@ -12,9 +12,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useFeature } from "@/hooks/useFeature";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { JOB_STATUS_LABELS, type JobStatus } from "@/lib/statusLabels";
-import { fetchSetupHelpr, isBookedSetupJob, SETUP_KIND_INFO, setupKindsFor } from "@/lib/declutter/setupHelpr";
+import { fetchSetupHelpr, isBookedSetupJob, setupKindsFor } from "@/lib/declutter/setupHelpr";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { t, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclDeliver";
 
 const btn = "inline-flex min-h-11 items-center rounded-full border border-border px-4 py-2 text-sm font-semibold";
 
@@ -26,6 +28,7 @@ export function AddHelprPanel({ orderId, bookedOnly = false, handedOver = false 
   bookedOnly?: boolean;
 }) {
   const on = useFeature("declutter_add_helpr");
+  useLanguage();
   // Under 18 cannot post a job (Q1586(c)): the choices grey out and say why.
   const { underAge, explain, gatedProps } = useAgeGate();
   const info = useQuery({
@@ -38,7 +41,7 @@ export function AddHelprPanel({ orderId, bookedOnly = false, handedOver = false 
   // the order was refunded: nothing to offer, so nothing shows (money review #5).
   if (info.isError && (info.error as { message?: string })?.message === "item_not_found") return null;
   if (info.isError) {
-    return <ErrorState variant="inline" title="We couldn't load the Helpr options." body={declutterErrorMessage(info.error)} onRetry={() => void info.refetch()} />;
+    return <ErrorState variant="inline" title={t("ddw.add.loadErr")} body={declutterErrorMessage(info.error)} onRetry={() => void info.refetch()} />;
   }
   if (!info.data) return null;
   const booked = info.data.jobs.filter(isBookedSetupJob);
@@ -46,14 +49,14 @@ export function AddHelprPanel({ orderId, bookedOnly = false, handedOver = false 
   const kinds = setupKindsFor(info.data.item_details, info.data.handover).filter((k) => !(handedOver && k === "move"));
   if (booked.length === 0 && (bookedOnly || kinds.length === 0)) return null;
   return (
-    <section className="space-y-2 rounded-xl border border-border p-3" aria-label="Add a Helpr">
-      {!bookedOnly && <p className="text-sm font-semibold">{kinds.includes("move") ? "Need help moving it?" : "Need a hand with it?"}</p>}
+    <section className="space-y-2 rounded-xl border border-border p-3" aria-label={t("ddw.add.aria")}>
+      {!bookedOnly && <p className="text-sm font-semibold">{kinds.includes("move") ? t("ddw.add.move") : t("ddw.add.hand")}</p>}
       {booked.length > 0 && (
         <ul className="space-y-1 text-sm">
           {booked.map((j) => (
             <li key={j.job_id}>
               <Link to={`/jobs/${j.job_id}`} className="font-medium underline underline-offset-2">{j.title}</Link>
-              {" · "}{JOB_STATUS_LABELS[j.status as JobStatus] ?? "Posted"}
+              {" · "}{JOB_STATUS_LABELS[j.status as JobStatus] ?? t("ddw.add.posted")}
             </li>
           ))}
         </ul>
@@ -62,8 +65,8 @@ export function AddHelprPanel({ orderId, bookedOnly = false, handedOver = false 
         <>
         <p className="text-sm text-muted-foreground">
           {kinds.includes("move")
-            ? "Book a Helpr to bring it home or set it up. You set the price and pay like any job."
-            : "Book a Helpr to come to your place. You set the price and pay like any job."}
+            ? t("ddw.add.moveBody")
+            : t("ddw.add.handBody")}
         </p>
         <div className="flex flex-wrap gap-2">
           {kinds.map((k) => (
@@ -74,7 +77,7 @@ export function AddHelprPanel({ orderId, bookedOnly = false, handedOver = false 
               {...gatedProps("post")}
               onClick={(e) => { if (underAge) { e.preventDefault(); explain("post"); } }}
             >
-              {SETUP_KIND_INFO[k].button}
+              {t(`ddw.add.k.${k}`)}
             </Link>
           ))}
         </div>

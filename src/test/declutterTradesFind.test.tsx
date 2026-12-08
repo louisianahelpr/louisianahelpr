@@ -81,7 +81,7 @@ describe("Trades audit 11-08 #3: buyers can find trades", () => {
   it("a card says Trades OK only for a listing that takes trades", () => {
     // 11-20 #11: the photo wears one tag and porch pickup comes before trades, so this listing has no porch pickup.
     const { container, unmount } = wrap(<ItemCard item={item({ accepts_trades: true, porch_ok: false })} miles={null} approximate={false} />);
-    expect(container.querySelector("[data-card-trades]")?.textContent).toBe("Trades OK");
+    expect(container.querySelector("[data-card-trades]")?.textContent).toBe("Open to trades");
     unmount();
     const off = wrap(<ItemCard item={item({ accepts_trades: false })} miles={null} approximate={false} />);
     expect(off.container.querySelector("[data-card-trades]")).toBeNull();

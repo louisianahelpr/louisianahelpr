@@ -42,6 +42,7 @@ import { arrivalNudgeStage, NEAR_MISS_ESCALATE_AFTER_HOURS, type NudgeLedger } f
 import { serve } from "../_shared/buildStamp.ts";
 import { fetchFunction, invocationDeadline } from "../_shared/functionFetch.ts";
 import { caughtMessage } from "../_shared/caughtMessage.ts";
+import { memberDisplayNameOf } from "../_shared/memberDisplayName.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -172,8 +173,24 @@ serve(async (req) => {
       for (const r of data ?? []) ledgers.set(r.job_id, r);
     }
 
+    // FTU-0385 (Q3-44): once the hired Helpr has tapped Start working (or Done) on the job, the arrival is past: the
+    // poster is not nudged that "they can't start" and nobody is paged. Only the hired Helpr's own tracking row counts,
+    // the same join public.job_work_started makes.
+    const working = new Set<string>();
+    if (ids.length > 0) {
+      const { data, error } = await supabase
+        .from("job_tracking")
+        .select("job_id, helper_id, status")
+        .in("job_id", ids)
+        .in("status", ["working", "done"]);
+      if (error) throw error;
+      const helperOf = new Map(scan.rows.map((j) => [j.id, j.helper_id]));
+      for (const r of data ?? []) if (r.helper_id && helperOf.get(r.job_id) === r.helper_id) working.add(r.job_id);
+    }
+
     const counts = { first: 0, second: 0, escalate: 0, errors: 0 };
     for (const job of scan.rows) {
+      if (working.has(job.id)) continue;
       // The check-in itself is the anchor: it is stamped on every call, and it
       // is the moment the poster's tap became owed. (The GPS/near-miss stamps
       // are written in the same statement, so this does not move the clock for
@@ -201,12 +218,14 @@ serve(async (req) => {
             job.id,
           );
         } else if (stage === "first" || stage === "second") {
+          // FTU-0385: the notice names the Helpr ("First L.") and never says they are blocked or how long they waited.
+          const helpr = await memberDisplayNameOf(supabase, job.helper_id, job.customer_id!, "Your Helpr");
           await notifyUser(
             job.customer_id!,
             stage === "first" ? "Your Helpr is at the job" : "Please confirm your Helpr arrived",
             stage === "first"
-              ? `"${job.title}" — tap Confirm they've arrived so they can start work.`
-              : `"${job.title}" — your Helpr has been waiting 2 hours. Confirm they arrived, or report a problem.`,
+              ? `"${job.title}": ${helpr} says they're at the job. Tap Confirm they've arrived so they can start.`
+              : `"${job.title}": ${helpr} is still waiting for you to confirm they arrived. If they aren't there, open the job to report it.`,
             posterLink,
             "job_updates",
             job.id,

@@ -48,4 +48,8 @@ export const esSearch: Record<keyof typeof enSearch, string> = {
   "srch.startDeclutter": "Artículos usados a la venta",
   "srch.startHire": "Contratar a un Helpr",
   "srch.hireChipAria": "Contratar a un Helpr para {skill}",
+  "srch.ss.appDecl": "Un aviso en la app cuando aparezca algo nuevo que coincida. Apáguelos en Ajustes › Notificaciones › Buscados y búsquedas guardadas.",
+  "srch.ss.appJobs": "Un aviso en la app cuando aparezca un trabajo nuevo que coincida. Apáguelos en Ajustes › Notificaciones › Alertas de trabajos nuevos.",
+  "srch.ss.paused": "En pausa",
+  "srch.ss.pausedLine": "Vuelva a activar las alertas en Búsquedas guardadas.",
 } as const;

@@ -92,7 +92,7 @@ describe("Q4-24", () => {
     const profile = read("src/pages/profile/Profile.tsx");
     expect(profile).toContain("<SectionBoundary key={tab} label={profileTabTitle(tab, currentSearch())} alone>");
     expect(profile).not.toContain('tab.replace(/_/g, " ")');
-    expect(read("src/pages/messages/Messages.tsx")).toContain('<SectionBoundary label="this conversation" alone>');
+    expect(read("src/pages/messages/Messages.tsx")).toContain('<SectionBoundary label={wordInLang("sys.sect.thisConversation", "this conversation")} alone>');
     expect(read("src/pages/messages/MessagesTwoPane.tsx")).not.toContain('label="chat"');
     expect(esAccount["sect.err.aloneBody"]).toBeTruthy();
   });

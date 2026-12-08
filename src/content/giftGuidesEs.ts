@@ -275,4 +275,9 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & { wish: Twin<WishCoreWords>; 
     "Gift set": "Set de regalos",
     Product: "Uno de sus productos",
   },
+  saveForOther: "Guardar para otra persona",
+  saveForOtherShort: "Para otra persona",
+  sponsorPrizeNamed: {
+    "Tevin Lewis, District 2 Alderman": "Una tarjeta de regalo de Shucks",
+  },
 };

@@ -20,7 +20,8 @@ import { PickupDayCard } from "./DeclutterPickupDayCard";
 import { DeclutterTabBones } from "./DeclutterSkeletons";
 import { ORDER_BUCKETS } from "./OrderSteps";
 import { usePaySettling } from "./DeclutterPaySettling";
-import { DeclutterNotice } from "./declutterUi";
+import { DeclutterEmptyCard } from "./DeclutterEmptyCard";
+import { ShoppingBag } from "lucide-react";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { FreePauseLine, MyFreeAsks, useMyFreeAsks } from "./DeclutterFreeClaim";
@@ -108,9 +109,12 @@ export function BuyingDash({ todo: _todo }: { todo: DeclutterTodo | null }) {
       {chips.length > 1 && <StatusBoxes boxes={chips} value={only} onToggle={toggle} allCount={chips.reduce((n, c) => n + c.count, 0)} />}
       {/* Lead 11-08: never "Nothing bought yet." above the buyer's own trade offers. */}
       {trk.ready && !orders && offers.has === false && !settling.settling && freeAsks.data?.length === 0 && !buyerTrades.isLoading && !buyerTrades.data?.length && (
-        <DeclutterNotice title={t("decl.mv.noneBought")}>
-          {t("decl.mv.noneBoughtBody")}
-        </DeclutterNotice>
+        // FTU-1149 / FTU-1078 (fix queue 12-03 Q3-48): the same iconed card as Selling's empty, how buying works, and
+        // the one way on: Browse (it was a notice card with no button).
+        <DeclutterEmptyCard icon={ShoppingBag} title={t("decl.mv.noneBought")} data-buying-empty=""
+          action={<Button asChild variant="outline" size="sm" className="rounded-full"><Link to="/declutter" data-buying-empty-browse="">{t("decl.mv.findBrowse")}</Link></Button>}>
+          {t("decl.mv.noneBoughtHow")}
+        </DeclutterEmptyCard>
       )}
       {showCart && <CartView />}
       {/* Audit 11-10 F374: the chip on narrows the offers and trade offers too (buyingBucket), not only the orders. */}

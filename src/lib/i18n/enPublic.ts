@@ -316,6 +316,33 @@ export const enPublic = {
   "pub.helprs.countOneIn": "1 Helpr in {town}",
   "pub.job.guestIntro": "Louisiana Helpr is a local job board. People in Louisiana post paid jobs, people nearby apply, and the pay goes through the app.", // V-109
   "pub.job.payTakeHome": "What you take home for this job.", // V-110
+  // FTU-0045 (fix queue Q3-34): the footer's App Store link has its own group with words on it.
+  "footer.getApp": "Get the app",
+  "footer.newTab": " (opens in a new tab)",
+  // FTU-0176 / FTU-1130 / FTU-1610 (fix queue Q3-34): shared nav, offline and error words, drawn with wordInLang.
+  "sys.offline.paused": "Live updates paused. Reconnecting…",
+  "sys.offline.banner": "You're offline. Reconnect to load anything new.",
+  "sys.dlv.online": "Online for deliveries",
+  "sys.dlv.onlineAria": "Online for deliveries. Open Deliver for pay",
+  "sys.status.all": "All",
+  "sys.status.filterBy": "Filter by status",
+  "sys.status.nothingIn": "Nothing in {label} right now",
+  "sys.status.seeAll": "See all",
+  "sys.scrollTop": "Scroll to top",
+  "sys.sect.couldntLoad": "Couldn't load {label}.",
+  // FTU-1130 / FTU-1610 review: the member-facing section names that fill {label} above.
+  "sys.sect.yourPosts": "your posts",
+  "sys.sect.yourJobs": "your jobs",
+  "sys.sect.jobFeed": "the job feed",
+  "sys.sect.conversations": "conversations",
+  "sys.sect.thisConversation": "this conversation",
+  "sys.sect.payoutStatus": "your payout status",
+  // Fix queue 1203 V-189: empty sections on someone else's desktop profile.
+  "pub.pp.emptySaleTitle": "For sale",
+  "pub.pp.emptySale": "{First} has nothing for sale right now.",
+  "pub.pp.emptyJobs": "No open jobs from {first} right now.",
+  "pub.pp.emptyReviewsTitle": "Reviews",
+  "pub.pp.emptyReviews": "No reviews yet. {First} is new here.",
 } as const;
 
 addEnglish(enPublic);

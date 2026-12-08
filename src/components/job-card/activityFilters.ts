@@ -294,12 +294,15 @@ export function arrivalNearMissWithin12h(job: { helper_arrival_near_miss_at?: st
  * the card's own "you" lines (derivePosterWait): confirm an arrival the Helpr claimed ("confirm_arrival"), and a
  * start time that passed with nobody checked in ("started_no_checkin", Report no-show). Approving submitted work
  * and a job past its day are filed before this is asked (submissionAwaitingPoster, jobIsOverdue). A crew's arrivals
- * are confirmed per member on the roster, never on the job row, so a crew underway is Waiting.
- * Guard: src/test/helprWorkingIsWaiting.test.ts.
+ * are confirmed per member on the roster, never on the job row: a crew underway is Waiting unless a member waits on
+ * the poster's tap (JOB-502, fix queue 12-03 Q3-27: Confirm they arrived, or Confirm their work), which the server
+ * works out from group_job_helpers (get_my_activity_cores' crew_poster_move_due, attached by useActivityData).
+ * Guards: src/test/helprWorkingIsWaiting.test.ts, src/test/fixQueue1203/q3-27.test.tsx.
  */
 function posterMoveDueWhileInProgress(
   j: {
     is_group_job?: boolean | null;
+    crew_poster_move_due?: boolean | null;
     helper_completed_at?: string | null;
     helper_on_the_way_at?: string | null;
     helper_arrived_at?: string | null;
@@ -311,7 +314,7 @@ function posterMoveDueWhileInProgress(
   },
   now: Date = new Date(),
 ): boolean {
-  if (j.is_group_job) return false;
+  if (j.is_group_job) return !!j.crew_poster_move_due;
   if (j.helper_completed_at) return false;
   // Confirm arrival: the Helpr says they are there (or their tap just missed the geofence) and the poster has not confirmed.
   if (!j.poster_confirmed_arrival_at && (j.helper_arrived_at || arrivalNearMissWithin12h(j, now.getTime()))) return true;
@@ -327,6 +330,8 @@ export function postedActivityBucket(
   j: {
     status: string;
     is_group_job?: boolean | null;
+    /** JOB-502: a crew member waits on the poster's Confirm arrived / Confirm work (useActivityData attaches it). */
+    crew_poster_move_due?: boolean | null;
     helper_on_the_way_at?: string | null;
     helper_arrived_at?: string | null;
     helper_arrival_near_miss_at?: string | null;

@@ -26,5 +26,5 @@ export const esGuest: Record<keyof typeof enGuest, string> = {
   "g.askLogin": "Iniciar sesión para preguntar",
   "g.reportLogin": "Reportar este anuncio",
   "g.notifyWorkLands": "Avisarme cuando haya trabajo",
-  "g.declutterWhileYouWait": "Ver Declutter mientras espera",
+  "g.declutterWhileYouWait": "Ver cosas usadas a la venta (Declutter)",
 };

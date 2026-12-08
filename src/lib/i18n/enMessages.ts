@@ -323,6 +323,10 @@ export const enMessages = {
   "msg.shop.sending": "Sending…",
   "msg.shop.send": "Send",
   "msg.vd.l.contact": "Looks like contact info",
+  "msg.dc.reviewApp": "Review {first}'s application",
+  "msg.dc.reviewTheirApp": "Review their application",
+  "msg.nonePinnedPhone": "No pinned conversations. Press and hold one, then tap Pin. You can also swipe it right.",
+  "msg.noneHiddenPhone": "Nothing archived. Press and hold a conversation, then tap Archive, or swipe it left. You can restore it any time.",
 } as const;
 
 addEnglish(enMessages);

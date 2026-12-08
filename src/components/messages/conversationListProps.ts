@@ -1,3 +1,4 @@
+import type { RowMuteActions } from "./ConversationRowLongPress";
 import type { Dispatch, ReactNode, SetStateAction } from "react";
 import type { OrderTalkInbox } from "./DeclutterOrderTalkInbox";
 import type { SectionEmpty } from "./SectionInboxEmpty";
@@ -74,4 +75,6 @@ export interface ConversationListProps {
   onArchivedViewChange?: (on: boolean) => void;
   /** Opens the "Delete for me" confirm for one thread (the row's ⋯ menu and its swipe action). */
   onDeleteForMe?: (convo: Conversation) => void;
+  /** FTU-0464: the chat header's snooze and unmute, for the phone row's long-press sheet. */
+  rowMute?: RowMuteActions;
 }

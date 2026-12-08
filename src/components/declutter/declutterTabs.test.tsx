@@ -79,7 +79,7 @@ vi.mock("@/lib/declutter/saveCounts", async (orig) => ({ ...(await orig<typeof i
 // Declutter trades slice 3: the trade cards' read (none here).
 vi.mock("@/lib/declutter/tradesPrompt", async (orig) => ({ ...(await orig<object>()), fetchTradesPromptDue: async () => false })); // owner 11-08 card
 vi.mock("@/lib/declutter/trades", async (orig) => ({ ...(await orig<object>()), fetchMyTrades: async () => [] }));
-vi.mock("@/lib/declutter/strikes", async (orig) => ({ ...(await orig<object>()), fetchMyMissedCheckoutStrikeItems: async () => new Set<string>() })); // FTU-1175
+vi.mock("@/lib/declutter/strikes", async (orig) => ({ ...(await orig<object>()), fetchMyMissedCheckoutStrikeItems: async () => new Set<string>(), fetchMyEndedLineStrikes: async () => new Set<string>() })); // FTU-1175
 vi.mock("@/lib/userRealtimeBus", () => ({ subscribeUserRealtime: () => () => {} }));
 vi.mock("@/lib/declutter/refundRequests", async (orig) => ({ ...(await orig<object>()), fetchMyRefundTodos: async () => [] })); // F363 option b: the Needs you group reads it
 vi.mock("@/lib/declutter/bundle", async (orig) => ({

@@ -4,10 +4,10 @@ import { ensureOgShellSnapshot } from "@/test/helpers/ogShellSnapshot";
 
 /**
  * Exec review 12-07 E2: on the live site (headless Chromium, cold load, no throttling) /fees, /safety, /support,
- * /helprs and the 404 page drew RouteSuspenseFallback, an empty box, so the screen was solid white for 0.13-1.45 s
+ * /helprs and the Not Found page drew RouteSuspenseFallback, an empty box, so the screen was solid white for 0.13-1.45 s
  * before the page. Nothing in the entry started their chunk, so it waited for App.tsx to run and render the route.
  * Now the entry starts each one beside the app (routePreload.ts PATH_PAGE_PATH, pathPageRoute.ts) and App.tsx takes the
- * module at once (COLD_ROUTE_PAGES; src/lib/lazyWithPreload.test.tsx). The 404 page has no path to match, so
+ * module at once (COLD_ROUTE_PAGES; src/lib/lazyWithPreload.test.tsx). The Not Found page has no path to match, so
  * api/share.ts marks an unknown address's #root with data-lh-404.
  *
  * @mutate src/boot/routePreload.ts | \|holidays\|fees\|safety\|support\|helprs)$/i; | \|holidays)$/i;

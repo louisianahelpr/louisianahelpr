@@ -209,7 +209,9 @@ function soldNextWords(n: SoldNext | null, lang: "en" | "es"): string {
   if (lang === "es") {
     if (h && PICKUP_HANDOVERS.has(h)) {
       const what = h === "meetup" ? "Encuentro" : "Recogida";
-      return when ? `${what}: ${when}.` : "Abra la venta para ver cómo y cuándo lo van a recoger.";
+      // DEC-135: a porch pickup is paid on the set-out photo (declutter_porch_photo), so the seller hears it here.
+      const photo = h === "porch" ? " Cuando lo deje afuera, suba una foto desde la venta. Esa foto es la que le permite cobrar." : "";
+      return when ? `${what}: ${when}.${photo}` : "Abra la venta para ver cómo y cuándo lo van a recoger.";
     }
     if (h === "seller_delivery") return "Usted lo entrega. Abra la venta para ver el día y la hora.";
     if (h === "delivery") return "Un Helpr lo recoge en su casa y lo lleva. Abra la venta para ver cuándo.";
@@ -218,7 +220,8 @@ function soldNextWords(n: SoldNext | null, lang: "en" | "es"): string {
   }
   if (h && PICKUP_HANDOVERS.has(h)) {
     const what = h === "meetup" ? "Meetup" : "Pickup";
-    return when ? `${what}: ${when}.` : "Open the sale to see how and when they'll pick it up.";
+    const photo = h === "porch" ? " Once it's out, post a photo of it from the sale. That photo is how you get paid." : "";
+    return when ? `${what}: ${when}.${photo}` : "Open the sale to see how and when they'll pick it up.";
   }
   if (h === "seller_delivery") return "You deliver it. Open the sale to see the day and time.";
   if (h === "delivery") return "A Helpr picks it up from you and brings it to them. Open the sale to see when.";

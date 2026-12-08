@@ -93,10 +93,6 @@ vi.mock("@/hooks/useImpersonation", () => ({ assertWritable: () => true }));
 vi.mock("@/lib/analytics", () => ({ track: vi.fn(), AhaEvent: {} }));
 vi.mock("@/lib/haptics", () => ({ hapticMedium: vi.fn(), hapticSuccess: vi.fn(), hapticError: vi.fn() }));
 vi.mock("@/lib/requireOnline", () => ({ requireOnline: () => true }));
-vi.mock("@/lib/applyRateLimit", () => ({
-  checkApplicationRate: async () => ({ allowed: true }),
-  recordApplicationAttempt: async () => undefined,
-}));
 
 import { toast } from "sonner";
 import { errorToast } from "@/lib/toast";

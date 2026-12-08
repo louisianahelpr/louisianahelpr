@@ -83,7 +83,7 @@ export const enScreens = {
   "login.differentAccount": "Use a different account",
   "login.confirmEmailFirst": "Confirm your email first. The link is in your inbox.",
   "login.mfaCheckFailed": "Couldn’t verify your security settings — try again?",
-  "login.tooManyAttempts": "Too many tries. Wait {minutes} min, or reset your password now.", // FTU-0007: the reset link sits under it
+  "login.tooManyAttempts": "Too many attempts \u2014 try again in {minutes} min.",
   "login.mfaWrongCode": "That code didn’t match. Check your app and try again.",
   // Signup-confusion 11-19: the failed-login words (same for an unknown email and a wrong password, so they never say
   // which one), the way across to sign-up, and the switch at the top of both cards (AuthModeTabs).
@@ -165,7 +165,7 @@ export const enScreens = {
   "signup.emailToast": "Add your email address.",
   "signup.termsToast": "Check the box to agree to the terms and platform rules.",
   "signup.ageToast": "Check the box to confirm you’re 18 or older.",
-  "signup.tooManyAttempts": "Please wait {seconds}s, then try again.", // FTU-0009: a wait, not a count
+  "signup.tooManyAttempts": "Too many attempts — try again in {seconds}s.",
   "signup.passwordPwned": "This password has appeared in {count} known data breaches. Please choose a different password.",
   "signup.finishFailed": "We couldn’t finish setting up your profile.",
   "signup.accountCreatedConfirm": "Your account is created: confirm your email, then log in to finish.",
@@ -362,6 +362,9 @@ export const enScreens = {
   "profileGate.settingUpBody": "This takes a few seconds.",
   "profileGate.slow": "This is taking longer than usual.",
   "profileGate.tryAgain": "Try again",
+  // Fix queue 12-03 Q4-14 review: appended, never reworded (login.tooManyAttempts and signup.tooManyAttempts keep their words).
+  "login.tooManyTries": "Too many tries. Wait {minutes} min, or reset your password now.", // FTU-0007: the reset link sits under it
+  "signup.pleaseWait": "Please wait {seconds}s, then try again.", // FTU-0009: a wait, not a count
 } as const;
 
 addEnglish(enScreens);

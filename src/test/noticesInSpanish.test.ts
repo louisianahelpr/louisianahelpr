@@ -4,8 +4,8 @@
  * prod notices, most-seen first) in Spanish, carrying names, quoted titles, places and amounts over and re-writing
  * dates. The bell panel shows that Spanish when the reader chose Spanish, and the stored English otherwise.
  *
- * @mutate src/components/NotificationPanelView.tsx |   const say = (text: string) => (lang === "es" ? noticeInSpanish(text) : text); |   const say = (text: string) => (void lang, text);
- * @mutate src/components/NotificationPanelView.tsx |                                 {say(n.title)} |                                 {n.title}
+ * @mutate src/components/NotificationPanelView.tsx |   const say = (text: string) => (lang === "es" ? noticeInSpanish(text) : plainNoticeWords(text)); |   const say = (text: string) => (void lang, text);
+ * @mutate src/components/NotificationPanelView.tsx |                                 {sayTitle(n)} |                                 {n.title}
  * @mutate src/components/NotificationPanelView.tsx | <NotificationMessage text={say(n.message)} /> | <NotificationMessage text={n.message} />
  * @mutate supabase/functions/_shared/noticeEs.ts |       vals[tok] = tok === "date" ? dateInSpanish(m[i + 1]) : m[i + 1]; |       vals[tok] = m[i + 1];
  * @mutate supabase/functions/_shared/noticeEs.ts |     return { re: new RegExp(`^${body}$`), tokens, spanish }; |     return { re: new RegExp(body), tokens, spanish };
@@ -157,8 +157,10 @@ describe("F260q: server-written notices in Spanish", () => {
 
   it("the bell panel shows the Spanish only to Spanish readers, for both title and message", () => {
     const view = blankComments(readFileSync("src/components/NotificationPanelView.tsx", "utf8"));
-    expect(view).toContain('(lang === "es" ? noticeInSpanish(text) : text)');
-    expect(view).toContain("{say(n.title)}");
+    expect(view).toContain('(lang === "es" ? noticeInSpanish(text) : plainNoticeWords(text))'); // Q3-46 V-282: English gets everyday words
+    // Q3-46 V-282 review: the English title is read with its message ("Checkout closed" means two things).
+    expect(view).toContain('const sayTitle = (n: Notification) => (lang === "es" ? noticeInSpanish(n.title) : plainNoticeTitle(n.title, n.message));');
+    expect(view).toContain("{sayTitle(n)}");
     expect(view).toContain("<NotificationMessage text={say(n.message)} />");
   });
 

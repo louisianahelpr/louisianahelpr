@@ -261,7 +261,7 @@ describe("Buying tracker: every order card shows its steps and its ONE next acti
     state.refunded = { refunded: 4270 };
     show();
     const day = closed.toLocaleDateString([], { month: "short", day: "numeric" });
-    await waitFor(() => expect(card("refunded")).toHaveTextContent(`Cancelled. $42.70 was refunded to your card on ${day}. It shows on your statement in 5-10 business days.`));
+    await waitFor(() => expect(card("refunded")).toHaveTextContent(`Cancelled. $42.70 was refunded on ${day}. It goes back the way you paid: gift card money to your gift balance, card money to your card in 5-10 business days.`));
     expect(within(card("refunded")).queryAllByRole("list", { name: /^Step/ })).toHaveLength(0);
     expect(within(card("home1")).getAllByRole("list", { name: /^Step/ }).length).toBeGreaterThan(0);
   });
@@ -273,7 +273,7 @@ describe("Buying tracker: every order card shows its steps and its ONE next acti
     state.refunded = {};
     show();
     const day = closed.toLocaleDateString([], { month: "short", day: "numeric" });
-    await waitFor(() => expect(card("refunded")).toHaveTextContent(`Cancelled on ${day}. Your payment is refunded to your card. It shows on your statement in 5-10 business days.`));
+    await waitFor(() => expect(card("refunded")).toHaveTextContent(`Cancelled on ${day}. Your payment was refunded. It goes back the way you paid: gift card money to your gift balance, card money to your card in 5-10 business days.`));
     expect(card("refunded")).not.toHaveTextContent("Cancelled and refunded to your card.");
   });
 

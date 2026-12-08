@@ -129,7 +129,7 @@ addEnglish(enDeclPanels);
  * Spanish is in esDeclRefund.ts.
  */
 export const enRefundedInFull = {
-  "drf.inFull.buyer": "Refunded in full to your card.",
+  "drf.inFull.buyer": "Refunded in full. It goes back the way you paid.",
   "drf.inFull.seller": "Refunded in full to the buyer. You get no payout for this sale.",
 } as const;
 

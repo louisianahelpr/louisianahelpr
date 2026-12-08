@@ -13,6 +13,7 @@
  * @mutate src/lib/jobIntent.ts | ? "&reason=apply" : ""; | ? "" : "";
  * @mutate src/components/profile/profileLanding/YouMenu.tsx | adminBadge={isAdmin ? <YouAdminCount /> : null} | adminBadge={null}
  * @mutate src/components/profile/profileLanding/YouMenu.tsx |   if (count <= 0) return null; |   return null;
+ * @mutate src/pages/jobs/JobDetail.tsx |     <PublicHeaderPage\n      phoneAppChrome\n      title={headingText} |     <PublicHeaderPage\n      title={headingText}
  */
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -182,8 +183,8 @@ describe("Q4-14 Sign up", () => {
     expect(lift).toMatch(/isCaptchaError\(authError\.message\)/);
     expect(lift).toMatch(/isAuthNetworkFailure\(authError\)/);
     expect(lift).toMatch(/isWeakPasswordError\(authError\)/);
-    expect(enScreens["signup.tooManyAttempts"]).toBe("Please wait {seconds}s, then try again.");
-    expect(es["signup.tooManyAttempts"]).toBe("Espere {seconds} s y vuelva a intentarlo.");
+    expect(enScreens["signup.pleaseWait"]).toBe("Please wait {seconds}s, then try again.");
+    expect(es["signup.pleaseWait"]).toBe("Espere {seconds} s y vuelva a intentarlo.");
   });
 
   it("FTU-0012: 'Start over' forgets the mistyped address on the device and in the tab", () => {
@@ -292,5 +293,32 @@ describe("Q4-14 admin", () => {
     expect(bar).toContain("const adminTotal = adminPendingTotal(useAdminPendingCounts(true).data);");
     expect(bar).toMatch(/data-admin-menu-count=\{adminTotal\}/);
     expect(bar).toContain("{formatUnreadBadge(adminTotal)}");
+  });
+});
+
+describe("Q4-14 guest job page", () => {
+  it("FTU-0150: the job page's PublicHeaderPage passes phoneAppChrome, as Legal, Help and Support do (Q2836)", () => {
+    const tags = (p: string) => [...src(p).matchAll(/<PublicHeaderPage\b[^>]*>/g)].map((m) => m[0]);
+    const job = tags("src/pages/jobs/JobDetail.tsx");
+    expect(job.length).toBeGreaterThan(0);
+    for (const tag of job) expect(tag).toMatch(/\bphoneAppChrome\b/);
+    // the pages it must look like still pass it too, so this reads the same prop they use
+    for (const p of ["src/pages/info/Legal.tsx", "src/pages/info/HelpCenter.tsx", "src/pages/info/Support.tsx"]) {
+      expect(tags(p).some((tag) => /\bphoneAppChrome\b/.test(tag)), p).toBe(true);
+    }
+  });
+});
+
+describe("Q4-14 review: the new words are appended keys", () => {
+  it("FTU-0007 FTU-0009: Login and Sign up read new keys; the old keys keep their words in both languages", () => {
+    expect(enScreens["login.tooManyTries"]).toBe("Too many tries. Wait {minutes} min, or reset your password now.");
+    expect(es["login.tooManyTries"]).toBe("Demasiados intentos. Espere {minutes} min, o restablezca su contraseña ahora.");
+    expect(es["signup.pleaseWait"]).toBeTruthy();
+    expect(es["login.tooManyAttempts"]).toBe("Demasiados intentos. Inténtelo de nuevo en {minutes} min.");
+    expect(es["signup.tooManyAttempts"]).toBe("Demasiados intentos. Inténtelo de nuevo en {seconds} s.");
+    const login = src("src/pages/auth/Login.tsx");
+    expect(login.match(/t\("login\.tooManyTries"/g)?.length).toBe(2);
+    expect(login).not.toContain('t("login.tooManyAttempts"');
+    expect(src("src/pages/auth/Signup.tsx")).toContain('t("signup.pleaseWait", { seconds: secsLeft })');
   });
 });

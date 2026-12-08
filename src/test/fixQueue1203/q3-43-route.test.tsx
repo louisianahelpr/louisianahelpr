@@ -4,7 +4,7 @@
  * address while returning and no stop while waiting; the SQL is proven in src/test/pglite/helprRouteReturnStop.pglite.mjs.
  * This pins the newest definition and what the screen does with a return stop.
  *
- * @mutate src/components/declutter/DeliveryRoute.tsx | stop.kind === "return" ? t("ddv.route.returnHead") : "Drop off" | "Drop off"
+ * @mutate src/components/declutter/DeliveryRoute.tsx | stop.kind === "return" ? t("ddv.route.returnHead") : t("ddw.map.dropOff") | t("ddw.map.dropOff")
  * @mutate src/components/declutter/StopActions.tsx |   if (stop.kind === "return") return <HelprCantFinish taskId={stop.task_id} userId={userId} />; |   if (false) return null;
  */
 import { describe, expect, it, vi } from "vitest";

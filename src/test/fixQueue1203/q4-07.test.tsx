@@ -188,6 +188,31 @@ describe("Fix queue 1203 Q4-07: other You pages", () => {
     expect(sessionSeenWords({ isThisDevice: false, lastSeenAt: NOW - 3 * 86_400_000, now: NOW })).toBe("Last seen 3d ago");
   });
 
+  // @mutate src/components/profile/PasswordResetCard.tsx | t("sec.changePassword")} | t("sec.reset")}
+  it("V-402: Account and security row actions are one outline pill: Change email, Change password, Turn on, Connect", () => {
+    const sec = read("src/components/profile/SecurityTab.tsx");
+    const email = /<Button[^>]*?data-security-email-change=""[\s\S]*?<\/Button>/.exec(sec)?.[0] ?? "";
+    expect(email).toContain('variant="outline"');
+    expect(email).toContain('{t("sec.changeEmail")}');
+    const pw = read("src/components/profile/PasswordResetCard.tsx");
+    expect(pw).toContain('variant="outline"');
+    expect(pw).toContain('t("sec.changePassword")}');
+    const twoStep = read("src/components/profile/TwoFactorCard.tsx");
+    expect(/variant="outline"[\s\S]{0,160}\{t\("sec\.turnOn"\)\}/.test(twoStep)).toBe(true);
+    const sim = read("src/components/profile/SignInMethodsCard.tsx");
+    const connect = /<Button[^>]*?data-sign-in-connect=\{p\}[\s\S]*?<\/Button>/.exec(sim)?.[0] ?? "";
+    expect(connect).toContain('variant="outline"');
+    expect(connect).toContain('t("sim.connect")}');
+    expect(connect).not.toContain('variant="link"');
+    expect(enAccount["sec.changeEmail"]).toBe("Change email");
+    expect(enAccount["sec.changePassword"]).toBe("Change password");
+    expect(enAccount["sim.connect"]).toBe("Connect");
+    for (const k of ["sec.changeEmail", "sec.changePassword", "sim.connect"] as const) {
+      expect((esAccount as Record<string, string>)[k], k).toBeTruthy();
+      expect((esAccount as Record<string, string>)[k]).not.toBe(enAccount[k]);
+    }
+  });
+
   it("V-411: Host automation says it is free, that it takes a calendar link (never the Airbnb password), at body size above the button", () => {
     const src = read("src/pages/profile/StrSettings.tsx");
     const list = src.indexOf("data-str-promises");

@@ -18,7 +18,7 @@ import UserAvatar from "@/components/UserAvatar";
 import { threadJobChipLabel } from "@/lib/expiredListingInThread";
 import { useDealCardShown, useDealSafetyJob, usePersonFacts } from "./chatView/DealCard";
 import { SafetyShieldButton } from "@/components/SosShareButton";
-import { MESSAGE_STATUS_CHIP } from "./messageStatusChip";
+import { messageStatusChipFor } from "./messageStatusChip";
 import { snoozeRemainingLabel } from "@/lib/threadMutes";
 import type { Conversation } from "./types";
 
@@ -231,7 +231,7 @@ export function ChatHeader({
               // `assigned` isn't in the job_status enum — it's a legacy alias for
               // the offered-not-yet-confirmed window; it takes the same neutral
               // chip as every other status.
-              const palette = MESSAGE_STATUS_CHIP; // neutral: rust is money only (board 38 review)
+              const palette = messageStatusChipFor(status); // V-259: coloured by meaning; never rust (money only)
               // No "Awarded" special-case. statusLabels.ts is the single source of
               // truth and its own docs say: do NOT introduce synonyms ("Awarded",
               // "Done", "Selected") for an existing enum value. This file and

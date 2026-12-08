@@ -80,7 +80,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/admin/RestrictApplicationsDialog.tsx` | textarea×1 |  |  | Restriction duration · Restriction reason |
 | `src/components/admin/settings/AbuseLimitsCard.tsx` | input×1 | number |  | No limit |
 | `src/components/admin/settings/AdminUserSearchField.tsx` | input×1 | search |  | Clear search |
-| `src/components/admin/settings/CategorySuggestionsCard.tsx` | input×1 | text | 300 |  |
+| `src/components/admin/settings/CategorySuggestionsCard.tsx` | input×1 | text | 300 | Approved, not added yet |
 | `src/components/admin/settings/DeclutterProblemsCard.tsx` | input×5, textarea×1 | radio, checkbox, text | 1000 |  |
 | `src/components/admin/settings/DeclutterReviewCard.tsx` | input×1, checkbox/switch/radio×1 | text | 500 | dcl-show-test |
 | `src/components/admin/settings/DeclutterShippingClaimsCard.tsx` | input×5, textarea×2 | text | 200, 500 | ship-claims-due · Transfer id or check number · ship-claim-record · Order id · Claim number · Amount the claim paid · Amount paid, like 24.50 · What the claim was for |
@@ -89,7 +89,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/admin/settings/MeetupSpotsCard.tsx` | input×7 | text, checkbox | 60, 80, 200, 300 | East Baton Rouge · BRPD Safe Exchange Zone · 30.4515 · -91.1871 · Lit lot, cameras, open 24 hours |
 | `src/components/admin/settings/MinSupportedBuildCard.tsx` | input×1 | number |  | minBuild |
 | `src/components/admin/settings/RentalsOwnershipCard.tsx` | input×2 | text |  | ID note (required to reject) · takedown-address-match · Note (required to reject) · landlord-review-group |
-| `src/components/admin/settings/ShopItemsReviewCard.tsx` | input×1 | text | 500 |  |
+| `src/components/admin/settings/ShopItemsReviewCard.tsx` | input×1 | text | 500 | shop-item-review-options |
 | `src/components/admin/ShopsPaperworkCard.tsx` | textarea×1 |  | 500 | Loading Shops paperwork · shops-permits-h · admin-shops-permit · shops-sos-h · admin-shops-registration |
 | `src/components/admin/SupportReply.tsx` | textarea×1, checkbox/switch/radio×1 |  |  | Replies sent |
 | `src/components/admin/userDetail/DeclutterAmountsOwed.tsx` | textarea×1 |  | 500 | declutter-amounts-owed · Why you |
@@ -110,9 +110,9 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/declutter/DeclutterWantedViews.tsx` | input×2 | text | 60 | wanted-what · wanted-what-problem · wanted-category · wanted-category-problem · wanted-max · wanted-max-fee · wanted-max-problem · wanted-within |
 | `src/components/declutter/DeliverVehicleForm.tsx` | checkbox/switch/radio×3 |  |  |  |
 | `src/components/declutter/DeliveryCantFinish.tsx` | textarea×4 |  | 1000 |  |
-| `src/components/declutter/DeliveryRaisePanel.tsx` | input×1 | text |  | Raise the pay |
-| `src/components/declutter/DeliveryTalk.tsx` | textarea×1 |  | 1000 | Messages |
-| `src/components/declutter/GoOnlineCard.tsx` | checkbox/switch/radio×1 |  |  | Go online for deliveries |
+| `src/components/declutter/DeliveryRaisePanel.tsx` | input×1 | text |  |  |
+| `src/components/declutter/DeliveryTalk.tsx` | textarea×1 |  | 1000 |  |
+| `src/components/declutter/GoOnlineCard.tsx` | checkbox/switch/radio×1 |  |  |  |
 | `src/components/declutter/ManagerWaitingForOk.tsx` | textarea×1 |  | 500 | manager-waiting-title · manager-waiting-tax · What to change · manager-waiting |
 | `src/pages/admin/preview/DeclutterPreviewPage.tsx` | select×1 |  |  | Declutter preview controls · declutter-preview-controls-body · Side · Order stage |
 

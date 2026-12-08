@@ -66,6 +66,7 @@ import { memberSinceLabel } from "@/lib/declutter/memberSince";
 import { MessageSupportButton, Pane, SectionSub, isUnnamedProfile, skillChips } from "@/components/profile/publicProfile/profileBits";
 import { hireMeNote, paysLabel, postedJobsTitle, sectionSubtitle } from "@/components/profile/publicProfile/profileCopy";
 import { PublicProfileGuestIntro } from "@/components/profile/publicProfile/PublicProfileGuestIntro";
+import { PublicProfileEmptySections } from "@/components/profile/publicProfile/PublicProfileEmptySections";
 import { PublicProfileTabs, activeTab, preferredProfileTab, paneHiddenClass, profileTabs, type ProfileTabKey } from "@/components/profile/publicProfile/PublicProfileTabs";
 
 const ROBOTS = "noindex, follow";
@@ -196,6 +197,8 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
   const posterTotal = Math.max(p.poster?.review_total ?? 0, posterReviews.length);
   const jobPrice = useProfileJobPrice();
   const nothing = p.listings.length + p.jobs.length + p.wanted.length + p.helpr.reviews.length + posterReviews.length + (p.declutter?.review_total ?? 0) + (p.helpr.jobs_done ?? 0) + work.length + skills.length + (p.bio ? 1 : 0) === 0;
+  const noReviews = p.helpr.reviews.length + posterReviews.length + (p.declutter?.review_total ?? 0) + (p.helpr.jobs_done ?? 0) === 0;
+  const desktopEmpty = ctaReady && !isMe && !team;
   const tabs = profileTabs(p, { isMe: ctaReady && isMe, skillCount: skills.length });
   const [chosen, setChosen] = useState<ProfileTabKey | null>(null);
   const [search] = useSearchParams();
@@ -322,7 +325,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
           <Link to="/profile?tab=profile" className="font-semibold text-foreground underline">{wordInLang("pub.pp.addSkills", "add your skills")}</Link>.
         </p>
       ) : (
-        <p className="text-center text-ds-14 text-muted-foreground">{unnamed ? "This member" : first} hasn&apos;t posted anything yet.</p>
+        <p className={`text-center text-ds-14 text-muted-foreground${desktopEmpty ? " lg:hidden" : ""}`}>{unnamed ? "This member" : first} hasn&apos;t posted anything yet.</p>
       ))}
 
       {/* Profile leftovers 11-05: "See the whole sale" lands here now; the same moving-sale banner /user draws. */}
@@ -457,6 +460,8 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
           </Section>
         </Pane>
       )}
+      {/* Fix queue 1203 V-189: from lg, someone else's empty sections still show as cards, so the page is never half blank. */}
+      {desktopEmpty && <PublicProfileEmptySections first={first} noListings={p.listings.length === 0} noJobs={p.jobs.length === 0} noReviews={noReviews} />}
     </div>
   );
 }

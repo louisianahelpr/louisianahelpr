@@ -15,7 +15,7 @@ import { useKeyboardInset } from "@/hooks/useKeyboardInset";
 import { withInbox } from "@/components/inbox/withInbox";
 import { archiveConversation } from "@/lib/archivedConversations";
 import { useDeleteForMe } from "./useDeleteForMe";
-
+import { ChatOpeningPane } from "@/components/messages/chatView/ChatOpeningPane";
 import type { Conversation } from "@/components/messages/types";
 import { ChatView } from "@/components/messages/ChatView";
 import { ConversationList } from "@/components/messages/ConversationList";
@@ -485,7 +485,7 @@ const Messages = () => {
       jobSystemEvents={jobSystemEvents}
       embedded={twoPane}
     />
-  ) : null;
+  ) : deepLinkJobId && deepLinkUserId && !deepLinkSettled && !loadError ? <ChatOpeningPane embedded={twoPane} /> : null; // FTU-0456: never the empty inbox while a tapped thread opens
 
   return (
     <>
@@ -499,7 +499,7 @@ const Messages = () => {
           to the list. The list pane is 360px; the open deal room takes the rest. */}
       {twoPane ? (
         <MessagesTwoPane list={listEl} chat={chatEl} hasConversations={conversations.length > 0} empty={!loading && !loadError && allConversations?.length === 0} />
-      ) : !activeConvo ? (
+      ) : !chatEl ? (
         <SectionBoundary label={wordInLang("sys.sect.conversations", "conversations")} alone>{listEl}</SectionBoundary>
       ) : (
         <SectionBoundary label={wordInLang("sys.sect.thisConversation", "this conversation")} alone>{chatEl}</SectionBoundary>

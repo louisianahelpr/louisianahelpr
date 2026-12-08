@@ -9,9 +9,9 @@
  *
  * Runs the REAL function source through the edge harness; Stripe and Supabase are doubled.
  *
- * @mutate supabase/functions/stripe-idv-start/index.ts |           (existing.status === "processing" || (existing.status === "verified" && existing.metadata?.user_id === user.id)) |           (false || (existing.status === "verified" && existing.metadata?.user_id === user.id))
- * @mutate supabase/functions/stripe-idv-start/index.ts |           (existing.status === "processing" || (existing.status === "verified" && existing.metadata?.user_id === user.id)) |           (existing.status === "processing")
- * @mutate supabase/functions/stripe-idv-start/index.ts |           (existing.status === "processing" || (existing.status === "verified" && existing.metadata?.user_id === user.id)) |           (existing.status === "processing" || existing.status === "verified")
+ * @mutate supabase/functions/stripe-idv-start/index.ts |           (existing.status === "processing" \|\| (existing.status === "verified" && existing.metadata?.user_id === user.id)) |           (false \|\| (existing.status === "verified" && existing.metadata?.user_id === user.id))
+ * @mutate supabase/functions/stripe-idv-start/index.ts |           (existing.status === "processing" \|\| (existing.status === "verified" && existing.metadata?.user_id === user.id)) |           (existing.status === "processing")
+ * @mutate supabase/functions/stripe-idv-start/index.ts |           (existing.status === "processing" \|\| (existing.status === "verified" && existing.metadata?.user_id === user.id)) |           (existing.status === "processing" \|\| existing.status === "verified")
  */
 import { beforeEach, describe, expect, it } from "vitest";
 import { loadEdgeFunction } from "../edge/harness";

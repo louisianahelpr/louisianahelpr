@@ -892,6 +892,34 @@ export async function addPhotoSteadily(
   }, hooks);
 }
 
+/** DEC-319: set once the server says declutter_add_item_photos is not there yet (PGRST202); not asked again this session. */
+let addPhotosNotDeployed = false;
+
+/**
+ * DEC-319 (fix queue 1203 Q4-33): a NEW listing's photos already up since they were added (stageListingPhoto) are
+ * attached to its draft in ONE call (declutter_add_item_photos, 20261208031747: in order, all or none, a path already
+ * attached is not attached again), not one declutter_add_item_photo call each.
+ *
+ * Returns the photo ids in order; null when the one-photo path (addPhotoSteadily) must do it instead: any refusal
+ * (that path keeps each photo's own refusal and words) or while the function is not on the server yet. A dropped
+ * answer is asked once more (safe, since nothing is attached twice); dropped again, it throws, the photos stay held and
+ * the next Post asks again.
+ */
+export async function attachStagedPhotos(itemId: string, paths: string[]): Promise<string[] | null> {
+  if (addPhotosNotDeployed) return null;
+  for (let attempt = 0; ; attempt++) {
+    const { data, error } = await supabase.rpc("declutter_add_item_photos", { p_item_id: itemId, p_paths: paths });
+    if (!error) return data ?? [];
+    if (isNetworkFailure(error)) {
+      if (attempt === 0) continue;
+      throw Object.assign(new Error(error.message), { network: true as const });
+    }
+    if (isMissingRpcNamed(error, "declutter_add_item_photos")) addPhotosNotDeployed = true;
+    else console.warn("[declutter] attaching the photos in one call was refused; attaching them one by one", error.message);
+    return null;
+  }
+}
+
 const photoNonce = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()));
 
 /**

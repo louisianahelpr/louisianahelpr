@@ -18580,6 +18580,10 @@ export type Database = {
         Args: { p_item_id: string; p_storage_path: string }
         Returns: string
       }
+      declutter_add_item_photos: {
+        Args: { p_item_id: string; p_paths: string[] }
+        Returns: string[]
+      }
       declutter_add_wanted_photo: {
         Args: { p_storage_path: string; p_wanted_id: string }
         Returns: number

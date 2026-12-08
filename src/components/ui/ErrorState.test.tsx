@@ -119,7 +119,7 @@ describe("ErrorState", () => {
 
 // F280a (audit 11-10): offline (confirmed) the default words blamed "our end", and after reconnecting the card sat
 // until Try again was tapped. Offline it says so; the flip back online retries once by itself.
-// @mutate src/components/ui/ErrorState.tsx |   const shownBody = body ?? (online ? DEFAULT_BODY : onRetry ? OFFLINE_BODY : OFFLINE_BODY_NO_RETRY); |   const shownBody = body ?? DEFAULT_BODY;
+// @mutate src/components/ui/ErrorState.tsx |   const shownBody = body ?? (online ? wordInLang("core.errStateBody", DEFAULT_BODY) : onRetry ? OFFLINE_BODY : OFFLINE_BODY_NO_RETRY); |   const shownBody = body ?? wordInLang("core.errStateBody", DEFAULT_BODY);
 // @mutate src/components/ui/ErrorState.tsx |     onRetry?.(); |
 describe("ErrorState offline (F280a)", () => {
   it("offline: says so, never 'our end'; back online: retries once by itself", () => {

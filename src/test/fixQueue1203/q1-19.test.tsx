@@ -19,7 +19,7 @@
  * @mutate supabase/functions/_shared/email-templates/notificationAction.ts |   "You got a direct job offer!": "See the offer",\n |
  * @mutate src/pages/info/legal/LegalPanels.tsx |         <div key="terms-panel"> |         <div key="terms-panel" className="motion-safe:animate-[fade-in_350ms_cubic-bezier(0.22,1,0.36,1)_both]">
  * @mutate src/components/policy/CollapsedPolicy.tsx | pt-2 text-ds-13 text-foreground space-y-1.5 | pt-2 text-ds-13 text-muted-foreground space-y-1.5
- * @mutate src/components/policy/CollapsedPolicy.tsx | px-3 pt-2 pb-3 text-ds-11 text-foreground space-y-1.5 | px-3 pt-2 pb-3 text-ds-11 text-muted-foreground space-y-1.5
+ * @mutate src/components/policy/CollapsedPolicy.tsx | px-3 pt-2 pb-3 text-ds-13 text-foreground space-y-1.5 | px-3 pt-2 pb-3 text-ds-13 text-muted-foreground space-y-1.5
  * @mutate src/components/job/JobFaceMeta.tsx | tinted className="shrink-[100] min-w-[2.75rem]" /> | tinted className="shrink-0" />
  * @mutate src/components/job/JobFaceMeta.tsx | tinted className="shrink-[100] min-w-[2.75rem]" /> | tinted className="shrink min-w-[2.75rem]" />
  * @mutate src/components/job-card/useManageDeepLink.ts |       else setParams(next, { state: { ...prev, [PANEL_BACK]: "tap" }, preventScrollReset: true }); |       else setParams(next, { replace: true, preventScrollReset: true });

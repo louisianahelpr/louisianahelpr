@@ -12,8 +12,9 @@
  * Exec review 12-07 E2: /fees, /safety, /support and /helprs were cold routes that drew the blank fallback first.
  * @mutate src/App.tsx | "/fees": Fees, | "/feesx": Fees,
  * @mutate src/App.tsx | "/helprs": { preload: () => (ProtectedRoute.preload(), FindHelprs.preload()) }, | "/helprs": { preload: () => FindHelprs.preload() },
- * @mutate src/App.tsx | if (document.querySelector("#root[data-lh-404]")) NotFound.preload(); | void NotFound;
- * @mutate src/App.tsx | "$1")]?.preload(); | "$1")];
+ * @mutate src/App.tsx | preloadColdRoute(COLD_ROUTE_PAGES, NotFound); | void preloadColdRoute;
+ * @mutate src/boot/coldPatternPages.ts | document.querySelector("#root[data-lh-404]")) notFound.preload(); | document.querySelector("#root[data-lh-404]")) void notFound;
+ * @mutate src/boot/coldPatternPages.ts | pages[pathname.replace(/(.)\/+$/, "$1")]?.preload(); | void pages;
  */
 import { describe, expect, it } from "vitest";
 import { Suspense } from "react";
@@ -63,8 +64,29 @@ describe("lazyWithPreload", () => {
       "/helprs": "{ preload: () => (ProtectedRoute.preload(), FindHelprs.preload()) }",
     });
     expect(app).toMatch(/const ProtectedRoute = lazyWithPreload\(\(\) => import\("\.\/components\/ProtectedRoute"\)\);/);
-    expect(app).toMatch(/COLD_ROUTE_PAGES\[window\.location\.pathname\.replace\([^\n]*\)\]\?\.preload\(\);/);
+    expect(app).toMatch(/\npreloadColdRoute\(COLD_ROUTE_PAGES, NotFound\);/);
+  });
+
+  it("preloadColdRoute starts the exact path's page (trailing slash too), and the Not Found page on a marked #root", async () => {
+    const { preloadColdRoute } = await import("@/boot/coldPatternPages");
+    const started: string[] = [];
+    const page = (name: string) => ({ preload: () => { started.push(name); } });
+    const pages = { "/fees": page("fees"), "/helprs": page("helprs") };
+    preloadColdRoute(pages, page("404"), "/fees/");
+    preloadColdRoute(pages, page("404"), "/browse");
+    expect(started).toEqual(["fees"]);
     // The Not Found page: no path names it, so api/share.ts marks #root (src/boot/routePreload.coldInfoPages.test.ts).
-    expect(app).toMatch(/if \(document\.querySelector\("#root\[data-lh-404\]"\)\) NotFound\.preload\(\);/);
+    const root = document.createElement("div");
+    root.id = "root";
+    root.setAttribute("data-lh-404", "");
+    document.body.appendChild(root);
+    try {
+      preloadColdRoute(pages, page("404"), "/no-such-page");
+    } finally {
+      root.remove();
+    }
+    expect(started).toEqual(["fees", "404"]);
+    preloadColdRoute(pages, page("404"), undefined); // the server: nothing
+    expect(started).toEqual(["fees", "404"]);
   });
 });

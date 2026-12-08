@@ -52,14 +52,11 @@ const COPY: Record<SectionKey, string> = {
 /** D002 (landing design audit 11-10): every landing H2 on the middle type step (.landing-h2, 32 -> 48px). */
 const H2_CLASS = "font-display landing-serif text-balance landing-h2";
 
-/** D005: the two sections the landing draws as cards; the rest are named in one line while they are on the way. */
+/**
+ * D005: the two sections the landing draws as cards. Owner 12-7 (exec review H3, "Remove the line"): the sections not
+ * open yet are not named on the landing at all (the old "Shops and Homes are on the way." line is gone).
+ */
 export const LANDING_CARD_KEYS: readonly SectionKey[] = ["jobs", "declutter"];
-
-/** "Shops and Homes are on the way." (owner's preview tweak 3, 11-10). */
-export function onTheWayLine(labels: string[]): string {
-  const names = labels.length <= 1 ? labels.join("") : `${labels.slice(0, -1).join(", ")} and ${labels[labels.length - 1]}`;
-  return `${names} ${labels.length === 1 ? "is" : "are"} on the way.`;
-}
 
 /**
  * F260q (owner 11-11, Spanish everything): the landing's own English, or the Spanish words (enLanding.ts / esLanding.ts)
@@ -69,13 +66,7 @@ export function onTheWayLine(labels: string[]): string {
 function useLandingWords() {
   const es = useGuestSpanish();
   const w = (key: string, english: string) => es?.[key] ?? english;
-  const onTheWay = (labels: string[]): string => {
-    if (!es) return onTheWayLine(labels);
-    const names = labels.map((l) => w(`landing.name.${l.toLowerCase()}`, l));
-    const joined = names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} ${w("landing.and", "and")} ${names[names.length - 1]}`;
-    return w(names.length === 1 ? "landing.onTheWayOne" : "landing.onTheWayMany", "{names}").replace("{names}", joined);
-  };
-  return { w, onTheWay };
+  return { w };
 }
 
 /** True once `ref` has been on screen after the page loaded (never at first paint). */
@@ -121,13 +112,12 @@ export function SectionsShowcase() {
   // Declutter for ~2.7 s on a first visit, then jumped. Until the answer is in, no card is badged or dimmed; the
   // switched cards still have no link (fails closed: never a link to a section not yet known open).
   const pending = open === null;
-  const { w, onTheWay } = useLandingWords();
+  const { w } = useLandingWords();
 
   // D005 (landing design audit 11-10): "Four ways" was 1,245px tall at 375, ~465px of it two Coming soon cards. Now two
   // large cards for the sections open today (Jobs, Declutter: a fixed pair, so no card moves when the switch answer
-  // comes in), and ONE line naming the sections still on the way. Each card still says for itself whether it is open
-  // (owner 11-09, F002/F013).
-  const later = SECTIONS.filter((s) => !LANDING_CARD_KEYS.includes(s.key) && sectionIsComingSoon(s.feature, open));
+  // comes in). Each card still says for itself whether it is open (owner 11-09, F002/F013). Owner 12-7 (exec review
+  // H3): no line naming the sections still on the way.
   const cards = SECTIONS.filter((s) => LANDING_CARD_KEYS.includes(s.key)).map((s) => {
     const Icon = s.icon;
     const soon = sectionIsComingSoon(s.feature, open);
@@ -195,11 +185,6 @@ export function SectionsShowcase() {
         <ul className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-5" data-testid="landing-sections" aria-label={w("landing.sectionsLabel", "Sections")}>
           {cards}
         </ul>
-        {later.length > 0 && (
-          <p className="text-ds-15" style={{ color: "var(--lp-body)" }} data-testid="landing-sections-later">
-            {onTheWay(later.map((s) => s.navLabel))}
-          </p>
-        )}
       </div>
     </section>
   );

@@ -1,4 +1,4 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { JobCardSkeleton } from "@/components/ui/skeletons/JobCardSkeleton";
 
 /**
  * `JobCardSkeleton` LIVED HERE and does not any more (2026-09-20).
@@ -66,13 +66,12 @@ export const DashboardSkeleton = () => (
         when this was written (2026-09) and the others were correct where they
         sat; changing the shared class to fix one surface is the blanket-edit
         mistake. */}
-    <div className="px-3 pt-3 pb-1 space-y-2.5 lg:space-y-4" aria-hidden>
+    {/* FTU-1614: the loaded feed is flat, full-width JobCard rows with a hairline under each, and guests already get
+        those row bones (GuestBrowseSkeleton). Members got four hand-sized rounded boxes, so the list jumped when it
+        landed. The same row bones now, their geometry taken from components/job/cardGeometry. */}
+    <div aria-hidden>
       {[0, 1, 2, 3].map((i) => (
-        <Skeleton
-          key={i}
-          className="rounded-2xl h-[104px]"
-          style={{ borderRadius: "1rem" }}
-        />
+        <JobCardSkeleton key={i} />
       ))}
     </div>
   </>

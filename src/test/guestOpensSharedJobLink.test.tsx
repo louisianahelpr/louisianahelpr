@@ -297,7 +297,7 @@ describe("F254: a malformed job id", () => {
     state.row = null;
     openLink("/jobs/abc");
     expect(await screen.findByText("This job isn't available")).toBeTruthy();
-    expect(screen.queryByText(/having a hiccup/)).toBeNull();
+    expect(screen.queryByText(/having a hiccup|it’s on our end/)).toBeNull();
     expect(screen.queryByRole("button", { name: /try again/i })).toBeNull();
     expect(state.columns).toEqual([]);
   });

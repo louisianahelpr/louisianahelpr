@@ -370,4 +370,8 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.strike.reviewOpen": "Nuestro equipo todavía está revisando su cuenta. Le escribiremos cuando se decida.",
   "fd.apply.pausedUntil": "No puede solicitar trabajos hasta el {when}. ¿Preguntas? Escríbanos desde Ayuda.",
   "fd.apply.paused": "Por ahora no puede solicitar trabajos. ¿Preguntas? Escríbanos desde Ayuda.",
+  "fd.strike.untilLocked": "hasta el {when}. No puede usar su cuenta hasta entonces.",
+  "fd.help.linkSecurity": "Cuenta y seguridad",
+  "fd.help.linkReceipts": "Recibos",
+  "fd.help.linkSupport": "Comunicarse con soporte",
 };

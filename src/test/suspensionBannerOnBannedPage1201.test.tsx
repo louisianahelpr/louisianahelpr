@@ -57,7 +57,8 @@ describe("audit 12-1 #63: the suspension banner and the banned page", () => {
     at("/support");
     expect(screen.getByText("Cuenta suspendida")).toBeTruthy();
     const line = document.body.textContent ?? "";
-    expect(line).toMatch(/hasta el .+\. No puede publicar ni aceptar trabajos\./);
+    // FTU-1651 (12-03): a suspension locks the whole account, not only posting and accepting.
+    expect(line).toMatch(/hasta el .+\. No puede usar su cuenta hasta entonces\./);
     expect(line).not.toMatch(/You cannot|\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d/);
     expect(screen.getByRole("link", { name: "Detalles" })).toBeTruthy();
   });

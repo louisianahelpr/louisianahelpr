@@ -314,7 +314,7 @@ export const enScreens = {
   // FTU-1121 (audit 12-03): the app-wide crash screen (ErrorBoundary). Its button reloads, so it says Reload.
   "crash.rootBody": "Reload Helpr to keep going. We've logged it.",
   "crash.reload": "Reload",
-  "crash.routedBody": "Tap Try again. We've logged it.",
+  "crash.routedBody": "Try again. We’ve logged it.",
   // V-483 (visual audit 12-03): /rentals/listings/new with no home named.
   "rent.pickHomeTitle": "Pick a home first",
   "rent.pickHomeBody": "Every listing starts from one of your homes. Go to Homes and tap \"List this unit for rent\".",

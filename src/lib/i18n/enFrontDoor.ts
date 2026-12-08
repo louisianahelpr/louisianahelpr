@@ -398,6 +398,12 @@ export const enFrontDoor = {
   "fd.strike.reviewOpen": "Our team is still looking at your account. We'll message you when it's decided.",
   "fd.apply.pausedUntil": "You can't apply to jobs until {when}. Questions? Message our team from Help.",
   "fd.apply.paused": "You can't apply to jobs for now. Questions? Message our team from Help.",
+  // FTU-1651: a suspension locks the whole signed-in app, not only posting and accepting.
+  "fd.strike.untilLocked": "until {when}. You can’t use your account until then.",
+  // FTU-1548: text links under a Help answer that names a screen.
+  "fd.help.linkSecurity": "Account and security",
+  "fd.help.linkReceipts": "Receipts",
+  "fd.help.linkSupport": "Contact support",
 } as const;
 
 addEnglish(enFrontDoor);

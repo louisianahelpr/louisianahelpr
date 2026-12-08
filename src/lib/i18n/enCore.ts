@@ -112,4 +112,9 @@ export const enCore = {
   "jobs.cap.working": "Jobs you applied to or are doing",
   // Fix queue Q3-16 FTU-1705: the Inbox icon's name when only notifications are unread (it opens that tab).
   "inbox.unreadNotifs": "{name}, {n} unread notifications",
+  // FTU-1606: the route error card (RouteErrorBoundary, on the boot path) after Try again crashed again, and its way to a person.
+  "core.reloadPage": "Reload page",
+  "core.stillStuck": "Still stuck? Tell us what happened",
+  // FTU-1609: ErrorState's default line, one plain voice for every failed load.
+  "core.errStateBody": "Try again. If it keeps happening, it’s on our end.",
 } as const;

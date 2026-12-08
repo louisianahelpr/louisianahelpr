@@ -56,6 +56,9 @@ const STALE_REVIEW: Words = { title: "idv.stale.title", body: "idv.stale.body" }
 
 /** The server will not start a fresh check (Stripe is still on it, or a person has to finish it). */
 const REVIEW_ONLY: Words = { title: "idv.reviewOnly.title", body: "idv.reviewOnly.body" };
+/** FTU-0746: how often and how long the open sheet re-reads a check Stripe is still processing (3 s, one minute). */
+const IDV_POLL_MS = 3_000;
+const IDV_POLL_TICKS = 20;
 
 /**
  * THE Identity sheet (spec v2 §3: a bottom sheet on phone, a centred 480px
@@ -85,6 +88,11 @@ export function IdentityCheckHost() {
   // has said a fresh check cannot start from here.
   const [reviewSince, setReviewSince] = useState<string | null>(null);
   const [restartOff, setRestartOff] = useState(false);
+  /** FTU-0746 / FTU-1458: opened by Stripe's return (?idv=complete); a 'pending' profile then means the webhook is late. */
+  const [backFromStripe, setBackFromStripe] = useState(false);
+  useEffect(() => {
+    if (!open) setBackFromStripe(false);
+  }, [open]);
 
   // Entry by link: the notice (?verify_id=1) and Stripe's return (?idv=complete).
   useEffect(() => {
@@ -104,7 +112,10 @@ export function IdentityCheckHost() {
     next.delete("verify_reason");
     next.delete("idv");
     setParams(next, { replace: true });
-    if (back) void refresh();
+    if (back) {
+      setBackFromStripe(true);
+      void refresh();
+    }
     // The switch is published in the effect above; open with its answer
     // directly so the order of the two effects does not matter.
     if (idOn) {
@@ -122,7 +133,20 @@ export function IdentityCheckHost() {
     }
   }, [open, refresh]);
 
-  const view: IdentityView = override ?? identityView(profile?.idv_status);
+  // FTU-0746 / FTU-1458: just back from Stripe, 'pending' is a check Stripe already has, not one to finish.
+  const view: IdentityView = override ?? (backFromStripe && profile?.idv_status === "pending" ? "checking" : identityView(profile?.idv_status));
+  // FTU-0746: while Stripe is checking and the sheet is open, re-read every 3 s for up to a minute, so it turns to
+  // done (or with our team) without the member closing and reopening it.
+  useEffect(() => {
+    if (!open || view !== "checking") return;
+    let ticks = 0;
+    const timer = setInterval(() => {
+      ticks += 1;
+      void refresh();
+      if (ticks >= IDV_POLL_TICKS) clearInterval(timer);
+    }, IDV_POLL_MS);
+    return () => clearInterval(timer);
+  }, [open, view, refresh]);
   // FTU-0755: our team asked for new photos (admin_idv_request_reupload sets
   // not_started plus the note; it resets idv_attempt_count, so that can't tell).
   const retakeNote = profile?.idv_status === "not_started"
@@ -195,6 +219,12 @@ export function IdentityCheckHost() {
           return;
         }
         throw new Error(await functionErrorMessage(error, t("idv.err.startShort")));
+      }
+      // FTU-0746: Stripe already has this check (the webhook is late): show that, never a second session.
+      if (data?.processing) {
+        setOverride("checking");
+        void refresh();
+        return;
       }
       if (data?.alreadyVerified) {
         setOverride("verified");

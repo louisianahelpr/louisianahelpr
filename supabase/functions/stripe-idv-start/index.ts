@@ -181,6 +181,15 @@ serve(async (req) => {
         const existing = await stripe.identity.verificationSessions.retrieve(profile.idv_session_id);
         previousReadable = true;
         previousStatus = existing.status;
+        // FTU-0746 / FTU-1458: the member just submitted and the processing/verified webhook has not landed, so the
+        // profile still says 'pending'. Stripe has the check: say so, before any claim. Without this the claim hit
+        // attempt_limit_reached and the stranded-pending branch below moved a submitted check to manual review.
+        if (profile.idv_status === "pending" && (existing.status === "processing" || existing.status === "verified")) {
+          return new Response(JSON.stringify({ processing: true }), {
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+            status: 200,
+          });
+        }
         if (profile.idv_status !== "manual_review" && existing.status === "requires_input" && existing.url) {
           return new Response(JSON.stringify({ url: existing.url, sessionId: existing.id }), {
             headers: { ...corsHeaders, "Content-Type": "application/json" },

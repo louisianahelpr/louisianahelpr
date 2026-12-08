@@ -497,6 +497,9 @@ export const es: Record<MsgKey, string> = {
   "update.unknownBuild": "desconocida",
   "chunk.stillLoading": "Todavía está cargando.",
   "chunk.reloadNow": "Volver a cargar",
+  "core.reloadPage": "Volver a cargar la página",
+  "core.stillStuck": "¿Sigue sin funcionar? Cuéntenos qué pasó",
+  "core.errStateBody": "Intente de nuevo. Si sigue pasando, el problema es nuestro.",
 
   // Post a job (A3-3 part 2, 11-01). Money wording stays English (enPostJob.ts).
   "postJob.progress": "Progreso de publicar un trabajo",
@@ -916,7 +919,7 @@ export const es: Record<MsgKey, string> = {
   "deleteAccount.erasedListings": "Sus anuncios de Declutter, sus publicaciones de Busco y su tienda se quitan",
   "crash.rootBody": "Vuelva a cargar Helpr para seguir. Ya lo anotamos.",
   "crash.reload": "Volver a cargar",
-  "crash.routedBody": "Toque Intentar de nuevo. Ya lo anotamos.",
+  "crash.routedBody": "Intente de nuevo. Ya lo anotamos.",
   "rent.pickHomeTitle": "Primero elija una casa",
   "rent.pickHomeBody": "Cada anuncio empieza con una de sus casas. Vaya a Casas y toque \"List this unit for rent\".",
   "rent.backToHomes": "Volver a Casas",

@@ -72,9 +72,10 @@ export default function StrikeBanner() {
               <strong>{wl("fd.strike.suspended", "Account suspended")}</strong>{" "}
               {reviewOpen
                 ? wl("fd.strike.reviewOpen", "Our team is still looking at your account. We'll message you when it's decided.")
-                : wl("fd.strike.until", `until ${untilWords}. You cannot post or accept jobs.`, { when: untilWords })}
+                : wl("fd.strike.untilLocked", `until ${untilWords}. You can’t use your account until then.`, { when: untilWords })}
             </span>
-            <Link to="/profile?tab=warnings" className="underline text-ds-11 whitespace-nowrap">{wl("fd.strike.details", "Details")}</Link>
+            {/* FTU-1651: /profile?tab=warnings sends a suspended member to /account-banned anyway; go there directly. */}
+            <Link to="/account-banned" className="underline text-ds-11 whitespace-nowrap">{wl("fd.strike.details", "Details")}</Link>
           </div>
         </div>
       );

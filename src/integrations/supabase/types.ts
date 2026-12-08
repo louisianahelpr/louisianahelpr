@@ -23758,6 +23758,8 @@ export type Database = {
         Returns: {
           avatar_url: string
           full_name: string
+          location: string
+          member_since: string
           user_id: string
         }[]
       }

@@ -94,7 +94,7 @@ export const esDeclRefund: Record<keyof typeof enDeclRefund, string> = {
   "drf.youNoAnswerPayout": "Si no contesta para entonces, Louisiana Helpr decide. Su pago espera hasta entonces.",
   "drf.decideLate": "Esto está tardando más de lo normal; les escribiremos a los dos.",
   "drf.decideBy": "Por lo general decidimos en 2 días (antes del {when}).",
-  "drf.inFull.buyer": "Reembolsado completo a su tarjeta.",
+  "drf.inFull.buyer": "Reembolsado completo. Vuelve por donde pagó.",
   "drf.inFull.seller": "Reembolsado completo al comprador. Usted no recibe pago por esta venta.",
   "drf.side.why": "¿Por qué? (opcional)",
   "drf.side.yours": "Si llega a Louisiana Helpr, esta es su versión.",

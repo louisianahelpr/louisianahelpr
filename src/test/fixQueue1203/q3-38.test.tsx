@@ -18,14 +18,14 @@
  * Stripe is LIVE on prod: the edge part runs the REAL stripe-webhook source through the edge harness with Stripe and
  * Supabase doubled, so nothing reaches either.
  *
- * @mutate supabase/functions/_shared/declutterSellerEmail.ts |     return when ? `${what}: ${when}.` : "Open the sale to see how and when they'll pick it up."; |     return "Open the sale to see how and when they'll pick it up.";
+ * @mutate supabase/functions/_shared/declutterSellerEmail.ts |     return when ? `${what}: ${when}.${photo}` : "Open the sale to see how and when they'll pick it up."; |     return "Open the sale to see how and when they'll pick it up.";
  * @mutate supabase/functions/_shared/declutterSellerEmail.ts |         next?.needsPayoutSetup ? " Set up payouts now so we can send it." : ""}`, |         ""}`,
  * @mutate supabase/functions/_shared/declutterSellerEmail.ts |   if (h === "ship") return "Ship it as shown in the sale."; |   if (h === "ship") return "Open the sale to see the next step.";
  * @mutate src/components/declutter/SellerSetup.tsx | {!needs.times && savedWindows.length > 0 && ( | {false && (
  * @mutate src/components/declutter/DeclutterPickupTimes.tsx |       const range = ws[0] ? { starts: ws[0].starts, ends: ws[0].ends } : firstRange; |       const range = ws[0] ? { starts: ws[0].starts, ends: ws[0].ends } : DEFAULT_RANGE;
  * @mutate src/components/declutter/DeclutterPickupTimes.tsx |           <RangeRow idBase="pw-first" w={firstRange} onChange={setFirstRange} /> |
  * @mutate src/lib/i18n/enDeclSell.ts | "ddv.payA": "A {miles}-mile trip (seller to buyer) pays you", | "ddv.payA": "A {miles}-mile trip pays you",
- * @mutate supabase/migrations/20261208002317_declutter_seller_paid_next_step.sql | %sYou''re paid 24 hours after the handover.' | %sYou get paid after the handover.'
+ * @mutate supabase/migrations/20261208003100_declutter_seller_paid_names_buyer_bank_first.sql | %sYou''re paid 24 hours after the handover.%s' | %sYou get paid after the handover.%s'
  * @mutate supabase/functions/_shared/noticeEs.ts | 'El comprador pagó {amount} por "{q}". Le pagamos 24 horas después de la entrega.' | 'The buyer paid {amount} for "{q}". You\'re paid 24 hours after the handover.'
  * @mutate src/components/declutter/SellerSetup.tsx | data-setup-saved-times="">\n | data-setup-saved-times="">\n            <h2>When buyers can come</h2>\n
  */
@@ -154,7 +154,8 @@ describe("Q3-38 copy", () => {
     const defs = effectiveDefs(resolve(__dirname, "../../../supabase/migrations"));
     expect(defs.size).toBeGreaterThan(500);
     const paid = blankSqlComments(defs.get("declutter_mark_order_paid")?.stmt ?? "");
-    expect(paid).toContain("format('The buyer paid %s for %s. %sYou''re paid 24 hours after the handover.'");
+    // DEC-135 review (20261208003100): the buyer is named and a no-bank seller's line follows the 24 hours.
+    expect(paid).toContain("format('%s paid %s for %s. %sYou''re paid 24 hours after the handover.%s'");
     const stale = [...defs].filter(([, d]) => blankSqlComments(d.stmt).includes("You get paid after the handover.")).map(([fn]) => fn);
     expect(stale).toEqual([]);
     expect(noticeInSpanish('The buyer paid $30 for "Lamp". You\'re paid 24 hours after the handover.'))

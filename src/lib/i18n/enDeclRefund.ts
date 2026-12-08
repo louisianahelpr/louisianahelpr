@@ -99,7 +99,7 @@ export const enDeclRefund = {
   "drf.youNoAnswerPayout": "If you don't answer by then, Louisiana Helpr decides. Your payout waits until then.",
   "drf.decideLate": "This is taking longer than usual; we'll message you both.",
   "drf.decideBy": "We usually decide within 2 days (by {when}).",
-  "drf.inFull.buyer": "Refunded in full to your card.",
+  "drf.inFull.buyer": "Refunded in full. It goes back the way you paid.",
   "drf.inFull.seller": "Refunded in full to the buyer. You get no payout for this sale.",
   "drf.side.why": "Why? (optional)",
   "drf.side.yours": "If it goes to Louisiana Helpr, this is your side.",

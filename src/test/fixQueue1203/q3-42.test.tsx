@@ -304,14 +304,14 @@ describe("DEC-230 / FTU-0824: the refund and return panels follow the member's l
     wrap(<DeclutterRefundPanel orderId="o1" who="Nikki" problemForm={null} />);
     await waitFor(() => expect(screen.getByRole("button", { name: "Cancelar mi pedido de reembolso" })).toBeTruthy());
     expect(document.body.textContent).toContain("Si Nikki no contesta para entonces, Louisiana Helpr decide.");
-    expect(REFUNDED_IN_FULL.buyer).toBe("Reembolsado completo a su tarjeta.");
+    expect(REFUNDED_IN_FULL.buyer).toBe("Reembolsado completo. Vuelve por donde pagó.");
     expect(REFUNDED_IN_FULL.seller).toBe("Reembolsado completo al comprador. Usted no recibe pago por esta venta.");
     expect(decidesBy("2026-10-24T18:00:00Z", Date.parse("2026-10-30T00:00:00Z"))).toBe(" Esto está tardando más de lo normal; les escribiremos a los dos.");
     expect(decidesBy("2026-10-24T18:00:00Z", Date.parse("2026-10-23T00:00:00Z"))).toMatch(/^ Por lo general decidimos en 2 días \(antes del .+\)\.$/);
   });
 
-  it("DEC-230: English stays word for word", () => {
-    expect(REFUNDED_IN_FULL.buyer).toBe("Refunded in full to your card.");
+  it("DEC-230: English stays word for word (FTU-1155: the full-refund line no longer says 'your card')", () => {
+    expect(REFUNDED_IN_FULL.buyer).toBe("Refunded in full. It goes back the way you paid.");
     expect(decidesBy("2026-10-24T18:00:00Z", Date.parse("2026-10-30T00:00:00Z"))).toBe(" This is taking longer than usual; we'll message you both.");
   });
 });

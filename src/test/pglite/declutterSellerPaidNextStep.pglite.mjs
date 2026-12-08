@@ -10,6 +10,13 @@
  *   node src/test/pglite/declutterSellerPaidNextStep.pglite.mjs
  *   NEW_MIGRATION=skip node src/test/pglite/declutterSellerPaidNextStep.pglite.mjs   # RED: the previous definition
  *
+ * Part 2, the DEC-135 review (20261208003100_declutter_seller_paid_names_buyer_bank_first.sql, run 3x over 20261208002317):
+ *   BEFORE  "The buyer paid ..." always, and a seller with no payouts set up is never told to add a bank.
+ *   AFTER   the buyer is named (member_display_name) unless declutter_names_hidden; a seller whose
+ *           profiles.stripe_payouts_enabled is not true reads the add-your-bank line and the bell opens /profile?tab=payment.
+ *   NEW_MIGRATION=skip2 node src/test/pglite/declutterSellerPaidNextStep.pglite.mjs  # RED for part 2 alone
+ *   member_display_name and declutter_names_hidden are the real newest definitions, read from the migrations.
+ *
  * World and stubs: the same as src/test/pglite/q338PaidNotice24Hours.pglite.mjs (declutter_notify writes a row,
  * declutter_price_text "$30", declutter_order_items_named '"Lamp"', declutter_pickup_time_words a fixed sentence).
  * pglite is not a dependency (CLAUDE.md): loaded from ~/.lh-pglite (PGLITE_DIR).
@@ -22,7 +29,10 @@ const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG_DIR = fileURLToPath(new URL("../../../supabase/migrations/", import.meta.url));
 const NEW_FILE = "20261208002317_declutter_seller_paid_next_step.sql";
+const NEW_FILE2 = "20261208003100_declutter_seller_paid_names_buyer_bank_first.sql";
 const RED = process.env.NEW_MIGRATION === "skip";
+// NEW_MIGRATION=skip2: only part 2's migration is left out (its AFTER checks run on 20261208002317; expect FAILs).
+const RED2 = RED || process.env.NEW_MIGRATION === "skip2";
 if (RED) console.log("NEW_MIGRATION=skip: the AFTER checks run on the previous definition (expect FAILs)");
 
 /** The newest CREATE [OR REPLACE] FUNCTION public.<name>( in migrations sorting before `before` (any dollar tag). */
@@ -68,6 +78,8 @@ await db.exec(`
   create table public.declutter_strikes (id uuid, cart_line_id uuid, reason text, removed_at timestamptz);
   create table public.declutter_bookings (order_id uuid primary key, buyer_id uuid, seller_id uuid, slot_start timestamptz, slot_end timestamptz);
   create table public.declutter_handovers (order_id uuid primary key, code text);
+  create table public.profiles (user_id uuid primary key, full_name text, stripe_payouts_enabled boolean, ban_status text,
+    auto_suspended_until timestamptz);
   create function public.declutter_notify(p_user uuid, p_kind text, p_title text, p_message text, p_link text, p_other uuid) returns void
     language sql as $f$ insert into public.notices values (p_user, p_kind, p_title, p_message, p_link, p_other) $f$;
   create function public.declutter_price_text(p_cents integer) returns text language sql immutable as $f$ select '$' || (p_cents / 100) $f$;
@@ -84,6 +96,8 @@ await db.exec(`
   create function public.declutter_refund_answer(p_refund uuid) returns jsonb language sql as $f$ select jsonb_build_object('result', 'refunded') $f$;
 `);
 
+// Part 2's two readers, the real newest definitions (the old definitions never call them).
+for (const fn of ["member_display_name", "declutter_names_hidden"]) await db.exec(newestBefore(fn, NEW_FILE2).sql);
 const prev = newestBefore("declutter_mark_order_paid", NEW_FILE);
 check(prev.file === "20261207234000_declutter_paid_notice_24_hours.sql", `the previous definition is the one the migration restates (${prev.file})`);
 await db.exec(prev.sql);
@@ -101,8 +115,8 @@ async function sellerNotice(withSlot, handover = "porch") {
     values ($1, $2, $3, 'awaiting_payment', $5, 3000, 3000, $4)`, [order, BUYER, SELLER, withSlot ? new Date(Date.now() + 2 * 864e5).toISOString() : null, handover]);
   await db.query(`insert into public.declutter_cart_items (item_id, order_id, status, checkout_by) values ($1, $2, 'in_cart', now() + interval '1 day')`, [item, order]);
   const r = (await db.query(`select public.declutter_mark_order_paid($1, $2, 3000, now(), 0) r`, [order, `pi_dec135_${n}`])).rows[0].r;
-  const m = (await db.query(`select message from public.notices where user_id = $1 and title = 'Buyer paid' order by ctid desc limit 1`, [SELLER])).rows[0]?.message;
-  return { r, m };
+  const row = (await db.query(`select message, link from public.notices where user_id = $1 and title = 'Buyer paid' order by ctid desc limit 1`, [SELLER])).rows[0];
+  return { r, m: row?.message, link: row?.link };
 }
 
 const OLD = 'The buyer paid $30 for "Lamp". You\'re paid 24 hours after the handover.';
@@ -139,6 +153,47 @@ check(newBody.startsWith(prevBody.slice(0, prevBody.indexOf("  PERFORM public.de
   && newBody.endsWith(prevBody.slice(prevBody.indexOf("  PERFORM public.declutter_notify(o.buyer_id, 'payment', 'Payment received',")))
   && newBody.length > prevBody.length && newBody.includes("CHANGED (DEC-135)"),
   "[after] the body is the previous one with one block added before the notices, nothing else");
+// ── Part 2: the DEC-135 review, over 20261208002317 ──
+const BANK = " Add your bank with Stripe now (about 5 minutes) so your money goes out right after the handover.";
+const DELIVERY = 'paid $30 for "Lamp". A Helpr picks it up from you and brings it to them. Open Selling to see when. You\'re paid 24 hours after the handover.';
+const b2 = await sellerNotice(false, "delivery");
+check(b2.m === `The buyer ${DELIVERY}` && b2.link === "/declutter?view=selling",
+  `[before, part 2] a seller with no payouts reads no bank line, the buyer is not named: "${b2.m}" -> ${b2.link}`);
+const prevBody2 = await body();
+const mig2 = readFileSync(MIG_DIR + NEW_FILE2, "utf8");
+for (let i = 0; i < (RED2 ? 0 : 3); i++) {
+  try { await db.exec(mig2); check(true, `part 2: the migration applies (run ${i + 1} of 3)`); } catch (e) { check(false, `part 2: the migration applies (run ${i + 1} of 3): ${e.message}`); }
+}
+// No profile rows: no name to show, payouts not on.
+let a = await sellerNotice(false, "delivery");
+check(a.r?.result === "paid" && a.m === `The buyer ${DELIVERY}${BANK}` && a.link === "/profile?tab=payment",
+  `DEC-135 review [after] no payouts set up: the bank line and the payment tab: "${a.m}" -> ${a.link}`);
+await db.query(`insert into public.profiles (user_id, full_name, stripe_payouts_enabled) values ($1, 'Nikki Broussard', null), ($2, 'Sam Seller', false)`, [BUYER, SELLER]);
+a = await sellerNotice(false, "delivery");
+check(a.m === `Nikki B. ${DELIVERY}${BANK}` && a.link === "/profile?tab=payment",
+  `DEC-135 review [after] payouts false: named buyer and the bank line: "${a.m}" -> ${a.link}`);
+await db.query(`update public.profiles set stripe_payouts_enabled = true where user_id = $1`, [SELLER]);
+a = await sellerNotice(true, "porch");
+check(a.m === 'Nikki B. paid $30 for "Lamp". Pickup: Sat, Dec 12 at 9:00 AM. Once it\'s out, post a photo of it from Selling. That photo is how you get paid. You\'re paid 24 hours after the handover.'
+  && a.link === "/declutter?view=selling", `DEC-135 review [after] payouts on: the buyer named, no bank line, Selling: "${a.m}" -> ${a.link}`);
+await db.query(`update public.profiles set ban_status = 'banned' where user_id = $1`, [BUYER]);
+a = await sellerNotice(false, "delivery");
+check(a.m === `The buyer ${DELIVERY}`, `DEC-135 review [after] a banned buyer is not named (declutter_names_hidden): "${a.m}"`);
+await db.query(`update public.profiles set ban_status = null, full_name = '   ' where user_id = $1`, [BUYER]);
+a = await sellerNotice(false, "delivery");
+check(a.m === `The buyer ${DELIVERY}`, `DEC-135 review [after] a buyer with a blank name stays "The buyer": "${a.m}"`);
+const buyerMsg = (await db.query(`select message from public.notices where user_id = $1 and title = 'Payment received' order by ctid desc limit 1`, [BUYER])).rows[0]?.message;
+check(buyerMsg === 'You paid $30 for "Lamp". Next: see Buying.', `[after, part 2] the buyer's notice is unchanged: "${buyerMsg}"`);
+// The body is 20261208002317's with only the two marked changes.
+const newBody2 = await body();
+const DECL_ADD = "  -- CHANGED (DEC-135 review): who the seller's \"Buyer paid\" names, and whether their payouts are on.\n  v_buyer_name text;\n  v_payouts_on boolean;\n";
+const sellerAt = (b) => b.indexOf("  PERFORM public.declutter_notify(o.seller_id, 'payment', 'Buyer paid',");
+const oldSeller = prevBody2.slice(sellerAt(prevBody2), prevBody2.indexOf("  PERFORM public.declutter_claim_setup_fee", sellerAt(prevBody2)));
+const newStart = newBody2.indexOf("  -- CHANGED (DEC-135 review): name the buyer");
+const newEnd = newBody2.indexOf("  PERFORM public.declutter_claim_setup_fee", newStart);
+const rebuilt = newStart < 0 ? "" : (newBody2.slice(0, newStart) + oldSeller + newBody2.slice(newEnd)).replace(DECL_ADD, "");
+check(!RED2 && rebuilt === prevBody2, "[after, part 2] the body is 20261208002317's with only the declarations and the seller's notice changed");
+
 const g = (await db.query(`select has_function_privilege('anon', p, 'execute') a, has_function_privilege('authenticated', p, 'execute') b,
   has_function_privilege('service_role', p, 'execute') s
   from (select to_regprocedure('public.declutter_mark_order_paid(uuid, text, integer, timestamptz, integer)')::oid p) x`)).rows[0];

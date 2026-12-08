@@ -11,11 +11,17 @@
  * @mutate src/components/declutter/BuyingOrders.tsx |   if (!closedAfterPaying && back != null && back > 0 && !trade && !free) { |   if (false) {
  * @mutate src/lib/i18n/enDeclBuy.ts |   "dbuy.cx.statement": " It goes back the way you paid: gift card money to your gift balance, card money to your card in 5-10 business days.", |   "dbuy.cx.statement": " It shows on your statement in 5-10 business days.",
  * @mutate src/lib/i18n/enDeclBuy.ts |   "dbuy.cx.refunded": "Cancelled. {amount} was refunded.", |   "dbuy.cx.refunded": "Cancelled. {amount} was refunded to your card.",
+ * @mutate src/lib/i18n/enDeclBuy.ts | so {amount} is coming back to you the way you paid." | so {amount} is coming back to your card. It shows in 5-10 business days."
  * @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |      OR public.is_test_subject(p_buyer) IS DISTINCT FROM public.is_test_subject(o_seller_id) THEN |      THEN
  * @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |                 AND public.is_test_subject(p_buyer) IS DISTINCT FROM public.is_test_subject(i.seller_id)) THEN |                 AND false) THEN
  * @mutate supabase/migrations/20261208001000_declutter_test_accounts_off_real_items.sql |   IF public.is_test_subject(v_uid) IS DISTINCT FROM public.is_test_subject(v_ok.o_seller_id) THEN |   IF false THEN
- * @mutate supabase/migrations/20261208002317_declutter_seller_paid_next_step.sql |         THEN 'A Helpr picks it up from you and brings it to them. Open Selling to see when.' |         THEN NULL
- * @mutate supabase/migrations/20261208002317_declutter_seller_paid_next_step.sql |         THEN 'Once it''s out, post a photo of it from Selling. That photo is how you get paid.' |         THEN NULL
+ * @mutate supabase/migrations/20261208003100_declutter_seller_paid_names_buyer_bank_first.sql |         THEN 'A Helpr picks it up from you and brings it to them. Open Selling to see when.' |         THEN NULL
+ * @mutate supabase/migrations/20261208003100_declutter_seller_paid_names_buyer_bank_first.sql | CASE WHEN v_payouts_on THEN '' ELSE ' Add your bank | CASE WHEN true THEN '' ELSE ' Add your bank
+ * @mutate supabase/migrations/20261208003100_declutter_seller_paid_names_buyer_bank_first.sql | ELSE '/profile?tab=payment' END, o.buyer_id); | ELSE '/declutter?view=selling' END, o.buyer_id);
+ * @mutate supabase/migrations/20261208003100_declutter_seller_paid_names_buyer_bank_first.sql |   IF NOT public.declutter_names_hidden(o.buyer_id, o.seller_id) THEN |   IF true THEN
+ * @mutate supabase/migrations/20261208003100_declutter_seller_paid_names_buyer_bank_first.sql | format('%s paid %s for %s. | format('The buyer paid %s for %s.%s
+ * @mutate supabase/functions/_shared/noticeEs.ts | '{name} pagó {amount} por "{q}". Un Helpr lo recoge en su casa y se lo lleva. Abra Vendiendo para ver cuándo. Le pagamos 24 horas después de la entrega. Agregue su banco | '{name} pagó {amount} por "{q}". Un Helpr lo recoge en su casa y se lo lleva. Abra Vendiendo para ver cuándo. Le pagamos 24 horas después de la entrega. Add your bank
+ * @mutate supabase/migrations/20261208003100_declutter_seller_paid_names_buyer_bank_first.sql |         THEN 'Once it''s out, post a photo of it from Selling. That photo is how you get paid.' |         THEN NULL
  */
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -33,6 +39,7 @@ import { BuyerOrderHead, EndedLine, buyerNextAction, buyerNextStep, buyerOrderFa
 import { orderBucket, orderWaitsOnYou, type OrderFacts } from "@/components/declutter/OrderSteps";
 import type { CartLine } from "@/lib/declutter/api";
 import { enDeclRefund } from "@/lib/i18n/enDeclRefund";
+import { REFUNDED_IN_FULL } from "@/lib/declutter/refundRequests";
 import { esDeclRefund } from "@/lib/i18n/esDeclRefund";
 import { enDeclSell } from "@/lib/i18n/enDeclSell";
 import { esDeclSell } from "@/lib/i18n/esDeclSell";
@@ -176,14 +183,14 @@ describe("DEC-137: an ended line never says 'Nothing was charged' over a charge 
     checkout_by: "2026-12-01T10:00:00Z", order_id: "o1", order_status: "expired", handover: "pickup_home", premium_cents: null,
     total_cents: 3745, porch_ok: false, ...over,
   });
-  it("DEC-137: paid after the hold ended: the amount is coming back to the card", () => {
+  it("DEC-137: paid after the hold ended: the amount is coming back the way they paid", () => {
     render(<EndedLine line={line()} back={3745} />);
-    expect(screen.getByText(/Paid after the hold ended, so \$37\.45 is coming back to your card\. It shows in 5-10 business days\./)).toBeInTheDocument();
+    expect(screen.getByText("Paid after the hold ended, so $37.45 is coming back to you the way you paid.")).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/Nothing was charged/);
   });
   it("DEC-137: paid after the seller called it off says so", () => {
     render(<EndedLine line={line({ status: "cancelled_by_seller" })} back={3745} />);
-    expect(screen.getByText(/The seller called off the sale\. \$37\.45 is coming back to your card\./)).toBeInTheDocument();
+    expect(screen.getByText("The seller called off the sale. $37.45 is coming back to you the way you paid.")).toBeInTheDocument();
   });
   it("DEC-137: never paid: still 'Nothing was charged'", () => {
     render(<EndedLine line={line()} back={null} />);
@@ -198,6 +205,16 @@ describe("FTU-1155: a refund that went back to a gift balance is never called a 
       expect(enDeclBuy[k], k).not.toMatch(/your card|statement/);
       expect(esDeclPanels[k], k).not.toMatch(/su tarjeta|estado de cuenta/);
     }
+    // Review of bd5557d: the full-refund line and the two DEC-137 ended lines were still "to your card".
+    for (const k of ["dbuy.end.paidLate", "dbuy.end.paidCalledOff"] as const) {
+      expect(enDeclBuy[k], k).not.toMatch(/card|statement|business days/);
+      expect(esDeclPanels[k], k).not.toMatch(/tarjeta|estado de cuenta|días hábiles/);
+    }
+    expect(enDeclBuy["dbuy.end.paidLate"]).toBe("Paid after the hold ended, so {amount} is coming back to you the way you paid.");
+    expect(enDeclBuy["dbuy.end.paidCalledOff"]).toBe("The seller called off the sale. {amount} is coming back to you the way you paid.");
+    expect(enDeclRefund["drf.inFull.buyer"]).toBe("Refunded in full. It goes back the way you paid.");
+    expect(esDeclRefund["drf.inFull.buyer"]).toBe("Reembolsado completo. Vuelve por donde pagó.");
+    expect(REFUNDED_IN_FULL.buyer).not.toMatch(/your card/);
     expect(enDeclBuy["dbuy.cx.statement"]).toBe(" It goes back the way you paid: gift card money to your gift balance, card money to your card in 5-10 business days.");
     expect(esDeclPanels["dbuy.cx.statement"]).toMatch(/saldo de regalo/);
     expect(enDeclRefund["drf.takeBody"]).toBe("{amount} comes back to you the way you paid, and you keep the item. This ends your refund request.");
@@ -258,5 +275,37 @@ describe("DEC-135: the seller's Buyer paid bell says what to do next for every h
       expect(en(step)).not.toMatch(AI_TELLS);
     }
     expect(noticeInSpanish(en(`Pickup Thu 12/4, 3–5 PM. Have it ready on the porch. ${STEPS[0]}`))).toMatch(/Cuando lo deje afuera, suba una foto desde Vendiendo\. Esa foto es la que le permite cobrar\./);
+  });
+
+  // Review of bd5557d (two merged duplicates): the bell never told a no-bank seller to add a bank, and never named the buyer.
+  const BANK = "Add your bank with Stripe now (about 5 minutes) so your money goes out right after the handover.";
+  it("DEC-135 review: a seller with no payouts set up is told to add a bank, and the bell opens the payment tab", () => {
+    expect(paid).toMatch(/v_payouts_on := EXISTS \(SELECT 1 FROM public\.profiles sp WHERE sp\.user_id = o\.seller_id AND sp\.stripe_payouts_enabled IS TRUE\);/);
+    expect(paid).toContain(`CASE WHEN v_payouts_on THEN '' ELSE ' ${BANK}' END`);
+    expect(paid).toContain("CASE WHEN v_payouts_on THEN '/declutter?view=selling' ELSE '/profile?tab=payment' END, o.buyer_id);");
+    expect(paid.indexOf("v_payouts_on :=")).toBeLessThan(paid.indexOf("'Buyer paid'"));
+    expect(BANK).not.toMatch(AI_TELLS);
+  });
+  it("DEC-135 review: the bell names the buyer unless a block or a ban hides them, as declutter_take_item does", () => {
+    expect(paid).toMatch(/IF NOT public\.declutter_names_hidden\(o\.buyer_id, o\.seller_id\) THEN\s+SELECT public\.member_display_name\(bp\.full_name, NULL\) INTO v_buyer_name FROM public\.profiles bp WHERE bp\.user_id = o\.buyer_id;/);
+    expect(paid).toContain("format('%s paid %s for %s. %sYou''re paid 24 hours after the handover.%s', COALESCE(NULLIF(v_buyer_name, ''), 'The buyer'),");
+    expect(paid).not.toContain("format('The buyer paid %s for %s.");
+  });
+  it("DEC-135 review: the named and the add-your-bank bells read whole in Spanish", () => {
+    const en = (who: string, step: string, bank: boolean) =>
+      `${who} paid $30 for "Lamp". ${step ? `${step.replace(/''/g, "'")} ` : ""}You're paid 24 hours after the handover.${bank ? ` ${BANK}` : ""}`;
+    const ENGLISH = /paid|Selling|handover|bank|They pick|Helpr picks|You deliver|Ship it/;
+    for (const step of ["", ...STEPS.slice(1)]) {
+      for (const bank of [false, true]) {
+        const es = noticeInSpanish(en("Nikki B.", step, bank));
+        expect(es, `${step} ${bank}`).toMatch(/^Nikki B\. pagó \$30 por "Lamp"\. (.+ )?Le pagamos 24 horas después de la entrega\./);
+        expect(es, `${step} ${bank}`).not.toMatch(ENGLISH);
+        expect(es.endsWith("Agregue su banco con Stripe ahora (unos 5 minutos) para que su dinero salga justo después de la entrega."), `${step} ${bank}`).toBe(bank);
+        // "The buyer" (a hidden name) still reads as El comprador.
+        expect(noticeInSpanish(en("The buyer", step, bank)), `${step} ${bank}`).toMatch(/^El comprador pagó \$30 por "Lamp"\./);
+      }
+    }
+    const porch = noticeInSpanish(en("Nikki B.", `Pickup: Sat, Dec 12 at 9:00 AM. ${STEPS[0]}`, true));
+    expect(porch).toMatch(/Esa foto es la que le permite cobrar\. Le pagamos 24 horas después de la entrega\. Agregue su banco/);
   });
 });

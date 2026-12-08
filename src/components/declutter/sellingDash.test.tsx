@@ -133,6 +133,8 @@ vi.mock("@/hooks/useFeature", () => ({
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: { id: "u1" }, isReady: true }) }));
 // The payout prompt is its own test (sellerPayoutPrompt.test.tsx); it reads prod-only hooks.
 vi.mock("@/components/declutter/SellerPayoutPrompt", () => ({ SellerPayoutPrompt: () => null }));
+// DEC-174: the seller's card fee still owed for a cancelled order (its own proof: src/test/fixQueue1203/q4-18-1208.test.tsx).
+vi.mock("@/lib/declutter/orderFeeDebts", () => ({ fetchOrderFeeDebts: async () => new Map<string, number>() }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: state.profile, isLoading: false }) }));
 vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeCents: () => 0, useFirstPayoutFeeKnown: () => true }));
 vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ underAge: false, explain: () => {}, gatedProps: () => ({}) }) }));

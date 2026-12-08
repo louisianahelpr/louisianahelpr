@@ -92,6 +92,8 @@ vi.mock("@/components/DateTimeField", () => ({
   ),
 }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
+// DEC-174: the seller's card fee still owed for a cancelled order (its own proof: src/test/fixQueue1203/q4-18-1208.test.tsx).
+vi.mock("@/lib/declutter/orderFeeDebts", () => ({ fetchOrderFeeDebts: async () => new Map<string, number>() }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "me" } }) }));
 // Anti-lying #1 (20261028235709): every handover photo carries the device's position (the server checks the place).
 vi.mock("@/lib/declutter/position", () => ({ currentPosition: async () => ({ lat: 30.45, lng: -91.15 }) }));

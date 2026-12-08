@@ -380,6 +380,9 @@ const TS_MONEY_TOUCHES: string[] = [
   // BUY-2: the buyer's no-Helpr choice row TYPE names the card fee declutter_no_helpr_choice reports (read only, never written;
   // members see only "You get $X back", membersSeeNoFeeWords).
   "src/lib/declutter/noHelpr.ts: card_fee_cents: number;",
+  // DEC-174 (Q4-18): the seller's cancelled note READS the order's refund ids to find the card fee still owed for it
+  // (declutter_seller_fee_debts by refund_id, the seller's own). No money column of the refund, no write.
+  'src/lib/declutter/orderFeeDebts.ts: .from("declutter_refunds").select("id, order_id").in("order_id", [...orderIds])) ?? []) as { id: string',
   // A3-18/19 (20261101230519): READS the order's book_by and the window chosen at checkout (column grants), the ONE
   // source of the cards' "by <date>" and chosen time; no money column, no write.
   'src/lib/declutter/orderPickupTimes.ts: .from("declutter_orders").select("id, book_by, pickup_slot_start, pickup_slot_end").in("id", orderIds)',

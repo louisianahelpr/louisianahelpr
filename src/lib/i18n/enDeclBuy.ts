@@ -560,6 +560,11 @@ export const enDeclBuy = {
   "dbuy.wn.doorGoDetail": "At the time you booked",
   "dbuy.wn.doorBook": "Book a pickup time",
   "dbuy.wn.doorBookDetail": "In Buying, from the seller's times",
+  // Q4-18 DEC-174: an ended paid sale says what comes back. DEC-164: the book-by line says what missing it means.
+  "dbuy.end.saleCancelledBack": "This sale was cancelled. {amount} is coming back to you the way you paid.",
+  "dbuy.end.saleCancelledByBack": "The seller cancelled this sale. {amount} is coming back to you the way you paid.",
+  "dbuy.end.saleCancelledBackStruck": "You missed the pickup, so this sale was cancelled. {amount} is coming back to you the way you paid. The fee isn't refunded, and this counted as a strike.",
+  "dbuy.nx.byStrike": "If no time is booked by then, the order is cancelled and it counts as a strike.",
 } as const;
 
 addEnglish(enDeclBuy);

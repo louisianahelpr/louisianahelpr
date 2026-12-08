@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { fetchProblemTalk, type ProblemTalkRow } from "@/lib/declutter/adminProblemCase";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
+import { OrderTalkMessagePhoto } from "@/components/declutter/OrderTalkPhotoParts";
 
 const SIDE: Record<ProblemTalkRow["side"], string> = { buyer: "Buyer", seller: "Seller", another_member: "Another member" };
 const when = (iso: string) => new Date(iso).toLocaleString();
@@ -37,6 +38,8 @@ export function ProblemTalk({ problemId }: { problemId: string }) {
               <li key={`o${i}`} className="rounded-lg border border-border px-2.5 py-1.5 text-ds-13">
                 <span className="block text-ds-11 font-medium text-muted-foreground">{SIDE[o.side]} · {when(o.said_at)}</span>
                 <span className="whitespace-pre-line [overflow-wrap:anywhere]">{o.body}</span>
+                {/* DEC-168: a photo sent in the chat (often with no words), the same thumb the two sides see. */}
+                {o.photo_path ? <OrderTalkMessagePhoto path={o.photo_path} /> : null}
               </li>
             ))}
           </ol>

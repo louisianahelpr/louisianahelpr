@@ -301,7 +301,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
           <DeclutterReviewForm orderId={order.orderId} side={order.side} userId={userId} refundPanel={!!refundRequests && items > 0} problemOpen={!!problem} />
         </>
       ) : cancelled ? (
-        <CancelledOrderNote side={order.side} userId={userId} itemIds={order.lines.map((l) => l.item_id)} />
+        <CancelledOrderNote side={order.side} userId={userId} itemIds={order.lines.map((l) => l.item_id)} orderId={order.orderId} />
       ) : order.handover === "seller_delivery" ? (
         <>
           {/* 20261027153244: the seller brings it at the time the buyer picked. */}

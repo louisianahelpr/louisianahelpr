@@ -39,6 +39,8 @@ vi.mock("@/components/UserAvatar", () => ({ default: ({ name }: { name: string }
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: state.order, error: null }) }) }) }),
+    // DEC-172's party-scoped name read, before it is deployed (PGRST202): the card names them from the profile read.
+    rpc: async () => ({ data: null, error: { code: "PGRST202", message: "Could not find the function public.declutter_order_other_first_name" } }),
   },
 }));
 vi.mock("@/lib/declutter/api", () => ({

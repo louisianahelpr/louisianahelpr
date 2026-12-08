@@ -343,6 +343,8 @@ export const enDeclutter = {
   "decl.item.askShort": "Ask",
   // Fix queue 12-03 Q3-48 FTU-1149 / FTU-1078: Buying's never-bought empty card says how buying works.
   "decl.mv.noneBoughtHow": "Buy from neighbors near you. You pay in the app, then pick it up or have it brought to you. The seller is paid after the handover.",
+  // Q4-18 DEC-174: the seller's ended row says a card fee still owed for it.
+  "dsl.end.feeDebt": "The {amount} card fee for it comes out of your next Declutter payout.",
 } as const;
 
 addEnglish(enDeclutter);

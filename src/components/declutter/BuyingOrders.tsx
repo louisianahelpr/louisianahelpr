@@ -159,7 +159,7 @@ export function buyerNextStep(f: OrderFacts, when: string | null, helprName: str
   taskStatus: string | null = null, times: { chosen: string | null; by: string | null } = { chosen: null, by: null },
   ship: Pick<ShipTracking, "ship_by" | "tracking_status"> | null = null, checkUntil: string | null = null,
   finishes: string | null = null): NextStepValue {
-  const you = (text: string, by?: string | null): NextStepValue => ({ who: "you", text, by: by ?? null, ...(f.rebook && orderStepAt(f) === 0 ? { body: t(f.free ? "dbuy.nx.rebookFree" : "dbuy.nx.rebook") } : {}) }); // DEC-179
+  const you = (text: string, by?: string | null): NextStepValue => ({ who: "you", text, by: by ?? null, ...(f.rebook && orderStepAt(f) === 0 ? { body: t(f.free ? "dbuy.nx.rebookFree" : "dbuy.nx.rebook") } : by && orderStepAt(f) === 0 ? { body: t("dbuy.nx.byStrike") } : {}) }); // DEC-179, DEC-164
   const them = (text: string): NextStepValue => ({ who: "them", text });
   const info = (text: string): NextStepValue => ({ who: "info", text });
   // Audit 11-10 F370: the tracker passes the refund figure and day through cancelledStep; this is the words-only fallback.
@@ -428,8 +428,8 @@ export function useBuyingTracker(): BuyingTracker {
   counts.needs_you = homeRows.length;
   const ended = endedLines(lines);
   // DEC-137: a closed order that was paid anyway (late, or after the seller called it off) is refunded while the order
-  // stays expired; declutter_my_refunded_cents (20261203191951) says how much, so its line never says "Nothing was charged".
-  const lateIds = [...new Set(ended.filter((l) => l.order_id && l.order_status === "expired" && l.price_cents > 0 && l.source !== "swap").map((l) => l.order_id as string))].sort();
+  // stays expired; declutter_my_refunded_cents (20261203191951) says how much, so its line never says "Nothing was charged". DEC-174: a refunded paid order's line says how much too.
+  const lateIds = [...new Set(ended.filter((l) => l.order_id && (l.order_status === "expired" || (l.order_status === "refunded" && (l.total_cents ?? 0) > 0)) && l.price_cents > 0 && l.source !== "swap").map((l) => l.order_id as string))].sort();
   const endedBack = useQuery({ queryKey: ["declutter", "my-refunded-cents", lateIds.join(",")], queryFn: () => fetchMyRefundedCents(lateIds), enabled: lateIds.length > 0 });
   counts.cancelled += ended.length;
   return { ready: !!cart.data, loading: cart.isLoading, failed: cart.isError && !cart.data, error: cart.error, retry() { void cart.refetch(); }, views, checkouts, ended, counts, live, bookings: bookings.data, pickupsSettled: !bookings.isLoading && problemsRead.answered, endedBack: endedBack.data ?? null };
@@ -579,7 +579,7 @@ function endedWords(line: Pick<CartLine, "status" | "order_id" | "order_status" 
     return sellerFault ? t("dbuy.end.freeCancelledBy") : t("dbuy.end.freeCancelled");
   }
   // Audit 11-20 night #14: an order paid all by gift card goes back to the gift balance, so this never names a card.
-  return sellerFault ? t("dbuy.end.saleCancelledBy") : t("dbuy.end.saleCancelled");
+  return back != null && back > 0 ? t(sellerFault ? "dbuy.end.saleCancelledByBack" : struck ? "dbuy.end.saleCancelledBackStruck" : "dbuy.end.saleCancelledBack", { amount: formatPrice(back) }) : sellerFault ? t("dbuy.end.saleCancelledBy") : t("dbuy.end.saleCancelled"); // DEC-174
 }
 
 export function EndedLine({ line, back = null, struck = false }: { line: CartLine; back?: number | null; struck?: boolean }) {

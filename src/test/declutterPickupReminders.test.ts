@@ -11,12 +11,12 @@ import { join, resolve } from "node:path";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 import { blankSqlComments } from "./helpers/blankNonCode";
 
-// @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |        AND b.slot_start <= now() + interval '60 minutes' |        AND b.slot_start <= now() + interval '6 hours'
-// @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |        AND b.reminded_slot_start IS DISTINCT FROM b.slot_start\n |
-// @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |    VALUES ('error', 'declutter pickup reminder failed for one booking', |    VALUES ('info', 'declutter pickup reminder failed for one booking',
-// @mutate supabase/migrations/20261031181404_declutter_notices_name_the_item_sweep_remind_task.sql |   IF EXISTS (SELECT 1 FROM public.profiles o WHERE o.user_id = p_other AND o.is_seed) |   IF false
-// @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |        AND o.status = 'paid'\n |
-// @mutate supabase/migrations/20261031181404_declutter_notices_name_the_item_sweep_remind_task.sql |         'type', 'declutter_pickups', 'link', public.declutter_notice_link(p_link)) |         'type', 'system_alert', 'link', public.declutter_notice_link(p_link))
+// @mutate supabase/migrations/20261208010000_declutter_reminders_meetup_open_the_order.sql |        AND b.slot_start <= now() + interval '60 minutes' |        AND b.slot_start <= now() + interval '6 hours'
+// @mutate supabase/migrations/20261208010000_declutter_reminders_meetup_open_the_order.sql |        AND b.reminded_slot_start IS DISTINCT FROM b.slot_start\n |
+// @mutate supabase/migrations/20261208010000_declutter_reminders_meetup_open_the_order.sql |    VALUES ('error', 'declutter pickup reminder failed for one booking', |    VALUES ('info', 'declutter pickup reminder failed for one booking',
+// @mutate supabase/migrations/20261208010000_declutter_reminders_meetup_open_the_order.sql |   IF EXISTS (SELECT 1 FROM public.profiles o WHERE o.user_id = p_other AND o.is_seed) |   IF false
+// @mutate supabase/migrations/20261208010000_declutter_reminders_meetup_open_the_order.sql |        AND o.status = 'paid'\n |
+// @mutate supabase/migrations/20261208010000_declutter_reminders_meetup_open_the_order.sql |         'type', 'declutter_pickups', 'link', public.declutter_notice_order_link( |         'type', 'system_alert', 'link', public.declutter_notice_order_link(
 // @mutate supabase/migrations/20261027205028_declutter_pickup_reminders.sql |     PERFORM cron.schedule('declutter-pickup-reminders', '4-59/5 * * * *', |     PERFORM cron.schedule('declutter-pickup-reminders', '0 * * * *',
 
 const ROOT = resolve(__dirname, "..", "..");
@@ -42,7 +42,8 @@ describe("Declutter pickup reminders (Q2432)", () => {
       "b.slot_start <= now() + interval '60 minutes'",
       "b.reminded_slot_start IS DISTINCT FROM b.slot_start",
       "o.status = 'paid'",
-      "o.handover IN ('pickup_home', 'porch')",
+      // Q4-18 DEC-162 (20261208010000): a booked safe-spot meetup is reminded too.
+      "o.handover IN ('pickup_home', 'porch', 'meetup')",
       "FOR UPDATE OF b SKIP LOCKED",
     ]) expect(reminderLoop, clause).toContain(clause);
     // Claimed before anything is sent.
@@ -53,8 +54,9 @@ describe("Declutter pickup reminders (Q2432)", () => {
   // Declutter "Pickups" switch gates its push and email_declutter_pickups its
   // email (backfilled from the member's email_job_updates).
   it("tells BOTH sides, in the bell (push) and by email under the member's Declutter pickups settings", () => {
-    expect((sweep.body.match(/declutter_pickup_remind\(r\.buyer_id/g) ?? []).length).toBe(2);
-    expect((sweep.body.match(/declutter_pickup_remind\(r\.seller_id/g) ?? []).length).toBe(2);
+    // Three ways (meetup, porch, door), each telling both sides.
+    expect((sweep.body.match(/declutter_pickup_remind\(r\.buyer_id/g) ?? []).length).toBe(3);
+    expect((sweep.body.match(/declutter_pickup_remind\(r\.seller_id/g) ?? []).length).toBe(3);
     expect(remind.body).toContain("PERFORM public.declutter_notify_strict(p_user, 'declutter_pickups', p_title, p_message, p_link, p_other);");
     expect(remind.body).toContain("/functions/v1/send-notification-email");
     expect(remind.body).toContain("'type', 'declutter_pickups'");

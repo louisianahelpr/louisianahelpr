@@ -14,8 +14,12 @@ import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { declutterTodo, type DeclutterTodo } from "@/lib/declutter/tabs";
 import { DeclutterNotice } from "./declutterUi";
-import { t } from "@/lib/i18n/language";
+import { getLang, t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
+
+/** DEC-506: a strike day in the reader's app language and Louisiana time, never the device's locale or zone. */
+const strikeDay = (iso: string) =>
+  new Date(iso).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { timeZone: "America/Chicago", month: "short", day: "numeric", year: "numeric" });
 
 /**
  * What needs the member on each side (the Buying / Selling badges), from the
@@ -81,7 +85,7 @@ export function StrikeCount({ userId, full = true, pausedOnly = false }: { userI
     <DeclutterNotice tone="warn" title={title}>
       <StrikeReasons userId={userId} />
       {n >= 3
-        ? (reopens ? t("dsl.strike.opensOn", { date: new Date(reopens).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" }) }) : t("dsl.strike.pausedUnder3"))
+        ? (reopens ? t("dsl.strike.opensOn", { date: strikeDay(reopens) }) : t("dsl.strike.pausedUnder3"))
         : t("dsl.strike.each")}
     </DeclutterNotice>
   );
@@ -96,7 +100,7 @@ function StrikeReasons({ userId }: { userId: string }) {
     <ul className="my-1 list-disc space-y-0.5 pl-5" data-strike-reasons="">
       {rows.data.map((r, i) => (
         <li key={`${r.reason}-${i}`}>
-          {strikeReasonWords(r.reason)} {t("dsl.strike.goesAway", { day: new Date(r.expires_at).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" }) })}
+          {strikeReasonWords(r.reason)} {t("dsl.strike.goesAway", { day: strikeDay(r.expires_at) })}
         </li>
       ))}
     </ul>

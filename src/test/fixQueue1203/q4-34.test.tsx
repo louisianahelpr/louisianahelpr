@@ -28,6 +28,7 @@ const state = vi.hoisted(() => ({
   refundSwitch: true,
   handedAt: null as string | null,
   reviewed: false as boolean,
+  both: false as boolean,
   canAsk: true,
   windowEnds: null as string | null,
   strikes: 0,
@@ -43,6 +44,7 @@ vi.mock("@/components/declutter/useOrderOtherPerson", () => ({
 vi.mock("@/lib/declutter/handover", () => ({
   leaveReview: vi.fn(async () => ({ id: "r1", tagsDropped: false })),
   fetchIReviewed: async () => state.reviewed,
+  fetchBothReviewed: async () => state.both,
   fetchMyHandover: async (orderId: string) => ({ order_id: orderId, status: "handed_over", side: "buyer", confirmed_at: state.handedAt,
     set_out_at: null, set_out_photo_path: null, picked_up_at: null }),
 }));
@@ -83,6 +85,7 @@ beforeEach(() => {
   state.refundSwitch = true;
   state.handedAt = new Date(Date.now() - HOUR).toISOString();
   state.reviewed = false;
+  state.both = false;
   state.canAsk = true;
   state.windowEnds = new Date(Date.now() + 23 * HOUR).toISOString();
   state.strikes = 0;
@@ -140,6 +143,13 @@ describe("Q4-34 SQL (newest definitions)", () => {
     expect(noticeInSpanish('Bea B. reviewed you for "Oak desk". You both left a review, so both are up now.'))
       .toBe('Bea B. le dejó una reseña por "Oak desk". Los dos dejaron una reseña, así que las dos ya se ven.');
     expect(noticeInSpanish("New review from Bea B.")).toBe("Nueva reseña de Bea B.");
+  });
+
+  it("DEC-505: declutter_both_reviewed says yes only once the caller's own review and the other side's are both in", () => {
+    const b = body("declutter_both_reviewed");
+    expect(b).toMatch(/BEGIN IF p_order_id IS NULL THEN RETURN false; END IF;/);
+    expect(b).toMatch(/r\.reviewer_side = v_side AND r\.removed_at IS NULL\) AND EXISTS \(SELECT 1 FROM public\.declutter_reviews r WHERE r\.order_id = p_order_id AND r\.reviewer_side <> v_side\)/);
+    expect(b).not.toMatch(/\bOR EXISTS\b/);
   });
 
   it("DEC-497 DEC-498: both refusals have plain words", () => {
@@ -217,6 +227,26 @@ describe("Q4-34 review sheet", () => {
     expect(await screen.findByText("Your review is up.")).toBeTruthy();
   });
 
+  it("DEC-505: once the other side has reviewed too, it says the review is up, with no later day", async () => {
+    state.reviewed = true;
+    state.both = true;
+    state.handedAt = new Date(Date.now() - 3 * DAY).toISOString();
+    wrap(<DeclutterReviewForm orderId="o1" side="buyer" userId="me" />);
+    expect(await screen.findByText("Your review is up.")).toBeTruthy();
+    expect(screen.queryByText(/It shows on/)).toBeNull();
+    expect(screen.queryByText(/or sooner if/)).toBeNull();
+  });
+
+  it("DEC-505: the device's own mark (no server read of mine) still learns both are in", async () => {
+    localStorage.clear();
+    state.both = true;
+    state.handedAt = new Date(Date.now() - 3 * DAY).toISOString();
+    const { rememberReviewed } = await import("@/components/declutter/useFoldableSales");
+    rememberReviewed("o3", "seller");
+    wrap(<DeclutterReviewForm orderId="o3" side="seller" userId="me" />);
+    expect(await screen.findByText("Your review is up.")).toBeTruthy();
+  });
+
   it("DEC-497: after 14 days the card stops offering a review and says why", async () => {
     state.handedAt = new Date(Date.now() - 15 * DAY).toISOString();
     wrap(<DeclutterReviewForm orderId="o1" side="seller" userId="me" />);
@@ -246,6 +276,11 @@ describe("Q4-34 review sheet", () => {
       expect(topReviewTags([["friendly"], ["friendly", "on_time"]]).map((x) => x.label)).toEqual(["Amable", "Llegó a tiempo"]);
       expect(pickupsLabel(12)).toBe("12 recogidas");
       expect(pickupsLabel(1)).toBe("1 recogida");
+      // DEC-506: the strike day is in the app's language, not the device's.
+      state.strikes = 3;
+      state.ends = ["2027-01-10T12:00:00Z", "2027-02-10T12:00:00Z", "2027-03-10T12:00:00Z"];
+      wrap(<StrikeCount userId="me" />);
+      expect(await screen.findByText(/^Declutter se vuelve a abrir para usted el 10 ene 2027,/)).toBeTruthy();
     } finally {
       __resetLangForTests();
     }

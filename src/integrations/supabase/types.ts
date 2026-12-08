@@ -19477,6 +19477,10 @@ export type Database = {
         Args: { p_order_id: string }
         Returns: boolean
       }
+      declutter_both_reviewed: {
+        Args: { p_order_id: string }
+        Returns: boolean
+      }
       declutter_identity_gate: {
         Args: { p_code: string; p_member: string }
         Returns: undefined

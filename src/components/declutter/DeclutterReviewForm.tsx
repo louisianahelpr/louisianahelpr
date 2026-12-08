@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/button";
 import { ToggleChip } from "@/components/ui/ToggleChip";
 import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction } from "@/components/ui/sheet";
 import UserAvatar from "@/components/UserAvatar";
-import { fetchIReviewed, fetchMyHandover, leaveReview } from "@/lib/declutter/handover";
+import { fetchBothReviewed, fetchIReviewed, fetchMyHandover, leaveReview } from "@/lib/declutter/handover";
 import { useOrderOtherPerson } from "./useOrderOtherPerson";
 import { rememberReviewed, rememberedReviewed } from "./useFoldableSales";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
@@ -113,6 +113,9 @@ export function DeclutterReviewForm({ orderId, side, userId, refundPanel = false
   useEffect(() => {
     if (mine.data === true) { rememberReviewed(orderId, side); setSent(true); setOpen(false); }
   }, [mine.data, orderId, side]);
+  // DEC-505: once the other side has reviewed too, both reviews are already up (declutter_visible_reviews), so the sent
+  // line says so instead of naming a later day.
+  const both = useQuery({ queryKey: ["declutter", "both-reviewed", orderId], queryFn: () => fetchBothReviewed(orderId), enabled: sent && !closed });
   const { otherId, name, avatarUrl, who } = useOrderOtherPerson(orderId, userId, side);
   const send = useMutation({
     mutationFn: (args: { stars: number; comment: string | null; tags: string[] }) => leaveReview(orderId, args.stars, args.comment, args.tags),
@@ -139,7 +142,7 @@ export function DeclutterReviewForm({ orderId, side, userId, refundPanel = false
   }, [open, sent, orderId]);
 
   if (sent) {
-    const words = closed ? t("dcr.up") : showsOn ? t("dcr.sent", { date: dayWords(showsOn), who }) : t("dcr.sentNoDate", { who });
+    const words = closed || both.data === true ? t("dcr.up") : showsOn ? t("dcr.sent", { date: dayWords(showsOn), who }) : t("dcr.sentNoDate", { who });
     return <p className="text-sm text-muted-foreground" data-review-sent="">{words}</p>;
   }
   // NIGHT-SELL-soldstates-7: a sale refunded in full was undone, so the card asks for no review.

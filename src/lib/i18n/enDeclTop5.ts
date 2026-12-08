@@ -155,6 +155,8 @@ export const enDeclTop5 = {
   "dt5.bulk.skipUnderN": "{n} are under $2, too low to cut.",
   "dt5.bulk.skipLowest1": "1 is already at its lowest price.",
   "dt5.bulk.skipLowestN": "{n} are already at their lowest price.",
+  // DEC-354: the price nudge's link for a listing that is no longer for sale.
+  "dt5.nudge.gone": "That listing isn't for sale anymore.",
 } as const;
 
 addEnglish(enDeclTop5);

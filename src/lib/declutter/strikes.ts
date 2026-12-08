@@ -57,3 +57,39 @@ export async function fetchMyMissedCheckoutStrikeItems(userId: string, lineIds: 
   ) as { cart_line_id: string | null }[] | null;
   return new Set((rows ?? []).map((r) => r.cart_line_id).filter((id): id is string => !!id));
 }
+
+/**
+ * DEC-174 (fix queue Q4-18): which ended lines counted as a strike for this member. FTU-1175's missed checkout (above,
+ * keyed by its own line) and a paid order that declutter_close_paid_order closed as the buyer's no-show: that close
+ * moves every paid line of the order to 'missed', refunds the order ('refunded') and gives ONE 'not_picked_up' strike,
+ * saved against the order's first line, so every line of that order is struck when any of them carries it. Other
+ * closes that also leave 'missed' lines (admin_no_fault, buyer_cancelled, helpr_fault, delivery_never_booked,
+ * trade_lapsed, ship_lost) give no strike, so the line's status alone never says so. Read only while an ended line
+ * was missed.
+ */
+type EndedStrikeLine = { line_id: string; status: string; order_id: string | null; order_status: string | null };
+export async function fetchMyEndedLineStrikes(userId: string, lines: readonly EndedStrikeLine[]): Promise<Set<string>> {
+  const missed = lines.filter((l) => l.status === "missed");
+  if (missed.length === 0) return new Set();
+  const paidClosed = (l: EndedStrikeLine) => !!l.order_id && l.order_status === "refunded";
+  const rows = unwrap(
+    await supabase
+      .from("declutter_strikes")
+      .select("cart_line_id, reason")
+      .eq("user_id", userId)
+      .in("reason", ["missed_checkout", "not_picked_up"])
+      .is("removed_at", null)
+      .in("cart_line_id", missed.map((l) => l.line_id).sort()),
+  ) as { cart_line_id: string | null; reason: string }[] | null;
+  const byLine = new Map(missed.map((l) => [l.line_id, l]));
+  const struck = new Set<string>();
+  const noShowOrders = new Set<string>();
+  for (const r of rows ?? []) {
+    const line = r.cart_line_id ? byLine.get(r.cart_line_id) : undefined;
+    if (!line) continue;
+    if (r.reason === "missed_checkout" && !paidClosed(line)) struck.add(line.line_id);
+    if (r.reason === "not_picked_up" && paidClosed(line)) noShowOrders.add(line.order_id as string);
+  }
+  for (const l of missed) if (paidClosed(l) && noShowOrders.has(l.order_id as string)) struck.add(l.line_id);
+  return struck;
+}

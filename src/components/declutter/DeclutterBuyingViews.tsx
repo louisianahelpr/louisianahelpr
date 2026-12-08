@@ -15,7 +15,7 @@ import { fetchMyOffers } from "@/lib/declutter/api";
 import type { DeclutterTodo } from "@/lib/declutter/tabs";
 import { CartView, OffersSection, PaidOrders, SectionHeading } from "./DeclutterTradeViews";
 import { bucketChips, EndedLine, pickupDayHeld, useBuyingTracker } from "./BuyingOrders";
-import { fetchMyMissedCheckoutStrikeItems } from "@/lib/declutter/strikes";
+import { fetchMyEndedLineStrikes } from "@/lib/declutter/strikes";
 import { PickupDayCard } from "./DeclutterPickupDayCard";
 import { DeclutterTabBones } from "./DeclutterSkeletons";
 import { ORDER_BUCKETS } from "./OrderSteps";
@@ -78,11 +78,12 @@ export function BuyingDash({ todo: _todo }: { todo: DeclutterTodo | null }) {
   const freeAsks = useMyFreeAsks();
   const { user } = useCurrentUser();
   const buyerTrades = useMyTrades("buyer", user?.id ?? null);
-  // FTU-1175: the ran-out lines whose miss gave a strike (read only while one is listed).
+  // FTU-1175: the ran-out lines whose miss gave a strike (read only while one is listed). DEC-174: and a paid order
+  // closed as the buyer's no-show (its 'not_picked_up' strike), so its line says the fee and the strike.
   const missedLines = ended.filter((l) => l.status === "missed").map((l) => l.line_id).sort();
   const struck = useQuery({
-    queryKey: ["declutter", "my-missed-checkout-strikes", missedLines.join(",")],
-    queryFn: () => fetchMyMissedCheckoutStrikeItems(user!.id, missedLines),
+    queryKey: ["declutter", "my-ended-line-strikes", missedLines.join(",")],
+    queryFn: () => fetchMyEndedLineStrikes(user!.id, ended),
     enabled: !!user?.id && missedLines.length > 0,
   });
   // F409 (whole-app audit 11-10, measured B3g 11-12): "Your pickups today" draws at the TOP of the tab once the bookings

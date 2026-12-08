@@ -74,7 +74,7 @@ export const esNotifPrefs: Record<keyof typeof enNotifPrefs, string> = {
   "np.jr.desc": "Recordatorios de los trabajos que tiene reservados. Cada interruptor cubre app, correo y texto. Los que un trabajo necesita siempre están activos.",
   "np.jr.loadFailed": "No pudimos cargar sus recordatorios de trabajos.",
   "np.jr.alwaysOn": "Siempre activo",
-  "np.footer.safety": "Los avisos de seguridad llegan en Alertas de cuenta y seguridad. Los avisos de disputas llegan en Cambios en mis trabajos.",
+  "np.footer.safety": "Los avisos de disputas y cancelaciones llegan en Cambios en mis trabajos.",
   "np.footer.auth": "Los correos de contraseña e inicio de sesión siempre se envían.",
   "np.push.title": "Notificaciones push",
   "np.push.on": "Encendido",

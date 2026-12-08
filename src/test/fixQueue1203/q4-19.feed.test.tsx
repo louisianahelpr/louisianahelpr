@@ -12,10 +12,22 @@
  * @mutate src/components/notificationPanel/notificationFeed.ts |       if (bellSkips(n)) { |       if (false) {
  * @mutate src/components/notificationPanel/notificationFeed.ts |   n.type === BELL_SKIPS_TYPE && n.title !== BELL_KEEPS_MESSAGE_TITLE; |   n.type === BELL_SKIPS_TYPE;
  * @mutate src/components/notificationPanel/notificationFeed.ts |         if (announcedSkips.has(n.id)) return; |         if (false) return;
+ *
+ * JOB-550: a "Job cancelled" written as 'warning' (notify_on_job_update, the back-out "Don't go", the bank and block
+ * cancels) or 'info' (create-payment's support refund) is filed under job_updates, the switch "Changes to my jobs",
+ * like poster_cancel_job's own row. Behaviour proof: src/test/pglite/jobCancelledFollowsJobSwitch.pglite.mjs (3x,
+ * red with NEW_MIGRATION=skip and on both mutants below).
+ * @mutate supabase/migrations/20261208013948_job_cancelled_follows_job_switch.sql |          OR (NEW.type IN ('warning', 'info') AND NEW.title = 'Job cancelled')) |          OR (NEW.type IN ('warning') AND NEW.title = 'Job cancelled'))
+ * @mutate supabase/migrations/20261208013948_job_cancelled_follows_job_switch.sql |        SET match_type = 'job_updates' |        SET match_type = 'warning'
+ * @mutate src/lib/i18n/enNotifPrefs.ts | "Dispute and cancellation alerts come under Changes to my jobs." | "Dispute alerts come under Changes to my jobs."
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import type { Notification } from "@/components/notificationPanel/types";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { readdirSync } from "../helpers/trackedFiles";
+import { blankSqlComments } from "../helpers/blankNonCode";
 
 type Call = { method: string; args: unknown[] };
 const reads: Call[][] = [];
@@ -115,12 +127,36 @@ describe("JOB-544: a chat message counts once, in Messages, not again on the bel
   });
 });
 
-describe("JOB-550 (footer part): the settings footer says where dispute alerts really come", () => {
-  it("JOB-550 footer: disputes come under Changes to my jobs, in English and Spanish", async () => {
+describe("JOB-550: every job cancellation follows Changes to my jobs, and the footer says so", () => {
+  const MIG_DIR = resolve(__dirname, "../../../supabase/migrations");
+  const migrations = readdirSync(MIG_DIR).filter((f) => f.endsWith(".sql")).sort()
+    .map((f) => blankSqlComments(readFileSync(resolve(MIG_DIR, f), "utf8")));
+  const newest = (re: RegExp): string => {
+    let found = "";
+    for (const sql of migrations) for (const m of sql.matchAll(re)) found = m[0];
+    return found;
+  };
+
+  it("JOB-550: a 'warning' or 'info' Job cancelled is filed under job_updates, and keeps its email (none) and its reminder", () => {
+    expect(migrations.length).toBeGreaterThan(100);
+    const refile = newest(/CREATE\s+TRIGGER\s+aa_notifications_job_notice_type\b[^;]*;/gi).replace(/\s+/g, " ");
+    expect(refile).toContain("OR (NEW.type IN ('warning', 'info') AND NEW.title = 'Job cancelled')");
+    expect(refile).toContain("AND COALESCE(NEW.link, '') NOT LIKE '/declutter%'");
+    const body = newest(/CREATE\s+OR\s+REPLACE\s+FUNCTION\s+public\.notifications_job_notice_type\s*\([\s\S]*?AS\s+(\$[A-Za-z_]*\$)[\s\S]*?\1/gi);
+    expect(body).toMatch(/IF NEW\.title = 'Job cancelled' THEN\s+PERFORM set_config\('app\.job_cancel_refiled', NEW\.id::text, true\);/);
+    expect(body).toMatch(/NEW\.type := 'job_updates'/);
+    const email = newest(/CREATE\s+TRIGGER\s+trg_email_jobs_notice\b[^;]*;/gi).replace(/\s+/g, " ");
+    expect(email).toContain("AND COALESCE(current_setting('app.job_cancel_refiled', true), '') IS DISTINCT FROM NEW.id::text");
+    expect(newest(/SET match_type = '\w+'\s+WHERE kind = 'job_cancelled'/g)).toMatch(/'job_updates'/);
+  });
+
+  it("JOB-550 footer: disputes and cancellations come under Changes to my jobs, in English and Spanish", async () => {
     const { enNotifPrefs } = await import("@/lib/i18n/enNotifPrefs");
     const { esNotifPrefs } = await import("@/lib/i18n/esNotifPrefs");
-    expect(enNotifPrefs["np.footer.safety"]).toBe("Safety alerts come under Account and safety alerts. Dispute alerts come under Changes to my jobs.");
+    expect(`${enNotifPrefs["np.footer.safety"]} ${enNotifPrefs["np.footer.auth"]}`)
+      .toBe("Dispute and cancellation alerts come under Changes to my jobs. Password and sign-in emails always send.");
     expect(enNotifPrefs["np.footer.safety"]).toContain(enNotifPrefs["np.l.job_updates"]);
+    expect(esNotifPrefs["np.footer.safety"]).toBe("Los avisos de disputas y cancelaciones llegan en Cambios en mis trabajos.");
     expect(esNotifPrefs["np.footer.safety"]).toContain(esNotifPrefs["np.l.job_updates"]);
   });
 });

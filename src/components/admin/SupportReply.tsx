@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { MessageSquareReply, Loader2, Send, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -153,6 +153,7 @@ export function SupportReplyComposer({
   disabledReason,
   byEmailOnly = false,
   onSent,
+  openWith,
 }: {
   ticketId: string;
   memberName: string;
@@ -162,6 +163,8 @@ export function SupportReplyComposer({
   /** A guest's ticket: no account to tell in the app. */
   byEmailOnly?: boolean;
   onSent: () => void;
+  /** FTU-1645: open with this text and "Mark resolved" ticked (each new nonce reopens it). */
+  openWith?: { text: string; nonce: number };
 }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
@@ -174,6 +177,14 @@ export function SupportReplyComposer({
   const aiOn = useFeature("ai_support_answers");
   const [drafting, setDrafting] = useState(false);
   const [draftNote, setDraftNote] = useState<string | null>(null);
+  const openText = openWith?.text;
+  const openNonce = openWith?.nonce;
+  useEffect(() => {
+    if (openNonce === undefined || openText === undefined) return;
+    setText(openText);
+    setResolve(canResolve);
+    setOpen(true);
+  }, [openNonce, openText, canResolve]);
 
   if (disabledReason) {
     return <p className="text-ds-11 text-muted-foreground">{disabledReason}</p>;

@@ -9,8 +9,8 @@
  * @mutate supabase/functions/admin-support-reply/index.ts |     if (replyError \|\| !insertedId) { |     if (replyError) {
  * @mutate supabase/functions/admin-support-reply/index.ts |         .eq('status', 'pending') |
  * @mutate supabase/functions/admin-support-reply/index.ts |     if (!memberId && !guest) { |     if (false) {
- * @mutate supabase/functions/admin-support-reply/index.ts |            footerNote: guest\n |            footerNote: undefined && guest\n
- * @mutate supabase/functions/admin-support-reply/index.ts |            ctaLabel: guest ? 'Write back to us' : 'Reply in the app', |            ctaLabel: 'Open Helpr support',
+ * @mutate supabase/functions/admin-support-reply/index.ts |            footerNote: formReply\n |            footerNote: undefined && formReply\n
+ * @mutate supabase/functions/admin-support-reply/index.ts |            ctaLabel: formReply ? 'Write back to us' : 'Reply in the app', |            ctaLabel: 'Open Helpr support',
  * @mutate supabase/functions/admin-support-reply/index.ts |                ? `${appUrl}/messages?teamThread=${memberId}&userId=${adminId}` |                ? `${appUrl}/support`
  * @mutate supabase/functions/admin-support-reply/index.ts |            greetingName: guest ? undefined : greetingOf(member?.full_name), |            greetingName: greetingOf(guest?.name ?? member?.full_name),
  * @mutate supabase/functions/admin-support-reply/index.ts |     const guest = !memberId && ticket.reported_id === SUPPORT_GUEST_REPORTED_ID |     const guest = !memberId

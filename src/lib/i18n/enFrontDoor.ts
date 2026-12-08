@@ -370,6 +370,8 @@ export const enFrontDoor = {
   // Q3-40 review (12-7).
   "fd.unsub.stopDone": "Got it. We’ll stop all emails to that address.",
   "fd.pend.backToJob": "Then we’ll take you back to the job you picked.",
+  // FTU-1542 (12-7).
+  "fd.ban.replyByEmail": "Our reply comes by email to your account address.",
 } as const;
 
 addEnglish(enFrontDoor);

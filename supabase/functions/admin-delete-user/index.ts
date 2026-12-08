@@ -1,4 +1,9 @@
+import * as React from "npm:react@18.3.1";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { getAppUrl } from "../_shared/appUrl.ts";
+import { queueEmail, SUPPORT_EMAIL } from "../_shared/resend.ts";
+import { AdminActionEmail } from "../_shared/email-templates/admin-action.tsx";
+import { renderEmail } from "../_shared/email-templates/render.ts";
 import { corsHeadersFull as corsHeaders } from "../_shared/cors.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
 import { closeUnpaidShopPages, describeDeleteError, findActiveWork, purgeAccount } from "../_shared/accountPurge.ts";
@@ -68,7 +73,15 @@ serve(async (req) => {
       });
     }
 
-    const { userId } = await req.json();
+    const { userId, reason: rawReason } = await req.json();
+    // FTU-1654: the member is told why, so a reason is required.
+    const reason = typeof rawReason === "string" ? rawReason.trim().slice(0, 500) : "";
+    if (!reason) {
+      return new Response(JSON.stringify({ error: "Add the reason they'll read. Nothing was deleted." }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     if (!userId) {
       return new Response(JSON.stringify({ error: "userId is required" }), {
         status: 400,
@@ -188,6 +201,7 @@ serve(async (req) => {
       details: {
         email: profile?.email ?? null,
         full_name: profile?.full_name ?? null,
+        reason,
       },
     });
     // NOTE: a PostgrestBuilder is a lazy PromiseLike that implements `then`
@@ -232,7 +246,35 @@ serve(async (req) => {
 
     console.log(`Admin ${caller.id} deleted user ${userId} (${profile?.email ?? "no-email"})`);
 
-    return new Response(JSON.stringify({ success: true }), {
+    // FTU-1654: tell them, once the account really is gone (a purge that
+    // stopped halfway must not have told them it closed). The address was
+    // read before the purge.
+    let closedEmailSent = false;
+    if (profile?.email) {
+      const { html, text } = await renderEmail(
+        React.createElement(AdminActionEmail, {
+          preheader: "We closed your Louisiana Helpr account.",
+          title: "We closed your Louisiana Helpr account",
+          greetingName: profile.full_name?.trim().split(/\s+/)[0] || "there",
+          paragraphs: ["We closed your Louisiana Helpr account. Here is why:"],
+          callouts: [{ tone: "note" as const, body: reason }],
+          ctaUrl: `${getAppUrl()}/support?topic=message&subject=${encodeURIComponent("My account was closed")}`,
+          ctaLabel: "Write to us",
+        }),
+      );
+      const sent = await queueEmail(supabaseAdmin, {
+        to: profile.email,
+        subject: "We closed your Louisiana Helpr account",
+        html,
+        text,
+        templateName: "admin_account_closed",
+        replyTo: SUPPORT_EMAIL,
+      });
+      closedEmailSent = sent.ok;
+      if (!sent.ok) console.error("[admin-delete-user] closed-account email not queued:", sent.error);
+    }
+
+    return new Response(JSON.stringify({ success: true, email_sent: closedEmailSent }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err) {

@@ -7,7 +7,7 @@ import { logAdminAction } from "@/lib/adminAudit";
 import { formatName } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { MessageSquarePlus, Lightbulb, AlertTriangle, HelpCircle, LifeBuoy, CheckCircle2, Clock, Crown, Mail, ImageIcon, Loader2 } from "lucide-react";
+import { MessageSquarePlus, Lightbulb, AlertTriangle, HelpCircle, LifeBuoy, CheckCircle2, Crown, Mail, ImageIcon, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useInstantQuery } from "@/hooks/useInstantQuery";
 import { formatShortDate } from "@/lib/format";
@@ -25,6 +25,7 @@ import { useDocumentViewer } from "@/components/documents/useDocumentViewer";
 import { SupportReplyComposer, SupportThread } from "@/components/admin/SupportReply";
 import { useSupportReplies } from "@/components/admin/useSupportReplies";
 import { useFilterCounts, pillLabel } from "@/components/admin/useFilterCounts";
+import { SUPPORT_FILTER_PILLS, useSupportCloseDraft } from "@/components/admin/supportCloseDraft";
 import { supportQueueKey, type SupportQueueFilter } from "@/components/admin/adminQueueKeys";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 
@@ -213,7 +214,7 @@ const categoryFromReason = (reason: string) => {
 const subjectFromReason = (reason: string) => reason.replace(/^\[.*?\]\s*/, "");
 
 type QueueFilter = SupportQueueFilter;
-const SUPPORT_FILTERS: readonly QueueFilter[] = ["pending", "resolved", "all"];
+const SUPPORT_FILTERS: readonly QueueFilter[] = SUPPORT_FILTER_PILLS.map((p) => p.value);
 
 /** One status tab's tickets, test accounts left out: the list AND its pill count (useFilterCounts) read this. */
 export async function fetchSupportTickets(filter: QueueFilter): Promise<Ticket[]> {
@@ -238,8 +239,9 @@ export async function fetchSupportTickets(filter: QueueFilter): Promise<Ticket[]
    * no PostgREST embed to order through. The RPC does the join, which also
    * collapses the old two-round-trip name hydration into one read.
    */
+  const dismissedOnly = filter === "dismissed"; // FTU-1645: the dismissed slice of the RPC's "resolved"
   const rpc = await supabase.rpc("admin_support_queue", {
-    p_status: filter,
+    p_status: dismissedOnly ? "resolved" : filter,
     p_priority_tiers: PRIORITY_SUPPORT_TIERS,
     p_head_start_minutes: PRIORITY_HEAD_START_MINUTES,
   });
@@ -252,7 +254,7 @@ export async function fetchSupportTickets(filter: QueueFilter): Promise<Ticket[]
     // where a silent empty list is indistinguishable from a healthy one.
     // Throwing flips React Query's isError, which the ErrorState branch
     // below renders.
-    const rows = unwrap(rpc) ?? [];
+    const rows = (unwrap(rpc) ?? []).filter(row => !dismissedOnly || row.status === "dismissed");
     const seedIds = await fetchSeedUserIds(rows.map(row => row.reporter_id));
     return withoutTestRows(rows.map(row => ({
       id: row.id,
@@ -284,6 +286,7 @@ export async function fetchSupportTickets(filter: QueueFilter): Promise<Ticket[]
     .order("created_at", { ascending: false });
   if (filter === "pending") query = query.eq("status", "pending");
   if (filter === "resolved") query = query.neq("status", "pending");
+  if (dismissedOnly) query = query.eq("status", "dismissed");
   const data = unwrap(await query) ?? [];
 
   // `reporter_id` is nullable since 20260902051631 (purge_user_data() nulls
@@ -371,6 +374,7 @@ const AdminSupport = () => {
     setUpdating(null);
   };
 
+  const { closeOrDraft, openWithFor } = useSupportCloseDraft({ replyCount: (id) => (replies.isError || repliesPending(id) ? null : repliesFor(id).length), close: (id, status) => void updateStatus(id, status) });
   return (
     <AdminViewShell>
       {/* Real Title Case text rather than CSS `capitalize` over the lowercase
@@ -378,11 +382,7 @@ const AdminSupport = () => {
           "pending"/"resolved" — the lowercase twins of the per-ticket
           "Resolve"/"Dismiss" action buttons below. Same fix as AdminReports. */}
       <AdminFilterStrip label="Filter tickets by status">
-        {([
-          { value: "pending", label: "Pending", icon: Clock },
-          { value: "resolved", label: "Resolved", icon: CheckCircle2 },
-          { value: "all", label: "All", icon: undefined },
-        ] as const).map(({ value, label, icon: Icon }) => (
+        {SUPPORT_FILTER_PILLS.map(({ value, label, icon: Icon }) => (
           <Button
             key={value}
             variant={filter === value ? "default" : "outline"}
@@ -527,6 +527,7 @@ const AdminSupport = () => {
                   byEmailOnly={!!guest}
                   disabledReason={ticket.reporter_id || guest ? undefined : "This member deleted their account, so there is no one to reply to."}
                   onSent={afterReply}
+                  openWith={openWithFor(ticket.id)}
                 />
 
                 {ticket.status === "pending" && (
@@ -534,14 +535,14 @@ const AdminSupport = () => {
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => updateStatus(ticket.id, "dismissed")}
+                      onClick={() => closeOrDraft(ticket.id, !!ticket.reporter_id || !!guest, "dismissed")}
                       disabled={updating === ticket.id}
                     >
                       Dismiss
                     </Button>
                     <Button
                       size="sm"
-                      onClick={() => updateStatus(ticket.id, "resolved")}
+                      onClick={() => closeOrDraft(ticket.id, !!ticket.reporter_id || !!guest, "resolved")}
                       disabled={updating === ticket.id}
                     >
                       <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Resolve

@@ -18,6 +18,10 @@
  * @mutate src/components/policy/CollapsedPolicy.tsx | px-3 pt-2 pb-3 text-ds-13 | px-3 pt-2 pb-3 text-ds-11
  * @mutate src/components/SkeletonLoaders.tsx |         <JobCardSkeleton key={i} /> |         <div key={i} className="rounded-2xl h-[104px]" />
  * @mutate src/components/StrikeBanner.tsx |             <Link to="/account-banned" className= |             <Link to="/profile?tab=warnings" className=
+ * @mutate src/components/ErrorBoundary.tsx | className={`font-sans font-bold leading-tight ${root | className={`font-display font-bold leading-tight ${root
+ * @mutate src/components/ErrorBoundary.tsx | style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }} | style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.025em" }}
+ * @mutate src/components/ErrorBoundary.tsx |             className="w-[88px] h-[88px] rounded-full flex items-center justify-center" |             className="w-14 h-14 rounded-full flex items-center justify-center"
+ * @mutate src/components/ErrorBoundary.tsx |               backgroundColor: "var(--empty-bubble-bg)", |               backgroundColor: "hsl(var(--burnt-sienna) / 0.12)",
  * @mutate src/components/identity/IdentityPromptCard.tsx |         title: wl("idv.card.startTitle", "Verify your ID with Stripe"), |         title: "Verify your ID with Stripe",
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -248,6 +252,36 @@ describe("Q4-28: loading, banners, the ID line and legal rows", () => {
     expect(html).toContain('"Helpr didn\\u2019t load."');
     expect(html).toContain('"We\\u2019ve been told. Try again in a moment."');
     expect(html).not.toMatch(/Helpr couldn't load|We've logged it\. Please try again/);
+  });
+
+  it("FTU-1609: the routed crash card and the route card are one look: the same h1 classes and the same 88px frosted bubble", () => {
+    const cardLook = () => {
+      const h1 = screen.getByRole("heading", { level: 1 });
+      const bubble = document.querySelector<HTMLElement>("[aria-hidden='true'].rounded-full")!;
+      return {
+        title: h1.className.split(/\s+/).filter((c) => c && c !== "outline-none").sort(),
+        spacing: h1.style.letterSpacing,
+        bubble: bubble.className,
+        bubbleBg: bubble.style.backgroundColor,
+      };
+    };
+    crashAt("/jobs");
+    const route = cardLook();
+    cleanup();
+    render(<ErrorBoundary resetKey="/x"><Boom /></ErrorBoundary>);
+    const routed = cardLook();
+    expect(routed).toEqual(route);
+    expect(routed.title).toContain("font-sans");
+    expect(routed.title).not.toContain("font-display");
+    expect(routed.bubble).toContain("w-[88px]");
+    expect(routed.bubbleBg).toBe("var(--empty-bubble-bg)");
+    cleanup();
+    // The root screen is the whole screen, so its title keeps the hero size, in the same font and bubble.
+    render(<ErrorBoundary><Boom /></ErrorBoundary>);
+    const root = cardLook();
+    expect(root.title).toContain("font-sans");
+    expect(root.title).toContain("text-headline-hero");
+    expect(root.bubble).toBe(route.bubble);
   });
 });
 

@@ -4,12 +4,14 @@
  * Back from Stripe before the processing/verified webhook lands, the profile still says 'pending'. Tapping Continue
  * used to claim an attempt, hit attempt_limit_reached, and the stranded-pending branch moved a check Stripe already
  * had to manual review ("with our team") and queued an admin review. Now a stored session Stripe is processing (or
- * has verified) answers { processing: true } before any claim and writes nothing.
+ * has verified, for this member) answers { processing: true } before any claim and writes nothing. Only the webhook may
+ * write 'verified': it runs the ban/fingerprint check, the confidence threshold and sends the "ID check done" notice.
  *
  * Runs the REAL function source through the edge harness; Stripe and Supabase are doubled.
  *
- * @mutate supabase/functions/stripe-idv-start/index.ts |         if (profile.idv_status === "pending" && existing.status === "processing") { |         if (false) {
- * @mutate supabase/functions/stripe-idv-start/index.ts |         if (profile.idv_status === "pending" && existing.status === "verified" && existing.metadata?.user_id === user.id) { |         if (false) {
+ * @mutate supabase/functions/stripe-idv-start/index.ts |           (existing.status === "processing" || (existing.status === "verified" && existing.metadata?.user_id === user.id)) |           (false || (existing.status === "verified" && existing.metadata?.user_id === user.id))
+ * @mutate supabase/functions/stripe-idv-start/index.ts |           (existing.status === "processing" || (existing.status === "verified" && existing.metadata?.user_id === user.id)) |           (existing.status === "processing")
+ * @mutate supabase/functions/stripe-idv-start/index.ts |           (existing.status === "processing" || (existing.status === "verified" && existing.metadata?.user_id === user.id)) |           (existing.status === "processing" || existing.status === "verified")
  */
 import { beforeEach, describe, expect, it } from "vitest";
 import { loadEdgeFunction } from "../edge/harness";
@@ -54,31 +56,16 @@ describe("FTU-0746 / FTU-1458: Continue right after submitting at Stripe", () =>
     expect(stripeMock.identity.verificationSessions.create).not.toHaveBeenCalled();
   });
 
-  it("FTU-0746: Stripe says verified but the webhook was lost (profile 'pending'): the profile is written verified, answer alreadyVerified", async () => {
+  it("FTU-0746: Stripe says verified but the webhook has not landed (profile 'pending'): answer processing, write nothing, no claim", async () => {
     stripeMock.identity.verificationSessions.retrieve.mockResolvedValue({ id: "vs_sent", status: "verified", url: null, metadata: { user_id: "user-1" } });
     scenario.writeSelectRows.profiles = [{ user_id: "user-1" }];
     const { status, body } = await startAgain();
     expect(status).toBe(200);
-    expect(body).toEqual({ alreadyVerified: true });
-    const writes = profileWrites();
-    expect(writes).toHaveLength(1);
-    expect(writes[0].op).toBe("update");
-    expect(writes[0].payload).toEqual({ idv_status: "verified", idv_failure_reason: null });
-    // Only this member's row, and only while it still says 'pending' (never over a webhook's newer answer).
-    expect(writes[0].filters).toEqual(expect.arrayContaining([
-      expect.objectContaining({ column: "user_id", value: "user-1" }),
-      expect.objectContaining({ column: "idv_status", value: "pending" }),
-    ]));
+    expect(body).toEqual({ processing: true });
+    // Never 'verified' from here: that would skip the webhook's ban, fingerprint and threshold checks.
+    expect(profileWrites()).toEqual([]);
     expect((scenario.rpcCalls ?? []).map((c) => c.name)).not.toContain("claim_idv_attempt");
     expect(stripeMock.identity.verificationSessions.create).not.toHaveBeenCalled();
-  });
-
-  it("FTU-0746: verified at Stripe but the webhook already moved the row (0 rows): answer processing so the sheet re-reads", async () => {
-    stripeMock.identity.verificationSessions.retrieve.mockResolvedValue({ id: "vs_sent", status: "verified", url: null, metadata: { user_id: "user-1" } });
-    scenario.writeSelectRows.profiles = [];
-    const { body } = await startAgain();
-    expect(body).toEqual({ processing: true });
-    expect((scenario.rpcCalls ?? []).map((c) => c.name)).not.toContain("claim_idv_attempt");
   });
 
   it("FTU-0746: a verified session naming someone else is never recorded for this member; it takes the old path to a person", async () => {

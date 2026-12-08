@@ -171,7 +171,8 @@ class ErrorBoundary extends React.Component<Props, State> {
       // One tree for both (land #5157, Q178: this boundary rides every page's boot, and two copies of the card grew it).
       // The root screen is a <div>, not <main>: App.tsx owns the one <main> landmark (oneMainLandmark), and its h1
       // wears the hero size because it is the whole screen (pageTitleOneSize). FTU-1609: the routed card's title is
-      // an h1 too, like the route card (RouteErrorBoundary), so every crash card reads and looks alike.
+      // an h1 too, like the route card (RouteErrorBoundary), so every crash card reads and looks alike: the same
+      // font-sans title (root keeps the hero size, being the whole screen) and the same 88px frosted bubble.
 
       return (
         <div
@@ -181,21 +182,30 @@ class ErrorBoundary extends React.Component<Props, State> {
           style={root ? { paddingTop: "max(var(--safe-area-top, 0px), 2rem)", paddingBottom: "max(var(--safe-area-bottom, 0px), 2rem)" } : undefined}
           data-root-error-screen={root ? "" : undefined}
         >
+          {/* FTU-1609: the route card's 88px frosted bubble (RouteErrorBoundary, FTU-1134), so every crash card looks alike. */}
           <div
-            className="w-14 h-14 rounded-full flex items-center justify-center"
+            className="w-[88px] h-[88px] rounded-full flex items-center justify-center"
+            aria-hidden="true"
+            data-crash-bubble=""
             style={{
-              background: "hsl(var(--burnt-sienna) / 0.12)",
-              color: "hsl(var(--burnt-sienna))",
-              border: "0.5px solid hsl(var(--burnt-sienna) / 0.24)",
-              boxShadow: "inset 0 1px 1px 0 rgba(255,255,255,0.55), 0 6px 18px -6px hsl(var(--olivewood) / 0.20)",
+              backgroundColor: "var(--empty-bubble-bg)",
+              backdropFilter: "blur(20px) saturate(160%)",
+              WebkitBackdropFilter: "blur(20px) saturate(160%)",
+              border: "1px solid hsl(var(--olivewood) / 0.09)",
+              color: "hsl(var(--bark))",
+              boxShadow:
+                "inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.75), " +
+                "inset 0 -1px 1px 0 hsl(var(--bark) / 0.06), " +
+                "0 1px 3px hsl(var(--olivewood) / 0.06), " +
+                "0 6px 18px -4px hsl(var(--olivewood) / 0.10)",
             }}
           >
-            <AlertTriangle className="h-6 w-6" />
+            <AlertTriangle className="w-9 h-9" />
           </div>
           <div className="space-y-1.5">
             <h1
-              className={`font-display font-bold leading-tight ${root ? "text-headline-hero" : "text-headline-section"}`}
-              style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.025em" }}
+              className={`font-sans font-bold leading-tight ${root ? "text-headline-hero" : "text-headline-section"}`}
+              style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}
             >
               {offline ? wordInLang("crash.offlineTitle", "You’re offline.") : wordInLang("crash.title", "We couldn’t load this page.")}
             </h1>

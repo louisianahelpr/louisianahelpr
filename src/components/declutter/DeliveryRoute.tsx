@@ -20,6 +20,8 @@ import { fetchMyRoute, type RouteStop } from "@/lib/helprTasks/api";
 import { StopActions } from "./StopActions";
 import { RouteSuggestions } from "./RouteSuggestions";
 import { FallbackImg } from "./FallbackImg";
+import { t, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclSell";
 
 const DeliveryRouteMap = lazy(() => import("./DeliveryRouteMap"));
 
@@ -32,8 +34,12 @@ const PLACE_WORDS = {
   dropoff: { porch: "Leave it at the buyer's door", door: "Leave it at the buyer's door", seller: "Leave it at the buyer's door" },
 } as const;
 
+/** FTU-1264: a delivery going back to the seller (helpr_my_route kind 'return') is never "Drop off" at the buyer's door. */
+const placeWords = (stop: RouteStop) => stop.kind === "return" ? t("ddv.route.returnPlace") : PLACE_WORDS[stop.kind][stop.place];
+
 /** One visit: usually one stop; pickups joined into one visit (D3-2) share the header and keep their own photo step. */
 function VisitCard({ visit, userId }: { visit: RouteStop[]; userId: string }) {
+  useLanguage();
   const stop = visit[0];
   const pickup = stop.kind === "pickup";
   return (
@@ -44,7 +50,7 @@ function VisitCard({ visit, userId }: { visit: RouteStop[]; userId: string }) {
         </span>
         <div className="min-w-0 space-y-0.5">
           <p className="text-ds-12 font-semibold uppercase tracking-wide text-muted-foreground">
-            {pickup ? (visit.length > 1 ? `Pick up ${visit.length} deliveries here` : "Pick up") : "Drop off"}
+            {pickup ? (visit.length > 1 ? `Pick up ${visit.length} deliveries here` : "Pick up") : stop.kind === "return" ? t("ddv.route.returnHead") : "Drop off"}
           </p>
           {visit.length === 1 && <p className="text-ds-15 font-semibold leading-snug line-clamp-2" title={stop.title}>{stop.title}</p>}
           <p className="text-ds-13 break-words">
@@ -54,7 +60,7 @@ function VisitCard({ visit, userId }: { visit: RouteStop[]; userId: string }) {
                   Near {stop.area}.{stop.address_shows_at ? ` The drop-off address shows ${day(stop.address_shows_at)}, ${clock(stop.address_shows_at)}, 2 hours before the pickup.` : ""}
                 </span>}
           </p>
-          <p className="text-ds-13 text-muted-foreground">{PLACE_WORDS[stop.kind][stop.place]}</p>
+          <p className="text-ds-13 text-muted-foreground">{placeWords(stop)}</p>
         </div>
       </div>
       {visit.map((s, n) => (
@@ -67,6 +73,7 @@ function VisitCard({ visit, userId }: { visit: RouteStop[]; userId: string }) {
               ? <>Pick up {day(s.slot_start)}, {clock(s.slot_start)} to {clock(s.slot_end)}</>
               // Audit 12-1 #204: a pickup with no window (already handed over) never reads as a drop-off.
               : pickup ? <>Pick up any time now</>
+              : s.kind === "return" ? <>{t("ddv.route.returnWhen", { time: clock(s.arrive_at) })}</>
               : <>Drop off about {clock(s.arrive_at)}, any time after the pickup</>}
             {/* D3-9: whole miles rounded up, the same as the delivery's own "about N miles" (declutter_road_miles). */}
             {s.leg_miles > 0 && <span className="text-muted-foreground"> · about {Math.ceil(s.leg_miles)} mi from {s.seq === 1 ? "you" : "the last stop"}</span>}

@@ -41,6 +41,7 @@ import { AddCalendarForm, validateCleaningBudget } from "./strSettings/AddCalend
 import { userFacingError } from "@/lib/userFacingError";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
+import { TAB_TITLES } from "./types";
 
 // ---------------------------------------------------------------------------
 // Main page
@@ -282,7 +283,9 @@ export default function StrSettings({ onBack }: { onBack?: () => void }) {
 
   return (
     <ProfileTabBody>
-      <ProfileTabHeader title="Host automation" onBack={onBack} />
+      <ProfileTabHeader title={wordInLang("jset.str-settings.label", TAB_TITLES.str_settings)} onBack={onBack} />
+      {/* Fix queue 1203 V-410: who this page is for, above everything on it. */}
+      <p data-str-for-who="" className="font-sans text-ds-13 text-muted-foreground -mt-1 mb-3">{wordInLang("acct.str.forWho", "For people who rent out a home on Airbnb or VRBO")}</p>
 
         {/* ONE card, every breakpoint (owner, 2026-08-29: "merge into 1"). This
             used to stack a desktop-only "How it works" rail ABOVE the

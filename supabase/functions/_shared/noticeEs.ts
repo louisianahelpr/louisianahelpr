@@ -323,6 +323,7 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['The handover of "{q}" is done. If something is wrong with it, you can ask the seller for a refund within 24 hours. Leave the seller a review.', 'La entrega de "{q}" está hecha. Si algo está mal, puede pedirle un reembolso al vendedor en menos de 24 horas. Déjele una reseña al vendedor.'],
   ['The buyer took back their offer on "{q}".', 'El comprador retiró su oferta por "{q}".'],
   ['The buyer paid {amount} for "{q}". You get paid after the handover.', 'El comprador pagó {amount} por "{q}". A usted se le paga después de la entrega.'],
+  ['The buyer paid {amount} for "{q}". You\'re paid 24 hours after the handover.', 'El comprador pagó {amount} por "{q}". Le pagamos 24 horas después de la entrega.'],
   ['The buyer let "{q}" go before checking out. It\'s back on sale.', 'El comprador dejó "{q}" antes de pagar. Está de nuevo a la venta.'],
   ['The buyer did not pay for "{q}" in time, so it is back up for sale.', 'El comprador no pagó "{q}" a tiempo, así que está de nuevo a la venta.'],
   ['"{q}" sold for {amount}. The buyer has {n} hours to check out and pay.', '"{q}" se vendió por {amount}. El comprador tiene {n} horas para pagar.'],

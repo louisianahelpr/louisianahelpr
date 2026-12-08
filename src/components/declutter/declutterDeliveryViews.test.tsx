@@ -344,7 +344,7 @@ describe("DeliverView: a finished delivery that paid nothing promises no pay (AU
 describe("DeliverView (the Helpr's screen)", () => {
   it("a truck needs a photo before it can be saved (row 41)", async () => {
     show(<DeliverView />);
-    fireEvent.click(await screen.findByLabelText("I have a truck"));
+    fireEvent.click(await screen.findByLabelText("I have a pickup truck (for large items)"));
     expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
     fireEvent.change(screen.getByLabelText("Photo of your truck"), { target: { files: [jpeg()] } });
     fireEvent.click(screen.getByLabelText(/second person/));
@@ -361,9 +361,9 @@ describe("DeliverView (the Helpr's screen)", () => {
     expect(await screen.findByText("Add your car under Your vehicle to take deliveries.")).toBeInTheDocument();
     expect(screen.queryByText("Pick up in Mid-City")).toBeNull();
     // The shared Checkbox (a button with role checkbox).
-    const car = screen.getByRole("checkbox", { name: "I have a car" });
+    const car = screen.getByRole("checkbox", { name: "I have a car, SUV or minivan" });
     expect(car).toHaveAttribute("aria-checked", "false");
-    fireEvent.click(screen.getByRole("checkbox", { name: "I have a truck" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "I have a pickup truck (for large items)" }));
     expect(car).toHaveAttribute("aria-checked", "true");
     expect(car).toBeDisabled();
   });
@@ -396,7 +396,7 @@ describe("DeliverView (the Helpr's screen)", () => {
   it("Save is greyed until a box changes (Q2584)", async () => {
     state.vehicle = { has_car: true, has_truck: false, second_person: false, photo_path: null };
     show(<DeliverView />);
-    const car = await screen.findByRole("checkbox", { name: "I have a car" });
+    const car = await screen.findByRole("checkbox", { name: "I have a car, SUV or minivan" });
     await waitFor(() => expect(car).toHaveAttribute("aria-checked", "true"));
     const saveBtn = screen.getByRole("button", { name: "Save" });
     expect(saveBtn).toBeDisabled();
@@ -409,7 +409,7 @@ describe("DeliverView (the Helpr's screen)", () => {
   it("a car alone is saved as a car (Q2452)", async () => {
     state.vehicle = null;
     show(<DeliverView />);
-    fireEvent.click(await screen.findByLabelText("I have a car"));
+    fireEvent.click(await screen.findByLabelText("I have a car, SUV or minivan"));
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(state.calls).toEqual([["vehicle", true, false, false, null]]));
   });

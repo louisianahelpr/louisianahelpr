@@ -32,7 +32,7 @@ export const enDeclSell = {
   "dsl.fold.showMany": "Show {counts} sales",
   "dsl.trade": "Trade",
   "dsl.yourTrade": "Your trade: {title}",
-  "dsl.youGetAfter": "You get {amount}{parts} after the handover.",
+  "dsl.youGetAfter": "You get {amount}{parts} 24 hours after the handover, if the buyer reports no problem.",
   "dsl.deliveryParts": " ({items} + {delivery} delivery)",
   "dsl.heldWhile": "Your {amount} waits until we decide.",
   "dsl.refundParts": " ({gross} minus {refunded} refunded)",
@@ -353,18 +353,18 @@ export const enDeclSell = {
   // Audit 11-30 #41 (Spanish): the Deliver tab's top (explainer, Your vehicle, the two lists). Spanish: esDeclSell.
   "ddv.title": "Deliver Declutter items and get paid",
   "ddv.what": "Pick up from a neighbor, drop at the buyer's door.",
-  "ddv.payA": "A {miles}-mile trip pays you",
+  "ddv.payA": "A {miles}-mile trip (seller to buyer) pays you",
   "ddv.payOr": "or",
   "ddv.payLarge": "for a large item. Tips are all yours.",
   "ddv.how": "How deliveries work",
-  "ddv.howBody": "When a neighbor buys an item and picks Helpr delivery, a nearby driver brings it. You pick it up at the seller's, take a photo there, and leave it at the buyer's door with a photo. You need a car, and a truck for large items. Every delivery shows your pay before you take it.",
+  "ddv.howBody": "When a neighbor buys an item and picks Helpr delivery, a nearby driver brings it. You pick it up at the seller's, take a photo there, and leave it at the buyer's door with a photo. You need a car, and a truck for large items. Every delivery shows your pay before you take it. Your drive to the pickup isn't paid. Turn on location: the photos at pickup and drop-off are checked at the address.",
   "ddv.rules": "You can have 2 deliveries taken and not yet picked up at a time. You get a delivery strike if you back out less than 2 hours before the pickup, don't pick it up within 2 hours of the pickup time, can't finish a delivery you picked up because of your vehicle or plans, or an item gets damaged on your watch. Strikes don't go away. The first is a warning, the second is a final warning, and the third puts your whole account under review. Backing out of or missing 3 deliveries in 7 days, even early, pauses new deliveries for a few days.",
   "ddv.v.title": "Your vehicle",
   "ddv.v.reachAll": "With a truck and a second person you can take every size.",
   "ddv.v.reachTruck": "With a truck you can take small and large items. Extra large items also need a second person.",
   "ddv.v.reachNone": "You need a car to take deliveries. Large and extra large items need a truck.",
-  "ddv.v.car": "I have a car",
-  "ddv.v.truck": "I have a truck",
+  "ddv.v.car": "I have a car, SUV or minivan",
+  "ddv.v.truck": "I have a pickup truck (for large items)",
   "ddv.v.second": "I can bring a second person for extra large items (you share the pay with them)",
   "ddv.v.photoSaved": "Truck photo saved. Add a new one to replace it.",
   "ddv.v.photo": "Photo of your truck",
@@ -599,6 +599,23 @@ export const enDeclSell = {
   "dsl.mgr.noBody": "\"{title}\": this offer ends, and the buyer is told it's a no.",
   "dsl.mgr.canOffers": "{name} can accept or decline offers for you.",
   "dsl.mgr.canMessages": "{name} can answer buyers' questions for you.",
+  // FTU-1264 (fix queue 12-03 Q3-43): a delivery going back to the seller is a "Take back" stop on the route.
+  "ddv.route.returnHead": "Take back",
+  "ddv.route.returnShort": "take back",
+  "ddv.route.returnPlace": "Back to the seller's door",
+  "ddv.route.returnWhen": "Take it back about {time}",
+  // FTU-0819 / FTU-1178 (fix queue 12-03 Q3-43): a decided refund says how much on the buyer's card.
+  "dpr.dec.refundAmt.buyer": "We're refunding you {amount}. It shows on your statement in 5-10 business days.",
+  // FTU-1236 / FTU-1260 (fix queue 12-03 Q3-43): the sell chooser's More ways rows each say what they are.
+  "dsc.more.move": "Moving sale",
+  "dsc.more.moveLine": "List everything before your move date. Buyers see it as one sale.",
+  "dsc.more.helprLine": "Hire a local Helpr to take the photos and list it. You set what you pay them.",
+  "dsc.more.friend": "Let a friend sell it",
+  "dsc.more.friendLine": "Someone you trust lists it for you and keeps the share you set.",
+  "dsc.more.wantedLine": "Looking to buy instead? Tell sellers near you what you want.",
+  // FTU-1277 (fix queue 12-03 Q3-43): what counts as a car or a truck, and why the truck photo (only the Helpr and admins read it: helpr_task_photo_access).
+  "ddv.v.truckIsCar": "A truck counts as a car.",
+  "ddv.v.photoWhy": "Large items go only to Helprs with a truck, so we ask for a photo. Only you and Louisiana Helpr's team can see it.",
 } as const;
 
 addEnglish(enDeclSell);

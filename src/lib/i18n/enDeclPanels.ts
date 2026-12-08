@@ -120,3 +120,17 @@ export const enDeclPanels = {
 } as const;
 
 addEnglish(enDeclPanels);
+
+/**
+ * DEC-230 (Q3-42): what a sale refunded in full says on each side's order card (REFUNDED_IN_FULL in
+ * lib/declutter/refundRequests.ts, read by BuyingOrders and DeclutterPorchHandover, which load these panels' words
+ * anyway). Here, not in enDeclRefund.ts, so Buying's first load does not fetch every refund panel's words for two lines
+ * (Q178: /declutter?tab=buying 579 KB gz against 548 + 5%). en.ts spreads them into the whole English set; their
+ * Spanish is in esDeclRefund.ts.
+ */
+export const enRefundedInFull = {
+  "drf.inFull.buyer": "Refunded in full to your card.",
+  "drf.inFull.seller": "Refunded in full to the buyer. You get no payout for this sale.",
+} as const;
+
+addEnglish(enRefundedInFull);

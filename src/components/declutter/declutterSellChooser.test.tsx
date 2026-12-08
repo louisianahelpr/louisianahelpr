@@ -16,8 +16,8 @@
  *   7. POST-H17: everything reaches a 375x812 screen: the extra ways are text links in one row, never cards, and every
  *      card's line is at most 50 characters.
  *
- * @mutate src/components/declutter/DeclutterSellChooser.tsx | <Link data-sell-choice="wanted" to={WANTED_POST_PATH} className={MORE_LINK}>{t("dsl.wh.post")}</Link> | <ChoiceCard data-sell-choice="wanted" to={WANTED_POST_PATH} title={t("dsl.wh.post")} line="Tell sellers what you're after." />
- * @mutate src/components/declutter/DeclutterSellChooser.tsx | <button type="button" data-sell-choice="helpr" onClick={() => setExplaining(true)} className={MORE_LINK}>{t("sf.hl.title")}</button> | <ChoiceCard data-sell-choice="helpr" onClick={() => setExplaining(true)} title="Have a Helpr list it for me" line="A Helpr photographs and lists it." />
+ * @mutate src/components/declutter/DeclutterSellChooser.tsx | <Link data-sell-choice="wanted" to={WANTED_POST_PATH} className={MORE_LINK}><MoreText title={t("dsl.wh.post")} line={t("dsc.more.wantedLine")} /></Link> | <ChoiceCard data-sell-choice="wanted" to={WANTED_POST_PATH} title={t("dsl.wh.post")} line="Tell sellers what you're after." />
+ * @mutate src/components/declutter/DeclutterSellChooser.tsx | <button type="button" data-sell-choice="helpr" onClick={() => setExplaining(true)} className={MORE_LINK}><MoreText title={t("sf.hl.title")} line={t("dsc.more.helprLine")} /></button> | <ChoiceCard data-sell-choice="helpr" onClick={() => setExplaining(true)} title="Have a Helpr list it for me" line="A Helpr photographs and lists it." />
  * @mutate src/components/ui/ChoiceCard.tsx | data-compact={compact ? "" : undefined} {...rest}>\n        {body}\n      </Link> | {...rest}>\n        {body}\n      </Link>
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | line="Photos of everything; we write each one." | line="Add photos of everything, and we write each one of the listings for you."
  * @mutate src/components/declutter/DeclutterSellChooser.tsx |             <HelprListExplainSheet open={explaining} onClose={() => setExplaining(false)} />\n |
@@ -182,13 +182,15 @@ describe("What do you want to sell?", () => {
     // @mutate src/components/declutter/DeclutterSellChooser.tsx | text-muted-foreground">More ways</span> | text-muted-foreground">More ways to sell:</span>
     expect(document.querySelector("[data-sell-other]")!.textContent).toMatch(/^More ways(?![: ])/);
     // FTU-1305: "Wanted post" or plain words, never the noun "a Wanted".
-    expect(document.querySelector('[data-sell-choice="wanted"]')!.textContent).toBe("Post what you're looking for");
+    // FTU-1236 (fix queue 12-03 Q3-43): each row's name, then its one line.
+    const WANTED = "Post what you're looking for Looking to buy instead? Tell sellers near you what you want.";
+    expect(document.querySelector('[data-sell-choice="wanted"]')!.textContent).toBe(WANTED);
     // A role query skips anything hidden, so the More ways row must really be on screen.
-    expect(screen.getByRole("link", { name: "Post what you're looking for" }).getAttribute("data-sell-choice")).toBe("wanted");
+    expect(screen.getByRole("link", { name: WANTED }).getAttribute("data-sell-choice")).toBe("wanted");
     fireEvent.click(document.querySelector('[data-sell-choice="helpr"]')!);
     const sheet = await screen.findByRole("dialog");
     // FTU-1235: the chooser's words name the same thing as the sheet.
-    expect(document.querySelector('[data-sell-choice="helpr"]')!.textContent).toBe("Have a Helpr list it");
+    expect(document.querySelector('[data-sell-choice="helpr"]')!.textContent).toBe("Have a Helpr list it Hire a local Helpr to take the photos and list it. You set what you pay them.");
     expect(within(sheet).getByText("How having a Helpr list it works")).toBeTruthy();
     for (const t of ["Who helps", "What the Helpr does", "What you do", "What you pay", "Who keeps the sale money", "What doesn't sell"]) expect(within(sheet).getByText(t)).toBeTruthy();
     expect(sheet.textContent).not.toContain("Claude");

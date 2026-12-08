@@ -16,15 +16,15 @@ export const enDeclutter = {
   "decl.chip.free": "Free",
 
   "decl.card.porch": "Porch pickup",
-  "decl.card.trades": "Trades OK",
-  "decl.card.drop": "May drop tonight",
-  "decl.card.delivery": "Helpr delivery",
+  "decl.card.trades": "Open to trades",
+  "decl.card.drop": "Price may drop",
+  "decl.card.delivery": "Can be delivered",
   "decl.card.new": "New",
   // Declutter top 5 #3 (owner 11-19, 20261120012729): 2+ different buyers made offers this week.
   "decl.card.demand": "In demand",
   "decl.card.newTitle": "New since you last looked at this search",
   "decl.card.wasPrice": "Price dropped, was ",
-  "decl.card.bundle": "Bundle deal",
+  "decl.card.bundle": "Bundle discount",
   "decl.card.yours": "Yours",
 
   "decl.card.signUpToSave": "Sign up to save {title}",
@@ -50,7 +50,7 @@ export const enDeclutter = {
   "decl.item.claimed": "You claimed this.",
   "decl.item.bought": "You bought this.",
   "decl.item.pickupIn": "Your pickup and messages are in",
-  "decl.item.messageSeller": "Message the seller",
+  "decl.item.messageSeller": "Ask the seller a question",
   "decl.item.about": "About this item",
   "decl.item.category": "Category",
   "decl.item.size": "Delivery size",
@@ -246,7 +246,7 @@ export const enDeclutter = {
   "decl.share.postCopied": "Post copied. Paste it in your group.",
   // Audit 11-30 #42: the post to paste and the share-sheet line, with the buyer's fee-included price (owner 11-30).
   "decl.share.postWhere": " in {town}",
-  "decl.share.postPaid": "Selling my {what} for {price}{where}. Message me here: {url}",
+  "decl.share.postPaid": "Selling my {what} for {price}{where}. Buy it or make an offer here: {url}",
   "decl.share.postFree": "Giving away my {what}{where}, free to a good home. Grab it here: {url}",
   "decl.share.text": "{title} · {price} on Louisiana Helpr",
   // The item page's owner lines and view count (11-18 train, Q178): here, not in enDeclSell, so a cold public item page
@@ -335,6 +335,12 @@ export const enDeclutter = {
   // DEC-277: a waiting payout with no bank on file, and a sale the seller marked handed over that the buyer hasn't answered.
   "decl.pay.needsBank": "Add your bank to get this payout",
   "decl.pay.after48": "Paid in about 48 hours if the buyer says nothing",
+  // DEC-391 / FTU-1304 (Q3-37): the floating pill on the Free tab gives something away (DeclutterHomeView).
+  "decl.fv.giveAwayFab": "Give away",
+  // DEC-052 (Q3-44): the group post for a priced item with offers turned off.
+  "decl.share.postPaidNoOffers": "Selling my {what} for {price}{where}. Buy it here: {url}",
+  // FTU-0471 (Q3-44): the visible word on the seller row's ask button (its full name stays decl.item.messageSeller).
+  "decl.item.askShort": "Ask",
 } as const;
 
 addEnglish(enDeclutter);

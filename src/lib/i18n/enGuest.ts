@@ -32,7 +32,7 @@ export const enGuest = {
   "g.reportLogin": "Report this listing", // V-213: the guest's Report line, which logs in first
   // Fix queue 12-03 Q3-23 (FTU-1131): the guest Jobs list's empty state.
   "g.notifyWorkLands": "Notify me when work lands",
-  "g.declutterWhileYouWait": "Browse Declutter while you wait",
+  "g.declutterWhileYouWait": "Browse used items for sale (Declutter)", // FTU-0154 (Q3-39)
 } as const;
 
 addEnglish(enGuest);

@@ -311,6 +311,7 @@ export type PosterWait =
   | "started_no_checkin"
   | "crew_underway"
   | "crew_overdue"
+  | "crew_confirm"
   | "dispute"
   | "dispute_escalated"
   | "bank_dispute"
@@ -398,6 +399,9 @@ export const POSTER_WAIT: Record<PosterWait, WaitCopy> = {
      people, and report_helper_no_show always refuses it (no_helper_assigned). The roster on the card says who is where. */
   crew_underway: { detail: "Waiting on your crew to finish", eyebrow: BUCKET_LABEL.waiting, tone: "them" },
   crew_overdue: { detail: "Your crew hasn't finished yet", eyebrow: "Past the day", tone: "them" },
+  /* JOB-502 (fix queue 12-03 Q3-27): a member waits on the poster's Confirm arrived or Confirm work, the move the
+     job page's roster names (crewPosterStep). The bucket files it under Needs You, so the card says so too. */
+  crew_confirm: { detail: "A crew member needs your OK", eyebrow: BUCKET_LABEL.needs_you, tone: "you" },
   /* THE OLD `DisputeOpenBadge`, VERBATIM — the words, the tone and the
      consequence line are unchanged, because this strip IS that badge
      generalised (owner: "similar to how dispute open displays"). The eyebrow
@@ -605,6 +609,8 @@ export function derivePosterWait(
       }
       // A crew has no one Helpr to confirm, chase or report (JOBS-4): none of the single-Helpr lines below is true of it.
       if (job.is_group_job && (job.status === "in_progress" || jobIsOverdue(job))) {
+        // JOB-502: a member waiting on the poster's tap is the poster's move (useActivityData attaches the server's answer).
+        if (job.status === "in_progress" && (job as { crew_poster_move_due?: boolean | null }).crew_poster_move_due) return "crew_confirm";
         return jobIsOverdue(job) ? "crew_overdue" : "crew_underway";
       }
       /* THE LADDER, ASKED ONCE, AND ASKED BEFORE THE CALENDAR.

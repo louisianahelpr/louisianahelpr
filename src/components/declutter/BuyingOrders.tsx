@@ -28,7 +28,7 @@ import { deliveryRaiseQuery } from "@/lib/declutter/deliveryRaiseQuery";
 import { formatPrice } from "@/lib/declutter/distance";
 import { buyerPriceLabel } from "./BuyerPrice";
 import { endedOnPrefix } from "./DeclutterEndedSales";
-import { porchDayWords } from "./DeclutterPorchDay";
+import { porchDayNear, porchDayWords } from "./DeclutterPorchDay";
 import { useMyPaidCents } from "./useMyPaidCents";
 import { fetchMyRefundedCents } from "@/lib/declutter/refundedCents";
 import { useOpenProblemsRead } from "./useOpenProblems";
@@ -281,7 +281,7 @@ export function refundStanding(status: string | null | undefined, inFull = false
 const dayLocale = () => (getLang() === "es" ? "es-US" : "en-US");
 
 /** "today", "tomorrow" or "Thu, Oct 30", to sit after "for". */
-const porchDayLower = (day: string) => porchDayWords(day).replace(/^(Today|Tomorrow)$/, (w) => w.toLowerCase());
+const porchDayLower = (day: string) => (porchDayNear(day) ? porchDayWords(day).toLowerCase() : porchDayWords(day)); // FTU-0825: by date, any language
 // Area 05 #15: the same date style as every other line on the card (orderWhen, Central).
 const whenWords = (iso: string) => orderWhen(iso);
 

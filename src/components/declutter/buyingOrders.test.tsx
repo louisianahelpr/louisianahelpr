@@ -133,7 +133,7 @@ import { MemoryRouter } from "react-router-dom";
 import { PaidOrdersSection } from "./DeclutterHandoverViews";
 import { buyerNextAction, buyerOrderFacts, useBuyingTracker } from "./BuyingOrders";
 import { orderBucket, orderStepAt } from "./OrderSteps";
-import { deviceLocalDateISO } from "@/test/helpers/deviceLocalDay";
+import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
 
 /** BuyingDash's own wiring: the tracker's views on the buyer's paid orders. */
 function Harness() {
@@ -448,7 +448,9 @@ describe("Buying tracker: every order card shows its steps and its ONE next acti
 
   it("a porch pickup day reads as the day ('for tomorrow'), never a clock time", async () => {
     load([{ id: "pd1", line: { handover: "porch" }, slot: iso(24), step: 1, bucket: "upcoming", action: null }]);
-    const tomorrow = deviceLocalDateISO(1, new Date(NOW));
+    // Louisiana's tomorrow: porchDayWords says "tomorrow" by Louisiana's calendar whatever the device's zone (FTU-0832);
+    // a device-local fixture day was red on CI (UTC) every evening from 6 PM Central.
+    const tomorrow = jobLocalDateISO(1, new Date(NOW));
     state.bookings = state.bookings.map((b) => ({ ...b, pickup_day: tomorrow }));
     show();
     expect(await screen.findByText("The seller puts it out for tomorrow and posts a photo.")).toBeInTheDocument();

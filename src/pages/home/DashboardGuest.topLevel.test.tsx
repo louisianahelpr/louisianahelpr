@@ -1,14 +1,14 @@
 /**
  * F019 (owner UI audit 2026-11-09, /browse at 1440 with no jobs: "Empty jobs page has a back arrow on a top-level page and
  * no link to Declutter, so a guest who finds no jobs hits a dead end"): guest /browse draws no back arrow (it is a
- * top-level page), and its no-jobs state offers "Browse Declutter while you wait". The HTML shell and the skeleton
+ * top-level page), and its no-jobs state offers "Browse used items for sale (Declutter)". The HTML shell and the skeleton
  * draw the same header (no arrow) and the same empty state, so nothing moves at the handoff (browseShellEmptyState,
  * listArrivesInOneWave).
  *
  * Owner 11-21 REVERSED the arrow half: "needs a back button to the left of browse jobs" and "just name it jobs". The
  * page now draws the shared arrow left of its title "Jobs", named "Go to Home", always to "/"
  * (src/test/browseJobsBackAndTitle1121.test.tsx); the skeleton holds the arrow's box, inert, so nothing moves.
- * The Declutter half (no jobs -> "Browse Declutter while you wait") is unchanged.
+ * The Declutter half (no jobs -> "Browse used items for sale (Declutter)") is unchanged.
  *
  * Polish 12-2: a Spanish guest with no jobs read "Nothing today, neighbor." and its body in English, and offline read
  * "You're offline." / "Try again" in English, beside an error state that was already Spanish. Both are Spanish now.
@@ -62,9 +62,9 @@ function mount() {
 }
 
 describe("F019 + owner 11-21: guest /browse, a way Home left of 'Jobs', and a way on to Declutter", () => {
-  it("the Go to Home arrow; with no jobs it offers Browse Declutter while you wait, which opens Declutter", async () => {
+  it("the Go to Home arrow; with no jobs it offers Browse used items for sale (Declutter), which opens Declutter", async () => {
     mount();
-    const declutter = await screen.findByRole("button", { name: "Browse Declutter while you wait" });
+    const declutter = await screen.findByRole("button", { name: "Browse used items for sale (Declutter)" });
     expect(screen.queryByRole("button", { name: "Go back" })).toBeNull();
     expect(screen.getByRole("button", { name: "Go to Home" })).toBeTruthy();
     expect(screen.getByRole("heading", { level: 1, name: "Jobs" })).toBeTruthy();

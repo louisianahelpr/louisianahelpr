@@ -64,6 +64,7 @@ import { esJobsHelpr } from "./esJobsHelpr";
 import { esCreateSheets } from "./esCreateSheets";
 import { esSearch } from "./esSearch";
 import { esDeclTodos } from "./esDeclTodos";
+import { esDeclRefund } from "./esDeclRefund";
 import { esShopOrders } from "./esShopOrders";
 import { esShopWords } from "./esShopWords";
 import { esShopsBrowse } from "./esShopsBrowse";
@@ -134,6 +135,7 @@ export const es: Record<MsgKey, string> = {
   ...esShopWords,
   ...esShopsBrowse,
   ...esShopEdit,
+  ...esDeclRefund,
   ...esPermission,
   ...esReferral,
   "chat.back": "Volver a las conversaciones",
@@ -363,7 +365,7 @@ export const es: Record<MsgKey, string> = {
   "profileGate.contactSupport": "Contactar a soporte",
   "profileGate.intro": "Necesitamos algunos datos antes de que pueda usar Helpr. Así la comunidad se mantiene segura.",
   "profileGate.consentTitle": "Un paso rápido.",
-  "profileGate.consentIntro": "Acepte las reglas y confirme su edad, y listo.",
+  "profileGate.consentIntro": "Una cuenta para contratar ayuda, encontrar trabajo y comprar o vender cerca. Acepte las reglas y confirme su edad, y listo.",
   "profileGate.consentTitleTwo": "Dos pasos rápidos.",
   "profileGate.consentIntroTwo": "Primero, acepte las reglas y confirme su edad. Luego unos datos y listo.",
   "profileGate.continue": "Continuar",
@@ -821,6 +823,9 @@ export const es: Record<MsgKey, string> = {
   "settings.gettingPaidSub": "Adónde va lo que gana. Cuenta bancaria e historial de pagos.",
   "settings.standingSub": "Vea las advertencias que tenga en su cuenta",
   "settings.sharePhotosWhere": "Podemos mostrarlas en nuestro sitio web, redes sociales y anuncios para lucir el buen trabajo. Siempre ocultamos caras, números de casa y nombres de calles.",
+  "settings.sectionsNote": "Apagar una sección la quita de sus pestañas y del Inicio. No se borra nada. Vuelva a encenderla aquí.",
+  "settings.jobsSettings": "Ajustes de Trabajos",
+  "settings.jobsSettingsSub": "Horario, licencias, Helprs guardados, mascotas",
   "postJob.gift.taxRow": "Impuesto de venta",
   "postJob.gift.taxChecking": "Revisando…",
   "postJob.gift.taxAtPayment": "Se calcula al pagar",
@@ -964,4 +969,21 @@ export const es: Record<MsgKey, string> = {
   "profileGate.introName": "Los vecinos ven su nombre en sus publicaciones, anuncios y mensajes. Todo lo demás aquí es opcional.",
   "profileGate.introRest": "Un paso rápido y listo.",
   "profileGate.addMore": "Agregar más (opcional)",
+  // Fix queue 12-03 Q3-27 (FTU-1596 / FTU-0896)
+  "postJob.f.quotesSoonLine": "Ponga su precio. Pedir cotizaciones a Helprs llegará muy pronto.",
+  // Q3-27 (JOB-060 / FTU-0272)
+  "postJob.priceQVisit": "¿Cuánto va a pagar por cada visita?",
+  "postJob.priceQCrew": "¿Cuánto va a pagar por todo el equipo?",
+  "postJob.f.unitVisits": "{n} visitas × ${price} = ${total} de mano de obra, antes de cargos. Cada visita se cobra unos días antes, no todo a la vez.",
+  "postJob.f.unitVisitsEmpty": "Este es el precio de cada visita, no de toda la serie.",
+  "postJob.f.unitCrew": "Dividido entre {n}: al menos ${share} cada uno.",
+  "postJob.f.unitCrewEmpty": "Este es el precio para todo el equipo. Se divide entre ellos.",
+  "postJob.f.unitOnce": "Por todo el trabajo, no por hora.",
+  "postJob.ctaPerVisit": "por visita",
+  "postJob.f.unitVisitsPaidEach": "{n} visitas × ${price} = ${total} de mano de obra, antes de cargos. Paga una visita a la vez, no todo junto.",
+  // FTU-0111 (audit 12-3).
+  "profileGate.settingUp": "Preparando su cuenta",
+  "profileGate.settingUpBody": "Esto toma unos segundos.",
+  "profileGate.slow": "Esto está tardando más de lo normal.",
+  "profileGate.tryAgain": "Intentar otra vez",
 };

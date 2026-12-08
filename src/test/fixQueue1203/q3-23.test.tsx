@@ -215,7 +215,7 @@ describe("FTU-0249 / FTU-0337 / FTU-1131: the empty Posted and Working tabs", ()
     expect(feed).toContain('wordInLang("jh.empty.allLocations", "Show all locations")');
     const guest = code("src/components/dashboard/GuestEmptyStateActions.tsx");
     expect(guest).toContain('wordInLang("g.notifyWorkLands", "Notify me when work lands")');
-    expect(guest).toContain('wordInLang("g.declutterWhileYouWait", "Browse Declutter while you wait")');
+    expect(guest).toContain('wordInLang("g.declutterWhileYouWait", "Browse used items for sale (Declutter)")');
   });
 
   it("FTU-1131 (review): the Jobs feed's empty buttons read Spanish in Spanish, with no English left", async () => {

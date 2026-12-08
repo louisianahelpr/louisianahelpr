@@ -1,7 +1,7 @@
 import { ListRow } from "@/components/ui/ListRow";
 import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Check, ChevronRight, Download, Loader2 } from "lucide-react";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
@@ -42,6 +42,8 @@ export const SECTION_BLURB: Record<SectionKey, string> = {
   homes: "Find a place or list one",
 };
 
+const SECTIONS_NOTE = "Off hides a section from your tabs and Home. Nothing is deleted. Turn it back on here.";
+
 const COLOR_MODE_LABEL: Record<Theme, string> = { light: "Light", dark: "Dark", system: "Match phone" };
 
 /** Rows that moved here off the You tab when it became board 18's four rows. */
@@ -70,11 +72,13 @@ function useSettingsWord(): (english: string) => string {
   };
 }
 
-function Group({ title: english, children }: { title: string; children: ReactNode }) {
-  const title = useSettingsWord()(english);
+function Group({ title: english, note, noteId, children }: { title: string; note?: string; noteId?: string; children: ReactNode }) {
+  const word = useSettingsWord();
+  const title = word(english);
   return (
     <section className="liquid-glass overflow-hidden" aria-label={title}>
       <h2 className="px-4 pt-3.5 pb-1 text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground">{title}</h2>
+      {note && <p id={noteId} className="px-4 pb-2 text-ds-13 text-muted-foreground">{word(note)}</p>}
       <div className="flex flex-col [&>*+*]:border-t [&>*+*]:border-[hsl(var(--sand))]">{children}</div>
     </section>
   );
@@ -209,7 +213,8 @@ export function SettingsTab({
         <Row testId="language" label={t("lang.label")} right={<LanguageToggle />} />
       </Group>
 
-      <Group title="Your sections">
+      {/* FTU-0605 (fix queue 1203): says what Off does (it hides the section from the tabs and Home, useSectionPrefs). */}
+      <Group title="Your sections" note={SECTIONS_NOTE} noteId="settings-sections-note">
         {/* In the iPhone app a section not open to everyone is not listed (owner 10-31, hideUnopenedInApp). */}
         {SECTIONS.filter((s) => live.find((t) => t.path === s.path)?.listed !== false).map((s) => {
           const tab = live.find((t) => t.path === s.path);
@@ -228,6 +233,7 @@ export function SettingsTab({
                   <Switch
                     checked={!prefs.hidden.includes(s.key)}
                     aria-label={`Show ${s.label}`}
+                    aria-describedby="settings-sections-note"
                     onCheckedChange={(next) => {
                       if (!setHidden(s.key, !next, openKeys)) toast(KEEP_ONE_OPEN_TOAST, { id: "customize-last" });
                     }}
@@ -239,6 +245,9 @@ export function SettingsTab({
             />
           );
         })}
+        {/* FTU-1398 (fix queue 1203): a way to Jobs settings from here, last in Your sections so it sits just above
+            Updates (board 52's group order stays). It was only behind the gear in Jobs. A link only: the rows stay in Jobs. */}
+        <Row testId="jobs-settings" label="Jobs settings" sub="Hours, licenses, saved Helprs, pets" onClick={() => navigate("/jobs/settings")} />
       </Group>
 
       <Group title="Updates">
@@ -391,13 +400,15 @@ function SavedAddressRow() {
  * Stripe on the member's Stripe customer (create-payment, savedCardLimit.ts), and the app has no action that removes
  * one, so the row says where cards live and how to have one removed.
  */
+const REMOVE_CARD_HELP = "/profile?tab=support&topic=payments";
 function PaymentMethodsRow() {
   const { t } = useLanguage();
   return (
     <div data-settings-row="payment-methods" className="w-full min-h-[56px] flex items-center gap-3 px-4 py-3 text-left">
       <span className="flex-1 min-w-0">
         <span className="block text-ds-15 font-semibold leading-tight text-foreground">{t("acct.paymentMethods")}</span>
-        <span className="block text-ds-13 text-muted-foreground mt-0.5">{t("acct.paymentMethodsBodyJob")}</span>
+        {/* FTU-1417 (Q3-39): "message us from Help" is a link that opens Help on the payments topic. */}
+        <span className="block text-ds-13 text-muted-foreground mt-0.5">{t("acct.paymentMethodsKept")}{" "}<Link to={REMOVE_CARD_HELP} className="link-standard" data-remove-card-help="">{t("acct.paymentMethodsRemoveLink")}</Link></span>
       </span>
     </div>
   );

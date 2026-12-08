@@ -78,7 +78,7 @@ describe("Q4-12: crew jobs and repeating jobs", () => {
     unmount();
     // The posted card's strip says the next visit needs their OK, never "next funds", at that size.
     expect(read("src/pages/posts/PostedJobSeriesControls.tsx")).toMatch(/paidByHand=\{seriesVisitPaidByHand\(visitTotal\)\}/);
-    expect(read("src/pages/posts/SeriesStrip.tsx")).toMatch(/paidByHand\s*\?\s*` · \$\{wordInLang\("jw\.seriesNeedsOk"/);
+    expect(read("src/pages/posts/SeriesStrip.tsx")).toMatch(/paidByHand\s*\?\s*wordInLang\("jw\.seriesNeedsOkLine"/);
     expect(read("src/components/postjob/CheckoutStep.tsx")).toMatch(/visitTotal=\{budgetNum \+ customerFeeAmount \+ \(salesTax \?\? 0\)\}/);
   });
 

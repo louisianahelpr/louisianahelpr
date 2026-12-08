@@ -25,7 +25,7 @@
  * @mutate src/components/declutter/BuyingOrders.tsx | { body: t(f.free ? "dbuy.nx.rebookFree" : "dbuy.nx.rebook") } | { body: t("dbuy.nx.rebook") }
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |  onWasThere={problem ? undefined : () => { setOpen(true); setProblemOpen(true); }} |
  * @mutate src/components/declutter/BuyingOrders.tsx | onClick={onWasThere} data-was-there=""> | onClick={onClose} data-was-there="">
- * @mutate src/components/declutter/DeclutterSellChooser.tsx | className={MORE_LINK}>{t("dsl.wh.post")}</Link> | className={MORE_LINK}>Post a Wanted</Link>
+ * @mutate src/components/declutter/DeclutterSellChooser.tsx | <MoreText title={t("dsl.wh.post")} | <MoreText title="Post a Wanted"
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx | data-wanted-free-note="">{t("dsl.wr.freeNote")}</p> | data-wanted-free-note="">Free listings can't answer a Wanted, because there's no price to offer.</p>
  * @mutate supabase/migrations/20261207163627_wanted_notices_say_wanted_post.sql | 'Your Wanted post ends soon', | 'Your Wanted ends soon',
  * @mutate supabase/migrations/20261207163627_wanted_notices_say_wanted_post.sql | format('Your Wanted post for "%s" was taken down: %s' | format('Your Wanted for "%s" was taken down: %s'
@@ -170,7 +170,7 @@ describe("Q3-15", () => {
   });
 
   it("FTU-1305 review: the sell chooser, the reply sheet's free note, the guest link and the create sheet never say \"a Wanted\" (en + es)", () => {
-    expect(code("src/components/declutter/DeclutterSellChooser.tsx")).toContain('className={MORE_LINK}>{t("dsl.wh.post")}</Link>');
+    expect(code("src/components/declutter/DeclutterSellChooser.tsx")).toContain('<MoreText title={t("dsl.wh.post")}');
     expect(enDeclSell["dsl.wh.post"]).toBe("Post what you're looking for");
     expect(code("src/components/declutter/DeclutterWantedReplies.tsx")).toContain('data-wanted-free-note="">{t("dsl.wr.freeNote")}</p>');
     expect(enDeclSell["dsl.wr.freeNote"]).toBe("Free listings can't answer a Wanted post, because there's no price to offer.");

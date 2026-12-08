@@ -21,7 +21,6 @@ import { type Tab } from "@/components/job-card/activityConstants";
 
 import { PostedJobsTab, AppliedJobsTab, startTabChunk } from "@/components/job-card/activityTabChunks";
 import { PostedTitleBones, useActiveCounts, usePostedLeanFirst } from "@/components/job-card/postedLeanFirst"; // Q2705
-
 import { JobReportDialog } from "@/components/job-card/JobReportDialog";
 import { useActivityActions } from "@/components/job-card/useActivityActions";
 import { POSTED_STATUS_FILTERS, APPLIED_STATUS_FILTERS, useActivityFilters, postedActivityBucket, workingChip, jobIsUnfundedDraft } from "@/components/job-card/activityFilters";
@@ -33,6 +32,7 @@ import { JobListQuotesSlot } from "@/components/quotes/JobListQuotesSlot";
 import { toast } from "sonner";
 import { recheckUnverifiedArrival } from "@/components/job-card/recheckUnverifiedArrival";
 import SectionBoundary from "@/components/SectionBoundary";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { PAGE_COLUMN } from "@/lib/pageColumn";
 
 /** Jobs > Posted / Working (owner, 2026-10-19; embeddedActivity.tsx). `embeddedHeader` is the section's top bar +
@@ -468,7 +468,7 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
                 <PostedListBones filter={statusFilter} />
               </div>
             }>
-            <SectionBoundary label="your posts">
+            <SectionBoundary label={wordInLang("sys.sect.yourPosts", "your posts")}>
             <PostedJobsTab
               groupByStatus={statusFilter === "all"}
               jobs={filteredPostedJobs}
@@ -523,7 +523,7 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
                 <WorkingListBones filter={statusFilter} />
               </div>
             }>
-            <SectionBoundary label="your jobs">
+            <SectionBoundary label={wordInLang("sys.sect.yourJobs", "your jobs")}>
             <AppliedJobsTab
               groupByStatus={statusFilter === "all"}
               apps={filteredAppliedApps}

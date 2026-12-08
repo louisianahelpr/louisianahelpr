@@ -238,7 +238,10 @@ describe("every pop-up title is sentence case", () => {
     // dead files once FTU-1376 took the instant cash-out code off the Money page; knip "Unused files").
     // 261 (merge main after land #5169 into train/ftux-1203, 12-7): the train's 262 already held the three land #5169
     // titles above; -1 "Unlock instant cash out" (ProUpgradeSheet and InstantPayoutUpgradeSheet deleted on main).
-    expect(all.length).toBe(261);
+    // 263 (land #5187, measured 12-7 on land/fq-1207-1715): +1 "Leave without saving your hours?" (UnsavedHoursGuard's
+    // BrandConfirmDialog, fix queue Q3-34 FTU-0654); +1 DeclutterProblemConfirm's `facts ? TITLES[facts.decision] : ""`
+    // (Q3-37 DEC-576): the reader takes its "" branch as a title; the TITLES words are a map it does not read.
+    expect(all.length).toBe(263);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

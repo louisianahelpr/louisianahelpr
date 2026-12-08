@@ -93,7 +93,7 @@
  * (M1 fee zeroed for one reason, M8 kept fee shrunk, M4 a caller passing no fee, M9 a caller recording our-mistake,
  * M5 the fee estimate, note 1 the reader projection); table statements (M2 an UPDATE, M6 a trigger, an order
  * card-fee UPDATE); the site (M3 the fee handed to the SQL, M12 a second amount spread in).
- * @mutate supabase/migrations/20261109224952_notices_card_fee_and_our_team.sql | 'duplicate_payment', p_amount_cents, p_card_fee_cents)); | 'order_closed', p_amount_cents, 0));
+ * @mutate supabase/migrations/20261207234000_declutter_paid_notice_24_hours.sql | 'duplicate_payment', p_amount_cents, p_card_fee_cents)); | 'order_closed', p_amount_cents, 0));
  * @mutate supabase/migrations/20261105042758_declutter_gift_refund_rows.sql |     v_fee := least(v_fee, p_paid_cents - 1); |     v_fee := least(v_fee, p_paid_cents - 1);\n    IF p_reason = 'admin_no_fault' THEN v_fee := 0; END IF;
  * @mutate supabase/migrations/20261105042758_declutter_gift_refund_rows.sql |     v_kept := v_order.premium_cents; |     v_kept := v_order.premium_cents;\n    v_kept := 1;
  * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql | v_fee_reason, o.total_cents - v_reserved - v_ship,\n    public.declutter_card_fee_left(o.card_fee_cents, o.total_cents, v_reserved)); | v_fee_reason, o.total_cents - v_reserved - v_ship,\n    0);
@@ -274,14 +274,16 @@ const REFUND_SITES: Array<{ file: string; key: string; kind: Kind; why: string; 
         "payment_intent_id: piId, refund_cents: d.refund_cents, attempts: d.attempts, livemode: null,",
         "amount: d.refund_cents,",
         "message: `Stripe answered ${dRefund.status} for ${part} refund ${d.delivery_refund_id} (${dollars(d.refund_cents)}, order ${d.order_id}). ${d.attempts + 1 >= 12 ? \"That was the last try: refund it by hand.\" : \"It will be retried with back-off.\"}`,",
-        "await tellBuyerRefunded(admin, d.buyer_id, d.refund_cents, dGift);",
+        // DEC-270 / FTU-0815 (Q3-42): the buyer's refund email also gets the order id, for its title (the items) and
+        // its link to that order; the amount it states is unchanged.
+        "await tellBuyerRefunded(admin, d.buyer_id, d.refund_cents, dGift, d.order_id);",
         // Q1929, step 4b: a raise refund's page text, the mode resolver's input, the amount it sends (the raise row's
         // refund_cents, decided in SQL) and the buyer's email. None writes a refund_cents.
         "`Raise ${x.raise_id} (${dollars(x.refund_cents)} to the buyer of order ${x.order_id}, payment ${x.payment_intent_id}) was not refunded: ${stuck}. Refund it by hand in Stripe; the refund settles the raise.`);",
         "payment_intent_id: x.payment_intent_id, refund_cents: x.refund_cents, attempts: x.attempts, livemode: x.livemode,",
         "amount: x.refund_cents,",
         "message: `Stripe answered ${xRefund.status} for raise refund ${x.raise_id} (${dollars(x.refund_cents)}, order ${x.order_id}). ${x.attempts + 1 >= 12 ? \"That was the last try: refund it by hand.\" : \"It will be retried with back-off.\"}`,",
-        "await tellBuyerRefunded(admin, x.buyer_id, x.refund_cents);",
+        "await tellBuyerRefunded(admin, x.buyer_id, x.refund_cents, 0, x.order_id);",
       ],
     },
   },
@@ -401,6 +403,8 @@ const TS_MONEY_TOUCHES: string[] = [
   'supabase/functions/_shared/accountPurge.ts: export const FEE_DEBT_RULING_FILTER = "card_fee_cents.is.null,card_fee_remaining_cents.gt.0";',
   // F179 (11-09): the Declutter receipt email READS the order's recorded lines to show them; it writes nothing.
   'supabase/functions/_shared/declutterSellerEmail.ts: .from("declutter_orders") .select("handover, items_cents, bundle_discount_cents, premium_cents, delivery_cents, shipping_cents, pickup_slot_start, pickup_slot_end") .eq("id", orderId).maybeSingle()',
+  // Q3-38 (FTU-0572): the "You sold" email reads how the item goes and the booked slot; a read, no money column.
+  'supabase/functions/_shared/declutterSellerEmail.ts: .from("declutter_orders").select("handover, pickup_slot_start, pickup_slot_end").eq("id", orderId).maybeSingle()',
   // Q2245 (owner MASTER-LIST 10-21): the card fee a lapsed series Helpr owes for a visit refunded to the poster
   // IN FULL (bill_helpr_card_fee_debt, once per visit payment); a Helpr debt, never a refund amount or fee change.
   'supabase/functions/_shared/helprFaultFee.ts: p_card_fee_cents: cents,',
@@ -773,7 +777,10 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // 'order_closed' (we paid it), after seller_backed_out and seller_out, as on an open checkout; the buyer's notice
       // no longer says "every cent" then. No other reason, amount or fee changed.
       // Part 3 F197/F198/F193 (20261109224952, Builder 6, 11-09): notice wording only, md5 == LIVE before; no amount (PGlite S1).
-      declutter_mark_order_paid: "20261109224952_notices_card_fee_and_our_team.sql 98cabfb132705d8f",
+      // Q3-38 / FTU-0814 (20261207234000, fix queue 12-03 review): notice wording only. The seller's "Buyer paid" line says
+      // "You're paid 24 hours after the handover."; the body is otherwise the 20261109224952 one byte for byte
+      // (src/test/pglite/q338PaidNotice24Hours.pglite.mjs compares prosrc). No reason, amount, fee or refund path changed.
+      declutter_mark_order_paid: "20261207234000_declutter_paid_notice_24_hours.sql d5bba82e3a5ff907",
       // Owner 11-01 (B103, 20261101181129; lh-money-escrow via the lead): the giver's pick turns the asked time into a
       // paid FREE order ($0, card_fee_cents = 0, no payment) with its booking; it records no refund and moves no money.
       // A3-57 (20261102011547, Builder 125; re-pinned by Builder 151 after a line diff against 20261101181129): ONE

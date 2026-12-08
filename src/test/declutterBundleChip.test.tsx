@@ -40,14 +40,14 @@ describe("D-NEW12: the Bundle deal chip", () => {
 
   it("a card whose seller has a bundle discount wears one 'Bundle deal' chip; others wear none", () => {
     const { container, unmount } = card(true);
-    expect(screen.getAllByText("Bundle deal")).toHaveLength(1);
+    expect(screen.getAllByText("Bundle discount")).toHaveLength(1);
     expect(container.querySelectorAll("[data-card-bundle]")).toHaveLength(1);
     unmount();
     const plain = card(false);
-    expect(screen.queryByText("Bundle deal")).toBeNull();
+    expect(screen.queryByText("Bundle discount")).toBeNull();
     plain.unmount();
     card(undefined);
-    expect(screen.queryByText("Bundle deal")).toBeNull();
+    expect(screen.queryByText("Bundle discount")).toBeNull();
   });
 
   it("it never takes the photo's one tag: a drop tag and the chip sit apart, the chip under the text", () => {

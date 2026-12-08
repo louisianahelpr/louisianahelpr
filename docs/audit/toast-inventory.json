@@ -1,12 +1,12 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1342,
+    "calls": 1348,
     "files": 397,
-    "rendering": 1267,
+    "rendering": 1273,
     "suppressedByPolicy": 75,
     "byKind": {
-      "confirmConsequential": 42,
+      "confirmConsequential": 48,
       "errorToast": 15,
       "successToast": 9,
       "toast": 290,
@@ -17,9 +17,9 @@
       "toast.warning": 28
     },
     "copyPiecesByForm": {
-      "literal": 417,
+      "literal": 416,
       "template": 89,
-      "dynamic": 896,
+      "dynamic": 903,
       "jsx": 0
     }
   },
@@ -2860,7 +2860,7 @@
     },
     {
       "file": "src/components/admin/AdminStalledJobs.tsx",
-      "line": 165,
+      "line": 182,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -2870,7 +2870,7 @@
     },
     {
       "file": "src/components/admin/AdminStalledJobs.tsx",
-      "line": 177,
+      "line": 194,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -2880,17 +2880,27 @@
     },
     {
       "file": "src/components/admin/AdminStalledJobs.tsx",
-      "line": 181,
+      "line": 201,
       "kind": "toast.success",
       "title": {
-        "form": "literal",
-        "text": "Marked reviewed. The escrow is untouched."
+        "form": "dynamic",
+        "text": "notTold === 0 ? \"Marked reviewed. Both sides were messaged. The escrow is untouched.\" : \"Marked reviewed, but not everyone could be messaged. Message them from the links below.\"",
+        "branches": [
+          {
+            "form": "literal",
+            "text": "Marked reviewed. Both sides were messaged. The escrow is untouched."
+          },
+          {
+            "form": "literal",
+            "text": "Marked reviewed, but not everyone could be messaged. Message them from the links below."
+          }
+        ]
       },
       "renders": false
     },
     {
       "file": "src/components/admin/AdminStalledJobs.tsx",
-      "line": 186,
+      "line": 210,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2900,7 +2910,7 @@
     },
     {
       "file": "src/components/admin/AdminSupport.tsx",
-      "line": 364,
+      "line": 367,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2910,7 +2920,7 @@
     },
     {
       "file": "src/components/admin/AdminSupport.tsx",
-      "line": 583,
+      "line": 584,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2920,7 +2930,7 @@
     },
     {
       "file": "src/components/admin/AdminSupport.tsx",
-      "line": 584,
+      "line": 585,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -3086,13 +3096,13 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "This account is under a ban settlement review. Confirm or lift it in the Fraud console first. Nothing was changed."
+        "text": "This account is under a ban settlement review. Confirm or lift it under Fraud → Ban settlement reviews first. Nothing was changed."
       },
       "renders": true
     },
     {
       "file": "src/components/admin/BanDialog.tsx",
-      "line": 270,
+      "line": 244,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -3102,7 +3112,7 @@
     },
     {
       "file": "src/components/admin/BanDialog.tsx",
-      "line": 274,
+      "line": 248,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -3112,7 +3122,27 @@
     },
     {
       "file": "src/components/admin/DeleteUserDialog.tsx",
-      "line": 67,
+      "line": 69,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "dynamic",
+        "text": "data?.email_sent === false ? \"Account deleted. The email didn't go out, so tell them directly.\" : \"Account deleted. They were emailed the reason.\"",
+        "branches": [
+          {
+            "form": "literal",
+            "text": "Account deleted. The email didn't go out, so tell them directly."
+          },
+          {
+            "form": "literal",
+            "text": "Account deleted. They were emailed the reason."
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/DeleteUserDialog.tsx",
+      "line": 79,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -3122,7 +3152,7 @@
     },
     {
       "file": "src/components/admin/EditEmailDialog.tsx",
-      "line": 44,
+      "line": 46,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -3132,7 +3162,7 @@
     },
     {
       "file": "src/components/admin/EditEmailDialog.tsx",
-      "line": 48,
+      "line": 50,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -3142,7 +3172,7 @@
     },
     {
       "file": "src/components/admin/EditEmailDialog.tsx",
-      "line": 53,
+      "line": 55,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -3152,7 +3182,58 @@
     },
     {
       "file": "src/components/admin/EditEmailDialog.tsx",
-      "line": 87,
+      "line": 75,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "dynamic",
+        "text": "emailChangeToast(data as EmailChangeResult | null)",
+        "from": "src/components/admin/adminActionToasts.ts",
+        "branches": [
+          {
+            "form": "template",
+            "text": "Sign-in email changed. ${told}${fresh}",
+            "holes": {
+              "told": [
+                {
+                  "form": "dynamic",
+                  "text": "r?.notice_email_sent === false ? \"The old address couldn't be told, so tell them directly.\" : \"The old address was told.\"",
+                  "branches": [
+                    {
+                      "form": "literal",
+                      "text": "The old address couldn't be told, so tell them directly."
+                    },
+                    {
+                      "form": "literal",
+                      "text": "The old address was told."
+                    }
+                  ]
+                }
+              ],
+              "fresh": [
+                {
+                  "form": "dynamic",
+                  "text": "r?.new_address_email_sent === false ? \" The new address didn't get its notice.\" : \"\"",
+                  "branches": [
+                    {
+                      "form": "literal",
+                      "text": " The new address didn't get its notice."
+                    },
+                    {
+                      "form": "literal",
+                      "text": ""
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/EditEmailDialog.tsx",
+      "line": 91,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -3162,7 +3243,54 @@
     },
     {
       "file": "src/components/admin/FormalWarningDialog.tsx",
-      "line": 81,
+      "line": 108,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "dynamic",
+        "text": "formalWarningToast(data as FormalWarningResult | null)",
+        "from": "src/components/admin/adminActionToasts.ts",
+        "branches": [
+          {
+            "form": "template",
+            "text": "${head} ${emailTail(r)}",
+            "holes": {
+              "head": [
+                {
+                  "form": "literal",
+                  "text": "Warning sent with no strike added."
+                },
+                {
+                  "form": "template",
+                  "text": "Strike ${n ?? 2} recorded: the final warning banner is on."
+                },
+                {
+                  "form": "template",
+                  "text": "Strike ${n ?? 3}: suspended for 7 days."
+                },
+                {
+                  "form": "dynamic",
+                  "text": "n ? `Strike ${n} recorded.` : \"Warning recorded.\"",
+                  "branches": [
+                    {
+                      "form": "template",
+                      "text": "Strike ${n} recorded."
+                    },
+                    {
+                      "form": "literal",
+                      "text": "Warning recorded."
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/FormalWarningDialog.tsx",
+      "line": 115,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -3173,6 +3301,23 @@
     {
       "file": "src/components/admin/ManualVerifyDialog.tsx",
       "line": 61,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "dynamic",
+        "text": "manualVerifyToast(data as AdminEmailResult | null)",
+        "from": "src/components/admin/adminActionToasts.ts",
+        "branches": [
+          {
+            "form": "template",
+            "text": "ID marked verified. ${emailTail(r)}"
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/ManualVerifyDialog.tsx",
+      "line": 65,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -3183,6 +3328,37 @@
     {
       "file": "src/components/admin/ResetPasswordDialog.tsx",
       "line": 58,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "dynamic",
+        "text": "resetPasswordToast(data as AdminEmailResult | null, profile.email)",
+        "from": "src/components/admin/adminActionToasts.ts",
+        "branches": [
+          {
+            "form": "literal",
+            "text": "Reset link made, but the email didn't go out, so tell them directly."
+          },
+          {
+            "form": "dynamic",
+            "text": "email ? `Reset link emailed to ${email}.` : \"Reset link emailed.\"",
+            "branches": [
+              {
+                "form": "template",
+                "text": "Reset link emailed to ${email}."
+              },
+              {
+                "form": "literal",
+                "text": "Reset link emailed."
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/ResetPasswordDialog.tsx",
+      "line": 62,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -3302,7 +3478,7 @@
     },
     {
       "file": "src/components/admin/SupportReply.tsx",
-      "line": 204,
+      "line": 216,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -3312,7 +3488,7 @@
     },
     {
       "file": "src/components/admin/SupportReply.tsx",
-      "line": 205,
+      "line": 217,
       "kind": "toast.warning",
       "title": {
         "form": "dynamic",
@@ -3322,7 +3498,7 @@
     },
     {
       "file": "src/components/admin/SupportReply.tsx",
-      "line": 213,
+      "line": 225,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -3332,7 +3508,7 @@
     },
     {
       "file": "src/components/admin/SupportReply.tsx",
-      "line": 238,
+      "line": 250,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -3868,7 +4044,7 @@
     },
     {
       "file": "src/components/admin/adminusers/useAdminUserActions.ts",
-      "line": 44,
+      "line": 46,
       "kind": "toast.success",
       "title": {
         "form": "template",
@@ -3878,7 +4054,7 @@
     },
     {
       "file": "src/components/admin/adminusers/useAdminUserActions.ts",
-      "line": 47,
+      "line": 49,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -3888,7 +4064,7 @@
     },
     {
       "file": "src/components/admin/adminusers/useAdminUserActions.ts",
-      "line": 70,
+      "line": 72,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -3898,7 +4074,7 @@
     },
     {
       "file": "src/components/admin/adminusers/useAdminUserActions.ts",
-      "line": 99,
+      "line": 101,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -3908,11 +4084,38 @@
     },
     {
       "file": "src/components/admin/adminusers/useAdminUserActions.ts",
-      "line": 118,
+      "line": 120,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
         "text": "mutationErrorMessage(profileErr, \"Ban row cleared, but the account status didn't update — re-check this user.\")"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/adminusers/useAdminUserActions.ts",
+      "line": 142,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "dynamic",
+        "text": "banLiftedToast(profile.full_name, !notifyErr)",
+        "from": "src/components/admin/adminActionToasts.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "notified ? `Ban lifted. ${who} was told.` : `Ban lifted, but ${name?.trim() || \"the member\"} couldn't be notified. Tell them directly.`",
+            "branches": [
+              {
+                "form": "template",
+                "text": "Ban lifted. ${who} was told."
+              },
+              {
+                "form": "template",
+                "text": "Ban lifted, but ${name?.trim() || \"the member\"} couldn't be notified. Tell them directly."
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -11005,7 +11208,7 @@
     },
     {
       "file": "src/components/identity/IdentityCheckSheet.tsx",
-      "line": 164,
+      "line": 172,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -11015,7 +11218,7 @@
     },
     {
       "file": "src/components/identity/IdentityCheckSheet.tsx",
-      "line": 201,
+      "line": 209,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

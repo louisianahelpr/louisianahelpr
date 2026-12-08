@@ -85,6 +85,7 @@
     "admin_deny_payout_hold(uuid, text)": "client",
     "admin_gift_card_paid_job_ids()": "client",
     "admin_list_category_suggestions(text)": "client",
+    "admin_mark_category_suggestion_added(uuid)": "client",
     "admin_list_feature_switches()": "client",
     "admin_list_signup_leads()": "client",
     "admin_booking_sources()": "client",

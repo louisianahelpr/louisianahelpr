@@ -3,17 +3,17 @@
   "summary": {
     "calls": 1341,
     "files": 397,
-    "rendering": 1265,
-    "suppressedByPolicy": 76,
+    "rendering": 1266,
+    "suppressedByPolicy": 75,
     "byKind": {
       "confirmConsequential": 42,
       "errorToast": 15,
       "successToast": 9,
-      "toast": 288,
+      "toast": 289,
       "toast.error": 874,
       "toast.loading": 1,
       "toast.message": 1,
-      "toast.success": 83,
+      "toast.success": 82,
       "toast.warning": 28
     },
     "copyPiecesByForm": {
@@ -4172,17 +4172,17 @@
     },
     {
       "file": "src/components/admin/settings/CategorySuggestionsCard.tsx",
-      "line": 71,
-      "kind": "toast.success",
+      "line": 72,
+      "kind": "toast",
       "title": {
         "form": "literal",
         "text": "Marked added."
       },
-      "renders": false
+      "renders": true
     },
     {
       "file": "src/components/admin/settings/CategorySuggestionsCard.tsx",
-      "line": 74,
+      "line": 75,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

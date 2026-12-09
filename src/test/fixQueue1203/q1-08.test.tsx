@@ -33,7 +33,7 @@
  * @mutate supabase/functions/declutter-ai-draft/index.ts |     .is("closed_at", null).maybeSingle(); |     .maybeSingle();
  * @mutate src/components/shops/ShopEditView.tsx |         description={t("shb.edit.closeBody")} |         description="Its page, photos and followers are removed. You can open a new shop later."
  * @mutate src/lib/shops/api.ts | .eq("owner_id", userId).is("closed_at", null).maybeSingle() | .eq("owner_id", userId).maybeSingle()
- * @mutate supabase/migrations/20261207124247_shops_browse_returns_card_hours_and_cover.sql |      AND s.closed_at IS NULL\n | \n
+ * @mutate supabase/migrations/20261209083627_shops_browse_photo_refs.sql |      AND s.closed_at IS NULL\n     AND (p_category IS NULL |      AND (p_category IS NULL
  * @mutate supabase/migrations/20261207111018_shops_closed_left_out_for_owner.sql |   IF v_s.closed_at IS NOT NULL THEN |   IF false THEN
  * @mutate src/pages/search/useShopHits.ts | m.browseShops({ lat, lng, query: q }) | m.searchShopsTable({ lat, lng, query: q })
  * @mutate supabase/functions/_shared/noticeEs.ts |   ["Custom order request closed", "Su pedido personalizado se cerró"],\n | \n

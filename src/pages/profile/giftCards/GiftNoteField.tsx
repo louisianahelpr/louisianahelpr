@@ -37,7 +37,7 @@ export function GiftNoteField({
         placeholder={placeholder}
         rows={2}
         maxLength={MAX_NOTE_LENGTH}
-        className="rounded-ds-sm bg-background/60 border-border/60 font-sans text-ds-13 leading-relaxed placeholder:italic placeholder:text-muted-foreground/70"
+        className="rounded-ds-sm bg-background/60 border-border/60 font-sans text-ds-13 leading-relaxed placeholder:italic placeholder:text-muted-foreground"
       />
     </div>
   );

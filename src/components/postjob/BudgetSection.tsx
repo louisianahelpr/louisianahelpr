@@ -5,6 +5,7 @@ import { Switch } from "@/components/ui/switch";
 import type { ReactNode } from "react";
 import { DollarSign, Zap, Gift, Minus, Plus } from "lucide-react";
 import { SectionCard } from "@/components/postjob/SectionCard";
+import { BudgetUnitLine } from "@/components/postjob/BudgetUnitLine";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl, type SegmentedOption } from "@/components/ui/SegmentedControl";
 import { formatPriceExact } from "@/lib/format";
@@ -71,6 +72,12 @@ interface BudgetSectionProps {
   giftAmount?: number;
   /** JOB-066: the fair-price hint (FormStep's PriceGuidanceCard / SellForMePriceSuggestion), right under the price it helps set. */
   guidance?: ReactNode;
+  /** JOB-060: a Repeats job's price is per visit; visitCount is the schedule's visits (recurringVisitDates). */
+  isRecurring?: boolean;
+  visitCount?: number;
+  /** JOB-060: a crew job's price is for the whole crew, split helpersNeeded ways. */
+  isGroupJob?: boolean;
+  helpersNeeded?: number;
 }
 
 
@@ -87,6 +94,10 @@ export function BudgetSection({
   budgetComplete,
   giftAmount = 0,
   guidance,
+  isRecurring = false,
+  visitCount = 0,
+  isGroupJob = false,
+  helpersNeeded = 0,
 }: BudgetSectionProps) {
   // Design audit r2 #32: the price step's lines in the member's language (CARD_HOLD_COPY, the money promise shared with
   // the edge functions, stays as written).
@@ -172,6 +183,8 @@ export function BudgetSection({
               <Plus className="h-5 w-5" aria-hidden />
             </Button>
           </div>
+          {/* JOB-060: what the number buys, right under it (per visit, the whole crew, or the whole job). */}
+          <BudgetUnitLine budget={budgetNum} isRecurring={isRecurring} visitCount={visitCount} isGroupJob={isGroupJob} helpersNeeded={helpersNeeded} />
           {/* Gift note — the answer to "where did my gift card go?".
               Deliberately phrased as a DEDUCTION off whatever they choose,
               not as a budget suggestion: the field above stays the poster's

@@ -87,4 +87,8 @@ export const esChatParts: Record<keyof typeof enChatParts, string> = {
   "cp.sosShareText": "Tengo un trabajo de Louisiana Helpr en curso. Aquí es donde estoy ahora:",
   "cp.sosShareNoLoc": "Tengo un trabajo de Louisiana Helpr en curso. Mi teléfono no pudo compartir mi ubicación, así que por favor comuníquese conmigo.",
   "cp.ot.manager": " {name} ayuda al vendedor y puede leerlo.",
+  "cp.sosTalk": "Hablar con el equipo de Louisiana Helpr",
+  "cp.sosTalkSubBoth": "Nuestro equipo lee cada mensaje. La otra persona del trabajo no lo ve.",
+  "cp.sosReplyPromise": "Por lo general respondemos en unas pocas horas.",
+  "cp.chip.revision_requested.poster": "Arreglo pedido",
 };

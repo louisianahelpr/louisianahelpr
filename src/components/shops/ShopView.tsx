@@ -105,7 +105,8 @@ export default function ShopView() {
   if (shop.isPending || (needsCategories && categories.isPending)) return <ShopSkeleton />;
   if (shop.isError || !shop.data) {
     return (
-      <AppPage title={t("shv.title")} backTo="/shops">
+      // Q3-47 (V-445): a link to no shop is titled so; a failed read keeps "Shop" (the shop may be fine).
+      <AppPage title={shop.isError ? t("shv.title") : t("shb.un.pageTitle")} backTo="/shops">
         <ShopUnavailable body={shop.isError ? shopsErrorMessage(shop.error) : undefined} />
       </AppPage>
     );
@@ -245,7 +246,7 @@ export default function ShopView() {
         <ShopAboutCard title={t("shv.about")} about={s.about} links={s.links} />
         {s.offers_selling && !ownerEmpty && <ShopItemsList shopId={s.id} reportable={!s.mine} orderable={canOrder} />}
         {s.offers_selling && canOrder && <ShopDigitalBuy shopId={s.id} />}
-        {s.offers_selling && canOrder && <ShopOrderSheet shopId={s.id} hours={s.hours} />}
+        {s.offers_selling && canOrder && <ShopOrderSheet shopId={s.id} hours={s.hours} areaLabel={s.area_label} />}
         {s.offers_selling && canOrder && <ShopReviewOrderBar shopId={s.id} />}
         {/* Custom orders: shown only while the shop takes them (its own setting, read by the sheet). */}
         {takesCustom && !s.mine && !s.paused && <ShopCustomRequestSheet shopId={s.id} />}

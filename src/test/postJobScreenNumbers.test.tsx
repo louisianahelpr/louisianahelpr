@@ -26,7 +26,9 @@ const EXPECTED: [file: string, key: string, question: RegExp][] = [
   ["src/pages/post-job/FormStep.tsx", "groups", /question=\{t\("postJob\.groupsQ"\)\}/],
   ["src/pages/post-job/FormStep.tsx", "kind", /question=\{groupQuestion\(/],
   ["src/pages/post-job/FormStep.tsx", "details", /question=\{t\("postJob\.detailsQ"\)\}/],
-  ["src/pages/post-job/FormStep.tsx", "price", /question=\{t\("postJob\.priceQ"\)\}/],
+  // Q3-27 (JOB-060 / FTU-0272): the price question is per visit or per crew member when it is; budgetQuestionKey picks
+  // postJob.priceQ / priceQVisit / priceQCrew (pinned in src/test/fixQueue1203/q3-27.test.tsx).
+  ["src/pages/post-job/FormStep.tsx", "price", /question=\{t\(budgetQuestionKey\(form\.isRecurring, form\.isGroupJob\)\)\}/],
   ["src/pages/post-job/FormStep.tsx", "where", /question=\{t\("postJob\.whereQ"\)\}/],
   ["src/pages/post-job/CheckoutStepView.tsx", "review", /question=\{tr\("postJob\.f\.lookGood"\)\}/],
 ];

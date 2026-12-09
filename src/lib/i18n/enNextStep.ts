@@ -29,6 +29,12 @@ export const enNextStep = {
   "ns.cancelledAt": "{name} cancelled {when}",
   "ns.yourHelprCap": "Your Helpr",
   "ns.openAgain": "Your job is open again, so other Helprs can apply.",
+  // Fix queue 12-03 Q3-23 (FTU-0382): a no-show repost whose date has passed can't be seen by any Helpr.
+  "ns.noShowPickDate": "No-show reported. Pick a new date to repost it, or cancel for a full refund.",
+  "ns.noShowPickDateBody": "Tap Edit job to pick the new date. If you do neither, it's cancelled and refunded in full.",
+  // Fix queue 12-03 Q3-33 (FTU-1738): the hired Helpr's line after Mark done.
+  "ns.doneWaitApprove": "You marked it done. Waiting on {name} to approve",
+  "ns.thePoster": "the person who posted it",
 } as const;
 
 addEnglish(enNextStep);

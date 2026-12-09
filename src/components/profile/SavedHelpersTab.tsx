@@ -8,6 +8,7 @@
 
 import { PopoverPillTrigger } from "@/components/ui/PopoverPillTrigger";
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { Heart, Search, ArrowUpDown, ListFilter, X } from "lucide-react";
 import {
   Popover,
@@ -164,6 +165,12 @@ export function SavedHelpersTab({ onBack }: SavedHelpersTabProps) {
       />
 
       <div className="space-y-3">
+        {/* FTU-0631 (fix queue 12-3 Q3-28): what Offer a job does (it opens Post a job aimed at that one Helpr). */}
+        {helpers.length > 0 && (
+          <p data-saved-offer-note="" className="font-sans text-ds-13 text-muted-foreground">
+            {wordInLang("sh.saved.offerNote", "Offer a job sends it to that Helpr first, for a time you choose.")}
+          </p>
+        )}
         {helpers.length > 0 && (
           <div className="space-y-2">
             {/* ONE coherent control group, two rows instead of four lines.
@@ -403,14 +410,19 @@ export function SavedHelpersTab({ onBack }: SavedHelpersTabProps) {
             title={helpers.length === 0 ? "No saved Helprs yet" : categoryFilter && skillOnlyMiss ? noneForSkill(categoryFilter) : "Nothing matches that search."}
             body={
               helpers.length === 0
-                ? "After your next job, tap the heart on the Helpr's profile — they'll land here for one-tap rebooking."
+                // FTU-0631 (fix queue 12-3 Q3-28): any Helpr can be saved, and Offer a job sends them the job first.
+                ? wordInLang("sh.saved.emptyBody", "Tap the heart on any Helpr's profile to save them here. Then tap Offer a job to send them a job first, for a time you choose.")
                 : skillOnlyMiss ? wordInLang("sh.saved.noneForSkillBody", "Try another skill, or show everyone you saved.") : "Try a different search term — your saved list is intact."
             }
-            // No action on the never-saved state (owner, 2026-09-24: "Remove
-            // post a job from this"). The body already says how a Helpr gets
-            // here; only a search that matches nothing offers a way back.
+            // No Post a job on the never-saved state (owner, 2026-09-24: "Remove
+            // post a job from this"). V-393: a quiet "How hiring works" link instead, so it is not a dead end;
+            // only a search that matches nothing offers a way back.
             action={
-              helpers.length === 0 ? undefined : (
+              helpers.length === 0 ? (
+                <Link to="/help" data-saved-how-hiring="" className="text-ds-13 font-semibold underline underline-offset-2" style={{ color: "hsl(var(--bark))" }}>
+                  {wordInLang("sh.saved.howHiring", "How hiring works")}
+                </Link>
+              ) : (
                 skillOnlyMiss ? (
                   <BarkPillButton onClick={() => { setCategoryFilter(null); setSearch(""); }}>
                     {wordInLang("sh.saved.showAll", "Show all Helprs")}

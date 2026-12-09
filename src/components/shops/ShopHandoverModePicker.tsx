@@ -11,7 +11,6 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchHandoverMode, HANDOVER_MODES, HANDOVER_MODE_TEXT, setHandoverMode, type HandoverMode } from "@/lib/shops/handover";
 import { shopsErrorMessage } from "@/lib/shops/errors";
-import { wordInLang } from "@/lib/i18n/inLang";
 import { shopWords } from "@/lib/shops/shopWords";
 import { ShopSettingSaved } from "./shopSettingsUi";
 import { useLanguage } from "@/lib/i18n/language";
@@ -50,19 +49,24 @@ export default function HandoverModePicker({ shopId }: { shopId: string }) {
   );
 }
 
-/** What a buyer reads before paying: how this shop hands orders over. Nothing until it has loaded. */
-export function HandoverModeNote({ shopId }: { shopId: string }) {
+/**
+ * What a buyer reads before paying: how this shop hands orders over. Nothing until it has loaded.
+ * Q3-47 (V-450): the words say the buyer is protected ("the shop isn't paid while we sort it out"), not "after that the
+ * shop is paid"; in person, the heading is "Pickup and buyer protection". V-449: where the pickup is (the shop's area)
+ * and when the exact address shows (on the order once the shop accepts: shops_order_pickup_address, ShopOrderCard).
+ */
+export function HandoverModeNote({ shopId, areaLabel }: { shopId: string; areaLabel?: string | null }) {
+  const { t } = useLanguage();
   const mode = useQuery({ queryKey: ["shops", "handover-mode", shopId], queryFn: () => fetchHandoverMode(shopId) });
   if (!mode.data) return null;
-  const english = mode.data === "porch"
-    ? "The shop leaves your order out with a photo. Tap \"I got it\" when you have it. If you didn't get it, tell us within 48 hours of the photo, or of the start of the ready day if that is later; after that the shop is paid."
-    : "You pick your order up from the shop. Tap \"I got it\" when you have it. If the shop says it handed it over and you didn't get it, tell us within 48 hours; after that the shop is paid.";
+  const area = areaLabel?.trim();
   return (
     <div className="space-y-1 rounded-xl bg-muted/60 p-3" data-testid="shop-order-handover-mode">
-      <p className="text-ds-13 font-semibold">{shopWords(HANDOVER_MODE_TEXT[mode.data].label)}</p>
-      <p className="text-ds-11 text-muted-foreground">
-        {wordInLang(`shw.handover.${mode.data}`, english)}
+      <p className="text-ds-13 font-semibold">{mode.data === "in_person" ? t("shb.hand.head") : shopWords(HANDOVER_MODE_TEXT[mode.data].label)}</p>
+      <p className="text-ds-11 text-muted-foreground" data-testid="shop-order-pickup-spot">
+        {area ? t("shb.hand.spot", { area }) : t("shb.hand.spotNoArea")}
       </p>
+      <p className="text-ds-11 text-muted-foreground">{t(mode.data === "porch" ? "shb.hand.porch" : "shb.hand.in_person")}</p>
     </div>
   );
 }

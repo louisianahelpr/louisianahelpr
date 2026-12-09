@@ -1,4 +1,6 @@
 import { ErrorState } from "@/components/ui/ErrorState";
+import { t } from "@/lib/i18n/language"; // FTU-0502
+import "@/lib/i18n/enNotifPrefs";
 
 /**
  * The Notifications screen when the member's saved settings could not be read
@@ -9,9 +11,10 @@ export const NotificationPrefsLoadFailed = ({ onRetry }: { onRetry: () => void }
   <div className="p-3">
     <ErrorState
       variant="inline"
-      title="We couldn't load your notification settings."
-      body="Your saved settings are safe. Tap Try again to load them."
+      title={t("np.loadFailedTitle")}
+      body={t("np.loadFailedBody")}
       onRetry={onRetry}
+      retryLabel={t("np.sms.tryAgain")}
     />
   </div>
 );

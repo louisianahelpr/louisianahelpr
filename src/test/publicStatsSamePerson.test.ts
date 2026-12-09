@@ -1,5 +1,5 @@
-// @mutate supabase/migrations/20261105171508_public_profile_stats_same_person.sql |       AND NOT public.profile_review_same_person(r.reviewer_id, r.reviewee_id) |       AND true
-// @mutate supabase/migrations/20261105171508_public_profile_stats_same_person.sql |       AND NOT public.profile_review_same_person(dr.reviewer_id, dr.reviewee_id) |       AND true
+// @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql |       AND NOT public.profile_review_same_person(r.reviewer_id, r.reviewee_id)\n    UNION ALL |       AND true\n    UNION ALL
+// @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql |       AND NOT public.profile_review_same_person(dr.reviewer_id, dr.reviewee_id) |       AND true
 /*
  * Owner 11-05 (L4, pop-up after the share-profile audit): HIDE reviews between a person's own accounts. /u/<handle>
  * (public_profile_by_handle, 20261105165059) left them out of its list, total and stars, but get_public_profile_stats

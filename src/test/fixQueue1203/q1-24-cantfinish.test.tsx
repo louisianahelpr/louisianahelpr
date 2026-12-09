@@ -25,6 +25,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { HelprCantFinish } from "@/components/declutter/DeliveryCantFinish";
 import { __resetLangForTests } from "@/lib/i18n/language";
 import { enDeclSell } from "@/lib/i18n/enDeclSell";
+import { enDeclDeliver } from "@/lib/i18n/enDeclDeliver";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
 const defs = latestFunctionDefs(resolve(ROOT, "supabase/migrations"));
@@ -43,7 +44,7 @@ function serveTask(sourceKind: string) {
   (supabase.rpc as unknown as ReturnType<typeof vi.fn>).mockImplementation(fakeRpc);
 }
 async function pick(label: string) {
-  fireEvent.click(await screen.findByRole("button", { name: enDeclSell["ddv.cf.cantDeliver"] }));
+  fireEvent.click(await screen.findByRole("button", { name: enDeclDeliver["ddv.cf.cantDeliver"] }));
   fireEvent.click(await screen.findByRole("radio", { name: label }));
   return document.querySelector("[data-cant-finish-then]");
 }
@@ -77,17 +78,17 @@ describe("SHO-252: a Helpr's can't-finish on a Shops delivery goes to Louisiana 
   it("SHO-252: on a Shops delivery the sheet says Louisiana Helpr decides, with no buyer fix and no strike", async () => {
     serveTask("shop_delivery");
     wrap(<HelprCantFinish taskId="t1" userId="u1" />);
-    const then = await pick(enDeclSell["ddv.cf.l.cant_finish"]);
-    await waitFor(() => expect(then?.textContent).toBe(enDeclSell["ddv.cf.then.admin"]));
-    fireEvent.click(screen.getByRole("radio", { name: enDeclSell["ddv.cf.l.wrong_address"] }));
-    expect(document.querySelector("[data-cant-finish-then]")?.textContent).toBe(enDeclSell["ddv.cf.then.admin"]);
+    const then = await pick(enDeclDeliver["ddv.cf.l.cant_finish"]);
+    await waitFor(() => expect(then?.textContent).toBe(enDeclDeliver["ddv.cf.then.admin"]));
+    fireEvent.click(screen.getByRole("radio", { name: enDeclDeliver["ddv.cf.l.wrong_address"] }));
+    expect(document.querySelector("[data-cant-finish-then]")?.textContent).toBe(enDeclDeliver["ddv.cf.then.admin"]);
   });
 
   it("SHO-252: a Declutter delivery still reads the strike for 'I can't finish it myself'", async () => {
     serveTask("declutter_delivery");
     wrap(<HelprCantFinish taskId="t1" userId="u1" />);
-    const then = await pick(enDeclSell["ddv.cf.l.cant_finish"]);
-    await waitFor(() => expect(then?.textContent).toContain(enDeclSell["ddv.cf.then.cant_finish"]));
+    const then = await pick(enDeclDeliver["ddv.cf.l.cant_finish"]);
+    await waitFor(() => expect(then?.textContent).toContain(enDeclDeliver["ddv.cf.then.cant_finish"]));
     expect(then?.textContent).toContain(enDeclSell["ddv.strikeLadder"]);
   });
 });

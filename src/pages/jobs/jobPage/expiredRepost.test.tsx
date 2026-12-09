@@ -3,7 +3,7 @@
  * "Post this job again". On the desktop website it is now one left-aligned button inside the status card, under "No
  * Helpr was hired in time", and the side card's row is not drawn. A phone keeps its sticky bar (JP2).
  *
- * @mutate src/pages/jobs/jobPage/JobPage.tsx |           {repost.inline}\n |
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx |           {repost.inline}{isHired && <HelprPayoutHeldNotice job={job} hired />} |           {isHired && <HelprPayoutHeldNotice job={job} hired />}
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | {isPoster && !repost.hideRow && posterActions.row( | {isPoster && posterActions.row(
  * @mutate src/pages/jobs/jobPage/ExpiredRepost.tsx |       <div data-expired-repost="" className="flex justify-start"> |       <div data-expired-repost="" className="flex justify-end">
  */

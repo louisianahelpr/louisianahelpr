@@ -16,6 +16,7 @@
  * @mutate src/lib/seriesMoneyCopy.ts |   const taxCents = stampedCents(job.sales_tax_amount) ?? 0; |   const taxCents = 0;
  * @mutate src/components/job-card/jobStatusLine.ts |   const firstVisitDone = job.status === "completed" && bucket === "scheduled" && !copy.eyebrow; |   const firstVisitDone = false;
  * @mutate src/components/job-card/ActivityEmptyState.tsx |           bucketEmpty && workingDoneCount > 0 ? ( |           bucketEmpty && appliedAppsCount > 0 ? (
+ * @mutate src/components/job-card/jobStatusLine.ts | suffix: id === "cancelled" ? cancelledSuffix(job, progress?.refund) : overdueAge(id, job, now), | suffix: id === "cancelled" ? cancelledSuffix(job, progress?.refund) : null,
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -78,7 +79,7 @@ describe("Q4-12: crew jobs and repeating jobs", () => {
     unmount();
     // The posted card's strip says the next visit needs their OK, never "next funds", at that size.
     expect(read("src/pages/posts/PostedJobSeriesControls.tsx")).toMatch(/paidByHand=\{seriesVisitPaidByHand\(visitTotal\)\}/);
-    expect(read("src/pages/posts/SeriesStrip.tsx")).toMatch(/paidByHand\s*\?\s*` · \$\{wordInLang\("jw\.seriesNeedsOk"/);
+    expect(read("src/pages/posts/SeriesStrip.tsx")).toMatch(/paidByHand\s*\?\s*wordInLang\("jw\.seriesNeedsOkLine"/);
     expect(read("src/components/postjob/CheckoutStep.tsx")).toMatch(/visitTotal=\{budgetNum \+ customerFeeAmount \+ \(salesTax \?\? 0\)\}/);
   });
 
@@ -257,5 +258,49 @@ describe("Q4-12: crew jobs and repeating jobs", () => {
     expect(read("src/components/job-card/JobListPage.tsx")).toMatch(/postedEmpty=\{tab === "posted" && postedCounts\.all === 0\}/);
     expect(enJobWorking["jw.quotesEmptyNoneTitle"]).toBe("No quote requests yet");
     expect(esJobWorking["jw.quotesEmptyNoneTitle"]).toBeTruthy();
+  });
+});
+
+// V-128: an overdue poster line says how long ago its day was. Thu Dec 3 2026, local noon.
+const v128Now = new Date(2026, 11, 3, 12, 0, 0); // Thu Dec 3 2026, local noon
+
+function v128NoShow(dateNeeded: string): Job {
+  return {
+    id: "j1",
+    status: "in_progress",
+    date_needed: dateNeeded,
+    start_time: "09:00",
+    is_group_job: false,
+    helper_arrived_at: null,
+    helper_confirmed_at: "2026-11-01T12:00:00Z",
+    helper_on_the_way_at: null,
+  } as unknown as Job;
+}
+
+describe("V-128 overdue jobs say how long ago their day was", () => {
+  it("V-128 a no-show from Mon 11/9 says 3 weeks ago", () => {
+    const line = posterStatusLine(v128NoShow("2026-11-09"), 0, v128Now, undefined, false, "Hallie Smith");
+    expect(line.id).toBe("overdue_no_show");
+    expect(line.suffix).toBe("3 weeks ago");
+  });
+
+  it("V-128 a no-show from Fri 11/27 says 6 days ago", () => {
+    const line = posterStatusLine(v128NoShow("2026-11-27"), 0, v128Now, undefined, false, "Hallie Smith");
+    expect(line.id).toBe("overdue_no_show");
+    expect(line.suffix).toBe("6 days ago");
+  });
+
+  it("V-128 control: yesterday's no-show adds no age (the date says it)", () => {
+    const line = posterStatusLine(v128NoShow("2026-12-02"), 0, v128Now, undefined, false, "Hallie Smith");
+    expect(line.id).toBe("overdue_no_show");
+    expect(line.suffix ?? null).toBeNull();
+  });
+
+  it("V-128 the age words exist in English and Spanish, with no em dash", () => {
+    for (const k of ["cl.ageDays", "cl.ageWeeks"] as const) {
+      expect(enCardLines[k]).toMatch(/\{n\}/);
+      expect(esCardLines[k]).toMatch(/\{n\}/);
+      expect(`${enCardLines[k]} ${esCardLines[k]}`).not.toMatch(/—/);
+    }
   });
 });

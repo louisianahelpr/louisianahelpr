@@ -5,6 +5,8 @@ import { hapticError } from "@/lib/haptics";
 import { confirmConsequential } from "@/lib/toastPolicy";
 import { functionErrorMessage } from "@/lib/supabaseResult";
 import { emailSkipCopy, joinList, type TestSendResult } from "./testNotificationCopy";
+import { t } from "@/lib/i18n/language"; // FTU-0502: the toasts in the member's language
+import "@/lib/i18n/enNotifPrefs";
 
 /** The Notifications tab's "Send test" (moved out of NotificationPreferences.tsx, Q806): its in-flight flag and the send. */
 export function useSendTestPush(userId: string | null, setPushTokenCount: (n: number | null) => void) {
@@ -50,7 +52,7 @@ export function useSendTestPush(userId: string | null, setPushTokenCount: (n: nu
       // has to end in feedback rather than in silence — just without the
       // per-channel claim we can no longer back up.
       if (!channels) {
-        confirmConsequential("Test sent. Check your Inbox and your email.");
+        confirmConsequential(t("np.tr.sentPlain"));
         return;
       }
 
@@ -63,12 +65,12 @@ export function useSendTestPush(userId: string | null, setPushTokenCount: (n: nu
       const devices = channels.push?.devices ?? 0;
 
       const landed: string[] = [];
-      if (channels.in_app?.status === "sent") landed.push("your Inbox");
+      if (channels.in_app?.status === "sent") landed.push(t("np.tr.inbox"));
       if (channels.email?.status === "sent") {
-        landed.push(channels.email.detail ? `email to ${channels.email.detail}` : "email");
+        landed.push(channels.email.detail ? t("np.tr.emailTo", { to: channels.email.detail }) : t("np.tr.email"));
       }
       if (devices > 0) {
-        landed.push(`push to ${devices} device${devices === 1 ? "" : "s"}`);
+        landed.push(devices === 1 ? t("np.tr.pushOne") : t("np.tr.pushMany", { n: devices }));
       }
 
       // Something went wrong that the user did not already know about.
@@ -76,28 +78,28 @@ export function useSendTestPush(userId: string | null, setPushTokenCount: (n: nu
       if (channels.email?.status === "skipped") {
         issues.push(emailSkipCopy(channels.email));
       } else if (channels.email?.status === "failed") {
-        issues.push("the email couldn't be sent");
+        issues.push(t("np.tr.emailFailed"));
       }
       // Zero registered devices is a stated fact, not a surprise — the row's
       // own subtitle already says so. It is worth repeating in the result so
       // "nothing buzzed my phone" has an answer, but it does not by itself
       // make an otherwise-clean send into a warning.
-      const pushNote = devices === 0 ? "no device is registered for push" : null;
+      const pushNote = devices === 0 ? t("np.tr.noDevice") : null;
 
       if (landed.length === 0) {
         hapticError();
-        toast.error(`Test didn't reach you — ${joinList([...issues, ...(pushNote ? [pushNote] : [])]) || "no channel was available"}.`);
+        toast.error(t("np.tr.missed", { why: joinList([...issues, ...(pushNote ? [pushNote] : [])]) || t("np.tr.noChannel") }));
       } else if (issues.length > 0) {
-        toast.warning(`Sent to ${joinList(landed)} — but ${joinList([...issues, ...(pushNote ? [pushNote] : [])])}.`);
+        toast.warning(t("np.tr.partly", { where: joinList(landed), why: joinList([...issues, ...(pushNote ? [pushNote] : [])]) }));
       } else {
-        confirmConsequential(`Sent to ${joinList(landed)}.${pushNote ? " No device is registered for push." : ""}`);
+        confirmConsequential(t(pushNote ? "np.tr.sentNoDevice" : "np.tr.sent", { where: joinList(landed) }));
       }
     } catch (err: unknown) {
       hapticError();
       // The SDK's own message on a non-2xx is the useless "Edge Function
       // returned a non-2xx status code"; the real reason is in the response
       // body, which functionErrorMessage digs out.
-      toast.error(await functionErrorMessage(err, "Test failed — please try again."));
+      toast.error(await functionErrorMessage(err, t("np.tr.failed")));
     } finally {
       setSendingTest(false);
     }

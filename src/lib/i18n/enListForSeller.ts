@@ -56,6 +56,11 @@ export const enListForSeller = {
   "lfs.ap.editFailed": "We couldn't open that to edit. Try again.",
   "lfs.takenOverTitle": "A listing you wrote",
   "lfs.st.taken_over": "{name} took this one over to edit it.",
+  // DEC-537 / FTU-1183 / FTU-1240 (fix queue 12-03, Q3-37): one approval step, the box first.
+  "lfs.ap.title": "Waiting for your OK",
+  "lfs.ap.statementsTitle": "Before anything goes on sale",
+  "lfs.ap.tickFirst": "Tick the box above to approve.",
+  "lfs.ap.loadFailed": "We couldn't load listings waiting for you.",
 } as const;
 
 addEnglish(enListForSeller);

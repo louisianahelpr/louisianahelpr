@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
-import { isNotDeployedYet } from "@/lib/seriesDates";
+import { isNotDeployedYet } from "@/lib/notDeployedYet";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { helperTakeHomeDollars, type HelperEarningsJob } from "@/lib/helperEarnings";
 import { rpcErrorMessage } from "./errorCopy";
@@ -56,6 +56,22 @@ export async function fetchLatestRefundRequest(jobId: string): Promise<RefundReq
   // The table is not deployed yet (migration lag): no request can exist.
   if (isNotDeployedYet(result.error)) return null;
   return (unwrap(result) as RefundRequest | null) ?? null;
+}
+
+/**
+ * JOB-454: can this job's hired Helpr receive a refund request? The refund
+ * switch is read for the poster only (RefundsSwitchProvider), and the server
+ * refuses a request to a Helpr the switch is off for
+ * (refund_request_helpr_not_enabled), so without this the poster filled in
+ * the whole form and was then refused. Display read only: the RPC that sends
+ * the request still makes its own check. Not deployed yet (migration lag):
+ * true, the behaviour before this read existed.
+ */
+export async function fetchHelprCanReceiveRefund(jobId: string): Promise<boolean> {
+  const result = await supabase.rpc("refund_request_helpr_can_receive", { p_job_id: jobId });
+  if (result.error && isMissingRpcNamed(result.error, "refund_request_helpr_can_receive")) return true;
+  // unwrap() keeps the HTTP status the query retry policy reads (Q1182).
+  return unwrap(result) === true;
 }
 
 /** The job fields the client reads to decide what to offer. */

@@ -101,7 +101,7 @@ const ALLOWED: Record<string, { n: number; why: string }> = {
   "src/pages/auth/SignupPending.tsx": { n: 1, why: "AuthShell card rhythm" },
   "src/pages/auth/Unsubscribe.tsx": { n: 1, why: "AuthShell card rhythm (the public /unsubscribe card, the same liquid-glass card as AccountBanned)" },
   "src/pages/auth/AccountBanned.tsx": { n: 2, why: "AuthShell card rhythm (the member card and, since 11-10, the signed-out guest card)" },
-  "src/pages/auth/CompleteProfile.tsx": { n: 1, why: "the profile-completion card's own field rhythm" },
+  "src/pages/auth/CompleteProfile.tsx": { n: 2, why: "the profile-completion card's own field rhythm: the form's space-y-5, and (fix queue Q3-35) the same space-y-5 on the wrapper that holds the optional City/ZIP/bio fields once \"Add more\" opens them, so they keep the card's field spacing inside it" },
   "src/pages/auth/completeProfile/ConsentStep.tsx": { n: 1, why: "the Terms + 18+ card's own field rhythm, the same card as CompleteProfile's (owner 11-14)" },
   // Centred compositions with no title row (NOT_A_TITLE_ROW in shell-spacing.spec).
   "src/pages/post-job/PaymentSuccess.tsx": { n: 1, why: "centred payment-return composition" },

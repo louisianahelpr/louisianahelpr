@@ -36,6 +36,7 @@ import { haversineMiles } from "@/lib/geo";
 import { jobMatchesWhen } from "@/lib/jobWhenFilter";
 import { categoryFilterMatches } from "@/lib/jobCategoryGroups";
 import { categoriesMatchingSearch } from "@/lib/jobCategories";
+import { browseSearchMatches } from "@/lib/browseSearch";
 import type { MapJob } from "./config";
 import { displayedPayDollars } from "@/lib/jobDisplayPay";
 import { TIER_PERKS } from "@/lib/subscriptionTiers";
@@ -135,7 +136,8 @@ export function buildMapJobFilter(f: MapJobFilterInput): (job: MapJob) => boolea
     if (!categoryFilterMatches(f.selectedCategory, job.category)) return false;
     // Title, description and the category it sits under, exactly as the list (useDashboardFilters) matches
     // (A2-C22: "yard" finds "Yard work"). JOB-007: the map RPC returns the description now.
-    if (q && !job.title.toLowerCase().includes(q) && !(job.description ?? "").toLowerCase().includes(q) && !searchCategories.includes(job.category)) return false;
+    // JOB-002: and the town and parish on the card ("Houma"), through the list's own helper (browseSearchMatches).
+    if (q && !browseSearchMatches(job, q, searchCategories)) return false;
     // JOB-016: the whole-dollar take-home the card prints, as the list (useDashboardFilters) compares it.
     if (min !== null || max !== null) {
       const pay = Math.floor(displayedPayDollars({ ...job, budget: Number(job.budget) }, f.effectiveFee ?? TIER_PERKS.free.platformFeePercent));

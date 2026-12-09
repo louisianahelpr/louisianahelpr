@@ -18,6 +18,7 @@ import {
 } from "./giftCardLedger";
 import { fitJobTitle, runTag } from "../scripts/lib/jobTextBounds.mjs";
 import { mintAdminSession, playwrightTransport, resolveServiceKey } from "../scripts/lib/adminSession.mjs";
+import { srFetch } from "./serviceRoleFetch";
 
 // THE GIFT CARD JOURNEY, against PRODUCTION, on a Stripe TEST key (SC-005).
 //
@@ -135,17 +136,16 @@ async function gifts(api: APIRequestContext, s: Session, filter: string): Promis
 }
 
 // FTU-0663 (migration 20261207183228): the sender has no gift_cards SELECT branch any more, so the journey's checks on
-// the donor's rows read them with the service key; the donor's own view is get_my_sent_gift_cards.
-async function serverGifts(api: APIRequestContext, filter: string): Promise<GiftRow[]> {
-  const r = await api.get(`${SUPABASE_URL}/rest/v1/gift_cards?select=${GIFT_COLUMNS}&${filter}&order=created_at.asc`, {
-    headers: { apikey: SERVICE_KEY as string, Authorization: `Bearer ${SERVICE_KEY}`, "Content-Type": "application/json" },
-  });
+// the donor's rows read them with the service key; the donor's own view is get_my_sent_gift_cards. Q1421: the
+// service-role read goes through node's fetch (srFetch), never the traced Playwright request context.
+async function serverGifts(filter: string): Promise<GiftRow[]> {
+  const r = await srFetch(SERVICE_KEY as string, "GET", `${SUPABASE_URL}/rest/v1/gift_cards?select=${GIFT_COLUMNS}&${filter}&order=created_at.asc`);
   expect(r.ok(), `reading gift_cards as the server (${filter}): ${r.status()} ${await r.text()}`).toBe(true);
   return (await r.json()) as GiftRow[];
 }
 
-async function oneServerGift(api: APIRequestContext, id: string): Promise<GiftRow> {
-  const rows = await serverGifts(api, `id=eq.${id}`);
+async function oneServerGift(id: string): Promise<GiftRow> {
+  const rows = await serverGifts(`id=eq.${id}`);
   expect(rows, `gift ${id} does not exist`).toHaveLength(1);
   return rows[0];
 }
@@ -306,7 +306,7 @@ test.describe.serial("gift card journey against production", () => {
     }
 
     // Pre-registration: the row exists BEFORE the donor pays, and is inert.
-    const [pending] = await serverGifts(request, `stripe_session_id=eq.${sessionId}`);
+    const [pending] = await serverGifts(`stripe_session_id=eq.${sessionId}`);
     // FTU-0663: the sender cannot read the row itself (so never the recipient's address by that route).
     expect(await gifts(request, donor, `stripe_session_id=eq.${sessionId}`)).toHaveLength(0);
     expect(pending, `no pre-registered gift row for ${sessionId}`).toBeTruthy();
@@ -316,15 +316,15 @@ test.describe.serial("gift card journey against production", () => {
 
     // --- 2. MINT (the webhook, not the redirect, is what makes the gift) ------
     await expect
-      .poll(async () => (await oneServerGift(request, pending.id)).payment_status, {
+      .poll(async () => (await oneServerGift(pending.id)).payment_status, {
         timeout: 90_000,
         message: "stripe-webhook never completed the gift (payment_status stayed pending)",
       })
       .toBe("paid");
-    const minted = await oneServerGift(request, pending.id);
+    const minted = await oneServerGift(pending.id);
     noViolations("minted gift", checkMinted(minted, { preRegisteredId: pending.id, donorId: donor.user.id, recipientId: recipient.user.id, faceCents, now: t0 }));
     // Exactly one row for this session: the mint completed the pending row in place.
-    expect(await serverGifts(request, `stripe_session_id=eq.${sessionId}`)).toHaveLength(1);
+    expect(await serverGifts(`stripe_session_id=eq.${sessionId}`)).toHaveLength(1);
 
     const donation = await stripeSession(sessionId);
     if (donation) {

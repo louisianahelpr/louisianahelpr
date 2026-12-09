@@ -144,7 +144,8 @@ const rows = (props: Partial<Parameters<typeof SellingSettingsRows>[0]>) => show
 
 describe("FTU-1229 FTU-1778: the sell form's settings rows for a first listing", () => {
   it("FTU-1778: with nothing saved the head says starting choices and the drops are spelled out", () => {
-    const form = { free: false, price: "12", floor: "6", drops: true, dropPct: 5 };
+    // FTU-0847: $20 or more keeps the percent words (under $20 they are in dollars, q3-31.test.tsx).
+    const form = { free: false, price: "24", floor: "6", drops: true, dropPct: 5 };
     expect(dropsValue(form)).toMatch(/^5% each evening, lowest \$6/);
     const starting = dropsValue(form, true)!;
     expect(starting).toMatch(/^Your price drops 5% each evening it doesn't sell, never below \$6/);

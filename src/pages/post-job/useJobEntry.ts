@@ -237,10 +237,12 @@ export function useJobEntry(params: UseJobEntryParams) {
    * clobbering a named draft — not to re-add a confirmation on top of a choice
    * the user already made.
    */
-  const startFresh = () => {
+  const startFresh = ({ keepCategory = true }: { keepCategory?: boolean } = {}) => {
     track("post_job_entry_choice", { choice: "start_fresh" });
-    // The category stays: a tile sets it just before this call (JobCategoryGroups pick), and a group tile picks a new one next.
-    if (prefilledFrom.current) resetJobFields(true);
+    // A category tile sets the category just before this call (JobCategoryGroups pick), so it stays. A group tile
+    // (keepCategory: false) has not picked one yet, so a prefilled draft's old category is cleared with the rest.
+    // Nothing prefilled: the category and what the poster typed stay (they backed up to change the category).
+    if (prefilledFrom.current) resetJobFields(keepCategory);
     setStep("form");
   };
 

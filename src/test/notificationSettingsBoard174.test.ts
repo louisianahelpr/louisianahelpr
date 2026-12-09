@@ -15,7 +15,7 @@
  *
  * F103 (owner UI audit 11-09): the rows sit under group headers (Messages, Jobs, Money, Account), each group together,
  * and the screen says "app notifications" / "your notifications" (never "pushes", "phone notifications", "bell icon").
- * @mutate src/components/NotificationPreferences.tsx |         const header = item.group && item.group !== rows[i - 1]?.group ? | const header = false ?
+ * @mutate src/components/notificationPreferences/MainRowGroups.tsx |     if (last && last.group === group) last.items.push(item); |     if (false) last.items.push(item);
  * @mutate src/lib/i18n/enNotifPrefs.ts | App notifications are skipped during these hours, | App notifications and pushes overnight are skipped,
  */
 import { describe, expect, it } from "vitest";
@@ -23,6 +23,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { blankComments } from "./helpers/blankNonCode";
 import { rows } from "@/components/notificationPreferences/constants";
+import { mainRowGroups } from "@/components/notificationPreferences/MainRowGroups";
+import { ALL_PRESENT } from "@/components/notificationPreferences/deployLagColumns";
 
 const ROOT = path.resolve(__dirname, "../..");
 const read = (p: string) => blankComments(fs.readFileSync(path.join(ROOT, p), "utf8"));
@@ -61,9 +63,11 @@ describe("F103: grouped rows and one word for the app's notifications", () => {
     expect(order).toEqual(["Messages", "Jobs", "Money", "Account", "News"]);
   });
   it("the screen draws a header where the group changes", () => {
-    const src = read("src/components/NotificationPreferences.tsx");
-    expect(src).toContain("<NotificationGroupHeader key={`group-${item.group}`} title={item.group} />");
-    expect(src).toMatch(/const header = item\.group && item\.group !== rows\[i - 1\]\?\.group \?/);
+    // V-358 review (Q3-16): each group is a NotificationGroupSection (MainRowGroups.tsx), its header the fold button.
+    expect(mainRowGroups(ALL_PRESENT).map((g) => g.group)).toEqual(["Messages", "Jobs", "Money", "Account", "News"]);
+    expect(read("src/components/NotificationPreferences.tsx")).toContain("<MainRowGroups ");
+    expect(read("src/components/notificationPreferences/MainRowGroups.tsx")).toContain("<NotificationGroupSection key={`group-${group}`} group={group}");
+    expect(read("src/components/notificationPreferences/NotificationGroupSection.tsx")).toContain("<NotificationGroupHeader group={group}");
   });
   it("no row or card says pushes, phone notifications or bell icon", () => {
     // Area 08 pass 2: the Quiet hours words live in enNotifPrefs.ts (t()).

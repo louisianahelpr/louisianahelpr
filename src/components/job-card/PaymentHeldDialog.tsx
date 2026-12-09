@@ -1,6 +1,11 @@
-import { WhatNextSheet } from "@/components/whatNext/WhatNextSheet";
+import { WhatNextSheet, type WhatNextStep } from "@/components/whatNext/WhatNextSheet";
 import { formatJobDate } from "@/lib/dateUtils";
 import { confirmOpensMs } from "@/lib/jobDate";
+import { APPROVAL_WINDOW_HOURS, STANDARD_PAYOUT_DAYS_AFTER_APPROVAL } from "../../../supabase/functions/_shared/escrowTiming";
+import { STANDARD_PAYOUT_WINDOW, STANDARD_PAYOUT_WINDOW_DAYS } from "@/lib/payoutTiming";
+import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { ON_MY_WAY_LEAD_MS } from "@/lib/onMyWayWindow";
 
 /**
  * Q997 (owner, 2026-10-07): a hired, funded job tells both sides that the
@@ -31,6 +36,7 @@ export function PaymentHeldDialog({ side, who, onClose }: { side: PaymentHeldSid
 function PosterWhatNext({ who, onClose }: { who: PaymentHeldWho | null; onClose: () => void }) {
   const name = who?.name?.trim().split(/\s+/)[0] || null;
   const them = name ?? "Your Helpr";
+  const whoLower = name ?? wordInLang("jp.wn.yourHelpr", "your Helpr");
   return (
     <WhatNextSheet
       open
@@ -40,13 +46,18 @@ function PosterWhatNext({ who, onClose }: { who: PaymentHeldWho | null; onClose:
       steps={[
         { key: "sent", label: "You sent the offer", detail: "Today", state: "done" },
         { key: "accept", label: `${them} accepts`, detail: name ? `We'll let you know when ${name} answers` : "We'll let you know when you get an answer", state: "now" },
+        // FTU-0248: the two confirmations the card asks for later (the day-before "still on", and "they arrived"),
+        // named here so neither is a surprise.
+        { key: "still-on", label: wordInLang("jp.wn.dayBefore", "The day before: confirm it's still on"), detail: wordInLang("jp.wn.dayBeforeDetail", "It shows on your job card the day before"), state: "later" },
         {
           key: "day",
-          label: who?.dateNeeded ? formatJobDate(who.dateNeeded) : "The job day",
-          detail: name ? `You'll see when ${name} is on the way and arrives` : "You'll see when your Helpr is on the way and arrives",
+          label: who?.dateNeeded
+            ? wordInLang("jp.wn.arrivedOn", `${formatJobDate(who.dateNeeded)}: confirm ${whoLower} arrived`, { date: formatJobDate(who.dateNeeded), who: whoLower })
+            : wordInLang("jp.wn.arrived", `On the day: confirm ${whoLower} arrived`, { who: whoLower }),
+          detail: wordInLang("jp.wn.otw", `You'll see when ${whoLower} is on the way`, { who: whoLower }),
           state: "later",
         },
-        { key: "done", label: "You confirm it's done", detail: name ? `Then ${name} is paid` : "Then your Helpr is paid", state: "later" },
+        { key: "done", label: wordInLang("jp.wn.approve", "Approve the work"), detail: name ? `Then ${name} is paid` : "Then your Helpr is paid", state: "later" },
       ]}
       primary={{ label: "Got it", acknowledge: true }}
     />
@@ -68,26 +79,72 @@ export function confirmIsOpen(dateNeeded: string | null | undefined, now: Date =
 
 function HelprWhatNext({ who, onClose }: { who: PaymentHeldWho | null; onClose: () => void }) {
   const name = who?.name?.trim().split(/\s+/)[0] || null;
+  const idCheckOn = useIdentityCheckOnStore();
   return (
     <WhatNextSheet
       open
       onClose={onClose}
       title="You're hired"
       lead={<>{name ? `${name} picked you. ` : null}<span data-payment-held="">{PAYMENT_HELD_SENTENCE}</span></>}
-      steps={[
-        { key: "accepted", label: "You accepted", detail: "Today", state: "done" },
-        {
-          key: "confirm",
-          label: who?.dateNeeded ? `Confirm the day before ${formatJobDate(who.dateNeeded)}` : "Confirm the day before",
-          detail: "It opens on the job card the day before",
-          // "Now" only once the confirm is open (design audit area 04 #29, 11-18): a badge saying Now over a step that
-          // opens days later told the Helpr to do something they could not. Before then nothing is the Helpr's move.
-          state: confirmIsOpen(who?.dateNeeded) ? "now" : "later",
-        },
-        { key: "otw", label: "Tap \"I'm on my way\" when you leave", detail: name ? `${name} sees you're coming` : "The person who posted it sees you're coming", state: "later" },
-        { key: "done", label: "Add your photos, then mark it done", state: "later" },
-      ]}
+      steps={helprDaySteps(who, name, idCheckOn)}
       primary={{ label: "Got it", acknowledge: true }}
     />
   );
+}
+
+/**
+ * FTU-0510 / FTU-0323 (fix queue 12-03 Q3-23): the whole job day, in the order the card asks for it, so a first-time
+ * Helpr can plan it instead of finding each rule when a button is greyed out. Every number is the one the app enforces:
+ * ON_MY_WAY_LEAD_MS, the 30-minute done floor (doneFloor.ts), APPROVAL_WINDOW_HOURS and the standard payout timing.
+ * Q3-23 review: the ID clause shows only while the identity_check switch is on (HelperTrackerPanel gates On my way
+ * through needsIdentityCheck, false while off), and every line reads Spanish in Spanish (jw.hired.*).
+ */
+function helprDaySteps(who: PaymentHeldWho | null, name: string | null, idCheckOn: boolean) {
+  const hours = Math.round(ON_MY_WAY_LEAD_MS / 3_600_000);
+  const poster = name ?? wordInLang("jw.hired.poster", "The person who posted it");
+  const vars = { hours, name: poster };
+  return [
+    { key: "accepted", label: wordInLang("jw.hired.accepted", "You accepted"), detail: wordInLang("jw.hired.today", "Today"), state: "done" as const },
+    {
+      key: "confirm",
+      label: who?.dateNeeded
+        ? wordInLang("jw.hired.confirmOn", `Confirm the day before ${formatJobDate(who.dateNeeded)}`, { date: formatJobDate(who.dateNeeded) })
+        : wordInLang("jw.hired.confirm", "Confirm the day before"),
+      detail: wordInLang("jw.hired.confirmDetail", "It opens on the job card the day before. If you don't confirm, the job is offered to other Helprs."),
+      // "Now" only once the confirm is open (design audit area 04 #29, 11-18): a badge saying Now over a step that
+      // opens days later told the Helpr to do something they could not. Before then nothing is the Helpr's move.
+      state: confirmIsOpen(who?.dateNeeded) ? "now" : "later",
+    },
+    {
+      key: "otw",
+      label: wordInLang("jw.hired.otw", "Tap \"I'm on my way\" when you leave"),
+      detail: idCheckOn
+        ? wordInLang("jw.hired.otwDetailId", `It turns on ${hours} hours before the start, once your ID is checked. ${poster} sees you're coming.`, vars)
+        : wordInLang("jw.hired.otwDetail", `It turns on ${hours} hours before the start. ${poster} sees you're coming.`, vars),
+      state: "later" as const,
+    },
+    {
+      key: "arrived",
+      label: wordInLang("jw.hired.arrived", "Tap \"I've arrived\""),
+      detail: wordInLang("jw.hired.arrivedDetail", `${poster} confirms it, unless your location already did.`, vars),
+      state: "later" as const,
+    },
+    { key: "start", label: wordInLang("jw.hired.start", "Add a before photo, then tap Start working"), state: "later" as const },
+    {
+      key: "done",
+      label: wordInLang("jw.hired.done", "Add an after photo, then mark it done"),
+      detail: wordInLang("jw.hired.doneDetail", "You can mark it done 30 minutes after you arrive."),
+      state: "later" as const,
+    },
+    {
+      key: "paid",
+      label: wordInLang("jw.hired.paid", "You get paid"),
+      detail: wordInLang(
+        "jw.hired.paidDetail",
+        `${poster} has ${APPROVAL_WINDOW_HOURS} hours to approve it. You're paid ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} days after that, and your bank shows it ${STANDARD_PAYOUT_WINDOW}.`,
+        { name: poster, hours: APPROVAL_WINDOW_HOURS, days: STANDARD_PAYOUT_DAYS_AFTER_APPROVAL, bizDays: STANDARD_PAYOUT_WINDOW_DAYS },
+      ),
+      state: "later" as const,
+    },
+  ] satisfies WhatNextStep[];
 }

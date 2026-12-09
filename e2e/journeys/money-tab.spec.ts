@@ -30,11 +30,11 @@ const IN_ORDER: RegExp[] = [
   /total earned/i,
   // No Payouts list and no "Sent to your bank" (owner, 2026-10-08): asserted absent below.
   /More insights/i,
-  /Tax reporting:/i,
+  /Taxes:/i,
 ];
 
 async function assertEarnedInOrder(page: Page) {
-  await page.getByText(/Tax reporting:/i).first().waitFor({ timeout: 30_000 });
+  await page.getByText(/Taxes:/i).first().waitFor({ timeout: 30_000 });
   expect(await page.getByRole("tab").allInnerTexts()).toEqual(["Earned", "Spent"]);
   await expect(page.getByRole("tab", { name: "Earned" })).toHaveAttribute("aria-selected", "true");
   const tops: number[] = [];
@@ -76,7 +76,7 @@ test(title, async ({ browser, request, journey }) => {
       await page.getByRole("tab", { name: "Spent" }).click();
       await expect(page.getByText(/Total spent/i).first()).toBeVisible({ timeout: 15_000 });
       // Only the selected half is mounted.
-      await expect(page.getByText(/Tax reporting:/i)).toHaveCount(0);
+      await expect(page.getByText(/Taxes:/i)).toHaveCount(0);
       await journey.milestone(page, "money-spent");
     });
 

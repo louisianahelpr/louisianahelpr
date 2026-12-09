@@ -13,6 +13,7 @@
  * - min-h keeps the footer where the page will be, so nothing jumps.
  * - `aria-busy` + a sr-only "Loading…" still announce the wait.
  */
+import { wordInLang } from "@/lib/i18n/inLang";
 export const RouteSuspenseFallback = () => (
   <div
     role="status"
@@ -21,7 +22,7 @@ export const RouteSuspenseFallback = () => (
     className="w-full min-h-[60vh]"
     data-testid="route-suspense-fallback"
   >
-    <span className="sr-only">Loading…</span>
+    <span className="sr-only">{wordInLang("home.loading", "Loading…")}</span>
   </div>
 );
 

@@ -12,9 +12,9 @@
  *   - the admins' "Job disputed" is never on it (test disputes must never mail the owner);
  *   - the three restated senders never skip the in-app row on a switch (#6).
  *
- * @mutate supabase/migrations/20261203220649_day_of_and_direct_offer_notices_email.sql |       'Date or time request withdrawn', 'New date or time not applied', 'Your new time wasn''t answered') THEN 'job_updates' |       'Date or time request withdrawn', 'New date or time not applied') THEN 'job_updates'
- * @mutate supabase/migrations/20261203220649_day_of_and_direct_offer_notices_email.sql |     WHEN p_type = 'work_status' AND p_title IN ('Start time passed', 'Job day ended', 'Please review the work') THEN 'work_status' |     WHEN p_type = 'work_status' AND p_title IN ('Start time passed', 'Job day ended', 'Please review the work', 'Job disputed') THEN 'work_status'
- * @mutate supabase/migrations/20261203220649_day_of_and_direct_offer_notices_email.sql |     WHEN p_type = 'financial_alerts' AND p_title IN ('Job funded', 'Payout released', 'You received a tip!') THEN p_type |     WHEN p_type = 'financial_alerts' AND p_title IN ('Job funded', 'Payout released', 'You received a tip!', 'Nobody sends this') THEN p_type
+ * @mutate supabase/migrations/20261207154035_helpr_booked_notice_title.sql |       'Date or time request withdrawn', 'New date or time not applied', 'Your new time wasn''t answered') THEN 'job_updates' |       'Date or time request withdrawn', 'New date or time not applied') THEN 'job_updates'
+ * @mutate supabase/migrations/20261207154035_helpr_booked_notice_title.sql |     WHEN p_type = 'work_status' AND p_title IN ('Start time passed', 'Job day ended', 'Please review the work') THEN 'work_status' |     WHEN p_type = 'work_status' AND p_title IN ('Start time passed', 'Job day ended', 'Please review the work', 'Job disputed') THEN 'work_status'
+ * @mutate supabase/migrations/20261207154035_helpr_booked_notice_title.sql |     WHEN p_type = 'financial_alerts' AND p_title IN ('You''re booked', 'Payout released', 'You received a tip!') THEN p_type |     WHEN p_type = 'financial_alerts' AND p_title IN ('You''re booked', 'Payout released', 'You received a tip!', 'Nobody sends this') THEN p_type
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
@@ -52,8 +52,9 @@ describe("Jobs notices email (Jobs audit 11-08 #2)", () => {
     expect(listed.length).toBeGreaterThan(20);
     // Newest definition: 20261203220649 (JOB-169/JOB-237) adds the direct offer, the day-of confirm set and the start
     // reminders to the 20261203183925 (JOB-371) set, which added
-    // review-nag-cron's two reminders to the 20261110205345 (F508) set.
-    expect(defs.get("jobs_notice_email_type")?.file).toMatch(/^20261203220649_/);
+    // review-nag-cron's two reminders to the 20261110205345 (F508) set. 20261207154035 (FTU-0567) restates it with
+    // 'You''re booked' in place of 'Job funded'.
+    expect(defs.get("jobs_notice_email_type")?.file).toMatch(/^20261207154035_/);
   });
   it("every listed title is written by a live sender (SQL or edge)", () => {
     const missing = listed.filter((t) => !ALL_SQL.includes(`'${t.replace(/'/g, "''")}'`) && !EDGE.includes(`"${t}"`));
@@ -79,7 +80,7 @@ describe("Jobs notices email (Jobs audit 11-08 #2)", () => {
     }
     expect(titles.size).toBeGreaterThan(8);
     expect([...titles].filter((t) => !listed.includes(t))).toEqual([]);
-    for (const t of ["Job funded", "Payout released", "A dispute was opened", "Revision deadline passed: dispute opened"]) expect(listed).toContain(t);
+    for (const t of ["You're booked", "Payout released", "A dispute was opened", "Revision deadline passed: dispute opened"]) expect(listed).toContain(t);
   });
   it("never the admins' dispute notice", () => {
     expect(listed).not.toContain("Job disputed");

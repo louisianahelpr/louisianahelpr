@@ -3,7 +3,7 @@
  * only about 24px tall. It carries `tap-44` (src/index.css: a 44px ::after hit area that changes no layout), never
  * min-h-11, which would grow the card row.
  *
- * @mutate src/pages/helprs/FindHelprs.tsx | className="tap-44 inline-flex flex-wrap items-center gap-1.5 font-sans text-ds-16 font-bold text-foreground" | className="inline-flex flex-wrap items-center gap-1.5 font-sans text-ds-16 font-bold text-foreground"
+ * @mutate src/pages/helprs/FindHelprs.tsx | className="tap-44 inline-flex flex-wrap items-center gap-1.5 font-sans text-ds-16 font-bold text-foreground link-standard" | className="inline-flex flex-wrap items-center gap-1.5 font-sans text-ds-16 font-bold text-foreground link-standard"
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";

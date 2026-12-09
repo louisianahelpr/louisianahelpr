@@ -220,19 +220,19 @@ beforeEach(() => {
 describe("the shop page mounts the order sheet for buyers only", () => {
   it("a buyer of a selling, open shop sees it", async () => {
     renderAt("/shops/s1", "/shops/:id", <ShopPage />);
-    expect(await screen.findByRole("heading", { name: "Order" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Your order" })).toBeTruthy();
   });
   it("the owner never does", async () => {
     api.fetchShop.mockResolvedValue(page({ mine: true, owner_id: "u1" }));
     renderAt("/shops/s1", "/shops/:id", <ShopPage />);
     expect(await screen.findByText("Items list")).toBeTruthy();
-    expect(screen.queryByRole("heading", { name: "Order" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Your order" })).toBeNull();
   });
   it("nor anyone while the shop is paused", async () => {
     api.fetchShop.mockResolvedValue(page({ paused: true }));
     renderAt("/shops/s1", "/shops/:id", <ShopPage />);
     expect(await screen.findByText("Items list")).toBeTruthy();
-    expect(screen.queryByRole("heading", { name: "Order" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Your order" })).toBeNull();
   });
 });
 

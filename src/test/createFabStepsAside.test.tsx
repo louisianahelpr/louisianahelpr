@@ -67,7 +67,7 @@ describe("1. the floating create pill steps aside while an empty state shows its
 
   it("every empty state that offers the section's create mounts it (inventory)", () => {
     const sites: [string, RegExp][] = [
-      ["src/components/dashboard/EmptyFeedActions.tsx", /<HideSectionCreateFab \/>\s*<EmptyStateActions\s+primary=\{\{ label: "Post a job"/],
+      ["src/components/dashboard/EmptyFeedActions.tsx", /<HideSectionCreateFab \/>\s*<EmptyStateActions\s+primary=\{\{ label: wordInLang\("jh\.empty\.postJob", "Post a job"\)/],
       ["src/components/job-card/ActivityEmptyState.tsx", /\{isPosted && <HideSectionCreateFab \/>\}\{ctaButton\}/],
       ["src/components/declutter/DeclutterBrowseView.tsx", /<HideSectionCreateFab active=\{!guest\} \/>\s*<EmptyStateActions/],
       ["src/components/declutter/DeclutterHomeView.tsx", /action=\{<><HideSectionCreateFab \/><SectionActionPill[^\n]*sectionByKey\("declutter"\)\.add\.path/],

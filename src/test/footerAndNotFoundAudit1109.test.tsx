@@ -36,7 +36,7 @@ describe("landing audit 11-09: footer and 404 Lows", () => {
     expect(container.textContent).toMatch(/Jobs and Declutter\s*for Louisiana\./);
     expect(container.textContent).not.toMatch(/Shops and Homes\s*for Louisiana/);
     // L035: the Helpr directory is in the footer's Explore.
-    expect(screen.getByRole("link", { name: "Find a Helpr" }).getAttribute("href")).toBe("/helprs");
+    expect(screen.getByRole("link", { name: "Hire local help" }).getAttribute("href")).toBe("/helprs"); // V-647 (Q3-17): the link says what a Helpr is for
   });
 
   it("L038: the 404 page has no canonical link", () => {

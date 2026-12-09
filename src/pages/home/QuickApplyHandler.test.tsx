@@ -247,4 +247,4 @@ describe("QuickApplyHandler — a job the browse view cannot show", () => {
 // The feed-hit branches, which were unguarded entirely until 2026-09-21: both
 // `if (false)`-ed out with every test in this file still green.
 // @mutate src/pages/home/QuickApplyHandler.tsx | if (feedJob.customer_id === userId) { | if (false) {
-// @mutate src/pages/home/QuickApplyHandler.tsx | } else if (feedJob.status && feedJob.status !== "open") { | } else if (false) {
+// @mutate src/pages/home/QuickApplyHandler.tsx | } else if (feedJob.status && !takesApplications(feedJob)) { | } else if (false) {

@@ -39,6 +39,7 @@
  * @mutate src/lib/awardGate.ts |   if (identityCheckOn() && !hasIdBadge(profile.idv_status)) missing.push("stripe_id"); |   if (!hasIdBadge(profile.idv_status)) missing.push("stripe_id");
  * @mutate src/components/job-card/ActivityEmptyState.tsx | and local people can offer to do it. You pay | and ID-verified local people can offer to do it. You pay
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts | Other categories are open to any Helpr. | Other categories are open to any verified Helpr.
+ * @mutate src/components/job-card/PaymentHeldDialog.tsx |   const idCheckOn = useIdentityCheckOnStore(); |   const idCheckOn = true;
  * @mutate supabase/functions/stripe-idv-start/index.ts |       p_key: "identity_check",\n      p_user_id: user.id, |       p_key: "other_switch",\n      p_user_id: user.id,
  */
 import { describe, expect, it } from "vitest";
@@ -59,6 +60,7 @@ const HOMES_KEPT = new Set(["rentals_invite_tenant", "rentals_save_listing", "re
 /** Files whose ID words are not an ask the switch should hide, each with why. EXACT both ways. */
 const NOT_GATED: Readonly<Record<string, string>> = {
   "src/components/rentals/LandlordIdReview.tsx": "Homes' landlord photo-ID review, kept by the owner (2026-10-23)",
+  "src/components/rentals/RentalsHomeView.tsx": "Homes' 'invite tenants once your ID is checked' line: the landlord ID that rentals_invite_tenant (HOMES_KEPT) asks for, kept by the owner (2026-10-23)",
   "src/lib/rentals/errorCopy.ts": "Homes' identity_not_verified refusal words (kept)",
   "src/components/admin/settings/RentalsOwnershipCard.tsx": "admin card for Homes' kept review",
   // SHO-014 (12-07): the badge's words moved from shopsUi.tsx into the Shops dictionary (English and Spanish).
@@ -72,13 +74,15 @@ const NOT_GATED: Readonly<Record<string, string>> = {
   "src/lib/i18n/enDeliverId.ts": "FTU-0754 (fix queue 1203): ddv.q4.howBodyId is drawn only by DeclutterDeliverExplainer.tsx, which picks it with useDeliverHowBodyKey() (src/lib/helprTasks/deliverIdStep.ts, useIdentityCheckOnStore(); ddv.howBody while the switch is off)",
   "src/lib/i18n/enMoneyPages.ts": "fix queue Q5-144: mny.tip.waitsOnId is drawn only by tipsNotReadyLine(name, true) (src/hooks/useHelprTakesTips.ts); TipDialog and CompletedStep pass useTipWaitsOnId(), which reads useIdentityCheckOnStore() and is false while the switch is off, and DeliveryTipPanel passes true only on the delivery tip's server refusal, which payout_waits_on_identity raises only while the switch is on (identity_check_exempt)",
   "src/lib/i18n/enIdentity.ts": "audit 12-1 High #2: the ID check sheet's English dictionary; its idv.* words are drawn only by IdentityCheckSheet.tsx, which reads useIdentityCheckStatus()",
+  "src/lib/i18n/enJobWorking.ts": "Q3-23 review: jw.hired.otwDetailId is drawn only by PaymentHeldDialog.tsx's helprDaySteps when useIdentityCheckOnStore() is true (jw.hired.otwDetail while the switch is off)",
+  "src/lib/i18n/esJobWorking.ts": "Q3-23 review: the Spanish of jw.hired.otwDetailId, drawn only by PaymentHeldDialog.tsx's helprDaySteps when useIdentityCheckOnStore() is true",
   "src/components/landing/LandingBrowseShell.tsx": "F260q: the Spanish lookup for the line its caller passes; the ID line is picked by proofLine(useIdentityCheckOnStore()) in LandingProof.tsx",
 };
 
 // Asks for, offers or promises an ID check. The last three alternatives are blanket claims about members
 // ("ID-verified Louisiana Helprs", "a verified Helpr", "identity verification ... is required"): the
 // trust-safety review found two that the first version of this list missed (2026-10-23).
-const COPY = /\bverify (?:your|my|their) (?:id|identity)\b|\bverif(?:y|ies) their id\b|\bphoto id\b|\bid[- ]verified (?:people|helprs?|louisiana|neighbors|members)\b|\bstripe identity\b|\bid check(?:ed)?\b|\bfinish your id check\b|\bverified (?:helprs?|neighbors|members)\b|\bidentity verification\b[^.\n]{0,40}\brequired\b|\bquick identity check\b|\bidentity check through stripe\b/i;
+const COPY = /\bverify (?:your|my|their) (?:id|identity)\b|\bverif(?:y|ies) their id\b|\bphoto id\b|\bid[- ]verified (?:people|helprs?|louisiana|neighbors|members)\b|\bstripe identity\b|\bid check(?:ed)?\b|\bfinish your id check\b|\bverified (?:helprs?|neighbors|members)\b|\bidentity verification\b[^.\n]{0,40}\brequired\b|\bquick identity check\b|\bidentity check through stripe\b|\byour id is checked\b|\bsu identificaci[oó]n ya est[eé] verificada\b/i;
 // L003 (11-09): useIdCheckOnForViewer (src/lib/useIdCheckOnForViewer.ts) reads useIdentityCheckOnStore, plus the open-to-everyone answer for a guest.
 const GATED = /\buseIdentityCheck(?:On|OnStore|Status)\s*\(\s*\)|\buseIdCheckOnForViewer\s*\(|\bidentityCheckOn\s*\(\s*\)|\bneedsIdentityCheck\s*\(/;
 
@@ -185,8 +189,11 @@ describe("ID verification off: every gate, prompt and claim reads the identity_c
       ["src/x/A.tsx", 'export const A = () => <p>Verify your ID with Stripe first.</p>;'],
       ["src/x/B.tsx", 'export const B = () => <p>Photo ID checked before anyone posts.</p>;'],
       ["src/x/C.tsx", 'const idOn = useIdentityCheckOnStore(); <p>Verify your ID</p>'],
+      // Q3-23 review: "once your ID is checked" (and its Spanish) is a promise too.
+      ["src/x/D.tsx", 'export const D = "It turns on 2 hours before the start, once your ID is checked.";'],
+      ["src/x/E.ts", 'export const E = "Se activa 2 horas antes, cuando su identificación ya esté verificada.";'],
     ];
-    expect(clientCopyInventory(planted).bad.map((l) => l.split(":")[0])).toEqual(["src/x/A.tsx", "src/x/B.tsx"]);
+    expect(clientCopyInventory(planted).bad.map((l) => l.split(":")[0])).toEqual(["src/x/A.tsx", "src/x/B.tsx", "src/x/D.tsx", "src/x/E.ts"]);
   });
 
   it("the migration records the owner's acceptance of the ban-evasion trade-off", () => {

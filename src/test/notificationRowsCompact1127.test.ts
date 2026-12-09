@@ -38,7 +38,8 @@ describe("polish audit 11-27 #13: compact notification rows", () => {
     const row = panel.slice(panel.indexOf("const body = ("), panel.indexOf("return framer ? (", panel.indexOf("const body = (")));
     expect(row.match(/timeAgo\(n\.created_at\)/g)).toHaveLength(1);
     // Inside the title's flex row: after the title text, before the unread dot.
-    const title = row.indexOf("{say(n.title)}");
+    // V-282 (Q3-46): the title renders through sayTitle(n) so "Checkout closed" can read by its message.
+    const title = row.indexOf("{sayTitle(n)}");
     const time = row.indexOf('<span data-notif-time=""');
     const dot = row.indexOf('data-notif-unread-dot=""');
     expect(title).toBeGreaterThan(-1);

@@ -15,7 +15,7 @@ import { Heart, isSaved, itemId, togglePick, useGiftList } from "./giftList";
 import { START_OPEN } from "./startOpen";
 import { GuideSectionHead } from "./GuideSectionHead";
 import { heartTapped } from "./GiftGuideHints";
-import { onAnyList, requestSaveFor, saveItemOf } from "./saveForPeople";
+import { heartTap, onAnyList, saveItemOf } from "./saveForPeople";
 import { usePlan } from "./fun/plannerStore";
 import { WISH_CORE as WISH } from "@/content/giftWishListCore";
 import { ToggleChip } from "@/components/ui/ToggleChip";
@@ -25,7 +25,8 @@ import { sortByPrice } from "@/content/giftGuidePriceSort";
 import { EARN_RANKS, earnFirstInGroups, type GuideOrder } from "@/content/giftGuideEarnOrder";
 import { ownerAddsFirst } from "@/content/giftGuideOwnerOrder";
 import { pickNote } from "@/content/giftGuidePickNotes";
-import { PickPrice, PricesAsOf, showsPrice } from "@/components/giftGuides/PickPrice";
+import { GuideAbout, PickPrice, PricesAsOf, showsPrice } from "@/components/giftGuides/PickPrice";
+import { GuideIconsKey } from "@/components/giftGuides/GuideIconsKey";
 import { PRICE_SECTIONS, STOCKING_SECTION_ID, priceSectionId } from "@/lib/pickPriceShown.mjs";
 import { PICK_ANCHOR_PREFIX, pickAnchor } from "@/content/giftGuidePickAnchor";
 import { PrimeTrialLink } from "@/components/giftGuides/PrimeTrialLink";
@@ -33,10 +34,8 @@ import { AgeChips } from "./GiftGuideAges";
 import { GiftGuideLoadError } from "./GiftGuideLoadError";
 import { PeopleChips } from "./GiftGuidePeopleChips";
 import { isOwnerList } from "@/content/giftGuidePeople.mjs";
-import { SmallBizLink } from "./GiftGuideSmallBiz";
 import { PrintablesLink } from "./printables/PrintablesLink";
 import { GuidesMenuHint } from "./GiftGuideMenuHint";
-import { SHOP_SMALL_GUIDE } from "@/content/giftGuideSmallBiz.mjs";
 import { deadlineChip, louisianaToday } from "@/content/giftGuideExtras1120";
 import { LazyGuideBackToTop } from "./LazyGuideBackToTop";
 import { LazyGuideQa, QA_CATALOG_GUIDES } from "./LazyGuideQa";
@@ -46,10 +45,13 @@ import { isThemeGuide } from "@/content/giftGuideLive.mjs";
 import { isOur25DaysPage } from "@/lib/our25DaysPage.mjs";
 import { PickLink } from "./PickLink";
 import { amazonCartTapped } from "./amazonCartHint";
-import { sectionsOf, sectionNav } from "./guideSections";
+import { kidAgeLine } from "./kidAgeLine";
+import { themeNameSplit } from "./themeNamePrefix";
+import { sectionsOf, sectionNav, byShownPrice, byBandDown, topBandFirst, searchSectionName } from "./guideSections";
 import { settleScroll } from "./settleScroll";
 import { notMonsterJam } from "./notMonsterJam";
 import { StoreDeals } from "./GiftGuideStoreDeals";
+import { PriceJumpNav } from "./GuideJumpNav";
 
 export { sectionNav };
 
@@ -154,7 +156,7 @@ export function splitNeeds(name: string): { base: string; what: string } | null 
   return m ? { base: m[1], what: m[2] } : null;
 }
 
-export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: CatalogPick; guide?: string; rank?: number; eager?: boolean; similar?: boolean }) {
+export function PickRow({ pick, guide, rank, eager, similar = true, age }: { pick: CatalogPick; guide?: string; rank?: number; eager?: boolean; similar?: boolean; age?: string }) {
   // Owner 11-21: filled when the gift is on My Wish List or on anyone's list (saveForPeople).
   const [wish, plan] = [useGiftList(), usePlan()];
   const saved = isSaved(wish, itemId(pick.href)) || onAnyList(plan, pick.href);
@@ -177,6 +179,8 @@ export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: Ca
   // ("Gift card", "Experience"...) in the price slot, in the price's own style. No dollar amount is made up.
   const giftType = guide === SPONSORS_PAGE && !showsPrice(pick) ? pick.giftType : undefined;
   const needs = splitNeeds(pick.name);
+  // V-014: a theme guide row drops the theme words its name starts with ("Monster Jam ..."); screen readers still hear them.
+  const themed = themeNameSplit(guide, needs ? needs.base : pick.name);
   // V-517: a figure or card whose name does not say it needs a player (giftGuidePickNotes.ts), and a player's reason.
   const note = pickNote(pick.name, guide);
   const needsWhat = needs ? needs.what : note && "needs" in note ? G.needsWhat[note.needs] : undefined;
@@ -196,17 +200,18 @@ export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: Ca
             that describes the item. just show the price and not 'on whatever site'"): the name (2 lines at most), then
             the price alone. No why-line and no "On <store>"; the store is still said to screen readers (sr-only). */}
         <span className="gg-nm">
-          <span className="gg-nm-name">{rank !== undefined && <span className="sr-only">{`${rank}. `}</span>}{needs ? needs.base : pick.name}</span>
+          <span className="gg-nm-name">{rank !== undefined && <span className="sr-only">{`${rank}. `}</span>}{themed ? <><span className="sr-only">{themed.prefix}</span>{themed.shown}</> : needs ? needs.base : pick.name}</span>
           {/* V-517: what a gift needs to work ("needs Toniebox 2") was the part a 2-line name cut off; it gets its own line. */}
           {needsWhat && <small className="gg-nm-needs" data-gift-needs="">{G.needsLine(needsWhat)}</small>}
           {plays && <small className="gg-nm-needs" data-gift-plays="">{plays}</small>}
+          {age && <small className="gg-nm-needs" data-gift-age="">{age}</small>}
           {!toOurPage && <span className="sr-only">{isShopMyCollection(pick.href) ? ` (${G.collectionOnShopMy})` : storeLabel(pick) ? ` (${G.onStore(storeLabel(pick))})` : ""}</span>}
           {notMonsterJam(guide, pick.name) && <small className="gg-nm-meta gg-nm-note" data-gift-not-brand="">{G.notMonsterJam}</small>}
           {/* FTU-0908 / V-544: the prize type reads as a prize ("Giving away: Gift card"), never as a price; the shown words
               come from G.sponsorPrizeType ("Product" reads "One of their products"; "Session" is now Photo session, Classes
-              or Wellness sessions). */}
+              or Wellness sessions). V-548: a sponsor shown by a person's name says the prize itself (G.sponsorPrizeNamed). */}
           {toOurPage && <small className="gg-nm-meta gg-nm-note" data-gift-no-site="">{G.sponsorNoSite}</small>}
-          {giftType ? <small className="gg-nm-meta" data-gift-prize="">{G.sponsorPrizeLead}<span className="gg-price" data-gift-type="">{G.sponsorPrizeType[giftType] ?? giftType}</span></small> : <small className="gg-nm-meta"><PickPrice pick={pick} /></small>}
+          {giftType ? <small className="gg-nm-meta" data-gift-prize="">{G.sponsorPrizeLead}<span className="gg-price" data-gift-type="">{G.sponsorPrizeNamed[pick.name] ?? G.sponsorPrizeType[giftType] ?? giftType}</span></small> : <small className="gg-nm-meta"><PickPrice pick={pick} /></small>}
           {(badges || code || ship || back) && (
             <span className="gg-badges">
               {badges?.map((b) => <i key={b} className={`gg-bdg gg-bdg-${b}`} data-gift-badge={b}>{G.badges[b]}</i>)}
@@ -218,7 +223,7 @@ export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: Ca
         </span>
         {!toOurPage && <span className="sr-only"> ({G.newTab})</span>}
       </PickLink>
-      <Heart saved={saved} label={WISH.saveForLabel(pick.name)} onToggle={() => { if (!requestSaveFor(saveItemOf(pick, guide))) heartTapped(togglePick({ href: pick.href, name: pick.name, ...(guide ? { guide } : {}) })); }} className="gg-heart-pick" />
+      <Heart saved={saved} label={WISH.saveLabel(pick.name)} onToggle={() => heartTap(saveItemOf(pick, guide), saved, () => togglePick({ href: pick.href, name: pick.name, ...(guide ? { guide } : {}) }), heartTapped)} className="gg-heart-pick" />
       {/* Owner 2026-11-21 (Amazon Buy Now): an Amazon item gets a small cart icon that puts it straight in the shopper's
           Amazon cart, credited to our tag (src/lib/retailerCart.ts). Its own 44px link, outside the card link, like the
           heart; nothing for other stores. Owner 2026-11-22: it sits right under the heart on the photo's top-right; on a
@@ -245,19 +250,23 @@ export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: Ca
  */
 // The section rule lives in src/lib/pickPriceShown.mjs (priceSectionId), shared with the page's Q&A counts (guide audit 1123 #1).
 const priceSectionOf = (p: CatalogPick): string => (showsPrice(p) ? priceSectionId(p.price) : "price-soon");
-const priceSections = (picks: CatalogPick[]): CatalogPick[] => {
+const priceSections = (picks: CatalogPick[], dir: "low" | "high" = "low", under?: number): CatalogPick[] => {
   const priced = picks.filter((p) => priceSectionOf(p) !== "price-soon");
   const soon = picks.filter((p) => priceSectionOf(p) === "price-soon");
   // Stable group-by in the order the sections first appear (low to high, or high to low when reversed).
   const order: string[] = [];
   for (const p of priced) { const id = priceSectionOf(p); if (!order.includes(id)) order.push(id); }
+  // V-513 (fix queue 1203 Q3-13): inside a section the rows go strictly by the price they show (the import's priceRank is
+  // per guide and goes stale, so a mixed page ran $32 ... $49, then $25). Stable: same-price designs stay together.
+  const inSection = (id: string, d: "low" | "high") => byShownPrice(priced.filter((p) => priceSectionOf(p) === id), d);
   // Owner 2026-11-23 (pop-up "Under 10"): "Stocking stuffers under $10" always opens the guide, cheapest first, in
   // either price order (the rule: src/lib/pickPriceShown.mjs STOCKING_SECTION_ID).
-  const stocking = sortByPrice(priced.filter((p) => priceSectionOf(p) === STOCKING_SECTION_ID), "low");
-  const grouped = [...stocking, ...order.filter((id) => id !== STOCKING_SECTION_ID).flatMap((id) => priced.filter((p) => priceSectionOf(p) === id))];
-  return [...grouped, ...soon].map((p) => {
+  const stocking = byShownPrice(sortByPrice(priced.filter((p) => priceSectionOf(p) === STOCKING_SECTION_ID), "low"), "low");
+  const bands = order.filter((id) => id !== STOCKING_SECTION_ID).flatMap((id) => inSection(id, dir));
+  // The price choices stay pure price; V-507's top-band-first order is for "Recommended" only (GiftGuideList).
+  return [...stocking, ...bands, ...soon].map((p) => {
     const id = priceSectionOf(p);
-    return { ...p, sectionId: id, section: G.priceSection[id as keyof typeof G.priceSection] };
+    return { ...p, sectionId: id, section: under === undefined ? G.priceSection[id as keyof typeof G.priceSection] : searchSectionName(id, under) };
   });
 };
 
@@ -296,7 +305,7 @@ export interface HeaderFilter {
   kids?: { sel: KidsSelection; tags: KidTags; onClear: () => void };
 }
 
-function GiftGuideList({ guide, order = "top", failed, onRetry, filter }: { guide: CatalogGuide; order?: GuideOrder; failed?: boolean; onRetry?: () => void; filter?: HeaderFilter }) {
+function GiftGuideList({ guide, order = "top", failed, onRetry, filter, ageTags }: { guide: CatalogGuide; order?: GuideOrder; failed?: boolean; onRetry?: () => void; filter?: HeaderFilter; ageTags?: KidTags | null }) {
   const [ownBudget, setOwnBudget] = useState<number | null>(null);
   // Owner 2026-11-21 (25 Days sponsors page): "move those things into the filter for that section": with a header
   // Filter, the budget lives there and the list draws no chips of its own.
@@ -375,11 +384,17 @@ function GiftGuideList({ guide, order = "top", failed, onRetry, filter }: { guid
   // and their views list their picks in price sections (priceSections), low to high or reversed by the sort control.
   // Lead 11-21 ("reorder by what earns"): on "Recommended" (the default) the sections run low to high and the most
   // clicked picks lead their own section (src/content/giftGuideEarnOrder.ts); the price choices stay pure price.
-  const sectioned = sortable ? priceSections(sortByPrice(inBudget, order === "high" ? "high" : "low")) : inBudget;
+  const under = guide.view?.under;
+  const sectioned = sortable ? priceSections(sortByPrice(inBudget, order === "high" ? "high" : "low"), order === "high" ? "high" : "low", under) : inBudget;
   // The stocking-stuffer section stays cheapest first on "Recommended" too (owner 11-23): only the price sections after
   // it lead with their most clicked picks.
   const stockingRows = sectioned.filter((p) => p.sectionId === STOCKING_SECTION_ID);
-  const ordered = sortable && order === "top" ? [...stockingRows, ...earnFirstInGroups(sectioned.filter((p) => p.sectionId !== STOCKING_SECTION_ID), EARN_RANKS, (p) => p.sectionId ?? "")] : sectioned;
+  // V-507: on "Recommended", a search page over $25 ("Kids gifts under $50") opens on its top band, so it doesn't start
+  // as the cheaper page. "Price: low to high" and "high to low" keep the plain price order.
+  const topFirst = order === "top" && topBandFirst(under);
+  const bandRows = sectioned.filter((p) => p.sectionId !== STOCKING_SECTION_ID);
+  const earned = sortable && order === "top" ? earnFirstInGroups(topFirst ? byBandDown(bandRows) : bandRows, EARN_RANKS, (p) => p.sectionId ?? "") : [];
+  const ordered = sortable && order === "top" ? (topBandFirst(under) ? [...earned, ...stockingRows] : [...stockingRows, ...earned]) : sectioned;
   // Guides audit 1126: her own picks lead each price section on a themed guide (ownerAddsFirst).
   const picks = sortable ? ownerAddsFirst(ordered) : ordered;
   const sectionCount = new Map<string, number>();
@@ -416,13 +431,17 @@ function GiftGuideList({ guide, order = "top", failed, onRetry, filter }: { guid
           ))}
           {isOpen(id) && (
             <ol className="gg-list" id={id ? `gg-sec-${id}-list` : undefined} data-gift-list="" style={run.start > 1 ? { counterReset: `gg ${run.start - 1}` } : undefined}>
-              {run.rows.map((p) => <PickRow key={`${p.href} ${p.name}`} pick={p} guide={guide.slug} />)}
+              {run.rows.map((p) => <PickRow key={`${p.href} ${p.name}`} pick={p} guide={guide.slug} age={kidAgeLine(p, ageTags ?? filter?.kids?.tags)} />)}
             </ol>
           )}
         </section>
       ));
   return (
     <>
+      {/* V-011, V-024 (audit 12-3): who picked these, where a tap goes and what "~$24" means, before the list. */}
+      <GuideAbout picks={picks.slice(0, upTo)} />
+      {/* V-025 (fix queue 1203 Q3-11): what the heart, the cart and "shop similar" do, once, before the list. */}
+      <GuideIconsKey picks={picks.slice(0, upTo)} />
       {!filter && nav.length > 1 && (
         <nav aria-label={G.sectionNavLabel} className="gg-secnav" data-gift-section-nav="">
           <span className="gg-secnav-label" aria-hidden="true">{G.sectionNavLabel}:</span>
@@ -448,6 +467,9 @@ function GiftGuideList({ guide, order = "top", failed, onRetry, filter }: { guid
           <InlineTextButton onClick={kids.onClear} data-gift-kids-clear="">{G.kidsClear}</InlineTextButton>
         </p>
       )}
+      {/* Owner 11-24 (giftGuideThemeLayout1124): a themed guide has no "Jump to a section" row; Her, Him and Kids do (V-030).
+          V-520 / V-497: on a search page the chips use the same price-band names as the section heads. */}
+      {sortable && !isThemeGuide(guide.slug) && <PriceJumpNav slug={guide.slug} sections={[...sectionCount.keys()].map((id) => ({ id, title: under === undefined ? G.priceSection[id as keyof typeof G.priceSection] ?? id : searchSectionName(id, under) }))} onJump={(id) => { setFlipped(new Set()); settleScroll(`gg-sec-${id}`, "start"); }} />}
       {draw(0, upTo)}
       <PricesAsOf picks={picks.slice(0, upTo)} />
       <PrimeTrialLink picks={picks.slice(0, upTo)} />
@@ -485,7 +507,7 @@ function GiftGuideList({ guide, order = "top", failed, onRetry, filter }: { guid
 /** The guide where the Hire-a-Helpr box sits at the TOP (owner 2026-11-18). */
 const GIFT_WRAP_GUIDE = "gift-wrap-and-cards";
 
-export function GiftGuideView({ guide, order = "top", hideCount = false, filter }: { guide: CatalogGuide; order?: GuideOrder; hideCount?: boolean; filter?: HeaderFilter }) {
+export function GiftGuideView({ guide, order = "top", hideCount = false, filter, ageTags }: { guide: CatalogGuide; order?: GuideOrder; hideCount?: boolean; filter?: HeaderFilter; ageTags?: KidTags | null }) {
   // PERF: the guide's picks are its own lazy chunk; re-render when it lands.
   useSyncExternalStore(subscribeGuidePicks, guidePicksVersion, guidePicksVersion);
   // Holiday audit 1121: a failed chunk (offline, a stale deploy) shows why and a Try again, never "Loading picks…" for
@@ -523,8 +545,6 @@ export function GiftGuideView({ guide, order = "top", hideCount = false, filter 
       {/* For Her + For Him (owner pop-up 11-20): Mom, Wife ... chips filter the same list (each its own page). */}
       {/* Owner 11-21: For Her is her own 25 saves, one flat list: no relationship chips. */}
       {!isOwnerList(guide.slug) && <PeopleChips guide={guide} />}
-      {/* Big batch 1120: Shop Small Louisiana opens with the way to the Small Business Saturday page. */}
-      {guide.slug === SHOP_SMALL_GUIDE && <SmallBizLink />}
       {/* Owner 2026-11-20: the free printables this guide links to (gift tags on Gift Wrap & Cards), once each is ready. */}
       <PrintablesLink slug={guide.slug} />
       {/* Holistic review 11-18 L3: the gift count once the list is in (guideItemCount.ts); a phone draws it in GiftGuides countRow. */}
@@ -541,7 +561,7 @@ export function GiftGuideView({ guide, order = "top", hideCount = false, filter 
       ))}
       {/* Owner 11-21 ("Codes and deals shouldn't randomly show in sections"): no "Deals & codes" box on any guide page;
           the codes and sales live only on the deals page, which the left menu opens. */}
-      <GiftGuideList key={guide.slug} guide={guide} order={order} failed={failed === guide.slug} onRetry={retry} filter={filter} />
+      <GiftGuideList key={guide.slug} guide={guide} order={order} failed={failed === guide.slug} onRetry={retry} filter={filter} ageTags={ageTags} />
       {picksReady(guide.slug) && <StoreDeals key={`deals ${guide.slug}`} guide={guide} />}
       {/* Owner pop-up 11-22 9:40 PM: common questions answered from this list, its Updated day and who picks (lazy). */}
       {picksReady(guide.slug) && guide.picks.length > 0 && (QA_CATALOG_GUIDES.includes(guide.slug) || isThemeGuide(guide.slug)) && (
@@ -550,6 +570,8 @@ export function GiftGuideView({ guide, order = "top", hideCount = false, filter 
       {guide.slug !== GIFT_WRAP_GUIDE && <GiftGuideHelpr />}
       {/* V-493 (audit 12-3): a themed guide is a long scroll; Back to top shows after about two screens (lazy). */}
       {isThemeGuide(guide.slug) && <LazyGuideBackToTop />}
+      {/* Fix queue 1203 Q4-13 (V-030): Her, Him, Kids and their price views are just as long, so they get it too. */}
+      {!isThemeGuide(guide.slug) && isOwnerList(guide.slug) && <LazyGuideBackToTop />}
     </article>
   );
 }

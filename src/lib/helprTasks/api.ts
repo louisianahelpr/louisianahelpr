@@ -187,7 +187,8 @@ export async function fetchMyDeliveryStrikes(): Promise<number> {
 export interface RouteStop {
   seq: number;
   task_id: string;
-  kind: "pickup" | "dropoff";
+  /** "return" (FTU-1264, 20261207235500): a delivery the Helpr couldn't finish, going back to the seller's address. */
+  kind: "pickup" | "dropoff" | "return";
   status: "accepted" | "picked_up";
   title: string;
   size: TaskSize;

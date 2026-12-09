@@ -576,6 +576,35 @@ export function useRequestPushPermission() {
 }
 
 /**
+ * JOB-608 (fix queue 12-03 Q4-61): remove the account's OTHER push devices on the server, phones (push_tokens) and
+ * browsers (push_subscriptions), so a device that was logged out stops getting this account's pushes. "Log out
+ * everywhere" keeps none; a password reset keeps this device, which stays signed in. Never throws: sign-out and the
+ * reset go on regardless, and a failure is reported. A server without the RPC yet (PGRST202) is not an error.
+ */
+export async function revokePushDevices(keep: "none" | "this_device"): Promise<void> {
+  try {
+    let keepToken: string | undefined;
+    let keepEndpoint: string | undefined;
+    if (keep === "this_device") {
+      const endpoint = await currentWebPushEndpointOnUse();
+      // Could not read this browser's subscription: removing "all but none" would cut this browser off too.
+      if (endpoint === undefined) return;
+      // Same on a phone that has not registered in this session yet: its own token is unknown, so keeping "none" would
+      // remove this phone's row too. Skip, as for an unreadable browser endpoint.
+      if (isNativePlatform && !currentDeviceToken) return;
+      keepEndpoint = endpoint ?? undefined;
+      keepToken = currentDeviceToken ?? undefined;
+    }
+    const { error } = await supabase.rpc("revoke_push_devices", { p_keep_token: keepToken, p_keep_endpoint: keepEndpoint });
+    if (error && error.code !== "PGRST202") {
+      report(error, { severity: "warning", tags: { area: "push", op: "revokePushDevices" } });
+    }
+  } catch (err) {
+    report(err, { severity: "warning", tags: { area: "push", op: "revokePushDevices" } });
+  }
+}
+
+/**
  * Remove this device's push token for the signing-out user. Call on sign-out.
  *
  * Deletes by (user_id, token) when this session saw the device token, so
@@ -590,32 +619,6 @@ export function useRequestPushPermission() {
  * with no trace. Surface both a returned Supabase `error` and any thrown
  * exception to monitoring, then let sign-out proceed regardless.
  */
-/**
- * JOB-608 (fix queue 12-03 Q4-61): remove the account's OTHER push devices on the server, phones (push_tokens) and
- * browsers (push_subscriptions), so a device that was logged out stops getting this account's pushes. "Log out
- * everywhere" keeps none; a password reset keeps this device, which stays signed in. Never throws: sign-out and the
- * reset go on regardless, and a failure is reported. A server without the RPC yet (PGRST202) is not an error.
- */
-export async function revokePushDevices(keep: "none" | "this_device"): Promise<void> {
-  try {
-    let keepToken: string | undefined;
-    let keepEndpoint: string | undefined;
-    if (keep === "this_device") {
-      const endpoint = await currentWebPushEndpointOnUse();
-      // Could not read this browser's subscription: removing "all but none" would cut this browser off too.
-      if (endpoint === undefined) return;
-      keepEndpoint = endpoint ?? undefined;
-      keepToken = currentDeviceToken ?? undefined;
-    }
-    const { error } = await supabase.rpc("revoke_push_devices", { p_keep_token: keepToken, p_keep_endpoint: keepEndpoint });
-    if (error && error.code !== "PGRST202") {
-      report(error, { severity: "warning", tags: { area: "push", op: "revokePushDevices" } });
-    }
-  } catch (err) {
-    report(err, { severity: "warning", tags: { area: "push", op: "revokePushDevices" } });
-  }
-}
-
 export async function unregisterPushOnSignOut(userId: string) {
   try {
     // WEB SIGN-OUT MUST NEVER TOUCH NATIVE TOKENS.

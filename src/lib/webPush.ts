@@ -91,12 +91,6 @@ export async function subscribeWebPush(): Promise<WebPushSyncResult> {
 }
 
 /**
- * Sign-out: delete this browser's row (while the session still exists, so the
- * signed-in caller's unregister_push_subscription call is allowed) and drop the browser subscription, so
- * the next person to sign in on this browser is never sent the last one's
- * notifications. Never throws; never blocks sign-out.
- */
-/**
  * JOB-608: this browser's push endpoint, so a password reset keeps this browser while it removes the others. null
  * when this browser has no subscription; undefined when it could not tell (then nothing is removed).
  */
@@ -112,6 +106,12 @@ export async function currentWebPushEndpoint(): Promise<string | null | undefine
   }
 }
 
+/**
+ * Sign-out: delete this browser's row (while the session still exists, so the
+ * signed-in caller's unregister_push_subscription call is allowed) and drop the browser subscription, so
+ * the next person to sign in on this browser is never sent the last one's
+ * notifications. Never throws; never blocks sign-out.
+ */
 export async function removeWebPushSubscription(): Promise<void> {
   if (!hasWebPushApis()) return;
   try {

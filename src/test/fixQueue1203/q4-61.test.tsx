@@ -19,6 +19,13 @@
  * @mutate src/components/notificationPanel/arrivalGate.ts |   if (!prefs \|\| !prefs.push_enabled) return false; |   if (!prefs) return false;
  * @mutate src/components/notificationPanel/arrivalGate.ts |   if (typeof document === "undefined" \|\| document.visibilityState !== "visible") return false; |   if (typeof document === "undefined") return false;
  * @mutate src/components/notificationPanel/arrivalGate.ts |   if (QUIET_ARRIVAL_TYPES.has(n.type)) return false; |
+ * @mutate src/components/notificationPanel/arrivalAlert.ts |   if (isNativePlatform) return true; |
+ * @mutate src/components/notificationPanel/arrivalGate.ts |   return categoryAllows(n, prefs, lookups); |   return true;
+ * @mutate src/components/notificationPanel/arrivalCategory.ts |   if (reminder && reminder.always_on === true) return true; |
+ * @mutate src/components/notificationPanel/arrivalCategory.ts |   if (reminder && reminder.pref_column) return prefs[reminder.pref_column] === true; |
+ * @mutate src/components/notificationPanel/arrivalCategory.ts |   if (n.type === "info" && n.title === "Test from Helpr") return true; |
+ * @mutate src/components/job-card/RunningLateSheet.tsx | an alert right away with your new arrival time. | a message right away.
+ * @mutate src/lib/nativePush.ts |       if (isNativePlatform && !currentDeviceToken) return; |
  * @mutate src/lib/authSignOut.ts |     if (userId && push && options.scope === "global") await push.revokePushDevices("none");\n |
  * @mutate supabase/migrations/20261209214121_q4_61_test_push_checks_the_device.sql |   ELSIF NEW.type = 'info' AND NEW.title = 'Test from Helpr' THEN |   ELSIF false THEN
  * @mutate src/components/notificationPreferences/useSendTestPush.ts |       if (devices > 0 && !pushHeld) { |       if (devices > 0) {
@@ -35,6 +42,15 @@ import type { Notification } from "@/components/notificationPanel/types";
 
 const h = vi.hoisted(() => ({
   prefs: { push_enabled: true, quiet_start: null as string | null, quiet_end: null as string | null } as Record<string, unknown> | null,
+  native: false,
+  typeMap: [
+    { type: "application", pref_column: "job_applications" }, { type: "work_status", pref_column: "work_status" },
+    { type: "job_updates", pref_column: "job_updates" }, { type: "info", pref_column: "work_status" },
+  ] as { type: string; pref_column: string | null }[],
+  reminders: [
+    { kind: "running_late", always_on: true, pref_column: null, match_type: "job_updates", match_title: "Running late", match_message_like: null },
+    { kind: "start_soon", always_on: false, pref_column: "remind_start_soon", match_type: "job_updates", match_title: "Starting soon", match_message_like: "%starts in%" },
+  ] as Record<string, unknown>[],
   rpc: vi.fn(),
   inserts: [] as unknown[],
   invoke: vi.fn(),
@@ -44,12 +60,18 @@ const h = vi.hoisted(() => ({
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 vi.mock("@/lib/pushNotifications", () => ({ showLocalNotification: h.showLocal, getPushPermission: () => "granted" }));
+vi.mock("@/lib/nativeInit", () => ({ get isNativePlatform() { return h.native; } }));
 vi.mock("@/integrations/supabase/client", () => {
-  const chain: Record<string, unknown> = {};
-  for (const m of ["select", "eq"]) chain[m] = () => chain;
-  chain.maybeSingle = async () => ({ data: h.prefs, error: null });
-  chain.insert = (row: unknown) => { h.inserts.push(row); return { select: async () => ({ data: [{ id: "m1" }], error: null }) }; };
-  return { supabase: { from: () => chain, rpc: (...a: unknown[]) => h.rpc(...a), functions: { invoke: (...a: unknown[]) => h.invoke(...a) } } };
+  const from = (table: string) => {
+    const rows = () => (table === "notification_type_pref_map" ? h.typeMap : table === "job_reminder_types" ? h.reminders : []);
+    const chain: Record<string, unknown> = {};
+    for (const m of ["select", "eq"]) chain[m] = () => chain;
+    chain.then = (ok: (v: unknown) => unknown) => Promise.resolve({ data: rows(), error: null }).then(ok);
+    chain.maybeSingle = async () => ({ data: h.prefs, error: null });
+    chain.insert = (row: unknown) => { h.inserts.push(row); return { select: async () => ({ data: [{ id: "m1" }], error: null }) }; };
+    return chain;
+  };
+  return { supabase: { from, rpc: (...a: unknown[]) => h.rpc(...a), functions: { invoke: (...a: unknown[]) => h.invoke(...a) } } };
 });
 
 const ROOT = resolve(__dirname, "..", "..", "..");
@@ -74,7 +96,8 @@ const note = (over: Partial<Notification> = {}): Notification => ({
 
 let chimes = 0;
 beforeEach(() => {
-  h.prefs = { push_enabled: true, quiet_start: null, quiet_end: null };
+  h.prefs = { push_enabled: true, quiet_start: null, quiet_end: null, job_applications: true, work_status: true, job_updates: true, remind_start_soon: true };
+  h.native = false;
   h.rpc.mockReset();
   h.inserts.length = 0;
   h.showLocal.mockReset();
@@ -159,6 +182,9 @@ describe("JOB-610: Running late reaches the poster", () => {
     expect(h.rpc).toHaveBeenCalledWith("helper_running_late", { p_job_id: "j1", p_minutes: 20 });
     expect(h.inserts).toHaveLength(0);
     expect(toast).toHaveBeenCalledWith("Sent to Lexi.");
+    // The sheet line says what the poster now gets: helper_running_late's notice carries the arrival time.
+    expect(code("src/components/job-card/RunningLateSheet.tsx")).toContain('`${first || "They"} get${first ? "s" : ""} an alert right away with your new arrival time.`');
+    expect(newest("helper_running_late").body).toContain("'\". They expect to arrive around ' || v_at || '.'");
     expect(vi.mocked(toast).mock.calls.flat().join(" ")).not.toMatch(/knows/);
   });
 
@@ -233,6 +259,37 @@ describe("JOB-607 / FTU-0498: the website's arrival alert", () => {
     expect(code("src/components/inbox/InboxButton.tsx")).toContain("m.holdArrivalAlerts((path) => navigate(path))");
   });
 
+  it("JOB-607: in the iPhone/Android app the push listener owns the toast; the page only chimes", async () => {
+    h.native = true;
+    expect(await run(note())).toBe(true);
+    expect(chimes).toBe(1);
+    expect(toast).not.toHaveBeenCalled();
+    h.native = false;
+    expect(await run(note())).toBe(true);
+    expect(toast).toHaveBeenCalledTimes(1);
+  });
+
+  it("FTU-0498: a row whose own switch is off does not chime or pop up, with Push on", async () => {
+    h.prefs = { ...h.prefs, job_applications: false };
+    expect(await run(note())).toBe(false);
+    expect(chimes).toBe(0);
+    expect(toast).not.toHaveBeenCalled();
+    // Another category with its switch on still does.
+    expect(await run(note({ type: "work_status", title: "Helpr started" }))).toBe(true);
+    // A switchable job reminder follows its own remind_* switch, not the category.
+    h.prefs = { ...h.prefs, job_updates: true, remind_start_soon: false };
+    expect(await run(note({ type: "job_updates", title: "Starting soon", message: "Mow starts in 1 hour." }))).toBe(false);
+    h.prefs = { ...h.prefs, job_updates: false, remind_start_soon: true };
+    expect(await run(note({ type: "job_updates", title: "Starting soon", message: "Mow starts in 1 hour." }))).toBe(true);
+    // An always-on reminder (Running late) comes through with its category off.
+    expect(await run(note({ type: "job_updates", title: "Running late", message: "x" }))).toBe(true);
+    // Any other job update follows the category, which is off now.
+    expect(await run(note({ type: "job_updates", title: "Job updated", message: "x" }))).toBe(false);
+    // The member's own test push checks the device only.
+    h.prefs = { ...h.prefs, work_status: false };
+    expect(await run(note({ type: "info", title: "Test from Helpr", message: "x" }))).toBe(true);
+  });
+
   it("JOB-607: the website's quiet hours are the push's quiet hours (same code)", () => {
     const body = (f: string) => readFileSync(resolve(ROOT, f), "utf8").slice(readFileSync(resolve(ROOT, f), "utf8").indexOf("// Parse a Postgres"))
       .replace(/;/g, "").replace(/'/g, '"').replace(/\s+/g, " ");
@@ -255,6 +312,12 @@ describe("JOB-608: Log out everywhere and a password reset stop the other device
     const native = code("src/lib/nativePush.ts");
     expect(native).toContain('supabase.rpc("revoke_push_devices", { p_keep_token: keepToken, p_keep_endpoint: keepEndpoint })');
     expect(native).toContain("if (endpoint === undefined) return;");
+    // A phone that has not registered this session keeps its own row (its token is unknown).
+    expect(native).toContain("if (isNativePlatform && !currentDeviceToken) return;");
+    // The old doc comments still sit directly above their own functions.
+    const raw = (f: string) => readFileSync(resolve(ROOT, f), "utf8");
+    expect(raw("src/lib/nativePush.ts")).toMatch(/exception to monitoring, then let sign-out proceed regardless\.\n \*\/\nexport async function unregisterPushOnSignOut/);
+    expect(raw("src/lib/webPush.ts")).toMatch(/notifications\. Never throws; never blocks sign-out\.\n \*\/\nexport async function removeWebPushSubscription/);
     expect(newest("revoke_push_devices").body).toMatch(/DELETE FROM public\.push_subscriptions\s+WHERE user_id = v_uid/);
     expect(newest("push_token_one_account").body).toContain("DELETE FROM public.push_tokens WHERE token = NEW.token AND user_id <> NEW.user_id;");
   });

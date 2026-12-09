@@ -1,4 +1,5 @@
 import { report } from "@/lib/errorLogger";
+import { isNativePlatform } from "@/lib/nativeInit";
 import { notificationDestination } from "./notificationDestination";
 import { arrivalMayAlert } from "./arrivalGate";
 import type { Notification } from "./types";
@@ -47,11 +48,14 @@ export function alertNotificationArrival(n: Notification): void {
   arrivalAlerted(n).catch((err: unknown) => report(err, { severity: "warning", tags: { area: "notifications", op: "arrivalAlert" } }));
 }
 
-/** Resolves true when it chimed and showed the toast (the realtime listener does not wait on it). */
+/** Resolves true when it chimed (and, on the website, showed the toast). The realtime listener does not wait on it. */
 export async function arrivalAlerted(n: Notification): Promise<boolean> {
   if (!(await arrivalMayAlert(n))) return false;
   chime();
   if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+  // JOB-607: in the iPhone/Android app the push listener (nativePush.ts pushNotificationReceived) already shows this
+  // toast when the push lands with the app open, so a second one here would make every notice arrive twice.
+  if (isNativePlatform) return true;
   // The same toast the app shows for a push that lands while it is open (nativePush.ts), in the reader's language.
   const [{ toast }, { t, getLang }, { noticeInSpanish }] = await Promise.all([
     import("sonner"), import("@/lib/i18n/language"), import("@/lib/i18n/noticeEs"), import("@/lib/i18n/enNotifications"),

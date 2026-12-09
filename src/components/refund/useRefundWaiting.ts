@@ -1,6 +1,7 @@
 import { useContext, useEffect, useState } from "react";
 import { QueryClientContext } from "@tanstack/react-query";
 import { report } from "@/lib/errorLogger";
+import { loadModule, untilReload } from "@/lib/loadModule";
 
 /**
  * JOB-287 (audit 12-03): whether a refund request on this job waits for the Helpr's answer. While it does,
@@ -15,7 +16,10 @@ import { report } from "@/lib/errorLogger";
  * import put refundRequests (12 KB raw) in signed-in-shared, which every signed-in first screen downloads: /home went
  * 294 -> 297 KB gz over its critical-path budget, and notDeployedYet dragged home-schedule-reads onto /home's path.
  */
-const fetchLatestRefundRequest = (jobId: string) => import("@/lib/refundRequests").then((m) => m.fetchLatestRefundRequest(jobId));
+// Loaded alone, then called (dynamicImportThenDoesNoWork). An empty module (a recovery reload is on its way) waits on
+// untilReload(), so the card keeps its Approve as before and the reload brings the read back.
+const refundRequestsModule = () => loadModule(() => import("@/lib/refundRequests"));
+const fetchLatestRefundRequest = async (jobId: string) => ((await refundRequestsModule()) ?? (await untilReload())).fetchLatestRefundRequest(jobId);
 export function useRefundWaiting(jobId: string, enabled: boolean): boolean {
   const client = useContext(QueryClientContext);
   const [waiting, setWaiting] = useState(false);

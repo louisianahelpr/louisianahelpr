@@ -137,7 +137,7 @@ export const enJobPoster = {
   "jp.adminPayStuck.theHelpr": "the Helpr",
   "jp.adminPayStuck.thisJob": "this job",
   // JOB-563 review: Manual Override offers no Re-open when the money can't follow (refunded, paid out, or held for a Helpr).
-  "jp.adminOverrideNoReopen": "There's no Re-open here because this job's money was refunded or paid out, or is held for its Helpr. The poster can post it again as a new job.",
+  "jp.adminOverrideNoReopen": "There's no Re-open here because this job's money was refunded or paid out, or is held for its Helpr. The person who posted it can post it again as a new job.",
 } as const;
 
 addEnglish(enJobPoster);

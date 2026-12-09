@@ -69,7 +69,7 @@ export function MeetupTips({ side }: { side: "buyer" | "seller" }) {
   useLanguage();
   return (
     <div className="text-ds-14 text-muted-foreground" data-meetup-tips="">
-      <p className="font-medium text-foreground">{t("dbk.door")}</p>
+      <p className="font-medium text-foreground" data-meetup-tips-head="">{t("dbk.door")}</p>
       <ul className="mt-1 list-disc space-y-0.5 pl-4">
         <li>{t("dbk.meet.daylight")}</li>
         <li>{t("dbk.bringSomeone")}</li>

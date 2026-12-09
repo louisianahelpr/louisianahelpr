@@ -251,7 +251,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
         onProblem={refundRequests && items > 0 ? () => { setOpen(true); goToRefund(); } : undefined} onWasThere={problem ? undefined : () => { setOpen(true); setProblemOpen(true); }}
         talk={cancelled ? undefined : <OrderTalkButton orderId={order.orderId} side={order.side} trade={trade} free={isFreeClaim(order)} quiet />} place={<PickupAddresses lines={order.lines} />}
         onAction={() => {
-          if (reviewNext) markReviewPrompt(order.orderId);
+          if (reviewNext) markReviewPrompt(view.orderId);
           setOpen(true);
           const what = view.action === "I got it" ? "gotIt" : view.action === "It wasn't delivered" ? "notDelivered" : null;
           setAskFor(what ? (a) => ({ what, n: (a?.n ?? 0) + 1 }) : null);

@@ -17,7 +17,7 @@
  * @mutate src/lib/declutter/setupHelpr.ts | raw.status === "handed_over" \|\| raw.status === "refunded" ? raw.status : "paid" | raw.status === "handed_over" ? "handed_over" : "paid"
  * @mutate src/components/declutter/useReviewAction.ts |   return Number.isFinite(handedAt) && handedAt + REVIEW_WINDOW_MS > now; |   return Number.isFinite(handedAt);
  * @mutate src/components/declutter/useReviewAction.ts |   if (!on \|\| mine.data !== false) return false; |   if (!on) return false;
- * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           if (reviewNext) markReviewPrompt(order.orderId);\n |
+ * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           if (reviewNext) markReviewPrompt(view.orderId);\n |
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx | view={reviewNext ? { ...view, action: REVIEW_ACTION } : view} | view={view}
  * @mutate supabase/migrations/20261209200500_q4_54_no_show_notice_and_refunded_helpr.sql |   IF FOUND AND o.status = 'refunded'\n | IF false\n
  */
@@ -207,7 +207,7 @@ describe("Q4-54 Declutter free items and donations", () => {
     expect(off.result.current).toBe(false);
     const views = src("src/components/declutter/DeclutterHandoverViews.tsx");
     expect(views).toContain("view={reviewNext ? { ...view, action: REVIEW_ACTION } : view}");
-    expect(views).toContain("if (reviewNext) markReviewPrompt(order.orderId);");
+    expect(views).toContain("if (reviewNext) markReviewPrompt(view.orderId);");
     expect(views).toMatch(/useReviewAction\(order\.orderId, !!view && !view\.action && view\.facts\.done && !view\.facts\.checkOpen && !view\.facts\.cancelled && !problem && !refundStatus && !fullRefund/);
     expect(src("src/components/declutter/BuyingOrders.tsx")).toContain('"Leave a review": "dbuy.act.review"');
     expect(esDeclPanels["dbuy.act.review"]).toBe("Dejar una reseña");

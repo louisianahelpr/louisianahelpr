@@ -37,6 +37,7 @@
  * @mutate src/components/admin/AdminDeclutter.tsx |       <DeclutterWaitingOrdersCard includeTest={showTest} />\n |
  */
 import { readFileSync } from "node:fs";
+import { readdirSync } from "@/test/helpers/trackedFiles";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
@@ -164,8 +165,11 @@ describe("fix queue 12-03 Q1-06", () => {
     expect(free).not.toContain("close_reason = 'buyer_no_show'");
     // The dead trigger and its function are gone.
     expect(DEFS.has("declutter_free_pause_on_no_show")).toBe(false);
-    const mig = readFileSync(join(process.cwd(), "supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql"), "utf8");
-    expect(blankSqlComments(mig)).toContain("DROP TRIGGER IF EXISTS trg_declutter_orders_free_pause_on_no_show ON public.declutter_orders;");
+    // Q4-54: found by content, not pinned by name (20261209200500 restated declutter_report_no_show from that file).
+    const migDir = join(process.cwd(), "supabase/migrations");
+    const drops = readdirSync(migDir).filter((f) => f.endsWith(".sql"))
+      .filter((f) => blankSqlComments(readFileSync(join(migDir, f), "utf8")).includes("DROP TRIGGER IF EXISTS trg_declutter_orders_free_pause_on_no_show ON public.declutter_orders;"));
+    expect(drops).toHaveLength(1);
     // The first-miss notice to a free asker speaks of the giver and the pause, not a sale.
     const noShow = body("declutter_report_no_show");
     expect(noShow).toContain("IF o.paid_with = 'free' THEN");

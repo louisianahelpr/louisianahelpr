@@ -19,7 +19,7 @@
  *  5. ShopDailyCap: an emptied box removes a saved limit only as the named
  *     "Remove limit" action, sending NULL (should-fix 3).
  *
- * @mutate src/components/shops/ShopItemEditor.tsx | toast.success(next === "live" ? "Saved. It's still on your shop." : | toast.success(next === "nope" ? "Saved. It's still on your shop." :
+ * @mutate src/components/shops/ShopItemEditor.tsx | toast.success(next === "live" ? wordInLang("sed.ie.savedLive", | toast.success(next === "nope" ? wordInLang("sed.ie.savedLive",
  * @mutate src/components/shops/ShopItemsSection.tsx |       ) : items.isError && !items.data ? ( |       ) : items.isError ? (
  * @mutate src/components/shops/ShopItemsSection.tsx |           <Button type="button" variant="outline" size="sm" onClick={() => void items.refetch()} disabled={items.isFetching}> |           <Button type="button" variant="outline" size="sm" onClick={() => undefined} disabled={items.isFetching}>
  * @mutate src/components/shops/ShopItemsSection.tsx |             <p className="text-ds-13">{t("sed.it.gone")}</p> |             <p className="text-ds-13">Loading…</p>
@@ -426,7 +426,7 @@ describe("ShopItemEditor", () => {
   });
 
   // Launch pass 1: a service or rental asks for notice; made goods keep "make it".
-  // @mutate src/components/shops/ShopItemEditor.tsx | {d.kind === "service" \|\| d.kind === "rental" ? "Days' notice you need" : "Days you need to make it"} | {"Days you need to make it"}
+  // @mutate src/components/shops/ShopItemEditor.tsx | {d.kind === "service" \|\| d.kind === "rental" ? wordInLang("sed.ie.noticeDays", "Days' notice you need") : | {false ? wordInLang("sed.ie.noticeDays", "Days' notice you need") :
   it("a service's days box asks for notice, not days to make it", () => {
     renderWith(<ShopItemEditor ownerId="u1" item={item({ status: "draft", kind: "service", subtype: "home_service" })} onCreated={() => {}} onDone={() => {}} />);
     expect(screen.getByLabelText("Days' notice you need")).toBeTruthy();

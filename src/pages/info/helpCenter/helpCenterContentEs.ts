@@ -16,6 +16,7 @@ import { identityCheckOn } from "@/lib/identityCheckSwitch";
 import { ON_MY_WAY_LEAD_MS } from "@/lib/onMyWayWindow";
 import {
   APPROVAL_WINDOW_HOURS,
+  REVISION_AND_DISPUTE_WINDOW_HOURS,
   STANDARD_PAYOUT_DAYS_AFTER_APPROVAL,
 } from "../../../../supabase/functions/_shared/escrowTiming";
 import { STANDARD_PAYOUT_WINDOW_DAYS } from "@/lib/payoutTiming";
@@ -117,8 +118,8 @@ export const COMMON_PROBLEMS_ES: readonly CommonProblem[] = [
     title: "No estoy conforme con el trabajo",
     steps: [
       `No toque ${RELEASE_ACTION_ES}. En el trabajo, toque ${NOT_RIGHT_LABEL_ES} y describa lo que hay que volver a hacer; puede agregar fotos.`,
-      `El Helpr tiene tiempo para arreglarlo, y el dinero sigue retenido. Usted tiene ${APPROVAL_WINDOW_HOURS} horas desde que el trabajo se marca como terminado para aprobarlo o pedir un cambio.`,
-      `Si todavía no está bien cuando se acabe ese tiempo, abra una disputa desde la tarjeta del trabajo y nuestro equipo decide; el dinero sigue retenido hasta entonces. ¿Ya lo aprobó? Un trabajo de un solo Helpr está cubierto por la Garantía Helpr durante ${GUARANTEE_RULES.claimWindowHours} horas después de terminado: abra el trabajo y toque ${NOT_DONE_RIGHT_ES}.`,
+      `Usted tiene ${APPROVAL_WINDOW_HOURS} horas desde que el trabajo se marca como terminado para aprobarlo o pedir un cambio, y el dinero sigue retenido. Si pide un cambio, el Helpr tiene ${REVISION_AND_DISPUTE_WINDOW_HOURS} horas para arreglarlo, y luego usted tiene ${REVISION_AND_DISPUTE_WINDOW_HOURS} horas para aceptar el arreglo o abrir una disputa.`,
+      `Si todavía no está bien, abra una disputa desde la tarjeta del trabajo y nuestro equipo decide; el dinero sigue retenido hasta entonces. ¿Ya lo aprobó? Un trabajo de un solo Helpr está cubierto por la Garantía Helpr durante ${GUARANTEE_RULES.claimWindowHours} horas después de terminado: abra el trabajo y toque ${NOT_DONE_RIGHT_ES}.`,
     ],
   },
   {
@@ -195,12 +196,26 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
         a: "Publique su trabajo gratis y ponga su precio. Los vecinos se postulan, usted ve quién se postuló y chatea, y luego contrata a quien quiera. Usted paga al contratar (con tarjeta) o al publicar (por banco), y Louisiana Helpr guarda el dinero hasta que usted apruebe el trabajo.",
       },
       {
+        q: "¿Cómo encuentro trabajo?",
+        a: `Regístrese gratis y abra Trabajos para ver trabajos cerca de usted. Cada trabajo muestra su pago después de las tarifas, así que sabe cuánto va a recibir antes de postularse. Toque Postularme en el que quiera. La persona que lo publicó chatea con quienes se postularon y contrata a uno. Cuando aprueba el trabajo terminado, se le paga ${STANDARD_PAYOUT_PHRASE_ES}.`,
+      },
+      {
         q: "¿Qué es Declutter?",
         a: "Vecinos que venden sus propias cosas usadas de la casa a precios de venta de garaje. Cada publicación dice cómo puede recibirlo: recoger en el porche, en un lugar seguro o con entrega.",
       },
       {
         q: "¿Cuánto cuesta?",
         a: "Unirse, ver los trabajos y publicar un trabajo es gratis. Cualquier cargo se muestra antes de pagar. La lista completa está en nuestra página de Tarifas (louisianahelpr.com/fees).",
+      },
+      {
+        q: "¿Es seguro?",
+        get a() {
+          return `Su dinero queda retenido hasta que usted aprueba el trabajo (en Declutter, hasta que la venta es final), así que nadie cobra por un trabajo que no se hizo.${identityCheckOn() ? " Verificamos la identificación de cada persona una sola vez: cuando le envía una oferta a un Helpr, cuando la contratan o cuando toma una entrega." : ""} Puede reportar o bloquear a cualquiera desde su perfil o desde el chat, y revisamos cada reporte. Más en nuestra página de Seguridad (louisianahelpr.com/safety).`;
+        },
+      },
+      {
+        q: "Vine de una publicación de un sorteo en Facebook. ¿Qué es este sitio?",
+        a: "Esa publicación es de nuestros 25 Days of Louisiana Giveaways, de la página de Facebook de Louisiana Helpr. Este sitio es Louisiana Helpr, donde los vecinos de Luisiana se contratan entre sí para trabajos locales y compran y venden cosas usadas en Declutter. Cómo participar está en la publicación de Facebook. Los sorteos y los negocios locales que dan premios están en louisianahelpr.com/25days.",
       },
       {
         q: "¿Necesito una cuenta para ver los trabajos?",

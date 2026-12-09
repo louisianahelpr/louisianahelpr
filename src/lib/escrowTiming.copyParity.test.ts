@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import {
   APPROVAL_WINDOW_HOURS,
+  REVISION_AND_DISPUTE_WINDOW_HOURS,
 } from "../../supabase/functions/_shared/escrowTiming";
 
 /**
@@ -133,7 +134,8 @@ const EXPECTED: Array<{ file: string; kind: "escrow" | "dispute" | "remind"; cou
   // and STANDARD_PAYOUT_PHRASE, so it produces no literal at all and the
   // derivation test below is what guards it.
   { file: "src/pages/info/helpCenter/helpCenterContent.ts", kind: "dispute", count: 1 },
-  { file: "src/pages/info/legal/CommunitySection.tsx", kind: "dispute", count: 1 },
+  // FTU-0922/FTU-1533 (12-9): the Rules' short version interpolates REVISION_AND_DISPUTE_WINDOW_HOURS now; its one
+  // dispute literal left, and the test below pins that constant to the clocks.
   { file: "src/pages/info/legal/CommunitySection.tsx", kind: "remind", count: 1 },
 ];
 
@@ -231,6 +233,16 @@ describe("escrow/dispute/revision windows — copy must not restate the clock", 
     const revisionHours = Number(
       revisionSql.match(/revision_deadline\s*:=[^;]*interval '(\d+) hours'/)![1],
     );
+    // FTU-0922/FTU-1533: the constant copy now derives from must equal all three clocks, the poster's 72h to accept
+    // a delivered fix (create-payment's revision_acceptance_deadline) included.
+    const acceptanceHours = Number(
+      repoFile("supabase/functions/create-payment/index.ts").match(
+        /const acceptanceDeadline = new Date\(now\.getTime\(\) \+ (\d+) \* 60 \* 60 \* 1000\)/,
+      )?.[1] ?? NaN,
+    );
+    expect(REVISION_AND_DISPUTE_WINDOW_HOURS, "REVISION_AND_DISPUTE_WINDOW_HOURS vs the dispute trigger").toBe(disputeHours);
+    expect(REVISION_AND_DISPUTE_WINDOW_HOURS, "REVISION_AND_DISPUTE_WINDOW_HOURS vs set_revision_deadline").toBe(revisionHours);
+    expect(REVISION_AND_DISPUTE_WINDOW_HOURS, "REVISION_AND_DISPUTE_WINDOW_HOURS vs create-payment's acceptance deadline").toBe(acceptanceHours);
     expect(
       revisionHours,
       "the revision window and the dispute window are quoted as one number in copy " +

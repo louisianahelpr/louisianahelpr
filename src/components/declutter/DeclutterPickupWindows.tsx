@@ -28,7 +28,7 @@ import "@/lib/i18n/enDeclBuy";
  * An order (the buyer booking) or an OPEN delivery task (the Helpr accepting it: helpr_task_pickup_windows,
  * 20261028232930, the same chips and the same rule).
  */
-export function PickupSlotPicker({ orderId, taskId, value, onPick, fallback, enabled = true, own = false, helpr = false, current = null, noTimes = null, porch = false, actions = null }: {
+export function PickupSlotPicker({ orderId, taskId, value, onPick, fallback, enabled = true, own = false, helpr = false, current = null, noTimes = null, porch = false, actions = null, free = false }: {
   orderId?: string;
   taskId?: string;
   value: string | null;
@@ -43,6 +43,8 @@ export function PickupSlotPicker({ orderId, taskId, value, onPick, fallback, ena
   enabled?: boolean;
   /** AUD31-83: the seller moving their own Helpr pickup reads "Your pickup times", not "The seller's". */
   own?: boolean;
+  /** FTU-1782: a free claim picks from "The giver's pickup times", not a seller's. */
+  free?: boolean;
   /** DEC-182 reviewer nit: the seller is moving a Helpr's pickup (SellerMoveHelprPickup): "message the Helpr", not the buyer. */
   helpr?: boolean;
   /** AUD31-83: the time booked now, marked among the chips ("now"). */
@@ -104,7 +106,7 @@ export function PickupSlotPicker({ orderId, taskId, value, onPick, fallback, ena
   const chosenDay = days.find((d) => d.ymd === dayPick) ?? days.find((d) => d.slots.some((s) => s.iso === value)) ?? days[0];
   return (
     <div className="space-y-2" data-testid="declutter-slot-picker">
-      <p className="text-xs text-muted-foreground">{own ? t("dpk.w.own") : t("dpk.w.seller")}: {windowsSummary(q.data?.windows ?? [])}
+      <p className="text-xs text-muted-foreground">{own ? t("dpk.w.own") : t(free ? "dpk.w.giver" : "dpk.w.seller")}: {windowsSummary(q.data?.windows ?? [])}
         {/* DEC-182: the seller sees the buyer's 7-day deadline their move must beat. */}
         {own && !taskId && q.data?.latestPickupAt ? ` · ${t("dbk.before", { by: formatDeadline(q.data.latestPickupAt) })}` : null}</p>
       <div className="flex flex-wrap gap-2" role="group" aria-label={t("dpk.w.dayAria")}>

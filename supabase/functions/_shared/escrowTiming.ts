@@ -32,6 +32,14 @@
 export const APPROVAL_WINDOW_HOURS = 24;
 
 /**
+ * FTU-0922/FTU-1533: the 72h fix-and-dispute windows, for copy. The clocks themselves are set elsewhere:
+ * set_revision_deadline (revision_deadline, the Helpr's time to fix), create-payment's revision delivery
+ * (revision_acceptance_deadline, the poster's time to accept the fix or open a dispute) and the dispute trigger
+ * (dispute_deadline). src/lib/escrowTiming.copyParity.test.ts reads all three and fails if any stops equalling this.
+ */
+export const REVISION_AND_DISPUTE_WINDOW_HOURS = 72;
+
+/**
  * STANDARD PAY: the payout transfer fires this many days after the poster
  * APPROVES the work (owner 2026-10-23; the 3 days are Q202's card-dispute
  * buffer). The paid instant payout (instant-payout, _shared/instantPayoutFee.ts)

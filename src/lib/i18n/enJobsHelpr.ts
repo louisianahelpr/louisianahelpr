@@ -279,6 +279,8 @@ export const enJobsHelpr = {
   "jh.a.saveHint": "Tap Save availability to keep your weekly hours. Available right now and Show me in Helprs near you save as soon as you flip them.",
   // Fix queue 12-03 Q3-24 (FTU-0366): the apply step's payout line is about jobs, not sales.
   "jh.ap.payoutLater": "When you accept your first job, you'll set up where to get paid.",
+  // Fix queue 1203 V-338: what the Available right now switch does before today's hours start.
+  "jh.a.startsAtTurnOn": "Turn on to say you can take a job today. It turns off on its own at {time}.",
 } as const;
 
 addEnglish(enJobsHelpr);

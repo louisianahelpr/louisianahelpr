@@ -18,6 +18,9 @@
  * @mutate src/components/profile/accountStanding.ts |   if (status === "final_warning" && !placed.some((p) => p.idx >= p.ladder.finalIdx)) { |   if (false) {
  * @mutate src/components/profile/accountStanding.ts |   rungKeys: ["acct.rungPosterCancel1b", "acct.rungPosterCancel2", "acct.rungTopPause"], |   rungKeys: ["acct.rungPosterCancel1", "acct.rungPosterCancel2", "acct.rungPosterCancel3"],
  * @mutate src/components/profile/WarningsTab.tsx |             {t("acct.strikesNoExpiry")} |             {null}
+ * @mutate src/components/profile/WarningsTab.tsx | violations.length > 0 && declutterStrikeEnds.length === 0 ? t("acct.goodBodyHasHistory") | false ? t("acct.goodBodyHasHistory")
+ * @mutate src/components/profile/credentialsTab/ExpiringSoonNotice.tsx |   return ms > 0 && ms <= SOON_MS; |   return ms > 0;
+ * @mutate src/components/profile/accountStanding.ts |     if (!suspendedNow && ONLY_WHILE_SUSPENDED.has(v.violation_type)) continue; |     if (false) continue;
  */
 import { describe, expect, it, vi, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
@@ -54,6 +57,8 @@ import { YouCard } from "@/components/profile/profileLanding/YouCard";
 import { CredentialCard } from "@/components/profile/credentialsTab/CredentialCard";
 import { CredentialsLoading } from "@/components/profile/credentialsTab/CredentialsLoadFailed";
 import { KIND_NOUN, KIND_NOUN_TITLE } from "@/components/profile/credentialsTab/credentialKinds";
+import { ExpiringSoonNotice } from "@/components/profile/credentialsTab/ExpiringSoonNotice";
+import { formatShortDate } from "@/lib/format";
 import type { Profile } from "@/pages/profile/types";
 
 const ROOT = resolve(__dirname, "../../..");
@@ -245,7 +250,7 @@ describe("Q3-03 You, profiles, settings", () => {
     expect(review.container.textContent).not.toMatch(/Attach your professional license, then send it/);
     cleanup();
     const verified = render(<CredentialCard {...props} state="verified" expiresAt="2027-03-01T12:00:00Z" />);
-    expect(verified.container.textContent).toMatch(/Verified\. Your badge shows on your profile until Mar 1, 2027\./);
+    expect(verified.container.textContent).toMatch(/Verified\. It counts for licensed jobs until Mar 1, 2027\./);
     cleanup();
 
     const loading = render(<MemoryRouter><CredentialsLoading onBack={() => {}} /></MemoryRouter>);
@@ -262,6 +267,12 @@ describe("Q3-03 You, profiles, settings", () => {
     expect(why).toContain('"Licensed pros only"');
     expect(why).toContain('"Licensed & insured only"');
     expect(why).toContain("Insurance alone doesn't open either.");
+    // FTU-0658 (review 3): nothing removes the badge at expiry; get_user_credential_tier stops counting it for jobs.
+    expect(why).toMatch(/Each one counts for these jobs until the expiry date on it\.$/);
+    expect(why).not.toMatch(/badge/i);
+    expect(esAccount["cred.whyItMatters"]).toMatch(/Cada uno cuenta para estos trabajos hasta la fecha de vencimiento que tiene\.$/);
+    expect(esAccount["cred.whyItMatters"]).not.toMatch(/insignia/i);
+    expect(code("src/components/profile/credentialsTab/CredentialsNotices.tsx")).toContain("Each one counts for these jobs until the expiry date on it.");
     expect(esAccount["cred.whyItMatters"]).toContain("Solo profesionales con licencia");
     expect(code("src/components/profile/credentialsTab/CredentialsNotices.tsx")).toContain('wordInLang("cred.whyItMatters"');
     expect(code("src/components/profile/credentialsTab/CredentialsNotices.tsx")).not.toContain("Proof of license and insurance earns verified badges");
@@ -373,6 +384,127 @@ describe("Q3-03 You, profiles, settings", () => {
       expect(esAccount[k], k).toBeTruthy();
       expect(`${enAccount[k]} ${esAccount[k]}`, k).not.toMatch(/—|admin/);
     }
+  });
+
+  it("FTU-0587 (review 2): Good standing over a history row never says no warnings or violations on record", async () => {
+    // ban_status is back to active, but a low-ratings row is on record: the hero is good, the history row shows.
+    profileBox.value = { ban_status: "active" };
+    const view = wrap(<WarningsTab violations={[row({ violation_type: "low_ratings", action_taken: "warning" })]} loading={false} onBack={() => {}} />);
+    expect(await screen.findByText("Good standing")).toBeTruthy();
+    expect(view.container.textContent).not.toMatch(/No warnings or violations on record/);
+    expect(screen.getByText(enAccount["acct.goodBodyHasHistory"])).toBeTruthy();
+    expect(screen.getByText("Low ratings")).toBeTruthy();
+    cleanup();
+    // A dismissed case reads the same way.
+    profileBox.value = { ban_status: "active" };
+    const dismissed = wrap(<WarningsTab violations={[row({ violation_type: "admin_action", action_taken: "review_dismissed" })]} loading={false} onBack={() => {}} />);
+    expect(await screen.findByText("Good standing")).toBeTruthy();
+    expect(dismissed.container.textContent).not.toMatch(/No warnings or violations on record/);
+    cleanup();
+    // Zero rows keeps the plain sentence.
+    profileBox.value = { ban_status: "active" };
+    wrap(<WarningsTab violations={[]} loading={false} onBack={() => {}} />);
+    expect(await screen.findByText(enAccount["acct.goodBody"])).toBeTruthy();
+    expect(enAccount["acct.goodBodyHasHistory"]).toBe("No penalty right now. Your past record is below.");
+    expect(esAccount["acct.goodBodyHasHistory"]).toBe("Sin sanción por ahora. Su historial está abajo.");
+  });
+
+  it("FTU-0658 (review 2): 30 days before a verified license or insurance expires, the page says to send the new one", () => {
+    const day = 24 * 60 * 60 * 1000;
+    const in10 = new Date(Date.now() + 10 * day).toISOString();
+    const in60 = new Date(Date.now() + 60 * day).toISOString();
+    const past = new Date(Date.now() - 2 * day).toISOString();
+    // License 10 days out shows; insurance 60 days out does not.
+    const soon = render(<ExpiringSoonNotice licenseExpiresAt={in10} insuranceExpiresAt={in60} licVerified insVerified />);
+    expect(soon.container.textContent).toContain(`Your license expires ${formatShortDate(in10)}. Send the new one so you can keep applying to licensed jobs.`);
+    expect(soon.container.textContent).not.toMatch(/Your insurance expires/);
+    cleanup();
+    // Insurance 10 days out shows; a license 60 days out does not.
+    const ins = render(<ExpiringSoonNotice licenseExpiresAt={in60} insuranceExpiresAt={in10} licVerified insVerified />);
+    expect(ins.container.textContent).toContain(`Your insurance expires ${formatShortDate(in10)}. Send the new one so you can keep applying to licensed and insured jobs.`);
+    expect(ins.container.textContent).not.toMatch(/Your license expires/);
+    cleanup();
+    // 60 days out, already past, no date, or not verified: nothing.
+    for (const props of [
+      { licenseExpiresAt: in60, insuranceExpiresAt: in60, licVerified: true, insVerified: true },
+      { licenseExpiresAt: past, insuranceExpiresAt: null, licVerified: true, insVerified: false },
+      { licenseExpiresAt: in10, insuranceExpiresAt: in10, licVerified: false, insVerified: false },
+    ]) {
+      const none = render(<ExpiringSoonNotice {...props} />);
+      expect(none.container.querySelector("[data-credential-expiring]")).toBeNull();
+      cleanup();
+    }
+    // The tab passes the row's expiry dates and verified flags.
+    const tab = code("src/components/profile/CredentialsTab.tsx");
+    expect(tab).toContain("<ExpiringSoonNotice licenseExpiresAt={data.license_expires_at ?? null} insuranceExpiresAt={data.insurance_expires_at ?? null} licVerified={licVerified} insVerified={insVerified} />");
+    for (const k of ["cred.expiresSoonLicense", "cred.expiresSoonInsurance"] as const) {
+      expect(esAccount[k], k).toContain("{date}");
+      expect(`${enAccount[k]} ${esAccount[k]}`, k).not.toMatch(/—/);
+      // FTU-0658 (review 3): the badge is not what lapses; the licensed jobs are.
+      expect(`${enAccount[k]} ${esAccount[k]}`, k).not.toMatch(/badge|insignia/i);
+    }
+  });
+
+  it("FTU-0657 (review 3): the verified line promises licensed jobs until the date, not a badge that comes off", () => {
+    expect(enAccount["cred.verifiedUntil"]).toBe("Verified. It counts for licensed jobs until {date}.");
+    expect(esAccount["cred.verifiedUntil"]).toBe("Verificado. Cuenta para trabajos con licencia hasta el {date}.");
+    expect(code("src/components/profile/credentialsTab/CredentialCard.tsx")).toContain("`Verified. It counts for licensed jobs until ${formatShortDate(expiresAt)}.`");
+  });
+
+  it("FTU-0657 (review 4): verified insurance says it counts only with the license", () => {
+    expect(enAccount["cred.verifiedUntilInsurance"]).toBe("Verified. With your license, it counts for licensed and insured jobs until {date}.");
+    expect(esAccount["cred.verifiedUntilInsurance"]).toBe("Verificado. Con su licencia, cuenta para trabajos con licencia y seguro hasta el {date}.");
+    const props = {
+      kind: "insurance" as const,
+      url: "u1/insurance.pdf",
+      reason: null,
+      draft: undefined,
+      on: true,
+      removing: false,
+      addInputRefs: { current: {} },
+      attachDoc: () => true,
+      setIntent: () => {},
+      discardDraft: () => {},
+      openDoc: () => {},
+      setPullBack: () => {},
+    };
+    const ins = render(<CredentialCard {...props} state="verified" expiresAt="2027-03-01T12:00:00Z" />);
+    expect(ins.container.textContent).toMatch(/Verified\. With your license, it counts for licensed and insured jobs until Mar 1, 2027\./);
+    expect(ins.container.textContent).not.toMatch(/It counts for licensed jobs until/);
+    cleanup();
+    const lic = render(<CredentialCard {...props} kind="license" url="u1/license.pdf" state="verified" expiresAt="2027-03-01T12:00:00Z" />);
+    expect(lic.container.textContent).toMatch(/Verified\. It counts for licensed jobs until Mar 1, 2027\./);
+    cleanup();
+  });
+
+  it("FTU-1630 (review 3): a BanDialog ban that has ended is history, not 'Strike 3 of 3' and a 7-day pause", async () => {
+    const ban = { violation_type: "admin_action", action_taken: "temp_ban", created_at: "2026-10-01T00:00:00Z" };
+    const over = accountStanding([ban], { ban_status: "active" });
+    expect(over.kind).toBe("good");
+    expect("nowKey" in over ? over.nowKey : null).not.toBe("acct.rungTopPause");
+    // Still on: suspended, on the team's own rung, never the cancel ladder's 7-day review.
+    const later = new Date(Date.now() + 20 * 86_400_000).toISOString();
+    const on = accountStanding([ban], { ban_status: "temp_banned", auto_suspended_until: later });
+    expect(on).toMatchObject({ kind: "suspended", type: "admin_action", n: 1, of: 1, nowKey: "acct.rungAdminSuspension", nextKey: null });
+    expect(enAccount["acct.rungAdminSuspension"]).toBe("a suspension");
+    expect(esAccount["acct.rungAdminSuspension"]).toBe("una suspensión");
+    // Another ladder's strike still leads when the ban is over.
+    const withStrike = accountStanding([ban, { violation_type: "cancel_with_helper", action_taken: "warning", created_at: "2026-09-01T00:00:00Z" }], { ban_status: "active" });
+    expect(withStrike).toMatchObject({ kind: "strike", type: "cancel_with_helper", n: 1 });
+    // The page: good standing, with the row in the history below, no pause and no "Strike 3 of 3".
+    profileBox.value = { ban_status: "active" };
+    wrap(<WarningsTab violations={[row({ violation_type: "admin_action", action_taken: "temp_ban", created_at: "2026-10-01T00:00:00Z" })]} loading={false} onBack={() => {}} />);
+    expect(await screen.findByText(enAccount["acct.goodBodyHasHistory"])).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/Strike 3 of 3|7-day pause/);
+    cleanup();
+
+    // Review 4: a ban still running reads "From our team: a suspension." with no "1 of 1 strikes" meter.
+    profileBox.value = { ban_status: "temp_banned", auto_suspended_until: later };
+    const running = wrap(<WarningsTab violations={[row({ violation_type: "admin_action", action_taken: "temp_ban", created_at: "2026-10-01T00:00:00Z" })]} loading={false} onBack={() => {}} />);
+    expect(await screen.findByRole("heading", { name: "Suspended" })).toBeTruthy();
+    expect(screen.getByText(/From our team: a suspension\./)).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/suspension from our team|1 of 1/);
+    expect(running.container.querySelector("[data-strikes-line]")).toBeNull();
   });
 
   it("FTU-1403 (review nit): the business name hint says insurance, not COI", () => {

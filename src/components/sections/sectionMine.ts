@@ -11,6 +11,8 @@ interface SectionMineItem {
   count?: number;
   /** A plain number (Selling: how many items are for sale), drawn quietly. */
   quiet?: number;
+  /** FTU-0174: one short line under the label saying what the list holds. */
+  caption?: string;
 }
 
 export interface SectionMineMenu {

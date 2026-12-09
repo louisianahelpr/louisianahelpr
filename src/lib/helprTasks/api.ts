@@ -98,6 +98,8 @@ export interface TaskView {
   helpr_avatar_url?: string | null;
   helpr_id_verified?: boolean | null;
   helpr_vehicle?: "truck" | "car" | null;
+  /** DEC-207 (20261209160000): deliveries this Helpr has finished (status confirmed), same readers and rule as above. */
+  helpr_deliveries_done?: number | null;
 }
 
 export type CantFinishReason = "wrong_address" | "cant_get_in" | "nobody_there" | "wont_fit" | "cant_finish" | "damaged" | "other";

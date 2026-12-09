@@ -634,4 +634,8 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dpo.rule.porch": "Se le paga 24 horas después de que el comprador toque \"Lo recibí\" o tome su foto de recogida, a menos que pida un reembolso. Si el comprador no dice nada, se le paga unas 48 horas después de lo que pase último: la hora de recogida o su foto del porche. Sin foto del porche, el dinero queda retenido hasta que el comprador confirme.",
   "dpo.rule.seller_delivery": "Se le paga 24 horas después de que el comprador toque \"Lo recibí\", a menos que pida un reembolso. Si usted lo marca como entregado y el comprador no dice nada, se le paga unas 48 horas después.",
   "dpo.rule.delivery": "Se le paga 24 horas después de que el comprador toque \"Lo recibí\", a menos que pida un reembolso. Si el Helpr lo deja y el comprador no dice nada, se le paga unas 48 horas después de la entrega.",
+  // DEC-207 (fix queue 12-03 Q4-11, small call S9).
+  "ddv.q411.doneFirst": "Primera entrega",
+  "ddv.q411.doneOne": "1 entrega hecha",
+  "ddv.q411.doneMany": "{n} entregas hechas",
 };

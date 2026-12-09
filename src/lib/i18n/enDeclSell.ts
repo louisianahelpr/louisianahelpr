@@ -658,6 +658,10 @@ export const enDeclSell = {
   "dpo.rule.porch": "You're paid 24 hours after the buyer taps \"I got it\" or takes their pickup photo, unless they ask for a refund. If the buyer says nothing, you're paid about 48 hours after the later of the pickup time and your porch photo. With no porch photo, the money stays held until the buyer confirms.",
   "dpo.rule.seller_delivery": "You're paid 24 hours after the buyer taps \"I got it\", unless they ask for a refund. If you mark it delivered and the buyer says nothing, you're paid about 48 hours later.",
   "dpo.rule.delivery": "You're paid 24 hours after the buyer taps \"I got it\", unless they ask for a refund. If the Helpr leaves it and the buyer says nothing, you're paid about 48 hours after the drop-off.",
+  // DEC-207 (fix queue 12-03 Q4-11, small call S9): how many deliveries the Helpr coming to the door has finished.
+  "ddv.q411.doneFirst": "First delivery",
+  "ddv.q411.doneOne": "1 delivery done",
+  "ddv.q411.doneMany": "{n} deliveries done",
 } as const;
 
 addEnglish(enDeclSell);

@@ -6,13 +6,15 @@
  * Reads helpr_my_route's EFFECTIVE definition: a pickup stop's place is 'seller' and no place is derived from
  * porch_ok; and the route card has words for 'seller' that claim neither.
  */
-// @mutate supabase/migrations/20261030152601_helpr_route_same_seller_visit.sql | 'place', CASE WHEN p->>'kind' = 'dropoff' THEN 'door' ELSE 'seller' END, | 'place', CASE WHEN p->>'kind' = 'dropoff' THEN 'door' ELSE 'porch' END,
-// @mutate src/components/declutter/DeliveryRoute.tsx | seller: "At the seller's door, or on the porch if they leave it out" | seller: "On the seller's porch"
+// @mutate supabase/migrations/20261207235500_helpr_route_return_stop.sql | 'place', CASE WHEN p->>'kind' = 'dropoff' THEN 'door' ELSE 'seller' END, | 'place', CASE WHEN p->>'kind' = 'dropoff' THEN 'door' ELSE 'porch' END,
+// @mutate src/components/declutter/DeliveryRoute.tsx | seller: "ddw.route.pSeller" | seller: "ddw.route.pPorch"
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 import { blankComments, blankSqlComments } from "./helpers/blankNonCode";
+import { enDeclDeliver } from "@/lib/i18n/enDeclDeliver";
+import { esDeclDeliver } from "@/lib/i18n/esDeclDeliver";
 
 const DEFS = effectiveDefs(resolve(__dirname, "../../supabase/migrations"));
 const route = blankSqlComments(DEFS.get("helpr_my_route")?.stmt ?? "").replace(/\s+/g, " ");
@@ -30,6 +32,9 @@ describe("the Helpr's route claims no porch the seller did not choose", () => {
   });
 
   it("the route card says both for 'seller', never the porch alone", () => {
-    expect(card).toContain(`seller: "At the seller's door, or on the porch if they leave it out"`);
+    // FTU-0990 (Q4-11): the words come from the dictionary (enDeclDeliver), in both languages.
+    expect(card).toContain('seller: "ddw.route.pSeller"');
+    expect(enDeclDeliver["ddw.route.pSeller"]).toBe("At the seller's door, or on the porch if they leave it out");
+    expect(esDeclDeliver["ddw.route.pSeller"]).toMatch(/puerta.*porche/);
   });
 });

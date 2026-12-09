@@ -7,22 +7,23 @@ import { ListRow } from "@/components/ui/ListRow";
 import { type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { prefetchOnIntent } from "@/components/notificationPanel/notificationFeed";
-import { AlertTriangle, BellRing, CheckCheck, ChevronRight, Loader2, MessageSquare, Settings } from "lucide-react";
+import { BellRing, CheckCheck, ChevronRight, MessageSquare, Settings } from "lucide-react";
 import { useBellMessagesUnread } from "@/components/notificationPanel/useBellMessagesUnread";
 import { formatUnreadBadge } from "@/lib/format";
 import { FilterChips } from "@/components/ui/FilterChips";
-import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
 import { Popover, PopoverTrigger, PopoverContent, PopoverPortal, PopoverAnchor, PopoverDismissLayer } from "@/components/ui/popover";
 import { AnchoredPanelHeader, AnchoredPanelSegmented, screenPanelContentClass, screenPanelContentProps } from "@/components/ui/anchoredPanel";
 import PullToRefreshWrapper from "@/components/PullToRefreshWrapper";
 import type { Notification, Filter } from "@/components/notificationPanel/types";
-import { timeAgo, foldByJob } from "@/components/notificationPanel/notificationPanelHelpers";
+import { timeAgo, foldByJob, JOBS_POSTED_HREF, plainNoticeWords, plainNoticeTitle } from "@/components/notificationPanel/notificationPanelHelpers";
 import { NotificationLeading } from "@/components/notificationPanel/NotificationLeading";
 import { JobFoldToggle } from "@/components/notificationPanel/JobFoldToggle";
+import { NotificationLoadFailed, NotificationListLoading, NotificationListEmpty } from "@/components/notificationPanel/NotificationListStates";
 import { DaySection } from "@/components/notificationPanel/DaySection";
 import { NotificationTrigger } from "@/components/notificationPanel/NotificationTrigger";
 import { NotificationMessage } from "@/components/notificationPanel/NotificationMessage";
-import { quickActionFor } from "@/components/notificationPanel/quickActions";
+import { quickActionFor, CHOOSE_PICKUP_LABEL, SET_UP_PAYOUTS_LABEL } from "@/components/notificationPanel/quickActions";
+import { PayoutSetupPillGate } from "@/components/notificationPanel/PayoutSetupPillGate";
 import type { NotificationPanelModel } from "./NotificationPanel";
 import { useLanguage } from "@/lib/i18n/language";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
@@ -77,7 +78,9 @@ export function NotificationPanelView({
   // F260q (owner 11-11): the panel's own words in the member's language (enNotifications.ts / esNotifications.ts).
   const { t, lang } = useLanguage();
   // F260q (owner 11-11): the server writes notices in English; Spanish readers see the known shapes re-written (noticeEs.ts).
-  const say = (text: string) => (lang === "es" ? noticeInSpanish(text) : text);
+  const say = (text: string) => (lang === "es" ? noticeInSpanish(text) : plainNoticeWords(text)); // V-282: everyday words
+  // V-282: a title can read differently by its message ("Checkout closed" vs "Time ran out to pay"), so it has its own helper.
+  const sayTitle = (n: Notification) => (lang === "es" ? noticeInSpanish(n.title) : plainNoticeTitle(n.title, n.message));
   // Polish audit 11-27 #13: the Inbox list's end clears the floating dock where it is painted (hidden on the desktop
   // website), as the tab panel's own padding did before the list became the page's one scroll.
   const isWebDesktop = useIsWebDesktop();
@@ -201,117 +204,15 @@ export function NotificationPanelView({
           style={inline ? { paddingBottom: inlineBottomPad } : undefined}
         >
           {loadError && (!listShowable || notifications.length === 0) ? (
-            /* A failed initial load takes precedence over the "All caught up"
-               empty state — the user must be able to tell "nothing happened"
-               from "we couldn't ask".
-
-               Deliberately NOT `<ErrorState>`: that primitive is a full
-               frosted card (a ~100px glyph, an eyebrow, a headline and a
-               wrapped body) sized for a whole page, and inside a ~450px
-               dropdown it overflowed the scroll area — pushing "Try again",
-               the one thing this state exists to offer, below the fold.
-               Same scale defect the empty state above had. This mirrors that
-               empty state's compact shape instead, so the recovery action is
-               always visible without scrolling. */
-            <div className="px-6 py-7 flex flex-col items-center text-center gap-2">
-              <ReportErrorScreen source="NotificationPanel" title="Couldn't load notifications." />
-              <div
-                className="w-10 h-10 rounded-full flex items-center justify-center"
-                style={{
-                  background: "hsl(var(--burnt-sienna) / 0.10)",
-                  border: "0.5px solid hsl(var(--burnt-sienna) / 0.22)",
-                }}
-              >
-                <AlertTriangle className="w-5 h-5" style={{ color: "hsl(var(--burnt-sienna))" }} />
-              </div>
-              <p
-                className="font-display font-bold leading-tight text-ds-15"
-                style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.02em" }}
-              >
-                Couldn't load notifications.
-              </p>
-              <p
-                className="font-sans text-ds-12 leading-snug"
-                style={{ color: "hsl(var(--olivewood) / 0.8)" }}
-              >
-                Our end had a hiccup — not yours.
-              </p>
-              <Button
-                type="button"
-                variant="primary" size="sm"
-                onClick={() => void loadNotifications()}
-                className="mt-1"
-              >
-                Try again
-              </Button>
-            </div>
+            <NotificationLoadFailed onRetry={() => void loadNotifications()} />
           ) : !listShowable ? (
-            /* NOT ANSWERED YET. Before the first successful load an empty list
-               means "we haven't heard back", and the empty state below is a
-               claim about the account. Same compact shape as the two states
-               either side of it, so the swap to either doesn't jump. A load
-               that never answers ends in the error card above
-               (LOAD_TIMEOUT_MS). */
-            <div
-              role="status"
-              /* `aria-busy` is the MACHINE-READABLE half of "Loading
-                 notifications…". Without it this state announces its text but
-                 claims to be settled, and everything that waits on a screen
-                 being done — assistive tech, and every harness in this repo,
-                 all of which key on that attribute — reads a panel that
-                 has not answered yet as a panel with nothing in it. Measured
-                 on press-every-control run 35692554813: two shards walked the
-                 /home bell with zero rows in it and passed, while a third
-                 enumerated 50 rows and then could not find one of them. */
-              aria-busy="true"
-              className="px-6 py-7 flex flex-col items-center text-center gap-2"
-            >
-              <Loader2
-                className="w-5 h-5 animate-spin motion-reduce:animate-none"
-                style={{ color: "hsl(var(--olivewood) / 0.8)" }}
-                aria-hidden="true"
-              />
-              <p
-                className="font-sans text-ds-12 leading-snug"
-                style={{ color: "hsl(var(--olivewood) / 0.8)" }}
-              >
-                Loading notifications…
-              </p>
-            </div>
+            <NotificationListLoading />
           ) : visibleNotifications.length === 0 ? (
-            /* COMPACT empty state (owner, 2026-08-30: the old one — an 80px
-               circled glyph, an eyebrow, a display headline and two lines of
-               italic copy, vertically centred in a `min-h-full` box — was the
-               biggest thing on screen for the case where there is nothing to
-               show). A panel with nothing in it should take the space of
-               nothing: one small glyph, one line, one optional way out. */
-            <div className="px-6 py-7 flex flex-col items-center text-center gap-2">
-              <div
-                className="w-10 h-10 rounded-full flex items-center justify-center"
-                style={{
-                  background: "hsl(var(--bark) / 0.08)",
-                  border: "0.5px solid hsl(var(--olivewood) / 0.14)",
-                }}
-              >
-                <CheckCheck className="w-5 h-5" style={{ color: "hsl(var(--bark))" }} />
-              </div>
-              <p
-                className="font-display font-bold leading-tight text-ds-15"
-                style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.02em" }}
-              >
-                {filter === "unread" && notifications.length > 0
-                  ? t("notif.nothingUnread")
-                  : t("notif.nothingNew")}
-              </p>
-              <p
-                className="font-sans text-ds-12 leading-snug"
-                style={{ color: "hsl(var(--olivewood) / 0.8)" }}
-              >
-                {filter === "unread" && notifications.length > 0
-                  ? t("notif.switchToAll")
-                  : t("notif.landHere")}
-              </p>
-            </div>
+            <NotificationListEmpty
+              unreadOnly={filter === "unread" && notifications.length > 0}
+              onShowAll={() => setFilter("all")}
+              onOpenSettings={() => { setOpen(false); navigate("/profile?tab=notifications"); }}
+            />
           ) : (
             <div>
               {(() => {
@@ -339,7 +240,7 @@ export function NotificationPanelView({
                       Before framer has loaded (see useFramerMotion) the
                       same rows render as plain divs, unwrapped. */}
                   {(() => {
-                    const renderRow = (n: Notification, more: Notification[] = []) => {
+                    const renderRow = (n: Notification, more: Notification[] = [], jobsPosted = false) => {
                       /* A row only DRESSES as a control when a tap on it does
                          something (see `isActionable`). When it doesn't, every
                          part of the promise comes off together — the role, the
@@ -348,16 +249,21 @@ export function NotificationPanelView({
                          still tells the user "press me". The row keeps its
                          padding and min-height so the list rhythm is
                          unchanged; only the affordance goes. */
-                      const actionable = isActionable(n);
+                      const actionable = jobsPosted || isActionable(n);
+                      // FTU-0486: the day's "{n} new jobs posted" row is not a stored notice; a tap marks the ones it
+                      // holds read and opens Browse.
+                      const onTap = jobsPosted
+                        ? () => { more.forEach((m) => { if (!m.read) void markAsRead(m.id); }); setOpen(false); navigate(JOBS_POSTED_HREF); }
+                        : () => handleClick(n);
                       const rowProps = {
                         "data-record-id": n.id, role: actionable ? "button" : undefined, // id: press-every-control's row identity
                         tabIndex: actionable ? 0 : undefined,
-                        onClick: actionable ? () => handleClick(n) : undefined,
+                        onClick: actionable ? onTap : undefined,
                         onKeyDown: actionable
                           ? (e: ReactKeyboardEvent) => {
                               if (e.key === "Enter" || e.key === " ") {
                                 e.preventDefault();
-                                handleClick(n);
+                                onTap();
                               }
                             }
                           : undefined,
@@ -384,7 +290,7 @@ export function NotificationPanelView({
                                 }}
                               >
                                 {!n.read && <span className="sr-only">{t("notif.unreadDot")}, </span>}
-                                {say(n.title)}
+                                {sayTitle(n)}
                               </p>
                               {/* Polish audit 11-27 #13: the time ends the title line (12px grey), not a line of its own. */}
                               <span data-notif-time="" className="shrink-0 self-start font-sans text-ds-12 tabular-nums" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
@@ -407,10 +313,10 @@ export function NotificationPanelView({
                             {(() => {
                               // MATCHES STORED TEXT written by Postgres (helprCancelCopy.ts says which).
                               // F486 (audit 11-10): the pill is picked in quickActions.ts, so Repost reaches only the poster.
-                              const action = quickActionFor(n, destinationOf, t("notif.postAgain"), t("notif.seeApplicants"));
-                              const actions: { label: string; href: string }[] = action ? [action] : [];
+                              const action = quickActionFor(n, destinationOf, t("notif.postAgain"), t("notif.seeApplicants"), t("notif.view"));
+                              const actions: { label: string; href: string }[] = action ? [{ ...action, label: action.label === CHOOSE_PICKUP_LABEL ? t("notif.choosePickup") : action.label === SET_UP_PAYOUTS_LABEL ? t("notif.setUpPayouts") : action.label }] : []; // V-281
                               if (actions.length === 0) return null;
-                              return (
+                              const pills = (
                                 <div className="flex gap-1.5 mt-1.5">
                                   {actions.map((a) => (
                                     <button
@@ -434,8 +340,10 @@ export function NotificationPanelView({
                                   ))}
                                 </div>
                               );
+                              // The payout pill is an entry point to payout setup: shown only while setup is offered (PayoutSetupPillGate).
+                              return action?.label === SET_UP_PAYOUTS_LABEL ? <PayoutSetupPillGate>{pills}</PayoutSetupPillGate> : pills;
                             })()}
-                            <JobFoldToggle more={more} open={openFolds.has(n.id)} onToggle={() => setOpenFolds((was) => { const next = new Set(was); if (!next.delete(n.id)) next.add(n.id); return next; })} />
+                            <JobFoldToggle more={more} jobsPosted={jobsPosted} open={openFolds.has(n.id)} onToggle={() => setOpenFolds((was) => { const next = new Set(was); if (!next.delete(n.id)) next.add(n.id); return next; })} />
                           </div>
                         </div>
                       );
@@ -457,7 +365,7 @@ export function NotificationPanelView({
                         </div>
                       );
                     };
-                    const rows = foldByJob(group.items).flatMap(({ n, more }) => [renderRow(n, more), ...(openFolds.has(n.id) ? more.map((m) => renderRow(m)) : [])]);
+                    const rows = foldByJob(group.items, group.key).flatMap(({ n, more, jobsPosted }) => [renderRow(n, more, jobsPosted), ...(openFolds.has(n.id) ? more.map((m) => renderRow(m)) : [])]);
                     return framer ? (
                       <framer.AnimatePresence initial={false}>{rows}</framer.AnimatePresence>
                     ) : (

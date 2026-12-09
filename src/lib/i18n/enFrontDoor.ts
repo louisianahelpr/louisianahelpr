@@ -346,6 +346,34 @@ export const enFrontDoor = {
   "fd.sup.sendFailedEmail": "Still not sending? Email admin@louisianahelpr.com.",
   "fd.help.intro": "Louisiana Helpr lets you hire a local person for odd jobs (yard work, moving, cleaning) and buy or sell used things near you. Here’s how it works and what it costs.",
   "fd.sup.forgotReset": "Forgot your password? Reset it here",
+  // FTU-1632 (Q3-39): a ban review still open, and the last three strikes, on /account-banned (drawn by accountBanned/banHistory.tsx).
+  "fd.banHist.reviewBy": "Our team is reviewing your account and will decide by {date}. This can end in a permanent ban. If you think this is a mistake, contact support now.",
+  "fd.banHist.reviewNoDate": "Our team is reviewing your account. This can end in a permanent ban. If you think this is a mistake, contact support now.",
+  "fd.banHist.title": "What happened",
+  // Fix queue 1203 Q3-40 (audit 12-3).
+  "fd.unsub.badBodyStop": "This unsubscribe link isn’t working, but you can still stop emails below.",
+  "fd.unsub.stopAll": "Stop all emails",
+  "fd.unsub.logInChoose": "Log in to choose which emails you get",
+  "fd.pend.confirmedHere": "Email confirmed. You’re logged in here. Started in the Louisiana Helpr app or another window? Open it and tap Log in.",
+  "fd.pend.changeIt": "Change it",
+  "fd.pend.step1From": "Open the email from Louisiana Helpr.",
+  "fd.pend.step1Find": "It’s from noreply@louisianahelpr.com, subject “Confirm your email for Louisiana Helpr”. Not there? Check Spam or Promotions.",
+  "fd.pend.step3Then": "Then you’re in: post, apply, buy or sell.",
+  "fd.pend.confirmedQ": "Confirmed?",
+  "fd.pend.stillNothingShort": "Still nothing?",
+  "fd.pend.openGmail": "Open Gmail",
+  "fd.pend.openOutlook": "Open Outlook",
+  "fd.pend.openYahoo": "Open Yahoo Mail",
+  "fd.pend.openICloud": "Open iCloud Mail",
+  "fd.pend.oneMoreTapTitle": "One more tap",
+  "fd.confirm.oneMoreTap": "Tap the button to finish confirming your email.",
+  // Q3-40 review (12-7).
+  "fd.unsub.stopDone": "Got it. We’ll stop all emails to that address.",
+  "fd.pend.backToJob": "Then we’ll take you back to the job you picked.",
+  // FTU-1542 (12-7).
+  "fd.ban.replyByEmail": "Our reply comes by email to your account address.",
+  // FTU-0002 (12-8): the confirm link opened in the app itself.
+  "fd.pend.confirmedInApp": "Email confirmed. You’re logged in.",
 } as const;
 
 addEnglish(enFrontDoor);

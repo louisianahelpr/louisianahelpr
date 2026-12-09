@@ -32,4 +32,6 @@ export type GiftCardRow = {
   recipient_label?: string | null;
   /** FTU-0663: the claimed recipient's display name (get_safe_profiles), for the sender's list. */
   recipient?: { full_name: string | null } | null;
+  /** FTU-0676: set on a row a Stripe checkout bought (get_my_sent_gift_cards returns it); a split or restored row has none. */
+  stripe_session_id?: string | null;
 };

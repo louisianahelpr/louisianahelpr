@@ -26,4 +26,6 @@ export const esNextStep: Record<keyof typeof enNextStep, string> = {
   "ns.openAgain": "Su trabajo está abierto de nuevo, así que otros Helprs pueden postularse.",
   "ns.noShowPickDate": "Se reportó que no se presentó. Escoja una nueva fecha para publicarlo de nuevo, o cancele para un reembolso completo.",
   "ns.noShowPickDateBody": "Toque Editar el trabajo para escoger la nueva fecha. Si no hace ninguna de las dos, se cancela y se reembolsa completo.",
+  "ns.doneWaitApprove": "Lo marcó como hecho. Esperando a que {name} lo apruebe",
+  "ns.thePoster": "la persona que lo publicó",
 };

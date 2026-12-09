@@ -116,6 +116,8 @@ export function StopActions({ stop, userId }: { stop: RouteStop; userId: string 
       </div>
     );
   }
+  // FTU-1264: a "Take back" stop (helpr_my_route kind 'return') is the can't-finish return, never a drop-off photo.
+  if (stop.kind === "return") return <HelprCantFinish taskId={stop.task_id} userId={userId} />;
   if (stop.status !== "picked_up") return <p className="text-ds-13 text-muted-foreground">{t("ddv.stop.pickFirst")}</p>;
   if (onHold) return <HelprCantFinish taskId={stop.task_id} userId={userId} />;
   return (

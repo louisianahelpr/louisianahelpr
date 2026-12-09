@@ -1,4 +1,5 @@
 import { RefreshCw } from "lucide-react";
+import { getLang } from "@/lib/i18n/language";
 import { forwardRef } from "react";
 
 interface PullToRefreshWrapperProps {
@@ -99,7 +100,10 @@ const PullToRefreshWrapper = forwardRef<HTMLDivElement, PullToRefreshWrapperProp
                 opacity: Math.min((pullDistance - 30) / 30, 1),
               }}
             >
-              {canTrigger ? "Release to refresh" : "Pull to refresh"}
+              {/* FTU-1610: Spanish inline, not in a dictionary (noPullToRefreshCopy: only this indicator may say it). */}
+              {getLang() === "es"
+                ? (canTrigger ? "Suelte para actualizar" : "Deslice para actualizar")
+                : (canTrigger ? "Release to refresh" : "Pull to refresh")}
             </span>
           )}
         </div>

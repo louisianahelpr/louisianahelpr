@@ -9,6 +9,7 @@ const GuestPublicFrame = lazy(() => import("@/components/marketing/GuestPublicFr
 import { useGuestPublicFrame } from "@/hooks/useGuestPublicFrame";
 import { AppTopBar } from "./AppTopBar";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { pageTitleNoun } from "./sectionPageTitle";
 import { ExploreSearchEntry } from "./ExploreSearchEntry";
 import { ScrollAwayScope, ScrollAwaySpacer } from "./ScrollAwayScope";
 import type { SectionAdd, SectionKey } from "./sectionsConfig";
@@ -91,7 +92,7 @@ export function SectionScreen({
 }) {
   // D12 (Cowork audit 2026-10-20): every section screen names itself in the browser tab; a page that sets a more
   // specific title (its own usePageTitle) still wins, because a parent's effect runs after this child's.
-  usePageTitle(`${title ?? "Home"} — Helpr`); // FTU-0178: the nav calls it Home
+  usePageTitle(`${pageTitleNoun(title)} — Helpr`); // FTU-0178: the nav calls it Home
   const desktop = useIsWebDesktop();
   const [slotEl, setSlotEl] = useState<HTMLElement | null>(null);
   const slotted = searchSlot && search === undefined && !desktop;

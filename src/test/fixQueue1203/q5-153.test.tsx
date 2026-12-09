@@ -3,13 +3,13 @@
  *
  * @mutate src/components/ChatPresence.tsx |   if (!isOnline) return null; |   if (isOnline) return null;
  * @mutate src/components/NotificationPanelView.tsx |                                   aria-hidden="true"\n                                  className="w-2 h-2 rounded-full flex-shrink-0" |                                   role="status"\n                                  className="w-2 h-2 rounded-full flex-shrink-0"
- * @mutate src/components/notificationPreferences/constants.tsx | label: "Promotions", icon: <Megaphone className="w-3.5 h-3.5" />, group: "News" }, | label: "Promotions", icon: <Megaphone className="w-3.5 h-3.5" />, group: "Account" },
+ * @mutate src/components/notificationPreferences/constants.tsx | icon: <Megaphone className="w-3.5 h-3.5" />, group: "News" }, | icon: <Megaphone className="w-3.5 h-3.5" />, group: "Account" },
  * @mutate src/components/inbox/InboxButton.tsx |   const badge = here ? 0 : total; |   if (here) return null;\n  const badge = total;
  * @mutate src/components/messages/HiddenUnreadBar.tsx | t("msg.hiddenUnreadN", { n: count }) | `${count} unread conversations aren't in Active`
  * @mutate src/components/messages/useConversationListState.ts | toast(t("msg.selectCap", { n: MAX_SELECT })); | toast(`You can select up to ${MAX_SELECT} conversations.`);
  * @mutate src/components/messages/chatView/DealCard.tsx | onClick={() => setShowProgress(false)} | onClick={() => setShowProgress(true)}
  * @mutate src/components/notificationPanel/NotificationLeading.tsx |       className="shrink-0 w-10 h-10 flex | className="shrink-0 w-5 h-5 mt-0.5 flex
- * @mutate src/components/notificationPreferences/useSendTestPush.ts | landed.push("your Inbox"); | landed.push("the bell icon");
+ * @mutate src/lib/i18n/enNotifPrefs.ts |   "np.tr.inbox": "your Inbox", |   "np.tr.inbox": "the bell icon",
  * @mutate src/pages/messages/messagesData/loadConversations.ts | threadTitles.get(v.jobId) \|\| "Untitled job", | threadTitles.get(v.jobId) \|\| "a job",
  */
 import { afterEach, describe, expect, it } from "vitest";
@@ -53,7 +53,9 @@ describe("Q5-153", () => {
     expect(dot).toContain('aria-hidden="true"');
     expect(dot).not.toContain('role="status"');
     expect(panel).toContain('{!n.read && <span className="sr-only">{t("notif.unreadDot")}, </span>}');
-    expect(panel.indexOf('<span className="sr-only">{t("notif.unreadDot")}')).toBeLessThan(panel.indexOf("{say(n.title)}"));
+    // V-282 (Q3-46): the title renders through sayTitle(n); the sr-only span must still come first.
+    expect(panel.indexOf("{sayTitle(n)}")).toBeGreaterThan(-1);
+    expect(panel.indexOf('<span className="sr-only">{t("notif.unreadDot")}')).toBeLessThan(panel.indexOf("{sayTitle(n)}"));
   });
 
   it("FTU-0507: marketing rows sit under News; poster rows sit inside the Jobs group", () => {
@@ -63,7 +65,9 @@ describe("Q5-153", () => {
     expect(group("reviews")).toBe("Account");
     expect(en["np.g.News"]).toBe("News");
     expect(es["np.g.News"]).toBe("Novedades");
-    const prefs = read("src/components/NotificationPreferences.tsx");
+    // V-358 review (Q3-16): the main rows moved to MainRowGroups.tsx, which NotificationPreferences draws.
+    expect(read("src/components/NotificationPreferences.tsx")).toContain("<MainRowGroups ");
+    const prefs = read("src/components/notificationPreferences/MainRowGroups.tsx");
     const offers = prefs.indexOf('if (item.key === "new_offers") return (');
     const progress = prefs.indexOf('if (item.key === "work_status") return (');
     const end = prefs.indexOf("return item.key !== \"messages\"", progress);
@@ -142,8 +146,11 @@ describe("Q5-153", () => {
 
   it("FTU-0503: test send and settings copy say your Inbox, name the real switch, and drop the jargon", () => {
     const send = read("src/components/notificationPreferences/useSendTestPush.ts");
-    expect(send).toContain('landed.push("your Inbox");');
-    expect(send).toContain('"Test sent. Check your Inbox and your email."');
+    // FTU-0502 (Q3-16): the words moved into enNotifPrefs.ts / esNotifPrefs.ts.
+    expect(send).toContain('landed.push(t("np.tr.inbox"));');
+    expect(send).toContain('confirmConsequential(t("np.tr.sentPlain"));');
+    expect(en["np.tr.inbox"]).toBe("your Inbox");
+    expect(en["np.tr.sentPlain"]).toBe("Test sent. Check your Inbox and your email.");
     expect(send).not.toMatch(/bell icon/);
     expect(emailSkipCopy({ status: "skipped", reason: "email_disabled", pref_column: "email_enabled" } as Parameters<typeof emailSkipCopy>[0]))
       .toBe("the Email switch on the All notifications row is off");

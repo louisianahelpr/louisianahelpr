@@ -35,6 +35,10 @@ export const enPublic = {
   "fees.setupFee": "A small one-time setup fee applies to your first paid job.",
   "fees.shownFirst": "Any service fee is shown before you pay.",
   "fees.helprsSeePay": "Helprs see their pay before they apply.",
+  // Owner 12-7 (exec review H1): one line after the job-fee sentences, "Full details in our Terms.", with "Terms"
+  // linked to /terms (Fees.tsx draws termsLead + the linked termsLink + "."). No fee numbers.
+  "fees.termsLead": "Full details in our",
+  "fees.termsLink": "Terms",
   // Design audit areas 11-18 #9: /fees said nothing about Declutter. {pct} and {cents} are DECLUTTER_BUYER_FEE_PERCENT
   // and DECLUTTER_BUYER_FEE_FIXED_CENTS (money.ts), the numbers checkout charges, never retyped (owner 11-07: Declutter
   // shows its fee).
@@ -43,6 +47,8 @@ export const enPublic = {
   "safety.title": "Safety",
   "safety.idChecked": "Every member who hires or does jobs is ID checked: a photo ID, once per account, before they first send an offer or get hired.",
   "safety.moneyHeld": "Your money is held safely until you approve the work.",
+  // Owner 12-7 (exec review H2): what Helpr does not cover, next to the ID-check and money-held lines.
+  "safety.notCovered": "We don't run background checks or insure jobs. In an emergency, call 911 first.",
   "safety.report": "You can report a problem from any job.",
   // Design audit areas 11-18 #9: the Declutter side of the same promises.
   "safety.declutter": "On Declutter you pay in the app. After pickup you have 24 hours to ask the seller for a refund, and you can report a problem until the sale is final.",
@@ -102,6 +108,8 @@ export const enPublic = {
   "pub.helprs.loadFailed": "We couldn’t load Helprs.",
   "pub.helprs.moreSkills": "More skills",
   "pub.helprs.fewerSkills": "Fewer skills",
+  "pub.helprs.moreCardSkills": "+{n} more",
+  "pub.helprs.fewerCardSkills": "Fewer",
   "pub.helprs.showMore": "Show more Helprs",
   "pub.retryBody": "Try again. If it sticks, our end is having a hiccup, not yours.",
   "pub.jobsLoadFailed": "We couldn’t load jobs.",
@@ -308,6 +316,42 @@ export const enPublic = {
   "pub.helprs.countOne": "1 Helpr",
   "pub.helprs.countIn": "{n} Helprs in {town}",
   "pub.helprs.countOneIn": "1 Helpr in {town}",
+  "pub.job.guestIntro": "Louisiana Helpr is a local job board. People in Louisiana post paid jobs, people nearby apply, and the pay goes through the app.", // V-109
+  "pub.job.payTakeHome": "What you take home for this job.", // V-110
+  // FTU-0045 (fix queue Q3-34): the footer's App Store link has its own group with words on it.
+  "footer.getApp": "Get the app",
+  "footer.newTab": " (opens in a new tab)",
+  // FTU-0176 / FTU-1130 / FTU-1610 (fix queue Q3-34): shared nav, offline and error words, drawn with wordInLang.
+  "sys.offline.paused": "Live updates paused. Reconnecting…",
+  "sys.offline.banner": "You're offline. Reconnect to load anything new.",
+  "sys.dlv.online": "Online for deliveries",
+  "sys.dlv.onlineAria": "Online for deliveries. Open Deliver for pay",
+  "sys.status.all": "All",
+  "sys.status.filterBy": "Filter by status",
+  "sys.status.nothingIn": "Nothing in {label} right now",
+  "sys.status.seeAll": "See all",
+  "sys.scrollTop": "Scroll to top",
+  "sys.sect.couldntLoad": "Couldn't load {label}.",
+  // FTU-1130 / FTU-1610 review: the member-facing section names that fill {label} above.
+  "sys.sect.yourPosts": "your posts",
+  "sys.sect.yourJobs": "your jobs",
+  "sys.sect.jobFeed": "the job feed",
+  "sys.sect.conversations": "conversations",
+  "sys.sect.thisConversation": "this conversation",
+  "sys.sect.payoutStatus": "your payout status",
+  // Fix queue 1203 V-189: empty sections on someone else's desktop profile.
+  "pub.pp.emptySaleTitle": "For sale",
+  "pub.pp.emptySale": "{First} has nothing for sale right now.",
+  "pub.pp.emptyJobs": "No open jobs from {first} right now.",
+  "pub.pp.emptyReviewsTitle": "Reviews",
+  "pub.pp.emptyReviews": "No reviews yet. {First} is new here.",
+  "pub.pp.sellerAs": "As a seller:",
+  "pub.pp.sellerRev1": "1 review from buyers",
+  "pub.pp.sellerRevN": "{n} reviews from buyers",
+  "pub.pp.sellerNew": "new here, no reviews from buyers yet",
+  "pub.pp.bioReach": "To reach {first}, tap Hire me and send a job offer. Once it’s sent, you can message each other about the job.",
+  "pub.pp.jobsFeeNote": "Pay shown is what you’d take home after fees, the same as on the Jobs list.",
+  "pub.pp.feesLink": "What are the fees?",
 } as const;
 
 addEnglish(enPublic);

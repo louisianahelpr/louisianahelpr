@@ -9,8 +9,6 @@
  */
 
 export const SMALL_BIZ_SLUG = "small-business-saturday";
-/** The Shop Small Louisiana guide (merged 1120: Louisiana-Made, Boutiques, Small Businesses, Artists) the page links to. */
-export const SHOP_SMALL_GUIDE = "shop-small-louisiana";
 
 /** The landing features the page at its top from this day through FEATURE_TO (owner: Nov 24-29). */
 export const SMALL_BIZ_FEATURE_FROM = "2026-11-24";

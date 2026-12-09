@@ -5,6 +5,7 @@
  * signed out, or before the switch row is read; a failed read hides it (the Deliver page still works).
  */
 import { useEffect, useState, type ReactNode } from "react";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -123,9 +124,9 @@ export function DeliveryOnlinePill({ placement }: { placement: "header" | "dock"
   if (placement === "dock" && (isWebDesktop || onDeliverTab || ownBottomBar || dockPillHiddenOn(pathname, search))) return null;
   const body = (
     // FTU-1282: the Deliver tab's own address (?tab=deliver), not the pre-10-19 ?view=deliver.
-    <Link to="/declutter?tab=deliver" className={pill} aria-label="Online for deliveries. Open Deliver for pay">
+    <Link to="/declutter?tab=deliver" className={pill} aria-label={wordInLang("sys.dlv.onlineAria", "Online for deliveries. Open Deliver for pay")}>
       <span aria-hidden className="h-2 w-2 rounded-full bg-white" />
-      Online for deliveries
+      {wordInLang("sys.dlv.online", "Online for deliveries")}
     </Link>
   );
   if (placement === "header") return body;

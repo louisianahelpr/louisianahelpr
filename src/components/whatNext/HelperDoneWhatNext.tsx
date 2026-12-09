@@ -1,7 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { WhatNextSheet } from "@/components/whatNext/WhatNextSheet";
+import { WhatNextSheet, type WhatNextStep } from "@/components/whatNext/WhatNextSheet";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { usePayoutAfterHireOn } from "@/lib/payoutAfterHireSwitch";
+import { payoutAccountReady } from "@/lib/payoutAccountReady";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enJobWorking";
 import { APPROVAL_WINDOW_HOURS, STANDARD_PAYOUT_PHRASE } from "../../../supabase/functions/_shared/escrowTiming";
 
 /** What the Helpr's Done tap hands the sheet: when it was marked. */
@@ -33,11 +38,12 @@ const timeOf = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour
 export function HelperDoneWhatNextHost() {
   const [moment, setMoment] = useState<DoneMoment | null>(null);
   const navigate = useNavigate();
+  const payoutSwitchOn = usePayoutAfterHireOn();
   useEffect(() => {
     openSheet = setMoment;
     return () => { if (openSheet === setMoment) openSheet = null; };
   }, []);
-  return (
+  const sheet = (payoutPending: boolean) => (
     <WhatNextSheet
       open={!!moment}
       onClose={() => setMoment(null)}
@@ -51,6 +57,7 @@ export function HelperDoneWhatNextHost() {
           detail: `If they haven't answered in ${APPROVAL_WINDOW_HOURS} hours, Helpr support steps in`,
           state: "now",
         },
+        ...payoutSetupStep(payoutPending),
         { key: "paid", label: "You're paid", detail: `Your payout is sent ${STANDARD_PAYOUT_PHRASE}`, state: "later" },
         { key: "reviews", label: "You both leave reviews", detail: "It helps you get hired again", state: "later" },
       ]}
@@ -58,4 +65,19 @@ export function HelperDoneWhatNextHost() {
       secondary={{ label: "Find your next job", onClick: () => { setMoment(null); navigate("/jobs"); } }}
     />
   );
+  // The profile is read only while payouts-after-hire is on (owner 2026-10-25, PayoutSetupJobNotice's own rule).
+  return payoutSwitchOn ? <WithPayoutReady render={sheet} /> : sheet(false);
+}
+
+/**
+ * FTU-1738 (fix queue 1203 Q3-33): with payouts after hire on and the Helpr's payout account not ready, "You're paid"
+ * was a promise the bank setup still stands between. The step before it says so. Nothing while the profile loads.
+ */
+function payoutSetupStep(pending: boolean): WhatNextStep[] {
+  return pending ? [{ key: "payout-setup", label: t("jw.done.payoutSetup"), detail: t("jw.done.payoutSetupDetail"), state: "later" }] : [];
+}
+
+function WithPayoutReady({ render }: { render: (payoutPending: boolean) => ReactNode }) {
+  const { profile } = useCurrentUser();
+  return <>{render(!!profile && !payoutAccountReady(profile))}</>;
 }

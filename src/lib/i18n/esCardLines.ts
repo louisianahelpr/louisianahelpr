@@ -136,4 +136,7 @@ export const esCardLines: Record<keyof typeof enCardLines, string> = {
   "cl.firstVisitDone": "Primera visita hecha",
   // Fix queue 12-03 Q3-27 JOB-502
   "cl.p.crew_confirm": "Alguien de su equipo necesita su aprobación",
+  // Fix queue 12-03 Q4-12 V-128
+  "cl.ageDays": "hace {n} días",
+  "cl.ageWeeks": "hace {n} semanas",
 };

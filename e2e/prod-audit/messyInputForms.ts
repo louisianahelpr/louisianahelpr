@@ -432,7 +432,16 @@ export const FORMS: FormSpec[] = [
   // Owner 11-08 (the Vinted header): on a phone Browse's field is the top bar's "Search Declutter" (SectionSearchBar,
   // shared with Jobs; Shops and Homes portal their SectionSearchRow into the same bar).
   { name: "declutter-search", url: "/declutter", as: "helper", prepare: openSearch, covers: ["src/components/sections/SectionSearchRow.tsx", "src/components/declutter/DeclutterBrowseBar.tsx", "src/components/sections/SectionSearchBar.tsx"] },
-  { name: "complete-profile", url: "/complete-profile", as: "incomplete", covers: ["src/pages/auth/CompleteProfile.tsx", "src/components/postjob/CityAutocomplete.tsx"] },
+  // FTU-0114: City, ZIP and About sit behind "Add more (optional)" until opened (or until one holds a value), so the
+  // sweep opens it first; otherwise CityAutocomplete, which this entry covers, is never on screen to judge.
+  {
+    name: "complete-profile", url: "/complete-profile", as: "incomplete",
+    prepare: async (page) => {
+      const more = page.locator("[data-profile-add-more]").first();
+      if (await more.isVisible().catch(() => false)) await more.click();
+    },
+    covers: ["src/pages/auth/CompleteProfile.tsx", "src/components/postjob/CityAutocomplete.tsx"],
+  },
   { name: "profile-edit", url: "/profile?tab=profile", as: "helper", covers: ["src/components/profile/ProfileEditForm.tsx", "src/components/profile/profileEditForm/PhotoNameSection.tsx"] },
   { name: "profile-support", url: "/profile?tab=support", as: "helper", covers: ["src/components/profile/SupportInline.tsx"] },
   { name: "gift-card", url: "/profile?tab=gift_card", as: "poster", covers: ["src/pages/profile/GiftCard.tsx", "src/pages/profile/giftCards/GiftNoteField.tsx"] },
@@ -830,6 +839,7 @@ export const FORMS: FormSpec[] = [
 
 /** Inventory files with no typed text (or scanner false positives), each with its reason. */
 export const GAPS: Record<string, string> = {
+  "src/pages/auth/unsubscribe/StopAllEmailsForm.tsx": "V-657 (fix queue 12-03 Q3-40): the unsubscribe page's stop-all-emails box, one email field, shown only when the link in the email can't be read. Not swept on prod: every submit sends a real message to the team's support inbox through contact-support (a guest message cannot be marked is_seed) and counts against the address's guest limit. Messy text is handled in code: the form trims the address and refuses anything EMAIL_RE does not take before sending, and contact-support re-checks the address (EMAIL_RE, 254 characters), strips and caps every field, and rate-limits per IP and per guest address. Proven by src/test/fixQueue1203/q3-40.test.tsx.",
   "src/components/disputeTimeline/DisputeAnswerBox.tsx": "JOB-456 (fix queue 12-03 Q1-11, land #5169): the poster's side, in words, on an OPEN dispute the Helpr filed. It renders only for that poster, and the prod fixtures hold no such job (helperDisputedJob is a dispute the poster filed, so its poster gets no box), so no sweep can reach it yet. Messy text is handled in code: the box caps at 1000 characters and sends the trimmed text; rpc_answer_dispute trims again, refuses empty or over 1000 (dispute_answer_length) and only the job's non-filing poster on an open dispute, and disputes_poster_answer_length CHECKs the column (proof: src/test/pglite/disputeBothSidesAddEvidence.pglite.mjs).",
   "src/pages/info/holidays/HolidayHub.tsx": "the Holiday Hub search (owner 2026-11-21): a field that only filters the page's own built-in lists of light displays and events (every typed word must appear in a name, town, address or region, compared lowercased). Nothing is sent, stored or put in the address, so there is no server path to sweep. Proven by src/test/holidayHub.test.tsx (search: names, towns and places; Escape closes it).",
   "src/pages/info/giftGuides/GiftGuideMyList.tsx": "the wish list's name (owner 2026-11-20): optional, kept on the device by cleanListName (invisible and direction-changing characters dropped, 60 characters by code point); when shared, gift_wish_list_save strips the same characters and refuses a link or a 7+ digit run (invalid_name, shown in plain words). Proven by src/test/giftWishList1120.test.tsx (#6) and src/test/pglite/giftWishLists.pglite.mjs (#4).",

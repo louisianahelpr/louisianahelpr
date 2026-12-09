@@ -215,6 +215,15 @@ export const enJobWorking = {
   "jw.quotesEmptyNoneTitle": "No quote requests yet",
   "jw.quotesEmptyNoneBody": "Not sure what to pay? Ask for quotes. Describe the job, and local people who do this kind of work send you their price. Asking is free, and you don't have to accept any.",
   "jw.quotesEmptyPostJob": "Post a job",
+  // Fix queue 1203 Q3-33 (FTU-0514, V-112): the hired Helpr's page menu and the line under Apply.
+  "jw.page.directions": "Directions",
+  "jw.page.runningLate": "Running late",
+  "jw.page.reportProblem": "Report a problem",
+  "jw.page.applyNext": "Free to apply. The person who posted it picks who to hire, and we'll let you know if it's you.",
+  "jw.page.applyNextName": "Free to apply. {name} picks who to hire, and we'll let you know if it's you.",
+  // Fix queue 12-03 Q3-33 (FTU-1738): the "Nice work" sheet's step while payout setup is not done.
+  "jw.done.payoutSetup": "Finish payout setup",
+  "jw.done.payoutSetupDetail": "Your pay waits until your bank is added",
   // Fix queue 1203 Q3-27 JOB-522 / FTU-0397: the series strip's second line, in the card's word "charge".
   "jw.seriesEnded": "Ended. No new visits",
   "jw.seriesNeedsOkLine": "Next visit needs your OK {date}",
@@ -222,6 +231,11 @@ export const enJobWorking = {
   "jw.seriesNextVisit": "Next visit {date}",
   "jw.seriesPaused": "Paused until a Helpr is hired",
   "jw.seriesNoMoreVisits": "No more visits",
+  // FTU-0533 / FTU-0627 (fix queue 12-03 Q3-22): the Working card's "Not finished? Set a day" and the empty Working tab's hours link.
+  "jw.setDayChip": "Not finished? Set a day",
+  "jw.setDayAskDifferent": "Ask for a different day",
+  "jw.setDayHint": "Couldn't finish today? More → Not finished? Set a day.",
+  "jw.weeklyHoursLink": "Set your weekly hours",
 } as const;
 
 addEnglish(enJobWorking);

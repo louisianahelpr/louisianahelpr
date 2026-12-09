@@ -93,7 +93,7 @@ describe("jobProgress (the one tracker)", () => {
     expect(helpr({ ...j, helper_id: ME, poster_confirmed_at: "t" })).toMatchObject({ stage: 3, waitingOnYou: true });
     // Both in: Confirmed is done; On the way is next.
     expect(poster({ ...j, poster_confirmed_at: "t", helper_dayof_confirmed_at: "t" })).toMatchObject({ stage: 4, waitingOnYou: false, next: "You're both confirmed. Jolie taps On my way when they leave" });
-    // Both in, a day out: On the way is next; the face offers "I'm on my way" only from 3 hours before (owner 2026-10-23).
+    // Both in, a day out: On the way is next; the face offers "I'm on my way" only from 2 hours before, the server's window (FTU-1729).
     expect(helpr({ ...j, helper_id: ME, poster_confirmed_at: "t", helper_dayof_confirmed_at: "t" })).toMatchObject({ stage: 4, waitingOnYou: false, next: "Tap I'm on my way when you leave" });
     // Only the Helpr in: Confirmed lights on BOTH (the old rail's rule, kept), so the rail stays on Confirmed; the
     // Helpr's early "I'm on my way" does not make Confirmed theirs. JOB-614 (12-03): the poster's confirm gates nothing,

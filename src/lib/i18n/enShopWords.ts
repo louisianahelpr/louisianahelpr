@@ -140,7 +140,7 @@ export const enShopWords = {
   "shw.pre.progress": "{n} of {goal} ordered · ends {date}",
   "shw.pre.goalRefund": "If it doesn't reach {n} by {date}, you get a full refund automatically.",
   "shw.pre.lateRefund": "If the shop doesn't have it ready by {date}, you get a full refund automatically.",
-  "she.feature_disabled": "Shops isn't open for your account yet.",
+  "she.feature_disabled": "Shops is paused for now. Orders you already have still finish.",
   "she.not_authenticated": "Please sign in again to continue.",
   "she.account_restricted": "Your account is restricted, so Shops is not available right now.",
   "she.shop_strikes_blocked": "You have 3 Shops strikes, so Shops is paused for you. It opens again when one of them expires.",

@@ -9,7 +9,7 @@ import { loadModule, untilReload } from "@/lib/loadModule";
 import { WISH_CORE as WISH } from "@/content/giftWishListCore";
 import { Heart, isSaved, itemId, togglePick, useGiftList } from "./giftList";
 import { heartTapped } from "./GiftGuideHints";
-import { onAnyList, requestSaveFor } from "./saveForPeople";
+import { heartTap, onAnyList } from "./saveForPeople";
 import { usePlan } from "./fun/plannerStore";
 import { CARD_CSS, CARD_WORDS, CodeCards, CodeChip, codeCardCount, SaleCards, codesOn, salesOn } from "./GiftGuideDealCards";
 import { STORE_CODES, codeOnACard, dealDayParts, setStoreCodes, shownCodeKeys } from "@/content/giftGuideDealCounts";
@@ -113,7 +113,7 @@ function DealCard({ deal, today }: { deal: Deal; today: string }) {
         )}
         <span className="sr-only">{W.shop(deal.brand)} ({G.newTab})</span>
       </GiftOut>
-      <Heart saved={saved} label={WISH.saveForLabel(name)} onToggle={() => { if (!requestSaveFor({ href: deal.href, name, guide: DEALS_SLUG, ...(deal.image ? { image: deal.image } : {}) })) heartTapped(togglePick({ href: deal.href, name, guide: DEALS_SLUG, id })); }} className="gg-heart-deal" />
+      <Heart saved={saved} label={WISH.saveLabel(name)} onToggle={() => heartTap({ href: deal.href, name, guide: DEALS_SLUG, ...(deal.image ? { image: deal.image } : {}) }, saved, () => togglePick({ href: deal.href, name, guide: DEALS_SLUG, id }), heartTapped)} className="gg-heart-deal" />
       {/* Polish audit 1122 #12: one card design on the deals days. A Top deal reads like a code or sale card: the brand's
           name is its link (no separate "Shop" line), and its code is the same one-piece chip (tap to copy). */}
       <GiftOut href={deal.href} className="gg-deal-brand gg-card-store" data-gift-deal-brand="">{deal.brand}<span className="sr-only"> ({G.newTab})</span></GiftOut>

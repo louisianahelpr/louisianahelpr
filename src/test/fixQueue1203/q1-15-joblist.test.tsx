@@ -6,7 +6,7 @@
  * - JOB-202 / FTU-0316: a Helpr whose only application was not picked sees it under All (no "No jobs yet"), and a
  *   /jobs?job=<id> link to it lands on All with that card named for the reveal.
  *
- * @mutate src/components/job-card/ActivityEmptyState.tsx | {!isPosted && isLiveEmpty && userId && <EmptyJobsWaysOut userId={userId} />} | {null}
+ * @mutate src/components/job-card/ActivityEmptyState.tsx | {!isPosted && isLiveEmpty && userId && <EmptyJobsWaysOut userId={userId} onNavigate={onNavigate} />} | {null}
  * @mutate src/components/job-card/JobListPage.tsx |               userId={user?.id} |               userId={undefined}
  * @mutate src/components/job-card/activityFilters.ts | (F260: what Needs you counts, All shows; it still does.)\n      else if (statusFilter === "all") statusMatch = true; | (F260)\n      else if (statusFilter === "all") statusMatch = workingChip(a) !== null;
  */

@@ -21,7 +21,7 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { orderTalkPhotoUrl, type OrderTalkListRow } from "@/lib/declutter/orderTalk";
 import { OptimizedImage } from "@/components/ui/optimized-image";
 import { CONVERSATION_ROW_AVATAR, CONVERSATION_ROW_FRAME, UNREAD_MARK } from "./ConversationRow";
-import { MESSAGE_STATUS_CHIP } from "./messageStatusChip";
+import { messageStatusChipFor } from "./messageStatusChip";
 import { rowAge } from "./rowAge";
 import "@/lib/i18n/enMessages";
 import { t } from "@/lib/i18n/language";
@@ -105,7 +105,7 @@ export function OrderTalkRow({ row }: { row: OrderTalkListRow }) {
           title={`${row.side !== "buyer" ? t("msg.ot.sold") : t("msg.ot.bought")} · ${orderTalkRowLine(row)}`}>
           {/* Design audit 11-17 #6: "Ended" rides this second line (as a job row's status chip does), so the title
               keeps the whole first line instead of truncating at ~12 characters. */}
-          {stage && <span className="mr-1.5 inline-block align-middle text-ds-11 font-semibold px-1.5 py-0.5 rounded-full" style={{ color: MESSAGE_STATUS_CHIP.text, background: MESSAGE_STATUS_CHIP.bg }} data-order-talk-stage={row.stage}>{stage}</span>}
+          {stage && <span className="mr-1.5 inline-block align-middle text-ds-11 font-semibold px-1.5 py-0.5 rounded-full" style={{ color: messageStatusChipFor(row.stage).text, background: messageStatusChipFor(row.stage).bg }} data-order-talk-stage={row.stage}>{stage}</span>}
           {!row.open && <span className="mr-1.5 inline-block align-middle text-ds-11 font-semibold px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground" data-order-talk-ended="">{t("msg.ot.ended")}</span>}
           {row.side === "buyer" ? t("msg.ot.bought") : t("msg.ot.sold")} · {orderTalkRowLine(row)}
         </span>

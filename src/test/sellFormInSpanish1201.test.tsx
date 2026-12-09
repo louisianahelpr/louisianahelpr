@@ -53,7 +53,7 @@ const ENGLISH = [
   "Good photos",
   "Daylight, a plain background",
   "Add photos",
-  "Sell it for me",
+  "Have a Helpr list it",
   "A local Helpr comes over and helps take the photos",
 ];
 
@@ -64,7 +64,7 @@ describe("the sell form's photo tile, tip, Sell it for me and tax promises follo
   });
 
   it("every new word has its Spanish twin, and es.ts carries it", () => {
-    const sf = (Object.keys(enSellForm) as (keyof typeof enSellForm)[]).filter((k) => /^sf\.(addPhotosTile|addingN|photoCount|dragReorder|coverPicked|undo|tip|sifm\.)/.test(k));
+    const sf = (Object.keys(enSellForm) as (keyof typeof enSellForm)[]).filter((k) => /^sf\.(addPhotosTile|addingN|photoCount|dragReorder|coverPicked|undo|tip|sifm\.|hl\.)/.test(k));
     const dt = (Object.keys(enDeclutter) as (keyof typeof enDeclutter)[]).filter((k) => /^decl\.tax(Free)?\./.test(k));
     expect(sf.length).toBeGreaterThan(15);
     expect(dt.length).toBe(10);
@@ -92,7 +92,7 @@ describe("the sell form's photo tile, tip, Sell it for me and tax promises follo
     const { container } = show();
     const text = container.textContent ?? "";
     for (const w of ENGLISH) expect(text, w).not.toContain(w);
-    for (const w of ["Compré este artículo", "Todo esto es cierto para lo que estoy anunciando", "Esto es mío.", "Fotos que venden", "Buenas fotos", "Agregar fotos", "Véndalo por mí"]) {
+    for (const w of ["Compré este artículo", "Todo esto es cierto para lo que estoy anunciando", "Esto es mío.", "Fotos que venden", "Buenas fotos", "Agregar fotos", "Que un Helpr lo publique"]) {
       expect(text, w).toContain(w);
     }
   });

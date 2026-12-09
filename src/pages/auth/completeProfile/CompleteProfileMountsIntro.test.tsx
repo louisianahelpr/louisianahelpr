@@ -7,7 +7,7 @@
  * page that stopped mounting it stayed green; main's Vacuity (run
  * 38317156550, 2026-10-12) flagged it as a mount-wiring gap.
  *
- * @mutate src/pages/auth/CompleteProfile.tsx |             <CompleteProfileIntro />\n |             \n
+ * @mutate src/pages/auth/CompleteProfile.tsx |             <CompleteProfileIntro nameShown={nameAsked && !providerGaveName} />\n |             \n
  * A3-30 (audit 11-01): the page names the next step. Design audit area 11b M6: only after a first Finish (no nag
  * before any typing), and without "step 2 of 2" (the Terms step before it made that count wrong).
  * (FTU-0125, audit 12-3: with one item left the list alone names it; the "Next:" line with two or more is guarded in
@@ -59,7 +59,8 @@ describe("Finish your profile mounts its intro", () => {
         </MemoryRouter>
       </QueryClientProvider>,
     );
-    expect(screen.getByText(/We need a few details before you can use Helpr/)).toBeInTheDocument();
+    // FTU-0114 (fix queue 12-03 Q3-35): the intro says why the name is asked, not "before you can use Helpr".
+    expect(screen.getByText(/Neighbors see your name on your posts, listings and messages/)).toBeInTheDocument();
     expect(await screen.findByTestId("pre-verification-wipe-notice")).toBeInTheDocument();
   });
 

@@ -10,6 +10,11 @@
  * @mutate src/pages/auth/Signup.tsx | getSignupConfirmRedirect(peekJobIntent() ?? peekSignupRedirectJob(), | getSignupConfirmRedirect(peekJobIntent(),
  * @mutate src/pages/auth/Signup.tsx |       if (Array.isArray(identities) && identities.length === 0) { |       if (false) {
  * @mutate src/pages/auth/Signup.tsx |         if (isSignupUnknownAccount(completionErr)) { |         if (false) {
+ *
+ * Exec review 12-07 E11: the page said nothing about the confirm email until after "Create account". One line under
+ *   the button now says a confirm link comes next (email sign-up only; it sits above "or" and the Apple/Google buttons).
+ *
+ * @mutate src/pages/auth/signup/SignupStep1.tsx | data-testid="signup-next-step">{t("signup.nextStep")}</p> | data-testid="signup-next-step"></p>
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -168,5 +173,17 @@ describe("FTU-1680: an email that already has an account goes to Log in, never a
     fillAndSubmit();
     expect((await screen.findByTestId("landed", undefined, { timeout: 4000 })).textContent).toContain("/signup-pending");
     expect(h.completions).toHaveLength(1);
+  });
+});
+
+describe("Exec review 12-07 E11: Sign up says what happens next before Create account", () => {
+  it("E11: the confirm-email line shows under Create account, before anything is typed", () => {
+    renderAt("/signup");
+    const line = screen.getByTestId("signup-next-step");
+    expect(line.textContent).toBe("Next, we’ll email you a link to confirm your address.");
+    const button = screen.getByTestId("signup-create-account");
+    // It follows the email button (DOCUMENT_POSITION_FOLLOWING = 4), so it reads as that button's next step.
+    expect(button.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(document.querySelectorAll('[data-testid="signup-next-step"]').length).toBeGreaterThan(0);
   });
 });

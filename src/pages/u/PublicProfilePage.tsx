@@ -63,9 +63,10 @@ import { MyJobPhotosPicker, PublicJobPhotos } from "@/components/profile/publicP
 import { PublicProfileBio } from "@/components/profile/publicProfile/PublicProfileBio";
 import { ProfileGoneActions } from "@/components/profile/publicProfile/ProfileGoneActions";
 import { memberSinceLabel } from "@/lib/declutter/memberSince";
-import { MessageSupportButton, Pane, SectionSub, isUnnamedProfile, skillChips } from "@/components/profile/publicProfile/profileBits";
+import { BioReachLine, DeclutterSellerLine, JobsFeeNote, MessageSupportButton, Pane, SectionSub, bioInvitesContact, isUnnamedProfile, skillChips } from "@/components/profile/publicProfile/profileBits";
 import { hireMeNote, paysLabel, postedJobsTitle, sectionSubtitle } from "@/components/profile/publicProfile/profileCopy";
 import { PublicProfileGuestIntro } from "@/components/profile/publicProfile/PublicProfileGuestIntro";
+import { PublicProfileEmptySections } from "@/components/profile/publicProfile/PublicProfileEmptySections";
 import { PublicProfileTabs, activeTab, preferredProfileTab, paneHiddenClass, profileTabs, type ProfileTabKey } from "@/components/profile/publicProfile/PublicProfileTabs";
 
 const ROBOTS = "noindex, follow";
@@ -196,6 +197,8 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
   const posterTotal = Math.max(p.poster?.review_total ?? 0, posterReviews.length);
   const jobPrice = useProfileJobPrice();
   const nothing = p.listings.length + p.jobs.length + p.wanted.length + p.helpr.reviews.length + posterReviews.length + (p.declutter?.review_total ?? 0) + (p.helpr.jobs_done ?? 0) + work.length + skills.length + (p.bio ? 1 : 0) === 0;
+  const noReviews = p.helpr.reviews.length + posterReviews.length + (p.declutter?.review_total ?? 0) + (p.helpr.jobs_done ?? 0) === 0;
+  const desktopEmpty = ctaReady && !isMe && !team;
   const tabs = profileTabs(p, { isMe: ctaReady && isMe, skillCount: skills.length });
   const [chosen, setChosen] = useState<ProfileTabKey | null>(null);
   const [search] = useSearchParams();
@@ -247,6 +250,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
           </div>
         </div>
         {p.bio && <PublicProfileBio bio={p.bio} />}
+        {ctaReady && !isMe && !team && bioInvitesContact(p.bio) && <BioReachLine first={first} />}
         {/* Below lg the skills move into the Work tab (pp-skills-phone), keeping the header short. */}
         {/* Fix queue 1203 V-184: the skills are what Hire me is about, so they read at 14px in full ink, after a label. */}
         {skills.length > 0 && (
@@ -322,7 +326,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
           <Link to="/profile?tab=profile" className="font-semibold text-foreground underline">{wordInLang("pub.pp.addSkills", "add your skills")}</Link>.
         </p>
       ) : (
-        <p className="text-center text-ds-14 text-muted-foreground">{unnamed ? "This member" : first} hasn&apos;t posted anything yet.</p>
+        <p className={`text-center text-ds-14 text-muted-foreground${desktopEmpty ? " lg:hidden" : ""}`}>{unnamed ? "This member" : first} hasn&apos;t posted anything yet.</p>
       ))}
 
       {/* Profile leftovers 11-05: "See the whole sale" lands here now; the same moving-sale banner /user draws. */}
@@ -332,6 +336,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
         <Pane hidden={hide("sale")}>
           <Section id="pp-listings" title={`For sale · ${listingTotal}`} icon={ShoppingBag}>
             {!isMe && <SectionSub text={sectionSubtitle("sale", first)} />}
+            {!isMe && search.get("from") === "declutter" && <DeclutterSellerLine d={p.declutter} />}
             {/* Owner 11-14 (Depop review item 10): below lg a 3-across grid of square photos, 2px apart, the price on
                 the photo; from lg the cards as before. */}
             <ul className="grid grid-cols-3 gap-0.5 lg:grid-cols-4 lg:gap-3" data-testid="pp-listings-grid">
@@ -347,8 +352,9 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
                       )}
                     </div>
                     <div className="p-2 max-lg:pointer-events-none max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 max-lg:bg-gradient-to-t max-lg:from-black/75 max-lg:to-transparent max-lg:px-1 max-lg:pb-1 max-lg:pt-5" data-pp-tile-text="">
-                      {/* Fix queue 1203 V-183: two lines before the title is cut, so an item can be told apart. */}
-                      <p className="line-clamp-2 break-words text-ds-14 font-semibold text-foreground max-lg:sr-only" title={l.title}>{l.title}</p>
+                      {/* Fix queue 1203 V-183: two lines before the title is cut, so an item can be told apart. V-178: on a
+                          phone the name shows too, one line on the photo above the price. */}
+                      <p className="line-clamp-2 break-words text-ds-14 font-semibold text-foreground max-lg:line-clamp-1 max-lg:text-ds-13 max-lg:font-medium max-lg:leading-tight max-lg:text-white" data-pp-list-title="" title={l.title}>{l.title}</p>
                       {/* Owner 11-27 (polish audit #2, "One price, fee included"): ONE price, the buyer's total with the fee in it. */}
                       <p className="text-ds-13 text-muted-foreground max-lg:leading-tight">
                         <span data-pp-list-price="" className="text-ds-14 font-bold tabular-nums text-foreground max-lg:text-white">{buyerPriceLabel(l.current_price_cents)}</span>{/* V-179: the item's place is where it is picked up, which can differ from the member's town above. */}<span className="max-lg:hidden" data-pp-list-area="">{l.area_label ? ` · ${wordInLang("pub.pp.pickup", `Pickup: ${l.area_label}`, { area: l.area_label })}` : ""}</span>
@@ -367,6 +373,8 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
         </Pane>
       )}
 
+      {/* FTU-0196: no live listings (so no For sale section), the Declutter buyer still sees how this member does as a seller. */}
+      {p.listings.length === 0 && !isMe && search.get("from") === "declutter" && <Pane hidden={hide("reviews")}><DeclutterSellerLine d={p.declutter} /></Pane>}
       {(p.declutter?.review_total ?? 0) > 0 && (
         <Pane hidden={hide("reviews")}>
           <PublicProfileDeclutterReviews d={p.declutter!} signedIn={signedIn} className={`rounded-2xl border border-border bg-card p-4 shadow-sm ${PHONE_PLAIN}`} />
@@ -396,6 +404,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
                 </li>
               ))}
             </ul>
+            {!isMe && <JobsFeeNote />}
           </Section>
         </Pane>
       )}
@@ -457,6 +466,8 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
           </Section>
         </Pane>
       )}
+      {/* Fix queue 1203 V-189: from lg, someone else's empty sections still show as cards, so the page is never half blank. */}
+      {desktopEmpty && <PublicProfileEmptySections first={first} noListings={p.listings.length === 0} noJobs={p.jobs.length === 0} noReviews={noReviews} />}
     </div>
   );
 }

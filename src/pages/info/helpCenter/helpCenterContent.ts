@@ -364,7 +364,8 @@ export const FAQ_SECTIONS: FaqSection[] = [
       {
         // FTU-0510 (fix queue 12-03 Q3-23): the job day in one place, the same steps as the "You're hired" sheet
         // (PaymentHeldDialog.tsx helprDaySteps), so a first-time Helpr can plan the day.
-        q: "Your first job as a Helpr: how the day works",
+        // Role-neutral (roleNeutralCopy): what you are doing, never "as a Helpr".
+        q: "Your first job: how the day works",
         // Q3-23 review: the ID clause only while the identity_check switch is on (needsIdentityCheck gates On my way
         // only then); HelpCenter subscribes (useIdentityCheckOnStore) so the getter is re-read.
         get a() {

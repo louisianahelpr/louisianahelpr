@@ -68,7 +68,7 @@ describe("the 25 Days sponsors page: its tools and Filter (owner 11-21), set up 
     expect(c.querySelector("[data-gift-countrow]")).toBeNull();
     const row = c.querySelector("[data-gift-headrow]")!;
     expect(c.querySelector("[data-gift-ship]")).toBeNull(); // owner 2026-11-24 ~8:30 PM: "Remove by Dec 15 everywhere"
-    expect(c.querySelector(".gg-main [data-gift-item-count]")?.textContent).toMatch(/^\d+ gifts$/);
+    expect(c.querySelector(".gg-main [data-gift-item-count]")?.textContent).toMatch(/^\d+ sponsors$/); // Q3-11 V-543: counts sponsors, not gifts
     const icons = [...row.querySelectorAll("[data-gift-quick] button, [data-gift-quick] a")].map((b) => b.getAttribute("aria-label"));
     expect(icons).toEqual(["Search gift guides", "Filter", "My Wish List, 0 saved", "Share"]);
     expect(c.querySelector("[data-gift-section-nav], .gg-secnav")).toBeNull();

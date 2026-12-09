@@ -25,6 +25,10 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Job cancelled", "Trabajo cancelado"],
   ["Payment secured", "Pago asegurado"],
   ["Payment secured in escrow", "Pago asegurado y retenido"],
+  // FTU-0755 / FTU-1638 (12-7): admin notices.
+  ["Please retake your ID photos", "Vuelva a tomar las fotos de su identificación"],
+  ["We couldn't read your last ID photos. Stripe will ask for a new photo of your ID and a selfie.", "No pudimos leer sus últimas fotos de identificación. Stripe le pedirá una foto nueva de su identificación y una selfie."],
+  ["A warning from our team (no strike added)", "Una advertencia de nuestro equipo (sin falta agregada)"],
   ["{name} accepted your offer", "{name} aceptó su oferta"],
   ["{name} marked the job complete", "{name} marcó el trabajo como terminado"],
   ["Job complete", "Trabajo terminado"],
@@ -33,7 +37,13 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Last reminder — how was your experience?", "Último recordatorio: ¿cómo fue su experiencia?"],
   ["{name} has arrived", "{name} llegó"],
   ["{name} is on the way", "{name} va en camino"],
-  ["Job funded", "Trabajo pagado"],
+  // FTU-0567: "Trabajo pagado" read as "job paid" (the money had reached them). Old rows keep this title; new ones are
+  // "You're booked" (20261207154035).
+  ["Job funded", "Ya tiene el trabajo"],
+  ["You're booked", "Ya tiene el trabajo"],
+  // FTU-0502 (fix queue Q3-16): titles that stayed English.
+  ["Application withdrawn", "Postulación retirada"],
+  ["Two jobs booked at the same time", "Dos trabajos a la misma hora"],
   ["Job approved!", "¡Trabajo aprobado!"],
   ["Match for you", "Coincide con usted"],
   ["🌿 Match for you", "🌿 Coincide con usted"],
@@ -273,6 +283,9 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['{name} started working on "{q}".', '{name} empezó a trabajar en "{q}".'],
   ['The helpr has fixed the revision for "{q}". You have 72 hours to approve it or open a dispute. If we don\'t hear from you by then, Helpr support will reach out. Your payment stays held until it\'s approved.', 'El Helpr hizo la corrección de "{q}". Tiene 72 horas para aprobarla o abrir una disputa. Si no sabemos de usted para entonces, el equipo de ayuda de Helpr se comunicará. Su pago sigue retenido hasta que lo apruebe.'],
   ['{name} reviewed you for "{q}". It unlocks once you review them too, or in 14 days.', '{name} le dejó una reseña por "{q}". Se muestra cuando usted también le deje una, o en 14 días.'],
+  // DEC-496 / FTU-0426 (Q4-34): a Declutter review tells the person it is about (declutter_review_notify_reviewee).
+  ['{name} reviewed you for "{q}". It shows once you review them too, or 14 days after the handover.', '{name} le dejó una reseña por "{q}". Se muestra cuando usted también le deje una, o 14 días después de la entrega.'],
+  ['{name} reviewed you for "{q}". You both left a review, so both are up now.', '{name} le dejó una reseña por "{q}". Los dos dejaron una reseña, así que las dos ya se ven.'],
   ['{name} saw your fix request on "{q}" and will fix it. Payment stays held until you confirm. Next: confirm it\'s done once it\'s fixed.', '{name} vio su pedido de arreglo en "{q}" y lo va a arreglar. El pago sigue retenido hasta que usted confirme. Siguiente: confirme cuando esté arreglado.'],
   ['"{q}" is live. Buyers can see it now.', '"{q}" está publicado. Los compradores ya lo ven.'],
   ['"{q}" is approved. Buyers can see it now.', '"{q}" está aprobado. Los compradores ya lo ven.'],
@@ -323,6 +336,41 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['The handover of "{q}" is done. If something is wrong with it, you can ask the seller for a refund within 24 hours. Leave the seller a review.', 'La entrega de "{q}" está hecha. Si algo está mal, puede pedirle un reembolso al vendedor en menos de 24 horas. Déjele una reseña al vendedor.'],
   ['The buyer took back their offer on "{q}".', 'El comprador retiró su oferta por "{q}".'],
   ['The buyer paid {amount} for "{q}". You get paid after the handover.', 'El comprador pagó {amount} por "{q}". A usted se le paga después de la entrega.'],
+  ['The buyer paid {amount} for "{q}". You\'re paid 24 hours after the handover.', 'El comprador pagó {amount} por "{q}". Le pagamos 24 horas después de la entrega.'],
+  // DEC-135 (fix queue 1203 Q4-10, 20261208002317): the seller's "Buyer paid" names one next step per handover.
+  ['The buyer paid {amount} for "{q}". {any} Once it\'s out, post a photo of it from Selling. That photo is how you get paid. You\'re paid 24 hours after the handover.', 'El comprador pagó {amount} por "{q}". {any} Cuando lo deje afuera, suba una foto desde Vendiendo. Esa foto es la que le permite cobrar. Le pagamos 24 horas después de la entrega.'],
+  ['The buyer paid {amount} for "{q}". They pick a pickup time next, and we\'ll tell you when they do. You\'re paid 24 hours after the handover.', 'El comprador pagó {amount} por "{q}". Ahora elige una hora para recogerlo y le avisaremos cuando lo haga. Le pagamos 24 horas después de la entrega.'],
+  ['The buyer paid {amount} for "{q}". They pick a time to meet next, and we\'ll tell you when they do. You\'re paid 24 hours after the handover.', 'El comprador pagó {amount} por "{q}". Ahora elige una hora para reunirse y le avisaremos cuando lo haga. Le pagamos 24 horas después de la entrega.'],
+  ['The buyer paid {amount} for "{q}". A Helpr picks it up from you and brings it to them. Open Selling to see when. You\'re paid 24 hours after the handover.', 'El comprador pagó {amount} por "{q}". Un Helpr lo recoge en su casa y se lo lleva. Abra Vendiendo para ver cuándo. Le pagamos 24 horas después de la entrega.'],
+  ['The buyer paid {amount} for "{q}". You deliver it. Open Selling to see the day and time. You\'re paid 24 hours after the handover.', 'El comprador pagó {amount} por "{q}". Usted lo entrega. Abra Vendiendo para ver el día y la hora. Le pagamos 24 horas después de la entrega.'],
+  ['The buyer paid {amount} for "{q}". Ship it as shown in Selling. You\'re paid 24 hours after the handover.', 'El comprador pagó {amount} por "{q}". Envíelo como se indica en Vendiendo. Le pagamos 24 horas después de la entrega.'],
+  // DEC-135 review (20261208003100): the buyer is named ({name}; "The buyer" when hidden), and a seller whose payouts are
+  // not on reads one more line to add a bank. Specific next steps first; the bare {any} (a booked time alone) last.
+  ['{name} paid {amount} for "{q}". {any} Once it\'s out, post a photo of it from Selling. That photo is how you get paid. You\'re paid 24 hours after the handover.', '{name} pagó {amount} por "{q}". {any} Cuando lo deje afuera, suba una foto desde Vendiendo. Esa foto es la que le permite cobrar. Le pagamos 24 horas después de la entrega.'],
+  ['{name} paid {amount} for "{q}". They pick a pickup time next, and we\'ll tell you when they do. You\'re paid 24 hours after the handover.', '{name} pagó {amount} por "{q}". Ahora elige una hora para recogerlo y le avisaremos cuando lo haga. Le pagamos 24 horas después de la entrega.'],
+  ['{name} paid {amount} for "{q}". They pick a time to meet next, and we\'ll tell you when they do. You\'re paid 24 hours after the handover.', '{name} pagó {amount} por "{q}". Ahora elige una hora para reunirse y le avisaremos cuando lo haga. Le pagamos 24 horas después de la entrega.'],
+  ['{name} paid {amount} for "{q}". A Helpr picks it up from you and brings it to them. Open Selling to see when. You\'re paid 24 hours after the handover.', '{name} pagó {amount} por "{q}". Un Helpr lo recoge en su casa y se lo lleva. Abra Vendiendo para ver cuándo. Le pagamos 24 horas después de la entrega.'],
+  ['{name} paid {amount} for "{q}". You deliver it. Open Selling to see the day and time. You\'re paid 24 hours after the handover.', '{name} pagó {amount} por "{q}". Usted lo entrega. Abra Vendiendo para ver el día y la hora. Le pagamos 24 horas después de la entrega.'],
+  ['{name} paid {amount} for "{q}". Ship it as shown in Selling. You\'re paid 24 hours after the handover.', '{name} pagó {amount} por "{q}". Envíelo como se indica en Vendiendo. Le pagamos 24 horas después de la entrega.'],
+  ['{name} paid {amount} for "{q}". You\'re paid 24 hours after the handover.', '{name} pagó {amount} por "{q}". Le pagamos 24 horas después de la entrega.'],
+  ['{name} paid {amount} for "{q}". {any} You\'re paid 24 hours after the handover.', '{name} pagó {amount} por "{q}". {any} Le pagamos 24 horas después de la entrega.'],
+  ['{name} paid {amount} for "{q}". {any} Once it\'s out, post a photo of it from Selling. That photo is how you get paid. You\'re paid 24 hours after the handover. Add your bank with Stripe now (about 5 minutes) so your money goes out right after the handover.', '{name} pagó {amount} por "{q}". {any} Cuando lo deje afuera, suba una foto desde Vendiendo. Esa foto es la que le permite cobrar. Le pagamos 24 horas después de la entrega. Agregue su banco con Stripe ahora (unos 5 minutos) para que su dinero salga justo después de la entrega.'],
+  ['{name} paid {amount} for "{q}". They pick a pickup time next, and we\'ll tell you when they do. You\'re paid 24 hours after the handover. Add your bank with Stripe now (about 5 minutes) so your money goes out right after the handover.', '{name} pagó {amount} por "{q}". Ahora elige una hora para recogerlo y le avisaremos cuando lo haga. Le pagamos 24 horas después de la entrega. Agregue su banco con Stripe ahora (unos 5 minutos) para que su dinero salga justo después de la entrega.'],
+  ['{name} paid {amount} for "{q}". They pick a time to meet next, and we\'ll tell you when they do. You\'re paid 24 hours after the handover. Add your bank with Stripe now (about 5 minutes) so your money goes out right after the handover.', '{name} pagó {amount} por "{q}". Ahora elige una hora para reunirse y le avisaremos cuando lo haga. Le pagamos 24 horas después de la entrega. Agregue su banco con Stripe ahora (unos 5 minutos) para que su dinero salga justo después de la entrega.'],
+  ['{name} paid {amount} for "{q}". A Helpr picks it up from you and brings it to them. Open Selling to see when. You\'re paid 24 hours after the handover. Add your bank with Stripe now (about 5 minutes) so your money goes out right after the handover.', '{name} pagó {amount} por "{q}". Un Helpr lo recoge en su casa y se lo lleva. Abra Vendiendo para ver cuándo. Le pagamos 24 horas después de la entrega. Agregue su banco con Stripe ahora (unos 5 minutos) para que su dinero salga justo después de la entrega.'],
+  ['{name} paid {amount} for "{q}". You deliver it. Open Selling to see the day and time. You\'re paid 24 hours after the handover. Add your bank with Stripe now (about 5 minutes) so your money goes out right after the handover.', '{name} pagó {amount} por "{q}". Usted lo entrega. Abra Vendiendo para ver el día y la hora. Le pagamos 24 horas después de la entrega. Agregue su banco con Stripe ahora (unos 5 minutos) para que su dinero salga justo después de la entrega.'],
+  ['{name} paid {amount} for "{q}". Ship it as shown in Selling. You\'re paid 24 hours after the handover. Add your bank with Stripe now (about 5 minutes) so your money goes out right after the handover.', '{name} pagó {amount} por "{q}". Envíelo como se indica en Vendiendo. Le pagamos 24 horas después de la entrega. Agregue su banco con Stripe ahora (unos 5 minutos) para que su dinero salga justo después de la entrega.'],
+  ['{name} paid {amount} for "{q}". You\'re paid 24 hours after the handover. Add your bank with Stripe now (about 5 minutes) so your money goes out right after the handover.', '{name} pagó {amount} por "{q}". Le pagamos 24 horas después de la entrega. Agregue su banco con Stripe ahora (unos 5 minutos) para que su dinero salga justo después de la entrega.'],
+  ['{name} paid {amount} for "{q}". {any} You\'re paid 24 hours after the handover. Add your bank with Stripe now (about 5 minutes) so your money goes out right after the handover.', '{name} pagó {amount} por "{q}". {any} Le pagamos 24 horas después de la entrega. Agregue su banco con Stripe ahora (unos 5 minutos) para que su dinero salga justo después de la entrega.'],
+  // DEC-135 second review (20261208003200): the bank line no longer promises the money goes out right after the handover.
+  ['{name} paid {amount} for "{q}". {any} Once it\'s out, post a photo of it from Selling. That photo is how you get paid. You\'re paid 24 hours after the handover. Add your bank with Stripe now (about 5 minutes) so nothing holds up your payout.', '{name} pagó {amount} por "{q}". {any} Cuando lo deje afuera, suba una foto desde Vendiendo. Esa foto es la que le permite cobrar. Le pagamos 24 horas después de la entrega. Agregue su banco con Stripe ahora (unos 5 minutos) para que nada detenga su pago.'],
+  ['{name} paid {amount} for "{q}". They pick a pickup time next, and we\'ll tell you when they do. You\'re paid 24 hours after the handover. Add your bank with Stripe now (about 5 minutes) so nothing holds up your payout.', '{name} pagó {amount} por "{q}". Ahora elige una hora para recogerlo y le avisaremos cuando lo haga. Le pagamos 24 horas después de la entrega. Agregue su banco con Stripe ahora (unos 5 minutos) para que nada detenga su pago.'],
+  ['{name} paid {amount} for "{q}". They pick a time to meet next, and we\'ll tell you when they do. You\'re paid 24 hours after the handover. Add your bank with Stripe now (about 5 minutes) so nothing holds up your payout.', '{name} pagó {amount} por "{q}". Ahora elige una hora para reunirse y le avisaremos cuando lo haga. Le pagamos 24 horas después de la entrega. Agregue su banco con Stripe ahora (unos 5 minutos) para que nada detenga su pago.'],
+  ['{name} paid {amount} for "{q}". A Helpr picks it up from you and brings it to them. Open Selling to see when. You\'re paid 24 hours after the handover. Add your bank with Stripe now (about 5 minutes) so nothing holds up your payout.', '{name} pagó {amount} por "{q}". Un Helpr lo recoge en su casa y se lo lleva. Abra Vendiendo para ver cuándo. Le pagamos 24 horas después de la entrega. Agregue su banco con Stripe ahora (unos 5 minutos) para que nada detenga su pago.'],
+  ['{name} paid {amount} for "{q}". You deliver it. Open Selling to see the day and time. You\'re paid 24 hours after the handover. Add your bank with Stripe now (about 5 minutes) so nothing holds up your payout.', '{name} pagó {amount} por "{q}". Usted lo entrega. Abra Vendiendo para ver el día y la hora. Le pagamos 24 horas después de la entrega. Agregue su banco con Stripe ahora (unos 5 minutos) para que nada detenga su pago.'],
+  ['{name} paid {amount} for "{q}". Ship it as shown in Selling. You\'re paid 24 hours after the handover. Add your bank with Stripe now (about 5 minutes) so nothing holds up your payout.', '{name} pagó {amount} por "{q}". Envíelo como se indica en Vendiendo. Le pagamos 24 horas después de la entrega. Agregue su banco con Stripe ahora (unos 5 minutos) para que nada detenga su pago.'],
+  ['{name} paid {amount} for "{q}". You\'re paid 24 hours after the handover. Add your bank with Stripe now (about 5 minutes) so nothing holds up your payout.', '{name} pagó {amount} por "{q}". Le pagamos 24 horas después de la entrega. Agregue su banco con Stripe ahora (unos 5 minutos) para que nada detenga su pago.'],
+  ['{name} paid {amount} for "{q}". {any} You\'re paid 24 hours after the handover. Add your bank with Stripe now (about 5 minutes) so nothing holds up your payout.', '{name} pagó {amount} por "{q}". {any} Le pagamos 24 horas después de la entrega. Agregue su banco con Stripe ahora (unos 5 minutos) para que nada detenga su pago.'],
   ['The buyer let "{q}" go before checking out. It\'s back on sale.', 'El comprador dejó "{q}" antes de pagar. Está de nuevo a la venta.'],
   ['The buyer did not pay for "{q}" in time, so it is back up for sale.', 'El comprador no pagó "{q}" a tiempo, así que está de nuevo a la venta.'],
   ['"{q}" sold for {amount}. The buyer has {n} hours to check out and pay.', '"{q}" se vendió por {amount}. El comprador tiene {n} horas para pagar.'],
@@ -409,6 +457,14 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["{amount} for a {any}-mile trip · pickup in {place}", "{amount} por un viaje de {any} millas · recogida en {place}"],
   ['Your {amount} pay for "{q}" is on its way to your bank. It lands on your usual payout schedule.', 'Su pago de {amount} por "{q}" va en camino a su banco. Llega según su calendario de pagos de siempre.'],
   ['Your pay for "{q}" is on its way to your bank. It lands on your usual payout schedule.', 'Su pago por "{q}" va en camino a su banco. Llega según su calendario de pagos de siempre.'],
+  // FTU-0567 (20261207154035): the hired Helpr's notice.
+  ['You\'re booked for "{q}". Louisiana Helpr holds the pay safely and releases it to you after the job is done.', 'Ya tiene el trabajo "{q}". Louisiana Helpr guarda el pago de forma segura y se lo entrega cuando termine el trabajo.'],
+  ['You\'re booked for "{q}". Louisiana Helpr holds the pay safely and releases it to you after the job is done. Next: confirm you\'ll be there by {date} at {time}.', 'Ya tiene el trabajo "{q}". Louisiana Helpr guarda el pago de forma segura y se lo entrega cuando termine el trabajo. Siguiente: confirme que va a ir antes del {date} a las {time}.'],
+  // FTU-0502 (fix queue Q3-16): the 25 Days giveaway reminder bodies (public.giveaway_reminders, 20261122012526).
+  ["🎄 25 Days of Louisiana Giveaways starts tomorrow! A new giveaway every day. Tap for details.", "🎄 ¡Los 25 Días de Sorteos de Luisiana empiezan mañana! Un sorteo nuevo cada día. Toque para ver los detalles."],
+  ["It's here! Enter today's Louisiana giveaway. There's a new one every day through December 25 🎁", "¡Ya llegó! Participe en el sorteo de hoy en Luisiana. Hay uno nuevo cada día hasta el 25 de diciembre 🎁"],
+  ["It's not too late! Enter today's 25 Days of Louisiana Giveaways for a chance to win.", "¡Todavía está a tiempo! Participe hoy en los 25 Días de Sorteos de Luisiana para tener la oportunidad de ganar."],
+  ["Last chance! Only a few days of giveaways left 🎄", "¡Última oportunidad! Quedan solo unos días de sorteos 🎄"],
   ['The person who posted this job paid for "{q}". We hold the money safely and pay you after the job is approved.', 'La persona que publicó este trabajo pagó por "{q}". Guardamos el dinero de forma segura y le pagamos cuando se apruebe el trabajo.'],
   ['The person who posted this job paid for "{q}". We hold the money safely and pay you after the job is approved. Next: confirm you\'ll be there by {date} at {time}.', 'La persona que publicó este trabajo pagó por "{q}". Guardamos el dinero de forma segura y le pagamos cuando se apruebe el trabajo. Siguiente: confirme que va a ir antes del {date} a las {time}.'],
   // Fix queue 12-03 Q1-06 (20261203175522, 20261203175523): a missed free pickup, the door place, the quiet porch alert.
@@ -513,6 +569,18 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["{any}: Pickup is {date} at {time}. Put it out by then and post the porch photo.", "{any}: la recogida es el {date} a las {time}. Déjelo afuera para entonces y publique la foto del porche."],
   ["Pickup is {win}.", "La recogida es el {win}."],
   ["{any}: Pickup is {win}.", "{any}: la recogida es el {win}."],
+  // Fix queue 12-03 Q3-48 FTU-1152 (20261207235812): a porch buyer's "Payment received" says to wait until it's out.
+  ["You paid {amount} for {any}. Porch pickup {win}. We'll tell you when it's out. Don't go before then.", "Pagó {amount} por {any}. Recogida en el porche el {win}. Le avisaremos cuando esté afuera. No vaya antes."],
+  // FTU-0390 (fix queue 12-03 Q3-12): the poster's two answers go by their button names, Approve and release and
+  // Something's not right, in every notice.
+  ['{name} started work on "{q}". Next: when they mark it done, check the work and tap Approve and release.', '{name} empezó a trabajar en "{q}". Siguiente: cuando lo marquen como terminado, revise el trabajo y toque Aprobar y pagar.'],
+  ['{name} saw what needs fixing on "{q}" and will fix it. Payment stays held until you approve. Next: tap Approve and release once it\'s fixed.', '{name} vio lo que hay que arreglar en "{q}" y lo va a arreglar. El pago sigue retenido hasta que usted apruebe. Siguiente: toque Aprobar y pagar cuando esté arreglado.'],
+  // FTU-0390 review: payment-confirm-reminder and auto-release-payment's poster notices, with the Spanish button names
+  // (jp.approveRelease "Aprobar y pagar", jp.notRight "Algo no está bien"). auto-release writes {waited} as one of two
+  // fixed phrases, so each gets its own shape.
+  ['"{q}": tap Approve and release, or Something\'s not right if it needs a fix. If we don\'t hear from you within a day of it being marked done, our team steps in. Your payment stays held until then.', '"{q}": toque Aprobar y pagar, o Algo no está bien si hace falta arreglar algo. Si no sabemos de usted dentro de un día desde que se marcó como terminado, nuestro equipo interviene. Su pago sigue retenido hasta entonces.'],
+  ['Your Helpr marked it done on "{q}" and we haven\'t heard from you. Tap Approve and release, or Something\'s not right if it needs a fix. Our team will also reach out. Your payment stays held until then.', 'Su Helpr marcó como terminado "{q}" y no hemos sabido de usted. Toque Aprobar y pagar, o Algo no está bien si hace falta arreglar algo. Nuestro equipo también se va a comunicar con usted. Su pago sigue retenido hasta entonces.'],
+  ['Your Helpr finished the change you asked for on "{q}" and we haven\'t heard from you. Tap Approve and release, or Something\'s not right if it needs a fix. Our team will also reach out. Your payment stays held until then.', 'Su Helpr terminó el cambio que usted pidió en "{q}" y no hemos sabido de usted. Toque Aprobar y pagar, o Algo no está bien si hace falta arreglar algo. Nuestro equipo también se va a comunicar con usted. Su pago sigue retenido hasta entonces.'],
 ];
 
 const MONTHS: Record<string, string> = {

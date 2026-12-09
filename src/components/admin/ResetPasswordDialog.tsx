@@ -14,6 +14,8 @@ import {
   DialogPrimaryAction,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { confirmConsequential } from "@/lib/toastPolicy";
+import { resetPasswordToast, type AdminEmailResult } from "./adminActionToasts";
 import type { Database } from "@/integrations/supabase/types";
 import { userFacingError } from "@/lib/userFacingError";
 import { functionInvokeError } from "@/lib/supabaseResult";
@@ -42,7 +44,7 @@ export function ResetPasswordDialog({ profile, onClose, onSuccess }: ResetPasswo
     inFlight.current = true;
     setBusy(true);
     try {
-      const { error } = await supabase.functions.invoke("admin-user-actions", {
+      const { data, error } = await supabase.functions.invoke("admin-user-actions", {
         body: {
           action: "reset_password",
           userId: profile.user_id,
@@ -52,6 +54,8 @@ export function ResetPasswordDialog({ profile, onClose, onSuccess }: ResetPasswo
         },
       });
       if (error) throw await functionInvokeError(error);
+      // FTU-1639: say what happened, and whether the email queued.
+      confirmConsequential(resetPasswordToast(data as AdminEmailResult | null, profile.email));
       onSuccess?.();
       onClose();
     } catch (err) {

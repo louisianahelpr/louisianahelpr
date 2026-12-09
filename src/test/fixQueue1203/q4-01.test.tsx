@@ -19,6 +19,8 @@
  * @mutate ios/App/App.xcodeproj/project.pbxproj | fileRef = 0A1B2C3D4E5F600000000020 | fileRef = 0A1B2C3D4E5F600000000099
  * @mutate ios/App/App.xcodeproj/project.pbxproj | path = es.lproj/InfoPlist.strings; | path = es.lproj/Missing.strings;
  * @mutate src/components/landing/LiveJobsSection.tsx |         const { supabase } = await import("@/integrations/supabase/client"); |         const feeWaits = await feeCentsP; const { supabase } = await import("@/integrations/supabase/client");
+ * @mutate src/pages/info/SupportAi.tsx | This might answer it, from our Help center | This might answer it, from our Help Center
+ * @mutate src/lib/i18n/enMoneyPages.ts | "We couldn't find that in our Help center." | "We couldn't find that in our Help Center."
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -284,6 +286,23 @@ describe("Q4-01 landing", () => {
   });
 });
 
+describe("Q4-01 support naming", () => {
+  it("FTU-0927: the AI answer boxes name the Help center the way its page title does, never 'Help Center'", async () => {
+    const { enMoneyPages } = await import("@/lib/i18n/enMoneyPages");
+    const { enFrontDoor } = await import("@/lib/i18n/enFrontDoor");
+    const pageTitle = enFrontDoor["fd.help.title"];
+    expect(pageTitle).toBe("Help center");
+    const supportAi = code("src/pages/info/SupportAi.tsx");
+    expect(supportAi).toContain(`This might answer it, from our ${pageTitle}`);
+    expect(enMoneyPages["mny.h.byAi"]).toContain(`from our ${pageTitle}.`);
+    expect(enMoneyPages["mny.h.notFound"]).toBe(`We couldn't find that in our ${pageTitle}.`);
+    // Inventory: every user-facing English line on these two screens that names the help pages.
+    const named = [supportAi, enMoneyPages["mny.h.byAi"], enMoneyPages["mny.h.notFound"]].join("\n");
+    expect(named.match(/Help center/g)?.length ?? 0).toBeGreaterThan(2);
+    expect(named).not.toContain("Help Center");
+  });
+});
+
 describe("Q4-136 App Store and iOS", () => {
   it("FTU-0121: iOS permission prompts name listings and the profile, never verification documents", () => {
     const plist = raw("ios/App/App/Info.plist");
@@ -293,8 +312,8 @@ describe("Q4-136 App Store and iOS", () => {
     expect(plist).toContain("Louisiana Helpr uses your location to show jobs and items near you.");
     expect(plist).not.toContain("including when your screen is off — until you mark yourself arrived");
     // The app keeps UIBackgroundModes=location and never asks for Always, so this one prompt must say sharing goes on
-    // with the screen off.
-    expect(plist).toContain("only while you&apos;re on your way, even with the screen off, and stops when you arrive.");
+    // with the screen off (Q3-49 FTU-1564: worded for the hired person who tapped I'm on my way).
+    expect(plist.replace(/&apos;/g, "'")).toContain("it shares where you are with the person who hired you, even with your screen off, until you tap I've arrived.");
   });
 
   it("FTU-0121: a Spanish iPhone gets the three prompts in Spanish, and an English one keeps English", () => {
@@ -308,7 +327,7 @@ describe("Q4-136 App Store and iOS", () => {
     expect(es.get("NSCameraUsageDescription")).toBe("Louisiana Helpr usa su cámara para tomar fotos de sus artículos, su perfil y sus trabajos.");
     expect(es.get("NSPhotoLibraryUsageDescription")).toBe("Louisiana Helpr usa sus fotos cuando las elige para un artículo, su perfil, un trabajo o un mensaje.");
     expect(es.get("NSLocationWhenInUseUsageDescription")).toBe(
-      "Louisiana Helpr usa su ubicación para mostrar trabajos y artículos cerca de usted. Si toma un trabajo, comparte su ubicación con quien lo publicó solo mientras va en camino, aunque la pantalla esté apagada, y deja de compartirla cuando llega.",
+      "Louisiana Helpr usa su ubicación para mostrar trabajos y artículos cerca de usted. Si lo contratan para un trabajo y toca Voy en camino, comparte dónde está con la persona que lo contrató, aunque la pantalla esté apagada, hasta que toque Ya llegué.",
     );
     // en.lproj equals Info.plist word for word, so a phone set to English then Spanish never falls to the Spanish file.
     const plist = raw("ios/App/App/Info.plist");

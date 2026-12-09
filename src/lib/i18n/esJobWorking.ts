@@ -200,6 +200,13 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.quotesEmptyNoneTitle": "Todavía no tiene pedidos de cotización",
   "jw.quotesEmptyNoneBody": "¿No sabe cuánto pagar? Pida cotizaciones. Describa el trabajo, y personas de la zona que hacen este tipo de trabajo le mandan su precio. Pedir es gratis, y no tiene que aceptar ninguna.",
   "jw.quotesEmptyPostJob": "Publicar un trabajo",
+  "jw.page.directions": "Cómo llegar",
+  "jw.page.runningLate": "Voy tarde",
+  "jw.page.reportProblem": "Reportar un problema",
+  "jw.page.applyNext": "Postularse es gratis. Quien publicó el trabajo elige a quién contratar y le avisaremos si es usted.",
+  "jw.page.applyNextName": "Postularse es gratis. {name} elige a quién contratar y le avisaremos si es usted.",
+  "jw.done.payoutSetup": "Termine de configurar sus pagos",
+  "jw.done.payoutSetupDetail": "Su pago espera hasta que agregue su banco",
   // Fix queue 1203 Q3-27 JOB-522 / FTU-0397: la segunda línea de la serie.
   "jw.seriesEnded": "Terminada. No hay visitas nuevas",
   "jw.seriesNeedsOkLine": "La próxima visita necesita su aprobación {date}",
@@ -207,4 +214,8 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.seriesNextVisit": "Próxima visita {date}",
   "jw.seriesPaused": "En pausa hasta que contrate a un Helpr",
   "jw.seriesNoMoreVisits": "No quedan visitas",
+  "jw.setDayChip": "¿No terminó? Fije un día",
+  "jw.setDayAskDifferent": "Pedir otro día",
+  "jw.setDayHint": "¿No pudo terminar hoy? Más → ¿No terminó? Fije un día.",
+  "jw.weeklyHoursLink": "Fije sus horas de la semana",
 };

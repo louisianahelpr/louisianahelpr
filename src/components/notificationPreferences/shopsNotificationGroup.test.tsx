@@ -16,8 +16,9 @@ import { ShopsNotificationGroup } from "./ShopsNotificationGroup";
 describe("the Shops notification group", () => {
   it("shows Orders, Shop messages and Shop updates to a member with Shops", () => {
     feature.on = true;
-    render(<ShopsNotificationGroup renderRow={(r) => <p key={r.key}>{r.label}</p>} />);
-    expect(screen.getByRole("heading", { name: "Shops" })).toBeTruthy();
+    render(<ShopsNotificationGroup renderRow={(r) => <p key={r.key}>{r.label}</p>} off={0} />);
+    // V-358 review (Q3-16): the heading holds the fold button, which also says "All on".
+    expect(screen.getByRole("heading", { name: /^Shops\b/ })).toBeTruthy();
     expect(screen.getByText("Orders")).toBeTruthy();
     expect(screen.getByText("Shop messages")).toBeTruthy();
     expect(screen.getByText("Shop updates")).toBeTruthy();
@@ -25,7 +26,7 @@ describe("the Shops notification group", () => {
 
   it("is not shown without Shops", () => {
     feature.on = false;
-    const { container } = render(<ShopsNotificationGroup renderRow={(r) => <p key={r.key}>{r.label}</p>} />);
+    const { container } = render(<ShopsNotificationGroup renderRow={(r) => <p key={r.key}>{r.label}</p>} off={0} />);
     expect(container.textContent).toBe("");
   });
 });

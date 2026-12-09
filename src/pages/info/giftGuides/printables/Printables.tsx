@@ -59,7 +59,7 @@ function DownloadCard({ p }: { p: DownloadProduct }) {
             <div className="pr-card-body">
               <h2 className="pr-card-title">{b.title}</h2>
               <div className="pr-card-btns" data-printable-links={b.href}>
-                <Button type="button" variant="link" size="inlineTap" className="pr-link" disabled={busy !== null} onClick={() => void get(b.href)} aria-label={`${b.label} the ${b.title.toLowerCase()} (PDF)`} data-printable-download={b.href}>
+                <Button type="button" variant="link" size="inlineTap" className="pr-link" disabled={busy !== null} onClick={() => void get(b.href)} aria-label={`${b.label}, ${b.title.toLowerCase()}`} data-printable-download={b.href}>
                   {b.label}{"\u00a0›"}
                 </Button>
               </div>

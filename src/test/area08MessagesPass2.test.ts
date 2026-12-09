@@ -133,7 +133,8 @@ describe("L17: one contact line across the emails, the full name first", () => {
   it("every contact line reads the same", () => {
     const changed = code(`${T}email-changed.tsx`);
     const drip = code(`${T}drip.tsx`);
-    expect((changed.match(/Questions\? Write to us at <SupportAddress \/>\./g) ?? []).length).toBe(2);
+    // 3 since FTU-1653 added the new-address notice (AdminNewLoginEmail).
+    expect((changed.match(/Questions\? Write to us at <SupportAddress \/>\./g) ?? []).length).toBe(3);
     expect((drip.match(/Questions\? Write to us at admin@louisianahelpr\.com\./g) ?? []).length).toBe(2);
     for (const src of [changed, drip]) expect(src).not.toMatch(/Reach out any time at|Just reply to this email|Questions\? Contact us at|Questions\? admin@/);
     expect(code(`${T}confirmReminder.tsx`)).toContain("create an account on Louisiana Helpr");

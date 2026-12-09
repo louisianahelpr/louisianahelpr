@@ -265,7 +265,7 @@ export function SettingsTab({
         {/* Fix queue 1203 V-318: where earnings go (bank account, payout setup and history live on Money). */}
         <Row testId="getting-paid" label="Getting paid" sub="Where your earnings go. Bank account and payout history." onClick={() => onSelectTab("earnings")} />
         {/* LEAD-PROFILE-LINK (owner 2026-10-31): the one shareable link; fetched only when opened. */}
-        {profile && <ProfileLinkRow name={profile.full_name?.trim().split(/\s+/)[0] ?? null} changedOnce={!!profile.handle_changed_at} />}
+        {profile && <ProfileLinkRow name={profile.full_name?.trim().split(/\s+/)[0] ?? null} changedOnce={!!profile.handle_changed_at} pageHidden={pageHidden} />}
         {/* Board 120: the row shows what is true now (your email and how you
             sign in) instead of a list of what is inside; each part only when known. */}
         <Row testId="security" label={TAB_TITLES.security} subLines={accountLines(user?.email, user?.identities)} sub="Email, password, sign-in" onClick={() => onSelectTab("security")} />

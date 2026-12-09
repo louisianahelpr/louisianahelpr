@@ -180,6 +180,8 @@ vi.mock("@/hooks/usePendingSaveConsumer", () => ({ usePendingSaveConsumer: () =>
 vi.mock("@/hooks/useJobRef", () => ({ useJobRef: () => undefined }));
 // Board 184: the reach read is a hidden-switch RPC; the tests set it through state.reach.
 vi.mock("./useJobReach", () => ({ useJobReach: () => state.reach }));
+// FTU-0359: the page's Save bookmark reads the viewer's saved list (savedJobIds.ts); none saved here.
+vi.mock("./savedJobIds", () => ({ fetchSavedJobIds: async () => [] }));
 // Continue another day (owner 2026-11-01): the job's active continue day, and the calls the page makes.
 const continueCalls = vi.hoisted(() => [] as string[]);
 const continueState = vi.hoisted(() => ({ row: null as null | Record<string, unknown> }));

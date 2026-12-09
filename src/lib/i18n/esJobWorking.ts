@@ -221,4 +221,18 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.setDayHint2": "¿No pudo terminar hoy? Toque ¿No terminó? Fije un día.",
   "jw.setDayHint3": "¿No pudo terminar hoy? Toque \"¿No terminó? Fije un día\".",
   "jw.setDayHint3More": "¿No pudo terminar hoy? Toque Más y luego \"¿No terminó? Fije un día\".",
+  // FTU-0359 (fix queue 12-03): the job page's extra facts and Save, as on the job sheet.
+  "jw.page.closesRow": "Cierra",
+  "jw.page.startsRow": "Empieza",
+  "jw.page.helprsRow": "Helprs",
+  "jw.page.spotOpen": "1 lugar libre",
+  "jw.page.spotsOpen": "{n} lugares libres",
+  "jw.page.helprsNeeded": "{n} Helprs",
+  "jw.page.whoCanApply": "Quién puede aplicar",
+  "jw.page.licensedPros": "Solo profesionales con licencia",
+  "jw.page.licensedInsured": "Solo con licencia y seguro",
+  "jw.page.urgentRow": "Urgente",
+  "jw.page.urgentValue": "Paga un extra además del precio",
+  "jw.page.saveJob": "Guardar trabajo",
+  "jw.page.unsaveJob": "Quitar de guardados",
 };

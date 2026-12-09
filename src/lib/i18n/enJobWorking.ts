@@ -256,6 +256,10 @@ export const enJobWorking = {
   "jw.page.urgentValue": "Pays a bonus on top of the price",
   "jw.page.saveJob": "Save job",
   "jw.page.unsaveJob": "Unsave job",
+  "jw.page.setupLinkBooked": "Your Helpr job is posted",
+  "jw.page.setupLinkLater": "It isn't showing on your Declutter order yet. Find it in your posted jobs.",
+  "jw.page.tipOptional": "Tip (optional)",
+  "jw.page.tipGoesTo": "Tips are up to you. The whole tip goes to {name}.",
 } as const;
 
 addEnglish(enJobWorking);

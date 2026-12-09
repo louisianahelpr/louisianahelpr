@@ -115,7 +115,7 @@ describe("PaymentSuccess links again and tells the buyer only when it still fail
     renderHook(() => useTellPendingSetupLink(JOB));
     await waitFor(() => expect(toastError).toHaveBeenCalledTimes(1));
     expect(linkSetupJob).toHaveBeenCalledWith(ORDER, JOB);
-    expect(toastError.mock.calls[0][0]).toBe("Your job posted, but it isn't showing on your Declutter purchase");
+    expect(toastError.mock.calls[0][0]).toBe("Your Helpr job is posted"); // DEC-539: the job posted and paid; only the link is missing
     expect(toastError.mock.calls[0][1]).toMatchObject({ description: "Declutter is paused right now." });
   });
 

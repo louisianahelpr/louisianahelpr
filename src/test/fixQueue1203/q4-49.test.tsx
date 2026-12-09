@@ -1,0 +1,150 @@
+/**
+ * Fix queue 12-03, Q4-49 (Declutter: Helpr add-ons, manager mode and moving sale).
+ *
+ * DEC-535, DEC-527, DEC-539 (server): migration 20261209180500_declutter_addons_q4_49.sql. Behaviour proof is
+ * src/test/pglite/declutterAddonsQ449.pglite.mjs (ALL PASS applied 3x; 5 FAIL with NEW_MIGRATION=skip). This file pins
+ * the newest definitions so a later restatement cannot quietly drop them.
+ * DEC-539 (client): PaymentSuccess's link retry no longer leads with "isn't showing" as if the post failed.
+ * V-140: the finished job's Tip says it is optional, and the card (and the job page, which draws the card's own
+ * words above its row) says who gets the tip.
+ *
+ * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |   WHEN (NEW.payment_status::text IN ('refunded', 'cancelled') AND |   WHEN (NEW.payment_status::text IN ('refunded') AND
+ * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |   WHEN (NEW.fee_policy <> 'full_seller_pays_fee') |   WHEN (false)
+ * @mutate supabase/migrations/20261209180500_declutter_addons_q4_49.sql |      AND NOT (v_payment = 'escrow' AND v_created > now() - interval '2 hours') THEN |      THEN
+ * @mutate src/pages/post-job/useTellPendingSetupLink.ts | "Your Helpr job is posted" | "Your job posted, but it isn't showing on your Declutter purchase"
+ * @mutate src/pages/posts/postedJobCard/steps/CompletedStep.tsx | label={wordInLang("jw.page.tipOptional", "Tip (optional)")} | label="Tip"
+ * @mutate src/pages/posts/postedJobCard/steps/CompletedStep.tsx |       ) : offerTip ? ( |       ) : false ? (
+ */
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { render, renderHook, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { ReactElement } from "react";
+import { blankSqlComments } from "../helpers/blankNonCode";
+import type { Job } from "@/components/job-card/activityConstants";
+import type { PosterStepCtx } from "@/pages/posts/postedJobCard/steps/posterStepContract";
+import { enJobWorking } from "@/lib/i18n/enJobWorking";
+import { esJobWorking } from "@/lib/i18n/esJobWorking";
+
+const linkSetupJob = vi.fn<(orderId: string, jobId: string) => Promise<boolean>>();
+const toastError = vi.fn();
+vi.mock("@/lib/declutter/setupHelpr", () => ({ linkSetupJob: (o: string, j: string) => linkSetupJob(o, j) }));
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: (...a: unknown[]) => toastError(...a) }) }));
+vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
+vi.mock("@/lib/chunkReload", () => ({ backgroundImport: <T,>(load: () => Promise<T>) => load() }));
+vi.mock("@/hooks/useHelprTakesTips", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/useHelprTakesTips")>()),
+  useHelprTakesTips: () => null,
+}));
+
+import { rememberPendingSetupLink } from "@/lib/declutter/setupLinkPending";
+import { useTellPendingSetupLink } from "@/pages/post-job/useTellPendingSetupLink";
+import { CompletedStep } from "@/pages/posts/postedJobCard/steps/CompletedStep";
+
+const ROOT = join(__dirname, "../../..");
+const MIG = join(ROOT, "supabase/migrations");
+
+/** The newest CREATE matching `re` (a function: to its dollar-quote close; a trigger: to its `;`) across every migration, comments blanked. */
+function newest(re: RegExp, dollarBody: boolean): { file: string; text: string } {
+  let hit: { file: string; text: string } | null = null;
+  for (const f of readdirSync(MIG).filter((x) => x.endsWith(".sql")).sort()) {
+    const sql = blankSqlComments(readFileSync(join(MIG, f), "utf8"));
+    const m = [...sql.matchAll(re)].at(-1);
+    if (!m) continue;
+    const rest = sql.slice(m.index);
+    const tag = dollarBody ? /\bAS\s+(\$\w*\$)/i.exec(rest) : null;
+    const end = tag ? rest.indexOf(tag[1], tag.index + tag[0].length) : 0;
+    hit = { file: f, text: rest.slice(0, rest.indexOf(";", end) + 1) };
+  }
+  if (!hit) throw new Error(`no migration matches ${re}`);
+  return hit;
+}
+const fn = (name: string) => newest(new RegExp(`CREATE\\s+(?:OR\\s+REPLACE\\s+)?FUNCTION\\s+public\\.${name}\\s*\\(`, "gi"), true);
+const trigger = (name: string) => newest(new RegExp(`CREATE\\s+TRIGGER\\s+${name}\\b`, "gi"), false);
+
+describe("Q4-49 server fixes (newest definitions)", () => {
+  it("DEC-535 a voided hold on a cancelled haul-away job fires the put-back trigger, and the notice says nothing was charged", () => {
+    const t = trigger("trg_declutter_haul_away_job_refunded").text;
+    expect(t).toMatch(/WHEN\s*\(NEW\.payment_status::text IN \('refunded', 'cancelled'\)/);
+    expect(t).toMatch(/NEW\.status::text IN \('completed', 'disputed', 'cancelled'\)/);
+    const body = fn("declutter_haul_away_job_refunded").text;
+    expect(body).toContain("NEW.payment_status::text = 'cancelled'");
+    expect(body).toContain("cancelled and nothing was charged");
+    expect(body).toMatch(/BETWEEN 1 AND 12/); // DEC-518's photo rule kept
+  });
+
+  it("DEC-527 a refund that ends the order, not the seller's fault, tells the buyer a paid setup job is still booked", () => {
+    const t = trigger("trg_declutter_refund_tells_setup_booked").text;
+    expect(t).toMatch(/AFTER INSERT ON public\.declutter_refunds/);
+    expect(t).toMatch(/WHEN \(NEW\.fee_policy <> 'full_seller_pays_fee'\)/);
+    const body = fn("declutter_refund_tells_setup_booked").text;
+    for (const keep of ["superseded", "duplicate_payment", "amount_mismatch", "buyer_restarted_checkout", "refund_request_part"]) {
+      expect(body).toContain(`'${keep}'`);
+    }
+    expect(body).toContain("'Your Helpr job is still booked'");
+    expect(body).toContain("log_cron_defect"); // never blocks the refund
+    expect(body).toMatch(/payment_status::text, 'unpaid'\) = 'escrow'/);
+  });
+
+  it("DEC-539 the PaymentSuccess retry can link a job the caller just paid for; older or released jobs stay refused", () => {
+    const body = fn("declutter_link_setup_job").text;
+    expect(body).toMatch(/NOT \(v_payment = 'escrow' AND v_created > now\(\) - interval '2 hours'\)/);
+    expect(body).toContain("RAISE EXCEPTION 'job_already_funded'");
+    expect(body).toContain("ON CONFLICT (job_id) DO NOTHING");
+  });
+});
+
+describe("DEC-539 PaymentSuccess tells the buyer their job is posted, not that it failed", () => {
+  beforeEach(() => {
+    linkSetupJob.mockReset();
+    toastError.mockReset();
+    localStorage.clear();
+  });
+
+  it("DEC-539 a link still missing leads with the job being posted and where to find it", async () => {
+    rememberPendingSetupLink({ orderId: "40000000-0000-4000-8000-000000000004", jobId: "10000000-0000-4000-8000-000000000001" });
+    linkSetupJob.mockResolvedValue(false);
+    renderHook(() => useTellPendingSetupLink("10000000-0000-4000-8000-000000000001"));
+    await waitFor(() => expect(toastError).toHaveBeenCalledTimes(1));
+    expect(toastError.mock.calls[0][0]).toBe("Your Helpr job is posted");
+    expect(toastError.mock.calls[0][1]).toMatchObject({ description: "It isn't showing on your Declutter order yet. Find it in your posted jobs." });
+    expect(String(toastError.mock.calls[0][0])).not.toMatch(/isn't showing/);
+  });
+
+  it("DEC-539 V-140 the new words are in English and Spanish", () => {
+    for (const k of ["jw.page.setupLinkBooked", "jw.page.setupLinkLater", "jw.page.tipOptional", "jw.page.tipGoesTo"] as const) {
+      expect(enJobWorking[k]).toBeTruthy();
+      expect((esJobWorking as Record<string, string>)[k]).toBeTruthy();
+    }
+  });
+});
+
+describe("V-140 the finished job's Tip says it is optional and who gets it", () => {
+  const POSTER = "00000000-0000-4000-8000-000000000002";
+  const HELPR = "00000000-0000-4000-8000-000000000003";
+  const wrap = (ui: ReactElement) =>
+    render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter>{ui}</MemoryRouter></QueryClientProvider>);
+  const job = {
+    id: "job-1", title: "Move a couch", customer_id: POSTER, helper_id: HELPR, is_group_job: false, helpers_needed: 1,
+    status: "completed", payment_status: "released", proof_before_urls: [], proof_after_urls: [], date_needed: "2024-10-01",
+  } as unknown as Job;
+  const ctx: PosterStepCtx = {
+    job, userId: POSTER, helperNames: { [HELPR]: "Hallie" }, completedJobMeta: { "job-1": { tipped: false, reviewed: true } },
+    completingJobId: null, confirmingArrivalJobId: null, confirmingWorkingJobId: null, instantReleaseOn: false, navigate: vi.fn(),
+    onBoost: vi.fn(), onEdit: vi.fn(), crewBooked: false, onCancel: vi.fn(), onComplete: vi.fn(), onNoShow: vi.fn(),
+    onTip: vi.fn(), onReview: vi.fn(), onDispute: vi.fn(), onReport: vi.fn(), onViewDispute: vi.fn(), onConfirmArrival: vi.fn(),
+    onConfirmWorking: vi.fn(), onActionComplete: vi.fn(), completionSheetOpen: false, setCompletionSheetOpen: vi.fn(),
+    disputeActing: false, resolveConfirmOpen: false, setResolveConfirmOpen: vi.fn(), escalateConfirmOpen: false,
+    setEscalateConfirmOpen: vi.fn(), escalateDispute: vi.fn(), resolveDisputeAndRelease: vi.fn(),
+  };
+
+  it("V-140 V-139 the button reads 'Tip (optional)' and a line says the whole tip goes to the Helpr", () => {
+    const { container } = wrap(<CompletedStep {...ctx} />);
+    expect(screen.getAllByText("Tip (optional)").length).toBeGreaterThan(0);
+    expect(screen.queryByText(/^Tip$/)).toBeNull();
+    const line = container.querySelector("[data-tip-goes-to]");
+    expect(line?.textContent).toBe("Tips are up to you. The whole tip goes to Hallie.");
+  });
+});

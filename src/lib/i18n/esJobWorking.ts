@@ -235,4 +235,8 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.page.urgentValue": "Paga un extra además del precio",
   "jw.page.saveJob": "Guardar trabajo",
   "jw.page.unsaveJob": "Quitar de guardados",
+  "jw.page.setupLinkBooked": "Su trabajo para un Helpr está publicado",
+  "jw.page.setupLinkLater": "Todavía no aparece en su pedido de Declutter. Lo encuentra en sus trabajos publicados.",
+  "jw.page.tipOptional": "Propina (opcional)",
+  "jw.page.tipGoesTo": "La propina es opcional. Toda la propina es para {name}.",
 };

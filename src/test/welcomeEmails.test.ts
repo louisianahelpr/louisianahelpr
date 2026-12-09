@@ -8,12 +8,13 @@
  * for everyone), the Q2299 consent rule unchanged, the grants, the cron, the old drip no longer sending day 1 and
  * day 3, and the copy in both languages.
  *
- * @mutate supabase/migrations/20261114234041_welcome_emails.sql | np.email_promotions IS FALSE OR | np.email_promotions IS NOT TRUE OR
- * @mutate supabase/migrations/20261114234041_welcome_emails.sql |        AND p.marketing_consent IS TRUE |        AND true
- * @mutate supabase/migrations/20261114234041_welcome_emails.sql |        AND NOT EXISTS (SELECT 1 FROM public.test_accounts t WHERE t.user_id = p.user_id) |        AND true
+ * @mutate supabase/migrations/20261209141741_welcome_claim_promotions_on_is_consent.sql | np.email_promotions IS FALSE OR | np.email_promotions IS NOT TRUE OR
+ * @mutate supabase/migrations/20261209141741_welcome_claim_promotions_on_is_consent.sql |        AND (p.marketing_consent IS TRUE |        AND (true
+ * @mutate supabase/migrations/20261209141741_welcome_claim_promotions_on_is_consent.sql |        AND NOT EXISTS (SELECT 1 FROM public.test_accounts t WHERE t.user_id = p.user_id) |        AND true
+ * @mutate supabase/migrations/20261209141741_welcome_claim_promotions_on_is_consent.sql | REVOKE ALL ON FUNCTION public.claim_welcome_emails(integer, integer) FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.claim_welcome_emails(integer, integer) FROM PUBLIC;
  * @mutate supabase/migrations/20261114234041_welcome_emails.sql | REVOKE ALL ON FUNCTION public.claim_welcome_emails(integer, integer) FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.claim_welcome_emails(integer, integer) FROM PUBLIC;
  * @mutate supabase/migrations/20261114234041_welcome_emails.sql | REVOKE ALL ON TABLE public.welcome_email_sends FROM PUBLIC, anon, authenticated; | REVOKE ALL ON TABLE public.welcome_email_sends FROM PUBLIC;
- * @mutate supabase/migrations/20261114234041_welcome_emails.sql |     ON CONFLICT ON CONSTRAINT welcome_email_sends_pkey DO NOTHING |     ON CONFLICT ON CONSTRAINT welcome_email_sends_pkey DO UPDATE SET claimed_at = now()
+ * @mutate supabase/migrations/20261209141741_welcome_claim_promotions_on_is_consent.sql |     ON CONFLICT ON CONSTRAINT welcome_email_sends_pkey DO NOTHING |     ON CONFLICT ON CONSTRAINT welcome_email_sends_pkey DO UPDATE SET claimed_at = now()
  * @mutate supabase/migrations/20261114234041_welcome_emails.sql | '/functions/v1/welcome-emails', | '/functions/v1/welcome-emails-x',
  * @mutate supabase/migrations/20261114234041_welcome_emails.sql |   email_step smallint NOT NULL CHECK (email_step IN (1, 3)), |   email_step smallint NOT NULL,
  * @mutate supabase/functions/_shared/welcomeEmail.ts |       subject: "New near you on Louisiana Helpr", |       subject: "New Near You on Louisiana Helpr!",
@@ -91,6 +92,12 @@ describe("welcome emails: the claim", () => {
   it("is service_role only, and the cron calls the function twice a day", () => {
     expect(all).toMatch(/REVOKE ALL ON TABLE public\.welcome_email_sends FROM PUBLIC, anon, authenticated;/);
     expect(all).toMatch(/REVOKE ALL ON FUNCTION public\.claim_welcome_emails\(integer, integer\) FROM PUBLIC, anon, authenticated;/);
+    // Every migration that (re)defines the claim restates the REVOKE by role name (20261209141741 restates it).
+    const definers = files.filter(({ sql }) => /CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+public\.claim_welcome_emails\s*\(/i.test(sql));
+    expect(definers.length).toBeGreaterThanOrEqual(2);
+    for (const { f, sql } of definers) {
+      expect(sql, f).toMatch(/REVOKE ALL ON FUNCTION public\.claim_welcome_emails\(integer, integer\) FROM PUBLIC, anon, authenticated;/);
+    }
     expect(all).toMatch(/GRANT EXECUTE ON FUNCTION public\.claim_welcome_emails\(integer, integer\) TO service_role;/);
     expect(all).toMatch(/cron\.schedule\('welcome-emails', '17 15,21 \* \* \*'/);
     expect(all).toMatch(/'\/functions\/v1\/welcome-emails',/);

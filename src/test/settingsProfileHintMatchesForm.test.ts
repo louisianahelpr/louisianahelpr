@@ -19,14 +19,17 @@ const form = ["src/components/profile/ProfileEditForm.tsx", ...walkSource(["src/
   .map((f) => blankComments(readSource(f) ?? ""))
   .join("\n");
 
+/** A field's label, as English text or (FTU-0595, fix queue 1203 Q3-28: Edit profile in Spanish) its wordInLang English. */
+const label = (id: string, words: string) => new RegExp(`<Label htmlFor="${id}"[^>]*>(?:${words}|\\{wordInLang\\("[\\w.]+", "${words}"\\)\\})<`);
+
 /** Each word the hint may use, and the field in the edit form that makes it true. */
 const FIELD_FOR: Record<string, RegExp> = {
   photo: /type="file"[^>]*accept="image/,
   name: /<Input[^>]*\bid="(?:firstName|lastName|fullName|full_name)"/,
-  "about you": /<Label htmlFor="bio"[^>]*>About you</,
-  "what you help with": /<Label htmlFor="skills"[^>]*>I can help with</,
-  area: /<Label htmlFor="location"[^>]*>Area</,
-  phone: /<Label htmlFor="phone"[^>]*>Phone</,
+  "about you": label("bio", "About you"),
+  "what you help with": label("skills", "I can help with"),
+  area: label("location", "Area"),
+  phone: label("phone", "Phone"),
 };
 
 describe("Settings' Edit profile hint names only what the form can edit (A3-C4)", () => {

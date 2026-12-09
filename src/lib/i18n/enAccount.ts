@@ -417,7 +417,7 @@ export const enAccount = {
   // FTU-0637: Host automation's address field (it becomes the drafted job's location).
   "str.addr.label": "Property street address",
   "str.addr.placeholder": "123 Main St, Lafayette",
-  "str.addr.help": "Helprs see only the town. Your street address goes only to the Helpr you offer the job to.", // = STREET_ADDRESS_RULE (dictionaries are plain literals)
+  "str.addr.help": "Helprs see only the town. Your street address goes only to the Helpr who accepts your offer.", // = STREET_ADDRESS_RULE (dictionaries are plain literals)
   // DEC-009: a saved Declutter search keeps Open to trades and the ways.
   "ss.trades": "open to trades",
   "ss.meetup": "meet at a safe spot",
@@ -681,8 +681,9 @@ export const enAccount = {
   "acct.appVersion": "Version {v}",
   "acct.appUpdated": " · Updated {when}",
   "pef.phoneError": "Enter a 10-digit phone number.",
-  // FTU-0391: the no-show 2nd rung names who reviews it the way the job screens do (acct.rungNoShow2 kept, append-only).
-  "acct.rungNoShow2Support": "7-day restriction after a 2nd report from someone else, while Helpr support reviews it",
+  // FTU-1658 (Q3-36): an admin's "Restrict applications", on Warnings and strikes (ApplicationsPausedRow).
+  "acct.appsPausedUntil": "Applications paused until {when}",
+  "acct.appsPausedBody": "Our team paused your job applications. It ends on its own at that time. Questions? Message our team from Help.",
 } as const;
 
 addEnglish(enAccount);

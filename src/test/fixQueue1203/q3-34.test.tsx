@@ -332,3 +332,21 @@ describe("FTU-0176 / FTU-1130 / FTU-1610: shared chrome, error and loading words
     expect(html).toContain('document.querySelector("h1").textContent = words.title');
   });
 });
+
+// FTU-0084 / FTU-0444 were fixed on the train by JOB-385 (render cases in q4-03.test.tsx); FTU-0416 by JOB-363
+// (q1-11.test.tsx + src/test/pglite/autoTipSkipsManualTip.pglite.mjs). This pins the words in both languages.
+describe("FTU-0084 / FTU-0444: the share step after a job says the real referral rule", () => {
+  it("FTU-0084 FTU-0444: the brand's full name, $5 each, both finished, Declutter counts; no vague 'a credit'; Spanish too", () => {
+    const read = (f: string) => readFileSync(resolve(process.cwd(), "src/lib/i18n", f), "utf8");
+    const pick = (src: string, key: string) => (src.match(new RegExp(`"${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}":\\s*"([^"]*)"`)) ?? [])[1] ?? "";
+    const en = read("enJobWorking.ts");
+    const es = read("esJobWorking.ts");
+    expect(pick(en, "jdn.shareTitle")).toContain("Louisiana Helpr");
+    expect(pick(en, "jdn.shareBody")).toBe("Send a friend your link. You each get $5 once you have both finished a job or a Declutter sale or purchase.");
+    expect(pick(es, "jdn.shareTitle")).toContain("Louisiana Helpr");
+    expect(pick(es, "jdn.shareBody")).toMatch(/\$5.*Declutter/);
+    const prompts = blankComments(readFileSync(resolve(process.cwd(), "src/components/CompletionPrompts.tsx"), "utf8"));
+    expect(prompts).toContain('wordInLang("jdn.shareTitle", "Know someone who\'d like Louisiana Helpr?")');
+    expect(prompts).not.toMatch(/Loved it\? Share Helpr|a credit\.|Loading your invite link/);
+  });
+});

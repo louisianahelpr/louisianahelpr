@@ -17,6 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { resolveBrowseLoc } from "@/hooks/useProfileFallbackLocation";
 import { compareJobsBySortMode } from "@/lib/smartSort";
 import { useNotifyWhenWorkLands } from "@/hooks/useNotifyWhenWorkLands";
+import { useNotifyFromSignup } from "@/hooks/useNotifyFromSignup";
 import { openJobFromPin } from "@/components/browseMap/openJobFromPin";
 import { toast } from "sonner";
 import { partitionBrowseFeed } from "@/pages/home/browseFeedSections";
@@ -88,6 +89,7 @@ export function BrowseTasksFeed({
   setHoveredJobId,
   exclusions,
   mapRefreshKey,
+  onSheetOrder,
   profileLoc,
 }: BrowseTasksFeedProps) {
   // Personalize the signed-in empty state — greet by first name instead of
@@ -105,6 +107,8 @@ export function BrowseTasksFeed({
   const userLat = fallbackLoc?.lat ?? null;
   const userLng = fallbackLoc?.lng ?? null;
   const notifyWhenWorkLands = useNotifyWhenWorkLands();
+  // FTU-0149: back from "Notify me when work lands" sign-up (/jobs?notify=1), turn the alerts on once.
+  useNotifyFromSignup(notifyWhenWorkLands);
 
   // Stable per-card expand toggle. Previously an inline arrow was created
   // for every card on every render — that defeated SwipeableJobCard's
@@ -233,6 +237,9 @@ export function BrowseTasksFeed({
     const recommendedIds = new Set(recommendedVisible.map((j) => j.id));
     return combinedVisible.find((j) => recommendedIds.has(j.id))?.id ?? null;
   }, [combinedVisible, recommendedVisible]);
+  // FTU-0353 (audit 12-03): the job sheet swipes through what is on screen (filters and exclusions applied) and
+  // shows "Recommended" exactly when the card does, never the raw page read's order.
+  useEffect(() => { onSheetOrder?.({ jobs: combinedVisible, recommendedId: recommendedBadgeId }); }, [onSheetOrder, combinedVisible, recommendedBadgeId]);
 
   // Built once per render and handed to both list call sites (recommended +
   // everything-else) so JobFeedCard/CompactFeedCard don't each need a dozen

@@ -79,7 +79,7 @@ export function RefundAnswerDialog({
     ...(finishOffered
       ? [{ value: "finish", label: "Come back and finish", sub: "Offer a time instead of a refund" }]
       : []),
-    { value: "decline", label: "I don't agree", sub: "Helpr support will decide" },
+    { value: "decline", label: "I don't agree", sub: "Our team will decide" },
   ];
 
   const close = () => {
@@ -98,7 +98,7 @@ export function RefundAnswerDialog({
           ? `Agreed. ${first} gets the refund and you take home your pay on the rest.`
           : status === "finish_offered"
           ? `Sent. ${first} can accept or decline the new time.`
-          : "Sent. Helpr support will decide.",
+          : "Sent. Our team will decide.",
       );
       try {
         await Promise.all([
@@ -149,7 +149,7 @@ export function RefundAnswerDialog({
           )}
 
           <p className="font-sans text-ds-12 leading-relaxed text-muted-foreground">
-            Answer by {answerByLabel(request.answer_by)} or Helpr support decides.
+            Answer by {answerByLabel(request.answer_by)} or our team decides.
           </p>
         </div>
         <DialogFooter>

@@ -89,6 +89,7 @@ describe("Q1-10", () => {
     expect(to("/find-work")).toMatchObject({ destination: "/browse", permanent: false });
     expect(to("/work")).toMatchObject({ destination: "/browse", permanent: false });
     for (const s of ["/become-a-helpr", "/become-a-helper"]) expect(to(s)).toMatchObject({ destination: "/signup?redirect=%2Fbrowse&reason=work", permanent: false });
+    await import("@/lib/i18n/enSignupWhy"); // Signup registers signupSubtitle's words (land #5223)
     const { signupSubtitle } = await import("@/lib/jobIntent");
     expect(signupSubtitle("work", "/browse")).toBe("Sign up to apply for paid local jobs. Next, we'll show you open jobs near you.");
     const { es } = await import("@/lib/i18n/es");

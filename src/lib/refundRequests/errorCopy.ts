@@ -27,12 +27,12 @@ const SCHEDULE = {
 
 const JOB = {
   refund_request_job_not_found: "This job no longer exists. Refresh to see your jobs as they are.",
-  refund_request_crew_job: "A crew job's money is decided member by member, so ask for help with Something's not right instead.",
-  refund_request_not_one_time: "A repeating job's visits are paid one by one, so ask for help with Something's not right instead.",
+  refund_request_crew_job: "A crew job's money is decided member by member, so use Dispute on the job card instead.",
+  refund_request_not_one_time: "A repeating job's visits are paid one by one, so use Dispute on the job card instead.",
   refund_request_no_helpr: "Nobody is booked on this job, so there's no one to ask.",
   refund_request_job_not_active: "This job has moved on, so a refund can't be asked or answered here any more. Refresh to see it as it is.",
   refund_request_not_held: "The money for this job isn't being held any more, so there's nothing to give back from here.",
-  refund_request_dispute_open: "Helpr is already deciding a problem on this job, so the money waits for that decision.",
+  refund_request_dispute_open: "Our team is already deciding a dispute on this job, so the money waits for that decision.",
 } as const;
 
 const COMMON = {
@@ -47,9 +47,9 @@ export const REFUND_RPC_ERROR_COPY = {
     ...COMMON,
     ...JOB,
     refund_request_not_poster: "Only the person who posted and paid for this job can ask for money back.",
-    refund_request_helpr_not_enabled: "Refund requests can't be sent to this Helpr yet. Use Something's not right instead.",
+    refund_request_helpr_not_enabled: "Refund requests can't be sent to this Helpr yet. Use Dispute on the job card instead.",
     refund_request_already_open: "You've already asked for money back on this job. Wait for their answer.",
-    refund_request_limit: "You've asked for a refund on this job 3 times. Use Something's not right if it still isn't sorted.",
+    refund_request_limit: "You've asked for a refund on this job 3 times. Use Dispute on the job card if it still isn't sorted.",
     refund_request_no_price: "This job has no price to give back from.",
     refund_request_amount_invalid: "Ask for at least $1 and less than the whole price, or pick All of it.",
     refund_request_needs_reason: "Tell them what happened in a sentence or two.",
@@ -63,7 +63,7 @@ export const REFUND_RPC_ERROR_COPY = {
     refund_request_not_yours: "Only the Helpr who was asked can answer this request.",
     refund_request_answered: "This request has already been answered. Refresh to see the job as it is.",
     refund_request_poster_gone: "The person who asked is no longer on Louisiana Helpr, so there's nothing to answer.",
-    refund_request_expired: "The 2 days to answer have passed, so Helpr support will decide this one.",
+    refund_request_expired: "The 2 days to answer have passed, so our team will decide this one.",
     refund_request_stale: "The job's price changed after they asked, so this request can't be agreed. Refresh and check.",
     refund_request_needs_time: "Pick a day and time to come back and finish.",
     refund_request_finish_too_far: "Pick a day within the next 7 days to come back and finish.",

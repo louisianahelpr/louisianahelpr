@@ -18,6 +18,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { hasIdBadge } from "@/lib/awardGate";
 import { report } from "@/lib/errorLogger";
 import { toast } from "sonner";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /** Why the sheet opened: picks the first sentence, never the rule. */
 // "shop_buy" / "shop_list": Shops reuses Declutter's gate and codes (20261105174853), with its own words.
@@ -35,6 +36,8 @@ const emit = () => listeners.forEach((l) => l());
 
 /** What a member hears when the sheet's code could not load on this page. */
 export const IDENTITY_SHEET_UNAVAILABLE = "We couldn't open the ID check. Reload the page and try again.";
+/** FTU-0759: the same words in the member's language (idv.err.unavailable). */
+const sheetUnavailableWords = () => wordInLang("idv.err.unavailable", IDENTITY_SHEET_UNAVAILABLE);
 
 // The sheet's code failed to load on this page (IdentityCheckMount / IdentityCheckHost through optionalLazy, Q1816;
 // lh-silent-failure review of 46b7b91713): opening it would draw nothing, so openIdentityCheck says false instead.
@@ -57,7 +60,7 @@ export function markIdentitySheetUnavailable(opts: { entryLink?: boolean } = {})
     state = { ...state, open: false };
     emit();
   }
-  if (waiting || opts.entryLink) toast.error(IDENTITY_SHEET_UNAVAILABLE);
+  if (waiting || opts.entryLink) toast.error(sheetUnavailableWords());
 }
 
 /** Tests only. */
@@ -86,7 +89,7 @@ export function openIdentityCheck(reason: IdentityCheckReason = "general"): bool
  */
 export function openIdentityCheckOrSay(reason: IdentityCheckReason = "general"): void {
   if (openIdentityCheck(reason) || !identityCheckOn()) return;
-  toast.error(IDENTITY_SHEET_UNAVAILABLE);
+  toast.error(sheetUnavailableWords());
 }
 
 export function closeIdentityCheck(): void {

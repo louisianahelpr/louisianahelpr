@@ -96,7 +96,7 @@ describe("Polish 12-2: guest /browse's no-jobs and offline states in Spanish", (
     await ensureLangLoaded();
     mount();
     expect(await screen.findByText("Nada por hoy, vecino.")).toBeTruthy();
-    expect(screen.getByText(/^Se publican trabajos nuevos durante todo el día/)).toBeTruthy();
+    expect(screen.getByText(/^Los trabajos aparecen aquí en cuanto los vecinos los publican\.$/)).toBeTruthy(); // FTU-0152
     expect(document.body.textContent).not.toMatch(/Nothing today|Check back soon/);
   });
 

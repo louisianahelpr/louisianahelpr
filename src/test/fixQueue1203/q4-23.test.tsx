@@ -16,6 +16,7 @@
  * @mutate src/lib/declutter/bundleRequest.ts | t("dof.br.acceptedHead", { a: accepted, n }) | `The seller accepted ${accepted} of ${n}.`
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | <DeliveryTalkButton taskId={t.task_id} side="helpr" />} | <DeliveryTalkButton taskId={t.task_id} />}
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | <DeliveryTalkButton taskId={taskId} side={side} />} | <DeliveryTalkButton taskId={taskId} />}
+ * @mutate src/lib/i18n/enDeclSell.ts | Only your buyer sees the address you typed. | People still see the address you typed.
  * @mutate src/lib/i18n/enListingParts.ts | Items already posted keep what they have, unless a choice below says it changes all your listings. | You can change them any time. Items already posted won't change.
  */
 import { readFileSync } from "node:fs";
@@ -82,6 +83,7 @@ import { DeliveryTalkButton } from "@/components/declutter/DeliveryTalk";
 import { enDeclDeliver } from "@/lib/i18n/enDeclDeliver";
 import { esDeclDeliver } from "@/lib/i18n/esDeclDeliver";
 import { enDeclutter } from "@/lib/i18n/enDeclutter";
+import { AddressNeedsExactSpot } from "@/components/declutter/AddressNeedsExactSpot";
 
 const REPO = resolve(__dirname, "..", "..", "..");
 const src = (rel: string) => blankComments(readFileSync(resolve(REPO, rel), "utf8"));
@@ -364,5 +366,14 @@ describe("Q4-23 / Q4-53", () => {
     // The two rows inside the card that act on listings already up each say it.
     expect(enDeclutter["decl.bundle.applies"]).toContain("every listing you have, even ones already up");
     expect(enListingParts["lp.ld.deliverOff"]).toContain("Your listings stop offering delivery");
+  });
+
+  it("FTU-1242 (note part): the exact-spot note says only the buyer sees the typed address, never 'people still see' it", () => {
+    render(<AddressNeedsExactSpot typedAddress="12 Bayou Rd" inexact={{ address: "12 Bayou Rd" }} locating={false} shareMyLocation={async () => null} />);
+    const box = document.querySelector("[data-address-needs-exact-spot]") as HTMLElement;
+    expect(box.textContent).toContain("Only your buyer sees the address you typed.");
+    expect(box.textContent).not.toMatch(/people still see/i);
+    expect(esDeclSell["dsl.exactSpot.whoSees"]).toContain("Solo su comprador ve la dirección que escribió.");
+    expect(enDeclSell["dsl.exactSpot.whoSees"]).not.toMatch(/\u2014/);
   });
 });

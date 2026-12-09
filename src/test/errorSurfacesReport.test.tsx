@@ -134,7 +134,7 @@ describe("every error surface reports with a screen tag", () => {
   it("ErrorBoundary", () => {
     silence();
     render(<ErrorBoundary><Boom /></ErrorBoundary>);
-    expect(screen.getByText(/Something went wrong\./)).toBeTruthy();
+    expect(screen.getByText(/We couldn’t load this page\./)).toBeTruthy();
     const tags = reportedTags();
     expect(tags.source).toBe("ErrorBoundary");
     expect(tags.kind).toBe(USER_ERROR_SCREEN);
@@ -151,7 +151,7 @@ describe("every error surface reports with a screen tag", () => {
   it("SectionBoundary", () => {
     silence();
     render(<SectionBoundary label="recommended jobs"><Boom /></SectionBoundary>);
-    expect(screen.getByText(/Couldn't load recommended jobs/)).toBeTruthy();
+    expect(screen.getByText(/Couldn’t load recommended jobs/)).toBeTruthy();
     const tags = reportedTags();
     expect(tags.source).toBe("SectionBoundary");
     expect(tags.kind).toBe(USER_ERROR_SCREEN);
@@ -349,6 +349,7 @@ const EXCUSED_INLINE: Record<string, string> = {
   "components/admin/AdminNotifications.tsx": "one admin-only <p> under a settings card",
   "components/admin/adminPayoutBatches/HeldForReview.tsx": "one admin-only <p> inside the held-for-review card on the admin money page (the page itself loaded)",
   "components/admin/settings/DeclutterProblemCase.tsx": "admin-only lines where a handover or Helpr evidence photo would be (moved from DeclutterProblemsCard, AL-4; the problem card itself loaded); each photo read is a signed URL, not a page load",
+  "components/admin/settings/SignedProblemPhoto.tsx": "admin-only line, with Try again, where one Declutter problem evidence photo would be (DEC-582, Q4-55: the photo lines moved here from DeclutterProblemsCard and DeclutterProblemCase; the problem card itself loaded); each photo read is a signed URL, not a page load",
   "components/landing/FreshDeclutterStrip.tsx": "one line under the landing's jobs list when the Fresh on Declutter read fails (B115, owner 11-04); the landing loaded and the line keeps its See everything link to /declutter; not a screen",
   "components/MessageAttachment.tsx": "one label inside a chat bubble where a photo attachment did not load (the thread itself loaded); it was Title Case \"Load\" and so escaped this scan until the sentence-case sweep (2026-10-21)",
   "components/dashboard/applyConfirmDialog/ApplyBody.tsx": "one line at the top of the apply sheet when the job's details did not come with it (FTU-0377 / Q5-133, 12-03): the sheet, its message field and Apply all stay and the apply still goes through; not a screen",

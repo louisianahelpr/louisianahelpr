@@ -14,6 +14,7 @@ import UserAvatar from "@/components/UserAvatar";
 import { ID_VERIFIED_LABEL, ID_VERIFIED_PILL_STYLE, IdVerifiedShield } from "@/components/profile/IdVerifiedPill";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
+import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
 import { wordInLang as w } from "@/lib/i18n/inLang";
 import { directoryCardFacts, type DirectoryHelpr, type DirectoryStats } from "@/pages/helprs/findHelprsModel";
@@ -53,7 +54,8 @@ export default function TownHelprs({ skill, town }: { skill: string; town: strin
     fetchTownHelprs(skill, town).then(
       (d) => { if (live) setData(d); },
       // Optional block: a failed read (or a build ahead of its migration) draws nothing, the page's own words stay.
-      (err: unknown) => console.warn("[TownHelprs] Helprs list did not load", err),
+      // A refusal find_helprs has words for (account_restricted, search_too_long) is logged in those words.
+      (err: unknown) => console.warn("[TownHelprs] Helprs list did not load", rpcErrorMessage("find_helprs", err) ?? err),
     );
     return () => { live = false; };
   }, [skill, town]);

@@ -14,13 +14,14 @@ export function trackingLocation({ requestPermission, lastEnRouteFixRef, setJobS
   lastEnRouteFixRef: MutableRefObject<{ lat: number; lng: number; at: number } | null>;
   setJobStamps: Dispatch<SetStateAction<JobTrackingModel["jobStamps"]>>;
 }) {
-  const getLocation = async (): Promise<{ lat: number; lng: number } | null> => {
+  // JOB-261: "I'm on my way" passes "en_route", whose sheet says the position is shared with the screen off.
+  const getLocation = async (kind: "location" | "en_route" = "location"): Promise<{ lat: number; lng: number } | null> => {
     if (!isNativePlatform && !navigator.geolocation) return null;
     let location: { lat: number; lng: number } | null = null;
     // Pre-prompt before the first OS dialog this session, so the helper
     // sees a friendly "we use your location to confirm arrival" message
     // before iOS shows its system alert.
-    await requestPermission("location", async () => {
+    await requestPermission(kind, async () => {
       // On native (iOS/Android) read through the Capacitor Geolocation
       // plugin only — falling through to the WKWebView navigator.geolocation
       // shim fires a SECOND "localhost would like to use your location"

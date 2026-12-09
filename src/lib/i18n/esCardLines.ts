@@ -147,4 +147,6 @@ export const esCardLines: Record<keyof typeof enCardLines, string> = {
   "cl.gu.checkByName": "{name} dice que ya está arreglado · avísenos antes del {when}",
   "cl.gu.answerBy": "Necesita un arreglo · responda antes del {when}",
   "cl.gu.fixOn": "Arréglelo el {day} · luego toque Mark fixed",
+  "cl.p.overdue_running_late": "Su Helpr va tarde",
+  "cl.pn.overdue_running_late": "{name} va tarde",
 };

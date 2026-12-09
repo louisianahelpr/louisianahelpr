@@ -1,7 +1,7 @@
 // Board 187: the Helpr's one-tap "Running late" (10/20/30 min) sends the poster an ordinary chat message
 // on this job, by first name; "Need a new time" hands over to the date-change request.
 // @mutate src/components/job-card/RunningLateSheet.tsx |   return `Running about ${minutes} minutes late. Sorry for the wait.`; |   return `Running late. Sorry for the wait.`;
-// @mutate src/pages/jobs/appliedJobCard/ConfirmedSection.tsx | job.date_needed?.slice(0, 10) === todayLocalISO() && !job.helper_arrived_at | !job.helper_arrived_at
+// @mutate src/pages/jobs/appliedJobCard/ConfirmedSection.tsx | isJobDayInLouisiana(job.date_needed) && !job.helper_arrived_at | !job.helper_arrived_at
 import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -9,7 +9,12 @@ import { blankComments } from "./helpers/blankNonCode";
 
 const inserts: unknown[] = [];
 vi.mock("@/integrations/supabase/client", () => ({
-  supabase: { from: () => ({ insert: (row: unknown) => { inserts.push(row); return { select: async () => ({ data: [{ id: "m1" }], error: null }) }; } }) },
+  // JOB-610 (Q4-61): the sheet calls helper_running_late first; before that RPC is deployed (PGRST202) it sends this
+  // same chat row itself, which is the path read here. The RPC path: src/test/fixQueue1203/q4-61.test.tsx.
+  supabase: {
+    rpc: async () => ({ data: null, error: { code: "PGRST202", message: "not found" } }),
+    from: () => ({ insert: (row: unknown) => { inserts.push(row); return { select: async () => ({ data: [{ id: "m1" }], error: null }) }; } }),
+  },
 }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 
@@ -36,7 +41,8 @@ describe("board 187: running late", () => {
 
   it("the Helpr's booked card offers it only on the day, before arriving", () => {
     const src = blankComments(readFileSync("src/pages/jobs/appliedJobCard/ConfirmedSection.tsx", "utf8"));
-    expect(src).toMatch(/const canSayLate = !!job\.customer_id && job\.date_needed\?\.slice\(0, 10\) === todayLocalISO\(\) && !job\.helper_arrived_at;/);
+    // JOB-264 (fix queue Q4-59): "the day" is the job's Louisiana day (isJobDayInLouisiana, proven in q4-59.test.tsx).
+    expect(src).toMatch(/const canSayLate = !!job\.customer_id && isJobDayInLouisiana\(job\.date_needed\) && !job\.helper_arrived_at;/);
     expect(src).toMatch(/canSayLate && \(\s*<JobActionChip key="late"/);
   });
 });

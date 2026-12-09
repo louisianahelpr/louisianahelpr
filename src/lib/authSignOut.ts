@@ -157,6 +157,8 @@ export async function signOutWithPushCleanup(requested?: SignOutOptions) {
     hadSession = !!data.session;
     const userId = data.session?.user?.id;
     const push = await pushModule;
+    // JOB-608: "Log out everywhere" also stops every other phone and browser getting this account's pushes.
+    if (userId && push && options.scope === "global") await push.revokePushDevices("none");
     if (userId && push) await push.unregisterPushOnSignOut(userId);
   })().catch(() => {
     /* best-effort: never block sign-out on token cleanup (unregisterPushOnSignOut reports its own failures) */
@@ -341,6 +343,15 @@ export async function signOutWithPushCleanup(requested?: SignOutOptions) {
  * the revoke succeeded; a throw (navigator-lock timeout) counts as failure.
  */
 export async function signOutOtherDevices(): Promise<boolean> {
+  // JOB-608: the other devices' push rows go too (this device's stay), while this session can still ask. Capped and
+  // best-effort: the session revoke below never waits on it for long. revokePushDevices reports its own failures.
+  const pushRevoke = (async () => {
+    const push = await loadModule(() => import("@/lib/nativePush"));
+    if (push) await push.revokePushDevices("this_device");
+  })().catch((e: unknown) => reportCap(`other devices' push rows not removed (${e instanceof Error ? e.message : String(e)})`, "push"));
+  if ((await capped(pushRevoke, PUSH_CLEANUP_CAP_MS)) === CAPPED) {
+    reportCap(`other devices' push cleanup did not finish in ${PUSH_CLEANUP_CAP_MS / 1000}s`, "push");
+  }
   try {
     const { error } = await supabase.auth.signOut({ scope: "others" });
     return !error;

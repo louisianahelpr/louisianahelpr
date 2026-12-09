@@ -19,8 +19,8 @@
  * @mutate src/components/marketing/PublicHeaderPage.tsx |       titleActions={actions} |       titleActions={titleActions}
  * @mutate src/pages/info/SmsOptIn.tsx | bottomPaddingClassName="pb-8" hideGuestJoinCard> | bottomPaddingClassName="pb-8">
  * @mutate src/components/marketing/FaqRow.tsx |           {links && links.length > 0 && ( |           {false && links && (
- * @mutate src/pages/info/HelpCenter.tsx |  links={answerLinks(anchor)} /> |  />
- * @mutate src/pages/info/helpCenter/helpAnswerLinks.ts |     const links = HELP_ANSWER_LINKS.get(anchor)?.filter((l) => !l.membersOnly \|\| !!user); |     const links = HELP_ANSWER_LINKS.get(anchor);
+ * @mutate src/pages/info/HelpCenter.tsx |  links={answerLinks(anchor, item.a)} /> |  />
+ * @mutate src/pages/info/helpCenter/helpAnswerLinks.ts |     const links = all.filter((l, i) => (!l.membersOnly \|\| !!user) && all.findIndex((x) => x.to === l.to) === i); |     const links = all.filter((l, i) => all.findIndex((x) => x.to === l.to) === i);
  * @mutate src/pages/info/Safety.tsx |           <a href="tel:911" className="underline underline-offset-2">{t("safety.call911")}</a> |
  * @mutate src/pages/info/HireTownPage.tsx |   return TOWN_PAGE_TOWNS.filter((t) => t.slug !== town.slug && ACADIANA_TOWNS.includes(t.slug) === inAcadiana); |   return TOWN_PAGE_TOWNS.filter((t) => t.slug !== town.slug);
  * @mutate src/pages/info/SmsOptInBody.tsx |         Text alerts are optional. Turn them on in You › Notifications › Text alerts. |         Text alerts are optional. Turn them on in Profile, Notifications, Text alerts.
@@ -305,7 +305,7 @@ describe("Q3-17: the in-app-look public pages", () => {
       expect(blankComments(readFileSync(`src/pages/info/${f}.tsx`, "utf8")), f).toContain("<PublicHeaderPage phoneAppChrome guestJoin ");
     }
     expect(blankComments(readFileSync("src/pages/jobs/JobDetail.tsx", "utf8"))).not.toMatch(/\bguestJoin\b/);
-    bothLanguages(["pub.guestJoin.lead", "pub.guestJoin.join", "pub.guestJoin.login"]);
+    bothLanguages(["pub.guestJoin.lead", "pub.guestJoin.join", "pub.guestCard.logIn"]);
     // The Help center links the other public pages above Contact support.
     const src = blankComments(readFileSync("src/pages/info/HelpCenter.tsx", "utf8"));
     for (const to of ["/safety", "/fees", "/rules", "/terms", "/privacy"]) expect(src).toContain(`["${to}", "fd.help.link`);

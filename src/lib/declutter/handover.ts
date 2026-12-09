@@ -494,6 +494,15 @@ export async function fetchItemPickupWindows(itemId: string, guest = false): Pro
   return (rpcData(res, (e) => rpcErrorMessage("declutter_item_pickup_windows", e)) ?? []) as SellerWindow[];
 }
 
+/** DEC-386: the weekdays (0 = Sunday .. 6 = Saturday, Central) on which the giver's pick can book a free ask for this
+ *  item (declutter_free_ask_weekdays, 20261209211500; declutter_request_free_at refuses any other day). Null on an
+ *  older server (every day, as before). */
+export async function fetchFreeAskWeekdays(itemId: string): Promise<number[] | null> {
+  const res = await supabase.rpc("declutter_free_ask_weekdays", { p_item_id: itemId });
+  if (res.error && isMissingRpcNamed(res.error, "declutter_free_ask_weekdays")) return null;
+  return (rpcData(res, (e) => rpcErrorMessage("declutter_free_ask_weekdays", e)) ?? []) as number[];
+}
+
 export async function fetchOrderPickupWindows(orderId: string): Promise<{ windows: SellerWindow[]; latestPickupAt: string | null } | null> {
   const res = await supabase.rpc("declutter_order_pickup_windows", { p_order_id: orderId });
   if (res.error && isMissingRpcNamed(res.error, "declutter_order_pickup_windows")) return null;
@@ -608,6 +617,23 @@ export interface AdminProblemDetail {
    * clears set_out_photo_path for the rebooked pickup and keeps the old photo here as evidence. Absent before.
    */
   missed_set_out_photo_path?: string | null;
+  /** DEC-577 (20261209205500): the two people's ids (for their profiles and a message) and active Declutter strikes. */
+  buyer_id?: string | null;
+  seller_id?: string | null;
+  buyer_strikes?: number | null;
+  seller_strikes?: number | null;
+  /** DEC-257: what the buyer asked for on their report. Absent before 20261209205500. */
+  buyer_wants?: "refund" | "swap_fix" | null;
+  /** DEC-244: the refund request behind the problem (its words, photos, state, return proof, the seller's answer). */
+  refund_reason?: string | null;
+  refund_note?: string | null;
+  refund_photo_paths?: string[] | null;
+  refund_status?: string | null;
+  return_way?: string | null;
+  return_dropped_off_at?: string | null;
+  return_photo_path?: string | null;
+  returned_photo_path?: string | null;
+  refund_seller_note?: string | null;
 }
 export interface AdminProblem {
   id: string;

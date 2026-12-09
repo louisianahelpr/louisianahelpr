@@ -383,7 +383,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "acct.pets.noCareDetails": "Todavía no hay datos de cuidado. Use el lápiz junto a {name} para agregar comida, notas médicas y un veterinario.",
   "str.addr.label": "Dirección de la propiedad",
   "str.addr.placeholder": "Calle Main 123, Lafayette",
-  "str.addr.help": "Los Helprs solo ven el pueblo. Su dirección solo la recibe el Helpr al que le ofrece el trabajo.",
+  "str.addr.help": "Los Helprs solo ven el pueblo. Su dirección solo la recibe el Helpr que acepta su oferta.",
   "ss.trades": "acepta cambios",
   "ss.meetup": "en un lugar seguro",
   "ss.sellerDelivery": "el vendedor lo entrega",
@@ -639,5 +639,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "acct.appVersion": "Versión {v}",
   "acct.appUpdated": " · Actualizada {when}",
   "pef.phoneError": "Escriba un número de teléfono de 10 dígitos.",
-  "acct.rungNoShow2Support": "restricción de 7 días tras un 2.º reporte de otra persona, mientras el equipo de ayuda de Helpr lo revisa",
+  // FTU-1658 (Q3-36): an admin's "Restrict applications", on Warnings and strikes (ApplicationsPausedRow).
+  "acct.appsPausedUntil": "Solicitudes en pausa hasta el {when}",
+  "acct.appsPausedBody": "Nuestro equipo pausó sus solicitudes de trabajo. La pausa termina sola a esa hora. ¿Preguntas? Escríbanos desde Ayuda.",
 };

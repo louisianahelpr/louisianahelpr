@@ -9,6 +9,13 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice } from "@/lib/declutter/distance";
 import { AdminCard } from "../AdminViewShell";
 import { Input } from "@/components/ui/input";
+import { formatDistanceToNow } from "date-fns";
+import { FallbackImg } from "@/components/declutter/FallbackImg";
+import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
+import { useInAppPhotoViewer } from "@/components/useInAppPhotoViewer";
+import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
+import { CATEGORY_LABEL } from "@/lib/declutter/categoryIcons";
+import { CONDITION_LABEL } from "@/lib/declutter/conditionLabels";
 
 /**
  * Declutter listings waiting for an admin (spec row 33, build decision B8):
@@ -35,6 +42,13 @@ interface PendingRow {
   ai_flag_reason: string | null;
   approved_listings: number;
   photo_paths: string[];
+  /** DEC-578: the RPC returned these all along; the card showed none of them. */
+  category?: string | null;
+  condition_stars?: number | null;
+  submitted_at?: string | null;
+  /** DEC-578 (20261209205500): who the seller is, and whether the listing was live before (an edit was flagged). */
+  seller_name?: string | null;
+  was_live?: boolean | null;
 }
 
 function whyWaiting(row: Pick<PendingRow, "ai_checked_at" | "ai_flag_reason">): string {
@@ -46,6 +60,13 @@ function whyWaiting(row: Pick<PendingRow, "ai_checked_at" | "ai_flag_reason">): 
 function PendingItem({ row }: { row: PendingRow }) {
   const qc = useQueryClient();
   const [note, setNote] = useState("");
+  // DEC-578: a flag is usually about what is in the photo, so each one opens full size.
+  const { open: openPhoto, viewer } = useInAppPhotoViewer(row.photo_paths.map((p) => photoPublicUrl(p)), row.photo_paths.map((_, i) => `Listing photo ${i + 1}`));
+  const facts = [
+    row.category ? CATEGORY_LABEL[row.category] ?? row.category : null,
+    row.condition_stars ? CONDITION_LABEL[row.condition_stars] ?? null : null,
+    row.submitted_at ? `Sent ${formatDistanceToNow(new Date(row.submitted_at), { addSuffix: true })}` : null,
+  ].filter(Boolean).join(" · ");
   const decide = useMutation({
     mutationFn: (approve: boolean) => reviewListing(row.item_id, approve, approve ? null : note.trim()),
     onSuccess: (status) => {
@@ -57,12 +78,21 @@ function PendingItem({ row }: { row: PendingRow }) {
   return (
     <li className="rounded-xl border border-border p-3 space-y-2">
       <div className="flex gap-2 overflow-x-auto">
-        {row.photo_paths.map((p) => (
-          <img key={p} src={photoPublicUrl(p)} alt="" className="h-20 w-20 shrink-0 rounded-lg object-cover bg-muted" />
+        {row.photo_paths.map((p, i) => (
+          <PhotoOpenButton key={p} onClick={() => openPhoto(i)} aria-label={`Open photo ${i + 1}`} className="block h-20 w-20 shrink-0 overflow-hidden rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <FallbackImg src={photoPublicUrl(p)} alt="" className="h-full w-full object-cover bg-muted" />
+          </PhotoOpenButton>
         ))}
+        {viewer}
       </div>
       <p className="font-semibold [overflow-wrap:anywhere]">{row.title} · {formatPrice(row.price_cents)}</p>
       <p className="text-xs text-muted-foreground">{row.area_label} · {whyWaiting(row)}</p>
+      {facts ? <p className="text-xs text-muted-foreground" data-review-facts="">{facts}</p> : null}
+      <p className="text-xs text-muted-foreground" data-review-seller="">
+        Seller: <a href={memberProfilePath(row.seller_id)} className="link-standard">{row.seller_name ?? "their profile"}</a>
+        {" · "}{row.approved_listings === 1 ? "1 listing approved before" : `${row.approved_listings} listings approved before`}
+      </p>
+      {row.was_live ? <p className="text-xs font-medium" data-review-edited="">Edited after it went live</p> : null}
       {row.description && <p className="text-sm whitespace-pre-line [overflow-wrap:anywhere]">{row.description}</p>}
       <label className="block text-xs font-medium" htmlFor={`dcl-note-${row.item_id}`}>Reason, if you reject it (the seller sees this)</label>
       <Input

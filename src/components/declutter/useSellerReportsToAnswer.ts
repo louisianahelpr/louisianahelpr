@@ -23,12 +23,19 @@ function noShowAwaitsSeller(h: Pick<MyHandover, "no_show_reported_at" | "no_show
 
 /**
  * A3-78: a refund request waits on the seller while it is open (answer it), or while the item is back at their door
- * and they haven't confirmed it (returning, dropped off, not returned).
+ * and they haven't confirmed it (returning, dropped off, not returned). DEC-243: or while it is theirs to collect within
+ * 12 hours (the buyer sent the address), the same rule as declutter_my_refund_todos, so Home and "To answer" agree.
  */
-export function refundAwaitsSeller(v: Pick<RefundRequestView, "request"> | null | undefined): boolean {
+export function refundAwaitsSeller(v: Pick<RefundRequestView, "request"> | null | undefined, now: number = Date.now()): boolean {
   const r = v?.request;
   if (!r) return false;
-  return r.status === "open" || (r.status === "returning" && !!r.return_dropped_off_at && !r.returned_at);
+  if (r.status === "open") return true;
+  if (r.status !== "returning" || r.returned_at) return false;
+  if (r.return_way === "collect") {
+    const at = r.return_at ? Date.parse(r.return_at) : NaN;
+    return !!r.return_address && Number.isFinite(at) && at <= now + 12 * 3_600_000;
+  }
+  return !!r.return_dropped_off_at;
 }
 
 /**

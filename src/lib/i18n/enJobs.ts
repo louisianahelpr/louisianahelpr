@@ -64,6 +64,8 @@ export const enJobs = {
   "home.saved": "Saved",
   "home.savedWhere": "Find it in Filters › Saved jobs only.",
   "home.seeSaved": "See saved",
+  // FTU-1450 (audit 12-03): an offered Helpr reads the town and when the street comes (owner 11-20: at the accept).
+  "jobPage.streetAfterAccept": "Street address after you accept",
 } as const;
 
 addEnglish(enJobs);

@@ -6,5 +6,5 @@
 export function stalledReviewNote(title: string | null | undefined): string {
   const name = title?.trim() || "your job";
   const quoted = title?.trim() ? `"${name}"` : name;
-  return `Helpr support is looking at ${quoted}. Your money is safe while we sort it out. We'll message you here with what happens next.`;
+  return `Our team is looking at ${quoted}. Your money is safe while we sort it out. We'll message you here with what happens next.`;
 }

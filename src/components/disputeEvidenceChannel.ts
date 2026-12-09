@@ -15,7 +15,7 @@ export type DisputeEvidenceChannel = "opener" | "reopened" | "party" | "closed" 
 
 /**
  * The reason prefix rpc_supersede_dispute_decision writes on the dispute it
- * opens; the dialog keys its "re-opened by Helpr support" label on it. A NULL opener
+ * opens; the dialog keys its "re-opened by our team" label on it. A NULL opener
  * alone does not mark an admin re-open (round-5 review, LOW-2). Byte-identical
  * to the migration — disputeEvidenceChannel.test.ts reads it.
  */

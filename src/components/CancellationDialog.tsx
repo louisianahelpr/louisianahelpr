@@ -23,18 +23,17 @@ import {
   DialogDestructiveAction,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
-import { AlertTriangle, ShieldAlert, CheckCircle, ArrowRight, ChevronDown } from "lucide-react";
-import { CancelBackToYou, CancelFeeCallout, CancelHelprToldAndPaid, CancelSeriesNotice, cancelSeriesScope, visitDayLabel, type CancelSeriesScope } from "@/components/cancellationDialog/CancelDialogNotices";
+import { AlertTriangle, CheckCircle, ArrowRight, ChevronDown } from "lucide-react";
+import { CancelBackToYou, CancelCardHeldRow, CancelFeeCallout, CancelHelprToldAndPaid, CancelSeriesNotice, cancelSeriesScope, visitDayLabel, type CancelSeriesScope } from "@/components/cancellationDialog/CancelDialogNotices";
+import { cancelButtonLabel, cancelReasonLabel, cancelReasonPlaceholder } from "@/components/cancellationDialog/cancelDialogCopy";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { toast } from "sonner";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
 import { type FlatFeeStamp } from "@/lib/helprFlatFee";
 import { cancelRefundIsLessCardFee, cancelRefundToast, cardShareCentsFromRead, giftCostCents, giftOnJobFromRead } from "@/lib/cancelRefundCopy";
 // The ladder this dialog quotes IS the ladder Community Rules publishes —
 // read the same two constants CommunitySection does rather than restating
-// "25"/"50" as prose.
-// formatPriceExact, not formatPrice: this block shows the fee arithmetic,
-// and whole-dollar rounding made the lines stop adding up.
-import { formatPriceExact as formatPrice } from "@/lib/format";
+// "25"/"50" as prose. The button's amount (formatPriceExact) is in cancelDialogCopy.ts.
 import { userFacingError } from "@/lib/userFacingError";
 
 type CancellationDialogProps = {
@@ -159,6 +158,8 @@ export const CancellationDialog = ({ jobId, jobTitle, jobDate, jobStartTime, job
   const [quoteNonce, setQuoteNonce] = useState(0);
   useEffect(() => {
     if (!open) { setQuoteAnswered(false); return; }
+    // JOB-425: a held card with nobody hired has no number to show; Confirm is live at once.
+    if (cardHeld && !hasHelper) { setQuote(null); setQuoteLoading(false); setQuoteAnswered(true); return; }
     let alive = true;
     setQuoteLoading(true);
     void fetchPosterCancelQuote(jobId).then((q) => {
@@ -168,7 +169,7 @@ export const CancellationDialog = ({ jobId, jobTitle, jobDate, jobStartTime, job
       setQuoteAnswered(true);
     });
     return () => { alive = false; };
-  }, [open, jobId, quoteNonce]);
+  }, [open, jobId, quoteNonce, cardHeld, hasHelper]);
   // Audit 11-21 (G4): a paid job whose quote did not load (fetchPosterCancelQuote answers null) showed no refund and
   // no fee and still let the poster confirm. It now says so, offers Try again, and holds Confirm until it loads.
   const quoteFailed = wasFunded && quoteAnswered && !quoteLoading && quote === null;
@@ -430,7 +431,7 @@ export const CancellationDialog = ({ jobId, jobTitle, jobDate, jobStartTime, job
             <div className="rounded-ds-md border border-primary/30 bg-primary/10 p-4 space-y-1.5" data-testid="cancel-nobody-left">
               <p className="text-ds-13 font-semibold text-foreground">Nobody from your crew came</p>
               <p className="text-ds-11 text-muted-foreground">
-                Cancel now and all of your money comes back to your card.{keptFeeSentence}
+                {wordInLang("jw.cx.nobodyLeftMoney", "Cancel now and most of your money comes back to your card.")}{keptFeeSentence}
               </p>
               <div className="flex items-center gap-1.5">
                 <CheckCircle className="w-3 h-3 text-primary shrink-0" />
@@ -447,6 +448,7 @@ export const CancellationDialog = ({ jobId, jobTitle, jobDate, jobStartTime, job
           )}
 
           {/* Boards 66/172 slice 2: "Back to you" is only ever the SERVER's number (see CancelBackToYou). */}
+          {cardHeld && !wasFunded && <CancelCardHeldRow />}
           {wasFunded && <CancelBackToYou quote={quote} quoteLoading={quoteLoading} backToYouCents={backToYouCents} quoteFailed={quoteFailed} onRetry={() => setQuoteNonce((n) => n + 1)} />}
           {/* Q1674 kept setup fee: ALWAYS visible right under "Back to you", never only inside the closed policy link
               (lh-money-escrow review 11-08: a poster must see it before confirming). nobodyLeft says it in its own card. */}
@@ -467,7 +469,6 @@ export const CancellationDialog = ({ jobId, jobTitle, jobDate, jobStartTime, job
           </summary>
           <div className="space-y-3 pt-1">
           <div className="rounded-ds-md border border-border bg-muted/30 p-4 space-y-3">
-            <p className="text-ds-11 font-semibold text-foreground uppercase tracking-wide">Full Cancellation Policy</p>
 
             {/* Step 1: Before helpr selected. Q2674 (audit 1102e row 7): not drawn once a Helpr is hired (a greyed step
                 for a state already past turned the confirm sheet into a policy page). */}
@@ -534,18 +535,15 @@ export const CancellationDialog = ({ jobId, jobTitle, jobDate, jobStartTime, job
 
           {/* Strike system: Q2674 (audit 1102e row 7) only when this cancel IS a strike; otherwise the step above says so. */}
           {strikeApplies && (
-          <div className="rounded-ds-md border p-4 space-y-3 border-destructive/30 bg-destructive/5">
-            <p className="text-ds-11 font-semibold flex items-center gap-1.5 text-destructive-ink">
-              <ShieldAlert className="w-3.5 h-3.5" /> How strikes work
-            </p>
-            <div className="space-y-2 text-ds-11 text-muted-foreground">
-              <div className="flex items-start gap-2">
-                <AlertTriangle className="w-3.5 h-3.5 text-accent mt-0.5 shrink-0" />
-                {CANCELLATION_LADDER_RUNGS.map((rung) => (
-                  <p key={rung}>{rung}</p>
-                ))}
-              </div>
-            </div>
+          <div className="rounded-ds-md border p-4 border-destructive/30 bg-destructive/5">
+            <ul data-cancel-strike-rungs="" className="space-y-1.5 text-ds-11 text-muted-foreground">
+              {CANCELLATION_LADDER_RUNGS.map((rung) => (
+                <li key={rung} className="flex items-start gap-2">
+                  <AlertTriangle className="w-3.5 h-3.5 text-accent mt-0.5 shrink-0" />
+                  <span>{rung}</span>
+                </li>
+              ))}
+            </ul>
           </div>
           )}
           </div>
@@ -555,14 +553,15 @@ export const CancellationDialog = ({ jobId, jobTitle, jobDate, jobStartTime, job
           <div className="space-y-1.5">
             <label
               htmlFor="cancel-reason"
-              className="text-ds-11 font-sans font-semibold uppercase tracking-[0.06em] text-muted-foreground block"
+              className="text-ds-12 font-sans font-semibold text-muted-foreground block"
             >
-              Reason — optional
+              {cancelReasonLabel(hasHelper, helperName)}
             </label>
             <Textarea
               id="cancel-reason"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
+              placeholder={cancelReasonPlaceholder()}
               rows={2}
               className="rounded-ds-md bg-background/60 border-border/60 focus-visible:bg-background focus-visible:border-primary/40 font-sans text-ds-14"
             />
@@ -590,7 +589,7 @@ export const CancellationDialog = ({ jobId, jobTitle, jobDate, jobStartTime, job
           </DialogSecondaryAction>
           {/* Held while the quote loads, so the fee confirmed is the one quoted. */}
           <DialogDestructiveAction onClick={handleCancel} disabled={cancelling || quoteLoading || quoteFailed}>
-            {cancelling ? "Cancelling…" : cancellationFee > 0 ? `Cancel · pay $${formatPrice(cancellationFee)}` : backToYouCents !== null && backToYouCents > 0 ? `Cancel · refund $${formatPrice(backToYouCents / 100)}` : "Cancel job"}
+            {cancelButtonLabel({ cancelling, fee: cancellationFee, backToYouCents, crew: !!crewQuote, helperName })}
           </DialogDestructiveAction>
         </DialogFooter>
       </DialogContent>

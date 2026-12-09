@@ -170,6 +170,7 @@ describe("completeJob — duplicate release response", () => {
       revieweeId: "helper-1",
       revieweeName: "Hallie H.",
       tipped: false,
+      isHelper: false, // JOB-367
     });
   });
 });

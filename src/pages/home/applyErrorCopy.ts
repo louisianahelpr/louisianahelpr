@@ -25,6 +25,8 @@
  * refusal. Add entries, do not rely on the fallback.
  */
 
+import { applicationsPausedCopy } from "@/lib/applicationsPaused";
+
 const EXACT: Record<string, string> = {
   "Already applied to this job": "You've already applied to this job.",
   // Two engines, one sentence. `apply_to_job` raises the prose version below;
@@ -107,6 +109,11 @@ const EXACT: Record<string, string> = {
   // email and the account screen, not in a toast on a job card.
   account_restricted:
     "Your account can't apply to jobs right now. Check your email or your profile for details.",
+  // FTU-1658: block_shadowbanned_applications (an admin's "Restrict applications"). Its own words said "try again
+  // later", which invites retrying all day; this one says it won't work and who to ask.
+  // Kept as a fallback for the sentence the trigger raised before 20261209120500.
+  "Your account is temporarily restricted. Please try again later.":
+    "You can’t apply to jobs for now. Questions? Message our team from Help.",
 };
 
 /**
@@ -128,8 +135,9 @@ const PREFIXES: { prefix: string; copy: string }[] = [
 ];
 
 /** The helper-facing sentence for a server refusal, or null to fall through. */
-export function resolveApplyErrorCopy(message: string | null | undefined): string | null {
+export function resolveApplyErrorCopy(message: string | null | undefined, detail?: string | null): string | null {
   if (!message) return null;
+  if (message === "applications_paused") return applicationsPausedCopy(detail);
   const exact = EXACT[message];
   if (exact) return exact;
   for (const rule of PREFIXES) {

@@ -7,6 +7,7 @@
  * @mutate src/pages/auth/completeProfile/CompleteProfileIntro.tsx | {t(nameShown ? "profileGate.introName" : "profileGate.introRest")} | {t("profileGate.intro")}
  * @mutate src/pages/auth/CompleteProfile.tsx |             {!(moreOpen \|\| location \|\| zipCode \|\| bio) ? ( |             {false ? (
  * @mutate src/components/declutter/SellHandoverChoices.tsx | (free ? w === "porch" : | (free ? w !== "delivery" :
+ * @mutate src/pages/home/DashboardGuest.tsx |             <GuestIntro at="jobs" hidePriceLine={hidePriceLine} /> |
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -17,6 +18,8 @@ import { enSellForm } from "@/lib/i18n/enSellForm";
 import { esSellForm } from "@/lib/i18n/esSellForm";
 import { enScreens } from "@/lib/i18n/enScreens";
 import { es } from "@/lib/i18n/es";
+import { readFileSync } from "node:fs";
+import { blankComments } from "@/test/helpers/blankNonCode";
 
 const user = { id: "u-1", email: "member@example.com", app_metadata: {}, user_metadata: {} };
 // Owner 11-14: the full form shows for a member who has agreed (Terms + 18+) and taps post, sell or message.
@@ -95,5 +98,21 @@ describe("Q3-35", () => {
     expect(es["profileGate.addMore"]).toBe("Agregar más (opcional)");
     expect(es["profileGate.introRest"]).toBeTruthy();
     expect(enScreens["profileGate.introRest"]).not.toMatch(/before you can use/);
+  });
+  it("FTU-0032 / FTU-1563: the app's guest first screen says what Louisiana Helpr is and has a way to post and to sell", async () => {
+    // Fixed by the first-launch work of 12-03 (GuestIntro, + Post a job, + Sell): no welcome card, per the design
+    // spec's "No welcome card, modal or 'What brings you here?' screen" (11-24 freeze).
+    const code = (f: string) => blankComments(readFileSync(f, "utf8"));
+    const guest = code("src/pages/home/DashboardGuest.tsx");
+    // App look (native /browse): the intro lines scroll with the list, and the Jobs | Declutter row ends in + Post a job.
+    expect(guest).toContain('<GuestIntro at="jobs" hidePriceLine={hidePriceLine} />');
+    expect(guest).toMatch(/\{appLook && <GuestSectionSwitch at="jobs" end=\{<SectionAddLink to="\/post-job"/);
+    // The Declutter tab (one tap away on the same switch) ends in + Sell.
+    expect(code("src/components/declutter/DeclutterGuestHome.tsx")).toContain('<GuestSectionSwitch at="declutter" end={guestSell(true)} />');
+    const { GuestIntroLines } = await import("@/components/sections/GuestIntroLines");
+    const { container } = render(<GuestIntroLines at="jobs" />);
+    expect(container.textContent).toContain("Hire help, find work, or buy and sell in Louisiana.");
+    const decl = render(<GuestIntroLines at="declutter" />);
+    expect(decl.container.textContent).toContain("Used things for sale.");
   });
 });

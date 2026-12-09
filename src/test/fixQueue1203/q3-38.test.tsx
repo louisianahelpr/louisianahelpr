@@ -20,6 +20,7 @@
  *
  * @mutate supabase/functions/_shared/declutterSellerEmail.ts |     return when ? `${what}: ${when}.${photo}` : "Open the sale to see how and when they'll pick it up."; |     return "Open the sale to see how and when they'll pick it up.";
  * @mutate supabase/functions/_shared/declutterSellerEmail.ts |         next?.needsPayoutSetup ? " Set up payouts now so we can send it." : ""}`, |         ""}`,
+ * @mutate supabase/functions/_shared/declutterSellerEmail.ts |     const upcoming = Number.isFinite(startMs) && startMs > Date.now(); |     const upcoming = Number.isFinite(startMs);
  * @mutate supabase/functions/_shared/declutterSellerEmail.ts |   if (h === "ship") return "Ship it as shown in the sale."; |   if (h === "ship") return "Open the sale to see the next step.";
  * @mutate src/components/declutter/SellerSetup.tsx | {!needs.times && savedWindows.length > 0 && ( | {false && (
  * @mutate src/components/declutter/DeclutterPickupTimes.tsx |       const range = ws[0] ? { starts: ws[0].starts, ends: ws[0].ends } : firstRange; |       const range = ws[0] ? { starts: ws[0].starts, ends: ws[0].ends } : DEFAULT_RANGE;
@@ -105,8 +106,25 @@ async function pay(order: Record<string, unknown>, seller: Record<string, unknow
 const READY = { stripe_account_id: "acct_ready", stripe_payouts_enabled: true };
 
 describe("Q3-38 edge: the seller's \"You sold\" email", () => {
-  beforeEach(() => { resetSupabaseMock(); resetSharedMocks(); resetStripeMock(); resetEmailMocks(); });
-  afterEach(() => resetEnv());
+  // The Dec 5 slots below are ahead of this clock; only Date is faked, so the webhook's own awaits run as usual.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-04T12:00:00Z"));
+    resetSupabaseMock(); resetSharedMocks(); resetStripeMock(); resetEmailMocks();
+  });
+  afterEach(() => { vi.useRealTimers(); resetEnv(); });
+
+  it("FTU-0572 review: a pickup time that has already passed is not named; the email says to open the sale", async () => {
+    // Paid late on Sun Dec 6: the Sat Dec 5 slot was not booked (declutter_mark_order_paid needs pickup_slot_start > now()).
+    vi.setSystemTime(new Date("2026-12-06T18:00:00Z"));
+    const en = (await pay({ handover: "porch", pickup_slot_start: "2026-12-05T15:00:00Z", pickup_slot_end: "2026-12-05T17:00:00Z" }, READY))?.props.message ?? "";
+    expect(en).toMatch(/The buyer has paid\. Open the sale to see how and when they'll pick it up\. You're paid 24 hours/);
+    expect(en).not.toMatch(/Pickup:|Dec 5|Central/);
+    resetEmailMocks();
+    const es = (await pay({ handover: "meetup", pickup_slot_start: "2026-12-05T15:00:00Z", pickup_slot_end: "2026-12-05T17:00:00Z" }, { ...READY, language: "es" }))?.props.message ?? "";
+    expect(es).toMatch(/El comprador ya pagó\. Abra la venta para ver cómo y cuándo lo van a recoger\. Le pagamos 24 horas/);
+    expect(es).not.toMatch(/Encuentro:|hora del centro/);
+  });
 
   it("FTU-0572 FTU-1198 FTU-0814: a porch pickup names the booked time, the 24 hours, and opens the sale", async () => {
     // Sat Dec 5 2026, 9-11 AM Central (CST, UTC-6).

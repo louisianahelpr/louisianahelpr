@@ -215,7 +215,7 @@ describe("Q5-146", () => {
     const guest = code.slice(code.indexOf("{!user && ("));
     expect(guest).toMatch(/className="hidden lg:inline-flex" data-testid="nav-language-toggle"[\s\S]*?<LanguageToggle \/>/);
     // Before "Log in" in the same guest group.
-    expect(guest.indexOf("nav-language-toggle")).toBeLessThan(guest.indexOf('to="/login"'));
+    expect(guest.indexOf("nav-language-toggle")).toBeLessThan(guest.indexOf('"/login"')); // FTU-0146: the Log in link may carry the page
   });
 
   it("FTU-0903: a signed-out visitor on /rentals sees Coming soon, not a log-in wall", () => {

@@ -149,6 +149,10 @@ const UNREACHABLE: Allowlist = {
     feature_disabled: { reason: "no code's words at this site: a failed read shows no badge on the seller card" },
     not_authenticated: { reason: ANON_REVOKED },
   },
+  // DEC-172 (20261208010200): the order card's other-party first name; EXECUTE is revoked from anon by role name.
+  declutter_order_other_first_name: {
+    not_authenticated: { reason: ANON_REVOKED },
+  },
   // FTU-1147 (20261207163629): useOrderTalkHelper asks only while declutter_manager is on for the viewer, and the order
   // chat reads `.data ?? null`: a failed read (a mid-session switch-off included) leaves the chat's own rule line without
   // the "{name} helps the seller" line, so no code's words exist at that site.
@@ -241,6 +245,11 @@ const UNREACHABLE: Allowlist = {
     invalid_subscription: { reason: "no message exists at this site: saveWebPushSubscription reports any error (webPushRegister) and returns 'failed'; the browser's own PushSubscription supplies the endpoint and keys, and no copy is shown." },
   },
   unregister_push_subscription: {
+    not_signed_in: { reason: ANON_REVOKED },
+  },
+  // JOB-608 (Q4-61, 20261209214120): revokePushDevices (src/lib/nativePush.ts) runs during "Log out everywhere" and
+  // the password reset, while the session still exists. Any error is reported (area push) and sign-out goes on.
+  revoke_push_devices: {
     not_signed_in: { reason: ANON_REVOKED },
   },
   // B59 Book me (20261030013347): recordBookingSourceFor (src/lib/bookMe.ts) is best effort on

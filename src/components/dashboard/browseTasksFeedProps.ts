@@ -79,4 +79,6 @@ export interface BrowseTasksFeedProps {
   exclusions?: ViewerFeedExclusions;
   /** The list's last-read time; the map re-reads its pins when it moves. */
   mapRefreshKey?: number;
+  /** FTU-0353: the on-screen order and the card that wears "Recommended", for the job sheet's swipe and its pill. */
+  onSheetOrder?: (order: { jobs: EnrichedJob[]; recommendedId: string | null }) => void;
 }

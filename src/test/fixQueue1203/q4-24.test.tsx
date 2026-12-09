@@ -86,7 +86,7 @@ describe("Q4-24", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
     render(<SectionBoundary label="Money" alone><Boom /></SectionBoundary>);
     spy.mockRestore();
-    expect(screen.getByText("Couldn't load Money.")).toBeTruthy();
+    expect(screen.getByText("Couldn’t load Money.")).toBeTruthy();
     expect(screen.queryByText(/rest of the page/)).toBeNull();
     expect(screen.getByText("Try again to load it.")).toBeTruthy();
     const profile = read("src/pages/profile/Profile.tsx");

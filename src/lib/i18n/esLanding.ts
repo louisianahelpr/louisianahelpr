@@ -17,7 +17,7 @@ export const esLanding: Record<keyof typeof enLanding, string> = {
   "landing.step2Title": "Guardado hasta que esté hecho",
   "landing.step2Body": "Al vendedor se le paga como un día después de que el comprador dice que recibió el artículo, o dos días después de la entrega si el comprador no contesta, así hay tiempo para reportar un problema. Al Helpr se le paga cuando se aprueba el trabajo.",
   "landing.step3Title": "Aprobado, y luego pagado",
-  "landing.step3Body": "Quien contrata aprueba el trabajo o pide un cambio. Si no ha respondido en {hours} horas, una persona real del equipo de ayuda de Helpr interviene.",
+  "landing.step3Body": "Quien contrata aprueba el trabajo o pide un cambio. Si no ha respondido en {hours} horas, una persona real de nuestro equipo interviene.",
   "landing.joinLead": "Únase a sus vecinos en",
   "landing.joinSub": "Una cuenta gratis para trabajos y Declutter.",
   "landing.createAccount": "Cree su cuenta gratis",

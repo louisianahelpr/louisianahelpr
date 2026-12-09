@@ -23,14 +23,14 @@
  * Behaviour (real jobs chain, poster + Helpr, applied 3x; RED without it):
  *   npx tsx src/test/pglite/jobAddressRederivesPlace.pglite.mjs
  *
- * @mutate supabase/migrations/20261012070813_job_address_rederives_zip_and_parish.sql |   IF NEW.location IS NULL THEN\n    RETURN NEW; |   IF false THEN\n    RETURN NEW;
- * @mutate supabase/migrations/20261012070813_job_address_rederives_zip_and_parish.sql |   NEW.zip_code := v_zip; |   v_zip := v_zip;
- * @mutate supabase/migrations/20261012070813_job_address_rederives_zip_and_parish.sql |     SELECT z.parish INTO NEW.parish FROM | SELECT z.parish INTO v_city FROM
- * @mutate supabase/migrations/20261012070813_job_address_rederives_zip_and_parish.sql | CREATE TRIGGER zzzzzz_jobs_location_rederives_place | CREATE TRIGGER aaa_jobs_location_rederives_place
- * @mutate supabase/migrations/20261012070813_job_address_rederives_zip_and_parish.sql |   BEFORE UPDATE OF location ON public.jobs\n  FOR EACH ROW EXECUTE FUNCTION public.jobs_location_rederives_place(); |   BEFORE UPDATE OF title ON public.jobs\n  FOR EACH ROW EXECUTE FUNCTION public.jobs_location_rederives_place();
+ * @mutate supabase/migrations/20261209233500_q4_67_review_followup.sql |   IF NEW.location IS NULL THEN\n    RETURN NEW; |   IF false THEN\n    RETURN NEW;
+ * @mutate supabase/migrations/20261209233500_q4_67_review_followup.sql |   NEW.zip_code := v_zip; |   v_zip := v_zip;
+ * @mutate supabase/migrations/20261209233500_q4_67_review_followup.sql |     SELECT z.parish INTO NEW.parish FROM public.louisiana_zip_parishes z WHERE z.zip_code = v_zip;\n    IF NOT FOUND THEN | SELECT z.parish INTO v_city FROM public.louisiana_zip_parishes z WHERE z.zip_code = v_zip;\n    IF NOT FOUND THEN
+ * @mutate supabase/migrations/20261209233500_q4_67_review_followup.sql | CREATE TRIGGER zzzzzz_jobs_location_rederives_place | CREATE TRIGGER aaa_jobs_location_rederives_place
+ * @mutate supabase/migrations/20261209233500_q4_67_review_followup.sql |   BEFORE INSERT OR UPDATE OF location ON public.jobs\n  FOR EACH ROW EXECUTE FUNCTION public.jobs_location_rederives_place(); |   BEFORE INSERT OR UPDATE OF title ON public.jobs\n  FOR EACH ROW EXECUTE FUNCTION public.jobs_location_rederives_place();
  * @mutate supabase/migrations/20261025161802_paid_job_fees_are_fixed.sql |     IF coalesce(OLD.payment_status, 'unpaid') IN ('unpaid', 'abandoned', 'failed') THEN |     IF NEW.location IS NULL OR coalesce(OLD.payment_status, 'unpaid') IN ('unpaid', 'abandoned', 'failed') THEN
  * @mutate supabase/migrations/20261012070813_job_address_rederives_zip_and_parish.sql | REVOKE ALL ON FUNCTION public.jobs_location_rederives_place() FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.jobs_location_rederives_place() FROM PUBLIC;
- * @mutate supabase/migrations/20261012070813_job_address_rederives_zip_and_parish.sql |  SECURITY DEFINER\n SET search_path TO 'public', 'pg_temp'\nAS $fn$\nDECLARE\n  v_zip | SET search_path TO 'public', 'pg_temp'\nAS $fn$\nDECLARE\n  v_zip
+ * @mutate supabase/migrations/20261209233500_q4_67_review_followup.sql |  SECURITY DEFINER\n SET search_path TO 'public', 'pg_temp'\nAS $fn$\nDECLARE\n  v_zip | SET search_path TO 'public', 'pg_temp'\nAS $fn$\nDECLARE\n  v_zip
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

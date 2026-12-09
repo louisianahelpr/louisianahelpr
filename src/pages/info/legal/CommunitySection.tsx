@@ -16,7 +16,7 @@ import { LAST_UPDATED } from "./legalSections";
 // doubly false since 20260831183302 moved the second report onto the shared
 // reviewable rung. Binding copy in a legal document is the LAST place a
 // restated consequence should live.
-import { RELIABILITY_LADDER_RUNGS, NO_SHOW_LADDER_SENTENCE_GUIDELINES, CANCELLATION_LADDER_RUNGS } from "@/lib/reliabilityLadder";
+import { RELIABILITY_LADDER_RUNGS, NO_SHOW_LADDER_SENTENCE, CANCELLATION_LADDER_RUNGS } from "@/lib/reliabilityLadder";
 // Derive the approval and payout schedule instead of restating it in prose.
 // These are the platform's binding promises about when money moves, so they
 // must follow the config the cron enforces (guarded by escrowTiming.parity.test).
@@ -173,7 +173,7 @@ export const CommunityContent = () => (
         icon={Ban}
         title="No-show: final warning, then admin review"
         body={
-          <p>If a Helpr accepts a job and fails to show without prior cancellation, {NO_SHOW_LADDER_SENTENCE_GUIDELINES}. The person who posted the job gets most of their money back. <strong className="text-foreground">Even a late cancellation is better than a no-show.</strong></p>
+          <p>If a Helpr accepts a job and fails to show without prior cancellation, {NO_SHOW_LADDER_SENTENCE}. The person who posted the job gets most of their money back. <strong className="text-foreground">Even a late cancellation is better than a no-show.</strong></p>
         }
         warning
       />

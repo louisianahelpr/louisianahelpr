@@ -22,7 +22,7 @@ export const enLanding = {
   "landing.step2Title": "Held until it’s done",
   "landing.step2Body": "Sellers are paid about a day after the buyer says they got the item, or two days after the handover if the buyer doesn’t answer, so there’s time to report a problem. Helprs are paid once the work is approved.",
   "landing.step3Title": "Approved, then released",
-  "landing.step3Body": "The person hiring approves the work or asks for a change. If they haven’t answered in {hours} hours, a real person from Helpr support steps in.",
+  "landing.step3Body": "The person hiring approves the work or asks for a change. If they haven’t answered in {hours} hours, a real person on our team steps in.",
   "landing.joinLead": "Join your neighbors on",
   "landing.joinSub": "One free account for jobs and Declutter.",
   "landing.createAccount": "Create your free account",

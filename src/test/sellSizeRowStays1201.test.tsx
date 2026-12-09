@@ -1,9 +1,10 @@
 /**
  * Audit 12-1 #34 (Medium, declutter-seller): on /declutter/sell, tapping a Size chip hid the whole Size row, so the
  * chosen size showed nowhere and a wrong tap could not be changed before posting. The row now stays after the seller's
- * own pick, showing the size; it is left out only when the photo tool answered the size.
+ * own pick, showing the size. Since Q4-56 (DEC-321 / FTU-1769) it also stays when the photo tool answered the size,
+ * marked as our guess, since the size sets the delivery price.
  *
- * @mutate src/components/declutter/SellSummaryCard.tsx | {!busy && (sizePicked \|\| !sizeKnown) && ( | {!sizeKnown && !busy && (
+ * @mutate src/components/declutter/SellSummaryCard.tsx | {!busy && ( | {!busy && ai.state.status !== "done" && (
  */
 import { render } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -68,9 +69,10 @@ describe("the sell form's Size row after a pick (audit 12-1 #34)", () => {
     expect(container.textContent).toContain("Large (needs a truck)");
   });
 
-  it("the photo tool answered the size and the seller never picked: no row", () => {
+  it("the photo tool answered the size and the seller never picked: the row shows it as our guess (DEC-321)", () => {
     const { container } = mount(false, true);
     expect(container.querySelector("[data-sell-summary]")).not.toBeNull();
-    expect(sizeRow(container)).toBeNull();
+    expect(sizeRow(container)).not.toBeNull();
+    expect(container.textContent).toContain("Large (needs a truck), our guess");
   });
 });

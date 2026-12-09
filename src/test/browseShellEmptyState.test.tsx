@@ -30,7 +30,7 @@ import { GuestEmptyStateActions } from "@/components/dashboard/GuestEmptyStateAc
 import { browseShellHtml, SHELL_EMPTY_HTML, SHELL_GUEST_DESK_ROWS_HTML, shellFeedIsEmpty, withBrowseShell } from "@/lib/browseShellCards.mjs";
 
 const TITLE = "Nothing today, neighbor.";
-const BODY = "New jobs post throughout the day — fresh work lands here as neighbors post it. Check back soon.";
+const BODY = "Jobs show up here as soon as neighbors post them.";
 const NOW = Date.parse("2026-11-06T18:00:00Z");
 const EMBLEM = { src: "/assets/helpr-logo-256-abc.webp", srcset: "/assets/helpr-logo-96-abc.webp 96w, /assets/helpr-logo-256-abc.webp 256w" };
 const noop = vi.fn();

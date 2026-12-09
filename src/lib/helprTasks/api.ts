@@ -93,6 +93,17 @@ export interface TaskView {
   return_answer_by?: string | null;
   /** FTU-0982 (20261203235910): the seller already used their one move of this Helpr's pickup (seller only). */
   seller_moved_pickup?: boolean | null;
+  /** FTU-1275 / FTU-0998 (20261209105003): who is coming, for the buyer and the seller once a Helpr has it; null for the
+   *  Helpr and a candidate. helpr_id_verified is Stripe Identity's word, never assumed. Absent before that migration. */
+  helpr_avatar_url?: string | null;
+  helpr_id_verified?: boolean | null;
+  helpr_vehicle?: "truck" | "car" | null;
+  /** DEC-207 (20261209160000): deliveries this Helpr has finished (status confirmed), same readers and rule as above. */
+  helpr_deliveries_done?: number | null;
+  /** DEC-207 (20261209170000): the Helpr's public star rating (get_public_profile_stats), null with no public review. */
+  helpr_rating?: { avg: number; count: number } | null;
+  /** FTU-1274 (20261209210500): how a finished delivery ended (helpr_my_tasks' end_reason rule); absent before it. */
+  end_reason?: MyTask["end_reason"];
 }
 
 export type CantFinishReason = "wrong_address" | "cant_get_in" | "nobody_there" | "wont_fit" | "cant_finish" | "damaged" | "other";

@@ -42,10 +42,10 @@ const YouCardSkeleton = () => (
  */
 export const ProfilePageSkeleton = () => {
   const { t: tr } = useLanguage();
-  // No reserve once we know payout setup is not offered (FTU-0600): the real
-  // slot draws nothing for that member, so the skeleton draws nothing either.
-  // While the hire answer is still loading the reserve stays (FTU-1412).
-  const payoutHidden = usePayoutRowState() === "hidden";
+  // The reserve only once we know payout setup is offered (FTU-0600 / FTU-1412). While the switch or the
+  // hire answer is still loading we draw nothing: the landing's arrival gate waits for that answer, so a
+  // band drawn here would collapse for every member who is not hired yet.
+  const payoutHidden = usePayoutRowState() !== "offered";
   // FTU-0601: as many tiles as Your activity will draw (it drew 8, two rows more than a member's Jobs + Declutter).
   const tileCount = useOpenActivitySections().open.length * TILES_PER_SECTION;
   return (

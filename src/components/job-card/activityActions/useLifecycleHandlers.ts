@@ -16,6 +16,10 @@ import { fireSuccessMoment } from "@/lib/successMoment";
 import { trackJobCompleted } from "@/lib/jobCompletedEvent";
 import { hasRequiredProof, requiredProof } from "@/lib/photoProofPolicy";
 import { crewNobodyLeft } from "@/lib/crewNobodyLeft";
+import { posterFirstName } from "@/lib/deletedPerson";
+import { wordInLang } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enJobWorking";
+import { announceTransition } from "@/components/whatNext/HelperDoneWhatNext";
 import { hasJobStarted } from "@/lib/dateUtils";
 import type { Dispatch, MutableRefObject, SetStateAction } from "react";
 import type { User as SupaUser } from "@supabase/supabase-js";
@@ -29,6 +33,13 @@ import type { CompletionPromptTarget } from "@/components/job-card/activityConst
  * and auto-expire-jobs cancels the listing once it expires.
  */
 const NO_SHOW_NEXT = "To hire someone else, pick a new date on the job right away. Otherwise it's cancelled and most of your payment comes back.";
+
+/**
+ * JOB-428 (audit 12-03): the rungs report_helper_no_show can return. The poster's toast is the same for every rung
+ * (a second report's 7-day restriction is another member's account standing, told only to the Helpr); an action
+ * outside this list is reported, so a rename in SQL is still seen.
+ */
+const NO_SHOW_RUNGS = ["warning", "final_warning", "pending_ban_review", "permanent_ban"];
 
 /**
  * Dependencies for the in-progress → completion → review lifecycle handlers,
@@ -138,8 +149,8 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
     if (completeInFlight.current.has(jobId)) return;
     completeInFlight.current.add(jobId);
     setCompletingJobId(jobId);
+    const isHelper = appliedApps.some(a => a.job_id === jobId && a.helper_id === user?.id);
     try {
-      const isHelper = appliedApps.some(a => a.job_id === jobId && a.helper_id === user?.id);
       if (isHelper) {
         const job = appliedApps.find(a => a.job_id === jobId)?.job;
         if (job) {
@@ -254,6 +265,7 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
               revieweeId: doneJob.customer_id,
               // FTU-0425: "" = unknown; the prompt says "them", never "the".
               revieweeName: app?.posterName || "",
+              isHelper: true,
             });
           }
         } else {
@@ -267,6 +279,7 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
               revieweeId: postedJob.helper_id,
               revieweeName: helperName,
               tipped: completedJobMeta[jobId]?.tipped === true,
+              isHelper: false,
             });
           }
         }
@@ -283,6 +296,19 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
       } else {
         hapticMedium();
         await refresh();
+        // JOB-297 (audit 12-03): the Helpr's own Mark it done says what happens next (board 81's sheet when its host is
+        // mounted, else a toast), and the poster-only Instant Release offer below is not theirs to see.
+        if (isHelper) {
+          const posterFirst = posterFirstName(appliedApps.find((a) => a.job_id === jobId && a.helper_id === user?.id)?.posterName);
+          announceTransition(
+            "done",
+            posterFirst
+              ? wordInLang("jw.markedDoneWaitOn", `Marked done. Waiting on ${posterFirst} to approve.`, { name: posterFirst })
+              : wordInLang("jw.markedDoneWait", "Marked done. Waiting on the person who posted it to approve."),
+            { jobId, at: new Date().toISOString() },
+          );
+          return;
+        }
         // One-time Instant Release offer (owner, 2026-08-24): the toggle
         // lives on the Auto-Tip page where nobody stumbles onto it — the
         // moment adoption actually happens is right after a poster's second
@@ -315,10 +341,16 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
     } catch (err) {
       report(err, { tags: { area: "activity", op: "completeJob" }, context: { jobId } });
       hapticError();
+      // JOB-287 (audit 12-03): create-payment's own refusal (a refund request waiting, an account review, a dispute,
+      // money not held) is the sentence on every path; only a database or network internal falls back.
       toast.error(
-        opts?.posterFinishes
-          ? userFacingError(err, "We couldn't mark this job done — please try again.")
-          : "We couldn't mark this job complete — please try again.",
+        userFacingError(
+          err,
+          opts?.posterFinishes || isHelper
+            ? wordInLang("jw.markDoneFailed", "We couldn't mark this job done just now. Please try again.")
+            : wordInLang("jw.releaseFailed", "We couldn't release the payment just now. Nothing was moved. Please try again."),
+        ),
+        { duration: 8000 },
       );
     } finally {
       completeInFlight.current.delete(jobId);
@@ -436,38 +468,32 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
       // narrow to the shape the RPC emits before reading fields.
       const { action: actionTaken = "warning" } = (rpcData ?? {}) as { action?: string };
 
-      // Which rung did the RPC actually reach? Migration 20260831183302 moved
-      // the top rung: a second no-show (from a DIFFERENT poster) is now a
-      // REVERSIBLE 7-day restriction plus admin review — the same terminal rung
-      // every other ladder uses — not an automatic permanent ban.
-      //
-      // "permanent_ban" is still handled, and deliberately: between this bundle
-      // shipping and db-deploy.yml applying that migration, the old RPC can
-      // still return it. Describing a real, irreversible ban as "under review"
-      // would be the worse lie, so each string says exactly what happened.
-      const restricted = actionTaken === "pending_ban_review";
-      const legacyBanned = actionTaken === "permanent_ban";
+      // Which rung did the RPC reach? Migration 20260831183302 moved the top rung: a second no-show (from a DIFFERENT
+      // poster) is a reversible 7-day restriction plus admin review. "permanent_ban" stays in NO_SHOW_RUNGS for the
+      // deploy-lag window when an old RPC can still return it. None of them is told to this poster (JOB-428).
+      if (!NO_SHOW_RUNGS.includes(actionTaken)) {
+        report(new Error(`report_helper_no_show returned an unknown action: ${actionTaken}`), { severity: "warning", tags: { area: "activity", op: "handleNoShow.action" }, context: { jobId } });
+      }
       // Jobs audit 11-08 #7: report_helper_no_show (20261108202000) tells the Helpr itself, in the same transaction;
       // this client sends nothing (a closed tab used to mean no notice).
       // No client admin fan-out (Q308): create-notification refuses a
       // non-admin sending to an admin, so the old per-admin loop here never
       // delivered. report_helper_no_show pages the ban review itself.
-      // Success feedback, in the same shape confirmArrival/confirmWorking use.
-      // This handler pulls the consequence ladder — a final warning, or a
-      // 7-day restriction pending admin review on the second report — and said
-      // nothing when it landed, so the loudest action on the card was also the
-      // only silent one. The message names which rung the RPC actually reached
-      // rather than a generic "done".
+      // Success feedback, in the same shape confirmArrival/confirmWorking use: the report landed and the Helpr is off
+      // the job (the RPC reopens it).
+      // JOB-428 (audit 12-03): one line for every rung. The rung (a warning, or on a second report from a DIFFERENT
+      // poster a 7-day restriction pending review) is the Helpr's own account standing: the RPC tells them, never
+      // this poster.
       hapticSuccess();
+      const struckId = (rpcData as { helper_id?: string } | null)?.helper_id ?? postedJobs.find((j) => j.id === jobId)?.helper_id ?? null;
+      const struckFirst = ((struckId && helperNames[struckId]) || "").trim().split(/\s+/)[0];
       confirmConsequential(
-        legacyBanned
-          ? "No-show reported. This Helpr has been banned for repeated no-shows."
-          : restricted
-            ? `No-show reported. The Helpr is restricted for 7 days while Helpr support reviews it. ${NO_SHOW_NEXT}`
-            : `No-show reported. The Helpr has been warned. ${NO_SHOW_NEXT}`,
+        `${struckFirst
+          ? wordInLang("jw.noShowReportedName", `No-show reported. ${struckFirst} is off your job.`, { name: struckFirst })
+          : wordInLang("jw.noShowReported", "No-show reported. Your Helpr is off your job.")} ${wordInLang("jw.noShowNext", NO_SHOW_NEXT)}`,
       );
       refresh();
-    } catch (err) { report(err, { tags: { area: "activity", op: "reportNoShow" } }); hapticError(); toast.error("We couldn't report the no-show just now. Please try again."); }
+    } catch (err) { report(err, { tags: { area: "activity", op: "reportNoShow" } }); hapticError(); toast.error("We couldn't report the no-show just now — please try again."); }
     finally { setReportingNoShow(false); setNoShowJobId(null); }
   };
 

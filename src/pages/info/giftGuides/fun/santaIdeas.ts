@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import type { CatalogPick } from "@/content/giftGuideCatalog";
 import { PLAN_MAX_IDEAS } from "@/content/giftGuideFun1120";
 import { planActions, readPlanForSanta } from "./plannerStore";
+import { plannerPrice } from "../saveForPeople";
 
 /**
  * Gift ideas for a Secret Santa match (owner 11-20: "it also saved the gifts i save for my secret santa to my wish
@@ -83,9 +84,29 @@ export function saveIdeaToPlanner(name: string, budget: number | null, card: Cat
   if (!person) return false;
   if (person.ideas.some((i) => i.href === card.href)) return true;
   if (person.ideas.length >= PLAN_MAX_IDEAS) return false;
-  const price = card.price;
+  // FTU-1501 (Q4-50 review): the price the card shows ("~$5" adds $5), as the guides' hearts save it, not the raw $4.77.
+  const price = plannerPrice(card);
   planActions.addIdea(person.id, { name: card.name, href: card.href, ...(card.guide ? { guide: card.guide } : {}), ...(price !== undefined ? { price } : {}) });
   return true;
+}
+
+/**
+ * FTU-1501 (Q4-50 review): take a gift back off `name`'s planner list (the Swipe done grid's Remove). Nothing happens
+ * when that person or gift is not there.
+ */
+export function removeIdeaFromPlanner(name: string, href: string): void {
+  const want = name.trim().toLowerCase();
+  const person = readPlanForSanta().people.find((p) => p.name.trim().toLowerCase() === want);
+  const idea = person?.ideas.find((i) => i.href === href);
+  if (person && idea) planActions.removeIdea(person.id, idea.id);
+}
+
+/** FTU-1501: take a gift back off the ideas kept on this device for one Secret Santa group. */
+export function removeSantaIdea(code: string, href: string): void {
+  const cur = read();
+  const mine = cur[code];
+  if (!mine || !Array.isArray(mine.ideas) || !mine.ideas.some((i) => i.href === href)) return;
+  write({ ...cur, [code]: { ...mine, ideas: mine.ideas.filter((i) => i.href !== href) } });
 }
 
 /**

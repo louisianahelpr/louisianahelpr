@@ -64,7 +64,7 @@ export function PosterFinishSheet({
             You can't undo it.
           </p>
           {missedOffered && (
-            <p className="text-muted-foreground">Work not finished? Use "Didn't come back" in More options instead, and Helpr support decides the payment.</p>
+            <p className="text-muted-foreground">Work not finished? Use "Didn't come back" in More options instead, and our team decides the payment.</p>
           )}
         </div>
         <SheetFooter>

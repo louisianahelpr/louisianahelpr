@@ -101,7 +101,7 @@ describe("Q5-156 notices", () => {
     const reply = code("supabase/functions/admin-support-reply/index.ts");
     expect(reply).not.toMatch(/A reply from Helpr support|message to Helpr support/);
     expect(reply).toContain("'A reply from the Louisiana Helpr team'");
-    expect(code("src/components/DisputeTimelineDialog.tsx")).toContain('"re-opened by Helpr support for a new decision"');
+    expect(code("src/components/DisputeTimelineDialog.tsx")).toContain('"re-opened by our team for a new decision"');
     expect(code("src/components/admin/AdminReports.tsx")).toContain('title: "Message from our team"');
     expect(code("src/pages/auth/AccountBanned.tsx")).not.toMatch(/access to Helpr/);
   });

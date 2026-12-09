@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { trackJobCompleted } from "@/lib/jobCompletedEvent";
 import { confirmConsequential } from "@/lib/toastPolicy";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enJobPoster";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -230,7 +232,7 @@ export function PostedJobActions({
       hapticSuccess();
       // Escalating froze the payout and handed the decision to a
       // human, and the card said nothing about it.
-      confirmConsequential("Sent to Helpr support — they will look at it and decide.");
+      confirmConsequential("Sent to our team. They'll look at it and decide.");
       onActionComplete();
     } finally {
       disputeInFlight.current = false;
@@ -279,6 +281,14 @@ export function PostedJobActions({
             ? (lifecycleErrorMessage(error) ?? "We couldn't mark that resolved — please try again.")
             : "We couldn't mark that resolved — please try again.",
         );
+        return;
+      }
+      // JOB-288: the poster's release needs the Helpr's done (create-payment refuses it before that). With no done
+      // yet, the case is closed and the money stays held until the Helpr marks it done and the poster approves.
+      if (!job.helper_completed_at) {
+        hapticSuccess();
+        confirmConsequential(t("jp.disputeClosedWaitsForDone"));
+        onActionComplete();
         return;
       }
       const { data: releaseData, error: releaseError } = await supabase.functions.invoke("create-payment", { body: { action: "release", jobId: job.id } });

@@ -7,7 +7,7 @@
  * @mutate src/components/job-card/PaymentHeldDialog.tsx | return now.getTime() >= confirmOpensMs(dateNeeded); | return true;
  * @mutate src/lib/jobCategoryGroups.ts | moving_errands: "Moving & errands", | moving_errands: "Moving and errands",
  * @mutate src/pages/profile/types.ts |   credentials: "Licenses & insurance", |   credentials: "Licensed & Insured",
- * @mutate src/components/refund/RefundAnswerDialog.tsx | or Helpr support decides. | or it goes to Helpr to decide.
+ * @mutate src/components/refund/RefundAnswerDialog.tsx | or our team decides. | or it goes to Helpr to decide.
  * @mutate src/pages/jobs/appliedJobCard/HelperPendingActions.tsx |                   tone="quiet" |                   tone="neutral"
  * @mutate src/components/browseMap/MapLayers.tsx |       Shaded areas show where jobs are waiting |       Shaded circles: parishes busy right now
  * @mutate src/pages/home/Dashboard.tsx |                     onShowList={() => setView("list")} | onShowList={undefined}
@@ -57,11 +57,11 @@ describe("area 04 Jobs Helpr, pass 2", () => {
     expect(TAB_TITLES.credentials).toBe("Licenses & insurance");
   });
 
-  it("#15 (UI part): the refund answer lines say Helpr support decides, never 'goes to Helpr'", () => {
+  it("#15 (UI part): the refund answer lines say our team decides, never 'goes to Helpr'", () => {
     for (const f of ["src/components/refund/RefundAnswerDialog.tsx", "src/components/refund/RefundRequestPanel.tsx"]) {
       const src = code(f);
       expect(src).not.toMatch(/goes\s+to\s+Helpr/);
-      expect(src).toMatch(/Helpr\s+support\s+(will\s+)?decides?/);
+      expect(src).toMatch(/our\s+team\s+decides/);
     }
   });
 

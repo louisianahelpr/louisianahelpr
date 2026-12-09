@@ -55,11 +55,11 @@ describe("V-005: a signed-in member on the desktop 404 and the unavailable booki
     expect(railShowsOn("/no-such-page", "/no-such-page")).toBe(true);
     expect(railShowsOn("/no-such-page", null)).toBe(false);
     expect(railShowsOn("/no-such-page", "/some-old-404")).toBe(false);
-    expect(isDesktopRailRoute("/book/5af6ce6d-68a8-4f98-b9d4-4fab20f1a607")).toBe(true);
+    expect(isDesktopRailRoute("/book/7b1e2c3d-4a5f-4b6c-8d7e-9f0a1b2c3d4e")).toBe(true);
     expect(railShowsOn("/home", null)).toBe(true);
     expect(railShowsOn("/login", null)).toBe(false);
     // Phone web == the app: the page with the rail at 1440 has the dock at 375.
-    expect(routeHasDock("/book/5af6ce6d-68a8-4f98-b9d4-4fab20f1a607", null)).toBe(true);
+    expect(routeHasDock("/book/7b1e2c3d-4a5f-4b6c-8d7e-9f0a1b2c3d4e", null)).toBe(true);
   });
 
   it("V-005: the desktop top bar draws on the 404 once the catch-all reports itself", () => {
@@ -75,7 +75,7 @@ describe("V-005: a signed-in member on the desktop 404 and the unavailable booki
 
   it("V-005: the desktop top bar draws on the unavailable booking page", () => {
     render(
-      <MemoryRouter initialEntries={["/book/5af6ce6d-68a8-4f98-b9d4-4fab20f1a607"]}>
+      <MemoryRouter initialEntries={["/book/7b1e2c3d-4a5f-4b6c-8d7e-9f0a1b2c3d4e"]}>
         <DesktopTopNav />
       </MemoryRouter>,
     );

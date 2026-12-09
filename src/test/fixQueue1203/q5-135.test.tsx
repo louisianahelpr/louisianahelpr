@@ -261,7 +261,8 @@ describe("Q5-131 gift guide tools", () => {
     expect(FUN_WORDS.santaWhichGuide("Bob")).toBe("Which guide fits Bob?");
     const swipe = code("src/pages/info/giftGuides/fun/SwipeGifts.tsx");
     expect(swipe).toContain("{santa ? W.santaWhichGuide(santa.match) : W.swipeWho}");
-    expect(swipe).toContain("{W.swipeSteps.map((s) => <li key={s}>{s}</li>)}");
+    // Q4-50 review (FTU-1015): a Secret Santa round leaves off the third step (its "gift planner" line).
+    expect(swipe).toContain("{(santa ? W.swipeSteps.slice(0, 2) : W.swipeSteps).map((s) => <li key={s}>{s}</li>)}");
     expect(FUN_WORDS.swipeSteps.length).toBe(3);
   });
 

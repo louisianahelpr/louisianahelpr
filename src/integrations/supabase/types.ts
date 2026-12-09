@@ -3564,6 +3564,7 @@ export type Database = {
           shipping_cents: number
           buyer_id: string | null
           card_fee_cents: number | null
+          checkout_page_open_until: string | null
           close_reason: string | null
           closed_at: string | null
           created_at: string
@@ -3605,6 +3606,7 @@ export type Database = {
           shipping_cents?: number
           buyer_id?: string | null
           card_fee_cents?: number | null
+          checkout_page_open_until?: string | null
           close_reason?: string | null
           closed_at?: string | null
           created_at?: string
@@ -3644,6 +3646,7 @@ export type Database = {
           shipping_cents?: number
           buyer_id?: string | null
           card_fee_cents?: number | null
+          checkout_page_open_until?: string | null
           close_reason?: string | null
           closed_at?: string | null
           created_at?: string
@@ -11266,6 +11269,7 @@ export type Database = {
           idv_attempt_count: number
           idv_attempted_at: string | null
           idv_confidence: number | null
+          idv_failure_code: string | null
           idv_failure_reason: string | null
           idv_session_id: string | null
           idv_status: string | null
@@ -11379,6 +11383,7 @@ export type Database = {
           idv_attempt_count?: number
           idv_attempted_at?: string | null
           idv_confidence?: number | null
+          idv_failure_code?: string | null
           idv_failure_reason?: string | null
           idv_session_id?: string | null
           idv_status?: string | null
@@ -11492,6 +11497,7 @@ export type Database = {
           idv_attempt_count?: number
           idv_attempted_at?: string | null
           idv_confidence?: number | null
+          idv_failure_code?: string | null
           idv_failure_reason?: string | null
           idv_session_id?: string | null
           idv_status?: string | null
@@ -16974,6 +16980,7 @@ export type Database = {
           id: string
           job_id: string | null
           reported_by: string | null
+          review_due_at: string | null
           user_id: string
           violation_type: string
         }
@@ -16984,6 +16991,7 @@ export type Database = {
           id?: string
           job_id?: string | null
           reported_by?: string | null
+          review_due_at?: string | null
           user_id: string
           violation_type: string
         }
@@ -16994,6 +17002,7 @@ export type Database = {
           id?: string
           job_id?: string | null
           reported_by?: string | null
+          review_due_at?: string | null
           user_id?: string
           violation_type?: string
         }
@@ -18380,6 +18389,10 @@ export type Database = {
         Args: { p_item_id: string }
         Returns: boolean
       }
+      declutter_free_ask_weekdays: {
+        Args: { p_item_id: string }
+        Returns: number[]
+      }
       declutter_item_pickup_windows: {
         Args: { p_item_id: string }
         Returns: { ends: string; starts: string; weekday: number }[]
@@ -18480,6 +18493,7 @@ export type Database = {
         Args: { p_other: string }
         Returns: string
       }
+      declutter_order_other_first_name: { Args: { p_order_id: string }; Returns: string }
       declutter_order_pickup_windows: {
         Args: { p_order_id: string }
         Returns: {
@@ -18632,6 +18646,7 @@ export type Database = {
           helpr_has_delivery_strike: boolean
           helpr_picked_up_at: string
           helpr_pickup_photo_path: string
+          helpr_stuck_at: string
           order_status: string
           pickup_day: string
           seller_delivered_at: string
@@ -18647,6 +18662,7 @@ export type Database = {
           answered_at: string
           body: string
           kind: string
+          photo_path: string
           removed: boolean
           said_at: string
           side: string
@@ -18676,6 +18692,8 @@ export type Database = {
           bundle_discount_cents: number
           buyer_id: string
           buyer_name: string
+          buyer_strikes: number
+          buyer_wants: string
           confirmed_at: string
           confirmed_by: string
           delivery_cents: number
@@ -18698,11 +18716,21 @@ export type Database = {
           problem_id: string
           problem_photo_paths: string[]
           reason: string
+          refund_note: string
           refund_offer_cents: number
+          refund_photo_paths: string[]
+          refund_reason: string
+          refund_seller_note: string
+          refund_status: string
           reported_at: string
           reporter_side: string
+          return_dropped_off_at: string
+          return_photo_path: string
+          return_way: string
+          returned_photo_path: string
           seller_id: string
           seller_name: string
+          seller_strikes: number
           set_out_at: string
           set_out_photo_path: string
           tax_cents: number
@@ -18803,8 +18831,10 @@ export type Database = {
           photo_paths: string[]
           price_cents: number
           seller_id: string
+          seller_name: string
           submitted_at: string
           title: string
+          was_live: boolean
         }[]
       }
       declutter_admin_reported_items: {
@@ -19167,6 +19197,10 @@ export type Database = {
       }
       declutter_check_sweep_give_back: { Args: { p_item_id: string }; Returns: number }
       declutter_checkout_free: { Args: { p_handover: string; p_seller_id: string }; Returns: string }
+      declutter_checkout_page_closed: {
+        Args: { p_order_id: string; p_session_id: string }
+        Returns: undefined
+      }
       declutter_choose_donation: {
         Args: { p_item_ids: string[]; p_partner_id: string }
         Returns: number
@@ -20179,6 +20213,10 @@ export type Database = {
           p_order_id: string
           p_payment_intent_id: string
         }
+        Returns: Json
+      }
+      declutter_refund_ask_admin: {
+        Args: { p_note?: string; p_request_id: string }
         Returns: Json
       }
       declutter_refund_request_sweep: { Args: never; Returns: Json }
@@ -22012,6 +22050,10 @@ export type Database = {
         Args: { p_job_id: string; p_lat?: number; p_lng?: number }
         Returns: string
       }
+      helper_running_late: {
+        Args: { p_job_id: string; p_minutes: number }
+        Returns: undefined
+      }
       helpr_booking_clashes: {
         Args: { p_helper_id: string }
         Returns: {
@@ -22434,6 +22476,8 @@ export type Database = {
         Returns: number
       }
       my_credential_tier: { Args: never; Returns: number }
+      my_applications_paused_until: { Args: never; Returns: string }
+      my_ban_review_is_open: { Args: never; Returns: boolean }
       my_badge_reads: {
         Args: { p_keys: string[] }
         Returns: Json
@@ -23589,6 +23633,10 @@ export type Database = {
       revoke_gift_card_for_refund: {
         Args: { p_payment_intent_id: string; p_reason?: string }
         Returns: Json
+      }
+      revoke_push_devices: {
+        Args: { p_keep_endpoint?: string; p_keep_token?: string }
+        Returns: number
       }
       rpc_add_dispute_evidence: {
         Args: { _dispute_id: string; _evidence_urls: string[] }

@@ -86,7 +86,7 @@ describe("index.html boot watchdog: a stall with no error", () => {
     expect(stall.tags).toMatchObject({ source: "BootWatchdog", kind: "boot-stall", screen: "/" });
     expect(stall.context.pending).toEqual(["/assets/index-stuck.js"]);
     expect(screen.tags.kind).toBe("user-error-screen");
-    expect(document.getElementById("boot-loader")?.textContent).toMatch(/Helpr couldn't load\./);
+    expect(document.getElementById("boot-loader")?.textContent).toMatch(/Helpr didn’t load\./);
   });
 
   it("with retries left, takes a budgeted fresh reload (the refresh the owner had to do by hand)", async () => {
@@ -97,7 +97,7 @@ describe("index.html boot watchdog: a stall with no error", () => {
     // It re-fetches the stalled script fresh before reloading.
     expect(fetchMock.mock.calls.some(([url, init]) => url === "/assets/index-stuck.js" && (init as RequestInit).cache === "reload")).toBe(true);
     // No failure screen: a reload is under way, not a give-up.
-    expect(document.getElementById("boot-loader")?.textContent).not.toMatch(/couldn't load/);
+    expect(document.getElementById("boot-loader")?.textContent).not.toMatch(/didn’t load/);
   });
 
   it("control: a page that booted is left alone", async () => {

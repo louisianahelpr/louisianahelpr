@@ -35,6 +35,8 @@ import { hapticHeavy, hapticSuccess, hapticError } from "@/lib/haptics";
 import { userFacingError } from "@/lib/userFacingError";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enJobWorking";
 
 interface DisputeDialogProps {
   jobId: string;
@@ -54,6 +56,8 @@ interface DisputeDialogProps {
 }
 
 export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle }: DisputeDialogProps) => {
+  // Re-render when the language or the Spanish words arrive (the titles and lines below read wordInLang).
+  useLanguage();
   const [reason, setReason] = useState("");
   const [details, setDetails] = useState("");
   // Set once the member left the box too short or pressed Send without
@@ -128,7 +132,7 @@ export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle
     if (!detailsOk) {
       setDetailsFlagged(true);
       hapticError();
-      toast.error("Tell us what happened. Helpr support decides this from your words.");
+      toast.error("Tell us what happened. Our team decides from your words.");
       return;
     }
     hapticHeavy();
@@ -301,15 +305,16 @@ export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle
     // flight: closing mid-upload hid whether the dispute was filed.
     <Dialog open={open} onOpenChange={(o) => { if (!o && !submitting) onClose(); }}>
       <DialogContent onOpenAutoFocus={(e) => e.preventDefault()}>
-        {/* FTU-0389: "Something's not right" stays on the lighter fix request (NOT_RIGHT_LABEL); this is the formal dispute. */}
-        <DialogHero title={wordInLang("jh.q332.disputeTitle", "Open a dispute")} />
+        {/* JOB-469: titled after the chip that opened it. "Something's not right" is the fix request's link, not this. */}
+        <DialogHero title={side === "helper" ? wordInLang("jw.dispute.titleHelpr", "Report a problem") : wordInLang("jw.dispute.titlePoster", "Dispute this job")} />
         <div className="space-y-3.5">
           {/* Board 54. The lede says what filing does to the money, per side
               (the per-side detail is in the box below). */}
           <p className="font-sans text-ds-13 leading-relaxed" style={{ color: "hsl(var(--olivewood) / 0.9)" }}>
+            {/* FTU-0527: the Helpr's chip says "Report a problem"; this says what it turns into. */}
             {side === "helper"
-              ? wordInLang("jh.q332.disputeLedeHeld", "Helpr support reads both sides and decides. Nothing moves while this is open.")
-              : wordInLang("jh.q332.disputeLede", "Helpr support reads both sides and decides. The payment stays on hold until then.")}
+              ? wordInLang("jw.dispute.helprLede", "This opens a dispute on the job. Tell us what went wrong. Nothing moves while this is open.")
+              : wordInLang("jw.dispute.posterLede", "Our team looks at what happened and decides who gets the money. Tell us what went wrong.")}
           </p>
           {jobTitle && (
             <div className="rounded-2xl bg-card border border-border px-4 py-3">
@@ -353,10 +358,10 @@ export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle
                   2026-10-21): red before anyone typed read as an error they
                   had not made. */}
               {detailsOk
-                ? "Helpr support reads this to decide."
+                ? "Our team reads this to decide."
                 : detailsFlagged
-                ? "Add a sentence or two. Helpr support decides from your words, so a reason on its own isn't enough."
-                : "Helpr support decides from your words, so add a sentence or two."}
+                ? "Add a sentence or two. Our team decides from your words, so a reason on its own isn't enough."
+                : "Our team decides from your words, so add a sentence or two."}
             </p>
           </div>
 
@@ -415,8 +420,8 @@ export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle
               {side === "helper" ? (
                 <>
                   <li>Nothing moves while this is open — the payment is <strong className="not-italic font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>frozen for both of you</strong>.</li>
-                  <li>Filing does not speed your payout up. If nobody settles it by the deadline, Helpr support decides, and the payment stays on hold until then.</li>
-                  <li>If the person who posted this job escalates, Helpr support decides the outcome and nothing releases until then.</li>
+                  <li>Filing does not speed your payout up. If nobody settles it by the deadline, our team decides, and the payment stays on hold until then.</li>
+                  <li>If the person who posted this job asks support to decide, our team decides and nothing releases until then.</li>
                   <li>Evidence (photos, messages) makes your case stronger.</li>
                   <li>False or frivolous disputes can lead to warnings or suspension.</li>
                   <li>3+ disputes in 30 days flags your account for review.</li>
@@ -424,7 +429,10 @@ export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle
               ) : (
                 <>
                   <li>Payment <strong className="not-italic font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>stays on hold</strong> while this is open.</li>
-                  <li>If unresolved in 72 hours, Helpr support decides, and the payment stays on hold until then.</li>
+                  <li>If unresolved in 72 hours, our team decides, and the payment stays on hold until then.</li>
+                  {/* JOB-476: what can come back, before filing. refundAmount.ts keeps the card cost (owner 2026-10-14), and
+                      execute-dispute-split keeps a first job's setup fee too (setupFeeKeptCents). */}
+                  <li>{wordInLang("jw.dispute.posterRefundBullet", "Our team can refund some or all of the job price. The card cost, and a first job's one-time setup fee, aren't refunded.")}</li>
                   <li>Evidence (photos, messages) makes your case stronger.</li>
                   <li>False or frivolous disputes can lead to warnings or suspension.</li>
                   <li>3+ disputes in 30 days flags your account for review.</li>
@@ -435,7 +443,7 @@ export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle
         </div>
         <DialogFooter>
           <DialogSecondaryAction onClick={onClose} disabled={submitting}>Cancel</DialogSecondaryAction>
-          {/* Board 54: "Send to Helpr support" (JOBS3-53: "Helpr" alone is the other person here) is the olive commit, not the red
+          {/* Board 54: "Open dispute" (FTU-0527; was "Send to Helpr support", JOBS3-53: "Helpr" alone is the other person here) is the olive commit, not the red
               destructive one. Filing deletes nothing; what it does to the
               money (held, frozen, the deadline) is stated in the box above.
               `!detailsOk` stays in the disable set, matching the RESPONSE box
@@ -444,7 +452,8 @@ export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle
             onClick={handleSubmit}
             disabled={submitting || !reason || !detailsOk}
           >
-            {submitting ? "Sending…" : "Send to Helpr support"}
+            {/* FTU-0527: it opens a dispute; our team decides only if nobody settles it (or someone asks). */}
+            {submitting ? "Sending…" : wordInLang("jw.dispute.openDispute", "Open dispute")}
           </DialogPrimaryAction>
         </DialogFooter>
       </DialogContent>

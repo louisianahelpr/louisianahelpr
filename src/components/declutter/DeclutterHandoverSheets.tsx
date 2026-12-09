@@ -18,6 +18,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBuy";
+import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { orderClock } from "@/lib/declutter/timeLeft";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -105,7 +106,7 @@ export function PutItOutSheet({
         />
         <p className="mt-2 text-ds-13 text-muted-foreground">{t("dhs.seesPhoto", { Who: WhoWords(who) })}</p>
         <SheetFooter>
-          <SheetSecondaryAction onClick={onRetake} disabled={pending}>Retake</SheetSecondaryAction>
+          <SheetSecondaryAction onClick={onRetake} disabled={pending}>{wl("dhs.retake", "Retake")}</SheetSecondaryAction>
           <SheetPrimaryAction onClick={() => file && onSend(file, note.trim())} disabled={pending || !file}>
             {pending ? t("dhs.sending") : t("dhs.sendOut")}
           </SheetPrimaryAction>
@@ -144,7 +145,7 @@ export function PickedUpPhotoSheet({ file, who, free, pending, onSend, onRetake,
         )}
         <Note>{free ? t("dhs.photoTellsFree", { who: whoWords(who), Who: WhoWords(who) }) : t("dhs.photoTells", { who: whoWords(who), Who: WhoWords(who) })}</Note>
         <SheetFooter>
-          <SheetSecondaryAction onClick={onRetake} disabled={pending}>Retake</SheetSecondaryAction>
+          <SheetSecondaryAction onClick={onRetake} disabled={pending}>{wl("dhs.retake", "Retake")}</SheetSecondaryAction>
           <SheetPrimaryAction onClick={() => file && onSend(file)} disabled={pending || !file}>
             {pending ? t("dhs.sending") : t("dhs.sendHave")}
           </SheetPrimaryAction>
@@ -168,10 +169,10 @@ function PorchPhotoThumb({ orderId }: { orderId: string }) {
   return (
     <figure className="mt-3 space-y-1.5" data-got-it-photo="">
       <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-photo-empty">
-        {url.data && <img src={url.data} alt="Where the item was left" className="h-full w-full object-cover" />}
+        {url.data && <img src={url.data} alt={wl("ho.porchPhotoAlt", "Where the item was left")} className="h-full w-full object-cover" />}
       </div>
       <figcaption className="text-ds-13 text-muted-foreground [overflow-wrap:anywhere]">
-        The porch photo from {time(h.data.set_out_at)}{h.data.set_out_note ? ` · "${h.data.set_out_note}"` : ""}
+        {wl("dhs.porchPhotoFrom", `The porch photo from ${time(h.data.set_out_at)}`, { when: time(h.data.set_out_at) })}{h.data.set_out_note ? ` · "${h.data.set_out_note}"` : ""}
       </figcaption>
     </figure>
   );

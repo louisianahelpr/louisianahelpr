@@ -5,7 +5,6 @@ import { resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import {
   NO_SHOW_LADDER_SENTENCE,
-  NO_SHOW_LADDER_SENTENCE_GUIDELINES,
   CANCELLATION_LADDER_RUNGS,
 } from "@/lib/reliabilityLadder";
 import { REVIEW_SLA } from "@/lib/reviewSla";
@@ -160,17 +159,11 @@ describe("no-show ladder — NO_SHOW_LADDER_SENTENCE ↔ report_helper_no_show (
       s,
       `"${NO_SHOW_LADDER_SENTENCE}" must state the 7-day restriction, not a ban`,
     ).toMatch(/7 days/);
-    // FTU-0391 (Q3-32 review 12-9): the member's sheet names the human decider "Helpr support", like every dispute
-    // screen; the Community Guidelines' copy (legal text, HOLD) keeps "an admin". Both must name a person deciding.
     expect(
       s,
-      `"${NO_SHOW_LADDER_SENTENCE}" must say Helpr support decides — the RPC files a review, ` +
+      `"${NO_SHOW_LADDER_SENTENCE}" must say an ADMIN decides — the RPC files a review, ` +
         `it does not ban`,
-    ).toMatch(/helpr support decides whether to ban/);
-    expect(
-      NO_SHOW_LADDER_SENTENCE_GUIDELINES,
-      "the Community Guidelines' no-show sentence must keep its rungs and say an admin decides",
-    ).toBe(NO_SHOW_LADDER_SENTENCE.replace("Helpr support decides", "an admin decides"));
+    ).toMatch(/admin/);
     expect(
       /permanently ban(?!.*admin)|automatic/.test(s),
       `"${NO_SHOW_LADDER_SENTENCE}" promises an automatic permanent ban the RPC no longer applies`,
@@ -219,7 +212,7 @@ describe("no-show ladder — NO_SHOW_LADDER_SENTENCE ↔ report_helper_no_show (
         repoFile(file),
         `${file} no longer imports NO_SHOW_LADDER_SENTENCE — its no-show consequence ` +
           `copy has been hardcoded and can now drift from 20260831183302`,
-      ).toMatch(/\bNO_SHOW_LADDER_SENTENCE(_GUIDELINES)?\b/);
+      ).toContain("NO_SHOW_LADDER_SENTENCE");
     }
   });
 

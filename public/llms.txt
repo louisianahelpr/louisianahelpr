@@ -82,7 +82,7 @@ Every gift guide pick links to the store that sells it and shows a recently chec
 - [Declutter: used things for sale near you](https://www.louisianahelpr.com/declutter): Furniture, home goods and more from your Louisiana neighbors. Pick it up, meet up, or have a Helpr deliver it.
 - [Help center](https://www.louisianahelpr.com/help): Answers, guides, and support for everyone here — posting jobs, doing jobs, payments, safety, and account settings.
 - [Fees](https://www.louisianahelpr.com/fees): Posting a job on Louisiana Helpr is free. A small one-time setup fee applies to your first paid job. Any service fee is shown before you pay.
-- [Safety](https://www.louisianahelpr.com/safety): How Louisiana Helpr keeps members safe: money held until you approve the work, and a problem can be reported from any job.
+- [Safety](https://www.louisianahelpr.com/safety): How Louisiana Helpr keeps members safe: Stripe holds your money until you approve the work, and you can report a problem during a job or before you approve.
 
 ## Optional
 

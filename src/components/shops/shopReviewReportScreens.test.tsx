@@ -6,7 +6,7 @@
  *
  * @mutate src/components/shops/ShopReviews.tsx | onClick={() => setReporting(r.id)} data-report="shop_review" | onClick={() => undefined} data-report="shop_review"
  * @mutate src/components/shops/ShopReviews.tsx | reportedType="shop_review" reportedId={reporting} | reportedType="declutter_review" reportedId={reporting}
- * @mutate src/components/admin/adminReports/ReportedCopy.tsx |       if (part === "review" && isShopReview) await removeReportedShopReview(report.reported_id, report.id);\n |
+ * @mutate src/components/admin/adminReports/ReportedCopy.tsx |       if (part === "review" && isShopReview) await removeReportedShopReview(report.reported_id, report.id, why);\n |
  * @mutate src/components/admin/adminReports/ReportedCopy.tsx |   const removable = report.reported_type.startsWith("declutter_") \|\| isShopReview; |   const removable = report.reported_type.startsWith("declutter_");
  * @mutate src/components/admin/adminReports/reportedQuestions.ts |     for (const r of srs) questions.set(r.review_id, r); |     void srs;
  * @mutate src/components/admin/adminReports/reportedQuestions.ts | ${type === SHOP_REVIEW_REPORT ? "Shop" : "Declutter"} review | Declutter review
@@ -95,7 +95,10 @@ describe("Q1948: a Shops review can be reported and taken down", () => {
     render(<ReportedCopy report={{ id: "r1", reported_id: "srv1", reported_type: "shop_review", status: "pending", reported_content: "2 stars: Late and cold" }} onDone={done} />);
     expect(screen.getByText(/Reported shop review:/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Remove Review" }));
-    await waitFor(() => expect(calls.rpc).toEqual([["shops_admin_remove_review", { p_review_id: "srv1", p_note: "", p_report_id: "r1" }]]));
+    // DEC-575 (Q4-55): it asks first, with a reason kept in the admin log.
+    fireEvent.change(screen.getByLabelText("Reason, for our records"), { target: { value: "Fake review" } });
+    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+    await waitFor(() => expect(calls.rpc).toEqual([["shops_admin_remove_review", { p_review_id: "srv1", p_note: "Fake review", p_report_id: "r1" }]]));
     expect(calls.declutterRemoved).toEqual([]);
     expect(done).toHaveBeenCalled();
   });

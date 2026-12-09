@@ -33,6 +33,7 @@ import { usePendingSaveConsumer } from "@/hooks/usePendingSaveConsumer";
 import { usePrefetchUserData } from "@/hooks/usePrefetchUserData";
 import { useDashboardFilters } from "@/hooks/useDashboardFilters";
 import type { ViewerFeedExclusions } from "@/pages/home/viewerFeedExclusions";
+import type { EnrichedJob } from "@/components/dashboard/types";
 import { headerJobCount, sheetResultCount } from "@/pages/home/headerJobCount";
 import { readJobsMapVisible, saveJobsMapVisible } from "@/lib/jobsMapVisible";
 import { usePersistedBrowseView } from "@/hooks/usePersistedBrowseView";
@@ -192,6 +193,8 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
   });
   const clearQuickApplyParam = useClearQuickApplyParam(setSearchParams); // drops ?quickApply (see the hook)
   const [expandedCardId, setExpandedCardId] = useState<string | null>(null);
+  // FTU-0353: what the feed shows, in its order, for the job sheet's swipe and its Recommended pill.
+  const [sheetOrder, setSheetOrder] = useState<{ jobs: EnrichedJob[]; recommendedId: string | null }>({ jobs: [], recommendedId: null });
   // List vs Map view. The map shows the same open jobs as the list,
   // pinned to neighborhood-rounded coords (privacy via the
   // get_open_jobs_for_map RPC). Toggle persists for the session only —
@@ -528,6 +531,7 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
                     setHoveredJobId={setHoveredJobId}
                     exclusions={exclusions}
                     mapRefreshKey={jobsUpdatedAt}
+                    onSheetOrder={setSheetOrder}
                   />
                   </WantsQuotesSlot>
                 </div>
@@ -548,7 +552,7 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
           them, so the Dashboard route chunk doesn't carry them. */}
       {detailJob && (
         <DashboardDetailSheet
-          detailJob={detailJob} effectiveFee={effectiveFee} allJobs={allJobs} savedJobIds={savedJobIds} handleToggleSave={handleToggleSave}
+          detailJob={detailJob} effectiveFee={effectiveFee} allJobs={sheetOrder.jobs} recommended={detailJob.id === sheetOrder.recommendedId} savedJobIds={savedJobIds} handleToggleSave={handleToggleSave}
           userLoc={filters.userLoc} profileLoc={profileLoc} userId={user?.id} setConfirmApplyJobId={setConfirmApplyJobId} closeDetailJob={closeDetailJob}
           handleApplyRequest={handleApplyRequest} handleApplyConfirm={handleApplyConfirm} setReportJobId={setReportJobId} openDetailJob={openDetailJob}
           applyFieldProps={applyFieldProps}

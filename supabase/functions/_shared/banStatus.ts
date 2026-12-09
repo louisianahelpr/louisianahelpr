@@ -48,3 +48,17 @@ export function isLockedOut(
 
   return true;
 }
+
+/**
+ * FTU-1636: what an admin reads when admin_apply_account_action refuses a
+ * warning or strike suspension on a banned account ('already_banned').
+ * admin-user-actions returns it; the admin tools show it beside the controls
+ * they disable.
+ */
+export const ALREADY_BANNED_MESSAGE =
+  "This account is already banned. Lift the ban first if you want to warn instead.";
+
+/** Standings a warning must never lower (FTU-1636). Same list as the lockout statuses. */
+export function isBannedStanding(banStatus: string | null | undefined): boolean {
+  return !!banStatus && (LOCKOUT_BAN_STATUSES as readonly string[]).includes(banStatus);
+}

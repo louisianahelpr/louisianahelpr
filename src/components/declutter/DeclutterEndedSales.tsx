@@ -11,6 +11,9 @@ import { PackageX } from "lucide-react";
 import { fetchMyCart, type CartLine } from "@/lib/declutter/api";
 import { itemPriceLabel } from "@/lib/declutter/distance";
 import "@/lib/i18n/enDeclutter";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { fetchOrderFeeDebts } from "@/lib/declutter/orderFeeDebts";
+import { formatPrice } from "@/lib/declutter/formatPrice";
 import { getLang, t } from "@/lib/i18n/language";
 
 /** The seller's ended sales: the same read and key as the Selling counts, so this adds no request. */
@@ -30,7 +33,8 @@ export function endedOnPrefix(closedAt: string | null | undefined): string {
   return `${day.toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { month: "short", day: "numeric" }).replace(/ /g, "\u00a0")} · `;
 }
 
-/** What happened to an ended sale, from the seller's side. No amounts (the notices carry them); no fee words. */
+/** What happened to an ended sale, from the seller's side. No sale amounts (the notices carry them); a card fee still
+ *  owed for it is said by EndedSaleRows (DEC-174). */
 function endedSaleWords(l: Pick<CartLine, "status" | "order_status" | "price_cents">): string {
   const free = l.price_cents === 0;
   // BUY-46 (audit 10-30): the line does not say WHY a paid order closed. declutter_close_paid_order sets 'missed' for
@@ -48,6 +52,14 @@ function endedSaleWords(l: Pick<CartLine, "status" | "order_status" | "price_cen
 
 /** The rows, inside Selling history (DeclutterTakenDown's section). */
 export function EndedSaleRows({ lines }: { lines: CartLine[] }) {
+  // DEC-174: a sale refunded on the seller's side leaves the card fee as their debt, taken from the next payout. Not
+  // only 'cancelled_by_seller': a seller who is out (banned, suspended, 3 strikes) has the order closed with its lines
+  // 'missed' and the fee booked as their debt too. fetchOrderFeeDebts returns only debts still owed.
+  const { user } = useCurrentUser();
+  const uid = user?.id ?? "";
+  const orderIds = [...new Set(lines.filter((l) => l.order_id && l.order_status === "refunded").map((l) => l.order_id as string))].sort();
+  const debts = useQuery({ queryKey: ["declutter", "order-fee-debts", uid, orderIds.join(",")], queryFn: () => fetchOrderFeeDebts(uid, orderIds), enabled: !!uid && orderIds.length > 0 });
+  const owed = (l: CartLine) => (l.order_id ? debts.data?.get(l.order_id) ?? 0 : 0);
   return (
     <>
       {lines.map((l) => (
@@ -57,7 +69,7 @@ export function EndedSaleRows({ lines }: { lines: CartLine[] }) {
           </span>
           <div className="min-w-0 flex-1">
             <p className="line-clamp-2 break-words text-ds-15 font-semibold text-muted-foreground" title={l.item_title}>{l.item_title}</p>
-            <p className="text-ds-13 text-muted-foreground">{endedOnPrefix(l.closed_at)}{endedSaleWords(l)}</p>
+            <p className="text-ds-13 text-muted-foreground">{endedOnPrefix(l.closed_at)}{endedSaleWords(l)}{owed(l) > 0 ? ` ${t("dsl.end.feeDebt", { amount: formatPrice(owed(l)) })}` : ""}</p>
           </div>
           <span className="shrink-0 text-ds-15 font-bold tabular-nums text-muted-foreground">{itemPriceLabel(l.price_cents)}</span>
         </li>

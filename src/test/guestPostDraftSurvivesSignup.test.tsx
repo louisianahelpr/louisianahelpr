@@ -10,7 +10,7 @@
  *
  * @mutate src/pages/post-job/FormStep.tsx | if (form.isGuest) {\n            e.preventDefault(); | if (false) {\n            e.preventDefault();
  * @mutate src/lib/guestPostDraft.ts | export const GUEST_POST_RESUME_PATH = "/post-job?resume=draft"; | export const GUEST_POST_RESUME_PATH = "/post-job";
- * @mutate src/pages/post-job/usePostJobForm.ts |     setFormPage(loadDraftAndContinue() ? 4 : 1); |     setFormPage(1);
+ * @mutate src/pages/post-job/usePostJobForm.ts |     setFormPage(resumed ? 4 : 1); |     setFormPage(1);
  * @mutate src/App.tsx | <ProtectedRoute fullProfile allowGuest><PostJob /></ProtectedRoute> | <ProtectedRoute fullProfile><PostJob /></ProtectedRoute>
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -35,7 +35,7 @@ import type { usePostJobForm } from "@/pages/post-job/usePostJobForm";
 import { GUEST_POST_RESUME_PATH, guestPostSignupUrl, wantsDraftResume } from "@/lib/guestPostDraft";
 import { postAuthDestination, rememberSignupRedirect, signupSubtitle } from "@/lib/jobIntent";
 import { safeStorage } from "@/lib/safeStorage";
-import { enCore } from "@/lib/i18n/enCore";
+import { enSignupWhy } from "@/lib/i18n/enSignupWhy";
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
@@ -99,7 +99,7 @@ describe("a guest's job post survives sign-up and email verification (owner 11-2
     const url = new URL(guestPostSignupUrl(), "https://x.invalid");
     expect(url.pathname).toBe("/signup");
     expect(url.searchParams.get("redirect")).toBe(GUEST_POST_RESUME_PATH);
-    expect(signupSubtitle(url.searchParams.get("reason"), url.searchParams.get("redirect"))).toBe(enCore["signup.postSubtitle"]);
+    expect(signupSubtitle(url.searchParams.get("reason"), url.searchParams.get("redirect"))).toBe(enSignupWhy["signup.postSubtitle"]);
     // Signup stores the redirect (useSignupEntry); SignupPending spends it once the email is verified.
     rememberSignupRedirect(url.searchParams.get("redirect"));
     const back = postAuthDestination("/home");
@@ -116,7 +116,7 @@ describe("a guest's job post survives sign-up and email verification (owner 11-2
     expect(form).toMatch(/const finishAsGuest = useCallback\(\(\) => \{\s*saveDraftNow\(\);[\s\S]*?navigate\(guestPostSignupUrl\(\)\);/);
     // Back signed in: the draft loads once and opens Budget (page 4), the last step.
     expect(form).toMatch(/if \(resumeDone\.current \|\| !user \|\| !draftLoaded \|\| !wantsDraftResume\(searchParams\)\) return;/);
-    expect(form).toContain("setFormPage(loadDraftAndContinue() ? 4 : 1);");
+    expect(form).toContain("const resumed = loadDraftAndContinue();\n    setFormPage(resumed ? 4 : 1);");
     expect(read("src/pages/post-job/useJobFormEffects.ts")).toMatch(/const saveDraftNow = useCallback\(\(\) => \{ autoSave\(\); flushDraft\(\); \}/);
   });
 

@@ -181,10 +181,15 @@ describe("SHO-049: Add an item / Edit item in Español", () => {
 
   it("SHO-049 Edit item options (a saved item with an option list, and the Remove all options dialog): every word reads in Spanish", async () => {
     opts.map = new Map([["it1", { item_id: "it1", option_names: ["Size"], variants: [
-      { id: "v1", values: ["Small"], price_cents: 50, stock_count: 2, active: true },
+      { id: "v1", values: ["Small"], price_cents: 1500, stock_count: 2, active: true },
       { id: "v2", values: ["Large"], price_cents: 2200, stock_count: null, active: true },
     ] }]]);
+    // A saved option is always $1 to $5,000 (shop_item_variants' CHECK), so the out-of-range line is drawn by typing
+    // a price below $1 into Small, as a seller would, before Remove all is pressed.
     const pressRemoveAll = (lang: "en" | "es") => {
+      const price = document.getElementById("combo-price-Small");
+      expect(price, "Small's price box").toBeTruthy();
+      fireEvent.change(price as HTMLInputElement, { target: { value: "0.50" } });
       const label = (lang === "en" ? enShopEdit : esShopEdit)["sed.io.removeAll"];
       const button = Array.from(document.querySelectorAll("button")).find((b) => b.textContent?.trim() === label);
       expect(button, label).toBeTruthy();

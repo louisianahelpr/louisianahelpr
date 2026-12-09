@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { useSignOutAction } from "@/hooks/useSignOutAction";
-import AuthShell from "@/components/auth/AuthShell";
+import AuthShell from "@/components/auth/AuthShellChrome";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { NOINDEX_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -16,6 +16,7 @@ import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { SUPPORT_REPLY_PROMISE } from "@/lib/supportTopics";
 import { BanHistoryList, isPendingBanReview, pendingReviewLine, useBanViolations, violationNote } from "./accountBanned/banHistory";
+import { useMyBanReviewOpen } from "@/hooks/useMyBanReviewOpen";
 
 // The same lazy import Profile uses: the dialog chunk and its confirm-flow
 // deps are fetched only if the user actually opens it.
@@ -129,6 +130,8 @@ const AccountBanned = () => {
 
   const isPermanent = banStatus === "permanently_banned";
   const isTemp = banStatus === "temp_banned";
+  // FTU-1633: is the member's ban-review case still open (see subline).
+  const reviewOpen = useMyBanReviewOpen(user?.id, isTemp);
 
   const headline = isPermanent
     ? wordInLang("fd.ban.permTitle", "Account permanently banned")
@@ -155,8 +158,11 @@ const AccountBanned = () => {
   // so the vague "due to a violation of our Platform Rules" tail is dropped —
   // otherwise the screen asserts a generic cause immediately above the specific
   // one, which reads as two different explanations for the same ban.
-  const subline = !isPermanent && isPendingBanReview(violations)
-    ? pendingReviewLine(formattedUntil)
+  // FTU-1633: an open ban-review case (my_ban_review_is_open) holds the
+  // restriction and moves auto_suspended_until out a day at a time, so it
+  // names no date: the decision line without "by <date>".
+  const subline = !isPermanent && (reviewOpen || isPendingBanReview(violations))
+    ? pendingReviewLine(reviewOpen ? null : formattedUntil)
     : isPermanent
     ? banReason
       ? wordInLang("fd.ban.permBodyReason", "Your access to Louisiana Helpr has been permanently revoked.")
@@ -267,7 +273,7 @@ const AccountBanned = () => {
 
         {violations && <BanHistoryList rows={violations} lang={lang} />}
 
-        {isTemp && formattedUntil && (
+        {isTemp && !reviewOpen && formattedUntil && (
           <div
             className="rounded-2xl p-4 text-left flex items-start gap-3"
             style={{

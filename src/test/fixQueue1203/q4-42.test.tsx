@@ -211,7 +211,7 @@ describe("Q4-42 member hears back", () => {
   });
 
   it("FTU-1657: Mark Reviewed messages both sides in their team thread, and the row links to message them", () => {
-    expect(stalledReviewNote("Mow the lawn")).toBe('Helpr support is looking at "Mow the lawn". Your money is safe while we sort it out. We\'ll message you here with what happens next.');
+    expect(stalledReviewNote("Mow the lawn")).toBe('Our team is looking at "Mow the lawn". Your money is safe while we sort it out. We\'ll message you here with what happens next.');
     const src = code("src/components/admin/AdminStalledJobs.tsx");
     expect(src).toMatch(/rpc\("admin_send_team_message", \{ p_user_id: id, p_content: content \}\)/);
     expect(src).toMatch(/\[row\.customer_id, row\.helper_id\]/);

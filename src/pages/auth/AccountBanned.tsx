@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { useSignOutAction } from "@/hooks/useSignOutAction";
-import AuthShell from "@/components/auth/AuthShell";
+import AuthShell from "@/components/auth/AuthShellChrome";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { NOINDEX_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { useCurrentUser } from "@/hooks/useCurrentUser";

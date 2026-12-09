@@ -1,24 +1,23 @@
 import { Link } from "react-router-dom";
 import { isNativePlatform } from "@/lib/nativeInit";
-import { ReactNode, Suspense } from "react";
-import { optionalLazy } from "@/lib/optionalLazy";
+import type { ComponentType, ReactNode } from "react";
 import HelprMark from "@/components/HelprMark";
 import BackButton from "@/components/BackButton";
 
 /**
- * Q178 (land #5218): the marketing Navbar and Footer load only on a page that draws them (AuthShellChrome.tsx). Login,
- * Signup, the password pages, SignupPending and CompleteProfile all pass `noWebChrome` (and native never draws them),
- * yet the static imports put both (one 4.4 KB gz chunk) on every guest's /login and /signup critical path. The pages
- * that do draw them (AccountBanned, Unsubscribe, PaymentSuccess, Under13Blocked) get the bar a moment after the card;
- * the spacer under it is drawn at once, so nothing moves. Chrome, so a failed chunk draws nothing (optionalLazy).
+ * The marketing Navbar and Footer an AuthShell page draws on the web, handed in by AuthShellChrome.tsx (Q178, land
+ * #5218). Login, Signup, the password pages, SignupPending and CompleteProfile all pass `noWebChrome`, yet importing
+ * both here put their chunk (4.4 KB gz) on every guest's /login and /signup critical path. The pages that draw them
+ * (AccountBanned, Unsubscribe, PaymentSuccess, Under13Blocked) import AuthShellChrome, which imports both statically,
+ * so they draw exactly as before; the others import this file and never download them.
  */
-const AuthShellChrome = optionalLazy(() => import("@/components/auth/AuthShellChrome"), "AuthShellChrome");
+export type AuthWebChrome = { Navbar: ComponentType<{ solid?: boolean }>; Footer: ComponentType };
 
 interface AuthShellProps {
   /**
    * Drop the marketing Navbar + Footer on the WEB (native is always
    * chrome-less regardless of this prop). Off by default — every AuthShell
-   * screen keeps the public site's nav/footer, deliberately, so a visitor who
+   * screen imported through AuthShellChrome.tsx keeps the public site's nav/footer, deliberately, so a visitor who
    * lands mid-flow from search or a shared link isn't stuck with no way out.
    *
    * Login and Signup opt OUT of that (owner, 2026-08-23): those two are
@@ -37,6 +36,8 @@ interface AuthShellProps {
   /** Keep the web Navbar but drop the marketing Footer under the page
       (/account-banned: owner, 2026-10-03). */
   hideFooter?: boolean;
+  /** The web Navbar + Footer (AuthShellChrome.tsx passes them). Without it the page draws no web chrome. */
+  webChrome?: AuthWebChrome;
   children: ReactNode;
   eyebrow?: string;
   hideBack?: boolean;
@@ -142,6 +143,7 @@ const AuthShell = ({
   backOnClick,
   noWebChrome = false,
   hideFooter = false,
+  webChrome,
 }: AuthShellProps) => {
   const showCompactTopBar = compactHeader && !hideHeader;
   const showFullHeader = !compactHeader && !hideHeader;
@@ -171,11 +173,9 @@ const AuthShell = ({
   // shell, and a marketing footer offering an App Store download would be
   // nonsense there. Same split PublicLayout makes.
   const withWebChrome = (content: React.ReactNode) =>
-    isNativePlatform || noWebChrome ? content : (
+    isNativePlatform || noWebChrome || !webChrome ? content : (
       <>
-        <Suspense fallback={null}>
-          <AuthShellChrome part="nav" />
-        </Suspense>
+        <webChrome.Navbar solid={false} />
         {/* Spacer clears the FIXED navbar. Without it the nav sat directly on
             top of the [back] [title] row — the title was in the DOM at y=31
             with a 56px fixed bar over it, so the page simply looked like it had
@@ -187,11 +187,7 @@ const AuthShell = ({
           style={{ height: "calc(max(var(--safe-area-top, 0px), 0.25rem) + var(--public-nav-h))" }}
         />
         {content}
-        {!hideFooter && (
-          <Suspense fallback={null}>
-            <AuthShellChrome part="footer" />
-          </Suspense>
-        )}
+        {!hideFooter && <webChrome.Footer />}
       </>
     );
 

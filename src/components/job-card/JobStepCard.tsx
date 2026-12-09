@@ -387,7 +387,7 @@ export function JobStepCard({
   useEffect(() => { setMenuCount?.(menuCount); }, [setMenuCount, menuCount]);
   useEffect(() => { setMenuLeadCount?.(menuPrimaries.length); }, [setMenuLeadCount, menuPrimaries.length]);
   // FTU-0533 review: a line that says where to tap reads where each chip really landed (jobStepChipPlace.ts).
-  const placeOf = jobStepChipPlaceOf({ row: [...rowChips.lead, ...rowChips.trail], more: menu ? menuChips : moreChips, pageCount: menu ? menuCount : null });
+  const placeOf = jobStepChipPlaceOf({ more: menu ? menuChips : moreChips });
 
   return (
     <div

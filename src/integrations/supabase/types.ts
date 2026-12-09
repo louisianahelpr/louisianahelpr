@@ -21626,6 +21626,7 @@ export type Database = {
           proof_after_urls: string[] | null
           proof_before_urls: string[] | null
           protection_fee: number | null
+          quote_unhireable_cancelled_at: string | null
           recurrence_days: number[] | null
           recurrence_end_date: string | null
           recurrence_interval: string | null
@@ -21787,6 +21788,7 @@ export type Database = {
           proof_after_urls: string[] | null
           proof_before_urls: string[] | null
           protection_fee: number | null
+          quote_unhireable_cancelled_at: string | null
           recurrence_days: number[] | null
           recurrence_end_date: string | null
           recurrence_interval: string | null

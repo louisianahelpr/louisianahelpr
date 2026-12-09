@@ -26,6 +26,7 @@ import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
 import { isStorageObjectPath } from "@/lib/storagePath";
 import { rpcErrorMessage, SHOPS_PICKUP_DELIVERY_COPY } from "./rpcErrorCopy";
 import { chargeOrderRest } from "./orders";
+import { isMissingRpcNamed } from "@/lib/missingRpc";
 
 export type HandoverMode = "porch" | "in_person";
 
@@ -51,6 +52,10 @@ export interface ShopHandover {
   problem_at: string | null;
   /** H5: the shop's "Handed over" tap (in person); the buyer then has 48 hours. */
   shop_confirmed_at?: string | null;
+  /** The open problem's words (both sides read them); who opened it shows in how they start (problemIsBuyers). */
+  problem_note?: string | null;
+  /** SHO-255: when the shop last gave its side of the open problem (its words are for admins only). */
+  shop_side_at?: string | null;
 }
 
 /** A payout the shop reads on its dashboard. */
@@ -87,10 +92,13 @@ export async function setHandoverMode(mode: HandoverMode): Promise<HandoverMode>
 /** The handover rows of the given orders (RLS: the member's own orders only), by order id. */
 export async function fetchHandovers(orderIds: string[]): Promise<Map<string, ShopHandover>> {
   if (orderIds.length === 0) return new Map();
-  const rows = unwrap(
-    await supabase.from("shop_handovers").select("order_id, ready_at, ready_photo_path, confirmed_at, confirmed_how, problem_at, shop_confirmed_at")
-      .in("order_id", orderIds),
-  ) as unknown as Array<ShopHandover & { order_id: string }> | null;
+  const base = "order_id, ready_at, ready_photo_path, confirmed_at, confirmed_how, problem_at, shop_confirmed_at, problem_note";
+  const pick = (cols: string) => supabase.from("shop_handovers").select(cols).in("order_id", orderIds);
+  let res = await pick(`${base}, shop_side_at`);
+  // SHO-255: shop_side_at is new (20261209061500). Until that migration is live the column is missing (42703), and
+  // the card must still load, so it reads without it.
+  if (res.error?.code === "42703") res = await pick(base);
+  const rows = unwrap(res) as unknown as Array<ShopHandover & { order_id: string }> | null;
   return new Map((rows ?? []).map((r) => [r.order_id, r]));
 }
 
@@ -216,6 +224,50 @@ export async function reportNotReceived(orderId: string, note: string, photo?: {
     }
     rpcFail(error, rpcErrorMessage("shops_report_not_received", error));
   }
+}
+
+/**
+ * SHO-255: true when the open problem is the buyer's own report, the one they may take back. The 60-day hold
+ * (shop_handover_sweep) and a Helpr's answer (shop_helpr_answer_no_show) write their own words; shops_withdraw_problem
+ * refuses those (problem_not_yours), and shops_admin_queue tells them apart the same way.
+ */
+export function problemIsBuyers(h: Pick<ShopHandover, "problem_at" | "problem_note"> | null | undefined): boolean {
+  if (!h?.problem_at) return false;
+  const note = h.problem_note ?? "";
+  return !note.startsWith("Nobody has said anything about this handover for 60 days")
+    && !note.startsWith("The Helpr answers the shop's \"didn't come\" report:");
+}
+
+/**
+ * SHO-255: the shop's side of an open problem, with an optional photo. The photo is cleaned like every listing photo
+ * into `<uid>/shops/side/<order>/<file>` of the private shop-handover bucket (only the shop and admins read it).
+ */
+export async function addProblemSide(orderId: string, note: string, photo?: { userId: string; file: File } | null): Promise<void> {
+  let photoPath: string | null = null;
+  if (photo) {
+    const cleaned = await cleanListingPhoto(photo.file);
+    if (!LISTING_PHOTO_UPLOAD_TYPES.includes(cleaned.type)) throw new Error("photo_not_uploaded");
+    const nonce = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now());
+    photoPath = `${photo.userId}/shops/side/${orderId}/${nonce}.jpg`;
+    const { error } = await supabase.storage.from(SHOP_HANDOVER_BUCKET).upload(photoPath, cleaned, { contentType: "image/jpeg", cacheControl: IMMUTABLE_OBJECT_CACHE_CONTROL, upsert: false });
+    if (error) throw Object.assign(new Error("photo_not_uploaded"), { userMessage: "That photo didn't finish uploading. Try again." });
+  }
+  const words = note.trim();
+  const { error } = await supabase.rpc("shops_add_problem_side", photoPath === null
+    ? { p_order_id: orderId, p_note: words }
+    : { p_order_id: orderId, p_note: words, p_photo_path: photoPath });
+  if (error && isMissingRpcNamed(error, "shops_add_problem_side")) rpcFail(error, NOT_LIVE_YET);
+  if (error) rpcFail(error, rpcErrorMessage("shops_add_problem_side", error));
+}
+
+/** A build newer than the database (the RPC not deployed yet) says so instead of failing silently. */
+const NOT_LIVE_YET = "This isn't ready yet. Try again in a few minutes.";
+
+/** SHO-255: the buyer takes their report back ("I got it after all"). The shop is paid and the order is final. */
+export async function withdrawProblem(orderId: string): Promise<void> {
+  const { error } = await supabase.rpc("shops_withdraw_problem", { p_order_id: orderId });
+  if (error && isMissingRpcNamed(error, "shops_withdraw_problem")) rpcFail(error, NOT_LIVE_YET);
+  if (error) rpcFail(error, pickupWords(rpcErrorMessage("shops_withdraw_problem", error)));
 }
 
 /** SHO-441: shop_payouts_due takes attempts < 12; a payout tried this many times is sent by hand. */

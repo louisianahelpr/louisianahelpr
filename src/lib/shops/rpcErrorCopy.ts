@@ -705,6 +705,35 @@ export const SHOPS_RPC_ERROR_COPY = {
     // shop_delivery_refund on the collecting path: a Helpr delivery always has a price, so only an uncharged card is left.
     no_delivery_fee: "Your card isn't charged yet. Try again in a few minutes.",
   },
+  // SHO-255 (20261209061500): the shop's side of an open problem.
+  shops_add_problem_side: {
+    account_restricted: SC.account_restricted,
+    not_authenticated: SC.not_authenticated,
+    order_not_found: SC.order_not_found,
+    note_required: "Tell us your side, in under 1,000 characters.",
+    photo_not_uploaded: SC.photo_not_uploaded,
+    problem_not_open: "This problem is already closed. Refresh to see the order.",
+  },
+  // SHO-255 (20261209061500): the buyer takes the report back, then it runs their own "I got it" (shops_confirm_pickup),
+  // so every refusal of that tap reaches here too, with the same words.
+  shops_withdraw_problem: {
+    account_restricted: SC.account_restricted,
+    digital_no_pickup: SC.digital_no_pickup,
+    invalid_method: SC.invalid_method,
+    invalid_payout: "Something went wrong finishing this order. Please try again.",
+    not_authenticated: SC.not_authenticated,
+    order_not_charged_yet: SC.order_not_charged_yet,
+    order_not_found: SC.order_not_found,
+    problem_open: SC.problem_open,
+    too_soon: SC.digital_no_pickup,
+    not_ready_yet: SC.not_ready_yet,
+    // delivery_not_done, delivery_on_the_way, item_going_back, invalid_status: the Helpr delivery's own words.
+    ...SHOPS_PICKUP_DELIVERY_COPY,
+    task_not_found: SC.order_not_found,
+    no_delivery_fee: "Your card isn't charged yet. Try again in a few minutes.",
+    problem_not_open: "This problem is already closed. Refresh to see the order.",
+    problem_not_yours: "Louisiana Helpr opened this one, so our team decides it.",
+  },
   // M3 (20261019071055): what a buyer's cancel would do now (read only).
   shops_order_cancel_quote: {
     not_authenticated: SC.not_authenticated,

@@ -8,6 +8,7 @@ import AppPage from "@/components/AppPage";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import UserAvatar from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { OfflineEmptyState } from "@/components/ui/OfflineEmptyState";
 import { ChoicePill } from "@/components/ui/ChoicePill";
@@ -98,6 +99,13 @@ export default function FindHelprs() {
   const town = params.get("town") ?? "";
   const [townDraft, setTownDraft] = useState(town);
   const [allSkills, setAllSkills] = useState(false);
+  // Exec review 12-07 E8: the cards whose "+N more" skills are open.
+  const [openSkills, setOpenSkills] = useState<ReadonlySet<string>>(() => new Set());
+  const toggleSkills = (id: string) => setOpenSkills((prev) => {
+    const next = new Set(prev);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
   const [shownHelprs, setShownHelprs] = useState(HELPRS_PAGE);
   useEffect(() => setShownHelprs(HELPRS_PAGE), [skill, town]);
   useEffect(() => setTownDraft(town), [town]);
@@ -237,6 +245,7 @@ export default function FindHelprs() {
           <ul className="grid gap-3 lg:grid-cols-2" data-testid="find-helprs-list">
             {q.data.helprs.slice(0, shownHelprs).map((h) => {
               const f = directoryCardFacts(h, q.data.stats.get(h.user_id));
+              const skillsOpen = openSkills.has(h.user_id);
               return (
                 <li key={h.user_id} className="rounded-2xl border border-border/60 bg-card p-4 shadow-[var(--card-shadow)]" data-testid="find-helprs-card">
                   <div className="flex items-start gap-3">
@@ -275,10 +284,18 @@ export default function FindHelprs() {
                       </Link>
                       {f.skills.length > 0 && (
                         <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={w("pub.helprs.skills", "Skills")}>
-                          {f.skills.map((s) => (
+                          {(skillsOpen ? f.allSkills : f.skills).map((s) => (
                             <li key={s} className="rounded-full border border-border/70 px-2.5 py-0.5 text-ds-12 text-foreground">{s}</li>
                           ))}
-                          {f.moreSkills > 0 && <li className="px-1 py-0.5 text-ds-12 text-muted-foreground">+{f.moreSkills} more</li>}
+                          {/* Exec review 12-07 E8: "+8 more" was plain text with nothing to tap; it opens the rest. */}
+                          {f.moreSkills > 0 && (
+                            <li>
+                              <InlineTextButton className="tap-44 px-1 py-0.5 text-ds-12 font-semibold text-foreground underline decoration-current underline-offset-2"
+                                aria-expanded={skillsOpen} onClick={() => toggleSkills(h.user_id)} data-helpr-more-skills="">
+                                {skillsOpen ? w("pub.helprs.fewerCardSkills", "Fewer") : w("pub.helprs.moreCardSkills", "+{n} more", { n: f.moreSkills }).replace("{n}", String(f.moreSkills))}
+                              </InlineTextButton>
+                            </li>
+                          )}
                         </ul>
                       )}
                     </div>

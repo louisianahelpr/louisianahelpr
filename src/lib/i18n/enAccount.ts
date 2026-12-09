@@ -606,6 +606,8 @@ export const enAccount = {
   // DEC-506 (Q4-34): at 3 or more Declutter strikes, the day Declutter opens again (not the next strike's day).
   "acct.declutterStrikesMany": "Declutter: {n} strikes",
   "acct.declutterOpensOn": "Declutter opens again for you on {day}, when you're back under 3 strikes.",
+  "sh.saved.howHiring": "How hiring works",
+  "acct.workRecordWhat": "A summary of the paid jobs you've done through Louisiana Helpr. You can share it as proof of your work and earnings, for example with a landlord or a future employer.",
 } as const;
 
 addEnglish(enAccount);

@@ -364,7 +364,7 @@ describe("Rentals screens", () => {
     });
     it("Rent: no listings says so", async () => {
       renderAt("/rentals");
-      expect(await screen.findByText(/No homes for rent match yet/)).toBeTruthy();
+      expect(await screen.findByText(/New homes for rent show up here/)).toBeTruthy();
     });
     // Browse is its own tab since the section skeleton (2026-10-19): "Homes you rent" lives under Renting.
     // Owner, 2026-10-19: Rent | Buy moved INTO the filter sheet; no second pill row under the toggle.
@@ -384,16 +384,16 @@ describe("Rentals screens", () => {
       it(`${url}: homes for sale by verified owners; the search row and filter badge say Buy is on; the sale list, not the rent one`, async () => {
         renderAt(url);
         const panel = await screen.findByRole("region", { name: "Homes for sale" });
-        expect(await screen.findByText(/No homes for sale match yet/)).toBeTruthy();
+        expect(await screen.findByText(/New homes for sale show up here/)).toBeTruthy();
         expect(panel.textContent).toContain("verified owners");
         expect(panel.textContent).toMatch(/title company or attorney/);
         expect(panel.textContent).not.toMatch(/\b(negotia|haggl|offer|realtor|agent)/i);
         fireEvent.click(screen.getByRole("button", { name: "Search homes for sale" }));
         expect(screen.getByPlaceholderText("Homes for sale: City or ZIP")).toBeTruthy();
         expect(screen.getByRole("button", { name: "Filters (1 active)" })).toBeTruthy();
-        expect(screen.queryByText(/No homes for rent match yet/)).toBeNull();
+        expect(screen.queryByText(/New homes for rent show up here/)).toBeNull();
         // Buy is a choice of list, not a narrowing: the empty state does not say "fewer filters" or offer Clear filters.
-        expect(panel.textContent).toContain("New homes show up here as owners list them.");
+        expect(panel.textContent).toContain("New homes for sale show up here as local owners list them.");
         expect(screen.queryByRole("button", { name: "Clear filters" })).toBeNull();
       });
     }
@@ -444,17 +444,17 @@ describe("Rentals screens", () => {
     it("desktop: picking Buy then Rent in the filter sheet swaps the list and keeps the section tabs", async () => {
       desktop.on = true;
       renderAt("/rentals");
-      await screen.findByText(/No homes for rent match yet/);
+      await screen.findByText(/New homes for rent show up here/);
       expect(screen.getByRole("tab", { name: "Renting" })).toBeTruthy();
       fireEvent.click(screen.getByRole("button", { name: "Filters" }));
       fireEvent.click(within(await screen.findByRole("group", { name: "Rent or buy" })).getByRole("button", { name: "Buy" }));
-      expect(await screen.findByText(/No homes for sale match yet/)).toBeTruthy();
+      expect(await screen.findByText(/New homes for sale show up here/)).toBeTruthy();
       // The list is keyed by Rent / Buy, so picking one closes the sheet; the section tabs stay.
       expect(screen.getByRole("tab", { name: "Renting" })).toBeTruthy();
       fireEvent.click(screen.getByRole("button", { name: "Filters (1 active)" }));
       fireEvent.click(within(await screen.findByRole("group", { name: "Rent or buy" })).getByRole("button", { name: "Rent" }));
-      expect(await screen.findByText(/No homes for rent match yet/)).toBeTruthy();
-      expect(screen.queryByText(/No homes for sale match yet/)).toBeNull();
+      expect(await screen.findByText(/New homes for rent show up here/)).toBeTruthy();
+      expect(screen.queryByText(/New homes for sale show up here/)).toBeNull();
     });
   });
 
@@ -896,7 +896,7 @@ describe("Rentals screens", () => {
     it("phone: opens on Browse with the same Browse | Renting | Owning tabs row as desktop (V-482), and Renting and Owning are in My Homes too (the Vinted header, owner 11-08)", async () => {
       state.homeLoads = false;
       renderAt("/rentals");
-      expect(await screen.findByText(/No homes for rent match yet/)).toBeTruthy();
+      expect(await screen.findByText(/New homes for rent show up here/)).toBeTruthy();
       const section = screen.getByRole("tablist", { name: "Homes" });
       expect(within(section).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Browse", "Renting", "Owning"]);
       const mine = screen.getByRole("navigation", { name: "My Homes" });
@@ -907,7 +907,7 @@ describe("Rentals screens", () => {
       const section = await screen.findByRole("tablist", { name: "Homes" });
       expect(within(section).getByRole("tab", { name: "Owning" }).getAttribute("aria-selected")).toBe("true");
       fireEvent.click(within(section).getByRole("tab", { name: "Browse" }));
-      expect(await screen.findByText(/No homes for rent match yet/)).toBeTruthy();
+      expect(await screen.findByText(/New homes for rent show up here/)).toBeTruthy();
     });
     it("desktop: opens on Browse, leftmost, with one-word tabs; Browse needs no rental data", async () => {
       desktop.on = true;
@@ -919,7 +919,7 @@ describe("Rentals screens", () => {
       expect(tabs.map((t) => t.textContent)).toEqual(["Browse", "Renting", "Owning"]);
       expect(tabs[0].getAttribute("aria-selected")).toBe("true");
       // Browse is the listings (Rent | Buy), drawn without the rental data.
-      expect(await screen.findByText(/No homes for rent match yet/)).toBeTruthy();
+      expect(await screen.findByText(/New homes for rent show up here/)).toBeTruthy();
       expect(tabs.length).toBeGreaterThan(2);
     });
     it("Owning: a status box shows only its group; a second tap shows every group", async () => {

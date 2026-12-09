@@ -96,7 +96,7 @@ describe("gift guides in Spanish (audit 11-30 #55)", () => {
     expect(G.guideTitle("Kids")).toBe("Niños");
     expect(G.guideTitle("Monster Jam")).toBe("Monster Jam");
     expect(G.menuTool("/gift-guides/planner", "Gift planner")).toBe("Planificador de regalos");
-    expect(G.pageBanners["/holidays"].title).toBe("Centro navideño de Luisiana");
+    expect(G.pageBanners["/holidays"].title).toBe("Luces de Navidad y eventos navideños");
     expect(G.pageBanners["/holidays"].tint).toBe("green");
     expect(G.amazonStatement).toBe("As an Amazon Associate, Louisiana Helpr earns from qualifying purchases.");
     expect(WISH_CORE.title).toBe("Mi lista de deseos");

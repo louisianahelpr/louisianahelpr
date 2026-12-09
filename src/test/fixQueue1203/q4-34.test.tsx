@@ -183,9 +183,11 @@ describe("Q4-34 review sheet", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Leave a review" }));
     fireEvent.click(await screen.findByRole("radio", { name: /^2/ }));
     expect(await screen.findByText(/Something wrong with it\? You can ask Lexi for a refund until .+\. Do that first\. You can still review after\./)).toBeTruthy();
+    // The sheet is open before the tap and closed by it (synchronously: a waitFor for "gone" would pass on its first poll).
+    expect(sheet()).not.toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Ask for a refund" }));
     expect(asked).toHaveBeenCalledTimes(1);
-    await waitFor(() => expect(sheet()).toBeNull());
+    expect(sheet()).toBeNull();
   });
 
   it("DEC-504: a seller, or 4 stars, gets no refund push", async () => {

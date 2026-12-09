@@ -10,14 +10,14 @@
  *
  * @mutate src/components/marketing/PublicLayout.tsx | const useAppChrome = !!user \|\| (phoneAppChrome ? !isWebDesktop : isNativePlatform); | const useAppChrome = !!user \|\| isNativePlatform;
  * @mutate src/components/marketing/PublicHeaderPage.tsx |     <PublicLayout footer={footer} phoneAppChrome={phoneAppChrome}> |     <PublicLayout footer={footer}>
- * @mutate src/pages/info/Support.tsx | <PublicHeaderPage phoneAppChrome title={wl("fd.sup.title", "Contact support")} | <PublicHeaderPage title={wl("fd.sup.title", "Contact support")}
+ * @mutate src/pages/info/Support.tsx | <PublicHeaderPage phoneAppChrome guestJoin title={wl("fd.sup.title", "Contact support")} | <PublicHeaderPage title={wl("fd.sup.title", "Contact support")}
  * @mutate src/hooks/useAppShellViewport.ts |   if (!isWideDesktopBrowser() && onRoute(PHONE_APP_SHELL_ROUTES, pathname)) return false; |   if (isNativePlatform && onRoute(PHONE_APP_SHELL_ROUTES, pathname)) return false;
  * @mutate src/pages/home/DashboardGuest.tsx |   const appLook = !useIsWebDesktop(); |   const appLook = isNativePlatform;
  * @mutate src/components/GuestBrowseSkeleton.tsx |   if (!isWebDesktop) { |   if (isNativePlatform) {
  * Q2869 (owner pop-up 2026-12-01 ~1:58 PM, yes): Fees, Safety, SMS opt-in and the 404 join them (Contact support was
  * already in); the gift guides and Holiday Hub were not part of that call and keep the native-only lock.
- * @mutate src/pages/info/Fees.tsx | <PublicHeaderPage phoneAppChrome title={t("fees.title")} | <PublicHeaderPage title={t("fees.title")}
- * @mutate src/pages/info/SmsOptIn.tsx | <PublicHeaderPage phoneAppChrome title={SMS_OPT_IN_TITLE} | <PublicHeaderPage title={SMS_OPT_IN_TITLE}
+ * @mutate src/pages/info/Fees.tsx | <PublicHeaderPage phoneAppChrome guestJoin title={t("fees.title")} | <PublicHeaderPage title={t("fees.title")}
+ * @mutate src/pages/info/SmsOptIn.tsx | <PublicHeaderPage phoneAppChrome guestJoin title={SMS_OPT_IN_TITLE} | <PublicHeaderPage title={SMS_OPT_IN_TITLE}
  * @mutate src/pages/info/NotFound.tsx |     <PublicLayout phoneAppChrome> |     <PublicLayout>
  * @mutate src/hooks/useAppShellViewport.ts | "/support", "/fees", "/safety", "/sms-opt-in"]; | "/support"];
  * @mutate src/pages/info/NotFound.tsx |         <div className="w-full max-w-[440px] flex flex-col items-center text-center" data-not-found-body=""> |         <div className="w-full max-w-[440px] flex flex-col items-center text-center rounded-3xl border p-6" data-not-found-body="">

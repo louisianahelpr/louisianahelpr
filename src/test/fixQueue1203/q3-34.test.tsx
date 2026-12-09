@@ -156,7 +156,9 @@ describe("FTU-0654 / FTU-1401: weekly hours say what they do and hold unsaved ed
     );
     expect(await screen.findByText("Used by the “During my hours” filter when you browse jobs.")).toBeTruthy();
     expect(screen.queryByText("Unsaved changes")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Set weekdays 9–5" }));
+    // Fix queue 1203 V-337: the never-saved suggestion is already weekdays 9-5 with weekends off, so turning Sunday on
+    // is the edit (the weekdays preset now matches the suggestion and changes nothing).
+    fireEvent.click(screen.getByRole("switch", { name: "Toggle Sunday" }));
     expect(screen.getByText("Unsaved changes")).toBeTruthy();
     fireEvent.click(screen.getByRole("link", { name: "Browse" }));
     expect(await screen.findByText("Leave without saving your hours?")).toBeTruthy();

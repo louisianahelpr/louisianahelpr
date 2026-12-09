@@ -101,7 +101,7 @@ describe("Find a Helpr page (Q2437)", () => {
   it("a card says the town (else the parish), rating or New, and jobs done", () => {
     const base = { user_id: "u1", full_name: "Ana B.", avatar_url: null, skills: "Yard work, Cleaning, Painting, Errands, Delivery", town: "New Iberia", parish: "Iberia", is_id_verified: true };
     const f = directoryCardFacts(base, { user_id: "u1", review_count: 3, avg_rating: "4.67", completed_jobs_as_helper: 5 });
-    expect(f).toEqual({ name: "Ana B.", place: "New Iberia", rating: "4.7 (3 reviews)", jobsDone: "5 jobs done", skills: ["Yard work", "Cleaning", "Painting", "Errands"], moreSkills: 1 });
+    expect(f).toEqual({ name: "Ana B.", place: "New Iberia", rating: "4.7 (3 reviews)", jobsDone: "5 jobs done", skills: ["Yard work", "Cleaning", "Painting", "Errands"], allSkills: ["Yard work", "Cleaning", "Painting", "Errands", "Delivery"], moreSkills: 1 });
     const g = directoryCardFacts({ ...base, town: " ", full_name: null }, undefined);
     expect(g.place).toBe("Iberia Parish");
     expect(g.name).toBe("A neighbor");

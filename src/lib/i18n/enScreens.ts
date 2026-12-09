@@ -154,6 +154,8 @@ export const enScreens = {
   "signup.about": "About you",
   "signup.creating": "Creating account…",
   "signup.create": "Create account",
+  // Exec review 12-07 E11: what happens after Create account, shown under the button.
+  "signup.nextStep": "Next, we’ll email you a link to confirm your address.",
   "signup.referralAsk": "Have a referral code?",
   "signup.referral": "Referral code",
   "signup.referralExample": "e.g. FUHNW3",

@@ -9,7 +9,7 @@
  * @mutate src/components/job-card/cardLineLang.ts |   return w === key ? english : w; |   return english;
  * @mutate src/components/job-card/cardLineLang.ts |   return w === key ? english : w; |   return w;
  * @mutate src/components/job-card/jobStatusLine.ts | : inLang(`cl.p.${id}`, copy.detail)); | : copy.detail);
- * @mutate src/components/job-card/jobStatusLine.ts | named ?? inLang(`cl.h.${id}`, copy.detail), | named ?? copy.detail,
+ * @mutate src/components/job-card/jobStatusLine.ts | named ?? inLang(`cl.h.${id}`, copy.detail)), | named ?? copy.detail),
  * @mutate src/components/job-card/jobStatusLine.ts | eyebrowInLang("p", id, copy.eyebrow ?? BUCKET_LABEL[bucket]), | copy.eyebrow ?? BUCKET_LABEL[bucket],
  * @mutate src/components/job-card/jobStatusLine.ts |   working: (n) => inLang("cl.pn.working", `${firstName(n)} is working`, { name: firstName(n) }), |   working: (n) => `${firstName(n)} is working`,
  * @mutate src/components/job-card/jobStatusLine.ts |   const by = inLang("cl.by", `by ${when}`, { when }); |   const by = `by ${when}`;

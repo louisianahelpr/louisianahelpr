@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRequestPushPermissionOutcome } from "@/lib/nativePush";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { readPushPermission } from "@/lib/pushPermissionNudge";
 
 /**
  * No phone or browser registered for push (owner 2026-11-01): say how to get alerts at the TOP of the
@@ -22,6 +23,14 @@ export const PUSH_HINT_BLOCKED_BROWSER = "Blocked in this browser: allow notific
 export function PushDeviceHint() {
   const requestPush = useRequestPushPermissionOutcome();
   const [state, setState] = useState<"idle" | "asking" | "on" | "blocked">("idle");
+
+  // FTU-0490 (audit 12-3): already blocked in the phone's or browser's settings? Say where to change it at once,
+  // instead of a button that can only fail.
+  useEffect(() => {
+    let live = true;
+    void readPushPermission().then((p) => { if (live && p === "denied") setState((s) => (s === "idle" ? "blocked" : s)); });
+    return () => { live = false; };
+  }, []);
 
   const turnOn = async () => {
     setState("asking");
@@ -57,17 +66,18 @@ export function PushDeviceHint() {
             ? { background: "hsl(var(--primary) / 0.12)", color: "hsl(var(--primary))" }
             : { background: "hsl(var(--ink-deep) / 0.06)", color: "hsl(var(--ink-deep) / 0.7)" }}
         >
-          {state === "on" ? wordInLang("np.push.on", PUSH_HINT_ON) : wordInLang("np.push.off", "Off")}
+          {/* FTU-0490: no device is registered yet, so "Off" contradicted the App switches below; it is "Not set up". */}
+          {state === "on" ? wordInLang("np.push.on", PUSH_HINT_ON) : wordInLang("np.push.notSetUp", "Not set up")}
         </span>
       </div>
       <div className="px-3 min-[360px]:px-4 py-3 space-y-3">
         {/* F454 (audit 11-10): the button says what you get, not the setting's name. */}
         <p>{wordInLang("np.push.body", "Hear about messages and job updates as they happen.")}</p>
-        {state !== "on" && (
+        {state !== "on" && state !== "blocked" && (
           <Button variant="primary" size="sm" className="w-full" disabled={state === "asking"} onClick={() => { void turnOn(); }}>
             {Capacitor.isNativePlatform()
-              ? wordInLang("np.push.cta", "Get alerts on this phone")
-              : wordInLang("np.push.ctaWeb", "Get alerts in this browser")}
+              ? wordInLang("np.push.cta", "Turn on alerts for this phone")
+              : wordInLang("np.push.ctaWeb", "Turn on alerts in this browser")}
           </Button>
         )}
         {state === "blocked" && (

@@ -32,7 +32,7 @@
  * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   if (noTown) out.push("town"); |
  * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantsStates.tsx | ${onBoost ? "Share the link or boost it" : "Share the link"} | Share the link or boost it
  * @mutate src/pages/jobs/appliedJobCard/steps/EnRouteStep.tsx |         canSayLate ? <JobActionChip | false ? <JobActionChip
- * @mutate src/components/job-card/RunningLateSheet.tsx | a message right away saying you're about {minutes} minutes late. | a message right away with your new arrival time.
+ * @mutate src/components/job-card/RunningLateSheet.tsx | an alert right away with your new arrival time. | a message right away.
  * @mutate src/pages/jobs/jobPage/ReportJobControl.tsx | ariaLabel={hired ? t("rep.listingAria") : "Report this job"} | ariaLabel="Report this job"
  * @mutate src/pages/jobs/jobPage/ReportJobControl.tsx | note={hired && cardShowsReportProblem(job) ? { | note={false ? {
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | posterFirst={posterFirst} hired={isHired} job={job} /> | posterFirst={posterFirst} job={job} />
@@ -153,12 +153,13 @@ describe("Q4-22", () => {
     expect(code("src/pages/posts/postedJobs/applicantsPanel/ApplicantsStates.tsx")).toContain('${onBoost ? "Share the link or boost it" : "Share the link"} to reach more Helprs.');
   });
 
-  it("FTU-0517: Running late stays on the en-route card until arrival, and the sheet says how late, not a new time", () => {
+  it("FTU-0517: Running late stays on the en-route card until arrival, and the sheet only promises what the alert says", () => {
     render(<RunningLateSheet open onOpenChange={() => {}} jobId="j1" posterId="p1" posterName="Lexi Lambert" userId="h1" />);
-    expect(screen.getByText("Lexi gets a message right away saying you're about 10 minutes late.")).toBeTruthy();
+    // Since JOB-610 (Q4-61) the alert is helper_running_late's notice, and that notice carries the new arrival time
+    // (q4-61.test.tsx checks the notice text).
+    expect(screen.getByText("Lexi gets an alert right away with your new arrival time.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "20 min" }));
-    expect(screen.getByText("Lexi gets a message right away saying you're about 20 minutes late.")).toBeTruthy();
-    expect(screen.queryByText(/new arrival time/)).toBeNull();
+    expect(screen.getByText("Lexi gets an alert right away with your new arrival time.")).toBeTruthy();
     const step = code("src/pages/jobs/appliedJobCard/steps/EnRouteStep.tsx");
     expect(step).toMatch(/const canSayLate = !!job\.customer_id && !job\.helper_arrived_at;/);
     expect(step).toMatch(/canSayLate \? <JobActionChip key="late" icon=\{Clock\} label="Running late"/);

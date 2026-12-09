@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { report } from "@/lib/errorLogger";
 import { isInQuietHours } from "@/lib/quietHours";
+import { categoryAllows, loadArrivalLookups, resetArrivalCategory } from "./arrivalCategory";
 import type { Notification } from "./types";
 
 /**
@@ -10,6 +11,7 @@ import type { Notification } from "./types";
  * settings, and it delivers the alert when the tab is in the background. The page itself only adds a chime and a
  * toast while it is on screen, and only when the member would get a push for it too:
  *   - Push on (All notifications), and outside their quiet hours;
+ *   - the row's own switch on: its Job reminders switch or its category's Push switch (arrivalCategory.ts);
  *   - never for the broadcast kinds (new job matches, giveaway reminders): those are many a day, read in the Inbox;
  *   - never for a message in the chat the member has open right now.
  */
@@ -17,7 +19,8 @@ import type { Notification } from "./types";
 /** The broadcast kinds that never chime or pop up on the website. */
 export const QUIET_ARRIVAL_TYPES: ReadonlySet<string> = new Set(["job_match", "giveaway_reminders"]);
 
-type ArrivalPrefs = { push_enabled: boolean; quiet_start: string | null; quiet_end: string | null };
+/** The member's whole notification_preferences row (the category columns are read by name, like the push). */
+type ArrivalPrefs = { push_enabled: boolean; quiet_start: string | null; quiet_end: string | null } & Record<string, unknown>;
 const PREFS_TTL_MS = 5 * 60_000;
 let cached: { userId: string; at: number; prefs: ArrivalPrefs | null } | null = null;
 let openChat: { jobId: string; otherUserId: string } | null = null;
@@ -34,13 +37,14 @@ export function setOpenChat(chat: { jobId: string; otherUserId: string | null } 
 export function resetArrivalGate(): void {
   cached = null;
   openChat = null;
+  resetArrivalCategory();
 }
 
 async function loadPrefs(userId: string): Promise<ArrivalPrefs | null> {
   if (cached && cached.userId === userId && Date.now() - cached.at < PREFS_TTL_MS) return cached.prefs;
   const { data, error } = await supabase
     .from("notification_preferences")
-    .select("push_enabled, quiet_start, quiet_end")
+    .select("*")
     .eq("user_id", userId)
     .maybeSingle();
   if (error) {
@@ -49,8 +53,8 @@ async function loadPrefs(userId: string): Promise<ArrivalPrefs | null> {
     report(error, { severity: "warning", tags: { area: "notifications", op: "arrivalPrefs" } });
     return null;
   }
-  // No row = the column defaults: push on, no quiet hours.
-  const prefs: ArrivalPrefs = data ?? { push_enabled: true, quiet_start: null, quiet_end: null };
+  // No row = the column defaults: push on, no quiet hours, each category at its default (categoryAllows).
+  const prefs: ArrivalPrefs = data ? { ...data } : { push_enabled: true, quiet_start: null, quiet_end: null };
   cached = { userId, at: Date.now(), prefs };
   return prefs;
 }
@@ -70,5 +74,8 @@ export async function arrivalMayAlert(n: Notification, now: Date = new Date()): 
   const prefs = await loadPrefs(n.user_id);
   if (!prefs || !prefs.push_enabled) return false;
   if (prefs.quiet_start && prefs.quiet_end && isInQuietHours(prefs.quiet_start, prefs.quiet_end, now)) return false;
-  return true;
+  const lookups = await loadArrivalLookups();
+  // Unread lookups: the row still arrives in the badge, without a chime the member may have switched off.
+  if (!lookups) return false;
+  return categoryAllows(n, prefs, lookups);
 }

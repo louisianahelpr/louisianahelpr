@@ -235,6 +235,12 @@ const CONVERTED = [
   "src/components/shops/shopsUi.tsx",
   "src/pages/shops/ShopEditPage.tsx",
   "src/pages/shops/ShopsPage.tsx",
+  // FTU-0826 (fix queue Q3-43): the porch and delivery status lines, the porch photo captions and money notes, the
+  // handover sheets' Retake and porch photo, the order chat's photo parts, and the Updating pill.
+  "src/components/declutter/DeclutterPorchHandover.tsx",
+  "src/components/declutter/DeclutterHandoverSheets.tsx",
+  "src/components/declutter/OrderTalkPhotoParts.tsx",
+  "src/components/declutter/OrdersUpdating.tsx",
 ];
 
 /** Exact literals that are not member-facing words, per file. */

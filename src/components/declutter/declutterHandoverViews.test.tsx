@@ -1028,7 +1028,7 @@ describe("Declutter slice 4: paid-order cards", () => {
     expect(read).toBeGreaterThan(1);
   });
 
-  // @mutate src/components/declutter/DeclutterPorchHandover.tsx | {done \|\| problemOpen ? "." : `. The seller is paid after you ${after}.`} | {done \|\| problemOpen ? "." : ` · the seller is paid after you ${after}.`}
+  // @mutate src/components/declutter/DeclutterPorchHandover.tsx | `You paid ${amount}. The seller is paid after you pick it up.` | `You paid ${amount} · the seller is paid after you pick it up.`
   it("lead 10-28: every pickup step reads as plain sentences, and the buyer's card does not say \"You're buying\"", async () => {
     const STEPS: Record<"porch" | "pickup_home", Record<number, () => void>> = {
       porch: {
@@ -1079,8 +1079,8 @@ describe("Declutter slice 4: paid-order cards", () => {
   // a day booked under the 10-28 design keeps its day card (steps 2-4 below).
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | order.handover === "porch" && booking?.pickup_day\n            ? <PorchDayPanel | order.handover === "porch"\n            ? <PorchDayPanel
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | order.handover === "porch" && booking?.pickup_day\n            ? <PorchDayPanel | false\n            ? <PorchDayPanel
-  // @mutate src/components/declutter/DeclutterPorchHandover.tsx |       return them("Not out yet. We'll tell you when it's on the porch. Don't go before then."); |       return them("Booked. Pick it up on your day.");
-  // @mutate src/components/declutter/DeclutterPorchHandover.tsx |       return porchDayIsNow(day) ? you("Pick it up today") | return porchDayIsNow(day) ? you("Pick it up at your pickup time")
+  // @mutate src/components/declutter/DeclutterPorchHandover.tsx |       return them(wl("dho.nx.notOutYetGo", "Not out yet. We'll tell you when it's on the porch. Don't go before then.")); |       return them("Booked. Pick it up on your day.");
+  // @mutate src/components/declutter/DeclutterPorchHandover.tsx |       return porchDayIsNow(day) ? you(wl("dho.nx.pickUpToday", "Pick it up today")) | return porchDayIsNow(day) ? you("Pick it up at your pickup time")
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | {!booking.pickup_day && <PorchOutTime | {true && <PorchOutTime
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | slotStart={noShowFrom(booking, porchSeller) ?? booking.slot_start} | slotStart={booking.slot_start}
   it("owner 10-28 / 10-31: a new porch pickup books a time; a day already booked: told not to go until it's out, then 'Pick it up today'", async () => {
@@ -1654,7 +1654,7 @@ describe("D2-2: an open problem shows on both cards", () => {
     state.features = ["declutter_refund_requests"];
   });
 
-  // @mutate src/components/declutter/DeclutterPorchHandover.tsx | {done \|\| problemOpen ? "." : | {done ? "." :
+  // @mutate src/components/declutter/DeclutterPorchHandover.tsx | done \|\| problemOpen ? null : after | done ? null : after
   it("the buyer: told a problem is open with its reason, and offered no booking and no second report", async () => {
     // Before: the same card books and reports.
     const before = show([line({ handover: "pickup_home" })]);

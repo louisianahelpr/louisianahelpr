@@ -31,9 +31,22 @@ import { useMarkTalkRead } from "./useMarkTalkRead";
 import { Textarea } from "@/components/ui/textarea";
 import { getLang, t as tr } from "@/lib/i18n/language";
 import "@/lib/i18n/enChatParts";
+import type { MsgKey } from "@/lib/i18n/en";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 
 // A3-27: the order card's step line, loaded only with the chat (it reads the cards' queries).
+/** FTU-0826 (fix queue Q3-43): messageScanner's English labels, each with its Spanish twin (enChatParts "cp.ot.leak.*"). */
+const LEAK_LABEL_KEYS: Readonly<Record<string, MsgKey>> = {
+  "Phone number detected": "cp.ot.leak.phone",
+  "Email address detected": "cp.ot.leak.email",
+  "Payment app mentioned": "cp.ot.leak.payApp",
+  "Asking to pay outside Helpr": "cp.ot.leak.directPay",
+  "Asking to call": "cp.ot.leak.call",
+};
+const leakLabel = (label: string) => {
+  const key = LEAK_LABEL_KEYS[label];
+  return key ? tr(key) : label;
+};
 const OrderTalkStep = lazy(() => import("./OrderTalkStep"));
 // Audit 11-10 F389: the photo picker and a sent photo load only when used, so this chunk does not grow.
 const OrderTalkPhotoPicker = lazy(() => import("./OrderTalkPhotoParts").then((m) => ({ default: m.OrderTalkPhotoPicker })));
@@ -231,7 +244,7 @@ function OrderTalkSheet({ orderId, onClose }: { orderId: string; onClose: () => 
             {refusal && <p id={`order-talk-refusal-${orderId}`} role="alert" className="text-ds-13 text-destructive-ink" data-order-talk-refusal="">{refusal}</p>}
             {/* Audit 11-10 F390: said while typing, before Send, in the words the server refuses it with
                 (reject_contact_leak_in_declutter_order_talk); the server stays the authority. */}
-            {!refusal && leak && <p id={`order-talk-leak-${orderId}`} className="text-ds-13 text-foreground" data-order-talk-leak="">{leak.label} (&ldquo;{leak.match}&rdquo;). Keep contact details and payment out of the chat: this message won&apos;t send with it.</p>}
+            {!refusal && leak && <p id={`order-talk-leak-${orderId}`} className="text-ds-13 text-foreground" data-order-talk-leak="">{leakLabel(leak.label)} (&ldquo;{leak.match}&rdquo;). {tr("cp.ot.leak")}</p>}
           </form>
         )}
       </SheetContent>

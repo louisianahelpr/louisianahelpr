@@ -114,6 +114,7 @@ export const JOB_READABLE_COLUMN_LIST = [
   "proof_after_urls",
   "proof_before_urls",
   "protection_fee",
+  "quote_unhireable_cancelled_at",
   "recurrence_days",
   "recurrence_end_date",
   "recurrence_interval",

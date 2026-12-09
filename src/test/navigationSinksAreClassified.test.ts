@@ -176,6 +176,8 @@ const CLASSIFIED: Record<string, string> = {
   // FTU-0514 (fix queue 1203 Q3-33): openMapsLink clicks a real anchor with mapsSearchUrl(address) (empty: no click).
   "lib/mapsLink.ts::href": MAPS,
   "pages/jobs/jobPage/JobPage.tsx::mapsSearchUrl(job.location)": MAPS,
+  // Job visits (20261209235000): the street of an accepted visit, from get_job_visits.
+  "components/jobs/jobVisits/JobVisitPanel.tsx::mapsSearchUrl(visit.address)": MAPS,
   // Louisiana Holiday Hub (owner-approved 2026-11-20): "Open in Maps" on a public light display or event.
   "pages/info/holidays/holidayParts.tsx::maps": MAPS + " (holidayMapsQuery(item): the place's name and address from src/content/holidayHub)",
   "pages/info/holidays/holidayParts.tsx::site": "openableDocumentUrl(item.url) (src/lib/storagePath.ts): the organizer's own https:// page from src/content/holidayHub, or null (the link renders only when non-null)",

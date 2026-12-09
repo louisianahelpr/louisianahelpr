@@ -3417,7 +3417,7 @@ serve(async (req) => {
               reason: sellerFault
                 ? `Declutter seller backed out: full refund, card fee billed to the seller${setupFeeKeptCents(job) > 0 && !noShowFullRefund ? " (the $2 setup fee kept)" : ""}`
                 : quoteUnhireableFullRefund
-                ? "Quote booking could not be completed, nobody hired (owner 12-09): everything the poster paid refunded"
+                ? "Quote booking could not be completed, nobody hired (owner 12-09): everything paid for the job refunded"
                 : noShowFullRefund
                 ? "Helpr no-show, nobody new hired (F272): full refund, card fee and any setup fee included"
                 : raceChargedNobodyHired

@@ -185,15 +185,16 @@ describe("Q2116: a paid quote job that cannot hire its quoter", () => {
   });
 
   it("create-payment's rule: a quote job is paid only while its offer is pending and its start is ahead", () => {
-    const base = { status: "open", direct_offer_status: "pending", helper_id: null, offered_to_helper_id: "q1", date_needed: "2026-12-20", start_time: "10:00:00" };
-    const now = Date.parse("2026-12-10T12:00:00Z");
+    // A fixed clock 7 years out (jobDayFixtureTimezone): a December day, Central standard time, that never ages.
+    const base = { status: "open", direct_offer_status: "pending", helper_id: null, offered_to_helper_id: "q1", date_needed: "2033-12-20", start_time: "10:00:00" };
+    const now = Date.parse("2033-12-10T12:00:00Z");
     expect(quoteJobPayRefusal(base, now)).toBeNull();
     expect(quoteJobPayRefusal({ ...base, direct_offer_status: "declined" }, now)).toBe(QUOTE_OFFER_CLOSED);
     expect(quoteJobPayRefusal({ ...base, status: "cancelled" }, now)).toBe(QUOTE_OFFER_CLOSED);
-    expect(quoteJobPayRefusal({ ...base, date_needed: "2026-12-10", start_time: "05:00:00" }, now)).toBe(QUOTE_START_PASSED);
+    expect(quoteJobPayRefusal({ ...base, date_needed: "2033-12-10", start_time: "05:00:00" }, now)).toBe(QUOTE_START_PASSED);
     // No start time: open until the end of that day in Louisiana (job_offer_cutoff).
-    expect(quoteJobPayRefusal({ ...base, date_needed: "2026-12-10", start_time: null }, now)).toBeNull();
-    expect(quoteJobPayRefusal({ ...base, date_needed: "2026-12-09", start_time: null }, now)).toBe(QUOTE_START_PASSED);
+    expect(quoteJobPayRefusal({ ...base, date_needed: "2033-12-10", start_time: null }, now)).toBeNull();
+    expect(quoteJobPayRefusal({ ...base, date_needed: "2033-12-09", start_time: null }, now)).toBe(QUOTE_START_PASSED);
     // [control] a request posted at the poster's own price has no offered Helpr: never refused here.
     expect(quoteJobPayRefusal({ ...base, offered_to_helper_id: null, direct_offer_status: null }, now)).toBeNull();
     const cp = blankComments(readSource(join(REPO, "supabase/functions/create-payment/index.ts")) ?? "");

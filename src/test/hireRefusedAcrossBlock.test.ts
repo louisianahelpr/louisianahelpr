@@ -106,6 +106,11 @@ const NOT_HIRES: Record<string, string> = {
   // block by shops_order_custom_quote (are_users_blocked(v_uid, s.owner_id) -> shop_hidden) before it existed.
   shop_orders_custom_request_accepted: "marks a Shops custom request accepted when its order is held; hires no one",
   helpr_task_accept: "a Helpr takes a delivery task; no application, the block is checked first (task_not_found)",
+  // 20261209235000 (job visits): sets job_visits.status = 'accepted' (the poster or Helpr agrees a time for the Helpr to
+  // come SEE the job before applying or quoting); no application or roster row, the job stays open and nobody is
+  // hired. The pair's block is checked first (are_users_blocked(poster, helper) -> users_blocked), and a block closes
+  // the pair's live visits (trg_close_job_visits_on_block).
+  answer_job_visit: "agrees a time to come see an open job before applying; hires no one, the block is checked first",
   settle_job_detail_change: "applies an agreed detail-change REQUEST (Q1500); hires no one",
   // 20260925154606 (Q407): an under-filled crew whose every HIRED member is
   // done is closed for staffing (open -> accepted) before the roll-up stamps

@@ -51,7 +51,7 @@ function Where() {
 }
 function renderPanel(side: "poster" | "helpr", userId = ME) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
+  return { qc, ...render(
     <QueryClientProvider client={qc}>
       <MemoryRouter initialEntries={[`/jobs/${JOB}`]}>
         <Routes>
@@ -59,7 +59,7 @@ function renderPanel(side: "poster" | "helpr", userId = ME) {
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
-  );
+  ) };
 }
 
 beforeEach(() => {
@@ -126,8 +126,15 @@ describe("job visits: the Helpr's side", () => {
 describe("job visits: the poster's side", () => {
   it("nothing live: no panel at all", async () => {
     lib.visits = [visit({ status: "cancelled" })];
-    const { container } = renderPanel("poster", POSTER);
-    await waitFor(() => expect(container.querySelector("[data-job-visits]")).toBeNull());
+    const { container, qc } = renderPanel("poster", POSTER);
+    // Wait for the DATA (the first paint is already empty: waitForEmptyIsVacuous), then assert the absence.
+    await waitFor(() => {
+      const reads = qc.getQueryCache().getAll();
+      expect(reads.length).toBe(1);
+      expect(reads[0].state.status).toBe("success");
+      expect(reads[0].state.data).toEqual(lib.visits);
+    });
+    expect(container.querySelector("[data-job-visits]")).toBeNull();
   });
 
   it("a request: the Helpr's note and times; Accept sends the picked time", async () => {

@@ -59,7 +59,7 @@ export default function JobVisitPanel({ jobId, userId, side, posterFirst }: JobV
   );
 }
 
-/** Run a visit call, say what happened, re-read. Errors are already in plain words (jobVisitError). */
+/** Run a visit call, say what happened, re-read. Errors are already in plain words (JOB_VISIT_RPC_ERROR_COPY). */
 function useVisitAction(onChanged: () => void) {
   const [busy, setBusy] = useState<string | null>(null);
   const run = async (key: string, call: () => Promise<void>, done: string) => {
@@ -69,7 +69,7 @@ function useVisitAction(onChanged: () => void) {
       toast(done);
     } catch (e) {
       hapticError();
-      // The lib already turned the server's code into our copy (jobVisitError); anything else gets the fallback.
+      // The lib already turned the server's code into our copy (JOB_VISIT_RPC_ERROR_COPY); anything else gets the fallback.
       toast.error(userFacingError(e, VISIT_GENERIC_ERROR));
     } finally {
       setBusy(null);
@@ -185,7 +185,7 @@ function HelprVisit({ jobId, visit, posterFirst, onChanged }: { jobId: string; v
           <div className="flex gap-2">
             <Button type="button" variant="outline" className="flex-1 rounded-full" disabled={busy !== null} onClick={() => setConfirmCancel(true)}>Cancel visit</Button>
             <Button type="button" variant="primary" className="flex-1 rounded-full"
-              onClick={() => visit.poster_id && navigate(`/messages?jobId=${encodeURIComponent(jobId)}&userId=${visit.poster_id}`)}>Message {them}</Button>
+              onClick={() => { if (visit.poster_id) navigate(`/messages?jobId=${encodeURIComponent(jobId)}&userId=${visit.poster_id}`); }}>Message {them}</Button>
           </div>
         </>
       )}
@@ -258,7 +258,7 @@ function PosterVisit({ visit, jobId, onChanged }: { visit: JobVisit; jobId: stri
           <div className="flex gap-2">
             <Button type="button" variant="outline" className="flex-1 rounded-full" disabled={busy !== null} onClick={() => setConfirmCancel(true)}>Cancel visit</Button>
             <Button type="button" variant="primary" className="flex-1 rounded-full"
-              onClick={() => navigate(`/messages?jobId=${encodeURIComponent(jobId)}&userId=${visit.helper_id}`)}>Message {name}</Button>
+              onClick={() => { if (visit.helper_id) navigate(`/messages?jobId=${encodeURIComponent(jobId)}&userId=${visit.helper_id}`); }}>Message {name}</Button>
           </div>
         </>
       )}

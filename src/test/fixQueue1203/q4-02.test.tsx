@@ -2,8 +2,8 @@
  * Fix queue 12-03, Q4-02 (Declutter delivery: Helpr delivery and seller delivers). One test per finding, tagged with
  * its id; the copy/style-only findings share tests named with all their ids.
  *
- * @mutate src/components/declutter/DeliverOpenTaskRow.tsx | <HiredPayoutSetupDialog open kind="delivery" onOpenChange | <HiredPayoutSetupDialog open onOpenChange
- * @mutate src/components/declutter/RouteSuggestions.tsx | <HiredPayoutSetupDialog open kind="delivery" onOpenChange | <HiredPayoutSetupDialog open onOpenChange
+ * @mutate src/components/declutter/DeliverPayoutPrompt.tsx | <HiredPayoutSetupDialog open kind="delivery" onOpenChange={(o) => { if (!o) prompt.close | <HiredPayoutSetupDialog open onOpenChange={(o) => { if (!o) prompt.close
+ * @mutate src/components/declutter/DeliverPayoutPrompt.tsx | <HiredPayoutSetupDialog open kind="delivery" onOpenChange={(o) => { if (!o) own.close | <HiredPayoutSetupDialog open onOpenChange={(o) => { if (!o) own.close
  * @mutate src/components/declutter/DeliveryOnlinePill.tsx |   if (q.has("checkout")) return true; |   if (q.has("checkoutX")) return true;
  * @mutate supabase/migrations/20261203190109_declutter_deliver_off_falls_back_to_pickup.sql |       v_ways := CASE WHEN COALESCE(r.porch_ok, true) THEN ARRAY['porch'] ELSE ARRAY['pickup_home'] END::text[]; |       v_ways := ARRAY['delivery']::text[];
  * Behaviour: src/test/pglite/declutterDeliverOffFallsBackToPickup.pglite.mjs (3x; NEW_MIGRATION=skip turns its [fix] checks red, measured 2026-12-03; DEC-208 review case porch_ok=false + saved place measured red before the porch_ok-only fallback, 2026-12-05).
@@ -123,7 +123,8 @@ describe("Q4-02 Declutter delivery", () => {
     render(<HiredPayoutSetupDialog open onOpenChange={() => {}} />);
     expect(screen.getByText(HIRED_PAYOUT_TITLE)).toBeTruthy();
     // Both delivery screens that open it say it is a delivery.
-    for (const f of ["src/components/declutter/DeliverOpenTaskRow.tsx", "src/components/declutter/RouteSuggestions.tsx"]) {
+    // FTU-1271 (Q3-19): the rows ask the Deliver tab's host (DeliverPayoutPrompt.tsx), which opens it for them.
+    for (const f of ["src/components/declutter/DeliverPayoutPrompt.tsx"]) {
       const opens = code(f).match(/<HiredPayoutSetupDialog\b[^>]*>/g) ?? [];
       expect(opens.length, f).toBeGreaterThan(0);
       for (const tag of opens) expect(tag, f).toContain('kind="delivery"');

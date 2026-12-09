@@ -51,7 +51,8 @@ describe("owner UI audit 11-09: web LOWs", () => {
     const src = read("src/pages/info/NotFound.tsx");
     // Design audit areas 11-18 #1: the words go through wordInLang (Spanish for a Spanish reader).
     // Audit 11-30 Low #61: still one tap away, now as one quiet link row (Jobs · Declutter · Gift guides).
-    expect(src).toMatch(/<Link to="\/declutter"[^>]*>Declutter<\/Link>/);
+    // FTU-1616 (audit 12-03) added the "(buy and sell)" hint, also through wordInLang.
+    expect(src).toMatch(/<Link to="\/declutter"[^>]*>\{w\("pub\.nf\.declutterLink", "Declutter \(buy and sell\)"\)\}<\/Link>/);
     expect(src).toMatch(/<Link to="\/browse"[^>]*>\{w\("pub\.jobsLink", "Jobs"\)\}<\/Link>/);
   });
 

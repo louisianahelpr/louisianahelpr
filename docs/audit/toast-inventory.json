@@ -17,9 +17,9 @@
       "toast.warning": 28
     },
     "copyPiecesByForm": {
-      "literal": 408,
-      "template": 86,
-      "dynamic": 917,
+      "literal": 402,
+      "template": 85,
+      "dynamic": 924,
       "jsx": 0
     }
   },
@@ -6298,7 +6298,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterDeliveryViews.tsx",
-      "line": 117,
+      "line": 118,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6325,7 +6325,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterDeliveryViews.tsx",
-      "line": 121,
+      "line": 122,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6335,7 +6335,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterDeliveryViews.tsx",
-      "line": 290,
+      "line": 294,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6345,7 +6345,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterDeliveryViews.tsx",
-      "line": 472,
+      "line": 482,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6825,7 +6825,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHomeView.tsx",
-      "line": 169,
+      "line": 171,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6852,7 +6852,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHomeView.tsx",
-      "line": 172,
+      "line": 174,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -9016,7 +9016,7 @@
     },
     {
       "file": "src/components/declutter/DeliverOpenTaskRow.tsx",
-      "line": 206,
+      "line": 207,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -11313,7 +11313,7 @@
     },
     {
       "file": "src/components/guarantee/HelprGuaranteePanel.tsx",
-      "line": 90,
+      "line": 95,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15571,17 +15571,38 @@
     },
     {
       "file": "src/components/shops/ShopDigitalFiles.tsx",
-      "line": 33,
+      "line": 37,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "File added."
+        "form": "dynamic",
+        "text": "wordInLang(\"sed.ie.fileAdded\", \"File added.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/shops/ShopDigitalFiles.tsx",
-      "line": 34,
+      "line": 38,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15591,7 +15612,7 @@
     },
     {
       "file": "src/components/shops/ShopDigitalFiles.tsx",
-      "line": 39,
+      "line": 43,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15601,17 +15622,38 @@
     },
     {
       "file": "src/components/shops/ShopDigitalFiles.tsx",
-      "line": 46,
+      "line": 50,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "File added."
+        "form": "dynamic",
+        "text": "wordInLang(\"sed.ie.fileAdded\", \"File added.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/shops/ShopDigitalFiles.tsx",
-      "line": 47,
+      "line": 51,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15621,7 +15663,7 @@
     },
     {
       "file": "src/components/shops/ShopDigitalFiles.tsx",
-      "line": 53,
+      "line": 57,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15862,7 +15904,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 152,
+      "line": 159,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15872,19 +15914,61 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 191,
+      "line": 198,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
-        "text": "next === \"live\" ? \"Saved. It's still on your shop.\" : \"Saved as a draft.\"",
+        "text": "next === \"live\" ? wordInLang(\"sed.ie.savedLive\", \"Saved. It's still on your shop.\") : wordInLang(\"sed.ie.savedDraft\", \"Saved as a draft.\")",
         "branches": [
           {
-            "form": "literal",
-            "text": "Saved. It's still on your shop."
+            "form": "dynamic",
+            "text": "wordInLang(\"sed.ie.savedLive\", \"Saved. It's still on your shop.\")",
+            "from": "src/lib/i18n/inLang.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w === key ? english : w",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w"
+                  }
+                ]
+              }
+            ]
           },
           {
-            "form": "literal",
-            "text": "Saved as a draft."
+            "form": "dynamic",
+            "text": "wordInLang(\"sed.ie.savedDraft\", \"Saved as a draft.\")",
+            "from": "src/lib/i18n/inLang.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w === key ? english : w",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -15892,19 +15976,61 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 204,
+      "line": 211,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "failed === 1 ? \"1 photo didn't upload. Add it again under Photos.\" : `${failed} photos didn't upload. Add them again under Photos.`",
+        "text": "failed === 1 ? wordInLang(\"sed.ie.photoFailed1\", \"1 photo didn't upload. Add it again under Photos.\") : wordInLang(\"sed.ie.photoFailed\", `${failed} photos didn't upload. Add them again under Photos.`, { n: failed })",
         "branches": [
           {
-            "form": "literal",
-            "text": "1 photo didn't upload. Add it again under Photos."
+            "form": "dynamic",
+            "text": "wordInLang(\"sed.ie.photoFailed1\", \"1 photo didn't upload. Add it again under Photos.\")",
+            "from": "src/lib/i18n/inLang.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w === key ? english : w",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w"
+                  }
+                ]
+              }
+            ]
           },
           {
-            "form": "template",
-            "text": "${failed} photos didn't upload. Add them again under Photos."
+            "form": "dynamic",
+            "text": "wordInLang(\"sed.ie.photoFailed\", `${failed} photos didn't upload. Add them again under Photos.`, { n: failed })",
+            "from": "src/lib/i18n/inLang.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w === key ? english : w",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -15912,7 +16038,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 208,
+      "line": 215,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15922,19 +16048,40 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 224,
+      "line": 231,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
-        "text": "d.kind === \"service\" || d.kind === \"rental\" ? tr(\"shb.edit.noticeSaved\") : \"Stock and ready time saved.\"",
+        "text": "d.kind === \"service\" || d.kind === \"rental\" ? tr(\"shb.edit.noticeSaved\") : wordInLang(\"sed.ie.stockSaved\", \"Stock and ready time saved.\")",
         "branches": [
           {
             "form": "dynamic",
             "text": "tr(\"shb.edit.noticeSaved\")"
           },
           {
-            "form": "literal",
-            "text": "Stock and ready time saved."
+            "form": "dynamic",
+            "text": "wordInLang(\"sed.ie.stockSaved\", \"Stock and ready time saved.\")",
+            "from": "src/lib/i18n/inLang.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w === key ? english : w",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -15942,7 +16089,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 238,
+      "line": 246,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15952,21 +16099,32 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 247,
+      "line": 255,
       "kind": "toast.warning",
       "title": {
-        "form": "literal",
-        "text": "Our checks flagged a photo. The item is off your shop until our team looks at it."
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 258,
-      "kind": "toast.error",
-      "title": {
         "form": "dynamic",
-        "text": "shopsErrorMessage(err)"
+        "text": "wordInLang(\"sed.ie.photoFlagged\", \"Our checks flagged a photo. The item is off your shop until our team looks at it.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -15982,27 +16140,100 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 278,
+      "line": 274,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "shopsErrorMessage(err)"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/shops/ShopItemEditor.tsx",
+      "line": 286,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
-        "text": "s.flagged ? \"Suggested. Our checks may send this item to an admin before it's listed.\" : merged.filled ? \"Suggested from your photos. Check it, then save.\" : \"Your words are kept. Clear a field to get a suggestion for it.\"",
+        "text": "s.flagged ? wordInLang(\"sed.ie.suggestedFlagged\", \"Suggested. Our checks may send this item to an admin before it's listed.\") : merged.filled ? wordInLang(\"sed.ie.suggested\", \"Suggested from your photos. Check it, then save.\") : wordInLang(\"sed.ie.wordsKept\", \"Your words are kept. Clear a field to get a suggestion for it.\")",
         "branches": [
           {
-            "form": "literal",
-            "text": "Suggested. Our checks may send this item to an admin before it's listed."
+            "form": "dynamic",
+            "text": "wordInLang(\"sed.ie.suggestedFlagged\", \"Suggested. Our checks may send this item to an admin before it's listed.\")",
+            "from": "src/lib/i18n/inLang.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w === key ? english : w",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w"
+                  }
+                ]
+              }
+            ]
           },
           {
             "form": "dynamic",
-            "text": "merged.filled ? \"Suggested from your photos. Check it, then save.\" : \"Your words are kept. Clear a field to get a suggestion for it.\"",
+            "text": "merged.filled ? wordInLang(\"sed.ie.suggested\", \"Suggested from your photos. Check it, then save.\") : wordInLang(\"sed.ie.wordsKept\", \"Your words are kept. Clear a field to get a suggestion for it.\")",
             "branches": [
               {
-                "form": "literal",
-                "text": "Suggested from your photos. Check it, then save."
+                "form": "dynamic",
+                "text": "wordInLang(\"sed.ie.suggested\", \"Suggested from your photos. Check it, then save.\")",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? english : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "english"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
               },
               {
-                "form": "literal",
-                "text": "Your words are kept. Clear a field to get a suggestion for it."
+                "form": "dynamic",
+                "text": "wordInLang(\"sed.ie.wordsKept\", \"Your words are kept. Clear a field to get a suggestion for it.\")",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? english : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "english"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -16012,7 +16243,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 288,
+      "line": 296,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16022,7 +16253,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 293,
+      "line": 301,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16032,11 +16263,32 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 314,
+      "line": 322,
       "kind": "toast.success",
       "title": {
-        "form": "literal",
-        "text": "Listed on your shop."
+        "form": "dynamic",
+        "text": "wordInLang(\"sed.ie.listed\", \"Listed on your shop.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": false
     },
@@ -16052,27 +16304,69 @@
     },
     {
       "file": "src/components/shops/ShopItemOptionsEditor.tsx",
-      "line": 178,
+      "line": 182,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "Options saved. A word in them needs a quick check, so the item is hidden until Louisiana Helpr looks at it."
+        "form": "dynamic",
+        "text": "wordInLang(\"sed.io.savedHeld\", \"Options saved. A word in them needs a quick check, so the item is hidden until Louisiana Helpr looks at it.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/shops/ShopItemOptionsEditor.tsx",
-      "line": 180,
+      "line": 184,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "Options saved."
+        "form": "dynamic",
+        "text": "wordInLang(\"sed.io.saved\", \"Options saved.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/shops/ShopItemOptionsEditor.tsx",
-      "line": 190,
+      "line": 194,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16082,19 +16376,61 @@
     },
     {
       "file": "src/components/shops/ShopItemPreorderEditor.tsx",
-      "line": 91,
+      "line": 93,
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "off ? \"Preorder turned off.\" : \"Preorder saved. Buyers can preorder it now.\"",
+        "text": "off ? wordInLang(\"sed.po.toastOff\", \"Preorder turned off.\") : wordInLang(\"sed.po.toastSaved\", \"Preorder saved. Buyers can preorder it now.\")",
         "branches": [
           {
-            "form": "literal",
-            "text": "Preorder turned off."
+            "form": "dynamic",
+            "text": "wordInLang(\"sed.po.toastOff\", \"Preorder turned off.\")",
+            "from": "src/lib/i18n/inLang.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w === key ? english : w",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w"
+                  }
+                ]
+              }
+            ]
           },
           {
-            "form": "literal",
-            "text": "Preorder saved. Buyers can preorder it now."
+            "form": "dynamic",
+            "text": "wordInLang(\"sed.po.toastSaved\", \"Preorder saved. Buyers can preorder it now.\")",
+            "from": "src/lib/i18n/inLang.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w === key ? english : w",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -16102,7 +16438,7 @@
     },
     {
       "file": "src/components/shops/ShopItemPreorderEditor.tsx",
-      "line": 95,
+      "line": 97,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16112,19 +16448,92 @@
     },
     {
       "file": "src/components/shops/ShopItemPreorderEditor.tsx",
-      "line": 100,
+      "line": 103,
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "n > 0 ? `Date moved. ${n === 1 ? \"1 buyer was\" : `${n} buyers were`} told.` : \"Date moved.\"",
+        "text": "n === 1 ? wordInLang(\"sed.po.toastMoved1\", \"Date moved. 1 buyer was told.\") : n > 1 ? wordInLang(\"sed.po.toastMovedN\", `Date moved. ${n} buyers were told.`, { n }) : wordInLang(\"sed.po.toastMoved\", \"Date moved.\")",
         "branches": [
           {
-            "form": "template",
-            "text": "Date moved. ${n === 1 ? \"1 buyer was\" : `${n} buyers were`} told."
+            "form": "dynamic",
+            "text": "wordInLang(\"sed.po.toastMoved1\", \"Date moved. 1 buyer was told.\")",
+            "from": "src/lib/i18n/inLang.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w === key ? english : w",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w"
+                  }
+                ]
+              }
+            ]
           },
           {
-            "form": "literal",
-            "text": "Date moved."
+            "form": "dynamic",
+            "text": "n > 1 ? wordInLang(\"sed.po.toastMovedN\", `Date moved. ${n} buyers were told.`, { n }) : wordInLang(\"sed.po.toastMoved\", \"Date moved.\")",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "wordInLang(\"sed.po.toastMovedN\", `Date moved. ${n} buyers were told.`, { n })",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? english : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "english"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "form": "dynamic",
+                "text": "wordInLang(\"sed.po.toastMoved\", \"Date moved.\")",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? english : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "english"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -16132,7 +16541,7 @@
     },
     {
       "file": "src/components/shops/ShopItemPreorderEditor.tsx",
-      "line": 106,
+      "line": 111,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16142,11 +16551,32 @@
     },
     {
       "file": "src/components/shops/ShopItemStartPhotos.tsx",
-      "line": 56,
+      "line": 60,
       "kind": "toast",
       "title": {
-        "form": "template",
-        "text": "An item can have up to 12 photos. ${over} of them ${over === 1 ? \"was\" : \"were\"} left out."
+        "form": "dynamic",
+        "text": "wordInLang(over === 1 ? \"sed.ie.leftOut1\" : \"sed.ie.leftOut\", `An item can have up to 12 photos. ${over} of them ${over === 1 ? \"was\" : \"were\"} left out.`, { n: over })",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -16162,7 +16592,7 @@
     },
     {
       "file": "src/components/shops/ShopItemsSection.tsx",
-      "line": 115,
+      "line": 116,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -16172,7 +16602,7 @@
     },
     {
       "file": "src/components/shops/ShopItemsSection.tsx",
-      "line": 118,
+      "line": 120,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16664,7 +17094,7 @@
     },
     {
       "file": "src/components/shops/nudgePickupAddress.ts",
-      "line": 28,
+      "line": 43,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -18514,7 +18944,7 @@
     },
     {
       "file": "src/pages/info/Support.tsx",
-      "line": 295,
+      "line": 299,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

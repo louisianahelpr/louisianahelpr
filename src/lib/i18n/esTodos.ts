@@ -27,4 +27,7 @@ export const esTodos: Record<keyof typeof enTodos, string> = {
   "todo.approveOn": "Apruebe el trabajo de {name} en {job}",
   "todo.approveHelprOn": "Apruebe el trabajo de su Helpr en {job}",
   "todo.approveCrewOn": "Apruebe el trabajo de su equipo en {job}",
+  // Fix queue 12-03 Q3-27 JOB-457: a Helpr Guarantee request's button on Home
+  "todo.guaranteeAnswer": "Responder",
+  "todo.guaranteeCheck": "Revisar el arreglo",
 };

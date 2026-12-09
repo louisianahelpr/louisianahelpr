@@ -14,6 +14,8 @@ function ExampleTag() {
 
 /** F417 (audit 11-10): the one action on this page; signed-out readers log in and land on the Text alerts box. */
 export const SMS_OPT_IN_ACTION_HREF = `/login?redirect=${encodeURIComponent("/profile?tab=notifications")}`;
+/** V-651 / FTU-1550 (audit 12-03): a newcomer with no account gets a way in too, landing on the same box. */
+export const SMS_OPT_IN_JOIN_HREF = `/signup?redirect=${encodeURIComponent("/profile?tab=notifications")}`;
 
 export const SMS_OPT_IN_TITLE = "How to opt in to Louisiana Helpr text alerts";
 
@@ -25,7 +27,9 @@ export const SMS_OPT_IN_TITLE = "How to opt in to Louisiana Helpr text alerts";
  * here for that reason. The two PNGs are real screenshots (WebKit 390, the sms_alerts switch shown on, nothing
  * saved), served from public/.
  */
-export function SmsOptInBody() {
+// authReady: the page passes false while auth is still loading, so neither button shows yet. The prerender passes
+// nothing and keeps the guest button for readers with no JavaScript.
+export function SmsOptInBody({ signedIn = false, authReady = true }: { signedIn?: boolean; authReady?: boolean } = {}) {
   return (
     <div className="page-measure mx-auto space-y-section font-sans text-ds-15 leading-relaxed text-foreground">
       {/* F417 (audit 11-10): the page opened on a wall of compliance text with nothing to do. Three short steps and
@@ -33,23 +37,43 @@ export function SmsOptInBody() {
       {/* F250 (audit 11-10): the one-line answer first; a first-timer could not tell from the compliance wording
           whether alerts were on, required, or where the switch lives. */}
       <p className="font-semibold" data-sms-opt-in-lead="">
-        Text alerts are optional. Turn them on in Profile, Notifications, Text alerts.
+        Text alerts are optional. Turn them on in You › Notifications › Text alerts.
+      </p>
+      {/* V-649 (audit 12-03): what the texts are for and what they cost, in plain words, before any compliance text. */}
+      <p data-sms-opt-in-what="">
+        {w("pub.sms.what", "Get a text when a neighbor messages you, makes an offer, or something changes with your job. We don’t charge for texts. Your phone plan’s normal message and data rates may apply. Reply STOP any time to turn them off.")}
       </p>
       <section className="space-y-3" aria-labelledby="sms-opt-in-steps">
         <h2 id="sms-opt-in-steps" className="font-display text-ds-20 font-semibold">Three steps</h2>
         <ol className="list-decimal space-y-1 pl-5">
-          <li>Log in, then open Profile, Notifications, Text alerts.</li>
+          <li>Log in, then open You › Notifications › Text alerts.</li>
           <li>Type your mobile number and tick the consent box.</li>
           <li>Tap Turn on text alerts and reply YES with the 4-digit code we text you.</li>
         </ol>
-        <Button asChild size="wrap" className="rounded-full">
-          <Link to={SMS_OPT_IN_ACTION_HREF}>Turn on text alerts</Link>
-        </Button>
+        {/* V-651: a signed-out reader's button says it logs them in first, so it never reads as the example pictures'
+            button below; a member's goes straight to the box. */}
+        {!authReady ? (
+          <div className="min-h-11" aria-hidden data-sms-opt-in-pending="" />
+        ) : signedIn ? (
+          <Button asChild size="wrap" className="rounded-full">
+            <Link to="/profile?tab=notifications">Turn on text alerts</Link>
+          </Button>
+        ) : (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <Button asChild size="wrap" className="rounded-full">
+              <Link to={SMS_OPT_IN_ACTION_HREF}>{w("pub.sms.loginButton", "Log in to turn on text alerts")}</Link>
+            </Button>
+            <p className="text-ds-15" data-sms-opt-in-join="">
+              {w("pub.sms.newHere", "New here?")}{" "}
+              <Link to={SMS_OPT_IN_JOIN_HREF} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2">{w("pub.sms.joinFree", "Join free")}</Link>
+            </p>
+          </div>
+        )}
       </section>
       <section className="space-y-3" aria-labelledby="sms-opt-in-how">
         <h2 id="sms-opt-in-how" className="font-display text-ds-20 font-semibold">How the opt-in works</h2>
         <p>
-          Signed-in members turn on text alerts in Profile, Notifications, Text alerts: they type their mobile number and
+          Signed-in members turn on text alerts in You › Notifications › Text alerts: they type their mobile number and
           tick the consent box, which is never pre-checked and is not a condition of using Louisiana Helpr.
         </p>
         {/* V-652: labelled as an example, and not clickable, so nobody tries to type in it. */}
@@ -70,6 +94,10 @@ export function SmsOptInBody() {
         </div>
         <p>
           The box reads: <q data-sms-consent-text="">{SMS_CONSENT_TEXT_BEFORE_LINKS} Terms and Privacy Policy.</q>
+        </p>
+        {/* FTU-0940 (audit 12-03): the same box is also offered once in a pop-up (SmsPhonePrompt). */}
+        <p data-sms-opt-in-popup="">
+          {w("pub.sms.popup", "We may also show the same box once, in a pop-up titled “Add your phone so you don’t miss updates” (or “Turn on texts so you don’t miss updates”), after you post your first job, after you’re hired for the first time, or on Home if your profile has a phone number. It’s the same unticked box with the same words. Closing it or tapping Not now turns nothing on.")}
         </p>
       </section>
       <section className="space-y-3">

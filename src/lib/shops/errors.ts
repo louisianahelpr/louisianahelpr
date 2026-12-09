@@ -426,9 +426,11 @@ function inMemberLanguage(text: string): string {
   // with Spanish wins. A code with none keeps its English.
   if (getLang() !== "es") return text;
   if (text === GENERIC) return wordInLang("she.generic", text);
-  for (const [code, english] of [...Object.entries(SHOPS_ERROR_COPY), ...Object.entries(SHOP_CHECKOUT_COPY)]) {
+  // SHO-049: the photo helper's answers on Add an item too.
+  for (const [code, english] of [...Object.entries(SHOPS_ERROR_COPY), ...Object.entries(SHOP_CHECKOUT_COPY), ...Object.entries(SHOP_ITEM_AI_COPY)]) {
     if (english !== text) continue;
-    const words = wordInLang(`she.${code}`, text);
+    // The item price cap is the constant's, never a typed figure (Q210(e)): "she.invalid_price" reads it as {max}.
+    const words = wordInLang(`she.${code}`, text, code === "invalid_price" ? { max: dollars(SHOP_ITEM_MAX_PRICE_CENTS) } : undefined);
     if (words !== text) return words;
   }
   return text;

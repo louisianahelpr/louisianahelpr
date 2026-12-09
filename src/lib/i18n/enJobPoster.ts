@@ -138,6 +138,14 @@ export const enJobPoster = {
   "jp.adminPayStuck.thisJob": "this job",
   // JOB-563 review: Manual Override offers no Re-open when the money can't follow (refunded, paid out, or held for a Helpr).
   "jp.adminOverrideNoReopen": "There's no Re-open here because this job's money was refunded or paid out, or is held for its Helpr. The person who posted it can post it again as a new job.",
+  // Fix queue 12-03 Q3-24 (FTU-0248): the "Offer sent" sheet previews both confirmations the poster will owe.
+  "jp.wn.yourHelpr": "your Helpr",
+  "jp.wn.dayBefore": "The day before: confirm it's still on",
+  "jp.wn.dayBeforeDetail": "It shows on your job card the day before",
+  "jp.wn.arrived": "On the day: confirm {who} arrived",
+  "jp.wn.arrivedOn": "{date}: confirm {who} arrived",
+  "jp.wn.otw": "You'll see when {who} is on the way",
+  "jp.wn.approve": "Approve the work",
 } as const;
 
 addEnglish(enJobPoster);

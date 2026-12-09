@@ -1,0 +1,333 @@
+/**
+ * Fix queue 12-03, packet Q3-19 (Declutter: DeclutterDeliveryViews, DeclutterGuestHome, the Browse cards and header).
+ * One test per finding, each named by its id (merged repeats share their finding's test).
+ *
+ * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       ? tl("ddv.q319.buyerAccepted", { who, when: when(v.pickup_slot_start) }) |       ? `${who} picks it up from the seller ${when(v.pickup_slot_start)}.`
+ * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |       {side === "buyer" && v.status === "accepted" && <p | {false && <p
+ * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | {v.pickup_slot_start && (v.problem_open \|\| v.status !== "accepted") && <p | {v.pickup_slot_start && <p
+ * @mutate src/components/declutter/DeliverOpenTaskRow.tsx |         {t.source_kind === "shop_delivery" && <p | {true && <p
+ * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |   return <DeliverPayoutPromptHost><DeliverViewBody /></DeliverPayoutPromptHost>; |   return <DeliverViewBody />;
+ * @mutate src/components/declutter/DeclutterItemCard.tsx |   const town = away ? null : item.area_label?.trim() \|\| null; |   const town = null as string \| null;
+ * @mutate src/components/dashboard/browseTasksToolbar/FiltersIconButton.tsx |       {word && <span data-filters-word="" | {false && <span data-filters-word=""
+ * @mutate src/components/dashboard/browseTasksToolbar/FiltersIconButton.tsx | wordInLang("section.filters", "Filters") | "Filters"
+ * @mutate src/components/sections/SectionTabs.tsx | aria-hidden title={tr("tabs.nToDo", { n: o.count })} className="h-2 w-2 | aria-hidden className="h-2 w-2
+ * @mutate src/components/sections/SectionTabs.tsx |               title={title}\n |
+ * @mutate src/components/sections/SectionTabs.tsx |               aria-description={o.hint}\n |
+ * @mutate src/components/sections/SectionTabs.tsx | countAsDot: t.countAsDot, hint: t.hint })) | countAsDot: t.countAsDot }))
+ * @mutate src/components/declutter/declutterTabRow.tsx |   free: "decl.tabHint.free",\n |
+ * @mutate src/components/declutter/declutterTabRow.tsx |   deliver: "decl.tabHint.deliver",\n |
+ * @mutate src/components/declutter/DeclutterHomeView.tsx | top={<><DeclutterMemberIntro /><StrikeCount | top={<><StrikeCount
+ * @mutate src/components/declutter/DeclutterMemberIntro.tsx | seenCount() < MEMBER_INTRO_SHOWS | true
+ * @mutate src/components/declutter/DeclutterMemberIntro.tsx |     if (show) safeStorage.setItem( |     if (false) safeStorage.setItem(
+ * @mutate src/components/declutter/DeclutterHomeView.tsx | const tabDefs = withTabHints(lists.map( | const tabDefs = ((x: unknown[]) => x)(lists.map(
+ */
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useState, type ReactNode } from "react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const state = vi.hoisted(() => ({
+  view: null as unknown,
+  open: [] as unknown[],
+  mine: [] as unknown[],
+  vehicle: null as unknown,
+  calls: [] as unknown[][],
+  accept: null as null | (() => Promise<void>),
+}));
+
+vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
+vi.mock("@/lib/declutter/noHelpr", () => ({ fetchHelprNoShowReport: async () => null, fetchNoHelprChoice: async () => null }));
+vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: undefined }) }));
+// The real prompt reads the switch and the profile; here offer() always opens it, so only WHERE it lives is tested.
+vi.mock("@/components/payouts/useHiredPayoutPrompt", () => ({
+  useHiredPayoutPrompt: () => {
+    const [open, setOpen] = useState(false);
+    return { open, offer: async () => { setOpen(true); return true; }, close: () => setOpen(false) };
+  },
+}));
+vi.mock("@/components/payouts/HiredPayoutSetupDialog", () => ({
+  HiredPayoutSetupDialog: ({ kind }: { kind?: string }) => <div data-hired-payout-setup={kind ?? "job"}>payout prompt</div>,
+}));
+vi.mock("@/components/busyAreas/BusyAreasCard", () => ({ BusyAreasCard: () => null }));
+vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => false, usePayoutSetupBlock: () => null }));
+vi.mock("@/components/DateTimeField", () => ({
+  DateTimeField: ({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) => (
+    <input id={id} value={value} onChange={(e) => onChange(e.target.value)} />
+  ),
+}));
+vi.mock("@/integrations/supabase/client", () => {
+  const profileRead = { select: () => profileRead, eq: () => profileRead, maybeSingle: async () => ({ data: { idv_status: null, is_seed: false }, error: null }) };
+  return { supabase: { rpc: async () => ({ data: null, error: null }), auth: { getUser: async () => ({ data: { user: { id: "u1" } } }) }, from: () => profileRead } };
+});
+vi.mock("@/lib/helprTasks/api", async () => {
+  const real = await vi.importActual<typeof import("@/lib/helprTasks/api")>("@/lib/helprTasks/api");
+  return {
+    ...real,
+    fetchTaskView: async () => state.view,
+    fetchOpenTasks: async () => state.open,
+    fetchMyTasks: async () => state.mine,
+    fetchMyRoute: async () => ({ stops: [], miles: 1, drive_minutes: 0, finish_at: null }),
+    fetchRouteSuggestions: async () => ({ suggestions: [], reason: "none_near" }),
+    fetchMyVehicle: async () => state.vehicle,
+    fetchOpenCount: async () => null,
+    fetchMyDeliveryStrikes: async () => 0,
+    fetchTaskPickupWindows: async () => null,
+    fetchSamePickupSlot: async () => null,
+    taskPhotoUrl: async (p: string) => `https://signed.test/${p}`,
+    acceptTask: async (...a: unknown[]) => { state.calls.push(["accept", ...a]); if (state.accept) await state.accept(); },
+    releaseTask: async () => ({ result: "released", strike: false }),
+    markHandedOver: async () => ({ result: "handed_over" }),
+    confirmReceived: async () => {},
+  };
+});
+vi.mock("@/lib/helprTasks/online", () => ({ fetchOnlineStatus: async () => null, isOnline: () => false, setOnline: vi.fn() }));
+vi.mock("@/lib/declutter/deliveryRaise", () => ({ fetchDeliveryRaiseStatus: async () => null, startDeliveryRaise: vi.fn() }));
+vi.mock("@/lib/declutter/deliveryTip", () => ({ fetchMyPaidDeliveryTips: async () => [], fetchTipsOnMyDeliveries: async () => new Map(), startDeliveryTip: vi.fn() }));
+
+import { DeliverView, OrderDeliveryPanel } from "@/components/declutter/DeclutterDeliveryViews";
+import { OpenTaskRow } from "@/components/declutter/DeliverOpenTaskRow";
+import { ItemCard } from "@/components/declutter/DeclutterItemCard";
+import { FiltersIconButton } from "@/components/dashboard/browseTasksToolbar/FiltersIconButton";
+import { SectionTabs } from "@/components/sections/SectionTabs";
+import { withTabHints } from "@/components/declutter/declutterTabRow";
+import { DeclutterMemberIntro, MEMBER_INTRO_SEEN_KEY } from "@/components/declutter/DeclutterMemberIntro";
+import { t as tEn, setLang, ensureLangLoaded, __resetLangForTests } from "@/lib/i18n/language";
+import { enDeclBrowse } from "@/lib/i18n/enDeclBrowse";
+import { esDeclutter } from "@/lib/i18n/esDeclutter";
+import type { DeclutterItem } from "@/lib/declutter/api";
+import type { OpenTask } from "@/lib/helprTasks/api";
+import { enDeclSell } from "@/lib/i18n/enDeclSell";
+import { esDeclSell } from "@/lib/i18n/esDeclSell";
+import { enCore } from "@/lib/i18n/enCore";
+import { es } from "@/lib/i18n/es";
+import { enGuest } from "@/lib/i18n/enGuest";
+import { enCreateSheets } from "@/lib/i18n/enCreateSheets";
+import { esCreateSheets } from "@/lib/i18n/esCreateSheets";
+import { enNewMember } from "@/lib/i18n/enNewMember";
+import { esNewMember } from "@/lib/i18n/esNewMember";
+
+function show(el: ReactNode) {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(<QueryClientProvider client={qc}><MemoryRouter>{el}</MemoryRouter></QueryClientProvider>);
+}
+const src = (p: string) => readFileSync(resolve(process.cwd(), p), "utf8");
+
+const VIEW = {
+  task_id: "t1", source_kind: "declutter_delivery", source_id: "o1", role: "customer", status: "accepted", size: "large",
+  title: "Oak rocking chair", pickup_area: "Mid-City", dropoff_area: "Baker, LA", trip_miles: 9,
+  take_home_cents: null, pay_cents: null, fee_cents: null, open_until: "2099-10-18T15:00:00Z", latest_pickup_at: "2099-10-23T15:00:00Z",
+  pickup_slot_start: "2099-10-20T15:00:00Z", accepted_at: "2099-10-17T15:00:00Z", picked_up_at: null, delivered_at: null, confirmed_at: null, confirmed_by: null,
+  helpr_first_name: "Yusef", pickup_address: null, pickup_lat: null, pickup_lng: null, dropoff_address: null, dropoff_lat: null,
+  dropoff_lng: null, pickup_photo_path: null, dropoff_photo_path: null, problem_open: false, handed_over_at: null,
+};
+const OPEN: OpenTask = {
+  task_id: "t9", source_kind: "declutter_delivery", size: "small", title: "Lamp", pickup_area: "Mid-City",
+  dropoff_area: "Baker, LA", trip_miles: 9, miles_to_pickup: 3, take_home_cents: 2620, open_until: "2099-10-18T15:00:00Z",
+  latest_pickup_at: "2099-10-23T15:00:00Z",
+};
+const MINE = { task_id: "t1", size: "small", title: "Rug", pickup_area: "A", dropoff_area: "B", trip_miles: 2, take_home_cents: 1000, status: "accepted", pickup_slot_start: "2099-10-20T15:00:00Z", payout_status: null };
+const ITEM = {
+  id: "i1", seller_id: "s1", status: "live", title: "Oak dresser", description: "", category: "furniture", condition_stars: 4,
+  delivery_size: "large", price_cents: 4000, current_price_cents: 4000, area_label: "Lafayette", area_lat: 30.2, area_lng: -92.0,
+  created_at: "2099-10-01", live_at: "2099-10-01", porch_ok: true,
+} as unknown as DeclutterItem;
+
+beforeEach(() => {
+  state.view = null;
+  state.open = [];
+  state.mine = [];
+  state.vehicle = { has_car: true, has_truck: false, second_person: false, photo_path: null };
+  state.calls = [];
+  state.accept = null;
+  sessionStorage.clear();
+});
+
+describe("Q3-19: Declutter delivery and Browse", () => {
+  it("FTU-0983: the buyer is told it comes to their door and they needn't be home; the seller may hand it over or leave it on the porch", async () => {
+    state.view = { ...VIEW };
+    const buyer = show(<OrderDeliveryPanel taskId="t1" side="buyer" orderId="o1" />);
+    expect(await screen.findByText(/^Yusef picks it up from the seller .+, then brings it to your door\.$/)).toBeInTheDocument();
+    expect(screen.getByText(enDeclSell["ddv.q319.buyerHome"])).toBeInTheDocument();
+    buyer.unmount();
+    // Inside the order card the head draws the status line, and the home note still shows.
+    const inCard = show(<OrderDeliveryPanel taskId="t1" side="buyer" orderId="o1" inCard />);
+    expect(await screen.findByText(enDeclSell["ddv.q319.buyerHome"])).toBeInTheDocument();
+    inCard.unmount();
+    state.view = { ...VIEW, role: "pickup_contact" };
+    show(<OrderDeliveryPanel taskId="t1" side="seller" orderId="o1" />);
+    expect(await screen.findByText(/^Yusef picks it up .+\.$/)).toBeInTheDocument();
+    expect(screen.queryByText(/Have it ready\./)).toBeNull();
+    expect(screen.getByText("Hand it to Yusef at your door, or leave it out on your porch for them before then. If you hand it over in person, tap Handed over.")).toBeInTheDocument();
+    expect(screen.queryByText(enDeclSell["ddv.q319.buyerHome"])).toBeNull();
+    // Spanish twins exist for every new word.
+    for (const k of ["ddv.q319.buyerAccepted", "ddv.q319.buyerHome", "ddv.q319.sellerAccepted", "ddv.q319.shopOrder"] as const) expect(esDeclSell[k]).toBeTruthy();
+    expect(enDeclSell["ddv.q319.buyerHome"]).not.toMatch(/—/);
+  });
+
+  it("FTU-1287: the Helpr's card shows the pickup time once (in the next step), and the Pickup line only when there is no next step", async () => {
+    state.mine = [MINE];
+    state.view = { ...VIEW, role: "helpr", pickup_address: "1 Oak St", dropoff_address: "2 Elm St" };
+    const first = show(<DeliverView />);
+    await screen.findByText("Pick up at:", { exact: false });
+    expect(first.container.textContent).toMatch(/pick it up from the seller/i);
+    expect(screen.queryByText("Pickup:", { exact: false })).toBeNull();
+    first.unmount();
+    // Held by a problem: no next step, so the time is its own line.
+    state.view = { ...VIEW, role: "helpr", pickup_address: "1 Oak St", problem_open: true };
+    show(<DeliverView />);
+    expect(await screen.findByText("Pickup:", { exact: false })).toBeInTheDocument();
+  });
+
+  it("FTU-1298: an open Declutter delivery card has no repeated 'Helpr delivery' label; a shop's names its source", () => {
+    const one = show(<OpenTaskRow t={OPEN} />);
+    expect(screen.getByText("Lamp")).toBeInTheDocument();
+    expect(screen.queryByText("Helpr delivery")).toBeNull();
+    expect(document.querySelector("[data-open-task-source]")).toBeNull();
+    one.unmount();
+    show(<OpenTaskRow t={{ ...OPEN, source_kind: "shop_delivery" }} />);
+    expect(document.querySelector("[data-open-task-source]")?.textContent).toBe("Shop order");
+  });
+
+  it("FTU-1271 / FTU-1462: after a take, the payout prompt stays open though the taken card leaves the list", async () => {
+    state.open = [OPEN];
+    // The take succeeds and the open list now comes back without it, so the row unmounts.
+    state.accept = async () => { state.open = []; };
+    show(<DeliverView />);
+    fireEvent.click(await screen.findByRole("button", { name: "Choose a pickup time" }));
+    fireEvent.change(await screen.findByLabelText(/Pickup time \(inside/), { target: { value: "2099-10-20T10:00" } });
+    fireEvent.click(screen.getByRole("button", { name: "Accept delivery" }));
+    await waitFor(() => expect(state.calls[0]?.[0]).toBe("accept"));
+    // Waits for BOTH: the taken row has left the list and the payout prompt is up (an absence alone passes on poll #1).
+    await waitFor(() => {
+      expect(screen.queryByText("Lamp")).toBeNull();
+      expect(document.querySelector("[data-hired-payout-setup]")).not.toBeNull();
+    });
+    expect(document.querySelector("[data-hired-payout-setup]")?.getAttribute("data-hired-payout-setup")).toBe("delivery");
+    // The delivery words (DEC-210), not "You're hired".
+    const en = src("src/lib/i18n/enDeclPayout.ts");
+    expect(en).toMatch(/"dpo\.hiredDelivery\.title": "Delivery booked\./);
+  });
+
+  it("V-199: with no distance (a guest), the card names the item's town on desktop and phone; with a distance, only the distance (train's DEC-003 / FTU-0704 fix)", () => {
+    const guest = show(<ItemCard item={ITEM} miles={null} approximate={false} />);
+    expect(document.querySelector("[data-card-town]")?.textContent).toBe("Lafayette");
+    expect(document.querySelector("[data-card-town-phone]")?.textContent).toBe("Lafayette");
+    expect(document.querySelector("[data-card-place]")?.textContent).toMatch(/ · Lafayette$/);
+    guest.unmount();
+    show(<ItemCard item={ITEM} miles={3} approximate={false} />);
+    expect(document.querySelector("[data-card-town]")).toBeNull();
+    expect(document.querySelector("[data-card-town-phone]")).toBeNull();
+    expect(document.querySelector("[data-card-away]")).not.toBeNull();
+  });
+
+  it("V-201: the desktop Filters control says 'Filters' in words beside the sliders", async () => {
+    const first = render(<FiltersIconButton plain word="Filters" open={false} count={0} onClick={() => undefined} />);
+    expect(document.querySelector("[data-filters-word]")?.textContent).toBe("Filters");
+    // The spoken name holds the visible word (WCAG 2.5.3): a Spanish reader sees "Filtros" and hears "Filtros".
+    expect(screen.getByRole("button").getAttribute("aria-label")).toBe("Filters");
+    first.unmount();
+    setLang("es");
+    await ensureLangLoaded();
+    try {
+      const word = tEn("decl.filters");
+      expect(word).toBe("Filtros");
+      const es0 = render(<FiltersIconButton plain word={word} open={false} count={0} onClick={() => undefined} />);
+      expect(screen.getByRole("button").getAttribute("aria-label")).toBe("Filtros");
+      es0.unmount();
+      render(<FiltersIconButton plain word={word} open={false} count={2} onClick={() => undefined} />);
+      const label = screen.getByRole("button").getAttribute("aria-label") ?? "";
+      expect(label).toContain("Filtros");
+      expect(label).toContain("2");
+    } finally {
+      __resetLangForTests();
+    }
+    expect(src("src/components/declutter/DeclutterBrowseView.tsx")).toMatch(/<FiltersIconButton plain word=\{t\("decl\.filters"\)\}/);
+  });
+
+  it("V-202: Deliver, Wanted and Free say what they are on the tab (title + aria-description), Free opens on that line, and the to-do count reads without hovering the dot", () => {
+    // The Declutter row as DeclutterHomeView builds it (one-word names stay: owner 10-19/10-28/10-30).
+    const tabs = withTabHints([
+      { value: "buying", label: "Buying", count: 2, countAsDot: true },
+      { value: "selling", label: "Selling", quiet: 3 },
+      { value: "deliver", label: "Deliver" },
+      { value: "wanted", label: "Wanted" },
+      { value: "free", label: "Free" },
+    ], tEn);
+    render(<MemoryRouter><SectionTabs label="Declutter view" value="browse" onChange={() => undefined} tabs={tabs} /></MemoryRouter>);
+    const tab = (v: string) => document.querySelector(`[data-section-tab="${v}"]`) as HTMLElement;
+    const lines = {
+      deliver: "Drop off items for neighbors and get paid.",
+      wanted: "Things neighbors are looking for.",
+      free: "Things people are giving away. Ask and pick them up.",
+    };
+    for (const [v, line] of Object.entries(lines)) {
+      expect(tab(v).getAttribute("title"), v).toBe(line);
+      expect(tab(v).getAttribute("aria-description"), v).toBe(line);
+      expect(tab(v).textContent, `${v} keeps its one-word name`).toBe(v[0].toUpperCase() + v.slice(1));
+    }
+    // The dot's count on the whole tab, not only on the 8px dot.
+    expect(tab("buying").getAttribute("title")).toBe("2 to do");
+    expect(screen.getByTestId("tab-todo-dot").getAttribute("title")).toBe("2 to do");
+    expect(tab("selling").getAttribute("title")).toBeNull();
+    expect(tab("browse").getAttribute("aria-description")).toBeNull();
+    // Free opens on its own intro (Q3-37's decl.fv.intro); no second line above it.
+    expect(src("src/components/declutter/DeclutterFreeView.tsx")).toContain('{t("decl.fv.intro")}');
+    const home = src("src/components/declutter/DeclutterHomeView.tsx");
+    expect(home).not.toContain("FreeTabIntro");
+    expect(home).toContain("const tabDefs = withTabHints(lists.map(");
+    expect(home.match(/tabs=\{tabDefs\}/g)?.length, "desktop and phone rows").toBe(2);
+    // Both languages (append-only keys).
+    for (const v of ["deliver", "wanted", "free"] as const) {
+      expect(enDeclBrowse[`decl.tabHint.${v}`]).toBe(lines[v]);
+      expect(esDeclutter[`decl.tabHint.${v}`]).toBeTruthy();
+      expect(esDeclutter[`decl.tabHint.${v}`]).not.toBe(lines[v]);
+    }
+    // Deliver and Wanted still open on their own intro.
+    expect(enDeclSell["ddv.title"]).toBe("Deliver Declutter items and get paid");
+    expect(src("src/components/declutter/DeclutterWantedViews.tsx")).toMatch(/\{!underAge && <WantedIntro \/>\}/);
+  });
+
+  it("V-019: the Create button says what it starts", () => {
+    expect(enCore["nav.create"]).toBe("Post or sell");
+    expect(es["nav.create"]).toBe("Publicar o vender");
+    // Nothing else still sends people to a button called "Create" (owner: nothing stale).
+    expect(enCreateSheets["cz.howTo"]).toBe("Use the arrows to reorder. Hidden sections leave Home, the bottom bar and Post or sell. Nothing is deleted.");
+    expect(esCreateSheets["cz.howTo"]).toBe("Use las flechas para cambiar el orden. Las secciones ocultas salen de Inicio, de la barra de abajo y de Publicar o vender. No se borra nada.");
+    expect(enNewMember["home.gs.tourSub"]).toBe("See where Jobs, Declutter, Post or sell and your messages are.");
+    expect(esNewMember["home.gs.tourSub"]).toBe("Vea dónde están Trabajos, Declutter, Publicar o vender y sus mensajes.");
+  });
+
+  it("V-205: the signed-out Wanted line is plain words, styled as a link (already fixed by FTU-1305)", () => {
+    expect(enGuest["g.want.wantedPost"]).toBe("Log in to post what you’re looking for");
+    expect(enGuest["g.want.wantedPost"]).not.toMatch(/a Wanted/);
+    expect(src("src/components/declutter/DeclutterGuest.tsx")).toMatch(/className="link-standard font-semibold"[^>]*>\s*\{gw\("g\.want\.wantedPost"\)\}/);
+  });
+
+  it("FTU-0703: a new member's Browse says what Declutter is, in one muted line with no buttons, for their first 3 visits", () => {
+    localStorage.removeItem(MEMBER_INTRO_SEEN_KEY);
+    const line = enDeclBrowse["decl.memberIntro"];
+    expect(line).toMatch(/^Used things for sale from people near you in Louisiana\./);
+    expect(line).not.toMatch(/—|!/);
+    for (let visit = 1; visit <= 3; visit++) {
+      const v = show(<DeclutterMemberIntro />);
+      const p = document.querySelector("[data-declutter-member-intro]");
+      expect(p?.textContent, `visit ${visit}`).toBe(`${line} How it works`);
+      expect(p?.className).toContain("text-ds-13");
+      expect(p?.className).toContain("text-muted-foreground");
+      expect(p?.querySelectorAll("button").length).toBe(0);
+      expect(p?.querySelector("a")?.getAttribute("href")).toBe("/help#faq-declutter");
+      v.unmount();
+    }
+    show(<DeclutterMemberIntro />);
+    expect(document.querySelector("[data-declutter-member-intro]")).toBeNull();
+    // It is member Browse's top, above the strike count; the guest has GuestIntro's line (first launch 12-03).
+    expect(src("src/components/declutter/DeclutterHomeView.tsx")).toContain("top={<><DeclutterMemberIntro /><StrikeCount userId={user.id} full={false} pausedOnly /></>}");
+    expect(src("src/components/declutter/DeclutterGuestHome.tsx")).toContain('<GuestIntro at="declutter"');
+    expect(esDeclutter["decl.memberIntro"]).toBeTruthy();
+    expect(esDeclutter["decl.memberIntroHow"]).toBe("Cómo funciona");
+    localStorage.removeItem(MEMBER_INTRO_SEEN_KEY);
+  });
+});

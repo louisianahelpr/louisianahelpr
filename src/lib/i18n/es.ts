@@ -1007,4 +1007,6 @@ export const es: Record<MsgKey, string> = {
   "postJob.howItWorks": "Díganos el trabajo y cuánto va a pagar. Los Helprs son personas de la zona que hacen trabajos. Se ofrecen a hacerlo y usted elige a uno. El dinero se retiene hasta que el trabajo esté hecho.",
   "postJob.guestNote": "Llénelo ahora. Antes de publicarlo creará una cuenta gratis, y guardaremos lo que escribió.",
   "inbox.unreadNotifs": "{name}, {n} notificaciones sin leer",
+  // FTU-0292.
+  "postJob.finishLine": "Aquí está la publicación que empezó. Revísela, vuelva a agregar sus fotos si tenía, y luego siga al pago.",
 };

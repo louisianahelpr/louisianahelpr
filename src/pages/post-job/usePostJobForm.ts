@@ -1,3 +1,4 @@
+import { FINISH_POST_PARAM, isFinishLink, useOpenReviewWhenFinishLoaded } from "./finishPostLink";
 import { useFeature } from "@/hooks/useFeature";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
@@ -70,7 +71,7 @@ export function usePostJobForm() {
   // Rentals S1: an approved maintenance request (`maintenance`) too, and
   // Declutter's "Sell it for me" (`sellForMe`, src/lib/declutter/sellForMe.ts), and the moving sale's
   // "Hire a Helpr for moving day" (`movingDay`, src/lib/declutter/movingDayJob.ts).
-  const skipEntry = !!(searchParams.get(SELL_FOR_ME_PARAM) || searchParams.get("rebook") || searchParams.get("offerTo") || searchParams.get("declutterOrder") || searchParams.get("maintenance") || searchParams.get("turnover") || searchParams.get("haulAway") || searchParams.get(MATCHMAKER_PARAM) || searchParams.get(MOVING_DAY_PARAM));
+  const skipEntry = !!(searchParams.get(SELL_FOR_ME_PARAM) || searchParams.get("rebook") || searchParams.get(FINISH_POST_PARAM) || searchParams.get("offerTo") || searchParams.get("declutterOrder") || searchParams.get("maintenance") || searchParams.get("turnover") || searchParams.get("haulAway") || searchParams.get(MATCHMAKER_PARAM) || searchParams.get(MOVING_DAY_PARAM));
   const [step, setStep] = useState<Step>(skipEntry ? "form" : "entry");
   // Which form PAGE is showing: 1 the groups / a group's categories (screens 2-3 of 7), 2 Details (4),
   // 3 Price (5), 4 When and where (6); Review (7) is the checkout step. Numbers: postJobScreens.ts.
@@ -325,6 +326,7 @@ export function usePostJobForm() {
     DEFAULT_OFFER_RESPONSE_HOURS,
   );
 
+  const [finishLoaded, setFinishLoaded] = useState(false);
   // Mount/reactive side effects (platform fee, open-job preflight, rebook
   // prefill, LA smart defaults, direct-offer targeting, parish lookup,
   // debounced autosave). Extracted into useJobFormEffects; every effect and
@@ -352,6 +354,11 @@ export function usePostJobForm() {
     setIsRecurring,
     setRecurrenceInterval,
     setDateNeeded,
+    // FTU-0292: a finish link (the "Finish posting your job" notice) keeps the day and time, then opens Review.
+    setStartTime,
+    setIsFlexibleSchedule,
+    setDateWindowEnd,
+    onFinishLoaded: () => setFinishLoaded(true),
     setParish,
     setOfferToHelperId,
     setOfferToHelperName,
@@ -696,6 +703,13 @@ export function usePostJobForm() {
     }
   };
 
+  // FTU-0292: a finish link opens Review once its job loaded, through the form's own checks. It sits on When and where
+  // (3) underneath, so a day that has passed stops there with its message; Back from Review is Budget as always.
+  useOpenReviewWhenFinishLoaded(finishLoaded, () => {
+    setFormPage(3);
+    handleReview({ preventDefault: () => {} } as React.FormEvent);
+  });
+
   // F303: browser and Android Back walk the same screens (usePostStepHistory); the back arrow uses it too.
   const goBack = usePostStepHistory(postScreenDepth({ step, formPage, entryPanel, categoryGroup, skipEntry }), handlePostJobBack);
 
@@ -718,6 +732,8 @@ export function usePostJobForm() {
     finishAsGuest,
     // A3-3: FormStep opens such a link at Details once its pre-filled category lands (usePrefillOpensDetails).
     isRepost: !!searchParams.get("rebook"),
+    // FTU-0292: the post they started (not a repost): When and where and Review say so.
+    isFinishing: isFinishLink(searchParams),
     prefillOpensDetails: prefillOpensDetails(searchParams),
     // D4-7: the haul-away's items once its pre-fill loaded; Details says it is the haul-away.
     haulAwayItemIds,

@@ -15,7 +15,7 @@
  * @mutate supabase/functions/_shared/checkoutNudge.ts |     if (claim === "switch_off") return { status: "switch_off" }; |
  * @mutate supabase/functions/_shared/checkoutNudge.ts |     if (claim === "duplicate") return { status: "duplicate" }; |
  * @mutate supabase/functions/_shared/checkoutNudge.ts |     if (claimErr) return { status: "failed", error: `claim: ${claimErr.message}` }; |
- * @mutate supabase/functions/_shared/checkoutNudge.ts |   return `/post-job?rebook=${encodeURIComponent(jobId)}`; |   return "/post-job";
+ * @mutate supabase/functions/_shared/checkoutNudge.ts |   return `/post-job?finish=${encodeURIComponent(jobId)}`; |   return "/post-job";
  * @mutate supabase/functions/_shared/checkoutNudge.ts |       type: "job_update",\n      link, |       type: "job_update",\n      link: null,
  * @mutate supabase/functions/checkout-nudge-backfill/index.ts |   const denied = verifyCronSecret(req);\n  if (denied) return denied; |   const denied = null;
  * @mutate supabase/functions/checkout-nudge-backfill/index.ts | const NUDGEABLE = new Set(["unpaid", "abandoned", "failed"]); | const NUDGEABLE = new Set(["unpaid", "abandoned", "failed", "escrow"]);
@@ -80,11 +80,11 @@ describe("checkout.session.expired on an abandoned (unpaid) job", () => {
       user_id: "poster-1",
       job_id: "job-1",
       type: "job_update",
-      link: "/post-job?rebook=job-1",
+      link: "/post-job?finish=job-1",
       message: checkoutNudgeMessage("Mow the back yard"),
     });
     expect(notificationEmails.length).toBe(1);
-    expect(notificationEmails[0]).toMatchObject({ notification_id: "notif-1", user_id: "poster-1", type: "job_update", link: "/post-job?rebook=job-1" });
+    expect(notificationEmails[0]).toMatchObject({ notification_id: "notif-1", user_id: "poster-1", type: "job_update", link: "/post-job?finish=job-1" });
     // The outcome is written on the claim.
     const stamp = scenario.writes.find((w) => w.table === "job_checkout_nudges" && w.op === "update");
     expect(stamp?.payload).toMatchObject({ notification_id: "notif-1", emailed: true });
@@ -141,7 +141,7 @@ describe("checkout-nudge-backfill: ONE owner-approved job", () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ status: "sent", emailed: true });
     expect(claims()[0].args).toEqual({ p_job_id: JOB, p_user_id: "poster-9", p_session_id: null, p_owner_approved: true });
-    expect(nudgeNotice()?.payload).toMatchObject({ link: `/post-job?rebook=${JOB}` });
+    expect(nudgeNotice()?.payload).toMatchObject({ link: `/post-job?finish=${JOB}` });
     expect(notificationEmails.length).toBe(1);
   });
 

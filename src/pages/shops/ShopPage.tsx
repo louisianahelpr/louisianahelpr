@@ -4,6 +4,7 @@ import { lazyWithPreload } from "@/lib/lazyWithPreload";
 import { useFeatureStatus } from "@/hooks/useFeature";
 import { ShopsCheckFailed } from "@/components/shops/shopsUi";
 import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
 
 // SHO-156: each view is its own chunk, so a signed-out visitor never downloads the ordering and checkout code.
 // The reads start beside it (ShopPageReads), and for a member while the switch answer is still on its way.

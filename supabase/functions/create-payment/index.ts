@@ -1881,7 +1881,7 @@ serve(async (req) => {
           throw new PublicError("This job isn't in progress anymore, so it can't be paid from the Stuck Jobs list. Refresh to see where it is.");
         }
         if (job.helper_completed_at || job.poster_completed_at) {
-          throw new PublicError("Someone already marked this job done, so it isn't stuck. Use the approval list instead.");
+          throw new PublicError("This job was already marked done, so it isn't stuck. Use the approval list instead.");
         }
         if (job.has_active_dispute === true) {
           throw new PublicError("This job has an open dispute. Decide it in Disputes instead.");
@@ -2134,7 +2134,7 @@ serve(async (req) => {
           job = reread;
           // JOB-563: a done stamped while this ran means the job is no longer stuck; never answer "waiting" to an admin.
           if (stalledPay && job.status !== "completed" && (job.helper_completed_at || job.poster_completed_at)) {
-            throw new PublicError("Someone marked this job done while you were paying it. Refresh to see where it is.");
+            throw new PublicError("This job was marked done while you were paying it. Refresh to see where it is.");
           }
           const done = alreadyDone(job);
           if (done) return done;

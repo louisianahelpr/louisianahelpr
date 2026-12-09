@@ -8,6 +8,7 @@
  * @mutate src/pages/info/giftGuides/fun/SwipeGifts.tsx | {!santa && <span data-swipe-saved-where="">{W.swipeSavedWhere}</span>} |
  * @mutate src/pages/info/holidays/HolidayHub.tsx |     ...(undatedLights.length ? [{ key: "undated-lights", day: null, items: undatedLights }] : []), |
  * @mutate src/content/giftGuides.ts | "/holidays": { lead: "Louisiana Holiday Hub", title: "Christmas lights & holiday events", tint: "green" }, | "/holidays": { lead: "lights & events", title: "Louisiana Holiday Hub", tint: "green" },
+ * @mutate src/pages/info/holidays/HolidayHub.tsx | data-holiday-region-row="" | data-holiday-region-gone=""
  * @mutate src/content/printables.ts | { label: "Download free PDF (21 pages)", href: "/printables/coloring-book/christmas-coloring-book-girls.pdf" | { label: "Download", href: "/printables/coloring-book/christmas-coloring-book-girls.pdf"
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

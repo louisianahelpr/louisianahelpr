@@ -13,6 +13,7 @@ import { formatName } from "@/lib/utils";
 import { hapticLight, hapticMedium, hapticSuccess, hapticError } from "@/lib/haptics";
 import { safeStorage } from "@/lib/safeStorage";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { GUARANTEE_RULES } from "@/lib/guarantee/rules";
 import { fireSuccessMoment } from "@/lib/successMoment";
 import { trackJobCompleted } from "@/lib/jobCompletedEvent";
 import { hasRequiredProof, requiredProof } from "@/lib/photoProofPolicy";
@@ -313,7 +314,8 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
               toast(wordInLang("mny.at.toastTitle", "Want us to approve finished jobs for you?"), {
                 description: wordInLang(
                   "mny.at.toastBody",
-                  "When your Helpr marks a job done with photo proof, we approve it for you right away. You still have 48 hours to tell us if something wasn't done right. Your Helpr is paid 3 days after we approve it.",
+                  `When your Helpr marks a job done with photo proof, we approve it for you right away. On a one-Helpr job, you still have ${GUARANTEE_RULES.claimWindowHours} hours to tell us if something wasn't done right. That's the Helpr Guarantee. Your Helpr is paid 3 days after we approve it.`,
+                  { hours: GUARANTEE_RULES.claimWindowHours },
                 ),
                 duration: 10_000,
                 action: {

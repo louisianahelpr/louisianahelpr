@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { ListRow } from "@/components/ui/ListRow";
@@ -239,17 +239,30 @@ export default function PayoutHistory({ onBack }: { onBack?: () => void }) {
   const [olderState, setOlderState] = useState<"idle" | "loading" | "failed">("idle");
   const payouts = [...(stripeData?.payouts ?? []), ...(older?.rows ?? [])];
   const hasOlder = older ? older.hasMore : stripeData?.has_more === true;
+  // Q3-06 review: a refresh that brings in a new payout moves the newest-20 page by one, so the older rows read
+  // from the old page's end would skip a payout. They start over when that page changes, and a page still on its
+  // way from the old one is dropped.
+  const pageKey = `${stripeData?.payouts?.[0]?.id ?? ""}:${stripeData?.payouts?.length ?? 0}`;
+  const pageKeyRef = useRef(pageKey);
+  useEffect(() => {
+    if (pageKeyRef.current === pageKey) return;
+    pageKeyRef.current = pageKey;
+    setOlder(null);
+    setOlderState("idle");
+  }, [pageKey]);
   const showOlder = async () => {
     const last = payouts[payouts.length - 1];
     if (!last || olderState === "loading") return;
+    const at = pageKeyRef.current;
     setOlderState("loading");
     try {
       const page = await fetchOlderPayouts(last.id);
+      if (pageKeyRef.current !== at) return;
       setOlder((prev) => ({ rows: [...(prev?.rows ?? []), ...page.payouts], hasMore: page.hasMore }));
       setOlderState("idle");
     } catch (err) {
       report(err, { severity: "warning", tags: { source: "PayoutHistory.older" } });
-      setOlderState("failed");
+      if (pageKeyRef.current === at) setOlderState("failed");
     }
   };
   const open = payoutId ? payouts.find((p) => p.id === payoutId) : undefined;

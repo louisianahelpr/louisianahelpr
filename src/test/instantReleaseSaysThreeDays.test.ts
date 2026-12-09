@@ -8,7 +8,7 @@
  * Both sentences are tied to the number the payout code uses, so changing the wait
  * fails here until the words change with it.
  *
- * @mutate src/components/job-card/activityActions/useLifecycleHandlers.ts | if something wasn't done right. Your Helpr is paid 3 days after we approve it. | if something wasn't done right. Payment goes out the moment your Helpr marks done.
+ * @mutate src/components/job-card/activityActions/useLifecycleHandlers.ts | That's the Helpr Guarantee. Your Helpr is paid 3 days after we approve it.` | That's the Helpr Guarantee. Payment goes out the moment your Helpr marks done.`
  * @mutate src/pages/profile/AutoTip.tsx | That's the Helpr Guarantee. Your Helpr is paid 3 days after we approve it. | That's the Helpr Guarantee.
  * @mutate supabase/functions/_shared/escrowTiming.ts | export const STANDARD_PAYOUT_DAYS_AFTER_APPROVAL = 3; | export const STANDARD_PAYOUT_DAYS_AFTER_APPROVAL = 2;
  * @mutate supabase/functions/auto-release-payment/index.ts | const payoutTime = standardPayoutAtIso(instantIds.has(job.id) ? null : job.poster_completed_at); | const payoutTime = new Date().toISOString();

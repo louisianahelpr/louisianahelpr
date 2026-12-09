@@ -3,6 +3,7 @@ import type { useActivityActions } from "@/components/job-card/useActivityAction
 import { PaymentHeldDialog } from "@/components/job-card/PaymentHeldDialog";
 import { HelperDoneWhatNextHost } from "@/components/whatNext/HelperDoneWhatNext";
 import { optionalLazy } from "@/lib/optionalLazy";
+import { useIdentityCheckSheet, whenIdentitySheetClosed } from "@/lib/identityCheck";
 
 // Dialogs mount only on a user action, so lazy-loading keeps their subtrees
 // out of the initial chunk entirely.
@@ -29,6 +30,7 @@ export function ActivityOfferDialogs({
 }: {
   actions: ReturnType<typeof useActivityActions>;
 }) {
+  const idSheet = useIdentityCheckSheet();
   return (
     <>
       {actions.awardBlockReason && (
@@ -47,15 +49,15 @@ export function ActivityOfferDialogs({
       <PaymentHeldDialog side={actions.paymentHeldSide} who={actions.paymentHeldWho} onClose={() => actions.setPaymentHeldSide(null)} />
       {/* Owner 2026-10-25 (payout_after_hire): "You're hired. Set up payouts to get paid." FTU-0323 / FTU-0510 (fix
           queue 12-03 Q3-23): it used to be the only thing a first-time Helpr saw, so they never learned the job day.
-          When it closes, the "You're hired" steps open next. */}
+          When it closes, the "You're hired" steps open next; after its Verify, only once the ID sheet is closed (JOB-176). */}
       {actions.hiredPayout?.open && (
         <Suspense fallback={null}>
-          <HiredPayoutSetupDialog open onOpenChange={(o) => { if (!o) { actions.hiredPayout?.close(); actions.setPaymentHeldSide("helpr"); } }} />
+          <HiredPayoutSetupDialog open onOpenChange={(o) => { if (!o) { actions.hiredPayout?.close(); whenIdentitySheetClosed(() => actions.setPaymentHeldSide("helpr")); } }} />
         </Suspense>
       )}
       {/* Owner-approved 2026-10-27: the one-time "Add your phone" ask at a Helpr's FIRST hire (the server decides),
-          never on top of another of these pop-ups. */}
-      {!actions.awardBlockReason && !actions.paymentHeldSide && !actions.hiredPayout?.open && (
+          never on top of another of these pop-ups, the ID sheet included. */}
+      {!actions.awardBlockReason && !actions.paymentHeldSide && !actions.hiredPayout?.open && !idSheet.open && (
         <Suspense fallback={null}>
           <SmsPhonePrompt moment="first_hire" />
         </Suspense>

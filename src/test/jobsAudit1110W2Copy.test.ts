@@ -46,7 +46,7 @@
  * F265a (review window): Jobs settings said instant release skips a "24-hour review" while the job page's guarantee
  * names 48 hours. They are two different windows; the line now names both so they no longer read as a contradiction.
  * V-333 (12-07): the approval is "right away" and the guarantee's 48 hours are named once, with what it is for.
- * @mutate src/pages/profile/AutoTip.tsx | You still have 48 hours to tell us if something wasn't done right. | Your Helpr is paid later.
+ * @mutate src/pages/profile/AutoTip.tsx | On a one-Helpr job, you still have ${GUARANTEE_RULES.claimWindowHours} hours to tell us if something wasn't done right. | Your Helpr is paid later.
  *
  * F289: the Applicants sheet named two cut-offs on one day ("by Sun, Nov 15, 10:00 AM" then "If nobody is hired by
  * Sun, Nov 15, 12:28 PM, the job closes"). When the close is on the pick-by's day, the second line now says "by then".
@@ -143,7 +143,7 @@ describe("audit 11-10 W2: Jobs in-app copy", () => {
 
   it("F265a: instant release names both windows (approved right away, 48-hour guarantee)", () => {
     const src = read("src/pages/profile/AutoTip.tsx");
-    expect(src).toContain("we approve it for you right away. You still have 48 hours to tell us if something wasn't done right. That's the Helpr Guarantee.");
+    expect(src).toContain("we approve it for you right away. On a one-Helpr job, you still have ${GUARANTEE_RULES.claimWindowHours} hours to tell us if something wasn't done right. That's the Helpr Guarantee.");
     expect(src).not.toContain("no 24-hour review");
   });
   // F289: one cut-off per day. Sat Nov 16 2058 9:00 AM CST start, close 12:28 PM the same Louisiana day.

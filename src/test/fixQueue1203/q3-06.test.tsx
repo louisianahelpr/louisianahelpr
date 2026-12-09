@@ -132,7 +132,8 @@ describe("Q3-06", () => {
     const sw = await screen.findByRole("switch", { name: "Approve finished jobs for me" });
     const desc = document.getElementById(sw.getAttribute("aria-describedby") ?? "")?.textContent ?? "";
     expect(desc).toContain("we approve it for you right away");
-    expect(desc).toContain("You still have 48 hours to tell us if something wasn't done right. That's the Helpr Guarantee.");
+    // Q3-06 review 2: scoped the way the terms scope the guarantee (one-Helpr jobs), window from GUARANTEE_RULES.
+    expect(desc).toContain("On a one-Helpr job, you still have 48 hours to tell us if something wasn't done right. That's the Helpr Guarantee.");
     expect(desc).not.toMatch(/instant|24-hour/i);
     expect(screen.queryByText(/Instant release/i)).toBeNull();
     const toast = code("src/components/job-card/activityActions/useLifecycleHandlers.ts");

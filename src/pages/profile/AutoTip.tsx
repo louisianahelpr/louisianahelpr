@@ -14,6 +14,7 @@ import { formatPrice, formatPriceExact } from "@/lib/format";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { centsLabel, tipQuoteForDollars } from "@/components/TipCostBreakdown";
+import { GUARANTEE_RULES } from "@/lib/guarantee/rules";
 
 type Mode = "off" | "percent" | "fixed";
 
@@ -39,10 +40,11 @@ const UNIT_MARK =
 const INVALID_FIELD = "border-[hsl(var(--burnt-sienna)/0.6)]";
 
 /** V-333 / FTU-0431: what the switch does for the poster, what the Helpr Guarantee is, and when the Helpr is paid
- *  (instantReleaseSaysThreeDays.test.ts ties that to the payout code). No "instant", no stacked wait times. */
+ *  (instantReleaseSaysThreeDays.test.ts ties that to the payout code). No "instant", no stacked wait times.
+ *  The guarantee is scoped the way the terms scope it (one-Helpr jobs, promiseCopy.ts), with the terms' window. */
 const INSTANT_RELEASE_TITLE = "Approve finished jobs for me";
 const INSTANT_RELEASE_DESC =
-  "When your Helpr marks the job done with photo proof, we approve it for you right away. You still have 48 hours to tell us if something wasn't done right. That's the Helpr Guarantee. Your Helpr is paid 3 days after we approve it.";
+  `When your Helpr marks the job done with photo proof, we approve it for you right away. On a one-Helpr job, you still have ${GUARANTEE_RULES.claimWindowHours} hours to tell us if something wasn't done right. That's the Helpr Guarantee. Your Helpr is paid 3 days after we approve it.`;
 
 /** The $150 worked example for a tip setting: null when the amount is not a valid one. */
 function tipExample(mode: Mode, amount: number | null, cap: number | null) {
@@ -529,7 +531,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
               {wordInLang("mny.at.instantTitle", INSTANT_RELEASE_TITLE)}
             </h2>
             <p id="instant-release-desc" className="font-sans text-ds-12 leading-snug text-muted-foreground">
-              {wordInLang("mny.at.instantDesc", INSTANT_RELEASE_DESC)}
+              {wordInLang("mny.at.instantDesc", INSTANT_RELEASE_DESC, { hours: GUARANTEE_RULES.claimWindowHours })}
             </p>
           </div>
           <Switch

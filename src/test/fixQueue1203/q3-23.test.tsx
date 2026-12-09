@@ -20,7 +20,7 @@
  * @mutate src/components/dashboard/EmptyFeedActions.tsx | secondary={{ label: wordInLang("jh.empty.notifyWhenLands", "Notify me when one lands"), | secondary={{ label: "Notify me when one lands",
  * @mutate src/components/reviewPanel/reviewLiveNow.ts | wordInLang("rv.sentHeld", "Review sent. They'll see it once they review you too, or in 14 days.") | "Review sent. They'll see it once they review you too, or in 14 days."
  * @mutate src/lib/helpSuggestions.ts | helpQuestionAnchor("Finding Work", 1) | helpQuestionAnchor("Finding Work", 0)
- * @mutate src/components/job-card/ActivityOfferDialogs.tsx | { actions.hiredPayout?.close(); actions.setPaymentHeldSide("helpr"); } | { actions.hiredPayout?.close(); }
+ * @mutate src/components/job-card/ActivityOfferDialogs.tsx | { actions.hiredPayout?.close(); whenIdentitySheetClosed(() => actions.setPaymentHeldSide("helpr")); } | { actions.hiredPayout?.close(); }
  * @mutate src/components/job-card/ActivityEmptyState.tsx | : wordInLang("jw.emptyWorkingTitle", "You haven't applied to any jobs yet")) | : "No jobs yet")
  * @mutate src/components/job-card/jobStatusLine.ts |   applied: (n) => inLang("cl.hn.applied", `Waiting for ${n} to pick a Helpr`, { name: n }), |   applied: (n) => `${n} hasn't replied yet`,
  * @mutate src/components/tracker/jobNextStep.ts |     if (o.noShowRepostedOn != null && o.noShowStartPassed) return | if (false) return

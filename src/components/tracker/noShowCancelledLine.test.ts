@@ -6,7 +6,7 @@
  *
  * @mutate src/components/tracker/jobProgressState.ts |   const noShowFull = poster && !!job.no_show_reported_at && job.is_group_job !== true && !job.helper_confirmed_at; |   const noShowFull = false;
  * @mutate src/components/tracker/jobProgressState.ts | && job.is_group_job !== true && !job.helper_confirmed_at; | ;
- * @mutate src/pages/jobs/jobPage/useJobPage.ts | revision_acceptance_deadline, no_show_reported_at"; | revision_acceptance_deadline";
+ * @mutate src/pages/jobs/jobPage/useJobPage.ts | revision_acceptance_deadline, no_show_reported_at, estimated_hours"; | revision_acceptance_deadline, estimated_hours";
  */
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";

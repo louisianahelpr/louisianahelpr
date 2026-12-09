@@ -28,6 +28,8 @@ import "@/lib/i18n/enDeclBrowse";
 const DeclutterBrowse = lazy(() => loadModule(() => import("./DeclutterBrowseView")).then((m) => (m ? { default: m.DeclutterBrowse } : untilReload())));
 // First launch 12-03: the text "How it works" after the end card, loaded after the list (its own small chunk). Optional
 // (review 12-03): a failed load draws nothing rather than putting the error screen over the whole of guest Declutter.
+// FTU-1266: a guest's Deliver for pay link shows the Deliver explainer on top (its own chunk, only for that link).
+const GuestDeliverIntroLazy = optionalLazy(() => import("./GuestDeliverIntro").then((m) => ({ default: m.GuestDeliverIntro })), "GuestDeliverIntro");
 const GuestHowItWorksLazy = optionalLazy(() => import("@/components/sections/GuestHowItWorks").then((m) => ({ default: m.GuestHowItWorks })), "GuestHowItWorks");
 
 /**
@@ -66,6 +68,7 @@ export function DeclutterGuestHome() {
   // (browseStateFromParams), with one plain line saying so. No sign-up words (owner 11-27).
   const [params] = useSearchParams();
   const freeLink = params.get("tab") === "free" || params.get("free") === "1";
+  const deliverLink = params.get("tab") === "deliver" || params.get("view") === "deliver";
   // Owner 11-20 (site polish A3): a guest has Browse alone, so a lone "Browse 41" tab read as a tab row of one. The row
   // says "41 items" plainly (nothing while the list loads), with the same search and Filters at its end.
   const chrome = (browse: DeclutterBrowseHeader): DeclutterChrome => desktop ? {
@@ -105,6 +108,7 @@ export function DeclutterGuestHome() {
         // The top sits in SectionScreen's gap-4 column, and Browse's zero-height results anchor after it adds a second
         // gap; the wrapper's -mb-4 takes that one back, so the photos sit where the skeleton draws them (one gap).
         top={<div className="flex flex-col gap-4 -mb-4">{!desktop && <GuestIntro at="declutter" inGapColumn />}<DeclutterGuestBrowseJoin />
+          {deliverLink && <Suspense fallback={null}><GuestDeliverIntroLazy /></Suspense>}
           {freeLink && <p className="text-ds-13 text-muted-foreground" data-guest-free-line="">{t("decl.guestFreeLine")}</p>}</div>}
         after={<GuestHowItWorksLazy at="declutter" links={!siteBar} oneLine={desktop} />}
       />

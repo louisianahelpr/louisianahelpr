@@ -15,10 +15,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { formatPrice } from "@/lib/declutter/distance";
 import { userFacingError } from "@/lib/userFacingError";
 import { approveManagerDraft, fetchWaitingDrafts, sendManagerDraftBack, useMyManagerGrants } from "@/lib/declutter/managerMode";
-import { TaxStatementsCheck } from "./declutterUi";
+import { ApprovalStatements } from "./ApprovalStatements";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { ApprovePickupTimesRow, useApprovePickupTimes } from "./ApprovePickupTimes";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enListForSeller";
 
 const WAITING_DRAFTS_KEY = ["declutter", "manager-waiting"] as const;
 
@@ -27,7 +29,8 @@ export default function ManagerWaitingForOk({ userId }: { userId: string }) {
   const [ticked, setTicked] = useState(false);
   const [noteFor, setNoteFor] = useState<string | null>(null);
   const [note, setNote] = useState("");
-  const { data: rows = [] } = useQuery({ queryKey: [...WAITING_DRAFTS_KEY, userId], queryFn: () => fetchWaitingDrafts(userId) });
+  const waiting = useQuery({ queryKey: [...WAITING_DRAFTS_KEY, userId], queryFn: () => fetchWaitingDrafts(userId) });
+  const rows = waiting.data ?? [];
   const grants = useMyManagerGrants();
   const manager = (grants.data ?? []).find((g) => g.role === "seller" && g.status === "active")?.manager_first_name || "Your manager";
 
@@ -48,6 +51,8 @@ export default function ManagerWaitingForOk({ userId }: { userId: string }) {
     onError: (e: unknown) => toast(userFacingError(e, "We couldn't send that back. Try again.")),
   });
 
+  // DEC-537: a failed read used to hide the card silently.
+  if (waiting.isError) return <ErrorState variant="inline" title={t("lfs.ap.loadFailed")} onRetry={() => void waiting.refetch()} />;
   if (rows.length === 0) return null;
   const busy = approve.isPending || sendBack.isPending;
 
@@ -56,8 +61,10 @@ export default function ManagerWaitingForOk({ userId }: { userId: string }) {
       <h2 id="manager-waiting-title" className="text-base font-semibold">Waiting for your OK</h2>
       {/* NextStep: what the seller does now. */}
       <p className="mt-1 text-ds-13 text-muted-foreground" data-next-step="">
-        {rows.length === 1 ? t("dsl.mgr.sentOne", { manager }) : t("dsl.mgr.sentMany", { manager, n: rows.length })} Next: {ticked ? "" : "tick the statements below, then "}approve to put {rows.length === 1 ? "it" : "each"} on sale, or send it back with a note.
+        {rows.length === 1 ? t("dsl.mgr.sentOne", { manager }) : t("dsl.mgr.sentMany", { manager, n: rows.length })} Next: {ticked ? "" : "tick the statements above, then "}approve to put {rows.length === 1 ? "it" : "each"} on sale, or send it back with a note.
       </p>
+      {/* DEC-537: the same statements block as ListedForYouCard, above the rows. */}
+      <ApprovalStatements id="manager-waiting-tax" checked={ticked} onChange={setTicked} free={rows.every((r) => r.price_cents === 0)} />
       <ul className="mt-3 divide-y divide-border">
         {rows.map((r) => (
           <li key={r.item_id} className="py-3" data-waiting-draft={r.item_id}>
@@ -89,9 +96,6 @@ export default function ManagerWaitingForOk({ userId }: { userId: string }) {
         ))}
       </ul>
       <ApprovePickupTimesRow p={times} id="manager-waiting" />
-      <div className="mt-3 rounded-2xl bg-muted/50 p-3">
-        <TaxStatementsCheck id="manager-waiting-tax" checked={ticked} onChange={setTicked} />
-      </div>
     </section>
   );
 }

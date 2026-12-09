@@ -47,4 +47,7 @@ export const esMoneyTiles: Record<keyof typeof enMoneyTiles, string> = {
   "mt.salesAfterHandover": "De {items}. Cada una sale después de su entrega.",
   "mt.saleItemsMore": "{item} y {n} más",
   "mt.yourSale": "su venta de Declutter",
+  "mt.headingToBank": "Va a su banco",
+  "mt.nothingHeading": "Todavía no hay nada yendo a su banco",
+  "mt.headingNote": "Dinero de trabajos terminados, en camino a su cuenta de banco.",
 };

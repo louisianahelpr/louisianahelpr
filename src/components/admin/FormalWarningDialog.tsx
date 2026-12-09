@@ -6,7 +6,7 @@
 // trail without escalating to the next tier — useful when they've
 // spoken to the user and decided it's a genuine one-time mistake.
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
   Dialog,
@@ -27,6 +27,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import { confirmConsequential } from "@/lib/toastPolicy";
+import { formalWarningToast, type FormalWarningResult } from "./adminActionToasts";
 import { formatName } from "@/lib/utils";
 import type { Database } from "@/integrations/supabase/types";
 import { userFacingError } from "@/lib/userFacingError";
@@ -41,6 +43,18 @@ interface FormalWarningDialogProps {
   onSuccess?: () => void;
 }
 
+/**
+ * FTU-1638: what the next strike does, named before the admin presses it. The
+ * server counts every warning and final_warning row (automatic ones too), so
+ * the dialog reads the same count.
+ */
+export function strikeOutcome(onRecord: number): { line: string; button: string } {
+  const next = onRecord + 1;
+  if (next >= 3) return { line: `This will be strike ${next}: a 7-day suspension.`, button: `Issue strike ${next}: suspend 7 days` };
+  if (next === 2) return { line: "This will be strike 2: the final warning banner goes on.", button: "Issue strike 2: final warning" };
+  return { line: "This will be strike 1: a warning.", button: "Issue strike 1" };
+}
+
 export function FormalWarningDialog({ profile, onClose, onSuccess }: FormalWarningDialogProps) {
   const [category, setCategory] = useState("conduct");
   const [note, setNote] = useState("");
@@ -48,6 +62,24 @@ export function FormalWarningDialog({ profile, onClose, onSuccess }: FormalWarni
   const [busy, setBusy] = useState(false);
   // `busy` is state: two clicks in one frame both read false. The ref sees the first.
   const inFlight = useRef(false);
+  // null = loading, "error" = couldn't read (the server still fails closed).
+  const [onRecord, setOnRecord] = useState<number | null | "error">(null);
+  const userId = profile?.user_id ?? null;
+  useEffect(() => {
+    if (!userId) return;
+    let live = true;
+    setOnRecord(null);
+    void (async () => {
+      const { count, error } = await supabase
+        .from("user_violations")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", userId)
+        .in("action_taken", ["warning", "final_warning"]);
+      if (live) setOnRecord(error ? "error" : count ?? 0);
+    })();
+    return () => { live = false; };
+  }, [userId]);
+  const outcome = typeof onRecord === "number" ? strikeOutcome(onRecord) : null;
 
   const handleClose = () => {
     if (busy) return;
@@ -67,7 +99,7 @@ export function FormalWarningDialog({ profile, onClose, onSuccess }: FormalWarni
     inFlight.current = true;
     setBusy(true);
     try {
-      const { error } = await supabase.functions.invoke("admin-user-actions", {
+      const { data, error } = await supabase.functions.invoke("admin-user-actions", {
         body: {
           action: "formal_warning",
           userId: profile.user_id,
@@ -77,6 +109,8 @@ export function FormalWarningDialog({ profile, onClose, onSuccess }: FormalWarni
         },
       });
       if (error) throw await functionInvokeError(error);
+      // FTU-1639: the strike number, what it did, and whether the email went.
+      confirmConsequential(formalWarningToast(data as FormalWarningResult | null));
       setCategory("conduct");
       setNote("");
       setBypass(false);
@@ -94,13 +128,22 @@ export function FormalWarningDialog({ profile, onClose, onSuccess }: FormalWarni
     <Dialog open={!!profile} onOpenChange={(open) => !open && handleClose()}>
       <DialogContent>
         <DialogHero
-          title="Issue manual strike"
+          title="Formal warning"
         />
         <div className="space-y-5">
           <DialogBody>
             <p>
               Per the Repeat Offender Policy: <strong>1st</strong> = warning, <strong>2nd</strong> = final warning banner, <strong>3rd</strong> = 7-day suspension.
               This logs a strike, emails {formatName(profile?.full_name)}, and adds it to their violation history.
+            </p>
+            <p className="font-medium text-foreground">
+              {onRecord === null
+                ? "Checking their strikes…"
+                : onRecord === "error"
+                  ? "Their strike count didn't come through. The server still checks it before anything is saved."
+                  : bypass
+                    ? `On record: ${onRecord} strike${onRecord === 1 ? "" : "s"}. No strike is added.`
+                    : `On record: ${onRecord} strike${onRecord === 1 ? "" : "s"}. ${outcome?.line ?? ""}`}
             </p>
           </DialogBody>
           {banned && (
@@ -141,9 +184,9 @@ export function FormalWarningDialog({ profile, onClose, onSuccess }: FormalWarni
               className="mt-0.5 shrink-0"
             />
             <div className="space-y-1 min-w-0">
-              <p className="text-ds-11 font-medium text-foreground">Bypass next strike (one-time courtesy)</p>
+              <p className="text-ds-11 font-medium text-foreground">Warn without a strike (one-time courtesy)</p>
               <p className="text-ds-11 text-muted-foreground leading-relaxed">
-                Logs the warning but does NOT escalate to the next tier. Use when you've spoken to them and decided this is a genuine one-time mistake.
+                Sends your note as a warning but adds no strike, so their count stays where it is. Use when you've talked to them and it was a one-time mistake.
               </p>
             </div>
           </label>
@@ -162,7 +205,7 @@ export function FormalWarningDialog({ profile, onClose, onSuccess }: FormalWarni
             onClick={submit}
             disabled={busy || !note.trim() || banned}
           >
-            {busy ? "Issuing…" : bypass ? "Issue (No Escalation)" : "Issue Strike"}
+            {busy ? "Issuing…" : bypass ? "Send warning, no strike" : outcome?.button ?? "Issue strike"}
           </DialogPrimaryAction>
         </DialogFooter>
       </DialogContent>

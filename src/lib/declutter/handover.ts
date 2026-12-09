@@ -446,6 +446,17 @@ export async function fetchIReviewed(orderId: string): Promise<boolean | null> {
   return rpcData(res, (e) => rpcErrorMessage("declutter_i_reviewed", e)) === true;
 }
 
+/**
+ * Q4-34 DEC-505: once the caller has reviewed, has the other side reviewed this order too (declutter_both_reviewed,
+ * 20261208035019)? Both reviews then show at once, before the 14 days. False until the caller's own review is in, so it
+ * never tells anyone the other side reviewed first (the blind rule). Null while that migration has not reached prod.
+ */
+export async function fetchBothReviewed(orderId: string): Promise<boolean | null> {
+  const res = await supabase.rpc("declutter_both_reviewed", { p_order_id: orderId });
+  if (res.error && isMissingRpcNamed(res.error, "declutter_both_reviewed")) return null;
+  return rpcData(res, (e) => rpcErrorMessage("declutter_both_reviewed", e)) === true;
+}
+
 export async function leaveReview(
   orderId: string,
   stars: number,

@@ -31,9 +31,9 @@ import { getLang } from "@/lib/i18n/language";
 const EXACT: Record<string, string> = {
   "Already applied to this job": "You've already applied to this job.",
   // Two engines, one sentence. `apply_to_job` raises the prose version below;
-  // the BEFORE INSERT trigger raises the terse code (20260921190002, guard C3),
-  // and the trigger is what refuses the client's direct-INSERT fallback path
-  // (useApplyFlow's PGRST202 branch) and any raw PostgREST call. Which engine
+  // the BEFORE INSERT trigger raises the terse code (20260921190002, guard C3)
+  // for any raw PostgREST insert (the app's direct-INSERT fallback is gone,
+  // Q1009; apply_to_job is the only path). Which engine
   // answered is not something the helper can act on, so both resolve to the
   // same line — the same reasoning as the daily-limit prefix below.
   "Cannot apply to your own job": "You can't apply to your own post.",
@@ -101,6 +101,8 @@ const EXACT: Record<string, string> = {
   suggestion_not_allowed: "This job keeps one time for everyone, so a different time can't be suggested.",
   suggestion_date_invalid: "Pick a day from today to 90 days out for the time you suggest.",
   suggestion_same_as_job: "That's the job's own day and time. Choose \"Yes, that works\" instead.",
+  // JOB-135 (12-03): apply refuses a suggested start under 2 hours away (20261208001500), the hire's own floor.
+  suggestion_too_soon: "Pick a time at least 2 hours from now.",
   // The same refusal told to anyone but the member (a poster seating or
   // hiring a minor, a server finishing an accept): it never names the age.
   helper_unavailable: "This job isn't available to you.",
@@ -110,13 +112,13 @@ const EXACT: Record<string, string> = {
     "Your account can't apply to jobs right now. Check your email or your profile for details.",
   // FTU-1658: block_shadowbanned_applications (an admin's "Restrict applications"). Its own words said "try again
   // later", which invites retrying all day; this one says it won't work and who to ask.
-  // Kept as a fallback for the sentence the trigger raised before 20261208001000.
+  // Kept as a fallback for the sentence the trigger raised before 20261209120500.
   "Your account is temporarily restricted. Please try again later.":
     "You can't apply to jobs for now. Questions? Message our team from Help.",
 };
 
 /**
- * FTU-1658: block_shadowbanned_applications (20261208001000) raises
+ * FTU-1658: block_shadowbanned_applications (20261209120500) raises
  * 'applications_paused' with the restriction's end (ISO, UTC) in DETAIL. The
  * Helpr reads the end in Central time, in their own language. A missing or
  * unreadable DETAIL still gets a sentence, just without the date.
@@ -170,8 +172,8 @@ export function resolveApplyErrorCopy(message: string | null | undefined, detail
 
 /**
  * The server saying this helper already has an application on this job:
- * apply_to_job's RAISE, or UNIQUE(job_id, helper_id) (23505) refusing the
- * direct-INSERT fallback. useApplyFlow reads it as SUCCESS when the previous
+ * apply_to_job's RAISE, or UNIQUE(job_id, helper_id) (23505) if a racing
+ * insert reaches the index. useApplyFlow reads it as SUCCESS when the previous
  * attempt's outcome was unknown (Q269): a lost response, then a retry.
  */
 export function isAlreadyAppliedRefusal(err: unknown): boolean {

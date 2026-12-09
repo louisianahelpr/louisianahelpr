@@ -22,7 +22,7 @@ import { talkTime } from "@/lib/declutter/talkTime";
 import { UNREAD_MARK } from "@/components/messages/ConversationRow";
 import { rowAge } from "@/components/messages/rowAge";
 import "@/lib/i18n/enMessages";
-import { t as tr } from "@/lib/i18n/language";
+import { t as tr, useLanguage } from "@/lib/i18n/language";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { blockShopTalkOther, fetchMyShopTalks, fetchShopTalk, markShopTalkRead, MY_SHOP_TALKS_KEY, openShopOrderTalk, openShopRequestTalk, openShopTalk, sendShopTalkMessage, type ShopTalkView } from "@/lib/shops/talk";
 import { focusSheetItself } from "@/components/declutter/focusSheetItself";
@@ -59,21 +59,22 @@ function useTalkParam() {
  * hidden, off Helpr, the owner's standing) and keeps the plain line for a block, which is never named.
  */
 export function closedChatText(t: Pick<ShopTalkView, "side" | "shop_off">): string {
-  if (!t.shop_off) return "This chat is closed. You can still read it.";
+  if (!t.shop_off) return tr("msg.shop.closedRead");
   return t.side === "buyer"
-    ? "This shop isn't on Helpr right now, so the chat is closed. You can still read it."
-    : "Your shop isn't showing on Helpr right now, so the chat is closed. You can still read it.";
+    ? tr("msg.shop.closedShopOff")
+    : tr("msg.shop.closedMineOff");
 }
 
 /** A member's "Message" button on a shop's page: opens (or makes) their thread with the shop. */
 export function ShopMessageButton({ shopId }: { shopId: string }) {
+  useLanguage();
   const [, setTalk] = useTalkParam();
   const open = useMutation({ mutationFn: () => openShopTalk(shopId), onSuccess: (id) => setTalk(id) });
   return (
     <div className="space-y-1">
       <Button type="button" variant="outline" className="rounded-full" disabled={open.isPending} onClick={() => open.mutate()}>
         <MessageCircle className="mr-1.5 h-4 w-4" aria-hidden />
-        Message
+        {tr("msg.shop.messageBtn")}
       </Button>
       {open.isError && <p role="alert" className="text-ds-13 text-destructive-ink">{shopsErrorMessage(open.error)}</p>}
     </div>
@@ -85,6 +86,7 @@ export function ShopMessageButton({ shopId }: { shopId: string }) {
  * opens the same one thread per shop and member as the shop page's Message, over the orders screen (?talk=).
  */
 export function ShopOrderMessageButton({ orderId, requestId, side }: { orderId?: string; requestId?: string; side: "buyer" | "shop" }) {
+  useLanguage();
   const [, setTalk] = useTalkParam();
   // S2-018 (Shops audit 2): a custom request's card opens the same thread (shops_open_request_talk), so either side
   // can ask a question before a price is sent or ordered.
@@ -96,7 +98,7 @@ export function ShopOrderMessageButton({ orderId, requestId, side }: { orderId?:
     <div className="space-y-1" data-shop-order-message="">
       <Button type="button" variant="outline" size="sm" className="rounded-full" disabled={open.isPending} onClick={() => open.mutate()}>
         <MessageCircle className="mr-1.5 h-4 w-4" aria-hidden />
-        {side === "buyer" ? "Message the shop" : "Message the buyer"}
+        {side === "buyer" ? tr("msg.shop.messageShop") : tr("msg.shop.messageBuyer")}
       </Button>
       {open.isError && <p role="alert" className="text-ds-13 text-destructive-ink">{shopsErrorMessage(open.error)}</p>}
     </div>
@@ -105,17 +107,18 @@ export function ShopOrderMessageButton({ orderId, requestId, side }: { orderId?:
 
 /** The owner's threads on their own shop page. */
 export function ShopTalksCard() {
+  useLanguage();
   const [, setTalk] = useTalkParam();
   const talks = useQuery({ queryKey: MY_SHOP_TALKS_KEY, queryFn: fetchMyShopTalks });
   const mine = (talks.data ?? []).filter((t) => t.side === "shop");
   return (
-    <ShopCard id="shop-messages" title="Messages">
+    <ShopCard id="shop-messages" title={tr("msg.shop.cardTitle")}>
       {talks.isError ? (
-        <ErrorState variant="inline" title="We couldn't load your messages." body={shopsErrorMessage(talks.error)} onRetry={() => void talks.refetch()} />
+        <ErrorState variant="inline" title={tr("msg.shop.loadFailed")} body={shopsErrorMessage(talks.error)} onRetry={() => void talks.refetch()} />
       ) : talks.isPending ? (
-        <p className="text-ds-13 text-muted-foreground" role="status">Loading…</p>
+        <p className="text-ds-13 text-muted-foreground" role="status">{tr("msg.shop.loading")}</p>
       ) : mine.length === 0 ? (
-        <p className="text-ds-13 text-muted-foreground">When a shopper messages your shop, the chat shows up here.</p>
+        <p className="text-ds-13 text-muted-foreground">{tr("msg.shop.ownerEmpty")}</p>
       ) : (
         <ul className="divide-y divide-border" data-shop-talks="">
           {mine.map((t) => (
@@ -148,10 +151,11 @@ export function ShopTalkFromLink() {
 export function shopTalkTitle(t: Pick<ShopTalkView, "side" | "other_label"> | undefined): string {
   if (!t) return tr("msg.shop.loadingTitle");
   if (t.side === "shop" && t.other_label === "A shopper") return tr("msg.shop.thisShopper");
-  return `Message ${t.other_label}`;
+  return tr("msg.shop.titleTo", { name: t.other_label });
 }
 
 function ShopTalkSheet({ talkId, onClose, initialDraft = "", quote = false }: { talkId: string; onClose: () => void; initialDraft?: string; quote?: boolean }) {
+  useLanguage();
   const webDesktop = useIsWebDesktop();
   const qc = useQueryClient();
   const key = ["shops", "talk", talkId] as const;
@@ -225,7 +229,7 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "", quote = false }: { 
     if (seenNewest.current === undefined) { seenNewest.current = last?.id ?? null; return; }
     if (!last || last.id === seenNewest.current) return;
     seenNewest.current = last.id;
-    if (!last.mine) setAnnounce(`New message from ${t.other_label}: ${last.body}`);
+    if (!last.mine) setAnnounce(tr("msg.shop.newFrom", { name: t.other_label, body: last.body }));
   }, [t]);
   return (
     <Sheet open onOpenChange={(o) => { if (!o) onClose(); }}>
@@ -234,15 +238,15 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "", quote = false }: { 
         {/* S2-036: the title and the reply box stay put; only the middle (note + messages) scrolls. */}
         <SheetHero title={t ? shopTalkTitle(t) : tr("msg.shop.loadingTitle")} />
         {talk.isError ? (
-          <ErrorState variant="inline" title="We couldn't load this chat." body={shopsErrorMessage(talk.error)} onRetry={() => void talk.refetch()} />
+          <ErrorState variant="inline" title={tr("msg.shop.chatFailed")} body={shopsErrorMessage(talk.error)} onRetry={() => void talk.refetch()} />
         ) : talk.isPending || !t ? (
-          <p className="mt-2 text-ds-14 text-muted-foreground">Loading…</p>
+          <p className="mt-2 text-ds-14 text-muted-foreground">{tr("msg.shop.loading")}</p>
         ) : (
           <>
           <div ref={listRef} className="mt-2 min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain" data-shop-talk-scroll="">
             <div className="flex items-start gap-1">
               <p className="min-w-0 flex-1 rounded-xl px-3 py-2 text-ds-13 text-foreground" style={{ background: "hsl(var(--burnt-sienna) / 0.08)" }}>
-                Only you and {t.side === "buyer" ? "the shop" : "this shopper"} can read this. Keep phone numbers, emails and payment out of the chat.
+                {t.side === "buyer" ? tr("msg.shop.privacyBuyer") : tr("msg.shop.privacyShop")}
               </p>
               {open && <ShopTalkMenu name={blockName(t)} onBlock={() => setBlocking(true)} />}
             </div>
@@ -252,23 +256,23 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "", quote = false }: { 
               </p>
             )}
             <p className="sr-only" aria-live="polite" data-shop-talk-live="">{announce}</p>
-            <ol className="space-y-2" aria-label="Messages">
+            <ol className="space-y-2" aria-label={tr("msg.shop.listLabel")}>
               {t.messages.length === 0 && (
                 <li className="text-ds-13 text-muted-foreground" data-shop-talk-empty="">
-                  {t.side === "shop" ? tr("msg.shop.emptyShopSide") : "No messages yet. Ask about an item, an order or a pickup time."}
+                  {t.side === "shop" ? tr("msg.shop.emptyShopSide") : tr("msg.shop.emptyBuyerSide")}
                 </li>
               )}
               {t.messages.map((m) => (
                 <li key={m.id} className={`flex ${m.mine ? "justify-end" : "justify-start"}`}>
                   <div className={`max-w-[85%] rounded-2xl px-3 py-2 ${m.mine ? "bg-[hsl(var(--bark)/0.1)]" : "border border-border bg-card"}`}>
-                    <p className="text-ds-12 font-semibold text-muted-foreground">{m.mine ? "You" : t.other_label} · {talkTime(m.created_at)}</p>
+                    <p className="text-ds-12 font-semibold text-muted-foreground">{m.mine ? tr("msg.shop.you") : t.other_label} · {talkTime(m.created_at)}</p>
                     <p className="whitespace-pre-wrap break-words text-ds-14 text-foreground">{m.body}</p>
                     {!m.mine && (
                       <Button type="button" variant="ghost" size="sm" data-report-shop-talk-message=""
                         className="mt-0.5 gap-1 px-1 text-ds-11 font-normal tracking-normal text-muted-foreground [&_svg]:size-3"
-                        aria-label={`Report this message from ${t.other_label}`} onClick={() => setReporting(m.id)}>
+                        aria-label={tr("msg.shop.reportFrom", { name: t.other_label })} onClick={() => setReporting(m.id)}>
                         <Flag className="h-3 w-3" aria-hidden />
-                        Report
+                        {tr("msg.shop.report")}
                       </Button>
                     )}
                   </div>
@@ -278,7 +282,7 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "", quote = false }: { 
           </div>
             {open && (
               <form id={formId} className="mt-3 shrink-0 space-y-2" onSubmit={(e) => { e.preventDefault(); if (draft.trim()) send.mutate(); }}>
-                <label htmlFor={`shop-talk-${talkId}`} className="block text-ds-13 font-medium">Message</label>
+                <label htmlFor={`shop-talk-${talkId}`} className="block text-ds-13 font-medium">{tr("msg.shop.boxLabel")}</label>
                 <Textarea ref={boxRef} id={`shop-talk-${talkId}`} className="min-h-16 w-full rounded-xl border border-input bg-background px-3 py-2 text-ds-14"
                   maxLength={1000} value={draft} onChange={(e) => { setDraft(e.target.value); setRefusal(null); }}
                   aria-invalid={refusal ? true : undefined}
@@ -294,10 +298,10 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "", quote = false }: { 
           </>
         )}
         <SheetFooter className="mt-4 shrink-0">
-          <SheetSecondaryAction onClick={onClose}>Close</SheetSecondaryAction>
+          <SheetSecondaryAction onClick={onClose}>{tr("msg.shop.close")}</SheetSecondaryAction>
           {open && (
             <SheetPrimaryAction type="submit" form={formId} disabled={send.isPending || draft.trim().length === 0}>
-              {send.isPending ? "Sending…" : "Send"}
+              {send.isPending ? tr("msg.shop.sending") : tr("msg.shop.send")}
             </SheetPrimaryAction>
           )}
         </SheetFooter>
@@ -330,6 +334,7 @@ export function blockName(t: Pick<ShopTalkView, "side" | "other_label">): string
 
 /** SHO-386: the chat's "⋯" menu. Its one item blocks the other side (the red item, as in the job chat's menu). */
 function ShopTalkMenu({ name, onBlock }: { name: string; onBlock: () => void }) {
+  useLanguage();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>

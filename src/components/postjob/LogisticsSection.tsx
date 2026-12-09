@@ -513,7 +513,7 @@ export function LogisticsSection({
       <OptionalExtras
         icon={SlidersHorizontal}
         title={tr("postJob.more.title")}
-        summary={tr("postJob.more.sub")}
+        summary={tr(crewAllowed ? "postJob.more.sub" : "postJob.more.subNoCrew")}
         filled={isRecurring || (GROUP_JOBS_ENABLED && isGroupJob) || !!specialRequirements.trim() || (selectedPetIds?.length ?? 0) > 0 || !!includeMaterials}
         testId="post-job-more-options"
       >

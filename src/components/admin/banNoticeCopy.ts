@@ -21,7 +21,7 @@ export function formatCtDateTime(date: Date | string): string {
 /**
  * FTU-1633: when a ban-review case needs a decision, from
  * profiles.auto_suspended_until. The restriction never lifts on its own while
- * the case is open (sweep_expired_auto_bans holds it, 20261208000500), so the
+ * the case is open (sweep_expired_auto_bans holds it, 20261209120000), so the
  * label says the decision is due, not that the restriction ends. Null when
  * there is no end on file.
  */

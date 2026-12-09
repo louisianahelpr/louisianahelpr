@@ -7,13 +7,13 @@
  *
  * Inventory floor: every AppShell page path the guard checks is read from the same rail-route list.
  *
- * @mutate src/components/AppShell.tsx | isWebDesktop && ((maybeSignedIn && isDesktopRailRoute(pathname)) \|\| guestBarOn) ? DESKTOP_BAR_H : 0 | isWebDesktop ? DESKTOP_BAR_H : 0
+ * @mutate src/components/AppShell.tsx | isWebDesktop && ((maybeSignedIn && railShowsOn(pathname, notFoundPath)) \|\| guestBarOn) ? DESKTOP_BAR_H : 0 | isWebDesktop ? DESKTOP_BAR_H : 0
  * @mutate src/lib/desktopNavRoutes.ts |   "/u/", |   "/u-not-a-route/",
  *
  * F047 (owner UI audit 11-09, High): a guest on Declutter at desktop width has its own top bar (DeclutterGuestTopBar),
  * and the page's header ("Declutter", the item's Go back) sat UNDER it: Go back hid behind the logo. The guest bar is a
  * bar on screen too, so AppShell keeps its room while it is drawn, and none once it is gone.
- * @mutate src/components/AppShell.tsx | ((maybeSignedIn && isDesktopRailRoute(pathname)) \|\| guestBarOn) | (maybeSignedIn && isDesktopRailRoute(pathname))
+ * @mutate src/components/AppShell.tsx | ((maybeSignedIn && railShowsOn(pathname, notFoundPath)) \|\| guestBarOn) | (maybeSignedIn && railShowsOn(pathname, notFoundPath))
  * @mutate src/components/declutter/DeclutterGuest.tsx |   useMarkGuestTopBarOn(isWebDesktop); |   useMarkGuestTopBarOn(false);
  * @mutate src/lib/guestTopBar.ts |   return useSyncExternalStore(subscribe, () => mounted > 0, () => false); |   return useSyncExternalStore(subscribe, () => false, () => false);
  */

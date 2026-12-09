@@ -360,10 +360,11 @@ function workRecordStats(
  */
 function workRecordFooterText(input: WorkRecordDocumentInput): string {
   const today = formatLongDate(input.generatedAt);
+  // Fix queue 1203 V-425: the same plain words as the on-screen footer (WorkRecordFooter.tsx).
   const identity = input.identityVerified
-    ? `This record was generated from Helpr's job history on ${today}. This member's ID was verified.`
-    : `This record was generated from this member's completed job history on Helpr on ${today}. This member's ID has not been verified.`;
-  return `${identity} Helpr is a Louisiana-based labor marketplace. For verification inquiries: ${VERIFICATION_EMAIL}`;
+    ? "This member's ID was checked by Stripe, our secure payment partner."
+    : "This member's ID has not been checked yet. ID checks are done by Stripe, our secure payment partner.";
+  return `Made from this member's completed jobs on Louisiana Helpr on ${today}. ${identity} Louisiana Helpr is a Louisiana app where neighbors hire each other for everyday jobs. Questions: ${VERIFICATION_EMAIL}`;
 }
 
 /** Kept as a named export because /work-record imports it; the shape is the

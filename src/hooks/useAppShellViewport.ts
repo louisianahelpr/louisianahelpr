@@ -1,7 +1,7 @@
 import { useLayoutEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { isNativePlatform } from "@/lib/nativeInit";
-import { isDesktopRailRoute } from "@/lib/desktopNavRoutes";
+import { railShowsOn } from "@/lib/desktopNavRoutes";
 import { hasPersistedAuthToken } from "@/lib/persistedAuthToken";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { getNotFoundPathname, writeNotFoundPathname } from "@/lib/notFoundPath";
@@ -136,6 +136,15 @@ const onRoute = (list: string[], pathname: string) => list.some((route) => pathn
 /** The wide desktop browser (the `web-desktop` gate: never native, min-width 900px), read synchronously. */
 const isWideDesktopBrowser = () =>
   !isNativePlatform && typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia(WEB_DESKTOP_QUERY).matches;
+// FTU-0150 (fix queue 12-03 Q4-14): a guest's job page (/jobs/<id>, JobDetail's PublicHeaderPage `phoneAppChrome`)
+// draws AppShell everywhere that is not the wide desktop browser, so it keeps the lock there like the pages above. It
+// is in GUEST_PUBLIC_FRAME_ROUTES (src/lib/guestPublicFrame.ts), which lifts the lock for a guest; at 900px and wider
+// it still wears the public frame and scrolls the document. Guards: src/test/guestPagesWearPublicFrame.test.tsx,
+// src/test/fixQueue1203/q4-14.test.tsx.
+const GUEST_PHONE_APP_SHELL_PREFIXES = ["/jobs/"];
+/** A guest page in the public frame that draws AppShell (and so must keep the lock) below the wide desktop browser. */
+const isGuestPhoneAppShellRoute = (pathname: string) =>
+  !isWideDesktopBrowser() && GUEST_PHONE_APP_SHELL_PREFIXES.some((route) => pathname.startsWith(route));
 
 /**
  * The pathname currently rendering the `path="*"` catch-all (NotFound), or
@@ -272,7 +281,7 @@ export const useAppShellViewport = () => {
   useLayoutEffect(() => {
     const apply = () => {
       const html = document.documentElement;
-      if (isDocumentScrollRoute(pathname) || (definiteGuest && isGuestDocumentScrollRoute(pathname)) || (framedGuest && isGuestPublicFrameRoute(pathname))) {
+      if (isDocumentScrollRoute(pathname) || (definiteGuest && isGuestDocumentScrollRoute(pathname)) || (framedGuest && isGuestPublicFrameRoute(pathname) && !isGuestPhoneAppShellRoute(pathname))) {
         html.classList.remove("app-shell");
       } else {
         html.classList.add("app-shell");
@@ -297,7 +306,7 @@ export const useAppShellViewport = () => {
       const isWebDesktop = html.classList.contains("web-desktop");
       html.classList.toggle(
         "desktop-rail",
-        isWebDesktop && isDesktopRailRoute(pathname) && railUserPresent,
+        isWebDesktop && railShowsOn(pathname, getNotFoundPathname()) && railUserPresent,
       );
     };
     apply();

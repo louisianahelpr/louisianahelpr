@@ -36,7 +36,7 @@ describe("S024: the shop's items grid gets denser on wider screens", () => {
 
   it("the loading skeleton uses the same grid (no jump when the cards arrive)", () => {
     const src = readFileSync(resolve(__dirname, "ShopItemsList.tsx"), "utf8");
-    expect(src).toMatch(/aria-label="Loading items" className=\{SHOP_ITEMS_GRID\}/);
+    expect(src).toMatch(/aria-label=\{t\("shb\.sp\.loadingItems"\)\} className=\{SHOP_ITEMS_GRID\}/);
     expect(cols(SHOP_ITEMS_GRID)).toEqual({ base: 2, sm: 3, lg: 4 });
   });
 });

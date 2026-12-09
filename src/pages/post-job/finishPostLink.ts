@@ -1,0 +1,57 @@
+import { useEffect, useRef } from "react";
+
+/**
+ * FTU-0292 (audit 12-03): the "Finish posting your job" notice and email (supabase/functions/_shared/checkoutNudge.ts)
+ * open /post-job?finish=<the unpaid job>, not the repost link. The repost link (?rebook=) called an unposted job "your
+ * last job", dropped the date and time, and opened at Details. A finish link loads the same row the repost does plus
+ * its day, time and window, then opens Review with its own line. Old ?rebook= notices still open as a repost.
+ */
+export const FINISH_POST_PARAM = "finish";
+
+/** The job id a Post a job link loads into the form: a repost's, else a finish link's. */
+export function prefillJobId(searchParams: URLSearchParams): string | null {
+  return searchParams.get("rebook") || searchParams.get(FINISH_POST_PARAM) || null;
+}
+
+/** A finish link (and not a repost): the form keeps the day and time and opens at Review. */
+export function isFinishLink(searchParams: URLSearchParams): boolean {
+  return !searchParams.get("rebook") && !!searchParams.get(FINISH_POST_PARAM);
+}
+
+export interface FinishScheduleRow {
+  date_needed?: string | null;
+  start_time?: string | null;
+  is_flexible_schedule?: boolean | null;
+  date_window_end?: string | null;
+}
+
+export interface FinishSchedule {
+  dateNeeded: string;
+  /** "HH:MM", as the time field writes it (the column reads back "HH:MM:SS"). */
+  startTime: string;
+  isFlexibleSchedule: boolean;
+  dateWindowEnd: string | null;
+}
+
+/** The day, time and window the unpaid job was saved with. */
+export function finishSchedule(row: FinishScheduleRow): FinishSchedule {
+  return {
+    dateNeeded: row.date_needed ?? "",
+    startTime: row.start_time ? row.start_time.slice(0, 5) : "",
+    isFlexibleSchedule: row.is_flexible_schedule === true,
+    dateWindowEnd: row.date_window_end ?? null,
+  };
+}
+
+/**
+ * Once the finish link's job has loaded, open Review the way When and where's Continue does (`open` runs
+ * handleReview, so a day that has passed stops on When and where with its own message). Once only.
+ */
+export function useOpenReviewWhenFinishLoaded(loaded: boolean, open: () => void): void {
+  const done = useRef(false);
+  useEffect(() => {
+    if (done.current || !loaded) return;
+    done.current = true;
+    open();
+  }, [loaded, open]);
+}

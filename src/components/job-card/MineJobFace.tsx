@@ -34,7 +34,8 @@ export interface MineFaceAction {
    *  takes the primary and Message becomes this chip). */
   chip?: { label: string; onClick: () => void };
   disabled?: boolean;
-  /** Why a greyed button is greyed, on the line under it (the 30-minute wait on Mark it done). */
+  /** Why a greyed button is greyed, on the line under it (the 30-minute wait on Mark it done), or what a live button
+   *  does (V-127 Share my job, V-129 Report no-show). */
   note?: string;
 }
 

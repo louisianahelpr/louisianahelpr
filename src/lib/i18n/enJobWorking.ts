@@ -231,6 +231,17 @@ export const enJobWorking = {
   "jw.seriesNextVisit": "Next visit {date}",
   "jw.seriesPaused": "Paused until a Helpr is hired",
   "jw.seriesNoMoreVisits": "No more visits",
+  // FTU-0533 / FTU-0627 (fix queue 12-03 Q3-22): the Working card's "Not finished? Set a day" and the empty Working tab's hours link.
+  "jw.setDayChip": "Not finished? Set a day",
+  "jw.setDayAskDifferent": "Ask for a different day",
+  "jw.setDayHint": "Couldn't finish today? More → Not finished? Set a day.",
+  "jw.weeklyHoursLink": "Set your weekly hours",
+  // FTU-0533 review (Q3-22): the line names the button, not a "More →" path (at desktop width the chip is in the row).
+  "jw.setDayHint2": "Couldn't finish today? Tap Not finished? Set a day.",
+  // FTU-0533 second review (Q3-22): the button's words in quotes, and the line follows where the card put the button
+  // (on the row, or inside More), read from JobStepCard (jobStepChipPlace.ts), never guessed from the width.
+  "jw.setDayHint3": "Couldn't finish today? Tap \"Not finished? Set a day\".",
+  "jw.setDayHint3More": "Couldn't finish today? Tap More, then \"Not finished? Set a day\".",
 } as const;
 
 addEnglish(enJobWorking);

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Fix queue 12-03 Q3-36 (review round) PGlite proof for
- * 20261208001000_applications_paused_names_its_end.sql (FTU-1658).
+ * 20261209120500_applications_paused_names_its_end.sql (FTU-1658).
  *
  *   node src/test/pglite/applicationsPausedNamesEnd.pglite.mjs
  *   NEW_MIGRATION=skip node src/test/pglite/applicationsPausedNamesEnd.pglite.mjs   # RED: the definition before it
@@ -22,7 +22,7 @@ import { readdirSync, readFileSync } from "node:fs";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG_DIR = new URL("../../../supabase/migrations/", import.meta.url).pathname;
-const UNDER_TEST = "20261208001000_applications_paused_names_its_end.sql";
+const UNDER_TEST = "20261209120500_applications_paused_names_its_end.sql";
 const FIXED = (process.env.NEW_MIGRATION ?? "") !== "skip";
 if (!FIXED) console.log("NEW_MIGRATION=skip: the definition before the fix (expect FAILs)");
 

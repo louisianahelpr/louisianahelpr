@@ -17,7 +17,7 @@ import { routeMapsUrl } from "@/lib/declutter/route";
 import { pickupsToday, type PickupOrderLike, type PickupToday } from "@/lib/declutter/pickupDay";
 import { mapsSearchUrl } from "@/lib/mapsLink";
 import { clockOnlyWords, fetchOrderPickupTimes, orderPickupTimesKey, type OrderPickupTimes } from "@/lib/declutter/orderPickupTimes";
-import { t } from "@/lib/i18n/language";
+import { t, useLanguage } from "@/lib/i18n/language";
 import { orderClock } from "@/lib/declutter/timeLeft";
 import "@/lib/i18n/enDeclBuy";
 
@@ -53,15 +53,16 @@ function OnMyWayButton({ orderId, sent }: { orderId: string; sent: boolean }) {
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["declutter", "bookings"] }),
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
-  if (sent || go.isSuccess) return <p className="text-ds-13 font-semibold text-[hsl(var(--sage-ink))]" role="status">The seller knows you're on the way.</p>;
+  if (sent || go.isSuccess) return <p className="text-ds-13 font-semibold text-[hsl(var(--sage-ink))]" role="status">{t("dpd.onWaySent")}</p>;
   return (
     <Button type="button" size="sm" className="py-2 text-sm font-semibold tracking-normal shadow-none" disabled={go.isPending} onClick={() => go.mutate()}>
-      I'm on my way
+      {t("dpd.onWay")}
     </Button>
   );
 }
 
 export function PickupDayCard({ orders, bookings, held }: { orders: PickupOrderLike[]; bookings: MyBooking[] | undefined; held?: ReadonlySet<string> }) {
+  useLanguage(); // FTU-0825 (fix queue 12-03 Q3-43): every line of the card in the member's language (dpd.*).
   const today = pickupsToday(orders, bookings ?? [], new Date(), held);
   // The first line's address stands for the order's stop; an order with lines at two addresses also lists them on its own card.
   const places = useQueries({
@@ -99,10 +100,10 @@ export function PickupDayCard({ orders, bookings, held }: { orders: PickupOrderL
   });
   const route = routeMapsUrl(stops);
   return (
-    <section className="rounded-2xl border border-border bg-card p-4 space-y-4" aria-label="Your pickups today">
+    <section className="rounded-2xl border border-border bg-card p-4 space-y-4" aria-label={t("dpd.aria")}>
       <h2 className="text-base font-semibold flex items-center gap-2">
         <CalendarCheck className="h-4 w-4 text-primary" aria-hidden />
-        {today.length === 1 ? "Your pickup today" : `Your ${today.length} pickups today`}
+        {today.length === 1 ? t("dpd.one") : t("dpd.many", { n: today.length })}
       </h2>
       <ul className="space-y-4">
         {today.map((p, i) => {
@@ -116,7 +117,7 @@ export function PickupDayCard({ orders, bookings, held }: { orders: PickupOrderL
                 ? <p className="text-ds-13" role="alert">{t("dbuy.pd.placeFailed")}</p>
                 : (s.name || s.address) && <p className="text-ds-13 font-medium break-words">{[s.name, s.address].filter(Boolean).join(", ")}</p>}
               {notOut ? (
-                <p className="text-ds-13 text-muted-foreground" data-porch-not-out="">Not out yet. Don't go until we tell you it's on the porch.</p>
+                <p className="text-ds-13 text-muted-foreground" data-porch-not-out="">{t("dpd.notOut")}</p>
               ) : (
               <div className="flex flex-wrap items-center gap-2">
                 {/* Q2628 (audit 1102c R3): nobody meets on a porch pickup, so "I'm on my way" told no one anything useful and
@@ -127,7 +128,7 @@ export function PickupDayCard({ orders, bookings, held }: { orders: PickupOrderL
                   <Button asChild variant="outline" size="sm" className="rounded-full">
                     <a href={s.map} target="_blank" rel="noopener noreferrer">
                       <Navigation className="h-4 w-4" aria-hidden />
-                      Directions
+                      {t("dpd.directions")}
                     </a>
                   </Button>
                 )}
@@ -142,11 +143,11 @@ export function PickupDayCard({ orders, bookings, held }: { orders: PickupOrderL
           <Button asChild variant="outline" size="sm" className="rounded-full">
             <a href={route.href} target="_blank" rel="noopener noreferrer">
               <Navigation className="h-4 w-4" aria-hidden />
-              Route for all {route.count}
+              {t("dpd.routeAll", { n: route.count })}
             </a>
           </Button>
           <p className="text-ds-12 text-muted-foreground">
-            In the order of your pickup times.{route.left_out > 0 ? ` Opens the next ${route.count}; the rest join once those are done.` : ""}
+            {t("dpd.routeOrder")}{route.left_out > 0 ? t("dpd.routeRest", { n: route.count }) : ""}
           </p>
         </div>
       )}

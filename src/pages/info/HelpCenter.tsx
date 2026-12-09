@@ -17,6 +17,8 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
 import { PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { useFeature } from "@/hooks/useFeature";
+import { useAuthReady } from "@/hooks/useAuthReady";
+import { hadSessionOnThisBrowser } from "@/lib/hadSession";
 import { withDeclutterShipping } from "./declutterShippingCopy";
 import {
   COMMON_PROBLEMS,
@@ -27,6 +29,7 @@ import {
 } from "./helpCenter/helpCenterContent";
 import { formatFeeLabel, useOnboardingFeeCents } from "@/hooks/useOnboardingFee";
 import { helpSearchTerms } from "./helpCenter/helpSearchWords";
+import { useHelpAnswerLinks } from "./helpCenter/helpAnswerLinks";
 // Audit 11-30 High #1: /help was 100% English in Spanish. The page's own words go through wl() (enFrontDoor.ts /
 // esFrontDoor.ts); the questions, answers and common problems come from helpCenterContentEs.ts, fetched only for a
 // Spanish reader (an English reader downloads none of it).
@@ -149,6 +152,7 @@ const TopicSection = ({
   searching = false,
   es = null,
   allItems,
+  defaultOpen = false,
 }: {
   section: { topic: string; topicEs?: string; items: Array<{ q: string; a: string }> };
   /** The section's questions before any search filter, so a row's faq-<topic>-q<n> id stays its own while searching. */
@@ -161,6 +165,8 @@ const TopicSection = ({
   es?: HelpEs | null;
   /** F034: a search is on, so this (matching) section shows its matches open. */
   searching?: boolean;
+  /** V-640: Getting started starts open for a visitor who is not signed in. A tap still closes it. */
+  defaultOpen?: boolean;
 }) => {
   // Collapsed by default at EVERY width (owner, 2026-08-25: "the tabs in help
   // center also should open as expanded. They should be collapsed").
@@ -177,10 +183,15 @@ const TopicSection = ({
   // painted the section's contents, so `scroll-mt-24` alone lands the reader on
   // a closed row. `targeted` is a floor, never a lock: tapping the header still
   // closes it.
-  const [manualOpen, setManualOpen] = useState<boolean>(false);
+  //
+  // V-640 (first-time audit 12-3): the other exception is Getting started for a guest. The intro above it promises
+  // "Here's how it works and what it costs", so a visitor who is not signed in sees those answers without a tap.
+  // `manualOpen` is null until the first tap, so it follows `defaultOpen` (which settles once auth answers) until then.
+  const [manualOpen, setManualOpen] = useState<boolean | null>(null);
   const [dismissed, setDismissed] = useState(false);
-  const open = searching || manualOpen || (targeted && !dismissed);
+  const open = searching || (manualOpen ?? defaultOpen) || (targeted && !dismissed);
   const ref = useRef<HTMLDivElement | null>(null);
+  const answerLinks = useHelpAnswerLinks();
 
   useEffect(() => {
     if (!targeted) {
@@ -210,7 +221,7 @@ const TopicSection = ({
         aria-expanded={open}
         aria-controls={`faq-panel-${topicSlug(section.topic)}`}
         onClick={() => {
-          setManualOpen((v) => !(v || (targeted && !dismissed)));
+          setManualOpen((v) => !((v ?? defaultOpen) || (targeted && !dismissed)));
           if (targeted) setDismissed(true);
         }}
         className="w-full flex items-center justify-between gap-6 py-4 sm:py-5 px-5 sm:px-6 text-left transition-opacity hover:opacity-80 min-h-11"
@@ -245,7 +256,8 @@ const TopicSection = ({
             // The row's place in the unfiltered section, not in the search results, so the id never points elsewhere.
             const found = allItems ? allItems.findIndex((x) => x.q === item.q) : -1;
             const n = found >= 0 ? found : i;
-            return <FaqRow key={n === targetedQuestion ? `${item.q}#target` : item.q} q={item.q} a={item.a} id={helpQuestionAnchor(section.topic, n)} defaultOpen={n === targetedQuestion} />;
+            const anchor = helpQuestionAnchor(section.topic, n);
+            return <FaqRow key={n === targetedQuestion ? `${item.q}#target` : item.q} q={item.q} a={item.a} id={anchor} defaultOpen={n === targetedQuestion} links={answerLinks(anchor)} />;
           })}
         </div>
       )}
@@ -334,6 +346,15 @@ export function filterFaqSections(sections: readonly FaqSection[], query: string
 
 // ─── HelpCenter ───────────────────────────────────────────────────────────────
 
+/** FTU-0939: the public pages the Help center links at its foot, above Contact support. */
+const HELP_PAGE_LINKS: ReadonlyArray<readonly [string, string, string]> = [
+  ["/safety", "fd.help.linkSafety", "Safety"],
+  ["/fees", "fd.help.linkFees", "Fees"],
+  ["/rules", "fd.help.linkRules", "Community rules"],
+  ["/terms", "fd.help.linkTerms", "Terms"],
+  ["/privacy", "fd.help.linkPrivacy", "Privacy"],
+];
+
 const HelpCenter = () => {
   const hash = useHashTarget();
   const es = useHelpEs();
@@ -374,7 +395,11 @@ const HelpCenter = () => {
     : withSetupFeeAmount(shippingOn ? withDeclutterShipping(FAQ_SECTIONS) : FAQ_SECTIONS, setupFeeLabel);
   const searching = query.trim().length > 0;
   const sections = filterFaqSections(allSections, query);
-  const renderTopic = (section: FaqSection) => (
+  // V-640: a visitor who is not signed in. A browser that has held a session waits for auth to answer, so a member's
+  // Getting started never flashes open on a cold load.
+  const { user, isReady } = useAuthReady();
+  const guest = !user && (isReady || !hadSessionOnThisBrowser());
+  const renderTopic = (section: FaqSection, defaultOpen = false) => (
     <TopicSection
       key={section.topic}
       section={section}
@@ -383,6 +408,7 @@ const HelpCenter = () => {
       targetedQuestion={targetedQuestionIndex(hash, `faq-${topicSlug(section.topic)}`)}
       searching={searching}
       es={es}
+      defaultOpen={defaultOpen}
     />
   );
 
@@ -402,7 +428,7 @@ const HelpCenter = () => {
     // ("Quick answers.") is gone for the same reason: a second title next to
     // PageHeader's own "Help Center" repeated the page's own name).
     // FTU-0938 (12-3): the title sits in the 760px column's header (NARROW_HEADER_COLUMN), so their left edges meet.
-    <PublicHeaderPage phoneAppChrome title={wl("fd.help.title", "Help center")} width="public" bottomPaddingClassName="pb-12 md:pb-16 lg:pb-24"
+    <PublicHeaderPage phoneAppChrome guestJoin title={wl("fd.help.title", "Help center")} width="public" bottomPaddingClassName="pb-12 md:pb-16 lg:pb-24"
       headerWrapperClassName={NARROW_HEADER_COLUMN}
       titleActions={searchShown ? undefined : <SearchIconButton ref={searchIconRef} label={wl("fd.help.search", "Search help")} data-help-search-icon="" onClick={() => { searchFocus.current = "field"; setSearchOpen(true); }} />}>
       <section
@@ -440,10 +466,10 @@ const HelpCenter = () => {
           {/* F411 (audit 11-10): the four problems people arrive with, each opening three steps. */}
           {/* V-640/FTU-0919: say what the site is, then Getting started, before the problem shortcuts. */}
           {!searching && <p data-help-intro="" className="font-sans text-ds-15 leading-relaxed text-foreground">{wl("fd.help.intro", HELP_INTRO)}</p>}
-          {!searching && sections.slice(0, 1).map(renderTopic)}
+          {!searching && sections.slice(0, 1).map((s) => renderTopic(s, guest))}
           {!searching && <CommonProblems setupFeeLabel={setupFeeLabel} es={es} />}
           <div className="space-y-3 sm:space-y-4">
-            {(searching ? sections : sections.slice(1)).map(renderTopic)}
+            {(searching ? sections : sections.slice(1)).map((s) => renderTopic(s))}
             {searching && sections.length === 0 && (
               <p role="status" data-help-no-match="" className="rounded-[20px] border border-border bg-card px-5 py-4 text-ds-15 font-sans text-muted-foreground">
                 {/* Design audit areas 11-18 #21: curly quotes. */}
@@ -463,6 +489,15 @@ const HelpCenter = () => {
               similar to legals". No right-hand slot here (owner): the policy
               tabs use it for their revision date, and the Help Center has no
               equivalent fact to put there. */}
+          {/* FTU-0939 (audit 12-03): the Help center never linked the other public pages; on a phone it was the only way. */}
+          <nav aria-label={wl("fd.help.morePages", "More pages")} className="flex flex-wrap items-center justify-center font-sans text-ds-14 font-semibold" data-help-page-links="">
+            {HELP_PAGE_LINKS.map(([to, key, en], i) => (
+              <span key={to} className="inline-flex items-center">
+                {i > 0 && <span aria-hidden className="text-muted-foreground">·</span>}
+                <Link to={to} className="inline-flex min-h-11 items-center px-2" style={{ color: "hsl(var(--bark))" }}>{wl(key, en)}</Link>
+              </span>
+            ))}
+          </nav>
           <PolicyFooter cta />
           {/* Owner, 2026-10-07 (Q1028): "Report a bug" opens the support form on
               "Something's not working", which attaches the screen, route,

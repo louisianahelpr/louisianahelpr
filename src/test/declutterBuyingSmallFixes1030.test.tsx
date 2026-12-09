@@ -19,7 +19,7 @@
  * @mutate src/lib/i18n/enDeclOffers.ts | check out and pay, or you get a strike. Nothing is charged until you do. | check out and pay; nothing is charged until you do.
  * BUY-45: a truck owner isn't told to add a truck; there is no medium size; a failed payout isn't "on its way".
  * @mutate src/components/declutter/DeclutterDeliveryViews.tsx | {vehicle.data?.has_truck ? tr("ddv.noneTruck") : tr("ddv.noneCar")} | {tr("ddv.noneCar")}
- * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |     case "failed":\n      return "Delivered. Your pay didn't go through yet. Check that your payout account is set up."; |     case "failed":\n      return "Delivered. Your pay is on its way.";
+ * @mutate src/components/declutter/DeclutterDeliveryViews.tsx |     case "failed":\n      return tl("ddw.v.payFailed"); |     case "failed":\n      return tl("ddw.v.payComing");
  * @mutate src/lib/i18n/enDeclSell.ts | With a truck you can take small and large items. | With a truck you can take small, medium and large items.
  * BUY-47: declutter_payouts_due stops at 12 attempts, so nothing promises it keeps trying.
  * @mutate src/lib/i18n/enDeclPayout.ts | set up. If it still doesn't arrive, message Support.", | set up. We'll keep trying.",
@@ -93,7 +93,9 @@ describe("the buying audit's small findings", () => {
     expect(views).toContain('{vehicle.data?.has_truck ? tr("ddv.noneTruck") : tr("ddv.noneCar")}');
     expect(code("src/lib/i18n/enDeclSell.ts")).toContain('"ddv.noneTruck": "New ones show here as buyers book them. Go online above and we\'ll send you each new one near you.",');
     expect(code("src/lib/i18n/enDeclSell.ts")).toContain('"ddv.noneCar": "New ones show here as buyers book them. Go online above and we\'ll send you each new one near you. Large items only show once you add a truck.",');
-    expect(views).toContain("Delivered. Your pay didn't go through yet.");
+    // FTU-0990 (Q4-11): the words moved to the dictionary (enDeclDeliver), in both languages.
+    expect(views).toContain('case "failed":\n      return tl("ddw.v.payFailed");');
+    expect(code("src/lib/i18n/enDeclDeliver.ts")).toContain("\"ddw.v.payFailed\": \"Delivered. Your pay didn't go through yet. Check that your payout account is set up.\",");
     expect(code(`${D}DeliverVehicleForm.tsx`)).not.toContain("small, medium");
     expect(code("src/lib/i18n/enDeclSell.ts")).not.toContain("small, medium");
   });

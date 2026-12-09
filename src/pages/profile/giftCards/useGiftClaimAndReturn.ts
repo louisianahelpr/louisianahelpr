@@ -38,7 +38,8 @@ export function useGiftClaimAndReturn({ authLoading, userId }: { authLoading: bo
   useEffect(() => {
     const gift = searchParams.get("gift");
     if (gift === "cancelled") {
-      toast("Gift cancelled", { description: "No charge was made." });
+      // FTU-1369: each toast in the member's language.
+      toast(wordInLang("gc.x.cancelled", "Gift cancelled"), { description: wordInLang("gc.x.cancelledBody", "No charge was made.") });
     }
     // `success` had no branch at all: the donor came back from Stripe having
     // been charged, the param was silently stripped, and nothing on the page
@@ -46,8 +47,8 @@ export function useGiftClaimAndReturn({ authLoading, userId }: { authLoading: bo
     // they had just bought was usually still missing from "Gift cards you've
     // sent" — the row is minted asynchronously by the webhook.
     if (gift === "success") {
-      toast("Gift sent", {
-        description: "We've emailed your recipient a link to claim it. It'll appear below in a moment.",
+      toast(wordInLang("gc.x.sent", "Gift sent"), {
+        description: wordInLang("gc.x.sentBody", "We emailed your recipient a link to claim it. It shows up below in a moment."),
       });
       void queryClient.invalidateQueries({ queryKey: ["gift-cards-sent"] });
       setWatchSent(true);
@@ -111,21 +112,21 @@ export function useGiftClaimAndReturn({ authLoading, userId }: { authLoading: bo
         });
         if (error) {
           if ((await functionErrorBody(error))?.code === "gift_email_mismatch") setWrongEmail(true);
-          throw new Error(await functionErrorMessage(error, "Couldn't claim this gift. Please try again."));
+          throw new Error(await functionErrorMessage(error, wordInLang("gc.x.claimFailed", "Couldn't claim this gift. Please try again.")));
         }
         if (data?.error) throw new Error(data.error);
-        if (!data?.ok) throw new Error("Couldn't claim this gift. Please try again.");
+        if (!data?.ok) throw new Error(wordInLang("gc.x.claimFailed", "Couldn't claim this gift. Please try again."));
 
         hapticSuccess();
         // Claiming used to be entirely silent — same haptic, no words. The
         // server already tells us whether this was the real bind or a repeat
         // click, and `already_claimed` was read and thrown away.
         toast(
-          data.already_claimed ? "Already yours" : "Gift claimed",
+          data.already_claimed ? wordInLang("gc.x.already", "Already yours") : wordInLang("gc.x.claimed", "Gift claimed"),
           {
             description: data.already_claimed
-              ? "This gift is already attached to your account."
-              : "It's attached to your account and ready to use.",
+              ? wordInLang("gc.x.alreadyBody", "This gift is already attached to your account.")
+              : wordInLang("gc.x.claimedBody", "It's attached to your account and ready to use."),
           },
         );
         // Surface the freshly-attached credit in the received list, and clear
@@ -138,8 +139,8 @@ export function useGiftClaimAndReturn({ authLoading, userId }: { authLoading: bo
         return true;
       } catch (e) {
         report(e, { tags: { source: "GiftCard.claim" } });
-        errorToast("Couldn't claim gift card", {
-          description: userFacingError(e, "Try again?"),
+        errorToast(wordInLang("gc.x.claimErr", "Couldn't claim gift card"), {
+          description: userFacingError(e, wordInLang("gc.x.tryAgain", "Try again?")),
         });
         return false;
       } finally {

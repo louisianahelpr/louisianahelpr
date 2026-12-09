@@ -1,7 +1,7 @@
 import { ListRow } from "@/components/ui/ListRow";
 import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Check, ChevronRight, Download, Loader2 } from "lucide-react";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
@@ -37,10 +37,13 @@ import { ShakeToReportCard } from "@/components/profile/ShakeToReportCard";
 /** Both sides of each section, the spec v2 §11 wording. */
 export const SECTION_BLURB: Record<SectionKey, string> = {
   jobs: "Hire help or find work",
-  declutter: "Sell or find a deal",
+  // Fix queue 1203 V-323: says what Declutter is (the word is not explained anywhere else on this page).
+  declutter: "Buy and sell used stuff with neighbors",
   shops: "Shop local or open a shop",
   homes: "Find a place or list one",
 };
+
+const SECTIONS_NOTE = "Off hides a section from your tabs and Home. Nothing is deleted. Turn it back on here.";
 
 const COLOR_MODE_LABEL: Record<Theme, string> = { light: "Light", dark: "Dark", system: "Match phone" };
 
@@ -70,11 +73,13 @@ function useSettingsWord(): (english: string) => string {
   };
 }
 
-function Group({ title: english, children }: { title: string; children: ReactNode }) {
-  const title = useSettingsWord()(english);
+function Group({ title: english, note, noteId, children }: { title: string; note?: string; noteId?: string; children: ReactNode }) {
+  const word = useSettingsWord();
+  const title = word(english);
   return (
     <section className="liquid-glass overflow-hidden" aria-label={title}>
       <h2 className="px-4 pt-3.5 pb-1 text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground">{title}</h2>
+      {note && <p id={noteId} className="px-4 pb-2 text-ds-13 text-muted-foreground">{word(note)}</p>}
       <div className="flex flex-col [&>*+*]:border-t [&>*+*]:border-[hsl(var(--sand))]">{children}</div>
     </section>
   );
@@ -174,6 +179,7 @@ export function SettingsTab({
   onRequestLogout,
   onRequestDelete,
   onBack,
+  pageHidden = false,
 }: {
   profile: Profile | null;
   onSelectTab: (key: string) => void;
@@ -181,6 +187,8 @@ export function SettingsTab({
   /** Fix queue 1203 V-320: Delete account is the last row on the page, below Log out (its dialog does the warning). */
   onRequestDelete?: () => void;
   onBack: () => void;
+  /** V-007 (fix queue 12-3 Q3-04): your /u page is hidden (useMyPageHidden), so no "Book me on Helpr" row. */
+  pageHidden?: boolean;
 }) {
   const idOn = useIdentityCheckOnStore();
   const navigate = useNavigate();
@@ -190,7 +198,7 @@ export function SettingsTab({
   const { prefs, setHidden } = useSectionPrefs();
   const live = useSectionTabs();
   const openKeys = useOpenSectionKeys();
-  const { menuGroups } = useProfileLandingDerived({ profile });
+  const { menuGroups } = useProfileLandingDerived({ profile, pageHidden });
   const byKey = new Map<string, MenuItem>(menuGroups.flatMap((g) => g.items).map((i) => [i.key, i]));
   const open = (item: MenuItem) => (item.href ? navigate(item.href) : onSelectTab(item.key));
   const more = MORE_KEYS.map((k) => byKey.get(k)).filter((i): i is MenuItem => !!i);
@@ -209,7 +217,8 @@ export function SettingsTab({
         <Row testId="language" label={t("lang.label")} right={<LanguageToggle />} />
       </Group>
 
-      <Group title="Your sections">
+      {/* FTU-0605 (fix queue 1203): says what Off does (it hides the section from the tabs and Home, useSectionPrefs). */}
+      <Group title="Your sections" note={SECTIONS_NOTE} noteId="settings-sections-note">
         {/* In the iPhone app a section not open to everyone is not listed (owner 10-31, hideUnopenedInApp). */}
         {SECTIONS.filter((s) => live.find((t) => t.path === s.path)?.listed !== false).map((s) => {
           const tab = live.find((t) => t.path === s.path);
@@ -227,7 +236,8 @@ export function SettingsTab({
                 on ? (
                   <Switch
                     checked={!prefs.hidden.includes(s.key)}
-                    aria-label={`Show ${s.label}`}
+                    aria-label={wordInLang("acct.showSection", `Show ${s.label}`, { label: s.label })}
+                    aria-describedby="settings-sections-note"
                     onCheckedChange={(next) => {
                       if (!setHidden(s.key, !next, openKeys)) toast(KEEP_ONE_OPEN_TOAST, { id: "customize-last" });
                     }}
@@ -239,6 +249,9 @@ export function SettingsTab({
             />
           );
         })}
+        {/* FTU-1398 (fix queue 1203): a way to Jobs settings from here, last in Your sections so it sits just above
+            Updates (board 52's group order stays). It was only behind the gear in Jobs. A link only: the rows stay in Jobs. */}
+        <Row testId="jobs-settings" label="Jobs settings" sub="Hours, licenses, saved Helprs, pets" onClick={() => navigate("/jobs/settings")} />
       </Group>
 
       <Group title="Updates">
@@ -252,7 +265,7 @@ export function SettingsTab({
         {/* Fix queue 1203 V-318: where earnings go (bank account, payout setup and history live on Money). */}
         <Row testId="getting-paid" label="Getting paid" sub="Where your earnings go. Bank account and payout history." onClick={() => onSelectTab("earnings")} />
         {/* LEAD-PROFILE-LINK (owner 2026-10-31): the one shareable link; fetched only when opened. */}
-        {profile && <ProfileLinkRow name={profile.full_name?.trim().split(/\s+/)[0] ?? null} changedOnce={!!profile.handle_changed_at} />}
+        {profile && <ProfileLinkRow name={profile.full_name?.trim().split(/\s+/)[0] ?? null} changedOnce={!!profile.handle_changed_at} pageHidden={pageHidden} />}
         {/* Board 120: the row shows what is true now (your email and how you
             sign in) instead of a list of what is inside; each part only when known. */}
         <Row testId="security" label={TAB_TITLES.security} subLines={accountLines(user?.email, user?.identities)} sub="Email, password, sign-in" onClick={() => onSelectTab("security")} />
@@ -360,7 +373,7 @@ export function AppVersionLine() {
   const updated = typeof __OTA_BUNDLE__ === "string" ? bundleTimeLabel(__OTA_BUNDLE__) : null;
   return (
     <p data-settings-version="" className="px-4 pb-2 text-center text-ds-11 text-muted-foreground">
-      Version {native}{updated ? ` · Updated ${updated}` : ""}
+      {wordInLang("acct.appVersion", `Version ${native}`, { v: native })}{updated ? wordInLang("acct.appUpdated", ` · Updated ${updated}`, { when: updated }) : ""}
     </p>
   );
 }
@@ -391,13 +404,15 @@ function SavedAddressRow() {
  * Stripe on the member's Stripe customer (create-payment, savedCardLimit.ts), and the app has no action that removes
  * one, so the row says where cards live and how to have one removed.
  */
+const REMOVE_CARD_HELP = "/profile?tab=support&topic=payments";
 function PaymentMethodsRow() {
   const { t } = useLanguage();
   return (
     <div data-settings-row="payment-methods" className="w-full min-h-[56px] flex items-center gap-3 px-4 py-3 text-left">
       <span className="flex-1 min-w-0">
         <span className="block text-ds-15 font-semibold leading-tight text-foreground">{t("acct.paymentMethods")}</span>
-        <span className="block text-ds-13 text-muted-foreground mt-0.5">{t("acct.paymentMethodsBodyJob")}</span>
+        {/* FTU-1417 (Q3-39): "message us from Help" is a link that opens Help on the payments topic. */}
+        <span className="block text-ds-13 text-muted-foreground mt-0.5">{t("acct.paymentMethodsKept")}{" "}<Link to={REMOVE_CARD_HELP} className="link-standard" data-remove-card-help="">{t("acct.paymentMethodsRemoveLink")}</Link></span>
       </span>
     </div>
   );

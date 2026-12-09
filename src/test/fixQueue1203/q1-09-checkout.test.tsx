@@ -11,7 +11,7 @@
  *
  * @mutate src/components/postjob/CheckoutStep.tsx |                 : tr("postJob.m.saveCardStripePay")} |                 : tr("postJob.m.saveCardStripe")}
  * @mutate src/components/postjob/CheckoutStep.tsx |                 ? tr("postJob.m.saveCardRepeatPay") |                 ? tr("postJob.m.saveCardRepeat")
- * @mutate src/components/profile/SettingsTab.tsx | {t("acct.paymentMethodsBodyJob")} | {t("acct.paymentMethodsBody")}
+ * @mutate src/components/profile/SettingsTab.tsx | {t("acct.paymentMethodsKept")} | {t("acct.paymentMethodsBody")}
  * @mutate src/components/postjob/CheckoutStep.tsx | {tr(holdSave ? "postJob.m.saveCardHoldLabel" : "postJob.m.saveCard")} | {tr("postJob.m.saveCard")}
  * @mutate src/components/postjob/CheckoutStep.tsx |               {holdSave\n                ? tr("postJob.m.saveCardHold")\n                : isRecurring |               {isRecurring
  */
@@ -101,14 +101,15 @@ describe("Q1-09 JOB-100", () => {
     const { enAccount } = await import("@/lib/i18n/enAccount");
     const { esAccount } = await import("@/lib/i18n/esAccount");
     const settings = readFileSync(join(process.cwd(), "src/components/profile/SettingsTab.tsx"), "utf8");
-    expect(settings).toContain('t("acct.paymentMethodsBodyJob")');
+    // FTU-1417 (Q3-39): the same words in two parts (paymentMethodsKept + the Help link).
+    expect(settings).toContain('t("acct.paymentMethodsKept")');
     expect(settings).not.toContain('t("acct.paymentMethodsBody")');
-    const en = enAccount["acct.paymentMethodsBodyJob"];
+    const en = enAccount["acct.paymentMethodsKept"];
     expect(en).toMatch(/a job you posted/);
     expect(en).toMatch(/Use this card next time/);
     expect(en).not.toMatch(/for your next checkout/);
     expect(en).not.toMatch(/\u2014/);
-    const es = esAccount["acct.paymentMethodsBodyJob"];
+    const es = esAccount["acct.paymentMethodsKept"];
     expect(es).toMatch(/un trabajo que usted publicó/);
     expect(es).toMatch(/Usar esta tarjeta la próxima vez/);
   });

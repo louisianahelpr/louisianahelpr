@@ -87,7 +87,7 @@ export function SaveBar({ dirty, blocked = false, reason = null, saving, justSav
         data-save-bar-save=""
         className="flex-[2] px-0 gap-2 text-ds-13 tracking-normal [&_svg]:size-4"
       >
-        {saving ? (<><Loader2 className="w-4 h-4 animate-spin" /> Saving…</>) : justSaved ? (<><Check className="w-4 h-4" /> Saved</>) : "Save changes"}
+        {saving ? (<><Loader2 className="w-4 h-4 animate-spin" /> {wordInLang("pef.saving", "Saving…")}</>) : justSaved ? (<><Check className="w-4 h-4" /> {wordInLang("pef.saved", "Saved")}</>) : wordInLang("pef.saveChanges", "Save changes")}
       </Button>
       </div>
     </div>

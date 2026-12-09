@@ -5,8 +5,8 @@
  * restriction by moving profiles.auto_suspended_until out one day on every run.
  * Showing that column would promise a new "tomorrow" every day. So a member
  * with an open case (my_ban_review_is_open() = true) reads "Our team is still
- * looking at your account" on /account-banned and in the red banner, and no
- * date. Without a case the date shows as before.
+ * looking at your account" in the red banner and "Our team is reviewing your
+ * account" on /account-banned, and no date. Without a case the date shows as before.
  *
  * @mutate src/pages/auth/AccountBanned.tsx |         {isTemp && !reviewOpen && formattedUntil && ( |         {isTemp && formattedUntil && (
  * @mutate src/components/StrikeBanner.tsx |               {reviewOpen\n | {false\n
@@ -34,11 +34,16 @@ vi.mock("@/integrations/supabase/client", () => ({
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
     },
     functions: { invoke: vi.fn() },
+    // user_bans (maybeSingle) and user_violations (awaited list, none here: the
+    // hook alone says the case is open).
     from: () => ({
       select: () => ({
         eq: () => ({
           order: () => ({
-            limit: () => ({ maybeSingle: async () => ({ data: { ban_type: "temporary", reason: "Spam", expires_at: null }, error: null }) }),
+            limit: () =>
+              Object.assign(Promise.resolve({ data: [], error: null }), {
+                maybeSingle: async () => ({ data: { ban_type: "temporary", reason: "Spam", expires_at: null }, error: null }),
+              }),
           }),
         }),
       }),
@@ -52,6 +57,8 @@ import AccountBanned from "@/pages/auth/AccountBanned";
 import StrikeBanner from "@/components/StrikeBanner";
 
 const STILL_LOOKING = "Our team is still looking at your account. We'll message you when it's decided.";
+// /account-banned draws the open-review line from accountBanned/banHistory (FTU-1632), with no "by <date>".
+const REVIEW_NO_DATE = "Our team is reviewing your account. This can end in a permanent ban. If you think this is a mistake, contact support now.";
 
 beforeEach(() => {
   rpcMock.mockReset();
@@ -88,7 +95,8 @@ describe("FTU-1633 a held member sees no moving date", () => {
   it("FTU-1633: /account-banned says the team is still deciding, with no 'Suspended until' date", async () => {
     rpcMock.mockResolvedValue({ data: true, error: null });
     renderBanned();
-    expect(await screen.findByText(STILL_LOOKING)).toBeInTheDocument();
+    expect(await screen.findByText(REVIEW_NO_DATE)).toBeInTheDocument();
+    expect(screen.queryByText(/will decide by/)).toBeNull();
     expect(screen.queryByText("Suspended until")).toBeNull();
     expect(screen.queryByText(/regain access once the suspension period ends/)).toBeNull();
     expect(rpcMock).toHaveBeenCalledWith("my_ban_review_is_open");
@@ -98,7 +106,7 @@ describe("FTU-1633 a held member sees no moving date", () => {
     rpcMock.mockResolvedValue({ data: false, error: null });
     renderBanned();
     expect(await screen.findByText("Suspended until")).toBeInTheDocument();
-    expect(screen.queryByText(STILL_LOOKING)).toBeNull();
+    expect(screen.queryByText(REVIEW_NO_DATE)).toBeNull();
   });
 
   it("FTU-1633: the red banner names no date for a held member", async () => {

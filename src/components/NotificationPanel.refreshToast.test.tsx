@@ -115,7 +115,7 @@ describe("NotificationPanel refresh failure", () => {
     await act(async () => {
       await state.onRefresh?.();
     });
-    expect(toastError).toHaveBeenCalledWith("Couldn't load notifications — try again?");
+    expect(toastError).toHaveBeenCalledWith("Couldn't load notifications. Try again.");
   });
 
   // The OTHER half of `openRef.current && hasRowsOnScreen`. Without this the
@@ -128,7 +128,7 @@ describe("NotificationPanel refresh failure", () => {
     await renderPanel();
     fireEvent.click(screen.getAllByRole("button", { name: /notifications/i })[0]);
     // The open's own load answers (no rows: the empty state) before the refresh fails.
-    expect((await screen.findAllByText("Nothing new yet.")).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText("Nothing here yet.")).length).toBeGreaterThan(0);
     state.fail = true;
     await act(async () => {
       await state.onRefresh?.();

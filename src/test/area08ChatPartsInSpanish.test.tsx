@@ -5,7 +5,7 @@
  * Notification settings: the row labels, descriptions and group headers (enNotifPrefs.ts via notifPrefWords.ts); pass 2
  * moved the rest of that screen (quiet hours, text alerts, test send, job reminders, footer) there too.
  * @mutate src/components/notificationPreferences/CategoryRow.tsx |                 {notifPrefLabel(item.key, item.label)} |                 {item.label}
- * @mutate src/components/notificationPreferences/NotificationGroupHeader.tsx |         {notifPrefGroup(title)} |         {title}
+ * @mutate src/components/notificationPreferences/NotificationGroupHeader.tsx | {label ?? notifPrefGroup(group)} | {label ?? group}
  *
  * @mutate src/components/messages/chatView/chatViewHelpers.ts |   if (diffDays === 0) return t("cp.today"); |   if (diffDays === 0) return "Today";
  * @mutate src/components/notificationPanel/notificationPanelHelpers.tsx |     { key: "today", label: t("cp.today"), items: [] }, |     { key: "today", label: "Today", items: [] },
@@ -112,6 +112,6 @@ describe("Area 08 H2/H3: chat, inbox and bell words follow the member's language
     expect(notifPrefLabel("payments", "Receipts and refunds")).toBe("Recibos y reembolsos");
     expect(notifPrefGroup("Money")).toBe("Dinero");
     expect(src("src/components/notificationPreferences/CategoryRow.tsx")).toContain("{notifPrefLabel(item.key, item.label)}");
-    expect(src("src/components/notificationPreferences/NotificationGroupHeader.tsx")).toContain("{notifPrefGroup(title)}");
+    expect(src("src/components/notificationPreferences/NotificationGroupHeader.tsx")).toContain("{label ?? notifPrefGroup(group)}");
   });
 });

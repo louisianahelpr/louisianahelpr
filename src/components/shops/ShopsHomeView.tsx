@@ -23,7 +23,6 @@ import { useFeedPhase } from "@/hooks/useFeedPhase";
 import { SectionTabs, useSectionTab } from "@/components/sections/SectionTabs";
 import { SectionSearchBar } from "@/components/sections/SectionSearchBar";
 import { SectionCreateFab } from "@/components/sections/SectionCreateFab";
-import { SectionListBack } from "@/components/sections/SectionListBack";
 import type { SectionMineMenu } from "@/components/sections/sectionMine";
 import type { SectionAdd } from "@/components/sections/sectionsConfig";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
@@ -42,7 +41,7 @@ import { Button } from "@/components/ui/button";
 import { ShopBrowseCard } from "./ShopBrowseCard";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { useDeclutterOrigin } from "@/components/declutter/useDeclutterOrigin";
-import { categoryGroups, categoryLabel, useShopCategories } from "./shopsUi";
+import { categoryGroups, categoryLabel, shopCategoryWord, useShopCategories, useShopsPaused } from "./shopsUi";
 import { BrowseEndCard } from "@/components/sections/BrowseEndCard";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
@@ -131,20 +130,23 @@ export default function ShopsHomeView() {
   const [tab, setTab] = useSectionTab(SHOPS_TAB_VALUES);
   const desktop = useIsWebDesktop();
   const shopToDo = useNeedsYouCounts(useAuthReady().user?.id).shops;
-  const myShop = useQuery({ queryKey: ["shops", "mine"], queryFn: fetchMyShopId });
-  const known = myShop.isSuccess || myShop.isError;
+  // SHO-004 review: while Shops is paused (ShopsGate let an open order through) shops_my_shop_id refuses and no new
+  // shop or item can start, so neither "+ Open a shop" nor "+ Add an item" is offered, and the refusing read is not asked.
+  const paused = useShopsPaused();
+  const myShop = useQuery({ queryKey: ["shops", "mine"], queryFn: fetchMyShopId, enabled: !paused });
+  const known = !paused && (myShop.isSuccess || myShop.isError);
   // SHO-014: with no shop the "+" is named "Open a shop" in the member's language (it fell back to the section's
   // English "Add an item or open a shop" beside the Spanish "Abrir una tienda").
   const add = myShop.data ? ADD_AN_ITEM : { label: t("shb.openShop"), cta: t("shb.openShop"), path: "/shops/mine" };
   // PHONE (owner 11-08, the Vinted header): Browse's "Search shops" row draws itself in the bar (searchSlot) beside
-  // the bell and the photo; Orders and Shop live in "My Shops" under the photo, and a list names itself with the way
-  // back to Browse; "+ Open a shop" floats. DESKTOP keeps its tabs row.
-  const listLabel = tabsShown.find((x) => x.value === tab)?.label;
-  const listBack = listLabel ? <SectionListBack label={listLabel} onBack={() => setTab("browse")} /> : undefined;
-  const tabs = desktop ? <SectionTabs label={t("shb.title")} tabs={tabsShown} value={tab} onChange={setTab} /> : listBack;
+  // the bell and the photo; "+ Open a shop" floats. V-438: the tabs row shows on a phone too, as Jobs' and Declutter's
+  // do (F152/F153, owner 11-09: "show them under the search bar"), so a buyer finds Orders from the Shops screen
+  // itself; "My Shops" under the photo keeps the same lists with the shop's to-do count.
+  const tabs = <SectionTabs label={t("shb.title")} tabs={tabsShown} value={tab} onChange={setTab} />;
   return (
     // ONE search on Browse ("Search shops"); Explore's "Search all sections" only on the other tabs on desktop (owner 2026-10-21).
-    <SectionScreen section="shops" title={t("nav.shops")} tabs={tabs} globalSearch={desktop && tab !== "browse"}
+    // Q3-47 (V-437): Browse says in one line what Shops is; How Shops works (below) gives the steps.
+    <SectionScreen section="shops" title={t("nav.shops")} subtitle={tab === "browse" ? t("shb.subtitle") : undefined} tabs={tabs} globalSearch={desktop && tab !== "browse"}
       searchSlot={tab === "browse"} search={desktop || tab === "browse" ? undefined : <SectionSearchBar noun="shops" home="/shops" />}
       mine={desktop ? undefined : myShops(shopToDo)} showAdd={known} add={add}
       fab={desktop || !known ? undefined : <SectionCreateFab section="shops" text={t("shb.openShop")} add={add} />}>
@@ -278,7 +280,7 @@ function ShopsBrowse() {
             <li key={s.id} className="min-w-0">
               <ShopBrowseCard
                 shop={s}
-                category={s.category_label ?? categoryLabel(categories.data, s.category)}
+                category={s.category_label ? shopCategoryWord(s.category, s.category_label) : categoryLabel(categories.data, s.category)}
                 group={s.group_slug ?? null}
               />
             </li>

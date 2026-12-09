@@ -16,6 +16,16 @@
  * @mutate src/pages/profile/Receipts.tsx | <EmptyState variant="inline" icon={ReceiptText} title={t("mny.rc.emptyTitle")} | <EmptyState variant="inline" icon={ReceiptText} title=""
  * @mutate src/pages/profile/Receipts.tsx | ) : phase === "offline-empty" && receipts.length === 0 ? ( | ) : false ? (
  * @mutate src/pages/profile/strSettings/AddCalendarForm.tsx |           aria-describedby="str-cleaning-notes-help" |
+ * @mutate src/pages/u/PublicProfilePage.tsx | text-foreground max-lg:line-clamp-1 max-lg:text-ds-13 max-lg:font-medium max-lg:leading-tight max-lg:text-white" data-pp-list-title="" | text-foreground max-lg:sr-only" data-pp-list-title=""
+ * @mutate src/pages/u/PublicProfilePage.tsx | {!isMe && search.get("from") === "declutter" && <DeclutterSellerLine d={p.declutter} />} | {null}
+ * @mutate src/components/profile/publicProfile/profileBits.tsx | const total = d?.buyer_total ?? 0; | const total = d?.seller_total ?? 0;
+ * @mutate src/components/profile/publicProfile/profileBits.tsx | const avg = d?.buyer_avg ?? null; | const avg = d?.seller_avg ?? null;
+ * @mutate src/components/profile/publicProfile/profileBits.tsx | if (rated) parts.push(Number(avg).toFixed(1), | if (rated) parts.push(
+ * @mutate src/pages/u/PublicProfilePage.tsx |         {ctaReady && !isMe && !team && bioInvitesContact(p.bio) && <BioReachLine first={first} />} | {null}
+ * @mutate src/components/profile/publicProfile/profileBits.tsx | const REACH_OUT = /\b(reach out\| | const REACH_OUT = /\b(xreach outx\|
+ * @mutate src/pages/u/PublicProfilePage.tsx | paysLabel(jobPrice(j), isMe \|\| j.customer_id != null) | paysLabel(j.budget == null ? null : `$${j.budget}`, isMe \|\| j.customer_id != null)
+ * @mutate src/pages/u/PublicProfilePage.tsx |             {!isMe && <JobsFeeNote />} | {null}
+ * @mutate src/pages/u/PublicProfilePage.tsx |       {p.listings.length === 0 && !isMe && search.get("from") === "declutter" && <Pane hidden={hide("reviews")}><DeclutterSellerLine d={p.declutter} /></Pane>} | {null}
  * @mutate src/pages/post-job/turnoverPrefill.ts | "Standard turnover clean." | "Standard turnover clean — please message for door code."
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -29,6 +39,7 @@ const auth = vi.hoisted(() => ({ user: { id: "viewer" } as { id: string } | null
 const tables = vi.hoisted(() => ({} as Record<string, unknown[]>));
 const profilePage = vi.hoisted(() => ({ data: null as unknown }));
 const net = vi.hoisted(() => ({ online: true }));
+const rpcData = vi.hoisted(() => ({} as Record<string, unknown>));
 
 function builder(table: string) {
   const b: Record<string, unknown> = {};
@@ -39,7 +50,7 @@ function builder(table: string) {
 }
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
-    rpc: async (name: string) => (name === "public_profile_by_handle" ? { data: profilePage.data, error: null } : { data: [], error: null }),
+    rpc: async (name: string) => (name === "public_profile_by_handle" ? { data: profilePage.data, error: null } : { data: rpcData[name] ?? [], error: null }),
     from: (t: string) => builder(t),
   },
 }));
@@ -66,6 +77,8 @@ const { default: PublicProfilePage } = await import("@/pages/u/PublicProfilePage
 const { default: Receipts, orderReceipts } = await import("@/pages/profile/Receipts");
 const { AddCalendarForm } = await import("@/pages/profile/strSettings/AddCalendarForm");
 const { buildTurnoverPrefill } = await import("@/pages/post-job/turnoverPrefill");
+const { JobPrice } = await import("@/components/dashboard/JobPrice");
+const { tierFeePercent } = await import("@/lib/subscriptionTiers");
 
 const REVIEW = { rating: 5, feedback: "Great", created_at: "2026-10-01T00:00:00Z", reviewer_name: "Ann", job_category: "yard_work", response_text: null, response_at: null };
 const PAGE = {
@@ -80,11 +93,11 @@ const PAGE = {
   wanted: [],
 };
 const client = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
-const showProfile = (page: Record<string, unknown> = PAGE) => {
+const showProfile = (page: Record<string, unknown> = PAGE, url = "/u/eli-b") => {
   profilePage.data = page;
   return render(
     <QueryClientProvider client={client()}>
-      <MemoryRouter initialEntries={["/u/eli-b"]}><Routes><Route path="/u/:handle" element={<PublicProfilePage />} /></Routes></MemoryRouter>
+      <MemoryRouter initialEntries={[url]}><Routes><Route path="/u/:handle" element={<PublicProfilePage />} /></Routes></MemoryRouter>
     </QueryClientProvider>,
   );
 };
@@ -97,6 +110,7 @@ beforeEach(() => {
   auth.user = { id: "viewer" };
   net.online = true;
   for (const k of Object.keys(tables)) delete tables[k];
+  for (const k of Object.keys(rpcData)) delete rpcData[k];
 });
 afterEach(() => {
   cleanup();
@@ -165,6 +179,91 @@ describe("Q3-09 public profile /u/<handle>", () => {
   });
 });
 
+describe("Q3-09 public profile, second pass", () => {
+  it("V-178: a phone item tile shows the item's name on the photo, one line above the price, not only to screen readers", async () => {
+    showProfile();
+    const grid = await screen.findByTestId("pp-listings-grid");
+    const title = grid.querySelector("[data-pp-list-title]")!;
+    expect(flat(title.textContent)).toBe("Oak dresser");
+    const cls = title.className.split(/\s+/);
+    expect(cls).not.toContain("max-lg:sr-only");
+    expect(cls).toEqual(expect.arrayContaining(["max-lg:line-clamp-1", "max-lg:text-white", "max-lg:text-ds-13"]));
+    expect(grid.querySelectorAll("[data-pp-list-title]").length).toBeGreaterThan(0);
+  });
+
+  it("FTU-0196: a buyer who taps the seller from Declutter lands on For sale with the seller's stars, count and sold", async () => {
+    const page = { ...PAGE, declutter: { sold: 12, review_total: 7, avg_rating: 4.8, buyer_total: 6, buyer_avg: 4.8, seller_total: 1, seller_avg: 5, reviews: [] } };
+    const first = showProfile(page, "/u/eli-b?from=declutter");
+    const bar = await screen.findByTestId("pp-tabs");
+    await waitFor(() => expect(within(bar).getAllByRole("tab").find((t) => t.getAttribute("aria-selected") === "true")?.getAttribute("data-pp-tab")).toBe("sale"));
+    const line = document.querySelector("section[aria-labelledby=\"pp-listings\"] [data-pp-seller-line]");
+    expect(flat(line?.textContent)).toBe("As a seller:4.8 · 6 reviews from buyers · 12 sold");
+    first.unmount();
+    // A seller with nothing yet says so; the line is only for a buyer who came from Declutter.
+    const fresh = showProfile({ ...PAGE, declutter: { sold: 0, review_total: 0, avg_rating: null, buyer_total: 0, buyer_avg: null, seller_total: 0, seller_avg: null, reviews: [] } }, "/u/eli-b?from=declutter");
+    await screen.findByTestId("pp-listings-grid");
+    expect(flat(document.querySelector("[data-pp-seller-line]")?.textContent)).toBe("As a seller:new here, no reviews from buyers yet");
+    fresh.unmount();
+    showProfile(page);
+    await screen.findByTestId("pp-listings-grid");
+    expect(document.querySelector("[data-pp-seller-line]")).toBeNull();
+  });
+});
+
+describe("Q3-09 public profile, review pass", () => {
+  it("V-181: a bio that says to reach out gets one line saying how (Hire me, then message about the job); a plain bio does not", async () => {
+    auth.user = null;
+    const guest = showProfile({ ...PAGE, bio: "Reach out anytime with ideas or problems." });
+    await screen.findByTestId("pp-bio");
+    expect(flat(document.querySelector("[data-pp-bio-reach]")?.textContent)).toBe("To reach Eli, tap Hire me and send a job offer. Once it’s sent, you can message each other about the job.");
+    guest.unmount();
+    auth.user = { id: "viewer" };
+    const member = showProfile({ ...PAGE, bio: "Llámame si necesitas ayuda." });
+    await screen.findByTestId("pp-bio");
+    expect(document.querySelector("[data-pp-bio-reach]")).not.toBeNull();
+    member.unmount();
+    showProfile({ ...PAGE, bio: "I mow yards in Lafayette." });
+    await screen.findByTestId("pp-bio");
+    expect(document.querySelector("[data-pp-bio-reach]")).toBeNull();
+    // Still no Message button on a profile (owner: only the poster can message).
+    expect(screen.queryByRole("button", { name: /^message/i })).toBeNull();
+  });
+
+  it("V-172: a guest sees the same take-home on the profile row as the Jobs browse card shows ($80 job), with a fees link", async () => {
+    auth.user = null;
+    rpcData.get_public_platform_settings = [{ onboarding_fee_cents: 200 }];
+    const job = { id: "j9", title: "Help move furniture", category: "moving", town: "New Orleans", budget: 80, pricing_mode: "fixed", date_needed: jobLocalDateISO(6), urgent_fee: 0, is_group_job: false, helpers_needed: 1, helper_fee_flat_cents: null, helper_fee_percent: null };
+    const view = showProfile({ ...PAGE, jobs: [job], job_count: 1 });
+    // The Jobs browse card's money chip (JobCard renders JobPrice) for the same job and the same guest.
+    const chip = render(
+      <QueryClientProvider client={client()}>
+        <JobPrice budget={80} effectiveFee={tierFeePercent(undefined, null)} urgentFee={0} helpersNeeded={1} feeStamp={job} variant="chip" />
+      </QueryClientProvider>,
+    );
+    let browse = "";
+    await waitFor(() => {
+      browse = flat(chip.container.querySelector(".money-chip")?.firstChild?.textContent);
+      expect(browse).toMatch(/^\$\d+$/);
+      expect(browse).not.toBe("$80");
+      expect(flat(within(view.container).getByText("Help move furniture").nextElementSibling?.textContent)).toBe(`Moving · New Orleans · Pays ${browse}`);
+    });
+    const note = view.container.querySelector("[data-pp-jobs-fee-note]")!;
+    expect(flat(note.textContent)).toBe("Pay shown is what you’d take home, the same as on the Jobs list. What are the fees?");
+    expect(within(note as HTMLElement).getByRole("link", { name: "What are the fees?" }).getAttribute("href")).toBe("/fees");
+  });
+
+  it("FTU-0196: a Declutter seller with no live listings still shows the seller line to a buyer from Declutter", async () => {
+    const page = { ...PAGE, listings: [], listing_count: 0, declutter: { sold: 3, review_total: 0, avg_rating: null, buyer_total: 0, buyer_avg: null, seller_total: 0, seller_avg: null, reviews: [] } };
+    const first = showProfile(page, "/u/eli-b?from=declutter");
+    await screen.findByTestId("pp-hire");
+    expect(flat(document.querySelector("[data-pp-seller-line]")?.textContent)).toBe("As a seller:3 sold");
+    first.unmount();
+    showProfile(page);
+    await screen.findByTestId("pp-hire");
+    expect(document.querySelector("[data-pp-seller-line]")).toBeNull();
+  });
+});
+
 describe("Q3-09 You > Receipts", () => {
   it("V-379: receipts say they are what you paid for, and each row is tagged with what it was", async () => {
     expect(orderReceipts([{ id: "o1", status: "paid", total_cents: 1200, paid_at: "2026-11-28T15:00:00Z" }])[0].kind).toBe("order");
@@ -183,7 +282,7 @@ describe("Q3-09 You > Receipts", () => {
   it("V-381: no receipts shows the empty card: a title, one plain line and Post a job", async () => {
     showAt(<Receipts />);
     expect(await screen.findByText("No receipts yet")).toBeTruthy();
-    expect(screen.getByText("When you pay for a job or buy something in Declutter (our local garage sale), your receipt shows up here.")).toBeTruthy();
+    expect(screen.getByText("When you pay for a job, buy something in Declutter (our local garage sale) or buy a gift card, your receipt shows up here.")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Post a job" }).getAttribute("href")).toBe("/post-job");
     expect(document.body.textContent).not.toContain("Nothing paid by card yet");
   });

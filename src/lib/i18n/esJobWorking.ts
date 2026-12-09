@@ -214,4 +214,11 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.seriesNextVisit": "Próxima visita {date}",
   "jw.seriesPaused": "En pausa hasta que contrate a un Helpr",
   "jw.seriesNoMoreVisits": "No quedan visitas",
+  "jw.setDayChip": "¿No terminó? Fije un día",
+  "jw.setDayAskDifferent": "Pedir otro día",
+  "jw.setDayHint": "¿No pudo terminar hoy? Más → ¿No terminó? Fije un día.",
+  "jw.weeklyHoursLink": "Fije sus horas de la semana",
+  "jw.setDayHint2": "¿No pudo terminar hoy? Toque ¿No terminó? Fije un día.",
+  "jw.setDayHint3": "¿No pudo terminar hoy? Toque \"¿No terminó? Fije un día\".",
+  "jw.setDayHint3More": "¿No pudo terminar hoy? Toque Más y luego \"¿No terminó? Fije un día\".",
 };

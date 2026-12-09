@@ -122,7 +122,6 @@ describe("BanDialog", () => {
   it.each([
     ["Temp Ban", /Ban for 7 days/],
     ["Perm Ban", /Permanently Ban/],
-    ["^Warning$", /Issue Warning/],
   ] as const)("an account under an open ban review: %s writes nothing and says why (Q1414)", async (tier, cta) => {
     reviewResult = { data: [{ id: "review-1" }], error: null };
     const onSuccess = vi.fn();
@@ -150,11 +149,13 @@ describe("BanDialog", () => {
     expect(container.firstChild).toBeNull();
   });
 
-  // Design audit area 10 #14: opened from "Suspend / Ban", the dialog starts on Temp Ban, not Warning.
-  // @mutate src/components/admin/BanDialog.tsx |   const [banType, setBanType] = useState<BanType>("temporary"); |   const [banType, setBanType] = useState<BanType>("warning");
+  // Design audit area 10 #14: opened from "Suspend / Ban", the dialog starts on Temp Ban.
+  // @mutate src/components/admin/BanDialog.tsx |   const [banType, setBanType] = useState<BanType>("temporary"); |   const [banType, setBanType] = useState<BanType>("permanent");
   it("starts on the temp ban action by default", () => {
     render(<BanDialog profile={sampleProfile} onClose={vi.fn()} />);
     expect(screen.getByRole("button", { name: /Ban for 7 days/ })).toBeInTheDocument();
+    // FTU-1637: there is no Warning tier here any more.
+    expect(screen.queryByRole("radio", { name: /^Warning$/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /Issue Warning/ })).toBeNull();
   });
 
@@ -170,9 +171,8 @@ describe("BanDialog", () => {
   // (apply_account_action -> admin_apply_account_action, one transaction); the
   // dialog writes no table itself, so a review opened mid-way can no longer
   // leave a ban row and a strike behind a refused status write.
-  // @mutate src/components/admin/BanDialog.tsx |         delivery = await applyAdminAccountAction({\n          userId: profile.user_id,\n          action: "warning", |         await supabase.from("user_violations").insert({ user_id: profile.user_id, violation_type: "admin_warning", action_taken: "warning", reported_by: user.id });\n        delivery = await applyAdminAccountAction({\n          userId: profile.user_id,\n          action: "warning",
+  // @mutate src/components/admin/BanDialog.tsx |         delivery = await applyAdminAccountAction({\n          userId: profile.user_id,\n          action: "temporary", |         await supabase.from("user_violations").insert({ user_id: profile.user_id, violation_type: "admin_action", action_taken: "temp_ban", reported_by: user.id });\n        delivery = await applyAdminAccountAction({\n          userId: profile.user_id,\n          action: "temporary",
   it.each([
-    ["^Warning$", /Issue Warning/, "warning"],
     ["Temp Ban", /Ban for 7 days/, "temporary"],
     ["Perm Ban", /Permanently Ban/, "permanent"],
   ] as const)("%s is one apply_account_action call and no direct table write (Q1494)", async (tier, cta, kind) => {
@@ -212,7 +212,7 @@ describe("BanDialog", () => {
       data: null,
       error: {
         message: "non-2xx",
-        context: new Response(JSON.stringify({ error: "This account is under a ban settlement review. Confirm or lift it in the Fraud console first. Nothing was changed.", code: "ban_review_open" }), { status: 409 }),
+        context: new Response(JSON.stringify({ error: "This account is under a ban settlement review. Confirm or lift it under Fraud → Ban settlement reviews first. Nothing was changed.", code: "ban_review_open" }), { status: 409 }),
       },
     });
     const onSuccess = vi.fn();
@@ -245,8 +245,8 @@ describe("BanDialog", () => {
     getUserMock.mockResolvedValue({ data: { user: { id: sampleProfile.user_id } } });
     const onSuccess = vi.fn();
     render(<BanDialog profile={sampleProfile} onClose={vi.fn()} onSuccess={onSuccess} />);
-    fireEvent.click(screen.getByText(/^Warning$/));
-    fireEvent.click(screen.getByRole("button", { name: /Issue Warning/ }));
+    fireEvent.click(screen.getByText(/Temp Ban/));
+    fireEvent.click(screen.getByRole("button", { name: /Ban for 7 days/ }));
 
     await waitFor(() => expect(toastError).toHaveBeenCalledWith(expect.stringMatching(/your own account/i)));
     expect(insertMock).not.toHaveBeenCalled();

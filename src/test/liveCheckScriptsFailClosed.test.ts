@@ -55,6 +55,8 @@
 // @mutate scripts/check-stripe-restore-drift.mjs | if (Object.values(dbCounts).every((n) => n === 0)) { | if (false) {
 // @mutate scripts/check-edge-build-stamps.mjs | if (result.mismatched.length) {\n  for | if (false) {\n  for
 // @mutate scripts/check-native-sign-in-config.mjs | if (idList(config[key]) === null) couldNot( | if (false) couldNot(
+// @mutate scripts/check-shops-ai-live.mjs | if (items.length === 0) couldNot( | if (false) couldNot(
+// @mutate scripts/check-shops-ai-live.mjs | if (!r.ok) throw new Error(`GET ${q.split("?")[0]} → ${r.status}`); | if (false) throw new Error("");
 
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { execFile } from "node:child_process";
@@ -373,6 +375,12 @@ const HERMETIC: Record<string, Case[]> = {
       env: { STRIPE_TEST_SECRET_KEY: "sk_test_stub", LH_STRIPE_API_BASE: "@HTTP@/stripelist", SUPABASE_URL: "@HTTP@/empty", SUPABASE_SERVICE_ROLE_KEY: "stub" },
       says: /every one was empty — refusing to report clean/,
     },
+  ],
+  // SHO-114 / Q1959 (fix queue 12-03, Q2-01): the shop-item AI path run for real. The stub answers before any session is minted.
+  "scripts/check-shops-ai-live.mjs": [
+    { label: "no banned-item photo given", env: { SUPABASE_URL: "@HTTP@/empty", SUPABASE_SERVICE_ROLE_KEY: "stub" }, says: /could not check: --flag-photo/ },
+    { label: "REST read fails", args: ["--flag-photo", "@EMPTYFILE@"], env: { SUPABASE_URL: "@HTTP@/fail", SUPABASE_SERVICE_ROLE_KEY: "stub" }, says: /could not check: GET shop_items → 500/ },
+    { label: "REST read is empty", args: ["--flag-photo", "@EMPTYFILE@"], env: { SUPABASE_URL: "@HTTP@/empty", SUPABASE_SERVICE_ROLE_KEY: "stub" }, says: /no seed shop item .* refusing to report clean/ },
   ],
   "scripts/check-test-account-strikes.mjs": [
     { label: "REST read fails", env: { SUPABASE_URL: "@HTTP@/fail", SUPABASE_SERVICE_ROLE_KEY: "stub" }, says: /could not check: GET profiles → 500/ },

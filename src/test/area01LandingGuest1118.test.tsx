@@ -144,7 +144,8 @@ describe("#1 guest pages speak Spanish", () => {
     // Owner 11-21: the town label is read once (townLabel) for the field that opens from the search icon.
     expect(src("src/pages/helprs/FindHelprs.tsx")).toContain('const townLabel = w("pub.helprs.town", "Town or parish");');
     expect(src("src/pages/helprs/FindHelprs.tsx")).toContain("{townLabel}");
-    expect(src("src/pages/info/HireTownPage.tsx")).toContain('wordInLang("pub.town.moreNear", "More near you")');
+    // V-156 (audit 12-03): "More near you" split into two labelled groups, both through wordInLang.
+    expect(src("src/pages/info/HireTownPage.tsx")).toContain('wordInLang("pub.town.otherHelp", `Other help in ${town.name}`, { town: town.name })');
     expect(src("src/pages/info/support/SupportFormParts.tsx")).toContain('wordInLang("pub.support.chooseTopic", "Choose a topic")');
     expect(src("src/pages/auth/Login.tsx")).toContain("{loginNoticeInLang(notice)}");
   });

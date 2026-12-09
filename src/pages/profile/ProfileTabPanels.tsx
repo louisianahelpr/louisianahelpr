@@ -36,6 +36,7 @@ function prefetchEarningsReads(qc: QueryClient, helperId: string): void {
 }
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { useMyPageHidden } from "@/components/profile/useMyPageHidden";
 import { MembershipPlansGate } from "@/components/profile/subscriptionTab/MembershipPlansGate";
 const SecurityTab = lazy(() => import("@/components/profile/SecurityTab").then(m => ({ default: m.SecurityTab })));
 const ProfileEditForm = lazy(() => import("@/components/profile/ProfileEditForm").then(m => ({ default: m.ProfileEditForm })));
@@ -209,6 +210,8 @@ export const ProfileTabPanels = ({
   // Instant book is off for everyone (owner 11-01, switch 'instant_book'): its settings tab draws nothing.
   const instantBookOn = useFeature("instant_book");
   const moneyFor = (tab === "earnings" || tab === "payment") && user ? user.id : null;
+  // V-007 (Q3-04): Settings leaves out "Book me on Helpr" while your /u page is hidden (the notice's own read and key).
+  const pageHidden = useMyPageHidden(tab === "settings" ? profile?.handle : null);
   useEffect(() => {
     if (moneyFor) prefetchEarningsReads(qc, moneyFor);
   }, [qc, moneyFor]);
@@ -414,6 +417,7 @@ export const ProfileTabPanels = ({
             onRequestLogout={onRequestLogout ?? (() => {})}
             onRequestDelete={onRequestDelete}
             onBack={onBackFromTab}
+            pageHidden={pageHidden}
           />
         </Suspense>
       )}
@@ -444,6 +448,8 @@ export const ProfileTabPanels = ({
             {/* M11 (owner 11-16, replacing 11-01's texts-first): push FIRST, then Text alerts (still above the long list of
                 switches, where owner 2026-11-01 saw people miss it), then the switches.
                 src/test/textAlertsTopOfNotifications.test.tsx. */}
+            {/* FTU-0491 (fix queue Q3-16): one line says where notices go before the switches start. */}
+            <p data-testid="notif-prefs-intro" className="mb-2 text-ds-13 text-muted-foreground">{wordInLang("np.intro", "Everything always shows in your Inbox. Choose what also reaches you as a push alert or an email. Text alerts are a separate opt-in below.")}</p>
             <NotificationPreferences textAlerts={<SmsAlertsCard atTop />} />
           </ProfileTabBody>
         </Suspense>

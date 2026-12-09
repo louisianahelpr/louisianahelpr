@@ -32,6 +32,8 @@ export const RecoveryEmail = ({
       <Heading className="e-h1" style={h1}>{w.heading}</Heading>
       <Text className="e-text" style={text}>{w.body}</Text>
       <BrandButton href={confirmationUrl} label={w.button} />
+      {/* FTU-0027: the link as plain text for a mail app that hides or breaks the button. */}
+      <Text className="e-text" style={{ ...text, fontSize: '13px', wordBreak: 'break-all', margin: '0' }}>{w.backup} {confirmationUrl}</Text>
       <Text className="e-text" style={{ ...text, margin: '20px 0 0' }}>{w.once}</Text>
       <TransactionalFooter>{w.footer}</TransactionalFooter>
   </BaseLayout>

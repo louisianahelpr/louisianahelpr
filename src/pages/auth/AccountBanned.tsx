@@ -15,6 +15,7 @@ import { useLanguage } from "@/lib/i18n/language";
 // Round 2 (12-01): Spanish where the app is in Spanish (enFrontDoor.ts / esFrontDoor.ts `fd.ban.*`); English inline.
 import { wordInLang } from "@/lib/i18n/inLang";
 import { SUPPORT_REPLY_PROMISE } from "@/lib/supportTopics";
+import { BanHistoryList, isPendingBanReview, pendingReviewLine, useBanViolations, violationNote } from "./accountBanned/banHistory";
 import { useMyBanReviewOpen } from "@/hooks/useMyBanReviewOpen";
 
 // The same lazy import Profile uses: the dialog chunk and its confirm-flow
@@ -109,7 +110,9 @@ const AccountBanned = () => {
   }, [user, profile, isLoading, navigate]);
 
   const banStatus = profile?.ban_status ?? null;
-  const banReason = ban?.reason?.trim() || null;
+  // FTU-1632: no user_bans row (ladder suspend/review rungs, 3rd strike) -> the newest violation's words for the member.
+  const { data: violations } = useBanViolations(user?.id);
+  const banReason = ban?.reason?.trim() || (violations?.[0] ? violationNote(violations[0]) : null);
   // `auto_suspended_until` FIRST because it is the column that actually governs
   // the lift: `sweep_expired_auto_bans` selects
   // `ban_status='temp_banned' AND auto_suspended_until < NOW()` and never looks
@@ -127,9 +130,7 @@ const AccountBanned = () => {
 
   const isPermanent = banStatus === "permanently_banned";
   const isTemp = banStatus === "temp_banned";
-  // FTU-1633: while a ban-review case is open the sweep moves
-  // auto_suspended_until out a day at a time, so no date is shown: the member
-  // reads that the team is still deciding.
+  // FTU-1633: is the member's ban-review case still open (see subline).
   const reviewOpen = useMyBanReviewOpen(user?.id, isTemp);
 
   const headline = isPermanent
@@ -137,20 +138,6 @@ const AccountBanned = () => {
     : isTemp
       ? wordInLang("fd.ban.tempTitle", "Account temporarily suspended")
       : wordInLang("fd.ban.suspTitle", "Account suspended");
-
-  // When we have the real reason we show it verbatim in its own block below,
-  // so the vague "due to a violation of our Platform Rules" tail is dropped —
-  // otherwise the screen asserts a generic cause immediately above the specific
-  // one, which reads as two different explanations for the same ban.
-  const subline = isPermanent
-    ? banReason
-      ? wordInLang("fd.ban.permBodyReason", "Your access to Louisiana Helpr has been permanently revoked.")
-      : wordInLang("fd.ban.permBody", "Your access to Louisiana Helpr has been permanently revoked due to a violation of our Platform Rules.")
-    : isTemp && reviewOpen
-      ? wordInLang("fd.ban.suspBody", "Your account has been suspended pending review.")
-      : isTemp
-      ? wordInLang("fd.ban.tempBody", "Your account has been temporarily suspended. You’ll regain access once the suspension period ends.")
-      : wordInLang("fd.ban.suspBody", "Your account has been suspended pending review.");
 
   const formattedUntil = suspendedUntil
     ? new Date(suspendedUntil).toLocaleString(lang === "es" ? "es-US" : "en-US", {
@@ -166,6 +153,23 @@ const AccountBanned = () => {
         timeZoneName: "short",
       })
     : null;
+
+  // When we have the real reason we show it verbatim in its own block below,
+  // so the vague "due to a violation of our Platform Rules" tail is dropped —
+  // otherwise the screen asserts a generic cause immediately above the specific
+  // one, which reads as two different explanations for the same ban.
+  // FTU-1633: an open ban-review case (my_ban_review_is_open) holds the
+  // restriction and moves auto_suspended_until out a day at a time, so it
+  // names no date: the decision line without "by <date>".
+  const subline = !isPermanent && (reviewOpen || isPendingBanReview(violations))
+    ? pendingReviewLine(reviewOpen ? null : formattedUntil)
+    : isPermanent
+    ? banReason
+      ? wordInLang("fd.ban.permBodyReason", "Your access to Louisiana Helpr has been permanently revoked.")
+      : wordInLang("fd.ban.permBody", "Your access to Louisiana Helpr has been permanently revoked due to a violation of our Platform Rules.")
+    : isTemp
+      ? wordInLang("fd.ban.tempBody", "Your account has been temporarily suspended. You’ll regain access once the suspension period ends.")
+      : wordInLang("fd.ban.suspBody", "Your account has been suspended pending review.");
 
   // Don't paint the ban card for a visitor we're about to bounce — a
   // signed-out guest hitting this URL used to see a flash of "Account
@@ -267,29 +271,7 @@ const AccountBanned = () => {
           </div>
         )}
 
-        {isTemp && reviewOpen && (
-          <div
-            className="rounded-2xl p-4 text-left flex items-start gap-3"
-            data-ban-review-open=""
-            style={{
-              background: "hsl(var(--olivewood) / 0.05)",
-              border: "1px solid hsl(var(--olivewood) / 0.12)",
-            }}
-          >
-            <Clock className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: "hsl(var(--burnt-sienna))" }} />
-            <div>
-              <p
-                className="text-ds-11 font-sans uppercase tracking-[0.18em] mb-1"
-                style={{ color: "hsl(var(--burnt-sienna))" }}
-              >
-                {wordInLang("fd.ban.reviewOpenLabel", "Under review")}
-              </p>
-              <p className="text-ds-13 font-sans font-medium" style={{ color: "hsl(var(--ink-deep))" }}>
-                {wordInLang("fd.ban.reviewOpen", "Our team is still looking at your account. We'll message you when it's decided.")}
-              </p>
-            </div>
-          </div>
-        )}
+        {violations && <BanHistoryList rows={violations} lang={lang} />}
 
         {isTemp && !reviewOpen && formattedUntil && (
           <div
@@ -318,7 +300,9 @@ const AccountBanned = () => {
           {/* FTU-0023: the appeal is the line that matters most here, so it is body size (it was 11px), and it says when we answer. */}
           <p className="text-ds-13 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-ban-appeal="">
             {wordInLang("fd.ban.appealLine", "If you think we got this wrong, contact our team with your account email and we’ll look again.")}{" "}
-            {wordInLang("fd.ban.replyPromise", SUPPORT_REPLY_PROMISE)}
+            {wordInLang("fd.ban.replyPromise", SUPPORT_REPLY_PROMISE)}{" "}
+            {/* FTU-1542: the app is closed to them, so the answer comes by email. */}
+            {wordInLang("fd.ban.replyByEmail", "Our reply comes by email to your account address.")}
           </p>
         </div>
 

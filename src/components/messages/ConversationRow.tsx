@@ -7,7 +7,7 @@ import { PinnedChip } from "./PinnedChip";
 import { isImageMime } from "@/lib/messageAttachments";
 import { LastMessageImageThumb } from "./LastMessageImageThumb";
 import { threadJobChipLabel } from "@/lib/expiredListingInThread";
-import { MESSAGE_STATUS_CHIP } from "./messageStatusChip";
+import { messageStatusChipFor } from "./messageStatusChip";
 import UserAvatar from "@/components/UserAvatar";
 import { OptimizedImage } from "@/components/ui/optimized-image";
 import type { Conversation } from "./types";
@@ -161,7 +161,7 @@ const ConversationRowBase = ({
       pending_approval: true,
     };
     if (!allowed[s]) return null;
-    const palette = MESSAGE_STATUS_CHIP; // neutral: rust is money only (board 38 review)
+    const palette = messageStatusChipFor(s); // V-259: coloured by meaning; never rust (money only)
     // No "Awarded" special-case. statusLabels.ts is the single source of
     // truth and its own docs say: do NOT introduce synonyms ("Awarded",
     // "Done", "Selected") for an existing enum value. This file and

@@ -3,7 +3,7 @@
  * went grey with no reason. Now the ZIP says "ZIP is 5 digits." under the field once left (like the phone, Q2654),
  * Save waits for it, and the save bar says why it is off above the buttons. The three text fields are 48px (h-12).
  *
- * @mutate src/components/profile/ProfileEditForm.tsx |   const zipError = zipCode.length > 0 && zipCode.length < 5 ? ZIP_FIELD_ERROR : null; |   const zipError = null;
+ * @mutate src/components/profile/ProfileEditForm.tsx |   const zipError = zipCode.length > 0 && zipCode.length < 5 ? zipFieldError() : null; |   const zipError = null;
  * @mutate src/components/profile/ProfileEditForm.tsx |         blocked={!!phoneError \|\| !!zipError} |         blocked={!!phoneError}
  * @mutate src/components/profile/ProfileEditForm.tsx |         reason={saveBlockedReason} |         reason={null}
  * @mutate src/components/profile/ProfileEditForm.tsx |                     onBlur={() => setZipLeft(true)} |                     onBlur={() => undefined}

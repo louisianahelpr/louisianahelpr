@@ -8,17 +8,17 @@
  * @mutate src/components/admin/AdminBanReview.tsx |       return withoutTestRows(collapsed).sort(bySoonestRestrictionEnd); |       return withoutTestRows(collapsed);
  * @mutate src/components/admin/userDetail/ActionsTab.tsx |             disabled={isBannedStanding}\n |
  * @mutate src/components/admin/AdminJobs.tsx | as ${jobStatusLabel(overrideStatus).toLowerCase()}. | as ${overrideStatus}.
- * @mutate supabase/migrations/20261208000500_ban_review_holds_restriction_and_warning_never_lowers_a_ban.sql |       IF v_case_opened IS NOT NULL THEN | IF false THEN
- * @mutate supabase/migrations/20261208000500_ban_review_holds_restriction_and_warning_never_lowers_a_ban.sql |       AND p_action IN ('warning', 'formal_warning', 'final_warning', 'suspension')) | AND false)
+ * @mutate supabase/migrations/20261209120000_ban_review_holds_restriction_and_warning_never_lowers_a_ban.sql |       IF v_case_opened IS NOT NULL THEN | IF false THEN
+ * @mutate supabase/migrations/20261209120000_ban_review_holds_restriction_and_warning_never_lowers_a_ban.sql |       AND p_action IN ('warning', 'formal_warning', 'final_warning', 'suspension')) | AND false)
  * @mutate supabase/functions/admin-user-actions/index.ts | if (/already_banned/.test(applyErr.message)) return json(409, { error: ALREADY_BANNED_MESSAGE, code: 'already_banned' }) |
- * @mutate src/components/admin/BanDialog.tsx | !(opt.key === "warning" && warningBlocked) && | true &&
+ * @mutate src/components/admin/BanDialog.tsx | .filter((opt) => !(opt.key === "temporary" && temporaryBlocked)) | .filter(() => true)
  * @mutate src/components/admin/FormalWarningDialog.tsx |             disabled={busy \|\| !note.trim() \|\| banned} |             disabled={busy \|\| !note.trim()}
  * @mutate src/pages/home/applyErrorCopy.ts |   "Your account is temporarily restricted. Please try again later.":\n    "You can't apply to jobs for now. Questions? Message our team from Help.",\n |
  * @mutate supabase/functions/admin-user-actions/index.ts |         emailResult = await queueEmail(admin, {\n          to: profile.email,\n          subject: notice.title, |         emailResult = { ok: false }; void ({\n          to: profile.email,\n          subject: notice.title,
  * @mutate src/components/admin/BanDialog.tsx |       if (missed) toast.warning(missed); |
  * @mutate src/components/admin/AdminBanReview.tsx |           restriction_ends_at: r.review_due_at ?? nameById | restriction_ends_at: nameById
  * @mutate src/pages/home/applyErrorCopy.ts |   if (message === "applications_paused") return applicationsPausedCopy(detail); |
- * @mutate supabase/migrations/20261208001000_applications_paused_names_its_end.sql |     RAISE EXCEPTION 'applications_paused' |     RAISE EXCEPTION 'Your account is temporarily restricted. Please try again later.'
+ * @mutate supabase/migrations/20261209120500_applications_paused_names_its_end.sql |     RAISE EXCEPTION 'applications_paused' |     RAISE EXCEPTION 'Your account is temporarily restricted. Please try again later.'
  * @mutate src/components/admin/userDetail/ActionsTab.tsx |                 Lift the ban first\n |
  */
 import { readFileSync } from "node:fs";
@@ -88,6 +88,8 @@ beforeEach(() => {
     chain.select = () => chain;
     chain.eq = () => chain;
     chain.limit = () => Promise.resolve({ data: [], error: null });
+    // FormalWarningDialog counts the strikes on record (.in(...)): none here.
+    chain.in = () => Promise.resolve({ count: 0, error: null });
     return chain;
   });
 });
@@ -280,17 +282,16 @@ describe("Q3-36 admin ban tools", () => {
     expect(edge).toContain("error: ALREADY_BANNED_MESSAGE, code: 'already_banned'");
   });
 
-  it.each(["banned", "temp_banned", "permanently_banned"])("FTU-1636: BanDialog offers no Warning on a %s account", (status) => {
-    render(<BanDialog profile={{ ...profile, ban_status: status } as Profile} onClose={vi.fn()} onSuccess={vi.fn()} />);
-    expect(screen.queryByRole("radio", { name: /^Warning$/ })).toBeNull();
+  // BanDialog has no Warning tier since FTU-1637 (train); a warning goes through Formal warning, covered below.
+  it("FTU-1636: BanDialog offers no Temp Ban on a permanently banned account (a timed ban would shorten it)", () => {
+    render(<BanDialog profile={{ ...profile, ban_status: "permanently_banned" } as Profile} onClose={vi.fn()} onSuccess={vi.fn()} />);
+    expect(screen.queryByRole("radio", { name: /Temp Ban/ })).toBeNull();
     expect(screen.getByRole("radio", { name: /Perm Ban/ })).toBeInTheDocument();
-    if (status === "permanently_banned") expect(screen.queryByRole("radio", { name: /Temp Ban/ })).toBeNull();
-    else expect(screen.getByRole("radio", { name: /Temp Ban/ })).toBeInTheDocument();
   });
 
-  it("FTU-1636: BanDialog still offers Warning on an account in good standing", () => {
-    render(<BanDialog profile={{ ...profile, ban_status: "active" } as Profile} onClose={vi.fn()} onSuccess={vi.fn()} />);
-    expect(screen.getByRole("radio", { name: /^Warning$/ })).toBeInTheDocument();
+  it("FTU-1636: BanDialog still offers Temp Ban on a temp-banned account", () => {
+    render(<BanDialog profile={{ ...profile, ban_status: "temp_banned" } as Profile} onClose={vi.fn()} onSuccess={vi.fn()} />);
+    expect(screen.getByRole("radio", { name: /Temp Ban/ })).toBeInTheDocument();
   });
 
   it.each(["banned", "temp_banned", "permanently_banned"])("FTU-1636: FormalWarningDialog will not strike a %s account", (status) => {
@@ -299,13 +300,13 @@ describe("Q3-36 admin ban tools", () => {
       "This account is already banned. Lift the ban first if you want to warn instead.",
     );
     fireEvent.change(screen.getByLabelText(/Note to the member/), { target: { value: "Left the gate open." } });
-    expect(screen.getByRole("button", { name: /Issue Strike/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Issue strike/ })).toBeDisabled();
   });
 
   it("FTU-1636: FormalWarningDialog still strikes an account in good standing", () => {
     render(<FormalWarningDialog profile={{ ...profile, ban_status: "active" } as Profile} onClose={vi.fn()} />);
     fireEvent.change(screen.getByLabelText(/Note to the member/), { target: { value: "Left the gate open." } });
-    expect(screen.getByRole("button", { name: /Issue Strike/ })).not.toBeDisabled();
+    expect(screen.getByRole("button", { name: /Issue strike/ })).not.toBeDisabled();
     expect(screen.queryByRole("alert")).toBeNull();
   });
 

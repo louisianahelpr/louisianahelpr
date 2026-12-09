@@ -20,6 +20,7 @@ import { useAgeGate } from "@/hooks/useAgeGate";
 import { SELL_START_PATH } from "@/lib/declutter/sellChooser";
 import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { useAvatarShowsPhoto } from "@/lib/avatarVerdicts";
 import { ListRow } from "@/components/ui/ListRow";
 import { ICON_STROKE_PX } from "@/lib/iconWeight";
@@ -265,6 +266,12 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoS
           </Button>
         }
       />
+      {/* FTU-0071 (Q3-05 review): Home had no way to fees or safety; one small line under the steps while the card shows. */}
+      <p data-get-started-help="" className="mt-2 px-1 text-ds-13 text-muted-foreground">
+        <InlineTextButton data-get-started-fees="" onClick={() => navigate("/fees")} className="text-ds-13">{t("home.gs.fees")}</InlineTextButton>
+        <span aria-hidden> · </span>
+        <InlineTextButton data-get-started-safety="" onClick={() => navigate("/safety")} className="text-ds-13">{t("home.gs.safety")}</InlineTextButton>
+      </p>
     </section>
   );
 }

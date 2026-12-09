@@ -13,7 +13,7 @@
  * @mutate src/pages/info/HelpCenter.tsx |     if (lang !== "es" \|\| mod) return; |     return;
  * @mutate src/pages/auth/ResetPassword.tsx |         <LanguageToggle />\n | \n
  * @mutate src/pages/auth/ResetPassword.tsx | : wl("fd.reset.openLink", "Open the reset link from your email, or request a new one.")} | : "Open the reset link from your email, or request a new one."}
- * @mutate src/pages/auth/SignupPending.tsx | data-pending-step="1">{wl("fd.pend.step1", "Open the email we sent.")}</p> | data-pending-step="1">Open the email we sent.</p>
+ * @mutate src/pages/auth/SignupPending.tsx | data-pending-step="1">{wl("fd.pend.step1From", "Open the email from Louisiana Helpr.")}</p> | data-pending-step="1">Open the email from Louisiana Helpr.</p>
  * @mutate src/lib/supportTopics.ts |   return wordInLang(`fd.sup.t.${topic.key}.${TOPIC_FIELD_KEY[field]}`, topic[field]); |   return topic[field];
  * @mutate src/components/policy/CollapsedPolicy.tsx |   const shownTitle = headEs?.[0] ?? title; |   const shownTitle = title;
  * @mutate src/pages/info/legal/PrivacySection.tsx |     <PrivacySpanishSummary />\n | \n
@@ -130,10 +130,10 @@ describe("front door in Spanish (audit 11-30 High #1)", () => {
 
   it("Check your email: Spanish", async () => {
     const { container } = at(<SignupPending />, "/signup-pending");
-    for (const k of ["fd.pend.title", "fd.pend.step1", "fd.pend.step2", "fd.pend.step3", "fd.pend.wrongAddress", "fd.pend.verified"] as const) {
+    for (const k of ["fd.pend.title", "fd.pend.step1From", "fd.pend.step2", "fd.pend.step3Then", "fd.pend.wrongAddress", "fd.pend.confirmedQ"] as const) {
       expect(container.textContent, k).toContain(es[k]);
     }
-    for (const english of ["Check your email", "Open the email we sent", "Click it", "Wrong address?", "Verified?"]) expect(container.textContent).not.toContain(english);
+    for (const english of ["Check your email", "Open the email from", "Click it", "Wrong address?", "Confirmed?"]) expect(container.textContent).not.toContain(english);
   });
 
   it("Privacy: Spanish short version head, Spanish section heads, the Spanish summary card open, Spanish footer", () => {
@@ -182,8 +182,8 @@ describe("front door in Spanish (audit 11-30 High #1)", () => {
   });
 
   it("the English twins equal the inline English (one wording per screen)", () => {
-    expect(en["fd.pend.step1"]).toBe("Open the email we sent.");
-    expect(read("src/pages/auth/SignupPending.tsx")).toContain('wl("fd.pend.step1", "Open the email we sent.")');
+    expect(en["fd.pend.step1From"]).toBe("Open the email from Louisiana Helpr.");
+    expect(read("src/pages/auth/SignupPending.tsx")).toContain('wl("fd.pend.step1From", "Open the email from Louisiana Helpr.")');
     expect(read("src/pages/info/HelpCenter.tsx")).toContain('wl("fd.help.title", "Help center")');
   });
 });

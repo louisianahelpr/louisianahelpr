@@ -341,7 +341,7 @@ describe("the photo-first Declutter item page", () => {
       return el as HTMLElement;
     });
     // Owner mockup 11-01: the line sits under the two buttons, inside their card.
-    expect(line.querySelector("p")?.textContent).toBe("Or a local Helpr delivers it, priced by size:");
+    expect(line.querySelector("p")?.textContent).toBe("Want it delivered? A local Helpr can bring it, priced by size:");
     const rows = [...line.querySelectorAll("[data-delivery-size]")].map((r) => r.textContent);
     expect(rows).toEqual(["Small or medium$6 + $1.50 a mile", "Large+$20", "Extra large+$40"]);
     expect(line.querySelector("[aria-current='true']")?.getAttribute("data-delivery-size")).toBe("large");
@@ -368,13 +368,14 @@ describe("the photo-first Declutter item page", () => {
     const buyer = open();
     await screen.findByRole("region", { name: "Price and condition" });
     expect(document.querySelector("[data-item-where]")?.textContent).toMatch(/mi away/);
-    expect(document.querySelector("[data-item-address-note]")?.textContent).toBe("Exact address after you pay");
+    // DEC-060 (Q4-44): the pickup block draws once the ways are read.
+    await waitFor(() => expect(document.querySelector("[data-item-address-note]")?.textContent).toBe("Exact address after you pay"));
     buyer.unmount();
     state.item = { ...ITEM, seller_id: "u1" };
     open();
     await screen.findByRole("region", { name: "Price and condition" });
     expect(document.querySelector("[data-item-where]")?.textContent).not.toMatch(/mi away|miles?/);
-    expect(document.querySelector("[data-item-address-note]")?.textContent).toBe("Buyers see your exact address only after they pay");
+    await waitFor(() => expect(document.querySelector("[data-item-address-note]")?.textContent).toBe("Buyers see your exact address only after they pay"));
     expect(document.body.textContent).not.toMatch(/after you pay/);
     state.geo = { status: "idle" };
   });
@@ -452,8 +453,13 @@ describe("the photo-first Declutter item page", () => {
   it("owner pick 1 (11-08): Message sits on the seller row and focuses the public Questions box", async () => {
     state.item = { ...ITEM };
     open();
-    const ask = await screen.findByRole("button", { name: "Message the seller" });
+    const ask = await screen.findByRole("button", { name: "Ask the seller a question" });
     expect(ask.closest("[data-seller-row]")).not.toBeNull();
+    // FTU-0471 FTU-0771 FTU-1051 FTU-1764 (Q3-44): a sighted buyer sees a question bubble and the word "Ask", never a
+    // bare chat bubble that reads as a private message.
+    expect(ask.textContent).toBe("Ask");
+    expect(ask.querySelector("svg.lucide-message-circle-question")).not.toBeNull();
+    expect(ask.querySelector("svg.lucide-message-circle")).toBeNull();
     expect(ask.closest("a")).toBeNull();
     expect(ask.closest("[data-declutter-buybar]")).toBeNull();
     await screen.findByRole("button", { name: "Ask" });
@@ -515,9 +521,9 @@ describe("the photo-first Declutter item page", () => {
     expect(document.querySelector("[data-seller-pickups]")).toBeNull();
     expect(screen.queryByText(/^\d+ pickups?$/)).toBeNull();
     expect(screen.queryByText(/No reviews yet/)).toBeNull();
-    // Messages open after checkout: the one pre-purchase "Message the seller" (owner pick 1, 11-08) is a button that
+    // Messages open after checkout: the one pre-purchase ask button (named "Ask the seller a question" since DEC-075, Q3-44) (owner pick 1, 11-08) is a button that
     // opens the PUBLIC Questions box, never a link into private messages.
-    expect(screen.getAllByRole("button", { name: /message/i }).map((b) => b.getAttribute("aria-label"))).toEqual(["Message the seller"]);
+    expect(screen.getAllByRole("button", { name: /message|ask the seller/i }).map((b) => b.getAttribute("aria-label"))).toEqual(["Ask the seller a question"]);
     expect(screen.queryByRole("link", { name: /message/i })).toBeNull();
   });
 
@@ -934,8 +940,8 @@ describe("the photo-first Declutter item page", () => {
 
   // BUY-16 (audit 10-30, High; owner 10-30: guests see item pages, sign up to buy or offer, no seller full name).
   // @mutate src/components/declutter/declutterUi.tsx |   if (!user) return <DeclutterGuestGate skeleton={skeleton}>{children}</DeclutterGuestGate>; |
-  // @mutate src/components/declutter/DeclutterItemView.tsx |     {canAct && !user && !signedOutOwner && <DeclutterGuestJoin free={free} offers={it.accepts_offers !== false} trades={!free && it.accepts_trades === true} footer={deliveredLine} />} |
-  // @mutate src/components/declutter/DeclutterItemView.tsx | <DeclutterGuestJoin free={free} offers={it.accepts_offers !== false} trades={!free && it.accepts_trades === true} footer={deliveredLine} /> | <DeclutterGuestJoin free={free} trades={!free && it.accepts_trades === true} footer={deliveredLine} />
+  // @mutate src/components/declutter/DeclutterItemView.tsx |     {canAct && !user && !signedOutOwner && <DeclutterGuestJoin free={free} offers={it.accepts_offers !== false} reserved={it.status === "reserved"} trades={!free && it.accepts_trades === true} footer={deliveredLine} />} |
+  // @mutate src/components/declutter/DeclutterItemView.tsx | <DeclutterGuestJoin free={free} offers={it.accepts_offers !== false} reserved={it.status === "reserved"} trades={!free && it.accepts_trades === true} footer={deliveredLine} /> | <DeclutterGuestJoin free={free} reserved={it.status === "reserved"} trades={!free && it.accepts_trades === true} footer={deliveredLine} />
   // @mutate src/components/declutter/DeclutterGuest.tsx |         {!free && offers && ( |         {!free && (
   // @mutate src/components/declutter/DeclutterGuest.tsx |             <GuestBrand />\n          </div>\n        )} |           </div>\n        )}
   // @mutate src/components/declutter/DeclutterItemView.tsx |           {!isSeller && user && (\n            <DeclutterSellerCard |           {!isSeller && (\n            <DeclutterSellerCard
@@ -953,7 +959,7 @@ describe("the photo-first Declutter item page", () => {
     const first = open();
     expect(await screen.findByRole("heading", { name: "Oak Rocking Chair", level: 2 })).toBeInTheDocument();
     // Owner 11-27 ("One price, fee included"): a buyer reads the total with the fee in it ($40 -> $42.70).
-    expect(document.querySelector("[data-item-price]")?.textContent).toBe("$42.70");
+    expect(document.querySelector("[data-item-base-price]")?.textContent).toBe("$42.70");
     const join = document.querySelector("[data-guest-join]") as HTMLElement;
     // Polish audit 11-27 #5: no second sign-up line under the buttons.
     expect(join).not.toHaveTextContent("Signing up is free");
@@ -1190,7 +1196,7 @@ describe("the photo-first Declutter item page", () => {
     });
 
     // #3: a photo whose shape is not the 4:3 frame (a tall one) sits on its own blurred, darkened copy, not grey bars.
-    // @mutate src/components/declutter/DeclutterGallery.tsx |     const off = w > 0 && h > 0 && Math.abs(w / h - FRAME_RATIO) / FRAME_RATIO > 0.03; |     const off = false;
+    // @mutate src/components/declutter/DeclutterGallery.tsx |     const off = w > 0 && h > 0 && Math.abs(w / h - frame) / frame > 0.03; |     const off = false;
     // @mutate src/components/declutter/DeclutterGallery.tsx |                 onLoad={measure(url)}\n |
     it("#3: a portrait photo gets the blurred backdrop from sm (shown whole); a 4:3 photo gets none", async () => {
       state.photos = [0, 1].map((i) => ({ id: `p${i}`, item_id: ID, storage_path: `a/${i}.jpg`, position: i }));
@@ -1312,7 +1318,7 @@ describe("fix queue Q1-16: the item page for guests and buyers", () => {
       expect(el).not.toBeNull();
       return el as HTMLElement;
     });
-    expect(line.querySelector("p")?.textContent).toBe("Or a local Helpr delivers it, priced by size:");
+    expect(line.querySelector("p")?.textContent).toBe("Want it delivered? A local Helpr can bring it, priced by size:");
     expect(line.querySelector("[aria-current='true']")?.getAttribute("data-delivery-size")).toBe("large");
     first.unmount();
     state.item = { ...ITEM, price_cents: 0, current_price_cents: 0, live_at: new Date(Date.now() - 60_000).toISOString() };

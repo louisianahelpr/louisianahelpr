@@ -113,7 +113,10 @@ const AdminSidebar = ({
                 "shrink-0 inline-flex items-center justify-center w-6 h-6 rounded-md transition-opacity cursor-pointer",
                 isPinned
                   ? "opacity-100 text-primary hover:bg-primary/10"
-                  : "opacity-0 group-hover/item:opacity-60 group-focus-within/menu-item:opacity-60 hover:opacity-100 text-muted-foreground hover:bg-muted",
+                  // FTU-1660: touch has no hover, so the unpinned glyph was an
+                  // invisible tap target that pinned the row instead of
+                  // opening it. Not rendered on a coarse pointer.
+                  : "opacity-0 group-hover/item:opacity-60 group-focus-within/menu-item:opacity-60 hover:opacity-100 text-muted-foreground hover:bg-muted [@media(pointer:coarse)]:hidden",
               )}
             >
               {isPinned ? <PinOff className="w-3 h-3" /> : <Pin className="w-3 h-3" />}

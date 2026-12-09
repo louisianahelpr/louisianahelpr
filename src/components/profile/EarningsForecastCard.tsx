@@ -16,6 +16,8 @@ import { formatCents } from "@/components/profile/earningsTab/earningsTabHelpers
 import { queryKeys } from "@/lib/queryKeys";
 import type { Database } from "@/integrations/supabase/types";
 import { isGiveawayFixedPayJob } from "@/lib/helprFlatFee";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enMoneyPages";
 
 type Job = Database["public"]["Tables"]["jobs"]["Row"];
 
@@ -134,6 +136,7 @@ function weekFigures(
 
 export function EarningsForecastCard({ helperId, enabled, feeFallbackPercent, earnedSoFarDollars, onShownChange }: EarningsForecastCardProps) {
   const { startISO, endISO, end } = useMemo(() => currentWeekRange(), []);
+  const { t } = useLanguage(); // FTU-1369: the card in the member's language.
 
   const { data, isLoading, isError } = useQuery<ForecastData>({
     queryKey: queryKeys.earningsForecast.forWindow(helperId, startISO, endISO, feeFallbackPercent),
@@ -259,12 +262,12 @@ export function EarningsForecastCard({ helperId, enabled, feeFallbackPercent, ea
             className="font-sans flex items-center gap-1.5 text-ds-11"
             style={{ color: "hsl(var(--olivewood) / 0.8)" }}
           >
-            This week's projection
+            {t("mny.x.fcCaption")}
             <Popover>
               <PopoverTrigger asChild>
                 <button
                   type="button"
-                  aria-label="How this projection is calculated"
+                  aria-label={t("mny.x.fcHowAria")}
                   className="inline-flex items-center justify-center rounded-full hover:bg-secondary/60 transition-colors p-0.5 -m-0.5"
                 >
                   <Info className="w-3 h-3 not-italic" />
@@ -272,18 +275,14 @@ export function EarningsForecastCard({ helperId, enabled, feeFallbackPercent, ea
               </PopoverTrigger>
               <PopoverContent
                 align="start"
-                aria-label="How this projection is calculated"
+                aria-label={t("mny.x.fcHowAria")}
                 className="w-72 text-ds-13 leading-relaxed font-sans not-italic"
               >
                 <p className="font-semibold text-foreground mb-1">
-                  How this is calculated
+                  {t("mny.x.fcHowTitle")}
                 </p>
                 <p className="text-muted-foreground">
-                  We sum what you take home on every job
-                  you're accepted on or working through this week, plus
-                  anything you've already completed since Monday. It assumes
-                  every scheduled job actually completes — cancellations or
-                  disputes will lower the real number.
+                  {t("mny.x.fcHowBody")}
                 </p>
               </PopoverContent>
             </Popover>
@@ -292,7 +291,7 @@ export function EarningsForecastCard({ helperId, enabled, feeFallbackPercent, ea
             className="font-display font-bold leading-tight text-ds-17"
             style={{ color: "hsl(var(--ink-deep))" }}
           >
-            By Sunday
+            {t("mny.x.fcBySunday")}
           </h3>
         </div>
       </div>
@@ -303,7 +302,7 @@ export function EarningsForecastCard({ helperId, enabled, feeFallbackPercent, ea
           color: "hsl(var(--ink-deep))",
           letterSpacing: "-0.02em",
         }}
-        aria-label={`Projected ${formatUsd(projectedTotal)} by Sunday`}
+        aria-label={t("mny.x.fcAria", { amount: formatUsd(projectedTotal) })}
       >
         {formatUsd(projectedTotal)}
       </p>
@@ -312,9 +311,7 @@ export function EarningsForecastCard({ helperId, enabled, feeFallbackPercent, ea
         className="font-sans mt-1.5 text-ds-12"
         style={{ color: "hsl(var(--olivewood) / 0.8)" }}
       >
-        {inProgressCount === 0
-          ? "Estimate — assumes all scheduled jobs complete."
-          : `Estimate — assumes all ${inProgressCount} scheduled ${inProgressCount === 1 ? "job" : "jobs"} complete.`}
+        {inProgressCount === 0 ? t("mny.x.fcEst0") : inProgressCount === 1 ? t("mny.x.fcEst1") : t("mny.x.fcEstN", { n: inProgressCount })}
       </p>
 
       {/* Subtle progress bar — earned vs. projected. Only render when
@@ -327,7 +324,7 @@ export function EarningsForecastCard({ helperId, enabled, feeFallbackPercent, ea
               className="font-sans"
               style={{ color: "hsl(var(--olivewood) / 0.8)" }}
             >
-              Earned so far · {earnedSoFarDollars === undefined ? formatUsd(earnedSoFar) : formatCents(Math.round(earnedSoFar * 100))}
+              {t("mny.x.fcSoFar", { amount: earnedSoFarDollars === undefined ? formatUsd(earnedSoFar) : formatCents(Math.round(earnedSoFar * 100)) })}
             </span>
             <span
               className="font-sans tabular-nums"
@@ -343,7 +340,7 @@ export function EarningsForecastCard({ helperId, enabled, feeFallbackPercent, ea
             aria-valuenow={pct}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label="Earnings progress toward weekly projection"
+            aria-label={t("mny.x.fcProgress")}
           >
             <div
               className="h-full rounded-full transition-[width] duration-500"

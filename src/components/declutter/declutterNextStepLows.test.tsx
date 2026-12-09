@@ -70,6 +70,7 @@ import { byClock } from "@/lib/declutter/timeLeft";
 import { payoutNextStep } from "@/pages/profile/PayoutHistory";
 import { nextStepWords } from "@/components/ui/NextStep";
 import type { DeclutterItem } from "@/lib/declutter/api";
+import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
 
 let where = "";
 function Where() {
@@ -165,10 +166,12 @@ describe("A3-27: the order chat shows the order card's step", () => {
   // @mutate src/components/declutter/OrderTalkStep.tsx | photoDay: kind === "porch" && b ? porchPhotoDay(b) : null | photoDay: null
   it("Q2626: a porch time tomorrow: the seller's chat line names the day", async () => {
     const id = "55555555-5555-4555-8555-555555555555";
-    const d = new Date();
+    // 6:11 AM on Louisiana's tomorrow (12:11Z: CST; 7:11 in CDT, the same day): porchPhotoDay takes the Louisiana date
+    // of slot_start (FTU-0832), so a device-local tomorrow was red on CI (UTC) every evening from 6 PM Central.
+    const slotStart = new Date(`${jobLocalDateISO(1)}T12:11:00Z`).toISOString();
     state.talk = talk("seller");
     state.cart = [{ ...LINE, status: "paid", order_id: id, order_status: "paid", handover: "porch", porch_ok: true }];
-    state.bookings = [{ order_id: id, slot_start: new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 6, 11).toISOString(), slot_end: null, porch_mode: null, porch_until: null, pickup_day: null }];
+    state.bookings = [{ order_id: id, slot_start: slotStart, slot_end: null, porch_mode: null, porch_until: null, pickup_day: null }];
     state.handover = { order_id: id, status: "paid", side: "seller", confirmed_at: null, set_out_at: null, set_out_photo_path: null, picked_up_at: null };
     show(<OrderTalkFromLink />, `/declutter?tab=selling&order_talk=${id}`);
     expect(await screen.findByText("Next: put it out tomorrow, then take one photo where the buyer will find it")).toBeInTheDocument();

@@ -66,6 +66,8 @@ export const SHOPS_RPC_ERROR_COPY = {
     not_authenticated: SC.not_authenticated,
     order_not_found: SC.order_not_found,
     order_not_open: "A problem with a download can be reported in the 72 hours after you buy it. After that, contact support.",
+    // SHO-255 review (20261209091011): the buyer took a report back on this order.
+    withdrawn_report: SC.withdrawn_report,
   },
   // Shops H1 (20261105185006): messages with a shop.
   shops_open_talk: {
@@ -685,7 +687,7 @@ export const SHOPS_RPC_ERROR_COPY = {
     digital_no_pickup: SC.digital_no_pickup,
     invalid_method: SC.invalid_method,
     // declutter_consume_fee_debt's guard (a NULL seller): an accepted order always keeps its seller.
-    invalid_payout: "Something went wrong finishing this order. Please try again.",
+    invalid_payout: SC.order_finish_failed,
     not_authenticated: SC.not_authenticated,
     order_not_charged_yet: SC.order_not_charged_yet,
     order_not_found: SC.order_not_found,
@@ -705,6 +707,35 @@ export const SHOPS_RPC_ERROR_COPY = {
     // shop_delivery_refund on the collecting path: a Helpr delivery always has a price, so only an uncharged card is left.
     no_delivery_fee: "Your card isn't charged yet. Try again in a few minutes.",
   },
+  // SHO-255 (20261209061500): the shop's side of an open problem.
+  shops_add_problem_side: {
+    account_restricted: SC.account_restricted,
+    not_authenticated: SC.not_authenticated,
+    order_not_found: SC.order_not_found,
+    note_required: SC.side_note_required,
+    photo_not_uploaded: SC.photo_not_uploaded,
+    problem_not_open: SC.problem_not_open,
+  },
+  // SHO-255 (20261209061500): the buyer takes the report back, then it runs their own "I got it" (shops_confirm_pickup),
+  // so every refusal of that tap reaches here too, with the same words.
+  shops_withdraw_problem: {
+    account_restricted: SC.account_restricted,
+    digital_no_pickup: SC.digital_no_pickup,
+    invalid_method: SC.invalid_method,
+    invalid_payout: SC.order_finish_failed,
+    not_authenticated: SC.not_authenticated,
+    order_not_charged_yet: SC.order_not_charged_yet,
+    order_not_found: SC.order_not_found,
+    problem_open: SC.problem_open,
+    too_soon: SC.digital_no_pickup,
+    not_ready_yet: SC.not_ready_yet,
+    // delivery_not_done, delivery_on_the_way, item_going_back, invalid_status: the Helpr delivery's own words.
+    ...SHOPS_PICKUP_DELIVERY_COPY,
+    task_not_found: SC.order_not_found,
+    no_delivery_fee: "Your card isn't charged yet. Try again in a few minutes.",
+    problem_not_open: SC.problem_not_open,
+    problem_not_yours: SC.problem_not_yours,
+  },
   // M3 (20261019071055): what a buyer's cancel would do now (read only).
   shops_order_cancel_quote: {
     not_authenticated: SC.not_authenticated,
@@ -718,6 +749,8 @@ export const SHOPS_RPC_ERROR_COPY = {
     order_not_open: "You can report an order from its ready date until you tap \"I got it\" or it finishes on its own.",
     // S018 (20261112090512): the optional photo is not the caller's own upload for this order.
     photo_not_uploaded: SC.photo_not_uploaded,
+    // SHO-255 review (20261209091011): the buyer took a report back on this order.
+    withdrawn_report: SC.withdrawn_report,
   },
   // Preorders (20261108184654): the shop's settings and its one date push, and the product page's read.
   shops_set_item_preorder: {

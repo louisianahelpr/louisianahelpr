@@ -196,11 +196,11 @@ describe("board 40: selling now, helps with, invite to a job", () => {
     expect(screen.queryByText("Skills")).toBeNull();
   });
 
-  it("someone who has done work gets the Hire <name> bar (V-188, was Invite to a job) (no Message button); it opens a direct offer", () => {
+  it("someone who has done work gets the Offer <name> a job bar (V-188, JOB-182; was Invite to a job) (no Message button); it opens a direct offer", () => {
     page.worked = [{ id: "j1" }];
     renderProfile();
     expect(screen.queryByRole("button", { name: /message/i })).toBeNull();
-    fireEvent.click(within(document.querySelector("[data-invite-bar]") as HTMLElement).getByRole("button", { name: "Hire Sam" }));
+    fireEvent.click(within(document.querySelector("[data-invite-bar]") as HTMLElement).getByRole("button", { name: "Offer Sam a job" }));
     expect(navigatedTo).toBe("/post-job?offerTo=s1");
   });
 
@@ -221,13 +221,13 @@ describe("board 40: selling now, helps with, invite to a job", () => {
     const bar = document.querySelector("[data-invite-bar]") as HTMLElement;
     expect(masthead!.contains(bar)).toBe(false);
     expect(bar.className.split(" ")).toEqual(expect.arrayContaining(["sticky", "lg:hidden"]));
-    fireEvent.click(within(inline!).getByRole("button", { name: "Hire Sam" }));
+    fireEvent.click(within(inline!).getByRole("button", { name: "Offer Sam a job" }));
     expect(navigatedTo).toBe("/post-job?offerTo=s1");
   });
 
   it("a new member with no work on record gets the same bar (A3-C9)", () => {
     renderProfile();
-    fireEvent.click(within(document.querySelector("[data-invite-bar]") as HTMLElement).getByRole("button", { name: "Hire Sam" }));
+    fireEvent.click(within(document.querySelector("[data-invite-bar]") as HTMLElement).getByRole("button", { name: "Offer Sam a job" }));
     expect(navigatedTo).toBe("/post-job?offerTo=s1");
   });
 });

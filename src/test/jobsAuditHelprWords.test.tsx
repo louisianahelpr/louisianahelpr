@@ -22,7 +22,7 @@
  * @mutate src/components/PhotoProof.tsx | Show the job as you found it, before you start. These are your proof if there's ever a question. |
  * @mutate src/pages/jobs/appliedJobCard/crewAcceptCopy.ts | You can head out once the job is booked. At the start time | You can head out once every spot on the crew is filled. At the start time
  * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantHireRow.tsx |         aria-label={`Hire ${helperName}`} |         aria-label={`Select ${helperName}`}
- * @mutate src/components/ResponseDeadlineDialog.tsx |                   {/^couldn't send/i.test(errorMessage) ? errorMessage : "Couldn't send:"} |                   Couldn't send:
+ * @mutate src/components/ResponseDeadlineDialog.tsx |                   {SAYS_COULDNT_SEND.test(errorMessage) ? errorMessage : t("jp.hire.couldntSend")} |                   Couldn't send:
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -95,6 +95,7 @@ describe("source-level words", () => {
     expect(code("src/pages/posts/postedJobs/applicantsPanel/ApplicantHireRow.tsx")).toContain("aria-label={`Hire ${helperName}`}");
   });
   it("a failed send says Couldn't send once (JOBS3-49)", () => {
-    expect(code("src/components/ResponseDeadlineDialog.tsx")).toMatch(/\^couldn't send\/i\.test\(errorMessage\) \? errorMessage/);
+    // JOB-178 (Q4-58): the same check in either language (SAYS_COULDNT_SEND = /^(couldn't send|no se pudo enviar)/i).
+    expect(code("src/components/ResponseDeadlineDialog.tsx")).toMatch(/SAYS_COULDNT_SEND\.test\(errorMessage\) \? errorMessage/);
   });
 });

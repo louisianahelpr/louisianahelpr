@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Timer } from "lucide-react";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * TWO CLOCKS, ONE FORMAT, SOONEST FIRST (owner, 2026-10-07, on job 4d7f3085
@@ -32,6 +33,15 @@ export interface CountdownClock {
    *  12:00 AM."), shown until the instant passes, then `expiredText`. */
   plain?: boolean;
 }
+
+/** JOB-178 (fix queue 1203 Q4-58): the offer card's clock words in Spanish for a Spanish reader; anything else as given. */
+const CLOCK_WORDS: Record<string, string> = {
+  "until the job starts": "jh.offer.untilStart",
+  "Job time has arrived": "jh.offer.startArrived",
+  "left to answer": "jh.offer.leftToAnswer",
+  "Response deadline expired": "jh.offer.deadlinePassed",
+};
+const say = (words: string) => (CLOCK_WORDS[words] ? wordInLang(CLOCK_WORDS[words], words) : words);
 
 /** Beyond this the bare (collapsed) row says a date instead of counting. */
 const FAR_CLOCK_MS = 48 * 60 * 60 * 1000;
@@ -84,14 +94,14 @@ export function CountdownRows({
       <span key={c.id} data-countdown-row={c.id} className="flex items-center gap-1.5 text-ds-11 font-semibold">
         <Timer className={variant === "box" ? "w-3.5 h-3.5 shrink-0" : "w-3 h-3 shrink-0"} aria-hidden />
         {left <= 0 ? (
-          <span>{c.expiredText}</span>
+          <span>{say(c.expiredText)}</span>
         ) : c.plain ? (
           <span data-countdown-plain="">{c.text}</span>
         ) : variant === "bare" && c.farLabel && left > FAR_CLOCK_MS ? (
           <span data-countdown-far="">{c.farLabel} {farDay(c.at)}</span>
         ) : (
           <span>
-            <span className="tabular-nums">{formatCountdown(left)}</span> {c.text}
+            <span className="tabular-nums">{formatCountdown(left)}</span> {say(c.text)}
           </span>
         )}
       </span>

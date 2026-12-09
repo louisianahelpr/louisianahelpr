@@ -9,7 +9,7 @@
  *     the step that finishes the accept (claimSetupStep, from the server's
  *     helper_accept_missing answer, 20261020043346).
  *
- * @mutate src/lib/awardGate.ts |   return `${who} verifies their ID when they accept.`; |   return `${who} can't be hired until they verify their ID.`;
+ * @mutate src/lib/awardGate.ts |   return `${who} verifies their ID with Stripe before heading out.`; |   return `${who} can't be hired until they verify their ID.`;
  * @mutate src/lib/seriesDates.ts |   if (r.missing.length === 0) return null; |   if (r.missing.length >= 0) return null;
  * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantIdNote.tsx | : wordInLang("jp.idNoteHelprs", APPLICANTS_ID_NOTE)} | : null}
  */
@@ -31,10 +31,10 @@ afterEach(() => setIdentityCheckOn(false));
 const PRONOUNS = /\b(he|she|him|her|his|hers)\b/i;
 
 describe("poster: an unverified applicant is named, never refused", () => {
-  it("says the name and that the ID comes at the accept", () => {
-    expect(applicantIdNote("Andre")).toBe("Andre verifies their ID when they accept.");
-    expect(applicantIdNote("  ")).toBe("This Helpr verifies their ID when they accept.");
-    expect(applicantIdNote(null)).toBe("This Helpr verifies their ID when they accept.");
+  it("says the name and that the ID comes before they head out (JOB-175)", () => {
+    expect(applicantIdNote("Andre")).toBe("Andre verifies their ID with Stripe before heading out.");
+    expect(applicantIdNote("  ")).toBe("This Helpr verifies their ID with Stripe before heading out.");
+    expect(applicantIdNote(null)).toBe("This Helpr verifies their ID with Stripe before heading out.");
   });
 
   it("no gendered pronoun and no refusal wording", () => {

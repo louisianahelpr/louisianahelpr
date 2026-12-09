@@ -2,12 +2,12 @@
  * Board 29 (poster hires): "Hire Andre", the job and the Helpr, and what was paid. The card is charged
  * when the job is posted (owner 2026-10-21, friction 2), so hiring charges nothing new and the sheet
  * says so; the amount is the job price in rust, shown only when it is the whole charge for this Helpr.
- * @mutate src/components/ResponseDeadlineDialog.tsx | </strong>, was paid when you posted it, so nothing new is charged now. | </strong>, is charged now.
+ * @mutate src/lib/i18n/enJobPoster.ts | "jp.hire.paidPrice": "The job price, {price}, was paid when you posted it, so nothing new is charged now.", | "jp.hire.paidPrice": "The job price, {price}, is charged now.",
  * @mutate src/components/ResponseDeadlineDialog.tsx |   const series = !!job?.recurrence_days?.length; |   const series = false;
- * @mutate src/components/ResponseDeadlineDialog.tsx | : suggestedTime ? `Agree and hire ${them}` : `Hire ${them}`} | : suggestedTime ? "Agree and send offer" : "Send offer"}
+ * @mutate src/components/ResponseDeadlineDialog.tsx | : suggestedTime ? t("jp.hire.agreeHire", { name: them }) : t("jp.hire.title", { name: them })} | : suggestedTime ? "Agree and send offer" : "Send offer"}
  * @mutate src/components/ResponseDeadlineDialog.tsx |             {job?.is_group_job\n |             {false\n
  * @mutate src/components/ResponseDeadlineDialog.tsx |   const price = job && !job.is_group_job && | const price = job &&
- * @mutate src/components/ResponseDeadlineDialog.tsx | <DialogHero title={`Hire ${them}`} /> | <DialogHero title="Set a response deadline" />
+ * @mutate src/components/ResponseDeadlineDialog.tsx | <DialogHero title={t("jp.hire.title", { name: them })} /> | <DialogHero title="Set a response deadline" />
  */
 import { describe, it, expect, vi, beforeAll } from "vitest";
 import { render, screen } from "@testing-library/react";

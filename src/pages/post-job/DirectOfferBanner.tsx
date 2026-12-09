@@ -10,6 +10,7 @@ import {
 import { X, UserCheck } from "lucide-react";
 import { OFFER_RESPONSE_WINDOWS, offerWindowLabel } from "@/lib/offerResponseWindow";
 import { formatName } from "@/lib/utils";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 interface DirectOfferBannerProps {
   offerToHelperName: string;
@@ -53,7 +54,7 @@ export function DirectOfferBanner({
         </div>
         <div className="flex-1 min-w-0 break-words">
           <p className="text-ds-15 font-semibold text-foreground">
-            Direct offer to {name}
+            {wordInLang("pub.offerBanner.title", `Offering this job to ${name}`, { name })}
           </p>
           <p className="text-ds-13 text-muted-foreground">
             They'll have {offerWindowLabel(responseHours)} to accept before this job

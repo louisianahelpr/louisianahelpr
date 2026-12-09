@@ -357,4 +357,8 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "safety.reportHelpLink": "Cómo funcionan los reportes",
   // JOB-012 (fix queue 1203): the guest save button.
   "pub.job.saveGuest": "Guarde este trabajo. Se registra para no perderlo.",
+  // JOB-182 / FTU-0200 (fix queue 1203 Q4-58).
+  "pub.helprs.offerNamed": "Ofrecerle un trabajo a {name}",
+  "pub.helprs.offerAny": "Ofrecer un trabajo",
+  "pub.offerBanner.title": "Le está ofreciendo este trabajo a {name}",
 };

@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, type ReactNode } from "react";
 import { ID_VERIFIED_LABEL, ID_VERIFIED_PILL_STYLE, IdVerifiedShield } from "@/components/profile/IdVerifiedPill";
 import {
   Dialog,
@@ -15,7 +15,7 @@ import { scanMessage, type DetectedViolation } from "@/lib/messageScanner";
 import { ViolationDialog } from "@/components/richMessageInput/ViolationDialog";
 import { MessageSquare, TriangleAlert } from "lucide-react";
 import { userFacingError } from "@/lib/userFacingError";
-import { offerResponseDeadline, jobOfferCutoff, JOB_STARTS_TOO_SOON_COPY, OFFER_MAX_WINDOW_HOURS } from "@/lib/offerDeadline";
+import { offerResponseDeadline, jobOfferCutoff, OFFER_MAX_WINDOW_HOURS } from "@/lib/offerDeadline";
 import { UserAvatar } from "@/components/UserAvatar";
 import { formatJobDate } from "@/lib/dateUtils";
 import { jobStartTimeLabel } from "@/lib/jobDate";
@@ -24,6 +24,8 @@ import { STAR_ON_CLS } from "@/lib/starColor";
 import { Star } from "lucide-react";
 import { readCardHoldLine } from "@/lib/cardHoldRead";
 import { jobDayLabel } from "@/lib/jobDateWindow";
+import "@/lib/i18n/enJobPoster";
+import { useLanguage, type t as tFn } from "@/lib/i18n/language";
 import { clearOfferDraft, clearOfferResume, isPosterIdRefusalOrItsWords, noteOfferResume, posterIdFirstLine, readOfferDraft, saveOfferDraft, usePosterIdComesFirst } from "@/lib/posterIdAtOffer";
 
 type Props = {
@@ -62,15 +64,22 @@ type Props = {
   draftKey?: string | null;
 };
 
-const deadlineOptions = [
-  { value: "1", label: "1 hour" },
-  { value: "2", label: "2 hours" },
-  { value: "4", label: "4 hours" },
-  { value: "8", label: "8 hours" },
-  { value: "12", label: "12 hours" },
-  { value: "24", label: "24 hours (recommended)" },
-  { value: "48", label: "48 hours" },
-];
+/** JOB-178 (fix queue 1203 Q4-58): the windows in the reader's language; `window` is the bare label the line under the
+ *  picker says back, `label` adds the "(recommended)" tag on 24 hours. */
+const DEADLINE_HOURS = [1, 2, 4, 8, 12, 24, 48];
+function deadlineOptionsIn(t: typeof tFn) {
+  return DEADLINE_HOURS.map((h) => {
+    const window = h === 1 ? t("jp.hire.hour1") : t("jp.hire.hoursN", { n: h });
+    return { value: String(h), window, label: h === 24 ? t("jp.hire.recommended", { window }) : window };
+  });
+}
+
+/** Bold the one {slot} of a translated sentence without splitting it into pieces a translator can't reorder. */
+const SLOT = "\u0001";
+function withBold(text: string, bold: ReactNode): ReactNode {
+  const [before, after = ""] = text.split(SLOT);
+  return <>{before}{bold}{after}</>;
+}
 
 /**
  * The windows a poster can pick, as the server will apply them (F16, audit 2026-10-28). The server
@@ -80,13 +89,29 @@ const deadlineOptions = [
  * them off, one "Until it starts, <time>" choice stands for all of those. It sends 48, which the
  * server reads as "until the start".
  */
-function deadlineChoices(hoursLeft: number, startLabel: string | null) {
+function deadlineChoices(hoursLeft: number, startLabel: string | null, t: typeof tFn) {
+  const deadlineOptions = deadlineOptionsIn(t);
   const fit = deadlineOptions.filter((o) => Number(o.value) < hoursLeft);
   if (fit.length === deadlineOptions.length || !startLabel) return fit.length ? fit : deadlineOptions;
-  return [...fit, { value: String(OFFER_MAX_WINDOW_HOURS), label: `Until it starts, ${startLabel}` }];
+  const until = t("jp.hire.untilStarts", { when: startLabel });
+  return [...fit, { value: String(OFFER_MAX_WINDOW_HOURS), window: until, label: until }];
 }
 
+/**
+ * JOB-181 (fix queue 1203 Q4-58): the window picked for the poster. 24 hours when it ends at least 2 hours before the
+ * start; else the longest listed window that does, so there is still time to hire someone else if they don't answer;
+ * "Until it starts" (the last choice) only when nothing shorter leaves that room.
+ */
+export function defaultDeadlineHours(options: { value: string }[], hoursLeft: number): string {
+  const roomy = options.map((o) => Number(o.value)).filter((h) => h <= 24 && h <= hoursLeft - 2);
+  return roomy.length ? String(Math.max(...roomy)) : options[options.length - 1].value;
+}
+
+/** The refusal already starts "Couldn't send" (JOBS3-49), in either language. */
+const SAYS_COULDNT_SEND = /^(couldn't send|no se pudo enviar)/i;
+
 export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, job: postedJob, helper, suggestedTime, draftKey }: Props) => {
+  const { t, lang } = useLanguage();
   const posterIdFirst = usePosterIdComesFirst(open);
   // Hiring someone who suggested another day/time agrees to it, so everything below (the
   // "when" line, the answer-by clamp to the start) reads the job as it will be once hired.
@@ -110,17 +135,16 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
   const seriesLine = job ? seriesSummary(job) : null;
   // Only a funded job can be hired into (trg_job_funded_before_award); the note claims payment only then.
   const funded = !job?.payment_status || ["escrow", "payout_pending", "released"].includes(job.payment_status);
-  const them = first === "Helpr" ? "your Helpr" : first;
+  const them = first === "Helpr" ? t("jp.hire.yourHelpr") : first;
   const when = job?.date_needed ? [jobDayLabel(job), jobStartTimeLabel(job.start_time, job.is_flexible_schedule)].filter(Boolean).join(" · ") : null;
   // The job's start (or the end of its day), and the windows that end before it.
   const cutoff = job ? jobOfferCutoff(job.date_needed, job.start_time) : null;
   const startLabel = cutoff
-    ? cutoff.toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" })
+    ? cutoff.toLocaleString(lang === "es" ? "es-US" : "en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" })
     : null;
   const hoursLeft = cutoff ? (cutoff.getTime() - Date.now()) / 3_600_000 : Infinity;
-  const options = deadlineChoices(hoursLeft, startLabel);
-  // 24 hours when it fits before the start; otherwise the last choice ("Until it starts").
-  const defaultHours = options.some((o) => o.value === "24") ? "24" : options[options.length - 1].value;
+  const options = deadlineChoices(hoursLeft, startLabel, t);
+  const defaultHours = defaultDeadlineHours(options, hoursLeft);
   const [picked, setHours] = useState<string | null>(null);
   const hours = picked && options.some((o) => o.value === picked) ? picked : defaultHours;
   const [message, setMessage] = useState("");
@@ -152,8 +176,7 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
   }, [holdJobId]);
   const [violations, setViolations] = useState<DetectedViolation[] | null>(null);
   // The line under the picker says the window back without the picker's "(recommended)" tag (area 11b M9).
-  const selectedLabel =
-    (options.find((o) => o.value === hours)?.label ?? `${hours} hours`).replace(/\s*\(recommended\)$/, "");
+  const selectedLabel = options.find((o) => o.value === hours)?.window ?? t("jp.hire.hoursN", { n: hours });
   const planned = job ? offerResponseDeadline(parseInt(hours), job) : null;
   // Sentence start: "Hallie can…", "Your Helpr can…".
   const They = them.charAt(0).toUpperCase() + them.slice(1);
@@ -196,7 +219,7 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
       // posterAwardBlockMessage, RPC guard copy); anything without one gets
       // the generic backstop so a failure never dies silently with the
       // dialog stuck open and no explanation.
-      const msg = userFacingError(err, "Couldn't send the offer — please try again.");
+      const msg = userFacingError(err, t("jp.hire.sendFailed"));
       // Inline only (role="alert" announces it): a toast said the same words again on top (audit 2026-10-30).
       setErrorMessage(msg);
     } finally {
@@ -218,7 +241,7 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
       <ViolationDialog violations={violations} onOpenChange={(o) => { if (!o) setViolations(null); }} />
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent>
-        <DialogHero title={`Hire ${them}`} />
+        <DialogHero title={t("jp.hire.title", { name: them })} />
         <div className="space-y-4">
           {/* Lede in the same serif-italic olivewood every other money/offer
               dialog opens with (TipDialog, InstantPayoutDialog). This dialog
@@ -244,7 +267,7 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
                     {Number(helper?.reviewCount) > 0 && Number(helper?.avgRating) > 0 && (
                       <span className="inline-flex items-center gap-1 tabular-nums">
                         <Star className={`h-3.5 w-3.5 ${STAR_ON_CLS}`} aria-hidden />
-                        {Number(helper!.avgRating).toFixed(1)} · {helper!.reviewCount} {helper!.reviewCount === 1 ? "review" : "reviews"}
+                        {Number(helper!.avgRating).toFixed(1)} · {helper!.reviewCount === 1 ? t("jp.hire.review1") : t("jp.hire.reviewN", { n: Number(helper!.reviewCount) })}
                       </span>
                     )}
                   </p>
@@ -259,11 +282,10 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
               style={{ borderColor: "hsl(var(--bark) / 0.5)", background: "hsl(var(--bark) / 0.06)" }}
               data-hire-agrees-to-suggestion=""
             >
-              <p className="font-semibold">Since you&rsquo;re hiring {them}, you&rsquo;re also agreeing to their suggested time:</p>
+              <p className="font-semibold">{t("jp.hire.agreeTitle", { name: them })}</p>
               <p className="mt-1 text-ds-16 font-bold">{when ? when.replace(" · ", " at ") : suggestedLabel}</p>
               <p className="mt-1 text-ds-13 text-muted-foreground">
-                {postedWhen ? `Your job moves from ${postedWhen} to this time when you send the offer. ` : "Your job moves to this time when you send the offer. "}
-                It keeps the new time even if they don&rsquo;t accept.
+                {postedWhen ? t("jp.hire.movesFrom", { from: postedWhen }) : t("jp.hire.movesTo")}
               </p>
             </div>
           )}
@@ -272,39 +294,34 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
             // hire completes (their accept); "on hold" would be false for a saved card (round 4, silent #8).
             <p className="rounded-ds-md px-3 py-2 font-sans text-ds-13 text-foreground" style={{ background: "hsl(var(--burnt-sienna) / 0.08)" }} data-hire-card-held="">
               {heldCents !== null && heldCents > 0
-                ? <>Your card is charged <strong className="tabular-nums text-[hsl(var(--sienna-ink))]">${formatPriceExact(heldCents / 100)}</strong> when {them} accepts.</>
-                : <>Your card is charged when {them} accepts.</>}
+                ? withBold(t("jp.hire.heldAmount", { amount: SLOT, name: them }), <strong className="tabular-nums text-[hsl(var(--sienna-ink))]">${formatPriceExact(heldCents / 100)}</strong>)
+                : t("jp.hire.heldNoAmount", { name: them })}
+              {/* FTU-0241 (fix queue 1203 Q4-58): the same safety sentence the paid note carries. The hold is only
+                  captured at their accept (capture_hold), so a no or no answer charges nothing. Not on a crew. */}
+              {!job?.is_group_job && <>{" "}{t("jp.hire.heldSafety", { name: them })}</>}
             </p>
           )}
           {funded && (
           <p className="rounded-ds-md px-3 py-2 font-sans text-ds-13 text-foreground" style={{ background: "hsl(var(--burnt-sienna) / 0.08)" }} data-hire-no-new-charge="">
             {/* lh-money-escrow review 2026-10-21: say the JOB PRICE was paid (the card also paid the fee, a
                 gift may have paid part), a series' first visit only, and a crew member's share. */}
-            {series ? (
-              <>
-                The first visit{price !== null ? <>, <strong className="tabular-nums text-[hsl(var(--sienna-ink))]">${formatPriceExact(price)}</strong>,</> : null} was paid when you posted it, so nothing new is charged now. Each later visit is charged before it comes.
-              </>
-            ) : price !== null ? (
-              <>
-                The job price, <strong className="tabular-nums text-[hsl(var(--sienna-ink))]">${formatPriceExact(price)}</strong>, was paid when you posted it, so nothing new is charged now.
-              </>
-            ) : (
-              <>The job was paid for when you posted it, so nothing new is charged now.</>
-            )}{" "}
+            {price !== null
+              ? withBold(t(series ? "jp.hire.paidSeriesPrice" : "jp.hire.paidPrice", { price: SLOT }), <strong className="tabular-nums text-[hsl(var(--sienna-ink))]">${formatPriceExact(price)}</strong>)
+              : t(series ? "jp.hire.paidSeries" : "jp.hire.paid")}{" "}
             {job?.is_group_job
-              ? `Louisiana Helpr holds the money and pays each Helpr on the crew their share after the job is done.`
+              ? t("jp.hire.crewRelease")
               // A no or no answer reopens the job and leaves payment_status alone (decline_job_offer, expire_unanswered_offers).
-              : `Louisiana Helpr holds the money and releases it to ${them} after the job is done. If ${them} says no or doesn't answer, the job reopens and your payment stays on it.`}
+              : t("jp.hire.soloRelease", { name: them })}
           </p>
           )}
           <DialogBody>
             <p>
-              How long should <span className="font-sans font-bold" style={{ color: "hsl(var(--ink-deep))" }}>{them}</span> have to accept or decline this job?
+              {withBold(t("jp.hire.howLong", { name: SLOT }), <span className="font-sans font-bold" style={{ color: "hsl(var(--ink-deep))" }}>{them}</span>)}
             </p>
           </DialogBody>
           <div className="space-y-2">
             <Select value={hours} onValueChange={setHours}>
-              <SelectTrigger aria-label="Response deadline">
+              <SelectTrigger aria-label={t("jp.hire.deadlineAria")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -318,19 +335,12 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
                 rather than a grey "in time". */}
             <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-offer-deadline-line="">
               {planned && !planned.ok ? (
-                JOB_STARTS_TOO_SOON_COPY
+                t("jp.hire.tooSoon")
               ) : planned?.cappedByStart && startLabel ? (
-                <>
-                  They have until the job starts,{" "}
-                  <span className="font-sans font-bold" style={{ color: "hsl(var(--ink-deep))" }}>{startLabel}</span>
-                  , to respond. If they don't, the job will be reopened automatically.
-                </>
+                // JOB-181: at the start nobody else can be hired, so this never promises the job reopens.
+                withBold(t("jp.hire.cappedLine", { name: They, when: SLOT }), <span className="font-sans font-bold" style={{ color: "hsl(var(--ink-deep))" }}>{startLabel}</span>)
               ) : (
-                <>
-                  If they don't respond within{" "}
-                  <span className="font-sans font-bold" style={{ color: "hsl(var(--ink-deep))" }}>{selectedLabel}</span>
-                  , the job will be reopened automatically.
-                </>
+                withBold(t("jp.hire.windowLine", { window: SLOT }), <span className="font-sans font-bold" style={{ color: "hsl(var(--ink-deep))" }}>{selectedLabel}</span>)
               )}
             </p>
           </div>
@@ -339,13 +349,13 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
           <div className="space-y-2">
             <div className="flex items-center gap-1.5 text-ds-13 font-medium text-foreground">
               <MessageSquare className="w-4 h-4" />
-              Include a message <span className="text-muted-foreground font-normal">(optional)</span>
+              {t("jp.hire.includeMsg")} <span className="text-muted-foreground font-normal">{t("jp.hire.optional")}</span>
             </div>
             <Textarea
-              aria-label="Message to Helpr (optional)"
+              aria-label={t("jp.hire.msgAria")}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder={`Say something to ${them}…`}
+              placeholder={t("jp.hire.msgPlaceholder", { name: them })}
               rows={3}
               className="resize-none"
             />
@@ -355,7 +365,7 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
               the other person's account on the poster's money screen. What the poster needs is that an
               unanswered or refused offer costs the Helpr nothing (Q1281), so it is no surprise. */}
           <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-offer-no-strike="">
-            {They} can turn this down or not answer, and it never counts against them.
+            {t("jp.hire.noStrike", { name: They })}
           </p>
           {/* FTU-1436 / FTU-1701 (audit 12-03): an unverified poster hears about their ID check here, before they tap
               Hire, not from a refusal after it. Information only: the server still decides. */}
@@ -378,19 +388,19 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
                 >
                   <TriangleAlert aria-hidden className="w-3.5 h-3.5 shrink-0" />
                   {/* The generic refusal already says "Couldn't send" (JOBS3-49). */}
-                  {/^couldn't send/i.test(errorMessage) ? errorMessage : "Couldn't send:"}
+                  {SAYS_COULDNT_SEND.test(errorMessage) ? errorMessage : t("jp.hire.couldntSend")}
                 </span>{" "}
-                {/^couldn't send/i.test(errorMessage) ? null : errorMessage}
+                {SAYS_COULDNT_SEND.test(errorMessage) ? null : errorMessage}
               </p>
             </div>
           )}
         </div>
         <DialogFooter>
-          <DialogSecondaryAction onClick={handleClose} disabled={submitting}>Cancel</DialogSecondaryAction>
+          <DialogSecondaryAction onClick={handleClose} disabled={submitting}>{t("jp.hire.cancel")}</DialogSecondaryAction>
           <DialogPrimaryAction onClick={handleConfirm} disabled={submitting}>
             {/* A3-46 (audit 2026-11-01): the poster tapped Hire, so the sheet's button says Hire too, one word for one step;
                 the note above says the Helpr can still say no and the job reopens. */}
-            {submitting ? "Hiring…" : suggestedTime ? `Agree and hire ${them}` : `Hire ${them}`}
+            {submitting ? t("jp.hire.hiring") : suggestedTime ? t("jp.hire.agreeHire", { name: them }) : t("jp.hire.title", { name: them })}
           </DialogPrimaryAction>
         </DialogFooter>
       </DialogContent>

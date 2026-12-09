@@ -8,7 +8,7 @@
  * comments blanked. Behaviour (names, blank names, a "%" in a name, 3x replay, grants):
  * src/test/pglite/noticesNameThePerson.pglite.mjs.
  *
- * @mutate supabase/migrations/20261209120006_expired_offer_too_late_next_step.sql | ELSE public.member_display_name((SELECT p.full_name FROM public.profiles p WHERE p.user_id = v_slot.helper_id), 'A Helpr you picked')\n                    \|\| ' didn''t answer | ELSE 'A Helpr you picked' \|\| ' didn''t answer
+ * @mutate supabase/migrations/20261209200500_q4_58_offer_closed_at_start.sql | ELSE public.member_display_name((SELECT p.full_name FROM public.profiles p WHERE p.user_id = v_slot.helper_id), 'A Helpr you picked')\n                    \|\| ' didn''t answer | ELSE 'A Helpr you picked' \|\| ' didn''t answer
  * @mutate supabase/migrations/20261108202000_no_show_notice_server_side.sql | ELSE '%6$s gave up %1$s on | ELSE 'A Helpr gave up %1$s on
  * @mutate supabase/migrations/20261112025718_departed_member_scrub_one_word_names.sql | WHERE o.parent_job_id = n.job_id AND o.helper_id = OLD.user_id) | WHERE false AND o.parent_job_id = n.job_id AND o.helper_id = OLD.user_id)
  * @mutate supabase/migrations/20261206175919_poster_remove_crew_member_tells_them.sql | SELECT public.member_display_name(p.full_name, 'The person who posted this job') INTO v_name | SELECT 'The person who posted this job'::text INTO v_name

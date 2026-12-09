@@ -23,15 +23,15 @@
  * dialog and the community rules say declining or not answering is no strike.
  *
  * @mutate supabase/migrations/20261012184444_offer_free_to_refuse.sql |   v_result := jsonb_build_object('action', 'none', 'reason', 'offer_free_to_decline'); |   v_result := public.apply_job_denial_consequence(v_app_helper, v_job_id, 'Declined job offer');
- * @mutate supabase/migrations/20261209120006_expired_offer_too_late_next_step.sql |       v_setup_unfinished := public.helper_accept_block_reason(v_locked.helper_id) IS NOT NULL | PERFORM public.apply_job_denial_consequence(v_locked.helper_id, v_locked.id, 'expired');\n      v_setup_unfinished := public.helper_accept_block_reason(v_locked.helper_id) IS NOT NULL
- * @mutate supabase/migrations/20261209120006_expired_offer_too_late_next_step.sql |       v_crew_setup_unfinished := public.helper_accept_block_reason(v_slot.helper_id) IS NOT NULL | PERFORM public.apply_job_denial_consequence(v_slot.helper_id, v_cjob.id, 'expired');\n      v_crew_setup_unfinished := public.helper_accept_block_reason(v_slot.helper_id) IS NOT NULL
- * @mutate supabase/migrations/20261209120006_expired_offer_too_late_next_step.sql |                ELSE '" and it went back to everyone. No strike.' |                ELSE '" and it went back to everyone. Letting an offer expire counts the same as declining it.'
- * @mutate supabase/migrations/20261209120006_expired_offer_too_late_next_step.sql |                ELSE '" and you lost your spot. No strike.' |                ELSE '" and you lost your spot.'
+ * @mutate supabase/migrations/20261209200500_q4_58_offer_closed_at_start.sql |       v_setup_unfinished := public.helper_accept_block_reason(v_locked.helper_id) IS NOT NULL | PERFORM public.apply_job_denial_consequence(v_locked.helper_id, v_locked.id, 'expired');\n      v_setup_unfinished := public.helper_accept_block_reason(v_locked.helper_id) IS NOT NULL
+ * @mutate supabase/migrations/20261209200500_q4_58_offer_closed_at_start.sql |       v_crew_setup_unfinished := public.helper_accept_block_reason(v_slot.helper_id) IS NOT NULL | PERFORM public.apply_job_denial_consequence(v_slot.helper_id, v_cjob.id, 'expired');\n      v_crew_setup_unfinished := public.helper_accept_block_reason(v_slot.helper_id) IS NOT NULL
+ * @mutate supabase/migrations/20261209200500_q4_58_offer_closed_at_start.sql |                ELSE '" and it went back to everyone. No strike.' |                ELSE '" and it went back to everyone. Letting an offer expire counts the same as declining it.'
+ * @mutate supabase/migrations/20261209200500_q4_58_offer_closed_at_start.sql |                ELSE '" and you lost your spot. No strike.' |                ELSE '" and you lost your spot.'
  * @mutate supabase/migrations/20261110202142_notice_titles_by_outcome_plain_words.sql | One more — backing out of a job you accepted — and | One more — declining, ignoring, or cancelling a job you committed to — and
  * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | Declining isn't a strike." | Backing out now counts against your account."
  * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | Declining isn't a strike.` | Backing out now counts against your account.`
  * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | "If you don't answer in time, the job reopens to everyone. No strike." | "No answer counts the same as declining, and the job reopens to everyone."
- * @mutate src/components/ResponseDeadlineDialog.tsx | {They} can turn this down or not answer, and it never counts against them. | {They} will face consequences for declining jobs repeatedly.
+ * @mutate src/lib/i18n/enJobPoster.ts | "jp.hire.noStrike": "{name} can turn this down or not answer, and it never counts against them.", | "jp.hire.noStrike": "{name} will face consequences for declining jobs repeatedly.",
  * @mutate src/pages/info/legal/CommunitySection.tsx | <li>Declining an offer, or letting one expire, does not count. Only backing out <em>after</em> you accept does.</li> | <li>Declining multiple offers counts.</li>
  */
 import { describe, it, expect } from "vitest";
@@ -101,7 +101,7 @@ describe("an offer is free to refuse (Q1281)", () => {
   it("decline_job_offer and expire_unanswered_offers are the newest definitions and file no strike", () => {
     for (const fn of ["decline_job_offer", "expire_unanswered_offers"]) {
       // expire_unanswered_offers was restated twice since, in words only (a failed payment; Q1889 too late to rehire; no strike).
-      const pinned = fn === "expire_unanswered_offers" ? "20261209120006_expired_offer_too_late_next_step.sql" /* Q2331 named the Helpr; Part 3 F196 "ID check"; FTU-0243 too-late next step (strings only); still no strike */ : FIX;
+      const pinned = fn === "expire_unanswered_offers" ? "20261209200500_q4_58_offer_closed_at_start.sql" /* Q2331 named the Helpr; Part 3 F196 "ID check"; FTU-0243 too-late next step; JOB-181 offer closed at the start (strings only); still no strike */ : FIX;
       expect(now.get(fn)?.file, `${fn} was restated after ${pinned}: re-read it`).toBe(pinned);
       expect(code(now.get(fn)!), `${fn} strikes a Helpr who never accepted`).not.toMatch(STRIKE);
     }
@@ -156,7 +156,8 @@ describe("the app says an offer is free to refuse (Q1281)", () => {
     const card = src("src/pages/jobs/appliedJobCard/OfferedActions.tsx");
     // Q2605 (3bb6ccd5f6): the confirm now names a direct offer's poster; both branches still promise no strike.
     // The direct branch nests a template (endSentence(`...`)), so it is read up to the backtick that ends the branch.
-    const description = card.match(/description=\{direct\s*\?\s*(`[\s\S]*?`)\s*:\s*("[^"]*")\}/);
+    // JOB-178 (Q4-58): each branch is read through wordInLang(key, <the English>), so a Spanish reader gets the same promise.
+    const description = card.match(/description=\{direct\s*\?\s*wordInLang\([^,]+,\s*(`[\s\S]*?`),[^\n]*\n\s*:\s*wordInLang\("jh\.offer\.appliedBody",\s*("[^"]*")\)\}/);
     expect(description, "the Decline confirm's description is the direct / applied pair").not.toBeNull();
     // The name ends its sentence through endSentence (nameEndsSentenceOnce), then the promise.
     expect(description![1]).toBe("`${endSentence(`The offer goes back to ${posterFirst ?? \"the person who posted it\"}`)} Declining isn't a strike.`");
@@ -166,9 +167,9 @@ describe("the app says an offer is free to refuse (Q1281)", () => {
   });
 
   it("the poster's deadline dialog and the community rules say the same", () => {
-    expect(src("src/components/ResponseDeadlineDialog.tsx")).toContain(
-      "{They} can turn this down or not answer, and it never counts against them.",
-    );
+    // JOB-178 (Q4-58): the line is the jp.hire.noStrike key, in English and Spanish.
+    expect(src("src/components/ResponseDeadlineDialog.tsx")).toContain('{t("jp.hire.noStrike", { name: They })}');
+    expect(src("src/lib/i18n/enJobPoster.ts")).toContain('"jp.hire.noStrike": "{name} can turn this down or not answer, and it never counts against them.",');
     const legal = src("src/pages/info/legal/CommunitySection.tsx");
     expect(legal).toContain("<li>Declining an offer, or letting one expire, does not count. Only backing out <em>after</em> you accept does.</li>");
     expect(legal).not.toMatch(/declining multiple offers triggers/i);

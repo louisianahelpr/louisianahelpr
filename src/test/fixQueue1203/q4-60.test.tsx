@@ -22,7 +22,7 @@
  * @mutate src/components/CancellationDialog.tsx |           {cardHeld && !wasFunded && <CancelCardHeldRow />} |
  * @mutate src/pages/jobs/appliedJobCard/CancellationFeePill.tsx |   if (row?.status === "failed") { |   if (row?.status === "failed" && false) {
  * @mutate supabase/migrations/20261209212000_q4_60_cancel_tracking_backout_rows.sql |     NEW.helper_on_the_way_at := NULL;\n |
- * @mutate supabase/migrations/20261209212000_q4_60_cancel_tracking_backout_rows.sql |               j.status::text IN ('accepted', 'in_progress', 'revision_requested')\n |               j.status::text IN ('accepted', 'in_progress')\n
+ * @mutate supabase/migrations/20261209212000_q4_60_cancel_tracking_backout_rows.sql | j.status::text IN ('accepted', 'in_progress', 'revision_requested', 'completed') | j.status::text IN ('accepted', 'in_progress')
  * @mutate supabase/migrations/20261209212000_q4_60_cancel_tracking_backout_rows.sql |       DELETE FROM public.notifications o | PERFORM 1; DELETE FROM public.notifications o WHERE false AND
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";

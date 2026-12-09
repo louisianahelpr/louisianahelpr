@@ -6,6 +6,7 @@
  * module two signed-in chunks share lands in the signed-in-shared chunk on
  * /posts' critical path (Q178).
  */
+import type { HaulAwayRow } from "@/lib/declutter/haulAwayParam";
 
 /** Most items one haul-away takes (the server refuses more: haul_away_too_many). */
 export const HAUL_AWAY_MAX_ITEMS = 10;
@@ -19,4 +20,21 @@ export function haulAwayPostJobPath(itemIds: string[]): string {
 export function daysUntil(iso: string | null, now = Date.now()): number {
   if (!iso) return 1;
   return Math.max(1, Math.ceil((Date.parse(iso) - now) / 86_400_000));
+}
+
+/**
+ * DEC-541: the item ids "Finish booking" re-posts. One unpaid haul-away can take several items on one job, and
+ * releasing it frees them all, so every unpaid row on that job goes on the new post, not just the row tapped.
+ */
+export function finishBookingIds(row: HaulAwayRow, rows: readonly HaulAwayRow[] = []): string[] {
+  if (!row.job_id) return [row.item_id];
+  const ids = rows.filter((r) => r.job_id === row.job_id && r.state === "unpaid").map((r) => r.item_id);
+  return ids.includes(row.item_id) ? ids : [row.item_id, ...ids];
+}
+
+/** DEC-541: the first unpaid row on its job carries Finish booking / Put back; the others say they're part of it. */
+export function haulJobLead(row: HaulAwayRow, rows: readonly HaulAwayRow[] = []): { lead: boolean; n: number } {
+  if (!row.job_id) return { lead: true, n: 1 };
+  const same = rows.filter((r) => r.job_id === row.job_id && r.state === "unpaid");
+  return { lead: same.length === 0 || same[0].item_id === row.item_id, n: Math.max(same.length, 1) };
 }

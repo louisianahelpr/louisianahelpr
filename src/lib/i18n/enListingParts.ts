@@ -607,6 +607,15 @@ export const enListingParts = {
   "lp.m.gUnsold": "If it doesn't sell",
   "lp.m.extras": "Selling extras",
   "lp.m.extrasBody": "Offers, trades, what happens if it doesn't sell, and delivery.",
+  "lp.mv.yourSale": "Your moving sale",
+  "lp.mv.defaultName": "Moving sale",
+  "lp.mv.endsOn": "Ends {date}",
+  "lp.mv.items1": "1 item for sale",
+  "lp.mv.itemsN": "{n} items for sale",
+  "lp.mv.editDetails": "Edit details",
+  "lp.mv.endShort": "End the sale",
+  "lp.mv.handAsk": "Need a hand on moving day?",
+  "lp.mv.handLink": "Hire a Helpr",
 } as const;
 
 addEnglish(enListingParts);

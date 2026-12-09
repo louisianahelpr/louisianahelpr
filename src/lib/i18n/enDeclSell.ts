@@ -668,6 +668,7 @@ export const enDeclSell = {
   "dsl.exactSpot.whoSees": "We need the exact spot, because pickups are checked there. If you're at this address now, use your location. It only marks the spot on our map. Only your buyer sees the address you typed.",
   // DEC-177 (fix queue 1203, Q4-18): the folded day-and-time picker's close button (porch "Out until a time").
   "dho.foldedCancel": "Cancel",
+  "dsl.haul.partOf": "Part of an unfinished haul-away with {n} items.",
 } as const;
 
 addEnglish(enDeclSell);

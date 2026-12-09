@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { functionErrorMessage } from "@/lib/supabaseResult";
+import { functionErrorBody, functionErrorMessage } from "@/lib/supabaseResult";
 import { Button } from "@/components/ui/button";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -225,7 +225,15 @@ export function PayoutSetupForm({ onSettled }: {
       // A non-2xx leaves `error` a FunctionsHttpError whose .message is
       // "Edge Function returned a non-2xx status code"; the function's own
       // sentence (a 409 guard, a 429) is in the body. See functionErrorMessage.
-      if (error) throw new Error(await functionErrorMessage(error, wordInLang("mny.ps.resetFailed", "We couldn't reset your account just now. Try again in a moment.")));
+      // JOB-345 (Q4-71 review): the reset cap's 429 (code reset_limit) in the member's language. Its English is the
+      // server's sentence word for word (q4-71.test.tsx compares them), and the fallback while the Spanish loads.
+      if (error) {
+        const body = await functionErrorBody(error);
+        if (body?.code === "reset_limit") {
+          throw new Error(wordInLang("mny.ps.resetLimit", "You've reset your payout account a few times today. Nothing was changed. Try again tomorrow, or contact support."));
+        }
+        throw new Error(await functionErrorMessage(error, wordInLang("mny.ps.resetFailed", "We couldn't reset your account just now. Try again in a moment.")));
+      }
       if (data?.error) throw new Error(data.error);
       if (!data?.url) throw new Error(wordInLang("mny.ps.noSetupLink", "Stripe didn't return a setup link. Try again in a moment."));
       await openExternalUrl(data.url, () => {
@@ -565,7 +573,7 @@ export function PayoutSetupForm({ onSettled }: {
             <div className="flex items-center gap-2">
               <CheckCircle className="w-4 h-4 shrink-0" style={{ color: "hsl(var(--bark))" }} />
               <p className="font-sans text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                {wordInLang("mny.ps.autoRun", "Your pay goes to your Stripe balance when a job, a Declutter sale or a delivery is done. For a job that's 3 days after it's approved. Stripe then sends it to your default bank within 2 business days. Nothing to press.")}
+                {wordInLang("mny.ps.autoRun", "Job pay goes to your Stripe balance 3 days after the job is approved. Declutter sales and deliveries go there once they're done. Stripe then sends it to your default bank within 2 business days. Nothing to press.")}
               </p>
             </div>
           </div>}

@@ -213,6 +213,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   declutter_auto_offer_new_saver: "hides", // 20261126002822 (auto-offer new savers): a test listing's or test seller's auto-offer reaches only test savers; no money moves here
   identity_notify_posters_before_start: "alerts", // 20261031221530 (B49 051341 rebuilt): a seed job or a test poster or Helpr never gets the ID notice
   declutter_refund_cancels_setup_jobs: "alerts",
+  declutter_refund_tells_setup_booked: "alerts", // 20261209180500 (Q4-49 DEC-527): a seed refund's failed notice is logged under a '-seed' source that never pages
   declutter_refund_gave_up_check: "alerts",
   // board 141d (20261026155251): a refund request follows its order's is_seed
   declutter_refund_requests_seed: "tags",

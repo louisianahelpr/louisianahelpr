@@ -13,6 +13,7 @@ import { YourReviewDialog } from "./YourReviewDialog";
 import { askForFixPath, DoneCardGuaranteeLine, useDoneCardGuarantee } from "./DoneCardGuarantee";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { tipsNotReadyLine, useHelprTakesTips, useTipWaitsOnId } from "@/hooks/useHelprTakesTips";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * POSTER STEP 4 — done.
@@ -151,13 +152,17 @@ export function CompletedStep({
               <JobStepPrimaryButton icon={Star} label="Review" ariaLabel={reviewAria} onClick={() => onReview(job)} />
             ) : null}
             {offerTip ? (
-              <JobStepPrimaryButton icon={DollarSign} label="Tip" ariaLabel={`Tip ${helperName}`} onClick={() => onTip(job.id, helperName)} />
+              // V-140 (fix queue 1203): on a paid, finished job a bare "Tip" read as money still owed; it says optional.
+              <JobStepPrimaryButton icon={DollarSign} label={wordInLang("jw.page.tipOptional", "Tip (optional)")} ariaLabel={`Tip ${helperName}`} onClick={() => onTip(job.id, helperName)} />
             ) : null}
           </>
         ) : undefined
       }
       ask={tipOpen && takesTips === false ? (
         <p className="text-ds-13 text-muted-foreground" data-testid="tips-not-ready">{tipsNotReadyLine(helperName, waitsOnId)}</p>
+      ) : offerTip ? (
+        // V-139 (fix queue 1203): say the tip is a choice and who gets it (the whole tip; card processing is on top).
+        <p className="text-ds-13 text-muted-foreground" data-tip-goes-to="">{wordInLang("jw.page.tipGoesTo", "Tips are up to you. The whole tip goes to {name}.", { name: helperName }).replace("{name}", helperName)}</p>
       ) : crewTips.length > 0 ? (
         <ul className="space-y-1.5" aria-label="Tip your crew" data-crew-tips>
           {crewTips.map((m) => (

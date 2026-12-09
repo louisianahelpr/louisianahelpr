@@ -341,6 +341,10 @@ export const enJobWorking = {
   // Q4-23 (FTU-0430 review): the tip button (tipPayLabel) names the card charge in the reader's language.
   "jdn.tipPay": "Pay {amount}",
   "jdn.tipBtn": "Tip",
+  "jw.page.setupLinkBooked": "Your Helpr job is posted",
+  "jw.page.setupLinkLater": "It isn't showing on your Declutter order yet. Find it in your posted jobs.",
+  "jw.page.tipOptional": "Tip (optional)",
+  "jw.page.tipGoesTo": "Tips are up to you. The whole tip goes to {name}.",
 } as const;
 
 addEnglish(enJobWorking);

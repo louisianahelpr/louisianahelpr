@@ -4,7 +4,7 @@
  * says "Cerrar" (forgot.close, as sheet.tsx already does). wordInLang keeps the English inline, so the boot
  * dictionary does not grow.
  *
- * @mutate src/components/DesktopTopNav.tsx | avatarButtonLabel(wordInLang("nav.profile", "Profile"), profile?.full_name) | avatarButtonLabel("Profile", profile?.full_name)
+ * @mutate src/components/DesktopTopNav.tsx | avatarButtonLabel(wordInLang("nav.you", "You"), profile?.full_name) | avatarButtonLabel("You", profile?.full_name)
  * @mutate src/components/ui/dialog.tsx | <span className="sr-only">{wordInLang("forgot.close", "Close")}</span> | <span className="sr-only">Close</span>
  * @mutate src/components/ui/anchoredPanel.tsx | aria-label={wordInLang("forgot.close", "Close")} | aria-label="Close"
  */
@@ -22,11 +22,12 @@ const read = (p: string) => blankComments(readFileSync(p, "utf8")).replace(/\s+/
 describe("header and close labels in Spanish", () => {
   afterEach(() => __resetLangForTests());
 
-  it("the desktop avatar button is named with nav.profile, not a hard-coded Profile", () => {
+  it("the desktop avatar button is named with nav.you (FTU-0171), not a hard-coded name", () => {
     const src = read("src/components/DesktopTopNav.tsx");
     expect(src).not.toContain('avatarButtonLabel("Profile"');
-    expect(src).toContain('avatarButtonLabel(wordInLang("nav.profile", "Profile")');
-    expect(es["nav.profile"]).toBe("Perfil");
+    // FTU-0171: one name for /profile, You (nav.you, "Perfil" in Spanish as before).
+    expect(src).toContain('avatarButtonLabel(wordInLang("nav.you", "You")');
+    expect(es["nav.you"]).toBe("Perfil");
   });
 
   it("the dialog and anchored-panel X are not hard-coded English", () => {

@@ -338,7 +338,7 @@ describe("FTU-0176 / FTU-1130 / FTU-1610: shared chrome, error and loading words
 describe("FTU-0084 / FTU-0444: the share step after a job says the real referral rule", () => {
   it("FTU-0084 FTU-0444: the brand's full name, $5 each, both finished, Declutter counts; no vague 'a credit'; Spanish too", () => {
     const read = (f: string) => readFileSync(resolve(process.cwd(), "src/lib/i18n", f), "utf8");
-    const pick = (src: string, key: string) => (src.match(new RegExp(`"${key.replace(/\./g, "\\.")}":\\s*"([^"]*)"`)) ?? [])[1] ?? "";
+    const pick = (src: string, key: string) => (src.match(new RegExp(`"${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}":\\s*"([^"]*)"`)) ?? [])[1] ?? "";
     const en = read("enJobWorking.ts");
     const es = read("esJobWorking.ts");
     expect(pick(en, "jdn.shareTitle")).toContain("Louisiana Helpr");

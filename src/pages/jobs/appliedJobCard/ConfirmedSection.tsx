@@ -9,7 +9,8 @@ import { RunningLateSheet } from "@/components/job-card/RunningLateSheet";
 import { ScheduleChangeAskDialog, usePendingScheduleChange } from "@/components/schedule/ScheduleChangeControl";
 import { scheduleChangeAllowed } from "@/components/series/JobSeriesCardControls";
 import { posterFirstName } from "@/lib/deletedPerson";
-import { hasJobStarted, todayLocalISO } from "@/lib/dateUtils";
+import { hasJobStarted } from "@/lib/dateUtils";
+import { isJobDayInLouisiana } from "@/lib/runningLateDay";
 import { CountdownRows, jobStartTarget } from "@/components/job-card/CountdownRows";
 import { confirmationOpensClock } from "@/components/job-card/confirmationOpensClock";
 import { DirectionsButton } from "./DirectionsButton";
@@ -34,7 +35,7 @@ export function ConfirmedSection({ app, job, userId, initialTracking, navigate }
   const [askOpen, setAskOpen] = useState(false);
   // Board 187: on the day, until the Helpr has arrived, a one-tap "Running late" message to the poster.
   const [lateOpen, setLateOpen] = useState(false);
-  const canSayLate = !!job.customer_id && job.date_needed?.slice(0, 10) === todayLocalISO() && !job.helper_arrived_at;
+  const canSayLate = !!job.customer_id && isJobDayInLouisiana(job.date_needed) && !job.helper_arrived_at;
   const canAsk = scheduleChangeAllowed(job, userId, "helper");
   const { data: pendingChange } = usePendingScheduleChange(job.id, canAsk);
   const askedOfMe = !!pendingChange && pendingChange.responder_id === userId;

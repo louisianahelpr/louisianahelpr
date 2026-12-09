@@ -112,12 +112,12 @@ const OfflineBanner = () => {
       role="status"
       aria-live="polite"
       data-rail-inset
-      className="offline-banner fixed top-0 left-0 right-0 z-[60] bg-[hsl(var(--burnt-sienna)/0.80)] text-[hsl(var(--parchment))] shadow-md"
+      className="offline-banner fixed top-0 left-0 right-0 z-[60] bg-[hsl(var(--burnt-sienna))] text-[hsl(var(--parchment))] shadow-md"
       style={{ paddingTop: "var(--safe-area-top, 0px)" }}
     >
       <div
         ref={contentRef}
-        className="text-ds-11 font-normal py-2 px-4 flex items-center justify-center gap-2"
+        className="text-ds-13 font-medium py-2 px-4 flex items-center justify-center gap-2"
       >
         {showStale ? (
           <>
@@ -127,7 +127,7 @@ const OfflineBanner = () => {
         ) : (
           <>
             <WifiOff className="w-3.5 h-3.5" />
-            {wordInLang("sys.offline.banner", "You're offline. Reconnect to load anything new.")}
+            {wordInLang("offline.banner", "You’re offline. Anything you send or post won’t go through until you reconnect.")}
           </>
         )}
       </div>

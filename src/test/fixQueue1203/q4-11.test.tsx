@@ -26,8 +26,8 @@
  * @mutate src/components/declutter/BuyingOrders.tsx | view.facts.handover === "delivery" && !view.facts.cancelled && !view.facts.done && orderStepAt(view.facts) <= 1 && <p | false && <p
  * @mutate src/components/declutter/HelprComing.tsx |         {done && <span className="text-muted-foreground" data-helpr-deliveries-done="">· {done}</span>}\n |
  * @mutate src/components/declutter/HelprComing.tsx | n === 0 ? tl("ddv.q411.doneFirst") | n === 0 ? null
- * @mutate supabase/migrations/20261209170000_task_view_helpr_rating.sql | WHERE d.helpr_id = t.helpr_id AND d.status = 'confirmed') END) | WHERE d.helpr_id = t.helpr_id) END)
- * @mutate supabase/migrations/20261209170000_task_view_helpr_rating.sql | (SELECT CASE WHEN s.review_count > 0 AND s.avg_rating IS NOT NULL | (SELECT CASE WHEN true
+ * @mutate supabase/migrations/20261209210500_task_view_end_reason.sql | WHERE d.helpr_id = t.helpr_id AND d.status = 'confirmed') END) | WHERE d.helpr_id = t.helpr_id) END)
+ * @mutate supabase/migrations/20261209210500_task_view_end_reason.sql | (SELECT CASE WHEN s.review_count > 0 AND s.avg_rating IS NOT NULL | (SELECT CASE WHEN true
  * @mutate src/components/declutter/HelprComing.tsx |         {stars && <span className="text-muted-foreground" data-helpr-rating="">· {stars}</span>}\n |
  * @mutate src/components/declutter/HelprComing.tsx | r.count === 1 ? "ddv.q411.starsOne" : "ddv.q411.stars" | "ddv.q411.stars"
  */
@@ -441,7 +441,7 @@ describe("Q4-62: Helpr delivery and seller delivers (part 2)", () => {
     expect(stuck?.text).toMatch(/^Hank can't finish this delivery yet\. Fix it by /);
     expect(deliveryHeadStep(tv({ status: "picked_up", helpr_first_name: "Hank" }))).toBeNull();
     expect(deliveryHeadStep(tv({ status: "delivered", delivered_at: "2099-10-17T21:00:00Z" }))?.text).toMatch(/^Tap I got it once you have it\. If something is wrong, report a problem before .+\. After that it counts as received\.$/);
-    expect(deliveryHeadStep(tv({ status: "failed" }))?.text).toBe(enDeclBuy["dbuy.q4.dDamaged"]);
+    expect(deliveryHeadStep(tv({ status: "failed", end_reason: "damaged" }))?.text).toBe(enDeclBuy["dbuy.q4.dDamaged"]);
     expect(deliveryHeadStep(tv({ status: "accepted", pickup_slot_start: "2099-10-20T15:00:00Z" }))).toBeNull();
     for (const k of Object.keys(enDeclBuy).filter((x) => x.startsWith("dbuy.q4.")) as (keyof typeof enDeclBuy)[]) {
       expect((esDeclPanels as Record<string, string>)[k], k).toBeTruthy();

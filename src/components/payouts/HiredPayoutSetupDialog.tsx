@@ -19,7 +19,10 @@ import {
   HIRED_PAYOUT_TITLE,
 } from "@/lib/payoutAfterHire";
 import { useLanguage } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { BusinessChoiceBeforeAccount } from "@/components/payouts/PayoutBusinessFields";
 import "@/lib/i18n/enDeclPayout";
+import "@/lib/i18n/enMoneyPages";
 
 /**
  * "You're hired. Set up payouts to get paid." (owner decision 2026-10-25,
@@ -55,26 +58,30 @@ export function HiredPayoutSetupDialog({
   const delivery = kind === "delivery";
   const title = delivery
     ? t(setupPaused ? "dpo.hiredDelivery.pausedTitle" : "dpo.hiredDelivery.title")
-    : setupPaused ? HIRED_PAYOUT_PAUSED_TITLE : HIRED_PAYOUT_TITLE;
+    // JOB-345: the job words in the member's language (the English constants stay equal to the server's words).
+    : setupPaused ? wordInLang("mny.hp.pausedTitle", HIRED_PAYOUT_PAUSED_TITLE) : wordInLang("mny.hp.title", HIRED_PAYOUT_TITLE);
   const body = delivery
     ? t(setupPaused ? "dpo.hiredDelivery.pausedBody" : "dpo.hiredDelivery.body")
-    : setupPaused ? HIRED_PAYOUT_PAUSED_BODY : HIRED_PAYOUT_BODY;
-  const { start, loading } = useStartPayoutSetup("hired_prompt", () => onOpenChange(false));
+    : setupPaused ? wordInLang("mny.hp.pausedBody", HIRED_PAYOUT_PAUSED_BODY) : wordInLang("mny.hp.body", HIRED_PAYOUT_BODY);
+  const { start, loading, business } = useStartPayoutSetup("hired_prompt", () => onOpenChange(false));
+  // JOB-340 / FTU-0683: the LLC choice, as on the Money page, while no payout account exists yet (one on file keeps its type).
+  const offerBusiness = !setupPaused && !!business;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent onOpenAutoFocus={(e) => e.preventDefault()} data-hired-payout-setup="">
         <DialogHero title={title} />
         <DialogBody>
           <p>{body}</p>
+          {offerBusiness && business && <BusinessChoiceBeforeAccount business={business} />}
         </DialogBody>
         <DialogFooter>
           <DialogSecondaryAction onClick={() => onOpenChange(false)} disabled={loading}>
-            {setupPaused ? "OK" : "Later"}
+            {setupPaused ? wordInLang("mny.hp.ok", "OK") : wordInLang("mny.hp.later", "Later")}
           </DialogSecondaryAction>
           {!setupPaused && (
             <DialogPrimaryAction onClick={() => void start()} disabled={loading || hireCatchingUp} aria-busy={hireCatchingUp || undefined}>
               {loading || hireCatchingUp ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <BadgeDollarSign className="w-4 h-4 mr-2" />}
-              {FINISH_PAYOUT_SETUP_LABEL}
+              {wordInLang("mny.hp.finish", FINISH_PAYOUT_SETUP_LABEL)}
             </DialogPrimaryAction>
           )}
         </DialogFooter>

@@ -8,7 +8,7 @@
  * text and JSX text) through the TypeScript AST, so comments, identifiers (awaitingAdmin) and keys (key="admin")
  * never count.
  *
- * @mutate src/pages/jobs/appliedJobCard/helperDisputeCopy.ts |       ? "Helpr support is deciding this one." |       ? "An admin is on it."
+ * @mutate src/pages/jobs/appliedJobCard/helperDisputeCopy.ts |       ? "Our team is deciding this one." |       ? "An admin is on it."
  * @mutate src/components/DisputeTimelineDialog.tsx |                 Talk to Helpr support |                 Talk to a real person
  * @mutate src/pages/jobs/appliedJobCard/DisputedSection.tsx |           {awaitingAdmin ? "In review" : "Dispute open"} |           {awaitingAdmin ? "Admin reviewing" : "Dispute open"}
  */

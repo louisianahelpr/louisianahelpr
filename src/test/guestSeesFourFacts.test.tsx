@@ -173,8 +173,8 @@ describe("guest Browse's card tap shows the job first", () => {
   });
 
   it("the dialog it opens is the guest preview, fed the tapped job, with sign-up carrying it", () => {
-    // F268a: and Log in for a member, back to the same job.
-    expect(src).toMatch(/<GuestJobPreview job=\{detailJob\} onClose=\{closeDetailJob\} onSignUp=\{requireSignup\} onLogIn=\{\(id\) => navigate\(guestLogInUrl\(id\)\)\} \/>/);
+    // F268a / FTU-0146: a member's Log in is the header's, which carries the page (src/test/fixQueue1203/q4-51.test.tsx).
+    expect(src).toMatch(/<GuestJobPreview job=\{detailJob\} onClose=\{closeDetailJob\} onSignUp=\{requireSignup\} \/>/);
     expect(src).not.toContain("<JobDetailDialog");
   });
 });

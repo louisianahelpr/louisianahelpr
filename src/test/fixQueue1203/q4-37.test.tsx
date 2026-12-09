@@ -196,8 +196,9 @@ describe("JOB-516 FTU-0285 JOB-067 JOB-068 FTU-0279 JOB-065: plain, true words i
 describe("JOB-057: the entry screen tells startFresh whether a category was picked", () => {
   it("JOB-057 EntryChoice: a group tile passes keepCategory false; a category tile passes keepCategory true", () => {
     const entry = code("src/pages/post-job/EntryChoice.tsx");
-    const group = entry.slice(entry.indexOf("setGroup={(g) => {"), entry.indexOf("onPicked={() => {"));
-    const picked = entry.slice(entry.indexOf("onPicked={() => {"), entry.indexOf("onPicked={() => {") + 200);
+    // Q4-67 (JOB-061): the ready grid's handlers are one object (liveTap), which a tap on the waiting grid replays.
+    const group = entry.slice(entry.indexOf("setGroup: (g) => {"), entry.indexOf("onPicked: () => {"));
+    const picked = entry.slice(entry.indexOf("onPicked: () => {"), entry.indexOf("onPicked: () => {") + 200);
     expect(group).toContain("form.startFresh({ keepCategory: false });");
     expect(picked).toContain("form.startFresh({ keepCategory: true });");
   });

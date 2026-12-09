@@ -197,7 +197,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "¿Cómo encuentro trabajo?",
-        a: `Regístrese gratis y abra Trabajos para ver trabajos cerca de usted. Cada trabajo muestra su pago después de las tarifas, así que sabe cuánto va a recibir antes de postularse. Toque Postularme en el que quiera. La persona que lo publicó chatea con quienes se postularon y contrata a uno. Cuando aprueba el trabajo terminado, se le paga ${STANDARD_PAYOUT_PHRASE_ES}.`,
+        a: `Regístrese gratis y abra Trabajos para ver trabajos cerca de usted. Cada trabajo muestra el pago que usted recibe, así que sabe cuánto le queda antes de postularse. Toque Postularme en el que quiera. La persona que lo publicó chatea con quienes se postularon y contrata a uno. Cuando aprueba el trabajo terminado, se le paga ${STANDARD_PAYOUT_PHRASE_ES}.`,
       },
       {
         q: "¿Qué es Declutter?",
@@ -215,7 +215,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "Vine de una publicación de un sorteo en Facebook. ¿Qué es este sitio?",
-        a: "Esa publicación es de nuestros 25 Days of Louisiana Giveaways, de la página de Facebook de Louisiana Helpr. Este sitio es Louisiana Helpr, donde los vecinos de Luisiana se contratan entre sí para trabajos locales y compran y venden cosas usadas en Declutter. Cómo participar está en la publicación de Facebook. Los sorteos y los negocios locales que dan premios están en louisianahelpr.com/25days.",
+        a: "Esa publicación es de nuestros 25 Days of Louisiana Giveaways, de la página de Facebook de Louisiana Helpr. Este sitio es Louisiana Helpr, donde los vecinos de Luisiana se contratan entre sí para trabajos locales y compran y venden cosas usadas en Declutter. Cómo participar está en la publicación de Facebook. Los sorteos y los negocios locales que dan premios están en nuestra página de 25 Days (louisianahelpr.com/25days).",
       },
       {
         q: "¿Necesito una cuenta para ver los trabajos?",

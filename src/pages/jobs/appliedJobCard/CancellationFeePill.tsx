@@ -1,6 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { report } from "@/lib/errorLogger";
+import { wordInLang } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enJobWorking";
+import { queryKeys } from "@/lib/queryKeys";
+import { fetchPayoutStatus, payoutStatusQueryOptions } from "@/lib/payoutSetupQueries";
 import { formatPriceFloor } from "@/lib/format";
 import { helperDisplayFeePercent } from "@/lib/helperEarnings";
 import { helprFlatTakeHomeCents, isFlatFeeJob } from "@/lib/helprFlatFee";
@@ -19,17 +24,29 @@ export function cancellationFeeLine(
   jobStatus: string,
   row: HelprFeeRow | null,
   estimatedNet: string,
-): { label: string; sent: boolean } {
+  /** JOB-430: the Helpr's payout account can take money (the Earnings tab's payouts_enabled); null = not known. */
+  payoutReady: boolean | null = null,
+): { label: string; sent: boolean; finishSetup?: boolean } {
   if (jobStatus === "waived" || row?.status === "waived" || row?.status === "reversed") {
     return { label: "No payment for the cancelled job", sent: false };
   }
   if (row?.status === "paid") {
     const amount = Number(row.helper_amount);
     const shown = Number.isFinite(amount) && amount > 0 ? `$${formatPriceFloor(amount)}` : estimatedNet;
-    return { label: `You received ${shown} for the cancelled job`, sent: true };
+    return { label: wordInLang("jw.cx.feeSent", `You received ${shown} for the cancelled job`, { amount: shown }), sent: true };
   }
-  // pending, failed, no row yet, or unreadable: the money has not been confirmed sent.
-  return { label: `You'll receive about ${estimatedNet} for the cancelled job — on its way`, sent: false };
+  const amount = estimatedNet;
+  // JOB-430: a failed transfer is never "on its way". No payout account: say what is needed and link it.
+  if (row?.status === "failed") {
+    return payoutReady === false
+      ? { label: wordInLang("jw.cx.feeWaitingSetup", `About ${amount} for the cancelled job is waiting on your payout setup.`, { amount }), sent: false, finishSetup: true }
+      : { label: wordInLang("jw.cx.feeDelayed", `About ${amount} for the cancelled job is delayed. We'll try again and tell you when it's sent.`, { amount }), sent: false };
+  }
+  if (row?.status === "pending") {
+    return { label: wordInLang("jw.cx.feePending", `About ${amount} for the cancelled job is on its way, usually within the hour.`, { amount }), sent: false };
+  }
+  // No row yet, or unreadable: the money has not been confirmed sent, and nothing says it is moving.
+  return { label: wordInLang("jw.cx.feeUnknown", `About ${amount} for the cancelled job. We'll tell you when it's sent.`, { amount }), sent: false };
 }
 
 /** Cancellation fee status — shown to the helper when the poster cancelled
@@ -65,6 +82,13 @@ export function CancellationFeePill({
       return (data as HelprFeeRow | null) ?? null;
     },
   });
+  // JOB-430: only a failed transfer needs to know whether the payout account is ready (same read as Earnings).
+  const { data: payout } = useQuery({
+    queryKey: queryKeys.payoutSetup.status(helperId),
+    queryFn: () => fetchPayoutStatus(),
+    ...payoutStatusQueryOptions,
+    enabled: feeRow?.status === "failed" && !!helperId,
+  });
   if (!hasFee || job.cancellation_fee == null) return null;
   const status = job.cancellation_fee_status as string;
   // NET, not gross. `jobs.cancellation_fee` is what the POSTER is charged;
@@ -93,7 +117,8 @@ export function CancellationFeePill({
   // app is guessing.
   // Owner 2026-10-25: members never see a fee name, only the amount they get.
   // Q1916: "You received" only once the Helpr's own fee row says paid.
-  const { label, sent: isCharged } = cancellationFeeLine(status, feeRow, netAmt);
+  const payoutReady = payout ? payout.payouts_enabled === true : null;
+  const { label, sent: isCharged, finishSetup } = cancellationFeeLine(status, feeRow, netAmt, payoutReady);
   return (
     /* NO PILL. Owner, 2026-09-12: "no pills" — asked specifically about the fee
        badge, since it states money rather than job state, and answered "remove
@@ -114,6 +139,14 @@ export function CancellationFeePill({
       }}
     >
       {label}
+      {finishSetup && (
+        <>
+          {" "}
+          <Link to="/profile?tab=earnings" className="font-semibold underline" style={{ color: "hsl(var(--bark))" }}>
+            {wordInLang("jw.cx.finishPayoutSetup", "Finish payout setup")}
+          </Link>
+        </>
+      )}
     </p>
   );
 }

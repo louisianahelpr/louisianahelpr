@@ -16,14 +16,14 @@
  * @mutate src/components/shops/ShopDashboardView.tsx | <ShopsNotice title={tr("shb.dash.welcomeTitle")}> | <ShopsNotice title={tr("shb.dash.noShop")}>
  * @mutate src/components/shops/ShopEditView.tsx |       <p className="text-ds-11 text-muted-foreground">{t("sed.categoryHint")}</p>\n |
  * @mutate src/components/shops/ShopEditView.tsx | {!myId.data && !paused && <p | {false && <p
- * @mutate src/components/shops/ShopEditView.tsx | <legend className="text-ds-13 font-medium">{t("sed.parishes")} <OptionalMark /></legend> | <legend className="text-ds-13 font-medium">{t("sed.parishes")}</legend>
+ * @mutate src/components/shops/ShopParishesField.tsx | <legend className="text-ds-13 font-medium">{t("sed.parishes")} <OptionalMark /></legend> | <legend className="text-ds-13 font-medium">{t("sed.parishes")}</legend>
  * @mutate src/components/shops/ShopEditView.tsx |         <p className="text-ds-11 text-muted-foreground">{t("sed.sosHelp")}</p>\n |
  * @mutate src/components/shops/ShopEditView.tsx |  placeholder={t("sed.aboutPlaceholder")} |
  * @mutate src/components/shops/ShopOffersFields.tsx | {t("shb.edit.quotesServicesHint")} | {t("shb.edit.quotesHint")}
  * @mutate src/components/shops/ShopDashboardView.tsx | {` ${tr("shb.dash.welcomeCardFee")}`} | {""}
  * @mutate src/hooks/useSellerSetupFeeDue.ts | due: known && cents > 0 && idCheck.settled && idCheck.on, | due: known && cents > 0,
  * @mutate src/components/shops/ShopDashboardView.tsx |         <li>{tr(setupPaused ? "shb.dash.welcomePaidPaused" : "shb.dash.welcomePaid")}</li>\n |
- * @mutate src/components/shops/ShopHoursFields.tsx | {t("sed.hours")} <OptionalMark /> | {t("sed.hours")}
+ * @mutate src/components/shops/ShopHoursFields.tsx | {t("sed.hoursLegend")} <OptionalMark /> | {t("sed.hoursLegend")}
  * V-464: without "storefront" ticked the open days fold to one line ("Monday to Friday, 9 AM to 5 PM") with a Change
  * button; ticking storefront, tapping Change, or a problem with the hours shows the day rows.
  * @mutate src/components/shops/ShopHoursFields.tsx |   if (!storefront && !showDays && !errors.hours) { |   if (false) {
@@ -244,7 +244,8 @@ describe("Q3-26 open-a-shop form", () => {
     expect(marks.length).toBe(4);
     // The mark is inside the About label, so the box's name says it.
     expect(screen.getByRole("textbox", { name: "About (optional)" })).toBeTruthy();
-    expect(screen.getByRole("group", { name: "Open days and hours (optional)" })).toBeTruthy();
+    // Q4-75 SHO-056 renamed the legend to say what the days do.
+    expect(screen.getByRole("group", { name: "Days and hours buyers can get their orders (optional)" })).toBeTruthy();
     expect(screen.getByRole("group", { name: /Parishes you serve \(optional\)/ })).toBeTruthy();
     expect(screen.getByRole("group", { name: /Social pages \(optional\)/ })).toBeTruthy();
     for (const label of ["Shop or business name", "Town or neighborhood"]) {
@@ -267,7 +268,8 @@ describe("Q3-26 open-a-shop form", () => {
   it("V-470: About has an example, and the contact rule says why without scolding", async () => {
     await form();
     expect(screen.getByLabelText("About (optional)").getAttribute("placeholder")).toBe(enShopEdit["sed.aboutPlaceholder"]);
-    expect(screen.getByText("Please leave out your phone, email and website. Buyers can message you right here in the app.")).toBeTruthy();
+    // Q4-75 SHO-053: the rule now names everything the filter refuses (social names, payment apps, "cash only").
+    expect(screen.getByText(enShopEdit["sed.aboutRules"])).toBeTruthy();
     expect(screen.queryByText(/Shops does not allow contact details/)).toBeNull();
   });
 

@@ -130,7 +130,24 @@ export function JobDoneSummary({
   const { t } = useLanguage();
 
   // The review card keeps one keyed place, so it is not remounted (losing focus or a half-typed note) when the job arrives.
-  if (!job) return children ? <div className="space-y-3 min-w-0"><Fragment key="review">{children}</Fragment></div> : null;
+  // JOB-304 (audit 12-03): until the job arrives, the title, the two photos and the money note hold their places, so the
+  // stars do not drop ~250 px (onto a photo) just as people go to tap them.
+  if (!job) {
+    return children ? (
+      <div className="space-y-3 min-w-0">
+        <div aria-hidden="true" data-job-done-skeleton="" className="space-y-3">
+          <div className="h-5 w-2/3 rounded-ds-sm bg-muted" />
+          <div className="grid grid-cols-2 gap-2">
+            <div className="aspect-[16/10] rounded-ds-lg bg-muted" />
+            <div className="aspect-[16/10] rounded-ds-lg bg-muted" />
+          </div>
+          <div className="h-16 rounded-ds-lg bg-muted" />
+        </div>
+        {/* The same key as the loaded tree's review place, so the stars are not remounted when the job arrives. */}
+        <Fragment key={"review"}>{children}</Fragment>
+      </div>
+    ) : null;
+  }
 
   const released = job.status === "completed" && RELEASED.has(job.payment_status ?? "");
   // FTU-0425: an unknown name ("") reads "your Helpr" / "them", never a first word of a phrase.

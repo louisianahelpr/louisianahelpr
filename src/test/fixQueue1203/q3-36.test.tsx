@@ -13,7 +13,7 @@
  * @mutate supabase/functions/admin-user-actions/index.ts | if (/already_banned/.test(applyErr.message)) return json(409, { error: ALREADY_BANNED_MESSAGE, code: 'already_banned' }) |
  * @mutate src/components/admin/BanDialog.tsx | .filter((opt) => !(opt.key === "temporary" && temporaryBlocked)) | .filter(() => true)
  * @mutate src/components/admin/FormalWarningDialog.tsx |             disabled={busy \|\| !note.trim() \|\| banned} |             disabled={busy \|\| !note.trim()}
- * @mutate src/pages/home/applyErrorCopy.ts |   "Your account is temporarily restricted. Please try again later.":\n    "You can't apply to jobs for now. Questions? Message our team from Help.",\n |
+ * @mutate src/pages/home/applyErrorCopy.ts |   "Your account is temporarily restricted. Please try again later.":\n    "You can’t apply to jobs for now. Questions? Message our team from Help.",\n |
  * @mutate supabase/functions/admin-user-actions/index.ts |         emailResult = await queueEmail(admin, {\n          to: profile.email,\n          subject: notice.title, |         emailResult = { ok: false }; void ({\n          to: profile.email,\n          subject: notice.title,
  * @mutate src/components/admin/BanDialog.tsx |       if (missed) toast.warning(missed); |
  * @mutate src/components/admin/AdminBanReview.tsx |           restriction_ends_at: r.review_due_at ?? nameById | restriction_ends_at: nameById
@@ -314,7 +314,7 @@ describe("Q3-36 admin ban tools", () => {
 
   it("FTU-1658: the applications restriction no longer says 'try again later' (old sentence kept as a fallback)", () => {
     const copy = resolveApplyErrorCopy("Your account is temporarily restricted. Please try again later.");
-    expect(copy).toBe("You can't apply to jobs for now. Questions? Message our team from Help.");
+    expect(copy).toBe("You can’t apply to jobs for now. Questions? Message our team from Help.");
   });
 
   it("FTU-1658: the admin's Restrict applications dialog quotes what the Helpr now reads, not 'try again later'", () => {
@@ -335,11 +335,11 @@ describe("Q3-36 admin ban tools", () => {
 
   it("FTU-1658: applications_paused names its end date in CT", () => {
     expect(resolveApplyErrorCopy("applications_paused", "2030-03-04T21:00:00Z")).toBe(
-      "You can't apply to jobs until Mon, Mar 4, 3:00 PM CT. Questions? Message our team from Help.",
+      "You can’t apply to jobs until Mon, Mar 4, 3:00 PM CT. Questions? Message our team from Help.",
     );
     // No (or an unreadable) date still gets a sentence, never the raw code or "try again".
-    expect(resolveApplyErrorCopy("applications_paused")).toBe("You can't apply to jobs for now. Questions? Message our team from Help.");
-    expect(resolveApplyErrorCopy("applications_paused", "not a date")).toBe("You can't apply to jobs for now. Questions? Message our team from Help.");
+    expect(resolveApplyErrorCopy("applications_paused")).toBe("You can’t apply to jobs for now. Questions? Message our team from Help.");
+    expect(resolveApplyErrorCopy("applications_paused", "not a date")).toBe("You can’t apply to jobs for now. Questions? Message our team from Help.");
     const defs = effectiveDefs(resolve(root, "supabase/migrations"));
     const body = blankSqlComments(defs.get("block_shadowbanned_applications")!.stmt);
     expect(body).toMatch(/RAISE EXCEPTION 'applications_paused'\s+USING DETAIL = /);

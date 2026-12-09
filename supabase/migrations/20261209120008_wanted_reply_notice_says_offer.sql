@@ -12,6 +12,8 @@
 --     switches still decide it. The old title stays listed for rows already sent.
 --     Also listed (same kind as before): 'Offer accepted for you' / 'Offer declined for you' (Q3-31, 20261209082211),
 --     which reached declutter_offers only through the 'new_offers' fallback (src/test/declutterNoticeKinds.test.ts).
+--     And 'A problem was reported on your purchase' (DEC-256, 20261209171446) under declutter_refunds, the kind its
+--     'warning' fallback already gave.
 -- Each function is restated VERBATIM from its newest definition, changes marked CHANGED. The seller's name: the
 -- reply already refuses across a block, and member_display_name is "First L." (fallback "A seller near you").
 -- MONEY: none moves; words only. AUTHZ: grants restated as before.
@@ -220,6 +222,9 @@ AS $fn$
                      'Part refund on your Declutter order', 'Refund on your Declutter order',
                      'We reviewed your delivery problem', 'Sale cancelled after delivery problem',
                      'A problem was reported on your sale', 'You got a Declutter strike',
+                     -- CHANGED (DEC-256, 20261209171446): the buyer's own title for the same problem notice. Listed
+                     -- explicitly; the kind is the one the 'warning' fallback already gave.
+                     'A problem was reported on your purchase',
                      'Your strike was removed',
                      -- Shipping S6 (20261102051521)
                      'Shipping refund on its way')

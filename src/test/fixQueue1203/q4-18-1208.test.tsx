@@ -179,7 +179,8 @@ describe("Q4-18 second pass: the card and the admin case", () => {
       [enDeclutter, esDeclutter, ["dsl.end.feeDebt"]],
     ];
     // DEC-174 (review): the seller's debt line says why, and never right after "no payout" without a reason.
-    for (const [en, es, k] of [[enDeclRefund, esDeclRefund, "drf.cx.feeDebt"], [enDeclutter, esDeclutter, "dsl.end.feeDebt"]] as const) {
+    const debt: [Record<string, string>, Record<string, string>, string][] = [[enDeclRefund, esDeclRefund, "drf.cx.feeDebt"], [enDeclutter, esDeclutter, "dsl.end.feeDebt"]];
+    for (const [en, es, k] of debt) {
       expect(en[k]).toBe("Since the sale fell through on your side, {amount} comes out of your next Declutter payout.");
       expect(es[k]).toBe("Como la venta no se hizo por su parte, se descuentan {amount} de su próximo pago de Declutter.");
     }

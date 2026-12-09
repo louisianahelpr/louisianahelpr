@@ -28,6 +28,12 @@
  * they drifted.
  */
 
+import { wordInLang } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enJobWorking";
+
+const POSTER_PLATFORM_OPENED =
+  "We opened this for you after your Helpr Guarantee request, or because the fix deadline passed. Our team decides. Add your side in What's been sent, or tap Ask support to decide now.";
+
 /** The subset of a `jobs` row this decision reads. */
 export interface PosterDisputeJob {
   disputed_by?: string | null;
@@ -91,11 +97,17 @@ export function posterDisputeControls(
   // locked list, and nothing keys on `disputed_by`.
   const canEscalate = disputeLive;
 
+  // JOB-459: guarantee_escalate and the fix-deadline sweep file with no opener (disputed_by NULL). "Your Helpr
+  // opened this" was false there.
+  const platformFiled = !job.disputed_by;
+
   const consequenceText = canResolve
-    ? "Tap Close and release if it's settled, or Ask support to decide. If nobody settles it in time, Helpr support decides and the payment stays on hold until then."
+    ? "Tap Close and release if it's settled, or Ask support to decide. If nobody settles it in time, our team decides and the payment stays on hold until then."
     : canEscalate
-      ? "Your Helpr opened this, so only they can withdraw it. Tap Ask support to decide to have Helpr support decide now. Otherwise Helpr support takes it when the clock runs out, and the payment stays on hold."
-      : "Payment stays on hold until this is decided. If nobody settles it in time, Helpr support decides.";
+      ? platformFiled
+        ? wordInLang("jw.dispute.posterPlatformOpened", POSTER_PLATFORM_OPENED)
+        : "Your Helpr opened this, so only they can withdraw it. Tap Ask support to decide to have our team decide now. Otherwise our team takes it when the clock runs out, and the payment stays on hold."
+      : "Payment stays on hold until this is decided. If nobody settles it in time, our team decides.";
 
   // The clock is stated ONCE, in the trailing sentence, and the branch says
   // only what this poster can do inside it. Three copies of "72 hours" in one
@@ -103,7 +115,9 @@ export function posterDisputeControls(
   const policyText = canResolve
     ? "Tap Close and release if it's settled, or Ask support to decide."
     : canEscalate
-      ? "Your Helpr opened this dispute, so only they can withdraw it. Tap Ask support to decide if you want Helpr support to decide."
+      ? platformFiled
+        ? wordInLang("jw.dispute.posterPlatformOpened", POSTER_PLATFORM_OPENED)
+        : "Your Helpr opened this dispute, so only they can withdraw it. Tap Ask support to decide if you want our team to decide."
       : "The payment stays on hold until this dispute is decided.";
 
   return {

@@ -36,6 +36,9 @@ export const enPermission = {
   "perm.shops_location.body": "Shops uses your location to show how far away each shop is and to list the nearest shops first. It's only checked while you're using the app, and your most recent location is saved to your profile. Other people never see your exact location.",
   "perm.shops_location.guestBody": "Shops uses your location to show how far away each shop is and to list the nearest shops first. It's only checked while you're using the app. Other people never see your exact location.",
   "perm.shops_location.cta": "Share location",
+  "perm.en_route.title": "Share where you are on the way",
+  "perm.en_route.body": "While you're on the way, the person who hired you sees where you are on a map, even with your screen off. Sharing stops when you tap I've arrived.",
+  "perm.en_route.cta": "Share location",
 } as const;
 
 addEnglish(enPermission);

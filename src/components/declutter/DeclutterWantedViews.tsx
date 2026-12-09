@@ -289,12 +289,12 @@ function firstReplyToAnswer(replies: WantedReply[]): WantedReply | undefined {
 
 /** The sellers' replies to one of your posts: which listing, which seller (First L.), what price, where it stands. */
 function WantedReplies({ replies }: { replies: WantedReply[] }) {
-  if (replies.length === 0) return <p className="text-xs text-muted-foreground" data-wanted-replies="none">No replies from sellers yet.</p>;
+  if (replies.length === 0) return <p className="text-xs text-muted-foreground" data-wanted-replies="none">No offers from sellers yet.</p>;
   const yourTurn = replies.some((r) => r.status === "open" && r.awaiting === "buyer");
   const first = firstReplyToAnswer(replies);
   return (
     <div className="space-y-1" data-wanted-replies="">
-      <p className="text-xs font-medium">{replies.length === 1 ? "1 reply from a seller:" : `${replies.length} replies from sellers:`}</p>
+      <p className="text-xs font-medium">{replies.length === 1 ? "1 offer from a seller:" : `${replies.length} offers from sellers:`}</p>
       <ul className="space-y-1">
         {replies.map((r) => (
           <li key={r.offer_id} className="flex min-w-0 items-center gap-2 text-sm" data-wanted-reply={r.offer_id}>
@@ -335,7 +335,7 @@ function wantedNextStep(post: WantedPost, gotIt: boolean, payBy: string | null =
   if (payBy) return { who: "you", text: `Check out by ${byWords(payBy)}: choose pickup or delivery and pay` };
   if (gotIt) return { who: "you", text: "Close this post if you got what you needed" };
   // F349 (audit 11-10): the days left sit on the card's own line, so this line says only who it waits on.
-  return { who: "them", text: "Waiting on sellers near you to answer" };
+  return { who: "them", text: "Waiting on sellers near you to send an offer" };
 }
 
 /** Your post's photos: each with Remove, and Add a photo while it is open and has fewer than 3. */
@@ -505,10 +505,10 @@ function WantedRow({ post, userId, onEdit }: { post: WantedPost; userId: string 
         </div>
       )}
       <ConfirmSheet open={confirmStop} title="Stop looking?" confirmLabel="Stop looking" pending={close.isPending} onConfirm={() => close.mutate()} onClose={() => setConfirmStop(false)} testId="wanted-stop">
-        Sellers near you stop seeing it and you get no more alerts. Any answer you already have stays in Buying.
+        Sellers near you stop seeing it and you get no more alerts. Any offer you already have stays in Buying.
       </ConfirmSheet>
       <ConfirmSheet open={confirmRemove} title="Remove this post?" confirmLabel="Remove" pending={remove.isPending} onConfirm={() => remove.mutate()} onClose={() => setConfirmRemove(false)} testId="wanted-remove">
-        It comes off your list for good, with its photos. Any answer you already have stays in Buying.
+        It comes off your list for good, with its photos. Any offer you already have stays in Buying.
       </ConfirmSheet>
     </li>
   );

@@ -19,7 +19,7 @@
  * @mutate src/hooks/useStartPayoutSetup.ts |     if (setupPaused \|\| loading) return; |     if (loading) return;
  * A3-29 (audit 11-01): the job card's notice is the shared next-step line with one button.
  * @mutate src/lib/payoutAfterHire.ts |   return { who: "you", text: "Finish payout setup", by: `your ${amountLabel ?? "pay"} is held until then` }; |   return { who: "you", text: "Finish payout setup", by: "" };
- * @mutate src/components/payouts/PayoutSetupJobNotice.tsx |         <NextStep value={jobPayoutNextStep(amountLabel)} /> |
+ * @mutate src/components/payouts/PayoutSetupJobNotice.tsx |         <NextStep value={shown} /> |
  * @mutate src/components/payouts/HiredPayoutSetupDialog.tsx |           {!setupPaused && (\n            <DialogPrimaryAction |           {(\n            <DialogPrimaryAction
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";

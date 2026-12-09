@@ -27,7 +27,8 @@ export type PermissionKind =
   | "shops_location"
   | "contacts"
   | "notifications"
-  | "notifications_home_screen";
+  | "notifications_home_screen"
+  | "en_route";
 
 interface RationaleCopy {
   icon: string;
@@ -87,6 +88,14 @@ const COPY: Record<PermissionKind, RationaleCopy> = {
     title: "Location",
     body: "Shops uses your location to show how far away each shop is and to list the nearest shops first. It's only checked while you're using the app, and your most recent location is saved to your profile. Other people never see your exact location.",
     guestBody: "Shops uses your location to show how far away each shop is and to list the nearest shops first. It's only checked while you're using the app. Other people never see your exact location.",
+    cta: "Share location",
+  },
+  // JOB-261 (deep audit 12-03): "I'm on my way" asks with its own words. The browse sheet above says "only checked
+  // while you're using the app", but On my way starts a watch that keeps sharing with the screen off.
+  en_route: {
+    icon: "📍",
+    title: "Share where you are on the way",
+    body: "While you're on the way, the person who hired you sees where you are on a map, even with your screen off. Sharing stops when you tap I've arrived.",
     cta: "Share location",
   },
   contacts: {

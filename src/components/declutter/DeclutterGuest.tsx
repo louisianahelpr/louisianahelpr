@@ -282,12 +282,19 @@ export function DeclutterGuestBrowseJoin() {
   // Polish audit 11-27 #5: the signed-out Wanted tab drew a boxed "Log in to see your Wanted posts. New here? [Log in]
   // [Sign up]". It is one 15px link now, "Log in to post what you’re looking for" (FTU-1305); the header's Join / Log in covers sign-up.
   if (new URLSearchParams(location.search).get("tab") === "wanted" && !new URLSearchParams(location.search).has("post")) {
+    // V-204 (fix queue 1203, Q4-62): someone who followed a Wanted link saw only the for-sale grid with no word why.
+    // Wanted posts are members-only (declutter_wanted_browse), so the guest is told that, then the grid gets its name.
     return (
-      <p data-guest-join="wanted" className="text-ds-15">
-        <Link to={`/login?redirect=${here(location)}`} className="link-standard font-semibold" style={{ color: "hsl(var(--bark))" }}>
-          {gw("g.want.wantedPost")}
-        </Link>
-      </p>
+      <section data-guest-wanted="" className="flex flex-col gap-1">
+        <h2 className="text-ds-16 font-semibold">{gw("g.q462.wantedHead")}</h2>
+        <p className="text-ds-15 text-muted-foreground">{gw("g.q462.wantedMembers")}</p>
+        <p data-guest-join="wanted" className="text-ds-15">
+          <Link to={`/login?redirect=${here(location)}`} className="link-standard font-semibold" style={{ color: "hsl(var(--bark))" }}>
+            {gw("g.want.wantedPost")}
+          </Link>
+        </p>
+        <h2 data-guest-for-sale="" className="mt-3 text-ds-16 font-semibold">{gw("g.q462.forSaleHead")}</h2>
+      </section>
     );
   }
   if (!want) return null;

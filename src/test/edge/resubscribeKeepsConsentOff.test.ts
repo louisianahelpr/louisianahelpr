@@ -58,7 +58,7 @@
 // @mutate supabase/functions/email-unsubscribe/index.ts |   console.error('[email-unsubscribe] promotions_unsubscribe failed; opting out without a record:', rpcError.message) |   throw new Error(rpcError.message)
 // @mutate supabase/functions/email-unsubscribe/index.ts |   if (!rpcError) return\n |   if (!rpcError) { await writeEmailPromotions(supabase, userId, true); return }\n
 // @mutate supabase/functions/email-unsubscribe/index.ts |     const { error } = await supabase.rpc('promotions_resubscribe', { p_user_id: userId }) |     const { error } = await supabase.rpc('promotions_resubscribe', { p_user_id: userId }); await writeEmailPromotions(supabase, userId, true)
-// @mutate supabase/migrations/20261102092917_phone_locked_against_grant_sync.sql |     'promotions_before_unsubscribe',\n    -- ADDED 20261102092917 |     'auto_suspended_until_x',\n    -- ADDED 20261102092917
+// @mutate supabase/migrations/20261209120000_idv_failure_code.sql |     'promotions_before_unsubscribe',\n    -- ADDED 20261102092917 |     'auto_suspended_until_x',\n    -- ADDED 20261102092917
 import { describe, it, expect, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

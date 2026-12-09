@@ -1,12 +1,12 @@
-// useRealtimePush listens for new notifications via Supabase Realtime
-// and surfaces browser push notifications when the user has granted
-// permission AND isn't currently focused on the app tab. Bugs here
-// either spam users with pushes while they're actively reading the
-// notifications panel, or fail to push at all when they're in another
-// tab.
+// useRealtimePush registers the website's service worker (web push lands
+// there). JOB-607 (fix queue 12-03 Q4-61): it no longer raises a local
+// browser pop-up for each new notifications row while the tab is hidden.
+// That pop-up checked no Push switch, category, reminder switch or quiet
+// hours, popped job matches, and doubled the server's web push.
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook } from "@testing-library/react";
+import { readFileSync } from "node:fs";
 import { useRealtimePush } from "./useRealtimePush";
 
 const channelMock = vi.fn();
@@ -98,21 +98,11 @@ describe("useRealtimePush", () => {
     expect(registerSWMock).not.toHaveBeenCalled();
   });
 
-  it("subscribes to a per-user channel when userId is provided", () => {
+  it("JOB-607: binds no realtime channel of its own (the web push and the in-app arrival alert cover new rows)", () => {
     renderHook(() => useRealtimePush("user-1"));
-    expect(channelMock).toHaveBeenCalledWith(expect.stringMatching(/^user-realtime-user-1-/));
-  });
-
-  it("binds SERVER-SIDE to this user's notification rows and nobody else's", () => {
-    renderHook(() => useRealtimePush("user-1"));
-    // Not `toMatchObject`: an extra or renamed key here is a different
-    // subscription, and a missing `filter` is the whole-table fan-out.
-    expect(capturedBinding).toEqual({
-      event: "INSERT",
-      schema: "public",
-      table: "notifications",
-      filter: "user_id=eq.user-1",
-    });
+    expect(channelMock).not.toHaveBeenCalled();
+    expect(capturedHandler).toBeNull();
+    expect(capturedBinding).toBeNull();
   });
 
   it("registers the service worker on first mount", () => {
@@ -120,7 +110,9 @@ describe("useRealtimePush", () => {
     expect(registerSWMock).toHaveBeenCalledOnce();
   });
 
-  it("shows local notification when tab is hidden + permission granted", () => {
+  it("JOB-607: a hidden tab with permission granted gets no local pop-up from the page", () => {
+    // The page's pop-up checked no Push switch, no category or reminder switch and no quiet hours, and doubled the
+    // server's web push (send-push-notification -> sw-push-handlers.js), which does check them.
     Object.defineProperty(window, "Notification", {
       configurable: true,
       writable: true,
@@ -133,73 +125,21 @@ describe("useRealtimePush", () => {
     });
 
     renderHook(() => useRealtimePush("user-1"));
-    expect(capturedHandler).toBeTruthy();
-
-    capturedHandler!({
-      new: { title: "Marie B.", message: "Are you free Sunday?", link: "/messages?job=j1" },
+    capturedHandler?.({
+      new: { title: "Marie B.", message: "Are you free Sunday?", link: "/messages?job=j1", type: "job_match" },
     });
-    expect(showLocalMock).toHaveBeenCalledWith(
-      "Marie B.",
-      "Are you free Sunday?",
-      "/messages?job=j1",
-    );
-  });
-
-  it("does NOT show local notification when tab is focused (user already sees it)", () => {
-    Object.defineProperty(window, "Notification", {
-      configurable: true,
-      writable: true,
-      value: { permission: "granted" },
-    });
-    Object.defineProperty(document, "hidden", {
-      configurable: true,
-      writable: true,
-      value: false, // tab focused
-    });
-
-    renderHook(() => useRealtimePush("user-1"));
-    capturedHandler!({ new: { title: "T", message: "M" } });
     expect(showLocalMock).not.toHaveBeenCalled();
+    expect(readFileSync("src/hooks/useRealtimePush.ts", "utf8")).not.toMatch(/showLocalNotification|subscribeUserRealtime/);
   });
 
-  it("does NOT show local notification when permission is not granted", () => {
-    Object.defineProperty(window, "Notification", {
-      configurable: true,
-      writable: true,
-      value: { permission: "denied" },
-    });
-    Object.defineProperty(document, "hidden", {
-      configurable: true,
-      writable: true,
-      value: true,
-    });
-
-    renderHook(() => useRealtimePush("user-1"));
-    capturedHandler!({ new: { title: "T", message: "M" } });
-    expect(showLocalMock).not.toHaveBeenCalled();
-  });
-
-  it("removes the channel on unmount (cleans up subscription)", () => {
-    const { unmount } = renderHook(() => useRealtimePush("user-1"));
-    unmount();
-    expect(removeChannelMock).toHaveBeenCalledOnce();
-  });
-
-  it("re-subscribes when userId changes (new account swap)", () => {
+  it("registers the service worker once per mount, not again on re-render", () => {
     const { rerender } = renderHook(({ uid }) => useRealtimePush(uid), {
       initialProps: { uid: "user-1" as string | null },
     });
-    expect(channelMock).toHaveBeenCalledTimes(1);
-
     rerender({ uid: "user-2" });
-    expect(channelMock).toHaveBeenCalledTimes(2);
-    expect(channelMock).toHaveBeenLastCalledWith(expect.stringMatching(/^user-realtime-user-2-/));
-    // …and the server-side filter follows the new id. A filter built once
-    // outside the effect would leave user-2 subscribed to user-1's rows.
-    expect(capturedBinding).toMatchObject({ filter: "user_id=eq.user-2" });
-    // Old channel removed
-    expect(removeChannelMock).toHaveBeenCalled();
+    expect(registerSWMock).toHaveBeenCalledOnce();
   });
 });
 
-// @mutate src/lib/userRealtimeBus.ts | table: "notifications", filter: `user_id=eq.${userId}` } | table: "notifications" }
+// The notifications binding's user filter is guarded by src/test/realtimeBindingsAreScoped.test.ts.
+// @mutate src/hooks/useRealtimePush.ts |     if (!userId) return; |

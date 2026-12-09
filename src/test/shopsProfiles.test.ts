@@ -226,6 +226,10 @@ describe("Shops slice 1: hidden, gated, no contact details (20261017061155)", ()
       "20261206180247_shops_items_q2_01.sql": ["rental_no_stock", "stock_changed"],
       // Fix queue 12-03 Q1-08 SHO-036: a soft close waits for an open problem report or payout.
       "20261207103734_shops_close_keeps_reviews.sql": ["shop_has_unsettled_orders"],
+      // Fix queue 12-03 SHO-255: the shop's side of an open problem, and the buyer taking the report back
+      // (20261209061500); a report taken back can't be sent again (20261209091011).
+      "20261209061500_shops_problem_side_and_withdraw.sql": ["problem_not_open", "problem_not_yours"],
+      "20261209091011_shops_no_report_after_withdraw.sql": ["withdrawn_report"],
     };
     for (const [file, codes] of Object.entries(HELPR_FILES)) {
       const sql = blankSqlComments(readFileSync(join(MIG_DIR, file), "utf8"));
@@ -238,6 +242,15 @@ describe("Shops slice 1: hidden, gated, no contact details (20261017061155)", ()
     const PHOTO_CHECK = readFileSync(join(process.cwd(), "supabase/functions/shop-photo-check/index.ts"), "utf8");
     expect(PHOTO_CHECK).toContain('json({ error: "photo_not_an_image" }, 400)');
     raised.add("photo_not_an_image");
+    // SHO-255 (20261209061500): three entries named for the copy, not raised under these names: rpcErrorCopy points a
+    // refusal at each (note_required on shops_add_problem_side; invalid_payout on shops_confirm_pickup and
+    // shops_withdraw_problem), and handover.ts's notLiveYet() says not_live_yet when the RPC is not deployed yet.
+    const RPC_COPY = readFileSync(join(process.cwd(), "src/lib/shops/rpcErrorCopy.ts"), "utf8");
+    const HANDOVER_TS = readFileSync(join(process.cwd(), "src/lib/shops/handover.ts"), "utf8");
+    expect(RPC_COPY).toContain("note_required: SC.side_note_required,");
+    expect(RPC_COPY).toContain("invalid_payout: SC.order_finish_failed,");
+    expect(HANDOVER_TS).toContain("SHOPS_ERROR_COPY.not_live_yet;");
+    for (const named of ["side_note_required", "order_finish_failed", "not_live_yet"]) raised.add(named);
     expect(raised.size).toBeGreaterThan(20);
     expect([...raised].filter((c) => !(c in SHOPS_ERROR_COPY)).sort()).toEqual([]);
     expect(Object.keys(SHOPS_ERROR_COPY).filter((c) => !raised.has(c)).sort()).toEqual([]);

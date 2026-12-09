@@ -115,11 +115,11 @@ const listHeldFor = (userId: string) => {
    titled 'Job update' (notify_message_recipient, 20261207173929). Messages leaves system rows out of its count,
    so those stay on the bell (owner rule: the bell stays, never trim Helpr reminders). */
 export const BELL_SKIPS_TYPE = "message";
-export const BELL_KEEPS_MESSAGE_TITLE = "Job update";
+const BELL_KEEPS_MESSAGE_TITLE = "Job update";
 /** PostgREST filter: every row except a real chat-message notice. */
 const BELL_ROWS_FILTER = `type.neq.${BELL_SKIPS_TYPE},title.eq."${BELL_KEEPS_MESSAGE_TITLE}"`;
 /** True for a chat-message notice that Messages counts instead of the bell. */
-export const bellSkips = (n: Pick<Notification, "type" | "title">): boolean =>
+const bellSkips = (n: Pick<Notification, "type" | "title">): boolean =>
   n.type === BELL_SKIPS_TYPE && n.title !== BELL_KEEPS_MESSAGE_TITLE;
 
 const unreadPage = (userId: string) =>
@@ -261,6 +261,10 @@ export const onFeedRecoveryLoad = (l: RecoveryListener) => {
   return () => { recoveryListeners.delete(l); };
 };
 
+/** The same notice again: what the bell shows (type, title, message, link) matches, under a new id. */
+const sameNotice = (a: Notification, b: Notification) =>
+  a.id !== b.id && a.type === b.type && a.title === b.title && a.message === b.message && a.link === b.link;
+
 type Feed = { refs: number; close: () => void };
 const feeds = new Map<string, Feed>();
 
@@ -316,17 +320,25 @@ function openFeed(userId: string): Feed {
         return;
       }
       let added = false;
+      let repeatOfEarlier = false;
       // A realtime INSERT can race the initial fetch (both carry the row), so
       // dedupe on id; the total moves inside the dedupe branch so a row that
       // arrives twice counts once.
       setNotifications((prev) => {
         if (prev.some((x) => x.id === n.id)) return prev;
         added = true;
+        repeatOfEarlier = prev.some((x) => sameNotice(x, n));
         return [n, ...prev];
       });
       if (!added) return;
       if (!n.read) setUnreadTotal((t) => (t === null ? t : t + 1));
       for (const l of [...arrivalListeners]) l(n);
+      // JOB-423: a repeat reminder (sweep_backout_notice_reminders) deletes its earlier identical rows on the server.
+      // This binding hears INSERTs only, so re-read the server's rows and count rather than keep showing them.
+      if (repeatOfEarlier) {
+        void loadBadgeFeed(userId).catch((err: unknown) =>
+          report(err, { severity: "warning", tags: { source: "notificationFeed.repeatReload" } }));
+      }
     },
     {
       // This channel is the bell's only live feed. A drop leaves the badge

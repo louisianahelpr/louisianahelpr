@@ -20,7 +20,7 @@
  *     "Remove limit" action, sending NULL (should-fix 3).
  *
  * @mutate src/components/shops/ShopItemEditor.tsx | toast.success(next === "live" ? wordInLang("sed.ie.savedLive", | toast.success(next === "nope" ? wordInLang("sed.ie.savedLive",
- * @mutate src/components/shops/ShopItemsSection.tsx |       ) : items.isError && !items.data ? ( |       ) : items.isError ? (
+ * @mutate src/components/shops/ShopItemsSection.tsx |       ) : items.isError && !items.data && editing !== "new" ? ( |       ) : items.isError && editing !== "new" ? (
  * @mutate src/components/shops/ShopItemsSection.tsx |           <Button type="button" variant="outline" size="sm" onClick={() => void items.refetch()} disabled={items.isFetching}> |           <Button type="button" variant="outline" size="sm" onClick={() => undefined} disabled={items.isFetching}>
  * @mutate src/components/shops/ShopItemsSection.tsx |             <p className="text-ds-13">{t("sed.it.gone")}</p> |             <p className="text-ds-13">Loading…</p>
  * @mutate src/components/shops/ShopItemsSection.tsx |         ) : items.isError ? (\n          // A reload that failed | ) : false ? (\n          // A reload that failed

@@ -19,6 +19,12 @@ import { hasJobStarted } from "@/lib/dateUtils";
 import { noShowReportOpen } from "@/lib/noShowOpens";
 import { confirmConsequential } from "@/lib/toastPolicy";
 import type { GroupHelper } from "./groupHelper";
+import UserAvatar from "@/components/UserAvatar";
+import { Link, useInRouterContext } from "react-router-dom";
+import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
+import { CrewHowItWorks } from "@/components/job-card/CrewHowItWorks";
+import { crewNoShowShareBack, crewShareBack } from "@/lib/crewMoneyCopy";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { ArriveConfirm } from "@/pages/posts/postedJobCard/ArriveConfirm";
 
 /** Label for a roster slot whose helper has deleted their account.
@@ -86,6 +92,9 @@ export function GroupJobHelpers({
   const [pendingArrival, setPendingArrival] = useState<GroupHelper | null>(null);
   const [approvingId, setApprovingId] = useState<string | null>(null);
   const queryClient = useQueryClient();
+  // JOB-513: the member's photo links to their profile wherever a router is mounted (every app screen is; a bare
+  // render of this roster outside one keeps the photo without the link, as SosShareButton does).
+  const inRouter = useInRouterContext();
 
   useEffect(() => {
     // Only fall back to a per-card fetch when the parent did NOT supply
@@ -137,9 +146,12 @@ export function GroupJobHelpers({
         report(profilesError, { severity: "warning", tags: { source: "GroupJobHelpers.profiles" } });
       }
       const nameMap = new Map(profiles?.map((p) => [p.user_id, formatName(p.full_name, "Helpr")]) || []);
+      // JOB-513: the photo too, so the poster can tell who is at the door.
+      const avatarMap = new Map(profiles?.map((p) => [p.user_id, p.avatar_url ?? null]) || []);
       setHelpers(
         rows.map((h) => ({
           ...h,
+          avatar_url: h.helper_id ? avatarMap.get(h.helper_id) ?? null : null,
           helperName: h.helper_id
             ? nameMap.get(h.helper_id) || "Helpr"
             : FORMER_MEMBER_LABEL,
@@ -288,7 +300,7 @@ export function GroupJobHelpers({
           ? `${h.helperName || "That Helpr"} is reported. The rest of your crew is done, so you can approve the job.`
           : nobodyLeft
           ? `${h.helperName || "That Helpr"} is reported. Nobody is left on your crew, so you can cancel and get all your money back.`
-          : `${h.helperName || "That Helpr"} is reported. Most of their share comes back to you after the job.`,
+          : `${h.helperName || "That Helpr"} is reported. ${crewNoShowShareBack()}`,
       );
       void queryClient.invalidateQueries({ queryKey: queryKeys.activity.all });
     } catch (err) {
@@ -360,6 +372,9 @@ export function GroupJobHelpers({
   const slotTotal = Math.max(1, Math.floor(helpersNeeded) || 1);
   const filledSlots = helpers.filter((h) => h.status === "accepted").length;
   const remaining = Math.max(0, slotTotal - filledSlots);
+  // JOB-510: a hire is an offer until the member taps Accept my spot (helper_confirmed_at), so the header counts accepts.
+  const acceptedSlots = helpers.filter((h) => h.status === "accepted" && !!h.helper_confirmed_at).length;
+  const offersOut = filledSlots - acceptedSlots;
   const started = hasJobStarted(dateNeeded, startTime, new Date());
   const nobodyLeft = isOwner && !!onCancelJob && crewNobodyLeft(jobStatus, helpers, rosterKnown, started);
 
@@ -373,16 +388,22 @@ export function GroupJobHelpers({
       {/* Board 119: "Your crew · 2 of 3 hired", then one row per member and per open spot. No crew lead:
           a crew has none (Q407). Montserrat: a section label, not a moment. */}
       <h3 className="text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-        Your crew · {filledSlots} of {slotTotal} hired
+        {wordInLang("jw.crewHeader", `Your crew · ${acceptedSlots} of ${slotTotal} accepted`, { accepted: acceptedSlots, total: slotTotal })}
+        {offersOut > 0 && ` · ${offersOut === 1 ? wordInLang("jw.crewOfferOut", "1 offer out") : wordInLang("jw.crewOffersOut", `${offersOut} offers out`, { n: offersOut })}`}
       </h3>
       {helpers.length > 0 && (
         <div className="space-y-2">
           {helpers.map((h) => (
             <div key={h.id} data-crew-member="" className="flex min-h-14 flex-wrap items-center justify-between gap-2 border-b border-border py-2 last:border-b-0">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-muted text-foreground flex items-center justify-center text-ds-13 font-bold" aria-hidden>
-                  {(h.helperName || "?")[0].toUpperCase()}
-                </div>
+                {/* JOB-513: the member's photo (the shared avatar, the initial as its fallback), tappable to their profile. */}
+                {h.helper_id && inRouter ? (
+                  <Link to={memberProfilePath(h.helper_id)} aria-label={`${h.helperName || "Helpr"}'s profile`} className="shrink-0 rounded-full" onClick={(e) => e.stopPropagation()}>
+                    <UserAvatar userId={h.helper_id} src={h.avatar_url ?? null} name={h.helperName} pixelSize={40} alt="" className="w-10 h-10" fallbackClassName="text-ds-13" />
+                  </Link>
+                ) : (
+                  <UserAvatar userId={h.helper_id} src={h.avatar_url ?? null} name={h.helperName} pixelSize={40} alt="" className="shrink-0 w-10 h-10" fallbackClassName="text-ds-13" />
+                )}
                 <span className="text-ds-15 font-semibold text-foreground">{h.helperName}</span>
                 <span className={`text-ds-11 px-1.5 py-0.5 rounded-full ${
                   h.status === "accepted" ? "bg-primary/10 text-primary" : "bg-secondary text-secondary-foreground"
@@ -407,8 +428,8 @@ export function GroupJobHelpers({
                 {noShowReportable(h) && (
                   <CrewChip
                     icon={XCircle}
-                    label={reportingId === h.id ? "Reporting…" : "Didn't show"}
-                    ariaLabel={`Report that ${h.helperName || "this Helpr"} didn't show up`}
+                    label={reportingId === h.id ? "Reporting…" : "No-show"}
+                    ariaLabel={`Report that ${h.helperName || "this Helpr"} was a no-show`}
                     // Walk 3 12-1 (JP3-8): on the job page it is the quiet outline (an exit, not the next step);
                     // filled, it was the loudest button on the crew page. The Posted card's chip keeps its tint.
                     tone={onMessage ? "quietDanger" : "danger"}
@@ -472,10 +493,7 @@ export function GroupJobHelpers({
           (process-scheduled-payouts pays each group_job_helpers row its share_cents; no per-member confirm is read,
           lead trace 2026-10-29, audit A2-B10; the old line said "Each Helpr is paid on their own when you confirm"),
           and a dropped spot can be refilled from the applicants (the sentence below says how). */}
-      <div className="rounded-xl bg-muted/60 px-3 py-2.5 text-ds-13 text-foreground" data-crew-how="">
-        <p className="font-semibold">How crew jobs work</p>
-        <p className="text-muted-foreground">When you approve, every Helpr on the crew is paid their share. When one Helpr&apos;s part is done, tap Confirm work and they&apos;re paid on their own {STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} days later. If someone drops out, the spot opens again for your applicants. If someone never shows, tap Didn&apos;t show: they aren&apos;t paid and most of their share comes back to you.</p>
-      </div>
+      <CrewHowItWorks payoutDays={STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} />
       {/* Not beside the nobody-left Cancel: with no one on the crew the whole budget comes back on the cancel. */}
       {remaining > 0 && !nobodyLeft && (
         <p className="text-ds-11 text-muted-foreground text-center">
@@ -484,9 +502,9 @@ export function GroupJobHelpers({
               their applicants before the start, and refunds the empty spot's
               share when the job pays out. */}
           {jobStatus === "accepted" && !started
-            ? `${remaining} spot${remaining > 1 ? "s" : ""} open. The rest of your crew is still on: hire from your applicants before the start, or most of that share comes back to you after the job.`
+            ? `${remaining} spot${remaining > 1 ? "s" : ""} open. The rest of your crew is still on. Hire from your applicants before the start. ${crewShareBack()}`
             : jobStatus === "accepted" || jobStatus === "in_progress" || jobStatus === "revision_requested"
-              ? `${remaining} spot${remaining > 1 ? "s" : ""} open. Most of that share comes back to you after the job.`
+              ? `${remaining} spot${remaining > 1 ? "s" : ""} open. ${crewShareBack()}`
               : `${remaining} more Helpr${remaining > 1 ? "s" : ""} needed`}
         </p>
       )}
@@ -561,7 +579,7 @@ export function GroupJobHelpers({
         description={
           <>
             {pendingNoShow?.helperName || "This Helpr"} will be taken off the crew, won't be paid, and gets a
-            no-show on their record. Most of their share comes back to you after the job. The rest of your crew is paid as usual.
+            no-show on their record. {crewNoShowShareBack()} The rest of your crew is paid as usual.
           </>
         }
         primaryLabel="Report no-show"

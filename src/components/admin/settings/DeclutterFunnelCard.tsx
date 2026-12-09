@@ -21,13 +21,32 @@ const STEP_WORDS: Record<string, string> = {
   payment_failed: "Payment failed",
 };
 
+/** DEC-585: the SectionFunnel truth rule: a share of fewer than 5 viewers is "Not enough yet", never a number. */
+const MIN_VIEWERS = 5;
+
+/**
+ * DEC-585: every step, always, in order (declutter_funnel_counts leaves out a step nobody reached, so "Paid" vanished
+ * at 0 and the funnel looked like it ended early), each decline code right under "Payment failed".
+ */
+function funnelRows(data: Row[]): (Row & { sub: boolean })[] {
+  const out: (Row & { sub: boolean })[] = [];
+  for (const step of Object.keys(STEP_WORDS)) {
+    const own = data.find((r) => r.step === step && !r.detail);
+    out.push({ step, detail: null, events: own?.events ?? 0, people: own?.people ?? 0, sub: false });
+    for (const r of data) if (r.step === step && r.detail) out.push({ ...r, sub: true });
+  }
+  for (const r of data) if (!(r.step in STEP_WORDS)) out.push({ ...r, sub: false });
+  return out;
+}
+
 export function DeclutterFunnelCard() {
   const q = useQuery({
     queryKey: ["admin", "declutter-funnel", 7],
     queryFn: async () => (unwrap(await supabase.rpc("declutter_funnel_counts", { p_days: 7 })) ?? []) as Row[],
   });
+  const viewers = (q.data ?? []).find((r) => r.step === "item_view" && !r.detail)?.people ?? 0;
   return (
-    <AdminCard title="Declutter buying, last 7 days" subtitle="How far buyers get, step by step. People are counted once per account or device.">
+    <AdminCard title="Declutter buyers, step by step (last 7 days)" subtitle="How far buyers get. People are counted once per account or device.">
       {q.isLoading ? (
         <p className="text-sm text-muted-foreground">Loading…</p>
       ) : q.isError ? (
@@ -44,14 +63,16 @@ export function DeclutterFunnelCard() {
               <th className="py-1 font-medium">Step</th>
               <th className="py-1 text-right font-medium">People</th>
               <th className="py-1 text-right font-medium">Times</th>
+              <th className="py-1 text-right font-medium">Of viewers</th>
             </tr>
           </thead>
           <tbody>
-            {(q.data ?? []).map((r) => (
+            {funnelRows(q.data ?? []).map((r) => (
               <tr key={`${r.step}:${r.detail ?? ""}`} className="border-t border-border">
-                <td className="py-1">{STEP_WORDS[r.step] ?? r.step}{r.detail ? <span className="text-muted-foreground"> · {r.detail.replace(/_/g, " ")}</span> : null}</td>
+                <td className={r.sub ? "py-1 pl-4 text-muted-foreground" : "py-1"}>{r.sub ? `· ${(r.detail ?? "").replace(/_/g, " ")}` : STEP_WORDS[r.step] ?? r.step}</td>
                 <td className="py-1 text-right tabular-nums">{r.people}</td>
                 <td className="py-1 text-right tabular-nums">{r.events}</td>
+                <td className="py-1 text-right tabular-nums">{r.sub ? "" : viewers >= MIN_VIEWERS ? `${Math.round((r.people / viewers) * 100)}%` : "Not enough yet"}</td>
               </tr>
             ))}
           </tbody>

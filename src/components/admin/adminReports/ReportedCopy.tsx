@@ -11,6 +11,8 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogDescription, DialogDestructiveAction, DialogFooter, DialogHero, DialogSecondaryAction } from "@/components/ui/dialog";
 import { removeReportedQuestion, removeReportedReview } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { removeReportedShopReview } from "@/lib/shops/reviews";
@@ -32,6 +34,13 @@ const DONE: Record<Part, string> = {
   review: "Review removed. The report is resolved.",
 };
 
+// DEC-575: each removal asks first, with the reason the author reads (the shop review's reason stays in our log).
+const ASK: Record<Part, string> = {
+  question: "Remove this question?",
+  answer: "Remove this answer?",
+  review: "Remove this review?",
+};
+
 export function ReportedCopy({ report, onDone, gone = false }: {
   report: { id: string; reported_type: string; reported_id: string; reported_content?: string | null; status: string };
   onDone: () => void;
@@ -39,6 +48,8 @@ export function ReportedCopy({ report, onDone, gone = false }: {
   gone?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
+  const [asking, setAsking] = useState<Part | null>(null);
+  const [reason, setReason] = useState("");
   const label = LABEL[report.reported_type];
   if (!label || !report.reported_content) return null;
   const open = report.status !== "resolved" && report.status !== "dismissed";
@@ -47,12 +58,15 @@ export function ReportedCopy({ report, onDone, gone = false }: {
   // Only a Declutter question, answer or review, or a Shops review, can be taken down from here; a message's copy is read-only.
   const removable = report.reported_type.startsWith("declutter_") || isShopReview;
   const remove = async (part: Part) => {
+    const why = reason.trim();
+    if (!why) return;
     setBusy(true);
     try {
-      if (part === "review" && isShopReview) await removeReportedShopReview(report.reported_id, report.id);
-      else if (part === "review") await removeReportedReview(report.reported_id, report.id);
-      else await removeReportedQuestion(report.reported_id, part, report.id);
+      if (part === "review" && isShopReview) await removeReportedShopReview(report.reported_id, report.id, why);
+      else if (part === "review") await removeReportedReview(report.reported_id, report.id, why);
+      else await removeReportedQuestion(report.reported_id, part, report.id, why);
       toast(DONE[part]);
+      setAsking(null);
       onDone();
     } catch (err) {
       toast.error(declutterErrorMessage(err));
@@ -61,7 +75,7 @@ export function ReportedCopy({ report, onDone, gone = false }: {
     }
   };
   const removeButton = (part: Part, text: string) => (
-    <Button size="sm" variant="outline" className="text-destructive-ink hover:text-destructive-ink" disabled={busy} onClick={() => remove(part)}>
+    <Button size="sm" variant="outline" className="text-destructive-ink hover:text-destructive-ink" disabled={busy} onClick={() => { setReason(""); setAsking(part); }}>
       {text}
     </Button>
   );
@@ -79,6 +93,23 @@ export function ReportedCopy({ report, onDone, gone = false }: {
           )}
         </div>
       )}
+      <Dialog open={asking !== null} onOpenChange={(o) => { if (!o && !busy) setAsking(null); }}>
+        <DialogContent role="alertdialog">
+          <DialogHero title={asking ? ASK[asking] : ""} />
+          <DialogDescription>
+            {isShopReview
+              ? "It comes off the shop's page and out of its rating. This can't be undone."
+              : `It comes off now and can't be undone. We tell the ${asking === "answer" ? "seller" : asking === "review" ? "reviewer" : "member who asked"} and they read your reason.`}
+          </DialogDescription>
+          <Textarea aria-label={isShopReview ? "Reason, for our records" : "Reason they read"} value={reason} maxLength={500} rows={3} onChange={(e) => setReason(e.target.value)} />
+          <DialogFooter>
+            <DialogSecondaryAction disabled={busy}>Cancel</DialogSecondaryAction>
+            <DialogDestructiveAction onClick={() => { if (asking) void remove(asking); }} disabled={busy || !reason.trim()}>
+              {busy ? "Removing…" : "Remove"}
+            </DialogDestructiveAction>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

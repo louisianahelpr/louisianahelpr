@@ -68,6 +68,8 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   shops_admin_pending_items: "tags", // b62 (20261030015205) hides test items from the approved total; S007 (20261112194629) returns is_seed so the owner's card drops test rows; admin-only, gates no money
   shop_review_public: "hides", // Shops H9 (20261105230819): a test review never shows publicly or counts in the shop rating (seed_jobs_hidden_publicly)
   shops_leave_review: "tags", // Shops H9 (20261105230819): the review row copies its order's is_seed
+  declutter_admin_remove_question: "hides", // DEC-575 (Q4-55, 20261209205500): a test listing's question or answer tells nobody when an admin removes it; gates no money
+  declutter_admin_remove_review: "hides", // DEC-575 (Q4-55, 20261209205500): a test review tells nobody when an admin removes it; gates no money
   shops_notify_item_held: "hides", // SHO-112 (Q2-01, 20261206185508): an is_seed item, an item of an is_seed shop or a test subject's item gets no "held for review" notice; fails safe, gates no money
   is_test_member: "hides", // b62 (20261030015205): test data never counts in this total
   admin_sales_tax_adjustments: "hides", // Q1918 tax ledger (20261105021744): the admin export leaves seed and TEST rows out
@@ -202,6 +204,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   helpr_task_sweep: "alerts", // 20261031014011: a test task or member never gets the still-not-delivered nudge
   helpr_task_cant_finish: "alerts", // 20261031231150 (BUY-36): a test task's or member's report reaches no admin; the report itself still works
   helpr_task_seller_return_answer: "alerts", // 20261031231150 (BUY-36): a test seller's "it didn't come back" reaches no admin; the problem still opens
+  helpr_task_view: "hides", // DEC-207 (20261209170000): the Helpr's "deliveries done" count on the task card leaves out seed tasks and test customers; display only, no money
   declutter_price_nudge_sweep: "alerts", // 20261030141656: a test listing or seller never gets the nudge
   declutter_item_demand: "hides", // 20261120012729 (Declutter top 5 #3): a test listing shows no demand to a member while test data is hidden, and test accounts' offers and views are never counted; display only
   declutter_send_saver_offer: "hides", // 20261120010630 (Declutter top 5 #1): a test listing's or test seller's offer reaches only test savers; no money moves here

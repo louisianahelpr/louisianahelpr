@@ -60,13 +60,13 @@ function KeptWorkSheet({ open, onClose, bunchTo, bunchLine }: { open: boolean; o
     <Sheet open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
       <SheetContent side="bottom" floor={!webDesktop} onOpenAutoFocus={focusSheetItself}
         className={`bg-premium-page ${webDesktop ? "sm:max-w-[520px]" : ""}`} data-kept-work="">
-        <SheetHero title="Continue where you left off" />
+        <SheetHero title={t("dsc.continue")} />
         <div className="mt-2 flex flex-col gap-3">
-          <ChoiceCard compact data-kept-choice="bunch" to={bunchTo} icon={<Images className={ICON} />} title={bunchTo === SELL_MOVE_PATH ? "Moving out sale" : "Sell a bunch"} line={bunchLine} />
-          <ChoiceCard compact data-kept-choice="one" to={SELL_ONE_PATH} icon={<Package className={ICON} />} title="One item" line="Your one item." />
+          <ChoiceCard compact data-kept-choice="bunch" to={bunchTo} icon={<Images className={ICON} />} title={bunchTo === SELL_MOVE_PATH ? t("dsc.kept.move") : t("dsc.kept.bunch")} line={bunchLine} />
+          <ChoiceCard compact data-kept-choice="one" to={SELL_ONE_PATH} icon={<Package className={ICON} />} title={t("dsc.one")} line={t("dsc.kept.oneLine")} />
         </div>
         <SheetFooter className="mt-4">
-          <SheetSecondaryAction onClick={onClose}>Not now</SheetSecondaryAction>
+          <SheetSecondaryAction onClick={onClose}>{t("dsc.notNow")}</SheetSecondaryAction>
         </SheetFooter>
       </SheetContent>
     </Sheet>
@@ -87,39 +87,39 @@ export default function DeclutterSellChooser() {
   const kept = useQuery({ queryKey: ["declutter", "saved-sell-work", user?.id], queryFn: () => savedSellWork(user!.id), enabled: !!user?.id, staleTime: 0 });
   const [choosingKept, setChoosingKept] = useState(false);
   const bunchTo = kept.data?.moving ? SELL_MOVE_PATH : SELL_BUNCH_PATH;
-  const bunchLine = kept.data?.moving ? "Your moving out sale." : "Your Sell a bunch items.";
+  const bunchLine = kept.data?.moving ? t("dsc.kept.moveLine") : t("dsc.kept.bunchLine");
   // One kind kept: the row goes straight back to it. Both: it opens KeptWorkSheet to pick one.
   const continueTo = kept.data?.bunch && kept.data.one ? { to: undefined } : kept.data?.bunch ? { to: bunchTo }
     : kept.data?.one ? { to: SELL_ONE_PATH } : null;
   return (
     // Deep audit 11-22 #12: one title beside the back arrow ("<- Sell something") at every width; a phone showed the
     // arrow alone on its own row, and 1440 showed "<- Sell" with a second "Sell something" under it.
-    <AppPage title="Sell something" backTo="/declutter?tab=selling" narrow>
+    <AppPage title={t("dsc.title")} backTo="/declutter?tab=selling" narrow>
       <div className="space-y-5" data-sell-chooser="">
         {underAge ? (
-          <DeclutterNotice tone="warn" title="You must be 18 or older to sell on Declutter.">
-            You can still look around. Selling opens when your birthday on file says you're 18.
+          <DeclutterNotice tone="warn" title={t("sf.underAgeTitle")}>
+            {t("sf.underAgeBody")}
           </DeclutterNotice>
         ) : (
           // Owner pick 5 (11-08; lead decision, NOT camera-first because of bulk upload): + Sell opens a SHORT chooser of
           // three: One item (photos first), Several at once (the bunch flow) and Give away free. Moving sale, a Helpr
           // listing it and a Wanted post sit in one small "More ways" row under them (they were three more cards).
-          <section className={`flex flex-col ${SPACE.cardGap}`} aria-label="Sell something">
+          <section className={`flex flex-col ${SPACE.cardGap}`} aria-label={t("dsc.title")}>
             {/* Audit 11-10 F324: "How many things?" did not fit Give away free; the question now fits all three cards.
                 Deep audit 11-22 #12: the title is the page's own (beside the arrow); only the question stays here. */}
-            {!continueTo && <p className="text-ds-14 text-muted-foreground">What would you like to do?</p>}
+            {!continueTo && <p className="text-ds-14 text-muted-foreground">{t("dsc.ask")}</p>}
             {/* LEAD-BUNCH-DRAFT-KEEP (owner 10-31): kept work is ONE compact row first; both kinds kept, it opens a small choice. */}
             {continueTo && (
               <ChoiceCard slim data-sell-choice="continue" to={continueTo.to} onClick={continueTo.to ? undefined : () => setChoosingKept(true)}
-                icon={<History className="h-4 w-4" />} title="Continue where you left off" />
+                icon={<History className="h-4 w-4" />} title={t("dsc.continue")} />
             )}
-            <ChoiceCard data-sell-choice="one" onClick={picked("one")} to={SELL_ONE_PATH} icon={<Package className={ICON} />} title="One item" line="Photos first; we write the listing." />
-            <ChoiceCard data-sell-choice="bunch" onClick={picked("bunch")} to={SELL_BUNCH_PATH} icon={<Images className={ICON} />} title="Several at once" line="Photos of everything; we write each one." />
-            <ChoiceCard data-sell-choice="free" onClick={picked("free")} to={SELL_FREE_PATH} icon={<Gift className={ICON} />} title="Give away free" line="Neighbors ask, you pick who gets it." />
-            <nav aria-label="More ways" data-sell-other="" className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card divide-y divide-border">
+            <ChoiceCard data-sell-choice="one" onClick={picked("one")} to={SELL_ONE_PATH} icon={<Package className={ICON} />} title={t("dsc.one")} line={t("dsc.oneLine")} />
+            <ChoiceCard data-sell-choice="bunch" onClick={picked("bunch")} to={SELL_BUNCH_PATH} icon={<Images className={ICON} />} title={t("dsc.bunch")} line={t("dsc.bunchLine")} />
+            <ChoiceCard data-sell-choice="free" onClick={picked("free")} to={SELL_FREE_PATH} icon={<Gift className={ICON} />} title={t("dsc.free")} line={t("dsc.freeLine")} />
+            <nav aria-label={t("dsc.moreWays")} data-sell-other="" className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card divide-y divide-border">
               {/* Area 06b L8: the label heads a short list of rows (was a row of 13px links). Polish audit 11-27 #64: a
                   heading, so no colon. */}
-              <span className="w-full px-4 pb-1 pt-3 text-ds-13 font-semibold text-muted-foreground">More ways</span>
+              <span className="w-full px-4 pb-1 pt-3 text-ds-13 font-semibold text-muted-foreground">{t("dsc.moreWays")}</span>
               {/* FTU-1236 (fix queue 12-03 Q3-43): each row has a line saying what it is; the Wanted row says it's for buying. */}
               {movingOut && <Link data-sell-choice="move" to={SELL_MOVE_PATH} className={MORE_LINK}><MoreText title={t("dsc.more.move")} line={t("dsc.more.moveLine")} /></Link>}
               <button type="button" data-sell-choice="helpr" onClick={() => setExplaining(true)} className={MORE_LINK}><MoreText title={t("sf.hl.title")} line={t("dsc.more.helprLine")} /></button>

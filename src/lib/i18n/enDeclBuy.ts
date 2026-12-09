@@ -282,7 +282,7 @@ export const enDeclBuy = {
   "dhs.ns.secondPaid": "A second miss cancels the sale. {Who} gets the item price back, and your item goes back on sale.",
   "dhs.ns.againstBuyer": "Missed pickups count against the buyer, not you.",
   "dhs.ns.weTell": "We tell {who} now, and they have 24 hours to answer.",
-  "dhs.ns.ifNotFree": "If they don't, your claim is cancelled. Nothing was charged.",
+  "dhs.ns.ifNotFree": "If they don't, this pickup is cancelled. Nothing was charged.",
   "dhs.ns.ifNotPaid": "If they don't, the sale is cancelled and you get everything back.",
   "dhs.ns.bothSidesFree": "If they say they were there, we look at both sides.",
   "dhs.ns.bothSidesPaid": "If they say they were there, we look at both sides, and your money stays held until then.",
@@ -534,6 +534,13 @@ export const enDeclBuy = {
   "dbuy.end.saleCancelledByBack": "The seller cancelled this sale. {amount} is coming back to you the way you paid.",
   "dbuy.end.saleCancelledBackStruck": "You missed the pickup, so this sale was cancelled. {amount} is coming back to you the way you paid. This counted as a strike.",
   "dbuy.nx.byStrike": "If no time is booked by then, the order is cancelled and it counts as a strike.",
+  // Fix queue 12-03 Q4-54. DEC-166: meetup safety tips. FTU-1159: the line under the buyer's I got it. DEC-495: the done card's review button.
+  "dbk.meet.daylight": "Meet in daylight, where the spot's cameras or front door can see you.",
+  "dbk.meet.check": "Look the item over before you tap I got it.",
+  "dbk.meet.payInApp": "Never pay outside the app.",
+  "dbk.meet.takeInApp": "Never take payment outside the app.",
+  "dho.gotItAsks": "I got it asks you first. If something's wrong with it, say so there and nobody is paid.",
+  "dbuy.act.review": "Leave a review",
 } as const;
 
 addEnglish(enDeclBuy);

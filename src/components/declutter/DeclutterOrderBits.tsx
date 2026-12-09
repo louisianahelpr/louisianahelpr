@@ -64,6 +64,22 @@ export function DoorPickupTips({ side }: { side: "buyer" | "seller" }) {
   );
 }
 
+/** DEC-166 (deep audit 12-03): the same short tips as the door, for a paid meetup at a safe spot (both sides). */
+export function MeetupTips({ side }: { side: "buyer" | "seller" }) {
+  useLanguage();
+  return (
+    <div className="text-ds-14 text-muted-foreground" data-meetup-tips="">
+      <p className="font-medium text-foreground" data-meetup-tips-head="">{t("dbk.door")}</p>
+      <ul className="mt-1 list-disc space-y-0.5 pl-4">
+        <li>{t("dbk.meet.daylight")}</li>
+        <li>{t("dbk.bringSomeone")}</li>
+        {side === "buyer" && <li>{t("dbk.meet.check")}</li>}
+        <li>{side === "buyer" ? t("dbk.meet.payInApp") : t("dbk.meet.takeInApp")}</li>
+      </ul>
+    </div>
+  );
+}
+
 /**
  * NIGHT-SELL-soldstates-3 (B18's order): on the seller's open pickup sale, the money note and Message the buyer
  * come AFTER the next actions (DeclutterHandoverViews' OrderCard renders this only when sellerNextFirst).

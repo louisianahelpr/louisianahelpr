@@ -56,6 +56,9 @@ const Q194 = "20260923152630_notification_links_point_direct_not_at_redirects.sq
  * Two-way: each must actually change one.
  */
 const INTENDED_LINK_CHANGES = new Set([
+  // JOB-542 (fix queue 12-03 Q4-61): a job chat is no longer emailed per message; the first unread reminder (15 min)
+  // emails it instead, so the sweep now posts to send-notification-email with the same chat link its bell row writes.
+  "20261209214117_q4_61_message_alerts_follow_the_chat.sql::sweep_unread_message_reminders",
   // FTU-0245 (fix queue 12-03 Q3-22): "<Name> applied ... Next: review and pick a Helpr" opens that job's applicants,
   // '/posts?job=<id>&applicants=1' (useManageDeepLink applicantsLinkJobId), not only its card ('/posts?job=<id>').
   "20261207173930_application_notice_opens_applicants.sql::notify_on_application",

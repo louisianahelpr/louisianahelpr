@@ -4,8 +4,8 @@
  * (newest) shops_browse; behaviour on a real database is src/test/pglite/shopsBrowseSearch.pglite.mjs (3x; skip red;
  * 14 planted defects red). Speed: one query, the item test reads the partial covering index shop_items_live_title_idx.
  *
- * @mutate supabase/migrations/20261207111018_shops_closed_left_out_for_owner.sql | AND i.shop_id = s.id AND i.status = 'live' AND strpos(lower(i.title), qw.w) > 0))) | AND i.shop_id = s.id AND strpos(lower(i.title), qw.w) > 0)))
- * @mutate supabase/migrations/20261207111018_shops_closed_left_out_for_owner.sql | WHERE s.offers_selling AND NOT s.paused | WHERE true
+ * @mutate supabase/migrations/20261207124247_shops_browse_returns_card_hours_and_cover.sql | AND i.shop_id = s.id AND i.status = 'live' AND strpos(lower(i.title), qw.w) > 0))) | AND i.shop_id = s.id AND strpos(lower(i.title), qw.w) > 0)))
+ * @mutate supabase/migrations/20261207124247_shops_browse_returns_card_hours_and_cover.sql | WHERE s.offers_selling AND NOT s.paused | WHERE true
  * @mutate supabase/migrations/20261112203620_shops_browse_searches_item_titles.sql | DROP FUNCTION IF EXISTS public.shops_browse(numeric, numeric, text, text, integer, integer); |
  * @mutate supabase/migrations/20261112203620_shops_browse_searches_item_titles.sql | CREATE INDEX IF NOT EXISTS shop_items_live_title_idx ON public.shop_items (shop_id) INCLUDE (title) WHERE status = 'live'; |
  */
@@ -44,6 +44,11 @@ describe("S043: shops_browse searches item titles on the server", () => {
     const later = readdirSync(MIG_DIR).filter((f) => f > FILE && f.endsWith(".sql"));
     expect(later.length).toBeGreaterThan(0);
     for (const f of later) expect(readFileSync(resolve(MIG_DIR, f), "utf8"), f).not.toMatch(/shops_browse\(numeric, numeric, text, text, integer, integer\)/);
+    // SHO-011: the newest restatement keeps the one 7-argument signature and its grants.
+    const card = blankSqlComments(readFileSync(resolve(MIG_DIR, "20261207124247_shops_browse_returns_card_hours_and_cover.sql"), "utf8")).replace(/\s+/g, " ");
+    expect(card).toContain("DROP FUNCTION IF EXISTS public.shops_browse(numeric, numeric, text, text, integer, integer, text);");
+    expect(card).toContain("REVOKE ALL ON FUNCTION public.shops_browse(numeric, numeric, text, text, integer, integer, text) FROM PUBLIC, anon;");
+    expect(card).toContain("GRANT EXECUTE ON FUNCTION public.shops_browse(numeric, numeric, text, text, integer, integer, text) TO authenticated, service_role;");
     const allow = readFileSync(resolve(__dirname, "../../scripts/ci/definer-exec-allowlist.json"), "utf8");
     expect(allow).toContain('"shops_browse(numeric, numeric, text, text, integer, integer, text)": "client"');
   });

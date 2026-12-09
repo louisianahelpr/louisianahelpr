@@ -153,17 +153,17 @@ describe("Declutter settings", () => {
     const button = await save();
     expect(button).toBeDisabled();
     expect(radio("How much each evening", "5%")).toHaveAttribute("aria-checked", "true");
-    expect(radio("Lowest price", "50%")).toHaveAttribute("aria-checked", "true");
+    expect(radio("Lowest price (part of your asking price)", "50%")).toHaveAttribute("aria-checked", "true");
     // Q2571 (audit 1102a): the five % chips are the compact size, so they fit one row of a 375 card ("75%" wrapped alone).
     // @mutate src/components/declutter/DeclutterListingDefaults.tsx | value={String(draft.floorPct)} onChange={(v) => change({ floorPct: Number(v) })} compact /> | value={String(draft.floorPct)} onChange={(v) => change({ floorPct: Number(v) })} />
     // @mutate src/components/declutter/DeclutterSellSteps.tsx | className={compact ? "px-3" : undefined}> | className={undefined}>
-    for (const group of ["Lowest price", "How much each evening"]) {
+    for (const group of ["Lowest price (part of your asking price)", "How much each evening"]) {
       const chips = within(screen.getByRole("radiogroup", { name: group })).getAllByRole("radio");
       expect(chips.length).toBeGreaterThan(3);
       for (const c of chips) expect(c.className.split(/\s+/), `${group} ${c.textContent}`).toContain("px-3");
     }
     fireEvent.click(radio("How much each evening", "15%"));
-    fireEvent.click(radio("Lowest price", "60%"));
+    fireEvent.click(radio("Lowest price (part of your asking price)", "60%"));
     fireEvent.click(screen.getByRole("checkbox", { name: "Safe meeting spot" }));
     expect(button).toBeEnabled();
     fireEvent.click(button);
@@ -180,7 +180,7 @@ describe("Declutter settings", () => {
     open();
     await save();
     expect(radio("How much each evening", "10%")).toHaveAttribute("aria-checked", "true");
-    expect(radio("Lowest price", "53%")).toHaveAttribute("aria-checked", "true");
+    expect(radio("Lowest price (part of your asking price)", "53%")).toHaveAttribute("aria-checked", "true");
     expect(screen.getByRole("checkbox", { name: "Safe meeting spot" })).toBeChecked();
     expect(screen.getByRole("checkbox", { name: "Porch pickup" })).not.toBeChecked();
     expect(screen.getByRole("switch", { name: "Keep it up until it sells" })).not.toBeChecked();
@@ -305,11 +305,11 @@ describe("Declutter settings", () => {
       expect(el).not.toBeNull();
       return el as HTMLElement;
     });
-    expect(now.textContent).toBe("Your listings use Lafayette, Sat 9:00 AM–12:00 PM (from your last listing). Add a pickup place to change it.");
+    expect(now.textContent).toBe("Your listings use Lafayette, Sat 9:00 AM–12:00 PM (from your last listing). Add a pickup place to set other days or hours.");
     first.unmount();
     lastSetup.value = null;
     const second = open();
-    await waitFor(() => expect(document.querySelector("[data-pickup-now]")?.textContent).toBe("Your listings use the address you give each one, Sat 9:00 AM–12:00 PM. Add a pickup place to change it."));
+    await waitFor(() => expect(document.querySelector("[data-pickup-now]")?.textContent).toBe("Right now, buyers pick up at the address on each listing, Sat 9:00 AM–12:00 PM. Add a pickup place to set other days or hours."));
     second.unmount();
     state.windows = [];
     const third = open();

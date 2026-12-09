@@ -17,7 +17,7 @@ import { fetchMyCart } from "@/lib/declutter/api";
 import { fetchMyBookings } from "@/lib/declutter/handover";
 import { fetchSellerDeliveryBooking } from "@/lib/declutter/sellerDelivery";
 import { useBuyingTracker } from "./BuyingOrders";
-import { deliveryStanding, sellerPickupStep, standing, useMyHandover } from "./DeclutterPorchHandover";
+import { deliveryStanding, sellerMissedStep, sellerPickupStep, standing, useMyHandover } from "./DeclutterPorchHandover";
 import { porchPhotoDay } from "./DeclutterPorchDay";
 import { problemOnHold } from "./DeclutterProblemOpen";
 import { orderStepAt, type OrderFacts } from "./OrderSteps";
@@ -77,6 +77,8 @@ function SellerStep({ orderId }: { orderId: string }) {
     // DEC-180: the card's own late-pickup line (answer the report by / the time passed), never the stale "have it ready".
     step = sellerPickupStep(base, handover.data, { slot_start: b?.slot_start ?? null, pickup_day: b?.pickup_day ?? null },
       { side: "seller", handover: kind, at, done: !!facts.done || at === 3 });
+    // DEC-179: the card's own note that the seller reported the buyer missed the pickup.
+    if (at === 0) step = sellerMissedStep(step, b?.buyer_missed_at, b?.slot_start ?? null, other.first);
   } else if (delivers && sd.data) {
     const facts: OrderFacts = {
       handover: "seller_delivery", side: "seller", free,

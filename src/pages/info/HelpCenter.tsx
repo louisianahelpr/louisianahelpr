@@ -96,6 +96,10 @@ function useHelpEs(): HelpEs | null {
 // stayed collapsed even when the browser scrolled to it: the reader landed on
 // a closed row with the answer still hidden. `useHashTarget` below is what
 // makes the anchor do what the id promises.
+/** V-640/FTU-0919 (first-time audit 12-3): the two lines under the title that say what Louisiana Helpr is. */
+export const HELP_INTRO =
+  "Louisiana Helpr lets you hire a local person for odd jobs (yard work, moving, cleaning) and buy or sell used things near you. Here’s how it works and what it costs.";
+
 const topicSlug = (label: string) =>
   label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -370,6 +374,17 @@ const HelpCenter = () => {
     : withSetupFeeAmount(shippingOn ? withDeclutterShipping(FAQ_SECTIONS) : FAQ_SECTIONS, setupFeeLabel);
   const searching = query.trim().length > 0;
   const sections = filterFaqSections(allSections, query);
+  const renderTopic = (section: FaqSection) => (
+    <TopicSection
+      key={section.topic}
+      section={section}
+      allItems={allSections.find((full) => full.topic === section.topic)?.items}
+      targeted={hash === `faq-${topicSlug(section.topic)}` || targetedQuestionIndex(hash, `faq-${topicSlug(section.topic)}`) !== null}
+      targetedQuestion={targetedQuestionIndex(hash, `faq-${topicSlug(section.topic)}`)}
+      searching={searching}
+      es={es}
+    />
+  );
 
   return (
     // Shared shell (PublicHeaderPage) — same component Legal, Jobs and
@@ -423,19 +438,12 @@ const HelpCenter = () => {
             </FieldClearButton>
           </div>}
           {/* F411 (audit 11-10): the four problems people arrive with, each opening three steps. */}
+          {/* V-640/FTU-0919: say what the site is, then Getting started, before the problem shortcuts. */}
+          {!searching && <p data-help-intro="" className="font-sans text-ds-15 leading-relaxed text-foreground">{wl("fd.help.intro", HELP_INTRO)}</p>}
+          {!searching && sections.slice(0, 1).map(renderTopic)}
           {!searching && <CommonProblems setupFeeLabel={setupFeeLabel} es={es} />}
           <div className="space-y-3 sm:space-y-4">
-            {sections.map((section) => (
-              <TopicSection
-                key={section.topic}
-                section={section}
-                allItems={allSections.find((full) => full.topic === section.topic)?.items}
-                targeted={hash === `faq-${topicSlug(section.topic)}` || targetedQuestionIndex(hash, `faq-${topicSlug(section.topic)}`) !== null}
-                targetedQuestion={targetedQuestionIndex(hash, `faq-${topicSlug(section.topic)}`)}
-                searching={searching}
-                es={es}
-              />
-            ))}
+            {(searching ? sections : sections.slice(1)).map(renderTopic)}
             {searching && sections.length === 0 && (
               <p role="status" data-help-no-match="" className="rounded-[20px] border border-border bg-card px-5 py-4 text-ds-15 font-sans text-muted-foreground">
                 {/* Design audit areas 11-18 #21: curly quotes. */}

@@ -278,7 +278,7 @@ describe("the create sheet (mock-up 20: one row per section)", () => {
     expect(actionLabels("jobs")).toEqual(["Post a job"]);
     // Owner 10-31 (LEAD-CREATE-SHEET-TRIM): ONE button per row, even with the moving-out switch on; EXCEPT Declutter,
     // which carries Give away free and Post a Wanted too (owner UI audit 11-09, F135, approved via the lead 11-09).
-    expect(actionLabels("declutter")).toEqual(["Sell an item", "Give away free", "Post a Wanted"]);
+    expect(actionLabels("declutter")).toEqual(["Sell an item", "Give away free", "Post what you're looking for"]); // FTU-1305
     expect(actionLabels("homes")).toEqual(["List for rent"]);
     expect(await screen.findByText("Open a shop")).toBeTruthy();
     expect(actionLabels("shops")).toEqual(["Open a shop"]);
@@ -452,7 +452,7 @@ describe("Explore", () => {
     expect(screens.length).toBe(3); // vacuity floor (#2894)
     for (const f of screens) expect(code(f), f).toMatch(/<SectionScreen section="(declutter|shops|homes)"/);
     expect(code("src/pages/jobs/JobsSection.tsx")).toMatch(/<AppTopBar [^>]*\bexplore section="jobs"/);
-    expect(code("src/components/sections/SectionScreen.tsx")).toContain("<AppTopBar title={title} explore section={section} search={barSearch} mine={mine} showAdd={showAdd} add={add} backHome={guestFrame && homeBack} />");
+    expect(code("src/components/sections/SectionScreen.tsx")).toContain("<AppTopBar title={title} explore section={section} search={barSearch} mine={mine} showAdd={showAdd} add={add} backHome={guestFrame && homeBack} subtitle={subtitle} />");
     expect(code("src/components/sections/AppTopBar.tsx")).not.toMatch(/PhoneCreateButton/);
     expect(code("src/components/sections/AppTopBar.tsx")).not.toContain("<ExploreSwitcher");
   });

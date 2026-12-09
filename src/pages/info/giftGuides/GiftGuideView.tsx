@@ -3,18 +3,19 @@ import { GUIDE_THUMB_SIZES, guideThumbSrc } from "./guideThumbSrc";
 import { Link, useLocation } from "react-router-dom";
 import { Gift, ShoppingCart } from "lucide-react";
 import { amazonCartUrl } from "@/lib/retailerCart";
-import { giftGuides as G } from "@/content/giftGuides";
+import { giftGuides as G, pickCodeOffer } from "@/content/giftGuides";
 import { GUIDE_INDEX } from "@/content/giftGuideIndex";
 import { STORES, guideBySlug, guidePicksVersion, loadGuidePicks, picksReady, relatedGuides, subscribeGuidePicks, type CatalogGuide, type CatalogPick } from "@/content/giftGuideCatalog";
 import { GiftGuideTile } from "./GiftGuideTile";
 import { GiftOut } from "./GiftOut";
 import { GiftGuideHelpr } from "./GiftGuideHelpr";
+import { GiveawayCard, giveawayDayLine } from "./GiftGuideGiveawayCard";
 import { NAME_ONLY_SPONSORS, SECTION_ALIASES, SECTION_ANCHORS } from "@/content/giftGuidePicks";
 import { Heart, isSaved, itemId, togglePick, useGiftList } from "./giftList";
 import { START_OPEN } from "./startOpen";
 import { GuideSectionHead } from "./GuideSectionHead";
 import { heartTapped } from "./GiftGuideHints";
-import { onAnyList, requestSaveFor, saveItemOf } from "./saveForPeople";
+import { heartTap, onAnyList, saveItemOf } from "./saveForPeople";
 import { usePlan } from "./fun/plannerStore";
 import { WISH_CORE as WISH } from "@/content/giftWishListCore";
 import { ToggleChip } from "@/components/ui/ToggleChip";
@@ -32,7 +33,7 @@ import { AgeChips } from "./GiftGuideAges";
 import { GiftGuideLoadError } from "./GiftGuideLoadError";
 import { PeopleChips } from "./GiftGuidePeopleChips";
 import { isOwnerList } from "@/content/giftGuidePeople.mjs";
-import { SmallBizLink } from "./GiftGuideSmallBiz";
+import { SmallBizLink } from "./GiftGuideSmallBizLink";
 import { PrintablesLink } from "./printables/PrintablesLink";
 import { GuidesMenuHint } from "./GiftGuideMenuHint";
 import { SHOP_SMALL_GUIDE } from "@/content/giftGuideSmallBiz.mjs";
@@ -49,6 +50,7 @@ import { sectionsOf, sectionNav } from "./guideSections";
 import { settleScroll } from "./settleScroll";
 import { notMonsterJam } from "./notMonsterJam";
 import { StoreDeals } from "./GiftGuideStoreDeals";
+import { PriceJumpNav } from "./GuideJumpNav";
 
 export { sectionNav };
 
@@ -166,7 +168,9 @@ export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: Ca
   const today = louisianaToday(new Date());
   const ship = deadlineChip(pick.store, today);
   // A dated brand code (1120c: XTRATUF XT25, Nov 20-29) shows through its last day only.
-  const code = pick.code && (!pick.codeEnds || today <= pick.codeEnds) ? pick.code : undefined;
+  // V-028 (audit 12-3): the chip says what the code gives, and a code the codes file shows as ended is hidden.
+  const codeInfo = pick.code ? pickCodeOffer(pick.code, today) : null;
+  const code = pick.code && codeInfo?.show && (!pick.codeEnds || today <= pick.codeEnds) ? pick.code : undefined;
   // Sold out until its restock day (owner 11-22, Sleep Crown): "Back Dec 1" until that day, then nothing.
   const back = pick.backOn && today < pick.backOn ? G.backOnChip(pick.backOn) : undefined;
   const cart = amazonCartUrl([pick.href]);
@@ -199,11 +203,15 @@ export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: Ca
           {plays && <small className="gg-nm-needs" data-gift-plays="">{plays}</small>}
           {!toOurPage && <span className="sr-only">{isShopMyCollection(pick.href) ? ` (${G.collectionOnShopMy})` : storeLabel(pick) ? ` (${G.onStore(storeLabel(pick))})` : ""}</span>}
           {notMonsterJam(guide, pick.name) && <small className="gg-nm-meta gg-nm-note" data-gift-not-brand="">{G.notMonsterJam}</small>}
-          {giftType ? <small className="gg-nm-meta"><span className="gg-price" data-gift-type="">{giftType}</span></small> : <small className="gg-nm-meta"><PickPrice pick={pick} /></small>}
+          {/* FTU-0908 / V-544: the prize type reads as a prize ("Giving away: Gift card"), never as a price; the shown words
+              come from G.sponsorPrizeType ("Product" reads "One of their products"; "Session" is now Photo session, Classes
+              or Wellness sessions). V-548: a sponsor shown by a person's name says the prize itself (G.sponsorPrizeNamed). */}
+          {toOurPage && <small className="gg-nm-meta gg-nm-note" data-gift-no-site="">{G.sponsorNoSite}</small>}
+          {giftType ? <small className="gg-nm-meta" data-gift-prize="">{G.sponsorPrizeLead}<span className="gg-price" data-gift-type="">{G.sponsorPrizeNamed[pick.name] ?? G.sponsorPrizeType[giftType] ?? giftType}</span></small> : <small className="gg-nm-meta"><PickPrice pick={pick} /></small>}
           {(badges || code || ship || back) && (
             <span className="gg-badges">
               {badges?.map((b) => <i key={b} className={`gg-bdg gg-bdg-${b}`} data-gift-badge={b}>{G.badges[b]}</i>)}
-              {code && <i className="gg-bdg gg-bdg-code" data-gift-code-chip="">{G.codeChip(code)}</i>}
+              {code && <i className="gg-bdg gg-bdg-code whitespace-nowrap" data-gift-code-chip="">{codeInfo?.offer ? G.codeChipOffer(code, codeInfo.offer) : G.codeChip(code)}</i>}
               {ship && <i className="gg-bdg gg-bdg-ship" data-gift-ship-chip="">{ship}</i>}
               {back && <i className="gg-bdg gg-bdg-back" data-gift-back-chip="">{back}</i>}
             </span>
@@ -211,7 +219,7 @@ export function PickRow({ pick, guide, rank, eager, similar = true }: { pick: Ca
         </span>
         {!toOurPage && <span className="sr-only"> ({G.newTab})</span>}
       </PickLink>
-      <Heart saved={saved} label={WISH.saveForLabel(pick.name)} onToggle={() => { if (!requestSaveFor(saveItemOf(pick, guide))) heartTapped(togglePick({ href: pick.href, name: pick.name, ...(guide ? { guide } : {}) })); }} className="gg-heart-pick" />
+      <Heart saved={saved} label={WISH.saveLabel(pick.name)} onToggle={() => heartTap(saveItemOf(pick, guide), saved, () => togglePick({ href: pick.href, name: pick.name, ...(guide ? { guide } : {}) }), heartTapped)} className="gg-heart-pick" />
       {/* Owner 2026-11-21 (Amazon Buy Now): an Amazon item gets a small cart icon that puts it straight in the shopper's
           Amazon cart, credited to our tag (src/lib/retailerCart.ts). Its own 44px link, outside the card link, like the
           heart; nothing for other stores. Owner 2026-11-22: it sits right under the heart on the photo's top-right; on a
@@ -441,6 +449,8 @@ function GiftGuideList({ guide, order = "top", failed, onRetry, filter }: { guid
           <InlineTextButton onClick={kids.onClear} data-gift-kids-clear="">{G.kidsClear}</InlineTextButton>
         </p>
       )}
+      {/* Owner 11-24 (giftGuideThemeLayout1124): a themed guide has no "Jump to a section" row; Her, Him and Kids do (V-030). */}
+      {sortable && !isThemeGuide(guide.slug) && <PriceJumpNav slug={guide.slug} sections={[...sectionCount.keys()].map((id) => ({ id, title: G.priceSection[id as keyof typeof G.priceSection] ?? id }))} onJump={(id) => { setFlipped(new Set()); settleScroll(`gg-sec-${id}`, "start"); }} />}
       {draw(0, upTo)}
       <PricesAsOf picks={picks.slice(0, upTo)} />
       <PrimeTrialLink picks={picks.slice(0, upTo)} />
@@ -507,6 +517,9 @@ export function GiftGuideView({ guide, order = "top", hideCount = false, filter 
       {/* V-505: every guide page opens with it on a phone, not only Her and Him (toddlers, grilling and the theme guides
           had no word that the three-line menu holds the other guides, deals and printables). Closed once, it stays closed. */}
       {guide.slug !== "kids" && guide.slug !== SPONSORS_PAGE && <GuidesMenuHint />}
+      {/* V-543 / FTU-1504 / FTU-0908 (fix queue 1203 Q3-11): the sponsors page opens with the 25 Days card, saying who
+          these businesses are and where the giveaway runs (it was only in Common questions, after every row). */}
+      {guide.slug === SPONSORS_PAGE && <GiveawayCard day={giveawayDayLine(louisianaToday(new Date()), Date.now())} sponsorsPage />}
       {guide.slug === GIFT_WRAP_GUIDE && <GiftGuideHelpr />}
       {/* Holistic review 11-18 H1: Niece, Nephew and Cousins open their kids age guides by age. */}
       <AgeChips slug={guide.slug} />
@@ -519,7 +532,7 @@ export function GiftGuideView({ guide, order = "top", hideCount = false, filter 
       <PrintablesLink slug={guide.slug} />
       {/* Holistic review 11-18 L3: the gift count once the list is in (guideItemCount.ts); a phone draws it in GiftGuides countRow. */}
       {!hideCount && picksReady(guide.slug) && guide.picks.length > 0 && (
-        <p className="gg-itemcount" data-gift-item-count="">{guideItemCountLabel(guide.picks, filter?.kids)}</p>
+        <p className="gg-itemcount" data-gift-item-count="">{guideItemCountLabel(guide.picks, filter?.kids, guide.slug)}</p>
       )}
       {guide.children?.map((group) => (
         <section key={group.label} aria-label={group.label} data-gift-hub-group={group.label}>
@@ -540,6 +553,8 @@ export function GiftGuideView({ guide, order = "top", hideCount = false, filter 
       {guide.slug !== GIFT_WRAP_GUIDE && <GiftGuideHelpr />}
       {/* V-493 (audit 12-3): a themed guide is a long scroll; Back to top shows after about two screens (lazy). */}
       {isThemeGuide(guide.slug) && <LazyGuideBackToTop />}
+      {/* Fix queue 1203 Q4-13 (V-030): Her, Him, Kids and their price views are just as long, so they get it too. */}
+      {!isThemeGuide(guide.slug) && isOwnerList(guide.slug) && <LazyGuideBackToTop />}
     </article>
   );
 }

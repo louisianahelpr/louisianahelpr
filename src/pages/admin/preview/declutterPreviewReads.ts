@@ -7,10 +7,10 @@
  * src/pages/admin/preview/declutterPreviewReads.test.ts.
  */
 export const DECLUTTER_PREVIEW_READ_RPCS: ReadonlySet<string> = new Set([
-  "declutter_admin_open_problems", "declutter_admin_pending_items", "declutter_admin_problem_case",
+  "declutter_admin_flagged_sales", "declutter_admin_open_problems", "declutter_admin_orders", "declutter_admin_pending_items", "declutter_admin_problem_case",
   "declutter_admin_problem_talk", "declutter_admin_reported_items", "declutter_admin_reported_questions",
   "declutter_admin_reported_reviews", "declutter_admin_reported_wanted", "declutter_admin_waiting_orders", "declutter_auto_free_days_state",
-  "declutter_bundle_applies", "declutter_bundle_preview", "declutter_bundle_rule", "declutter_bundle_sellers",
+  "declutter_both_reviewed", "declutter_bundle_applies", "declutter_bundle_preview", "declutter_bundle_rule", "declutter_bundle_sellers",
   "declutter_checkout_porch_days", "declutter_chosen_meetup_hours", "declutter_delivery_open_times",
   "declutter_delivery_raise_status", "declutter_donation_partners_near", "declutter_dropped_into_budget",
   "declutter_free_requests_for_item", "declutter_guest_item_pickup_places", "declutter_guest_item_pickup_windows",
@@ -27,7 +27,7 @@ export const DECLUTTER_PREVIEW_READ_RPCS: ReadonlySet<string> = new Set([
   "declutter_my_refund_todos", "declutter_my_refunded_cents", "declutter_my_reply_listings", "declutter_my_return_label",
   "declutter_my_seller_delivery", "declutter_my_trade_buyer_names", "declutter_my_ship_label", "declutter_my_ship_tracking", "declutter_my_wanted",
   "declutter_no_helpr_choice", "declutter_order_pickup_windows", "declutter_order_place", "declutter_order_problem",
-  "declutter_order_talk_view", "declutter_porch_days", "declutter_price_hint", "declutter_refund_request_view",
+  "declutter_order_talk_helper", "declutter_order_talk_view", "declutter_porch_days", "declutter_price_hint", "declutter_refund_request_view",
   "declutter_seller_can_ship", "declutter_ship_options_state", "declutter_seller_delivery_booking", "declutter_seller_delivery_offer",
   "declutter_seller_item_private", "declutter_seller_moving_sale", "declutter_seller_on_time_handovers", "declutter_seller_pickup_count", "declutter_seller_porch_places", "declutter_seller_away_until", "declutter_selling_home",
   "declutter_seller_sold_count", "declutter_setup_helpr", "declutter_sold_item_card", "declutter_visible_reviews", "declutter_wanted_browse", "declutter_wanted_for_answer",

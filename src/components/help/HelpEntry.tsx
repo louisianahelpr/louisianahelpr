@@ -17,7 +17,7 @@ const helpEntryPanel = () => loadModule(() => import("./HelpEntryPanel"));
 
 const SUPPORT_PATH = "/support?topic=message";
 
-/** The Help screen (You › Talk to a real person, /support, or the Help center /help): the Help button would only open what is already open. */
+/** The Help screen (You › Help, /support, or the Help center /help): the Help button would only open what is already open. */
 export function onHelpScreen(pathname: string, search: string): boolean {
   if (pathname === "/support" || pathname === "/help") return true;
   return pathname === "/profile" && new URLSearchParams(search).get("tab") === "support";
@@ -72,7 +72,7 @@ export function HelpEntry({ triggerClassName = "h-11 w-11", showLabel = false }:
         },
         (err: unknown) => {
           // The panel came back empty and no reload followed: say so, and the next tap tries again.
-          if (err instanceof ModuleUnavailableError) toast.error("Help didn't open. Tap Help to try again.");
+          if (err instanceof ModuleUnavailableError) toast.error(wordInLang("acct.help.openFailed", "Help didn't open. Tap Help to try again."));
           else goSupport();
         },
       );

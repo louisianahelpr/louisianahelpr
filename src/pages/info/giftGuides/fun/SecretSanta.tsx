@@ -206,6 +206,8 @@ export default function SecretSanta() {
           {/* Owner 2026-11-22 ("The words under the box and the words in the box are repetitive delete the box"): no
               grey tip box ("we never ask for emails or phone numbers") under the lead; the lead already says it. */}
           <p className="gg-fun-lead">{W.santaLead}</p>
+          {/* V-529 (audit 12-3): the privacy line sits with the lead, not small under the button. */}
+          <p className="gg-fun-note" data-santa-keep-note="">{W.santaKeepNote}</p>
           <div className="gg-fun-card">
             <fieldset>
               <legend className="text-sm font-semibold">{W.santaNames}</legend>
@@ -264,7 +266,6 @@ export default function SecretSanta() {
           </div>
           {error && <p className="gg-fun-err" role="alert" data-santa-error="">{error}</p>}
           <Button type="submit" className="btn-grad-primary mt-3 w-full" disabled={busy} data-santa-draw="">{busy ? W.santaDrawing : W.santaDraw}</Button>
-          <p className="gg-fun-note">{W.santaKeepNote}</p>
         </form>
       )}
       </FunBody>

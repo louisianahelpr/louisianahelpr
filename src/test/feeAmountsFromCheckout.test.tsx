@@ -21,7 +21,7 @@ import { FAQ_SECTIONS, SETUP_FEE_PHRASE, withSetupFeeAmount } from "@/pages/info
 const ROOT = join(__dirname, "..", "..");
 const code = (rel: string) => blankComments(readFileSync(join(ROOT, rel), "utf8"));
 const answers = FAQ_SECTIONS.flatMap((s) => s.items);
-const feesAnswer = () => answers.find((x) => x.q === "What fees does Helpr charge?")!.a;
+const feesAnswer = () => answers.find((x) => x.q === "What does Louisiana Helpr charge?")!.a;
 
 describe("fee amounts in Help and the Terms come from the checkout's own numbers (F236, F258)", () => {
   it("the buyer's fee words match what checkoutAmounts charges", () => {
@@ -41,7 +41,7 @@ describe("fee amounts in Help and the Terms come from the checkout's own numbers
 
   it("Help fills the setup fee amount from the live setting, and quotes no number without it", () => {
     const filled = withSetupFeeAmount(FAQ_SECTIONS, "$2").flatMap((s) => s.items);
-    expect(filled.find((x) => x.q === "What fees does Helpr charge?")!.a).toContain("a one-time $2 account setup fee");
+    expect(filled.find((x) => x.q === "What does Louisiana Helpr charge?")!.a).toContain("a one-time $2 account setup fee");
     expect(filled.some((x) => x.a.includes(SETUP_FEE_PHRASE))).toBe(false);
     expect(withSetupFeeAmount(FAQ_SECTIONS, null)).toBe(FAQ_SECTIONS);
     const page = code("src/pages/info/HelpCenter.tsx");

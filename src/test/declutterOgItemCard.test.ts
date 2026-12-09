@@ -65,7 +65,7 @@ describe("site polish E: a Declutter item's link image is safe at 1:1 and 1.91:1
   }, 60_000);
 
   it("any miss is a 302 to the brand image, never CDN-cached; a bad id is not even looked up", () => {
-    const brand = "https://www.louisianahelpr.com/og-image.png?v=h3";
+    const brand = "https://www.louisianahelpr.com/og-image.png?v=h4";
     for (const [answer, status] of [[null, 200], [{ title: "Lamp", price_cents: 1, area_label: null, photo_id: null }, 200], [{ message: "boom" }, 500]] as const) {
       const r = og(CANON, answer, status);
       expect(r.status).toBe(302);

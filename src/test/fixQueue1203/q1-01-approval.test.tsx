@@ -12,7 +12,7 @@
  * @mutate src/components/admin/AdminApprovalEscalations.tsx | onClick={() => setConfirmingReview(row)} | onClick={() => void run(row, "review")}
  * @mutate src/components/admin/AdminApprovalEscalations.tsx |   const shown = includeResolved ? data.rows : open; |   const shown = open;
  * @mutate supabase/migrations/20261207101551_admin_removed_waiver_kept_with_helpr_blocked.sql | 'helpr_blocked', 'admin_removed')); | 'helpr_blocked'));
- * @mutate src/components/admin/adminStalledJobs/stalledQueue.ts | "Marking one reviewed only records that a person looked."; | "Marking one reviewed only records that a person looked. Release or refund goes through the job's own dispute path.";
+ * @mutate src/components/admin/adminStalledJobs/stalledQueue.ts | "You can still pay the Helpr from Jobs after that."; | "You can still pay the Helpr from Jobs after that. Release or refund goes through the job's own dispute path.";
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
@@ -82,8 +82,11 @@ describe("Q1-01 follow-ups: the approval queue keeps a way to pay the Helpr", ()
     expect(screen.getByText(/The \$100 stays held and nobody is paid or refunded/)).toBeTruthy();
     expect(screen.getByText(/approve it for the poster under Including reviewed/)).toBeTruthy();
     expect(rpcMock).not.toHaveBeenCalledWith("resolve_approval_escalation", expect.anything());
+    // Wait on the title that WAS on screen leaving (a positive wait, waitForEmptyIsVacuous), then assert it is gone.
+    const askTitle = screen.getByText("Mark this reviewed?");
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    await waitFor(() => expect(screen.queryByText("Mark this reviewed?")).toBeNull());
+    await waitFor(() => expect(askTitle.isConnected).toBe(false));
+    expect(screen.queryByText("Mark this reviewed?")).toBeNull();
     expect(rpcMock).not.toHaveBeenCalledWith("resolve_approval_escalation", expect.anything());
 
     fireEvent.click(screen.getByRole("button", { name: "Mark reviewed" }));

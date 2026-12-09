@@ -37,6 +37,10 @@ export const NOT_POSTER_EXPIRED_TITLES: ReadonlySet<string> = new Set([
   "Offer expired",
 ]);
 
+/** V-281: the English words of the two action pills; the panel shows them through t() (notif.choosePickup / notif.setUpPayouts). */
+export const CHOOSE_PICKUP_LABEL = "Choose pickup time";
+export const SET_UP_PAYOUTS_LABEL = "Set up payouts";
+
 export function quickActionFor<T extends Row>(
   n: T,
   destinationOf: (n: T) => string | null,
@@ -60,6 +64,16 @@ export function quickActionFor<T extends Row>(
   // again would make the poster pay for a second copy, so the pill opens the job to pick someone new.
   if (n.title === "Your Helpr cancelled") {
     return { label: seeApplicantsLabel, href: destinationOf(n) ?? "/posts" };
+  }
+  // V-281 (visual audit 12-3): a row that asks the reader to do something gets a real button, not only directions.
+  // MATCHES STORED TEXT: "Next: choose your pickup time in Buying." (declutter paid notices) and the payout reminders
+  // payout_payee_wait_seen writes ("Finish payout setup to get paid", "Set up payouts again to get paid", "Add your
+  // bank to get your $X"). Each opens where the row points, or the screen its words name.
+  if (/choose your pickup time/i.test(n.message)) {
+    return { label: CHOOSE_PICKUP_LABEL, href: destinationOf(n) ?? "/declutter?tab=buying" };
+  }
+  if (/^(Finish payout setup|Set up payouts again|Add your bank)\b/.test(n.title)) {
+    return { label: SET_UP_PAYOUTS_LABEL, href: destinationOf(n) ?? "/profile?tab=earnings" };
   }
   const cancelled = n.title.toLowerCase().includes("cancelled") || n.message.toLowerCase().includes("cancelled");
   if (!cancelled) return null;

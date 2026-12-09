@@ -69,6 +69,7 @@ const EXEMPT: Record<string, string> = {
   declutter_helpr_answer_no_show: "its 'open' is a PROBLEM's status; the booked Helpr answers a report, no Helpr is shown a delivery",
   helpr_task_source_held: "its 'open' is a PROBLEM's status (the money hold); no Helpr is shown a delivery",
   helpr_task_reopen: "puts a task back to open for the readers above; picks no Helpr",
+  declutter_admin_redeliver_problem: "DEC-204 (Q4-02, 20261207034903): its 'open' tests are a PROBLEM's status, and it puts a taken, never picked-up task back to open for the readers above with helpr_task_reopen's reset; an admin decides it, picks no Helpr",
   declutter_delivery_return_finish: "a re-post after a Helpr could not finish puts the task back to open for the readers above; picks no Helpr",
   declutter_admin_decide_stuck_delivery: "its 'open' is a PROBLEM's status; an admin decides a stuck delivery, no Helpr is shown a delivery",
   helpr_task_sweep: "the cron that closes unfilled tasks; picks no Helpr",
@@ -144,7 +145,7 @@ describe("Declutter delivery: only a Helpr whose vehicle fits meets the delivery
     const form = blankComments(readFileSync(join(REPO, "src/components/declutter/DeliverVehicleForm.tsx"), "utf8"));
     // Audit 11-30 #41: the box's words are enDeclSell ddv.v.car (Spanish twin in esDeclSell).
     expect(form).toContain('{t("ddv.v.car")}');
-    expect(blankComments(readFileSync(join(REPO, "src/lib/i18n/enDeclSell.ts"), "utf8"))).toContain('"ddv.v.car": "I have a car",');
+    expect(blankComments(readFileSync(join(REPO, "src/lib/i18n/enDeclSell.ts"), "utf8"))).toContain('"ddv.v.car": "I have a car, SUV or minivan",');
     // The shared Checkbox for every box on the card (lead 2026-10-28: a raw box rendered as an empty square at 375).
     expect(form).toMatch(/import \{ Checkbox \} from "@\/components\/ui\/checkbox";/);
     expect(form).not.toMatch(/<input type="checkbox"/);

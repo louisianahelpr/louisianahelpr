@@ -2,6 +2,7 @@ import "@/lib/i18n/enMessages";
 import { t } from "@/lib/i18n/language";
 import { navIconFor } from "@/components/mobileNav/mobileNavHelpers";
 import { SectionInboxEmpty, type InboxLeadPanel } from "./SectionInboxEmpty";
+import { NotificationsWaitingNote } from "./NotificationsWaitingNote";
 import { UNFILTERED_INBOX_TAB } from "@/lib/inboxDefault";
 import { Archive, MessageSquare, Search } from "lucide-react";
 import { hapticLight } from "@/lib/haptics";
@@ -134,6 +135,7 @@ export function ConversationListBody({
               canTrigger={canTrigger}
               className="flex-1 min-h-0 flex flex-col"
             >
+              <NotificationsWaitingNote userId={userId} />{/* V-256: the Inbox badge counts notifications too; say where they are */}
               {sectionEmpty ? (
                 <SectionInboxEmpty empty={sectionEmpty} onGo={(to) => navigate(to)} />
               ) : (

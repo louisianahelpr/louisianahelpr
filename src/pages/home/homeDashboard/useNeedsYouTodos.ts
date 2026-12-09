@@ -81,6 +81,7 @@ const EMPTY_REFUNDS: MyRefundTodo[] = [];
 const EMPTY_FREE_ASKS: FreeAskToPick[] = [];
 const EMPTY_PROBLEMS: import("@/lib/declutter/declutterTodos").TodoProblem[] = [];
 const EMPTY_TODOS: TodoItem[] = [];
+const EMPTY_NAMES: Record<string, string> = {};
 
 /**
  * The to-dos for `user`, from the SAME React Query cache entries Jobs and Home
@@ -93,16 +94,18 @@ const EMPTY_TODOS: TodoItem[] = [];
  * also listens on the shared per-user channel (no channel of its own, Q105)
  * and refreshes the cores, coalesced over TODO_REFRESH_DEBOUNCE_MS and held
  * while the page is hidden (nobody can see a badge on a hidden page; Q53).
+ *
+ * `helperNames`: V-077 (fix queue Q3-05 review): Home passes the names its own Posted read already has (it never asks
+ * for them here), so "Did Hallie arrive for Repaint a porch railing?" names the Helpr; without them, "your Helpr".
  */
 export function useNeedsYouTodos(
   user: SupaUser | null,
-  opts: { live?: boolean } = {},
+  opts: { live?: boolean; helperNames?: Readonly<Record<string, string>> } = {},
 ): { todos: TodoItem[]; loading: boolean; onOldCall: (section: BadgeSection) => boolean } {
   const uid = user?.id ?? "";
   const shopsSwitch = useFeatureStatus("shops");
   const declutterSwitch = useFeatureStatus("declutter");
   const refundsSwitch = useFeatureStatus("declutter_refund_requests");
-  const shopsOn = shopsSwitch.on;
   const declutterOn = declutterSwitch.on;
   const refundsOn = refundsSwitch.on;
   const queryClient = useQueryClient();
@@ -113,7 +116,9 @@ export function useNeedsYouTodos(
   const sections: BadgeSection[] = ["backout"];
   if (declutterOn) sections.push("cart", "offers", "free_asks");
   if (declutterOn && refundsOn) sections.push("refund_todos");
-  if (shopsOn) sections.push("shop_orders");
+  // SHO-004: my shop's orders are read with Shops off too. Shops can be paused with orders still open (they finish,
+  // L91), and a held order has 24 hours for an answer; the read only ever returns the member's own shop's orders.
+  sections.push("shop_orders");
   const badge = useQuery({
     queryKey: ["needs-you", "badge-reads", uid, sections.join(",")],
     queryFn: () => badgeReadsApi().then((m) => (m ? m.fetchBadgeReads(queryClient, uid, sections) : untilReload())),
@@ -140,7 +145,7 @@ export function useNeedsYouTodos(
     staleTime: CORE_STALE,
   });
   // My shop's incoming orders: the same query (key and fetch) the Shop dashboard reads.
-  const shopOrders = useQuery({ queryKey: ["shops", "shop-orders", uid], queryFn: () => shopOrdersApi().then((m) => (m ? m.fetchShopOrders(uid) : untilReload())), enabled: !!uid && shopsOn && fallback("shop_orders") });
+  const shopOrders = useQuery({ queryKey: ["shops", "shop-orders", uid], queryFn: () => shopOrdersApi().then((m) => (m ? m.fetchShopOrders(uid) : untilReload())), enabled: !!uid && fallback("shop_orders") });
   // A3-81: Declutter's cart and offers, the same query keys and fetches the Buying / Selling tabs read (useDeclutterTodo).
   const dCart = useQuery({ queryKey: ["declutter", "my-cart"], queryFn: () => declutterApi().then((m) => (m ? m.fetchMyCart() : untilReload())), enabled: !!uid && declutterOn && fallback("cart"), staleTime: CORE_STALE });
   const dOffers = useQuery({ queryKey: ["declutter", "my-offers"], queryFn: () => declutterApi().then((m) => (m ? m.fetchMyOffers() : untilReload())), enabled: !!uid && declutterOn && fallback("offers"), staleTime: CORE_STALE });
@@ -230,7 +235,7 @@ export function useNeedsYouTodos(
   const postedJobs = posted.data?.postedJobs ?? EMPTY_JOBS;
   const pending = posted.data?.pendingApplicantCounts ?? EMPTY_COUNTS;
   const apps = applied.data?.appliedApps ?? EMPTY_APPS;
-  const orders = (shopsOn ? shopOrders.data : undefined) ?? EMPTY_ORDERS;
+  const orders = shopOrders.data ?? EMPTY_ORDERS;
   const cartLines = (declutterOn ? dCart.data : undefined) ?? EMPTY_CART;
   const offerRows = (declutterOn ? dOffers.data : undefined) ?? EMPTY_OFFERS;
   const refundRows = (declutterOn && refundsOn ? dRefunds.data : undefined) ?? EMPTY_REFUNDS;
@@ -263,9 +268,10 @@ export function useNeedsYouTodos(
   );
   const continueDays = useContinueDays(inProgressJobIds([...postedJobs, ...apps.map((a) => a.job)]));
   const derive = useHomeDerive();
+  const helperNames = opts.helperNames ?? EMPTY_NAMES;
   const todos = useMemo(
-    () => (derive ? derive.deriveNeedsYouTodos({ postedJobs, pendingApplicantCounts: pending, appliedApps: apps, shopOrders: orders, backout, declutterCart: cartLines, declutterOffers: offerRows, declutterRefunds: refundRows, declutterFreeAsks: freeAskRows, declutterProblems: problemRows, continueDays }) : EMPTY_TODOS),
-    [derive, postedJobs, pending, apps, orders, backout, cartLines, offerRows, refundRows, freeAskRows, problemRows, continueDays],
+    () => (derive ? derive.deriveNeedsYouTodos({ postedJobs, pendingApplicantCounts: pending, appliedApps: apps, shopOrders: orders, backout, declutterCart: cartLines, declutterOffers: offerRows, declutterRefunds: refundRows, declutterFreeAsks: freeAskRows, declutterProblems: problemRows, continueDays, helperNames }) : EMPTY_TODOS),
+    [derive, postedJobs, pending, apps, orders, backout, cartLines, offerRows, refundRows, freeAskRows, problemRows, continueDays, helperNames],
   );
   // onOldCall: whether a section is on its old single call right now. Home's own reads of the same keys
   // (useHomeSummary's cart and shop orders) wait on it too, so the badge's one read is not repeated on Home.
@@ -285,7 +291,7 @@ export function useNeedsYouTodos(
     || (badge.isPending && !badge.isError && badge.fetchStatus !== "idle")
     || (declutterOn && (!answered(dCart) || !answered(dOffers) || !answered(dFreeAsks)))
     || (declutterOn && refundsOn && !answered(dRefunds))
-    || (shopsOn && !answered(shopOrders))
+    || !answered(shopOrders)
     || (declutterOn && problemIds.length > 0 && !answered(dProblems))
     || problemDetails.some((q) => !answered(q))
   );

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { WISH } from "@/content/giftWishList";
+import { giftGuides as G } from "@/content/giftGuides";
 import { getSharedList, type SharedAnyItem, type SharedList, type SharedPersonList } from "@/lib/giftWishListApi";
 import { dollars } from "@/content/giftGuideFun1120";
 import { showsPrice } from "@/components/giftGuides/PickPrice";
@@ -107,7 +108,8 @@ export function GiftGuideSharedList({ code, read = getSharedList }: { code: stri
   return (
     <section aria-labelledby="gift-shared-list" data-gift-shared-list={code}>
       {/* FTU-1034: no "Someone shared their wish list with you" above "List not found" (or while it loads). */}
-      {list && <p className="gg-wish-lead" data-gift-shared-lead="">{many ? WISH.sharedListsLead : WISH.sharedLead}</p>}
+      {/* FTU-1508 (fix queue 1203 Q3-11): one list drops the lead line; the banner above already says "shared with you". */}
+      {list && many && <p className="gg-wish-lead" data-gift-shared-lead="">{WISH.sharedListsLead}</p>}
       <h2 id="gift-shared-list" className="gg-wish-title" data-gift-shared-title="">{title}</h2>
       {failed ? (
         <div className="gg-soon" role="alert" data-gift-shared-failed="">
@@ -137,7 +139,11 @@ export function GiftGuideSharedList({ code, read = getSharedList }: { code: stri
       )}
       {/* Owner 11-21: the affiliate disclosure, on every list someone shared. */}
       {list && <p className="gg-price-note" data-gift-shared-supports="">{WISH.sharedSupports}</p>}
-      <Link to="/gift-guides" className="gg-link gg-wish-own" data-gift-shared-own="">{WISH.sharedCta} ›</Link>
+      {/* FTU-1508: how to make your own (the landing never said: tap ♥, then Share), a way straight into a guide, and
+          what Louisiana Helpr is (a phone has no site bar here). */}
+      <p className="gg-price-note" data-gift-shared-own-how="">{G.sharedOwnHow}</p>
+      <Link to="/gift-guides/her" className="gg-link gg-wish-own" data-gift-shared-own="">{G.sharedOwnStart} ›</Link>
+      <p className="gg-price-note"><Link to="/" className="gg-link" data-gift-shared-about="">{G.greetAbout} ›</Link></p>
     </section>
   );
 }

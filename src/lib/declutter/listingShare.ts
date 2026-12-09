@@ -67,15 +67,18 @@ export interface GroupPostListing {
   title: string;
   current_price_cents: number;
   area_label?: string | null;
+  /** DEC-052 (Q3-44): false = the seller turned offers off, so the post says "Buy it here". Absent = offers on. */
+  accepts_offers?: boolean | null;
 }
 
-/** The suggested group post: "Selling my oak rocking chair for $89.95 in Delcambre. Message me here: <link>" ($85 item). */
+/** The suggested group post: "Selling my oak rocking chair for $89.95 in Delcambre. Buy it or make an offer here: <link>" ($85 item). */
 export function groupPostText(it: GroupPostListing, url: string): string {
   const what = it.title.trim();
   const town = it.area_label?.trim();
   const where = town ? t("decl.share.postWhere", { town }) : "";
   if (it.current_price_cents === 0) return t("decl.share.postFree", { what, where, url });
-  return t("decl.share.postPaid", { what, price: shareCardPriceLabel(it.current_price_cents), where, url });
+  // DEC-052: Declutter has no messages before a sale, so the post never says "Message me here".
+  return t(it.accepts_offers === false ? "decl.share.postPaidNoOffers" : "decl.share.postPaid", { what, price: shareCardPriceLabel(it.current_price_cents), where, url });
 }
 
 export function trackShareClick(method: ShareMethod, surface: ShareSurface): void {

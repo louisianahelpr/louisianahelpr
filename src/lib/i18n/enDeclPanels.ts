@@ -115,6 +115,25 @@ export const enDeclPanels = {
   "drr.sellerGetting": "The buyer is getting {amount} back.",
   "dbuy.step.Checking it": "Checking it",
   "dp.dropRuleBuyer": "Each evening it can drop about {pct}% until it reaches a price the seller chose.",
+  "pb.words.porch": "The seller leaves it on their porch or another safe place. No need to meet.",
+  "pb.words.pickup_home": "You pick it up at the seller's door.",
+  // Fix queue 1203, Q4-44: DEC-060 (the ways read failed) and FTU-1053 (Helpr delivery on every paid item).
+  "pb.waysError": "We couldn't load how you can get it.",
+  "pb.deliveryPriced": "Priced by size and road miles.",
 } as const;
 
 addEnglish(enDeclPanels);
+
+/**
+ * DEC-230 (Q3-42): what a sale refunded in full says on each side's order card (REFUNDED_IN_FULL in
+ * lib/declutter/refundRequests.ts, read by BuyingOrders and DeclutterPorchHandover, which load these panels' words
+ * anyway). Here, not in enDeclRefund.ts, so Buying's first load does not fetch every refund panel's words for two lines
+ * (Q178: /declutter?tab=buying 579 KB gz against 548 + 5%). en.ts spreads them into the whole English set; their
+ * Spanish is in esDeclRefund.ts.
+ */
+export const enRefundedInFull = {
+  "drf.inFull.buyer": "Refunded in full. It goes back the way you paid.",
+  "drf.inFull.seller": "Refunded in full to the buyer. You get no payout for this sale.",
+} as const;
+
+addEnglish(enRefundedInFull);

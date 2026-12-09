@@ -5,7 +5,7 @@
  * own, usually within two business days. FTU-1376: the instant Cash out tile is gone (memberships retired), so
  * "ready to pay out" never shows.
  *
- * @mutate src/components/profile/earningsTab/WalletCard.tsx | export function availableLine(stripeData: StripePayoutData, now: Date = new Date()): string { | export function availableLine(stripeData: StripePayoutData, now: Date = new Date()): string { return tr("mny.w.ready");
+ * @mutate src/components/profile/earningsTab/WalletCard.tsx | export function availableLine(stripeData: StripePayoutData, now: Date = new Date(), openFailure = false): string { | export function availableLine(stripeData: StripePayoutData, now: Date = new Date(), openFailure = false): string { return tr("mny.w.ready");
  * @mutate src/components/profile/earningsTab/WalletCard.tsx |   if (onWay) return | if (false) return
  * @mutate src/components/profile/earningsTab/WalletCard.tsx |     if (d.getDay() !== 0 && d.getDay() !== 6) left--; |     left--;
  * @mutate src/components/profile/earningsTab/WalletCard.tsx |   if (!stripeData.payouts_enabled) return tr("mny.w.afterSetup"); |
@@ -34,7 +34,7 @@ describe("WalletCard says when the money reaches the bank (A3-89)", () => {
   it("a payout Stripe has on its way: its exact arrival day", () => {
     const arrival = Date.UTC(2026, 10, 3, 18) / 1000; // Tue Nov 3 2026
     const line = availableLine({ ...base, payouts: [{ id: "po_1", amount: 4000, currency: "usd", status: "in_transit", arrival_date: arrival, method: "standard", created: arrival - 86400, description: null }] });
-    expect(line).toBe("on its way · reaches your bank Tue, Nov 3");
+    expect(line).toBe("sent to your bank · arrives Tue, Nov 3"); // FTU-1359: never "on its way" (the tile's words)
   });
 
   it("two business days skips the weekend: Friday -> Tuesday, Monday -> Wednesday", () => {
@@ -47,7 +47,7 @@ describe("WalletCard says when the money reaches the bank (A3-89)", () => {
   });
 
   // Audit 11-30 #93: a $0 balance promises no payout day, and the pending figure wears a clock, not a spinner.
-  // @mutate src/components/profile/earningsTab/WalletCard.tsx |           ) : availableTotal === 0 ? null : ( |           ) : (
+  // @mutate src/components/profile/earningsTab/WalletCard.tsx |           ) : availableTotal === 0 ? ( |           ) : false ? (
   it("at $0 the Available line promises no day, and Pending has no spinner", () => {
     const { container } = render(
       <WalletCard stripeData={base} refreshing={false} availableTotal={0} pendingTotal={0} onRefresh={() => {}} />,

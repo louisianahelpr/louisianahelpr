@@ -1,6 +1,8 @@
 import { useIdCheckOnForViewer } from "@/lib/useIdCheckOnForViewer";
 import { lazy, Suspense, useEffect, useRef, useState, type RefObject } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+import { SELL_START_PATH } from "@/lib/declutter/sellChooser";
 import { SECTIONS, type SectionKey } from "@/components/sections/sectionsConfig";
 import { APPROVAL_WINDOW_HOURS } from "../../../supabase/functions/_shared/escrowTiming";
 import { useSectionsOpen, sectionIsComingSoon } from "./useSectionsOpen";
@@ -9,6 +11,8 @@ import { whenPageSettled } from "@/lib/routePrefetch";
 import { useGuestSpanish } from "./useGuestSpanish";
 
 const LandingAppleButton = lazy(() => import("./LandingAppleButton"));
+// FTU-0048: the "Who we are" block (/about, /about-us -> /#about) is its own chunk, so first paint does not grow.
+const AboutSection = lazy(() => import("./AboutSection"));
 
 /**
  * The landing page below the hero (owner-approved redesign, 2026-10-20): the
@@ -28,9 +32,20 @@ const LandingAppleButton = lazy(() => import("./LandingAppleButton"));
  * per-job choice (photoProofRequired), no other company or vendor named, and
  * copy for both sides (design spec v2 §1.4, §1.7). All four cards are equal.
  */
+/**
+ * FTU-0030 (same problem FTU-1684): the subhead promises "Hire help, find work, or buy and sell", but nothing on the
+ * landing started a job post or a listing. Each open card carries ONE quiet start link, never stretched over the whole
+ * card (the Jobs card covers finding work too, so a whole-card tap to /post-job would misroute). Both flows take
+ * guests (App.tsx /post-job allowGuest, owner 11-20; /declutter/sell allowGuest, owner 11-21).
+ */
+const CARD_START: Partial<Record<SectionKey, { to: string; key: string; label: string }>> = {
+  jobs: { to: "/post-job", key: "landing.card.postJob", label: "Post a job" },
+  declutter: { to: SELL_START_PATH, key: "landing.card.sell", label: "Sell an item" },
+};
+
 const COPY: Record<SectionKey, string> = {
-  jobs: "Hire local help, or find work nearby. Your payment is held until the work is done.",
-  declutter: "Sell to neighbors or find a deal. Offers and checkout are built in.",
+  jobs: "Hire a Helpr, a local neighbor who takes on everyday jobs like yard work, moving and errands, or become one and earn nearby. Your payment is held until the work is done.",
+  declutter: "Buy and sell used things with Louisiana neighbors, like a garage sale on your phone. Offers and checkout are built in.",
   shops: "Shop Louisiana makers, or open your own shop. Orders and payments in one place.",
   homes: "Rent from local owners, or list a home you own, in the app you already use.",
 };
@@ -39,14 +54,11 @@ const COPY: Record<SectionKey, string> = {
 /** D002 (landing design audit 11-10): every landing H2 on the middle type step (.landing-h2, 32 -> 48px). */
 const H2_CLASS = "font-display landing-serif text-balance landing-h2";
 
-/** D005: the two sections the landing draws as cards; the rest are named in one line while they are on the way. */
+/**
+ * D005: the two sections the landing draws as cards. Owner 12-7 (exec review H3, "Remove the line"): the sections not
+ * open yet are not named on the landing at all (the old "Shops and Homes are on the way." line is gone).
+ */
 export const LANDING_CARD_KEYS: readonly SectionKey[] = ["jobs", "declutter"];
-
-/** "Shops and Homes are on the way." (owner's preview tweak 3, 11-10). */
-export function onTheWayLine(labels: string[]): string {
-  const names = labels.length <= 1 ? labels.join("") : `${labels.slice(0, -1).join(", ")} and ${labels[labels.length - 1]}`;
-  return `${names} ${labels.length === 1 ? "is" : "are"} on the way.`;
-}
 
 /**
  * F260q (owner 11-11, Spanish everything): the landing's own English, or the Spanish words (enLanding.ts / esLanding.ts)
@@ -56,13 +68,7 @@ export function onTheWayLine(labels: string[]): string {
 function useLandingWords() {
   const es = useGuestSpanish();
   const w = (key: string, english: string) => es?.[key] ?? english;
-  const onTheWay = (labels: string[]): string => {
-    if (!es) return onTheWayLine(labels);
-    const names = labels.map((l) => w(`landing.name.${l.toLowerCase()}`, l));
-    const joined = names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} ${w("landing.and", "and")} ${names[names.length - 1]}`;
-    return w(names.length === 1 ? "landing.onTheWayOne" : "landing.onTheWayMany", "{names}").replace("{names}", joined);
-  };
-  return { w, onTheWay };
+  return { w };
 }
 
 /** True once `ref` has been on screen after the page loaded (never at first paint). */
@@ -108,17 +114,17 @@ export function SectionsShowcase() {
   // Declutter for ~2.7 s on a first visit, then jumped. Until the answer is in, no card is badged or dimmed; the
   // switched cards still have no link (fails closed: never a link to a section not yet known open).
   const pending = open === null;
-  const { w, onTheWay } = useLandingWords();
+  const { w } = useLandingWords();
 
   // D005 (landing design audit 11-10): "Four ways" was 1,245px tall at 375, ~465px of it two Coming soon cards. Now two
   // large cards for the sections open today (Jobs, Declutter: a fixed pair, so no card moves when the switch answer
-  // comes in), and ONE line naming the sections still on the way. Each card still says for itself whether it is open
-  // (owner 11-09, F002/F013).
-  const later = SECTIONS.filter((s) => !LANDING_CARD_KEYS.includes(s.key) && sectionIsComingSoon(s.feature, open));
+  // comes in). Each card still says for itself whether it is open (owner 11-09, F002/F013). Owner 12-7 (exec review
+  // H3): no line naming the sections still on the way.
   const cards = SECTIONS.filter((s) => LANDING_CARD_KEYS.includes(s.key)).map((s) => {
     const Icon = s.icon;
     const soon = sectionIsComingSoon(s.feature, open);
     const badged = soon && !pending;
+    const start = CARD_START[s.key];
     // All four sections are equal (design spec v2 §1): one card style, the white landing card with its soft shadow
     // (UI audit F004, 11-09: the How a job works cards' surface). A section not open yet is slightly dimmed and carries
     // its own "Coming soon" badge (owner 11-09, F002/F013, replacing the 10-21 one-line rule).
@@ -147,7 +153,19 @@ export function SectionsShowcase() {
           {w(`landing.blurb.${s.key}`, COPY[s.key])}
         </p>
         {/* Polish audit 11-27 #16 (owner: remove the repeats): no "Browse jobs" / "Shop Declutter" link on these cards;
-            each is already under its own section above (the job list, the Declutter grid). */}
+            each is already under its own section above (the job list, the Declutter grid). FTU-0030: the START link
+            is not a repeat (no other door to it on the page), drawn only once the section is known open (F009). */}
+        {start && !soon && !pending && (
+          <Link
+            to={start.to}
+            className="mt-auto self-start group inline-flex items-center gap-1.5 min-h-11 text-ds-15 font-bold link-standard"
+            style={{ color: "var(--lp-action-strong)" }}
+            data-testid={`landing-start-${s.key}`}
+          >
+            {w(start.key, start.label)}
+            <ArrowRight className="w-4 h-4" aria-hidden />
+          </Link>
+        )}
       </li>
     );
     return card;
@@ -169,11 +187,6 @@ export function SectionsShowcase() {
         <ul className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-5" data-testid="landing-sections" aria-label={w("landing.sectionsLabel", "Sections")}>
           {cards}
         </ul>
-        {later.length > 0 && (
-          <p className="text-ds-15" style={{ color: "var(--lp-body)" }} data-testid="landing-sections-later">
-            {onTheWay(later.map((s) => s.navLabel))}
-          </p>
-        )}
       </div>
     </section>
   );
@@ -208,6 +221,9 @@ function AppleSlot({ label }: { label: string }) {
     </span>
   );
 }
+
+/** V-047: what things cost, in /fees's own words. */
+const COSTS_LINE = "Posting a job and listing an item are free. Any fee is shown before you pay. Helprs see their pay before they apply, and Declutter sellers get their whole item price.";
 
 /** The band's one headline: jobs and Declutter under one rule (D009, preview tweak 2). */
 const MONEY_HEADLINE = "Nobody gets paid until it’s really done, or really handed over.";
@@ -245,8 +261,20 @@ export function TrustAndJoin() {
               </li>
             ))}
           </ol>
+          {/* V-047 (same problem FTU-0036): the band said how money is held, never what anything costs. The facts are
+              /fees's own (fees.postFree, fees.shownFirst, fees.helprsSeePay, fees.declutter; "Listing is free"). */}
+          <p className="max-w-3xl text-ds-15 leading-relaxed" data-testid="landing-money-costs">
+            {w("landing.costsLine", COSTS_LINE)}{" "}
+            <Link to="/fees" className="underline underline-offset-2 font-semibold inline-flex min-h-11 items-center" style={{ color: "var(--lp-band-ink)" }} data-testid="landing-money-fees">
+              {w("landing.costsLink", "See all fees")}
+            </Link>
+          </p>
         </div>
       </section>
+
+      <Suspense fallback={null}>
+        <AboutSection w={w} />
+      </Suspense>
 
       <section ref={joinRef} aria-labelledby="join-heading" className="px-5 sm:px-8 lg:px-12 py-20 sm:py-24 lg:py-32">
         <div className="mx-auto w-full max-w-3xl flex flex-col items-center text-center gap-5">
@@ -275,7 +303,7 @@ export function TrustAndJoin() {
             )}
           </div>
           {/* Polish audit 11-27 #16 (owner: remove the repeats): the close is one "Create your free account" + Apple; no
-              "Post a job · Sell something" line under them (both are on the page above and in the top bar's Join). */}
+              "Post a job · Sell something" line under them. Each is on the section cards above (FTU-0030). */}
         </div>
       </section>
     </>

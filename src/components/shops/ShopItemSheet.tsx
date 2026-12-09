@@ -17,6 +17,8 @@ import { isItemKey, MAX_PER_LINE, maxFor, preorderMax, useShopCart, type ShopQty
 import { shopItemSrc } from "./ShopProfile";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopOrders";
+import "@/lib/i18n/enShopsBrowse";
+import { useDownloadBuyMode } from "@/hooks/useDownloadBuyMode";
 import { shopWords } from "@/lib/shops/shopWords";
 
 function onlyItem(qty: ShopQty, itemId: string): ShopQty {
@@ -34,6 +36,8 @@ function ItemSheetBody({ item, options, preorder, orderable, preorders, onDone }
 }) {
   const { t } = useLanguage();
   const { qty, setQty } = useShopCart();
+  // SHO-358: outside the US App Store the Downloads box below sells nothing, so the sheet doesn't send the buyer there.
+  const buyMode = useDownloadBuyMode();
   const canOrder = orderable.some((i) => i.id === item.id);
   // Lines of OTHER items already in the order (options included), for the preorder rule.
   const otherLines = Object.entries(qty).filter(([k, n]) => n > 0 && !isItemKey(k, item.id));
@@ -86,7 +90,7 @@ function ItemSheetBody({ item, options, preorder, orderable, preorders, onDone }
         )}
         {!canOrder ? (
           <p className="text-ds-13 text-muted-foreground" data-testid="shop-item-sheet-cant">
-            {item.kind === "digital" ? t("sho.item.buyBelow") : preorder && preorder.open === false ? t("sho.item.preorderClosed") : t("sho.item.soldOut")}
+            {item.kind === "digital" ? (buyMode === "none" ? t("shb.items.notInApp") : t("sho.item.buyBelow")) : preorder && preorder.open === false ? t("sho.item.preorderClosed") : t("sho.item.soldOut")}
           </p>
         ) : locked ? (
           <p className="text-ds-13 text-muted-foreground" data-testid="shop-item-sheet-locked">

@@ -37,7 +37,8 @@ describe("the settings rows say it in full words", () => {
   });
 
   it("Price drops and Make it free, with no sentence around them", () => {
-    const f = { ...EMPTY, price: "16", floor: "8", drops: true, dropPct: 5 };
+    // FTU-0847: a price of $20 or more keeps the percent words (under $20 they are in dollars, q3-31.test.tsx).
+    const f = { ...EMPTY, price: "40", floor: "8", drops: true, dropPct: 5 };
     expect(dropsValue(f)).toBe("5% each evening, lowest $8");
     expect(dropsValue({ ...f, drops: false })).toBe("Off");
     expect(dropsValue({ ...f, floor: "" })).toBe("5% each evening. Set the lowest you'll take.");

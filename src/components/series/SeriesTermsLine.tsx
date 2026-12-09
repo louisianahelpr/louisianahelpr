@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { isNotDeployedYet } from "@/lib/seriesDates";
+import { isNotDeployedYet } from "@/lib/notDeployedYet";
 import { unwrap } from "@/lib/supabaseResult";
 
 /**

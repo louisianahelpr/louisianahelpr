@@ -223,7 +223,7 @@ function HomeDashboardScreen() {
   const hasTown = profileHasTown(profile);
   // Get started (owner 11-14): starts on the new-member block and stays, while steps are left, once the member acts.
   const guide = (fresh: boolean) => (
-    <GetStartedGuide userId={user?.id} fresh={fresh} declutterOpen={sellOpen} hasPhoto={!!profile?.avatar_url} photoSrc={profile?.avatar_url ?? null} hasSkills={!!(profile?.skills ?? "").trim()} alertsOff={firstJob ? firstJob.alertsOff : null} noTown={!!profile && !hasTown} />
+    <GetStartedGuide userId={user?.id} fresh={fresh} declutterOpen={sellOpen} hasPhoto={!!profile?.avatar_url} photoSrc={profile?.avatar_url ?? null} hasSkills={!!(profile?.skills ?? "").trim()} alertsOff={firstJob ? firstJob.alertsOff : null} tour shop noTown={!!profile && !hasTown} />
   );
   const rest = Math.max(0, todoCount - Math.max(1, listed.length));
   // Owner 2026-11-17 (item 4): a quiet day (nothing needs you, nothing booked) showed "Near you" under Coming up, its
@@ -421,7 +421,7 @@ function HomeDashboardScreen() {
                 <section data-testid="live-now" aria-label={t("home.liveNow")} className="liquid-glass p-card flex flex-col gap-1.5 border-2 border-primary">
                   <div className="flex items-center justify-between gap-3">
                     <h2 className="text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground">{t("home.liveNow")}</h2>
-                    {started && <span className="text-ds-13 font-semibold text-primary">{t("home.started", { time: started })}</span>}
+                    {started && <span className="text-ds-13 font-semibold text-primary">{t(l.arrived ? "home.arrivedAt" : "home.onWaySince", { time: started })}</span>}
                   </div>
                   <p data-testid="live-now-title" className="text-ds-18 font-bold leading-snug text-foreground line-clamp-2 [overflow-wrap:anywhere]">{l.title}</p>
                   <p className="text-ds-14 text-muted-foreground">{l.side}</p>
@@ -460,7 +460,7 @@ function HomeDashboardScreen() {
                 <div className="px-4 py-4 flex flex-col gap-3">
                   <p data-testid="coming-up-empty" className="text-ds-14 text-muted-foreground">{summary.hasBookedJob || summary.upcomingInNeedsYou > 0 ? t("home.nothingElse") : t("home.nothingYet")}</p>
                   {/* Its own chunk (homeFirstExtras); a 44px placeholder holds its row until it lands, so nothing moves. */}
-                  {extras ? <extras.ComingUpCta /> : <div aria-hidden data-coming-up-cta-hold="" className="h-11" />}
+                  {extras ? <extras.ComingUpCta sell={sellOpen} /> : <div aria-hidden data-coming-up-cta-hold="" className="h-11" />}
                 </div>
               ) : (
                 summary.upcoming.map((c, i) => {

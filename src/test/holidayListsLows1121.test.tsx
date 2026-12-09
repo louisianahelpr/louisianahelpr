@@ -11,7 +11,7 @@
  *
  * @mutate src/pages/info/giftGuides/SaveForSomeone.tsx |   const total = { gifts: others.gifts + me.gifts, | const total = { gifts: others.gifts,
  * @mutate src/pages/info/giftGuides/fun/GiftPlanner.tsx |     if (!name.trim()) return setAddErr(LISTS.nameFirst); |     if (!name.trim()) return;
- * @mutate src/pages/info/giftGuides/fun/GiftPlanner.tsx |     if (!A.addPerson(name.trim())) return setAddErr(LISTS.peopleFull); |     A.addPerson(name.trim());
+ * @mutate src/pages/info/giftGuides/fun/GiftPlanner.tsx |     if (!id) return setAddErr(LISTS.peopleFull); |     void id;
  * @mutate src/pages/info/giftGuides/SaveForSomeone.tsx |     if (!name.trim()) return setErr(LISTS.nameFirst); |     if (!name.trim()) return;
  * @mutate src/pages/info/giftGuides/giftWishStyles.ts | @media (max-width:340px){ | @media (max-width:400px){
  * @mutate src/content/giftWishListCore.ts |   seeList: "View list", |   seeList: "See my list",
@@ -135,6 +135,8 @@ describe("holiday audit 1121: gift lists Lows", () => {
     const page = guidePage();
     await waitFor(() => expect(document.querySelector("[data-savefor-ready]")).not.toBeNull(), { timeout: 10_000 }); // 1 s timed out on a loaded CI shard (#4986)
     fireEvent.click(page.container.querySelector<HTMLButtonElement>("[data-gift-pick] [data-gift-heart]")!);
+    // Q4-13 (FTU-0906): the heart only saves; its note's "Save for someone else" opens the sheet.
+    fireEvent.click(document.body.querySelector<HTMLButtonElement>("[data-gift-hint-save-for]")!);
     const addBtn = await waitFor(() => {
       const b = document.querySelector<HTMLButtonElement>("[data-savefor-add]");
       expect(b).not.toBeNull();

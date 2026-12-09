@@ -32,7 +32,8 @@ export function ShopVisibilityButton({ shopId, shopName, hidden }: { shopId: str
   const act = useMutation({
     mutationFn: () => setShopHidden(shopId, !hidden, note.trim()),
     onSuccess: () => {
-      toast.success(hidden ? "The shop shows again. Its owner was told." : "Shop hidden. Its owner was told why.");
+      // A confirmation that must show: toast.success renders nothing under toastPolicy (declutterHandoverConfirmationsShow).
+      toast(hidden ? "The shop shows again. Its owner was told." : "Shop hidden. Its owner was told why.");
       setOpen(false);
     },
     onError: (e: Error & { userMessage?: string }) => toast.error(e.userMessage ?? "That didn't save. Try again."),

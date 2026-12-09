@@ -79,7 +79,8 @@ describe("audit 12-1 #46 / #66: the Gift card tab in Spanish", () => {
   });
 
   it("the tab's own lines go through the dictionary", () => {
-    const page = src("src/pages/profile/GiftCard.tsx");
+    // Q3-20 moved the received list (heading, empty line, its two retries) into ReceivedGiftsSection; the tab is both files.
+    const page = src("src/pages/profile/GiftCard.tsx") + src("src/pages/profile/giftCards/ReceivedGiftsSection.tsx");
     for (const k of ["gc.title", "gc.amount", "gc.custom", "gc.range", "gc.note", "gc.continue", "gc.received", "gc.sent", "gc.receivedEmpty", "gc.sentEmpty"]) {
       expect(page, k).toContain(`wordInLang("${k}"`);
     }
@@ -111,7 +112,7 @@ describe("audit 12-1 #46 / #66: the Gift card tab in Spanish", () => {
       expect(picker, k).toContain(`wordInLang("${k}"`);
     }
     expect(picker).not.toMatch(/placeholder="|aria-label="/);
-    const page = src("src/pages/profile/GiftCard.tsx");
+    const page = src("src/pages/profile/GiftCard.tsx") + src("src/pages/profile/giftCards/ReceivedGiftsSection.tsx");
     expect(page).not.toMatch(/throw new Error\(["`]/);
     expect(page).toContain("wordInLang(`gc.note.${occasion.id}`, occasion.notePlaceholder)");
     expect(page).toContain('errorToast(wordInLang("gc.sendFailed"');

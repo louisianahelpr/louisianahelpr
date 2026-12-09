@@ -284,8 +284,15 @@ export function AddCalendarForm({
           id="str-cleaning-notes"
           value={form.cleaning_notes}
           onChange={(e) => set("cleaning_notes", e.target.value)}
+          placeholder={wordInLang("str.notes.placeholder", "e.g. 2 beds, 1 bath. Strip beds, restock coffee.")}
+          aria-describedby="str-cleaning-notes-help"
           className="rounded-ds-md mt-1"
         />
+        {/* Fix queue 1203 FTU-0625: these notes go in the public job description (turnoverPrefill), so a host never
+            types a door or lockbox code here; the private Access & parking notes are where codes go. */}
+        <p id="str-cleaning-notes-help" className="mt-1 text-ds-12 text-muted-foreground" data-str-notes-public="">
+          {wordInLang("str.notes.public", "Goes in your public job description. Put door, lockbox or Wi-Fi codes in “Access & parking notes” when you post. Only the Helpr you book sees those.")}
+        </p>
       </div>
 
       <Button

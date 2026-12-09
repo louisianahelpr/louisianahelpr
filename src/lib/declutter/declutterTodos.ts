@@ -181,7 +181,7 @@ export function declutterTodos(
         id: `dh-${id}`,
         section: "declutter",
         title: seller ? w("dt.handOver", `Hand over ${l.item_title}`, { item: l.item_title }) : w("dt.pickUp", `Pick up ${l.item_title}`, { item: l.item_title }),
-        meta: seller ? w("dt.handOverMeta", "Selling · sold, waiting for the handover") : w("dt.pickUpMeta", "Buying · paid, waiting for the pickup"),
+        meta: seller ? w("dt.handOverMeta", "Selling · sold, waiting for the handover") : w("dt.pickUpMeta", "You paid · open the order for the pickup time and place"),
         to: `/declutter?tab=${seller ? "selling" : "buying"}`,
         action: seller ? w("dt.openSale", "Open sale") : w("dt.openOrder", "Open order"),
       },

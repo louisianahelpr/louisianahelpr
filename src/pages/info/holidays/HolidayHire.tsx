@@ -55,6 +55,14 @@ export default function HolidayHire() {
             </Button>
           </div>
         </section>
+        {/* V-160 (audit 12-3): how hiring and paying work comes right under the buttons, before the job cards. */}
+        <section aria-labelledby="holiday-how" className="space-y-3">
+          <h2 id="holiday-how" className="text-ds-20 font-semibold text-foreground">{wl("pub.town.how", "How it works")}</h2>
+          {/* The landing's own three steps, word for word (hireSteps.ts), as the /hire town pages show them. */}
+          <ol className="list-decimal space-y-1.5 pl-5 text-ds-15 text-foreground">
+            {HIRE_STEPS.map((s, i) => <li key={s.title}><span className="font-semibold">{wl(`landing.how.${HIRE_STEP_KEYS[i]}Title`, s.title)}.</span> {wl(`landing.how.${HIRE_STEP_KEYS[i]}Desc`, s.desc)}</li>)}
+          </ol>
+        </section>
         <section aria-labelledby="holiday-help" className="space-y-3">
           <h2 id="holiday-help" className="text-ds-20 font-semibold text-foreground">{wl("pub.hol.whatHelpr", "What a Helpr can do")}</h2>
           <ul className="grid gap-3 md:grid-cols-2">
@@ -72,13 +80,6 @@ export default function HolidayHire() {
               </li>
             ))}
           </ul>
-        </section>
-        <section aria-labelledby="holiday-how" className="space-y-3">
-          <h2 id="holiday-how" className="text-ds-20 font-semibold text-foreground">{wl("pub.town.how", "How it works")}</h2>
-          {/* The landing's own three steps, word for word (hireSteps.ts), as the /hire town pages show them. */}
-          <ol className="list-decimal space-y-1.5 pl-5 text-ds-15 text-foreground">
-            {HIRE_STEPS.map((s, i) => <li key={s.title}><span className="font-semibold">{wl(`landing.how.${HIRE_STEP_KEYS[i]}Title`, s.title)}.</span> {wl(`landing.how.${HIRE_STEP_KEYS[i]}Desc`, s.desc)}</li>)}
-          </ol>
         </section>
         <nav aria-label={wl("pub.hol.moreNav", "More from the Holiday Hub")} className="flex flex-wrap gap-x-6 gap-y-2 text-ds-15">
           <Link to={HOLIDAY_HUB_PATH} className="link-standard inline-flex min-h-11 items-center font-semibold text-[hsl(var(--bark))]" data-holiday-hire-hub-link="">{wl("pub.hol.hubLink", "Christmas lights and holiday events")}&nbsp;›</Link>

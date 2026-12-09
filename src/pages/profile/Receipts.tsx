@@ -1,6 +1,11 @@
 import { useRef, useState } from "react";
 import { ListRow } from "@/components/ui/ListRow";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, ReceiptText } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { OfflineEmptyState } from "@/components/ui/OfflineEmptyState";
+import { useFeedPhase } from "@/hooks/useFeedPhase";
+import { useAgeGate } from "@/hooks/useAgeGate";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -32,6 +37,8 @@ import { useFeesOwed } from "@/components/money/payoutProblems";
 import { fetchMyCart } from "@/lib/declutter/api";
 import { fetchMyPaidCents } from "@/lib/declutter/paidCents";
 import { fetchMyRefundedCents, netOfRefund } from "@/lib/declutter/refundedCents";
+import { giftPurchases, type GiftPurchase } from "@/lib/giftPurchases";
+import { fetchSentGiftCards } from "@/pages/profile/giftCards/giftCardQueries";
 
 /**
  * Board 177, RECEIPTS, FEES OWED, TAX FORMS (You → Money → Receipts).
@@ -78,7 +85,13 @@ interface Receipt {
   detailLink?: { to: string; label: string };
   /** A plain line under the breakdown (owner 2026-11-09: why a part-refunded job kept some of the charge). */
   detailNote?: string;
+  /** V-379: what the money was for, shown as a small tag on the row (a job you paid for, a tip, something you bought). */
+  kind?: ReceiptKind;
 }
+
+/** V-379: every receipt is money that left this member's card; the tag says what for. */
+type ReceiptKind = "job" | "tip" | "order" | "gift";
+const KIND_KEY = { job: "mny.rc.kindJob", tip: "mny.rc.kindTip", order: "mny.rc.kindBought", gift: "mny.rc.kindGift" } as const;
 
 
 /** A Declutter order this member paid for (RLS: the two sides read). */
@@ -160,6 +173,7 @@ export function orderReceipts(
         chargedCents: charged,
         refundedCents: Math.min(back, charged),
         detailLink: { to: `/declutter?tab=buying&order=${encodeURIComponent(o.id)}`, label: "See the order" }, // FTU-0699: that order, not the whole Buying list
+        kind: "order" as const,
       };
     });
 }
@@ -199,9 +213,28 @@ export function giftPaidJobReceipts(
       lines: [{ label: "Paid with gift card", cents: giftCents }],
       amountCaption: "On your card",
       detailLink: { to: `/jobs/${job.id}`, label: "See the job" },
+      kind: "job",
     });
   }
   return out;
+}
+
+/**
+ * FTU-0676 / FTU-1354: the gift cards this member bought (src/lib/giftPurchases.ts). Each opens to "Total paid", the
+ * card charge, with no fee line; a refunded one says "Refunded" on the row, as a refunded Declutter order does.
+ */
+function giftPurchaseReceipts(gifts: readonly GiftPurchase[]): Receipt[] {
+  return gifts.map((g) => ({
+    key: `gift-${g.id}`,
+    title: g.title,
+    ms: g.ms,
+    cents: g.refunded ? null : g.chargedCents,
+    note: g.refunded ? " · Refunded" : "",
+    lines: [],
+    chargedCents: g.chargedCents,
+    detailLink: { to: "/profile?tab=gift_card", label: "See your gift cards" },
+    kind: "gift" as const,
+  }));
 }
 
 /** The item titles of each order this member bought (the order card's read; lines the buyer sees). */
@@ -237,6 +270,9 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
           .not("paid_at", "is", null),
       ) ?? []) as PaidOrderRow[],
   });
+  // Q571: offline with nothing loaded says so, never "No receipts yet" (V-381's empty card is a real empty state now).
+  const phase = useFeedPhase(orders);
+  const { underAge, explain: explainAgeGate, gatedProps: ageGatedProps } = useAgeGate();
   const owed = useFeesOwed();
   // The names only: a failed read keeps the plain title, it never hides a receipt.
   const cart = useQuery({ queryKey: ["declutter", "my-cart"], queryFn: fetchMyCart, enabled: !!uid, staleTime: 60_000 });
@@ -266,8 +302,12 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
     enabled: paidIds.length > 0,
   });
 
-  const loading = spend.isLoading || orders.isLoading || (paidIds.length > 0 && (paid.isLoading || back.isLoading));
-  const failed = spend.isError || orders.isError || paid.isError || back.isError;
+  // FTU-0676: the gift cards this member bought, from the gift card page's own read and cache key. A failed read is a
+  // failed load, never a list missing a real card charge.
+  const sentGifts = useQuery({ queryKey: ["gift-cards-sent", uid], queryFn: () => fetchSentGiftCards(uid!), enabled: !!uid });
+
+  const loading = spend.isLoading || orders.isLoading || sentGifts.isLoading || (paidIds.length > 0 && (paid.isLoading || back.isLoading));
+  const failed = spend.isError || orders.isError || paid.isError || back.isError || sentGifts.isError;
 
   const receipts: Receipt[] = [];
   if (spend.data) {
@@ -291,11 +331,13 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
         amountCaption: refundLines ? "You paid" : undefined,
         // Only when nobody was owed for their time: a late cancel keeps the Helpr's part too, said on the cancel screen.
         detailNote: refundLines && !(Number(r.job?.cancellation_fee ?? 0) > 0) ? CARD_COST_NOT_REFUNDED : undefined,
+        kind: r.job ? "job" : "tip",
       });
     }
   }
   if (spend.data) receipts.push(...giftPaidJobReceipts(spend.data.jobs, spend.data.gifts, new Set(receipts.map((r) => r.key))));
   receipts.push(...orderReceipts(orders.data ?? [], titlesByOrder(cart.data ?? []), paid.data ?? null, back.data ?? null));
+  receipts.push(...giftPurchaseReceipts(giftPurchases(sentGifts.data ?? [])));
   receipts.sort((a, b) => b.ms - a.ms);
 
   const year = new Date().getFullYear();
@@ -304,6 +346,8 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
   return (
     <ProfileTabBody>
       <ProfileTabHeader title={t("mny.receipts")} onBack={onBack} />
+      {/* V-379: nothing said whether these were purchases or sales. They are what you paid for, and the line says so. */}
+      <p className="-mt-3 mb-3 px-1 text-ds-14" style={quiet} data-receipts-intro="">{t("mny.rc.intro")}</p>
       {/* The same clothes the tab's chunk waited in (ProfileTabFallback's TAB_SHAPES), so one placeholder, not two. */}
       {loading ? <ProfileTabBodyReserve tab="receipts" /> : (
       <div className="space-y-3">
@@ -312,10 +356,16 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
             variant="inline"
             title={t("mny.rc.failed")}
             body={t("mny.rc.failedBody")}
-            onRetry={() => { void spend.refetch(); void orders.refetch(); void paid.refetch(); }}
+            onRetry={() => { void spend.refetch(); void orders.refetch(); void paid.refetch(); void sentGifts.refetch(); }}
           />
+        ) : phase === "offline-empty" && receipts.length === 0 ? (
+          <OfflineEmptyState title={t("mny.rc.offlineTitle")} retryLabel={t("core.tryAgain")} body={t("mny.rc.offlineBody")}
+            onRetry={() => { void spend.refetch(); void orders.refetch(); void sentGifts.refetch(); }} />
         ) : receipts.length === 0 ? (
-          <p className="text-ds-13 px-1" style={quiet}>{t("mny.rc.empty")}</p>
+          // V-381: the same empty card the other You tabs use, in plain words, with a way to start.
+          <EmptyState variant="inline" icon={ReceiptText} title={t("mny.rc.emptyTitle")} body={t("mny.rc.emptyBody")}
+            action={<Button asChild className="btn-grad-primary rounded-full"><Link to="/post-job" {...ageGatedProps("post")}
+              onClick={(e) => { if (underAge) { e.preventDefault(); explainAgeGate("post"); } }}>{t("mny.rc.postJob")}</Link></Button>} />
         ) : (
           <>
           {jobParam && !receipts.some((r) => r.key === `job-${jobParam}`) && (
@@ -328,7 +378,10 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
                   <span className="min-w-0">
                     {/* V-382: a long item name wraps to two lines before it is cut (it was cut on one line at 375). */}
                     <span className="block text-ds-14 font-semibold line-clamp-2 break-words" style={ink} title={r.title} data-receipt-title="">{r.title}</span>
-                    <span className="block text-ds-12 mt-0.5" style={quiet}>{r.ms ? moneyShortDate(new Date(r.ms), lang) : ""}{moneyNote(r.note, lang)}</span>
+                    <span className="block text-ds-12 mt-0.5" style={quiet}>
+                      {r.kind && <span className="mr-1.5 inline-block rounded-full border border-border px-1.5 text-ds-11 font-semibold" style={ink} data-receipt-kind={r.kind}>{t(KIND_KEY[r.kind])}</span>}
+                      {r.ms ? moneyShortDate(new Date(r.ms), lang) : ""}{moneyNote(r.note, lang)}
+                    </span>
                   </span>
                   <span className="shrink-0 text-right">
                     {r.amountCaption && <span className="block text-ds-12" style={quiet} data-receipt-amount-caption="">{moneyWord(r.amountCaption)}</span>}

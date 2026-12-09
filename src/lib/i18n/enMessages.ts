@@ -292,6 +292,9 @@ export const enMessages = {
   "msg.shop.blockCancel": "Cancel",
   "msg.shop.blocked": "Blocked. This chat is closed now.",
   "msg.shop.blockSharedJob": "You have a job with this person, so nothing changed. To block them, open that job. You'll see any fee first.",
+  "msg.notifWaitingOne": "You have 1 new notification.",
+  "msg.notifWaitingN": "You have {n} new notifications.",
+  "msg.seeNotifications": "See notifications",
 } as const;
 
 addEnglish(enMessages);

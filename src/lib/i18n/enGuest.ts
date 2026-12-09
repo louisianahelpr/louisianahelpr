@@ -19,7 +19,7 @@ export const enGuest = {
   "g.want.sales": "Log in to see your sales",
   "g.want.post": "Log in to post what you want",
   "g.want.wanted": "Log in to see your Wanted posts",
-  "g.want.wantedPost": "Log in to post a Wanted",
+  "g.want.wantedPost": "Log in to post what you’re looking for",
   "g.joinAria": "Join to buy or sell",
   "g.newHere": "New here?",
   // G1 (app audit 1123): guest Jobs on the web counts its list, as member Browse does.
@@ -30,6 +30,17 @@ export const enGuest = {
   "g.askBody": "Log in to ask the seller a question.",
   "g.askLogin": "Log in to ask",
   "g.reportLogin": "Report this listing", // V-213: the guest's Report line, which logs in first
+  // Fix queue 12-03 Q3-23 (FTU-1131): the guest Jobs list's empty state.
+  "g.notifyWorkLands": "Notify me when work lands",
+  "g.declutterWhileYouWait": "Browse used items for sale (Declutter)", // FTU-0154 (Q3-39)
+  "g.want.deliver": "Log in to see your deliveries", // DEC-012 (Q4-44): a signed-out ?tab=deliver / ?view=deliver link
+  // DEC-054 (Q4-44): a guest on a reserved item (someone is checking out), the members' words plus the way in.
+  "g.reservedTitle": "Someone is buying this item.",
+  "g.reservedBody": "If they don’t check out in time, it goes back up for sale. Sign up free to save it and hear if it does.",
+  "g.reservedSignUp": "Sign up free",
+  // DEC-054 follow-up (Q4-44): the same guest card on a free item the giver picked someone for (members: free.pickedSomeone).
+  "g.reservedFreeTitle": "The giver picked someone for this item.",
+  "g.reservedFreeBody": "If they don’t choose a pickup in time, it’s free again. Sign up free to save it and hear if it does.",
 } as const;
 
 addEnglish(enGuest);

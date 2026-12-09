@@ -31,7 +31,7 @@ export function GuidesHeadRow({ backTo, titleIsH1 = false, phone, children }: { 
   return (
     <div className="gg-headrow" data-gift-headrow="">
       <div className="gg-head-title" data-gift-head-title="">
-        <span className="contents" data-gift-back-to={backTo}><BackButton to={backTo} /></span>
+        <span className="contents" data-gift-back-to={backTo}><BackButton to={backTo} {...(backTo === "/" ? { label: G.headBackHome } : {})} /></span>
         {titleIsH1
           ? <h1 className="text-page-title leading-tight" data-gift-head-name="">{name}</h1>
           : <p className="text-page-title leading-tight" data-gift-head-name="">{name}</p>}

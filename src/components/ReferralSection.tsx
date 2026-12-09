@@ -20,7 +20,7 @@ import { formatPriceExact } from "@/lib/format";
 import { referralEarningsBreakdown } from "@/lib/referralEarnings";
 import { userFacingError } from "@/lib/userFacingError";
 import { functionInvokeError } from "@/lib/supabaseResult";
-import { usePayoutSetupHireAllowed } from "@/hooks/usePayoutSetupHireAllowed";
+import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
 
 /**
  * Single-screen referral dashboard. Backed by React Query (60s staleTime)
@@ -35,7 +35,9 @@ const ReferralSection = ({ userId }: { userId: string }) => {
   const hasStripeAccount = data?.hasStripeAccount ?? false;
   // FTU-0664 / FTU-1343: payout setup opens only after a hire or a sale (payout_setup_hire_allowed), so a poster or
   // buyer with credit can't connect yet. The card says when they can, and links to setup once the server allows it.
-  const payoutSetupAllowed = usePayoutSetupHireAllowed();
+  // usePayoutSetupPaused() is that answer AND the payout_setup switch, as every entry point to setup reads it
+  // (payoutSetupPausedEntryPoints): no "Set up payouts" link while setup is switched off for everyone.
+  const payoutSetupAllowed = !usePayoutSetupPaused();
   const loading = isLoading;
 
   const [copied, setCopied] = useState(false);
@@ -104,7 +106,8 @@ const ReferralSection = ({ userId }: { userId: string }) => {
     // iOS/Android build the page origin is `capacitor://localhost`, which
     // resolves to nothing on the recipient's phone.
     const url = `${getPublicSiteUrl()}/signup?ref=${encodeURIComponent(code)}`;
-    const text = `Join me on Louisiana Helpr — local job marketplace. Use code ${code} and we each get $5 once you have both finished a job or a Declutter sale or purchase.`;
+    // FTU-1368 (fix queue 12-3 Q3-28): says what Helpr is (jobs AND Declutter), in the sharer's language.
+    const text = wordInLang("ref.shareText", `Join me on Louisiana Helpr: hire help, find work, or buy and sell locally. Use my code ${code} and we each get $5 once we have both done a job or a Declutter sale or purchase.`, { code });
     return { url, text, combined: `${text}\n${url}` };
   };
 
@@ -212,8 +215,6 @@ const ReferralSection = ({ userId }: { userId: string }) => {
 
   return (
     <div className="space-y-section pb-24">
-      {/* Owner 2026-10-25: a new member (Apple/Google sign-up, or forgot it) adds a friend's code here for 7 days. */}
-      <EnterReferralCodeCard />
       {/* Code card — hero of the page */}
       {/* Spec v2 rebuild (audit 2026-10-21): the one card; no rust wash, no
           olive double border (olive is for actions, and the code is not one). */}
@@ -230,7 +231,7 @@ const ReferralSection = ({ userId }: { userId: string }) => {
               by running the live trigger in PGlite: the referrer topped out at
               $25 across 5 credits and the 6th was silently suppressed. The
               enforced ceiling is the dollar figure, so that is what we state. */}
-          {wordInLang("ref.ruleA", "When a friend joins with your code, ")}<span className="font-bold not-italic text-ds-20" style={{ color: "hsl(var(--ink-deep))" }}>{wordInLang("ref.ruleB", "you each get $5")}</span>{wordInLang("ref.ruleC", " once you have both finished a job or a Declutter sale or purchase, up to $25 in referral credits.")}
+          {wordInLang("ref.ruleA", "When a friend joins with your code, ")}<span className="font-bold not-italic text-ds-20" style={{ color: "hsl(var(--ink-deep))" }}>{wordInLang("ref.ruleB", "you each get $5")}</span>{wordInLang("ref.ruleC", " once you have both finished a job or a Declutter sale or purchase. Up to $25 total, paid to your bank.")}
         </p>
         <p className="text-ds-13 font-sans text-muted-foreground">
           {wordInLang("ref.yourCode", "Your referral code")}
@@ -302,7 +303,7 @@ const ReferralSection = ({ userId }: { userId: string }) => {
           {[
             wordInLang("ref.step1", "Share your code with friends"),
             wordInLang("ref.step2", "They enter it at sign-up, or within 7 days of joining"),
-            wordInLang("ref.step3", "You each get $5 once you have both finished a job or a Declutter sale or purchase"),
+            wordInLang("ref.step3b", "When you have both finished a job, a sale or a purchase, you each get $5"),
             wordInLang("ref.step4", "Cash out to your bank once your payout account is set up"),
           ].map((step, i) => (
             <div key={i} className="flex items-start gap-3">
@@ -316,6 +317,11 @@ const ReferralSection = ({ userId }: { userId: string }) => {
           ))}
         </div>
       </div>
+
+      {/* Owner 2026-10-25: a new member (Apple/Google sign-up, or forgot it) adds a friend's code here for 7 days.
+          FTU-0685 (fix queue 12-3 Q3-28): under How it works, so a member who came to share their own code meets it
+          first, not an empty "Referral code" box they might type it into. */}
+      <EnterReferralCodeCard />
 
       {/* Stat tiles.
           "Earned" and "Available" are two different reductions over the
@@ -389,11 +395,11 @@ const ReferralSection = ({ userId }: { userId: string }) => {
         <div className="rounded-[20px] liquid-glass p-card flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="font-sans font-bold leading-tight text-ds-17" style={{ color: "hsl(var(--ink-deep))" }}>
-              {wordInLang("ref.cashOutTitle", "Cash out credits")}
+              {wordInLang("ref.cashOutTitle2", "Cash out to your bank")}
             </p>
-            <p className={`font-sans leading-snug text-ds-12 ${hasStripeAccount ? "truncate" : "[overflow-wrap:anywhere]"}`} style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-referral-cash-out-line="">
+            <p className="font-sans leading-snug text-ds-12 [overflow-wrap:anywhere]" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-referral-cash-out-line="">
               {hasStripeAccount
-                ? wordInLang("ref.toStripe", `$${formatPriceExact(unredeemedCredits)} → Stripe payout account`, { amount: formatPriceExact(unredeemedCredits) })
+                ? wordInLang("ref.toBank", `$${formatPriceExact(unredeemedCredits)} to your bank, through your payout account`, { amount: formatPriceExact(unredeemedCredits) })
                 : payoutSetupAllowed
                   ? wordInLang("ref.setUpLine", "Set up payouts to cash this out.")
                   : wordInLang("ref.connect", "You can cash this out once you've been hired for a job or sold something. It stays here until then.")}

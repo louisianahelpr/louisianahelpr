@@ -16,7 +16,7 @@
  * version order, so the NEWEST state is what is checked.
  *
  * @mutate supabase/migrations/20261103235037_declutter_problems_grant_decide_by.sql | GRANT SELECT (decide_by) ON TABLE public.declutter_problems TO authenticated; | SELECT 1;
- * @mutate src/lib/declutter/handover.ts | .select("id, order_id, reporter_side, reason, decide_by"); | .select("id, order_id, reporter_side, reason, decided_by, decide_by");
+ * @mutate src/lib/declutter/handover.ts | .select("id, order_id, reporter_side, reason, decide_by, note"); | .select("id, order_id, reporter_side, reason, decided_by, decide_by, note");
  */
 import { readFileSync } from "node:fs";
 import { readdirSync } from "./helpers/trackedFiles";

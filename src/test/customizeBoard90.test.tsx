@@ -33,7 +33,7 @@ describe("Customize sections matches board 90", () => {
     // M7 (iOS audit 11-16): the app's own names only (one-name rule).
     expect([...document.querySelectorAll("[data-always-on]")].map((e) => e.textContent)).toEqual(["Home", "Inbox"]);
     expect(document.body.textContent).not.toMatch(/Dashboard|Explore|Messages|\+ menu/);
-    expect(screen.getByText("Hire help or find work")).toBeInTheDocument();
+    expect(screen.getByText("Hire local help, or get paid to help")).toBeInTheDocument(); // FTU-0167 (fix queue Q3-08): cz.inv.jobs reworded
     expect(screen.getByRole("switch", { name: "Show Jobs" })).toBeInTheDocument();
     expect(screen.getByRole("switch", { name: "Show Declutter" })).toBeInTheDocument();
     expect(screen.queryByRole("switch", { name: "Show Shops" })).toBeNull();

@@ -28,7 +28,7 @@ import { deliveryRaiseQuery } from "@/lib/declutter/deliveryRaiseQuery";
 import { formatPrice } from "@/lib/declutter/distance";
 import { buyerPriceLabel } from "./BuyerPrice";
 import { endedOnPrefix } from "./DeclutterEndedSales";
-import { porchDayWords } from "./DeclutterPorchDay";
+import { porchDayNear, porchDayWords } from "./DeclutterPorchDay";
 import { useMyPaidCents } from "./useMyPaidCents";
 import { fetchMyRefundedCents } from "@/lib/declutter/refundedCents";
 import { useOpenProblemsRead } from "./useOpenProblems";
@@ -68,7 +68,7 @@ export type BuyerOrderView = {
  */
 export function pickupDayHeld(views: ReadonlyMap<string, Pick<BuyerOrderView, "facts" | "noShow">>): Set<string> {
   const out = new Set<string>();
-  for (const [id, v] of views) if (v.facts.problem || v.noShow) out.add(id);
+  for (const [id, v] of views) if (v.facts.problem || v.noShow || v.facts.sellerConfirmed) out.add(id); // FTU-1145: seller says handed over
   return out;
 }
 
@@ -79,7 +79,7 @@ const kindOf = (h: string | null): OrderHandover => (KINDS as readonly string[])
 /** What the order's rows say, per handover kind. Pure: the rule is tested apart from the screen. */
 export function buyerOrderFacts(
   order: { handover: string | null; status: string | null; lines: Pick<CartLine, "price_cents" | "source">[] },
-  rows: { slotStart?: string | null; handover?: Pick<MyHandover, "set_out_at" | "picked_up_at" | "confirmed_at"> & Partial<Pick<MyHandover, "seller_confirmed_at">> | null;
+  rows: { slotStart?: string | null; missedAt?: string | null; handover?: Pick<MyHandover, "set_out_at" | "picked_up_at" | "confirmed_at"> & Partial<Pick<MyHandover, "seller_confirmed_at">> | null;
     sellerDelivery?: Pick<SellerDeliveryBooking, "status" | "slot_start" | "delivered_at">
       & Partial<Pick<SellerDeliveryBooking, "proposed_start" | "proposed_by" | "not_delivered_from">> | null;
     task?: Pick<TaskView, "accepted_at" | "picked_up_at" | "delivered_at"> | null;
@@ -92,7 +92,7 @@ export function buyerOrderFacts(
     side: "buyer",
     free: order.lines.length > 0 && order.lines.every((l) => l.price_cents === 0),
     trade: order.lines.some((l) => l.source === "swap"),
-    booked: false,
+    booked: false, rebook: !!rows.missedAt && !rows.slotStart, // DEC-179
     done: order.status === "handed_over",
     // A paid order that was refunded in full (declutter_orders.status 'refunded') did not go ahead.
     cancelled: order.status === "refunded",
@@ -159,7 +159,7 @@ export function buyerNextStep(f: OrderFacts, when: string | null, helprName: str
   taskStatus: string | null = null, times: { chosen: string | null; by: string | null } = { chosen: null, by: null },
   ship: Pick<ShipTracking, "ship_by" | "tracking_status"> | null = null, checkUntil: string | null = null,
   finishes: string | null = null): NextStepValue {
-  const you = (text: string, by?: string | null): NextStepValue => ({ who: "you", text, by: by ?? null });
+  const you = (text: string, by?: string | null): NextStepValue => ({ who: "you", text, by: by ?? null, ...(f.rebook && orderStepAt(f) === 0 ? { body: t(f.free ? "dbuy.nx.rebookFree" : "dbuy.nx.rebook") } : {}) }); // DEC-179
   const them = (text: string): NextStepValue => ({ who: "them", text });
   const info = (text: string): NextStepValue => ({ who: "info", text });
   // Audit 11-10 F370: the tracker passes the refund figure and day through cancelledStep; this is the words-only fallback.
@@ -281,7 +281,7 @@ export function refundStanding(status: string | null | undefined, inFull = false
 const dayLocale = () => (getLang() === "es" ? "es-US" : "en-US");
 
 /** "today", "tomorrow" or "Thu, Oct 30", to sit after "for". */
-const porchDayLower = (day: string) => porchDayWords(day).replace(/^(Today|Tomorrow)$/, (w) => w.toLowerCase());
+const porchDayLower = (day: string) => (porchDayNear(day) ? porchDayWords(day).toLowerCase() : porchDayWords(day)); // FTU-0825: by date, any language
 // Area 05 #15: the same date style as every other line on the card (orderWhen, Central).
 const whenWords = (iso: string) => orderWhen(iso);
 
@@ -379,7 +379,7 @@ export function useBuyingTracker(): BuyingTracker {
     const task = tasks[helpr.indexOf(o)]?.data ?? null;
     const facts: OrderFacts = {
       ...buyerOrderFacts(o, {
-        slotStart: slot,
+        slotStart: slot, missedAt: bookingRow?.buyer_missed_at ?? null,
         handover: handovers[pickups.indexOf(o)]?.data ?? null,
         sellerDelivery: sdRow,
         task,
@@ -474,8 +474,8 @@ export function bucketChips(counts: Record<OrderBucket, number>) {
  * the card (the pickup panel, the address, reporting a problem, the review) opens under "Details", and the next
  * action opens it at that control.
  */
-export function BuyerOrderHead({ view, standing, refundOpen = false, refundOffered = false, open, onOpen, onClose, onAction = onOpen, onProblem }: {
-  view: BuyerOrderView; open: boolean; onOpen: () => void; onClose: () => void;
+export function BuyerOrderHead({ view, standing, refundOpen = false, refundOffered = false, open, onOpen, onClose, onAction = onOpen, onProblem, onWasThere }: {
+  view: BuyerOrderView; open: boolean; onOpen: () => void; onClose: () => void; /** FTU-0802: "I was there" under the rebook line opens the card's problem form; FTU-1145: so does "I didn't get it" once the seller says it changed hands. */ onWasThere?: () => void;
   /** DEC-248: inside the 24 hours to check it, "Something wrong?" opens Details at Ask for a refund. */
   onProblem?: () => void;
   /** F366 (rest): a refund still being worked out; the step bar ends on "Refund asked", never "Done". */
@@ -503,6 +503,7 @@ export function BuyerOrderHead({ view, standing, refundOpen = false, refundOffer
       {/* Q2630: a refunded order did not go ahead, so no step bar stopped at "Paid" as if it were still in progress. */}
       {!view.facts.cancelled && <OrderSteps facts={view.facts} refundOpen={refundOpen} refundOffered={refundOffered} />}
       <NextStep value={standing ? { who: "info", text: standing } : view.next} className="!text-ds-14" />
+      {onWasThere && !standing && ((view.facts.rebook && orderStepAt(view.facts) === 0) || view.facts.sellerConfirmed) && !view.facts.problem && !view.facts.cancelled && !view.facts.done && <Button type="button" variant="link" size="sm" className="px-0 text-sm font-semibold underline decoration-current underline-offset-2 text-[color:inherit]" onClick={onWasThere} {...(view.facts.sellerConfirmed ? { "data-not-got": "" } : { "data-was-there": "" })}>{t(view.facts.sellerConfirmed ? "dbuy.nx.notGot" : "dbuy.nx.wasThere")}</Button>}
       {/* FTU-1163: the tracker's "Helpr found" step, said once in plain words until the item is picked up. */}
       {view.facts.handover === "delivery" && !view.facts.cancelled && !view.facts.done && orderStepAt(view.facts) <= 1 && <p className="text-ds-12 text-muted-foreground" data-helpr-explained="">{t("dbuy.q4.helprIs")}</p>}
       {lone ? (

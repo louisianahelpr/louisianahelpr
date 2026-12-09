@@ -582,7 +582,7 @@ describe("Declutter location ask", () => {
     const porch = r.container.querySelector("[data-card-trades]")!;
     expect(r.container.querySelector("[data-card-porch]")).toBeNull();
     expect(how.textContent).toBe("Lightly used · 5 mi");
-    expect(porch.textContent).toBe("Trades OK");
+    expect(porch.textContent).toBe("Open to trades");
     for (const el of [porch, porch.closest("[data-photo-tags]")!]) expect(el.className).not.toMatch(/(^|\s)(hidden|lg:|sm:|md:)/);
     // Owner 11-14 (Depop/Vinted item 8): two text lines on a phone, so the meta line is hidden below lg and shown from it.
     expect(how.className.split(/\s+/)).toEqual(expect.arrayContaining(["hidden", "lg:flex"]));

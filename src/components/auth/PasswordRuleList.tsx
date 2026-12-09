@@ -25,9 +25,12 @@ export function PasswordRuleList({ password }: { password: string }) {
   // region stays mounted so a screen reader hears the rules still left, and hears when none are.
   const unmet = PASSWORD_RULES.filter((r) => !r.test(password));
   return (
-    <div className="grid" data-password-rules-block="">
+    <div data-password-rules-block="">
+    {/* V-068: a heading and one rule per line. Invisible, not gone, once every rule is met, so the form does not move. */}
+    <p aria-hidden className={`mb-1 text-ds-13 font-medium text-foreground${unmet.length > 0 ? "" : " invisible"}`} data-password-rules-heading="">{t("pw.needsHeading")}</p>
+    <div className="grid">
       {/* The sizer: every rule, invisible, so the cell is always as tall as the full list at this width and language. */}
-      <div aria-hidden className="invisible col-start-1 row-start-1 flex flex-wrap gap-x-3 gap-y-1" data-password-rules-sizer="">
+      <div aria-hidden className="invisible col-start-1 row-start-1 flex flex-col gap-y-1" data-password-rules-sizer="">
         {PASSWORD_RULES.map((r) => (
           <span key={r.needKey} className={`${ROW} after:content-[attr(data-w)]`} data-w={t(r.needKey, { n: PASSWORD_MIN_LENGTH })}>{DOT}</span>
         ))}
@@ -38,7 +41,7 @@ export function PasswordRuleList({ password }: { password: string }) {
         {/* F219 (audit 11-10): the rules were written twice, a sentence and this checklist; the sentence stays as the
             list's label for a screen reader and the checklist is the one visible copy. */}
         {unmet.length > 0 ? (
-          <ul className="flex flex-wrap gap-x-3 gap-y-1" aria-label={hint}>
+          <ul className="flex flex-col gap-y-1" aria-label={hint}>
             {unmet.map((r) => (
               // Design audit 11-17 #30: 13px (was 11). Audit 11-30 #2: a dot, not a check (the row is unmet).
               <li key={r.needKey} data-rule-met="false" className={`${ROW} text-muted-foreground`}>
@@ -55,6 +58,7 @@ export function PasswordRuleList({ password }: { password: string }) {
           </p>
         )}
       </div>
+    </div>
     </div>
   );
 }

@@ -1,7 +1,13 @@
 /**
  * Board 163 / Q2265: the quick tags a Declutter review may carry, per side. The server's list is
  * declutter_review_tags_for (migration 20261021023530); src/lib/declutter/reviewTags.test.ts pins the two equal.
+ * DEC-503 (Q4-34): the words a member reads come from dcr.tag.<tag> (enDeclReview / esDeclReview), so a Spanish reader
+ * reads them in Spanish; the English here stays the list's own record.
  */
+import { t } from "@/lib/i18n/language";
+import type { MsgKey } from "@/lib/i18n/en";
+import "@/lib/i18n/enDeclReview";
+
 export const REVIEW_TAGS = {
   /** The buyer, about the seller. */
   buyer: [
@@ -23,7 +29,7 @@ const LABEL: Record<string, string> = Object.fromEntries([...REVIEW_TAGS.buyer, 
 
 /** The words for a tag a reviewer on `side` chose; unknown tags have none (never shown raw). */
 export function reviewTagLabel(tag: string): string | null {
-  return LABEL[tag] ?? null;
+  return LABEL[tag] ? t(`dcr.tag.${tag}` as MsgKey) : null;
 }
 
 /** The most-given tags across reviews, most first, ties by the list order; at most `max`. */
@@ -34,5 +40,5 @@ export function topReviewTags(tagLists: readonly (readonly string[] | null | und
   return [...counts.entries()]
     .sort((a, b) => b[1] - a[1] || order.indexOf(a[0]) - order.indexOf(b[0]))
     .slice(0, max)
-    .map(([tag, count]) => ({ tag, label: LABEL[tag], count }));
+    .map(([tag, count]) => ({ tag, label: reviewTagLabel(tag) ?? LABEL[tag], count }));
 }

@@ -25,24 +25,42 @@ import { ListRow } from "@/components/ui/ListRow";
 import { ICON_STROKE_PX } from "@/lib/iconWeight";
 import { useStartPicks, type StartPick } from "@/components/tour/startPicks";
 import { ChecklistProgress } from "./ChecklistProgress";
-import { JOB_ALERTS_PATH, SKILLS_FOCUS_PATH } from "./FirstJobHome";
+import { JOB_ALERTS_PATH, SKILLS_FOCUS_PATH, useJobsNearYou } from "./FirstJobHome";
+import { readTourSeen, TOUR_SEEN_EVENT } from "@/components/tour/tourSeen";
 import "@/lib/i18n/enHome";
 import "@/lib/i18n/enNewMember";
 import { useLanguage } from "@/lib/i18n/language";
+import type { MsgKey } from "@/lib/i18n/en";
 
 // FTU-0095: the saved state lives in getStartedState.ts so Customize can bring a hidden guide back.
 export { getStartedKey } from "./getStartedState";
 
-type GuideStepKey = "apply" | "skills" | "post" | "list" | "save" | "photo" | "town" | "alerts";
-interface GuideFacts { applied: boolean; posted: boolean; listed: boolean; saved: boolean; photo: boolean; town: boolean; alertsOn: boolean; skills: boolean }
+type GuideStepKey = "tour" | "apply" | "skills" | "post" | "list" | "shop" | "save" | "photo" | "town" | "alerts";
+interface GuideFacts { applied: boolean; posted: boolean; listed: boolean; saved: boolean; bought: boolean; photo: boolean; town: boolean; alertsOn: boolean; skills: boolean; tourSeen: boolean }
+/** Fix queue Q3-05: `tour` puts "Take a quick tour" first (FTU-0106); `shop` adds "Find a deal on Declutter" (FTU-0070),
+ *  led with when `fewJobs` (fewer than 3 open jobs) and the member made no start picks. */
+export interface GuideOpts { tour?: boolean; shop?: boolean; fewJobs?: boolean }
+/** FTU-0068 / V-084: the plain line under a step, so "apply" (earn), "list" (sell) and "post" (hire) read apart. */
+const SUB: Partial<Record<GuideStepKey, MsgKey>> = { tour: "home.gs.tourSub", apply: "home.gs.applySub", skills: "home.gs.skillsSub", list: "home.gs.listSub", shop: "home.gs.shopSub", post: "home.gs.postSub" };
+/** The fewest open jobs (statewide read) for jobs to lead Get started; under it the buying step leads (FTU-0070). */
+const FEW_JOBS = 3;
 
 /** The steps for these picks, in order: the picked ones first (in the picker's order), then photo and alerts. */
-export function guideSteps(picks: StartPick[], declutterOpen: boolean, alertsOff: boolean | null = null, noTown = false): GuideStepKey[] {
+export function guideSteps(picks: StartPick[], declutterOpen: boolean, alertsOff: boolean | null = null, noTown = false, opts: GuideOpts = {}): GuideStepKey[] {
   const by: Record<StartPick, GuideStepKey> = { earn: "apply", hire: "post", sell: "list", deal: "save" };
   const chosen = (picks.length ? picks : (["earn", "sell", "hire"] as StartPick[]))
     .filter((p) => declutterOpen || (p !== "sell" && p !== "deal"))
     .map((p) => by[p]);
-  const out: GuideStepKey[] = chosen.length ? chosen : ["apply", "post"];
+  let out: GuideStepKey[] = chosen.length ? chosen : ["apply", "post"];
+  // FTU-0070 (fix queue Q3-05): buyers had no step. With almost no open jobs, a member with no picks starts where the
+  // real supply is: shop, list, then apply and post.
+  if (opts.shop && declutterOpen && !out.includes("save")) {
+    if (opts.fewJobs && picks.length === 0) out = ["shop", ...out.filter((k) => k === "list"), ...out.filter((k) => k !== "list")];
+    else {
+      const list = out.indexOf("list");
+      out.splice(list >= 0 ? list + 1 : out.length, 0, "shop");
+    }
+  }
   // FTU-0074 (fix queue 12-03): "Pick what you can do" right after "Apply to your first job". FirstJobHome's own skills
   // step is hidden while this guide shows, so without it a new member never met the step (Find a Helpr lists only
   // members who show skills).
@@ -56,10 +74,14 @@ export function guideSteps(picks: StartPick[], declutterOpen: boolean, alertsOff
   // FTU-0073 (audit 12-03): alerts are on by default (20260911201653), so the step is only for a member who turned
   // them off. Listing it for everyone opened the card on a struck-through chore the member never did ("1 of 5").
   if (alertsOff === true && (picks.length === 0 || picks.includes("earn"))) out.push("alerts");
+  // FTU-0106 (fix queue Q3-05): the tour was only behind Help's "Take the tour again"; a new member meets it first here.
+  if (opts.tour) out.unshift("tour");
   return out;
 }
 
 const DONE: Record<GuideStepKey, (f: GuideFacts) => boolean> = {
+  tour: (f) => f.tourSeen,
+  shop: (f) => f.saved || f.bought,
   apply: (f) => f.applied,
   skills: (f) => f.skills,
   post: (f) => f.posted,
@@ -71,9 +93,9 @@ const DONE: Record<GuideStepKey, (f: GuideFacts) => boolean> = {
 };
 
 /** The member's real rows behind each tick: head counts only (RLS: a member reads their own). */
-function useGuideFacts(userId: string | undefined, enabled: boolean) {
+function useGuideFacts(userId: string | undefined, enabled: boolean, shop: boolean) {
   return useQuery({
-    queryKey: ["home", "get-started", userId],
+    queryKey: ["home", "get-started", userId, shop],
     enabled: enabled && !!userId,
     queryFn: async () => {
       const id = userId!;
@@ -85,7 +107,9 @@ function useGuideFacts(userId: string | undefined, enabled: boolean) {
         supabase.from("declutter_watchlist").select("item_id", head).eq("user_id", id),
       ]);
       const n = (r: { count: number | null; error: { message: string } | null; status: number }) => unwrap({ data: r.count, error: r.error, status: r.status }) ?? 0;
-      return { applied: n(apps) > 0, posted: n(posted) > 0, listed: n(listed) > 0, saved: n(saved) > 0 };
+      // FTU-0070: the buying step also ticks on a paid Declutter order (asked only while that step shows).
+      const bought = shop ? n(await supabase.from("declutter_orders").select("id", head).eq("buyer_id", id).not("paid_at", "is", null)) > 0 : false;
+      return { applied: n(apps) > 0, posted: n(posted) > 0, listed: n(listed) > 0, saved: n(saved) > 0, bought };
     },
   });
 }
@@ -99,7 +123,11 @@ function useFirstJobReadFailed(userId: string | undefined): boolean {
   );
 }
 
-export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoSrc, hasSkills = false, alertsOff, noTown = false }: {
+export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoSrc, hasSkills = false, alertsOff, noTown = false, tour = false, shop = false }: {
+  /** FTU-0106: "Take a quick tour" leads the list (Home passes it). */
+  tour?: boolean;
+  /** FTU-0070: the buying step, ordered by how many open jobs there are (Home passes it). */
+  shop?: boolean;
   userId: string | undefined;
   /** FTU-0074: the profile lists what they can do (profiles.skills is not empty). */
   hasSkills?: boolean;
@@ -137,7 +165,17 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoS
   }, [userId]);
   const recent = !!state && Date.now() - state.startedAt < GUIDE_DAYS * 86_400_000;
   const shown = !!userId && !state?.dismissed && (fresh || recent);
-  const facts = useGuideFacts(userId, shown);
+  const facts = useGuideFacts(userId, shown, shop && declutterOpen);
+  // FTU-0070: the same open-jobs read as the strip under the guide (one cached query).
+  const near = useJobsNearYou(shown && shop && declutterOpen);
+  const fewJobs = (near.data?.length ?? 0) < FEW_JOBS;
+  const [tourSeen, setTourSeen] = useState(() => readTourSeen(userId));
+  useEffect(() => {
+    setTourSeen(readTourSeen(userId));
+    const sync = () => setTourSeen(readTourSeen(userId));
+    window.addEventListener(TOUR_SEEN_EVENT, sync);
+    return () => window.removeEventListener(TOUR_SEEN_EVENT, sync);
+  }, [userId]);
   // FTU-0078 (audit 12-03): Home's first-job read (alertsOff) failing left it null for good, and the placeholder below
   // with it. Its query's own state says when it has failed; then alerts count as on (their default). Read from the
   // cache, never observed: a disabled observer would put a forever-pending query there, and Home's top waits on that
@@ -145,7 +183,7 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoS
   const firstJobFailed = useFirstJobReadFailed(userId);
   const photoShows = useAvatarShowsPhoto(photoSrc);
   const alertsKnown = alertsOff !== null || firstJobFailed;
-  const keys = useMemo(() => guideSteps(picks, declutterOpen, alertsOff, noTown), [picks, declutterOpen, alertsOff, noTown]);
+  const keys = useMemo(() => guideSteps(picks, declutterOpen, alertsOff, noTown, { tour, shop, fewJobs }), [picks, declutterOpen, alertsOff, noTown, tour, shop, fewJobs]);
   // FTU-0095 (fix queue 12-03): an accidental Hide can be taken back on the spot.
   const [justHid, setJustHid] = useState(false);
 
@@ -166,14 +204,16 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoS
       </p>
     );
   }
-  if (facts.isPending || !alertsKnown) {
+  if (facts.isPending || !alertsKnown || (shop && declutterOpen && near.isPending)) {
     // Hold the checklist's own height while its reads are out, so the strips below never move when it lands.
     return <div data-get-started-loading="" aria-hidden className="px-1" style={{ minHeight: 40 + 44 * keys.length }} />;
   }
   // A failed count read draws the checklist anyway, that step not done yet (FTU-0078): never a blank box with no words.
-  const read = facts.data ?? { applied: false, posted: false, listed: false, saved: false };
-  const f: GuideFacts = { ...read, photo: hasPhoto && (photoSrc === undefined || photoShows), town: !noTown, alertsOn: alertsOff !== true, skills: hasSkills };
+  const read = facts.data ?? { applied: false, posted: false, listed: false, saved: false, bought: false };
+  const f: GuideFacts = { ...read, tourSeen, photo: hasPhoto && (photoSrc === undefined || photoShows), town: !noTown, alertsOn: alertsOff !== true, skills: hasSkills };
   const go: Record<GuideStepKey, () => void> = {
+    tour: () => navigate("/home?tour=1"), // TourReplayHost opens the coach marks
+    shop: () => navigate("/declutter"),
     apply: () => navigate("/jobs"),
     skills: () => navigate(SKILLS_FOCUS_PATH),
     post: gate.gate("post", () => navigate("/post-job")),
@@ -210,7 +250,7 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoS
                   </span>
                   <span className={`min-w-0 flex-1 ${s.done ? "text-muted-foreground line-through" : "font-semibold text-foreground"}`}>
                     {s.label}
-                    {s.key === "skills" && !s.done && <span data-checklist-step-sub="" className="block text-ds-13 font-normal text-muted-foreground">{t("home.gs.skillsSub")}</span>}
+                    {SUB[s.key] && !s.done && <span data-checklist-step-sub="" className="block text-ds-13 font-normal text-muted-foreground">{t(SUB[s.key]!)}</span>}
                     {s.done && <span className="sr-only"> · {t("home.gs.done")}</span>}
                   </span>
                   {!s.done && <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}

@@ -16,13 +16,14 @@ import { Popover, PopoverTrigger, PopoverContent, PopoverPortal, PopoverAnchor, 
 import { AnchoredPanelHeader, AnchoredPanelSegmented, screenPanelContentClass, screenPanelContentProps } from "@/components/ui/anchoredPanel";
 import PullToRefreshWrapper from "@/components/PullToRefreshWrapper";
 import type { Notification, Filter } from "@/components/notificationPanel/types";
-import { timeAgo, foldByJob } from "@/components/notificationPanel/notificationPanelHelpers";
+import { timeAgo, foldByJob, plainNoticeWords, plainNoticeTitle } from "@/components/notificationPanel/notificationPanelHelpers";
 import { NotificationLeading } from "@/components/notificationPanel/NotificationLeading";
 import { JobFoldToggle } from "@/components/notificationPanel/JobFoldToggle";
 import { DaySection } from "@/components/notificationPanel/DaySection";
 import { NotificationTrigger } from "@/components/notificationPanel/NotificationTrigger";
 import { NotificationMessage } from "@/components/notificationPanel/NotificationMessage";
-import { quickActionFor } from "@/components/notificationPanel/quickActions";
+import { quickActionFor, CHOOSE_PICKUP_LABEL, SET_UP_PAYOUTS_LABEL } from "@/components/notificationPanel/quickActions";
+import { PayoutSetupPillGate } from "@/components/notificationPanel/PayoutSetupPillGate";
 import type { NotificationPanelModel } from "./NotificationPanel";
 import { useLanguage } from "@/lib/i18n/language";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
@@ -77,7 +78,9 @@ export function NotificationPanelView({
   // F260q (owner 11-11): the panel's own words in the member's language (enNotifications.ts / esNotifications.ts).
   const { t, lang } = useLanguage();
   // F260q (owner 11-11): the server writes notices in English; Spanish readers see the known shapes re-written (noticeEs.ts).
-  const say = (text: string) => (lang === "es" ? noticeInSpanish(text) : text);
+  const say = (text: string) => (lang === "es" ? noticeInSpanish(text) : plainNoticeWords(text)); // V-282: everyday words
+  // V-282: a title can read differently by its message ("Checkout closed" vs "Time ran out to pay"), so it has its own helper.
+  const sayTitle = (n: Notification) => (lang === "es" ? noticeInSpanish(n.title) : plainNoticeTitle(n.title, n.message));
   // Polish audit 11-27 #13: the Inbox list's end clears the floating dock where it is painted (hidden on the desktop
   // website), as the tab panel's own padding did before the list became the page's one scroll.
   const isWebDesktop = useIsWebDesktop();
@@ -384,7 +387,7 @@ export function NotificationPanelView({
                                 }}
                               >
                                 {!n.read && <span className="sr-only">{t("notif.unreadDot")}, </span>}
-                                {say(n.title)}
+                                {sayTitle(n)}
                               </p>
                               {/* Polish audit 11-27 #13: the time ends the title line (12px grey), not a line of its own. */}
                               <span data-notif-time="" className="shrink-0 self-start font-sans text-ds-12 tabular-nums" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
@@ -408,9 +411,9 @@ export function NotificationPanelView({
                               // MATCHES STORED TEXT written by Postgres (helprCancelCopy.ts says which).
                               // F486 (audit 11-10): the pill is picked in quickActions.ts, so Repost reaches only the poster.
                               const action = quickActionFor(n, destinationOf, t("notif.postAgain"), t("notif.seeApplicants"));
-                              const actions: { label: string; href: string }[] = action ? [action] : [];
+                              const actions: { label: string; href: string }[] = action ? [{ ...action, label: action.label === CHOOSE_PICKUP_LABEL ? t("notif.choosePickup") : action.label === SET_UP_PAYOUTS_LABEL ? t("notif.setUpPayouts") : action.label }] : []; // V-281
                               if (actions.length === 0) return null;
-                              return (
+                              const pills = (
                                 <div className="flex gap-1.5 mt-1.5">
                                   {actions.map((a) => (
                                     <button
@@ -434,6 +437,8 @@ export function NotificationPanelView({
                                   ))}
                                 </div>
                               );
+                              // The payout pill is an entry point to payout setup: shown only while setup is offered (PayoutSetupPillGate).
+                              return action?.label === SET_UP_PAYOUTS_LABEL ? <PayoutSetupPillGate>{pills}</PayoutSetupPillGate> : pills;
                             })()}
                             <JobFoldToggle more={more} open={openFolds.has(n.id)} onToggle={() => setOpenFolds((was) => { const next = new Set(was); if (!next.delete(n.id)) next.add(n.id); return next; })} />
                           </div>

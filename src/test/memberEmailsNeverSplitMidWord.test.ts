@@ -16,7 +16,7 @@
  * @mutate src/components/profile/DeleteAccountReauth.tsx | <span className="block font-semibold [overflow-wrap:anywhere]">{email}.</span> | <span className="font-semibold break-all">{email}</span>.
  * @mutate src/components/profile/SecurityTab.tsx | text-foreground [overflow-wrap:anywhere] mt-0.5">{email}</p> | text-foreground truncate mt-0.5">{email}</p>
  * @mutate src/components/profile/SecurityTab.tsx | onBack={onBack}\n        wrapTitle | onBack={onBack}
- * @mutate src/components/profile/TwoFactorCard.tsx | <>Required at <span className="whitespace-nowrap">sign-in.</span> Support can remove it.</> | "Required at sign-in. Support can remove it."
+ * @mutate src/components/profile/TwoFactorCard.tsx | <>Required at <span className="whitespace-nowrap">sign-in.</span> Lost your phone? Message us.</> | "Required at sign-in. Lost your phone? Message us."
  * @mutate src/pages/auth/SignupPending.tsx | {wl("fd.pend.resentLead", "If")} <span className="font-semibold [overflow-wrap:anywhere]">{prefillEmail}</span> | {wl("fd.pend.resentLead", "If")} <span className="font-semibold break-all">{prefillEmail}</span>
  */
 import { readFileSync } from "node:fs";

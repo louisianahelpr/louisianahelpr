@@ -57,6 +57,11 @@ export const READ_RPC =
  * this one". Each verified `provolatile = 'v'` on prod, 2026-09-20.
  */
 export const WRITE_RPC = new Set([
+  // 2026-12-07 (land #5169, JOB-562 fix queue 12-03 Q1-01; 20261206133653, restated 20261206143054): Admin > Jobs
+  // Remove Job / Manual Override > Cancel. plpgsql VOLATILE (no volatility keyword) SECURITY DEFINER, admin only
+  // (has_role admin first), cancels the job and writes job_fee_waivers + admin_audit_log (read from the migration;
+  // re-check provolatile = 'v' after deploy).
+  "admin_cancel_job",
   // 2026-11-21 (Santa wish links, 20261121221514): fill / dismiss one queued wish-link request; each plpgsql
   // VOLATILE SECURITY DEFINER, admin only, updating wish_link_requests. The list (admin_wish_link_requests) is
   // STABLE and sits in READ_RPC above.

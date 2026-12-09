@@ -2,7 +2,7 @@
  * Fix queue 12-03, packets Q4-29 + Q4-112 (rentalsUi, AppTopBar, ShortTour; Declutter order card). One test per
  * finding, each named by its id. Web push sheet (FTU-1575): q4-29-webpush.test.ts.
  *
- * @mutate src/components/rentals/rentalsUi.tsx |     <SectionScreen section="homes" title="Homes" globalSearch={false} search={null} showAdd={false}> |     <SectionScreen section="homes" title="Homes" globalSearch={false} search={null}>
+ * @mutate src/components/rentals/rentalsUi.tsx |     <SectionScreen section="homes" title={t("nav.homes")} globalSearch={false} search={null} showAdd={false}> |     <SectionScreen section="homes" title={t("nav.homes")} globalSearch={false} search={null}>
  * @mutate src/components/sections/SectionGateFrame.tsx | globalSearch={false} showAdd={false} | globalSearch={false}
  * @mutate src/components/sections/SectionGateFrame.tsx | const tabsBone = desktop \|\| section === "homes"; | const tabsBone = desktop;
  * @mutate src/components/rentals/rentalsUi.tsx |     <AppPage title={invite ? t("homes.gate.inviteTitle") : title} backTo={backTo}> |     <AppPage title={title} backTo={backTo}>
@@ -16,7 +16,7 @@
  * @mutate supabase/migrations/20261203231300_giveaway_reminder_title_todays_giveaway.sql |    SET title = 'Today''s giveaway', |    SET title = 'Louisiana Helpr',
  * FTU-1574's data change in real Postgres: src/test/pglite/giveawayReminders.pglite.mjs (ALL PASS applied 3x;
  * TITLE_MIGRATION=skip FAILs "every reminder's title is \"Today's giveaway\"").
- * @mutate src/components/declutter/BuyerCheckWindow.tsx | <div className="space-y-2 border-t border-border pt-3" data-check-window=""> | <div className="space-y-2 rounded-xl border border-border p-3" data-check-window="">
+ * @mutate src/components/declutter/BuyerCheckWindow.tsx | <div ref={box} className="space-y-2 border-t border-border pt-3" data-check-window=""> | <div ref={box} className="space-y-2 rounded-xl border border-border p-3" data-check-window="">
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, within } from "@testing-library/react";
@@ -110,7 +110,8 @@ describe("Q4-29: Homes while it is closed to the member", () => {
     expect(screen.getByText("Coming soon")).toBeTruthy();
     expect(screen.getByText(HOMES_OPENS_SOON_BODY)).toBeTruthy();
     expect(document.querySelector("[data-app-page]")?.getAttribute("data-back")).toBe("/rentals");
-    expect(screen.getByRole("link", { name: "Go to Home" }).getAttribute("href")).toBe("/home");
+    // FTU-0897 (fix queue Q3-08): the gate's buttons go to the two places its line names.
+    expect(screen.getByRole("link", { name: "Browse Jobs" }).getAttribute("href")).toBe("/jobs");
   });
 
   it("FTU-0899: a tenant invite link says who sent it and what to do, in words for the tenant", () => {

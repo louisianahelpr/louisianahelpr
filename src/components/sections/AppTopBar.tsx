@@ -120,6 +120,7 @@ export function AppTopBar({
   showAdd = true,
   add,
   backHome = false,
+  subtitle,
 }: {
   /** Omit on Dashboard: the logo shows instead. */
   title?: string;
@@ -151,6 +152,8 @@ export function AppTopBar({
    * the small "<- Home" link that sat on its own line above the title. Guard: src/test/declutterGuestHomeLinks1120.test.tsx.
    */
   backHome?: boolean;
+  /** FTU-0167: a line under the title row saying what the section is (SectionNewcomerSubtitle). Omitted: nothing. */
+  subtitle?: ReactNode;
 }) {
   const navigate = useNavigate();
   const { user, profile } = useCurrentUser();
@@ -237,6 +240,7 @@ export function AppTopBar({
   // says which tab you are on). A page with no search (You, a closed section) keeps its visible title row, 56px.
   // Guard: src/test/compactTopRow.test.tsx.
   return (
+    <>
     <PageTitleBar
       title={title ?? ""}
       back={back}
@@ -290,6 +294,8 @@ export function AppTopBar({
         )
       }
     />
+    {subtitle}
+    </>
   );
 }
 

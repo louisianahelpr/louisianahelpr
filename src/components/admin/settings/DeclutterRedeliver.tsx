@@ -22,7 +22,7 @@ export function DeclutterRedeliver({ problemId, fault, strike, note, busy }: {
   const redeliver = useMutation({
     mutationFn: () => adminRedeliverProblem(problemId, fault === "seller" ? "seller" : "none", fault === "seller" && strike, note),
     onSuccess: () => {
-      toast.success("Decided: it goes to another Helpr. The sale goes on.");
+      toast("Decided: it goes to another Helpr. The sale goes on.");
       void qc.invalidateQueries({ queryKey: ["declutter", "admin-problems"] });
     },
     onError: (err) => toast.error(declutterErrorMessage(err)),

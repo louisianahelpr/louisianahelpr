@@ -4,7 +4,7 @@
  * delivery), problems and refunds, and delivering, each restating the Declutter terms (TermsSection.tsx), with no fee
  * named (membersSeeNoFeeWords).
  *
- * @mutate src/pages/info/helpCenter/helpCenterContent.ts |   { label: "Declutter", desc: "Buying, selling, pickup, delivery and refunds." },\n |
+ * @mutate src/pages/info/helpCenter/helpCenterContent.ts |   { label: "Declutter", desc: "Buy and sell used household things with neighbors: pickup, delivery and refunds." },\n |
  * @mutate src/pages/info/helpCenter/helpCenterContent.ts |         q: "What if something's wrong with my item?", |         q: "Something else?",
  */
 import { describe, expect, it } from "vitest";
@@ -28,6 +28,9 @@ describe("Help has a Declutter section (AUD31-23)", () => {
       "How do I get the item?",
       "What if something's wrong with my item?",
       "Can I deliver Declutter items?",
+      // FTU-1529 (Q3-10): giveaways and trades moved here from Getting started.
+      "Can I give things away on Declutter?",
+      "Can I trade on Declutter?",
     ]);
     for (const i of section?.items ?? []) expect(i.a.length, i.q).toBeGreaterThan(80);
   });

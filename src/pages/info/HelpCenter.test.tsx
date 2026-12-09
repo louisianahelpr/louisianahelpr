@@ -269,7 +269,8 @@ describe("/help dispute answer matches the cards (VN-28)", () => {
   // for help. no link". The answer used to send a finished job to Support.
   it("says done is final and sends no one to Support about a finished job", () => {
     // F036 (owner UI audit 2026-11-09): final at the poster's approval, not at "marked done".
-    expect(disputeAnswer).toMatch(/once the person who posted the job approves it, it's final/i);
+    // FTU-0922 (Q3-10): approval ends the dispute; the one-Helpr Guarantee still applies.
+    expect(disputeAnswer).toMatch(/once the person who posted the job approves it, it can't be disputed/i);
     expect(disputeAnswer).not.toMatch(/support/i);
     expect(disputeAnswer).not.toMatch(/contact (us|our team)/i);
     // No link of any kind: no URL, no route, no email.
@@ -322,17 +323,17 @@ describe("/help Declutter shipping answers follow the switch", () => {
 // @mutate src/pages/info/helpCenter/helpCenterContent.ts | q: "What does the cancellation rate on a profile mean?", | q: "What is the cancellation rate?",
 describe("/help Common problems (F411)", () => {
   // Design audit areas 11-18 #10: Declutter's tile joined the four Jobs ones.
-  const TITLES = ["Cancel a job", "My Helpr did not show up", "I don't like the work", "I was charged too much", "My item never came", "Where's my pay?"];
+  const TITLES = ["Cancel a job", "The person I hired didn't show up", "I'm not happy with the work", "I was charged too much", "Something I bought never arrived", "Where's my pay?"];
 
   it("six cards, the finding's words, each with exactly three steps that name a real control", () => {
     expect(COMMON_PROBLEMS.map((p) => p.title)).toEqual(TITLES);
     for (const p of COMMON_PROBLEMS) expect(p.steps).toHaveLength(3);
     const steps = Object.fromEntries(COMMON_PROBLEMS.map((p) => [p.title, p.steps.join(" ")]));
     expect(steps["Cancel a job"]).toContain("Cancel job");
-    expect(steps["My Helpr did not show up"]).toContain("Report no-show");
-    expect(steps["I don't like the work"]).toContain("Something's not right");
+    expect(steps["The person I hired didn't show up"]).toContain("Report no-show");
+    expect(steps["I'm not happy with the work"]).toContain("Something's not right");
     expect(steps["I was charged too much"]).toContain("Receipts");
-    expect(steps["My item never came"]).toContain("Declutter › Buying");
+    expect(steps["Something I bought never arrived"]).toContain("Declutter › Buying");
     expect(steps["Where's my pay?"]).toContain("Jobs › Working");
   });
 
@@ -340,9 +341,11 @@ describe("/help Common problems (F411)", () => {
     const { container } = renderHelp();
     const row = container.querySelector("[data-help-common-problems]") as HTMLElement;
     expect(row).not.toBeNull();
-    // Above the first topic in document order.
+    // V-640 (Q3-10): Getting started comes first, then the row, then every other topic.
     const firstTopic = container.querySelector("#faq-getting-started")!;
-    expect(row.compareDocumentPosition(firstTopic) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(firstTopic.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const secondTopic = container.querySelector("#faq-declutter")!;
+    expect(row.compareDocumentPosition(secondTopic) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const cards = TITLES.map((t) => screen.getByRole("button", { name: t }));
     for (const c of cards) expect(c.getAttribute("aria-expanded")).toBe("false");
     expect(container.querySelectorAll("[id^='help-problem-'] li")).toHaveLength(0);

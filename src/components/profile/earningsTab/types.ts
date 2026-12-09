@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { ReadableJobRow } from "@/lib/jobColumns";
 
 // The earnings tab is fed by useProfileEarnings, which names its columns:
@@ -29,6 +30,8 @@ export interface EarningsTabProps {
   helperName: string;
   /** Q2708: true once every part of the open half is in (the page under it may draw then without a shift). */
   onSettled?: (settled: boolean) => void;
+  /** FTU-1393 (Q3-03): a failed earnings read's error, drawn under the title (it sat above the back button). */
+  sectionError?: ReactNode;
 }
 
 export interface StripePayout {

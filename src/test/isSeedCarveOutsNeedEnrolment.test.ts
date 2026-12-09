@@ -114,6 +114,9 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   create_quote_request: "tags",
   // Admin review card leaves out test sellers' listings (owner rule, 2026-10-28).
   declutter_admin_waiting_orders: "hides", // Q1-05 quiet porch (20261203201745): the admin's waiting-orders read drops a test order (is_seed or a test buyer/seller) unless the admin asks for test data; admin-only, gates no money
+  declutter_admin_flagged_sales: "hides", // DEC-569 Q1-05 (20261207102543): the admin's "Sales waiting on a check" drops a test order (is_seed or a test buyer/seller) unless the admin asks for test data; admin-only, gates no money
+  declutter_admin_flagged_sale_to_problem: "tags", // DEC-569 Q1-05 (20261207102543): the system problem row copies its order's is_seed; admin-only, opens a problem, records no refund
+  declutter_admin_orders: "hides", // DEC-570 Q1-05 (20261207103238): Find an order drops a test order (is_seed or a test buyer/seller) unless the admin asks for test data; admin-only, read only, gates no money
   declutter_alert_held_listing: "alerts", // Q1-05 held listings (20261203191654): a test listing never raises the held-listing admin alert
   declutter_alert_overdue_checks: "alerts", // check-sweep follow-up (20261101042045): a test listing never raises the overdue-check admin alert
   declutter_decline_listed_for_me: "alerts", // list-for-seller (20261101034159): a test seller's decline never notifies a real Helpr
@@ -222,6 +225,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   declutter_take_item: "hides",
   declutter_trade_rows_seed: "tags",
   declutter_visible_reviews: "hides",
+  declutter_review_notify_reviewee: "hides", // Q4-34 DEC-496 (20261208040000): a seed review or order tells nobody; notice only
   declutter_wanted_browse: "hides",
   declutter_wanted_for_answer: "hides", // 20261206172031 (Q1-26 DEC-414): a test post or a test listing hidden from the other side reads as no post
   declutter_wanted_pairs: "hides",
@@ -337,6 +341,8 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   shop_custom_requests_seed_from_parties: "tags", // 20261106202917 (Shops custom orders): a request with a test account or test shop is seed data
   shop_permit_expiry_reminders: "hides", // SHO-426 (20261204072233): a test shop's permit gets no expiry reminder (NOT p.is_seed); a notice only, no money
   shop_refund_sweep: "alerts",
+  shop_permit_sent_tell_admins: "alerts", // SHO-449 (20261208005306): a test shop's permit never tells the admins (NEW.is_seed / shops.is_seed); a notice only, no money
+  shop_sos_number_sent_tell_admins: "alerts", // SHO-449 (20261208005306): a test shop's Secretary of State number never tells the admins (NEW.is_seed); a notice only, no money
   shop_handover_sweep: "alerts", // 20261105182903 (Shops H5): a test order gets no held-money nudge and no 60-day admin alert; no money moves in that loop
   shop_rows_seed_from_owner: "tags",
   shop_state_ok: "hides",
@@ -344,6 +350,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   shop_state_ok_for: "hides", // SHO-002 (20261203154420): shop_state_ok for the chat RPCs; a test shop stays hidden unless seed_hidden_for(viewer) is false (an enrolled test account); gates no money
   shops_admin_queue: "tags",
   shops_admin_paperwork: "tags", // 20261110195956 (Q1952): each permit / registration row says is_seed; the admin card drops them
+  shops_admin_directory: "hides", // SHO-444 (fix queue 12-03 Q2-05, 20261207121604): the admin shop/order directory leaves out test shops, orders and members, and each row still says is_seed; admin-only, read-only, gates no money
   shops_submit_permit: "tags", // 20261110195956 (Q1952): the permit copies its shop's is_seed
   shops_request_order: "tags",
   shops_request_digital_order: "tags", // 20261108185110 (Shops digital downloads): the order line copies its order's is_seed

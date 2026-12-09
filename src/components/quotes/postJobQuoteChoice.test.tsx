@@ -15,7 +15,7 @@
  * "Get quotes" greyed and marked Coming soon; a tap only says so, never the quote form or its RPC.
  * @mutate src/pages/post-job/FormStep.tsx |   const quotesEligible = quotesOn && quotesShape; |   const quotesEligible = quotesShape;
  * @mutate src/components/quotes/PostJobQuoteChoice.tsx |           if (v === "quotes" && quotesComingSoon) { |           if (false) {
- * @mutate src/components/quotes/PostJobQuoteChoice.tsx |             setSoonTapped(true); |             void 0;
+ * @mutate src/components/quotes/PostJobQuoteChoice.tsx |             // A tap on the greyed pill changes nothing; the line under the pills already says why.\n            return; |             void 0;
  * @mutate src/components/quotes/PostJobQuoteChoice.tsx |           quotesComingSoon\n            ? { |           false\n            ? {
  * @mutate src/pages/post-job/FormStep.tsx | quotesComingSoon={!quotesOn} | quotesComingSoon={false}
  * @mutate src/pages/post-job/FormStep.tsx |           if (!askingQuotes) return form.handleReview(e); |           return form.handleReview(e);
@@ -25,7 +25,7 @@
  * @mutate src/components/postjob/CheckoutStep.tsx | {quoteAsk ? <QuoteAskButton {...quoteAsk} underAge={underAge} /> : <> | {false ? <QuoteAskButton {...quoteAsk} underAge={underAge} /> : <>
  * @mutate src/pages/post-job/CheckoutStepView.tsx | {form.quoteReview ? <WithQuoteAsk | {false ? <WithQuoteAsk
  * @mutate src/components/quotes/PostJobQuoteChoice.tsx |           { value: "price", label: tr("postJob.f.priceSet") }, |           { value: "price", label: "Set my price" },
- * @mutate src/components/quotes/PostJobQuoteChoice.tsx |         {quotesComingSoon && soonTapped ? tr("postJob.f.quotesSoon") : tr(PRICE_MODE_NEXT[value])}\n |         \n
+ * @mutate src/components/quotes/PostJobQuoteChoice.tsx |         {quotesComingSoon ? tr("postJob.f.quotesSoonLine") : tr(PRICE_MODE_NEXT[value])}\n |         \n
  * @mutate src/lib/quotes/api.ts | export const DEFAULT_QUOTE_WINDOW: QuoteWindowHours = 48; | export const DEFAULT_QUOTE_WINDOW: QuoteWindowHours = 24;
  * @mutate src/pages/post-job/FormStep.tsx | helper={askingQuotes ? "Choose how long Helprs near you can send quotes." : | helper={askingQuotes ? "Choose how long Helprs near you can send quotes. You pay only when you book one." :
  * @mutate src/components/quotes/PostJobQuoteChoice.tsx | counter, or set your own price instead.\n | counter, or set your own price instead. Nothing is charged until you book.\n
@@ -162,7 +162,8 @@ describe("Post a job: Set a price or Get quotes", () => {
     expect(soon.querySelector("[data-quotes-coming-soon]")?.className).toMatch(/text-muted-foreground/);
     fireEvent.click(soon);
     // Said in the line under the pills (toast.info is silenced app-wide by src/lib/toastPolicy.ts).
-    expect(screen.getByText("Getting quotes from local pros is coming soon. For now, set your price.")).toBeInTheDocument();
+    // FTU-1596 / FTU-0896 (Q3-27): said from the start, calling them Helprs.
+    expect(screen.getByText("Set your price. Getting quotes from Helprs is coming soon.")).toBeInTheDocument();
     // Still Set a price: the budget and Review your post, never the quote window or its RPC.
     expect(screen.getByRole("radio", { name: "Set a price" })).toHaveAttribute("aria-checked", "true");
     expect(soon).toHaveAttribute("aria-checked", "false");
@@ -197,7 +198,7 @@ describe("Post a job: Set a price or Get quotes", () => {
     const real = screen.getByRole("radio", { name: "Get quotes" });
     expect(real).not.toHaveTextContent("Coming soon");
     fireEvent.click(real);
-    expect(screen.queryByText(/coming soon\. For now, set your price/)).toBeNull();
+    expect(screen.queryByText(/Getting quotes from Helprs is coming soon/)).toBeNull();
     expect(screen.getByRole("radio", { name: "48 hours" })).toBeInTheDocument();
   });
 

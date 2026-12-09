@@ -53,8 +53,8 @@ describe("SeriesStrip quotes the funding date, not the visit date", () => {
     // three days after the money actually leaves the poster's account.
     vi.setSystemTime(new Date("2026-09-01T12:00:00Z"));
     renderStrip({ recurrenceDays: [3], recurrenceWeeks: 6, dateNeeded: "2026-09-02" });
-    expect(screen.getByText(/next funds Sun, Sep 6/)).toBeTruthy();
-    expect(screen.queryByText(/next funds Wed, Sep 9/)).toBeNull();
+    expect(screen.getByText(/Next charge Sun, Sep 6 \(for the Wed, Sep 9 visit\)/)).toBeTruthy();
+    expect(screen.queryByText(/Next charge Wed, Sep 9/)).toBeNull();
   });
 
   it("skips a visit whose charge has already run and names the NEXT one", () => {
@@ -64,7 +64,7 @@ describe("SeriesStrip quotes the funding date, not the visit date", () => {
     // already settled.
     vi.setSystemTime(new Date("2026-09-07T12:00:00Z"));
     renderStrip({ recurrenceDays: [3], recurrenceWeeks: 6, dateNeeded: "2026-09-02" });
-    expect(screen.getByText(/next funds Sun, Sep 13/)).toBeTruthy();
+    expect(screen.getByText(/Next charge Sun, Sep 13/)).toBeTruthy();
   });
 
   it("falls back to the visit date when every remaining charge has already run", () => {
@@ -73,14 +73,14 @@ describe("SeriesStrip quotes the funding date, not the visit date", () => {
     // left to name, so the strip must not invent one.
     vi.setSystemTime(new Date("2026-09-01T12:00:00Z"));
     renderStrip({ recurrenceDays: [1, 3], recurrenceWeeks: 1, dateNeeded: "2026-08-31" });
-    expect(screen.getByText(/next visit Wed, Sep 2/)).toBeTruthy();
-    expect(screen.queryByText(/next funds/)).toBeNull();
+    expect(screen.getByText(/Next visit Wed, Sep 2/)).toBeTruthy();
+    expect(screen.queryByText(/Next charge|next funds/)).toBeNull();
   });
 
   it("says paused, not a date, when no Helpr is committed", () => {
     vi.setSystemTime(new Date("2026-09-01T12:00:00Z"));
     renderStrip({ seriesHelperCommitted: false });
-    expect(screen.getByText(/paused until a Helpr books/)).toBeTruthy();
+    expect(screen.getByText(/Paused until a Helpr is hired/)).toBeTruthy();
   });
 
   it("renders nothing for a one-off job", () => {
@@ -105,8 +105,8 @@ describe("SeriesStrip reads today on the platform's calendar (America/Chicago)",
     // charge as past and named Tue Nov 17 instead.
     vi.setSystemTime(new Date("2026-11-10T02:00:00Z"));
     renderStrip({ recurrenceDays: [5], recurrenceWeeks: 6, dateNeeded: "2026-10-30" });
-    expect(screen.getByText(/next funds Tue, Nov 10/)).toBeTruthy();
-    expect(screen.queryByText(/next funds Tue, Nov 17/)).toBeNull();
+    expect(screen.getByText(/Next charge Tue, Nov 10/)).toBeTruthy();
+    expect(screen.queryByText(/Next charge Tue, Nov 17/)).toBeNull();
   });
 });
 
@@ -123,10 +123,10 @@ describe("SeriesStrip: an ended series, and the way to end one", () => {
     // exists: Sep 9 and 16 are gaps the cron will never fund now.
     renderStrip({ recurrenceDays: [3], recurrenceWeeks: 6, dateNeeded: "2026-09-02", seriesEndedOn: "2026-09-16", canEnd: true });
     // No visit done yet (the count mock returns 0), so the total reads "1 visit" (seriesProgress, A2-C42), not 3.
-    expect(screen.getByText(/· 1 visit ·/)).toBeTruthy();
+    expect(screen.getByText(/· 1 visit$/)).toBeTruthy();
     expect(screen.queryByText(/3 visits/)).toBeNull();
-    expect(screen.getByText(/ended, no new visits/)).toBeTruthy();
-    expect(screen.queryByText(/next funds/)).toBeNull();
+    expect(screen.getByText(/Ended. No new visits/)).toBeTruthy();
+    expect(screen.queryByText(/Next charge|next funds/)).toBeNull();
     expect(screen.queryByRole("button", { name: "End series" })).toBeNull();
   });
 

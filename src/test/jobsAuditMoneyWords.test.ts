@@ -13,7 +13,7 @@
  * JOBS-27: "that share is refunded", though the card-fee part is kept (GroupJobHelpers).
  *
  * @mutate src/pages/posts/CompletionChoiceSheet.tsx |  Their pay goes out {STANDARD_PAYOUT_PHRASE}. |
- * @mutate src/components/GroupJobHelpers.tsx | open. Most of that share comes back to you after the job.` | open. That share is refunded to you after the job.`
+ * @mutate src/components/GroupJobHelpers.tsx | open. ${crewShareBack()}` | open. That share is refunded to you after the job.`
  * @mutate src/components/DisputeDialog.tsx | If nobody settles it by the deadline, Helpr support decides, and the payment stays on hold until then. | If nobody resolves or escalates it, the hold simply lapses at the deadline and the payment releases on its normal schedule.
  * @mutate src/components/job-card/NoShowDialog.tsx | Next, pick a new date so Helprs can see it again, or cancel and get your money back. | Reopen your job so you can pick another applicant.
  * @mutate src/components/dashboard/applyConfirmDialog/ApplyEarningsBreakdown.tsx | `Paid ${STANDARD_PAYOUT_PHRASE}.` | `Held securely, released when the job is marked complete.`

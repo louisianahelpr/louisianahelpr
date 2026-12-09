@@ -30,6 +30,12 @@
  * @mutate src/components/whatNext/HelperDoneWhatNext.tsx |         ...payoutSetupStep(payoutPending), |
  * @mutate src/pages/jobs/jobPage/usePosterFinish.tsx |     estimated_hours: job.estimated_hours ?? null, |     estimated_hours: null,
  * @mutate src/pages/jobs/jobPage/useJobPage.ts | no_show_reported_at, estimated_hours"; | no_show_reported_at";
+ *
+ * FTU-0359 (12-09): someone looking at an open job reads the sheet's facts on the page too (Closes / Starts, open crew
+ *   spots, who can apply, urgent) and can Save it with the same bookmark and saved list as Browse.
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | {seriesSummary(job)}</FactRow>}{!isHired && !isPoster && <OpenJobFacts job={job} />} | {seriesSummary(job)}</FactRow>}
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | {!isPoster && !isHired && job.status === "open" && <SaveJobControl jobId={job.id} userId={userId} />} |
+ * @mutate src/pages/jobs/jobPage/useJobPage.ts | recurrence_end_date, crew_spots_open, credential_tier, is_urgent"; | recurrence_end_date, crew_spots_open";
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -38,11 +44,14 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { JobPageRow } from "@/pages/jobs/jobPage/useJobPage";
+import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
 import { todayLocalISO } from "@/lib/dateUtils";
 
 const POSTER = "11111111-1111-1111-1111-111111111111";
 const HELPR = "22222222-2222-2222-2222-222222222222";
-const today = todayLocalISO();
+// The job's day in Central (job days resolve there, src/test/helpers/jobLocalDate.ts): a device-local today was a
+// future day on CI (UTC) every evening from 6 PM Central, so "the start passed" did not hold.
+const today = jobLocalDateISO();
 const JOB = vi.hoisted(() => ({} as Record<string, unknown>));
 const S = vi.hoisted(() => ({ me: "", isPoster: true, party: true, profile: null as Record<string, unknown> | null, app: null as Record<string, unknown> | null }));
 const base = (): Record<string, unknown> => ({
@@ -59,7 +68,7 @@ const base = (): Record<string, unknown> => ({
 vi.mock("@/integrations/supabase/client", () => {
   const build = () => {
     const b: Record<string, unknown> = {};
-    for (const m of ["select", "eq", "not", "in", "order", "limit", "is", "or", "neq", "gt", "gte", "lt", "lte", "range", "filter", "match"]) b[m] = () => b;
+    for (const m of ["select", "eq", "not", "in", "order", "limit", "is", "or", "neq", "gt", "gte", "lt", "lte", "range", "filter", "match", "upsert", "delete"]) b[m] = () => b;
     b.maybeSingle = async () => ({ data: null, error: null });
     b.single = async () => ({ data: null, error: null });
     b.then = (res: (v: unknown) => void) => res({ data: [], error: null, count: 0 });
@@ -167,18 +176,16 @@ describe("Q3-33 poster", () => {
   });
 
   it("FTU-0381: a job past its scheduled end by the stalled grace leads with Mark done and release", async () => {
-    const past = new Date(Date.now() - 3 * 86_400_000);
-    renderPage("poster", { date_needed: todayLocalISO(past) });
+    renderPage("poster", { date_needed: jobLocalDateISO(-3) });
     const { row } = await waitFor(() => { const r = rowAndMenu(); expect(r.row).toContain("Mark done and release"); return r; });
     expect(row[row.length - 1]).toBe("Mark done and release");
   });
 
   it("FTU-0381: a job whose estimated hours run past now is not stuck yet: the release stays in More options", async () => {
     // The same three-days-ago job as above leads with the release; 200 estimated hours put its end days ahead.
-    const past = new Date(Date.now() - 3 * 86_400_000);
     // The page's party read carries the column (the reads are stubbed here).
     expect(readFileSync(resolve(__dirname, "../../pages/jobs/jobPage/useJobPage.ts"), "utf8")).toMatch(/const PARTY_COLUMNS =[^;]*\bestimated_hours\b/);
-    renderPage("poster", { date_needed: todayLocalISO(past), estimated_hours: 200 });
+    renderPage("poster", { date_needed: jobLocalDateISO(-3), estimated_hours: 200 });
     await waitFor(() => expect(document.querySelector("[data-job-row]")).toBeTruthy());
     const { row, menu } = rowAndMenu();
     expect(row).not.toContain("Mark done and release");
@@ -188,7 +195,9 @@ describe("Q3-33 poster", () => {
 
 describe("Q3-33 hired Helpr", () => {
   it("FTU-1737 FTU-0514: before I'm on my way, Message sits beside the step (no Open in Jobs); More options has Directions and Running late", async () => {
-    renderPage("helpr", { status: "accepted", helper_on_the_way_at: null, helper_arrived_at: null, poster_confirmed_arrival_at: null, poster_confirmed_working_at: null, start_time: "23:59" });
+    // Running late reads the device's own today (canSayLate: todayLocalISO, as ConfirmedSection does), so these two
+    // Helpr cases date the job on the device's day; 23:59 Central that day is still ahead in any zone at or east of it.
+    renderPage("helpr", { status: "accepted", helper_on_the_way_at: null, helper_arrived_at: null, poster_confirmed_arrival_at: null, poster_confirmed_working_at: null, start_time: "23:59", date_needed: todayLocalISO() });
     await waitFor(() => expect(document.querySelector("[data-job-row]")).toBeTruthy());
     const { row, menu } = rowAndMenu();
     expect([...row, ...menu]).not.toContain("Open in Jobs");
@@ -199,7 +208,7 @@ describe("Q3-33 hired Helpr", () => {
   });
 
   it("FTU-0514: once on the way, More options has Report a problem (the dispute dialog) and Directions", async () => {
-    renderPage("helpr", { status: "accepted", helper_arrived_at: null, poster_confirmed_arrival_at: null, poster_confirmed_working_at: null, start_time: "23:59" });
+    renderPage("helpr", { status: "accepted", helper_arrived_at: null, poster_confirmed_arrival_at: null, poster_confirmed_working_at: null, start_time: "23:59", date_needed: todayLocalISO() });
     await waitFor(() => expect(document.querySelector("[data-job-row]")).toBeTruthy());
     const { menu } = rowAndMenu();
     expect(menu).toEqual(expect.arrayContaining(["Directions", "Running late", "Report a problem"]));
@@ -349,5 +358,51 @@ describe("Q3-33 guest page and words", () => {
     expect(`${enPublic["pub.job.guestIntro"]}${esPublic["pub.job.guestIntro"]}`).not.toMatch(/—/);
     expect(enPublic["pub.job.payTakeHome"]).toBe("What you take home for this job.");
     expect(esPublic["pub.job.payTakeHome"]).toBe("Lo que usted recibe por este trabajo.");
+  });
+});
+
+describe("Q3-33 FTU-0359: the page shows the sheet's facts", () => {
+  const open = { status: "open", helper_id: null, helper_confirmed_at: null, helper_on_the_way_at: null, helper_arrived_at: null, poster_confirmed_arrival_at: null, poster_confirmed_working_at: null, start_time: "09:00", date_needed: "2033-01-10" };
+  const factsOf = () => Object.fromEntries([...document.querySelectorAll("[data-job-facts] [data-job-fact]")].map((r) => [r.querySelector("dt")?.textContent, r.querySelector("dd")?.textContent]));
+
+  it("FTU-0359: an open crew job shows Closes, open spots, who can apply and urgent, and a Save bookmark", async () => {
+    const closes = new Date(Date.now() + 2 * 86_400_000 + 3_600_000).toISOString();
+    renderPage("stranger", { ...open, expires_at: closes, is_group_job: true, helpers_needed: 3, crew_spots_open: 2, credential_tier: 2, is_urgent: true });
+    await screen.findByRole("button", { name: "Apply" });
+    const facts = factsOf();
+    expect(facts.Closes).toBe("2 days left");
+    expect(facts.Helprs).toBe("2 spots open");
+    expect(facts["Who can apply"]).toBe("Licensed pros only");
+    expect(facts.Urgent).toBe("Pays a bonus on top of the price");
+    const save = await screen.findByRole("button", { name: "Save job" });
+    expect(save.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(save);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Unsave job" }).getAttribute("aria-pressed")).toBe("true"));
+  });
+
+  it("FTU-0359: a plain job shows none of the extra rows; the hired Helpr and the poster get no Save", async () => {
+    renderPage("stranger", { ...open });
+    await screen.findByRole("button", { name: "Apply" });
+    expect(Object.keys(factsOf())).toEqual(["When", "Where"]);
+    cleanup();
+    renderPage("helpr", {});
+    await waitFor(() => expect(document.querySelector("[data-job-facts]")).not.toBeNull());
+    expect(screen.queryByRole("button", { name: "Save job" })).toBeNull();
+    cleanup();
+    renderPage("poster", { ...open, expires_at: new Date(Date.now() + 86_400_000 * 5).toISOString() });
+    await waitFor(() => expect(document.querySelector("[data-job-facts]")).not.toBeNull());
+    expect(screen.queryByRole("button", { name: "Save job" })).toBeNull();
+    expect(document.querySelector("[data-job-closes]")).toBeNull();
+  });
+
+  it("FTU-0359: the page reads the browse row's close, credential and urgent columns, and the words are in both languages with no em dash", () => {
+    const src = readFileSync(resolve(__dirname, "../../pages/jobs/jobPage/useJobPage.ts"), "utf8");
+    expect(src).toContain("recurrence_end_date, crew_spots_open, credential_tier, is_urgent\";");
+    const keys = ["jw.page.closesRow", "jw.page.startsRow", "jw.page.helprsRow", "jw.page.spotOpen", "jw.page.spotsOpen", "jw.page.helprsNeeded", "jw.page.whoCanApply", "jw.page.licensedPros", "jw.page.licensedInsured", "jw.page.urgentRow", "jw.page.urgentValue", "jw.page.saveJob", "jw.page.unsaveJob"] as const;
+    for (const k of keys) {
+      expect(enJobWorking[k], k).toBeTruthy();
+      expect(esJobWorking[k], k).toBeTruthy();
+      expect(`${enJobWorking[k]}${esJobWorking[k]}`).not.toMatch(/—/);
+    }
   });
 });

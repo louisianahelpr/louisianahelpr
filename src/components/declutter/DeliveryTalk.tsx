@@ -19,15 +19,18 @@ import "@/lib/i18n/enDeclDeliver";
 const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
 const WHO: Record<TalkSide, "ddw.talk.helpr" | "ddw.talk.buyer" | "ddw.talk.seller"> = { helpr: "ddw.talk.helpr", buyer: "ddw.talk.buyer", seller: "ddw.talk.seller" };
 
-/** `label`: the paused live map names the Helpr ("Message Yusef"); the same delivery chat either way. */
+/** FTU-0981: the button says who is in this chat (all three people), so it never reads like the order's two-person chat. */
+const TALK_LABEL: Record<TalkSide, "ddw.talk.btnBuyer" | "ddw.talk.btnSeller" | "ddw.talk.btnHelpr"> = { buyer: "ddw.talk.btnBuyer", seller: "ddw.talk.btnSeller", helpr: "ddw.talk.btnHelpr" };
+
+/** `side`: whose card it sits on (the label names the other two). `label` overrides it. */
 /** `quiet` (DEC-215): a text button in the seller card's one row of secondary actions. */
-export function DeliveryTalkButton({ taskId, label, quiet = false }: { taskId: string; label?: string; quiet?: boolean }) {
+export function DeliveryTalkButton({ taskId, side, label, quiet = false }: { taskId: string; side?: TalkSide; label?: string; quiet?: boolean }) {
   useLanguage();
   const [open, setOpen] = useState(false);
   return (
     <>
       {/* Area 06 M11 (11-18): the same size as the order card's Message button beside it (they were mismatched). */}
-      <Button type="button" variant={quiet ? "link" : "outline"} size="sm" className={quiet ? "px-0 text-ds-14 font-semibold" : "rounded-full"} onClick={() => setOpen(true)}>{label ?? tr("ddw.talk.title")}</Button>
+      <Button type="button" variant={quiet ? "link" : "outline"} size="sm" className={quiet ? "px-0 text-ds-14 font-semibold" : "rounded-full"} onClick={() => setOpen(true)}>{label ?? (side ? tr(TALK_LABEL[side]) : tr("ddw.talk.title"))}</Button>
       {open && <DeliveryTalkSheet taskId={taskId} onClose={() => setOpen(false)} />}
     </>
   );

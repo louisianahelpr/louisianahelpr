@@ -6,6 +6,7 @@
  *   SHO-443           src/test/pglite/shopsHeldItemRingsAdminBell.pglite.mjs
  *   SHO-441           src/test/pglite/shopsGaveUpPayoutsSettleByHand.pglite.mjs
  *   SHO-442           src/test/pglite/shopsAdminQueueHelprPhotos.pglite.mjs (the Helpr's photos in shops_admin_queue)
+ *   SHO-020           src/test/pglite/shopsBrowsePhotoRefs.pglite.mjs (signed refs, the ?r= lookup's refusals)
  * Here: the EFFECTIVE (newest) definitions say the same, and the two screens are mounted. SHO-004's shop side (the
  * dashboard) is mounted in q1-04-shop-dashboard.test.tsx.
  *
@@ -15,7 +16,7 @@
  * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql |   IF NEW.type IS NOT DISTINCT FROM 'message' OR NEW.type IS NOT DISTINCT FROM 'shops_messages' THEN |   IF NEW.type IS NOT DISTINCT FROM 'message' THEN
  * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |     RETURN public.helpr_task_customer_confirm(v_task); |     RETURN public.shop_complete_handover(o.id, 'buyer');
  * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |       PERFORM public.helpr_task_confirm(v_task.id, |       PERFORM public.helpr_task_log(v_task.id,
- * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |        AND NOT (o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL)\n |
+ * @mutate supabase/migrations/20261208005306_shops_admin_queue_links_refunds_files.sql |        AND NOT (o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL)\n |
  * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |       IF p_how = 'auto' AND v_task.status = 'picked_up' THEN |       IF false THEN
  * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |       IF p_how = 'auto' AND (v_task.delivered_at IS NULL OR v_task.delivered_at + interval '24 hours' > now()) THEN |       IF false THEN
  * @mutate supabase/migrations/20261203155011_shops_held_item_rings_admin_bell.sql |   AFTER INSERT OR UPDATE OF status ON public.shop_items |   AFTER INSERT ON public.shop_items
@@ -31,10 +32,16 @@
  * @mutate src/lib/shops/rpcErrorCopy.ts |     delivery_on_the_way: SHOPS_PICKUP_DELIVERY_COPY.delivery_on_the_way,\n |
  * @mutate src/lib/shops/handover.ts |   return code ? t(`shb.pickupErr.${code}`) : words; |   return words;
  * @mutate src/components/admin/adminRpcErrorCopy.ts |     delivery_not_done: "The Helpr hasn't picked this order up yet, so it can't be paid this way. Refresh the list.",\n |
- * @mutate supabase/migrations/20261206203140_shops_admin_queue_problem_context.sql |             CASE WHEN o.fulfillment = 'helpr_delivers' THEN ht.dropoff_photo_path END AS helpr_dropoff_photo_path | NULL::text AS helpr_dropoff_photo_path
+ * @mutate supabase/migrations/20261209061500_shops_problem_side_and_withdraw.sql |             CASE WHEN o.fulfillment = 'helpr_delivers' THEN ht.dropoff_photo_path END AS helpr_dropoff_photo_path | NULL::text AS helpr_dropoff_photo_path
  * @mutate src/components/admin/AdminShopsOrders.tsx |   const helprDropoff = helprDelivery ? p.helpr_dropoff_photo_path ?? null : null; |   const helprDropoff = null as string \| null;
  * @mutate src/components/admin/AdminShopsOrders.tsx |   const helprPickup = helprDelivery ? p.helpr_pickup_photo_path ?? null : null; |   const helprPickup = p.helpr_pickup_photo_path ?? null;
  * @mutate src/components/admin/AdminShopsOrders.tsx |             <ShopHandoverPhoto helpr path={helprDropoff} alt="Helpr dropped it off" failText="The Helpr's photo couldn't load." onOpen={single.show} /> |             <ShopHandoverPhoto helpr path={helprDropoff} alt="Helpr dropped it off" failText="The Helpr's photo couldn't load." onOpen={() => undefined} />
+ * @mutate supabase/migrations/20261209083627_shops_browse_photo_refs.sql |          public.shops_browse_photo_ref((SELECT ph.id FROM public.shop_photos ph WHERE ph.shop_id = s.id AND ph.photo_kind = 'logo' LIMIT 1)), |          (SELECT ph.storage_path FROM public.shop_photos ph WHERE ph.shop_id = s.id AND ph.photo_kind = 'logo' LIMIT 1),
+ * @mutate supabase/migrations/20261209083627_shops_browse_photo_refs.sql |      AND s.hidden_at IS NULL\n |
+ * @mutate supabase/migrations/20261209083627_shops_browse_photo_refs.sql |   IF public.rentals_photo_sig('shop.' \|\| v_parts[1] | IF public.rentals_photo_sig(v_parts[1]
+ * @mutate src/components/shops/ShopBrowseCard.tsx |       src={shopBrowsePhotoUrl(photoRef, width, shape)} |       src={photoRef}
+ * @mutate supabase/functions/shop-photo/index.ts |         ? await admin.rpc("shops_browse_photo_path", { p_ref: ref }) |         ? await admin.rpc("shops_public_photo_path", { p_photo_id: id, p_kind: "shop" })
+ * @mutate src/pages/search/SearchPage.tsx | thumb={<Thumb src={shopThumbSrc(s.logo_ref ?? s.cover_ref)} | thumb={<Thumb photo={s.logo_ref ?? s.cover_ref}
  */
 import { readFileSync } from "node:fs";
 import { readdirSync } from "../helpers/trackedFiles";
@@ -79,6 +86,8 @@ import { enShopsBrowse } from "@/lib/i18n/enShopsBrowse";
 import { esShopsBrowse } from "@/lib/i18n/esShopsBrowse";
 import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/language";
 import { ShopsGate, ShopsPausedNotice } from "@/components/shops/shopsUi";
+import { ShopBrowseCard } from "@/components/shops/ShopBrowseCard";
+import type { ShopCard } from "@/lib/shops/api";
 
 const ROOT = resolve(__dirname, "../../..");
 const DEFS = effectiveDefs(resolve(ROOT, "supabase/migrations"));
@@ -316,5 +325,64 @@ describe("fix queue 12-03 Q1-04", () => {
     expect(screen.getByRole("link", { name: "Payout batches > Held for review" }).getAttribute("href")).toBe("/admin?view=payouts#held-for-review");
     expect(screen.getAllByTestId("admin-shops-payout-gave-up")).toHaveLength(1);
     expect(screen.getByText(/We try again every 10 minutes.*After 12 tries, settle it in Payout batches > Held for review\./)).toBeTruthy();
+  });
+});
+
+describe("fix queue 12-03 Q1-04: SHO-020 (Browse photos by signed ref, never the owner's storage path)", () => {
+  const OWNER = "0f0f0f0f-1111-4222-8333-444444444444";
+  const LOGO_REF = `aaaaaaaa-0000-4000-8000-000000000001.1765303200.${"a".repeat(32)}`;
+  const COVER_REF = `aaaaaaaa-0000-4000-8000-000000000002.1765303200.${"b".repeat(32)}`;
+
+  it("SHO-020: the newest shops_browse answers logo_ref and cover_ref, signed refs, and no storage path", () => {
+    const b = flat("shops_browse");
+    expect(b).toContain("badges jsonb, logo_ref text, cover_ref text, hours jsonb,");
+    expect(b).toContain("public.shops_browse_photo_ref((SELECT ph.id FROM public.shop_photos ph WHERE ph.shop_id = s.id AND ph.photo_kind = 'logo' LIMIT 1)),");
+    expect(b).toContain("public.shops_browse_photo_ref((SELECT ph.id FROM public.shop_photos ph WHERE ph.shop_id = s.id AND ph.photo_kind = 'cover' LIMIT 1)),");
+    expect(b).not.toMatch(/storage_path|logo_path|cover_path/);
+    // Same switch, sign-in and visibility as before.
+    expect(b).toContain("BEGIN PERFORM public.require_feature('shops'); IF v_uid IS NULL THEN");
+    expect(b).toContain("WHERE public.shop_visible_to(s.id, v_uid)");
+  });
+
+  it("SHO-020: the ?r= lookup checks the 'shop.' signature, the expiry and, on every fetch, the shop and the switch", () => {
+    const p = flat("shops_browse_photo_path");
+    expect(p).toContain("IF v_exp <= extract(epoch FROM now()) OR v_exp > extract(epoch FROM now()) + 7260 THEN RETURN NULL;");
+    expect(p).toContain("IF public.rentals_photo_sig('shop.' || v_parts[1] || '.' || v_parts[2]) IS DISTINCT FROM v_parts[3] THEN RETURN NULL;");
+    expect(p).toContain("WHERE fs.key = 'shops' AND fs.audience <> 'off') THEN RETURN NULL;");
+    expect(p).toContain("AND s.hidden_at IS NULL AND s.closed_at IS NULL AND public.shop_owner_in_good_standing(s.owner_id);");
+    expect(flat("shops_browse_photo_ref")).toContain("public.rentals_photo_sig('shop.' || m.body)");
+    const mig = blankSqlComments(readFileSync(resolve(ROOT, "supabase/migrations/20261209083627_shops_browse_photo_refs.sql"), "utf8")).replace(/\s+/g, " ");
+    expect(mig).toContain("REVOKE ALL ON FUNCTION public.shops_browse_photo_ref(uuid) FROM PUBLIC, anon, authenticated, service_role;");
+    expect(mig).toContain("REVOKE ALL ON FUNCTION public.shops_browse_photo_path(text) FROM PUBLIC, anon, authenticated;");
+    expect(mig).toContain("GRANT EXECUTE ON FUNCTION public.shops_browse_photo_path(text) TO service_role;");
+  });
+
+  it("SHO-020: shop-photo answers ?r= through shops_browse_photo_path, never a link card", () => {
+    const edge = src("supabase/functions/shop-photo/index.ts");
+    expect(edge).toContain("const og = !byRef && url.searchParams.get(\"og\") === \"1\";");
+    expect(edge).toContain("if (byRef ? !REF_RE.test(ref) : !UUID_RE.test(id)) return notFound();");
+    expect(edge).toContain("? await admin.rpc(\"shops_browse_photo_path\", { p_ref: ref })");
+  });
+
+  it("SHO-020: a Browse card loads its logo and cover by ref through shop-photo and never names the owner", () => {
+    const shop: ShopCard = {
+      id: "s1", name: "TEST Boudin shop", category: "bakery", area_label: "Broussard", pin_lat: 30, pin_lng: -92, paused: false,
+      miles: 4, rating: null, review_count: 0, badges: { id_checked: false, licensed: false, insured: false, registered: false, permit: false },
+      logo_ref: LOGO_REF, cover_ref: COVER_REF, hours: [],
+    };
+    const { container } = render(<MemoryRouter><ShopBrowseCard shop={shop} category="Bakery" group={null} /></MemoryRouter>);
+    const imgs = [...container.querySelectorAll("img")];
+    expect(imgs).toHaveLength(3);
+    for (const i of imgs) expect(i.getAttribute("src")).toMatch(/\/functions\/v1\/shop-photo\?r=/);
+    expect(imgs.map((i) => new URL(i.src).searchParams.get("r"))).toEqual([LOGO_REF, COVER_REF, LOGO_REF]);
+    expect(container.innerHTML).not.toContain(OWNER);
+    expect(container.innerHTML).not.toContain("/storage/v1/");
+  });
+
+  it("SHO-020: Search's shop rows draw the thumb by ref too, and no Shops screen reads a browse row's path", () => {
+    expect(src("src/pages/search/SearchPage.tsx")).toContain("thumb={<Thumb src={shopThumbSrc(s.logo_ref ?? s.cover_ref)}");
+    for (const f of ["src/pages/search/SearchPage.tsx", "src/components/shops/ShopBrowseCard.tsx", "src/lib/shops/api.ts"]) {
+      expect(src(f), f).not.toMatch(/\b(logo_path|cover_path)\b/);
+    }
   });
 });

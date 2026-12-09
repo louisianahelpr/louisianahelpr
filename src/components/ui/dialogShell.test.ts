@@ -402,7 +402,7 @@ describe("Popup grammar — body voice", () => {
    */
   // @two-way src/components/ui/dialogShell.test.ts:const staleGreyLines =
   const ALLOWED_GREY_LINES = [
-    "Logs the warning but does NOT escalate", // FormalWarningDialog — bypass checkbox
+    "Sends your note as a warning but adds no strike", // FormalWarningDialog — bypass checkbox (FTU-1638 wording)
   ];
 
   it("popup prose uses DialogBody, never the grey upright-sans default", () => {

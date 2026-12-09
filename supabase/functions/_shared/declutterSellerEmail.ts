@@ -176,7 +176,7 @@ async function itemsNamed(db: Db, orderId: string, log: Log): Promise<string> {
  * FTU-0572 / FTU-0814 / FTU-1198 (fix queue 12-03, Q3-38): "You sold" said "Hand it over as planned; you get paid after
  * the handover", with no time, no way and no next step, and left out the 24 hours (declutter_refund_requests
  * 20261026155251: the payout waits 24 hours after the handover unless the buyer asks for a refund). Now it says how
- * the item goes (declutter_orders.handover), the pickup or meetup time when one is booked (pickup_slot_start/end), the
+ * the item goes (declutter_orders.handover), the pickup or meetup time when one is booked and still ahead (pickup_slot_start/end), the
  * 24 hours, and a payout-setup line when the seller has no payout account ready.
  */
 interface SoldNext {
@@ -209,7 +209,9 @@ function soldNextWords(n: SoldNext | null, lang: "en" | "es"): string {
   if (lang === "es") {
     if (h && PICKUP_HANDOVERS.has(h)) {
       const what = h === "meetup" ? "Encuentro" : "Recogida";
-      return when ? `${what}: ${when}.` : "Abra la venta para ver cómo y cuándo lo van a recoger.";
+      // DEC-135: a porch pickup is paid on the set-out photo (declutter_porch_photo), so the seller hears it here.
+      const photo = h === "porch" ? " Cuando lo deje afuera, suba una foto desde la venta. Esa foto es la que le permite cobrar." : "";
+      return when ? `${what}: ${when}.${photo}` : "Abra la venta para ver cómo y cuándo lo van a recoger.";
     }
     if (h === "seller_delivery") return "Usted lo entrega. Abra la venta para ver el día y la hora.";
     if (h === "delivery") return "Un Helpr lo recoge en su casa y lo lleva. Abra la venta para ver cuándo.";
@@ -218,7 +220,8 @@ function soldNextWords(n: SoldNext | null, lang: "en" | "es"): string {
   }
   if (h && PICKUP_HANDOVERS.has(h)) {
     const what = h === "meetup" ? "Meetup" : "Pickup";
-    return when ? `${what}: ${when}.` : "Open the sale to see how and when they'll pick it up.";
+    const photo = h === "porch" ? " Once it's out, post a photo of it from the sale. That photo is how you get paid." : "";
+    return when ? `${what}: ${when}.${photo}` : "Open the sale to see how and when they'll pick it up.";
   }
   if (h === "seller_delivery") return "You deliver it. Open the sale to see the day and time.";
   if (h === "delivery") return "A Helpr picks it up from you and brings it to them. Open the sale to see when.";
@@ -304,7 +307,16 @@ async function soldNextFor(db: Db, orderId: string, payout: PayoutCols | null, l
       return { handover: null, slotStart: null, slotEnd: null, needsPayoutSetup };
     }
     const o = data as { handover?: string | null; pickup_slot_start?: string | null; pickup_slot_end?: string | null };
-    return { handover: o.handover ?? null, slotStart: o.pickup_slot_start ?? null, slotEnd: o.pickup_slot_end ?? null, needsPayoutSetup };
+    // FTU-0572 review: on a late payment declutter_mark_order_paid books no slot that has already started (it needs
+    // pickup_slot_start > now()); the buyer picks a new time. A requested time that is not in the future is not named.
+    const startMs = o.pickup_slot_start ? Date.parse(o.pickup_slot_start) : NaN;
+    const upcoming = Number.isFinite(startMs) && startMs > Date.now();
+    return {
+      handover: o.handover ?? null,
+      slotStart: upcoming ? o.pickup_slot_start ?? null : null,
+      slotEnd: upcoming ? o.pickup_slot_end ?? null : null,
+      needsPayoutSetup,
+    };
   } catch (e) {
     log("Declutter seller email: order read threw, general next step", { orderId, error: String(e) });
     return { handover: null, slotStart: null, slotEnd: null, needsPayoutSetup };

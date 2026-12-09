@@ -7,13 +7,12 @@
  * 2 minutes) leaves the last fix on the map with "location paused · last seen N min ago" (A3-61).
  *
  * The map is TrackingMap (the job tracker's Apple map: the Helpr pin and the destination pin), lazy-loaded.
- * Paused (lead 11-01): "Message <Helpr>" opens the delivery's own chat (DeliveryTalk, BUY-36). The map is only live
- * while the delivery is accepted or picked up, and the chat is open in both, so there is always one to open.
+ * Paused: the card's own "Message the Helpr and ..." button (DeliveryTalk, BUY-36) sits under the map in both phases,
+ * so the map adds no second button to the same chat (FTU-0981).
  */
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchLivePosition, type LivePosition } from "@/lib/helprTasks/api";
-import { DeliveryTalkButton } from "./DeliveryTalk";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclDeliver";
 
@@ -65,7 +64,6 @@ export function DeliveryLiveMap({ taskId, side, status, who }: { taskId: string;
     <section className="space-y-2" aria-label={t("ddw.live.aria", { who })}>
       <p className="text-ds-15 font-semibold" aria-live="polite">{line}</p>
       {paused && <p className="text-ds-13 text-muted-foreground">{t("ddw.live.lastSeen", { who, eta: etaWords(p.eta_minutes) })}</p>}
-      {paused && <DeliveryTalkButton taskId={taskId} label={t("ddw.live.message", { who })} />}
       <Suspense fallback={<div className="h-[180px] w-full rounded-2xl bg-muted" aria-hidden />}>
         <TrackingMap helperLat={p.lat} helperLng={p.lng} destLat={p.dest_lat} destLng={p.dest_lng} />
       </Suspense>

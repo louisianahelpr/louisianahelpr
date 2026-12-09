@@ -191,7 +191,7 @@ describe("Q5-141 Declutter", () => {
     expect(nav).not.toContain("border border-border bg-card");
     expect(nav).toContain("overflow-x-auto");
     expect(en["dset.jumpTo"]).toBe("Jump to:");
-    expect(en["lp.ld.intro"]).toBe("These are filled in for you on each new item. You can change them any time. Items already posted won't change.");
+    expect(en["lp.ld.intro"]).toBe("These are filled in for you on each new item. Items already posted keep what they have, unless a choice below says it changes all your listings.");
     expect(s).toContain('<span className="block text-ds-15 font-semibold">{t("dset.notifRow")}</span>');
     expect(s).toContain('<span className="block text-ds-13 text-muted-foreground">{t("dset.notifHint")}</span>');
   });

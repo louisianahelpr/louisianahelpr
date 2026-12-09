@@ -50,6 +50,7 @@ import { useFeature } from "@/hooks/useFeature";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { agreedRefundCents, handedOverSellerCents, preHandoverSellerCents } from "./declutterPayoutWords";
 import { t } from "@/lib/i18n/language";
+import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { shareCentsOf, useMyManagerGrants, useOrderManagerShares } from "@/lib/declutter/managerMode";
 import { useFeesOwed } from "@/components/money/payoutProblems";
 import { fetchMyCart } from "@/lib/declutter/myReads";
@@ -105,32 +106,32 @@ export function standing(handover: Pickup, side: "buyer" | "seller", at: number,
   // The booked day or time is the booking panel's line, right below; it is not repeated here.
   if (handover === "porch") {
     // LEAD-PLACE-TIMES: a porch pickup is booked for a time inside the place's hours (a day booked before stays a day).
-    if (at === 0) return side === "buyer" ? you("Pick a time to collect it from the porch", by) : waiting("dsl.nx.waitPickTime");
+    if (at === 0) return side === "buyer" ? you(wl("dho.nx.pickPorchTime", "Pick a time to collect it from the porch"), by) : waiting("dsl.nx.waitPickTime");
     if (at === 1) {
       // Q2626 (audit 1102c R1): booked for tomorrow, "put it out" read as tonight. Before the photo day, the day.
       const early = side === "seller" && !day && times.photoDay && !porchDayIsNow(times.photoDay) ? times.photoDay : null;
       if (side === "seller" && chosen) return you(early ? t("dsl.nx.putOutThenPhoto", { day: onDay(early) }) : t("dsl.nx.putOutPhoto"), t("dsl.nx.pickupAt", { when: chosen }));
       if (side === "seller") return day ? you(t("dsl.nx.putOutDayPhoto", { day: onDay(day) }))
         : early ? you(t("dsl.nx.putOutThenOne", { day: onDay(early) })) : you(t("dsl.nx.putOutOne"));
-      if (chosen) return them("Not out yet. We'll tell you when it's on the porch", `Pickup ${chosen}`);
-      return them("Not out yet. We'll tell you when it's on the porch. Don't go before then.");
+      if (chosen) return them(wl("dho.nx.notOutYet", "Not out yet. We'll tell you when it's on the porch"), t("dsl.nx.pickupAt", { when: chosen }));
+      return them(wl("dho.nx.notOutYetGo", "Not out yet. We'll tell you when it's on the porch. Don't go before then."));
     }
     if (at === 2) {
       if (side === "seller") return them(t("dsl.nx.itsOut"));
-      if (!day) return you("Pick it up at your pickup time");
-      return porchDayIsNow(day) ? you("Pick it up today") : you(`Pick it up ${onDay(day)}`);
+      if (!day) return you(wl("dho.nx.pickUpAtTime", "Pick it up at your pickup time"));
+      return porchDayIsNow(day) ? you(wl("dho.nx.pickUpToday", "Pick it up today")) : you(wl("dho.nx.pickUpOn", `Pick it up ${onDay(day)}`, { day: onDay(day) }));
     }
     return info(t("dsl.nx.pickedUp"));
   }
   if (handover === "meetup") {
-    if (at === 0) return side === "buyer" ? you("Book a time to meet", by) : waiting("dsl.nx.waitBookMeet");
-    if (at === 1 && chosen) return side === "seller" ? you(t("dsl.nx.meetPlaceBelow"), t("dsl.nx.meetAt", { when: chosen })) : info(`Meet ${chosen}`);
-    if (at === 1) return side === "seller" ? you(t("dsl.nx.meetTimePlaceBelow")) : info("Booked. The time and place are below.");
+    if (at === 0) return side === "buyer" ? you(wl("dho.nx.bookMeet", "Book a time to meet"), by) : waiting("dsl.nx.waitBookMeet");
+    if (at === 1 && chosen) return side === "seller" ? you(t("dsl.nx.meetPlaceBelow"), t("dsl.nx.meetAt", { when: chosen })) : info(t("dsl.nx.meetAt", { when: chosen }));
+    if (at === 1) return side === "seller" ? you(t("dsl.nx.meetTimePlaceBelow")) : info(wl("dho.nx.bookedMeet", "Booked. The time and place are below."));
     return info(at === 2 ? t("dsl.nx.met") : t("dsl.nx.handedOver"));
   }
-  if (at === 0) return side === "buyer" ? you("Book a pickup time", by) : waiting("dsl.nx.waitBookPickup");
+  if (at === 0) return side === "buyer" ? you(wl("dho.nx.bookPickup", "Book a pickup time"), by) : waiting("dsl.nx.waitBookPickup");
   if (at === 1 && chosen) return side === "seller" ? you(t("dsl.nx.readyAtDoor"), t("dsl.nx.pickupAt", { when: chosen })) : info(t("dbuy.nx.doorChosenHome", { chosen }));
-  if (at === 1) return side === "seller" ? you(t("dsl.nx.readyAtTime")) : info("Booked. The pickup time is below.");
+  if (at === 1) return side === "seller" ? you(t("dsl.nx.readyAtTime")) : info(wl("dho.nx.bookedPickup", "Booked. The pickup time is below."));
   return info(at === 2 ? t("dsl.nx.pickedUp") : t("dsl.nx.handedOver"));
 }
 
@@ -147,10 +148,10 @@ export function deliveryStanding(side: "buyer" | "seller", at: number, free: boo
   if (at === 1 && side === "seller" && late) return { who: "info", text: SELLER_DELIVERY_LATE() };
   // A3-72 (lead 11-01 5:34 PM): no time yet carries book_by (paid + 7 days); at it the order is closed and refunded in full.
   const by = bookBy ? bookByWords(bookBy) : null;
-  if (at === 0) return side === "buyer" ? { who: "you", text: "Pick a delivery time", by } : { who: "them", text: t("dsl.nx.waitDeliveryTime", { paid: free ? t("dsl.nx.claimed") : t("dsl.nx.paid") }), by };
-  if (at === 1) return side === "seller" ? { who: "you", text: t("dsl.nx.deliverBelow") } : { who: "info", text: "Booked. The delivery time is below." };
-  if (at === 2) return side === "buyer" ? { who: "you", text: "Tap I got it once you have it" } : { who: "them", text: t("dsl.nx.deliveredWaiting") };
-  return { who: "info", text: "Handed over." };
+  if (at === 0) return side === "buyer" ? { who: "you", text: wl("dho.nx.pickDelivery", "Pick a delivery time"), by } : { who: "them", text: t("dsl.nx.waitDeliveryTime", { paid: free ? t("dsl.nx.claimed") : t("dsl.nx.paid") }), by };
+  if (at === 1) return side === "seller" ? { who: "you", text: t("dsl.nx.deliverBelow") } : { who: "info", text: wl("dho.nx.bookedDelivery", "Booked. The delivery time is below.") };
+  if (at === 2) return side === "buyer" ? { who: "you", text: wl("dho.nx.tapGotIt", "Tap I got it once you have it") } : { who: "them", text: t("dsl.nx.deliveredWaiting") };
+  return { who: "info", text: t("dsl.nx.handedOver") };
 }
 
 /**
@@ -283,6 +284,14 @@ function sellerRefundStep(v: RefundRequestView): NextStepValue {
 }
 
 /** Area 06b H1: a translated money line with its amount still in bold, as the English line had it. */
+/** FTU-0826: the buyer's money line in their language; `after` is the step that pays the seller (none once done). */
+function buyerPaidLine(amount: string, after: string | null) {
+  const line = after == null ? wl("dho.youPaid", `You paid ${amount}.`, { amount })
+    : after === "have it" ? wl("dho.youPaidHave", `You paid ${amount}. The seller is paid after you have it.`, { amount })
+      : wl("dho.youPaidPick", `You paid ${amount}. The seller is paid after you pick it up.`, { amount });
+  return strongAmount(line, amount);
+}
+
 function strongAmount(line: string, amount: string) {
   const i = line.indexOf(amount);
   return i < 0 ? line : <>{line.slice(0, i)}<strong className="tabular-nums">{amount}</strong>{line.slice(i + amount.length)}</>;
@@ -339,7 +348,7 @@ function MoneyNote({ orderId, side, kind, free, done, problemOpen, refunded = fa
     : side === "buyer"
       // NIGHT-BUYINGopenpr-8 (buyer's held card): while a problem is open the note says "Nobody is paid until they
       // decide.", so the money line no longer says the seller is paid after the pickup right above it.
-      ? totalCents != null ? <>You paid <strong className="tabular-nums">{formatPrice(totalCents)}</strong>{done || problemOpen ? "." : `. The seller is paid after you ${after}.`}</> : null
+      ? totalCents != null ? <>{buyerPaidLine(formatPrice(totalCents), done || problemOpen ? null : after)}</> : null
       : done
         ? sellerPaidWhen(paidCents, handedOverAt, refunded || problemOpen, payoutReady, setupPaused, refundParts, payoutChecking)
         : problemOpen
@@ -450,7 +459,8 @@ export function SellerDeliveryStatus({ orderId, side, itemsCents, problemOpen = 
   // instead of "Booked" (the panel below has Accept the new time / Keep the current time).
   const p = b.data;
   const moveAskedOfMe = !done && !facts.delivered && p.proposed_start && p.proposed_by && p.proposed_by !== side
-    ? `Accept the ${p.proposed_by}'s new time, ${slotLabel(p.proposed_start)}, or keep yours, below`
+    ? wl("dho.nx.moveAsked", `Accept the ${p.proposed_by}'s new time, ${slotLabel(p.proposed_start)}, or keep yours, below`,
+      { who: p.proposed_by === "buyer" ? t("dho.who.buyer") : t("dho.who.seller"), when: slotLabel(p.proposed_start) })
     : null;
   // Late: booked, not marked delivered, and past the point the buyer may say it didn't come (as BuyingOrders reads it).
   const late = facts.booked && !facts.delivered && !!p.not_delivered_from && Date.now() >= Date.parse(p.not_delivered_from);
@@ -474,7 +484,7 @@ export function DeliveryDoneStatus({ free, refunded = false }: { free: boolean; 
   return (
     <div className="space-y-2" data-pickup-status={orderStepAt(facts)} data-delivery-done="">
       <OrderSteps facts={facts} />
-      <p className="text-ds-14">{refunded ? REFUNDED_IN_FULL.seller : "Handed over."}</p>
+      <p className="text-ds-14">{refunded ? REFUNDED_IN_FULL.seller : t("dsl.nx.handedOver")}</p>
     </div>
   );
 }
@@ -488,7 +498,7 @@ export function SellerDeliveryMoney({ itemsCents, problemOpen = false }: { items
   if (itemsCents === 0) return null;
   return problemOpen ? (
     <p className="rounded-xl px-3 py-2 text-ds-13 text-foreground [&_strong]:text-[hsl(var(--sienna-ink))]" style={{ background: "hsl(var(--burnt-sienna) / 0.08)" }} data-money-note="">
-      Your <strong className="tabular-nums">{formatPrice(itemsCents)}</strong> waits until we decide.
+      {strongAmount(wl("dho.yoursWaits", `Your ${formatPrice(itemsCents)} waits until we decide.`, { amount: formatPrice(itemsCents) }), formatPrice(itemsCents))}
     </p>
   ) : (
     <p className={GOOD_NEWS_NOTE} data-money-note="" data-tone="good">
@@ -503,6 +513,8 @@ export function SellerDeliveryMoney({ itemsCents, problemOpen = false }: { items
  * Audit 11-10 F378: the buyer's caption said "Report it before you take your pickup photo" with no Report button in
  * sight (the card's own "Report a problem" waits for the pickup time to pass). `onProblem` puts a text button right
  * under that sentence, opening the card's one problem form; the card leaves it out while a problem is already open.
+ * Q3-18 FTU-1146: the card finishes a porch pickup with "I got it" only (the pickup photo sits inside that sheet), so the
+ * buyer's caption says report it before you tap I got it, not before a pickup photo step the card no longer has.
  */
 export function PorchOutPhoto({ orderId, side, onProblem }: { orderId: string; side: "buyer" | "seller"; onProblem?: () => void }) {
   const h = useMyHandover(orderId);
@@ -519,7 +531,7 @@ export function PorchOutPhoto({ orderId, side, onProblem }: { orderId: string; s
   return (
     <figure className="space-y-1.5" data-porch-photo="">
       <p className="text-sm font-semibold">
-        {side === "buyer" ? "It's out" : "You put it out"} · {time(h.data.set_out_at)}
+        {side === "buyer" ? wl("dho.itsOut", "It's out") : wl("dho.youPutOut", "You put it out")} · {time(h.data.set_out_at)}
       </p>
       <div className="aspect-[4/3] w-full max-w-[320px] overflow-hidden rounded-2xl bg-photo-empty">
         {url.data && (
@@ -533,11 +545,11 @@ export function PorchOutPhoto({ orderId, side, onProblem }: { orderId: string; s
       {h.data.set_out_note && <p className="text-ds-14 [overflow-wrap:anywhere]" data-porch-note="">"{h.data.set_out_note}"</p>}
       <figcaption className="text-ds-13 text-muted-foreground">
         {side === "buyer"
-          ? "This photo shows where it is. Something wrong? Report it before you take your pickup photo."
-          : "The buyer sees this photo."}
+          ? t("dho.porchOutBuyerCap")
+          : wl("dho.buyerSeesPhoto", "The buyer sees this photo.")}
       </figcaption>
       {side === "buyer" && onProblem && (
-        <InlineTextButton className="text-sm font-semibold underline underline-offset-2" onClick={onProblem} data-porch-report="">Report a problem</InlineTextButton>
+        <InlineTextButton className="text-sm font-semibold underline underline-offset-2" onClick={onProblem} data-porch-report="">{wl("dho.reportProblem", "Report a problem")}</InlineTextButton>
       )}
     </figure>
   );

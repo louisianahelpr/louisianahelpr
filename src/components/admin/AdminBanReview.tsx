@@ -29,6 +29,7 @@ import { NESTED_EMPTY_SURFACE } from "@/components/admin/adminEmptyState";
 import { fetchSeedUserIds, withoutTestRows } from "@/components/admin/seedRows";
 import { userFacingError } from "@/lib/userFacingError";
 import { functionInvokeError, unwrap } from "@/lib/supabaseResult";
+import { bySoonestRestrictionEnd, restrictionEndsLabel } from "@/components/admin/banNoticeCopy";
 
 /**
  * Ban Review — the human half of EVERY consequence ladder.
@@ -84,6 +85,8 @@ interface ViolationRow {
   action_taken: string;
   violation_type: string;
   created_at: string;
+  /** FTU-1633: on the open case only, when its restriction first ran out (set by the sweep). */
+  review_due_at?: string | null;
 }
 
 interface ReviewCase {
@@ -97,6 +100,8 @@ interface ReviewCase {
   violation_type: string;
   /** Every violation of THIS case's kind on file for the user, newest first. */
   history: ViolationRow[];
+  /** FTU-1633: profiles.auto_suspended_until, when the 7-day restriction lifts. */
+  restriction_ends_at: string | null;
   /** Q233: resolved client-side; user_violations carries no such column. */
   is_seed?: boolean;
 }
@@ -115,7 +120,7 @@ const BanReviewInner = () => {
     fetcher: async () => {
       const result = await supabase
         .from("user_violations")
-        .select("id, user_id, description, action_taken, violation_type, created_at")
+        .select("id, user_id, description, action_taken, violation_type, created_at, review_due_at")
         .eq("action_taken", "pending_ban_review")
         .order("created_at", { ascending: true });
 
@@ -137,14 +142,14 @@ const BanReviewInner = () => {
       // second read (same shape as AdminExceptionQueue). Don't drop the error:
       // silently rendering "Unnamed user" on every row of a BAN queue looks
       // like data rather than a failed lookup.
-      const nameById = new Map<string, { full_name: string | null; email: string | null }>();
+      const nameById = new Map<string, { full_name: string | null; email: string | null; auto_suspended_until: string | null }>();
       const { data: profs, error: profsError } = await supabase
         .from("profiles")
-        .select("user_id, full_name, email")
+        .select("user_id, full_name, email, auto_suspended_until")
         .in("user_id", userIds);
       if (profsError) report(profsError, { severity: "warning", tags: { source: "AdminBanReview.hydrateNames" } });
       (profs ?? []).forEach((p) =>
-        nameById.set(p.user_id, { full_name: p.full_name ?? null, email: p.email ?? null }),
+        nameById.set(p.user_id, { full_name: p.full_name ?? null, email: p.email ?? null, auto_suspended_until: p.auto_suspended_until ?? null }),
       );
       const seedIds = await fetchSeedUserIds(userIds);
 
@@ -182,12 +187,17 @@ const BanReviewInner = () => {
           created_at: r.created_at,
           full_name: nameById.get(r.user_id)?.full_name ?? null,
           email: nameById.get(r.user_id)?.email ?? null,
+          // FTU-1633: once the restriction first runs out the sweep holds it
+          // a day at a time, so the ORIGINAL end (review_due_at, recorded by
+          // the sweep) is what the decision is due by; before that, the live end.
+          restriction_ends_at: r.review_due_at ?? nameById.get(r.user_id)?.auto_suspended_until ?? null,
           violation_type: r.violation_type,
           history: historyByUser.get(`${r.user_id}::${r.violation_type}`) ?? [],
           is_seed: seedIds.has(r.user_id),
         });
       }
-      return withoutTestRows(collapsed);
+      // FTU-1633: the case whose restriction lifts first is decided first.
+      return withoutTestRows(collapsed).sort(bySoonestRestrictionEnd);
     },
   });
 
@@ -271,6 +281,9 @@ const BanReviewInner = () => {
                       </span>
                     </div>
                     <p className="text-ds-11 text-muted-foreground truncate">{c.email}</p>
+                    {restrictionEndsLabel(c.restriction_ends_at) && (
+                      <p className={cn("text-ds-11 font-medium", toneTextClasses.warning)}>{restrictionEndsLabel(c.restriction_ends_at)}</p>
+                    )}
                   </div>
                   <p className="text-ds-11 text-muted-foreground shrink-0">
                     {formatShortDate(c.created_at)}
@@ -327,9 +340,12 @@ const BanReviewInner = () => {
           <p className="text-ds-13 text-muted-foreground">
             {confirmTarget?.full_name || "This user"} will be permanently banned and lose access to Helpr.
           </p>
+          <label htmlFor="ban-review-member-reason" className="block text-ds-13 font-medium text-foreground">
+            Reason they&rsquo;ll read (shown on their account screen)
+          </label>
           <Textarea
-            aria-label="Ban reason"
-            placeholder="e.g. Three separate attempts to move a job to Cash App — reviewed the messages, clear intent"
+            id="ban-review-member-reason"
+            placeholder="e.g. You asked for payment off the app three times after a warning."
             value={note}
             onChange={(e) => setNote(e.target.value)}
             rows={3}

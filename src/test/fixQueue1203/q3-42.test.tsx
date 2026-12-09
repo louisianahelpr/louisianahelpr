@@ -33,6 +33,7 @@ import type { ReactNode } from "react";
 import { blankComments } from "../helpers/blankNonCode";
 import { __resetLangForTests, ensureLangLoaded, setLang, t } from "@/lib/i18n/language";
 import { enDeclRefund } from "@/lib/i18n/enDeclRefund";
+import { enRefundedInFull } from "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enSearch";
 import "@/lib/i18n/enNotifPrefs";
 import { esDeclRefund } from "@/lib/i18n/esDeclRefund";
@@ -266,14 +267,16 @@ describe("DEC-230 / FTU-0824: the refund and return panels follow the member's l
   });
 
   it("DEC-230 FTU-0824: every new English key has a Spanish twin that is not English", () => {
-    const keys = Object.keys(enDeclRefund) as (keyof typeof enDeclRefund)[];
+    // The refund set's English: enDeclRefund plus drf.inFull.*, which live in enDeclPanels (Q178) with their Spanish here.
+    const en: Record<string, string> = { ...enDeclRefund, ...enRefundedInFull };
+    const keys = Object.keys(en) as (keyof typeof esDeclRefund)[];
     expect(keys.length).toBeGreaterThan(150);
     for (const k of keys) {
       expect(esDeclRefund[k], k).toBeTruthy();
-      if (!/^(drf\.photo\.n)$/.test(k)) expect(esDeclRefund[k], k).not.toBe(enDeclRefund[k]);
+      if (!/^(drf\.photo\.n)$/.test(k)) expect(esDeclRefund[k], k).not.toBe(en[k]);
       // Same placeholders on both sides.
       const vars = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join(",");
-      expect(vars(esDeclRefund[k]), k).toBe(vars(enDeclRefund[k]));
+      expect(vars(esDeclRefund[k]), k).toBe(vars(en[k]));
     }
   });
 
@@ -304,14 +307,14 @@ describe("DEC-230 / FTU-0824: the refund and return panels follow the member's l
     wrap(<DeclutterRefundPanel orderId="o1" who="Nikki" problemForm={null} />);
     await waitFor(() => expect(screen.getByRole("button", { name: "Cancelar mi pedido de reembolso" })).toBeTruthy());
     expect(document.body.textContent).toContain("Si Nikki no contesta para entonces, Louisiana Helpr decide.");
-    expect(REFUNDED_IN_FULL.buyer).toBe("Reembolsado completo a su tarjeta.");
+    expect(REFUNDED_IN_FULL.buyer).toBe("Reembolsado completo. Vuelve por donde pagó.");
     expect(REFUNDED_IN_FULL.seller).toBe("Reembolsado completo al comprador. Usted no recibe pago por esta venta.");
     expect(decidesBy("2026-10-24T18:00:00Z", Date.parse("2026-10-30T00:00:00Z"))).toBe(" Esto está tardando más de lo normal; les escribiremos a los dos.");
     expect(decidesBy("2026-10-24T18:00:00Z", Date.parse("2026-10-23T00:00:00Z"))).toMatch(/^ Por lo general decidimos en 2 días \(antes del .+\)\.$/);
   });
 
-  it("DEC-230: English stays word for word", () => {
-    expect(REFUNDED_IN_FULL.buyer).toBe("Refunded in full to your card.");
+  it("DEC-230: English stays word for word (FTU-1155: the full-refund line no longer says 'your card')", () => {
+    expect(REFUNDED_IN_FULL.buyer).toBe("Refunded in full. It goes back the way you paid.");
     expect(decidesBy("2026-10-24T18:00:00Z", Date.parse("2026-10-30T00:00:00Z"))).toBe(" This is taking longer than usual; we'll message you both.");
   });
 });

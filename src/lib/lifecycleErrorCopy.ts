@@ -730,6 +730,10 @@ export const RPC_ERROR_COPY = {
   declutter_i_reviewed: {
     not_authenticated: DC.not_authenticated,
   },
+  // Q4-34 DEC-505 (20261208035019): did both sides of this order review it (the caller's own first).
+  declutter_both_reviewed: {
+    not_authenticated: DC.not_authenticated,
+  },
   // A1-B2 (20261029161237): what the buyer's card was charged, read for at most 200 of their own orders at once.
   declutter_my_paid_cents: {
     feature_disabled: DC.feature_disabled,
@@ -821,6 +825,8 @@ export const RPC_ERROR_COPY = {
     not_authenticated: DC.not_authenticated,
     not_handed_over: DC.not_handed_over,
     review_contact_info: DC.review_contact_info,
+    review_window_closed: DC.review_window_closed,
+    sale_refunded: DC.sale_refunded,
   },
   declutter_porch_photo: {
     account_restricted: DC.account_restricted,
@@ -936,7 +942,10 @@ export const RPC_ERROR_COPY = {
     item_not_found: DC.item_not_found,
     account_restricted: DC.account_restricted,
     already_answered: DC.already_answered,
-    feature_disabled: "Shops isn't open for your account yet.",
+    // SHO-004 review 3 (20261209050000): the booked Helpr answers an open report while Shops is paused, so this is only
+    // ever a stranger or a closed report. Same words as SHOPS_ERROR_COPY.feature_disabled (shb.err.featurePaused); a
+    // literal, so this lazy table does not pull the whole Shops error table in.
+    feature_disabled: "Shops is paused for now. Orders you already have still finish.",
     no_show_answer_late: DC.no_show_answer_late,
     no_show_not_reported: "The shop hasn't reported anything on this delivery.",
     not_authenticated: DC.not_authenticated,

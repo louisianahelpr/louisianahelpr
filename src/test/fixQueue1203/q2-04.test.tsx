@@ -51,6 +51,11 @@
  * @mutate src/components/shops/ShopProfile.tsx | {t(`shb.day.${i}` as MsgKey)} | {day}
  * @mutate src/components/sections/SectionSearchRow.tsx | : wordInLang("section.filters", "Filters")) | : "Filters")
  * @mutate src/components/sections/SectionGateFrame.tsx |   const title = section === "shops" ? t("nav.shops") : sectionLabel; |   const title = sectionLabel;
+ * @mutate src/components/shops/ShopsHomeView.tsx | category={s.category_label ? shopCategoryWord(s.category, s.category_label) : categoryLabel(categories.data, s.category)} | category={s.category_label ?? categoryLabel(categories.data, s.category)}
+ * @mutate src/pages/shops/ShopsPage.tsx | label={t("shb.loading")} | label="Loading Shops"
+ * @mutate src/pages/shops/ShopPage.tsx | <ShopsCheckFailed title={tr("shb.pub.shop")} | <ShopsCheckFailed title="Shop"
+ * @mutate src/components/shops/ShopPageLoading.tsx | <AppPage title={t("shb.pub.shop")} backTo="/"> | <AppPage title="Shop" backTo="/">
+ * @mutate src/components/shops/ShopPageLoading.tsx | {t("shb.loadingMore")}</p> | Loading</p>
  */
 import { describe, it, expect, vi, beforeEach, afterAll, beforeAll } from "vitest";
 import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
@@ -585,6 +590,42 @@ describe("SHO-014: Shops Browse reads Spanish in Español", () => {
     expect(code("src/components/sections/SectionGateFrame.tsx")).toContain('const title = section === "shops" ? t("nav.shops") : sectionLabel;');
     // No shop: the + is named by the member's language, not the section's English "Add an item or open a shop".
     expect(code("src/components/shops/ShopsHomeView.tsx")).toContain('const add = myShop.data ? ADD_AN_ITEM : { label: t("shb.openShop"), cta: t("shb.openShop"), path: "/shops/mine" };');
+  });
+
+  it("SHO-014: a Browse card's category line reads Spanish even when the browse row carries the server's English label", async () => {
+    const { default: ShopsHomeView } = await import("@/components/shops/ShopsHomeView");
+    const row = { id: "5a0b9a0c-0000-4000-8000-000000000014", name: "Bayou Bakes", category: "bakery", category_label: "Bakery and cakes", group_slug: "food_to_order", area_label: "Mid-City" };
+    rpc.mockImplementation(async (name: unknown) => {
+      if (name === "shops_browse") return { data: [row], error: null };
+      if (name === "shops_my_shop_id") return { data: null, error: null };
+      return { data: { shops: true }, error: null };
+    });
+    await spanish();
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { container, unmount } = render(
+      <MemoryRouter initialEntries={["/shops"]}>
+        <QueryClientProvider client={qc}><ShopsHomeView /></QueryClientProvider>
+      </MemoryRouter>,
+    );
+    await screen.findByText("Bayou Bakes");
+    await waitFor(() => expect(container.textContent).toContain("Panadería y pasteles"));
+    expect(container.textContent).not.toMatch(/Bakery/);
+    unmount();
+  });
+
+  it("SHO-014: the Shops loading frame and /shops/:id's titles read Spanish, not the literal English", async () => {
+    const { default: ShopPageLoading } = await import("@/components/shops/ShopPageLoading");
+    await spanish();
+    const { unmount } = render(<MemoryRouter><ShopPageLoading /></MemoryRouter>);
+    expect(screen.getByRole("status").textContent).toBe("Cargando…");
+    unmount();
+    expect(code("src/pages/shops/ShopsPage.tsx")).toContain('<SectionGateFrame section="shops" label={t("shb.loading")} />');
+    expect(code("src/pages/shops/ShopsPage.tsx")).not.toContain("Loading Shops");
+    expect(code("src/pages/shops/ShopPage.tsx")).toContain('<ShopsCheckFailed title={tr("shb.pub.shop")}');
+    expect(code("src/components/shops/ShopPageLoading.tsx")).toContain('<AppPage title={t("shb.pub.shop")} backTo="/">');
+    const { es } = await import("@/lib/i18n/es");
+    expect(es["shb.loading"]).toBe("Cargando tiendas");
+    expect(es["shb.pub.shop"]).toBe("Tienda");
   });
 
   it("SHO-014: the new words are plain (no em dash) and every one has its Spanish", async () => {

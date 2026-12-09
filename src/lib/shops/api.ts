@@ -109,10 +109,12 @@ export interface ShopCard {
   rating: number | null;
   review_count: number;
   badges: ShopBadges;
-  logo_path: string | null;
+  /** SHO-020 (20261209083627): signed photo refs (shopBrowsePhotoUrl), never storage paths, which name the owner's user
+   * id. Missing from an older server: the card then shows the shop's letter and the category's icon. */
+  logo_ref?: string | null;
   /** SHO-011 (20261207124247): the card's cover, hours, category name and group come with the row, in one read. Missing
    * from an older server: the card then shows no cover and no hours. */
-  cover_path?: string | null;
+  cover_ref?: string | null;
   hours?: ShopHour[];
   category_label?: string;
   group_slug?: string;
@@ -290,16 +292,6 @@ export async function setShopFollow(shopId: string, follow: boolean): Promise<bo
 
 export function shopPhotoUrl(path: string): string {
   return supabase.storage.from(SHOP_PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
-}
-
-/**
- * SHO-016: a shop photo at the size a card draws it (Storage's image transform, WebP where the browser takes it), never
- * the original (up to 1920 px, 350-560 KB each on Declutter's like photos). Same crop and quality as photoCardUrl.
- */
-export function shopCardPhotoUrl(path: string, width: number, height: number): string {
-  return supabase.storage
-    .from(SHOP_PHOTO_BUCKET)
-    .getPublicUrl(path, { transform: { width, height, resize: "cover", quality: 55 } }).data.publicUrl;
 }
 
 /** `<owner uid>/shops/<nonce>.jpg`: the folder the server's attach check and the account purge both read. */

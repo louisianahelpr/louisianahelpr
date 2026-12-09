@@ -325,7 +325,7 @@ describe("gift guides: the Hire-a-Helpr box", () => {
   it("sits at the bottom of every guide, with the exact words (Gift Wrap & Cards, where it sat on top, is retired: owner 11-21)", () => {
     const mom = renderAt("/gift-guides/her").container;
     const box = mom.querySelector("[data-gift-helpr]")!;
-    expect(box.textContent).toBe("No time to wrap?Hire a local neighbor (a Helpr) to wrap gifts, put toys together or hang the lights. Posting is free and you name your price.See holiday jobs ›Post a job");
+    expect(box.textContent).toBe("No time to wrap?Hire a local neighbor (a Helpr) to wrap your gifts. Posting is free and you name your price.See holiday jobs ›Post a gift-wrapping job");
     const article = mom.querySelector("article[data-gift-guide]")!;
     expect(article.lastElementChild).toBe(box);
   });

@@ -34,6 +34,8 @@ CREATE TABLE public.notifications (id uuid PRIMARY KEY DEFAULT gen_random_uuid()
   user_id uuid, type text, title text, message text, link text, created_at timestamptz DEFAULT now());
 CREATE TABLE public.profiles (user_id uuid PRIMARY KEY, full_name text, email text, ban_status text,
   auto_suspended_until timestamptz);
+-- Read by the sweep since Q3-36 FTU-1633 (an open ban-review case holds the pause); empty here.
+CREATE TABLE public.user_violations (user_id uuid, action_taken text, created_at timestamptz DEFAULT now());
 CREATE FUNCTION public.log_cron_defect(text, text, text, jsonb) RETURNS void LANGUAGE sql AS $f$ SELECT $f$;
 CREATE ROLE anon; CREATE ROLE authenticated;
 `);

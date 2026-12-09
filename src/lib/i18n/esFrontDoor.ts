@@ -343,4 +343,31 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   // Q3-40 review (12-7).
   "fd.unsub.stopDone": "Listo. Dejaremos de enviar correos a esa dirección.",
   "fd.pend.backToJob": "Luego lo llevamos de vuelta al trabajo que eligió.",
+  // FTU-1542 (12-7).
+  "fd.ban.replyByEmail": "Nuestra respuesta le llega por correo a la dirección de su cuenta.",
+  // FTU-0002 (12-8).
+  "fd.pend.confirmedInApp": "Correo confirmado. Ya inició sesión.",
+  "fd.sup.subjectPh": "Unas palabras, como: No me ha llegado mi pago",
+  "fd.sup.ai.region": "Respuesta sugerida",
+  "fd.sup.ai.notSent": "Su mensaje todavía no se ha enviado.",
+  "fd.sup.ai.heading": "Esto podría responderle, de nuestro Centro de ayuda",
+  "fd.sup.ai.disclaimer": "Escrito por nuestro asistente de IA. No puede ver su cuenta ni cambiar nada.",
+  "fd.sup.ai.answered": "Ya me respondió, no enviar",
+  "fd.sup.ai.send": "Enviar mi mensaje al equipo",
+  "fd.help.morePages": "Más páginas",
+  "fd.help.linkSafety": "Seguridad",
+  "fd.help.linkFees": "Tarifas",
+  "fd.help.linkRules": "Reglas de la comunidad",
+  "fd.help.linkTerms": "Términos",
+  "fd.help.linkPrivacy": "Privacidad",
+  "fd.help.ans.fees": "Ver todas las tarifas",
+  "fd.help.ans.rules": "Leer las reglas de la comunidad",
+  "fd.help.ans.settings": "Abrir Ajustes",
+  "fd.help.ans.security": "Abrir Cuenta y seguridad",
+  "fd.sup.subjectOptional": "Asunto (opcional)",
+  // FTU-0922/FTU-1533 (12-9).
+  "fd.legal.rulesFixTimeline": "Antes de aprobar: tiene {a} horas después de que el Helpr lo marca como terminado para aprobarlo o pedir un cambio. Si pide un cambio, el Helpr tiene {r} horas para arreglarlo, y luego usted tiene {r} horas para aceptar el arreglo o abrir una disputa. Si una disputa no se resuelve, nuestro equipo decide, y el dinero sigue retenido hasta entonces. Después de aprobar: un trabajo de un solo Helpr está cubierto por la Garantía Helpr durante {g} horas. Toque No quedó bien en la página del trabajo.",
+  "fd.strike.reviewOpen": "Nuestro equipo todavía está revisando su cuenta. Le escribiremos cuando se decida.",
+  "fd.apply.pausedUntil": "No puede solicitar trabajos hasta el {when}. ¿Preguntas? Escríbanos desde Ayuda.",
+  "fd.apply.paused": "Por ahora no puede solicitar trabajos. ¿Preguntas? Escríbanos desde Ayuda.",
 };

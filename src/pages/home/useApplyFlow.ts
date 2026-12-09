@@ -305,13 +305,14 @@ export function useApplyFlow({ user, allJobs }: UseApplyFlowArgs) {
         // The window-specific message from apply_to_job's refusal (lifecycleErrorCopy).
         // No retry — by definition the user has to wait the window out.
         toast.error(userFacingError(err, "Couldn't send your application — try again?"));
-      } else if (resolveApplyErrorCopy((err as { message?: string } | null)?.message)) {
+      } else if (resolveApplyErrorCopy((err as { message?: string } | null)?.message, (err as { details?: string } | null)?.details)) {
         // The apply_to_job RPC RAISEs a specific human reason (empty bid price,
         // already applied, own job, job closed, not found). Surface THAT reason
         // instead of burying it under the generic "something went wrong" toast —
         // these are actionable states the helper can fix, not transient blips,
         // so no Retry button (re-running the same invalid submit just re-fails).
-        toast.error(resolveApplyErrorCopy((err as { message?: string }).message)!);
+        // FTU-1658: `details` carries applications_paused's end date.
+        toast.error(resolveApplyErrorCopy((err as { message?: string }).message, (err as { details?: string }).details)!);
       } else {
         // Only a failure on the WIRE may have landed (a lost response looks
         // exactly like this); a 500 or any other server answer did not.

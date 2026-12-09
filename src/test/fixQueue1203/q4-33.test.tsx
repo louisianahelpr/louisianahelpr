@@ -308,9 +308,11 @@ describe("Q4-33: listing an item", () => {
     fireEvent.click(screen.getByRole("button", { name: "Sign up to post" }));
     await screen.findByRole("heading", { name: "Create your free account to post" });
     expect(screen.queryByText(enSellForm["sf.sizeProblem"])).toBeNull();
-    // Control: signed in, the size is asked (on this same screen, with the Pickup box).
+    // Control: signed in, the size is asked (on this same screen, with the Pickup box). The writer runs on the kept
+    // photos after sign-up (DEC-322); here it fails, so nothing answered the size.
     cleanup();
     h.user = { id: "u-new" };
+    h.aiFails = true;
     open(GUEST_SELL_RESUME_PATH);
     await screen.findByText("Your listing is here, ready to post.");
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));

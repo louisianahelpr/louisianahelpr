@@ -120,6 +120,9 @@ const NOT_PROCESSORS = [
   // Links only: a shop's TikTok page (Shops social pages, 20261203192627; src/lib/shops/links.ts builds and checks the
   // https://www.tiktok.com/@<handle> link the owner saves, and the shop page shows it as a plain link). Never called.
   "www.tiktok.com",
+  // Links only: "Check your email"'s Open Outlook / Yahoo Mail / iCloud Mail button (FTU-0010, fix queue 1203 Q3-40;
+  // src/pages/auth/signupPending/OpenMailButton.tsx) opens the provider's own inbox page; the address is never passed.
+  "outlook.live.com", "mail.yahoo.com", "www.icloud.com",
 ];
 
 // The gift guides' catalog (owner 2026-11-16..18, 25 Days sponsors and picks): every store, sponsor and image host in

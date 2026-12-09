@@ -21,6 +21,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { blankComments, blankSqlComments } from "@/test/helpers/blankNonCode";
 import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 import { enDeclBuy } from "@/lib/i18n/enDeclBuy";
+import { enBoughtWhatNext } from "@/lib/i18n/enBoughtWhatNext";
 import { esDeclPanels } from "@/lib/i18n/esDeclPanels";
 import { enDeclutter } from "@/lib/i18n/enDeclutter";
 import { esDeclutter } from "@/lib/i18n/esDeclutter";
@@ -91,13 +92,13 @@ describe("Q3-48", () => {
     expect(screen.queryByRole("button", { name: "Got it" })).toBeNull();
     // The address line only where there is an address to go to (door and porch), never a delivery, ship or meetup.
     for (const h of ["porch", "pickup_home"] as const) for (const booked of [true, false]) {
-      expect(buyerSteps(h, booked)[0].detail, `${h} ${booked}`).toContain(enDeclBuy["dbuy.wn.address"]);
+      expect(buyerSteps(h, booked)[0].detail, `${h} ${booked}`).toContain(enBoughtWhatNext["dbuy.wn.address"]);
     }
     for (const h of ["delivery", "ship", "meetup", "seller_delivery"] as const) {
-      expect(buyerSteps(h, true).some((s) => String(s.detail).includes(enDeclBuy["dbuy.wn.address"])), h).toBe(false);
+      expect(buyerSteps(h, true).some((s) => String(s.detail).includes(enBoughtWhatNext["dbuy.wn.address"])), h).toBe(false);
     }
-    // Every word has a Spanish twin, and none is left as English.
-    const keys = Object.keys(enDeclBuy).filter((k) => k.startsWith("dbuy.wn.")) as (keyof typeof enDeclBuy)[];
+    // Every word has a Spanish twin, and none is left as English. The sheet's own dictionary (land #5196, Q178).
+    const keys = Object.keys(enBoughtWhatNext).filter((k) => k.startsWith("dbuy.wn.")) as (keyof typeof enBoughtWhatNext)[];
     expect(keys.length).toBeGreaterThan(30);
     for (const k of keys) expect(esDeclPanels[k], k).toBeTruthy();
     expect(esDeclPanels["dbuy.wn.seeOrder"]).toBe("Ver mi pedido");

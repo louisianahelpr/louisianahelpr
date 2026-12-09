@@ -57,6 +57,7 @@ export function ConversationListBody({
   sectionEmpty,
   navigate,
   mainEmptyBody,
+  browseDeclutter = false,
   isWebDesktop,
   inboxTab,
   searchQuery,
@@ -156,6 +157,12 @@ export function ConversationListBody({
                     <BarkPillButton variant="outline" onClick={() => navigate("/jobs")}>
                       {t("chat.browseJobs")}
                     </BarkPillButton>
+                    {/* FTU-1133: the body names Declutter when it is on, so give it a quiet way there too. */}
+                    {browseDeclutter && (
+                      <Button variant="link" onClick={() => navigate("/declutter")}>
+                        {t("msg.empty.declutter.browse")}
+                      </Button>
+                    )}
                   </div>
                 }
               />

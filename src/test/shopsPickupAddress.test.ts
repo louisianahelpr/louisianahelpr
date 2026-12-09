@@ -11,7 +11,8 @@
  *   3. Saving it needs the 'shops' switch and refuses a banned caller.
  *   4. No function anon can run, and none of the public shop reads
  *      (shops_get_shop, shops_browse), touches the table.
- *   5. A new order needs the address (the BEFORE INSERT trigger on shop_orders).
+ *   5. A new order needs the address (the trigger on shop_orders; since 20261209051000 a deferred constraint trigger
+ *      that lets an order through only when every line is work at the buyer's place).
  *
  * Behaviour (red/green, 3x replay): src/test/pglite/shopsPickupAddress.pglite.mjs
  * (45 PASS; the review-fixed buyer branch and updated_at rule put back to the
@@ -23,7 +24,7 @@
 // @mutate supabase/migrations/20261203154334_shops_pickup_address_not_for_downloads.sql |              AND NOT public.is_caller_banned())); | ));
 // @mutate supabase/migrations/20261203154334_shops_pickup_address_not_for_downloads.sql |              AND (o.fulfillment = 'pickup' |              AND (true OR o.fulfillment = 'pickup'
 // @mutate supabase/migrations/20261106180540_shops_pickup_zip_louisiana_only.sql |   PERFORM public.require_feature('shops');\n  IF public.is_caller_banned() THEN | IF public.is_caller_banned() THEN
-// @mutate supabase/migrations/20261018210400_shops_pickup_address.sql |   BEFORE INSERT ON public.shop_orders\n | BEFORE INSERT ON public.shop_order_lines\n
+// @mutate supabase/migrations/20261209051000_shops_service_only_no_pickup_address.sql |   AFTER INSERT ON public.shop_orders\n | AFTER INSERT ON public.shop_order_lines\n
 // @mutate supabase/migrations/20261106180540_shops_pickup_zip_louisiana_only.sql |   IF p_postal_code IS NULL OR btrim(p_postal_code) !~ '^(70[013-8]\|71[0-4])[0-9]{2}$' THEN |   IF p_postal_code IS NULL OR btrim(p_postal_code) !~ '^7[01][0-9]{3}$' THEN
 // @mutate supabase/migrations/20261106180540_shops_pickup_zip_louisiana_only.sql | CHECK (postal_code ~ '^(70[013-8]\|71[0-4])[0-9]{2}$'); | CHECK (postal_code ~ '^7[01][0-9]{3}$');
 import { describe, expect, it } from "vitest";
@@ -100,6 +101,13 @@ describe("Shops pickup address stays private (20261018210400)", () => {
   });
 
   it("5. a new order needs the pickup address", () => {
+    // The NEWEST CREATE of the trigger (SHO-353, 20261209051000: a deferred constraint trigger, checked once the order's
+    // lines are in, so an order whose every line is at the buyer's place needs none). Still on every shop_orders insert.
+    const trig = readdirSync(MIG_DIR).filter((f) => f.endsWith(".sql")).sort()
+      .flatMap((f) => blankSqlComments(readFileSync(join(MIG_DIR, f), "utf8"))
+        .match(/CREATE\s+(?:CONSTRAINT\s+)?TRIGGER\s+trg_shop_orders_need_pickup_address\b[^;]*;/gi) ?? []);
+    expect(trig.length).toBeGreaterThan(1);
+    expect(trig[trig.length - 1]).toMatch(/AFTER\s+INSERT\s+ON\s+public\.shop_orders\s+DEFERRABLE\s+INITIALLY\s+DEFERRED\s+FOR\s+EACH\s+ROW\s+EXECUTE\s+FUNCTION\s+public\.shop_orders_need_pickup_address\(\)/i);
     expect(MIG).toMatch(/CREATE\s+TRIGGER\s+trg_shop_orders_need_pickup_address\s+BEFORE\s+INSERT\s+ON\s+public\.shop_orders\s+FOR\s+EACH\s+ROW\s+EXECUTE\s+FUNCTION\s+public\.shop_orders_need_pickup_address\(\)/i);
     expect(body("shop_orders_need_pickup_address")).toMatch(/RAISE\s+EXCEPTION\s+'pickup_address_missing'/i);
   });

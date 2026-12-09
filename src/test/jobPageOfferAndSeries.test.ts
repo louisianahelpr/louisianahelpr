@@ -3,7 +3,7 @@
  * did not say a job repeats. Viewer table: src/pages/jobs/jobPage/viewerState.test.ts.
  * JOBS-23: "Somewhere else · Add an address" sat selected above a filled-in address.
  *
- * @mutate src/pages/jobs/jobPage/useJobPage.ts | helper_fee_percent, recurrence_days, recurrence_weeks, recurrence_interval, recurrence_end_date"; | helper_fee_percent";
+ * @mutate src/pages/jobs/jobPage/useJobPage.ts | helper_fee_percent, recurrence_days, recurrence_weeks, recurrence_interval, recurrence_end_date, crew_spots_open, credential_tier, is_urgent"; | helper_fee_percent, crew_spots_open, credential_tier, is_urgent";
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | posterFirst, onCrew, offeredToMe }); | posterFirst, onCrew });
  * @mutate src/pages/jobs/appliedJobCard/OfferTermsLines.tsx |       {seriesLine && ( |       {false && (
  * @mutate src/components/postjob/LogisticsSection.tsx | sub: !onSaved && streetAddress.trim() ? tr("postJob.w.addrBelow") : tr("postJob.w.addAddr") } | sub: tr("postJob.w.addAddr") }

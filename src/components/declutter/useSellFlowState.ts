@@ -25,6 +25,7 @@ import { useFeature } from "@/hooks/useFeature";
 import { useExactAddressPoint } from "./useExactAddressPoint";
 import {
   addPhotoSteadily,
+  attachStagedPhotos,
   attestItem,
   createDraft,
   dropStagedPhotos,
@@ -69,6 +70,7 @@ import { useSellerDefaultsPrefill } from "./useSellerDefaultsPrefill";
 import { useSellSaved, type SellOneWork } from "./useSellSaved";
 import { GUEST_SELLER } from "@/lib/declutter/bunchSaved";
 import { guestSellSignupUrl } from "@/lib/guestSellDraft";
+import { wantsDraftResume } from "@/lib/guestPostDraft";
 import { offersOffAfterPublish, offersOffOnDraft } from "@/lib/declutter/offersOnPost";
 import { tradesOnIfChosen } from "@/lib/declutter/tradesOnPost";
 import { DEFAULT_DROP_PCT, dropPctOf } from "@/lib/declutter/priceDrop";
@@ -323,7 +325,9 @@ export function useSellFlowState(urlItemId: string | null) {
     setCategoryKnown(back.categoryKnown ?? back.form.category !== "other");
     setConditionKnown(back.conditionKnown ?? back.sizeKnown === true);
     ai.remember(back.aiMemory ?? null, back.held.length);
-    setBroughtBack(back.form.title.trim() ? "written" : "unwritten");
+    // DEC-322: back from a guest's sign-up, the writer never read these photos, so it runs now even over a typed title
+    // (it fills only what the seller left empty), and Post then marks only what is still missing.
+    setBroughtBack(back.form.title.trim() && !(wantsDraftResume(params) && !back.aiMemory) ? "written" : "unwritten");
     setForm(back.form);
     setCoords(back.coords);
     setWays(back.ways);
@@ -430,14 +434,14 @@ export function useSellFlowState(urlItemId: string | null) {
       // The ways the seller ticked (owner 2026-10-28; also sets porch_ok). If it fails the draft still
       // exists with every way open (an older item's), it is said, and the next Post saves again and retries it.
       waysLoadedFor.current = id;
-      await setHandovers(id, savedWays);
-      // The photos chosen first go up now that the draft exists. One that fails stays held (uploadHeld), and
-      // onPublish stops before publishing (audit posting 1030 #2).
-      await uploadHeld(id, waiting);
-      // The seller's step (a new draft starts at 5%), after the photos so a refusal never leaves a draft
-      // without them; it is said, and the next Post retries it. With drops off the
-      // lowest price is the price, so it never drops whatever the step.
-      if (!form.free) await setDropPct(id, choice.dropPct);
+      // DEC-319: the ways, the photos and the seller's step go side by side, not one after another. The photos chosen
+      // first go on now that the draft exists; one that fails stays held (uploadHeld), and onPublish stops before
+      // publishing (audit posting 1030 #2). Every one is waited for before a refusal is said, so a refused step never
+      // leaves a draft without its photos; the next Post retries what failed. With drops off the lowest price is the
+      // price, so it never drops whatever the step (a new draft starts at 5%).
+      const steps = await Promise.allSettled([setHandovers(id, savedWays), uploadHeld(id, waiting), form.free ? null : setDropPct(id, choice.dropPct)]);
+      const refused = steps.find((r): r is PromiseRejectedResult => r.status === "rejected");
+      if (refused) throw refused.reason;
       return id;
     } catch (err) {
       // LEAD-RESUME-REPOSTS: this listing was already posted (kept work brought back, or a Post whose answer was lost).
@@ -484,7 +488,34 @@ export function useSellFlowState(urlItemId: string | null) {
     const failed: File[] = [];
     let why: string | null = null;
     setUploading(list.length);
+    // DEC-319: the photos at the front already up since they were added go on in ONE call, in order (the cover stays
+    // first). A refused call, or a photo after the first one that isn't up yet, goes one by one below, as before.
+    const lead = id === newItemId.current ? await stagedLead(list) : [];
+    if (lead.length > 0) {
+      setPostStep({ key: "sf.ps.adding", n: lead.length, total: list.length });
+      let handled = false;
+      try {
+        const ids = await attachStagedPhotos(id, lead.map(([, path]) => path));
+        if (ids) {
+          handled = true;
+          for (const [f] of lead) {
+            up.add(f);
+            staged.current.delete(f);
+          }
+        }
+      } catch (err) {
+        // Dropped on the wire twice: held and marked, the staged paths kept, so the next Post asks the same call again.
+        // Anything else that went wrong here goes one by one below, as before.
+        if ((err as { network?: unknown } | null)?.network === true) {
+          handled = true;
+          failed.push(...lead.map(([f]) => f));
+          why = declutterErrorMessage(err);
+        } else console.warn("[declutter] attaching the photos in one call failed; attaching them one by one", err);
+      }
+      if (handled) setUploading((n) => n - lead.length);
+    }
     for (const [i, f] of list.entries()) {
+      if (up.has(f) || failed.includes(f)) continue;
       // Already up since it was added (LEAD-POST-SLOW (a)): only attached now.
       const early = id === newItemId.current ? staged.current.get(f) : undefined;
       setPostStep({ key: early ? "sf.ps.adding" : "sf.ps.uploading", n: i + 1, total: list.length });
@@ -507,8 +538,21 @@ export function useSellFlowState(urlItemId: string | null) {
     setHeld((h) => [...h.filter((f) => !up.has(f)), ...failed.filter((f) => !h.includes(f))]);
     setPhotoFailure(why);
     failedPhotos.current = failed.length;
-    // Waited for: the count "Post with n photos" offers is the server's.
-    await qc.invalidateQueries({ queryKey: ["declutter", "item-photos", id] });
+    // Waited for when a photo failed: the count "Post with n photos" offers is the server's. DEC-319: otherwise the
+    // read runs beside the rest of Post instead of adding a wait before it goes up.
+    const reread = qc.invalidateQueries({ queryKey: ["declutter", "item-photos", id] });
+    if (failed.length > 0) await reread;
+  }
+
+  /** The photos at the front of `list` already in storage (their early upload's path), up to the first that isn't. */
+  async function stagedLead(list: File[]): Promise<[File, string][]> {
+    const out: [File, string][] = [];
+    for (const f of list) {
+      const path = await staged.current.get(f);
+      if (!path) break;
+      out.push([f, path]);
+    }
+    return out;
   }
 
   async function onFiles(files: FileList | null) {

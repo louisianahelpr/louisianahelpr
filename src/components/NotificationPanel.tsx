@@ -23,6 +23,8 @@ import { useFramerMotion } from "@/components/notificationPanel/useFramerMotion"
 import { raceVisibleDeadline } from "@/lib/visibleDeadline";
 import { leaveIsGuarded } from "@/lib/leaveGuardRegistry";
 import { NotificationPanelView } from "./NotificationPanelView";
+import { t } from "@/lib/i18n/language"; // FTU-0502: the toasts in the member's language
+import "@/lib/i18n/enNotifications";
 
 /* A load that never answers is a failed load. On a saturated database a
    request can sit open for minutes, and while it did the panel had no answer
@@ -182,7 +184,7 @@ function useNotificationPanelModel({ triggerClassName, defaultOpen = false, with
     // Closed panel → no message here; the page's own error state speaks, and
     // the inline card is waiting when the user opens the bell.
     if (openRef.current && hasRowsOnScreen) {
-      toast.error("Couldn't load notifications — try again?");
+      toast.error(t("notif.refreshFailed"));
     }
   };
 
@@ -262,8 +264,8 @@ function useNotificationPanelModel({ triggerClassName, defaultOpen = false, with
       // Never after "Not now" in our rationale dialog ("dismissed"): they just chose it.
       toast.error(
         Capacitor.isNativePlatform()
-          ? "Notifications are off. Turn them on in your device settings."
-          : "Notifications are off. Turn them on in your browser settings.",
+          ? t("notif.pushOffDevice")
+          : t("notif.pushOffBrowser"),
       );
     }
   };
@@ -361,7 +363,7 @@ function useNotificationPanelModel({ triggerClassName, defaultOpen = false, with
         {
           action: "mark your notifications read",
           min: unreadIds.length,
-          rejectedMessage: "Couldn't mark all as read — please try again.",
+          rejectedMessage: t("notif.markAllFailed"),
         },
       );
     } catch (err) {
@@ -371,7 +373,7 @@ function useNotificationPanelModel({ triggerClassName, defaultOpen = false, with
         prev.map((n) => (unreadIds.includes(n.id) ? { ...n, read: false } : n)),
       );
       setUnreadTotal(prevTotal);
-      toast.error("Couldn't mark all as read — please try again.");
+      toast.error(t("notif.markAllFailed"));
       return;
     }
     hapticLight();

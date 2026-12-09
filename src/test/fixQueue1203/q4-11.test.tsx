@@ -26,7 +26,10 @@
  * @mutate src/components/declutter/BuyingOrders.tsx | view.facts.handover === "delivery" && !view.facts.cancelled && !view.facts.done && orderStepAt(view.facts) <= 1 && <p | false && <p
  * @mutate src/components/declutter/HelprComing.tsx |         {done && <span className="text-muted-foreground" data-helpr-deliveries-done="">· {done}</span>}\n |
  * @mutate src/components/declutter/HelprComing.tsx | n === 0 ? tl("ddv.q411.doneFirst") | n === 0 ? null
- * @mutate supabase/migrations/20261209160000_task_view_helpr_deliveries_done.sql | WHERE d.helpr_id = t.helpr_id AND d.status = 'confirmed') END); | WHERE d.helpr_id = t.helpr_id) END);
+ * @mutate supabase/migrations/20261209170000_task_view_helpr_rating.sql | WHERE d.helpr_id = t.helpr_id AND d.status = 'confirmed') END) | WHERE d.helpr_id = t.helpr_id) END)
+ * @mutate supabase/migrations/20261209170000_task_view_helpr_rating.sql | (SELECT CASE WHEN s.review_count > 0 AND s.avg_rating IS NOT NULL | (SELECT CASE WHEN true
+ * @mutate src/components/declutter/HelprComing.tsx |         {stars && <span className="text-muted-foreground" data-helpr-rating="">· {stars}</span>}\n |
+ * @mutate src/components/declutter/HelprComing.tsx | r.count === 1 ? "ddv.q411.starsOne" : "ddv.q411.stars" | "ddv.q411.stars"
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -682,6 +685,46 @@ describe("Q4-11: DEC-207 who is coming to the door", () => {
       await act(async () => { await ensureLangLoaded(); });
       expect(shown({ helpr_deliveries_done: 12 })).toBe("· 12 entregas hechas");
       expect(shown({ helpr_deliveries_done: 0 })).toBe("· Primera entrega");
+    } finally {
+      __resetLangForTests();
+    }
+  });
+
+  it("DEC-207: helpr_task_view gives the buyer and the seller the Helpr's public star rating, never the Helpr, a candidate or across a block", () => {
+    // Proof with the DB rules: src/test/pglite/taskViewHelprRating.pglite.mjs (MUTANT=roles, blocked, zero each fail).
+    const body = effectiveDefs(resolve(__dirname, "../../../supabase/migrations")).get("helpr_task_view")?.stmt ?? "";
+    const key = body.slice(body.indexOf("'helpr_rating'"));
+    expect(key.length, "helpr_task_view returns helpr_rating").toBeGreaterThan(30);
+    expect(key).toMatch(/^'helpr_rating', CASE WHEN v_role IN \('customer', 'pickup_contact'\) AND t\.helpr_id IS NOT NULL\s+AND NOT public\.are_users_blocked\(v_uid, t\.helpr_id\) THEN/);
+    // The same public rating the profile shows, and nothing (never a 0 rating) when there is no public review.
+    expect(key).toMatch(/CASE WHEN s\.review_count > 0 AND s\.avg_rating IS NOT NULL\s+THEN jsonb_build_object\('avg', s\.avg_rating, 'count', s\.review_count\) END\s+FROM public\.get_public_profile_stats\(ARRAY\[t\.helpr_id\]\) s/);
+  });
+
+  it("DEC-207: the seller and the buyer see the Helpr's star rating, in English and Spanish, and nothing without a review", async () => {
+    const tv = (over: Record<string, unknown>) => ({ ...VIEW, status: "accepted", helpr_first_name: "Yusef", ...over }) as unknown as TaskView;
+    const shown = (over: Record<string, unknown>, side: "buyer" | "seller" = "seller") => {
+      const { container, unmount } = render(<HelprComing v={tv(over)} side={side} />);
+      const text = container.querySelector("[data-helpr-rating]")?.textContent ?? null;
+      unmount();
+      return text;
+    };
+    expect(shown({ helpr_rating: { avg: 4.75, count: 12 } })).toBe("· 4.8 stars, 12 reviews");
+    expect(shown({ helpr_rating: { avg: 4.75, count: 12 } }, "buyer")).toBe("· 4.8 stars, 12 reviews");
+    expect(shown({ helpr_rating: { avg: 5, count: 1 } })).toBe("· 5.0 stars, 1 review");
+    // Older server (no key), no public review or a blocked pair (null): nothing, never a made-up rating.
+    expect(shown({})).toBeNull();
+    expect(shown({ helpr_rating: null })).toBeNull();
+    expect(shown({ helpr_rating: { avg: null, count: 0 } })).toBeNull();
+    for (const k of ["ddv.q411.stars", "ddv.q411.starsOne"] as const) {
+      expect(enDeclSell[k], k).toBeTruthy();
+      expect((esDeclSell as Record<string, string>)[k], k).toBeTruthy();
+      expect(enDeclSell[k]).not.toMatch(/[—!]/);
+    }
+    try {
+      setLang("es");
+      await act(async () => { await ensureLangLoaded(); });
+      expect(shown({ helpr_rating: { avg: 4.75, count: 12 } })).toBe("· 4.8 estrellas, 12 reseñas");
+      expect(shown({ helpr_rating: { avg: 5, count: 1 } })).toBe("· 5.0 estrellas, 1 reseña");
     } finally {
       __resetLangForTests();
     }

@@ -638,4 +638,6 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "ddv.q411.doneFirst": "Primera entrega",
   "ddv.q411.doneOne": "1 entrega hecha",
   "ddv.q411.doneMany": "{n} entregas hechas",
+  "ddv.q411.stars": "{rating} estrellas, {n} reseñas",
+  "ddv.q411.starsOne": "{rating} estrellas, 1 reseña",
 };

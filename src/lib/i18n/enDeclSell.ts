@@ -662,6 +662,9 @@ export const enDeclSell = {
   "ddv.q411.doneFirst": "First delivery",
   "ddv.q411.doneOne": "1 delivery done",
   "ddv.q411.doneMany": "{n} deliveries done",
+  // DEC-207 (S9): the Helpr's public star rating, the same numbers their profile shows.
+  "ddv.q411.stars": "{rating} stars, {n} reviews",
+  "ddv.q411.starsOne": "{rating} stars, 1 review",
 } as const;
 
 addEnglish(enDeclSell);

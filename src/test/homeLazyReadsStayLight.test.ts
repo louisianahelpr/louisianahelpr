@@ -13,7 +13,7 @@
  * @mutate src/lib/scheduleChange.ts | import { isNotDeployedYet } from "@/lib/notDeployedYet"; | import { isNotDeployedYet } from "@/lib/seriesDates";
  * @mutate src/lib/scheduleClashes.ts | import { isMissingRpcNamed } from "@/lib/missingRpc"; | import { isMissingRpcNamed } from "@/lib/missingRpc";\nimport { isNotDeployedYet } from "@/lib/seriesDates";\nvoid isNotDeployedYet;
  * @mutate src/lib/declutter/myReads.ts | import { unwrap } from "@/lib/supabaseResult"; | import { unwrap } from "@/lib/supabaseResult";\nimport { rpcErrorMessage as copyNow } from "@/lib/lifecycleErrors";\nvoid copyNow;
- * @mutate vite.config.ts | (scheduleChange\|scheduleClashes)\.ts$/; | (scheduleChange)\.ts$/;
+ * @mutate vite.config.ts | (scheduleChange\|scheduleClashes\|notDeployedYet)\.ts$/; | (scheduleChange\|notDeployedYet)\.ts$/;
  * @mutate vite.config.ts |               test: HOME_DECLUTTER_READS, |               test: /never-matches-anything/,
  * @mutate vite.config.ts |               test: HOME_SHOP_READS, |               test: /never-matches-anything/,
  * @mutate src/lib/shops/orders.ts | import { rpcErrorMessage } from "./rpcErrorCopy"; | import { rpcErrorMessage } from "./rpcErrorCopy";\nimport { rpcErrorMessage as copyNow } from "@/lib/lifecycleErrors";\nvoid copyNow;
@@ -35,9 +35,7 @@ const config = read("vite.config.ts");
 /** Each group: its name, its regex constant, the files it must hold. */
 const GROUPS: { name: string; re: string; files: string[]; allow?: string[] }[] = [
   { name: "home-declutter-reads", re: "HOME_DECLUTTER_READS", files: ["src/lib/declutter/myReads.ts", "src/lib/declutter/minePrefetchTake.ts"] },
-  { name: "home-schedule-reads", re: "HOME_SCHEDULE_READS", files: ["src/lib/scheduleChange.ts", "src/lib/scheduleClashes.ts"] },
-  // notDeployedYet.ts (their one import) rides signed-in-shared since land #5225 (12-09): signed-in first screens reach it
-  // through lib/refundRequests, so in this group it put the schedule reads on /home's critical path (check-deferred-vendors).
+  { name: "home-schedule-reads", re: "HOME_SCHEDULE_READS", files: ["src/lib/scheduleChange.ts", "src/lib/scheduleClashes.ts", "src/lib/notDeployedYet.ts"] },
   // Its one shared module, declutter/errors.ts (ListingPhotoError), rides item-shared: a leaf chunk (~10 KB gz) that
   // imports only app-shared and supabase, never signed-in-deep's closure (checked on the built chunk, B98).
   { name: "home-shop-reads", re: "HOME_SHOP_READS", files: ["src/lib/shops/orders.ts", "src/lib/shops/rpcErrorCopy.ts", "src/lib/shops/errors.ts", "src/lib/shops/louisianaClock.ts", "src/lib/shops/shopWords.ts"], allow: ["src/lib/declutter/errors.ts"] },

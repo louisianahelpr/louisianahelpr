@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 import { JobsEndCard } from "@/components/dashboard/JobsEndCard";
 import { GuestHowItWorks } from "@/components/sections/GuestHowItWorks";
 import type { useDashboardFilters } from "@/hooks/useDashboardFilters";
@@ -19,10 +20,12 @@ export function guestListEndShowsCard(listed: number, readCount: number): boolea
  * stay out of the first-screen chunk. JobsEndCard's one read is `enabled: !!userId`, so a guest makes no request.
  * Guard: src/test/firstLaunchPolish1203.test.tsx.
  */
-export function GuestListEnd({ filters, readCount, links }: {
+export function GuestListEnd({ filters, readCount, links, more }: {
   filters: ReturnType<typeof useDashboardFilters>;
-  /** Rows the guest read returned (baseJobs.length). */
+  /** Rows the LAST page of the guest read returned (JOB-013: the read is paged; under the limit = every job is in). */
   readCount: number;
+  /** JOB-013: there is another page; the button reads it. Absent once every open job is listed. */
+  more?: { onMore: () => void; loading: boolean };
   /** The Safety / Fees / Help center row: the app look only (desktop's footer has them). */
   links: boolean;
 }) {
@@ -36,6 +39,13 @@ export function GuestListEnd({ filters, readCount, links }: {
   if (!card && filters.hasFilters) return null;
   return (
     <div className="col-span-full" data-guest-list-end="">
+      {more && !card && (
+        <div className="flex justify-center py-4">
+          <Button type="button" variant="outline" onClick={more.onMore} disabled={more.loading} data-guest-more-jobs="">
+            {more.loading ? wordInLang("jh.loadingMore", "Loading more jobs…") : wordInLang("jh.g.moreJobs", "Show more jobs")}
+          </Button>
+        </div>
+      )}
       {card && (
         <JobsEndCard
           userId={undefined}

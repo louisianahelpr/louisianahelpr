@@ -297,6 +297,10 @@ export const enJobsHelpr = {
   "jh.f.closesWithin.3d": "Closes within 3 days",
   "jh.f.closesWithin.7d": "Closes within 7 days",
   "jh.f.closesWithin.other": "Has a closing date",
+  // Fix queue 12-03 Q4-36 (JOB-013): the guest list reads the next page of open jobs.
+  "jh.g.moreJobs": "Show more jobs",
+  // Fix queue 12-03 Q4-36 (JOB-017): the saved-only empty page turns the switch off.
+  "jh.saved.showAll": "Show all jobs",
 } as const;
 
 addEnglish(enJobsHelpr);

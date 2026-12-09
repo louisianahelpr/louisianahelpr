@@ -65,6 +65,7 @@ export function BrowseTasksFeed({
   recommendedLoading,
   savedOnly = false,
   savedRead,
+  onShowAllJobs,
   effectiveFee,
   handleApplyRequest,
   handleDismissRequest,
@@ -347,7 +348,7 @@ export function BrowseTasksFeed({
         />
       </div>
       ) : savedOnly && (savedRead?.failed || visibleJobs.length === 0) ? (
-        <SavedOnlyState savedRead={savedRead} />
+        <SavedOnlyState savedRead={savedRead} onShowAll={onShowAllJobs} />
       ) : filters.filteredJobs.length === 0 && hasNextPage && !loadError && !offline ? (
         <div className="px-4 py-6 flex justify-center" data-paging-for-matches="">
           <span className="text-ds-11 text-muted-foreground inline-flex items-center gap-2">

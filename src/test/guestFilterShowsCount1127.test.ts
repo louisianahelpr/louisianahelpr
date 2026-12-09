@@ -4,7 +4,7 @@
  * number only when the guest read is complete (under GUEST_JOBS_LIMIT rows), the list is on screen and loaded.
  *
  * @mutate src/pages/home/DashboardGuest.tsx |       resultCount={sheetResultCount({ | data-was-result-count={sheetResultCount({
- * @mutate src/pages/home/DashboardGuest.tsx | listComplete: baseJobs.length < GUEST_JOBS_LIMIT, | listComplete: true,
+ * @mutate src/pages/home/DashboardGuest.tsx | listComplete: !hasNextPage, | listComplete: true,
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -24,7 +24,7 @@ describe("signed out, the filter button says how many jobs it will show (#115)",
   it("passes the exact-only count to the toolbar, never a total it did not read", () => {
     expect(toolbar).toContain("resultCount={sheetResultCount({");
     expect(toolbar).toContain("listedCount: filters.filteredJobs.length");
-    expect(toolbar).toContain("listComplete: baseJobs.length < GUEST_JOBS_LIMIT");
+    expect(toolbar).toContain("listComplete: !hasNextPage,"); // JOB-013: the guest read is paged; complete once no page is left
     expect(toolbar).toMatch(/listOnScreen: view === "list" && feedReady && !isError && phase === "ready"/);
   });
 

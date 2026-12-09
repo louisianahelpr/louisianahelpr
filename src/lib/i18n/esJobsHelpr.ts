@@ -282,4 +282,8 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.f.closesWithin.3d": "Cierra en 3 días o menos",
   "jh.f.closesWithin.7d": "Cierra en 7 días o menos",
   "jh.f.closesWithin.other": "Tiene fecha de cierre",
+  // Fix queue 12-03 Q4-36 (JOB-013): the guest list reads the next page of open jobs.
+  "jh.g.moreJobs": "Ver más trabajos",
+  // Fix queue 12-03 Q4-36 (JOB-017): the saved-only empty page turns the switch off.
+  "jh.saved.showAll": "Ver todos los trabajos",
 };

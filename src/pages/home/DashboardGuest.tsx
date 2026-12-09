@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, useRef, lazy, Suspense } from "react"
 import { browseFilteredEmptyCopy } from "@/lib/browseEmptyCopy";
 import { usePersistedBrowseView } from "@/hooks/usePersistedBrowseView";
 import { useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { Search, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -20,7 +20,8 @@ import { JobActiveFilters } from "@/components/dashboard/JobActiveFilters";
 import { GuestBrowseHeaderRow, guestOpenJobsLabel } from "./GuestBrowseHeaderRow";
 import { useDashboardFilters } from "@/hooks/useDashboardFilters";
 import { sheetResultCount } from "@/pages/home/headerJobCount";
-import { GUEST_JOBS_LIMIT } from "@/lib/guestJobsQuery";
+import { guestJobsNextPage } from "@/lib/guestJobsQuery";
+import { useGuestJobPages, useGuestPagingForFilters } from "./useGuestJobPages";
 // Lazy-load the map so the map chunk (and Apple's MapKit JS script) only
 // loads when guests actually toggle to map view. List view stays cheap.
 const BrowseMap = lazy(() =>
@@ -127,18 +128,16 @@ const DashboardGuest = () => {
   // skeleton up for the whole chain (prod: paint 244ms, list ~1.3s, cards ~2.3s), for nothing a guest card renders but
   // the rating badge (reviewCount > 0). Split, the enrichment starts when the list lands, and the list waits for it at
   // most ARRIVAL_CAP_MS (`feedReady`, Q169); every enrichment field is optional and the card hides absent signals.
-  const {
-    data: baseJobs = [],
-    status: jobsStatus,
-    fetchStatus: jobsFetchStatus,
-    isError,
-    refetch,
-  } = useQuery({
+  // JOB-013: paged, GUEST_JOBS_LIMIT rows a page, so the newest 40 are not the whole board.
+  const { data, status: jobsStatus, fetchStatus: jobsFetchStatus, isError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery({
     queryKey: queryKeys.dashboard.guestJobs(),
     // The read, the prefetch hand-over and each crew's open-spot count (Q1409).
     queryFn: fetchGuestJobs,
+    initialPageParam: 0,
+    getNextPageParam: guestJobsNextPage,
     staleTime: 60 * 1000,
   });
+  const { baseJobs, lastRead } = useGuestJobPages(data);
 
   // Social-proof enrichment (poster names, avatars, tiers, ratings); the feed waits at most for it to settle.
   const { jobs, enrichmentSettled } = useGuestPosterEnrichment(baseJobs);
@@ -163,6 +162,7 @@ const DashboardGuest = () => {
     // pay sorts must use the same one or the order won't match the numbers.
     effectiveFee: TIER_PERKS.free.platformFeePercent,
   });
+  useGuestPagingForFilters({ hasFilters: filters.hasFilters, hasNextPage, isFetchingNextPage, fetchNextPage });
   // F070: a visit that came with ?q= opens with the field holding the word (useDashboardFilters opens search for a
   // ?q=), unfocused, and it stays even emptied (its X closes it). G1 (app audit 1123, repeat of 1122 #1 High): on the
   // web the field also opens from the header row's search icon, as on member Browse, and then takes focus.
@@ -270,7 +270,7 @@ const DashboardGuest = () => {
     {!appLook && <GuestIntro at="jobs" desktop hidePriceLine={hidePriceLine} />}
     {/* G1 (app audit 1123): member Browse's header row on the web (count, search icon, Filters). */}
     {!appLook && <GuestBrowseHeaderRow filters={filters} filtersButtonRef={filtersButtonRef} autoFocusSearch={!arrivedWithSearch}
-      countLabel={guestOpenJobsLabel({ listedCount: filters.filteredJobs.length, readCount: baseJobs.length, ready: feedReady && !isError && phase === "ready" })} />}
+      countLabel={guestOpenJobsLabel({ listedCount: filters.filteredJobs.length, readCount: lastRead, ready: feedReady && !isError && phase === "ready" })} />}
     <BrowseTasksToolbar
       // Same anchor the Filters button carries, so the desktop-web popover
       // opens against it instead of floating.
@@ -294,7 +294,7 @@ const DashboardGuest = () => {
       hideViewToggle={appLook}
       // Polish audit 11-27 #115: the sheet's button reads "Show 4 jobs" as it does signed in (board 24's truth rule:
       // a number only when it is exact, so not on a full guest read of GUEST_JOBS_LIMIT rows, the map or an error).
-      resultCount={sheetResultCount({ listedCount: filters.filteredJobs.length, listComplete: baseJobs.length < GUEST_JOBS_LIMIT, listOnScreen: view === "list" && feedReady && !isError && phase === "ready" })}
+      resultCount={sheetResultCount({ listedCount: filters.filteredJobs.length, listComplete: !hasNextPage, listOnScreen: view === "list" && feedReady && !isError && phase === "ready" })}
     />
     </>
   );
@@ -371,7 +371,8 @@ const DashboardGuest = () => {
             <JobCardSkeleton key={i} />
           ))}
         </div>
-      ) : filters.filteredJobs.length === 0 ? (() => {
+      ) : filters.filteredJobs.length === 0 && !(filters.hasFilters && hasNextPage) ? (() => {
+        // JOB-013: while a filter reads the rest of the board, "No jobs match" would be early (the list stays empty).
         // Geo-aware empty copy mirrors the authed BrowseTasksFeed
         // (#690 parity): when "Near me" is active and coords
         // resolved, suggest a concrete wider radius rather than a
@@ -457,7 +458,8 @@ const DashboardGuest = () => {
           ))}
           {/* First launch 12-03: the end card and "How it works" (both columns wide on desktop). */}
           <Suspense fallback={null}>
-            <GuestListEnd filters={filters} readCount={baseJobs.length} links={appLook} />
+            <GuestListEnd filters={filters} readCount={lastRead} links={appLook}
+              more={hasNextPage ? { onMore: () => void fetchNextPage(), loading: isFetchingNextPage } : undefined} />
             <OnMount onMount={markEndDrawn} />
           </Suspense>
         </div>

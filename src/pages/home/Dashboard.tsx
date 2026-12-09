@@ -501,7 +501,7 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
                     // otherwise flash two placeholder cards at the top of the feed
                     // every time the next page loads with zero recommendations.
                     recommendedLoading={refreshing}
-                    savedOnly={savedOnly} savedRead={savedRead}
+                    savedOnly={savedOnly} savedRead={savedRead} onShowAllJobs={clearSavedOnly}
                     effectiveFee={effectiveFee}
                     handleApplyRequest={handleApplyRequest}
                     handleDismissRequest={handleDismissRequest}

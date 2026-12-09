@@ -1,4 +1,6 @@
 import { Bookmark } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { EmptyState, MAIN_TAB_EMPTY_BODY_LINES } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 
@@ -32,7 +34,7 @@ const NONE_OPEN = {
  * What the saved-only browse feed shows when it has no saved job to list.
  * Moved out of BrowseTasksFeed (component-size ratchet).
  */
-export function SavedOnlyState({ savedRead }: { savedRead?: SavedRead }) {
+export function SavedOnlyState({ savedRead, onShowAll }: { savedRead?: SavedRead; onShowAll?: () => void }) {
   if (!savedRead?.failed) {
     /* Nothing saved: before the generic empty state, whose
        `filters.filteredJobs` is full (jobs exist, none saved). EmptyState,
@@ -51,6 +53,8 @@ export function SavedOnlyState({ savedRead }: { savedRead?: SavedRead }) {
           title={copy.title}
           body={copy.body}
           bodyLines={MAIN_TAB_EMPTY_BODY_LINES}
+          // JOB-017: the way out of "Saved jobs only" is on the page that says it is on.
+          action={onShowAll ? <Button type="button" variant="outline" onClick={onShowAll}>{wordInLang("jh.saved.showAll", "Show all jobs")}</Button> : undefined}
         />
       </div>
     );

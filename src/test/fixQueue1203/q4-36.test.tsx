@@ -22,6 +22,12 @@
 // @mutate src/components/dashboard/jobDetailDialog/JobDetailTitleRow.tsx |   if (!job.is_recurring) return null; |   return null;
 // @mutate src/components/dashboard/jobDetailDialog/JobStatTiles.tsx |                 sub: wordInLang("jh.crew.split", "Pay is split"), |                 sub: null,
 // @mutate src/lib/guestJobsQuery.ts |  customer_id, status, |  customer_id, photos, status,
+// @mutate src/lib/guestJobsQuery.ts |   return guestPageRead(lastPage) >= GUEST_JOBS_LIMIT ? allPages.length : undefined; |   return undefined;
+// @mutate src/pages/home/useGuestJobPages.ts |     if (hasFilters && hasNextPage && !isFetchingNextPage) void fetchNextPage(); |
+// @mutate src/pages/home/fetchGuestJobs.ts |       .range(from, from + GUEST_JOBS_LIMIT - 1), { browseView: true }), |       , { browseView: true }),
+// @mutate src/components/sections/GuestListEnd.tsx |       {more && !card && ( |       {false && (
+// @mutate src/pages/home/DashboardGuest.tsx | filters.filteredJobs.length === 0 && !(filters.hasFilters && hasNextPage) ? | filters.filteredJobs.length === 0 ?
+// @mutate src/components/dashboard/SavedOnlyState.tsx | action={onShowAll ? | action={false ?
 // @mutate supabase/migrations/20261208041401_saved_search_jobs_centroid_and_category_words.sql | COALESCE(s.origin_lng, p.longitude), v_job_lat, v_job_lng) <= s.radius_miles | COALESCE(s.origin_lng, p.longitude), NEW.latitude, NEW.longitude) <= s.radius_miles
 // @mutate supabase/migrations/20261208041401_saved_search_jobs_centroid_and_category_words.sql | ('pressure_washing', 'Pressure washing'), ('other', 'Other')\n          ) AS cat | ('other', 'Other')\n          ) AS cat
 // @mutate supabase/migrations/20261208051500_guests_get_no_job_photos_after_text_mask.sql |     CASE WHEN (SELECT auth.uid()) IS NULL THEN NULL::text[] ELSE photos END AS photos, |     photos,
@@ -29,7 +35,8 @@
 // @mutate supabase/migrations/20261208051500_guests_get_no_job_photos_after_text_mask.sql |     CASE WHEN customer_id = auth.uid() THEN description ELSE public.mask_guest_contact(description) END AS description, |     CASE WHEN CURRENT_USER = 'anon'::name THEN public.mask_guest_contact(description) ELSE description END AS description,
 // @mutate supabase/migrations/20261208051500_guests_get_no_job_photos_after_text_mask.sql |     public.mask_guest_contact(special_requirements) AS special_requirements, created_at, |     CASE WHEN (SELECT auth.uid()) IS NULL THEN public.mask_guest_contact(special_requirements) ELSE special_requirements END AS special_requirements, created_at,
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { readdirSync } from "../helpers/trackedFiles";
 import { render, screen, renderHook, act, cleanup, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -75,7 +82,10 @@ import { JobsSaveSearchRow, savedSearchOrigin } from "@/components/dashboard/Job
 import { useDashboardFilters } from "@/hooks/useDashboardFilters";
 import { JobDetailTitleRow } from "@/components/dashboard/jobDetailDialog/JobDetailTitleRow";
 import { JobStatTiles } from "@/components/dashboard/jobDetailDialog/JobStatTiles";
-import { GUEST_JOBS_SELECT } from "@/lib/guestJobsQuery";
+import { GUEST_JOBS_LIMIT, GUEST_JOBS_SELECT, guestJobsNextPage, noteGuestPageRead } from "@/lib/guestJobsQuery";
+import { useGuestJobPages, useGuestPagingForFilters } from "@/pages/home/useGuestJobPages";
+import { GuestListEnd } from "@/components/sections/GuestListEnd";
+import { SavedOnlyState } from "@/components/dashboard/SavedOnlyState";
 import { enJobsHelpr } from "@/lib/i18n/enJobsHelpr";
 import { esJobsHelpr } from "@/lib/i18n/esJobsHelpr";
 import { JOB_CATEGORY_LABELS } from "@/lib/jobCategories";
@@ -403,6 +413,63 @@ describe("Q4-36 Jobs Browse, crew and series", () => {
     const en = enJobsHelpr as Record<string, string>;
     const es = esJobsHelpr as Record<string, string>;
     for (const k of keys) {
+      expect(en[k], k).toBeTruthy();
+      expect(es[k], k).toBeTruthy();
+      expect(es[k]).not.toBe(en[k]);
+      expect(en[k] + es[k]).not.toContain("—");
+    }
+  });
+  it("JOB-013: the guest feed reads every page of open jobs, not just the newest 40", async () => {
+    const full = noteGuestPageRead(Array.from({ length: GUEST_JOBS_LIMIT - 1 }, (_, i) => job(`p0-${i}`)), GUEST_JOBS_LIMIT);
+    // A full page (40 rows read, one dropped as expired) asks for the next; a short page ends the board.
+    expect(guestJobsNextPage(full, [full])).toBe(1);
+    const tail = [job("p1-0"), job("p0-1")];
+    expect(guestJobsNextPage(tail, [full, tail])).toBeUndefined();
+    const { result } = renderHook(() => useGuestJobPages({ pages: [full, tail], pageParams: [0, 1] }));
+    expect(result.current.baseJobs).toHaveLength(GUEST_JOBS_LIMIT); // 39 + 2, the job that moved pages listed once
+    expect(result.current.lastRead).toBe(2);
+    // While a search or filter is on, the rest of the board is read so the search runs over every job.
+    const fetchNextPage = vi.fn();
+    renderHook(() => useGuestPagingForFilters({ hasFilters: true, hasNextPage: true, isFetchingNextPage: false, fetchNextPage }));
+    expect(fetchNextPage).toHaveBeenCalledTimes(1);
+    renderHook(() => useGuestPagingForFilters({ hasFilters: false, hasNextPage: true, isFetchingNextPage: false, fetchNextPage }));
+    expect(fetchNextPage).toHaveBeenCalledTimes(1);
+    // The read itself pages, and DashboardGuest uses the paged query and its next-page rule.
+    const fetchSrc = code("src/pages/home/fetchGuestJobs.ts");
+    expect(fetchSrc).toMatch(/\.range\(from, from \+ GUEST_JOBS_LIMIT - 1\)/);
+    expect(fetchSrc).toMatch(/const from = pageParam \* GUEST_JOBS_LIMIT;/);
+    const page = code("src/pages/home/DashboardGuest.tsx");
+    expect(page).toMatch(/useInfiniteQuery\(\{/);
+    expect(page).toMatch(/getNextPageParam: guestJobsNextPage,/);
+    expect(page).toMatch(/useGuestPagingForFilters\(/);
+    // While a filter reads the rest of the board, "No jobs match" waits for the last page.
+    expect(page).toMatch(/filters\.filteredJobs\.length === 0 && !\(filters\.hasFilters && hasNextPage\) \? \(\(\) => \{/);
+    // Unfiltered, the list ends on "Show more jobs" while there is another page.
+    const onMore = vi.fn();
+    const filters = { filteredJobs: Array.from({ length: GUEST_JOBS_LIMIT }, (_, i) => ({ id: `j${i}` })), nearbyApplied: false, nearbyMiles: null, activeFilterCount: 0, hasFilters: false, setLocationFilter: vi.fn() } as never;
+    render(wrap(<GuestListEnd filters={filters} readCount={GUEST_JOBS_LIMIT} links={false} more={{ onMore, loading: false }} />));
+    fireEvent.click(await screen.findByRole("button", { name: "Show more jobs" }));
+    expect(onMore).toHaveBeenCalledTimes(1);
+  });
+
+  it("JOB-017: the saved-only empty page has a Show all jobs button that turns the switch off", () => {
+    const onShowAll = vi.fn();
+    render(wrap(<SavedOnlyState savedRead={{ failed: false, onRetry: () => undefined, retrying: false, total: 0 }} onShowAll={onShowAll} />));
+    fireEvent.click(screen.getByRole("button", { name: "Show all jobs" }));
+    expect(onShowAll).toHaveBeenCalledTimes(1);
+    // Wired: Dashboard hands the feed clearSavedOnly, the feed hands it to the empty page.
+    expect(code("src/pages/home/Dashboard.tsx")).toMatch(/onShowAllJobs=\{clearSavedOnly\}/);
+    expect(code("src/components/dashboard/BrowseTasksFeed.tsx")).toMatch(/<SavedOnlyState savedRead=\{savedRead\} onShowAll=\{onShowAllJobs\} \/>/);
+    // Already on the train (FTU-0357): the switch counts as a filter, so the badge lights and Clear all turns it off.
+    const hook = code("src/hooks/useDashboardFilters.ts");
+    expect(hook).toMatch(/savedOnlyJobIds !== null \? "on" : ""\]\.filter\(Boolean\)\.length/);
+    expect(hook).toMatch(/onClearSavedOnly\?\.\(\);/);
+  });
+
+  it("JOB-013 JOB-017: the new strings are in English and Spanish, with no em dash", () => {
+    const en = enJobsHelpr as Record<string, string>;
+    const es = esJobsHelpr as Record<string, string>;
+    for (const k of ["jh.g.moreJobs", "jh.saved.showAll"]) {
       expect(en[k], k).toBeTruthy();
       expect(es[k], k).toBeTruthy();
       expect(es[k]).not.toBe(en[k]);

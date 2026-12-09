@@ -37,6 +37,8 @@ export interface BrowseTasksFeedProps {
   savedOnly?: boolean;
   /** The saved-ids read (Q1701): whether it failed, its retry. */
   savedRead?: SavedRead;
+  /** JOB-017: turns "Saved jobs only" off from its empty page ("Show all jobs"). */
+  onShowAllJobs?: () => void;
   /** Platform commission percentage, forwarded to each job card. */
   effectiveFee: number;
   handleApplyRequest: (jobId: string) => void;

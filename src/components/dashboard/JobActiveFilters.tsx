@@ -38,7 +38,7 @@ const CLOSES_WITHIN: Record<string, string> = { "24h": "Closes within 24 hours",
 
 type Pill = { key: string; label: string; clear: () => void };
 
-export function jobFilterPills(f: JobPillFilters): Pill[] {
+function jobFilterPills(f: JobPillFilters): Pill[] {
   const pills: Pill[] = [];
   if (f.minBudget || f.maxBudget) pills.push({ key: "price", label: payRangeLabel(f.minBudget, f.maxBudget), clear: () => { f.setMinBudget(""); f.setMaxBudget(""); } });
   if (f.nearbyApplied && f.nearbyMiles !== null) {

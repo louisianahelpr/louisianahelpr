@@ -640,4 +640,5 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "ddv.q411.doneMany": "{n} entregas hechas",
   "ddv.q411.stars": "{rating} estrellas, {n} reseñas",
   "ddv.q411.starsOne": "{rating} estrellas, 1 reseña",
+  "dsl.exactSpot.whoSees": "Necesitamos el lugar exacto, porque las recogidas se revisan ahí. Si está en esta dirección ahora, use su ubicación. Solo marca el lugar en nuestro mapa. Solo su comprador ve la dirección que escribió.",
 };

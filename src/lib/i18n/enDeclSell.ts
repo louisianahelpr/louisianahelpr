@@ -665,6 +665,7 @@ export const enDeclSell = {
   // DEC-207 (S9): the Helpr's public star rating, the same numbers their profile shows.
   "ddv.q411.stars": "{rating} stars, {n} reviews",
   "ddv.q411.starsOne": "{rating} stars, 1 review",
+  "dsl.exactSpot.whoSees": "We need the exact spot, because pickups are checked there. If you're at this address now, use your location. It only marks the spot on our map. Only your buyer sees the address you typed.",
 } as const;
 
 addEnglish(enDeclSell);

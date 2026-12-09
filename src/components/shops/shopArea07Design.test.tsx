@@ -10,7 +10,7 @@
  * @mutate src/components/shops/ShopHandoverActions.tsx |       {side === "shop" && restOwed ? ( |       {side === "shop" && false ? (
  * @mutate src/components/shops/ShopHandoverActions.tsx | && !order.balance_captured_at && !!order.balance_failed_at; | && !order.balance_captured_at;
  * @mutate src/components/shops/ShopHandoverActions.tsx | variant={h?.ready_at ? "default" : "outline"} className={h?.ready_at ? "btn-grad-primary" : undefined} | className="btn-grad-primary"
- * @mutate src/components/shops/ShopOrderCancel.tsx |         {refundOver ? "Cancel order (refund time over)" : "Cancel order"} |         Cancel order
+ * @mutate src/components/shops/ShopOrderCancel.tsx |         {refundOver ? tr("sho.cx.buttonOver") : tr("sho.cx.button")} |         {tr("sho.cx.button")}
  * @mutate src/components/shops/ShopOrderCard.tsx |   if (order.status === "handed_over" && order.handed_over_at) return tr("sho.dateHandedOver", { date: stampDateText(order.handed_over_at) }); |
  * @mutate src/components/shops/ShopOrderCard.tsx |           {t("sho.items", { amount: formatCents(order.items_cents) })} |           Items {formatCents(order.items_cents)}
  *   H1: the order card speaks Spanish (enShopOrders.ts / esShopOrders.ts).

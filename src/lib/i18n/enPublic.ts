@@ -280,6 +280,63 @@ export const enPublic = {
   "pub.pp.dcTrust1": "{avg} (1 Declutter review)",
   "pub.pp.dcTrustN": "{avg} ({n} Declutter reviews)",
   "pub.pp.tabReviews": "Reviews",
+  // SHO-019: the footer once Shops is open to everyone (Footer.tsx).
+  "footer.taglineLeadShops": "Jobs, Declutter and Shops",
+  "footer.shops": "Shops",
+  // FTU-0142: the shared-job page says what applying means and how pay works.
+  "pub.job.how1": "Apply free.",
+  "pub.job.how2": "Get picked: the person who posted the job picks you, and you accept.",
+  "pub.job.how3": "Get paid when it’s done: their payment is held safely, then released to you once the work is approved.",
+  "pub.job.needHelp": "Need help like this? Post a job",
+  "pub.job.payNote": "Joining is free. Their payment is held safely and released to you once the work is approved.",
+  "pub.pp.hireNoteGuest": "Free to look. You set the price and {first} can say yes or no. You pay only when you hire, and your payment is held safely until the work is done.",
+  "pub.pp.hireNoteMember": "Offer {first} a job at your price. They can say yes or no, and your payment is held safely until the work is done.",
+  "pub.pp.hireNoteNew": "{First} hasn’t listed skills yet. Offer a job at your price and they can say yes or no. You pay only when you hire, and your payment is held safely until the work is done.",
+  "pub.pp.saleSub": "Used things {first} is selling.",
+  "pub.pp.jobsSub": "{First} is paying someone to do these.",
+  "pub.pp.doneSub": "Work {first} was hired for here.",
+  "pub.pp.jobsTitle": "Jobs {first} posted",
+  "pub.pp.pays": "Pays {price}",
+  "pub.pp.guestIntro": "Louisiana Helpr: hire local help, find paid jobs near you, and buy and sell used stuff in Louisiana. Free to join.",
+  "pub.pp.howItWorks": "How it works",
+  "pub.pp.tabJobsPosted": "Jobs posted",
+  "pub.pp.tabWorkReviews": "Work and reviews",
+  "pub.pp.tabWork": "Work",
+  // V-165 / V-166 (fix queue 12-03): Find a Helpr's profile link and list count.
+  "pub.helprs.seeProfile": "See profile and reviews",
+  "pub.helprs.count": "{n} Helprs",
+  "pub.helprs.countOne": "1 Helpr",
+  "pub.helprs.countIn": "{n} Helprs in {town}",
+  "pub.helprs.countOneIn": "1 Helpr in {town}",
+  "pub.job.guestIntro": "Louisiana Helpr is a local job board. People in Louisiana post paid jobs, people nearby apply, and the pay goes through the app.", // V-109
+  "pub.job.payTakeHome": "What you take home for this job.", // V-110
+  // FTU-0045 (fix queue Q3-34): the footer's App Store link has its own group with words on it.
+  "footer.getApp": "Get the app",
+  "footer.newTab": " (opens in a new tab)",
+  // FTU-0176 / FTU-1130 / FTU-1610 (fix queue Q3-34): shared nav, offline and error words, drawn with wordInLang.
+  "sys.offline.paused": "Live updates paused. Reconnecting…",
+  "sys.offline.banner": "You're offline. Reconnect to load anything new.",
+  "sys.dlv.online": "Online for deliveries",
+  "sys.dlv.onlineAria": "Online for deliveries. Open Deliver for pay",
+  "sys.status.all": "All",
+  "sys.status.filterBy": "Filter by status",
+  "sys.status.nothingIn": "Nothing in {label} right now",
+  "sys.status.seeAll": "See all",
+  "sys.scrollTop": "Scroll to top",
+  "sys.sect.couldntLoad": "Couldn't load {label}.",
+  // FTU-1130 / FTU-1610 review: the member-facing section names that fill {label} above.
+  "sys.sect.yourPosts": "your posts",
+  "sys.sect.yourJobs": "your jobs",
+  "sys.sect.jobFeed": "the job feed",
+  "sys.sect.conversations": "conversations",
+  "sys.sect.thisConversation": "this conversation",
+  "sys.sect.payoutStatus": "your payout status",
+  // Fix queue 1203 V-189: empty sections on someone else's desktop profile.
+  "pub.pp.emptySaleTitle": "For sale",
+  "pub.pp.emptySale": "{First} has nothing for sale right now.",
+  "pub.pp.emptyJobs": "No open jobs from {first} right now.",
+  "pub.pp.emptyReviewsTitle": "Reviews",
+  "pub.pp.emptyReviews": "No reviews yet. {First} is new here.",
 } as const;
 
 addEnglish(enPublic);

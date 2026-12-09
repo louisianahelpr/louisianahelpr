@@ -595,3 +595,51 @@ describe("Q307 — each proof conjunct refuses on its own", () => {
     expect(eqs("job_revisions")).toContain(`job_id=${JOB}`);
   });
 });
+
+// ─── JOB-504 / FTU-0321 (fix queue 12-03, Q3-30 review): a crew offer notice says when to answer ─────────────
+//
+// accept_group_application stamps the answer-by on the member's group_job_helpers row and leaves
+// jobs.response_deadline null, so the job_offer notice said "accept soon" with no time.
+//
+// @mutate supabase/functions/create-notification/index.ts |         facts.crewSlotDeadline = slot?.response_deadline ?? null; |         facts.crewSlotDeadline = null;
+describe("create-notification — job_offer on a crew job reads the member's own answer-by (JOB-504)", () => {
+  beforeEach(() => {
+    resetSupabaseMock();
+    resetSharedMocks();
+    resetStripeMock();
+    resetEnv();
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ success: true }))));
+    scenario.rpc.has_role = false;
+    scenario.rpc.notification_crosses_seed_boundary = false;
+    scenario.reads.push_tokens = { rows: [], count: 0 };
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  async function offer(slotDeadline: string | null) {
+    scenario.authUser = { id: POSTER };
+    scenario.reads.jobs = { rows: [job({ customer_id: POSTER, helper_id: null, response_deadline: null })] };
+    scenario.reads.applications = { rows: [{ status: "accepted", decline_reason: null }], count: 1 };
+    scenario.reads.group_job_helpers = { rows: slotDeadline ? [{ response_deadline: slotDeadline }] : [] };
+    const fn = await load();
+    return fn.fetch(fn.request({ headers: { Authorization: "Bearer good" }, body: { user_id: TARGET, template: "job_offer", job_id: JOB } }));
+  }
+
+  it("jobs.response_deadline null + a slot answer-by → the notice says accept by <time>", async () => {
+    const at = new Date(Date.now() + 6 * 3600_000).toISOString();
+    const res = await offer(at);
+    expect(res.status).toBe(200);
+    const ins = notificationInserts();
+    expect(ins).toHaveLength(1);
+    const message = String((ins[0].payload as { message?: unknown }).message);
+    expect(message).toMatch(/Next: accept by \S+ \d{1,2}(:\d{2})?\s(AM|PM), or the offer expires\./);
+    expect(message).not.toContain("accept soon");
+  });
+
+  it("no slot row (a plain job with no deadline) still says accept soon", async () => {
+    const res = await offer(null);
+    expect(res.status).toBe(200);
+    expect(String((notificationInserts()[0].payload as { message?: unknown }).message)).toContain("Next: accept soon, or the offer expires.");
+  });
+});

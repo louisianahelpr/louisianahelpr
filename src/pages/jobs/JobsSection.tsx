@@ -34,6 +34,7 @@ import { useLanguage } from "@/lib/i18n/language";
 import { navKey } from "@/lib/i18n/navLabels";
 import { loadModule, untilReload } from "@/lib/loadModule";
 import { JOB_LISTS_PREFETCH_KEY, prefetchRoutesWhenIdle } from "@/lib/routePrefetch";
+import { SectionNewcomerSubtitle } from "@/components/sections/sectionNewcomerLazy";
 
 // Q1158/Q654 (B52, 11-03): the Posted and Working lists are their own chunk. Static, they put JobListPage and the
 // offer, activity and payment handlers only it runs on Browse's boot (the section opens on Browse). A cold link that
@@ -143,18 +144,20 @@ const JobsSection = () => {
   };
   // JOB-207: Posted and Working carry their to-do counts on the tabs themselves, like Declutter's Buying/Selling.
   const tabs = JOBS_TABS.map((t) => ({ ...t, count: todoFor[t.value] }));
+  // FTU-0167: Browse says what Jobs is until the member has used it (lazy chunk, off first paint).
+  const newcomer = tab === "browse" ? <SectionNewcomerSubtitle section="jobs" /> : undefined;
   const makeHeader = (browse?: { end?: ReactNode; count?: number; search?: ReactNode; chips?: ReactNode }) => (
     <div data-explore-header="" className="explore-header flex flex-col gap-1">
       {desktop ? (
         <>
           {/* FTU-0186 / FTU-1752 (fix queue 12-03): no "+ Post a job" on Working, the same rule as the phone's button below. */}
-          <AppTopBar title={tr(navKey(section.path, section.label) ?? "nav.jobs")} explore section="jobs" desktopGap={false} showAdd={tab !== "working"} />
+          <AppTopBar title={tr(navKey(section.path, section.label) ?? "nav.jobs")} explore section="jobs" desktopGap={false} showAdd={tab !== "working"} subtitle={newcomer} />
           <SectionTabs label={tr("jobs.tabsLabel")} tabs={tabs} value={tab} onChange={onTab} browseCount={browse?.count} end={<>{browse?.end}<SectionSettingsButton settings={JOBS_SETTINGS} /></>} />
         </>
       ) : (
         <>
           <AppTopBar title={tr(navKey(section.path, section.label) ?? "nav.jobs")} explore section="jobs" desktopGap={false}
-            search={browse?.search ?? <SectionSearchBar noun="jobs" home="/jobs" />} mine={mine} />
+            search={browse?.search ?? <SectionSearchBar noun="jobs" home="/jobs" />} mine={mine} subtitle={newcomer} />
           {/* M14 (iOS audit 11-16, owner decision 11-16: "keep the Jobs Browse/Posted/Working tabs pinned while
               scrolling"): the tabs stay under the top bar; only Browse's category chips (design audit A J1, owner
               11-08; JobCategoryChips) slide up while the feed scrolls down and come back on the way up (owner 11-14,

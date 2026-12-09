@@ -5,6 +5,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import { PhotoProofDialog } from "@/components/PhotoProof";
 import { JobActionRow, JobActionChip, JobStepPrimaryButton } from "../../../components/job-card/JobActionRow";
 import { HelperSeriesRow } from "@/components/series/JobSeriesCardControls";
+import { HelperDonePayLine } from "./HelperDonePayLine";
 import type { Job } from "../../../components/job-card/activityConstants";
 import type { AppliedJobCardProps } from "./types";
 
@@ -19,6 +20,12 @@ export function HelperDoneBands({
   const [reviewOpen, setReviewOpen] = useState(false);
   return (
     <>
+          {/* FTU-0521 / FTU-0447: opening a done card keeps where the money is (paid out, or when it goes out) and a tip. */}
+          {isCompleted && isExpanded && (
+            <div className="px-4 pt-3 border-t border-[hsl(var(--olivewood)/0.1)] bg-card empty:hidden" onClick={(e) => e.stopPropagation()}>
+              <HelperDonePayLine job={job} userId={userId} posterId={posterId} posterFirst={app.posterName?.trim().split(/\s+/)[0] || null} />
+            </div>
+          )}
           {/* Completed - not yet reviewed: the proof photos and the review, as
               two chips on one row.
 

@@ -3,7 +3,7 @@
  * The badge is a claim too: it only draws its checkmark when the payment is confirmed held. Every other state gets
  * an honest mark (spinner while checking, alert once we know we don't know).
  */
-import { AlertTriangle, Landmark, Loader2 } from "lucide-react";
+import { AlertTriangle, Landmark, Loader2, Search } from "lucide-react";
 import { InlineSuccessCheck } from "@/components/feedback/SuccessMoment";
 import type { ConfirmState } from "./paymentReturnCopy";
 
@@ -25,6 +25,15 @@ export function PaymentStateMark({ isHeld, confirmState }: { isHeld: boolean; co
           style={{ color: "hsl(var(--olivewood) / 0.7)" }}
           aria-hidden="true"
           data-testid="payment-bank-pending-mark"
+        />
+      ) : confirmState === "unknown" ? (
+        // V-292 (fix queue 12-03 Q3-20): we only couldn't see the payment from here, so a calm magnifying glass, not a
+        // warning triangle that reads as "your money is lost".
+        <Search
+          className="w-11 h-11"
+          style={{ color: "hsl(var(--olivewood) / 0.7)" }}
+          aria-hidden="true"
+          data-testid="payment-unknown-mark"
         />
       ) : (
         // Olive, not rust (spec v2 §1.1: rust is money only). The words say

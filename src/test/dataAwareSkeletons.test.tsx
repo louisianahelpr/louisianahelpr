@@ -8,7 +8,7 @@
 // @mutate src/components/profile/ProfileTabFallback.tsx |   if (tab === "reviews") return <ReviewRowReserve />;\n |
 // @mutate src/components/profile/ProfileTabFallback.tsx |       <Skeleton className="h-3.5 w-5/6" />\n      <Skeleton className="h-3 w-1/2" /> |       <Skeleton className="h-3 w-1/2" />
 // @mutate src/components/profile/ProfileTabFallback.tsx | wrapped: [{ h: 333 }], | wrapped: [{ h: 744 }],
-// @mutate src/components/profile/ReviewsTab.tsx | {loading ? (reviewCount === 0 ? ( | {loading ? (false ? (
+// @mutate src/components/profile/ReviewsTab.tsx | {sectionError ? null : loading ? (reviewCount === 0 ? ( | {sectionError ? null : loading ? (false ? (
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

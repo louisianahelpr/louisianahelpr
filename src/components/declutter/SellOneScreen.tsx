@@ -60,6 +60,10 @@ function postProblems(s: SellFlow, first: FirstSale): { message: string; at: Whe
   const out: { message: string; at: Where }[] = [];
   if (s.photoTotal < DECLUTTER_MIN_PHOTOS) out.push({ message: DECLUTTER_MIN_PHOTOS === 1 ? tr("sf.addPhotoOne") : tr("sf.addPhotos", { n: DECLUTTER_MIN_PHOTOS }), at: "photos" });
   const writing = s.ai.state.status === "busy";
+  // DEC-322: a guest with a photo is never made to hand-type what the writer does for members. The title, details,
+  // price, category, condition and size are written from the kept photos once they sign up (useSellFlowState runs the
+  // writer on the brought-back listing), and only what is still missing then is marked.
+  if (s.isGuest && s.photoTotal >= 1) return out;
   // formProblem says the first thing wrong; each answered in turn, so all of them are marked at once (audit posting 1030 #19).
   let probe = writing ? { ...s.form, title: s.form.title.trim() || "Being written", price: s.form.price || "100", floor: s.form.floor || "1" } : s.form;
   for (let code = formProblemCode(probe); code; code = formProblemCode(probe)) {
@@ -74,6 +78,13 @@ function postProblems(s: SellFlow, first: FirstSale): { message: string; at: Whe
     if (at === "settings" || at === "pickup") break;
     probe = at === "title" ? { ...probe, title: "Answered" } : { ...probe, price: "100", floor: "1", dropPct: DEFAULT_DROP_PCT };
   }
+  // FTU-0839: the category and condition are asked until the AI answered them or the seller picked one (the "Other" /
+  // "Used, some wear" starting values are never taken as the seller's answer). Marked in their rows, above Settings.
+  const unanswered: { message: string; at: Where }[] = [];
+  if (!writing && !s.categoryKnown) unanswered.push({ message: tr("sf.pickCategory"), at: "category" });
+  if (!writing && !s.conditionKnown) unanswered.push({ message: tr(s.form.free ? "sf.pickConditionFree" : "sf.pickCondition"), at: "condition" });
+  const below = out.findIndex((p) => p.at === "settings" || p.at === "pickup");
+  out.splice(below === -1 ? out.length : below, 0, ...unanswered);
   // A guest has no pickup times, ways or tax box to answer yet (they come after sign-up).
   const member = !s.isGuest;
   if (member && first.timesProblem) out.push({ message: first.timesProblem, at: "pickup" });
@@ -138,20 +149,31 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
   useEffect(() => {
     if (s.photoTotal > 0) setFilling(true);
   }, [s.photoTotal]);
-  // Post was tapped while the AI was still writing: it posts by itself when that finishes, unless something is missing.
-  const [postWhenWritten, setPostWhenWritten] = useState(false);
+  // Post was tapped while the AI was still writing ("ai") or while the first-sale reads were out ("setup").
+  // FTU-0838: a listing the AI wrote never posts by itself. When the writing ends the screen goes to "Your listing" and
+  // asks the seller to check the title and price, then tap Post it again. Only the first-sale wait posts by itself.
+  const [postWhenWritten, setPostWhenWritten] = useState<"ai" | "setup" | null>(null);
+  const [checkWritten, setCheckWritten] = useState(false);
   // Also while the first-sale reads are out (FirstSalePickup): a saved setup is never overwritten by a guess.
   const writing = ai.state.status === "busy" || !first.settled;
+  const aiDone = ai.state.status === "done";
   const postNow = useRef<() => void>(() => {});
   useEffect(() => {
     if (!postWhenWritten || writing) return;
     // After this commit's own effects: the lowest price follows the AI's price in one (useSellerDefaultsPrefill).
     const t = setTimeout(() => {
-      setPostWhenWritten(false);
-      postNow.current();
+      setPostWhenWritten(null);
+      if (postWhenWritten === "setup") {
+        postNow.current();
+        return;
+      }
+      // The AI failed: its panel says so; nothing posts and there is nothing written to check.
+      if (!aiDone) return;
+      setCheckWritten(true);
+      document.getElementById("sell-summary-head")?.scrollIntoView?.({ block: "start" });
     }, 0);
     return () => clearTimeout(t);
-  }, [postWhenWritten, writing]);
+  }, [postWhenWritten, writing, aiDone]);
 
   // FTU-1232: the screen's steps are recorded (open, photos, the AI's answer, Post tapped or blocked, setup, sign-up).
   const opened = useRef(false);
@@ -196,6 +218,8 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
   // DEC-320: a signed-in member with no photo and nothing brought back sees the card folded (a guest has no AI, so theirs stays open).
   const folded = !filling && !s.isGuest && s.photoTotal === 0 && !s.keptWork.restored;
   const bad = problems[0] ?? null;
+  // DEC-322: photos in and nothing typed yet, so sign-up is where the writing happens.
+  const guestCta = s.photoTotal >= 1 && !form.title.trim() ? "sf.gu.ctaWrite" : "sf.gu.cta";
   /** The words for what blocks Post, shown in the row they belong to once Post was tapped. */
   const problemAt = (at: Where): ReactNode => {
     const here = tried ? problems.find((p) => p.at === at) : null;
@@ -203,11 +227,12 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
   };
   const post = async () => {
     setFilling(true);
+    setCheckWritten(false);
     track("declutter_sell_post_tapped", { guest: s.isGuest });
     if (bad) {
       track("declutter_sell_post_blocked", { at: bad.at, guest: s.isGuest });
       setTried(true);
-      if (bad.at === "title" || bad.at === "price" || bad.at === "size") setOpen(bad.at);
+      if (bad.at === "title" || bad.at === "price" || bad.at === "size" || bad.at === "category" || bad.at === "condition") setOpen(bad.at);
       requestAnimationFrame(() => document.querySelector(`[data-sell-row="${bad.at}"]`)?.scrollIntoView?.({ block: "center" }));
       return;
     }
@@ -222,7 +247,7 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
     }
     if (writing) {
       setTried(false);
-      setPostWhenWritten(true);
+      setPostWhenWritten(ai.state.status === "busy" ? "ai" : "setup");
       return;
     }
     // A first sale: its address, times and settings are saved first (the setup screen's saveSellerSetup), then it posts.
@@ -322,7 +347,7 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
           fold={folded ? { onOpen: () => setFilling(true) } : null}
           open={open}
           setOpen={setOpen}
-          problems={{ title: problemAt("title"), price: problemAt("price"), size: problemAt("size") }}
+          problems={{ title: problemAt("title"), price: problemAt("price"), category: problemAt("category"), condition: problemAt("condition"), size: problemAt("size") }}
           // LEAD-FREE-MOVE (owner 2026-10-31): "Give it away free" is a choice on the sell chooser's first screen
           // (?free=1), not a tick on the Price row; a free listing's row says what free means and offers "Charge for it".
           // LEAD-OFFERS-CHOICE part (2): a priced listing's row has its own Accept offers switch.
@@ -379,9 +404,10 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
         {postWhenWritten && (
           <div className="flex flex-wrap items-center justify-between gap-2" role="status" data-post-when-written="">
             <p className="min-w-0 flex-1 text-ds-14 text-foreground">{tr("sf.stillWriting")}</p>
-            <Button type="button" size="sm" variant="outline" className="rounded-full" onClick={() => setPostWhenWritten(false)}>{tr("sf.dontPostYet")}</Button>
+            <Button type="button" size="sm" variant="outline" className="rounded-full" onClick={() => setPostWhenWritten(null)}>{tr("sf.dontPostYet")}</Button>
           </div>
         )}
+        {checkWritten && !postWhenWritten && <p role="status" className="text-ds-14 font-semibold text-foreground" data-check-written="">{tr("sf.checkWritten")}</p>}
         {/* Owner 2026-11-01: while it goes up, a clear in-progress view (Uploading photos -> Checking -> Live), not only a
             greyed button; the done view after is unchanged. */}
         {s.publishing && <SellProgress title={tr("sf.posting")} rows={[{ name: form.title.trim() || tr("sf.yourItem"), step: s.postStage }]} note={s.postStep ? `${s.postStep}. ${tr("sf.keepOpen")}` : tr("sf.keepOpen")} />}
@@ -389,8 +415,8 @@ function SellOneForm({ onStartOver }: { onStartOver: () => void }) {
         {/* V-227: a guest is told, before the button, that what they typed is kept through sign-up. */}
         {s.isGuest && !askSignup && <p className="text-ds-14 text-muted-foreground" data-sell-guest-kept="">{tr("sf.gu.keepNote")}</p>}
         {s.isGuest && askSignup ? <SellGuestSignup onCreate={s.finishAsGuest} /> : (
-        <Button type="button" className="w-full rounded-full" disabled={s.publishing || s.saving || postWhenWritten || settingUp} onClick={() => void post()}>
-          {s.publishing ? (s.postStep ?? tr("sf.postingShort")) : settingUp ? tr("sf.fs.saving") : s.isGuest ? tr("sf.gu.cta") : tr("sf.postIt")}
+        <Button type="button" className="w-full rounded-full" disabled={s.publishing || s.saving || !!postWhenWritten || settingUp} onClick={() => void post()}>
+          {s.publishing ? (s.postStep ?? tr("sf.postingShort")) : settingUp ? tr("sf.fs.saving") : s.isGuest ? tr(guestCta) : tr("sf.postIt")}
         </Button>
         )}
         <p role="status" className="sr-only" data-post-step="">{s.publishing ? s.postStep : ""}</p>

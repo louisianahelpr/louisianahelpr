@@ -15,7 +15,7 @@
  * @mutate src/components/profile/accountStanding.ts |   job_denial: {\n    actions: ["none", "warning", "temp_ban", "pending_ban_review"], |   job_denial: THREE_RUNG, _old: {\n    actions: ["none", "warning", "temp_ban", "pending_ban_review"],
  * @mutate src/components/profile/WarningsTab.tsx |       s.nowKey ? t("acct.standingNow", { ladder: ladderName(s.type), rung: t(s.nowKey) }) : "", |       s.nowKey ? t("acct.standingNow", { ladder: ladderName(s.type), rung: s.nowKey }) : "",
  * @mutate src/lib/i18n/esAccount.ts |   "acct.rungJobDenial2": "última advertencia", |   "acct.rungJobDenial2": "final warning",
- * @mutate src/components/profile/WarningsTab.tsx | {TYPE_PILL[v.violation_type] ? t(TYPE_PILL[v.violation_type]) : v.violation_type.replace(/_/g, " ")} | {v.violation_type.replace(/_/g, " ")}
+ * @mutate src/components/profile/WarningsTab.tsx | {typeLabel(v.violation_type)} | {v.violation_type.replace(/_/g, " ")}
  */
 import { describe, expect, it, vi, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
@@ -105,7 +105,7 @@ describe("Q1-23 cancellations, no-shows and expired listings", () => {
     expect(accountStanding(lateCancels.slice(0, 1), { ban_status: "active" })).toMatchObject({ kind: "strike", n: 1, of: 4, nowKey: "acct.rungJobDenial1" });
     // The poster's own cancels keep the 3-rung ladder; a no-show its 2-rung one.
     expect(accountStanding([{ violation_type: "cancel_with_helper", action_taken: "warning", created_at: "2026-11-02T00:00:00Z" }], null))
-      .toMatchObject({ kind: "strike", n: 1, of: 3, nowKey: "acct.rungPosterCancel1" });
+      .toMatchObject({ kind: "strike", n: 1, of: 3, nowKey: "acct.rungPosterCancel1b" });
     expect(accountStanding([{ violation_type: "no_show", action_taken: "warning", created_at: "2026-11-02T00:00:00Z" }], { ban_status: "final_warning" }))
       .toMatchObject({ kind: "strike", type: "no_show", n: 1, of: 2, nowKey: "acct.rungNoShow1", nextKey: "acct.rungNoShow2" });
     // Suspended follows the profile (as the banner does); a past suspension no longer reads as one.
@@ -142,15 +142,28 @@ describe("Q1-23 cancellations, no-shows and expired listings", () => {
   });
 
   it("JOB-411: each rung key's English matches the reliabilityLadder.ts constant it restates; the no-show 2nd rung needs someone else", () => {
+    // Q3-03 review (FTU-1391 / FTU-1630): the hero shows a plain key where the constant reads like an admin note. Each
+    // stand-in is named here, so a new stand-in (or a changed constant) has to be looked at.
+    const PLAIN: Readonly<Record<string, string>> = {
+      "acct.rungPosterCancel1": "acct.rungPosterCancel1b",
+      "acct.rungPosterCancel3": "acct.rungTopPause",
+      "acct.rungJobDenial4": "acct.rungTopPause",
+    };
+    let checked = 0;
     for (const [type, ladder] of Object.entries(STANDING_LADDERS)) {
       expect(ladder.rungKeys, type).toHaveLength(ladder.actions.length);
-      if (!ladder.english) continue;
+      if (!ladder.english) { expect(ladder.restates, type).toBeNull(); continue; }
+      expect(ladder.restates, type).toHaveLength(ladder.rungKeys.length);
       expect(ladder.english, type).toHaveLength(ladder.rungKeys.length);
-      ladder.rungKeys.forEach((k, i) => {
+      ladder.restates!.forEach((k, i) => {
         const rung = ladder.english![i]!;
         expect(enAccount[k as keyof typeof enAccount], `${type} ${k}`).toBe(rung.slice(rung.indexOf(" — ") + 3));
+        expect(ladder.rungKeys[i], `${type} ${k} shown`).toBe(PLAIN[k] ?? k);
+        checked++;
       });
     }
+    expect(checked).toBeGreaterThan(9);
+    expect(`${enAccount["acct.rungPosterCancel1b"]} ${enAccount["acct.rungTopPause"]}`).not.toMatch(/admin/);
     expect(STANDING_LADDERS.no_show?.english).toBeNull();
     expect(enAccount["acct.rungNoShow2"]).toMatch(/2nd report from someone else/);
     expect(enAccount["acct.rungNoShow2"]).toMatch(/7-day restriction/);

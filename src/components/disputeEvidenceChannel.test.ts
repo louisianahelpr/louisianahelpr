@@ -5,14 +5,20 @@
  * opener (opener_id NULL). The dialog's only evidence write was the opener's
  * own UPDATE, so on that dispute NEITHER party could attach anything to the
  * decision being re-made (round-5 lh-money-escrow review, LOW-1). Both parties
- * now go through rpc_add_dispute_evidence there; a party-filed dispute keeps
- * its opener-only rule.
+ * went through rpc_add_dispute_evidence there.
+ *
+ * JOB-456 (audit 12-03): a party-filed dispute was opener-only, and the side
+ * that did not file was told to "add your side and photos" with nothing to do
+ * it. Now any party adds photos to any OPEN dispute through the same RPC
+ * (20261207105243); the PGlite proof is
+ * src/test/pglite/disputeBothSidesAddEvidence.pglite.mjs.
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { disputeEvidenceChannel, REOPENED_REASON_PREFIX } from "./disputeEvidenceChannel";
 import { readdirSync } from "../test/helpers/trackedFiles";
+import { blankSqlComments } from "../test/helpers/blankNonCode";
 
 
 /**
@@ -50,43 +56,42 @@ describe("disputeEvidenceChannel", () => {
     expect(disputeEvidenceChannel({ status: "open", opener_id: null, reason: REOPENED }, OTHER)).toBe("reopened");
   });
 
-  it("no opener is NOT always an admin re-open: a deleted opener's dispute is 'unattributed', not re-opened (round-5 LOW-2)", () => {
-    expect(disputeEvidenceChannel({ status: "open", opener_id: null, reason: "The work was never delivered" }, ME)).toBe("unattributed");
+  it("no opener is NOT always an admin re-open: a deleted opener's dispute is an ordinary 'party' one, not re-opened (round-5 LOW-2)", () => {
+    expect(disputeEvidenceChannel({ status: "open", opener_id: null, reason: "The work was never delivered" }, ME)).toBe("party");
   });
 
-  it("the client prefix is byte-identical to the one the NEWEST definitions write and check", () => {
-    // Was: read 20260915034822 BY NAME and count occurrences of the prefix in
-    // the whole file. Two things wrong with that. (1) Every one of the fourteen
-    // dispute functions in that migration was reapplied by 20260915071502, so
-    // it graded superseded SQL — this file was on
-    // `guardsReadTheNewestMigration`'s GRANDFATHERED list for exactly that, and
-    // is removed from it by this change. (2) A count of occurrences ANYWHERE in
-    // a 2000-line file is a proximity assertion: it survives the prefix moving
-    // out of the two functions that matter, and it never checks that the WRITER
-    // and the READER agree with each other.
-    //
-    // Now: pull the literal out of the newest body of each function by its
-    // ROLE — the string supersede CONCATENATES onto the reason, and the string
-    // add_evidence tests with `position(... IN _d.reason) <> 1` — and require
-    // all three to be one string.
+  it("the client prefix is byte-identical to the one the NEWEST supersede writes (the dialog's 're-opened' label)", () => {
+    // Read from the newest body by its ROLE: the string supersede CONCATENATES
+    // onto the reason. JOB-456 dropped the reader side (rpc_add_dispute_evidence
+    // no longer gates on the prefix: either party adds to any open dispute), so
+    // the label is the prefix's only client use.
     const writer = newestBody("rpc_supersede_dispute_decision");
-    const reader = newestBody("rpc_add_dispute_evidence");
-
     const written = writer.block.match(/'([^']*carried out: ?)'\s*\|\|/);
     expect(written, `rpc_supersede_dispute_decision (${writer.file}) no longer builds the re-opened reason`).not.toBeNull();
-    const checked = reader.block.match(/position\(\s*'([^']*)'\s+IN\s+COALESCE\(_d\.reason/i);
-    expect(checked, `rpc_add_dispute_evidence (${reader.file}) no longer gates on the re-opened prefix`).not.toBeNull();
-
     expect(written![1].trimEnd()).toBe(REOPENED_REASON_PREFIX);
-    expect(checked![1]).toBe(REOPENED_REASON_PREFIX);
-    // And the reader must anchor at position 1 — a substring match anywhere in
-    // the reason would let a party-written reason impersonate an admin re-open.
-    expect(reader.block).toMatch(/position\(\s*'[^']*carried out:'\s+IN\s+COALESCE\(_d\.reason, ''\)\s*\)\s*<>\s*1/i);
   });
 
-  it("a party-filed dispute stays opener-only", () => {
+  it("JOB-456 the NEWEST rpc_add_dispute_evidence takes either party on any open dispute, and nobody else", () => {
+    const reader = newestBody("rpc_add_dispute_evidence");
+    expect(reader.file).toBe("20261207105243_dispute_both_sides_add_evidence_and_answer.sql");
+    const body = blankSqlComments(reader.block);
+    // No filer gate left: not on opener_id, not on the re-open prefix.
+    expect(body).not.toMatch(/opener_id\s+IS\s+NOT\s+NULL/i);
+    expect(body).not.toMatch(/position\(/i);
+    // Open only.
+    expect(body).toMatch(/IF _d\.status IS DISTINCT FROM 'open' THEN\s+RAISE EXCEPTION 'dispute_evidence_not_allowed'/);
+    // Membership: the poster, the hired Helpr, or a crew roster member.
+    expect(body).toMatch(/IF _uid IS DISTINCT FROM _customer\s+AND \(_helper IS NULL OR _uid IS DISTINCT FROM _helper\)\s+AND NOT _on_crew THEN\s+RAISE EXCEPTION 'not authorized for this job'/);
+    expect(body).toMatch(/FROM public\.group_job_helpers g WHERE g\.job_id = _d\.job_id AND g\.helper_id = _uid/);
+    // The caller's own uploads, and the caps.
+    expect(body).toMatch(/public\.dispute_evidence_url_ok\(_url, _uid, _d\.job_id\)/);
+    expect(body).toMatch(/cardinality\(_evidence_urls\) > 10/);
+    expect(body).toMatch(/\) > 50 THEN/);
+  });
+
+  it("JOB-456 on a party-filed dispute the filer is 'opener' and the other side is 'party' (both can add)", () => {
     expect(disputeEvidenceChannel({ status: "open", opener_id: ME, reason: "x" }, ME)).toBe("opener");
-    expect(disputeEvidenceChannel({ status: "open", opener_id: OTHER, reason: "x" }, ME)).toBe("blocked");
+    expect(disputeEvidenceChannel({ status: "open", opener_id: OTHER, reason: "x" }, ME)).toBe("party");
   });
 
   it("nothing is added once the dispute is not open, and the legacy path is unchanged", () => {
@@ -96,10 +101,13 @@ describe("disputeEvidenceChannel", () => {
     expect(disputeEvidenceChannel(null, ME)).toBe("legacy");
   });
 
-  it("DisputeTimelineDialog routes the re-opened channel through rpc_add_dispute_evidence", () => {
+  it("JOB-456 DisputeTimelineDialog routes every open-dispute upload through rpc_add_dispute_evidence", () => {
     const src = readFileSync("src/components/DisputeTimelineDialog.tsx", "utf8");
     expect(src).toContain("disputeEvidenceChannel(");
     expect(src).toContain('"rpc_add_dispute_evidence"');
+    expect(src).toContain('const canAddEvidence = evidenceChannel !== "closed";');
+    // No direct write to disputes is left (it was opener-only by RLS, and last-write-wins).
+    expect(src).not.toMatch(/from\("disputes"\)\s*\.update\(/);
     // Not deployed yet (a PGRST202 naming no other signature, Q2190) is told plainly, not reported as a defect.
     expect(src).toContain('isMissingRpcNamed(rpcErr, "rpc_add_dispute_evidence")');
   });
@@ -108,8 +116,10 @@ describe("disputeEvidenceChannel", () => {
 // A NULL opener alone is not an admin re-open: a dispute whose opener DELETED
 // their account is also opener_id NULL (deletion anonymises), and collapsing
 // the two would hand either party a write into a dispute nobody may add to.
-// @mutate src/components/disputeEvidenceChannel.ts | return isAdminReopened(dispute) ? "reopened" : "unattributed"; | return "reopened";
+// @mutate src/components/disputeEvidenceChannel.ts | return isAdminReopened(dispute) ? "reopened" : "party"; | return "reopened";
 // The prefix check is what distinguishes them.
 // @mutate src/components/disputeEvidenceChannel.ts | (dispute.reason ?? "").startsWith(REOPENED_REASON_PREFIX) | true
-// A party-filed dispute stays opener-only.
-// @mutate src/components/disputeEvidenceChannel.ts | return dispute.opener_id === userId ? "opener" : "blocked"; | return "opener";
+// JOB-456: a closed dispute takes nothing, from either side.
+// @mutate src/components/disputeEvidenceChannel.ts | if (dispute.status !== "open") return "closed"; |
+// JOB-456: the filer stays "opener", the other side is "party".
+// @mutate src/components/disputeEvidenceChannel.ts | if (dispute.opener_id !== null && dispute.opener_id === userId) return "opener"; | if (dispute.opener_id === null) return "opener";

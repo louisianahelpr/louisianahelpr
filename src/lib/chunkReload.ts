@@ -1,4 +1,5 @@
 import { isRecoveryReloadInFlight, onStaleChunkLoad, setRecoveryReloadInFlight } from "@/lib/loadModule";
+import { isConfirmedOffline, onReconnect, settleOfflineHint } from "@/lib/connectivity";
 
 /**
  * Stale-chunk recovery — shared by the error boundaries and the eager
@@ -86,6 +87,7 @@ export const CHUNK_RELOAD_MAX_ATTEMPTS = 4;
  */
 export const CHUNK_RELOAD_EPISODE_MS = 5 * 60_000;
 
+/** The browser's raw hint. Only a hint (connectivity.ts): settle it with settleOfflineHint before giving up (FTU-1125). */
 const isOffline = () => typeof navigator !== "undefined" && navigator.onLine === false;
 
 const readState = (): { count: number; last: number } => {
@@ -214,8 +216,42 @@ const refundAttempt = (): void => {
 };
 
 let pendingRetry:ReturnType<typeof setTimeout> | null = null;
-/** A scheduled retry that found the device offline and now waits for `online`. */
+/** Cancels a retry that is checking the connection, or that found the device offline and waits for it to come back. */
 let pendingOnlineRetry: (() => void) | null = null;
+
+/**
+ * FTU-1125: run `online` once the connection is settled. The browser's false onLine is only a hint, so ask the
+ * backend first; if it answers, go now. If it is really offline, wait for the `online` event or a confirmed
+ * reconnect (connectivity.ts re-asks every 20 s), then settle again. Cancellable through pendingOnlineRetry.
+ */
+const settleThen = (online: () => void): void => {
+  let cancelled = false;
+  const cancel = () => {
+    cancelled = true;
+    if (pendingOnlineRetry === cancel) pendingOnlineRetry = null;
+  };
+  pendingOnlineRetry = cancel;
+  void settleOfflineHint().then((offline) => {
+    if (cancelled) return;
+    pendingOnlineRetry = null;
+    if (!offline) {
+      online();
+      return;
+    }
+    const back = () => {
+      stop();
+      settleThen(online);
+    };
+    const unsubscribe = onReconnect(back);
+    window.addEventListener("online", back);
+    const stop = () => {
+      window.removeEventListener("online", back);
+      unsubscribe();
+      if (pendingOnlineRetry === stop) pendingOnlineRetry = null;
+    };
+    pendingOnlineRetry = stop;
+  });
+};
 
 /**
  * Speculative route prefetches currently in flight (`src/lib/routePrefetch.ts`).
@@ -524,7 +560,7 @@ export const markChunkLoadSucceeded = (): void => {
 export const cancelPendingChunkRetry = (): boolean => {
   if (!pendingRetry && !pendingOnlineRetry) return false;
   if (pendingRetry) clearTimeout(pendingRetry);
-  if (pendingOnlineRetry) window.removeEventListener("online", pendingOnlineRetry);
+  pendingOnlineRetry?.();
   pendingRetry = null;
   pendingOnlineRetry = null;
   setRecoveryReloadInFlight(false);
@@ -535,7 +571,7 @@ export const cancelPendingChunkRetry = (): boolean => {
 export const __resetChunkReloadForTests = (): void => {
   if (pendingRetry) clearTimeout(pendingRetry);
   pendingRetry = null;
-  if (pendingOnlineRetry) window.removeEventListener("online", pendingOnlineRetry);
+  pendingOnlineRetry?.();
   pendingOnlineRetry = null;
   setRecoveryReloadInFlight(false);
   speculativePrefetchesInFlight = 0;
@@ -606,12 +642,23 @@ export const hardReloadBypassCache = async () => {
   // Offline is not recoverable by reloading, so the honest response is to do
   // nothing here and let the caller fall through to its normal error UI —
   // which is the in-app offline state, or offline.html on a cold navigation.
+  //
+  // FTU-1125: a false navigator.onLine is only a hint (connectivity.ts). Ask
+  // the backend before giving up: if it answers, this is a stale deploy and
+  // the reload goes ahead.
   if (typeof navigator !== "undefined" && navigator.onLine === false) {
-    // The caller already spent an attempt and may be showing "updating".
-    // Give the attempt back so going offline mid-recovery does not use up
-    // the retry budget for when the network returns.
-    refundAttempt();
-    return;
+    // Quiet while the backend is asked: the errors the flag below exists for
+    // arrive on the very next microtasks.
+    const wasInFlight = isRecoveryReloadInFlight();
+    setRecoveryReloadInFlight(true);
+    if (await settleOfflineHint()) {
+      setRecoveryReloadInFlight(wasInFlight);
+      // The caller already spent an attempt and may be showing "updating".
+      // Give the attempt back so going offline mid-recovery does not use up
+      // the retry budget for when the network returns.
+      refundAttempt();
+      return;
+    }
   }
   // Set synchronously, before the first await: the errors this flag exists for
   // arrive on the very next microtasks.
@@ -715,7 +762,9 @@ export const recoverFromChunkError = (): boolean => {
   // Checked here too (decideChunkReload also refuses offline) so the early
   // return below cannot touch storage for an offline failure.
   lastDecline = null;
-  if (isOffline()) return declined("offline", { count: 0, last: 0 }, Date.now());
+  // FTU-1125: only a CONFIRMED offline gives up here. A false navigator.onLine
+  // alone is a hint: the retry below asks the backend first (settleThen).
+  if (isConfirmedOffline()) return declined("offline", { count: 0, last: 0 }, Date.now());
   // Leaving: a WebKit-cancelled import of the page being left, not a stale
   // deploy. No reload, no attempt spent (see pageLeaving). Recorded, so a report
   // of it names its cause instead of none (error_logs 4903ad95, 11-24).
@@ -734,7 +783,8 @@ export const recoverFromChunkError = (): boolean => {
     return declined("attempts_spent", state, now);
   }
 
-  if (decision.delayMs <= 0) {
+  // The browser hints offline: take the scheduled path, which settles the hint before reloading.
+  if (decision.delayMs <= 0 && !isOffline()) {
     // Without working storage the counter reads 0 on every load, so the only
     // marker that survives the reload is our own `_v` cache-buster. Attempt 1
     // proceeds only if this page is not itself a recent recovery reload; any
@@ -746,20 +796,23 @@ export const recoverFromChunkError = (): boolean => {
     return true;
   }
 
-  if (!pendingRetry) {
+  if (!pendingRetry && !pendingOnlineRetry) {
     // Committed to reloading: from now until the page goes away, errors from
     // the dead chunk are symptoms, not new failures (see recoveryReloadInFlight).
     setRecoveryReloadInFlight(true);
     const fire = () => {
       pendingRetry = null;
       pendingOnlineRetry = null;
-      // Offline at fire time: wait for the network rather than give up, so
-      // the quiet state this page is showing still ends in a reload.
+      // The browser hints offline at fire time: ask the backend, and if it is
+      // really offline wait for the network rather than give up, so the quiet
+      // state this page is showing still ends in a reload (FTU-1125).
       if (isOffline()) {
-        pendingOnlineRetry = fire;
-        window.addEventListener("online", fire, { once: true });
+        settleThen(reloadNow);
         return;
       }
+      reloadNow();
+    };
+    const reloadNow = () => {
       // Leaving at fire time: try again once the page is plainly still here,
       // without spending an attempt (see pageLeaving).
       if (pageLeaving) {
@@ -767,8 +820,13 @@ export const recoverFromChunkError = (): boolean => {
         return;
       }
       // Re-check at fire time: another boundary may have spent the attempt.
+      // No working storage on attempt 1 (count 0): go ahead unless this page is
+      // itself a recent recovery reload, as the immediate path does.
       const current = readState();
-      if (!decideChunkReload(current, Date.now(), false).reload || !writeAttempt(current.count + 1)) {
+      if (
+        !decideChunkReload(current, Date.now(), false).reload ||
+        (!writeAttempt(current.count + 1) && (current.count > 0 || landedFromRecentRecoveryReload()))
+      ) {
         setRecoveryReloadInFlight(false);
         return;
       }

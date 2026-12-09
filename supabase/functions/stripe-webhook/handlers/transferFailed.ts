@@ -12,6 +12,7 @@ import { requeueBlockers } from "./_chargebackHold.ts";
 import { isDisputeSplitLeg, reopenDisputeSplit } from "./_splitLegFailed.ts";
 import { tellCrewShareFailed, tellFeePayeeFailed, tellHelprPayoutFailed } from "./_payoutFailedNotice.ts";
 import { cronRetriesPayout } from "./_payoutRetry.ts";
+import { holdDeclutterTransfer } from "./_declutterTransfer.ts";
 
 export async function handleTransferFailed(
   event: Stripe.Event,
@@ -65,6 +66,9 @@ export async function handleTransferFailed(
     await tellCrewShareFailed(supabase, transfer, { recorded: !!matched });
     return;
   }
+
+  // DEC-283: a Declutter, Shops or delivery Helpr payout has no payout_transfers row. Hold its own row for review.
+  if (await holdDeclutterTransfer(transfer, "failed", { supabase, logStep })) return;
 
   const { data: failedLedger, error: ledgerErr } = await supabase
     .from("payout_transfers")

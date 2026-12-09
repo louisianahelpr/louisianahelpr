@@ -3,7 +3,7 @@
  *  F2  a problem shows in red under its own field (role=alert, aria-invalid), the page goes to the first one, stale
  *      toasts are cleared, and nothing is saved; a server refusal lands under its field too, never as a toast.
  *  F6  a new shop starts open Monday to Friday 9 to 5, and its parish is picked from the town typed (the full list is
- *      behind "Add other parishes"); the optional business number waits behind "Have a Louisiana business number?".
+ *      behind "Add other parishes"); the optional business number waits behind "Add your Louisiana business number (optional)" (Q3-26 V-469).
  *  F7  the common categories are one tap; "More" opens the full list.
  *  F8  the town placeholder reads "e.g. Broussard".
  *
@@ -14,11 +14,11 @@
  * @mutate src/components/shops/ShopEditView.tsx |     const fromTown = parishForCity(form.areaLabel)?.name ?? null; |     const fromTown = null;
  * @mutate src/components/shops/ShopEditView.tsx |   const [showSos, setShowSos] = useState(false); |   const [showSos, setShowSos] = useState(true);
  * @mutate src/components/shops/ShopCategoryQuickPick.tsx | onClick={() => { setMore(false); onChange(c.slug); }} | onClick={() => { setMore(false); }}
- * @mutate src/components/shops/ShopEditView.tsx | placeholder="e.g. Broussard" | placeholder="Broussard"
+ * @mutate src/components/shops/ShopEditView.tsx | placeholder={t("sed.areaPlaceholder")} | placeholder="Broussard"
  *  S023 (Shops audit 11-12) at 375 each open day's "to" time wrapped under the checkbox and the clock icons were
  *      clipped by fixed w-32 fields. The day sits on its own line; its two times share ONE row and its width.
  * @mutate src/components/shops/ShopHoursFields.tsx |                   className="min-w-0 flex-1 sm:w-36 sm:flex-none"\n                  value={h.closes} |                   className="w-32 min-w-0"\n                  value={h.closes}
- * @mutate src/components/shops/ShopHoursFields.tsx |           <div key={day} className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2" data-testid="shop-hours-day"> |           <div key={day} className="flex flex-wrap items-center gap-2" data-testid="shop-hours-day">
+ * @mutate src/components/shops/ShopHoursFields.tsx |           <div key={key} className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2" data-testid="shop-hours-day"> |           <div key={key} className="flex flex-wrap items-center gap-2" data-testid="shop-hours-day">
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -123,7 +123,7 @@ describe("open-a-shop form (audit 11-10 F2, F6, F7, F8)", () => {
     renderForm();
     await screen.findByRole("button", { name: "Open my shop" });
     expect(screen.queryByLabelText(/Secretary of State number/)).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Have a Louisiana business number?" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add your Louisiana business number (optional)" }));
     expect(screen.getByLabelText(/Secretary of State number/)).toBeTruthy();
   });
 
@@ -184,7 +184,7 @@ describe("open-a-shop form (audit 11-10 F2, F6, F7, F8)", () => {
 });
 
 // Launch pass 1: the area hint promised "Your pin" while shop pages show no map pin yet (NOT-LAUNCHED Q1955).
-// @mutate src/components/shops/ShopEditView.tsx | Never your street address. Buyers see only this town or neighborhood.</p> | Never your street address. Your pin shows the area, not your house.</p>
+// @mutate src/components/shops/ShopEditView.tsx | {t("sed.areaHint")}</p> | Never your street address. Your pin shows the area, not your house.</p>
 describe("the area hint promises no map pin", () => {
   it("says buyers see only the town or neighborhood", async () => {
     renderForm();

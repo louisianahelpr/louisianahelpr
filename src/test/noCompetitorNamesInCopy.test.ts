@@ -13,7 +13,7 @@
 // (footer links, the admin social-post console). "Marketplace" alone is a
 // generic word; "Facebook Marketplace" is listed.
 //
-// @mutate src/components/landing/SectionsShowcase.tsx |   jobs: "Hire local help, or find work nearby. Your payment is held until the work is done.", |   jobs: "Hire local help, like on Thumbtack.",
+// @mutate src/components/landing/SectionsShowcase.tsx |   jobs: "Hire a Helpr, a local neighbor who takes on everyday jobs like yard work, moving and errands, or become one and earn nearby. Your payment is held until the work is done.", |   jobs: "Hire local help, like on Thumbtack.",
 // @mutate src/data/sampleJobs.ts |     title: "Assemble a flat-pack dresser", |     title: "Assemble an IKEA dresser",
 // @mutate index.html | "areaServed": { "@type": "State", "name": "Louisiana" }, | "areaServed": { "@type": "State", "name": "Louisiana" }, "description": "Like Craigslist",
 import { describe, expect, it } from "vitest";

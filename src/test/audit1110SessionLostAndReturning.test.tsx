@@ -12,7 +12,7 @@
  * @mutate src/lib/unexpectedSignOut.ts |   return since >= 0 && since < INTENTIONAL_WINDOW_MS; |   return since < INTENTIONAL_WINDOW_MS;
  * @mutate src/pages/auth/loginNotice.ts |   if (returning) return returning; |
  * @mutate src/pages/auth/loginNotice.ts |   ["/complete-profile", "Log in to finish your profile."], |
- * @mutate src/components/profile/TwoFactorCard.tsx | Extra safety: a 6-digit app code when you | Authenticator code at
+ * @mutate src/components/profile/TwoFactorCard.tsx | Extra safety: a 6-digit code from an authenticator app when you | Authenticator code at
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -152,7 +152,7 @@ describe("F252: pages only a member reaches say log in, not create an account", 
 describe("F456: the Two-step verification card says what it adds", () => {
   it("one line under the title", () => {
     const src = blankComments(readFileSync("src/components/profile/TwoFactorCard.tsx", "utf8"));
-    expect(src).toContain("Extra safety: a 6-digit app code when you");
+    expect(src).toContain("Extra safety: a 6-digit code from an authenticator app when you"); // FTU-0608: names the app
     expect(src).not.toContain("Authenticator code at");
   });
 });

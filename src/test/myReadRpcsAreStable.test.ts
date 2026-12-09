@@ -12,8 +12,8 @@
  * here; a new "my ..." writer is added to the list (each name says what it writes). Measured 2026-11-15: 15.
  * Behaviour (real Postgres): src/test/pglite/shopsMyCustomRequestsReadOnly.pglite.mjs (RED with NEW_MIGRATION=skip).
  *
- * @mutate supabase/migrations/20261206213618_shops_custom_price_ready_from.sql |  STABLE |  VOLATILE
- * @mutate supabase/migrations/20261206213618_shops_custom_price_ready_from.sql | 'status', CASE WHEN r.status = 'quoted' AND r.expires_at <= now() THEN 'expired' ELSE r.status END, | 'status', r.status,
+ * @mutate supabase/migrations/20261207112408_shops_close_request_reason.sql |  STABLE |  VOLATILE
+ * @mutate supabase/migrations/20261207112408_shops_close_request_reason.sql | 'status', CASE WHEN r.status = 'quoted' AND r.expires_at <= now() THEN 'expired' ELSE r.status END, | 'status', r.status,
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";

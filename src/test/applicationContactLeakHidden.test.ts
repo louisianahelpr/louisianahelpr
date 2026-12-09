@@ -60,7 +60,8 @@ describe("helper's note -> poster (ApplicantsPanel)", () => {
   it("does not render the raw note when it is flagged", () => {
     expect(PANEL).toContain("app.flagged_hidden");
     // The guard must WRAP the quote, not sit somewhere else in the file.
-    const block = guardedRange(PANEL, "{(app.message || app.flagged_hidden) &&", "{app.message}", "ApplicantsPanel");
+    // JOB-151 (Q4-38): the raw note is drawn by ApplicantNote (Read more), handed app.message here.
+    const block = guardedRange(PANEL, "{(app.message || app.flagged_hidden) &&", "message={app.message ?? \"\"}", "ApplicantsPanel");
     // The ternary itself, not just a mention: the opener also names the flag (Q1206).
     expect(block).toContain("app.flagged_hidden ? (");
     expect(block).toMatch(/hidden/i);

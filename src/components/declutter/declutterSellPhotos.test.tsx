@@ -5,7 +5,7 @@
  * the device (previews only, nothing uploaded); Post creates the draft and uploads them to it, then lists it.
  * The API is stubbed: this checks the order of calls, not the backend.
  *
- * @mutate src/components/declutter/useSellFlowState.ts |       await uploadHeld(id, waiting); |       void waiting;
+ * @mutate src/components/declutter/useSellFlowState.ts | uploadHeld(id, waiting), form.free ? null : | null, form.free ? null :
  * @mutate src/components/declutter/useSellFlowState.ts |           setHeld((h) => [...h, f]);\n |           void f;\n
  * @mutate src/components/declutter/DeclutterSellPhotos.tsx |   const count = uploaded.length + held.length; |   const count = uploaded.length;
  * @mutate src/components/declutter/SellOneScreen.tsx |           <SellPhotos\n |           <span hidden />{false && <SellPhotos\n
@@ -218,7 +218,7 @@ describe("photo-first selling, one screen", () => {
 
   // Owner 2026-10-29: a new listing is ONE screen. No step walk ("Continue", "1 of 5"); the summary rows and one Post.
   // @mutate src/components/declutter/DeclutterSellView.tsx |   if (!itemId) return <SellOneScreen />; |   void SellOneScreen;
-  // @mutate src/components/declutter/SellOneScreen.tsx |           {s.publishing ? (s.postStep ?? tr("sf.postingShort")) : settingUp ? tr("sf.fs.saving") : s.isGuest ? tr("sf.gu.cta") : tr("sf.postIt")} |           {s.publishing ? (s.postStep ?? tr("sf.postingShort")) : settingUp ? tr("sf.fs.saving") : s.isGuest ? tr("sf.gu.cta") : "Continue"}
+  // @mutate src/components/declutter/SellOneScreen.tsx |           {s.publishing ? (s.postStep ?? tr("sf.postingShort")) : settingUp ? tr("sf.fs.saving") : s.isGuest ? tr(guestCta) : tr("sf.postIt")} |           {s.publishing ? (s.postStep ?? tr("sf.postingShort")) : settingUp ? tr("sf.fs.saving") : s.isGuest ? tr(guestCta) : "Continue"}
   // @mutate src/components/declutter/SellSummaryCard.tsx | <Row {...row("size")} title={t("sell.size")} value={sizePicked | <Row {...row("size")} field="title" title={t("sell.size")} value={sizePicked
   it("a NEW listing is one screen: photos, the summary rows, the tax box and Post it; no step walk, and no settings on it (owner 2026-10-30)", async () => {
     open();
@@ -328,7 +328,7 @@ describe("photo-first selling, one screen", () => {
       expect(calls).toEqual(["createDraft", `addPhoto:${NEW_ID}:a.jpg`, `addPhoto:${NEW_ID}:b.jpg`, `addPhoto:${NEW_ID}:c.jpg`, "attest", "publish", "check"]),
     );
     // The seller's choice is what the server stores: their lowest price and their step.
-    // @mutate src/components/declutter/useSellFlowState.ts |       if (!form.free) await setDropPct(id, choice.dropPct); |       void choice;
+    // @mutate src/components/declutter/useSellFlowState.ts | form.free ? null : setDropPct(id, choice.dropPct)]); | null]);
     expect(drafts).toEqual([expect.objectContaining({ priceCents: 4000, floorPriceCents: 2000 })]);
     expect(drops).toEqual([[NEW_ID, 5]]);
   });
@@ -523,7 +523,8 @@ describe("photo-first selling, one screen", () => {
   // Audit posting 1030 #7: tapping Post while the AI wrote said "Give the item a name".
   // @mutate src/components/declutter/SellOneScreen.tsx |     if (writing) {\n      setTried(false); |     if (false) {\n      setTried(false);
   // @mutate src/components/declutter/SellOneScreen.tsx |   const writing = s.ai.state.status === "busy"; |   const writing = false;
-  it("Post while the AI is writing says so, and posts by itself when it finishes", async () => {
+  // FTU-0838 (fix queue 12-03 Q3-07): it no longer posts by itself; the seller checks what was written and taps Post it again.
+  it("Post while the AI is writing says so; when it finishes the seller checks it and taps Post it again", async () => {
     aiAnswer.hold = true;
     open();
     await screen.findByRole("heading", { name: "Show it off" });
@@ -531,10 +532,13 @@ describe("photo-first selling, one screen", () => {
     await screen.findByText("We're writing your listing…");
     fillWaysAndTax();
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
-    expect(await screen.findByText("Still writing your listing. It posts when that's done.")).toBeInTheDocument();
+    expect(await screen.findByText("Still writing your listing. Check it when it's done, then post.")).toBeInTheDocument();
     expect(screen.queryByTestId("sell-form-problem")).toBeNull();
     expect(calls).toEqual([]);
     aiAnswer.release!();
+    await screen.findByText("We wrote it. Check the title and price, then tap Post it.");
+    expect(calls).not.toContain("publish");
+    fireEvent.click(screen.getByRole("button", { name: "Post it" }));
     await screen.findByTestId("landed");
     expect(calls).toContain("publish");
   });
@@ -896,8 +900,16 @@ describe("photo-first selling, one screen", () => {
     expect(calls).toEqual([]);
     // Nothing is preselected for them.
     const row = document.querySelector('[data-summary-row="size"]') as HTMLElement;
+    // Post opens the first marked row, now the category (FTU-0839); open Size to answer it.
+    if (!within(row).queryAllByRole("radio").length) fireEvent.click(screen.getByRole("button", { name: "Add size" }));
     expect(within(row).queryAllByRole("radio").filter((r) => r.getAttribute("aria-checked") === "true")).toHaveLength(0);
     fireEvent.click(within(row).getByRole("radio", { name: /Large/ }));
+    // FTU-0839 (Q3-07): with no AI answer the condition is asked too (the category "Other" is kept by picking it).
+    fireEvent.click(screen.getByRole("button", { name: "Add condition" }));
+    fireEvent.click(within(document.querySelector('[data-summary-row="condition"]') as HTMLElement).getByRole("radio", { name: /Used, some wear/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Add category" }));
+    fireEvent.change(screen.getByLabelText("Search categories"), { target: { value: "other" } });
+    fireEvent.click(document.querySelector('[data-summary-row="category"] [data-category-leaf="other"]') as HTMLElement);
     fireEvent.click(screen.getByRole("button", { name: "Post it" }));
     await waitFor(() => expect(calls).toContain("publish"));
     expect(drafts[0]).toEqual(expect.objectContaining({ deliverySize: "large" }));
@@ -1041,7 +1053,7 @@ describe("photo-first selling, one screen", () => {
 
   // Owner 2026-10-28: "pick up at my door. remove that. they need the option to click which they will do, porch pick up,
   // they deliver, safe meeting spot. whatever other options we have".
-  // @mutate src/components/declutter/useSellFlowState.ts |       await setHandovers(id, savedWays); |       void savedWays;
+  // @mutate src/components/declutter/useSellFlowState.ts | Promise.allSettled([setHandovers(id, savedWays), | Promise.allSettled([null,
   // @mutate src/components/declutter/SellOneScreen.tsx |   if (member && s.savedWays.length === 0 && !out.some((p) => p.at === "settings")) out.push( |   if (false) out.push(
   // DC-4 (owner 2026-10-29): buyers can always choose Helpr delivery, so it is said plainly, never offered as a tick.
   // @mutate src/components/declutter/SellHandoverChoices.tsx | (Object.keys(HANDOVER_CHOICE) as SellerHandover[]).filter((w) => w !== "delivery"); | (Object.keys(HANDOVER_CHOICE) as SellerHandover[]);

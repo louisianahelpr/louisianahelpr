@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { hasInAppHistory } from "@/lib/inAppHistory";
 import { useQuery } from "@tanstack/react-query";
-import { Search, Store, X, type LucideIcon } from "lucide-react";
+import { Search, X, type LucideIcon } from "lucide-react";
 import AppPage from "@/components/AppPage";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -14,6 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { useFeatureStatus } from "@/hooks/useFeature";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useAgeGate } from "@/hooks/useAgeGate";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { useSectionsOpen } from "@/components/landing/useSectionsOpen";
 import { getBlockedUserIds } from "@/lib/userBlocks";
@@ -38,7 +39,13 @@ import { browseDestinationFor } from "@/lib/browseDestination";
 import { jobSearchOr, type SearchSection } from "./searchQuery";
 import { SearchStart } from "./SearchStart";
 import { pushRecentSearch } from "@/lib/searchHistory";
+import { SHOP_HITS_MAX, useShopHits } from "./useShopHits";
+import { shopGroupIcon } from "@/lib/shops/categoryIcons";
 import { searchJobPrice, type PricedJobHit } from "./searchJobPrice";
+import { helprsHrefFor, useHelprHits } from "./useHelprHits";
+import { HelprThumb, SearchHelprsSeeAll, SearchHireLine } from "./SearchHelprs";
+import { directoryCardFacts } from "@/pages/helprs/findHelprsModel";
+import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
 import { useJobTakeHomeFeeDollars } from "@/hooks/useFirstPayoutFee";
 import { tierFeePercent } from "@/lib/subscriptionTiers";
 import "@/lib/i18n/enSearch";
@@ -55,9 +62,8 @@ export const SEARCH_AS_YOU_TYPE_MS = 300;
  * the same visibility rules as Jobs Browse), Declutter from `declutter_items`
  * (live or reserved, RLS and the 'declutter' switch decide, as on Declutter
  * Browse). Counts are the database's exact counts, shown only when > 0.
- * Shops (Q2725) from `shops` once its switch is on for a SIGNED-IN member
- * (RLS shop_publicly_visible: not hidden, owner not banned, no test shop while
- * seeds are hidden; anon has no read, so a guest is not searched there).
+ * Shops (Q2725) once its switch is on for a SIGNED-IN member (a guest is refused),
+ * through Shops Browse's own search, shops_browse (SHO-015, useShopHits.ts).
  * Shops and Homes read "Coming soon" while their switch is off for this
  * member; nothing there is searched until it opens.
  *
@@ -138,34 +144,6 @@ function useItemHits(q: string, on: boolean) {
       const titleRank = (it: ItemHit) => searchWordRank(q, it.title);
       const rest = all.filter((it) => !seen.has(it.id) && matchesSearch(q, it));
       const rows = [...byTitle.sort((a, b) => titleRank(a) - titleRank(b)), ...rest.sort((a, b) => searchWordRank(q, `${a.title} ${a.description ?? ""}`) - searchWordRank(q, `${b.title} ${b.description ?? ""}`))].slice(0, MAX_ROWS);
-      const total = res.count ?? 0;
-      return { rows, count: total <= all.length ? rows.length : total };
-    },
-  });
-}
-
-type ShopHit = { id: string; name: string; about: string | null; category: string | null; area_label: string | null };
-
-/**
- * Q2725: shops whose name, about or category has every word (the Declutter rule, searchMatch.ts), name hits first.
- * Signed-in members only: shops is readable by `authenticated` under shop_publicly_visible, never by anon.
- */
-function useShopHits(q: string, on: boolean) {
-  return useQuery({
-    queryKey: ["search", "shops", q],
-    enabled: on && q.length > 0,
-    staleTime: 30_000,
-    queryFn: async () => {
-      const res = await supabase
-        .from("shops")
-        .select("id,name,about,category,area_label", { count: "exact" })
-        .or(searchOrFilter(q, ["name", "about", "category"]) ?? "name.ilike.*")
-        .order("created_at", { ascending: false })
-        .limit(MAX_ROWS);
-      const all = (unwrap(res) ?? []) as ShopHit[];
-      const asItem = (s: ShopHit) => ({ title: s.name, description: s.about, category: s.category });
-      const nameHit = (s: ShopHit) => (matchesSearch(q, { title: s.name }) ? 0 : 1);
-      const rows = all.filter((s) => matchesSearch(q, asItem(s))).sort((a, b) => nameHit(a) - nameHit(b));
       const total = res.count ?? 0;
       return { rows, count: total <= all.length ? rows.length : total };
     },
@@ -309,6 +287,8 @@ export default function SearchPage() {
   const [section, setSection] = useState<SearchSection>("all");
 
   const { user, profile } = useCurrentUser();
+  // Q1586(c): under 18, the empty state's Post a job is greyed and a tap says why instead of opening the form.
+  const ageGate = useAgeGate();
   // Job hits are priced like the Jobs browse card (Q2642): the viewer's tier
   // rate (as useDashboardData) and the one-time setup fee still owed.
   const viewerFee = tierFeePercent(profile?.subscription_tier, profile?.subscription_expires_at ?? null);
@@ -334,6 +314,9 @@ export default function SearchPage() {
   // Q2725: a guest's Shops switch can be open to everyone, but anon cannot read shops, so only members search it.
   const shopsOn = shops.on && !!user;
   const shopHits = useShopHits(q, shopsOn);
+  // FTU-0193 / FTU-1683 / FTU-0044: words that name a job category ("yard work", "cleaning") also list Helprs to hire.
+  const helprs = useHelprHits(q);
+  const helprsHref = helprsHrefFor(helprs.category);
 
   // Design audit area 02 #5 (11-18): it searched only on Enter, so the last results stayed under new words. The box
   // now searches as you type (a pause of SEARCH_AS_YOU_TYPE_MS); Enter still searches at once and saves the words
@@ -366,16 +349,21 @@ export default function SearchPage() {
   const cover = firstPhotos(photos.data ?? []);
   const jobCount = jobs.data?.count ?? 0;
   const itemCount = declutterOn ? items.data?.count ?? 0 : 0;
-  const shopCount = shopsOn ? shopHits.data?.count ?? 0 : 0;
+  const shopCount = shopsOn ? shopHits.data?.length ?? 0 : 0;
+  // One Browse page is the most shops_browse answers, so a full one is "60+".
+  const shopCountLabel = shopCount >= SHOP_HITS_MAX ? `${SHOP_HITS_MAX}+` : shopCount;
+  const shopsHref = `/shops?q=${encodeURIComponent(q)}`;
   // isPending, not isLoading: a read paused offline stays loading, never the empty state (Q571).
-  const loading = !switchesSettled || jobs.isPending || (declutterOn && items.isPending) || (shopsOn && shopHits.isPending);
+  const loading = !switchesSettled || jobs.isPending || (declutterOn && items.isPending) || (shopsOn && shopHits.isPending) || (helprs.on && helprs.query.isPending);
+  // A failed Helprs read hides only that group (the hire line above still opens Find a Helpr); it never fails the search.
+  const helprCount = helprs.on && !helprs.query.isError ? helprs.query.data?.length ?? 0 : 0;
   const failed = jobs.isError || (declutterOn && items.isError) || (shopsOn && shopHits.isError);
   const qs = `${SEARCH_PARAM}=${encodeURIComponent(q)}`;
-  const chips: { key: SearchSection; label: string; count?: number }[] = [
+  const chips: { key: SearchSection; label: string; count?: number | string }[] = [
     { key: "all", label: t("srch.all") },
     ...(jobCount > 0 ? [{ key: "jobs" as const, label: t("nav.jobs"), count: jobCount }] : []),
     ...(itemCount > 0 ? [{ key: "declutter" as const, label: t("nav.declutter"), count: itemCount }] : []),
-    ...(shopCount > 0 ? [{ key: "shops" as const, label: t("nav.shops"), count: shopCount }] : []),
+    ...(shopCount > 0 ? [{ key: "shops" as const, label: t("nav.shops"), count: shopCountLabel }] : []),
   ];
   const show = (s: SearchSection) => section === "all" || section === s;
   // Audit 11-21 (P15): Declutter always sat above Jobs ("clean": 70 items over the cleaning job). Jobs leads whenever a
@@ -384,7 +372,9 @@ export default function SearchPage() {
   const titleHits = (rows: readonly { title: string }[] | undefined) => (rows ?? []).filter((r) => matchesSearch(q, { title: r.title })).length;
   const jobsFirst = titleHits(jobs.data?.rows) > 0 || !declutterOn || titleHits(items.data?.rows) === 0;
   // AUD31-39: the box named Shops and Homes, both Coming soon, and was cut at 375; it names what it searches.
-  const fieldLabel = t(declutterOn ? (shopsOn ? "srch.field" : "srch.fieldJI") : shopsOn ? "srch.fieldJS" : "srch.fieldJ");
+  // V-090: a member read "Search jobs, items and shops" with no Shops anywhere on the page, and a guest read another
+  // line. Shops is not named (it opens to testers only), so everyone reads the same words.
+  const fieldLabel = t(declutterOn ? "srch.fieldJI" : "srch.fieldJ");
 
   const jobsGroup = q && jobCount > 0 && show("jobs") && (
     <Group title={t("nav.jobs")} count={jobCount} onSeeAll={section === "all" ? () => setSection("jobs") : undefined}>
@@ -440,6 +430,7 @@ export default function SearchPage() {
           )}
         </form>
 
+        {q && <SearchHireLine helprsHref={helprsHref} />}
         {q && loading && !failed && <ChipsSkeleton />}
         {q && chips.length > 1 && (
           <div className="flex flex-wrap gap-2" role="group" aria-label={t("srch.showFrom")}>
@@ -489,7 +480,7 @@ export default function SearchPage() {
             <GroupSkeleton />
           </>
         )}
-        {q && !loading && !failed && jobCount === 0 && itemCount === 0 && shopCount === 0 && (
+        {q && !loading && !failed && jobCount === 0 && itemCount === 0 && shopCount === 0 && helprCount === 0 && (
           // A real empty state (audit #27): what happened, and the way on.
           <EmptyState
             icon={Search}
@@ -501,7 +492,10 @@ export default function SearchPage() {
               : t("srch.nothingGuest")}
             // AUD31-32: it searched Declutter too, so it offers Declutter's Browse as well.
             action={
-              <span className="inline-flex flex-wrap justify-center gap-x-4 gap-y-2">
+              <span className="inline-flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+                {/* FTU-0193 / FTU-1683: someone who wants the work done gets the way to hire first. */}
+                <Button asChild variant="primary" size="sm"><Link to="/post-job" data-search-empty-post="" onClick={(e) => { if (ageGate.underAge) { e.preventDefault(); ageGate.explain("post"); } }} {...ageGate.gatedProps("post")}>{t("srch.postJob")}</Link></Button>
+                <Link to={helprsHref} data-search-empty-helprs="" className="font-sans font-semibold text-ds-14 underline underline-offset-2" style={{ color: "hsl(var(--bark))" }}>{t("srch.findHelpr")}</Link>
                 {/* FTU-0043 / FTU-0157: /jobs is members only; a guest goes to the public board. */}
                 <Link to={browseDestinationFor(user)} className="font-sans font-semibold text-ds-14 underline underline-offset-2" style={{ color: "hsl(var(--bark))" }}>{t("srch.browseJobs")}</Link>
                 {declutterOn && (
@@ -515,10 +509,26 @@ export default function SearchPage() {
         {jobsFirst ? jobsGroup : declutterGroup}
         {jobsFirst ? declutterGroup : jobsGroup}
 
+        {/* FTU-0193: up to three Helprs who list the skill the words name, each opening their profile, then all of them. */}
+        {q && section === "all" && helprCount > 0 && (
+          <div className="space-y-1" data-search-helprs="">
+            <Group title={t("srch.helprs")} count={helprCount}>
+              {helprs.query.data!.map(({ helpr, stats }) => {
+                const f = directoryCardFacts(helpr, stats);
+                return <Row key={helpr.user_id} to={memberProfilePath(helpr.user_id)} title={f.name} sub={[f.place, f.rating].filter(Boolean).join(" · ")} thumb={<HelprThumb helpr={helpr} name={f.name} className={THUMB_CLASS} />} />;
+              })}
+            </Group>
+            <SearchHelprsSeeAll category={helprs.category} href={helprsHref} />
+          </div>
+        )}
+        {q && section === "all" && helprs.refusal && (
+          <p className="font-sans text-ds-13 text-muted-foreground px-1" data-search-helprs-refusal="">{helprs.refusal}</p>
+        )}
+
         {q && shopsOn && shopCount > 0 && show("shops") && (
-          <Group title={t("nav.shops")} count={shopCount} onSeeAll={section === "all" ? () => setSection("shops") : undefined}>
-            {shopHits.data!.rows.slice(0, section === "all" ? PER_SECTION : MAX_ROWS).map((s) => (
-              <Row key={s.id} to={`/shops/${s.id}`} title={s.name} sub={s.area_label} thumb={<Thumb icon={Store} seed={s.category} />} />
+          <Group title={t("nav.shops")} count={shopCount} onSeeAll={section === "all" ? () => (shopCount > MAX_ROWS ? navigate(shopsHref) : setSection("shops")) : undefined}>
+            {shopHits.data!.slice(0, section === "all" ? PER_SECTION : MAX_ROWS).map((s) => (
+              <Row key={s.id} to={`/shops/${s.id}`} title={s.name} sub={[s.category_label, s.area_label].filter(Boolean).join(" · ") || null} thumb={<Thumb photo={s.logo_path ?? s.cover_path} icon={shopGroupIcon(s.group_slug)} seed={s.group_slug ?? null} />} />
             ))}
           </Group>
         )}
@@ -532,6 +542,12 @@ export default function SearchPage() {
         {q && section === "declutter" && itemCount > MAX_ROWS && (
           <Link to={`/declutter?q=${encodeURIComponent(q)}`} data-search-see-all-declutter="" className="block text-center font-sans font-semibold text-ds-13 min-h-[44px] leading-[44px]" style={{ color: "hsl(var(--bark))" }}>
             {t("srch.seeAllDeclutter", { n: itemCount })}
+          </Link>
+        )}
+
+        {q && section === "shops" && shopCount > MAX_ROWS && (
+          <Link to={shopsHref} className="block text-center font-sans font-semibold text-ds-13 min-h-[44px] leading-[44px]" style={{ color: "hsl(var(--bark))" }}>
+            {t("srch.seeAllShops", { n: shopCountLabel })}
           </Link>
         )}
 

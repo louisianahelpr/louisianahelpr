@@ -12,6 +12,7 @@ import {
 // figures with one owner each. Same rule as legal/CommunitySection: derive,
 // never retype.
 import { STANDARD_PAYOUT_WINDOW } from "@/lib/payoutTiming";
+import { ON_MY_WAY_LEAD_MS } from "@/lib/onMyWayWindow";
 // F089/F105 (owner 2026-11-09): what a cancelled or expired job gives back, shared with Receipts.
 import { NO_HIRE_REFUND } from "@/lib/refundWords";
 // Which categories actually render the "Who can apply?" credential control.
@@ -26,6 +27,8 @@ import { DECLUTTER_BUYER_FEE_WORDS } from "@/lib/declutter/money";
 import { DECLUTTER_NOT_ALLOWED } from "@/lib/declutter/notAllowed";
 // F411 (audit 11-10): the "Common problems" steps name the controls by the labels the job card renders.
 import { NOT_RIGHT_LABEL, RELEASE_ACTION } from "@/lib/releaseCopy";
+// FTU-0922/FTU-1528: the Helpr Guarantee's windows, the same numbers the Terms row and guarantee_rules() use.
+import { GUARANTEE_RULES } from "@/lib/guarantee/rules";
 
 
 /**
@@ -35,7 +38,9 @@ import { NOT_RIGHT_LABEL, RELEASE_ACTION } from "@/lib/releaseCopy";
  * (job_already_completed). "Once a job is marked done, it's final" contradicted the 24-hour approval
  * window, because the Helpr marking it done is not the end. Guard: src/test/helpDisputeRuleOneVoice.test.ts.
  */
-export const DONE_IS_FINAL = "Once the person who posted the job approves it, it's final and can't be disputed.";
+// FTU-0922/FTU-1528 (first-time audit 12-3): approval ends the dispute, but not the Helpr Guarantee (canAskForFix:
+// a completed one-Helpr job, before payout, within GUARANTEE_RULES.claimWindowHours of being done).
+export const DONE_IS_FINAL = `Once the person who posted the job approves it, it can't be disputed, but a one-Helpr job is still covered by the Helpr Guarantee for ${GUARANTEE_RULES.claimWindowHours} hours after it's done.`;
 
 /** "handyman, painting, moving, assembly, storm prep, and yard work" — built. */
 const CREDENTIAL_CATEGORY_PHRASE = (() => {
@@ -111,7 +116,7 @@ export const COMMON_PROBLEMS: readonly CommonProblem[] = [
   },
   {
     id: "helpr-did-not-show-up",
-    title: "My Helpr did not show up",
+    title: "The person I hired didn't show up", // V-642: plain words, not "My Helpr"
     steps: [
       "From 30 minutes after the start time, open the job and tap Report no-show.",
       "The Helpr comes off your job and it goes on their record. Our team is told about every no-show.",
@@ -120,11 +125,12 @@ export const COMMON_PROBLEMS: readonly CommonProblem[] = [
   },
   {
     id: "dont-like-the-work",
-    title: "I don't like the work",
+    title: "I'm not happy with the work", // V-642
     steps: [
       `Don't tap ${RELEASE_ACTION}. Under the job, tap ${NOT_RIGHT_LABEL} and describe what needs to be redone; you can add photos.`,
       `The Helpr gets time to fix it, and the money stays on hold. You have ${APPROVAL_WINDOW_HOURS} hours after the work is marked done to approve it or ask for a change.`,
-      "If it still isn't right once that time has run out, open a dispute from the job's card. Our team reviews both sides and can release the payment to either party or split it; if the two of you don't settle it in the dispute window, our team decides it.",
+      // FTU-0922/FTU-1528: the step for a poster who already approved names the Guarantee (the Terms row's rules).
+      `If it still isn't right once that time has run out, open a dispute from the job's card and our team decides; the money stays held until then. Already approved it? A one-Helpr job is covered by the Helpr Guarantee for ${GUARANTEE_RULES.claimWindowHours} hours after it's done: open the job and tap Not done right.`,
     ],
   },
   {
@@ -141,7 +147,7 @@ export const COMMON_PROBLEMS: readonly CommonProblem[] = [
   // Help answers ("How do I get the item?", "What if something's wrong with my item?").
   {
     id: "item-never-came",
-    title: "My item never came",
+    title: "Something I bought never arrived", // V-642
     steps: [
       "Open the order under Declutter › Buying. Every pickup or delivery happens within 7 days of paying.",
       "If no Helpr takes a delivery within 48 hours, what you paid for delivery comes back, and you pick it up at the seller's door or cancel the sale for a refund.",
@@ -173,8 +179,9 @@ export const COMMON_PROBLEMS: readonly CommonProblem[] = [
 // byte-identical to the FAQ_SECTIONS `topic` values below — see the lookup note
 // on "Payments & how your money is held".
 export const TOPICS: { label: string; desc: string }[] = [
-  { label: "Getting Started", desc: "New to Helpr? Start here." },
-  { label: "Declutter", desc: "Buying, selling, pickup, delivery and refunds." },
+  // V-642/FTU-1547: the company is "Louisiana Helpr". FTU-1529: the Declutter blurb says what Declutter is.
+  { label: "Getting Started", desc: "New to Louisiana Helpr? Start here." },
+  { label: "Declutter", desc: "Buy and sell used household things with neighbors: pickup, delivery and refunds." },
   { label: "Posting a Job", desc: "Write a great post and get results." },
   { label: "Finding Work", desc: "Apply, get hired, and grow your income." },
   {
@@ -207,6 +214,28 @@ export const FAQ_SECTIONS: FaqSection[] = [
   {
     topic: "Getting Started",
     items: [
+      // FTU-0919/FTU-1529/V-640 (first-time audit 12-3): a newcomer's first questions come first.
+      {
+        q: "What is Louisiana Helpr?",
+        a: "A Louisiana-only app where neighbors hire each other for local jobs (yard work, moving, cleaning, handyman and more) and buy and sell used household things on Declutter. One free account does it all.",
+      },
+      // FTU-1689: nothing said what a Helpr is, how hiring works or what it costs (the landing's hireSteps.ts words).
+      {
+        q: "What's a Helpr?",
+        a: "A Louisiana neighbor who does jobs through the app. Anyone 18 or older can be one: sign up, then apply to jobs near you. The person who posts a job and pays for it is just called the person who posted it. Every account can do both.",
+      },
+      {
+        q: "How does hiring work?",
+        a: "Post your job for free and set your price. Neighbors apply, you see who applied and chat, then hire the one you want. You pay when you hire (by card) or when you post (by bank), and Louisiana Helpr holds the money until you approve the work.",
+      },
+      {
+        q: "What is Declutter?",
+        a: "Neighbors selling their own used household things at garage-sale prices. Each listing says how you can get it: porch pickup, a safe meeting spot, or delivery.",
+      },
+      {
+        q: "What does it cost?",
+        a: "Joining, browsing and posting a job are free. Any fee is shown before you pay. The full list is on our Fees page (louisianahelpr.com/fees).",
+      },
       {
         q: "Do I need an account to browse jobs?",
         // "You'll need an account" understated the gate by two steps and sent
@@ -228,23 +257,12 @@ export const FAQ_SECTIONS: FaqSection[] = [
         },
       },
       {
-        q: "Is Helpr available everywhere in Louisiana?",
+        q: "Is Louisiana Helpr available everywhere in Louisiana?", // FTU-1547
         a: "We're growing across Louisiana's 64 parishes. If your area isn't busy yet, posting a job is the best way to attract local Helprs.",
       },
       {
         q: "Can I both post jobs and do them?",
-        a: 'Yes — every account can do both. There\'s no separate "poster" or "Helpr" mode.',
-      },
-      // Audit S-H2 (11-23): a new free item is picked up from the porch only (useSellFlowState savedWays; the server's
-      // declutter_edit_listing refuses any other way for a free item), so no "or at your door" here.
-      {
-        q: "Can I give things away on Declutter?",
-        a: 'Yes. Tap Sell, then "More ways to sell", then "Give away free". Neighbors tap "Ask for it", you pick who gets it, and they pick it up from your porch. Nothing is charged to either of you, and each person can ask for or hold up to 3 free items at a time.',
-      },
-      // Audit S-T3 (11-23): trades are live (the trade migrations 20261106163703 on); the Terms' Trades row says the same.
-      {
-        q: "Can I trade on Declutter?",
-        a: 'Yes, when the seller marks a listing "Open to trades". Offer one of your own live listings for it, item for item: no money changes hands and no fee is charged. The seller has 48 hours to accept or say no. Once accepted, each of you sets up the pickup of the other\'s item within 48 hours, from the porch or at the door, whichever that listing offers. If either side runs out of time or backs out before a pickup is booked, the trade ends and nobody gets a strike. Free items can\'t be traded.',
+        a: 'Yes, every account can do both. There\'s no separate "poster" or "Helpr" mode.',
       },
     ],
   },
@@ -278,6 +296,18 @@ export const FAQ_SECTIONS: FaqSection[] = [
       {
         q: "Can I deliver Declutter items?",
         a: "Yes, if you're 18 or older, not banned, have fewer than 3 Declutter strikes and aren't the buyer or seller. You see your take-home pay before you take a delivery, pick the pickup time, take a photo at pickup and at the door. Large items need a truck; extra-large items a truck and a second person. You set up payouts after you take your first delivery.",
+      },
+      // FTU-1529: giveaways and trades moved here from Getting started (Declutter features, not first questions).
+      // Audit S-H2 (11-23): a new free item is picked up from the porch only (useSellFlowState savedWays; the server's
+      // declutter_edit_listing refuses any other way for a free item), so no "or at your door" here.
+      {
+        q: "Can I give things away on Declutter?",
+        a: 'Yes. Tap Sell, then "More ways to sell", then "Give away free". Neighbors tap "Ask for it", you pick who gets it, and they pick it up from your porch. Nothing is charged to either of you, and each person can ask for or hold up to 3 free items at a time.',
+      },
+      // Audit S-T3 (11-23): trades are live (the trade migrations 20261106163703 on); the Terms' Trades row says the same.
+      {
+        q: "Can I trade on Declutter?",
+        a: 'Yes, when the seller marks a listing "Open to trades". Offer one of your own live listings for it, item for item: no money changes hands and no fee is charged. The seller has 48 hours to accept or say no. Once accepted, each of you sets up the pickup of the other\'s item within 48 hours, from the porch or at the door, whichever that listing offers. If either side runs out of time or backs out before a pickup is booked, the trade ends and nobody gets a strike. Free items can\'t be traded.',
       },
     ],
   },
@@ -332,6 +362,17 @@ export const FAQ_SECTIONS: FaqSection[] = [
         a: "A complete profile (photo, bio, skills) helps people trust you faster. Respond fast — they notice quick turnaround.",
       },
       {
+        // FTU-0510 (fix queue 12-03 Q3-23): the job day in one place, the same steps as the "You're hired" sheet
+        // (PaymentHeldDialog.tsx helprDaySteps), so a first-time Helpr can plan the day.
+        // Role-neutral (roleNeutralCopy): what you are doing, never "as a Helpr".
+        q: "Your first job: how the day works",
+        // Q3-23 review: the ID clause only while the identity_check switch is on (needsIdentityCheck gates On my way
+        // only then); HelpCenter subscribes (useIdentityCheckOnStore) so the getter is re-read.
+        get a() {
+          return `Confirm the day before on the job card, or the job is offered to other Helprs. "I'm on my way" turns on ${ON_MY_WAY_LEAD_MS / 3_600_000} hours before the job starts${identityCheckOn() ? ", once your ID is checked" : ""}. When you get there, tap "I've arrived", and the person who posted it confirms it unless your location already did. Add a before photo, then tap Start working. When you finish, add an after photo and mark it done. You can do that 30 minutes after you arrive. They have ${APPROVAL_WINDOW_HOURS} hours to approve it. You're paid ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} days after that, and your bank shows it ${STANDARD_PAYOUT_WINDOW}.`;
+        },
+      },
+      {
         q: "When do I get paid?",
         // WAS: "Same-day transfer to your bank if your payout account is set
         // up." Instant Payout is a PAID membership feature — enforced
@@ -357,7 +398,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // Owner 2026-10-23: nothing is released on a timer. Both numbers come
         // from `_shared/escrowTiming.ts` (APPROVAL_WINDOW_HOURS, then the payout
         // STANDARD_PAYOUT_PHRASE after the approval), never retyped.
-        a: `Your payment stays held. If the person who posted the job hasn't approved it or asked for a change within ${APPROVAL_WINDOW_HOURS} hours of you marking the work done, Helpr support steps in to resolve it. Once it's approved, your payout is sent ${STANDARD_PAYOUT_PHRASE}.`,
+        a: `Your payment stays held. If the person who posted the job hasn't approved it or asked for a change within ${APPROVAL_WINDOW_HOURS} hours of you marking the work done, Louisiana Helpr support steps in to resolve it. Once it's approved, your payout is sent ${STANDARD_PAYOUT_PHRASE}.`,
       },
     ],
   },
@@ -377,7 +418,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
         a: `A card is held or saved when the job is posted and charged when a Helpr accepts the offer; a bank payment or gift is paid when the job is posted. Louisiana Helpr holds that money (via Stripe) until the job is done, and you're paid ${STANDARD_PAYOUT_PHRASE}. Neither side can touch it mid-job.`,
       },
       {
-        q: "What fees does Helpr charge?",
+        q: "What does Louisiana Helpr charge?", // FTU-1547
         // Q1842: WAS "you pay the job budget plus a service fee that only
         // covers card processing … the platform fee drops as your plan tier
         // rises" (12% Free down to 8% Elite). Since 2026-10-15 (F3) there is no
@@ -417,6 +458,11 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // 20260915025607), so the answer says done is final and sends no one
         // to Support about a finished job.
         a: `Open a dispute from the job's card: Jobs > Working for a job you're doing, or Jobs > Posted for a job you posted. On a job you're doing, Report a Problem is there from On the way until the person who posted the job approves it, including during a revision. On a job you posted, ask for a change first and give the person doing it time to fix it; the dispute link appears once that time has run out. The person who posted the job has ${APPROVAL_WINDOW_HOURS} hours after the work is marked done to approve it or ask for a change. ${DONE_IS_FINAL} While a dispute is open, our team reviews both sides and can release the payment to either party or split it. Disputes have a 72-hour window: if it isn't settled or escalated in that time, our team decides it, and the payment stays on hold until we do.`,
+      },
+      // FTU-1549: the Terms "Gift cards" row (termsGiftCards.tsx), in plain words.
+      {
+        q: "How do I use a gift card?",
+        a: "Open the link in the gift card email we sent you and log in, or sign up free if you're new. The credit works toward any job you post or Declutter item you buy, and it never expires. If something you paid for with it is cancelled or refunded in full, that part comes back as gift card credit.",
       },
     ],
   },
@@ -474,6 +520,12 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // is a trust claim we can only ever break.
         a: 'Yes — the "Report" option is in every job detail and profile. We review every report.',
       },
+      // FTU-1528: the Guarantee had no Help answer (the Terms row and GUARANTEE_RULES, said plainly; the Helpr's
+      // 48 hours to pick a day is the Terms row's own number, which GUARANTEE_RULES does not carry).
+      {
+        q: "What is the Helpr Guarantee?",
+        a: `If a one-Helpr job isn't done right, open the job and tap Not done right within ${GUARANTEE_RULES.claimWindowHours} hours of it being done, before the Helpr is paid. Add a note and up to ${GUARANTEE_RULES.maxPhotos} photos. Your Helpr has 48 hours to pick a day to fix it (within ${GUARANTEE_RULES.fixWithinDays} days), and their pay waits meanwhile. If they can't fix it, or the fix doesn't solve it, our team decides and may refund the job price. You can use it once per job.`,
+      },
     ],
   },
   {
@@ -515,6 +567,15 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // corrected too.
         // AUD31-58: the switch is "Bigger text and buttons", not "Senior Mode"; polish 11-27 #134: it lives only on Color and text.
         a: "Turn on Bigger text and buttons in You › Settings › Color and text. It makes the app easier to read and tap: larger type and bigger touch targets throughout.",
+      },
+      // FTU-0946: the two things a brand-new account gets stuck on (Check your email's Resend; Log in's Forgot password?).
+      {
+        q: "I didn't get my confirmation email",
+        a: "Check your Spam and Promotions folders. On the Check your email screen, tap Resend. Still nothing after 10 minutes? Contact support and pick Can't log in.",
+      },
+      {
+        q: "I forgot my password",
+        a: "On Log in, tap Forgot password? and we'll email you a link to set a new one.",
       },
     ],
   },

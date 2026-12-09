@@ -9,7 +9,7 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { isNativePlatform } from "@/lib/nativeInit";
+import { useDownloadBuyMode } from "@/hooks/useDownloadBuyMode";
 import { openExternalUrl } from "@/lib/openExternalUrl";
 import { digitalBuyUrl } from "@/lib/shops/digitalFiles";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -55,9 +55,12 @@ export default function ShopItemsList({ shopId, reportable = false, orderable = 
   const canOrder = orderableItems(items.data, preorders.data);
   // SHO-154 (12-03): a download's card "Buy" opens its billing step in ShopDigitalBuy (?buy=<id>, the same param the
   // app's link-out uses); in the iPhone app it opens the website, as ShopDigitalBuy's own Buy does.
+  // SHO-358: the app links out only on the US App Store storefront; anywhere else (or while StoreKit answers) the card
+  // has no Buy.
   const [, setParams] = useSearchParams();
+  const buyMode = useDownloadBuyMode();
   const buyDigital = (itemId: string) => {
-    if (isNativePlatform) {
+    if (buyMode === "app") {
       void openExternalUrl(digitalBuyUrl(shopId, itemId)).catch(() => toast.error(t("shb.items.webFailed")));
       return;
     }
@@ -82,7 +85,7 @@ export default function ShopItemsList({ shopId, reportable = false, orderable = 
       ) : (
         <ShopItemsGrid items={live} reportable={reportable} withOptions={options.data} preorders={preorders.data} onOrder={orderable && sharesOrder ? setOpenId : undefined}
           onOpen={orderable && sharesOrder ? setOpenId : undefined} orderableIds={new Set(canOrder.map((i) => i.id))}
-          onBuyDigital={orderable && sharesOrder ? buyDigital : undefined} />
+          onBuyDigital={orderable && sharesOrder && (buyMode === "web" || buyMode === "app") ? buyDigital : undefined} />
       )}
       {orderable && sharesOrder && (
         <ShopItemSheet item={opened} onClose={() => setOpenId(null)} options={opened ? options.data?.get(opened.id) : undefined}

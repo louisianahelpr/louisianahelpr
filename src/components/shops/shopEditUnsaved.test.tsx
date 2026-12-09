@@ -5,7 +5,7 @@
  * S2-034: the "Custom orders" box shows and sets the one custom-order switch.
  *
  * @mutate src/components/shops/ShopEditView.tsx |       if (myId.data && dirtySections.length > 0) { |       if (false) {
- * @mutate src/components/shops/ShopFaqsEditor.tsx |   useReportUnsaved("Questions buyers ask", | void (
+ * @mutate src/components/shops/ShopFaqsEditor.tsx |   useReportUnsaved(t("sed.faq.title"), | void (
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";

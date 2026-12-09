@@ -313,7 +313,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
         className="rounded-2xl liquid-glass p-card space-y-4"
       >
         {/* F235 (audit 11-10): say the reply time before the member writes, not only after. */}
-        {/* Design audit area 09 L9: the title already says "Talk to a real person"; this line only adds the reply time. */}
+        {/* Design audit area 09 L9 / FTU-0603: the title says "Help" and the topic list leads with "Talk to a real person"; this line adds the reply time. */}
         {/* Fix queue 1203 V-415: where the answer arrives (admin-support-reply posts it in the member's Inbox thread
             and emails their account address). */}
         <p className="font-sans text-ds-14" style={{ color: "hsl(var(--olivewood) / 0.85)" }} data-support-reply-time="">{wordInLang("acct.help.replyWhere", "A real person will reply in your Inbox here and by email, usually within a few hours.")}</p>
@@ -559,7 +559,8 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
         </p>
         <ChevronRight aria-hidden className="w-4 h-4 text-muted-foreground shrink-0" />
       </Link>
-      {/* The short coach-mark tour, again (owner 2026-10-20; Home's TourReplayHost reads ?tour=1). */}
+      {/* The short coach-mark tour (owner 2026-10-20; Home's TourReplayHost reads ?tour=1). FTU-0168 (Q3-03): a new
+          member has never seen it, so the row says "Take a quick tour", not "again". */}
       <Link
         to="/home?tour=1"
         data-testid="take-the-tour-again"
@@ -572,7 +573,7 @@ export function SupportInline({ userId, onBack }: { userId?: string; onBack: () 
       >
         <Compass className="w-4 h-4 text-primary shrink-0" aria-hidden />
         <p className="flex-1 min-w-0 font-sans text-ds-12 leading-snug font-semibold" style={{ color: "hsl(var(--bark))" }}>
-          {wordInLang("acct.help.tour", "Take the tour again")}
+          {wordInLang("acct.help.tour", "Take a quick tour")}
         </p>
         <ChevronRight aria-hidden className="w-4 h-4 text-muted-foreground shrink-0" />
       </Link>

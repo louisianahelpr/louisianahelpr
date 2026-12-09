@@ -9,6 +9,7 @@ const GuestPublicFrame = lazy(() => import("@/components/marketing/GuestPublicFr
 import { useGuestPublicFrame } from "@/hooks/useGuestPublicFrame";
 import { AppTopBar } from "./AppTopBar";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { pageTitleNoun } from "./sectionPageTitle";
 import { ExploreSearchEntry } from "./ExploreSearchEntry";
 import { ScrollAwayScope, ScrollAwaySpacer } from "./ScrollAwayScope";
 import type { SectionAdd, SectionKey } from "./sectionsConfig";
@@ -41,6 +42,7 @@ export function SectionScreen({
   showAdd = true,
   add,
   homeBack = false,
+  subtitle,
   children,
 }: {
   /**
@@ -50,6 +52,8 @@ export function SectionScreen({
    * Browse passes it. BackButton already loads with AppTopBar (PageTitleBar draws it), so it costs /home nothing.
    */
   homeBack?: boolean;
+  /** FTU-0167: drawn under the top bar's title row (AppTopBar `subtitle`). */
+  subtitle?: ReactNode;
   /** A section screen (not Home): draws the Explore header (chips row, tabs, search) above the scroll column. */
   section?: SectionKey;
   /** Omit on Home: the logo shows instead. */
@@ -88,7 +92,7 @@ export function SectionScreen({
 }) {
   // D12 (Cowork audit 2026-10-20): every section screen names itself in the browser tab; a page that sets a more
   // specific title (its own usePageTitle) still wins, because a parent's effect runs after this child's.
-  usePageTitle(`${title ?? "Home"} — Helpr`); // FTU-0178: the nav calls it Home
+  usePageTitle(`${pageTitleNoun(title)} — Helpr`); // FTU-0178: the nav calls it Home
   const desktop = useIsWebDesktop();
   const [slotEl, setSlotEl] = useState<HTMLElement | null>(null);
   const slotted = searchSlot && search === undefined && !desktop;
@@ -102,7 +106,7 @@ export function SectionScreen({
         {section && (
           // py/gap = JobsSection's header stack (section-shell-alignment): the bar, 4px, the tabs, 4px, the search.
           <div data-explore-header="" className="explore-header page-measure w-full shrink-0 flex flex-col gap-1">
-            <AppTopBar title={title} explore section={section} search={barSearch} mine={mine} showAdd={showAdd} add={add} backHome={guestFrame && homeBack} />
+            <AppTopBar title={title} explore section={section} search={barSearch} mine={mine} showAdd={showAdd} add={add} backHome={guestFrame && homeBack} subtitle={subtitle} />
             {tabs}
             {globalSearch && <ExploreSearchEntry />}
           </div>
@@ -111,7 +115,7 @@ export function SectionScreen({
   );
   const content = (
         <>
-          {!section && <AppTopBar title={title} search={search} mine={mine} />}
+          {!section && <AppTopBar title={title} search={search} mine={mine} subtitle={subtitle} />}
           <div className={`flex min-h-full flex-col gap-4 pt-1 ${fab ? "pb-[88px]" : "pb-6"}`}>
             <HeaderSearchSlot.Provider value={slotted ? slotEl : null}>{children}</HeaderSearchSlot.Provider>
           </div>

@@ -58,9 +58,8 @@ const helperSmartRepliesAccepted: QuickReply[] = [
 
 // JOB-537: no one-tap "Done" here. It sent "All done! Please check the work and approve it." and left the job in
 // progress, so the poster had nothing to approve; the hired Helpr's "Mark job done" chip opens the real step.
-const helperSmartRepliesInProgress: QuickReply[] = [
-  { label: "msg.qr.late5", icon: Clock, message: "msg.qr.late5.m", mode: "send" },
-];
+// FTU-0454: no late chip either. A job turns in_progress when the Helpr arrives, so they are not running late.
+const helperSmartRepliesInProgress: QuickReply[] = [];
 
 const ETA_PRESETS = [5, 10, 15, 20, 30] as const;
 
@@ -77,9 +76,9 @@ export interface QuickRepliesProps {
   /** Whose perspective the chips are written from. Default "helper" (legacy). */
   audience?: "helper" | "poster";
   /** Current `jobs.status` for the open thread. Drives which smart-
-   *  reply set is prepended (#15): "accepted" → On my way / Running 5
-   *  min late; "in_progress" → Running 5 min late / Done. Other
-   *  statuses fall through to the generic audience replies only. */
+   *  reply set is prepended (#15): "accepted" → Running 5 min late
+   *  (hired Helpr only); "in_progress" → none (Mark job done is its own
+   *  chip). Other statuses fall through to the generic audience replies only. */
   jobStatus?: string | null;
   /** Wrap onto multiple lines instead of scrolling horizontally. Set on
    *  roomy surfaces (the composer's "+" sheet) where a fade-clipped last
@@ -99,7 +98,27 @@ export const QuickReplies = ({
   onSelect, onSend, audience = "helper", jobStatus, wrap = false, hiredHelpr = false, jobDateNeeded, onMarkDone, markOnTheWay,
 }: QuickRepliesProps) => {
   const [showEta, setShowEta] = useState(false);
-  const replies = audience === "poster" ? posterReplies : helperReplies;
+  // FTU-0454: the late chip is for the hired Helpr only, and only while the job is hired and not started (an applicant,
+  // or a Helpr whose job is under way, finished or cancelled, is not running late to anything). Never twice: when the
+  // job-step row already carries it as a one-tap chip, the drafting copy is left out.
+  const showSmartReplies = audience === "helper" && hiredHelpr && !!onSend;
+  const smartReplies: QuickReply[] = !showSmartReplies
+    ? []
+    : jobStatus === "in_progress"
+      ? helperSmartRepliesInProgress
+      : jobStatus === "accepted" || jobStatus === "assigned"
+        ? helperSmartRepliesAccepted
+        : [];
+  const replies =
+    audience === "poster"
+      ? posterReplies
+      : helperReplies.filter(
+          (qr) =>
+            qr.label !== "msg.qr.late5" ||
+            (hiredHelpr &&
+              (jobStatus === "accepted" || jobStatus === "assigned") &&
+              !smartReplies.some((s) => s.label === qr.label)),
+        );
   // JOB-537: On my way is a job step, not words. Only the hired Helpr, on a hired job (not started yet), on its day,
   // and only when this screen can set the step on the server before the chat line goes out.
   const showEnRoute =
@@ -112,14 +131,7 @@ export const QuickReplies = ({
   // "assigned" is a legacy conversation alias for the offered-not-yet-
   // confirmed window (kept consistent with the chat-header chip in
   // ChatView), so it shares the "accepted" smart-reply set.
-  const showSmartReplies = audience === "helper" && !!onSend;
-  const smartReplies: QuickReply[] = !showSmartReplies
-    ? []
-    : jobStatus === "in_progress"
-      ? helperSmartRepliesInProgress
-      : jobStatus === "accepted" || jobStatus === "assigned"
-        ? helperSmartRepliesAccepted
-        : [];
+  // (smartReplies is worked out above, with the drafting chips, so the late chip shows once.)
 
   const handlePick = (qr: QuickReply) => {
     if (qr.mode === "send" && onSend) {

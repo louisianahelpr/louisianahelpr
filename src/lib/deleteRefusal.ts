@@ -6,7 +6,7 @@ import type { MsgKey } from "@/lib/i18n/en";
  * way to the thing blocking it. The dialog now keeps it on screen: words by the server's `code` (both languages), and
  * a button to the screen that clears it. A refusal with no known code (an older deploy) shows the server's sentence.
  */
-export type DeleteRefusalCode = "job" | "series" | "declutter" | "declutter_held" | "shops" | "shop_payout" | "money_owed" | "fee_owed";
+type DeleteRefusalCode = "job" | "series" | "declutter" | "declutter_held" | "shops" | "shop_payout" | "money_owed" | "fee_owed";
 
 export interface DeleteRefusal {
   code: DeleteRefusalCode | null;
@@ -19,7 +19,7 @@ export interface DeleteRefusal {
   message: string;
 }
 
-export type DeleteRefusalSide = "buyer" | "seller" | "poster" | "worker";
+type DeleteRefusalSide = "buyer" | "seller" | "poster" | "worker";
 
 const SIDES: readonly DeleteRefusalSide[] = ["buyer", "seller", "poster", "worker"];
 

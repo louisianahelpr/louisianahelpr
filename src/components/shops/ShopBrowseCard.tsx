@@ -5,7 +5,9 @@
  */
 import { Link } from "react-router-dom";
 import { Store } from "lucide-react";
-import { shopPhotoUrl, type ShopCard, type ShopCardExtras } from "@/lib/shops/api";
+import type { ReactNode } from "react";
+import { shopCardPhotoUrl, shopPhotoUrl, type ShopCard } from "@/lib/shops/api";
+import { FallbackImg } from "@/components/declutter/FallbackImg";
 import { openStatus } from "@/lib/shops/hours";
 import { shopGroupIcon } from "@/lib/shops/categoryIcons";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
@@ -29,6 +31,25 @@ function milesAway(miles: number | null, t: Tr): string {
   return n === 1 ? t("shb.card.mile1") : t("shb.card.miles", { n });
 }
 
+/** SHO-016: the sizes the card draws at 2x: the 56px round logo (and the phone row's cover in its place), the cover. */
+const LOGO_PX = 112;
+const COVER_W = 640;
+const COVER_H = 320;
+
+/** The card's photo: the resized one, the original if the resize fails, then `fallback`. */
+function CardPhoto({ path, width, height, fallback }: { path: string; width: number; height: number; fallback: ReactNode }) {
+  return (
+    <FallbackImg
+      loading="lazy"
+      src={shopCardPhotoUrl(path, width, height)}
+      retrySrc={shopPhotoUrl(path)}
+      alt=""
+      className="h-full w-full object-cover"
+      fallback={fallback}
+    />
+  );
+}
+
 /**
  * A Browse card (owner-approved design, 2026-10-19 14:55Z: Etsy): the cover
  * photo (or the category's icon on a soft tint, never a blank box), the round
@@ -36,12 +57,15 @@ function milesAway(miles: number | null, t: Tr): string {
  * reviews, the category, and "Open now" / when it opens. No box around it:
  * the photo's rounded corners are the card, as on Declutter and Homes.
  */
-export function ShopBrowseCard({ shop, category, group, extras }: { shop: ShopCard; category: string; group: string | null; extras?: ShopCardExtras }) {
+export function ShopBrowseCard({ shop, category, group }: { shop: ShopCard; category: string; group: string | null }) {
   const { t } = useLanguage();
   const away = milesText(shop.miles, t);
   const reviewed = shop.review_count > 0 && shop.rating != null;
-  const status = shop.paused ? { open: false, label: t("shb.card.paused") } : openStatus(extras?.hours ?? []);
-  const cover = extras?.cover_path ?? null;
+  const status = shop.paused ? { open: false, label: t("shb.card.paused") } : openStatus(shop.hours ?? []);
+  const cover = shop.cover_path ?? null;
+  const letter = shop.name.trim().charAt(0).toUpperCase() || <Store className="h-6 w-6 text-muted-foreground" />;
+  const placeholder = <PhotoPlaceholder icon={shopGroupIcon(group)} seed={group} className="h-full w-full" />;
+  const rowPhoto = shop.logo_path ?? cover;
   // S2-040 (Shops audit 2): a short link name (name, rating, category, open or not, place) instead of every line and
   // badge run together with the logo's letter; the card's text still reads as it shows.
   const label = [
@@ -65,32 +89,18 @@ export function ShopBrowseCard({ shop, category, group, extras }: { shop: ShopCa
         className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-card text-lg font-bold text-foreground sm:hidden"
         aria-hidden
       >
-        {shop.logo_path ? (
-          <img loading="lazy" src={shopPhotoUrl(shop.logo_path)} alt="" className="h-full w-full object-cover" />
-        ) : cover ? (
-          <img loading="lazy" src={shopPhotoUrl(cover)} alt="" className="h-full w-full object-cover" />
-        ) : (
-          shop.name.trim().charAt(0).toUpperCase() || <Store className="h-6 w-6 text-muted-foreground" />
-        )}
+        {rowPhoto ? <CardPhoto path={rowPhoto} width={LOGO_PX} height={LOGO_PX} fallback={letter} /> : letter}
       </span>
       <span className="relative hidden sm:block">
         <span className="block aspect-[2/1] overflow-hidden rounded-2xl bg-muted">
-          {cover ? (
-            <img loading="lazy" src={shopPhotoUrl(cover)} alt="" className="h-full w-full object-cover" />
-          ) : (
-            <PhotoPlaceholder icon={shopGroupIcon(group)} seed={group} className="h-full w-full" />
-          )}
+          {cover ? <CardPhoto path={cover} width={COVER_W} height={COVER_H} fallback={placeholder} /> : placeholder}
         </span>
         <span
           data-shop-logo=""
           className="absolute -bottom-6 left-3 flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border-[3px] border-card bg-card text-lg font-bold text-foreground shadow-sm"
           aria-hidden
         >
-          {shop.logo_path ? (
-            <img loading="lazy" src={shopPhotoUrl(shop.logo_path)} alt="" className="h-full w-full object-cover" />
-          ) : (
-            shop.name.trim().charAt(0).toUpperCase() || <Store className="h-6 w-6 text-muted-foreground" />
-          )}
+          {shop.logo_path ? <CardPhoto path={shop.logo_path} width={LOGO_PX} height={LOGO_PX} fallback={letter} /> : letter}
         </span>
       </span>
       <span className="block min-w-0 flex-1 space-y-0.5 px-0.5 sm:pt-8">

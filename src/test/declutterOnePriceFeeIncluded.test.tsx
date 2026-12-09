@@ -14,7 +14,7 @@
  * @mutate src/components/declutter/DeclutterItemCard.tsx |               {buyerPriceLabel(item.current_price_cents)}\n |               {formatPrice(item.current_price_cents)}\n
  * @mutate src/components/declutter/SellingNowRow.tsx | {buyerPriceLabel(it.current_price_cents)}</p> | {itemPriceLabel(it.current_price_cents)}</p>
  * @mutate src/components/landing/FreshDeclutterStrip.tsx |               {buyerPriceLabel(it.current_price_cents)}\n |               {itemPriceLabel(it.current_price_cents)}\n
- * @mutate src/components/declutter/DeclutterItemView.tsx | {isSeller ? itemPriceLabel(it.current_price_cents) : buyerPriceLabel(it.current_price_cents)} | {itemPriceLabel(it.current_price_cents)}
+ * @mutate src/components/declutter/ItemHeaderPrice.tsx | {isSeller ? itemPriceLabel(it.current_price_cents) : buyerPriceLabel(it.current_price_cents)} | {itemPriceLabel(it.current_price_cents)}
  */
 import { describe, expect, it } from "vitest";
 import { join, relative, resolve } from "node:path";
@@ -38,6 +38,7 @@ const NOT_A_BUYER_PRICE: Record<string, string> = {
 const BUYER_SCREENS = [
   "src/components/declutter/DeclutterItemCard.tsx",
   "src/components/declutter/DeclutterItemView.tsx",
+  "src/components/declutter/ItemHeaderPrice.tsx", // DEC-051 (Q4-44): the item page header price, pulled out of DeclutterItemView
   "src/components/declutter/DeclutterMap.tsx",
   "src/components/declutter/MovingSaleBanner.tsx",
   "src/components/declutter/SellingNowRow.tsx",

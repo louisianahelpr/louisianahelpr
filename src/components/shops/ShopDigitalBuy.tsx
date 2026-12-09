@@ -10,7 +10,8 @@
  * external links, or other calls to action in their United States storefront apps", and 3.1.3 lets apps on the United
  * States storefront encourage other purchase methods (both as revised after the 2025 Epic v. Apple injunction; text
  * read on developer.apple.com/app-store/review/guidelines on 2026-11-08). shop-checkout also refuses a download page
- * asked for by the app itself.
+ * asked for by the app itself. SHO-358 (12-03): that permission is the US storefront only, so the app links out only
+ * when StoreKit says the storefront is the USA (useDownloadBuyMode); anywhere else it shows the downloads with no Buy.
  *
  * The server re-checks every rule; nothing here is the protection.
  */
@@ -29,9 +30,14 @@ import { buyerFeeCents, formatCents, requestDigitalPurchase, SHOP_SERVICE_FEE_IN
 import { billingAddressProblem, digitalBuyUrl, type BillingAddress } from "@/lib/shops/digitalFiles";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { useFirstPayoutFeeCents, useFirstPayoutFeeKnown } from "@/hooks/useFirstPayoutFee";
+import { useDownloadBuyMode } from "@/hooks/useDownloadBuyMode";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
 
 export default function ShopDigitalBuy({ shopId }: { shopId: string }) {
   const headId = useId();
+  const { t } = useLanguage();
+  const mode = useDownloadBuyMode();
   const [params, setParams] = useSearchParams();
   const items = useQuery({ queryKey: ["shops", "items", shopId], queryFn: () => fetchShopItems(shopId), enabled: !!shopId });
   const downloads = (items.data ?? []).filter((i) => i.kind === "digital" && i.status === "live");
@@ -55,10 +61,11 @@ export default function ShopDigitalBuy({ shopId }: { shopId: string }) {
     if (buyParam) setParams((p) => { const next = new URLSearchParams(p); next.delete("buy"); return next; }, { replace: true });
   };
 
-  if (downloads.length === 0) return null;
+  // SHO-358: in the app nothing shows until StoreKit has said which storefront this is.
+  if (downloads.length === 0 || mode === "pending") return null;
 
   const tapBuy = (item: ShopItem) => {
-    if (isNativePlatform) {
+    if (mode === "app") {
       void openExternalUrl(digitalBuyUrl(shopId, item.id)).catch(() => toast.error("We couldn't open the website. Please try again."));
       return;
     }
@@ -96,12 +103,17 @@ export default function ShopDigitalBuy({ shopId }: { shopId: string }) {
               <p className="line-clamp-2 text-ds-13 font-medium [overflow-wrap:anywhere]">{d.title}</p>
               <p className="text-ds-11 text-muted-foreground">Digital download · yours to keep</p>
             </div>
-            <Button type="button" className="btn-grad-primary" onClick={() => tapBuy(d)} disabled={opening}>
-              Buy · {formatItemPrice(d.price_cents)}
-            </Button>
+            {mode === "none" ? (
+              <span className="text-ds-13 font-semibold">{formatItemPrice(d.price_cents)}</span>
+            ) : (
+              <Button type="button" className="btn-grad-primary" onClick={() => tapBuy(d)} disabled={opening}>
+                Buy · {formatItemPrice(d.price_cents)}
+              </Button>
+            )}
           </li>
         ))}
       </ul>
+      {mode === "none" && <p className="text-ds-13 text-muted-foreground" data-testid="shop-digital-not-in-app">{t("shb.items.notInApp")}</p>}
       {picked && !isNativePlatform && (
         <div className="space-y-3 rounded-2xl border border-border p-4" data-testid="shop-digital-billing">
           {/* SHO-380: a real heading for the step. */}

@@ -6,6 +6,10 @@ import type { Profile } from "./types";
 import { formatName } from "@/lib/utils";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Link } from "react-router-dom";
+import { hasIdBadge } from "@/lib/awardGate";
 
 /** FTU-0597: every member posts and works, so the first-photo hint is not about being hired. */
 const NO_PHOTO_CAPTION = "Add a photo so neighbors know who they're dealing with.";
@@ -53,6 +57,9 @@ interface PhotoNameSectionProps {
   profile: Profile | null;
   firstName: string;
   lastName: string;
+  /** FTU-1388 (Q3-03): with setters the name is editable here (locked once the ID check verified it). */
+  setFirstName?: (v: string) => void;
+  setLastName?: (v: string) => void;
   initials: string;
   avatarUploading: boolean;
   onAvatarUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -62,6 +69,8 @@ export function PhotoNameSection({
   profile,
   firstName,
   lastName,
+  setFirstName,
+  setLastName,
   initials,
   avatarUploading,
   onAvatarUpload,
@@ -156,11 +165,22 @@ export function PhotoNameSection({
             {`${firstName} ${lastName}`.trim() || "Your name"}
           </p>
           {/* Board 41: what neighbors see of the name (First L., the same formatName every public
-              surface uses). The full name is not editable here: it is the name the ID check matched. */}
+              surface uses). */}
           {`${firstName} ${lastName}`.trim() && (
             <p data-public-name="" className="font-sans mt-1 leading-snug text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               Neighbors see &ldquo;{formatName(`${firstName} ${lastName}`)}&rdquo; Your full name stays private.
             </p>
+          )}
+          {/* FTU-1388 / FTU-0598 (fix queue 12-3 Q3-03): the name can be added or fixed here. It locks only once the ID
+              check verified it, and then says how to change it. */}
+          {setFirstName && setLastName && (
+            <NameFields
+              firstName={firstName}
+              lastName={lastName}
+              setFirstName={setFirstName}
+              setLastName={setLastName}
+              locked={hasIdBadge(profile?.idv_status)}
+            />
           )}
           {/* `aria-live="polite"`: the verdict arrives asynchronously, after
               the bitmap decodes, so a screen-reader user who has already
@@ -209,6 +229,47 @@ export function PhotoNameSection({
           </p>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** FTU-1388 (Q3-03): First and Last name inputs. A verified name is read-only, with the way to change it. */
+function NameFields({
+  firstName,
+  lastName,
+  setFirstName,
+  setLastName,
+  locked,
+}: {
+  firstName: string;
+  lastName: string;
+  setFirstName: (v: string) => void;
+  setLastName: (v: string) => void;
+  locked: boolean;
+}) {
+  return (
+    <div data-name-fields="" className="mt-3 space-y-2 text-left">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div className="space-y-1">
+          <Label htmlFor="profile-first-name" className="text-ds-14 font-sans font-semibold text-foreground">
+            {wordInLang("pef.firstName", "First name")}
+          </Label>
+          <Input id="profile-first-name" autoComplete="given-name" value={firstName} readOnly={locked} maxLength={60} onChange={(e) => setFirstName(e.target.value)} />
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="profile-last-name" className="text-ds-14 font-sans font-semibold text-foreground">
+            {wordInLang("pef.lastName", "Last name")}
+          </Label>
+          <Input id="profile-last-name" autoComplete="family-name" value={lastName} readOnly={locked} maxLength={60} onChange={(e) => setLastName(e.target.value)} />
+        </div>
+      </div>
+      {locked && (
+        <p data-name-locked="" className="font-sans leading-snug text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+          <Link to="/profile?tab=support" className="underline underline-offset-2" style={{ color: "hsl(var(--bark))" }}>
+            {wordInLang("pef.nameLocked", "Your name matches your verified ID. To change it, message us.")}
+          </Link>
+        </p>
+      )}
     </div>
   );
 }

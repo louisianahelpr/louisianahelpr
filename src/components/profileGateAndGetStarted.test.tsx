@@ -69,7 +69,8 @@ describe("the public top bar: Jobs | Declutter | Log in · Join free on every pa
   // reads "Join / Log in" (src/test/phoneJoinOrLogIn1122.test.tsx holds which shows at which width).
   it.each(PAGES)("$path: the logo, then Jobs (/browse), Declutter (/declutter), Holiday gift guides (wide + phone), Log in (/login), Join free / Join / Log in (/signup)", ({ path, landing }) => {
     const links = barLinks(path, landing).filter(([, href]) => href !== "/");
-    expect(links).toEqual([["Jobs", "/browse"], ["Declutter", "/declutter"], ["Holiday gift guides", "/gift-guides"], ["Gift guides", "/gift-guides"], ["Log in", "/login"], ["Join free", "/signup"], ["Join / Log in", "/signup"]]);
+    // FTU-0194 (fix queue 12-03): Find a Helpr joins the bar from xl up (src/test/fixQueue1203/q3-29.test.tsx).
+    expect(links).toEqual([["Jobs", "/browse"], ["Declutter", "/declutter"], ["Find a Helpr", "/helprs"], ["Holiday gift guides", "/gift-guides"], ["Gift guides", "/gift-guides"], ["Log in", "/login"], ["Join free", "/signup"], ["Join / Log in", "/signup"]]);
   });
   it("no page's bar says Get started or How it works, and the landing's bar is the same bar", () => {
     expect(PAGES.length).toBeGreaterThan(3);

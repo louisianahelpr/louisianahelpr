@@ -20,6 +20,7 @@ import { cleanFaqs, FAQ_ANSWER_MAX, FAQ_MAX, FAQ_QUESTION_MAX, fetchShopFaqs, sa
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
+import "@/lib/i18n/enShopEdit";
 import { useSavedNote } from "./useSavedNote";
 
 export default function ShopFaqsEditor({ shopId, lockedNote = null }: { shopId: string; lockedNote?: string | null }) {
@@ -54,19 +55,19 @@ export default function ShopFaqsEditor({ shopId, lockedNote = null }: { shopId: 
   });
   // S2-041: unsaved questions are named before the main save leaves the page. SHO-039: compared field by field on
   // the cleaned rows (never JSON.stringify: the server sends the keys in another order).
-  useReportUnsaved("Questions buyers ask", loaded && !sameFaqs(cleanFaqs(rows), cleanFaqs(current.data ?? [])));
+  useReportUnsaved(t("sed.faq.title"), loaded && !sameFaqs(cleanFaqs(rows), cleanFaqs(current.data ?? [])));
   const setRow = (i: number, patch: Partial<ShopFaq>) => setRows((r) => r.map((x, j) => (j === i ? { ...x, ...patch } : x)));
 
   return (
     <section className="space-y-3 rounded-2xl border border-border bg-card p-4" aria-labelledby="shop-faqs-heading" data-testid="shop-faqs-editor">
       <div className="space-y-1">
-        <h2 id="shop-faqs-heading" className="text-base font-semibold">Questions buyers ask</h2>
-        <p className="text-ds-13 text-muted-foreground">Answer them once, on your shop page. No phone numbers, emails or links: buyers message you in the app.</p>
+        <h2 id="shop-faqs-heading" className="text-base font-semibold">{t("sed.faq.title")}</h2>
+        <p className="text-ds-13 text-muted-foreground">{t("sed.faq.help")}</p>
       </div>
       {current.isError && !current.data ? (
-        <ErrorState variant="inline" title="We couldn't load your questions." body={shopsErrorMessage(current.error)} onRetry={() => void current.refetch()} />
+        <ErrorState variant="inline" title={t("sed.faq.loadFailed")} body={shopsErrorMessage(current.error)} onRetry={() => void current.refetch()} />
       ) : !loaded ? (
-        <div className="space-y-2" role="status" aria-label="Loading your questions">
+        <div className="space-y-2" role="status" aria-label={t("sed.faq.loading")}>
           <Skeleton className="h-10 w-full rounded-xl" />
           <Skeleton className="h-16 w-full rounded-xl" />
         </div>
@@ -79,32 +80,32 @@ export default function ShopFaqsEditor({ shopId, lockedNote = null }: { shopId: 
             save.mutate();
           }}
         >
-          {rows.length === 0 && <p className="text-ds-13 text-muted-foreground">No questions yet.</p>}
+          {rows.length === 0 && <p className="text-ds-13 text-muted-foreground">{t("sed.faq.none")}</p>}
           {rows.map((row, i) => (
             <fieldset key={i} className="space-y-2 rounded-xl border border-border p-3">
-              <legend className="sr-only">Question {i + 1}</legend>
+              <legend className="sr-only">{t("sed.faq.question", { n: i + 1 })}</legend>
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <Label htmlFor={`faq-q-${i}`}>Question {i + 1}</Label>
-                  <Button type="button" variant="ghost" size="sm" aria-label={`Remove question ${i + 1}`} onClick={() => setRows((r) => r.filter((_, j) => j !== i))}>
+                  <Label htmlFor={`faq-q-${i}`}>{t("sed.faq.question", { n: i + 1 })}</Label>
+                  <Button type="button" variant="ghost" size="sm" aria-label={t("sed.faq.removeQuestion", { n: i + 1 })} onClick={() => setRows((r) => r.filter((_, j) => j !== i))}>
                     <Trash2 className="h-4 w-4" aria-hidden />
                   </Button>
                 </div>
-                <Input id={`faq-q-${i}`} value={row.question} maxLength={FAQ_QUESTION_MAX} placeholder="Do you deliver?" onChange={(e) => setRow(i, { question: e.target.value })} />
+                <Input id={`faq-q-${i}`} value={row.question} maxLength={FAQ_QUESTION_MAX} placeholder={t("sed.faq.placeholder")} onChange={(e) => setRow(i, { question: e.target.value })} />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor={`faq-a-${i}`}>Answer</Label>
+                <Label htmlFor={`faq-a-${i}`}>{t("sed.faq.answer")}</Label>
                 <Textarea id={`faq-a-${i}`} value={row.answer} maxLength={FAQ_ANSWER_MAX} rows={3} onChange={(e) => setRow(i, { answer: e.target.value })} />
               </div>
             </fieldset>
           ))}
           {rows.length < FAQ_MAX && (
             <Button type="button" variant="outline" size="sm" onClick={() => setRows((r) => [...r, { question: "", answer: "" }])}>
-              <Plus className="h-4 w-4" aria-hidden /> Add a question
+              <Plus className="h-4 w-4" aria-hidden /> {t("sed.faq.add")}
             </Button>
           )}
           <Button type="submit" className="w-full" variant="outline" disabled={save.isPending || !!lockedNote}>
-            {save.isPending ? "Saving…" : "Save questions"}
+            {save.isPending ? t("sed.saving") : t("sed.faq.save")}
           </Button>
           {lockedNote && <p className="text-ds-11 text-muted-foreground" data-testid="shop-faqs-locked">{lockedNote}</p>}
           {savedNote && <p role="status" className="text-ds-13 text-muted-foreground" data-testid="shop-faqs-saved">{savedNote}</p>}

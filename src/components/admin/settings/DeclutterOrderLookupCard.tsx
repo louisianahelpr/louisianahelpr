@@ -11,7 +11,6 @@ import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { searchDeclutterOrders, type AdminDeclutterOrder } from "@/lib/declutter/adminOrders";
 import { formatPrice } from "@/lib/declutter/formatPrice";
 import { orderWhen } from "@/lib/declutter/timeLeft";
@@ -19,6 +18,7 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { ADMIN_DELETED_ACCOUNT_LABEL } from "@/lib/deletedPerson";
 import { copyToClipboard } from "@/lib/nativeShare";
 import { AdminCard } from "../AdminViewShell";
+import { AdminUserSearchField } from "./AdminUserSearchField";
 
 const STATUS: Record<string, string> = {
   paid: "Paid, not handed over yet",
@@ -56,7 +56,7 @@ function Person({ label, id, name }: { label: string; id: string | null; name: s
 
 function OrderRow({ o }: { o: AdminDeclutterOrder }) {
   const copy = async () => {
-    if (await copyToClipboard(o.order_id)) toast.success("Order id copied.");
+    if (await copyToClipboard(o.order_id)) toast("Order id copied.");
     else toast.error("Couldn't copy. Select the id and copy it by hand.");
   };
   return (
@@ -104,7 +104,9 @@ export function DeclutterOrderLookupCard({ includeTest = false }: { includeTest?
   return (
     <AdminCard title="Find an order" subtitle="Search by the buyer's or seller's name or email, an item, or the start of the order id. Each order says what was paid, refunded and paid out.">
       <form onSubmit={submit} className="flex gap-2" role="search">
-        <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Name, email, item or order id" aria-label="Search Declutter orders" />
+        {/* The shared admin search box, with the "Clear search" ✕ every search field has (Q913; searchFieldsAllChecked).
+            Enter submits the form, so onEnter has nothing more to do. */}
+        <AdminUserSearchField value={text} onChange={setText} onEnter={() => undefined} label="Search Declutter orders" placeholder="Name, email, item or order id" />
         <Button type="submit" variant="outline" disabled={text.trim().length < 2}>Search</Button>
       </form>
       {query.length < 2 ? null : q.isError ? (

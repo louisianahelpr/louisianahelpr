@@ -8,6 +8,7 @@
  */
 import { shareFileNative, type ShareFileOutcome } from "@/lib/nativeShare";
 import { shopLink } from "./publicShop";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 const W = 1275;
 const H = 1650;
@@ -97,7 +98,7 @@ async function drawShopFlyer(shop: { id: string; name: string; category_label?: 
   y = Math.max(y + 80, H - 560);
   ctx.fillStyle = "#14532d";
   ctx.font = `700 56px ${sans}`;
-  ctx.fillText("Order and message us on Louisiana Helpr", W / 2, y);
+  ctx.fillText(wordInLang("shb.flyer.order", "Order and message us on Louisiana Helpr"), W / 2, y);
   const [site, path] = flyerLinkLines(shop.id);
   ctx.fillStyle = "#111827";
   ctx.font = `800 72px ${sans}`;
@@ -106,7 +107,7 @@ async function drawShopFlyer(shop: { id: string; name: string; category_label?: 
   ctx.fillText(path, W / 2, y + 200);
   ctx.fillStyle = "#6b7280";
   ctx.font = `500 40px ${sans}`;
-  ctx.fillText(`Or search "${shop.name}" in the app`, W / 2, y + 300);
+  ctx.fillText(wordInLang("shb.flyer.search", `Or search "${shop.name}" in the app`, { name: shop.name }), W / 2, y + 300);
 
   return await new Promise<Blob>((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("flyer_not_drawn"))), "image/png"),

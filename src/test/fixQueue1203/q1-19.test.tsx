@@ -298,8 +298,11 @@ describe("FTU-0237: the Applicants panel is a page in the history", () => {
     await waitFor(() => expect(panel()).toBe("closed"));
     expect(where()).toBe("/jobs?tab=posted");
     // The step came off history: the next Back leaves the list for the page before it, not a copy of the list.
+    // Wait on the panel that IS on screen leaving (a positive wait, waitForEmptyIsVacuous), then assert it is gone.
+    const shownPanel = screen.getByTestId("panel");
     fireEvent.click(screen.getByText("phone Back"));
-    await waitFor(() => expect(screen.queryByTestId("panel")).toBeNull());
+    await waitFor(() => expect(shownPanel.isConnected).toBe(false));
+    expect(screen.queryByTestId("panel")).toBeNull();
   });
 
   it("FTU-0237 opened from the job page's \"See applicants\", the back arrow returns to that job page", async () => {

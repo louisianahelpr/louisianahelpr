@@ -338,6 +338,14 @@ img.gg-thumb{background:transparent;border:0;mix-blend-mode:multiply}
 /* Holiday audit A #6/#71: the section jump links were 24px bold text; now 44px chips like the budget chips. */
 .gg-secnav .gg-chip{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--gg-line);background:hsl(var(--card));color:var(--gg-ink);font-size:14px;text-decoration:none}
 .gg-secnav .gg-chip:hover,.gg-secnav .gg-chip:focus-visible{border-color:var(--gg-olive)}
+/* Q4-13 review (V-030): the price jump row is sticky under the fixed top bar (the same height the bar's spacer clears;
+   no bar on a guides page below 768px, so it pins to the safe area there), one line of 44px chips that scrolls sideways,
+   so it is in reach the whole way down a 300-gift guide. Price sections land below it, not under it. */
+.gg-secnav.gg-secnav-stick{--gg-stick-top:calc(max(var(--safe-area-top,0px),.25rem) + var(--public-nav-h,3.5rem));position:sticky;top:var(--gg-stick-top);z-index:5;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:8px 0 12px;padding:8px 0;background:hsl(var(--background));border-bottom:1px solid var(--gg-line)}
+.gg-secnav-stick::-webkit-scrollbar{display:none}
+.gg-secnav-stick .gg-secnav-label{flex:none;flex-basis:auto}.gg-secnav-stick .gg-chip{flex:none}
+.gg-secnav-stick~.gg-sec{scroll-margin-top:calc(var(--gg-stick-top-sec,calc(max(var(--safe-area-top,0px),.25rem) + var(--public-nav-h,3.5rem))) + 72px)}
+@media (max-width:767px){.gg-secnav.gg-secnav-stick{--gg-stick-top:var(--safe-area-top,0px)}.gg-secnav-stick~.gg-sec{--gg-stick-top-sec:var(--safe-area-top,0px)}.gg-secnav-stick .gg-secnav-label{display:none}}
 .gg-finder{margin:12px 0 4px;padding:16px 16px 8px;border:1px solid var(--gg-line);border-radius:16px;background:hsl(var(--card))}.gg-finder-step{margin:6px 0 10px}.gg-finder-q{margin:0 0 6px;font-size:14px;font-weight:700;color:var(--gg-ink)}
 .gg-finder-title{margin:0;font-family:'Bodoni Moda','Bodoni Moda Fallback',Georgia,serif;font-size:22px;line-height:1.15;font-weight:600;color:var(--gg-ink)}.gg-finder-lead{margin:4px 0 10px;font-size:14px;color:var(--gg-muted)}
 @media (min-width:768px){.gg-finder{padding:18px 22px 10px}.gg-finder-title{font-size:24px}}
@@ -357,6 +365,8 @@ img.gg-thumb{background:transparent;border:0;mix-blend-mode:multiply}
 .gg-greet-h{margin:0;font:italic 600 clamp(24px,7vw,60px)/1.1 'Bodoni Moda','Bodoni Moda Fallback',Georgia,serif;color:#a8242a}
 .gg-greet-p{margin:10px 0 0;font-size:clamp(14px,1.6vw,18px);color:#3b2a20}
 @media (max-width:767px){.gg-greet{padding:7px}.gg-greet-in{padding:22px 12px 18px}}
+/* FTU-0904 (fix queue 1203 Q3-11): the greeting's "From Louisiana Helpr" line, a quiet link home. */
+.gg-greet-about{display:inline-block;margin:8px 0 0;font-size:13px;line-height:1.35;color:#4b4f33;text-decoration:underline;text-underline-offset:2px}
 .gg-entries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px;list-style:none;margin:0;padding:0}
 @media (min-width:640px){.gg-entries{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 18px}}
 @media (min-width:1180px){.gg-entries{grid-template-columns:repeat(6,minmax(0,1fr))}}
@@ -400,6 +410,9 @@ img.gg-thumb{background:transparent;border:0;mix-blend-mode:multiply}
 .gg-helpr .gg-helpr-when{display:block;margin-top:4px;font-weight:700;color:#2f3020}
 .gg-helpr .gg-helpr-link{display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:700;color:var(--gg-olive,#4b4f33);text-decoration:none}
 .gg-helpr .gg-helpr-note{display:block;font-size:12px;color:#55554a}
+/* V-543 / FTU-1504: the sponsors page's intro line, on its own line above the giveaway's body. */
+.gg-helpr .gg-helpr-intro{display:block;margin:2px 0 4px;color:#2f3020}
+.gg-helpr .gg-helpr-sub{display:flex;width:max-content;margin-top:2px}
 .gg-cm-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:12px 0 0;padding:0 16px;border-radius:14px;background:#f3f4ea;border:1px solid #e3e6d2;color:#2f3020;font-size:15px;font-weight:700;text-decoration:none}
 .gg-cm-row:hover,.gg-cm-row:focus-visible{text-decoration:underline}
 .gg-helpr-btn{display:inline-flex;align-items:center;min-height:44px;background:hsl(var(--bark));color:#fff;font-weight:700;font-size:13px;padding:0 16px;border-radius:999px;white-space:nowrap;text-decoration:none}
@@ -473,6 +486,11 @@ img.gg-thumb{background:transparent;border:0;mix-blend-mode:multiply}
 .gg-sheet-menu .gg-sheet-menu-body{-webkit-mask-image:linear-gradient(to bottom,#000 1px,transparent 1px,#000 17px);mask-image:linear-gradient(to bottom,#000 1px,transparent 1px,#000 17px)}
 .gg-sheet-menu-body ul{list-style:none;margin:0 0 8px;padding:0}
 .gg-sheet-join{display:flex;align-items:center;min-height:52px;margin:0 0 8px;font-size:16px;font-weight:600;color:var(--gg-olive);text-decoration:none;border-bottom:1px solid var(--gg-line)}
+/* FTU-0904: the sheet's "Louisiana Helpr" block (what the site is, and four ways in) above the guides' groups. */
+.gg-sheet-about{margin:0 0 8px;padding:0 0 8px;border-bottom:1px solid var(--gg-line)}
+.gg-sheet-about-line{margin:0 10px 4px;font-size:13px;line-height:1.35;color:var(--gg-muted)}
+.gg-sheet-menu-body .gg-sheet-join{flex-direction:column;align-items:flex-start;justify-content:center}
+.gg-sheet-join small{font-size:12px;font-weight:400;color:var(--gg-muted)}
 .gg-sheet-menu-body a{display:flex;align-items:center;min-height:44px;padding:4px 10px;border-radius:8px;color:var(--gg-ink);text-decoration:none;font-size:15px}
 .gg-sheet-menu-body a[aria-current="page"]{background:var(--gg-soft);color:var(--gg-olive);font-weight:700}
 .gg-sheet-menu-body .gg-side-h{scroll-margin-top:8px}

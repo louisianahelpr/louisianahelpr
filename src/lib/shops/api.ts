@@ -110,6 +110,12 @@ export interface ShopCard {
   review_count: number;
   badges: ShopBadges;
   logo_path: string | null;
+  /** SHO-011 (20261207124247): the card's cover, hours, category name and group come with the row, in one read. Missing
+   * from an older server: the card then shows no cover and no hours. */
+  cover_path?: string | null;
+  hours?: ShopHour[];
+  category_label?: string;
+  group_slug?: string;
 }
 
 export interface ShopCategory {
@@ -169,35 +175,6 @@ export async function browseShops(args: {
   return (rows ?? []) as unknown as ShopCard[];
 }
 
-/** What the Browse card shows beyond shops_browse's row: the cover photo and the hours ("Open now"). */
-export interface ShopCardExtras {
-  cover_path: string | null;
-  hours: ShopHour[];
-}
-
-/**
- * The cover and hours of the shops on one Browse page, in two parallel reads
- * (both tables are readable with their shop: RLS "readable with their shop").
- * A shop with neither gets an empty entry, never a missing one.
- */
-export async function fetchShopCardExtras(shopIds: string[]): Promise<Map<string, ShopCardExtras>> {
-  const out = new Map<string, ShopCardExtras>(shopIds.map((id) => [id, { cover_path: null, hours: [] }]));
-  if (shopIds.length === 0) return out;
-  const [covers, hours] = await Promise.all([
-    supabase.from("shop_photos").select("shop_id, storage_path").eq("photo_kind", "cover").in("shop_id", shopIds),
-    supabase.from("shop_hours").select("shop_id, weekday, opens_local, closes_local").in("shop_id", shopIds),
-  ]);
-  for (const r of unwrap(covers) ?? []) {
-    const e = out.get(r.shop_id);
-    if (e) e.cover_path = r.storage_path;
-  }
-  for (const r of unwrap(hours) ?? []) {
-    // "09:00:00" -> "09:00": openStatus compares HH:MM strings.
-    out.get(r.shop_id)?.hours.push({ weekday: r.weekday, opens: r.opens_local.slice(0, 5), closes: r.closes_local.slice(0, 5) });
-  }
-  return out;
-}
-
 export async function fetchShop(shopId: string): Promise<ShopPage> {
   return rpcData(await supabase.rpc("shops_get_shop", { p_shop_id: shopId }), (e) => rpcErrorMessage("shops_get_shop", e)) as unknown as ShopPage;
 }
@@ -212,7 +189,8 @@ export async function fetchMyShopId(): Promise<string | null> {
  * still finish its open orders (ShopsGate allowOpenOrders, ShopDashboardView).
  */
 export async function fetchOwnShopIdWhilePaused(userId: string): Promise<string | null> {
-  const row = unwrap(await supabase.from("shops").select("id").eq("owner_id", userId).maybeSingle());
+  // SHO-036: a closed shop (soft close, 20261207103734) is no shop.
+  const row = unwrap(await supabase.from("shops").select("id").eq("owner_id", userId).is("closed_at", null).maybeSingle());
   return (row as { id?: string } | null)?.id ?? null;
 }
 
@@ -312,6 +290,16 @@ export async function setShopFollow(shopId: string, follow: boolean): Promise<bo
 
 export function shopPhotoUrl(path: string): string {
   return supabase.storage.from(SHOP_PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
+/**
+ * SHO-016: a shop photo at the size a card draws it (Storage's image transform, WebP where the browser takes it), never
+ * the original (up to 1920 px, 350-560 KB each on Declutter's like photos). Same crop and quality as photoCardUrl.
+ */
+export function shopCardPhotoUrl(path: string, width: number, height: number): string {
+  return supabase.storage
+    .from(SHOP_PHOTO_BUCKET)
+    .getPublicUrl(path, { transform: { width, height, resize: "cover", quality: 55 } }).data.publicUrl;
 }
 
 /** `<owner uid>/shops/<nonce>.jpg`: the folder the server's attach check and the account purge both read. */

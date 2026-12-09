@@ -2,4 +2,4 @@
    and Spanish second gets English, not the only other localization the app ships. Keep it equal to Info.plist. */
 "NSCameraUsageDescription" = "Louisiana Helpr uses your camera to take photos for your listings, your profile and your jobs.";
 "NSPhotoLibraryUsageDescription" = "Louisiana Helpr uses your photos when you pick them for a listing, your profile, a job or a message.";
-"NSLocationWhenInUseUsageDescription" = "Louisiana Helpr uses your location to show jobs and items near you. If you take a job, it shares your position with the poster only while you're on your way, even with the screen off, and stops when you arrive.";
+"NSLocationWhenInUseUsageDescription" = "Louisiana Helpr uses your location to show jobs and items near you. If you're hired for a job and tap I'm on my way, it shares where you are with the person who hired you, even with your screen off, until you tap I've arrived.";

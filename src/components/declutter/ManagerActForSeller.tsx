@@ -1,7 +1,7 @@
 /**
  * The manager acts for the seller (owner 11-01, "Manage my Declutter for me"; L32 found manageForSeller had no screen,
  * B162 11-02). Shown under the manager's "<Seller>'s" view, only for the parts the seller turned on:
- *   - offers waiting on the seller: Decline | Accept (respond_offer);
+ *   - offers waiting on the seller: Say no | Accept (respond_offer), each asked first in a ConfirmSheet (FTU-1181);
  *   - questions with no answer: an answer box (answer_question; the buyer sees "<Manager> (helping <Seller>)");
  *   - drafts: Send to <Seller> for OK (submit_for_approval). The manager never posts: the seller approves each one from
  *     her "Waiting for your OK" list (owner 11-01 5:05 PM), and the server refuses a change while she is deciding.
@@ -19,20 +19,35 @@ import { userFacingError } from "@/lib/userFacingError";
 import { manageForSeller, type ManagedOverview, type ManagerGrant } from "@/lib/declutter/managerMode";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclOffers";
+import { ConfirmSheet } from "./DeclutterConfirmSheet";
 
 type Props = { g: ManagerGrant; o: ManagedOverview; refresh: () => void };
 
 function OfferRow({ g, offer, title, refresh }: Props & { offer: ManagedOverview["offers"][number]; title: string }) {
+  // FTU-1181 / FTU-0876 (fix queue 12-03): accepting sells HER item and closes every other offer, so the manager is
+  // asked first, as the seller's own Accept asks (DeclutterOffersSection, dof.sellFor / dof.sellBody); Say no asks too.
+  const [asking, setAsking] = useState<"accept" | "decline" | null>(null);
   const answer = useMutation({
     mutationFn: (action: "accept" | "decline") => manageForSeller(g.seller_id, "respond_offer", { offer_id: offer.id, action }),
-    onSuccess: (_r, action) => { toast(action === "accept" ? "Offer accepted." : "Offer declined."); refresh(); },
+    onSuccess: (_r, action) => { setAsking(null); toast(action === "accept" ? "Offer accepted." : "Offer declined."); refresh(); },
     onError: (e: unknown) => toast(userFacingError(e, "We couldn't answer that offer. Try again.")),
   });
+  const price = formatPrice(offer.amount_cents);
   return (
     <li className="flex flex-wrap items-center gap-3 py-2" data-act-offer={offer.id}>
-      <p className="min-w-[12rem] flex-1 text-ds-14">{offer.buyer_first_name} offered {formatPrice(offer.amount_cents)} for {title}</p>
-      <Button variant="outline" className="rounded-full" disabled={answer.isPending} onClick={() => answer.mutate("decline")}>Decline</Button>
-      <Button className="rounded-full" disabled={answer.isPending} onClick={() => answer.mutate("accept")}>Accept</Button>
+      <p className="min-w-[12rem] flex-1 text-ds-14">{offer.buyer_first_name} offered {price} for {title}</p>
+      <Button variant="outline" className="rounded-full" disabled={answer.isPending} onClick={() => setAsking("decline")}>{t("dof.sayNo")}</Button>
+      <Button className="rounded-full" disabled={answer.isPending} onClick={() => setAsking("accept")}>{t("dof.accept")}</Button>
+      <ConfirmSheet open={asking === "accept"} pending={answer.isPending} onConfirm={() => answer.mutate("accept")} onClose={() => setAsking(null)}
+        title={t("dsl.mgr.sellFor", { seller: g.seller_first_name, title, price })}
+        confirmLabel={t("dof.accept")} cancelLabel={t("dof.notNow")} testId="manager-accept-offer">
+        {t("dsl.mgr.sellBody", { title })}
+      </ConfirmSheet>
+      <ConfirmSheet open={asking === "decline"} pending={answer.isPending} onConfirm={() => answer.mutate("decline")} onClose={() => setAsking(null)}
+        title={t("dof.noTitle", { amount: price })} confirmLabel={t("dof.sayNo")} cancelLabel={t("dof.notNow")} testId="manager-decline-offer">
+        {t("dsl.mgr.noBody", { title })}
+      </ConfirmSheet>
     </li>
   );
 }

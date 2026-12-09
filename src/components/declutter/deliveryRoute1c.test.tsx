@@ -7,15 +7,15 @@
  *        the photo step only on the stop card.
  *
  * @mutate src/lib/declutter/route.ts |   const unique = addressed.filter((a, i) => i === 0 \|\| !same(a, addressed[i - 1])); |   const unique = addressed;
- * @mutate src/components/declutter/DeliveryRoute.tsx | : maps.count === 1 ? "Opens the stop." : maps.count === 2 | : maps.count === 0 ? "Opens the stop." : maps.count === 2
+ * @mutate src/components/declutter/DeliveryRoute.tsx | : maps.count === 1 ? t("ddw.route.opens1") : maps.count === 2 | : maps.count === 0 ? t("ddw.route.opens1") : maps.count === 2
  * Audit 12-1 #204: a pickup with no window said "Drop off about …, any time after the pickup"; 2 stops said "Opens all 2".
- * @mutate src/components/declutter/DeliveryRoute.tsx |               : pickup ? <>Pick up any time now</> |               : false ? <>Pick up any time now</>
- * @mutate src/components/declutter/DeliveryRoute.tsx | maps.count === 2 ? "Opens both stops in this order." : | maps.count === -2 ? "Opens both stops in this order." :
+ * @mutate src/components/declutter/DeliveryRoute.tsx |               : pickup ? <>{t("ddw.route.pickAny")}</> |               : false ? <>{t("ddw.route.pickAny")}</>
+ * @mutate src/components/declutter/DeliveryRoute.tsx | maps.count === 2 ? t("ddw.route.opens2") : | maps.count === -2 ? t("ddw.route.opens2") :
  * @mutate src/components/declutter/DeliveryRouteMap.tsx |       map.current.showItems(pins, fitOptions(mk)); |       map.current.showItems(pins);
  * @mutate src/components/declutter/DeliveryRouteMap.tsx |   const pinned = useMemo(() => routeVisits(stops).map((v) => v[0]).filter((s) => s.lat !== null && s.lng !== null), [stops]); |   const pinned = useMemo(() => stops.filter((s) => s.lat !== null && s.lng !== null), [stops]);
  * @mutate src/components/declutter/DeliveryRoute.tsx |   const visits = routeVisits(stops); |   const visits = stops.map((s) => [s]);
  * @mutate src/lib/declutter/route.ts |     if (last && last[0].seq === s.seq) last.push(s); |     if (false) last.push(s);
- * @mutate src/components/declutter/DeliveryRoute.tsx | about {Math.ceil(s.leg_miles)} mi from | about {s.leg_miles} mi from
+ * @mutate src/components/declutter/DeliveryRoute.tsx | { mi: Math.ceil(s.leg_miles) } | { mi: s.leg_miles }
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";

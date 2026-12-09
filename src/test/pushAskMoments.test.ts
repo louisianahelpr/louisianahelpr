@@ -6,11 +6,11 @@
  * time), posting a Wanted, and saving a search (its alerts are the point). Each offers the ask once it SUCCEEDS; a
  * refused call offers nothing.
  *
- * @mutate src/lib/declutter/api.ts |   // PUSH-REACH: the seller's answer to a question is what the asker waits for; the website's push ask.\n  offerPushAfterAction(); |
- * @mutate src/lib/declutter/api.ts |   // PUSH-REACH: being picked for a free item starts a 48-hour pickup clock; the website's push ask.\n  offerPushAfterAction(); |
- * @mutate src/lib/declutter/api.ts |   // PUSH-REACH: the giver's pick (with the time already chosen) is what the asker waits for; the website's push ask.\n  offerPushAfterAction(); |
- * @mutate src/lib/declutter/wanted.ts |   // PUSH-REACH: a Wanted exists so sellers reply, and a reply is what the poster waits for; the website's push ask.\n  offerPushAfterAction(); |
- * @mutate src/lib/savedSearches.ts |   // PUSH-REACH: a saved search exists to alert on new matches, so a push alert is the point; the website's push ask.\n  offerPushAfterAction(); |
+ * @mutate src/lib/declutter/api.ts |   // PUSH-REACH: the seller's answer to a question is what the asker waits for; the website's push ask.\n  offerPushAfterAction("asked"); // FTU-1573: its own words, not the jobs ones |
+ * @mutate src/lib/declutter/api.ts |   // PUSH-REACH: being picked for a free item starts a 48-hour pickup clock; the website's push ask.\n  offerPushAfterAction("freeAsk"); // FTU-1573: its own words, not the jobs ones |
+ * @mutate src/lib/declutter/api.ts |   // PUSH-REACH: the giver's pick (with the time already chosen) is what the asker waits for; the website's push ask.\n  offerPushAfterAction("freeAsk"); // FTU-1573: its own words, not the jobs ones |
+ * @mutate src/lib/declutter/wanted.ts |   // PUSH-REACH: a Wanted exists so sellers reply, and a reply is what the poster waits for; the website's push ask.\n  offerPushAfterAction("wanted"); // FTU-1573: its own words, not the jobs ones |
+ * @mutate src/lib/savedSearches.ts |   offerPushAfterAction(d.section === "declutter" ? "search" : undefined); |
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

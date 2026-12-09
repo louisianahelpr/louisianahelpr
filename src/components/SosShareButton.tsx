@@ -4,6 +4,7 @@ import { RoundIconButton } from "@/components/ui/RoundIconButton";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { useState } from "react";
 import { t } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enChatParts";
 import type React from "react";
 import { useInRouterContext, useNavigate } from "react-router-dom";
@@ -126,6 +127,27 @@ export function sosOffered(job: {
 }
 
 /**
+ * JOB-257 (audit 12-03): A CREW MEMBER'S SOS. A crew job's own helper_* stamps belong to nobody (Q407): each member's
+ * set-out, arrival and done live on their roster row, so `sosOffered(job)` was false for every crew job, all day.
+ * The same rule, read off the member's own slot (and the job's poster_completed_at, which is the crew's).
+ */
+export function sosOfferedForSlot(
+  slot: { helper_on_the_way_at?: string | null; helper_arrived_at?: string | null; helper_completed_at?: string | null } | null | undefined,
+  job: { poster_completed_at?: string | null },
+): boolean {
+  if (!slot) return false;
+  return (!!slot.helper_on_the_way_at || !!slot.helper_arrived_at) && !slot.helper_completed_at && !job.poster_completed_at;
+}
+
+/** JOB-257: the poster of a crew job is offered SOS while any member is on the way or on site and not done. */
+export function sosOfferedForCrew(
+  roster: ReadonlyArray<Parameters<typeof sosOfferedForSlot>[0]> | null | undefined,
+  job: { poster_completed_at?: string | null },
+): boolean {
+  return (roster ?? []).some((slot) => sosOfferedForSlot(slot, job));
+}
+
+/**
  * THE CHIP AND THE SHEET ARE SEPARATE (owner, 2026-10-01: "Report a problem
  * and SOS must move under one More menu"). The chip now lives inside the
  * row's `More` panel (MORE_ONLY_CHIP_KEYS in JobStepCard), and that panel
@@ -165,11 +187,14 @@ export function SosShareButton({ onOpen }: { onOpen: () => void }) {
  */
 export function SafetyShieldButton({
   job,
+  crewSlot,
 }: {
   job: { id: string } & Parameters<typeof sosOffered>[0];
+  /** FTU-0512: on a crew job, the member's own roster row (useDealSafetyJob). The job's stamps are null on a crew. */
+  crewSlot?: Parameters<typeof sosOfferedForSlot>[0];
 }) {
   const [open, setOpen] = useState(false);
-  if (!sosOffered(job)) return null;
+  if (!(crewSlot !== undefined ? sosOfferedForSlot(crewSlot, job) : sosOffered(job))) return null;
   return (
     <>
       <RoundIconButton
@@ -256,9 +281,10 @@ export function SosShareSheet({
       toast.error("Couldn't get your location", {
         description: "Sharing without it — turn on location access and try again.",
       });
+      // JOB-257: neutral words, true for the poster at home as much as for the Helpr at the door.
       await shareNative({
-        title: "I'm on a Helpr job",
-        text: "I'm currently on a Helpr job. My phone couldn't share my location — please check in with me.",
+        title: t("cp.sosShareTitle"),
+        text: t("cp.sosShareNoLoc"),
         dialogTitle: "Share your status",
       });
       return;
@@ -266,13 +292,13 @@ export function SosShareSheet({
 
     const mapUrl = `https://maps.google.com/?q=${pos.lat},${pos.lng}`;
     await shareNative({
-      title: "I'm on a Helpr job — here's my location",
+      title: t("cp.sosShareTitleLoc"),
       // The URL is NOT repeated inside the text. It used to be, so the
       // clipboard tier pasted the same link twice in a row.
-      text: "I'm currently on a Helpr job. This is where I am right now:",
+      text: t("cp.sosShareText"),
       url: mapUrl,
       dialogTitle: "Share your location",
-      clipboardText: `I'm currently on a Helpr job. This is where I am right now: ${mapUrl}`,
+      clipboardText: `${t("cp.sosShareText")} ${mapUrl}`,
     });
   };
 
@@ -345,7 +371,8 @@ export function sosSupportPath(jobId: string): string {
 /**
  * Talk to Helpr: the support form's "Talk to a real person" topic. Board 156
  * says "A real person, now"; the real process is a person reading every
- * message (supportTopics.ts), so the row promises exactly that and no speed.
+ * message (supportTopics.ts), so the row promises that, and (FTU-0552) the same
+ * reply time Help and Get help now give (SUPPORT_REPLY_PROMISE), never "now".
  * Router-optional: the sheet also renders in harnesses with no router, where
  * it falls back to a plain page load of the same path.
  */
@@ -372,8 +399,11 @@ function TalkToHelprButton({ disabled, onClick }: { disabled: boolean; onClick: 
       onClick={onClick}
       disabled={disabled}
       icon={<MessageCircle className="w-5 h-5" />}
-      title="Talk to Helpr"
-      sub="A real person reads every message"
+      // FTU-0383: "Helpr" alone is the worker everywhere else, so a poster afraid of theirs read this row as messaging
+      // them. It names the team and says the other side of the job never sees it (the sheet opens for both sides).
+      title={wordInLang("cp.sosTalk", "Talk to Louisiana Helpr support")}
+      sub={wordInLang("cp.sosTalkSubBoth", "Our team reads every message. The other person on the job doesn't see it.")}
+      note={wordInLang("cp.sosReplyPromise", "We usually answer within a few hours.")}
     />
   );
 }
@@ -386,6 +416,7 @@ function SafetyRow({
   icon,
   title,
   sub,
+  note,
 }: {
   onClick: () => void;
   disabled?: boolean;
@@ -393,6 +424,8 @@ function SafetyRow({
   icon: React.ReactNode;
   title: string;
   sub: string;
+  /** A second quiet line under `sub` (FTU-0552: how soon support answers). */
+  note?: string;
 }) {
   return (
     <ListRow variant="flush"
@@ -407,6 +440,7 @@ function SafetyRow({
       <span className="flex-1 min-w-0">
         <span className="block font-sans font-semibold text-ds-14 leading-snug text-foreground">{title}</span>
         <span className="block text-ds-12 text-muted-foreground mt-0.5 leading-snug">{sub}</span>
+        {note && <span data-sos-reply-promise="" className="block text-ds-12 text-muted-foreground mt-0.5 leading-snug">{note}</span>}
       </span>
       <ChevronRight aria-hidden className="shrink-0 w-4 h-4 text-muted-foreground" />
     </ListRow>

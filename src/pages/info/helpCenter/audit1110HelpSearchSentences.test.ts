@@ -15,7 +15,7 @@ const questions = (query: string) => filterFaqSections(FAQ_SECTIONS, query).flat
 
 describe("F412: Help search understands a typed sentence", () => {
   it('"how much does it cost" finds the fees answer', () => {
-    expect(questions("how much does it cost")).toContain("What fees does Helpr charge?");
+    expect(questions("how much does it cost")).toContain("What does Louisiana Helpr charge?");
   });
 
   it('"my job went wrong" finds answers about a problem with a job', () => {

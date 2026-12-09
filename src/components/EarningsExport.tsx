@@ -21,6 +21,7 @@ import { saveOrShareFile } from "@/lib/fileExport";
 // jsPDF + jspdf-autotable are ~450KB combined; load only when user clicks PDF export.
 import type jsPDFType from "jspdf";
 import { userFacingError } from "@/lib/userFacingError";
+import { SALES_TAX_NOTE } from "@/lib/taxWords";
 
 // react-day-picker (the Calendar's dependency) only renders inside the
 // tap-to-open date popovers below — defer its chunk until one opens.
@@ -193,7 +194,8 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
     lines.push(`Name,${escape(helperName)}`);
     lines.push(`Period,${escape(label)}`);
     lines.push(`Generated,${new Date().toISOString()}`);
-    lines.push("Note,Louisiana Helpr collects and pays the parish sales tax on taxable jobs for you. Net payout does not include tips.");
+    // FTU-1340: one set of sales tax words for every export and Legal (src/lib/taxWords.ts).
+    lines.push(`Note,${escape(`${SALES_TAX_NOTE} Net payout does not include tips.`)}`);
 
     // WAS `triggerDownload` (createObjectURL + <a download> + click), which is
     // a silent no-op in WKWebView — this button did nothing in the shipped app
@@ -263,8 +265,7 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
     doc.setFontSize(8);
     doc.setTextColor(100);
     doc.text(
-      "Parish tax is collected & remitted by Helpr LLC as a Louisiana marketplace facilitator. " +
-        "Net payout shown before tips. Keep this statement for your taxes.",
+      `${SALES_TAX_NOTE} Net payout shown before tips. Keep this statement for your taxes.`,
       40,
       finalY + 24,
       { maxWidth: 720 }

@@ -156,7 +156,7 @@ describe("SHO-046: Add an item does not drop a section's typed edits", () => {
     fireEvent.click(add);
     expect((await screen.findByText(/Your changes aren't saved yet/)).textContent).toContain("Pickup address");
     fireEvent.click(await button("Keep editing"));
-    await waitFor(() => expect(screen.queryByText("Leave without saving?")).toBeNull());
+    expect(screen.queryByText("Leave without saving?")).toBeNull(); // closes in the same tick as the tap (it was on screen just before)
     expect((screen.getByLabelText("Street address") as HTMLInputElement).value).toBe("2 Oak St");
     fireEvent.click(await button("Add an item"));
     fireEvent.click(await button("Leave"));

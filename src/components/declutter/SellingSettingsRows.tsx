@@ -13,6 +13,7 @@ import type { PickupWindow, SellerHandover } from "@/lib/declutter/api";
 import { formatPrice } from "@/lib/declutter/distance";
 import { fetchMyPorchPlaces, MY_PORCH_PLACES_KEY } from "@/lib/declutter/porchPlaces";
 import { dollarsToCents } from "@/lib/declutter/money";
+import { dropStepCents } from "@/lib/declutter/priceDrop";
 import { dayWords, daysAndHours } from "./DeclutterPickupTimes";
 
 export { dayWords, daysAndHours };
@@ -67,8 +68,19 @@ export function dropsValue(f: Pick<FormState, "free" | "price" | "floor" | "drop
   const choice = priceChoiceToSave(f);
   if (choice && choice.dropPct === 0) return t("lp.sr.off");
   if (!choice) return t("lp.sr.dropsNoFloor", { pct: f.dropPct });
-  return t(starting ? "lp.sr.dropsStart" : "lp.sr.dropsFloor", { pct: choice.dropPct, floor: formatPrice(choice.floorCents) });
+  const floor = formatPrice(choice.floorCents);
+  // FTU-0847 (fix queue 12-03): the evening drop rounds down to a whole dollar (dropStepCents), so under $20 a "5%"
+  // step is really $1 or more a night (an $8 item goes $7, $6, $5). Those prices say the first drop in dollars.
+  const price = dollarsToCents(f.price) ?? 0;
+  if (price < SMALL_PRICE_CENTS) {
+    const step = formatPrice(price - Math.max(choice.floorCents, dropStepCents(price, choice.dropPct)));
+    return t(starting ? "lp.sr.dropsStartDollars" : "lp.sr.dropsFloorDollars", { step, floor });
+  }
+  return t(starting ? "lp.sr.dropsStart" : "lp.sr.dropsFloor", { pct: choice.dropPct, floor });
 }
+
+/** Below this the whole-dollar rounding makes a percent step read smaller than it is (FTU-0847). */
+const SMALL_PRICE_CENTS = 2000;
 
 /** Sell a bunch's Price drops value: the lowest is a share of each item's own price. */
 export function bunchDropsValue(c: { drops: boolean; dropPct: number; floorPct: number }): string {

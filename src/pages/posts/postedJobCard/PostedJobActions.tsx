@@ -11,7 +11,7 @@ import { isExpectedLifecycleRefusal, lifecycleErrorMessage } from "@/lib/lifecyc
 import { mutationErrorMessage } from "@/lib/mutationResult";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { type Job } from "../../../components/job-card/activityConstants";
-import { derivePosterStep, type PosterStepCtx } from "./steps/posterStepContract";
+import { derivePosterStep, type CrewRosterStamps, type PosterStepCtx } from "./steps/posterStepContract";
 import { OpenStep } from "./steps/OpenStep";
 import { ScheduledStep } from "./steps/ScheduledStep";
 import { InProgressStep } from "./steps/InProgressStep";
@@ -28,7 +28,7 @@ interface PostedJobActionsProps {
   onBoost: (jobId: string) => void;
   onEdit: (job: Job) => void;
   /** The crew roster the card holds; a hired member hides Edit (crewBooked.ts, Q707). */
-  crewRoster?: ReadonlyArray<{ helper_id: string | null }>;
+  crewRoster?: ReadonlyArray<CrewRosterStamps>;
   onCancel: (job: Job) => void;
   onComplete: (jobId: string) => void;
   completingJobId: string | null;
@@ -366,6 +366,7 @@ export function PostedJobActions({
     onBoost,
     onEdit,
     crewBooked: crewIsBooked(job, crewRoster),
+    crewRoster,
     onCancel,
     onComplete,
     onNoShow,

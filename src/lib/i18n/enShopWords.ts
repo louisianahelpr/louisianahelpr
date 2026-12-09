@@ -140,7 +140,7 @@ export const enShopWords = {
   "shw.pre.progress": "{n} of {goal} ordered · ends {date}",
   "shw.pre.goalRefund": "If it doesn't reach {n} by {date}, you get a full refund automatically.",
   "shw.pre.lateRefund": "If the shop doesn't have it ready by {date}, you get a full refund automatically.",
-  "she.feature_disabled": "Shops isn't open for your account yet.",
+  "she.feature_disabled": "Shops is paused for now. Orders you already have still finish.",
   "she.not_authenticated": "Please sign in again to continue.",
   "she.account_restricted": "Your account is restricted, so Shops is not available right now.",
   "she.shop_strikes_blocked": "You have 3 Shops strikes, so Shops is paused for you. It opens again when one of them expires.",
@@ -190,6 +190,11 @@ export const enShopWords = {
   "she.delivery_rate_changed": "The Helpr delivery price changed. Look at the new price, then send the order again. Nothing was charged.",
   "she.invalid_action": "That action isn't available. Reload the page and try again.",
   "she.generic": "Couldn't do that just now. Check your connection and try again.",
+  // SHO-036 (12-03): closing a shop is refused while an order, a problem report or a payout is still open.
+  "she.shop_has_open_orders": "Finish or decline your open orders before closing your shop.",
+  "she.shop_has_unsettled_orders": "A buyer's problem report or a payout is still open. You can close your shop once it is settled.",
+  // SHO-511: the preorder cancel dialog's line (preorderCancelText).
+  "shw.pre.cancelBack": "You get everything you paid back: {amount}. The shop is told.",
 } as const;
 
 addEnglish(enShopWords);

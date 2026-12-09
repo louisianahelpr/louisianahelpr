@@ -349,6 +349,9 @@ export default function NameMaker({ product }: { product: OverlayProduct }) {
     [product, perPage, mode, same, rows, designId, mixDesigns, fontsTick],
   );
   const first = pages[0][0];
+  // V-535: with every box blank the preview shows a sample name in the chosen style (the printout stays blank).
+  const sample = Object.values(first.names).every((v) => !v?.trim());
+  const shownFirst: SheetItem = sample ? { ...first, names: Object.fromEntries(product.fields.map((f) => [f.key, W.sampleName])) } : first;
   const design: OverlayDesign | undefined = product.designs.find((d) => d.id === designId);
 
   const setRow = (i: number, key: string, v: string) => setRows((r) => r.map((row, j) => (j === i ? { ...row, [key]: cleanName(v) } : row)));
@@ -451,14 +454,17 @@ export default function NameMaker({ product }: { product: OverlayProduct }) {
           </div>
         )}
         {mode === "same" ? (
-          <div className="pr-fields">
-            {product.fields.map((f) => (
-              <div key={f.key}>
-                <label htmlFor={`${uid}-same-${f.key}`}>{f.label}</label>
-                <Input id={`${uid}-same-${f.key}`} value={same[f.key] ?? ""} maxLength={MAX_NAME} placeholder={f.placeholder} autoComplete="off" onChange={(e) => setSame((s) => ({ ...s, [f.key]: cleanName(e.target.value) }))} data-printable-field={f.key} />
-              </div>
-            ))}
-          </div>
+          <>
+            <div className="pr-fields">
+              {product.fields.map((f) => (
+                <div key={f.key}>
+                  <label htmlFor={`${uid}-same-${f.key}`}>{f.label}</label>
+                  <Input id={`${uid}-same-${f.key}`} value={same[f.key] ?? ""} maxLength={MAX_NAME} placeholder={f.placeholder} autoComplete="off" onChange={(e) => setSame((s) => ({ ...s, [f.key]: cleanName(e.target.value) }))} data-printable-field={f.key} />
+                </div>
+              ))}
+            </div>
+            <p className="pr-hint" data-printable-blank-hint="">{W.blankHint}</p>
+          </>
         ) : (
           <ol className="pr-rows">
             {rows.map((row, i) => (
@@ -485,8 +491,9 @@ export default function NameMaker({ product }: { product: OverlayProduct }) {
         <div className="pr-one-wrap">
           <p className="pr-k">{W.preview}</p>
           <svg className="pr-one" viewBox={`0 0 ${designSize(product, first.design).w * 100} ${designSize(product, first.design).h * 100}`} role="img" aria-label={`${W.preview}: ${design?.name ?? ""}`} data-printable-preview="">
-            <ItemSvg product={product} item={first} font={font} />
+            <ItemSvg product={product} item={shownFirst} font={font} />
           </svg>
+          {sample && <p className="pr-hint" data-printable-sample-note="">{W.sampleNote}</p>}
         </div>
         <div>
           <p className="pr-k">{W.sheet} <span>({W.pages(pages.length)})</span></p>
@@ -555,6 +562,8 @@ const MAKER_CSS = `${fontFaces}
 .pr-maker .pr-check,.pr-maker .pr-radio{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;font-weight:500;color:var(--gg-ink);cursor:pointer;margin:0}
 .pr-modes{display:grid;gap:0;margin:0 0 6px}
 .pr-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.pr-fields + .pr-hint{margin:6px 0 8px}
+.pr-maker input::placeholder{color:var(--gg-muted);opacity:.7;font-style:italic}
 .pr-fields label{display:block;font-size:13px;font-weight:600;margin:0 0 6px;color:var(--gg-ink)}
 .pr-rows{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .pr-row{display:flex;gap:6px;align-items:center;min-width:0}

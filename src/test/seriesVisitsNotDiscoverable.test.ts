@@ -15,9 +15,9 @@
  * `.is("parent_job_id", null)`.
  *
  * @mutate supabase/migrations/20261104084501_apply_and_notices_read_date_window.sql |     AND p_job.parent_job_id IS NULL |     AND true
- * @mutate supabase/migrations/20261204070812_saved_search_jobs_match_take_home.sql |     OR NEW.parent_job_id IS NOT NULL |     OR false
+ * @mutate supabase/migrations/20261207201426_saved_search_jobs_match_town_parish.sql |     OR NEW.parent_job_id IS NOT NULL |     OR false
  * @mutate supabase/functions/instant-job-match/index.ts |       .is("parent_job_id", null) |       .limit(1000)
- * @mutate supabase/migrations/20261019042744_shops_public_page.sql |        AND NOT (s.is_seed AND public.seed_jobs_hidden_publicly()) |        AND NOT (s.is_seed AND public.seed_jobs_hidden_publicly()) AND NOT EXISTS (SELECT 1 FROM public.jobs)
+ * @mutate supabase/migrations/20261207103734_shops_close_keeps_reviews.sql |        AND NOT (s.is_seed AND public.seed_jobs_hidden_publicly()) |        AND NOT (s.is_seed AND public.seed_jobs_hidden_publicly()) AND NOT EXISTS (SELECT 1 FROM public.jobs)
  */
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { describe, it, expect } from "vitest";

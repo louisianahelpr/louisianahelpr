@@ -248,6 +248,9 @@ const ALLOWED: Record<string, string> = {
   // Q2297 (20261102061755): counts whether ONE job's pending schedule change was the other person's, for the words
   // of the notice ("your earlier request"), not a stat over members.
   request_job_schedule_change: "counts one job's own pending schedule-change request by the other side, for the words of that job's notice, not a stat over members",
+  // DEC-569 (fix queue 12-03 Q1-05, 20261207102543): admin "Looks fine" counts ONE seller's other flagged sales still
+  // waiting, to decide whether the check's payout hold on that seller may lift; a gate on one payout hold, not a stat.
+  declutter_admin_flagged_sale_looks_fine: "counts one seller's own other flagged sales still waiting (i.seller_id = the item's seller) to decide whether that seller's check hold lifts; payout-hold logic for one member, never a number anyone reads",
 };
 
 /** Restated by 20261030015205: must call the helper itself (is_seed alone is not enough). */

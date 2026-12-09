@@ -925,7 +925,8 @@ describe("V2/V3 — the green primary trails, the destructive one never does", (
     const form = container.querySelector("[data-job-step-form]");
     expect(form, "the response form did not open — the fixture no longer reaches this state").not.toBeNull();
     const buttons = [...form!.querySelectorAll("button")];
-    expect(buttons.map((b) => b.textContent?.trim())).toEqual(["Cancel", "Submit"]);
+    // JOB-456 (12-07): "Add photos" leads the form (it opens the dispute's photo uploader); Cancel then Submit still trail.
+    expect(buttons.map((b) => b.textContent?.trim())).toEqual(["Add photos", "Cancel", "Submit"]);
 
     const glossy = buttons.filter((b) => b.classList.contains("btn-grad-primary"));
     expect(glossy.length, "the form should have exactly one glossy primary").toBe(1);

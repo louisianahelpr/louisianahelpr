@@ -25,8 +25,9 @@ import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 import { DeclutterFlaggedSalesCard } from "@/components/admin/settings/DeclutterFlaggedSalesCard";
 
 const toastError = vi.fn();
+const toastShow = vi.fn();
 const toastSuccess = vi.fn();
-vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: (...a: unknown[]) => toastError(...a), success: (...a: unknown[]) => toastSuccess(...a) }) }));
+vi.mock("sonner", () => ({ toast: Object.assign((...a: unknown[]) => toastShow(...a), { error: (...a: unknown[]) => toastError(...a), success: (...a: unknown[]) => toastSuccess(...a) }) }));
 const rpcMock = vi.fn();
 const invokeMock = vi.fn();
 vi.mock("@/integrations/supabase/client", () => ({
@@ -57,6 +58,7 @@ beforeEach(() => {
   rpcMock.mockReset();
   invokeMock.mockReset();
   toastError.mockReset();
+  toastShow.mockReset();
   toastSuccess.mockReset();
   rows = [sale()];
   looksFine = { result: "cleared", released: true, seller_id: SELLER, still_on_hold: false };
@@ -87,7 +89,7 @@ describe("DEC-569: a sold listing that failed its check can be paid or refunded 
     fireEvent.click(await screen.findByRole("button", { name: "Pay the seller" }));
     await waitFor(() => expect(rpcMock).toHaveBeenCalledWith("declutter_admin_flagged_sale_looks_fine", { p_item_id: ITEM }));
     await waitFor(() => expect(invokeMock).toHaveBeenCalledWith("payout-hold-stripe-sync", { body: { helper_id: SELLER } }));
-    await waitFor(() => expect(toastSuccess).toHaveBeenCalledWith("Approved. The seller's hold is lifted."));
+    await waitFor(() => expect(toastShow).toHaveBeenCalledWith("Approved. The seller's hold is lifted."));
     expect(toastError).not.toHaveBeenCalled();
   });
 
@@ -96,7 +98,7 @@ describe("DEC-569: a sold listing that failed its check can be paid or refunded 
     renderCard();
     fireEvent.click(await screen.findByRole("button", { name: "Looks fine: pay the seller" }));
     fireEvent.click(await screen.findByRole("button", { name: "Pay the seller" }));
-    await waitFor(() => expect(toastSuccess).toHaveBeenCalledWith("Approved. The seller still has a payout hold: see Payouts."));
+    await waitFor(() => expect(toastShow).toHaveBeenCalledWith("Approved. The seller still has a payout hold: see Payouts."));
     expect(invokeMock).not.toHaveBeenCalled();
   });
 
@@ -106,7 +108,7 @@ describe("DEC-569: a sold listing that failed its check can be paid or refunded 
     expect(rpcMock).not.toHaveBeenCalledWith("declutter_admin_flagged_sale_to_problem", expect.anything());
     fireEvent.click(await screen.findByRole("button", { name: "Send to Problems" }));
     await waitFor(() => expect(rpcMock).toHaveBeenCalledWith("declutter_admin_flagged_sale_to_problem", { p_item_id: ITEM }));
-    await waitFor(() => expect(toastSuccess).toHaveBeenCalledWith("Sent to Problems. Pick whose fault it was and refund the buyer there."));
+    await waitFor(() => expect(toastShow).toHaveBeenCalledWith("Sent to Problems. Pick whose fault it was and refund the buyer there."));
 
     rows = [sale({ problem_open: true })];
     const view = renderCard();

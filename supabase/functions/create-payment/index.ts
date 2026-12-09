@@ -1833,6 +1833,14 @@ serve(async (req) => {
       // poster's own approval, allowed only while that job's escalation is open, never on a job the
       // admin is part of, and audited.
       const forPoster = body.forPoster === true;
+      // JOB-563 (deep audit 12-03): a job on the Stuck Jobs list (in progress, past its end, NEITHER side marked
+      // it done, escalated by the stalled-completion sweep) had no admin path that paid the Helpr: Override's
+      // "Mark complete" left the money in escrow, and the approval above needs the Helpr's done. An admin may now
+      // pay the Helpr for it: the poster's approval with the Helpr's half counted as done (posterFinishes' write),
+      // allowed while that job is escalated on the Stuck Jobs list (open or marked reviewed), solo jobs only, audited as approve_for_poster_stalled.
+      const stalledPay = forPoster && body.stalled === true;
+      // Set below when the job's Stuck Jobs flag was already closed with Mark reviewed (it still pays; see there).
+      let stalledFlagAlreadyReviewed = false;
 
       const { data: firstRead, error: jobError } = await supabaseAdmin
         .from("jobs").select("*").eq("id", jobId).single();
@@ -1862,6 +1870,37 @@ serve(async (req) => {
           }
           if ((onCrew ?? []).length > 0) throw new PublicError("Another admin must approve a job you are part of.");
         }
+      }
+      if (stalledPay) {
+        // A crew is paid member by member (each one's own done); this pays one Helpr, so it is solo only.
+        if (job.is_group_job === true || !job.helper_id) {
+          throw new PublicError("This pays one Helpr, and this job is a crew job or has no Helpr on it, so it can't be paid from here.");
+        }
+        // The sweep escalates only in_progress jobs with neither done (completionStalled, _shared/stalledCompletion.ts).
+        if (job.status !== "in_progress") {
+          throw new PublicError("This job isn't in progress anymore, so it can't be paid from the Stuck Jobs list. Refresh to see where it is.");
+        }
+        if (job.helper_completed_at || job.poster_completed_at) {
+          throw new PublicError("Someone already marked this job done, so it isn't stuck. Use the approval list instead.");
+        }
+        if (job.has_active_dispute === true) {
+          throw new PublicError("This job has an open dispute. Decide it in Disputes instead.");
+        }
+        const { data: nudge, error: nudgeErr } = await supabaseAdmin
+          .from("job_completion_nudges").select("job_id, escalated_at, resolved_at").eq("job_id", jobId).maybeSingle();
+        if (nudgeErr) {
+          console.error("[create-payment] release stalled nudge read failed:", nudgeErr.message);
+          throw new PublicError("We couldn't check the Stuck Jobs list right now, so nothing was paid. Try again in a minute.");
+        }
+        // Escalated by the sweep, open OR already closed with Mark reviewed (resolve_stalled_job_flag, which moves no
+        // money): the sweep escalates a job only once, so a reviewed flag used to leave the Helpr with no way to be
+        // paid (the JOB-566 failure on the approval queue). The pins above and the release write's own pins (in
+        // progress, neither done stamp, held escrow) are what stop a second payment, not resolved_at.
+        if (!nudge || !nudge.escalated_at) {
+          throw new PublicError("This job isn't waiting on the Stuck Jobs list, so it can't be paid this way.");
+        }
+        stalledFlagAlreadyReviewed = nudge.resolved_at != null;
+      } else if (forPoster) {
         // JOB-566 (fix queue 12-03): an open request, or one an admin closed with Mark reviewed (resolution
         // 'reviewed', which moves no money). Mark reviewed used to end the admin's way to pay the Helpr, while
         // money-reconciliation's reviewed_approval_still_held still says to approve it from the approval queue.
@@ -1916,7 +1955,7 @@ serve(async (req) => {
       const alreadyDone = (row: typeof job) => {
         const mine = !!((isPoster && row.poster_completed_at) || (isHelper && row.helper_completed_at));
         // A poster-finished job carries no Helpr stamp, so its replay counts as released too.
-        const released = row.status === "completed" && !!row.poster_completed_at && (!!row.helper_completed_at || posterFinishes);
+        const released = row.status === "completed" && !!row.poster_completed_at && (!!row.helper_completed_at || posterFinishes || stalledPay);
         // Both stamps on a still-live job is the stuck state the old race left
         // behind: NOT "waiting" — fall through so this tap completes it.
         const bothStampedLive = !!row.poster_completed_at && !!row.helper_completed_at;
@@ -2093,6 +2132,10 @@ serve(async (req) => {
             .from("jobs").select("*").eq("id", jobId).single();
           if (rereadErr || !reread) throw new PublicError("Job not found");
           job = reread;
+          // JOB-563: a done stamped while this ran means the job is no longer stuck; never answer "waiting" to an admin.
+          if (stalledPay && job.status !== "completed" && (job.helper_completed_at || job.poster_completed_at)) {
+            throw new PublicError("Someone marked this job done while you were paying it. Refresh to see where it is.");
+          }
           const done = alreadyDone(job);
           if (done) return done;
           if (!LIVE_RELEASE_STATUSES.includes(job.status)) {
@@ -2111,7 +2154,8 @@ serve(async (req) => {
         if (isHelper) updateFields.helper_completed_at = new Date().toISOString();
 
         posterDone = isPoster ? true : !!job.poster_completed_at;
-        helperDone = isHelper || posterFinishes ? true : !!job.helper_completed_at;
+        // JOB-563: an admin paying a stuck job counts the Helpr's half as done, as the poster's finish does.
+        helperDone = isHelper || posterFinishes || stalledPay ? true : !!job.helper_completed_at;
         bothDone = posterDone && helperDone;
 
         if (bothDone) {
@@ -2270,14 +2314,42 @@ serve(async (req) => {
             // F193 (Part 3 audit 11-09): the body says "our team". The title stays: jobs_notice_email_type matches it by
             // text (20261108214605) to send the email, so it changes only together with that function.
             title: forPoster ? "Helpr support approved your job" : "Job complete",
-            message: forPoster
+            message: stalledPay
+              ? `Nobody marked "${job.title}" done, so our team looked at it and approved it. ${isCrew ? "Every Helpr on your crew is" : "Your Helpr is"} paid ${payDay}.`
+              : forPoster
               ? `You didn't answer, so our team looked at "${job.title}" and approved it. ${isCrew ? "Every Helpr on your crew is" : "Your Helpr is"} paid ${payDay}.`
               : `Thanks for approving "${job.title}". ${isCrew ? "Every Helpr on your crew is" : "Your Helpr is"} paid ${payDay}.`,
             type: "payment", link: `/posts?job=${job.id}`,
           });
         }
       }
-      if (forPoster) {
+      if (stalledPay) {
+        if (!stalledFlagAlreadyReviewed) {
+          // JOB-563: take the job off the Stuck Jobs list in the same request (resolve_stalled_job_flag's write). A flag
+          // an admin already marked reviewed is off the list and keeps its reviewer, so it is not written (matching nothing
+          // would be expected there, and is not an alert). Neither failure undoes the payment; each is logged and paged.
+          const { data: cleared, error: clearErr } = await supabaseAdmin
+            .from("job_completion_nudges")
+            .update({ resolved_at: new Date().toISOString(), resolved_by: user.id })
+            .eq("job_id", job.id).not("escalated_at", "is", null).is("resolved_at", null).select("job_id");
+          if (clearErr || !cleared || cleared.length === 0) {
+            console.error(`[create-payment] stalled flag for job ${job.id} not cleared:`, clearErr?.message ?? "matched 0 rows");
+            await postSlackOpsAlert({
+              kind: "custom",
+              severity: "warning",
+              title: "Paid the Helpr on a stuck job, but it stayed on the Stuck Jobs list",
+              message: `An admin paid the Helpr on stuck job ${job.id} and the payout is scheduled, but its job_completion_nudges row was not marked resolved. Clear it with Mark Reviewed; no money is affected.`,
+              fields: { job_id: job.id, db_error: (clearErr?.message ?? "matched 0 rows").slice(0, 200) },
+            });
+          }
+        }
+        await logAdminMoneyAction(supabaseAdmin, {
+          adminId: user.id,
+          action: "approve_for_poster_stalled",
+          jobId: job.id,
+          details: { both_done: bothDone, payout_at: updateFields.payout_scheduled_at ?? null, helper_payout: bothDone ? helperPayout : 0, helper_id: job.helper_id },
+        });
+      } else if (forPoster) {
         // Close the support request in the same request, and audit the approval. Neither failure undoes the
         // approval (the money write above is done); each is logged and paged by its helper.
         const { data: closed, error: closeErr } = await supabaseAdmin
@@ -2676,7 +2748,8 @@ serve(async (req) => {
         // offering Tip on that card (useTipReturn, which checks the viewer is the job's poster first).
         ...surfaceRedirects(surface, {
           success_url: buildRedirectUrl(`/posts?tipped=${jobId}&tip_to=${helperId}`, isNative),
-          cancel_url: buildRedirectUrl(`/posts`, isNative),
+          // FTU-0417: backing out of the tip page reopens the same job, never a bare /posts ("Needs you", where a done job never is).
+          cancel_url: buildRedirectUrl(`/posts?job=${jobId}`, isNative),
         }, buildRedirectUrl(`/posts?tipped=${jobId}&tip_to=${helperId}`, false)),
         metadata: { job_id: jobId, tipper_id: user.id, helper_id: helperId, type: "tip" },
       }, {

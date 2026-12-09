@@ -11,6 +11,7 @@ import type { Database } from "@/integrations/supabase/types";
 
 type BrowseRow = Database["public"]["Views"]["open_jobs_browse"]["Row"];
 import type { EnrichedJob } from "@/components/dashboard/types";
+import { takesApplications } from "@/lib/takesApplications";
 
 // The one column list this handler fetches on a feed miss. It is the feed's
 // own `open_jobs_browse` select minus the pagination-only columns — the sheet
@@ -18,7 +19,7 @@ import type { EnrichedJob } from "@/components/dashboard/types";
 // avatar) are all OPTIONAL on `EnrichedJob`, so a bare view row is a valid
 // job for JobDetailDialog to open on.
 const SHEET_COLUMNS =
-  "id, title, description, scope_video_url, category, budget, date_needed, customer_id, status, created_at, updated_at, is_urgent, urgent_fee, is_flexible_schedule, date_window_end, is_recurring, is_group_job, helpers_needed, estimated_hours, materials_note, photos, boosted_at, boost_expires_at, expires_at, start_time, pricing_mode, applicant_count, credential_tier, parish, payment_status, location, latitude, longitude, helper_fee_flat_cents, helper_fee_percent";
+  "id, title, description, scope_video_url, category, budget, date_needed, customer_id, status, created_at, updated_at, is_urgent, urgent_fee, is_flexible_schedule, date_window_end, is_recurring, is_group_job, helpers_needed, estimated_hours, materials_note, photos, boosted_at, boost_expires_at, expires_at, start_time, pricing_mode, applicant_count, credential_tier, parish, payment_status, location, latitude, longitude, helper_fee_flat_cents, helper_fee_percent, crew_spots_open";
 
 // Deep-link resolver for job notifications.
 //
@@ -161,7 +162,7 @@ export const QuickApplyHandler = ({ searchParams, user, allJobs, onOpenJob, onHa
         // fires when the job is already in the loaded feed, and it is the one
         // an owner tapping their own Share link hits most often.
         goToOwnPost(quickApplyId);
-      } else if (feedJob.status && feedJob.status !== "open") {
+      } else if (feedJob.status && !takesApplications(feedJob)) { // JOB-134: a crew job's free spot is open too
         failWith("This job isn't accepting applications anymore.");
       } else {
         openSheet(feedJob);
@@ -292,7 +293,7 @@ export const QuickApplyHandler = ({ searchParams, user, allJobs, onOpenJob, onHa
         goToOwnPost(quickApplyId);
         return;
       }
-      if (data.status && data.status !== "open") {
+      if (data.status && !takesApplications(data)) {
         failWith("This job isn't accepting applications anymore.");
         return;
       }

@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { useQueryClient } from "@tanstack/react-query";
-import { CalendarX2, CheckCircle2, MapPin, MessageSquare, Truck } from "lucide-react";
+import { AlertTriangle, CalendarX2, CheckCircle2, MapPin, MessageSquare, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { confirmConsequential } from "@/lib/toastPolicy";
 import { supabase } from "@/integrations/supabase/client";
 import { queryKeys } from "@/lib/queryKeys";
 import { report } from "@/lib/errorLogger";
-import { hapticError, hapticSuccess } from "@/lib/haptics";
+import { hapticError, hapticLight, hapticSuccess } from "@/lib/haptics";
 import { isNativePlatform } from "@/lib/nativeInit";
 import { hasJobStarted } from "@/lib/dateUtils";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
@@ -24,6 +24,8 @@ import {
   crewMemberOnTheWay,
   crewMemberStep,
   crewMinutesUntilDone,
+  crewOnTheWayLockNote,
+  showCrewReport,
   withCrewSlotStamps,
   type CrewMemberStep,
 } from "@/lib/crewLifecycle";
@@ -31,7 +33,9 @@ import { JobStepCard } from "@/components/job-card/JobStepCard";
 import { JobActionChip, JobStepPrimaryButton } from "@/components/job-card/JobActionRow";
 import { JobStepRowSlot } from "@/components/job-card/jobStepRow";
 import { JobCountdown } from "@/components/job-card/JobCountdown";
+import { CountdownRows, jobStartTarget } from "@/components/job-card/CountdownRows";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
+import { crewLeaveDescription } from "./crewLeaveCopy";
 import { CREW_ACCEPT_COPY } from "./crewAcceptCopy";
 import { AwardGateDialog } from "@/components/AwardGateDialog";
 import { reasonFromMissing, type AcceptMissing } from "@/lib/awardGate";
@@ -44,6 +48,7 @@ import { takeCrewFaceRequest } from "@/pages/jobs/jobPage/crewMemberFace";
 import { helperStatusLine, withDisputeSettling } from "@/components/job-card/jobStatusLine";
 import type { AppliedApp, Job } from "../../../components/job-card/activityConstants";
 import { doneFloorNote } from "@/lib/doneFloor";
+import { SosShareButton, SosShareSheet, sosOfferedForSlot } from "@/components/SosShareButton";
 
 /**
  * The collapsed card's one status line for a crew member (Q1382): the shared
@@ -93,17 +98,22 @@ export function CrewMemberSection({
   userId,
   isExpanded,
   navigate,
+  onOpenDispute,
 }: {
   app: AppliedApp;
   job: Job;
   userId: string;
   isExpanded: boolean;
   navigate: (to: string) => void;
+  /** FTU-0512: the same dispute dialog the single-Helpr card's "Report a problem" opens (AppliedJobCard onDispute). */
+  onOpenDispute?: () => void;
 }) {
   const queryClient = useQueryClient();
   const { request: requestPermission } = usePermissionRationale();
   const [busy, setBusy] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
+  // JOB-257: the SOS sheet is owned here, not by the chip: the chip lives in the row's More panel, which unmounts.
+  const [sosOpen, setSosOpen] = useState(false);
   // A Confirm recorded while payouts are not set up (pending_setup): the pop-up
   // takes them to Stripe, and the Confirm completes by itself after.
   const [setupMissing, setSetupMissing] = useState<AcceptMissing[] | null>(null);
@@ -289,13 +299,16 @@ export function CrewMemberSection({
   // The canonical group gate (helperShareCount), floored at 2: a crew is never one.
   const crewSize = Math.max(2, helperShareCount(job));
 
-  // The same window helper_cancel_booking's crew branch admits: the job still
-  // 'open' or 'accepted' (not once anyone has set out), before the start, and
-  // this member's part not done.
+  // The same window helper_cancel_booking's crew branch admits: before the start, and THIS member has not set out
+  // (JOB-498, 20261206175918: judged on their own slot, so a crewmate's "I'm on my way", which moves the job to
+  // in_progress, no longer locks them in).
   const canCancel =
     !startPassed &&
-    (job.status === "open" || job.status === "accepted") &&
+    (job.status === "open" || job.status === "accepted" || job.status === "in_progress") &&
     (step === "confirm" || step === "waiting_for_crew" || step === "set_out");
+  // JOB-498: "I'm on my way" is greyed until 2 hours before the start (the server refuses earlier), with when it
+  // turns on, as on a single job.
+  const onTheWayLock = step === "set_out" ? crewOnTheWayLockNote(job) : null;
 
   const messageChip = (
     <JobActionChip
@@ -322,7 +335,7 @@ export function CrewMemberSection({
     step === "confirm" ? (
       <JobStepPrimaryButton icon={CheckCircle2} label={busy ? "…" : CREW_ACCEPT_COPY.button} onClick={onConfirm} disabled={busy} />
     ) : step === "set_out" ? (
-      <JobStepPrimaryButton icon={Truck} label={busy ? "…" : "I'm on my way"} onClick={onSetOut} disabled={busy} />
+      <JobStepPrimaryButton icon={Truck} label={busy ? "…" : "I'm on my way"} onClick={onSetOut} disabled={busy || !!onTheWayLock} />
     ) : step === "arrive" ? (
       <JobStepPrimaryButton icon={MapPin} label={busy ? "…" : "I've arrived"} onClick={onArrive} disabled={busy} />
     ) : step === "finish" && proofOk ? (
@@ -354,7 +367,27 @@ export function CrewMemberSection({
         : "Your part is done. The person who posted this job confirms your work next.",
   };
 
+  // Chip order as the single-Helpr rows (OnSiteStep, RevisionStep): Report a problem first ("all the way on the left"),
+  // then SOS, and the photo capture chip LAST, beside the primary (owner, 2026-09-19; jobStepRowChipPins).
   const actions = [
+    // FTU-0512 (audit 12-03): the single-Helpr card's Report a problem (ActiveJobSection showReport), in More, from
+    // this member's "I'm on my way" until their work is confirmed. Never on a job already disputed or done.
+    showCrewReport(step, slot, job) && onOpenDispute ? (
+      <JobActionChip
+        key="report"
+        icon={AlertTriangle}
+        label={wordInLang("jw.crewReport", "Report a problem")}
+        ariaLabel={wordInLang("jw.crewReportAria", "Report a problem. Open a dispute about this job")}
+        tone="danger"
+        onClick={() => {
+          hapticLight();
+          onOpenDispute();
+        }}
+      />
+    ) : null,
+    // JOB-257: the same SOS as a single job's card, in More, read off this member's own row (the job's stamps
+    // belong to nobody on a crew): on the way or on site, until their part or the job is done.
+    sosOfferedForSlot(slot, job) ? <SosShareButton key="sos" onOpen={() => setSosOpen(true)} /> : null,
     step !== "finish" && step !== "done" && step !== "awaiting_poster" ? (
       <DirectionsButton key="directions" location={job.location} />
     ) : null,
@@ -385,7 +418,29 @@ export function CrewMemberSection({
         }
         notice={
           step === "set_out" || step === "waiting_for_crew" || step === "confirm" ? (
-            <JobCountdown dateNeeded={job.date_needed} startTime={job.start_time} label="Job starts in" />
+            <>
+              {step === "confirm" && slot.response_deadline ? (
+                // JOB-504 (audit 12-03): the spot's own answer-by, the same two-clock panel a single offer shows. Before
+                // this the card said only "Job starts in", and expire_unanswered_offers closed the spot with no warning.
+                <CountdownRows
+                  variant="box"
+                  clocks={[
+                    { id: "answer", at: slot.response_deadline, text: wordInLang("jw.crewSpotLeft", "left to accept"), expiredText: wordInLang("jw.crewSpotExpired", "Spot expired") },
+                    { id: "start", at: jobStartTarget(job.date_needed, job.start_time), text: wordInLang("jw.crewSpotStart", "until the job starts"), expiredText: wordInLang("jw.crewSpotStarted", "The job has started") },
+                  ]}
+                  note={wordInLang("jw.crewSpotNote", "If you don't accept in time, your spot goes to someone else. No strike.")}
+                />
+              ) : (
+                <JobCountdown dateNeeded={job.date_needed} startTime={job.start_time} label="Job starts in" />
+              )}
+              {onTheWayLock && (
+                <JobStepRowSlot slot="note">
+                  <p className="font-sans text-center text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-crew-on-the-way-lock="">
+                    {onTheWayLock}
+                  </p>
+                </JobStepRowSlot>
+              )}
+            </>
           ) : step === "awaiting_poster" || (step === "finish" && !proofOk) ? (
             // FTU-0537: the owed photo is the row's primary ("Take before photo" / "Take after photo"), not a chip in More.
             <HelperPhotoAsk jobId={app.job_id} job={job} step={step === "finish" ? "working" : "on_site"} mode="primary" />
@@ -402,6 +457,7 @@ export function CrewMemberSection({
         actions={actions}
         dialogs={
           <>
+          <SosShareSheet jobId={app.job_id} open={sosOpen} onOpenChange={setSosOpen} />
           <AwardGateDialog
             open={setupMissing !== null}
             onOpenChange={(o) => {
@@ -414,10 +470,7 @@ export function CrewMemberSection({
             open={cancelOpen}
             onOpenChange={setCancelOpen}
             title={step === "confirm" ? "Turn down this spot?" : "Leave this crew?"}
-            description={
-              `Your spot on "${job.title}" reopens for other Helprs right away, and the person who posted it is told now.` +
-              (step === "confirm" ? ` ${wordInLang("jw.crewDeclineNoStrike", "Turning it down isn't a strike.")}` : "")
-            }
+            description={crewLeaveDescription(job, step === "confirm")}
             callout={
               step === "confirm"
                 ? undefined

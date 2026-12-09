@@ -19,6 +19,8 @@
  * @mutate src/pages/jobs/JobsSection.tsx | <SectionTabs label={tr("jobs.tabsLabel")} tabs={tabs} value={tab} onChange={onTab} browseCount={browse?.count} /> | {null}
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
+// FTU-0167 (fix queue 12-03): the newcomer line under the bar reads Supabase; this suite is about other things.
+vi.mock("@/components/sections/sectionNewcomerLazy", () => ({ SectionNewcomerSubtitle: () => null }));
 // The account's Customize row (useSectionPrefs, Q2199) is data, not what this spec measures: answered locally
 // (no row yet, saves accepted); the device copy and the hook's own rules stay real.
 vi.mock("@/lib/sectionPrefsRow", () => ({

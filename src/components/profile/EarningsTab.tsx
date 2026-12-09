@@ -87,7 +87,7 @@ const PayoutCelebration = lazy(() => import("@/components/wallet/PayoutCelebrati
 const EarningsBreakdownCharts = lazy(() => import("@/components/profile/EarningsBreakdownCharts").then(m => ({ default: m.EarningsBreakdownCharts })));
 const PaymentTab = lazy(() => import("@/components/PaymentTab").then(m => ({ default: m.PaymentTab })));
 
-export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, helperName, onSettled }: EarningsTabProps) {
+export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, helperName, onSettled, sectionError }: EarningsTabProps) {
   const navigate = useNavigate();
   const { t } = useLanguage();
   const { user, profile } = useCurrentUser();
@@ -217,6 +217,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   const stripeBones = stripeLoading && hasStripeAccount;
   const payoutsOnHint = payoutAccountReady(profile); // JOB-327 review: while Stripe answers, picks top or floor bones
   const topSlot = showConnect || (stripeBones && !payoutsOnHint);
+  const [openFailure, setOpenFailure] = useState(false); // FTU-1344: told by PayoutFailedCard (its own read)
   const walletAcct = usePayoutAccountState(!!stripeData?.connected && !stripeData.payouts_enabled); // FTU-1338 / JOB-324
   // Which half is on screen, and the scroll to the payout account once its block is in (FTU-1347 / FTU-0671 / FTU-1371).
   const bankBlockReady = !holdBody && (showConnect ? connectSettled : pageReady && stripeAnswered && !!stripeData?.connected);
@@ -241,6 +242,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
           />
         }
       />
+      {sectionError}
       {/* Hidden controlled export dialog (PDF + CSV by date range) */}
       <EarningsExport
         helperId={helperId}
@@ -271,7 +273,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
           on a failed read. A tile opens its own half of this page: Held opens
           Spent; Coming opens Earned, or the payout account when there is none. */}
       {/* FTU-0671: an open bank payout failure says so here too, above the tiles (renders nothing otherwise). */}
-      <PayoutFailedCard />
+      <PayoutFailedCard onOpenChange={setOpenFailure} />
 
       <HomeMoneyTiles
         money={moneyWithSales}
@@ -333,6 +335,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
           onRefresh={handleRefresh}
           onFinishSetup={scrollToPayoutAccount}
           accountState={walletAcct}
+          openPayoutFailure={openFailure}
         />
       ) : stripeBones ? <EarningsWalletBones /> : null}
 
@@ -433,7 +436,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
 
           {/* Board 177: Payout history and Receipts, each its own screen. */}
           {/* While the wallet bones show, its row is held too: an account on the profile row reads connected. */}
-          <MoneyRecordRows showPayouts={!!stripeData?.connected || stripeBones} />
+          <MoneyRecordRows showPayouts={!!stripeData?.connected || stripeBones} earned />
 
           {/* Polish audit 11-27 #72: no rule between Receipts and More insights (two rows of one list). */}
           {/* BOTH ROWS BELOW ARE olivewood/0.7 — subtitles and chevrons alike.

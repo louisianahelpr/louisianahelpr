@@ -5,6 +5,9 @@ import { Input } from "@/components/ui/input";
 import { Upload, FileText, X, AlertTriangle } from "lucide-react";
 import CredentialBadge from "@/components/CredentialBadge";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { getLang } from "@/lib/i18n/language";
+import { formatShortDate } from "@/lib/format";
+import { CREDENTIAL_REVIEW_WINDOW, CREDENTIAL_REVIEW_WINDOW_ES } from "@/lib/reviewSla";
 import { formatBytes, KIND_NOUN, KIND_NOUN_TITLE, type CredState, type Draft, type Kind } from "./credentialKinds";
 
 /**
@@ -14,6 +17,7 @@ import { formatBytes, KIND_NOUN, KIND_NOUN_TITLE, type CredState, type Draft, ty
 export function CredentialCard({
   kind,
   url,
+  expiresAt = null,
   reason,
   state,
   draft,
@@ -28,6 +32,8 @@ export function CredentialCard({
 }: {
   kind: Kind;
   url: string | null;
+  /** The reviewer's expiry date for this document (profiles.<kind>_expires_at), shown once it is verified. */
+  expiresAt?: string | null;
   reason: string | null;
   state: CredState;
   draft: Draft | undefined;
@@ -52,14 +58,22 @@ const noun = KIND_NOUN[kind];
         >
           {kind === "license" ? "Professional license" : "Insurance"}
         </h3>
-        <p className="font-sans mt-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-          {!on
+        <p className="font-sans mt-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-credential-state-line={state}>
+          {/* FTU-0657 (fix queue 12-3 Q3-03): with no eyebrow, this line says where a SENT document stands. */}
+          {on && !draft && url && state === "review"
+            ? wordInLang("cred.inReview", `Sent. In review. We usually check it ${CREDENTIAL_REVIEW_WINDOW}.`, { sla: getLang() === "es" ? CREDENTIAL_REVIEW_WINDOW_ES : CREDENTIAL_REVIEW_WINDOW })
+            : on && !draft && url && state === "verified"
+              ? expiresAt
+                ? wordInLang("cred.verifiedUntil", `Verified. Your badge shows on your profile until ${formatShortDate(expiresAt)}.`, { date: formatShortDate(expiresAt) })
+                : wordInLang("cred.verified", "Verified. Your badge shows on your profile.")
+              : !on
+            // V-342 (fix queue 12-3 Q3-28): which license counts, which insurance, and that a photo or PDF works.
             ? kind === "license"
-              ? "Hold a professional license? Add it and send it for review to earn the badge."
-              : "Carry professional insurance? Add your Certificate of Insurance (COI) and send it for review to earn the badge."
+              ? wordInLang("cred.licenseIntro", "For trade work like electrical, plumbing, HVAC, roofing or contracting. For example, a Louisiana contractor or trade license. A driver's license doesn't count. Add a photo or PDF.")
+              : wordInLang("cred.insuranceIntro", "General liability insurance: the one-page certificate your insurance agent can email you. Add a photo or PDF.")
             : kind === "license"
-              ? "Attach your professional license, then send it for review to earn the badge."
-              : "Attach your Certificate of Insurance (COI), then send it for review to earn the badge."}
+              ? wordInLang("cred.licenseAttach", "Attach your trade license as a photo or PDF, then send it for review to earn the badge.")
+              : wordInLang("cred.insuranceAttach", "Attach your general liability certificate as a photo or PDF, then send it for review to earn the badge.")}
         </p>
         {/* V-343: show the badge being earned and what it gets you. The search has no licensed filter, so the line
             says only what is true: people hiring see it on your profile. */}
@@ -203,8 +217,8 @@ const noun = KIND_NOUN[kind];
             </label>
           )}
 
-          {/* Only the REASON, never a second copy of the status word — the
-              eyebrow above already named the state. */}
+          {/* Only the REASON, never a second copy of the status word: the rejected banner above names the state
+              (the eyebrow is gone, owner 2026-08-29). */}
           {state === "rejected" && reason && (
             <p className="inline-flex items-start gap-1.5 text-ds-11 text-[hsl(var(--destructive-ink))]/90">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />

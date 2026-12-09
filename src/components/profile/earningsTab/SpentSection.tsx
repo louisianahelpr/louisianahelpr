@@ -15,8 +15,11 @@ import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enMoneyPages";
 import { moneyNote, moneyShortDate } from "./moneyWords";
 import { giftPurchases } from "@/lib/giftPurchases";
-import { fetchSentGiftCards } from "@/pages/profile/giftCards/giftCardQueries";
 import { GiftPurchasesSpent } from "./GiftPurchasesSpent";
+import { loadModule, untilReload } from "@/lib/loadModule";
+
+// On demand (Q178): a static import of the gift card page's read put its chunk on /profile?tab=earnings' critical path.
+const giftCardReads = () => loadModule(() => import("@/pages/profile/giftCards/giftCardQueries"));
 
 /** When a posted job counts as spent: the poster's confirmation, falling back
  *  to the helper's, then `created_at` for older rows that predate both. */
@@ -75,7 +78,7 @@ export function SpentSection() {
   // A3-112: Declutter purchases count too (purchaseSpend.ts, Receipts' rule). A failed read fails the whole figure.
   const purchases = useQuery({ queryKey: purchasesKey(user?.id ?? ""), queryFn: () => fetchMyPurchases(user!.id), enabled: !!user?.id });
   // FTU-0676 / FTU-1354: gift cards this member bought (the gift card page's read and key). A failed read fails the figure.
-  const sentGifts = useQuery({ queryKey: ["gift-cards-sent", user?.id], queryFn: () => fetchSentGiftCards(user!.id), enabled: !!user?.id });
+  const sentGifts = useQuery({ queryKey: ["gift-cards-sent", user?.id], queryFn: () => giftCardReads().then((m) => (m ? m.fetchSentGiftCards(user!.id) : untilReload())), enabled: !!user?.id });
   const isLoading = spend.isLoading || (!!user?.id && (purchases.isLoading || sentGifts.isLoading));
   const isError = spend.isError || purchases.isError || sentGifts.isError;
   const isFetching = spend.isFetching || purchases.isFetching || sentGifts.isFetching;

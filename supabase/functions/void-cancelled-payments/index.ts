@@ -51,7 +51,7 @@ import { readCrewBlockFees, crewBlockFeeCents, type CrewBlockFeeRow } from "../_
 import { createStripeModeResolver, isPartyRefusal, jobMoneyMode, StripeModeRefused } from "../_shared/stripeMode.ts";
 
 /** Owner 12-09 "Full refund": the refund notice's (and email's) line for a quote booking that could not be completed. */
-const QUOTE_UNHIREABLE_REFUND_LINE = "We couldn't book your Helpr, so you got all of it back, fees included. Sorry about that!";
+const QUOTE_UNHIREABLE_REFUND_LINE = "We couldn't book your Helpr, so you got every cent back. Sorry about that!";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -3417,7 +3417,7 @@ serve(async (req) => {
               reason: sellerFault
                 ? `Declutter seller backed out: full refund, card fee billed to the seller${setupFeeKeptCents(job) > 0 && !noShowFullRefund ? " (the $2 setup fee kept)" : ""}`
                 : quoteUnhireableFullRefund
-                ? "Quote booking could not be completed, nobody hired (owner 12-09): full refund, card fee and any setup fee included"
+                ? "Quote booking could not be completed, nobody hired (owner 12-09): everything the poster paid refunded"
                 : noShowFullRefund
                 ? "Helpr no-show, nobody new hired (F272): full refund, card fee and any setup fee included"
                 : raceChargedNobodyHired

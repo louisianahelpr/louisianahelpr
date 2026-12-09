@@ -261,7 +261,7 @@ BEGIN
                   'Booking not completed',
                   CASE WHEN v_cancelled THEN
                     'We couldn''t book your Helpr for "' || COALESCE(v_title, NEW.title, 'your job') || '" because ' || v_why
-                      || ', so the job is cancelled. You''ll get a full refund, fees included. We''ll let you know when it''s on its way.'
+                      || ', so the job is cancelled and you''ll get a full refund. We''ll let you know when it''s on its way.'
                   ELSE
                     'Your payment for "' || COALESCE(v_title, NEW.title, 'your job') || '" arrived, but we couldn''t book your Helpr because '
                       || v_why || '. We''re looking into it and will sort out your refund.'

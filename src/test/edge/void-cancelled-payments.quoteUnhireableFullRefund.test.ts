@@ -117,7 +117,7 @@ describe("void-cancelled-payments: a paid quote job whose quoter could not be hi
       { idempotencyKey: "cancel-refund-job-f272" },
     );
     expect(refundLedger()?.payload).toMatchObject({ is_partial: false, reason: expect.stringContaining("Quote booking could not be completed") });
-    expect(noticeText()).toContain("you got all of it back, fees included");
+    expect(noticeText()).toContain("so you got every cent back");
   });
 
   it("[control] an ordinary cancel (no marker) keeps today's rule: the card fee and the setup fee are kept", async () => {
@@ -128,7 +128,7 @@ describe("void-cancelled-payments: a paid quote job whose quoter could not be hi
       { payment_intent: "pi_f272", amount: captured - 2000 - 200 },
       { idempotencyKey: "cancel-refund-job-f272" },
     );
-    expect(noticeText()).not.toContain("fees included");
+    expect(noticeText()).not.toContain("every cent back");
   });
 
   it("[control] a marked job with a confirmed Helpr keeps today's rule", async () => {

@@ -174,7 +174,7 @@ describe("Q2116: a paid quote job that cannot hire its quoter", () => {
     const b = flat(d.body);
     for (const part of [
       "quote_unhireable_cancelled_at = COALESCE(quote_unhireable_cancelled_at, now()),",
-      "You''ll get a full refund, fees included.",
+      "you''ll get a full refund.",
       "v_final := v_reason IS NOT NULL;",
       "IF v_final AND NEW.status::text = 'open' THEN",
       "SET status = 'cancelled', cancelled_at = now(),",

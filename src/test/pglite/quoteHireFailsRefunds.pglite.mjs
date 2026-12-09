@@ -208,8 +208,8 @@ check(bJob.direct_offer_status === "expired", "(2) the blocked quoter's offer cl
 const bTold = await posterTold(b);
 check(bTold.length === 1 && /is cancelled/.test(bTold[0].message) && /can't take this job anymore/.test(bTold[0].message),
   "(2) the poster is told the booking failed and the job is cancelled", JSON.stringify(bTold));
-check(bTold.length === 1 && /full refund, fees included/.test(bTold[0].message) && !/fees we can't return/.test(bTold[0].message),
-  "(2) FULL: the poster is promised a full refund, fees included", JSON.stringify(bTold));
+check(bTold.length === 1 && /you'll get a full refund\./.test(bTold[0].message) && !/fees we can't return/.test(bTold[0].message),
+  "(2) FULL: the poster is promised a full refund", JSON.stringify(bTold));
 check(bJob.quote_unhireable_cancelled_at != null, "(2) FULL: the cancel stamps the full-refund marker", JSON.stringify(bJob));
 const bQuoter = await q(`SELECT title FROM public.notifications WHERE user_id = $1 AND job_id = $2`, [QUOTER, b]);
 check(bQuoter.length === 0, "(2) the blocked quoter is told nothing", JSON.stringify(bQuoter));

@@ -86,6 +86,11 @@ function useGuaranteeAction(jobId: string) {
         toast(done);
         void qc.invalidateQueries({ queryKey: ["guarantee", jobId] });
         void qc.invalidateQueries({ queryKey: queryKeys.jobs.all });
+        // JOB-457: the guarantee RPCs never touch the jobs row and only notify the OTHER side, so the person who
+        // tapped gets no realtime wake-up. Needs You, the card's line and Home's to-do read the activity cores
+        // (60 s staleTime): refresh them now, and Home's badge read with them.
+        void qc.invalidateQueries({ queryKey: queryKeys.activity.all });
+        void qc.invalidateQueries({ queryKey: ["needs-you"] });
       },
       onError: (e: unknown) => toast.error(guaranteeErrorText(e)),
     }) as const;

@@ -4,7 +4,7 @@
  * src/lib/pageColumn.ts); the shop form and the field sections that save on their own carry one LINE measure
  * (SHOP_FORM_MEASURE), as Edit profile's fields do (editProfileFieldMeasure.test.ts). The items list keeps the column.
  *
- * @mutate src/components/shops/ShopEditView.tsx |   <form className={`space-y-5 pb-8 ${SHOP_FORM_MEASURE}`} onSubmit={onSubmit} noValidate> |   <form className="space-y-5 pb-8" onSubmit={onSubmit} noValidate>
+ * @mutate src/components/shops/ShopEditView.tsx |   <form className={`space-y-5 ${myId.data ? "mb-6 rounded-2xl border border-border bg-card p-4" : "pb-8"} ${SHOP_FORM_MEASURE}`} onSubmit={onSubmit} noValidate | <form className={`space-y-5 ${myId.data ? "mb-6 rounded-2xl border border-border bg-card p-4" : "pb-8"}`} onSubmit={onSubmit} noValidate
  * @mutate src/components/shops/ShopEditView.tsx | const SHOP_FORM_MEASURE = "max-w-[40rem]"; | const SHOP_FORM_MEASURE = "lg:max-w-[40rem]";
  * @mutate src/components/shops/ShopEditView.tsx | <div className={`w-full ${SHOP_FORM_MEASURE}`}> | <div className="w-full">
  *
@@ -27,7 +27,7 @@ describe("/shops/mine: the shop form has a line measure, the page column stays w
     const uses = view.match(/\$\{SHOP_FORM_MEASURE\}/g) ?? [];
     expect(uses.length).toBeGreaterThan(3);
     expect(view).toMatch(/<form className=\{`[^`]*\$\{SHOP_FORM_MEASURE\}`\}/);
-    for (const section of ["<ShopPickupAddressSection ", "<ShopPermitSection ", "<ShopFaqsEditor ", "<ShopItemsSection shopId={myId.data} ownerId={user.id} startAdding "]) {
+    for (const section of ["<ShopPickupAddressSection ", "<ShopPermitSection ", "<ShopFaqsEditor ", "<ShopItemsSection key={location.hash} shopId={myId.data} ownerId={user.id} startAdding="]) {
       const at = view.indexOf(section);
       expect(at).toBeGreaterThan(0);
       const wrapper = view.slice(view.lastIndexOf("<div", at), at);

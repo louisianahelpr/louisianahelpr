@@ -4342,6 +4342,16 @@ html.senior-mode .job-meta-row {
   flex-wrap: wrap;
   row-gap: 0.25rem;
 }
+/* V-123: the card face's details row (JobFaceMeta) is one line tall and hides a category that does not fit. In
+   Senior text it wraps like the rows above instead: nothing hidden, the category back in front. */
+html.senior-mode [data-job-face-meta] {
+  max-height: none;
+  flex-direction: row;
+  justify-content: flex-start;
+  row-gap: 0.25rem;
+}
+html.senior-mode [data-job-face-meta] > [data-meta-cat],
+html.senior-mode [data-job-face-meta] > [data-meta-where] { order: 0; }
 
 /* The job-card TITLE grows with the rungs above (Q1661). The ds rungs stop at
    ds-15 so headings do not wrap at 375, but a job card's title is

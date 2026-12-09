@@ -6,6 +6,7 @@ import { STANDARD_PAYOUT_WINDOW, STANDARD_PAYOUT_WINDOW_DAYS } from "@/lib/payou
 import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { ON_MY_WAY_LEAD_MS } from "@/lib/onMyWayWindow";
+import { useLanguage } from "@/lib/i18n/language";
 
 /**
  * Q997 (owner, 2026-10-07): a hired, funded job tells both sides that the
@@ -19,6 +20,8 @@ export type PaymentHeldWho = { name: string | null; dateNeeded: string | null; j
 
 /** The owner's sentence. One place, so both sides read the same words. */
 export const PAYMENT_HELD_SENTENCE = "The payment is held by Louisiana Helpr until the job is done.";
+/** JOB-178 (fix queue 1203 Q4-58): the sentence in the reader's language (jp.wn.heldSentence). */
+const heldSentence = () => wordInLang("jp.wn.heldSentence", PAYMENT_HELD_SENTENCE);
 
 export function PaymentHeldDialog({ side, who, onClose }: { side: PaymentHeldSide | null; who?: PaymentHeldWho | null; onClose: () => void }) {
   if (side === "poster") return <PosterWhatNext who={who ?? null} onClose={onClose} />;
@@ -34,18 +37,24 @@ export function PaymentHeldDialog({ side, who, onClose }: { side: PaymentHeldSid
  * paid nothing yet, so it says when the charge comes (JOBS3-45).
  */
 function PosterWhatNext({ who, onClose }: { who: PaymentHeldWho | null; onClose: () => void }) {
+  useLanguage(); // JOB-178 (Q4-58): every line in the poster's language (jp.wn.* in enJobPoster.ts)
   const name = who?.name?.trim().split(/\s+/)[0] || null;
-  const them = name ?? "Your Helpr";
+  const them = name ?? wordInLang("jp.wn.yourHelprStart", "Your Helpr");
   const whoLower = name ?? wordInLang("jp.wn.yourHelpr", "your Helpr");
   return (
     <WhatNextSheet
       open
       onClose={onClose}
-      title="Offer sent"
-      lead={<span data-payment-held="">{who?.cardHeld ? `Your card is charged when ${name ?? "your Helpr"} accepts. Then Louisiana Helpr holds the payment until the job is done.` : PAYMENT_HELD_SENTENCE}</span>}
+      title={wordInLang("jp.wn.title", "Offer sent")}
+      lead={<span data-payment-held="">{who?.cardHeld ? wordInLang("jp.wn.cardHeld", `Your card is charged when ${whoLower} accepts. Then Louisiana Helpr holds the payment until the job is done.`, { name: whoLower }) : heldSentence()}</span>}
       steps={[
-        { key: "sent", label: "You sent the offer", detail: "Today", state: "done" },
-        { key: "accept", label: `${them} accepts`, detail: name ? `We'll let you know when ${name} answers` : "We'll let you know when you get an answer", state: "now" },
+        { key: "sent", label: wordInLang("jp.wn.sent", "You sent the offer"), detail: wordInLang("jp.wn.today", "Today"), state: "done" },
+        {
+          key: "accept",
+          label: wordInLang("jp.wn.accepts", `${them} accepts`, { name: them }),
+          detail: name ? wordInLang("jp.wn.letKnowNamed", `We'll let you know when ${name} answers`, { name }) : wordInLang("jp.wn.letKnow", "We'll let you know when you get an answer"),
+          state: "now",
+        },
         // FTU-0248: the two confirmations the card asks for later (the day-before "still on", and "they arrived"),
         // named here so neither is a surprise.
         { key: "still-on", label: wordInLang("jp.wn.dayBefore", "The day before: confirm it's still on"), detail: wordInLang("jp.wn.dayBeforeDetail", "It shows on your job card the day before"), state: "later" },
@@ -57,9 +66,14 @@ function PosterWhatNext({ who, onClose }: { who: PaymentHeldWho | null; onClose:
           detail: wordInLang("jp.wn.otw", `You'll see when ${whoLower} is on the way`, { who: whoLower }),
           state: "later",
         },
-        { key: "done", label: wordInLang("jp.wn.approve", "Approve the work"), detail: name ? `Then ${name} is paid` : "Then your Helpr is paid", state: "later" },
+        {
+          key: "done",
+          label: wordInLang("jp.wn.approve", "Approve the work"),
+          detail: name ? wordInLang("jp.wn.paidNamed", `Then ${name} is paid`, { name }) : wordInLang("jp.wn.paid", "Then your Helpr is paid"),
+          state: "later",
+        },
       ]}
-      primary={{ label: "Got it", acknowledge: true }}
+      primary={{ label: wordInLang("jp.wn.gotIt", "Got it"), acknowledge: true }}
     />
   );
 }
@@ -78,16 +92,17 @@ export function confirmIsOpen(dateNeeded: string | null | undefined, now: Date =
 }
 
 function HelprWhatNext({ who, onClose }: { who: PaymentHeldWho | null; onClose: () => void }) {
+  useLanguage(); // JOB-178 (Q4-58): the sheet's own lines in the Helpr's language (jh.hired.*; the steps are jw.hired.*)
   const name = who?.name?.trim().split(/\s+/)[0] || null;
   const idCheckOn = useIdentityCheckOnStore();
   return (
     <WhatNextSheet
       open
       onClose={onClose}
-      title="You're hired"
-      lead={<>{name ? `${name} picked you. ` : null}<span data-payment-held="">{PAYMENT_HELD_SENTENCE}</span></>}
+      title={wordInLang("jh.hired.title", "You're hired")}
+      lead={<>{name ? <>{wordInLang("jh.hired.picked", `${name} picked you.`, { name })}{" "}</> : null}<span data-payment-held="">{heldSentence()}</span></>}
       steps={helprDaySteps(who, name, idCheckOn)}
-      primary={{ label: "Got it", acknowledge: true }}
+      primary={{ label: wordInLang("jp.wn.gotIt", "Got it"), acknowledge: true }}
     />
   );
 }
@@ -117,7 +132,7 @@ function helprDaySteps(who: PaymentHeldWho | null, name: string | null, idCheckO
     },
     {
       key: "otw",
-      label: wordInLang("jw.hired.otw", "Tap \"I'm on my way\" when you leave"),
+      label: wordInLang("jw.hired.otw", `Tap "I'm on my way" when you leave`),
       detail: idCheckOn
         ? wordInLang("jw.hired.otwDetailId", `It turns on ${hours} hours before the start, once your ID is checked. ${poster} sees you're coming.`, vars)
         : wordInLang("jw.hired.otwDetail", `It turns on ${hours} hours before the start. ${poster} sees you're coming.`, vars),
@@ -125,7 +140,7 @@ function helprDaySteps(who: PaymentHeldWho | null, name: string | null, idCheckO
     },
     {
       key: "arrived",
-      label: wordInLang("jw.hired.arrived", "Tap \"I've arrived\""),
+      label: wordInLang("jw.hired.arrived", `Tap "I've arrived"`),
       detail: wordInLang("jw.hired.arrivedDetail", `${poster} confirms it, unless your location already did.`, vars),
       state: "later" as const,
     },

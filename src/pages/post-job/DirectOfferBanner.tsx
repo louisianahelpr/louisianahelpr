@@ -11,6 +11,12 @@ import { X, UserCheck } from "lucide-react";
 import { OFFER_RESPONSE_WINDOWS, offerWindowLabel } from "@/lib/offerResponseWindow";
 import { formatName } from "@/lib/utils";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
+
+/** "24 hours" / "24 horas": the window in the poster's language (the Hire sheet's own words, jp.hire.hour1 / hoursN). */
+function windowWords(hours: number): string {
+  return hours === 1 ? wordInLang("jp.hire.hour1", offerWindowLabel(1)) : wordInLang("jp.hire.hoursN", offerWindowLabel(hours), { n: hours });
+}
 
 interface DirectOfferBannerProps {
   offerToHelperName: string;
@@ -44,6 +50,8 @@ export function DirectOfferBanner({
   // "this Helpr" (audit 11-21, P2: it read "this H." when the name was formatted twice, and "your saved Helpr" was
   // wrong for an offer from a public profile the poster never saved).
   const name = formatName(offerToHelperName, "this Helpr");
+  // JOB-178 (fix queue 1203 Q4-58): the whole banner in the poster's language, not a Spanish title over English lines.
+  useLanguage();
   return (
     // Spec v2 rebuild (audit 2026-10-21): the one card, sentence case. It was a
     // thick olive-bordered tinted box titled "Direct Offer to …".
@@ -57,8 +65,7 @@ export function DirectOfferBanner({
             {wordInLang("pub.offerBanner.title", `Offering this job to ${name}`, { name })}
           </p>
           <p className="text-ds-13 text-muted-foreground">
-            They'll have {offerWindowLabel(responseHours)} to accept before this job
-            opens to all Helprs.
+            {wordInLang("pub.offerBanner.body", `They'll have ${windowWords(responseHours)} to accept before this job opens to all Helprs.`, { window: windowWords(responseHours) })}
           </p>
         </div>
         <Button
@@ -67,7 +74,8 @@ export function DirectOfferBanner({
           size="icon"
           onClick={onCancel}
           className="ctl-exit h-10 w-10 shrink-0"
-          aria-label="Cancel direct offer"
+          // JOB-182: the one name for it, "offer ... a job" (Jobs small call Q22).
+          aria-label={wordInLang("pub.offerBanner.cancel", `Stop offering this job to ${name}`, { name })}
         >
           <X className="w-4 h-4" />
         </Button>
@@ -78,7 +86,7 @@ export function DirectOfferBanner({
           htmlFor="direct-offer-window"
           className="text-ds-13 text-muted-foreground shrink-0"
         >
-          First look for
+          {wordInLang("pub.offerBanner.firstLook", "First look for")}
         </Label>
         <Select
           value={String(responseHours)}
@@ -90,7 +98,7 @@ export function DirectOfferBanner({
           <SelectContent>
             {OFFER_RESPONSE_WINDOWS.map((o) => (
               <SelectItem key={o.value} value={o.value}>
-                {o.label}
+                {windowWords(Number(o.value))}
               </SelectItem>
             ))}
           </SelectContent>

@@ -53,6 +53,9 @@ const NEVER_ENDS_IN_A_PERIOD: Record<string, string> = {
   "src/lib/i18n/enDeclDeliver.ts::{who}.": "ddw.q462.endCollected*/endFault* (FTU-1274, Q4-62): customerEndLine's who is helpr_task_view's helpr_first_name (a first name only) or ddw.yourHelpr (\"Your Helpr\"), never a First L. name",
   "src/lib/declutter/deliveryCustomerEndLine.ts::${who}.": "the English of the same ddw.q462.endCollected* lines, inlined for wordInLang (land #5225 bundle fix): who is helpr_task_view's helpr_first_name (a first name only) or ddw.yourHelpr (\"Your Helpr\"), never a First L. name",
   "src/lib/i18n/esDeclDeliver.ts::{who}.":"the same ddw.q462 end lines in Spanish: the Helpr's first name only, or ddw.yourHelpr (\"Su Helpr\")",
+  "src/pages/jobs/appliedJobCard/OfferedActions.tsx::${posterInSentence}.": "JOB-178 (fix queue 1203 Q4-58): the Decline confirm's name is the poster's first word with any trailing . ! ? removed (posterInSentence), so the sentence's own period is the only one",
+  "src/lib/i18n/enJobsHelpr.ts::{name}.": "jh.offer.directGoesBack (JOB-178): drawn only by OfferedActions.tsx with { name: posterInSentence }, a first word whose trailing period is removed",
+  "src/lib/i18n/esJobsHelpr.ts::{name}.": "the same jh.offer.directGoesBack in Spanish, with the same posterInSentence",
   "src/lib/i18n/esDeclRefund.ts::{who}.": "drt.droppedToast in Spanish (Q3-42): DeclutterReturnBuyer's who is useOrderOtherPerson().who, the other person's first word only or their role (\"the seller\"), never a First L. name",
 };
 

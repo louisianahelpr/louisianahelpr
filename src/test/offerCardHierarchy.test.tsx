@@ -33,8 +33,8 @@
  * @mutate src/pages/jobs/AppliedJobCard.tsx | hideStatus={isOffered} | hideStatus={false}
  * @mutate src/pages/jobs/AppliedJobCard.tsx | {isOffered && isExpanded && ( | {false && (
  * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx |       {!isExpired && acceptPending && ( |       {false && (
- * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | const acceptLabel = busy && pressed === "accept" ? "Accepting…" : acceptPending ? "Finish accepting" : "Accept job"; | const acceptLabel = busy && pressed === "accept" ? "Accepting…" : acceptPending ? "Finish Stripe Setup" : "Accept job";
- * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | { id: "answer", at: deadline, text: "left to answer", expiredText: "Response deadline expired" }, |
+ * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | : acceptPending ? wordInLang("jh.offer.finishAccepting", "Finish accepting") | : acceptPending ? wordInLang("jh.offer.finishAccepting", "Finish Stripe Setup")
+ * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | { id: "answer", at: deadline, text: "left to answer", expiredText: wordInLang("jh.offer.deadlinePassed", "Response deadline expired") }, |
  * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx |             startClock,\n          ]}\n          note={\n            hardDeadline |           ]}\n          note={\n            hardDeadline
  * @mutate src/pages/posts/postedJobCard/PostedHelperTile.tsx |       eyebrow={offerUnanswered ? "Offered to" : "Helpr"} |       eyebrow="Helpr"
  * @mutate src/pages/posts/postedJobCard/posterOfferClocks.ts |   const answerDeadline = offerUnanswered ? posterDeadline("unconfirmed", job) : null; |   const answerDeadline = null;

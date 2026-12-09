@@ -17,9 +17,9 @@
       "toast.warning": 28
     },
     "copyPiecesByForm": {
-      "literal": 416,
+      "literal": 413,
       "template": 89,
-      "dynamic": 906,
+      "dynamic": 909,
       "jsx": 0
     }
   },
@@ -2887,7 +2887,7 @@
     },
     {
       "file": "src/components/admin/AdminStalledJobs.tsx",
-      "line": 182,
+      "line": 187,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -2897,7 +2897,7 @@
     },
     {
       "file": "src/components/admin/AdminStalledJobs.tsx",
-      "line": 194,
+      "line": 199,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -2907,19 +2907,19 @@
     },
     {
       "file": "src/components/admin/AdminStalledJobs.tsx",
-      "line": 201,
+      "line": 206,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
-        "text": "notTold === 0 ? \"Marked reviewed. Both sides were messaged. The escrow is untouched.\" : \"Marked reviewed, but not everyone could be messaged. Message them from the links below.\"",
+        "text": "notTold === 0 ? \"Marked reviewed. Both sides were messaged. The escrow is untouched.\" : `Marked reviewed, but not everyone could be messaged.${notToldWhy.current ? ` ${notToldWhy.current}` : \"\"} Message them from the links below.`",
         "branches": [
           {
             "form": "literal",
             "text": "Marked reviewed. Both sides were messaged. The escrow is untouched."
           },
           {
-            "form": "literal",
-            "text": "Marked reviewed, but not everyone could be messaged. Message them from the links below."
+            "form": "template",
+            "text": "Marked reviewed, but not everyone could be messaged.${notToldWhy.current ? ` ${notToldWhy.current}` : \"\"} Message them from the links below."
           }
         ]
       },
@@ -2927,7 +2927,7 @@
     },
     {
       "file": "src/components/admin/AdminStalledJobs.tsx",
-      "line": 210,
+      "line": 215,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15571,7 +15571,7 @@
     },
     {
       "file": "src/components/shops/ShopHandoverActions.tsx",
-      "line": 103,
+      "line": 105,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15581,17 +15581,34 @@
     },
     {
       "file": "src/components/shops/ShopHandoverActions.tsx",
-      "line": 109,
+      "line": 111,
       "kind": "toast.success",
       "title": {
-        "form": "literal",
-        "text": "Marked ready. The buyer is told."
+        "form": "dynamic",
+        "text": "tr(\"sho.ho.readyToast\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
       },
       "renders": false
     },
     {
       "file": "src/components/shops/ShopHandoverActions.tsx",
-      "line": 115,
+      "line": 117,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -15601,27 +15618,61 @@
     },
     {
       "file": "src/components/shops/ShopHandoverActions.tsx",
-      "line": 124,
+      "line": 126,
       "kind": "toast.success",
       "title": {
-        "form": "literal",
-        "text": "Thanks. The order is done."
+        "form": "dynamic",
+        "text": "tr(\"sho.ho.doneToast\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
       },
       "renders": false
     },
     {
       "file": "src/components/shops/ShopHandoverActions.tsx",
-      "line": 133,
+      "line": 135,
       "kind": "toast.success",
       "title": {
-        "form": "literal",
-        "text": "Reported. Louisiana Helpr looks at it before anyone is paid."
+        "form": "dynamic",
+        "text": "tr(\"sho.ho.reportedToast\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
       },
       "renders": false
     },
     {
       "file": "src/components/shops/ShopHandoverActions.tsx",
-      "line": 148,
+      "line": 150,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16356,7 +16407,7 @@
     },
     {
       "file": "src/components/shops/ShopTalk.tsx",
-      "line": 189,
+      "line": 193,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -16383,7 +16434,7 @@
     },
     {
       "file": "src/components/shops/ShopTalk.tsx",
-      "line": 193,
+      "line": 197,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

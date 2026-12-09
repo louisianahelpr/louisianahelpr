@@ -144,9 +144,17 @@ describe("deferred complete-profile (owner 11-14)", () => {
     expect(routes.length).toBeGreaterThan(30); // 35 protected routes in App.tsx, 2026-11-14
     const sample = (p: string) => p.replace(/:[A-Za-z]+/g, "x").replace(/\*$/, "x");
     const asked = routes.filter((m) => !!m[2]).map((m) => m[1]).sort();
-    const named = routes.filter((m) => isCommitmentPath(sample(m[1]))).map((m) => m[1]).sort();
+    // FTU-0886: these two ask it inside the page, past ShopsGate, so a closed Shops shows Coming soon first.
+    const IN_PAGE = { "/shops/dashboard": "src/pages/shops/ShopDashboardPage.tsx", "/shops/mine": "src/pages/shops/ShopEditPage.tsx" } as Record<string, string>;
+    const named = routes.filter((m) => isCommitmentPath(sample(m[1])) && !IN_PAGE[m[1]]).map((m) => m[1]).sort();
     expect(asked.length).toBeGreaterThan(5);
     expect(asked).toEqual(named);
+    for (const [path, file] of Object.entries(IN_PAGE)) {
+      expect(routes.some((m) => m[1] === path), path).toBe(true);
+      const page = readFileSync(file, "utf8");
+      expect(page.indexOf("<FullProfileGate>"), file).toBeGreaterThan(page.indexOf("<ShopsGate"));
+      expect(page.indexOf("<ShopsGate"), file).toBeGreaterThan(-1);
+    }
   });
 
   it("isCommitmentPath names the commitment routes and nothing else", () => {

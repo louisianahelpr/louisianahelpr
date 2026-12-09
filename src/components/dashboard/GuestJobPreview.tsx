@@ -33,6 +33,7 @@ import { parishForTown, parishLabel } from "@/lib/parishes";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { jobDayLabel } from "@/lib/jobDateWindow";
 import { FLEXIBLE_TIME_LABEL, jobStartTimeLabel } from "@/lib/jobDate";
+import { GuestSaveJobButton } from "@/components/dashboard/GuestSaveJobButton";
 
 /**
  * The only fields this preview reads. The guest's job read selects exactly these (plus status and expiry). The
@@ -138,8 +139,6 @@ export function GuestJobPreview({ job, onClose, onSignUp }: {
   onClose: () => void;
   /** Sign up carrying this job (signupUrlFor(`/jobs/<id>`)), so the job is waiting after sign-up. */
   onSignUp: (jobId: string) => void;
-  /** F268a: a member opening a shared link logs in and comes back to the job (guestLogInUrl). */
-  onLogIn?: (jobId: string) => void;
 }) {
   // FTU-1691: a guest loses the platform setup fee from the take-home, the same figure they see after joining (useJobTakeHomeFeeDollars).
   const facts = guestJobFacts(job, useJobTakeHomeFeeDollars());
@@ -164,6 +163,8 @@ export function GuestJobPreview({ job, onClose, onSignUp }: {
         </p>
         {/* No "Not now": the sheet's X closes it (owner 10-31, every sheet has the X). */}
         <DialogFooter>
+          {/* JOB-012: the guest's save, beside the one sign-up action (it signs up too, keeping the job saved). */}
+          <GuestSaveJobButton jobId={job.id} />
           <DialogPrimaryAction onClick={() => onSignUp(job.id)}>{wordInLang("pub.job.signUpApply", "Sign up to apply")}</DialogPrimaryAction>
         </DialogFooter>
         {/* Polish audit 11-27 #5: one sign-up action per sheet. "Already a member? Log in" is gone; the header's Log in

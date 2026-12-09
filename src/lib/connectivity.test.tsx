@@ -22,7 +22,7 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn(), installGlobalErrorHandlers: vi.fn() }));
 
-const BANNER = /You're offline\. Reconnect to load anything new\./;
+const BANNER = /You’re offline\. Anything you send or post won’t go through until you reconnect\./; // FTU-1129
 
 function setNavigatorOnline(value: boolean) {
   Object.defineProperty(window.navigator, "onLine", { configurable: true, get: () => value });

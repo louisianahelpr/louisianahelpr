@@ -3,7 +3,7 @@
  * Same money meaning, same amounts; an English member reads the old words, word for word. The source is checked by
  * spanishScreensUseDictionary (CONVERTED).
  *
- * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx |   if (c.at) return t(c.severalDates ? "mt.firstReaches" : "mt.reaches", { day: walletDay(c.at) }); |   if (c.at) return `Reaches your wallet ${walletDay(c.at)}`;
+ * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx |   if (c.at) return t(c.severalDates ? "mt.firstReaches" : "mt.reaches", { day: walletDay(c.at) }); |   if (c.at) return `In your Stripe balance ${walletDay(c.at)}, then your bank within 2 business days`;
  * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx | const walletDay = (iso: string) => new Date(iso).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", | const walletDay = (iso: string) => new Date(iso).toLocaleDateString("en-US",
  * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx |     label: h.jobs === 1 ? t("mt.heldForOneJob") : t("mt.heldForJobs", { n: h.jobs }), |     label: `Held for ${h.jobs} jobs`,
  */
@@ -45,7 +45,7 @@ describe("the money tiles follow the member's language (F260q)", () => {
   it("English: the old words", () => {
     show();
     expect(screen.getByText("Coming to you")).toBeTruthy();
-    expect(screen.getByText("Reaches your wallet Fri, Oct 23")).toBeTruthy();
+    expect(screen.getByText("In your Stripe balance Fri, Oct 23, then your bank within 2 business days")).toBeTruthy();
     expect(screen.getByText("Held for 2 jobs")).toBeTruthy();
   });
 
@@ -54,9 +54,9 @@ describe("the money tiles follow the member's language (F260q)", () => {
     await ensureLangLoaded();
     show();
     expect(screen.getByText("Por recibir")).toBeTruthy();
-    expect(screen.getByText(/^Llega a su billetera el vie, 23 (de )?oct/)).toBeTruthy();
+    expect(screen.getByText(/^En su saldo de Stripe el vie, 23 (de )?oct/)).toBeTruthy();
     expect(screen.getByText("Retenido para 2 trabajos")).toBeTruthy();
     expect(document.body.textContent).toContain("$96.55");
-    expect(document.body.textContent).not.toMatch(/Coming to you|Held for|Reaches/);
+    expect(document.body.textContent).not.toMatch(/Coming to you|Held for|Reaches|Stripe balance/);
   });
 });

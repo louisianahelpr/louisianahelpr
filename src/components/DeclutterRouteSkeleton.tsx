@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { RouteWaitNotice } from "@/components/RouteWaitNotice";
 import { DeclutterHomeSkeleton } from "@/components/declutter/DeclutterSkeletons";
 
 /**
@@ -15,6 +16,8 @@ export default function DeclutterRouteSkeleton({ guestJoin }: { guestJoin?: Reac
   return (
     <div role="status" aria-live="polite" aria-busy="true" data-testid="declutter-route-skeleton">
       <span className="sr-only">Loading Declutter…</span>
+        {/* FTU-1128: the same slow / offline / too-long stages every route skeleton shows (RouteWaitNotice). */}
+        <RouteWaitNotice />
       <DeclutterHomeSkeleton guestJoin={guestJoin} />
     </div>
   );

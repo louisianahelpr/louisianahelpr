@@ -441,6 +441,8 @@ export function ChatComposer({
               // JOB-537: the job-step chips are for the Helpr hired on this job (not one only offered it), on its day.
               hiredHelpr={!!activeConvo.viewerIsAssignedHelper && !activeConvo.viewerIsOfferedHelper && !activeConvo.viewerIsPoster}
               jobDateNeeded={activeConvo.jobDateNeeded}
+              // FTU-0463: the poster's door and address chips only for the hired Helpr.
+              otherIsHired={!!activeConvo.otherIsHiredHelper}
               // NOT `wrap`: the attach ("+") sheet these render in is a fixed
               // `w-[300px]` popover (AttachSourceSheet), not a roomy surface —
               // `wrap` there was overflowing into 3+ rows of chips. The

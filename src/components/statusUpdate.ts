@@ -120,7 +120,7 @@ export function statusUpdate(d: StatusUpdateDeps) {
     // a fix"). It no longer changes WHETHER they check in. Every other step
     // proceeds either way, so it only needs the coordinates.
     const locOutcome = newStatus === "arrived" ? await getLocationOutcome() : null;
-    const loc = locOutcome ? ("error" in locOutcome ? null : locOutcome) : await getLocation();
+    const loc = locOutcome ? ("error" in locOutcome ? null : locOutcome) : await getLocation(newStatus === "on_the_way" ? "en_route" : "location");
 
     // "MARK ARRIVED" ALWAYS RECORDS THE CHECK-IN. LOCATION IS EVIDENCE, NOT A
     // DOOR.

@@ -132,7 +132,7 @@ describe("2. phone Home keeps the H logo (owner 2026-10-20 08:30Z), never the wo
     const logo = bar.firstElementChild as HTMLElement;
     expect(logo.querySelector("img")).not.toBeNull();
     expect(logo.textContent ?? "").not.toMatch(/Helpr/);
-    expect([...bar.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"))).toEqual(["Inbox", "Profile, TP"]); // the Inbox (owner 11-15); the avatar's initials are in its name (WCAG 2.5.3, Q1816)
+    expect([...bar.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"))).toEqual(["Inbox", "You, TP"]); // the Inbox (owner 11-15); the avatar's initials are in its name (WCAG 2.5.3, Q1816)
   });
 
   it("desktop Home: no bar (the left sidebar carries the H logo)", () => {

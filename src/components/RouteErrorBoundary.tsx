@@ -24,14 +24,15 @@ import { useLanguage } from "@/lib/i18n/language";
 // Inline SVGs instead of lucide-react so these class components (statically
 // imported in App.tsx) don't pull the entire lucide chunk onto the critical
 // initial load path. Paths match lucide v1.x TriangleAlert, RefreshCw, House.
+// ErrorBoundary draws the same two (exported, one copy on boot).
 interface IconProps { className?: string }
-const AlertTriangle = ({ className }: IconProps) => (
+export const AlertTriangle = ({ className }: IconProps) => (
   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={ICON_STROKE_PX} strokeLinecap="round" strokeLinejoin="round" className={className}>
     <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" vectorEffect="non-scaling-stroke" />
     <path d="M12 9v4" vectorEffect="non-scaling-stroke" /><path d="M12 17h.01" vectorEffect="non-scaling-stroke" />
   </svg>
 );
-const RefreshCw = ({ className }: IconProps) => (
+export const RefreshCw = ({ className }: IconProps) => (
   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={ICON_STROKE_PX} strokeLinecap="round" strokeLinejoin="round" className={className}>
     <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" vectorEffect="non-scaling-stroke" />
     <path d="M21 3v5h-5" vectorEffect="non-scaling-stroke" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" vectorEffect="non-scaling-stroke" />
@@ -345,7 +346,7 @@ const RouteErrorBoundary = ({ children }: RouteErrorBoundaryProps) => {
   // FTU-1607: a member's home is /home (no hop through MarketingRedirect). When home itself crashed, navigating to the
   // same path changes nothing (the error only clears on a new pathname), so load it fresh.
   const target = signedIn ? "/home" : "/";
-  const onGoHome = () => (location.pathname === target ? window.location.assign(target) : navigate(target));
+  const onGoHome = () => (location.pathname !== target ? navigate(target) : signedIn ? window.location.assign("/home") : window.location.assign("/"));
   return (
     <RouteErrorBoundaryInner
       pathname={location.pathname}

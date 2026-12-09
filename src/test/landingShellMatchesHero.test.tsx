@@ -60,14 +60,29 @@ const showScript = (html: string) =>
 
 describe("the guest landing's HTML-drawn first screen is the app's own hero (B100)", () => {
   it("index.html's block is byte-for-byte what React renders for a guest on /", () => {
-    const want = scopeShellIds(rendered(), "landing");
-    let html = readFileSync(INDEX, "utf8");
-    if (process.env.LH_WRITE_LANDING_SHELL === "1") {
-      html = html.slice(0, html.indexOf(START) + START.length) + want + html.slice(html.indexOf(END));
-      writeFileSync(INDEX, html);
+    // V-052 (fix queue 12-3 Q3-04): Dec 1 to 25 the top bar adds a dated "25 Days" link from lg up, which a static file
+    // cannot carry. The block is the bar of every other day, byte for byte; on those days React's bar differs from it by
+    // that one link only (below lg it is hidden, so nothing moves there).
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date(2026, 10, 30, 12));
+      const want = scopeShellIds(rendered(), "landing");
+      let html = readFileSync(INDEX, "utf8");
+      if (process.env.LH_WRITE_LANDING_SHELL === "1") {
+        html = html.slice(0, html.indexOf(START) + START.length) + want + html.slice(html.indexOf(END));
+        writeFileSync(INDEX, html);
+      }
+      expect(block(html)).toBe(want);
+      expect(want.length).toBeGreaterThan(1000);
+      vi.setSystemTime(new Date(2026, 11, 8, 12));
+      const december = scopeShellIds(rendered(), "landing");
+      const link = /<a [^>]*data-testid="nav-25days"[^>]*>[^<]*<\/a>/.exec(december);
+      expect(link?.[0], "the dated 25 Days link").toContain('href="/25days"');
+      expect(link?.[0]).toMatch(/class="[^"]* hidden lg:inline-flex /);
+      expect(december.replace(link![0], "")).toBe(want);
+    } finally {
+      vi.useRealTimers();
     }
-    expect(block(html)).toBe(want);
-    expect(want.length).toBeGreaterThan(1000);
   });
 
   it("carries the LOCKED hero copy, font and colours (CLAUDE.md)", () => {

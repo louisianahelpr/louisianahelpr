@@ -38,7 +38,8 @@ import { installLargeTitles } from "@/lib/largeTitles";
 import { InlineListSearch } from "@/components/sections/InlineListSearch";
 import { nearestOf } from "@/components/declutter/DeclutterItemRows";
 import { StickyActionBar } from "@/components/ui/StickyActionBar";
-import { SAVE_ITEM_REASON, SAVE_ITEM_SIGNUP_SUBTITLE, signupSubtitle } from "@/lib/jobIntent";
+import { SAVE_ITEM_REASON, signupSubtitle } from "@/lib/jobIntent";
+import { enSignupWhy } from "@/lib/i18n/enSignupWhy";
 import { blankComments } from "@/test/helpers/blankNonCode";
 
 const SRC = resolve(__dirname, "..");
@@ -275,8 +276,8 @@ describe("F052: a guest sees the heart and count on every card; pressing it open
   });
   // FTU-0160 (12-03): the item the guest tapped is saved for them after sign-up, so the line says so.
   it("sign-up says why: 'Sign up and we'll save it for you.'", () => {
-    expect(signupSubtitle(SAVE_ITEM_REASON, "/declutter")).toBe(SAVE_ITEM_SIGNUP_SUBTITLE);
-    expect(SAVE_ITEM_SIGNUP_SUBTITLE).toMatch(/^Sign up and we'll save it for you\./);
+    expect(signupSubtitle(SAVE_ITEM_REASON, "/declutter")).toBe(enSignupWhy["signup.saveItemSubtitle"]);
+    expect(enSignupWhy["signup.saveItemSubtitle"]).toMatch(/^Sign up and we'll save it for you\./);
   });
   it("Browse hands a guest's cards the heart (a member keeps the real save)", () => {
     const browse = blankComments(readFileSync(join(SRC, "components/declutter/DeclutterBrowseView.tsx"), "utf8"));

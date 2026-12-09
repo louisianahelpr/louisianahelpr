@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { APP_STORE_URL, APP_STORE_LISTING_LIVE } from "@/lib/appStore";
 import { useVersionCheck } from "@/hooks/useVersionCheck";
 import { useLanguage } from "@/lib/i18n/language";
+import { loadModule } from "@/lib/loadModule";
 
 /**
  * ForceUpdateGate — "Update Helpr to continue", the one lever that works while
@@ -31,8 +32,9 @@ import { useLanguage } from "@/lib/i18n/language";
  * update — becomes a support call with nothing to say. So the screen carries
  * three things a person can actually use:
  *   · the App Store link (the primary, glossy action);
- *   · the support address, as a mailto with the diagnosis pre-filled, so the
- *     first reply does not have to be "what version are you on?";
+ *   · Contact support, the website's support form with the diagnosis in the
+ *     subject (FTU-1624: a mailto does nothing in the app), so the first reply
+ *     does not have to be "what version are you on?", and the address as text;
  *   · the two numbers themselves, in plain text, because the user may be
  *     reading them out over the phone.
  * There is deliberately no "continue anyway" — the owner asked for a hard
@@ -59,15 +61,13 @@ export function ForceUpdateGate({ children }: { children: React.ReactNode }) {
   // FTU-1582: the dark-iron H vanishes on charcoal, as #boot-loader knows.
   const darkTheme = typeof document !== "undefined" && document.documentElement.getAttribute("data-theme") === "dark";
 
-  const supportSubject = encodeURIComponent("Helpr update required");
-  const supportBody = encodeURIComponent(
-    `I’m being asked to update Louisiana Helpr and need help.\n\n` +
-      `Installed build: ${installedBuild ?? "unknown"}\n` +
-      (reason === "compat" && compat
-        ? `Data version: ${compat.epoch} (requires ${compat.floor})\n\n`
-        : `Required build: ${requiredBuild}\n\n`) +
-      `What’s happening:\n`,
+  // FTU-1624: the support form on the website (topic "other", supportTopics.ts), with the numbers support needs in
+  // the subject; the diagnosis line below shows them too.
+  const supportSubject = encodeURIComponent(
+    `Helpr update required (build ${installedBuild ?? "unknown"}, ` +
+      (reason === "compat" && compat ? `data ${compat.epoch} needs ${compat.floor})` : `needs ${requiredBuild})`),
   );
+  const supportUrl = `https://www.louisianahelpr.com/support?topic=other&subject=${supportSubject}`;
 
   return (
     // bg-premium-page is a CLASS, not a design token — there is no
@@ -139,18 +139,30 @@ export function ForceUpdateGate({ children }: { children: React.ReactNode }) {
             </Button>
           )}
 
+          {/* FTU-1624/FTU-1138: this screen only shows in the app, where a mailto does nothing. A full-size button opens
+              the support form in an in-app browser sheet (Browser.open, so the /support universal link cannot route
+              back into this blocked app). The address stays as plain text anyone can copy. */}
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="w-full"
+            data-force-update-support=""
+            onClick={async () => {
+              const m = await loadModule(() => import("@/lib/openExternalUrl"));
+              return m ? m.openExternalUrl(supportUrl) : undefined;
+            }}
+          >
+            {t("update.contactSupport")}
+          </Button>
           <p
             className="text-center font-sans text-ds-12"
             style={{ color: "hsl(var(--olivewood) / 0.8)" }}
           >
             {t("update.cantUpdate")}{" "}
-            <a
-              href={`mailto:admin@louisianahelpr.com?subject=${supportSubject}&body=${supportBody}`}
-              className="underline underline-offset-2 transition-colors hover:opacity-80"
-              style={{ color: "hsl(var(--ink-deep))" }}
-            >
+            <span className="select-text" style={{ color: "hsl(var(--ink-deep))" }}>
               admin@louisianahelpr.com
-            </a>
+            </span>
           </p>
 
           {/* The numbers, in plain readable text. Not debug output — this is
@@ -160,7 +172,7 @@ export function ForceUpdateGate({ children }: { children: React.ReactNode }) {
             className="text-center font-mono text-ds-11 tabular-nums"
             style={{ color: "hsl(var(--olivewood) / 0.8)" }}
           >
-            {diagnosis}
+            {t("update.forSupport", { diagnosis })}
           </p>
         </div>
       </div>

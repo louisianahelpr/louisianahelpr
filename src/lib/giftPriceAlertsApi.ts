@@ -144,4 +144,27 @@ export const ALERT_WORDS = {
   needConsent: PRICE_ALERT_RPC_ERROR_COPY.gift_price_alert_subscribe.no_consent,
   badEmail: PRICE_ALERT_RPC_ERROR_COPY.gift_price_alert_subscribe.bad_email,
   failed: FAILED_WORDS,
+  /** FTU-1046 / FTU-1518 (fix queue 1203 Q4-50): from Dec 15 (Louisiana) the Dec 10-14 reminder is not coming. */
+  leadNoReminder: "Email me if any of these drop in price.",
+  consentNoReminder: "Yes, email me about price drops on my saved gifts.",
+  /** FTU-1024 (Q4-50): how to turn alerts off, under "Alerts are on". */
+  stop: "To stop, use the Stop price alerts link in any alert email.",
 } as const;
+
+/**
+ * Whether a sign-up now still gets the before-Dec-15 reminder (reminderDue in _shared/giftPriceAlerts.ts sends it on
+ * the Louisiana date Dec 10-14; a sign-up is deleted Feb 1, so one made in January never sees a December).
+ */
+export function reminderAhead(now: Date = new Date()): boolean {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", month: "numeric", day: "numeric" }).formatToParts(now);
+  const get = (t: string) => Number(parts.find((x) => x.type === t)?.value);
+  const m = get("month");
+  return m !== 1 && !(m === 12 && get("day") >= 15);
+}
+
+/** The card's lead and consent words for `now`: the reminder clause only while it is still ahead (FTU-1046). */
+export function alertPromise(now: Date = new Date()): { lead: string; consent: string } {
+  return reminderAhead(now)
+    ? { lead: ALERT_WORDS.lead, consent: ALERT_WORDS.consent }
+    : { lead: ALERT_WORDS.leadNoReminder, consent: ALERT_WORDS.consentNoReminder };
+}

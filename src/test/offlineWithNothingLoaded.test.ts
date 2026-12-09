@@ -19,7 +19,7 @@
 // @mutate src/pages/home/DashboardGuest.tsx | {phase === "offline-empty" ? ( | {false ? (
 // @mutate src/lib/feedPhase.ts |   if (s.phase === "offline-empty" && s.hasUser) return false;\n | \n
 // @mutate src/hooks/useDashboardData.ts |   const loading = dashboardLoading({ |   const loading = !profile \|\| dashboardLoading({
-// @mutate src/components/OfflineBanner.tsx | You're offline. Reconnect to load anything new. | You're offline. Showing the last data we have.
+// @mutate src/components/OfflineBanner.tsx | You’re offline. Anything you send or post won’t go through until you reconnect. | You're offline. Showing the last data we have.
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -57,7 +57,7 @@ describe("the guest feed and the banner use it", () => {
   });
   it("the global offline banner promises nothing a screen may not have", () => {
     const src = code("src/components/OfflineBanner.tsx");
-    expect(src).toMatch(/You're offline\. Reconnect to load anything new\./);
+    expect(src).toMatch(/You’re offline\. Anything you send or post won’t go through until you reconnect\./); // FTU-1129
     expect(src).not.toMatch(/last data we have/);
   });
 });

@@ -241,6 +241,16 @@ const CONVERTED = [
   "src/components/declutter/DeclutterHandoverSheets.tsx",
   "src/components/declutter/OrderTalkPhotoParts.tsx",
   "src/components/declutter/OrdersUpdating.tsx",
+  // JOB-345 (fix queue Q4-71): the rest of the money surfaces, the owed line, the 1099-K banner and the hire prompt.
+  "src/components/money/FeesOwedLine.tsx",
+  "src/components/profile/earningsTab/ThresholdBanner.tsx",
+  "src/components/profile/earningsTab/EarningsToolsMenu.tsx",
+  "src/components/payouts/HiredPayoutSetupDialog.tsx",
+  "src/components/payouts/PayoutSetupJobNotice.tsx",
+  "src/hooks/useStartPayoutSetup.ts",
+  // Q4-71 review (JOB-345): the tax export's dialog and files, and the payout account card.
+  "src/components/EarningsExport.tsx",
+  "src/components/PayoutSetupForm.tsx",
 ];
 
 /** Exact literals that are not member-facing words, per file. */
@@ -301,6 +311,8 @@ const ALLOWED: Record<string, string[]> = {
   "src/components/shops/ShopOrderRefundLine.tsx": ["America/Chicago"],
   // SHO-511: WEEKDAYS are list keys and indexes (each day shows as t("shb.day.N")); SHOPS_OPENS_SOON_BODY is the English
   // the tests compare (the screen shows t("shb.soonBody")).
+  // Q4-71 review: the error reports' source tags, never shown.
+  "src/components/PayoutSetupForm.tsx": ["PayoutSetupForm.onboard", "PayoutSetupForm.completedTrack"],
   "src/components/shops/shopsUi.tsx": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
     "Local shops open here soon. Until then, hire help in Jobs or buy and sell in Declutter."],
 };

@@ -12,7 +12,7 @@ import { formatShortDate } from "@/lib/format";
 const SOON_MS = 30 * 24 * 60 * 60 * 1000;
 
 /** True when `iso` is in the future and no more than 30 days away. */
-export function expiresSoon(iso: string | null, now: number = Date.now()): boolean {
+function expiresSoon(iso: string | null, now: number = Date.now()): boolean {
   if (!iso) return false;
   const at = new Date(iso).getTime();
   if (Number.isNaN(at)) return false;

@@ -241,12 +241,16 @@ export const RPC_ERROR_COPY = {
     helper_not_confirmed: "Accept your spot first, then mark yourself on the way.",
     // JOB-498 (20261206175918): the single job's window, 2 hours before the start.
     on_the_way_too_early: "I'm on my way turns on 2 hours before the job starts.",
+    // FTU-0743 (audit 12-03): the ID check opens its sheet (crewLifecycle.ts); the toast says the same, not "try again".
+    identity_required_to_start: "Verify your ID with Stripe first. It takes about 2 minutes, once.",
   },
   rpc_group_member_mark_arrival: {
     not_authenticated: "Sign in again to check in.",
     not_on_this_crew: NO_LONGER_BOOKED_STATUS,
     job_not_active: "You can check in once the job is booked. At the start time it goes ahead with whoever's on the crew.",
     helper_not_confirmed: "Accept your spot first, then check in.",
+    // FTU-0743 (audit 12-03): the ID check opens its sheet (crewLifecycle.ts); the toast says the same, not "try again".
+    identity_required_to_start: "Verify your ID with Stripe first. It takes about 2 minutes, once.",
   },
   rpc_group_member_mark_done: {
     not_authenticated: "Sign in again to mark your part done.",
@@ -581,6 +585,14 @@ export const RPC_ERROR_COPY = {
     dispute_refile_cooldown: "You withdrew a dispute on this job recently. Wait before filing again: 10 minutes after your first withdrawal, an hour after the second, a full day after that. Or message the other party.",
   },
   // JobTracking — "I'm on my way" and arrival check-in.
+  // JOB-610 (Q4-61, 20261209214119): RunningLateSheet's "Tell <name>".
+  helper_running_late: {
+    not_authenticated: "You're signed out. Sign in and try again.",
+    invalid_minutes: "Pick 10, 20 or 30 minutes and try again.",
+    not_your_job: NO_LONGER_BOOKED_STATUS,
+    job_not_active: JOB_NOT_ACTIVE_STATUS,
+    no_poster: "The person who posted this job closed their account, so there's nobody to tell.",
+  },
   helper_mark_on_the_way: {
     job_not_found: JOB_GONE,
     not_the_assigned_helper: NO_LONGER_BOOKED_STATUS,
@@ -801,6 +813,11 @@ export const RPC_ERROR_COPY = {
   },
   // Deep audit #2 + #58 (20261028195840): the seller's pickup windows, for a listing or an order.
   declutter_item_pickup_windows: {
+    feature_disabled: DC.feature_disabled,
+    item_not_found: DC.item_not_found,
+    not_authenticated: DC.not_authenticated,
+  },
+  declutter_free_ask_weekdays: {
     feature_disabled: DC.feature_disabled,
     item_not_found: DC.item_not_found,
     not_authenticated: DC.not_authenticated,

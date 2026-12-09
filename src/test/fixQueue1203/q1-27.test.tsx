@@ -13,7 +13,7 @@
  * @mutate supabase/functions/_shared/purgeBuckets.ts |   "shop-digital",\n] as const; | ] as const;
  * @mutate scripts/lib/privacyJourney.mjs | "application-attachments", "shop-digital"]; | "application-attachments"];
  * @mutate supabase/migrations/20261206171832_shops_download_receipt_email.sql | 'Order cancelled by the shop',\n                       'Your download is ready') | 'Order cancelled by the shop')
- * @mutate supabase/migrations/20261209171447_q4_46_needs_you_return_and_no_show_reminders.sql |     WHEN p_type IN ('new_offers', 'shops_orders') AND p_title IN ('Answer the new order', 'Order drops soon') THEN 'needs_you' |     WHEN p_type = 'new_offers' AND p_title IN ('Answer the new order', 'Order drops soon') THEN 'needs_you'
+ * @mutate supabase/migrations/20261209214119_q4_61_running_late_reaches_the_poster.sql |     WHEN p_type IN ('new_offers', 'shops_orders') AND p_title IN ('Answer the new order', 'Order drops soon') THEN 'needs_you' |     WHEN p_type = 'new_offers' AND p_title IN ('Answer the new order', 'Order drops soon') THEN 'needs_you'
  * @mutate supabase/migrations/20261206172242_shops_accept_reminder_texts.sql |                      'declutter_offers', 'declutter_refunds', 'declutter_pickups', 'shops_orders')) |                      'declutter_offers', 'declutter_refunds', 'declutter_pickups'))
  * @mutate supabase/functions/_shared/smsPolicy.ts |   if (kind === "needs_you" && typeof link === "string" && SMS_FIXED_LINKS.has(link)) return link; |
  * @mutate supabase/functions/send-sms-notification/index.ts |       link: claim.link,\n |

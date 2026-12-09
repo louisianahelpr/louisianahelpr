@@ -813,7 +813,7 @@ describe("job page, the poster confirms the arrival here (F14)", () => {
 
 // Owner 2026-11-01: the on-the-way line and where the Helpr is sit ABOVE the tracker; Message and the card's options
 // share one row (none: Message alone; one: that action; two or more: More options); the Helpr's card sits above them.
-// @mutate src/pages/jobs/jobPage/JobPage.tsx |           {isPoster && !continueDay.row && !noShowLead && <OnTheWayNow job={job} helperFirst={helperFirst} trackingStatus={trackingStatus} />} |
+// @mutate src/pages/jobs/jobPage/JobPage.tsx |           {isPoster && (!continueDay.row \|\| continueDay.row.status === "set") && !noShowLead && <OnTheWayNow job={dayJob} helperFirst={helperFirst} trackingStatus={trackingStatus} back={!!continueDay.row} />} |
 // @mutate src/pages/jobs/jobPage/OnTheWayNow.tsx |   const mapped = p != null && (arrived ? p.status === "arrived" : p.status === "on_the_way") && |   const mapped = p != null &&
 // @mutate src/pages/jobs/jobPage/JobPageActionRow.tsx |     : others === 1 | : others === -1
 // @mutate src/pages/jobs/jobPage/posterPageActions.tsx |     const extras = [...(lead === msg ? [] : msg ? [msg] : []), ...pageExtras(), ...moreExtras]; |     const extras = [msg as RowAction, ...pageExtras(), ...moreExtras];
@@ -1667,7 +1667,7 @@ describe("the poster acts on the job page (LEAD-JOBPAGE-LAYOUT, owner 2026-10-31
     renderPage();
     const crew = document.querySelector("[data-job-crew]") as HTMLElement;
     expect(crew).toBeTruthy();
-    expect(crew.textContent).toContain("Your crew · 2 of 2 hired");
+    expect(crew.textContent).toContain("Your crew · 2 of 2 accepted"); // JOB-510: both members accepted their spot
     expect(crew.querySelectorAll("[data-crew-member]").length).toBe(2);
     expect(screen.getByRole("button", { name: /Confirm Ann B\.'s work/ })).toBeTruthy();
     // A3-32 (audit 11-01): the line names the poster's step from the roster, never "Waiting on your crew to finish".

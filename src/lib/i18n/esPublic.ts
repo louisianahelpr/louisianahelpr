@@ -346,7 +346,13 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "footer.whatWeDo": "Contrate ayuda local, encuentre trabajo o compre y venda cosas usadas.",
   "footer.whatWeDoShops": "Contrate ayuda local, encuentre trabajo, compre y venda cosas usadas o compre en tiendas locales.",
   "footer.hireLocal": "Contratar ayuda local",
+  "pub.hol.trustId": "Se verifica una identificación con foto antes de contratar o salir a un trabajo",
+  "pub.hol.trustPick": "Usted elige quién le ayuda",
+  "pub.hol.trustPaid": "Su pago se guarda hasta que usted apruebe el trabajo",
+  "pub.hol.trustSafety": "Cómo cuidamos su seguridad",
   // V-637 / FTU-0925.
   "safety.intro": "Cómo le ayudamos a estar seguro cuando contrata a alguien o compra y vende cerca de usted.",
   "safety.reportHelpLink": "Cómo funcionan los reportes",
+  // JOB-012 (fix queue 1203): the guest save button.
+  "pub.job.saveGuest": "Guarde este trabajo. Se registra para no perderlo.",
 };

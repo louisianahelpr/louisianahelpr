@@ -214,7 +214,7 @@ describe("DEC-129: remove_line closes the left-open page, then removes the line 
   const LINE = "0000000c-0000-4000-8000-0000000000c1";
   const rpcs = (name: string) => (scenario.rpcCalls ?? []).filter((c) => c.name === name);
   const clientOf = (call: { client?: number }) => scenario.clients?.[call.client ?? -1];
-  async function removeLine(lineRows: unknown[] = [{ order_id: ORDER }]) {
+  async function removeLine(lineRows: Record<string, unknown>[] = [{ order_id: ORDER }]) {
     setEnv({
       SUPABASE_URL: "https://x.supabase.co",
       SUPABASE_ANON_KEY: "anon-key",

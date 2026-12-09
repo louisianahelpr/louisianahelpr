@@ -8,6 +8,7 @@
  * @mutate src/components/sections/SectionCreateFab.tsx | {round ? <span aria-hidden | {false ? <span aria-hidden
  * @mutate src/components/declutter/DeclutterHomeView.tsx |         {!returning && <SellingHowSteps />}\n |
  * @mutate src/components/declutter/DeclutterGuestHome.tsx | const deliverLink = params.get("tab") === "deliver" \|\| params.get("view") === "deliver"; | const deliverLink = false;
+ * @mutate src/components/declutter/DeclutterGuestHome.tsx | loadModule(() => import("./guestDeliverIntroLoad")).then((m) => (m ? m.loadGuestDeliverIntro() : untilReload())) | import("./GuestDeliverIntro").then((m) => ({ default: m.GuestDeliverIntro }))
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx | !(view && !cancelled) && <div data-order-talk-row=""> | <div data-order-talk-row="">
  * @mutate src/components/declutter/BuyingOrders.tsx |             {talk}{details} |             {details}
  * @mutate src/components/declutter/DeclutterHandoverSheets.tsx | {t("dhs.wrongWithIt")} | {t("dhs.notRight")}
@@ -113,8 +114,11 @@ import type { PaidOrder } from "@/components/declutter/paidOrders";
 
 afterEach(() => { cleanup(); guest.on = false; guest.fee = null; hand.setOutAt = null; hand.places = []; hand.ways = ["porch"]; hand.calls = []; });
 
+/** The QueryClient the last show() rendered with, so a test can wait for a read to answer before checking an absence. */
+let lastClient: QueryClient | null = null;
 function show(el: ReactNode) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  lastClient = qc;
   return render(<QueryClientProvider client={qc}><MemoryRouter>{el}</MemoryRouter></QueryClientProvider>);
 }
 const code = (f: string) => blankComments(readFileSync(f, "utf8"));
@@ -203,9 +207,15 @@ describe("Q3-18 Selling and the guest Deliver link", () => {
     const guest = code("src/components/declutter/DeclutterGuestHome.tsx");
     expect(guest).toContain('const deliverLink = params.get("tab") === "deliver" || params.get("view") === "deliver";');
     expect(guest).toContain("{deliverLink && <Suspense fallback={null}><GuestDeliverIntroLazy /></Suspense>}");
-    // Off plain guest Browse's first paint: loaded only for that link.
-    expect(guest).toContain('import("./GuestDeliverIntro")');
-    expect(guest).not.toMatch(/^import .*GuestDeliverIntro/m);
+    // Off plain guest Browse's first paint: loaded only for that link, through its own tiny loader chunk (land #5221:
+    // the explainer's preload list sat in DeclutterGuestHome, on every member's Selling first screen).
+    expect(guest).toContain('import("./guestDeliverIntroLoad")');
+    expect(guest).not.toContain('import("./GuestDeliverIntro")');
+    expect(guest).not.toMatch(/^import .*(GuestDeliverIntro|guestDeliverIntroLoad)/m);
+    const loader = code("src/components/declutter/guestDeliverIntroLoad.ts");
+    expect(loader).toContain('import("./GuestDeliverIntro")');
+    // Boot code only (loadModule), so the first hop's preload list is the loader alone.
+    expect(loader.match(/^import .*$/gm)).toEqual(['import { loadModule, untilReload } from "@/lib/loadModule";']);
   });
 });
 
@@ -304,8 +314,10 @@ describe("Q3-18 the porch pickup moment", () => {
   it("FTU-1146: once the porch photo is up, no They didn't show; before it the porch buyer's button reads It wasn't put out", async () => {
     hand.setOutAt = longAgo;
     show(<NoShowButton order={porchOrder} slotStart={longAgo} who="Dana" />);
-    await waitFor(() => expect(document.querySelector("[data-no-show-button]")).toBeNull());
-    // Give the handover read time to answer, then check again (the button must stay gone, not appear late).
+    // Wait for the handover read to answer (the first paint, before it, draws no button either), then check the absence.
+    await waitFor(() => expect(lastClient?.getQueryState(["declutter", "handover", porchOrder.orderId])?.status).toBe("success"));
+    expect(document.querySelector("[data-no-show-button]")).toBeNull();
+    // And it stays gone, never appearing late.
     await new Promise((r) => setTimeout(r, 30));
     expect(document.querySelector("[data-no-show-button]")).toBeNull();
     cleanup();

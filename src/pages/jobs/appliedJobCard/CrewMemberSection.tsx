@@ -30,6 +30,8 @@ import {
   type CrewMemberStep,
 } from "@/lib/crewLifecycle";
 import { JobStepCard } from "@/components/job-card/JobStepCard";
+import { IdentityPromptCard } from "@/components/identity/IdentityPromptCard";
+import { needsIdentityCheck, useMyIdentityProfile } from "@/lib/identityCheck";
 import { JobActionChip, JobStepPrimaryButton } from "@/components/job-card/JobActionRow";
 import { JobStepRowSlot } from "@/components/job-card/jobStepRow";
 import { JobCountdown } from "@/components/job-card/JobCountdown";
@@ -110,6 +112,8 @@ export function CrewMemberSection({
 }) {
   const queryClient = useQueryClient();
   const { request: requestPermission } = usePermissionRationale();
+  // FTU-0743 (audit 12-03): Stripe Identity before heading out, said on the crew card ahead of time, as on a single job.
+  const me = useMyIdentityProfile();
   const [busy, setBusy] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   // JOB-257: the SOS sheet is owned here, not by the chip: the chip lives in the row's More panel, which unmounts.
@@ -419,6 +423,9 @@ export function CrewMemberSection({
         notice={
           step === "set_out" || step === "waiting_for_crew" || step === "confirm" ? (
             <>
+              {(step === "set_out" || step === "waiting_for_crew") && needsIdentityCheck(me) ? (
+                <IdentityPromptCard compact reason="start" idvStatus={me?.idv_status} />
+              ) : null}
               {step === "confirm" && slot.response_deadline ? (
                 // JOB-504 (audit 12-03): the spot's own answer-by, the same two-clock panel a single offer shows. Before
                 // this the card said only "Job starts in", and expire_unanswered_offers closed the spot with no warning.

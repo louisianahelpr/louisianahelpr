@@ -26,6 +26,7 @@ export function DashboardDetailSheet({
   detailJob,
   effectiveFee,
   allJobs,
+  recommended,
   savedJobIds,
   handleToggleSave,
   userLoc,
@@ -41,6 +42,8 @@ export function DashboardDetailSheet({
   detailJob: EnrichedJob;
   effectiveFee: number;
   allJobs: EnrichedJob[];
+  /** FTU-0353: this job's card wears the Recommended pill. */
+  recommended: boolean;
   savedJobIds: Set<string>;
   handleToggleSave: ReturnType<typeof useSaveJob>["handleToggleSave"];
   userLoc: ReturnType<typeof useDashboardFilters>["userLoc"];
@@ -59,6 +62,7 @@ export function DashboardDetailSheet({
         job={detailJob}
         effectiveFee={effectiveFee}
         allJobs={allJobs}
+        recommended={recommended}
         isSaved={detailJob ? savedJobIds.has(detailJob.id) : false}
         onToggleSave={handleToggleSave}
         userLat={userLoc?.status === "ready" ? userLoc.lat : null}

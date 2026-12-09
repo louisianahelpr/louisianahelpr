@@ -100,6 +100,7 @@ describe("Q2408: reads that name date_window_end survive a database without it",
       "src/pages/jobs/jobPage/usePosterPageFlows.tsx",
       "src/pages/jobs/JobDetail.tsx", // F217 (11-10): the guest job sheet shows When (date_needed / date_window_end)
       "src/pages/jobs/jobPage/useJobPage.ts",
+      "src/pages/post-job/useJobFormEffects.ts", // FTU-0292 (fix queue 12-03): a finish link reads the day window too
     ].sort());
     for (const f of naming.filter((x) => !BOOT_PREFETCH.includes(x) && x !== "src/lib/guestJobsQuery.ts" && x !== "src/hooks/useDashboardJobsCount.ts")) {
       const src = blankComments(readFileSync(resolve(REPO, f), "utf8"));

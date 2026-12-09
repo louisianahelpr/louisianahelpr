@@ -227,6 +227,13 @@ describe("Q3-39", () => {
     const app = read("src/App.tsx");
     const gated = [...app.matchAll(/<Route path="([^"]+)"[^\n]*<ProtectedRoute[^>]*\bfullProfile\b/g)].map((m) => m[1]);
     expect(gated.length).toBeGreaterThan(6);
+    // FTU-0886 (Q4-51): the shop pages ask the same name step from inside ShopsGate (FullProfileGate), so a closed Shops
+    // shows Coming soon first. The step still comes next on them, so they are full-profile routes too.
+    for (const [path, file] of [["/shops/mine", "src/pages/shops/ShopEditPage.tsx"], ["/shops/dashboard", "src/pages/shops/ShopDashboardPage.tsx"]]) {
+      expect(read(file), file).toMatch(/<FullProfileGate>/);
+      expect(app).toMatch(new RegExp(`<Route path="${path}" element=`));
+      gated.push(path);
+    }
     for (const p of gated) expect(isFullProfileRoute(p.replace(/:[^/]+/g, "x1")), p).toBe(true);
     const ungated = [...app.matchAll(/<Route path="([^"]+)"/g)].map((m) => m[1]).filter((p) => !gated.includes(p));
     expect(ungated.length).toBeGreaterThan(20);

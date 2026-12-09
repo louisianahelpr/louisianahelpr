@@ -5,7 +5,7 @@ export const esMoneyTiles: Record<keyof typeof enMoneyTiles, string> = {
   "mt.kept": "Guardado para usted",
   "mt.addPayout": "Guardado para usted hasta que agregue una cuenta de pagos",
   "mt.notSent": "Aprobado, aún no enviado",
-  "mt.reaches": "Llega a su billetera el {day}",
+  "mt.reaches": "En su saldo de Stripe el {day}, luego en su banco en un plazo de 2 días hábiles",
   "mt.firstReaches": "El primero llega a su billetera el {day}",
   "mt.sentAfter": "Se envía {days} días después de aprobar el trabajo",
   "mt.heldFor": "Retenido para {title}",

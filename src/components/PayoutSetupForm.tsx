@@ -109,10 +109,10 @@ export function PayoutSetupForm({ onSettled }: {
     // onboarding, so the funnel shouldn't record that they did.
     if (setupPaused) return;
     if (!status?.connected && isBusiness && businessName.trim().length < 2) {
-      setStartError("Enter your business's legal name, as it appears on its tax papers.");
+      setStartError(wordInLang("mny.ps.bizNameNeeded", "Enter your business's legal name, as it appears on its tax papers."));
       return;
     }
-    const ok = await requireBiometric("Confirm changes to your payout account");
+    const ok = await requireBiometric(wordInLang("mny.ps.bioConfirm", "Confirm changes to your payout account"));
     if (!ok) return;
     setStartError(null);
     setOnboarding(true);
@@ -133,9 +133,9 @@ export function PayoutSetupForm({ onSettled }: {
       // A non-2xx leaves `error` a FunctionsHttpError whose .message is
       // "Edge Function returned a non-2xx status code"; the function's own
       // sentence (a 409 guard, a 429) is in the body. See functionErrorMessage.
-      if (error) throw new Error(await functionErrorMessage(error, "We couldn't start payout setup — try again in a moment."));
+      if (error) throw new Error(await functionErrorMessage(error, wordInLang("mny.ps.startFailed", "We couldn't start payout setup. Try again in a moment.")));
       if (data?.error) throw new Error(data.error);
-      if (!data?.url) throw new Error("Stripe didn't return a setup link — try again in a moment.");
+      if (!data?.url) throw new Error(wordInLang("mny.ps.noSetupLink", "Stripe didn't return a setup link. Try again in a moment."));
       // Native returns here when the sheet is dismissed; re-read status so a
       // completed (or abandoned) onboarding is reflected without a manual pull.
       await openExternalUrl(data.url, () => {
@@ -145,7 +145,7 @@ export function PayoutSetupForm({ onSettled }: {
     } catch (err: unknown) {
       hapticError();
       report(err, { severity: "warning", tags: { source: "PayoutSetupForm.onboard" } });
-      setStartError(userFacingError(err, "We couldn't start payout setup — try again in a moment."));
+      setStartError(userFacingError(err, wordInLang("mny.ps.startFailed", "We couldn't start payout setup. Try again in a moment.")));
       setOnboarding(false);
     }
   };
@@ -155,7 +155,7 @@ export function PayoutSetupForm({ onSettled }: {
     // already-authenticated session into the Connect dashboard where external
     // bank accounts can be added, swapped, or made default. Same tier as
     // onboarding: it changes where the money lands. Gate it.
-    const ok = await requireBiometric("Confirm access to your Stripe payout dashboard");
+    const ok = await requireBiometric(wordInLang("mny.ps.bioDashboard", "Confirm access to your Stripe payout dashboard"));
     if (!ok) return;
     try {
       const returnUrl = getPublicReturnUrl();
@@ -165,20 +165,20 @@ export function PayoutSetupForm({ onSettled }: {
       // A non-2xx leaves `error` a FunctionsHttpError whose .message is
       // "Edge Function returned a non-2xx status code"; the function's own
       // sentence (a 409 guard, a 429) is in the body. See functionErrorMessage.
-      if (error) throw new Error(await functionErrorMessage(error, "We couldn't open your Stripe dashboard — try again in a moment."));
+      if (error) throw new Error(await functionErrorMessage(error, wordInLang("mny.ps.dashFailed", "We couldn't open your Stripe dashboard. Try again in a moment.")));
       if (data?.error) throw new Error(data.error);
-      if (!data?.url) throw new Error("Stripe didn't return a dashboard link — try again in a moment.");
+      if (!data?.url) throw new Error(wordInLang("mny.ps.noDashLink", "Stripe didn't return a dashboard link. Try again in a moment."));
       await openExternalUrl(data.url, () => void loadData());
     } catch (err: unknown) {
       hapticError();
-      toast.error(userFacingError(err, "We couldn't open your Stripe dashboard — try again in a moment."));
+      toast.error(userFacingError(err, wordInLang("mny.ps.dashFailed", "We couldn't open your Stripe dashboard. Try again in a moment.")));
     }
   };
 
   const handleDeleteMethod = async (methodId: string) => {
     if (methods.length <= 1) {
       hapticError();
-      toast.error("Keep at least one payout method — update it from your Stripe dashboard instead.");
+      toast.error(wordInLang("mny.ps.keepOne", "Keep at least one payout method. Change it from your Stripe dashboard instead."));
       return;
     }
     // Face ID / Touch ID gate before a destructive, irreversible change to where
@@ -186,7 +186,7 @@ export function PayoutSetupForm({ onSettled }: {
     // never raises an OS prompt for nothing. No-op on web. On device it prompts
     // whenever the device can authenticate its owner at all — falling back to the
     // passcode when biometry is unavailable or locked out (see requireBiometric).
-    const ok = await requireBiometric("Confirm removing this payout method");
+    const ok = await requireBiometric(wordInLang("mny.ps.bioRemove", "Confirm removing this payout method"));
     if (!ok) return;
     setDeleting(methodId);
     try {
@@ -196,12 +196,12 @@ export function PayoutSetupForm({ onSettled }: {
       // A non-2xx leaves `error` a FunctionsHttpError whose .message is
       // "Edge Function returned a non-2xx status code"; the function's own
       // sentence (a 409 guard, a 429) is in the body. See functionErrorMessage.
-      if (error) throw new Error(await functionErrorMessage(error, "We couldn't remove that payout method — try again in a moment."));
+      if (error) throw new Error(await functionErrorMessage(error, wordInLang("mny.ps.removeFailed", "We couldn't remove that payout method. Try again in a moment.")));
       if (data?.error) throw new Error(data.error);
       loadData();
     } catch (err: unknown) {
       hapticError();
-      toast.error(userFacingError(err, "We couldn't remove that payout method — try again in a moment."));
+      toast.error(userFacingError(err, wordInLang("mny.ps.removeFailed", "We couldn't remove that payout method. Try again in a moment.")));
     } finally {
       setDeleting(null);
     }
@@ -214,7 +214,7 @@ export function PayoutSetupForm({ onSettled }: {
     // it, then hands back a fresh onboarding link. Strictly more destructive
     // than delete_payout_method, so it gets the same gate — the existing
     // confirm dialog proves intent, the biometric proves identity.
-    const ok = await requireBiometric("Confirm resetting your payout account");
+    const ok = await requireBiometric(wordInLang("mny.ps.bioReset", "Confirm resetting your payout account"));
     if (!ok) return;
     setResetting(true);
     try {
@@ -225,16 +225,16 @@ export function PayoutSetupForm({ onSettled }: {
       // A non-2xx leaves `error` a FunctionsHttpError whose .message is
       // "Edge Function returned a non-2xx status code"; the function's own
       // sentence (a 409 guard, a 429) is in the body. See functionErrorMessage.
-      if (error) throw new Error(await functionErrorMessage(error, "We couldn't reset your account just now — try again in a moment."));
+      if (error) throw new Error(await functionErrorMessage(error, wordInLang("mny.ps.resetFailed", "We couldn't reset your account just now. Try again in a moment.")));
       if (data?.error) throw new Error(data.error);
-      if (!data?.url) throw new Error("Stripe didn't return a setup link — try again in a moment.");
+      if (!data?.url) throw new Error(wordInLang("mny.ps.noSetupLink", "Stripe didn't return a setup link. Try again in a moment."));
       await openExternalUrl(data.url, () => {
         setResetting(false);
         void loadData();
       });
     } catch (err: unknown) {
       hapticError();
-      toast.error(userFacingError(err, "We couldn't reset your account just now — try again in a moment."));
+      toast.error(userFacingError(err, wordInLang("mny.ps.resetFailed", "We couldn't reset your account just now. Try again in a moment.")));
       setResetting(false);
     }
   };
@@ -565,7 +565,7 @@ export function PayoutSetupForm({ onSettled }: {
             <div className="flex items-center gap-2">
               <CheckCircle className="w-4 h-4 shrink-0" style={{ color: "hsl(var(--bark))" }} />
               <p className="font-sans text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                {wordInLang("mny.ps.autoRun", "Payouts run automatically to your default method when a job, a Declutter sale or a delivery is done.")}
+                {wordInLang("mny.ps.autoRun", "Your pay goes to your Stripe balance when a job, a Declutter sale or a delivery is done. For a job that's 3 days after it's approved. Stripe then sends it to your default bank within 2 business days. Nothing to press.")}
               </p>
             </div>
           </div>}

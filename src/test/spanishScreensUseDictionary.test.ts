@@ -241,6 +241,13 @@ const CONVERTED = [
   "src/components/declutter/DeclutterHandoverSheets.tsx",
   "src/components/declutter/OrderTalkPhotoParts.tsx",
   "src/components/declutter/OrdersUpdating.tsx",
+  // JOB-345 (fix queue Q4-71): the rest of the money surfaces, the owed line, the 1099-K banner and the hire prompt.
+  "src/components/money/FeesOwedLine.tsx",
+  "src/components/profile/earningsTab/ThresholdBanner.tsx",
+  "src/components/profile/earningsTab/EarningsToolsMenu.tsx",
+  "src/components/payouts/HiredPayoutSetupDialog.tsx",
+  "src/components/payouts/PayoutSetupJobNotice.tsx",
+  "src/hooks/useStartPayoutSetup.ts",
 ];
 
 /** Exact literals that are not member-facing words, per file. */

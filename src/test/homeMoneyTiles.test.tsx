@@ -151,7 +151,7 @@ describe("the tiles (boards 7, 11)", () => {
     show({ coming: coming(), held: { cents: 4000, jobs: 1, only: { title: "Mow two lawns", helper: "Yusef H." } } });
     const comingTile = screen.getByRole("button", { name: /Coming to you/ });
     expect(comingTile.textContent).toContain("$96.55");
-    expect(comingTile.textContent).toMatch(/Reaches your wallet Fri, Oct 23/);
+    expect(comingTile.textContent).toMatch(/In your Stripe balance Fri, Oct 23, then your bank within 2 business days/);
     // Owner 2026-10-21: the poster's OWN payment, held for the Helpr; never "Held for you".
     // V-083 (fix queue 12-03): "Held for <job>" read oddly; it says who holds it and that it is safe.
     const held = screen.getByRole("button", { name: /^We're holding this safely for Mow two lawns/ });

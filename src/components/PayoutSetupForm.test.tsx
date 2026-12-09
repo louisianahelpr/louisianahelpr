@@ -376,10 +376,10 @@ describe("PayoutSetupForm — the gate on resetting the whole payout account", (
  * The real module returns true on web, so only the mocked refusals above can
  * see any of these lines disappear.
  */
-// @mutate src/components/PayoutSetupForm.tsx | const ok = await requireBiometric("Confirm changes to your payout account");\n    if (!ok) return; | const ok = await requireBiometric("Confirm changes to your payout account");
-// @mutate src/components/PayoutSetupForm.tsx | const ok = await requireBiometric("Confirm access to your Stripe payout dashboard");\n    if (!ok) return; | const ok = await requireBiometric("Confirm access to your Stripe payout dashboard");
-// @mutate src/components/PayoutSetupForm.tsx | const ok = await requireBiometric("Confirm removing this payout method");\n    if (!ok) return; | const ok = await requireBiometric("Confirm removing this payout method");
-// @mutate src/components/PayoutSetupForm.tsx | const ok = await requireBiometric("Confirm resetting your payout account");\n    if (!ok) return; | const ok = await requireBiometric("Confirm resetting your payout account");
+// @mutate src/components/PayoutSetupForm.tsx | const ok = await requireBiometric(wordInLang("mny.ps.bioConfirm", "Confirm changes to your payout account"));\n    if (!ok) return; | const ok = await requireBiometric("Confirm changes to your payout account");
+// @mutate src/components/PayoutSetupForm.tsx | const ok = await requireBiometric(wordInLang("mny.ps.bioDashboard", "Confirm access to your Stripe payout dashboard"));\n    if (!ok) return; | const ok = await requireBiometric("Confirm access to your Stripe payout dashboard");
+// @mutate src/components/PayoutSetupForm.tsx | const ok = await requireBiometric(wordInLang("mny.ps.bioRemove", "Confirm removing this payout method"));\n    if (!ok) return; | const ok = await requireBiometric("Confirm removing this payout method");
+// @mutate src/components/PayoutSetupForm.tsx | const ok = await requireBiometric(wordInLang("mny.ps.bioReset", "Confirm resetting your payout account"));\n    if (!ok) return; | const ok = await requireBiometric("Confirm resetting your payout account");
 
 /**
  * Board 87, Set up payouts: START (where should we send your money, what adding a bank involves),
@@ -462,7 +462,7 @@ describe("PayoutSetupForm, board 87's four states", () => {
  * if seen at all, was gone). The refusal is now written under the button in the
  * server's own words, with what to do next, until the next press.
  *
- * @mutate src/components/PayoutSetupForm.tsx |       setStartError(userFacingError(err, "We couldn't start payout setup — try again in a moment.")); |       userFacingError(err, "We couldn't start payout setup — try again in a moment.");
+ * @mutate src/components/PayoutSetupForm.tsx |       setStartError(userFacingError(err, wordInLang("mny.ps.startFailed", "We couldn't start payout setup. Try again in a moment."))); |       userFacingError(err, wordInLang("mny.ps.startFailed", "We couldn't start payout setup. Try again in a moment."));
  */
 describe("PayoutSetupForm — a refused start says why, on screen", () => {
   const REFUSAL = "Test accounts can't set up a new payout account. Use the sanctioned test fixture account instead.";

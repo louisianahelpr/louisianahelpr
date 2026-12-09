@@ -1,25 +1,25 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1330,
-    "files": 394,
-    "rendering": 1254,
+    "calls": 1351,
+    "files": 398,
+    "rendering": 1275,
     "suppressedByPolicy": 76,
     "byKind": {
-      "confirmConsequential": 38,
+      "confirmConsequential": 48,
       "errorToast": 15,
       "successToast": 9,
-      "toast": 286,
-      "toast.error": 869,
+      "toast": 290,
+      "toast.error": 876,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 83,
       "toast.warning": 28
     },
     "copyPiecesByForm": {
-      "literal": 430,
-      "template": 96,
-      "dynamic": 864,
+      "literal": 416,
+      "template": 89,
+      "dynamic": 906,
       "jsx": 0
     }
   },
@@ -237,7 +237,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 107,
+      "line": 109,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -257,7 +257,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 207,
+      "line": 209,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -267,7 +267,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 231,
+      "line": 233,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -277,7 +277,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 265,
+      "line": 268,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -287,7 +287,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 266,
+      "line": 269,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -297,7 +297,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 267,
+      "line": 270,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -307,7 +307,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 320,
+      "line": 328,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -317,7 +317,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 339,
+      "line": 347,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -327,7 +327,7 @@
     },
     {
       "file": "src/components/CompletionPrompts.tsx",
-      "line": 347,
+      "line": 355,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -457,7 +457,7 @@
     },
     {
       "file": "src/components/EarningsExport.tsx",
-      "line": 110,
+      "line": 111,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -467,7 +467,7 @@
     },
     {
       "file": "src/components/EarningsExport.tsx",
-      "line": 114,
+      "line": 115,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -477,7 +477,7 @@
     },
     {
       "file": "src/components/EarningsExport.tsx",
-      "line": 151,
+      "line": 152,
       "kind": "toast",
       "title": {
         "form": "template",
@@ -487,7 +487,7 @@
     },
     {
       "file": "src/components/EarningsExport.tsx",
-      "line": 158,
+      "line": 159,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -503,7 +503,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 115,
+      "line": 114,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -513,7 +513,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 191,
+      "line": 193,
       "kind": "toast.success",
       "title": {
         "form": "template",
@@ -523,7 +523,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 201,
+      "line": 203,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -533,7 +533,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 240,
+      "line": 242,
       "kind": "confirmConsequential",
       "title": {
         "form": "template",
@@ -543,7 +543,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 250,
+      "line": 252,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -553,7 +553,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 280,
+      "line": 282,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -583,7 +583,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 296,
+      "line": 298,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -593,37 +593,79 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 343,
+      "line": 340,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(failure, \"Couldn't remove Helpr.\")"
+        "text": "copy ?? \"Couldn't remove Helpr. Please try again.\""
       },
       "renders": true
     },
     {
       "file": "src/components/HelperAvailability.tsx",
-      "line": 151,
+      "line": 165,
       "kind": "toast.error",
       "title": {
-        "form": "template",
-        "text": "${DAYS[inverted.day_of_week]}: the end time has to be after the start time."
+        "form": "dynamic",
+        "text": "wordInLang(\"jh.a.endAfterStart\", `${day}: the end time has to be after the start time.`, { day })",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/HelperAvailability.tsx",
-      "line": 203,
+      "line": 218,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "Weekly hours saved"
+        "form": "dynamic",
+        "text": "wordInLang(\"jh.a.savedToast\", \"Weekly hours saved\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/HelperAvailability.tsx",
-      "line": 206,
+      "line": 221,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -639,7 +681,7 @@
             "branches": [
               {
                 "form": "dynamic",
-                "text": "userFacingError(error, \"Couldn't save that — try again?\")"
+                "text": "userFacingError(error, wordInLang(\"jh.a.saveFailed\", \"Couldn't save that. Try again.\"))"
               }
             ]
           }
@@ -994,7 +1036,7 @@
     },
     {
       "file": "src/components/ReferralSection.tsx",
-      "line": 168,
+      "line": 169,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -1004,7 +1046,7 @@
     },
     {
       "file": "src/components/ReferralSection.tsx",
-      "line": 180,
+      "line": 181,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -1436,7 +1478,7 @@
     },
     {
       "file": "src/components/SosShareButton.tsx",
-      "line": 256,
+      "line": 281,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -2218,7 +2260,7 @@
     },
     {
       "file": "src/components/admin/AdminJobs.tsx",
-      "line": 102,
+      "line": 104,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -2228,7 +2270,7 @@
     },
     {
       "file": "src/components/admin/AdminJobs.tsx",
-      "line": 211,
+      "line": 213,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2238,7 +2280,7 @@
     },
     {
       "file": "src/components/admin/AdminJobs.tsx",
-      "line": 222,
+      "line": 224,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -2248,7 +2290,7 @@
     },
     {
       "file": "src/components/admin/AdminJobs.tsx",
-      "line": 233,
+      "line": 235,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -2258,7 +2300,7 @@
     },
     {
       "file": "src/components/admin/AdminJobs.tsx",
-      "line": 279,
+      "line": 281,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2268,7 +2310,34 @@
     },
     {
       "file": "src/components/admin/AdminJobs.tsx",
-      "line": 377,
+      "line": 291,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"jp.adminOverrideNoReopen\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/AdminJobs.tsx",
+      "line": 384,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2671,8 +2740,38 @@
       "renders": true
     },
     {
+      "file": "src/components/admin/AdminShopsHide.tsx",
+      "line": 36,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "hidden ? \"The shop shows again. Its owner was told.\" : \"Shop hidden. Its owner was told why.\"",
+        "branches": [
+          {
+            "form": "literal",
+            "text": "The shop shows again. Its owner was told."
+          },
+          {
+            "form": "literal",
+            "text": "Shop hidden. Its owner was told why."
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/AdminShopsHide.tsx",
+      "line": 39,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "e.userMessage ?? \"That didn't save. Try again.\""
+      },
+      "renders": true
+    },
+    {
       "file": "src/components/admin/AdminShopsOrders.tsx",
-      "line": 237,
+      "line": 244,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -2708,7 +2807,7 @@
     },
     {
       "file": "src/components/admin/AdminShopsOrders.tsx",
-      "line": 240,
+      "line": 247,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2718,7 +2817,7 @@
     },
     {
       "file": "src/components/admin/AdminShopsOrders.tsx",
-      "line": 249,
+      "line": 256,
       "kind": "toast.success",
       "title": {
         "form": "literal",
@@ -2728,7 +2827,17 @@
     },
     {
       "file": "src/components/admin/AdminShopsOrders.tsx",
-      "line": 250,
+      "line": 257,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "shopsErrorMessage(err)"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/AdminShopsProblemFiles.tsx",
+      "line": 17,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2778,7 +2887,7 @@
     },
     {
       "file": "src/components/admin/AdminStalledJobs.tsx",
-      "line": 165,
+      "line": 182,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -2788,7 +2897,7 @@
     },
     {
       "file": "src/components/admin/AdminStalledJobs.tsx",
-      "line": 177,
+      "line": 194,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -2798,17 +2907,27 @@
     },
     {
       "file": "src/components/admin/AdminStalledJobs.tsx",
-      "line": 181,
+      "line": 201,
       "kind": "toast.success",
       "title": {
-        "form": "literal",
-        "text": "Marked reviewed. The escrow is untouched."
+        "form": "dynamic",
+        "text": "notTold === 0 ? \"Marked reviewed. Both sides were messaged. The escrow is untouched.\" : \"Marked reviewed, but not everyone could be messaged. Message them from the links below.\"",
+        "branches": [
+          {
+            "form": "literal",
+            "text": "Marked reviewed. Both sides were messaged. The escrow is untouched."
+          },
+          {
+            "form": "literal",
+            "text": "Marked reviewed, but not everyone could be messaged. Message them from the links below."
+          }
+        ]
       },
       "renders": false
     },
     {
       "file": "src/components/admin/AdminStalledJobs.tsx",
-      "line": 186,
+      "line": 210,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2818,7 +2937,7 @@
     },
     {
       "file": "src/components/admin/AdminSupport.tsx",
-      "line": 364,
+      "line": 367,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2828,7 +2947,7 @@
     },
     {
       "file": "src/components/admin/AdminSupport.tsx",
-      "line": 583,
+      "line": 584,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2838,7 +2957,7 @@
     },
     {
       "file": "src/components/admin/AdminSupport.tsx",
-      "line": 584,
+      "line": 585,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -3004,13 +3123,13 @@
       "kind": "toast.error",
       "title": {
         "form": "literal",
-        "text": "This account is under a ban settlement review. Confirm or lift it in the Fraud console first. Nothing was changed."
+        "text": "This account is under a ban settlement review. Confirm or lift it under Fraud → Ban settlement reviews first. Nothing was changed."
       },
       "renders": true
     },
     {
       "file": "src/components/admin/BanDialog.tsx",
-      "line": 270,
+      "line": 244,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -3020,7 +3139,7 @@
     },
     {
       "file": "src/components/admin/BanDialog.tsx",
-      "line": 274,
+      "line": 248,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -3030,7 +3149,27 @@
     },
     {
       "file": "src/components/admin/DeleteUserDialog.tsx",
-      "line": 67,
+      "line": 69,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "dynamic",
+        "text": "data?.email_sent === false ? \"Account deleted. The email didn't go out, so tell them directly.\" : \"Account deleted. They were emailed the reason.\"",
+        "branches": [
+          {
+            "form": "literal",
+            "text": "Account deleted. The email didn't go out, so tell them directly."
+          },
+          {
+            "form": "literal",
+            "text": "Account deleted. They were emailed the reason."
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/DeleteUserDialog.tsx",
+      "line": 79,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -3040,7 +3179,7 @@
     },
     {
       "file": "src/components/admin/EditEmailDialog.tsx",
-      "line": 44,
+      "line": 46,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -3050,7 +3189,7 @@
     },
     {
       "file": "src/components/admin/EditEmailDialog.tsx",
-      "line": 48,
+      "line": 50,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -3060,7 +3199,7 @@
     },
     {
       "file": "src/components/admin/EditEmailDialog.tsx",
-      "line": 53,
+      "line": 55,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -3070,7 +3209,58 @@
     },
     {
       "file": "src/components/admin/EditEmailDialog.tsx",
-      "line": 87,
+      "line": 75,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "dynamic",
+        "text": "emailChangeToast(data as EmailChangeResult | null)",
+        "from": "src/components/admin/adminActionToasts.ts",
+        "branches": [
+          {
+            "form": "template",
+            "text": "Sign-in email changed. ${told}${fresh}",
+            "holes": {
+              "told": [
+                {
+                  "form": "dynamic",
+                  "text": "r?.notice_email_sent === false ? \"The old address couldn't be told, so tell them directly.\" : \"The old address was told.\"",
+                  "branches": [
+                    {
+                      "form": "literal",
+                      "text": "The old address couldn't be told, so tell them directly."
+                    },
+                    {
+                      "form": "literal",
+                      "text": "The old address was told."
+                    }
+                  ]
+                }
+              ],
+              "fresh": [
+                {
+                  "form": "dynamic",
+                  "text": "r?.new_address_email_sent === false ? \" The new address didn't get its notice.\" : \"\"",
+                  "branches": [
+                    {
+                      "form": "literal",
+                      "text": " The new address didn't get its notice."
+                    },
+                    {
+                      "form": "literal",
+                      "text": ""
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/EditEmailDialog.tsx",
+      "line": 91,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -3080,7 +3270,54 @@
     },
     {
       "file": "src/components/admin/FormalWarningDialog.tsx",
-      "line": 81,
+      "line": 108,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "dynamic",
+        "text": "formalWarningToast(data as FormalWarningResult | null)",
+        "from": "src/components/admin/adminActionToasts.ts",
+        "branches": [
+          {
+            "form": "template",
+            "text": "${head} ${emailTail(r)}",
+            "holes": {
+              "head": [
+                {
+                  "form": "literal",
+                  "text": "Warning sent with no strike added."
+                },
+                {
+                  "form": "template",
+                  "text": "Strike ${n ?? 2} recorded: the final warning banner is on."
+                },
+                {
+                  "form": "template",
+                  "text": "Strike ${n ?? 3}: suspended for 7 days."
+                },
+                {
+                  "form": "dynamic",
+                  "text": "n ? `Strike ${n} recorded.` : \"Warning recorded.\"",
+                  "branches": [
+                    {
+                      "form": "template",
+                      "text": "Strike ${n} recorded."
+                    },
+                    {
+                      "form": "literal",
+                      "text": "Warning recorded."
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/FormalWarningDialog.tsx",
+      "line": 115,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -3091,6 +3328,23 @@
     {
       "file": "src/components/admin/ManualVerifyDialog.tsx",
       "line": 61,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "dynamic",
+        "text": "manualVerifyToast(data as AdminEmailResult | null)",
+        "from": "src/components/admin/adminActionToasts.ts",
+        "branches": [
+          {
+            "form": "template",
+            "text": "ID marked verified. ${emailTail(r)}"
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/ManualVerifyDialog.tsx",
+      "line": 65,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -3101,6 +3355,37 @@
     {
       "file": "src/components/admin/ResetPasswordDialog.tsx",
       "line": 58,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "dynamic",
+        "text": "resetPasswordToast(data as AdminEmailResult | null, profile.email)",
+        "from": "src/components/admin/adminActionToasts.ts",
+        "branches": [
+          {
+            "form": "literal",
+            "text": "Reset link made, but the email didn't go out, so tell them directly."
+          },
+          {
+            "form": "dynamic",
+            "text": "email ? `Reset link emailed to ${email}.` : \"Reset link emailed.\"",
+            "branches": [
+              {
+                "form": "template",
+                "text": "Reset link emailed to ${email}."
+              },
+              {
+                "form": "literal",
+                "text": "Reset link emailed."
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/ResetPasswordDialog.tsx",
+      "line": 62,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -3140,7 +3425,7 @@
     },
     {
       "file": "src/components/admin/ShopsPaperworkCard.tsx",
-      "line": 66,
+      "line": 67,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -3160,7 +3445,7 @@
     },
     {
       "file": "src/components/admin/ShopsPaperworkCard.tsx",
-      "line": 71,
+      "line": 72,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -3170,7 +3455,7 @@
     },
     {
       "file": "src/components/admin/ShopsPaperworkCard.tsx",
-      "line": 77,
+      "line": 78,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -3190,7 +3475,7 @@
     },
     {
       "file": "src/components/admin/ShopsPaperworkCard.tsx",
-      "line": 80,
+      "line": 81,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -3200,7 +3485,7 @@
     },
     {
       "file": "src/components/admin/ShopsPaperworkCard.tsx",
-      "line": 87,
+      "line": 88,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -3210,7 +3495,7 @@
     },
     {
       "file": "src/components/admin/ShopsPaperworkCard.tsx",
-      "line": 94,
+      "line": 95,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -3220,7 +3505,7 @@
     },
     {
       "file": "src/components/admin/SupportReply.tsx",
-      "line": 204,
+      "line": 216,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -3230,7 +3515,7 @@
     },
     {
       "file": "src/components/admin/SupportReply.tsx",
-      "line": 205,
+      "line": 217,
       "kind": "toast.warning",
       "title": {
         "form": "dynamic",
@@ -3240,7 +3525,7 @@
     },
     {
       "file": "src/components/admin/SupportReply.tsx",
-      "line": 213,
+      "line": 225,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -3250,7 +3535,7 @@
     },
     {
       "file": "src/components/admin/SupportReply.tsx",
-      "line": 238,
+      "line": 250,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -3533,6 +3818,43 @@
       "renders": true
     },
     {
+      "file": "src/components/admin/adminJobs/PayStuckHelprButton.tsx",
+      "line": 70,
+      "kind": "toast.success",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"jp.adminPayStuck.done\", { name, days })",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": false
+    },
+    {
+      "file": "src/components/admin/adminJobs/PayStuckHelprButton.tsx",
+      "line": 74,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "userFacingError(err, t(\"jp.adminPayStuck.fail\"))"
+      },
+      "renders": true
+    },
+    {
       "file": "src/components/admin/adminJobs/notifyJobParty.ts",
       "line": 84,
       "kind": "toast.message",
@@ -3786,7 +4108,7 @@
     },
     {
       "file": "src/components/admin/adminusers/useAdminUserActions.ts",
-      "line": 44,
+      "line": 46,
       "kind": "toast.success",
       "title": {
         "form": "template",
@@ -3796,7 +4118,7 @@
     },
     {
       "file": "src/components/admin/adminusers/useAdminUserActions.ts",
-      "line": 47,
+      "line": 49,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -3806,7 +4128,7 @@
     },
     {
       "file": "src/components/admin/adminusers/useAdminUserActions.ts",
-      "line": 70,
+      "line": 72,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -3816,7 +4138,7 @@
     },
     {
       "file": "src/components/admin/adminusers/useAdminUserActions.ts",
-      "line": 99,
+      "line": 101,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -3826,11 +4148,38 @@
     },
     {
       "file": "src/components/admin/adminusers/useAdminUserActions.ts",
-      "line": 118,
+      "line": 120,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
         "text": "mutationErrorMessage(profileErr, \"Ban row cleared, but the account status didn't update — re-check this user.\")"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/adminusers/useAdminUserActions.ts",
+      "line": 142,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "dynamic",
+        "text": "banLiftedToast(profile.full_name, !notifyErr)",
+        "from": "src/components/admin/adminActionToasts.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "notified ? `Ban lifted. ${who} was told.` : `Ban lifted, but ${name?.trim() || \"the member\"} couldn't be notified. Tell them directly.`",
+            "branches": [
+              {
+                "form": "template",
+                "text": "Ban lifted. ${who} was told."
+              },
+              {
+                "form": "template",
+                "text": "Ban lifted, but ${name?.trim() || \"the member\"} couldn't be notified. Tell them directly."
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -4070,7 +4419,7 @@
     },
     {
       "file": "src/components/admin/settings/CategorySuggestionsCard.tsx",
-      "line": 33,
+      "line": 36,
       "kind": "toast.success",
       "title": {
         "form": "template",
@@ -4080,7 +4429,27 @@
     },
     {
       "file": "src/components/admin/settings/CategorySuggestionsCard.tsx",
-      "line": 36,
+      "line": 39,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "suggestionErrorMessage(err)"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/settings/CategorySuggestionsCard.tsx",
+      "line": 72,
+      "kind": "toast",
+      "title": {
+        "form": "literal",
+        "text": "Marked added."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/settings/CategorySuggestionsCard.tsx",
+      "line": 75,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -4180,8 +4549,8 @@
     },
     {
       "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
-      "line": 164,
-      "kind": "toast.success",
+      "line": 168,
+      "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
         "text": "falseOn ? `${done} The ${reporter} gets a strike for a false report.` : done",
@@ -4224,21 +4593,11 @@
           }
         ]
       },
-      "renders": false
-    },
-    {
-      "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
-      "line": 167,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "declutterErrorMessage(err)"
-      },
       "renders": true
     },
     {
       "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
-      "line": 172,
+      "line": 171,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -4249,16 +4608,46 @@
     {
       "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
       "line": 177,
-      "kind": "toast.success",
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "dynamic",
+        "text": "who === \"helpr\" ? \"Decided: the Helpr's fault. The sale is cancelled, the buyer gets everything back, the Helpr isn't paid and gets a strike.\" : \"Decided: nobody's fault. The sale is cancelled, the buyer is refunded less the delivery and card fees, the Helpr is paid for the trip.\"",
+        "branches": [
+          {
+            "form": "literal",
+            "text": "Decided: the Helpr's fault. The sale is cancelled, the buyer gets everything back, the Helpr isn't paid and gets a strike."
+          },
+          {
+            "form": "literal",
+            "text": "Decided: nobody's fault. The sale is cancelled, the buyer is refunded less the delivery and card fees, the Helpr is paid for the trip."
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
+      "line": 182,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "declutterErrorMessage(err)"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
+      "line": 187,
+      "kind": "confirmConsequential",
       "title": {
         "form": "literal",
         "text": "Decided: damaged in delivery. The buyer is refunded, the seller paid, the Helpr not paid."
       },
-      "renders": false
+      "renders": true
     },
     {
       "file": "src/components/admin/settings/DeclutterProblemsCard.tsx",
-      "line": 180,
+      "line": 190,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -4597,7 +4986,7 @@
     },
     {
       "file": "src/components/admin/settings/FeatureSwitchesCard.tsx",
-      "line": 76,
+      "line": 79,
       "kind": "toast.success",
       "title": {
         "form": "template",
@@ -4607,7 +4996,7 @@
     },
     {
       "file": "src/components/admin/settings/FeatureSwitchesCard.tsx",
-      "line": 81,
+      "line": 84,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -4786,7 +5175,7 @@
     },
     {
       "file": "src/components/admin/settings/ShopItemsReviewCard.tsx",
-      "line": 64,
+      "line": 79,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -4806,7 +5195,7 @@
     },
     {
       "file": "src/components/admin/settings/ShopItemsReviewCard.tsx",
-      "line": 68,
+      "line": 83,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5014,6 +5403,26 @@
       "renders": true
     },
     {
+      "file": "src/components/auth/SocialAuthButtons.tsx",
+      "line": 270,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"auth.inAppCopied\")"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/auth/SocialAuthButtons.tsx",
+      "line": 274,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"auth.inAppCopyFailed\")"
+      },
+      "renders": true
+    },
+    {
       "file": "src/components/browseMap/useShowMyLocation.ts",
       "line": 66,
       "kind": "toast.error",
@@ -5041,7 +5450,7 @@
     },
     {
       "file": "src/components/dashboard/BrowseTasksFeed.tsx",
-      "line": 293,
+      "line": 302,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5790,8 +6199,25 @@
       "line": 117,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "Delivery done. Enjoy your item."
+        "form": "dynamic",
+        "text": "tl(\"ddw.v.done\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -5807,7 +6233,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterDeliveryViews.tsx",
-      "line": 289,
+      "line": 290,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -5817,7 +6243,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterDeliveryViews.tsx",
-      "line": 471,
+      "line": 472,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6105,7 +6531,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHandoverViews.tsx",
-      "line": 413,
+      "line": 414,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6132,7 +6558,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHandoverViews.tsx",
-      "line": 417,
+      "line": 418,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6142,7 +6568,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHandoverViews.tsx",
-      "line": 430,
+      "line": 431,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6152,7 +6578,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHandoverViews.tsx",
-      "line": 547,
+      "line": 548,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6206,7 +6632,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHandoverViews.tsx",
-      "line": 548,
+      "line": 549,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6233,7 +6659,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHandoverViews.tsx",
-      "line": 549,
+      "line": 550,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6260,7 +6686,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHandoverViews.tsx",
-      "line": 550,
+      "line": 551,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6287,7 +6713,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterHandoverViews.tsx",
-      "line": 553,
+      "line": 554,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6334,7 +6760,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterListingDefaults.tsx",
-      "line": 136,
+      "line": 142,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6361,7 +6787,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterListingDefaults.tsx",
-      "line": 139,
+      "line": 145,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6415,7 +6841,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterListingDefaults.tsx",
-      "line": 156,
+      "line": 162,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6461,7 +6887,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterListingDefaults.tsx",
-      "line": 159,
+      "line": 165,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6471,7 +6897,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterListingDefaults.tsx",
-      "line": 219,
+      "line": 225,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6518,7 +6944,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterMeetup.tsx",
-      "line": 40,
+      "line": 44,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6543,17 +6969,34 @@
     },
     {
       "file": "src/components/declutter/DeclutterMeetup.tsx",
-      "line": 79,
+      "line": 84,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "Checked in. We told the other person you're here."
+        "form": "dynamic",
+        "text": "t(\"dmt.hereToast\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/declutter/DeclutterMeetup.tsx",
-      "line": 82,
+      "line": 87,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6621,8 +7064,25 @@
       "line": 38,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "Sale cancelled. Your refund is on its way."
+        "form": "dynamic",
+        "text": "t(\"ddw.nh.cancelled\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -6638,7 +7098,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterNoHelpr.tsx",
-      "line": 89,
+      "line": 90,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6658,7 +7118,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOfferPanel.tsx",
-      "line": 86,
+      "line": 87,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6668,7 +7128,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOfferPanel.tsx",
-      "line": 259,
+      "line": 265,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6678,7 +7138,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterOfferPanel.tsx",
-      "line": 272,
+      "line": 278,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6919,19 +7379,53 @@
     },
     {
       "file": "src/components/declutter/DeclutterPorchDay.tsx",
-      "line": 120,
+      "line": 152,
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "r.result === \"booked\" ? \"Pickup day booked.\" : \"Pickup day changed.\"",
+        "text": "r.result === \"booked\" ? t(\"dpk.booked\") : t(\"dpk.changed\")",
         "branches": [
           {
-            "form": "literal",
-            "text": "Pickup day booked."
+            "form": "dynamic",
+            "text": "t(\"dpk.booked\")",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                  }
+                ]
+              }
+            ]
           },
           {
-            "form": "literal",
-            "text": "Pickup day changed."
+            "form": "dynamic",
+            "text": "t(\"dpk.changed\")",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -6939,7 +7433,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterPorchDay.tsx",
-      "line": 127,
+      "line": 159,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -7053,7 +7547,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterProblemSides.tsx",
-      "line": 106,
+      "line": 119,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -7080,7 +7574,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterProblemSides.tsx",
-      "line": 111,
+      "line": 124,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -7090,7 +7584,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterProblemSides.tsx",
-      "line": 118,
+      "line": 131,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -7117,7 +7611,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterProblemSides.tsx",
-      "line": 122,
+      "line": 135,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -7141,45 +7635,32 @@
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "t(\"dq.questionPosted\")"
+        "text": "t(\"dq.questionPostedTold\")"
       },
       "renders": true
     },
     {
       "file": "src/components/declutter/DeclutterRefundRequest.tsx",
-      "line": 157,
-      "kind": "toast",
-      "title": {
-        "form": "template",
-        "text": "Sent. ${cap(who)} answers within 24 hours."
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/declutter/DeclutterRefundRequest.tsx",
-      "line": 158,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "declutterErrorMessage(err)"
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/declutter/DeclutterRefundRequest.tsx",
-      "line": 162,
+      "line": 163,
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "r.result === \"refunded\" ? \"Done. Your refund is on its way.\" : \"Sent to Louisiana Helpr to decide.\"",
+        "text": "t(\"drf.sentToast\", { who: cap(who) })",
+        "from": "src/lib/i18n/language.ts",
         "branches": [
           {
-            "form": "literal",
-            "text": "Done. Your refund is on its way."
-          },
-          {
-            "form": "literal",
-            "text": "Sent to Louisiana Helpr to decide."
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
           }
         ]
       },
@@ -7187,27 +7668,44 @@
     },
     {
       "file": "src/components/declutter/DeclutterRefundRequest.tsx",
-      "line": 163,
+      "line": 164,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
         "text": "declutterErrorMessage(err)"
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/declutter/DeclutterRefundRequest.tsx",
-      "line": 167,
-      "kind": "toast",
-      "title": {
-        "form": "literal",
-        "text": "Refund request taken back."
       },
       "renders": true
     },
     {
       "file": "src/components/declutter/DeclutterRefundRequest.tsx",
       "line": 168,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "t(r.result === \"refunded\" ? \"drf.offerDone\" : \"drf.offerToAdmin\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/declutter/DeclutterRefundRequest.tsx",
+      "line": 169,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -7217,35 +7715,197 @@
     },
     {
       "file": "src/components/declutter/DeclutterRefundRequest.tsx",
-      "line": 368,
+      "line": 173,
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "r.result === \"returning\" ? \"Agreed. Tap I got it back once you have the item.\" : r.result === \"refunded\" ? \"Refund sent. The buyer is told.\" : r.result === \"offered\" ? \"Offer sent.\" : \"Answer sent.\"",
+        "text": "t(\"drf.withdrawnToast\")",
+        "from": "src/lib/i18n/language.ts",
         "branches": [
           {
-            "form": "literal",
-            "text": "Agreed. Tap I got it back once you have the item."
-          },
-          {
             "form": "dynamic",
-            "text": "r.result === \"refunded\" ? \"Refund sent. The buyer is told.\" : r.result === \"offered\" ? \"Offer sent.\" : \"Answer sent.\"",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
             "branches": [
               {
-                "form": "literal",
-                "text": "Refund sent. The buyer is told."
+                "form": "dynamic",
+                "text": "s"
               },
               {
                 "form": "dynamic",
-                "text": "r.result === \"offered\" ? \"Offer sent.\" : \"Answer sent.\"",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/declutter/DeclutterRefundRequest.tsx",
+      "line": 174,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "declutterErrorMessage(err)"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/declutter/DeclutterRefundRequest.tsx",
+      "line": 374,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "t(r.result === \"returning\" ? \"drf.agreedToast\" : r.result === \"refunded\" ? \"drf.refundSent\" : r.result === \"offered\" ? \"drf.offerSent\" : \"drf.answerSent\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/declutter/DeclutterRefundRequest.tsx",
+      "line": 378,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "declutterErrorMessage(err)"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/declutter/DeclutterRefundRequest.tsx",
+      "line": 385,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"drf.refundSent\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/declutter/DeclutterRefundRequest.tsx",
+      "line": 386,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "declutterErrorMessage(err)"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/declutter/DeclutterRefundReturn.tsx",
+      "line": 124,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"drt.droppedToast\", { who: cap(who) })",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/declutter/DeclutterRefundReturn.tsx",
+      "line": 125,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "declutterErrorMessage(err)"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/declutter/DeclutterRefundReturn.tsx",
+      "line": 136,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "approximate ? t(\"drt.savedApprox\", { who: cap(who) }) : t(\"drt.saved\", { who: cap(who) })",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "t(\"drt.savedApprox\", { who: cap(who) })",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
                 "branches": [
                   {
-                    "form": "literal",
-                    "text": "Offer sent."
+                    "form": "dynamic",
+                    "text": "s"
                   },
                   {
-                    "form": "literal",
-                    "text": "Answer sent."
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "form": "dynamic",
+            "text": "t(\"drt.saved\", { who: cap(who) })",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
                   }
                 ]
               }
@@ -7256,78 +7916,8 @@
       "renders": true
     },
     {
-      "file": "src/components/declutter/DeclutterRefundRequest.tsx",
-      "line": 372,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "declutterErrorMessage(err)"
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/declutter/DeclutterRefundRequest.tsx",
-      "line": 379,
-      "kind": "toast",
-      "title": {
-        "form": "literal",
-        "text": "Refund sent. The buyer is told."
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/declutter/DeclutterRefundRequest.tsx",
-      "line": 380,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "declutterErrorMessage(err)"
-      },
-      "renders": true
-    },
-    {
       "file": "src/components/declutter/DeclutterRefundReturn.tsx",
-      "line": 123,
-      "kind": "toast",
-      "title": {
-        "form": "template",
-        "text": "Dropped off. ${cap(who)} is told."
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/declutter/DeclutterRefundReturn.tsx",
-      "line": 124,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "declutterErrorMessage(err)"
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/declutter/DeclutterRefundReturn.tsx",
-      "line": 135,
-      "kind": "toast",
-      "title": {
-        "form": "dynamic",
-        "text": "approximate ? `Saved. ${cap(who)} is told where to pick it up. Their map may only show the area, but they'll read the address you typed.` : `Saved. ${cap(who)} is told where to pick it up.`",
-        "branches": [
-          {
-            "form": "template",
-            "text": "Saved. ${cap(who)} is told where to pick it up. Their map may only show the area, but they'll read the address you typed."
-          },
-          {
-            "form": "template",
-            "text": "Saved. ${cap(who)} is told where to pick it up."
-          }
-        ]
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/declutter/DeclutterRefundReturn.tsx",
-      "line": 141,
+      "line": 142,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -7438,35 +8028,53 @@
     },
     {
       "file": "src/components/declutter/DeclutterReviewForm.tsx",
-      "line": 95,
+      "line": 126,
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "r.tagsDropped ? `Thanks. Your tags couldn't be saved yet. ${REVIEW_SHOWS}` : `Thanks. ${REVIEW_SHOWS}`",
+        "text": "r.tagsDropped ? t(\"dcr.thanksNoTags\") : t(\"dcr.thanks\")",
         "branches": [
           {
-            "form": "template",
-            "text": "Thanks. Your tags couldn't be saved yet. ${REVIEW_SHOWS}",
-            "holes": {
-              "REVIEW_SHOWS": [
-                {
-                  "form": "literal",
-                  "text": "Reviews show once you both leave one, or after 14 days."
-                }
-              ]
-            }
+            "form": "dynamic",
+            "text": "t(\"dcr.thanksNoTags\")",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                  }
+                ]
+              }
+            ]
           },
           {
-            "form": "template",
-            "text": "Thanks. ${REVIEW_SHOWS}",
-            "holes": {
-              "REVIEW_SHOWS": [
-                {
-                  "form": "literal",
-                  "text": "Reviews show once you both leave one, or after 14 days."
-                }
-              ]
-            }
+            "form": "dynamic",
+            "text": "t(\"dcr.thanks\")",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -7474,11 +8082,38 @@
     },
     {
       "file": "src/components/declutter/DeclutterReviewForm.tsx",
-      "line": 105,
+      "line": 136,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
         "text": "declutterErrorMessage(err)"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/declutter/DeclutterReviewForm.tsx",
+      "line": 160,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"dcr.tapFirst\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -7930,7 +8565,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterWantedReplies.tsx",
-      "line": 238,
+      "line": 249,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -7940,7 +8575,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterWantedReplies.tsx",
-      "line": 240,
+      "line": 251,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -8205,7 +8840,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterYourOffer.tsx",
-      "line": 80,
+      "line": 85,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8232,7 +8867,7 @@
     },
     {
       "file": "src/components/declutter/DeclutterYourOffer.tsx",
-      "line": 86,
+      "line": 91,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -8242,17 +8877,34 @@
     },
     {
       "file": "src/components/declutter/DeliverOpenTaskRow.tsx",
-      "line": 63,
+      "line": 65,
       "kind": "toast.success",
       "title": {
-        "form": "literal",
-        "text": "Delivery accepted. The seller and the buyer are told your pickup time."
+        "form": "dynamic",
+        "text": "tl(\"ddw.open.accepted\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/declutter/DeliverOpenTaskRow.tsx",
-      "line": 81,
+      "line": 83,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -8262,7 +8914,7 @@
     },
     {
       "file": "src/components/declutter/DeliverOpenTaskRow.tsx",
-      "line": 204,
+      "line": 206,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8299,7 +8951,7 @@
     },
     {
       "file": "src/components/declutter/DeliveryCantFinish.tsx",
-      "line": 100,
+      "line": 101,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -8309,7 +8961,7 @@
     },
     {
       "file": "src/components/declutter/DeliveryCantFinish.tsx",
-      "line": 112,
+      "line": 113,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -8319,17 +8971,34 @@
     },
     {
       "file": "src/components/declutter/DeliveryRaisePanel.tsx",
-      "line": 52,
+      "line": 54,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "Your earlier raise went through."
+        "form": "dynamic",
+        "text": "tr(\"ddw.raise.through\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/declutter/DeliveryRaisePanel.tsx",
-      "line": 69,
+      "line": 71,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -8339,7 +9008,7 @@
     },
     {
       "file": "src/components/declutter/DeliveryTalk.tsx",
-      "line": 42,
+      "line": 49,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -8349,7 +9018,7 @@
     },
     {
       "file": "src/components/declutter/DeliveryTipPanel.tsx",
-      "line": 61,
+      "line": 65,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -8389,19 +9058,53 @@
     },
     {
       "file": "src/components/declutter/GoOnlineCard.tsx",
-      "line": 69,
+      "line": 71,
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "on ? \"You're online. New deliveries near you are sent to you as a notification.\" : \"You're offline.\"",
+        "text": "on ? tl(\"ddw.on.on\") : tl(\"ddw.on.off\")",
         "branches": [
           {
-            "form": "literal",
-            "text": "You're online. New deliveries near you are sent to you as a notification."
+            "form": "dynamic",
+            "text": "tl(\"ddw.on.on\")",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                  }
+                ]
+              }
+            ]
           },
           {
-            "form": "literal",
-            "text": "You're offline."
+            "form": "dynamic",
+            "text": "tl(\"ddw.on.off\")",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -8409,17 +9112,34 @@
     },
     {
       "file": "src/components/declutter/GoOnlineCard.tsx",
-      "line": 79,
+      "line": 81,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Turn on location, or add your ZIP code to your profile, to go online."
+        "form": "dynamic",
+        "text": "tl(\"ddw.on.locNeeded\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/declutter/GoOnlineCard.tsx",
-      "line": 81,
+      "line": 83,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -8557,7 +9277,7 @@
     },
     {
       "file": "src/components/declutter/ListedForYouCard.tsx",
-      "line": 76,
+      "line": 81,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8577,7 +9297,7 @@
     },
     {
       "file": "src/components/declutter/ListedForYouCard.tsx",
-      "line": 78,
+      "line": 83,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8620,7 +9340,7 @@
     },
     {
       "file": "src/components/declutter/ListedForYouCard.tsx",
-      "line": 81,
+      "line": 86,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8630,7 +9350,7 @@
     },
     {
       "file": "src/components/declutter/ListedForYouCard.tsx",
-      "line": 88,
+      "line": 93,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8657,7 +9377,7 @@
     },
     {
       "file": "src/components/declutter/ListedForYouCard.tsx",
-      "line": 92,
+      "line": 97,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8667,7 +9387,7 @@
     },
     {
       "file": "src/components/declutter/ListedForYouCard.tsx",
-      "line": 96,
+      "line": 101,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -8677,7 +9397,7 @@
     },
     {
       "file": "src/components/declutter/ListedForYouCard.tsx",
-      "line": 97,
+      "line": 102,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8687,7 +9407,7 @@
     },
     {
       "file": "src/components/declutter/ManagerActForSeller.tsx",
-      "line": 28,
+      "line": 33,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8707,7 +9427,7 @@
     },
     {
       "file": "src/components/declutter/ManagerActForSeller.tsx",
-      "line": 29,
+      "line": 34,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8717,7 +9437,7 @@
     },
     {
       "file": "src/components/declutter/ManagerActForSeller.tsx",
-      "line": 44,
+      "line": 59,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -8727,7 +9447,7 @@
     },
     {
       "file": "src/components/declutter/ManagerActForSeller.tsx",
-      "line": 45,
+      "line": 60,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8737,7 +9457,7 @@
     },
     {
       "file": "src/components/declutter/ManagerActForSeller.tsx",
-      "line": 68,
+      "line": 83,
       "kind": "toast",
       "title": {
         "form": "template",
@@ -8747,7 +9467,7 @@
     },
     {
       "file": "src/components/declutter/ManagerActForSeller.tsx",
-      "line": 69,
+      "line": 84,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8777,7 +9497,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 205,
+      "line": 215,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -8787,7 +9507,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 206,
+      "line": 216,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8797,7 +9517,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 210,
+      "line": 220,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8817,7 +9537,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 211,
+      "line": 221,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8827,7 +9547,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 249,
+      "line": 259,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8847,7 +9567,7 @@
     },
     {
       "file": "src/components/declutter/ManagerPanel.tsx",
-      "line": 250,
+      "line": 260,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8857,7 +9577,7 @@
     },
     {
       "file": "src/components/declutter/ManagerWaitingForOk.tsx",
-      "line": 42,
+      "line": 45,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -8867,7 +9587,7 @@
     },
     {
       "file": "src/components/declutter/ManagerWaitingForOk.tsx",
-      "line": 43,
+      "line": 46,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8877,7 +9597,7 @@
     },
     {
       "file": "src/components/declutter/ManagerWaitingForOk.tsx",
-      "line": 47,
+      "line": 50,
       "kind": "toast",
       "title": {
         "form": "template",
@@ -8887,7 +9607,7 @@
     },
     {
       "file": "src/components/declutter/ManagerWaitingForOk.tsx",
-      "line": 48,
+      "line": 51,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -8957,17 +9677,34 @@
     },
     {
       "file": "src/components/declutter/RouteSuggestions.tsx",
-      "line": 41,
+      "line": 42,
       "kind": "toast",
       "title": {
-        "form": "template",
-        "text": "Added to your route. Pick it up ${when(s.pickup_slot_start)}."
+        "form": "dynamic",
+        "text": "t(\"ddw.sug.added\", { when: when(s.pickup_slot_start) })",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/declutter/RouteSuggestions.tsx",
-      "line": 49,
+      "line": 50,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -9566,17 +10303,34 @@
     },
     {
       "file": "src/components/declutter/SellerMoveHelprPickup.tsx",
-      "line": 32,
+      "line": 34,
       "kind": "toast",
       "title": {
-        "form": "template",
-        "text": "Pickup moved. ${who} and the buyer are told."
+        "form": "dynamic",
+        "text": "t(\"ddw.move.moved\", { who })",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/declutter/SellerMoveHelprPickup.tsx",
-      "line": 37,
+      "line": 39,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -9987,7 +10741,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 348,
+      "line": 377,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -9997,7 +10751,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 353,
+      "line": 382,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10024,7 +10778,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 380,
+      "line": 409,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -10051,7 +10805,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 423,
+      "line": 452,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -10061,7 +10815,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 427,
+      "line": 456,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10071,7 +10825,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 443,
+      "line": 472,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10081,7 +10835,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 493,
+      "line": 562,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10108,7 +10862,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 524,
+      "line": 593,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10118,7 +10872,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 538,
+      "line": 607,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10145,7 +10899,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 549,
+      "line": 618,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10172,7 +10926,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 611,
+      "line": 680,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -10226,7 +10980,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 618,
+      "line": 687,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10236,7 +10990,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 632,
+      "line": 701,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -10263,7 +11017,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 636,
+      "line": 705,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10290,7 +11044,7 @@
     },
     {
       "file": "src/components/declutter/useTaskSteps.ts",
-      "line": 25,
+      "line": 27,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -10300,7 +11054,7 @@
     },
     {
       "file": "src/components/declutter/useTaskSteps.ts",
-      "line": 38,
+      "line": 40,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10310,7 +11064,7 @@
     },
     {
       "file": "src/components/declutter/useTaskSteps.ts",
-      "line": 60,
+      "line": 62,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10490,14 +11244,35 @@
       "line": 75,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Help didn't open. Tap Help to try again."
+        "form": "dynamic",
+        "text": "wordInLang(\"acct.help.openFailed\", \"Help didn't open. Tap Help to try again.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/identity/IdentityCheckSheet.tsx",
-      "line": 164,
+      "line": 172,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10507,7 +11282,7 @@
     },
     {
       "file": "src/components/identity/IdentityCheckSheet.tsx",
-      "line": 201,
+      "line": 209,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10961,7 +11736,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 399,
+      "line": 400,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10971,7 +11746,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 406,
+      "line": 407,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -10981,7 +11756,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 414,
+      "line": 415,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -10991,7 +11766,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 425,
+      "line": 426,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -11001,7 +11776,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 431,
+      "line": 432,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -11011,7 +11786,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 435,
+      "line": 436,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -11021,7 +11796,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 547,
+      "line": 554,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -11031,7 +11806,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 558,
+      "line": 565,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -11041,7 +11816,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 564,
+      "line": 571,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -11051,7 +11826,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 573,
+      "line": 580,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -11061,7 +11836,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 577,
+      "line": 584,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -11071,7 +11846,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 610,
+      "line": 617,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -11081,7 +11856,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 617,
+      "line": 624,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -11091,7 +11866,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 630,
+      "line": 637,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -11101,7 +11876,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 645,
+      "line": 652,
       "kind": "toast.warning",
       "title": {
         "form": "literal",
@@ -11111,7 +11886,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 653,
+      "line": 660,
       "kind": "toast.warning",
       "title": {
         "form": "literal",
@@ -11121,7 +11896,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 677,
+      "line": 684,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -11507,11 +12282,32 @@
     },
     {
       "file": "src/components/mobileNav/useSectionTabs.ts",
-      "line": 106,
+      "line": 107,
       "kind": "toast",
       "title": {
-        "form": "template",
-        "text": "${label} is coming soon"
+        "form": "dynamic",
+        "text": "wordInLang(\"nav.isComingSoon\", `${label} is coming soon`, { label })",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "english"
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? english : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -12213,7 +13009,7 @@
     },
     {
       "file": "src/components/profile/SettingsTab.tsx",
-      "line": 147,
+      "line": 151,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -12223,7 +13019,7 @@
     },
     {
       "file": "src/components/profile/SettingsTab.tsx",
-      "line": 232,
+      "line": 238,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -12584,7 +13380,7 @@
     },
     {
       "file": "src/components/profile/TwoFactorCard.tsx",
-      "line": 178,
+      "line": 184,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -12594,7 +13390,7 @@
     },
     {
       "file": "src/components/profile/TwoFactorCard.tsx",
-      "line": 420,
+      "line": 429,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -12830,7 +13626,7 @@
     },
     {
       "file": "src/components/quotes/PostJobQuoteChoice.tsx",
-      "line": 209,
+      "line": 212,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -12844,7 +13640,7 @@
     },
     {
       "file": "src/components/quotes/PostJobQuoteChoice.tsx",
-      "line": 212,
+      "line": 215,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14183,8 +14979,70 @@
       "renders": true
     },
     {
+      "file": "src/components/reviewPanel/reviewLiveNow.ts",
+      "line": 37,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "dynamic",
+        "text": "(await reviewIsLiveNow(reviewId)) ? wordInLang(\"rv.sentLive\", \"Your reviews are both live now.\") : wordInLang(\"rv.sentHeld\", \"Review sent. They'll see it once they review you too, or in 14 days.\")",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "wordInLang(\"rv.sentLive\", \"Your reviews are both live now.\")",
+            "from": "src/lib/i18n/inLang.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w === key ? english : w",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "form": "dynamic",
+            "text": "wordInLang(\"rv.sentHeld\", \"Review sent. They'll see it once they review you too, or in 14 days.\")",
+            "from": "src/lib/i18n/inLang.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w === key ? english : w",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
       "file": "src/components/savedSearches/SaveSearchSheet.tsx",
-      "line": 64,
+      "line": 70,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -14198,7 +15056,7 @@
     },
     {
       "file": "src/components/savedSearches/SaveSearchSheet.tsx",
-      "line": 75,
+      "line": 81,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14219,7 +15077,7 @@
     },
     {
       "file": "src/components/savedSearches/SaveSearchSheet.tsx",
-      "line": 82,
+      "line": 88,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -14413,19 +15271,19 @@
     },
     {
       "file": "src/components/shops/ShopDailyCap.tsx",
-      "line": 36,
+      "line": 39,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
-        "text": "clearing ? \"The daily limit is removed.\" : \"Saved.\"",
+        "text": "clearing ? t(\"sed.cap.removed\") : t(\"sed.cap.saved\")",
         "branches": [
           {
-            "form": "literal",
-            "text": "The daily limit is removed."
+            "form": "dynamic",
+            "text": "t(\"sed.cap.removed\")"
           },
           {
-            "form": "literal",
-            "text": "Saved."
+            "form": "dynamic",
+            "text": "t(\"sed.cap.saved\")"
           }
         ]
       },
@@ -14433,7 +15291,7 @@
     },
     {
       "file": "src/components/shops/ShopDailyCap.tsx",
-      "line": 40,
+      "line": 43,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14443,7 +15301,7 @@
     },
     {
       "file": "src/components/shops/ShopDashboardView.tsx",
-      "line": 147,
+      "line": 150,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -14463,7 +15321,7 @@
     },
     {
       "file": "src/components/shops/ShopDashboardView.tsx",
-      "line": 152,
+      "line": 155,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14473,7 +15331,7 @@
     },
     {
       "file": "src/components/shops/ShopDashboardView.tsx",
-      "line": 160,
+      "line": 163,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -14483,7 +15341,7 @@
     },
     {
       "file": "src/components/shops/ShopDashboardView.tsx",
-      "line": 166,
+      "line": 169,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14513,7 +15371,7 @@
     },
     {
       "file": "src/components/shops/ShopDigitalBuy.tsx",
-      "line": 62,
+      "line": 69,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -14523,7 +15381,7 @@
     },
     {
       "file": "src/components/shops/ShopDigitalBuy.tsx",
-      "line": 74,
+      "line": 81,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14533,7 +15391,7 @@
     },
     {
       "file": "src/components/shops/ShopDigitalBuy.tsx",
-      "line": 82,
+      "line": 89,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14633,19 +15491,19 @@
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 287,
+      "line": 290,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
-        "text": "linksOnlyChange(form, loadedForm.current) ? t(\"shb.social.saved\") : \"Your shop is saved.\"",
+        "text": "linksOnlyChange(form, loadedForm.current) ? t(\"shb.social.saved\") : t(\"sed.saved\")",
         "branches": [
           {
             "form": "dynamic",
             "text": "t(\"shb.social.saved\")"
           },
           {
-            "form": "literal",
-            "text": "Your shop is saved."
+            "form": "dynamic",
+            "text": "t(\"sed.saved\")"
           }
         ]
       },
@@ -14653,17 +15511,17 @@
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 288,
+      "line": 291,
       "kind": "confirmConsequential",
       "title": {
-        "form": "literal",
-        "text": "Your shop is open."
+        "form": "dynamic",
+        "text": "t(\"sed.opened\")"
       },
       "renders": true
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 325,
+      "line": 328,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14673,7 +15531,7 @@
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 330,
+      "line": 333,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14683,17 +15541,17 @@
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 336,
+      "line": 339,
       "kind": "toast.success",
       "title": {
-        "form": "literal",
-        "text": "Your shop is closed."
+        "form": "dynamic",
+        "text": "t(\"sed.closed\")"
       },
       "renders": false
     },
     {
       "file": "src/components/shops/ShopEditView.tsx",
-      "line": 340,
+      "line": 343,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14703,7 +15561,7 @@
     },
     {
       "file": "src/components/shops/ShopFaqsEditor.tsx",
-      "line": 53,
+      "line": 54,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14773,7 +15631,7 @@
     },
     {
       "file": "src/components/shops/ShopHandoverModePicker.tsx",
-      "line": 30,
+      "line": 29,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14783,7 +15641,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 151,
+      "line": 152,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14793,7 +15651,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 190,
+      "line": 191,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -14813,7 +15671,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 203,
+      "line": 204,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14833,7 +15691,17 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 219,
+      "line": 208,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "shopsErrorMessage(err)"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/shops/ShopItemEditor.tsx",
+      "line": 224,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -14853,7 +15721,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 231,
+      "line": 238,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14863,7 +15731,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 240,
+      "line": 247,
       "kind": "toast.warning",
       "title": {
         "form": "literal",
@@ -14873,7 +15741,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 251,
+      "line": 258,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14883,7 +15751,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 259,
+      "line": 266,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14893,7 +15761,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 271,
+      "line": 278,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -14923,7 +15791,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 281,
+      "line": 288,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14933,7 +15801,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 286,
+      "line": 293,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14943,7 +15811,7 @@
     },
     {
       "file": "src/components/shops/ShopItemEditor.tsx",
-      "line": 307,
+      "line": 314,
       "kind": "toast.success",
       "title": {
         "form": "literal",
@@ -15063,7 +15931,7 @@
     },
     {
       "file": "src/components/shops/ShopItemsList.tsx",
-      "line": 61,
+      "line": 64,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15073,17 +15941,17 @@
     },
     {
       "file": "src/components/shops/ShopItemsSection.tsx",
-      "line": 111,
+      "line": 115,
       "kind": "toast.success",
       "title": {
-        "form": "literal",
-        "text": "Taken down."
+        "form": "dynamic",
+        "text": "t(\"sed.it.takenDown\")"
       },
       "renders": false
     },
     {
       "file": "src/components/shops/ShopItemsSection.tsx",
-      "line": 114,
+      "line": 118,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15123,19 +15991,53 @@
     },
     {
       "file": "src/components/shops/ShopOrderCancel.tsx",
-      "line": 116,
+      "line": 117,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
-        "text": "refundCents > 0 ? `Order cancelled. ${formatCents(refundCents)} is on its way back to your card.` : \"Order cancelled. Nothing is refunded; the shop is paid.\"",
+        "text": "refundCents > 0 ? tr(\"sho.cx.doneBack\", { amount: formatCents(refundCents) }) : tr(\"sho.cx.doneNone\")",
         "branches": [
           {
-            "form": "template",
-            "text": "Order cancelled. ${formatCents(refundCents)} is on its way back to your card."
+            "form": "dynamic",
+            "text": "tr(\"sho.cx.doneBack\", { amount: formatCents(refundCents) })",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                  }
+                ]
+              }
+            ]
           },
           {
-            "form": "literal",
-            "text": "Order cancelled. Nothing is refunded; the shop is paid."
+            "form": "dynamic",
+            "text": "tr(\"sho.cx.doneNone\")",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -15143,7 +16045,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderCancel.tsx",
-      "line": 128,
+      "line": 127,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15157,15 +16059,49 @@
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "refundCents != null ? `Preorder cancelled. ${formatCents(refundCents)} is on its way back to your card.` : \"Preorder cancelled. Your refund is on its way back to your card.\"",
+        "text": "refundCents != null ? tr(\"sho.cx.preDoneBack\", { amount: formatCents(refundCents) }) : tr(\"sho.cx.preDone\")",
         "branches": [
           {
-            "form": "template",
-            "text": "Preorder cancelled. ${formatCents(refundCents)} is on its way back to your card."
+            "form": "dynamic",
+            "text": "tr(\"sho.cx.preDoneBack\", { amount: formatCents(refundCents) })",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                  }
+                ]
+              }
+            ]
           },
           {
-            "form": "literal",
-            "text": "Preorder cancelled. Your refund is on its way back to your card."
+            "form": "dynamic",
+            "text": "tr(\"sho.cx.preDone\")",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -15173,7 +16109,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderCancel.tsx",
-      "line": 186,
+      "line": 184,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15183,19 +16119,19 @@
     },
     {
       "file": "src/components/shops/ShopOrderCancel.tsx",
-      "line": 235,
+      "line": 233,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
-        "text": "what === \"cancel\" ? \"Order cancelled. The buyer is refunded in full.\" : \"No-show recorded. You are paid for the order.\"",
+        "text": "what === \"cancel\" ? t(\"sho.cx.shopDone\") : t(\"sho.cx.noShowDone\")",
         "branches": [
           {
-            "form": "literal",
-            "text": "Order cancelled. The buyer is refunded in full."
+            "form": "dynamic",
+            "text": "t(\"sho.cx.shopDone\")"
           },
           {
-            "form": "literal",
-            "text": "No-show recorded. You are paid for the order."
+            "form": "dynamic",
+            "text": "t(\"sho.cx.noShowDone\")"
           }
         ]
       },
@@ -15203,7 +16139,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderCancel.tsx",
-      "line": 246,
+      "line": 244,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15213,7 +16149,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderCard.tsx",
-      "line": 157,
+      "line": 158,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15223,7 +16159,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderCard.tsx",
-      "line": 436,
+      "line": 437,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -15233,7 +16169,7 @@
     },
     {
       "file": "src/components/shops/ShopOrderCard.tsx",
-      "line": 438,
+      "line": 439,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15350,27 +16286,27 @@
     },
     {
       "file": "src/components/shops/ShopPermitSection.tsx",
-      "line": 56,
+      "line": 64,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "Permit sent. We'll check it soon."
+        "form": "dynamic",
+        "text": "tp(\"sed.pm.sentToast\")"
       },
       "renders": true
     },
     {
       "file": "src/components/shops/ShopPickupAddressSection.tsx",
-      "line": 89,
+      "line": 90,
       "kind": "toast.error",
       "title": {
-        "form": "template",
-        "text": "Saved, but we couldn't find it on the map for Helpr delivery. ${shopsErrorMessage(err)}"
+        "form": "dynamic",
+        "text": "t(\"sed.pk.mapFailed\", { reason: shopsErrorMessage(err) })"
       },
       "renders": true
     },
     {
       "file": "src/components/shops/ShopPickupAddressSection.tsx",
-      "line": 92,
+      "line": 93,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15497,7 +16433,7 @@
     },
     {
       "file": "src/components/shops/ShopView.tsx",
-      "line": 217,
+      "line": 219,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15929,7 +16865,7 @@
     },
     {
       "file": "src/components/whatNext/HelperDoneWhatNext.tsx",
-      "line": 21,
+      "line": 26,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -16194,7 +17130,7 @@
     },
     {
       "file": "src/lib/nativePush.ts",
-      "line": 337,
+      "line": 338,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -16559,7 +17495,7 @@
     },
     {
       "file": "src/pages/auth/CompleteProfile.tsx",
-      "line": 220,
+      "line": 223,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -16569,7 +17505,7 @@
     },
     {
       "file": "src/pages/auth/CompleteProfile.tsx",
-      "line": 231,
+      "line": 234,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16579,7 +17515,7 @@
     },
     {
       "file": "src/pages/auth/CompleteProfile.tsx",
-      "line": 261,
+      "line": 264,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16609,7 +17545,7 @@
     },
     {
       "file": "src/pages/auth/Login.tsx",
-      "line": 275,
+      "line": 280,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16619,7 +17555,7 @@
     },
     {
       "file": "src/pages/auth/Login.tsx",
-      "line": 311,
+      "line": 316,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16667,7 +17603,7 @@
     },
     {
       "file": "src/pages/auth/ResetPassword.tsx",
-      "line": 176,
+      "line": 183,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16687,7 +17623,7 @@
     },
     {
       "file": "src/pages/auth/SignupPending.tsx",
-      "line": 215,
+      "line": 218,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16725,7 +17661,7 @@
     },
     {
       "file": "src/pages/auth/SignupPending.tsx",
-      "line": 221,
+      "line": 224,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16735,7 +17671,7 @@
     },
     {
       "file": "src/pages/auth/SignupPending.tsx",
-      "line": 229,
+      "line": 232,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16763,6 +17699,68 @@
         ]
       },
       "renders": true
+    },
+    {
+      "file": "src/pages/auth/SignupPending.tsx",
+      "line": 293,
+      "kind": "toast.success",
+      "title": {
+        "form": "dynamic",
+        "text": "isInNativeApp() ? wl(\"fd.pend.confirmedInApp\", \"Email confirmed. You’re logged in.\") : wl(\"fd.pend.confirmedHere\", \"Email confirmed. You’re logged in here. Started in the Louisiana Helpr app or another window? Open it and tap Log in.\")",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "wl(\"fd.pend.confirmedInApp\", \"Email confirmed. You’re logged in.\")",
+            "from": "src/lib/i18n/inLang.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w === key ? english : w",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "form": "dynamic",
+            "text": "wl(\"fd.pend.confirmedHere\", \"Email confirmed. You’re logged in here. Started in the Louisiana Helpr app or another window? Open it and tap Log in.\")",
+            "from": "src/lib/i18n/inLang.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "english"
+              },
+              {
+                "form": "dynamic",
+                "text": "w === key ? english : w",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "english"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "renders": false
     },
     {
       "file": "src/pages/auth/completeProfile/CompleteProfileAvatar.tsx",
@@ -16930,7 +17928,7 @@
     },
     {
       "file": "src/pages/home/QuickApplyHandler.tsx",
-      "line": 153,
+      "line": 154,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16940,7 +17938,7 @@
     },
     {
       "file": "src/pages/home/useApplyFlow.ts",
-      "line": 128,
+      "line": 127,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -16950,7 +17948,7 @@
     },
     {
       "file": "src/pages/home/useApplyFlow.ts",
-      "line": 280,
+      "line": 271,
       "kind": "toast.warning",
       "title": {
         "form": "literal",
@@ -16960,7 +17958,7 @@
     },
     {
       "file": "src/pages/home/useApplyFlow.ts",
-      "line": 309,
+      "line": 296,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -16970,7 +17968,7 @@
     },
     {
       "file": "src/pages/home/useApplyFlow.ts",
-      "line": 314,
+      "line": 301,
       "kind": "errorToast",
       "title": {
         "form": "dynamic",
@@ -16980,7 +17978,7 @@
     },
     {
       "file": "src/pages/home/useApplyFlow.ts",
-      "line": 320,
+      "line": 307,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16990,7 +17988,7 @@
     },
     {
       "file": "src/pages/home/useApplyFlow.ts",
-      "line": 327,
+      "line": 314,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -17000,7 +17998,7 @@
     },
     {
       "file": "src/pages/home/useApplyFlow.ts",
-      "line": 338,
+      "line": 325,
       "kind": "errorToast",
       "title": {
         "form": "literal",
@@ -17024,7 +18022,7 @@
     },
     {
       "file": "src/pages/home/useApplyFlow.ts",
-      "line": 491,
+      "line": 477,
       "kind": "toast.loading",
       "title": {
         "form": "literal",
@@ -17572,7 +18570,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/CrewMemberSection.tsx",
-      "line": 163,
+      "line": 173,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -17582,7 +18580,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/CrewMemberSection.tsx",
-      "line": 164,
+      "line": 174,
       "kind": "toast.success",
       "title": {
         "form": "dynamic",
@@ -17592,7 +18590,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/CrewMemberSection.tsx",
-      "line": 176,
+      "line": 186,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -17602,7 +18600,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/CrewMemberSection.tsx",
-      "line": 222,
+      "line": 232,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -17612,7 +18610,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/CrewMemberSection.tsx",
-      "line": 232,
+      "line": 242,
       "kind": "toast.warning",
       "title": {
         "form": "dynamic",
@@ -17999,7 +18997,7 @@
     },
     {
       "file": "src/pages/messages/Messages.tsx",
-      "line": 348,
+      "line": 349,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18053,7 +19051,7 @@
     },
     {
       "file": "src/pages/messages/Messages.tsx",
-      "line": 388,
+      "line": 389,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18080,7 +19078,7 @@
     },
     {
       "file": "src/pages/messages/Messages.tsx",
-      "line": 398,
+      "line": 399,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -19231,7 +20229,7 @@
     },
     {
       "file": "src/pages/posts/EditJobDialog.tsx",
-      "line": 158,
+      "line": 159,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -19241,7 +20239,7 @@
     },
     {
       "file": "src/pages/posts/EditJobDialog.tsx",
-      "line": 167,
+      "line": 168,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -19251,7 +20249,7 @@
     },
     {
       "file": "src/pages/posts/EditJobDialog.tsx",
-      "line": 172,
+      "line": 173,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -19261,7 +20259,7 @@
     },
     {
       "file": "src/pages/posts/EditJobDialog.tsx",
-      "line": 243,
+      "line": 244,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -19271,7 +20269,7 @@
     },
     {
       "file": "src/pages/posts/EditJobDialog.tsx",
-      "line": 251,
+      "line": 252,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -19455,7 +20453,7 @@
     },
     {
       "file": "src/pages/profile/GiftCard.tsx",
-      "line": 232,
+      "line": 233,
       "kind": "errorToast",
       "title": {
         "form": "dynamic",
@@ -19637,7 +20635,7 @@
     },
     {
       "file": "src/pages/profile/StrSettings.tsx",
-      "line": 142,
+      "line": 143,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -19667,7 +20665,7 @@
     },
     {
       "file": "src/pages/profile/StrSettings.tsx",
-      "line": 149,
+      "line": 150,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -19677,7 +20675,7 @@
     },
     {
       "file": "src/pages/profile/StrSettings.tsx",
-      "line": 175,
+      "line": 176,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -19687,7 +20685,7 @@
     },
     {
       "file": "src/pages/profile/StrSettings.tsx",
-      "line": 190,
+      "line": 191,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -19707,7 +20705,7 @@
     },
     {
       "file": "src/pages/profile/StrSettings.tsx",
-      "line": 197,
+      "line": 198,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -19717,7 +20715,7 @@
     },
     {
       "file": "src/pages/profile/StrSettings.tsx",
-      "line": 232,
+      "line": 233,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -19748,7 +20746,7 @@
     },
     {
       "file": "src/pages/profile/StrSettings.tsx",
-      "line": 238,
+      "line": 239,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -19758,7 +20756,7 @@
     },
     {
       "file": "src/pages/profile/StrSettings.tsx",
-      "line": 257,
+      "line": 258,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -19768,7 +20766,7 @@
     },
     {
       "file": "src/pages/profile/StrSettings.tsx",
-      "line": 263,
+      "line": 264,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -19778,7 +20776,7 @@
     },
     {
       "file": "src/pages/profile/WorkRecord.tsx",
-      "line": 141,
+      "line": 143,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -19792,7 +20790,7 @@
     },
     {
       "file": "src/pages/profile/WorkRecord.tsx",
-      "line": 164,
+      "line": 166,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -20158,7 +21156,7 @@
     },
     {
       "file": "src/pages/u/PublicProfilePage.tsx",
-      "line": 144,
+      "line": 137,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

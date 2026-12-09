@@ -66,7 +66,7 @@ export function iconForEventKind(kind: JobSystemEventKind): LucideIcon {
 /** Keyword → icon for stored system rows, matched against the stripped text.
  *  Order matters: "Job completed" must not be caught by a broader rule. */
 const STORED_ICON_RULES: { matches: RegExp; icon: LucideIcon }[] = [
-  { matches: /\bawarded\b/i, icon: BadgeCheck },
+  { matches: /\bawarded\b|^hired\b/i, icon: BadgeCheck }, // FTU-0451: "✓ Hired" (20261207173929) and older "✓ Job awarded"
   { matches: /\bstarted\b/i, icon: PlayCircle },
   { matches: /\bcomplete/i, icon: CheckCircle2 },
   { matches: /\bcancell?ed\b/i, icon: CircleSlash },

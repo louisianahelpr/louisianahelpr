@@ -210,7 +210,7 @@ describe("fix queue 12-03 Q1-08", () => {
   it("SHO-040 a save that doesn't move the pin keeps the saved one and asks no map", async () => {
     mount(null, "/shops/mine");
     await screen.findByRole("button", { name: "Save my shop" }, { timeout: 8000 });
-    fireEvent.change(screen.getByLabelText("About"), { target: { value: "Kolaches and boudin balls." } });
+    fireEvent.change(screen.getByLabelText("About (optional)"), { target: { value: "Kolaches and boudin balls." } });
     fireEvent.click(screen.getByRole("button", { name: "Save my shop" }));
     await waitFor(() => expect(api.saveMyShopAll).toHaveBeenCalled());
     expect((api.saveMyShopAll.mock.calls[0] as unknown[])[0]).toMatchObject({ pinLat: 30.15, pinLng: -91.96, areaLabel: "Broussard" });

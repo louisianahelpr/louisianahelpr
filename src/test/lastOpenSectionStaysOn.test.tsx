@@ -65,7 +65,7 @@ describe("the last open section stays on (A3-C13)", () => {
         <SettingsTab profile={null} onSelectTab={vi.fn()} onRequestLogout={vi.fn()} onBack={() => {}} />
       </MemoryRouter>,
     );
-    const sections = screen.getByRole("region", { name: "What you see in your menu" });
+    const sections = screen.getByRole("region", { name: "Your sections" });
     const jobs = within(sections).getByRole("switch", { name: "Show Jobs" });
     expect(jobs.getAttribute("aria-checked")).toBe("true");
     fireEvent.click(jobs);

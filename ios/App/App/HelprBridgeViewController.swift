@@ -27,5 +27,6 @@ import UIKit
 class HelprBridgeViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(BackgroundLocationPlugin())
+        bridge?.registerPluginInstance(InAppReviewPlugin())
     }
 }

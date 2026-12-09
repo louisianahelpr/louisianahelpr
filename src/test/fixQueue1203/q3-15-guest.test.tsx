@@ -132,7 +132,7 @@ describe("Q3-15 FTU-0840", () => {
     addPhotos("a.jpg");
     await waitFor(() => expect(offer()).not.toBeNull());
     expect(offer()!.textContent).toContain("Create a free account and we'll write this listing from your photo. Your photos stay on this device.");
-    expect(screen.queryByText(/Fill in the details yourself for now/)).toBeNull();
+    expect(screen.queryByText(/Add your photos and sign up/)).toBeNull();
     await waitFor(() => expect(kept()?.photos.length).toBe(1));
     // Nothing was sent for the guest.
     expect(h.calls).toEqual([]);
@@ -159,7 +159,7 @@ describe("Q3-15 FTU-0840", () => {
     await waitFor(() => expect(offer()).not.toBeNull());
     fireEvent.click(screen.getByRole("button", { name: "Fill it in myself" }));
     expect(offer()).toBeNull();
-    expect(screen.getByText(/Fill in the details yourself for now/)).toBeInTheDocument();
+    expect(screen.getByText(/Add your photos and sign up\. We.ll write the rest/)).toBeInTheDocument();
     expect(screen.getByLabelText("Title")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Oak chair" } });
     expect(offer()).toBeNull();

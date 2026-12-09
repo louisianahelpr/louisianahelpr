@@ -264,10 +264,11 @@ export function ShopItemsGrid({ items, reportable = false, withOptions, preorder
                     variant="outline"
                     size="sm"
                     className="mt-1.5 w-full text-ds-13 font-semibold"
-                    aria-label={`Order ${item.title}`}
+                    aria-label={t("shb.items.addToOrderAria", { title: item.title })}
                     onClick={() => onOrder(item.id)}
                   >
-                    Order
+                    {/* Q3-47 (V-451): the card adds to the ONE order below ("Your order"), not a second way to order. */}
+                    {t("shb.items.addToOrder")}
                   </Button>
                 )}
                 {reportable && <ShopReportItem itemId={item.id} title={item.title} />}

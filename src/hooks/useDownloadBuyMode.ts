@@ -12,28 +12,29 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import { isNativePlatform } from "@/lib/nativeInit";
+import { raceVisibleDeadline } from "@/lib/visibleDeadline";
 
 export type DownloadBuyMode = "web" | "app" | "none" | "pending";
 
 type CordovaExec = (ok: (value: unknown) => void, fail: (err: unknown) => void, service: string, action: string, args: unknown[]) => void;
 
-/** The App Store storefront's country code (StoreKit gives "USA"; upper-cased), or null when it can't be read. */
+/**
+ * The App Store storefront's country code (StoreKit gives "USA"; upper-cased), or null when it can't be read.
+ * The cap counts only VISIBLE time (raceVisibleDeadline): the answer is cached for the session (staleTime Infinity),
+ * so a wall-clock timer firing on return from a frozen, backgrounded page would have kept "none" until relaunch.
+ */
 export function readAppStoreCountry(timeoutMs = 4000): Promise<string | null> {
   const exec = (window as unknown as { cordova?: { exec?: CordovaExec } }).cordova?.exec;
   if (typeof exec !== "function") return Promise.resolve(null);
-  return new Promise((resolve) => {
-    const timer = setTimeout(() => resolve(null), timeoutMs);
-    const done = (code: string | null) => {
-      clearTimeout(timer);
-      resolve(code);
-    };
+  const answer = new Promise<string | null>((resolve) => {
     try {
-      exec((v) => done(typeof v === "string" && v.trim() ? v.trim().toUpperCase() : null), () => done(null), "InAppPurchase", "getStorefront", []);
+      exec((v) => resolve(typeof v === "string" && v.trim() ? v.trim().toUpperCase() : null), () => resolve(null), "InAppPurchase", "getStorefront", []);
     } catch {
       // No InAppPurchase plugin in this build: the storefront is unknown, so the app sells no download.
-      done(null);
+      resolve(null);
     }
   });
+  return raceVisibleDeadline(answer, timeoutMs, "app store storefront read timed out").catch(() => null);
 }
 
 /** StoreKit 1 gives ISO alpha-3 ("USA"); some builds give alpha-2 ("US"). */

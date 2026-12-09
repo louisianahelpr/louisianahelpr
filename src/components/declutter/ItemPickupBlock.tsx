@@ -14,6 +14,7 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { Skeleton } from "@/components/ui/skeleton";
 import { fetchGuestSellerFirstName, fetchItemHandovers, fetchSellerCard, type SellerHandover } from "@/lib/declutter/api";
 import { formatName } from "@/lib/utils";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
@@ -21,12 +22,18 @@ import { fetchItemPickupWindows } from "@/lib/declutter/handover";
 import { weekHoursLine } from "@/lib/declutter/pickupSlots";
 import { fetchItemPickupPlaces } from "@/lib/declutter/porchPlaces";
 import { noDeliveryWay } from "@/lib/declutter/pickupWords";
-import { handoverTitle } from "./handoverCopy";
+import { handoverTitle, handoverWords } from "./handoverCopy";
 import "@/lib/i18n/enDeclPanels";
 import { t, useLanguage } from "@/lib/i18n/language";
 import { itemTimesPlan } from "./ItemHandoverTimes";
 
 const ORDER: SellerHandover[] = ["porch", "meetup", "seller_delivery", "delivery"];
+
+/** What a way means for the buyer: the checkout's line, without "Address after you pay" where the note says it. */
+function wayWords(way: string): string {
+  if (way === "porch" || way === "pickup_home") return t(`pb.words.${way}`);
+  return handoverWords(way as SellerHandover);
+}
 
 /**
  * When the exact pickup address is shared, said to whoever is reading (audit DC-7: the seller is not the one paying).
@@ -69,8 +76,10 @@ export function townsWords(cities: string[], areaLabel: string): string {
   return cities.some(same) ? ` · ${t("pb.also")} ${orList(others)}` : ` · ${orList(others)}`;
 }
 
-export function ItemPickupBlock({ itemId, sellerId, guest, porchOk, areaLabel, free, isSeller, showAddressNote, readTimes }: {
+export function ItemPickupBlock({ itemId, sellerId, guest, porchOk, areaLabel, free, isSeller, showAddressNote, readTimes, deliveryAlways = false }: {
   itemId: string; sellerId: string; guest: boolean; porchOk: boolean; areaLabel: string; free: boolean; isSeller: boolean;
+  /** FTU-1053: a paid item this viewer can buy, where checkout always offers Helpr delivery (wayAllowed, DC-4). */
+  deliveryAlways?: boolean;
   /** DA-6: the member who already bought or claimed it gets no "after you pay" words. */
   showAddressNote: boolean;
   /** Times and places are read only while the item is for sale (the server answers nothing else); a guest too (V-213). */
@@ -116,9 +125,29 @@ export function ItemPickupBlock({ itemId, sellerId, guest, porchOk, areaLabel, f
   // sell flow never saves it as a tick, so a paid item with no ticks lists it instead of "hasn't said how".
   const noWays = ticked !== null && ticked.length === 0 && free;
   if (!free && ticked !== null && ticked.length === 0) rows.push({ way: "delivery", title: handoverTitle("delivery"), hours: "" });
+  // FTU-1053 (fix queue 1203, Q4-44): checkout always offers Helpr delivery on a paid item, so the block says so too,
+  // not only the ways the seller ticked (a porch-only listing read "no delivery" here and a delivery price table above).
+  if (deliveryAlways && !free && !rows.some((r) => r.way === "delivery")) rows.push({ way: "delivery", title: handoverTitle("delivery"), hours: t("pb.deliveryPriced") });
   // Said once, last, and only for a way that goes to the seller's place (never under delivery: A3-55).
   const note = showAddressNote && rows.some((r) => r.way === "porch" || r.way === "pickup_home") ? addressNote(free, isSeller, giver) : "";
   const cap = (s: string) => s.replace(/^./, (c) => c.toUpperCase());
+  // FTU-0777 / FTU-1765 (fix queue 12-03): a buyer from Facebook doesn't know what "Porch pickup" or "Meet at a safe
+  // spot" means, so each way says it in the checkout's words (ho.words). The address note below still says when the
+  // address comes, so the porch and door lines here leave that sentence out (pb.words.*). Not for a free item (the
+  // giver picks who gets it) or the seller's own view.
+  const showWords = !free && !isSeller;
+
+  // DEC-060 (fix queue 1203, Q4-44): until the ways are read the block draws no way at all. It used to fall back to
+  // porch_ok and say "Meet at the seller's home" on a meetup-only listing, then flip; a failed read stayed wrong.
+  if (ways.isPending || ways.isError) {
+    return (
+      <section className="space-y-1" aria-label={t("pb.pickup")} aria-busy={ways.isPending} data-item-pickup-block="" data-pickup-ways-state={ways.isPending ? "loading" : "error"}>
+        {ways.isPending ? <Skeleton className="h-12 w-full" /> : (
+          <ErrorState variant="inline" title={t("pb.waysError")} body={declutterErrorMessage(ways.error)} onRetry={() => void ways.refetch()} />
+        )}
+      </section>
+    );
+  }
 
   return (
     <section className="space-y-0.5" aria-labelledby="declutter-pickup" data-item-pickup-block="">
@@ -130,6 +159,7 @@ export function ItemPickupBlock({ itemId, sellerId, guest, porchOk, areaLabel, f
           {rows.map((r) => (
             <li key={r.way} data-pickup-way={r.way}>
               <p className="text-ds-15 [overflow-wrap:anywhere]">{r.title}</p>
+              {showWords && <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]" data-item-pickup-words={r.way}>{wayWords(r.way)}</p>}
               {r.hours && <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]" data-item-pickup-hours={r.way}>{cap(r.hours)}</p>}
             </li>
           ))}

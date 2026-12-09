@@ -105,6 +105,9 @@ function wrap(node: React.ReactNode) {
 }
 const sheet = (over: Record<string, unknown> = {}) =>
   wrap(<ManageListingSheet item={item(over) as never} coverUrl={null} open onOpenChange={() => {}} />);
+/** FTU-1776 (fix queue 12-03 Q3-43): offers, trades, if-it-doesn't-sell and delivery rows sit under "Selling extras". */
+const openExtras = () => fireEvent.click(screen.getByRole("button", { name: /^(Selling extras|Más opciones de venta)/ }));
+const sheetAll = (over: Record<string, unknown> = {}) => { const r = sheet(over); openExtras(); return r; };
 
 beforeEach(() => {
   calls.length = 0;
@@ -118,7 +121,7 @@ beforeEach(() => {
 describe("Smart offers rows (owner 2026-10-29)", () => {
   it("offers on: Accept offers, Lowest you'll take and Answer offers for me; turning offers off saves auto off too", async () => {
     offerRules.auto = true;
-    sheet({ accepts_offers: true });
+    sheetAll({ accepts_offers: true });
     const accept = await screen.findByRole("switch", { name: "Accept offers" });
     expect(accept.getAttribute("aria-checked")).toBe("true");
     // Area 06 M9 (11-18): a set lowest price shows once, on Change price; no second "Lowest you'll take" row.
@@ -130,7 +133,7 @@ describe("Smart offers rows (owner 2026-10-29)", () => {
   });
 
   it("offers off: no lowest-price or auto row", async () => {
-    sheet({ accepts_offers: false });
+    sheetAll({ accepts_offers: false });
     const accept = await screen.findByRole("switch", { name: "Accept offers" });
     expect(accept.getAttribute("aria-checked")).toBe("false");
     expect(screen.queryByText("Lowest you'll take")).toBeNull();
@@ -142,7 +145,7 @@ describe("Smart offers rows (owner 2026-10-29)", () => {
   // @mutate src/components/declutter/DeclutterOfferRules.tsx |       {on && !floorUsable && ( |       {on && (
   it("no lowest price: drops read 'Set a lowest price first.'", async () => {
     noFloorRow = true;
-    sheet({ accepts_offers: true });
+    sheetAll({ accepts_offers: true });
     expect(await screen.findByText("Set a lowest price first.")).toBeTruthy();
     expect(screen.getByText("Lowest you'll take")).toBeTruthy();
     expect(screen.queryByText(/never below your lowest price/)).toBeNull();
@@ -150,7 +153,7 @@ describe("Smart offers rows (owner 2026-10-29)", () => {
 
   it("Claude's suggestion is saved only when the seller taps Use", async () => {
     noFloorRow = true;
-    sheet({ accepts_offers: true });
+    sheetAll({ accepts_offers: true });
     fireEvent.click(await screen.findByRole("button", { name: "Suggest one" }));
     expect(await screen.findByText(/Similar lamps sold/)).toBeTruthy();
     expect(calls.some((c) => c[0] === "price")).toBe(false);
@@ -226,13 +229,13 @@ describe("Manage a listing (board 158)", () => {
   // @mutate src/components/declutter/AutoFreeRow.tsx |       {days !== null && <p | {false && <p
   it("make it free after 14 days: says it wins over a stopped price", async () => {
     autoFree = 14;
-    const first = sheet();
-    expect(await screen.findByText("This wins over a stopped price: on day 14 it's free.")).toBeInTheDocument();
+    const first = sheetAll();
+    expect(await screen.findByText("This happens even if you turned price drops off: on day 14 it's free.")).toBeInTheDocument();
     first.unmount();
     autoFree = null;
-    sheet();
+    sheetAll();
     await screen.findByRole("combobox", { name: "If it doesn't sell, make it free after" });
-    expect(screen.queryByText(/wins over a stopped price/)).toBeNull();
+    expect(screen.queryByText(/even if you turned price drops off/)).toBeNull();
   });
 
   // LEAD-FREE-AFTER-DROPDOWN (owner 2026-10-31): one row, the label on the left, a native labelled dropdown on the right.
@@ -240,7 +243,7 @@ describe("Manage a listing (board 158)", () => {
   // @mutate src/components/declutter/AutoFreeRow.tsx |         <label htmlFor={id} | <label
   it("make it free after: one row, label left, native dropdown right, explainer under it", async () => {
     autoFree = null;
-    sheet();
+    sheetAll();
     const pick = await screen.findByRole("combobox", { name: "If it doesn't sell, make it free after" });
     expect(pick.tagName).toBe("SELECT");
     const row = pick.closest("[data-auto-free-row]")!;
@@ -255,7 +258,7 @@ describe("Manage a listing (board 158)", () => {
 
   it("make it free after 14 days: the explainer sits under the row (V-250)", async () => {
     autoFree = 14;
-    sheet();
+    sheetAll();
     const pick = await screen.findByRole("combobox", { name: "If it doesn't sell, make it free after" });
     await waitFor(() => expect((pick as HTMLSelectElement).value).toBe("14"));
     expect(pick.closest("[data-auto-free-row]")!.nextElementSibling?.textContent).toMatch(/day 14/);
@@ -263,7 +266,7 @@ describe("Manage a listing (board 158)", () => {
 
   it("make it free after __ days: Never by default, each choice sends the seller's choice; hidden before the migration is on prod (OWN-FREE)", async () => {
     autoFree = null;
-    const a = sheet();
+    const a = sheetAll();
     const pick = await screen.findByRole("combobox", { name: "If it doesn't sell, make it free after" });
     const options = Array.from((pick as HTMLSelectElement).options).map((c) => c.textContent);
     expect(options).toEqual(["Never make it free", "7 days", "14 days", "21 days", "30 days"]);
@@ -277,14 +280,14 @@ describe("Manage a listing (board 158)", () => {
     a.unmount();
     autoFree = 7;
     calls.length = 0;
-    const b = sheet();
+    const b = sheetAll();
     await waitFor(() => expect((screen.getByRole("combobox", { name: "If it doesn't sell, make it free after" }) as HTMLSelectElement).value).toBe("7"));
     fireEvent.change(screen.getByRole("combobox", { name: "If it doesn't sell, make it free after" }), { target: { value: "never" } });
     await waitFor(() => expect(calls).toContainEqual(["auto_free", "i1", null]));
     b.unmount();
     autoFree = "not_deployed";
     const readsBefore = autoFreeReads.n;
-    sheet();
+    sheetAll();
     expect(await screen.findByText("Lower the price over time")).toBeTruthy();
     // Wait for the auto-free DATA ("not_deployed" resolved and React settled), then assert the absence.
     await waitFor(() => expect(autoFreeReads.n).toBeGreaterThan(readsBefore));
@@ -296,18 +299,18 @@ describe("Manage a listing (board 158)", () => {
   // Owner 2026-10-29: "Keep it up until it sells", with its one-line explainer, for a priced or a free listing.
   it("Keep it up until it sells: the switch sends the seller's choice, free listings too; hidden before the migration is on prod", async () => {
     keepUp = false;
-    const a = sheet();
+    const a = sheetAll();
     const sw = await screen.findByRole("switch", { name: "Keep it up until it sells" });
     expect(screen.getByText("It renews every 30 days until someone buys it. You can turn this off anytime.")).toBeInTheDocument();
     await waitFor(() => expect((sw as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(sw);
     await waitFor(() => expect(calls).toContainEqual(["keep_up", "i1", true]));
     a.unmount();
-    const b = sheet({ price_cents: 0, current_price_cents: 0 });
+    const b = sheetAll({ price_cents: 0, current_price_cents: 0 });
     expect(await screen.findByRole("switch", { name: "Keep it up until it sells" })).toBeInTheDocument();
     b.unmount();
     keepUp = "not_deployed";
-    sheet();
+    sheetAll();
     expect(await screen.findByText("Lower the price over time")).toBeTruthy();
     // The keep-up read is cached from the first two sheets; wait for this sheet's own read to answer not_deployed.
     await waitFor(() => {
@@ -467,6 +470,7 @@ describe("Paused card (board 158)", () => {
   it("audit 12-1 #38: Manage listing from the item page has the Auto-offer new savers row, with the seller's saved %", async () => {
     wrap(<SellerListingPanel item={item() as never} coverUrl={null} />);
     fireEvent.click(screen.getByRole("button", { name: "Manage listing" }));
+    openExtras();
     await waitFor(() => expect(document.querySelector('[data-manage-auto-offer] [data-auto-liker-offer="10"]')).not.toBeNull());
     cleanup();
     // A paused listing has no auto offers (Selling gates the row the same way).
@@ -490,6 +494,7 @@ describe("Manage listing in Spanish (F260q)", () => {
       sheet();
       expect(await screen.findByText("Administrar publicación")).toBeTruthy();
       expect(screen.getByText("Vista previa")).toBeTruthy();
+      openExtras();
       expect(await screen.findByText("Cómo llega a los compradores")).toBeTruthy();
       expect(screen.getByText("Marcar vendido en otro lado")).toBeTruthy();
       expect(screen.getByText("Lo retira y lo guarda en su historial; sin cargos")).toBeTruthy();

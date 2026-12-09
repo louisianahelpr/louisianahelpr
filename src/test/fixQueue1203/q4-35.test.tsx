@@ -15,9 +15,9 @@
 // @mutate src/hooks/useDashboardFilters.ts |     savedOnlyJobIds !== null ? "on" : ""].filter(Boolean).length; |     ""].filter(Boolean).length;
 // @mutate src/hooks/useDashboardFilters.ts |     onClearSavedOnly?.(); |
 // @mutate src/hooks/useDashboardFilters.ts |         const pay = Math.floor(displayedPayDollars(job, effectiveFee)); |         const pay = job.budget;
-// @mutate src/components/browseMap/mapFilter.ts | !(job.description ?? "").toLowerCase().includes(q) && | true &&
+// @mutate src/lib/browseSearch.ts | \|\| (job.description ?? "").toLowerCase().includes(q) | \|\| false
 // @mutate supabase/migrations/20261204004751_job_alerts_take_home_and_map_description.sql |         '/jobs?tab=browse', |         '/home',
-// @mutate supabase/migrations/20261204070812_saved_search_jobs_match_take_home.sql |       AND (s.min_budget IS NULL OR public.job_take_home_whole_dollars(NEW.budget, NEW.urgent_fee, NEW.is_group_job, NEW.helpers_needed, NEW.helper_fee_flat_cents, NEW.helper_fee_percent) >= s.min_budget) |       AND (s.min_budget IS NULL OR NEW.budget >= s.min_budget)
+// @mutate supabase/migrations/20261207201426_saved_search_jobs_match_town_parish.sql |       AND (s.min_budget IS NULL OR public.job_take_home_whole_dollars(NEW.budget, NEW.urgent_fee, NEW.is_group_job, NEW.helpers_needed, NEW.helper_fee_flat_cents, NEW.helper_fee_percent) >= s.min_budget) |       AND (s.min_budget IS NULL OR NEW.budget >= s.min_budget)
 // @mutate src/components/dashboard/JobCard.tsx |         {row && showMedia && <JobRowChevron />} |         {false && <JobRowChevron />}
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
@@ -171,10 +171,12 @@ function mapJob(over: Partial<MapJob> = {}): MapJob {
 
 const MIG = "supabase/migrations";
 const NEW_MIGRATION = "20261204004751_job_alerts_take_home_and_map_description.sql";
-const TAKE_HOME_MIGRATION = "20261204070812_saved_search_jobs_match_take_home.sql";
-// Q4-43 (DEC-006/009/458) restated saved_search_new_counts after JOB-016, keeping its Jobs branch as is; the take-home
-// checks below still run on that newest body.
-const COUNTS_MIGRATION = "20261204085617_declutter_saved_search_buyer_price_trades_ways.sql";
+// JOB-016 moved both saved-search functions to the take-home in 20261204070812_saved_search_jobs_match_take_home.sql.
+// Q4-43 (DEC-006/009/458) restated saved_search_new_counts after it in
+// 20261204085617_declutter_saved_search_buyer_price_trades_ways.sql, keeping its Jobs branch as is. Q3-27 (JOB-002)
+// restated both after that, adding the town and parish to the query match and keeping the budget lines as is; the
+// take-home checks below still run on that newest body.
+const TOWN_MIGRATION = "20261207201426_saved_search_jobs_match_town_parish.sql";
 const defs = effectiveDefs(MIG);
 function newest(fn: string): string {
   const d = defs.get(fn);
@@ -272,9 +274,10 @@ describe("Q4-35 Jobs Browse", () => {
     expect(f(mapJob({ description: "Clean the gutters" }))).toBe(true);
     expect(f(mapJob({ description: "Wash a car" }))).toBe(false);
     const map = newest("get_open_jobs_for_map");
-    expect(defs.get("get_open_jobs_for_map")!.file).toBe(NEW_MIGRATION);
+    // JOB-154 (Q4-38) restated the map RPC after this packet, masking the description for every caller (a guest too).
+    expect([NEW_MIGRATION, "20261208035957_job_text_masked_for_everyone_but_the_poster.sql"]).toContain(defs.get("get_open_jobs_for_map")!.file);
     expect(map).toMatch(/RETURNS TABLE\([^)]*\bdescription text\)/);
-    expect(map).toMatch(/CASE WHEN \(SELECT auth\.uid\(\)\) IS NULL THEN public\.mask_guest_contact\(j\.description\) ELSE j\.description END AS description/);
+    expect(map).toMatch(/(?:CASE WHEN \(SELECT auth\.uid\(\)\) IS NULL THEN public\.mask_guest_contact\(j\.description\) ELSE j\.description END|public\.mask_guest_contact\(j\.description\)) AS description/);
     const sql = readFileSync(`${MIG}/${NEW_MIGRATION}`, "utf8");
     expect(sql).toMatch(/DROP FUNCTION IF EXISTS public\.get_open_jobs_for_map\(\);/);
     expect(sql).toMatch(/GRANT EXECUTE ON FUNCTION public\.get_open_jobs_for_map\(\) TO anon, authenticated, service_role;/);
@@ -300,12 +303,12 @@ describe("Q4-35 Jobs Browse", () => {
   it("JOB-016: Jobs saved searches (the alert trigger and the 'N new' counts) match on the take-home, not the posted price", () => {
     const TAKE_HOME = /public\.job_take_home_whole_dollars\(([a-zA-Z]+)\.budget, \1\.urgent_fee, \1\.is_group_job, \1\.helpers_needed, \1\.helper_fee_flat_cents, \1\.helper_fee_percent\)/;
     const trig = newest("notify_saved_searches_on_new_job");
-    expect(defs.get("notify_saved_searches_on_new_job")!.file).toBe(TAKE_HOME_MIGRATION);
+    expect(defs.get("notify_saved_searches_on_new_job")!.file).toBe(TOWN_MIGRATION);
     expect(trig).not.toMatch(/NEW\.budget\s*[<>]=\s*s\.(min|max)_budget/);
     expect(trig).toMatch(new RegExp(`s\\.min_budget IS NULL OR ${TAKE_HOME.source} >= s\\.min_budget`));
     expect(trig).toMatch(new RegExp(`s\\.max_budget IS NULL OR ${TAKE_HOME.source} <= s\\.max_budget`));
     const counts = newest("saved_search_new_counts");
-    expect(defs.get("saved_search_new_counts")!.file).toBe(COUNTS_MIGRATION);
+    expect(defs.get("saved_search_new_counts")!.file).toBe(TOWN_MIGRATION);
     expect(counts).not.toMatch(/j\.budget\s*[<>]=\s*s\.(min|max)_budget/);
     expect(counts).toMatch(new RegExp(`s\\.min_budget IS NULL OR ${TAKE_HOME.source} >= s\\.min_budget`));
     expect(counts).toMatch(new RegExp(`s\\.max_budget IS NULL OR ${TAKE_HOME.source} <= s\\.max_budget`));
@@ -456,7 +459,7 @@ describe("Q4-35 saved-search alert in Spanish", () => {
     expect(noticeInSpanish('A new job matches "Yard stuff": Rake leaves · Urgent'))
       .toBe('Un trabajo nuevo coincide con "Yard stuff": Rake leaves · Urgente');
     // The message these shapes read is the one the newest migration writes.
-    const sql = readFileSync("supabase/migrations/20261204004751_job_alerts_take_home_and_map_description.sql", "utf8");
+    const sql = defs.get("deliver_saved_search_alert")!.stmt;
     expect(sql).toContain("v_title TEXT := 'New job matches your saved search';");
     expect(sql).toContain("'A new job matches '");
     expect(sql).toContain("|| CASE WHEN v_is_urgent THEN ' · Urgent' ELSE '' END;");

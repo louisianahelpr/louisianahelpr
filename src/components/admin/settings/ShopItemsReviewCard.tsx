@@ -52,6 +52,21 @@ function recentRejectionLine(row: Pick<PendingShopItem, "owner_last_rejected_at"
   return why ? `This owner had an item rejected on ${day}: ${why}` : `This owner had an item rejected on ${day}`;
 }
 
+/** SHO-117: the option lists and each combination's price, so the option words a check flagged are on the card. */
+function ItemOptions({ row }: { row: Pick<PendingShopItem, "option_names" | "variants"> }) {
+  const names = row.option_names ?? [];
+  const combos = row.variants ?? [];
+  if (names.length === 0 || combos.length === 0) return null;
+  return (
+    <div className="text-sm [overflow-wrap:anywhere]" data-testid="shop-item-review-options">
+      <p className="font-medium">Options: {names.join(", ")}</p>
+      <ul className="text-xs text-muted-foreground">
+        {combos.map((c) => <li key={c.values.join("|")}>{c.values.join(", ")} · {formatItemPrice(c.price_cents)}</li>)}
+      </ul>
+    </div>
+  );
+}
+
 function PendingItem({ row }: { row: PendingShopItem }) {
   const qc = useQueryClient();
   // SHO-458: the admin judges the very photo the check flagged, so each one opens full size in the app's viewer.
@@ -96,6 +111,7 @@ function PendingItem({ row }: { row: PendingShopItem }) {
         <p className="text-xs font-medium text-destructive-ink [overflow-wrap:anywhere]">{recentRejectionLine(row)}</p>
       )}
       {row.description && <p className="text-sm whitespace-pre-line [overflow-wrap:anywhere]">{row.description}</p>}
+      <ItemOptions row={row} />
       <label className="block text-xs font-medium" htmlFor={`shop-item-note-${row.item_id}`}>Reason, if you reject it (the owner sees this)</label>
       <Input
         id={`shop-item-note-${row.item_id}`}

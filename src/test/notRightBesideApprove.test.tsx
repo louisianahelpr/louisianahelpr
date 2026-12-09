@@ -102,12 +102,12 @@ describe("A3-8: Something's not right beside Approve", () => {
 
   it("the approve sheet opens at the fix form when asked, and at the choice otherwise", async () => {
     render(sheet("revision"));
-    await waitFor(() => expect(screen.getByText("What needs to be fixed?")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("What needs fixing?")).toBeTruthy());
     expect(screen.queryByText("Yusef says it's done")).toBeNull();
     cleanup();
     render(sheet());
     expect(screen.getByText("Yusef says it's done")).toBeTruthy();
-    expect(screen.queryByText("What needs to be fixed?")).toBeNull();
+    expect(screen.queryByText("What needs fixing?")).toBeNull();
   });
 
   it("the card's actions route the two requests to the two openings, and a close resets to the choice", () => {

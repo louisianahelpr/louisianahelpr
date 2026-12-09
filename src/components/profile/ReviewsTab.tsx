@@ -220,7 +220,7 @@ export function ReviewsTab({ reviews, loading: jobsLoading, avgRating, reviewCou
           icon={Star}
           title={wordInLang("jh.r.noneTitle", "No reviews yet")}
           // Area 04 #6 (11-18): true for a Helpr with 152 jobs done as well as for a new one.
-          body={wordInLang("jh.r.noneBody", "People you work for can rate you after each job.")}
+          body={wordInLang("jh.r.noneBody", "After a job or a Declutter sale, the other person can rate you. Reviews show here once you've both reviewed, or after 14 days.")}
           action={
             /* How-reviews-work disclosure — opens a small popover with
                the 4 rating dimensions so new helprs know what's being

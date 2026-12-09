@@ -132,9 +132,12 @@ vi.mock("@/lib/declutter/myReads", () => ({ fetchMyItems: async () => [], fetchM
 const homeMoney = vi.hoisted(() => ({ coming: null as null | { cents: number; hasPayoutAccount: boolean }, setupPaused: false }));
 vi.mock("@/pages/home/homeDashboard/homeMoney", () => ({ useHomeMoney: () => ({ coming: homeMoney.coming, held: null }) }));
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => homeMoney.setupPaused }));
+// SHO-004 review 2: a shop's own orders reach Home whatever the Shops switch says (a paused Shops still finishes open
+// orders), so a test about jobs alone says the member has no shop orders (`shopRows.none`), not just "Shops off".
+const shopRows = vi.hoisted(() => ({ none: false }));
 vi.mock("@/lib/shops/orders", () => ({
   fetchMyOrders: async () => [],
-  fetchShopOrders: async () => [
+  fetchShopOrders: async () => shopRows.none ? [] : [
     { id: "o-late", status: "held", accept_by: "2099-01-03T00:00:00Z", total_cents: 999, shop_order_lines: [{ title: "Later order" }] },
     // SHO-228: the buyer paid $12.40; the shop's own price is $11.00 (what Home shows the shop).
     { id: "o-soon", status: "held", accept_by: "2099-01-01T00:00:00Z", items_cents: 1100, total_cents: 1240, shop_order_lines: [{ title: "Pecan pralines" }] },
@@ -178,6 +181,7 @@ const dockLabels = () =>
 
 beforeEach(() => {
   switches.on = new Set(["declutter", "shops", "rentals"]);
+  shopRows.none = false;
   localStorage.clear();
   sessionStorage.clear();
 });
@@ -277,6 +281,7 @@ describe("Home", () => {
 
   it("a job's to-do is titled by its TASK, with your side and the job under it (spec v2 §5.2, board 165)", async () => {
     switches.on = new Set();
+    shopRows.none = true;
     wrap(<HomeDashboard />);
     expect(await screen.findByText("Review 1 applicant")).toBeTruthy();
     expect(screen.getByTestId("next-up-title").textContent).toBe("Review 1 applicant");
@@ -286,6 +291,7 @@ describe("Home", () => {
 
   it("with nothing to do but someone else's move, Next up says who is up and links the job (board 83)", async () => {
     switches.on = new Set();
+    shopRows.none = true;
     noTodos.on = true;
     homeJobs.mode = "waiting";
     try {
@@ -317,7 +323,8 @@ describe("Home", () => {
       const live = await screen.findByTestId("live-now");
       expect(screen.getByTestId("live-now-title").textContent).toBe("Job l");
       expect(live.textContent).toContain("You hired");
-      expect(live.textContent).toContain("Started 2:04 PM");
+      // FTU-1732 (Q3-22): the tracker step, "Arrived 2:04 PM", never "Started" for an arrival.
+      expect(live.textContent).toContain("Arrived 2:04 PM");
       // The one tracker (owner, 2026-10-21; 8 steps 2026-10-22): the same bar and next line as every job surface.
       expect(live.querySelector("[data-job-steps]")?.getAttribute("aria-label")).toMatch(/^Job progress, step 5 of 6: Working, waiting on the other person\./);
       expect(live.querySelector("[data-job-progress-next]")?.textContent).toBe("Your Helpr is working"); // Working has begun: the line matches the bar (workHasBegun, lead 2026-10-31)
@@ -358,6 +365,7 @@ describe("Home", () => {
 
   it("with nothing to do, Next up says so and shows no task, no button and no number", async () => {
     switches.on = new Set();
+    shopRows.none = true;
     noTodos.on = true;
     wrap(<HomeDashboard />);
     await screen.findByText("You're all caught up");
@@ -370,6 +378,7 @@ describe("Home", () => {
 
   it("F081: with nothing to do but pay waiting on a payout account, Next up asks for the account (never all caught up)", async () => {
     switches.on = new Set();
+    shopRows.none = true;
     noTodos.on = true;
     homeMoney.coming = { cents: 800, hasPayoutAccount: false };
     try {

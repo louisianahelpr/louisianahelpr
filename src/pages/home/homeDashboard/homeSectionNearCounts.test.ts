@@ -3,7 +3,7 @@
  * something needs the member, otherwise "N open near you"; Declutter says "N items near you"; a 0 keeps the current
  * line. The counts are head-only count reads with Browse's own rules, loaded after Home's first paint.
  *
- * @mutate src/pages/home/homeDashboard/useHomeSummary.ts | const jobsNear = jobTodos === 0 && (near.jobs ?? 0) > 0 ? | const jobsNear = (near.jobs ?? 0) > 0 ?
+ * @mutate src/pages/home/homeDashboard/useHomeSummary.ts | const jobsNear = jobTodos === 0 && (near.jobs ?? 0) > 0 | const jobsNear = (near.jobs ?? 0) > 0
  * @mutate src/pages/home/homeDashboard/useHomeSummary.ts | const declutterNear = (near.declutter ?? 0) > 0\n | const declutterNear = near.declutter !== undefined\n
  * @mutate src/pages/home/homeDashboard/useHomeSummary.ts |     enabled: !!uid && settled && !applied.loading, |     enabled: !!uid && !applied.loading,
  * @mutate src/pages/home/homeDashboard/sectionNearCounts.ts |     .neq("seller_id", userId); |     ;

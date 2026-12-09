@@ -21,6 +21,7 @@ import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { blankComments } from "@/test/helpers/blankNonCode";
+import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 
 const toasts = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 const loc = vi.hoisted(() => ({ current: null as { lat: number; lng: number } | null }));
@@ -284,7 +285,8 @@ describe("Q4-21: Home, the first-job Home and saving a job", () => {
     const sender = src("supabase/functions/welcome-emails/index.ts");
     expect(sender).toContain('"100+ mi": "A más de 100 mi"');
     expect(sender).toContain("jobsNear: welcomeJobsNear(");
-    const mig = src("supabase/migrations/20261203214603_ranked_jobs_far_distance_bands.sql");
+    // The NEWEST get_ranked_open_jobs (JOB-154 restated it after FTU-1740, bands kept verbatim).
+    const mig = effectiveDefs(resolve(process.cwd(), "supabase/migrations")).get("get_ranked_open_jobs")!.stmt;
     expect(mig).toContain("WHEN distance_miles < 50      THEN '30+ mi'");
     expect(mig).toContain("WHEN distance_miles < 100     THEN '50+ mi'");
     expect(mig).toContain("ELSE '100+ mi'");

@@ -135,7 +135,7 @@ export const esShopWords: Record<keyof typeof enShopWords, string> = {
   "shw.pre.progress": "{n} de {goal} pedidos · termina el {date}",
   "shw.pre.goalRefund": "Si no llega a {n} para el {date}, se le devuelve todo automáticamente.",
   "shw.pre.lateRefund": "Si la tienda no lo tiene listo para el {date}, se le devuelve todo automáticamente.",
-  "she.feature_disabled": "Shops todavía no está abierto para su cuenta.",
+  "she.feature_disabled": "Tiendas está en pausa por ahora. Los pedidos que ya tiene todavía se terminan.",
   "she.not_authenticated": "Inicie sesión otra vez para continuar.",
   "she.account_restricted": "Su cuenta está restringida, así que Shops no está disponible ahora.",
   "she.shop_strikes_blocked": "Tiene 3 faltas en Shops, así que Shops está en pausa para usted. Se abre de nuevo cuando una de ellas venza.",

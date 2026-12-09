@@ -27,6 +27,9 @@
 -- Guard: src/test/fixQueue1203/q1-24-at-buyer.test.tsx.
 
 -- 1. Any service line may be at the buyer's place; nothing else.
+-- DESTRUCTIVE-DDL-ACK: DROP CONSTRAINT public.shop_order_lines.shop_order_lines_at_buyer_fabric
+-- ACK-REASON: the fabric-only CHECK is replaced two statements below by shop_order_lines_at_buyer_service, a strictly wider CHECK (any service line), so at-home services other than cleaning can be ordered.
+-- ACK-DATA-LOSS: none; dropping a CHECK removes no rows or values, and every existing at_buyer line (all fabric_cleaning service lines) passes the new CHECK.
 ALTER TABLE public.shop_order_lines DROP CONSTRAINT IF EXISTS shop_order_lines_at_buyer_fabric;
 ALTER TABLE public.shop_order_lines DROP CONSTRAINT IF EXISTS shop_order_lines_at_buyer_service;
 ALTER TABLE public.shop_order_lines ADD CONSTRAINT shop_order_lines_at_buyer_service

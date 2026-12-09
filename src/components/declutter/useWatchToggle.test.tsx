@@ -5,7 +5,7 @@
  *
  * @mutate src/components/declutter/useWatchToggle.ts | qc.setQueryData(key, next); | void next;
  * @mutate src/components/declutter/useWatchToggle.ts | if (ctx?.before) qc.setQueryData(key, ctx.before); | void ctx;
- * @mutate src/components/declutter/DeclutterFreeView.tsx | const toggleWatch = useWatchToggle(userId); | const toggleWatch = useMutation({ mutationFn: ({ id, on }: { id: string; on: boolean }) => setWatch(id, on) });
+ * @mutate src/components/declutter/DeclutterFreeView.tsx | const toggleWatch = useWatchToggle(userId, () => toastWatching(navigate)); | const toggleWatch = useMutation({ mutationFn: ({ id, on }: { id: string; on: boolean }) => setWatch(id, on) });
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";

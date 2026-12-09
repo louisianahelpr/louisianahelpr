@@ -68,9 +68,11 @@ export function VehicleForm({ userId }: { userId: string }) {
       </p>
       {/* The shared Checkbox (lead 2026-10-28: the raw box rendered as an empty square); the label is the 44px tap target. */}
       <div className="flex items-center gap-3 min-h-11">
-        <Checkbox id={`helpr-car-${userId}`} checked={hasCar} disabled={hasTruck} onCheckedChange={(v) => { save.reset(); setCar(v === true); }} />
+        <Checkbox id={`helpr-car-${userId}`} checked={hasCar} disabled={hasTruck} aria-describedby={hasTruck ? `helpr-car-why-${userId}` : undefined} onCheckedChange={(v) => { save.reset(); setCar(v === true); }} />
         <label htmlFor={`helpr-car-${userId}`} className="flex min-h-11 flex-1 items-center text-sm">{t("ddv.v.car")}</label>
       </div>
+      {/* FTU-1277 (fix queue 12-03 Q3-43): the car box is ticked and locked while the truck is ticked; this says why. */}
+      {hasTruck && <p id={`helpr-car-why-${userId}`} className="-mt-1 pl-8 text-ds-13 text-muted-foreground" data-vehicle-truck-is-car="">{t("ddv.v.truckIsCar")}</p>}
       <div className="flex items-center gap-3 min-h-11">
         <Checkbox id={`helpr-truck-${userId}`} checked={hasTruck} onCheckedChange={(v) => { save.reset(); setTruck(v === true); }} />
         <label htmlFor={`helpr-truck-${userId}`} className="flex min-h-11 flex-1 items-center text-sm">{t("ddv.v.truck")}</label>
@@ -84,6 +86,8 @@ export function VehicleForm({ userId }: { userId: string }) {
           <label htmlFor={photoId} className="block text-xs font-medium">
             {vehicle.data?.photo_path ? t("ddv.v.photoSaved") : t("ddv.v.photo")}
           </label>
+          {/* FTU-1277: why the photo, and who sees it (the helpr-tasks bucket: the Helpr's own vehicle folder, and admins). */}
+          <p className="text-ds-13 text-muted-foreground" data-vehicle-photo-why="">{t("ddv.v.photoWhy")}</p>
           <PhotoPickButton id={photoId} picked={photo} onPick={setPhoto} />
         </>
       )}

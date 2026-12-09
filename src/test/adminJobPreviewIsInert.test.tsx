@@ -184,11 +184,9 @@ describe("admin job-page preview", () => {
     const start = where;
     // The sample's people are named on the page (get_safe_profiles and get_public_profile_stats answered from the sample).
     expect((await screen.findAllByRole("link", { name: /^See who posted this job,\s*Lexi L\.\s*4\.8\s*stars from\s*9 reviews/ })).length).toBeGreaterThan(0);
-    // The hired Helpr's "Open in Jobs" (under More options; Q2598 one name) is a navigation: it stays here and says where it would have gone.
-    const more = screen.getAllByRole("button", { name: "More options" })[0];
-    fireEvent.pointerDown(more);
-    fireEvent.click(more);
-    const open = (await screen.findAllByRole("button", { name: "Open in Jobs" }))[0];
+    // The hired Helpr's live step ("Mark it done") opens the Working card: a navigation, so it stays here and says where
+    // it would have gone. (FTU-1737, fix queue Q3-33: no separate "Open in Jobs" beside a live tracker step.)
+    const open = (await screen.findAllByRole("button", { name: "Mark it done" }))[0];
     fireEvent.pointerDown(open);
     fireEvent.click(open);
     // Area 11b L3: the note names the place (its working list), never the raw address.

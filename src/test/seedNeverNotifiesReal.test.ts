@@ -311,6 +311,7 @@ const EMAIL_SENDERS: Record<string, string> = {
   "supabase/functions/signup-lead-reminders/index.ts": "a sign-up lead with no account (so no seed subject): fixture, reserved and profiled addresses are never claimed",
   "supabase/functions/sponsor-25days/index.ts": "a brand's own 25 Days sign-up confirmation to the address it typed, and the same details to admin@; no account (so no seed subject), and a test address gets neither (isTestRecipient before each send)",
   "supabase/functions/admin-update-email/index.ts": "own email changed by an admin",
+  "supabase/functions/admin-delete-user/index.ts": "own account closed by an admin, with the reason, to its own address (FTU-1654)",
   "supabase/functions/gift-price-alerts/index.ts": "an address's own saved-gift price alerts, to the address that opted in; names no other person (only products), is_seed subscriptions are never read outside test mode, and test or suppressed addresses are skipped",
   "supabase/functions/admin-support-reply/index.ts": "an admin's answer to the member's own support ticket, to their own address",
   "supabase/functions/admin-user-actions/index.ts": "own verification / ID re-upload / password reset / formal warning",
@@ -328,7 +329,10 @@ describe("Q137: a seed subject never notifies a real person", () => {
     expect(sqlFns.size).toBeGreaterThan(40);
     expect(sites.filter((s) => s.key.startsWith("sql:")).length).toBeGreaterThan(55);
     expect(sites.filter((s) => s.key.startsWith("ts:supabase/functions/")).length).toBeGreaterThan(65);
-    expect(sites.filter((s) => s.key.startsWith("ts:src/")).length).toBeGreaterThan(2);
+    // 2 since 2026-12-07 (fix queue 12-03 Q1-29 JOB-495, 20261206175919): GroupJobHelpers' browser insert of the
+    // "no longer on this group job" notice (refused for every poster by RLS) moved into rpc_poster_remove_crew_member,
+    // which this scan counts under sql:. The browser producers left are the admin screens' own notices.
+    expect(sites.filter((s) => s.key.startsWith("ts:src/")).length).toBeGreaterThanOrEqual(2);
     expect(sites.filter((s) => s.carries).length).toBeGreaterThan(40);
     expect(Object.keys(EMAIL_SENDERS).length).toBeGreaterThan(8);
   });

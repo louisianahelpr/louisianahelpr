@@ -55,13 +55,13 @@ describe("You › Settings, board 52", () => {
   it("groups in the board's order, then Log out", () => {
     renderSettings();
     const groups = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    expect(groups.slice(0, 4)).toEqual(["Look", "What you see in your menu", "Updates", "Your account"]);
+    expect(groups.slice(0, 4)).toEqual(["Look", "Your sections", "Updates", "Your account"]);
     expect(screen.getByText("Log out")).toBeTruthy();
   });
 
   it("open sections get a switch; closed Shops and Homes are not listed (M8/M9, owner 11-16)", () => {
     renderSettings();
-    const sections = screen.getByRole("region", { name: "What you see in your menu" });
+    const sections = screen.getByRole("region", { name: "Your sections" });
     const jobs = within(sections).getByText("Jobs").closest("[data-settings-row]") as HTMLElement;
     expect(within(jobs).getByRole("switch")).toBeTruthy();
     expect(within(sections).queryByText("Shops")).toBeNull();
@@ -73,7 +73,7 @@ describe("You › Settings, board 52", () => {
   it("Declutter, while its switch read is out, says Coming soon with no switch", () => {
     sw.on = new Set();
     renderSettings();
-    const sections = screen.getByRole("region", { name: "What you see in your menu" });
+    const sections = screen.getByRole("region", { name: "Your sections" });
     const declutter = within(sections).getByText("Declutter").closest("[data-settings-row]") as HTMLElement;
     expect(within(declutter).queryByRole("switch")).toBeNull();
     expect(declutter.textContent).toContain("Coming soon");

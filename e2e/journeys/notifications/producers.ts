@@ -237,6 +237,19 @@ export const NOTIFICATION_PRODUCERS: Record<string, ProducerCoverage> = {
   "sql:rpc_group_member_mark_done": {
     uncovered: "group jobs are withdrawn (GROUP_JOBS_ENABLED = false in src/lib/groupJobs.ts), so no journey can post one; the 'Your offer closed' notice is asserted in src/test/pglite/crewUnconfirmedSpot.pglite.mjs (U2)",
   },
+  // Fix queue 12-03 Q1-29 (20261206175918 JOB-497, 20261206175919 JOB-495): the crew RPCs that now notify by name.
+  "sql:rpc_group_member_confirm": {
+    uncovered: "needs a funded crew job with a hired member; the journeys have no paid crew job (Stripe is live, no checkout is ever paid), so the poster's '<Name> confirmed their spot' notice (once each) is asserted in src/test/pglite/crewLifecycleNoticesAndWindow.pglite.mjs (JOB-497)",
+  },
+  "sql:rpc_group_member_on_the_way": {
+    uncovered: "needs a funded crew job with a hired member inside the on-the-way window; the journeys have no paid crew job (Stripe is live, no checkout is ever paid), so the poster's '<Name> is on the way' notice (once) is asserted in src/test/pglite/crewLifecycleNoticesAndWindow.pglite.mjs (JOB-497)",
+  },
+  "sql:rpc_poster_confirm_member_arrival": {
+    uncovered: "needs a funded crew job with a member who marked their arrival; the journeys have no paid crew job (Stripe is live, no checkout is ever paid), so the member's '<Poster> confirmed you arrived' notice (once) is asserted in src/test/pglite/crewLifecycleNoticesAndWindow.pglite.mjs (JOB-497)",
+  },
+  "sql:rpc_poster_remove_crew_member": {
+    uncovered: "needs a funded crew job still staffing with a member on its roster; the journeys have no paid crew job (Stripe is live, no checkout is ever paid), so the removed member's 'You're no longer on this group job' notice naming the poster is asserted in src/test/pglite/posterRemoveCrewMember.pglite.mjs (JOB-495)",
+  },
   "sql:declutter_alert_overdue_checks": {
     uncovered: "admin-only alert from the declutter-check-sweep follow-up (20261101042045): it fires for a live listing unchecked 45+ minutes, which a journey cannot age; the alert and its one-open-notice dedupe are asserted in src/test/pglite/declutterCheckSweep.pglite.mjs",
   },

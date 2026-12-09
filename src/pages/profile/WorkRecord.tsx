@@ -39,6 +39,8 @@ import {
 } from "@/lib/workRecordDocument";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { fetchWorkRecord, type WorkRecordData } from "./workRecord/fetchWorkRecord";
+import { WorkRecordFooter } from "./workRecord/WorkRecordFooter";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 // `formatMonthYear` now lives in `@/lib/workRecordDocument` alongside the rest
 // of the document's content rules, so the shared PDF and this screen cannot
@@ -229,12 +231,8 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
                       Generated {today}
                     </p>
                   </div>
-                  <div
-                    className="shrink-0 w-14 h-14 rounded-ds-lg flex items-center justify-center"
-                    style={{ background: "hsl(var(--bark) / 0.10)" }}
-                  >
-                    <Award className="w-7 h-7" style={{ color: "hsl(var(--bark))" }} />
-                  </div>
+                  {/* Fix queue 1203 V-422: decoration only, so no filled box (it looked like a button). */}
+                  <Award data-work-record-ornament="" aria-hidden className="shrink-0 w-7 h-7 mt-1" style={{ color: "hsl(var(--bark))" }} />
                 </div>
               </div>
 
@@ -406,52 +404,8 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
                 </div>
               )}
 
-              {/* Document footer — same band rung as the section headers, so
-                  the sheet has exactly two surface values inside it (sheet and
-                  band) instead of a third one-off `bark/0.04` wash that read
-                  as neither. */}
-              <div
-                className="px-5 py-4 text-center"
-                style={{ background: "var(--doc-band)" }}
-              >
-                {/* TWO LINES (owner). Two things had to give: the measure and
-                    the copy. A 62ch cap balanced the old sentence into THREE
-                    even lines — balancing distributes, it does not shorten — so
-                    the cap comes off and the sentence is cut to what a landlord
-                    or lender actually needs: when it was generated, what it is
-                    generated from, what Helpr is, and where to verify it. */}
-                <p
-                  className="font-sans text-ds-11 leading-relaxed mx-auto"
-                  style={{ color: "hsl(var(--olivewood) / 0.8)", textWrap: "balance" }}
-                >
-                  {/* "verified" means Stripe Identity checked a photo ID and
-                      selfie (hasIdBadge, owner 2026-10-21): the same rule as every
-                      badge in the app, so they cannot disagree. Payout setup is
-                      not an ID check. On an account without it, the sheet states
-                      only what it can support: the job history. */}
-                  {data.identityVerified ? (
-                    <>
-                      This record was generated from Helpr&rsquo;s job history on {today}. This
-                      member&rsquo;s ID was verified.
-                    </>
-                  ) : (
-                    <>
-                      This record was generated from this member&rsquo;s completed job history on
-                      Helpr on {today}. This member&rsquo;s identity has not been verified by
-                      Stripe.
-                    </>
-                  )}{" "}
-                  Helpr is a Louisiana-based labor marketplace.
-                  For verification inquiries:{" "}
-                  <a
-                    href="mailto:admin@louisianahelpr.com"
-                    className="underline"
-                    style={{ color: "hsl(var(--bark))" }}
-                  >
-                    admin@louisianahelpr.com
-                  </a>
-                </p>
-              </div>
+              {/* Fix queue 1203 V-425: the footer in plain words (workRecord/WorkRecordFooter.tsx). */}
+              <WorkRecordFooter today={today} identityVerified={data.identityVerified} />
             </div>
 
             {/* Share CTA. `data-print-hide` (the app-wide print-chrome hook —
@@ -460,7 +414,7 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
                 income/employment document, and an interactive button row on
                 page 1 undercuts that.
 
-                HIDDEN ENTIRELY UNTIL THERE IS A RECORD TO SHARE.
+                THE WORKING BUTTON WAITS UNTIL THERE IS A RECORD TO SHARE (V-423: a turned-off one, with when it opens, shows before then).
 
                 With zero completed jobs the button worked perfectly and
                 produced a truthful, signed-looking PDF reading "Jobs Completed
@@ -488,6 +442,13 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
 
                 Print goes with it for the same reason and one more: it prints
                 this same empty sheet. */}
+            {/* Fix queue 1203 V-423: with no record yet the way to share stays in sight, turned off, and says when it opens. */}
+            {data.completedJobs.length === 0 && (
+              <div data-print-hide data-work-record-share-later="" className="flex flex-col items-center gap-2">
+                <Button type="button" variant="outline" size="md" disabled className="w-full sm:w-auto"><Share2 className="w-4 h-4" />Share record (PDF)</Button>
+                <p className="font-sans text-ds-13 text-center text-muted-foreground">{wordInLang("acct.wr.shareLater", "You can share or print this record after your first completed job.")}</p>
+              </div>
+            )}
             {data.completedJobs.length > 0 && (
             <div data-print-hide className="flex flex-col sm:flex-row gap-3">
               {/* "Share Record", not "Share Summary" — what leaves the app is

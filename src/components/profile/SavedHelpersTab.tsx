@@ -165,6 +165,12 @@ export function SavedHelpersTab({ onBack }: SavedHelpersTabProps) {
       />
 
       <div className="space-y-3">
+        {/* FTU-0631 (fix queue 12-3 Q3-28): what Offer a job does (it opens Post a job aimed at that one Helpr). */}
+        {helpers.length > 0 && (
+          <p data-saved-offer-note="" className="font-sans text-ds-13 text-muted-foreground">
+            {wordInLang("sh.saved.offerNote", "Offer a job sends it to that Helpr first, for a time you choose.")}
+          </p>
+        )}
         {helpers.length > 0 && (
           <div className="space-y-2">
             {/* ONE coherent control group, two rows instead of four lines.
@@ -404,8 +410,8 @@ export function SavedHelpersTab({ onBack }: SavedHelpersTabProps) {
             title={helpers.length === 0 ? "No saved Helprs yet" : categoryFilter && skillOnlyMiss ? noneForSkill(categoryFilter) : "Nothing matches that search."}
             body={
               helpers.length === 0
-                // Fix queue 1203 V-393: true for someone who has never hired anyone (it said "After your next job").
-                ? wordInLang("sh.saved.noneBody", "After a Helpr finishes a job for you, tap the heart on their profile. They'll show up here so you can book them again in one tap.")
+                // FTU-0631 (fix queue 12-3 Q3-28): any Helpr can be saved, and Offer a job sends them the job first.
+                ? wordInLang("sh.saved.emptyBody", "Tap the heart on any Helpr's profile to save them here. Then tap Offer a job to send them a job first, for a time you choose.")
                 : skillOnlyMiss ? wordInLang("sh.saved.noneForSkillBody", "Try another skill, or show everyone you saved.") : "Try a different search term — your saved list is intact."
             }
             // No Post a job on the never-saved state (owner, 2026-09-24: "Remove

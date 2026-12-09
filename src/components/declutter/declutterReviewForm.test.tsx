@@ -5,13 +5,14 @@
  * (both reviewed, or 14 days: declutter_visible_reviews), never the board's 7.
  * Quick tags (Q2265): this side's fixed list as chips; the chosen ones go with the review.
  *
- * @mutate src/components/declutter/DeclutterReviewForm.tsx | const REVIEW_SHOWS = "Reviews show once you both leave one, or after 14 days."; | const REVIEW_SHOWS = "Reviews show once you both leave one, or after 7 days.";
- * @mutate src/components/declutter/DeclutterReviewForm.tsx | How was {side === "buyer" ? "buying from" : "selling to"} {who}? | How was {side === "buyer" ? "buying from" : "selling to"} them?
+ * Q4-34 (DEC-505 / DEC-503): the rule now reads in the sheet's "can't change" line, from the dcr.* words.
+ * @mutate src/lib/i18n/enDeclReview.ts | when they review you too, or 14 days after the handover.", | when they review you too, or 7 days after the handover.",
+ * @mutate src/components/declutter/DeclutterReviewForm.tsx | {t(side === "buyer" ? "dcr.howBuying" : "dcr.howSelling", { who })} | {t(side === "buyer" ? "dcr.howBuying" : "dcr.howSelling", { who: "them" })}
  * @mutate src/lib/starColor.ts | export const STAR_ON = "hsl(var(--primary))"; | export const STAR_ON = "hsl(var(--accent))";
  * @mutate src/components/declutter/DeclutterReviewForm.tsx | leaveReview(orderId, args.stars, args.comment, args.tags) | leaveReview(orderId, 5, args.comment, args.tags)
  * @mutate src/components/declutter/DeclutterReviewForm.tsx |       if ((err as { message?: unknown })?.message === "already_reviewed") { |       if (false) {
  * @mutate src/components/declutter/DeclutterReviewForm.tsx | {REVIEW_TAGS[side].map(([tag, label]) => { | {REVIEW_TAGS.buyer.map(([tag, label]) => {
- * @mutate src/components/declutter/DeclutterReviewForm.tsx | onClick={() => send.mutate({ stars, comment: comment.trim() \|\| null, tags })} | onClick={() => send.mutate({ stars, comment: comment.trim() \|\| null, tags: [] })}
+ * @mutate src/components/declutter/DeclutterReviewForm.tsx |     send.mutate({ stars, comment: comment.trim() \|\| null, tags }); |     send.mutate({ stars, comment: comment.trim() \|\| null, tags: [] });
  * Deep audit 2026-10-28 SH-4 (#16): a review sent (or refused as already_reviewed) is remembered for the order, so
  * after a reload or a second visit "Leave a review" does not come back to fail with 409.
  * @mutate src/components/declutter/DeclutterReviewForm.tsx |   const [sent, setSent] = useState(() => rememberedReviewed(orderId, side)); |   const [sent, setSent] = useState(false);
@@ -84,7 +85,7 @@ describe("board 163: reviews after a sale", () => {
     renderIt("buyer");
     const sheet = await openSheet();
     expect(await within(sheet).findByText("How was buying from Lexi?")).toBeInTheDocument();
-    expect(within(sheet).getByText("Reviews show once you both leave one, or after 14 days.")).toBeInTheDocument();
+    expect(within(sheet).getByText("Once you send it, you can't change it. It shows on Lexi's profile when they review you too, or 14 days after the handover.")).toBeInTheDocument();
     expect(within(sheet).getByPlaceholderText("Shown on their profile")).toBeInTheDocument();
     // The buyer's list, never the seller's.
     expect(within(sheet).getAllByRole("button", { pressed: false }).map((b) => b.textContent)).toEqual(["As described", "Easy pickup", "Friendly", "Fair price"]);
@@ -94,7 +95,11 @@ describe("board 163: reviews after a sale", () => {
     fireEvent.click(within(sheet).getByRole("button", { name: "As described" }));
     expect(within(sheet).getByRole("button", { name: "Easy pickup" })).toHaveAttribute("aria-pressed", "true");
     const send = within(sheet).getByRole("button", { name: "Send review" });
-    expect(send).toBeDisabled();
+    // Q4-34 DEC-505: Send stays tappable before a star and says why it can't go yet; nothing is sent.
+    expect(send).not.toBeDisabled();
+    fireEvent.click(send);
+    expect(toasts).toHaveBeenCalledWith("Tap a star first.");
+    expect(state.calls).toEqual([]);
     fireEvent.click(within(sheet).getByRole("radio", { name: "4 stars" }));
     const lit = sheet.querySelectorAll('svg[style*="--primary"]');
     expect(lit.length).toBe(4);
@@ -125,7 +130,7 @@ describe("board 163: reviews after a sale", () => {
   });
 
   it("before the tags migration is live: the review is sent and the member is told the tags weren't", async () => {
-    // @mutate src/components/declutter/DeclutterReviewForm.tsx | toast(r.tagsDropped ? `Thanks. Your tags couldn't be saved yet. ${REVIEW_SHOWS}` : `Thanks. ${REVIEW_SHOWS}`); | toast.success(`Thanks. ${REVIEW_SHOWS}`);
+    // @mutate src/components/declutter/DeclutterReviewForm.tsx | toast(r.tagsDropped ? t("dcr.thanksNoTags") : t("dcr.thanks")); | toast.success(t("dcr.thanks"));
     state.dropTags = true;
     renderIt("buyer");
     const sheet = await openSheet();

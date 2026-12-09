@@ -12,7 +12,7 @@ import { navKey } from "@/lib/i18n/navLabels";
 import { useActivityData } from "@/hooks/useActivityData";
 import { bookedWorkCount } from "@/components/job-card/bookedWork";
 import { ChevronRight } from "lucide-react";
-import { ActivityGetStarted } from "./ActivityGetStarted";
+import { SELL_START_PATH } from "@/lib/declutter/sellChooser";
 
 /** What the member reads on each tile (design audit r2 #31); the English labels stay the tiles' ids.
  *  Fix queue 1203 V-301: the Jobs and Declutter tiles read as a sentence with the section word above them ("Jobs
@@ -53,6 +53,18 @@ const COUNT_WORD: Record<CountKey, string> = {
   selling: "live",
   shopOrders: "open",
   buying: "in progress",
+};
+
+/**
+ * FTU-0602 / FTU-1431 (fix queue 1203 Q3-39): a brand-new member read four "None yet" tiles and nothing to do. A count
+ * that answered 0 keeps "None yet" (owner 11-17) and adds the next step after it ("None yet · Post a job"); the tile
+ * then opens that place instead of the empty tab.
+ */
+const NEXT_STEP: Partial<Record<CountKey, { key: MsgKey; to: string }>> = {
+  posted: { key: "yp.you.next.posted", to: "/post-job" },
+  working: { key: "yp.you.next.working", to: "/jobs?tab=browse" },
+  buying: { key: "yp.you.next.buying", to: "/declutter" },
+  selling: { key: "yp.you.next.selling", to: SELL_START_PATH },
 };
 
 /**
@@ -98,19 +110,12 @@ export function YourActivity() {
   // testers as well: Shops' and Homes' "Coming soon" tiles are gone until they launch), via the tab's `listed` answer.
   const soon = openingSoonLine(closed.map((s) => s.label));
   const hint = open.map((s) => SECTION_HINT[s.key]).filter((k): k is MsgKey => !!k).map((k) => tr(k)).join(" ");
-  // V-303: every count this member has has answered 0 (none still loading): a Get started card, not "None yet" tiles.
-  const countTiles = open.flatMap((s) => ACTIVITY_TILES[s.key]).filter((t) => t.count);
-  const jobsOpen = open.some((s) => s.key === "jobs");
-  const declutterOpen = open.some((s) => s.key === "declutter");
-  // V-303 review: the card only offers open sections, so with neither Jobs nor Declutter open the tiles stay.
-  const allEmpty = (jobsOpen || declutterOpen) && countTiles.length > 0 && countTiles.every((t) => t.count && summary.countsKnown?.[t.count] && !(counts[t.count] ?? 0));
 
   return (
     <section aria-label={tr("yp.you.activity")} className="flex flex-col gap-2" data-testid="you-activity">
       <h2 className="px-1 text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground">{tr("yp.you.activity")}</h2>
       {hint && <p data-testid="you-activity-hint" className="px-1 text-ds-13 text-muted-foreground">{hint}</p>}
-      {allEmpty ? <ActivityGetStarted jobsOpen={jobsOpen} declutterOpen={declutterOpen} /> : (
-      /* Every row is one height (auto-rows-fr). */
+      {/* Every row is one height (auto-rows-fr). */}
       <div className="grid grid-cols-2 auto-rows-fr gap-2.5">
         {open.flatMap((s) =>
           ACTIVITY_TILES[s.key].map((t) => {
@@ -119,12 +124,14 @@ export function YourActivity() {
             const label = TILE_KEY[t.label] ? tr(TILE_KEY[t.label]) : t.label;
             const countLine = t.count ? tr(COUNT_KEY[t.count], { n }) : `${n} ${word}`;
             const section = sectionName(s);
-            const status = n > 0 ? countLine : t.count && summary.countsKnown?.[t.count] ? tr("yp.you.count.none") : "";
+            const none = n === 0 && !!t.count && !!summary.countsKnown?.[t.count];
+            const next = none && t.count ? NEXT_STEP[t.count] : undefined;
+            const status = n > 0 ? countLine : none ? (next ? `${tr("yp.you.count.none")} · ${tr(next.key)}` : tr("yp.you.count.none")) : "";
             return (
               <GlassTileButton
                 key={`${s.key}-${t.label}`}
                 data-activity-tile={`${s.key}:${t.label}`}
-                onClick={() => navigate(t.to)}
+                onClick={() => navigate(next ? next.to : t.to)}
                 title={`${section} ${label}${status ? ` · ${status}` : ""}`}
                 className="px-4 py-3"
               >
@@ -135,11 +142,12 @@ export function YourActivity() {
                 {/* F449 (audit 11-10): at 375 "Buying · 1 in progress" was cut to "Buying · 1 in ..." by truncate; it wraps.
                     F260a (11-14): wrapped once its count came in, it grew its row 24 px under the reader at 360-390
                     (cwv-lab 375: 0.0114 of /profile's 0.1518). A tile that can carry a count keeps room for two lines
-                    on a phone (2 x line-height 1.5 = 3em); from sm up the longest one fits on one line. */}
+                    on a phone (2 x line-height 1.5 = 3em); from sm up the longest one fits on one line. FTU-0602 (Q3-39): "None yet ·
+                    Sell something" can take two 13px lines under the label, so the room is 1.5em + 2 x 19.5px = 4.1em. */}
                 {/* Fix queue 1203 V-302: on a phone the label is line 1 and the status line 2 in gray, with no "·" (it wrapped
                     mid-phrase: "Posted · None / yet"). From sm up it stays one line, "Posted · 2 live". The two-line room
                     below is unchanged (15px + 13px lines fit inside 3em). */}
-                <span className={`flex flex-col sm:block text-ds-15 font-bold text-foreground break-words${t.count ? " min-h-[3em] sm:min-h-0" : ""}`}>
+                <span className={`flex flex-col sm:block text-ds-15 font-bold text-foreground break-words${t.count ? " min-h-[4.1em] sm:min-h-0" : ""}`}>
                   <span>{label}</span>
                   {status && <><span aria-hidden="true" className="hidden sm:inline"> ·</span> <span data-activity-status="" className={`text-ds-13 sm:text-ds-15 font-normal text-muted-foreground${n > 0 ? " sm:font-bold sm:text-foreground" : ""}`}>{status}{n > 0 && <ChevronRight data-activity-chevron="" className="inline w-4 h-4 ml-0.5 -mt-0.5" aria-hidden />}</span></>}
                 </span>
@@ -148,7 +156,6 @@ export function YourActivity() {
           }),
         )}
       </div>
-      )}
       {soon && <p data-testid="you-activity-soon" className="px-1 text-ds-13 text-muted-foreground">{soon}</p>}
     </section>
   );

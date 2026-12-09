@@ -2,13 +2,11 @@
  * Fix queue 1203, Q3-21 (first-time user audit, You pages: Settings, You menu, activity, availability, payouts,
  * reviews, saved Helprs, work record). One test per finding, named by its id.
  *
- * @mutate src/components/profile/SettingsTab.tsx |       {note && <p data-settings-group-note="" | {false && <p data-settings-group-note=""
+ * @mutate src/components/profile/SettingsTab.tsx |   declutter: "Buy and sell used stuff with neighbors", |   declutter: "Sell or find a deal",
  * @mutate src/components/profile/profileLanding/YouMenu.tsx |   settings: "yp.you.cap.settingsLook", |   settings: "yp.you.cap.settings",
- * @mutate src/components/profile/profileLanding/YourActivity.tsx |       {allEmpty ? <ActivityGetStarted | {false ? <ActivityGetStarted
  * @mutate src/components/profile/profileLanding/YourActivity.tsx |   Posted: "yp.you.tile.postedMine", |   Posted: "yp.you.tile.posted",
+ * @mutate src/components/profile/profileLanding/YourActivity.tsx | {status}{n > 0 && <ChevronRight | {status}{false && <ChevronRight
  * @mutate src/components/HelperAvailability.tsx | is_available: i !== 0 && i !== 6, start_time | is_available: true, start_time
- * @mutate src/components/profile/profileLanding/ActivityGetStarted.tsx |         {jobsOpen && ( |         {true && (
- * @mutate src/components/profile/profileLanding/YourActivity.tsx | const allEmpty = (jobsOpen \|\| declutterOpen) && | const allEmpty =
  * @mutate src/pages/profile/WorkRecord.tsx | <p data-work-record-what="" data-print-hide className | <p data-work-record-what="" className
  * @mutate src/pages/profile/PayoutHistory.tsx |       ) : payouts.length === 0 ? (\n        <PayoutHistoryEmpty /> |       ) : payouts.length === 0 ? (\n        null
  * @mutate src/pages/profile/PayoutHistoryEmpty.tsx |           {declutterOpen && ( |           {true && (
@@ -136,13 +134,13 @@ function bothLanguages(en: Record<string, string>, esDict: Record<string, string
 }
 
 describe("Fix queue 1203 Q3-21: You pages say what they are and what to do next", () => {
-  it("V-323: the sections switches say they only hide a part of the menu, and Declutter says what it is", () => {
+  it("V-323: the sections switches say Off only hides a section (FTU-0605 on the train), and Declutter says what it is", () => {
     render(<MemoryRouter><SettingsTab profile={null} onSelectTab={vi.fn()} onRequestLogout={vi.fn()} onBack={() => {}} /></MemoryRouter>);
-    const group = screen.getByRole("region", { name: "What you see in your menu" });
-    expect(within(group).getByText("Turn a part off to hide it from your menu. Nothing is deleted, and you can turn it back on anytime.")).toBeTruthy();
+    const group = screen.getByRole("region", { name: "Your sections" });
+    expect(within(group).getByText("Off hides a section from your tabs and Home. Nothing is deleted. Turn it back on here.")).toBeTruthy();
     expect(within(group).getByText("Buy and sell used stuff with neighbors")).toBeTruthy();
-    expect(screen.queryByRole("region", { name: "Your sections" })).toBeNull();
-    bothLanguages(enSettings, es as Record<string, string>, ["settings.menuSections", "settings.menuSectionsNote", "settings.declutterBlurb"]);
+    expect(within(group).queryByText("Sell or find a deal")).toBeNull();
+    bothLanguages(enSettings, es as Record<string, string>, ["settings.sectionsNote", "settings.declutterBlurb"]);
   });
 
   it("V-304: the You menu's Settings row names bigger text and dark mode", () => {
@@ -156,47 +154,23 @@ describe("Fix queue 1203 Q3-21: You pages say what they are and what to do next"
     summary.counts = { posted: 2, working: 0, selling: 1, shopOrders: 0, buying: 3 };
     render(<MemoryRouter><YourActivity /></MemoryRouter>);
     const tiles = screen.getAllByRole("button").map((t) => t.textContent);
-    expect(tiles).toEqual(["Jobs I posted · 2 live", "Jobs I'm doing · None yet", "Declutter I'm buying · 3 in progress", "Declutter I'm selling · 1 live"]);
+    expect(tiles).toEqual(["Jobs I posted · 2 live", "Jobs I'm doing · None yet · Find work", "Declutter I'm buying · 3 in progress", "Declutter I'm selling · 1 live"]);
     expect(screen.getByTestId("you-activity-hint").textContent).toBe("Jobs: hire a neighbor or get hired for local tasks. Declutter: buy and sell used things nearby.");
     bothLanguages(enYourPage, esYourPage, ["yp.you.tile.postedMine", "yp.you.tile.workingMine", "yp.you.tile.buyingMine", "yp.you.tile.sellingMine", "yp.you.activityHint.jobs", "yp.you.activityHint.declutter"]);
   });
 
-  it("V-303: a new member with nothing yet gets a Get started card with three ways in; a tile with something in it shows a chevron", () => {
+  it("V-303: a new member's empty tiles each name a next step (FTU-0602 on the train); a tile with something in it shows a chevron", () => {
     render(<MemoryRouter><YourActivity /><Where /></MemoryRouter>);
-    const card = screen.getByTestId("you-activity-get-started");
-    expect(document.querySelectorAll("[data-activity-tile]")).toHaveLength(0);
-    expect(screen.queryByText("None yet")).toBeNull();
-    fireEvent.click(within(card).getByRole("button", { name: "Need help? Post a job" }));
+    const tiles = screen.getAllByRole("button").map((t) => t.textContent);
+    expect(tiles).toEqual(["Jobs I posted · None yet · Post a job", "Jobs I'm doing · None yet · Find work", "Declutter I'm buying · None yet · Browse deals", "Declutter I'm selling · None yet · Sell something"]);
+    expect(document.querySelector("[data-activity-chevron]")).toBeNull();
+    fireEvent.click(screen.getAllByRole("button")[0]);
     expect(path).toBe("/post-job");
-    fireEvent.click(within(card).getByRole("button", { name: "Want to earn? Find jobs near you" }));
-    expect(path).toBe("/jobs");
-    fireEvent.click(within(card).getByRole("button", { name: "Selling stuff? List an item" }));
-    expect(path).toBe("/declutter/sell");
     cleanup();
     summary.counts = { posted: 2, working: 0, selling: 0, shopOrders: 0, buying: 0 };
     render(<MemoryRouter><YourActivity /></MemoryRouter>);
-    expect(screen.queryByTestId("you-activity-get-started")).toBeNull();
     expect(document.querySelector('[data-activity-tile="jobs:Posted"] [data-activity-chevron]')).toBeTruthy();
     expect(document.querySelector('[data-activity-tile="jobs:Working"] [data-activity-chevron]')).toBeNull();
-    bothLanguages(enYourPage, esYourPage, ["yp.you.start.title", "yp.you.start.body", "yp.you.start.post", "yp.you.start.find", "yp.you.start.sell"]);
-  });
-
-  it("V-303 review: with Jobs switched off in Settings, the Get started card does not push Jobs; with nothing it can offer, the tiles stay", () => {
-    hiddenSections.keys = ["jobs"];
-    render(<MemoryRouter><YourActivity /><Where /></MemoryRouter>);
-    const card = screen.getByTestId("you-activity-get-started");
-    expect(within(card).queryByRole("button", { name: "Need help? Post a job" })).toBeNull();
-    expect(within(card).queryByRole("button", { name: "Want to earn? Find jobs near you" })).toBeNull();
-    fireEvent.click(within(card).getByRole("button", { name: "Selling stuff? List an item" }));
-    expect(path).toBe("/declutter/sell");
-    cleanup();
-    // Only Shops open (Jobs and Declutter switched off), every count 0: the card would have no button, so the tiles stay.
-    hiddenSections.keys = ["jobs", "declutter"];
-    feature.shops = true;
-    openToEveryone.set = new Set(["declutter", "shops"]);
-    render(<MemoryRouter><YourActivity /></MemoryRouter>);
-    expect(document.querySelectorAll('[data-activity-tile^="shops:"]').length).toBeGreaterThan(0);
-    expect(screen.queryByTestId("you-activity-get-started")).toBeNull();
   });
 
   it("V-337 V-339: a never-saved week starts with weekends off, says what the hours are for, and says which changes need Save", async () => {
@@ -206,13 +180,16 @@ describe("Fix queue 1203 Q3-21: You pages say what they are and what to do next"
     expect(on("Sunday")).toBe("false");
     expect(on("Saturday")).toBe("false");
     for (const d of ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]) expect(on(d)).toBe("true");
-    expect(screen.getByText("Pick the days and times you can take jobs, then tap Save availability.")).toBeTruthy();
+    // What the hours are for: FTU-0654's line on the train says it once (V-337's own line would repeat it).
+    expect(screen.getByText("Used by the “During my hours” filter when you browse jobs.")).toBeTruthy();
+    // The weekends-off suggestion is not itself an unsaved edit.
+    expect(document.querySelector("[data-unsaved-hours]")).toBeNull();
     const save = screen.getByRole("button", { name: "Save availability" });
     // V-339 review: the hint names the two instant switches outright (the day switches right above it wait for Save).
     const hint = screen.getByText("Tap Save availability to keep your weekly hours. Available right now and Show me in Helprs near you save as soon as you flip them.");
     expect(hint.textContent).not.toMatch(/switches above/);
     expect(save.compareDocumentPosition(hint) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    bothLanguages(enJobsHelpr, esJobsHelpr, ["jh.a.hoursHint", "jh.a.saveHint"]);
+    bothLanguages(enJobsHelpr, esJobsHelpr, ["jh.a.purpose", "jh.a.saveHint"]);
     expect(esJobsHelpr["jh.a.saveHint"]).toContain(esJobsHelpr["jh.a.now"]);
     expect(esJobsHelpr["jh.a.saveHint"]).toContain(esJobsHelpr["jh.a.nearYou"]);
   });
@@ -277,15 +254,15 @@ describe("Fix queue 1203 Q3-21: You pages say what they are and what to do next"
     bothLanguages(enJobsHelpr, esJobsHelpr, ["jh.r.findJob"]);
   });
 
-  it("V-393: saved Helprs empty state makes sense to someone who never hired, and links to how hiring works", () => {
+  it("V-393: saved Helprs empty state makes sense to someone who never hired (FTU-0631 body), and links to how hiring works", () => {
     render(<MemoryRouter><SavedHelpersTab onBack={() => {}} /></MemoryRouter>);
-    expect(screen.getByText("After a Helpr finishes a job for you, tap the heart on their profile. They'll show up here so you can book them again in one tap.")).toBeTruthy();
+    expect(screen.getByText("Tap the heart on any Helpr's profile to save them here. Then tap Offer a job to send them a job first, for a time you choose.")).toBeTruthy();
     expect(screen.queryByText(/After your next job/)).toBeNull();
     expect(screen.getByRole("link", { name: "How hiring works" }).getAttribute("href")).toBe("/help");
     // Owner 2026-09-24 still holds: no Post a job here.
     expect(screen.queryByRole("button", { name: /Post a job/ })).toBeNull();
     expect(screen.queryByRole("link", { name: /Post a job/ })).toBeNull();
-    bothLanguages(enAccount, esAccount, ["sh.saved.noneBody", "sh.saved.howHiring"]);
+    bothLanguages(enAccount, esAccount, ["sh.saved.emptyBody", "sh.saved.howHiring"]);
   });
 
   it("V-421: the work record says what it is and who would read it, and its loading card holds that line", () => {

@@ -5,7 +5,7 @@
  */
 import { safeStorage } from "@/lib/safeStorage";
 
-export const tourSeenKey = (userId: string) => `helpr_tour_seen_${userId}`;
+const tourSeenKey = (userId: string) => `helpr_tour_seen_${userId}`;
 /** Fired on window when the tour closes, so a Get started already on screen ticks its row. */
 export const TOUR_SEEN_EVENT = "helpr:tour-seen";
 

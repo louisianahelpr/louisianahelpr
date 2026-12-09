@@ -19,12 +19,14 @@
  * @mutate src/components/AppPage.tsx |   const guestFrame = useGuestPublicFrame(); |   const guestFrame = false;
  * @mutate src/components/sections/SectionScreen.tsx |   const guestFrame = useGuestPublicFrame(); |   const guestFrame = false;
  * @mutate src/components/sections/SectionScreen.tsx |             className="sticky z-30 -mx-5 | className="z-30 -mx-5
- * @mutate src/hooks/useAppShellViewport.ts | \|\| (framedGuest && isGuestPublicFrameRoute(pathname))) { | ) {
+ * @mutate src/hooks/useAppShellViewport.ts | \|\| (framedGuest && isGuestPublicFrameRoute(pathname) && !isGuestPhoneAppShellRoute(pathname))) { | ) {
  * @mutate src/lib/guestPublicFrame.ts | export const GUEST_PUBLIC_FRAME_ROUTES = ["/declutter", "/declutter/item/", "/hire/", "/helprs", "/search", "/jobs/", "/shops/", "/book/", "/post-job", "/rentals"] as const; | export const GUEST_PUBLIC_FRAME_ROUTES = ["/declutter", "/declutter/item/", "/helprs", "/search", "/jobs/", "/shops/", "/book/", "/post-job", "/rentals"] as const;
  * @mutate src/lib/guestPublicFrame.ts | "/jobs/", "/shops/", "/book/", "/post-job", "/rentals"] as const; | "/jobs/", "/post-job", "/rentals"] as const;
  * @mutate src/lib/guestPublicFrame.ts | "/book/", "/post-job", "/rentals"] as const; | "/book/", "/post-job"] as const;
  * @mutate src/lib/guestPublicFrame.ts | const NOT_GUEST_PAGES = ["/jobs/settings", "/shops/mine", "/shops/orders", "/shops/dashboard"]; | const NOT_GUEST_PAGES = ["/jobs/settings"];
  * @mutate src/lib/guestPublicFrame.ts |   !NOT_GUEST_PAGES.includes(pathname) && |
+ * @mutate src/hooks/useAppShellViewport.ts | (framedGuest && isGuestPublicFrameRoute(pathname) && !isGuestPhoneAppShellRoute(pathname)) | (framedGuest && isGuestPublicFrameRoute(pathname))
+ * @mutate src/hooks/useAppShellViewport.ts |   !isWideDesktopBrowser() && GUEST_PHONE_APP_SHELL_PREFIXES.some | GUEST_PHONE_APP_SHELL_PREFIXES.some
  * @mutate src/lib/guestPublicFrame.ts | export const isGuestViewer = (user: unknown, isReady: boolean): boolean => (isReady ? !user : definitelyGuest()); | export const isGuestViewer = (user: unknown, isReady: boolean): boolean => !user;
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -162,11 +164,32 @@ describe("signed-out pages wear the public frame and scroll the document (Q2784,
   });
 
   it("the html lock comes off for a guest on each page (the window scrolls), and stays for a member", () => {
-    for (const path of ["/declutter", "/declutter/item/abc", "/hire/assembly/baton-rouge", "/helprs", "/search", "/jobs/abc", "/shops/abc", "/book/abc"]) {
+    for (const path of ["/declutter", "/declutter/item/abc", "/hire/assembly/baton-rouge", "/helprs", "/search", "/shops/abc", "/book/abc"]) {
       document.documentElement.classList.add("app-shell");
       const { unmount } = renderHook(() => useAppShellViewport(), { wrapper: at(path) });
       expect(locked(), path).toBe(false);
       unmount();
+    }
+    // FTU-0150 (fix queue 12-03 Q4-14): the guest job page draws AppShell below the wide desktop browser
+    // (JobDetail's PublicHeaderPage phoneAppChrome), so at 375 it keeps the lock; at 900px and wider it is the public
+    // frame and the window scrolls.
+    const realMatchMedia = window.matchMedia;
+    const widthIs = (width: number) => {
+      window.matchMedia = ((q: string) => {
+        const min = /min-width:\s*(\d+)px/.exec(q);
+        return { matches: min ? width >= Number(min[1]) : false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false };
+      }) as unknown as typeof window.matchMedia;
+    };
+    try {
+      for (const [width, lockedThere] of [[375, true], [899, true], [900, false], [1440, false]] as const) {
+        widthIs(width);
+        document.documentElement.classList.remove("app-shell");
+        const { unmount } = renderHook(() => useAppShellViewport(), { wrapper: at("/jobs/abc") });
+        expect(locked(), `/jobs/abc at ${width}`).toBe(lockedThere);
+        unmount();
+      }
+    } finally {
+      window.matchMedia = realMatchMedia;
     }
     auth.user = { id: "u1" };
     document.documentElement.classList.add("app-shell");

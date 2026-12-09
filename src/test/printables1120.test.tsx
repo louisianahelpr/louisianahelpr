@@ -302,7 +302,7 @@ describe("printables audit 1121 area 5: previews, covers, page counts", () => {
     for (const cover of covers) expect(existsSync(join("public", cover!))).toBe(true);
     expect([...card.querySelectorAll(".pr-card-title")].map((t) => t.textContent)).toEqual(["Girls coloring book", "Boys coloring book"]);
     const buttons = [...card.querySelectorAll("[data-printable-download]")].map((b) => b.getAttribute("aria-label"));
-    expect(buttons).toEqual(["Download the girls coloring book (PDF)", "Download the boys coloring book (PDF)"]);
+    expect(buttons).toEqual(["Download free PDF (21 pages), girls coloring book", "Download free PDF (21 pages), boys coloring book"]);
     // The count is the PDFs' own (their page tree's /Count), so a re-exported book with more pages turns this red.
     for (const f of ["girls", "boys"]) {
       const pdf = readFileSync(join("public/printables/coloring-book", `christmas-coloring-book-${f}.pdf`), "latin1");

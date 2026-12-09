@@ -39,11 +39,12 @@ interface ScheduleTabProps {
   onRetry?: () => void;
 }
 
-type UpcomingFilter = "all" | "posted" | "applied";
+type UpcomingFilter = "all" | "posted" | "working";
 const UPCOMING_FILTERS: { value: UpcomingFilter; label: string }[] = [
   { value: "all", label: "All" },
   { value: "posted", label: "Posted" },
-  { value: "applied", label: "Applied" },
+  // FTU-0651 / FTU-1396 (fix queue 12-3 Q3-28): jobs you're booked on, named as the Jobs tabs name them.
+  { value: "working", label: "Working" },
 ];
 
 /**
@@ -104,8 +105,8 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
     scrollToListAfterPick.current = !(window.matchMedia?.("(min-width: 1024px)").matches ?? false);
     setSelectedDate(next);
   };
-  // Upcoming-list filter (item 27) — Posted/Applied/All toggle for the
-  // "Upcoming jobs" list. "Applied" reuses the same meaning as elsewhere on
+  // Upcoming-list filter (item 27) — Posted/Working/All toggle for the
+  // "Upcoming jobs" list. "Working" reuses the same meaning as elsewhere on
   // this tab: jobs assigned to the viewer (they applied and got picked),
   // not raw applications.
   const [upcomingFilter, setUpcomingFilter] = useState<UpcomingFilter>("all");
@@ -174,7 +175,7 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
   const postedIds = new Set(postedJobs.map((j) => j.id));
   const upcomingSource =
     upcomingFilter === "posted" ? postedJobs :
-    upcomingFilter === "applied" ? assignedJobs :
+    upcomingFilter === "working" ? assignedJobs :
     allJobs;
   const upcomingJobs = upcomingSource.filter((j) => j.date_needed >= today).sort((a, b) => a.date_needed.localeCompare(b.date_needed)).slice(0, 10);
 
@@ -435,7 +436,7 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
                 <h3 className="font-display font-bold leading-tight text-headline-card" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.01em" }}>
                   Upcoming jobs
                 </h3>
-                {/* Posted/Applied/All toggle (item 27) — the list mixes jobs
+                {/* Posted/Working/All toggle (item 27) — the list mixes jobs
                     this user posted with jobs they're assigned to, with no
                     way to look at just one side. Segmented pill matches the
                     ScheduleCard's own "Posted"/"Assigned" chip labels. */}

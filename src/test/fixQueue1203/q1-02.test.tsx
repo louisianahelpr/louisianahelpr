@@ -109,7 +109,7 @@ describe("SHO-154: the item card's Order opens the item sheet at 1; downloads re
   it("SHO-154: card Order opens the item sheet with How many at 1 and Add to order live", async () => {
     items.fetchShopItems.mockResolvedValue([item("a", "Fig candle"), item("b", "Tea towel")]);
     shopPage();
-    fireEvent.click(await screen.findByRole("button", { name: "Order Tea towel" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add Tea towel to your order" }));
     const sheet = await screen.findByTestId("shop-item-sheet");
     expect(within(sheet).getByRole("group", { name: "How many Tea towel" }).textContent).toContain("1");
     expect((screen.getByRole("button", { name: "Add to order" }) as HTMLButtonElement).disabled).toBe(false);
@@ -118,8 +118,8 @@ describe("SHO-154: the item card's Order opens the item sheet at 1; downloads re
   it("SHO-154: a sold-out card shows no Order button", async () => {
     items.fetchShopItems.mockResolvedValue([item("a", "Fig candle"), item("b", "Tea towel", { stock_count: 0 })]);
     shopPage();
-    await screen.findByRole("button", { name: "Order Fig candle" });
-    expect(screen.queryByRole("button", { name: "Order Tea towel" })).toBeNull();
+    await screen.findByRole("button", { name: "Add Fig candle to your order" });
+    expect(screen.queryByRole("button", { name: "Add Tea towel to your order" })).toBeNull();
   });
 
   it("SHO-154: in a download-only shop the card reads Buy and opens that download's billing step", async () => {
@@ -128,7 +128,7 @@ describe("SHO-154: the item card's Order opens the item sheet at 1; downloads re
       item("d2", "Recipe cards", { kind: "digital", subtype: "digital" } as Partial<ShopItem>),
     ]);
     shopPage();
-    expect(screen.queryByRole("button", { name: /^Order / })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Add .* to your order$/ })).toBeNull();
     fireEvent.click(await screen.findByRole("button", { name: "Buy Recipe cards" }));
     const billing = await screen.findByTestId("shop-digital-billing");
     expect(within(billing).getByRole("heading", { name: "Buy “Recipe cards”" })).toBeTruthy();

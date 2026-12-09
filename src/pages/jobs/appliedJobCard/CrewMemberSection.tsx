@@ -33,6 +33,7 @@ import { JobStepCard } from "@/components/job-card/JobStepCard";
 import { JobActionChip, JobStepPrimaryButton } from "@/components/job-card/JobActionRow";
 import { JobStepRowSlot } from "@/components/job-card/jobStepRow";
 import { JobCountdown } from "@/components/job-card/JobCountdown";
+import { CountdownRows, jobStartTarget } from "@/components/job-card/CountdownRows";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { crewLeaveDescription } from "./crewLeaveCopy";
 import { CREW_ACCEPT_COPY } from "./crewAcceptCopy";
@@ -366,15 +367,9 @@ export function CrewMemberSection({
         : "Your part is done. The person who posted this job confirms your work next.",
   };
 
+  // Chip order as the single-Helpr rows (OnSiteStep, RevisionStep): Report a problem first ("all the way on the left"),
+  // then SOS, and the photo capture chip LAST, beside the primary (owner, 2026-09-19; jobStepRowChipPins).
   const actions = [
-    step !== "finish" && step !== "done" && step !== "awaiting_poster" ? (
-      <DirectionsButton key="directions" location={job.location} />
-    ) : null,
-    messageChip,
-    cancelChip,
-    step === "awaiting_poster" || step === "finish" ? (
-      <HelperPhotoAsk key="photo" jobId={app.job_id} job={job} step={step === "finish" ? "working" : "on_site"} />
-    ) : null,
     // FTU-0512 (audit 12-03): the single-Helpr card's Report a problem (ActiveJobSection showReport), in More, from
     // this member's "I'm on my way" until their work is confirmed. Never on a job already disputed or done.
     showCrewReport(step, slot, job) && onOpenDispute ? (
@@ -393,6 +388,14 @@ export function CrewMemberSection({
     // JOB-257: the same SOS as a single job's card, in More, read off this member's own row (the job's stamps
     // belong to nobody on a crew): on the way or on site, until their part or the job is done.
     sosOfferedForSlot(slot, job) ? <SosShareButton key="sos" onOpen={() => setSosOpen(true)} /> : null,
+    step !== "finish" && step !== "done" && step !== "awaiting_poster" ? (
+      <DirectionsButton key="directions" location={job.location} />
+    ) : null,
+    messageChip,
+    cancelChip,
+    step === "awaiting_poster" || step === "finish" ? (
+      <HelperPhotoAsk key="photo" jobId={app.job_id} job={job} step={step === "finish" ? "working" : "on_site"} />
+    ) : null,
   ];
 
   return (
@@ -416,7 +419,20 @@ export function CrewMemberSection({
         notice={
           step === "set_out" || step === "waiting_for_crew" || step === "confirm" ? (
             <>
-              <JobCountdown dateNeeded={job.date_needed} startTime={job.start_time} label="Job starts in" />
+              {step === "confirm" && slot.response_deadline ? (
+                // JOB-504 (audit 12-03): the spot's own answer-by, the same two-clock panel a single offer shows. Before
+                // this the card said only "Job starts in", and expire_unanswered_offers closed the spot with no warning.
+                <CountdownRows
+                  variant="box"
+                  clocks={[
+                    { id: "answer", at: slot.response_deadline, text: wordInLang("jw.crewSpotLeft", "left to accept"), expiredText: wordInLang("jw.crewSpotExpired", "Spot expired") },
+                    { id: "start", at: jobStartTarget(job.date_needed, job.start_time), text: wordInLang("jw.crewSpotStart", "until the job starts"), expiredText: wordInLang("jw.crewSpotStarted", "The job has started") },
+                  ]}
+                  note={wordInLang("jw.crewSpotNote", "If you don't accept in time, your spot goes to someone else. No strike.")}
+                />
+              ) : (
+                <JobCountdown dateNeeded={job.date_needed} startTime={job.start_time} label="Job starts in" />
+              )}
               {onTheWayLock && (
                 <JobStepRowSlot slot="note">
                   <p className="font-sans text-center text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-crew-on-the-way-lock="">

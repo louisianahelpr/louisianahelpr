@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { useInRouterContext } from "react-router-dom";
+import { UnsavedHoursGuard } from "@/components/availability/UnsavedHoursGuard";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { TimeRangeField } from "@/components/TimeRangeField";
 import { supabase } from "@/integrations/supabase/client";
@@ -15,6 +17,13 @@ import { userFacingError } from "@/lib/userFacingError";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+// FTU-1401: the day names in the reader's language (DAYS stays the English, and the React key).
+const dayName = (i: number) => wordInLang(`jh.a.day.${i}`, DAYS[i]);
+const dayShort = (i: number) => wordInLang(`jh.a.dayShort.${i}`, DAYS[i].slice(0, 3));
+// Fix queue 1203 V-337: the never-saved suggestion is weekdays 9-5, weekends off (all seven days on read as
+// "signed up to work every weekend"). Sunday is 0 and Saturday 6.
+const suggestedWeek = (): AvailabilitySlot[] =>
+  DAYS.map((_, i) => ({ day_of_week: i, is_available: i !== 0 && i !== 6, start_time: "09:00", end_time: "17:00" }));
 
 type AvailabilitySlot = {
   id?: string;
@@ -28,14 +37,10 @@ type HelperAvailabilityRow = Database["public"]["Tables"]["helper_availability"]
 type HelperAvailabilityInsert = Database["public"]["Tables"]["helper_availability"]["Insert"];
 
 const getErrorMessage = (error: unknown) =>
-  userFacingError(error, "Couldn't save that — try again?");
+  userFacingError(error, wordInLang("jh.a.saveFailed", "Couldn't save that. Try again."));
 
 export function HelperAvailability({ userId, compact = false, onSaved }: { userId: string; compact?: boolean; onSaved?: () => void }) {
-  // Fix queue 1203 V-337: the never-saved suggestion is weekdays 9-5, weekends off (all seven days on read as
-  // "signed up to work every weekend"). Sunday is 0 and Saturday 6.
-  const [slots, setSlots] = useState<AvailabilitySlot[]>(
-    DAYS.map((_, i) => ({ day_of_week: i, is_available: i !== 0 && i !== 6, start_time: "09:00", end_time: "17:00" }))
-  );
+  const [slots, setSlots] = useState<AvailabilitySlot[]>(suggestedWeek);
   const [saving, setSaving] = useState(false);
   const [loaded, setLoaded] = useState(false);
   // A failed LOAD must not fall through to the editable grid. `slots` is
@@ -46,6 +51,10 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
   // FTU-1739 (fix queue 12-3 Q4-09): no saved week at all, so the 9-5 drawn below is only a suggestion. Said so
   // above the days until the first save; the Jobs filter treats this Helpr as having no hours.
   const [neverSaved, setNeverSaved] = useState(false);
+  // FTU-0654 / FTU-1401: the week as last loaded or saved. Edits that differ from it say "Unsaved changes" by the
+  // button and ask before Back or a link drops them (UnsavedHoursGuard). Null until the first read lands.
+  const [savedSlots, setSavedSlots] = useState<AvailabilitySlot[] | null>(null);
+  const inRouter = useInRouterContext();
 
   useEffect(() => {
     loadAvailability();
@@ -89,6 +98,11 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
         return { day_of_week: i, is_available: true, start_time: "09:00", end_time: "17:00" };
       });
       setSlots(existingSlots);
+      setSavedSlots(existingSlots);
+    } else {
+      // Nothing saved: the drawn 9-5 week is only a suggestion, so nothing counts as an unsaved edit until it changes.
+      // V-337: the same weekends-off week the grid draws, so the suggestion itself is not an unsaved edit.
+      setSavedSlots(suggestedWeek());
     }
     setLoaded(true);
   };
@@ -150,7 +164,8 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
     // refuses it too (helper_availability_range_forward).
     const inverted = slots.find((s) => s.is_available && s.start_time.slice(0, 5) >= s.end_time.slice(0, 5));
     if (inverted) {
-      toast.error(`${DAYS[inverted.day_of_week]}: the end time has to be after the start time.`);
+      const day = dayName(inverted.day_of_week);
+      toast.error(wordInLang("jh.a.endAfterStart", `${day}: the end time has to be after the start time.`, { day }));
       return;
     }
     setSaving(true);
@@ -191,10 +206,11 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
           { action: "save your weekly hours", min: inserts.length, context: { helperId: userId } },
         );
       } else if (Number(savedCount) !== inserts.length) {
-        throw new Error("Only part of your week was saved. Please try again.");
+        throw new Error(wordInLang("jh.a.partialSave", "Only part of your week was saved. Please try again."));
       }
       hapticSuccess();
       setNeverSaved(false);
+      setSavedSlots(slots);
       onSaved?.();
       // The screen cannot answer "did that work?" on its own: the grid already
       // showed the typed state before the save, so a successful save leaves
@@ -202,7 +218,7 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
       // toastPolicy (non-actionable confirmations are no-ops app-wide), so
       // this uses the BARE callable, which the policy deliberately lets
       // through. Without it the only feedback was a haptic — a no-op on web.
-      toast("Weekly hours saved");
+      toast(wordInLang("jh.a.savedToast", "Weekly hours saved"));
     } catch (err: unknown) {
       hapticError();
       toast.error(
@@ -213,6 +229,16 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
     }
   };
 
+  const sameWeek = (a: AvailabilitySlot, b: AvailabilitySlot) =>
+    a.is_available === b.is_available && a.start_time === b.start_time && a.end_time === b.end_time;
+  const dirty = !!savedSlots && slots.some((s, i) => !savedSlots[i] || !sameWeek(s, savedSlots[i]));
+  const unsavedNote = dirty ? (
+    <p data-unsaved-hours="" role="status" className="text-ds-13 font-semibold text-center" style={{ color: "hsl(var(--ink-deep))" }}>
+      {wordInLang("jh.a.unsavedEdits", "Unsaved changes")}
+    </p>
+  ) : null;
+  const leaveGuard = dirty && inRouter ? <UnsavedHoursGuard /> : null;
+
   // FTU-1402: the same reserve the tab's loading shape gives this block (TAB_SHAPES.availability, 636px), not bare text.
   if (!loaded) return <div aria-hidden data-testid="availability-loading" style={{ height: 636 }} className="rounded-2xl liquid-glass" />;
 
@@ -221,8 +247,8 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
   if (loadFailed) {
     return (
       <ErrorState
-        title="We couldn't load your hours."
-        body="Your saved schedule is still safe — we just couldn't read it right now."
+        title={wordInLang("jh.a.loadFailedTitle", "We couldn't load your hours.")}
+        body={wordInLang("jh.a.loadFailedBody", "Your saved schedule is still safe. We just couldn't read it right now.")}
         onRetry={() => {
           setLoaded(false);
           setLoadFailed(false);
@@ -255,7 +281,7 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
                     <Switch
                       checked={slot.is_available}
                       onCheckedChange={(checked) => updateSlot(i, "is_available", checked)}
-                      aria-label={`Toggle ${day}`}
+                      aria-label={wordInLang("jh.a.toggleDay", `Toggle ${day}`, { day: dayName(i) })}
                     />
                     <span
                       className={cn(
@@ -263,7 +289,7 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
                         off ? "text-muted-foreground" : "text-foreground",
                       )}
                     >
-                      {day.slice(0, 3)}
+                      {dayShort(i)}
                     </span>
                   </div>
 
@@ -278,21 +304,23 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
                       className="h-8 px-2 rounded-ds-sm text-ds-11 gap-1.5"
                     />
                   ) : (
-                    <span className="text-ds-11 font-medium text-muted-foreground">Unavailable</span>
+                    <span className="text-ds-11 font-medium text-muted-foreground">{wordInLang("jh.a.unavailable", "Unavailable")}</span>
                   )}
                 </div>
               </div>
             );
           })}
         </div>
-        <div className="border-t border-border p-2 bg-card/80 backdrop-blur shrink-0">
+        <div className="border-t border-border p-2 bg-card/80 backdrop-blur shrink-0 space-y-1">
+          {unsavedNote}
+          {leaveGuard}
           <Button
             onClick={handleSave}
             disabled={saving}
             size="lg"
             className="w-full h-9 text-ds-13 font-semibold"
           >
-            {saving ? "Saving..." : "Save availability"}
+            {saving ? wordInLang("jh.a.saving", "Saving…") : wordInLang("jh.a.save", "Save availability")}
           </Button>
         </div>
       </div>
@@ -307,11 +335,11 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
   return (
     <div className="space-y-3">
       <h2 className="text-ds-12 font-sans font-semibold uppercase tracking-[0.08em] text-muted-foreground px-1">
-        Your weekly hours
+        {wordInLang("jh.a.heading", "Your weekly hours")}
       </h2>
-      {/* V-337: what these hours are for. */}
-      <p data-hours-hint="" className="text-ds-13 leading-snug px-1 text-muted-foreground">
-        {wordInLang("jh.a.hoursHint", "Pick the days and times you can take jobs, then tap Save availability.")}
+      {/* FTU-0654: what the hours are for, said once under the heading. */}
+      <p data-hours-purpose="" className="text-ds-13 leading-snug px-1 text-muted-foreground">
+        {wordInLang("jh.a.purpose", "Used by the “During my hours” filter when you browse jobs.")}
       </p>
       {neverSaved && (
         <p data-suggested-hours="" role="status" className="text-ds-13 leading-snug px-1" style={{ color: "hsl(var(--ink-deep))" }}>
@@ -322,9 +350,9 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
           at 375 and hid the third pill). */}
       <div className="flex flex-wrap items-center gap-2">
         {[
-          { label: "Set weekdays 9–5", apply: weekdays9to5 },
-          { label: "Turn weekends off", apply: weekendsOff },
-          { label: "Copy Mon to all", apply: mondayToAll },
+          { label: wordInLang("jh.a.presetWeekdays", "Set weekdays 9–5"), apply: weekdays9to5 },
+          { label: wordInLang("jh.a.presetWeekendsOff", "Turn weekends off"), apply: weekendsOff },
+          { label: wordInLang("jh.a.presetCopyMon", "Copy Mon to all"), apply: mondayToAll },
         ].map((preset) => (
           <button
             key={preset.label}
@@ -352,13 +380,13 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
                 <Switch
                   checked={slot.is_available}
                   onCheckedChange={(checked) => updateSlot(i, "is_available", checked)}
-                  aria-label={`Toggle ${day}`}
+                  aria-label={wordInLang("jh.a.toggleDay", `Toggle ${day}`, { day: dayName(i) })}
                 />
                 <span
                   className="font-sans font-bold w-9 text-ds-15"
                   style={{ color: off ? "hsl(var(--muted-foreground))" : "hsl(var(--ink-deep))", letterSpacing: "-0.01em" }}
                 >
-                  {day.slice(0, 3)}
+                  {dayShort(i)}
                 </span>
               </div>
 
@@ -373,19 +401,21 @@ export function HelperAvailability({ userId, compact = false, onSaved }: { userI
                   className="ml-auto px-2.5 gap-1"
                 />
               ) : (
-                <span className="ml-auto text-ds-13 font-sans text-muted-foreground">Day off</span>
+                <span className="ml-auto text-ds-13 font-sans text-muted-foreground">{wordInLang("jh.a.dayOff", "Day off")}</span>
               )}
             </div>
           );
         })}
       </div>
+      {unsavedNote}
+      {leaveGuard}
       <Button
         onClick={handleSave}
         disabled={saving}
         size="lg"
         className="w-full h-12 rounded-full text-ds-15 font-semibold"
       >
-        {saving ? "Saving…" : wordInLang("jh.a.save", "Save availability")}
+        {saving ? wordInLang("jh.a.saving", "Saving…") : wordInLang("jh.a.save", "Save availability")}
       </Button>
       {/* Fix queue 1203 V-339: which changes need Save (Available right now and Show me in Helprs near you write at once; the day switches wait for Save). */}
       <p data-save-hint="" className="text-ds-13 leading-snug px-1 text-center text-muted-foreground">

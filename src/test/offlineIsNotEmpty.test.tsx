@@ -53,7 +53,6 @@ const NOT_QUERY_DRIVEN: Record<string, string> = {
   "src/components/admin/adminAnalytics/SignupLeadsCard.tsx": "gates on isPending (a paused first load stays the spinner) and renders its empty card only from a successful read's rows",
   "src/pages/search/SearchPage.tsx": "its empty state needs !loading, and loading reads isPending on the jobs and Declutter reads, so a search paused offline stays loading (audit #27)",
   "src/pages/tips/TipMoment.tsx": "gates on isPending, so a tip read paused offline stays the spinner; its EmptyState renders only from a settled read (no tip, or not paid yet)",
-  "src/pages/jobs/jobPage/JobPage.tsx": "its EmptyState is driven by the job read (useJobPage), which it gates on isPending, so a read paused offline stays the skeleton; its own useQuery is the poster's name card, which never renders the empty state",
   "src/components/admin/AdminGrowthLinks.tsx": "Who brings customers gates on isPending (a paused first load stays the skeleton) and renders 'No one yet' only from a successful read with zero rows",
   "src/pages/book/BookHelprPage.tsx": "gates on isPending (a read paused offline stays 'Loading this Helpr…'); 'This Helpr isn't available' renders only for a malformed id (no query) or a settled read with no card",
   "src/components/profile/PublicProfileForward.tsx": "gates on isPending (a read paused offline stays the route spinner) and shows a retry on isError; its 'not available' EmptyState renders only for a settled handle_for_user answer of none (share-profile H5, 20261105171316)",

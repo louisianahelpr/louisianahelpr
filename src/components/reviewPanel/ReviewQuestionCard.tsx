@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { StarRow } from "./StarRow";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * THE review block (boards 35/36): one question, five stars, the one-tap tags
@@ -19,6 +20,7 @@ export function ReviewQuestionCard({
   tags,
   feedback,
   onFeedback,
+  otherName,
   children,
 }: {
   question: string;
@@ -27,6 +29,8 @@ export function ReviewQuestionCard({
   tags: readonly string[];
   feedback: string;
   onFeedback: (next: string) => void;
+  /** FTU-0421: the person being reviewed (first name), for the "won't see it until" line. */
+  otherName?: string;
   /** Extra inputs under the text box (ReviewForm's photo row). */
   children?: ReactNode;
 }) {
@@ -69,12 +73,18 @@ export function ReviewQuestionCard({
       </div>
       <Textarea
         aria-label="A few words (optional)"
-        placeholder="Add a few words (optional)"
+        placeholder={wordInLang("rv.placeholderPublic", "Add a few words (shown on their profile)")}
         value={feedback}
         onChange={(e) => onFeedback(e.target.value)}
         rows={2}
         className="rounded-ds-md font-sans text-ds-16"
       />
+      {/* FTU-0421 (fix queue 12-03 Q3-23): before sending, say it's public, held until both review, and final. */}
+      <p className="text-ds-13 text-muted-foreground" data-review-rules="">
+        {otherName
+          ? wordInLang("rv.rulesNamed", `${otherName} won't see your review until they leave theirs, or after 14 days. You can't change it once it's sent.`, { name: otherName })
+          : wordInLang("rv.rules", "They won't see your review until they leave theirs, or after 14 days. You can't change it once it's sent.")}
+      </p>
       {children}
     </div>
   );

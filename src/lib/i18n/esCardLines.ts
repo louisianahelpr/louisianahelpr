@@ -50,7 +50,7 @@ export const esCardLines: Record<keyof typeof enCardLines, string> = {
   "cl.h.helper_cancelled": "Usted canceló este trabajo",
   "cl.h.reported_no_show": "Reportado por no presentarse",
   "cl.h.cancelled": "Cancelado",
-  "cl.h.applied": "Aún no responden",
+  "cl.h.applied": "Esperando a que escojan un Helpr",
   "cl.h.offer": "Acéptela o recházela",
   "cl.h.offer_expired": "La oferta venció",
   "cl.h.offer_withdrawn": "Retiraron la oferta",
@@ -122,7 +122,7 @@ export const esCardLines: Record<keyof typeof enCardLines, string> = {
   "cl.pn.overdue_no_show": "{name} nunca llegó: ¿no se presentó?",
   "cl.pn.overdue_unfinished": "Esperando a que {name} termine",
   "cl.pn.started_no_checkin": "{name} no ha avisado que va en camino",
-  "cl.hn.applied": "{name} aún no responde",
+  "cl.hn.applied": "Esperando a que {name} escoja un Helpr",
   "cl.hn.offer": "{name} le ofreció este trabajo",
   "cl.hn.submitted": "Con {name} para aprobación",
   "cl.hn.revision": "{name} pidió un arreglo",
@@ -134,4 +134,9 @@ export const esCardLines: Record<keyof typeof enCardLines, string> = {
   "cl.passedRepost": "Pasó el plazo para confirmar. Se está publicando de nuevo para otros Helprs",
   "cl.helprNoReply": "Sin respuesta, soporte revisa",
   "cl.firstVisitDone": "Primera visita hecha",
+  // Fix queue 12-03 Q3-27 JOB-502
+  "cl.p.crew_confirm": "Alguien de su equipo necesita su aprobación",
+  // Fix queue 12-03 Q4-12 V-128
+  "cl.ageDays": "hace {n} días",
+  "cl.ageWeeks": "hace {n} semanas",
 };

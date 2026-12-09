@@ -278,7 +278,7 @@ describe("the create sheet (mock-up 20: one row per section)", () => {
     expect(actionLabels("jobs")).toEqual(["Post a job"]);
     // Owner 10-31 (LEAD-CREATE-SHEET-TRIM): ONE button per row, even with the moving-out switch on; EXCEPT Declutter,
     // which carries Give away free and Post a Wanted too (owner UI audit 11-09, F135, approved via the lead 11-09).
-    expect(actionLabels("declutter")).toEqual(["Sell an item", "Give away free", "Post a Wanted"]);
+    expect(actionLabels("declutter")).toEqual(["Sell an item", "Give away free", "Post what you're looking for"]); // FTU-1305
     expect(actionLabels("homes")).toEqual(["List for rent"]);
     expect(await screen.findByText("Open a shop")).toBeTruthy();
     expect(actionLabels("shops")).toEqual(["Open a shop"]);

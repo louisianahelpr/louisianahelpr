@@ -209,7 +209,7 @@ describe("SHO-046: an item being typed asks before any way out", () => {
     renderAt("/shops/mine");
     fireEvent.click(await button("Edit"));
     await typeTitle("Queen cake");
-    fireEvent.change(screen.getByLabelText("About"), { target: { value: "Pies." } });
+    fireEvent.change(screen.getByLabelText("About (optional)"), { target: { value: "Pies." } });
     fireEvent.click(await button("Save my shop"));
     expect((await screen.findByTestId("shop-still-unsaved")).textContent).toContain("Items");
     expect(where()).toBe("/shops/mine");

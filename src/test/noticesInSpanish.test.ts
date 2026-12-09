@@ -4,8 +4,8 @@
  * prod notices, most-seen first) in Spanish, carrying names, quoted titles, places and amounts over and re-writing
  * dates. The bell panel shows that Spanish when the reader chose Spanish, and the stored English otherwise.
  *
- * @mutate src/components/NotificationPanelView.tsx |   const say = (text: string) => (lang === "es" ? noticeInSpanish(text) : text); |   const say = (text: string) => (void lang, text);
- * @mutate src/components/NotificationPanelView.tsx |                                 {say(n.title)} |                                 {n.title}
+ * @mutate src/components/NotificationPanelView.tsx |   const say = (text: string) => (lang === "es" ? noticeInSpanish(text) : plainNoticeWords(text)); |   const say = (text: string) => (void lang, text);
+ * @mutate src/components/NotificationPanelView.tsx |                                 {sayTitle(n)} |                                 {n.title}
  * @mutate src/components/NotificationPanelView.tsx | <NotificationMessage text={say(n.message)} /> | <NotificationMessage text={n.message} />
  * @mutate supabase/functions/_shared/noticeEs.ts |       vals[tok] = tok === "date" ? dateInSpanish(m[i + 1]) : m[i + 1]; |       vals[tok] = m[i + 1];
  * @mutate supabase/functions/_shared/noticeEs.ts |     return { re: new RegExp(`^${body}$`), tokens, spanish }; |     return { re: new RegExp(body), tokens, spanish };
@@ -29,6 +29,7 @@ const SAMPLE: Record<string, string> = {
   day: "December 10", // SHO-191: a Shops ready date, to_char(d, 'FMMonth FMDD')
   ref: "1a2b3c4d", // Q1-06 review (DEC-160): an order's short id in an admin notice
   wd: "Thu", time2: "8:00 PM", // Q4-08 review: a deadline, to_char(.., 'FMDy FMHH12:MI AM')
+  win: "Sat 12/5, 3–5 PM", // Q3-22 review (FTU-0813): a porch window as declutter_pickup_when writes it
 };
 const fill = (tpl: string, vals: Record<string, string>) => tpl.replace(/\{([a-z0-9]+)\}/g, (_, k: string) => vals[k]);
 
@@ -48,7 +49,7 @@ describe("F260q: server-written notices in Spanish", () => {
   it("every shape is reachable (no earlier shape swallows it) and leaves no token behind", () => {
     expect(NOTICE_SHAPES.length).toBeGreaterThan(150);
     for (const [english, spanish] of NOTICE_SHAPES) {
-      const want = fill(spanish, { ...SAMPLE, date: "vie 6 nov", day: "10 de diciembre", wd: "jue" });
+      const want = fill(spanish, { ...SAMPLE, date: "vie 6 nov", day: "10 de diciembre", wd: "jue", win: "sáb 12/5, 3–5 PM" });
       expect(noticeInSpanish(fill(english, SAMPLE)), english).toBe(want);
       expect(want, english).not.toMatch(/\{[a-z0-9]+\}/);
     }
@@ -156,8 +157,10 @@ describe("F260q: server-written notices in Spanish", () => {
 
   it("the bell panel shows the Spanish only to Spanish readers, for both title and message", () => {
     const view = blankComments(readFileSync("src/components/NotificationPanelView.tsx", "utf8"));
-    expect(view).toContain('(lang === "es" ? noticeInSpanish(text) : text)');
-    expect(view).toContain("{say(n.title)}");
+    expect(view).toContain('(lang === "es" ? noticeInSpanish(text) : plainNoticeWords(text))'); // Q3-46 V-282: English gets everyday words
+    // Q3-46 V-282 review: the English title is read with its message ("Checkout closed" means two things).
+    expect(view).toContain('const sayTitle = (n: Notification) => (lang === "es" ? noticeInSpanish(n.title) : plainNoticeTitle(n.title, n.message));');
+    expect(view).toContain("{sayTitle(n)}");
     expect(view).toContain("<NotificationMessage text={say(n.message)} />");
   });
 

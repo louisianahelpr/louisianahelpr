@@ -25,8 +25,10 @@ function BookMeShareButton({ displayName }: { displayName: string }) {
       style={{ color: "hsl(var(--bark))" }}
     >
       <Share2 className="w-4 h-4" aria-hidden />
-      {/* Fix queue 1203 FTU-0235: one name for the one link, "Share my profile", as on /u and in Settings. */}
+      {/* Fix queue 1203 FTU-0235: one name for the one link, "Share my profile", as on /u and in Settings.
+          V-195 (fix queue 12-3 Q3-28): a phone says "Share" beside the icon, not the icon alone. */}
       <span className="max-sm:hidden">{t("yp.shareMyProfile")}</span>
+      <span className="sm:hidden" data-own-share-short="">{t("yp.share")}</span>
     </Button>
   );
 }

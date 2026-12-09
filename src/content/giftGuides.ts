@@ -376,6 +376,10 @@ const giftGuidesEnglish = {
   /** The left menu's group headings (owner 11-21: "guides, deals, free, make it fun should all be their own section"). */
   sideHeads: { guides: "Guides", deals: "Deals", free: "Free printables", louisiana: "Louisiana" },
   sideHolidayHub: "Holiday Hub",
+  /** V-541 (fix queue 12-03 Q3-08): the gray words under Holiday Hub, so a newcomer knows what it is. */
+  sideHolidayHubSub: "Lights and events around Louisiana",
+  /** V-541: a menu number's hover words ("224 gifts"); `gifts` false for printables and deals ("12 items"). */
+  sideCount: (n: number, gifts: boolean) => `${n} ${gifts ? (n === 1 ? "gift" : "gifts") : n === 1 ? "item" : "items"}`,
   /**
    * The phone's head row (owner 2026-11-22: "Remove everything under the holiday gift guides on the phone view ... Only
    * thing that will stay is the 3 line with no circle around it"; later: the heart goes "by the search and icons filter.
@@ -795,6 +799,31 @@ const giftGuidesEnglish = {
     "Gift set": "Gift set",
     Product: "One of their products",
   } satisfies Record<SponsorGiftType, string> as Record<string, string>,
+  /** Q4-13 (FTU-0906, FTU-1499): on the heart's "Saved" note, opens Save for someone for the gift just saved. */
+  saveForOther: "Save for someone else",
+  saveForOtherShort: "For someone else",
+  /**
+   * Fix queue 1203 Q4-13 (V-548): a sponsor shown by a person's name (owner 11-19) says what the prize actually is, so
+   * "Giving away: Gift card" next to a name doesn't read like an ad. Keyed by the row's name in 25-days-sponsors.json;
+   * the words come from that row's gift and the lineup's prize (sponsorPage.ts).
+   */
+  sponsorPrizeNamed: {
+    "Tevin Lewis, District 2 Alderman": "A gift card to Shucks",
+  } as Record<string, string>,
+  /**
+   * Fix queue 1203 Q3-02 (V-011, V-024): the line at the top of a guide's list, so a first-time shopper knows who
+   * picked the gifts, where a tap goes and what "~$24" means before scrolling to the bottom. The price part shows only
+   * while a row shows a price; it names the same span of check days as the list's one price note (pricesAsOf).
+   */
+  guideAbout: "Gift ideas picked by Louisiana Helpr. Tap a gift to buy it from the store that sells it.",
+  guidePricesAbout: (first: string, last: string) => `"~$24" means about $24. Prices checked ${checkedDays(first, last, "en-US")}, and the store may change them.`,
+  /**
+   * Fix queue 1203 Q3-11 (V-025): the one line above a guide's list that says what a card's small buttons do. The heart
+   * part always shows; the cart part only when a row has the Amazon cart; the "shop similar" part only when a row has it.
+   */
+  guideIconsHeart: "Tap the heart to save a gift to your list.",
+  guideIconsCart: "The cart icon puts an Amazon gift in your Amazon cart.",
+  guideIconsSimilar: '"shop similar" shows ones like it for less.',
   /** V-520 (fix queue 1203 Q3-13): on a search page ("Secret Santa gifts under $25") the first price section is a plain
    *  price band; "Stocking stuffers" made people think they were on the wrong page. */
   searchStockingSection: "Under $10",

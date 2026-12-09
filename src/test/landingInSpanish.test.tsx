@@ -5,7 +5,9 @@
  *
  * @mutate src/components/landing/SectionsShowcase.tsx |   const w = (key: string, english: string) => es?.[key] ?? english; |   const w = (key: string, english: string) => (void key, english);
  * @mutate src/components/landing/SectionsShowcase.tsx |                 <h3 className="text-ds-16 font-bold" style={{ color: "var(--lp-band-ink)" }}>{w(`landing.${key}Title`, title)}</h3> |                 <h3 className="text-ds-16 font-bold" style={{ color: "var(--lp-band-ink)" }}>{title}</h3>
- * @mutate src/components/landing/SectionsShowcase.tsx |     if (!es) return onTheWayLine(labels); |     return onTheWayLine(labels);
+ * Owner 12-7 (exec review H3, "Remove the line"): the landing no longer names the sections still on the way, in either
+ * language (it read "Tiendas y Casas llegan pronto." in Spanish).
+ * @mutate src/components/landing/SectionsShowcase.tsx |           {cards}\n        </ul>\n |           {cards}\n        </ul>\n        <p>Tiendas y Casas llegan pronto.</p>\n
  * @mutate src/components/landing/HowItWorksSection.tsx |                   {w(`landing.how.${side}${i + 1}Title`, step.title)} |                   {step.title}
  * @mutate src/components/landing/HowItWorksSection.tsx |               options={SIDE_OPTIONS.map((o) => ({ ...o, label: typeof o.label === "string" ? w(`landing.how.side.${o.value}`, o.label) : o.label }))} |               options={SIDE_OPTIONS}
  * @mutate src/components/landing/LandingBrowseShell.tsx |                 {w(title)}\n              </h2> |                 {title}\n              </h2>
@@ -77,13 +79,14 @@ describe("F260q: the landing under the hero speaks the visitor's language", () =
     renderLanding();
     await waitFor(() => expect(screen.getByText(esLanding["landing.sectionsHeading"])).toBeTruthy());
     const text = document.body.textContent ?? "";
-    const visible = Object.entries(enLanding).filter(([k]) => !/Label$|startHere|^landing\.name\.|onTheWay|^landing\.and$/.test(k));
+    const visible = Object.entries(enLanding).filter(([k]) => !/Label$|startHere|^landing\.name\./.test(k));
     const left = visible.filter(([k, english]) => esLanding[k as keyof typeof esLanding] !== english && text.includes(english.replace("{hours}", "")));
     expect(left.map(([k]) => k)).toEqual([]);
     expect(text).toContain(esLanding["landing.step3Title"]);
     expect(text).toMatch(/Si no ha respondido en \d+ horas/);
-    // Shops and Homes, still on the way, are named in Spanish.
-    expect(text).toContain("Tiendas y Casas llegan pronto.");
+    // Owner 12-7 (H3): no "on the way" line for Shops and Homes, in Spanish either.
+    expect(text).not.toMatch(/llegan? pronto|Tiendas|Casas/);
+    expect(Object.keys(esLanding).filter((k) => /onTheWay|^landing\.and$|^landing\.name\.(shops|homes)$/.test(k))).toEqual([]);
   });
 });
 

@@ -19,7 +19,9 @@
  *   #224 the unsubscribe buttons were Title Case ("Turn Off New-Job Emails").
  * @mutate src/pages/auth/Unsubscribe.tsx |     confirm: "Turn off new-job emails", |     confirm: "Turn Off New-Job Emails",
  *   #162 /support links from the front door prefilled an English subject in Spanish.
- * @mutate src/pages/auth/Unsubscribe.tsx | encodeURIComponent(wl("fd.sub.stopEmails", "Please stop all emails")) | encodeURIComponent("Please stop all emails")
+ *   (Q3-40 review 12-7: Unsubscribe no longer prefills /support; it sends the stop request itself, so the mutation
+ *   moved to Forgot password's prefill and the count below is exact.)
+ * @mutate src/pages/auth/ForgotPassword.tsx | encodeURIComponent(wordInLang("fd.sub.resetEmail", "My password reset email didn’t arrive")) | encodeURIComponent("My password reset email didn’t arrive")
  * The SignupPending resend-on-network-failure case (#22) is in src/pages/auth/SignupPending.test.tsx.
  *
  * @mutate src/lib/authErrors.ts |     return wl("fd.auth.mismatch", "That email or password doesn’t match. Give it another try."); |     return "That email or password doesn’t match. Give it another try.";
@@ -202,7 +204,7 @@ describe("walk 12-1 front door", () => {
         expect(m[1], f).toMatch(/^\$\{encodeURIComponent\((?:wl|wordInLang)\("fd\.(?:sub|pend)\./);
       }
     }
-    expect(n).toBeGreaterThan(4);
+    expect(n).toBe(4); // ForgotPassword 1, AccountBanned 2, SignupPending 1 (Unsubscribe sends its own request, Q3-40)
     const en = enFrontDoor as Record<string, string>;
     for (const k of Object.keys(en).filter((key) => key.startsWith("fd.sub."))) expect((es as Record<string, string>)[k], k).not.toBe(en[k]);
   });

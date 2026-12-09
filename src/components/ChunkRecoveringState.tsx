@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { ICON_STROKE_PX } from "@/lib/iconWeight";
 import { hardReloadBypassCache } from "@/lib/chunkReload";
 import { useLanguage } from "@/lib/i18n/language";
@@ -65,7 +66,7 @@ export const ChunkRecoveringState = ({ compact = false }: { compact?: boolean })
       </svg>
     </span>
     <p className="font-sans text-ds-14" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-      Loading…
+      {wordInLang("home.loading", "Loading…")}
     </p>
     {slow && !compact && (
       <p className="font-sans text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>

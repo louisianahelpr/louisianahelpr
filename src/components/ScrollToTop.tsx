@@ -1,4 +1,5 @@
 import { RoundIconButton } from "@/components/ui/RoundIconButton";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronUp } from "lucide-react";
 import { useLocation, useNavigationType } from "react-router-dom";
@@ -281,7 +282,7 @@ const ScrollToTop = () => {
   return (
     <RoundIconButton
       onClick={scrollToTop}
-      aria-label="Scroll to top"
+      aria-label={wordInLang("sys.scrollTop", "Scroll to top")}
       aria-hidden={shown ? undefined : true}
       tabIndex={shown ? undefined : -1}
       // Sit above the floating MobileNav dock + home indicator, hugging

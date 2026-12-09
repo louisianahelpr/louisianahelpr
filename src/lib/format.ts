@@ -174,7 +174,7 @@ export function formatRecurrenceInterval(interval: string | null | undefined): s
  * the rest of the year it's "so far" — an in-progress tally.
  *
  * @param now - injectable clock for tests; defaults to the current date.
- * @returns `{ year, isYearEnd, noun, title }` where `noun` is "Wrapped" in
+ * @returns `{ year, isYearEnd, noun, title }` where `noun` is "year in review" in
  *   December else "so far", and `title` is `"${year} ${noun}"`.
  */
 export function wrappedSeasonLabel(now: Date = new Date()): {
@@ -185,7 +185,8 @@ export function wrappedSeasonLabel(now: Date = new Date()): {
 } {
   const year = now.getFullYear();
   const isYearEnd = now.getMonth() === 11; // December
-  const noun = isYearEnd ? "Wrapped" : "so far";
+  // Fix queue 1203 V-431: "year in review", not "Wrapped" (Spotify's word; next to the gift icon it read as gift wrap).
+  const noun = isYearEnd ? "year in review" : "so far";
   return { year, isYearEnd, noun, title: `${year} ${noun}` };
 }
 

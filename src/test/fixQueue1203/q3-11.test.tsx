@@ -8,7 +8,7 @@
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |       {guide.slug === SPONSORS_PAGE && <GiveawayCard day={giveawayDayLine(louisianaToday(new Date()), Date.now())} sponsorsPage />} | {null}
  * @mutate src/pages/info/giftGuides/guideItemCount.ts | (slug === "25-days-sponsors" ? G.sponsorCount(n) : G.itemCount(n)) | G.itemCount(n)
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | <small className="gg-nm-meta" data-gift-prize="">{G.sponsorPrizeLead}<span | <small className="gg-nm-meta" data-gift-prize=""><span
- * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | data-gift-type="">{G.sponsorPrizeType[giftType] ?? giftType}</span> | data-gift-type="">{giftType}</span>
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | data-gift-type="">{G.sponsorPrizeNamed[pick.name] ?? G.sponsorPrizeType[giftType] ?? giftType}</span> | data-gift-type="">{giftType}</span>
  * @mutate src/content/giftGuideSponsorGiftTypes.ts |   "GoodWolf Power Yoga": "Classes", |   "GoodWolf Power Yoga": "Gift card",
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |           {toOurPage && <small className="gg-nm-meta gg-nm-note" data-gift-no-site="">{G.sponsorNoSite}</small>} | {null}
  * @mutate src/pages/info/giftGuides/GiftGuideHelpr.tsx |         <Link to="/holidays/hire-a-helpr" className="gg-helpr-link gg-helpr-sub" data-gift-helpr-jobs="">{G.helprJobs} ›</Link> | {null}
@@ -17,6 +17,8 @@
  * @mutate src/pages/info/giftGuides/GiftGuideMyList.tsx | {others.length > 0 ? G.emptyMineOthers : WISH.empty} | {WISH.empty}
  * @mutate src/pages/info/giftGuides/GiftGuideShare.tsx |   const n = mine + forOthers; |   const n = mine;
  * @mutate src/pages/info/giftGuides/fun/GiftPlanner.tsx |     if (budget !== undefined) A.setBudget(id, budget); | {}
+ * @mutate src/pages/info/giftGuides/GiftGuideView.tsx |       <GuideIconsKey picks={picks.slice(0, upTo)} /> | {null}
+ * @mutate src/components/giftGuides/GuideIconsKey.tsx |   const cart = picks.some((p) => amazonCartUrl([p.href]) !== null); |   const cart = false;
  */
 import { readFileSync } from "node:fs";
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
@@ -44,6 +46,7 @@ import { MyListIcon } from "@/pages/info/giftGuides/GiftGuideShare";
 import GiftPlanner from "@/pages/info/giftGuides/fun/GiftPlanner";
 import { planActions, resetPlanStoreForTests, setPlanViewer } from "@/pages/info/giftGuides/fun/plannerStore";
 import { resetGiftListForTests } from "@/pages/info/giftGuides/giftList";
+import { GuideIconsKey } from "@/components/giftGuides/GuideIconsKey";
 
 const HERO_SUBHEAD = "Hire help, find work, or buy and sell. One account, real neighbors.";
 const SPONSORS = JSON.parse(readFileSync("src/content/giftGuidePicks/25-days-sponsors.json", "utf8")) as { picks: { name: string; href: string; price?: number | null }[] };
@@ -121,7 +124,11 @@ describe("Q3-11: gift guides, 25 Days and Holiday", () => {
     // FTU-0908 (3) / V-544: every prize type reads "Giving away: <type>", never a bare word in the price slot.
     const prizes = [...c.querySelectorAll<HTMLElement>("[data-gift-prize]")];
     expect(prizes.length).toBe(Object.keys(SPONSOR_GIFT_TYPES).length);
-    for (const p of prizes) expect(p.textContent).toMatch(/^Giving away: (Gift card|Experience|Photo session|Classes|Wellness sessions|Gift set|One of their products)$/);
+    // Q4-13 (V-548): the one sponsor shown by a person's name says the prize itself.
+    for (const p of prizes) {
+      if (p.closest("[data-gift-pick]")!.textContent!.includes("Tevin Lewis, District 2 Alderman")) expect(p.textContent).toBe("Giving away: A gift card to Shucks");
+      else expect(p.textContent).toMatch(/^Giving away: (Gift card|Experience|Photo session|Classes|Wellness sessions|Gift set|One of their products)$/);
+    }
     expect(giftGuidesEs.sponsorPrizeLead).toBe("Regala: ");
     expect(giftGuidesEs.sponsorCount?.(2)).toBe("2 patrocinadores");
   });
@@ -134,7 +141,7 @@ describe("Q3-11: gift guides, 25 Days and Holiday", () => {
       </MemoryRouter>,
     ).container;
     const shown = [...c.querySelectorAll<HTMLElement>("[data-gift-type]")].map((t) => t.textContent ?? "");
-    // 10 rows read "Session" and 19 "Product" on the branch before this fix (counted in giftGuideSponsorGiftTypes.ts).
+    // 10 rows read "Session" and 19 "Product" on the branch before this fix (counted 2026-12-07 in giftGuideSponsorGiftTypes.ts).
     expect(shown.length).toBeGreaterThan(60);
     for (const t of shown) {
       expect(t).not.toMatch(/^\s*(Product|Session|Sessions)\s*$/i);
@@ -223,5 +230,36 @@ describe("Q3-11: gift guides, 25 Days and Holiday", () => {
     await waitFor(() => expect(c.querySelector<HTMLInputElement>("[data-plan-budget]")?.value).toBe("50"));
     expect(c.querySelector("[data-plan-steps]")).toBeNull();
     expect(giftGuidesEs.plannerSteps?.length).toBe(3);
+  });
+  it("V-025: a guide's list opens with one line that says what the heart, the cart and 'shop similar' do", async () => {
+    await loadGuidePicks("her");
+    const c = render(
+      <MemoryRouter initialEntries={["/gift-guides/her"]}>
+        <Routes><Route path="/gift-guides/:slug" element={<GiftGuides />} /></Routes>
+      </MemoryRouter>,
+    ).container;
+    const key = await waitFor(() => {
+      const el = c.querySelector<HTMLElement>("[data-gift-icons-about]");
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    const rows = [...c.querySelectorAll("[data-gift-pick]")];
+    expect(rows.length).toBeGreaterThan(5);
+    // It sits above the first gift, and says each button's job only when a card on the list has that button.
+    expect(key.compareDocumentPosition(rows[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(key.textContent!.startsWith(G.guideIconsHeart)).toBe(true);
+    expect(c.querySelector("[data-gift-cart]")).not.toBeNull();
+    expect(key.querySelector("[data-gift-icons-cart]")?.textContent).toBe(G.guideIconsCart);
+    expect(!!key.querySelector("[data-gift-icons-similar]")).toBe(!!c.querySelector("[data-gift-dupe]"));
+    // A list with no Amazon gift says nothing about a cart.
+    cleanup();
+    const walmart = render(<GuideIconsKey picks={[{ name: "Cozy throw", href: "https://walmrt.us/abc", store: "store-walmart", line: "" }]} />).container;
+    expect(walmart.textContent).toBe(G.guideIconsHeart);
+    expect(render(<GuideIconsKey picks={[]} />).container.innerHTML).toBe("");
+    for (const w of [G.guideIconsHeart, G.guideIconsCart, G.guideIconsSimilar, giftGuidesEs.guideIconsHeart, giftGuidesEs.guideIconsCart, giftGuidesEs.guideIconsSimilar]) {
+      expect(w).toBeTruthy();
+      expect(w).not.toMatch(/\u2014|!/);
+    }
+    expect(giftGuidesEs.guideIconsHeart).not.toBe(G.guideIconsHeart);
   });
 });

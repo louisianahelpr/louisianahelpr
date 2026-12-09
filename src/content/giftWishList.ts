@@ -131,10 +131,11 @@ export const WISH = {
   anyGo: "Add",
   anyName: "What is it?",
   anyAdd: "Add it",
-  anyAmazon: "We'll use our Amazon link for it.",
-  anyPlain: "We'll make our own link for it soon. Until then it keeps the link you pasted.",
-  anyShort: "Short links aren't opened, so give it a name. We'll make our own link for it soon.",
-  anyAddedLink: (gift: string) => `Added ${gift}. We'll make our own link for it soon.`,
+  // FTU-1027 / FTU-1525 (fix queue 12-03 Q3-20): say what "our link" is and why, in plain words.
+  anyAmazon: "We'll swap in our Amazon link. It costs you nothing extra and supports Louisiana Helpr.",
+  anyPlain: "It keeps the link you pasted for now. We may swap in a link that supports Louisiana Helpr later (same store, same price).",
+  anyShort: "Short links can't be read, so type what it is.",
+  anyAddedLink: (gift: string) => `Added ${gift}. We'll swap in a link that supports Louisiana Helpr soon.`,
   anyAddedIdea: (gift: string) => `Added ${gift}. We'll look for a link for it.`,
   anyQueueFailed: "Added. We couldn't send it to look for our link just now.",
   /** FTU-1013 (audit 12-3): under the box, what we see (wish_link_request_add sends the words, the link and the list's name). */

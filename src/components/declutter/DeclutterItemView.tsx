@@ -11,7 +11,7 @@
  */
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ChevronDown, Clock, Heart, MapPin, MessageCircle, Share2, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ChevronDown, Clock, Heart, MapPin, MessageCircleQuestion, Share2, ShieldCheck } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import AppPage from "@/components/AppPage";
 import { Button } from "@/components/ui/button";
@@ -32,7 +32,7 @@ import {
 } from "@/lib/declutter/api";
 import { bootRead } from "@/lib/declutter/itemPrefetchTake";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
-import { formatPrice, milesBetween, milesLabel, itemPriceLabel } from "@/lib/declutter/distance";
+import { formatPrice, milesBetween, milesLabel } from "@/lib/declutter/distance";
 import { DeliveryPriceList } from "./DeliveryPriceList";
 import {
   CATEGORY_LABEL,
@@ -55,8 +55,9 @@ import { DeclutterMovingSaleNote } from "./DeclutterMovingSaleNote";
 import { DeclutterItemRows, NewestItemsRow, SoldItemCard } from "./DeclutterItemRows";
 import { BundleLine, BundleSaveBox, useBundleSummary } from "./DeclutterBundleRow";
 import { DeclutterQuestions } from "./DeclutterQuestions";
-import { DeclutterGuestAskReport, DeclutterGuestJoin, DeclutterGuestSeller, DeclutterSignedOutOwner, useSignedOutOwner } from "./DeclutterGuest";
+import { DeclutterGuestAskReport, DeclutterGuestFreeHow, DeclutterGuestJoin, DeclutterGuestSeller, DeclutterSignedOutOwner, useSignedOutOwner } from "./DeclutterGuest";
 import { ItemPickupBlock } from "./ItemPickupBlock";
+import { ItemHeaderPrice } from "./ItemHeaderPrice";
 import { PriceDropBanner } from "./DeclutterPriceDrop";
 import { nextPriceDrop, sellerStateStopsDrops } from "@/lib/declutter/priceDrop";
 import { shareListing } from "./DeclutterShareCard";
@@ -239,7 +240,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
   // never an all-in total a member reads as the delivery charge ("from $70.20" on a $40 chair).
   const deliveredLine = canAct && !free ? (
     <div data-item-delivered="" className="space-y-1">
-      <p className="text-sm text-muted-foreground">{t("decl.item.delivered")}</p>
+      <p className="text-sm text-muted-foreground">{t("decl.item.deliveredAlone")}</p>
       <DeliveryPriceList quote={null} size={it.delivery_size} />
     </div>
   ) : null;
@@ -251,7 +252,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
     {canAct && user && !free && it.status === "live" && <Suspense fallback={null}><OfferTradeButton item={it} userId={user.id} /></Suspense>}
     {/* BUY-16: a guest signs up (or logs in) to buy, offer or ask, and comes back here. */}
     {signedOutOwner && <DeclutterSignedOutOwner />}
-    {canAct && !user && !signedOutOwner && <DeclutterGuestJoin free={free} offers={it.accepts_offers !== false} trades={!free && it.accepts_trades === true} footer={deliveredLine} />}
+    {canAct && !user && !signedOutOwner && <DeclutterGuestJoin free={free} offers={it.accepts_offers !== false} reserved={it.status === "reserved"} trades={!free && it.accepts_trades === true} footer={deliveredLine} />}
   </>);
   const urls = (photos.data ?? []).map((p) => photoPublicUrl(p.storage_path));
   // B67 (DECL-ITEM-SPEED): the frame shows a resized WebP (462 -> 124 KB measured on a live photo), the viewer the original.
@@ -369,15 +370,8 @@ export default function ItemView({ itemId }: { itemId: string }) {
                   // DEC-057: the buyer's own bought item shows the list price muted, never as what they paid.
                   <span data-item-listed-at="" className="text-ds-15 font-medium tabular-nums text-muted-foreground">{t("ip.listedAt", { price: buyerPriceLabel(it.current_price_cents) })}</span>
                 ) : it.current_price_cents > 0 ? (
-                  <span data-item-base-price="" className={`${TYPE.xl} ${PRICE_PAID}`}>
-                    {isSeller ? itemPriceLabel(it.current_price_cents) : buyerPriceLabel(it.current_price_cents)}
-                    {dropped && (
-                      <span className="ml-2 text-ds-13 font-medium tabular-nums text-muted-foreground">
-                        <span className="sr-only">{t("decl.card.wasPrice")}</span>
-                        <s aria-hidden>{isSeller ? formatPrice(it.price_cents) : buyerPriceLabel(it.price_cents)}</s>
-                      </span>
-                    )}
-                  </span>
+                  // DEC-051: a buyer holding it at an accepted lower offer sees that price, the list price struck.
+                  <ItemHeaderPrice it={it} isSeller={isSeller} dropped={dropped} signedIn={!!user} />
                 ) : (
                   <span className="text-ds-28 font-bold tabular-nums text-[hsl(var(--burnt-sienna))]">{buyerPriceLabel(it.current_price_cents)}</span>
                 )}
@@ -395,6 +389,8 @@ export default function ItemView({ itemId }: { itemId: string }) {
                 <span data-item-trades="" className="inline-flex items-center rounded-full border border-border bg-card px-3 py-1 text-ds-13 font-medium text-foreground">{t("decl.card.trades")}</span>
               )}
               </div>
+              {/* Exec review 12-07 E10: a guest on a free item reads that asking is a request and the giver picks. */}
+              {free && canAct && !user && !signedOutOwner && <DeclutterGuestFreeHow itemId={it.id} />}
             </div>
             {/* Owner 11-20 #5: one tidy row of small icon + words under the condition chip, in place of three stacked
                 lines in three styles: Buyer protection (its words open under the row), the place with porch pickup, and
@@ -520,10 +516,12 @@ export default function ItemView({ itemId }: { itemId: string }) {
               sellerId={it.seller_id}
               // Owner pick 1 (11-08): Message moved off the action stack to the seller row. Declutter has no messaging
               // before a sale (lead 11-07: no new messaging path), so it opens the public Questions box, as "Ask the
-              // seller" did.
+              // seller" did. FTU-0471 (Q3-44): a question bubble plus the word "Ask", so a sighted buyer never reads it as a
+              // private chat.
               action={canAct && !preview ? (
-                <Button type="button" variant="outline" size="iconMd" aria-label={t("decl.item.messageSeller")} data-ask-seller="" className="shrink-0 rounded-full" onClick={askSeller}>
-                  <MessageCircle className="h-5 w-5" aria-hidden />
+                <Button type="button" variant="outline" size="sm" aria-label={t("decl.item.messageSeller")} data-ask-seller="" className="shrink-0 gap-1.5 rounded-full" onClick={askSeller}>
+                  <MessageCircleQuestion className="h-5 w-5" aria-hidden />
+                  <span>{t("decl.item.askShort")}</span>
                 </Button>
               ) : null}
               extra={<>
@@ -557,6 +555,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
             sellerId={it.seller_id}
             guest={!user}
             porchOk={it.porch_ok !== false}
+            deliveryAlways={canAct && !free}
             areaLabel={it.area_label}
             free={free}
             isSeller={isSeller}

@@ -262,7 +262,7 @@ describe("1. a new member's Home leads with real things near them (owner 11-14)"
     const nm = src("src/pages/home/homeDashboard/NewMemberHome.tsx");
     expect(nm).toContain('const ForSaleNearYou = lazy(() => import("./ForSaleNearYou"));');
     expect(nm).not.toMatch(/^import .*ForSaleNearYou/m);
-    // FTU-0070 (fix queue Q3-05): with fewer than 3 open jobs the items strip comes before the jobs strip.
+    // FTU-0070 (fix queue Q3-05): with fewer than three open jobs the items strip comes before the jobs strip.
     expect(nm).toMatch(/className="flex flex-col gap-section">\s*\{guide\}\s*\{fewJobs && forSale\}[\s\S]*<JobsNearYouList[\s\S]*\{!fewJobs && forSale\}/);
     expect(nm).not.toContain("WelcomeCard");
   });

@@ -16,6 +16,7 @@
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { fetchMyPickupWindows, type PickupWindow } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
@@ -122,6 +123,20 @@ export function FirstSalePickup({ s, needs, problem, saved = [] }: {
           {saved.map((l, i) => <p key={i}>{l}</p>)}
         </div>
       )}
+      {/* FTU-1228 (fix queue 12-03): a first listing starts as porch pickup at this address, so what that means is said
+          here in normal text, with the way to a public meeting spot instead (Declutter settings, Back returns here). */}
+      {needs.defaults && !form.free && (
+        <div className="space-y-1" data-first-sale-porch="">
+          {/* The address box above already says only the buyer who pays sees it, so the short line is used there. */}
+          <p className="text-ds-14 text-foreground">{tr(needs.pickup ? "sf.fs.porchMeansShort" : "sf.fs.porchMeans")}</p>
+          <p className="text-ds-14 text-foreground">
+            {tr("sf.fs.safeSpotAsk")}{" "}
+            <Link to="/declutter/settings?from=sell" className="font-semibold text-[hsl(var(--sage-ink))] underline underline-offset-2" data-first-sale-safe-spot="">
+              {tr("sf.fs.safeSpotLink")}
+            </Link>
+          </p>
+        </div>
+      )}
       {needs.times && (
         <div className="space-y-3" data-first-sale-times="">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
@@ -144,7 +159,16 @@ export function FirstSalePickup({ s, needs, problem, saved = [] }: {
       )}
       {/* DEC-312: the price drops, make-it-free and offers this listing posts with are its own rows above, so this line
           no longer promises "the price lowers 5% each evening" for a form whose drops are off. */}
-      {needs.defaults && <p className="text-ds-13 text-muted-foreground" data-first-sale-defaults="">{tr("sf.fs.defaultsPorch")}</p>}
+      {/* FTU-1228 review: the porch box above already says porch pickup, so this line only adds it for a free item (no
+          porch box), and "Declutter settings" is a link (Back returns here). */}
+      {needs.defaults && (
+        <p className="text-ds-13 text-muted-foreground" data-first-sale-defaults="">
+          {form.free && `${tr("sf.fs.porchShort")} `}{tr("sf.fs.settingsAsk")}{" "}
+          <Link to="/declutter/settings?from=sell" className="font-semibold text-[hsl(var(--sage-ink))] underline underline-offset-2" data-first-sale-settings="">
+            {tr("sf.fs.settingsLink")}
+          </Link>.
+        </p>
+      )}
       {problem}
     </section>
   );

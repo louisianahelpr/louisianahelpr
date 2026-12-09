@@ -51,7 +51,7 @@ describe("a tip link that is not a tip id", () => {
 
   it.each(BAD)("/tips/%s says it can't find the tip and sends no request", async (id) => {
     renderAt(`/tips/${id}`);
-    expect(await screen.findByText("We can't find this tip")).toBeTruthy();
+    expect(await screen.findByText("We can't find this tip payment")).toBeTruthy();
     expect(screen.queryByText("We couldn't load this tip.")).toBeNull();
     expect(from).not.toHaveBeenCalled();
   });

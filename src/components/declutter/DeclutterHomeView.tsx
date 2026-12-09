@@ -23,7 +23,6 @@ import { useNeedsYouCounts } from "@/lib/needsYouStore";
 import { BoughtWhatNext, ListedWhatNext } from "./whatNextOnDemand";
 import { YourPageLink } from "@/components/profile/YourPageLink";
 import { ManagerWaitingForOkGate } from "./ManagerWaitingForOkGate";
-import { ManagerPanelGate } from "./ManagerPanelGate";
 import { fetchMyCart, fetchMySales, fetchOpenFreeRequestCounts, fetchPhotos, fetchDropStates, fetchWatching, photoPublicUrl, withdrawItem } from "@/lib/declutter/api";
 import { declutterMineItems } from "./declutterMineItems";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
@@ -57,6 +56,7 @@ import { SectionScreen } from "@/components/sections/SectionScreen";
 import { ExploreSearchEntry } from "@/components/sections/ExploreSearchEntry";
 import { sectionByKey } from "@/components/sections/sectionsConfig";
 import { SectionActionPill } from "@/components/ui/SectionActionPill";
+import { SELL_FREE_PATH } from "@/lib/declutter/sellChooser";
 import { SectionTabs, useSectionTab } from "@/components/sections/SectionTabs";
 import {
   OLD_DECLUTTER_VIEWS,
@@ -80,7 +80,7 @@ import { haulLib, useHaulRowActions } from "./useHaulRowActions";
 import { PutBackOnSaleButton, useEndedPutBack } from "./DeclutterReopenListing";
 import { untilReload } from "@/lib/loadModule";
 import { t, useLanguage } from "@/lib/i18n/language";
-import { DECLUTTER_SETTINGS, ListedForYouCard, ListingPrice, matchesListingSearch, SellingSettingsEntry, SOLD } from "./declutterSellingParts";
+import { DECLUTTER_SETTINGS, ListedForYouCard, ListingPrice, ManagerPanelGate, matchesListingSearch, SellingSettingsEntry, SOLD } from "./declutterSellingParts";
 import "@/lib/i18n/enDeclutter";
 
 // The delivery screens load on their own (Q178, 2026-10-17): imported statically from two Declutter screens, the shared Helpr task module rode in signed-in-shared and put /posts over its budget.
@@ -563,7 +563,8 @@ function DeclutterMemberHome() {
   // Lead 11-25 (phone audit #1): none on Selling either, where it sat on the listing cards' buttons ("Change", "Send them
   // an offer"); and on Browse it is the round "+" from the start, so it never covers a card's price line.
   const ownMainButton = view === "wanted" || view === "deliver" || view === "buying" || view === "selling";
-  const fab = desktop || ownMainButton ? undefined : <SectionCreateFab section="declutter" text={t("decl.hv.sell")} round={view === "browse"} />;
+  // DEC-391 / FTU-1304: on Free the pill gives something away (Sell's flow with Free on), not "+ Sell".
+  const fab = desktop || ownMainButton ? undefined : <SectionCreateFab section="declutter" text={view === "free" ? undefined : t("decl.hv.sell")} add={view === "free" ? { label: t("decl.fv.giveAwayFab"), path: SELL_FREE_PATH } : undefined} round={view === "browse"} />;
   // Browse draws its own section screen, so its header can carry its search, filters, chips, map toggle and count.
   if (view === "browse") return <Suspense fallback={<DeclutterHomeSkeleton />}><DeclutterBrowse userId={user.id} chrome={chrome} top={<StrikeCount userId={user.id} full={false} pausedOnly />} fab={fab} /></Suspense>;
   // Owner 11-13: Selling's bar is a field over the seller's own listings (desktop: the same field before the gear).

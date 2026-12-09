@@ -114,7 +114,13 @@ test(incompleteTitle, async ({ browser, request, journey }) => {
     // 44101977703 (2026-11-17) waited 60 s for #zipCode on Home. So the leg arrives the way the app sends them:
     // headed to Post a job (src/lib/profileGateRoutes.ts isCommitmentPath).
     await page.goto(COMPLETE_PROFILE_FORM);
-    await expect(page.locator("#zipCode")).toBeVisible({ timeout: 60_000 });
+    // City, ZIP and About sit behind "Add more (optional)" (FTU-0114) while all three are empty, as they are on the
+    // seed (prod-seed.mjs: location null). Open it the way a member does before the ZIP can be typed.
+    const addMore = page.locator("[data-profile-add-more]");
+    await expect(addMore.or(page.locator("#zipCode")).first()).toBeVisible({ timeout: 60_000 });
+    await expect(addMore, "City, ZIP and About start behind Add more on the empty seed").toBeVisible();
+    await addMore.click();
+    await expect(page.locator("#zipCode")).toBeVisible({ timeout: 10_000 });
     // First/last name are asked only when a provider gave no full name (owner
     // 2026-10-26, CompleteProfile.tsx providerGaveName). The seed is an email
     // sign-up WITH a full name (prod-seed.mjs), so the names block is absent.

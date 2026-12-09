@@ -10,6 +10,7 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SHOP_LINK_KINDS, type ShopLinkKind } from "@/lib/shops/links";
+import { OptionalMark } from "./OptionalMark";
 import { useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enShopsBrowse";
@@ -36,7 +37,7 @@ export function ShopSocialPagesFields({ values, errors, onChange, lockedNote = n
   const { t } = useLanguage();
   return (
     <fieldset className="space-y-3" data-testid="shop-social-pages">
-      <legend className="text-ds-13 font-medium">{t("shb.social.title")}</legend>
+      <legend className="text-ds-13 font-medium">{t("shb.social.title")} <OptionalMark /></legend>
       <p className="text-ds-11 text-muted-foreground">{t("shb.social.help")}</p>
       {SHOP_LINK_KINDS.map((kind) => (
         <div key={kind} className="space-y-1.5">

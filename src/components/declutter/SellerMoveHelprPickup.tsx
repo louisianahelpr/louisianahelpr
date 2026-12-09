@@ -13,7 +13,8 @@ import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { invalidateTasks } from "./useTaskSteps";
 import { PickupSlotPicker } from "./DeclutterPickupWindows";
 import "@/lib/i18n/enDeclSell";
-import { t } from "@/lib/i18n/language";
+import { t, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enDeclDeliver";
 
 
 /**
@@ -24,12 +25,13 @@ import { t } from "@/lib/i18n/language";
  */
 export function SellerMoveHelprPickup({ taskId, orderId, who, current = null, quiet = false, movedAlready = false }: { taskId: string; orderId: string; who: string; current?: string | null; quiet?: boolean; movedAlready?: boolean | null }) {
   const qc = useQueryClient();
+  useLanguage();
   const [open, setOpen] = useState(false);
   const [pick, setPick] = useState<string | null>(null);
   const move = useMutation({
     mutationFn: (iso: string) => moveHelprPickup(taskId, iso),
     onSuccess: () => {
-      toast(`Pickup moved. ${who} and the buyer are told.`);
+      toast(t("ddw.move.moved", { who }));
       setOpen(false);
       setPick(null);
       invalidateTasks(qc);
@@ -47,7 +49,7 @@ export function SellerMoveHelprPickup({ taskId, orderId, who, current = null, qu
   if (!open) {
     return (
       <Button type="button" variant={quiet ? "link" : "outline"} size="sm" className={quiet ? "px-0 text-ds-14 font-semibold" : "text-sm font-semibold"} onClick={() => setOpen(true)} aria-expanded={false} data-move-helpr-pickup="">
-        Move pickup time
+        {t("ddw.move.btn")}
       </Button>
     );
   }
@@ -55,17 +57,17 @@ export function SellerMoveHelprPickup({ taskId, orderId, who, current = null, qu
     // basis-full: opened from the seller card's row of text buttons, the panel takes the whole row.
     <div className="w-full basis-full space-y-2 rounded-xl border border-border p-3" data-move-helpr-pickup-panel="">
       <p className="text-ds-13">
-        Can't make it? Pick another of your pickup times, at least 2 hours from now. You can move it once; {who} and the buyer are told.
+        {t("ddw.move.body", { who })}
       </p>
       <PickupSlotPicker orderId={orderId} value={pick} onPick={setPick} own helpr current={current}
-        fallback={<p className="text-sm text-muted-foreground">Message the Helpr to agree a new time.</p>} />
+        fallback={<p className="text-sm text-muted-foreground">{t("ddw.move.fallback")}</p>} />
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" size="sm" className="text-sm font-semibold" disabled={move.isPending} onClick={() => { setOpen(false); setPick(null); }}>
-          Keep the time
+          {t("ddw.move.keep")}
         </Button>
         <Button type="button" variant="primary" size="sm" className="text-sm font-semibold" disabled={!pick || move.isPending}
           onClick={() => { if (pick) move.mutate(pick); }}>
-          Move to this time
+          {t("ddw.move.to")}
         </Button>
       </div>
     </div>

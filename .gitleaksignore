@@ -84,3 +84,6 @@ f803d70fd00fbaf17740bb05c40fa55e9d3a0e95:src/components/giftGuidesPromoGate.ts:g
 c2f760a8a834b923882f1d94a530bc3f37c0f971:src/test/fixQueue1203/q1-23.test.tsx:generic-api-key:104
 c2f760a8a834b923882f1d94a530bc3f37c0f971:src/test/fixQueue1203/q1-23.test.tsx:generic-api-key:105
 c2f760a8a834b923882f1d94a530bc3f37c0f971:src/test/fixQueue1203/q1-23.test.tsx:generic-api-key:114
+
+# src/test/fixQueue1203/q3-03.test.tsx: i18n key NAMES ("acct.rungPosterCancel2", "acct.rungJobDenial3") in the nowKey/nextKey fields of an account-standing test's expected object (fix queue 12-03, 2026-12-07). Same false positive as the q1-23 entry above: the "Key" field name trips generic-api-key; these are translation-string ids, not secrets.
+39c3fbc01e83ae46c952437dbadb34c5c88afbcd:src/test/fixQueue1203/q3-03.test.tsx:generic-api-key:334

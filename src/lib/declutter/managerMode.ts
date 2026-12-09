@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useFeature } from "@/hooks/useFeature";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { unwrap } from "@/lib/supabaseResult";
+import { isMissingRpcNamed } from "@/lib/missingRpc";
 
 /**
  * Q178 (land #5157): api.ts's rpcData, loaded only when an RPC refuses. You › Money reaches this module for the sale
@@ -172,6 +173,27 @@ export async function manageForSeller(sellerId: string, action: ManageAction, ar
   const out = await rpcData(await supabase.rpc("declutter_manage", { p_seller: sellerId, p_action: action, p_args: args as Json }),
     (e) => rpcErrorMessage("declutter_manage", e)) as { result?: unknown } | null;
   return out?.result ?? null;
+}
+
+/**
+ * FTU-1147: the first name of the order seller's active manager who has the messages part (so reads this order's
+ * chat), or null (20261207163629). Before the read is on the server (PGRST202) the chat says what it always said.
+ */
+async function fetchOrderTalkHelper(orderId: string): Promise<string | null> {
+  const res = await supabase.rpc("declutter_order_talk_helper", { p_order_id: orderId });
+  if (isMissingRpcNamed(res.error, "declutter_order_talk_helper")) return null;
+  return unwrap(res) ?? null;
+}
+
+/** FTU-1147: asked for the buyer only, and only while manager mode is on for the viewer (as useManagerLabels). */
+export function useOrderTalkHelper(orderId: string, side: string | null | undefined) {
+  const on = useFeature("declutter_manager");
+  return useQuery({
+    queryKey: ["declutter-order-talk-helper", orderId],
+    queryFn: () => fetchOrderTalkHelper(orderId),
+    enabled: on && side === "buyer",
+    staleTime: 60_000,
+  });
 }
 
 /** "Lexi (helping Kaci)" for messages a manager wrote, by message id. */

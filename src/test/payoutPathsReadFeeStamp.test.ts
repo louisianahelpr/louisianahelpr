@@ -42,7 +42,7 @@
 // @mutate src/components/admin/useAdminUserSummaries.ts | budget, helper_fee_percent, helper_fee_flat_cents, platform_fee_amount | budget, helper_fee_percent, platform_fee_amount
 // @mutate src/components/job-card/ActivityDialogs.tsx |           feeStamp={props.cancelDialogJob} |           feeStamp={null}
 // @mutate src/components/browseMap/fetchJobForPin.ts | credential_tier, parish, helper_fee_flat_cents, helper_fee_percent"; | credential_tier, parish, helper_fee_percent";
-// @mutate src/pages/home/QuickApplyHandler.tsx | latitude, longitude, helper_fee_flat_cents, helper_fee_percent"; | latitude, longitude, helper_fee_percent";
+// @mutate src/pages/home/QuickApplyHandler.tsx | latitude, longitude, helper_fee_flat_cents, helper_fee_percent, crew_spots_open"; | latitude, longitude, helper_fee_percent, crew_spots_open";
 // @mutate supabase/functions/create-payment/index.ts | const customerFeeAmount = isPosterFee ? posterFeeCents / 100 : 0; | const customerFeeAmount = isPosterFee ? posterFeeCents / 100 : urgentBonusCardFeeCents(urgentFeeCents) / 100;
 import { describe, expect, it } from "vitest";
 import { readFileSync, statSync } from "node:fs";

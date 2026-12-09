@@ -22,7 +22,7 @@
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | go: arrival.ask, disabled: arrival.confirming } | go: () => void arrival.confirm(), disabled: arrival.confirming }
  * @mutate src/pages/jobs/jobPage/usePageConfirmArrival.ts | onPrimary: () => { setAsking(false); void confirm(); } | onPrimary: () => setAsking(false)
  * @mutate src/pages/jobs/jobPage/usePosterPageFlows.tsx | import { RefundsSwitchProvider } from "@/components/refund/RefundsSwitch"; | import { Fragment as RefundsSwitchProvider } from "react";
- * @mutate src/pages/jobs/jobPage/JobPage.tsx | ? null : work, ...helprExits.actions, sos.action].filter( | ? null : work, sos.action].filter(
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | ? null : work, ...helprExits.actions, ...helprMore.actions, sos.action].filter( | ? null : work, ...helprMore.actions, sos.action].filter(
  * @mutate src/pages/jobs/jobPage/useHelprPageExits.tsx |   const canCancel = !job.helper_on_the_way_at && !hasJobStarted(job.date_needed, job.start_time); |   const canCancel = !hasJobStarted(job.date_needed, job.start_time);
  * @mutate src/pages/jobs/jobPage/posterPageActions.tsx |     canBoost && { key: "boost", label: t("jobPage.boost"), go: flows.boost, disabled: !flows.ready }, |     false,
  */
@@ -242,7 +242,7 @@ describe("Q4-69: Jobs lists and the job page", () => {
 
     it("JOB-210: JobPage puts them on the hired Helpr's row, before SOS, and mounts their dialogs", () => {
       const src = read("src/pages/jobs/jobPage/JobPage.tsx");
-      expect(src).toContain("? null : work, ...helprExits.actions, sos.action].filter(");
+      expect(src).toContain("? null : work, ...helprExits.actions, ...helprMore.actions, sos.action].filter(");
       expect(src).toContain("{hiredFace && helprExits.dialogs}");
       // One cancel flow for the card and the page.
       expect(read("src/pages/jobs/appliedJobCard/ConfirmedSection.tsx")).toContain("<HelperCancelBookingDialog");

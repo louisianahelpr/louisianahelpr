@@ -26,4 +26,6 @@ export const esNotifications: Record<keyof typeof enNotifications, string> = {
   "notif.postAgain": "Publicar de nuevo",
   "notif.settings": "Ajustes de notificaciones",
   "notif.seeApplicants": "Ver solicitantes",
+  "notif.choosePickup": "Elegir la hora de recogida",
+  "notif.setUpPayouts": "Configurar los pagos",
 };

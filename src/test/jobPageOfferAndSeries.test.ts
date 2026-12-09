@@ -3,9 +3,9 @@
  * did not say a job repeats. Viewer table: src/pages/jobs/jobPage/viewerState.test.ts.
  * JOBS-23: "Somewhere else · Add an address" sat selected above a filled-in address.
  *
- * @mutate src/pages/jobs/jobPage/useJobPage.ts | helper_fee_percent, recurrence_days, recurrence_weeks, recurrence_interval, recurrence_end_date"; | helper_fee_percent";
+ * @mutate src/pages/jobs/jobPage/useJobPage.ts | helper_fee_percent, recurrence_days, recurrence_weeks, recurrence_interval, recurrence_end_date, crew_spots_open"; | helper_fee_percent, crew_spots_open";
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | posterFirst, onCrew, offeredToMe }); | posterFirst, onCrew });
- * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx |       {seriesLine && <p data-offer-series="" |       {false && <p data-offer-series=""
+ * @mutate src/pages/jobs/appliedJobCard/OfferTermsLines.tsx |       {seriesLine && ( |       {false && (
  * @mutate src/components/postjob/LogisticsSection.tsx | sub: !onSaved && streetAddress.trim() ? tr("postJob.w.addrBelow") : tr("postJob.w.addAddr") } | sub: tr("postJob.w.addAddr") }
  */
 import { describe, expect, it } from "vitest";
@@ -38,7 +38,10 @@ describe("the job page and offer card say what is being offered", () => {
   });
 
   it("the offer card shows the series line", () => {
-    expect(src("src/pages/jobs/appliedJobCard/OfferedActions.tsx")).toContain('{seriesLine && <p data-offer-series=""');
+    // Q3-22: drawn by OfferHeadline (OfferTermsLines.tsx), which OfferedActions renders with the series line.
+    expect(src("src/pages/jobs/appliedJobCard/OfferedActions.tsx")).toContain("<OfferHeadline job={job} posterFirst={posterFirst} direct={direct} seriesLine={seriesLine} payoutLabel={payoutLabel} />");
+    expect(src("src/pages/jobs/appliedJobCard/OfferTermsLines.tsx")).toContain('{seriesLine && (');
+    expect(src("src/pages/jobs/appliedJobCard/OfferTermsLines.tsx")).toContain('<p data-offer-series=""');
   });
 
   it("Somewhere else does not ask for an address that is already filled in", () => {

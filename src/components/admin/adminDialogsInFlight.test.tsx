@@ -15,6 +15,12 @@ vi.mock("@/integrations/supabase/client", () => ({
         return new Promise(() => {}); // stays in flight
       },
     },
+    // FormalWarningDialog reads the member's warnings on record when it opens (Q4-42); that read stays in flight too
+    // (it was an unhandled "supabase.from is not a function" rejection with no table here).
+    from: () => {
+      const q = { select: () => q, eq: () => q, in: () => new Promise(() => {}) };
+      return q;
+    },
   },
 }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }) }));

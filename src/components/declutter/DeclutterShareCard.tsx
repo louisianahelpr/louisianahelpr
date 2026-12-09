@@ -62,7 +62,7 @@ const sharePrice = (cents: number) => buyerPriceLabel(cents, t("decl.chip.free")
 const shareText = (it: Pick<ShareableListing, "title" | "current_price_cents">) =>
   t("decl.share.text", { title: it.title, price: sharePrice(it.current_price_cents) });
 
-type ShareItem = Pick<ShareableListing, "id" | "title" | "current_price_cents"> & { area_label?: string | null };
+type ShareItem = Pick<ShareableListing, "id" | "title" | "current_price_cents"> & { area_label?: string | null; accepts_offers?: boolean | null };
 
 /** The phone's share sheet (Facebook, Messenger, texts), else copy the link: the item's own address. */
 export function shareListing(it: Pick<ShareableListing, "id" | "title" | "current_price_cents">, surface: ShareSurface = "item"): void {

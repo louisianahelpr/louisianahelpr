@@ -119,8 +119,8 @@ describe("Q5-120: front door, Jobs settings, account-state screens", () => {
     expect(first.title).toBe("All your jobs");
     expect(first.items.map((i) => i.key)).toEqual(["schedule"]);
     expect(first.items[0].desc).toBe("Jobs you posted and jobs you're helping on");
-    expect(post.title).toBe("When you post");
-    expect(work.title).toBe("When you work");
+    expect(post.title).toBe("When you hire help"); // V-145 (Q3-39)
+    expect(work.title).toBe("When you do jobs for others");
     expect(work.items.some((i) => i.key === "schedule")).toBe(false);
     expect(enJobsSettings["jset.group.both"]).toBe("All your jobs");
     expect(esJobsSettings["jset.group.both"]).toBe("Todos sus trabajos");

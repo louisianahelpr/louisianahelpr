@@ -7,9 +7,9 @@
  *   - only a 'shop_delivery' task of that order (a Declutter task never answers);
  *   - helpr_task_view answers the shop because the shop owner is the task's pickup contact.
  *
- * @mutate supabase/migrations/20261107164311_shops_order_helpr_task.sql |   IF NOT FOUND OR (o.seller_id IS DISTINCT FROM v_uid AND o.buyer_id IS DISTINCT FROM v_uid) THEN |   IF NOT FOUND THEN
- * @mutate supabase/migrations/20261107164311_shops_order_helpr_task.sql | WHERE t.source_kind = 'shop_delivery' AND t.source_id = o.id | WHERE t.source_id = o.id
- * @mutate supabase/migrations/20261107164311_shops_order_helpr_task.sql |   PERFORM public.require_feature('shops');\n |
+ * @mutate supabase/migrations/20261207102228_shops_paused_order_reads.sql |   IF NOT FOUND OR (o.seller_id IS DISTINCT FROM v_uid AND o.buyer_id IS DISTINCT FROM v_uid) THEN |   IF NOT FOUND THEN
+ * @mutate supabase/migrations/20261207102228_shops_paused_order_reads.sql | WHERE t.source_kind = 'shop_delivery' AND t.source_id = o.id | WHERE t.source_id = o.id
+ * @mutate supabase/migrations/20261207102228_shops_paused_order_reads.sql |     PERFORM public.require_feature('shops');\n  END IF;\n  SELECT * INTO o | END IF;\n  SELECT * INTO o
  */
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";

@@ -721,12 +721,16 @@ article[data-gift-guide]>.gg-menuhint+section>.gg-list{margin-top:0}article[data
 /* #7: a gift row about 88px tall: a 72px photo, 8px above and below, the name 15px on two lines at most beside it, the
    price top-right and, 8px under the price, the cart then the heart (owner 11-22: "On the phone the heart goes in the
    bottom right below the price and the cart goes on the left of that"), each still a 44px box. The price column is the
-   icons' width (88px; 132px with "dupe"), so a name never runs under them and the blank band under short names is gone. */
+   icons' width (88px; 160px with "shop similar"), so a name never runs under them and the blank band under short names
+   is gone. V-010 (first-time audit 12-03): the column was sized for the old 4-letter "dupe" (132px) and never grew when the
+   words became "shop similar" (owner 11-23 3:25 PM), so on a phone the words ran into the name. Measured: "shop similar"
+   is 71px at 12px Montserrat; it ends 94px from the row's right (88px of icons, 6px padding), so it starts 165px in, and
+   the name stops 170px in (160px column, 10px gap). Its spot beside the cart (owner 11-23) is unchanged. */
 .gg .gg-list:not(.gg-top10)>li[data-gift-pick]{position:relative;contain-intrinsic-size:auto 88px}
 .gg .gg-list:not(.gg-top10) .gg-item{align-items:flex-start;gap:12px;padding:8px 0}
 .gg .gg-list:not(.gg-top10) .gg-thumb{width:72px;height:72px;padding:4px}
 .gg .gg-list:not(.gg-top10)>:where([data-gift-pick]) .gg-nm{grid-template-columns:minmax(0,1fr) 88px;padding-bottom:0}
-.gg .gg-list>:where([data-gift-pick]):has(>.gg-dupe) .gg-nm{grid-template-columns:minmax(0,1fr) 132px}
+.gg .gg-list>:where([data-gift-pick]):has(>.gg-dupe) .gg-nm{grid-template-columns:minmax(0,1fr) 160px}
 /* V-014 / V-512 (fix queue 1203 Q3-13): three lines of name on a phone (two cut "Smathers & Branson LSU..." before what
    the item is, so rows looked identical); three 15px lines still fit beside the 72px photo. */
 .gg .gg-list:not(.gg-top10)>:where([data-gift-pick]) .gg-nm-name{font-size:15px;line-height:1.3;-webkit-line-clamp:3}

@@ -10,6 +10,9 @@
  *     read under the 50 px "too small" bar once the slot was 72 px (a page loaded wide, then narrowed, or a full-page
  *     screenshot: 22 of KPop's photos). A cutout now fails only when it did not load. A gift with truly no photo shows a
  *     small gift icon, never a store's or sponsor's name as big text (a two-word shop keeps its initials on a phone, V-546).
+ *   V-010 (phone part): "shop similar" ran into the product name on a phone. The name's column was sized for the old
+ *     4-letter "dupe"; it now leaves room for the words. The words keep the owner's spot beside the cart (11-23); the
+ *     desktop on-photo spot is the owner's call and is not changed here.
  *   FTU-1086 (+FTU-1466): the /25days button opened the Day 1 post (closed Dec 1). A migration clears that one stale
  *     link, so the button opens the Facebook Page. Full proof: src/test/pglite/giveawayReminders.pglite.mjs.
  *
@@ -19,6 +22,7 @@
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | img.srcset ? img.naturalWidth === 0 : tooSmall(img, box) | tooSmall(img, box)
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | <Gift className="gg-letter-icon" /> | {storeLabel(pick)}
  * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | .gg-nophoto .gg-letter-full{display:none} | .gg-nophoto .gg-letter-full{display:block}
+ * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | :has(>.gg-dupe) .gg-nm{grid-template-columns:minmax(0,1fr) 160px} | :has(>.gg-dupe) .gg-nm{grid-template-columns:minmax(0,1fr) 132px}
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
@@ -51,6 +55,7 @@ import { readSantaLast } from "@/pages/info/giftGuides/fun/santaLastDraw";
 import { GiftGuidesWords, longestWordEm } from "@/pages/info/giftGuides/GiftGuideCover";
 import { PickThumb } from "@/pages/info/giftGuides/GiftGuideView";
 import { GIFT_GUIDES_CSS } from "@/pages/info/giftGuides/giftGuidesStyles";
+import { DUPE } from "@/content/giftGuideDupes";
 
 const CODE = "abcdef0123";
 const TOKENS = ["a", "b", "c"].map((c) => c.repeat(64));
@@ -208,5 +213,30 @@ describe("FTU-1086 FTU-1466: the /25days button no longer opens the closed Day 1
     expect(touching.length).toBeGreaterThan(0);
     const sql = blankSqlComments(readFileSync(resolve(dir, touching[touching.length - 1]), "utf8")).replace(/\s+/g, " ");
     expect(sql).toContain(`UPDATE public.sponsor_settings SET entry_url = NULL, updated_at = now() WHERE entry_url = '${DAY1}';`);
+  });
+});
+
+describe("V-010: on a phone, \"shop similar\" never runs into the product name", () => {
+  it("V-010: the name stops before the words start (the name column leaves room for \"shop similar\" beside the cart)", () => {
+    // Measured 2026-12-09 with FreeType (PIL) on public/fonts/montserrat-normal-latin-core.woff2: "shop similar" is 70.8 px
+    // at 12px. A new word needs a new measurement, so the word is pinned here.
+    expect(DUPE.word).toBe("shop similar");
+    const WORDS_PX = 71;
+    const px = (re: RegExp) => {
+      const all = [...CSS.matchAll(re)];
+      expect(all.length, String(re)).toBeGreaterThan(0);
+      return Number(all[all.length - 1][1]);
+    };
+    // The words' box: right-aligned text, 6px padding, sitting just left of the cart and heart (88px) on a phone.
+    const right = px(/\.gg-list>:where\(\[data-gift-pick\]\)>\.gg-dupe\{bottom:0;right:(\d+)px\}/g);
+    const pad = px(/\.gg-dupe\{display:inline-flex;[^}]*padding:0 (\d+)px/g);
+    expect(CSS).toMatch(/\.gg-dupe\{display:inline-flex;[^}]*font-size:12px;/);
+    const gap = px(/\.gg-list \.gg-nm\{display:grid;[^}]*column-gap:(\d+)px/g);
+    // The last (phone) rule for a row with the words: the column beside the name.
+    const col = px(/:has\(>\.gg-dupe\) \.gg-nm\{grid-template-columns:minmax\(0,1fr\) (\d+)px\}/g);
+    expect(right).toBe(88);
+    expect(col + gap, `name stops ${col + gap}px from the right; the words start ${right + pad + WORDS_PX}px in`).toBeGreaterThanOrEqual(right + pad + WORDS_PX);
+    // No wider than it needs (a few px of air), so the name keeps as much room as it can.
+    expect(col + gap).toBeLessThanOrEqual(right + pad + WORDS_PX + 8);
   });
 });

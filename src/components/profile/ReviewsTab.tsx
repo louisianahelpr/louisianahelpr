@@ -1,6 +1,6 @@
 import { ListRow } from "@/components/ui/ListRow";
 import { useState, useMemo, type ReactNode } from "react";
-import { Star, Info, ArrowDownWideNarrow, ArrowUpNarrowWide, CalendarClock } from "lucide-react";
+import { Star, ArrowDownWideNarrow, ArrowUpNarrowWide, CalendarClock } from "lucide-react";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { useLanguage } from "@/lib/i18n/language";
@@ -28,6 +28,7 @@ import {
   useShopReviewsAboutYou,
   type AboutYouFilter,
 } from "@/components/profile/reviewsTab/reviewsAboutYou";
+import { HowReviewsWork } from "@/components/profile/reviewsTab/HowReviewsWork";
 
 interface Review {
   /** JOB-375: Report and Reply need the review's id; the reply shows when there is one. */
@@ -155,6 +156,12 @@ export function ReviewsTab({ reviews, loading: jobsLoading, avgRating, reviewCou
           </div>
         </div>
       )}
+      {/* FTU-0418: the same How reviews work link once reviews exist, not only in the empty state. */}
+      {reviewCount > 0 && avgRating != null && !loading && (
+        <div className="flex justify-center -mt-1" data-reviews-how-with-reviews="">
+          <HowReviewsWork />
+        </div>
+      )}
 
       {/* Per-category breakdown card removed (owner, 2026-08-30: "remove i
           think we should just do 1 overall rating"). It split the same four
@@ -222,45 +229,13 @@ export function ReviewsTab({ reviews, loading: jobsLoading, avgRating, reviewCou
           // Area 04 #6 (11-18): true for a Helpr with 152 jobs done as well as for a new one.
           body={wordInLang("jh.r.noneBody", "After a job or a Declutter sale, the other person can rate you. Reviews show here once you've both reviewed, or after 14 days.")}
           action={
-            /* How-reviews-work disclosure: a small popover with the one
-               overall rating and when reviews show (JOB-381: both sides
-               review, and a review stays private until both have, or for
-               14 days). No external page, no extra route.
+            /* How reviews work: reviewsTab/HowReviewsWork.tsx (also under the rating summary).
                Fix queue 1203 V-391: a main button first, so the page is not a dead end. */
             <div className="flex flex-col items-center gap-1">
             <BarkPillButton asChild data-reviews-find-job="">
               <Link to="/jobs">{wordInLang("jh.r.findJob", "Find a job near you")}</Link>
             </BarkPillButton>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="px-0 gap-1.5 text-ds-11 font-sans font-semibold tracking-normal active:opacity-70 [&_svg]:size-3.5"
-                  style={{ color: "hsl(var(--bark))" }}
-                >
-                  <Info /> {wordInLang("jh.r.how", "How reviews work")}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent
-                // Radix gives PopoverContent role="dialog", so without a name a
-                // screen reader announces this disclosure as bare "dialog".
-                aria-label={wordInLang("jh.r.how", "How reviews work")}
-                className="w-[min(92vw,320px)] rounded-2xl border border-border/40 shadow-2xl bg-card p-4"
-                align="center"
-              >
-                <p className="font-display font-bold leading-tight mb-2 text-ds-16" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.01em" }}>
-                  {wordInLang("jh.r.howTitle", "After every job, both sides can leave one overall rating.")}
-                </p>
-                <ul className="space-y-1.5 font-sans text-ds-11 leading-relaxed" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                  <li><span className="font-sans not-italic font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>{wordInLang("jh.r.overall", "Overall")}</span> · {wordInLang("jh.r.overallHint", "a 1–5 star summary of the whole job")}</li>
-                </ul>
-                <p className="font-sans text-ds-11 mt-3 leading-relaxed" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                  {wordInLang("jh.r.written", "Reviews stay private until you've both reviewed, or for 14 days. Then they show here and on your profile.")}
-                </p>
-              </PopoverContent>
-            </Popover>
+            <HowReviewsWork />
             </div>
           }
         />

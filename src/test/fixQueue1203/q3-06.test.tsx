@@ -20,7 +20,7 @@
  * @mutate supabase/functions/_shared/cardHoldCopy.ts | : ""} You're only charged when you hire someone. Paying by bank? | : ""}: you're only charged when you hire someone. Paying by bank?
  * @mutate supabase/functions/create-payment/index.ts |         ...(holdPlan ? { submit_type: "book" as const } : {}), |
  * @mutate src/pages/profile/AutoTip.tsx | const INSTANT_RELEASE_TITLE = "Approve finished jobs for me"; | const INSTANT_RELEASE_TITLE = "Instant release";
- * @mutate src/pages/posts/postedJobCard/steps/InProgressStep.tsx | "You turned on Approve finished jobs for me, so we approve it for you once your Helpr sends photo proof. Something wrong? Ask for a fix now.", | "Instant Release is on — the work is approved for you within minutes. Request a revision now if something's wrong.",
+ * @mutate src/pages/posts/postedJobCard/steps/InProgressStep.tsx | "Approve finished jobs for me is on, so we approve it for you once your Helpr sends photo proof. Something wrong? Tap Something's not right now.", | "Instant Release is on — the work is approved for you within minutes. Request a revision now if something's wrong.",
  * @mutate supabase/functions/auto-release-payment/index.ts | was approved for you (Approve finished jobs for me is on). | was approved by your Instant Release setting.
  * @mutate supabase/functions/_shared/payoutSetupReminder.ts | Add your bank with Stripe so your pay can reach you. It takes a few minutes." | Add your bank with Stripe, a few minutes once, so your pay can reach you."
  * @mutate src/lib/i18n/enJobsHelpr.ts | both sides can leave one overall rating. | both sides leave one overall rating.
@@ -109,12 +109,14 @@ describe("Q3-06", () => {
     expect(enJobsHelpr["jh.r.noneBody"]).toBe("After a job or a Declutter sale, the other person can rate you. Reviews show here once you've both reviewed, or after 14 days.");
     expect(enJobsHelpr["jh.r.howTitle"]).toBe("After every job, both sides can leave one overall rating.");
     expect(esJobsHelpr["jh.r.howTitle"]).toBe("Después de cada trabajo, las dos partes pueden dejar una calificación general.");
-    expect(code("src/components/profile/ReviewsTab.tsx")).toContain('wordInLang("jh.r.howTitle", "After every job, both sides can leave one overall rating.")');
+    // Q3-06 review 3: the popover moved to reviewsTab/HowReviewsWork.tsx (shown with and without reviews).
+    const how = code("src/components/profile/reviewsTab/HowReviewsWork.tsx");
+    expect(how).toContain('wordInLang("jh.r.howTitle", "After every job, both sides can leave one overall rating.")');
     expect(enJobsHelpr["jh.r.written"]).toBe("Reviews stay private until you've both reviewed, or for 14 days. Then they show here and on your profile.");
     expect(esJobsHelpr["jh.r.written"]).toContain("14 días");
     expect(esJobsHelpr["jh.r.written"]).not.toMatch(/en minutos/);
-    const src = code("src/components/profile/ReviewsTab.tsx");
-    expect(src).toContain('wordInLang("jh.r.written", "Reviews stay private until you\'ve both reviewed, or for 14 days. Then they show here and on your profile.")');
+    const src = code("src/components/profile/ReviewsTab.tsx") + how;
+    expect(how).toContain('wordInLang("jh.r.written", "Reviews stay private until you\'ve both reviewed, or for 14 days. Then they show here and on your profile.")');
     expect(src).not.toMatch(/within minutes|People you work for|Everyone who hires you/);
   });
 
@@ -142,11 +144,16 @@ describe("Q3-06", () => {
   });
 
   it("V-333 / FTU-0431: the job card and the approval notice use the setting's one name, never 'Instant Release'", () => {
-    const LINE = "You turned on Approve finished jobs for me, so we approve it for you once your Helpr sends photo proof. Something wrong? Ask for a fix now.";
+    const LINE = "Approve finished jobs for me is on, so we approve it for you once your Helpr sends photo proof. Something wrong? Tap Something's not right now.";
     const card = code("src/pages/posts/postedJobCard/steps/InProgressStep.tsx");
     expect(card).toContain(`"jp.instantReleaseOn",\n                  "${LINE}",`);
     expect(enJobPoster["jp.instantReleaseOn"]).toBe(LINE);
     expect(esJobPoster["jp.instantReleaseOn"]).toContain("Aprobar por mí los trabajos terminados");
+    // Q3-06 review 3: the line names the button that is on this card while it waits for approval.
+    expect(enJobPoster["jp.instantReleaseOn"]).toContain(`Tap ${enJobPoster["jp.notRight"]} now.`);
+    expect(esJobPoster["jp.instantReleaseOn"]).toContain(`Toque ${esJobPoster["jp.notRight"]} ahora.`);
+    expect(card).toContain(`wordInLang("jp.notRight", "${enJobPoster["jp.notRight"]}")`);
+    expect(LINE).not.toMatch(/Ask for a fix|You turned on/);
     const notice = code("supabase/functions/auto-release-payment/index.ts");
     expect(notice).toContain('was approved for you (Approve finished jobs for me is on).');
     // Every poster-facing place that names the setting (comments blanked).

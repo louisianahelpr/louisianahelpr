@@ -119,5 +119,5 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.wn.arrivedOn": "{date}: confirme que {who} llegó",
   "jp.wn.otw": "Va a ver cuando {who} vaya en camino",
   "jp.wn.approve": "Apruebe el trabajo",
-  "jp.instantReleaseOn": "Usted activó Aprobar por mí los trabajos terminados, así que lo aprobamos por usted cuando su Helpr manda las fotos de prueba. ¿Algo salió mal? Pida un arreglo ahora.",
+  "jp.instantReleaseOn": "Aprobar por mí los trabajos terminados está activado, así que lo aprobamos por usted cuando su Helpr manda las fotos de prueba. ¿Algo salió mal? Toque Algo no está bien ahora.",
 };

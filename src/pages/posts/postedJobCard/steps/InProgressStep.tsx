@@ -238,7 +238,7 @@ export function InProgressStep(ctx: PosterStepCtx) {
               <span className="font-medium">
                 {wordInLang(
                   "jp.instantReleaseOn",
-                  "You turned on Approve finished jobs for me, so we approve it for you once your Helpr sends photo proof. Something wrong? Ask for a fix now.",
+                  "Approve finished jobs for me is on, so we approve it for you once your Helpr sends photo proof. Something wrong? Tap Something's not right now.",
                 )}
               </span>
             </div>

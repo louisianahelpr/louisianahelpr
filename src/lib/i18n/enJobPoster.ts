@@ -147,7 +147,7 @@ export const enJobPoster = {
   "jp.wn.otw": "You'll see when {who} is on the way",
   "jp.wn.approve": "Approve the work",
   // V-333 / FTU-0431: the setting's one name (You > After a job), no time promised.
-  "jp.instantReleaseOn": "You turned on Approve finished jobs for me, so we approve it for you once your Helpr sends photo proof. Something wrong? Ask for a fix now.",
+  "jp.instantReleaseOn": "Approve finished jobs for me is on, so we approve it for you once your Helpr sends photo proof. Something wrong? Tap Something's not right now.",
 } as const;
 
 addEnglish(enJobPoster);

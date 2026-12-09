@@ -539,9 +539,9 @@ export const enAccount = {
   "pef.lastName": "Last name",
   "pef.nameLocked": "Your name matches your verified ID. To change it, message us.",
   "cred.inReview": "Sent. In review. We usually check it {sla}.",
-  "cred.verifiedUntil": "Verified. Your badge shows on your profile until {date}.",
+  "cred.verifiedUntil": "Verified. It counts for licensed jobs until {date}.",
   "cred.verified": "Verified. Your badge shows on your profile.",
-  "cred.whyItMatters": "Some trade jobs, like electrical or plumbing, are open only to licensed pros. A verified license lets you apply to \"Licensed pros only\" jobs. License plus insurance also opens \"Licensed & insured only\" jobs. Insurance alone doesn't open either. Badges last until the expiry date on your document.",
+  "cred.whyItMatters": "Some trade jobs, like electrical or plumbing, are open only to licensed pros. A verified license lets you apply to \"Licensed pros only\" jobs. License plus insurance also opens \"Licensed & insured only\" jobs. Insurance alone doesn't open either. Each one counts for these jobs until the expiry date on it.",
   "sec.tfaNeedApp": "You'll need a free authenticator app on your phone, like Google Authenticator or Microsoft Authenticator. Two-step is optional.",
   "sec.tfaLostPhone": "There are no backup codes. If you lose your phone, message us and we'll check it's you before we turn it off.",
   // Q3-03 review (FTU-1391 / FTU-1630 / FTU-0587): plain rung words, the final-warning hero, and how long strikes stay.
@@ -610,8 +610,9 @@ export const enAccount = {
   "acct.workRecordWhat": "A summary of the paid jobs you've done through Louisiana Helpr. You can share it as proof of your work and earnings, for example with a landlord or a future employer.",
   // Q3-03 review 2 (FTU-0587 / FTU-0658): good standing over past rows, and a badge about to lapse.
   "acct.goodBodyHasHistory": "No penalty right now. Your past record is below.",
-  "cred.expiresSoonLicense": "Your license expires {date}. Send the new one to keep your badge.",
-  "cred.expiresSoonInsurance": "Your insurance expires {date}. Send the new one to keep your badge.",
+  "cred.expiresSoonLicense": "Your license expires {date}. Send the new one so you can keep applying to licensed jobs.",
+  "cred.expiresSoonInsurance": "Your insurance expires {date}. Send the new one so you can keep applying to licensed and insured jobs.",
+  "acct.rungAdminSuspension": "a suspension from our team",
 } as const;
 
 addEnglish(enAccount);

@@ -85,7 +85,9 @@ export function JobHelprsChip({
           <span className="sr-only"> Helprs needed</span>
         </>
       )}
-      {perPerson && count > 1 && (
+      {/* FTU-0360: gate on the crew's real size, not `count` (floored at 2 for an older group row with a null size):
+          JobPrice divides by helpers_needed only when it is set, so a null-size row shows the whole figure. */}
+      {perPerson && (helpersNeeded ?? 0) > 1 && (
         <>
           <span data-crew-pay-each="" aria-hidden="true" className="font-sans sm:hidden">
             {` · ${wordInLang("jh.pay.each", "each")}`}

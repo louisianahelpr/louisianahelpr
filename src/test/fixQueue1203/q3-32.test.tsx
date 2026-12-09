@@ -7,23 +7,39 @@
  * @mutate src/components/dashboard/ApplicationSentDialog.tsx | "You get an offer to accept in Jobs > Working, and you can message them. Once you accept, you get the street address. | "You get an offer to accept in Jobs > Working. Once you accept, you get the street address and can message them.
  * @mutate src/hooks/useProfileFallbackLocation.ts |   const fallbackLoc = filterLoc ?? getCachedUserLocation() ?? profileLoc ?? null; |   const fallbackLoc = filterLoc ?? getCachedUserLocation() ?? null;
  * @mutate src/pages/home/DashboardDialogs.tsx |   const browseLoc = resolveBrowseLoc(userLoc, profileLoc); |   const browseLoc = resolveBrowseLoc(userLoc, null);
- * @mutate src/components/job-card/JobHelprsChip.tsx |       {perPerson && count > 1 && ( |       {false && (
+ * @mutate src/components/job-card/JobHelprsChip.tsx |       {perPerson && (helpersNeeded ?? 0) > 1 && ( |       {false && (
+ * @mutate src/components/job-card/JobHelprsChip.tsx |       {perPerson && (helpersNeeded ?? 0) > 1 && ( |       {perPerson && (
+ * @mutate src/components/dashboard/jobDetailDialog/JobStatTiles.tsx | sub: perPerson ? wordInLang("jh.pay.perPerson", "pay is per person") : null, | sub: wordInLang("jh.pay.perPerson", "pay is per person"),
+ * @mutate src/components/dashboard/JobDetailDialog.tsx | perPerson={!(viewerUserId && viewerUserId === job.customer_id)} | perPerson
  * @mutate src/components/dashboard/JobCard.tsx | spotsOpen={job.crew_spots_open} perPerson={!showBudget} | spotsOpen={job.crew_spots_open}
  * @mutate src/components/job-card/JobHelprsChip.tsx | data-crew-pay-each="" aria-hidden="true" className="font-sans sm:hidden" | data-crew-pay-each="" aria-hidden="true" className="font-sans sr-only sm:hidden"
  * @mutate src/components/job-card/JobHelprsChip.tsx | className="font-sans sr-only sm:not-sr-only" | className="font-sans sr-only [@media(min-width:400px)]:not-sr-only"
  * @mutate src/pages/jobs/jobPage/jobFacts.tsx | return series ? `${series} · ${wordInLang("jh.pay.perVisit", "pay is per visit")}` : null; | return series;
  */
 import { readFileSync } from "node:fs";
+import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { blankComments } from "@/test/helpers/blankNonCode";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 let webDesktop = false;
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => webDesktop }));
 vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 0, useJobTakeHomeFeeDollars: () => 0, useFirstPayoutFeeCents: () => 0 }));
 vi.mock("@/hooks/useMapKitJs", () => ({ useMapKitJs: () => "idle" }));
 vi.mock("@/lib/haptics", () => ({ hapticLight: vi.fn() }));
+// FTU-0360 review: the real job sheet, with the viewer it reads switchable per render.
+// Its private-notes block reads the network; it has its own tests and holds no pay words.
+vi.mock("@/components/job-card/JobNotes", () => ({ JobDetailNotes: () => null }));
+const sheetViewer = vi.hoisted(() => ({ id: null as string | null }));
+vi.mock("@/components/dashboard/jobDetailDialog/useJobDetailData", () => ({
+  useJobDetailData: () => ({
+    descExpanded: false, setDescExpanded: () => {}, lightboxIndex: null, setLightboxIndex: () => {}, gridOpenNonce: 0,
+    setGridOpenNonce: () => {}, viewerAppPosition: null, viewerApp: null, viewerUserId: sheetViewer.id, repeatJobs: [], viewerTier: 0,
+    distMilesForDriving: null, drivingLabel: null,
+  }),
+}));
 // The job sheet is a lazy chunk; stand it in with a probe that records the position it is handed (FTU-0355).
 const sheetProps: Array<{ userLat: number | null; userLng: number | null }> = [];
 vi.mock("@/pages/home/dashboardLazyParts", () => ({
@@ -43,6 +59,7 @@ import { resolveBrowseLoc, useProfileFallbackLocation } from "@/hooks/useProfile
 import { DashboardDetailSheet } from "@/pages/home/DashboardDialogs";
 import { JobHelprsChip } from "@/components/job-card/JobHelprsChip";
 import JobCard from "@/components/dashboard/JobCard";
+import RealJobDetailDialog from "@/components/dashboard/JobDetailDialog";
 import type { EnrichedJob } from "@/components/dashboard/types";
 import { seriesVisitsLine } from "@/pages/jobs/jobPage/jobFacts";
 import { BrowseFiltersButton, BrowseTasksActions } from "@/components/dashboard/browseTasksToolbar/BrowseTasksActions";
@@ -133,7 +150,50 @@ describe("Q3-32", () => {
     expect(seriesVisitsLine({ date_needed: "2037-12-07" } as Parameters<typeof seriesVisitsLine>[0])).toBeNull();
     expect(code("src/pages/jobs/jobPage/JobPage.tsx")).toContain('<FactRow label="Visits" data-job-series="">{seriesVisitsLine(job)}</FactRow>');
     expect(code("src/components/dashboard/JobDetailDialog.tsx")).toContain('wordInLang("jh.pay.perVisit", "pay is per visit")');
-    expect(code("src/components/dashboard/jobDetailDialog/JobStatTiles.tsx")).toContain('sub: wordInLang("jh.pay.perPerson", "pay is per person"),');
+    expect(code("src/components/dashboard/jobDetailDialog/JobStatTiles.tsx")).toContain('sub: perPerson ? wordInLang("jh.pay.perPerson", "pay is per person") : null,');
+  });
+
+  it("FTU-0360 review: the poster's own crew sheet shows the whole budget, so no \"pay is per person\"; a Helpr's sheet says it", async () => {
+    const crew = {
+      id: "crew-2", title: "Move a couch", description: "", category: "moving_errands", budget: 180, location: "Lafayette, LA",
+      parish: "Lafayette", date_needed: "2037-12-07", start_time: null, created_at: new Date().toISOString(), status: "open",
+      expires_at: null, customer_id: "poster-1", is_urgent: false, urgent_fee: 0, is_group_job: true, helpers_needed: 4, is_recurring: false, photos: [],
+    } as unknown as EnrichedJob;
+    const sheet = (viewer: string | null) => {
+      sheetViewer.id = viewer;
+      return render(
+        <QueryClientProvider client={new QueryClient()}>
+          <MemoryRouter><RealJobDetailDialog {...({
+            job: crew, effectiveFee: 10, allJobs: [crew], isSaved: false, onToggleSave: () => {}, userLat: null, userLng: null,
+            onClose: () => {}, onApply: () => {}, onReport: () => {}, onSelect: () => {}, guest: viewer == null,
+          } as unknown as ComponentProps<typeof RealJobDetailDialog>)} /></MemoryRouter>
+        </QueryClientProvider>,
+      );
+    };
+    const own = sheet("poster-1");
+    await waitFor(() => expect(own.container.ownerDocument.body.textContent).toContain("4 Helprs"));
+    expect(own.container.ownerDocument.body.textContent).not.toContain("pay is per person");
+    own.unmount();
+    const helpr = sheet("helpr-1");
+    await waitFor(() => expect(helpr.container.ownerDocument.body.textContent).toContain("4 Helprs"));
+    expect(helpr.container.ownerDocument.body.textContent).toContain("pay is per person");
+    helpr.unmount();
+    // A guest sees one Helpr's share too (JobDetailTitleRow's showBudget needs a signed-in poster).
+    const guest = sheet(null);
+    await waitFor(() => expect(guest.container.ownerDocument.body.textContent).toContain("pay is per person"));
+    guest.unmount();
+  });
+
+  it("FTU-0360 review: the card chip's unit follows the crew's real size, not the floored count", () => {
+    // An older group row with a null size: JobPrice shows the whole figure (it divides by 1), so no per-person unit.
+    const legacy = render(<JobHelprsChip helpersNeeded={null} perPerson />);
+    expect(legacy.container.querySelector("[data-crew-pay-per-person]")).toBeNull();
+    legacy.unmount();
+    // A re-listed crew of 3 with 1 spot open still shows one person's share, so the unit stays.
+    const relisted = render(<JobHelprsChip helpersNeeded={3} spotsOpen={1} perPerson />);
+    expect(relisted.container.textContent).toContain("1 spot open");
+    expect(relisted.container.querySelector("[data-crew-pay-per-person]")?.textContent).toBe(" · pay is per person");
+    relisted.unmount();
   });
 
   it("FTU-0360: a crew card on Browse says its figure is per person; a one-person card and the poster's own budget do not", () => {

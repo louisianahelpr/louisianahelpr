@@ -16,6 +16,12 @@ interface JobStatTilesProps {
   job: EnrichedJob;
   distMilesForDriving: number | null;
   drivingLabel: string | null;
+  /**
+   * FTU-0360: the sheet's pay figure is one Helpr's share on a crew, so the Helprs tile says "pay is per person".
+   * False when the viewer is the poster: JobDetailTitleRow then shows the whole budget (showBudget), and "$180" beside
+   * "4 Helprs · pay is per person" would be wrong. Same rule as the Browse card's chip (perPerson={!showBudget}).
+   */
+  perPerson?: boolean;
 }
 
 /* Stat strip — sits ABOVE the payout pill so the helpr scans the
@@ -39,7 +45,7 @@ interface JobStatTilesProps {
    appears on the feed card, so they are new information that earns the
    space. The row stays >=44pt tall so Where/Date remain HIG-legal tap
    targets. */
-export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel }: JobStatTilesProps) => {
+export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel, perPerson = false }: JobStatTilesProps) => {
   const [showMap, setShowMap] = useState(false);
   // auto-rows-fr + the last-child span keeps the final tile from sitting as a
   // lone full-width slab. With an ODD tile count (5 here: Where, Date, Time,
@@ -167,7 +173,7 @@ export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel }: JobStat
                 // the word makes it self-contained.
                 value: open != null ? `${open} spot${open === 1 ? "" : "s"} open` : `${job.helpers_needed} Helprs`,
                 // FTU-0360: the figure on a crew job is already each Helpr's share; say so beside the count.
-                sub: wordInLang("jh.pay.perPerson", "pay is per person"),
+                sub: perPerson ? wordInLang("jh.pay.perPerson", "pay is per person") : null,
                 href: null,
                 onClick: undefined,
                 expanded: undefined,

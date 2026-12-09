@@ -9,6 +9,7 @@ import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import AppPage from "@/components/AppPage";
+import { useLanguage } from "@/lib/i18n/language";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { fetchShop } from "@/lib/shops/api";
 import { fetchShopItems } from "@/lib/shops/items";
@@ -50,9 +51,11 @@ export function ShopPageReads({ view }: { view: ShopPageView }) {
 
 /** Nothing but the header until the view is known. */
 export default function ShopPageLoading() {
+  // SHO-014: a screen reader in Español hears "Tienda" and "Cargando…", not English.
+  const { t } = useLanguage();
   return (
-    <AppPage title="Shop" backTo="/">
-      <p className="sr-only" role="status">Loading</p>
+    <AppPage title={t("shb.pub.shop")} backTo="/">
+      <p className="sr-only" role="status">{t("shb.loadingMore")}</p>
     </AppPage>
   );
 }

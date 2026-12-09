@@ -15,7 +15,7 @@ export default function ShopsPage() {
   // SHO-014: "Tiendas" in Español, as the dock says it.
   const { t } = useLanguage();
   return (
-    <ShopsGate title={t("nav.shops")} skeleton={<SectionGateFrame section="shops" label="Loading Shops" />} allowOpenOrders={OPEN_ORDER_TABS.includes(params.get("tab") ?? "")}>
+    <ShopsGate title={t("nav.shops")} skeleton={<SectionGateFrame section="shops" label={t("shb.loading")} />} allowOpenOrders={OPEN_ORDER_TABS.includes(params.get("tab") ?? "")}>
       <ShopsHomeView />
     </ShopsGate>
   );

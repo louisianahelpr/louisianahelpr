@@ -18,7 +18,6 @@ import { useAuthReady } from "@/hooks/useAuthReady";
 import { BarkPillButton } from "@/components/ui/BarkPillButton";
 import { ProfileTabBodyReserve } from "@/components/profile/ProfileTabFallback";
 import { WORK_RECORD_ID_FIELD, WORK_RECORD_WHAT } from "@/components/profile/WorkRecordReserve";
-import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enAccount";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { shareNative, shareFileNative } from "@/lib/nativeShare";

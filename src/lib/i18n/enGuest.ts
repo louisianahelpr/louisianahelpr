@@ -41,6 +41,8 @@ export const enGuest = {
   // DEC-054 follow-up (Q4-44): the same guest card on a free item the giver picked someone for (members: free.pickedSomeone).
   "g.reservedFreeTitle": "The giver picked someone for this item.",
   "g.reservedFreeBody": "If they don’t choose a pickup in time, it’s free again. Sign up free to save it and hear if it does.",
+  // V-052 (fix queue 12-3 Q3-04): the short link to the 25 Days giveaway, Dec 1 to 25 (public top bar and Home's gift strip).
+  "g.giveawayShort": "25 Days",
 } as const;
 
 addEnglish(enGuest);

@@ -55,7 +55,10 @@ describe("Edit profile is one tap from your own profile surfaces (A3-C6, A3-C7)"
     expect(actions).toMatch(/\) : isOwnProfile \? \(\s*<OwnProfileActions userId=\{userId\} displayName=\{displayName\} pageHidden=\{pageHidden\} \/>$/);
     expect(src).toContain('const OWN_PROFILE_TITLE = "Public profile";');
     // V-007 (fix queue 12-3 Q3-04): while your /u page is hidden, your own page is "Your profile", not "Public profile".
-    expect(src).toMatch(/const headerTitle = isOwnProfile \? \(pageHidden \? "Your profile" : OWN_PROFILE_TITLE\) : "Profile";/);
+    // In the member's language (yp.you.yourProfile: "Su perfil"), and the browser tab follows the same title.
+    expect(src).toContain('const ownTitle = pageHidden ? t("yp.you.yourProfile") : OWN_PROFILE_TITLE;');
+    expect(src).toContain('const headerTitle = isOwnProfile ? ownTitle : "Profile";');
+    expect(src).toContain("? `${ownTitle} — Helpr`");
   });
 
   it("your own profile's title row shows Book me link then Edit, and Edit opens Edit profile", () => {

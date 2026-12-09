@@ -149,7 +149,7 @@ describe("Q4-66 guest save", () => {
           </MemoryRouter>
         </QueryClientProvider>,
       );
-      const save = screen.getByRole("button", { name: "Save this job. You'll sign up to keep it." });
+      const save = screen.getByRole("button", { name: "Save this job. You’ll sign up to keep it." });
       fireEvent.click(save);
       expect(where.startsWith("/signup"), `went to ${where}`).toBe(true);
       expect(decodeURIComponent(where)).toContain("/jobs/j7");
@@ -181,7 +181,7 @@ describe("Q4-66 guest save", () => {
   it("JOB-012: the save button's words are in English and Spanish, plain (no dash)", () => {
     const en = (enPublic as Record<string, string>)["pub.job.saveGuest"];
     const es = (esPublic as Record<string, string>)["pub.job.saveGuest"];
-    expect(en).toBe("Save this job. You'll sign up to keep it.");
+    expect(en).toBe("Save this job. You’ll sign up to keep it.");
     expect(es).toBeTruthy();
     for (const s of [en, es]) expect(s).not.toMatch(/[—–]/);
   });

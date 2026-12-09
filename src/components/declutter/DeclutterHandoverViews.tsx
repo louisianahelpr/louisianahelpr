@@ -91,6 +91,7 @@ import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { useOrderControlScroll } from "./orderControlScroll";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclBuy";
 const AddHelprPanel = lazy(() => import("./DeclutterAddHelpr").then((m) => ({ default: m.AddHelprPanel }))); // Add a Helpr: the buyer's card only (Q178).
 
 /** Deep audit 11-22 #46: the sale cards, one column on a phone and two from lg (each card a reading width, F407). */

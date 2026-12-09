@@ -309,9 +309,11 @@ describe("fix queue 12-03 Q4-73", () => {
     expect(screen.getByRole("heading", { name: "Dispute this job" })).toBeTruthy();
     expect(screen.getByText("Our team looks at what happened and decides who gets the money. Tell us what went wrong.")).toBeTruthy();
 
+    // The job and its dispute are separate rows, so each literal is graded against its own table.
+    const job = { id: "j", status: "in_progress", title: "Move a couch", customer_id: "c", helper_id: "s", dispute_status: "open", dispute_helper_response: "I did it", payment_status: "released" };
+    const dispute = { status: "withdrawn", opener_id: "s" };
     const base = {
-      job: { id: "j", status: "in_progress", title: "Move a couch", customer_id: "c", helper_id: "s", dispute_status: "open", dispute_helper_response: "I did it", payment_status: "released" },
-      senderRole: "helper", senderId: "s", dispute: { status: "withdrawn", opener_id: "s" }, senderFirstName: "Dana", posterFirstName: "Dana", now: new Date(),
+      job, senderRole: "helper", senderId: "s", dispute, senderFirstName: "Dana", posterFirstName: "Dana", now: new Date(),
     } as unknown as TemplateFacts;
     const withdrawn = NOTIFICATION_TEMPLATES.dispute_withdrawn.build(base)!;
     const answered = NOTIFICATION_TEMPLATES.dispute_response.build(base)!;

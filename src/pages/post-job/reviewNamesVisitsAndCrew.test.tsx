@@ -16,7 +16,7 @@
 // JOBS-28 (Jobs audit 10-30, "later repeat visits don't mention tax"): a taxable category's later visits are charged
 // their sales tax too (charge-recurring-visits), so Review says so; an untaxed one keeps the plain words.
 // @mutate src/components/postjob/CheckoutStep.tsx | crewSize={isGroupJob ? helpersNeeded : 1} taxable={taxableLine} | crewSize={isGroupJob ? helpersNeeded : 1} taxable={false}
-// @mutate src/lib/seriesMoneyCopy.ts |   return taxable ? SERIES_LATER_VISITS_CHARGED_TAXED : SERIES_LATER_VISITS_CHARGED; |   return SERIES_LATER_VISITS_CHARGED;
+// @mutate src/lib/seriesMoneyCopy.ts |     ? wordInLang("postJob.co.seriesLaterTaxed", SERIES_LATER_VISITS_CHARGED_TAXED) |     ? wordInLang("postJob.co.seriesLater", SERIES_LATER_VISITS_CHARGED)
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { CheckoutStepView } from "./CheckoutStepView";

@@ -84,8 +84,9 @@ BEGIN
   END IF;
   -- CHANGED 20261209211500 (DEC-386): a day the pick could not book (a porch-only item on a giver with no places, on a
   -- day that is not one of their porch days) is refused too, so the asked time is never silently dropped at the pick.
-  IF NOT (extract(dow FROM p_pickup_at AT TIME ZONE 'America/Chicago')::smallint
-          = ANY (public.declutter_free_ask_weekdays(p_item_id))) THEN
+  -- IS NOT TRUE, not NOT (...): a NULL on either side refuses instead of skipping the RAISE (refusalsFailClosedOnNull).
+  IF (extract(dow FROM p_pickup_at AT TIME ZONE 'America/Chicago')::smallint
+          = ANY (public.declutter_free_ask_weekdays(p_item_id))) IS NOT TRUE THEN
     RAISE EXCEPTION 'pickup_time_unavailable' USING ERRCODE = '22023',
       HINT = 'Pick one of the giver''s pickup times in the next week.';
   END IF;

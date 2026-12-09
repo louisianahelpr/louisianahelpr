@@ -119,15 +119,15 @@ describe("Q4-74 crew roster (GroupJobHelpers)", () => {
 
   it("JOB-513: each member's row shows their photo, and the photo opens their profile", () => {
     wrap(<GroupJobHelpers jobId="j" helpersNeeded={2} isOwner jobStatus="open" initialHelpers={[
-      { ...member("11111111-1111-4111-8111-111111111111", "Ann B."), avatar_url: "https://cdn.example/ann.jpg" },
+      { ...member("11111111-1111-4111-8111-111111111111", "Ann B."), helperAvatarUrl: "https://cdn.example/ann.jpg" },
     ]} />);
     const row = document.querySelector("[data-crew-member]") as HTMLElement;
     expect(row.querySelector("[data-test-avatar]")?.getAttribute("data-test-avatar")).toBe("https://cdn.example/ann.jpg");
     const link = within(row).getByRole("link", { name: "Ann B.'s profile" });
     expect(link.getAttribute("href")).toContain("11111111-1111-4111-8111-111111111111");
     // The batched reads carry the photo: the Posted list's loader and the roster's own fallback read.
-    expect(code("src/hooks/useActivityData.ts")).toMatch(/avatar_url: row\.helper_id \? avatarMap\.get\(row\.helper_id\) \?\? null : null/);
-    expect(code("src/components/GroupJobHelpers.tsx")).toMatch(/avatar_url: h\.helper_id \? avatarMap\.get\(h\.helper_id\) \?\? null : null/);
+    expect(code("src/hooks/useActivityData.ts")).toMatch(/helperAvatarUrl: row\.helper_id \? avatarMap\.get\(row\.helper_id\) \?\? null : null/);
+    expect(code("src/components/GroupJobHelpers.tsx")).toMatch(/helperAvatarUrl: h\.helper_id \? avatarMap\.get\(h\.helper_id\) \?\? null : null/);
   });
 });
 
@@ -146,7 +146,7 @@ describe("Q4-74 one money-back sentence", () => {
       expect(src, f).not.toMatch(/unfilled shares back|most of that share|most of their share comes back to you|or most of it comes back to your card if it was already paid|share is refunded/i);
     }
     const def = blankSqlComments(effectiveDefs(join(ROOT, "supabase/migrations")).get("start_underfilled_crews")?.stmt ?? "");
-    expect(def).toContain(CREW_SHARE_BACK.replace("'", "''"));
+    expect(def).toContain(CREW_SHARE_BACK.replaceAll("'", "''"));
     expect(def).not.toContain("refunded to you once the job is done");
     expect(enJobWorking["jw.crewShareBack"]).toBe(CREW_SHARE_BACK);
     expect(enJobWorking["jw.seriesDateBack"]).toBe(SERIES_DATE_BACK);

@@ -147,6 +147,8 @@ export const NOTIFICATION_PRODUCERS: Record<string, ProducerCoverage> = {
   },
   "sql:helper_abort_job": { uncovered: STRIKE },
   "sql:helper_cancel_booking": { uncovered: STRIKE },
+  // JOB-610 (Q4-61): the notice's words and its start-time count are asserted in src/test/pglite/q461RunningLate*.pglite.mjs.
+  "sql:helper_running_late": { uncovered: GAP("the 02-marketplace day-of ladder (the hired Helpr's running-late sheet)") },
   "sql:job_access_notes_changed": {
     uncovered: "Q1461: fires when the poster changes the access notes of a hired job; no journey edits them on a hired job yet (asserted in src/test/pglite/jobAccessNotes.pglite.mjs) — GAP",
   },

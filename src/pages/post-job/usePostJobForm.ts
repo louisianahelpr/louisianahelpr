@@ -1,6 +1,6 @@
 import { FINISH_POST_PARAM, isFinishLink, useOpenReviewWhenFinishLoaded } from "./finishPostLink";
 import { endPrefillFirstMount, wasPrefilled } from "./prefillOnce";
-import { zipBlocks, zipProblem } from "./zipCheck";
+import { zipBlocks, zipProblem, zipProblemWords } from "./zipCheck";
 import { useFeature } from "@/hooks/useFeature";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
@@ -745,6 +745,7 @@ export function usePostJobForm() {
   // query and cache key as the entry screen; unknown (still loading) counts as not first.
   const isFirstPost = usePostedBefore(useRecentPostedJobs(3)) === false;
 
+  const zipIssue = zipProblem(zipCode, zipNotFound);
   return {
     isFirstPost,
     cardHoldOn,
@@ -795,7 +796,9 @@ export function usePostJobForm() {
     },
     resumeMissing,
     /** JOB-050: what is wrong with the ZIP ("short" / "unknown"), or null. */
-    zipIssue: zipProblem(zipCode, zipNotFound),
+    zipIssue,
+    /** JOB-050: the ZIP field's own warning line for that problem, or null (LogisticsSection's zipWarning). */
+    zipWarning: zipIssue ? zipProblemWords(zipIssue, zipCode) : null,
     /** FTU-0287: a guest's post reopened after sign-up; Budget offers the photos they were told to add later. */
     resumeOffersPhotos,
     dismissResumePhotos: () => setResumeOffersPhotos(false),

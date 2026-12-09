@@ -347,10 +347,11 @@ BEGIN
           jsonb_build_object('note', NULLIF(v_note, ''), 'report_id', p_report_id, 'item_id', q.item_id,
                              'answer', CASE WHEN p_part = 'answer' THEN q.answer END));
   -- CHANGED (DEC-575): the author is told what was removed and why (the asker for a question, the seller for an
-  -- answer). A test listing's question or answer tells nobody.
+  -- answer). A test listing's question or answer tells nobody. Typed declutter_questions, the switch the question and
+  -- its answer were sent under ('warning' fell back to declutter_refunds: declutterNoticeKinds.test.ts).
   SELECT * INTO v_item FROM public.declutter_items i WHERE i.id = q.item_id;
   IF FOUND AND NOT COALESCE(v_item.is_seed, false) THEN
-    PERFORM public.declutter_notify(CASE p_part WHEN 'question' THEN q.asker_id ELSE v_item.seller_id END, 'warning',
+    PERFORM public.declutter_notify(CASE p_part WHEN 'question' THEN q.asker_id ELSE v_item.seller_id END, 'declutter_questions',
       CASE p_part WHEN 'question' THEN 'Your question was removed' ELSE 'Your answer was removed' END,
       format('Louisiana Helpr removed your %s on "%s".', p_part, v_item.title)
         || CASE WHEN v_note <> '' THEN ' Why: ' || v_note ELSE '' END,
@@ -404,9 +405,10 @@ BEGIN
   VALUES (v_uid, 'declutter_review_removed', 'declutter_review', p_review_id::text,
           jsonb_build_object('note', NULLIF(v_note, ''), 'report_id', p_report_id, 'order_id', r.order_id,
                              'stars', r.stars, 'comment', r.comment));
-  -- CHANGED (DEC-575): the reviewer is told their review was removed and why. A test review tells nobody.
+  -- CHANGED (DEC-575): the reviewer is told their review was removed and why. A test review tells nobody. Typed
+  -- declutter_sales, the switch a Declutter review notice is sent under ('warning' fell back to declutter_refunds).
   IF r.reviewer_id IS NOT NULL AND NOT COALESCE(r.is_seed, false) THEN
-    PERFORM public.declutter_notify(r.reviewer_id, 'warning', 'Your review was removed',
+    PERFORM public.declutter_notify(r.reviewer_id, 'declutter_sales', 'Your review was removed',
       format('Louisiana Helpr removed your review on %s.', public.declutter_order_items_named(r.order_id))
         || CASE WHEN v_note <> '' THEN ' Why: ' || v_note ELSE '' END,
       '/declutter?tab=' || CASE WHEN r.reviewer_side = 'seller' THEN 'selling' ELSE 'buying' END);

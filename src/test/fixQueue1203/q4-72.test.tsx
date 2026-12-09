@@ -52,6 +52,7 @@ import { HelprGuaranteePanel } from "@/components/guarantee/HelprGuaranteePanel"
 import { ReviewQuestionCard } from "@/components/reviewPanel/ReviewQuestionCard";
 import { enJobPoster } from "@/lib/i18n/enJobPoster";
 import { esJobPoster } from "@/lib/i18n/esJobPoster";
+import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
 
 const src = (p: string) => blankComments(readFileSync(resolve(__dirname, "../../..", p), "utf8"));
 
@@ -83,7 +84,7 @@ function dialogProps(over: Partial<DialogProps>): DialogProps {
 const crewJob = {
   id: "job-crew", title: "Move a piano", customer_id: POSTER, helper_id: null, is_group_job: true, helpers_needed: 2,
   status: "completed", payment_status: "payout_pending", budget: 200, category: "moving", proof_before_urls: [],
-  proof_after_urls: [], date_needed: "2026-12-01", start_time: null, recurrence_days: null, parent_job_id: null,
+  proof_after_urls: [], date_needed: jobLocalDateISO(-8), start_time: null, recurrence_days: null, parent_job_id: null,
 } as unknown as Job;
 
 beforeEach(() => {
@@ -181,7 +182,7 @@ const hoursAgo = (h: number) => new Date(Date.now() - h * 3600e3).toISOString();
 const doneJob = (doneHoursAgo: number) => ({
   id: "job-1", title: "Lawn mowing", customer_id: POSTER, helper_id: HELPR, is_group_job: false, status: "completed",
   payment_status: "payout_pending", completed_at: hoursAgo(doneHoursAgo), proof_before_urls: [], proof_after_urls: [],
-  date_needed: "2026-12-01", category: "yard",
+  date_needed: jobLocalDateISO(-8), category: "yard",
 }) as unknown as Job;
 
 describe("JOB-461 / FTU-0400: the Helpr Guarantee on the poster's Done card", () => {

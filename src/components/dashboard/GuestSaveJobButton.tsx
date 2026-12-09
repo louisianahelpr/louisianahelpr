@@ -16,7 +16,7 @@ export function GuestSaveJobButton({ jobId }: { jobId: string }) {
   return (
     <RoundIconButton
       data-guest-save-job=""
-      aria-label={wordInLang("pub.job.saveGuest", "Save this job. You'll sign up to keep it.")}
+      aria-label={wordInLang("pub.job.saveGuest", "Save this job. You’ll sign up to keep it.")}
       onClick={() => {
         rememberPendingSave(jobId);
         navigate(signupUrlFor(`/jobs/${jobId}`));

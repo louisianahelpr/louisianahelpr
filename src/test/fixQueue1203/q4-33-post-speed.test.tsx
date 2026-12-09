@@ -160,7 +160,7 @@ async function postFourPhotos() {
   fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Oak rocking chair" } });
   fireEvent.click(screen.getByRole("button", { name: "Add price" }));
   fireEvent.change(document.getElementById("sell-price")!, { target: { value: "20" } });
-  fireEvent.click(screen.getByRole("button", { name: "Add size" }));
+  fireEvent.click(screen.getByRole("button", { name: "Edit size" })); // DEC-321: the size row shows our guess, so it is Edit
   fireEvent.click(await screen.findByRole("radio", { name: "Small (fits in a car)" }));
   pickCategoryAndCondition();
   fireEvent.click(document.getElementById("sell-tax")!);

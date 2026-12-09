@@ -210,7 +210,7 @@ describe("JOB-610: Running late reaches the poster", () => {
     expect((esNotifPrefs as Record<string, string>)["np.jr.l.running_late"]).toBe("Va tarde");
     // The Settings row's English must match the server row word for word (jobReminderWords).
     const sql = readFileSync(join(MIG_DIR, migration("_q4_61_running_late_reaches_the_poster.sql")), "utf8");
-    expect(sql).toContain(enNotifPrefs["np.jr.d.running_late"].replace("'", "''"));
+    expect(sql).toContain(enNotifPrefs["np.jr.d.running_late"].replaceAll("'", "''"));
   });
 });
 

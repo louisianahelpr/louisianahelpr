@@ -9,7 +9,7 @@ import { useCallback, useEffect, useState } from "react";
  * The same three statuses the server's job_tracking policies treat as live (completed allows only the 'done' step,
  * never a position ping).
  */
-export const EN_ROUTE_LIVE_STATUSES: readonly string[] = ["accepted", "in_progress", "revision_requested"];
+const EN_ROUTE_LIVE_STATUSES: readonly string[] = ["accepted", "in_progress", "revision_requested"];
 
 /** True when this realtime jobs row says the job is no longer this Helpr's to drive to. Missing fields say nothing. */
 export function jobRowEndsEnRouteWatch(

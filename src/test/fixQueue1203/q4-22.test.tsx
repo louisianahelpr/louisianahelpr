@@ -251,7 +251,8 @@ describe("Q4-22", () => {
     expect(cardShowsReportProblem({ status: "in_progress", helper_on_the_way_at: null })).toBe(false);
     expect(cardShowsReportProblem({ status: "disputed", helper_on_the_way_at: "t" })).toBe(false);
     expect(cardShowsReportProblem({ ...onWay, has_active_dispute: true })).toBe(false);
-    expect(cardShowsReportProblem({ ...onWay, disputed_at: "t" })).toBe(false);
+    // JOB-463 (Q4-73): a withdrawn dispute keeps disputed_at but the card offers Report a problem again.
+    expect(cardShowsReportProblem({ ...onWay, disputed_at: "t" })).toBe(true);
     expect(cardShowsReportProblem({ ...onWay, poster_completed_at: "t" })).toBe(false);
     expect(cardShowsReportProblem({ status: "completed", helper_on_the_way_at: "t" })).toBe(false);
     for (const job of [{ status: "accepted", helper_on_the_way_at: null }, { status: "disputed", helper_on_the_way_at: "t", has_active_dispute: true }]) {

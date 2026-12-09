@@ -40,11 +40,17 @@ export function outcomeHeadline(
     return poster >= 1 ? "Decision: full refund" : poster <= 0 ? "Decision: paid to the Helpr" : "Decision: split";
   }
   if (side === "helpr") return poster >= 1 ? "No payment" : poster <= 0 ? "Paid in full" : "Partial payment";
-  if (side === "poster") return poster >= 1 ? "Full refund" : poster <= 0 ? "No refund" : "Partial refund";
+  // JOB-476: the card cost is kept on every refund (refundAmount.ts, owner 2026-10-14), so "Full refund" sat over
+  // less than was charged. "Refunded" plus REFUNDED_NOTE under the amount says what came back.
+  if (side === "poster") return poster >= 1 ? REFUNDED_HEADLINE : poster <= 0 ? "No refund" : "Partial refund";
   return poster >= 1 ? "Full refund" : poster <= 0 ? "Paid to the Helpr" : "Split decision";
 }
 
-const TRACK = ["Filed", "Reviewing", "Decided"] as const;
+export const REFUNDED_HEADLINE = "Refunded";
+export const REFUNDED_NOTE = "Everything except the card cost.";
+
+// JOB-471: nobody at Helpr "reviews" an open dispute in its first 72 hours; the middle step says who decides.
+const TRACK = ["Filed", "Our team decides", "Decided"] as const;
 
 /** The one tracker shape (spec v2 §3): olive segments, the current step labelled. */
 export function DisputeTrack({ step }: { step: 0 | 1 | 2 }) {
@@ -99,9 +105,12 @@ export function DisputeDecisionCard({
           {executed && (
             side === "poster" ? (
               dispute?.execution_refund_cents != null && (
-                <p className="font-sans font-bold text-ds-22 mt-1 tabular-nums" style={{ color: "hsl(var(--accent-ink))" }}>
-                  {formatUsd(dispute.execution_refund_cents)} back to you
-                </p>
+                <>
+                  <p className="font-sans font-bold text-ds-22 mt-1 tabular-nums" style={{ color: "hsl(var(--accent-ink))" }}>
+                    {formatUsd(dispute.execution_refund_cents)} back to you
+                  </p>
+                  {headline === REFUNDED_HEADLINE && <p className="font-sans text-ds-12 mt-0.5 text-muted-foreground">{REFUNDED_NOTE}</p>}
+                </>
               )
             ) : side === "helpr" ? (
               dispute?.execution_helper_cents != null && (
@@ -147,7 +156,8 @@ export function DisputeDecisionCard({
               {/* A person decided (decided_by set) or the 72-hour policy
                   did (auto-resolve-disputes, decided_by null). Never a
                   staff name (lead 10-21). */}
-              <span className="text-muted-foreground">{dispute?.decided_by ? <>— Helpr Support</> : <>— Helpr</>}</span>
+              {/* JOB-467: the decider is "our team" everywhere in this flow. */}
+              <span className="text-muted-foreground">{dispute?.decided_by ? "From our team" : "From our team, after the deadline"}</span>
             </p>
           )}
         </div>

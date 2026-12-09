@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { CalendarPlus } from "lucide-react";
 import { JobMetaLine, shortTime } from "@/components/job/JobMetaLine";
 import { jobStatusLabel } from "@/lib/statusLabels";
+import { posterJobStatusLabel } from "@/lib/posterJobStatusLabel";
 import { StatusBadge } from "@/components/StatusBadge";
 import { JobCardShell } from "@/components/job-card/JobCardShell";
 import { getCity } from "@/lib/locationUtils";
@@ -113,6 +114,8 @@ export const ScheduleCard = ({
   const amount = isPosted
     ? formatPrice(job.budget)
     : formatPriceFloor(helperTakeHomeDollars(job, viewerFeePercent, isSettledForDisplay(job) ? 0 : firstPayoutFee));
+  // FTU-0390 review: the poster's own word for the status ("Fix asked"); the Helpr keeps the canonical one.
+  const statusWord = (isPosted ? posterJobStatusLabel(job.status) : jobStatusLabel(job.status)).toLowerCase();
   // Q1272 (2): says why the figure is lower while the one-time setup fee is still owed.
   const fixedPay = isGiveawayFixedPayJob(job);
   const feeTakenHere = !isPosted && !isSettledForDisplay(job) && job.status !== "disputed" && firstPayoutFee > 0;
@@ -151,7 +154,7 @@ export const ScheduleCard = ({
              in the same words, plus where the tap goes — without it a screen
              reader would read title, money, place, date, time, status and role
              as one undifferentiated run. */
-          aria-label={`${job.title} — ${isPosted ? "you posted this" : "you're helping"}, ${jobStatusLabel(job.status).toLowerCase()}. Opens this job.`}
+          aria-label={`${job.title} — ${isPosted ? "you posted this" : "you're helping"}, ${statusWord}. Opens this job.`}
           className="peer absolute inset-0 w-full h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[hsl(var(--ring))]"
         />
         {/* `pt-6` clears the category tab JobCardShell paints over the top-left
@@ -263,7 +266,7 @@ export const ScheduleCard = ({
               label happens to be. */}
           <div aria-hidden className="mt-2 flex items-center gap-x-2 min-w-0">
             {/* Polish audit 11-27 #3: a status chip only when the job is not simply Open. */}
-            {job.status !== "open" && <StatusBadge status={job.status} className="shrink-0" />}
+            {job.status !== "open" && <StatusBadge status={job.status} poster={isPosted} className="shrink-0" />}
             <span
               className="inline-flex items-center rounded-ds-pill px-2 py-0.5 text-ds-10 font-semibold leading-none whitespace-nowrap shrink-0"
               style={{

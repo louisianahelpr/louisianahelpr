@@ -288,7 +288,7 @@ export function ActivityEmptyState({
           ) : (
             // Posted's own "Post a job" is the create: the floating one steps aside (owner via the lead, 11-08).
             /* JOB-217: on the empty Working tab people actually see, two more ways to get work under Browse jobs. */
-            <>{isPosted && <HideSectionCreateFab />}{ctaButton}{!isPosted && isLiveEmpty && userId && <EmptyJobsWaysOut userId={userId} />}</>
+            <>{isPosted && <HideSectionCreateFab />}{ctaButton}{!isPosted && isLiveEmpty && userId && <EmptyJobsWaysOut userId={userId} onNavigate={onNavigate} />}</>
           )
         }
       />

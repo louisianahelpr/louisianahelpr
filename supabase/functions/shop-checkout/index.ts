@@ -393,6 +393,33 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
   const { error: termsErr } = await asBuyer.rpc("shops_order_terms", { p_shop_id: shopId });
   if (termsErr) return rpcRefusal(termsErr);
 
+  // SHO-353 follow-up: read BEFORE the pickup address, so a shop that only works at the buyer's place needs none.
+  let atHomeAsked = false;
+  // H8 (b): an at-home cleaning is ordered on its own and needs the buyer's address, answered BEFORE the order
+  // freezes (shops_request_order retires the buyer's previous page). The frozen line below is the truth; this is
+  // the early, plain answer.
+  // A custom order sends no lines (its one line is the shop's price); only ordinary lines are read here.
+  const askedLines: unknown[] = Array.isArray(body.lines) ? body.lines : [];
+  const itemIds = askedLines.map((l) => (l && typeof l === "object" ? (l as { item_id?: unknown }).item_id : null))
+    .filter((id): id is string => typeof id === "string" && UUID_RE.test(id));
+  if (itemIds.length > 0) {
+    const { data: atRows, error: atErr } = await admin.from("shop_items").select("id, kind, subtype, at_buyer").in("id", itemIds);
+    if (atErr) {
+      console.error(`[shop-checkout] item read failed: ${atErr.message}`);
+      return json({ error: TRY_AGAIN }, 503);
+    }
+    // SHO-353: any service the shop does at the buyer's place (was carpet or furniture cleaning only), the same rule as
+    // the line snapshot (shop_order_line_snapshot_tax_kind, 20261207114756).
+    atHomeAsked = ((atRows ?? []) as Array<{ kind?: string; at_buyer: boolean }>).some((r) => r.at_buyer && r.kind === "service");
+    if (atHomeAsked && askedLines.length > 1) return json({ error: "service_at_buyer_alone" }, 409);
+    if (atHomeAsked && !serviceAddress) return json({ error: "service_address_needed" }, 400);
+    // Restack (l106 + delivery): work done at the buyer's place has nothing to deliver.
+    if (atHomeAsked && delivery) return json({ error: "at_buyer_no_delivery" }, 409);
+    // SHO-355: a haircut, a lesson or lawn care hands nothing back, so it takes no shop or Helpr delivery.
+    const nothingToHandBack = ((atRows ?? []) as Array<{ kind?: string; subtype: string }>)
+      .some((r) => r.kind === "service" && !HAND_BACK_SERVICE_TYPES.includes(r.subtype));
+    if (nothingToHandBack && delivery) return json({ error: "service_no_delivery" }, 409);
+  }
   // The shop's pickup address as a Stripe Tax location FIRST: shops_request_order
   // retires the buyer's previous page, so nothing that can fail on the address
   // may run after it (review 2026-10-18, finding 3). No shop row: the SQL below
@@ -410,36 +437,16 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
   if (ownerId) {
     mode = await stripeModeForParties(admin, [user.id, ownerId], { caller: user.id });
     const addr = await pickupTaxAddress(admin, shopId);
-    if (addr === "missing") return json({ error: "pickup_address_missing" }, 409);
-    taxAddress = addr.address;
-    pickupVersion = addr.version;
+    // SHO-353: work done at the buyer's place is taxed at the service address, so a shop with no pickup address can
+    // still take it (trg_shop_orders_need_pickup_address passes an order whose every line is at_buyer).
+    if (addr === "missing") {
+      if (!atHomeAsked) return json({ error: "pickup_address_missing" }, 409);
+    } else {
+      taxAddress = addr.address;
+      pickupVersion = addr.version;
+    }
   }
 
-  // H8 (b): an at-home cleaning is ordered on its own and needs the buyer's address, answered BEFORE the order
-  // freezes (shops_request_order retires the buyer's previous page). The frozen line below is the truth; this is
-  // the early, plain answer.
-  // A custom order sends no lines (its one line is the shop's price); only ordinary lines are read here.
-  const askedLines: unknown[] = Array.isArray(body.lines) ? body.lines : [];
-  const itemIds = askedLines.map((l) => (l && typeof l === "object" ? (l as { item_id?: unknown }).item_id : null))
-    .filter((id): id is string => typeof id === "string" && UUID_RE.test(id));
-  if (itemIds.length > 0) {
-    const { data: atRows, error: atErr } = await admin.from("shop_items").select("id, kind, subtype, at_buyer").in("id", itemIds);
-    if (atErr) {
-      console.error(`[shop-checkout] item read failed: ${atErr.message}`);
-      return json({ error: TRY_AGAIN }, 503);
-    }
-    // SHO-353: any service the shop does at the buyer's place (was carpet or furniture cleaning only), the same rule as
-    // the line snapshot (shop_order_line_snapshot_tax_kind, 20261207114756).
-    const atHome = ((atRows ?? []) as Array<{ kind?: string; at_buyer: boolean }>).some((r) => r.at_buyer && r.kind === "service");
-    if (atHome && askedLines.length > 1) return json({ error: "service_at_buyer_alone" }, 409);
-    if (atHome && !serviceAddress) return json({ error: "service_address_needed" }, 400);
-    // Restack (l106 + delivery): work done at the buyer's place has nothing to deliver.
-    if (atHome && delivery) return json({ error: "at_buyer_no_delivery" }, 409);
-    // SHO-355: a haircut, a lesson or lawn care hands nothing back, so it takes no shop or Helpr delivery.
-    const nothingToHandBack = ((atRows ?? []) as Array<{ kind?: string; subtype: string }>)
-      .some((r) => r.kind === "service" && !HAND_BACK_SERVICE_TYPES.includes(r.subtype));
-    if (nothingToHandBack && delivery) return json({ error: "service_no_delivery" }, 409);
-  }
   // Delivery: the drop-off is geocoded BEFORE the order freezes (shops_request_order retires the buyer's previous
   // page, so nothing that can fail on the address may run after it), and on the server, never from the client.
   let dropoff: { lat: number; lng: number } | null = null;
@@ -569,7 +576,7 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
   }
 
   // The mode and address were read for the shop's owner; the order must be theirs.
-  if (!mode || !taxAddress || o.seller_id !== ownerId) {
+  if (!mode || o.seller_id !== ownerId) {
     console.error(`[shop-checkout] order ${o.id} seller is not the shop's owner read before it`);
     await closeFrozen("a seller check failed");
     return json({ error: TRY_AGAIN }, 500);
@@ -595,7 +602,7 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
     if (dropErr) console.error(`[shop-checkout] order ${o.id} delivery address not purged after service_no_delivery: ${dropErr.message}`);
     return json({ error: "service_no_delivery" }, 409);
   }
-  let calcAddress: PickupTaxAddress = taxAddress;
+  let calcAddress: PickupTaxAddress | null = taxAddress;
   if (atHome) {
     if (!serviceAddress) {
       const { error: closeErr } = await asBuyer.rpc("shops_cancel_order_request", { p_order_id: o.id });
@@ -613,6 +620,12 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
       return json({ error: TRY_AGAIN }, 503);
     }
     calcAddress = { line1: serviceAddress.line1, city: serviceAddress.city, state: "LA", postal_code: serviceAddress.postal_code, country: "US" };
+  }
+  // SHO-353: only an at-home order (taxed at the service address above) may go on with no pickup address. A live item
+  // read as at-home that froze as an ordinary line still needs the shop's address, as before.
+  if (!calcAddress) {
+    await closeFrozen("the shop has no pickup address");
+    return json({ error: "pickup_address_missing" }, 409);
   }
   const stripe = stripeFor(mode);
   // The tax is our own line (automatic_tax off): each line's code is a label only.

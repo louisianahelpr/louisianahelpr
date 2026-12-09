@@ -12,6 +12,7 @@ import { useClaimedPersonTile } from "./jobCardPerson";
 import { JobCardLeadContext } from "./jobCardLead";
 import { JobStepOverflowChip } from "./JobActionRow";
 import { JobStepMenuContext, MenuAction, MenuTextAction, primaryButtons } from "./jobStepMenu";
+import { JobStepChipPlaceContext, jobStepChipPlaceOf } from "./jobStepChipPlace";
 import { SosShareButton } from "@/components/SosShareButton";
 
 /** React keys of chips that ALWAYS live inside `More`, at every width, even
@@ -385,6 +386,8 @@ export function JobStepCard({
   const setMenuLeadCount = menu?.setLeadCount;
   useEffect(() => { setMenuCount?.(menuCount); }, [setMenuCount, menuCount]);
   useEffect(() => { setMenuLeadCount?.(menuPrimaries.length); }, [setMenuLeadCount, menuPrimaries.length]);
+  // FTU-0533 review: a line that says where to tap reads where each chip really landed (jobStepChipPlace.ts).
+  const placeOf = jobStepChipPlaceOf({ more: menu ? menuChips : moreChips });
 
   return (
     <div
@@ -406,6 +409,7 @@ export function JobStepCard({
       }
     >
       <JobStepRowContext.Provider value={hosts}>
+      <JobStepChipPlaceContext.Provider value={placeOf}>
         {header}
         {ask}
         {notice}
@@ -497,6 +501,7 @@ export function JobStepCard({
         {menu?.listHost && menuCount >= 1
           ? createPortal(<>{menuChips.map((c, i) => <MenuAction key={isValidElement(c) && c.key != null ? String(c.key) : i} chip={c} className="w-full" />)}</>, menu.listHost)
           : null}
+      </JobStepChipPlaceContext.Provider>
       </JobStepRowContext.Provider>
     </div>
   );

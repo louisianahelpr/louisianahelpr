@@ -28,7 +28,9 @@ const dollars = (cents: number) => `$${(cents / 100).toLocaleString("en-US")}`;
 // nothing here opens the ID sheet. Guard: src/test/shopsNoIdCheck.test.ts.
 
 export const SHOPS_ERROR_COPY: Record<string, string> = {
-  feature_disabled: "Shops isn't open for your account yet.",
+  // SHO-004 (12-07): Shops off for this member. Their open orders still finish, so the words never read as if the
+  // order is gone.
+  feature_disabled: "Shops is paused for now. Orders you already have still finish.",
   not_authenticated: "Please sign in again to continue.",
   account_restricted: "Your account is restricted, so Shops is not available right now.",
   under_18: "You must be 18 or older to have a shop.",
@@ -303,6 +305,16 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   too_soon: "A download is paid out 72 hours after the sale.",
   // shop_digital_dispute_event (stripe-webhook only): never reaches a member.
   invalid_event: "Something went wrong. Please try again.",
+  // SHO-255 (20261209061500): the problem's two sides (shops_add_problem_side, shops_withdraw_problem). These names are
+  // the table's own, not raised codes (note_required means other things on other Shops calls); rpcErrorCopy points
+  // each RPC's code at them, and SHOPS_ERROR_KEYS gives them Spanish.
+  side_note_required: "Tell us your side, in under 1,000 characters.",
+  problem_not_open: "This problem is already closed. Refresh to see the order.",
+  problem_not_yours: "Louisiana Helpr opened this one, so our team decides it.",
+  order_finish_failed: "Something went wrong finishing this order. Please try again.",
+  not_live_yet: "This isn't ready yet. Try again in a few minutes.",
+  // SHO-255 review (20261209091011): a report the buyer took back (shops_report_digital_problem, shops_report_not_received).
+  withdrawn_report: "You took this report back, so it can't be sent again. To tell us more, contact support.",
 };
 
 /** shop-checkout's own answers (not RPC codes). */
@@ -379,6 +391,15 @@ export const SHOPS_ERROR_KEYS = {
   review_blocked: "shb.err.reviewBlocked",
   // SHO-386 (12-06): the shop chat's block refusal lives with the chat's words (enMessages / esMessages, msg.shop.*).
   talk_block_shared_job: "msg.shop.blockSharedJob",
+  feature_disabled: "shb.err.featurePaused",
+  // SHO-255 (12-08): the problem's two sides.
+  side_note_required: "shb.err.sideNoteRequired",
+  problem_not_open: "shb.err.problemNotOpen",
+  problem_not_yours: "shb.err.problemNotYours",
+  order_finish_failed: "shb.err.finishFailed",
+  not_live_yet: "shb.err.notLiveYet",
+  // SHO-255 review (12-09).
+  withdrawn_report: "shb.err.withdrawnReport",
 } as const satisfies Record<string, MsgKey>;
 
 /**
@@ -423,9 +444,11 @@ function inMemberLanguage(text: string): string {
   // with Spanish wins. A code with none keeps its English.
   if (getLang() !== "es") return text;
   if (text === GENERIC) return wordInLang("she.generic", text);
-  for (const [code, english] of [...Object.entries(SHOPS_ERROR_COPY), ...Object.entries(SHOP_CHECKOUT_COPY)]) {
+  // SHO-049: the photo helper's answers on Add an item too.
+  for (const [code, english] of [...Object.entries(SHOPS_ERROR_COPY), ...Object.entries(SHOP_CHECKOUT_COPY), ...Object.entries(SHOP_ITEM_AI_COPY)]) {
     if (english !== text) continue;
-    const words = wordInLang(`she.${code}`, text);
+    // The item price cap is the constant's, never a typed figure (Q210(e)): "she.invalid_price" reads it as {max}.
+    const words = wordInLang(`she.${code}`, text, code === "invalid_price" ? { max: dollars(SHOP_ITEM_MAX_PRICE_CENTS) } : undefined);
     if (words !== text) return words;
   }
   return text;

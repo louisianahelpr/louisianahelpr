@@ -195,7 +195,9 @@ function ProblemItem({ row }: { row: ProblemRow }) {
   const busy = decide.isPending || stuck.isPending || damage.isPending;
   const confirmed = async (d: ProblemDecision) => {
     setAsk(null);
-    if (busy || !(await requireBiometric("Confirm this Declutter decision"))) return;
+    if (busy) return;
+    const ok = await requireBiometric("Confirm this Declutter decision");
+    if (!ok) return;
     if (d === "stuck_none" || d === "stuck_helpr") stuck.mutate(d === "stuck_helpr" ? "helpr" : "none");
     else if (d === "delivery_damage") damage.mutate();
     else decide.mutate(d);

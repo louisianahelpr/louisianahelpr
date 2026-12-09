@@ -18,6 +18,7 @@ import { handoverPhotoUrl } from "@/lib/declutter/handover";
 import { FallbackImg } from "./FallbackImg";
 import { useInAppPhotoViewer } from "@/components/useInAppPhotoViewer";
 import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
+import { wordInLang as wl } from "@/lib/i18n/inLang";
 
 export function OrderTalkPhotoPicker({ file, onChange, disabled = false }: { file: File | null; onChange: (file: File | null) => void; disabled?: boolean }) {
   const id = useId();
@@ -29,8 +30,8 @@ export function OrderTalkPhotoPicker({ file, onChange, disabled = false }: { fil
         onChange={(e) => { const f = e.target.files?.[0]; if (f && f.type.startsWith("image/")) onChange(f); e.target.value = ""; }} />
       {preview ? (
         <div className="relative h-20 w-20">
-          <FallbackImg src={preview} alt="Photo to send" className="h-full w-full rounded-xl bg-photo-empty object-cover" />
-          <Button type="button" variant="ghost" size="iconCompact" aria-label="Remove photo" disabled={disabled}
+          <FallbackImg src={preview} alt={wl("cp.ot.photoToSend", "Photo to send")} className="h-full w-full rounded-xl bg-photo-empty object-cover" />
+          <Button type="button" variant="ghost" size="iconCompact" aria-label={wl("cp.ot.removePhoto", "Remove photo")} disabled={disabled}
             className="absolute -right-2 -top-2 [&_svg]:size-4" onClick={() => onChange(null)}>
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-background/90 text-foreground shadow" aria-hidden>
               <X className="h-4 w-4" />
@@ -41,7 +42,7 @@ export function OrderTalkPhotoPicker({ file, onChange, disabled = false }: { fil
         <AddPhotoTile disabled={disabled} onClick={() => document.getElementById(id)?.click()}
           className="gap-1 text-ds-12 font-semibold text-[hsl(var(--bark))] dark:text-foreground">
           <Camera className="h-5 w-5" aria-hidden />
-          Add a photo
+          {wl("cp.ot.addPhoto", "Add a photo")}
         </AddPhotoTile>
       )}
     </div>
@@ -51,13 +52,13 @@ export function OrderTalkPhotoPicker({ file, onChange, disabled = false }: { fil
 export function OrderTalkMessagePhoto({ path }: { path: string }) {
   const url = useQuery({ queryKey: ["declutter", "order-talk-photo", path], queryFn: () => handoverPhotoUrl(path), staleTime: 8 * 60_000 });
   // Owner 11-13: the photo opens in the app's own viewer, never the signed URL in Safari.
-  const { open, viewer } = useInAppPhotoViewer([url.data], ["Photo in this chat"]);
+  const { open, viewer } = useInAppPhotoViewer([url.data], [wl("cp.ot.photoInChat", "Photo in this chat")]);
   // A fixed box, so the bubble does not jump when the photo arrives.
   if (!url.data) return <div className="mt-1 h-40 w-40 rounded-xl bg-photo-empty" aria-hidden data-order-talk-msg-photo="" />;
   return (
     <>
-      <PhotoOpenButton onClick={() => open(0)} className="mt-1 block w-40 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="Open the photo" data-order-talk-msg-photo="">
-        <FallbackImg src={url.data} alt="Photo" className="h-40 w-40 rounded-xl bg-photo-empty object-cover" />
+      <PhotoOpenButton onClick={() => open(0)} className="mt-1 block w-40 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={wl("cp.ot.openPhoto", "Open the photo")} data-order-talk-msg-photo="">
+        <FallbackImg src={url.data} alt={wl("cp.ot.photo", "Photo")} className="h-40 w-40 rounded-xl bg-photo-empty object-cover" />
       </PhotoOpenButton>
       {viewer}
     </>

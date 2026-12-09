@@ -122,7 +122,7 @@ describe("signed in, the Holiday gift guides are one tap away (owner 11-19)", ()
     expect(src("components/DesktopTopNav.tsx")).toContain('go("/gift-guides")');
     const home = src("pages/home/HomeDashboard.tsx");
     expect(home).toContain('import("@/components/GiftGuidesPromo")');
-    expect(home).toContain('<GiftGuidesPromo where="home" />');
+    expect(home).toContain('<GiftGuidesPromo where="home" giveawayLink={!giveawayShows && giveawayLinkShows(isNativePlatform)} />');
     expect(src("components/GiftGuidesPromo.tsx")).toContain('to="/gift-guides"');
   });
 

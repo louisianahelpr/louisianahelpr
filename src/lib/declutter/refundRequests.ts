@@ -14,7 +14,9 @@ import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { orderCardPart } from "@/lib/declutter/orderCards";
 import { t } from "@/lib/i18n/language";
-import "@/lib/i18n/enDeclRefund";
+// REFUNDED_IN_FULL's two lines only: in enDeclPanels, not the whole refund set (enDeclRefund), which put ~3 KB gz on
+// Buying's first load through BuyingOrders (Q178).
+import "@/lib/i18n/enDeclPanels";
 
 export type RefundReason = "not_as_described" | "damaged" | "not_received";
 type RefundRequestStatus = "open" | "offered" | "returning" | "agreed" | "declined" | "to_admin" | "withdrawn";

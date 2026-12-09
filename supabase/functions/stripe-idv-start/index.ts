@@ -321,6 +321,8 @@ serve(async (req) => {
                 idv_status: "manual_review",
                 legacy_manual_review: true,
                 idv_failure_reason: "The earlier ID check could not be resumed",
+                // FTU-1443: an earlier attempt's Stripe code must not describe this one.
+                idv_failure_code: null,
               } as any)
               .eq("user_id", user.id)
               .eq("idv_status", "pending");

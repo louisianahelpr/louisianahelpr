@@ -140,7 +140,7 @@ export const enShopWords = {
   "shw.pre.progress": "{n} of {goal} ordered · ends {date}",
   "shw.pre.goalRefund": "If it doesn't reach {n} by {date}, you get a full refund automatically.",
   "shw.pre.lateRefund": "If the shop doesn't have it ready by {date}, you get a full refund automatically.",
-  "she.feature_disabled": "Shops isn't open for your account yet.",
+  "she.feature_disabled": "Shops is paused for now. Orders you already have still finish.",
   "she.not_authenticated": "Please sign in again to continue.",
   "she.account_restricted": "Your account is restricted, so Shops is not available right now.",
   "she.shop_strikes_blocked": "You have 3 Shops strikes, so Shops is paused for you. It opens again when one of them expires.",
@@ -195,6 +195,19 @@ export const enShopWords = {
   "she.shop_has_unsettled_orders": "A buyer's problem report or a payout is still open. You can close your shop once it is settled.",
   // SHO-511: the preorder cancel dialog's line (preorderCancelText).
   "shw.pre.cancelBack": "You get everything you paid back: {amount}. The shop is told.",
+  // SHO-511 (Q2-08): the shop's own words for its cancel rule and its "ready early" choice (Edit my shop).
+  "shw.refund_until_24_hours_before_the_ready_date": "Refund until 24 hours before the ready date",
+  "shw.after_you_accept_buyers_can_cancel_for_a_refund_of_the_price_until_24_": "After you accept, buyers can cancel for a refund of the price until 24 hours before the ready date.",
+  "shw.free_cancel_until_you_accept": "Free cancel until you accept",
+  "shw.buyers_can_cancel_for_free_until_you_accept_once_you_accept_the_order_": "Buyers can cancel for free until you accept. Once you accept, the order is final.",
+  "shw.refund_until_the_order_is_ready": "Refund until the order is ready",
+  "shw.after_you_accept_buyers_can_cancel_for_a_refund_of_the_price_until_the": "After you accept, buyers can cancel for a refund of the price until the ready date begins. Below, choose whether marking an order ready ends it sooner.",
+  "shw.marking_it_ready_ends_the_refund_time": "Marking it ready ends the refund time",
+  "shw.buyers_can_cancel_for_a_refund_until_you_mark_the_order_ready_or_until": "Buyers can cancel for a refund until you mark the order ready, or until the ready date begins if that comes first.",
+  "shw.marking_it_ready_counts_from_the_day_before_default": "Marking it ready counts from the day before (default)",
+  "shw.if_you_mark_an_order_ready_early_buyers_can_still_cancel_for_a_refund_": "If you mark an order ready early, buyers can still cancel for a refund until the day before the ready date begins.",
+  "shw.marking_it_ready_never_ends_the_refund_time_early": "Marking it ready never ends the refund time early",
+  "shw.buyers_can_cancel_for_a_refund_until_the_ready_date_begins_however_ear": "Buyers can cancel for a refund until the ready date begins, however early you mark the order ready.",
 } as const;
 
 addEnglish(enShopWords);

@@ -182,3 +182,59 @@ describe("FTU-0002: 'Check your email' never promises a sign-in 'here'", () => {
     expect(page).not.toMatch(/sign you in here/i);
   });
 });
+
+/**
+ * FTU-0002 (app half): an app sign-up's confirm link opened Safari (the AASA excluded /signup-pending), so the account
+ * was confirmed and signed in THERE and the app sat on "Check your email" forever. The scanner-safe link carries its
+ * token as query data (?token_hash=) and the page spends it with verifyOtp in whichever client shows it, so the AASA
+ * now claims that one shape for the app. The bare page (GoTrue's link, session in the fragment) stays in the browser.
+ * The matcher below replays Apple's components rules: in order, first match wins, `*` any run, `?` one character,
+ * and every key of a "?" dictionary must be present and match.
+ *
+ * @mutate public/.well-known/apple-app-site-association |             "?": { "token_hash": "?*" },\n |             "?": { "token_hash": "?*" },\n            "exclude": true,\n
+ */
+describe("FTU-0002: the iOS app opens the confirm link that carries its token", () => {
+  type Component = { "/": string; "?"?: Record<string, string>; exclude?: boolean };
+  const loadComponents = async (): Promise<{ components: Component[]; paths: string[] }> => {
+    const { readFileSync } = await import("node:fs");
+    const detail = JSON.parse(readFileSync("public/.well-known/apple-app-site-association", "utf8")).applinks.details[0];
+    return { components: detail.components, paths: detail.paths };
+  };
+  const pattern = (p: string) =>
+    new RegExp(`^${p.split("").map((ch) => (ch === "*" ? ".*" : ch === "?" ? "." : ch.replace(/[.+^${}()|[\]\\]/g, "\\$&"))).join("")}$`);
+  const opens = (components: Component[], link: string): "app" | "browser" => {
+    const url = new URL(link, "https://louisianahelpr.com");
+    for (const c of components) {
+      if (!pattern(c["/"]).test(url.pathname)) continue;
+      const query = c["?"];
+      if (query && !Object.entries(query).every(([k, v]) => url.searchParams.has(k) && pattern(v).test(url.searchParams.get(k) ?? ""))) continue;
+      return c.exclude ? "browser" : "app";
+    }
+    return "browser";
+  };
+
+  it("FTU-0002: the token link opens the app; the bare page and GoTrue's fragment link stay in the browser", async () => {
+    const { components, paths } = await loadComponents();
+    expect(components.length).toBeGreaterThan(30);
+    expect(opens(components, "/signup-pending?token_hash=pkce_abc123&type=signup&from=app")).toBe("app");
+    expect(opens(components, "/signup-pending?token_hash=pkce_abc123&type=signup&job=0f8fad5b-d9cb-469f-a165-70867728950e")).toBe("app");
+    expect(opens(components, "/signup-pending")).toBe("browser");
+    expect(opens(components, "/signup-pending?job=0f8fad5b-d9cb-469f-a165-70867728950e")).toBe("browser");
+    expect(opens(components, "/signup-pending?token_hash=&type=signup")).toBe("browser");
+    // The neighbours the matcher must still read right (floor: it is not trivially "browser").
+    expect(opens(components, "/jobs/0f8fad5b-d9cb-469f-a165-70867728950e")).toBe("app");
+    expect(opens(components, "/reset-password")).toBe("browser");
+    // Legacy paths (iOS 12, under the app's iOS 15 floor) cannot say "only with token_hash", so they name neither.
+    expect(paths.filter((p) => p.includes("/signup-pending"))).toEqual([]);
+  });
+
+  it("FTU-0002: inside the app the link reaches /signup-pending with its token, and the confirm toast drops 'open the app'", async () => {
+    const { normalizeDeepLinkUrl } = await import("@/lib/deepLinkRoute");
+    expect(normalizeDeepLinkUrl("https://louisianahelpr.com/signup-pending?token_hash=pkce_abc123&type=signup&from=app"))
+      .toBe("/signup-pending?token_hash=pkce_abc123&type=signup&from=app");
+    const { enFrontDoor } = await import("@/lib/i18n/enFrontDoor");
+    const { esFrontDoor } = await import("@/lib/i18n/esFrontDoor");
+    expect(enFrontDoor["fd.pend.confirmedInApp"]).toBe("Email confirmed. You’re logged in.");
+    expect(esFrontDoor["fd.pend.confirmedInApp"]).toBe("Correo confirmado. Ya inició sesión.");
+  });
+});

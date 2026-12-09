@@ -18,14 +18,15 @@
  * Stripe is LIVE on prod: the edge part runs the REAL stripe-webhook source through the edge harness with Stripe and
  * Supabase doubled, so nothing reaches either.
  *
- * @mutate supabase/functions/_shared/declutterSellerEmail.ts |     return when ? `${what}: ${when}.` : "Open the sale to see how and when they'll pick it up."; |     return "Open the sale to see how and when they'll pick it up.";
+ * @mutate supabase/functions/_shared/declutterSellerEmail.ts |     return when ? `${what}: ${when}.${photo}` : "Open the sale to see how and when they'll pick it up."; |     return "Open the sale to see how and when they'll pick it up.";
  * @mutate supabase/functions/_shared/declutterSellerEmail.ts |         next?.needsPayoutSetup ? " Set up payouts now so we can send it." : ""}`, |         ""}`,
+ * @mutate supabase/functions/_shared/declutterSellerEmail.ts |     const upcoming = Number.isFinite(startMs) && startMs > Date.now(); |     const upcoming = Number.isFinite(startMs);
  * @mutate supabase/functions/_shared/declutterSellerEmail.ts |   if (h === "ship") return "Ship it as shown in the sale."; |   if (h === "ship") return "Open the sale to see the next step.";
  * @mutate src/components/declutter/SellerSetup.tsx | {!needs.times && savedWindows.length > 0 && ( | {false && (
  * @mutate src/components/declutter/DeclutterPickupTimes.tsx |       const range = ws[0] ? { starts: ws[0].starts, ends: ws[0].ends } : firstRange; |       const range = ws[0] ? { starts: ws[0].starts, ends: ws[0].ends } : DEFAULT_RANGE;
  * @mutate src/components/declutter/DeclutterPickupTimes.tsx |           <RangeRow idBase="pw-first" w={firstRange} onChange={setFirstRange} /> |
  * @mutate src/lib/i18n/enDeclSell.ts | "ddv.payA": "A {miles}-mile trip (seller to buyer) pays you", | "ddv.payA": "A {miles}-mile trip pays you",
- * @mutate supabase/migrations/20261207234000_declutter_paid_notice_24_hours.sql | %sYou''re paid 24 hours after the handover.' | %sYou get paid after the handover.'
+ * @mutate supabase/migrations/20261208003200_declutter_seller_paid_bank_line_no_promise.sql | %sYou''re paid 24 hours after the handover.%s' | %sYou get paid after the handover.%s'
  * @mutate supabase/functions/_shared/noticeEs.ts | 'El comprador pagó {amount} por "{q}". Le pagamos 24 horas después de la entrega.' | 'The buyer paid {amount} for "{q}". You\'re paid 24 hours after the handover.'
  * @mutate src/components/declutter/SellerSetup.tsx | data-setup-saved-times="">\n | data-setup-saved-times="">\n            <h2>When buyers can come</h2>\n
  */
@@ -105,14 +106,31 @@ async function pay(order: Record<string, unknown>, seller: Record<string, unknow
 const READY = { stripe_account_id: "acct_ready", stripe_payouts_enabled: true };
 
 describe("Q3-38 edge: the seller's \"You sold\" email", () => {
-  beforeEach(() => { resetSupabaseMock(); resetSharedMocks(); resetStripeMock(); resetEmailMocks(); });
-  afterEach(() => resetEnv());
+  // The Dec 5 slots below are ahead of this clock; only Date is faked, so the webhook's own awaits run as usual.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-04T12:00:00Z"));
+    resetSupabaseMock(); resetSharedMocks(); resetStripeMock(); resetEmailMocks();
+  });
+  afterEach(() => { vi.useRealTimers(); resetEnv(); });
+
+  it("FTU-0572 review: a pickup time that has already passed is not named; the email says to open the sale", async () => {
+    // Paid late on Sun Dec 6: the Sat Dec 5 slot was not booked (declutter_mark_order_paid needs pickup_slot_start > now()).
+    vi.setSystemTime(new Date("2026-12-06T18:00:00Z"));
+    const en = (await pay({ handover: "porch", pickup_slot_start: "2026-12-05T15:00:00Z", pickup_slot_end: "2026-12-05T17:00:00Z" }, READY))?.props.message ?? "";
+    expect(en).toMatch(/The buyer has paid\. Open the sale to see how and when they'll pick it up\. You're paid 24 hours/);
+    expect(en).not.toMatch(/Pickup:|Dec 5|Central/);
+    resetEmailMocks();
+    const es = (await pay({ handover: "meetup", pickup_slot_start: "2026-12-05T15:00:00Z", pickup_slot_end: "2026-12-05T17:00:00Z" }, { ...READY, language: "es" }))?.props.message ?? "";
+    expect(es).toMatch(/El comprador ya pagó\. Abra la venta para ver cómo y cuándo lo van a recoger\. Le pagamos 24 horas/);
+    expect(es).not.toMatch(/Encuentro:|hora del centro/);
+  });
 
   it("FTU-0572 FTU-1198 FTU-0814: a porch pickup names the booked time, the 24 hours, and opens the sale", async () => {
     // Sat Dec 5 2026, 9-11 AM Central (CST, UTC-6).
     const r = await pay({ handover: "porch", pickup_slot_start: "2026-12-05T15:00:00Z", pickup_slot_end: "2026-12-05T17:00:00Z" }, READY);
     expect(r?.props.message).toBe(
-      'You sold "Lamp" for $24.00. The buyer has paid. Pickup: Sat, Dec 5 from 9:00 AM to 11:00 AM Central. You\'re paid 24 hours after the handover if the buyer reports no problem.',
+      'You sold "Lamp" for $24.00. The buyer has paid. Pickup: Sat, Dec 5 from 9:00 AM to 11:00 AM Central. Once it\'s out, post a photo of it from the sale. That photo is how you get paid. You\'re paid 24 hours after the handover if the buyer reports no problem.',
     );
     expect(r?.props.message).not.toMatch(/as planned/);
     expect(r?.props.actionUrl).toMatch(new RegExp(`/declutter\\?tab=selling&order=${ORDER}$`));
@@ -143,7 +161,7 @@ describe("Q3-38 edge: the seller's \"You sold\" email", () => {
 
   it("FTU-0572: the Spanish email has the same branches", async () => {
     const r = await pay({ handover: "porch", pickup_slot_start: "2026-12-05T15:00:00Z", pickup_slot_end: "2026-12-05T17:00:00Z" }, { ...READY, language: "es" });
-    expect(r?.props.message).toMatch(/^Vendió "Lamp" por \$24\.00\. El comprador ya pagó\. Recogida: .+\(hora del centro\)\. Le pagamos 24 horas después de la entrega/);
+    expect(r?.props.message).toMatch(/^Vendió "Lamp" por \$24\.00\. El comprador ya pagó\. Recogida: .+\(hora del centro\)\. Cuando lo deje afuera, suba una foto desde la venta\. Esa foto es la que le permite cobrar\. Le pagamos 24 horas después de la entrega/);
     expect(r?.props.actionLabel).toBe("Ver la venta");
     expect(queuedEmails.some((e) => (e as { templateName?: string }).templateName === "declutter_sold")).toBe(true);
   });
@@ -154,7 +172,8 @@ describe("Q3-38 copy", () => {
     const defs = effectiveDefs(resolve(__dirname, "../../../supabase/migrations"));
     expect(defs.size).toBeGreaterThan(500);
     const paid = blankSqlComments(defs.get("declutter_mark_order_paid")?.stmt ?? "");
-    expect(paid).toContain("format('The buyer paid %s for %s. %sYou''re paid 24 hours after the handover.'");
+    // DEC-135 review (20261208003100, bank line reworded in 20261208003200): the buyer is named and a no-bank seller's line follows the 24 hours.
+    expect(paid).toContain("format('%s paid %s for %s. %sYou''re paid 24 hours after the handover.%s'");
     const stale = [...defs].filter(([, d]) => blankSqlComments(d.stmt).includes("You get paid after the handover.")).map(([fn]) => fn);
     expect(stale).toEqual([]);
     expect(noticeInSpanish('The buyer paid $30 for "Lamp". You\'re paid 24 hours after the handover.'))

@@ -21,7 +21,6 @@ import { Link } from "react-router-dom";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { useFeature } from "@/hooks/useFeature";
 import { fetchSetupHelpr, setupKindsFor } from "@/lib/declutter/setupHelpr";
-import "@/lib/i18n/enDeclBuy";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclDeliver";
 

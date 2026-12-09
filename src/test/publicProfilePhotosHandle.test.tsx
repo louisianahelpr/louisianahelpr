@@ -11,8 +11,8 @@
  *
  * @mutate src/lib/profileLink/api.ts | &kind=declutter&w=${width}&sq=1` | &kind=declutter&w=${width}`
  * @mutate supabase/functions/shop-photo/index.ts | ? `width=${width}&height=${width}&resize=cover` | ? `width=${width}&resize=contain`
- * @mutate supabase/functions/shop-photo/index.ts | &quality=80${square ? "" : "&format=origin"}` | &quality=80&format=origin`
- * @mutate supabase/functions/shop-photo/index.ts | headers: square && accept ? { Accept: accept } : undefined | headers: undefined
+ * @mutate supabase/functions/shop-photo/index.ts | &quality=${quality}${cropped ? "" : "&format=origin"}` | &quality=${quality}&format=origin`
+ * @mutate supabase/functions/shop-photo/index.ts | headers: cropped && accept ? { Accept: accept } : undefined | headers: undefined
  * @mutate src/pages/u/PublicProfilePage.tsx | if (!handle \|\| !current \|\| current === handle \|\| !q.data) return; | return;
  * @mutate src/pages/u/PublicProfilePage.tsx | queryClient.setQueryData(["public-profile", current], q.data); | void queryClient;
  * @mutate api/share.ts | url: typeof card.handle === "string" && HANDLE_RE.test(card.handle) ? `${SITE_ORIGIN}/u/${card.handle}` : url, | url,
@@ -84,9 +84,12 @@ describe("M4: square, right-sized listing thumbnails", () => {
     const src = blankComments(readFileSync(resolve("supabase/functions/shop-photo/index.ts"), "utf8"));
     expect(src).toContain('const square = !og && url.searchParams.get("sq") === "1";');
     expect(src).toContain("? `width=${width}&height=${width}&resize=cover`");
-    expect(src).toContain('&quality=80${square ? "" : "&format=origin"}');
-    expect(src).toContain("headers: square && accept ? { Accept: accept } : undefined");
-    expect(src).toContain('...(square ? { Vary: "Accept" } : {})');
+    // SHO-020 (20261209083627): the Browse card's 2:1 cover (wide=1) is cropped the same way; a by-id photo keeps 80.
+    expect(src).toContain("const cropped = square || wide;");
+    expect(src).toContain("const quality = byRef ? 55 : 80;");
+    expect(src).toContain('&quality=${quality}${cropped ? "" : "&format=origin"}');
+    expect(src).toContain("headers: cropped && accept ? { Accept: accept } : undefined");
+    expect(src).toContain('...(cropped ? { Vary: "Accept" } : {})');
     // The link card keeps its exact JPEG size: og is checked first.
     expect(src.indexOf("? `width=${width}&height=${OG_HEIGHT}&resize=cover`")).toBeLessThan(src.indexOf("? `width=${width}&height=${width}&resize=cover`"));
   });

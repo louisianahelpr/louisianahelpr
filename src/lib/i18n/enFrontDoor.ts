@@ -370,6 +370,34 @@ export const enFrontDoor = {
   // Q3-40 review (12-7).
   "fd.unsub.stopDone": "Got it. We’ll stop all emails to that address.",
   "fd.pend.backToJob": "Then we’ll take you back to the job you picked.",
+  // FTU-1542 (12-7).
+  "fd.ban.replyByEmail": "Our reply comes by email to your account address.",
+  // FTU-0002 (12-8): the confirm link opened in the app itself.
+  "fd.pend.confirmedInApp": "Email confirmed. You’re logged in.",
+  "fd.sup.subjectPh": "A few words, like: My payout hasn’t arrived",
+  "fd.sup.ai.region": "Suggested answer",
+  "fd.sup.ai.notSent": "Your message hasn’t been sent yet.",
+  "fd.sup.ai.heading": "This might answer it, from our Help Center",
+  "fd.sup.ai.disclaimer": "Written by our AI assistant. It can’t see your account or change anything.",
+  "fd.sup.ai.answered": "That answered it, don’t send",
+  "fd.sup.ai.send": "Send my message to the team",
+  "fd.help.morePages": "More pages",
+  "fd.help.linkSafety": "Safety",
+  "fd.help.linkFees": "Fees",
+  "fd.help.linkRules": "Community rules",
+  "fd.help.linkTerms": "Terms",
+  "fd.help.linkPrivacy": "Privacy",
+  "fd.help.ans.fees": "See every fee",
+  "fd.help.ans.rules": "Read the community rules",
+  "fd.help.ans.settings": "Open Settings",
+  "fd.help.ans.security": "Open Account and security",
+  // V-645 (Q3-17 review): Subject is optional; a blank one sends the topic's name.
+  "fd.sup.subjectOptional": "Subject (optional)",
+  // FTU-0922/FTU-1533 (12-9): the Rules' short version, one timeline for a fix, a dispute and the Helpr Guarantee.
+  "fd.legal.rulesFixTimeline": "Before you approve: you have {a} hours after the Helpr marks it done to approve it or ask for a change. Ask for a change and the Helpr has {r} hours to fix it, then you have {r} hours to accept the fix or open a dispute. If a dispute isn’t settled, our team decides, and the money stays held until then. After you approve: a one-Helpr job is covered by the Helpr Guarantee for {g} hours. Tap Not done right on the job page.",
+  "fd.strike.reviewOpen": "Our team is still looking at your account. We'll message you when it's decided.",
+  "fd.apply.pausedUntil": "You can't apply to jobs until {when}. Questions? Message our team from Help.",
+  "fd.apply.paused": "You can't apply to jobs for now. Questions? Message our team from Help.",
 } as const;
 
 addEnglish(enFrontDoor);

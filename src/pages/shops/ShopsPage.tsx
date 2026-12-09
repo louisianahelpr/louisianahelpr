@@ -3,6 +3,7 @@ import { ShopsGate } from "@/components/shops/shopsUi";
 import ShopsHomeView from "@/components/shops/ShopsHomeView";
 import { SectionGateFrame } from "@/components/sections/SectionGateFrame";
 import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enShopsBrowse";
 
 /** "Opens soon" unless the hidden 'shops' switch is on (ShopsGate, Q2005); while it loads, the settled section header
  * (SectionGateFrame: no back arrow, owner 2026-10-28). */
@@ -15,7 +16,7 @@ export default function ShopsPage() {
   // SHO-014: "Tiendas" in Español, as the dock says it.
   const { t } = useLanguage();
   return (
-    <ShopsGate title={t("nav.shops")} skeleton={<SectionGateFrame section="shops" label="Loading Shops" />} allowOpenOrders={OPEN_ORDER_TABS.includes(params.get("tab") ?? "")}>
+    <ShopsGate title={t("nav.shops")} skeleton={<SectionGateFrame section="shops" label={t("shb.loading")} />} allowOpenOrders={OPEN_ORDER_TABS.includes(params.get("tab") ?? "")}>
       <ShopsHomeView />
     </ShopsGate>
   );

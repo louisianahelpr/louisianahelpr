@@ -244,6 +244,14 @@ export const enSellForm = {
   "sf.fs.settingsLink": "Declutter settings",
   // Fix queue 12-03 Q3-35 (FTU-1227 / FTU-0874): saved in THIS browser, and the guest comes back in it
   "sf.gu.body2": "Your listing is saved in this browser. Sign up and confirm your email, then come back here in this same browser to post it.",
+  // Fix queue 12-03 Q4-33 (DEC-322): a guest with photos and nothing typed signs up and the writer fills it in
+  "sf.gu.ctaWrite": "Sign up and we'll write it",
+  // Q4-33 review (DEC-322): the guest note no longer says to fill it in by hand; it matches "Sign up and we'll write it"
+  "sf.gu.aiNote2": "Add your photos and sign up. We'll write the rest from them, and you can change anything before it posts.",
+  // V-229 (audit 12-03): the link that shows the sales-tax line under the sell form's statements.
+  "sf.taxWhy": "Why we ask",
+  // Q3-31 review (FTU-1228): the address is already saved, so no address box is on screen to call "this address".
+  "sf.fs.porchMeansSaved": "Porch pickup: you leave it outside your pickup address and the buyer picks it up. Only the buyer who pays gets the address.",
 } as const;
 
 addEnglish(enSellForm);

@@ -122,7 +122,7 @@ serve(async (req) => {
             ? MONEY_OWED_BLOCKS_DELETION_MESSAGE
             : active.reason === "declutter_held"
             ? DECLUTTER_HELD_BLOCKS_DELETION_MESSAGE
-            : "You have an active job or funds held in escrow. Finish or cancel your open jobs and let any payments settle before deleting your account.",
+            : "You have an open job or money held for a job. Finish or cancel it and let the payment settle before you delete your account.",
           // SHO-478: what blocked it, so the dialog says it in the member's language with a button to the right screen.
           code: active.reason ?? "job",
           ...(active.side ? { side: active.side } : {}),

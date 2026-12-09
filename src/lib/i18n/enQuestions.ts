@@ -40,6 +40,8 @@ export const enQuestions = {
   "dq.ai.yes": "Yes",
   "dq.ai.no": "No",
   "dq.ai.fromChoice": "Written from your answer. Check it before you send.",
+  // FTU-1059 (fix queue 1203, Q4-44): the asker is told when the seller answers (bell, push, email), so the toast says so.
+  "dq.questionPostedTold": "Question posted. We'll let you know when the seller answers.",
 } as const;
 
 addEnglish(enQuestions);

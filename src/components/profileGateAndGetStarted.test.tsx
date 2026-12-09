@@ -18,6 +18,7 @@
  */
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { giveawayLinkShows } from "@/components/giftGuidesPromoGate";
 import { MemoryRouter } from "react-router-dom";
 import { isProfileComplete } from "@/components/ProtectedRoute";
 
@@ -69,8 +70,12 @@ describe("the public top bar: Jobs | Declutter | Log in · Join free on every pa
   // reads "Join / Log in" (src/test/phoneJoinOrLogIn1122.test.tsx holds which shows at which width).
   it.each(PAGES)("$path: the logo, then Jobs (/browse), Declutter (/declutter), Holiday gift guides (wide + phone), Log in (/login), Join free / Join / Log in (/signup)", ({ path, landing }) => {
     const links = barLinks(path, landing).filter(([, href]) => href !== "/");
-    // FTU-0194 (fix queue 12-03): Find a Helpr joins the bar from xl up (src/test/fixQueue1203/q3-29.test.tsx).
-    expect(links).toEqual([["Jobs", "/browse"], ["Declutter", "/declutter"], ["Find a Helpr", "/helprs"], ["Holiday gift guides", "/gift-guides"], ["Gift guides", "/gift-guides"], ["Log in", "/login"], ["Join free", "/signup"], ["Join / Log in", "/signup"]]);
+    // FTU-0194 (fix queue 12-03): the directory link joins the bar from xl up (src/test/fixQueue1203/q3-29.test.tsx);
+    // V-647 (Q3-17) words it "Hire local help".
+    // V-052 (fix queue 12-3 Q3-04): Dec 1 to 25 a "25 Days" link follows the gift guides, from lg up
+    // (src/test/fixQueue1203/q3-04-hidden-giveaway.test.tsx); the rest of the year the bar is as it was.
+    const giveaway: [string, string][] = giveawayLinkShows(false) ? [["25 Days", "/25days"]] : [];
+    expect(links).toEqual([["Jobs", "/browse"], ["Declutter", "/declutter"], ["Hire local help", "/helprs"], ["Holiday gift guides", "/gift-guides"], ...giveaway, ["Gift guides", "/gift-guides"], ["Log in", "/login"], ["Join free", "/signup"], ["Join / Log in", "/signup"]]);
   });
   it("no page's bar says Get started or How it works, and the landing's bar is the same bar", () => {
     expect(PAGES.length).toBeGreaterThan(3);

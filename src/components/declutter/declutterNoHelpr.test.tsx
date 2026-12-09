@@ -60,7 +60,7 @@ describe("BUY-2: the buyer's choice after no Helpr", () => {
     state.choice = { refund_cents: 4287, card_fee_cents: 213, delivery_refunded_cents: 1800, pickup_by: "2026-11-06T18:00:00Z" };
     wrap(<NoHelprChoice orderId="o1" />);
     expect(await screen.findByText("No Helpr took your delivery.")).toBeTruthy();
-    expect(screen.getByText(/The \$18 you paid for delivery is coming back to your card/)).toBeTruthy();
+    expect(screen.getByText(/The \$18 you paid for delivery is coming back to you the way you paid/)).toBeTruthy();
     // DEC-211 / FTU-0985 (audit 12-03): the amount is on the button, before the sheet opens.
     fireEvent.click(screen.getByRole("button", { name: "Cancel and get $42.87 back" }));
     expect(state.calls).toEqual([]);

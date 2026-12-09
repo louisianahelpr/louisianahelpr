@@ -259,10 +259,13 @@ export function ManageListingSheet({
               </ManageGroup>
               {deployed && (
               <section className="space-y-3" data-manage-extras="">
-                <ListRow aria-expanded={extras} aria-controls={extrasId} onClick={() => setExtras((o) => !o)}
+                {/* The disclosure is a one-row grouped list, so it wears the same flush row as the groups above (listRowShared). */}
+                <div className={MANAGE_GROUP}>
+                <ListRow variant="flush" aria-expanded={extras} aria-controls={extrasId} onClick={() => setExtras((o) => !o)}
                   trailing={<ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${extras ? "rotate-180" : ""}`} aria-hidden />}>
                   <RowText title={t("lp.m.extras")}>{t("lp.m.extrasBody")}</RowText>
                 </ListRow>
+                </div>
                 {extras && (
                 <div id={extrasId} className="space-y-3">
                 {!free && (

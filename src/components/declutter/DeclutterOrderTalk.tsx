@@ -31,9 +31,22 @@ import { useMarkTalkRead } from "./useMarkTalkRead";
 import { Textarea } from "@/components/ui/textarea";
 import { getLang, t as tr } from "@/lib/i18n/language";
 import "@/lib/i18n/enChatParts";
+import type { MsgKey } from "@/lib/i18n/en";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 
 // A3-27: the order card's step line, loaded only with the chat (it reads the cards' queries).
+/** FTU-0826 (fix queue Q3-43): messageScanner's English labels, each with its Spanish twin (enChatParts "cp.ot.leak.*"). */
+const LEAK_LABEL_KEYS: Readonly<Record<string, MsgKey>> = {
+  "Phone number detected": "cp.ot.leak.phone",
+  "Email address detected": "cp.ot.leak.email",
+  "Payment app mentioned": "cp.ot.leak.payApp",
+  "Asking to pay outside Helpr": "cp.ot.leak.directPay",
+  "Asking to call": "cp.ot.leak.call",
+};
+const leakLabel = (label: string) => {
+  const key = LEAK_LABEL_KEYS[label];
+  return key ? tr(key) : label;
+};
 const OrderTalkStep = lazy(() => import("./OrderTalkStep"));
 // Audit 11-10 F389: the photo picker and a sent photo load only when used, so this chunk does not grow.
 const OrderTalkPhotoPicker = lazy(() => import("./OrderTalkPhotoParts").then((m) => ({ default: m.OrderTalkPhotoPicker })));
@@ -48,12 +61,12 @@ const clock = (iso: string) => new Date(iso).toLocaleTimeString(getLang() === "e
 const dayKey = (iso: string) => new Date(iso).toDateString();
 
 /** "Message the seller" / "Message the buyer" on a paid order card: puts ?order_talk=<order id> on the address. */
-export function OrderTalkButton(props: { orderId: string; side: "buyer" | "seller"; trade?: boolean; /** Polish audit 11-27 #12: a 14px text button in the seller card's secondary row. */ quiet?: boolean }) {
+export function OrderTalkButton(props: { orderId: string; side: "buyer" | "seller"; trade?: boolean; /** Polish audit 11-27 #12: a 14px text button in the seller card's secondary row. */ quiet?: boolean; /** FTU-1782: a free claim has a giver and a claimer, no buyer or seller. */ free?: boolean }) {
   // The app always renders cards inside the router; a card rendered alone (unit tests of other card parts) has none.
   return useInRouterContext() ? <OrderTalkLinkButton {...props} /> : null;
 }
 
-function OrderTalkLinkButton({ orderId, side, trade = false, quiet = false }: { orderId: string; side: "buyer" | "seller"; trade?: boolean; quiet?: boolean }) {
+function OrderTalkLinkButton({ orderId, side, trade = false, quiet = false, free = false }: { orderId: string; side: "buyer" | "seller"; trade?: boolean; quiet?: boolean; free?: boolean }) {
   const [params, setParams] = useSearchParams();
   const open = () => {
     const next = new URLSearchParams(params);
@@ -64,7 +77,7 @@ function OrderTalkLinkButton({ orderId, side, trade = false, quiet = false }: { 
     // Q2634 (audit 1102c R9): the card's other secondary button, Get help now, is the small outline; this matches it.
     <Button type="button" variant={quiet ? "link" : "outline"} size="sm" className={quiet ? "px-0 text-ds-14 font-semibold" : "rounded-full"} onClick={open}>
       {/* Lead 11-08: a trade has no buyer or seller to speak of; both sides talk about the trade. */}
-      {trade ? tr("cp.ot.msgTrade") : side === "buyer" ? tr("cp.ot.msgSeller") : tr("cp.ot.msgBuyer")}
+      {trade ? tr("cp.ot.msgTrade") : side === "buyer" ? tr(free ? "cp.ht.msgGiver" : "cp.ot.msgSeller") : tr(free ? "cp.ot.msgClaimer" : "cp.ot.msgBuyer")}
     </Button>
   );
 }
@@ -231,7 +244,7 @@ function OrderTalkSheet({ orderId, onClose }: { orderId: string; onClose: () => 
             {refusal && <p id={`order-talk-refusal-${orderId}`} role="alert" className="text-ds-13 text-destructive-ink" data-order-talk-refusal="">{refusal}</p>}
             {/* Audit 11-10 F390: said while typing, before Send, in the words the server refuses it with
                 (reject_contact_leak_in_declutter_order_talk); the server stays the authority. */}
-            {!refusal && leak && <p id={`order-talk-leak-${orderId}`} className="text-ds-13 text-foreground" data-order-talk-leak="">{leak.label} (&ldquo;{leak.match}&rdquo;). Keep contact details and payment out of the chat: this message won&apos;t send with it.</p>}
+            {!refusal && leak && <p id={`order-talk-leak-${orderId}`} className="text-ds-13 text-foreground" data-order-talk-leak="">{leakLabel(leak.label)} (&ldquo;{leak.match}&rdquo;). {tr("cp.ot.leak")}</p>}
           </form>
         )}
       </SheetContent>

@@ -358,7 +358,8 @@ export default function GiftGuides() {
   const clearKids = () => setKidsSel(() => NO_KIDS_SELECTION);
   // Audit 11-30 #58: with a Kids chip on, the count row says how many of the guide's gifts show ("134 of 278 gifts").
   const kidsChipsOn = kidsSel.ages.length + kidsSel.prices.length + kidsSel.genders.length > 0;
-  const needsTags = kidsPage || Boolean(sm && search && sm.searchNeedsTags(search));
+  // V-491 / V-492: a search page drawing on Kids ("Arts and crafts gifts for kids") loads the tags too, for each card's age line.
+  const needsTags = kidsPage || Boolean(sm && search && (sm.searchNeedsTags(search) || search.guides.includes("kids")));
   useEffect(() => {
     if (!needsTags || kidTags) return;
     let live = true;
@@ -541,7 +542,7 @@ export default function GiftGuides() {
             disclosures at the very bottom. From 768px the CSS grid puts the menu on the left (GIFT_GUIDES_CSS). */}
         <div className="gg-layout">
           <div className="gg-main">
-            {deals ? <LazyDeals key={deals.id} day={deals} /> : guide ? (search && sm?.searchNeedsTags(search) && !kidTags ? <p className="gg-soon" role="status">{WISH.loading}</p> : <>{guide.slug === SAMS_BF_SLUG && <SamsJoinCard />}<GiftGuideView guide={guide} order={sortOrder} hideCount={countRow} filter={headerFilter} />{sm && <sm.GuideSearchLinks slug={guide.slug} />}</>)
+            {deals ? <LazyDeals key={deals.id} day={deals} /> : guide ? (search && sm?.searchNeedsTags(search) && !kidTags ? <p className="gg-soon" role="status">{WISH.loading}</p> : <>{guide.slug === SAMS_BF_SLUG && <SamsJoinCard />}<GiftGuideView guide={guide} order={sortOrder} hideCount={countRow} filter={headerFilter} ageTags={needsTags ? kidTags : null} />{sm && <sm.GuideSearchLinks slug={guide.slug} />}</>)
               : searchSlug ? (searchMod === "failed" ? <p className="gg-soon" role="alert">{G.picksFailed}</p> : <p className="gg-soon" role="status">{WISH.loading}</p>) : shared ? <LazySharedList code={code} /> : myList ? <LazyMyList /> : <GiftGuideLanding />}
           </div>
           {/* A shared list marks nothing current either (holiday audit 1121: it marked "All guides"). */}

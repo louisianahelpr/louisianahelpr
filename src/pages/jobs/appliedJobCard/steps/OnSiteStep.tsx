@@ -4,6 +4,7 @@ import { PayoutPrimary, PayoutUnlockNote, SellForMeDoneNote } from "./PayoutPrim
 import { ListForSellerPanel } from "./ListForSellerPanel";
 import { JobPetCareSheet } from "@/pages/jobs/JobPetCareSheet";
 import type { HelperStepProps } from "./stepContract";
+import { useHelprSetDay } from "./useHelprSetDay";
 
 /**
  * STEP 2 — arrived, work not started.
@@ -30,6 +31,7 @@ export function OnSiteStep({
   reportChip,
   sosChip,
   abortedNotice,
+  initialTracking,
   payout,
 }: HelperStepProps & {
   payout: {
@@ -40,6 +42,8 @@ export function OnSiteStep({
     onComplete: () => void;
   };
 }) {
+  // FTU-0533: "Not finished? Set a day" in the card's More, as on the job page (null until work has started).
+  const setDay = useHelprSetDay({ job, posterName: app.posterName, initialTracking });
   return (
     <JobStepCard
       side="helper"
@@ -49,6 +53,7 @@ export function OnSiteStep({
         <>
           <PayoutUnlockNote hasPhotos={payout.hasPhotos} tooEarly={payout.tooEarly} minutesLeft={payout.minutesLeft} />
           <SellForMeDoneNote job={job} />
+          {!payout.tooEarly && setDay.hint}
           {/* JOB-258: the pet's care sheet stays while the sitter is with the animal. Pets attach only to a pet-care
               job (PetPicker), so other jobs skip the read. */}
           {job.category === "pet_care" && <JobPetCareSheet jobId={app.job_id} />}
@@ -75,8 +80,9 @@ export function OnSiteStep({
       // Owner, 2026-09-24: at phone width Message stays in the row and
       // Report a Problem + SOS go into More, drawn to its left.
       soloChipKey="message"
-      actions={[reportChip, sosChip, messageChip, <HelperPhotoAsk key="photo" jobId={app.job_id} job={job} step="on_site" />]}
+      actions={[reportChip, sosChip, messageChip, setDay.chip, <HelperPhotoAsk key="photo" jobId={app.job_id} job={job} step="on_site" />]}
       escape={abortedNotice}
+      dialogs={setDay.sheet}
     />
   );
 }

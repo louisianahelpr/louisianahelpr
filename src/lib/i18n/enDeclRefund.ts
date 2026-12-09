@@ -41,7 +41,7 @@ export const enDeclRefund = {
   "drf.takeTitle": "Take {amount} back?",
   "drf.askAdminBtn": "Ask Louisiana Helpr",
   "drf.askAdminBody": "{who}'s offer of {amount} ends, and Louisiana Helpr decides what, if anything, comes back to you.",
-  "drf.takeBody": "{amount} comes back to your card and you keep the item. This ends your refund request.",
+  "drf.takeBody": "{amount} comes back to you the way you paid, and you keep the item. This ends your refund request.",
   "drf.youNoAnswer": "If you don't answer by then, Louisiana Helpr decides.",
   "drf.agreedYou": "{who} agreed to refund you {amount}.",
   "drf.giveBackMsg": "Give the item back; message {who} from your order.",
@@ -99,8 +99,8 @@ export const enDeclRefund = {
   "drf.youNoAnswerPayout": "If you don't answer by then, Louisiana Helpr decides. Your payout waits until then.",
   "drf.decideLate": "This is taking longer than usual; we'll message you both.",
   "drf.decideBy": "We usually decide within 2 days (by {when}).",
-  "drf.inFull.buyer": "Refunded in full to your card.",
-  "drf.inFull.seller": "Refunded in full to the buyer. You get no payout for this sale.",
+  // drf.inFull.*: in enDeclPanels.ts (enRefundedInFull), which the order cards already load (Q178); a dictionary imports
+  // nothing but the registry (designAuditR2), so they are not spread in here. Their Spanish stays in esDeclRefund.ts.
   "drf.side.why": "Why? (optional)",
   "drf.side.yours": "If it goes to Louisiana Helpr, this is your side.",
   "drf.side.says": "{who} says: “{note}”",

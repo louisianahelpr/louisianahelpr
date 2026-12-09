@@ -57,6 +57,11 @@ export function ReservedForYou({ line, free }: { line: CartLine; free: boolean }
         <span>{t(trade ? "dof.yo.tradeHead" : free ? "dof.yo.freeHead" : "dof.yo.reservedHead")}</span>
         <span className="text-ds-13 font-semibold tabular-nums text-[hsl(var(--burnt-sienna))]">{timeLeft(line.checkout_by)}</span>
       </p>
+      {/* DEC-051 (fix queue 1203, Q4-44): the agreed price (an accepted $20 offer is $21.70), so a buyer reading the
+          list price above knows the offer stuck. Not for a free item or a trade (nothing to pay). */}
+      {!free && !trade && line.price_cents > 0 && (
+        <p className="text-ds-15 font-semibold tabular-nums text-foreground" data-reserved-price="">{t("dof.yo.yourPrice", { amount: oneItemTotalDollars(line.price_cents) })}</p>
+      )}
       <p className="text-ds-13 text-muted-foreground">
         {/* DA-12: a free item goes back up with no strike when its 48 hours run out (declutter_deadline_sweep).
             DB-5: so does a Buy now line (source "buy"); only an accepted offer still carries a strike. */}

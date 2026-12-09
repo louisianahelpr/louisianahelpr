@@ -8,8 +8,8 @@
  *   1. How it works opens on "Buy or sell" in Declutter mode (the hero's Jobs | Declutter choice, landingMode.ts);
  *   2. the Declutter money rule is folded into the band's headline, not a ninth claim (D009: one headline, three steps
  *      in one row; the trust badges went 2026-11-17);
- *   3. "Shops and Homes are on the way" stays, as one line, and the Coming soon cards shrink away (D005,
- *      landingOpeningSoonCopy.test.tsx).
+ *   3. the Coming soon cards shrink away (D005, landingOpeningSoonCopy.test.tsx); the "Shops and Homes are on the way"
+ *      line that replaced them was removed by the owner 12-7 (exec review H3).
  * D008 (11-10): How it works wore the hero's quiet selected style; owner 11-20 (site polish B1) made it solid olive.
  * D012 / D020 (11-10): each side has ONE action. Owner 11-20 (site polish B1-B3): the selected side is solid olive, the
  * action is a real button under the cards (Post a job / Find work / Start selling), and each step card has an icon.

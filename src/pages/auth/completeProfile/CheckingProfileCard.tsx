@@ -5,6 +5,7 @@
  * and after SLOW_MS says it is slow and offers Try again and support, so nobody sits on a spinner with only Log out.
  */
 import { useEffect, useState } from "react";
+import { AuthCardTitle } from "@/components/auth/AuthCardHead";
 import { Button } from "@/components/ui/button";
 import { HelprSpinner } from "@/components/ui/HelprSpinner";
 import type { useLanguage } from "@/lib/i18n/language";
@@ -24,7 +25,7 @@ export function CheckingProfileCard({ signingOut, onSignOut, onRetry, t }: { sig
       <div className="flex justify-center mb-4">
         <HelprSpinner size={24} />
       </div>
-      <h1 className="text-ds-16 font-semibold text-foreground text-balance">{t("profileGate.settingUp")}</h1>
+      <AuthCardTitle>{t("profileGate.settingUp")}</AuthCardTitle>
       <p className="mt-2 text-ds-13 text-muted-foreground">
         {t("profileGate.settingUpBody")}
       </p>

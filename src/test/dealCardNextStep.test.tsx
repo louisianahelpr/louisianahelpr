@@ -114,7 +114,11 @@ describe("the thread's job card says the next step", () => {
     await screen.findByRole("button", { name: "Open in Jobs" });
     const row = screen.getByTestId("deal-card").querySelector("[data-deal-meta] [data-job-face-meta]") as HTMLElement;
     expect(row, "the chat card prints only 'Fri, Nov 27 · 10:00 AM'").not.toBeNull();
-    expect(row.className).toContain("flex-nowrap");
+    // V-123: the row is one line tall and clips (only a category that does not fit wraps away, out of sight); the
+    // town, day and time sit in a box that never wraps.
+    expect(row.className).toContain("max-h-[1lh]");
+    expect(row.className).toContain("overflow-hidden");
+    expect(row.querySelector("[data-meta-where]")?.className).toContain("flex-nowrap");
     expect(row.querySelector(".job-cat-label")?.textContent).toBe("Cleaning");
     expect(row.querySelector("[data-meta-place]")?.textContent).toBe("East Baton Rouge Parish");
     expect(row.querySelector("[data-meta-time]")?.textContent).toBe("9 AM");

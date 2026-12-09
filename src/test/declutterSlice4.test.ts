@@ -27,7 +27,7 @@
  * @mutate supabase/migrations/20261015042253_declutter_slice4_handover_payout.sql |                       WHEN reason IN ('buyer_no_show', 'admin_buyer_fault') THEN 'keep_buyer_fee' |                       WHEN reason IN ('buyer_no_show', 'admin_buyer_fault') THEN 'keep_card_fee'
  * @mutate supabase/migrations/20261105042758_declutter_gift_refund_rows.sql |     v_kept := v_order.premium_cents; |     v_kept := 1;
  * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql |                  ELSE b.slot_start + interval '15 minutes' END; |                  ELSE b.slot_start END;
- * @mutate supabase/migrations/20261105171508_public_profile_stats_same_person.sql |     SELECT t.user_id, dr.stars::integer, false | SELECT t.user_id, dr.stars::integer, true
+ * @mutate supabase/migrations/20261208040000_declutter_reviews_badges_close_and_notify.sql |     SELECT t.user_id, dr.stars::integer, false | SELECT t.user_id, dr.stars::integer, true
  * @mutate supabase/migrations/20261203232757_declutter_porch_notice_names_the_item.sql |   v_done := public.declutter_complete_handover(o.id, 'porch'); |   v_done := '{}'::jsonb;
  * @mutate supabase/migrations/20261015042253_declutter_slice4_handover_payout.sql | REVOKE ALL ON FUNCTION public.declutter_complete_handover(uuid, text) FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.declutter_complete_handover(uuid, text) FROM PUBLIC, anon;
  * @mutate supabase/migrations/20261015042253_declutter_slice4_handover_payout.sql | REVOKE ALL ON TABLE public.declutter_handovers FROM PUBLIC, anon, authenticated;\nGRANT ALL ON TABLE public.declutter_handovers TO service_role; | REVOKE ALL ON TABLE public.declutter_handovers FROM PUBLIC, anon;\nGRANT ALL ON TABLE public.declutter_handovers TO service_role, authenticated;
@@ -194,7 +194,8 @@ describe("Declutter slice 4: handover, payout once, problems, no-shows (20261015
     // helpr_task_view: restated by Q2390 packet 13 (20261103061500, ERRCODE-only) with every line kept.
     // Then DEC-202 (fix queue 12-03 Q1-07, 20261203175650): stuck_choice for the pickup contact too, every other line kept.
     // Then FTU-0982 (fix queue 12-03 Q4-15, 20261203235910): seller_moved_pickup for the seller, every other line kept.
-    expect(DEFS.get("helpr_task_view")?.file).toBe("20261203235910_q4_15_seller_moved_pickup_in_task_view.sql");
+    // Then FTU-1275 / FTU-0998 (fix queue 12-03 Q3-19, 20261209105003): who is coming for the buyer and seller, every other line kept.
+    expect(DEFS.get("helpr_task_view")?.file).toBe("20261209105003_task_view_helpr_who_is_coming.sql");
     expect(flat(body("helpr_task_confirm"))).toContain("IF p_by IS NULL OR p_by NOT IN ('customer', 'auto', 'admin') THEN");
     expect(flat(body("helpr_task_view"))).not.toMatch(/dropoff_code|code_locked/);
     expect(flat(body("helpr_task_delivered"))).not.toMatch(/dropoff_code|wrong_code|'confirmed', 'code'/);
@@ -207,7 +208,8 @@ describe("Declutter slice 4: handover, payout once, problems, no-shows (20261015
     // 20261021074131 (ID badge = Stripe Identity only) restates it from this body with only the verdict changed.
     // 20261030015205 (b62: test data never counts) restates it with the test-data exclusion only.
     // 20261105171508 (owner 11-05, L4) restates it with the same-person rule only.
-    expect(DEFS.get("get_public_profile_stats")?.file).toBe("20261105171508_public_profile_stats_same_person.sql");
+    // 20261208040000 (Q4-34 DEC-498) restates it with the refunded-in-full rule only.
+    expect(DEFS.get("get_public_profile_stats")?.file).toBe("20261208040000_declutter_reviews_badges_close_and_notify.sql");
     expect(st).toContain("JOIN public.declutter_reviews dr ON dr.reviewee_id = t.user_id");
     expect(st).toContain("WHERE o.status = 'handed_over' AND (o.handed_over_at <= now() - interval '14 days' OR (SELECT count(*) FROM public.declutter_reviews d2 WHERE d2.order_id = dr.order_id) = 2)");
     expect(st).toContain("SELECT t.user_id, dr.stars::integer, false");

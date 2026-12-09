@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { PublicHeaderPage } from "@/components/marketing/PublicHeaderPage";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
@@ -18,14 +19,36 @@ export default function Safety() {
   // F260q (owner 11-11): Spanish when chosen (enPublic.ts / esPublic.ts).
   const { t } = useLanguage();
   return (
-    <PublicHeaderPage phoneAppChrome title={t("safety.title")} backTo="/" bottomPaddingClassName="pb-8" headerWrapperClassName={INFO_HEADER_COLUMN}>
+    <PublicHeaderPage phoneAppChrome guestJoin title={t("safety.title")} backTo="/" bottomPaddingClassName="pb-8" headerWrapperClassName={INFO_HEADER_COLUMN}>
       <ul className={`${INFO_COLUMN} ${INFO_CARD_LIST}`} data-safety-body="">
         {idCheckOn && <li className={INFO_CARD_ROW}>{t("safety.idChecked")}</li>}
         <li className={INFO_CARD_ROW}>{t("safety.moneyHeld")}</li>
+        {/* Owner 12-7 (exec review H2): no background checks, no job insurance, 911 first. */}
+        <li className={INFO_CARD_ROW} data-safety-not-covered="">{t("safety.notCovered")}</li>
         <li className={INFO_CARD_ROW}>{t("safety.report")}</li>
         {/* Design audit areas 11-18 #9: the Declutter side. */}
         <li className={INFO_CARD_ROW} data-safety-declutter="">{t("safety.declutter")}</li>
       </ul>
+      {/* FTU-0923 (audit 12-03): what to do, not only what we do. Meeting safely, the SOS button, scams, 911, report
+          and block, in the same white card. */}
+      <ul className={`${INFO_COLUMN} ${INFO_CARD_LIST} mt-4`} data-safety-tips="">
+        <li className={INFO_CARD_ROW}>{t("safety.beforeHire")}</li>
+        <li className={INFO_CARD_ROW}>{t("safety.atHome")}</li>
+        <li className={INFO_CARD_ROW}>{t("safety.meetSafe")}</li>
+        <li className={INFO_CARD_ROW}>{t("safety.scams")}</li>
+        <li className={INFO_CARD_ROW}>{t("safety.reportBlock")}</li>
+        <li className={`${INFO_CARD_ROW} font-semibold`} data-safety-911="">
+          {t("safety.danger")}{" "}
+          <a href="tel:911" className="underline underline-offset-2">{t("safety.call911")}</a>
+        </li>
+      </ul>
+      <nav aria-label={t("safety.moreHelp")} className={`${INFO_COLUMN} mt-4 flex flex-wrap items-center gap-x-1 font-sans text-ds-15 font-semibold`} data-safety-links="">
+        <Link to="/rules" className="inline-flex min-h-11 items-center px-2 underline underline-offset-2">{t("safety.rulesLink")}</Link>
+        <span aria-hidden className="text-muted-foreground">·</span>
+        <Link to="/help" className="inline-flex min-h-11 items-center px-2 underline underline-offset-2">{t("safety.helpLink")}</Link>
+        <span aria-hidden className="text-muted-foreground">·</span>
+        <Link to="/support?topic=report_someone" className="inline-flex min-h-11 items-center px-2 underline underline-offset-2">{t("safety.supportLink")}</Link>
+      </nav>
     </PublicHeaderPage>
   );
 }

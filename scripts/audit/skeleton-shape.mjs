@@ -36,8 +36,11 @@ export const TOL_PX = 4;
  */
 export function routeSkeletonRoutes(stripped) {
   const skeletons = new Set([...stripped.matchAll(/const (\w+) = skeletonOnDemand\(/g)].map((m) => m[1]));
+  // Route wrappers (ProtectedRoute, lazyWithPreload since exec review 12-07 E2) are not pages: only ./pages/ modules.
   const lazy = new Map(
-    [...stripped.matchAll(/const (\w+) = lazyWithPreload\(\(\) => import\("([^"]+)"\)\)/g)].map((m) => [m[1], m[2].split("/").pop()]),
+    [...stripped.matchAll(/const (\w+) = lazyWithPreload\(\(\) => import\("([^"]+)"\)\)/g)]
+      .filter((m) => !m[2].includes("/components/"))
+      .map((m) => [m[1], m[2].split("/").pop()]),
   );
   const out = [];
   for (const line of stripped.split("\n")) {

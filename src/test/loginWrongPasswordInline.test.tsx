@@ -10,7 +10,7 @@
  * @mutate src/pages/auth/Login.tsx | onChange={(e) => { setPassword(e.target.value); setCredError(null); setCredMismatch(false); }} | onChange={(e) => setPassword(e.target.value)}
  * @mutate src/pages/auth/Login.tsx |               ) : credError === EMAIL_NOT_CONFIRMED_MESSAGE \|\| credError === t("login.confirmEmailFirst") ? ( |               ) : credError === null ? (
  * @mutate src/pages/auth/Login.tsx |         setCredError(friendlyAuthError(error.message));\n        return; |         toast.error(friendlyAuthError(error.message));\n        return;
- * @mutate src/pages/auth/Login.tsx |       setCredError(t("login.tooManyAttempts", { minutes: minutesLeft })); // inline | toast.error(t("login.tooManyAttempts", { minutes: minutesLeft })); // inline
+ * @mutate src/pages/auth/Login.tsx |       setCredError(t("login.tooManyTries", { minutes: minutesLeft })); // inline | toast.error(t("login.tooManyTries", { minutes: minutesLeft })); // inline
  *
  * Audit 11-23: a network failure and a lockout were still corner toasts gone in seconds; they use the same box now.
  */

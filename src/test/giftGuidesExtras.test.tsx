@@ -40,12 +40,15 @@ import { PREFILL_OPENS_DETAILS } from "@/pages/post-job/usePrefillOpensDetails";
 import { openPriceSections } from "./helpers/openPriceSections";
 
 /**
- * A guide card's heart now asks for whom (owner 2026-11-21, saveForPeople): tap it, then "Me" (My Wish List), then
- * Done. A heart tapped before the picker has loaded opens it once it loads (FTU-1016, review 12-4), never saving
- * straight to the wish list, so the picker is waited for.
+ * A guide card's heart saves the gift to My Wish List at once, every time (fix queue 1203 Q4-13, FTU-0906 / FTU-1499:
+ * one heart, one job; it used to ask for whom, and Done with no row picked saved nothing). The picker for other people
+ * is one tap away on the note ("Save for someone else") or on a filled heart, so taking a gift off goes through it:
+ * a filled heart opens the picker, then "Me" takes it off My Wish List.
  */
 const tapHeart = async (heart: Element) => {
+  const filled = heart.getAttribute("aria-pressed") === "true";
   fireEvent.click(heart);
+  if (!filled) return;
   const me = await waitFor(() => {
     const m = document.querySelector("[data-savefor-me]");
     expect(m).not.toBeNull();
@@ -322,7 +325,7 @@ describe("gift guides: the Hire-a-Helpr box", () => {
   it("sits at the bottom of every guide, with the exact words (Gift Wrap & Cards, where it sat on top, is retired: owner 11-21)", () => {
     const mom = renderAt("/gift-guides/her").container;
     const box = mom.querySelector("[data-gift-helpr]")!;
-    expect(box.textContent).toBe("No time to wrap?Hire a local neighbor (a Helpr) to wrap gifts, put toys together or hang the lights. Posting is free and you name your price.See holiday jobs ›Post a job");
+    expect(box.textContent).toBe("No time to wrap?Hire a local neighbor (a Helpr) to wrap your gifts. Posting is free and you name your price.See holiday jobs ›Post a gift-wrapping job");
     const article = mom.querySelector("article[data-gift-guide]")!;
     expect(article.lastElementChild).toBe(box);
   });

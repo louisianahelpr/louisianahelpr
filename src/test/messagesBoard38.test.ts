@@ -56,7 +56,8 @@ describe("Messages matches board 38 without ever cutting the chat off", () => {
     expect(panes).toMatch(/\) : hasConversations \? \(\s*<div data-testid="messages-chat-resting"[\s\S]*t\("msg\.pickTitle"\)[\s\S]*\) : null\}/);
     expect(panes).not.toMatch(/No conversations yet|When you message someone/);
     // Narrower: the one-at-a-time swap is still there.
-    expect(page).toMatch(/\) : !activeConvo \? \(\s*<SectionBoundary label=\{wordInLang\("sys\.sect\.conversations", "conversations"\)\} alone>\{listEl\}<\/SectionBoundary>\s*\) : \(\s*<SectionBoundary label=\{wordInLang\("sys\.sect\.thisConversation", "this conversation"\)\} alone>\{chatEl\}<\/SectionBoundary>/);
+    // FTU-0456 (Q3-46): the single pane keys on chatEl, so the opening pane shows while a deep link settles.
+    expect(page).toMatch(/\) : !chatEl \? \(\s*<SectionBoundary label=\{wordInLang\("sys\.sect\.conversations", "conversations"\)\} alone>\{listEl\}<\/SectionBoundary>\s*\) : \(\s*<SectionBoundary label=\{wordInLang\("sys\.sect\.thisConversation", "this conversation"\)\} alone>\{chatEl\}<\/SectionBoundary>/);
   });
 
   it("the split starts only where the chat keeps its 480px floor, and only on the desktop website", () => {

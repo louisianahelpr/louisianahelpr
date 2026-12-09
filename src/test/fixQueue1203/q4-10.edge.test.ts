@@ -16,8 +16,11 @@
  * @mutate supabase/functions/stripe-webhook/handlers/declutterCheckout.ts |     const next = !nextErr && typeof nextStep === "string" && nextStep.trim() ? ` ${nextStep.trim()}` : ""; |     const next = " Next: pick up your items at the time you chose.";
  * @mutate supabase/functions/stripe-webhook/handlers/declutterCheckout.ts |     const say = (w: MoneyWords) => (typeof w === "string" ? w : w[lang]); |     const say = (w: MoneyWords) => (typeof w === "string" ? w : w.en);
  * @mutate supabase/functions/declutter-money/index.ts |     const es = lang === "es"; |     const es = false;
+ * DEC-135: the seller's "You sold" email tells a porch seller the set-out photo is how they get paid.
+ *
+ * @mutate supabase/functions/_shared/declutterSellerEmail.ts |     const photo = h === "porch" ? " Once it's out, post a photo of it from the sale. That photo is how you get paid." : ""; |     const photo = "";
  */
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadEdgeFunction } from "../edge/harness";
 import { resetEnv, setEnv } from "../edge/mocks/deno-runtime";
 import { resetStripeMock, stripeMock } from "../edge/mocks/stripe";
@@ -150,5 +153,51 @@ describe("DEC-468: the buyer's money emails follow profiles.language", () => {
     await runMoney(null);
     const sent = queuedEmails.filter((e: any) => e.templateName === "declutter_refund") as Array<Record<string, string>>;
     expect(sent.map((e) => e.subject)).toEqual(["Your Declutter refund"]);
+  });
+});
+
+describe("DEC-135: the seller's You sold email names the porch photo", () => {
+  async function sold(order: Record<string, unknown>, lang: string | null = null) {
+    setEnv({
+      SUPABASE_URL: "https://x.supabase.co", SUPABASE_ANON_KEY: "anon-key", SUPABASE_SERVICE_ROLE_KEY: "service-key",
+      STRIPE_SECRET_KEY: "sk_live_declutter", STRIPE_TEST_SECRET_KEY: "sk_test_declutter", STRIPE_WEBHOOK_SECRET: "whsec_live",
+    });
+    const fn = await loadEdgeFunction("stripe-webhook");
+    stripeMock.webhooks.constructEventAsync.mockResolvedValue({
+      id: "evt_q410s", type: "checkout.session.completed", livemode: true, created: 1_760_000_000,
+      data: { object: {
+        id: "cs_live_q410s", mode: "payment", payment_status: "paid", payment_intent: "pi_q410s", amount_total: 4600,
+        client_reference_id: ORDER,
+        metadata: { kind: "declutter_order", order_id: ORDER, buyer_id: BUYER, payer_id: BUYER, seller_id: SELLER },
+      } },
+    });
+    stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_q410s", latest_charge: { created: 1_760_000_000, balance_transaction: { fee: 163 } } });
+    scenario.rpc.declutter_mark_order_paid = { result: "paid" };
+    scenario.rpc.declutter_order_items_named = '"Lamp"';
+    scenario.reads.profiles = {
+      rows: [{ email: "buyer@test.dev", user_id: BUYER }],
+      eqOverrides: [{ column: "user_id", value: SELLER, result: { rows: [{ email: "seller@test.dev", user_id: SELLER, full_name: "Sam Seller", language: lang,
+        stripe_account_id: "acct_ready", stripe_payouts_enabled: true }] } }],
+    };
+    scenario.reads.declutter_orders = { rows: [{ buyer_id: BUYER, seller_id: SELLER, items_cents: 2400, ...order }] };
+    const res = await fn.fetch(fn.request({ rawBody: "{}", headers: { "stripe-signature": "t=1,v1=x" } }));
+    expect(res.status).toBe(200);
+    return (emailRenders as Rendered[]).find((e) => /^(You sold|Vendió) /.test(e.props.title))?.props.message ?? "";
+  }
+  const SLOT = { pickup_slot_start: "2026-12-05T15:00:00Z", pickup_slot_end: "2026-12-05T17:00:00Z" };
+  // Q3-38 FTU-0572 review: the email names only a slot still ahead, so the clock sits before SLOT (Date only).
+  beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-04T12:00:00Z")); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it("DEC-135: a booked porch pickup says the photo is how the seller gets paid, English and Spanish", async () => {
+    expect(await sold({ handover: "porch", ...SLOT })).toMatch(/Pickup: Sat, Dec 5 from 9:00 AM to 11:00 AM Central\. Once it's out, post a photo of it from the sale\. That photo is how you get paid\. You're paid 24 hours/);
+    resetEmailMocks();
+    expect(await sold({ handover: "porch", ...SLOT }, "es")).toMatch(/Cuando lo deje afuera, suba una foto desde la venta\. Esa foto es la que le permite cobrar\./);
+  });
+
+  it("DEC-135: a door pickup and a meetup are not told about a porch photo", async () => {
+    expect(await sold({ handover: "pickup_home", ...SLOT })).not.toMatch(/photo/);
+    resetEmailMocks();
+    expect(await sold({ handover: "meetup", ...SLOT })).not.toMatch(/photo/);
   });
 });

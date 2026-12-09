@@ -40,6 +40,7 @@ import { ProblemForm } from "./DeclutterProblemForm";
 import { fetchTipsOnMyDeliveries } from "@/lib/declutter/deliveryTip";
 import { DeliveryLiveMap } from "./DeliveryLiveMap";
 import { TaskPhotos } from "./DeliveryTaskPhotos";
+import { HelprComing } from "./HelprComing";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -50,6 +51,7 @@ import { currentPosition } from "@/lib/declutter/position";
 import { BusyAreasCard } from "@/components/busyAreas/BusyAreasCard";
 import { DeliverExplainer } from "./DeclutterDeliverExplainer";
 import { OpenTaskRow, sizeWords } from "./DeliverOpenTaskRow";
+import { DeliverPayoutPromptHost } from "./DeliverPayoutPrompt";
 import { t as tl, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclSell";
 import "@/lib/i18n/enDeclDeliver";
@@ -136,9 +138,10 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
       // DEC-213: the seller is told what happens if nobody takes it, and by when.
       : tl("ddv.q4.sellerFinding", { when: when(v.open_until) });
   } else if (v.status === "accepted" && v.pickup_slot_start) {
+    // FTU-0983: the buyer hears it comes to their door; the seller's hand-over-or-porch words are handHint's.
     line = side === "buyer"
-      ? tr("ddw.v.buyerAccepted", { who, when: when(v.pickup_slot_start) })
-      : tr("ddw.v.sellerAccepted", { who, when: when(v.pickup_slot_start) });
+      ? tl("ddv.q319.buyerAccepted", { who, when: when(v.pickup_slot_start) })
+      : tl("ddv.q319.sellerAccepted", { who, when: when(v.pickup_slot_start) });
   } else if (v.status === "picked_up") {
     // Audit 1c #1: without the seller's "Handed over" the seller reads it as the Helpr's word.
     line = side === "buyer"
@@ -192,6 +195,10 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
           deadline, the can't-finish words and the self-confirm time), so no second tracker and no second line here. */}
       {at !== undefined && !inCard && <StepTracker steps={deliverySteps()} at={at} />}
       {!inCard && <p className="text-sm">{line}</p>}
+      {/* FTU-1275 / FTU-0998: who is coming to the door. */}
+      <HelprComing v={v} side={side} />
+      {/* FTU-0983: inside the card too, the buyer is told whether they need to be home. */}
+      {side === "buyer" && v.status === "accepted" && <p className="text-ds-13 text-muted-foreground" data-delivery-home-note="">{tl("ddv.q319.buyerHome")}</p>}
       {events.length > 0 && (
         <ul className="flex flex-col items-center gap-1.5" aria-label={tr("ddw.v.happened")}>
           {events.map((e) => (
@@ -214,7 +221,7 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
           {tr("ddw.v.gotIt")}
         </Button>
       )}
-      {!sellerPickup && ["accepted", "picked_up", "delivered"].includes(v.status) && <DeliveryTalkButton taskId={taskId} />}
+      {!sellerPickup && ["accepted", "picked_up", "delivered"].includes(v.status) && <DeliveryTalkButton taskId={taskId} side={side} />}
       {side === "buyer" && v.status === "picked_up" && <BuyerCantFinishPanel taskId={taskId} view={v} who={who} />}
       {side === "seller" && v.status === "picked_up" && <SellerReturnPanel taskId={taskId} view={v} who={who} />}
       {sellerPickup ? (
@@ -228,7 +235,7 @@ export function OrderDeliveryPanel({ taskId, side, orderId, tipOnly = false, ask
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1" data-seller-delivery-actions="">
             {/* BUY-42: until it is handed over, the seller may move the Helpr's pickup once. */}
             {!v.handed_over_at && <SellerMoveHelprPickup taskId={taskId} orderId={orderId} who={who} current={v.pickup_slot_start} movedAlready={v.seller_moved_pickup} quiet />}
-            <DeliveryTalkButton taskId={taskId} quiet />
+            <DeliveryTalkButton taskId={taskId} side="seller" quiet />
             {/* soldstates-5 (owner 10-31): the seller's "The Helpr didn't come"; the Helpr has 24 hours to answer. */}
             {v.pickup_slot_start && !v.handed_over_at && <HelprNoShowReportButton orderId={orderId} taskId={taskId} slotStart={v.pickup_slot_start} who={who} quiet />}
             {problemForm && <ProblemForm orderId={orderId} side={side} stage="delivery" trigger={deliveryProblemTimeCame(v)} quiet />}
@@ -336,7 +343,8 @@ function MyTaskCard({ t, userId, tipCents = 0 }: { t: MyTask; userId: string; ti
           {v.status === "picked_up" && !v.stuck_stage && (
             <NextStep className="!text-sm" value={{ who: "you", text: tr("ddw.v.takeToBuyer") }} />
           )}
-          {v.pickup_slot_start && <p className="text-sm">{tr("ddw.v.pickup")} <span className="font-medium">{when(v.pickup_slot_start)}</span></p>}
+          {/* FTU-1287: the next-step line above already carries the pickup time while it shows. */}
+          {v.pickup_slot_start && (v.problem_open || v.status !== "accepted") && <p className="text-sm">{tr("ddw.v.pickup")} <span className="font-medium">{when(v.pickup_slot_start)}</span></p>}
           {v.pickup_address && <p className="text-sm">{tr("ddw.v.pickAt")} <span className="font-medium">{v.pickup_address}</span></p>}
           {v.dropoff_address && <p className="text-sm">{tr("ddw.v.deliverTo")} <span className="font-medium">{v.dropoff_address}</span></p>}
           {/* Audit 1c #4: after "The seller wasn't there" (or any problem on the sale) the steps wait for the decision. */}
@@ -357,7 +365,7 @@ function MyTaskCard({ t, userId, tipCents = 0 }: { t: MyTask; userId: string; ti
           )}
           {(v.status === "accepted" || v.status === "picked_up") && <HelprNoShowAnswer taskId={t.task_id} sourceKind={v.source_kind} userId={userId} />}
           {v.status === "picked_up" && toRoute}
-          {["accepted", "picked_up", "delivered"].includes(v.status) && <DeliveryTalkButton taskId={t.task_id} />}
+          {["accepted", "picked_up", "delivered"].includes(v.status) && <DeliveryTalkButton taskId={t.task_id} side="helpr" />}
           <TaskPhotos view={v} />
         </>
       )}
@@ -444,6 +452,11 @@ function DeliverNotYetNotice({ code }: { code: DeliverNotYet }) {
 
 /** /declutter?view=deliver: a Helpr's vehicle, deliveries to take, and their own deliveries. */
 export function DeliverView() {
+  // FTU-1271: the payout prompt after a take belongs to the tab, so it outlives the card that was taken.
+  return <DeliverPayoutPromptHost><DeliverViewBody /></DeliverPayoutPromptHost>;
+}
+
+function DeliverViewBody() {
   const { user } = useCurrentUser();
   // Audit 11-30 #41: the tab's words in the member's language (enDeclSell ddv.*). `tr`: `t` names a task below.
   const { t: tr } = useLanguage();

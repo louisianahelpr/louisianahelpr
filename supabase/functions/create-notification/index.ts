@@ -11,6 +11,7 @@ import {
 import { serve } from "../_shared/buildStamp.ts";
 import { memberDisplayName } from "../_shared/memberDisplayName.ts";
 import { fetchFunction } from "../_shared/functionFetch.ts";
+import { isInQuietHours } from "../send-push-notification/quietHours.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -585,6 +586,25 @@ serve(async (req) => {
     }
     const pushDevices = (nativeDevices ?? 0) + (webDevices ?? 0);
 
+    // JOB-611 (fix queue 12-03 Q4-61): the self-test's push is held back by the member's Push switch and quiet hours
+    // (fan_out_push_on_notification and send-push-notification), so "queued" would claim a push that never goes.
+    // Say which one held it. (The category switch no longer applies to the test: fan_out skips it for this row.)
+    let pushHeld: { reason: "push_off" | "quiet_hours"; until?: string } | null = null;
+    if (requestedTemplate === SELF_TEST_TEMPLATE && pushDevices > 0) {
+      const { data: pushPrefs, error: pushPrefsError } = await adminClient
+        .from("notification_preferences")
+        .select("push_enabled, quiet_start, quiet_end")
+        .eq("user_id", user_id)
+        .maybeSingle();
+      if (pushPrefsError) {
+        console.error("notification_preferences read failed:", pushPrefsError);
+      } else if (pushPrefs && pushPrefs.push_enabled === false) {
+        pushHeld = { reason: "push_off" };
+      } else if (pushPrefs?.quiet_start && pushPrefs?.quiet_end && isInQuietHours(pushPrefs.quiet_start, pushPrefs.quiet_end, new Date())) {
+        pushHeld = { reason: "quiet_hours", until: String(pushPrefs.quiet_end).slice(0, 5) };
+      }
+    }
+
     return new Response(
       JSON.stringify({
         success: true,
@@ -592,11 +612,13 @@ serve(async (req) => {
         channels: {
           in_app: { status: "sent", id: inserted.id },
           email: emailResult,
-          push: {
-            status: (pushDevices ?? 0) > 0 ? "queued" : "skipped",
-            devices: pushDevices ?? 0,
-            ...((pushDevices ?? 0) === 0 ? { reason: "no_registered_devices" } : {}),
-          },
+          push: pushHeld
+            ? { status: "skipped", devices: pushDevices, reason: pushHeld.reason, ...(pushHeld.until ? { until: pushHeld.until } : {}) }
+            : {
+              status: (pushDevices ?? 0) > 0 ? "queued" : "skipped",
+              devices: pushDevices ?? 0,
+              ...((pushDevices ?? 0) === 0 ? { reason: "no_registered_devices" } : {}),
+            },
         },
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },

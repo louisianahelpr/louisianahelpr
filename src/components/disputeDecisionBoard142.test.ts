@@ -4,7 +4,7 @@
  * no second look, no staff name: lead 10-21, members see "Helpr Support").
  *
  * @mutate src/components/disputeTimeline/DisputeDecisionCard.tsx |   if (side === "helpr") return poster >= 1 ? "No payment" : poster <= 0 ? "Paid in full" : "Partial payment"; |   if (side === "helpr") return poster >= 1 ? "Full refund" : poster <= 0 ? "No refund" : "Partial refund";
- * @mutate src/components/disputeTimeline/DisputeDecisionCard.tsx | ? "From our team" : | ? "Ask once for a second look" :
+ * @mutate src/components/disputeTimeline/DisputeDecisionCard.tsx | wordInLang("jw.dispute.decidedByTeam", "From our team") | wordInLang("jw.dispute.decidedByTeam", "Ask once for a second look")
  * @mutate src/components/DisputeTimelineDialog.tsx |   const heldNow = paymentStatus === "escrow" && !decidedAt && !withdrawn; |   const heldNow = !decidedAt && !withdrawn;
  */
 import { describe, expect, it } from "vitest";

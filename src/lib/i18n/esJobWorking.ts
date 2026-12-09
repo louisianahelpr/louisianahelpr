@@ -282,4 +282,9 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.dispute.posterWithTeam": "Nuestro equipo lo va a decidir",
   "jw.dispute.openedFromGuarantee": "abierto por nuestro equipo a partir de la solicitud de la Garantía Helpr",
   "jw.cx.midJobDescription": "Le avisamos de inmediato a la persona que publicó \"{title}\".",
+  "jw.cx.midJobCallout": "Cancelar ahora cuenta como una falta de confiabilidad: {ladder}. Por favor cancele aquí en vez de no presentarse. La persona que lo publicó se entera de inmediato y puede buscar a otra persona.",
+  "jw.cx.reliabilityLadder": "una segunda es una advertencia final, una tercera suspende su cuenta por 7 días, y una cuarta la restringe por 7 días mientras un administrador decide sobre una prohibición permanente",
+  "jw.dispute.decidedByTeam": "De nuestro equipo",
+  "jw.dispute.decidedAfterDeadline": "De nuestro equipo, después del plazo",
+  "jw.dispute.helprLede": "Esto abre una disputa sobre el trabajo. Cuéntenos qué salió mal. Nada se mueve mientras esté abierta.",
 };

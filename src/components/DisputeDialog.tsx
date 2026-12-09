@@ -313,7 +313,7 @@ export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle
           <p className="font-sans text-ds-13 leading-relaxed" style={{ color: "hsl(var(--olivewood) / 0.9)" }}>
             {/* FTU-0527: the Helpr's chip says "Report a problem"; this says what it turns into. */}
             {side === "helper"
-              ? <>{wordInLang("jw.dispute.helprOpensDispute", "This opens a dispute on the job.")} Tell us what went wrong. Nothing moves while this is open.</>
+              ? wordInLang("jw.dispute.helprLede", "This opens a dispute on the job. Tell us what went wrong. Nothing moves while this is open.")
               : wordInLang("jw.dispute.posterLede", "Our team looks at what happened and decides who gets the money. Tell us what went wrong.")}
           </p>
           {jobTitle && (

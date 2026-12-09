@@ -375,7 +375,11 @@ export function ActiveJobSection({
         description={wordInLang("jw.cx.midJobDescription", `We tell the person who posted "${job.title}" right away.`, { title: job.title })}
         callout={{
           icon: CalendarX2,
-          text: `Cancelling now counts as a reliability strike: ${RELIABILITY_LADDER_SENTENCE}. Please cancel here instead of not showing up. The person who posted it hears right away and can find someone else.`,
+          text: wordInLang(
+            "jw.cx.midJobCallout",
+            `Cancelling now counts as a reliability strike: ${RELIABILITY_LADDER_SENTENCE}. Please cancel here instead of not showing up. The person who posted it hears right away and can find someone else.`,
+            { ladder: wordInLang("jw.cx.reliabilityLadder", RELIABILITY_LADDER_SENTENCE) },
+          ),
         }}
         primaryLabel={aborting ? "Sending…" : "Cancel job"}
         primaryTone="sienna"

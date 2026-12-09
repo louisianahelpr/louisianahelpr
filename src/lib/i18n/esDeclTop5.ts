@@ -149,4 +149,6 @@ export const esDeclTop5: Record<keyof typeof enDeclTop5, string> = {
   "dt5.bulk.skipLowestN": "{n} ya están en su precio más bajo.",
   // DEC-354: the price nudge's link for a listing that is no longer for sale.
   "dt5.nudge.gone": "Ese anuncio ya no está a la venta.",
+  // DEC-354: the same link for a listing Away mode paused (it comes back, so not "anymore").
+  "dt5.nudge.paused": "Ese anuncio está en pausa ahora.",
 };

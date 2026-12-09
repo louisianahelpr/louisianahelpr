@@ -14,6 +14,8 @@
  * (d) Q178 (11-20): Buying (DeclutterBuyingViews) and Selling (DeclutterMineViews) are two modules, and neither reaches
  *     the other's code: in one module the Selling tab downloaded the cart, checkout and order tracker (main
  *     236f6db2ad: /declutter?tab=selling 552 KB gz; split, 487; critical-path.mjs's /declutter?tab=buying row is Buying).
+ * (e) DEC-354 (12-9): the home view's price nudge shares Selling's home query from src/lib/declutter/sellingHomeQuery.ts,
+ *     not from SellingHome.tsx, so Selling's dashboard stays in the Selling chunk (in (a)'s list).
  *
  * @mutate src/components/declutter/DeclutterHomeView.tsx | import { useArrivalGate } from "@/hooks/useArrivalGate"; | import { useArrivalGate } from "@/hooks/useArrivalGate";\nimport { BuyingDash as _B } from "./DeclutterMineViews";
  * @mutate src/components/declutter/DeclutterHomeView.tsx | import type { DeclutterBrowseHeader, DeclutterChrome } from "./DeclutterBrowseView"; | import { type DeclutterBrowseHeader, type DeclutterChrome } from "./DeclutterBrowseView";
@@ -25,6 +27,7 @@
  * @mutate src/components/declutter/DeclutterMineViews.tsx | import { PaidOrders } from "./DeclutterTabParts"; | import { PaidOrders } from "./DeclutterTradeViews";
  * @mutate src/components/declutter/DeclutterMineViews.tsx | import { useEndedSales } from "./DeclutterEndedSales"; | import { useEndedSales } from "./DeclutterEndedSales";\nimport "./DeclutterBuyingViews";
  * @mutate src/components/declutter/DeclutterBuyingViews.tsx | import { useMyTrades } from "./useMyTrades"; | import { useMyTrades } from "./useMyTrades";\nimport "./ShopSaleCard";
+ * @mutate src/components/declutter/DeclutterPriceNudge.tsx | import "@/lib/i18n/enDeclTop5"; | import "@/lib/i18n/enDeclTop5";\nimport "./SellingHome";
  * @mutate src/boot/declutterRoute.ts | if (tabChunk) tabChunk().catch(() => { | if (false) tabChunk().catch(() => {
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -54,7 +57,7 @@ describe("each /declutter tab downloads only its own code", () => {
   it("(a) the home view reaches no tab's code; (b) the page reaches neither the checkout nor the chats", () => {
     const home = reach("src/components/declutter/DeclutterHomeView.tsx");
     expect(home.length).toBeGreaterThan(40);
-    for (const lazy of ["DeclutterMineViews", "DeclutterBuyingViews", "DeclutterBrowseView", "DeclutterWantedViews", "DeclutterFreeView", "DeclutterManageListing", "DeclutterTradeViews", "DeclutterTabParts", "DeclutterHandoverViews", "BuyingOrders"]) {
+    for (const lazy of ["DeclutterMineViews", "DeclutterBuyingViews", "DeclutterBrowseView", "DeclutterWantedViews", "DeclutterFreeView", "DeclutterManageListing", "DeclutterTradeViews", "DeclutterTabParts", "DeclutterHandoverViews", "BuyingOrders", "SellingHome"]) {
       expect(home.filter((f) => f.endsWith(`/${lazy}.tsx`)), lazy).toEqual([]);
     }
     const page = reach("src/pages/declutter/DeclutterPage.tsx");

@@ -13,7 +13,8 @@
  */
 import { ChevronRight } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { fetchMyAway, fetchSellingHome } from "@/lib/declutter/api";
+import { fetchMyAway } from "@/lib/declutter/api";
+import { sellingHomeQuery } from "@/lib/declutter/sellingHomeQuery";
 import { weekChange, type SellingHome as Home, type WeekNumbers } from "@/lib/declutter/sellerTools";
 import { formatPrice } from "@/lib/declutter/formatPrice";
 import { SectionHeading } from "./DeclutterTabHeads";
@@ -76,7 +77,6 @@ function changeWords(now: number, last: number): string {
 }
 
 /** DEC-354: exported so Selling's price nudge reads the same answer (todo.price_drop_ids), never a second request. */
-export const sellingHomeQuery = { queryKey: ["declutter", "selling-home"], queryFn: () => fetchSellingHome(), staleTime: 60_000 };
 const homeQuery = sellingHomeQuery;
 /** The away card's read and key (AwayMode.tsx), so the to-do and the tab's first paint add no request. */
 const awayQuery = (userId: string) => ({ queryKey: ["declutter", "away", userId], queryFn: () => fetchMyAway(userId) });

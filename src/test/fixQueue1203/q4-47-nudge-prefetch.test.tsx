@@ -11,7 +11,8 @@
  * answer once.
  *
  * @mutate src/components/declutter/DeclutterPriceNudge.tsx |   if (!dropStates) return []; |   if (!dropStates) dropStates = new Map();
- * @mutate src/components/declutter/DeclutterPriceNudge.tsx |     else toast(t("dt5.nudge.gone")); |
+ * @mutate src/components/declutter/DeclutterPriceNudge.tsx |     else toast(t(item?.status === "paused" ? "dt5.nudge.paused" : "dt5.nudge.gone")); |
+ * @mutate src/components/declutter/DeclutterPriceNudge.tsx | item?.status === "paused" ? "dt5.nudge.paused" : "dt5.nudge.gone" | "dt5.nudge.gone"
  * @mutate supabase/migrations/20261209190000_declutter_price_nudge_skips_shop_sale_and_floor.sql |           AND public.declutter_price_nudge_cents(i.current_price_cents, p.floor_price_cents) IS NOT NULL),\n      -- CHANGED 20261209190000 (DEC-354): which | ),\n      -- CHANGED 20261209190000 (DEC-354): which
  * @mutate supabase/migrations/20261209190000_declutter_price_nudge_skips_shop_sale_and_floor.sql | so it is never told to drop it.\n       AND NOT EXISTS (SELECT 1 FROM public.declutter_shop_sale_items x WHERE x.item_id = i.id AND x.restored_at IS NULL) | so it is never told to drop it.
  * @mutate src/boot/declutterMinePrefetch.ts |   if (new URLSearchParams(search).get("tab") === "selling") { |   if (false) {
@@ -119,6 +120,21 @@ describe("DEC-354: the price nudge only points at listings that can go lower", (
     expect(enDeclTop5["dt5.nudge.gone"]).toBe("That listing isn't for sale anymore.");
     expect(esDeclTop5["dt5.nudge.gone"]).toBe("Ese anuncio ya no está a la venta.");
     expect(enDeclTop5["dt5.nudge.gone"] + esDeclTop5["dt5.nudge.gone"]).not.toMatch(/—/);
+  });
+
+  it("DEC-354: a notice for a listing Away mode paused says it is paused, not gone, in English and Spanish", () => {
+    const open = vi.fn();
+    function Probe({ items }: { items: DeclutterItem[] }) {
+      usePriceNudgeLink(items, open);
+      return null;
+    }
+    render(<MemoryRouter initialEntries={["/declutter?tab=selling&manage=a0000000-0000-4000-8000-0000000000ab&drop=1"]}><Routes><Route path="/declutter" element={<Probe items={[item("a0000000-0000-4000-8000-0000000000ab", { status: "paused" } as Partial<DeclutterItem>)]} />} /></Routes></MemoryRouter>);
+    expect(open).not.toHaveBeenCalled();
+    expect(toastSpy).toHaveBeenCalledWith("That listing is paused right now.");
+    expect(toastSpy).not.toHaveBeenCalledWith("That listing isn't for sale anymore.");
+    expect(enDeclTop5["dt5.nudge.paused"]).toBe("That listing is paused right now.");
+    expect(esDeclTop5["dt5.nudge.paused"]).toBe("Ese anuncio está en pausa ahora.");
+    expect(enDeclTop5["dt5.nudge.paused"] + esDeclTop5["dt5.nudge.paused"]).not.toMatch(/—/);
   });
 });
 

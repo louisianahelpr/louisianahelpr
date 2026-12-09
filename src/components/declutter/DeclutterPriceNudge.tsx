@@ -16,7 +16,7 @@ import { PRICE_NUDGE_FIRST, priceNudgeDue, readPriceNudgeLink } from "@/lib/decl
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclTop5";
-import { sellingHomeQuery } from "./SellingHome";
+import { sellingHomeQuery } from "@/lib/declutter/sellingHomeQuery";
 
 /** The listings the nudge is for, in list order. "Drops on" is a drop the nightly sweep has planned (the screen's own
  *  rule, dropOutlook): with no drop planned the price stays where it is, and the nudge is the way down.
@@ -48,9 +48,10 @@ export function usePriceNudgeLink(items: DeclutterItem[] | undefined, open: (ite
   const itemId = readPriceNudgeLink(params);
   useEffect(() => {
     if (!itemId || !items) return;
-    if (items.some((i) => i.id === itemId && i.status === "live")) open(itemId);
-    // DEC-354: a notice for a listing that sold, was reserved or came down since says so, not nothing.
-    else toast(t("dt5.nudge.gone"));
+    const item = items.find((i) => i.id === itemId);
+    if (item?.status === "live") open(itemId);
+    // DEC-354: a listing Away mode paused is only paused; one that sold, was reserved or came down since says so.
+    else toast(t(item?.status === "paused" ? "dt5.nudge.paused" : "dt5.nudge.gone"));
     setParams((p) => {
       const next = new URLSearchParams(p);
       next.delete("manage");

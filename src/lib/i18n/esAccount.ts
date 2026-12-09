@@ -622,4 +622,5 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "acct.showSection": "Mostrar {label}",
   "acct.appVersion": "Versión {v}",
   "acct.appUpdated": " · Actualizada {when}",
+  "pef.phoneError": "Escriba un número de teléfono de 10 dígitos.",
 };

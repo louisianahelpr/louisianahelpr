@@ -108,7 +108,7 @@ export function ProfileEditForm({
   // a leading 1). Q2654: "555" showed nothing until a toast after Save; the
   // words now show under the field once it is left, and Save waits for them.
   const phoneValid = profilePhoneComplete(phone);
-  const phoneError = profilePhoneError(phone);
+  const phoneError = profilePhoneError(phone), phoneErrorText = phoneError ? wordInLang("pef.phoneError", phoneError) : null; // FTU-0595: shown in the member's language
   const [phoneLeft, setPhoneLeft] = useState(false);
   // Enter in a field submits the form too: an invalid phone shows its words
   // instead of a round-trip that counts toward save_my_phone's limit.
@@ -185,7 +185,7 @@ export function ProfileEditForm({
   // and Save waits for it like the phone: a 1-4 digit ZIP is one the parish lookup can never resolve.
   const [zipLeft, setZipLeft] = useState(false);
   const zipError = zipCode.length > 0 && zipCode.length < 5 ? zipFieldError() : null;
-  const saveBlockedReason = phoneError ? wordInLang("pef.fixPhoneFirst", `Fix the phone first: ${phoneError}`, { why: phoneError }) : zipError ? wordInLang("pef.fixZipFirst", `Fix the ZIP first: ${zipError}`, { why: zipError }) : null;
+  const saveBlockedReason = phoneError ? wordInLang("pef.fixPhoneFirst", `Fix the phone first: ${phoneErrorText}`, { why: phoneErrorText ?? "" }) : zipError ? wordInLang("pef.fixZipFirst", `Fix the ZIP first: ${zipError}`, { why: zipError }) : null;
 
   // "Other" skills free-text — kept as its own local buffer (not derived
   // fresh from `skills` on every render) so typing a comma doesn't
@@ -298,7 +298,7 @@ export function ProfileEditForm({
                   <Check className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary pointer-events-none" aria-hidden />
                 )}
               </div>
-              {phoneLeft && phoneError && <div className="mt-1"><FieldError id="phone-error">{phoneError}</FieldError></div>}
+              {phoneLeft && phoneError && <div className="mt-1"><FieldError id="phone-error">{phoneErrorText}</FieldError></div>}
               {/* FTU-0599 / FTU-1407 / V-374: Area says it is never an address; Phone said nothing about who sees it.
                   The phone is never on the public profile (ProfileHeaderCard dropped it). */}
               <p id="phone-private" data-phone-private="" className="mt-1.5 flex items-start gap-1.5 text-ds-13 leading-snug" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>

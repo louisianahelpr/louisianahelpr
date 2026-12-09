@@ -634,13 +634,13 @@ export const enAccount = {
   "pef.saved": "Saved",
   "pef.discardTitle": "Discard your changes?",
   "pef.discardBody": "Your edits haven't been saved. Discarding keeps your profile as it was.",
-  "pef.photoBlank": "That photo came through blank — tap to pick another.",
-  "pef.photoLoadError": "We couldn't load your photo — tap to try another.",
+  "pef.photoBlank": "That photo came through blank. Tap to pick another.",
+  "pef.photoLoadError": "We couldn't load your photo. Tap to try another.",
   "pef.photoTap": "Tap your photo to change it.",
   "pef.changePhoto": "Change profile photo",
   "pef.yourName": "Your name",
   "pef.publicName": "Neighbors see “{name}” Your full name stays private.",
-  "pef.photoPublic": "Anyone can see this photo — never use a photo of an ID, license or document.",
+  "pef.photoPublic": "Anyone can see this photo. Never use a photo of an ID, license or document.",
   "pef.trustPhone": "Phone",
   "pef.trustPhotoId": "Photo ID",
   "pef.trustAdded": "Added",
@@ -662,6 +662,7 @@ export const enAccount = {
   "acct.showSection": "Show {label}",
   "acct.appVersion": "Version {v}",
   "acct.appUpdated": " · Updated {when}",
+  "pef.phoneError": "Enter a 10-digit phone number.",
 } as const;
 
 addEnglish(enAccount);

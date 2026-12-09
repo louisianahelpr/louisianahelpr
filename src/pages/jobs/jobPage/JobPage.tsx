@@ -55,10 +55,9 @@ import { HIDE_WHEN_BLANK } from "./blankCard";
 import { posterStatusLine } from "@/components/job-card/jobStatusLine";
 import type { Job } from "@/components/job-card/activityConstants";
 import { usePageConfirmArrival } from "./usePageConfirmArrival";
-import { usePageMarkFixDone } from "./usePageMarkFixDone";
+import { usePageMarkFixDone } from "./usePageMarkFixDone"; import { JobVisitSlot } from "./JobVisitSlot";
 import { hiredHelprFace } from "./hiredHelprFace";
 import { ApplyNextLine, HelprPayoutHeldNotice, useHelprPageMore } from "./hiredPageMore";
-
 import { HAS_HELPR, usePosterPageActions } from "./posterPageActions";
 import { usePosterPageFlows } from "./usePosterPageFlows";
 import { useContinueDayActions } from "./useContinueDayActions";
@@ -478,7 +477,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
 
         <div data-job-main="" className="flex min-w-0 flex-col gap-4 empty:hidden lg:col-start-1">
           {(isPoster || isHired) && <RevisionAsk job={job} side={isPoster ? "poster" : "helpr"} posterFirst={posterFirst} />}
-          {isHired && <HiredPetCare job={job} userId={userId} />}
+          {isHired && <HiredPetCare job={job} userId={userId} />}{/* Owner 12-09: visits Helprs asked for, answered here (lazy). */}<JobVisitSlot show={isPoster && open} jobId={job.id} userId={userId} side="poster" />
           {/* The Helpr's photos, as soon as they're submitted: the job's two parties only, off the party read. Big, in the main column (mockup 4). */}
           {party && (isPoster || isHired) && ((job.proof_before_urls ?? []).some(Boolean) || (job.proof_after_urls ?? []).some(Boolean)) && (
             <section aria-label={t("jobPage.photos")} className={`${CARD} p-4 lg:p-5`}>
@@ -569,6 +568,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
             )}
             {/* V-112: under Apply, that it is free and what happens next. */}
             {primary && viewer.action.kind === "apply" && canApply && <ApplyNextLine posterFirst={posterFirst} />}
+            {/* Owner 12-09: "Ask to see the job first", and the visit once asked (lazy, its own chunk). */}<JobVisitSlot show={!isPoster && !isHired && open && !closedToMe && !instantUntil && viewer.action.kind !== "see_offer"} jobId={job.id} userId={userId} side="helpr" posterFirst={posterFirst} />
             {/* Not beside an instant booking's "You're booked" (B80), nor to a Helpr already offered it (JA-50). */}
             {!isPoster && !isHired && !closedToMe && !instantUntil && viewer.action.kind !== "see_offer" && <p className="text-ds-13 text-muted-foreground">{t("jw.page.addrLater")}</p>}
           </section>

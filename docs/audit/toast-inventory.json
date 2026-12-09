@@ -1,16 +1,16 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1367,
-    "files": 407,
-    "rendering": 1292,
+    "calls": 1371,
+    "files": 408,
+    "rendering": 1296,
     "suppressedByPolicy": 75,
     "byKind": {
       "confirmConsequential": 48,
       "errorToast": 15,
       "successToast": 9,
-      "toast": 292,
-      "toast.error": 890,
+      "toast": 295,
+      "toast.error": 891,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 82,
@@ -18,8 +18,8 @@
     },
     "copyPiecesByForm": {
       "literal": 390,
-      "template": 85,
-      "dynamic": 952,
+      "template": 87,
+      "dynamic": 954,
       "jsx": 0
     }
   },
@@ -12321,6 +12321,46 @@
       "renders": true
     },
     {
+      "file": "src/components/jobs/jobVisits/JobVisitPanel.tsx",
+      "line": 69,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "done"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/jobs/jobVisits/JobVisitPanel.tsx",
+      "line": 73,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "userFacingError(e, VISIT_GENERIC_ERROR)"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/jobs/jobVisits/JobVisitPanel.tsx",
+      "line": 124,
+      "kind": "toast",
+      "title": {
+        "form": "template",
+        "text": "Sent. ${posterFirst || \"They\"}'ll pick a time."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/jobs/jobVisits/JobVisitPanel.tsx",
+      "line": 237,
+      "kind": "toast",
+      "title": {
+        "form": "template",
+        "text": "Sent. ${name} will answer."
+      },
+      "renders": true
+    },
+    {
       "file": "src/components/landing/LandingAppleButton.tsx",
       "line": 29,
       "kind": "toast.error",
@@ -12342,7 +12382,7 @@
     },
     {
       "file": "src/components/messages/ChatView.tsx",
-      "line": 158,
+      "line": 159,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -12369,7 +12409,7 @@
     },
     {
       "file": "src/components/messages/ChatView.tsx",
-      "line": 169,
+      "line": 170,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

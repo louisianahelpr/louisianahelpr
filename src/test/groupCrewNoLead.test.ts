@@ -82,6 +82,10 @@ const HELPER_ID_KEYED =
  * roster-aware one fails until it is taken off.
  */
 const SINGLE_HELPER_ONLY: Record<string, string> = {
+  answer_job_visit: "Job visits (20261209235000): the helper_id it keys on is job_visits.helper_id, the Helpr who asked to SEE an open job before applying, never jobs.helper_id; a visit grants nothing on the job and exists before any hire, crew or not",
+  cancel_job_visit: "Job visits (20261209235000): the helper_id it keys on is job_visits.helper_id, the Helpr who asked to SEE an open job before applying, never jobs.helper_id; a visit grants nothing on the job and exists before any hire, crew or not",
+  get_job_visits: "Job visits (20261209235000): the helper_id it keys on is job_visits.helper_id, the Helpr who asked to SEE an open job before applying, never jobs.helper_id; a visit grants nothing on the job and exists before any hire, crew or not",
+  request_job_visit: "Job visits (20261209235000): the helper_id it keys on is job_visits.helper_id, the Helpr who asked to SEE an open job before applying, never jobs.helper_id; a visit grants nothing on the job and exists before any hire, crew or not",
   rpc_guarantee_helpr_answer: "Helpr Guarantee (Q2450, 20261027200455): a request opens only on a one-Helpr job (rpc_guarantee_open refuses j.is_group_job), so its Helpr is the job's single helper_id; a crew member is never granted anything",
   rpc_guarantee_mark_fixed: "Helpr Guarantee (Q2450): the same one-Helpr request as rpc_guarantee_helpr_answer (rpc_guarantee_open refuses a crew job), answered by the job's single Helpr",
   rpc_admin_end_recurring_series: "reads helper_id only to REFUSE an admin who worked the series (admin_is_party); it grants nothing, and a recurring series is a one-Helpr booking",

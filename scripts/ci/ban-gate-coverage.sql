@@ -232,6 +232,7 @@ rpc_exempt(fn, why) AS (
   ('helpr_stop_sharing', 'live delivery map (20261101184555): only deletes the callers own live-position rows; a banned Helpr can always stop sharing their location (privacy), and it posts no content and moves no money'),
   ('declutter_withdraw_bundle', 'a banned buyer may still take back an open bundle ask: withdrawing only releases the sellers items (Q2268, 20261104103528; no money moves)'),
   ('declutter_withdraw_free_request', 'a banned requester may still take back an open free ask: withdrawing only frees the item for the giver (Q2487, 20261030064021; no money moves)'),
+  ('cancel_job_visit', 'Job visits (20261209235000, owner 12-09): a banned poster or Helpr may still call off a visit to see a job: cancelling only ends their own visit and tells the other side (no money moves, nothing new is committed)'),
   ('declutter_remove_wanted_photo', 'a banned member may still remove a photo from a Wanted post of their own: removing only takes their content down (20261030064727; no money moves)'),
   ('rpc_admin_end_recurring_series', 'admin-only (body checks has_role admin; Q417)'),
   ('admin_release_job_payout_hold', 'admin-only (body checks has_role admin, or a server context for the SQL editor; Q1491)'),

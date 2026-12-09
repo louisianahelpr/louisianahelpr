@@ -8736,6 +8736,59 @@ export type Database = {
           },
         ]
       }
+      job_visits: {
+        Row: {
+          cancelled_by: string | null
+          created_at: string
+          decided_at: string | null
+          helper_id: string
+          id: string
+          job_id: string
+          note: string | null
+          slots: string[]
+          status: string
+          suggested_at: string | null
+          updated_at: string
+          visit_at: string | null
+        }
+        Insert: {
+          cancelled_by?: string | null
+          created_at?: string
+          decided_at?: string | null
+          helper_id: string
+          id?: string
+          job_id: string
+          note?: string | null
+          slots: string[]
+          status?: string
+          suggested_at?: string | null
+          updated_at?: string
+          visit_at?: string | null
+        }
+        Update: {
+          cancelled_by?: string | null
+          created_at?: string
+          decided_at?: string | null
+          helper_id?: string
+          id?: string
+          job_id?: string
+          note?: string | null
+          slots?: string[]
+          status?: string
+          suggested_at?: string | null
+          updated_at?: string
+          visit_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_visits_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       jobs: {
         Row: {
           accepted_at: string | null
@@ -9969,6 +10022,7 @@ export type Database = {
           quiet_start: string | null
           remind_finish_job: boolean
           remind_head_out: boolean
+          remind_job_visit: boolean
           remind_morning_of: boolean
           remind_payout_followups: boolean
           remind_starting_soon: boolean
@@ -10043,6 +10097,7 @@ export type Database = {
           quiet_start?: string | null
           remind_finish_job?: boolean
           remind_head_out?: boolean
+          remind_job_visit?: boolean
           remind_morning_of?: boolean
           remind_payout_followups?: boolean
           remind_starting_soon?: boolean
@@ -10117,6 +10172,7 @@ export type Database = {
           quiet_start?: string | null
           remind_finish_job?: boolean
           remind_head_out?: boolean
+          remind_job_visit?: boolean
           remind_morning_of?: boolean
           remind_payout_followups?: boolean
           remind_starting_soon?: boolean
@@ -23569,6 +23625,30 @@ export type Database = {
       continue_day_label: {
         Args: { p_date: string; p_time: string }
         Returns: string
+      }
+      request_job_visit: {
+        Args: { p_job_id: string; p_note?: string; p_slots: string[] }
+        Returns: Json
+      }
+      answer_job_visit: {
+        Args: { p_action: string; p_time?: string; p_visit_id: string }
+        Returns: Json
+      }
+      cancel_job_visit: {
+        Args: { p_visit_id: string }
+        Returns: Json
+      }
+      get_job_visits: {
+        Args: { p_job_id: string }
+        Returns: Json
+      }
+      job_visit_chat_open: {
+        Args: { p_job_id: string }
+        Returns: boolean
+      }
+      sweep_job_visit_reminders: {
+        Args: { p_now?: string }
+        Returns: number
       }
       propose_job_continue_day: {
         Args: { p_date: string; p_job_id: string; p_note?: string; p_start_time: string }

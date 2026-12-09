@@ -47,7 +47,7 @@ export function shopCategoryWord(slug: string, english: string): string {
 
 export function categoryLabel(categories: ShopCategory[] | undefined, slug: string): string {
   const found = categories?.find((c) => c.slug === slug);
-  return found ? shopCategoryWord(found.slug, found.label) : shopCategoryWord("other", "Other");
+  return found ? shopCategoryWord(found.slug, found.label) : wordInLang("shb.cat.other", "Other");
 }
 
 /**

@@ -194,6 +194,47 @@ const CONVERTED = [
   "src/components/RouteSuspenseFallback.tsx",
   "src/components/ScrollToTop.tsx",
   "src/components/OfflineBanner.tsx",
+  // SHO-511 (fix queue 12-03, Q2-08): the rest of Shops a buyer reads (a shop's page, its policies, Report, a visitor's
+  // item sheet, Ask for a custom order, Downloads) and the open-a-shop / Edit my shop form with its sections and settings.
+  // Still English and so not listed: the item editor (ShopItemEditor, ShopItemOptionsEditor, ShopItemPreorderEditor,
+  // ShopItemPhotosSection, ShopItemStartPhotos, ShopItemHeldNotice), the custom-order inbox and forms and the download
+  // files and orders (ShopCustomRequestsList, ShopCustomOrderForm, ShopCustomQuoteForm, ShopDigitalFiles, ShopDigitalOrder).
+  "src/components/shops/OptionalMark.tsx",
+  "src/components/shops/PublicShopGuestSoon.tsx",
+  "src/components/shops/PublicShopItemSheet.tsx",
+  "src/components/shops/ShopCategoryQuickPick.tsx",
+  "src/components/shops/ShopCustomRequestSheet.tsx",
+  "src/components/shops/ShopDailyCap.tsx",
+  "src/components/shops/ShopDigitalBuy.tsx",
+  "src/components/shops/shopEditForm.tsx",
+  "src/components/shops/ShopEditNotices.tsx",
+  "src/components/shops/ShopEditPhotos.tsx",
+  "src/components/shops/ShopEditView.tsx",
+  "src/components/shops/ShopFaqs.tsx",
+  "src/components/shops/ShopFaqsEditor.tsx",
+  "src/components/shops/ShopHandoverModePicker.tsx",
+  "src/components/shops/ShopHoursFields.tsx",
+  "src/components/shops/ShopItemsList.tsx",
+  "src/components/shops/ShopItemsSection.tsx",
+  "src/components/shops/ShopItemWhere.tsx",
+  "src/components/shops/ShopNotificationsRow.tsx",
+  "src/components/shops/ShopOffersFields.tsx",
+  "src/components/shops/ShopOpenIntro.tsx",
+  "src/components/shops/ShopOrderRefundLine.tsx",
+  "src/components/shops/ShopPageLoading.tsx",
+  "src/components/shops/ShopPausedBanner.tsx",
+  "src/components/shops/ShopPauseRow.tsx",
+  "src/components/shops/ShopPermitSection.tsx",
+  "src/components/shops/ShopPickupAddressSection.tsx",
+  "src/components/shops/ShopPolicies.tsx",
+  "src/components/shops/ShopPreorderBits.tsx",
+  "src/components/shops/ShopProfile.tsx",
+  "src/components/shops/ShopReadyTapCancelPicker.tsx",
+  "src/components/shops/ShopReport.tsx",
+  "src/components/shops/ShopSetupCard.tsx",
+  "src/components/shops/shopsUi.tsx",
+  "src/pages/shops/ShopEditPage.tsx",
+  "src/pages/shops/ShopsPage.tsx",
 ];
 
 /** Exact literals that are not member-facing words, per file. */
@@ -247,6 +288,14 @@ const ALLOWED: Record<string, string[]> = {
   "src/components/RouteErrorBoundary.tsx": ["RouteErrorBoundary"],
   "src/components/ErrorBoundary.tsx": ["ErrorBoundary"],
   "src/components/SectionBoundary.tsx": ["SectionBoundary"],
+  // SHO-511: the brand name links home on a visitor's shop page; it reads the same in both languages.
+  "src/components/shops/PublicShopGuestSoon.tsx": ["Louisiana Helpr"],
+  // The time zone the refund date is read in (Intl), not words.
+  "src/components/shops/ShopOrderRefundLine.tsx": ["America/Chicago"],
+  // SHO-511: WEEKDAYS are list keys and indexes (each day shows as t("shb.day.N")); SHOPS_OPENS_SOON_BODY is the English
+  // the tests compare (the screen shows t("shb.soonBody")).
+  "src/components/shops/shopsUi.tsx": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
+    "Local shops open here soon. Until then, hire help in Jobs or buy and sell in Declutter."],
 };
 
 /**

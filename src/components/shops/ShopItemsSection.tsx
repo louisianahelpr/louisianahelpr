@@ -50,7 +50,7 @@ function ItemRow({ item, onEdit, onTakeDown, busy, editLocked }: { item: ShopIte
       <div className="min-w-0 flex-1">
         <p className="font-semibold [overflow-wrap:anywhere]">{item.title}</p>
         <p className="text-ds-11 text-muted-foreground">
-          {t(STATUS_LABEL[item.status])} · {formatItemPrice(item.price_cents)} · {shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? "Item")} · {readinessLabel(item)}
+          {t(STATUS_LABEL[item.status])} · {formatItemPrice(item.price_cents)} · {shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? t("shb.sp.item"))} · {readinessLabel(item)}
         </p>
       </div>
       <div className="flex shrink-0 gap-2">

@@ -44,6 +44,9 @@ import { useHelprSetDay } from "@/pages/jobs/appliedJobCard/steps/useHelprSetDay
 import { EmptyJobsWaysOut } from "@/pages/jobs/EmptyJobsWaysOut";
 import { enJobWorking } from "@/lib/i18n/enJobWorking";
 import { esJobWorking } from "@/lib/i18n/esJobWorking";
+// The card loads ContinueDaySheet lazily. Load its module once up front so the click test times the sheet opening,
+// not a cold transform of the sheet and its time wheel (1.3-1.6 s on CI, past findByText's 1 s).
+await import("@/components/jobs/ContinueDaySheet");
 
 afterEach(cleanup);
 

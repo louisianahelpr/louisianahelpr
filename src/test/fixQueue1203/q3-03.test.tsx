@@ -273,7 +273,7 @@ describe("Q3-03 You, profiles, settings", () => {
     const card = code("src/components/profile/TwoFactorCard.tsx");
     expect(card).toContain('t("sec.tfaNeedApp")');
     expect(card).toContain('t("sec.tfaLostPhone")');
-    expect(card).toContain("a 6-digit code from an authenticator app when you");
+    expect(card).toContain("log-in</span> with a free phone app."); // fix queue 1203 V-403: shorter card line; the app is named in sec.tfaNeedApp below
     expect(card).not.toContain("Support can remove it");
     expect(card).not.toMatch(/uppercase tracking-\[0\.06em\]/);
     expect(enAccount["sec.tfaNeedApp"]).toMatch(/Google Authenticator/);

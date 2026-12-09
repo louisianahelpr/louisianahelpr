@@ -157,7 +157,7 @@ export const enAccount = {
   "sec.2fa": "Two-step verification",
   "sec.2faErr": "We couldn't check your status.",
   "sec.2faRequired": "Required at sign-in. Lost your phone? Message us.",
-  "sec.2faOff": "Extra safety: a 6-digit code from an authenticator app when you log in. That's a free app for your phone, like Google Authenticator. Setup takes about 2 minutes.",
+  "sec.2faOff": "Safer log-in with a free phone app.",
   "sec.2fa.onToast": "Two-step is on.",
   "sec.2fa.wrongCode": "That code didn't match. Check your app and try again.",
   "sec.2fa.onTitle": "Turn on two-step?",
@@ -596,6 +596,8 @@ export const enAccount = {
   "acct.wr.footIdChecked": "This member's ID was checked by Stripe, our secure payment partner.",
   "acct.wr.footIdNot": "This member's ID has not been checked yet. ID checks are done by Stripe, our secure payment partner.",
   "acct.wr.footAbout": "Louisiana Helpr is a Louisiana app where neighbors hire each other for everyday jobs. Questions:",
+  "sec.2fa.setupTime": "Setup takes about 2 minutes.",
+  "acct.wr.shareRecord": "Share record (PDF)",
 } as const;
 
 addEnglish(enAccount);

@@ -70,8 +70,10 @@ describe("member-facing emails never split mid-word or get cut (AUD31-72)", () =
   it("the two-step line keeps 'sign-in' whole", () => {
     const card = read("src/components/profile/TwoFactorCard.tsx");
     expect(card).not.toMatch(/"[^"\n]*\bsign-in\.[^"\n]*"/);
-    // F456 (audit 11-10) reworded the not-yet-enrolled line to end in "log in." — kept whole the same way.
+    // F456 (audit 11-10) reworded the not-yet-enrolled line; it is kept whole the same way.
     expect(card.match(/<span className="whitespace-nowrap">sign-in\.<\/span>/g)?.length).toBe(1);
-    expect(card.match(/<span className="whitespace-nowrap">log in\.<\/span>/g)?.length).toBe(1);
+    // Fix queue 1203 V-403 shortened it to "Safer log-in with a free phone app."; its hyphenated "log-in" is kept whole.
+    expect(card).not.toMatch(/Safer log-in/);
+    expect(card.match(/<span className="whitespace-nowrap">log-in<\/span>/g)?.length).toBe(1);
   });
 });

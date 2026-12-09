@@ -112,8 +112,9 @@ export function TwoFactorCard() {
                   // AUD31-72: "sign-in" stays whole; at 360 it split "sign- / in.".
                   ? <>Required at <span className="whitespace-nowrap">sign-in.</span> Lost your phone? Message us.</>
                   // F456 (audit 11-10): "Authenticator code at sign-in." said the mechanism, not what it adds.
-                  // Fix queue 1203 V-403: says which app (free, on your phone) and how long setup takes.
-                  : <>Extra safety: a 6-digit code from an authenticator app when you <span className="whitespace-nowrap">log in.</span> That&rsquo;s a free app for your phone, like Google Authenticator. Setup takes about 2 minutes.</>}
+                  // Fix queue 1203 V-403: says it is a free phone app. Two lines at most in the ~130px title column at 375
+                  // (measured); the app's name and "about 2 minutes" live in the Turn on dialog.
+                  : <>Safer <span className="whitespace-nowrap">log-in</span> with a free phone app.</>}
             </p>
           )}
         </div>
@@ -301,6 +302,8 @@ function EnrollDialog({
         <DialogHero
           title={t("sec.2fa.onTitle")}
         />
+        {/* Fix queue 1203 V-403: the setup time lives here, not on the card, so the card stays short. */}
+        <p data-tfa-setup-time="" className="font-sans text-ds-13 text-center text-muted-foreground">{t("sec.2fa.setupTime")}</p>
 
         {isLoading ? (
           <Skeleton className="h-44 rounded-ds-md" />

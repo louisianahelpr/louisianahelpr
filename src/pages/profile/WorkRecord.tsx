@@ -445,7 +445,7 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
             {/* Fix queue 1203 V-423: with no record yet the way to share stays in sight, turned off, and says when it opens. */}
             {data.completedJobs.length === 0 && (
               <div data-print-hide data-work-record-share-later="" className="flex flex-col items-center gap-2">
-                <Button type="button" variant="outline" size="md" disabled className="w-full sm:w-auto"><Share2 className="w-4 h-4" />Share record (PDF)</Button>
+                <Button type="button" variant="outline" size="md" disabled className="w-full sm:w-auto"><Share2 className="w-4 h-4" />{wordInLang("acct.wr.shareRecord", "Share record (PDF)")}</Button>
                 <p className="font-sans text-ds-13 text-center text-muted-foreground">{wordInLang("acct.wr.shareLater", "You can share or print this record after your first completed job.")}</p>
               </div>
             )}
@@ -472,7 +472,7 @@ const WorkRecord = ({ onBack }: { onBack?: () => void }) => {
                 ) : (
                   <Share2 className="w-4 h-4" />
                 )}
-                {isSharing ? "Preparing record\u2026" : "Share record (PDF)"}
+                {isSharing ? "Preparing record\u2026" : wordInLang("acct.wr.shareRecord", "Share record (PDF)")}
               </Button>
               {canPrintDocument && (
                 <Button

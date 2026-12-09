@@ -41,14 +41,23 @@ describe("Q3-45", () => {
     expect(code("src/pages/profile/SavedSearchesTab.tsx")).toContain('body={t("ss.emptyBody")}');
   });
 
-  it("V-403: two-step says which app and how long setup takes, and shows a gray Off pill while it is off", () => {
-    expect(enAccount["sec.2faOff"]).toContain("free app for your phone, like Google Authenticator");
-    expect(enAccount["sec.2faOff"]).toContain("about 2 minutes");
-    expect(esAccount["sec.2faOff"]).toContain("Google Authenticator");
+  it("V-403: two-step says it is a free phone app, the Turn on dialog says how long setup takes, and a gray Off pill shows while it is off", () => {
+    // Review V-403: the card line stays short (measured 2 lines in the ~130px EN / ~100px ES column at 375).
+    expect(enAccount["sec.2faOff"]).toBe("Safer log-in with a free phone app.");
+    expect(esAccount["sec.2faOff"]).toBe("Más seguridad con app gratis.");
+    for (const line of [enAccount["sec.2faOff"], esAccount["sec.2faOff"]]) {
+      expect(line.length).toBeLessThanOrEqual(36);
+      expect(line).not.toMatch(/minut/);
+    }
+    expect(enAccount["sec.2fa.setupTime"]).toBe("Setup takes about 2 minutes.");
+    expect(esAccount["sec.2fa.setupTime"]).toBe("Se configura en unos 2 minutos.");
+    expect(enAccount["sec.tfaNeedApp"]).toContain("Google Authenticator");
     expect(enAccount["sec.off"]).toBe("Off");
-    expect(esAccount["sec.off"]).toBeTruthy();
+    expect(esAccount["sec.off"]).toBe("Apagada");
     const card = code("src/components/profile/TwoFactorCard.tsx");
-    expect(card).toContain("like Google Authenticator. Setup takes about 2 minutes.");
+    expect(card).toContain('Safer <span className="whitespace-nowrap">log-in</span> with a free phone app.');
+    expect(card).not.toContain("Setup takes about 2 minutes.");
+    expect(card).toMatch(/<DialogHero\s+title=\{t\("sec\.2fa\.onTitle"\)\}\s*\/>[^<]*<p data-tfa-setup-time=""[^>]*>\{t\("sec\.2fa\.setupTime"\)\}<\/p>/);
     expect(card).toMatch(/!isLoading && !isError && !verified && \(\s*<span data-two-factor-off=""[^>]*bg-muted text-muted-foreground[^>]*>\s*\{t\("sec\.off"\)\}/);
   });
 
@@ -76,9 +85,14 @@ describe("Q3-45", () => {
     const at = src.indexOf('data-work-record-share-later=""');
     expect(at).toBeGreaterThan(0);
     const block = src.slice(src.lastIndexOf("data.completedJobs.length === 0 && (", at), at + 600);
-    expect(block).toMatch(/<Button[^>]*\bdisabled\b[^>]*>.*Share record \(PDF\)<\/Button>/);
+    expect(block).toMatch(/<Button[^>]*\bdisabled\b[^>]*>.*\{wordInLang\("acct\.wr\.shareRecord", "Share record \(PDF\)"\)\}<\/Button>/);
     expect(block).toContain('wordInLang("acct.wr.shareLater"');
     expect(esAccount["acct.wr.shareLater"]).toBeTruthy();
+    // Review V-423: both Share record buttons read the member's language.
+    expect(src).not.toMatch(/"Share record \(PDF\)"\}/);
+    expect(src.match(/wordInLang\("acct\.wr\.shareRecord", "Share record \(PDF\)"\)/g)?.length).toBe(2);
+    expect(enAccount["acct.wr.shareRecord"]).toBe("Share record (PDF)");
+    expect(esAccount["acct.wr.shareRecord"]).toBe("Compartir registro (PDF)");
   });
 
   it("V-425: the footer explains Stripe and Louisiana Helpr in plain words at 13px, on screen and in the PDF", () => {

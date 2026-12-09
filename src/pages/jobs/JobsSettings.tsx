@@ -8,6 +8,8 @@ import "@/lib/i18n/enJobsSettings";
 import { useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import { wrappedSeasonLabel } from "@/lib/format";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { afterAJobRowDesc, type AfterAJobFields } from "./afterAJobRowDesc";
 
 /** The group heads' keys, in JOBS_SETTINGS_GROUPS order. */
 const GROUP_KEYS: MsgKey[] = ["jset.group.both", "jset.group.post", "jset.group.work"];
@@ -23,9 +25,12 @@ export default function JobsSettings() {
   // FTU-0629: the Wrapped row says the screen's own title for this season (TAB_TITLES.wrapped), in the member's language.
   const season = wrappedSeasonLabel();
   const wrappedLabel = t(season.isYearEnd ? "jset.wrapped.label" : "jset.wrapped.labelSoFar", { year: season.year });
+  // JOB-393: the "After a job" row states the saved tip and approval settings, from the cached own profile.
+  const { profile } = useCurrentUser();
+  const afterAJob = afterAJobRowDesc(profile as AfterAJobFields | null, t);
   const groups = JOBS_SETTINGS_GROUPS.map((g, gi) => ({
     title: t(GROUP_KEYS[gi]),
-    items: g.items.filter((i) => instantBookOn || i.key !== "instant-book").map((i) => ({ ...i, label: i.key === "wrapped" ? wrappedLabel : t(`jset.${i.key}.label` as MsgKey), desc: t(`jset.${i.key}.desc` as MsgKey) })),
+    items: g.items.filter((i) => instantBookOn || i.key !== "instant-book").map((i) => ({ ...i, label: i.key === "wrapped" ? wrappedLabel : t(`jset.${i.key}.label` as MsgKey), desc: i.key === "auto-tip" ? afterAJob : t(`jset.${i.key}.desc` as MsgKey) })),
   }));
   return (
     <AppPage title={t("jobs.settings")} backTo="/jobs?tab=posted">

@@ -32,4 +32,9 @@ export const esJobsSettings: Record<keyof typeof enJobsSettings, string> = {
   "jset.wrapped.desc": "Su año en Helpr: trabajos, ganancias y reseñas",
   "jset.group.both": "Todos sus trabajos",
   "jset.intro": "Herramientas para los trabajos que publica y los que hace. Todo es opcional.",
+  "jset.auto-tip.tipOff": "Sin propina automática",
+  "jset.auto-tip.tipPercent": "Propina automática de {n}%",
+  "jset.auto-tip.tipFixed": "Propina automática de ${n}",
+  "jset.auto-tip.approveOn": "Aprobamos por usted los trabajos terminados",
+  "jset.auto-tip.approveOff": "Usted aprueba cada trabajo terminado",
 };

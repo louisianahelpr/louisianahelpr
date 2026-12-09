@@ -42,6 +42,12 @@ export const enJobsSettings = {
   "jset.group.both": "All your jobs",
   // FTU-0628 (fix queue 12-03 Q3-23): one line under the title says what the page is for.
   "jset.intro": "Tools for the jobs you post and the jobs you do. All optional.",
+  // JOB-393 (fix queue 12-03 Q3-06): the "After a job" row states the saved settings (afterAJobRowDesc.ts).
+  "jset.auto-tip.tipOff": "No automatic tip",
+  "jset.auto-tip.tipPercent": "Automatic tip {n}%",
+  "jset.auto-tip.tipFixed": "Automatic tip ${n}",
+  "jset.auto-tip.approveOn": "We approve finished jobs for you",
+  "jset.auto-tip.approveOff": "You approve each finished job",
 } as const;
 
 addEnglish(enJobsSettings);

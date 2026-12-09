@@ -32,7 +32,8 @@ vi.mock("@/lib/identityCheck", () => ({
   useMyIdentityProfile: () => ({ idv_status: S.needsId ? null : "verified", is_seed: false }),
   openIdentityCheckOrSay: (...a: unknown[]) => S.openId(...a),
 }));
-vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => false }));
+vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => false, usePayoutSetupBlock: () => null }));
+vi.mock("@/hooks/usePayoutSetupHireAllowed", () => ({ usePayoutSetupHireStatus: () => ({ settled: true }) }));
 vi.mock("@/hooks/useStartPayoutSetup", () => ({ useStartPayoutSetup: () => ({ start: vi.fn(), loading: false }) }));
 
 function chain() {

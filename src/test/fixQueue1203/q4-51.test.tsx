@@ -63,7 +63,7 @@ import { ComingUpCta } from "@/pages/home/homeDashboard/ComingUpCta";
 import { QuickReplies } from "@/components/QuickReplies";
 import ReportDialog from "@/components/ReportDialog";
 import { guestReturnPath } from "@/lib/jobIntent";
-import { enCore } from "@/lib/i18n/enCore";
+import { enScreens } from "@/lib/i18n/enScreens";
 import { es } from "@/lib/i18n/es";
 
 afterEach(cleanup);
@@ -205,7 +205,7 @@ describe("FTU-1129 FTU-0181: the offline banner is readable and says sends fail"
     expect(banner).toContain('"text-ds-13 font-medium py-2');
     expect(banner).not.toContain("text-ds-11 font-normal");
     expect(banner).toContain('wordInLang("offline.banner",');
-    expect(enCore["offline.banner"]).toBe("You’re offline. Anything you send or post won’t go through until you reconnect.");
+    expect(enScreens["offline.banner"]).toBe("You’re offline. Anything you send or post won’t go through until you reconnect.");
     expect(es["offline.banner"]).toBe("Sin conexión. Lo que envíe o publique no se mandará hasta que se reconecte.");
   });
 });

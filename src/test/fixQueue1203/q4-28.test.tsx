@@ -50,7 +50,6 @@ import FaqRow from "@/components/marketing/FaqRow";
 import { helpAnswerTextLinks as helpAnswerLinks } from "@/pages/info/helpCenter/helpAnswerLinks";
 import { FAQ_SECTIONS } from "@/pages/info/helpCenter/helpCenterContent";
 import { FAQ_SECTIONS_ES } from "@/pages/info/helpCenter/helpCenterContentEs";
-import { enCore } from "@/lib/i18n/enCore";
 import { enScreens } from "@/lib/i18n/enScreens";
 import { enPublic } from "@/lib/i18n/enPublic";
 import { es } from "@/lib/i18n/es";
@@ -228,7 +227,7 @@ describe("Q4-28: loading, banners, the ID line and legal rows", () => {
     cleanup();
     render(<ErrorBoundary resetKey="/x"><Boom /></ErrorBoundary>);
     expect(screen.getByText("Try again. We’ve logged it.")).toBeInTheDocument();
-    for (const words of [enCore["core.errStateBody"], enScreens["crash.routedBody"]]) {
+    for (const words of [enScreens["core.errStateBody"], enScreens["crash.routedBody"]]) {
       expect(words).not.toMatch(/—|\bTap\b|hiccup|sideways|'/);
     }
     expect(es["core.errStateBody"]).toBe("Intente de nuevo. Si sigue pasando, el problema es nuestro.");

@@ -476,8 +476,6 @@ export const es: Record<MsgKey, string> = {
   "soon.full": "Muy pronto",
   "next.lead": "Siguiente: {step}",
   "core.notNow": "Ahora no",
-  "home.stuckTitle": "No pudimos cargar su Inicio.",
-  "home.stuckBody": "Toque Intentar de nuevo. Si sigue igual, el problema es nuestro, no suyo.",
   "core.tryAgain": "Intentar de nuevo",
   "core.skipToContent": "Ir al contenido",
   "lock.title": "Louisiana Helpr está bloqueado",

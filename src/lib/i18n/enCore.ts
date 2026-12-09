@@ -78,9 +78,6 @@ export const enCore = {
   "next.lead": "Next: {step}",
   // The shared confirm sheet's default way out (DeclutterConfirmSheet), on every Declutter screen.
   "core.notNow": "Not now",
-  // Home's route skeleton when the page never arrives (design audit area 02 #1): drawn before Home's chunk, so boot words.
-  "home.stuckTitle": "We couldn't load your Home.",
-  "home.stuckBody": "Tap Try again. If it sticks, our end is having a hiccup, not yours.",
   "core.tryAgain": "Try again",
   "core.skipToContent": "Skip to content", // audit 11-30 High #1: App.tsx's keyboard skip link
   // App lock and update-required covers (FTU-1582, FTU-1139, FTU-1583): boot words, both covers can be React's first screen.
@@ -112,11 +109,6 @@ export const enCore = {
   "jobs.cap.working": "Jobs you applied to or are doing",
   // Fix queue Q3-16 FTU-1705: the Inbox icon's name when only notifications are unread (it opens that tab).
   "inbox.unreadNotifs": "{name}, {n} unread notifications",
-  // FTU-1606: the route error card (RouteErrorBoundary, on the boot path) after Try again crashed again, and its way to a person.
-  "core.reloadPage": "Reload page",
-  "core.stillStuck": "Still stuck? Tell us what happened",
-  // FTU-1609: ErrorState's default line, one plain voice for every failed load.
-  "core.errStateBody": "Try again. If it keeps happening, it’s on our end.",
   // FTU-1128 / FTU-0091: every route skeleton's slow and stuck words (RouteWaitNotice). Slow is not broken.
   "route.slow": "Still loading… slow connection?",
   "route.offlineTitle": "You're offline.",
@@ -125,7 +117,4 @@ export const enCore = {
   "home.tooLong": "Home is taking too long to load.",
   "update.contactSupport": "Contact support", // FTU-1624: the forced-update screen's way to a person (a mailto does nothing in the app)
   "update.forSupport": "For support: {diagnosis}", // FTU-1138: says who the build line is for
-  "offline.banner": "You’re offline. Anything you send or post won’t go through until you reconnect.", // FTU-1129: the offline banner says sends fail too (there is no offline queue)
-  "safety.inDanger": "In danger right now?", // FTU-0930: Report someone and the threat report reasons
-  "safety.call911First": "Call 911 first.", // FTU-0930
 } as const;

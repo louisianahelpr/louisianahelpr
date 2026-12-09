@@ -1323,25 +1323,12 @@ serve(async (req) => {
       const helperFeePercent = isPosterFee ? 0 : HELPR_FLAT_FEE_PERCENT;
       const onboardingFeeCents = settings.onboarding_fee_cents; // NOT NULL DEFAULT 200 in schema
 
-      // Check if the poster owes the one-time onboarding fee (first job post).
-      // Owner, 2026-10-11: the poster's tier no longer prices anything at
-      // checkout (posters pay no platform percentage on any tier; the service
-      // fee is Stripe's card cost only, `posterCardCostFeeCents`), so the
-      // tier columns are not read here any more.
-      const { data: posterProfile, error: posterProfileErr } = await supabaseAdmin
-        .from("profiles")
-        .select("onboarding_fee_paid")
-        .eq("user_id", user.id)
-        .single();
-      if (posterProfileErr) {
-        // Don't fail the charge, but make the failure findable, never silent.
-        // Critically, only bill the one-time onboarding fee when we can PROVE
-        // it's unpaid: a read failure leaves posterProfile null, so guarding on
-        // `!!posterProfile` prevents re-charging onboarding to someone who
-        // already paid it.
-        console.error(`[create-payment] poster profile read failed — skipping onboarding charge:`, posterProfileErr);
-      }
-      const owesOnboardingFee = !!posterProfile && !posterProfile.onboarding_fee_paid && onboardingFeeCents > 0;
+      // Owner 2026-12-09 ~4:20 PM: "Posters don't pay a fee... the fee would come out of the helpr's payout."
+      // A poster's checkout is the job price (plus any sales tax) and nothing else: no service fee, no card fee and
+      // NO one-time setup fee. The $2 setup fee is taken from the Helpr's first payout (release-payout, on
+      // profiles.onboarding_fee_paid), never charged to a poster here. Before this, a first-time poster's checkout
+      // carried a "One-time account setup" line (6 jobs on prod, the last 2026-10-30; those rows are left as they are).
+      const owesOnboardingFee = false as boolean;
       // Stamped on the job (platform_fee_percent, the poster-side column) and
       // on the PaymentIntent metadata, so the row records which pricing it was
       // charged under: 0 = card cost only (owner, 2026-10-11).

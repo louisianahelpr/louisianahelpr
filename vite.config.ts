@@ -3,6 +3,7 @@ import { entryBootPreloads, trimEntryRouteDeps, trimLoadedDeps, type EntryRouteB
 import { stripHtmlComments } from "./scripts/perf/stripHtmlComments.mjs";
 import { PRICE_FEED_FILE, buildPriceFeed } from "./scripts/lib/giftGuidePriceFeed.mjs";
 import { buildLiveData } from "./scripts/lib/giftGuideLiveData.mjs";
+import { APP_DROPPED_GUIDE_DIRS, APP_GUIDE_PHOTO_MODULE_RE, absoluteGuidePhotos } from "./scripts/lib/appGuidePhotos.mjs";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { createRequire } from "module";
@@ -441,6 +442,18 @@ export default defineConfig(({ mode, command }) => ({
       apply: "build",
       closeBundle() {
         rmSync(path.resolve(__dirname, "dist/ota"), { recursive: true, force: true });
+        // FTU-1577: the guide photo folders (cutouts alone are 123 MB) made the App Store download ~190 MB.
+        // The app reads them from the live site instead (ios-guide-photos-from-site below).
+        for (const dir of APP_DROPPED_GUIDE_DIRS) rmSync(path.resolve(__dirname, "dist", dir), { recursive: true, force: true });
+      },
+    } satisfies Plugin,
+    isCapacitorBuild && {
+      name: "ios-guide-photos-from-site",
+      enforce: "pre",
+      transform(code, id) {
+        if (!APP_GUIDE_PHOTO_MODULE_RE.test(id.split("?")[0])) return null;
+        const out = absoluteGuidePhotos(code);
+        return out === code ? null : { code: out, map: null };
       },
     } satisfies Plugin,
     !isCapacitorBuild && {

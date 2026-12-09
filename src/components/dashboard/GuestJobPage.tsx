@@ -24,8 +24,6 @@ export function GuestJobPage({ job, onSignUp, onBrowse }: {
   job: GuestJob;
   /** Sign up carrying this job (signupUrlFor(`/jobs/<id>`)), so the job is waiting after sign-up. */
   onSignUp: (jobId: string) => void;
-  /** A member logs in and comes back to this job (guestLogInUrl). */
-  onLogIn?: (jobId: string) => void;
   /** The public Browse list. */
   onBrowse: () => void;
 }) {

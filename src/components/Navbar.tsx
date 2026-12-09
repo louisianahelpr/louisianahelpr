@@ -16,6 +16,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import { useLanguage } from "@/lib/i18n/language";
 import { isNativePlatform } from "@/lib/nativeInit";
 import { giveawayLinkShows } from "@/components/giftGuidesPromoGate";
+import { guestReturnPath, loginUrlFor, signupUrlFor } from "@/lib/jobIntent";
 
 // FTU-0066: the English / Español switch in the guest bar too, so a Spanish reader does not have to scroll to the
 // footer. Lazy, as in Footer, so it stays off the landing's first paint.
@@ -106,6 +107,8 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
   // native + narrow viewports, so this only suppresses the genuine overlap.
   const isWebDesktop = useIsWebDesktop();
   const location = useLocation();
+  // FTU-0146: on a job, item or other guest content page, Log in and Join come back to it.
+  const guestBack = guestReturnPath(location.pathname, location.search);
   const railOwnsNav = isWebDesktop && !!user && isDesktopRailRoute(location.pathname);
   // Phone polish audit 1125 #5 (owner 11-25: "polish the signed out and in version on phones"): a signed-out phone had
   // TWO headers on every gift guides page (this bar, fixed, over the guides' own "← Gift guides ≡" row). Up to 767px on
@@ -346,7 +349,7 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
               className="hidden md:inline-flex rounded-full px-3 btn-press transition-colors duration-200 hover:text-[hsl(var(--bark))]"
             >
               <Link
-                to="/login"
+                to={guestBack ? loginUrlFor(guestBack) : "/login"}
                 onMouseEnter={() => prefetchRoute("/login")}
                 onFocus={() => prefetchRoute("/login")}
               >
@@ -366,7 +369,7 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
               style={{ color: "hsl(var(--parchment))" }}
             >
               <Link
-                to="/signup"
+                to={guestBack ? signupUrlFor(guestBack) : "/signup"}
                 onMouseEnter={() => prefetchRoute("/signup")}
                 onFocus={() => prefetchRoute("/signup")}
               >

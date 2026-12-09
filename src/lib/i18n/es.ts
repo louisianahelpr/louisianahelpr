@@ -1014,4 +1014,9 @@ export const es: Record<MsgKey, string> = {
   "inbox.unreadNotifs": "{name}, {n} notificaciones sin leer",
   // FTU-0292.
   "postJob.finishLine": "Aquí está la publicación que empezó. Revísela, vuelva a agregar sus fotos si tenía, y luego siga al pago.",
+  "update.contactSupport": "Contactar a soporte",
+  "update.forSupport": "Para soporte: {diagnosis}",
+  "offline.banner": "Sin conexión. Lo que envíe o publique no se mandará hasta que se reconecte.",
+  "safety.inDanger": "¿Está en peligro ahora mismo?",
+  "safety.call911First": "Llame al 911 primero.",
 };

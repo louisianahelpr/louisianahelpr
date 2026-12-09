@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { Plus, Settings } from "lucide-react";
 import { DOCK_COUNTED_SECTIONS, mineToDoCount, type SectionMineMenu } from "./sectionMine";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import HelprMark from "@/components/HelprMark";
 import { UserAvatar } from "@/components/UserAvatar";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -22,6 +22,7 @@ import { report } from "@/lib/errorLogger";
 import { hasPersistedAuthToken } from "@/lib/persistedAuthToken";
 import { useGuestPublicFrame } from "@/hooks/useGuestPublicFrame";
 import { GuestAuthActions } from "@/pages/home/GuestAuthActions";
+import { signupUrlFor } from "@/lib/jobIntent";
 
 // "My Declutter" (etc.) loads on the photo's first tap, never on the first screen.
 const MySectionSheet = lazy(() => import("./MySectionSheet"));
@@ -156,6 +157,7 @@ export function AppTopBar({
   subtitle?: ReactNode;
 }) {
   const navigate = useNavigate();
+  const routeAt = useLocation();
   const { user, profile } = useCurrentUser();
   // Audit 11-21 (P8): every section screen remembers itself for /explore (members per account, guests per device).
   useEffect(() => { if (section) writeLastSection(user?.id, section); }, [user?.id, section]);
@@ -208,7 +210,8 @@ export function AppTopBar({
           start never flashes them. */}
       {guestBar && (
         <div className="flex items-center" data-testid="top-bar-guest">
-          <GuestAuthActions onSignup={() => navigate("/signup")} />
+          {/* FTU-0146: Join comes back to the page the guest was reading. */}
+          <GuestAuthActions onSignup={() => navigate(signupUrlFor(routeAt.pathname + routeAt.search))} />
         </div>
       )}
       {user && !isWebDesktop && showProfile && (
@@ -217,7 +220,7 @@ export function AppTopBar({
           variant="ghost"
           size="iconCompact"
           // The initials the photo shows when it has no picture are part of the name (axe label-content-name-mismatch, WCAG 2.5.3).
-          aria-label={avatarButtonLabel(mine ? (mineToDo > 0 ? `${mine.title}, ${mineToDo} to do` : mine.title) : tr("nav.profile"), profile?.full_name)}
+          aria-label={avatarButtonLabel(mine ? (mineToDo > 0 ? `${mine.title}, ${mineToDo} to do` : mine.title) : tr("nav.you"), profile?.full_name)}
           {...(mine ? { "aria-haspopup": "dialog" as const, "aria-expanded": mineOpen } : {})}
           data-testid="top-bar-profile"
           onClick={() => { if (mine) { setMineAsked(true); setMineOpen(true); } else navigate("/profile"); }}

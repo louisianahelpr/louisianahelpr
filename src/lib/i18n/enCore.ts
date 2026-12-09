@@ -117,4 +117,9 @@ export const enCore = {
   "core.stillStuck": "Still stuck? Tell us what happened",
   // FTU-1609: ErrorState's default line, one plain voice for every failed load.
   "core.errStateBody": "Try again. If it keeps happening, it’s on our end.",
+  "update.contactSupport": "Contact support", // FTU-1624: the forced-update screen's way to a person (a mailto does nothing in the app)
+  "update.forSupport": "For support: {diagnosis}", // FTU-1138: says who the build line is for
+  "offline.banner": "You’re offline. Anything you send or post won’t go through until you reconnect.", // FTU-1129: the offline banner says sends fail too (there is no offline queue)
+  "safety.inDanger": "In danger right now?", // FTU-0930: Report someone and the threat report reasons
+  "safety.call911First": "Call 911 first.", // FTU-0930
 } as const;

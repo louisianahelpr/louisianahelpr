@@ -271,9 +271,9 @@ const AnimatedRoutes = forwardRef<HTMLDivElement>((_props, _ref) => {
       <Route path="/tips/:tipId" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute><TipMoment /></ProtectedRoute>)}</RouteErrorBoundary>} />
       <Route path="/quotes/send/:id" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute fullProfile><SendQuotePage /></ProtectedRoute>)}</RouteErrorBoundary>} />
       <Route path="/shops" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute><ShopsPage /></ProtectedRoute>)}</RouteErrorBoundary>} />
-      <Route path="/shops/mine" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute fullProfile><ShopEditPage /></ProtectedRoute>)}</RouteErrorBoundary>} />
+      <Route path="/shops/mine" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute><ShopEditPage /></ProtectedRoute>)}</RouteErrorBoundary>} />
       <Route path="/shops/orders" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute><ShopOrdersPage /></ProtectedRoute>)}</RouteErrorBoundary>} />
-      <Route path="/shops/dashboard" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute fullProfile><ShopDashboardPage /></ProtectedRoute>)}</RouteErrorBoundary>} />
+      <Route path="/shops/dashboard" element={<RouteErrorBoundary>{routeEl(<ProtectedRoute><ShopDashboardPage /></ProtectedRoute>)}</RouteErrorBoundary>} />
       {/* SH2b (owner 2026-10-19): a shop page is open to anyone with the link;
           ShopPage picks the full or the public view. noindex via api/share.ts. */}
       <Route path="/shops/:id" element={<RouteErrorBoundary>{routeEl(<ShopPage />)}</RouteErrorBoundary>} />

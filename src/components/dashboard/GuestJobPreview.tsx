@@ -138,8 +138,6 @@ export function GuestJobPreview({ job, onClose, onSignUp }: {
   onClose: () => void;
   /** Sign up carrying this job (signupUrlFor(`/jobs/<id>`)), so the job is waiting after sign-up. */
   onSignUp: (jobId: string) => void;
-  /** F268a: a member opening a shared link logs in and comes back to the job (guestLogInUrl). */
-  onLogIn?: (jobId: string) => void;
 }) {
   // FTU-1691: a guest loses the platform setup fee from the take-home, the same figure they see after joining (useJobTakeHomeFeeDollars).
   const facts = guestJobFacts(job, useJobTakeHomeFeeDollars());

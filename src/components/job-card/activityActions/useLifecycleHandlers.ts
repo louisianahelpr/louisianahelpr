@@ -461,13 +461,13 @@ export function createLifecycleHandlers(deps: LifecycleHandlersDeps) {
       hapticSuccess();
       confirmConsequential(
         legacyBanned
-          ? "No-show reported — this Helpr has been banned for repeated no-shows."
+          ? "No-show reported. This Helpr has been banned for repeated no-shows."
           : restricted
-            ? `No-show reported — the Helpr is restricted for 7 days while Helpr support reviews it. ${NO_SHOW_NEXT}`
-            : `No-show reported — the Helpr has been warned. ${NO_SHOW_NEXT}`,
+            ? `No-show reported. The Helpr is restricted for 7 days while Helpr support reviews it. ${NO_SHOW_NEXT}`
+            : `No-show reported. The Helpr has been warned. ${NO_SHOW_NEXT}`,
       );
       refresh();
-    } catch (err) { report(err, { tags: { area: "activity", op: "reportNoShow" } }); hapticError(); toast.error("We couldn't report the no-show just now — please try again."); }
+    } catch (err) { report(err, { tags: { area: "activity", op: "reportNoShow" } }); hapticError(); toast.error("We couldn't report the no-show just now. Please try again."); }
     finally { setReportingNoShow(false); setNoShowJobId(null); }
   };
 

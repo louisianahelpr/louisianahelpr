@@ -17,8 +17,13 @@
  *
  * F193 (edge part): the edge functions' member notices call the people who step in "our team" (was "Helpr support").
  * One title stays: "Helpr support approved your job" is matched by text in jobs_notice_email_type (20261108214605).
- * FTU-0391 (12-5): the job dispute's 72-hour notice names "Helpr support", the name DisputeDialog uses for who decides,
- * so those two literals (and only those) replace F193's "our team" there.
+ * FTU-0391 (12-5, review 12-9): DELIBERATE TWO NAMES, one per job. Who DECIDES a job dispute or refund is "Helpr support"
+ * everywhere a member reads it (DisputeDialog, the decision card, the 72-hour sweep auto-resolve-disputes, the
+ * dispute-answer notice in notification-templates, open_dispute_as's revision-deadline notices, the refund screens).
+ * Every other edge notice where staff look at or step into something (auto-release-payment's "reaching out",
+ * create-payment's approvals) keeps F193's "our team". The F193 test below holds both halves: the dispute notices
+ * say "Helpr support" and never "our team"; outside them "Helpr support" stays out of member notices.
+ * @mutate supabase/functions/_shared/notification-templates.ts | Next: Helpr support decides; nothing for you to do.` | Next: our team decides; nothing for you to do.`
  * @mutate supabase/functions/auto-resolve-disputes/index.ts | so Helpr support will decide it. | so our team will decide it.
  * @mutate supabase/functions/auto-release-payment/index.ts | so our team is reaching out to them. | so Helpr support is reaching out to them.
  * F195: "confirm completion to release payment" is gone from both marked-done notices.
@@ -42,7 +47,7 @@
  * @mutate supabase/migrations/20261207110215_declutter_check_alerts_open_admin_declutter.sql | 'Our automatic check flagged "%s" (%s). Our team will look at it before you''re paid.' | 'Our automatic check flagged "%s" (%s). Someone from Louisiana Helpr will look at it before you''re paid.'
  * F177 (moved from Builder 4, lead 11-09): the dispute and warning notices say "our team", never "an admin"
  * (20261109215021; proof src/test/pglite/noticesOurTeamNoStrike.pglite.mjs).
- * @mutate supabase/migrations/20261110205345_push_titles_fit_lock_screen.sql | add your side so our team hears it.' | add your side so an admin hears it.'
+ * @mutate supabase/migrations/20261209104937_revision_deadline_notice_helpr_support.sql | add your side so our team hears it.' | add your side so an admin hears it.'
  * F176: the trigger's "Job cancelled" notice says who cancelled; "You don't owe anything" only when the poster did, never
  * on a dispute decision (it can bill an at-fault Helpr) or an admin's cancel (20261109231855; behaviour proof, every
  * branch single + crew, src/test/pglite/jobCancelNoticeSaysWho.pglite.mjs, --before red).
@@ -105,7 +110,7 @@ describe("F193/F195/F196/F202/F203: the edge functions' member notices (Part 3)"
     '"Helpr support will decide this dispute"',
     '`The dispute on "${job.title}" wasn\'t settled within 72 hours, so Helpr support will decide it. The payment stays on hold until then.`',
   ]);
-  it("F193: no member notice says 'Helpr support' except the email-matched title and FTU-0391's dispute notice", () => {
+  it("F193 + FTU-0391: dispute notices name 'Helpr support'; no other member notice does except the email-matched title", () => {
     const hits: string[] = [];
     let n = 0;
     for (const f of FILES) {
@@ -118,6 +123,13 @@ describe("F193/F195/F196/F202/F203: the edge functions' member notices (Part 3)"
     expect(hits).toEqual([]);
     expect(edge("auto-resolve-disputes/index.ts")).toContain('title: "Helpr support will decide this dispute"');
     expect(edge("auto-resolve-disputes/index.ts")).not.toMatch(/our team will decide/i);
+    // FTU-0391: the dispute-answer notice (a ternary, so literals() above does not see it) names the same decider.
+    const tpl = edge("_shared/notification-templates.ts");
+    const answer = tpl.slice(tpl.indexOf("  dispute_response: {"), tpl.indexOf("\n  },", tpl.indexOf("  dispute_response: {")));
+    expect(answer.length).toBeGreaterThan(400);
+    expect(answer).toContain("Next: Helpr support decides; nothing for you to do.`");
+    expect(answer).toContain("mark it resolved or ask Helpr support to step in.`");
+    expect(answer).not.toMatch(/our team/i);
   });
 
   it("F195: neither marked-done notice says 'confirm completion to release payment'", () => {

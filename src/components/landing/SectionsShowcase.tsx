@@ -204,7 +204,7 @@ const MONEY_STEPS: { title: string; body: string; key: string }[] = [
   {
     key: "step3",
     title: "Approved, then released",
-    body: `The person hiring approves the work or asks for a change. If they haven’t answered in ${APPROVAL_WINDOW_HOURS} hours, a real person on our team steps in.`,
+    body: `The person hiring approves the work or asks for a change. If they haven’t answered in ${APPROVAL_WINDOW_HOURS} hours, a real person from Helpr support steps in.`,
   },
 ];
 

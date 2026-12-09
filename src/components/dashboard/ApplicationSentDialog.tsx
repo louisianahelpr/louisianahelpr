@@ -4,6 +4,7 @@ import { seriesSummary } from "@/lib/format";
 import type { EnrichedJob } from "@/components/dashboard/types";
 import { JobPriceTakeHome } from "@/components/dashboard/helprTakeHome";
 import { STANDARD_PAYOUT_PHRASE } from "../../../supabase/functions/_shared/escrowTiming";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /** What the pop-up reports: the job, and whether the server held the note back. The
  *  poster's name and the job's date are optional: each step leaves out what it lacks. */
@@ -62,8 +63,8 @@ export function ApplicationSentDialog({
       steps={[
         { key: "applied", label: "You applied", detail: "Today", state: "done" },
         { key: "pick", label: `${who} picks a Helpr`, detail: "We'll let you know if you're picked", state: "now" },
-        // FTU-0350 / FTU-1744: being picked is an offer you accept, then the day-before confirm (JOB-LIFECYCLE owner answer 1; its deadline lives in confirmDeadline.ts, so no hour is typed here). The address comes after you accept (Q4-06).
-        { key: "picked", label: name ? `If ${name} picks you` : "If you're picked", detail: "You get an offer to accept in Jobs > Working. Once you accept, you get the street address and can message them. Then confirm you'll be there when we ask, the day before.", state: "later" },
+        // FTU-0350 / FTU-1744: being picked is an offer you accept, then the day-before confirm (JOB-LIFECYCLE owner answer 1; its deadline lives in confirmDeadline.ts, so no hour is typed here). Message opens with the offer, before accepting (JOB-LIFECYCLE rows 3, 79-80); the address comes after you accept (Q4-06).
+        { key: "picked", label: name ? `If ${name} picks you` : "If you're picked", detail: wordInLang("jh.q332.pickedDetail", "You get an offer to accept in Jobs > Working, and you can message them. Once you accept, you get the street address. Then confirm you'll be there when we ask, the day before."), state: "later" },
         {
           key: "do",
           label: doLabel(sent),

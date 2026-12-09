@@ -54,9 +54,10 @@ export function JobHelprsChip({
   /**
    * FTU-0360 (fix queue 1203): the Browse card's figure is one person's share on a crew, so the chip adds
    * "pay is per person" (the same words as the job sheet's Helprs tile). Only where the card shows that share
-   * (JobPrice divides by the crew size unless it shows the poster's whole budget). Shown from 400px up, where the
-   * one-line row has room (the same width the Recurring chip waits for); below that a short visible
-   * " · each" says it (Q3-32 review: at 375 "$45 👥 3" had no unit). A screen reader always hears the full words.
+   * (JobPrice divides by the crew size unless it shows the poster's whole budget). The full words show from sm (640px)
+   * up only: at 414/430 a crew card that also repeats has the Recurring chip in the same one-line row, and ~110px more
+   * would push the city and time past the clipped edge (Q3-32 review 12-9). Below sm a short visible " · each" says it
+   * (at 375 "$45 👥 3" had no unit). A screen reader always hears the full words.
    */
   perPerson?: boolean;
   /** Gap + any outer margin. Supplied by the row so it matches its siblings. */
@@ -86,10 +87,10 @@ export function JobHelprsChip({
       )}
       {perPerson && count > 1 && (
         <>
-          <span data-crew-pay-each="" aria-hidden="true" className="font-sans [@media(min-width:400px)]:hidden">
+          <span data-crew-pay-each="" aria-hidden="true" className="font-sans sm:hidden">
             {` · ${wordInLang("jh.pay.each", "each")}`}
           </span>
-          <span data-crew-pay-per-person="" className="font-sans sr-only [@media(min-width:400px)]:not-sr-only">
+          <span data-crew-pay-per-person="" className="font-sans sr-only sm:not-sr-only">
             {` · ${wordInLang("jh.pay.perPerson", "pay is per person")}`}
           </span>
         </>

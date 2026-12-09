@@ -313,7 +313,7 @@ describe("FTU-0382: a no-show repost whose date has passed", () => {
     expect(code("src/pages/jobs/jobPage/JobPage.tsx")).toContain("!(noShowAt != null && hasJobStarted(job.date_needed, job.start_time ?? null))");
     expect(code("src/pages/jobs/jobPage/JobPageParts.tsx")).toContain("noShowStartPassed: noShowRepostedOn != null && hasJobStarted(job.date_needed, job.start_time ?? null)");
     const dialog = code("src/components/job-card/NoShowDialog.tsx");
-    expect(dialog).toContain("Next, pick a new date so Helprs can see it again, or cancel and get your money back. Our team is told.");
+    expect(dialog).toContain("Next, pick a new date so Helprs can see it again, or cancel and get your money back. Helpr support is told.");
     expect(dialog).not.toContain("If you do neither");
   });
 });

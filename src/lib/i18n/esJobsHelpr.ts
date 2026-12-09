@@ -278,4 +278,8 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.toolbar.filters": "Filtros",
   "jh.toolbar.map": "Mapa",
   "jh.pay.each": "c/u",
+  "jh.q332.pickedDetail": "Le llega una oferta para aceptar en Trabajos, Trabajando, y puede enviarle mensajes. Cuando acepte, recibe la dirección. Luego confirme que va a ir cuando se lo pidamos, el día antes.",
+  "jh.q332.disputeTitle": "Abrir una disputa",
+  "jh.q332.disputeLedeHeld": "El equipo de ayuda de Helpr lee las dos versiones y decide. Nada se mueve mientras esté abierta.",
+  "jh.q332.disputeLede": "El equipo de ayuda de Helpr lee las dos versiones y decide. El pago sigue retenido hasta entonces.",
 };

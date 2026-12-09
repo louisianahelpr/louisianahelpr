@@ -34,6 +34,7 @@ import { report } from "@/lib/errorLogger";
 import { hapticHeavy, hapticSuccess, hapticError } from "@/lib/haptics";
 import { userFacingError } from "@/lib/userFacingError";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 interface DisputeDialogProps {
   jobId: string;
@@ -301,14 +302,14 @@ export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle
     <Dialog open={open} onOpenChange={(o) => { if (!o && !submitting) onClose(); }}>
       <DialogContent onOpenAutoFocus={(e) => e.preventDefault()}>
         {/* FTU-0389: "Something's not right" stays on the lighter fix request (NOT_RIGHT_LABEL); this is the formal dispute. */}
-        <DialogHero title="Open a dispute" />
+        <DialogHero title={wordInLang("jh.q332.disputeTitle", "Open a dispute")} />
         <div className="space-y-3.5">
           {/* Board 54. The lede says what filing does to the money, per side
               (the per-side detail is in the box below). */}
           <p className="font-sans text-ds-13 leading-relaxed" style={{ color: "hsl(var(--olivewood) / 0.9)" }}>
             {side === "helper"
-              ? "Helpr support reads both sides and decides. Nothing moves while this is open."
-              : "Helpr support reads both sides and decides. The payment stays on hold until then."}
+              ? wordInLang("jh.q332.disputeLedeHeld", "Helpr support reads both sides and decides. Nothing moves while this is open.")
+              : wordInLang("jh.q332.disputeLede", "Helpr support reads both sides and decides. The payment stays on hold until then.")}
           </p>
           {jobTitle && (
             <div className="rounded-2xl bg-card border border-border px-4 py-3">

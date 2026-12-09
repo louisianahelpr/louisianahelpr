@@ -209,8 +209,8 @@ export const NOTIFICATION_TEMPLATES: Record<string, NotificationTemplate> = {
       return {
         title: `${who} answered the issue`,
         message: awaitingAdmin
-          ? `${who} added their side of the issue on "${jobTitle(f)}". Next: our team decides; nothing for you to do.`
-          : `${who} answered the issue on "${jobTitle(f)}". Next: read it, then mark it resolved or ask our team to step in.`,
+          ? `${who} added their side of the issue on "${jobTitle(f)}". Next: Helpr support decides; nothing for you to do.`
+          : `${who} answered the issue on "${jobTitle(f)}". Next: read it, then mark it resolved or ask Helpr support to step in.`,
         type: "info",
         link: jobPage(f),
       };

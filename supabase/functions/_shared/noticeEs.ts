@@ -314,6 +314,14 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ['The dispute on "{q}" was not settled within 72 hours, so Helpr support will decide it. The payment stays on hold until then.', 'La disputa sobre "{q}" no se resolvió en 72 horas, así que la decidirá el equipo de ayuda de Helpr. El pago sigue retenido hasta entonces.'],
   // FTU-0391: auto-resolve-disputes' party notice at the 72-hour deadline, in the dispute screens' words.
   ['The dispute on "{q}" wasn\'t settled within 72 hours, so Helpr support will decide it. The payment stays on hold until then.', 'La disputa sobre "{q}" no se resolvió en 72 horas, así que la decidirá el equipo de ayuda de Helpr. El pago sigue retenido hasta entonces.'],
+  // FTU-0391: open_dispute_as's revision-deadline notices (20261209104937), in the dispute screens' words.
+  ["Revision deadline passed: dispute opened", "Pasó el plazo de la revisión: se abrió una disputa"],
+  ['The revision you requested on "{q}" was not delivered before the deadline, so we opened a dispute for you. The payment stays on hold and Helpr support will decide it. Add your side.', 'La revisión que pidió en "{q}" no se entregó antes del plazo, así que abrimos una disputa por usted. El pago sigue retenido y el equipo de ayuda de Helpr lo decidirá. Agregue su versión.'],
+  ['The revision requested on "{q}" was not delivered before the deadline, so a dispute was opened automatically. Helpr support will decide the payment. Add your side.', 'La revisión pedida en "{q}" no se entregó antes del plazo, así que se abrió una disputa automáticamente. El equipo de ayuda de Helpr decidirá el pago. Agregue su versión.'],
+  // FTU-0391: the dispute-answer notice (notification-templates) names Helpr support too.
+  ["{name} answered the issue", "{name} respondió sobre el problema"],
+  ['{name} added their side of the issue on "{q}". Next: Helpr support decides; nothing for you to do.', '{name} agregó su versión del problema en "{q}". Siguiente: decide el equipo de ayuda de Helpr; usted no tiene que hacer nada.'],
+  ['{name} answered the issue on "{q}". Next: read it, then mark it resolved or ask Helpr support to step in.', '{name} respondió sobre el problema en "{q}". Siguiente: léalo y márquelo como resuelto, o pida que intervenga el equipo de ayuda de Helpr.'],
   ['Your Helpr didn\'t answer in time for "{q}". It\'s open to everyone again, so you can pick somebody else.', 'Su Helpr no respondió a tiempo para "{q}". Está abierto para todos otra vez, así que puede elegir a otra persona.'],
   ['"{q}" starts in about 30 minutes. Your helpr should be on the way.', '"{q}" empieza en unos 30 minutos. Su Helpr debería ir en camino.'],
   ['"{q}" starts in about 30 minutes. Head out so you arrive on time.', '"{q}" empieza en unos 30 minutos. Salga para llegar a tiempo.'],

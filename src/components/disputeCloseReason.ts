@@ -39,8 +39,8 @@ export const DISPUTE_CLOSE_COPY: Record<DisputeCloseReason, string> = {
   chargeback: "Closed by the card holder's bank: the payment went back to the card, so nothing was split here.",
   outside_refund:
     "Closed by a full refund: the whole payment went back to the card before the split ran, so the decision's split did not apply.",
-  no_payment: "Closed by an admin: no payment was on file for this job, so nothing was split here.",
-  test_mode: "Closed by an admin as a test: this job was paid in Stripe test mode between test accounts, so no real money moved.",
+  no_payment: "Closed by Helpr support: no payment was on file for this job, so nothing was split here.",
+  test_mode: "Closed by Helpr support as a test: this job was paid in Stripe test mode between test accounts, so no real money moved.",
 };
 
 /**

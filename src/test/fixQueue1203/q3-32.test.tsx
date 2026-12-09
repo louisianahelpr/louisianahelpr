@@ -1,13 +1,21 @@
 /**
  * Fix queue 1203, packet Q3-32 (Jobs: BrowseTasksFeed, DisputeDialog, CancellationDialog and neighbours).
  *
- * @mutate src/components/DisputeDialog.tsx | <DialogHero title="Open a dispute" /> | <DialogHero title="Something's not right" />
+ * @mutate src/components/DisputeDialog.tsx | <DialogHero title={wordInLang("jh.q332.disputeTitle", "Open a dispute")} /> | <DialogHero title="Something's not right" />
+ * @mutate src/components/dashboard/ApplicationSentDialog.tsx | "You get an offer to accept in Jobs > Working, and you can message them. Once you accept, you get the street address. | "You get an offer to accept in Jobs > Working. Once you accept, you get the street address and can message them.
+ * @mutate src/components/admin/stalledReviewNote.ts | return `Helpr support is looking at ${quoted}. | return `Our team is looking at ${quoted}.
+ * @mutate src/components/schedule/ScheduleChangeControl.tsx | "Declined. Helpr support will decide the refund." | "Declined. Our team will decide the refund."
+ * @mutate src/components/disputeCloseReason.ts | no_payment: "Closed by Helpr support: | no_payment: "Closed by an admin:
+ * @mutate src/components/job-card/NoShowDialog.tsx | or cancel and get your money back. Helpr support is told. | or cancel and get your money back. Our team is told.
+ * @mutate src/components/landing/SectionsShowcase.tsx | a real person from Helpr support steps in. | a real person on our team steps in.
+ * @mutate src/components/job-card/activityActions/useLifecycleHandlers.ts | `No-show reported. The Helpr is restricted | `No-show reported — the Helpr is restricted
  * @mutate src/hooks/useProfileFallbackLocation.ts |   const fallbackLoc = filterLoc ?? getCachedUserLocation() ?? profileLoc ?? null; |   const fallbackLoc = filterLoc ?? getCachedUserLocation() ?? null;
  * @mutate src/pages/home/DashboardDialogs.tsx |   const browseLoc = resolveBrowseLoc(userLoc, profileLoc); |   const browseLoc = resolveBrowseLoc(userLoc, null);
  * @mutate src/components/job-card/JobHelprsChip.tsx |       {perPerson && count > 1 && ( |       {false && (
  * @mutate src/components/dashboard/JobCard.tsx | spotsOpen={job.crew_spots_open} perPerson={!showBudget} | spotsOpen={job.crew_spots_open}
  * @mutate src/components/refund/RefundAnswerDialog.tsx | or Helpr support decides. | or our team decides.
- * @mutate src/components/job-card/JobHelprsChip.tsx | data-crew-pay-each="" aria-hidden="true" className="font-sans [@media(min-width:400px)]:hidden" | data-crew-pay-each="" aria-hidden="true" className="font-sans sr-only [@media(min-width:400px)]:hidden"
+ * @mutate src/components/job-card/JobHelprsChip.tsx | data-crew-pay-each="" aria-hidden="true" className="font-sans sm:hidden" | data-crew-pay-each="" aria-hidden="true" className="font-sans sr-only sm:hidden"
+ * @mutate src/components/job-card/JobHelprsChip.tsx | className="font-sans sr-only sm:not-sr-only" | className="font-sans sr-only [@media(min-width:400px)]:not-sr-only"
  * @mutate supabase/functions/auto-resolve-disputes/index.ts |             title: "Helpr support will decide this dispute", |             title: "Our team will decide this dispute",
  * @mutate src/lib/guarantee/promiseCopy.ts | Helpr support reviews it and decides what's fair. | our team reviews it and decides what's fair.
  * @mutate src/components/profile/accountStanding.ts | rungKeys: ["acct.rungNoShow1", "acct.rungNoShow2Support"] | rungKeys: ["acct.rungNoShow1", "acct.rungNoShow2"]
@@ -54,6 +62,10 @@ import { esAccount } from "@/lib/i18n/esAccount";
 import { GUARANTEE_PROMISE_BODY } from "@/lib/guarantee/promiseCopy";
 import { STANDING_LADDERS } from "@/components/profile/accountStanding";
 import { noticeInSpanish } from "@/lib/i18n/noticeEs";
+import { enLanding } from "@/lib/i18n/enLanding";
+import { esLanding } from "@/lib/i18n/esLanding";
+import { resolve } from "node:path";
+import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 
 const src = (p: string) => readFileSync(p, "utf8");
 const code = (p: string) => blankComments(src(p));
@@ -85,9 +97,12 @@ describe("Q3-32", () => {
 
   it("FTU-0350 FTU-1744: 'Application sent' says being picked is an offer to accept, then the day-before confirm", () => {
     const sent = code("src/components/dashboard/ApplicationSentDialog.tsx");
-    expect(sent).toContain(
-      "You get an offer to accept in Jobs > Working. Once you accept, you get the street address and can message them. Then confirm you'll be there when we ask, the day before.",
-    );
+    // Q3-32 review 12-9: Message opens with the offer, BEFORE accepting (docs/JOB-LIFECYCLE.md rows 3 and 79-80);
+    // only the street address waits for the accept.
+    const picked = "You get an offer to accept in Jobs > Working, and you can message them. Once you accept, you get the street address. Then confirm you'll be there when we ask, the day before.";
+    expect(sent).toContain(`wordInLang("jh.q332.pickedDetail", "${picked}")`);
+    expect(enJobsHelpr["jh.q332.pickedDetail"]).toBe(picked);
+    expect(sent).not.toMatch(/accept, you get the street address and can message/);
     expect(sent).not.toContain("Jobs, Working");
     // FTU-0350: the forewarning is about payouts only; the ID check is explained at accept (acceptPendingCopy).
     expect(sent).not.toMatch(/ID check|check your ID/);
@@ -95,7 +110,8 @@ describe("Q3-32", () => {
 
   it("FTU-0389: the formal dispute is 'Open a dispute'; 'Something's not right' stays on the fix path", () => {
     const d = code("src/components/DisputeDialog.tsx");
-    expect(d).toContain('<DialogHero title="Open a dispute" />');
+    expect(d).toContain('<DialogHero title={wordInLang("jh.q332.disputeTitle", "Open a dispute")} />');
+    expect(enJobsHelpr["jh.q332.disputeTitle"]).toBe("Open a dispute");
     expect(d).not.toContain("Something's not right");
     expect(d).toContain("Helpr support reads both sides and decides. The payment stays on hold until then.");
   });
@@ -112,11 +128,20 @@ describe("Q3-32", () => {
       "src/components/job-card/activityActions/useLifecycleHandlers.ts",
       "src/components/refund/RefundAnswerDialog.tsx",
       "src/components/refund/RefundRequestPanel.tsx",
+      // Q3-32 review 12-9: the other places a member read another name for who decides.
+      "src/components/admin/stalledReviewNote.ts",
+      "src/components/schedule/ScheduleChangeControl.tsx",
+      "src/components/disputeCloseReason.ts",
+      "src/components/job-card/NoShowDialog.tsx",
+      "src/components/landing/SectionsShowcase.tsx",
     ];
     // Floor: the files scanned really are the screens (a moved file would read as empty and pass).
     expect(files.map((f) => code(f).split("\n").length).reduce((a, b) => a + b, 0)).toBeGreaterThan(1500);
     for (const f of files) {
-      const c = code(f);
+      // disputeCloseReason's *_CLOSE_PREFIX constants match the SQL writers' execution_error text byte for byte and are
+      // never shown; only the sentences a member reads (DISPUTE_CLOSE_COPY on) are scanned there.
+      const c = f.endsWith("disputeCloseReason.ts") ? code(f).slice(code(f).indexOf("export const DISPUTE_CLOSE_COPY")) : code(f);
+      expect(c.length, f).toBeGreaterThan(100);
       expect(c, f).not.toMatch(/[Aa]n admin\b/);
       expect(c, f).not.toMatch(/to Louisiana Helpr|until Louisiana Helpr|by our team|[Oo]ur\s+team|Helpr Support/);
     }
@@ -125,6 +150,33 @@ describe("Q3-32", () => {
     expect(code("src/components/jobs/PosterFinishSheet.tsx")).toContain("and Helpr support decides the payment.");
     expect(code("src/components/job-card/activityActions/useLifecycleHandlers.ts")).toContain("while Helpr support reviews it.");
     expect(code("src/components/refund/RefundAnswerDialog.tsx")).toContain("or Helpr support decides.");
+    expect(code("src/components/admin/stalledReviewNote.ts")).toContain("return `Helpr support is looking at ${quoted}.");
+    expect(code("src/components/schedule/ScheduleChangeControl.tsx")).toContain('"Declined. Helpr support will decide the refund."');
+    expect(code("src/components/schedule/ScheduleChangeControl.tsx")).toContain("so Helpr support will decide the refund. They've been told.");
+    expect(code("src/components/disputeCloseReason.ts")).toContain('no_payment: "Closed by Helpr support: ');
+    expect(code("src/components/disputeCloseReason.ts")).toContain('test_mode: "Closed by Helpr support as a test: ');
+    expect(code("src/components/job-card/NoShowDialog.tsx")).toContain("Helpr support is told.");
+    expect(code("src/components/landing/SectionsShowcase.tsx")).toContain("a real person from Helpr support steps in.");
+    expect(enLanding["landing.step3Body"]).toContain("a real person from Helpr support steps in.");
+    expect(esLanding["landing.step3Body"]).not.toMatch(/nuestro equipo/);
+    // The no-show toasts carry no em dash (house copy rule).
+    const lh = code("src/components/job-card/activityActions/useLifecycleHandlers.ts");
+    const noShow = lh.slice(lh.indexOf("No-show reported. This Helpr"), lh.indexOf("op: \"reportNoShow\""));
+    expect(noShow.length).toBeGreaterThan(200);
+    expect(noShow).not.toContain("—");
+    // The revision-deadline dispute notices (newest open_dispute_as) and the dispute-answer edge notice say the same name.
+    const dispute = effectiveDefs(resolve("supabase/migrations")).get("open_dispute_as")?.stmt ?? "";
+    const sys = dispute.slice(dispute.indexOf("IF _system THEN\n    IF _customer IS NOT NULL"), dispute.indexOf("ELSIF _crew THEN"));
+    expect(sys.length).toBeGreaterThan(1000);
+    expect(sys).toContain("'The payment stays on hold and Helpr support will decide it. Add your side.'");
+    expect(sys.match(/'Helpr support will decide the payment\. Add your side\.'/g)?.length).toBe(2);
+    expect(sys).not.toMatch(/our team|—/i);
+    expect(noticeInSpanish('The revision requested on "Rake leaves" was not delivered before the deadline, so a dispute was opened automatically. Helpr support will decide the payment. Add your side.'))
+      .toBe('La revisión pedida en "Rake leaves" no se entregó antes del plazo, así que se abrió una disputa automáticamente. El equipo de ayuda de Helpr decidirá el pago. Agregue su versión.');
+    expect(noticeInSpanish('The revision you requested on "Rake leaves" was not delivered before the deadline, so we opened a dispute for you. The payment stays on hold and Helpr support will decide it. Add your side.'))
+      .toMatch(/^La revisión que pidió en "Rake leaves"/);
+    expect(noticeInSpanish('Ana answered the issue on "Rake leaves". Next: read it, then mark it resolved or ask Helpr support to step in.'))
+      .toMatch(/^Ana respondió sobre el problema en "Rake leaves"/);
     expect(code("src/components/guarantee/HelprGuaranteePanel.tsx")).toContain('"Send to Helpr support"');
     expect(code("src/components/jobs/MissedReturnSheet.tsx")).toContain('"Send to Helpr support"');
     // Q3-32 review: the bell/push a member gets when the dispute passes 72 hours, the Helpr Guarantee promise and the
@@ -209,15 +261,20 @@ describe("Q3-32", () => {
     const a = card(crew);
     const note = a.container.querySelector("[data-crew-pay-per-person]");
     expect(note?.textContent).toBe(" · pay is per person");
-    // Q3-32 review: below 400px (375 in the audit) the full words are sr-only, so a short unit must be VISIBLE there:
-    // no sr-only and no hidden on its base class, only hidden from 400px up where the full words take over.
+    // Q3-32 review: below sm (375, 414 and 430 phones) the full words are sr-only, so a short unit must be VISIBLE there:
+    // no sr-only and no hidden on its base class, only hidden from sm (640px) up where the full words take over.
+    // 12-9: not from 400px, where a crew card that repeats has no room for ~110px more beside the city and time.
     const each = a.container.querySelector("[data-crew-pay-each]");
     expect(each?.textContent).toBe(" · each");
     const eachClasses = (each?.getAttribute("class") ?? "").split(/\s+/);
     expect(eachClasses).not.toContain("sr-only");
     expect(eachClasses).not.toContain("hidden");
-    expect(eachClasses).toContain("[@media(min-width:400px)]:hidden");
-    expect((note?.getAttribute("class") ?? "").split(/\s+/)).toContain("[@media(min-width:400px)]:not-sr-only");
+    expect(eachClasses).toContain("sm:hidden");
+    expect(eachClasses.join(" ")).not.toContain("400px");
+    const noteClasses = (note?.getAttribute("class") ?? "").split(/\s+/);
+    expect(noteClasses).toContain("sr-only");
+    expect(noteClasses).toContain("sm:not-sr-only");
+    expect(noteClasses.join(" ")).not.toContain("400px");
     a.unmount();
     // The poster's own card shows the whole budget (JobPrice's showBudget), so no per-person claim there.
     const own = card(crew, "poster-1");
@@ -251,6 +308,15 @@ describe("Q3-32", () => {
     const keys = Object.keys(enJobsHelpr).filter((k) => /^jh\.(browseIntro\.|pay\.per|pay\.each$|toolbar\.)/.test(k));
     expect(keys.length).toBe(11);
     for (const k of keys) {
+      const es = (esJobsHelpr as Record<string, string>)[k];
+      expect(es, k).toBeTruthy();
+      expect(es, k).not.toBe((enJobsHelpr as Record<string, string>)[k]);
+      expect((enJobsHelpr as Record<string, string>)[k], k).not.toMatch(/—|seamless|effortless|elevate|unlock|empower|journey|!/i);
+    }
+    // Q3-32 review 12-9: the picked step and the dispute form's title and ledes moved into the dictionary too.
+    const q332 = Object.keys(enJobsHelpr).filter((k) => k.startsWith("jh.q332."));
+    expect(q332.length).toBe(4);
+    for (const k of q332) {
       const es = (esJobsHelpr as Record<string, string>)[k];
       expect(es, k).toBeTruthy();
       expect(es, k).not.toBe((enJobsHelpr as Record<string, string>)[k]);

@@ -294,6 +294,11 @@ export const enJobsHelpr = {
   "jh.toolbar.map": "Map",
   // FTU-0360 (Q3-32 review): the crew card's short per-person unit under 400px wide.
   "jh.pay.each": "each",
+  // FTU-0350 / FTU-1744 / FTU-0389 (Q3-32 review 12-9): Application sent's picked step and the dispute form's title and ledes.
+  "jh.q332.pickedDetail": "You get an offer to accept in Jobs > Working, and you can message them. Once you accept, you get the street address. Then confirm you'll be there when we ask, the day before.",
+  "jh.q332.disputeTitle": "Open a dispute",
+  "jh.q332.disputeLedeHeld": "Helpr support reads both sides and decides. Nothing moves while this is open.",
+  "jh.q332.disputeLede": "Helpr support reads both sides and decides. The payment stays on hold until then.",
 } as const;
 
 addEnglish(enJobsHelpr);

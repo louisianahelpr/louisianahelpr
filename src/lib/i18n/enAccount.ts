@@ -608,6 +608,10 @@ export const enAccount = {
   "acct.declutterOpensOn": "Declutter opens again for you on {day}, when you're back under 3 strikes.",
   "sh.saved.howHiring": "How hiring works",
   "acct.workRecordWhat": "A summary of the paid jobs you've done through Louisiana Helpr. You can share it as proof of your work and earnings, for example with a landlord or a future employer.",
+  // Q3-03 review 2 (FTU-0587 / FTU-0658): good standing over past rows, and a badge about to lapse.
+  "acct.goodBodyHasHistory": "No penalty right now. Your past record is below.",
+  "cred.expiresSoonLicense": "Your license expires {date}. Send the new one to keep your badge.",
+  "cred.expiresSoonInsurance": "Your insurance expires {date}. Send the new one to keep your badge.",
 } as const;
 
 addEnglish(enAccount);

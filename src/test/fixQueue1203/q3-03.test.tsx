@@ -18,6 +18,8 @@
  * @mutate src/components/profile/accountStanding.ts |   if (status === "final_warning" && !placed.some((p) => p.idx >= p.ladder.finalIdx)) { |   if (false) {
  * @mutate src/components/profile/accountStanding.ts |   rungKeys: ["acct.rungPosterCancel1b", "acct.rungPosterCancel2", "acct.rungTopPause"], |   rungKeys: ["acct.rungPosterCancel1", "acct.rungPosterCancel2", "acct.rungPosterCancel3"],
  * @mutate src/components/profile/WarningsTab.tsx |             {t("acct.strikesNoExpiry")} |             {null}
+ * @mutate src/components/profile/WarningsTab.tsx | violations.length > 0 && declutterStrikeEnds.length === 0 ? t("acct.goodBodyHasHistory") | false ? t("acct.goodBodyHasHistory")
+ * @mutate src/components/profile/credentialsTab/ExpiringSoonNotice.tsx |   return ms > 0 && ms <= SOON_MS; |   return ms > 0;
  */
 import { describe, expect, it, vi, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
@@ -54,6 +56,8 @@ import { YouCard } from "@/components/profile/profileLanding/YouCard";
 import { CredentialCard } from "@/components/profile/credentialsTab/CredentialCard";
 import { CredentialsLoading } from "@/components/profile/credentialsTab/CredentialsLoadFailed";
 import { KIND_NOUN, KIND_NOUN_TITLE } from "@/components/profile/credentialsTab/credentialKinds";
+import { ExpiringSoonNotice } from "@/components/profile/credentialsTab/ExpiringSoonNotice";
+import { formatShortDate } from "@/lib/format";
 import type { Profile } from "@/pages/profile/types";
 
 const ROOT = resolve(__dirname, "../../..");
@@ -372,6 +376,63 @@ describe("Q3-03 You, profiles, settings", () => {
     for (const k of ["acct.rungPosterCancel1b", "acct.rungTopPause", "acct.finalBody", "acct.strikesNoExpiry"] as const) {
       expect(esAccount[k], k).toBeTruthy();
       expect(`${enAccount[k]} ${esAccount[k]}`, k).not.toMatch(/—|admin/);
+    }
+  });
+
+  it("FTU-0587 (review 2): Good standing over a history row never says no warnings or violations on record", async () => {
+    // ban_status is back to active, but a low-ratings row is on record: the hero is good, the history row shows.
+    profileBox.value = { ban_status: "active" };
+    const view = wrap(<WarningsTab violations={[row({ violation_type: "low_ratings", action_taken: "warning" })]} loading={false} onBack={() => {}} />);
+    expect(await screen.findByText("Good standing")).toBeTruthy();
+    expect(view.container.textContent).not.toMatch(/No warnings or violations on record/);
+    expect(screen.getByText(enAccount["acct.goodBodyHasHistory"])).toBeTruthy();
+    expect(screen.getByText("Low ratings")).toBeTruthy();
+    cleanup();
+    // A dismissed case reads the same way.
+    profileBox.value = { ban_status: "active" };
+    const dismissed = wrap(<WarningsTab violations={[row({ violation_type: "admin_action", action_taken: "review_dismissed" })]} loading={false} onBack={() => {}} />);
+    expect(await screen.findByText("Good standing")).toBeTruthy();
+    expect(dismissed.container.textContent).not.toMatch(/No warnings or violations on record/);
+    cleanup();
+    // Zero rows keeps the plain sentence.
+    profileBox.value = { ban_status: "active" };
+    wrap(<WarningsTab violations={[]} loading={false} onBack={() => {}} />);
+    expect(await screen.findByText(enAccount["acct.goodBody"])).toBeTruthy();
+    expect(enAccount["acct.goodBodyHasHistory"]).toBe("No penalty right now. Your past record is below.");
+    expect(esAccount["acct.goodBodyHasHistory"]).toBe("Sin sanción por ahora. Su historial está abajo.");
+  });
+
+  it("FTU-0658 (review 2): 30 days before a verified license or insurance expires, the page says to send the new one", () => {
+    const day = 24 * 60 * 60 * 1000;
+    const in10 = new Date(Date.now() + 10 * day).toISOString();
+    const in60 = new Date(Date.now() + 60 * day).toISOString();
+    const past = new Date(Date.now() - 2 * day).toISOString();
+    // License 10 days out shows; insurance 60 days out does not.
+    const soon = render(<ExpiringSoonNotice licenseExpiresAt={in10} insuranceExpiresAt={in60} licVerified insVerified />);
+    expect(soon.container.textContent).toContain(`Your license expires ${formatShortDate(in10)}. Send the new one to keep your badge.`);
+    expect(soon.container.textContent).not.toMatch(/Your insurance expires/);
+    cleanup();
+    // Insurance 10 days out shows; a license 60 days out does not.
+    const ins = render(<ExpiringSoonNotice licenseExpiresAt={in60} insuranceExpiresAt={in10} licVerified insVerified />);
+    expect(ins.container.textContent).toContain(`Your insurance expires ${formatShortDate(in10)}. Send the new one to keep your badge.`);
+    expect(ins.container.textContent).not.toMatch(/Your license expires/);
+    cleanup();
+    // 60 days out, already past, no date, or not verified: nothing.
+    for (const props of [
+      { licenseExpiresAt: in60, insuranceExpiresAt: in60, licVerified: true, insVerified: true },
+      { licenseExpiresAt: past, insuranceExpiresAt: null, licVerified: true, insVerified: false },
+      { licenseExpiresAt: in10, insuranceExpiresAt: in10, licVerified: false, insVerified: false },
+    ]) {
+      const none = render(<ExpiringSoonNotice {...props} />);
+      expect(none.container.querySelector("[data-credential-expiring]")).toBeNull();
+      cleanup();
+    }
+    // The tab passes the row's expiry dates and verified flags.
+    const tab = code("src/components/profile/CredentialsTab.tsx");
+    expect(tab).toContain("<ExpiringSoonNotice licenseExpiresAt={data.license_expires_at ?? null} insuranceExpiresAt={data.insurance_expires_at ?? null} licVerified={licVerified} insVerified={insVerified} />");
+    for (const k of ["cred.expiresSoonLicense", "cred.expiresSoonInsurance"] as const) {
+      expect(esAccount[k], k).toContain("{date}");
+      expect(`${enAccount[k]} ${esAccount[k]}`, k).not.toMatch(/—/);
     }
   });
 

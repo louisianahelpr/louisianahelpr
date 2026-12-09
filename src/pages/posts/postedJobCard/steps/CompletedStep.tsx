@@ -11,6 +11,7 @@ import { bookAgainLabel, bookAgainLink } from "@/lib/bookAgain";
 import { isSellForMeJob, SELL_FOR_ME_LISTINGS_PATH } from "@/lib/declutter/sellForMe";
 import { YourReviewDialog } from "./YourReviewDialog";
 import { askForFixPath, DoneCardGuaranteeLine, useDoneCardGuarantee } from "./DoneCardGuarantee";
+import { HeldReviewLine, useHeldReviewsAboutYou } from "./HeldReviewAboutYou";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { tipsNotReadyLine, useHelprTakesTips, useTipWaitsOnId } from "@/hooks/useHelprTakesTips";
 
@@ -135,6 +136,9 @@ export function CompletedStep({
     (crew ? !!hasReviewed || !!nextCrewMember : !!job.helper_id) &&
     (job.payment_status === "released" || job.payment_status === "payout_pending") &&
     (!!hasReviewed || reviewWindowOpen(job));
+  // JOB-376: a review about the poster that waits on theirs says so, and the day it shows either way.
+  const held = useHeldReviewsAboutYou(job.id, userId, canReview && !hasReviewed)[0];
+  const heldName = held ? helperNames[held.reviewer_id] || helperName : "";
 
   return (
     <JobStepCard
@@ -165,7 +169,12 @@ export function CompletedStep({
           ))}
         </ul>
       ) : undefined}
-      notice={guaranteeBy ? <DoneCardGuaranteeLine by={guaranteeBy} /> : undefined}
+      notice={guaranteeBy || held ? (
+        <>
+          {held ? <HeldReviewLine name={heldName} showsAt={held.shows_at} /> : null}
+          {guaranteeBy ? <DoneCardGuaranteeLine by={guaranteeBy} /> : null}
+        </>
+      ) : undefined}
       actions={[
         /* The before & after pictures, first in the row: the quietest control
            here and the only one that isn't a fresh decision — Tip, Review and

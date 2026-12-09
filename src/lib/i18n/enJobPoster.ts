@@ -160,6 +160,8 @@ export const enJobPoster = {
   "jp.approveGuarantee": "Approved and then found a problem? You have 48 hours to tell us (Helpr Guarantee).",
   // Q4-67 JOB-288: a dispute closed on a job the Helpr never marked done (nothing is released yet).
   "jp.disputeClosedWaitsForDone": "Dispute closed. Your Helpr is paid once they mark the job done and you approve it.",
+  // JOB-376 (Q4-72): the Done card tells the member a review about them is waiting, and when it shows anyway.
+  "jp.review.heldAboutYou": "{name} reviewed you. Leave yours to see it. It shows on {day} either way.",
 } as const;
 
 addEnglish(enJobPoster);

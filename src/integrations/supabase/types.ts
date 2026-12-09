@@ -19520,6 +19520,13 @@ export type Database = {
         Args: { p_order_id: string }
         Returns: boolean
       }
+      job_reviews_held_for_me: {
+        Args: { p_job_id: string }
+        Returns: {
+          reviewer_id: string
+          shows_at: string
+        }[]
+      }
       declutter_both_reviewed: {
         Args: { p_order_id: string }
         Returns: boolean

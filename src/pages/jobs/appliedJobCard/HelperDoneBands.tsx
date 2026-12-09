@@ -6,6 +6,7 @@ import { PhotoProofDialog } from "@/components/PhotoProof";
 import { JobActionRow, JobActionChip, JobStepPrimaryButton } from "../../../components/job-card/JobActionRow";
 import { HelperSeriesRow } from "@/components/series/JobSeriesCardControls";
 import { HelperDonePayLine } from "./HelperDonePayLine";
+import { HeldReviewLine, useHeldReviewsAboutYou } from "@/pages/posts/postedJobCard/steps/HeldReviewAboutYou";
 import type { Job } from "../../../components/job-card/activityConstants";
 import type { AppliedJobCardProps } from "./types";
 
@@ -18,6 +19,8 @@ export function HelperDoneBands({
 }) {
   // FTU-0437: the Helpr reads the review they left, as the poster does (F278), not a disabled "Reviewed" chip.
   const [reviewOpen, setReviewOpen] = useState(false);
+  // JOB-376: the poster's review of this Helpr waits on theirs; the card says so and the day it shows either way.
+  const held = useHeldReviewsAboutYou(app.job_id, userId, isCompleted && !isFullyDone && isExpanded && canLeaveReview && !helperReviewedJobIds.has(app.job_id))[0];
   return (
     <>
           {/* FTU-0521 / FTU-0447: opening a done card keeps where the money is (paid out, or when it goes out) and a tip. */}
@@ -61,6 +64,7 @@ export function HelperDoneBands({
                   photos — a chip is a tap, and an empty gallery is a dead
                   end — which is why this card no longer prints "No photos were
                   uploaded for this job" when a job has none. */}
+              {held ? <HeldReviewLine name={app.posterName?.trim().split(/\s+/)[0] || wordInLang("jw.posterFallback", "the person who posted")} showsAt={held.shows_at} /> : null}
               <JobActionRow columns={canLeaveReview && hasProof ? 2 : 1}>
                 {hasProof ? (
                   <JobActionChip

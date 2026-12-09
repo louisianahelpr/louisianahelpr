@@ -5,7 +5,7 @@
  * @mutate src/components/job-card/ActivityDialogs.tsx |           isHelper={props.completionPromptJob.isHelper} |           isHelper={props.user.id === props.completionPromptJob.job.helper_id}
  * @mutate src/components/TipCostBreakdown.tsx | Tips are optional and final.`, { title | Optional.`, { title
  * @mutate src/components/reviewPanel/ReviewForm.tsx |       await sayReviewSent(inserted[0].id); |       void inserted;
- * @mutate src/pages/posts/postedJobCard/steps/CompletedStep.tsx |       notice={guaranteeBy ? <DoneCardGuaranteeLine by={guaranteeBy} /> : undefined} |       notice={undefined}
+ * @mutate src/pages/posts/postedJobCard/steps/CompletedStep.tsx |           {guaranteeBy ? <DoneCardGuaranteeLine by={guaranteeBy} /> : null} |           {null}
  * @mutate src/components/guarantee/HelprGuaranteePanel.tsx |   const [open, setOpen] = useState(() => typeof window !== "undefined" && window.location.hash === "#guarantee-fix"); |   const [open, setOpen] = useState(false);
  */
 import { Suspense, type ReactElement } from "react";

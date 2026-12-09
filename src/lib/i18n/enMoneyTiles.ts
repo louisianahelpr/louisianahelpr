@@ -9,7 +9,7 @@ export const enMoneyTiles = {
   "mt.kept": "Kept for you",
   "mt.addPayout": "Kept for you until you add a payout account",
   "mt.notSent": "Approved, not sent yet",
-  "mt.reaches": "Reaches your wallet {day}",
+  "mt.reaches": "In your Stripe balance {day}, then your bank within 2 business days",
   "mt.firstReaches": "First reaches your wallet {day}",
   "mt.sentAfter": "Sent {days} days after the job is approved",
   "mt.heldFor": "Held for {title}",

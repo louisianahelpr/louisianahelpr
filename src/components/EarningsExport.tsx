@@ -57,7 +57,13 @@ interface ExportRow {
   net_payout: number;
 }
 
-type RangeMode = "month" | "ytd" | "custom";
+type RangeMode = "lastYear" | "month" | "ytd" | "custom";
+
+/** JOB-343: from Jan 1 through Apr 15 (tax season) the export opens on last year, the year a Helpr is filing for. */
+function defaultRangeMode(now: Date = new Date()): RangeMode {
+  const m = now.getMonth();
+  return m < 3 || (m === 3 && now.getDate() <= 15) ? "lastYear" : "ytd";
+}
 
 type CSVValue = string | number | null | undefined;
 type JsPDFWithAutoTable = jsPDFType & { lastAutoTable?: { finalY?: number } };
@@ -72,7 +78,7 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
     if (onOpenChange) onOpenChange(v);
     else setInternalOpen(v);
   };
-  const [mode, setMode] = useState<RangeMode>("ytd");
+  const [mode, setMode] = useState<RangeMode>(() => defaultRangeMode());
   const [month, setMonth] = useState<string>(() => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
@@ -110,6 +116,10 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
         label: start.toLocaleDateString("en-US", { month: "long", year: "numeric" }),
         shown: start.toLocaleDateString(locale, { month: "long", year: "numeric" }),
       };
+    }
+    if (mode === "lastYear") {
+      const y = new Date().getFullYear() - 1;
+      return { start: `${y}-01-01`, end: `${y}-12-31`, label: `${y}`, shown: `${y}` };
     }
     if (mode === "ytd") {
       const y = new Date().getFullYear();
@@ -313,6 +323,7 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
             <Select value={mode} onValueChange={(v) => setMode(v as RangeMode)}>
               <SelectTrigger aria-label={t("mny.x.exRange")}><SelectValue /></SelectTrigger>
               <SelectContent>
+                <SelectItem value="lastYear">{t("mny.x.exLastYear", { year: new Date().getFullYear() - 1 })}</SelectItem>
                 <SelectItem value="ytd">{t("mny.x.exYtd")}</SelectItem>
                 <SelectItem value="month">{t("mny.x.exMonth")}</SelectItem>
                 <SelectItem value="custom">{t("mny.x.exCustom")}</SelectItem>
